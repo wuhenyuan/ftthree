@@ -1,4 +1,8 @@
 {
+  "name": "ftthree",
+  "version": "1.0.0",
+  "description": "three扩展包",
+  "main": "./src/index.js",
   "devDependencies": {},
   "dependencies": {
     "@babel/core": "^7.15.0",

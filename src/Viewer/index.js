@@ -1,20 +1,55 @@
-import { Scene, PerspectiveCamera, WebGLRenderer, AmbientLight } from "three";
+import {
+  Scene,
+  PerspectiveCamera,
+  WebGLRenderer,
+  AmbientLight,
+  Object3D
+} from "three";
 import CameraControls from "camera-controls";
 
+/**
+ * @description  初始化场景
+ * @returns {Viewer} 返回场景viewer
+ * @version 1.0.0
+ */
 class Viewer {
   /**
    * 初始化Viewer
-   * @param {domElement} canvas
+   * @param {domElement/domElementId} dom dom元素或者domid
    */
-  constructor(canvas) {
+  constructor(dom) {
+    let isDOM =
+      typeof HTMLElement === "object"
+        ? function (dom) {
+            return dom instanceof HTMLElement;
+          }
+        : function (dom) {
+            return (
+              dom &&
+              typeof obj === "object" &&
+              obj.nodeType === 1 &&
+              typeof obj.nodeName === "string"
+            );
+          };
+    const canvas = isDOM ? dom : document.getElementById(dom);
+
+    /**
+     * @description 场景
+     * @type {scene}
+     */
     this.scene = new Scene();
+    /**
+     * @description 基础灯光
+     * @type {camera}
+     */
+    this.ambientLight = new AmbientLight(0xffffff); // soft white light
+    this.ambientLight.intensity = 1;
+    this.scene.add(this.ambientLight);
 
-    // Base Light
-    this.AmbientLight = new AmbientLight(0xffffff); // soft white light
-    this.AmbientLight.intensity = 1;
-    this.scene.add(this.AmbientLight);
-
-    // Base camera
+    /**
+     * @description 透视相机
+     * @type {camera}
+     */
     this.camera = new PerspectiveCamera(
       45,
       1 * (canvas.clientWidth / canvas.clientHeight),
@@ -23,9 +58,13 @@ class Viewer {
     );
     // camera.position.set(877.8443418436102, -622.4167268505374, 666.0409706449788);
     camera.up.set(0, 0, 1);
+    Object3D.up.set(0, 0, 1);
     scene.add(camera);
 
-    // base control
+    /**
+     * @description 相机控制器
+     * @type {cameraControl}
+     */
     CameraControls.install({ THREE });
     this.cameraControl = new CameraControls(camera, canvas);
     this.cameraControl.minPolarAngle = 0;
@@ -35,7 +74,10 @@ class Viewer {
     this.cameraControl.minDistance = 1;
     this.cameraControl.maxDistance = 10000;
 
-    // base renderer
+    /**
+     * @description 渲染器
+     * @type {renderer}
+     */
     this.renderer = new WebGLRenderer({
       antialias: true,
       alpha: true

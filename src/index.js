@@ -1,7 +1,7 @@
 /**
- * @description
- * @param {*} value - 输入值
- * @return
+ * @description 基于three封装的npm私库
+ * @param {*} value - dom元素
+ * @return  ftthree
  * @version 1.0.0
  */
 import Viewer from "./Viewer";
