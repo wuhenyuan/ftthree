@@ -1,4 +1,8 @@
 {
+  "name": "ftthree",
+  "version": "1.0.0",
+  "description": "three扩展包",
+  "main": "./src/index.js",
   "devDependencies": {
     "@commitlint/cli": "^12.1.1",
     "@commitlint/config-conventional": "^12.1.1",
