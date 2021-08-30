@@ -1,0 +1,22 @@
+{
+  "devDependencies": {},
+  "dependencies": {
+    "@babel/core": "^7.15.0",
+    "babel-core": "^6.26.3",
+    "babel-polyfill": "^6.26.0",
+    "babel-preset-env": "^1.7.0",
+    "babel-preset-latest": "^6.24.1",
+    "camera-controls": "^1.30.0",
+    "docdash": "^1.2.0",
+    "jsdoc": "^3.6.7",
+    "rollup": "^2.56.3",
+    "rollup-plugin-babel": "^4.4.0",
+    "rollup-plugin-node-resolve": "^5.2.0",
+    "rollup-plugin-uglify": "^6.0.4",
+    "three": "^0.132.0"
+  },
+  "scripts": {
+    "build": "rollup -c",
+    "docs": "jsdoc --configure jsdoc.config.json"
+  }
+}
