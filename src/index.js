@@ -1,10 +1,18 @@
+/*
+ * @Description:
+ * @Autor: xjh
+ * @Date: 2021-08-30 15:57:38
+ * @LastEditors: xjh
+ * @LastEditTime: 2021-08-30 17:50:50
+ */
 /**
  * @description
  * @param {*} value - 输入值
- * @return
+ * @returns
  * @version 1.0.0
  */
-import Viewer from "./Viewer";
+import Viewer from './Viewer';
+
 class ftthree {
   constructor(canvasId) {
     /**

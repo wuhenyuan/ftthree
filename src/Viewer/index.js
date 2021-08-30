@@ -1,9 +1,17 @@
-import { Scene, PerspectiveCamera, WebGLRenderer, AmbientLight } from "three";
-import CameraControls from "camera-controls";
+/*
+ * @Description:
+ * @Autor: xjh
+ * @Date: 2021-08-30 15:57:38
+ * @LastEditors: xjh
+ * @LastEditTime: 2021-08-30 17:50:58
+ */
+import { Scene, PerspectiveCamera, WebGLRenderer, AmbientLight } from 'three';
+import CameraControls from 'camera-controls';
 
 class Viewer {
   /**
    * 初始化Viewer
+   *
    * @param {domElement} canvas
    */
   constructor(canvas) {
@@ -48,7 +56,7 @@ class Viewer {
     this.renderer.toneMappingExposure = 1;
     canvas.appendChild(this.renderer.domElement);
 
-    window.addEventListener("resize", () => {
+    window.addEventListener('resize', () => {
       // Update camera
       camera.aspect = canvas.clientWidth / canvas.clientHeight;
       camera.updateProjectionMatrix();
