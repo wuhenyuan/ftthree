@@ -20,7 +20,11 @@
     "prettier": "^2.2.1"
   },
   "author": "zwr",
-  "contributors": ["xjh", "oyzy", "cy"],
+  "contributors": [
+    "xjh",
+    "oyzy",
+    "cy"
+  ],
   "dependencies": {
     "@babel/core": "^7.15.0",
     "babel-core": "^6.26.3",
@@ -30,6 +34,7 @@
     "camera-controls": "^1.30.0",
     "docdash": "^1.2.0",
     "jsdoc": "^3.6.7",
+    "conventional-changelog-cli": "^2.1.1",
     "rollup": "^2.56.3",
     "rollup-plugin-babel": "^4.4.0",
     "rollup-plugin-node-resolve": "^5.2.0",
@@ -40,6 +45,10 @@
     "commitizen": {
       "path": "./node_modules/cz-customizable"
     }
+  },
+  "lint-staged": {
+    "*.{js,ts}": "eslint --fix",
+    "*.{json,md}": "prettier --write"
   },
   "scripts": {
     "build": "rollup -c",

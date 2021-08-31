@@ -3,9 +3,17 @@
  * @Autor: xjh
  * @Date: 2021-08-30 15:57:38
  * @LastEditors: xjh
- * @LastEditTime: 2021-08-30 17:50:58
+ * @LastEditTime: 2021-08-31 14:54:38
  */
-import { Scene, PerspectiveCamera, WebGLRenderer, AmbientLight,Object3D,sRGBEncoding,ACESFilmicToneMapping } from 'three';
+import {
+  Scene,
+  PerspectiveCamera,
+  WebGLRenderer,
+  AmbientLight,
+  Object3D,
+  sRGBEncoding,
+  ACESFilmicToneMapping
+} from 'three';
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
 
@@ -18,7 +26,7 @@ class Viewer {
   /**
    * 初始化Viewer
    *
-   * @param {HTMLElement} dom dom元素或者domid
+   * @param dom - dom元素或者domid
    */
   constructor(dom) {
     const isDOM = dom instanceof HTMLElement;
