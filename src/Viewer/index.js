@@ -5,7 +5,8 @@
  * @LastEditors: xjh
  * @LastEditTime: 2021-08-30 17:50:58
  */
-import { Scene, PerspectiveCamera, WebGLRenderer, AmbientLight } from 'three';
+import { Scene, PerspectiveCamera, WebGLRenderer, AmbientLight,Object3D,sRGBEncoding,ACESFilmicToneMapping } from 'three';
+import * as THREE from 'three';
 import CameraControls from 'camera-controls';
 
 /**
@@ -16,22 +17,11 @@ import CameraControls from 'camera-controls';
 class Viewer {
   /**
    * 初始化Viewer
-   * @param {domElement/domElementId} dom dom元素或者domid
+   *
+   * @param {HTMLElement} dom dom元素或者domid
    */
   constructor(dom) {
-    let isDOM =
-      typeof HTMLElement === "object"
-        ? function (dom) {
-            return dom instanceof HTMLElement;
-          }
-        : function (dom) {
-            return (
-              dom &&
-              typeof obj === "object" &&
-              obj.nodeType === 1 &&
-              typeof obj.nodeName === "string"
-            );
-          };
+    const isDOM = dom instanceof HTMLElement;
     const canvas = isDOM ? dom : document.getElementById(dom);
 
     /**
@@ -58,16 +48,16 @@ class Viewer {
       13000
     );
     // camera.position.set(877.8443418436102, -622.4167268505374, 666.0409706449788);
-    camera.up.set(0, 0, 1);
+    this.camera.up.set(0, 0, 1);
     Object3D.up.set(0, 0, 1);
-    scene.add(camera);
+    this.scene.add(this.camera);
 
     /**
      * @description 相机控制器
      * @type {cameraControl}
      */
     CameraControls.install({ THREE });
-    this.cameraControl = new CameraControls(camera, canvas);
+    this.cameraControl = new CameraControls(this.camera, canvas);
     this.cameraControl.minPolarAngle = 0;
     this.cameraControl.maxPolarAngle = (Math.PI / 180) * 85;
     this.cameraControl.mouseButtons.left = CameraControls.ACTION.TRUCK;
@@ -86,18 +76,18 @@ class Viewer {
     // this.renderer.setClearColor(new THREE.Color("#000000"));
     this.renderer.setSize(canvas.clientWidth, canvas.clientHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.outputEncoding = THREE.sRGBEncoding;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.outputEncoding = sRGBEncoding;
+    this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1;
     canvas.appendChild(this.renderer.domElement);
 
     window.addEventListener('resize', () => {
       // Update camera
-      camera.aspect = canvas.clientWidth / canvas.clientHeight;
-      camera.updateProjectionMatrix();
+      this.camera.aspect = canvas.clientWidth / canvas.clientHeight;
+      this.camera.updateProjectionMatrix();
       // Update renderer
-      renderer.setSize(canvas.clientWidth, canvas.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      this.renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     });
   }
 }

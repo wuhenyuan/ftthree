@@ -8,17 +8,17 @@
 /**
  * @description 基于three封装的npm私库
  * @param {*} value - dom元素
- * @return  ftthree
+ * @returns  ftthree
  * @version 1.0.0
  */
 import Viewer from './Viewer';
 
 class ftthree {
-  constructor(canvasId) {
+  constructor(dom) {
     /**
-     * @type {THREE.Viewer}
+     * @type {Viewer}
      */
-    this.viewer = new Viewer(canvasId);
+    this.viewer = new Viewer(dom);
   }
 }
 export default ftthree;
