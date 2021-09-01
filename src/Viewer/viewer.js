@@ -99,7 +99,7 @@ class Viewer {
 
     /**
      * @description 动画控制器
-     * @type {camera}
+     * @type {animationManager}
      */
     this.animationManager = [];
 
