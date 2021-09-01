@@ -28,8 +28,8 @@ import CameraControls from 'camera-controls';
 class Viewer {
   /**
    *
-   *
    * 初始化Viewer
+   *
    *
    * @param dom - dom元素或者domid
    * @param options -场景初始化参数
@@ -63,7 +63,7 @@ class Viewer {
       13000
     );
     // this.camera.up.set(0, 0, 1);
-    this.camera.position.set(opts.center[0], opts.center[1], opts.center[2]);
+    this.camera.position.set(opts.center[0], opts.center[1], opts.height);
     this.scene.add(this.camera);
 
     /**
@@ -79,6 +79,7 @@ class Viewer {
     this.cameraControl.mouseButtons.right = CameraControls.ACTION.ROTATE;
     this.cameraControl.minDistance = 1;
     this.cameraControl.maxDistance = 10000;
+    this.cameraControl.rotateTo(opts.pitch, opts.bearing, true);
 
     /**
      * @description 渲染器
@@ -96,6 +97,12 @@ class Viewer {
     this.renderer.toneMappingExposure = 1;
     canvas.appendChild(this.renderer.domElement);
 
+    /**
+     * @description 动画控制器
+     * @type {camera}
+     */
+    this.animationManager = [];
+
     // 测试
     const clock = new THREE.Clock();
     window.addEventListener('resize', () => {
@@ -109,6 +116,11 @@ class Viewer {
     const render = () => {
       const delta = clock.getDelta();
       this.cameraControl.update(delta);
+      this.animationManager.map(item => {
+        if (item.renderCallback) {
+          item.renderCallback(item.data);
+        }
+      });
       this.renderer.render(this.scene, this.camera);
     };
     const animate = () => {
