@@ -7,3 +7,5 @@ import { Viewer } from './Viewer';
 
 // eslint-disable-next-line import/prefer-default-export
 export { Viewer };
+
+export * from './Entity';

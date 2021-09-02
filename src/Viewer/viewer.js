@@ -30,7 +30,6 @@ class Viewer {
    *
    * 初始化Viewer
    *
-   *
    * @param dom - dom元素或者domid
    * @param options -场景初始化参数
    */
