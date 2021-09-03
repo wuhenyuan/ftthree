@@ -9,3 +9,8 @@ import { Viewer } from './Viewer';
 export { Viewer };
 
 export * from './Entity';
+export * from './DrawHelper';
+export * from './LayerService';
+export * from './LoadService';
+export * from './MapUtils';
+export * from './Pop';
