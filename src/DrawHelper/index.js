@@ -1,3 +1,3 @@
 /**
- * @description 绘制类
+ * @description 标绘类
  */
