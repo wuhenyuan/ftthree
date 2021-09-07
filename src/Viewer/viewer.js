@@ -102,7 +102,6 @@ class Viewer {
      */
     this.animationManager = [];
 
-    // 测试
     const clock = new THREE.Clock();
     window.addEventListener('resize', () => {
       // Update camera

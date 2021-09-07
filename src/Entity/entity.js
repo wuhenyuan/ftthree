@@ -15,14 +15,14 @@ class Entity {
    * @returns {Mesh}返回网格对象
    */
   createEntity(options) {
-    const t = options.uniforms;
-    const d = options.vertexShader;
-    const e = options.fragmentShader;
-    const c = new PlaneGeometry(this.radius, this.radius, 2);
-    const a = new ShaderMaterial({
-      uniforms: t,
-      vertexShader: d,
-      fragmentShader: e,
+    const uniform = options.uniforms;
+    const vShader = options.vertexShader;
+    const fShader = options.fragmentShader;
+    const geometry = new PlaneGeometry(this.radius, this.radius, 2);
+    const material = new ShaderMaterial({
+      uniforms: uniform,
+      vertexShader: vShader,
+      fragmentShader: fShader,
       blending: AdditiveBlending,
       transparent: !0,
       depthWrite: !1,
@@ -30,9 +30,9 @@ class Entity {
       side: DoubleSide
       // fog: this.fog
     });
-    const n = new Mesh(c, a);
-    n.id = options.id;
-    return n;
+    const mesh = new Mesh(geometry, material);
+    mesh.id = options.id;
+    return mesh;
   }
 
   /**
