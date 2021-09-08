@@ -1,6 +1,7 @@
 import resolve from 'rollup-plugin-node-resolve';
 import babel from 'rollup-plugin-babel';
 import { uglify } from 'rollup-plugin-uglify';
+import commonjs from '@rollup/plugin-commonjs';
 
 // export default {
 //     input: 'src/index.js',
@@ -25,7 +26,10 @@ module.exports = {
     babel({
       exclude: 'node_modules/**'
     }),
-    uglify()
+    uglify(),
+    commonjs({
+      include: 'node_modules/**'
+    })
   ],
   output: {
     format: 'umd',

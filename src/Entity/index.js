@@ -12,6 +12,6 @@
  */
 import Entity from './entity';
 // import GridHeatMap from './GridHeatmap';
-// import ftHeatMap from './ftHeatmap';
+import ftHeatMap from './ftheatmap';
 // eslint-disable-next-line import/prefer-default-export
-export { Entity };
+export { Entity, ftHeatMap };

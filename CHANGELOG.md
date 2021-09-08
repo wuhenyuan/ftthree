@@ -1,3 +1,13 @@
+## 1.0.1 (2021-09-08)
+
+### Features
+
+- **components:** 新增 hdr ([08d29bd](http://10.0.2.26/smartcity_5/ftthree/commits/08d29bdf475c54f3947a5c2e5e31cfc4c194bc51))
+- **components:** 新增动画控制器 ([eaed7da](http://10.0.2.26/smartcity_5/ftthree/commits/eaed7da0de62c9abd5118c4eae91f02c510314bf))
+- **components:** 新增热力图 ([4cc2748](http://10.0.2.26/smartcity_5/ftthree/commits/4cc2748c230ec095272ce2c97b15c928a270c88c))
+- **components:** 新增要素类 ([1b9e7cf](http://10.0.2.26/smartcity_5/ftthree/commits/1b9e7cf538ebd2aa927fedc6b0731b48a05436c6))
+- **components:** 设置所有架构 ([c715170](http://10.0.2.26/smartcity_5/ftthree/commits/c7151700be78f7fd2883954ae6bd700261a81631))
+
 ## 1.0.1 (2021-09-07)
 
 ### Features
