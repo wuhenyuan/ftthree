@@ -4,13 +4,24 @@
  * @Autor: cy
  * @Date: 2021-08-31 15:37:28
  * @LastEditors: cy
- * @LastEditTime: 2021-09-02 17:19:18
+ * @LastEditTime: 2021-09-08 15:03:21
  */
 
 import Heatmap from 'heatmap.js';
 import * as THREE from 'three';
 
+/**
+ * @description  生成热力图
+ * @returns {Mesh} 根据参数返回热力图
+ * @version 1.0.0
+ */
 class ftHeatMap {
+  /**
+   *
+   * @param {object} obj -参数。包括geojson点集、canvas宽和高，维度、热力图参数、3d热力图高度
+   * @returns {Mesh} 返回的热力图mesh
+   */
+
   constructor(obj) {
     const {
       features,

@@ -1,438 +1,384 @@
-// /* eslint-disable no-debugger */
-// /* eslint-disable no-unused-vars */
-// /* eslint-disable no-param-reassign */
-// /* eslint-disable prefer-destructuring */
-// /* eslint-disable no-else-return */
-// /* eslint-disable array-callback-return */
-// /*
-//  * @Description:
-//  * @Autor: cy
-//  * @Date: 2021-05-13 14:34:14
-//  * @LastEditors: cy
-//  * @LastEditTime: 2021-07-21 11:46:33
-//  */
-// import * as THREE from "three";
-// import TWEEN from "@tweenjs/tween.js";
+/* eslint-disable no-debugger */
+/* eslint-disable no-unused-vars */
+/* eslint-disable no-param-reassign */
+/* eslint-disable prefer-destructuring */
+/* eslint-disable no-else-return */
+/* eslint-disable array-callback-return */
+/*
+ * @Description:
+ * @Autor: cy
+ * @Date: 2021-05-13 14:34:14
+ * @LastEditors: cy
+ * @LastEditTime: 2021-09-07 17:54:54
+ */
+import * as THREE from 'three';
+import TWEEN from '@tweenjs/tween.js';
 
-// export default class GridHeatMap {
-//   constructor() {
-//     this.center = [0, 0];
-//     this.width = 0; // canvas的宽
-//     this.height = 0; // canvas的高
-//     this.max = 0; // 权重值的最大值
-//     this.mesh = null;
-//   }
+/**
+ * @description  生成网格热力图
+ * @returns {Group} 根据参数返回网格热力图
+ * @version 1.0.0
+ */
+class GridHeatMap {
+  /**
+   **
+   *
+   * @description 构造函数
+   * @param {Array} data - 需要绘制的数据,GeoJSON点数组
+   * @param {object} gradient - 颜色分段方案，默认使用内置方案
+   * @returns {Group} 返回网格group
+   */
+  constructor(data, gradient) {
+    this.mesh = this.drawGrid(data, gradient);
+    return this.mesh;
+  }
 
-//   getLines(points, isproject = true, spacing = 700) {
-//     let max = 0;
-//     for (let j = 0; j < points.length; j += 1) {
-//       const { pop } = points[j];
-//       max = Math.max(max, pop);
-//     }
-//     const respoint = [];
-//     points.forEach(item => {
-//       if (isproject) {
-//         const o = projection([item.lon, item.lat]);
-//         // item.lon = o[0];
-//         // item.lat = o[1];
-//         respoint.push({
-//           lon: o[0],
-//           lat: o[1],
-//           pop: item.pop
-//         });
-//       } else {
-//         respoint.push({
-//           lon: item.lon,
-//           lat: item.lat,
-//           pop: item.pop
-//         });
-//       }
-//     });
-//     respoint.sort((a, b) => {
-//       return a.lon - b.lon;
-//     });
-//     const rowArr = [...respoint];
-//     respoint.sort((a, b) => {
-//       return a.lat - b.lat;
-//     });
-//     const columarr = [...respoint];
-//     const rows = [];
-//     const colums = [];
+  getLines(points, spacing = 700) {
+    const respoint = [];
+    points.forEach(item => {
+      respoint.push({
+        lon: item.coordinates[0],
+        lat: item.coordinates[1],
+        value: item.value
+      });
+    });
+    respoint.sort((a, b) => {
+      return a.lon - b.lon;
+    });
+    const rowArr = [...respoint];
+    respoint.sort((a, b) => {
+      return a.lat - b.lat;
+    });
+    const columarr = [...respoint];
+    const rows = [];
+    const colums = [];
 
-//     let thisnum = 1;
-//     let linarr = [];
-//     rowArr.forEach(item => {
-//       if (item.lon !== thisnum) {
-//         if (linarr.length !== 0) {
-//           linarr.sort((a, b) => {
-//             return a.lat - b.lat;
-//           });
-//           const linearr = this.cutLines(linarr, spacing, "lat");
-//           linearr.map(line => {
-//             rows.push(line);
-//           });
-//         }
-//         linarr = [item];
-//       } else {
-//         linarr.push(item);
-//       }
-//       thisnum = item.lon;
-//     });
-//     columarr.forEach(item => {
-//       if (item.lat !== thisnum) {
-//         if (linarr.length !== 0) {
-//           linarr.sort((a, b) => {
-//             return a.lon - b.lon;
-//           });
-//           const linearr = this.cutLines(linarr, spacing, "lon");
-//           linearr.forEach(line => {
-//             colums.push(line);
-//           });
-//         }
-//         linarr = [item];
-//       } else {
-//         linarr.push(item);
-//       }
-//       thisnum = item.lat;
-//     });
-//     const lines = [...rows, ...colums];
+    let thisnum = 1;
+    let linarr = [];
+    rowArr.forEach(item => {
+      if (item.lon !== thisnum) {
+        if (linarr.length !== 0) {
+          linarr.sort((a, b) => {
+            return a.lat - b.lat;
+          });
+          const linearr = this.cutLines(linarr, spacing, 'lat');
+          linearr.map(line => {
+            rows.push(line);
+          });
+        }
+        linarr = [item];
+      } else {
+        linarr.push(item);
+      }
+      thisnum = item.lon;
+    });
+    columarr.forEach(item => {
+      if (item.lat !== thisnum) {
+        if (linarr.length !== 0) {
+          linarr.sort((a, b) => {
+            return a.lon - b.lon;
+          });
+          const linearr = this.cutLines(linarr, spacing, 'lon');
+          linearr.forEach(line => {
+            colums.push(line);
+          });
+        }
+        linarr = [item];
+      } else {
+        linarr.push(item);
+      }
+      thisnum = item.lat;
+    });
+    const lines = [...rows, ...colums];
 
-//     return lines;
-//   }
+    return lines;
+  }
 
-//   /**
-//    * @description: 切断距离过远的线条
-//    * @param {*} points
-//    * @param {*} space
-//    * @param {*} lineType
-//    * @return {*}
-//    * @author: cy
-//    */
+  // /**
+  //  *
+  //  * @description 切断距离过远的线条
+  //  * @param {*} points -要切断的点
+  //  * @param {*} space -切断的距离，一条线上超过这个距离的两个点将被切断
+  //  * @param {*} lineType
+  //  * @returns {*}
+  //  * @author cy
+  //  */
 
-//   cutLines(points, space, lineType) {
-//     const cutPoints = [];
-//     points.map((item, index) => {
-//       if (index > 1 && item[lineType] - points[index - 1][lineType] > space) {
-//         cutPoints.push(index);
-//       }
-//     });
-//     if (cutPoints.length === 0) {
-//       return [points];
-//     } else {
-//       // debugger
-//       const lineArr = [];
-//       for (let i = 0; i < cutPoints.length + 1; i++) {
-//         if (i === cutPoints.length) {
-//           lineArr.push(points.slice(cutPoints[i - 1]));
-//         } else if (i === 0) {
-//           lineArr.push(points.slice(0, cutPoints[i]));
-//         } else {
-//           lineArr.push(points.slice(cutPoints[i - 1], cutPoints[i]));
-//         }
-//       }
-//       return lineArr;
-//     }
-//   }
+  cutLines(points, space, lineType) {
+    const cutPoints = [];
+    points.map((item, index) => {
+      if (index > 1 && item[lineType] - points[index - 1][lineType] > space) {
+        cutPoints.push(index);
+      }
+    });
+    if (cutPoints.length === 0) {
+      return [points];
+    } else {
+      // debugger
+      const lineArr = [];
+      for (let i = 0; i < cutPoints.length + 1; i++) {
+        if (i === cutPoints.length) {
+          lineArr.push(points.slice(cutPoints[i - 1]));
+        } else if (i === 0) {
+          lineArr.push(points.slice(0, cutPoints[i]));
+        } else {
+          lineArr.push(points.slice(cutPoints[i - 1], cutPoints[i]));
+        }
+      }
+      return lineArr;
+    }
+  }
 
-//   /**
-//    * @description: 绘制线
-//    * @param {*} row
-//    * @return {*}
-//    * @author: cy
-//    */
-//   drawLine(row) {
-//     const vertices1 = [];
-//     const vertices = [];
-//     const colors = [];
-//     const geometry = new THREE.BufferGeometry();
-//     row.forEach(coordinate => {
-//       const { lon, lat, pop } = coordinate;
-//       vertices.push(lon, lat, pop);
-//       vertices1.push(lon, lat, pop);
-//       colors.push(...this.getColorByValue(pop));
-//     });
-//     const material = new THREE.LineBasicMaterial({
-//       linewidth: 200,
-//       vertexColors: true,
-//       morphTargets: true
-//     });
-//     const vertexShaderReplacements = [
-//       {
-//         from: "#include <morphtarget_pars_vertex>",
-//         to: `
-//           uniform float morphTargetInfluences[8];
-//         `
-//       },
-//       {
-//         from: "#include <morphnormal_vertex>",
-//         to: `
-//         `
-//       },
-//       {
-//         from: "#include <morphtarget_vertex>",
-//         to: `
-//           transformed += (morphTarget0 - position) * morphTargetInfluences[0];
-//           transformed += (morphTarget1 - position) * morphTargetInfluences[1];
-//           transformed += (morphTarget2 - position) * morphTargetInfluences[2];
-//           transformed += (morphTarget3 - position) * morphTargetInfluences[3];
-//         `
-//       },
-//       {
-//         from: "#include <color_pars_vertex>",
-//         to: `
-//           varying vec3 vColor;
-//           attribute vec3 morphColor0;
-//           attribute vec3 morphColor1;
-//           attribute vec3 morphColor2;
-//           attribute vec3 morphColor3;
-//         `
-//       },
-//       {
-//         from: "#include <color_vertex>",
-//         to: `
-//           vColor.xyz = color * (1.- morphTargetInfluences[0]) +
-//                        morphColor0 * morphTargetInfluences[0] +
-//                        morphColor1 * morphTargetInfluences[1] +
-//                        morphColor2 * morphTargetInfluences[2] +
-//                        morphColor3 * morphTargetInfluences[3];
-//         `
-//       }
-//     ];
-//     material.onBeforeCompile = shader => {
-//       vertexShaderReplacements.forEach(rep => {
-//         shader.vertexShader = shader.vertexShader.replace(rep.from, rep.to);
-//       });
-//     };
-//     geometry.setAttribute(
-//       "position",
-//       new THREE.Float32BufferAttribute(vertices, 3)
-//     );
-//     geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-//     geometry.setAttribute(
-//       "morphColor0",
-//       new THREE.Float32BufferAttribute(colors, 3)
-//     );
-//     geometry.morphAttributes.position = [];
-//     geometry.morphAttributes.color = [];
-//     geometry.morphAttributes.position[0] = new THREE.Float32BufferAttribute(
-//       vertices1,
-//       3
-//     );
-//     geometry.morphAttributes.color[0] = new THREE.Float32BufferAttribute(
-//       colors,
-//       3
-//     );
-//     const lineMesh = new THREE.Line(geometry, material);
-//     return lineMesh;
-//   }
+  // /**
+  //  *
+  //  * @description 绘制线
+  //  * @param {*} row -线数组
+  //  * @param {*} max -最大value值
+  //  * @param {*} gradient -颜色分层方案
+  //  * @returns {Mesh} 返回线mesh
+  //  */
 
-//   /**
-//    * @description: 根据值返回颜色
-//    * @param {*} value
-//    * @return {*}
-//    * @author: cy
-//    */
-//   getColorByValue(value) {
-//     const colors = [
-//       new THREE.Color(`rgb( 35, 100, 120)`),
-//       new THREE.Color(`rgb( 0, 128, 0)`),
-//       new THREE.Color(`rgb( 171, 190, 52)`),
-//       new THREE.Color(`rgb( 193,166,17)`),
-//       new THREE.Color(`rgb( 214, 96, 53)`),
-//       new THREE.Color(`rgb( 234, 57, 45)`),
-//       new THREE.Color(`rgb( 234, 57, 45)`)
-//     ];
-//     const tvalue = Number(value);
-//     if (tvalue < 17) {
-//       return [colors[0].r, colors[0].g, colors[0].b];
-//     } else if (tvalue <= 400) {
-//       return [colors[1].r, colors[1].g, colors[1].b];
-//     } else if (tvalue < 750) {
-//       return [colors[2].r, colors[2].g, colors[2].b];
-//     } else if (tvalue < 1300) {
-//       return [colors[3].r, colors[3].g, colors[3].b];
-//     } else if (tvalue < 3000) {
-//       return [colors[4].r, colors[4].g, colors[4].b];
-//     } else if (tvalue < 3500) {
-//       return [colors[5].r, colors[5].g, colors[5].b];
-//     } else {
-//       return [colors[6].r, colors[6].g, colors[6].b];
-//     }
-//   }
+  drawLine(row, max, gradient) {
+    const vertices1 = [];
+    const vertices = [];
+    const colors = [];
+    const geometry = new THREE.BufferGeometry();
+    row.forEach(coordinate => {
+      const { lon, lat, value } = coordinate;
+      vertices.push(lon, lat, value);
+      vertices1.push(lon, lat, value);
+      colors.push(...this.getColorByValue(value, max, gradient));
+    });
+    const material = new THREE.LineBasicMaterial({
+      linewidth: 200,
+      vertexColors: true,
+      morphTargets: true
+    });
+    const vertexShaderReplacements = [
+      {
+        from: '#include <morphtarget_pars_vertex>',
+        to: `
+          uniform float morphTargetInfluences[8];
+        `
+      },
+      {
+        from: '#include <morphnormal_vertex>',
+        to: `
+        `
+      },
+      {
+        from: '#include <morphtarget_vertex>',
+        to: `
+          transformed += (morphTarget0 - position) * morphTargetInfluences[0];
+          transformed += (morphTarget1 - position) * morphTargetInfluences[1];
+          transformed += (morphTarget2 - position) * morphTargetInfluences[2];
+          transformed += (morphTarget3 - position) * morphTargetInfluences[3];
+        `
+      },
+      {
+        from: '#include <color_pars_vertex>',
+        to: `
+          varying vec3 vColor;
+          attribute vec3 morphColor0;
+          attribute vec3 morphColor1;
+          attribute vec3 morphColor2;
+          attribute vec3 morphColor3;
+        `
+      },
+      {
+        from: '#include <color_vertex>',
+        to: `
+          vColor.xyz = color * (1.- morphTargetInfluences[0]) +
+                       morphColor0 * morphTargetInfluences[0] +
+                       morphColor1 * morphTargetInfluences[1] +
+                       morphColor2 * morphTargetInfluences[2] +
+                       morphColor3 * morphTargetInfluences[3];
+        `
+      }
+    ];
+    material.onBeforeCompile = shader => {
+      vertexShaderReplacements.forEach(rep => {
+        shader.vertexShader = shader.vertexShader.replace(rep.from, rep.to);
+      });
+    };
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.setAttribute('morphColor0', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.morphAttributes.position = [];
+    geometry.morphAttributes.color = [];
+    geometry.morphAttributes.position[0] = new THREE.Float32BufferAttribute(vertices1, 3);
+    geometry.morphAttributes.color[0] = new THREE.Float32BufferAttribute(colors, 3);
+    const lineMesh = new THREE.Line(geometry, material);
+    return lineMesh;
+  }
 
-//   /**
-//    * @description: 线段插值
-//    * @param {*} line
-//    * @return {*}
-//    * @author: cy
-//    */
-//   lineInterpolation(line, issaveold = true) {
-//     // const res = line.reduce((pre, cur, index, arr) => {
-//     //   if (index === 0) {
-//     //     if (issaveold) pre.push(cur)
-//     //   } else {
-//     //     const InterpolationLine = JSON.parse(JSON.stringify(arr[index - 1]))
-//     //     InterpolationLine.gridid = `${cur.gridid}-1`
-//     //     InterpolationLine.districtid = cur.districtid
-//     //     InterpolationLine.lat = (cur.lat + arr[index - 1].lat) / 2
-//     //     InterpolationLine.lon = (cur.lon + arr[index - 1].lon) / 2
-//     //     InterpolationLine.pop = (cur.pop + arr[index - 1].pop) / 2
-//     //     pre.push(InterpolationLine)
-//     //     if (issaveold) pre.push(cur)
-//     //   }
-//     //   return pre
-//     // }, [])
+  // /**
+  //  * @description 根据值返回颜色
+  //  * @param {*} value
+  //  * @returns {*} - RGB数组
+  //  * @author cy
+  //  */
 
-//     const res = [];
-//     for (let i = 0; i < line.length; i++) {
-//       if (i === 0) {
-//         res.push(line[i]);
-//       } else {
-//         const deepCopyLine = JSON.parse(JSON.stringify(line[i - 1]));
-//         deepCopyLine.gridid = `${line[i].gridid}-1`;
-//         deepCopyLine.districtid = line[i].districtid;
-//         deepCopyLine.lat = (line[i].lat + line[i - 1].lat) / 2;
-//         deepCopyLine.lon = (line[i].lon + line[i - 1].lon) / 2;
-//         deepCopyLine.pop = (line[i].pop + line[i - 1].pop) / 2;
-//         res.push(deepCopyLine);
-//         res.push(line[i]);
-//       }
-//     }
+  getColorByValue(
+    value,
+    max = 100,
+    gradient = {
+      '.1': '#00008B',
+      '.25': '#00FF00',
+      '.5': '#00FF00',
+      '.55': '#FFFF33',
+      // '.75': '#FF6600',
+      '.8': '#FF3333'
+    }
+  ) {
+    const keys = Object.keys(gradient);
+    const nums = {};
+    let resColor = null;
+    keys.forEach(key => {
+      if (value < parseFloat(key) * max) {
+        const colors = new THREE.Color(gradient[key]);
+        resColor = [colors.r, colors.g, colors.b];
+      }
+    });
+    return resColor;
+  }
 
-//     return res;
-//   }
+  // /**
+  //  *
+  //  * @param {*} data -绘制数据
+  //  * @param {*} gradient -颜色分段方案
+  //  */
 
-//   /**
-//    * @description: 获取插值点
-//    * @param {*} line
-//    * @return {*}
-//    * @author: cy
-//    */
-//   PointInterpolation(lines) {
-//     const respoints = [];
-//     lines.map(item => {
-//       respoints.push(...this.lineInterpolation(this.lineInterpolation(item)));
-//     });
-//     const newdata = [];
+  drawGrid(data, gradient) {
+    const lines = this.getLines(data, true);
+    let max = 0;
+    for (let j = 0; j < data.length; j += 1) {
+      const { value } = data[j].properties;
+      max = Math.max(max, value);
+    }
+    this.currentline = lines;
+    const lineGroup = new THREE.Group();
+    lines.forEach((line, index) => {
+      const lineMesh = this.drawLine(line, max, gradient);
+      lineMesh.userdata = { lineindex: index };
+      // lineMesh.layers.enable(0);
+      // lineMesh.layers.set(0);
+      lineGroup.add(lineMesh);
+    });
 
-//     const n = respoints.length;
-//     for (let i = 0; i < n; i++) {
-//       let hs = true;
-//       for (let j = i + 1; j < n; j++) {
-//         if (
-//           respoints[i].lat === respoints[j].lat &&
-//           respoints[i].lon === respoints[j].lon
-//         ) {
-//           hs = false;
-//           break;
-//         }
-//       }
-//       if (hs) newdata.push(respoints[i]);
-//     }
-//     return newdata;
-//   }
+    // const lineGroup = this.drawPlane(data)
+    return lineGroup;
+  }
 
-//   /**
-//    * @description: 绘制网格
-//    * @param {*} data
-//    * @return {*}
-//    * @author: cy
-//    */
-//   drawGrip(data) {
-//     const lines = this.getLines(data, true);
-//     // const points = this.PointInterpolation(lines)
-//     // // const content = JSON.stringify(points)
-//     // // const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
-//     // // saveAs(blob, 'hello world.txt')
-//     // const reslines = this.getLines(points, false)
-//     this.currentline = lines;
-//     const lineGroup = new THREE.Group();
-//     lines.forEach((line, index) => {
-//       const lineMesh = this.drawLine(line);
-//       lineMesh.userdata = { lineindex: index };
-//       // lineMesh.layers.enable(0);
-//       // lineMesh.layers.set(0);
-//       lineGroup.add(lineMesh);
-//     });
+  /**
+   *
+   * @description 更新网格。如果需要动态变化，需要调用TWEEN库
+   * @param {Group} grid -需要更新的网格
+   * @param {Array} data -用来更新网格的数据,需要与创建时的数据除了数值value之外其他相同
+   * @param {object} gradient -颜色分层对象,默认使用内置的分层
+   * @param {boolean} isAnimation -是否动态变化，默认为否
+   * @param {number} animationTime -动态变化时间  默认为1000毫秒
+   * @param {Function} callback -回调函数，完成修改后调用
+   */
 
-//     // const lineGroup = this.drawPlane(data)
-//     return lineGroup;
-//   }
-
-//   /**
-//    * @description: 根据数据更新原网格
-//    * @param {*} grid
-//    * @param {*} data
-//    * @return {*}
-//    * @author: cy
-//    */
-//   updateGrid(grid, data, callback = () => {}) {
-//     const lines = this.getLines(data, true);
-//     // const points = this.PointInterpolation(lines);
-
-//     // const reslines = this.getLines(points, false);
-//     const currentline = this.currentline;
-//     grid.traverse(child => {
-//       const userdata = child.userdata;
-//       if (userdata) {
-//         const lineIndex = userdata.lineindex;
-//         const vertices = [];
-//         const colors = [];
-//         for (let i = 0; i < lines[lineIndex].length; i++) {
-//           const item = lines[lineIndex][i];
-//           vertices.push(item.lon, item.lat, item.pop);
-//           colors.push(...this.getColorByValue(item.pop));
-//         }
-//         child.geometry.deleteAttribute("morphColor0");
-//         child.geometry.setAttribute(
-//           "morphColor0",
-//           new THREE.Float32BufferAttribute(colors, 3)
-//         );
-//         child.geometry.morphAttributes.position = [];
-//         child.geometry.morphAttributes.position[0] = new THREE.Float32BufferAttribute(
-//           vertices,
-//           3
-//         );
-//       }
-//     });
-//     const tween1 = new TWEEN.Tween({ endPointIndex: 0 })
-//       .to({ endPointIndex: 1 }, 1000)
-//       .onUpdate(iii => {
-//         // if (iii.endPointIndex % 0.3 === 0) {
-//         grid.traverse(child => {
-//           const userdata = child.userdata;
-//           if (userdata) {
-//             child.morphTargetInfluences[0] = iii.endPointIndex;
-//           }
-//         });
-//         // }
-//       })
-//       .onComplete(() => {
-//         grid.traverse(child => {
-//           const userdata = child.userdata;
-//           if (userdata) {
-//             const lineIndex = userdata.lineindex;
-//             const vertices = [];
-//             const colors = [];
-//             for (let i = 0; i < lines[lineIndex].length; i++) {
-//               const item = lines[lineIndex][i];
-//               vertices.push(item.lon, item.lat, item.pop);
-//               colors.push(...this.getColorByValue(item.pop));
-//             }
-//             child.geometry.setAttribute(
-//               "color",
-//               new THREE.Float32BufferAttribute(colors, 3)
-//             );
-//             child.geometry.setAttribute(
-//               "position",
-//               new THREE.Float32BufferAttribute(vertices, 3)
-//             );
-//             child.geometry.attributes.position.needsUpdate = true;
-//             child.geometry.attributes.color.needsUpdate = true;
-//           }
-//         });
-//         callback();
-//       });
-//     tween1.start();
-//   }
-// }
+  static updateGrid(
+    grid,
+    data,
+    gradient,
+    isAnimation = false,
+    animationTime = 1000,
+    callback = () => {}
+  ) {
+    const lines = this.getLines(data, true);
+    let max = 0;
+    for (let j = 0; j < data.length; j += 1) {
+      const { value } = data[j].properties;
+      max = Math.max(max, value);
+    }
+    grid.traverse(child => {
+      const userdata = child.userdata;
+      if (userdata) {
+        const lineIndex = userdata.lineindex;
+        const vertices = [];
+        const colors = [];
+        for (let i = 0; i < lines[lineIndex].length; i++) {
+          const item = lines[lineIndex][i];
+          vertices.push(item.lon, item.lat, item.value);
+          colors.push(...this.getColorByValue(item.value, max, gradient));
+        }
+        child.geometry.deleteAttribute('morphColor0');
+        child.geometry.setAttribute('morphColor0', new THREE.Float32BufferAttribute(colors, 3));
+        child.geometry.morphAttributes.position = [];
+        child.geometry.morphAttributes.position[0] = new THREE.Float32BufferAttribute(vertices, 3);
+      }
+    });
+    if (isAnimation) {
+      const tween1 = new TWEEN.Tween({ endPointIndex: 0 })
+        .to({ endPointIndex: 1 }, animationTime)
+        .onUpdate(iii => {
+          // if (iii.endPointIndex % 0.3 === 0) {
+          grid.traverse(child => {
+            const userdata = child.userdata;
+            if (userdata) {
+              child.morphTargetInfluences[0] = iii.endPointIndex;
+            }
+          });
+          // }
+        })
+        .onComplete(() => {
+          grid.traverse(child => {
+            const userdata = child.userdata;
+            if (userdata) {
+              const lineIndex = userdata.lineindex;
+              const vertices = [];
+              const colors = [];
+              for (let i = 0; i < lines[lineIndex].length; i++) {
+                const item = lines[lineIndex][i];
+                vertices.push(item.lon, item.lat, item.value);
+                colors.push(...this.getColorByValue(item.value, max, gradient));
+              }
+              child.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+              child.geometry.setAttribute(
+                'position',
+                new THREE.Float32BufferAttribute(vertices, 3)
+              );
+              child.geometry.attributes.position.needsUpdate = true;
+              child.geometry.attributes.color.needsUpdate = true;
+            }
+          });
+          callback();
+        });
+      tween1.start();
+    } else {
+      const changePromise = new Promise(() => {
+        grid.traverse(child => {
+          const userdata = child.userdata;
+          if (userdata) {
+            child.morphTargetInfluences[0] = 1;
+          }
+        });
+      });
+      changePromise.then(() => {
+        grid.traverse(child => {
+          const userdata = child.userdata;
+          if (userdata) {
+            const lineIndex = userdata.lineindex;
+            const vertices = [];
+            const colors = [];
+            for (let i = 0; i < lines[lineIndex].length; i++) {
+              const item = lines[lineIndex][i];
+              vertices.push(item.lon, item.lat, item.value);
+              colors.push(...this.getColorByValue(item.value, max, gradient));
+            }
+            child.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            child.geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            child.geometry.attributes.position.needsUpdate = true;
+            child.geometry.attributes.color.needsUpdate = true;
+          }
+        });
+        callback();
+      });
+    }
+  }
+}
+export default GridHeatMap;
