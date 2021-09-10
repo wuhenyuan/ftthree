@@ -19,6 +19,7 @@
 // } from 'three';
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
+import EnvironmentHDR from './hdr';
 
 /**
  * @description  初始化场景
@@ -102,6 +103,8 @@ class Viewer {
      */
     this.animationManager = [];
 
+    this.environmentHDR = new EnvironmentHDR({ renderer: this.renderer });
+
     const clock = new THREE.Clock();
     window.addEventListener('resize', () => {
       // Update camera
@@ -114,11 +117,6 @@ class Viewer {
     const render = () => {
       const delta = clock.getDelta();
       this.cameraControl.update(delta);
-      this.animationManager.map(item => {
-        if (item.renderCallback) {
-          item.renderCallback(item.data);
-        }
-      });
       this.renderer.render(this.scene, this.camera);
     };
     const animate = () => {

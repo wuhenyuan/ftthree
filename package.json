@@ -38,6 +38,7 @@
     "docdash": "^1.2.0",
     "heatmap.js": "^2.0.5",
     "jsdoc": "^3.6.7",
+    "patch-package": "^6.4.7",
     "rollup": "^2.56.3",
     "rollup-plugin-babel": "^4.4.0",
     "rollup-plugin-node-resolve": "^5.2.0",
@@ -60,6 +61,7 @@
     "lint": "eslint --ext .js,.vue src",
     "genlog": "conventional-changelog -p angular -i CHANGELOG.md -s",
     "commit": "git add . && git cz && yarn run genlog && git push",
-    "commitsingle": "git cz && yarn run genlog && git push"
+    "commitsingle": "git cz && yarn run genlog && git push",
+    "postinstall": "patch-package"
   }
 }
