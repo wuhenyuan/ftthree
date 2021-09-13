@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-03 09:39:33
  * @LastEditors: xjh
- * @LastEditTime: 2021-09-10 16:21:59
+ * @LastEditTime: 2021-09-13 11:55:27
  */
 
 import { PlaneGeometry, ShaderMaterial, AdditiveBlending, DoubleSide, Mesh, Vector3 } from 'three';
@@ -21,11 +21,11 @@ class Entity extends DestroyAble(Eventable(DefineReactive)) {
     if (!options) {
       throw new Error('Invalid options when creating entity.');
     }
-    if (!options.geometryType) {
-      throw new Error('Invalid geometryType when creating entity.');
-    }
+    // if (!options.geometryType) {
+    //   throw new Error('Invalid geometryType when creating entity.');
+    // }
     super();
-    const baseOpt = {
+    const opt = {
       name: 'entity',
       id: null,
       show: !0,
@@ -40,19 +40,19 @@ class Entity extends DestroyAble(Eventable(DefineReactive)) {
       hover: null
     };
     this.id = id;
-    this.opt = { ...baseOpt, ...options };
-    this.name = this.opt.name;
-    this.show = this.opt.show;
-    this.rotation = this.opt.rotation;
-    this.position = this.opt.position;
-    this.scale = this.opt.scathis.opte;
-    this.renderOrder = this.opt.renderOrder;
-    this.fog = this.opt.fog;
-    this.click = this.opt.click;
-    this.hover = this.opt.hover;
-    this.userData = this.opt.userData;
-    this.layers = this.opt.layers;
-    this.withEntryAni = this.opt.withEntryAni;
+    const baseOpt = { ...opt, ...options };
+    this.name = baseOpt.name;
+    this.show = baseOpt.show;
+    this.rotation = baseOpt.rotation;
+    this.position = baseOpt.position;
+    this.scale = baseOpt.scale;
+    this.renderOrder = baseOpt.renderOrder;
+    this.fog = baseOpt.fog;
+    this.click = baseOpt.click;
+    this.hover = baseOpt.hover;
+    this.userData = baseOpt.userData;
+    this.layers = baseOpt.layers;
+    this.withEntryAni = baseOpt.withEntryAni;
     this.entities = [];
     this.entityIds = [];
     this.featureExtends = [];

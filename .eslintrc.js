@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 18:00:11
- * @LastEditTime: 2021-09-06 16:30:24
+ * @LastEditTime: 2021-09-13 15:56:26
  * @LastEditors: xjh
  * @Description: In User Settings Edit
  * @FilePath: \smart_city_traffic\.eslintrc.js
@@ -61,7 +61,9 @@ module.exports = {
           'request', // for Express requests
           'res', // for Express responses
           'response', // for Express responses
-          'state' // for vuex state
+          'state', // for vuex state
+          'entity',
+          'target'
         ]
       }
     ],

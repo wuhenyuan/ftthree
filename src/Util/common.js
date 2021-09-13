@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-08 11:14:26
  * @LastEditors: xjh
- * @LastEditTime: 2021-09-08 11:33:59
+ * @LastEditTime: 2021-09-13 16:05:35
  */
 
 /**
@@ -35,4 +35,18 @@ export function isString(obj) {
     return false;
   }
   return typeof obj === 'string' || (obj.constructor !== null && obj.constructor === String);
+}
+
+/**
+ * Merges the properties of sources into destination object.
+ *
+ * @param {object} target -目标
+ * @param {object} object - object
+ * @returns {object} - object
+ */
+export function extend(target, object) {
+  Reflect.ownKeys(object).forEach(key => {
+    target[key] = object[key];
+  });
+  return target;
 }

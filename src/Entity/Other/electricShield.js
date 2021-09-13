@@ -1,0 +1,158 @@
+/*
+ * @Description:
+ * @Autor: xjh
+ * @Date: 2021-09-10 17:58:21
+ * @LastEditors: xjh
+ * @LastEditTime: 2021-09-13 16:57:04
+ */
+import {
+  Mesh,
+  Vector3,
+  SphereBufferGeometry,
+  MeshBasicMaterial,
+  Color
+  // AdditiveBlending,
+  // DoubleSide
+} from 'three';
+import Entity from '../entity';
+import { extend } from '../../Util/common';
+
+class ElectricShield extends Entity {
+  constructor(options) {
+    const baseOpt = {
+      name: 'electricShield',
+      show: !0,
+      color: '#9999FF',
+      opacity: 1,
+      radius: 100,
+      rotation: new Vector3(Math.PI / 2, 0, 0)
+    };
+    const curOpt = { ...baseOpt, ...options };
+    super('11234422', curOpt);
+    extend(this, curOpt);
+    this.addEventListener('entity_add', () => {
+      this.add();
+    });
+    this.addEventListener('entity_remove', () => {
+      this.remove();
+    });
+  }
+
+  add() {
+    const geometry = new SphereBufferGeometry(this.radius, 32, 32);
+    // const uniforms = {
+    //   time: { type: 'f', value: 0 },
+    //   color: {
+    //     type: 'c',
+    //     value: new Color(this.color)
+    //   },
+    //   opacity: { type: 'f', value: this.opacity }
+    // };
+    // const material = new ShaderMaterial({
+    //   uniforms,
+    //   vertexShader: `precision lowp float;
+    //   precision lowp int;
+    //   #include <fog_pars_vertex>
+    //   varying vec2 vUv;
+    //   void main() {
+    //     vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
+    //     vUv = uv;
+    //     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    //     #include <fog_vertex>
+    //   }`,
+    //   fragmentShader: `#extension GL_OES_standard_derivatives : enable
+    //     uniform vec3 color;
+    //     uniform float opacity;
+    //     uniform float time;
+    //     varying vec2 vUv;
+    //     #define pi 3.1415926535
+    //     #define PI2RAD 0.01745329252
+    //     #define TWO_PI (2. * PI)
+    //     float rands(float p){
+    //         return fract(sin(p) * 10000.0);
+    //       }
+    //     float noise(vec2 p){
+    //       float t = time / 20000.0;
+    //         if(t > 1.0) t -= floor(t);
+    //           return rands(p.x * 14. + p.y * sin(t) * 0.5);
+    //         }
+    //         vec2 sw(vec2 p){
+    //           return vec2(floor(p.x), floor(p.y));
+    //         }
+    //         vec2 se(vec2 p){
+    //           return vec2(ceil(p.x), floor(p.y));
+    //         }
+    //         vec2 nw(vec2 p){
+    //           return vec2(floor(p.x), ceil(p.y));
+    //         }
+    //         vec2 ne(vec2 p){
+    //           return vec2(ceil(p.x), ceil(p.y));
+    //         }
+    //     float smoothNoise(vec2 p){
+    //         vec2 inter = smoothstep(0.0, 1.0, fract(p));
+    //         float s = mix(noise(sw(p)), noise(se(p)), inter.x);
+    //         float n = mix(noise(nw(p)), noise(ne(p)), inter.x);
+    //             return mix(s, n, inter.y);
+    //     }
+    //     float fbm(vec2 p){
+    //         float z = 2.0;
+    //         float rz = 0.0;
+    //         vec2 bp = p;
+    //         for(float i = 1.0; i < 6.0; i++){
+    //           rz += abs((smoothNoise(p) - 0.5)* 2.0) / z;
+    //           z *= 2.0;
+    //           p *= 2.0;
+    //         }
+    //         return rz;
+    //       }
+    //     void main() {
+    //         vec2 uv = vUv;
+    //         vec2 uv2 = vUv;
+    //         if (uv.y < 0.5) {
+    //               discard;
+    //         }
+    //     uv *= 4.;
+    //     float rz = fbm(uv);
+    //     uv /= exp(mod(time * 2.0, pi));
+    //     rz *= pow(15., 0.9);
+    //     gl_FragColor = mix(vec4(color, opacity) / rz, vec4(color, 0.1), 0.2);
+    //       if (uv2.x < 0.05) {
+    //         gl_FragColor = mix(vec4(color, 0.1), gl_FragColor, uv2.x / 0.05);
+    //       }
+    //       if (uv2.x > 0.95){
+    //         gl_FragColor = mix(gl_FragColor, vec4(color, 0.1), (uv2.x - 0.95) / 0.05);
+    //       }
+    //   }`,
+    //   blending: AdditiveBlending,
+    //   transparent: !0,
+    //   depthWrite: !1,
+    //   depthTest: !0,
+    //   side: DoubleSide
+    // });
+
+    const material = new MeshBasicMaterial({
+      color: new Color(this.color)
+    });
+    const mesh = new Mesh(geometry, material);
+    mesh.name = this.name;
+    mesh.visible = this.show;
+    mesh.renderOrder = this.renderOrder;
+    mesh.click = this.click;
+    mesh.hover = this.hover;
+    this.entities.push(mesh);
+    mesh.scale.set(
+      Math.max(this.scale.x, 0.01),
+      Math.max(this.scale.y, 0.01),
+      Math.max(this.scale.z, 0.01)
+    );
+    mesh.rotation.set(this.rotation.x, this.rotation.y, this.rotation.z);
+    this.viewer.scene.add(mesh);
+  }
+
+  remove() {
+    this.disposeHierarchy(this.entities[0], this.dispose);
+    this.viewer.scene.remove(this.entities[0]);
+  }
+}
+
+export default ElectricShield;

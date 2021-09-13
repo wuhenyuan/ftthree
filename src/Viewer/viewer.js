@@ -2,21 +2,9 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-08-30 15:57:38
- * @LastEditors: cy
- * @LastEditTime: 2021-09-06 15:21:44
+ * @LastEditors: xjh
+ * @LastEditTime: 2021-09-13 17:06:50
  */
-// import {
-//   Scene,
-//   PerspectiveCamera,
-//   WebGLRenderer,
-//   AmbientLight,
-//   sRGBEncoding,
-//   ACESFilmicToneMapping,
-//   PlaneGeometry,
-//   MeshBasicMaterial,
-//   Color,
-//   Mesh
-// } from 'three';
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
 import EnvironmentHDR from './hdr';
@@ -97,6 +85,7 @@ class Viewer {
     this.renderer.toneMappingExposure = 1;
     canvas.appendChild(this.renderer.domElement);
 
+    this.entities = [];
     /**
      * @description 动画控制器
      * @type {animationManager}
@@ -124,6 +113,30 @@ class Viewer {
       window.requestAnimationFrame(animate);
     };
     animate();
+  }
+
+  addEntity(entity) {
+    if (!entity) {
+      throw new Error('entity is null');
+    } else if (entity.hasEventListener) {
+      entity.hasEventListener('entity_add');
+      entity.viewer = this;
+      entity.fireEvent({
+        type: 'entity_add',
+        viewer: this
+      });
+    }
+    this.entities.push(entity);
+  }
+
+  removeEntity(entity) {
+    if (this.entities.indexOf(entity) > -1) {
+      entity.fireEvent({
+        type: 'entity_remove',
+        viewer: this
+      });
+      this.entities.splice(this.entities.indexOf(entity), 1);
+    }
   }
 }
 
