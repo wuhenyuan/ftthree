@@ -55,6 +55,7 @@
     "*.{json,md}": "prettier --write"
   },
   "scripts": {
+    "patch": "patch-package",
     "build": "rollup -c",
     "docs": "jsdoc --configure jsdoc.config.json",
     "prepare": "husky install",

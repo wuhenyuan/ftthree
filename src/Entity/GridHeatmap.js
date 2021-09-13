@@ -9,7 +9,7 @@
  * @Autor: cy
  * @Date: 2021-05-13 14:34:14
  * @LastEditors: cy
- * @LastEditTime: 2021-09-07 17:54:54
+ * @LastEditTime: 2021-09-13 09:43:01
  */
 import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
@@ -26,20 +26,27 @@ class GridHeatMap {
    * @description 构造函数
    * @param {Array} data - 需要绘制的数据,GeoJSON点数组
    * @param {object} gradient - 颜色分段方案，默认使用内置方案
+   * @param {nums} space - 网格线切割，线上超过这个距离的两个点会被分割
    * @returns {Group} 返回网格group
    */
-  constructor(data, gradient) {
-    this.mesh = this.drawGrid(data, gradient);
+  constructor(data, gradient, space) {
+    this.mesh = this.drawGrid(data, gradient, space);
+
+    // GridHeatMap.prototype.getLines = this.getLines;
+    // GridHeatMap.prototype.cutLines = this.cutLines;
+    // GridHeatMap.prototype.drawLine = this.drawLine;
+    // GridHeatMap.prototype.getColorByValue = this.getColorByValue;
+    // GridHeatMap.prototype.updateGrid = this.updateGrid;
     return this.mesh;
   }
 
-  getLines(points, spacing = 700) {
+  static getLines(points, spacing = 700) {
     const respoint = [];
     points.forEach(item => {
       respoint.push({
         lon: item.coordinates[0],
         lat: item.coordinates[1],
-        value: item.value
+        value: item.properties.value
       });
     });
     respoint.sort((a, b) => {
@@ -61,7 +68,7 @@ class GridHeatMap {
           linarr.sort((a, b) => {
             return a.lat - b.lat;
           });
-          const linearr = this.cutLines(linarr, spacing, 'lat');
+          const linearr = GridHeatMap.cutLines(linarr, spacing, 'lat');
           linearr.map(line => {
             rows.push(line);
           });
@@ -78,7 +85,7 @@ class GridHeatMap {
           linarr.sort((a, b) => {
             return a.lon - b.lon;
           });
-          const linearr = this.cutLines(linarr, spacing, 'lon');
+          const linearr = GridHeatMap.cutLines(linarr, spacing, 'lon');
           linearr.forEach(line => {
             colums.push(line);
           });
@@ -104,7 +111,7 @@ class GridHeatMap {
   //  * @author cy
   //  */
 
-  cutLines(points, space, lineType) {
+  static cutLines(points, space, lineType) {
     const cutPoints = [];
     points.map((item, index) => {
       if (index > 1 && item[lineType] - points[index - 1][lineType] > space) {
@@ -138,7 +145,7 @@ class GridHeatMap {
   //  * @returns {Mesh} 返回线mesh
   //  */
 
-  drawLine(row, max, gradient) {
+  static drawLine(row, max, gradient) {
     const vertices1 = [];
     const vertices = [];
     const colors = [];
@@ -147,7 +154,7 @@ class GridHeatMap {
       const { lon, lat, value } = coordinate;
       vertices.push(lon, lat, value);
       vertices1.push(lon, lat, value);
-      colors.push(...this.getColorByValue(value, max, gradient));
+      colors.push(...GridHeatMap.getColorByValue(value, max, gradient));
     });
     const material = new THREE.LineBasicMaterial({
       linewidth: 200,
@@ -219,24 +226,23 @@ class GridHeatMap {
   //  * @author cy
   //  */
 
-  getColorByValue(
-    value,
-    max = 100,
-    gradient = {
+  static getColorByValue(value, max = 100, gradient) {
+    const curgradient = gradient || {
       '.1': '#00008B',
       '.25': '#00FF00',
       '.5': '#00FF00',
       '.55': '#FFFF33',
       // '.75': '#FF6600',
       '.8': '#FF3333'
-    }
-  ) {
-    const keys = Object.keys(gradient);
-    const nums = {};
-    let resColor = null;
-    keys.forEach(key => {
-      if (value < parseFloat(key) * max) {
-        const colors = new THREE.Color(gradient[key]);
+    };
+
+    const keys = Object.keys(curgradient);
+    const defaultcolor = new THREE.Color(curgradient[keys[keys.length - 1]]);
+    let resColor = [defaultcolor.r, defaultcolor.g, defaultcolor.b];
+    keys.reverse().forEach(key => {
+      const dotvalue = parseFloat(key) * max;
+      if (value < dotvalue) {
+        const colors = new THREE.Color(curgradient[key]);
         resColor = [colors.r, colors.g, colors.b];
       }
     });
@@ -249,8 +255,8 @@ class GridHeatMap {
   //  * @param {*} gradient -颜色分段方案
   //  */
 
-  drawGrid(data, gradient) {
-    const lines = this.getLines(data, true);
+  drawGrid(data, gradient, space = 10) {
+    const lines = GridHeatMap.getLines(data, space);
     let max = 0;
     for (let j = 0; j < data.length; j += 1) {
       const { value } = data[j].properties;
@@ -259,7 +265,7 @@ class GridHeatMap {
     this.currentline = lines;
     const lineGroup = new THREE.Group();
     lines.forEach((line, index) => {
-      const lineMesh = this.drawLine(line, max, gradient);
+      const lineMesh = GridHeatMap.drawLine(line, max, gradient);
       lineMesh.userdata = { lineindex: index };
       // lineMesh.layers.enable(0);
       // lineMesh.layers.set(0);
@@ -282,20 +288,22 @@ class GridHeatMap {
    */
 
   static updateGrid(
-    grid,
+    mesh,
     data,
     gradient,
+    space,
     isAnimation = false,
     animationTime = 1000,
     callback = () => {}
   ) {
-    const lines = this.getLines(data, true);
+    // eslint-disable-next-line no-undef
+    const lines = GridHeatMap.getLines(data, space);
     let max = 0;
     for (let j = 0; j < data.length; j += 1) {
       const { value } = data[j].properties;
       max = Math.max(max, value);
     }
-    grid.traverse(child => {
+    mesh.traverse(child => {
       const userdata = child.userdata;
       if (userdata) {
         const lineIndex = userdata.lineindex;
@@ -304,7 +312,7 @@ class GridHeatMap {
         for (let i = 0; i < lines[lineIndex].length; i++) {
           const item = lines[lineIndex][i];
           vertices.push(item.lon, item.lat, item.value);
-          colors.push(...this.getColorByValue(item.value, max, gradient));
+          colors.push(...GridHeatMap.getColorByValue(item.value, max, gradient));
         }
         child.geometry.deleteAttribute('morphColor0');
         child.geometry.setAttribute('morphColor0', new THREE.Float32BufferAttribute(colors, 3));
@@ -317,7 +325,7 @@ class GridHeatMap {
         .to({ endPointIndex: 1 }, animationTime)
         .onUpdate(iii => {
           // if (iii.endPointIndex % 0.3 === 0) {
-          grid.traverse(child => {
+          mesh.traverse(child => {
             const userdata = child.userdata;
             if (userdata) {
               child.morphTargetInfluences[0] = iii.endPointIndex;
@@ -326,7 +334,7 @@ class GridHeatMap {
           // }
         })
         .onComplete(() => {
-          grid.traverse(child => {
+          mesh.traverse(child => {
             const userdata = child.userdata;
             if (userdata) {
               const lineIndex = userdata.lineindex;
@@ -335,7 +343,7 @@ class GridHeatMap {
               for (let i = 0; i < lines[lineIndex].length; i++) {
                 const item = lines[lineIndex][i];
                 vertices.push(item.lon, item.lat, item.value);
-                colors.push(...this.getColorByValue(item.value, max, gradient));
+                colors.push(...GridHeatMap.getColorByValue(item.value, max, gradient));
               }
               child.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
               child.geometry.setAttribute(
@@ -351,7 +359,7 @@ class GridHeatMap {
       tween1.start();
     } else {
       const changePromise = new Promise(() => {
-        grid.traverse(child => {
+        mesh.traverse(child => {
           const userdata = child.userdata;
           if (userdata) {
             child.morphTargetInfluences[0] = 1;
@@ -359,7 +367,7 @@ class GridHeatMap {
         });
       });
       changePromise.then(() => {
-        grid.traverse(child => {
+        mesh.traverse(child => {
           const userdata = child.userdata;
           if (userdata) {
             const lineIndex = userdata.lineindex;
@@ -368,7 +376,7 @@ class GridHeatMap {
             for (let i = 0; i < lines[lineIndex].length; i++) {
               const item = lines[lineIndex][i];
               vertices.push(item.lon, item.lat, item.value);
-              colors.push(...this.getColorByValue(item.value, max, gradient));
+              colors.push(...GridHeatMap.getColorByValue(item.value, max, gradient));
             }
             child.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
             child.geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));

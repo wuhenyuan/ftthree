@@ -1,0 +1,59 @@
+<!--
+ * @Description: 
+ * @Autor: cy
+ * @Date: 2021-09-13 16:49:43
+ * @LastEditors: cy
+ * @LastEditTime: 2021-09-13 17:17:59
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>线性文字</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="three-container"></div>
+
+    <script src="../build/ftthree.js"></script>
+    <script src="../build/three.js"></script>
+    <script>
+      let container = document.getElementById('three-container');
+      let viewer = new ftthree.Viewer(container, {
+        center: [0, 0],
+        height: 100,
+        pitch: 0,
+        bearing: 45
+      });
+      window.viewer = viewer;
+      const geometry = new THREE.PlaneGeometry(50, 50);
+      const material = new THREE.MeshBasicMaterial({
+        color: new THREE.Color('#0000FF')
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      // mesh.rotateX(Math.PI / 2);
+      viewer.scene.add(mesh);
+    </script>
+  </body>
+</html>

@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2021-09-01 15:58:02
- * @LastEditors: xjh
- * @LastEditTime: 2021-09-13 09:53:33
+ * @LastEditors: cy
+ * @LastEditTime: 2021-09-13 17:19:46
  */
 /**
  * @description 几何要素
@@ -12,7 +12,9 @@
  */
 import Entity from './entity';
 import ElectricShield from './Other/electricShield';
-// import GridHeatMap from './GridHeatmap';
-// import ftHeatMap from './ftheatmap';
+import GridHeatMap from './GridHeatmap';
+import ftHeatMap from './ftHeatmap';
+import LineText from './lineText';
+
 // eslint-disable-next-line import/prefer-default-export
-export { Entity, ElectricShield };
+export { Entity, ftHeatMap, GridHeatMap, LineText, ElectricShield };
