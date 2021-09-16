@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-10 10:19:06
  * @LastEditors: cy
- * @LastEditTime: 2021-09-14 16:47:40
+ * @LastEditTime: 2021-09-16 17:10:43
 -->
 <html lang="en">
   <head>
@@ -76,7 +76,14 @@
             });
           }
         }
-        ftthree.GridHeatMap.updateGrid(gridheatmap, features1, null, 10);
+        ftthree.GridHeatMap.updateGrid({
+          gridheatmap: gridheatmap,
+          data: features1,
+          space: 10,
+          callback: () => {
+            console.log('23222222222222222222222222222');
+          }
+        });
       }, 3000);
     </script>
   </body>

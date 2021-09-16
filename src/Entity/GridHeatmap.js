@@ -9,7 +9,7 @@
  * @Autor: cy
  * @Date: 2021-05-13 14:34:14
  * @LastEditors: cy
- * @LastEditTime: 2021-09-14 16:52:12
+ * @LastEditTime: 2021-09-16 17:11:06
  */
 import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
@@ -320,15 +320,16 @@ class GridHeatMap extends Entity {
    * @param {Function} callback -回调函数，完成修改后调用
    */
 
-  static updateGrid(
-    gridheatmap,
-    data,
-    gradient,
-    space,
-    isAnimation = false,
-    animationTime = 1000,
-    callback = () => {}
-  ) {
+  static updateGrid(obj) {
+    const {
+      gridheatmap,
+      data,
+      gradient = null,
+      space,
+      isAnimation = false,
+      animationTime = 1000,
+      callback = () => {}
+    } = obj;
     const mesh = gridheatmap.entities[0];
 
     // eslint-disable-next-line no-undef
@@ -338,6 +339,7 @@ class GridHeatMap extends Entity {
       const { value } = data[j].properties;
       max = Math.max(max, value);
     }
+    console.log(lines);
     mesh.traverse(child => {
       const userdata = child.userdata;
       if (userdata) {
