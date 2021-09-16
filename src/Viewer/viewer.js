@@ -3,13 +3,15 @@
  * @Autor: xjh
  * @Date: 2021-08-30 15:57:38
  * @LastEditors: oyzy
- * @LastEditTime: 2021-09-15 16:56:52
+ * @LastEditTime: 2021-09-16 11:09:18
  */
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
+import TWEEN from '@tweenjs/tween.js';
 import EnvironmentHDR from './hdr';
 import ClickHandle from '../Handle/clickHandle';
 
+import AnimationManager from './animationManager';
 /**
  * @description  初始化场景
  * @returns {Viewer} 返回场景viewer
@@ -91,8 +93,7 @@ class Viewer {
      * @description 动画控制器
      * @type {animationManager}
      */
-    this.animationManager = [];
-
+    this.animationManager = new AnimationManager();
     this.environmentHDR = new EnvironmentHDR({ renderer: this.renderer });
 
     // 注册entity的click事件
@@ -110,6 +111,8 @@ class Viewer {
     const render = () => {
       const delta = clock.getDelta();
       this.cameraControl.update(delta);
+      TWEEN.update();
+      this.animationManager.excute();
       this.renderer.render(this.scene, this.camera);
     };
     const animate = () => {
