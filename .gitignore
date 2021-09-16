@@ -1,8 +1,8 @@
 .DS_Store
 node_modules
-/dist/*
-/docs/*
-/build/*
+dist/
+docs/*
+build/
 
 CHANGELOG.md
 
