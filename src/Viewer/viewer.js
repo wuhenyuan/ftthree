@@ -7,8 +7,9 @@
  */
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
+import TWEEN from '@tweenjs/tween.js';
 import EnvironmentHDR from './hdr';
-
+import AnimationManager from './animationManager';
 /**
  * @description  初始化场景
  * @returns {Viewer} 返回场景viewer
@@ -90,8 +91,7 @@ class Viewer {
      * @description 动画控制器
      * @type {animationManager}
      */
-    this.animationManager = [];
-
+    this.animationManager = new AnimationManager();
     this.environmentHDR = new EnvironmentHDR({ renderer: this.renderer });
 
     const clock = new THREE.Clock();
@@ -106,6 +106,8 @@ class Viewer {
     const render = () => {
       const delta = clock.getDelta();
       this.cameraControl.update(delta);
+      TWEEN.update();
+      this.animationManager.excute();
       this.renderer.render(this.scene, this.camera);
     };
     const animate = () => {
