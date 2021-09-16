@@ -9,35 +9,68 @@
  * @Autor: cy
  * @Date: 2021-05-13 14:34:14
  * @LastEditors: cy
- * @LastEditTime: 2021-09-13 09:43:01
+ * @LastEditTime: 2021-09-14 16:52:12
  */
 import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
-
+import Entity from './entity';
+import { extend } from '../Util/common';
 /**
  * @description  生成网格热力图
  * @returns {Group} 根据参数返回网格热力图
  * @version 1.0.0
  */
-class GridHeatMap {
+class GridHeatMap extends Entity {
   /**
    **
    *
    * @description 构造函数
-   * @param {Array} data - 需要绘制的数据,GeoJSON点数组
-   * @param {object} gradient - 颜色分段方案，默认使用内置方案
-   * @param {nums} space - 网格线切割，线上超过这个距离的两个点会被分割
+   * @param {object} obj - 需要绘制的数据,GeoJSON点数组
+   * @example
+   * GridHeatMap({
+   * data: [{
+   * geometry: {
+   * coordinates:[112,23]
+   * },
+   * properties:{
+   * value: 'value'
+   * }
+   * }],
+   * gradient:{
+   * '.1': '#00008B',
+   * '.25': '#00FF00',
+   * '.5': '#00FF00',
+   * '.55': '#FFFF33',
+   * // '.75': '#FF6600',
+   * '.8': '#FF3333'
+   * },
+   * space:10
+   * })
    * @returns {Group} 返回网格group
    */
-  constructor(data, gradient, space) {
-    this.mesh = this.drawGrid(data, gradient, space);
 
-    // GridHeatMap.prototype.getLines = this.getLines;
-    // GridHeatMap.prototype.cutLines = this.cutLines;
-    // GridHeatMap.prototype.drawLine = this.drawLine;
-    // GridHeatMap.prototype.getColorByValue = this.getColorByValue;
-    // GridHeatMap.prototype.updateGrid = this.updateGrid;
-    return this.mesh;
+  constructor(obj) {
+    const curOpt = { ...obj };
+    super('gridheatmap', curOpt);
+    extend(this, curOpt);
+    this.addEventListener('entity_add', () => {
+      this.add();
+    });
+    this.addEventListener('entity_remove', () => {
+      this.remove();
+    });
+  }
+
+  add() {
+    const { data, gradient, space } = this;
+    const gridGroup = this.drawGrid(data, gradient, space);
+    this.entities.push(gridGroup);
+    this.viewer.scene.add(gridGroup);
+  }
+
+  remove() {
+    this.disposeHierarchy(this.entities[0], this.dispose);
+    this.viewer.scene.remove(this.entities[0]);
   }
 
   static getLines(points, spacing = 700) {
@@ -288,7 +321,7 @@ class GridHeatMap {
    */
 
   static updateGrid(
-    mesh,
+    gridheatmap,
     data,
     gradient,
     space,
@@ -296,6 +329,8 @@ class GridHeatMap {
     animationTime = 1000,
     callback = () => {}
   ) {
+    const mesh = gridheatmap.entities[0];
+
     // eslint-disable-next-line no-undef
     const lines = GridHeatMap.getLines(data, space);
     let max = 0;
@@ -354,6 +389,9 @@ class GridHeatMap {
               child.geometry.attributes.color.needsUpdate = true;
             }
           });
+          gridheatmap.data = data;
+          gridheatmap.gradient = gradient;
+          gridheatmap.space = space;
           callback();
         });
       tween1.start();
@@ -384,6 +422,9 @@ class GridHeatMap {
             child.geometry.attributes.color.needsUpdate = true;
           }
         });
+        gridheatmap.data = data;
+        gridheatmap.gradient = gradient;
+        gridheatmap.space = space;
         callback();
       });
     }

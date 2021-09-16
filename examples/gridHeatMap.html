@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-10 10:19:06
  * @LastEditors: cy
- * @LastEditTime: 2021-09-13 09:46:40
+ * @LastEditTime: 2021-09-14 16:47:40
 -->
 <html lang="en">
   <head>
@@ -48,36 +48,35 @@
       });
       window.viewer = viewer;
       const features = [];
-      for (let i = 0; i < 15; i += 1) {
-        for (let j = 0; j < 15; j++) {
+      for (let i = 0; i < 100; i += 1) {
+        for (let j = 0; j < 100; j++) {
           features.push({
-            coordinates: [i * 10, j * 10],
+            coordinates: [i * 2, j * 2],
             properties: {
-              value: (i + j) * Math.random()
+              value: ((i + j) * Math.random()) / 20
             }
           });
         }
       }
-      const mesh = new ftthree.GridHeatMap(features, null, 10);
+      const gridheatmap = new ftthree.GridHeatMap({ data: features, space: 10 });
 
-      mesh.name = 'heatmap';
-
+      viewer.addEntity(gridheatmap);
       // mesh.rotateX(Math.PI / 2);
-      viewer.scene.add(mesh);
+      // viewer.scene.add(mesh);
 
       setTimeout(() => {
         const features1 = [];
-        for (let i = 0; i < 15; i += 1) {
-          for (let j = 0; j < 15; j++) {
+        for (let i = 0; i < 100; i += 1) {
+          for (let j = 0; j < 100; j++) {
             features1.push({
-              coordinates: [i * 10, j * 10],
+              coordinates: [i * 2, j * 2],
               properties: {
-                value: (i + j) * Math.random()
+                value: ((i + j) * Math.random()) / 20
               }
             });
           }
         }
-        ftthree.GridHeatMap.updateGrid(mesh, features1, null, 10);
+        ftthree.GridHeatMap.updateGrid(gridheatmap, features1, null, 10);
       }, 3000);
     </script>
   </body>

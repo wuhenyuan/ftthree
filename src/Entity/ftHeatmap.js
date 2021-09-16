@@ -4,33 +4,57 @@
  * @Autor: cy
  * @Date: 2021-08-31 15:37:28
  * @LastEditors: cy
- * @LastEditTime: 2021-09-10 10:29:04
+ * @LastEditTime: 2021-09-16 10:05:02
  */
 
 import Heatmap from 'heatmap.js';
 import * as THREE from 'three';
-
+import Entity from './entity';
+import { extend } from '../Util/common';
 /**
  * @description  生成热力图
  * @returns {Mesh} 根据参数返回热力图
  * @version 1.0.0
  */
-class ftHeatMap {
+
+class ftHeatMap extends Entity {
   /**
    *
    * @param {object} obj -参数。包括geojson点集、canvas宽和高，维度、热力图参数、3d热力图高度
+   * @example 
+   * ftHeatMap({
+      features,
+      canvasWidth,
+      canvasHeight,
+      dimension,
+      heatmapOption,
+      meshHeight
+    })
    * @returns {Mesh} 返回的热力图mesh
    */
 
   constructor(obj) {
+    const curOpt = { ...obj };
+    super('ftheatmap', curOpt);
+    extend(this, curOpt);
+    this.addEventListener('entity_add', () => {
+      this.add();
+    });
+    this.addEventListener('entity_remove', () => {
+      this.remove();
+    });
+  }
+
+  add() {
     const {
       features,
       canvasWidth,
       canvasHeight,
+      center = new THREE.Vector3(0, 0, 0),
       dimension = '2d',
       heatmapOption,
       meshHeight
-    } = obj;
+    } = this;
     const heatmapCanvans = document.createElement('div');
     heatmapCanvans.style.width = `${canvasWidth}px`;
     heatmapCanvans.style.height = `${canvasHeight}px`;
@@ -90,8 +114,15 @@ class ftHeatMap {
     } else {
       currentMesh = this.creatHeatMap(points, heatmapCanvans, width, height, max, heatmapOption);
     }
+    currentMesh.position.set(center.x, center.y, center.z);
     // app.removeChild(heatmapCanvans);
-    return currentMesh;
+    this.entities.push(currentMesh);
+    this.viewer.scene.add(currentMesh);
+  }
+
+  remove() {
+    this.disposeHierarchy(this.entities[0], this.dispose);
+    this.viewer.scene.remove(this.entities[0]);
   }
 
   // 创建热力图+

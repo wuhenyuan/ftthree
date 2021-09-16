@@ -3,34 +3,52 @@
  * @Autor: cy
  * @Date: 2021-07-01 14:55:15
  * @LastEditors: cy
- * @LastEditTime: 2021-09-13 16:27:05
+ * @LastEditTime: 2021-09-16 11:14:58
  */
 import * as THREE from 'three';
+import Entity from './entity';
+import { extend } from '../Util/common';
 
-export default class lineText {
+export default class LineText extends Entity {
   /**
-   *
-   * @param {*} features - 需要绘制的feature数组
-   * @param {*} showfield - 要显示字符串的字段名
-   * @param {*} fontsize - 字体大小
-   * @param {*} fontcolor -字体颜色
-   * @param {*} fonturl - 字体文件的地址
-   * @returns {Promise} 返回一个返回mesh的promise
+   * @param {object} obj - 参数
+   * @example
+   * LineText({features, showfield, fontsize, fontcolor, fontscale, fonturl})
    */
 
-  constructor(features, showfield = 'value', fontsize = 10, fontcolor = 'black', fonturl) {
-    const obj = {
-      features,
-      showfield,
-      fontsize,
-      fontcolor,
-      fonturl
+  constructor(obj) {
+    const defaultOpt = {
+      showfield: 'value',
+      fontsize: 10,
+      fontcolor: 'black',
+      fontscale: 1
     };
-    return this.createLineText(obj);
+    const curOpt = { ...defaultOpt, ...obj };
+    super('ftheatmap', curOpt);
+    extend(this, curOpt);
+    this.addEventListener('entity_add', () => {
+      this.add();
+    });
+    this.addEventListener('entity_remove', () => {
+      this.remove();
+    });
   }
 
-  createLineText(obj) {
-    const { features, showfield, fontsize, fontcolor, fonturl } = obj;
+  add() {
+    const gridGroup = this.createLineText();
+    gridGroup.then(res => {
+      this.entities.push(res);
+      this.viewer.scene.add(res);
+    });
+  }
+
+  remove() {
+    this.disposeHierarchy(this.entities[0], this.dispose);
+    this.viewer.scene.remove(this.entities[0]);
+  }
+
+  createLineText() {
+    const { paths, fontsize, fontcolor, fontscale, fonturl } = this;
     return new Promise((resolve, reject) => {
       try {
         const loader = new THREE.FontLoader();
@@ -39,17 +57,9 @@ export default class lineText {
           // 'http://10.0.3.10/smart_city_traffic/mapSources/font/font.typeface.json',
           font => {
             const textgroup = new THREE.Group();
-            features.map(data => {
-              const text = data.properties[showfield];
-              const { coordinates } = data.geometry;
-              const basePath = [];
-
-              const path = coordinates.map(coord => {
-                const vector3 = new THREE.Vector3(coord[0], coord[1], 0);
-                const { x, y, z } = vector3;
-                basePath.push(x, y, z);
-                return vector3;
-              });
+            paths.map(data => {
+              const { text, path } = data;
+              console.log(path);
               const curve = new THREE.CatmullRomCurve3(path);
               curve.curveType = 'centripetal';
               curve.closed = false;
@@ -70,6 +80,7 @@ export default class lineText {
                 // geometry.rotateX(Math.PI / 2);
                 const textmesh = new THREE.Mesh(geometry, matLite);
                 textmesh.position.set(positions[index].x, positions[index].y, positions[index].z);
+                textmesh.scale.set(fontscale, fontscale, fontscale);
                 textgroup.add(textmesh);
               });
             });

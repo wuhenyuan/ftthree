@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-09 14:56:39
  * @LastEditors: cy
- * @LastEditTime: 2021-09-10 10:23:40
+ * @LastEditTime: 2021-09-16 10:05:59
 -->
 
 <html lang="en">
@@ -57,20 +57,22 @@
           }
         });
       }
-      const mesh = new ftthree.ftHeatMap({
+      const heatmap = new ftthree.ftHeatMap({
         features,
         canvasWidth: container.clientWidth,
         canvasHeight: container.clientHeight,
         dimension: '3d',
         heatmapOption: null,
-        meshHeight: 0.5
+        meshHeight: 0.5,
+        center: new THREE.Vector3(100, 100, 0)
       });
 
-      mesh.name = 'heatmap';
+      // mesh.name = 'heatmap';
 
       // mesh.rotateX(Math.PI / 2);
-      viewer.scene.add(mesh);
-      console.log(viewer.scene);
+      // viewer.scene.add(heatmap);
+      viewer.addEntity(heatmap);
+      console.log(heatmap);
     </script>
   </body>
 </html>

@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-09 10:07:12
- * @LastEditors: xjh
- * @LastEditTime: 2021-09-10 11:52:31
+ * @LastEditors: cy
+ * @LastEditTime: 2021-09-13 17:24:35
  */
 import { isNil, isString } from './common';
 
@@ -65,7 +65,7 @@ const Eventable = Base =>
     /**
      * *
      *
-     * @description 移除事件监听
+     * @description 响应事件监听
      * @param {object} e -事件类型
      */
     fireEvent(e) {
