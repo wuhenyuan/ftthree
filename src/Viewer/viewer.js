@@ -2,12 +2,13 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-08-30 15:57:38
- * @LastEditors: xjh
- * @LastEditTime: 2021-09-13 17:06:50
+ * @LastEditors: oyzy
+ * @LastEditTime: 2021-09-15 16:56:52
  */
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
 import EnvironmentHDR from './hdr';
+import ClickHandle from '../Handle/clickHandle';
 
 /**
  * @description  初始化场景
@@ -25,7 +26,7 @@ class Viewer {
   constructor(dom, options) {
     const opts = { ...options };
     const isDOM = dom instanceof HTMLElement;
-    const canvas = isDOM ? dom : document.getElementById(dom);
+    this.canvas = isDOM ? dom : document.getElementById(dom);
 
     /**
      * @description 场景
@@ -46,7 +47,7 @@ class Viewer {
      */
     this.camera = new THREE.PerspectiveCamera(
       45,
-      1 * (canvas.clientWidth / canvas.clientHeight),
+      1 * (this.canvas.clientWidth / this.canvas.clientHeight),
       5,
       13000
     );
@@ -60,7 +61,7 @@ class Viewer {
      */
 
     CameraControls.install({ THREE });
-    this.cameraControl = new CameraControls(this.camera, canvas);
+    this.cameraControl = new CameraControls(this.camera, this.canvas);
     this.cameraControl.minPolarAngle = 0;
     this.cameraControl.maxPolarAngle = (Math.PI / 180) * 85;
     this.cameraControl.mouseButtons.left = CameraControls.ACTION.TRUCK;
@@ -78,12 +79,12 @@ class Viewer {
       alpha: true
     });
     // this.renderer.setClearColor(new THREE.Color("#000000"));
-    this.renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+    this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1;
-    canvas.appendChild(this.renderer.domElement);
+    this.canvas.appendChild(this.renderer.domElement);
 
     this.entities = [];
     /**
@@ -94,13 +95,16 @@ class Viewer {
 
     this.environmentHDR = new EnvironmentHDR({ renderer: this.renderer });
 
+    // 注册entity的click事件
+    ClickHandle.initClickEvent(this);
+
     const clock = new THREE.Clock();
     window.addEventListener('resize', () => {
       // Update camera
-      this.camera.aspect = canvas.clientWidth / canvas.clientHeight;
+      this.camera.aspect = this.canvas.clientWidth / this.canvas.clientHeight;
       this.camera.updateProjectionMatrix();
       // Update renderer
-      this.renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+      this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     });
     const render = () => {
