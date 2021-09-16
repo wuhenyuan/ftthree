@@ -24,6 +24,9 @@ class Viewer {
    *
    * @param dom - dom元素或者domid
    * @param options -场景初始化参数
+   * @example
+   * const container = document.getElementById("map");
+   * const viewer = new Viewer(container,{center: [0, 0],height: 100,pitch: 0, bearing: 45})
    */
   constructor(dom, options) {
     const opts = { ...options };
@@ -82,6 +85,8 @@ class Viewer {
     });
     // this.renderer.setClearColor(new THREE.Color("#000000"));
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+    const backColor = opts.backColor ? opts.backColor : '#000000';
+    this.renderer.setClearColor(new THREE.Color(backColor));
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;

@@ -9,10 +9,12 @@
 
 import { Vector3 } from 'three';
 
-export default class Popup {
+class Popup {
   constructor(options) {
     const { position } = options;
-    this.position = new Vector3( position[0], position[1], position[2])
+    this.position = new Vector3(position[0], position[1], position[2]);
     return this.marker;
   }
 }
+
+export default Popup;

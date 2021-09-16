@@ -9,7 +9,7 @@
 import { TextureLoader, SpriteMaterial, Sprite } from 'three';
 import { Entity } from '../Entity';
 
-export default class Marker extends Entity {
+class Marker extends Entity {
   constructor(options) {
     super('11234422', options);
     const { image, position, scale, click } = options;
@@ -73,10 +73,8 @@ export default class Marker extends Entity {
   controlUpdateListener(cameraControl) {
     const distance = cameraControl.target.getPosition().distanceTo(this.entities[0].position);
     const vision = distance / 10;
-    this.entities[0].scale.set(
-      this.scale.x * vision,
-      this.scale.y * vision,
-      this.scale.z * vision
-    );
+    this.entities[0].scale.set(this.scale.x * vision, this.scale.y * vision, this.scale.z * vision);
   }
 }
+
+export default Marker;

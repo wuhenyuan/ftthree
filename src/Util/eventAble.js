@@ -8,8 +8,9 @@
 import { isNil, isString } from './common';
 
 /**
- * 事件监听
+ **
  *
+ * @description 事件监听
  * @param Base -基类
  * @class
  * @name Eventable
