@@ -9,7 +9,7 @@
  * @Autor: cy
  * @Date: 2021-05-13 14:34:14
  * @LastEditors: cy
- * @LastEditTime: 2021-09-16 17:11:06
+ * @LastEditTime: 2021-09-16 17:17:21
  */
 import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
@@ -339,7 +339,6 @@ class GridHeatMap extends Entity {
       const { value } = data[j].properties;
       max = Math.max(max, value);
     }
-    console.log(lines);
     mesh.traverse(child => {
       const userdata = child.userdata;
       if (userdata) {

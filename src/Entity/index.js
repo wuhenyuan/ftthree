@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-01 15:58:02
  * @LastEditors: cy
- * @LastEditTime: 2021-09-15 16:52:58
+ * @LastEditTime: 2021-09-16 18:18:05
  */
 /**
  * @description 几何要素
@@ -17,7 +17,7 @@ import ftHeatMap from './ftHeatmap';
 import LineText from './lineText';
 import FlowTrailPlaneLine from './flowTrailPlaneLine';
 import FlowGlowPlaneLine from './flowGlowPlaneLine';
-
+import ExtrudeMesh from './ExtrudeMesh';
 // eslint-disable-next-line import/prefer-default-export
 export {
   Entity,
@@ -26,5 +26,6 @@ export {
   LineText,
   ElectricShield,
   FlowTrailPlaneLine,
-  FlowGlowPlaneLine
+  FlowGlowPlaneLine,
+  ExtrudeMesh
 };
