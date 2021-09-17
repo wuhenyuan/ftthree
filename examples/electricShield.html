@@ -1,37 +1,41 @@
 <!--
  * @Author: your name
  * @Date: 2020-10-14 15:24:19
- * @LastEditTime: 2021-09-13 17:37:21
+ * @LastEditTime: 2021-09-17 09:55:08
  * @LastEditors: xjh
  * @Description: In User Settings Edit
  * @FilePath: \maptalks.three-master\demo\minjs\pulse-shine.html
 -->
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>创建场景</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>创建场景</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-    }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
 
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-    }
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
 
-    #three-container {
-      width: 100%;
-      height: 100%;
-      position: absolute;
-      left: 0;
-      top: 0;
-    }
+  <body>
+    <div id="three-container"></div>
 
   </style>
 </head>
@@ -60,11 +64,16 @@
     });
     viewer.addEntity(shield2);
 
-    // setTimeout(() => {
-    //   viewer.removeEntity(shield2);
-    // }, 10000);
+    setTimeout(() => {
+      viewer.removeEntity(shield2);
+    }, 10000);
 
   </script>
 </body>
 
+      setTimeout(() => {
+        viewer.removeEntity(shield2);
+      }, 10000);
+    </script>
+  </body>
 </html>

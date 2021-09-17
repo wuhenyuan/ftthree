@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-08-30 15:57:38
- * @LastEditors: oyzy
- * @LastEditTime: 2021-09-16 11:09:18
+ * @LastEditors: xjh
+ * @LastEditTime: 2021-09-16 17:15:33
  */
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';

@@ -1,66 +1,67 @@
 <!--
  * @Author: your name
  * @Date: 2020-10-14 15:24:19
- * @LastEditTime: 2020-10-14 15:24:32
- * @LastEditors: your name
+<<<<<<< Updated upstream
+ * @LastEditTime: 2021-09-17 09:54:36
+ * @LastEditors: xjh
+=======
+ * @LastEditTime: 2021-09-16 18:12:10
+ * @LastEditors: xjh
+>>>>>>> Stashed changes
  * @Description: In User Settings Edit
  * @FilePath: \maptalks.three-master\demo\minjs\pulse-shine.html
 -->
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>创建场景</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <title>创建场景</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-    }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
 
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-    }
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
 
-    #three-container {
-      width: 100%;
-      height: 100%;
-      position: absolute;
-      left: 0;
-      top: 0;
-    }
+  <body>
+    <div id="three-container"></div>
 
-  </style>
-</head>
+    <script src="../build/ftthree.js"></script>
+    <script src="../build/three.js"></script>
+    <script>
+      let container = document.getElementById('three-container');
+      let viewer = new ftthree.Viewer(container, {
+        center: [0, 0],
+        height: 100,
+        pitch: 0,
+        bearing: 45
+      });
+      window.viewer = viewer;
 
-<body>
-  <div id="three-container"></div>
-
-  <script src="../build/ftthree.js"></script>
-  <script src="../build/three.js"></script>
-  <script>
-    let container = document.getElementById('three-container');
-    let viewer = new ftthree.Viewer(container, {
-      center: [0, 0],
-      height: 100,
-      pitch: 0,
-      bearing: 45
-    });
-    window.viewer = viewer;
-
-    THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上
-    const geometry = new THREE.PlaneGeometry(50, 50);
-    const material = new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#0000FF')
-    });
-    const mesh = new THREE.Mesh(geometry, material);
-    // mesh.rotateX(Math.PI / 2);
-    viewer.scene.add(mesh);
-
-  </script>
-</body>
-
+      THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上
+      const geometry = new THREE.PlaneGeometry(50, 50);
+      const material = new THREE.MeshBasicMaterial({
+        color: new THREE.Color('#0000FF')
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      // mesh.rotateX(Math.PI / 2);
+      viewer.scene.add(mesh);
+    </script>
+  </body>
 </html>

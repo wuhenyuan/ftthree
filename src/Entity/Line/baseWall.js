@@ -1,0 +1,147 @@
+/*
+ * @Description:
+ * @Autor: xjh
+ * @Date: 2021-09-15 10:35:35
+ * @LastEditors: xjh
+ * @LastEditTime: 2021-09-16 17:14:58
+ */
+import {
+  BufferGeometry,
+  BufferAttribute,
+  ShaderMaterial,
+  AdditiveBlending,
+  DoubleSide,
+  Mesh
+} from 'three';
+import TWEEN from '@tweenjs/tween.js';
+import Entity from '../entity';
+import { isNil, extend } from '../../Util/common';
+
+class BaseWall extends Entity {
+  constructor(id, options) {
+    if (isNil(options.path)) {
+      throw new Error('Invalid path when creating Wall.');
+    }
+    const baseOpt = {
+      color: '#ffffff',
+      opacity: 1,
+      height: 100
+    };
+    const curOpt = { ...baseOpt, ...options };
+    super(id, curOpt);
+    extend(this, curOpt);
+  }
+
+  createEntity(meshParms = { uniforms: {}, vertexShader: '', fragmentShader: '' }) {
+    const { uniforms, vertexShader, fragmentShader } = meshParms;
+    const geometry = this.createGeometry();
+    const material = new ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      blending: AdditiveBlending,
+      transparent: !0,
+      depthWrite: !1,
+      depthTest: !0,
+      side: DoubleSide
+    });
+    const mesh = new Mesh(geometry, material);
+    mesh.name = this.name;
+    mesh.visible = this.show;
+    mesh.renderOrder = this.renderOrder;
+    mesh.layers.set(this.layers);
+    mesh.parentNode = this;
+    mesh.click = this.click;
+    mesh.hover = this.hover;
+    this.entities.push(mesh);
+    this.entityIds.push(mesh.uuid);
+    this.viewer.scene.add(mesh);
+    if (this.withEntryAni) {
+      mesh.scale.set(1, 1, 1e-4);
+      this.enter();
+    }
+  }
+
+  createGeometry() {
+    const joinLonLat = [];
+    const polySub = [];
+    this.path.map(position => {
+      joinLonLat.push(position.x);
+      joinLonLat.push(position.y);
+    });
+    for (let a = joinLonLat, o = 0, s = 0; o < a.length - 2; o += 2, s++) {
+      if (o === 0) {
+        polySub[0] = Math.sqrt((a[2] - a[0]) * (a[2] - a[0]) + (a[3] - a[1]) * (a[3] - a[1]));
+      } else {
+        polySub[s] =
+          polySub[s - 1] +
+          Math.sqrt(
+            (a[o + 2] - a[o]) * (a[o + 2] - a[o]) + (a[o + 3] - a[o + 1]) * (a[o + 3] - a[o + 1])
+          );
+      }
+    }
+    const pos = [];
+    const uvs = [];
+    const polylenth = polySub[polySub.length - 1];
+    for (let d = 0, u = pos.length, p = uvs.length; d < this.path.length - 1; d++) {
+      const pv1 = this.path[d];
+      const pv2 = this.path[d + 1];
+      const polyPice = polySub[d];
+      pos[u++] = pv1.x;
+      pos[u++] = pv1.y;
+      pos[u++] = 0;
+      uvs[p++] = d === 0 ? 0 : polySub[d - 1] / polylenth;
+      uvs[p++] = 0;
+      pos[u++] = pv2.x;
+      pos[u++] = pv2.y;
+      pos[u++] = 0;
+      uvs[p++] = polyPice / polylenth;
+      uvs[p++] = 0;
+      pos[u++] = pv1.x;
+      pos[u++] = pv1.y;
+      pos[u++] = this.height;
+      uvs[p++] = d === 0 ? 0 : polySub[d - 1] / polylenth;
+      uvs[p++] = 1;
+      pos[u++] = pv1.x;
+      pos[u++] = pv1.y;
+      pos[u++] = this.height;
+      uvs[p++] = d === 0 ? 0 : polySub[d - 1] / polylenth;
+      uvs[p++] = 1;
+      pos[u++] = pv2.x;
+      pos[u++] = pv2.y;
+      pos[u++] = 0;
+      uvs[p++] = polyPice / polylenth;
+      uvs[p++] = 0;
+      pos[u++] = pv2.x;
+      pos[u++] = pv2.y;
+      pos[u++] = this.height;
+      uvs[p++] = polyPice / polylenth;
+      uvs[p++] = 1;
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uvs), 2));
+    // 计算边界球体
+    geometry.computeBoundingSphere();
+    return geometry;
+  }
+
+  enter() {
+    const self = this;
+    const scaleObj = { scaleZ: this.entities[0].scale.z };
+    let tween = new TWEEN.Tween(scaleObj)
+      .to({ scaleZ: 1 }, 1000)
+      .onUpdate(() => {
+        self.entities[0].scale.z = scaleObj.scaleZ;
+      })
+      .onComplete(() => {
+        tween.timeline = null;
+        tween.onUpdate = null;
+        tween.onComplete = null;
+        tween = null;
+      });
+    tween.start();
+  }
+}
+
+export default BaseWall;

@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-10 17:58:21
  * @LastEditors: xjh
- * @LastEditTime: 2021-09-13 16:57:04
+ * @LastEditTime: 2021-09-16 14:50:23
  */
 import {
   Mesh,
@@ -64,8 +64,7 @@ class ElectricShield extends Entity {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         #include <fog_vertex>
       }`,
-      fragmentShader: `
-        uniform vec3 color;
+      fragmentShader: `uniform vec3 color;
         uniform float opacity;
         uniform float time;
         varying vec2 vUv;

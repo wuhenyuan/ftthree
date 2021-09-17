@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2021-09-01 15:58:02
- * @LastEditors: cy
- * @LastEditTime: 2021-09-16 18:18:05
+ * @LastEditors: xjh
+ * @LastEditTime: 2021-09-17 10:01:05
  */
 /**
  * @description 几何要素
@@ -11,14 +11,15 @@
  * @version 1.0.0
  */
 import Entity from './entity';
-import ElectricShield from './Other/electricShield';
-import GridHeatMap from './GridHeatmap';
-import ftHeatMap from './ftHeatmap';
 import LineText from './lineText';
-import FlowTrailPlaneLine from './flowTrailPlaneLine';
-import FlowGlowPlaneLine from './flowGlowPlaneLine';
+import ftHeatMap from './ftHeatmap';
 import ExtrudeMesh from './ExtrudeMesh';
-// eslint-disable-next-line import/prefer-default-export
+import GridHeatMap from './GridHeatmap';
+import ElectricShield from './Other/electricShield';
+import FlowGlowPlaneLine from './flowGlowPlaneLine';
+import FlowTrailPlaneLine from './flowTrailPlaneLine';
+
+export * from './Line';
 export {
   Entity,
   ftHeatMap,
