@@ -1,7 +1,9 @@
-/**
- * @description 全局动画管理器
- */
-export default class AnimationManager {
+class AnimationManager {
+  /**
+   **
+   *
+   * @description 全局动画管理器
+   */
   constructor() {
     this.animationHandlers = [];
     this.isRunning = true;
@@ -30,6 +32,8 @@ export default class AnimationManager {
    * @param {*} name - 动画名字
    * @param {*} func - 执行动画的方法
    * @returns {Array}动画数组
+   * @example
+   * this.viewer.animationManager.regist(''.concat('electricShield', 'Update_').concat(this.id),this.update.bind(this));
    */
   regist(name, func) {
     if (
@@ -71,6 +75,8 @@ export default class AnimationManager {
    * @description 取消动画的注册
    * @param {*} name - 动画名称
    * @returns {boolean}  false
+   * @example
+   * this.viewer.animationManager.unload(''.concat('electricShield', 'Update_').concat(this.id));
    */
   unload(name) {
     for (let t = 0; t < this.animationHandlers.length; t++)
@@ -119,3 +125,5 @@ export default class AnimationManager {
 
   destroy() {}
 }
+
+export default AnimationManager;

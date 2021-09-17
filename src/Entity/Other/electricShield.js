@@ -25,7 +25,7 @@ class ElectricShield extends Entity {
       color: '#9999FF',
       opacity: 1,
       radius: 100,
-      rotation: new Vector3(Math.PI / 2, 0, 0)
+      rotation: new Vector3(0, 0, 0)
     };
     const curOpt = { ...baseOpt, ...options };
     super('11234422', curOpt);

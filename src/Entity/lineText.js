@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import Entity from './entity';
 import { extend } from '../Util/common';
 
-export default class LineText extends Entity {
+class LineText extends Entity {
   /**
    * @param {object} obj - 参数
    * @example
@@ -114,3 +114,5 @@ export default class LineText extends Entity {
     return line;
   }
 }
+
+export default LineText;

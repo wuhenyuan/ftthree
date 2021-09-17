@@ -20,6 +20,5 @@ export * from './DrawHelper';
 export * from './LayerService';
 export * from './LoadService';
 export * from './MapUtils';
-export * from './Pop';
 export * from './Util';
 export * from './Label';
