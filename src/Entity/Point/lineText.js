@@ -6,8 +6,8 @@
  * @LastEditTime: 2021-09-16 11:14:58
  */
 import * as THREE from 'three';
-import Entity from './entity';
-import { extend } from '../Util/common';
+import Entity from '../entity';
+import { extend } from '../../Util/common';
 
 class LineText extends Entity {
   /**

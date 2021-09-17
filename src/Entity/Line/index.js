@@ -8,5 +8,7 @@
 
 import BaseWall from './baseWall';
 import RippleWall from './rippleWall';
+import FlowGlowPlaneLine from './flowGlowPlaneLine';
+import FlowTrailPlaneLine from './flowTrailPlaneLine';
 
-export { BaseWall, RippleWall };
+export { BaseWall, RippleWall, FlowGlowPlaneLine, FlowTrailPlaneLine };

@@ -6,66 +6,70 @@
  * @LastEditTime: 2021-09-15 16:47:32
 -->
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>创建场景</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-      }
 
-      html,
-      body {
-        width: 100%;
-        height: 100%;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>条纹光墙</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
 
-      #three-container {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        left: 0;
-        top: 0;
-      }
-    </style>
-  </head>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
 
-  <body>
-    <div id="three-container"></div>
+    #three-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
 
-    <script src="../build/ftthree.js"></script>
-    <script src="../build/three.js"></script>
-    <script>
-      let container = document.getElementById('three-container');
-      let viewer = new ftthree.Viewer(container, {
-        center: [0, 0],
-        height: 1000,
-        pitch: 0,
-        bearing: 45
-      });
-      window.viewer = viewer;
-      let path = [];
-      path.push(new THREE.Vector3(700, 700, 0));
-      path.push(new THREE.Vector3(700, -700, 0));
-      path.push(new THREE.Vector3(-700, -700, 0));
-      path.push(new THREE.Vector3(-700, 700, 0));
-      path.push(new THREE.Vector3(700, 700, 0));
-      let wall = new ftthree.RippleWall({
-        name: 'rippleWall',
-        color: '#9999FF',
-        path: path,
-        hiz: 0.15,
-        num: 5,
-        height: 500
-      });
-      viewer.addEntity(wall);
+  </style>
+</head>
 
-      // setTimeout(() => {
-      //   viewer.removeEntity(shield2);
-      // }, 5000);
-    </script>
-  </body>
+<body>
+  <div id="three-container"></div>
+
+  <script src="../build/ftthree.js"></script>
+  <script src="../build/three.js"></script>
+  <script>
+    let container = document.getElementById('three-container');
+    let viewer = new ftthree.Viewer(container, {
+      center: [0, 0],
+      height: 1000,
+      pitch: 0,
+      bearing: 45
+    });
+    window.viewer = viewer;
+    let path = [];
+    path.push(new THREE.Vector3(700, 700, 0));
+    path.push(new THREE.Vector3(700, -700, 0));
+    path.push(new THREE.Vector3(-700, -700, 0));
+    path.push(new THREE.Vector3(-700, 700, 0));
+    path.push(new THREE.Vector3(700, 700, 0));
+    let wall = new ftthree.RippleWall({
+      name: 'rippleWall',
+      color: '#9999FF',
+      path: path,
+      hiz: 0.15,
+      num: 5,
+      height: 500
+    });
+    viewer.addEntity(wall);
+
+    // setTimeout(() => {
+    //   viewer.removeEntity(shield2);
+    // }, 5000);
+
+  </script>
+</body>
+
 </html>

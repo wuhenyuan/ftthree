@@ -8,8 +8,8 @@
  */
 
 import * as THREE from 'three';
-import Entity from './entity';
-import { extend } from '../Util/common';
+import Entity from '../entity';
+import { extend } from '../../Util/common';
 
 // 道路流动发光线
 class FlowTrailPlaneLine extends Entity {
@@ -48,7 +48,7 @@ class FlowTrailPlaneLine extends Entity {
   }
 
   createFlowTrailPlaneLine() {
-    let { lineWidth, color, isClose, path, duration, colorEnd, num } = this;
+    const { lineWidth, color, isClose, path, duration, colorEnd, num } = this;
     const geometry = this.createLineGeometry(path, isClose);
     const material = this.getLineMaterial(lineWidth, color, colorEnd, num);
     const glowPlaneLine = new THREE.Mesh(geometry, material);
@@ -123,11 +123,12 @@ class FlowTrailPlaneLine extends Entity {
   }
 
   T(e, t) {
-    var l = t[0],
-      a = t[1],
-      n = l * l + a * a;
+    const l = t[0];
+    const a = t[1];
+    let n = l * l + a * a;
     return n > 0 && ((n = 1 / Math.sqrt(n)), (e[0] = t[0] * n), (e[1] = t[1] * n)), e;
   }
+
   z(e, t, l) {
     return (e[0] = t[0] - l[0]), (e[1] = t[1] - l[1]), e;
   }
@@ -171,27 +172,27 @@ class FlowTrailPlaneLine extends Entity {
   }
 
   ne(e, t) {
-    var l = null,
-      a = [];
+    let l = null;
+    const a = [];
     t && (e = e.slice()).push(e[0]);
     for (var n = e.length, i = 1; i < n; i++) {
-      var d = e[i - 1],
-        c = e[i],
-        o = i < e.length - 1 ? e[i + 1] : null;
+      const d = e[i - 1];
+      const c = e[i];
+      const o = i < e.length - 1 ? e[i + 1] : null;
       if (
-        (this.$(this.ee, c, d), l || this.q((l = [0, 0]), this.ee), 1 === i && this.A(a, l, 1), o)
+        (this.$(this.ee, c, d), l || this.q((l = [0, 0]), this.ee), i === 1 && this.A(a, l, 1), o)
       ) {
         this.$(this.te, o, c);
-        var s = this._(this.le, this.ae, this.ee, this.te, 1);
+        const s = this._(this.le, this.ae, this.ee, this.te, 1);
         this.A(a, this.ae, s);
       } else this.q(l, this.ee), this.A(a, l, 1);
     }
     if (e.length > 2 && t) {
-      var m = e[n - 2],
-        u = e[0],
-        r = e[1];
+      const m = e[n - 2];
+      const u = e[0];
+      const r = e[1];
       this.$(this.ee, u, m), this.$(this.te, r, u), this.q(l, this.ee);
-      var h = this._(this.le, this.ae, this.ee, this.te, 1);
+      const h = this._(this.le, this.ae, this.ee, this.te, 1);
       (a[0][0] = this.ae.slice()),
         (a[n - 1][0] = this.ae.slice()),
         (a[0][1] = h),
@@ -204,7 +205,7 @@ class FlowTrailPlaneLine extends Entity {
   createLineGeometry(t, isClose) {
     isClose && t.push(t[0]);
     for (var l = [], a = 0; a < t.length; a++) {
-      var n = t[a];
+      const n = t[a];
       l.push([n.x, n.y]);
     }
     for (
@@ -219,7 +220,7 @@ class FlowTrailPlaneLine extends Entity {
       u < d.length - 2;
       u += 2, r++
     )
-      0 === u
+      u === 0
         ? (m[0] = Math.sqrt((d[2] - d[0]) * (d[2] - d[0]) + (d[3] - d[1]) * (d[3] - d[1])))
         : (m[r] =
             m[r - 1] +
@@ -227,13 +228,13 @@ class FlowTrailPlaneLine extends Entity {
               (d[u + 2] - d[u]) * (d[u + 2] - d[u]) + (d[u + 3] - d[u + 1]) * (d[u + 3] - d[u + 1])
             ));
     const baseUVYLength = m[m.length - 1];
-    var h,
-      b,
-      p = c.length,
-      Z = o.length,
-      G = m[0],
-      X = this.B(i[0][0], i[0][1]),
-      y = this.B(i[0][0], -i[0][1]);
+    let h;
+    let b;
+    const p = c.length;
+    const Z = o.length;
+    const G = m[0];
+    const X = this.B(i[0][0], i[0][1]);
+    const y = this.B(i[0][0], -i[0][1]);
     (h = this.B(i[1][0], i[1][1])),
       (b = this.B(i[1][0], -i[1][1])),
       (c[p + 0] = d[0]),
@@ -284,12 +285,12 @@ class FlowTrailPlaneLine extends Entity {
       (s[p + 17] = 0),
       (o[Z + 10] = G / baseUVYLength),
       (o[Z + 11] = 1);
-    for (var W = 2, L = 1; W < d.length - 2; W += 2, L++) {
-      var V,
-        x,
-        v = c.length,
-        Y = o.length,
-        g = 0 === W ? m[0] : m[L];
+    for (let W = 2, L = 1; W < d.length - 2; W += 2, L++) {
+      var V;
+      var x;
+      const v = c.length;
+      const Y = o.length;
+      const g = W === 0 ? m[0] : m[L];
       (V =
         isClose && W === d.length - 4
           ? this.B(i[0][0], i[0][1])

@@ -2,5 +2,5 @@ public/*
 docs/*
 build/*
 examples/*
-src/Entity/flowGlowPlaneLine.js
-src/Entity/flowTrailPlaneLine.js
+src/Entity/Line/flowGlowPlaneLine.js
+src/Entity/Line/flowTrailPlaneLine.js

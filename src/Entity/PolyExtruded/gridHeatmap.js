@@ -13,8 +13,8 @@
  */
 import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
-import Entity from './entity';
-import { extend } from '../Util/common';
+import Entity from '../entity';
+import { extend } from '../../Util/common';
 /**
  * @description  生成网格热力图
  * @returns {Group} 根据参数返回网格热力图

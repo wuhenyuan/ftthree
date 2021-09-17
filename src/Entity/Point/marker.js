@@ -7,7 +7,7 @@
  * @FilePath: \ftthree\src\Label\marker.js
  */
 import { TextureLoader, SpriteMaterial, Sprite } from 'three';
-import { Entity } from '../Entity';
+import Entity from '../entity';
 
 class Marker extends Entity {
   constructor(options) {

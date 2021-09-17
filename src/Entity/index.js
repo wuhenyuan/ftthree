@@ -11,22 +11,10 @@
  * @version 1.0.0
  */
 import Entity from './entity';
-import LineText from './lineText';
-import ftHeatMap from './ftHeatmap';
-import ExtrudeMesh from './ExtrudeMesh';
-import GridHeatMap from './GridHeatmap';
 import ElectricShield from './Other/electricShield';
-import FlowGlowPlaneLine from './flowGlowPlaneLine';
-import FlowTrailPlaneLine from './flowTrailPlaneLine';
 
 export * from './Line';
-export {
-  Entity,
-  ftHeatMap,
-  GridHeatMap,
-  LineText,
-  ElectricShield,
-  FlowTrailPlaneLine,
-  FlowGlowPlaneLine,
-  ExtrudeMesh
-};
+export * from './Point';
+export * from './Plane';
+export * from './PolyExtruded';
+export { Entity, ElectricShield };

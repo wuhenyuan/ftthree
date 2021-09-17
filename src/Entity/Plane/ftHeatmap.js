@@ -9,8 +9,8 @@
 
 import Heatmap from 'heatmap.js';
 import * as THREE from 'three';
-import Entity from './entity';
-import { extend } from '../Util/common';
+import Entity from '../entity';
+import { extend } from '../../Util/common';
 /**
  * @description  生成热力图
  * @returns {Mesh} 根据参数返回热力图

@@ -13,8 +13,8 @@
  * @LastEditTime: 2021-09-13 16:57:04
  */
 import * as THREE from 'three';
-import Entity from './entity';
-import { extend } from '../Util/common';
+import Entity from '../entity';
+import { extend } from '../../Util/common';
 
 class ExtrudeMesh extends Entity {
   constructor(options) {

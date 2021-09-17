@@ -7,7 +7,7 @@
  * @FilePath: \ftthree\src\Label\index.js
  */
 
-import Marker from './marker';
 import Popup from './popup';
 
-export { Marker, Popup };
+// eslint-disable-next-line import/prefer-default-export
+export { Popup };
