@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-16 17:33:07
  * @LastEditors: cy
- * @LastEditTime: 2021-09-16 18:17:52
+ * @LastEditTime: 2021-09-17 10:52:55
  */
 /*
  * @Description:
@@ -16,7 +16,23 @@ import * as THREE from 'three';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 
+/**
+ * @description  生成拉伸体
+ * @returns {Entity} 根据vector3点数组生成拉伸体
+ * @version 1.0.0
+ */
+
 class ExtrudeMesh extends Entity {
+  /**
+   *
+   * @param {object} options -传入参数
+   * @example
+   * ExtrudeMesh({
+   * ShapePoint, position, color, height , holepaths
+   * })
+   * @returns {Mesh} 返回的热力图mesh
+   */
+
   constructor(options) {
     const curOpt = { ...options };
     super('extrudemesh', curOpt);
@@ -32,7 +48,7 @@ class ExtrudeMesh extends Entity {
   add() {
     const { ShapePoint, position, color = '#000000', height = 100, holepaths = [] } = this;
     const topShape = new THREE.Shape(ShapePoint);
-    if (holepaths.lenght !== 0) {
+    if (holepaths && holepaths.lenght !== 0) {
       if (holepaths[0] instanceof Array) {
         holepaths.forEach(path => {
           const holepath = new THREE.Path(path);
