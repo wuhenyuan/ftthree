@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 10:35:35
  * @LastEditors: xjh
- * @LastEditTime: 2021-09-16 17:14:58
+ * @LastEditTime: 2021-09-17 17:59:14
  */
 import {
   BufferGeometry,
@@ -80,6 +80,22 @@ class BaseWall extends Entity {
           );
       }
     }
+    const distances = [];
+    for (let n = joinLonLat, d = 0, c = 0; d < n.length - 2; d += 2, c++) {
+      if (d === 0) {
+        distances[0] = Math.sqrt((n[2] - n[0]) * (n[2] - n[0]) + (n[3] - n[1]) * (n[3] - n[1]));
+      } else {
+        distances[c] =
+          distances[c - 1] +
+          Math.sqrt(
+            (n[d + 2] - n[d]) * (n[d + 2] - n[d]) + (n[d + 3] - n[d + 1]) * (n[d + 3] - n[d + 1])
+          );
+      }
+    }
+
+    const m = distances[distances.length - 1];
+    this.trailLength = m;
+
     const pos = [];
     const uvs = [];
     const polylenth = polySub[polySub.length - 1];
@@ -131,6 +147,26 @@ class BaseWall extends Entity {
     const scaleObj = { scaleZ: this.entities[0].scale.z };
     let tween = new TWEEN.Tween(scaleObj)
       .to({ scaleZ: 1 }, 1000)
+      .onUpdate(() => {
+        self.entities[0].scale.z = scaleObj.scaleZ;
+      })
+      .onComplete(() => {
+        tween.timeline = null;
+        tween.onUpdate = null;
+        tween.onComplete = null;
+        tween = null;
+      });
+    tween.start();
+  }
+
+  showChange() {
+    const self = this;
+    const scaleObj = { scaleZ: this.entities[0].scale.z };
+    if (this.show) {
+      this.entities[0].visible = !0;
+    }
+    let tween = new TWEEN.Tween(scaleObj)
+      .to({ scaleZ: self.show ? 1 : 1e-4 }, 1000)
       .onUpdate(() => {
         self.entities[0].scale.z = scaleObj.scaleZ;
       })

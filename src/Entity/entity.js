@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-03 09:39:33
  * @LastEditors: xjh
- * @LastEditTime: 2021-09-13 11:55:27
+ * @LastEditTime: 2021-09-18 16:43:41
  */
 
 import { PlaneGeometry, ShaderMaterial, AdditiveBlending, DoubleSide, Mesh, Vector3 } from 'three';
@@ -17,6 +17,20 @@ import DefineReactive from '../Util/defineReactive';
  * @version 1.0.0
  */
 class Entity extends DestroyAble(Eventable(DefineReactive)) {
+  /**
+   **
+   *
+   * @param {(string|HTMLElement|object)} id - The container to create the map on, can be:<br>
+   * 1. A HTMLElement container.<br/>
+   * 2. ID of a HTMLElement container.<br/>
+   * 3. Any canvas compatible container
+   * @param {object} options - construct options
+   * @param {(number[]|Coordinate)} options.center - initial center of the map.
+   * @param {number} options.zoom - initial zoom of the map.
+   * @param {object} [options.spatialReference=null] - map's spatial reference, default is using projection EPSG:3857 with resolutions used by google map/osm.
+   * @param {Layer} [options.baseLayer=null] - base layer that will be set to map initially.
+   * @param {Layer[]} [options.layers=null] - layers that will be added to map initially.
+   */
   constructor(id, options) {
     if (!options) {
       throw new Error('Invalid options when creating entity.');
