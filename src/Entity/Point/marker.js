@@ -1,17 +1,29 @@
 /*
  * @Author: oyzy
  * @Date: 2021-09-01 16:01:27
- * @LastEditTime: 2021-09-16 10:04:37
+ * @LastEditTime: 2021-10-18 16:19:41
  * @LastEditors: oyzy
  * @Description:
- * @FilePath: \ftthree\src\Label\marker.js
+ * @FilePath: \ftthree\src\Entity\Point\marker.js
  */
-import { TextureLoader, SpriteMaterial, Sprite } from 'three';
+import { TextureLoader, SpriteMaterial, Sprite, sRGBEncoding } from 'three';
 import Entity from '../entity';
 
+/**
+ * @description 图标类
+ * @returns {Marker} -返回图标对象
+ * @version 1.0.0
+ */
 class Marker extends Entity {
+  /*
+   * @param {object} options -constructor options
+   * @param {string | object | Function} options.image -marker图片
+   * @param {Vector3} options.position -marker位置
+   * @param {Vector3} options.scale -marker比例
+   * @param {Function} options.click -marker点击事件回调方法
+   */
   constructor(options) {
-    super('11234422', options);
+    super('marker', options);
     const { image, position, scale, click } = options;
     this.image = this.checkImage(image);
     this.position = position;
@@ -53,6 +65,7 @@ class Marker extends Entity {
       imgmap = image();
       imgmap = this.checkImage(imgmap);
     }
+    imgmap.encoding = sRGBEncoding;
     return imgmap;
   }
 
