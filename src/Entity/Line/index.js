@@ -11,5 +11,6 @@ import RippleWall from './rippleWall';
 import RepeatWall from './repeatWall';
 import FlowGlowPlaneLine from './flowGlowPlaneLine';
 import FlowTrailPlaneLine from './flowTrailPlaneLine';
+import SpriteLine from './spriteLine';
 
-export { BaseWall, RippleWall, RepeatWall, FlowGlowPlaneLine, FlowTrailPlaneLine };
+export { BaseWall, RippleWall, RepeatWall, FlowGlowPlaneLine, FlowTrailPlaneLine, SpriteLine };

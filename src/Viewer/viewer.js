@@ -56,7 +56,7 @@ class Viewer {
       5,
       13000
     );
-    // this.camera.up.set(0, 0, 1);
+    this.camera.up.set(0, 0, 1);
     this.camera.position.set(opts.center[0], opts.center[1], opts.height);
     this.scene.add(this.camera);
 
