@@ -37,10 +37,11 @@
 
 <body>
   <div id="three-container"></div>
-
-  <script src="../build/ftthree.js"></script>
   <script src="../build/three.js"></script>
+  <script src="../build/ftthree.js"></script>
+  <script src="https://cdn.bootcdn.net/ajax/libs/dat-gui/0.5/dat.gui.min.js"></script>
   <script>
+    const gui = new dat.GUI();
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
       center: [0, 0],
@@ -49,25 +50,40 @@
       bearing: 45
     });
     window.viewer = viewer;
-    const pointarr = [
-      [-101.744384, 39.32155, 0],
-      [-101.552124, 39.330048, 0]
-    ];
-    const data1 = [];
-    const data2 = [];
-    pointarr.forEach((point, index) => {
-      data1.push(new THREE.Vector3(index * 20, 0, 0));
-      // data2.push(new THREE.Vector3(index * 20, 200, 0));
-    });
+
+    const data1 = [-101.744384, 39.32155, 0, 101, 39.330048, 0];
     let spriteLine = new ftthree.SpriteLine({
       canvas: container,
-      lineWidth: 30,
-
-      textureUrl: "./sources/textures/spriteline/road1.png",
-      path: data1
+      lineWidth: 5,
+      map: "./sources/textures/map/road.png",
+      color: '#9999FF',
+      path: data1,
+      speed: 0.2
     });
     console.log(spriteLine);
     viewer.addEntity(spriteLine);
+
+    gui.add({
+      速度: 0.05
+    }, '速度', 0, 5).onChange(function (value) {
+      //设置速度
+      spriteLine.speed = value;
+    });
+
+    gui.addColor({
+      颜色: '#9999FF'
+    }, '颜色').onChange(function (value) {
+      //设置颜色
+      spriteLine.entities[0].material.uniforms.color.value.setStyle(value);
+    });
+
+    gui.add({
+      透明度: 1.0
+    }, '透明度', 0, 1).onChange(function (value) {
+      //设置透明度
+      spriteLine.entities[0].material.transparent = true;
+      spriteLine.entities[0].material.uniforms.opacity.value = value;
+    });
 
   </script>
 </body>

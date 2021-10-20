@@ -10,33 +10,22 @@ import babel from 'rollup-plugin-babel';
 import { uglify } from 'rollup-plugin-uglify';
 import commonjs from '@rollup/plugin-commonjs';
 import images from '@rollup/plugin-image';
-// export default {
-//     input: 'src/index.js',
-//     output: {
-//         name:'ftthree',
-//         file: 'ftthree.min.js',
-//         format: 'cjs'
-//     },
-//     plugins: [
-//         resolve(),
-//         babel({
-//             exclude: 'node_modules/**'
-//         }),
-//         uglify(),
-//     ]
-// }
 
 module.exports = {
   input: 'src/index.js',
   plugins: [
     resolve(),
     babel({
-      exclude: 'node_modules/**'
+      runtimeHelpers: true,
+      exclude: 'node_modules/**',
+      externalHelpers: true
     }),
     images({ include: ['**/*.png', '**/*.jpg'] }),
     uglify(),
     commonjs({
-      include: 'node_modules/**'
+      runtimeHelpers: true,
+      include: ['node_modules', 'node_modules/**', 'node_modules/**/*'],
+      externalHelpers: true
     })
   ],
   output: {

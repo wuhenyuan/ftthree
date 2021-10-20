@@ -22,7 +22,11 @@ class SpriteLine extends Entity {
    * @param {*} options - 参数
    */
   constructor(options) {
-    const curOpt = { ...options };
+    const baseOpt = {
+      name: 'spriteLine',
+      speed: 0.1
+    };
+    const curOpt = { ...baseOpt, ...options };
     super('SpriteLine', curOpt);
     extend(this, curOpt);
     this.addEventListener('entity_add', () => {
@@ -41,26 +45,27 @@ class SpriteLine extends Entity {
     const spriteLine = this.createSpriteLine();
     this.entities.push(spriteLine);
     this.viewer.scene.add(spriteLine);
+    this.viewer.animationManager.regist(
+      ''.concat(this.name, 'Update_').concat(this.id),
+      this.update.bind(this)
+    );
   }
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
     this.viewer.scene.remove(this.entities[0]);
-    // this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
+    this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 
   createSpriteLine() {
-    const { lineWidth, textureUrl, path } = this;
-    // this.viewer.animationManager.regist(
-    //   ''.concat(this.name, 'Update_').concat(this.id),
-    //   this.update.bind(this)
-    // );
+    const { canvas, lineWidth, map, path, color } = this;
     const geometry = this.createLineGeometry(path);
     const meshLine = new MeshLine();
     meshLine.setGeometry(geometry);
-    const material = this.getLineMaterial(lineWidth, textureUrl);
-    material.uniforms.resolution.value.set(this.canvas.clientWidth, this.canvas.clientHeight);
+    const material = this.getLineMaterial(lineWidth, map, color);
+    material.uniforms.resolution.value.set(canvas.clientWidth, canvas.clientHeight);
     const spriteLine = new THREE.Mesh(meshLine.geometry, material);
+    // spriteLine.rotateZ(Math.PI / 2);
     spriteLine.clock = new THREE.Clock();
     return spriteLine;
   }
@@ -70,11 +75,12 @@ class SpriteLine extends Entity {
    *
    * @description 获取线的材质
    * @param {*} lineWidth - 线宽
-   * @param {*} textureUrl - 纹理图路径
+   * @param {*} map - 纹理图路径
+   * @param {*} color - 颜色
    * @returns {material} 材质
    */
-  getLineMaterial(lineWidth, textureUrl) {
-    const texture = new THREE.TextureLoader().load(textureUrl);
+  getLineMaterial(lineWidth, map, color) {
+    const texture = new THREE.TextureLoader().load(map);
     texture.anisotropy = 16;
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
@@ -84,7 +90,8 @@ class SpriteLine extends Entity {
       lineWidth,
       sizeAttenuation: false,
       transparent: true,
-      depthTest: true
+      depthTest: true,
+      color
     });
   }
 
@@ -100,12 +107,10 @@ class SpriteLine extends Entity {
     return geometry;
   }
 
-  //   update() {
-  //     const curItem = this.entities[0];
-  //     for (let i = 0; i < curItem.length; i++) {
-  //       curItem[i].material.uniforms.offset.value.x -= 0.3 * curItem.children[i].clock.getDelta();
-  //     }
-  //   }
+  update() {
+    this.entities[0].material.uniforms.offset.value.x -=
+      this.speed * this.entities[0].clock.getDelta();
+  }
 }
 
 export default SpriteLine;
