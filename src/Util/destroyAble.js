@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-10 15:20:35
  * @LastEditors: xjh
- * @LastEditTime: 2021-09-10 16:05:40
+ * @LastEditTime: 2021-10-19 11:17:00
  */
 import { MeshFaceMaterial } from 'three';
 
@@ -24,10 +24,15 @@ const DestroyAble = Base =>
      * @param callbackFn -回调事件
      */
     disposeHierarchy(entities, callbackFn) {
-      for (let l = entities.children.length - 1; l >= 0; l--) {
-        const entity = entities.children[l];
-        this.disposeHierarchy(entity, callbackFn);
-        callbackFn(entity);
+      const childCount = entities.children.length;
+      if (childCount > 0) {
+        for (let l = entities.children.length - 1; l >= 0; l--) {
+          const entity = entities.children[l];
+          this.disposeHierarchy(entity, callbackFn);
+          callbackFn(entity, this);
+        }
+      } else {
+        callbackFn(entities, this);
       }
     }
 
@@ -36,17 +41,18 @@ const DestroyAble = Base =>
      *
      * @description 添加监听
      * @param {object} entity -实体集合
+     * @param {object} self -指向
      */
-    dispose(entity) {
+    dispose(entity, self) {
       const { geometry, material } = entity;
       if (geometry) geometry.dispose();
       if (material) {
         if (material instanceof MeshFaceMaterial || material.type === 'MeshFaceMaterial') {
           material.materials.forEach(curMaterial => {
-            this.disposeMaterial(curMaterial);
+            self.disposeMaterial(curMaterial);
           });
         } else {
-          this.disposeMaterial(material);
+          self.disposeMaterial(material);
         }
       }
     }
