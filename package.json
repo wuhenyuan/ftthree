@@ -1,6 +1,6 @@
 {
   "name": "ftthree",
-  "version": "1.0.2",
+  "version": "0.1.2",
   "description": "three扩展包",
   "main": "./src/index.js",
   "devDependencies": {

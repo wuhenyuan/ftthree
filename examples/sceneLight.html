@@ -6,181 +6,214 @@
  * @LastEditTime: 2021-10-18 16:31:22
 -->
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>创建场景</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>创建场景</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
+
+    #three-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+  </style>
+</head>
+
+<body>
+  <div id="three-container"></div>
+
+  <script src="http://localhost/gisdata/cdn/ftthree.js"></script>
+  <script src="http://localhost/gisdata/cdn/three.js"></script>
+  <script src="../node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="../build/dat.gui.min.js"></script>
+  <script>
+    const gui = new dat.GUI();
+    let container = document.getElementById('three-container');
+    let viewer = new ftthree.Viewer(container, {
+      center: [0, 0],
+      height: 100,
+      pitch: 0,
+      bearing: 45
+    });
+    window.viewer = viewer;
+
+    THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上
+    const loader = new THREE.GLTFLoader();
+    let model;
+    loader.load('http://localhost/gisdata/glb/地面.glb', glb => {
+      model = glb;
+      model.scene.name = 'testModel';
+      viewer.scene.add(model.scene);
+    });
+
+    var spotLight, spotLightHelper, hemiLight, hemiLightHelper, dirLight, dirLightHelper;
+    const gui_1 = gui.addFolder('聚光灯');
+    gui_1.add({
+      启用: false
+    }, '启用').onChange(function (value) {
+      if (value) {
+        spotLight = new THREE.SpotLight(0xffffff, 1);
+        spotLight.position.set(15, 50, 55);
+        spotLight.penumbra = 0.1;
+        spotLight.decay = 2;
+        spotLight.distance = 200;
+
+        spotLight.castShadow = true;
+        spotLight.shadow.mapSize.width = 512;
+        spotLight.shadow.mapSize.height = 512;
+        spotLight.shadow.camera.near = 10;
+        spotLight.shadow.camera.far = 200;
+        spotLight.shadow.focus = 1;
+        viewer.scene.add(spotLight);
+      } else {
+        viewer.scene.remove(spotLight);
+        spotLight = null;
       }
-
-      html,
-      body {
-        width: 100%;
-        height: 100%;
+    });
+    gui_1.addColor({
+      颜色: '#FFFFFF'
+    }, '颜色').onChange(function (value) {
+      if (!spotLight) return;
+      //聚光灯颜色
+      spotLight.color.setStyle(value);
+    });
+    gui_1.add({
+      辅助对象: false
+    }, '辅助对象').onChange(function (value) {
+      if (value) {
+        spotLightHelper = new THREE.SpotLightHelper(spotLight);
+        viewer.scene.add(spotLightHelper);
+      } else {
+        viewer.scene.remove(spotLightHelper);
+        spotLightHelper = null;
       }
+    });
+    gui_1.add({
+      亮度: 2.0
+    }, '亮度', 0, 10).onChange(function (value) {
+      if (!spotLight) return;
+      //聚光灯光亮度设置
+      spotLight.intensity = value;
+    });
+    gui_1.add({
+      衰减: 0.5
+    }, '衰减', 0, 3).onChange(function (value) {
+      if (!spotLight) return;
+      //聚光灯衰减系数
+      spotLight.decay = value;
+    });
+    gui_1.add({
+      最大照射距离: 200
+    }, '最大照射距离', 10, 500).onChange(function (value) {
+      if (!spotLight) return;
+      //聚光灯衰减系数
+      spotLight.distance = value;
+    });
+    const spotPos = {
+      x: 15,
+      y: 50,
+      z: 55
+    };
+    const gui_1_1 = gui_1.addFolder('聚光灯位置');
+    gui_1_1.add(spotPos, 'x', 0, 100).onChange(onChange1_1);
+    gui_1_1.add(spotPos, 'y', 0, 100).onChange(onChange1_1);
+    gui_1_1.add(spotPos, 'z', 0, 100).onChange(onChange1_1);
 
-      #three-container {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        left: 0;
-        top: 0;
+    function onChange1_1() {
+      if (!spotLight) return;
+      spotLight.position.set(spotPos.x, spotPos.y, spotPos.z);
+    }
+    const gui_2 = gui.addFolder('环境光');
+    gui_2.add({
+      启用: false
+    }, '启用').onChange(function (value) {
+      if (value) {
+        hemiLight = new THREE.HemisphereLight(0xffffff, 0xffffff, 0.6);
+        hemiLight.color.setHSL(0.6, 1, 0.6);
+        hemiLight.groundColor.setHSL(0.095, 1, 0.75);
+        hemiLight.position.set(0, 50, 0);
+        viewer.scene.add(hemiLight);
+        hemiLightHelper = new THREE.HemisphereLightHelper(hemiLight, 10);
+        viewer.scene.add(hemiLightHelper);
+      } else {
+        viewer.scene.remove(hemiLight);
+        hemiLight = null;
       }
-    </style>
-  </head>
+    });
+    gui_2.add({
+      亮度: 0.6
+    }, '亮度', 0, 10).onChange(function (value) {
+      if (!hemiLight) return;
+      //聚光灯光亮度设置
+      hemiLight.intensity = value;
+    });
+    gui_2.addColor({
+      颜色: '#FFFFFF'
+    }, '颜色').onChange(function (value) {
+      if (!hemiLight) return;
+      //聚光灯颜色
+      hemiLight.color.setStyle(value);
+    });
 
-  <body>
-    <div id="three-container"></div>
-
-    <script src="http://localhost/gisdata/cdn/ftthree.js"></script>
-    <script src="http://localhost/gisdata/cdn/three.js"></script>
-    <script src="../node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
-    <script src="https://cdn.bootcdn.net/ajax/libs/dat-gui/0.5/dat.gui.min.js"></script>
-    <script>
-      const gui = new dat.GUI();
-      let container = document.getElementById('three-container');
-      let viewer = new ftthree.Viewer(container, {
-        center: [0, 0],
-        height: 100,
-        pitch: 0,
-        bearing: 45
-      });
-      window.viewer = viewer;
-
-      THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上
-      const loader = new THREE.GLTFLoader();
-      let model;
-      loader.load('http://localhost/gisdata/glb/地面.glb', glb => {
-        model = glb;
-        model.scene.name = 'testModel';
-        viewer.scene.add(model.scene);
-      });
-
-      var spotLight, spotLightHelper, hemiLight, hemiLightHelper, dirLight, dirLightHelper;
-      const gui_1 = gui.addFolder('聚光灯');
-      gui_1.add({ 启用: false }, '启用').onChange(function (value) {
-        if (value) {
-          spotLight = new THREE.SpotLight(0xffffff, 1);
-          spotLight.position.set(15, 50, 55);
-          spotLight.penumbra = 0.1;
-          spotLight.decay = 2;
-          spotLight.distance = 200;
-
-          spotLight.castShadow = true;
-          spotLight.shadow.mapSize.width = 512;
-          spotLight.shadow.mapSize.height = 512;
-          spotLight.shadow.camera.near = 10;
-          spotLight.shadow.camera.far = 200;
-          spotLight.shadow.focus = 1;
-          viewer.scene.add(spotLight);
-        } else {
-          viewer.scene.remove(spotLight);
-          spotLight = null;
-        }
-      });
-      gui_1.addColor({ 颜色: '#FFFFFF' }, '颜色').onChange(function (value) {
-        if (!spotLight) return;
-        //聚光灯颜色
-        spotLight.color.setStyle(value);
-      });
-      gui_1.add({ 辅助对象: false }, '辅助对象').onChange(function (value) {
-        if (value) {
-          spotLightHelper = new THREE.SpotLightHelper(spotLight);
-          viewer.scene.add(spotLightHelper);
-        } else {
-          viewer.scene.remove(spotLightHelper);
-          spotLightHelper = null;
-        }
-      });
-      gui_1.add({ 亮度: 2.0 }, '亮度', 0, 10).onChange(function (value) {
-        if (!spotLight) return;
-        //聚光灯光亮度设置
-        spotLight.intensity = value;
-      });
-      gui_1.add({ 衰减: 0.5 }, '衰减', 0, 3).onChange(function (value) {
-        if (!spotLight) return;
-        //聚光灯衰减系数
-        spotLight.decay = value;
-      });
-      gui_1.add({ 最大照射距离: 200 }, '最大照射距离', 10, 500).onChange(function (value) {
-        if (!spotLight) return;
-        //聚光灯衰减系数
-        spotLight.distance = value;
-      });
-      const spotPos = { x: 15, y: 50, z: 55 };
-      const gui_1_1 = gui_1.addFolder('聚光灯位置');
-      gui_1_1.add(spotPos, 'x', 0, 100).onChange(onChange1_1);
-      gui_1_1.add(spotPos, 'y', 0, 100).onChange(onChange1_1);
-      gui_1_1.add(spotPos, 'z', 0, 100).onChange(onChange1_1);
-      function onChange1_1() {
-        if (!spotLight) return;
-        spotLight.position.set(spotPos.x, spotPos.y, spotPos.z);
+    const gui_3 = gui.addFolder('平行光');
+    gui_3.add({
+      启用: false
+    }, '启用').onChange(function (value) {
+      if (value) {
+        dirLight = new THREE.DirectionalLight(0xffffff, 1);
+        dirLight.color.setHSL(0.1, 1, 0.95);
+        dirLight.position.set(-1, 1.75, 1);
+        dirLight.position.multiplyScalar(30);
+        viewer.scene.add(dirLight);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        const d = 50;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        dirLight.shadow.camera.far = 3500;
+        dirLight.shadow.bias = -0.0001;
+        dirLightHelper = new THREE.DirectionalLightHelper(dirLight, 10);
+        viewer.scene.add(dirLightHelper);
+      } else {
+        viewer.scene.remove(dirLight);
+        dirLight = null;
       }
-      const gui_2 = gui.addFolder('环境光');
-      gui_2.add({ 启用: false }, '启用').onChange(function (value) {
-        if (value) {
-          hemiLight = new THREE.HemisphereLight(0xffffff, 0xffffff, 0.6);
-          hemiLight.color.setHSL(0.6, 1, 0.6);
-          hemiLight.groundColor.setHSL(0.095, 1, 0.75);
-          hemiLight.position.set(0, 50, 0);
-          viewer.scene.add(hemiLight);
-          hemiLightHelper = new THREE.HemisphereLightHelper(hemiLight, 10);
-          viewer.scene.add(hemiLightHelper);
-        } else {
-          viewer.scene.remove(hemiLight);
-          hemiLight = null;
-        }
-      });
-      gui_2.add({ 亮度: 0.6 }, '亮度', 0, 10).onChange(function (value) {
-        if (!hemiLight) return;
-        //聚光灯光亮度设置
-        hemiLight.intensity = value;
-      });
-      gui_2.addColor({ 颜色: '#FFFFFF' }, '颜色').onChange(function (value) {
-        if (!hemiLight) return;
-        //聚光灯颜色
-        hemiLight.color.setStyle(value);
-      });
+    });
+    gui_3.add({
+      亮度: 1.0
+    }, '亮度', 0, 10).onChange(function (value) {
+      if (!dirLight) return;
+      //聚光灯光亮度设置
+      dirLight.intensity = value;
+    });
+    gui_3.addColor({
+      颜色: '#FFFFFF'
+    }, '颜色').onChange(function (value) {
+      if (!dirLight) return;
+      //聚光灯颜色
+      dirLight.color.setStyle(value);
+    });
 
-      const gui_3 = gui.addFolder('平行光');
-      gui_3.add({ 启用: false }, '启用').onChange(function (value) {
-        if (value) {
-          dirLight = new THREE.DirectionalLight(0xffffff, 1);
-          dirLight.color.setHSL(0.1, 1, 0.95);
-          dirLight.position.set(-1, 1.75, 1);
-          dirLight.position.multiplyScalar(30);
-          viewer.scene.add(dirLight);
-          dirLight.castShadow = true;
-          dirLight.shadow.mapSize.width = 2048;
-          dirLight.shadow.mapSize.height = 2048;
-          const d = 50;
-          dirLight.shadow.camera.left = -d;
-          dirLight.shadow.camera.right = d;
-          dirLight.shadow.camera.top = d;
-          dirLight.shadow.camera.bottom = -d;
-          dirLight.shadow.camera.far = 3500;
-          dirLight.shadow.bias = -0.0001;
-          dirLightHelper = new THREE.DirectionalLightHelper(dirLight, 10);
-          viewer.scene.add(dirLightHelper);
-        } else {
-          viewer.scene.remove(dirLight);
-          dirLight = null;
-        }
-      });
-      gui_3.add({ 亮度: 1.0 }, '亮度', 0, 10).onChange(function (value) {
-        if (!dirLight) return;
-        //聚光灯光亮度设置
-        dirLight.intensity = value;
-      });
-      gui_3.addColor({ 颜色: '#FFFFFF' }, '颜色').onChange(function (value) {
-        if (!dirLight) return;
-        //聚光灯颜色
-        dirLight.color.setStyle(value);
-      });
-    </script>
-  </body>
+  </script>
+</body>
+
 </html>
