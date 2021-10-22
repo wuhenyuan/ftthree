@@ -20,3 +20,7 @@ yarn run docs
 #### 打包构建
 
 yarn run build
+
+#### 打包发布
+
+yarn publish

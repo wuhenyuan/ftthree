@@ -1,6 +1,6 @@
 {
   "name": "ftthree",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "three扩展包",
   "main": "./src/index.js",
   "devDependencies": {
@@ -66,6 +66,7 @@
     "genlog": "conventional-changelog -p angular -i CHANGELOG.md -s",
     "commit": "git add . && git cz && yarn run genlog && git push",
     "commitsingle": "git cz && yarn run genlog && git push",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "publish": "publish"
   }
 }
