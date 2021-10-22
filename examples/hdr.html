@@ -61,9 +61,6 @@
     const torusMesh = new THREE.Mesh(geometry, material);
     // mesh.rotateX(Math.PI / 2);
     viewer.scene.add(torusMesh);
-    // const paths = ["./sources/textures/cube/px.png", "./sources/textures/cube/nx.png", "./sources/textures/cube/py.png",
-    //   "./sources/textures/cube/ny.png", "./sources/textures/cube/pz.png", "./sources/textures/cube/nz.png"
-    // ];
     const paths = "./sources/textures/cube/environment1.hdr";
     viewer.environmentHDR.getEquirectangularMapTexture(viewer.environmentHDR.pmremGenerator, paths, viewer.scene);
 
