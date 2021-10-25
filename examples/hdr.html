@@ -9,9 +9,9 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
   <title>hdr</title>
   <style>
     * {
@@ -61,7 +61,7 @@
     const torusMesh = new THREE.Mesh(geometry, material);
     // mesh.rotateX(Math.PI / 2);
     viewer.scene.add(torusMesh);
-    const paths = "./sources/textures/cube/environment1.hdr";
+    const paths = "http://10.0.3.10/three_simple_studio/assets/images/hdr/environment1.hdr";
     viewer.environmentHDR.getEquirectangularMapTexture(viewer.environmentHDR.pmremGenerator, paths, viewer.scene);
 
   </script>
