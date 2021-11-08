@@ -22,3 +22,4 @@ export * from './LoadService';
 export * from './MapUtils';
 export * from './Util';
 export * from './Popup';
+export * from 'three';

@@ -42,6 +42,7 @@
   <script src="../build/three.js"></script>
   <script src="../node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
   <script src="../build/dat.gui.min.js"></script>
+
   <script>
     const gui = new dat.GUI();
     let container = document.getElementById('three-container');
@@ -55,7 +56,7 @@
     THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上
     const loader = new THREE.GLTFLoader();
     let model;
-    loader.load('http://localhost/gisdata/glb/独立建筑A.glb', glb => {
+    loader.load('http://10.0.3.10/smart_city_traffic/mapSources/glb/szzz.glb', glb => {
       model = glb;
       model.scene.name = 'testModel';
       model.scene.children.map(mesh => {
@@ -67,7 +68,7 @@
       启用线框模式: true
     }, '启用线框模式').onChange(function (value) {
       model.scene.children.map(mesh => {
-        mesh.material.wireframe = value;
+        if (mesh.isMesh) mesh.material.wireframe = value;
       });
     });
 
@@ -76,7 +77,8 @@
     }, '颜色').onChange(function (value) {
       //设置颜色
       model.scene.children.map(mesh => {
-        mesh.material.color.set(value);
+        if (mesh.isMesh)
+          mesh.material.color.set(value);
       });
     });
 
@@ -85,8 +87,10 @@
     }, '透明度', 0, 1).onChange(function (value) {
       //设置透明度
       model.scene.children.map(mesh => {
-        mesh.material.transparent = true;
-        mesh.material.opacity = value;
+        if (mesh.isMesh) {
+          mesh.material.transparent = true;
+          mesh.material.opacity = value;
+        }
       });
     });
 

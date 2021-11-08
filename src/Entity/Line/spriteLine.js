@@ -58,11 +58,11 @@ class SpriteLine extends Entity {
   }
 
   createSpriteLine() {
-    const { canvas, lineWidth, map, path, color } = this;
+    const { canvas, lineWidth, map, path } = this;
     const geometry = this.createLineGeometry(path);
     const meshLine = new MeshLine();
     meshLine.setGeometry(geometry);
-    const material = this.getLineMaterial(lineWidth, map, color);
+    const material = this.getLineMaterial(lineWidth, map);
     material.uniforms.resolution.value.set(canvas.clientWidth, canvas.clientHeight);
     const spriteLine = new THREE.Mesh(meshLine.geometry, material);
     // spriteLine.rotateZ(Math.PI / 2);
@@ -76,10 +76,9 @@ class SpriteLine extends Entity {
    * @description 获取线的材质
    * @param {*} lineWidth - 线宽
    * @param {*} map - 纹理图路径
-   * @param {*} color - 颜色
    * @returns {material} 材质
    */
-  getLineMaterial(lineWidth, map, color) {
+  getLineMaterial(lineWidth, map) {
     const texture = new THREE.TextureLoader().load(map);
     texture.anisotropy = 16;
     texture.wrapS = THREE.RepeatWrapping;
@@ -90,8 +89,8 @@ class SpriteLine extends Entity {
       lineWidth,
       sizeAttenuation: false,
       transparent: true,
-      depthTest: true,
-      color
+      depthTest: true
+      // color
     });
   }
 

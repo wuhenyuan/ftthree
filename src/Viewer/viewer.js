@@ -63,7 +63,7 @@ class Viewer {
     /**
      * @description object3d默认z向上
      */
-    THREE.Object3D.DefaultUp.set(0, 0, 1);
+    // THREE.Object3D.DefaultUp.set(0, 0, 1);
 
     /**
      * @description 相机控制器

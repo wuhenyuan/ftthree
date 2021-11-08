@@ -56,7 +56,7 @@
       canvas: container,
       lineWidth: 5,
       map: "http://10.0.3.10/three_simple_studio/assets/images/road.png",
-      color: '#9999FF',
+      // color: '#9999FF',
       path: data1,
       speed: 0.2
     });
@@ -70,12 +70,12 @@
       spriteLine.speed = value;
     });
 
-    gui.addColor({
-      颜色: '#9999FF'
-    }, '颜色').onChange(function (value) {
-      //设置颜色
-      spriteLine.entities[0].material.uniforms.color.value.setStyle(value);
-    });
+    // gui.addColor({
+    //   颜色: '#9999FF'
+    // }, '颜色').onChange(function (value) {
+    //   //设置颜色
+    //   spriteLine.entities[0].material.uniforms.color.value.setStyle(value);
+    // });
 
     gui.add({
       透明度: 1.0
