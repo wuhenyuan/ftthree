@@ -63,13 +63,15 @@
     // const paths = ["./sources/textures/cube/px.png", "./sources/textures/cube/nx.png", "./sources/textures/cube/py.png",
     //   "./sources/textures/cube/ny.png", "./sources/textures/cube/pz.png", "./sources/textures/cube/nz.png"
     // ];
+    const url = "http://10.0.3.10/three_simple_studio/assets/images/hdr/";
+    // 顺序为right  旋转270度 left   旋转90度  back  旋转180度 front   top  bottom  
     const paths = [
-      "http://10.0.3.10/three_simple_studio/assets/images/hdr/shanghai_riverside_4k.back.jpg",
-      "http://10.0.3.10/three_simple_studio/assets/images/hdr/shanghai_riverside_4k.front.jpg",
-      "http://10.0.3.10/three_simple_studio/assets/images/hdr/shanghai_riverside_4k.top.jpg",
-      "http://10.0.3.10/three_simple_studio/assets/images/hdr/shanghai_riverside_4k.bottom.jpg",
-      "http://10.0.3.10/three_simple_studio/assets/images/hdr/shanghai_riverside_4k.left.jpg",
-      "http://10.0.3.10/three_simple_studio/assets/images/hdr/shanghai_riverside_4k.right.jpg"
+      url + "ulmer_muenster_4k.right.jpg",
+      url + "ulmer_muenster_4k.left.jpg",
+      url + "ulmer_muenster_4k.back.jpg",
+      url + "ulmer_muenster_4k.front.jpg",
+      url + "ulmer_muenster_4k.top.jpg",
+      url + "ulmer_muenster_4k.bottom.jpg"
     ];
     viewer.environmentHDR.getCubeMapTexture(viewer.environmentHDR.pmremGenerator, paths, viewer.scene);
 
