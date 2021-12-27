@@ -6,7 +6,6 @@
  * @LastEditTime: 2021-12-27 15:29:42
  */
 import * as THREE from 'three';
-import { FontLoader } from 'three/examples/jsm/loaders/FontLoader';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 
@@ -52,7 +51,7 @@ class LineText extends Entity {
     const { paths, fontsize, fontcolor, fontscale, fonturl } = this;
     return new Promise((resolve, reject) => {
       try {
-        const loader = new FontLoader();
+        const loader = new THREE.FontLoader();
         loader.load(
           fonturl,
           // 'http://10.0.3.10/smart_city_traffic/mapSources/font/font.typeface.json',

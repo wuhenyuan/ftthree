@@ -191,8 +191,8 @@ class GridHeatMap extends Entity {
     });
     const material = new THREE.LineBasicMaterial({
       linewidth: 200,
-      vertexColors: true,
-      morphTargets: true
+      vertexColors: true
+      // morphTargets: true
     });
     const vertexShaderReplacements = [
       {
