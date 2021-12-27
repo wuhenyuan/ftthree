@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
  * @LastEditors: cy
- * @LastEditTime: 2021-09-16 11:16:03
+ * @LastEditTime: 2021-11-02 15:35:10
 -->
 <html lang="en">
   <head>
@@ -48,7 +48,7 @@
       });
       window.viewer = viewer;
       const coordinates = [
-        [-101.744384, 39.32155],
+        [-0.744384, 0.32155],
         [-101.552124, 39.330048],
         [-101.403808, 39.330048],
         [-101.332397, 39.364032],
@@ -87,12 +87,18 @@
             text: '大家可发放的撒娇换肤大师'
           }
         ],
+        fontcolor: '#fff',
         fonturl: 'http://10.0.3.10/smart_city_traffic/mapSources/font/font.typeface.json',
         fontsize: 1,
-        fontscale: 0.1
+        fontscale: 1
       });
       console.log(linetext);
+
       viewer.addEntity(linetext);
+      setTimeout(() => {
+        linetext.entities[0].position.set(0, 0, 0);
+        // linetext.entities[0].scale.set(110, 110, 110);
+      }, 1000);
     </script>
   </body>
 </html>

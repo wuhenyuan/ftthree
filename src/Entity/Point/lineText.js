@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-07-01 14:55:15
  * @LastEditors: cy
- * @LastEditTime: 2021-09-16 11:14:58
+ * @LastEditTime: 2021-11-02 15:25:45
  */
 import * as THREE from 'three';
 import Entity from '../entity';
@@ -59,7 +59,6 @@ class LineText extends Entity {
             const textgroup = new THREE.Group();
             paths.map(data => {
               const { text, path } = data;
-              console.log(path);
               const curve = new THREE.CatmullRomCurve3(path);
               curve.curveType = 'centripetal';
               curve.closed = false;
