@@ -59,6 +59,7 @@
     loader.load('http://10.0.3.10/smart_city_traffic/mapSources/glb/szzz.glb', glb => {
       model = glb;
       model.scene.name = 'testModel';
+      model.scene.rotateX(Math.PI / 2);
       model.scene.children.map(mesh => {
         mesh.material.wireframe = true;
       });
