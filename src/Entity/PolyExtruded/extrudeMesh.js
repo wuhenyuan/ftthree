@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-16 17:33:07
  * @LastEditors: cy
- * @LastEditTime: 2021-09-17 10:52:55
+ * @LastEditTime: 2021-12-28 11:47:01
  */
 /*
  * @Description:
@@ -30,7 +30,7 @@ class ExtrudeMesh extends Entity {
    * ExtrudeMesh({
    * ShapePoint, position, color, height , holepaths
    * })
-   * @returns {Mesh} 返回的热力图mesh
+   * @returns {Mesh} 返回的拉伸体mesh
    */
 
   constructor(options) {
@@ -46,9 +46,10 @@ class ExtrudeMesh extends Entity {
   }
 
   add() {
-    const { ShapePoint, position, color = '#000000', height = 100, holepaths = [] } = this;
-    const topShape = new THREE.Shape(ShapePoint);
-    if (holepaths && holepaths.lenght !== 0) {
+    const { ShapePoint, position, color = '#ff0000', height = 100, holepaths = [] } = this;
+    const topShape = new THREE.Shape([...ShapePoint]);
+    if (holepaths && holepaths.lenght > 0) {
+      console.log('jinru');
       if (holepaths[0] instanceof Array) {
         holepaths.forEach(path => {
           const holepath = new THREE.Path(path);

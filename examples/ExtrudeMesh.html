@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2021-09-16 18:18:14
- * @LastEditors: xjh
- * @LastEditTime: 2021-10-18 16:39:08
+ * @LastEditors: cy
+ * @LastEditTime: 2021-12-28 11:48:35
 -->
 <!--
  * @Description:
@@ -13,70 +13,67 @@
  * @LastEditTime: 2021-09-16 11:16:03
 -->
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>拉伸体</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>拉伸体</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-    }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
 
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-    }
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
 
-    #three-container {
-      width: 100%;
-      height: 100%;
-      position: absolute;
-      left: 0;
-      top: 0;
-    }
+  <body>
+    <div id="three-container"></div>
 
-  </style>
-</head>
+    <script src="../build/ftthree.js"></script>
+    <script src="../build/three.js"></script>
+    <script>
+      let container = document.getElementById('three-container');
+      let viewer = new ftthree.Viewer(container, {
+        center: [0, 0],
+        height: 150,
+        pitch: 0,
+        bearing: 45
+      });
+      window.viewer = viewer;
+      const coordinates = [
+        [100, 0],
+        [101, 0],
+        [101, 1],
+        [100, 1],
+        [100, 0]
+      ];
 
-<body>
-  <div id="three-container"></div>
-
-  <script src="../build/ftthree.js"></script>
-  <script src="../build/three.js"></script>
-  <script>
-    let container = document.getElementById('three-container');
-    let viewer = new ftthree.Viewer(container, {
-      center: [0, 0],
-      height: 100,
-      pitch: 0,
-      bearing: 45
-    });
-    window.viewer = viewer;
-    const coordinates = [
-      [100, 0],
-      [101, 0],
-      [101, 1],
-      [100, 1],
-      [100, 0]
-    ];
-
-    const path = [];
-    coordinates.forEach(coor => {
-      path.push(new THREE.Vector3(coor[0], coor[1], 0));
-    });
-    console.log(coordinates);
-    let extrudeMesh = new ftthree.ExtrudeMesh({
-      ShapePoint: path,
-      position: new THREE.Vector3(0, 0, 0)
-    });
-    console.log(extrudeMesh);
-    viewer.addEntity(extrudeMesh);
-
-  </script>
-</body>
-
+      const path = [];
+      coordinates.forEach(coor => {
+        path.push(new THREE.Vector2(coor[0], coor[1]));
+      });
+      console.log(path);
+      const position = new THREE.Vector3(0, 0, 0);
+      let extrudeMesh = new ftthree.ExtrudeMesh({
+        ShapePoint: path,
+        position
+      });
+      console.log(extrudeMesh);
+      viewer.addEntity(extrudeMesh);
+    </script>
+  </body>
 </html>
