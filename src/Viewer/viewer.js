@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-08-30 15:57:38
- * @LastEditors: xjh
- * @LastEditTime: 2021-09-16 17:15:33
+ * @LastEditors: oyzy
+ * @LastEditTime: 2022-03-29 16:50:38
  */
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
@@ -111,12 +111,7 @@ class Viewer {
 
     const clock = new THREE.Clock();
     window.addEventListener('resize', () => {
-      // Update camera
-      this.camera.aspect = this.canvas.clientWidth / this.canvas.clientHeight;
-      this.camera.updateProjectionMatrix();
-      // Update renderer
-      this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      this.resize();
     });
     const render = () => {
       const delta = clock.getDelta();
@@ -154,6 +149,16 @@ class Viewer {
       });
       this.entities.splice(this.entities.indexOf(entity), 1);
     }
+  }
+
+  // 画布尺寸变化时，渲染器也变化
+  resize(){
+    // Update camera
+    this.camera.aspect = this.canvas.clientWidth / this.canvas.clientHeight;
+    this.camera.updateProjectionMatrix();
+    // Update renderer
+    this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   }
 }
 
