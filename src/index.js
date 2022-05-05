@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-06 16:29:45
- * @LastEditors: oyzy
- * @LastEditTime: 2021-09-14 17:50:30
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-04-13 21:53:32
  */
 /**
  * @description 基于three封装的npm私库
@@ -22,4 +22,5 @@ export * from './LoadService';
 export * from './MapUtils';
 export * from './Util';
 export * from './Popup';
+export * from './Renderer';
 export * from 'three';

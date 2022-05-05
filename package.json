@@ -1,12 +1,13 @@
 {
   "name": "ftthree",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "three扩展包",
   "main": "./src/index.js",
   "devDependencies": {
     "@babel/preset-env": "^7.15.8",
     "@commitlint/cli": "^12.1.1",
     "@commitlint/config-conventional": "^12.1.1",
+    "@vuepress/plugin-search": "^2.0.0-beta.43",
     "commitizen": "^4.2.3",
     "cz-conventional-changelog": "^3.3.0",
     "cz-customizable": "^6.3.0",
@@ -18,7 +19,9 @@
     "eslint-plugin-prettier": "^3.4.0",
     "husky": "^6.0.0",
     "lint-staged": "^10.5.4",
-    "prettier": "^2.2.1"
+    "prettier": "^2.2.1",
+    "vuepress": "^2.0.0-beta.43",
+    "vuepress-theme-hope": "^2.0.0-beta.50"
   },
   "author": "zwr",
   "contributors": [
@@ -29,6 +32,7 @@
   "dependencies": {
     "@babel/core": "^7.15.0",
     "@babel/plugin-proposal-class-properties": "^7.14.5",
+    "@mr-hope/vuepress-plugin-copy-code": "^1.28.3",
     "@rollup/plugin-commonjs": "^20.0.0",
     "@rollup/plugin-image": "^2.1.1",
     "@tweenjs/tween.js": "^18.6.4",
@@ -41,6 +45,8 @@
     "ft.three.meshline": "^0.0.1",
     "heatmap.js": "^2.0.5",
     "jsdoc": "^3.6.7",
+    "jsdoc-to-markdown": "^7.1.1",
+    "minami": "^1.2.3",
     "patch-package": "^6.4.7",
     "rollup": "^2.56.3",
     "rollup-plugin-babel": "^4.4.0",
@@ -68,6 +74,10 @@
     "commit": "git add . && git cz && yarn run genlog && git push",
     "commitsingle": "git cz && yarn run genlog && git push",
     "postinstall": "patch-package",
-    "publish": "publish"
-  }
+    "publish": "publish",
+    "docs:dev": "vuepress dev documentation",
+    "docs:build": "vuepress build documentation"
+  },
+  "repository": "https://e.coding.net/fantuo5/3dProduct/ftthree.git",
+  "license": "MIT"
 }

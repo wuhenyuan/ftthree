@@ -2,6 +2,7 @@
 node_modules
 dist/
 docs/
+documentation/
 build/ftthree.js
 
 CHANGELOG.md
@@ -24,3 +25,5 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+.temp
+.cache
