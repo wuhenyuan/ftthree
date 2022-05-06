@@ -2,7 +2,6 @@
 node_modules
 dist/
 docs/
-documentation/
 build/ftthree.js
 
 CHANGELOG.md
