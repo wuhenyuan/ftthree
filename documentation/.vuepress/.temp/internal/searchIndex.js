@@ -1,0 +1,784 @@
+export const searchIndex = [
+  {
+    "title": "ftThree",
+    "headers": [],
+    "path": "/",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "ftThree 开发文档",
+    "headers": [
+      {
+        "level": 2,
+        "title": "核心类",
+        "slug": "核心类",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "效果类",
+        "slug": "效果类",
+        "children": []
+      }
+    ],
+    "path": "/code/",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "基础要素类",
+    "headers": [
+      {
+        "level": 2,
+        "title": "基础要素类(Entity)",
+        "slug": "基础要素类-entity",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Entity(id, options)",
+            "slug": "new-entity-id-options",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "entity.lookAt(target)",
+            "slug": "entity-lookat-target",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "entity.createEntity(options) ⇒ Mesh",
+            "slug": "entity-createentity-options-⇒-mesh",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "entity.createGemetry(options) ⇒ geometry",
+            "slug": "entity-creategemetry-options-⇒-geometry",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/entity.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/DrawHelper/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "clickHandle",
+    "headers": [],
+    "path": "/code/Handle/clickHandle.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/LayerService/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/MapUtils/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "popup",
+    "headers": [],
+    "path": "/code/Popup/popup.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Popup/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/LoadService/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "circleSweepPass",
+    "headers": [],
+    "path": "/code/Renderer/circleSweepPass.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "css3dRenderer",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FTCSS3DRenderer",
+        "slug": "ftcss3drenderer",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FTCSS3DRenderer(option)",
+            "slug": "new-ftcss3drenderer-option",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Renderer/css3dRenderer.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Renderer/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "common",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "isNil(obj) ⇒ boolean",
+        "slug": "isnil-obj-⇒-boolean",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "isString(obj) ⇒ boolean",
+        "slug": "isstring-obj-⇒-boolean",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "extend(target, object) ⇒ object",
+        "slug": "extend-target-object-⇒-object",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": ".Util",
+        "slug": "util",
+        "children": []
+      }
+    ],
+    "path": "/code/Util/common.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "defineReactive",
+    "headers": [
+      {
+        "level": 2,
+        "title": "DefineReactive",
+        "slug": "definereactive-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new DefineReactive(Base)",
+            "slug": "new-definereactive-base",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Util/defineReactive.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "destroyAble",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Classes",
+        "slug": "classes",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "DestroyAble",
+        "slug": "destroyable-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new DestroyAble(Base)",
+            "slug": "new-destroyable-base",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "disposeHierarchy(entities, callbackFn)",
+        "slug": "disposehierarchy-entities-callbackfn",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "dispose(entity, self)",
+        "slug": "dispose-entity-self",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "disposeMaterial(material)",
+        "slug": "disposematerial-material",
+        "children": []
+      }
+    ],
+    "path": "/code/Util/destroyAble.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "dom",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Classes",
+        "slug": "classes",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "DomUtil",
+        "slug": "domutil",
+        "children": [
+          {
+            "level": 3,
+            "title": "new DomUtil()",
+            "slug": "new-domutil",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "stopPropagation(e) ⇒ Event",
+        "slug": "stoppropagation-e-⇒-event",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "isHTML(str) ⇒ str",
+        "slug": "ishtml-str-⇒-str",
+        "children": []
+      }
+    ],
+    "path": "/code/Util/dom.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "eventAble",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Classes",
+        "slug": "classes",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "Eventable",
+        "slug": "eventable-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Eventable(Base)",
+            "slug": "new-eventable-base",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "addEventListener(eventName, callbackFn)",
+        "slug": "addeventlistener-eventname-callbackfn",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "hasEventListener(eventName) ⇒ boolean",
+        "slug": "haseventlistener-eventname-⇒-boolean",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "removeEventListener(eventName, callbackFn)",
+        "slug": "removeeventlistener-eventname-callbackfn",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "fireEvent(e)",
+        "slug": "fireevent-e",
+        "children": []
+      }
+    ],
+    "path": "/code/Util/eventAble.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Util/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "全局动画管理器",
+    "headers": [
+      {
+        "level": 2,
+        "title": "全局动画管理器(AnimationManager)",
+        "slug": "全局动画管理器-animationmanager",
+        "children": [
+          {
+            "level": 3,
+            "title": "new AnimationManager()",
+            "slug": "new-animationmanager",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "animationManager.regist(name, func) ⇒ Array",
+            "slug": "animationmanager-regist-name-func-⇒-array",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "animationManager.unload(name) ⇒ boolean",
+            "slug": "animationmanager-unload-name-⇒-boolean",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "animationManager.pause(name) ⇒ boolean",
+            "slug": "animationmanager-pause-name-⇒-boolean",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "animationManager.resume(name) ⇒ boolean",
+            "slug": "animationmanager-resume-name-⇒-boolean",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Viewer/animationManager.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "hdr",
+    "headers": [],
+    "path": "/code/Viewer/hdr.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "场景视图",
+    "headers": [
+      {
+        "level": 2,
+        "title": "场景视图(Viewer)",
+        "slug": "场景视图-viewer",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Viewer(dom, options)",
+            "slug": "new-viewer-dom-options",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "viewer.scene : scene",
+            "slug": "viewer-scene-scene",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "viewer.ambientLight : camera",
+            "slug": "viewer-ambientlight-camera",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "viewer.camera : camera",
+            "slug": "viewer-camera-camera",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "viewer.renderer : renderer",
+            "slug": "viewer-renderer-renderer",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "viewer.animationManager : animationManager",
+            "slug": "viewer-animationmanager-animationmanager",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Viewer/viewer.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Viewer/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "baseWall",
+    "headers": [],
+    "path": "/code/Entity/Line/baseWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "发光流动线",
+    "headers": [
+      {
+        "level": 2,
+        "title": "发光流动线(FlowGlowPlaneLine)",
+        "slug": "发光流动线-flowglowplaneline",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FlowGlowPlaneLine(options)",
+            "slug": "new-flowglowplaneline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/flowGlowPlaneLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "flowLine",
+    "headers": [],
+    "path": "/code/Entity/Line/flowLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "flowTrailPlaneLine",
+    "headers": [],
+    "path": "/code/Entity/Line/flowTrailPlaneLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "repeatWall",
+    "headers": [],
+    "path": "/code/Entity/Line/repeatWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "rippleWall",
+    "headers": [],
+    "path": "/code/Entity/Line/rippleWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "skyflyline",
+    "headers": [],
+    "path": "/code/Entity/Line/skyflyline.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "精灵图飞线",
+    "headers": [
+      {
+        "level": 2,
+        "title": "精灵图飞线(SpriteLine)",
+        "slug": "精灵图飞线-spriteline",
+        "children": [
+          {
+            "level": 3,
+            "title": "new SpriteLine(options)",
+            "slug": "new-spriteline-options",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "spriteLine.getLineMaterial(lineWidth, map) ⇒ material",
+            "slug": "spriteline-getlinematerial-linewidth-map-⇒-material",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "spriteLine.createLineGeometry(path) ⇒ geometry",
+            "slug": "spriteline-createlinegeometry-path-⇒-geometry",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/spriteLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "贴图飞线",
+    "headers": [
+      {
+        "level": 2,
+        "title": "TextureLine",
+        "slug": "textureline",
+        "children": [
+          {
+            "level": 3,
+            "title": "new TextureLine(obj)",
+            "slug": "new-textureline-obj",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/textureLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Line/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "electricShield",
+    "headers": [],
+    "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "热力图",
+    "headers": [
+      {
+        "level": 2,
+        "title": "热力图(ftHeatMap)",
+        "slug": "热力图-ftheatmap",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ftHeatMap(obj)",
+            "slug": "new-ftheatmap-obj",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Plane/ftHeatmap.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "plane4Webm",
+    "headers": [],
+    "path": "/code/Entity/Plane/plane4Webm.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Plane/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "线性文字",
+    "headers": [
+      {
+        "level": 2,
+        "title": "线性文字(LineText)",
+        "slug": "线性文字-linetext",
+        "children": [
+          {
+            "level": 3,
+            "title": "new LineText(obj)",
+            "slug": "new-linetext-obj",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Point/lineText.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "图标类",
+    "headers": [
+      {
+        "level": 2,
+        "title": "图标类(Marker)",
+        "slug": "图标类-marker",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Marker()",
+            "slug": "new-marker",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Entity/Point/marker.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Point/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "extrudeMesh",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ExtrudeMesh",
+        "slug": "extrudemesh-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ExtrudeMesh(options)",
+            "slug": "new-extrudemesh-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/PolyExtruded/extrudeMesh.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "网格热力",
+    "headers": [
+      {
+        "level": 2,
+        "title": "网格热力 (gridHeatmap)",
+        "slug": "网格热力-gridheatmap-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new GridHeatMap(obj)",
+            "slug": "new-gridheatmap-obj",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "GridHeatMap.updateGrid(grid, data, gradient, isAnimation, animationTime, callback)",
+            "slug": "gridheatmap-updategrid-grid-data-gradient-isanimation-animationtime-callback",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/PolyExtruded/gridHeatmap.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/PolyExtruded/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "",
+    "headers": [],
+    "path": "/404.html",
+    "pathLocale": "/",
+    "extraFields": []
+  }
+]
+
+if (import.meta.webpackHot) {
+  import.meta.webpackHot.accept()
+  if (__VUE_HMR_RUNTIME__.updateSearchIndex) {
+    __VUE_HMR_RUNTIME__.updateSearchIndex(searchIndex)
+  }
+}
+
+if (import.meta.hot) {
+  import.meta.hot.accept(({ searchIndex }) => {
+    __VUE_HMR_RUNTIME__.updateSearchIndex(searchIndex)
+  })
+}

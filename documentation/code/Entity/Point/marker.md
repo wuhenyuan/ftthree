@@ -30,7 +30,7 @@ title: 图标类
   topmargin="0"
 />
 
-::: details 运行效果
+::: details 代码示例
 
 ```html
 <html>
