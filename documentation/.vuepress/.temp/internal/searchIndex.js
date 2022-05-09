@@ -33,6 +33,52 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "entity",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Entity",
+        "slug": "entity-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Entity(id, options)",
+            "slug": "new-entity-id-options",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "entity.lookAt(target)",
+            "slug": "entity-lookat-target",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "entity.createEntity(options) ⇒ Mesh",
+            "slug": "entity-createentity-options-⇒-mesh",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "entity.createGemetry(options) ⇒ geometry",
+            "slug": "entity-creategemetry-options-⇒-geometry",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/newCode/Entity/entity.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/newCode/Entity/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "__index__",
     "headers": [],
     "path": "/code/DrawHelper/__index__.html",
@@ -86,16 +132,16 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "clickHandle",
+    "title": "__index__",
     "headers": [],
-    "path": "/code/Handle/clickHandle.html",
+    "path": "/code/LayerService/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
-    "title": "__index__",
+    "title": "clickHandle",
     "headers": [],
-    "path": "/code/LayerService/__index__.html",
+    "path": "/code/Handle/clickHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -110,6 +156,104 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/MapUtils/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "composer",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Composer",
+        "slug": "composer-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Composer()",
+            "slug": "new-composer",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "Composer.addReflector(selects, opacity, maxDistance, enabled)",
+            "slug": "composer-addreflector-selects-opacity-maxdistance-enabled",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Postprocessing/composer.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "reflector",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Reflector",
+        "slug": "reflector-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Reflector()",
+            "slug": "new-reflector",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "Reflector.initReflector(selects, opacity, maxDistance, enabled) ⇒",
+            "slug": "reflector-initreflector-selects-opacity-maxdistance-enabled-⇒",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Postprocessing/reflector.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "unrealBloom",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "createUnrealBloomPass(canvas, options)",
+        "slug": "createunrealbloompass-canvas-options",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "createShaderPass(bloomComposer)",
+        "slug": "createshaderpass-bloomcomposer",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "createFxaaPass(renderer, canvas)",
+        "slug": "createfxaapass-renderer-canvas",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "darkenNonBloomed(bloomLayer, materials)",
+        "slug": "darkennonbloomed-bloomlayer-materials",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "restoreMaterial(materials)",
+        "slug": "restorematerial-materials",
+        "children": []
+      }
+    ],
+    "path": "/code/Postprocessing/unrealBloom.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -434,12 +578,12 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "场景视图",
+    "title": "viewer",
     "headers": [
       {
         "level": 2,
-        "title": "场景视图(Viewer)",
-        "slug": "场景视图-viewer",
+        "title": "Viewer",
+        "slug": "viewer-1",
         "children": [
           {
             "level": 3,
@@ -476,6 +620,12 @@ export const searchIndex = [
             "title": "viewer.animationManager : animationManager",
             "slug": "viewer-animationmanager-animationmanager",
             "children": []
+          },
+          {
+            "level": 3,
+            "title": "viewer.composer : Composer",
+            "slug": "viewer-composer-composer",
+            "children": []
           }
         ]
       }
@@ -492,9 +642,272 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "baseWall",
+    "headers": [],
+    "path": "/newCode/Entity/Line/baseWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "flowGlowPlaneLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FlowGlowPlaneLine",
+        "slug": "flowglowplaneline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FlowGlowPlaneLine(options)",
+            "slug": "new-flowglowplaneline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/newCode/Entity/Line/flowGlowPlaneLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "flowLine",
+    "headers": [],
+    "path": "/newCode/Entity/Line/flowLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "flowTrailPlaneLine",
+    "headers": [],
+    "path": "/newCode/Entity/Line/flowTrailPlaneLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "repeatWall",
+    "headers": [],
+    "path": "/newCode/Entity/Line/repeatWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "rippleWall",
+    "headers": [],
+    "path": "/newCode/Entity/Line/rippleWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "skyflyline",
+    "headers": [],
+    "path": "/newCode/Entity/Line/skyflyline.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "spriteLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "SpriteLine",
+        "slug": "spriteline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new SpriteLine(options)",
+            "slug": "new-spriteline-options",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "spriteLine.getLineMaterial(lineWidth, map) ⇒ material",
+            "slug": "spriteline-getlinematerial-linewidth-map-⇒-material",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "spriteLine.createLineGeometry(path) ⇒ geometry",
+            "slug": "spriteline-createlinegeometry-path-⇒-geometry",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/newCode/Entity/Line/spriteLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "textureLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "TextureLine",
+        "slug": "textureline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new TextureLine(obj)",
+            "slug": "new-textureline-obj",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/newCode/Entity/Line/textureLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/newCode/Entity/Line/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "electricShield",
     "headers": [],
-    "path": "/code/Entity/Other/electricShield.html",
+    "path": "/newCode/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "ftHeatmap",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ftHeatMap",
+        "slug": "ftheatmap-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ftHeatMap(obj)",
+            "slug": "new-ftheatmap-obj",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/newCode/Entity/Plane/ftHeatmap.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "plane4Webm",
+    "headers": [],
+    "path": "/newCode/Entity/Plane/plane4Webm.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/newCode/Entity/Plane/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "lineText",
+    "headers": [
+      {
+        "level": 2,
+        "title": "LineText",
+        "slug": "linetext-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new LineText(obj)",
+            "slug": "new-linetext-obj",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/newCode/Entity/Point/lineText.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "marker",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Marker",
+        "slug": "marker-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Marker()",
+            "slug": "new-marker",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/newCode/Entity/Point/marker.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/newCode/Entity/Point/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "extrudeMesh",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ExtrudeMesh",
+        "slug": "extrudemesh-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ExtrudeMesh(options)",
+            "slug": "new-extrudemesh-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/newCode/Entity/PolyExtruded/extrudeMesh.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "gridHeatmap",
+    "headers": [
+      {
+        "level": 2,
+        "title": "GridHeatMap",
+        "slug": "gridheatmap-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new GridHeatMap(obj)",
+            "slug": "new-gridheatmap-obj",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "GridHeatMap.updateGrid(grid, data, gradient, isAnimation, animationTime, callback)",
+            "slug": "gridheatmap-updategrid-grid-data-gradient-isanimation-animationtime-callback",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/newCode/Entity/PolyExtruded/gridHeatmap.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/newCode/Entity/PolyExtruded/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -619,6 +1032,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Line/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "electricShield",
+    "headers": [],
+    "path": "/code/Entity/Other/electricShield.html",
     "pathLocale": "/",
     "extraFields": []
   },

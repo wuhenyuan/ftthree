@@ -3,10 +3,7 @@ export const data = {
   "path": "/code/",
   "title": "ftThree 开发文档",
   "lang": "zh-CN",
-  "frontmatter": {
-    "title": "ftThree 开发文档",
-    "sidebarDepth": 2
-  },
+  "frontmatter": {},
   "excerpt": "",
   "headers": [
     {
@@ -29,8 +26,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 0.71,
-    "words": 214
+    "minutes": 1.01,
+    "words": 304
   },
   "filePathRelative": "code/README.md"
 }

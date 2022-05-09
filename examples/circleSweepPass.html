@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-04-13 17:46:58
- * @LastEditors: xjh
- * @LastEditTime: 2022-04-14 21:31:53
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-05-09 17:07:22
 -->
 <!--
  * @Description:
@@ -20,124 +20,132 @@
  * @LastEditTime: 2021-09-16 11:16:03
 -->
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>拉伸体</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-      }
 
-      html,
-      body {
-        width: 100%;
-        height: 100%;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>拉伸体</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
 
-      #three-container {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        left: 0;
-        top: 0;
-      }
-    </style>
-  </head>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
 
-  <body>
-    <div id="three-container"></div>
+    #three-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
 
-    <script src="../build/ftthree.js"></script>
-    <script src="../build/three.js"></script>
-    <script src="../node_modules/three/examples/js/postprocessing/Pass.js"></script>
-    <script src="../node_modules/three/examples/js/postprocessing/ShaderPass.js"></script>
-    <script src="../node_modules/three/examples/js/postprocessing/EffectComposer.js"></script>
-    <script src="../node_modules/three/examples/js/postprocessing/RenderPass.js"></script>
-    <script src="../node_modules/three/examples/js/shaders/CopyShader.js"></script>
-    <script src="../node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
-    <script>
-      let container = document.getElementById('three-container');
-      let composer,
-        controller,
-        circleSweepPass,
-        depthTarget,
-        topLeftVec,
-        topRightVec,
-        bottomLeftVec,
-        bottomRightVec;
-      let viewer = new ftthree.Viewer(container, {
-        center: [0, 0],
-        height: 150,
-        pitch: 90,
-        bearing: 45
+  </style>
+</head>
+
+<body>
+  <div id="three-container"></div>
+
+  <script src="../build/ftthree.js"></script>
+  <script src="../build/three.js"></script>
+  <script src="../node_modules/three/examples/js/postprocessing/Pass.js"></script>
+  <script src="../node_modules/three/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="../node_modules/three/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="../node_modules/three/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="../node_modules/three/examples/js/shaders/CopyShader.js"></script>
+  <script src="../node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
+  <script>
+    let container = document.getElementById('three-container');
+    let composer,
+      controller,
+      circleSweepPass,
+      depthTarget,
+      topLeftVec,
+      topRightVec,
+      bottomLeftVec,
+      bottomRightVec;
+    let viewer = new ftthree.Viewer(container, {
+      center: [0, 0],
+      height: 150,
+      pitch: 90,
+      bearing: 45
+    });
+    // controller = new THREE.OrbitControls(viewer.camera, viewer.renderer.domElement);
+    window.viewer = viewer;
+    THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上
+    const loader = new THREE.GLTFLoader();
+    let model;
+    loader.load('http://10.0.3.10/smart_city_traffic/mapSources/glb/cbd.glb', glb => {
+      model = glb;
+      model.scene.name = 'testModel';
+      model.scene.rotateX(Math.PI / 2);
+      model.scene.children.map(mesh => {
+        mesh.material.wireframe = false;
       });
-      // controller = new THREE.OrbitControls(viewer.camera, viewer.renderer.domElement);
-      window.viewer = viewer;
-      THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上
-      const loader = new THREE.GLTFLoader();
-      let model;
-      loader.load('http://10.0.3.10/smart_city_traffic/mapSources/glb/cbd.glb', glb => {
-        model = glb;
-        model.scene.name = 'testModel';
-        model.scene.rotateX(Math.PI / 2);
-        model.scene.children.map(mesh => {
-          mesh.material.wireframe = false;
-        });
-        viewer.scene.add(model.scene);
+      viewer.scene.add(model.scene);
+    });
+    const {
+      scene,
+      camera,
+      renderer
+    } = viewer;
+    const geometry = new THREE.BoxBufferGeometry(1, 1, 1);
+    let r = 50;
+    for (let i = 0; i < 600; i++) {
+      var m = new THREE.Mesh(geometry.clone(), createRandomMaterial());
+      m.position.set(r * (Math.random() - 0.5), 0, r * (Math.random() - 0.5));
+      m.rotation.x = Math.PI * Math.random();
+      m.rotation.y = Math.PI * Math.random();
+      m.rotation.z = Math.PI * Math.random();
+      viewer.scene.add(m);
+    }
+    const options = {
+      center: new THREE.Vector3(5, 5, 5),
+      innerRadius: 5,
+      outerRadius: 10,
+      fillType: 0, // pure: 0 - linear: 1
+      fillColor: new THREE.Color(1, 1, 0)
+    };
+
+    const renderScene = new THREE.RenderPass(scene, camera);
+    circleSweepPass = new ftthree.CircleSweepPass(viewer, options);
+    composer = new THREE.EffectComposer(viewer.renderer);
+    let scale = window.devicePixelRatio * 2; // 用于弥补后处理带来的图像精度损失
+    composer.setSize(window.innerWidth * scale, window.innerHeight * scale);
+
+    composer.addPass(renderScene);
+    composer.addPass(circleSweepPass);
+    animate();
+
+    function createRandomMaterial() {
+      return new THREE.MeshPhongMaterial({
+        color: Math.floor(Math.random() * (1 << 24))
+        // transparent: true,
+        // opacity: 0.5
       });
-      const { scene, camera, renderer } = viewer;
-      const geometry = new THREE.BoxBufferGeometry(1, 1, 1);
-      let r = 50;
-      for (let i = 0; i < 600; i++) {
-        var m = new THREE.Mesh(geometry.clone(), createRandomMaterial());
-        m.position.set(r * (Math.random() - 0.5), 0, r * (Math.random() - 0.5));
-        m.rotation.x = Math.PI * Math.random();
-        m.rotation.y = Math.PI * Math.random();
-        m.rotation.z = Math.PI * Math.random();
-        viewer.scene.add(m);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      composer.render();
+      // controller.update(clock.getDelta());
+
+      if (circleSweepPass.depthMaterial.uniforms.innerRadius.value > 50) {
+        circleSweepPass.depthMaterial.uniforms.innerRadius.value = -5;
+        circleSweepPass.depthMaterial.uniforms.outerRadius.value = 0;
       }
-      const options = {
-        center: new THREE.Vector3(5, 5, 5),
-        innerRadius: 5,
-        outerRadius: 10,
-        fillType: 0, // pure: 0 - linear: 1
-        fillColor: new THREE.Color(1, 1, 0)
-      };
+      circleSweepPass.depthMaterial.uniforms.innerRadius.value += 0.4;
+      circleSweepPass.depthMaterial.uniforms.outerRadius.value += 0.4;
+    }
 
-      const renderScene = new THREE.RenderPass(scene, camera);
-      circleSweepPass = new ftthree.CircleSweepPass(viewer, options);
-      composer = new THREE.EffectComposer(viewer.renderer);
-      let scale = window.devicePixelRatio * 2; // 用于弥补后处理带来的图像精度损失
-      composer.setSize(window.innerWidth * scale, window.innerHeight * scale);
+  </script>
+</body>
 
-      composer.addPass(renderScene);
-      composer.addPass(circleSweepPass);
-      animate();
-
-      function createRandomMaterial() {
-        return new THREE.MeshPhongMaterial({
-          color: Math.floor(Math.random() * (1 << 24))
-          // transparent: true,
-          // opacity: 0.5
-        });
-      }
-
-      function animate() {
-        requestAnimationFrame(animate);
-
-        composer.render();
-        // controller.update(clock.getDelta());
-
-        if (circleSweepPass.depthMaterial.uniforms.innerRadius.value > 50) {
-          circleSweepPass.depthMaterial.uniforms.innerRadius.value = -5;
-          circleSweepPass.depthMaterial.uniforms.outerRadius.value = 0;
-        }
-        circleSweepPass.depthMaterial.uniforms.innerRadius.value += 0.4;
-        circleSweepPass.depthMaterial.uniforms.outerRadius.value += 0.4;
-      }
-    </script>
-  </body>
 </html>

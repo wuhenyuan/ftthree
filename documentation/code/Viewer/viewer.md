@@ -1,24 +1,24 @@
 ---
-title: 场景视图
+title: viewer
 ---
 
-# 场景视图
+# viewer
 
 <a name="Viewer"></a>
 
-## 场景视图(Viewer)
+## Viewer
 
 **Kind**: global class  
 **Version**: 1.0.0
 
-- [场景视图](#场景视图)
-  - [场景视图(Viewer)](#场景视图viewer)
-    - [new Viewer(dom, options)](#new-viewerdom-options)
-    - [viewer.scene : <code>scene</code>](#viewerscene--scene)
-    - [viewer.ambientLight : <code>camera</code>](#viewerambientlight--camera)
-    - [viewer.camera : <code>camera</code>](#viewercamera--camera)
-    - [viewer.renderer : <code>renderer</code>](#viewerrenderer--renderer)
-    - [viewer.animationManager : <code>animationManager</code>](#vieweranimationmanager--animationmanager)
+- [Viewer](#Viewer)
+  - [new Viewer(dom, options)](#new_Viewer_new)
+  - [.scene](#Viewer+scene) : <code>scene</code>
+  - [.ambientLight](#Viewer+ambientLight) : <code>camera</code>
+  - [.camera](#Viewer+camera) : <code>camera</code>
+  - [.renderer](#Viewer+renderer) : <code>renderer</code>
+  - [.animationManager](#Viewer+animationManager) : <code>animationManager</code>
+  - [.composer](#Viewer+composer) : <code>Composer</code>
 
 <a name="new_Viewer_new"></a>
 
@@ -73,5 +73,12 @@ const viewer = new Viewer(container, { center: [0, 0], height: 100, pitch: 0, be
 ### viewer.animationManager : <code>animationManager</code>
 
 动画控制器
+
+**Kind**: instance property of [<code>Viewer</code>](#Viewer)  
+<a name="Viewer+composer"></a>
+
+### viewer.composer : <code>Composer</code>
+
+后处理效果合成器
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)

@@ -43,8 +43,11 @@
 </tbody>
 </table>
 <p><strong>Example</strong></p>
-<div class="language-javascript ext-js line-numbers-mode"><pre v-pre class="language-javascript"><code>this.viewer.animationManager.regist(''.concat('electricShield', 'Update_').concat(this.id),this.update.bind(this));
-</code></pre><div class="line-numbers" aria-hidden="true"><span class="line-number">1</span><br></div></div><p><a name="AnimationManager+unload"></a></p>
+<div class="language-javascript ext-js line-numbers-mode"><pre v-pre class="language-javascript"><code>this.viewer.animationManager.regist(
+  ''.concat('electricShield', 'Update_').concat(this.id),
+  this.update.bind(this)
+);
+</code></pre><div class="line-numbers" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br><span class="line-number">3</span><br><span class="line-number">4</span><br></div></div><p><a name="AnimationManager+unload"></a></p>
 <h3 id="animationmanager-unload-name-⇒-boolean" tabindex="-1"><a class="header-anchor" href="#animationmanager-unload-name-⇒-boolean" aria-hidden="true">#</a> animationManager.unload(name) ⇒ <code>boolean</code></h3>
 <p>取消动画的注册</p>
 <p><strong>Kind</strong>: instance method of <a href="#AnimationManager"><code>AnimationManager</code></a><br>

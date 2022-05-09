@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-08-30 15:57:38
- * @LastEditors: oyzy
- * @LastEditTime: 2022-03-29 16:50:38
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-05-09 18:09:37
  */
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
@@ -12,6 +12,8 @@ import EnvironmentHDR from './hdr';
 import ClickHandle from '../Handle/clickHandle';
 
 import AnimationManager from './animationManager';
+import Composer from '../Postprocessing/composer';
+
 /**
  * @description  初始化场景
  * @returns {Viewer} 返回场景viewer
@@ -106,6 +108,20 @@ class Viewer {
     this.animationManager = new AnimationManager();
     this.environmentHDR = new EnvironmentHDR({ renderer: this.renderer });
 
+    const sceneObj = {
+      scene: this.scene,
+      camera: this.camera,
+      renderer: this.renderer,
+      canvas: this.canvas
+    };
+
+    /**
+     * @description 后处理效果合成器
+     * @type {Composer}
+     */
+    const composer = new Composer(sceneObj);
+    this.finalComposer = composer.composer;
+
     // 注册entity的click事件
     ClickHandle.initClickEvent(this);
 
@@ -118,7 +134,8 @@ class Viewer {
       this.cameraControl.update(delta);
       TWEEN.update();
       this.animationManager.excute();
-      this.renderer.render(this.scene, this.camera);
+      // this.renderer.render(this.scene, this.camera);
+      this.finalComposer.render();
     };
     const animate = () => {
       render();
@@ -152,7 +169,7 @@ class Viewer {
   }
 
   // 画布尺寸变化时，渲染器也变化
-  resize(){
+  resize() {
     // Update camera
     this.camera.aspect = this.canvas.clientWidth / this.canvas.clientHeight;
     this.camera.updateProjectionMatrix();

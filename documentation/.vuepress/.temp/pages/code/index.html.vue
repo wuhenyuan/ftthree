@@ -1,4 +1,16 @@
-<template><h1 id="ftthree-开发文档" tabindex="-1"><a class="header-anchor" href="#ftthree-开发文档" aria-hidden="true">#</a> ftThree 开发文档</h1>
+<template><!--
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-05-06 10:55:43
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-05-09 17:56:44
+ * @FilePath: \ftthree\documentation\code\README.md
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
+<hr>
+<p>title: ftThree 开发文档
+sidebarDepth: 2</p>
+<hr>
+<h1 id="ftthree-开发文档" tabindex="-1"><a class="header-anchor" href="#ftthree-开发文档" aria-hidden="true">#</a> ftThree 开发文档</h1>
 <ul>
 <li><a href="#ftthree-%E5%BC%80%E5%8F%91%E6%96%87%E6%A1%A3">ftThree 开发文档</a>
 <ul>
@@ -32,6 +44,11 @@
 <td>3</td>
 <td style="text-align:center"><RouterLink to="/code/Viewer/animationManager.html">new ftThree.AnimationManager</RouterLink></td>
 <td style="text-align:center">全局动画管理器</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align:center"><RouterLink to="/code/LoadService/glbLayer.html">new ftThree.GLBLayer</RouterLink></td>
+<td style="text-align:center">glb 图层类</td>
 </tr>
 </tbody>
 </table>
@@ -108,6 +125,11 @@
 <td>7</td>
 <td style="text-align:center"><RouterLink to="/code/Entity/PolyExtruded/gridHeatmap.html">new ftThree.GridHeatMap</RouterLink></td>
 <td style="text-align:center">网格热力图</td>
+</tr>
+<tr>
+<td>8</td>
+<td style="text-align:center"><RouterLink to="/code/Postprocessing/reflector.html">new ftThree.Reflector</RouterLink></td>
+<td style="text-align:center">环境反射</td>
 </tr>
 </tbody>
 </table>
