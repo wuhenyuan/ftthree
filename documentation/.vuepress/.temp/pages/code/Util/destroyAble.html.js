@@ -1,14 +1,60 @@
 export const data = {
   "key": "v-3e1b8249",
   "path": "/code/Util/destroyAble.html",
-  "title": "",
+  "title": "destroyAble",
   "lang": "zh-CN",
-  "frontmatter": {},
+  "frontmatter": {
+    "title": "destroyAble"
+  },
   "excerpt": "",
-  "headers": [],
+  "headers": [
+    {
+      "level": 2,
+      "title": "Classes",
+      "slug": "classes",
+      "children": []
+    },
+    {
+      "level": 2,
+      "title": "Functions",
+      "slug": "functions",
+      "children": []
+    },
+    {
+      "level": 2,
+      "title": "DestroyAble",
+      "slug": "destroyable-1",
+      "children": [
+        {
+          "level": 3,
+          "title": "new DestroyAble(Base)",
+          "slug": "new-destroyable-base",
+          "children": []
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "title": "disposeHierarchy(entities, callbackFn)",
+      "slug": "disposehierarchy-entities-callbackfn",
+      "children": []
+    },
+    {
+      "level": 2,
+      "title": "dispose(entity, self)",
+      "slug": "dispose-entity-self",
+      "children": []
+    },
+    {
+      "level": 2,
+      "title": "disposeMaterial(material)",
+      "slug": "disposematerial-material",
+      "children": []
+    }
+  ],
   "readingTime": {
-    "minutes": 0,
-    "words": 0
+    "minutes": 0.58,
+    "words": 173
   },
   "filePathRelative": "code/Util/destroyAble.md"
 }

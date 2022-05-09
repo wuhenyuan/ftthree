@@ -17,12 +17,25 @@ export const searchIndex = [
       },
       {
         "level": 2,
+        "title": "镜头控制类",
+        "slug": "镜头控制类",
+        "children": []
+      },
+      {
+        "level": 2,
         "title": "效果类",
         "slug": "效果类",
         "children": []
       }
     ],
     "path": "/code/",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/DrawHelper/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -73,13 +86,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/DrawHelper/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "clickHandle",
     "headers": [],
     "path": "/code/Handle/clickHandle.html",
@@ -90,6 +96,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/LayerService/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/LoadService/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -111,13 +124,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Popup/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/LoadService/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -486,6 +492,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "electricShield",
+    "headers": [],
+    "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "baseWall",
     "headers": [],
     "path": "/code/Entity/Line/baseWall.html",
@@ -606,13 +619,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Line/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "electricShield",
-    "headers": [],
-    "path": "/code/Entity/Other/electricShield.html",
     "pathLocale": "/",
     "extraFields": []
   },

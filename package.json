@@ -21,6 +21,7 @@
     "lint-staged": "^10.5.4",
     "prettier": "^2.2.1",
     "vuepress": "^2.0.0-beta.43",
+    "vuepress-jsdoc": "^4.3.0",
     "vuepress-theme-hope": "^2.0.0-beta.50"
   },
   "author": "zwr",
@@ -45,7 +46,6 @@
     "ft.three.meshline": "^0.0.1",
     "heatmap.js": "^2.0.5",
     "jsdoc": "^3.6.7",
-    "jsdoc-to-markdown": "^7.1.1",
     "minami": "^1.2.3",
     "patch-package": "^6.4.7",
     "rollup": "^2.56.3",
@@ -75,6 +75,7 @@
     "commitsingle": "git cz && yarn run genlog && git push",
     "postinstall": "patch-package",
     "publish": "publish",
+    "jsdocs2md": "vuepress-jsdoc --source ./src --dist . --folder ./documentation/newCode",
     "docs:dev": "vuepress dev documentation",
     "docs:build": "vuepress build documentation"
   },
