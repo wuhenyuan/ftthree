@@ -15,8 +15,8 @@ export const data = {
       "children": [
         {
           "level": 3,
-          "title": "new GlbLayer(name)",
-          "slug": "new-glblayer-name",
+          "title": "new GlbLayer()",
+          "slug": "new-glblayer",
           "children": []
         },
         {
@@ -29,8 +29,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 0.41,
-    "words": 123
+    "minutes": 0.37,
+    "words": 110
   },
   "filePathRelative": "code/LoadService/glbLayer.md"
 }

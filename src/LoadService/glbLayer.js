@@ -2,23 +2,19 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-09 17:35:19
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-09 17:58:59
+ * @LastEditTime: 2022-05-10 11:20:11
  * @FilePath: \ftthree\src\LoadService\glbLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
-import * as THREE from 'three';
+// import * as THREE from 'three';
 
 /**
  * @description glb模型图层
- * @param {*} name - 图层组名称
  */
 class GlbLayer {
-  constructor(name) {
-    this.modelGroup = new THREE.Group();
-    this.modelGroup.name = name;
-    this.viewer.scene.add(this.modelGroup);
+  constructor() {
     this.initLoader();
   }
 
@@ -46,6 +42,7 @@ class GlbLayer {
       scene.name = key;
       scene.userData.config = config;
       // that.modelGroup.add(scene);
+      scene.rotateX(Math.PI / 2);
       callback(scene, animations);
     });
   }

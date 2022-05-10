@@ -30,7 +30,7 @@
 <tr>
 <td>opacity</td>
 <td><code>number</code></td>
-<td>反射通透率0-1</td>
+<td>反射通透率 0-1</td>
 </tr>
 <tr>
 <td>maxDistance</td>
@@ -66,7 +66,7 @@
 <tr>
 <td>opacity</td>
 <td><code>number</code></td>
-<td>反射通透率0-1</td>
+<td>反射通透率 0-1</td>
 </tr>
 <tr>
 <td>maxDistance</td>

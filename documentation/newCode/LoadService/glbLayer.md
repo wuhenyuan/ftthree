@@ -11,18 +11,14 @@ title: glbLayer
 **Kind**: global class
 
 - [GlbLayer](#GlbLayer)
-  - [new GlbLayer(name)](#new_GlbLayer_new)
+  - [new GlbLayer()](#new_GlbLayer_new)
   - [.addGltfModel(url, key, config, callback)](#GlbLayer+addGltfModel)
 
 <a name="new_GlbLayer_new"></a>
 
-### new GlbLayer(name)
+### new GlbLayer()
 
 glb 模型图层
-
-| Param | Type            | Description |
-| ----- | --------------- | ----------- |
-| name  | <code>\*</code> | 图层组名称  |
 
 <a name="GlbLayer+addGltfModel"></a>
 

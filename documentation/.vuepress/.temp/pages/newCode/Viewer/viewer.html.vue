@@ -18,7 +18,7 @@
 <p><a name="new_Viewer_new"></a></p>
 <h3 id="new-viewer-dom-options" tabindex="-1"><a class="header-anchor" href="#new-viewer-dom-options" aria-hidden="true">#</a> new Viewer(dom, options)</h3>
 <p>初始化场景</p>
-<p><strong>Returns</strong>: <a href="#Viewer"><code>Viewer</code></a> - 返回场景 viewer</p>
+<p><strong>Returns</strong>: <a href="#Viewer"><code>Viewer</code></a> - 返回场景viewer</p>
 <table>
 <thead>
 <tr>
@@ -29,7 +29,7 @@
 <tbody>
 <tr>
 <td>dom</td>
-<td>dom 元素或者 domid</td>
+<td>dom元素或者domid</td>
 </tr>
 <tr>
 <td>options</td>
@@ -38,8 +38,8 @@
 </tbody>
 </table>
 <p><strong>Example</strong></p>
-<div class="language-javascript ext-js line-numbers-mode"><pre v-pre class="language-javascript"><code>const container = document.getElementById('map');
-const viewer = new Viewer(container, { center: [0, 0], height: 100, pitch: 0, bearing: 45 });
+<div class="language-javascript ext-js line-numbers-mode"><pre v-pre class="language-javascript"><code>const container = document.getElementById(&quot;map&quot;);
+const viewer = new Viewer(container,{center: [0, 0],height: 100,pitch: 0, bearing: 45})
 </code></pre><div class="line-numbers" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br></div></div><p><a name="Viewer+scene"></a></p>
 <h3 id="viewer-scene-scene" tabindex="-1"><a class="header-anchor" href="#viewer-scene-scene" aria-hidden="true">#</a> viewer.scene : <code>scene</code></h3>
 <p>场景</p>

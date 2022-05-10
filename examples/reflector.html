@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-09 18:09:11
+ * @LastEditTime: 2022-05-10 11:03:12
 -->
 <html lang="en">
 
@@ -40,8 +40,6 @@
 
   <script src="../build/ftthree.js"></script>
   <script src="../build/three.js"></script>
-  <script src="../node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="../node_modules/three/examples/js/loaders/DRACOLoader.js"></script>
   <script>
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
@@ -51,13 +49,17 @@
       bearing: 45
     });
     window.viewer = viewer;
-    const loader = new THREE.GLTFLoader();
-    let model;
-    loader.load('http://10.0.3.10/ftthree/model/zt.gltf', glb => {
-      model = glb;
-      model.scene.name = 'testModel';
-      model.scene.rotateX(Math.PI / 2);
-      viewer.scene.add(model.scene);
+    // const loader = new THREE.GLTFLoader();
+    // let model;
+    // loader.load('http://10.0.3.10/ftthree/model/zt.gltf', glb => {
+    //   model = glb;
+    //   model.scene.name = 'testModel';
+    //   model.scene.rotateX(Math.PI / 2);
+    //   viewer.scene.add(model.scene);
+    // });
+    const glbLayer = new ftthree.GlbLayer();
+    glbLayer.addGltfModel('http://10.0.3.10/ftthree/model/zt.gltf', 'museum', null, (model, animation) => {
+      viewer.scene.add(model);
     });
 
   </script>
