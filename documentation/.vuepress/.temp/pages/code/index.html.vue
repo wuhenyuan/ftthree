@@ -65,8 +65,8 @@ sidebarDepth: 2</p>
 <tbody>
 <tr>
 <td>1</td>
-<td style="text-align:center"><RouterLink to="/code/Viewer/viewer.html">new ftThree.Viewer</RouterLink></td>
-<td style="text-align:center">初始化场景</td>
+<td style="text-align:center"><RouterLink to="/code/Viewer/ftCameraControls.html">new ftThree.FTCameraControls</RouterLink></td>
+<td style="text-align:center">相机控制器</td>
 </tr>
 <tr>
 <td>2</td>

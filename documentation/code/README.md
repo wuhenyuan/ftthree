@@ -36,7 +36,7 @@ sidebarDepth: 2
 
 | 序号 |                             内容                             |      说明      |
 | ---- | :----------------------------------------------------------: | :------------: |
-| 1    |           [new ftThree.Viewer](./Viewer/viewer.md)           |   初始化场景   |
+| 1    | [new ftThree.FTCameraControls](./Viewer/ftCameraControls.md) |   相机控制器   |
 | 2    |           [new ftThree.Entity](./Entity/entity.md)           |   基础实体类   |
 | 3    | [new ftThree.AnimationManager](./Viewer/animationManager.md) | 全局动画管理器 |
 

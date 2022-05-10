@@ -10,6 +10,7 @@
 <li><a href="#Viewer+scene">.scene</a> : <code>scene</code></li>
 <li><a href="#Viewer+ambientLight">.ambientLight</a> : <code>camera</code></li>
 <li><a href="#Viewer+camera">.camera</a> : <code>camera</code></li>
+<li><a href="#Viewer+cameraControl">.cameraControl</a> : <code>FTCameraControl</code></li>
 <li><a href="#Viewer+renderer">.renderer</a> : <code>renderer</code></li>
 <li><a href="#Viewer+animationManager">.animationManager</a> : <code>animationManager</code></li>
 </ul>
@@ -51,6 +52,10 @@ const viewer = new Viewer(container,{center: [0, 0],height: 100,pitch: 0, bearin
 <a name="Viewer+camera"></a></p>
 <h3 id="viewer-camera-camera" tabindex="-1"><a class="header-anchor" href="#viewer-camera-camera" aria-hidden="true">#</a> viewer.camera : <code>camera</code></h3>
 <p>透视相机</p>
+<p><strong>Kind</strong>: instance property of <a href="#Viewer"><code>Viewer</code></a><br>
+<a name="Viewer+cameraControl"></a></p>
+<h3 id="viewer-cameracontrol-ftcameracontrol" tabindex="-1"><a class="header-anchor" href="#viewer-cameracontrol-ftcameracontrol" aria-hidden="true">#</a> viewer.cameraControl : <code>FTCameraControl</code></h3>
+<p>相机控制器</p>
 <p><strong>Kind</strong>: instance property of <a href="#Viewer"><code>Viewer</code></a><br>
 <a name="Viewer+renderer"></a></p>
 <h3 id="viewer-renderer-renderer" tabindex="-1"><a class="header-anchor" href="#viewer-renderer-renderer" aria-hidden="true">#</a> viewer.renderer : <code>renderer</code></h3>

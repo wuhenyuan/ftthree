@@ -2,12 +2,19 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-08-30 15:57:38
+<<<<<<< Updated upstream
  * @LastEditors: wenrongz 2920356983@qq.com
  * @LastEditTime: 2022-05-09 18:09:37
+=======
+ * @LastEditors: cy
+ * @LastEditTime: 2022-05-10 16:08:36
+>>>>>>> Stashed changes
  */
 import * as THREE from 'three';
-import CameraControls from 'camera-controls';
+// import CameraControls from 'camera-controls';
+
 import TWEEN from '@tweenjs/tween.js';
+import FTCameraControls from './ftCameraControls';
 import EnvironmentHDR from './hdr';
 import ClickHandle from '../Handle/clickHandle';
 
@@ -69,18 +76,15 @@ class Viewer {
 
     /**
      * @description 相机控制器
-     * @type {cameraControl}
+     * @type {FTCameraControl}
      */
 
-    CameraControls.install({ THREE });
-    this.cameraControl = new CameraControls(this.camera, this.canvas);
+    this.cameraControl = new FTCameraControls(this.camera, this.canvas);
     this.cameraControl.minPolarAngle = 0;
     this.cameraControl.maxPolarAngle = (Math.PI / 180) * 85;
-    this.cameraControl.mouseButtons.left = CameraControls.ACTION.TRUCK;
-    this.cameraControl.mouseButtons.right = CameraControls.ACTION.ROTATE;
     this.cameraControl.minDistance = 1;
     this.cameraControl.maxDistance = 10000;
-    this.cameraControl.rotateTo(opts.pitch, opts.bearing, true);
+    // this.cameraControl.rotateTo(opts.pitch, opts.bearing, true);
 
     /**
      * @description 渲染器
@@ -125,13 +129,13 @@ class Viewer {
     // 注册entity的click事件
     ClickHandle.initClickEvent(this);
 
-    const clock = new THREE.Clock();
+    // const clock = new THREE.Clock();
     window.addEventListener('resize', () => {
       this.resize();
     });
     const render = () => {
-      const delta = clock.getDelta();
-      this.cameraControl.update(delta);
+      // const delta = clock.getDelta();
+      this.cameraControl.update();
       TWEEN.update();
       this.animationManager.excute();
       // this.renderer.render(this.scene, this.camera);

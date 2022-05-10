@@ -39,6 +39,12 @@ export const data = {
         },
         {
           "level": 3,
+          "title": "viewer.cameraControl : FTCameraControl",
+          "slug": "viewer-cameracontrol-ftcameracontrol",
+          "children": []
+        },
+        {
+          "level": 3,
           "title": "viewer.renderer : renderer",
           "slug": "viewer-renderer-renderer",
           "children": []
@@ -53,8 +59,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 0.7,
-    "words": 210
+    "minutes": 0.79,
+    "words": 238
   },
   "filePathRelative": "newCode/Viewer/viewer.md"
 }

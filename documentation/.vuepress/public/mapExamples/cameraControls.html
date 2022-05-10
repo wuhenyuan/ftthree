@@ -1,0 +1,87 @@
+<!--
+ * @Description:
+ * @Autor: cy
+ * @Date: 2021-09-13 16:49:43
+ * @LastEditors: cy
+ * @LastEditTime: 2022-05-10 16:23:00
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>相机控制器</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+
+      .box1 {
+        position: absolute;
+        top: 30px;
+        left: 30px;
+      }
+
+      .box2 {
+        position: absolute;
+        top: 60px;
+        left: 30px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="three-container"></div>
+    <button class="box1" onclick="gotobox1()">BOX1</button>
+    <button class="box2" onclick="gotobox2()">BOX2</button>
+    <script src="../lib/ftthree.js"></script>
+    <script src="../lib/three.js"></script>
+    <script>
+      let container = document.getElementById('three-container');
+      let viewer = new ftthree.Viewer(container, {
+        center: [0, 0],
+        height: 40,
+        pitch: 0,
+        bearing: 45
+      });
+      window.viewer = viewer;
+      const geometry = new THREE.BoxGeometry(2, 2, 2);
+      const material = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+      const cube = new THREE.Mesh(geometry, material);
+      cube.position.set(0, 0, 2);
+      viewer.scene.add(cube);
+      const geometry1 = new THREE.BoxGeometry(2, 2, 2);
+      const cube1 = new THREE.Mesh(geometry, material);
+      cube1.position.set(10, 10, 2);
+      viewer.scene.add(cube1);
+      const planegeometry = new THREE.PlaneGeometry(100, 100);
+      const planematerial = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        side: THREE.DoubleSide
+      });
+      const plane = new THREE.Mesh(planegeometry, planematerial);
+      viewer.scene.add(plane);
+      function gotobox1() {
+        viewer.cameraControl.setLookAt(5, 24, 10, 12, 6, 0.4, 1);
+      }
+      function gotobox2() {
+        viewer.cameraControl.setLookAt(-11, 13, 10, 3, 1, 0.5, 1);
+      }
+    </script>
+  </body>
+</html>
