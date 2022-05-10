@@ -1,14 +1,30 @@
 export const data = {
   "key": "v-1b2a5418",
   "path": "/newCode/Postprocessing/composer.html",
-  "title": "",
+  "title": "composer",
   "lang": "zh-CN",
-  "frontmatter": {},
+  "frontmatter": {
+    "title": "composer"
+  },
   "excerpt": "",
-  "headers": [],
+  "headers": [
+    {
+      "level": 2,
+      "title": "Composer",
+      "slug": "composer-1",
+      "children": [
+        {
+          "level": 3,
+          "title": "new Composer()",
+          "slug": "new-composer",
+          "children": []
+        }
+      ]
+    }
+  ],
   "readingTime": {
-    "minutes": 0,
-    "words": 0
+    "minutes": 0.08,
+    "words": 24
   },
   "filePathRelative": "newCode/Postprocessing/composer.md"
 }

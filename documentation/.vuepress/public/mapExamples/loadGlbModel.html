@@ -1,9 +1,10 @@
 <!--
- * @Description:
- * @Autor: xjh
- * @Date: 2021-10-13 17:14:54
- * @LastEditors: xjh
- * @LastEditTime: 2021-10-14 11:31:52
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-05-06 10:55:43
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-05-10 14:53:16
+ * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
 <html lang="en">
 
@@ -37,12 +38,8 @@
 
 <body>
   <div id="three-container"></div>
-
-  <script src="../build/ftthree.js"></script>
-  <script src="../build/three.js"></script>
-  <script src="../node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="../build/dat.gui.min.js"></script>
-
+  <script src="../lib/ftthree.js"></script>
+  <script src="../lib/dat.gui.min.js"></script>
   <script>
     const gui = new dat.GUI();
     let container = document.getElementById('three-container');
@@ -53,47 +50,46 @@
       bearing: 0.5
     });
     window.viewer = viewer;
-    THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上
-    const loader = new THREE.GLTFLoader();
-    let model;
-    loader.load('http://10.0.3.10/smart_city_traffic/mapSources/glb/szzz.glb', glb => {
-      model = glb;
-      model.scene.name = 'testModel';
-      model.scene.rotateX(Math.PI / 2);
-      model.scene.children.map(mesh => {
-        mesh.material.wireframe = true;
-      });
-      viewer.scene.add(model.scene);
-    });
-    gui.add({
-      启用线框模式: true
-    }, '启用线框模式').onChange(function (value) {
-      model.scene.children.map(mesh => {
-        if (mesh.isMesh) mesh.material.wireframe = value;
-      });
-    });
+    const glbLayer = new ftthree.GlbLayer();
+    glbLayer.addGltfModel(
+      'http://10.0.3.10/smart_city_traffic/mapSources/glb/szzz.glb',
+      'museum',
+      null,
+      (model, animation) => {
+        model.children.map(mesh => {
+          mesh.material.wireframe = true;
+        });
+        viewer.scene.add(model);
+        gui.add({
+          启用线框模式: true
+        }, '启用线框模式').onChange(function (value) {
+          model.children.map(mesh => {
+            if (mesh.isMesh) mesh.material.wireframe = value;
+          });
+        });
 
-    gui.addColor({
-      颜色: '#000000'
-    }, '颜色').onChange(function (value) {
-      //设置颜色
-      model.scene.children.map(mesh => {
-        if (mesh.isMesh)
-          mesh.material.color.set(value);
-      });
-    });
+        gui.addColor({
+          颜色: '#000000'
+        }, '颜色').onChange(function (value) {
+          //设置颜色
+          model.children.map(mesh => {
+            if (mesh.isMesh)
+              mesh.material.color.set(value);
+          });
+        });
 
-    gui.add({
-      透明度: 1.0
-    }, '透明度', 0, 1).onChange(function (value) {
-      //设置透明度
-      model.scene.children.map(mesh => {
-        if (mesh.isMesh) {
-          mesh.material.transparent = true;
-          mesh.material.opacity = value;
-        }
+        gui.add({
+          透明度: 1.0
+        }, '透明度', 0, 1).onChange(function (value) {
+          //设置透明度
+          model.children.map(mesh => {
+            if (mesh.isMesh) {
+              mesh.material.transparent = true;
+              mesh.material.opacity = value;
+            }
+          });
+        });
       });
-    });
 
   </script>
 </body>

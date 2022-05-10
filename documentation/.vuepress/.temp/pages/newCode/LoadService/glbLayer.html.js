@@ -29,8 +29,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 0.37,
-    "words": 110
+    "minutes": 0.38,
+    "words": 114
   },
   "filePathRelative": "newCode/LoadService/glbLayer.md"
 }

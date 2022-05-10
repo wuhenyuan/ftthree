@@ -38,7 +38,7 @@
 </table>
 <p><a name="createShaderPass"></a></p>
 <h2 id="createshaderpass-bloomcomposer" tabindex="-1"><a class="header-anchor" href="#createshaderpass-bloomcomposer" aria-hidden="true">#</a> createShaderPass(bloomComposer)</h2>
-<p>ShaderPass，自定义着色器 pass</p>
+<p>ShaderPass，自定义着色器pass</p>
 <p><strong>Kind</strong>: global function</p>
 <table>
 <thead>
@@ -54,7 +54,7 @@
 </table>
 <p><a name="createFxaaPass"></a></p>
 <h2 id="createfxaapass-renderer-canvas" tabindex="-1"><a class="header-anchor" href="#createfxaapass-renderer-canvas" aria-hidden="true">#</a> createFxaaPass(renderer, canvas)</h2>
-<p>抗锯齿，fxaa、smaa、ssaa 都可以抗锯齿，抗锯齿效果依次减弱</p>
+<p>抗锯齿，fxaa、smaa、ssaa都可以抗锯齿，抗锯齿效果依次减弱</p>
 <p><strong>Kind</strong>: global function</p>
 <table>
 <thead>
@@ -92,7 +92,7 @@
 </table>
 <p><a name="restoreMaterial"></a></p>
 <h2 id="restorematerial-materials" tabindex="-1"><a class="header-anchor" href="#restorematerial-materials" aria-hidden="true">#</a> restoreMaterial(materials)</h2>
-<p>恢复场景网格对象材质，材质颜色写入设置为 true</p>
+<p>恢复场景网格对象材质，材质颜色写入设置为true</p>
 <p><strong>Kind</strong>: global function</p>
 <table>
 <thead>

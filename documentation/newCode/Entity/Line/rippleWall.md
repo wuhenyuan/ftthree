@@ -1,5 +1,0 @@
----
-title: rippleWall
----
-
-# rippleWall

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-09 17:56:44
+ * @LastEditTime: 2022-05-10 11:45:27
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -47,7 +47,7 @@ sidebarDepth: 2</p>
 </tr>
 <tr>
 <td>4</td>
-<td style="text-align:center"><RouterLink to="/code/LoadService/glbLayer.html">new ftThree.GLBLayer</RouterLink></td>
+<td style="text-align:center"><RouterLink to="/code/LoadService/glbLayer.html">new ftThree.GlbLayer</RouterLink></td>
 <td style="text-align:center">glb 图层类</td>
 </tr>
 </tbody>

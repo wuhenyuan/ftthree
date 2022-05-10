@@ -1,1 +1,1 @@
-export const sidebarData = {"/":["README.md",{"text":"","collapsable":true,"prefix":"newCode/","children":["README.md","__index__.md","babel.config.md"]},{"text":"ftThree 开发文档","collapsable":true,"prefix":"code/","children":["README.md"]}]}
+export const sidebarData = {"/":["README.md",{"text":"ftThree 开发文档","collapsable":true,"prefix":"code/","children":["README.md"]}]}

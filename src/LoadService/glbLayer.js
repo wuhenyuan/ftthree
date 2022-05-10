@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-09 17:35:19
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-10 11:20:11
+ * @LastEditTime: 2022-05-10 11:39:37
  * @FilePath: \ftthree\src\LoadService\glbLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -30,10 +30,10 @@ class GlbLayer {
 
   /**
    * @description 加载glb或者是gltf格式的模型
-   * @param {*} url - glb地址
-   * @param {*} key - glb图层名称
-   * @param {*} config - 需要存储在glb的要素信息
-   * @param {*} callback - 回调函数（返回模型以及模型动画）
+   * @param {string} url - glb地址
+   * @param {string} key - glb图层名称
+   * @param {object} config - 需要存储在glb的要素信息
+   * @param {Function} callback - 回调函数（返回模型以及模型动画）
    */
   addGltfModel(url, key, config, callback) {
     // const that = this;
