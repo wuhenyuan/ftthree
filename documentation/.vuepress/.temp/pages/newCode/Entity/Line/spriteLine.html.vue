@@ -59,10 +59,9 @@
 <p><a name="SpriteLine+createLineGeometry"></a></p>
 <h3 id="spriteline-createlinegeometry-path-⇒-geometry" tabindex="-1"><a class="header-anchor" href="#spriteline-createlinegeometry-path-⇒-geometry" aria-hidden="true">#</a> spriteLine.createLineGeometry(path) ⇒ <code>geometry</code></h3>
 <ul>
-<li></li>
+<li><strong>Kind</strong>: instance method of <a href="#SpriteLine"><code>SpriteLine</code></a><br>
+<strong>Returns</strong>: <code>geometry</code> - 线几何</li>
 </ul>
-<p><strong>Kind</strong>: instance method of <a href="#SpriteLine"><code>SpriteLine</code></a><br>
-<strong>Returns</strong>: <code>geometry</code> - 线几何</p>
 <table>
 <thead>
 <tr>

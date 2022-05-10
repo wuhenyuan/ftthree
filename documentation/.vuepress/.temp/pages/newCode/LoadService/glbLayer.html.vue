@@ -12,10 +12,10 @@
 </ul>
 <p><a name="new_GlbLayer_new"></a></p>
 <h3 id="new-glblayer" tabindex="-1"><a class="header-anchor" href="#new-glblayer" aria-hidden="true">#</a> new GlbLayer()</h3>
-<p>glb模型图层</p>
+<p>glb 模型图层</p>
 <p><a name="GlbLayer+addGltfModel"></a></p>
 <h3 id="glblayer-addgltfmodel-url-key-config-callback" tabindex="-1"><a class="header-anchor" href="#glblayer-addgltfmodel-url-key-config-callback" aria-hidden="true">#</a> glbLayer.addGltfModel(url, key, config, callback)</h3>
-<p>加载glb或者是gltf格式的模型</p>
+<p>加载 glb 或者是 gltf 格式的模型</p>
 <p><strong>Kind</strong>: instance method of <a href="#GlbLayer"><code>GlbLayer</code></a></p>
 <table>
 <thead>
@@ -29,17 +29,17 @@
 <tr>
 <td>url</td>
 <td><code>*</code></td>
-<td>glb地址</td>
+<td>glb 地址</td>
 </tr>
 <tr>
 <td>key</td>
 <td><code>*</code></td>
-<td>glb图层名称</td>
+<td>glb 图层名称</td>
 </tr>
 <tr>
 <td>config</td>
 <td><code>*</code></td>
-<td>需要存储在glb的要素信息</td>
+<td>需要存储在 glb 的要素信息</td>
 </tr>
 <tr>
 <td>callback</td>

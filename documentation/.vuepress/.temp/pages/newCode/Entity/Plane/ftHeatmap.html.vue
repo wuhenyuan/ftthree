@@ -19,17 +19,17 @@
 <tr>
 <td>obj</td>
 <td><code>object</code></td>
-<td>参数。包括geojson点集、canvas宽和高，维度、热力图参数、3d热力图高度</td>
+<td>参数。包括 geojson 点集、canvas 宽和高，维度、热力图参数、3d 热力图高度</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Example</strong></p>
 <div class="language-javascript ext-js line-numbers-mode"><pre v-pre class="language-javascript"><code>ftHeatMap({
-      features,
-      canvasWidth,
-      canvasHeight,
-      dimension,
-      heatmapOption,
-      meshHeight
-    })
+  features,
+  canvasWidth,
+  canvasHeight,
+  dimension,
+  heatmapOption,
+  meshHeight
+});
 </code></pre><div class="line-numbers" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br><span class="line-number">3</span><br><span class="line-number">4</span><br><span class="line-number">5</span><br><span class="line-number">6</span><br><span class="line-number">7</span><br><span class="line-number">8</span><br></div></div></template>
