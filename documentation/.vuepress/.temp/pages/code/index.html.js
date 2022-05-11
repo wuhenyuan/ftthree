@@ -26,8 +26,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 1.01,
-    "words": 304
+    "minutes": 0.98,
+    "words": 293
   },
   "filePathRelative": "code/README.md"
 }

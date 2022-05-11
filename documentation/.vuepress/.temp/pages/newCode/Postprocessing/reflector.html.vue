@@ -5,13 +5,13 @@
 <ul>
 <li><a href="#Reflector">Reflector</a>
 <ul>
-<li><a href="#new_Reflector_new">new Reflector(selects, opacity, maxDistance, enabled)</a></li>
+<li><a href="#new_Reflector_new">new Reflector(viewer)</a></li>
 <li><a href="#Reflector.initReflector">.initReflector(selects, opacity, maxDistance, enabled)</a> ⇒</li>
 </ul>
 </li>
 </ul>
 <p><a name="new_Reflector_new"></a></p>
-<h3 id="new-reflector-selects-opacity-maxdistance-enabled" tabindex="-1"><a class="header-anchor" href="#new-reflector-selects-opacity-maxdistance-enabled" aria-hidden="true">#</a> new Reflector(selects, opacity, maxDistance, enabled)</h3>
+<h3 id="new-reflector-viewer" tabindex="-1"><a class="header-anchor" href="#new-reflector-viewer" aria-hidden="true">#</a> new Reflector(viewer)</h3>
 <p>指定物体对周边环境的镜面反射</p>
 <table>
 <thead>
@@ -23,24 +23,9 @@
 </thead>
 <tbody>
 <tr>
-<td>selects</td>
-<td><code>Array</code></td>
-<td>网格数组，指定反射的网格</td>
-</tr>
-<tr>
-<td>opacity</td>
-<td><code>number</code></td>
-<td>反射通透率0-1</td>
-</tr>
-<tr>
-<td>maxDistance</td>
-<td><code>number</code></td>
-<td>反射周边物体的距离</td>
-</tr>
-<tr>
-<td>enabled</td>
-<td><code>boolean</code></td>
-<td>反射功能是否开启</td>
+<td>viewer</td>
+<td><code>object</code></td>
+<td>场景类</td>
 </tr>
 </tbody>
 </table>

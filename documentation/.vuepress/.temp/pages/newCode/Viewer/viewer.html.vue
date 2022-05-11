@@ -13,6 +13,7 @@
 <li><a href="#Viewer+cameraControl">.cameraControl</a> : <code>FTCameraControl</code></li>
 <li><a href="#Viewer+renderer">.renderer</a> : <code>renderer</code></li>
 <li><a href="#Viewer+animationManager">.animationManager</a> : <code>animationManager</code></li>
+<li><a href="#Viewer+composer">.composer</a> : <code>Composer</code></li>
 </ul>
 </li>
 </ul>
@@ -64,5 +65,9 @@ const viewer = new Viewer(container,{center: [0, 0],height: 100,pitch: 0, bearin
 <a name="Viewer+animationManager"></a></p>
 <h3 id="viewer-animationmanager-animationmanager" tabindex="-1"><a class="header-anchor" href="#viewer-animationmanager-animationmanager" aria-hidden="true">#</a> viewer.animationManager : <code>animationManager</code></h3>
 <p>动画控制器</p>
+<p><strong>Kind</strong>: instance property of <a href="#Viewer"><code>Viewer</code></a><br>
+<a name="Viewer+composer"></a></p>
+<h3 id="viewer-composer-composer" tabindex="-1"><a class="header-anchor" href="#viewer-composer-composer" aria-hidden="true">#</a> viewer.composer : <code>Composer</code></h3>
+<p>后处理效果合成器</p>
 <p><strong>Kind</strong>: instance property of <a href="#Viewer"><code>Viewer</code></a></p>
 </template>

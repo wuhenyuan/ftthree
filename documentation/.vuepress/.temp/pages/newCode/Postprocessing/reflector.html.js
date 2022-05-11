@@ -15,8 +15,8 @@ export const data = {
       "children": [
         {
           "level": 3,
-          "title": "new Reflector(selects, opacity, maxDistance, enabled)",
-          "slug": "new-reflector-selects-opacity-maxdistance-enabled",
+          "title": "new Reflector(viewer)",
+          "slug": "new-reflector-viewer",
           "children": []
         },
         {
@@ -29,8 +29,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 0.6,
-    "words": 179
+    "minutes": 0.43,
+    "words": 129
   },
   "filePathRelative": "newCode/Postprocessing/reflector.md"
 }

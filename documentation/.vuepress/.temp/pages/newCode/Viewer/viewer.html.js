@@ -54,13 +54,19 @@ export const data = {
           "title": "viewer.animationManager : animationManager",
           "slug": "viewer-animationmanager-animationmanager",
           "children": []
+        },
+        {
+          "level": 3,
+          "title": "viewer.composer : Composer",
+          "slug": "viewer-composer-composer",
+          "children": []
         }
       ]
     }
   ],
   "readingTime": {
-    "minutes": 0.79,
-    "words": 238
+    "minutes": 0.9,
+    "words": 269
   },
   "filePathRelative": "newCode/Viewer/viewer.md"
 }

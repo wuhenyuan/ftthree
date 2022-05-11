@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-10 11:45:27
+ * @LastEditTime: 2022-05-11 10:53:37
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -37,8 +37,7 @@ sidebarDepth: 2
 | 序号 |                             内容                             |      说明      |
 | ---- | :----------------------------------------------------------: | :------------: |
 | 1    | [new ftThree.FTCameraControls](./Viewer/ftCameraControls.md) |   相机控制器   |
-| 2    |           [new ftThree.Entity](./Entity/entity.md)           |   基础实体类   |
-| 3    | [new ftThree.AnimationManager](./Viewer/animationManager.md) | 全局动画管理器 |
+| 2    | [new ftThree.AnimationManager](./Viewer/animationManager.md) | 全局动画管理器 |
 
 ---
 

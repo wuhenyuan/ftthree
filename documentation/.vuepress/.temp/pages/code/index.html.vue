@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-10 11:45:27
+ * @LastEditTime: 2022-05-11 10:53:37
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -70,11 +70,6 @@ sidebarDepth: 2</p>
 </tr>
 <tr>
 <td>2</td>
-<td style="text-align:center"><RouterLink to="/code/Entity/entity.html">new ftThree.Entity</RouterLink></td>
-<td style="text-align:center">基础实体类</td>
-</tr>
-<tr>
-<td>3</td>
 <td style="text-align:center"><RouterLink to="/code/Viewer/animationManager.html">new ftThree.AnimationManager</RouterLink></td>
 <td style="text-align:center">全局动画管理器</td>
 </tr>

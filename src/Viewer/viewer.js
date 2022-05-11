@@ -4,10 +4,14 @@
  * @Date: 2021-08-30 15:57:38
 <<<<<<< Updated upstream
  * @LastEditors: wenrongz 2920356983@qq.com
+<<<<<<< Updated upstream
  * @LastEditTime: 2022-05-09 18:09:37
 =======
  * @LastEditors: cy
  * @LastEditTime: 2022-05-10 16:08:36
+>>>>>>> Stashed changes
+=======
+ * @LastEditTime: 2022-05-10 16:05:14
 >>>>>>> Stashed changes
  */
 import * as THREE from 'three';
@@ -123,8 +127,8 @@ class Viewer {
      * @description 后处理效果合成器
      * @type {Composer}
      */
-    const composer = new Composer(sceneObj);
-    this.finalComposer = composer.composer;
+    this.composer = new Composer(sceneObj).composer;
+    // this.finalComposer = composer.composer;
 
     // 注册entity的click事件
     ClickHandle.initClickEvent(this);
@@ -139,7 +143,7 @@ class Viewer {
       TWEEN.update();
       this.animationManager.excute();
       // this.renderer.render(this.scene, this.camera);
-      this.finalComposer.render();
+      this.composer.render();
     };
     const animate = () => {
       render();
