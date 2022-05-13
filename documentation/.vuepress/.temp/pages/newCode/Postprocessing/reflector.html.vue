@@ -6,7 +6,7 @@
 <li><a href="#Reflector">Reflector</a>
 <ul>
 <li><a href="#new_Reflector_new">new Reflector(viewer)</a></li>
-<li><a href="#Reflector.initReflector">.initReflector(selects, opacity, maxDistance, enabled)</a> ⇒</li>
+<li><a href="#Reflector+initReflector">.initReflector(selects, opacity, maxDistance, width, enabled)</a> ⇒</li>
 </ul>
 </li>
 </ul>
@@ -29,10 +29,10 @@
 </tr>
 </tbody>
 </table>
-<p><a name="Reflector.initReflector"></a></p>
-<h3 id="reflector-initreflector-selects-opacity-maxdistance-enabled-⇒" tabindex="-1"><a class="header-anchor" href="#reflector-initreflector-selects-opacity-maxdistance-enabled-⇒" aria-hidden="true">#</a> Reflector.initReflector(selects, opacity, maxDistance, enabled) ⇒</h3>
+<p><a name="Reflector+initReflector"></a></p>
+<h3 id="reflector-initreflector-selects-opacity-maxdistance-width-enabled-⇒" tabindex="-1"><a class="header-anchor" href="#reflector-initreflector-selects-opacity-maxdistance-width-enabled-⇒" aria-hidden="true">#</a> reflector.initReflector(selects, opacity, maxDistance, width, enabled) ⇒</h3>
 <p>开启反射</p>
-<p><strong>Kind</strong>: static method of <a href="#Reflector"><code>Reflector</code></a><br>
+<p><strong>Kind</strong>: instance method of <a href="#Reflector"><code>Reflector</code></a><br>
 <strong>Returns</strong>: reflector</p>
 <table>
 <thead>
@@ -57,6 +57,11 @@
 <td>maxDistance</td>
 <td><code>number</code></td>
 <td>反射周边物体的距离</td>
+</tr>
+<tr>
+<td>width</td>
+<td><code>number</code></td>
+<td>反射平面宽度</td>
 </tr>
 <tr>
 <td>enabled</td>

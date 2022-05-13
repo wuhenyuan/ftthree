@@ -13,10 +13,12 @@ title: viewer
 
 - [Viewer](#Viewer)
   - [new Viewer(dom, options)](#new_Viewer_new)
-  - [.scene](#Viewer+scene) : <code>scene</code>
-  - [.ambientLight](#Viewer+ambientLight) : <code>camera</code>
-  - [.camera](#Viewer+camera) : <code>camera</code>
-  - [.renderer](#Viewer+renderer) : <code>renderer</code>
+  - [.canvas](#Viewer+canvas) : <code>HTMLCanvasElement</code>
+  - [.scene](#Viewer+scene) : <code>THREE.Scene</code>
+  - [.ambientLight](#Viewer+ambientLight) : <code>THREE.AmbientLight</code>
+  - [.camera](#Viewer+camera) : <code>THREE.PerspectiveCamera</code>
+  - [.cameraControl](#Viewer+cameraControl) : <code>FTCameraControl</code>
+  - [.renderer](#Viewer+renderer) : <code>THREE.WebGLRenderer</code>
   - [.animationManager](#Viewer+animationManager) : <code>animationManager</code>
   - [.composer](#Viewer+composer) : <code>Composer</code>
 
@@ -40,30 +42,44 @@ const container = document.getElementById('map');
 const viewer = new Viewer(container, { center: [0, 0], height: 100, pitch: 0, bearing: 45 });
 ```
 
+<a name="Viewer+canvas"></a>
+
+### viewer.canvas : <code>HTMLCanvasElement</code>
+
+场景 canvas 对象
+
+**Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+scene"></a>
 
-### viewer.scene : <code>scene</code>
+### viewer.scene : <code>THREE.Scene</code>
 
 场景
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+ambientLight"></a>
 
-### viewer.ambientLight : <code>camera</code>
+### viewer.ambientLight : <code>THREE.AmbientLight</code>
 
 基础灯光
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+camera"></a>
 
-### viewer.camera : <code>camera</code>
+### viewer.camera : <code>THREE.PerspectiveCamera</code>
 
 透视相机
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
+<a name="Viewer+cameraControl"></a>
+
+### viewer.cameraControl : <code>FTCameraControl</code>
+
+相机控制器
+
+**Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+renderer"></a>
 
-### viewer.renderer : <code>renderer</code>
+### viewer.renderer : <code>THREE.WebGLRenderer</code>
 
 渲染器
 

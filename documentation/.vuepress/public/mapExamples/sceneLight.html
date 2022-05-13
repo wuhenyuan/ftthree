@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-10-13 17:02:43
- * @LastEditors: xjh
- * @LastEditTime: 2021-10-18 16:31:22
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-05-13 10:42:11
 -->
 <html lang="en">
 
@@ -38,8 +38,8 @@
 <body>
   <div id="three-container"></div>
 
-  <script src="http://localhost/gisdata/cdn/ftthree.js"></script>
-  <script src="http://localhost/gisdata/cdn/three.js"></script>
+  <script src="../lib/ftthree.js"></script>
+  <script src="../lib/three.js"></script>
   <script src="../node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
   <script src="../build/dat.gui.min.js"></script>
   <script>
@@ -48,8 +48,7 @@
     let viewer = new ftthree.Viewer(container, {
       center: [0, 0],
       height: 100,
-      pitch: 0,
-      bearing: 45
+      up: 'z'
     });
     window.viewer = viewer;
 

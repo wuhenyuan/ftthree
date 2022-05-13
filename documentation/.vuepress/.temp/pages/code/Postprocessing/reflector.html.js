@@ -21,16 +21,22 @@ export const data = {
         },
         {
           "level": 3,
-          "title": "Reflector.initReflector(selects, opacity, maxDistance, enabled) ⇒",
-          "slug": "reflector-initreflector-selects-opacity-maxdistance-enabled-⇒",
+          "title": "reflector.initReflector(selects, opacity, maxDistance, width, enabled) ⇒",
+          "slug": "reflector-initreflector-selects-opacity-maxdistance-width-enabled-⇒",
           "children": []
         }
       ]
+    },
+    {
+      "level": 2,
+      "title": "运行示例",
+      "slug": "运行示例",
+      "children": []
     }
   ],
   "readingTime": {
-    "minutes": 0.43,
-    "words": 129
+    "minutes": 1.62,
+    "words": 487
   },
   "filePathRelative": "code/Postprocessing/reflector.md"
 }

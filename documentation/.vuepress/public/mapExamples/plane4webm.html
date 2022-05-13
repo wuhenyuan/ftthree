@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-10-19 09:59:40
- * @LastEditors: xjh
- * @LastEditTime: 2021-10-20 14:34:53
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-05-13 10:41:54
 -->
 <html lang="en">
 
@@ -37,18 +37,16 @@
 
 <body>
   <div id="three-container"></div>
-
-  <script src="../build/ftthree.js"></script>
-  <script src="../build/three.js"></script>
-  <script src="../build/dat.gui.min.js"></script>
+  <script src="../lib/ftthree.js"></script>
+  <script src="../lib/three.js"></script>
+  <script src="../lib/dat.gui.min.js"></script>
   <script>
     const gui = new dat.GUI();
     const container = document.getElementById('three-container');
     const viewer = new ftthree.Viewer(container, {
       center: [0, 0],
       height: 100,
-      pitch: 0,
-      bearing: 45
+      up: 'z'
     });
     window.viewer = viewer;
     THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上

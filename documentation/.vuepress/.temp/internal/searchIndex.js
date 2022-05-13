@@ -197,11 +197,17 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "Reflector.initReflector(selects, opacity, maxDistance, enabled) ⇒",
-            "slug": "reflector-initreflector-selects-opacity-maxdistance-enabled-⇒",
+            "title": "reflector.initReflector(selects, opacity, maxDistance, width, enabled) ⇒",
+            "slug": "reflector-initreflector-selects-opacity-maxdistance-width-enabled-⇒",
             "children": []
           }
         ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "children": []
       }
     ],
     "path": "/code/Postprocessing/reflector.html",
@@ -631,26 +637,38 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "viewer.scene : scene",
-            "slug": "viewer-scene-scene",
+            "title": "viewer.canvas : HTMLCanvasElement",
+            "slug": "viewer-canvas-htmlcanvaselement",
             "children": []
           },
           {
             "level": 3,
-            "title": "viewer.ambientLight : camera",
-            "slug": "viewer-ambientlight-camera",
+            "title": "viewer.scene : THREE.Scene",
+            "slug": "viewer-scene-three-scene",
             "children": []
           },
           {
             "level": 3,
-            "title": "viewer.camera : camera",
-            "slug": "viewer-camera-camera",
+            "title": "viewer.ambientLight : THREE.AmbientLight",
+            "slug": "viewer-ambientlight-three-ambientlight",
             "children": []
           },
           {
             "level": 3,
-            "title": "viewer.renderer : renderer",
-            "slug": "viewer-renderer-renderer",
+            "title": "viewer.camera : THREE.PerspectiveCamera",
+            "slug": "viewer-camera-three-perspectivecamera",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "viewer.cameraControl : FTCameraControl",
+            "slug": "viewer-cameracontrol-ftcameracontrol",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "viewer.renderer : THREE.WebGLRenderer",
+            "slug": "viewer-renderer-three-webglrenderer",
             "children": []
           },
           {

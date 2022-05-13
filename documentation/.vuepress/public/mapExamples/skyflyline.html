@@ -2,61 +2,64 @@
  * @Description: 
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
- * @LastEditors: cy
- * @LastEditTime: 2021-12-27 15:55:37
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-05-13 10:42:15
 -->
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>天空飞线</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-      }
 
-      html,
-      body {
-        width: 100%;
-        height: 100%;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>天空飞线</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
 
-      #three-container {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        left: 0;
-        top: 0;
-      }
-    </style>
-  </head>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
 
-  <body>
-    <div id="three-container"></div>
+    #three-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
 
-    <script src="../build/ftthree.js"></script>
-    <script src="../build/three.js"></script>
-    <script>
-      let container = document.getElementById('three-container');
-      let viewer = new ftthree.Viewer(container, {
-        center: [0, 0],
-        height: 100,
-        pitch: 0,
-        bearing: 45
-      });
-      window.viewer = viewer;
+  </style>
+</head>
 
-      let linetext = new ftthree.SkyFlyLine({
-        bounds: [0, 0, 50000, 50000],
-        imgurl: 'http://10.0.3.10/smart_city_traffic/mapSources/img/linerise.png',
-        lineNum: 20,
-        height: 200,
-        center: new THREE.Vector3(0, 0, 0)
-      });
-      console.log(linetext);
-      viewer.addEntity(linetext);
-    </script>
-  </body>
+<body>
+  <div id="three-container"></div>
+
+  <script src="../lib/ftthree.js"></script>
+  <script src="../lib/three.js"></script>
+  <script>
+    let container = document.getElementById('three-container');
+    let viewer = new ftthree.Viewer(container, {
+      center: [0, 0],
+      height: 100,
+      up: 'z'
+    });
+    window.viewer = viewer;
+
+    let linetext = new ftthree.SkyFlyLine({
+      bounds: [0, 0, 50000, 50000],
+      imgurl: 'http://10.0.3.10/smart_city_traffic/mapSources/img/linerise.png',
+      lineNum: 20,
+      height: 200,
+      center: new THREE.Vector3(0, 0, 0)
+    });
+    console.log(linetext);
+    viewer.addEntity(linetext);
+
+  </script>
+</body>
+
 </html>

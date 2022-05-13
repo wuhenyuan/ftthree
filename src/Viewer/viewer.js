@@ -5,7 +5,7 @@
 <<<<<<< Updated upstream
  * @LastEditors: wenrongz 2920356983@qq.com
 <<<<<<< Updated upstream
- * @LastEditTime: 2022-05-09 18:09:37
+ * @LastEditTime: 2022-05-13 11:58:36
 =======
  * @LastEditors: cy
  * @LastEditTime: 2022-05-10 16:08:36
@@ -39,21 +39,26 @@ class Viewer {
    * @param options -场景初始化参数
    * @example
    * const container = document.getElementById("map");
-   * const viewer = new Viewer(container,{center: [0, 0],height: 100,pitch: 0, bearing: 45})
+   * const viewer = new Viewer(container,{center: [0, 0],height: 100, up:'z'})
    */
   constructor(dom, options) {
     const opts = { ...options };
     const isDOM = dom instanceof HTMLElement;
+
+    /**
+     * @description 场景canvas对象
+     * @type {HTMLCanvasElement}
+     */
     this.canvas = isDOM ? dom : document.getElementById(dom);
 
     /**
      * @description 场景
-     * @type {scene}
+     * @type {THREE.Scene}
      */
     this.scene = new THREE.Scene();
     /**
      * @description 基础灯光
-     * @type {camera}
+     * @type {THREE.AmbientLight}
      */
     this.ambientLight = new THREE.AmbientLight(0xffffff); // soft white light
     this.ambientLight.intensity = 1;
@@ -61,7 +66,7 @@ class Viewer {
 
     /**
      * @description 透视相机
-     * @type {camera}
+     * @type {THREE.PerspectiveCamera}
      */
     this.camera = new THREE.PerspectiveCamera(
       45,
@@ -69,14 +74,12 @@ class Viewer {
       5,
       13000
     );
-    this.camera.up.set(0, 0, 1);
+    if (opts.up === 'z') {
+      this.camera.up.set(0, 0, 1);
+      THREE.Object3D.DefaultUp.set(0, 0, 1);
+    }
     this.camera.position.set(opts.center[0], opts.center[1], opts.height);
     this.scene.add(this.camera);
-
-    /**
-     * @description object3d默认z向上
-     */
-    // THREE.Object3D.DefaultUp.set(0, 0, 1);
 
     /**
      * @description 相机控制器
@@ -92,7 +95,7 @@ class Viewer {
 
     /**
      * @description 渲染器
-     * @type {renderer}
+     * @type {THREE.WebGLRenderer}
      */
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -184,6 +187,7 @@ class Viewer {
     // Update renderer
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.composer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
   }
 }
 

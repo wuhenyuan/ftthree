@@ -21,26 +21,38 @@ export const data = {
         },
         {
           "level": 3,
-          "title": "viewer.scene : scene",
-          "slug": "viewer-scene-scene",
+          "title": "viewer.canvas : HTMLCanvasElement",
+          "slug": "viewer-canvas-htmlcanvaselement",
           "children": []
         },
         {
           "level": 3,
-          "title": "viewer.ambientLight : camera",
-          "slug": "viewer-ambientlight-camera",
+          "title": "viewer.scene : THREE.Scene",
+          "slug": "viewer-scene-three-scene",
           "children": []
         },
         {
           "level": 3,
-          "title": "viewer.camera : camera",
-          "slug": "viewer-camera-camera",
+          "title": "viewer.ambientLight : THREE.AmbientLight",
+          "slug": "viewer-ambientlight-three-ambientlight",
           "children": []
         },
         {
           "level": 3,
-          "title": "viewer.renderer : renderer",
-          "slug": "viewer-renderer-renderer",
+          "title": "viewer.camera : THREE.PerspectiveCamera",
+          "slug": "viewer-camera-three-perspectivecamera",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "viewer.cameraControl : FTCameraControl",
+          "slug": "viewer-cameracontrol-ftcameracontrol",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "viewer.renderer : THREE.WebGLRenderer",
+          "slug": "viewer-renderer-three-webglrenderer",
           "children": []
         },
         {
@@ -59,8 +71,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 0.81,
-    "words": 243
+    "minutes": 1,
+    "words": 299
   },
   "filePathRelative": "code/Viewer/viewer.md"
 }

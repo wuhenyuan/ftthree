@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-10 14:53:16
+ * @LastEditTime: 2022-05-13 10:41:49
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -12,7 +12,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>创建场景</title>
+  <title>加载模型</title>
   <style>
     * {
       margin: 0;
@@ -46,8 +46,7 @@
     let viewer = new ftthree.Viewer(container, {
       center: [0, 0],
       height: 400,
-      pitch: 0,
-      bearing: 0.5
+      up: 'z'
     });
     window.viewer = viewer;
     const glbLayer = new ftthree.GlbLayer();
