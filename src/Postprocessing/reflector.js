@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 11:37:38
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-13 11:49:47
+ * @LastEditTime: 2022-05-13 14:50:25
  * @FilePath: \ftthree\src\Viewer\reflector.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -44,8 +44,8 @@ class Reflector {
     groundReflector.material.depthWrite = false;
     groundReflector.visible = false;
     groundReflector.rotation.x = -Math.PI / 2;
-    // groundReflector.maxDistance = maxDistance;
-    // groundReflector.opacity = opacity;
+    groundReflector.maxDistance = maxDistance;
+    groundReflector.opacity = opacity;
     groundReflector.name = 'groundReflector';
     this.scene.add(groundReflector);
     const reflector = new SSRPass({
@@ -55,8 +55,8 @@ class Reflector {
       width: this.canvas.clientWidth,
       height: this.canvas.clientHeight,
       selects,
-      // opacity,
-      // maxDistance,
+      opacity,
+      maxDistance,
       enabled,
       groundReflector
     });
