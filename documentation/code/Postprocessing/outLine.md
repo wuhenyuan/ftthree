@@ -23,7 +23,7 @@ title: outLine
 
 ### new OutLine(viewer)
 
-沟边效果设置
+轮廓高亮效果设置
 
 | Param  | Type                        | Description |
 | ------ | --------------------------- | ----------- |
@@ -33,7 +33,7 @@ title: outLine
 
 ### outLine.edgeStrength : <code>number</code>
 
-沟边深浅
+轮廓边强度
 
 **Kind**: instance property of [<code>OutLine</code>](#OutLine)  
 <a name="OutLine+edgeGlow"></a>
@@ -61,7 +61,7 @@ title: outLine
 
 ### outLine.visibleEdgeColor : <code>\*</code>
 
-沟边颜色
+轮廓颜色
 
 **Kind**: instance property of [<code>OutLine</code>](#OutLine)  
 <a name="OutLine+hiddenEdgeColor"></a>
@@ -96,7 +96,7 @@ title: outLine
       content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"
     />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>沟边效果设置</title>
+    <title>轮廓高亮设置</title>
     <style>
       * {
         margin: 0;

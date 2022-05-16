@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-13 16:41:34
+ * @LastEditTime: 2022-05-16 15:43:36
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -43,14 +43,14 @@ sidebarDepth: 2
 
 ## 效果类
 
-| 序号 |                                内容                                 |     说明     |
-| ---- | :-----------------------------------------------------------------: | :----------: |
-| 1    |           [new ftThree.Marker](./Entity/Point/marker.md)            |    点标记    |
-| 2    |         [new ftThree.LineText](./Entity/Point/lineText.md)          |   线性文字   |
-| 3    |        [new ftThree.SpriteLine](./Entity/Line/spriteLine.md)        |  精灵图飞线  |
-| 4    |       [new ftThree.TextureLine](./Entity/Line/textureLine.md)       |   贴图飞线   |
-| 5    | [new ftThree.FlowGlowPlaneLine](./Entity/Line/flowGlowPlaneLine.md) |  发光流动线  |
-| 6    |        [new ftThree.ftHeatMap](./Entity/Plane/ftHeatMap.md)         |    热力图    |
-| 7    |   [new ftThree.GridHeatMap](./Entity/PolyExtruded/gridHeatmap.md)   |  网格热力图  |
-| 8    |       [new ftThree.Reflector](./Postprocessing/reflector.md)        |   环境反射   |
-| 9    |         [new ftThree.Outline](./Postprocessing/outLine.md)          | 沟边效果设置 |
+| 序号 |                                内容                                 |       说明       |
+| ---- | :-----------------------------------------------------------------: | :--------------: |
+| 1    |           [new ftThree.Marker](./Entity/Point/marker.md)            |      点标记      |
+| 2    |         [new ftThree.LineText](./Entity/Point/lineText.md)          |     线性文字     |
+| 3    |        [new ftThree.SpriteLine](./Entity/Line/spriteLine.md)        |    精灵图飞线    |
+| 4    |       [new ftThree.TextureLine](./Entity/Line/textureLine.md)       |     贴图飞线     |
+| 5    | [new ftThree.FlowGlowPlaneLine](./Entity/Line/flowGlowPlaneLine.md) |    发光流动线    |
+| 6    |        [new ftThree.ftHeatMap](./Entity/Plane/ftHeatMap.md)         |      热力图      |
+| 7    |   [new ftThree.GridHeatMap](./Entity/PolyExtruded/gridHeatmap.md)   |    网格热力图    |
+| 8    |       [new ftThree.Reflector](./Postprocessing/reflector.md)        |     环境反射     |
+| 9    |         [new ftThree.Outline](./Postprocessing/outLine.md)          | 轮廓高亮效果设置 |
