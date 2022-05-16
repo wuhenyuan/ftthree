@@ -42,7 +42,7 @@
 </table>
 <p><strong>Example</strong></p>
 <div class="language-javascript ext-js line-numbers-mode"><pre v-pre class="language-javascript"><code>const container = document.getElementById(&quot;map&quot;);
-const viewer = new Viewer(container,{center: [0, 0],height: 100,pitch: 0, bearing: 45})
+const viewer = new Viewer(container,{center: [0, 0],height: 100, up:'z'})
 </code></pre><div class="line-numbers" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br></div></div><p><a name="Viewer+canvas"></a></p>
 <h3 id="viewer-canvas-htmlcanvaselement" tabindex="-1"><a class="header-anchor" href="#viewer-canvas-htmlcanvaselement" aria-hidden="true">#</a> viewer.canvas : <code>HTMLCanvasElement</code></h3>
 <p>场景canvas对象</p>

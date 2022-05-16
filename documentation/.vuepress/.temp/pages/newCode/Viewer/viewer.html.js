@@ -72,7 +72,7 @@ export const data = {
   ],
   "readingTime": {
     "minutes": 0.99,
-    "words": 297
+    "words": 296
   },
   "filePathRelative": "newCode/Viewer/viewer.md"
 }

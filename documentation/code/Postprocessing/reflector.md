@@ -56,13 +56,6 @@ title: reflector
 ::: details 代码示例
 
 ```html
-<!--
- * @Description:
- * @Autor: xjh
- * @Date: 2021-09-15 16:09:45
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-13 12:37:54
--->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />

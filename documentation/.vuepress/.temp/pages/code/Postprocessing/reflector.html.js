@@ -35,8 +35,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 1.62,
-    "words": 487
+    "minutes": 1.55,
+    "words": 466
   },
   "filePathRelative": "code/Postprocessing/reflector.md"
 }

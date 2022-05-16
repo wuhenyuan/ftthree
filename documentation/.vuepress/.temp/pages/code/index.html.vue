@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-11 10:53:37
+ * @LastEditTime: 2022-05-13 16:41:34
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -125,6 +125,11 @@ sidebarDepth: 2</p>
 <td>8</td>
 <td style="text-align:center"><RouterLink to="/code/Postprocessing/reflector.html">new ftThree.Reflector</RouterLink></td>
 <td style="text-align:center">环境反射</td>
+</tr>
+<tr>
+<td>9</td>
+<td style="text-align:center"><RouterLink to="/code/Postprocessing/outLine.html">new ftThree.Outline</RouterLink></td>
+<td style="text-align:center">沟边效果设置</td>
 </tr>
 </tbody>
 </table>
