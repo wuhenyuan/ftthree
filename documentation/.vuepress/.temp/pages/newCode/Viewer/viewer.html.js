@@ -63,6 +63,12 @@ export const data = {
         },
         {
           "level": 3,
+          "title": "viewer.openPostprocessing : boolean",
+          "slug": "viewer-openpostprocessing-boolean",
+          "children": []
+        },
+        {
+          "level": 3,
           "title": "viewer.composer : Composer",
           "slug": "viewer-composer-composer",
           "children": []
@@ -71,8 +77,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 0.98,
-    "words": 294
+    "minutes": 1.08,
+    "words": 324
   },
   "filePathRelative": "newCode/Viewer/viewer.md"
 }

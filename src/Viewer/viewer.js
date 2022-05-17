@@ -110,6 +110,12 @@ class Viewer {
     };
 
     /**
+     * @description 是否开启后处理
+     * @type {boolean}
+     */
+    this.openPostprocessing = false;
+
+    /**
      * @description 后处理效果合成器
      * @type {Composer}
      */
@@ -128,8 +134,11 @@ class Viewer {
       this.cameraControl.update();
       TWEEN.update();
       this.animationManager.excute();
-      // this.renderer.render(this.scene, this.camera);
-      this.composer.render();
+      if (!this.openPostprocessing) {
+        this.renderer.render(this.scene, this.camera);
+      } else {
+        this.composer.render();
+      }
     };
     const animate = () => {
       render();

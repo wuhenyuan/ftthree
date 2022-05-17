@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-17 11:55:43
+ * @LastEditTime: 2022-05-17 18:11:11
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -11,15 +11,11 @@ import * as THREE from 'three';
  * @description 天空盒
  */
 class SkyUtils {
-  constructor() {
-    this.sky = null;
-  }
-
   /**
    ***
    *
    * @description 创建带地平线渐变的天空
-   * @param {number} radius -  半径
+   * @param {number} radius -  半径 推荐radius最小值为4000，最大值为20000
    * @param {number}widthSegments -  - 宽度段
    * @param {number}heightSegments - 高度段
    * @param {THREE.Vector3}skyCenter - 天空中心
@@ -43,7 +39,7 @@ class SkyUtils {
     varying vec3 vWorldPosition;
     void main() {
       vec3 position = vec3(vWorldPosition.x - skyCenter.x, vWorldPosition.y - skyCenter.y, vWorldPosition.z - skyCenter.z);
-      float h = normalize( position + offset ).y;
+      float h = normalize( position + offset ).z;
       vec3 color;
       if (h > 0.0) {
         color = mix( skylineColor, topColor, max( pow( max( h, 0.0 ), exponent ), 0.0 ) );

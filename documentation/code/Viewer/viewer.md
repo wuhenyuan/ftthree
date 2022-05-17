@@ -8,8 +8,7 @@ title: viewer
 
 ## Viewer
 
-**Kind**: global class  
-**Version**: 1.0.0
+**Kind**: global class
 
 - [Viewer](#Viewer)
   - [new Viewer(dom, options)](#new_Viewer_new)
@@ -20,6 +19,7 @@ title: viewer
   - [.cameraControl](#Viewer+cameraControl) : <code>FTCameraControl</code>
   - [.renderer](#Viewer+renderer) : <code>THREE.WebGLRenderer</code>
   - [.animationManager](#Viewer+animationManager) : <code>animationManager</code>
+  - [.openPostprocessing](#Viewer+openPostprocessing) : <code>boolean</code>
   - [.composer](#Viewer+composer) : <code>Composer</code>
 
 <a name="new_Viewer_new"></a>
@@ -39,7 +39,7 @@ title: viewer
 
 ```js
 const container = document.getElementById('map');
-const viewer = new Viewer(container, { center: [0, 0], height: 100, pitch: 0, bearing: 45 });
+const viewer = new Viewer(container, { center: [0, 0], height: 100, up: 'z' });
 ```
 
 <a name="Viewer+canvas"></a>
@@ -89,6 +89,13 @@ const viewer = new Viewer(container, { center: [0, 0], height: 100, pitch: 0, be
 ### viewer.animationManager : <code>animationManager</code>
 
 动画控制器
+
+**Kind**: instance property of [<code>Viewer</code>](#Viewer)  
+<a name="Viewer+openPostprocessing"></a>
+
+### viewer.openPostprocessing : <code>boolean</code>
+
+是否开启后处理
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+composer"></a>
