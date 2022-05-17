@@ -3,7 +3,7 @@
  * @Autor:zwr
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-17 18:12:43
+ * @LastEditTime: 2022-05-17 18:31:33
 -->
 <html lang="en">
 
@@ -74,7 +74,7 @@
     // 加载测试模型
     const glbLayer = new ftthree.GlbLayer();
     glbLayer.addGltfModel(
-      'http://10.0.3.10/ftthree/model/demo.gltf',
+      'http://10.0.3.10/shanxi_nanfeihong_demo/glb/peilou.glb',
       'model',
       null,
       (model, animation) => {
@@ -84,7 +84,6 @@
     // 加载渐变天空  radius最小值为4000，最大值为20000
     const sky = ftthree.SkyUtils.createSky(4000, 64, 64, new ftthree.Vector3(0, 0, 0));
     sky.name = 'skybox';
-    // sky.rotateX(-Math.PI / 2);
     viewer.scene.add(sky);
 
   </script>
