@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-16 18:18:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-13 10:41:20
+ * @LastEditTime: 2022-05-17 11:08:07
 -->
 <!--
  * @Description:
@@ -46,7 +46,6 @@
   <div id="three-container"></div>
 
   <script src="../lib/ftthree.js"></script>
-  <script src="../lib/three.js"></script>
   <script>
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
@@ -65,15 +64,13 @@
 
     const path = [];
     coordinates.forEach(coor => {
-      path.push(new THREE.Vector2(coor[0], coor[1]));
+      path.push(new ftthree.Vector2(coor[0], coor[1]));
     });
-    console.log(path);
-    const position = new THREE.Vector3(0, 0, 0);
+    const position = new ftthree.Vector3(0, 0, 0);
     let extrudeMesh = new ftthree.ExtrudeMesh({
       ShapePoint: path,
       position
     });
-    console.log(extrudeMesh);
     viewer.addEntity(extrudeMesh);
 
   </script>

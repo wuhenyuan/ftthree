@@ -1,7 +1,7 @@
 <!--
  * @Author: oyzy
  * @Date: 2021-09-15 10:26:42
- * @LastEditTime: 2022-05-13 10:41:51
+ * @LastEditTime: 2022-05-17 11:12:19
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description:
  * @FilePath: \ftthree\examples\label.html
@@ -40,7 +40,6 @@
   <div id="three-container"></div>
 
   <script src="../lib/ftthree.js"></script>
-  <script src="../lib/three.js"></script>
   <script>
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
@@ -49,18 +48,18 @@
       up: 'z'
     });
     window.viewer = viewer;
-    const geometry = new THREE.PlaneGeometry(50, 50);
-    const material = new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#0000FF')
+    const geometry = new ftthree.PlaneGeometry(50, 50);
+    const material = new ftthree.MeshBasicMaterial({
+      color: new ftthree.Color('#0000FF')
     });
-    const mesh = new THREE.Mesh(geometry, material);
+    const mesh = new ftthree.Mesh(geometry, material);
     viewer.scene.add(mesh);
     const marker = new ftthree.Marker({
       name: 'marker',
       show: true,
       renderOrder: 22,
-      position: new THREE.Vector3(0, 0, 10),
-      scale: new THREE.Vector3(1, 1, 1),
+      position: new ftthree.Vector3(0, 0, 10),
+      scale: new ftthree.Vector3(1, 1, 1),
       click: entity => {
         console.log(entity);
       }

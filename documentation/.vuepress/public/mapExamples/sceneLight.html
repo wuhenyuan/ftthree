@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-10-13 17:02:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-13 10:42:11
+ * @LastEditTime: 2022-05-17 11:26:02
 -->
 <html lang="en">
 
@@ -39,9 +39,8 @@
   <div id="three-container"></div>
 
   <script src="../lib/ftthree.js"></script>
-  <script src="../lib/three.js"></script>
   <script src="../node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="../build/dat.gui.min.js"></script>
+  <script src="../lib/dat.gui.min.js"></script>
   <script>
     const gui = new dat.GUI();
     let container = document.getElementById('three-container');
@@ -52,8 +51,8 @@
     });
     window.viewer = viewer;
 
-    THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上
-    const loader = new THREE.GLTFLoader();
+    THREE.Object3D.DefaultUp = new ftthree.Vector3(0, 0, 1); //object3d默认z向上
+    const loader = new ftthree.GLTFLoader();
     let model;
     loader.load('http://localhost/gisdata/glb/地面.glb', glb => {
       model = glb;
@@ -67,7 +66,7 @@
       启用: false
     }, '启用').onChange(function (value) {
       if (value) {
-        spotLight = new THREE.SpotLight(0xffffff, 1);
+        spotLight = new ftthree.SpotLight(0xffffff, 1);
         spotLight.position.set(15, 50, 55);
         spotLight.penumbra = 0.1;
         spotLight.decay = 2;
@@ -96,7 +95,7 @@
       辅助对象: false
     }, '辅助对象').onChange(function (value) {
       if (value) {
-        spotLightHelper = new THREE.SpotLightHelper(spotLight);
+        spotLightHelper = new ftthree.SpotLightHelper(spotLight);
         viewer.scene.add(spotLightHelper);
       } else {
         viewer.scene.remove(spotLightHelper);
@@ -143,7 +142,7 @@
       启用: false
     }, '启用').onChange(function (value) {
       if (value) {
-        hemiLight = new THREE.HemisphereLight(0xffffff, 0xffffff, 0.6);
+        hemiLight = new ftthree.HemisphereLight(0xffffff, 0xffffff, 0.6);
         hemiLight.color.setHSL(0.6, 1, 0.6);
         hemiLight.groundColor.setHSL(0.095, 1, 0.75);
         hemiLight.position.set(0, 50, 0);
@@ -175,7 +174,7 @@
       启用: false
     }, '启用').onChange(function (value) {
       if (value) {
-        dirLight = new THREE.DirectionalLight(0xffffff, 1);
+        dirLight = new ftthree.DirectionalLight(0xffffff, 1);
         dirLight.color.setHSL(0.1, 1, 0.95);
         dirLight.position.set(-1, 1.75, 1);
         dirLight.position.multiplyScalar(30);
@@ -190,7 +189,7 @@
         dirLight.shadow.camera.bottom = -d;
         dirLight.shadow.camera.far = 3500;
         dirLight.shadow.bias = -0.0001;
-        dirLightHelper = new THREE.DirectionalLightHelper(dirLight, 10);
+        dirLightHelper = new ftthree.DirectionalLightHelper(dirLight, 10);
         viewer.scene.add(dirLightHelper);
       } else {
         viewer.scene.remove(dirLight);

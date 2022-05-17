@@ -1,0 +1,76 @@
+/*
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-05-16 19:11:15
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-05-17 10:22:24
+ * @FilePath: \ftthree\src\Viewer\skyUtils.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+import * as THREE from 'three';
+/**
+ * @description 天空盒
+ */
+class SkyUtils {
+  /**
+   ***
+   *
+   * @description 创建带地平线渐变的天空
+   * @param {number} radius -  半径
+   * @param {number}widthSegments -  - 宽度段
+   * @param {number}heightSegments - 高度段
+   * @param {THREE.Vector3}skyCenter - 天空中心
+   * @returns {THREE.Mesh} sky
+   */
+  static createSky(radius, widthSegments, heightSegments, skyCenter) {
+    const vertexShader = `
+    varying vec3 vWorldPosition;
+    void main() {
+      vec4 worldPosition = modelMatrix * vec4( position, 1.0 );
+      vWorldPosition = worldPosition.xyz;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+    }`;
+    const fragmentShader = `
+    uniform vec3 topColor;
+    uniform vec3 skylineColor;
+    uniform vec3 bottomColor;
+    uniform float offset;
+    uniform float exponent;
+    uniform vec3 skyCenter;
+    varying vec3 vWorldPosition;
+    void main() {
+      vec3 position = vec3(vWorldPosition.x - skyCenter.x, vWorldPosition.y - skyCenter.y, vWorldPosition.z - skyCenter.z);
+      float h = normalize( position + offset ).y;
+      vec3 color;
+      if (h > 0.0) {
+        color = mix( skylineColor, topColor, max( pow( max( h, 0.0 ), exponent ), 0.0 ) );
+      } else {
+        color = mix( skylineColor, bottomColor, max( pow( max( -h, 0.0 ), exponent ), 0.0 ) );
+      }
+      gl_FragColor = vec4(color , 1.0 );
+    }`;
+    const uniforms = {
+      topColor: { value: new THREE.Color(0x86b6f5) },
+      skylineColor: { value: new THREE.Color(0xffffff) },
+      bottomColor: { value: new THREE.Color(0x999999) },
+      offset: { value: 400 },
+      exponent: { value: 0.9 },
+      skyCenter: { value: skyCenter || new THREE.Vector3() }
+    };
+    // note that the camera's far distance should bigger than the radius,
+    // otherwise, you cannot see the sky
+    const skyGeo = new THREE.SphereBufferGeometry(radius, widthSegments, heightSegments);
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      side: THREE.BackSide
+    });
+
+    const sky = new THREE.Mesh(skyGeo, skyMat);
+    sky.name = this.NAME;
+    sky.userData.selectable = false;
+    return sky;
+  }
+}
+
+export default SkyUtils;

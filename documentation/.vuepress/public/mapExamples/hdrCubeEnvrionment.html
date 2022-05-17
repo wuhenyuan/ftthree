@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2020-10-14 15:24:19
- * @LastEditTime: 2022-05-13 10:41:34
+ * @LastEditTime: 2022-05-17 11:11:34
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \maptalks.three-master\demo\minjs\pulse-shine.html
@@ -40,7 +40,6 @@
   <div id="three-container"></div>
 
   <script src="../lib/ftthree.js"></script>
-  <script src="../lib/three.js"></script>
   <script src="../node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
   <script>
     let container = document.getElementById('three-container');
@@ -50,7 +49,7 @@
       up: 'z'
     });
     window.viewer = viewer;
-    const loader = new THREE.GLTFLoader();
+    const loader = new ftthree.GLTFLoader();
     let model;
     loader.load('http://10.0.3.10/smart_city_traffic/mapSources/glb/szzz.glb', glb => {
       model = glb;

@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2020-10-14 15:24:19
- * @LastEditTime: 2022-05-13 10:41:40
+ * @LastEditTime: 2022-05-17 11:12:01
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \maptalks.three-master\demo\minjs\pulse-shine.html
@@ -49,12 +49,11 @@
       up: 'z'
     });
     window.viewer = viewer;
-    THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上
-    const geometry = new THREE.PlaneGeometry(50, 50);
-    const material = new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#0000FF')
+    const geometry = new ftthree.PlaneGeometry(50, 50);
+    const material = new ftthree.MeshBasicMaterial({
+      color: new ftthree.Color('#0000FF')
     });
-    const mesh = new THREE.Mesh(geometry, material);
+    const mesh = new ftthree.Mesh(geometry, material);
     // mesh.rotateX(Math.PI / 2);
     viewer.scene.add(mesh);
 

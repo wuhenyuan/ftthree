@@ -96,7 +96,7 @@ title: outLine
       content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"
     />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>轮廓高亮设置</title>
+    <title>轮廓高亮效果设置</title>
     <style>
       * {
         margin: 0;
@@ -130,7 +130,7 @@ title: outLine
       let viewer = new ftthree.Viewer(container, {
         center: [-432.2158948074132, -3636.962874656804],
         height: 2696.66269005516,
-        up: 'y'
+        up: 'z'
       });
       window.viewer = viewer;
 
@@ -156,7 +156,7 @@ title: outLine
       let selects = [];
       const otherMeshes = [];
 
-      // 需要反射的物体
+      // 需要轮廓高亮的物体
       geometry = new THREE.BoxGeometry(500, 500, 500);
       material = new THREE.MeshStandardMaterial({
         color: 'green'

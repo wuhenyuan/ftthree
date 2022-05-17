@@ -29,6 +29,7 @@ const routeItems = [
   ["v-420b67dc","/code/Viewer/animationManager.html",{"title":"全局动画管理器"},["/code/Viewer/animationManager","/code/Viewer/animationManager.md"]],
   ["v-5a3311fc","/code/Viewer/ftCameraControls.html",{"title":"ftCameraControls"},["/code/Viewer/ftCameraControls","/code/Viewer/ftCameraControls.md"]],
   ["v-0260df37","/code/Viewer/hdr.html",{"title":"hdr"},["/code/Viewer/hdr","/code/Viewer/hdr.md"]],
+  ["v-75682fb5","/code/Viewer/skyUtils.html",{"title":""},["/code/Viewer/skyUtils","/code/Viewer/skyUtils.md"]],
   ["v-2330a9f3","/code/Viewer/viewer.html",{"title":"viewer"},["/code/Viewer/viewer","/code/Viewer/viewer.md"]],
   ["v-2a9f674a","/code/Viewer/__index__.html",{"title":"__index__"},["/code/Viewer/__index__","/code/Viewer/__index__.md"]],
   ["v-bb721034","/code/Entity/Line/baseWall.html",{"title":"baseWall"},["/code/Entity/Line/baseWall","/code/Entity/Line/baseWall.md"]],

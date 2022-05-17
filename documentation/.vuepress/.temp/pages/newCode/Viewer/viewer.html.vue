@@ -1,8 +1,7 @@
 <template><h1 id="viewer" tabindex="-1"><a class="header-anchor" href="#viewer" aria-hidden="true">#</a> viewer</h1>
 <p><a name="Viewer"></a></p>
 <h2 id="viewer-1" tabindex="-1"><a class="header-anchor" href="#viewer-1" aria-hidden="true">#</a> Viewer</h2>
-<p><strong>Kind</strong>: global class<br>
-<strong>Version</strong>: 1.0.0</p>
+<p><strong>Kind</strong>: global class</p>
 <ul>
 <li><a href="#Viewer">Viewer</a>
 <ul>

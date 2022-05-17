@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-13 10:41:02
+ * @LastEditTime: 2022-05-17 11:05:33
 -->
 <html lang="en">
 
@@ -52,7 +52,6 @@
   <button class="box1" onclick="gotobox1()">BOX1</button>
   <button class="box2" onclick="gotobox2()">BOX2</button>
   <script src="../lib/ftthree.js"></script>
-  <script src="../lib/three.js"></script>
   <script>
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
@@ -61,23 +60,23 @@
       up: 'z'
     });
     window.viewer = viewer;
-    const geometry = new THREE.BoxGeometry(2, 2, 2);
-    const material = new THREE.MeshBasicMaterial({
+    const geometry = new ftthree.BoxGeometry(2, 2, 2);
+    const material = new ftthree.MeshBasicMaterial({
       color: 0xff0000
     });
-    const cube = new THREE.Mesh(geometry, material);
+    const cube = new ftthree.Mesh(geometry, material);
     cube.position.set(0, 0, 2);
     viewer.scene.add(cube);
-    const geometry1 = new THREE.BoxGeometry(2, 2, 2);
-    const cube1 = new THREE.Mesh(geometry, material);
+    const geometry1 = new ftthree.BoxGeometry(2, 2, 2);
+    const cube1 = new ftthree.Mesh(geometry, material);
     cube1.position.set(10, 10, 2);
     viewer.scene.add(cube1);
-    const planegeometry = new THREE.PlaneGeometry(100, 100);
-    const planematerial = new THREE.MeshBasicMaterial({
+    const planegeometry = new ftthree.PlaneGeometry(100, 100);
+    const planematerial = new ftthree.MeshBasicMaterial({
       color: 0xffffff,
-      side: THREE.DoubleSide
+      side: ftthree.DoubleSide
     });
-    const plane = new THREE.Mesh(planegeometry, planematerial);
+    const plane = new ftthree.Mesh(planegeometry, planematerial);
     viewer.scene.add(plane);
 
     function gotobox1() {

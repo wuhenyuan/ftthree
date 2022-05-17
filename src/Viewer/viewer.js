@@ -1,19 +1,3 @@
-/*
- * @Description:
- * @Autor: xjh
- * @Date: 2021-08-30 15:57:38
-<<<<<<< Updated upstream
- * @LastEditors: wenrongz 2920356983@qq.com
-<<<<<<< Updated upstream
- * @LastEditTime: 2022-05-13 16:18:53
-=======
- * @LastEditors: cy
- * @LastEditTime: 2022-05-10 16:08:36
->>>>>>> Stashed changes
-=======
- * @LastEditTime: 2022-05-10 16:05:14
->>>>>>> Stashed changes
- */
 import * as THREE from 'three';
 // import CameraControls from 'camera-controls';
 
@@ -28,7 +12,6 @@ import Composer from '../Postprocessing/composer';
 /**
  * @description  初始化场景
  * @returns {Viewer} 返回场景viewer
- * @version 1.0.0
  */
 class Viewer {
   /**

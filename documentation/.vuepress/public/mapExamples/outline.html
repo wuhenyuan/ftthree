@@ -3,7 +3,7 @@
  * @Autor:zwr
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-16 11:51:44
+ * @LastEditTime: 2022-05-17 11:20:10
 -->
 <html lang="en">
 
@@ -12,7 +12,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>沟边效果设置</title>
+  <title>轮廓高亮效果设置</title>
   <style>
     * {
       margin: 0;
@@ -40,14 +40,13 @@
   <div id="three-container"></div>
 
   <script src="../lib/ftthree.js"></script>
-  <script src="../lib/three.js"></script>
   <script src="../lib/dat.gui.min.js"></script>
   <script>
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
       center: [-432.2158948074132, -3636.962874656804],
       height: 2696.66269005516,
-      up: 'y'
+      up: 'z'
     });
     window.viewer = viewer;
 
@@ -55,16 +54,16 @@
     viewer.camera.near = 0.1;
     viewer.camera.far = 10000;
 
-    viewer.scene.fog = new THREE.Fog(0x443333, 4000, 10000);
-    viewer.scene.background = new THREE.Color(0x443333);
+    viewer.scene.fog = new ftthree.Fog(0x443333, 4000, 10000);
+    viewer.scene.background = new ftthree.Color(0x443333);
 
     viewer.ambientLight.visible = false; // 隐藏基础灯光
 
     // 场景灯光
-    const hemiLight = new THREE.HemisphereLight(0x443333, 0x111122);
+    const hemiLight = new ftthree.HemisphereLight(0x443333, 0x111122);
     viewer.scene.add(hemiLight);
 
-    const spotLight = new THREE.SpotLight(0xffffff);
+    const spotLight = new ftthree.SpotLight(0xffffff);
     spotLight.angle = Math.PI / 16;
     spotLight.penumbra = 0.5;
     spotLight.position.set(0, 8000, 1000);
@@ -75,31 +74,31 @@
     const otherMeshes = [];
 
 
-    // 需要反射的物体
-    geometry = new THREE.BoxGeometry(500, 500, 500);
-    material = new THREE.MeshStandardMaterial({
+    // 需要轮廓高亮的物体
+    geometry = new ftthree.BoxGeometry(500, 500, 500);
+    material = new ftthree.MeshStandardMaterial({
       color: 'green'
     });
-    mesh = new THREE.Mesh(geometry, material);
+    mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(50, 300, 400);
     viewer.scene.add(mesh);
     otherMeshes.push(mesh);
     selects.push(mesh);
 
-    geometry = new THREE.IcosahedronGeometry(250, 400);
-    material = new THREE.MeshStandardMaterial({
+    geometry = new ftthree.IcosahedronGeometry(250, 400);
+    material = new ftthree.MeshStandardMaterial({
       color: 'cyan'
     });
-    mesh = new THREE.Mesh(geometry, material);
+    mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(-600, 400, 100);
     viewer.scene.add(mesh);
     // selects.push(mesh);
 
-    geometry = new THREE.ConeGeometry(250, 500, 640);
-    material = new THREE.MeshStandardMaterial({
+    geometry = new ftthree.ConeGeometry(250, 500, 640);
+    material = new ftthree.MeshStandardMaterial({
       color: 'yellow'
     });
-    mesh = new THREE.Mesh(geometry, material);
+    mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(800, 400, 300);
     viewer.scene.add(mesh);
     selects.push(mesh);
