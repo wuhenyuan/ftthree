@@ -11,14 +11,14 @@ export const pagesComponents = {
   "v-7d5a19da": defineAsyncComponent(() => import(/* webpackChunkName: "v-7d5a19da" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/entity.html.vue")),
   // path: /code/Entity/__index__.html
   "v-66b8c32c": defineAsyncComponent(() => import(/* webpackChunkName: "v-66b8c32c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/__index__.html.vue")),
-  // path: /code/Handle/clickHandle.html
-  "v-5bdcaf47": defineAsyncComponent(() => import(/* webpackChunkName: "v-5bdcaf47" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Handle/clickHandle.html.vue")),
-  // path: /code/LayerService/__index__.html
-  "v-43d666c9": defineAsyncComponent(() => import(/* webpackChunkName: "v-43d666c9" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LayerService/__index__.html.vue")),
   // path: /code/LoadService/glbLayer.html
   "v-21c4ae7c": defineAsyncComponent(() => import(/* webpackChunkName: "v-21c4ae7c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/glbLayer.html.vue")),
   // path: /code/LoadService/__index__.html
   "v-48012250": defineAsyncComponent(() => import(/* webpackChunkName: "v-48012250" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/__index__.html.vue")),
+  // path: /code/LayerService/__index__.html
+  "v-43d666c9": defineAsyncComponent(() => import(/* webpackChunkName: "v-43d666c9" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LayerService/__index__.html.vue")),
+  // path: /code/Handle/clickHandle.html
+  "v-5bdcaf47": defineAsyncComponent(() => import(/* webpackChunkName: "v-5bdcaf47" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Handle/clickHandle.html.vue")),
   // path: /code/MapUtils/__index__.html
   "v-456c2d98": defineAsyncComponent(() => import(/* webpackChunkName: "v-456c2d98" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/MapUtils/__index__.html.vue")),
   // path: /code/Popup/popup.html
@@ -106,27 +106,19 @@ export const pagesComponents = {
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
 }
-lyExtruded/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-ity/PolyExtruded/__index__.html.vue")),
+.html.vue")),
+  // path: /code/Entity/PolyExtruded/__index__.html
+  "v-02af9728": defineAsyncComponent(() => import(/* webpackChunkName: "v-02af9728" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/PolyExtruded/__index__.html.vue")),
   // path: /newCode/Entity/PolyExtruded/__index__.html
   "v-5e7af38c": defineAsyncComponent(() => import(/* webpackChunkName: "v-5e7af38c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
 }
-vuepress/.temp/pages/newCode/Entity/PolyExtruded/gridHeatmap.html.vue")),
-  // path: /newCode/Entity/PolyExtruded/__index__.html
-  "v-5e7af38c": defineAsyncComponent(() => import(/* webpackChunkName: "v-5e7af38c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
+epress/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
 }
-tml.vue")),
-  // path: /newCode/Entity/PolyExtruded/gridHeatmap.html
-  "v-9afc69f4": defineAsyncComponent(() => import(/* webpackChunkName: "v-9afc69f4" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/gridHeatmap.html.vue")),
-  // path: /newCode/Entity/PolyExtruded/__index__.html
-  "v-5e7af38c": defineAsyncComponent(() => import(/* webpackChunkName: "v-5e7af38c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
+epress/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
 }
@@ -134,15 +126,7 @@ tml.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
 }
-es/newCode/Entity/PolyExtruded/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-/newCode/Entity/PolyExtruded/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-/Entity/PolyExtruded/gridHeatmap.html.vue")),
+uded/gridHeatmap.html.vue")),
   // path: /newCode/Entity/PolyExtruded/__index__.html
   "v-5e7af38c": defineAsyncComponent(() => import(/* webpackChunkName: "v-5e7af38c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
   // path: /404.html
@@ -154,19 +138,35 @@ y/PolyExtruded/gridHeatmap.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
 }
-.html.vue")),
-  // path: /newCode/Entity/Point/__index__.html
-  "v-1e113052": defineAsyncComponent(() => import(/* webpackChunkName: "v-1e113052" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/Point/__index__.html.vue")),
-  // path: /newCode/Entity/PolyExtruded/extrudeMesh.html
-  "v-35c2ca9a": defineAsyncComponent(() => import(/* webpackChunkName: "v-35c2ca9a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/extrudeMesh.html.vue")),
-  // path: /newCode/Entity/PolyExtruded/gridHeatmap.html
-  "v-9afc69f4": defineAsyncComponent(() => import(/* webpackChunkName: "v-9afc69f4" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/gridHeatmap.html.vue")),
-  // path: /newCode/Entity/PolyExtruded/__index__.html
-  "v-5e7af38c": defineAsyncComponent(() => import(/* webpackChunkName: "v-5e7af38c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
+/newCode/Entity/PolyExtruded/__index__.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
 }
-ss/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
+temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
+  // path: /404.html
+  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
+}
+ewCode/Entity/PolyExtruded/__index__.html.vue")),
+  // path: /404.html
+  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
+}
+es/newCode/Entity/PolyExtruded/__index__.html.vue")),
+  // path: /404.html
+  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
+}
+/newCode/Entity/PolyExtruded/__index__.html.vue")),
+  // path: /404.html
+  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
+}
+/newCode/Entity/PolyExtruded/__index__.html.vue")),
+  // path: /404.html
+  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
+}
+/newCode/Entity/PolyExtruded/__index__.html.vue")),
+  // path: /404.html
+  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
+}
+/newCode/Entity/PolyExtruded/__index__.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
 }

@@ -114,20 +114,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "clickHandle",
-    "headers": [],
-    "path": "/code/Handle/clickHandle.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/LayerService/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "glbLayer",
     "headers": [
       {
@@ -164,6 +150,20 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/LoadService/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/LayerService/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "clickHandle",
+    "headers": [],
+    "path": "/code/Handle/clickHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -717,9 +717,22 @@ export const searchIndex = [
     "headers": [
       {
         "level": 2,
-        "title": "createSky(radius, widthSegments, heightSegments, skyCenter) ⇒ THREE.Mesh",
-        "slug": "createsky-radius-widthsegments-heightsegments-skycenter-⇒-three-mesh",
-        "children": []
+        "title": "SkyUtils",
+        "slug": "skyutils-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new SkyUtils()",
+            "slug": "new-skyutils",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "SkyUtils.createSky(radius, widthSegments, heightSegments, skyCenter) ⇒ THREE.Mesh",
+            "slug": "skyutils-createsky-radius-widthsegments-heightsegments-skycenter-⇒-three-mesh",
+            "children": []
+          }
+        ]
       }
     ],
     "path": "/code/Viewer/skyUtils.html",
@@ -856,16 +869,16 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "clickHandle",
+    "title": "__index__",
     "headers": [],
-    "path": "/newCode/Handle/clickHandle.html",
+    "path": "/newCode/LayerService/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
-    "title": "__index__",
+    "title": "clickHandle",
     "headers": [],
-    "path": "/newCode/LayerService/__index__.html",
+    "path": "/newCode/Handle/clickHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1435,9 +1448,22 @@ export const searchIndex = [
     "headers": [
       {
         "level": 2,
-        "title": "createSky(radius, widthSegments, heightSegments, skyCenter) ⇒ THREE.Mesh",
-        "slug": "createsky-radius-widthsegments-heightsegments-skycenter-⇒-three-mesh",
-        "children": []
+        "title": "SkyUtils",
+        "slug": "skyutils-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new SkyUtils()",
+            "slug": "new-skyutils",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "SkyUtils.createSky(radius, widthSegments, heightSegments, skyCenter) ⇒ THREE.Mesh",
+            "slug": "skyutils-createsky-radius-widthsegments-heightsegments-skycenter-⇒-three-mesh",
+            "children": []
+          }
+        ]
       }
     ],
     "path": "/newCode/Viewer/skyUtils.html",
