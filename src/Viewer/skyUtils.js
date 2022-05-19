@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-17 18:26:11
+ * @LastEditTime: 2022-05-18 18:23:44
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -70,6 +70,22 @@ class SkyUtils {
     sky.name = this.NAME;
     sky.userData.selectable = false;
     return sky;
+  }
+
+  /**
+   * @description 贴图天空盒 图片旋转顺序为back 270, right 不转 left   旋转180度  front 旋转90度
+   * @param {string} url -  贴图路径
+   * @returns {THREE.Texture}  天空纹理
+   */
+  static createSkyFromTextures(url) {
+    const loader = new THREE.CubeTextureLoader();
+    loader.setPath(url);
+    // six pictures in order of: x, -x, y, -y, z, -z, aka, right, left, top, bottom, front, back
+    // const pictures = ['right.jpg', 'left.jpg', 'top.jpg', 'bottom.jpg', 'front.jpg', 'back.jpg'];  // y轴向上
+    const pictures = ['back.jpg', 'front.jpg', 'left.jpg', 'right.jpg', 'top.jpg', 'bottom.jpg'];
+    return new Promise(resolve => {
+      loader.load(pictures, t => resolve(t));
+    });
   }
 }
 
