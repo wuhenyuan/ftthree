@@ -3,7 +3,7 @@
  * @Autor:zwr
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-19 17:56:45
+ * @LastEditTime: 2022-05-19 18:56:34
 -->
 <html lang="en">
 
@@ -92,7 +92,7 @@
     });
 
 
-    gui.add(params, "type", ['渐变天空', '白天', '黄昏', '阴雨', '清晨']).onChange(function (value) {
+    gui.add(params, "type", ['渐变天空', '白天', '黄昏', '阴雨', '清晨', '球形天空']).onChange(function (value) {
       //切换天空盒类型
       console.log(value);
       const sky = viewer.scene.getObjectByName('skybox');
@@ -129,6 +129,12 @@
           ftthree.SkyUtils.createSkyFromTextures("http://10.0.3.10/ftthree/image/skybox/220/").then(texture => {
             viewer.scene.background = texture;
           });
+          break;
+        case '球形天空':
+          const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(4000,
+            'http://10.0.3.10/ftthree/image/skybox/night.jpg', 0, Math.PI, '#ffffff');
+          skySphereBox.name = 'skybox';
+          viewer.scene.add(skySphereBox);
           break;
         default:
           break;

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-18 18:23:44
+ * @LastEditTime: 2022-05-19 18:57:45
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -86,6 +86,46 @@ class SkyUtils {
     return new Promise(resolve => {
       loader.load(pictures, t => resolve(t));
     });
+  }
+
+  /**
+   * @description 球形贴图天空
+   * @param {number} radius -   半径
+   * @param {string} map -  贴图路径
+   * @param {*} startPolarAngle
+   * @param {*} polarAngle
+   * @param {*} color -  -天空盒颜色
+   * @returns {THREE.Mesh} sky
+   */
+  static createSphereSkyBox(radius, map, startPolarAngle, polarAngle, color) {
+    const l = new THREE.TextureLoader().load(map);
+    l.wrapS = THREE.RepeatWrapping;
+    l.wrapT = THREE.RepeatWrapping;
+    const geometry = new THREE.SphereBufferGeometry(
+      radius,
+      64,
+      64,
+      0,
+      2 * Math.PI,
+      startPolarAngle,
+      polarAngle
+    );
+    const c = {
+      map: { type: 't', value: l },
+      color: { type: 'c', value: new THREE.Color(color) }
+    };
+    const material = new THREE.ShaderMaterial({
+      uniforms: c,
+      vertexShader:
+        'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nvoid main() {\r\n  vUv = uv;\r\n  gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\r\n}\r\n',
+      fragmentShader:
+        'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nuniform sampler2D map;\r\nuniform vec3 color;\r\nvoid main() {\r\n  gl_FragColor = texture2D(map, vUv);\r\n  gl_FragColor.rgb *= color;\r\n}\r\n',
+      side: THREE.BackSide,
+      transparent: false
+    });
+    const skyBox = new THREE.Mesh(geometry, material);
+    skyBox.rotateX(Math.PI / 2);
+    return skyBox;
   }
 }
 

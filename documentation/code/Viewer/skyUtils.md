@@ -50,6 +50,21 @@ title: skyUtils
 | ----- | ------------------- | ----------- |
 | url   | <code>string</code> | 贴图路径    |
 
+### SkyUtils.createSphereSkyBox(radius, map, startPolarAngle, polarAngle, color) ⇒ <code>THREE.Mesh</code>
+
+球形贴图天空
+
+**Kind**: static method of [<code>SkyUtils</code>](#SkyUtils)  
+**Returns**: <code>THREE.Mesh</code> - sky
+
+| Param           | Type                | Description |
+| --------------- | ------------------- | ----------- |
+| radius          | <code>number</code> | 半径        |
+| map             | <code>string</code> | 贴图路径    |
+| startPolarAngle | <code>\*</code>     |             |
+| polarAngle      | <code>\*</code>     |             |
+| color           | <code>\*</code>     | -天空盒颜色 |
+
 ## **运行示例**
 
 <iframe
@@ -65,13 +80,6 @@ title: skyUtils
 ::: details 代码示例
 
 ```html
-<!--
- * @Description:
- * @Autor:zwr
- * @Date: 2021-09-15 16:09:45
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-19 17:56:45
--->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -161,7 +169,7 @@ title: skyUtils
       );
 
       gui
-        .add(params, 'type', ['渐变天空', '白天', '黄昏', '阴雨', '清晨'])
+        .add(params, 'type', ['渐变天空', '白天', '黄昏', '阴雨', '清晨', '球形天空'])
         .onChange(function (value) {
           //切换天空盒类型
           console.log(value);
@@ -207,6 +215,17 @@ title: skyUtils
               ).then(texture => {
                 viewer.scene.background = texture;
               });
+              break;
+            case '球形天空':
+              const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
+                4000,
+                'http://10.0.3.10/ftthree/image/skybox/night.jpg',
+                0,
+                Math.PI,
+                '#ffffff'
+              );
+              skySphereBox.name = 'skybox';
+              viewer.scene.add(skySphereBox);
               break;
             default:
               break;
