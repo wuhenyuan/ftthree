@@ -87,9 +87,7 @@ glb 模型图层
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [0, 0],
-        height: 400,
-        pitch: 0,
-        bearing: 0.5
+        height: 400
       });
       window.viewer = viewer;
       const glbLayer = new ftthree.GlbLayer();

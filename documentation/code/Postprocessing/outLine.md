@@ -129,8 +129,7 @@ title: outLine
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [-432.2158948074132, -3636.962874656804],
-        height: 2696.66269005516,
-        up: 'z'
+        height: 2696.66269005516
       });
       window.viewer = viewer;
 

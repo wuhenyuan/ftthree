@@ -65,7 +65,7 @@ title: reflector
       content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"
     />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>环境反射- y轴向上</title>
+    <title>环境反射</title>
     <style>
       * {
         margin: 0;
@@ -98,8 +98,7 @@ title: reflector
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [-432.2158948074132, -3636.962874656804],
-        height: 2696.66269005516,
-        up: 'y'
+        height: 2696.66269005516
       });
       window.viewer = viewer;
 

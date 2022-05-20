@@ -14,6 +14,7 @@ title: skyUtils
   - [new SkyUtils()](#new_SkyUtils_new)
   - [.createSky(radius, widthSegments, heightSegments, skyCenter)](#SkyUtils.createSky) ⇒ <code>THREE.Mesh</code>
   - [.createSkyFromTextures(url)](#SkyUtils.createSkyFromTextures) ⇒ <code>THREE.Texture</code>
+  - [.createSphereSkyBox(radius, map, startPolarAngle, polarAngle, color)](#SkyUtils.createSphereSkyBox) ⇒ <code>THREE.Mesh</code>
 
 <a name="new_SkyUtils_new"></a>
 
@@ -41,7 +42,7 @@ title: skyUtils
 
 ### SkyUtils.createSkyFromTextures(url) ⇒ <code>THREE.Texture</code>
 
-贴图天空盒 图片旋转顺序为 back 270, right 不转 left 旋转 180 度 front 旋转 90 度
+贴图天空盒
 
 **Kind**: static method of [<code>SkyUtils</code>](#SkyUtils)  
 **Returns**: <code>THREE.Texture</code> - 天空纹理
@@ -49,6 +50,8 @@ title: skyUtils
 | Param | Type                | Description |
 | ----- | ------------------- | ----------- |
 | url   | <code>string</code> | 贴图路径    |
+
+<a name="SkyUtils.createSphereSkyBox"></a>
 
 ### SkyUtils.createSphereSkyBox(radius, map, startPolarAngle, polarAngle, color) ⇒ <code>THREE.Mesh</code>
 
@@ -121,15 +124,14 @@ title: skyUtils
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [-726.1878317097083, -149.3581844695271],
-        height: 236.304426254634,
-        up: 'z'
+        height: 236.304426254634
       });
       window.viewer = viewer;
 
       viewer.camera.near = 1;
       viewer.camera.far = 50000;
 
-      viewer.cameraControl.maxDistance = 800;
+      viewer.cameraControl.maxDistance = 500;
 
       viewer.scene.background = new ftthree.Color(0xffffff); // 场景背景
 
@@ -141,7 +143,7 @@ title: skyUtils
       const spotLight = new ftthree.SpotLight(0xffffff);
       spotLight.angle = Math.PI / 16;
       spotLight.penumbra = 0.5;
-      spotLight.position.set(0, 8000, 1000);
+      spotLight.position.set(0, 200, 1000);
       viewer.scene.add(spotLight);
 
       // 加载测试模型
@@ -161,7 +163,6 @@ title: skyUtils
       };
 
       // 顺时针顺序，顺序为back 270, right 不转 left   旋转180度  front 旋转90度
-      viewer.scene.fog = new ftthree.Fog(0xd7cbb1, 600, 2000); // 场景雾化
       ftthree.SkyUtils.createSkyFromTextures('http://10.0.3.10/ftthree/image/skybox/217/').then(
         texture => {
           viewer.scene.background = texture;
@@ -169,7 +170,7 @@ title: skyUtils
       );
 
       gui
-        .add(params, 'type', ['渐变天空', '白天', '黄昏', '阴雨', '清晨', '球形天空'])
+        .add(params, 'type', ['渐变天空', '蓝天', '白天', '黄昏', '阴雨', '清晨', '球形天空'])
         .onChange(function (value) {
           //切换天空盒类型
           console.log(value);
@@ -183,9 +184,14 @@ title: skyUtils
               sky.name = 'skybox';
               viewer.scene.add(sky);
               break;
+            case '蓝天':
+              ftthree.SkyUtils.createSkyFromTextures(
+                'http://10.0.3.10/ftthree/image/skybox/day/'
+              ).then(texture => {
+                viewer.scene.background = texture;
+              });
+              break;
             case '白天':
-              // 顺时针顺序，顺序为back 270, right 不转 left   旋转180度  front 旋转90度
-              viewer.scene.fog = new ftthree.Fog(0xd7cbb1, 600, 2000); // 场景雾化
               ftthree.SkyUtils.createSkyFromTextures(
                 'http://10.0.3.10/ftthree/image/skybox/217/'
               ).then(texture => {
@@ -193,7 +199,6 @@ title: skyUtils
               });
               break;
             case '清晨':
-              viewer.scene.fog = new ftthree.Fog(0x5f5e6e, 600, 2000); // 场景雾化
               ftthree.SkyUtils.createSkyFromTextures(
                 'http://10.0.3.10/ftthree/image/skybox/218/'
               ).then(texture => {
@@ -201,7 +206,6 @@ title: skyUtils
               });
               break;
             case '黄昏':
-              viewer.scene.fog = new ftthree.Fog(0x6d6c7a, 600, 2000); // 场景雾化
               ftthree.SkyUtils.createSkyFromTextures(
                 'http://10.0.3.10/ftthree/image/skybox/219/'
               ).then(texture => {
@@ -209,7 +213,6 @@ title: skyUtils
               });
               break;
             case '阴雨':
-              viewer.scene.fog = new ftthree.Fog(0x908c81, 200, 2000); // 场景雾化
               ftthree.SkyUtils.createSkyFromTextures(
                 'http://10.0.3.10/ftthree/image/skybox/220/'
               ).then(texture => {
@@ -218,7 +221,7 @@ title: skyUtils
               break;
             case '球形天空':
               const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
-                4000,
+                1000,
                 'http://10.0.3.10/ftthree/image/skybox/night.jpg',
                 0,
                 Math.PI,

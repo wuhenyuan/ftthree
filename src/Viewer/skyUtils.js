@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-19 18:57:45
+ * @LastEditTime: 2022-05-20 11:33:01
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -39,7 +39,7 @@ class SkyUtils {
     varying vec3 vWorldPosition;
     void main() {
       vec3 position = vec3(vWorldPosition.x - skyCenter.x, vWorldPosition.y - skyCenter.y, vWorldPosition.z - skyCenter.z);
-      float h = normalize( position + offset ).z;
+      float h = normalize( position + offset ).y;
       vec3 color;
       if (h > 0.0) {
         color = mix( skylineColor, topColor, max( pow( max( h, 0.0 ), exponent ), 0.0 ) );
@@ -73,7 +73,7 @@ class SkyUtils {
   }
 
   /**
-   * @description 贴图天空盒 图片旋转顺序为back 270, right 不转 left   旋转180度  front 旋转90度
+   * @description 贴图天空盒
    * @param {string} url -  贴图路径
    * @returns {THREE.Texture}  天空纹理
    */
@@ -81,8 +81,9 @@ class SkyUtils {
     const loader = new THREE.CubeTextureLoader();
     loader.setPath(url);
     // six pictures in order of: x, -x, y, -y, z, -z, aka, right, left, top, bottom, front, back
-    // const pictures = ['right.jpg', 'left.jpg', 'top.jpg', 'bottom.jpg', 'front.jpg', 'back.jpg'];  // y轴向上
-    const pictures = ['back.jpg', 'front.jpg', 'left.jpg', 'right.jpg', 'top.jpg', 'bottom.jpg'];
+    const pictures = ['right.jpg', 'left.jpg', 'top.jpg', 'bottom.jpg', 'front.jpg', 'back.jpg']; // y轴向上
+    // 顺时针顺序，顺序为back 270, right 不转 left   旋转180度  front 旋转90度 , z轴向上
+    // const pictures = ['back.jpg', 'front.jpg', 'left.jpg', 'right.jpg', 'top.jpg', 'bottom.jpg'];
     return new Promise(resolve => {
       loader.load(pictures, t => resolve(t));
     });
@@ -124,7 +125,7 @@ class SkyUtils {
       transparent: false
     });
     const skyBox = new THREE.Mesh(geometry, material);
-    skyBox.rotateX(Math.PI / 2);
+    // skyBox.rotateX(Math.PI / 2);
     return skyBox;
   }
 }
