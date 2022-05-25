@@ -1,3 +1,12 @@
+<!--
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2021-10-22 15:37:43
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-05-23 17:54:48
+ * @FilePath: \ftthree\README.md
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
+
 # ftthree
 
 three 132 版本 扩展 api
@@ -12,10 +21,17 @@ three 132 版本 扩展 api
 - ftthree.LayerService 地图瓦片类
 - ftthree.Pop 弹窗类
 - ftthree.Entity 几何要素类
+- ftthree.LoadService 加载模型类
+
+#### 更新文档
+
+yarn run jsdocs2md
+
+更新后会在 newcode 文件夹下生成最新的文档，再替换到 code 文件夹下的对应目录
 
 #### 生成文档
 
-yarn run docs
+yarn run docs:dev
 
 #### 打包构建
 

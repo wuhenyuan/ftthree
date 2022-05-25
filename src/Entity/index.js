@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2021-09-01 15:58:02
- * @LastEditors: cy
- * @LastEditTime: 2021-09-22 14:55:58
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-05-23 17:25:21
  * @LastEditors: cy
  * @LastEditTime: 2021-09-17 17:36:19
  */
@@ -19,4 +19,5 @@ export * from './Line';
 export * from './Point';
 export * from './Plane';
 export * from './PolyExtruded';
+export * from './Polygon';
 export { Entity, ElectricShield };
