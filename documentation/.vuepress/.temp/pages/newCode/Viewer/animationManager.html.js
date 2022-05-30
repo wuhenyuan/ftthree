@@ -47,8 +47,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 0.8,
-    "words": 241
+    "minutes": 0.81,
+    "words": 242
   },
   "filePathRelative": "newCode/Viewer/animationManager.md"
 }

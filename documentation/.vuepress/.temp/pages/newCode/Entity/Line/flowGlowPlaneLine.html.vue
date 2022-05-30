@@ -19,5 +19,5 @@
 </tbody>
 </table>
 <p><strong>Example</strong></p>
-<div class="language-javascript ext-js line-numbers-mode"><pre v-pre class="language-javascript"><code>FlowGlowPlaneLine({canvas,lineWidth, color, isClose, path, duration})
+<div class="language-javascript ext-js line-numbers-mode"><pre v-pre class="language-javascript"><code>FlowGlowPlaneLine({ canvas, lineWidth, color, isClose, path, duration });
 </code></pre><div class="line-numbers" aria-hidden="true"><span class="line-number">1</span><br></div></div></template>

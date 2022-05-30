@@ -77,8 +77,13 @@ export const data = {
     }
   ],
   "readingTime": {
+<<<<<<< Updated upstream
     "minutes": 1.08,
     "words": 324
+=======
+    "minutes": 0.8,
+    "words": 240
+>>>>>>> Stashed changes
   },
   "filePathRelative": "newCode/Viewer/viewer.md"
 }

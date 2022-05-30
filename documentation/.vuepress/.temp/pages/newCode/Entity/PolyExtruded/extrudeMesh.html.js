@@ -24,7 +24,7 @@ export const data = {
   ],
   "readingTime": {
     "minutes": 0.19,
-    "words": 58
+    "words": 57
   },
   "filePathRelative": "newCode/Entity/PolyExtruded/extrudeMesh.md"
 }

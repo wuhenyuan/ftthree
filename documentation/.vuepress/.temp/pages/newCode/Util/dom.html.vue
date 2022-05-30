@@ -43,7 +43,7 @@ Learned a lot from Leaflet.DomUtil</p>
 </table>
 <p><a name="isHTML"></a></p>
 <h2 id="ishtml-str-⇒-str" tabindex="-1"><a class="header-anchor" href="#ishtml-str-⇒-str" aria-hidden="true">#</a> isHTML(str) ⇒ <code>str</code></h2>
-<p>判断是否为html字符串</p>
+<p>判断是否为 html 字符串</p>
 <p><strong>Kind</strong>: global function<br>
 <strong>Returns</strong>: <code>str</code> - 返回正则后的字符串</p>
 <table>

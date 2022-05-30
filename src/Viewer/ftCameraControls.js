@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2022-04-19 15:22:31
  * @LastEditors: cy
- * @LastEditTime: 2022-05-10 16:39:46
+ * @LastEditTime: 2022-05-10 17:52:41
  */
 
 import * as THREE from 'three';
@@ -22,7 +22,7 @@ class FTCameraControls {
   constructor(camera, canvas) {
     /**
      * @description three.js原生相机控制  此控制器任何原生属性 都可由FTCameraControl修改(不可读，读可通过Controls读取)
-     * @type {OrbitControls}
+     * @type {THREE.OrbitControls}
      */
     this.controls = new OrbitControls(camera, canvas);
     this.controls.mouseButtons = {
@@ -108,7 +108,7 @@ class FTCameraControls {
   /**
    * *
    *
-   * @description 相机刷新，应在render函数中调用
+   * @description 获取摄像机位置点和目标点
    * @returns {Array} 返回摄像机位置点和目标点
    */
 

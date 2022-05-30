@@ -30,7 +30,7 @@ export const data = {
   ],
   "readingTime": {
     "minutes": 0.85,
-    "words": 255
+    "words": 256
   },
   "filePathRelative": "newCode/Entity/PolyExtruded/gridHeatmap.md"
 }
