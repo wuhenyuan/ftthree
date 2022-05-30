@@ -2,91 +2,100 @@
  * @Description:
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-20 16:30:38
+ * @LastEditors: cy
+ * @LastEditTime: 2022-05-30 16:46:28
 -->
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>相机控制器</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>相机控制器</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-    }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
 
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-    }
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
 
-    #three-container {
-      width: 100%;
-      height: 100%;
-      position: absolute;
-      left: 0;
-      top: 0;
-    }
+      .box1 {
+        position: absolute;
+        top: 30px;
+        left: 30px;
+      }
 
-    .box1 {
-      position: absolute;
-      top: 30px;
-      left: 30px;
-    }
+      .box2 {
+        position: absolute;
+        top: 60px;
+        left: 30px;
+      }
+    </style>
+  </head>
 
-    .box2 {
-      position: absolute;
-      top: 60px;
-      left: 30px;
-    }
+  <body>
+    <div id="three-container"></div>
+    <button class="box1" onclick="gotobox1()">BOX1</button>
+    <button class="box2" onclick="gotobox2()">BOX2</button>
+    <script src="../lib/ftthree.js"></script>
+    <script>
+      let container = document.getElementById('three-container');
+      let viewer = new ftthree.Viewer(container, {
+        center: [0, 0],
+        height: 40
+      });
+      window.viewer = viewer;
+      const axesHelper = new ftthree.AxesHelper(5000);
+      viewer.scene.add(axesHelper);
+      const geometry = new ftthree.BoxGeometry(2, 2, 2);
+      const material = new ftthree.MeshBasicMaterial({
+        color: 0xff0000
+      });
+      const cube = new ftthree.Mesh(geometry, material);
+      cube.position.set(0, 0, 2);
+      viewer.scene.add(cube);
+      const geometry1 = new ftthree.BoxGeometry(2, 2, 2);
+      const cube1 = new ftthree.Mesh(geometry, material);
+      cube1.position.set(10, 2, 10);
+      viewer.scene.add(cube1);
+      const planegeometry = new ftthree.PlaneGeometry(100, 100);
+      planegeometry.rotateX(Math.PI / 2);
+      const planematerial = new ftthree.MeshBasicMaterial({
+        color: 0xffffff,
+        side: ftthree.DoubleSide
+      });
 
-  </style>
-</head>
+      const plane = new ftthree.Mesh(planegeometry, planematerial);
+      console.log(plane);
+      viewer.scene.add(plane);
 
-<body>
-  <div id="three-container"></div>
-  <button class="box1" onclick="gotobox1()">BOX1</button>
-  <button class="box2" onclick="gotobox2()">BOX2</button>
-  <script src="../lib/ftthree.js"></script>
-  <script>
-    let container = document.getElementById('three-container');
-    let viewer = new ftthree.Viewer(container, {
-      center: [0, 0],
-      height: 40
-    });
-    window.viewer = viewer;
-    const geometry = new ftthree.BoxGeometry(2, 2, 2);
-    const material = new ftthree.MeshBasicMaterial({
-      color: 0xff0000
-    });
-    const cube = new ftthree.Mesh(geometry, material);
-    cube.position.set(0, 0, 2);
-    viewer.scene.add(cube);
-    const geometry1 = new ftthree.BoxGeometry(2, 2, 2);
-    const cube1 = new ftthree.Mesh(geometry, material);
-    cube1.position.set(10, 10, 2);
-    viewer.scene.add(cube1);
-    const planegeometry = new ftthree.PlaneGeometry(100, 100);
-    const planematerial = new ftthree.MeshBasicMaterial({
-      color: 0xffffff,
-      side: ftthree.DoubleSide
-    });
-    const plane = new ftthree.Mesh(planegeometry, planematerial);
-    viewer.scene.add(plane);
+      function gotobox1() {
+        viewer.cameraControl.setLookAt(
+          3.1469509736967964,
+          10.999528561174271,
+          29.49283386055447,
+          13.97055441289718,
+          -3.5418359424741936,
+          -1.725883713409836,
+          1
+        );
+      }
 
-    function gotobox1() {
-      viewer.cameraControl.setLookAt(5, 24, 10, 12, 6, 0.4, 1);
-    }
-
-    function gotobox2() {
-      viewer.cameraControl.setLookAt(-11, 13, 10, 3, 1, 0.5, 1);
-    }
-
-  </script>
-</body>
-
+      function gotobox2() {
+        viewer.cameraControl.setLookAt(-3, 6, 14, 4, -3, -6, 1);
+      }
+    </script>
+  </body>
 </html>

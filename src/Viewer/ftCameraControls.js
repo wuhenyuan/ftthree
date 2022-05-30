@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2022-04-19 15:22:31
  * @LastEditors: cy
- * @LastEditTime: 2022-05-10 17:52:41
+ * @LastEditTime: 2022-05-30 15:17:42
  */
 
 import * as THREE from 'three';
@@ -69,7 +69,7 @@ class FTCameraControls {
     const position = new THREE.Vector3(px, py, pz);
     const target = new THREE.Vector3(tx, ty, tz);
 
-    const matrix = new THREE.Matrix4().lookAt(position, target, new THREE.Vector3(0, 0, 1));
+    const matrix = new THREE.Matrix4().lookAt(position, target, new THREE.Vector3(0, 1, 0));
     const quaternion = new THREE.Quaternion().setFromRotationMatrix(matrix);
     new TWEEN.Tween({
       x: camerapositon.x,
