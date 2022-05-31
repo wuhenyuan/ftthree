@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-// import CameraControls from 'camera-controls';
 
 import TWEEN from '@tweenjs/tween.js';
 import FTCameraControls from './ftCameraControls';
@@ -8,6 +7,7 @@ import ClickHandle from '../Handle/clickHandle';
 
 import AnimationManager from './animationManager';
 import Composer from '../Postprocessing/composer';
+import LoadConfig from './loadConfig';
 
 /**
  * @description  初始化场景
@@ -39,13 +39,6 @@ class Viewer {
      * @type {THREE.Scene}
      */
     this.scene = new THREE.Scene();
-    /**
-     * @description 基础灯光
-     * @type {THREE.AmbientLight}
-     */
-    this.ambientLight = new THREE.AmbientLight(0xffffff); // soft white light
-    this.ambientLight.intensity = 1;
-    this.scene.add(this.ambientLight);
 
     /**
      * @description 透视相机
@@ -57,25 +50,15 @@ class Viewer {
       5,
       13000
     );
-    // if (opts.up === 'z') {
-    //   this.camera.up.set(0, 0, 1);
-    //   THREE.Object3D.DefaultUp.set(0, 0, 1);
-    // }
-    this.camera.position.set(opts.center[0], opts.center[1], opts.height);
-    this.scene.add(this.camera);
 
+    this.scene.add(this.camera);
     /**
      * @description 相机控制器
      * @type {FTCameraControl}
      */
 
     this.cameraControl = new FTCameraControls(this.camera, this.canvas);
-    this.cameraControl.minPolarAngle = 0;
-    this.cameraControl.maxPolarAngle = (Math.PI / 180) * 85;
-    this.cameraControl.minDistance = 1;
-    this.cameraControl.maxDistance = 10000;
     // this.cameraControl.rotateTo(opts.pitch, opts.bearing, true);
-
     /**
      * @description 渲染器
      * @type {THREE.WebGLRenderer}
@@ -125,6 +108,26 @@ class Viewer {
     // 注册entity的click事件
     ClickHandle.initClickEvent(this);
 
+    if (opts.config) {
+      this.isLoadConfig = true;
+      this.sceneConfig = new LoadConfig(this, opts.config);
+    } else {
+      this.camera.position.set(opts.center[0], opts.center[1], opts.height);
+
+      this.cameraControl.minPolarAngle = 0;
+      this.cameraControl.maxPolarAngle = (Math.PI / 180) * 85;
+      this.cameraControl.minDistance = 1;
+      this.cameraControl.maxDistance = 10000;
+
+      /**
+       * @description 基础灯光
+       * @type {THREE.AmbientLight}
+       */
+      this.ambientLight = new THREE.AmbientLight(0xffffff); // soft white light
+      this.ambientLight.intensity = 1;
+      this.scene.add(this.ambientLight);
+    }
+
     // const clock = new THREE.Clock();
     window.addEventListener('resize', () => {
       this.resize();
@@ -145,6 +148,7 @@ class Viewer {
       window.requestAnimationFrame(animate);
     };
     animate();
+    if (opts.renderCallBack instanceof Function) this.opts.renderCallBack();
   }
 
   addEntity(entity) {

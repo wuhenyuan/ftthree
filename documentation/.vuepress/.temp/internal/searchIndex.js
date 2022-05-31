@@ -161,6 +161,41 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "circleSweepPass",
+    "headers": [],
+    "path": "/code/Renderer/circleSweepPass.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "css3dRenderer",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FTCSS3DRenderer",
+        "slug": "ftcss3drenderer",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FTCSS3DRenderer(option)",
+            "slug": "new-ftcss3drenderer-option",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Renderer/css3dRenderer.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Renderer/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "composer",
     "headers": [
       {
@@ -318,41 +353,6 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Postprocessing/unrealBloom.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "circleSweepPass",
-    "headers": [],
-    "path": "/code/Renderer/circleSweepPass.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "css3dRenderer",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FTCSS3DRenderer",
-        "slug": "ftcss3drenderer",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FTCSS3DRenderer(option)",
-            "slug": "new-ftcss3drenderer-option",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Renderer/css3dRenderer.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Renderer/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1054,6 +1054,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Polygon/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "extrudeMesh",
     "headers": [
       {
@@ -1105,13 +1112,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/PolyExtruded/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Polygon/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

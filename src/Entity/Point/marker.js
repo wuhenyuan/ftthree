@@ -1,8 +1,8 @@
 /*
  * @Author: oyzy
  * @Date: 2021-09-01 16:01:27
- * @LastEditTime: 2021-10-18 16:19:41
- * @LastEditors: oyzy
+ * @LastEditTime: 2022-05-26 11:31:58
+ * @LastEditors: xjh
  * @Description:
  * @FilePath: \ftthree\src\Entity\Point\marker.js
  */
@@ -40,13 +40,19 @@ class Marker extends Entity {
   add() {
     this.entities.push(this.createMarker());
     this.viewer.scene.add(this.entities[0]);
-    this.viewer.cameraControl.addEventListener('update', this.controlUpdateListener.bind(this));
+    this.viewer.cameraControl.controls.addEventListener(
+      'update',
+      this.controlUpdateListener.bind(this)
+    );
   }
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
     this.viewer.scene.remove(this.entities[0]);
-    this.viewer.cameraControl.removeEventListener('update', this.controlUpdateListener.bind(this));
+    this.viewer.cameraControl.controls.removeEventListener(
+      'update',
+      this.controlUpdateListener.bind(this)
+    );
   }
 
   getDefaultImg() {
@@ -80,11 +86,13 @@ class Marker extends Entity {
   }
 
   cameraUpdateScale() {
-    this.viewer.cameraControl.addEventListener('update', this.controlUpdateListener);
+    this.viewer.cameraControl.controls.addEventListener('update', this.controlUpdateListener);
   }
 
   controlUpdateListener(cameraControl) {
-    const distance = cameraControl.target.getPosition().distanceTo(this.entities[0].position);
+    const distance = cameraControl.controls.target
+      .getPosition()
+      .distanceTo(this.entities[0].position);
     const vision = distance / 10;
     this.entities[0].scale.set(this.scale.x * vision, this.scale.y * vision, this.scale.z * vision);
   }
