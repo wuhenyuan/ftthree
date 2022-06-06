@@ -3,13 +3,12 @@
  * @Autor: xjh
  * @Date: 2021-06-10 11:50:24
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-27 16:10:43
+ * @LastEditTime: 2022-06-06 19:48:44
  */
 import * as THREE from 'three';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
 // import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
-import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 
@@ -26,11 +25,11 @@ function createUnrealBloomPass(canvas, options) {
     0.69
   );
   const params = options || {
-    bloomThreshold: 0.69,
+    // bloomThreshold: 0.69,
     bloomStrength: 1.13, // 辉光强度
     bloomRadius: 0
   };
-  bloomPass.threshold = params.bloomThreshold;
+  // bloomPass.threshold = params.bloomThreshold;
   bloomPass.strength = params.bloomStrength;
   bloomPass.radius = params.bloomRadius;
   bloomPass.basic = new THREE.MeshBasicMaterial({ color: 0x29ebe2 });
@@ -95,16 +94,6 @@ function createShaderPass(bloomComposer) {
 // }
 
 /**
- * @param renderer
- * @param canvas
- */
-function createSmaaPass(renderer, canvas) {
-  const pixelRatio = renderer.getPixelRatio();
-  const smaaPass = new SMAAPass(canvas.clientWidth * pixelRatio, canvas.clientHeight * pixelRatio);
-  return smaaPass;
-}
-
-/**
  * @description 存储当前网格对象材质
  * @param bloomLayer
  * @param materials
@@ -149,16 +138,25 @@ function createBloomPass(sceneObj, options) {
   bloomComposer.addPass(renderPass);
   bloomComposer.addPass(bloomPass);
   const shaderPass = createShaderPass(bloomComposer);
-  const smaaPass = createSmaaPass(renderer, canvas);
-  return { bloomComposer, bloomPass, shaderPass, smaaPass };
+  return { bloomComposer, bloomPass, shaderPass };
+}
+
+/**
+ * @description 创建图层，用于区分发光物体
+ * @param num
+ */
+function createLayer(num) {
+  const layer = new THREE.Layers();
+  layer.set(num);
+  return layer;
 }
 
 export {
-  createUnrealBloomPass,
-  createShaderPass,
-  // createFxaaPass,
+  // createUnrealBloomPass,
+  // createShaderPass,
   // createSmaaPass,
   darkenNonBloomed,
   restoreMaterial,
-  createBloomPass
+  createBloomPass,
+  createLayer
 };

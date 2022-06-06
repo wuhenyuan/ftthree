@@ -49,11 +49,17 @@ export const data = {
       "title": "createBloomPass(sceneObj, options)",
       "slug": "createbloompass-sceneobj-options",
       "children": []
+    },
+    {
+      "level": 2,
+      "title": "createLayer(num)",
+      "slug": "createlayer-num",
+      "children": []
     }
   ],
   "readingTime": {
-    "minutes": 0.86,
-    "words": 258
+    "minutes": 1.02,
+    "words": 305
   },
   "filePathRelative": "newCode/Postprocessing/unrealBloom.md"
 }

@@ -18,6 +18,9 @@
 <dt><a href="#createBloomPass">createBloomPass(sceneObj, options)</a></dt>
 <dd><p>创建后处理辉光通道</p>
 </dd>
+<dt><a href="#createLayer">createLayer(num)</a></dt>
+<dd><p>创建图层，用于区分发光物体</p>
+</dd>
 </dl>
 <p><a name="createUnrealBloomPass"></a></p>
 <h2 id="createunrealbloompass-canvas-options" tabindex="-1"><a class="header-anchor" href="#createunrealbloompass-canvas-options" aria-hidden="true">#</a> createUnrealBloomPass(canvas, options)</h2>
@@ -123,6 +126,22 @@
 </tr>
 <tr>
 <td>options</td>
+</tr>
+</tbody>
+</table>
+<p><a name="createLayer"></a></p>
+<h2 id="createlayer-num" tabindex="-1"><a class="header-anchor" href="#createlayer-num" aria-hidden="true">#</a> createLayer(num)</h2>
+<p>创建图层，用于区分发光物体</p>
+<p><strong>Kind</strong>: global function</p>
+<table>
+<thead>
+<tr>
+<th>Param</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>num</td>
 </tr>
 </tbody>
 </table>

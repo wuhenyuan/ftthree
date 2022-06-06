@@ -65,7 +65,7 @@
 <tr>
 <td>opts.saoEnabled-</td>
 <td><code>boolean</code></td>
-<td>是否开sao</td>
+<td>是否开 sao</td>
 </tr>
 <tr>
 <td>opts.smaaEnabled</td>
@@ -119,7 +119,7 @@
 </table>
 <p><a name="Composer+enableSmaaPass"></a></p>
 <h3 id="composer-enablesmaapass-enable" tabindex="-1"><a class="header-anchor" href="#composer-enablesmaapass-enable" aria-hidden="true">#</a> composer.enableSmaaPass(enable)</h3>
-<p>是否开启smaa抗锯齿</p>
+<p>是否开启 smaa 抗锯齿</p>
 <p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
 <table>
 <thead>
@@ -155,7 +155,7 @@
 </table>
 <p><a name="Composer+enableSaoPass"></a></p>
 <h3 id="composer-enablesaopass-enable" tabindex="-1"><a class="header-anchor" href="#composer-enablesaopass-enable" aria-hidden="true">#</a> composer.enableSaoPass(enable)</h3>
-<p>sao开关</p>
+<p>sao 开关</p>
 <p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
 <table>
 <thead>

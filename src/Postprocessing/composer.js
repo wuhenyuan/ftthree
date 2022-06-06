@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-06 11:36:17
+ * @LastEditTime: 2022-06-06 16:05:55
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -17,6 +17,7 @@ import { SAOPass } from 'three/examples/jsm/postprocessing/SAOPass';
 import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass';
 import { SSRPass } from 'three/examples/jsm/postprocessing/SSRPass';
 import { ReflectorForSSRPass } from 'three/examples/jsm/objects/ReflectorForSSRPass';
+import { createBloomPass } from './unrealBloom';
 
 /**
  * @description 后期处理效果合成器
@@ -39,10 +40,10 @@ class Composer {
   constructor(sceneObj, opts) {
     const {
       outlineEnabled, // 是否开启外轮廓高亮
-      // bloomRadius, // 泛光半径
-      // bloomStrength, // 泛光强度
+      bloomRadius, // 泛光半径
+      bloomStrength, // 泛光强度
       // dofEnabled, // 景深
-      // unrealBloomEnabled, // 是否开启泛光
+      unrealBloomEnabled, // 是否开启泛光
       saoEnabled,
       smaaEnabled, // 是否开启抗锯齿
       // ssaoEnabled, // 环境光遮蔽
@@ -52,11 +53,12 @@ class Composer {
       // gammaEnabled,
       enabled
     } = opts;
+    this.sceneObj = sceneObj;
     Object.assign(this, sceneObj);
     this.composerEnabled = enabled || false;
     this.composer = null;
     this.renderPass = null;
-    this.effectFxaaPass = null;
+    this.effectSmaaPass = null;
     this.saoPass = null;
     this.ssaoPass = null;
     this.ssaoPass = null;
@@ -66,6 +68,7 @@ class Composer {
     this.dofPass = null;
     this.ssrPass = null;
     this.GammaCorrect = null;
+    this.bloomComposer = null;
     if (this.composerEnabled) {
       this.enableComposer(true);
       this.enableRenderPass(true);
@@ -73,7 +76,7 @@ class Composer {
       this.enableSaoPass(saoEnabled);
       // this.enableSsaoPass(ssaoEnabled);
       this.enableOutlinePass(outlineEnabled);
-      // this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength });
+      this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength });
       this.enableSsrPass(ssrEnabled);
       if (ssrEnabled) {
         this.ssrPass.thickness = ssrThickness;
@@ -126,10 +129,10 @@ class Composer {
       smaaPass.setSize(this.width, this.height);
       smaaPass.renderToScreen = true;
       this.composer.addPass(smaaPass);
-      this.effectFxaaPass = smaaPass;
+      this.effectSmaaPass = smaaPass;
     }
-    if (this.effectFxaaPass) {
-      this.effectFxaaPass.enabled = enable;
+    if (this.effectSmaaPass) {
+      this.effectSmaaPass.enabled = enable;
     }
   }
 
@@ -236,6 +239,27 @@ class Composer {
     }
     if (this.ssrPass) {
       this.ssrPass.enabled = enable;
+    }
+  }
+
+  /**
+   *
+   * @description
+   * @param {*} param
+   * @param {boolean} param.unrealBloomEnabled -是否开启单个泛光
+   * @param {number} param.bloomRadius -是否开启单个泛光
+   */
+  enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength }) {
+    const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this.sceneObj, {
+      unrealBloomEnabled,
+      bloomRadius,
+      bloomStrength
+    });
+    this.composer.addPass(shaderPass);
+    this.unrealBloomPass = bloomPass;
+    this.bloomComposer = bloomComposer;
+    if (this.unrealBloomPass) {
+      this.unrealBloomPass.enabled = unrealBloomEnabled;
     }
   }
 }

@@ -8,6 +8,7 @@ import ClickHandle from '../Handle/clickHandle';
 import AnimationManager from './animationManager';
 import Composer from '../Postprocessing/composer';
 import LoadConfig from './loadConfig';
+import { darkenNonBloomed, restoreMaterial, createLayer } from '../Postprocessing/unrealBloom';
 
 /**
  * @description  初始化场景
@@ -123,7 +124,11 @@ class Viewer {
      */
     this.composerEnabled = this.composer.composerEnabled;
 
+    this.materials = {};
+    this.bloomEnabled = this.composer.unrealBloomPass.enabled;
     this.finalcomposer = this.composer.composer;
+    this.bloomComposer = this.composer.bloomComposer;
+    this.bloomLayer = createLayer(1);
 
     // 注册entity的click事件
     ClickHandle.initClickEvent(this);
@@ -161,6 +166,7 @@ class Viewer {
         this.renderer.render(this.scene, this.camera);
       } else {
         this.finalcomposer.render();
+        if (this.bloomEnabled) this.readyToBloom();
       }
     };
     const animate = () => {
@@ -204,6 +210,13 @@ class Viewer {
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.composer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+  }
+
+  readyToBloom() {
+    this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
+    this.bloomComposer.render();
+    // scene.traverse(restoreMaterial(this.materials));
+    this.scene.traverse(restoreMaterial(this.materials));
   }
 }
 

@@ -85,26 +85,32 @@ title: ocean
 
       viewer.scene.background = new ftthree.Color(0xffffff); // 场景背景
 
-      // 顺时针顺序，顺序为back 270, right 不转 left   旋转180度  front 旋转90度
       ftthree.SkyUtils.createSkyFromTextures('http://10.0.3.10/ftthree/image/skybox/day/').then(
         texture => {
           viewer.scene.background = texture;
         }
       );
       const geometry = new ftthree.PlaneGeometry(4000, 4000);
-      const ocean = new ftthree.Ocean({
+      const ocean = new ftthree.Ocean(viewer, {
         texture: 1024, //反射分辨率
         alpha: 1, //透明度
         sunColor: 0xfffbf5, //太阳光颜色
         waterColor: 0x2294ff, //水面颜色
         distortionScale: 2, //波浪深度
         size: 1, //波浪密度
-        encoding: true, //是否开启RGB模式（如开启gamma，则需true。否则flase。开启后期通道需设置为false）
+        encoding: true, //是否开启RGB模式（如开启gamma，则需true。否则false。开启后期通道需设置为false）
         highly: -3.848, //水面高度
-        flowing: 1, //水流方向及速度
-        geometry
+        flowing: 1 //水流方向及速度
       });
-      viewer.addEntity(ocean);
+      console.log(ocean.material);
+      const mesh = new ftthree.Mesh(geometry, ocean.material);
+      mesh.rotation.x = -Math.PI / 2;
+      viewer.scene.add(mesh);
+      const geometry1 = new ftthree.PlaneGeometry(4000, 4000);
+      const mesh1 = new ftthree.Mesh(geometry1, ocean.material);
+      mesh1.rotation.x = -Math.PI / 2;
+      mesh1.position.set(4000, 200, 0);
+      viewer.scene.add(mesh1);
     </script>
   </body>
 </html>
