@@ -3,7 +3,7 @@
  * @Autor:zwr
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-20 16:20:37
+ * @LastEditTime: 2022-06-02 19:00:48
 -->
 <html lang="en">
 
@@ -45,10 +45,24 @@
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
       center: [-432.2158948074132, -3636.962874656804],
-      height: 2696.66269005516
+      height: 2696.66269005516,
+      composer: {
+        enabled: true, // 是否开启后处理
+        outlineEnabled: true, // 是否开启外轮廓高亮
+        bloomRadius: 0, // 泛光半径
+        bloomStrength: 0, // 泛光强度
+        dofEnabled: false, // 景深
+        unrealBloomEnabled: false, // 是否开启泛光
+        saoEnabled: false,
+        smaaEnabled: false, // 是否开启抗锯齿
+        ssaoEnabled: false, // 环境光遮蔽
+        ssrDistance: 0,
+        ssrThickness: 0,
+        ssrEnabled: false, // 是否开启环境反射
+        gammaEnabled: false,
+      }
     });
     window.viewer = viewer;
-    viewer.openPostprocessing = true;
 
 
     viewer.camera.near = 0.1;
@@ -70,8 +84,6 @@
     viewer.scene.add(spotLight);
 
     let geometry, material, mesh;
-    let selects = [];
-    const otherMeshes = [];
 
 
     // 需要轮廓高亮的物体
@@ -82,8 +94,6 @@
     mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(50, 300, 400);
     viewer.scene.add(mesh);
-    otherMeshes.push(mesh);
-    selects.push(mesh);
 
     geometry = new ftthree.IcosahedronGeometry(250, 400);
     material = new ftthree.MeshStandardMaterial({
@@ -101,12 +111,15 @@
     mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(800, 400, 300);
     viewer.scene.add(mesh);
-    selects.push(mesh);
-
-
-    const outline = new ftthree.OutLine(viewer);
-    this.viewer.composer.addPass(outline);
-    outline.selectedObjects = selects;
+    ftthree.OutLine.setOutlineStyle(viewer.composer, {
+      edgeStrength: 8, //沟边深浅 
+      edgeGlow: 0.5, //光晕 
+      edgeThickness: 1.5, //粗细
+      pulsePeriod: 2, //闪烁 （1、2、3、4、5...闪烁，数字越大频率越慢）
+      visibleEdgeColor: 0x0042ff, //沟边颜色 
+      hiddenEdgeColor: 0x000000, //被挡住的颜色	               	
+    });
+    ftthree.OutLine.addOutLineObject(viewer.composer, mesh);
 
   </script>
 </body>

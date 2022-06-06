@@ -7,14 +7,16 @@
 <dt><a href="#createShaderPass">createShaderPass(bloomComposer)</a></dt>
 <dd><p>ShaderPass，自定义着色器pass</p>
 </dd>
-<dt><a href="#createFxaaPass">createFxaaPass(renderer, canvas)</a></dt>
-<dd><p>抗锯齿，fxaa、smaa、ssaa都可以抗锯齿，抗锯齿效果依次减弱</p>
-</dd>
+<dt><a href="#createSmaaPass">createSmaaPass(renderer, canvas)</a></dt>
+<dd></dd>
 <dt><a href="#darkenNonBloomed">darkenNonBloomed(bloomLayer, materials)</a></dt>
 <dd><p>存储当前网格对象材质</p>
 </dd>
 <dt><a href="#restoreMaterial">restoreMaterial(materials)</a></dt>
 <dd><p>恢复场景网格对象材质，材质颜色写入设置为true</p>
+</dd>
+<dt><a href="#createBloomPass">createBloomPass(sceneObj, options)</a></dt>
+<dd><p>创建后处理辉光通道</p>
 </dd>
 </dl>
 <p><a name="createUnrealBloomPass"></a></p>
@@ -52,9 +54,8 @@
 </tr>
 </tbody>
 </table>
-<p><a name="createFxaaPass"></a></p>
-<h2 id="createfxaapass-renderer-canvas" tabindex="-1"><a class="header-anchor" href="#createfxaapass-renderer-canvas" aria-hidden="true">#</a> createFxaaPass(renderer, canvas)</h2>
-<p>抗锯齿，fxaa、smaa、ssaa都可以抗锯齿，抗锯齿效果依次减弱</p>
+<p><a name="createSmaaPass"></a></p>
+<h2 id="createsmaapass-renderer-canvas" tabindex="-1"><a class="header-anchor" href="#createsmaapass-renderer-canvas" aria-hidden="true">#</a> createSmaaPass(renderer, canvas)</h2>
 <p><strong>Kind</strong>: global function</p>
 <table>
 <thead>
@@ -103,6 +104,25 @@
 <tbody>
 <tr>
 <td>materials</td>
+</tr>
+</tbody>
+</table>
+<p><a name="createBloomPass"></a></p>
+<h2 id="createbloompass-sceneobj-options" tabindex="-1"><a class="header-anchor" href="#createbloompass-sceneobj-options" aria-hidden="true">#</a> createBloomPass(sceneObj, options)</h2>
+<p>创建后处理辉光通道</p>
+<p><strong>Kind</strong>: global function</p>
+<table>
+<thead>
+<tr>
+<th>Param</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sceneObj</td>
+</tr>
+<tr>
+<td>options</td>
 </tr>
 </tbody>
 </table>

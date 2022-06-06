@@ -21,22 +21,28 @@ export const data = {
         },
         {
           "level": 3,
-          "title": "reflector.initReflector(selects, opacity, maxDistance, width, enabled) ⇒",
-          "slug": "reflector-initreflector-selects-opacity-maxdistance-width-enabled-⇒",
+          "title": "Reflector.addSelectObject(composer, selects)",
+          "slug": "reflector-addselectobject-composer-selects",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "Reflector.ssrDistance(composer, distance)",
+          "slug": "reflector-ssrdistance-composer-distance",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "Reflector.ssrThickness(composer, ssrThickness)",
+          "slug": "reflector-ssrthickness-composer-ssrthickness",
           "children": []
         }
       ]
-    },
-    {
-      "level": 2,
-      "title": "运行示例",
-      "slug": "运行示例",
-      "children": []
     }
   ],
   "readingTime": {
-    "minutes": 1.53,
-    "words": 460
+    "minutes": 0.66,
+    "words": 197
   },
   "filePathRelative": "code/Postprocessing/reflector.md"
 }

@@ -3,7 +3,7 @@
  * @Autor: zwr
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-20 16:28:33
+ * @LastEditTime: 2022-06-02 19:25:54
 -->
 <html lang="en">
 
@@ -12,7 +12,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>环境反射- y轴向上</title>
+  <title>环境反射</title>
   <style>
     * {
       margin: 0;
@@ -45,15 +45,28 @@
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
       center: [-432.2158948074132, -3636.962874656804],
-      height: 2696.66269005516
+      height: 2696.66269005516,
+      composer: {
+        enabled: true, // 是否开启后处理
+        outlineEnabled: false, // 是否开启外轮廓高亮
+        bloomRadius: 0, // 泛光半径
+        bloomStrength: 0, // 泛光强度
+        dofEnabled: false, // 景深
+        unrealBloomEnabled: false, // 是否开启泛光
+        saoEnabled: false,
+        smaaEnabled: false, // 是否开启抗锯齿
+        ssaoEnabled: false, // 环境光遮蔽
+        ssrDistance: 0.5,
+        ssrThickness: 0.018,
+        ssrEnabled: true, // 是否开启环境反射
+        gammaEnabled: false,
+      }
     });
     window.viewer = viewer;
-    viewer.openPostprocessing = true;
 
-    viewer.camera.near = 0.1;
+    viewer.camera.near = 0.01;
     viewer.camera.far = 10000;
 
-    viewer.scene.fog = new ftthree.Fog(0x443333, 4000, 10000);
     viewer.scene.background = new ftthree.Color(0x443333);
 
     viewer.ambientLight.visible = false; // 隐藏基础灯光
@@ -83,7 +96,6 @@
 
     let geometry, material, mesh;
     let selects = [];
-    const otherMeshes = [];
 
 
     // 需要反射的物体
@@ -94,7 +106,6 @@
     mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(50, 300, 400);
     viewer.scene.add(mesh);
-    otherMeshes.push(mesh);
     selects.push(mesh);
 
     geometry = new ftthree.IcosahedronGeometry(250, 400);
@@ -104,7 +115,7 @@
     mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(-600, 400, 100);
     viewer.scene.add(mesh);
-    selects.push(mesh);
+    // selects.push(mesh);
 
     geometry = new ftthree.ConeGeometry(250, 500, 640);
     material = new ftthree.MeshStandardMaterial({
@@ -115,9 +126,10 @@
     viewer.scene.add(mesh);
     selects.push(mesh);
 
-    const reflector = new ftthree.Reflector(viewer);
-    const reflectorPass = reflector.initReflector(selects, 0.7, 0.5, 6000, true);
-    this.viewer.composer.addPass(reflectorPass);
+    // const reflector = new ftthree.Reflector(viewer);
+    // const reflectorPass = reflector.initReflector(selects, 0.7, 0.5, 6000, true);
+    // this.viewer.composer.addPass(reflectorPass);
+    ftthree.Reflector.addSelectObject(viewer.composer, [selects]);
 
   </script>
 </body>

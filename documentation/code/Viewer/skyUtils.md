@@ -136,7 +136,7 @@ title: skyUtils
       viewer.scene.background = new ftthree.Color(0xffffff); // 场景背景
 
       // 场景灯光
-      viewer.ambientLight.visible = false; // 隐藏基础灯光
+      //viewer.ambientLight.visible = false; // 隐藏基础灯光
       const hemiLight = new ftthree.HemisphereLight(0xffffff, 0xffffff);
       viewer.scene.add(hemiLight);
 
@@ -170,7 +170,16 @@ title: skyUtils
       );
 
       gui
-        .add(params, 'type', ['渐变天空', '蓝天', '白天', '黄昏', '阴雨', '清晨', '球形天空'])
+        .add(params, 'type', [
+          '渐变天空',
+          '蓝天',
+          '白天',
+          '黄昏',
+          '阴雨',
+          '清晨',
+          '黄昏2',
+          '球形天空'
+        ])
         .onChange(function (value) {
           //切换天空盒类型
           console.log(value);
@@ -229,6 +238,13 @@ title: skyUtils
               );
               skySphereBox.name = 'skybox';
               viewer.scene.add(skySphereBox);
+              break;
+            case '黄昏2':
+              ftthree.SkyUtils.createSkyFromTextures(
+                'http://10.0.3.10/ftthree/image/skybox/afternoon/'
+              ).then(texture => {
+                viewer.scene.background = texture;
+              });
               break;
             default:
               break;

@@ -8,20 +8,20 @@
 <li><a href="#new_Viewer_new">new Viewer(dom, options)</a></li>
 <li><a href="#Viewer+canvas">.canvas</a> : <code>HTMLCanvasElement</code></li>
 <li><a href="#Viewer+scene">.scene</a> : <code>THREE.Scene</code></li>
-<li><a href="#Viewer+ambientLight">.ambientLight</a> : <code>THREE.AmbientLight</code></li>
 <li><a href="#Viewer+camera">.camera</a> : <code>THREE.PerspectiveCamera</code></li>
 <li><a href="#Viewer+cameraControl">.cameraControl</a> : <code>FTCameraControl</code></li>
 <li><a href="#Viewer+renderer">.renderer</a> : <code>THREE.WebGLRenderer</code></li>
 <li><a href="#Viewer+animationManager">.animationManager</a> : <code>animationManager</code></li>
-<li><a href="#Viewer+openPostprocessing">.openPostprocessing</a> : <code>boolean</code></li>
 <li><a href="#Viewer+composer">.composer</a> : <code>Composer</code></li>
+<li><a href="#Viewer+composerEnabled">.composerEnabled</a> : <code>Composer</code></li>
+<li><a href="#Viewer+ambientLight">.ambientLight</a> : <code>THREE.AmbientLight</code></li>
 </ul>
 </li>
 </ul>
 <p><a name="new_Viewer_new"></a></p>
 <h3 id="new-viewer-dom-options" tabindex="-1"><a class="header-anchor" href="#new-viewer-dom-options" aria-hidden="true">#</a> new Viewer(dom, options)</h3>
 <p>初始化场景</p>
-<p><strong>Returns</strong>: <a href="#Viewer"><code>Viewer</code></a> - 返回场景 viewer</p>
+<p><strong>Returns</strong>: <a href="#Viewer"><code>Viewer</code></a> - 返回场景viewer</p>
 <table>
 <thead>
 <tr>
@@ -32,7 +32,7 @@
 <tbody>
 <tr>
 <td>dom</td>
-<td>dom 元素或者 domid</td>
+<td>dom元素或者domid</td>
 </tr>
 <tr>
 <td>options</td>
@@ -51,10 +51,6 @@ const viewer = new Viewer(container,{center: [0, 0],height: 100, up:'z'})
 <h3 id="viewer-scene-three-scene" tabindex="-1"><a class="header-anchor" href="#viewer-scene-three-scene" aria-hidden="true">#</a> viewer.scene : <code>THREE.Scene</code></h3>
 <p>场景</p>
 <p><strong>Kind</strong>: instance property of <a href="#Viewer"><code>Viewer</code></a><br>
-<a name="Viewer+ambientLight"></a></p>
-<h3 id="viewer-ambientlight-three-ambientlight" tabindex="-1"><a class="header-anchor" href="#viewer-ambientlight-three-ambientlight" aria-hidden="true">#</a> viewer.ambientLight : <code>THREE.AmbientLight</code></h3>
-<p>基础灯光</p>
-<p><strong>Kind</strong>: instance property of <a href="#Viewer"><code>Viewer</code></a><br>
 <a name="Viewer+camera"></a></p>
 <h3 id="viewer-camera-three-perspectivecamera" tabindex="-1"><a class="header-anchor" href="#viewer-camera-three-perspectivecamera" aria-hidden="true">#</a> viewer.camera : <code>THREE.PerspectiveCamera</code></h3>
 <p>透视相机</p>
@@ -71,12 +67,16 @@ const viewer = new Viewer(container,{center: [0, 0],height: 100, up:'z'})
 <h3 id="viewer-animationmanager-animationmanager" tabindex="-1"><a class="header-anchor" href="#viewer-animationmanager-animationmanager" aria-hidden="true">#</a> viewer.animationManager : <code>animationManager</code></h3>
 <p>动画控制器</p>
 <p><strong>Kind</strong>: instance property of <a href="#Viewer"><code>Viewer</code></a><br>
-<a name="Viewer+openPostprocessing"></a></p>
-<h3 id="viewer-openpostprocessing-boolean" tabindex="-1"><a class="header-anchor" href="#viewer-openpostprocessing-boolean" aria-hidden="true">#</a> viewer.openPostprocessing : <code>boolean</code></h3>
-<p>是否开启后处理</p>
-<p><strong>Kind</strong>: instance property of <a href="#Viewer"><code>Viewer</code></a><br>
 <a name="Viewer+composer"></a></p>
 <h3 id="viewer-composer-composer" tabindex="-1"><a class="header-anchor" href="#viewer-composer-composer" aria-hidden="true">#</a> viewer.composer : <code>Composer</code></h3>
-<p>后处理效果合成器</p>
+<p>后处理效果类</p>
+<p><strong>Kind</strong>: instance property of <a href="#Viewer"><code>Viewer</code></a><br>
+<a name="Viewer+composerEnabled"></a></p>
+<h3 id="viewer-composerenabled-composer" tabindex="-1"><a class="header-anchor" href="#viewer-composerenabled-composer" aria-hidden="true">#</a> viewer.composerEnabled : <code>Composer</code></h3>
+<p>是否开启后处理</p>
+<p><strong>Kind</strong>: instance property of <a href="#Viewer"><code>Viewer</code></a><br>
+<a name="Viewer+ambientLight"></a></p>
+<h3 id="viewer-ambientlight-three-ambientlight" tabindex="-1"><a class="header-anchor" href="#viewer-ambientlight-three-ambientlight" aria-hidden="true">#</a> viewer.ambientLight : <code>THREE.AmbientLight</code></h3>
+<p>基础灯光</p>
 <p><strong>Kind</strong>: instance property of <a href="#Viewer"><code>Viewer</code></a></p>
 </template>

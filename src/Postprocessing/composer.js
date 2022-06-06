@@ -2,26 +2,241 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-12 16:45:21
+ * @LastEditTime: 2022-06-06 11:36:17
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
+
+import * as THREE from 'three';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
+import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
+import { SAOPass } from 'three/examples/jsm/postprocessing/SAOPass';
+import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass';
+import { SSRPass } from 'three/examples/jsm/postprocessing/SSRPass';
+import { ReflectorForSSRPass } from 'three/examples/jsm/objects/ReflectorForSSRPass';
 
 /**
  * @description 后期处理效果合成器
+ * @param {object}sceneObj - 场景对象
+ * @param {object} opts -  后处理参数
+ * @param {boolean} opts.outlineEnabled -  是否泛光
+ * @param {number} opts.bloomRadius -  泛光半径
+ * @param {number} opts.bloomStrength -  泛光强度
+ * @param {boolean} opts.dofEnabled -  是否开启景深
+ * @param {boolean} opts.unrealBloomEnabled - 是否开启泛光
+ * @param {boolean}  opts.saoEnabled- - 是否开sao
+ * @param {boolean} opts.smaaEnabled - 是否开启抗锯齿
+ * @param {boolean} opts.ssaoEnabled - 环境光遮蔽
+ * @param {number} opts.ssrDistance - 环境反射距离
+ * @param {number} opts.ssrThickness - 环境反射强度
+ * @param {boolean} opts.ssrEnabled - 是否开启环境反射
+ * @param {boolean} opts.gammaEnabled -  -是否开启颜色校正
  */
 class Composer {
-  constructor(sceneObj) {
-    const { scene, camera, renderer } = sceneObj;
-    this.sceneObj = sceneObj;
-    const renderPass = new RenderPass(scene, camera);
-    this.composer = new EffectComposer(renderer);
-    this.composer.addPass(renderPass);
-    this.composer.addPass(new ShaderPass(GammaCorrectionShader));
+  constructor(sceneObj, opts) {
+    const {
+      outlineEnabled, // 是否开启外轮廓高亮
+      // bloomRadius, // 泛光半径
+      // bloomStrength, // 泛光强度
+      // dofEnabled, // 景深
+      // unrealBloomEnabled, // 是否开启泛光
+      saoEnabled,
+      smaaEnabled, // 是否开启抗锯齿
+      // ssaoEnabled, // 环境光遮蔽
+      ssrDistance,
+      ssrThickness,
+      ssrEnabled, // 是否开启环境反射
+      // gammaEnabled,
+      enabled
+    } = opts;
+    Object.assign(this, sceneObj);
+    this.composerEnabled = enabled || false;
+    this.composer = null;
+    this.renderPass = null;
+    this.effectFxaaPass = null;
+    this.saoPass = null;
+    this.ssaoPass = null;
+    this.ssaoPass = null;
+    this.saoPass = null;
+    this.outlinePass = null;
+    this.unrealBloomPass = null;
+    this.dofPass = null;
+    this.ssrPass = null;
+    this.GammaCorrect = null;
+    if (this.composerEnabled) {
+      this.enableComposer(true);
+      this.enableRenderPass(true);
+      this.enableSmaaPass(smaaEnabled);
+      this.enableSaoPass(saoEnabled);
+      // this.enableSsaoPass(ssaoEnabled);
+      this.enableOutlinePass(outlineEnabled);
+      // this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength });
+      this.enableSsrPass(ssrEnabled);
+      if (ssrEnabled) {
+        this.ssrPass.thickness = ssrThickness;
+        this.ssrPass.maxDistance = ssrDistance;
+      }
+      // this.enableDofEnabled(dofEnabled);
+      // this.enableGammaCorrect(gammaEnabled);
+    }
+  }
+
+  /**
+   * @description 是否开启后处理效果合成器
+   * @param {boolean} enable
+   */
+  enableComposer(enable) {
+    this.composerEnabled = enable;
+    if (enable && !this.composer) {
+      this.composer = new EffectComposer(this.renderer);
+    }
+  }
+
+  enableRenderPass(enable) {
+    if (enable && !this.renderPass) {
+      const pass = new RenderPass(this.scene, this.camera);
+      pass.setSize(this.width, this.height);
+      this.composer.addPass(pass);
+      this.renderPass = pass;
+    }
+    if (this.renderPass) {
+      this.renderPass.enabled = enable;
+    }
+  }
+
+  /**
+   * @description 是否开启smaa抗锯齿
+   * @param {boolean} enable
+   */
+  enableSmaaPass(enable) {
+    if (enable && !this.effectFxaaPass) {
+      const pixelRatio = this.renderer.getPixelRatio();
+      const smaaPass = new SMAAPass(
+        this.canvas.clientWidth * pixelRatio,
+        this.canvas.clientHeight * pixelRatio
+      );
+      // eslint-disable-next-line
+      smaaPass.uniforms['resolution'].value.set(
+        1 / this.canvas.clientWidth,
+        1 / this.canvas.clientHeight
+      );
+      smaaPass.setSize(this.width, this.height);
+      smaaPass.renderToScreen = true;
+      this.composer.addPass(smaaPass);
+      this.effectFxaaPass = smaaPass;
+    }
+    if (this.effectFxaaPass) {
+      this.effectFxaaPass.enabled = enable;
+    }
+  }
+
+  /**
+   * @description 是否开启颜色校正
+   * @param {*} enable
+   */
+  enableGammaCorrect(enable) {
+    if (enable) this.composer.addPass(new ShaderPass(GammaCorrectionShader)); // 是否gamma校正
+  }
+
+  /**
+   * @description sao开关
+   * @param {boolean}enable
+   */
+  enableSaoPass(enable) {
+    if (enable && !this.saoPass) {
+      const pass = new SAOPass(
+        this.scene,
+        this.camera,
+        false,
+        true,
+        new THREE.Vector2(1 / this.width, 1 / this.height)
+      );
+      pass.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+      // pass.renderToScreen = true
+      // pass.resolution.set(1024, 1024)
+      pass.params.output = 0;
+      pass.params.saoBias = 0.5; // -1 - 1
+      pass.params.saoIntensity = 0.00005; // 0 - 1
+      pass.params.saoScale = 5; // 0 - 10
+      pass.params.saoKernelRadius = 40; // 1 - 100
+      pass.params.saoMinResolution = 0; // 0 - 1
+      // pass.params.saoBlur = true
+      // pass.params.saoBlurRadius = 8 // 0 - 200
+      // pass.params.saoBlurStdDev = 4 // 0.5 - 150
+      // pass.params.saoBlurDepthCutoff = 0.01 // 0 - 0.1
+      this.composer.addPass(pass);
+      this.saoPass = pass;
+    }
+    if (this.saoPass) {
+      this.saoPass.enabled = enable;
+    }
+  }
+
+  /**
+   * @description 是否开启外轮廓高亮
+   * @param  {boolean}enable
+   */
+  enableOutlinePass(enable) {
+    if (enable && !this.outlinePass) {
+      const pass = new OutlinePass(
+        new THREE.Vector2(this.canvas.clientWidth, this.canvas.clientHeight),
+        this.scene,
+        this.camera
+      );
+      pass.edgeStrength = 5;
+      pass.edgeGlow = 0.8;
+      pass.edgeThickness = 1.0;
+      pass.pulsePeriod = 0; // 0: don't pulse
+      pass.visibleEdgeColor.set(0xff9600);
+      pass.hiddenEdgeColor.set(0x2b0d00);
+      this.composer.addPass(pass);
+      this.outlinePass = pass;
+    }
+    if (this.outlinePass) {
+      this.outlinePass.enabled = enable;
+    }
+  }
+
+  /**
+   * @description 环境反射开关
+   * @param {boolean}enable -是否开启环境反射
+   */
+  enableSsrPass(enable) {
+    if (enable && !this.ssrPass) {
+      const geometry = new THREE.PlaneGeometry(6000, 6000);
+      const groundReflector = new ReflectorForSSRPass(geometry, {
+        clipBias: 0.0003,
+        textureWidth: this.canvas.clientWidth,
+        textureHeight: this.canvas.clientHeight,
+        color: 0x888888,
+        useDepthTexture: true
+      });
+      groundReflector.material.depthWrite = false;
+      groundReflector.visible = false;
+      groundReflector.rotation.x = -Math.PI / 2;
+      groundReflector.name = 'groundReflector';
+      groundReflector.opacity = 1;
+      this.scene.add(groundReflector);
+
+      const pass = new SSRPass({
+        renderer: this.renderer,
+        scene: this.scene,
+        camera: this.camera,
+        width: this.canvas.clientWidth,
+        height: this.canvas.clientHeight,
+        groundReflector,
+        selects: []
+      });
+      this.composer.addPass(pass);
+      this.ssrPass = pass;
+      this.ssrPass.opacity = 1;
+    }
+    if (this.ssrPass) {
+      this.ssrPass.enabled = enable;
+    }
   }
 }
 

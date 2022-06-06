@@ -15,16 +15,52 @@ export const data = {
       "children": [
         {
           "level": 3,
-          "title": "new Composer()",
-          "slug": "new-composer",
+          "title": "new Composer(sceneObj, opts)",
+          "slug": "new-composer-sceneobj-opts",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "composer.enableComposer(enable)",
+          "slug": "composer-enablecomposer-enable",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "composer.enableSmaaPass(enable)",
+          "slug": "composer-enablesmaapass-enable",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "composer.enableGammaCorrect(enable)",
+          "slug": "composer-enablegammacorrect-enable",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "composer.enableSaoPass(enable)",
+          "slug": "composer-enablesaopass-enable",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "composer.enableOutlinePass(enable)",
+          "slug": "composer-enableoutlinepass-enable",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "composer.enableSsrPass(enable)",
+          "slug": "composer-enablessrpass-enable",
           "children": []
         }
       ]
     }
   ],
   "readingTime": {
-    "minutes": 0.08,
-    "words": 24
+    "minutes": 1.24,
+    "words": 373
   },
   "filePathRelative": "code/Postprocessing/composer.md"
 }

@@ -65,7 +65,8 @@ class Viewer {
      */
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
-      alpha: true
+      alpha: true,
+      preserveDrawingBuffer: true
     });
     // this.renderer.setClearColor(new THREE.Color("#000000"));
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
@@ -73,8 +74,8 @@ class Viewer {
     this.renderer.setClearColor(new THREE.Color(backColor));
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputEncoding = THREE.sRGBEncoding;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.5;
+    // this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1;
     this.canvas.appendChild(this.renderer.domElement);
 
     this.entities = [];
@@ -92,18 +93,37 @@ class Viewer {
       canvas: this.canvas
     };
 
-    /**
-     * @description 是否开启后处理
-     * @type {boolean}
-     */
-    this.openPostprocessing = false;
+    const defaultParams = {
+      enabled: true, // 是否开启后处理
+      outlineEnabled: true, // 是否开启外轮廓高亮
+      bloomRadius: 0, // 泛光半径
+      bloomStrength: 0, // 泛光强度
+      dofEnabled: false, // 景深
+      unrealBloomEnabled: false, // 是否开启泛光
+      saoEnabled: false,
+      smaaEnabled: false, // 是否开启抗锯齿
+      ssaoEnabled: false, // 环境光遮蔽
+      ssrDistance: 10,
+      ssrThickness: 0.5,
+      ssrEnabled: false, // 是否开启环境反射
+      gammaEnabled: false
+    };
+
+    const effect = opts.composer ? opts.composer : defaultParams;
 
     /**
-     * @description 后处理效果合成器
+     * @description 后处理效果类
      * @type {Composer}
      */
-    this.composer = new Composer(sceneObj).composer;
-    // this.finalComposer = composer.composer;
+    this.composer = new Composer(sceneObj, effect);
+
+    /**
+     * @description 是否开启后处理
+     * @type {Composer}
+     */
+    this.composerEnabled = this.composer.composerEnabled;
+
+    this.finalcomposer = this.composer.composer;
 
     // 注册entity的click事件
     ClickHandle.initClickEvent(this);
@@ -137,10 +157,10 @@ class Viewer {
       this.cameraControl.update();
       TWEEN.update();
       this.animationManager.excute();
-      if (!this.openPostprocessing) {
+      if (!this.composerEnabled) {
         this.renderer.render(this.scene, this.camera);
       } else {
-        this.composer.render();
+        this.finalcomposer.render();
       }
     };
     const animate = () => {

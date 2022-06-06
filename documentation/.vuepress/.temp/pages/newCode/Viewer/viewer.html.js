@@ -33,12 +33,6 @@ export const data = {
         },
         {
           "level": 3,
-          "title": "viewer.ambientLight : THREE.AmbientLight",
-          "slug": "viewer-ambientlight-three-ambientlight",
-          "children": []
-        },
-        {
-          "level": 3,
           "title": "viewer.camera : THREE.PerspectiveCamera",
           "slug": "viewer-camera-three-perspectivecamera",
           "children": []
@@ -63,22 +57,28 @@ export const data = {
         },
         {
           "level": 3,
-          "title": "viewer.openPostprocessing : boolean",
-          "slug": "viewer-openpostprocessing-boolean",
+          "title": "viewer.composer : Composer",
+          "slug": "viewer-composer-composer",
           "children": []
         },
         {
           "level": 3,
-          "title": "viewer.composer : Composer",
-          "slug": "viewer-composer-composer",
+          "title": "viewer.composerEnabled : Composer",
+          "slug": "viewer-composerenabled-composer",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "viewer.ambientLight : THREE.AmbientLight",
+          "slug": "viewer-ambientlight-three-ambientlight",
           "children": []
         }
       ]
     }
   ],
   "readingTime": {
-    "minutes": 1.08,
-    "words": 324
+    "minutes": 1.07,
+    "words": 322
   },
   "filePathRelative": "newCode/Viewer/viewer.md"
 }

@@ -24,7 +24,7 @@ export const data = {
   ],
   "readingTime": {
     "minutes": 0.1,
-    "words": 30
+    "words": 29
   },
   "filePathRelative": "newCode/Entity/Line/flowGlowPlaneLine.md"
 }

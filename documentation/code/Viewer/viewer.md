@@ -19,8 +19,8 @@ title: viewer
   - [.cameraControl](#Viewer+cameraControl) : <code>FTCameraControl</code>
   - [.renderer](#Viewer+renderer) : <code>THREE.WebGLRenderer</code>
   - [.animationManager](#Viewer+animationManager) : <code>animationManager</code>
-  - [.openPostprocessing](#Viewer+openPostprocessing) : <code>boolean</code>
   - [.composer](#Viewer+composer) : <code>Composer</code>
+  - [.composerEnabled](#Viewer+composerEnabled) : <code>Composer</code>
 
 <a name="new_Viewer_new"></a>
 
@@ -91,17 +91,17 @@ const viewer = new Viewer(container, { center: [0, 0], height: 100, up: 'z' });
 动画控制器
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
-<a name="Viewer+openPostprocessing"></a>
-
-### viewer.openPostprocessing : <code>boolean</code>
-
-是否开启后处理
-
-**Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+composer"></a>
 
 ### viewer.composer : <code>Composer</code>
 
-后处理效果合成器
+后处理效果类
+
+**Kind**: instance property of [<code>Viewer</code>](#Viewer)  
+<a name="Viewer+composerEnabled"></a>
+
+### viewer.composerEnabled : <code>Composer</code>
+
+是否开启后处理
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)

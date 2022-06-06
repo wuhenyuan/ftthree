@@ -6,7 +6,9 @@
 <li><a href="#Reflector">Reflector</a>
 <ul>
 <li><a href="#new_Reflector_new">new Reflector(viewer)</a></li>
-<li><a href="#Reflector+initReflector">.initReflector(selects, opacity, maxDistance, width, enabled)</a> ⇒</li>
+<li><a href="#Reflector.addSelectObject">.addSelectObject(composer, selects)</a></li>
+<li><a href="#Reflector.ssrDistance">.ssrDistance(composer, distance)</a></li>
+<li><a href="#Reflector.ssrThickness">.ssrThickness(composer, ssrThickness)</a></li>
 </ul>
 </li>
 </ul>
@@ -29,11 +31,10 @@
 </tr>
 </tbody>
 </table>
-<p><a name="Reflector+initReflector"></a></p>
-<h3 id="reflector-initreflector-selects-opacity-maxdistance-width-enabled-⇒" tabindex="-1"><a class="header-anchor" href="#reflector-initreflector-selects-opacity-maxdistance-width-enabled-⇒" aria-hidden="true">#</a> reflector.initReflector(selects, opacity, maxDistance, width, enabled) ⇒</h3>
-<p>开启反射</p>
-<p><strong>Kind</strong>: instance method of <a href="#Reflector"><code>Reflector</code></a><br>
-<strong>Returns</strong>: reflector</p>
+<p><a name="Reflector.addSelectObject"></a></p>
+<h3 id="reflector-addselectobject-composer-selects" tabindex="-1"><a class="header-anchor" href="#reflector-addselectobject-composer-selects" aria-hidden="true">#</a> Reflector.addSelectObject(composer, selects)</h3>
+<p>加入场景反射对象</p>
+<p><strong>Kind</strong>: static method of <a href="#Reflector"><code>Reflector</code></a></p>
 <table>
 <thead>
 <tr>
@@ -44,29 +45,64 @@
 </thead>
 <tbody>
 <tr>
+<td>composer</td>
+<td><code>Composer</code></td>
+<td>后处理效果类</td>
+</tr>
+<tr>
 <td>selects</td>
 <td><code>Array</code></td>
 <td>网格数组，指定反射的网格</td>
 </tr>
+</tbody>
+</table>
+<p><a name="Reflector.ssrDistance"></a></p>
+<h3 id="reflector-ssrdistance-composer-distance" tabindex="-1"><a class="header-anchor" href="#reflector-ssrdistance-composer-distance" aria-hidden="true">#</a> Reflector.ssrDistance(composer, distance)</h3>
+<p>环境反射距离</p>
+<p><strong>Kind</strong>: static method of <a href="#Reflector"><code>Reflector</code></a></p>
+<table>
+<thead>
 <tr>
-<td>opacity</td>
-<td><code>number</code></td>
-<td>反射通透率0-1</td>
+<th>Param</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>composer</td>
+<td><code>Composer</code></td>
+<td>后处理效果类</td>
 </tr>
 <tr>
-<td>maxDistance</td>
-<td><code>number</code></td>
-<td>反射周边物体的距离</td>
+<td>distance</td>
+<td><code>Float</code></td>
+<td>环境反射距离</td>
+</tr>
+</tbody>
+</table>
+<p><a name="Reflector.ssrThickness"></a></p>
+<h3 id="reflector-ssrthickness-composer-ssrthickness" tabindex="-1"><a class="header-anchor" href="#reflector-ssrthickness-composer-ssrthickness" aria-hidden="true">#</a> Reflector.ssrThickness(composer, ssrThickness)</h3>
+<p>环境反射强度</p>
+<p><strong>Kind</strong>: static method of <a href="#Reflector"><code>Reflector</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Param</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>composer</td>
+<td><code>Composer</code></td>
+<td>后处理效果类</td>
 </tr>
 <tr>
-<td>width</td>
-<td><code>number</code></td>
-<td>反射平面宽度</td>
-</tr>
-<tr>
-<td>enabled</td>
-<td><code>boolean</code></td>
-<td>反射功能是否开启</td>
+<td>ssrThickness</td>
+<td><code>Float</code></td>
+<td>环境反射强度</td>
 </tr>
 </tbody>
 </table>

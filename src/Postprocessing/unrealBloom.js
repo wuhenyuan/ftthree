@@ -3,13 +3,15 @@
  * @Autor: xjh
  * @Date: 2021-06-10 11:50:24
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-09 10:36:55
+ * @LastEditTime: 2022-05-27 16:10:43
  */
 import * as THREE from 'three';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
-import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
-// import { SSAARenderPass } from 'three/examples/jsm/postprocessing/SSAARenderPass';
+// import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
+import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 
 /**
  * @description 创建辉光通道
@@ -78,18 +80,28 @@ function createShaderPass(bloomComposer) {
   return shaderPass;
 }
 
+// /**
+//  * @description 抗锯齿，fxaa、smaa、ssaa都可以抗锯齿，抗锯齿效果依次增强
+//  * @param renderer
+//  * @param canvas
+//  */
+// function createFxaaPass(renderer, canvas) {
+//   const FxaaPass = new ShaderPass(FXAAShader);
+//   const pixelRatio = renderer.getPixelRatio();
+//   FxaaPass.material.uniforms.resolution.value.x = 1 / (canvas.clientWidth * pixelRatio);
+//   FxaaPass.material.uniforms.resolution.value.y = 1 / (canvas.clientHeight * pixelRatio);
+//   FxaaPass.renderToScreen = true;
+//   return FxaaPass;
+// }
+
 /**
- * @description 抗锯齿，fxaa、smaa、ssaa都可以抗锯齿，抗锯齿效果依次减弱
  * @param renderer
  * @param canvas
  */
-function createFxaaPass(renderer, canvas) {
-  const FxaaPass = new ShaderPass(FXAAShader);
+function createSmaaPass(renderer, canvas) {
   const pixelRatio = renderer.getPixelRatio();
-  FxaaPass.material.uniforms.resolution.value.x = 1 / (canvas.clientWidth * pixelRatio);
-  FxaaPass.material.uniforms.resolution.value.y = 1 / (canvas.clientHeight * pixelRatio);
-  FxaaPass.renderToScreen = true;
-  return FxaaPass;
+  const smaaPass = new SMAAPass(canvas.clientWidth * pixelRatio, canvas.clientHeight * pixelRatio);
+  return smaaPass;
 }
 
 /**
@@ -123,10 +135,30 @@ function restoreMaterial(materials) {
   };
 }
 
+/**
+ * @description 创建后处理辉光通道
+ * @param sceneObj
+ * @param options
+ */
+function createBloomPass(sceneObj, options) {
+  const { scene, camera, renderer, canvas } = sceneObj;
+  const renderPass = new RenderPass(scene, camera);
+  const bloomComposer = new EffectComposer(renderer);
+  bloomComposer.renderToScreen = false; // 不渲染到屏幕上
+  const bloomPass = createUnrealBloomPass(canvas, options);
+  bloomComposer.addPass(renderPass);
+  bloomComposer.addPass(bloomPass);
+  const shaderPass = createShaderPass(bloomComposer);
+  const smaaPass = createSmaaPass(renderer, canvas);
+  return { bloomComposer, bloomPass, shaderPass, smaaPass };
+}
+
 export {
   createUnrealBloomPass,
   createShaderPass,
-  createFxaaPass,
+  // createFxaaPass,
+  // createSmaaPass,
   darkenNonBloomed,
-  restoreMaterial
+  restoreMaterial,
+  createBloomPass
 };

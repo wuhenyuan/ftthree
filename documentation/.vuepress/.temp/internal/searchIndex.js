@@ -40,6 +40,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "clickHandle",
+    "headers": [],
+    "path": "/code/Handle/clickHandle.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "基础要素类",
     "headers": [
       {
@@ -82,13 +89,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "clickHandle",
-    "headers": [],
-    "path": "/code/Handle/clickHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -161,41 +161,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "circleSweepPass",
-    "headers": [],
-    "path": "/code/Renderer/circleSweepPass.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "css3dRenderer",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FTCSS3DRenderer",
-        "slug": "ftcss3drenderer",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FTCSS3DRenderer(option)",
-            "slug": "new-ftcss3drenderer-option",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Renderer/css3dRenderer.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Renderer/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "composer",
     "headers": [
       {
@@ -205,8 +170,44 @@ export const searchIndex = [
         "children": [
           {
             "level": 3,
-            "title": "new Composer()",
-            "slug": "new-composer",
+            "title": "new Composer(sceneObj, opts)",
+            "slug": "new-composer-sceneobj-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.enableComposer(enable)",
+            "slug": "composer-enablecomposer-enable",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.enableSmaaPass(enable)",
+            "slug": "composer-enablesmaapass-enable",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.enableGammaCorrect(enable)",
+            "slug": "composer-enablegammacorrect-enable",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.enableSaoPass(enable)",
+            "slug": "composer-enablesaopass-enable",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.enableOutlinePass(enable)",
+            "slug": "composer-enableoutlinepass-enable",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.enableSsrPass(enable)",
+            "slug": "composer-enablessrpass-enable",
             "children": []
           }
         ]
@@ -226,44 +227,20 @@ export const searchIndex = [
         "children": [
           {
             "level": 3,
-            "title": "new OutLine(viewer)",
-            "slug": "new-outline-viewer",
+            "title": "new OutLine()",
+            "slug": "new-outline",
             "children": []
           },
           {
             "level": 3,
-            "title": "outLine.edgeStrength : number",
-            "slug": "outline-edgestrength-number",
+            "title": "OutLine.addOutLineObject(composer, object)",
+            "slug": "outline-addoutlineobject-composer-object",
             "children": []
           },
           {
             "level": 3,
-            "title": "outLine.edgeGlow : number",
-            "slug": "outline-edgeglow-number",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "outLine.edgeThickness : number",
-            "slug": "outline-edgethickness-number",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "outLine.pulsePeriod : number",
-            "slug": "outline-pulseperiod-number",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "outLine.visibleEdgeColor : *",
-            "slug": "outline-visibleedgecolor",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "outLine.hiddenEdgeColor : *",
-            "slug": "outline-hiddenedgecolor",
+            "title": "OutLine.setOutlineStyle(composer, options)",
+            "slug": "outline-setoutlinestyle-composer-options",
             "children": []
           }
         ]
@@ -295,17 +272,23 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "reflector.initReflector(selects, opacity, maxDistance, width, enabled) ⇒",
-            "slug": "reflector-initreflector-selects-opacity-maxdistance-width-enabled-⇒",
+            "title": "Reflector.addSelectObject(composer, selects)",
+            "slug": "reflector-addselectobject-composer-selects",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "Reflector.ssrDistance(composer, distance)",
+            "slug": "reflector-ssrdistance-composer-distance",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "Reflector.ssrThickness(composer, ssrThickness)",
+            "slug": "reflector-ssrthickness-composer-ssrthickness",
             "children": []
           }
         ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "children": []
       }
     ],
     "path": "/code/Postprocessing/reflector.html",
@@ -353,6 +336,41 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Postprocessing/unrealBloom.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "circleSweepPass",
+    "headers": [],
+    "path": "/code/Renderer/circleSweepPass.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "css3dRenderer",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FTCSS3DRenderer",
+        "slug": "ftcss3drenderer",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FTCSS3DRenderer(option)",
+            "slug": "new-ftcss3drenderer-option",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Renderer/css3dRenderer.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Renderer/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -787,14 +805,14 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "viewer.openPostprocessing : boolean",
-            "slug": "viewer-openpostprocessing-boolean",
+            "title": "viewer.composer : Composer",
+            "slug": "viewer-composer-composer",
             "children": []
           },
           {
             "level": 3,
-            "title": "viewer.composer : Composer",
-            "slug": "viewer-composer-composer",
+            "title": "viewer.composerEnabled : Composer",
+            "slug": "viewer-composerenabled-composer",
             "children": []
           }
         ]
@@ -936,13 +954,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "electricShield",
-    "headers": [],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "热力图",
     "headers": [
       {
@@ -995,6 +1006,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Plane/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "electricShield",
+    "headers": [],
+    "path": "/code/Entity/Other/electricShield.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1054,13 +1072,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Polygon/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "extrudeMesh",
     "headers": [
       {
@@ -1112,6 +1123,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/PolyExtruded/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Polygon/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

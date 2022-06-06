@@ -11,66 +11,47 @@ title: outLine
 **Kind**: global class
 
 - [OutLine](#OutLine)
-  - [new OutLine(viewer)](#new_OutLine_new)
-  - [.edgeStrength](#OutLine+edgeStrength) : <code>number</code>
-  - [.edgeGlow](#OutLine+edgeGlow) : <code>number</code>
-  - [.edgeThickness](#OutLine+edgeThickness) : <code>number</code>
-  - [.pulsePeriod](#OutLine+pulsePeriod) : <code>number</code>
-  - [.visibleEdgeColor](#OutLine+visibleEdgeColor) : <code>\*</code>
-  - [.hiddenEdgeColor](#OutLine+hiddenEdgeColor) : <code>\*</code>
+  - [new OutLine()](#new_OutLine_new)
+  - [.addOutLineObject(composer, object)](#OutLine.addOutLineObject)
+  - [.setOutlineStyle(composer, options)](#OutLine.setOutlineStyle)
 
 <a name="new_OutLine_new"></a>
 
-### new OutLine(viewer)
+### new OutLine()
 
 轮廓高亮效果设置
 
-| Param  | Type                        | Description |
-| ------ | --------------------------- | ----------- |
-| viewer | <code>ftthree.Viewer</code> | 场景类      |
+<a name="OutLine.addOutLineObject"></a>
 
-<a name="OutLine+edgeStrength"></a>
+### OutLine.addOutLineObject(composer, object)
 
-### outLine.edgeStrength : <code>number</code>
+对指定的“子模型元素”，外轮廓高亮显示
 
-轮廓边强度
+**Kind**: static method of [<code>OutLine</code>](#OutLine)
 
-**Kind**: instance property of [<code>OutLine</code>](#OutLine)  
-<a name="OutLine+edgeGlow"></a>
+| Param    | Type                | Description  |
+| -------- | ------------------- | ------------ |
+| composer |                     | 后处理效果类 |
+| object   | <code>object</code> | 子模型元素   |
 
-### outLine.edgeGlow : <code>number</code>
+<a name="OutLine.setOutlineStyle"></a>
 
-光晕
+### OutLine.setOutlineStyle(composer, options)
 
-**Kind**: instance property of [<code>OutLine</code>](#OutLine)  
-<a name="OutLine+edgeThickness"></a>
+设置外轮廓高亮的样式
 
-### outLine.edgeThickness : <code>number</code>
+**Kind**: static method of [<code>OutLine</code>](#OutLine)
 
-粗细
-
-**Kind**: instance property of [<code>OutLine</code>](#OutLine)  
-<a name="OutLine+pulsePeriod"></a>
-
-### outLine.pulsePeriod : <code>number</code>
-
-闪烁
-
-**Kind**: instance property of [<code>OutLine</code>](#OutLine)  
-<a name="OutLine+visibleEdgeColor"></a>
-
-### outLine.visibleEdgeColor : <code>\*</code>
-
-轮廓颜色
-
-**Kind**: instance property of [<code>OutLine</code>](#OutLine)  
-<a name="OutLine+hiddenEdgeColor"></a>
-
-### outLine.hiddenEdgeColor : <code>\*</code>
-
-被挡住的颜色
-
-**Kind**: instance property of [<code>OutLine</code>](#OutLine)
+| Param                    | Type                | Description                  |
+| ------------------------ | ------------------- | ---------------------------- |
+| composer                 |                     | 后处理效果类                 |
+| options                  | <code>\*</code>     | 样式参数                     |
+| options.edgeStrength     | <code>number</code> | 外轮廓高亮的强度             |
+| options.edgeGlow         | <code>number</code> | 光晕                         |
+| options.edgeThickness    | <code>number</code> | 粗细                         |
+| options.pulsePeriod      | <code>number</code> | 闪烁（0 为不闪烁，一直常显） |
+| options.visibleEdgeColor | <code>\*</code>     | 外轮廓颜色                   |
+| options.hiddenEdgeColor- | <code>\*</code>     | 被挡住的颜色                 |
 
 ## **运行示例**
 
@@ -123,70 +104,85 @@ title: outLine
     <div id="three-container"></div>
 
     <script src="../lib/ftthree.js"></script>
-    <script src="../lib/three.js"></script>
     <script src="../lib/dat.gui.min.js"></script>
     <script>
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [-432.2158948074132, -3636.962874656804],
-        height: 2696.66269005516
+        height: 2696.66269005516,
+        composer: {
+          enabled: true, // 是否开启后处理
+          outlineEnabled: true, // 是否开启外轮廓高亮
+          bloomRadius: 0, // 泛光半径
+          bloomStrength: 0, // 泛光强度
+          dofEnabled: false, // 景深
+          unrealBloomEnabled: false, // 是否开启泛光
+          saoEnabled: false,
+          smaaEnabled: false, // 是否开启抗锯齿
+          ssaoEnabled: false, // 环境光遮蔽
+          ssrDistance: 0,
+          ssrThickness: 0,
+          ssrEnabled: false, // 是否开启环境反射
+          gammaEnabled: false
+        }
       });
       window.viewer = viewer;
+      viewer.openPostprocessing = true;
 
       viewer.camera.near = 0.1;
       viewer.camera.far = 10000;
 
-      viewer.scene.fog = new THREE.Fog(0x443333, 4000, 10000);
-      viewer.scene.background = new THREE.Color(0x443333);
+      viewer.scene.fog = new ftthree.Fog(0x443333, 4000, 10000);
+      viewer.scene.background = new ftthree.Color(0x443333);
 
       viewer.ambientLight.visible = false; // 隐藏基础灯光
 
       // 场景灯光
-      const hemiLight = new THREE.HemisphereLight(0x443333, 0x111122);
+      const hemiLight = new ftthree.HemisphereLight(0x443333, 0x111122);
       viewer.scene.add(hemiLight);
 
-      const spotLight = new THREE.SpotLight(0xffffff);
+      const spotLight = new ftthree.SpotLight(0xffffff);
       spotLight.angle = Math.PI / 16;
       spotLight.penumbra = 0.5;
       spotLight.position.set(0, 8000, 1000);
       viewer.scene.add(spotLight);
 
       let geometry, material, mesh;
-      let selects = [];
-      const otherMeshes = [];
 
       // 需要轮廓高亮的物体
-      geometry = new THREE.BoxGeometry(500, 500, 500);
-      material = new THREE.MeshStandardMaterial({
+      geometry = new ftthree.BoxGeometry(500, 500, 500);
+      material = new ftthree.MeshStandardMaterial({
         color: 'green'
       });
-      mesh = new THREE.Mesh(geometry, material);
+      mesh = new ftthree.Mesh(geometry, material);
       mesh.position.set(50, 300, 400);
       viewer.scene.add(mesh);
-      otherMeshes.push(mesh);
-      selects.push(mesh);
 
-      geometry = new THREE.IcosahedronGeometry(250, 400);
-      material = new THREE.MeshStandardMaterial({
+      geometry = new ftthree.IcosahedronGeometry(250, 400);
+      material = new ftthree.MeshStandardMaterial({
         color: 'cyan'
       });
-      mesh = new THREE.Mesh(geometry, material);
+      mesh = new ftthree.Mesh(geometry, material);
       mesh.position.set(-600, 400, 100);
       viewer.scene.add(mesh);
       // selects.push(mesh);
 
-      geometry = new THREE.ConeGeometry(250, 500, 640);
-      material = new THREE.MeshStandardMaterial({
+      geometry = new ftthree.ConeGeometry(250, 500, 640);
+      material = new ftthree.MeshStandardMaterial({
         color: 'yellow'
       });
-      mesh = new THREE.Mesh(geometry, material);
+      mesh = new ftthree.Mesh(geometry, material);
       mesh.position.set(800, 400, 300);
       viewer.scene.add(mesh);
-      selects.push(mesh);
-
-      const outline = new ftthree.OutLine(viewer);
-      this.viewer.composer.addPass(outline);
-      outline.selectedObjects = selects;
+      ftthree.OutLine.setOutlineStyle(viewer.composer, {
+        edgeStrength: 8, //沟边深浅
+        edgeGlow: 0.5, //光晕
+        edgeThickness: 1.5, //粗细
+        pulsePeriod: 2, //闪烁 （1、2、3、4、5...闪烁，数字越大频率越慢）
+        visibleEdgeColor: 0x0042ff, //沟边颜色
+        hiddenEdgeColor: 0x000000 //被挡住的颜色
+      });
+      ftthree.OutLine.addOutLineObject(viewer.composer, mesh);
     </script>
   </body>
 </html>

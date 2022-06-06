@@ -28,8 +28,8 @@ export const data = {
     },
     {
       "level": 2,
-      "title": "createFxaaPass(renderer, canvas)",
-      "slug": "createfxaapass-renderer-canvas",
+      "title": "createSmaaPass(renderer, canvas)",
+      "slug": "createsmaapass-renderer-canvas",
       "children": []
     },
     {
@@ -42,6 +42,12 @@ export const data = {
       "level": 2,
       "title": "restoreMaterial(materials)",
       "slug": "restorematerial-materials",
+      "children": []
+    },
+    {
+      "level": 2,
+      "title": "createBloomPass(sceneObj, options)",
+      "slug": "createbloompass-sceneobj-options",
       "children": []
     }
   ],
