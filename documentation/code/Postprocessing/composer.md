@@ -13,12 +13,12 @@ title: composer
 - [Composer](#Composer)
   - [new Composer(sceneObj, opts)](#new_Composer_new)
   - [.enableComposer(enable)](#Composer+enableComposer)
-  - [.enableSmaaPass(enable)](#Composer+enableSmaaPass)
   - [.enableGammaCorrect(enable)](#Composer+enableGammaCorrect)
   - [.enableSaoPass(enable)](#Composer+enableSaoPass)
   - [.enableOutlinePass(enable)](#Composer+enableOutlinePass)
   - [.enableSsrPass(enable)](#Composer+enableSsrPass)
   - [.enableUnrealBloomPass(param)](#Composer+enableUnrealBloomPass)
+  - [.enableFxaaPass(enable)](#Composer+enableFxaaPass)
 
 <a name="new_Composer_new"></a>
 
@@ -36,7 +36,7 @@ title: composer
 | opts.dofEnabled         | <code>boolean</code> | 是否开启景深      |
 | opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光      |
 | opts.saoEnabled         | <code>boolean</code> | 是否开 sao        |
-| opts.smaaEnabled        | <code>boolean</code> | 是否开启抗锯齿    |
+| opts.fxaaEnabled        | <code>boolean</code> | 是否开启抗锯齿    |
 | opts.ssaoEnabled        | <code>boolean</code> | 环境光遮蔽        |
 | opts.ssrDistance        | <code>number</code>  | 环境反射距离      |
 | opts.ssrThickness       | <code>number</code>  | 环境反射强度      |
@@ -48,18 +48,6 @@ title: composer
 ### composer.enableComposer(enable)
 
 是否开启后处理效果合成器
-
-**Kind**: instance method of [<code>Composer</code>](#Composer)
-
-| Param  | Type                 |
-| ------ | -------------------- |
-| enable | <code>boolean</code> |
-
-<a name="Composer+enableSmaaPass"></a>
-
-### composer.enableSmaaPass(enable)
-
-是否开启 smaa 抗锯齿
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
@@ -129,3 +117,15 @@ sao 开关
 | param.unrealBloomEnabled | <code>boolean</code> | 是否开启单个泛光 |
 | param.bloomRadius        | <code>number</code>  | 泛光半径         |
 | param.bloomStrength      | <code>number</code>  | 泛光强度         |
+
+<a name="Composer+enableFxaaPass"></a>
+
+### composer.enableFxaaPass(enable)
+
+开启 fxaa 抗锯齿
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param  | Type                 | Description |
+| ------ | -------------------- | ----------- |
+| enable | <code>boolean</code> | 是否开启    |

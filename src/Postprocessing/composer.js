@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-07 21:21:41
+ * @LastEditTime: 2022-06-07 21:46:49
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -12,11 +12,12 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
-import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
+// import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
 import { SAOPass } from 'three/examples/jsm/postprocessing/SAOPass';
 import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass';
 import { SSRPass } from 'three/examples/jsm/postprocessing/SSRPass';
 import { ReflectorForSSRPass } from 'three/examples/jsm/objects/ReflectorForSSRPass';
+import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
 import { createBloomPass } from './unrealBloom';
 
 /**
@@ -29,7 +30,7 @@ import { createBloomPass } from './unrealBloom';
  * @param {boolean} opts.dofEnabled -  是否开启景深
  * @param {boolean} opts.unrealBloomEnabled - 是否开启泛光
  * @param {boolean}  opts.saoEnabled - 是否开sao
- * @param {boolean} opts.smaaEnabled - 是否开启抗锯齿
+ * @param {boolean} opts.fxaaEnabled - 是否开启抗锯齿
  * @param {boolean} opts.ssaoEnabled - 环境光遮蔽
  * @param {number} opts.ssrDistance - 环境反射距离
  * @param {number} opts.ssrThickness - 环境反射强度
@@ -45,7 +46,7 @@ class Composer {
       // dofEnabled, // 景深
       unrealBloomEnabled, // 是否开启泛光
       saoEnabled,
-      smaaEnabled, // 是否开启抗锯齿
+      fxaaEnabled, // 是否开启抗锯齿
       // ssaoEnabled, // 环境光遮蔽
       ssrDistance,
       ssrThickness,
@@ -57,21 +58,23 @@ class Composer {
     Object.assign(this, sceneObj);
     this.composerEnabled = enabled || false;
     this.composer = null;
-    this.renderPass = null;
-    this.effectSmaaPass = null;
-    this.saoPass = null;
-    this.ssaoPass = null;
-    this.ssaoPass = null;
-    this.saoPass = null;
-    this.outlinePass = null;
-    this.unrealBloomPass = null;
-    this.dofPass = null;
-    this.ssrPass = null;
-    this.GammaCorrect = null;
-    this.bloomComposer = null;
+    // this.renderPass = null;
+    // this.effectSmaaPass = null;
+    // this.saoPass = null;
+    // this.ssaoPass = null;
+    // this.ssaoPass = null;
+    // this.saoPass = null;
+    // this.outlinePass = null;
+    // this.unrealBloomPass = null;
+    // this.dofPass = null;
+    // this.ssrPass = null;
+    // this.GammaCorrect = null;
+    // this.bloomComposer = null;
+    // this.effectFxaaPass = null;
     if (this.composerEnabled) {
       this.enableComposer(true);
-      this.enableSmaaPass(smaaEnabled);
+      // this.enableSmaaPass(smaaEnabled);
+      this.enableFxaaPass(fxaaEnabled);
       this.enableSaoPass(saoEnabled);
       // this.enableSsaoPass(ssaoEnabled);
       this.enableOutlinePass(outlineEnabled);
@@ -99,25 +102,25 @@ class Composer {
     }
   }
 
-  /**
-   * @description 是否开启smaa抗锯齿
-   * @param {boolean} enable
-   */
-  enableSmaaPass(enable) {
-    if (enable && !this.effectFxaaPass) {
-      const pixelRatio = this.renderer.getPixelRatio();
-      const smaaPass = new SMAAPass(
-        this.canvas.clientWidth * pixelRatio,
-        this.canvas.clientHeight * pixelRatio
-      );
-      smaaPass.renderToScreen = true;
-      this.composer.addPass(smaaPass);
-      this.effectSmaaPass = smaaPass;
-    }
-    if (this.effectSmaaPass) {
-      this.effectSmaaPass.enabled = enable;
-    }
-  }
+  // /**
+  //  * @description 是否开启smaa抗锯齿
+  //  * @param {boolean} enable
+  //  */
+  // enableSmaaPass(enable) {
+  //   if (enable && !this.effectFxaaPass) {
+  //     const pixelRatio = this.renderer.getPixelRatio();
+  //     const smaaPass = new SMAAPass(
+  //       this.canvas.clientWidth * pixelRatio,
+  //       this.canvas.clientHeight * pixelRatio
+  //     );
+  //     smaaPass.renderToScreen = true;
+  //     this.composer.addPass(smaaPass);
+  //     this.effectSmaaPass = smaaPass;
+  //   }
+  //   if (this.effectSmaaPass) {
+  //     this.effectSmaaPass.enabled = enable;
+  //   }
+  // }
 
   /**
    * @description 是否开启颜色校正
@@ -245,6 +248,28 @@ class Composer {
     this.bloomComposer = bloomComposer;
     if (this.unrealBloomPass) {
       this.unrealBloomPass.enabled = unrealBloomEnabled;
+    }
+  }
+
+  /**
+   * @description  开启fxaa抗锯齿
+   * @param {boolean}enable -是否开启
+   */
+  enableFxaaPass(enable) {
+    if (enable && !this.effectFxaaPass) {
+      const pass = new ShaderPass(FXAAShader);
+      // eslint-disable-next-line
+      pass.uniforms['resolution'].value.set(
+        1 / this.canvas.clientWidth,
+        1 / this.canvas.clientHeight
+      );
+      pass.setSize(this.width, this.height);
+      pass.renderToScreen = true;
+      this.composer.addPass(pass);
+      this.effectFxaaPass = pass;
+    }
+    if (this.effectFxaaPass) {
+      this.effectFxaaPass.enabled = enable;
     }
   }
 }

@@ -27,12 +27,6 @@ export const data = {
         },
         {
           "level": 3,
-          "title": "composer.enableSmaaPass(enable)",
-          "slug": "composer-enablesmaapass-enable",
-          "children": []
-        },
-        {
-          "level": 3,
           "title": "composer.enableGammaCorrect(enable)",
           "slug": "composer-enablegammacorrect-enable",
           "children": []
@@ -60,13 +54,19 @@ export const data = {
           "title": "composer.enableUnrealBloomPass(param)",
           "slug": "composer-enableunrealbloompass-param",
           "children": []
+        },
+        {
+          "level": 3,
+          "title": "composer.enableFxaaPass(enable)",
+          "slug": "composer-enablefxaapass-enable",
+          "children": []
         }
       ]
     }
   ],
   "readingTime": {
-    "minutes": 1.45,
-    "words": 434
+    "minutes": 1.46,
+    "words": 437
   },
   "filePathRelative": "code/Postprocessing/composer.md"
 }

@@ -7,12 +7,12 @@
 <ul>
 <li><a href="#new_Composer_new">new Composer(sceneObj, opts)</a></li>
 <li><a href="#Composer+enableComposer">.enableComposer(enable)</a></li>
-<li><a href="#Composer+enableSmaaPass">.enableSmaaPass(enable)</a></li>
 <li><a href="#Composer+enableGammaCorrect">.enableGammaCorrect(enable)</a></li>
 <li><a href="#Composer+enableSaoPass">.enableSaoPass(enable)</a></li>
 <li><a href="#Composer+enableOutlinePass">.enableOutlinePass(enable)</a></li>
 <li><a href="#Composer+enableSsrPass">.enableSsrPass(enable)</a></li>
 <li><a href="#Composer+enableUnrealBloomPass">.enableUnrealBloomPass(param)</a></li>
+<li><a href="#Composer+enableFxaaPass">.enableFxaaPass(enable)</a></li>
 </ul>
 </li>
 </ul>
@@ -69,7 +69,7 @@
 <td>是否开sao</td>
 </tr>
 <tr>
-<td>opts.smaaEnabled</td>
+<td>opts.fxaaEnabled</td>
 <td><code>boolean</code></td>
 <td>是否开启抗锯齿</td>
 </tr>
@@ -103,24 +103,6 @@
 <p><a name="Composer+enableComposer"></a></p>
 <h3 id="composer-enablecomposer-enable" tabindex="-1"><a class="header-anchor" href="#composer-enablecomposer-enable" aria-hidden="true">#</a> composer.enableComposer(enable)</h3>
 <p>是否开启后处理效果合成器</p>
-<p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
-<table>
-<thead>
-<tr>
-<th>Param</th>
-<th>Type</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>enable</td>
-<td><code>boolean</code></td>
-</tr>
-</tbody>
-</table>
-<p><a name="Composer+enableSmaaPass"></a></p>
-<h3 id="composer-enablesmaapass-enable" tabindex="-1"><a class="header-anchor" href="#composer-enablesmaapass-enable" aria-hidden="true">#</a> composer.enableSmaaPass(enable)</h3>
-<p>是否开启smaa抗锯齿</p>
 <p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
 <table>
 <thead>
@@ -242,6 +224,26 @@
 <td>param.bloomStrength</td>
 <td><code>number</code></td>
 <td>泛光强度</td>
+</tr>
+</tbody>
+</table>
+<p><a name="Composer+enableFxaaPass"></a></p>
+<h3 id="composer-enablefxaapass-enable" tabindex="-1"><a class="header-anchor" href="#composer-enablefxaapass-enable" aria-hidden="true">#</a> composer.enableFxaaPass(enable)</h3>
+<p>开启fxaa抗锯齿</p>
+<p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Param</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>enable</td>
+<td><code>boolean</code></td>
+<td>是否开启</td>
 </tr>
 </tbody>
 </table>

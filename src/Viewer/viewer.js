@@ -101,7 +101,7 @@ class Viewer {
       dofEnabled: false, // 景深
       unrealBloomEnabled: false, // 是否开启泛光
       saoEnabled: false,
-      smaaEnabled: false, // 是否开启抗锯齿
+      fxaaEnabled: false, // 是否开启抗锯齿
       ssaoEnabled: false, // 环境光遮蔽
       ssrDistance: 10,
       ssrThickness: 0.5,
