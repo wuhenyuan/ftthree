@@ -226,7 +226,7 @@
 <tr>
 <td>param</td>
 <td><code>*</code></td>
-<td></td>
+<td>-泛光参数</td>
 </tr>
 <tr>
 <td>param.unrealBloomEnabled</td>

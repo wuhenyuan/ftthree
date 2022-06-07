@@ -65,8 +65,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 1.43,
-    "words": 430
+    "minutes": 1.45,
+    "words": 434
   },
   "filePathRelative": "newCode/Postprocessing/composer.md"
 }

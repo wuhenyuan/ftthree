@@ -3,13 +3,12 @@
  * @Autor: xjh
  * @Date: 2021-06-10 11:50:24
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-06 19:48:44
+ * @LastEditTime: 2022-06-07 21:10:44
  */
 import * as THREE from 'three';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
 // import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 
 /**
@@ -20,22 +19,22 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 function createUnrealBloomPass(canvas, options) {
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(canvas.clientWidth, canvas.clientHeight),
-    1.13,
-    0,
-    0.69
+    1.5,
+    0.4,
+    0.85
   );
   const params = options || {
     // bloomThreshold: 0.69,
-    bloomStrength: 1.13, // 辉光强度
+    bloomStrength: 5, // 辉光强度
     bloomRadius: 0
   };
-  // bloomPass.threshold = params.bloomThreshold;
+  bloomPass.threshold = 0;
   bloomPass.strength = params.bloomStrength;
   bloomPass.radius = params.bloomRadius;
   bloomPass.basic = new THREE.MeshBasicMaterial({ color: 0x29ebe2 });
   return bloomPass;
 }
-//
+
 /**
  * @description ShaderPass，自定义着色器pass
  * @param bloomComposer
@@ -130,13 +129,11 @@ function restoreMaterial(materials) {
  * @param options
  */
 function createBloomPass(sceneObj, options) {
-  const { scene, camera, renderer, canvas } = sceneObj;
-  const renderPass = new RenderPass(scene, camera);
+  const { renderer, canvas } = sceneObj;
   const bloomComposer = new EffectComposer(renderer);
   bloomComposer.renderToScreen = false; // 不渲染到屏幕上
   const bloomPass = createUnrealBloomPass(canvas, options);
-  bloomComposer.addPass(renderPass);
-  bloomComposer.addPass(bloomPass);
+  // bloomComposer.addPass(bloomPass);
   const shaderPass = createShaderPass(bloomComposer);
   return { bloomComposer, bloomPass, shaderPass };
 }

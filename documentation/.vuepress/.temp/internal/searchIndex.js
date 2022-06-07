@@ -40,13 +40,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "clickHandle",
-    "headers": [],
-    "path": "/code/Handle/clickHandle.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "基础要素类",
     "headers": [
       {
@@ -93,9 +86,9 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "__index__",
+    "title": "clickHandle",
     "headers": [],
-    "path": "/code/LayerService/__index__.html",
+    "path": "/code/Handle/clickHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -142,6 +135,13 @@ export const searchIndex = [
   {
     "title": "__index__",
     "headers": [],
+    "path": "/code/LayerService/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
     "path": "/code/MapUtils/__index__.html",
     "pathLocale": "/",
     "extraFields": []
@@ -165,8 +165,20 @@ export const searchIndex = [
     "headers": [
       {
         "level": 2,
+        "title": "title: bloom",
+        "slug": "title-bloom",
+        "children": []
+      },
+      {
+        "level": 2,
         "title": "bloom(scene, name)",
         "slug": "bloom-scene-name",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
         "children": []
       }
     ],
@@ -1029,6 +1041,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Polygon/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "线性文字",
     "headers": [
       {
@@ -1135,13 +1154,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/PolyExtruded/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Polygon/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

@@ -75,7 +75,6 @@ class Viewer {
     this.renderer.setClearColor(new THREE.Color(backColor));
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputEncoding = THREE.sRGBEncoding;
-    // this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1;
     this.canvas.appendChild(this.renderer.domElement);
 
@@ -125,9 +124,9 @@ class Viewer {
     this.composerEnabled = this.composer.composerEnabled;
 
     this.materials = {};
-    this.bloomEnabled = this.composer.unrealBloomPass.enabled;
     this.finalcomposer = this.composer.composer;
     this.bloomComposer = this.composer.bloomComposer;
+    this.bloomPass = this.composer.unrealBloomPass;
     this.bloomLayer = createLayer(1);
 
     // 注册entity的click事件
@@ -165,8 +164,9 @@ class Viewer {
       if (!this.composerEnabled) {
         this.renderer.render(this.scene, this.camera);
       } else {
+        if (this.bloomPass.enabled) this.readyToBloom();
         this.finalcomposer.render();
-        if (this.bloomEnabled) this.readyToBloom();
+        this.renderer.clearDepth();
       }
     };
     const animate = () => {
@@ -209,13 +209,15 @@ class Viewer {
     // Update renderer
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.composer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+    if (this.bloomPass.enabled)
+      this.bloomComposer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+    if (this.composerEnabled)
+      this.finalcomposer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
   }
 
   readyToBloom() {
     this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
     this.bloomComposer.render();
-    // scene.traverse(restoreMaterial(this.materials));
     this.scene.traverse(restoreMaterial(this.materials));
   }
 }
