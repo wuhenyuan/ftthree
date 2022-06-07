@@ -18,6 +18,7 @@ title: composer
   - [.enableSaoPass(enable)](#Composer+enableSaoPass)
   - [.enableOutlinePass(enable)](#Composer+enableOutlinePass)
   - [.enableSsrPass(enable)](#Composer+enableSsrPass)
+  - [.enableUnrealBloomPass(param)](#Composer+enableUnrealBloomPass)
 
 <a name="new_Composer_new"></a>
 
@@ -113,3 +114,18 @@ sao 开关
 | Param  | Type                 | Description      |
 | ------ | -------------------- | ---------------- |
 | enable | <code>boolean</code> | 是否开启环境反射 |
+
+<a name="Composer+enableUnrealBloomPass"></a>
+
+### composer.enableUnrealBloomPass(param)
+
+开启泛光
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param                    | Type                 | Description      |
+| ------------------------ | -------------------- | ---------------- |
+| param                    | <code>\*</code>      |                  |
+| param.unrealBloomEnabled | <code>boolean</code> | 是否开启单个泛光 |
+| param.bloomRadius        | <code>number</code>  | 泛光半径         |
+| param.bloomStrength      | <code>number</code>  | 泛光强度         |

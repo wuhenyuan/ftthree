@@ -7,8 +7,6 @@
 <dt><a href="#createShaderPass">createShaderPass(bloomComposer)</a></dt>
 <dd><p>ShaderPass，自定义着色器pass</p>
 </dd>
-<dt><a href="#createSmaaPass">createSmaaPass(renderer, canvas)</a></dt>
-<dd></dd>
 <dt><a href="#darkenNonBloomed">darkenNonBloomed(bloomLayer, materials)</a></dt>
 <dd><p>存储当前网格对象材质</p>
 </dd>
@@ -54,24 +52,6 @@
 <tbody>
 <tr>
 <td>bloomComposer</td>
-</tr>
-</tbody>
-</table>
-<p><a name="createSmaaPass"></a></p>
-<h2 id="createsmaapass-renderer-canvas" tabindex="-1"><a class="header-anchor" href="#createsmaapass-renderer-canvas" aria-hidden="true">#</a> createSmaaPass(renderer, canvas)</h2>
-<p><strong>Kind</strong>: global function</p>
-<table>
-<thead>
-<tr>
-<th>Param</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>renderer</td>
-</tr>
-<tr>
-<td>canvas</td>
 </tr>
 </tbody>
 </table>

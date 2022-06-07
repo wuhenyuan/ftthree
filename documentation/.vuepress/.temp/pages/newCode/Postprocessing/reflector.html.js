@@ -10,39 +10,32 @@ export const data = {
   "headers": [
     {
       "level": 2,
-      "title": "Reflector",
-      "slug": "reflector-1",
-      "children": [
-        {
-          "level": 3,
-          "title": "new Reflector(viewer)",
-          "slug": "new-reflector-viewer",
-          "children": []
-        },
-        {
-          "level": 3,
-          "title": "Reflector.addSelectObject(composer, selects)",
-          "slug": "reflector-addselectobject-composer-selects",
-          "children": []
-        },
-        {
-          "level": 3,
-          "title": "Reflector.ssrDistance(composer, distance)",
-          "slug": "reflector-ssrdistance-composer-distance",
-          "children": []
-        },
-        {
-          "level": 3,
-          "title": "Reflector.ssrThickness(composer, ssrThickness)",
-          "slug": "reflector-ssrthickness-composer-ssrthickness",
-          "children": []
-        }
-      ]
+      "title": "Functions",
+      "slug": "functions",
+      "children": []
+    },
+    {
+      "level": 2,
+      "title": "addReflectorObject(composer, selects)",
+      "slug": "addreflectorobject-composer-selects",
+      "children": []
+    },
+    {
+      "level": 2,
+      "title": "setSsrDistance(composer, distance)",
+      "slug": "setssrdistance-composer-distance",
+      "children": []
+    },
+    {
+      "level": 2,
+      "title": "setSsrThickness(composer, ssrThickness)",
+      "slug": "setssrthickness-composer-ssrthickness",
+      "children": []
     }
   ],
   "readingTime": {
-    "minutes": 0.66,
-    "words": 197
+    "minutes": 0.62,
+    "words": 187
   },
   "filePathRelative": "newCode/Postprocessing/reflector.md"
 }

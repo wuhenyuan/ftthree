@@ -54,13 +54,19 @@ export const data = {
           "title": "composer.enableSsrPass(enable)",
           "slug": "composer-enablessrpass-enable",
           "children": []
+        },
+        {
+          "level": 3,
+          "title": "composer.enableUnrealBloomPass(param)",
+          "slug": "composer-enableunrealbloompass-param",
+          "children": []
         }
       ]
     }
   ],
   "readingTime": {
-    "minutes": 1.24,
-    "words": 373
+    "minutes": 1.43,
+    "words": 430
   },
   "filePathRelative": "code/Postprocessing/composer.md"
 }

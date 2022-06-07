@@ -12,6 +12,7 @@
 <li><a href="#Composer+enableSaoPass">.enableSaoPass(enable)</a></li>
 <li><a href="#Composer+enableOutlinePass">.enableOutlinePass(enable)</a></li>
 <li><a href="#Composer+enableSsrPass">.enableSsrPass(enable)</a></li>
+<li><a href="#Composer+enableUnrealBloomPass">.enableUnrealBloomPass(param)</a></li>
 </ul>
 </li>
 </ul>
@@ -65,7 +66,7 @@
 <tr>
 <td>opts.saoEnabled-</td>
 <td><code>boolean</code></td>
-<td>是否开 sao</td>
+<td>是否开sao</td>
 </tr>
 <tr>
 <td>opts.smaaEnabled</td>
@@ -119,7 +120,7 @@
 </table>
 <p><a name="Composer+enableSmaaPass"></a></p>
 <h3 id="composer-enablesmaapass-enable" tabindex="-1"><a class="header-anchor" href="#composer-enablesmaapass-enable" aria-hidden="true">#</a> composer.enableSmaaPass(enable)</h3>
-<p>是否开启 smaa 抗锯齿</p>
+<p>是否开启smaa抗锯齿</p>
 <p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
 <table>
 <thead>
@@ -155,7 +156,7 @@
 </table>
 <p><a name="Composer+enableSaoPass"></a></p>
 <h3 id="composer-enablesaopass-enable" tabindex="-1"><a class="header-anchor" href="#composer-enablesaopass-enable" aria-hidden="true">#</a> composer.enableSaoPass(enable)</h3>
-<p>sao 开关</p>
+<p>sao开关</p>
 <p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
 <table>
 <thead>
@@ -206,6 +207,41 @@
 <td>enable</td>
 <td><code>boolean</code></td>
 <td>是否开启环境反射</td>
+</tr>
+</tbody>
+</table>
+<p><a name="Composer+enableUnrealBloomPass"></a></p>
+<h3 id="composer-enableunrealbloompass-param" tabindex="-1"><a class="header-anchor" href="#composer-enableunrealbloompass-param" aria-hidden="true">#</a> composer.enableUnrealBloomPass(param)</h3>
+<p>开启泛光</p>
+<p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Param</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>param</td>
+<td><code>*</code></td>
+<td></td>
+</tr>
+<tr>
+<td>param.unrealBloomEnabled</td>
+<td><code>boolean</code></td>
+<td>是否开启单个泛光</td>
+</tr>
+<tr>
+<td>param.bloomRadius</td>
+<td><code>number</code></td>
+<td>泛光半径</td>
+</tr>
+<tr>
+<td>param.bloomStrength</td>
+<td><code>number</code></td>
+<td>泛光强度</td>
 </tr>
 </tbody>
 </table>

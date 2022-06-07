@@ -1,40 +1,20 @@
 <template><h1 id="reflector" tabindex="-1"><a class="header-anchor" href="#reflector" aria-hidden="true">#</a> reflector</h1>
-<p><a name="Reflector"></a></p>
-<h2 id="reflector-1" tabindex="-1"><a class="header-anchor" href="#reflector-1" aria-hidden="true">#</a> Reflector</h2>
-<p><strong>Kind</strong>: global class</p>
-<ul>
-<li><a href="#Reflector">Reflector</a>
-<ul>
-<li><a href="#new_Reflector_new">new Reflector(viewer)</a></li>
-<li><a href="#Reflector.addSelectObject">.addSelectObject(composer, selects)</a></li>
-<li><a href="#Reflector.ssrDistance">.ssrDistance(composer, distance)</a></li>
-<li><a href="#Reflector.ssrThickness">.ssrThickness(composer, ssrThickness)</a></li>
-</ul>
-</li>
-</ul>
-<p><a name="new_Reflector_new"></a></p>
-<h3 id="new-reflector-viewer" tabindex="-1"><a class="header-anchor" href="#new-reflector-viewer" aria-hidden="true">#</a> new Reflector(viewer)</h3>
-<p>指定物体对周边环境的镜面反射</p>
-<table>
-<thead>
-<tr>
-<th>Param</th>
-<th>Type</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>viewer</td>
-<td><code>object</code></td>
-<td>场景类</td>
-</tr>
-</tbody>
-</table>
-<p><a name="Reflector.addSelectObject"></a></p>
-<h3 id="reflector-addselectobject-composer-selects" tabindex="-1"><a class="header-anchor" href="#reflector-addselectobject-composer-selects" aria-hidden="true">#</a> Reflector.addSelectObject(composer, selects)</h3>
+<h2 id="functions" tabindex="-1"><a class="header-anchor" href="#functions" aria-hidden="true">#</a> Functions</h2>
+<dl>
+<dt><a href="#addReflectorObject">addReflectorObject(composer, selects)</a></dt>
+<dd><p>加入场景反射对象</p>
+</dd>
+<dt><a href="#setSsrDistance">setSsrDistance(composer, distance)</a></dt>
+<dd><p>环境反射距离</p>
+</dd>
+<dt><a href="#setSsrThickness">setSsrThickness(composer, ssrThickness)</a></dt>
+<dd><p>环境反射强度</p>
+</dd>
+</dl>
+<p><a name="addReflectorObject"></a></p>
+<h2 id="addreflectorobject-composer-selects" tabindex="-1"><a class="header-anchor" href="#addreflectorobject-composer-selects" aria-hidden="true">#</a> addReflectorObject(composer, selects)</h2>
 <p>加入场景反射对象</p>
-<p><strong>Kind</strong>: static method of <a href="#Reflector"><code>Reflector</code></a></p>
+<p><strong>Kind</strong>: global function</p>
 <table>
 <thead>
 <tr>
@@ -56,10 +36,10 @@
 </tr>
 </tbody>
 </table>
-<p><a name="Reflector.ssrDistance"></a></p>
-<h3 id="reflector-ssrdistance-composer-distance" tabindex="-1"><a class="header-anchor" href="#reflector-ssrdistance-composer-distance" aria-hidden="true">#</a> Reflector.ssrDistance(composer, distance)</h3>
+<p><a name="setSsrDistance"></a></p>
+<h2 id="setssrdistance-composer-distance" tabindex="-1"><a class="header-anchor" href="#setssrdistance-composer-distance" aria-hidden="true">#</a> setSsrDistance(composer, distance)</h2>
 <p>环境反射距离</p>
-<p><strong>Kind</strong>: static method of <a href="#Reflector"><code>Reflector</code></a></p>
+<p><strong>Kind</strong>: global function</p>
 <table>
 <thead>
 <tr>
@@ -81,10 +61,10 @@
 </tr>
 </tbody>
 </table>
-<p><a name="Reflector.ssrThickness"></a></p>
-<h3 id="reflector-ssrthickness-composer-ssrthickness" tabindex="-1"><a class="header-anchor" href="#reflector-ssrthickness-composer-ssrthickness" aria-hidden="true">#</a> Reflector.ssrThickness(composer, ssrThickness)</h3>
+<p><a name="setSsrThickness"></a></p>
+<h2 id="setssrthickness-composer-ssrthickness" tabindex="-1"><a class="header-anchor" href="#setssrthickness-composer-ssrthickness" aria-hidden="true">#</a> setSsrThickness(composer, ssrThickness)</h2>
 <p>环境反射强度</p>
-<p><strong>Kind</strong>: static method of <a href="#Reflector"><code>Reflector</code></a></p>
+<p><strong>Kind</strong>: global function</p>
 <table>
 <thead>
 <tr>

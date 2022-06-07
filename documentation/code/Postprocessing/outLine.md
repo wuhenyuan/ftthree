@@ -4,43 +4,37 @@ title: outLine
 
 # outLine
 
-<a name="OutLine"></a>
+## Functions
 
-## OutLine
+<dl>
+<dt><a href="#addOutLineObject">addOutLineObject(composer, object)</a></dt>
+<dd><p>对指定的“子模型元素”，外轮廓高亮显示</p>
+</dd>
+<dt><a href="#setOutlineStyle">setOutlineStyle(composer, options)</a></dt>
+<dd><p>设置外轮廓高亮的样式</p>
+</dd>
+</dl>
 
-**Kind**: global class
+<a name="addOutLineObject"></a>
 
-- [OutLine](#OutLine)
-  - [new OutLine()](#new_OutLine_new)
-  - [.addOutLineObject(composer, object)](#OutLine.addOutLineObject)
-  - [.setOutlineStyle(composer, options)](#OutLine.setOutlineStyle)
-
-<a name="new_OutLine_new"></a>
-
-### new OutLine()
-
-轮廓高亮效果设置
-
-<a name="OutLine.addOutLineObject"></a>
-
-### OutLine.addOutLineObject(composer, object)
+## addOutLineObject(composer, object)
 
 对指定的“子模型元素”，外轮廓高亮显示
 
-**Kind**: static method of [<code>OutLine</code>](#OutLine)
+**Kind**: global function
 
 | Param    | Type                | Description  |
 | -------- | ------------------- | ------------ |
 | composer |                     | 后处理效果类 |
 | object   | <code>object</code> | 子模型元素   |
 
-<a name="OutLine.setOutlineStyle"></a>
+<a name="setOutlineStyle"></a>
 
-### OutLine.setOutlineStyle(composer, options)
+## setOutlineStyle(composer, options)
 
 设置外轮廓高亮的样式
 
-**Kind**: static method of [<code>OutLine</code>](#OutLine)
+**Kind**: global function
 
 | Param                    | Type                | Description                  |
 | ------------------------ | ------------------- | ---------------------------- |
@@ -118,7 +112,7 @@ title: outLine
           dofEnabled: false, // 景深
           unrealBloomEnabled: false, // 是否开启泛光
           saoEnabled: false,
-          smaaEnabled: false, // 是否开启抗锯齿
+          smaaEnabled: true, // 是否开启抗锯齿
           ssaoEnabled: false, // 环境光遮蔽
           ssrDistance: 0,
           ssrThickness: 0,
@@ -127,7 +121,6 @@ title: outLine
         }
       });
       window.viewer = viewer;
-      viewer.openPostprocessing = true;
 
       viewer.camera.near = 0.1;
       viewer.camera.far = 10000;
@@ -174,7 +167,7 @@ title: outLine
       mesh = new ftthree.Mesh(geometry, material);
       mesh.position.set(800, 400, 300);
       viewer.scene.add(mesh);
-      ftthree.OutLine.setOutlineStyle(viewer.composer, {
+      ftthree.setOutlineStyle(viewer.composer, {
         edgeStrength: 8, //沟边深浅
         edgeGlow: 0.5, //光晕
         edgeThickness: 1.5, //粗细
@@ -182,7 +175,7 @@ title: outLine
         visibleEdgeColor: 0x0042ff, //沟边颜色
         hiddenEdgeColor: 0x000000 //被挡住的颜色
       });
-      ftthree.OutLine.addOutLineObject(viewer.composer, mesh);
+      ftthree.addOutLineObject(viewer.composer, mesh);
     </script>
   </body>
 </html>

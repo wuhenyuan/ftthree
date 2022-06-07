@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-01 20:18:37
+ * @LastEditTime: 2022-06-07 17:53:50
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -54,6 +54,6 @@ sidebarDepth: 2
 | 5    | [new ftThree.FlowGlowPlaneLine](./Entity/Line/flowGlowPlaneLine.md) |    发光流动线    |
 | 6    |        [new ftThree.ftHeatMap](./Entity/Plane/ftHeatMap.md)         |      热力图      |
 | 7    |   [new ftThree.GridHeatMap](./Entity/PolyExtruded/gridHeatmap.md)   |    网格热力图    |
-| 8    |       [new ftThree.Reflector](./Postprocessing/reflector.md)        |     环境反射     |
-| 9    |         [new ftThree.Outline](./Postprocessing/outLine.md)          | 轮廓高亮效果设置 |
+| 8    |             [Reflector](./Postprocessing/reflector.md)              |     环境反射     |
+| 9    |               [Outline](./Postprocessing/outLine.md)                | 轮廓高亮效果设置 |
 | 10   |            [new ftThree.Ocean](./Entity/Plane/ocean.md)             |     海洋材质     |

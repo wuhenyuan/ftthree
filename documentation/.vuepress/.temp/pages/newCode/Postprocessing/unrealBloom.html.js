@@ -28,12 +28,6 @@ export const data = {
     },
     {
       "level": 2,
-      "title": "createSmaaPass(renderer, canvas)",
-      "slug": "createsmaapass-renderer-canvas",
-      "children": []
-    },
-    {
-      "level": 2,
       "title": "darkenNonBloomed(bloomLayer, materials)",
       "slug": "darkennonbloomed-bloomlayer-materials",
       "children": []
@@ -58,8 +52,8 @@ export const data = {
     }
   ],
   "readingTime": {
-    "minutes": 1.02,
-    "words": 305
+    "minutes": 0.94,
+    "words": 281
   },
   "filePathRelative": "newCode/Postprocessing/unrealBloom.md"
 }
