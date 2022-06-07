@@ -7,12 +7,12 @@ export const pagesComponents = {
   "v-146a1089": defineAsyncComponent(() => import(/* webpackChunkName: "v-146a1089" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/index.html.vue")),
   // path: /code/DrawHelper/__index__.html
   "v-343684db": defineAsyncComponent(() => import(/* webpackChunkName: "v-343684db" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/DrawHelper/__index__.html.vue")),
+  // path: /code/Handle/clickHandle.html
+  "v-5bdcaf47": defineAsyncComponent(() => import(/* webpackChunkName: "v-5bdcaf47" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Handle/clickHandle.html.vue")),
   // path: /code/Entity/entity.html
   "v-7d5a19da": defineAsyncComponent(() => import(/* webpackChunkName: "v-7d5a19da" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/entity.html.vue")),
   // path: /code/Entity/__index__.html
   "v-66b8c32c": defineAsyncComponent(() => import(/* webpackChunkName: "v-66b8c32c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/__index__.html.vue")),
-  // path: /code/Handle/clickHandle.html
-  "v-5bdcaf47": defineAsyncComponent(() => import(/* webpackChunkName: "v-5bdcaf47" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Handle/clickHandle.html.vue")),
   // path: /code/LayerService/__index__.html
   "v-43d666c9": defineAsyncComponent(() => import(/* webpackChunkName: "v-43d666c9" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LayerService/__index__.html.vue")),
   // path: /code/LoadService/glbLayer.html
@@ -65,10 +65,6 @@ export const pagesComponents = {
   "v-2330a9f3": defineAsyncComponent(() => import(/* webpackChunkName: "v-2330a9f3" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Viewer/viewer.html.vue")),
   // path: /code/Viewer/__index__.html
   "v-2a9f674a": defineAsyncComponent(() => import(/* webpackChunkName: "v-2a9f674a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Viewer/__index__.html.vue")),
-  // path: /newCode/Entity/entity.html
-  "v-030b73b6": defineAsyncComponent(() => import(/* webpackChunkName: "v-030b73b6" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/entity.html.vue")),
-  // path: /newCode/Entity/__index__.html
-  "v-4fdf9a18": defineAsyncComponent(() => import(/* webpackChunkName: "v-4fdf9a18" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/__index__.html.vue")),
   // path: /code/Entity/Line/baseWall.html
   "v-bb721034": defineAsyncComponent(() => import(/* webpackChunkName: "v-bb721034" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Line/baseWall.html.vue")),
   // path: /code/Entity/Line/flowGlowPlaneLine.html
@@ -113,66 +109,6 @@ export const pagesComponents = {
   "v-02af9728": defineAsyncComponent(() => import(/* webpackChunkName: "v-02af9728" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/PolyExtruded/__index__.html.vue")),
   // path: /code/Entity/Polygon/__index__.html
   "v-40926e02": defineAsyncComponent(() => import(/* webpackChunkName: "v-40926e02" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Polygon/__index__.html.vue")),
-  // path: /newCode/Entity/PolyExtruded/extrudeMesh.html
-  "v-35c2ca9a": defineAsyncComponent(() => import(/* webpackChunkName: "v-35c2ca9a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/extrudeMesh.html.vue")),
-  // path: /newCode/Entity/PolyExtruded/gridHeatmap.html
-  "v-9afc69f4": defineAsyncComponent(() => import(/* webpackChunkName: "v-9afc69f4" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/gridHeatmap.html.vue")),
-  // path: /newCode/Entity/PolyExtruded/__index__.html
-  "v-5e7af38c": defineAsyncComponent(() => import(/* webpackChunkName: "v-5e7af38c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
-  // path: /newCode/Entity/Polygon/__index__.html
-  "v-516992a6": defineAsyncComponent(() => import(/* webpackChunkName: "v-516992a6" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/Polygon/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-/gridHeatmap.html.vue")),
-  // path: /newCode/Entity/PolyExtruded/__index__.html
-  "v-5e7af38c": defineAsyncComponent(() => import(/* webpackChunkName: "v-5e7af38c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
-  // path: /newCode/Entity/Polygon/__index__.html
-  "v-516992a6": defineAsyncComponent(() => import(/* webpackChunkName: "v-516992a6" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/Polygon/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-ewCode/Entity/PolyExtruded/__index__.html.vue")),
-  // path: /newCode/Entity/Polygon/__index__.html
-  "v-516992a6": defineAsyncComponent(() => import(/* webpackChunkName: "v-516992a6" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/Polygon/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-wCode/Entity/Polygon/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-pages/newCode/Entity/Polygon/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-ess/.temp/pages/newCode/Entity/Polygon/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-Code/Entity/PolyExtruded/__index__.html.vue")),
-  // path: /newCode/Entity/Polygon/__index__.html
-  "v-516992a6": defineAsyncComponent(() => import(/* webpackChunkName: "v-516992a6" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/Polygon/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-Code/Entity/PolyExtruded/__index__.html.vue")),
-  // path: /newCode/Entity/Polygon/__index__.html
-  "v-516992a6": defineAsyncComponent(() => import(/* webpackChunkName: "v-516992a6" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/Polygon/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-pages/newCode/Entity/Polygon/__index__.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-ity/PolyExtruded/extrudeMesh.html.vue")),
-  // path: /newCode/Entity/PolyExtruded/gridHeatmap.html
-  "v-9afc69f4": defineAsyncComponent(() => import(/* webpackChunkName: "v-9afc69f4" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/gridHeatmap.html.vue")),
-  // path: /newCode/Entity/PolyExtruded/__index__.html
-  "v-5e7af38c": defineAsyncComponent(() => import(/* webpackChunkName: "v-5e7af38c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
-  // path: /newCode/Entity/Polygon/__index__.html
-  "v-516992a6": defineAsyncComponent(() => import(/* webpackChunkName: "v-516992a6" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/Polygon/__index__.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
 }
