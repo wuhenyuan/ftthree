@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-07 21:13:18
+ * @LastEditTime: 2022-06-07 21:21:41
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -138,7 +138,7 @@ class Composer {
         this.camera,
         false,
         true,
-        new THREE.Vector2(1 / this.width, 1 / this.height)
+        new THREE.Vector2(1 / this.canvas.clientWidth, 1 / this.canvas.clientHeight)
       );
       pass.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
       // pass.renderToScreen = true

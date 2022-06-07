@@ -23,11 +23,17 @@ export const data = {
       "title": "效果类",
       "slug": "效果类",
       "children": []
+    },
+    {
+      "level": 2,
+      "title": "动画",
+      "slug": "动画",
+      "children": []
     }
   ],
   "readingTime": {
-    "minutes": 1.16,
-    "words": 347
+    "minutes": 1.18,
+    "words": 355
   },
   "filePathRelative": "code/README.md"
 }

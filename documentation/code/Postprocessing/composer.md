@@ -35,7 +35,7 @@ title: composer
 | opts.bloomStrength      | <code>number</code>  | 泛光强度          |
 | opts.dofEnabled         | <code>boolean</code> | 是否开启景深      |
 | opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光      |
-| opts.saoEnabled-        | <code>boolean</code> | 是否开 sao        |
+| opts.saoEnabled         | <code>boolean</code> | 是否开 sao        |
 | opts.smaaEnabled        | <code>boolean</code> | 是否开启抗锯齿    |
 | opts.ssaoEnabled        | <code>boolean</code> | 环境光遮蔽        |
 | opts.ssrDistance        | <code>number</code>  | 环境反射距离      |
@@ -125,7 +125,7 @@ sao 开关
 
 | Param                    | Type                 | Description      |
 | ------------------------ | -------------------- | ---------------- |
-| param                    | <code>\*</code>      |                  |
+| param                    | <code>\*</code>      | -泛光参数        |
 | param.unrealBloomEnabled | <code>boolean</code> | 是否开启单个泛光 |
 | param.bloomRadius        | <code>number</code>  | 泛光半径         |
 | param.bloomStrength      | <code>number</code>  | 泛光强度         |

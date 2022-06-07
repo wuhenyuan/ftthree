@@ -26,6 +26,12 @@ export const searchIndex = [
         "title": "效果类",
         "slug": "效果类",
         "children": []
+      },
+      {
+        "level": 2,
+        "title": "动画",
+        "slug": "动画",
+        "children": []
       }
     ],
     "path": "/code/",
@@ -93,6 +99,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/LayerService/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "glbLayer",
     "headers": [
       {
@@ -129,13 +142,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/LoadService/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/LayerService/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -854,6 +860,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "electricShield",
+    "headers": [],
+    "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "baseWall",
     "headers": [],
     "path": "/code/Entity/Line/baseWall.html",
@@ -978,13 +991,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "electricShield",
-    "headers": [],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "热力图",
     "headers": [
       {
@@ -1037,13 +1043,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Plane/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Polygon/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1154,6 +1153,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/PolyExtruded/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Polygon/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

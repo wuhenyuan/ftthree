@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-07 19:29:50
+ * @LastEditTime: 2022-06-07 21:28:35
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -98,6 +98,33 @@ sidebarDepth: 2</p>
 <tbody>
 <tr>
 <td>1</td>
+<td style="text-align:center"><RouterLink to="/code/Postprocessing/reflector.html">Reflector</RouterLink></td>
+<td style="text-align:center">环境反射</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align:center"><RouterLink to="/code/Postprocessing/outLine.html">Outline</RouterLink></td>
+<td style="text-align:center">轮廓高亮效果设置</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align:center"><RouterLink to="/code/Postprocessing/bloom.html">Bloom</RouterLink></td>
+<td style="text-align:center">泛光设置</td>
+</tr>
+</tbody>
+</table>
+<h2 id="动画" tabindex="-1"><a class="header-anchor" href="#动画" aria-hidden="true">#</a> 动画</h2>
+<table>
+<thead>
+<tr>
+<th>序号</th>
+<th style="text-align:center">内容</th>
+<th style="text-align:center">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
 <td style="text-align:center"><RouterLink to="/code/Entity/Point/marker.html">new ftThree.Marker</RouterLink></td>
 <td style="text-align:center">点标记</td>
 </tr>
@@ -135,21 +162,6 @@ sidebarDepth: 2</p>
 <td>8</td>
 <td style="text-align:center"><RouterLink to="/code/Entity/Plane/ocean.html">new ftThree.Ocean</RouterLink></td>
 <td style="text-align:center">海洋材质</td>
-</tr>
-<tr>
-<td>9</td>
-<td style="text-align:center"><RouterLink to="/code/Postprocessing/reflector.html">Reflector</RouterLink></td>
-<td style="text-align:center">环境反射</td>
-</tr>
-<tr>
-<td>10</td>
-<td style="text-align:center"><RouterLink to="/code/Postprocessing/outLine.html">Outline</RouterLink></td>
-<td style="text-align:center">轮廓高亮效果设置</td>
-</tr>
-<tr>
-<td>11</td>
-<td style="text-align:center"><RouterLink to="/code/Postprocessing/bloom.html">Bloom</RouterLink></td>
-<td style="text-align:center">泛光设置</td>
 </tr>
 </tbody>
 </table>

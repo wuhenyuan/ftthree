@@ -64,7 +64,7 @@
 <td>是否开启泛光</td>
 </tr>
 <tr>
-<td>opts.saoEnabled-</td>
+<td>opts.saoEnabled</td>
 <td><code>boolean</code></td>
 <td>是否开sao</td>
 </tr>
