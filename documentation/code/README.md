@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-07 21:28:35
+ * @LastEditTime: 2022-06-07 21:31:57
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -30,7 +30,7 @@ sidebarDepth: 2
 | 3    | [new ftThree.AnimationManager](./Viewer/animationManager.md) | 全局动画管理器 |
 | 4    |      [new ftThree.GlbLayer](./LoadService/glbLayer.md)       |   glb 图层类   |
 | 5    |         [new ftThree.SkyUtils](./Viewer/skyUtils.md)         |    天空盒子    |
-| 6    |     [new ftThree.Composer](./Postprocessing/composer.md)     |  后处理效果类  |
+| 6    |     [new ftThree.Composer](./Postprocessing/composer.md)     |   后期处理类   |
 
 ---
 
