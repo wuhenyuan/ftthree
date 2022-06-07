@@ -95,9 +95,9 @@ class Viewer {
     };
 
     const defaultParams = {
-      enabled: true, // 是否开启后处理
-      outlineEnabled: true, // 是否开启外轮廓高亮
-      bloomRadius: 0, // 泛光半径
+      enabled: false, // 是否开启后处理
+      outlineEnabled: false, // 是否开启外轮廓高亮
+      bloomRadius: 3, // 泛光半径
       bloomStrength: 0, // 泛光强度
       dofEnabled: false, // 景深
       unrealBloomEnabled: false, // 是否开启泛光

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-06 16:05:55
+ * @LastEditTime: 2022-06-07 17:40:48
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -71,7 +71,6 @@ class Composer {
     this.bloomComposer = null;
     if (this.composerEnabled) {
       this.enableComposer(true);
-      this.enableRenderPass(true);
       this.enableSmaaPass(smaaEnabled);
       this.enableSaoPass(saoEnabled);
       // this.enableSsaoPass(ssaoEnabled);
@@ -95,18 +94,8 @@ class Composer {
     this.composerEnabled = enable;
     if (enable && !this.composer) {
       this.composer = new EffectComposer(this.renderer);
-    }
-  }
-
-  enableRenderPass(enable) {
-    if (enable && !this.renderPass) {
-      const pass = new RenderPass(this.scene, this.camera);
-      pass.setSize(this.width, this.height);
-      this.composer.addPass(pass);
-      this.renderPass = pass;
-    }
-    if (this.renderPass) {
-      this.renderPass.enabled = enable;
+      this.renderPass = new RenderPass(this.scene, this.camera);
+      this.composer.addPass(this.renderPass);
     }
   }
 
@@ -121,12 +110,6 @@ class Composer {
         this.canvas.clientWidth * pixelRatio,
         this.canvas.clientHeight * pixelRatio
       );
-      // eslint-disable-next-line
-      smaaPass.uniforms['resolution'].value.set(
-        1 / this.canvas.clientWidth,
-        1 / this.canvas.clientHeight
-      );
-      smaaPass.setSize(this.width, this.height);
       smaaPass.renderToScreen = true;
       this.composer.addPass(smaaPass);
       this.effectSmaaPass = smaaPass;
@@ -244,10 +227,11 @@ class Composer {
 
   /**
    *
-   * @description
+   * @description  开启泛光
    * @param {*} param
    * @param {boolean} param.unrealBloomEnabled -是否开启单个泛光
-   * @param {number} param.bloomRadius -是否开启单个泛光
+   * @param {number} param.bloomRadius -泛光半径
+   * @param {number} param.bloomStrength - 泛光强度
    */
   enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength }) {
     const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this.sceneObj, {

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-23 17:25:04
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-06 19:31:04
+ * @LastEditTime: 2022-06-07 17:35:54
  * @FilePath: \ftthree\src\Entity\Polygon\water.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -38,11 +38,11 @@ class Ocean {
   add(opts) {
     const {
       texture, // 反射分辨率
-      // alpha, // 透明度
+      alpha, // 透明度
       sunColor, // 太阳光颜色
       waterColor, // 水面颜色
-      distortionScale // 波浪深度
-      // size, // 波浪密度
+      distortionScale, // 波浪深度
+      size // 波浪密度
       // encoding, // 是否开启RGB模式（如开启gamma，则需true。否则false。开启后期通道需设置为false）
       // highly // 水面高度
       // geometry
@@ -65,6 +65,8 @@ class Ocean {
     // this.mesh.visible = false;
     this.mesh.name = 'ocean';
     this.material = this.mesh.material;
+    this.material.uniforms.alpha.value = alpha || 1;
+    this.material.uniforms.size.value = size || 0.1;
     this.viewer.scene.add(this.mesh);
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
@@ -74,7 +76,6 @@ class Ocean {
 
   update() {
     if (this.material) {
-      console.log('没走这里？');
       this.material.uniforms.time.value += this.flowing / 60;
     }
   }

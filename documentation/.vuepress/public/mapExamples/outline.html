@@ -3,7 +3,7 @@
  * @Autor:zwr
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-02 19:00:48
+ * @LastEditTime: 2022-06-07 17:39:40
 -->
 <html lang="en">
 
@@ -54,7 +54,7 @@
         dofEnabled: false, // 景深
         unrealBloomEnabled: false, // 是否开启泛光
         saoEnabled: false,
-        smaaEnabled: false, // 是否开启抗锯齿
+        smaaEnabled: true, // 是否开启抗锯齿
         ssaoEnabled: false, // 环境光遮蔽
         ssrDistance: 0,
         ssrThickness: 0,
@@ -111,7 +111,7 @@
     mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(800, 400, 300);
     viewer.scene.add(mesh);
-    ftthree.OutLine.setOutlineStyle(viewer.composer, {
+    ftthree.setOutlineStyle(viewer.composer, {
       edgeStrength: 8, //沟边深浅 
       edgeGlow: 0.5, //光晕 
       edgeThickness: 1.5, //粗细
@@ -119,7 +119,7 @@
       visibleEdgeColor: 0x0042ff, //沟边颜色 
       hiddenEdgeColor: 0x000000, //被挡住的颜色	               	
     });
-    ftthree.OutLine.addOutLineObject(viewer.composer, mesh);
+    ftthree.addOutLineObject(viewer.composer, mesh);
 
   </script>
 </body>

@@ -1,0 +1,131 @@
+---
+title: composer
+---
+
+# composer
+
+<a name="Composer"></a>
+
+## Composer
+
+**Kind**: global class
+
+- [Composer](#Composer)
+  - [new Composer(sceneObj, opts)](#new_Composer_new)
+  - [.enableComposer(enable)](#Composer+enableComposer)
+  - [.enableSmaaPass(enable)](#Composer+enableSmaaPass)
+  - [.enableGammaCorrect(enable)](#Composer+enableGammaCorrect)
+  - [.enableSaoPass(enable)](#Composer+enableSaoPass)
+  - [.enableOutlinePass(enable)](#Composer+enableOutlinePass)
+  - [.enableSsrPass(enable)](#Composer+enableSsrPass)
+  - [.enableUnrealBloomPass(param)](#Composer+enableUnrealBloomPass)
+
+<a name="new_Composer_new"></a>
+
+### new Composer(sceneObj, opts)
+
+后期处理效果合成器
+
+| Param                   | Type                 | Description       |
+| ----------------------- | -------------------- | ----------------- |
+| sceneObj                | <code>object</code>  | 场景对象          |
+| opts                    | <code>object</code>  | 后处理参数        |
+| opts.outlineEnabled     | <code>boolean</code> | 是否泛光          |
+| opts.bloomRadius        | <code>number</code>  | 泛光半径          |
+| opts.bloomStrength      | <code>number</code>  | 泛光强度          |
+| opts.dofEnabled         | <code>boolean</code> | 是否开启景深      |
+| opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光      |
+| opts.saoEnabled-        | <code>boolean</code> | 是否开 sao        |
+| opts.smaaEnabled        | <code>boolean</code> | 是否开启抗锯齿    |
+| opts.ssaoEnabled        | <code>boolean</code> | 环境光遮蔽        |
+| opts.ssrDistance        | <code>number</code>  | 环境反射距离      |
+| opts.ssrThickness       | <code>number</code>  | 环境反射强度      |
+| opts.ssrEnabled         | <code>boolean</code> | 是否开启环境反射  |
+| opts.gammaEnabled       | <code>boolean</code> | -是否开启颜色校正 |
+
+<a name="Composer+enableComposer"></a>
+
+### composer.enableComposer(enable)
+
+是否开启后处理效果合成器
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param  | Type                 |
+| ------ | -------------------- |
+| enable | <code>boolean</code> |
+
+<a name="Composer+enableSmaaPass"></a>
+
+### composer.enableSmaaPass(enable)
+
+是否开启 smaa 抗锯齿
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param  | Type                 |
+| ------ | -------------------- |
+| enable | <code>boolean</code> |
+
+<a name="Composer+enableGammaCorrect"></a>
+
+### composer.enableGammaCorrect(enable)
+
+是否开启颜色校正
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param  | Type            |
+| ------ | --------------- |
+| enable | <code>\*</code> |
+
+<a name="Composer+enableSaoPass"></a>
+
+### composer.enableSaoPass(enable)
+
+sao 开关
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param  | Type                 |
+| ------ | -------------------- |
+| enable | <code>boolean</code> |
+
+<a name="Composer+enableOutlinePass"></a>
+
+### composer.enableOutlinePass(enable)
+
+是否开启外轮廓高亮
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param  | Type                 |
+| ------ | -------------------- |
+| enable | <code>boolean</code> |
+
+<a name="Composer+enableSsrPass"></a>
+
+### composer.enableSsrPass(enable)
+
+环境反射开关
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param  | Type                 | Description      |
+| ------ | -------------------- | ---------------- |
+| enable | <code>boolean</code> | 是否开启环境反射 |
+
+<a name="Composer+enableUnrealBloomPass"></a>
+
+### composer.enableUnrealBloomPass(param)
+
+是否开启泛光
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param                    | Type                 | Description  |
+| ------------------------ | -------------------- | ------------ |
+| param                    | <code>\*</code>      |              |
+| param.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光 |
+| param.bloomRadius        | <code>number</code>  | 泛光半径     |
+| param.bloomStrength      | <code>number</code>  | 泛光强度     |
