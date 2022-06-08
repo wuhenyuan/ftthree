@@ -99,6 +99,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/MapUtils/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "clickHandle",
     "headers": [],
     "path": "/code/Handle/clickHandle.html",
@@ -142,27 +149,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/LoadService/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/MapUtils/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "popup",
-    "headers": [],
-    "path": "/code/Popup/popup.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Popup/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -247,11 +233,43 @@ export const searchIndex = [
             "title": "composer.enableFxaaPass(enable)",
             "slug": "composer-enablefxaapass-enable",
             "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.enableSsaoPass(enable)",
+            "slug": "composer-enablessaopass-enable",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.enableFocusPass(enable)",
+            "slug": "composer-enablefocuspass-enable",
+            "children": []
           }
         ]
       }
     ],
     "path": "/code/Postprocessing/composer.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "",
+    "headers": [
+      {
+        "level": 3,
+        "title": "composer.enableFocusPass(enable)",
+        "slug": "composer-enablefocuspass-enable",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Postprocessing/focusShader.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -326,6 +344,52 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "sao",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "setSaoParams(composer, root0)",
+        "slug": "setsaoparams-composer-root0",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Postprocessing/sao.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "",
+    "headers": [
+      {
+        "level": 2,
+        "title": "setSsaoParams(composer, root0)",
+        "slug": "setssaoparams-composer-root0",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Postprocessing/ssao.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "unrealBloom",
     "headers": [
       {
@@ -366,6 +430,55 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Postprocessing/unrealBloom.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "popup",
+    "headers": [],
+    "path": "/code/Popup/popup.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Popup/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "circleSweepPass",
+    "headers": [],
+    "path": "/code/Renderer/circleSweepPass.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "css3dRenderer",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FTCSS3DRenderer",
+        "slug": "ftcss3drenderer",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FTCSS3DRenderer(option)",
+            "slug": "new-ftcss3drenderer-option",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Renderer/css3dRenderer.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Renderer/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -585,41 +698,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Util/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "circleSweepPass",
-    "headers": [],
-    "path": "/code/Renderer/circleSweepPass.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "css3dRenderer",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FTCSS3DRenderer",
-        "slug": "ftcss3drenderer",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FTCSS3DRenderer(option)",
-            "slug": "new-ftcss3drenderer-option",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Renderer/css3dRenderer.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Renderer/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -984,13 +1062,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "electricShield",
-    "headers": [],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "热力图",
     "headers": [
       {
@@ -1102,6 +1173,20 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "electricShield",
+    "headers": [],
+    "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Polygon/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "extrudeMesh",
     "headers": [
       {
@@ -1153,13 +1238,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/PolyExtruded/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Polygon/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

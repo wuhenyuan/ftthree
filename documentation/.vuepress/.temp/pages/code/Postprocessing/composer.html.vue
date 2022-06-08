@@ -13,6 +13,8 @@
 <li><a href="#Composer+enableSsrPass">.enableSsrPass(enable)</a></li>
 <li><a href="#Composer+enableUnrealBloomPass">.enableUnrealBloomPass(param)</a></li>
 <li><a href="#Composer+enableFxaaPass">.enableFxaaPass(enable)</a></li>
+<li><a href="#Composer+enableSsaoPass">.enableSsaoPass(enable)</a></li>
+<li><a href="#Composer+enableFocusPass">.enableFocusPass(enable)</a></li>
 </ul>
 </li>
 </ul>
@@ -230,6 +232,46 @@
 <p><a name="Composer+enableFxaaPass"></a></p>
 <h3 id="composer-enablefxaapass-enable" tabindex="-1"><a class="header-anchor" href="#composer-enablefxaapass-enable" aria-hidden="true">#</a> composer.enableFxaaPass(enable)</h3>
 <p>开启fxaa抗锯齿</p>
+<p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Param</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>enable</td>
+<td><code>boolean</code></td>
+<td>是否开启</td>
+</tr>
+</tbody>
+</table>
+<p><a name="Composer+enableSsaoPass"></a></p>
+<h3 id="composer-enablessaopass-enable" tabindex="-1"><a class="header-anchor" href="#composer-enablessaopass-enable" aria-hidden="true">#</a> composer.enableSsaoPass(enable)</h3>
+<p>环境光遮蔽是否开启</p>
+<p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Param</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>enable</td>
+<td><code>boolean</code></td>
+<td>是否开启</td>
+</tr>
+</tbody>
+</table>
+<p><a name="Composer+enableFocusPass"></a></p>
+<h3 id="composer-enablefocuspass-enable" tabindex="-1"><a class="header-anchor" href="#composer-enablefocuspass-enable" aria-hidden="true">#</a> composer.enableFocusPass(enable)</h3>
+<p>是否开启景深模糊，突出中心主要目标的视觉效果，目标中心清晰，周边模糊。</p>
 <p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
 <table>
 <thead>

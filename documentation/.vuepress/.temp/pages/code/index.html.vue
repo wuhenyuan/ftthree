@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-07 21:31:57
+ * @LastEditTime: 2022-06-08 16:39:49
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -110,6 +110,21 @@ sidebarDepth: 2</p>
 <td>3</td>
 <td style="text-align:center"><RouterLink to="/code/Postprocessing/bloom.html">Bloom</RouterLink></td>
 <td style="text-align:center">泛光设置</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align:center"><RouterLink to="/code/Postprocessing/sao.html">Sao</RouterLink></td>
+<td style="text-align:center">sao 设置</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align:center"><RouterLink to="/code/Postprocessing/ssao.html">Ssao</RouterLink></td>
+<td style="text-align:center">环境光遮蔽设置</td>
+</tr>
+<tr>
+<td>6</td>
+<td style="text-align:center"><RouterLink to="/code/Postprocessing/focusShader.html">FocusPass</RouterLink></td>
+<td style="text-align:center">景深模糊</td>
 </tr>
 </tbody>
 </table>

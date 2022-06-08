@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-07 21:46:49
+ * @LastEditTime: 2022-06-08 16:35:56
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -18,6 +18,8 @@ import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass';
 import { SSRPass } from 'three/examples/jsm/postprocessing/SSRPass';
 import { ReflectorForSSRPass } from 'three/examples/jsm/objects/ReflectorForSSRPass';
 import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
+import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass';
+import { FocusShader } from 'three/examples/jsm/shaders/FocusShader';
 import { createBloomPass } from './unrealBloom';
 
 /**
@@ -43,11 +45,11 @@ class Composer {
       outlineEnabled, // 是否开启外轮廓高亮
       bloomRadius, // 泛光半径
       bloomStrength, // 泛光强度
-      // dofEnabled, // 景深
+      dofEnabled, // 景深
       unrealBloomEnabled, // 是否开启泛光
       saoEnabled,
       fxaaEnabled, // 是否开启抗锯齿
-      // ssaoEnabled, // 环境光遮蔽
+      ssaoEnabled, // 环境光遮蔽
       ssrDistance,
       ssrThickness,
       ssrEnabled, // 是否开启环境反射
@@ -58,33 +60,20 @@ class Composer {
     Object.assign(this, sceneObj);
     this.composerEnabled = enabled || false;
     this.composer = null;
-    // this.renderPass = null;
-    // this.effectSmaaPass = null;
-    // this.saoPass = null;
-    // this.ssaoPass = null;
-    // this.ssaoPass = null;
-    // this.saoPass = null;
-    // this.outlinePass = null;
-    // this.unrealBloomPass = null;
-    // this.dofPass = null;
-    // this.ssrPass = null;
-    // this.GammaCorrect = null;
-    // this.bloomComposer = null;
-    // this.effectFxaaPass = null;
     if (this.composerEnabled) {
       this.enableComposer(true);
       // this.enableSmaaPass(smaaEnabled);
       this.enableFxaaPass(fxaaEnabled);
       this.enableSaoPass(saoEnabled);
-      // this.enableSsaoPass(ssaoEnabled);
+      this.enableSsaoPass(ssaoEnabled);
       this.enableOutlinePass(outlineEnabled);
       this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength });
       this.enableSsrPass(ssrEnabled);
+      this.enableFocusPass(dofEnabled);
       if (ssrEnabled) {
         this.ssrPass.thickness = ssrThickness;
         this.ssrPass.maxDistance = ssrDistance;
       }
-      // this.enableDofEnabled(dofEnabled);
       this.enableGammaCorrect(gammaEnabled);
     }
   }
@@ -127,7 +116,13 @@ class Composer {
    * @param {*} enable
    */
   enableGammaCorrect(enable) {
-    if (enable) this.composer.addPass(new ShaderPass(GammaCorrectionShader)); // 是否gamma校正
+    if (enable && !this.gammaPass) {
+      const pass = new ShaderPass(GammaCorrectionShader);
+      this.composer.addPass(pass);
+    } // 是否gamma校正
+    if (this.gammaPass) {
+      this.gammaPass.enable = enable;
+    }
   }
 
   /**
@@ -144,18 +139,16 @@ class Composer {
         new THREE.Vector2(1 / this.canvas.clientWidth, 1 / this.canvas.clientHeight)
       );
       pass.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
-      // pass.renderToScreen = true
-      // pass.resolution.set(1024, 1024)
       pass.params.output = 0;
       pass.params.saoBias = 0.5; // -1 - 1
-      pass.params.saoIntensity = 0.00005; // 0 - 1
-      pass.params.saoScale = 5; // 0 - 10
+      pass.params.saoIntensity = 0.000836; // 0 - 1
+      pass.params.saoScale = 3.4; // 0 - 10
       pass.params.saoKernelRadius = 40; // 1 - 100
       pass.params.saoMinResolution = 0; // 0 - 1
-      // pass.params.saoBlur = true
-      // pass.params.saoBlurRadius = 8 // 0 - 200
-      // pass.params.saoBlurStdDev = 4 // 0.5 - 150
-      // pass.params.saoBlurDepthCutoff = 0.01 // 0 - 0.1
+      // pass.params.saoBlur = true;
+      // pass.params.saoBlurRadius = 8; // 0 - 200
+      // pass.params.saoBlurStdDev = 4; // 0.5 - 150
+      // pass.params.saoBlurDepthCutoff = 0.01; // 0 - 0.1
       this.composer.addPass(pass);
       this.saoPass = pass;
     }
@@ -270,6 +263,46 @@ class Composer {
     }
     if (this.effectFxaaPass) {
       this.effectFxaaPass.enabled = enable;
+    }
+  }
+
+  /**
+   * @description 环境光遮蔽是否开启
+   * @param {boolean}enable - 是否开启
+   */
+  enableSsaoPass(enable) {
+    if (enable && !this.ssaoPass) {
+      const ssaoPass = new SSAOPass(
+        this.scene,
+        this.camera,
+        this.canvas.clientWidth,
+        this.canvas.clientHeight
+      );
+      ssaoPass.kernelRadius = 12.32;
+      ssaoPass.maxDistance = 0.3;
+      ssaoPass.minDistance = 0.001;
+      this.composer.addPass(ssaoPass);
+      this.ssaoPass = ssaoPass;
+    }
+    if (this.ssaoPass) {
+      this.ssaoPass.enabled = enable;
+    }
+  }
+
+  /**
+   * @description 是否开启景深模糊，突出中心主要目标的视觉效果，目标中心清晰，周边模糊。
+   * @param {boolean} enable -是否开启
+   */
+  enableFocusPass(enable) {
+    if (enable && !this.focusPass) {
+      const pass = new ShaderPass(FocusShader);
+      pass.uniforms.screenWidth.value = this.canvas.clientWidth * window.devicePixelRatio;
+      pass.uniforms.screenHeight.value = this.canvas.clientHeight * window.devicePixelRatio;
+      this.composer.addPass(pass);
+      this.focusPass = pass;
+    }
+    if (this.focusPass) {
+      this.focusPass.enabled = enable;
     }
   }
 }

@@ -19,6 +19,8 @@ title: composer
   - [.enableSsrPass(enable)](#Composer+enableSsrPass)
   - [.enableUnrealBloomPass(param)](#Composer+enableUnrealBloomPass)
   - [.enableFxaaPass(enable)](#Composer+enableFxaaPass)
+  - [.enableSsaoPass(enable)](#Composer+enableSsaoPass)
+  - [.enableFocusPass(enable)](#Composer+enableFocusPass)
 
 <a name="new_Composer_new"></a>
 
@@ -123,6 +125,30 @@ sao 开关
 ### composer.enableFxaaPass(enable)
 
 开启 fxaa 抗锯齿
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param  | Type                 | Description |
+| ------ | -------------------- | ----------- |
+| enable | <code>boolean</code> | 是否开启    |
+
+<a name="Composer+enableSsaoPass"></a>
+
+### composer.enableSsaoPass(enable)
+
+环境光遮蔽是否开启
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param  | Type                 | Description |
+| ------ | -------------------- | ----------- |
+| enable | <code>boolean</code> | 是否开启    |
+
+<a name="Composer+enableFocusPass"></a>
+
+### composer.enableFocusPass(enable)
+
+是否开启景深模糊，突出中心主要目标的视觉效果，目标中心清晰，周边模糊。
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 

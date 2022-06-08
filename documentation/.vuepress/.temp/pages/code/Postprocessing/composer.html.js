@@ -60,13 +60,25 @@ export const data = {
           "title": "composer.enableFxaaPass(enable)",
           "slug": "composer-enablefxaapass-enable",
           "children": []
+        },
+        {
+          "level": 3,
+          "title": "composer.enableSsaoPass(enable)",
+          "slug": "composer-enablessaopass-enable",
+          "children": []
+        },
+        {
+          "level": 3,
+          "title": "composer.enableFocusPass(enable)",
+          "slug": "composer-enablefocuspass-enable",
+          "children": []
         }
       ]
     }
   ],
   "readingTime": {
-    "minutes": 1.46,
-    "words": 437
+    "minutes": 1.79,
+    "words": 537
   },
   "filePathRelative": "code/Postprocessing/composer.md"
 }
