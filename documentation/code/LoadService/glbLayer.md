@@ -55,7 +55,7 @@ glb 模型图层
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>创建场景</title>
+    <title>加载模型</title>
     <style>
       * {
         margin: 0;
@@ -83,68 +83,33 @@ glb 模型图层
     <script src="../lib/ftthree.js"></script>
     <script src="../lib/dat.gui.min.js"></script>
     <script>
-      const gui = new dat.GUI();
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [0, 0],
         height: 400
       });
       window.viewer = viewer;
+      const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
+        1000,
+        'http://10.0.3.10/ftthree/image/skybox/night.jpg',
+        0,
+        Math.PI,
+        '#ffffff'
+      );
+      skySphereBox.name = 'skybox';
+      viewer.scene.add(skySphereBox);
+
       const glbLayer = new ftthree.GlbLayer();
       glbLayer.addGltfModel(
         'http://10.0.3.10/smart_city_traffic/mapSources/glb/szzz.glb',
+        // 'http://10.0.3.10/hanlan_construction/glb/cesuo.glb',
         'museum',
         null,
         (model, animation) => {
           model.children.map(mesh => {
-            mesh.material.wireframe = true;
+            mesh.position.set(0, 0, 0);
           });
           viewer.scene.add(model);
-          gui
-            .add(
-              {
-                启用线框模式: true
-              },
-              '启用线框模式'
-            )
-            .onChange(function (value) {
-              model.children.map(mesh => {
-                if (mesh.isMesh) mesh.material.wireframe = value;
-              });
-            });
-
-          gui
-            .addColor(
-              {
-                颜色: '#000000'
-              },
-              '颜色'
-            )
-            .onChange(function (value) {
-              //设置颜色
-              model.children.map(mesh => {
-                if (mesh.isMesh) mesh.material.color.set(value);
-              });
-            });
-
-          gui
-            .add(
-              {
-                透明度: 1.0
-              },
-              '透明度',
-              0,
-              1
-            )
-            .onChange(function (value) {
-              //设置透明度
-              model.children.map(mesh => {
-                if (mesh.isMesh) {
-                  mesh.material.transparent = true;
-                  mesh.material.opacity = value;
-                }
-              });
-            });
         }
       );
     </script>
