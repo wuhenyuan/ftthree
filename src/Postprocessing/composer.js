@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-08 16:35:56
+ * @LastEditTime: 2022-06-08 17:08:26
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -23,7 +23,7 @@ import { FocusShader } from 'three/examples/jsm/shaders/FocusShader';
 import { createBloomPass } from './unrealBloom';
 
 /**
- * @description 后期处理效果合成器
+ * @description 后期处理类
  * @param {object}sceneObj - 场景对象
  * @param {object} opts -  后处理参数
  * @param {boolean} opts.outlineEnabled -  是否泛光
@@ -41,41 +41,10 @@ import { createBloomPass } from './unrealBloom';
  */
 class Composer {
   constructor(sceneObj, opts) {
-    const {
-      outlineEnabled, // 是否开启外轮廓高亮
-      bloomRadius, // 泛光半径
-      bloomStrength, // 泛光强度
-      dofEnabled, // 景深
-      unrealBloomEnabled, // 是否开启泛光
-      saoEnabled,
-      fxaaEnabled, // 是否开启抗锯齿
-      ssaoEnabled, // 环境光遮蔽
-      ssrDistance,
-      ssrThickness,
-      ssrEnabled, // 是否开启环境反射
-      gammaEnabled,
-      enabled
-    } = opts;
     this.sceneObj = sceneObj;
     Object.assign(this, sceneObj);
-    this.composerEnabled = enabled || false;
     this.composer = null;
-    if (this.composerEnabled) {
-      this.enableComposer(true);
-      // this.enableSmaaPass(smaaEnabled);
-      this.enableFxaaPass(fxaaEnabled);
-      this.enableSaoPass(saoEnabled);
-      this.enableSsaoPass(ssaoEnabled);
-      this.enableOutlinePass(outlineEnabled);
-      this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength });
-      this.enableSsrPass(ssrEnabled);
-      this.enableFocusPass(dofEnabled);
-      if (ssrEnabled) {
-        this.ssrPass.thickness = ssrThickness;
-        this.ssrPass.maxDistance = ssrDistance;
-      }
-      this.enableGammaCorrect(gammaEnabled);
-    }
+    this.setPostProcessing(opts);
   }
 
   /**
@@ -303,6 +272,57 @@ class Composer {
     }
     if (this.focusPass) {
       this.focusPass.enabled = enable;
+    }
+  }
+
+  /**
+   * @description 设置后处理参数
+   * @param {object} opts -  后处理参数
+   * @param {boolean} opts.outlineEnabled -  是否泛光
+   * @param {number} opts.bloomRadius -  泛光半径
+   * @param {number} opts.bloomStrength -  泛光强度
+   * @param {boolean} opts.dofEnabled -  是否开启景深
+   * @param {boolean} opts.unrealBloomEnabled - 是否开启泛光
+   * @param {boolean}  opts.saoEnabled - 是否开sao
+   * @param {boolean} opts.fxaaEnabled - 是否开启抗锯齿
+   * @param {boolean} opts.ssaoEnabled - 环境光遮蔽
+   * @param {number} opts.ssrDistance - 环境反射距离
+   * @param {number} opts.ssrThickness - 环境反射强度
+   * @param {boolean} opts.ssrEnabled - 是否开启环境反射
+   * @param {boolean} opts.gammaEnabled -  -是否开启颜色校正
+   */
+  setPostProcessing(opts) {
+    const {
+      outlineEnabled, // 是否开启外轮廓高亮
+      bloomRadius, // 泛光半径
+      bloomStrength, // 泛光强度
+      dofEnabled, // 景深
+      unrealBloomEnabled, // 是否开启泛光
+      saoEnabled,
+      fxaaEnabled, // 是否开启抗锯齿
+      ssaoEnabled, // 环境光遮蔽
+      ssrDistance,
+      ssrThickness,
+      ssrEnabled, // 是否开启环境反射
+      gammaEnabled,
+      enabled
+    } = opts;
+    this.composerEnabled = enabled || false;
+    if (this.composerEnabled) {
+      this.enableComposer(true);
+      // this.enableSmaaPass(smaaEnabled);
+      this.enableFxaaPass(fxaaEnabled);
+      this.enableSaoPass(saoEnabled);
+      this.enableSsaoPass(ssaoEnabled);
+      this.enableOutlinePass(outlineEnabled);
+      this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength });
+      this.enableSsrPass(ssrEnabled);
+      this.enableFocusPass(dofEnabled);
+      if (ssrEnabled) {
+        this.ssrPass.thickness = ssrThickness;
+        this.ssrPass.maxDistance = ssrDistance;
+      }
+      this.enableGammaCorrect(gammaEnabled);
     }
   }
 }

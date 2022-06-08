@@ -72,13 +72,19 @@ export const data = {
           "title": "composer.enableFocusPass(enable)",
           "slug": "composer-enablefocuspass-enable",
           "children": []
+        },
+        {
+          "level": 3,
+          "title": "composer.setPostProcessing(opts)",
+          "slug": "composer-setpostprocessing-opts",
+          "children": []
         }
       ]
     }
   ],
   "readingTime": {
-    "minutes": 1.79,
-    "words": 537
+    "minutes": 2.29,
+    "words": 687
   },
   "filePathRelative": "newCode/Postprocessing/composer.md"
 }

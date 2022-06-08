@@ -15,12 +15,13 @@
 <li><a href="#Composer+enableFxaaPass">.enableFxaaPass(enable)</a></li>
 <li><a href="#Composer+enableSsaoPass">.enableSsaoPass(enable)</a></li>
 <li><a href="#Composer+enableFocusPass">.enableFocusPass(enable)</a></li>
+<li><a href="#Composer+setPostProcessing">.setPostProcessing(opts)</a></li>
 </ul>
 </li>
 </ul>
 <p><a name="new_Composer_new"></a></p>
 <h3 id="new-composer-sceneobj-opts" tabindex="-1"><a class="header-anchor" href="#new-composer-sceneobj-opts" aria-hidden="true">#</a> new Composer(sceneObj, opts)</h3>
-<p>后期处理效果合成器</p>
+<p>后期处理类</p>
 <table>
 <thead>
 <tr>
@@ -286,6 +287,86 @@
 <td>enable</td>
 <td><code>boolean</code></td>
 <td>是否开启</td>
+</tr>
+</tbody>
+</table>
+<p><a name="Composer+setPostProcessing"></a></p>
+<h3 id="composer-setpostprocessing-opts" tabindex="-1"><a class="header-anchor" href="#composer-setpostprocessing-opts" aria-hidden="true">#</a> composer.setPostProcessing(opts)</h3>
+<p>设置后处理参数</p>
+<p><strong>Kind</strong>: instance method of <a href="#Composer"><code>Composer</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Param</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>opts</td>
+<td><code>object</code></td>
+<td>后处理参数</td>
+</tr>
+<tr>
+<td>opts.outlineEnabled</td>
+<td><code>boolean</code></td>
+<td>是否泛光</td>
+</tr>
+<tr>
+<td>opts.bloomRadius</td>
+<td><code>number</code></td>
+<td>泛光半径</td>
+</tr>
+<tr>
+<td>opts.bloomStrength</td>
+<td><code>number</code></td>
+<td>泛光强度</td>
+</tr>
+<tr>
+<td>opts.dofEnabled</td>
+<td><code>boolean</code></td>
+<td>是否开启景深</td>
+</tr>
+<tr>
+<td>opts.unrealBloomEnabled</td>
+<td><code>boolean</code></td>
+<td>是否开启泛光</td>
+</tr>
+<tr>
+<td>opts.saoEnabled</td>
+<td><code>boolean</code></td>
+<td>是否开sao</td>
+</tr>
+<tr>
+<td>opts.fxaaEnabled</td>
+<td><code>boolean</code></td>
+<td>是否开启抗锯齿</td>
+</tr>
+<tr>
+<td>opts.ssaoEnabled</td>
+<td><code>boolean</code></td>
+<td>环境光遮蔽</td>
+</tr>
+<tr>
+<td>opts.ssrDistance</td>
+<td><code>number</code></td>
+<td>环境反射距离</td>
+</tr>
+<tr>
+<td>opts.ssrThickness</td>
+<td><code>number</code></td>
+<td>环境反射强度</td>
+</tr>
+<tr>
+<td>opts.ssrEnabled</td>
+<td><code>boolean</code></td>
+<td>是否开启环境反射</td>
+</tr>
+<tr>
+<td>opts.gammaEnabled</td>
+<td><code>boolean</code></td>
+<td>-是否开启颜色校正</td>
 </tr>
 </tbody>
 </table>
