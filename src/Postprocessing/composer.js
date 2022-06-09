@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-08 17:08:26
+ * @LastEditTime: 2022-06-09 16:09:58
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -158,19 +158,18 @@ class Composer {
   enableSsrPass(enable) {
     if (enable && !this.ssrPass) {
       const geometry = new THREE.PlaneGeometry(6000, 6000);
-      const groundReflector = new ReflectorForSSRPass(geometry, {
+      this.groundReflector = new ReflectorForSSRPass(geometry, {
         clipBias: 0.0003,
         textureWidth: this.canvas.clientWidth,
         textureHeight: this.canvas.clientHeight,
         color: 0x888888,
         useDepthTexture: true
       });
-      groundReflector.material.depthWrite = false;
-      groundReflector.visible = false;
-      groundReflector.rotation.x = -Math.PI / 2;
-      groundReflector.name = 'groundReflector';
-      groundReflector.opacity = 1;
-      this.scene.add(groundReflector);
+      this.groundReflector.material.depthWrite = false;
+      this.groundReflector.visible = false;
+      this.groundReflector.rotation.x = -Math.PI / 2;
+      this.groundReflector.name = 'groundReflector';
+      this.scene.add(this.groundReflector);
 
       const pass = new SSRPass({
         renderer: this.renderer,
@@ -178,12 +177,14 @@ class Composer {
         camera: this.camera,
         width: this.canvas.clientWidth,
         height: this.canvas.clientHeight,
-        groundReflector,
-        selects: []
+        groundReflector: this.groundReflector,
+        selects: null
       });
       this.composer.addPass(pass);
+      this.groundReflector.distanceAttenuation = pass.distanceAttenuation;
+      this.groundReflector.opacity = pass.opacity;
+      this.groundReflector.fresnel = pass.fresnel;
       this.ssrPass = pass;
-      this.ssrPass.opacity = 1;
     }
     if (this.ssrPass) {
       this.ssrPass.enabled = enable;
@@ -191,7 +192,6 @@ class Composer {
   }
 
   /**
-   *
    * @description  开启泛光
    * @param {*} param -  -泛光参数
    * @param {boolean} param.unrealBloomEnabled -是否开启单个泛光
@@ -321,6 +321,7 @@ class Composer {
       if (ssrEnabled) {
         this.ssrPass.thickness = ssrThickness;
         this.ssrPass.maxDistance = ssrDistance;
+        this.groundReflector.maxDistance = ssrDistance;
       }
       this.enableGammaCorrect(gammaEnabled);
     }

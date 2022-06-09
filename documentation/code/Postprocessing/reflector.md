@@ -122,22 +122,23 @@ title: reflector
           dofEnabled: false, // 景深
           unrealBloomEnabled: false, // 是否开启泛光
           saoEnabled: false,
-          smaaEnabled: true, // 是否开启抗锯齿
+          fxaaEnabled: false, // 是否开启抗锯齿
           ssaoEnabled: false, // 环境光遮蔽
-          ssrDistance: 0.5,
+          ssrDistance: 0.1,
           ssrThickness: 0.018,
           ssrEnabled: true, // 是否开启环境反射
-          gammaEnabled: false
+          gammaEnabled: true
         }
       });
       window.viewer = viewer;
 
       viewer.camera.near = 0.01;
-      viewer.camera.far = 10000;
+      viewer.camera.far = 50000;
 
       viewer.scene.background = new ftthree.Color(0x443333);
 
       viewer.ambientLight.visible = false; // 隐藏基础灯光
+      viewer.scene.fog = new ftthree.Fog(0x443333, 300, 10000);
 
       // ground
       const plane = new ftthree.Mesh(
@@ -147,8 +148,9 @@ title: reflector
           specular: 0x101010
         })
       );
+      window.plane = plane;
       plane.rotation.x = -Math.PI / 2;
-      plane.position.y = -0.0001;
+      plane.position.y = -1;
       viewer.scene.add(plane);
 
       // 场景灯光
@@ -156,9 +158,9 @@ title: reflector
       viewer.scene.add(hemiLight);
 
       const spotLight = new ftthree.SpotLight(0xffffff);
-      spotLight.angle = Math.PI / 16;
+      spotLight.angle = Math.PI;
       spotLight.penumbra = 0.5;
-      spotLight.position.set(0, 8000, 1000);
+      spotLight.position.set(0, 9000, 1000);
       viewer.scene.add(spotLight);
 
       let geometry, material, mesh;
@@ -170,7 +172,7 @@ title: reflector
         color: 'green'
       });
       mesh = new ftthree.Mesh(geometry, material);
-      mesh.position.set(50, 300, 400);
+      mesh.position.set(50, 280, 400);
       viewer.scene.add(mesh);
       selects.push(mesh);
 
@@ -179,7 +181,7 @@ title: reflector
         color: 'cyan'
       });
       mesh = new ftthree.Mesh(geometry, material);
-      mesh.position.set(-600, 400, 100);
+      mesh.position.set(-600, 300, 100);
       viewer.scene.add(mesh);
       // selects.push(mesh);
 
@@ -188,14 +190,11 @@ title: reflector
         color: 'yellow'
       });
       mesh = new ftthree.Mesh(geometry, material);
-      mesh.position.set(800, 400, 300);
+      mesh.position.set(800, 280, 300);
       viewer.scene.add(mesh);
       selects.push(mesh);
 
-      // const reflector = new ftthree.Reflector(viewer);
-      // const reflectorPass = reflector.initReflector(selects, 0.7, 0.5, 6000, true);
-      // this.viewer.composer.addPass(reflectorPass);
-      ftthree.addReflectorObject(viewer.composer, [selects]);
+      ftthree.addReflectorObject(viewer.composer, selects);
     </script>
   </body>
 </html>

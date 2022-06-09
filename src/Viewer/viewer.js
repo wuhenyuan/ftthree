@@ -128,6 +128,7 @@ class Viewer {
     this.bloomComposer = this.composer.bloomComposer;
     this.bloomPass = this.composer.unrealBloomPass;
     this.bloomLayer = createLayer(1);
+    this.groundReflector = this.composer.groundReflector;
 
     // 注册entity的click事件
     ClickHandle.initClickEvent(this);
@@ -213,6 +214,12 @@ class Viewer {
       this.bloomComposer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     if (this.composerEnabled)
       this.finalcomposer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+    if (this.groundReflector) {
+      this.groundReflector
+        .getRenderTarget()
+        .setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+      this.groundReflector.resolution.set(this.canvas.clientWidth, this.canvas.clientHeight);
+    }
   }
 
   readyToBloom() {

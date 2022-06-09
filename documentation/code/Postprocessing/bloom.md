@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-06-07 15:18:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-07 21:05:20
+ * @LastEditTime: 2022-06-09 11:41:08
  * @FilePath: \ftthree\documentation\code\Postprocessing\bloom.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -81,17 +81,17 @@
     <script>
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
-        center: [-432.2158948074132, -3636.962874656804],
-        height: 2696.66269005516,
+        center: [663.6422548413522, -57.93389600209175],
+        height: 7893.160693794147,
         composer: {
           enabled: true, // 是否开启后处理
           outlineEnabled: false, // 是否开启外轮廓高亮
           bloomRadius: 0, // 泛光半径
-          bloomStrength: 5, // 泛光强度
+          bloomStrength: 0.4, // 泛光强度
           dofEnabled: false, // 景深
           unrealBloomEnabled: true, // 是否开启泛光
           saoEnabled: false,
-          smaaEnabled: true, // 是否开启抗锯齿
+          fxaaEnabled: true, // 是否开启抗锯齿
           ssaoEnabled: false, // 环境光遮蔽
           ssrDistance: 0,
           ssrThickness: 0,
@@ -104,7 +104,7 @@
       viewer.camera.near = 0.1;
       viewer.camera.far = 10000;
 
-      viewer.scene.fog = new ftthree.Fog(0x443333, 4000, 10000);
+      // viewer.scene.fog = new ftthree.Fog(0x443333, 4000, 10000);
       // viewer.scene.background = new ftthree.Color(0x443333);
 
       viewer.ambientLight.visible = false; // 隐藏基础灯光
@@ -112,44 +112,18 @@
       // // 场景灯光
       const hemiLight = new ftthree.HemisphereLight(0x443333, 0x111122);
       viewer.scene.add(hemiLight);
-
-      const spotLight = new ftthree.SpotLight(0xffffff);
-      spotLight.angle = Math.PI / 16;
-      spotLight.penumbra = 0.5;
-      spotLight.position.set(0, 8000, 1000);
-      viewer.scene.add(spotLight);
-
-      let geometry, material, mesh;
-
-      geometry = new ftthree.BoxGeometry(500, 500, 500);
-      material = new ftthree.MeshStandardMaterial({
-        color: 'green'
-      });
-      mesh = new ftthree.Mesh(geometry, material);
-      mesh.name = 'bloomObject';
-      mesh.position.set(50, 300, 400);
-      viewer.scene.add(mesh);
-
-      geometry = new ftthree.IcosahedronGeometry(250, 400);
-      material = new ftthree.MeshStandardMaterial({
-        color: 'cyan'
-      });
-      mesh = new ftthree.Mesh(geometry, material);
-      mesh.position.set(-600, 400, 100);
-      viewer.scene.add(mesh);
-      // selects.push(mesh);
-
-      geometry = new ftthree.ConeGeometry(250, 500, 640);
-      material = new ftthree.MeshStandardMaterial({
-        color: 'yellow'
-      });
-      mesh = new ftthree.Mesh(geometry, material);
-      mesh.position.set(800, 400, 300);
-      viewer.scene.add(mesh);
-
-      // viewer.composer.unrealBloomPass.threshold = 0.02;
-
-      ftthree.bloom(viewer.scene, 'bloomObject');
+      const glbLayer = new ftthree.GlbLayer();
+      glbLayer.addGltfModel(
+        'http://10.0.3.10/hanlan_construction/glb/zhongguo.glb',
+        'zhongguo',
+        null,
+        (model, animation) => {
+          viewer.scene.add(model);
+          ftthree.bloom(viewer.scene, 'SM_ZG_GX_01');
+          model.position.set(0, 0, 0);
+          model.scale.set(3000, 3000, 3000);
+        }
+      );
     </script>
   </body>
 </html>

@@ -11,7 +11,9 @@ function bloom(scene, name) {
     object.layers.enable(1);
   } else if (object instanceof THREE.Group) {
     object.traverse(child => {
-      if (child instanceof THREE.Mesh) child.layers.enable(1);
+      if (child instanceof THREE.Mesh) {
+        child.layers.enable(1);
+      }
     });
   }
 }
