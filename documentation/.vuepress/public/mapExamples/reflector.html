@@ -3,7 +3,7 @@
  * @Autor: zwr
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-09 17:08:29
+ * @LastEditTime: 2022-06-09 18:13:46
 -->
 <html lang="en">
 
@@ -129,8 +129,16 @@
     viewer.scene.add(mesh);
     selects.push(mesh);
 
+    // ftthree.addReflectorObject(viewer.composer, selects);
+    const ssrPass = viewer.composer.ssrPass;
+    const groundReflector = viewer.composer.groundReflector;
+    const gui = new dat.GUI();
 
-    ftthree.addReflectorObject(viewer.composer, selects);
+    groundReflector.opacity = ssrPass.opacity;
+    gui.add(ssrPass, 'opacity').min(0).max(1).onChange(() => {
+      groundReflector.opacity = ssrPass.opacity;
+      console.log(groundReflector, ssrPass);
+    });
 
   </script>
 </body>

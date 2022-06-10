@@ -127,3 +127,68 @@ index 639abf9..1bf4349 100644
  		renderer.setRenderTarget( this.beautyRenderTarget );
  		renderer.clear();
  		if ( this.groundReflector ) {
+diff --git a/node_modules/three/examples/jsm/shaders/CopyShader.js b/node_modules/three/examples/jsm/shaders/CopyShader.js
+index f6e57bd..fc75c56 100644
+--- a/node_modules/three/examples/jsm/shaders/CopyShader.js
++++ b/node_modules/three/examples/jsm/shaders/CopyShader.js
+@@ -2,7 +2,7 @@
+  * Full-screen textured quad shader
+  */
+ 
+-var CopyShader = {
++const CopyShader = {
+ 
+ 	uniforms: {
+ 
+@@ -32,8 +32,9 @@ var CopyShader = {
+ 
+ 		void main() {
+ 
+-			vec4 texel = texture2D( tDiffuse, vUv );
+-			gl_FragColor = opacity * texel;
++			gl_FragColor = texture2D( tDiffuse, vUv );
++			gl_FragColor.a *= opacity;
++
+ 
+ 		}`
+ 
+diff --git a/node_modules/three/examples/jsm/shaders/SSRShader.js b/node_modules/three/examples/jsm/shaders/SSRShader.js
+index d6f3923..54455f6 100644
+--- a/node_modules/three/examples/jsm/shaders/SSRShader.js
++++ b/node_modules/three/examples/jsm/shaders/SSRShader.js
+@@ -7,7 +7,7 @@ import {
+  * https://lettier.github.io/3d-game-shaders-for-beginners/screen-space-reflection.html
+  */
+ 
+-var SSRShader = {
++const SSRShader = {
+ 
+ 	defines: {
+ 		MAX_STEP: 0,
+@@ -175,7 +175,7 @@ var SSRShader = {
+ 				vec3 vP=getViewPosition( uv, d, cW );
+ 
+ 				#ifdef PERSPECTIVE_CAMERA
+-					// https://www.comp.nus.edu.sg/~lowkl/publications/lowk_persp_interp_techrep.pdf
++					// https://comp.nus.edu.sg/~lowkl/publications/lowk_persp_interp_techrep.pdf
+ 					float recipVPZ=1./viewPosition.z;
+ 					float viewReflectRayZ=1./(recipVPZ+s*(1./d1viewPosition.z-recipVPZ));
+ 				#else
+@@ -231,7 +231,7 @@ var SSRShader = {
+ 
+ };
+ 
+-var SSRDepthShader = {
++const SSRDepthShader = {
+ 
+ 	defines: {
+ 		'PERSPECTIVE_CAMERA': 1
+@@ -298,7 +298,7 @@ var SSRDepthShader = {
+ 
+ };
+ 
+-var SSRBlurShader = {
++const SSRBlurShader = {
+ 
+ 	uniforms: {
+ 

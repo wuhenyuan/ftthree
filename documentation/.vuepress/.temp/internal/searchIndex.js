@@ -92,6 +92,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "clickHandle",
+    "headers": [],
+    "path": "/code/Handle/clickHandle.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "__index__",
     "headers": [],
     "path": "/code/LayerService/__index__.html",
@@ -102,13 +109,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/MapUtils/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "clickHandle",
-    "headers": [],
-    "path": "/code/Handle/clickHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -149,6 +149,20 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/LoadService/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "popup",
+    "headers": [],
+    "path": "/code/Popup/popup.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Popup/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -244,6 +258,12 @@ export const searchIndex = [
             "level": 3,
             "title": "composer.enableFocusPass(enable)",
             "slug": "composer-enablefocuspass-enable",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setPostProcessing(opts)",
+            "slug": "composer-setpostprocessing-opts",
             "children": []
           }
         ]
@@ -430,20 +450,6 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Postprocessing/unrealBloom.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "popup",
-    "headers": [],
-    "path": "/code/Popup/popup.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Popup/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -938,6 +944,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "electricShield",
+    "headers": [],
+    "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "baseWall",
     "headers": [],
     "path": "/code/Entity/Line/baseWall.html",
@@ -1173,20 +1186,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "electricShield",
-    "headers": [],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Polygon/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "extrudeMesh",
     "headers": [
       {
@@ -1238,6 +1237,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/PolyExtruded/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Polygon/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
