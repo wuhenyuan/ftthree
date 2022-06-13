@@ -1,25 +1,19 @@
 <!--
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-08 16:39:49
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-06-13 20:02:16
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
 
----
+# fte 开发文档
 
-title: ftThree 开发文档
-sidebarDepth: 2
-
----
-
-# ftThree 开发文档
-
-- [ftThree 开发文档](#ftthree-开发文档)
+- [fte 开发文档](#fte-开发文档)
   - [核心类](#核心类)
   - [镜头控制类](#镜头控制类)
   - [效果类](#效果类)
+  - [动画](#动画)
 
 ## 核心类
 

@@ -1,8 +1,8 @@
 import { Vuepress } from '@vuepress/client'
 
 const routeItems = [
-  ["v-8daa1a0e","/",{"title":"ftThree"},["/index.html","/README.md"]],
-  ["v-146a1089","/code/",{"title":"ftThree 开发文档"},["/code/index.html","/code/README.md"]],
+  ["v-8daa1a0e","/",{"title":"fte"},["/index.html","/README.md"]],
+  ["v-146a1089","/code/",{"title":"fte 开发文档"},["/code/index.html","/code/README.md"]],
   ["v-343684db","/code/DrawHelper/__index__.html",{"title":"__index__"},["/code/DrawHelper/__index__","/code/DrawHelper/__index__.md"]],
   ["v-7d5a19da","/code/Entity/entity.html",{"title":"基础要素类"},["/code/Entity/entity","/code/Entity/entity.md"]],
   ["v-66b8c32c","/code/Entity/__index__.html",{"title":"__index__"},["/code/Entity/__index__","/code/Entity/__index__.md"]],
@@ -47,6 +47,7 @@ const routeItems = [
   ["v-a0a53ef0","/code/Entity/Line/spriteLine.html",{"title":"精灵图飞线"},["/code/Entity/Line/spriteLine","/code/Entity/Line/spriteLine.md"]],
   ["v-a7f179bc","/code/Entity/Line/textureLine.html",{"title":"贴图飞线"},["/code/Entity/Line/textureLine","/code/Entity/Line/textureLine.md"]],
   ["v-4b22ca5f","/code/Entity/Line/__index__.html",{"title":"__index__"},["/code/Entity/Line/__index__","/code/Entity/Line/__index__.md"]],
+  ["v-1c23ed91","/code/Entity/Other/electricShield.html",{"title":"electricShield"},["/code/Entity/Other/electricShield","/code/Entity/Other/electricShield.md"]],
   ["v-1116891e","/code/Entity/Plane/ftHeatmap.html",{"title":"热力图"},["/code/Entity/Plane/ftHeatmap","/code/Entity/Plane/ftHeatmap.md"]],
   ["v-5554439e","/code/Entity/Plane/ocean.html",{"title":"ocean"},["/code/Entity/Plane/ocean","/code/Entity/Plane/ocean.md"]],
   ["v-bd43dedc","/code/Entity/Plane/plane4Webm.html",{"title":"plane4Webm"},["/code/Entity/Plane/plane4Webm","/code/Entity/Plane/plane4Webm.md"]],

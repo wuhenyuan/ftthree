@@ -3,14 +3,14 @@
  * @Autor: xjh
  * @Date: 2022-04-26 15:24:06
  * @LastEditors: xjh
- * @LastEditTime: 2022-05-05 17:18:54
+ * @LastEditTime: 2022-06-01 20:36:25
  */
 const { hopeTheme } = require('vuepress-theme-hope');
 const { searchPlugin } = require('@vuepress/plugin-search');
 
 module.exports = {
   lang: 'zh-CN',
-  title: '凡拓ftThree API',
+  title: '凡拓fte API',
   description: '这是我的第一个 VuePress 站点',
   theme: hopeTheme({
     themeConfig: {

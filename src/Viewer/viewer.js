@@ -138,7 +138,6 @@ class Viewer {
       this.sceneConfig = new LoadConfig(this, opts.config);
     } else {
       this.camera.position.set(opts.center[0], opts.center[1], opts.height);
-
       this.cameraControl.minPolarAngle = 0;
       this.cameraControl.maxPolarAngle = (Math.PI / 180) * 85;
       this.cameraControl.minDistance = 1;

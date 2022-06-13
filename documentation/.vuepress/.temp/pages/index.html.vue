@@ -1,4 +1,4 @@
-<template><h1 id="ftthree" tabindex="-1"><a class="header-anchor" href="#ftthree" aria-hidden="true">#</a> ftThree</h1>
+<template><h1 id="fte" tabindex="-1"><a class="header-anchor" href="#fte" aria-hidden="true">#</a> fte</h1>
 <p>three 132 版本 扩展 api</p>
 <p>软件架构
 结合常用的业务场景，基于 three，提供了一些快捷的 api 接口和方法提高开发人员的开发效率</p>

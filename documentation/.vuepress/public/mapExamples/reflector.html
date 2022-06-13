@@ -2,145 +2,145 @@
  * @Description:
  * @Autor: zwr
  * @Date: 2021-09-15 16:09:45
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-09 18:13:46
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-06-13 20:01:56
 -->
 <html lang="en">
-
-<head>
-  <meta charset="UTF-8" />
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>环境反射</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-    }
-
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-    }
-
-    #three-container {
-      width: 100%;
-      height: 100%;
-      position: absolute;
-      left: 0;
-      top: 0;
-    }
-
-  </style>
-</head>
-
-<body>
-  <div id="three-container"></div>
-
-  <script src="../lib/ftthree.js"></script>
-  <script src="../lib/dat.gui.min.js"></script>
-  <script>
-    let container = document.getElementById('three-container');
-    let viewer = new ftthree.Viewer(container, {
-      center: [-432.2158948074132, -3636.962874656804],
-      height: 2696.66269005516,
-      composer: {
-        enabled: true, // 是否开启后处理
-        outlineEnabled: false, // 是否开启外轮廓高亮
-        bloomRadius: 0, // 泛光半径
-        bloomStrength: 0, // 泛光强度
-        dofEnabled: false, // 景深
-        unrealBloomEnabled: false, // 是否开启泛光
-        saoEnabled: false,
-        fxaaEnabled: false, // 是否开启抗锯齿
-        ssaoEnabled: false, // 环境光遮蔽
-        ssrDistance: 0.1,
-        ssrThickness: 0.018,
-        ssrEnabled: true, // 是否开启环境反射
-        gammaEnabled: true,
+  <head>
+    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>环境反射</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
       }
-    });
-    window.viewer = viewer;
 
-    viewer.camera.near = 0.01;
-    viewer.camera.far = 50000;
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
 
-    viewer.scene.background = new ftthree.Color(0x443333);
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
 
-    viewer.ambientLight.visible = false; // 隐藏基础灯光
-    viewer.scene.fog = new ftthree.Fog(0x443333, 300, 10000);
+  <body>
+    <div id="three-container"></div>
 
+    <script src="../lib/ftthree.js"></script>
+    <script src="../lib/dat.gui.min.js"></script>
+    <script>
+      let container = document.getElementById('three-container');
+      let viewer = new ftthree.Viewer(container, {
+        center: [-432.2158948074132, -3636.962874656804],
+        height: 2696.66269005516,
+        composer: {
+          enabled: true, // 是否开启后处理
+          outlineEnabled: false, // 是否开启外轮廓高亮
+          bloomRadius: 0, // 泛光半径
+          bloomStrength: 0, // 泛光强度
+          dofEnabled: false, // 景深
+          unrealBloomEnabled: false, // 是否开启泛光
+          saoEnabled: false,
+          fxaaEnabled: false, // 是否开启抗锯齿
+          ssaoEnabled: false, // 环境光遮蔽
+          ssrDistance: 0.1,
+          ssrThickness: 0.018,
+          ssrEnabled: true, // 是否开启环境反射
+          gammaEnabled: true
+        }
+      });
+      window.viewer = viewer;
 
+      viewer.camera.near = 0.01;
+      viewer.camera.far = 50000;
 
-    // ground
-    const plane = new ftthree.Mesh(
-      new ftthree.PlaneGeometry(6000, 6000),
-      new ftthree.MeshPhongMaterial({
-        color: 0x999999,
-        specular: 0x101010,
-      })
-    );
-    window.plane = plane;
-    plane.rotation.x = -Math.PI / 2;
-    plane.position.y = -1;
-    viewer.scene.add(plane);
+      viewer.scene.background = new ftthree.Color(0x443333);
 
-    // 场景灯光
-    const hemiLight = new ftthree.HemisphereLight(0x443333, 0x111122);
-    viewer.scene.add(hemiLight);
+      viewer.ambientLight.visible = false; // 隐藏基础灯光
+      viewer.scene.fog = new ftthree.Fog(0x443333, 300, 10000);
 
-    const spotLight = new ftthree.SpotLight(0xffffff);
-    spotLight.angle = Math.PI;
-    spotLight.penumbra = 0.5;
-    spotLight.position.set(0, 9000, 1000);
-    viewer.scene.add(spotLight);
+      // ground
+      const plane = new ftthree.Mesh(
+        new ftthree.PlaneGeometry(6000, 6000),
+        new ftthree.MeshPhongMaterial({
+          color: 0x999999,
+          specular: 0x101010
+        })
+      );
+      window.plane = plane;
+      plane.rotation.x = -Math.PI / 2;
+      plane.position.y = -1;
+      viewer.scene.add(plane);
 
-    let geometry, material, mesh;
-    let selects = [];
+      // 场景灯光
+      const hemiLight = new ftthree.HemisphereLight(0x443333, 0x111122);
+      viewer.scene.add(hemiLight);
 
+      const spotLight = new ftthree.SpotLight(0xffffff);
+      spotLight.angle = Math.PI;
+      spotLight.penumbra = 0.5;
+      spotLight.position.set(0, 9000, 1000);
+      viewer.scene.add(spotLight);
 
-    // 需要反射的物体
-    geometry = new ftthree.BoxGeometry(500, 500, 500);
-    material = new ftthree.MeshStandardMaterial({
-      color: 'green'
-    });
-    mesh = new ftthree.Mesh(geometry, material);
-    mesh.position.set(50, 280, 400);
-    viewer.scene.add(mesh);
-    selects.push(mesh);
+      let geometry, material, mesh;
+      let selects = [];
 
-    geometry = new ftthree.IcosahedronGeometry(250, 400);
-    material = new ftthree.MeshStandardMaterial({
-      color: 'cyan'
-    });
-    mesh = new ftthree.Mesh(geometry, material);
-    mesh.position.set(-600, 300, 100);
-    viewer.scene.add(mesh);
-    // selects.push(mesh);
+      // 需要反射的物体
+      geometry = new ftthree.BoxGeometry(500, 500, 500);
+      material = new ftthree.MeshStandardMaterial({
+        color: 'green'
+      });
+      mesh = new ftthree.Mesh(geometry, material);
+      mesh.position.set(50, 280, 400);
+      viewer.scene.add(mesh);
+      selects.push(mesh);
 
-    geometry = new ftthree.ConeGeometry(250, 500, 640);
-    material = new ftthree.MeshStandardMaterial({
-      color: 'yellow'
-    });
-    mesh = new ftthree.Mesh(geometry, material);
-    mesh.position.set(800, 280, 300);
-    viewer.scene.add(mesh);
-    selects.push(mesh);
+      geometry = new ftthree.IcosahedronGeometry(250, 400);
+      material = new ftthree.MeshStandardMaterial({
+        color: 'cyan'
+      });
+      mesh = new ftthree.Mesh(geometry, material);
+      mesh.position.set(-600, 300, 100);
+      viewer.scene.add(mesh);
+      // selects.push(mesh);
 
-    // ftthree.addReflectorObject(viewer.composer, selects);
-    const ssrPass = viewer.composer.ssrPass;
-    const groundReflector = viewer.composer.groundReflector;
-    const gui = new dat.GUI();
+      geometry = new ftthree.ConeGeometry(250, 500, 640);
+      material = new ftthree.MeshStandardMaterial({
+        color: 'yellow'
+      });
+      mesh = new ftthree.Mesh(geometry, material);
+      mesh.position.set(800, 280, 300);
+      viewer.scene.add(mesh);
+      selects.push(mesh);
 
-    groundReflector.opacity = ssrPass.opacity;
-    gui.add(ssrPass, 'opacity').min(0).max(1).onChange(() => {
+      // ftthree.addReflectorObject(viewer.composer, selects);
+      const ssrPass = viewer.composer.ssrPass;
+      const groundReflector = viewer.composer.groundReflector;
+      const gui = new dat.GUI();
+
       groundReflector.opacity = ssrPass.opacity;
-      console.log(groundReflector, ssrPass);
-    });
-
-  </script>
-</body>
-
+      gui
+        .add(ssrPass, 'opacity')
+        .min(0)
+        .max(1)
+        .onChange(() => {
+          groundReflector.opacity = ssrPass.opacity;
+          console.log(groundReflector, ssrPass);
+        });
+    </script>
+  </body>
 </html>

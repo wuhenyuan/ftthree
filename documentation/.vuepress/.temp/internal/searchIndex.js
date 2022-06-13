@@ -1,13 +1,13 @@
 export const searchIndex = [
   {
-    "title": "ftThree",
+    "title": "fte",
     "headers": [],
     "path": "/",
     "pathLocale": "/",
     "extraFields": []
   },
   {
-    "title": "ftThree 开发文档",
+    "title": "fte 开发文档",
     "headers": [
       {
         "level": 2,
@@ -1071,6 +1071,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Line/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "electricShield",
+    "headers": [],
+    "path": "/code/Entity/Other/electricShield.html",
     "pathLocale": "/",
     "extraFields": []
   },

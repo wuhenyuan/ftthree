@@ -1,4 +1,4 @@
-# ftThree
+# fte
 
 three 132 版本 扩展 api
 

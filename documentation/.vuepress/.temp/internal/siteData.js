@@ -1,7 +1,7 @@
 export const siteData = {
   "base": "/",
   "lang": "zh-CN",
-  "title": "凡拓ftThree API",
+  "title": "凡拓fte API",
   "description": "这是我的第一个 VuePress 站点",
   "head": [
     [
