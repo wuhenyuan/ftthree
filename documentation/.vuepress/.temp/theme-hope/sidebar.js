@@ -1,1 +1,0 @@
-export const sidebarData = {"/":["README.md",{"text":"fte 开发文档","collapsable":true,"prefix":"code/","children":["README.md"]}]}

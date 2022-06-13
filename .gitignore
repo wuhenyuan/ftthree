@@ -25,4 +25,4 @@ pnpm-debug.log*
 *.sln
 *.sw?
 documentation/.vuepress/.temp/
-documentation/.vuepress/.cache
+documentation/.vuepress/.cache/
