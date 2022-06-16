@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-20 11:33:01
+ * @LastEditTime: 2022-06-16 20:00:57
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -128,6 +128,44 @@ class SkyUtils {
     // skyBox.rotateX(Math.PI / 2);
     return skyBox;
   }
+
+  // /**
+  //  * @description 天空切换
+  //  * @param {Viewer} viewer - 场景
+  //  * @param {Type} type - 天空类型blueSky，daySky，moringSky，duskSky，rainySky
+  //  */
+  // static skySelect(viewer, type) {
+  //   const scene1 = viewer.scene;
+  //   switch (type) {
+  //     case 'blueSky':
+  //       SkyUtils.createSkyFromTextures('../assets/texture/skybox/day/').then(texture => {
+  //         scene1.background = texture;
+  //       });
+  //       break;
+  //     case 'daySky':
+  //       SkyUtils.createSkyFromTextures('../assets/texture/skybox/217/').then(texture => {
+  //         scene1.background = texture;
+  //       });
+  //       break;
+  //     case 'moringSky':
+  //       SkyUtils.createSkyFromTextures('../assets/texture/skybox/218/').then(texture => {
+  //         scene1.background = texture;
+  //       });
+  //       break;
+  //     case 'duskSky':
+  //       SkyUtils.createSkyFromTextures('../assets/texture/skybox/219/').then(texture => {
+  //         scene1.background = texture;
+  //       });
+  //       break;
+  //     case 'rainySky':
+  //       SkyUtils.createSkyFromTextures('../assets/texture/skybox/220/').then(texture => {
+  //         scene1.background = texture;
+  //       });
+  //       break;
+  //     default:
+  //       break;
+  //   }
+  // }
 }
 
 export default SkyUtils;

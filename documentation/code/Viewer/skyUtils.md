@@ -68,6 +68,17 @@ title: skyUtils
 | polarAngle      | <code>\*</code>     |             |
 | color           | <code>\*</code>     | -天空盒颜色 |
 
+### SkyUtils.skySelect(viewer, type)
+
+天空切换
+
+**Kind**: static method of [<code>SkyUtils</code>](#SkyUtils)
+
+| Param  | Type                | Description                                            |
+| ------ | ------------------- | ------------------------------------------------------ |
+| viewer | <code>Viewer</code> | 场景                                                   |
+| type   | <code>Type</code>   | 天空类型 blueSky，daySky，moringSky，duskSky，rainySky |
+
 ## **运行示例**
 
 <iframe
@@ -194,44 +205,34 @@ title: skyUtils
               viewer.scene.add(sky);
               break;
             case '蓝天':
-              ftthree.SkyUtils.createSkyFromTextures(
-                'http://10.0.3.10/ftthree/image/skybox/day/'
-              ).then(texture => {
+              ftthree.SkyUtils.createSkyFromTextures('../assets/skybox/day/').then(texture => {
                 viewer.scene.background = texture;
               });
               break;
             case '白天':
-              ftthree.SkyUtils.createSkyFromTextures(
-                'http://10.0.3.10/ftthree/image/skybox/217/'
-              ).then(texture => {
+              ftthree.SkyUtils.createSkyFromTextures('../assets/skybox/217/').then(texture => {
                 viewer.scene.background = texture;
               });
               break;
             case '清晨':
-              ftthree.SkyUtils.createSkyFromTextures(
-                'http://10.0.3.10/ftthree/image/skybox/218/'
-              ).then(texture => {
+              ftthree.SkyUtils.createSkyFromTextures('../assets/skybox/218/').then(texture => {
                 viewer.scene.background = texture;
               });
               break;
             case '黄昏':
-              ftthree.SkyUtils.createSkyFromTextures(
-                'http://10.0.3.10/ftthree/image/skybox/219/'
-              ).then(texture => {
+              ftthree.SkyUtils.createSkyFromTextures('../assets/skybox/219/').then(texture => {
                 viewer.scene.background = texture;
               });
               break;
             case '阴雨':
-              ftthree.SkyUtils.createSkyFromTextures(
-                'http://10.0.3.10/ftthree/image/skybox/220/'
-              ).then(texture => {
+              ftthree.SkyUtils.createSkyFromTextures('../assets/skybox/220/').then(texture => {
                 viewer.scene.background = texture;
               });
               break;
             case '球形天空':
               const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
                 1000,
-                'http://10.0.3.10/ftthree/image/skybox/night.jpg',
+                '../assets/skybox/night.jpg',
                 0,
                 Math.PI,
                 '#ffffff'
