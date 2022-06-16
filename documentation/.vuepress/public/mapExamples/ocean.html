@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-09 14:56:39
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-06 19:37:04
+ * @LastEditTime: 2022-06-16 15:48:44
 -->
 
 <html lang="en">
@@ -40,6 +40,7 @@
   <div id="three-container"></div>
 
   <script src="../lib/ftthree.js"></script>
+  <script src="../lib/dat.gui.min.js"></script>
   <script>
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
@@ -77,6 +78,55 @@
     mesh1.rotation.x = -Math.PI / 2;
     mesh1.position.set(4000, 200, 0);
     viewer.scene.add(mesh1);
+
+    const gui = new dat.GUI();
+    // gui.add({
+    //     平铺数量: repeatX
+    //   }, '平铺数量', 0, 100.0).onChange(function (value) {
+    //     //设置平铺数量
+    //     wall.entities[0].material.uniforms.repeatX.value = value;
+    //   });
+    // };
+
+    // gui.add({
+    //   速度: 0.05
+    // }, '速度', 0, 0.1).onChange(function (value) {
+    //   //设置速度
+    //   wall.speed = value;
+    // });
+
+    const waterUniforms = ocean.material.uniforms;
+
+    gui.addColor({
+      waterColor: '#2294ff'
+    }, 'waterColor').onChange(function (value) {
+      waterUniforms.waterColor.value.setStyle(value);
+    });
+
+    gui.addColor({
+      sunColor: '#fffbf5'
+    }, 'sunColor').onChange(function (value) {
+      waterUniforms.sunColor.value.setStyle(value);
+    });
+
+
+    gui.add({
+      size: 1.0
+    }, 'size', 0.1, 10).onChange(function (value) {
+      waterUniforms.size.value = value;
+    });
+
+    gui.add({
+      alpha: 1.0
+    }, 'alpha', 0, 1).onChange(function (value) {
+      waterUniforms.alpha.value = value;
+    });
+
+    gui.add({
+      distortionScale: 1.0
+    }, 'distortionScale', 0, 8).onChange(function (value) {
+      waterUniforms.distortionScale.value = value;
+    });
 
   </script>
 </body>

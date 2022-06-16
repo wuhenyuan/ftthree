@@ -1,3 +1,18 @@
+diff --git a/node_modules/three/build/three.js b/node_modules/three/build/three.js
+index 9a8d8e1..17f96ec 100644
+--- a/node_modules/three/build/three.js
++++ b/node_modules/three/build/three.js
+@@ -13020,8 +13020,8 @@
+ 
+ 	function setValueV2f(gl, v) {
+ 		const cache = this.cache;
+-
+-		if (v.x !== undefined) {
++        cons
++		if (v !== null && v.x !== undefined) {
+ 			if (cache[0] !== v.x || cache[1] !== v.y) {
+ 				gl.uniform2f(this.addr, v.x, v.y);
+ 				cache[0] = v.x;
 diff --git a/node_modules/three/examples/jsm/objects/ReflectorForSSRPass.js b/node_modules/three/examples/jsm/objects/ReflectorForSSRPass.js
 index 75f1fcf..edfd2e6 100644
 --- a/node_modules/three/examples/jsm/objects/ReflectorForSSRPass.js
@@ -191,4 +206,36 @@ index d6f3923..54455f6 100644
 +const SSRBlurShader = {
  
  	uniforms: {
+ 
+diff --git a/node_modules/three/src/renderers/webgl/WebGLUniforms.js b/node_modules/three/src/renderers/webgl/WebGLUniforms.js
+index 31927b8..7a62c6e 100644
+--- a/node_modules/three/src/renderers/webgl/WebGLUniforms.js
++++ b/node_modules/three/src/renderers/webgl/WebGLUniforms.js
+@@ -173,7 +173,7 @@ function setValueV2f( gl, v ) {
+ 
+ 	const cache = this.cache;
+ 
+-	if ( v.x !== undefined ) {
++	if ( v !== null && v.x !== undefined ) {
+ 
+ 		if ( cache[ 0 ] !== v.x || cache[ 1 ] !== v.y ) {
+ 
+@@ -200,7 +200,8 @@ function setValueV3f( gl, v ) {
+ 
+ 	const cache = this.cache;
+ 
+-	if ( v.x !== undefined ) {
++
++	if (v !== null && v.x !== undefined ) {
+ 
+ 		if ( cache[ 0 ] !== v.x || cache[ 1 ] !== v.y || cache[ 2 ] !== v.z ) {
+ 
+@@ -240,7 +241,7 @@ function setValueV4f( gl, v ) {
+ 
+ 	const cache = this.cache;
+ 
+-	if ( v.x !== undefined ) {
++	if ( v !== null &&v.x !== undefined ) {
+ 
+ 		if ( cache[ 0 ] !== v.x || cache[ 1 ] !== v.y || cache[ 2 ] !== v.z || cache[ 3 ] !== v.w ) {
  

@@ -164,7 +164,7 @@ class Viewer {
       if (!this.composerEnabled) {
         this.renderer.render(this.scene, this.camera);
       } else {
-        if (this.bloomPass.enabled) this.readyToBloom();
+        if (this.bloomPass) this.readyToBloom();
         this.finalcomposer.render();
         this.renderer.clearDepth();
       }

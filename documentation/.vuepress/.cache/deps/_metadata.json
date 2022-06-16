@@ -1,0 +1,62 @@
+{
+  "hash": "b9385256",
+  "browserHash": "65208e73",
+  "optimized": {
+    "@vue/devtools-api": {
+      "src": "../../../../node_modules/@vue/devtools-api/lib/esm/index.js",
+      "file": "@vue_devtools-api.js",
+      "fileHash": "b83578d3",
+      "needsInterop": false
+    },
+    "@vuepress/shared": {
+      "src": "../../../../node_modules/@vuepress/shared/dist/index.js",
+      "file": "@vuepress_shared.js",
+      "fileHash": "a87630c0",
+      "needsInterop": false
+    },
+    "vue": {
+      "src": "../../../../node_modules/vue/dist/vue.runtime.esm-bundler.js",
+      "file": "vue.js",
+      "fileHash": "eaae7414",
+      "needsInterop": false
+    },
+    "vue-router": {
+      "src": "../../../../node_modules/vue-router/dist/vue-router.esm-bundler.js",
+      "file": "vue-router.js",
+      "fileHash": "14a0957c",
+      "needsInterop": false
+    },
+    "register-service-worker": {
+      "src": "../../../../node_modules/register-service-worker/index.js",
+      "file": "register-service-worker.js",
+      "fileHash": "690ae4ef",
+      "needsInterop": false
+    },
+    "@vueuse/core": {
+      "src": "../../../../node_modules/@vueuse/core/index.mjs",
+      "file": "@vueuse_core.js",
+      "fileHash": "f33e4f9d",
+      "needsInterop": false
+    },
+    "lodash.throttle": {
+      "src": "../../../../node_modules/lodash.throttle/index.js",
+      "file": "lodash_throttle.js",
+      "fileHash": "8b79fc7e",
+      "needsInterop": true
+    }
+  },
+  "chunks": {
+    "chunk-3NVXB6K6": {
+      "file": "chunk-3NVXB6K6.js"
+    },
+    "chunk-SANOYPAL": {
+      "file": "chunk-SANOYPAL.js"
+    },
+    "chunk-6YYVE2XL": {
+      "file": "chunk-6YYVE2XL.js"
+    },
+    "chunk-4IZNUWBK": {
+      "file": "chunk-4IZNUWBK.js"
+    }
+  }
+}
