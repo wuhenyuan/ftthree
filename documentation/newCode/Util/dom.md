@@ -25,33 +25,37 @@ title: dom
 <a name="DomUtil"></a>
 
 ## DomUtil
+
 **Kind**: global class  
 <a name="new_DomUtil_new"></a>
 
 ### new DomUtil()
-DOM utilities used internally.Learned a lot from Leaflet.DomUtil
+
+DOM utilities used internally.
+Learned a lot from Leaflet.DomUtil
 
 <a name="stopPropagation"></a>
 
 ## stopPropagation(e) ⇒ <code>Event</code>
+
 Stop browser event propagation
 
 **Kind**: global function  
-**Returns**: <code>Event</code> - e  
+**Returns**: <code>Event</code> - e
 
-| Param | Type | Description |
-| --- | --- | --- |
-| e | <code>Event</code> | browser event. |
+| Param | Type               | Description    |
+| ----- | ------------------ | -------------- |
+| e     | <code>Event</code> | browser event. |
 
 <a name="isHTML"></a>
 
 ## isHTML(str) ⇒ <code>str</code>
-判断是否为html字符串
+
+判断是否为 html 字符串
 
 **Kind**: global function  
-**Returns**: <code>str</code> - 返回正则后的字符串  
+**Returns**: <code>str</code> - 返回正则后的字符串
 
-| Param | Type | Description |
-| --- | --- | --- |
-| str | <code>str</code> | - |
-
+| Param | Type             | Description |
+| ----- | ---------------- | ----------- |
+| str   | <code>str</code> | -           |

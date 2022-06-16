@@ -31,61 +31,65 @@ title: eventAble
 <a name="Eventable"></a>
 
 ## Eventable
+
 **Kind**: global class  
 <a name="new_Eventable_new"></a>
 
 ### new Eventable(Base)
+
 事件监听
 
-
 | Param | Description |
-| --- | --- |
-| Base | 基类 |
+| ----- | ----------- |
+| Base  | 基类        |
 
 <a name="addEventListener"></a>
 
 ## addEventListener(eventName, callbackFn)
+
 添加监听
 
-**Kind**: global function  
+**Kind**: global function
 
-| Param | Type | Description |
-| --- | --- | --- |
-| eventName | <code>string</code> | 事件名称 |
-| callbackFn |  | 回调事件 |
+| Param      | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| eventName  | <code>string</code> | 事件名称    |
+| callbackFn |                     | 回调事件    |
 
 <a name="hasEventListener"></a>
 
 ## hasEventListener(eventName) ⇒ <code>boolean</code>
+
 是否存在监听
 
 **Kind**: global function  
-**Returns**: <code>boolean</code> - -  
+**Returns**: <code>boolean</code> - -
 
-| Param | Type | Description |
-| --- | --- | --- |
-| eventName | <code>string</code> | 事件名称 |
+| Param     | Type                | Description |
+| --------- | ------------------- | ----------- |
+| eventName | <code>string</code> | 事件名称    |
 
 <a name="removeEventListener"></a>
 
 ## removeEventListener(eventName, callbackFn)
+
 移除监听
 
-**Kind**: global function  
+**Kind**: global function
 
-| Param | Type | Description |
-| --- | --- | --- |
-| eventName | <code>string</code> | 事件名称 |
-| callbackFn |  | 回调事件 |
+| Param      | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| eventName  | <code>string</code> | 事件名称    |
+| callbackFn |                     | 回调事件    |
 
 <a name="fireEvent"></a>
 
 ## fireEvent(e)
+
 响应事件监听
 
-**Kind**: global function  
+**Kind**: global function
 
-| Param | Type | Description |
-| --- | --- | --- |
-| e | <code>object</code> | 事件类型 |
-
+| Param | Type                | Description |
+| ----- | ------------------- | ----------- |
+| e     | <code>object</code> | 事件类型    |

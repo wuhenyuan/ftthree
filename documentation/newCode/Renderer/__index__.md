@@ -2,5 +2,4 @@
 title: __index__
 ---
 
-# __index__
-
+# **index**

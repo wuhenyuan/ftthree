@@ -30,69 +30,74 @@ title: unrealBloom
 <a name="createUnrealBloomPass"></a>
 
 ## createUnrealBloomPass(canvas, options)
+
 创建辉光通道
 
-**Kind**: global function  
+**Kind**: global function
 
-| Param |
-| --- |
-| canvas | 
-| options | 
+| Param   |
+| ------- |
+| canvas  |
+| options |
 
 <a name="createShaderPass"></a>
 
 ## createShaderPass(bloomComposer)
-ShaderPass，自定义着色器pass
 
-**Kind**: global function  
+ShaderPass，自定义着色器 pass
 
-| Param |
-| --- |
-| bloomComposer | 
+**Kind**: global function
+
+| Param         |
+| ------------- |
+| bloomComposer |
 
 <a name="darkenNonBloomed"></a>
 
 ## darkenNonBloomed(bloomLayer, materials)
+
 存储当前网格对象材质
 
-**Kind**: global function  
+**Kind**: global function
 
-| Param |
-| --- |
-| bloomLayer | 
-| materials | 
+| Param      |
+| ---------- |
+| bloomLayer |
+| materials  |
 
 <a name="restoreMaterial"></a>
 
 ## restoreMaterial(materials)
-恢复场景网格对象材质，材质颜色写入设置为true
 
-**Kind**: global function  
+恢复场景网格对象材质，材质颜色写入设置为 true
 
-| Param |
-| --- |
-| materials | 
+**Kind**: global function
+
+| Param     |
+| --------- |
+| materials |
 
 <a name="createBloomPass"></a>
 
 ## createBloomPass(sceneObj, options)
+
 创建后处理辉光通道
 
-**Kind**: global function  
+**Kind**: global function
 
-| Param |
-| --- |
-| sceneObj | 
-| options | 
+| Param    |
+| -------- |
+| sceneObj |
+| options  |
 
 <a name="createLayer"></a>
 
 ## createLayer(num)
+
 创建图层，用于区分发光物体
 
-**Kind**: global function  
+**Kind**: global function
 
 | Param |
-| --- |
-| num | 
-
+| ----- |
+| num   |

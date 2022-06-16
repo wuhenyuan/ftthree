@@ -21,43 +21,47 @@ title: common
 <a name="isNil"></a>
 
 ## isNil(obj) ⇒ <code>boolean</code>
+
 Whether the object is null or undefined.
 
 **Kind**: global function  
-**Returns**: <code>boolean</code> - boolean  
+**Returns**: <code>boolean</code> - boolean
 
-| Param | Type | Description |
-| --- | --- | --- |
-| obj | <code>object</code> | object |
+| Param | Type                | Description |
+| ----- | ------------------- | ----------- |
+| obj   | <code>object</code> | object      |
 
 <a name="isString"></a>
 
 ## isString(obj) ⇒ <code>boolean</code>
+
 Check whether the object is a string
 
 **Kind**: global function  
-**Returns**: <code>boolean</code> - boolean  
+**Returns**: <code>boolean</code> - boolean
 
-| Param | Type | Description |
-| --- | --- | --- |
-| obj | <code>object</code> | object |
+| Param | Type                | Description |
+| ----- | ------------------- | ----------- |
+| obj   | <code>object</code> | object      |
 
 <a name="extend"></a>
 
 ## extend(target, object) ⇒ <code>object</code>
+
 Merges the properties of sources into destination object.
 
 **Kind**: global function  
-**Returns**: <code>object</code> - - object  
+**Returns**: <code>object</code> - - object
 
-| Param | Type | Description |
-| --- | --- | --- |
-| target | <code>object</code> | 目标 |
-| object | <code>object</code> | object |
+| Param  | Type                | Description |
+| ------ | ------------------- | ----------- |
+| target | <code>object</code> | 目标        |
+| object | <code>object</code> | object      |
 
 <a name="Util"></a>
 
 ## .Util
+
 Utilities methods used internally. It is static and should not be initiated.
 
-**Kind**: static class  
+**Kind**: static class

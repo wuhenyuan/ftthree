@@ -18,27 +18,29 @@ title: tile-parsers
 <a name="loadPointTile"></a>
 
 ## loadPointTile(url)
-**Kind**: global function  
+
+**Kind**: global function
 
 | Param |
-| --- |
-| url | 
+| ----- |
+| url   |
 
 <a name="loadBatchedModelTile"></a>
 
 ## loadBatchedModelTile(url)
-**Kind**: global function  
+
+**Kind**: global function
 
 | Param |
-| --- |
-| url | 
+| ----- |
+| url   |
 
 <a name="loadCmptTile"></a>
 
 ## loadCmptTile(url)
-**Kind**: global function  
+
+**Kind**: global function
 
 | Param |
-| --- |
-| url | 
-
+| ----- |
+| url   |

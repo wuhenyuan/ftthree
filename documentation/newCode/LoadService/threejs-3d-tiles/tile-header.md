@@ -16,18 +16,19 @@ title: tile-header
 <a name="createTHREEBoxFromOBB"></a>
 
 ## createTHREEBoxFromOBB(box)
-**Kind**: global function  
+
+**Kind**: global function
 
 | Param |
-| --- |
-| box | 
+| ----- |
+| box   |
 
 <a name="createTHREEOutlineFromOBB"></a>
 
 ## createTHREEOutlineFromOBB(box)
-**Kind**: global function  
+
+**Kind**: global function
 
 | Param |
-| --- |
-| box | 
-
+| ----- |
+| box   |

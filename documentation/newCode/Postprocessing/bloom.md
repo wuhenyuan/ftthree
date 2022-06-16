@@ -7,12 +7,12 @@ title: bloom
 <a name="bloom"></a>
 
 ## bloom(scene, name)
-对指定的“IoT设备图标”、“子模型元素”，高亮发辉光，突出显示。
 
-**Kind**: global function  
+对指定的“IoT 设备图标”、“子模型元素”，高亮发辉光，突出显示。
 
-| Param | Type | Description |
-| --- | --- | --- |
-| scene | <code>THREE.Scene</code> | 场景 |
-| name | <code>\*</code> | 名称 |
+**Kind**: global function
 
+| Param | Type                     | Description |
+| ----- | ------------------------ | ----------- |
+| scene | <code>THREE.Scene</code> | 场景        |
+| name  | <code>\*</code>          | 名称        |

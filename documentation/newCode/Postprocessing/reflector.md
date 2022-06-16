@@ -21,36 +21,38 @@ title: reflector
 <a name="addReflectorObject"></a>
 
 ## addReflectorObject(composer, selects)
+
 加入场景反射对象
 
-**Kind**: global function  
+**Kind**: global function
 
-| Param | Type | Description |
-| --- | --- | --- |
-| composer | <code>Composer</code> | 后处理效果类 |
-| selects | <code>Array</code> | 网格数组，指定反射的网格 |
+| Param    | Type                  | Description              |
+| -------- | --------------------- | ------------------------ |
+| composer | <code>Composer</code> | 后处理效果类             |
+| selects  | <code>Array</code>    | 网格数组，指定反射的网格 |
 
 <a name="setSsrDistance"></a>
 
 ## setSsrDistance(composer, distance)
+
 环境反射距离
 
-**Kind**: global function  
+**Kind**: global function
 
-| Param | Type | Description |
-| --- | --- | --- |
+| Param    | Type                  | Description  |
+| -------- | --------------------- | ------------ |
 | composer | <code>Composer</code> | 后处理效果类 |
-| distance | <code>Float</code> | 环境反射距离 |
+| distance | <code>Float</code>    | 环境反射距离 |
 
 <a name="setSsrThickness"></a>
 
 ## setSsrThickness(composer, ssrThickness)
+
 环境反射强度
 
-**Kind**: global function  
+**Kind**: global function
 
-| Param | Type | Description |
-| --- | --- | --- |
-| composer | <code>Composer</code> | 后处理效果类 |
-| ssrThickness | <code>Float</code> | 环境反射强度 |
-
+| Param        | Type                  | Description  |
+| ------------ | --------------------- | ------------ |
+| composer     | <code>Composer</code> | 后处理效果类 |
+| ssrThickness | <code>Float</code>    | 环境反射强度 |
