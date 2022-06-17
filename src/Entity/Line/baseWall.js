@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-15 10:35:35
- * @LastEditors: xjh
- * @LastEditTime: 2021-09-17 17:59:14
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-17 00:40:28
  */
 import {
   BufferGeometry,
@@ -67,7 +67,7 @@ class BaseWall extends Entity {
     const polySub = [];
     this.path.map(position => {
       joinLonLat.push(position.x);
-      joinLonLat.push(position.y);
+      joinLonLat.push(position.z);
     });
     for (let a = joinLonLat, o = 0, s = 0; o < a.length - 2; o += 2, s++) {
       if (o === 0) {
@@ -104,33 +104,33 @@ class BaseWall extends Entity {
       const pv2 = this.path[d + 1];
       const polyPice = polySub[d];
       pos[u++] = pv1.x;
-      pos[u++] = pv1.y;
       pos[u++] = 0;
+      pos[u++] = pv1.z;
       uvs[p++] = d === 0 ? 0 : polySub[d - 1] / polylenth;
       uvs[p++] = 0;
       pos[u++] = pv2.x;
-      pos[u++] = pv2.y;
       pos[u++] = 0;
+      pos[u++] = pv2.z;
       uvs[p++] = polyPice / polylenth;
       uvs[p++] = 0;
       pos[u++] = pv1.x;
-      pos[u++] = pv1.y;
       pos[u++] = this.height;
+      pos[u++] = pv1.z;
       uvs[p++] = d === 0 ? 0 : polySub[d - 1] / polylenth;
       uvs[p++] = 1;
       pos[u++] = pv1.x;
-      pos[u++] = pv1.y;
       pos[u++] = this.height;
+      pos[u++] = pv1.z;
       uvs[p++] = d === 0 ? 0 : polySub[d - 1] / polylenth;
       uvs[p++] = 1;
       pos[u++] = pv2.x;
-      pos[u++] = pv2.y;
       pos[u++] = 0;
+      pos[u++] = pv2.z;
       uvs[p++] = polyPice / polylenth;
       uvs[p++] = 0;
       pos[u++] = pv2.x;
-      pos[u++] = pv2.y;
       pos[u++] = this.height;
+      pos[u++] = pv2.z;
       uvs[p++] = polyPice / polylenth;
       uvs[p++] = 1;
     }

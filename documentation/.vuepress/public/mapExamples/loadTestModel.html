@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-16 10:38:18
+ * @LastEditTime: 2022-06-16 20:48:05
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -43,8 +43,8 @@
   <script>
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
-      center: [834.1259925330912, 384.40551352283893],
-      height: 2627.411262370222,
+      center: [890.1752050725138, 2696.5357973013893],
+      height: 3313.388165060429,
       composer: {
         enabled: true, // 是否开启后处理
         outlineEnabled: false, // 是否开启外轮廓高亮
@@ -63,7 +63,13 @@
     });
     window.viewer = viewer;
     viewer.camera.far = 100000;
-    const arr = ['DLX.glb', 'FWX.glb', 'ZXDX.glb'];
+    viewer.ambientLight.visible = true; // 隐藏基础灯光
+    viewer.ambientLight.intensity = 2;
+
+    // 场景灯光
+    // const hemiLight = new ftthree.HemisphereLight(0x443333, 0x111122);
+    // viewer.scene.add(hemiLight);
+    const arr = ['dianxian.glb', 'FWX.glb', 'ZXDX.glb', 'dimian.glb'];
     const glbLayer = new ftthree.GlbLayer();
     for (let i = 0; i < arr.length; i++) {
       glbLayer.addGltfModel(
@@ -78,7 +84,6 @@
               if (child.isMesh) {
                 child.material.depthWrite = true;
               }
-
             });
           }
           viewer.scene.add(model);

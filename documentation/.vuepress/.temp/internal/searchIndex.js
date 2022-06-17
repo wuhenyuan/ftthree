@@ -120,16 +120,16 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "__index__",
+    "title": "clickHandle",
     "headers": [],
-    "path": "/code/LayerService/__index__.html",
+    "path": "/code/Handle/clickHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
-    "title": "clickHandle",
+    "title": "__index__",
     "headers": [],
-    "path": "/code/Handle/clickHandle.html",
+    "path": "/code/LayerService/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -191,260 +191,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Popup/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "circleSweepPass",
-    "headers": [],
-    "path": "/code/Renderer/circleSweepPass.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "css3dRenderer",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FTCSS3DRenderer",
-        "slug": "ftcss3drenderer",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FTCSS3DRenderer(option)",
-            "slug": "new-ftcss3drenderer-option",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Renderer/css3dRenderer.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Renderer/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "common",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Functions",
-        "slug": "functions",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "isNil(obj) ⇒ boolean",
-        "slug": "isnil-obj-⇒-boolean",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "isString(obj) ⇒ boolean",
-        "slug": "isstring-obj-⇒-boolean",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "extend(target, object) ⇒ object",
-        "slug": "extend-target-object-⇒-object",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": ".Util",
-        "slug": "util",
-        "children": []
-      }
-    ],
-    "path": "/code/Util/common.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "defineReactive",
-    "headers": [
-      {
-        "level": 2,
-        "title": "DefineReactive",
-        "slug": "definereactive-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new DefineReactive(Base)",
-            "slug": "new-definereactive-base",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Util/defineReactive.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "destroyAble",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Classes",
-        "slug": "classes",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "Functions",
-        "slug": "functions",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "DestroyAble",
-        "slug": "destroyable-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new DestroyAble(Base)",
-            "slug": "new-destroyable-base",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "disposeHierarchy(entities, callbackFn)",
-        "slug": "disposehierarchy-entities-callbackfn",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "dispose(entity, self)",
-        "slug": "dispose-entity-self",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "disposeMaterial(material)",
-        "slug": "disposematerial-material",
-        "children": []
-      }
-    ],
-    "path": "/code/Util/destroyAble.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "dom",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Classes",
-        "slug": "classes",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "Functions",
-        "slug": "functions",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "DomUtil",
-        "slug": "domutil",
-        "children": [
-          {
-            "level": 3,
-            "title": "new DomUtil()",
-            "slug": "new-domutil",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "stopPropagation(e) ⇒ Event",
-        "slug": "stoppropagation-e-⇒-event",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "isHTML(str) ⇒ str",
-        "slug": "ishtml-str-⇒-str",
-        "children": []
-      }
-    ],
-    "path": "/code/Util/dom.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "eventAble",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Classes",
-        "slug": "classes",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "Functions",
-        "slug": "functions",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "Eventable",
-        "slug": "eventable-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Eventable(Base)",
-            "slug": "new-eventable-base",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "addEventListener(eventName, callbackFn)",
-        "slug": "addeventlistener-eventname-callbackfn",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "hasEventListener(eventName) ⇒ boolean",
-        "slug": "haseventlistener-eventname-⇒-boolean",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "removeEventListener(eventName, callbackFn)",
-        "slug": "removeeventlistener-eventname-callbackfn",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "fireEvent(e)",
-        "slug": "fireevent-e",
-        "children": []
-      }
-    ],
-    "path": "/code/Util/eventAble.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Util/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -732,6 +478,260 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Postprocessing/unrealBloom.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "circleSweepPass",
+    "headers": [],
+    "path": "/code/Renderer/circleSweepPass.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "css3dRenderer",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FTCSS3DRenderer",
+        "slug": "ftcss3drenderer",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FTCSS3DRenderer(option)",
+            "slug": "new-ftcss3drenderer-option",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Renderer/css3dRenderer.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Renderer/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "common",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "isNil(obj) ⇒ boolean",
+        "slug": "isnil-obj-⇒-boolean",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "isString(obj) ⇒ boolean",
+        "slug": "isstring-obj-⇒-boolean",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "extend(target, object) ⇒ object",
+        "slug": "extend-target-object-⇒-object",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": ".Util",
+        "slug": "util",
+        "children": []
+      }
+    ],
+    "path": "/code/Util/common.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "defineReactive",
+    "headers": [
+      {
+        "level": 2,
+        "title": "DefineReactive",
+        "slug": "definereactive-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new DefineReactive(Base)",
+            "slug": "new-definereactive-base",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Util/defineReactive.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "destroyAble",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Classes",
+        "slug": "classes",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "DestroyAble",
+        "slug": "destroyable-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new DestroyAble(Base)",
+            "slug": "new-destroyable-base",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "disposeHierarchy(entities, callbackFn)",
+        "slug": "disposehierarchy-entities-callbackfn",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "dispose(entity, self)",
+        "slug": "dispose-entity-self",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "disposeMaterial(material)",
+        "slug": "disposematerial-material",
+        "children": []
+      }
+    ],
+    "path": "/code/Util/destroyAble.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "dom",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Classes",
+        "slug": "classes",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "DomUtil",
+        "slug": "domutil",
+        "children": [
+          {
+            "level": 3,
+            "title": "new DomUtil()",
+            "slug": "new-domutil",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "stopPropagation(e) ⇒ Event",
+        "slug": "stoppropagation-e-⇒-event",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "isHTML(str) ⇒ str",
+        "slug": "ishtml-str-⇒-str",
+        "children": []
+      }
+    ],
+    "path": "/code/Util/dom.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "eventAble",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Classes",
+        "slug": "classes",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "Eventable",
+        "slug": "eventable-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Eventable(Base)",
+            "slug": "new-eventable-base",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "addEventListener(eventName, callbackFn)",
+        "slug": "addeventlistener-eventname-callbackfn",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "hasEventListener(eventName) ⇒ boolean",
+        "slug": "haseventlistener-eventname-⇒-boolean",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "removeEventListener(eventName, callbackFn)",
+        "slug": "removeeventlistener-eventname-callbackfn",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "fireEvent(e)",
+        "slug": "fireevent-e",
+        "children": []
+      }
+    ],
+    "path": "/code/Util/eventAble.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Util/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
