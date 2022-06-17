@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-06-11 10:31:16
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-11 16:08:34
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-06-17 16:45:24
  * @FilePath: \ftthree\src\LoadService\tile3dLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -55,9 +55,9 @@ class Tile3dLayer {
     tileset.root.totalContent.overlay = true;
     tileset.root.totalContent.renderOrder = 150;
 
-    tileset.root.totalContent.rotateY(Math.PI);
+    // tileset.root.totalContent.rotateY(Math.PI);
     tileset.root.totalContent.rotateZ(-Math.PI);
-    tileset.root.totalContent.rotateX(Math.PI / 2);
+    // tileset.root.totalContent.rotateX(Math.PI / 2);
     this.scene.add(tileset.root.totalContent);
     this.tilesets.push(tileset);
   }
@@ -76,7 +76,7 @@ class Tile3dLayer {
   }
 
   update() {
-    const delta = this.clock.getDelta();
+    // const delta = this.clock.getDelta();
     const frustum = new THREE.Frustum();
     frustum.setFromProjectionMatrix(
       new THREE.Matrix4().multiplyMatrices(
@@ -94,49 +94,16 @@ class Tile3dLayer {
       bearing: 0
     });
     if (!this.isLoadTileset) {
-      let offset = null;
-      let range = null;
-      if (this.backgroundMesh) {
-        this.backgroundMesh.geometry.computeBoundingBox();
-        const { max, min } = this.backgroundMesh.geometry.boundingBox;
-        offset = new THREE.Vector2(0 - min.x, 0 - min.y);
-        range = new THREE.Vector2(max.x - min.x, max.y - min.y);
-      }
+      // let offset = null;
+      // let range = null;
+      // if (this.backgroundMesh) {
+      //   this.backgroundMesh.geometry.computeBoundingBox();
+      //   const { max, min } = this.backgroundMesh.geometry.boundingBox;
+      //   offset = new THREE.Vector2(0 - min.x, 0 - min.y);
+      //   range = new THREE.Vector2(max.x - min.x, max.y - min.y);
+      // }
 
       this.tilesets.map(tileset => {
-        tileset.root.childContent.children.map(item => {
-          if (item.isGroup && item.children.length > 0) {
-            item.children.map(jitem => {
-              if (jitem.isGroup && jitem.children.length > 0) {
-                jitem.children.map(kitem => {
-                  if (kitem.isGroup && kitem.children.length > 0) {
-                    kitem.children.map(nitem => {
-                      if (nitem.isMesh) {
-                        const mesh = nitem;
-                        mesh.material.uniforms.time.value += 0.01;
-                      }
-                    });
-                  } else if (kitem.isMesh) {
-                    const mesh = kitem;
-                    // mesh.material.uniforms.time.value += 0.05;
-                    mesh.material.uniforms.u_r.value += delta * 1000;
-                    if (mesh.material.uniforms.u_r.value >= 32000) {
-                      mesh.material.uniforms.u_r.value = 20;
-                    }
-                    mesh.material.uniforms.render_type.value = this.tileMeshType;
-                    if (this.jhHeatMapMesh) {
-                      mesh.material.uniforms.map.value = this.jhHeatMapMesh.material.map;
-                    }
-                    mesh.material.uniforms.offset.value = offset;
-                    mesh.material.uniforms.range.value = range;
-                    return null;
-                  }
-                  return false;
-                });
-              }
-            });
-          }
-        });
         tileset.update(frustum, new THREE.Vector3(), viewport);
       });
     }
