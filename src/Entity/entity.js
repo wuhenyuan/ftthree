@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-03 09:39:33
  * @LastEditors: xjh
- * @LastEditTime: 2021-09-18 16:43:41
+ * @LastEditTime: 2022-06-17 14:46:27
  */
 
 import { PlaneGeometry, ShaderMaterial, AdditiveBlending, DoubleSide, Mesh, Vector3 } from 'three';
@@ -43,9 +43,9 @@ class Entity extends DestroyAble(Eventable(DefineReactive)) {
       name: 'entity',
       id: null,
       show: !0,
-      rotation: new Vector3(0, 0, 0),
-      position: new Vector3(0, 0, 0),
-      scale: new Vector3(1, 1, 1),
+      rotation: [0, 0, 0],
+      position: [0, 0, 0],
+      scale: [1, 1, 1],
       renderOrder: 1,
       layers: 0,
       withEntryAni: !0,
@@ -106,17 +106,41 @@ class Entity extends DestroyAble(Eventable(DefineReactive)) {
     }
   }
 
-  scaleChange() {}
+  scaleChange() {
+    if (this.entities.length > 0) {
+      for (let e = 0, t = this.entities.length; e < t; e++) {
+        this.entities[e].scale.set(...this.scale);
+      }
+    }
+  }
 
   colorChange() {}
 
   opacityChange() {}
 
-  rotationChange() {}
+  rotationChange() {
+    if (this.entities.length > 0) {
+      for (let e = 0, t = this.entities.length; e < t; e++) {
+        this.entities[e].rotation.set(...this.rotation);
+      }
+    }
+  }
 
-  positionChange() {}
+  positionChange() {
+    if (this.entities.length > 0) {
+      for (let e = 0, t = this.entities.length; e < t; e++) {
+        this.entities[e].position.set(...this.position);
+      }
+    }
+  }
 
-  renderOrderChange() {}
+  renderOrderChange() {
+    if (this.entities.length > 0) {
+      for (let e = 0, t = this.entities.length; e < t; e++) {
+        this.entities[e].renderOrder = this.renderOrder;
+      }
+    }
+  }
 
   /**
    * *
@@ -150,6 +174,9 @@ class Entity extends DestroyAble(Eventable(DefineReactive)) {
       // fog: this.fog
     });
     const n = new Mesh(geometry, material);
+    n.position.set(...options.position);
+    n.rotation.set(...options.rotation);
+    n.scale.set(options.scale);
     n.id = this.id;
     return n;
   }

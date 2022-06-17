@@ -1,7 +1,7 @@
 /*
  * @Author: oyzy
  * @Date: 2021-09-01 16:01:27
- * @LastEditTime: 2022-05-26 11:31:58
+ * @LastEditTime: 2022-06-17 15:13:53
  * @LastEditors: xjh
  * @Description:
  * @FilePath: \ftthree\src\Entity\Point\marker.js
@@ -78,8 +78,8 @@ class Marker extends Entity {
   createMarker() {
     const material = new SpriteMaterial({ map: this.image, opacity: 1 });
     const sprite = new Sprite(material);
-    sprite.scale.set(this.scale.x, this.scale.y, this.scale.z);
-    sprite.position.set(this.position.x, this.position.y, this.position.z);
+    sprite.scale.set(...this.scale);
+    sprite.position.set(...this.position);
     sprite.renderOrder = 20;
     sprite.click = this.click;
     return sprite;
@@ -94,7 +94,11 @@ class Marker extends Entity {
       .getPosition()
       .distanceTo(this.entities[0].position);
     const vision = distance / 10;
-    this.entities[0].scale.set(this.scale.x * vision, this.scale.y * vision, this.scale.z * vision);
+    this.entities[0].scale.set(
+      this.scale[0] * vision,
+      this.scale[1] * vision,
+      this.scale[2] * vision
+    );
   }
 }
 

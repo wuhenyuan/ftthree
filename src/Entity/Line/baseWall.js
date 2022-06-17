@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-15 10:35:35
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-17 00:40:28
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-06-17 14:38:11
  */
 import {
   BufferGeometry,
@@ -53,11 +53,14 @@ class BaseWall extends Entity {
     mesh.parentNode = this;
     mesh.click = this.click;
     mesh.hover = this.hover;
+    mesh.position.set(...this.position);
+    mesh.scale.set(...this.scale);
+    mesh.rotation.set(...this.rotation);
     this.entities.push(mesh);
     this.entityIds.push(mesh.uuid);
     this.viewer.scene.add(mesh);
     if (this.withEntryAni) {
-      mesh.scale.set(1, 1, 1e-4);
+      mesh.scale.set(this.scale[0], 1e-4, this.scale[2]);
       this.enter();
     }
   }
@@ -144,11 +147,11 @@ class BaseWall extends Entity {
 
   enter() {
     const self = this;
-    const scaleObj = { scaleZ: this.entities[0].scale.z };
+    const scaleObj = { scaleY: this.entities[0].scale.y };
     let tween = new TWEEN.Tween(scaleObj)
-      .to({ scaleZ: 1 }, 1000)
+      .to({ scaleY: this.scale[1] }, 1000)
       .onUpdate(() => {
-        self.entities[0].scale.z = scaleObj.scaleZ;
+        self.entities[0].scale.y = scaleObj.scaleY;
       })
       .onComplete(() => {
         tween.timeline = null;
@@ -161,14 +164,14 @@ class BaseWall extends Entity {
 
   showChange() {
     const self = this;
-    const scaleObj = { scaleZ: this.entities[0].scale.z };
+    const scaleObj = { scaleY: this.entities[0].scale.y };
     if (this.show) {
       this.entities[0].visible = !0;
     }
     let tween = new TWEEN.Tween(scaleObj)
-      .to({ scaleZ: self.show ? 1 : 1e-4 }, 1000)
+      .to({ scaleY: self.show ? this.scale[1] : 1e-4 }, 1000)
       .onUpdate(() => {
-        self.entities[0].scale.z = scaleObj.scaleZ;
+        self.entities[0].scale.y = scaleObj.scaleY;
       })
       .onComplete(() => {
         tween.timeline = null;
