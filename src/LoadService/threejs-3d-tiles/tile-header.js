@@ -1,13 +1,14 @@
 /*
  * @Author: your name
  * @Date: 2021-04-01 16:17:00
- * @LastEditTime: 2022-06-11 15:35:22
+ * @LastEditTime: 2022-06-17 17:08:45
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \harp_app\threejs-3d-tiles\tile-header.js
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
 import { loadBatchedModelTile, loadPointTile, loadCmptTile } from './tile-parsers';
 
 const DEBUG = false;
@@ -351,6 +352,12 @@ export default class TileHeader {
 
   createGLTFNodes(d, tileContent) {
     const loader = new GLTFLoader();
+    const workerUrl = `./draco/`;
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath(workerUrl);
+    dracoLoader.setDecoderConfig({ type: 'js' });
+    dracoLoader.preload();
+    loader.setDRACOLoader(dracoLoader);
     const rotateX = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(1, 0, 0), Math.PI / 2);
 
     tileContent.applyMatrix4(rotateX); // convert from GLTF Y-up to Z-up

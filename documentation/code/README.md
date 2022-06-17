@@ -1,8 +1,8 @@
 <!--
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
- * @LastEditors: xjh
- * @LastEditTime: 2022-06-13 20:02:16
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-17 17:18:25
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -22,9 +22,17 @@
 | 1    |           [new ftThree.Viewer](./Viewer/viewer.md)           |   初始化场景   |
 | 2    |           [new ftThree.Entity](./Entity/entity.md)           |   基础实体类   |
 | 3    | [new ftThree.AnimationManager](./Viewer/animationManager.md) | 全局动画管理器 |
-| 4    |      [new ftThree.GlbLayer](./LoadService/glbLayer.md)       |   glb 图层类   |
-| 5    |         [new ftThree.SkyUtils](./Viewer/skyUtils.md)         |    天空盒子    |
-| 6    |     [new ftThree.Composer](./Postprocessing/composer.md)     |   后期处理类   |
+| 4    |         [new ftThree.SkyUtils](./Viewer/skyUtils.md)         |    天空盒子    |
+| 5    |     [new ftThree.Composer](./Postprocessing/composer.md)     |   后期处理类   |
+
+---
+
+## 图层类
+
+| 序号 |                          内容                           |      说明      |
+| ---- | :-----------------------------------------------------: | :------------: |
+| 1    |    [new ftThree.GlbLayer](./LoadService/glbLayer.md)    |   glb 图层类   |
+| 2    | [new ftThree.Tile3dLayer](./LoadService/tile3dLayer.md) | tileset 图层类 |
 
 ---
 
