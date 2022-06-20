@@ -14,13 +14,14 @@ title: viewer
   - [new Viewer(dom, options)](#new_Viewer_new)
   - [.canvas](#Viewer+canvas) : <code>HTMLCanvasElement</code>
   - [.scene](#Viewer+scene) : <code>THREE.Scene</code>
-  - [.ambientLight](#Viewer+ambientLight) : <code>THREE.AmbientLight</code>
   - [.camera](#Viewer+camera) : <code>THREE.PerspectiveCamera</code>
   - [.cameraControl](#Viewer+cameraControl) : <code>FTCameraControl</code>
   - [.renderer](#Viewer+renderer) : <code>THREE.WebGLRenderer</code>
   - [.animationManager](#Viewer+animationManager) : <code>animationManager</code>
   - [.composer](#Viewer+composer) : <code>Composer</code>
   - [.composerEnabled](#Viewer+composerEnabled) : <code>Composer</code>
+  - [.ambientLight](#Viewer+ambientLight) : <code>THREE.AmbientLight</code>
+  - [.createTween(object)](#Viewer+createTween) ⇒ <code>Tween</code>
 
 <a name="new_Viewer_new"></a>
 
@@ -54,13 +55,6 @@ const viewer = new Viewer(container, { center: [0, 0], height: 100, up: 'z' });
 ### viewer.scene : <code>THREE.Scene</code>
 
 场景
-
-**Kind**: instance property of [<code>Viewer</code>](#Viewer)  
-<a name="Viewer+ambientLight"></a>
-
-### viewer.ambientLight : <code>THREE.AmbientLight</code>
-
-基础灯光
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+camera"></a>
@@ -104,4 +98,44 @@ const viewer = new Viewer(container, { center: [0, 0], height: 100, up: 'z' });
 
 是否开启后处理
 
-**Kind**: instance property of [<code>Viewer</code>](#Viewer)
+**Kind**: instance property of [<code>Viewer</code>](#Viewer)  
+<a name="Viewer+ambientLight"></a>
+
+### viewer.ambientLight : <code>THREE.AmbientLight</code>
+
+基础灯光
+
+**Kind**: instance property of [<code>Viewer</code>](#Viewer)  
+<a name="Viewer+createTween"></a>
+
+### viewer.createTween(object) ⇒ <code>Tween</code>
+
+创建 tween 补间动画
+
+**Kind**: instance method of [<code>Viewer</code>](#Viewer)  
+**Returns**: <code>Tween</code> - tween
+
+| Param  | Type            |
+| ------ | --------------- |
+| object | <code>\*</code> |
+
+**Example**
+
+```js
+viewer.createTween({
+  startObject: {
+    x: isDay ? 1 : 0
+  },
+  endObject: {
+    x: !isDay ? 1 : 0
+  },
+  update(object) {
+    that.time.value = object.x;
+    !isDay ? color1.lerp(color2, object.x) : color2.lerp(color1, 1 - object.x);
+  },
+  duration: 1000,
+  done() {
+    console.log(111);
+  }
+});
+```

@@ -940,12 +940,6 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "viewer.ambientLight : THREE.AmbientLight",
-            "slug": "viewer-ambientlight-three-ambientlight",
-            "children": []
-          },
-          {
-            "level": 3,
             "title": "viewer.camera : THREE.PerspectiveCamera",
             "slug": "viewer-camera-three-perspectivecamera",
             "children": []
@@ -978,6 +972,18 @@ export const searchIndex = [
             "level": 3,
             "title": "viewer.composerEnabled : Composer",
             "slug": "viewer-composerenabled-composer",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "viewer.ambientLight : THREE.AmbientLight",
+            "slug": "viewer-ambientlight-three-ambientlight",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "viewer.createTween(object) ⇒ Tween",
+            "slug": "viewer-createtween-object-⇒-tween",
             "children": []
           }
         ]
@@ -1126,57 +1132,58 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "extrudeMesh",
+    "title": "热力图",
     "headers": [
       {
         "level": 2,
-        "title": "ExtrudeMesh",
-        "slug": "extrudemesh-1",
+        "title": "热力图(ftHeatMap)",
+        "slug": "热力图-ftheatmap",
         "children": [
           {
             "level": 3,
-            "title": "new ExtrudeMesh(options)",
-            "slug": "new-extrudemesh-options",
+            "title": "new ftHeatMap(obj)",
+            "slug": "new-ftheatmap-obj",
             "children": []
           }
         ]
       }
     ],
-    "path": "/code/Entity/PolyExtruded/extrudeMesh.html",
+    "path": "/code/Entity/Plane/ftHeatmap.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
-    "title": "网格热力",
+    "title": "ocean",
     "headers": [
       {
         "level": 2,
-        "title": "网格热力 (gridHeatmap)",
-        "slug": "网格热力-gridheatmap-1",
+        "title": "Ocean",
+        "slug": "ocean-1",
         "children": [
           {
             "level": 3,
-            "title": "new GridHeatMap(obj)",
-            "slug": "new-gridheatmap-obj",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "GridHeatMap.updateGrid(grid, data, gradient, isAnimation, animationTime, callback)",
-            "slug": "gridheatmap-updategrid-grid-data-gradient-isanimation-animationtime-callback",
+            "title": "new Ocean(opts)",
+            "slug": "new-ocean-opts",
             "children": []
           }
         ]
       }
     ],
-    "path": "/code/Entity/PolyExtruded/gridHeatmap.html",
+    "path": "/code/Entity/Plane/ocean.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "plane4Webm",
+    "headers": [],
+    "path": "/code/Entity/Plane/plane4Webm.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
     "title": "__index__",
     "headers": [],
-    "path": "/code/Entity/PolyExtruded/__index__.html",
+    "path": "/code/Entity/Plane/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1236,58 +1243,57 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "热力图",
+    "title": "extrudeMesh",
     "headers": [
       {
         "level": 2,
-        "title": "热力图(ftHeatMap)",
-        "slug": "热力图-ftheatmap",
+        "title": "ExtrudeMesh",
+        "slug": "extrudemesh-1",
         "children": [
           {
             "level": 3,
-            "title": "new ftHeatMap(obj)",
-            "slug": "new-ftheatmap-obj",
+            "title": "new ExtrudeMesh(options)",
+            "slug": "new-extrudemesh-options",
             "children": []
           }
         ]
       }
     ],
-    "path": "/code/Entity/Plane/ftHeatmap.html",
+    "path": "/code/Entity/PolyExtruded/extrudeMesh.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
-    "title": "ocean",
+    "title": "网格热力",
     "headers": [
       {
         "level": 2,
-        "title": "Ocean",
-        "slug": "ocean-1",
+        "title": "网格热力 (gridHeatmap)",
+        "slug": "网格热力-gridheatmap-1",
         "children": [
           {
             "level": 3,
-            "title": "new Ocean(opts)",
-            "slug": "new-ocean-opts",
+            "title": "new GridHeatMap(obj)",
+            "slug": "new-gridheatmap-obj",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "GridHeatMap.updateGrid(grid, data, gradient, isAnimation, animationTime, callback)",
+            "slug": "gridheatmap-updategrid-grid-data-gradient-isanimation-animationtime-callback",
             "children": []
           }
         ]
       }
     ],
-    "path": "/code/Entity/Plane/ocean.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "plane4Webm",
-    "headers": [],
-    "path": "/code/Entity/Plane/plane4Webm.html",
+    "path": "/code/Entity/PolyExtruded/gridHeatmap.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
     "title": "__index__",
     "headers": [],
-    "path": "/code/Entity/Plane/__index__.html",
+    "path": "/code/Entity/PolyExtruded/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

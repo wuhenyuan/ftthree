@@ -201,6 +201,56 @@ class Viewer {
     }
   }
 
+  /**
+   *  @description 创建tween补间动画
+   * @param {*} object
+   * @returns {Tween} tween
+   * @example
+   *  viewer.createTween({
+   *  startObject: {
+            x: isDay ? 1 : 0
+          },
+          endObject: {
+            x: !isDay ? 1 : 0
+          },
+          update(object) {
+            that.time.value = object.x;
+            !isDay ? color1.lerp(color2, object.x) : color2.lerp(color1, 1 - object.x);
+          },
+          duration: 1000,
+          done() {
+            console.log(111);
+          }
+        })
+   */
+  createTween(object) {
+    const tween = new TWEEN.Tween(object.startObject) // Create a new tween that modifies 'coords'.
+      .to(object.endObject, object.duration) // Move to (300, 200) in 1 second.
+      .easing(TWEEN.Easing.Cubic.InOut); // Use an easing function to make the animation smooth.
+    return (
+      tween.onStart(() => {
+        if (object.controlsDisabled && tween.controls) tween.controls.enabled = !1;
+        // eslint-disable-next-line no-underscore-dangle
+        if (object.start) object.start(tween._object);
+      }),
+      tween.onUpdate(() => {
+        // eslint-disable-next-line no-underscore-dangle
+        if (object.update) object.update(tween._object);
+      }),
+      tween.onComplete(() => {
+        if (object.controlsDisabled && tween.controls) tween.controls.enabled = !0;
+        TWEEN.remove(tween);
+        if (object.done) object.done();
+      }),
+      tween.onStop(() => {
+        if (object.stop) object.stop();
+      }),
+      TWEEN.add(tween),
+      tween.start(),
+      tween
+    );
+  }
+
   // 画布尺寸变化时，渲染器也变化
   resize() {
     // Update camera
