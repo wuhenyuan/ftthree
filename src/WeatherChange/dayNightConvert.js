@@ -1,0 +1,49 @@
+/*
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-06-21 20:23:43
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-22 11:41:38
+ * @FilePath: \ftthree\src\dayNightConvert\dayNightConvert.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+import CubeSkyBox from './cubeSkyBox';
+
+/**
+ * @description  多种场景风格之间互相平滑转换，一般用于白天与傍晚黄昏、夜晚之间切换
+ * @param {Viewer} viewer - 场景类
+ * @param {object} opts - 参数
+ */
+class DayNightConvert {
+  constructor(viewer, opts) {
+    this.viewer = viewer;
+    this.skybox = new CubeSkyBox(viewer, opts);
+  }
+
+  /**
+   * @description 动画开启
+   * @param {boolean} isDay - 是否白天
+   * @param {number} time - 动画时长
+   * @returns
+   */
+  changeDay(isDay, time) {
+    const that = this;
+    return new Promise(resolve => {
+      that.viewer.createTween({
+        startObject: {
+          x: isDay ? 1 : 0
+        },
+        endObject: {
+          x: !isDay ? 1 : 0
+        },
+        update(object) {
+          that.skybox.time.value = object.x;
+        },
+        duration: time,
+        done() {
+          resolve();
+        }
+      });
+    });
+  }
+}
+export default DayNightConvert;

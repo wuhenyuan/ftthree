@@ -1,9 +1,9 @@
 <!--
  * @Description:
- * @Autor: xjh
- * @Date: 2021-09-15 16:09:45
+ * @Autor: cy
+ * @Date: 2021-09-13 16:49:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-10 11:03:12
+ * @LastEditTime: 2022-06-23 10:17:13
 -->
 <html lang="en">
 
@@ -11,7 +11,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>环境反射</title>
+  <title>道路实线</title>
   <style>
     * {
       margin: 0;
@@ -37,30 +37,26 @@
 
 <body>
   <div id="three-container"></div>
-
-  <script src="../build/ftthree.js"></script>
-  <script src="../build/three.js"></script>
+  <script src="../lib/ftthree.js"></script>
+  <script src="../lib/dat.gui.min.js"></script>
   <script>
+    const gui = new dat.GUI();
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
       center: [0, 0],
-      height: 1000,
-      pitch: 0,
-      bearing: 45
+      height: 100
     });
     window.viewer = viewer;
-    // const loader = new THREE.GLTFLoader();
-    // let model;
-    // loader.load('http://10.0.3.10/ftthree/model/zt.gltf', glb => {
-    //   model = glb;
-    //   model.scene.name = 'testModel';
-    //   model.scene.rotateX(Math.PI / 2);
-    //   viewer.scene.add(model.scene);
-    // });
-    const glbLayer = new ftthree.GlbLayer();
-    glbLayer.addGltfModel('http://10.0.3.10/ftthree/model/zt.gltf', 'museum', null, (model, animation) => {
-      viewer.scene.add(model);
+
+    const path = [-101.744384, 0, 39.32155, 101, 0, 39.330048];
+    let roadLine = new ftthree.SoildLine({
+      width: 4,
+      path,
+      color: '#FF8C00',
+      canvas: viewer.canvas,
+      name: '道路实线'
     });
+    viewer.addEntity(roadLine);
 
   </script>
 </body>

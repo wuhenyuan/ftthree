@@ -34,6 +34,10 @@ class FlowGlowPlaneLine extends Entity {
       const flowLine = this.createFlowGlowPlaneLine();
       this.entities.push(flowLine);
       this.viewer.scene.add(flowLine);
+      this.viewer.animationManager.regist(
+        ''.concat(this.name, 'Update_').concat(this.id),
+        this.update.bind(this)
+      );
     } catch (error) {
       console.log(error);
     }
@@ -42,6 +46,7 @@ class FlowGlowPlaneLine extends Entity {
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
     this.viewer.scene.remove(this.entities[0]);
+    this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 
   createFlowGlowPlaneLine() {
@@ -345,6 +350,10 @@ class FlowGlowPlaneLine extends Entity {
     geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(o), 2));
     geometry.setAttribute('facenormal', new THREE.BufferAttribute(new Float32Array(s), 3));
     return geometry;
+  }
+
+  update() {
+    this.entities[0].material.uniforms.time.value += 0.002;
   }
 }
 

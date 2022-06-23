@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-06 16:29:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-17 17:31:32
+ * @LastEditTime: 2022-06-22 10:38:01
  */
 /**
  * @description 基于three封装的npm私库
@@ -12,7 +12,6 @@
  */
 
 export * from './Viewer';
-
 export * from './Entity';
 export * from './DrawHelper';
 export * from './LayerService';
@@ -22,4 +21,5 @@ export * from './Util';
 export * from './Popup';
 export * from './Renderer';
 export * from './Postprocessing';
+export * from './WeatherChange';
 export * from 'three';

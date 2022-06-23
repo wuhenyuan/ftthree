@@ -1,9 +1,9 @@
 <!--
- * @Description: 
+ * @Description:
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
- * @LastEditors: cy
- * @LastEditTime: 2021-09-15 18:10:56
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-23 10:03:24
 -->
 <html lang="en">
 
@@ -11,7 +11,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>流动发光线</title>
+  <title>流动线2</title>
   <style>
     * {
       margin: 0;
@@ -39,15 +39,12 @@
 <body>
   <div id="three-container"></div>
 
-  <script src="../build/ftthree.js"></script>
-  <script src="../build/three.js"></script>
+  <script src="../lib/ftthree.js"></script>
   <script>
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
-      center: [299.0733568307203, 168.35542614884662],
-      height: 912.0295553896128,
-      pitch: 0,
-      bearing: 45
+      center: [298.3052249750287, -250.82319258907643],
+      height: 21.58394674422325
     });
     window.viewer = viewer;
     const pointarr = [
@@ -81,10 +78,10 @@
     const data1 = [];
     const data2 = [];
     pointarr.forEach((point, index) => {
-      data1.push(new THREE.Vector3(index * 20, 0, 0));
-      data2.push(new THREE.Vector3(index * 20, 200, 0));
+      data1.push(new ftthree.Vector3(index * 20, 0, 0));
+      data2.push(new ftthree.Vector3(index * 20, 0, 200));
     });
-    let glow = new ftthree.FlowGlowPlaneLine({
+    let flow = new ftthree.FlowTrailPlaneLine({
       name: 'flowGlowPlaneLine',
       lineWidth: 16,
       color: '#FF8C00',
@@ -95,27 +92,8 @@
       canvas: document.getElementById('three-container')
     });
 
-    //   console.log(glow);
-    let trail = new ftthree.FlowTrailPlaneLine({
-      name: 'flowGlowPlaneLine',
-      name: 'flowTrailPlaneLine',
-      lineWidth: 6,
-      color: '#FF8C00',
-      colorEnd: '#FF8C00',
-      num: 3,
-      isClose: false,
-      show: true,
-      path: data2,
-      duration: 3000,
-      canvas: document.getElementById('three-container')
-    });
-    console.log(trail);
-    setInterval(() => {
-      glow.entities[0].material.uniforms.time.value += 10;
-      trail.entities[0].material.uniforms.time.value += 10;
-    }, 4);
-    viewer.addEntity(glow);
-    viewer.addEntity(trail);
+
+    viewer.addEntity(flow);
 
   </script>
 </body>

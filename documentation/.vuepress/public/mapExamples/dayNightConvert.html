@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-20 18:05:56
+ * @LastEditTime: 2022-06-22 12:03:24
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -256,12 +256,89 @@
       }
     };
 
+    // 昼夜切换的环境json配置
+    const effectJson = {
+      basisPath: '../assets/daynightConvert',
+      data: [],
+      day: {
+        directionLight: [],
+        ambientLight: {
+          "color": "#777777"
+        },
+        skybox: {
+          names: [
+            'posx.png', // 右(-1,0,0)
+            'negx.png', // 左(1,0,0)
+            'posy.png', // 上(0,1,0)
+            'negy.png', // 下(0,-1,0)
+            'posz.png', // 前(0,0,1)
+            'negz.png' // 后(0,0,-1)
+          ],
+          textures: [],
+          size: 10000,
+          offsetY: 0,
+          resolution: 1024,
+          name: 'day',
+          type: 'box'
+        },
+        envTexture: {
+          intensity: 0.7,
+          name: "day",
+          imgPaths: [
+            "px.png",
+            "nx.png",
+            "py.png",
+            "ny.png",
+            "pz.png",
+            "nz.png"
+          ]
+        },
+      },
+      night: {
+        directionLight: [],
+        ambientLight: {
+          "color": "#777777"
+        },
+        skybox: {
+          path: basisPath + 'images/sky/',
+          names: [
+            'px.png', // 右(-1,0,0)
+            'nx.png', // 左(1,0,0)
+            'py.png', // 上(0,1,0)
+            'ny.png', // 下(0,-1,0)
+            'pz.png', // 前(0,0,1)
+            'nz.png' // 后(0,0,-1)
+          ],
+          textures: [],
+          size: 10000,
+          offsetY: 0,
+          resolution: 1024,
+          name: 'night',
+          type: 'box'
+        },
+        envTexture: {
+          intensity: 0.3,
+          name: "night",
+          path: basisPath + 'images/env/hdr4/',
+          imgPaths: [
+            "px.png",
+            "nx.png",
+            "py.png",
+            "ny.png",
+            "pz.png",
+            "nz.png"
+          ]
+        }
+      }
+    }
+
+
     // 初始化天空材质
     function initSkyMaterials() {
       const list = []
       for (let i = 0; i < 6; i++) {
         list.push(
-          this.getShaderMaterial2(sky.day.textures[i], sky.night.textures[i]).material
+          this.getShaderMaterial2(effectJson.day.skybox.textures[i], effectJson.night.skybox.textures[i]).material
         )
       }
       return list
@@ -397,8 +474,8 @@
       let index = 0;
       const that = this;
       const list = [
-        ...sky.day.names,
-        ...sky.night.names
+        ...effectJson.day.skybox.names,
+        ...effectJson.night.skybox.names
       ];
       loadPic(list[index], index);
 
@@ -406,16 +483,16 @@
       function loadPic(url) {
         textureLoader.load(basisPath + '/images/sky/' + url, (texture) => {
           if (index <= 5) {
-            sky.day.textures.push(texture)
+            effectJson.day.skybox.textures.push(texture)
           } else {
-            sky.night.textures.push(texture)
+            effectJson.night.skybox.textures.push(texture)
           }
 
           index++
           if (index < list.length) {
             loadPic(list[index])
           } else {
-            that.initSkyBox()
+            // that.initSkyBox()
             callback()
           }
         })

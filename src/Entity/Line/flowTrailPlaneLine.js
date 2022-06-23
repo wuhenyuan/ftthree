@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2020-11-16 16:20:02
- * @LastEditTime: 2021-09-15 17:58:35
- * @LastEditors: cy
+ * @LastEditTime: 2022-06-23 10:14:52
+ * @LastEditors: wenrongz 2920356983@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \3d_bigdata_visualization\src\mapeffects\flowTrailPlaneLine.js
  */
@@ -11,11 +11,21 @@ import * as THREE from 'three';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 
-// 道路流动发光线
 class FlowTrailPlaneLine extends Entity {
+  /**
+   * @description 道路流动线，与道路实线结合使用效果更佳
+   * @param {Object} options
+   * @param {string} options.name 道路名称
+   * @param {number} options.lineWidth 道路宽度
+   * @param {boolean} options.isClose 是否闭环
+   * @param {show} options.show 是否显示
+   * @param {Array} options.path  坐标数组
+   * @param {duration} options.duration 动画持续时长
+   * @param {HTMLCanvasElement} options.canvas 画布
+   */
   constructor(options) {
     const curOpt = { ...options };
-    super('ftheatmap', curOpt);
+    super('flowTrailPlaneLine', curOpt);
     extend(this, curOpt);
     this.O = [0, 0];
     this.ee = [0, 0];
@@ -37,6 +47,10 @@ class FlowTrailPlaneLine extends Entity {
       const flowLine = this.createFlowTrailPlaneLine();
       this.entities.push(flowLine);
       this.viewer.scene.add(flowLine);
+      this.viewer.animationManager.regist(
+        ''.concat(this.name, 'Update_').concat(this.id),
+        this.update.bind(this)
+      );
     } catch (error) {
       console.log(error);
     }
@@ -45,6 +59,7 @@ class FlowTrailPlaneLine extends Entity {
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
     this.viewer.scene.remove(this.entities[0]);
+    this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 
   createFlowTrailPlaneLine() {
@@ -353,6 +368,19 @@ class FlowTrailPlaneLine extends Entity {
     geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(o), 2));
     geometry.setAttribute('facenormal', new THREE.BufferAttribute(new Float32Array(s), 3));
     return geometry;
+  }
+
+  update() {
+    const currTime = new Date().getTime();
+    const time =
+      ((currTime -
+        // eslint-disable-next-line no-underscore-dangle
+        this.entities[0]._createTime) %
+        this.entities[0].duration) /
+      this.entities[0].duration;
+    if (this.entities[0].material && this.entities[0].material.uniforms) {
+      this.entities[0].material.uniforms.time.value = time;
+    }
   }
 }
 
