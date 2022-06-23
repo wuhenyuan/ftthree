@@ -8,8 +8,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2021-05-13 14:34:14
- * @LastEditors: cy
- * @LastEditTime: 2021-09-16 17:17:21
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-23 19:42:38
  */
 import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
@@ -185,8 +185,8 @@ class GridHeatMap extends Entity {
     const geometry = new THREE.BufferGeometry();
     row.forEach(coordinate => {
       const { lon, lat, value } = coordinate;
-      vertices.push(lon, lat, value);
-      vertices1.push(lon, lat, value);
+      vertices.push(lon, value, lat);
+      vertices1.push(lon, value, lat);
       colors.push(...GridHeatMap.getColorByValue(value, max, gradient));
     });
     const material = new THREE.LineBasicMaterial({
@@ -347,7 +347,7 @@ class GridHeatMap extends Entity {
         const colors = [];
         for (let i = 0; i < lines[lineIndex].length; i++) {
           const item = lines[lineIndex][i];
-          vertices.push(item.lon, item.lat, item.value);
+          vertices.push(item.lon, item.value, item.lat);
           colors.push(...GridHeatMap.getColorByValue(item.value, max, gradient));
         }
         child.geometry.deleteAttribute('morphColor0');
