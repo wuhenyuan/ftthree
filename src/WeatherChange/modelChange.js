@@ -7,7 +7,9 @@ class ModelConvert {
     Object.assign(this, opts);
   }
 
-  loadModel() {}
+  loadModel() {
+    
+  }
 
   /**
    * @description 初始化模型的两套日夜材质

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-23 10:27:36
+ * @LastEditTime: 2022-06-23 17:23:22
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -24,6 +24,7 @@
 | 3    | [new ftThree.AnimationManager](./Viewer/animationManager.md) | 全局动画管理器 |
 | 4    |         [new ftThree.SkyUtils](./Viewer/skyUtils.md)         |    天空盒子    |
 | 5    |     [new ftThree.Composer](./Postprocessing/composer.md)     |   后期处理类   |
+| 6    |           [viewer.environmentHDR](./Viewer/hdr.md)           |     hdr 类     |
 
 ---
 
@@ -69,4 +70,4 @@
 | 7    |    [new ftThree.GridHeatMap](./Entity/PolyExtruded/gridHeatmap.md)    |  网格热力图  |
 | 8    |             [new ftThree.Ocean](./Entity/Plane/ocean.md)              |   海洋材质   |
 | 9    |          [new ftThree.SoildLine](./Entity/Line/soildLine.md)          |   道路实线   |
-| 8    | [new ftThree.FlowTrailPlaneLine](./Entity/Line/flowTrailPlaneLine.md) | 道路流动线 2 |
+| 10   | [new ftThree.FlowTrailPlaneLine](./Entity/Line/flowTrailPlaneLine.md) | 道路流动线 2 |

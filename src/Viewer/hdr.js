@@ -1,3 +1,11 @@
+/*
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2021-11-08 15:18:27
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-23 17:24:50
+ * @FilePath: \ftthree\src\Viewer\hdr.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
 import {
   // ShaderChunk,
@@ -8,6 +16,10 @@ import {
 } from 'three';
 
 class EnvironmentHDR {
+  /**
+   * @description 环境hdr
+   * @param {*} opts
+   */
   constructor(opts) {
     const { renderer } = opts;
     this.pmremGenerator = new PMREMGenerator(renderer);
@@ -15,76 +27,14 @@ class EnvironmentHDR {
   }
 
   /**
-   **
-   *
-   * @description 创建场景环境hdr图
+   * @description 创建场景环境hdr图- 圆柱体hdr
    * @param {pmremGenerator} pmremGenerator
    * @param {string} path - hdr路径
-   * @param {scene} scene - 场景
-   * @returns scene.environment
+   * @param {Function}callback - 回调函数
+   * @returns hdr
    */
-  getEquirectangularMapTexture(pmremGenerator, path, scene) {
+  getEquirectangularMapTexture(pmremGenerator, path, callback) {
     pmremGenerator.compileEquirectangularShader();
-    console.log('111111', pmremGenerator);
-    // ShaderChunk.envmap_fragment = ShaderChunk.envmap_fragment.replace(
-    //   `#ifdef USE_ENVMAP
-    //    #ifdef ENV_WORLDPOS
-    //    vec3 cameraToFrag;
-    //    if ( isOrthographic ) {
-    //     cameraToFrag = normalize( vec3( - viewMatrix[ 0 ][ 2 ], - viewMatrix[ 1 ][ 2 ], - viewMatrix[ 2 ][ 2 ] ) );
-    //   } else {
-    //     cameraToFrag = normalize( vWorldPosition - cameraPosition.xzy );
-    //   }
-    //   vec3 worldNormal = inverseTransformDirection( normal, viewMatrix );
-    //   #ifdef ENVMAP_MODE_REFLECTION
-    //   vec3 reflectVec = reflect( cameraToFrag, worldNormal );
-    //   #else
-    //   vec3 reflectVec = refract( cameraToFrag, worldNormal, refractionRatio );
-    //   #endif
-    //   #else
-    //   vec3 reflectVec = vReflect;
-    //   #endif
-    //   #ifdef ENVMAP_TYPE_CUBE
-    //   vec4 envColor = textureCube( envMap, vec3( flipEnvMap * reflectVec.x, reflectVec.zy ) );
-    //   #elif defined( ENVMAP_TYPE_CUBE_UV )
-    //   vec4 envColor = textureCubeUV( envMap, reflectVec, 0.0 );
-    //   #else
-    //   vec4 envColor = vec4( 0.0 );
-    //   #endif
-    //   #ifndef ENVMAP_TYPE_CUBE_UV
-    //   envColor = envMapTexelToLinear( envColor );
-    //   #endif
-    //   #ifdef ENVMAP_BLENDING_MULTIPLY
-    //   outgoingLight = mix( outgoingLight, outgoingLight * envColor.xzy, specularStrength * reflectivity );
-    //   #elif defined( ENVMAP_BLENDING_MIX )
-    //   outgoingLight = mix( outgoingLight, envColor.xzy, specularStrength * reflectivity );
-    //   #elif defined( ENVMAP_BLENDING_ADD )
-    //   outgoingLight += envColor.xzy * specularStrength * reflectivity;
-    //   #endif
-    //   #endif`
-    // );
-    // ShaderChunk.envmap_vertex = ShaderChunk.envmap_vertex.replace(
-    //   `#ifdef USE_ENVMAP
-    //    #ifdef ENV_WORLDPOS
-    //    vWorldPosition = worldPosition.xzy;
-    //    #else
-    //    vec3 cameraToVertex;
-    //    if ( isOrthographic ) {
-    //      cameraToVertex = normalize( vec3( - viewMatrix[ 0 ][ 2 ], - viewMatrix[ 1 ][ 2 ], - viewMatrix[ 2 ][ 2 ] ) );
-    //     } else {
-    //       cameraToVertex = normalize( worldPosition.xzy - cameraPosition );
-    //     }
-    //     vec3 worldNormal = inverseTransformDirection( transformedNormal, viewMatrix );
-    //     #ifdef ENVMAP_MODE_REFLECTION
-    //     vReflect = reflect( cameraToVertex, worldNormal );
-    //     #else
-    //     vReflect = refract( cameraToVertex, worldNormal, refractionRatio );
-    //     #endif
-    //     #endif
-    //     #endif`
-    // );
-    // no envmap
-    const threescene = scene;
     if (!path) return Promise.resolve({ envMap: null });
     return new Promise((resolve, reject) => {
       new RGBELoader().setDataType(UnsignedByteType).load(
@@ -93,11 +43,10 @@ class EnvironmentHDR {
           const texture = rgbmMap;
           // texture.flipY = false;
           const envMap = pmremGenerator.fromEquirectangular(texture).texture;
-
           resolve({ envMap });
           pmremGenerator.dispose();
-          threescene.environment = envMap;
-          threescene.background = envMap;
+          //  threescene.environment = envMap;
+          callback(envMap);
         },
         undefined,
         reject
@@ -106,17 +55,15 @@ class EnvironmentHDR {
   }
 
   /**
-   **
-   *
    * @description 创建场景盒子环境hdr图
    * @param {pmremGenerator} pmremGenerator
+   * @param scene
    * @param {string} paths - hdr路径
-   * @param {scene} scene - 场景
+   * @param {Function}callback - 回调函数
    * @returns scene.environment
    */
-  getCubeMapTexture(pmremGenerator, paths, scene) {
+  getCubeMapTexture(pmremGenerator, paths, callback) {
     // no envmap
-    const threescene = scene;
     pmremGenerator.compileCubemapShader();
     if (!paths) return Promise.resolve({ envMap: null });
     return new Promise((resolve, reject) => {
@@ -130,8 +77,7 @@ class EnvironmentHDR {
           const rgbmCubeRenderMap = pmremGenerator.fromCubemap(texture).texture;
           resolve({ rgbmCubeRenderMap });
           pmremGenerator.dispose();
-          threescene.environment = rgbmCubeRenderMap;
-          threescene.background = rgbmCubeRenderMap;
+          callback(rgbmCubeRenderMap);
         },
         undefined,
         reject
