@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2020-11-16 16:20:02
- * @LastEditTime: 2021-09-15 17:58:35
- * @LastEditors: cy
+ * @LastEditTime: 2022-06-22 16:48:19
+ * @LastEditors: xjh
  * @Description: In User Settings Edit
  * @FilePath: \3d_bigdata_visualization\src\mapeffects\flowTrailPlaneLine.js
  */
@@ -43,6 +43,7 @@ class SpriteLine extends Entity {
       // throw 'canvas not found';
     }
     const spriteLine = this.createSpriteLine();
+    spriteLine.position.set(...this.position);
     this.entities.push(spriteLine);
     this.viewer.scene.add(spriteLine);
     this.viewer.animationManager.regist(

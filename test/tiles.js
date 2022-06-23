@@ -3,12 +3,16 @@
  * @Autor: xjh
  * @Date: 2022-06-17 15:32:44
  * @LastEditors: xjh
- * @LastEditTime: 2022-06-17 15:58:25
+ * @LastEditTime: 2022-06-23 15:36:54
  */
 import * as THREE from 'three';
 import { Tile3dLayer } from '../src/LoadService/index';
 import { Viewer } from '../src/Viewer';
 import skyUtils from '../src/Viewer/skyUtils';
+import LineText from '../src/Entity/Point/lineText';
+import SpriteLine from '../src/Entity/Line/spriteLine';
+import GlbLayer from '../src/LoadService/glbLayer';
+import FlowGlowPlaneLine from '../src/Entity/Line/flowGlowPlaneLine';
 
 const container = document.querySelector('#app');
 const viewer = new Viewer(container, {
@@ -18,6 +22,7 @@ const viewer = new Viewer(container, {
 window.viewer = viewer;
 viewer.camera.far = 1000000;
 viewer.camera.near = 100;
+viewer.cameraControl.maxDistance = 2000000;
 
 const directionalLight = new THREE.DirectionalLight(0xffffff, 2);
 // directionalLight.position.set(30000, -200000, 20000);
@@ -35,22 +40,147 @@ const skySphereBox = skyUtils.createSphereSkyBox(
 skySphereBox.name = 'skybox';
 viewer.scene.add(skySphereBox);
 
-// 测试平面
-const planeGeometry = new THREE.PlaneGeometry(100000, 100000);
-const material = new THREE.MeshPhongMaterial({
-  color: 0x999999,
-  specular: 0x101010
-});
-const plane = new THREE.Mesh(planeGeometry, material);
-plane.rotateX(-Math.PI / 2);
-viewer.scene.add(plane);
+// // 测试平面
+// const planeGeometry = new THREE.PlaneGeometry(100000, 100000);
+// const material = new THREE.MeshPhongMaterial({
+//   color: 0x999999,
+//   specular: 0x101010
+// });
+// const plane = new THREE.Mesh(planeGeometry, material);
+// plane.rotateX(-Math.PI / 2);
+// viewer.scene.add(plane);
 
 //
 const styleParams = {
-  opacity: 1.0
+  name: 'tile1',
+  url: 'http://localhost/gisdata/HL/3dtiles5/tileset.json',
+  opacity: 1.0,
+  position: [0, 0, 0],
+  rotation: [3.141, -0.67, 0],
+  scale: [1, 1, 1],
+  renderOrder: 150
 };
-const tile3dLayer = new Tile3dLayer(viewer);
-tile3dLayer.add3dtiles(
-  'http://10.0.3.10/smart_city_traffic/mapSources/3dtiles/building/tileset.json',
-  styleParams
+const styleParams1 = {
+  name: 'tile2',
+  url: 'http://10.0.9.134:9000/model/63250160ee1b11ec9751636e8cdf71cb/tileset.json',
+  opacity: 1.0,
+  position: [0, 0, 0],
+  rotation: [3.141, -0.67, 0],
+  scale: [1, 1, 1],
+  renderOrder: 150
+};
+const tile3dLayer = new Tile3dLayer(viewer, styleParams);
+console.log(tile3dLayer);
+const tile3dLayer1 = new Tile3dLayer(viewer, styleParams1);
+console.log(tile3dLayer1);
+const glbLayer = new GlbLayer();
+glbLayer.addGltfModel(
+  // 'http://10.0.3.10/smart_city_traffic/mapSources/glb/szzz.glb',
+  'http://10.0.3.10/hanlan_construction/glb/SM_nh.glb',
+  'museum',
+  null,
+  model => {
+    model.children.map(mesh => {
+      mesh.position.set(0, 0, 0);
+    });
+    viewer.scene.add(model);
+  }
 );
+
+const pointarr = [
+  [-101.744384, 39.32155],
+  [-101.552124, 39.330048],
+  [-101.403808, 39.330048],
+  [-101.332397, 39.364032],
+  [-101.041259, 39.368279],
+  [-100.975341, 39.304549],
+  [-100.914916, 39.245016],
+  [-100.843505, 39.164141],
+  [-100.805053, 39.104488],
+  [-100.491943, 39.100226],
+  [-100.437011, 39.095962],
+  [-100.338134, 39.095962],
+  [-100.195312, 39.027718],
+  [-100.008544, 39.010647],
+  [-99.865722, 39.00211],
+  [-99.684448, 38.972221],
+  [-99.51416, 38.929502],
+  [-99.382324, 38.920955],
+  [-99.321899, 38.895308],
+  [-99.113159, 38.869651],
+  [-99.0802, 38.85682],
+  [-98.822021, 38.85682],
+  [-98.448486, 38.848264],
+  [-98.206787, 38.848264],
+  [-98.020019, 38.878204],
+  [-97.635498, 38.873928]
+];
+const data1 = [];
+const data2 = [];
+const data3 = [];
+pointarr.forEach((point, index) => {
+  data3.push(index * 20, 0, 0);
+  data1.push(new THREE.Vector3(index * 20, 0, point[0]));
+  data2.push(new THREE.Vector3(index * 200, 0, point[0]));
+});
+
+const roadGroup = new THREE.Group();
+roadGroup.name = 'nanhaiRoad';
+roadGroup.position.set(0, 0, 0);
+roadGroup.rotateX(-Math.PI / 2);
+roadGroup.rotateZ(0.68);
+viewer.scene.add(roadGroup);
+
+const spriteLine = new SpriteLine({
+  canvas: container,
+  lineWidth: 50,
+  map: 'http://10.0.3.10/three_simple_studio/assets/images/road.png',
+  // color: '#9999FF',
+  path: data3,
+  speed: 0.2,
+  position: [100, 200, 100]
+});
+viewer.addEntity(spriteLine);
+
+// const roadFlow = new RoadFlow({
+//   with: 10,
+//   data3,
+//   color: '#FF8C00',
+//   canvas: container
+// });
+// roadGroup.add(roadFlow.mesh);
+
+const glow = new FlowGlowPlaneLine({
+  name: 'flowGlowPlaneLine',
+  lineWidth: 16,
+  color: '#FF8C00',
+  isClose: false,
+  show: true,
+  path: data2,
+  duration: 3000,
+  rotation: [Math.PI / 2, Math.PI / 2, Math.PI / 2],
+  position: [200, 0, 200],
+  canvas: document.getElementById('app')
+});
+
+setInterval(() => {
+  glow.entities[0].material.uniforms.time.value += 0.002;
+}, 4);
+viewer.addEntity(glow);
+
+const linetext = new LineText({
+  paths: [
+    {
+      path: data1,
+      text: '凡拓展馆研发五部'
+    }
+  ],
+  fontcolor: '#fff',
+  fonturl: 'http://10.0.3.10/smart_city_traffic/mapSources/font/font.typeface.json',
+  fontsize: 20,
+  fontscale: 5,
+  rotation: [0, 0, 0],
+  position: [0, 200, 0]
+});
+linetext.addEventListener('entity_add', () => {});
+viewer.addEntity(linetext);

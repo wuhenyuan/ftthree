@@ -126,16 +126,16 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "clickHandle",
+    "title": "__index__",
     "headers": [],
-    "path": "/code/Handle/clickHandle.html",
+    "path": "/code/LayerService/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
-    "title": "__index__",
+    "title": "clickHandle",
     "headers": [],
-    "path": "/code/LayerService/__index__.html",
+    "path": "/code/Handle/clickHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1031,13 +1031,6 @@ export const searchIndex = [
   {
     "title": "__index__",
     "headers": [],
-    "path": "/newCode/DrawHelper/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
     "path": "/newCode/EffectsManage/__index__.html",
     "pathLocale": "/",
     "extraFields": []
@@ -1085,6 +1078,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/newCode/Entity/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/newCode/DrawHelper/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

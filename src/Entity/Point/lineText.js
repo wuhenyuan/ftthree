@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2021-07-01 14:55:15
- * @LastEditors: cy
- * @LastEditTime: 2021-12-27 15:29:42
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-06-22 17:17:22
  */
 import * as THREE from 'three';
 import Entity from '../entity';
@@ -37,6 +37,8 @@ class LineText extends Entity {
   add() {
     const gridGroup = this.createLineText();
     gridGroup.then(res => {
+      res.position.set(...this.position);
+      res.rotation.set(...this.rotation);
       this.entities.push(res);
       this.viewer.scene.add(res);
     });
@@ -76,7 +78,7 @@ class LineText extends Entity {
               message.forEach((element, index) => {
                 const shapes = font.generateShapes(element, fontsize);
                 const geometry = new THREE.ShapeGeometry(shapes);
-                // geometry.rotateX(Math.PI / 2);
+                geometry.rotateX(-Math.PI / 2);
                 const textmesh = new THREE.Mesh(geometry, matLite);
                 textmesh.position.set(positions[index].x, positions[index].y, positions[index].z);
                 textmesh.scale.set(fontscale, fontscale, fontscale);

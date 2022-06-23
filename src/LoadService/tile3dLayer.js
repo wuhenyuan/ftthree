@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-06-11 10:31:16
  * @LastEditors: xjh
- * @LastEditTime: 2022-06-17 16:45:24
+ * @LastEditTime: 2022-06-21 10:02:03
  * @FilePath: \ftthree\src\LoadService\tile3dLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -21,8 +21,8 @@ import THREETileset from './threejs-3d-tiles/three-tileset';
  * @param {object}opts.styleParams - 图层加载样式
  */
 class Tile3dLayer {
-  constructor(viewer) {
-    this.name = 'tile3dLayer';
+  constructor(viewer, options) {
+    this.options = { ...options };
     this.tilesets = [];
     this.isLoadTileset = false;
     this.backgroundMesh = null;
@@ -31,9 +31,10 @@ class Tile3dLayer {
     this.clock = new THREE.Clock();
     Object.assign(this, viewer);
     this.animationManager.regist(
-      ''.concat(this.name, 'Update_').concat(this.id),
+      ''.concat(this.options.name, 'Update_').concat(this.id),
       this.update.bind(this)
     );
+    this.add3dtiles(this.options);
   }
 
   /**
@@ -42,21 +43,29 @@ class Tile3dLayer {
    * @param {object} styleParams - 图层加载路径
    * @param {*} position - 图层加载样式
    */
-  async add3dtiles(url, styleParams) {
+  async add3dtiles(styleParams) {
+    const { url } = styleParams;
+    let { position, rotation, scale, renderOrder } = styleParams;
     const response = await fetch(url);
     const json = await response.json();
     const tilesetJson = await load(url, Tiles3DLoader);
     const tileset = new THREETileset(json, styleParams, url, tilesetJson);
     // fbx23dtiles
-    tileset.root.totalContent.scale.set(1, 1, 1);
-    tileset.root.totalContent.position.set(-3900, 450, 1100);
+
+    position = position || [0, 0, 0];
+    rotation = rotation || [0, 0, 0];
+    scale = scale || [1, 1, 1];
+    renderOrder = renderOrder || 1;
+    tileset.root.totalContent.scale.set(...scale);
+    tileset.root.totalContent.position.set(...position);
+    tileset.root.totalContent.rotation.set(...rotation);
     // tileset.root.totalContent.scale.set(1.085, 1, 1.085);
     // tileset.root.totalContent.position.set(-3850, -1900, 1100);
     tileset.root.totalContent.overlay = true;
-    tileset.root.totalContent.renderOrder = 150;
+    tileset.root.totalContent.renderOrder = renderOrder;
 
     // tileset.root.totalContent.rotateY(Math.PI);
-    tileset.root.totalContent.rotateZ(-Math.PI);
+    // tileset.root.totalContent.rotateZ(-Math.PI);
     // tileset.root.totalContent.rotateX(Math.PI / 2);
     this.scene.add(tileset.root.totalContent);
     this.tilesets.push(tileset);

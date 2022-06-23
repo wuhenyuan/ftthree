@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-01 16:17:00
- * @LastEditTime: 2022-06-17 17:08:45
- * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-23 15:28:18
+ * @LastEditors: xjh
  * @Description: In User Settings Edit
  * @FilePath: \harp_app\threejs-3d-tiles\tile-header.js
  */
@@ -95,7 +95,7 @@ const material11 = new THREE.ShaderMaterial({
           float h = height / heightRange;
           // vec4 a_color = vec4(h,h,1.0,h);
           float a11 = 1.0 - pow(min(cos(3.1415926 * h/2.0),1.0-abs(h)),3.0);
-          vec4 a_color = vec4(a11,a11,a11*0.8,a11);
+          vec4 a_color = vec4(a11,a11,a11,a11);
           vec3 faceNormal = normalize(vNormal);
           float nDotL = max(dot(u_lightDirection, faceNormal), 0.0);
           vec4 AmbientColor = vec4(u_lightColor, 1.0) * a_color;//环境光
