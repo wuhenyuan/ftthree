@@ -54,24 +54,45 @@ ftHeatMap({
 ::: details 示例代码
 
 ```html
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <title>热力图</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
   </head>
+
   <body>
     <div id="three-container"></div>
-    <script src="http://10.0.9.140:5500/build/ftthree.js"></script>
+
+    <script src="../lib/ftthree.js"></script>
     <script>
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [0, 0],
-        height: 100,
-        pitch: 0,
-        bearing: 45
+        height: 100
       });
+      window.viewer = viewer;
       const features = [];
       for (i = 0; i < 1500; i += 1) {
         features.push({
@@ -88,16 +109,13 @@ ftHeatMap({
         dimension: '3d',
         heatmapOption: null,
         meshHeight: 0.5,
-        center: new ftthree.Vector3(100, 100, 0)
+        center: new ftthree.Vector3(0, 0, 0)
       });
+
+      // mesh.name = 'heatmap';
+
       viewer.addEntity(heatmap);
     </script>
-    <style>
-      #three-container {
-        width: 100%;
-        height: 400px;
-      }
-    </style>
   </body>
 </html>
 ```

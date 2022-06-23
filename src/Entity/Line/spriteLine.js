@@ -66,7 +66,6 @@ class SpriteLine extends Entity {
     const material = this.getLineMaterial(lineWidth, map);
     material.uniforms.resolution.value.set(canvas.clientWidth, canvas.clientHeight);
     const spriteLine = new THREE.Mesh(meshLine.geometry, material);
-    // spriteLine.rotateZ(Math.PI / 2);
     spriteLine.clock = new THREE.Clock();
     return spriteLine;
   }

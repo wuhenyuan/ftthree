@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-20 16:32:04
+ * @LastEditTime: 2022-06-23 19:20:29
 -->
 <html lang="en">
 
@@ -47,31 +47,18 @@
     });
     window.viewer = viewer;
     const coordinates = [
-      [-1000.008544, 39.010647],
-      [-99.865722, 39.00211]
+      new ftthree.Vector3(-1000.008544, 0, 39.010647),
+      new ftthree.Vector3(-99.865722, 0, 39.00211)
     ];
-    const path = [];
-    coordinates.forEach(coor => {
-      path.push(new ftthree.Vector3(coor[0], coor[1], 0));
-    });
-    console.log(coordinates);
+
     let linetext = new ftthree.TextureLine({
-      path: path,
+      path: coordinates,
       opacity: 1,
-      textureUrl: 'http://10.0.3.10/modelTest/image/line11.png',
+      textureUrl: '../assets/images/line11.png',
       textureDistance: 50,
       lineWidth: 20
     });
-    console.log(linetext);
     viewer.addEntity(linetext);
-    //   const geometry = new THREE.PlaneGeometry(10000, 10000);
-    //   const material = new THREE.MeshBasicMaterial({ color: 0xffff00, side: THREE.DoubleSide });
-    //   const plane = new THREE.Mesh(geometry, material);
-    //   viewer.scene.add(plane);
-    setTimeout(() => {
-      linetext.entities[0].position.set(0, 0, 0);
-      // linetext.entities[0].scale.set(110, 110, 110);
-    }, 1000);
 
   </script>
 </body>

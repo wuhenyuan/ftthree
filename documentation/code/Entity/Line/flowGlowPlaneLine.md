@@ -74,14 +74,12 @@ FlowGlowPlaneLine({ canvas, lineWidth, color, isClose, path, duration });
   <body>
     <div id="three-container"></div>
 
-    <script src="http://10.0.9.140:5500/build/ftthree.js"></script>
+    <script src="../lib/ftthree.js"></script>
     <script>
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
-        center: [178.03751629236865, -53.17511666261171],
-        height: 3.58394674422325,
-        pitch: 0,
-        bearing: 45
+        center: [298.3052249750287, -250.82319258907643],
+        height: 21.58394674422325
       });
       window.viewer = viewer;
       const pointarr = [
@@ -113,8 +111,10 @@ FlowGlowPlaneLine({ canvas, lineWidth, color, isClose, path, duration });
         [-97.635498, 38.873928]
       ];
       const data1 = [];
+      const data2 = [];
       pointarr.forEach((point, index) => {
         data1.push(new ftthree.Vector3(index * 20, 0, 0));
+        data2.push(new ftthree.Vector3(index * 20, 200, 0));
       });
       let glow = new ftthree.FlowGlowPlaneLine({
         name: 'flowGlowPlaneLine',
@@ -127,9 +127,6 @@ FlowGlowPlaneLine({ canvas, lineWidth, color, isClose, path, duration });
         canvas: document.getElementById('three-container')
       });
 
-      setInterval(() => {
-        glow.entities[0].material.uniforms.time.value += 0.02;
-      }, 4);
       viewer.addEntity(glow);
     </script>
   </body>

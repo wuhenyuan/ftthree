@@ -3,8 +3,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2021-08-31 15:37:28
- * @LastEditors: cy
- * @LastEditTime: 2021-09-16 10:05:02
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-23 19:31:35
  */
 
 import Heatmap from 'heatmap.js';
@@ -193,6 +193,7 @@ class ftHeatMap extends Entity {
       Math.floor((1e3 / width) * height)
     );
     const mesh = new THREE.Mesh(geometry, material);
+    mesh.rotateX(Math.PI / 2);
     return mesh;
   }
 
@@ -242,6 +243,7 @@ class ftHeatMap extends Entity {
     texture.dispose();
     const geometry = new THREE.PlaneGeometry(width, height);
     const mesh = new THREE.Mesh(geometry, material);
+    mesh.rotateX(Math.PI / 2);
     return mesh;
   }
 }

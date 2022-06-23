@@ -70,36 +70,56 @@ title: 精灵图飞线
 ::: details 示例代码
 
 ```html
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <title>贴图飞线</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
   </head>
+
   <body>
     <div id="three-container"></div>
-    <script src="http://10.0.9.140:5500/build/ftthree.js"></script>
-    <script src="http://10.0.9.140:5500/build/dat.gui.min.js"></script>
+    <script src="../lib/ftthree.js"></script>
+    <script src="../lib/dat.gui.min.js"></script>
     <script>
       const gui = new dat.GUI();
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [0, 0],
-        height: 100,
-        pitch: 0,
-        bearing: 45
+        height: 100
       });
-      const data1 = [-101.744384, 39.32155, 0, 101, 39.330048, 0];
+      window.viewer = viewer;
+
+      const path = [-101.744384, 0, 39.32155, 101, 0, 39.330048];
       let spriteLine = new ftthree.SpriteLine({
-        canvas: container,
-        lineWidth: 5,
-        map: 'http://10.0.3.10/three_simple_studio/assets/images/road.png',
+        canvas: viewer.canvas,
+        lineWidth: 1,
+        map: '../assets/images/road.png',
         // color: '#9999FF',
-        path: data1,
+        path,
         speed: 0.2
       });
-      console.log(spriteLine);
       viewer.addEntity(spriteLine);
 
       gui
@@ -131,12 +151,6 @@ title: 精灵图飞线
           spriteLine.entities[0].material.uniforms.opacity.value = value;
         });
     </script>
-    <style>
-      #three-container {
-        width: 100%;
-        height: 400px;
-      }
-    </style>
   </body>
 </html>
 ```

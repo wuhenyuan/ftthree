@@ -38,58 +38,59 @@ LineText({ path, fontsize, fontcolor, fontscale, fonturl });
 ::: details 示例代码
 
 ```html
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>贴图飞线</title>
+    <title>贴图线</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
   </head>
+
   <body>
     <div id="three-container"></div>
-    <script src="http://10.0.9.140:5500/build/ftthree.js"></script>
-    <script src="http://10.0.9.140:5500/build/dat.gui.min.js"></script>
+
+    <script src="../lib/ftthree.js"></script>
     <script>
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [-587.5491406825575, -1063.6509724382145],
-        height: 92.1739201278533,
-        pitch: 0,
-        bearing: 45
+        height: 92.1739201278533
       });
+      window.viewer = viewer;
       const coordinates = [
-        [-1000.008544, 39.010647],
-        [-99.865722, 39.00211]
+        new ftthree.Vector3(-1000.008544, 0, 39.010647),
+        new ftthree.Vector3(-99.865722, 0, 39.00211)
       ];
-      const path = [];
-      coordinates.forEach(coor => {
-        path.push(new ftthree.Vector3(coor[0], coor[1], 0));
-      });
-      console.log(coordinates);
+
       let linetext = new ftthree.TextureLine({
-        path: path,
+        path: coordinates,
         opacity: 1,
-        textureUrl: 'http://10.0.3.10/modelTest/image/line11.png',
+        textureUrl: '../assets/images/line11.png',
         textureDistance: 50,
         lineWidth: 20
       });
-      console.log(linetext);
       viewer.addEntity(linetext);
-      //   const geometry = new THREE.PlaneGeometry(10000, 10000);
-      //   const material = new THREE.MeshBasicMaterial({ color: 0xffff00, side: THREE.DoubleSide });
-      //   const plane = new THREE.Mesh(geometry, material);
-      //   viewer.scene.add(plane);
-      setTimeout(() => {
-        linetext.entities[0].position.set(0, 0, 0);
-        // linetext.entities[0].scale.set(110, 110, 110);
-      }, 1000);
     </script>
-    <style>
-      #three-container {
-        width: 100%;
-        height: 400px;
-      }
-    </style>
   </body>
 </html>
 ```
