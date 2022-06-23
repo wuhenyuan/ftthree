@@ -1,0 +1,54 @@
+diff --git a/node_modules/three.meshline/src/THREE.MeshLine.js b/node_modules/three.meshline/src/THREE.MeshLine.js
+index 433d637..781df49 100644
+--- a/node_modules/three.meshline/src/THREE.MeshLine.js
++++ b/node_modules/three.meshline/src/THREE.MeshLine.js
+@@ -386,6 +386,7 @@
+     'uniform vec3 color;',
+     'uniform float opacity;',
+     'uniform float sizeAttenuation;',
++    'uniform vec2 offset;',
+     '',
+     'varying vec2 vUV;',
+     'varying vec4 vColor;',
+@@ -405,7 +406,7 @@
+     '    float aspect = resolution.x / resolution.y;',
+     '',
+     '    vColor = vec4( color, opacity );',
+-    '    vUV = uv;',
++    '    vUV = uv + offset;',
+     '',
+     '    mat4 m = projectionMatrix * modelViewMatrix;',
+     '    vec4 finalPosition = m * vec4( position, 1.0 );',
+@@ -511,6 +512,7 @@
+           visibility: { value: 1 },
+           alphaTest: { value: 0 },
+           repeat: { value: new THREE.Vector2(1, 1) },
++          offset: { value: new THREE.Vector2(1, 1) }
+         }),
+ 
+         vertexShader: THREE.ShaderChunk.meshline_vert,
+@@ -666,6 +668,15 @@
+             this.uniforms.repeat.value.copy(value)
+           },
+         },
++        offset: {
++          enumerable: true,
++          get: function() {
++            return this.uniforms.offset.value
++          },
++          set: function(value) {
++            this.uniforms.offset.value.copy(value)
++          },
++        },
+       })
+ 
+       this.setValues(parameters)
+@@ -691,7 +702,7 @@
+     this.visibility = source.visibility
+     this.alphaTest = source.alphaTest
+     this.repeat.copy(source.repeat)
+-
++    this.offset.copy(source.offset)
+     return this
+   }
+ 

@@ -52,7 +52,6 @@
     "camera-controls": "^1.30.0",
     "conventional-changelog-cli": "^2.1.1",
     "docdash": "^1.2.0",
-    "ft.three.meshline": "^0.0.1",
     "heatmap.js": "^2.0.5",
     "jsdoc": "^3.6.7",
     "minami": "^1.2.3",
@@ -63,7 +62,7 @@
     "rollup-plugin-node-resolve": "^5.2.0",
     "rollup-plugin-uglify": "^6.0.4",
     "three": "^0.132.0",
-    "three.meshline": "^1.3.0",
+    "three.meshline": "^1.4.0",
     "vite": "^2.9.12"
   },
   "config": {

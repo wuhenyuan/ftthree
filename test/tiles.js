@@ -2,15 +2,16 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-06-17 15:32:44
- * @LastEditors: xjh
- * @LastEditTime: 2022-06-23 15:36:54
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-23 18:25:35
  */
 import * as THREE from 'three';
 import { Tile3dLayer } from '../src/LoadService/index';
 import { Viewer } from '../src/Viewer';
 import skyUtils from '../src/Viewer/skyUtils';
 import LineText from '../src/Entity/Point/lineText';
-import SpriteLine from '../src/Entity/Line/spriteLine';
+// import SpriteLine from '../src/Entity/Line/spriteLine';
+import SoildLine from '../src/Entity/Line/soildLine';
 import GlbLayer from '../src/LoadService/glbLayer';
 import FlowGlowPlaneLine from '../src/Entity/Line/flowGlowPlaneLine';
 
@@ -131,24 +132,42 @@ roadGroup.rotateX(-Math.PI / 2);
 roadGroup.rotateZ(0.68);
 viewer.scene.add(roadGroup);
 
-const spriteLine = new SpriteLine({
-  canvas: container,
-  lineWidth: 50,
-  map: 'http://10.0.3.10/three_simple_studio/assets/images/road.png',
-  // color: '#9999FF',
-  path: data3,
-  speed: 0.2,
-  position: [100, 200, 100]
-});
-viewer.addEntity(spriteLine);
+// const spriteLine = new SpriteLine({
+//   canvas: container,
+//   lineWidth: 50,
+//   map: 'http://10.0.3.10/three_simple_studio/assets/images/road.png',
+//   // color: '#9999FF',
+//   path: data3,
+//   speed: 0.2,
+//   position: [100, 200, 100]
+// });
+// viewer.addEntity(spriteLine);
 
 // const roadFlow = new RoadFlow({
 //   with: 10,
-//   data3,
+//   path: data3,
 //   color: '#FF8C00',
 //   canvas: container
 // });
 // roadGroup.add(roadFlow.mesh);
+
+const roadLine = new SoildLine({
+  width: 40,
+  path: [-101.744384, 0, 39.32155, 101, 50, 89.330048],
+  color: '#FF8C00',
+  canvas: viewer.canvas,
+  name: '道路实线'
+});
+viewer.addEntity(roadLine);
+
+const roadLine2 = new SoildLine({
+  width: 40,
+  path: [-101.744384, 50, 39.32155, 101, 1550, 89.330048],
+  color: '#FF8C00',
+  canvas: document.getElementById('app'),
+  name: '道路实线'
+});
+viewer.addEntity(roadLine2);
 
 const glow = new FlowGlowPlaneLine({
   name: 'flowGlowPlaneLine',

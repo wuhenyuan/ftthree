@@ -9,7 +9,7 @@
 
 import * as THREE from 'three';
 
-import { MeshLine, MeshLineMaterial } from 'ft.three.meshline';
+import { MeshLine, MeshLineMaterial } from 'three.meshline';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 

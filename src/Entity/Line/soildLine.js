@@ -3,11 +3,11 @@
  * @Autor: xjh
  * @Date: 2022-06-22 10:59:08
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-23 10:19:01
+ * @LastEditTime: 2022-06-23 18:16:08
  */
 // import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import * as THREE from 'three';
-import { MeshLine, MeshLineMaterial } from 'ft.three.meshline';
+import { MeshLine, MeshLineMaterial } from 'three.meshline';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 

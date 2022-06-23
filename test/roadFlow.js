@@ -2,11 +2,11 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-06-22 10:59:08
- * @LastEditors: xjh
- * @LastEditTime: 2022-06-22 14:56:30
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-23 18:18:34
  */
 // import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils';
-import { MeshLine, MeshLineMaterial } from 'ft.three.meshline';
+import { MeshLine, MeshLineMaterial } from 'three.meshline';
 import * as THREE from 'three';
 
 export default class RoadFlow {
