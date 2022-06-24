@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2020-11-16 16:20:02
- * @LastEditTime: 2022-06-23 10:14:52
- * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-23 20:18:09
+ * @LastEditors: xjh
  * @Description: In User Settings Edit
  * @FilePath: \3d_bigdata_visualization\src\mapeffects\flowTrailPlaneLine.js
  */
@@ -70,7 +70,8 @@ class FlowTrailPlaneLine extends Entity {
     glowPlaneLine._createTime = new Date().getTime();
     glowPlaneLine.duration = duration;
     glowPlaneLine.overlay = false;
-    glowPlaneLine.renderOrder = 20;
+    glowPlaneLine.renderOrder = this.renderOrder;
+    glowPlaneLine.name = this.name;
     return glowPlaneLine;
   }
 

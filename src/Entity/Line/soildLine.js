@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-06-22 10:59:08
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-23 18:16:08
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-06-24 17:06:10
  */
 // import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import * as THREE from 'three';
@@ -20,6 +20,7 @@ class SoildLine extends Entity {
    * @param {Array} options.path -  坐标数组
    * @param {HTMLCanvasElement} options.canvas - 画布
    * @param {*} options.color - 道路实线颜色
+   * @param {*} options.polygonOffset - 立方体偏移
    */
   constructor(options) {
     const baseOpt = {
@@ -44,8 +45,14 @@ class SoildLine extends Entity {
     const meshLine = new MeshLine();
     meshLine.setGeometry(geometry);
     const material = this.getLineMaterial(width, color, canvas);
+    material.polygonOffset = this.polygonOffset;
+    material.polygonOffsetUnits = this.polygonOffsetUnits;
+    material.polygonOffsetFactor = this.polygonOffsetFactor;
+    material.depthTest = 0;
     const mesh = new THREE.Mesh(meshLine.geometry, material);
     mesh.clock = new THREE.Clock();
+    mesh.renderOrder = this.renderOrder;
+    mesh.name = this.name;
     this.entities.push(mesh);
     this.viewer.scene.add(mesh);
   }

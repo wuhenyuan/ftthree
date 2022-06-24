@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-06-17 15:32:44
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-23 18:25:35
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-06-24 17:10:42
  */
 import * as THREE from 'three';
 import { Tile3dLayer } from '../src/LoadService/index';
@@ -13,7 +13,7 @@ import LineText from '../src/Entity/Point/lineText';
 // import SpriteLine from '../src/Entity/Line/spriteLine';
 import SoildLine from '../src/Entity/Line/soildLine';
 import GlbLayer from '../src/LoadService/glbLayer';
-import FlowGlowPlaneLine from '../src/Entity/Line/flowGlowPlaneLine';
+import FlowTrailPlaneLine from '../src/Entity/Line/flowTrailPlaneLine';
 
 const container = document.querySelector('#app');
 const viewer = new Viewer(container, {
@@ -119,6 +119,12 @@ const pointarr = [
 const data1 = [];
 const data2 = [];
 const data3 = [];
+
+const data4 = [
+  new THREE.Vector3(-101.744384, 50, 39.32155),
+  new THREE.Vector3(101, 1550, 89.330048),
+  new THREE.Vector3(151, 150, 898.330048)
+];
 pointarr.forEach((point, index) => {
   data3.push(index * 20, 0, 0);
   data1.push(new THREE.Vector3(index * 20, 0, point[0]));
@@ -151,41 +157,39 @@ viewer.scene.add(roadGroup);
 // });
 // roadGroup.add(roadFlow.mesh);
 
-const roadLine = new SoildLine({
-  width: 40,
-  path: [-101.744384, 0, 39.32155, 101, 50, 89.330048],
-  color: '#FF8C00',
-  canvas: viewer.canvas,
-  name: '道路实线'
-});
-viewer.addEntity(roadLine);
+// const roadLine = new SoildLine({
+//   width: 40,
+//   path: [-101.744384, 0, 39.32155, 101, 50, 89.330048],
+//   color: '#FF8C00',
+//   canvas: viewer.canvas,
+//   name: '道路实线'
+// });
+// viewer.addEntity(roadLine);
 
 const roadLine2 = new SoildLine({
   width: 40,
-  path: [-101.744384, 50, 39.32155, 101, 1550, 89.330048],
+  renderOrder: 100,
+  path: [-101.744384, 50, 39.32155, 101, 1550, 89.330048, 151, 150, 898.330048],
   color: '#FF8C00',
   canvas: document.getElementById('app'),
+  polygonOffset: true,
+  polygonOffsetUnits: -100,
   name: '道路实线'
 });
 viewer.addEntity(roadLine2);
 
-const glow = new FlowGlowPlaneLine({
+const flow = new FlowTrailPlaneLine({
   name: 'flowGlowPlaneLine',
   lineWidth: 16,
   color: '#FF8C00',
   isClose: false,
   show: true,
-  path: data2,
+  path: data4,
+  renderOrder: 100,
   duration: 3000,
-  rotation: [Math.PI / 2, Math.PI / 2, Math.PI / 2],
-  position: [200, 0, 200],
   canvas: document.getElementById('app')
 });
-
-setInterval(() => {
-  glow.entities[0].material.uniforms.time.value += 0.002;
-}, 4);
-viewer.addEntity(glow);
+viewer.addEntity(flow);
 
 const linetext = new LineText({
   paths: [

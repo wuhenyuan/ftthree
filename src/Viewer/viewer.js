@@ -197,7 +197,8 @@ class Viewer {
         type: 'entity_remove',
         viewer: this
       });
-      this.entities.splice(this.entities.indexOf(entity), 1);
+      delete this.entities[this.entities.indexOf(entity)];
+      // this.entities.splice(this.entities.indexOf(entity), 1);
     }
   }
 
