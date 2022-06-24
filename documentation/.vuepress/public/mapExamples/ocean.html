@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-09 14:56:39
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-16 15:50:32
+ * @LastEditTime: 2022-06-24 10:13:22
 -->
 
 <html lang="en">
@@ -80,20 +80,6 @@
     viewer.scene.add(mesh1);
 
     const gui = new dat.GUI();
-    // gui.add({
-    //     平铺数量: repeatX
-    //   }, '平铺数量', 0, 100.0).onChange(function (value) {
-    //     //设置平铺数量
-    //     wall.entities[0].material.uniforms.repeatX.value = value;
-    //   });
-    // };
-
-    // gui.add({
-    //   速度: 0.05
-    // }, '速度', 0, 0.1).onChange(function (value) {
-    //   //设置速度
-    //   wall.speed = value;
-    // });
 
     const waterUniforms = ocean.material.uniforms;
 
@@ -122,11 +108,11 @@
       waterUniforms.alpha.value = value;
     });
 
-    // gui.add({
-    //   distortionScale: 1.0
-    // }, 'distortionScale', 0, 8).onChange(function (value) {
-    //   waterUniforms.distortionScale.value = value;
-    // });
+    gui.add({
+      distortionScale: 1.0
+    }, 'distortionScale', 0, 8).onChange(function (value) {
+      waterUniforms.distortionScale.value = value;
+    });
 
   </script>
 </body>

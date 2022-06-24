@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-23 17:42:31
+ * @LastEditTime: 2022-06-24 09:50:59
  * @FilePath: \ftthree\documentation\code\Viewer\hdr.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -79,14 +79,6 @@
 ::: details 代码示例
 
 ```html
-<!--
- * @Author: your name
- * @Date: 2020-10-14 15:24:19
- * @LastEditTime: 2022-06-23 17:27:33
- * @LastEditors: wenrongz 2920356983@qq.com
- * @Description: In User Settings Edit
- * @FilePath: \maptalks.three-master\demo\minjs\pulse-shine.html
--->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -119,6 +111,7 @@
     <div id="three-container"></div>
 
     <script src="../lib/ftthree.js"></script>
+    <script src="../lib/dat.gui.min.js"></script>
     <script>
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
@@ -142,13 +135,47 @@
           viewer.scene.add(model);
         }
       );
-      viewer.environmentHDR.getEquirectangularMapTexture(
-        viewer.environmentHDR.pmremGenerator,
-        url,
-        envmap => {
-          viewer.scene.environment = envmap;
+
+      const addHdr = () => {
+        viewer.environmentHDR.getEquirectangularMapTexture(
+          viewer.environmentHDR.pmremGenerator,
+          url,
+          envmap => {
+            viewer.scene.environment = envmap;
+          }
+        );
+      };
+
+      addHdr();
+
+      const params = {
+        envMap: 'EquirectangularHDR'
+      };
+
+      const gui = new dat.GUI();
+      gui.add(params, 'envMap', ['EquirectangularHDR', 'CUBEHDR']).onChange(value => {
+        if (value === 'EquirectangularHDR') {
+          // 环境hdr
+          addHdr();
+        } else if (value === 'CUBEHDR') {
+          // cube hdr
+          const paths = [
+            '../assets/images/envmap/px.png',
+            '../assets/images/envmap/nx.png',
+            '../assets/images/envmap/py.png',
+            '../assets/images/envmap/ny.png',
+            '../assets/images/envmap/pz.png',
+            '../assets/images/envmap/nz.png'
+          ];
+          viewer.environmentHDR.getCubeMapTexture(
+            viewer.environmentHDR.pmremGenerator,
+            paths,
+            envmap => {
+              viewer.scene.environment = envmap;
+            }
+          );
         }
-      );
+      });
     </script>
   </body>
 </html>

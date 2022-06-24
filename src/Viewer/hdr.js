@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2021-11-08 15:18:27
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-23 19:37:20
+ * @LastEditTime: 2022-06-24 10:17:35
  * @FilePath: \ftthree\src\Viewer\hdr.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -11,7 +11,6 @@ import {
   // ShaderChunk,
   PMREMGenerator,
   UnsignedByteType,
-  sRGBEncoding,
   CubeTextureLoader
 } from 'three';
 
@@ -69,11 +68,9 @@ class EnvironmentHDR {
       new CubeTextureLoader().load(
         paths,
         rgbmCubeMap => {
-          const texture = rgbmCubeMap;
-          // texture.rotation.X = Math.PI / 2;
-          //  texture.flipY = false;
-          texture.encoding = sRGBEncoding;
-          const rgbmCubeRenderMap = pmremGenerator.fromCubemap(texture).texture;
+          // const texture = rgbmCubeMap;
+          // texture.encoding = sRGBEncoding;
+          const rgbmCubeRenderMap = pmremGenerator.fromCubemap(rgbmCubeMap).texture;
           resolve({ rgbmCubeRenderMap });
           pmremGenerator.dispose();
           callback(rgbmCubeRenderMap);
