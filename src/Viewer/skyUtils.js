@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-21 15:37:34
+ * @LastEditTime: 2022-06-25 16:41:52
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -85,7 +85,11 @@ class SkyUtils {
     // 顺时针顺序，顺序为back 270, right 不转 left   旋转180度  front 旋转90度 , z轴向上
     // const pictures = ['back.jpg', 'front.jpg', 'left.jpg', 'right.jpg', 'top.jpg', 'bottom.jpg'];
     return new Promise(resolve => {
-      loader.load(pictures, t => resolve(t));
+      loader.load(pictures, t => {
+        // eslint-disable-next-line no-param-reassign
+        t.encoding = THREE.sRGBEncoding;
+        resolve(t);
+      });
     });
   }
 
@@ -102,6 +106,7 @@ class SkyUtils {
     const l = new THREE.TextureLoader().load(map);
     l.wrapS = THREE.RepeatWrapping;
     l.wrapT = THREE.RepeatWrapping;
+    l.encoding = THREE.sRGBEncoding;
     const geometry = new THREE.SphereBufferGeometry(
       radius,
       64,
