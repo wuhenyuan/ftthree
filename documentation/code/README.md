@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-28 10:47:27
+ * @LastEditTime: 2022-06-28 15:46:48
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -10,21 +10,31 @@
 # fte 开发文档
 
 - [fte 开发文档](#fte-开发文档)
+  - [基础类](#基础类)
   - [核心类](#核心类)
+  - [图层类](#图层类)
   - [镜头控制类](#镜头控制类)
   - [效果类](#效果类)
+  - [天气变化](#天气变化)
+  - [信息控制](#信息控制)
   - [动画](#动画)
+
+## 基础类
+
+| 序号 |                    内容                     |        说明        |
+| ---- | :-----------------------------------------: | :----------------: |
+| 1    |  [new ftThree.Viewer](./Viewer/viewer.md)   |     初始化场景     |
+| 2    | [new ftThree.Viewer](./Viewer/loadScene.md) | 通过 json 载入场景 |
 
 ## 核心类
 
 | 序号 |                             内容                             |      说明      |
 | ---- | :----------------------------------------------------------: | :------------: |
-| 1    |           [new ftThree.Viewer](./Viewer/viewer.md)           |   初始化场景   |
-| 2    |           [new ftThree.Entity](./Entity/entity.md)           |   基础实体类   |
-| 3    | [new ftThree.AnimationManager](./Viewer/animationManager.md) | 全局动画管理器 |
-| 4    |         [new ftThree.SkyUtils](./Viewer/skyUtils.md)         |    天空盒子    |
-| 5    |     [new ftThree.Composer](./Postprocessing/composer.md)     |   后期处理类   |
-| 6    |           [viewer.environmentHDR](./Viewer/hdr.md)           |     hdr 类     |
+| 1    |           [new ftThree.Entity](./Entity/entity.md)           |   基础实体类   |
+| 2    | [new ftThree.AnimationManager](./Viewer/animationManager.md) | 全局动画管理器 |
+| 3    |         [new ftThree.SkyUtils](./Viewer/skyUtils.md)         |    天空盒子    |
+| 4    |     [new ftThree.Composer](./Postprocessing/composer.md)     |   后期处理类   |
+| 5    |           [viewer.environmentHDR](./Viewer/hdr.md)           |     hdr 类     |
 
 ---
 

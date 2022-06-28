@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-03 09:39:33
- * @LastEditors: xjh
- * @LastEditTime: 2022-06-17 14:46:27
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-28 15:09:06
  */
 
 import { PlaneGeometry, ShaderMaterial, AdditiveBlending, DoubleSide, Mesh, Vector3 } from 'three';
@@ -176,7 +176,7 @@ class Entity extends DestroyAble(Eventable(DefineReactive)) {
     const n = new Mesh(geometry, material);
     n.position.set(...options.position);
     n.rotation.set(...options.rotation);
-    n.scale.set(options.scale);
+    n.scale.set(...options.scale);
     n.id = this.id;
     return n;
   }

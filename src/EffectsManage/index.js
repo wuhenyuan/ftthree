@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:32:36
- * @LastEditors: xjh
- * @LastEditTime: 2022-05-27 15:33:47
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-28 15:11:50
  */
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector';
@@ -41,8 +41,8 @@ export default class EffectsManage {
     const marker = new Marker({
       name,
       image,
-      scale: new THREE.Vector3(...scale),
-      position: new THREE.Vector3(...position),
+      scale: [...scale],
+      position: [...position],
       click: entity => {
         console.log(entity);
       }
