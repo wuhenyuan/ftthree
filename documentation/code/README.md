@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-23 17:23:22
+ * @LastEditTime: 2022-06-28 10:47:27
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -56,6 +56,14 @@
 | 4    |        [Sao](./Postprocessing/sao.md)        |     sao 设置     |
 | 5    |       [Ssao](./Postprocessing/ssao.md)       |  环境光遮蔽设置  |
 | 6    | [FocusPass](./Postprocessing/focusShader.md) |     景深模糊     |
+
+## 天气变化
+
+| 序号 |                         内容                          |   说明   |
+| ---- | :---------------------------------------------------: | :------: |
+| 1    | [DayNightConvert](./WeatherChange/dayNightConvert.md) | 昼夜变换 |
+
+## 信息控制
 
 ## 动画
 

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-22 15:03:05
+ * @LastEditTime: 2022-06-28 10:55:46
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -10,8 +10,8 @@ import * as THREE from 'three';
 
 /**
  * @description 立方体天空盒
- * @params {Viewer} viewer  -场景类
- * @params {Object} opts -参数
+ * @param {Viewer} viewer -  -场景类
+ * @param {object} opts -参数
  */
 class CubeSkyBox {
   constructor(viewer, opts) {
@@ -31,9 +31,9 @@ class CubeSkyBox {
 
   /**
    * @description 初始化天空盒子
+   * @param {number} size - 大小
    * @param textures1
    * @param textures2
-   * @param {number} size - 大小
    */
   initSkyBox(size, textures1, textures2) {
     const box = new THREE.Mesh(new THREE.BoxBufferGeometry(1, 1, 1));
@@ -83,7 +83,7 @@ class CubeSkyBox {
    * @description 初始化天空盒材质
    * @param {Array} textures1 -  纹理数组1
    * @param {Array} textures2 -  纹理数组2
-   * @returns
+   * @returns {Array}  list
    */
   initSkyMaterials(textures1, textures2) {
     const list = [];
@@ -97,7 +97,7 @@ class CubeSkyBox {
    * @description 初始化天空盒着色器材质
    * @param {Array} texture1 - 纹理数组1
    * @param {Array} texture2 - 纹理数组2
-   * @returns
+   * @returns  {object}
    */
   getShaderMaterial(texture1, texture2) {
     const shader = {

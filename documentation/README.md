@@ -1,23 +1,20 @@
+<!--
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-06-16 15:41:35
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-25 16:52:05
+ * @FilePath: \ftthree\documentation\README.md
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
+
 # fte
 
 three 132 版本 扩展 api
 
-软件架构
 结合常用的业务场景，基于 three，提供了一些快捷的 api 接口和方法提高开发人员的开发效率
 
-ftthree.Viewer 场景初始化类
-ftthree.MathUtils 辅助工具类 提供了坐标转换方法
-ftthree.DrawHelper 标绘类
-ftthree.LayerService 地图瓦片类
-ftthree.Pop 弹窗类
-ftthree.Entity 几何要素类
-生成文档
-yarn run docs
-
-打包构建
-yarn run build
-
-打包发布
-yarn publish
-
-name：发布的包名，默认是上级文件夹名。不得与现在 npm 中的包名重复。包名不能有大写字母/空格/下滑线! version：你这个包的版本，默认是 1.0.0。对于 npm 包的版本号有着一系列的规则，模块的版本号采用 X.Y.Z 的格式，具体体现为： 1、修复 bug，小改动，增加 z。 2、增加新特性，可向后兼容，增加 y 3、有很大的改动，无法向下兼容,增加 x description：项目简介 mian：入口文件，默认是 Index.js，可以修改成自己的文件 scripts：包含各种脚本执行命令
+欢迎来到数字孪生世界！
+fte 是什么？
+fte 是一种使用 JavaScript 语言的重量级 js 库，js 代码约 8 万行，压缩后占用空间大小约 2 兆。它采用面向对象编程，使用方便，没有依赖性，可直接拷贝使用。
+fte 使用行业通用的 glTF2.0 和 glb 模型格式，采用 PBR 建模流程制作轻量化的三维仿真模型。
+使用 fte 非常方便，最快仅 2 分钟，仅 5 行 js 代码就可以完成一个小型数字孪生项目的程序开发。

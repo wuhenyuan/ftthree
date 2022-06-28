@@ -37,6 +37,9 @@ const routeItems = [
   ["v-75682fb5","/code/Viewer/skyUtils.html",{"title":"skyUtils"},["/code/Viewer/skyUtils","/code/Viewer/skyUtils.md"]],
   ["v-2330a9f3","/code/Viewer/viewer.html",{"title":"viewer"},["/code/Viewer/viewer","/code/Viewer/viewer.md"]],
   ["v-2a9f674a","/code/Viewer/__index__.html",{"title":"__index__"},["/code/Viewer/__index__","/code/Viewer/__index__.md"]],
+  ["v-ff69d134","/code/WeatherChange/cubeSkyBox.html",{"title":"cubeSkyBox"},["/code/WeatherChange/cubeSkyBox","/code/WeatherChange/cubeSkyBox.md"]],
+  ["v-5771a5d6","/code/WeatherChange/dayNightConvert.html",{"title":"dayNightConvert"},["/code/WeatherChange/dayNightConvert","/code/WeatherChange/dayNightConvert.md"]],
+  ["v-390d130a","/code/WeatherChange/modelConvert.html",{"title":"modelConvert"},["/code/WeatherChange/modelConvert","/code/WeatherChange/modelConvert.md"]],
   ["v-bb721034","/code/Entity/Line/baseWall.html",{"title":"baseWall"},["/code/Entity/Line/baseWall","/code/Entity/Line/baseWall.md"]],
   ["v-25e9d9bc","/code/Entity/Line/flowGlowPlaneLine.html",{"title":"发光流动线"},["/code/Entity/Line/flowGlowPlaneLine","/code/Entity/Line/flowGlowPlaneLine.md"]],
   ["v-6f00fb82","/code/Entity/Line/flowLine.html",{"title":"flowLine"},["/code/Entity/Line/flowLine","/code/Entity/Line/flowLine.md"]],
@@ -64,6 +67,7 @@ const routeItems = [
   ["v-1be025c4","/code/LoadService/threejs-3d-tiles/tile-header.html",{"title":"tile-header"},["/code/LoadService/threejs-3d-tiles/tile-header","/code/LoadService/threejs-3d-tiles/tile-header.md"]],
   ["v-b4eca666","/code/LoadService/threejs-3d-tiles/tile-parsers.html",{"title":"tile-parsers"},["/code/LoadService/threejs-3d-tiles/tile-parsers","/code/LoadService/threejs-3d-tiles/tile-parsers.md"]],
   ["v-3706649a","/404.html",{"title":""},["/404"]],
+  ["v-7c38e19b","/code/WeatherChange/__index__.html",{"title":"__index__"},["/code/WeatherChange/__index__","/code/WeatherChange/__index__.md"]],
 ]
 
 export const pagesRoutes = routeItems.reduce(

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-22 12:03:24
+ * @LastEditTime: 2022-06-27 14:46:35
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -12,7 +12,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>加载模型</title>
+  <title>昼夜切换</title>
   <style>
     * {
       margin: 0;
@@ -40,226 +40,194 @@
   <div id="three-container"></div>
   <script src="../lib/ftthree.js"></script>
   <script src="../lib/dat.gui.min.js"></script>
-
   <script>
-    this.time = {
-      value: 0.0
-    }
     const basisPath = '../assets/daynightConvert';
     const precision = 'lowp';
-    const arr = [{
-        CHS_NAME: '图书馆',
-        name: 'library',
-        switchTimeMode: true,
-        modelPath: `${basisPath}/glb/library.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/library.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/library.jpg`
-      },
-      {
-        switchTimeMode: true,
-        CHS_NAME: '体育馆',
-        name: 'stadium',
-        modelPath: `${basisPath}/glb/stadium.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/stadium.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/stadium.jpg`
-      },
-      {
-        switchTimeMode: true,
-        CHS_NAME: '食堂',
-        name: 'dining',
-        modelPath: `${basisPath}/glb/dining.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/dining.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/dining.jpg`
-      },
-      {
-        switchTimeMode: true,
-        CHS_NAME: '围栏',
-        name: 'fence',
-        modelPath: `${basisPath}/glb/fence.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/fence.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/fence.jpg`
-      },
-      {
-        switchTimeMode: true,
-        CHS_NAME: '钟表',
-        name: 'clock',
-        modelPath: `${basisPath}/glb/clock.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/clock.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/clock.jpg`
-      },
-      {
-        switchTimeMode: true,
-        CHS_NAME: '操场',
-        name: 'playground',
-        modelPath: `${basisPath}/glb/playground.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/playground.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/playground.jpg`
-      },
-      {
-        CHS_NAME: '宿舍',
-        switchTimeMode: true,
-        name: 'dorm',
-        modelPath: `${basisPath}/glb/dorm.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/dorm.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/dorm.jpg`
-      },
-      {
-        switchTimeMode: true,
-        CHS_NAME: '地面',
-        name: 'ground',
-        modelPath: `${basisPath}/glb/ground.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/ground.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/ground.jpg`
-      },
-      {
-        CHS_NAME: '教学楼A1',
-        switchTimeMode: true,
-        group: 'teaching',
-        name: 'teaching_A1',
-        modelPath: `${basisPath}/glb/teaching_A1.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`
-      },
-      {
-        CHS_NAME: '教学楼A2',
-        switchTimeMode: true,
-        group: 'teaching',
-        name: 'teaching_A2',
-        modelPath: `${basisPath}/glb/teaching_A2.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A2.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A2.jpg`
-      },
-      {
-        CHS_NAME: '教学楼A3',
-        switchTimeMode: true,
-        group: 'teaching',
-        name: 'teaching_A3',
-        modelPath: `${basisPath}/glb/teaching_A3.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A3.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A3.jpg`
-      },
-      {
-        CHS_NAME: '教学楼A4',
-        switchTimeMode: true,
-        group: 'teaching',
-        name: 'teaching_A4',
-        modelPath: `${basisPath}/glb/teaching_A4.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A4.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A4.jpg`
-      },
-      {
-        CHS_NAME: '教学楼B1',
-        switchTimeMode: true,
-        group: 'teaching',
-        name: 'teaching_B1',
-        modelPath: `${basisPath}/glb/teaching_B1.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`
-      },
-      {
-        CHS_NAME: '教学楼B2',
-        switchTimeMode: true,
-        group: 'teaching',
-        name: 'teaching_B2',
-        modelPath: `${basisPath}/glb/teaching_B2.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A2.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A2.jpg`
-      },
-      {
-        CHS_NAME: '教学楼B3',
-        switchTimeMode: true,
-        group: 'teaching',
-        name: 'teaching_B3',
-        modelPath: `${basisPath}/glb/teaching_B3.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A3.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A3.jpg`
-      },
-      {
-        CHS_NAME: '教学楼B4',
-        switchTimeMode: true,
-        group: 'teaching',
-        name: 'teaching_B4',
-        modelPath: `${basisPath}/glb/teaching_B4.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A4.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A4.jpg`
-      },
-      {
-        switchTimeMode: true,
-        CHS_NAME: '校门',
-        name: 'gate',
-        modelPath: `${basisPath}/glb/gate.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/gate.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/gate.jpg`
-      },
-
-      {
-        CHS_NAME: '行政楼A1',
-        switchTimeMode: true,
-        group: 'office',
-        name: 'office_A1',
-        modelPath: `${basisPath}/glb/office_A1.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/office_A1.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/office_A1.jpg`
-      },
-      {
-        CHS_NAME: '行政楼A2',
-        switchTimeMode: true,
-        group: 'office',
-        name: 'office_A2',
-        modelPath: `${basisPath}/glb/office_A2.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`
-      },
-      {
-        CHS_NAME: '行政楼A3',
-        switchTimeMode: true,
-        group: 'office',
-        name: 'office_A3',
-        modelPath: `${basisPath}/glb/office_A3.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/office_A3.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/office_A3.jpg`
-      },
-      {
-        switchTimeMode: true,
-        CHS_NAME: '智能设备',
-        name: 'equipment',
-        modelPath: `${basisPath}/glb/device.glb`,
-        dayTexturesPath: `${basisPath}/images/textures/${precision}/day/device.jpg`,
-        nightTexturesPath: `${basisPath}/images/textures/${precision}/night/device.jpg`
-      }
-    ];
-
-    const sky = {
-      day: {
-        path: basisPath + '/images/sky/',
-        names: [
-          'posx.png', // 右(-1,0,0)
-          'negx.png', // 左(1,0,0)
-          'posy.png', // 上(0,1,0)
-          'negy.png', // 下(0,-1,0)
-          'posz.png', // 前(0,0,1)
-          'negz.png' // 后(0,0,-1)
-        ],
-        textures: []
-      },
-      night: {
-        path: basisPath + 'images/sky/',
-        names: [
-          'px.png', // 右(-1,0,0)
-          'nx.png', // 左(1,0,0)
-          'py.png', // 上(0,1,0)
-          'ny.png', // 下(0,-1,0)
-          'pz.png', // 前(0,0,1)
-          'nz.png' // 后(0,0,-1)
-        ],
-        textures: []
-      }
-    };
 
     // 昼夜切换的环境json配置
     const effectJson = {
       basisPath: '../assets/daynightConvert',
-      data: [],
+      data: [{
+          CHS_NAME: '图书馆',
+          name: 'library',
+          switchTimeMode: true,
+          modelPath: `${basisPath}/glb/library.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/library.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/library.jpg`
+        },
+        {
+          switchTimeMode: true,
+          CHS_NAME: '体育馆',
+          name: 'stadium',
+          modelPath: `${basisPath}/glb/stadium.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/stadium.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/stadium.jpg`
+        },
+        {
+          switchTimeMode: true,
+          CHS_NAME: '食堂',
+          name: 'dining',
+          modelPath: `${basisPath}/glb/dining.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/dining.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/dining.jpg`
+        },
+        {
+          switchTimeMode: true,
+          CHS_NAME: '围栏',
+          name: 'fence',
+          modelPath: `${basisPath}/glb/fence.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/fence.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/fence.jpg`
+        },
+        {
+          switchTimeMode: true,
+          CHS_NAME: '钟表',
+          name: 'clock',
+          modelPath: `${basisPath}/glb/clock.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/clock.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/clock.jpg`
+        },
+        {
+          switchTimeMode: true,
+          CHS_NAME: '操场',
+          name: 'playground',
+          modelPath: `${basisPath}/glb/playground.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/playground.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/playground.jpg`
+        },
+        {
+          CHS_NAME: '宿舍',
+          switchTimeMode: true,
+          name: 'dorm',
+          modelPath: `${basisPath}/glb/dorm.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/dorm.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/dorm.jpg`
+        },
+        {
+          switchTimeMode: true,
+          CHS_NAME: '地面',
+          name: 'ground',
+          modelPath: `${basisPath}/glb/ground.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/ground.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/ground.jpg`
+        },
+        {
+          CHS_NAME: '教学楼A1',
+          switchTimeMode: true,
+          group: 'teaching',
+          name: 'teaching_A1',
+          modelPath: `${basisPath}/glb/teaching_A1.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`
+        },
+        {
+          CHS_NAME: '教学楼A2',
+          switchTimeMode: true,
+          group: 'teaching',
+          name: 'teaching_A2',
+          modelPath: `${basisPath}/glb/teaching_A2.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A2.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A2.jpg`
+        },
+        {
+          CHS_NAME: '教学楼A3',
+          switchTimeMode: true,
+          group: 'teaching',
+          name: 'teaching_A3',
+          modelPath: `${basisPath}/glb/teaching_A3.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A3.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A3.jpg`
+        },
+        {
+          CHS_NAME: '教学楼A4',
+          switchTimeMode: true,
+          group: 'teaching',
+          name: 'teaching_A4',
+          modelPath: `${basisPath}/glb/teaching_A4.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A4.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A4.jpg`
+        },
+        {
+          CHS_NAME: '教学楼B1',
+          switchTimeMode: true,
+          group: 'teaching',
+          name: 'teaching_B1',
+          modelPath: `${basisPath}/glb/teaching_B1.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`
+        },
+        {
+          CHS_NAME: '教学楼B2',
+          switchTimeMode: true,
+          group: 'teaching',
+          name: 'teaching_B2',
+          modelPath: `${basisPath}/glb/teaching_B2.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A2.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A2.jpg`
+        },
+        {
+          CHS_NAME: '教学楼B3',
+          switchTimeMode: true,
+          group: 'teaching',
+          name: 'teaching_B3',
+          modelPath: `${basisPath}/glb/teaching_B3.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A3.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A3.jpg`
+        },
+        {
+          CHS_NAME: '教学楼B4',
+          switchTimeMode: true,
+          group: 'teaching',
+          name: 'teaching_B4',
+          modelPath: `${basisPath}/glb/teaching_B4.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A4.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A4.jpg`
+        },
+        {
+          switchTimeMode: true,
+          CHS_NAME: '校门',
+          name: 'gate',
+          modelPath: `${basisPath}/glb/gate.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/gate.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/gate.jpg`
+        },
+
+        {
+          CHS_NAME: '行政楼A1',
+          switchTimeMode: true,
+          group: 'office',
+          name: 'office_A1',
+          modelPath: `${basisPath}/glb/office_A1.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/office_A1.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/office_A1.jpg`
+        },
+        {
+          CHS_NAME: '行政楼A2',
+          switchTimeMode: true,
+          group: 'office',
+          name: 'office_A2',
+          modelPath: `${basisPath}/glb/office_A2.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`
+        },
+        {
+          CHS_NAME: '行政楼A3',
+          switchTimeMode: true,
+          group: 'office',
+          name: 'office_A3',
+          modelPath: `${basisPath}/glb/office_A3.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/office_A3.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/office_A3.jpg`
+        },
+        {
+          switchTimeMode: true,
+          CHS_NAME: '智能设备',
+          name: 'equipment',
+          modelPath: `${basisPath}/glb/device.glb`,
+          dayTexturesPath: `${basisPath}/images/textures/${precision}/day/device.jpg`,
+          nightTexturesPath: `${basisPath}/images/textures/${precision}/night/device.jpg`
+        }
+      ],
       day: {
         directionLight: [],
         ambientLight: {
@@ -333,198 +301,9 @@
     }
 
 
-    // 初始化天空材质
-    function initSkyMaterials() {
-      const list = []
-      for (let i = 0; i < 6; i++) {
-        list.push(
-          this.getShaderMaterial2(effectJson.day.skybox.textures[i], effectJson.night.skybox.textures[i]).material
-        )
-      }
-      return list
+    this.time = {
+      value: 0.0
     }
-
-    function getShaderMaterial2(texture1, texture2) {
-      const shader = {
-        uniforms: {
-          texture1: {
-            value: texture1
-          },
-          texture2: {
-            value: texture2
-          },
-          time: this.time
-        },
-        vs: `
-      varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-        fs: `
-      uniform float time;
-      varying vec2 vUv;
-      uniform sampler2D texture1;
-      uniform sampler2D texture2;
-      void main() {
-          gl_FragColor = mix(texture2D(texture1, vUv), texture2D(texture2, vUv), time);
-      }
-      `
-      }
-      const material = new ftthree.ShaderMaterial({
-        uniforms: shader.uniforms,
-        vertexShader: shader.vs,
-        fragmentShader: shader.fs,
-        side: ftthree.DoubleSide,
-        transparent: true
-      })
-
-      return {
-        shader,
-        material
-      }
-    }
-
-    // 生成shaderMaterial
-    function getShaderMaterial(texture1, texture2) {
-      texture1.flipY = false;
-      texture2.flipY = false;
-      const shader = {
-        uniforms: {
-          texture1: {
-            value: texture1
-          },
-          texture2: {
-            value: texture2
-          },
-          time: this.time
-        },
-        vs: `
-      varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-        fs: `
-      uniform float time;
-      varying vec2 vUv;
-      uniform sampler2D texture1;
-      uniform sampler2D texture2;
-      void main() {
-          gl_FragColor = mix(texture2D(texture1, vUv), texture2D(texture2, vUv), time);
-      }
-      `
-      }
-
-      const material = new ftthree.ShaderMaterial({
-        uniforms: shader.uniforms,
-        vertexShader: shader.vs,
-        fragmentShader: shader.fs,
-        side: ftthree.DoubleSide,
-        transparent: true
-      })
-
-      return {
-        shader,
-        material
-      }
-    }
-
-    // 初始化天空盒
-    function initSkyBox() {
-      const box = new ftthree.Mesh(
-        new ftthree.BoxBufferGeometry(1, 1, 1)
-      );
-      box.scale.set(10000, 10000, 10000);
-      this.sky = box;
-      this.sky.material = this.initSkyMaterials();
-      viewer.scene.add(this.sky);
-    }
-
-
-
-    // 加载模型图片
-    function loadImages(callback) {
-      let index = 0;
-      loadPic(arr[index].dayTexturesPath, arr[index].nightTexturesPath);
-
-      function loadPic(url, url2) {
-        if (url && url2) {
-          textureLoader.load(url, (texture1) => {
-            arr[index].dayTexture = texture1;
-            textureLoader.load(url2, (texture2) => {
-              arr[index].nightTexture = texture2;
-              index++;
-              if (index < arr.length) {
-                loadPic(arr[index].dayTexturesPath, arr[index]
-                  .nightTexturesPath)
-              } else {
-                callback()
-              }
-            })
-          })
-        }
-      }
-    }
-
-    // 加载天空盒背景图片
-    function loadSkyPics(callback) {
-      let index = 0;
-      const that = this;
-      const list = [
-        ...effectJson.day.skybox.names,
-        ...effectJson.night.skybox.names
-      ];
-      loadPic(list[index], index);
-
-
-      function loadPic(url) {
-        textureLoader.load(basisPath + '/images/sky/' + url, (texture) => {
-          if (index <= 5) {
-            effectJson.day.skybox.textures.push(texture)
-          } else {
-            effectJson.night.skybox.textures.push(texture)
-          }
-
-          index++
-          if (index < list.length) {
-            loadPic(list[index])
-          } else {
-            // that.initSkyBox()
-            callback()
-          }
-        })
-      }
-    }
-
-    function changeDay(isDay) {
-      const that = this;
-      const color1 = new ftthree.Color('rgb(235, 85, 14)');
-      const color2 = new ftthree.Color('rgb(255, 255, 255)');
-
-      return new Promise((resolve, reject) => {
-        viewer.createTween({
-          startObject: {
-            x: isDay ? 1 : 0
-          },
-          endObject: {
-            x: !isDay ? 1 : 0
-          },
-          update(object) {
-            that.time.value = object.x;
-            !isDay ? color1.lerp(color2, object.x) : color2.lerp(color1, 1 - object.x);
-          },
-          duration: 3000,
-          done() {
-            resolve()
-          }
-        })
-      })
-    }
-
-
 
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
@@ -544,60 +323,21 @@
         ssrThickness: 0,
         ssrEnabled: false, // 是否开启环境反射
         gammaEnabled: false,
-      }
+      },
+      backColor: '#001326'
     });
     window.viewer = viewer;
     viewer.camera.far = 100000;
     viewer.ambientLight.intensity = 2;
 
-    const textureLoader = new ftthree.TextureLoader();
-
-    // 场景灯光
-    // const hemiLight = new ftthree.HemisphereLight(0x443333, 0x111122);
-    // viewer.scene.add(hemiLight);
-
-    loadSkyPics(() => {
-      initSkyBox();
-
-      // 先初始化模型贴图再加载模型
-      loadImages(() => {
-        // 加载模型
-        const shaderMaterialList = []
-        const glbLayer = new ftthree.GlbLayer();
-        for (let i = 0; i < arr.length; i++) {
-          const info = arr[i];
-          glbLayer.addGltfModel(
-            info.modelPath,
-            info.name,
-            null,
-            (model, animation) => {
-              viewer.scene.add(model);
-              const shaderMaterial = this.getShaderMaterial(info.dayTexture, info.nightTexture);
-              shaderMaterialList.push(shaderMaterial.shader);
-              model.traverse(e => {
-                if (e.material) {
-                  if (Array.isArray(e.material)) {
-                    const list = []
-                    e.material.forEach(m => {
-                      list.push(shaderMaterial.material)
-                    })
-                    e.material = list
-                  } else {
-                    e.material = shaderMaterial.material
-                  }
-                }
-              })
-            });
-        }
-      });
-    });
+    const dayNightConvert = new ftthree.DayNightConvert(viewer, effectJson);
 
     const gui = new dat.GUI();
     const params = {
       '白天': true
     };
     gui.add(params, '白天').onChange((value) => {
-      changeDay(value);
+      dayNightConvert.changeDay(value, 2000);
     });
 
   </script>

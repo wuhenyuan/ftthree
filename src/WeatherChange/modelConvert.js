@@ -1,27 +1,61 @@
 import * as THREE from 'three';
+import GlbLayer from '../LoadService/glbLayer';
 
+/**
+ * @description  模型风格转换
+ * @param {Viewer} viewer - 场景类
+ * @param {object} opts - 参数
+ */
 class ModelConvert {
   constructor(viewer, opts) {
+    this.time = {
+      value: 0.0
+    };
     this.viewer = viewer;
     this.textureLoader = new THREE.TextureLoader();
+    this.shaderMaterialList = [];
     Object.assign(this, opts);
+    this.loadImages(() => {
+      this.loadModel(this.basispath, this.data);
+    });
   }
 
-  loadModel() {
-    
+  loadModel(basispath, list) {
+    const glbLayer = new GlbLayer();
+    for (let i = 0; i < list.length; i++) {
+      const info = list[i];
+      glbLayer.addGltfModel(info.modelPath, info.name, null, model => {
+        this.viewer.scene.add(model);
+        const shaderMaterial = this.getShaderMaterial(info.dayTexture, info.nightTexture);
+        this.shaderMaterialList.push(shaderMaterial.shader);
+        model.traverse(e => {
+          if (e.material) {
+            if (Array.isArray(e.material)) {
+              const arr = [];
+              // eslint-disable-next-line no-unused-vars
+              e.material.forEach(m => {
+                arr.push(shaderMaterial.material);
+              });
+              e.material = list;
+            } else {
+              e.material = shaderMaterial.material;
+            }
+          }
+        });
+      });
+    }
   }
 
   /**
    * @description 初始化模型的两套日夜材质
    * @param {Array} texture1 -  纹理数组1
    * @param {Array} texture2 -  纹理数组2
-   * @returns
    */
   getShaderMaterial(texture1, texture2) {
-    const dayTexture = texture1;
-    const nightTexture = texture1;
-    dayTexture.flipY = false;
-    nightTexture.flipY = false;
+    // eslint-disable-next-line no-param-reassign
+    texture1.flipY = false;
+    // eslint-disable-next-line no-param-reassign
+    texture2.flipY = false;
     const shader = {
       uniforms: {
         texture1: {
