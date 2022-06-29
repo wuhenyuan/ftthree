@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-06-22 10:59:08
- * @LastEditors: xjh
- * @LastEditTime: 2022-06-24 17:06:10
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-29 16:44:14
  */
 // import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import * as THREE from 'three';
@@ -40,6 +40,7 @@ class SoildLine extends Entity {
   }
 
   add() {
+    this.name += this.createUuid();
     const { width, color, path, canvas } = this.option;
     const geometry = SoildLine.createLineGeometry(path);
     const meshLine = new MeshLine();

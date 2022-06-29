@@ -4,7 +4,7 @@
  * @Autor: cy
  * @Date: 2021-08-31 15:37:28
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-23 19:31:35
+ * @LastEditTime: 2022-06-29 16:45:59
  */
 
 import Heatmap from 'heatmap.js';
@@ -46,6 +46,7 @@ class ftHeatMap extends Entity {
   }
 
   add() {
+    this.name += this.createUuid();
     const {
       features,
       canvasWidth,

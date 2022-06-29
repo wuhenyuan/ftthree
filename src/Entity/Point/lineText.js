@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2021-07-01 14:55:15
- * @LastEditors: xjh
- * @LastEditTime: 2022-06-22 17:17:22
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-29 16:46:28
  */
 import * as THREE from 'three';
 import Entity from '../entity';
@@ -35,6 +35,7 @@ class LineText extends Entity {
   }
 
   add() {
+    this.name += this.createUuid();
     const gridGroup = this.createLineText();
     gridGroup.then(res => {
       res.position.set(...this.position);

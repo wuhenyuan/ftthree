@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-28 15:46:48
+ * @LastEditTime: 2022-06-29 15:38:45
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -89,3 +89,5 @@
 | 8    |             [new ftThree.Ocean](./Entity/Plane/ocean.md)              |   海洋材质   |
 | 9    |          [new ftThree.SoildLine](./Entity/Line/soildLine.md)          |   道路实线   |
 | 10   | [new ftThree.FlowTrailPlaneLine](./Entity/Line/flowTrailPlaneLine.md) | 道路流动线 2 |
+| 11   |         [new ftThree.RepeatWall](./Entity/Line/repeatWall.md)         | 重复贴图围墙 |
+| 12   |         [new ftThree.RippleWall](./Entity/Line/rippleWall.md)         |   上升围墙   |

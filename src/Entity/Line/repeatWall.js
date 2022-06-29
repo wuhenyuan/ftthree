@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-17 11:45:18
- * @LastEditors: xjh
- * @LastEditTime: 2021-09-17 17:24:45
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-29 16:43:27
  */
 import { Color, TextureLoader, RepeatWrapping } from 'three';
 import BaseWall from './baseWall';
@@ -11,6 +11,16 @@ import { extend } from '../../Util/common';
 import baseMap from '../../assets/map/arrow_colorful.png';
 
 class RepeatWall extends BaseWall {
+  /**
+   * @description 重复贴图围墙
+   * @param {object} options
+   * @param {string} options.name - 围墙名称
+   * @param {string} options.color - 围墙颜色
+   * @param {Array} options.path - 围墙路径
+   * @param {string} options.map - 围墙贴图
+   * @param {number} options.speed - 围墙速度
+   * @param {number} options.height - 动画持续时长
+   */
   constructor(options) {
     const baseOpt = {
       name: 'repeatWall',
@@ -29,6 +39,7 @@ class RepeatWall extends BaseWall {
   }
 
   add() {
+    this.name += this.createUuid();
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)

@@ -31,6 +31,7 @@ class FlowGlowPlaneLine extends Entity {
       if (!canvas) {
         throw 'canvas not found';
       }
+      this.name += this.createUuid();
       const flowLine = this.createFlowGlowPlaneLine();
       this.entities.push(flowLine);
       this.viewer.scene.add(flowLine);

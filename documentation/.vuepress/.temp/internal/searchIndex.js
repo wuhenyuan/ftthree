@@ -11,6 +11,12 @@ export const searchIndex = [
     "headers": [
       {
         "level": 2,
+        "title": "基础类",
+        "slug": "基础类",
+        "children": []
+      },
+      {
+        "level": 2,
         "title": "核心类",
         "slug": "核心类",
         "children": []
@@ -117,6 +123,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/LayerService/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "glbLayer",
     "headers": [
       {
@@ -192,13 +205,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/LoadService/__index__%20.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/LayerService/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -912,6 +918,33 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "viewer",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Viewer",
+        "slug": "viewer-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Viewer(dom, {config:sceneConfigs})",
+            "slug": "new-viewer-dom-config-sceneconfigs",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Viewer/loadScene.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "skyUtils",
     "headers": [
       {
@@ -1238,14 +1271,42 @@ export const searchIndex = [
   },
   {
     "title": "repeatWall",
-    "headers": [],
+    "headers": [
+      {
+        "level": 2,
+        "title": "RepeatWall",
+        "slug": "repeatwall-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new RepeatWall(options)",
+            "slug": "new-repeatwall-options",
+            "children": []
+          }
+        ]
+      }
+    ],
     "path": "/code/Entity/Line/repeatWall.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
     "title": "rippleWall",
-    "headers": [],
+    "headers": [
+      {
+        "level": 2,
+        "title": "RippleWall",
+        "slug": "ripplewall-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new RippleWall(options)",
+            "slug": "new-ripplewall-options",
+            "children": []
+          }
+        ]
+      }
+    ],
     "path": "/code/Entity/Line/rippleWall.html",
     "pathLocale": "/",
     "extraFields": []
@@ -1403,6 +1464,61 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "线性文字",
+    "headers": [
+      {
+        "level": 2,
+        "title": "线性文字(LineText)",
+        "slug": "线性文字-linetext",
+        "children": [
+          {
+            "level": 3,
+            "title": "new LineText(obj)",
+            "slug": "new-linetext-obj",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Point/lineText.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "图标类",
+    "headers": [
+      {
+        "level": 2,
+        "title": "图标类(Marker)",
+        "slug": "图标类-marker",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Marker()",
+            "slug": "new-marker",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Entity/Point/marker.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Point/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "extrudeMesh",
     "headers": [
       {
@@ -1461,61 +1577,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Polygon/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "线性文字",
-    "headers": [
-      {
-        "level": 2,
-        "title": "线性文字(LineText)",
-        "slug": "线性文字-linetext",
-        "children": [
-          {
-            "level": 3,
-            "title": "new LineText(obj)",
-            "slug": "new-linetext-obj",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Point/lineText.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "图标类",
-    "headers": [
-      {
-        "level": 2,
-        "title": "图标类(Marker)",
-        "slug": "图标类-marker",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Marker()",
-            "slug": "new-marker",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Entity/Point/marker.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Point/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

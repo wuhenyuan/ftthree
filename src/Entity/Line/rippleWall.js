@@ -2,14 +2,25 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-15 15:48:38
- * @LastEditors: xjh
- * @LastEditTime: 2021-09-16 17:18:09
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-29 16:43:36
  */
 import { Color } from 'three';
 import BaseWall from './baseWall';
 import { extend } from '../../Util/common';
 
 class RippleWall extends BaseWall {
+  /**
+   * @description 上升围墙
+   * @param {object} options
+   * @param {string} options.name - 围墙名称
+   * @param {string} options.color - 围墙颜色
+   * @param {Array} options.path - 围墙路径
+   * @param {string} options.hiz
+   * @param {number} options.num - 围墙重复次数
+   * @param {number} options.height - 围墙高度
+   * @param {Array} options.speed - 围墙上升速度
+   */
   constructor(options) {
     const baseOpt = {
       name: 'rippleWall',
@@ -28,6 +39,7 @@ class RippleWall extends BaseWall {
   }
 
   add() {
+    this.name += this.createUuid();
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)
@@ -62,7 +74,7 @@ class RippleWall extends BaseWall {
   }
 
   update() {
-    this.entities[0].material.uniforms.time.value += 0.015;
+    this.entities[0].material.uniforms.time.value += this.speed / 100;
   }
 }
 

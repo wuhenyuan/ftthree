@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-10 17:58:21
- * @LastEditors: xjh
- * @LastEditTime: 2021-09-16 14:50:23
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-29 16:44:43
  */
 import {
   Mesh,
@@ -39,6 +39,7 @@ class ElectricShield extends Entity {
   }
 
   add() {
+    this.name += this.createUuid();
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)

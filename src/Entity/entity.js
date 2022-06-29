@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-03 09:39:33
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-28 15:09:06
+ * @LastEditTime: 2022-06-29 16:49:22
  */
 
 import { PlaneGeometry, ShaderMaterial, AdditiveBlending, DoubleSide, Mesh, Vector3 } from 'three';
@@ -207,6 +207,13 @@ class Entity extends DestroyAble(Eventable(DefineReactive)) {
         break;
     }
     return geometry;
+  }
+
+  createUuid() {
+    const S4 = () => {
+      return ((1 + Math.random()) * 0x10000 || 0).toString(16).substring(1);
+    };
+    return `${S4() + S4()}-${S4()}-${S4()}-${S4()}-${S4()}${S4()}${S4()}`;
   }
 }
 

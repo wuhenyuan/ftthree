@@ -46,6 +46,7 @@ class ExtrudeMesh extends Entity {
   }
 
   add() {
+    this.name += this.createUuid();
     const { ShapePoint, position, color = '#ff0000', height = 100, holepaths = [] } = this;
     const topShape = new THREE.Shape([...ShapePoint]);
     if (holepaths && holepaths.lenght > 0) {

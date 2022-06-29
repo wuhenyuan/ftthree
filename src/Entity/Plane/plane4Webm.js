@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-10-18 18:06:14
- * @LastEditors: xjh
- * @LastEditTime: 2021-10-20 09:50:12
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-29 16:46:22
  */
 import { PlaneGeometry, VideoTexture, MeshBasicMaterial, Mesh, AdditiveBlending } from 'three';
 import Entity from '../entity';
@@ -41,6 +41,7 @@ class Plane4Webm extends Entity {
   }
 
   add() {
+    this.name += this.createUuid();
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)

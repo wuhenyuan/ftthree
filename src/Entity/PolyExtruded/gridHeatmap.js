@@ -9,7 +9,7 @@
  * @Autor: cy
  * @Date: 2021-05-13 14:34:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-23 19:42:38
+ * @LastEditTime: 2022-06-29 16:46:51
  */
 import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
@@ -62,6 +62,7 @@ class GridHeatMap extends Entity {
   }
 
   add() {
+    this.name += this.createUuid();
     const { data, gradient, space } = this;
     const gridGroup = this.drawGrid(data, gradient, space);
     this.entities.push(gridGroup);
