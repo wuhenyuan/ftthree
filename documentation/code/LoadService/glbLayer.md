@@ -50,6 +50,14 @@ glb 模型图层
 ::: details 代码示例
 
 ```html
+<!--
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-05-06 10:55:43
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-06-29 10:18:39
+ * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -89,26 +97,23 @@ glb 模型图层
         height: 400
       });
       window.viewer = viewer;
+      viewer.cameraControl.controls.target.set(0, 100, 0);
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
         1000,
-        'http://10.0.3.10/ftthree/image/skybox/night.jpg',
+        '../assets/skybox/night.jpg',
         0,
         Math.PI,
         '#ffffff'
       );
       skySphereBox.name = 'skybox';
+      skySphereBox.position.set(0, 0, 0);
       viewer.scene.add(skySphereBox);
-
       const glbLayer = new ftthree.GlbLayer();
       glbLayer.addGltfModel(
-        'http://10.0.3.10/smart_city_traffic/mapSources/glb/szzz.glb',
-        // 'http://10.0.3.10/hanlan_construction/glb/cesuo.glb',
-        'museum',
+        'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
+        'zhongzhuanzhan',
         null,
         (model, animation) => {
-          model.children.map(mesh => {
-            mesh.position.set(0, 0, 0);
-          });
           viewer.scene.add(model);
         }
       );

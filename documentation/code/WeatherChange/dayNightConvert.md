@@ -57,7 +57,7 @@ title: dayNightConvert
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-27 14:46:35
+ * @LastEditTime: 2022-06-29 11:08:36
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -94,12 +94,12 @@ title: dayNightConvert
     <script src="../lib/ftthree.js"></script>
     <script src="../lib/dat.gui.min.js"></script>
     <script>
-      const basisPath = '../assets/daynightConvert';
+      const basisPath = 'http://10.0.3.10/ftthree/daynightConvert';
       const precision = 'lowp';
 
       // 昼夜切换的环境json配置
       const effectJson = {
-        basisPath: '../assets/daynightConvert',
+        basisPath: 'http://10.0.3.10/ftthree/daynightConvert',
         data: [
           {
             CHS_NAME: '图书馆',
