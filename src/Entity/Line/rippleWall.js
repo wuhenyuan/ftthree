@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 15:48:38
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 16:43:36
+ * @LastEditTime: 2022-06-29 20:11:57
  */
 import { Color } from 'three';
 import BaseWall from './baseWall';
@@ -25,7 +25,8 @@ class RippleWall extends BaseWall {
     const baseOpt = {
       name: 'rippleWall',
       num: 5,
-      hiz: 0.15
+      hiz: 0.15,
+      speed: 1.5
     };
     const curOpt = { ...baseOpt, ...options };
     super('123322', curOpt);

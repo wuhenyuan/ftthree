@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-09 17:54:34
+ * @LastEditTime: 2022-06-29 20:24:20
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -199,15 +199,17 @@ class Composer {
    * @param {number} param.bloomStrength - 泛光强度
    */
   enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength }) {
-    const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this.sceneObj, {
-      bloomRadius,
-      bloomStrength
-    });
-    this.composer.addPass(shaderPass);
-    bloomComposer.addPass(this.renderPass);
-    bloomComposer.addPass(bloomPass);
-    this.unrealBloomPass = bloomPass;
-    this.bloomComposer = bloomComposer;
+    if (unrealBloomEnabled && !this.unrealBloomPass) {
+      const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this.sceneObj, {
+        bloomRadius,
+        bloomStrength
+      });
+      this.composer.addPass(shaderPass);
+      bloomComposer.addPass(this.renderPass);
+      bloomComposer.addPass(bloomPass);
+      this.unrealBloomPass = bloomPass;
+      this.bloomComposer = bloomComposer;
+    }
     if (this.unrealBloomPass) {
       this.unrealBloomPass.enabled = unrealBloomEnabled;
     }

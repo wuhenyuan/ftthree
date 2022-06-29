@@ -47,7 +47,7 @@ const routeItems = [
   ["v-6f00fb82","/code/Entity/Line/flowLine.html",{"title":"flowLine"},["/code/Entity/Line/flowLine","/code/Entity/Line/flowLine.md"]],
   ["v-5b44a269","/code/Entity/Line/flowTrailPlaneLine.html",{"title":"flowTrailPlaneLine"},["/code/Entity/Line/flowTrailPlaneLine","/code/Entity/Line/flowTrailPlaneLine.md"]],
   ["v-aa424b48","/code/Entity/Line/repeatWall.html",{"title":"repeatWall"},["/code/Entity/Line/repeatWall","/code/Entity/Line/repeatWall.md"]],
-  ["v-c703ad32","/code/Entity/Line/rippleWall.html",{"title":""},["/code/Entity/Line/rippleWall","/code/Entity/Line/rippleWall.md"]],
+  ["v-c703ad32","/code/Entity/Line/rippleWall.html",{"title":"rippleWall"},["/code/Entity/Line/rippleWall","/code/Entity/Line/rippleWall.md"]],
   ["v-a804634a","/code/Entity/Line/skyflyline.html",{"title":"skyflyline"},["/code/Entity/Line/skyflyline","/code/Entity/Line/skyflyline.md"]],
   ["v-41b7a1b8","/code/Entity/Line/soildLine.html",{"title":"soildLine"},["/code/Entity/Line/soildLine","/code/Entity/Line/soildLine.md"]],
   ["v-a0a53ef0","/code/Entity/Line/spriteLine.html",{"title":"精灵图飞线"},["/code/Entity/Line/spriteLine","/code/Entity/Line/spriteLine.md"]],

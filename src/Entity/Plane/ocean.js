@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-23 17:25:04
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 16:46:08
+ * @LastEditTime: 2022-06-29 20:01:16
  * @FilePath: \ftthree\src\Entity\Polygon\water.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -84,6 +84,13 @@ class Ocean {
   remove() {
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
     this.viewer.scene.remove(this.mesh);
+  }
+
+  createUuid() {
+    const S4 = () => {
+      return ((1 + Math.random()) * 0x10000 || 0).toString(16).substring(1);
+    };
+    return `${S4() + S4()}-${S4()}-${S4()}-${S4()}-${S4()}${S4()}${S4()}`;
   }
 }
 

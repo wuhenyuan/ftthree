@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-06-07 15:18:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-09 11:41:08
+ * @LastEditTime: 2022-06-29 20:25:48
  * @FilePath: \ftthree\documentation\code\Postprocessing\bloom.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -87,7 +87,7 @@
           enabled: true, // 是否开启后处理
           outlineEnabled: false, // 是否开启外轮廓高亮
           bloomRadius: 0, // 泛光半径
-          bloomStrength: 0.4, // 泛光强度
+          bloomStrength: 10, // 泛光强度
           dofEnabled: false, // 景深
           unrealBloomEnabled: true, // 是否开启泛光
           saoEnabled: false,
@@ -104,26 +104,45 @@
       viewer.camera.near = 0.1;
       viewer.camera.far = 10000;
 
-      // viewer.scene.fog = new ftthree.Fog(0x443333, 4000, 10000);
-      // viewer.scene.background = new ftthree.Color(0x443333);
-
       viewer.ambientLight.visible = false; // 隐藏基础灯光
 
       // // 场景灯光
       const hemiLight = new ftthree.HemisphereLight(0x443333, 0x111122);
       viewer.scene.add(hemiLight);
-      const glbLayer = new ftthree.GlbLayer();
-      glbLayer.addGltfModel(
-        'http://10.0.3.10/hanlan_construction/glb/zhongguo.glb',
-        'zhongguo',
-        null,
-        (model, animation) => {
-          viewer.scene.add(model);
-          ftthree.bloom(viewer.scene, 'SM_ZG_GX_01');
-          model.position.set(0, 0, 0);
-          model.scale.set(3000, 3000, 3000);
-        }
-      );
+      let geometry, material, mesh;
+      let selects = [];
+
+      geometry = new ftthree.BoxGeometry(500, 500, 500);
+      material = new ftthree.MeshStandardMaterial({
+        color: 'green'
+      });
+      mesh = new ftthree.Mesh(geometry, material);
+      mesh.position.set(50, 280, 400);
+      viewer.scene.add(mesh);
+
+      geometry = new ftthree.IcosahedronGeometry(250, 400);
+      material = new ftthree.MeshStandardMaterial({
+        color: 'cyan'
+      });
+      mesh = new ftthree.Mesh(geometry, material);
+      mesh.position.set(-600, 300, 100);
+      viewer.scene.add(mesh);
+
+      geometry = new ftthree.ConeGeometry(250, 500, 640);
+      material = new ftthree.MeshStandardMaterial({
+        color: 'yellow'
+      });
+      mesh = new ftthree.Mesh(geometry, material);
+      mesh.name = 'bloom';
+      mesh.position.set(800, 280, 300);
+      viewer.scene.add(mesh);
+
+      ftthree.bloom(viewer.scene, 'bloom');
+      // viewer.composer.enableUnrealBloomPass({
+      //   unrealBloomEnabled: false,
+      //   bloomRadius: 1,
+      //   bloomStrength: 10
+      // });
     </script>
   </body>
 </html>
