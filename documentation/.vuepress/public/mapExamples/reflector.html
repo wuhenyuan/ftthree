@@ -3,7 +3,7 @@
  * @Autor: zwr
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: xjh
- * @LastEditTime: 2022-06-13 20:01:56
+ * @LastEditTime: 2022-06-29 09:59:41
 -->
 <html lang="en">
   <head>
@@ -84,7 +84,7 @@
       window.plane = plane;
       plane.rotation.x = -Math.PI / 2;
       plane.position.y = -1;
-      viewer.scene.add(plane);
+      // viewer.scene.add(plane);
 
       // 场景灯光
       const hemiLight = new ftthree.HemisphereLight(0x443333, 0x111122);
@@ -107,7 +107,7 @@
       mesh = new ftthree.Mesh(geometry, material);
       mesh.position.set(50, 280, 400);
       viewer.scene.add(mesh);
-      selects.push(mesh);
+      // selects.push(mesh);
 
       geometry = new ftthree.IcosahedronGeometry(250, 400);
       material = new ftthree.MeshStandardMaterial({

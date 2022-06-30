@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-06-22 10:59:08
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 16:44:14
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-06-30 19:52:08
  */
 // import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import * as THREE from 'three';
@@ -46,10 +46,6 @@ class SoildLine extends Entity {
     const meshLine = new MeshLine();
     meshLine.setGeometry(geometry);
     const material = this.getLineMaterial(width, color, canvas);
-    material.polygonOffset = this.polygonOffset;
-    material.polygonOffsetUnits = this.polygonOffsetUnits;
-    material.polygonOffsetFactor = this.polygonOffsetFactor;
-    material.depthTest = 0;
     const mesh = new THREE.Mesh(meshLine.geometry, material);
     mesh.clock = new THREE.Clock();
     mesh.renderOrder = this.renderOrder;
@@ -73,7 +69,10 @@ class SoildLine extends Entity {
       transparent: true,
       sizeAttenuation: false,
       resolution: this.resolution,
-      side: THREE.DoubleSide
+      side: THREE.DoubleSide,
+      polygonOffset: this.polygonOffset || 0,
+      polygonOffsetUnits: this.polygonOffsetUnits || 0,
+      polygonOffsetFactor: this.polygonOffsetFactor || 0
     });
   }
 

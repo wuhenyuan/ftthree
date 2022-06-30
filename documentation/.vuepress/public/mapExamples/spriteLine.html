@@ -2,92 +2,89 @@
  * @Description:
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 16:02:12
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-06-30 19:51:56
 -->
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>贴图飞线</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>贴图飞线</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-    }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
 
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-    }
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
 
-    #three-container {
-      width: 100%;
-      height: 100%;
-      position: absolute;
-      left: 0;
-      top: 0;
-    }
-
-  </style>
-</head>
-
-<body>
-  <div id="three-container"></div>
-  <script src="../lib/ftthree.js"></script>
-  <script src="../lib/dat.gui.min.js"></script>
-  <script>
-    const gui = new dat.GUI();
-    let container = document.getElementById('three-container');
-    let viewer = new ftthree.Viewer(container, {
-      center: [0, 0],
-      height: 100
-    });
-    window.viewer = viewer;
-
-    // const path = [-101.744384, 0, 39.32155, 101, 0, 39.330048];
-    const path = [-101.744384, 0, 39.32155, 101, 0, 89.330048, 151, 0, 898.330048];
-    let spriteLine = new ftthree.SpriteLine({
-      canvas: viewer.canvas,
-      lineWidth: 1,
-      map: '../assets/images/road.png',
-      // color: '#9999FF',
-      path,
-      speed: 0.2
-    });
-    viewer.addEntity(spriteLine);
-
-    gui
-      .add({
-          速度: 0.05
-        },
-        '速度',
-        0,
-        5
-      )
-      .onChange(function (value) {
-        //设置速度
-        spriteLine.speed = value;
+  <body>
+    <div id="three-container"></div>
+    <script src="../lib/ftthree.js"></script>
+    <script src="../lib/dat.gui.min.js"></script>
+    <script>
+      const gui = new dat.GUI();
+      let container = document.getElementById('three-container');
+      let viewer = new ftthree.Viewer(container, {
+        center: [0, 0],
+        height: 100
       });
+      window.viewer = viewer;
 
-    gui
-      .add({
-          透明度: 1.0
-        },
-        '透明度',
-        0,
-        1
-      )
-      .onChange(function (value) {
-        //设置透明度
-        spriteLine.entities[0].material.transparent = true;
-        spriteLine.entities[0].material.uniforms.opacity.value = value;
+      const path = [-101.744384, 0, 39.32155, 101, 0, 39.330048];
+      let spriteLine = new ftthree.SpriteLine({
+        canvas: viewer.canvas,
+        lineWidth: 5,
+        map: '../assets/images/road.png',
+        // color: '#9999FF',
+        path,
+        speed: 0.2
       });
+      viewer.addEntity(spriteLine);
 
-  </script>
-</body>
+      gui
+        .add(
+          {
+            速度: 0.05
+          },
+          '速度',
+          0,
+          5
+        )
+        .onChange(function (value) {
+          //设置速度
+          spriteLine.speed = value;
+        });
 
+      gui
+        .add(
+          {
+            透明度: 1.0
+          },
+          '透明度',
+          0,
+          1
+        )
+        .onChange(function (value) {
+          //设置透明度
+          spriteLine.entities[0].material.transparent = true;
+          spriteLine.entities[0].material.uniforms.opacity.value = value;
+        });
+    </script>
+  </body>
 </html>

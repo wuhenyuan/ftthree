@@ -1,8 +1,13 @@
 /*
  * @Author: your name
  * @Date: 2020-11-16 16:20:02
+<<<<<<< Updated upstream
  * @LastEditTime: 2022-06-29 16:44:26
  * @LastEditors: wenrongz 2920356983@qq.com
+=======
+ * @LastEditTime: 2022-06-29 19:47:30
+ * @LastEditors: xjh
+>>>>>>> Stashed changes
  * @Description: In User Settings Edit
  * @FilePath: \3d_bigdata_visualization\src\mapeffects\flowTrailPlaneLine.js
  */
@@ -44,6 +49,7 @@ class SpriteLine extends Entity {
       // throw 'canvas not found';
     }
     const spriteLine = this.createSpriteLine();
+    spriteLine.renderOrder = this.renderOrder;
     spriteLine.position.set(...this.position);
     this.entities.push(spriteLine);
     this.viewer.scene.add(spriteLine);
@@ -90,7 +96,10 @@ class SpriteLine extends Entity {
       lineWidth,
       sizeAttenuation: false,
       transparent: true,
-      depthTest: true
+      depthTest: true,
+      polygonOffset: this.polygonOffset || 0,
+      polygonOffsetUnits: this.polygonOffsetUnits || 0,
+      polygonOffsetFactor: this.polygonOffsetFactor || 0
       // color
     });
   }
