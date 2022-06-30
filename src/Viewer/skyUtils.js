@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-25 16:41:52
+ * @LastEditTime: 2022-06-29 20:52:10
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -108,7 +108,7 @@ class SkyUtils {
     l.wrapT = THREE.RepeatWrapping;
     l.encoding = THREE.sRGBEncoding;
     const geometry = new THREE.SphereBufferGeometry(
-      radius,
+      1,
       64,
       64,
       0,
@@ -131,6 +131,7 @@ class SkyUtils {
     });
     const skyBox = new THREE.Mesh(geometry, material);
     // skyBox.rotateX(Math.PI / 2);
+    skyBox.scale.set(radius, radius, radius);
     return skyBox;
   }
 }

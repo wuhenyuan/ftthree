@@ -51,8 +51,8 @@
 
     // 场景灯光
     //viewer.ambientLight.visible = false; // 隐藏基础灯光
-    const hemiLight = new ftthree.HemisphereLight(0xffffff, 0xffffff);
-    viewer.scene.add(hemiLight);
+    // const hemiLight = new ftthree.HemisphereLight(0xffffff, 0xffffff);
+    // viewer.scene.add(hemiLight);
 
     const spotLight = new ftthree.SpotLight(0xffffff);
     spotLight.angle = Math.PI / 16;
@@ -132,7 +132,7 @@
           case '球形天空':
             const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
               1000,
-              '../assets/skybox/night.jpg',
+              '../assets/skybox/4.jpg',
               0,
               Math.PI,
               '#ffffff'
