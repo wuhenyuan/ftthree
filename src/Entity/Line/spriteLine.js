@@ -1,23 +1,11 @@
-/*
- * @Author: your name
- * @Date: 2020-11-16 16:20:02
-<<<<<<< Updated upstream
- * @LastEditTime: 2022-06-29 16:44:26
- * @LastEditors: wenrongz 2920356983@qq.com
-=======
- * @LastEditTime: 2022-06-29 19:47:30
- * @LastEditors: xjh
->>>>>>> Stashed changes
- * @Description: In User Settings Edit
- * @FilePath: \3d_bigdata_visualization\src\mapeffects\flowTrailPlaneLine.js
- */
-
 import * as THREE from 'three';
 
 import { MeshLine, MeshLineMaterial } from 'three.meshline';
+// import { Line2 } from 'three/examples/jsm/lines/Line2';
+// import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial';
+// import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
-
 // 贴图飞线
 class SpriteLine extends Entity {
   /**

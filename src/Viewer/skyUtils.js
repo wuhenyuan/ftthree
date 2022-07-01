@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 20:52:10
+ * @LastEditTime: 2022-07-01 14:58:09
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -97,42 +97,58 @@ class SkyUtils {
    * @description 球形贴图天空
    * @param {number} radius -   半径
    * @param {string} map -  贴图路径
-   * @param {*} startPolarAngle
-   * @param {*} polarAngle
-   * @param {*} color -  -天空盒颜色
+   * @param {*} color - 天空盒颜色
    * @returns {THREE.Mesh} sky
    */
-  static createSphereSkyBox(radius, map, startPolarAngle, polarAngle, color) {
-    const l = new THREE.TextureLoader().load(map);
-    l.wrapS = THREE.RepeatWrapping;
-    l.wrapT = THREE.RepeatWrapping;
-    l.encoding = THREE.sRGBEncoding;
-    const geometry = new THREE.SphereBufferGeometry(
-      1,
-      64,
-      64,
-      0,
-      2 * Math.PI,
-      startPolarAngle,
-      polarAngle
-    );
-    const c = {
-      map: { type: 't', value: l },
-      color: { type: 'c', value: new THREE.Color(color) }
-    };
-    const material = new THREE.ShaderMaterial({
-      uniforms: c,
-      vertexShader:
-        'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nvoid main() {\r\n  vUv = uv;\r\n  gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\r\n}\r\n',
-      fragmentShader:
-        'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nuniform sampler2D map;\r\nuniform vec3 color;\r\nvoid main() {\r\n  gl_FragColor = texture2D(map, vUv);\r\n  gl_FragColor.rgb *= color;\r\n}\r\n',
-      side: THREE.BackSide,
-      transparent: false
+  static createSphereSkyBox(radius, map, color) {
+    const loader = new THREE.TextureLoader();
+    return new Promise(resolve => {
+      loader.load(map, texture => {
+        const t = texture;
+        t.wrapS = THREE.RepeatWrapping;
+        t.wrapT = THREE.RepeatWrapping;
+        t.encoding = THREE.sRGBEncoding;
+        const geometry = new THREE.SphereBufferGeometry(1, 64, 64, 0, 2 * Math.PI, 0, Math.PI);
+        const c = {
+          map: { type: 't', value: texture },
+          color: { type: 'c', value: new THREE.Color(color) }
+        };
+        const material = new THREE.ShaderMaterial({
+          uniforms: c,
+          vertexShader:
+            'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nvoid main() {\r\n  vUv = uv;\r\n  gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\r\n}\r\n',
+          fragmentShader:
+            'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nuniform sampler2D map;\r\nuniform vec3 color;\r\nvoid main() {\r\n  gl_FragColor = texture2D(map, vUv);\r\n  gl_FragColor.rgb *= color;\r\n}\r\n',
+          side: THREE.BackSide,
+          transparent: false
+        });
+        const skyBox = new THREE.Mesh(geometry, material);
+        // skyBox.rotateX(Math.PI / 2);
+        skyBox.scale.set(radius, radius, radius);
+        resolve(skyBox);
+      });
     });
-    const skyBox = new THREE.Mesh(geometry, material);
-    // skyBox.rotateX(Math.PI / 2);
-    skyBox.scale.set(radius, radius, radius);
-    return skyBox;
+  }
+
+  /**
+   * @description 更新球形天空盒
+   * @param {THREE.Scene} scene - 场景
+   * @param {object} param1 - 参数
+   * @param {number} param1.radius - 半径
+   * @param {string} param1.texture - 纹理
+   * @param {Array} param1.position - 数组
+   * @param {string} param1.name -  名称
+   */
+  static updateSphereSkybox(scene, { radius, texture, position, name }) {
+    const skyBox = scene.getObjectByName(name);
+    if (skyBox) {
+      skyBox.geometry = new THREE.SphereBufferGeometry(radius, 64, 64, 0, 2 * Math.PI, 0, Math.PI);
+      const l = new THREE.TextureLoader().load(texture);
+      l.wrapS = THREE.RepeatWrapping;
+      l.wrapT = THREE.RepeatWrapping;
+      skyBox.material.uniforms.map.value = l;
+      skyBox.position.set(...position);
+    }
   }
 }
 

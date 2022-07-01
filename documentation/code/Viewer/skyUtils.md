@@ -53,31 +53,35 @@ title: skyUtils
 
 <a name="SkyUtils.createSphereSkyBox"></a>
 
-### SkyUtils.createSphereSkyBox(radius, map, startPolarAngle, polarAngle, color) ⇒ <code>THREE.Mesh</code>
+### SkyUtils.createSphereSkyBox(radius, map, color) ⇒ <code>THREE.Mesh</code>
 
 球形贴图天空
 
 **Kind**: static method of [<code>SkyUtils</code>](#SkyUtils)  
 **Returns**: <code>THREE.Mesh</code> - sky
 
-| Param           | Type                | Description |
-| --------------- | ------------------- | ----------- |
-| radius          | <code>number</code> | 半径        |
-| map             | <code>string</code> | 贴图路径    |
-| startPolarAngle | <code>\*</code>     |             |
-| polarAngle      | <code>\*</code>     |             |
-| color           | <code>\*</code>     | -天空盒颜色 |
+| Param  | Type                | Description |
+| ------ | ------------------- | ----------- |
+| radius | <code>number</code> | 半径        |
+| map    | <code>string</code> | 贴图路径    |
+| color  | <code>\*</code>     | 天空盒颜色  |
 
-### SkyUtils.skySelect(viewer, type)
+<a name="SkyUtils.updateSphereSkybox"></a>
 
-天空切换
+### SkyUtils.updateSphereSkybox(scene, param1)
+
+更新球形天空盒
 
 **Kind**: static method of [<code>SkyUtils</code>](#SkyUtils)
 
-| Param  | Type                | Description                                            |
-| ------ | ------------------- | ------------------------------------------------------ |
-| viewer | <code>Viewer</code> | 场景                                                   |
-| type   | <code>Type</code>   | 天空类型 blueSky，daySky，moringSky，duskSky，rainySky |
+| Param           | Type                     | Description |
+| --------------- | ------------------------ | ----------- |
+| scene           | <code>THREE.Scene</code> | 场景        |
+| param1          | <code>object</code>      | 参数        |
+| param1.radius   | <code>number</code>      | 半径        |
+| param1.texture  | <code>string</code>      | 纹理        |
+| param1.position | <code>Array</code>       | 数组        |
+| param1.name     | <code>string</code>      | 名称        |
 
 ## **运行示例**
 
@@ -148,8 +152,8 @@ title: skyUtils
 
       // 场景灯光
       //viewer.ambientLight.visible = false; // 隐藏基础灯光
-      const hemiLight = new ftthree.HemisphereLight(0xffffff, 0xffffff);
-      viewer.scene.add(hemiLight);
+      // const hemiLight = new ftthree.HemisphereLight(0xffffff, 0xffffff);
+      // viewer.scene.add(hemiLight);
 
       const spotLight = new ftthree.SpotLight(0xffffff);
       spotLight.angle = Math.PI / 16;
@@ -222,13 +226,12 @@ title: skyUtils
             case '球形天空':
               const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
                 1000,
-                '../assets/skybox/night.jpg',
-                0,
-                Math.PI,
+                '../assets/skybox/4.jpg',
                 '#ffffff'
-              );
-              skySphereBox.name = 'skybox';
-              viewer.scene.add(skySphereBox);
+              ).then(skySphereBox => {
+                skySphereBox.name = 'skybox';
+                viewer.scene.add(skySphereBox);
+              });
               break;
             case '黄昏2':
               addSkybox('../assets/skybox/afternoon/');

@@ -133,12 +133,11 @@
             const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
               1000,
               '../assets/skybox/4.jpg',
-              0,
-              Math.PI,
               '#ffffff'
-            );
-            skySphereBox.name = 'skybox';
-            viewer.scene.add(skySphereBox);
+            ).then((skySphereBox) => {
+              skySphereBox.name = 'skybox';
+              viewer.scene.add(skySphereBox);
+            });
             break;
           case '黄昏2':
             addSkybox('../assets/skybox/afternoon/');
