@@ -26,7 +26,12 @@ class ModelConvert {
       const info = list[i];
       glbLayer.addGltfModel(info.modelPath, info.name, null, model => {
         this.viewer.scene.add(model);
-        const shaderMaterial = this.getShaderMaterial(info.dayTexture, info.nightTexture);
+        const shaderMaterial = this.getShaderMaterial(
+          info.dayTexture,
+          info.nightTexture,
+          info.repeatX,
+          info.repeatY
+        );
         this.shaderMaterialList.push(shaderMaterial.shader);
         model.traverse(e => {
           if (e.material) {
@@ -50,12 +55,26 @@ class ModelConvert {
    * @description 初始化模型的两套日夜材质
    * @param {Array} texture1 -  纹理数组1
    * @param {Array} texture2 -  纹理数组2
+   * @param {number}repeatX -  X重复次数
+   * @param {number}repeatY - Y重复次数
    */
-  getShaderMaterial(texture1, texture2) {
+  getShaderMaterial(texture1, texture2, repeatX, repeatY) {
     // eslint-disable-next-line no-param-reassign
-    texture1.flipY = false;
+    // texture1.flipY = false;
     // eslint-disable-next-line no-param-reassign
-    texture2.flipY = false;
+    // texture2.flipY = false;
+    if (repeatX && repeatY) {
+      // eslint-disable-next-line no-param-reassign
+      texture1.wrapS = THREE.RepeatWrapping;
+      // eslint-disable-next-line no-param-reassign
+      texture1.wrapT = THREE.RepeatWrapping;
+      // eslint-disable-next-line no-param-reassign
+      texture2.wrapS = THREE.RepeatWrapping;
+      // eslint-disable-next-line no-param-reassign
+      texture2.wrapT = THREE.RepeatWrapping;
+      texture1.repeat.set(repeatX, repeatY);
+      texture2.repeat.set(repeatX, repeatY);
+    }
     const shader = {
       uniforms: {
         texture1: {

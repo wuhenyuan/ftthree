@@ -2,12 +2,12 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-06-21 20:23:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-30 14:30:17
+ * @LastEditTime: 2022-07-04 11:28:03
  * @FilePath: \ftthree\src\dayNightConvert\dayNightConvert.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import CubeSkyBox from './cubeSkyBox';
-// import ModelConvert from './modelConvert';
+import ModelConvert from './modelConvert';
 
 /**
  * @description  多种场景风格之间互相平滑转换
@@ -18,7 +18,7 @@ class DayNightConvert {
   constructor(viewer, opts) {
     this.viewer = viewer;
     this.skybox = new CubeSkyBox(viewer, opts);
-    // this.modelConvert = new ModelConvert(viewer, opts);
+    this.modelConvert = new ModelConvert(viewer, opts);
   }
 
   /**
@@ -38,7 +38,7 @@ class DayNightConvert {
         },
         update(object) {
           that.skybox.time.value = object.x;
-          // that.modelConvert.time.value = object.x;
+          that.modelConvert.time.value = object.x;
         },
         duration: time,
         done() {

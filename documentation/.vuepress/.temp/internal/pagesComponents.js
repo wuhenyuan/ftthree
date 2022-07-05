@@ -21,12 +21,12 @@ export const pagesComponents = {
   "v-af52d4e0": defineAsyncComponent(() => import(/* webpackChunkName: "v-af52d4e0" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/tile3dLayer.html.vue")),
   // path: /code/LoadService/__index__%20.html
   "v-1608f682": defineAsyncComponent(() => import(/* webpackChunkName: "v-1608f682" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/__index__ .html.vue")),
-  // path: /code/MapUtils/__index__.html
-  "v-456c2d98": defineAsyncComponent(() => import(/* webpackChunkName: "v-456c2d98" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/MapUtils/__index__.html.vue")),
   // path: /code/Popup/popup.html
   "v-4eebfb99": defineAsyncComponent(() => import(/* webpackChunkName: "v-4eebfb99" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Popup/popup.html.vue")),
   // path: /code/Popup/__index__.html
   "v-039d649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-039d649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Popup/__index__.html.vue")),
+  // path: /code/MapUtils/__index__.html
+  "v-456c2d98": defineAsyncComponent(() => import(/* webpackChunkName: "v-456c2d98" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/MapUtils/__index__.html.vue")),
   // path: /code/Postprocessing/bloom.html
   "v-0775b7ee": defineAsyncComponent(() => import(/* webpackChunkName: "v-0775b7ee" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Postprocessing/bloom.html.vue")),
   // path: /code/Postprocessing/composer.html
@@ -137,17 +137,4 @@ export const pagesComponents = {
   "v-b4eca666": defineAsyncComponent(() => import(/* webpackChunkName: "v-b4eca666" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-  // path: /newCode/LoadService/tile3dLayer.html
-  "v-7ec6ba22": defineAsyncComponent(() => import(/* webpackChunkName: "v-7ec6ba22" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/tile3dLayer.html.vue")),
-}
-h: /newCode/LoadService/tile3dLayer.html
-  "v-7ec6ba22": defineAsyncComponent(() => import(/* webpackChunkName: "v-7ec6ba22" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/tile3dLayer.html.vue")),
-}
-// path: /newCode/LoadService/threejs-3d-tiles/tile-parsers.html
-  "v-00e490df": defineAsyncComponent(() => import(/* webpackChunkName: "v-00e490df" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
-}
--tiles/tile-parsers.html
-  "v-00e490df": defineAsyncComponent(() => import(/* webpackChunkName: "v-00e490df" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
-  // path: /newCode/LoadService/threejs-3d-tiles/tile-header.html
-  "v-db21111c": defineAsyncComponent(() => import(/* webpackChunkName: "v-db21111c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/threejs-3d-tiles/tile-header.html.vue")),
 }

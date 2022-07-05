@@ -209,13 +209,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/MapUtils/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "popup",
     "headers": [],
     "path": "/code/Popup/popup.html",
@@ -226,6 +219,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Popup/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/MapUtils/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -972,14 +972,14 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "SkyUtils.createSphereSkyBox(radius, map, startPolarAngle, polarAngle, color) ⇒ THREE.Mesh",
-            "slug": "skyutils-createsphereskybox-radius-map-startpolarangle-polarangle-color-⇒-three-mesh",
+            "title": "SkyUtils.createSphereSkyBox(radius, map, color) ⇒ THREE.Mesh",
+            "slug": "skyutils-createsphereskybox-radius-map-color-⇒-three-mesh",
             "children": []
           },
           {
             "level": 3,
-            "title": "SkyUtils.skySelect(viewer, type)",
-            "slug": "skyutils-skyselect-viewer-type",
+            "title": "SkyUtils.updateSphereSkybox(scene, param1)",
+            "slug": "skyutils-updatesphereskybox-scene-param1",
             "children": []
           }
         ]
