@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 15:38:45
+ * @LastEditTime: 2022-07-06 17:02:14
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -58,14 +58,15 @@
 
 ## 效果类
 
-| 序号 |                     内容                     |       说明       |
-| ---- | :------------------------------------------: | :--------------: |
-| 1    |  [Reflector](./Postprocessing/reflector.md)  |     环境反射     |
-| 2    |    [Outline](./Postprocessing/outLine.md)    | 轮廓高亮效果设置 |
-| 3    |      [Bloom](./Postprocessing/bloom.md)      |     泛光设置     |
-| 4    |        [Sao](./Postprocessing/sao.md)        |     sao 设置     |
-| 5    |       [Ssao](./Postprocessing/ssao.md)       |  环境光遮蔽设置  |
-| 6    | [FocusPass](./Postprocessing/focusShader.md) |     景深模糊     |
+| 序号 |                       内容                       |       说明       |
+| ---- | :----------------------------------------------: | :--------------: |
+| 1    |    [Reflector](./Postprocessing/reflector.md)    |     环境反射     |
+| 2    |      [Outline](./Postprocessing/outLine.md)      | 轮廓高亮效果设置 |
+| 3    |        [Bloom](./Postprocessing/bloom.md)        |     泛光设置     |
+| 4    |          [Sao](./Postprocessing/sao.md)          |     sao 设置     |
+| 5    |         [Ssao](./Postprocessing/ssao.md)         |  环境光遮蔽设置  |
+| 6    |   [FocusPass](./Postprocessing/focusShader.md)   |     景深模糊     |
+| 6    | [groundMirror](./Postprocessing/groundMirror.md) |     镜面反射     |
 
 ## 天气变化
 

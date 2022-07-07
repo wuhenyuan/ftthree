@@ -30,7 +30,8 @@ class ModelConvert {
           info.dayTexture,
           info.nightTexture,
           info.repeatX,
-          info.repeatY
+          info.repeatY,
+          info.isFlip
         );
         this.shaderMaterialList.push(shaderMaterial.shader);
         model.traverse(e => {
@@ -55,14 +56,17 @@ class ModelConvert {
    * @description 初始化模型的两套日夜材质
    * @param {Array} texture1 -  纹理数组1
    * @param {Array} texture2 -  纹理数组2
-   * @param {number}repeatX -  X重复次数
-   * @param {number}repeatY - Y重复次数
+   * @param {number} repeatX -  X重复次数
+   * @param {number} repeatY - Y重复次数
+   * @param {boolean}isFlip - 纹理是否翻转
    */
-  getShaderMaterial(texture1, texture2, repeatX, repeatY) {
-    // eslint-disable-next-line no-param-reassign
-    // texture1.flipY = false;
-    // eslint-disable-next-line no-param-reassign
-    // texture2.flipY = false;
+  getShaderMaterial(texture1, texture2, repeatX, repeatY, isFlip) {
+    if (!isFlip) {
+      // eslint-disable-next-line no-param-reassign
+      texture1.flipY = false;
+      // eslint-disable-next-line no-param-reassign
+      texture2.flipY = false;
+    }
     if (repeatX && repeatY) {
       // eslint-disable-next-line no-param-reassign
       texture1.wrapS = THREE.RepeatWrapping;
