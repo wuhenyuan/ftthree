@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-05 11:56:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-05 17:39:32
+ * @LastEditTime: 2022-07-08 18:48:46
  * @FilePath: \ftthree\src\Postprocessing\perspectiveMode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -11,11 +11,11 @@ import * as THREE from 'three';
 class PerspectiveMode {
   /**
    * @description 透视模式，用于模型显现和隐藏的动画效果、包括透明变化、生长变化。
-   * @param {object} sceneOBj -  场景对象
+   * @param {object} sceneObj -  场景对象
    */
-  constructor(sceneOBj) {
-    Object.assign(this, sceneOBj);
-    this.savedMaterial = null;
+  constructor(sceneObj) {
+    Object.assign(this, sceneObj);
+    this.savedMaterial = {};
     this.option = null;
   }
 
@@ -27,9 +27,10 @@ class PerspectiveMode {
    * @param {Function} callback - 回调函数
    * @param {*} scaleMesh - 比例模型
    * @param {boolean} display - 显示（恢复原有材质）还是隐藏（进入透视模式）
-   * @param {number} time - 动画持续时间
+   * @param {number} time1 - 动画压平的时间
+   * @param {number} time2 - 模型抬升的时间
    */
-  switchMaterial(meshs, hidemesh, material, callback, scaleMesh = null, display, time) {
+  switchMaterial(meshs, hidemesh, material, callback, scaleMesh = null, display, time1, time2) {
     const updateScale = obj => {
       meshs.forEach(model => {
         const curmodel = model;
@@ -41,7 +42,6 @@ class PerspectiveMode {
     };
     if (this.option === null) {
       this.renderer.localClippingEnabled = true;
-      this.savedMaterial = {};
       this.option = {
         meshs,
         hidemesh,
@@ -49,14 +49,30 @@ class PerspectiveMode {
       };
     }
 
+    const that = this;
+
+    const changeMaterial = (mesh, curmaterial, show) => {
+      const curMesh = mesh;
+      if (!show) {
+        const meshmaterial = material[mesh.name] ? material[mesh.name] : curmaterial;
+        that.savedMaterial[mesh.uuid] = mesh.material.clone();
+        curMesh.material = meshmaterial;
+        curMesh.material.needsUpdate = true;
+        curMesh.renderOrder = 20;
+      } else {
+        curMesh.material = this.savedMaterial[mesh.uuid];
+        curMesh.material.needsUpdate = true;
+      }
+    };
+
     this.viewer.createTween({
       startObject: { x: 1 },
       endObject: { x: 0 },
       update(obj) {
         updateScale(obj);
       },
-      duration: time,
-      complete() {
+      duration: time1,
+      done() {
         meshs.forEach(model => {
           const curmodel = model;
           curmodel.visible = true;
@@ -69,22 +85,15 @@ class PerspectiveMode {
             }
             model.traverse(mesh => {
               if (mesh instanceof THREE.Mesh) {
-                const meshmaterial = material[mesh.name] ? material[mesh.name] : curmaterial;
                 const curMesh = mesh;
-                this.savedMaterial[mesh.uuid] = mesh.material.clone();
-                curMesh.material = meshmaterial;
-                curMesh.material.needsUpdate = true;
-                curMesh.renderOrder = 20;
+                changeMaterial(curMesh, curmaterial, display);
                 if (hidemesh.indexOf(curMesh.name) !== -1) {
                   curMesh.visible = !!display;
                 }
               }
             });
           } else if (model instanceof THREE.Mesh) {
-            this.savedMaterial[curmodel.uuid] = curmodel.material.clone();
-            curmodel.material = curmaterial;
-            curmodel.material.needsUpdate = true;
-            curmodel.renderOrder = 20;
+            changeMaterial(model, curmaterial, display);
             if (hidemesh.indexOf(model.name) !== -1) {
               curmodel.visible = !!display;
             }
@@ -93,16 +102,16 @@ class PerspectiveMode {
       }
     });
     this.viewer.createTween({
-      startObject: { x: 1 },
-      endObject: { x: 0 },
+      startObject: { x: 0 },
+      endObject: { x: 1 },
       update(obj) {
         updateScale(obj);
       },
-      duration: time,
+      duration: time2,
       onComplete() {
         if (callback && typeof callback === 'function') {
           callback();
-          if (display) this.option = null; // 如果恢复则置空参数
+          if (!display) this.option = null; // 如果恢复则置空参数
         }
       }
     });

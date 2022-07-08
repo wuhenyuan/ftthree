@@ -41,13 +41,6 @@ title: groundMirror
 ::: details 代码示例
 
 ```html
-<!--
- * @Description:
- * @Autor: zwr
- * @Date: 2021-09-15 16:09:45
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-06 16:55:46
--->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -114,20 +107,6 @@ title: groundMirror
       viewer.scene.background = new ftthree.Color(0x443333);
 
       viewer.ambientLight.visible = false; // 隐藏基础灯光
-      // viewer.scene.fog = new ftthree.Fog(0x443333, 300, 10000);
-
-      // ground
-      const plane = new ftthree.Mesh(
-        new ftthree.PlaneGeometry(6000, 6000),
-        new ftthree.MeshPhongMaterial({
-          color: 0x999999,
-          specular: 0x101010
-        })
-      );
-      window.plane = plane;
-      plane.rotation.x = -Math.PI / 2;
-      plane.position.y = -1;
-      // viewer.scene.add(plane);
 
       // 场景灯光
       const hemiLight = new ftthree.HemisphereLight(0xffffff, 0xffffff);
@@ -140,9 +119,6 @@ title: groundMirror
       viewer.scene.add(spotLight);
 
       let geometry, material, mesh;
-      let selects = [];
-
-      // 需要反射的物体
       geometry = new ftthree.BoxGeometry(500, 500, 500);
       material = new ftthree.MeshStandardMaterial({
         color: 'green'
@@ -159,7 +135,6 @@ title: groundMirror
       mesh = new ftthree.Mesh(geometry, material);
       mesh.position.set(-600, 300, 100);
       viewer.scene.add(mesh);
-      // selects.push(mesh);
 
       geometry = new ftthree.ConeGeometry(250, 500, 640);
       material = new ftthree.MeshStandardMaterial({
@@ -168,7 +143,6 @@ title: groundMirror
       mesh = new ftthree.Mesh(geometry, material);
       mesh.position.set(800, 280, 300);
       viewer.scene.add(mesh);
-      selects.push(mesh);
 
       const mirror = ftthree.GroundMirror('mirror', [20000, 20000], [0, 0, 0]);
       viewer.scene.add(mirror);

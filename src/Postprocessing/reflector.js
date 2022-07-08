@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 11:37:38
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-06 17:17:41
+ * @LastEditTime: 2022-07-07 17:24:00
  * @FilePath: \ftthree\src\Viewer\reflector.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -58,8 +58,8 @@ function GroundMirror(name, boundary, position) {
     opacity: 1
   });
   mirror.material.transparent = true;
-  mirror.material.polygonOffset = true;
-  mirror.material.polygonOffsetFactor = -3;
+  // mirror.material.polygonOffset = true;
+  // mirror.material.polygonOffsetFactor = -3;
   mirror.position.set(...position);
   mirror.rotateX(-Math.PI / 2);
   mirror.name = name;

@@ -66,8 +66,9 @@ class Viewer {
      */
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
-      alpha: true,
-      preserveDrawingBuffer: true
+      alpha: true
+      // preserveDrawingBuffer: true,
+      // logarithmicDepthBuffer: true
     });
     // this.renderer.setClearColor(new THREE.Color("#000000"));
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-07 10:42:07
+ * @LastEditTime: 2022-07-08 18:49:45
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -50,12 +50,14 @@
     viewer.cameraControl.controls.target.set(0, 100, 0);
     const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
       1000,
-      '../assets/skybox/4.jpg',
+      '../assets/skybox/night.jpg',
       '#ffffff'
     ).then((skySphereBox) => {
       skySphereBox.name = 'skybox';
       viewer.scene.add(skySphereBox);
     });
+
+    const list = []; //需要切换的模型数组
     const glbLayer = new ftthree.GlbLayer();
     glbLayer.addGltfModel(
       'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
@@ -63,15 +65,47 @@
       null,
       (model, animation) => {
         viewer.scene.add(model);
+        list.push(model);
       }
     );
+    const perspectiveMode = new ftthree.PerspectiveMode({
+      viewer,
+      scene: viewer.scene,
+      camera: viewer.camera,
+      renderer: viewer.renderer,
+      canvas: viewer.canvas
+    });
+
+    // 材质
+    const material = new ftthree.MeshLambertMaterial({
+      opacity: 0.1,
+      transparent: true,
+      color: 0x009dff,
+      depthWrite: false,
+      side: ftthree.DoubleSide
+    });
+    const plmaterial = new ftthree.MeshLambertMaterial({
+      opacity: 0.1,
+      transparent: true,
+      color: 0x024fa4,
+      depthWrite: false,
+      side: ftthree.DoubleSide
+    });
 
     const gui = new dat.GUI();
     const params = {
       '实景模式': true
     };
     gui.add(params, '实景模式').onChange((value) => {
-        
+      perspectiveMode.switchMaterial(list, [], {
+          default: material,
+          peilou: plmaterial
+        },
+        () => {
+          console.log('切换成功');
+        }, null, value, 300, 300
+      );
+
     });
 
   </script>
