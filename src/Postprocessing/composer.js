@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-30 11:23:00
+ * @LastEditTime: 2022-07-12 11:20:55
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -20,6 +20,7 @@ import { ReflectorForSSRPass } from 'three/examples/jsm/objects/ReflectorForSSRP
 import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
 import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass';
 import { FocusShader } from 'three/examples/jsm/shaders/FocusShader';
+import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
 import { createBloomPass } from './unrealBloom';
 
 /**
@@ -38,6 +39,7 @@ import { createBloomPass } from './unrealBloom';
  * @param {number} opts.ssrThickness - 环境反射强度
  * @param {boolean} opts.ssrEnabled - 是否开启环境反射
  * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
+ * @param {boolean} opts.smaaEnabled - 是否开启smaa抗锯齿
  */
 class Composer {
   constructor(sceneObj, opts) {
@@ -64,21 +66,6 @@ class Composer {
   //  * @description 是否开启smaa抗锯齿
   //  * @param {boolean} enable
   //  */
-  // enableSmaaPass(enable) {
-  //   if (enable && !this.effectFxaaPass) {
-  //     const pixelRatio = this.renderer.getPixelRatio();
-  //     const smaaPass = new SMAAPass(
-  //       this.canvas.clientWidth * pixelRatio,
-  //       this.canvas.clientHeight * pixelRatio
-  //     );
-  //     smaaPass.renderToScreen = true;
-  //     this.composer.addPass(smaaPass);
-  //     this.effectSmaaPass = smaaPass;
-  //   }
-  //   if (this.effectSmaaPass) {
-  //     this.effectSmaaPass.enabled = enable;
-  //   }
-  // }
 
   /**
    * @description 是否开启颜色校正
@@ -279,6 +266,24 @@ class Composer {
   }
 
   /**
+   * @description 是否开启smaa抗锯齿
+   * @param {boolean} enable
+   */
+  enableSmaaPass(enable) {
+    if (enable && !this.smaaPass) {
+      const pass = new SMAAPass(
+        this.canvas.innerWidth * this.renderer.getPixelRatio(),
+        this.canvas.innerHeight * this.renderer.getPixelRatio()
+      );
+      this.composer.addPass(pass);
+      this.smaaPass = pass;
+    }
+    if (this.smaaPass) {
+      this.smaaPass.enabled = enable;
+    }
+  }
+
+  /**
    * @description 设置后处理参数
    * @param {object} opts -  后处理参数
    * @param {boolean} opts.outlineEnabled -  是否泛光
@@ -292,7 +297,8 @@ class Composer {
    * @param {number} opts.ssrDistance - 环境反射距离
    * @param {number} opts.ssrThickness - 环境反射强度
    * @param {boolean} opts.ssrEnabled - 是否开启环境反射
-   * @param {boolean} opts.gammaEnabled -  -是否开启颜色校正
+   * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
+   * @param {boolean} opts.smaaEnabled -  是否开启smaa抗锯齿
    */
   setPostProcessing(opts) {
     const {
@@ -308,7 +314,8 @@ class Composer {
       ssrThickness,
       ssrEnabled, // 是否开启环境反射
       gammaEnabled,
-      enabled
+      enabled,
+      smaaEnabled
     } = opts;
     this.composerEnabled = enabled || false;
     if (this.composerEnabled) {
@@ -319,6 +326,7 @@ class Composer {
       this.enableSsaoPass(ssaoEnabled);
       this.enableOutlinePass(outlineEnabled);
       this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength });
+      this.enableSmaaPass(smaaEnabled);
       this.enableSsrPass(ssrEnabled);
       this.enableFocusPass(dofEnabled);
       if (ssrEnabled) {

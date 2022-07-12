@@ -21,6 +21,7 @@ title: composer
   - [.enableFxaaPass(enable)](#Composer+enableFxaaPass)
   - [.enableSsaoPass(enable)](#Composer+enableSsaoPass)
   - [.enableFocusPass(enable)](#Composer+enableFocusPass)
+  - [.enableSmaaPass(enable)](#Composer+enableSmaaPass)
   - [.setPostProcessing(opts)](#Composer+setPostProcessing)
 
 <a name="new_Composer_new"></a>
@@ -29,22 +30,23 @@ title: composer
 
 后期处理类
 
-| Param                   | Type                 | Description       |
-| ----------------------- | -------------------- | ----------------- |
-| sceneObj                | <code>object</code>  | 场景对象          |
-| opts                    | <code>object</code>  | 后处理参数        |
-| opts.outlineEnabled     | <code>boolean</code> | 是否泛光          |
-| opts.bloomRadius        | <code>number</code>  | 泛光半径          |
-| opts.bloomStrength      | <code>number</code>  | 泛光强度          |
-| opts.dofEnabled         | <code>boolean</code> | 是否开启景深      |
-| opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光      |
-| opts.saoEnabled         | <code>boolean</code> | 是否开 sao        |
-| opts.fxaaEnabled        | <code>boolean</code> | 是否开启抗锯齿    |
-| opts.ssaoEnabled        | <code>boolean</code> | 环境光遮蔽        |
-| opts.ssrDistance        | <code>number</code>  | 环境反射距离      |
-| opts.ssrThickness       | <code>number</code>  | 环境反射强度      |
-| opts.ssrEnabled         | <code>boolean</code> | 是否开启环境反射  |
-| opts.gammaEnabled       | <code>boolean</code> | -是否开启颜色校正 |
+| Param                   | Type                 | Description          |
+| ----------------------- | -------------------- | -------------------- |
+| sceneObj                | <code>object</code>  | 场景对象             |
+| opts                    | <code>object</code>  | 后处理参数           |
+| opts.outlineEnabled     | <code>boolean</code> | 是否泛光             |
+| opts.bloomRadius        | <code>number</code>  | 泛光半径             |
+| opts.bloomStrength      | <code>number</code>  | 泛光强度             |
+| opts.dofEnabled         | <code>boolean</code> | 是否开启景深         |
+| opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光         |
+| opts.saoEnabled         | <code>boolean</code> | 是否开 sao           |
+| opts.fxaaEnabled        | <code>boolean</code> | 是否开启抗锯齿       |
+| opts.ssaoEnabled        | <code>boolean</code> | 环境光遮蔽           |
+| opts.ssrDistance        | <code>number</code>  | 环境反射距离         |
+| opts.ssrThickness       | <code>number</code>  | 环境反射强度         |
+| opts.ssrEnabled         | <code>boolean</code> | 是否开启环境反射     |
+| opts.gammaEnabled       | <code>boolean</code> | 是否开启颜色校正     |
+| opts.smaaEnabled        | <code>boolean</code> | 是否开启 smaa 抗锯齿 |
 
 <a name="Composer+enableComposer"></a>
 
@@ -157,6 +159,18 @@ sao 开关
 | ------ | -------------------- | ----------- |
 | enable | <code>boolean</code> | 是否开启    |
 
+<a name="Composer+enableSmaaPass"></a>
+
+### composer.enableSmaaPass(enable)
+
+是否开启 smaa 抗锯齿
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param  | Type                 |
+| ------ | -------------------- |
+| enable | <code>boolean</code> |
+
 <a name="Composer+setPostProcessing"></a>
 
 ### composer.setPostProcessing(opts)
@@ -165,18 +179,19 @@ sao 开关
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param                   | Type                 | Description       |
-| ----------------------- | -------------------- | ----------------- |
-| opts                    | <code>object</code>  | 后处理参数        |
-| opts.outlineEnabled     | <code>boolean</code> | 是否泛光          |
-| opts.bloomRadius        | <code>number</code>  | 泛光半径          |
-| opts.bloomStrength      | <code>number</code>  | 泛光强度          |
-| opts.dofEnabled         | <code>boolean</code> | 是否开启景深      |
-| opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光      |
-| opts.saoEnabled         | <code>boolean</code> | 是否开 sao        |
-| opts.fxaaEnabled        | <code>boolean</code> | 是否开启抗锯齿    |
-| opts.ssaoEnabled        | <code>boolean</code> | 环境光遮蔽        |
-| opts.ssrDistance        | <code>number</code>  | 环境反射距离      |
-| opts.ssrThickness       | <code>number</code>  | 环境反射强度      |
-| opts.ssrEnabled         | <code>boolean</code> | 是否开启环境反射  |
-| opts.gammaEnabled       | <code>boolean</code> | -是否开启颜色校正 |
+| Param                   | Type                 | Description          |
+| ----------------------- | -------------------- | -------------------- |
+| opts                    | <code>object</code>  | 后处理参数           |
+| opts.outlineEnabled     | <code>boolean</code> | 是否泛光             |
+| opts.bloomRadius        | <code>number</code>  | 泛光半径             |
+| opts.bloomStrength      | <code>number</code>  | 泛光强度             |
+| opts.dofEnabled         | <code>boolean</code> | 是否开启景深         |
+| opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光         |
+| opts.saoEnabled         | <code>boolean</code> | 是否开 sao           |
+| opts.fxaaEnabled        | <code>boolean</code> | 是否开启抗锯齿       |
+| opts.ssaoEnabled        | <code>boolean</code> | 环境光遮蔽           |
+| opts.ssrDistance        | <code>number</code>  | 环境反射距离         |
+| opts.ssrThickness       | <code>number</code>  | 环境反射强度         |
+| opts.ssrEnabled         | <code>boolean</code> | 是否开启环境反射     |
+| opts.gammaEnabled       | <code>boolean</code> | 是否开启颜色校正     |
+| opts.smaaEnabled        | <code>boolean</code> | 是否开启 smaa 抗锯齿 |
