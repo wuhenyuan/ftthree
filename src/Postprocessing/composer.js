@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-12 11:20:55
+ * @LastEditTime: 2022-07-12 16:42:00
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -72,7 +72,7 @@ class Composer {
    * @param {*} enable
    */
   enableGammaCorrect(enable) {
-    if (enable && !this.gammaPass) {
+    if (enable && !this.gammaPass && this.composer) {
       const pass = new ShaderPass(GammaCorrectionShader);
       this.composer.addPass(pass);
       this.gammaPass = pass;
@@ -87,7 +87,7 @@ class Composer {
    * @param {boolean}enable
    */
   enableSaoPass(enable) {
-    if (enable && !this.saoPass) {
+    if (enable && !this.saoPass && this.composer) {
       const pass = new SAOPass(
         this.scene,
         this.camera,
@@ -119,7 +119,7 @@ class Composer {
    * @param  {boolean}enable
    */
   enableOutlinePass(enable) {
-    if (enable && !this.outlinePass) {
+    if (enable && !this.outlinePass && this.composer) {
       const pass = new OutlinePass(
         new THREE.Vector2(this.canvas.clientWidth, this.canvas.clientHeight),
         this.scene,
@@ -144,7 +144,7 @@ class Composer {
    * @param {boolean}enable -是否开启环境反射
    */
   enableSsrPass(enable) {
-    if (enable && !this.ssrPass) {
+    if (enable && !this.ssrPass && this.composer) {
       const geometry = new THREE.PlaneGeometry(6000, 6000);
       this.groundReflector = new ReflectorForSSRPass(geometry, {
         clipBias: 0.0003,
@@ -187,7 +187,7 @@ class Composer {
    * @param {number} param.bloomStrength - 泛光强度
    */
   enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength }) {
-    if (unrealBloomEnabled && !this.unrealBloomPass) {
+    if (unrealBloomEnabled && !this.unrealBloomPass && this.composer) {
       const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this.sceneObj, {
         bloomRadius,
         bloomStrength
@@ -208,7 +208,7 @@ class Composer {
    * @param {boolean}enable -是否开启
    */
   enableFxaaPass(enable) {
-    if (enable && !this.effectFxaaPass) {
+    if (enable && !this.effectFxaaPass && this.composer) {
       const pass = new ShaderPass(FXAAShader);
       // eslint-disable-next-line
       pass.uniforms['resolution'].value.set(
@@ -230,7 +230,7 @@ class Composer {
    * @param {boolean}enable - 是否开启
    */
   enableSsaoPass(enable) {
-    if (enable && !this.ssaoPass) {
+    if (enable && !this.ssaoPass && this.composer) {
       const ssaoPass = new SSAOPass(
         this.scene,
         this.camera,
@@ -253,7 +253,7 @@ class Composer {
    * @param {boolean} enable -是否开启
    */
   enableFocusPass(enable) {
-    if (enable && !this.focusPass) {
+    if (enable && !this.focusPass && this.composer) {
       const pass = new ShaderPass(FocusShader);
       pass.uniforms.screenWidth.value = this.canvas.clientWidth * window.devicePixelRatio;
       pass.uniforms.screenHeight.value = this.canvas.clientHeight * window.devicePixelRatio;
@@ -270,7 +270,7 @@ class Composer {
    * @param {boolean} enable
    */
   enableSmaaPass(enable) {
-    if (enable && !this.smaaPass) {
+    if (enable && !this.smaaPass && this.composer) {
       const pass = new SMAAPass(
         this.canvas.innerWidth * this.renderer.getPixelRatio(),
         this.canvas.innerHeight * this.renderer.getPixelRatio()
@@ -318,24 +318,21 @@ class Composer {
       smaaEnabled
     } = opts;
     this.composerEnabled = enabled || false;
-    if (this.composerEnabled) {
-      this.enableComposer(true);
-      // this.enableSmaaPass(smaaEnabled);
-      this.enableFxaaPass(fxaaEnabled);
-      this.enableSaoPass(saoEnabled);
-      this.enableSsaoPass(ssaoEnabled);
-      this.enableOutlinePass(outlineEnabled);
-      this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength });
-      this.enableSmaaPass(smaaEnabled);
-      this.enableSsrPass(ssrEnabled);
-      this.enableFocusPass(dofEnabled);
-      if (ssrEnabled) {
-        this.ssrPass.thickness = ssrThickness;
-        this.ssrPass.maxDistance = ssrDistance;
-        this.groundReflector.maxDistance = ssrDistance;
-      }
-      this.enableGammaCorrect(gammaEnabled);
+    this.enableComposer(this.composerEnabled);
+    this.enableFxaaPass(fxaaEnabled);
+    this.enableSaoPass(saoEnabled);
+    this.enableSsaoPass(ssaoEnabled);
+    this.enableOutlinePass(outlineEnabled);
+    this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength });
+    this.enableSmaaPass(smaaEnabled);
+    this.enableSsrPass(ssrEnabled);
+    this.enableFocusPass(dofEnabled);
+    if (ssrEnabled) {
+      this.ssrPass.thickness = ssrThickness;
+      this.ssrPass.maxDistance = ssrDistance;
+      this.groundReflector.maxDistance = ssrDistance;
     }
+    this.enableGammaCorrect(gammaEnabled);
   }
 }
 

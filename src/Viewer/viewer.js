@@ -118,11 +118,11 @@ class Viewer {
      */
     this.composer = new Composer(sceneObj, effect);
 
-    /**
-     * @description 是否开启后处理
-     * @type {Composer}
-     */
-    this.composerEnabled = this.composer.composerEnabled;
+    // /**
+    //  * @description 是否开启后处理
+    //  * @type {Composer}
+    //  */
+    // this.composerEnabled = this.composer.composerEnabled;
 
     this.materials = {};
     this.finalcomposer = this.composer.composer;
@@ -162,7 +162,7 @@ class Viewer {
       this.cameraControl.update();
       TWEEN.update();
       this.animationManager.excute();
-      if (!this.composerEnabled) {
+      if (!this.composer.composerEnabled) {
         this.renderer.render(this.scene, this.camera);
       } else {
         if (this.bloomPass) this.readyToBloom();
