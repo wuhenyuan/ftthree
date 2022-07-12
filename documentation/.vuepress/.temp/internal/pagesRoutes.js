@@ -10,6 +10,7 @@ const routeItems = [
   ["v-43d666c9","/code/LayerService/__index__.html",{"title":"__index__"},["/code/LayerService/__index__","/code/LayerService/__index__.md"]],
   ["v-21c4ae7c","/code/LoadService/glbLayer.html",{"title":"glbLayer"},["/code/LoadService/glbLayer","/code/LoadService/glbLayer.md"]],
   ["v-af52d4e0","/code/LoadService/tile3dLayer.html",{"title":"tile3dLayer"},["/code/LoadService/tile3dLayer","/code/LoadService/tile3dLayer.md"]],
+  ["v-77f76d5e","/code/LoadService/walkman.html",{"title":"walkman"},["/code/LoadService/walkman","/code/LoadService/walkman.md"]],
   ["v-1608f682","/code/LoadService/__index__%20.html",{"title":"__index__"},["/code/LoadService/__index__ .html","/code/LoadService/__index__%20","/code/LoadService/__index__ .md","/code/LoadService/__index__%20.md"]],
   ["v-456c2d98","/code/MapUtils/__index__.html",{"title":"__index__"},["/code/MapUtils/__index__","/code/MapUtils/__index__.md"]],
   ["v-4eebfb99","/code/Popup/popup.html",{"title":"popup"},["/code/Popup/popup","/code/Popup/popup.md"]],
@@ -19,6 +20,7 @@ const routeItems = [
   ["v-23a7a12f","/code/Postprocessing/focusShader.html",{"title":""},["/code/Postprocessing/focusShader","/code/Postprocessing/focusShader.md"]],
   ["v-79ac05c0","/code/Postprocessing/groundMirror.html",{"title":"groundMirror"},["/code/Postprocessing/groundMirror","/code/Postprocessing/groundMirror.md"]],
   ["v-9e81ef6c","/code/Postprocessing/outLine.html",{"title":"outLine"},["/code/Postprocessing/outLine","/code/Postprocessing/outLine.md"]],
+  ["v-78be5c66","/code/Postprocessing/perspectiveMode.html",{"title":"perspectiveMode"},["/code/Postprocessing/perspectiveMode","/code/Postprocessing/perspectiveMode.md"]],
   ["v-65ab1d68","/code/Postprocessing/reflector.html",{"title":"reflector"},["/code/Postprocessing/reflector","/code/Postprocessing/reflector.md"]],
   ["v-e5f43caa","/code/Postprocessing/sao.html",{"title":"sao"},["/code/Postprocessing/sao","/code/Postprocessing/sao.md"]],
   ["v-2eaedd50","/code/Postprocessing/ssao.html",{"title":""},["/code/Postprocessing/ssao","/code/Postprocessing/ssao.md"]],
@@ -70,7 +72,6 @@ const routeItems = [
   ["v-1be025c4","/code/LoadService/threejs-3d-tiles/tile-header.html",{"title":"tile-header"},["/code/LoadService/threejs-3d-tiles/tile-header","/code/LoadService/threejs-3d-tiles/tile-header.md"]],
   ["v-b4eca666","/code/LoadService/threejs-3d-tiles/tile-parsers.html",{"title":"tile-parsers"},["/code/LoadService/threejs-3d-tiles/tile-parsers","/code/LoadService/threejs-3d-tiles/tile-parsers.md"]],
   ["v-3706649a","/404.html",{"title":""},["/404"]],
-  ["v-78be5c66","/code/Postprocessing/perspectiveMode.html",{"title":"perspectiveMode"},["/code/Postprocessing/perspectiveMode","/code/Postprocessing/perspectiveMode.md"]],
 ]
 
 export const pagesRoutes = routeItems.reduce(

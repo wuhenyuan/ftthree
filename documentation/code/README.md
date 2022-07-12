@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-08 18:54:24
+ * @LastEditTime: 2022-07-12 10:31:29
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -93,3 +93,4 @@
 | 11   |         [new ftThree.RepeatWall](./Entity/Line/repeatWall.md)         | 重复贴图围墙 |
 | 12   |         [new ftThree.RippleWall](./Entity/Line/rippleWall.md)         |   上升围墙   |
 | 13   |  [new ftThree.PerspectiveMode](./Postprocessing/perspectiveMode.md)   |   透视模式   |
+| 14   |            [new ftThree.WalkMan](./LoadService/walkman.md)            |   行走模式   |

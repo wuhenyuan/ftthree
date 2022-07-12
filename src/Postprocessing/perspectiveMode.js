@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-05 11:56:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-08 18:48:46
+ * @LastEditTime: 2022-07-11 15:03:20
  * @FilePath: \ftthree\src\Postprocessing\perspectiveMode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -108,7 +108,7 @@ class PerspectiveMode {
         updateScale(obj);
       },
       duration: time2,
-      onComplete() {
+      done() {
         if (callback && typeof callback === 'function') {
           callback();
           if (!display) this.option = null; // 如果恢复则置空参数
