@@ -2,10 +2,9 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
- * @LastEditors: xjh
- * @LastEditTime: 2022-05-30 17:34:22
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-07-13 18:18:36
  */
-import TWEEN from '@tweenjs/tween.js';
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
 import LoadModels from '../LoadModels';
@@ -80,31 +79,38 @@ export default class LoadConfig {
 
   changeTheme(themeIndex, callback) {
     const { environment, cameraConfig, effects } = this.option.themeConfig[themeIndex];
-    new TWEEN.Tween({ x: 0 })
-      .to({ x: 1 }, 2000)
-      .onUpdate(obj => {
-        this.modelLayer.setModelStateByTween(`scene${this.currThemeIndex}`, obj.x, false);
-      })
-      .onComplete(() => {
-        this.sceneEnviroment.changeTheme(environment);
-        this.setCameraState(cameraConfig);
-        this.modelLayer.setModelStateByTween(`scene${themeIndex}`, 1, true);
-        this.effectsLayer.reloadEffects(effects);
-        this.viewer.cameraControl.setLookAt(
+    const that = this;
+    that.viewer.createTween({
+      startObject: {
+        x: 0
+      },
+      endObject: {
+        x: 1
+      },
+      update(obj) {
+        that.modelLayer.setModelStateByTween(`scene${that.currThemeIndex}`, obj.x, false);
+      },
+      duration: 2000,
+      done() {
+        that.sceneEnviroment.changeTheme(environment);
+        that.setCameraState(cameraConfig);
+        that.modelLayer.setModelStateByTween(`scene${themeIndex}`, 1, true);
+        that.effectsLayer.reloadEffects(effects);
+        that.viewer.cameraControl.setLookAt(
           ...cameraConfig.from.position,
           ...cameraConfig.from.target,
           1,
           () => {
-            this.viewer.cameraControl.setLookAt(
+            that.viewer.cameraControl.setLookAt(
               ...cameraConfig.to.position,
               ...cameraConfig.to.target,
               2
             );
-            this.currThemeIndex = themeIndex;
+            that.currThemeIndex = themeIndex;
             if (callback instanceof Function) callback();
           }
         );
-      })
-      .start();
+      }
+    });
   }
 }

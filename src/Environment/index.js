@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
- * @LastEditors: xjh
- * @LastEditTime: 2022-05-30 18:01:11
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-07-13 17:43:03
  */
 import * as THREE from 'three';
 import SkyBox from './skybox';
@@ -12,14 +12,16 @@ import LightsController from './light';
 export default class Environment {
   constructor(viewer, opts) {
     this.options = { ...opts };
-    const { renderer, lights, skybox, fog } = this.options.data;
+    const { renderer, lights, skybox, fog, postProcessing } = this.options.data;
     this.lightGroup = null;
     this.scene = viewer.scene;
     this.renderer = viewer.renderer;
+    this.composer = viewer.composer;
     this.setRenderer(renderer);
     this.initLights(lights);
     this.initSkybox(skybox);
     this.setFog(fog);
+    this.setPostProcessing(postProcessing);
   }
 
   setRenderer(renderer) {
@@ -30,7 +32,7 @@ export default class Environment {
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = exposure;
-    this.renderer.logarithmicDepthBuffer = true;
+    // this.renderer.logarithmicDepthBuffer = true;
   }
 
   initLights(lights) {
@@ -49,13 +51,18 @@ export default class Environment {
     if (isOpen) this.scene.fog = new THREE.Fog(color, near, far, density);
   }
 
+  setPostProcessing(postProcessing) {
+    this.composer.setPostProcessing(postProcessing);
+  }
+
   changeTheme(themeConfig) {
-    const { lights, skybox, fog, renderer } = themeConfig;
+    const { lights, skybox, fog, renderer, postProcessing } = themeConfig;
     this.clearEnvironment();
     this.setRenderer(renderer);
     this.lights.reload(lights);
     this.skybox.reload(skybox);
     this.setFog(fog);
+    this.setPostProcessing(postProcessing);
   }
 
   clearEnvironment() {

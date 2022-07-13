@@ -141,4 +141,8 @@ export const pagesData = {
   "v-b4eca666": () => import(/* webpackChunkName: "v-b4eca666" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/threejs-3d-tiles/tile-parsers.html.js").then(({ data }) => data),
   // path: /404.html
   "v-3706649a": () => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.js").then(({ data }) => data),
+  // path: /newCode/Entity/entity.html
+  "v-030b73b6": () => import(/* webpackChunkName: "v-030b73b6" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/entity.html.js").then(({ data }) => data),
+  // path: /newCode/Entity/__index__.html
+  "v-4fdf9a18": () => import(/* webpackChunkName: "v-4fdf9a18" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/__index__.html.js").then(({ data }) => data),
 }

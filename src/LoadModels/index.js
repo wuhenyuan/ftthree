@@ -2,22 +2,19 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: xjh
- * @LastEditTime: 2022-05-30 17:53:05
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-07-13 17:03:34
  */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
+import GlbLayer from '../LoadService/glbLayer';
 
 class LoadModels {
   constructor(viewer) {
     const { scene, animationManager } = viewer;
-    this.dracoLoader = new DRACOLoader();
-    this.gltfLoader = new GLTFLoader();
+    this.glbLayer = new GlbLayer();
     this.modelGroupsObj = {};
     this.scene = scene;
     this.animationManager = animationManager;
-    this.initLoader();
   }
 
   initLoader() {
@@ -36,15 +33,13 @@ class LoadModels {
   }
 
   addGltfModel(url, key, config, themeName) {
-    this.gltfLoader.load(url, obj => {
-      const { scene, animations } = obj;
-      scene.name = key;
-      scene.userData.config = config;
-      this.modelGroupsObj[themeName].add(scene);
-      this.addModelConfig(scene);
-      this.uvMapAnimation(scene);
-      // 模型动画注册
-      this.modelAnimation(scene, animations);
+    this.glbLayer.addGltfModel(url, key, null, (model, animation) => {
+      const child = model;
+      child.userData.config = config;
+      this.modelGroupsObj[themeName].add(child);
+      this.addModelConfig(child);
+      this.uvMapAnimation(child);
+      this.modelAnimation(child, animation);
     });
   }
 

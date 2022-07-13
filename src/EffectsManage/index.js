@@ -3,10 +3,10 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:32:36
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-28 15:11:50
+ * @LastEditTime: 2022-07-13 16:22:38
  */
 import * as THREE from 'three';
-import { Reflector } from 'three/examples/jsm/objects/Reflector';
+import { GroundMirror } from '../Postprocessing/reflector';
 import Marker from '../Entity/Point/marker';
 
 export default class EffectsManage {
@@ -52,18 +52,7 @@ export default class EffectsManage {
 
   addReflector(effectOpts) {
     const { radius, position, name } = effectOpts;
-    const mirrorGeometry = new THREE.CircleGeometry(radius, 64);
-    const mirror = new Reflector(mirrorGeometry, {
-      textureHeight: 1024,
-      textureWidth: 1024,
-      opacity: 0.1
-    });
-    mirror.name = name;
-    mirror.material.transparent = true;
-    mirror.material.polygonOffset = true;
-    mirror.material.polygonOffsetFactor = -3;
-    mirror.position.set(...position);
-    mirror.rotateX(-Math.PI / 2);
+    const mirror = GroundMirror(name, [radius, radius], position);
     this.layer.add(mirror);
   }
 

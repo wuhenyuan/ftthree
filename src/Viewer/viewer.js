@@ -107,7 +107,8 @@ class Viewer {
       ssrDistance: 10,
       ssrThickness: 0.5,
       ssrEnabled: false, // 是否开启环境反射
-      gammaEnabled: false
+      gammaEnabled: false,
+      smaaEnabled: false
     };
 
     const effect = opts.composer ? opts.composer : defaultParams;
@@ -118,18 +119,12 @@ class Viewer {
      */
     this.composer = new Composer(sceneObj, effect);
 
-    // /**
-    //  * @description 是否开启后处理
-    //  * @type {Composer}
-    //  */
-    // this.composerEnabled = this.composer.composerEnabled;
-
     this.materials = {};
-    this.finalcomposer = this.composer.composer;
-    this.bloomComposer = this.composer.bloomComposer;
-    this.bloomPass = this.composer.unrealBloomPass;
+    // this.finalcomposer = this.composer.composer;
+    // this.bloomComposer = this.composer.bloomComposer;
+    // this.bloomPass = this.composer.unrealBloomPass;
     this.bloomLayer = createLayer(1);
-    this.groundReflector = this.composer.groundReflector;
+    // this.groundReflector = this.composer.groundReflector;
 
     // 注册entity的click事件
     ClickHandle.initClickEvent(this);
@@ -165,8 +160,8 @@ class Viewer {
       if (!this.composer.composerEnabled) {
         this.renderer.render(this.scene, this.camera);
       } else {
-        if (this.bloomPass) this.readyToBloom();
-        this.finalcomposer.render();
+        if (this.composer.unrealBloomPass) this.readyToBloom();
+        this.composer.composer.render();
         this.renderer.clearDepth();
       }
     };
@@ -261,21 +256,24 @@ class Viewer {
     // Update renderer
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    if (this.bloomPass.enabled)
-      this.bloomComposer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
-    if (this.composerEnabled)
-      this.finalcomposer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
-    if (this.groundReflector) {
-      this.groundReflector
+    if (this.composer.unrealBloomPass.enabled)
+      this.composer.bloomComposer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+    if (this.composer.composerEnabled)
+      this.composer.composer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+    if (this.composer.groundReflector) {
+      this.composer.groundReflector
         .getRenderTarget()
         .setSize(this.canvas.clientWidth, this.canvas.clientHeight);
-      this.groundReflector.resolution.set(this.canvas.clientWidth, this.canvas.clientHeight);
+      this.composer.groundReflector.resolution.set(
+        this.canvas.clientWidth,
+        this.canvas.clientHeight
+      );
     }
   }
 
   readyToBloom() {
     this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
-    this.bloomComposer.render();
+    this.composer.bloomComposer.render();
     this.scene.traverse(restoreMaterial(this.materials));
   }
 }
