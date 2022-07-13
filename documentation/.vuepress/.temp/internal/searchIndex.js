@@ -370,6 +370,12 @@ export const searchIndex = [
           },
           {
             "level": 3,
+            "title": "composer.enableSmaaPass(enable)",
+            "slug": "composer-enablesmaapass-enable",
+            "children": []
+          },
+          {
+            "level": 3,
             "title": "composer.setPostProcessing(opts)",
             "slug": "composer-setpostprocessing-opts",
             "children": []
@@ -1163,12 +1169,6 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "viewer.composerEnabled : Composer",
-            "slug": "viewer-composerenabled-composer",
-            "children": []
-          },
-          {
-            "level": 3,
             "title": "viewer.ambientLight : THREE.AmbientLight",
             "slug": "viewer-ambientlight-three-ambientlight",
             "children": []
@@ -1580,61 +1580,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "线性文字",
-    "headers": [
-      {
-        "level": 2,
-        "title": "线性文字(LineText)",
-        "slug": "线性文字-linetext",
-        "children": [
-          {
-            "level": 3,
-            "title": "new LineText(obj)",
-            "slug": "new-linetext-obj",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Point/lineText.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "图标类",
-    "headers": [
-      {
-        "level": 2,
-        "title": "图标类(Marker)",
-        "slug": "图标类-marker",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Marker()",
-            "slug": "new-marker",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Entity/Point/marker.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Point/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "extrudeMesh",
     "headers": [
       {
@@ -1686,6 +1631,61 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/PolyExtruded/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "线性文字",
+    "headers": [
+      {
+        "level": 2,
+        "title": "线性文字(LineText)",
+        "slug": "线性文字-linetext",
+        "children": [
+          {
+            "level": 3,
+            "title": "new LineText(obj)",
+            "slug": "new-linetext-obj",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Point/lineText.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "图标类",
+    "headers": [
+      {
+        "level": 2,
+        "title": "图标类(Marker)",
+        "slug": "图标类-marker",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Marker()",
+            "slug": "new-marker",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Entity/Point/marker.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Point/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

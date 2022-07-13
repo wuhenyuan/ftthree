@@ -1,7 +1,7 @@
 /*
  * @Author: oyzy
  * @Date: 2021-09-01 16:01:27
- * @LastEditTime: 2022-06-29 16:46:33
+ * @LastEditTime: 2022-07-13 19:00:09
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description:
  * @FilePath: \ftthree\src\Entity\Point\marker.js
@@ -24,7 +24,8 @@ class Marker extends Entity {
    */
   constructor(options) {
     super('marker', options);
-    const { image, position, scale, click } = options;
+    const { image, position, scale, click, name } = options;
+    this.sname = name;
     this.image = this.checkImage(image);
     this.position = position;
     this.scale = scale || [1, 1, 1];
@@ -38,7 +39,7 @@ class Marker extends Entity {
   }
 
   add() {
-    this.name += this.createUuid();
+    this.name = this.sname + this.createUuid();
     this.entities.push(this.createMarker());
     this.viewer.scene.add(this.entities[0]);
     this.viewer.cameraControl.controls.addEventListener(
@@ -79,6 +80,7 @@ class Marker extends Entity {
   createMarker() {
     const material = new SpriteMaterial({ map: this.image, opacity: 1 });
     const sprite = new Sprite(material);
+    sprite.name = this.sname;
     sprite.scale.set(...this.scale);
     sprite.position.set(...this.position);
     sprite.renderOrder = 20;

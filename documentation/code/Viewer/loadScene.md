@@ -46,14 +46,14 @@ title: viewer
  * @Autor: xjh
  * @Date: 2022-05-27 17:58:13
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-28 15:27:55
+ * @LastEditTime: 2022-07-13 18:46:47
 -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>创建场景</title>
+    <title>使用配置初始化场景</title>
     <style>
       * {
         margin: 0;
@@ -154,6 +154,22 @@ title: viewer
                 near: 100,
                 far: 10000
                 // density: 0.00002
+              },
+              postProcessing: {
+                enabled: true, // 是否开启后处理
+                outlineEnabled: false, // 是否开启外轮廓高亮
+                bloomRadius: 0.01, // 泛光半径
+                bloomStrength: 0.05, // 泛光强度
+                dofEnabled: false, // 景深
+                unrealBloomEnabled: true, // 是否开启泛光
+                saoEnabled: false,
+                fxaaEnabled: false, // 是否开启抗锯齿
+                ssaoEnabled: false, // 环境光遮蔽
+                ssrDistance: 0,
+                ssrThickness: 0,
+                ssrEnabled: false, // 是否开启环境反射
+                gammaEnabled: false,
+                smaaEnabled: true
               }
             },
             models: [
@@ -300,7 +316,8 @@ title: viewer
                   img: `http://10.0.3.10/fc_gongdiIOC/source/1号工地-2.png`,
                   position: [-978.8652483189078, 300, 41059.12084409611],
                   scale: [200, 100, 100],
-                  isClick: true
+                  isClick: true,
+                  isBloom: true
                 }
               },
               {
@@ -310,7 +327,8 @@ title: viewer
                   img: `http://10.0.3.10/fc_gongdiIOC/source/twoSite.png`,
                   position: [-1071.619987805638, 350, 40018.67400782682],
                   scale: [200, 100, 100],
-                  isClick: false
+                  isClick: false,
+                  isBloom: true
                 }
               },
               {
@@ -320,7 +338,8 @@ title: viewer
                   img: `http://10.0.3.10/fc_gongdiIOC/source/threeSite.png`,
                   position: [183.95970143096554, 300, 40755.94624341792],
                   scale: [200, 100, 100],
-                  isClick: false
+                  isClick: false,
+                  isBloom: true
                 }
               }
             ]
@@ -412,6 +431,22 @@ title: viewer
                 color: 0x0b1550,
                 near: 1,
                 far: 10000
+              },
+              postProcessing: {
+                enabled: false, // 是否开启后处理
+                outlineEnabled: false, // 是否开启外轮廓高亮
+                bloomRadius: 0, // 泛光半径
+                bloomStrength: 5, // 泛光强度
+                dofEnabled: false, // 景深
+                unrealBloomEnabled: false, // 是否开启泛光
+                saoEnabled: false,
+                fxaaEnabled: false, // 是否开启抗锯齿
+                ssaoEnabled: false, // 环境光遮蔽
+                ssrDistance: 0,
+                ssrThickness: 0,
+                ssrEnabled: false, // 是否开启环境反射
+                gammaEnabled: false,
+                smaaEnabled: false
               }
             },
             models: [

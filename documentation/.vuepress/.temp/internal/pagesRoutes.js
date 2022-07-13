@@ -61,19 +61,17 @@ const routeItems = [
   ["v-5554439e","/code/Entity/Plane/ocean.html",{"title":"ocean"},["/code/Entity/Plane/ocean","/code/Entity/Plane/ocean.md"]],
   ["v-bd43dedc","/code/Entity/Plane/plane4Webm.html",{"title":"plane4Webm"},["/code/Entity/Plane/plane4Webm","/code/Entity/Plane/plane4Webm.md"]],
   ["v-df659f46","/code/Entity/Plane/__index__.html",{"title":"__index__"},["/code/Entity/Plane/__index__","/code/Entity/Plane/__index__.md"]],
-  ["v-27958b16","/code/Entity/Point/lineText.html",{"title":"线性文字"},["/code/Entity/Point/lineText","/code/Entity/Point/lineText.md"]],
-  ["v-5b48193d","/code/Entity/Point/marker.html",{"title":"图标类"},["/code/Entity/Point/marker","/code/Entity/Point/marker.md"]],
-  ["v-556766a9","/code/Entity/Point/__index__.html",{"title":"__index__"},["/code/Entity/Point/__index__","/code/Entity/Point/__index__.md"]],
   ["v-bea14ff0","/code/Entity/PolyExtruded/extrudeMesh.html",{"title":"extrudeMesh"},["/code/Entity/PolyExtruded/extrudeMesh","/code/Entity/PolyExtruded/extrudeMesh.md"]],
   ["v-1d6e5874","/code/Entity/PolyExtruded/gridHeatmap.html",{"title":"网格热力"},["/code/Entity/PolyExtruded/gridHeatmap","/code/Entity/PolyExtruded/gridHeatmap.md"]],
   ["v-02af9728","/code/Entity/PolyExtruded/__index__.html",{"title":"__index__"},["/code/Entity/PolyExtruded/__index__","/code/Entity/PolyExtruded/__index__.md"]],
+  ["v-27958b16","/code/Entity/Point/lineText.html",{"title":"线性文字"},["/code/Entity/Point/lineText","/code/Entity/Point/lineText.md"]],
+  ["v-5b48193d","/code/Entity/Point/marker.html",{"title":"图标类"},["/code/Entity/Point/marker","/code/Entity/Point/marker.md"]],
+  ["v-556766a9","/code/Entity/Point/__index__.html",{"title":"__index__"},["/code/Entity/Point/__index__","/code/Entity/Point/__index__.md"]],
   ["v-40926e02","/code/Entity/Polygon/__index__.html",{"title":"__index__"},["/code/Entity/Polygon/__index__","/code/Entity/Polygon/__index__.md"]],
   ["v-bf5fe72a","/code/LoadService/threejs-3d-tiles/three-tileset.html",{"title":"three-tileset"},["/code/LoadService/threejs-3d-tiles/three-tileset","/code/LoadService/threejs-3d-tiles/three-tileset.md"]],
   ["v-1be025c4","/code/LoadService/threejs-3d-tiles/tile-header.html",{"title":"tile-header"},["/code/LoadService/threejs-3d-tiles/tile-header","/code/LoadService/threejs-3d-tiles/tile-header.md"]],
   ["v-b4eca666","/code/LoadService/threejs-3d-tiles/tile-parsers.html",{"title":"tile-parsers"},["/code/LoadService/threejs-3d-tiles/tile-parsers","/code/LoadService/threejs-3d-tiles/tile-parsers.md"]],
   ["v-3706649a","/404.html",{"title":""},["/404"]],
-  ["v-030b73b6","/newCode/Entity/entity.html",{"title":"entity"},["/newCode/Entity/entity","/newCode/Entity/entity.md"]],
-  ["v-4fdf9a18","/newCode/Entity/__index__.html",{"title":"__index__"},["/newCode/Entity/__index__","/newCode/Entity/__index__.md"]],
 ]
 
 export const pagesRoutes = routeItems.reduce(

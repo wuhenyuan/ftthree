@@ -3,11 +3,12 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:32:36
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-13 16:22:38
+ * @LastEditTime: 2022-07-13 19:05:42
  */
 import * as THREE from 'three';
 import { GroundMirror } from '../Postprocessing/reflector';
 import Marker from '../Entity/Point/marker';
+import { bloom } from '../Postprocessing/bloom';
 
 export default class EffectsManage {
   constructor(viewer, opts) {
@@ -37,7 +38,7 @@ export default class EffectsManage {
   }
 
   addSprites(effectOpts) {
-    const { img: image, position, name, scale } = effectOpts;
+    const { img: image, position, name, scale, isBloom } = effectOpts;
     const marker = new Marker({
       name,
       image,
@@ -48,6 +49,9 @@ export default class EffectsManage {
       }
     });
     this.viewer.addEntity(marker);
+    if (isBloom) {
+      bloom(this.viewer.scene, name);
+    }
   }
 
   addReflector(effectOpts) {

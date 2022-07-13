@@ -3,10 +3,11 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-13 17:03:34
+ * @LastEditTime: 2022-07-13 18:41:51
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
+import { bloom } from '../Postprocessing/bloom';
 
 class LoadModels {
   constructor(viewer) {
@@ -65,7 +66,8 @@ class LoadModels {
       receiveShadow,
       depthTestState,
       depthWrite,
-      alphaTest
+      alphaTest,
+      isBloom
     } = config;
     const currMesh = mesh;
     if (currMesh.isMesh) {
@@ -77,6 +79,7 @@ class LoadModels {
       currMesh.material.depthWrite = depthWrite || true;
       currMesh.material.depthTest = depthTestState || true;
       currMesh.material.alphaTest = alphaTest || 0;
+      if (isBloom) bloom(this.scene, currMesh.name);
     } else {
       currMesh.children.map(item => {
         return this.setDeptAndShadow(config, item);
