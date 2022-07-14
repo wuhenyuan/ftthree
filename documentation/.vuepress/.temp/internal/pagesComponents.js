@@ -1,8 +1,6 @@
 import { defineAsyncComponent } from 'vue'
 
 export const pagesComponents = {
-  // path: /
-  "v-8daa1a0e": defineAsyncComponent(() => import(/* webpackChunkName: "v-8daa1a0e" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/index.html.vue")),
   // path: /code/
   "v-146a1089": defineAsyncComponent(() => import(/* webpackChunkName: "v-146a1089" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/index.html.vue")),
   // path: /code/DrawHelper/__index__.html
@@ -143,4 +141,19 @@ export const pagesComponents = {
   "v-b4eca666": defineAsyncComponent(() => import(/* webpackChunkName: "v-b4eca666" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
+}
+// path: /newCode/LoadService/threejs-3d-tiles/tile-parsers.html
+  "v-00e490df": defineAsyncComponent(() => import(/* webpackChunkName: "v-00e490df" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
+}
+ path: /newCode/LoadService/threejs-3d-tiles/tile-parsers.html
+  "v-00e490df": defineAsyncComponent(() => import(/* webpackChunkName: "v-00e490df" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
+}
+ => import(/* webpackChunkName: "v-0af54362" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/__index__.html.vue")),
+  // path: /newCode/LoadService/threejs-3d-tiles/tile-header.html
+  "v-db21111c": defineAsyncComponent(() => import(/* webpackChunkName: "v-db21111c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/threejs-3d-tiles/tile-header.html.vue")),
+  // path: /newCode/LoadService/threejs-3d-tiles/tile-parsers.html
+  "v-00e490df": defineAsyncComponent(() => import(/* webpackChunkName: "v-00e490df" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
+}
+s-3d-tiles/tile-parsers.html
+  "v-00e490df": defineAsyncComponent(() => import(/* webpackChunkName: "v-00e490df" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
 }

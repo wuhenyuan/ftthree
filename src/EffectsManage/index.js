@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:32:36
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-13 19:05:42
+ * @LastEditTime: 2022-07-14 14:32:31
  */
 import * as THREE from 'three';
 import { GroundMirror } from '../Postprocessing/reflector';
@@ -71,5 +71,6 @@ export default class EffectsManage {
       this.viewer.removeEntity(entity);
       return null;
     });
+    this.viewer.entities = [];
   }
 }

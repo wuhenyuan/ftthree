@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-07 11:06:15
+ * @LastEditTime: 2022-07-14 15:10:58
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -98,9 +98,10 @@ class SkyUtils {
    * @param {number} radius -   半径
    * @param {string} map -  贴图路径
    * @param {*} color - 天空盒颜色
+   * @param {Array} positions - 天空盒中心点
    * @returns {THREE.Mesh} sky
    */
-  static createSphereSkyBox(radius, map, color) {
+  static createSphereSkyBox(radius, map, color, positions) {
     const loader = new THREE.TextureLoader();
     return new Promise(resolve => {
       loader.load(map, texture => {
@@ -123,7 +124,8 @@ class SkyUtils {
           transparent: false
         });
         const skyBox = new THREE.Mesh(geometry, material);
-        // skyBox.rotateX(Math.PI / 2);
+        skyBox.name = 'skybox';
+        if (positions && positions.length > 0) skyBox.position.set(...positions);
         resolve(skyBox);
       });
     });
@@ -132,21 +134,20 @@ class SkyUtils {
   /**
    * @description 更新球形天空盒
    * @param {THREE.Scene} scene - 场景
-   * @param {object} param1 - 参数
-   * @param {number} param1.radius - 半径
-   * @param {string} param1.texture - 纹理
-   * @param {Array} param1.position - 数组
-   * @param {string} param1.name -  名称
+   * @param {object} opts - 参数
+   * @param {number} opts.radius - 半径
+   * @param {string} opts.map - 纹理
+   * @param {Array} opts.positions - 数组
    */
-  static updateSphereSkybox(scene, { radius, texture, position, name }) {
-    const skyBox = scene.getObjectByName(name);
+  static updateSphereSkybox(scene, { radius, map, positions }) {
+    const skyBox = scene.getObjectByName('skybox');
     if (skyBox) {
       skyBox.geometry = new THREE.SphereBufferGeometry(radius, 64, 64, 0, 2 * Math.PI, 0, Math.PI);
-      const l = new THREE.TextureLoader().load(texture);
+      const l = new THREE.TextureLoader().load(map);
       l.wrapS = THREE.RepeatWrapping;
       l.wrapT = THREE.RepeatWrapping;
       skyBox.material.uniforms.map.value = l;
-      skyBox.position.set(...position);
+      skyBox.position.set(...positions);
     }
   }
 }

@@ -14,7 +14,8 @@ title: skyUtils
   - [new SkyUtils()](#new_SkyUtils_new)
   - [.createSky(radius, widthSegments, heightSegments, skyCenter)](#SkyUtils.createSky) ⇒ <code>THREE.Mesh</code>
   - [.createSkyFromTextures(url)](#SkyUtils.createSkyFromTextures) ⇒ <code>THREE.Texture</code>
-  - [.createSphereSkyBox(radius, map, startPolarAngle, polarAngle, color)](#SkyUtils.createSphereSkyBox) ⇒ <code>THREE.Mesh</code>
+  - [.createSphereSkyBox(radius, map, color, positions)](#SkyUtils.createSphereSkyBox) ⇒ <code>THREE.Mesh</code>
+  - [.updateSphereSkybox(scene, opts)](#SkyUtils.updateSphereSkybox)
 
 <a name="new_SkyUtils_new"></a>
 
@@ -53,35 +54,36 @@ title: skyUtils
 
 <a name="SkyUtils.createSphereSkyBox"></a>
 
-### SkyUtils.createSphereSkyBox(radius, map, color) ⇒ <code>THREE.Mesh</code>
+### SkyUtils.createSphereSkyBox(radius, map, color, positions) ⇒ <code>THREE.Mesh</code>
 
 球形贴图天空
 
 **Kind**: static method of [<code>SkyUtils</code>](#SkyUtils)  
 **Returns**: <code>THREE.Mesh</code> - sky
 
-| Param  | Type                | Description |
-| ------ | ------------------- | ----------- |
-| radius | <code>number</code> | 半径        |
-| map    | <code>string</code> | 贴图路径    |
-| color  | <code>\*</code>     | 天空盒颜色  |
+| Param     | Type                | Description  |
+| --------- | ------------------- | ------------ |
+| radius    | <code>number</code> | 半径         |
+| map       | <code>string</code> | 贴图路径     |
+| color     | <code>\*</code>     | 天空盒颜色   |
+| positions | <code>Array</code>  | 天空盒中心点 |
 
 <a name="SkyUtils.updateSphereSkybox"></a>
 
-### SkyUtils.updateSphereSkybox(scene, param1)
+### SkyUtils.updateSphereSkybox(scene, opts)
 
 更新球形天空盒
 
 **Kind**: static method of [<code>SkyUtils</code>](#SkyUtils)
 
-| Param           | Type                     | Description |
-| --------------- | ------------------------ | ----------- |
-| scene           | <code>THREE.Scene</code> | 场景        |
-| param1          | <code>object</code>      | 参数        |
-| param1.radius   | <code>number</code>      | 半径        |
-| param1.texture  | <code>string</code>      | 纹理        |
-| param1.position | <code>Array</code>       | 数组        |
-| param1.name     | <code>string</code>      | 名称        |
+| Param          | Type                     | Description |
+| -------------- | ------------------------ | ----------- |
+| scene          | <code>THREE.Scene</code> | 场景        |
+| opts           | <code>object</code>      | 参数        |
+| opts.radius    | <code>number</code>      | 半径        |
+| opts.map       | <code>string</code>      | 纹理        |
+| opts.positions | <code>Array</code>       | 数组        |
+| opts.name      | <code>string</code>      | 名称        |
 
 ## **运行示例**
 

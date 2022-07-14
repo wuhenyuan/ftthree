@@ -1,6 +1,4 @@
 export const pagesData = {
-  // path: /
-  "v-8daa1a0e": () => import(/* webpackChunkName: "v-8daa1a0e" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/index.html.js").then(({ data }) => data),
   // path: /code/
   "v-146a1089": () => import(/* webpackChunkName: "v-146a1089" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/index.html.js").then(({ data }) => data),
   // path: /code/DrawHelper/__index__.html

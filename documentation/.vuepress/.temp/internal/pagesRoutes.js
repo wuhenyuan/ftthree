@@ -1,7 +1,6 @@
 import { Vuepress } from '@vuepress/client'
 
 const routeItems = [
-  ["v-8daa1a0e","/",{"title":"fte"},["/index.html","/README.md"]],
   ["v-146a1089","/code/",{"title":"fte 开发文档"},["/code/index.html","/code/README.md"]],
   ["v-343684db","/code/DrawHelper/__index__.html",{"title":"__index__"},["/code/DrawHelper/__index__","/code/DrawHelper/__index__.md"]],
   ["v-7d5a19da","/code/Entity/entity.html",{"title":"基础要素类"},["/code/Entity/entity","/code/Entity/entity.md"]],
