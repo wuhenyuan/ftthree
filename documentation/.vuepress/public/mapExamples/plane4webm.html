@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-10-19 09:59:40
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-20 16:31:23
+ * @LastEditTime: 2022-07-15 16:02:27
 -->
 <html lang="en">
 
@@ -47,16 +47,16 @@
       height: 100
     });
     window.viewer = viewer;
-    const radarScan = new ftthree.Plane4Webm({
-      position: new ftthree.Vector3(0, 0, 0),
+    const radarScan = new ftthree.PlaneWebm({
+      position: [0, 0, 0],
       faceCamera: 0,
       size: [50, 50],
       url: 'http://10.0.3.10/three_simple_studio/assets/threeDResource/radar_01.webm' // 可修改路径，替换资源
     });
     viewer.addEntity(radarScan);
 
-    const post = new ftthree.Plane4Webm({
-      position: new ftthree.Vector3(0, 0, 15),
+    const post = new ftthree.PlaneWebm({
+      position: [0, 15, 0],
       faceCamera: 1,
       size: [20, 50],
       url: 'http://10.0.3.10/three_simple_studio/assets/threeDResource/post.webm'

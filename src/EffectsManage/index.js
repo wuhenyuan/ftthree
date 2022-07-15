@@ -3,12 +3,13 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:32:36
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-14 14:32:31
+ * @LastEditTime: 2022-07-15 16:06:56
  */
 import * as THREE from 'three';
 import { GroundMirror } from '../Postprocessing/reflector';
 import Marker from '../Entity/Point/marker';
 import { bloom } from '../Postprocessing/bloom';
+import PlaneWebm from '../Entity/Plane/planeWebm';
 
 export default class EffectsManage {
   constructor(viewer, opts) {
@@ -29,6 +30,9 @@ export default class EffectsManage {
           this.addSprites(item.options);
           break;
         case 'css3d':
+          break;
+        case 'webm':
+          this.addWebm(item.options);
           break;
         default:
           break;
@@ -58,6 +62,17 @@ export default class EffectsManage {
     const { radius, position, name } = effectOpts;
     const mirror = GroundMirror(name, [radius, radius], position);
     this.layer.add(mirror);
+  }
+
+  addWebm(effectOpts) {
+    const { position, faceCamera, size, url } = effectOpts;
+    const webm = new PlaneWebm({
+      position,
+      faceCamera,
+      size,
+      url
+    });
+    this.viewer.addEntity(webm);
   }
 
   reloadEffects(data) {
