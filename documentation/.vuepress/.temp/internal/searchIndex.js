@@ -261,6 +261,20 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "popup",
+    "headers": [],
+    "path": "/code/Popup/popup.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Popup/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "bloom",
     "headers": [
       {
@@ -615,20 +629,6 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Postprocessing/unrealBloom.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "popup",
-    "headers": [],
-    "path": "/code/Popup/popup.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Popup/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1169,6 +1169,12 @@ export const searchIndex = [
           },
           {
             "level": 3,
+            "title": "viewer.css3dRenderer",
+            "slug": "viewer-css3drenderer",
+            "children": []
+          },
+          {
+            "level": 3,
             "title": "viewer.ambientLight : THREE.AmbientLight",
             "slug": "viewer-ambientlight-three-ambientlight",
             "children": []
@@ -1177,6 +1183,12 @@ export const searchIndex = [
             "level": 3,
             "title": "viewer.createTween(object) ⇒ Tween",
             "slug": "viewer-createtween-object-⇒-tween",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "viewer.destroy()",
+            "slug": "viewer-destroy",
             "children": []
           }
         ]
@@ -1517,13 +1529,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "electricShield",
-    "headers": [],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "热力图",
     "headers": [
       {
@@ -1566,9 +1571,23 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "plane4Webm",
-    "headers": [],
-    "path": "/code/Entity/Plane/plane4Webm.html",
+    "title": "planeWebm",
+    "headers": [
+      {
+        "level": 2,
+        "title": "PlaneWebm",
+        "slug": "planewebm-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new PlaneWebm(options)",
+            "slug": "new-planewebm-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Plane/planeWebm.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1576,6 +1595,34 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Plane/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "CSS3dBoard",
+    "headers": [
+      {
+        "level": 2,
+        "title": "CSS3dBoard",
+        "slug": "css3dboard-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new CSS3dBoard(options)",
+            "slug": "new-css3dboard-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/CSS3dBoard.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "electricShield",
+    "headers": [],
+    "path": "/code/Entity/Other/electricShield.html",
     "pathLocale": "/",
     "extraFields": []
   },

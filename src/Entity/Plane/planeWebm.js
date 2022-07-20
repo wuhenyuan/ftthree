@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-10-18 18:06:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-15 16:08:31
+ * @LastEditTime: 2022-07-18 11:56:01
  */
 import {
   PlaneGeometry,
@@ -112,6 +112,7 @@ class PlaneWebm extends Entity {
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
     this.viewer.scene.remove(this.entities[0]);
+    this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 }
 

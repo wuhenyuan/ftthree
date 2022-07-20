@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 import TWEEN from '@tweenjs/tween.js';
+import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
 import FTCameraControls from './ftCameraControls';
 import EnvironmentHDR from './hdr';
 import ClickHandle from '../Handle/clickHandle';
@@ -129,6 +130,17 @@ class Viewer {
     // 注册entity的click事件
     ClickHandle.initClickEvent(this);
 
+    /**
+     * @description css3d渲染器
+     */
+    this.css3dRenderer = new CSS3DRenderer();
+    this.css3dRenderer.domElement.style.position = 'absolute';
+    this.css3dRenderer.domElement.style.top = 0;
+    this.css3dRenderer.domElement.style.pointerEvents = 'none';
+    this.canvas.parentElement.appendChild(this.css3dRenderer.domElement);
+    this.css3dRenderer.render(this.scene, this.camera);
+    this.css3dRenderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+
     if (opts.config) {
       this.isLoadConfig = true;
       this.sceneConfig = new LoadConfig(this, opts.config);
@@ -164,10 +176,11 @@ class Viewer {
         this.composer.composer.render();
         this.renderer.clearDepth();
       }
+      this.css3dRenderer.render(this.scene, this.camera);
     };
     const animate = () => {
       render();
-      window.requestAnimationFrame(animate);
+      this.animationId = window.requestAnimationFrame(animate);
     };
     animate();
     if (opts.renderCallBack instanceof Function) this.opts.renderCallBack();
@@ -269,12 +282,55 @@ class Viewer {
         this.canvas.clientHeight
       );
     }
+    this.css3dRenderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+    this.css3dRenderer.render(this.scene, this.camera);
   }
 
   readyToBloom() {
     this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
     this.composer.bloomComposer.render();
     this.scene.traverse(restoreMaterial(this.materials));
+  }
+
+  disposeMesh(mesh) {
+    if (mesh instanceof THREE.Mesh || mesh instanceof THREE.Sprite) {
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    } else if (mesh instanceof THREE.Group || mesh instanceof THREE.Object3D) {
+      mesh.children.forEach(item => {
+        this.disposeMesh(item);
+      });
+    }
+    if (mesh.mixer) {
+      const currentMesh = mesh;
+      currentMesh.mixer.stopAllAction();
+      currentMesh.mixer.uncacheRoot(currentMesh.mixer.getRoot());
+      currentMesh.mixer = null;
+      currentMesh.clock.stop();
+    }
+  }
+
+  /**
+   * @description 销毁场景
+   */
+  destroy() {
+    if (this.scene.children > 0) {
+      for (let i = 0; i < this.scene.children.length; i++) {
+        this.disposeMesh(this.scene.children[i]);
+        this.scene.remove(this.scene.children[i]);
+      }
+      console.log('销毁成功', this.scene.children);
+    }
+    cancelAnimationFrame(this.animationId);
+    this.scene = null;
+    this.camera = null;
+    this.canvas = null;
+    this.css3dRenderer = null;
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+    this.renderer.context = null;
+    this.renderer.domElement = null;
+    this.renderer = null;
   }
 }
 

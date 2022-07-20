@@ -19,8 +19,10 @@ title: viewer
   - [.renderer](#Viewer+renderer) : <code>THREE.WebGLRenderer</code>
   - [.animationManager](#Viewer+animationManager) : <code>animationManager</code>
   - [.composer](#Viewer+composer) : <code>Composer</code>
+  - [.css3dRenderer](#Viewer+css3dRenderer)
   - [.ambientLight](#Viewer+ambientLight) : <code>THREE.AmbientLight</code>
   - [.createTween(object)](#Viewer+createTween) ⇒ <code>Tween</code>
+  - [.destroy()](#Viewer+destroy)
 
 <a name="new_Viewer_new"></a>
 
@@ -91,6 +93,13 @@ const viewer = new Viewer(container, { center: [0, 0], height: 100, up: 'z' });
 后处理效果类
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
+<a name="Viewer+css3dRenderer"></a>
+
+### viewer.css3dRenderer
+
+css3d 渲染器
+
+**Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+ambientLight"></a>
 
 ### viewer.ambientLight : <code>THREE.AmbientLight</code>
@@ -131,3 +140,11 @@ viewer.createTween({
   }
 });
 ```
+
+<a name="Viewer+destroy"></a>
+
+### viewer.destroy()
+
+销毁场景
+
+**Kind**: instance method of [<code>Viewer</code>](#Viewer)

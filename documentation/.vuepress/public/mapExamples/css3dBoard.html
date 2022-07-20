@@ -1,0 +1,108 @@
+<!--
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-05-06 10:55:43
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-07-20 18:08:08
+ * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>css3d窗口渲染</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
+
+    .board-content {
+      width: 50px;
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      pointer-events: all;
+    }
+
+    #three-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+  </style>
+</head>
+
+<body>
+  <div id="three-container"></div>
+  <script src="../lib/ftthree.js"></script>
+  <script src="../lib/dat.gui.min.js"></script>
+  <script>
+    let container = document.getElementById('three-container');
+    let viewer = new ftthree.Viewer(container, {
+      center: [0.0004356099494112247, 0.00280199233170936],
+      height: 2935.525044204965
+    });
+    window.viewer = viewer;
+    viewer.cameraControl.controls.target.set(14.273078170687706, -0.00008404301840137505, 82.96371798829206);
+    const glbLayer = new ftthree.GlbLayer();
+    glbLayer.addGltfModel(
+      'http://10.0.3.10/ftthree/model/zhongguo.glb',
+      'zhongguo',
+      null,
+      (model, animation) => {
+        viewer.scene.add(model);
+        model.scale.set(1000, 1000, 1000);
+      }
+    );
+    glbLayer.addGltfModel(
+      'http://10.0.3.10/ftthree/model/zhongguodi.glb',
+      'zhongguodi',
+      null,
+      (model, animation) => {
+        viewer.scene.add(model);
+        model.scale.set(1000, 1000, 1000);
+      }
+    );
+
+    // 创建css3d
+    let text = '中国';
+    const css3d = new ftthree.CSS3dBoard({
+      name: 'roadlabelboard',
+      faceCamera: true,
+      innerHTML: `<div class="road-board" userData="${text}">
+        <div class="board-content board-text">${text}</div>
+      </div>`,
+      className: 'roadlabelboard',
+      scale: [10, 10, 10],
+      show: true,
+      pointerEvents: 'none',
+      renderOrder: 20,
+      position: [0, 10, 0],
+      height: 50,
+      click: () => {
+        console.log('呦呵点中啦');
+      },
+      isZoom: true,
+      zoomOptions: {
+        ascale: 3,
+        visibleZoom: 0
+      }
+    });
+    this.viewer.addEntity(css3d);
+
+  </script>
+</body>
+
+</html>
