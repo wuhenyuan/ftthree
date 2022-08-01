@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-20 18:12:41
+ * @LastEditTime: 2022-07-21 09:56:28
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -21,10 +21,10 @@
 
 ## 基础类
 
-| 序号 |                    内容                     |        说明        |
-| ---- | :-----------------------------------------: | :----------------: |
-| 1    |  [new ftThree.Viewer](./Viewer/viewer.md)   |     初始化场景     |
-| 2    | [new ftThree.Viewer](./Viewer/loadScene.md) | 通过 json 载入场景 |
+| 序号 |                    内容                     |         说明         |
+| ---- | :-----------------------------------------: | :------------------: |
+| 1    |  [new ftThree.Viewer](./Viewer/viewer.md)   |     快速创建场景     |
+| 2    | [new ftThree.Viewer](./Viewer/loadScene.md) | 通过配置文件载入场景 |
 
 ## 核心类
 

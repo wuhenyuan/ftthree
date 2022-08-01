@@ -269,7 +269,7 @@ class Viewer {
     // Update renderer
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    if (this.composer.unrealBloomPass.enabled)
+    if (this.composer.unrealBloomPass && this.composer.unrealBloomPass.enabled)
       this.composer.bloomComposer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     if (this.composer.composerEnabled)
       this.composer.composer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);

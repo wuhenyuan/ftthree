@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-15 16:42:04
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-20 18:13:21
+ * @LastEditTime: 2022-07-21 15:58:37
  * @FilePath: \ftthree\src\Entity\Other\CSS3dBoard.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -10,48 +10,57 @@ import { CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 import { getTargetAndDistance } from '../../MapUtils/zoomLevel';
+import VerticalOrigin from '../../Viewer/VerticalOrigin';
+import HorizontalOrigin from '../../Viewer/HorizontalOrigin';
 
 class CSS3dBoard extends Entity {
   /**
    * @description css3d窗口渲染
-   * @param {*} options - 参数
+   * @param {object} options - 参数
    * @param {string} options.name - css3d窗口名称
    * @param {boolean} options.faceCamera - 是否永远面向相机
-   * @param {string} options.innerHTML - 插入html文本内容
-   * @param {string} options.className - 类名称
-   * @param {Array} options.scale - css3d比例大小
-   * @param {boolean} options.show - 是否显示
-   * @param {string} options.pointerEvents - 元素是否对指针事件做出反应
-   * @param {number} options.renderOrder - 元素渲染层级
    * @param {Array} options.position - 元素坐标
-   * @param {number} options.height - 元素高度
-   * @param {number} options.text - 元素文本内容
-   * @param {number} options.click - 元素点击事件
-   * @param {boolean} options.isZoom - 是否缩放
+   * @param {Array} options.scale - css3d比例大小
+   * @param {string} options.style - 样式信息
+   * @param {string} options.style.className - 自定义的样式名
+   * @param {string} options.style.html - html文本
+   * @param {number}  options.style.height - 元素高度
+   * @param {ftthree.HorizontalOrigin}  options.style.horizontalOrigin - 横向方向定位 CENTER,LEFT,RIGHT
+   * @param {ftthree.VerticalOrigin}  options.style.verticalOrigin - 垂直方向定位 CENTER,BOTTOM, TOP
+   * @param {boolean} options.show - 是否显示
+   * @param {number} options.renderOrder - 元素渲染层级
+   * @param {object} options.attr - 属性信息，可以任意附加属性
+   * @param {boolean} options.scaleByDistance - 是否根据层级缩放
    * @param {boolean} options.zoomOptions - 缩放参数
    * @param {number} options.zoomOptions.ascale - 缩放比例
    * @param {number} options.zoomOptions.visibleZoom - 可见层级
+   * @param {boolean} options.pointerEvents - 父元素是否可以鼠标交互，为false可以穿透操作以及缩放地图但无法进行鼠标交互以及触发相关事件
+   * @param {number} options.click - 元素点击事件
    */
   constructor(options) {
     const baseOpt = {
       name: 'css3dObject',
       faceCamera: false,
-      innerHTML: ` `,
-      className: '',
-      scale: [1, 1, 1],
-      show: true,
-      pointerEvents: 'none',
-      renderOrder: 20,
       position: [0, 0, 0],
-      height: 50,
-      text: '', // 文本内容
-      click: e => {
-        console.log('选中该css3d对象', e);
+      scale: [1, 1, 1],
+      style: {
+        className: '',
+        html: ` `,
+        height: 50,
+        horizontalOrigin: HorizontalOrigin.CENTER, // 横向方向定位
+        verticalOrigin: VerticalOrigin.CENTER // 垂直方向定位
       },
+      renderOrder: 20,
+      attr: {}, // 属性信息，可以任意附加属性
+      show: true,
       isZoom: false,
       zoomOptions: {
         ascale: 0.66,
-        visibleZoom: 13.8
+        visibleZoom: 1
+      },
+      pointerEvents: false,
+      click: e => {
+        console.log('选中该css3d对象', e);
       }
     };
     const curOpt = { ...baseOpt, ...options };
@@ -68,17 +77,16 @@ class CSS3dBoard extends Entity {
   add() {
     this.name += this.createUuid();
     const element = document.createElement('div');
-    element.className = this.className;
+    element.className = '';
     element.style.height = `${this.height}px`;
     element.innerHTML = this.innerHTML;
-
     const css3d = new CSS3DObject(element);
     css3d.scale.set(...this.scale);
     css3d.position.set(...this.position);
-    css3d.element.style.pointerEvents = this.pointerEvents;
+    css3d.element.style.pointerEvents = this.pointerEvents ? 'all' : 'none';
     css3d.element.style.visibility = this.show ? 'visible' : 'hidden';
     css3d.renderOrder = this.renderOrder;
-    css3d.board = this.text; // 文本内容
+    css3d.attr = this.attr; // 附加属性内容
     css3d.element.addEventListener('click', event => {
       this.click(event);
     }); // 绑定css3d的点击事件
@@ -87,7 +95,7 @@ class CSS3dBoard extends Entity {
       const wheelEvent = new WheelEvent('wheel', { deltaY: event.deltaY });
       this.viewer.canvas.dispatchEvent(wheelEvent);
     });
-    // 阻止事件冒泡;
+    // 阻止事件冒泡
     css3d.element.addEventListener('contextmenu', event => {
       event.preventDefault();
     });
