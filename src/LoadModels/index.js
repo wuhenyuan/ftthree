@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-01 18:06:20
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-08-02 11:12:43
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -25,7 +25,7 @@ class LoadModels {
     this.modelGroupsObj[name] = modelGroup;
   }
 
-  addGltfModel(url, key, config, themeName) {
+  addGltfModel(url, key, config, themeName, callbackFn) {
     this.glbLayer.addGltfModel(url, key, null, (model, animation) => {
       const child = model;
       child.userData.config = config;
@@ -33,6 +33,9 @@ class LoadModels {
       this.addModelConfig(child);
       this.uvMapAnimation(child);
       this.modelAnimation(child, animation);
+      if (callbackFn instanceof Function) {
+        callbackFn(child);
+      }
     });
   }
 

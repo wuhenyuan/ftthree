@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-06-22 10:59:08
  * @LastEditors: xjh
- * @LastEditTime: 2022-06-30 19:52:08
+ * @LastEditTime: 2022-08-02 11:36:56
  */
 // import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import * as THREE from 'three';
@@ -22,6 +22,7 @@ class SoildLine extends Entity {
    * @param {*} options.color - 道路实线颜色
    * @param {*} options.polygonOffset - 立方体偏移
    */
+
   constructor(options) {
     const baseOpt = {
       name: 'soildLine'

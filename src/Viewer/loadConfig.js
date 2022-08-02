@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-02 09:52:48
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-08-02 11:12:12
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -74,7 +74,7 @@ export default class LoadConfig {
   initIndexdDB(staticSourceUrl, modelInfo, key) {
     const url = `${staticSourceUrl}/${modelInfo.url}`;
     this.indexDB.cacheModel(url).then(res => {
-      this.modelLayer.addGltfModel(res, modelInfo.key, modelInfo, key);
+      this.modelLayer.addGltfModel(res, modelInfo.key, modelInfo, key, this.option.modelCallback);
       return res;
     });
   }

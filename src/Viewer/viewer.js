@@ -143,7 +143,8 @@ class Viewer {
 
     if (opts.config) {
       this.isLoadConfig = true;
-      this.sceneConfig = new LoadConfig(this, opts.config);
+      const { config, modelCallback } = opts;
+      this.sceneConfig = new LoadConfig(this, { ...config, modelCallback });
     } else {
       this.camera.position.set(opts.center[0], opts.center[1], opts.height);
       this.cameraControl.minPolarAngle = 0;
