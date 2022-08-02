@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-01 15:04:47
+ * @LastEditTime: 2022-08-02 15:15:31
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -12,7 +12,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>加载模型</title>
+  <title>天气变化</title>
   <style>
     * {
       margin: 0;
@@ -48,21 +48,30 @@
     });
     window.viewer = viewer;
     viewer.cameraControl.controls.target.set(0, 100, 0);
-    // 修改环境光配合效果
-    viewer.ambientLight.color.set(0x555555);
+    viewer.cameraControl.controls.maxDistance = 300;
+    // 修改光配合效果
     const directional = new ftthree.DirectionalLight(0xffeedd);
     directional.position.set(0, 0, 1);
     viewer.scene.add(directional);
-    //   viewer.scene.fog = new ftthree.FogExp2(0x11111f, 0.002);
+    // viewer.scene.fog = new ftthree.FogExp2(0xadacaa, 0.0015);
     // viewer.renderer.setClearColor(viewer.scene.fog.color);
-    const rain = new ftthree.Rain({
+    const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
+      10000,
+      '../assets/skybox/27.jpg',
+      '#ffffff'
+    ).then((skySphereBox) => {
+      skySphereBox.name = 'skybox';
+      viewer.scene.add(skySphereBox);
+    });
+
+    const particle = new ftthree.Weather({
       type: 'rain',
       count: 10000,
       area: 500,
-      speed: 1,
+      speed: 0.3,
       isThunder: true
     });
-    viewer.addEntity(rain);
+    viewer.addEntity(particle);
     const glbLayer = new ftthree.GlbLayer();
     glbLayer.addGltfModel(
       'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
@@ -70,10 +79,40 @@
       null,
       (model, animation) => {
         viewer.scene.add(model);
-
-
       }
     );
+
+    const gui = new dat.GUI();
+    const params = {
+      type: '下雨'
+    };
+    gui
+      .add(params, 'type', [
+        '下雨',
+        '下雪',
+      ])
+      .onChange(function (value) {
+        viewer.removeEntity(particle);
+        if (value === '下雨') {
+          const particle = new ftthree.Weather({
+            type: 'rain',
+            count: 10000,
+            area: 500,
+            speed: 0.3,
+            isThunder: true
+          });
+          viewer.addEntity(particle);
+        } else {
+          const particle = new ftthree.Weather({
+            type: 'snow',
+            count: 10000,
+            area: 500,
+            speed: 0.3,
+            isThunder: true
+          });
+          viewer.addEntity(particle);
+        }
+      });
 
   </script>
 </body>

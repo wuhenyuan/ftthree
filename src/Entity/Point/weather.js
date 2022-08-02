@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-01 15:11:13
+ * @LastEditTime: 2022-08-02 11:54:58
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -11,10 +11,15 @@ import * as THREE from 'three';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 import cloud from '../../assets/texture/cloud.png';
-import rain from '../../assets/texture/rain.png';
+import rain from '../../assets/texture/raindrop5.png';
 import snow from '../../assets/texture/snow.png';
 
-class Particle extends Entity {
+/**
+ * @description 降雨天气或者降雪天气
+ * @returns {Weather} -返回降雨天气或者降雪天气
+ * @version 1.0.0
+ */
+class Weather extends Entity {
   /**
    * @description 粒子特效
    * @param {object} options - 参数
@@ -121,13 +126,13 @@ class Particle extends Entity {
     return rainGeometry;
   }
 
-  createMaterial(texturePath) {
+  createMaterial(texturePath, size) {
     const texture = new THREE.TextureLoader().load(texturePath);
     const rainMaterial = new THREE.PointsMaterial({
-      color: new THREE.Color(0xffffff),
-      size: 5,
+      color: new THREE.Color(0x535353),
+      size,
       transparent: true,
-      opacity: 1,
+      opacity: 0.6,
       depthTest: false,
       map: texture,
       vertexColors: true,
@@ -135,12 +140,13 @@ class Particle extends Entity {
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
+    rainMaterial.format = THREE.RGBAFormat;
     return rainMaterial;
   }
 
-  addParticle(texturePath) {
-    const material = this.createMaterial(texturePath);
-    this.geometry = this.createGeometry();
+  addParticle(texturePath, size) {
+    const material = this.createMaterial(texturePath, size);
+    this.geometry = this.createGeometry(0xcccccc);
     this.particle = new THREE.Points(this.geometry, material);
     this.particle.sortParticles = true;
     this.entities.push(this.particle);
@@ -154,14 +160,17 @@ class Particle extends Entity {
       this.update.bind(this)
     );
     const texturePath = this.texturePath[this.type];
+    let size;
     switch (this.type) {
       case 'rain':
         this.addCloud();
         this.addThunder();
-        this.addParticle(texturePath);
+        size = 10;
+        this.addParticle(texturePath, size);
         break;
       case 'snow':
-        this.addParticle(texturePath);
+        size = 5;
+        this.addParticle(texturePath, size);
         break;
       default:
         break;
@@ -192,21 +201,21 @@ class Particle extends Entity {
       const postBufferAttr = this.geometry.getAttribute('position');
       const velBufferAttr = this.geometry.getAttribute('velocity');
       for (let i = 0; i < postBufferAttr.count; i++) {
-        let posX = postBufferAttr.getX(i);
+        // let posX = postBufferAttr.getX(i);
         let posY = postBufferAttr.getY(i);
 
-        let velX = velBufferAttr.getX(i);
+        // const velX = velBufferAttr.getX(i);
         const velY = velBufferAttr.getY(i);
 
-        posX -= velX;
+        // posX -= velX;
         posY -= velY;
 
-        if (posX <= -20 || posX >= 20) velX *= -1;
+        // if (posX <= -20 || posX >= 20) velX *= -1;
         if (posY <= 0) posY = this.area;
 
-        postBufferAttr.setX(i, posX);
+        // postBufferAttr.setX(i, posX);
         postBufferAttr.setY(i, posY);
-        velBufferAttr.setX(i, velX);
+        // velBufferAttr.setX(i, velX);
       }
       postBufferAttr.needsUpdate = true;
       velBufferAttr.needsUpdate = true;
@@ -214,4 +223,4 @@ class Particle extends Entity {
   }
 }
 
-export default Particle;
+export default Weather;

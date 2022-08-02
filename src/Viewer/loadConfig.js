@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
- * @LastEditors: xjh
- * @LastEditTime: 2022-08-02 11:12:12
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-02 15:23:50
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -48,8 +48,8 @@ export default class LoadConfig {
     this.viewer.cameraControl.controls.target.set(...to.target);
     this.viewer.camera.near = near;
     this.viewer.camera.far = far;
-    this.viewer.cameraControl.maxDistance = maxDistance;
-    this.viewer.cameraControl.minDistance = minDistance || 0;
+    this.viewer.cameraControl.controls.maxDistance = maxDistance;
+    this.viewer.cameraControl.controls.minDistance = minDistance || 0;
     this.viewer.cameraControl.controls.dollySpeed = dollySpeed;
     this.viewer.cameraControl.controls.truckSpeed = truckSpeed;
     this.viewer.cameraControl.controls.polarRotateSpeed = polarRotateSpeed;
