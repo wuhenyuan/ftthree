@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-13 18:18:36
+ * @LastEditTime: 2022-08-02 09:52:48
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -34,6 +34,7 @@ export default class LoadConfig {
     const {
       to,
       maxDistance,
+      minDistance,
       dollySpeed,
       truckSpeed,
       polarRotateSpeed,
@@ -48,6 +49,7 @@ export default class LoadConfig {
     this.viewer.camera.near = near;
     this.viewer.camera.far = far;
     this.viewer.cameraControl.maxDistance = maxDistance;
+    this.viewer.cameraControl.minDistance = minDistance || 0;
     this.viewer.cameraControl.controls.dollySpeed = dollySpeed;
     this.viewer.cameraControl.controls.truckSpeed = truckSpeed;
     this.viewer.cameraControl.controls.polarRotateSpeed = polarRotateSpeed;

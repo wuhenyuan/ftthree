@@ -37,6 +37,7 @@ title: composer
 | opts.outlineEnabled     | <code>boolean</code> | 是否泛光             |
 | opts.bloomRadius        | <code>number</code>  | 泛光半径             |
 | opts.bloomStrength      | <code>number</code>  | 泛光强度             |
+| opts.bloomThreshold     | <code>number</code>  | 泛光线性衰减程度     |
 | opts.dofEnabled         | <code>boolean</code> | 是否开启景深         |
 | opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光         |
 | opts.saoEnabled         | <code>boolean</code> | 是否开 sao           |
@@ -122,6 +123,7 @@ sao 开关
 | param.unrealBloomEnabled | <code>boolean</code> | 是否开启单个泛光 |
 | param.bloomRadius        | <code>number</code>  | 泛光半径         |
 | param.bloomStrength      | <code>number</code>  | 泛光强度         |
+| param.bloomThreshold     | <code>number</code>  | 泛光强度         |
 
 <a name="Composer+enableFxaaPass"></a>
 
@@ -185,6 +187,7 @@ sao 开关
 | opts.outlineEnabled     | <code>boolean</code> | 是否泛光             |
 | opts.bloomRadius        | <code>number</code>  | 泛光半径             |
 | opts.bloomStrength      | <code>number</code>  | 泛光强度             |
+| opts.bloomThreshold     | <code>number</code>  | 泛光线性衰减程度     |
 | opts.dofEnabled         | <code>boolean</code> | 是否开启景深         |
 | opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光         |
 | opts.saoEnabled         | <code>boolean</code> | 是否开 sao           |

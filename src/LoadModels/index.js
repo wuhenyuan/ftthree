@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-13 18:41:51
+ * @LastEditTime: 2022-08-01 18:06:20
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -16,14 +16,6 @@ class LoadModels {
     this.modelGroupsObj = {};
     this.scene = scene;
     this.animationManager = animationManager;
-  }
-
-  initLoader() {
-    const workerUrl = `./draco/`;
-    this.dracoLoader.setDecoderPath(workerUrl);
-    this.dracoLoader.setDecoderConfig({ type: 'js' });
-    this.dracoLoader.preload();
-    this.gltfLoader.setDRACOLoader(this.dracoLoader);
   }
 
   addModelGroup(name) {
@@ -45,7 +37,7 @@ class LoadModels {
   }
 
   addModelConfig(model) {
-    const { position, rotate, scale } = model.userData.config;
+    const { position, rotate, scale, isBloom, bloomList } = model.userData.config;
     const pos = position || [0, 0, 0];
     model.position.set(...pos);
     if (rotate) {
@@ -55,6 +47,15 @@ class LoadModels {
     }
     const curscale = scale || [1, 1, 1];
     model.scale.set(...curscale);
+    if (isBloom) {
+      if (bloomList.length > 0) {
+        for (let i = 0; i < bloomList.length; i++) {
+          bloom(this.scene, bloomList[i]);
+        }
+      } else {
+        bloom(this.scene, model.name);
+      }
+    }
     this.setDeptAndShadow(model.userData.config, model);
   }
 
@@ -66,8 +67,7 @@ class LoadModels {
       receiveShadow,
       depthTestState,
       depthWrite,
-      alphaTest,
-      isBloom
+      alphaTest
     } = config;
     const currMesh = mesh;
     if (currMesh.isMesh) {
@@ -79,7 +79,6 @@ class LoadModels {
       currMesh.material.depthWrite = depthWrite || true;
       currMesh.material.depthTest = depthTestState || true;
       currMesh.material.alphaTest = alphaTest || 0;
-      if (isBloom) bloom(this.scene, currMesh.name);
     } else {
       currMesh.children.map(item => {
         return this.setDeptAndShadow(config, item);

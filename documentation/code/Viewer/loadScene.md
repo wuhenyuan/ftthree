@@ -46,7 +46,7 @@ title: viewer
  * @Autor: xjh
  * @Date: 2022-05-27 17:58:13
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-13 18:46:47
+ * @LastEditTime: 2022-08-01 19:19:06
 -->
 <html lang="en">
   <head>
@@ -160,6 +160,7 @@ title: viewer
                 outlineEnabled: false, // 是否开启外轮廓高亮
                 bloomRadius: 0.01, // 泛光半径
                 bloomStrength: 0.05, // 泛光强度
+                bloomThreshold: 0.1,
                 dofEnabled: false, // 景深
                 unrealBloomEnabled: true, // 是否开启泛光
                 saoEnabled: false,
@@ -179,6 +180,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: false,
                 receiveShadow: false,
                 transparent: true,
@@ -194,6 +196,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
+                bloomList: [],
                 castShadow: false,
                 receiveShadow: true,
                 transparent: true,
@@ -226,6 +229,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: false,
                 receiveShadow: false,
                 transparent: true,
@@ -240,6 +244,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
+                bloomList: [],
                 castShadow: false,
                 receiveShadow: false,
                 transparent: true,
@@ -255,6 +260,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
+                bloomList: [],
                 castShadow: false,
                 receiveShadow: false,
                 transparent: true,
@@ -272,6 +278,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
+                bloomList: [],
                 castShadow: false,
                 receiveShadow: false,
                 transparent: true,
@@ -289,6 +296,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: false,
                 receiveShadow: false,
                 transparent: false,
@@ -437,6 +445,7 @@ title: viewer
                 outlineEnabled: false, // 是否开启外轮廓高亮
                 bloomRadius: 0, // 泛光半径
                 bloomStrength: 5, // 泛光强度
+                bloomThreshold: 0.1,
                 dofEnabled: false, // 景深
                 unrealBloomEnabled: false, // 是否开启泛光
                 saoEnabled: false,
@@ -456,6 +465,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: false,
                 transparent: false,
@@ -480,6 +490,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: false,
                 transparent: false,
@@ -495,6 +506,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: true,
                 transparent: true,
@@ -510,6 +522,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: true,
                 transparent: true,
@@ -523,6 +536,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: false,
                 receiveShadow: false,
                 transparent: true,
@@ -536,6 +550,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: false,
                 transparent: false,
@@ -551,6 +566,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: false,
                 isBloom: false,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: false,
                 transparent: true,
@@ -566,6 +582,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: true,
                 transparent: false,
@@ -581,6 +598,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: true,
                 transparent: false,
@@ -596,6 +614,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: false,
                 receiveShadow: true,
                 transparent: false,
@@ -611,6 +630,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: false,
                 receiveShadow: true,
                 transparent: false,
@@ -626,6 +646,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: true,
                 transparent: false,
@@ -641,6 +662,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: true,
                 transparent: true,
@@ -666,6 +688,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: true,
                 transparent: true,
@@ -681,6 +704,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
+                bloomList: [],
                 castShadow: false,
                 receiveShadow: true,
                 transparent: true,
@@ -728,6 +752,7 @@ title: viewer
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
+                bloomList: [],
                 castShadow: true,
                 receiveShadow: true,
                 transparent: true,

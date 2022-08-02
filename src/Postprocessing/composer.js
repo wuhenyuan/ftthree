@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-13 18:08:35
+ * @LastEditTime: 2022-08-01 17:11:05
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -30,6 +30,7 @@ import { createBloomPass } from './unrealBloom';
  * @param {boolean} opts.outlineEnabled -  是否泛光
  * @param {number} opts.bloomRadius -  泛光半径
  * @param {number} opts.bloomStrength -  泛光强度
+ * @param {number} opts.bloomThreshold - 泛光线性衰减程度
  * @param {boolean} opts.dofEnabled -  是否开启景深
  * @param {boolean} opts.unrealBloomEnabled - 是否开启泛光
  * @param {boolean}  opts.saoEnabled - 是否开sao
@@ -185,12 +186,14 @@ class Composer {
    * @param {boolean} param.unrealBloomEnabled -是否开启单个泛光
    * @param {number} param.bloomRadius -泛光半径
    * @param {number} param.bloomStrength - 泛光强度
+   * @param {number} param.bloomThreshold - 泛光强度
    */
-  enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength }) {
+  enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold }) {
     if (unrealBloomEnabled && !this.unrealBloomPass && this.composer) {
       const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this.sceneObj, {
         bloomRadius,
-        bloomStrength
+        bloomStrength,
+        bloomThreshold
       });
       this.composer.addPass(shaderPass);
       bloomComposer.addPass(this.renderPass);
@@ -289,6 +292,7 @@ class Composer {
    * @param {boolean} opts.outlineEnabled -  是否泛光
    * @param {number} opts.bloomRadius -  泛光半径
    * @param {number} opts.bloomStrength -  泛光强度
+   * @param {number} opts.bloomThreshold - 泛光线性衰减程度
    * @param {boolean} opts.dofEnabled -  是否开启景深
    * @param {boolean} opts.unrealBloomEnabled - 是否开启泛光
    * @param {boolean}  opts.saoEnabled - 是否开sao
@@ -315,7 +319,8 @@ class Composer {
       ssrEnabled, // 是否开启环境反射
       gammaEnabled,
       enabled,
-      smaaEnabled
+      smaaEnabled,
+      bloomThreshold
     } = opts;
     this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
@@ -323,7 +328,7 @@ class Composer {
     this.enableSaoPass(saoEnabled);
     this.enableSsaoPass(ssaoEnabled);
     this.enableOutlinePass(outlineEnabled);
-    this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength });
+    this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold });
     this.enableSmaaPass(smaaEnabled);
     this.enableSsrPass(ssrEnabled);
     this.enableFocusPass(dofEnabled);

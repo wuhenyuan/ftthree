@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-06-10 11:50:24
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-07 21:10:44
+ * @LastEditTime: 2022-08-01 17:08:51
  */
 import * as THREE from 'three';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
@@ -24,11 +24,11 @@ function createUnrealBloomPass(canvas, options) {
     0.85
   );
   const params = options || {
-    // bloomThreshold: 0.69,
-    bloomStrength: 5, // 辉光强度
+    bloomThreshold: 0,
+    bloomStrength: 1, // 辉光强度
     bloomRadius: 0
   };
-  bloomPass.threshold = 0;
+  bloomPass.threshold = params.bloomThreshold || 0;
   bloomPass.strength = params.bloomStrength;
   bloomPass.radius = params.bloomRadius;
   bloomPass.basic = new THREE.MeshBasicMaterial({ color: 0x29ebe2 });
