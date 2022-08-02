@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-02 11:54:58
+ * @LastEditTime: 2022-08-02 17:26:56
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -28,14 +28,21 @@ class Weather extends Entity {
    * @param {number} options.area - 粒子范围
    * @param {number} options.speed - 粒子速度
    * @param {boolean} options.isThunder - 是否打雷
+   * @param {boolean} options.isCloud - 是否多云
+   * @param {Array} options.position - 粒子位置
+   * @param {number} options.size - 粒子大小
    */
   constructor(options) {
     const baseOpt = {
       type: 'rain',
+      name: 'rain',
       count: 15000,
       area: 10000,
       speed: 1,
-      isThunder: true
+      isThunder: true,
+      isCloud: false,
+      position: [0, 0, 0],
+      size: 15
     };
 
     const curOpt = { ...baseOpt, ...options };
@@ -56,9 +63,6 @@ class Weather extends Entity {
     };
   }
 
-  /**
-   * @description 增加云层
-   */
   addCloud() {
     this.cloudParticles = [];
     const loader = new THREE.TextureLoader();
@@ -74,9 +78,9 @@ class Weather extends Entity {
         // eslint-disable-next-line no-shadow
         const cloud = new THREE.Mesh(cloudGeometry, cloudMaterial);
         cloud.position.set(
-          Math.random() * this.area - this.area / 2,
-          this.area,
-          Math.random() * this.area - 450
+          this.position[0] + Math.random() * this.area - this.area / 2,
+          this.position[1] + this.area,
+          this.position[2] + Math.random() * this.area - 450
         );
         cloud.rotation.x = 1.16;
         cloud.rotation.y = -0.12;
@@ -90,12 +94,14 @@ class Weather extends Entity {
   }
 
   addThunder() {
-    if (this.isThunder) {
-      this.point = new THREE.PointLight(0xffffff, 30, this.area, 1.7);
-      this.point.position.set(200, this.area, 100);
-      this.viewer.scene.add(this.point);
-      this.entities.push(this.point);
-    }
+    this.point = new THREE.PointLight(0xffffff, 30, this.area, 1.7);
+    this.point.position.set(
+      this.position[0] + 200,
+      this.position[1] + this.area,
+      this.position[2] + 100
+    );
+    this.viewer.scene.add(this.point);
+    this.entities.push(this.point);
   }
 
   createGeometry(colorAttr) {
@@ -106,9 +112,9 @@ class Weather extends Entity {
     const velocities = [];
     for (let i = 0; i < this.count; i++) {
       vertices.push(
-        Math.random() * this.area - this.area / 2,
-        Math.random() * this.area,
-        Math.random() * this.area - this.area / 2
+        this.position[0] + Math.random() * this.area - this.area / 2,
+        this.position[1] + Math.random() * this.area,
+        this.position[2] + Math.random() * this.area - this.area / 2
       );
       velocities.push(Math.random() - 0.5 / 3, this.speed + Math.random() / 5);
 
@@ -126,11 +132,11 @@ class Weather extends Entity {
     return rainGeometry;
   }
 
-  createMaterial(texturePath, size) {
+  createMaterial(texturePath) {
     const texture = new THREE.TextureLoader().load(texturePath);
     const rainMaterial = new THREE.PointsMaterial({
       color: new THREE.Color(0x535353),
-      size,
+      size: this.size,
       transparent: true,
       opacity: 0.6,
       depthTest: false,
@@ -144,8 +150,8 @@ class Weather extends Entity {
     return rainMaterial;
   }
 
-  addParticle(texturePath, size) {
-    const material = this.createMaterial(texturePath, size);
+  addParticle(texturePath) {
+    const material = this.createMaterial(texturePath);
     this.geometry = this.createGeometry(0xcccccc);
     this.particle = new THREE.Points(this.geometry, material);
     this.particle.sortParticles = true;
@@ -154,23 +160,20 @@ class Weather extends Entity {
   }
 
   add() {
-    this.name = this.type + this.createUuid();
+    this.name += this.createUuid();
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)
     );
     const texturePath = this.texturePath[this.type];
-    let size;
     switch (this.type) {
       case 'rain':
-        this.addCloud();
-        this.addThunder();
-        size = 10;
-        this.addParticle(texturePath, size);
+        if (this.isCloud) this.addCloud();
+        if (this.isThunder) this.addThunder();
+        this.addParticle(texturePath);
         break;
       case 'snow':
-        size = 5;
-        this.addParticle(texturePath, size);
+        this.addParticle(texturePath);
         break;
       default:
         break;
@@ -187,14 +190,22 @@ class Weather extends Entity {
 
   update() {
     if (this.type === 'rain') {
-      this.cloudParticles.forEach(i => {
-        const j = i;
-        j.rotation.z -= 0.002;
-      });
-      if ((this.isThunder && Math.random() > 0.93) || this.point.power > 100) {
-        if (this.point.power < 100)
-          this.point.position.set(Math.random() * 400, this.area - 300 + Math.random() * 200, 100);
-        this.point.power = 50 + Math.random() * 500;
+      if (this.isCloud) {
+        this.cloudParticles.forEach(i => {
+          const j = i;
+          j.rotation.z -= 0.002;
+        });
+      }
+      if (this.isThunder) {
+        if (Math.random() > 0.93 || this.point.power > 100) {
+          if (this.point.power < 100)
+            this.point.position.set(
+              this.position[0] + Math.random() * 400,
+              this.position[1] + this.area - 300 + Math.random() * 200,
+              this.position[2] + 100
+            );
+          this.point.power = 50 + Math.random() * 500;
+        }
       }
     }
     if (this.type === 'rain' || this.type === 'snow') {

@@ -64,7 +64,6 @@ const routeItems = [
   ["v-df659f46","/code/Entity/Plane/__index__.html",{"title":"__index__"},["/code/Entity/Plane/__index__","/code/Entity/Plane/__index__.md"]],
   ["v-27958b16","/code/Entity/Point/lineText.html",{"title":"线性文字"},["/code/Entity/Point/lineText","/code/Entity/Point/lineText.md"]],
   ["v-5b48193d","/code/Entity/Point/marker.html",{"title":"图标类"},["/code/Entity/Point/marker","/code/Entity/Point/marker.md"]],
-  ["v-39c469a3","/code/Entity/Point/rain.html",{"title":"rain"},["/code/Entity/Point/rain","/code/Entity/Point/rain.md"]],
   ["v-b6e9d672","/code/Entity/Point/weather.html",{"title":"weather"},["/code/Entity/Point/weather","/code/Entity/Point/weather.md"]],
   ["v-556766a9","/code/Entity/Point/__index__.html",{"title":"__index__"},["/code/Entity/Point/__index__","/code/Entity/Point/__index__.md"]],
   ["v-bea14ff0","/code/Entity/PolyExtruded/extrudeMesh.html",{"title":"extrudeMesh"},["/code/Entity/PolyExtruded/extrudeMesh","/code/Entity/PolyExtruded/extrudeMesh.md"]],

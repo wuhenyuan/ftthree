@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-02 15:15:31
+ * @LastEditTime: 2022-08-02 16:39:25
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -64,14 +64,18 @@
       viewer.scene.add(skySphereBox);
     });
 
-    const particle = new ftthree.Weather({
+    let weather = new ftthree.Weather({
       type: 'rain',
-      count: 10000,
+      name: 'rain1',
+      count: 5000,
       area: 500,
       speed: 0.3,
-      isThunder: true
+      isThunder: true,
+      isCloud: false,
+      size: 30,
+      position: [0, 0, 0]
     });
-    viewer.addEntity(particle);
+    viewer.addEntity(weather);
     const glbLayer = new ftthree.GlbLayer();
     glbLayer.addGltfModel(
       'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
@@ -92,26 +96,34 @@
         '下雪',
       ])
       .onChange(function (value) {
-        viewer.removeEntity(particle);
+        console.log(weather);
+        viewer.removeEntity(weather);
         if (value === '下雨') {
-          const particle = new ftthree.Weather({
+          weather = new ftthree.Weather({
             type: 'rain',
-            count: 10000,
+            name: 'rain1',
+            count: 5000,
             area: 500,
             speed: 0.3,
-            isThunder: true
+            isThunder: true,
+            isCloud: false,
+            size: 30,
+            position: [0, 0, 0]
           });
-          viewer.addEntity(particle);
         } else {
-          const particle = new ftthree.Weather({
+          weather = new ftthree.Weather({
             type: 'snow',
-            count: 10000,
+            name: 'snow1',
+            count: 5000,
             area: 500,
             speed: 0.3,
-            isThunder: true
+            isThunder: false,
+            isCloud: false,
+            size: 5,
+            position: [0, 0, 0]
           });
-          viewer.addEntity(particle);
         }
+        viewer.addEntity(weather);
       });
 
   </script>

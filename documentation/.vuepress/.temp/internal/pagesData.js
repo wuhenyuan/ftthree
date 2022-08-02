@@ -125,8 +125,6 @@ export const pagesData = {
   "v-27958b16": () => import(/* webpackChunkName: "v-27958b16" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/lineText.html.js").then(({ data }) => data),
   // path: /code/Entity/Point/marker.html
   "v-5b48193d": () => import(/* webpackChunkName: "v-5b48193d" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/marker.html.js").then(({ data }) => data),
-  // path: /code/Entity/Point/rain.html
-  "v-39c469a3": () => import(/* webpackChunkName: "v-39c469a3" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/rain.html.js").then(({ data }) => data),
   // path: /code/Entity/Point/weather.html
   "v-b6e9d672": () => import(/* webpackChunkName: "v-b6e9d672" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/weather.html.js").then(({ data }) => data),
   // path: /code/Entity/Point/__index__.html

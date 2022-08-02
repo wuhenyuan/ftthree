@@ -1,6 +1,4 @@
----
-title: weather
----
+## title: weather
 
 # weather
 
@@ -9,12 +7,7 @@ title: weather
 ## Weather
 
 **Kind**: global class  
-**Version**: 1.0.0
-
-- [Weather](#Weather)
-  - [new Weather(options)](#new_Weather_new)
-  - [.addCloud()](#Weather+addCloud)
-
+**Version**: 1.0.0  
 <a name="new_Weather_new"></a>
 
 ### new Weather(options)
@@ -31,14 +24,9 @@ title: weather
 | options.area      | <code>number</code>  | 粒子范围    |
 | options.speed     | <code>number</code>  | 粒子速度    |
 | options.isThunder | <code>boolean</code> | 是否打雷    |
-
-<a name="Weather+addCloud"></a>
-
-### weather.addCloud()
-
-增加云层
-
-**Kind**: instance method of [<code>Weather</code>](#Weather)
+| options.isCloud   | <code>boolean</code> | 是否多云    |
+| options.position  | <code>Array</code>   | 粒子位置    |
+| options.size      | <code>number</code>  | 粒子大小    |
 
 ## **运行示例**
 
@@ -55,6 +43,14 @@ title: weather
 ::: details 代码示例
 
 ```html
+<!--
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-05-06 10:55:43
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-02 16:39:25
+ * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -111,14 +107,18 @@ title: weather
         viewer.scene.add(skySphereBox);
       });
 
-      const particle = new ftthree.Weather({
+      let weather = new ftthree.Weather({
         type: 'rain',
-        count: 10000,
+        name: 'rain1',
+        count: 5000,
         area: 500,
         speed: 0.3,
-        isThunder: true
+        isThunder: true,
+        isCloud: false,
+        size: 30,
+        position: [0, 0, 0]
       });
-      viewer.addEntity(particle);
+      viewer.addEntity(weather);
       const glbLayer = new ftthree.GlbLayer();
       glbLayer.addGltfModel(
         'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
@@ -133,28 +133,35 @@ title: weather
       const params = {
         type: '下雨'
       };
-
       gui.add(params, 'type', ['下雨', '下雪']).onChange(function (value) {
-        viewer.removeEntity(particle);
+        console.log(weather);
+        viewer.removeEntity(weather);
         if (value === '下雨') {
-          const particle = new ftthree.Weather({
+          weather = new ftthree.Weather({
             type: 'rain',
-            count: 10000,
+            name: 'rain1',
+            count: 5000,
             area: 500,
             speed: 0.3,
-            isThunder: true
+            isThunder: true,
+            isCloud: false,
+            size: 30,
+            position: [0, 0, 0]
           });
-          viewer.addEntity(particle);
         } else {
-          const particle = new ftthree.Weather({
+          weather = new ftthree.Weather({
             type: 'snow',
-            count: 10000,
+            name: 'snow1',
+            count: 5000,
             area: 500,
             speed: 0.3,
-            isThunder: true
+            isThunder: false,
+            isCloud: false,
+            size: 5,
+            position: [0, 0, 0]
           });
-          viewer.addEntity(particle);
         }
+        viewer.addEntity(weather);
       });
     </script>
   </body>

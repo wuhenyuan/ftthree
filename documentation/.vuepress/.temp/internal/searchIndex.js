@@ -1675,35 +1675,14 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "rain",
+    "title": "weather",
     "headers": [
       {
         "level": 2,
-        "title": "Particle",
-        "slug": "particle",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Particle(options)",
-            "slug": "new-particle-options",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "particle.addCloud()",
-            "slug": "particle-addcloud",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Point/rain.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "weather",
-    "headers": [
+        "title": "title: weather",
+        "slug": "title-weather",
+        "children": []
+      },
       {
         "level": 2,
         "title": "Weather",
@@ -1713,12 +1692,6 @@ export const searchIndex = [
             "level": 3,
             "title": "new Weather(options)",
             "slug": "new-weather-options",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "weather.addCloud()",
-            "slug": "weather-addcloud",
             "children": []
           }
         ]
