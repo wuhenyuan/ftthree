@@ -118,6 +118,7 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
+          envMapIntensity: 1,
           bloomList: []
         },
         {
@@ -134,6 +135,7 @@ const sceneConfig = {
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: [],
+          envMapIntensity: 1,
           bloomList: []
         }
         // {

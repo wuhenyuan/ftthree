@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: xjh
- * @LastEditTime: 2022-08-02 11:12:43
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-04 09:57:32
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -70,7 +70,9 @@ class LoadModels {
       receiveShadow,
       depthTestState,
       depthWrite,
-      alphaTest
+      alphaTest,
+      envmapUrl,
+      envMapIntensity
     } = config;
     const currMesh = mesh;
     if (currMesh.isMesh) {
@@ -82,6 +84,13 @@ class LoadModels {
       currMesh.material.depthWrite = depthWrite || true;
       currMesh.material.depthTest = depthTestState || true;
       currMesh.material.alphaTest = alphaTest || 0;
+      if (envmapUrl.length > 0) {
+        const cubeTexture = new THREE.CubeTextureLoader().load(envmapUrl);
+        cubeTexture.magFilter = THREE.LinearFilter;
+        cubeTexture.minFilter = THREE.LinearFilter;
+        currMesh.material.envMapIntensity = envMapIntensity;
+        currMesh.material.envMap = cubeTexture;
+      }
     } else {
       currMesh.children.map(item => {
         return this.setDeptAndShadow(config, item);

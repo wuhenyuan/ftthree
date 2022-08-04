@@ -1,4 +1,6 @@
-## title: weather
+---
+title: weather
+---
 
 # weather
 
@@ -16,17 +18,18 @@
 
 **Returns**: [<code>Weather</code>](#Weather) - -返回降雨天气或者降雪天气
 
-| Param             | Type                 | Description |
-| ----------------- | -------------------- | ----------- |
-| options           | <code>object</code>  | 参数        |
-| options.type      | <code>string</code>  | 粒子类型    |
-| options.count     | <code>number</code>  | 粒子数量    |
-| options.area      | <code>number</code>  | 粒子范围    |
-| options.speed     | <code>number</code>  | 粒子速度    |
-| options.isThunder | <code>boolean</code> | 是否打雷    |
-| options.isCloud   | <code>boolean</code> | 是否多云    |
-| options.position  | <code>Array</code>   | 粒子位置    |
-| options.size      | <code>number</code>  | 粒子大小    |
+| Param                   | Type                 | Description           |
+| ----------------------- | -------------------- | --------------------- |
+| options                 | <code>object</code>  | 参数                  |
+| options.type            | <code>string</code>  | 粒子类型              |
+| options.count           | <code>number</code>  | 粒子数量              |
+| options.area            | <code>number</code>  | 粒子范围              |
+| options.speed           | <code>number</code>  | 粒子速度              |
+| options.isThunder       | <code>boolean</code> | 是否打雷              |
+| options.isCloud         | <code>boolean</code> | 是否多云              |
+| options.position        | <code>Array</code>   | 粒子位置              |
+| options.size            | <code>number</code>  | 粒子大小              |
+| options.sizeAttenuation | <code>number</code>  | 粒子是否近大远小 (雪) |
 
 ## **运行示例**
 
@@ -43,14 +46,6 @@
 ::: details 代码示例
 
 ```html
-<!--
- * @Author: wenrongz 2920356983@qq.com
- * @Date: 2022-05-06 10:55:43
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-02 16:39:25
- * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
--->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -87,17 +82,14 @@
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [0, 0],
-        height: 400
+        height: 345.9192302827655
       });
       window.viewer = viewer;
-      viewer.cameraControl.controls.target.set(0, 100, 0);
-      viewer.cameraControl.controls.maxDistance = 300;
+      viewer.cameraControl.controls.target.set(0, 345.9192302827655, 0);
+      // viewer.cameraControl.controls.maxDistance = 300;
       // 修改光配合效果
       const directional = new ftthree.DirectionalLight(0xffeedd);
       directional.position.set(0, 0, 1);
-      viewer.scene.add(directional);
-      // viewer.scene.fog = new ftthree.FogExp2(0xadacaa, 0.0015);
-      // viewer.renderer.setClearColor(viewer.scene.fog.color);
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
         10000,
         '../assets/skybox/27.jpg',
@@ -112,12 +104,13 @@
         name: 'rain1',
         count: 5000,
         area: 500,
-        speed: 0.3,
+        speed: 0.1,
         isThunder: true,
-        isCloud: false,
+        isCloud: true,
         size: 30,
         position: [0, 0, 0]
       });
+      window.weather = weather;
       viewer.addEntity(weather);
       const glbLayer = new ftthree.GlbLayer();
       glbLayer.addGltfModel(
@@ -139,12 +132,11 @@
         if (value === '下雨') {
           weather = new ftthree.Weather({
             type: 'rain',
-            name: 'rain1',
             count: 5000,
             area: 500,
-            speed: 0.3,
+            speed: 0.1,
             isThunder: true,
-            isCloud: false,
+            isCloud: true,
             size: 30,
             position: [0, 0, 0]
           });

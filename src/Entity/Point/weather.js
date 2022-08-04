@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-02 17:26:56
+ * @LastEditTime: 2022-08-03 18:25:23
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -31,6 +31,7 @@ class Weather extends Entity {
    * @param {boolean} options.isCloud - 是否多云
    * @param {Array} options.position - 粒子位置
    * @param {number} options.size - 粒子大小
+   * @param {number} options.sizeAttenuation - 粒子是否近大远小  (雪)
    */
   constructor(options) {
     const baseOpt = {
@@ -42,7 +43,8 @@ class Weather extends Entity {
       isThunder: true,
       isCloud: false,
       position: [0, 0, 0],
-      size: 15
+      size: 15,
+      sizeAttenuation: false
     };
 
     const curOpt = { ...baseOpt, ...options };
@@ -58,9 +60,11 @@ class Weather extends Entity {
 
     // 纹理对应路径
     this.texturePath = {
-      rain,
+      // rain,
       snow
     };
+    this.time = 0;
+    this.clock = new THREE.Clock();
   }
 
   addCloud() {
@@ -105,7 +109,7 @@ class Weather extends Entity {
   }
 
   createGeometry(colorAttr) {
-    const rainGeometry = new THREE.BufferGeometry();
+    const geometry = new THREE.BufferGeometry();
     const vertices = [];
     this.positions = [];
     const colors = [];
@@ -126,15 +130,15 @@ class Weather extends Entity {
       colors.push(color.r, color.g, color.b);
     }
     this.positions = vertices;
-    rainGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-    rainGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    rainGeometry.setAttribute('velocity', new THREE.Float32BufferAttribute(velocities, 2)); // xy两个方向上的偏移量
-    return rainGeometry;
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.setAttribute('velocity', new THREE.Float32BufferAttribute(velocities, 2)); // xy两个方向上的偏移量
+    return geometry;
   }
 
   createMaterial(texturePath) {
     const texture = new THREE.TextureLoader().load(texturePath);
-    const rainMaterial = new THREE.PointsMaterial({
+    const material = new THREE.PointsMaterial({
       color: new THREE.Color(0x535353),
       size: this.size,
       transparent: true,
@@ -142,21 +146,179 @@ class Weather extends Entity {
       depthTest: false,
       map: texture,
       vertexColors: true,
-      sizeAttenuation: true, // 粒子远小近大
+      sizeAttenuation: this.sizeAttenuation, // 粒子远小近大
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
-    rainMaterial.format = THREE.RGBAFormat;
-    return rainMaterial;
+    material.format = THREE.RGBAFormat;
+    return material;
   }
 
   addParticle(texturePath) {
     const material = this.createMaterial(texturePath);
     this.geometry = this.createGeometry(0xcccccc);
-    this.particle = new THREE.Points(this.geometry, material);
+    const particle = new THREE.Points(this.geometry, material);
     this.particle.sortParticles = true;
-    this.entities.push(this.particle);
-    this.viewer.scene.add(this.particle);
+    this.entities.push(particle);
+    this.viewer.scene.add(particle);
+    // this.group.add(this.particle);
+  }
+
+  createRainGeometry() {
+    // 创建包围盒设置范围
+    const box = new THREE.Box3(
+      new THREE.Vector3(
+        -this.position[0] - this.area / 2,
+        -this.position[1],
+        -this.position[2] - this.area / 2
+      ),
+      new THREE.Vector3(
+        this.position[0] + this.area,
+        this.position[1] + this.area,
+        this.position[2] + this.area
+      )
+    );
+    const geometry = new THREE.BufferGeometry();
+    const vertices = [];
+    const normals = [];
+    const uvs = [];
+    const indices = [];
+
+    for (let i = 0; i < this.count; i++) {
+      const pos = new THREE.Vector3();
+      pos.x = Math.random() * (box.max.x - box.min.x) + box.min.x;
+      pos.y = Math.random() * (box.max.y - box.min.y) + box.min.y;
+      pos.z = Math.random() * (box.max.z - box.min.z) + box.min.z;
+
+      //  const height = (box.max.y - box.min.y) / this.size;
+      const height = this.size;
+      const width = height / 50;
+
+      vertices.push(
+        pos.x + width,
+        pos.y + height / 2,
+        pos.z,
+        pos.x - width,
+        pos.y + height / 2,
+        pos.z,
+        pos.x - width,
+        pos.y - height / 2,
+        pos.z,
+        pos.x + width,
+        pos.y - height / 2,
+        pos.z
+      );
+
+      normals.push(
+        pos.x,
+        pos.y,
+        pos.z,
+        pos.x,
+        pos.y,
+        pos.z,
+        pos.x,
+        pos.y,
+        pos.z,
+        pos.x,
+        pos.y,
+        pos.z
+      );
+
+      uvs.push(1, 1, 0, 1, 0, 0, 1, 0);
+
+      indices.push(i * 4 + 0, i * 4 + 1, i * 4 + 2, i * 4 + 0, i * 4 + 2, i * 4 + 3);
+    }
+
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(vertices), 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(normals), 3));
+    geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uvs), 2));
+    geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indices), 1));
+    return geometry;
+  }
+
+  createRainMaterial() {
+    const material = new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.8,
+      map: new THREE.TextureLoader().load(rain),
+      depthWrite: false,
+      depthTest: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    material.onBeforeCompile = shader => {
+      const getFoot = `
+          uniform float top;
+          uniform float bottom;
+          uniform float time;
+          #include <common>
+          float angle(float x, float y){
+            return atan(y, x);
+          }
+          vec2 getFoot(vec2 camera,vec2 normal,vec2 pos){
+              vec2 position;
+
+              float distanceLen = distance(pos, normal);
+
+              float a = angle(camera.x - normal.x, camera.y - normal.y);
+
+              if(pos.x > normal.x){
+                a -= 0.785; 
+              }
+              else{
+                a += 0.785; 
+              }
+
+              position.x = cos(a) * distanceLen;
+              position.y = sin(a) * distanceLen;
+              
+              return position + normal;
+          }
+          `;
+      const beginVertex = `
+          vec2 foot = getFoot(vec2(cameraPosition.x, cameraPosition.z),  vec2(normal.x, normal.z), vec2(position.x, position.z));
+          float height = top-bottom;
+          float y = normal.y - bottom - height*time;
+          if(y < 0.0) y += height;
+          float ratio = (1.0 - y /height) * (1.0 - y /height);
+          y = height * (1.0 - ratio);
+          y += bottom;
+          y += position.y - normal.y;
+          vec3 transformed = vec3( foot.x, y, foot.y );
+          // vec3 transformed = vec3( position );
+          `;
+      // eslint-disable-next-line no-param-reassign
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', getFoot);
+      // eslint-disable-next-line no-param-reassign
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', beginVertex);
+
+      // eslint-disable-next-line no-param-reassign
+      shader.uniforms.cameraPosition = {
+        value: new THREE.Vector3(0, 200, 0)
+      };
+      // eslint-disable-next-line no-param-reassign
+      shader.uniforms.top = {
+        value: this.position[1] + this.area
+      };
+      // eslint-disable-next-line no-param-reassign
+      shader.uniforms.bottom = {
+        value: -this.position[1]
+      };
+      // eslint-disable-next-line no-param-reassign
+      shader.uniforms.time = {
+        value: 0
+      };
+      material.uniforms = shader.uniforms;
+    };
+    return material;
+  }
+
+  addRain() {
+    const geometry = this.createRainGeometry();
+    this.material = this.createRainMaterial();
+    const mesh = new THREE.Mesh(geometry, this.material);
+    this.entities.push(mesh);
+    this.viewer.scene.add(mesh);
   }
 
   add() {
@@ -170,7 +332,7 @@ class Weather extends Entity {
       case 'rain':
         if (this.isCloud) this.addCloud();
         if (this.isThunder) this.addThunder();
-        this.addParticle(texturePath);
+        this.addRain();
         break;
       case 'snow':
         this.addParticle(texturePath);
@@ -207,26 +369,35 @@ class Weather extends Entity {
           this.point.power = 50 + Math.random() * 500;
         }
       }
+
+      this.time = (this.time + this.clock.getDelta() * this.speed) % 1;
+
+      this.material.cameraPosition = this.viewer.camera.position;
+
+      if (this.material.uniforms) {
+        this.material.uniforms.cameraPosition.value = this.viewer.camera.position;
+        this.material.uniforms.time.value = this.time;
+      }
     }
-    if (this.type === 'rain' || this.type === 'snow') {
+    if (this.type === 'snow') {
       const postBufferAttr = this.geometry.getAttribute('position');
       const velBufferAttr = this.geometry.getAttribute('velocity');
       for (let i = 0; i < postBufferAttr.count; i++) {
-        // let posX = postBufferAttr.getX(i);
+        let posX = postBufferAttr.getX(i);
         let posY = postBufferAttr.getY(i);
 
-        // const velX = velBufferAttr.getX(i);
+        let velX = velBufferAttr.getX(i);
         const velY = velBufferAttr.getY(i);
 
-        // posX -= velX;
+        posX -= velX;
         posY -= velY;
 
-        // if (posX <= -20 || posX >= 20) velX *= -1;
+        if (posX <= -20 || posX >= 20) velX *= -1;
         if (posY <= 0) posY = this.area;
 
-        // postBufferAttr.setX(i, posX);
+        postBufferAttr.setX(i, posX);
         postBufferAttr.setY(i, posY);
-        // velBufferAttr.setX(i, velX);
+        velBufferAttr.setX(i, velX);
       }
       postBufferAttr.needsUpdate = true;
       velBufferAttr.needsUpdate = true;
