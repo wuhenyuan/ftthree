@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-03 18:25:23
+ * @LastEditTime: 2022-08-05 11:24:24
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -65,6 +65,7 @@ class Weather extends Entity {
     };
     this.time = 0;
     this.clock = new THREE.Clock();
+    this.isUpdate = false;
   }
 
   addCloud() {
@@ -168,9 +169,9 @@ class Weather extends Entity {
     // 创建包围盒设置范围
     const box = new THREE.Box3(
       new THREE.Vector3(
-        -this.position[0] - this.area / 2,
+        this.position[0] - this.area,
         -this.position[1],
-        -this.position[2] - this.area / 2
+        this.position[2] - this.area
       ),
       new THREE.Vector3(
         this.position[0] + this.area,
@@ -189,7 +190,6 @@ class Weather extends Entity {
       pos.x = Math.random() * (box.max.x - box.min.x) + box.min.x;
       pos.y = Math.random() * (box.max.y - box.min.y) + box.min.y;
       pos.z = Math.random() * (box.max.z - box.min.z) + box.min.z;
-
       //  const height = (box.max.y - box.min.y) / this.size;
       const height = this.size;
       const width = height / 50;
@@ -233,6 +233,7 @@ class Weather extends Entity {
     geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(normals), 3));
     geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uvs), 2));
     geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indices), 1));
+
     return geometry;
   }
 
@@ -241,7 +242,7 @@ class Weather extends Entity {
       transparent: true,
       opacity: 0.8,
       map: new THREE.TextureLoader().load(rain),
-      depthWrite: false,
+      // depthWrite: false,
       depthTest: false,
       blending: THREE.AdditiveBlending
     });
@@ -314,9 +315,9 @@ class Weather extends Entity {
   }
 
   addRain() {
-    const geometry = this.createRainGeometry();
+    this.rainGeometry = this.createRainGeometry();
     this.material = this.createRainMaterial();
-    const mesh = new THREE.Mesh(geometry, this.material);
+    const mesh = new THREE.Mesh(this.rainGeometry, this.material);
     this.entities.push(mesh);
     this.viewer.scene.add(mesh);
   }
@@ -350,6 +351,14 @@ class Weather extends Entity {
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 
+  updateGeometry() {
+    const geometry = this.createRainGeometry();
+    geometry.getAttribute('position').needsUpdate = true;
+    geometry.getAttribute('normal').needsUpdate = true;
+    geometry.getAttribute('uv').needsUpdate = true;
+    return geometry;
+  }
+
   update() {
     if (this.type === 'rain') {
       if (this.isCloud) {
@@ -368,6 +377,11 @@ class Weather extends Entity {
             );
           this.point.power = 50 + Math.random() * 500;
         }
+      }
+
+      if (this.isUpdate) {
+        this.rainGeometry = this.updateGeometry();
+        this.isUpdate = !this.isUpdate;
       }
 
       this.time = (this.time + this.clock.getDelta() * this.speed) % 1;
