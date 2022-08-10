@@ -633,6 +633,41 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "circleSweepPass",
+    "headers": [],
+    "path": "/code/Renderer/circleSweepPass.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "css3dRenderer",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FTCSS3DRenderer",
+        "slug": "ftcss3drenderer",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FTCSS3DRenderer(option)",
+            "slug": "new-ftcss3drenderer-option",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Renderer/css3dRenderer.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Renderer/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "common",
     "headers": [
       {
@@ -1167,41 +1202,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Viewer/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "circleSweepPass",
-    "headers": [],
-    "path": "/code/Renderer/circleSweepPass.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "css3dRenderer",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FTCSS3DRenderer",
-        "slug": "ftcss3drenderer",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FTCSS3DRenderer(option)",
-            "slug": "new-ftcss3drenderer-option",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Renderer/css3dRenderer.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Renderer/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

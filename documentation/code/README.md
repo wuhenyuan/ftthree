@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-02 14:28:32
+ * @LastEditTime: 2022-08-10 14:30:02
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -28,13 +28,12 @@
 
 ## 核心类
 
-| 序号 |                             内容                             |      说明      |
-| ---- | :----------------------------------------------------------: | :------------: |
-| 1    |           [new ftThree.Entity](./Entity/entity.md)           |   基础实体类   |
-| 2    | [new ftThree.AnimationManager](./Viewer/animationManager.md) | 全局动画管理器 |
-| 3    |         [new ftThree.SkyUtils](./Viewer/skyUtils.md)         |    天空盒子    |
-| 4    |     [new ftThree.Composer](./Postprocessing/composer.md)     |   后期处理类   |
-| 5    |           [viewer.environmentHDR](./Viewer/hdr.md)           |     hdr 类     |
+| 序号 |                         内容                         |    说明    |
+| ---- | :--------------------------------------------------: | :--------: |
+| 1    |       [new ftThree.Entity](./Entity/entity.md)       | 基础实体类 |
+| 2    |     [new ftThree.SkyUtils](./Viewer/skyUtils.md)     |  天空盒子  |
+| 3    | [new ftThree.Composer](./Postprocessing/composer.md) | 后期处理类 |
+| 4    |       [viewer.environmentHDR](./Viewer/hdr.md)       |   hdr 类   |
 
 ---
 
@@ -66,7 +65,7 @@
 | 4    |          [Sao](./Postprocessing/sao.md)          |     sao 设置     |
 | 5    |         [Ssao](./Postprocessing/ssao.md)         |  环境光遮蔽设置  |
 | 6    |   [FocusPass](./Postprocessing/focusShader.md)   |     景深模糊     |
-| 6    | [groundMirror](./Postprocessing/groundMirror.md) |     镜面反射     |
+| 7    | [groundMirror](./Postprocessing/groundMirror.md) |     镜面反射     |
 
 ## 天气变化
 
@@ -100,3 +99,4 @@
 | 13   |  [new ftThree.PerspectiveMode](./Postprocessing/perspectiveMode.md)   |   透视模式   |
 | 14   |            [new ftThree.WalkMan](./LoadService/walkman.md)            |   行走模式   |
 | 15   |         [new ftThree.PlaneWebm](./Entity/Plane/planeWebm.md)          |   视频纹理   |
+| 16   |         [new ftThree.RiseCloud](./Entity/Point/riseCloud.md)          |   上升粒子   |

@@ -3,11 +3,12 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-13 17:43:03
+ * @LastEditTime: 2022-08-10 11:22:47
  */
 import * as THREE from 'three';
 import SkyBox from './skybox';
 import LightsController from './light';
+import SkyUtils from '../Viewer/skyUtils';
 
 export default class Environment {
   constructor(viewer, opts) {
@@ -40,10 +41,14 @@ export default class Environment {
   }
 
   initSkybox(skybox) {
-    this.skybox = new SkyBox({ scene: this.scene, data: skybox });
-    // this.skybox = ftThree.SkyUtils.createSky(4000, 64, 64, new ftThree.Vector3(0, 0, 0));
-    // this.skybox.name = 'skybox';
-    // this.scene.add(this.skybox);
+    const type = skybox.type || 'sphere';
+    if (type === 'sphere') {
+      this.skybox = new SkyBox({ scene: this.scene, data: skybox });
+    } else if (type === 'cube') {
+      SkyUtils.createSkyFromTextures(skybox.texture).then(texture => {
+        this.scene.background = texture;
+      });
+    }
   }
 
   setFog(fog) {
@@ -60,7 +65,14 @@ export default class Environment {
     this.clearEnvironment();
     this.setRenderer(renderer);
     this.lights.reload(lights);
-    this.skybox.reload(skybox);
+    const type = skybox.type || 'sphere';
+    if (type === 'sphere') {
+      this.skybox.reload(skybox);
+    } else if (type === 'cube') {
+      SkyUtils.createSkyFromTextures(skybox.texture).then(texture => {
+        this.scene.background = texture;
+      });
+    }
     this.setFog(fog);
     this.setPostProcessing(postProcessing);
   }

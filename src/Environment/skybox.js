@@ -63,7 +63,6 @@ export default class SkyBox {
       l.wrapT = THREE.RepeatWrapping;
       skyBox.material.uniforms.map.value = l;
       skyBox.position.set(position.x, position.y, position.z);
-      // skyBox.material.depthWrite = depthWrite;
     }
   }
 }

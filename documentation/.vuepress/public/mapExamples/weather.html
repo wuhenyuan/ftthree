@@ -39,6 +39,8 @@
       height: 345.9192302827655
     });
     window.viewer = viewer;
+    viewer.camera.far = 1000;
+    viewer.camera.near = 0;
     viewer.cameraControl.controls.target.set(0, 345.9192302827655, 0);
     // viewer.cameraControl.controls.maxDistance = 300;
     // 修改光配合效果
@@ -131,10 +133,11 @@
             viewer.addEntity(weather);
             setTimeout(() => {
               // 更新雨滴参数
-              weather.area = 1500;
-              weather.position = [0, 200, 0];
+              weather.area = 1000;
+              weather.count = 5000;
+              weather.position = [200, 200, 200];
               weather.isUpdate = true;
-            }, 5000);
+            }, 1000);
             break;
           default:
             break;

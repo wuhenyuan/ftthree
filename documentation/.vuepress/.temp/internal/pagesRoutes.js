@@ -25,6 +25,9 @@ const routeItems = [
   ["v-e5f43caa","/code/Postprocessing/sao.html",{"title":"sao"},["/code/Postprocessing/sao","/code/Postprocessing/sao.md"]],
   ["v-2eaedd50","/code/Postprocessing/ssao.html",{"title":""},["/code/Postprocessing/ssao","/code/Postprocessing/ssao.md"]],
   ["v-1fa91e40","/code/Postprocessing/unrealBloom.html",{"title":"unrealBloom"},["/code/Postprocessing/unrealBloom","/code/Postprocessing/unrealBloom.md"]],
+  ["v-5b48c88f","/code/Renderer/circleSweepPass.html",{"title":"circleSweepPass"},["/code/Renderer/circleSweepPass","/code/Renderer/circleSweepPass.md"]],
+  ["v-84f685f6","/code/Renderer/css3dRenderer.html",{"title":"css3dRenderer"},["/code/Renderer/css3dRenderer","/code/Renderer/css3dRenderer.md"]],
+  ["v-11b303ca","/code/Renderer/__index__.html",{"title":"__index__"},["/code/Renderer/__index__","/code/Renderer/__index__.md"]],
   ["v-c511e42c","/code/Util/common.html",{"title":"common"},["/code/Util/common","/code/Util/common.md"]],
   ["v-7b3c37a1","/code/Util/defineReactive.html",{"title":"defineReactive"},["/code/Util/defineReactive","/code/Util/defineReactive.md"]],
   ["v-3e1b8249","/code/Util/destroyAble.html",{"title":"destroyAble"},["/code/Util/destroyAble","/code/Util/destroyAble.md"]],
@@ -38,9 +41,6 @@ const routeItems = [
   ["v-75682fb5","/code/Viewer/skyUtils.html",{"title":"skyUtils"},["/code/Viewer/skyUtils","/code/Viewer/skyUtils.md"]],
   ["v-2330a9f3","/code/Viewer/viewer.html",{"title":"viewer"},["/code/Viewer/viewer","/code/Viewer/viewer.md"]],
   ["v-2a9f674a","/code/Viewer/__index__.html",{"title":"__index__"},["/code/Viewer/__index__","/code/Viewer/__index__.md"]],
-  ["v-5b48c88f","/code/Renderer/circleSweepPass.html",{"title":"circleSweepPass"},["/code/Renderer/circleSweepPass","/code/Renderer/circleSweepPass.md"]],
-  ["v-84f685f6","/code/Renderer/css3dRenderer.html",{"title":"css3dRenderer"},["/code/Renderer/css3dRenderer","/code/Renderer/css3dRenderer.md"]],
-  ["v-11b303ca","/code/Renderer/__index__.html",{"title":"__index__"},["/code/Renderer/__index__","/code/Renderer/__index__.md"]],
   ["v-ff69d134","/code/WeatherChange/cubeSkyBox.html",{"title":"cubeSkyBox"},["/code/WeatherChange/cubeSkyBox","/code/WeatherChange/cubeSkyBox.md"]],
   ["v-5771a5d6","/code/WeatherChange/dayNightConvert.html",{"title":"dayNightConvert"},["/code/WeatherChange/dayNightConvert","/code/WeatherChange/dayNightConvert.md"]],
   ["v-390d130a","/code/WeatherChange/modelConvert.html",{"title":"modelConvert"},["/code/WeatherChange/modelConvert","/code/WeatherChange/modelConvert.md"]],
@@ -74,6 +74,7 @@ const routeItems = [
   ["v-1be025c4","/code/LoadService/threejs-3d-tiles/tile-header.html",{"title":"tile-header"},["/code/LoadService/threejs-3d-tiles/tile-header","/code/LoadService/threejs-3d-tiles/tile-header.md"]],
   ["v-b4eca666","/code/LoadService/threejs-3d-tiles/tile-parsers.html",{"title":"tile-parsers"},["/code/LoadService/threejs-3d-tiles/tile-parsers","/code/LoadService/threejs-3d-tiles/tile-parsers.md"]],
   ["v-3706649a","/404.html",{"title":""},["/404"]],
+  ["v-0ea00362","/code/Entity/Point/riseCloud.html",{"title":"riseCloud"},["/code/Entity/Point/riseCloud","/code/Entity/Point/riseCloud.md"]],
 ]
 
 export const pagesRoutes = routeItems.reduce(

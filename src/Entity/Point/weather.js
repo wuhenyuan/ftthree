@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-05 11:24:24
+ * @LastEditTime: 2022-08-05 18:20:34
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -159,7 +159,7 @@ class Weather extends Entity {
     const material = this.createMaterial(texturePath);
     this.geometry = this.createGeometry(0xcccccc);
     const particle = new THREE.Points(this.geometry, material);
-    this.particle.sortParticles = true;
+    particle.sortParticles = true;
     this.entities.push(particle);
     this.viewer.scene.add(particle);
     // this.group.add(this.particle);
@@ -175,7 +175,7 @@ class Weather extends Entity {
       ),
       new THREE.Vector3(
         this.position[0] + this.area,
-        this.position[1] + this.area,
+        this.position[1],
         this.position[2] + this.area
       )
     );
@@ -242,10 +242,11 @@ class Weather extends Entity {
       transparent: true,
       opacity: 0.8,
       map: new THREE.TextureLoader().load(rain),
-      // depthWrite: false,
+      depthWrite: false,
       depthTest: false,
       blending: THREE.AdditiveBlending
     });
+    material.format = THREE.RGBAFormat;
 
     material.onBeforeCompile = shader => {
       const getFoot = `
@@ -299,7 +300,7 @@ class Weather extends Entity {
       };
       // eslint-disable-next-line no-param-reassign
       shader.uniforms.top = {
-        value: this.position[1] + this.area
+        value: this.position[1]
       };
       // eslint-disable-next-line no-param-reassign
       shader.uniforms.bottom = {
@@ -351,12 +352,77 @@ class Weather extends Entity {
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 
-  updateGeometry() {
-    const geometry = this.createRainGeometry();
-    geometry.getAttribute('position').needsUpdate = true;
-    geometry.getAttribute('normal').needsUpdate = true;
-    geometry.getAttribute('uv').needsUpdate = true;
-    return geometry;
+  updateGeometry(geometry) {
+    // 创建包围盒设置范围
+    const box = new THREE.Box3(
+      new THREE.Vector3(
+        this.position[0] - this.area,
+        -this.position[1],
+        this.position[2] - this.area
+      ),
+      new THREE.Vector3(
+        this.position[0] + this.area,
+        this.position[1] + this.area,
+        this.position[2] + this.area
+      )
+    );
+    const vertices = [];
+    const normals = [];
+    const uvs = [];
+    const indices = [];
+
+    for (let i = 0; i < this.count; i++) {
+      const pos = new THREE.Vector3();
+      pos.x = Math.random() * (box.max.x - box.min.x) + box.min.x;
+      pos.y = Math.random() * (box.max.y - box.min.y) + box.min.y;
+      pos.z = Math.random() * (box.max.z - box.min.z) + box.min.z;
+      //  const height = (box.max.y - box.min.y) / this.size;
+      const height = this.size;
+      const width = height / 50;
+
+      vertices.push(
+        pos.x + width,
+        pos.y + height / 2,
+        pos.z,
+        pos.x - width,
+        pos.y + height / 2,
+        pos.z,
+        pos.x - width,
+        pos.y - height / 2,
+        pos.z,
+        pos.x + width,
+        pos.y - height / 2,
+        pos.z
+      );
+
+      normals.push(
+        pos.x,
+        pos.y,
+        pos.z,
+        pos.x,
+        pos.y,
+        pos.z,
+        pos.x,
+        pos.y,
+        pos.z,
+        pos.x,
+        pos.y,
+        pos.z
+      );
+
+      uvs.push(1, 1, 0, 1, 0, 0, 1, 0);
+
+      indices.push(i * 4 + 0, i * 4 + 1, i * 4 + 2, i * 4 + 0, i * 4 + 2, i * 4 + 3);
+    }
+
+    // eslint-disable-next-line no-param-reassign
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(vertices), 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(normals), 3));
+    geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uvs), 2));
+    geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indices), 1));
+    // eslint-disable-next-line no-param-reassign
+    geometry.needsUpdate = true;
+    this.isUpdate = !this.isUpdate;
   }
 
   update() {
@@ -380,8 +446,7 @@ class Weather extends Entity {
       }
 
       if (this.isUpdate) {
-        this.rainGeometry = this.updateGeometry();
-        this.isUpdate = !this.isUpdate;
+        this.updateGeometry(this.rainGeometry);
       }
 
       this.time = (this.time + this.clock.getDelta() * this.speed) % 1;

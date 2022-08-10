@@ -106,7 +106,7 @@ title: weather
         area: 500,
         speed: 0.1,
         isThunder: true,
-        isCloud: true,
+        isCloud: false,
         size: 30,
         position: [0, 0, 0]
       });
@@ -126,34 +126,59 @@ title: weather
       const params = {
         type: '下雨'
       };
-      gui.add(params, 'type', ['下雨', '下雪']).onChange(function (value) {
-        console.log(weather);
+      gui.add(params, 'type', ['下雨', '下雪', '局部暴雨']).onChange(function (value) {
         viewer.removeEntity(weather);
-        if (value === '下雨') {
-          weather = new ftthree.Weather({
-            type: 'rain',
-            count: 5000,
-            area: 500,
-            speed: 0.1,
-            isThunder: true,
-            isCloud: true,
-            size: 30,
-            position: [0, 0, 0]
-          });
-        } else {
-          weather = new ftthree.Weather({
-            type: 'snow',
-            name: 'snow1',
-            count: 5000,
-            area: 500,
-            speed: 0.3,
-            isThunder: false,
-            isCloud: false,
-            size: 5,
-            position: [0, 0, 0]
-          });
+        switch (value) {
+          case '下雨':
+            weather = new ftthree.Weather({
+              type: 'rain',
+              count: 5000,
+              area: 500,
+              speed: 0.1,
+              isThunder: true,
+              isCloud: false,
+              size: 30,
+              position: [0, 0, 0]
+            });
+            viewer.addEntity(weather);
+            break;
+          case '下雪':
+            weather = new ftthree.Weather({
+              type: 'snow',
+              name: 'snow1',
+              count: 5000,
+              area: 500,
+              speed: 0.3,
+              isThunder: false,
+              isCloud: false,
+              size: 5,
+              position: [0, 0, 0]
+            });
+            viewer.addEntity(weather);
+            break;
+          case '局部暴雨':
+            // 更新雨滴参数
+            weather = new ftthree.Weather({
+              type: 'rain',
+              count: 5000,
+              area: 500,
+              speed: 0.1,
+              isThunder: true,
+              isCloud: false,
+              size: 30,
+              position: [0, 0, 0]
+            });
+            viewer.addEntity(weather);
+            setTimeout(() => {
+              // 更新雨滴参数
+              weather.area = 1500;
+              weather.position = [0, 200, 0];
+              weather.isUpdate = true;
+            }, 5000);
+            break;
+          default:
+            break;
         }
-        viewer.addEntity(weather);
       });
     </script>
   </body>

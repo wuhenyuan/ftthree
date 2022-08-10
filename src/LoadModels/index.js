@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-04 09:57:32
+ * @LastEditTime: 2022-08-08 14:41:38
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -72,13 +72,15 @@ class LoadModels {
       depthWrite,
       alphaTest,
       envmapUrl,
-      envMapIntensity
+      envMapIntensity,
+      renderOrder
     } = config;
     const currMesh = mesh;
     if (currMesh.isMesh) {
       currMesh.userData.config = config;
       currMesh.material.opacity = opacity || 1.0;
       currMesh.material.transparent = transparent || false;
+      currMesh.renderOrder = renderOrder || 0;
       if (castShadow) currMesh.castShadow = castShadow;
       if (receiveShadow) currMesh.receiveShadow = receiveShadow;
       currMesh.material.depthWrite = depthWrite || true;
