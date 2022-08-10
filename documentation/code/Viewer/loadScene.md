@@ -46,7 +46,7 @@ title: viewer
  * @Autor: xjh
  * @Date: 2022-05-27 17:58:13
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-10 11:32:46
+ * @LastEditTime: 2022-08-10 15:24:50
 -->
 <html lang="en">
   <head>
@@ -111,8 +111,6 @@ title: viewer
             },
             environment: {
               renderer: {
-                isAmientLight: true,
-                intensity: 1.5,
                 exposure: 1,
                 shadowEnabled: true // 是否开启阴影
               },
@@ -388,8 +386,6 @@ title: viewer
             // 场景基础环境
             environment: {
               renderer: {
-                isAmientLight: true,
-                intensity: 1.5,
                 exposure: 0.5,
                 shadowEnabled: true // 是否开启阴影
               },

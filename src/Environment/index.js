@@ -31,8 +31,8 @@ export default class Environment {
     this.renderer.shadowMap.enabled = shadowEnabled;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputEncoding = THREE.sRGBEncoding;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = exposure;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; 
+    this.renderer.toneMappingExposure = exposure;   // 渲染器将允许多少光线进入
     // this.renderer.logarithmicDepthBuffer = true;
   }
 

@@ -78,6 +78,7 @@ class SkyUtils {
    * @returns {THREE.Texture}  天空纹理
    */
   static createSkyFromTextures(url) {
+    
     const loader = new THREE.CubeTextureLoader();
     loader.setPath(url);
     // six pictures in order of: x, -x, y, -y, z, -z, aka, right, left, top, bottom, front, back

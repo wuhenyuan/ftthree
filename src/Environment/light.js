@@ -1,5 +1,13 @@
 import * as THREE from 'three';
-
+/**
+ * 环境光	均匀照亮整个场景
+ *半球光	天空颜色和地板颜色之间的渐变光，照亮整个场景
+ *定向光	相互平行的太阳光线，无论位置如何，都具有无限范围
+ *点光源	无限小灯笼，从其位置向各个方向照明
+ *聚光灯	手电筒，锥形从亮到暗
+ *矩形区域光	摄影棚灯
+ * 性能成本  AmbientLight < HemisphereLight < DirectionalLight < PointLight < SpotLight < RectAreaLight
+ */
 export default class LightsController {
   constructor(opts) {
     this.options = { ...opts };
@@ -34,22 +42,35 @@ export default class LightsController {
   /**
    * 聚光灯参数
    *
-   * @param {*} group - 管理灯的组
    * @param {*} name - 灯名称
    * @param {*} color - 颜色
    * @param {*} intensity - 强度
    * @param {*} position - 位置
    * @param {*} isCastShadow - 是否接受阴影
+   * @param {*} distance - 光线从亮到暗的范围
+   * @param {*} isHelper - 是否开启灯光辅助
+   * @param {*} normalBias - 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影  0.00 <---> 0.05 最好的区间
+   * @param {*} bias - 平面，0.00 <---> 0.05 最好的区间
    */
-  addSpotLight({ name, color, intensity, position, isCastShadow, distance, isHelper }) {
+  addSpotLight({
+    name,
+    color,
+    intensity,
+    position,
+    isCastShadow,
+    distance,
+    isHelper,
+    normalBias,
+    bias
+  }) {
     const { x, y, z } = position;
     const spotLight = new THREE.SpotLight(color, intensity);
     spotLight.name = name;
     spotLight.position.set(x, y, z);
-    spotLight.angle = 0.68;
-    spotLight.penumbra = 0.62;
-    spotLight.decay = 2;
-    spotLight.distance = distance;
+    spotLight.angle = 0.68; // 光锥末端的宽度，以弧度为单位
+    spotLight.penumbra = 0.62; // 光锥形状边缘的锐度，1 最锐利
+    spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
+    spotLight.distance = distance; // 光线从亮到暗的范围
     spotLight.castShadow = isCastShadow;
     if (isCastShadow) {
       spotLight.shadow.mapSize.width = 4096;
@@ -57,6 +78,9 @@ export default class LightsController {
       spotLight.shadow.camera.near = 60;
       spotLight.shadow.camera.far = distance;
       spotLight.shadow.focus = 0.2;
+      // 为解决暗影问题 0.00 <---> 0.05 最好的区间
+      spotLight.shadow.bias = bias || 0.05; // 平面
+      spotLight.shadow.normalBias = normalBias || 0.05; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
     }
     if (isHelper) {
       const spotLightHelper = new THREE.SpotLightHelper(spotLight);

@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 17:58:13
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-10 11:32:46
+ * @LastEditTime: 2022-08-10 17:37:09
 -->
 <html lang="en">
 
@@ -69,8 +69,6 @@
           },
           environment: {
             renderer: {
-              isAmientLight: true,
-              intensity: 1.5,
               exposure: 1,
               shadowEnabled: true // 是否开启阴影
             },
@@ -340,8 +338,6 @@
           // 场景基础环境
           environment: {
             renderer: {
-              isAmientLight: true,
-              intensity: 1.5,
               exposure: 0.5,
               shadowEnabled: true // 是否开启阴影
             },
@@ -364,7 +360,9 @@
                 },
                 isCastShadow: true,
                 distance: 30000,
-                isHelper: false
+                isHelper: false,
+                normalBias: 0.05,
+                bias: 0.05
               },
               {
                 name: 'spotLight2',
@@ -378,7 +376,9 @@
                 },
                 isCastShadow: false,
                 distance: 8000,
-                isHelper: false
+                isHelper: false,
+                normalBias: 0.05,
+                bias: 0.05
               }
             ],
             // 天空盒子
