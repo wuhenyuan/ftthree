@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:26:29
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-11 11:03:34
+ * @LastEditTime: 2022-08-11 16:06:24
  */
 import * as THREE from 'three';
 
@@ -15,7 +15,8 @@ export default class SkyBox {
   }
 
   initSkyBox() {
-    const { radius, texture, startPolarAngle, polarAngle, color } = this.options.data;
+    const { radius, texture, startPolarAngle, polarAngle, color, position, rotation } =
+      this.options.data;
     const l = new THREE.TextureLoader().load(texture);
     l.wrapS = THREE.RepeatWrapping;
     l.wrapT = THREE.RepeatWrapping;
@@ -43,10 +44,12 @@ export default class SkyBox {
     });
     const skySphereBox = new THREE.Mesh(geometry, material);
     skySphereBox.name = 'sphereSkyBox';
+    skySphereBox.position.set(...position);
+    skySphereBox.rotation.set(...rotation);
     this.scene.add(skySphereBox);
   }
 
-  reload({ radius, startPolarAngle, polarAngle, isUpdate, texture, position }) {
+  reload({ radius, startPolarAngle, polarAngle, isUpdate, texture, position, rotation }) {
     const skyBox = this.scene.getObjectByName('sphereSkyBox');
     skyBox.geometry = new THREE.SphereBufferGeometry(
       radius,
@@ -62,8 +65,8 @@ export default class SkyBox {
       l.wrapS = THREE.RepeatWrapping;
       l.wrapT = THREE.RepeatWrapping;
       skyBox.material.uniforms.map.value = l;
-      skyBox.position.set(position.x, position.y, position.z);
-      skyBox.rotation.set(...this.rotation);
+      skyBox.position.set(...position);
+      skyBox.rotation.set(...rotation);
     }
   }
 }
