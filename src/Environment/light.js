@@ -51,6 +51,7 @@ export default class LightsController {
    * @param {*} isHelper - 是否开启灯光辅助
    * @param {*} normalBias - 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影  0.00 <---> 0.05 最好的区间
    * @param {*} bias - 平面，0.00 <---> 0.05 最好的区间
+   * @param {*} angle - 平面，光锥末端的宽度，以弧度为单位
    */
   addSpotLight({
     name,
@@ -61,13 +62,14 @@ export default class LightsController {
     distance,
     isHelper,
     normalBias,
-    bias
+    bias,
+    angle
   }) {
     const { x, y, z } = position;
     const spotLight = new THREE.SpotLight(color, intensity);
     spotLight.name = name;
     spotLight.position.set(x, y, z);
-    spotLight.angle = 0.68; // 光锥末端的宽度，以弧度为单位
+    spotLight.angle = angle || 0.68; // 光锥末端的宽度，以弧度为单位
     spotLight.penumbra = 0.62; // 光锥形状边缘的锐度，1 最锐利
     spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
     spotLight.distance = distance; // 光线从亮到暗的范围
@@ -79,8 +81,8 @@ export default class LightsController {
       spotLight.shadow.camera.far = distance;
       spotLight.shadow.focus = 0.2;
       // 为解决暗影问题 0.00 <---> 0.05 最好的区间
-      spotLight.shadow.bias = bias || 0.05; // 平面
-      spotLight.shadow.normalBias = normalBias || 0.05; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
+      spotLight.shadow.bias = bias || spotLight.shadow.bias; // 平面
+      spotLight.shadow.normalBias = normalBias || spotLight.shadow.normalBias; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
     }
     if (isHelper) {
       const spotLightHelper = new THREE.SpotLightHelper(spotLight);
