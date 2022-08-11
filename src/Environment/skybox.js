@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 16:26:29
- * @LastEditors: xjh
- * @LastEditTime: 2022-05-27 16:27:47
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-11 11:03:34
  */
 import * as THREE from 'three';
 
@@ -63,6 +63,7 @@ export default class SkyBox {
       l.wrapT = THREE.RepeatWrapping;
       skyBox.material.uniforms.map.value = l;
       skyBox.position.set(position.x, position.y, position.z);
+      skyBox.rotation.set(...this.rotation);
     }
   }
 }

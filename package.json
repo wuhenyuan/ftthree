@@ -78,7 +78,8 @@
   "scripts": {
     "test": "vite",
     "patch": "patch-package",
-    "build": "rollup -c && yarn run output",
+    "build": "rollup -c",
+    "build2": "rollup -c && yarn run output",
     "output": "javascript-obfuscator documentation/.vuepress/public/lib/ftthree.js --output documentation/.vuepress/public/lib --compact true --self-defending true --debug-protection true --disable-console-output true --string-array true",
     "docs": "jsdoc --configure jsdoc.config.json",
     "prepare": "husky install",

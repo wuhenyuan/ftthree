@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-06-13 17:54:07
- * @LastEditors: xjh
- * @LastEditTime: 2022-06-13 17:55:07
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-11 10:30:00
  */
 import { defineConfig, loadEnv } from 'vite';
 import { resolve } from 'path';
@@ -26,15 +26,8 @@ export default ({ mode }) =>
       port: 4440, // 设置服务启动端口号
       open: true, // 设置服务启动时是否自动打开浏览器
       cors: true, // 允许跨域
-      host: '0.0.0.0'
+      host: '0.0.0.0',
       // 设置代理，根据我们项目实际情况配置
-      // proxy: {
-      //   '/api': {
-      //     target: 'http://xxx.xxx.xxx.xxx:8000',
-      //     changeOrigin: true,
-      //     secure: false,
-      //     rewrite: (path) => path.replace('/api/', '/')
-      //   }
-      // }
+      proxy: {}
     }
   });
