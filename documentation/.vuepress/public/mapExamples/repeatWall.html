@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-17 09:47:35
+ * @LastEditTime: 2022-08-11 14:24:23
 -->
 <html lang="en">
 
@@ -58,7 +58,7 @@
       name: 'repeatWall',
       color: '#9999FF',
       path: path,
-      map: 'http://10.0.3.10/three_simple_studio/assets/images/arrow_colorful.png',
+      map: 'http://10.0.3.10/ftthrees/arrow_colorful.png',
       speed: 0.05,
       height: 500
     });
@@ -68,35 +68,57 @@
     image.src = wall.map;
     image.onload = () => {
       const repeatX = wall.trailLength / ((wall.height / image.height) * image.width);
-      gui.add({
-        平铺数量: repeatX
-      }, '平铺数量', 0, 100.0).onChange(function (value) {
-        //设置平铺数量
-        wall.entities[0].material.uniforms.repeatX.value = value;
-      });
+      gui
+        .add({
+            平铺数量: repeatX
+          },
+          '平铺数量',
+          0,
+          100.0
+        )
+        .onChange(function (value) {
+          //设置平铺数量
+          wall.entities[0].material.uniforms.repeatX.value = value;
+        });
     };
 
-    gui.add({
-      速度: 0.05
-    }, '速度', 0, 0.1).onChange(function (value) {
-      //设置速度
-      wall.speed = value;
-    });
+    gui
+      .add({
+          速度: 0.05
+        },
+        '速度',
+        0,
+        0.1
+      )
+      .onChange(function (value) {
+        //设置速度
+        wall.speed = value;
+      });
 
-    gui.addColor({
-      颜色: '#9999FF'
-    }, '颜色').onChange(function (value) {
-      //设置颜色
-      wall.entities[0].material.uniforms.color.value.setStyle(value);
-    });
+    gui
+      .addColor({
+          颜色: '#9999FF'
+        },
+        '颜色'
+      )
+      .onChange(function (value) {
+        //设置颜色
+        wall.entities[0].material.uniforms.color.value.setStyle(value);
+      });
 
-    gui.add({
-      透明度: 1.0
-    }, '透明度', 0, 1).onChange(function (value) {
-      //设置透明度
-      wall.entities[0].material.transparent = true;
-      wall.entities[0].material.uniforms.opacity.value = value;
-    });
+    gui
+      .add({
+          透明度: 1.0
+        },
+        '透明度',
+        0,
+        1
+      )
+      .onChange(function (value) {
+        //设置透明度
+        wall.entities[0].material.transparent = true;
+        wall.entities[0].material.uniforms.opacity.value = value;
+      });
 
   </script>
 </body>

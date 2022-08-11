@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-06-13 17:54:07
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-11 10:30:00
+ * @LastEditTime: 2022-08-11 18:06:41
  */
 import { defineConfig, loadEnv } from 'vite';
 import { resolve } from 'path';

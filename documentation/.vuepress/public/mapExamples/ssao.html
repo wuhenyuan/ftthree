@@ -10,8 +10,8 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
   <title>环境光遮蔽</title>
   <style>
@@ -60,11 +60,10 @@
         ssrDistance: 0,
         ssrThickness: 0,
         ssrEnabled: false, // 是否开启环境反射
-        gammaEnabled: false,
+        gammaEnabled: false
       }
     });
     window.viewer = viewer;
-
 
     viewer.camera.near = 0.1;
     viewer.camera.far = 10000;
@@ -77,15 +76,12 @@
     viewer.scene.add(new ftthree.DirectionalLight());
     viewer.scene.add(new ftthree.HemisphereLight());
 
-
-
     const group = new ftthree.Group();
     viewer.scene.add(group);
 
     const geometry = new ftthree.BoxGeometry(10, 10, 10);
 
     for (let i = 0; i < 100; i++) {
-
       const material = new ftthree.MeshLambertMaterial({
         color: Math.random() * 0xffffff
       });
@@ -107,7 +103,6 @@
       minDistance: 0.001,
       maxDistance: 0.3
     });
-
 
     const ssaoPass = viewer.composer.ssaoPass;
     console.log(ssaoPass);

@@ -49,7 +49,11 @@
     window.viewer = viewer;
     viewer.camera.far = 1000;
     viewer.camera.near = 0;
-    viewer.cameraControl.controls.target.set(-5.525241371534469, -9.043429394681198, 160.57288067567535);
+    viewer.cameraControl.controls.target.set(
+      -5.525241371534469,
+      -9.043429394681198,
+      160.57288067567535
+    );
     // 修改光配合效果
     const directional = new ftthree.DirectionalLight(0xffeedd);
     directional.position.set(0, 0, 1);
@@ -57,7 +61,7 @@
       10000,
       '../assets/skybox/night.jpg',
       '#ffffff'
-    ).then((skySphereBox) => {
+    ).then(skySphereBox => {
       skySphereBox.name = 'skybox';
       viewer.scene.add(skySphereBox);
     });

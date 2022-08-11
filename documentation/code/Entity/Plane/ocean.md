@@ -85,7 +85,7 @@ title: ocean
 
       viewer.scene.background = new ftthree.Color(0xffffff); // 场景背景
 
-      ftthree.SkyUtils.createSkyFromTextures('http://10.0.3.10/ftthree/image/skybox/day/').then(
+      ftthree.SkyUtils.createSkyFromTextures('http://10.0.3.10/ftthree/skybox/day/').then(
         texture => {
           viewer.scene.background = texture;
         }

@@ -56,9 +56,13 @@
     directionalLight.castShadow = true;
     viewer.scene.add(directionalLight);
 
-
-    const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(1000000,
-      'http://10.0.3.10/ftthree/image/skybox/night.jpg', 0, Math.PI, '#ffffff');
+    const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
+      1000000,
+      'http://10.0.3.10/ftthree/skybox/night.jpg',
+      0,
+      Math.PI,
+      '#ffffff'
+    );
     skySphereBox.name = 'skybox';
     viewer.scene.add(skySphereBox);
 
@@ -66,8 +70,8 @@
     const planeGeometry = new ftthree.PlaneGeometry(100000, 100000);
     const material = new ftthree.MeshPhongMaterial({
       color: 0x999999,
-      specular: 0x101010,
-    })
+      specular: 0x101010
+    });
     const plane = new ftthree.Mesh(planeGeometry, material);
     plane.rotateX(-Math.PI / 2);
     viewer.scene.add(plane);
@@ -77,7 +81,10 @@
       opacity: 1.0
     };
     const tile3dLayer = new ftthree.Tile3dLayer(viewer);
-    tile3dLayer.add3dtiles('http://10.0.9.134:9000/model/15c8c120ec5b11ec9751636e8cdf71cb/tileset.json', styleParams);
+    tile3dLayer.add3dtiles(
+      'http://10.0.9.134:9000/model/15c8c120ec5b11ec9751636e8cdf71cb/tileset.json',
+      styleParams
+    );
 
   </script>
 </body>

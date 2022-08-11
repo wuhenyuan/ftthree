@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-06 15:15:37
+ * @LastEditTime: 2022-08-11 17:43:18
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -252,7 +252,7 @@
       day: {
         directionLight: [],
         ambientLight: {
-          "color": "#777777"
+          color: '#777777'
         },
         skybox: {
           names: [
@@ -272,21 +272,14 @@
         },
         envTexture: {
           intensity: 0.7,
-          name: "day",
-          imgPaths: [
-            "px.png",
-            "nx.png",
-            "py.png",
-            "ny.png",
-            "pz.png",
-            "nz.png"
-          ]
-        },
+          name: 'day',
+          imgPaths: ['px.png', 'nx.png', 'py.png', 'ny.png', 'pz.png', 'nz.png']
+        }
       },
       night: {
         directionLight: [],
         ambientLight: {
-          "color": "#777777"
+          color: '#777777'
         },
         skybox: {
           path: basisPath + 'images/sky/',
@@ -307,24 +300,16 @@
         },
         envTexture: {
           intensity: 0.3,
-          name: "night",
+          name: 'night',
           path: basisPath + 'images/env/hdr4/',
-          imgPaths: [
-            "px.png",
-            "nx.png",
-            "py.png",
-            "ny.png",
-            "pz.png",
-            "nz.png"
-          ]
+          imgPaths: ['px.png', 'nx.png', 'py.png', 'ny.png', 'pz.png', 'nz.png']
         }
       }
-    }
-
+    };
 
     this.time = {
       value: 0.0
-    }
+    };
 
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
@@ -343,7 +328,7 @@
         ssrDistance: 0,
         ssrThickness: 0,
         ssrEnabled: false, // 是否开启环境反射
-        gammaEnabled: false,
+        gammaEnabled: false
       },
       backColor: '#001326'
     });
@@ -355,9 +340,9 @@
 
     const gui = new dat.GUI();
     const params = {
-      '白天': true
+      白天: true
     };
-    gui.add(params, '白天').onChange((value) => {
+    gui.add(params, '白天').onChange(value => {
       dayNightConvert.changeDay(value, 2000);
     });
 

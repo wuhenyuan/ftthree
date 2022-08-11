@@ -9,8 +9,8 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
   <title>轮廓高亮效果设置</title>
   <style>
@@ -59,11 +59,10 @@
         ssrDistance: 0,
         ssrThickness: 0,
         ssrEnabled: false, // 是否开启环境反射
-        gammaEnabled: false,
+        gammaEnabled: false
       }
     });
     window.viewer = viewer;
-
 
     viewer.camera.near = 0.1;
     viewer.camera.far = 10000;
@@ -84,7 +83,6 @@
     viewer.scene.add(spotLight);
 
     let geometry, material, mesh;
-
 
     // 需要轮廓高亮的物体
     geometry = new ftthree.BoxGeometry(500, 500, 500);
@@ -112,12 +110,12 @@
     mesh.position.set(800, 400, 300);
     viewer.scene.add(mesh);
     ftthree.setOutlineStyle(viewer.composer, {
-      edgeStrength: 8, //沟边深浅 
-      edgeGlow: 0.5, //光晕 
+      edgeStrength: 8, //沟边深浅
+      edgeGlow: 0.5, //光晕
       edgeThickness: 1.5, //粗细
       pulsePeriod: 2, //闪烁 （1、2、3、4、5...闪烁，数字越大频率越慢）
-      visibleEdgeColor: 0x0042ff, //沟边颜色 
-      hiddenEdgeColor: 0x000000, //被挡住的颜色	               	
+      visibleEdgeColor: 0x0042ff, //沟边颜色
+      hiddenEdgeColor: 0x000000 //被挡住的颜色
     });
     ftthree.addOutLineObject(viewer.composer, mesh);
 

@@ -71,7 +71,6 @@
 
     viewer.ambientLight.visible = false; // 隐藏基础灯光
 
-
     // 场景灯光
     const hemiLight = new ftthree.HemisphereLight(0xffffff, 0xffffff);
     viewer.scene.add(hemiLight);
@@ -107,7 +106,6 @@
     mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(800, 280, 300);
     viewer.scene.add(mesh);
-
 
     const mirror = ftthree.GroundMirror('mirror', [20000, 20000], [0, 0, 0]);
     viewer.scene.add(mirror);

@@ -7,66 +7,70 @@
  * @FilePath: \ftthree\examples\label.html
 -->
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>标记</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>标记</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
+
+    #three-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+  </style>
+</head>
+
+<body>
+  <div id="three-container"></div>
+
+  <script src="../lib/ftthree.js"></script>
+  <script>
+    let container = document.getElementById('three-container');
+    let viewer = new ftthree.Viewer(container, {
+      center: [0, 0],
+      height: 100
+    });
+    window.viewer = viewer;
+    const geometry = new ftthree.PlaneGeometry(50, 50);
+    const material = new ftthree.MeshBasicMaterial({
+      color: new ftthree.Color('#0000FF')
+    });
+    const mesh = new ftthree.Mesh(geometry, material);
+    mesh.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
+    viewer.scene.add(mesh);
+    const marker = new ftthree.Marker({
+      name: 'marker',
+      show: true,
+      renderOrder: 22,
+      position: [0, 1, 0],
+      scale: [2, 2, 2],
+      click: entity => {
+        console.log(entity);
       }
+    });
+    viewer.addEntity(marker);
 
-      html,
-      body {
-        width: 100%;
-        height: 100%;
-      }
+    // setTimeout(() => {
+    //   viewer.removeEntity(marker);
+    // }, 5000);
 
-      #three-container {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        left: 0;
-        top: 0;
-      }
-    </style>
-  </head>
+  </script>
+</body>
 
-  <body>
-    <div id="three-container"></div>
-
-    <script src="../lib/ftthree.js"></script>
-    <script>
-      let container = document.getElementById('three-container');
-      let viewer = new ftthree.Viewer(container, {
-        center: [0, 0],
-        height: 100
-      });
-      window.viewer = viewer;
-      const geometry = new ftthree.PlaneGeometry(50, 50);
-      const material = new ftthree.MeshBasicMaterial({
-        color: new ftthree.Color('#0000FF')
-      });
-      const mesh = new ftthree.Mesh(geometry, material);
-      mesh.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
-      viewer.scene.add(mesh);
-      const marker = new ftthree.Marker({
-        name: 'marker',
-        show: true,
-        renderOrder: 22,
-        position: [0, 1, 0],
-        scale: [2, 2, 2],
-        click: entity => {
-          console.log(entity);
-        }
-      });
-      viewer.addEntity(marker);
-
-      // setTimeout(() => {
-      //   viewer.removeEntity(marker);
-      // }, 5000);
-    </script>
-  </body>
 </html>

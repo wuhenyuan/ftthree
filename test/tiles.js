@@ -33,7 +33,7 @@ viewer.scene.add(directionalLight);
 
 const skySphereBox = skyUtils.createSphereSkyBox(
   1000000,
-  'http://10.0.3.10/ftthree/image/skybox/night.jpg',
+  'http://10.0.3.10/ftthree/skybox/night.jpg',
   0,
   Math.PI,
   '#ffffff'

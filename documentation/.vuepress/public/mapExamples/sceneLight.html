@@ -61,67 +61,97 @@
 
     var spotLight, spotLightHelper, hemiLight, hemiLightHelper, dirLight, dirLightHelper;
     const gui_1 = gui.addFolder('聚光灯');
-    gui_1.add({
-      启用: false
-    }, '启用').onChange(function (value) {
-      if (value) {
-        spotLight = new ftthree.SpotLight(0xffffff, 1);
-        spotLight.position.set(15, 50, 55);
-        spotLight.penumbra = 0.1;
-        spotLight.decay = 2;
-        spotLight.distance = 200;
+    gui_1
+      .add({
+          启用: false
+        },
+        '启用'
+      )
+      .onChange(function (value) {
+        if (value) {
+          spotLight = new ftthree.SpotLight(0xffffff, 1);
+          spotLight.position.set(15, 50, 55);
+          spotLight.penumbra = 0.1;
+          spotLight.decay = 2;
+          spotLight.distance = 200;
 
-        spotLight.castShadow = true;
-        spotLight.shadow.mapSize.width = 512;
-        spotLight.shadow.mapSize.height = 512;
-        spotLight.shadow.camera.near = 10;
-        spotLight.shadow.camera.far = 200;
-        spotLight.shadow.focus = 1;
-        viewer.scene.add(spotLight);
-      } else {
-        viewer.scene.remove(spotLight);
-        spotLight = null;
-      }
-    });
-    gui_1.addColor({
-      颜色: '#FFFFFF'
-    }, '颜色').onChange(function (value) {
-      if (!spotLight) return;
-      //聚光灯颜色
-      spotLight.color.setStyle(value);
-    });
-    gui_1.add({
-      辅助对象: false
-    }, '辅助对象').onChange(function (value) {
-      if (value) {
-        spotLightHelper = new ftthree.SpotLightHelper(spotLight);
-        viewer.scene.add(spotLightHelper);
-      } else {
-        viewer.scene.remove(spotLightHelper);
-        spotLightHelper = null;
-      }
-    });
-    gui_1.add({
-      亮度: 2.0
-    }, '亮度', 0, 10).onChange(function (value) {
-      if (!spotLight) return;
-      //聚光灯光亮度设置
-      spotLight.intensity = value;
-    });
-    gui_1.add({
-      衰减: 0.5
-    }, '衰减', 0, 3).onChange(function (value) {
-      if (!spotLight) return;
-      //聚光灯衰减系数
-      spotLight.decay = value;
-    });
-    gui_1.add({
-      最大照射距离: 200
-    }, '最大照射距离', 10, 500).onChange(function (value) {
-      if (!spotLight) return;
-      //聚光灯衰减系数
-      spotLight.distance = value;
-    });
+          spotLight.castShadow = true;
+          spotLight.shadow.mapSize.width = 512;
+          spotLight.shadow.mapSize.height = 512;
+          spotLight.shadow.camera.near = 10;
+          spotLight.shadow.camera.far = 200;
+          spotLight.shadow.focus = 1;
+          viewer.scene.add(spotLight);
+        } else {
+          viewer.scene.remove(spotLight);
+          spotLight = null;
+        }
+      });
+    gui_1
+      .addColor({
+          颜色: '#FFFFFF'
+        },
+        '颜色'
+      )
+      .onChange(function (value) {
+        if (!spotLight) return;
+        //聚光灯颜色
+        spotLight.color.setStyle(value);
+      });
+    gui_1
+      .add({
+          辅助对象: false
+        },
+        '辅助对象'
+      )
+      .onChange(function (value) {
+        if (value) {
+          spotLightHelper = new ftthree.SpotLightHelper(spotLight);
+          viewer.scene.add(spotLightHelper);
+        } else {
+          viewer.scene.remove(spotLightHelper);
+          spotLightHelper = null;
+        }
+      });
+    gui_1
+      .add({
+          亮度: 2.0
+        },
+        '亮度',
+        0,
+        10
+      )
+      .onChange(function (value) {
+        if (!spotLight) return;
+        //聚光灯光亮度设置
+        spotLight.intensity = value;
+      });
+    gui_1
+      .add({
+          衰减: 0.5
+        },
+        '衰减',
+        0,
+        3
+      )
+      .onChange(function (value) {
+        if (!spotLight) return;
+        //聚光灯衰减系数
+        spotLight.decay = value;
+      });
+    gui_1
+      .add({
+          最大照射距离: 200
+        },
+        '最大照射距离',
+        10,
+        500
+      )
+      .onChange(function (value) {
+        if (!spotLight) return;
+        //聚光灯衰减系数
+        spotLight.distance = value;
+      });
     const spotPos = {
       x: 15,
       y: 50,
@@ -137,78 +167,106 @@
       spotLight.position.set(spotPos.x, spotPos.y, spotPos.z);
     }
     const gui_2 = gui.addFolder('环境光');
-    gui_2.add({
-      启用: false
-    }, '启用').onChange(function (value) {
-      if (value) {
-        hemiLight = new ftthree.HemisphereLight(0xffffff, 0xffffff, 0.6);
-        hemiLight.color.setHSL(0.6, 1, 0.6);
-        hemiLight.groundColor.setHSL(0.095, 1, 0.75);
-        hemiLight.position.set(0, 50, 0);
-        viewer.scene.add(hemiLight);
-        hemiLightHelper = new THREE.HemisphereLightHelper(hemiLight, 10);
-        viewer.scene.add(hemiLightHelper);
-      } else {
-        viewer.scene.remove(hemiLight);
-        hemiLight = null;
-      }
-    });
-    gui_2.add({
-      亮度: 0.6
-    }, '亮度', 0, 10).onChange(function (value) {
-      if (!hemiLight) return;
-      //聚光灯光亮度设置
-      hemiLight.intensity = value;
-    });
-    gui_2.addColor({
-      颜色: '#FFFFFF'
-    }, '颜色').onChange(function (value) {
-      if (!hemiLight) return;
-      //聚光灯颜色
-      hemiLight.color.setStyle(value);
-    });
+    gui_2
+      .add({
+          启用: false
+        },
+        '启用'
+      )
+      .onChange(function (value) {
+        if (value) {
+          hemiLight = new ftthree.HemisphereLight(0xffffff, 0xffffff, 0.6);
+          hemiLight.color.setHSL(0.6, 1, 0.6);
+          hemiLight.groundColor.setHSL(0.095, 1, 0.75);
+          hemiLight.position.set(0, 50, 0);
+          viewer.scene.add(hemiLight);
+          hemiLightHelper = new THREE.HemisphereLightHelper(hemiLight, 10);
+          viewer.scene.add(hemiLightHelper);
+        } else {
+          viewer.scene.remove(hemiLight);
+          hemiLight = null;
+        }
+      });
+    gui_2
+      .add({
+          亮度: 0.6
+        },
+        '亮度',
+        0,
+        10
+      )
+      .onChange(function (value) {
+        if (!hemiLight) return;
+        //聚光灯光亮度设置
+        hemiLight.intensity = value;
+      });
+    gui_2
+      .addColor({
+          颜色: '#FFFFFF'
+        },
+        '颜色'
+      )
+      .onChange(function (value) {
+        if (!hemiLight) return;
+        //聚光灯颜色
+        hemiLight.color.setStyle(value);
+      });
 
     const gui_3 = gui.addFolder('平行光');
-    gui_3.add({
-      启用: false
-    }, '启用').onChange(function (value) {
-      if (value) {
-        dirLight = new ftthree.DirectionalLight(0xffffff, 1);
-        dirLight.color.setHSL(0.1, 1, 0.95);
-        dirLight.position.set(-1, 1.75, 1);
-        dirLight.position.multiplyScalar(30);
-        viewer.scene.add(dirLight);
-        dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 2048;
-        dirLight.shadow.mapSize.height = 2048;
-        const d = 50;
-        dirLight.shadow.camera.left = -d;
-        dirLight.shadow.camera.right = d;
-        dirLight.shadow.camera.top = d;
-        dirLight.shadow.camera.bottom = -d;
-        dirLight.shadow.camera.far = 3500;
-        dirLight.shadow.bias = -0.0001;
-        dirLightHelper = new ftthree.DirectionalLightHelper(dirLight, 10);
-        viewer.scene.add(dirLightHelper);
-      } else {
-        viewer.scene.remove(dirLight);
-        dirLight = null;
-      }
-    });
-    gui_3.add({
-      亮度: 1.0
-    }, '亮度', 0, 10).onChange(function (value) {
-      if (!dirLight) return;
-      //聚光灯光亮度设置
-      dirLight.intensity = value;
-    });
-    gui_3.addColor({
-      颜色: '#FFFFFF'
-    }, '颜色').onChange(function (value) {
-      if (!dirLight) return;
-      //聚光灯颜色
-      dirLight.color.setStyle(value);
-    });
+    gui_3
+      .add({
+          启用: false
+        },
+        '启用'
+      )
+      .onChange(function (value) {
+        if (value) {
+          dirLight = new ftthree.DirectionalLight(0xffffff, 1);
+          dirLight.color.setHSL(0.1, 1, 0.95);
+          dirLight.position.set(-1, 1.75, 1);
+          dirLight.position.multiplyScalar(30);
+          viewer.scene.add(dirLight);
+          dirLight.castShadow = true;
+          dirLight.shadow.mapSize.width = 2048;
+          dirLight.shadow.mapSize.height = 2048;
+          const d = 50;
+          dirLight.shadow.camera.left = -d;
+          dirLight.shadow.camera.right = d;
+          dirLight.shadow.camera.top = d;
+          dirLight.shadow.camera.bottom = -d;
+          dirLight.shadow.camera.far = 3500;
+          dirLight.shadow.bias = -0.0001;
+          dirLightHelper = new ftthree.DirectionalLightHelper(dirLight, 10);
+          viewer.scene.add(dirLightHelper);
+        } else {
+          viewer.scene.remove(dirLight);
+          dirLight = null;
+        }
+      });
+    gui_3
+      .add({
+          亮度: 1.0
+        },
+        '亮度',
+        0,
+        10
+      )
+      .onChange(function (value) {
+        if (!dirLight) return;
+        //聚光灯光亮度设置
+        dirLight.intensity = value;
+      });
+    gui_3
+      .addColor({
+          颜色: '#FFFFFF'
+        },
+        '颜色'
+      )
+      .onChange(function (value) {
+        if (!dirLight) return;
+        //聚光灯颜色
+        dirLight.color.setStyle(value);
+      });
 
   </script>
 </body>

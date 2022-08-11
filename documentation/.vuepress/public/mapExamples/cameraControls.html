@@ -6,96 +6,100 @@
  * @LastEditTime: 2022-05-30 16:46:28
 -->
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>相机控制器</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-      }
 
-      html,
-      body {
-        width: 100%;
-        height: 100%;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>相机控制器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
 
-      #three-container {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        left: 0;
-        top: 0;
-      }
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
 
-      .box1 {
-        position: absolute;
-        top: 30px;
-        left: 30px;
-      }
+    #three-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
 
-      .box2 {
-        position: absolute;
-        top: 60px;
-        left: 30px;
-      }
-    </style>
-  </head>
+    .box1 {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+    }
 
-  <body>
-    <div id="three-container"></div>
-    <button class="box1" onclick="gotobox1()">BOX1</button>
-    <button class="box2" onclick="gotobox2()">BOX2</button>
-    <script src="../lib/ftthree.js"></script>
-    <script>
-      let container = document.getElementById('three-container');
-      let viewer = new ftthree.Viewer(container, {
-        center: [0, 0],
-        height: 40
-      });
-      window.viewer = viewer;
-      const axesHelper = new ftthree.AxesHelper(5000);
-      viewer.scene.add(axesHelper);
-      const geometry = new ftthree.BoxGeometry(2, 2, 2);
-      const material = new ftthree.MeshBasicMaterial({
-        color: 0xff0000
-      });
-      const cube = new ftthree.Mesh(geometry, material);
-      cube.position.set(0, 0, 2);
-      viewer.scene.add(cube);
-      const geometry1 = new ftthree.BoxGeometry(2, 2, 2);
-      const cube1 = new ftthree.Mesh(geometry, material);
-      cube1.position.set(10, 2, 10);
-      viewer.scene.add(cube1);
-      const planegeometry = new ftthree.PlaneGeometry(100, 100);
-      planegeometry.rotateX(Math.PI / 2);
-      const planematerial = new ftthree.MeshBasicMaterial({
-        color: 0xffffff,
-        side: ftthree.DoubleSide
-      });
+    .box2 {
+      position: absolute;
+      top: 60px;
+      left: 30px;
+    }
 
-      const plane = new ftthree.Mesh(planegeometry, planematerial);
-      console.log(plane);
-      viewer.scene.add(plane);
+  </style>
+</head>
 
-      function gotobox1() {
-        viewer.cameraControl.setLookAt(
-          3.1469509736967964,
-          10.999528561174271,
-          29.49283386055447,
-          13.97055441289718,
-          -3.5418359424741936,
-          -1.725883713409836,
-          1
-        );
-      }
+<body>
+  <div id="three-container"></div>
+  <button class="box1" onclick="gotobox1()">BOX1</button>
+  <button class="box2" onclick="gotobox2()">BOX2</button>
+  <script src="../lib/ftthree.js"></script>
+  <script>
+    let container = document.getElementById('three-container');
+    let viewer = new ftthree.Viewer(container, {
+      center: [0, 0],
+      height: 40
+    });
+    window.viewer = viewer;
+    const axesHelper = new ftthree.AxesHelper(5000);
+    viewer.scene.add(axesHelper);
+    const geometry = new ftthree.BoxGeometry(2, 2, 2);
+    const material = new ftthree.MeshBasicMaterial({
+      color: 0xff0000
+    });
+    const cube = new ftthree.Mesh(geometry, material);
+    cube.position.set(0, 0, 2);
+    viewer.scene.add(cube);
+    const geometry1 = new ftthree.BoxGeometry(2, 2, 2);
+    const cube1 = new ftthree.Mesh(geometry, material);
+    cube1.position.set(10, 2, 10);
+    viewer.scene.add(cube1);
+    const planegeometry = new ftthree.PlaneGeometry(100, 100);
+    planegeometry.rotateX(Math.PI / 2);
+    const planematerial = new ftthree.MeshBasicMaterial({
+      color: 0xffffff,
+      side: ftthree.DoubleSide
+    });
 
-      function gotobox2() {
-        viewer.cameraControl.setLookAt(-3, 6, 14, 4, -3, -6, 1);
-      }
-    </script>
-  </body>
+    const plane = new ftthree.Mesh(planegeometry, planematerial);
+    console.log(plane);
+    viewer.scene.add(plane);
+
+    function gotobox1() {
+      viewer.cameraControl.setLookAt(
+        3.1469509736967964,
+        10.999528561174271,
+        29.49283386055447,
+        13.97055441289718,
+        -3.5418359424741936,
+        -1.725883713409836,
+        1
+      );
+    }
+
+    function gotobox2() {
+      viewer.cameraControl.setLookAt(-3, 6, 14, 4, -3, -6, 1);
+    }
+
+  </script>
+</body>
+
 </html>

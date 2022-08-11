@@ -63,7 +63,7 @@
     // 加载测试模型
     const glbLayer = new ftthree.GlbLayer();
     glbLayer.addGltfModel(
-      'http://10.0.3.10/shanxi_nanfeihong_demo/glb/peilou.glb',
+      'http://10.0.3.10/ftthree/model/peilou.glb',
       'model',
       null,
       (model, animation) => {
@@ -76,16 +76,12 @@
       type: '白天'
     };
 
-    const addSkybox = (url) => {
-      ftthree.SkyUtils.createSkyFromTextures(url).then(
-        texture => {
-          viewer.scene.background = texture;
-        }
-      );
-
-    }
+    const addSkybox = url => {
+      ftthree.SkyUtils.createSkyFromTextures(url).then(texture => {
+        viewer.scene.background = texture;
+      });
+    };
     addSkybox('../assets/skybox/217/');
-
 
     gui
       .add(params, 'type', [
@@ -115,18 +111,15 @@
             addSkybox('../assets/skybox/day/');
             break;
           case '白天':
-
             addSkybox('../assets/skybox/217/');
             break;
           case '清晨':
-
             addSkybox('../assets/skybox/218/');
             break;
           case '黄昏':
             addSkybox('../assets/skybox/219/');
             break;
           case '阴雨':
-
             addSkybox('../assets/skybox/220/');
             break;
           case '球形天空':
@@ -134,7 +127,7 @@
               1000,
               '../assets/skybox/4.jpg',
               '#ffffff'
-            ).then((skySphereBox) => {
+            ).then(skySphereBox => {
               skySphereBox.name = 'skybox';
               viewer.scene.add(skySphereBox);
             });

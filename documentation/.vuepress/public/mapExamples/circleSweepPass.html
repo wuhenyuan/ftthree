@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-04-13 17:46:58
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-20 16:30:43
+ * @LastEditTime: 2022-08-11 14:25:07
 -->
 <!--
  * @Description:
@@ -79,7 +79,7 @@
     THREE.Object3D.DefaultUp = new THREE.Vector3(0, 0, 1); //object3d默认z向上
     const loader = new THREE.GLTFLoader();
     let model;
-    loader.load('http://10.0.3.10/smart_city_traffic/mapSources/glb/cbd.glb', glb => {
+    loader.load('http://10.0.3.10/ftthree/model/peilou.glb', glb => {
       model = glb;
       model.scene.name = 'testModel';
       model.scene.rotateX(Math.PI / 2);

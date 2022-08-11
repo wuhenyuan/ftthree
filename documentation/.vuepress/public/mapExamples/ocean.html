@@ -46,17 +46,17 @@
     let viewer = new ftthree.Viewer(container, {
       center: [-1430.7652814037788, 4490.369560517873],
       height: 1398.3354625797724
-
     });
     window.viewer = viewer;
 
     viewer.scene.background = new ftthree.Color(0xffffff); // 场景背景
 
-
-
-    ftthree.SkyUtils.createSkyFromTextures("http://10.0.3.10/ftthree/image/skybox/day/").then(texture => {
-      viewer.scene.background = texture;
-    });
+    ftthree.SkyUtils.createSkyFromTextures('http://10.0.3.10/ftthree/skybox/day/')
+      .then(
+        texture => {
+          viewer.scene.background = texture;
+        }
+      );
     const geometry = new ftthree.PlaneGeometry(4000, 4000);
     const ocean = new ftthree.Ocean(viewer, {
       texture: 1024, //反射分辨率
@@ -67,7 +67,7 @@
       size: 1, //波浪密度
       encoding: true, //是否开启RGB模式（如开启gamma，则需true。否则false。开启后期通道需设置为false）
       highly: -3.848, //水面高度
-      flowing: 1, //水流方向及速度
+      flowing: 1 //水流方向及速度
     });
     console.log(ocean.material);
     const mesh = new ftthree.Mesh(geometry, ocean.material);
@@ -83,36 +83,61 @@
 
     const waterUniforms = ocean.material.uniforms;
 
-    gui.addColor({
-      waterColor: '#2294ff'
-    }, 'waterColor').onChange(function (value) {
-      waterUniforms.waterColor.value.setStyle(value);
-    });
+    gui
+      .addColor({
+          waterColor: '#2294ff'
+        },
+        'waterColor'
+      )
+      .onChange(function (value) {
+        waterUniforms.waterColor.value.setStyle(value);
+      });
 
-    gui.addColor({
-      sunColor: '#fffbf5'
-    }, 'sunColor').onChange(function (value) {
-      waterUniforms.sunColor.value.setStyle(value);
-    });
+    gui
+      .addColor({
+          sunColor: '#fffbf5'
+        },
+        'sunColor'
+      )
+      .onChange(function (value) {
+        waterUniforms.sunColor.value.setStyle(value);
+      });
 
+    gui
+      .add({
+          size: 1.0
+        },
+        'size',
+        0.1,
+        10
+      )
+      .onChange(function (value) {
+        waterUniforms.size.value = value;
+      });
 
-    gui.add({
-      size: 1.0
-    }, 'size', 0.1, 10).onChange(function (value) {
-      waterUniforms.size.value = value;
-    });
+    gui
+      .add({
+          alpha: 1.0
+        },
+        'alpha',
+        0,
+        1
+      )
+      .onChange(function (value) {
+        waterUniforms.alpha.value = value;
+      });
 
-    gui.add({
-      alpha: 1.0
-    }, 'alpha', 0, 1).onChange(function (value) {
-      waterUniforms.alpha.value = value;
-    });
-
-    gui.add({
-      distortionScale: 1.0
-    }, 'distortionScale', 0, 8).onChange(function (value) {
-      waterUniforms.distortionScale.value = value;
-    });
+    gui
+      .add({
+          distortionScale: 1.0
+        },
+        'distortionScale',
+        0,
+        8
+      )
+      .onChange(function (value) {
+        waterUniforms.distortionScale.value = value;
+      });
 
   </script>
 </body>

@@ -3,14 +3,14 @@
  * @Autor:zwr
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-08 16:40:41
+ * @LastEditTime: 2022-08-11 14:10:02
 -->
 <html lang="en">
 
 <head>
   <meta charset="UTF-8" />
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
   <title>景深模糊</title>
   <style>
@@ -59,11 +59,10 @@
         ssrDistance: 0,
         ssrThickness: 0,
         ssrEnabled: false, // 是否开启环境反射
-        gammaEnabled: false,
+        gammaEnabled: false
       }
     });
     window.viewer = viewer;
-
 
     viewer.camera.near = 1;
     viewer.camera.far = 50000;
@@ -71,7 +70,6 @@
     viewer.cameraControl.maxDistance = 500;
 
     viewer.scene.background = new ftthree.Color(0xffffff); // 场景背景
-
 
     // 场景灯光
     viewer.ambientLight.visible = false; // 隐藏基础灯光
@@ -87,15 +85,21 @@
     // 加载测试模型
     const glbLayer = new ftthree.GlbLayer();
     glbLayer.addGltfModel(
-      'http://10.0.3.10/shanxi_nanfeihong_demo/glb/peilou.glb',
+      'http://10.0.3.10/ftthree/model/peilou.glb',
       'model',
       null,
       (model, animation) => {
         viewer.scene.add(model);
-      });
+      }
+    );
 
-    const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(1000,
-      'http://10.0.3.10/ftthree/image/skybox/night.jpg', 0, Math.PI, '#ffffff');
+    const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
+      1000,
+      'http://10.0.3.10/ftthree/skybox/night.jpg',
+      0,
+      Math.PI,
+      '#ffffff'
+    );
     skySphereBox.name = 'skybox';
     viewer.scene.add(skySphereBox);
 

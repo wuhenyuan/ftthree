@@ -120,7 +120,7 @@
       });
       window.viewer = viewer;
       // 天空盒子
-      ftthree.SkyUtils.createSkyFromTextures('http://10.0.3.10/ftthree/image/skybox/218/').then(
+      ftthree.SkyUtils.createSkyFromTextures('http://10.0.3.10/ftthree/skybox/218/').then(
         texture => {
           viewer.scene.background = texture;
         }

@@ -52,7 +52,7 @@
       1000,
       '../assets/skybox/night.jpg',
       '#ffffff'
-    ).then((skySphereBox) => {
+    ).then(skySphereBox => {
       skySphereBox.name = 'skybox';
       viewer.scene.add(skySphereBox);
     });
@@ -94,18 +94,23 @@
 
     const gui = new dat.GUI();
     const params = {
-      '实景模式': true
+      实景模式: true
     };
-    gui.add(params, '实景模式').onChange((value) => {
-      perspectiveMode.switchMaterial(list, [], {
+    gui.add(params, '实景模式').onChange(value => {
+      perspectiveMode.switchMaterial(
+        list,
+        [], {
           default: material,
           peilou: plmaterial
         },
         () => {
           console.log('切换成功');
-        }, null, value, 300, 300
+        },
+        null,
+        value,
+        300,
+        300
       );
-
     });
 
   </script>
