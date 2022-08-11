@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-05 18:20:34
+ * @LastEditTime: 2022-08-11 15:08:03
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -42,7 +42,7 @@ class Weather extends Entity {
       speed: 1,
       isThunder: true,
       isCloud: false,
-      position: [0, 0, 0],
+      position: [0, 200, 0],
       size: 15,
       sizeAttenuation: false
     };
@@ -84,7 +84,7 @@ class Weather extends Entity {
         const cloud = new THREE.Mesh(cloudGeometry, cloudMaterial);
         cloud.position.set(
           this.position[0] + Math.random() * this.area - this.area / 2,
-          this.position[1] + this.area,
+          this.position[1],
           this.position[2] + Math.random() * this.area - 450
         );
         cloud.rotation.x = 1.16;
@@ -100,11 +100,7 @@ class Weather extends Entity {
 
   addThunder() {
     this.point = new THREE.PointLight(0xffffff, 30, this.area, 1.7);
-    this.point.position.set(
-      this.position[0] + 200,
-      this.position[1] + this.area,
-      this.position[2] + 100
-    );
+    this.point.position.set(this.position[0] + 200, this.position[1], this.position[2] + 100);
     this.viewer.scene.add(this.point);
     this.entities.push(this.point);
   }
@@ -438,7 +434,7 @@ class Weather extends Entity {
           if (this.point.power < 100)
             this.point.position.set(
               this.position[0] + Math.random() * 400,
-              this.position[1] + this.area - 300 + Math.random() * 200,
+              this.position[1] - 300 + Math.random() * 200,
               this.position[2] + 100
             );
           this.point.power = 50 + Math.random() * 500;
