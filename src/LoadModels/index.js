@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-08 14:41:38
+ * @LastEditors: 谢家豪 492753437@qq.com
+ * @LastEditTime: 2022-08-14 01:23:43
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -132,12 +132,39 @@ class LoadModels {
   }
 
   modelAnimation(model, animations) {
+    const temp = model;
+    const { config } = temp.userData;
+    if (config.animation === undefined) return;
+    if (config.animation.isOpen === undefined) return;
+    const { speed, isOpen } = temp.userData.config.animation;
     if (animations.length <= 0) return;
-    const mixer = new THREE.AnimationMixer(model);
+    temp.animations = animations;
+    temp.startAnimation = () => this.toggleAnimation(true, temp);
+    temp.stopAnimation = () => this.toggleAnimation(false, temp);
+    temp.reStart = newSpeed => this.reStart(newSpeed, temp);
+    const mixer = new THREE.AnimationMixer(temp);
     mixer.clipAction(animations[0]).play();
-    this.animationManager.regist(`${model.name}_animation`, () => {
-      mixer.update(0.1);
+    this.animationManager.regist(`${temp.name}_animation`, () => {
+      mixer.update(speed || 0.1);
     });
+    if (isOpen === false) this.toggleAnimation(false, temp);
+  }
+
+  reStart(newSpeed, model) {
+    this.animationManager.unload(`${model.name}_animation`);
+    const mixer = new THREE.AnimationMixer(model);
+    mixer.clipAction(model.animations[0]).play();
+    this.animationManager.regist(`${model.name}_animation`, () => {
+      mixer.update(newSpeed);
+    });
+  }
+
+  toggleAnimation(isOpen, model) {
+    if (!isOpen) {
+      this.animationManager.pause(`${model.name}_animation`);
+    } else {
+      this.animationManager.resume(`${model.name}_animation`);
+    }
   }
 
   setModelStateByTween(themeName, progress, isShow) {
