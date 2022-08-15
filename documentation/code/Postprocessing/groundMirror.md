@@ -14,16 +14,18 @@ title: groundMirror
 
 <a name="GroundMirror"></a>
 
-## GroundMirror(name, boundary, position)
+## GroundMirror(name, width, height, radius, position)
 
-光滑地面，例如地砖的镜面反射
+光滑地面，例如地砖的镜面反射(shape)
 
 **Kind**: global function
 
 | Param    | Type                | Description |
 | -------- | ------------------- | ----------- |
 | name     | <code>string</code> | 名称        |
-| boundary | <code>Array</code>  | 长宽        |
+| width    | <code>number</code> | 宽          |
+| height   | <code>number</code> | 高          |
+| radius   | <code>number</code> | 半径        |
 | position | <code>Array</code>  | 位置        |
 
 ## **运行示例**
@@ -144,8 +146,20 @@ title: groundMirror
       mesh.position.set(800, 280, 300);
       viewer.scene.add(mesh);
 
-      const mirror = ftthree.GroundMirror('mirror', [20000, 20000], [0, 0, 0]);
+      const mirror = ftthree.GroundMirror('mirror', 3000, 2500, 300, [0, 0, 0]);
       viewer.scene.add(mirror);
+
+      // 辅助平面参考，更好知道自己创建镜面形状
+      const material1 = new ftthree.MeshStandardMaterial({
+        color: '0xffffff',
+        transparent: true,
+        opacity: 0.5
+      });
+      const mesh1 = new ftthree.Mesh(mirror.geometry, material1);
+      mesh1.rotateX(-Math.PI / 2);
+      mesh1.position.set(0, 1, 0);
+      viewer.scene.add(mesh1);
+      window.mirror = mirror;
     </script>
   </body>
 </html>

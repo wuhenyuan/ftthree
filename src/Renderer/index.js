@@ -5,7 +5,7 @@
  * @LastEditors: xjh
  * @LastEditTime: 2022-04-13 21:53:01
  */
-import CircleSweepPass from './circleSweepPass';
+import CircleSweepPass from '../Postprocessing/circleSweepPass';
 
 // eslint-disable-next-line import/prefer-default-export
 export { CircleSweepPass };

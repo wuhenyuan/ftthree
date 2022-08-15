@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-04-13 21:20:23
- * @LastEditors: xjh
- * @LastEditTime: 2022-04-21 09:22:48
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-12 18:41:14
  */
 import {
   Color,
@@ -20,7 +20,7 @@ import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 class CircleSweepPass extends Pass {
   constructor(viewer, options) {
     super();
-    const { scene, camera, renderer } = viewer;
+    const { scene, camera, renderer, canvas } = viewer;
     this.scene = scene;
     this.camera = camera;
     this.renderer = renderer;
@@ -31,7 +31,7 @@ class CircleSweepPass extends Pass {
     this.outerRadius = outerRadius || 0;
     this.fillType = fillType || 1; // pure: 0 - linear: 1
     this.fillColor = fillColor || new Color(1, 1, 1);
-    this.depthTarget = new WebGLRenderTarget(window.innerWidth, window.innerHeight);
+    this.depthTarget = new WebGLRenderTarget(canvas.clientWidth, canvas.clientHeight);
     this.depthTarget.texture.format = RGBFormat;
     this.depthTarget.texture.minFilter = NearestFilter;
     this.depthTarget.texture.magFilter = NearestFilter;
@@ -62,8 +62,11 @@ class CircleSweepPass extends Pass {
     this.depthMaterial.uniforms.colorTexture.value = readBuffer.texture;
 
     const { topLeftVec, topRightVec, bottomLeftVec, bottomRightVec } = this.calCameraVectors();
-
-    this.depthMaterial.uniforms.cameraPos.value = this.camera.position;
+    this.depthMaterial.uniforms.cameraPos.value = [
+      this.camera.position.x,
+      this.camera.position.y,
+      this.camera.position.z
+    ];
     this.depthMaterial.uniforms.topLeftVec.value = topLeftVec;
     this.depthMaterial.uniforms.topRightVec.value = topRightVec;
     this.depthMaterial.uniforms.bottomLeftVec.value = bottomLeftVec;

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-01 17:11:05
+ * @LastEditTime: 2022-08-15 11:23:06
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -22,6 +22,7 @@ import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass';
 import { FocusShader } from 'three/examples/jsm/shaders/FocusShader';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
 import { createBloomPass } from './unrealBloom';
+// import CircleSweepPass from './circleSweepPass';
 
 /**
  * @description 后期处理类
@@ -41,6 +42,12 @@ import { createBloomPass } from './unrealBloom';
  * @param {boolean} opts.ssrEnabled - 是否开启环境反射
  * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
  * @param {boolean} opts.smaaEnabled - 是否开启smaa抗锯齿
+ * @param {boolean} opts.circleSweepEnabled - 是否开启光圈扩散
+ * @param {number} opts.sweepCenter - 光圈中心
+ * @param {number} opts.sweepInRadius - 光圈内圈半径
+ * @param {number} opts.sweepOutRadius - 光圈外圈半径
+ * @param {number} opts.fillType - 填充类型 pure 0 linear 1
+ * @param {number} opts.fillColor - 光圈填充颜色
  */
 class Composer {
   constructor(sceneObj, opts) {
@@ -275,8 +282,8 @@ class Composer {
   enableSmaaPass(enable) {
     if (enable && !this.smaaPass && this.composer) {
       const pass = new SMAAPass(
-        this.canvas.innerWidth * this.renderer.getPixelRatio(),
-        this.canvas.innerHeight * this.renderer.getPixelRatio()
+        this.canvas.clientWidth * this.renderer.getPixelRatio(),
+        this.canvas.clientHeight * this.renderer.getPixelRatio()
       );
       this.composer.addPass(pass);
       this.smaaPass = pass;
@@ -285,6 +292,41 @@ class Composer {
       this.smaaPass.enabled = enable;
     }
   }
+
+  /**
+   * @description 是否开启光圈扩散
+   * @param {object} opts -  - 参数
+   * @param {boolean} opts.circleSweepEnabled - 是否开启光圈扩散
+   * @param {number} opts.sweepCenter - 光圈中心
+   * @param {number} opts.sweepInRadius - 光圈内圈半径
+   * @param {number} opts.sweepOutRadius - 光圈外圈半径
+   * @param {number} opts.fillType - 填充类型 pure 0 linear 1
+   * @param {number} opts.fillColor - 光圈填充颜色
+   */
+  // enableCircleSWeepPass({
+  //   circleSweepEnabled,
+  //   sweepCenter,
+  //   sweepInRadius,
+  //   sweepOutRadius,
+  //   fillType,
+  //   fillColor
+  // }) {
+  //   if (circleSweepEnabled && !this.circleSweep && this.composer) {
+  //     const pass = new CircleSweepPass(this.sceneObj, {
+  //       sweepCenter,
+  //       sweepInRadius,
+  //       sweepOutRadius,
+  //       fillType,
+  //       fillColor
+  //     });
+  //     this.composer.addPass(pass);
+  //     this.circleSweepPass = pass;
+  //   }
+
+  //   if (this.circleSweepPass) {
+  //     this.circleSweepPass.enabled = circleSweepEnabled;
+  //   }
+  // }
 
   /**
    * @description 设置后处理参数
@@ -303,6 +345,12 @@ class Composer {
    * @param {boolean} opts.ssrEnabled - 是否开启环境反射
    * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
    * @param {boolean} opts.smaaEnabled -  是否开启smaa抗锯齿
+   * @param {boolean} opts.circleSweepEnabled - 是否开启光圈扩散
+   * @param {number} opts.sweepCenter - 光圈中心
+   * @param {number} opts.sweepInRadius - 光圈内圈半径
+   * @param {number} opts.sweepOutRadius - 光圈外圈半径
+   * @param {number} opts.fillType - 填充类型 pure 0 linear 1
+   * @param {number} opts.fillColor - 光圈填充颜色
    */
   setPostProcessing(opts) {
     const {
@@ -321,6 +369,12 @@ class Composer {
       enabled,
       smaaEnabled,
       bloomThreshold
+      // circleSweepEnabled,
+      // sweepCenter,
+      // sweepInRadius,
+      // sweepOutRadius,
+      // fillType,
+      // fillColor
     } = opts;
     this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
@@ -338,6 +392,14 @@ class Composer {
       this.groundReflector.maxDistance = ssrDistance;
     }
     this.enableGammaCorrect(gammaEnabled);
+    // this.enableCircleSWeepPass({
+    //   circleSweepEnabled,
+    //   sweepCenter,
+    //   sweepInRadius,
+    //   sweepOutRadius,
+    //   fillType,
+    //   fillColor
+    // });
   }
 }
 

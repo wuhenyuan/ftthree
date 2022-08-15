@@ -1,10 +1,10 @@
 <!--
- * @Author: your name
- * @Date: 2020-10-14 15:24:19
- * @LastEditTime: 2022-05-20 16:30:47
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @Description: In User Settings Edit
- * @FilePath: \maptalks.three-master\demo\minjs\pulse-shine.html
+ * @LastEditTime: 2022-08-12 16:08:33
+ * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\electricShield.html
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
 <html lang="en">
 
@@ -39,35 +39,28 @@
 <body>
   <div id="three-container"></div>
 
-  </style>
-  </head>
+  <script src="../lib/ftthree.js"></script>
+  <script>
+    let container = document.getElementById('three-container');
+    let viewer = new ftthree.Viewer(container, {
+      center: [500, 500],
+      height: 500
+    });
+    window.viewer = viewer;
+    const shield2 = new ftthree.ElectricShield({
+      name: 'electricShield',
+      show: !0,
+      color: '#9999FF',
+      opacity: 1,
+      radius: 100,
+      rotation: [0, 0, 0],
+      position: [0, 0, 0],
+      scale: [1, 1, 1],
+      speed: 0.02
+    });
+    viewer.addEntity(shield2);
 
-  <body>
-    <div id="three-container"></div>
-
-    <script src="../lib/ftthree.js"></script>
-    <script>
-      let container = document.getElementById('three-container');
-      let viewer = new ftthree.Viewer(container, {
-        center: [0, 0],
-        height: 100
-      });
-      window.viewer = viewer;
-      const shield2 = new ftthree.ElectricShield({
-        name: 'electricShield',
-        show: true,
-        radius: 30,
-        color: '#32CD32',
-        renderOrder: 22,
-        position: new ftthree.Vector3(0, 0, 0)
-      });
-      viewer.addEntity(shield2);
-
-      setTimeout(() => {
-        viewer.removeEntity(shield2);
-      }, 10000);
-
-    </script>
-  </body>
+  </script>
+</body>
 
 </html>

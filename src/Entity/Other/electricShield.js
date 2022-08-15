@@ -3,21 +3,27 @@
  * @Autor: xjh
  * @Date: 2021-09-10 17:58:21
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 16:44:43
+ * @LastEditTime: 2022-08-12 16:05:40
  */
-import {
-  Mesh,
-  Vector3,
-  SphereBufferGeometry,
-  ShaderMaterial,
-  Color,
-  AdditiveBlending,
-  DoubleSide
-} from 'three';
+import * as THREE from 'three';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 
 class ElectricShield extends Entity {
+  /**
+   * @description 发光罩
+   * @param {*} options -  参数
+   * @param {string} options.name -  图层名称
+   * @param {boolean} options.show - 是否可见
+   * @param {string} options.color - 发光罩颜色
+   * @param {number} options.opacity - 发光罩颜色
+   * @param {number} options.radius - 半径
+   * @param {Array} options.rotation - 旋转数组
+   * @param {Array} options.position - 位置坐标数组
+   * @param {Array} options.scale - 比例数组
+   * @param {number} options.speed - 速度
+   */
+
   constructor(options) {
     const baseOpt = {
       name: 'electricShield',
@@ -25,7 +31,10 @@ class ElectricShield extends Entity {
       color: '#9999FF',
       opacity: 1,
       radius: 100,
-      rotation: new Vector3(0, 0, 0)
+      rotation: [0, 0, 0],
+      position: [0, 0, 0],
+      scale: [1, 1, 1],
+      speed: 0.02
     };
     const curOpt = { ...baseOpt, ...options };
     super('11234422', curOpt);
@@ -44,16 +53,17 @@ class ElectricShield extends Entity {
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)
     );
-    const geometry = new SphereBufferGeometry(this.radius, 32, 32);
+    console.log('为啥这没反应');
+    const geometry = new THREE.SphereBufferGeometry(this.radius, 32, 32);
     const uniforms = {
       time: { type: 'f', value: 0 },
       color: {
         type: 'c',
-        value: new Color(this.color)
+        value: new THREE.Color(this.color)
       },
       opacity: { type: 'f', value: this.opacity }
     };
-    const material = new ShaderMaterial({
+    const material = new THREE.ShaderMaterial({
       uniforms,
       vertexShader: `precision lowp float;
       precision lowp int;
@@ -127,29 +137,28 @@ class ElectricShield extends Entity {
             gl_FragColor = mix(gl_FragColor, vec4(color, 0.1), (uv2.x - 0.95) / 0.05);
           }
       }`,
-      blending: AdditiveBlending,
-      transparent: !0,
-      depthWrite: !1,
-      depthTest: !0,
-      side: DoubleSide
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      // depthWrite: !1,
+      // depthTest: !0,
+      side: THREE.DoubleSide
     });
 
     // const material = new MeshBasicMaterial({
     //   color: new Color(this.color)
     // });
-    const mesh = new Mesh(geometry, material);
+    const mesh = new THREE.Mesh(geometry, material);
     mesh.name = this.name;
     mesh.visible = this.show;
-    mesh.renderOrder = this.renderOrder;
-    mesh.click = this.click;
-    mesh.hover = this.hover;
     this.entities.push(mesh);
-    mesh.scale.set(
-      Math.max(this.scale.x, 0.01),
-      Math.max(this.scale.y, 0.01),
-      Math.max(this.scale.z, 0.01)
-    );
-    mesh.rotation.set(this.rotation.x, this.rotation.y, this.rotation.z);
+    // mesh.scale.set(
+    //   Math.max(this.scale.x, 0.01),
+    //   Math.max(this.scale.y, 0.01),
+    //   Math.max(this.scale.z, 0.01)
+    // );
+    mesh.scale.set(...this.scale);
+    mesh.rotation.set(...this.rotation);
+    mesh.position.set(...this.position);
     this.viewer.scene.add(mesh);
   }
 
@@ -160,7 +169,7 @@ class ElectricShield extends Entity {
   }
 
   update() {
-    this.entities[0].material.uniforms.time.value += 0.012;
+    this.entities[0].material.uniforms.time.value += this.speed;
   }
 }
 

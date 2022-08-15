@@ -174,6 +174,7 @@ class Viewer {
         this.renderer.render(this.scene, this.camera);
       } else {
         if (this.composer.unrealBloomPass) this.readyToBloom();
+        // this.CircleSWeepUpdate();
         this.composer.composer.render();
         this.renderer.clearDepth();
       }
@@ -208,7 +209,6 @@ class Viewer {
         viewer: this
       });
       delete this.entities[this.entities.indexOf(entity)];
-      // this.entities.splice(this.entities.indexOf(entity), 1);
     }
   }
 
@@ -292,6 +292,17 @@ class Viewer {
     this.composer.bloomComposer.render();
     this.scene.traverse(restoreMaterial(this.materials));
   }
+
+  // CircleSWeepUpdate() {
+  //   if (this.composer.circleSweepPass) {
+  //     if (this.composer.circleSweepPass.depthMaterial.uniforms.innerRadius.value > 50) {
+  //       this.composer.circleSweepPass.depthMaterial.uniforms.innerRadius.value = -5;
+  //       this.composer.circleSweepPass.depthMaterial.uniforms.outerRadius.value = 0;
+  //     }
+  //     this.composer.circleSweepPass.depthMaterial.uniforms.innerRadius.value += 0.4;
+  //     this.composer.circleSweepPass.depthMaterial.uniforms.outerRadius.value += 0.4;
+  //   }
+  // }
 
   disposeMesh(mesh) {
     if (mesh instanceof THREE.Mesh || mesh instanceof THREE.Sprite) {

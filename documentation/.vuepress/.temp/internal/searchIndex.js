@@ -70,9 +70,9 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "clickHandle",
+    "title": "__index__",
     "headers": [],
-    "path": "/code/Handle/clickHandle.html",
+    "path": "/code/LayerService/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -123,9 +123,9 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "__index__",
+    "title": "clickHandle",
     "headers": [],
-    "path": "/code/LayerService/__index__.html",
+    "path": "/code/Handle/clickHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -376,6 +376,12 @@ export const searchIndex = [
           },
           {
             "level": 3,
+            "title": "composer.enableCircleSWeepPass(opts)",
+            "slug": "composer-enablecirclesweeppass-opts",
+            "children": []
+          },
+          {
+            "level": 3,
             "title": "composer.setPostProcessing(opts)",
             "slug": "composer-setpostprocessing-opts",
             "children": []
@@ -418,8 +424,8 @@ export const searchIndex = [
       },
       {
         "level": 2,
-        "title": "GroundMirror(name, boundary, position)",
-        "slug": "groundmirror-name-boundary-position",
+        "title": "GroundMirror(name, width, height, radius, position)",
+        "slug": "groundmirror-name-width-height-radius-position",
         "children": []
       },
       {
@@ -1364,8 +1370,29 @@ export const searchIndex = [
   },
   {
     "title": "electricShield",
-    "headers": [],
+    "headers": [
+      {
+        "level": 2,
+        "title": "ElectricShield",
+        "slug": "electricshield-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ElectricShield(options)",
+            "slug": "new-electricshield-options",
+            "children": []
+          }
+        ]
+      }
+    ],
     "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Other/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1627,61 +1654,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "extrudeMesh",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ExtrudeMesh",
-        "slug": "extrudemesh-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ExtrudeMesh(options)",
-            "slug": "new-extrudemesh-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/PolyExtruded/extrudeMesh.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "网格热力",
-    "headers": [
-      {
-        "level": 2,
-        "title": "网格热力 (gridHeatmap)",
-        "slug": "网格热力-gridheatmap-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new GridHeatMap(obj)",
-            "slug": "new-gridheatmap-obj",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "GridHeatMap.updateGrid(grid, data, gradient, isAnimation, animationTime, callback)",
-            "slug": "gridheatmap-updategrid-grid-data-gradient-isanimation-animationtime-callback",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/PolyExtruded/gridHeatmap.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/PolyExtruded/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "线性文字",
     "headers": [
       {
@@ -1787,6 +1759,61 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Point/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "extrudeMesh",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ExtrudeMesh",
+        "slug": "extrudemesh-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ExtrudeMesh(options)",
+            "slug": "new-extrudemesh-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/PolyExtruded/extrudeMesh.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "网格热力",
+    "headers": [
+      {
+        "level": 2,
+        "title": "网格热力 (gridHeatmap)",
+        "slug": "网格热力-gridheatmap-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new GridHeatMap(obj)",
+            "slug": "new-gridheatmap-obj",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "GridHeatMap.updateGrid(grid, data, gradient, isAnimation, animationTime, callback)",
+            "slug": "gridheatmap-updategrid-grid-data-gradient-isanimation-animationtime-callback",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/PolyExtruded/gridHeatmap.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/PolyExtruded/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

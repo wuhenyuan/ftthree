@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-10 14:30:02
+ * @LastEditTime: 2022-08-12 16:16:53
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -100,3 +100,4 @@
 | 14   |            [new ftThree.WalkMan](./LoadService/walkman.md)            |   行走模式   |
 | 15   |         [new ftThree.PlaneWebm](./Entity/Plane/planeWebm.md)          |   视频纹理   |
 | 16   |         [new ftThree.RiseCloud](./Entity/Point/riseCloud.md)          |   上升粒子   |
+| 17   |    [new ftThree.ElectricShield](./Entity/Other/electricShield.md)     |  电流发光罩  |
