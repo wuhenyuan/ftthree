@@ -59,8 +59,8 @@ export default class EffectsManage {
   }
 
   addReflector(effectOpts) {
-    const { radius, position, name } = effectOpts;
-    const mirror = GroundMirror(name, [radius, radius], position);
+    const { width, height,  radius, position, name } = effectOpts;
+    const mirror = GroundMirror(name, width, height, radius, position);
     this.layer.add(mirror);
   }
 

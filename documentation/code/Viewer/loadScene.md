@@ -26,6 +26,18 @@ title: viewer
 | dom     | dom 元素或者 domid |
 | options | 场景初始化参数     |
 
+## changeTheme(themeIndex, isFadeOut, callback)
+
+通过配置切换专题
+
+**Kind**: global function
+
+| Param      | Type                  | Description  |
+| ---------- | --------------------- | ------------ |
+| themeIndex | <code>number</code>   | 主题索引     |
+| isFadeOut  | <code>boolean</code>  | 是否渐隐渐现 |
+| callback   | <code>function</code> | 回调方法     |
+
 ## **运行示例**
 
 <iframe
@@ -41,13 +53,6 @@ title: viewer
 ::: details 代码示例
 
 ```html
-<!--
- * @Description:
- * @Autor: xjh
- * @Date: 2022-05-27 17:58:13
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-10 15:24:50
--->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -86,9 +91,10 @@ title: viewer
         theme: 0
       };
       const sceneConfig = {
-        staticSourceUrl: `http://10.0.3.10/fte_api_assets`,
+        staticSourceUrl: `http://10.0.3.10/ftthree/model/test`,
         themeConfig: [
           {
+            isFadeOut: true,
             // 相机配置
             cameraConfig: {
               from: {
@@ -141,11 +147,8 @@ title: viewer
                 texture: '../assets/images/earthSource/night6.jpg',
                 isUpdate: true,
                 type: 'sphere',
-                position: {
-                  x: 0,
-                  y: 0,
-                  z: 40000
-                }
+                position: [0, 0, 0],
+                rotation: [0, 0, 0]
               },
               fog: {
                 isOpen: true,
@@ -174,7 +177,7 @@ title: viewer
             models: [
               {
                 key: 'peilou',
-                url: `/model/dachangjing.glb`,
+                url: `/dachangjing.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -192,7 +195,7 @@ title: viewer
               },
               {
                 key: 'daolu_feixian',
-                url: `/model/daolu_feixian.glb`,
+                url: `/daolu_feixian.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
@@ -227,7 +230,7 @@ title: viewer
               },
               {
                 key: 'daolu_feixian_lu',
-                url: `/model/daolu_feixian_lu.glb`,
+                url: `/daolu_feixian_lu.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -245,7 +248,7 @@ title: viewer
               },
               {
                 key: '1haogongdi',
-                url: `/model/1haogongdi.glb`,
+                url: `/1haogongdi.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
@@ -263,7 +266,7 @@ title: viewer
               },
               {
                 key: '2haogongdi',
-                url: `/model/2haogongdi.glb`,
+                url: `/2haogongdi.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
@@ -282,7 +285,7 @@ title: viewer
               },
               {
                 key: '3haogongdi',
-                url: `/model/3haogongdi.glb`,
+                url: `/3haogongdi.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
@@ -301,7 +304,7 @@ title: viewer
               },
               {
                 key: 'dachangjing_dm',
-                url: `/model/dachangjing_dm.glb`,
+                url: `/dachangjing_dm.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -324,14 +327,16 @@ title: viewer
                 options: {
                   name: 'mirrorPlane',
                   position: [0, -0.1, 40000],
-                  radius: 6000
+                  radius: 60,
+                  width: 4000,
+                  height: 4000
                 }
               },
               {
                 type: 'sprites',
                 options: {
                   name: 'oneSiteLabel',
-                  img: `http://10.0.3.10/fc_gongdiIOC/source/1号工地-2.png`,
+                  img: `http://10.0.3.10/ftthree/sources/1号工地-2.png`,
                   position: [-978.8652483189078, 300, 41059.12084409611],
                   scale: [200, 100, 100],
                   isClick: true,
@@ -342,7 +347,7 @@ title: viewer
                 type: 'sprites',
                 options: {
                   name: 'twoSiteLabel',
-                  img: `http://10.0.3.10/fc_gongdiIOC/source/twoSite.png`,
+                  img: `http://10.0.3.10/ftthree/sources/twoSite.png`,
                   position: [-1071.619987805638, 350, 40018.67400782682],
                   scale: [200, 100, 100],
                   isClick: false,
@@ -353,7 +358,7 @@ title: viewer
                 type: 'sprites',
                 options: {
                   name: 'threeSiteLabel',
-                  img: `http://10.0.3.10/fc_gongdiIOC/source/threeSite.png`,
+                  img: `http://10.0.3.10/ftthree/sources/threeSite.png`,
                   position: [183.95970143096554, 300, 40755.94624341792],
                   scale: [200, 100, 100],
                   isClick: false,
@@ -363,6 +368,7 @@ title: viewer
             ]
           },
           {
+            isFadeOut: false,
             // 相机配置
             cameraConfig: {
               from: {
@@ -409,7 +415,9 @@ title: viewer
                   },
                   isCastShadow: true,
                   distance: 30000,
-                  isHelper: false
+                  isHelper: false,
+                  normalBias: 0.05,
+                  bias: 0.05
                 },
                 {
                   name: 'spotLight2',
@@ -423,7 +431,9 @@ title: viewer
                   },
                   isCastShadow: false,
                   distance: 8000,
-                  isHelper: false
+                  isHelper: false,
+                  normalBias: 0.05,
+                  bias: 0.05
                 }
               ],
               // 天空盒子
@@ -436,11 +446,8 @@ title: viewer
                 startPolarAngle: 0,
                 polarAngle: Math.PI,
                 color: '#ffffff',
-                position: {
-                  x: 0,
-                  y: 0,
-                  z: 0
-                }
+                position: [0, 0, 0],
+                rotation: [0, 0, 0]
               },
               // 雾化
               fog: {
@@ -469,7 +476,7 @@ title: viewer
             models: [
               {
                 key: 'cS_car',
-                url: `/model/gongdi/che.glb`,
+                url: `/gongdi/che.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -495,7 +502,7 @@ title: viewer
               },
               {
                 key: 'cS_diaota',
-                url: `/model/gongdi/diaota.glb`,
+                url: `/gongdi/diaota.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
@@ -512,7 +519,7 @@ title: viewer
               },
               {
                 key: 'cS_lvwang',
-                url: `/model/gongdi/lvwang.glb`,
+                url: `/gongdi/lvwang.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -529,7 +536,7 @@ title: viewer
               },
               {
                 key: 'cS_jzbox',
-                url: `/model/gongdi/JZ_box.glb`,
+                url: `/gongdi/JZ_box.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -544,7 +551,7 @@ title: viewer
               },
               {
                 key: 'cS_peilou',
-                url: `/model/gongdi/peilou.glb`,
+                url: `/gongdi/peilou.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -559,7 +566,7 @@ title: viewer
               },
               {
                 key: 'cS_shengjiangji',
-                url: `/model/gongdi/shengjiangji.glb`,
+                url: `/gongdi/shengjiangji.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
@@ -583,7 +590,7 @@ title: viewer
               },
               {
                 key: 'cS_shu',
-                url: `/model/gongdi/shu.glb`,
+                url: `/gongdi/shu.glb`,
                 depthTestState: true,
                 depthWrite: false,
                 isBloom: false,
@@ -600,7 +607,7 @@ title: viewer
               },
               {
                 key: 'cS_zhenghe',
-                url: `/model/gongdi/zhenghe.glb`,
+                url: `/gongdi/zhenghe.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
@@ -617,7 +624,7 @@ title: viewer
               },
               {
                 key: 'cS_zhuzi',
-                url: `/model/gongdi/zhuzi.glb`,
+                url: `/gongdi/zhuzi.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
@@ -634,7 +641,7 @@ title: viewer
               },
               {
                 key: 'cS_dimian',
-                url: `/model/gongdi/dimian.glb`,
+                url: `/gongdi/dimian.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -651,7 +658,7 @@ title: viewer
               },
               {
                 key: 'cS_dimian_da',
-                url: `/model/gongdi/dimian_da.glb`,
+                url: `/gongdi/dimian_da.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -668,7 +675,7 @@ title: viewer
               },
               {
                 key: 'cS_di_houdu',
-                url: `/model/gongdi/GD_di_houdu.glb`,
+                url: `/gongdi/GD_di_houdu.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -685,7 +692,7 @@ title: viewer
               },
               {
                 key: 'cS_di_jt',
-                url: `/model/gongdi/GD_di_jt.glb`,
+                url: `/gongdi/GD_di_jt.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -712,7 +719,7 @@ title: viewer
               },
               {
                 key: 'cS_di_tx',
-                url: `/model/gongdi/GD_di_tx.glb`,
+                url: `/gongdi/GD_di_tx.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -729,7 +736,7 @@ title: viewer
               },
               {
                 key: 'cS_FX',
-                url: `/model/gongdi/GD_FX.glb`,
+                url: `/gongdi/GD_FX.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: true,
@@ -763,7 +770,7 @@ title: viewer
               },
               {
                 key: 'cS_LVDI',
-                url: `/model/gongdi/GD_LVDI.glb`,
+                url: `/gongdi/GD_LVDI.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -780,7 +787,7 @@ title: viewer
               },
               {
                 key: 'cS_weilan',
-                url: `/model/gongdi/weilan_01.glb`,
+                url: `/gongdi/weilan_01.glb`,
                 depthTestState: true,
                 depthWrite: true,
                 isBloom: false,
@@ -810,7 +817,7 @@ title: viewer
 
       const gui = new dat.GUI();
       gui.add(params, 'theme', [0, 1]).onChange(function (value) {
-        viewer.sceneConfig.changeTheme(value);
+        viewer.sceneConfig.changeTheme(value, true);
       });
     </script>
   </body>

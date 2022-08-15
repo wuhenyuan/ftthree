@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-02 15:23:50
+ * @LastEditTime: 2022-08-15 17:16:13
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -56,6 +56,7 @@ export default class LoadConfig {
     this.viewer.cameraControl.controls.azimuthRotateSpeed = azimuthRotateSpeed;
     this.viewer.cameraControl.controls.dampingFactor = dampingFactor;
     this.viewer.cameraControl.controls.draggingDampingFactor = draggingDampingFactor;
+    this.viewer.camera.updateProjectionMatrix(); // 刷新相机状态
   }
 
   initModel(sceneConfig) {
@@ -79,40 +80,60 @@ export default class LoadConfig {
     });
   }
 
-  changeTheme(themeIndex, callback) {
+  /**
+   * @description 通过配置切换专题
+   * @param {number} themeIndex - 主题索引
+   * @param {boolean} isFadeOut - 是否渐隐渐现
+   * @param {Function} callback - 回调方法
+   */
+  changeTheme(themeIndex, isFadeOut, callback) {
     const { environment, cameraConfig, effects } = this.option.themeConfig[themeIndex];
     const that = this;
-    that.viewer.createTween({
-      startObject: {
-        x: 0
-      },
-      endObject: {
-        x: 1
-      },
-      update(obj) {
-        that.modelLayer.setModelStateByTween(`scene${that.currThemeIndex}`, obj.x, false);
-      },
-      duration: 2000,
-      done() {
-        that.sceneEnviroment.changeTheme(environment);
-        that.setCameraState(cameraConfig);
-        that.modelLayer.setModelStateByTween(`scene${themeIndex}`, 1, true);
-        that.effectsLayer.reloadEffects(effects);
-        that.viewer.cameraControl.setLookAt(
-          ...cameraConfig.from.position,
-          ...cameraConfig.from.target,
-          1,
-          () => {
-            that.viewer.cameraControl.setLookAt(
-              ...cameraConfig.to.position,
-              ...cameraConfig.to.target,
-              2
-            );
-            that.currThemeIndex = themeIndex;
-            if (callback instanceof Function) callback();
-          }
-        );
-      }
-    });
+    if (isFadeOut) {
+      that.viewer.createTween({
+        startObject: {
+          x: 0
+        },
+        endObject: {
+          x: 1
+        },
+        update(obj) {
+          that.modelLayer.setModelStateByTween(`scene${that.currThemeIndex}`, obj.x, false);
+        },
+        duration: 2000,
+        done() {
+          that.sceneEnviroment.changeTheme(environment);
+          that.setCameraState(cameraConfig);
+          that.modelLayer.setModelStateByTween(`scene${themeIndex}`, 1, true);
+          that.effectsLayer.reloadEffects(effects);
+          that.viewer.cameraControl.setLookAt(
+            ...cameraConfig.from.position,
+            ...cameraConfig.from.target,
+            1,
+            () => {
+              that.viewer.cameraControl.setLookAt(
+                ...cameraConfig.to.position,
+                ...cameraConfig.to.target,
+                2
+              );
+              that.currThemeIndex = themeIndex;
+              if (callback instanceof Function) callback();
+            }
+          );
+        }
+      });
+    } else {
+      that.sceneEnviroment.changeTheme(environment);
+      that.setCameraState(cameraConfig);
+      that.modelLayer.setModelStateByTween(`scene${themeIndex}`, 1, true);
+      that.effectsLayer.reloadEffects(effects);
+      that.viewer.cameraControl.setLookAt(
+        ...cameraConfig.to.position,
+        ...cameraConfig.to.target,
+        0
+      );
+      that.currThemeIndex = themeIndex;
+      if (callback instanceof Function) callback();
+    }
   }
 }

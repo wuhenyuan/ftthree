@@ -40,6 +40,7 @@
     const sceneConfig = {
       staticSourceUrl: `http://10.0.3.10/ftthree/model/test`,
       themeConfig: [{
+          isFadeOut: true,
           // 相机配置
           cameraConfig: {
             from: {
@@ -268,7 +269,9 @@
               options: {
                 name: 'mirrorPlane',
                 position: [0, -0.1, 40000],
-                radius: 6000
+                radius: 60,
+                width: 4000,
+                height: 4000
               }
             },
             {
@@ -307,6 +310,7 @@
           ]
         },
         {
+          isFadeOut: false,
           // 相机配置
           cameraConfig: {
             from: {
@@ -748,7 +752,7 @@
 
     const gui = new dat.GUI();
     gui.add(params, 'theme', [0, 1]).onChange(function (value) {
-      viewer.sceneConfig.changeTheme(value);
+      viewer.sceneConfig.changeTheme(value, true);
     });
 
   </script>
