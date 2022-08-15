@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: 谢家豪 492753437@qq.com
- * @LastEditTime: 2022-08-14 01:23:43
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-08-15 09:41:34
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';

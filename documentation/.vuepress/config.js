@@ -3,12 +3,13 @@
  * @Autor: xjh
  * @Date: 2022-04-26 15:24:06
  * @LastEditors: xjh
- * @LastEditTime: 2022-06-01 20:36:25
+ * @LastEditTime: 2022-08-15 09:38:17
  */
 const { hopeTheme } = require('vuepress-theme-hope');
 const { searchPlugin } = require('@vuepress/plugin-search');
 
 module.exports = {
+  base: '/fte_doc/',
   lang: 'zh-CN',
   title: '凡拓fte API',
   description: '这是我的第一个 VuePress 站点',
