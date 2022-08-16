@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-23 17:25:04
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 20:01:16
+ * @LastEditTime: 2022-08-16 12:02:59
  * @FilePath: \ftthree\src\Entity\Polygon\water.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -17,13 +17,13 @@ import baseMap from '../../assets/texture/waternormals.jpg';
  * @param {object} opts -动态水面参数设置
  * @param {number} opts.texture -反射分辨率
  * @param {number} opts.alpha -透明度
- * @param {*} opts.sunColor -太阳光颜色
- * @param {*} opts.waterColor -水面颜色
+ * @param {string} opts.sunColor -太阳光颜色
+ * @param {string} opts.waterColor -水面颜色
  * @param {number} opts.distortionScale -波浪深度
  * @param {number} opts.size -波浪密度
  * @param {number} opts.highly -水面高度
  * @param {number} opts.flowing -水流方向及速度
- * @param {THREE.BufferGeometry} opts.geometry -几何对象
+ * @param {fthree.BufferGeometry} opts.geometry -几何对象
  */
 class Ocean {
   constructor(viewer, opts) {

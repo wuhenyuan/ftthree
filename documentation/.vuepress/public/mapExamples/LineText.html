@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-11 14:19:53
+ * @LastEditTime: 2022-08-16 14:35:10
 -->
 <html lang="en">
 
@@ -42,7 +42,7 @@
   <script>
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
-      center: [0, 0],
+      center: [-44.3634505539352, -14.47929204481678],
       height: 100
     });
     window.viewer = viewer;
@@ -78,24 +78,18 @@
     coordinates.forEach(coor => {
       path.push(new ftthree.Vector3(coor[0], 0, -coor[1]));
     });
-    console.log(coordinates);
     let linetext = new ftthree.LineText({
       paths: [{
         path: path,
         text: '是我家'
       }],
-      fontcolor: '#fff',
-      fonturl: 'http://10.0.3.10/ftthree/font/font.typeface.json',
-      fontsize: 1,
-      fontscale: 1
+      fontColor: '#fff',
+      fontUrl: 'http://10.0.3.10/ftthree/font/font.typeface.json',
+      fontSize: 1,
+      fontScale: 1
     });
-    console.log(linetext);
 
     viewer.addEntity(linetext);
-    setTimeout(() => {
-      linetext.entities[0].position.set(0, 0, 0);
-      // linetext.entities[0].scale.set(110, 110, 110);
-    }, 1000);
 
   </script>
 </body>

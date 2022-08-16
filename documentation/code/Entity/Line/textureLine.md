@@ -1,8 +1,8 @@
 ---
-title: 贴图飞线
+title: textureLine
 ---
 
-# 贴图飞线(textureLine)
+# textureLine
 
 <a name="TextureLine"></a>
 
@@ -11,16 +11,27 @@ title: 贴图飞线
 **Kind**: global class  
 <a name="new_TextureLine_new"></a>
 
-### new TextureLine(obj)
+### new TextureLine(opts)
 
-| Param | Type                | Description |
-| ----- | ------------------- | ----------- |
-| obj   | <code>object</code> | 参数        |
+| Param                | Type                | Description  |
+| -------------------- | ------------------- | ------------ |
+| opts                 | <code>object</code> | 参数         |
+| opts.path            | <code>Array</code>  | 路径         |
+| opts.opacity         | <code>number</code> | 透明度       |
+| opts.textureUrl      | <code>string</code> | 纹理贴图路径 |
+| opts.textureDistance | <code>number</code> | 纹理间隔距离 |
+| opts.lineWidth       | <code>number</code> | 线宽度       |
 
 **Example**
 
 ```js
-LineText({ path, fontsize, fontcolor, fontscale, fonturl });
+fthree.TextureLine({ path, opacity, textureUrl, textureDistance, lineWidth });
+```
+
+**Example**
+
+```js
+fthree.TextureLine({ path, opacity, textureUrl, textureDistance, lineWidth });
 ```
 
 **运行示例**

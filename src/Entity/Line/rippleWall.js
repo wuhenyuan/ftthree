@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 15:48:38
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 20:11:57
+ * @LastEditTime: 2022-08-16 11:54:21
  */
 import { Color } from 'three';
 import BaseWall from './baseWall';
@@ -19,7 +19,7 @@ class RippleWall extends BaseWall {
    * @param {string} options.hiz
    * @param {number} options.num - 围墙重复次数
    * @param {number} options.height - 围墙高度
-   * @param {Array} options.speed - 围墙上升速度
+   * @param {number} options.speed - 围墙上升速度
    */
   constructor(options) {
     const baseOpt = {

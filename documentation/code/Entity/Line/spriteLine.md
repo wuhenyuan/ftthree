@@ -1,55 +1,34 @@
 ---
-title: 精灵图飞线
+title: spriteLine
 ---
 
-# 精灵图飞线
+# spriteLine
 
 <a name="SpriteLine"></a>
 
-## 精灵图飞线(SpriteLine)
+## SpriteLine
 
 **Kind**: global class
 
-- [精灵图飞线](#精灵图飞线)
-  - [精灵图飞线(SpriteLine)](#精灵图飞线spriteline)
-    - [new SpriteLine(options)](#new-spritelineoptions)
-    - [spriteLine.getLineMaterial(lineWidth, map) ⇒ <code>material</code>](#spritelinegetlinemateriallinewidth-map--material)
-    - [spriteLine.createLineGeometry(path) ⇒ <code>geometry</code>](#spritelinecreatelinegeometrypath--geometry)
+- [SpriteLine](#SpriteLine)
+  - [new SpriteLine(options)](#new_SpriteLine_new)
+  - [.getLineMaterial(lineWidth, map)](#SpriteLine+getLineMaterial) ⇒ <code>material</code>
+  - [.createLineGeometry(path)](#SpriteLine+createLineGeometry) ⇒ <code>geometry</code>
 
 <a name="new_SpriteLine_new"></a>
 
 ### new SpriteLine(options)
 
-精灵图飞线
+贴图道路流动线
 
-| Param   | Type            | Description |
-| ------- | --------------- | ----------- |
-| options | <code>\*</code> | 参数        |
-
-<a name="SpriteLine+getLineMaterial"></a>
-
-### spriteLine.getLineMaterial(lineWidth, map) ⇒ <code>material</code>
-
-获取线的材质
-
-**Kind**: instance method of [<code>SpriteLine</code>](#SpriteLine)  
-**Returns**: <code>material</code> - 材质
-
-| Param     | Type            | Description |
-| --------- | --------------- | ----------- |
-| lineWidth | <code>\*</code> | 线宽        |
-| map       | <code>\*</code> | 纹理图路径  |
-
-<a name="SpriteLine+createLineGeometry"></a>
-
-### spriteLine.createLineGeometry(path) ⇒ <code>geometry</code>
-
-- **Kind**: instance method of [<code>SpriteLine</code>](#SpriteLine)  
-  **Returns**: <code>geometry</code> - 线几何
-
-| Param | Type            | Description |
-| ----- | --------------- | ----------- |
-| path  | <code>\*</code> | 飞线路径    |
+| Param             | Type                | Description  |
+| ----------------- | ------------------- | ------------ |
+| options           | <code>object</code> | 参数         |
+| options.name      | <code>string</code> | 图层名字     |
+| options.speed     | <code>number</code> | 流动速度     |
+| options.lineWidth | <code>number</code> | 线宽度       |
+| options.map       | <code>string</code> | 贴图路径     |
+| options.path      | <code>Array</code>  | 道路坐标数组 |
 
 ---
 

@@ -6,18 +6,26 @@ import { MeshLine, MeshLineMaterial } from 'three.meshline';
 // import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
+import roadPng from '../../assets/texture/road.png';
 // 贴图飞线
 class SpriteLine extends Entity {
   /**
-   **
    *
-   * @description 精灵图飞线
-   * @param {*} options - 参数
+   * @description 贴图道路流动线
+   * @param {object} options - 参数
+   * @param {string} options.name - 图层名字
+   * @param {number} options.speed - 流动速度
+   * @param {number} options.lineWidth - 线宽度
+   * @param {string} options.map - 贴图路径
+   * @param {Array} options.path - 道路坐标数组
    */
   constructor(options) {
     const baseOpt = {
       name: 'spriteLine',
-      speed: 0.1
+      speed: 0.1,
+      lineWidth: 5,
+      map: roadPng,
+      path: []
     };
     const curOpt = { ...baseOpt, ...options };
     super('SpriteLine', curOpt);

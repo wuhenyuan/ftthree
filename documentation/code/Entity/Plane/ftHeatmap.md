@@ -1,41 +1,43 @@
 ---
-title: 热力图
+title: ftHeatmap
 ---
 
-# 热力图
+# ftHeatmap
 
 <a name="ftHeatMap"></a>
 
-## 热力图(ftHeatMap)
-
-- [热力图](#热力图)
-  - [热力图(ftHeatMap)](#热力图ftheatmap)
-    - [new ftHeatMap(obj)](#new-ftheatmapobj)
+## ftHeatMap
 
 **Kind**: global class  
 **Version**: 1.0.0  
 <a name="new_ftHeatMap_new"></a>
 
-### new ftHeatMap(obj)
+### new ftHeatMap(opts)
 
 生成热力图
 
 **Returns**: <code>Mesh</code> - 根据参数返回热力图
 
-| Param | Type                | Description                                                             |
-| ----- | ------------------- | ----------------------------------------------------------------------- |
-| obj   | <code>object</code> | 参数。包括 geojson 点集、canvas 宽和高，维度、热力图参数、3d 热力图高度 |
+| Param              | Type                | Description                                                             |
+| ------------------ | ------------------- | ----------------------------------------------------------------------- |
+| opts               | <code>object</code> | 参数。包括 geojson 点集、canvas 宽和高，维度、热力图参数、3d 热力图高度 |
+| opts.features      | <code>Array</code>  | geojson 点集                                                            |
+| opts.canvasWidth   | <code>number</code> | canvas 宽                                                               |
+| opts.canvasHeight  | <code>number</code> | canvas 高                                                               |
+| opts.dimension     | <code>string</code> | 维度 '2d'                                                               |
+| opts.heatmapOption | <code>object</code> | 热力图参数                                                              |
+| opts.height        | <code>object</code> | 3D 热力图高度                                                           |
 
 **Example**
 
 ```js
-ftHeatMap({
+ftthree.ftHeatMap({
   features,
   canvasWidth,
   canvasHeight,
   dimension,
   heatmapOption,
-  meshHeight
+  height
 });
 ```
 

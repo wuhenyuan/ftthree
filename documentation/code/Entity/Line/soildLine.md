@@ -1,6 +1,15 @@
+<!--
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-06-23 10:38:28
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-16 15:52:05
+ * @FilePath: \ftthree\documentation\code\Entity\Line\soildLine.md
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
+
 ---
-title: soildLine
----
+
+## title: soildLine
 
 # soildLine
 
@@ -15,14 +24,15 @@ title: soildLine
 
 道路实线
 
-| Param             | Type                           | Description  |
-| ----------------- | ------------------------------ | ------------ |
-| options           | <code>object</code>            |              |
-| options.name      | <code>string</code>            | 道路名称     |
-| options.lineWidth | <code>number</code>            | 道路宽度     |
-| options.path      | <code>Array</code>             | 坐标数组     |
-| options.canvas    | <code>HTMLCanvasElement</code> | 画布         |
-| options.color     | <code>\*</code>                | 道路实线颜色 |
+| Param                 | Type                           | Description  |
+| --------------------- | ------------------------------ | ------------ |
+| options               | <code>object</code>            |              |
+| options.name          | <code>string</code>            | 道路名称     |
+| options.lineWidth     | <code>number</code>            | 道路宽度     |
+| options.path          | <code>Array</code>             | 坐标数组     |
+| options.canvas        | <code>HTMLCanvasElement</code> | 画布         |
+| options.color         | <code>string</code>            | 道路实线颜色 |
+| options.polygonOffset | <code>number</code>            | 多边形偏移   |
 
 **运行示例**
 

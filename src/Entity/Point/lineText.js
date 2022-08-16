@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-07-01 14:55:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 16:46:28
+ * @LastEditTime: 2022-08-16 14:36:24
  */
 import * as THREE from 'three';
 import Entity from '../entity';
@@ -11,17 +11,23 @@ import { extend } from '../../Util/common';
 
 class LineText extends Entity {
   /**
-   * @param {object} obj - 参数
+   * @param {object} opts - 参数
+   * @param {string} opts.showField - 展示内容
+   * @param {number} opts.fontSize - 字体大小
+   * @param {string} opts.fontColor - 字体颜色
+   * @param {number} opts.fontScale - 字体比例
+   * @param {number} opts.fontUrl - 字体路径
    * @example
-   * LineText({features, showfield, fontsize, fontcolor, fontscale, fonturl})
+   * ftthree.LineText({features, showField, fontSize, fontColor, fontScale, fontUrl})
    */
 
   constructor(obj) {
     const defaultOpt = {
-      showfield: 'value',
-      fontsize: 10,
-      fontcolor: 'black',
-      fontscale: 1
+      showField: 'value',
+      fontSize: 10,
+      fontColor: 'black',
+      fontScale: 1,
+      fontUrl: ''
     };
     const curOpt = { ...defaultOpt, ...obj };
     super('ftheatmap', curOpt);
@@ -51,12 +57,12 @@ class LineText extends Entity {
   }
 
   createLineText() {
-    const { paths, fontsize, fontcolor, fontscale, fonturl } = this;
+    const { paths, fontSize, fontColor, fontScale, fontUrl } = this;
     return new Promise((resolve, reject) => {
       try {
         const loader = new THREE.FontLoader();
         loader.load(
-          fonturl,
+          fontUrl,
           // 'http://10.0.3.10/smart_city_traffic/mapSources/font/font.typeface.json',
           font => {
             const textgroup = new THREE.Group();
@@ -67,7 +73,7 @@ class LineText extends Entity {
               curve.closed = false;
 
               const matLite = new THREE.MeshBasicMaterial({
-                color: fontcolor,
+                color: fontColor,
                 transparent: true,
                 opacity: 1,
                 side: THREE.DoubleSide
@@ -77,12 +83,12 @@ class LineText extends Entity {
               const line = curve.getSpacedPoints(message.length + 1);
               const positions = this.getWordPosition(line);
               message.forEach((element, index) => {
-                const shapes = font.generateShapes(element, fontsize);
+                const shapes = font.generateShapes(element, fontSize);
                 const geometry = new THREE.ShapeGeometry(shapes);
                 geometry.rotateX(-Math.PI / 2);
                 const textmesh = new THREE.Mesh(geometry, matLite);
                 textmesh.position.set(positions[index].x, positions[index].y, positions[index].z);
-                textmesh.scale.set(fontscale, fontscale, fontscale);
+                textmesh.scale.set(fontScale, fontScale, fontScale);
                 textgroup.add(textmesh);
               });
             });

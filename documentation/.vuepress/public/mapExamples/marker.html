@@ -1,8 +1,8 @@
 <!--
  * @Author: oyzy
  * @Date: 2021-09-15 10:26:42
- * @LastEditTime: 2022-06-17 15:17:01
- * @LastEditors: xjh
+ * @LastEditTime: 2022-08-16 18:34:14
+ * @LastEditors: wenrongz 2920356983@qq.com
  * @Description:
  * @FilePath: \ftthree\examples\label.html
 -->
@@ -58,17 +58,13 @@
       name: 'marker',
       show: true,
       renderOrder: 22,
-      position: [0, 1, 0],
-      scale: [2, 2, 2],
+      position: [0, 10, 0],
+      scale: [10, 10, 10],
       click: entity => {
         console.log(entity);
       }
     });
     viewer.addEntity(marker);
-
-    // setTimeout(() => {
-    //   viewer.removeEntity(marker);
-    // }, 5000);
 
   </script>
 </body>

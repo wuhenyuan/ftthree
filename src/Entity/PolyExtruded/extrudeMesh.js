@@ -1,16 +1,9 @@
 /*
  * @Description:
- * @Autor: cy
- * @Date: 2021-09-16 17:33:07
- * @LastEditors: cy
- * @LastEditTime: 2021-12-28 11:47:01
- */
-/*
- * @Description:
  * @Autor: xjh
  * @Date: 2021-09-10 17:58:21
- * @LastEditors: xjh
- * @LastEditTime: 2021-09-13 16:57:04
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-16 18:36:07
  */
 import * as THREE from 'three';
 import Entity from '../entity';

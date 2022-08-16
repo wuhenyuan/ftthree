@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-17 11:45:18
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 16:43:27
+ * @LastEditTime: 2022-08-16 15:12:16
  */
 import { Color, TextureLoader, RepeatWrapping } from 'three';
 import BaseWall from './baseWall';
@@ -19,7 +19,7 @@ class RepeatWall extends BaseWall {
    * @param {Array} options.path - 围墙路径
    * @param {string} options.map - 围墙贴图
    * @param {number} options.speed - 围墙速度
-   * @param {number} options.height - 动画持续时长
+   * @param {number} options.height - 围墙高度
    */
   constructor(options) {
     const baseOpt = {

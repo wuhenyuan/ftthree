@@ -5,14 +5,20 @@ import { extend } from '../../Util/common';
 class FlowGlowPlaneLine extends Entity {
   /**
    *
-   * @param {*} options
+   * @param {object} options - 参数
+   * @param {HTMLCanvasElement} options.canvas - 画布
+   * @param {number} options.lineWidth - 线宽
+   * @param {string} options.color - 线的颜色
+   * @param {boolean} options.isClose - 是否闭合
+   * @param {array} options.path - 线路经
+   * @param {duration} options.duration - 一段动画持续的时间
    * @example
-   * FlowGlowPlaneLine({canvas,lineWidth, color, isClose, path, duration})
+   * ftthree.FlowGlowPlaneLine({canvas,lineWidth, color, isClose, path, duration})
    */
 
   constructor(options) {
     const curOpt = { ...options };
-    super('ftheatmap', curOpt);
+    super('flowGlowPlaneLine', curOpt);
     extend(this, curOpt);
     this.O = [0, 0];
     this.ee = [0, 0];

@@ -1,28 +1,32 @@
 ---
-title: 发光流动线
+title: flowGlowPlaneLine
 ---
 
-# 发光流动线
+# flowGlowPlaneLine
 
-- [发光流动线](#发光流动线)
-  - [发光流动线(FlowGlowPlaneLine)](#发光流动线flowglowplaneline)
-    - [new FlowGlowPlaneLine(options)](#new-flowglowplanelineoptions)
+<a name="FlowGlowPlaneLine"></a>
 
-## 发光流动线(FlowGlowPlaneLine)
+## FlowGlowPlaneLine
 
 **Kind**: global class  
 <a name="new_FlowGlowPlaneLine_new"></a>
 
 ### new FlowGlowPlaneLine(options)
 
-| Param   | Type            |
-| ------- | --------------- |
-| options | <code>\*</code> |
+| Param             | Type                           | Description        |
+| ----------------- | ------------------------------ | ------------------ |
+| options           | <code>object</code>            | 参数               |
+| options.canvas    | <code>HTMLCanvasElement</code> | 画布               |
+| options.lineWidth | <code>number</code>            | 线宽               |
+| options.color     | <code>string</code>            | 线的颜色           |
+| options.isClose   | <code>boolean</code>           | 是否闭合           |
+| options.path      | <code>array</code>             | 线路经             |
+| options.duration  | <code>number</code>            | 一段动画持续的时间 |
 
 **Example**
 
 ```js
-FlowGlowPlaneLine({ canvas, lineWidth, color, isClose, path, duration });
+ftthree.FlowGlowPlaneLine({ canvas, lineWidth, color, isClose, path, duration });
 ```
 
 ---

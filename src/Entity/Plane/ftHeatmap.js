@@ -4,7 +4,7 @@
  * @Autor: cy
  * @Date: 2021-08-31 15:37:28
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 16:45:59
+ * @LastEditTime: 2022-08-16 17:20:13
  */
 
 import Heatmap from 'heatmap.js';
@@ -20,21 +20,27 @@ import { extend } from '../../Util/common';
 class ftHeatMap extends Entity {
   /**
    *
-   * @param {object} obj -参数。包括geojson点集、canvas宽和高，维度、热力图参数、3d热力图高度
+   * @param {object} opts -参数。包括geojson点集、canvas宽和高，维度、热力图参数、3d热力图高度
+   * @param {Array} opts.features -geojson点集
+   * @param {number} opts.canvasWidth -canvas宽
+   * @param {number} opts.canvasHeight -canvas高
+   * @param {string} opts.dimension -维度  '2d'
+   * @param {object} opts.heatmapOption -热力图参数
+   * @param {object} opts.height - 3D热力图高度
    * @example 
-   * ftHeatMap({
+   * ftthree.ftHeatMap({
       features,
       canvasWidth,
       canvasHeight,
       dimension,
       heatmapOption,
-      meshHeight
+      height
     })
-   * @returns {Mesh} 返回的热力图mesh
+   * @returns {fthree.Mesh} 返回的热力图对象
    */
 
-  constructor(obj) {
-    const curOpt = { ...obj };
+  constructor(opts) {
+    const curOpt = { ...opts };
     super('ftheatmap', curOpt);
     extend(this, curOpt);
     this.addEventListener('entity_add', () => {
@@ -51,10 +57,10 @@ class ftHeatMap extends Entity {
       features,
       canvasWidth,
       canvasHeight,
-      center = new THREE.Vector3(0, 0, 0),
+      center = [0, 0, 0],
       dimension = '2d',
       heatmapOption,
-      meshHeight
+      height
     } = this;
     const heatmapCanvans = document.createElement('div');
     heatmapCanvans.style.width = `${canvasWidth}px`;
@@ -85,7 +91,7 @@ class ftHeatMap extends Entity {
     }
     // 计算 width ,heigh
     const width = Math.floor(Math.abs(maxX - minX));
-    const height = Math.floor(Math.abs(maxY - minY));
+    const height1 = Math.floor(Math.abs(maxY - minY));
     for (let m = 0; m < features.length; m += 1) {
       const dataItem = {
         lon: features[m].coordinates[0],
@@ -94,7 +100,7 @@ class ftHeatMap extends Entity {
       };
       const point = {
         x: (Math.floor(dataItem.lon - minX) / width) * canvasWidth,
-        y: ((height - Math.floor(dataItem.lat - minY)) / height) * canvasHeight,
+        y: ((height1 - Math.floor(dataItem.lat - minY)) / height1) * canvasHeight,
         value: dataItem.value
         // value: 30
       };
@@ -107,15 +113,15 @@ class ftHeatMap extends Entity {
         points,
         heatmapCanvans,
         width,
-        height,
+        height1,
         max,
         heatmapOption,
-        meshHeight
+        height
       );
     } else {
-      currentMesh = this.creatHeatMap(points, heatmapCanvans, width, height, max, heatmapOption);
+      currentMesh = this.creatHeatMap(points, heatmapCanvans, width, height1, max, heatmapOption);
     }
-    currentMesh.position.set(center.x, center.y, center.z);
+    currentMesh.position.set(...center);
     // app.removeChild(heatmapCanvans);
     this.entities.push(currentMesh);
     this.viewer.scene.add(currentMesh);

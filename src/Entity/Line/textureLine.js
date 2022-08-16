@@ -3,26 +3,35 @@
  * @Autor: cy
  * @Date: 2021-11-01 16:48:39
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 16:44:32
+ * @LastEditTime: 2022-08-16 17:07:15
  */
 import * as THREE from 'three';
 import { MeshLine, MeshLineMaterial } from 'three.meshline';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
+import linePng from '../../assets/texture/line11.png';
 
 class TextureLine extends Entity {
   /**
-   * @param {object} obj - 参数
+   * @param {object} opts - 参数
+   * @param {Array} opts.path - 路径
+   * @param {number} opts.opacity - 透明度
+   * @param {string} opts.textureUrl - 纹理贴图路径
+   * @param {number} opts.textureDistance - 纹理间隔距离
+   * @param {number} opts.lineWidth - 线宽度
    * @example
-   * LineText({path, fontsize, fontcolor, fontscale, fonturl})
+   * fthree.TextureLine({ path,opacity,textureUrl,textureDistance,lineWidth})
    */
 
-  constructor(obj) {
+  constructor(opts) {
     const defaultOpt = {
+      path: [],
       opacity: 1,
-      lineWidth: 30
+      textureUrl: linePng,
+      textureDistance: 50,
+      lineWidth: 20
     };
-    const curOpt = { ...defaultOpt, ...obj };
+    const curOpt = { ...defaultOpt, ...opts };
     super('textureLine', curOpt);
     extend(this, curOpt);
     this.addEventListener('entity_add', () => {
@@ -46,13 +55,7 @@ class TextureLine extends Entity {
   }
 
   createTextureLine() {
-    const {
-      path,
-      textureDistance,
-      textureUrl = 'http://10.0.3.10/modelTest/image/line11.png',
-      opacity = 1,
-      lineWidth = 30
-    } = this;
+    const { path, textureDistance, textureUrl, opacity = 1, lineWidth = 30 } = this;
     const vector = [];
     const curve = new THREE.CatmullRomCurve3(path);
     const linelength = curve.getLength();
@@ -61,7 +64,6 @@ class TextureLine extends Entity {
     resultPointlist.forEach(point => {
       vector.push(point.x, point.y, point.z);
     });
-    console.log(textureUrl);
     const resolution = new THREE.Vector2(
       this.viewer.canvas.clientWidth,
       this.viewer.canvas.clientHeight

@@ -1,26 +1,31 @@
 ---
-title: 线性文字
+title: lineText
 ---
 
-# 线性文字
+# lineText
 
 <a name="LineText"></a>
 
-## 线性文字(LineText)
+## LineText
 
 **Kind**: global class  
 <a name="new_LineText_new"></a>
 
-### new LineText(obj)
+### new LineText(opts)
 
-| Param | Type                | Description |
-| ----- | ------------------- | ----------- |
-| obj   | <code>object</code> | 参数        |
+| Param          | Type                | Description |
+| -------------- | ------------------- | ----------- |
+| opts           | <code>object</code> | 参数        |
+| opts.showField | <code>string</code> | 展示内容    |
+| opts.fontSize  | <code>number</code> | 字体大小    |
+| opts.fontColor | <code>string</code> | 字体颜色    |
+| opts.fontScale | <code>number</code> | 字体比例    |
+| opts.fontUrl   | <code>number</code> | 字体路径    |
 
 **Example**
 
 ```js
-LineText({ features, showfield, fontsize, fontcolor, fontscale, fonturl });
+ftthree.LineText({ features, showField, fontSize, fontColor, fontScale, fontUrl });
 ```
 
 **示例代码**
@@ -38,24 +43,45 @@ LineText({ features, showfield, fontsize, fontcolor, fontscale, fonturl });
 ::: details 示例代码
 
 ```html
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <title>线性文字</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
   </head>
+
   <body>
     <div id="three-container"></div>
-    <script src="http://10.0.9.140:5500/build/ftthree.js"></script>
+
+    <script src="../lib/ftthree.js"></script>
     <script>
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
-        center: [0, 0],
-        height: 100,
-        pitch: 0,
-        bearing: 45
+        center: [-44.3634505539352, -14.47929204481678],
+        height: 100
       });
+      window.viewer = viewer;
       const coordinates = [
         [-0.744384, 0.32155],
         [-101.552124, 39.330048],
@@ -86,35 +112,23 @@ LineText({ features, showfield, fontsize, fontcolor, fontscale, fonturl });
       ];
       const path = [];
       coordinates.forEach(coor => {
-        path.push(new ftthree.Vector3(coor[0], coor[1], 0));
+        path.push(new ftthree.Vector3(coor[0], 0, -coor[1]));
       });
-      console.log(coordinates);
       let linetext = new ftthree.LineText({
         paths: [
           {
             path: path,
-            text: '凡拓展馆研发五部'
+            text: '是我家'
           }
         ],
-        fontcolor: '#fff',
-        fonturl: 'http://10.0.3.10/smart_city_traffic/mapSources/font/font.typeface.json',
-        fontsize: 1,
-        fontscale: 1
+        fontColor: '#fff',
+        fontUrl: 'http://10.0.3.10/ftthree/font/font.typeface.json',
+        fontSize: 1,
+        fontScale: 1
       });
-      console.log(linetext);
 
       viewer.addEntity(linetext);
-      setTimeout(() => {
-        linetext.entities[0].position.set(0, 0, 0);
-        // linetext.entities[0].scale.set(110, 110, 110);
-      }, 1000);
     </script>
-    <style>
-      #three-container {
-        width: 100%;
-        height: 400px;
-      }
-    </style>
   </body>
 </html>
 ```

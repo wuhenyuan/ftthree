@@ -24,7 +24,7 @@ title: rippleWall
 | options.hiz    | <code>string</code> |              |
 | options.num    | <code>number</code> | 围墙重复次数 |
 | options.height | <code>number</code> | 围墙高度     |
-| options.speed  | <code>Array</code>  | 围墙上升速度 |
+| options.speed  | <code>number</code> | 围墙上升速度 |
 
 **运行示例**
 

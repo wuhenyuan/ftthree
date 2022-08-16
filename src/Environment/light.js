@@ -65,10 +65,9 @@ export default class LightsController {
     bias,
     angle
   }) {
-    const { x, y, z } = position;
     const spotLight = new THREE.SpotLight(color, intensity);
     spotLight.name = name;
-    spotLight.position.set(x, y, z);
+    spotLight.position.set(...position);
     spotLight.angle = angle || 0.68; // 光锥末端的宽度，以弧度为单位
     spotLight.penumbra = 0.62; // 光锥形状边缘的锐度，1 最锐利
     spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
@@ -92,10 +91,9 @@ export default class LightsController {
   }
 
   addPointLight({ name, intensity, distance, color, position, isCastShadow, isHelper }) {
-    const { x, y, z } = position;
     const pointLight = new THREE.PointLight(color, intensity, distance);
     pointLight.name = name;
-    pointLight.position.set(x, y, z);
+    pointLight.position.set(...position);
     pointLight.castShadow = isCastShadow;
     if (isHelper) {
       const pointLightHelper = new THREE.PointLightHelper(pointLight, distance);
@@ -105,10 +103,9 @@ export default class LightsController {
   }
 
   addDirectionalLight({ name, intensity, color, position, isCastShadow, isHelper }) {
-    const { x, y, z } = position;
     const directionalLight = new THREE.DirectionalLight(color, intensity);
     directionalLight.name = name;
-    directionalLight.position.set(x, y, z);
+    directionalLight.position.set(...position);
     directionalLight.castShadow = isCastShadow;
     if (isHelper) {
       const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight, 1000);

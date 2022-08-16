@@ -1361,12 +1361,12 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "发光流动线",
+    "title": "flowGlowPlaneLine",
     "headers": [
       {
         "level": 2,
-        "title": "发光流动线(FlowGlowPlaneLine)",
-        "slug": "发光流动线-flowglowplaneline",
+        "title": "FlowGlowPlaneLine",
+        "slug": "flowglowplaneline-1",
         "children": [
           {
             "level": 3,
@@ -1463,6 +1463,12 @@ export const searchIndex = [
     "headers": [
       {
         "level": 2,
+        "title": "title: soildLine",
+        "slug": "title-soildline",
+        "children": []
+      },
+      {
+        "level": 2,
         "title": "SoildLine",
         "slug": "soildline-1",
         "children": [
@@ -1480,29 +1486,17 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "精灵图飞线",
+    "title": "spriteLine",
     "headers": [
       {
         "level": 2,
-        "title": "精灵图飞线(SpriteLine)",
-        "slug": "精灵图飞线-spriteline",
+        "title": "SpriteLine",
+        "slug": "spriteline-1",
         "children": [
           {
             "level": 3,
             "title": "new SpriteLine(options)",
             "slug": "new-spriteline-options",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "spriteLine.getLineMaterial(lineWidth, map) ⇒ material",
-            "slug": "spriteline-getlinematerial-linewidth-map-⇒-material",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "spriteLine.createLineGeometry(path) ⇒ geometry",
-            "slug": "spriteline-createlinegeometry-path-⇒-geometry",
             "children": []
           }
         ]
@@ -1513,17 +1507,17 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "贴图飞线",
+    "title": "textureLine",
     "headers": [
       {
         "level": 2,
         "title": "TextureLine",
-        "slug": "textureline",
+        "slug": "textureline-1",
         "children": [
           {
             "level": 3,
-            "title": "new TextureLine(obj)",
-            "slug": "new-textureline-obj",
+            "title": "new TextureLine(opts)",
+            "slug": "new-textureline-opts",
             "children": []
           }
         ]
@@ -1590,17 +1584,23 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "热力图",
+    "title": "ftHeatmap",
     "headers": [
       {
         "level": 2,
-        "title": "热力图(ftHeatMap)",
-        "slug": "热力图-ftheatmap",
+        "title": "title: ftHeatmap",
+        "slug": "title-ftheatmap",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "ftHeatMap",
+        "slug": "ftheatmap-1",
         "children": [
           {
             "level": 3,
-            "title": "new ftHeatMap(obj)",
-            "slug": "new-ftheatmap-obj",
+            "title": "new ftHeatMap(opts)",
+            "slug": "new-ftheatmap-opts",
             "children": []
           }
         ]
@@ -1660,17 +1660,17 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "线性文字",
+    "title": "lineText",
     "headers": [
       {
         "level": 2,
-        "title": "线性文字(LineText)",
-        "slug": "线性文字-linetext",
+        "title": "LineText",
+        "slug": "linetext-1",
         "children": [
           {
             "level": 3,
-            "title": "new LineText(obj)",
-            "slug": "new-linetext-obj",
+            "title": "new LineText(opts)",
+            "slug": "new-linetext-opts",
             "children": []
           }
         ]
@@ -1681,17 +1681,17 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "图标类",
+    "title": "marker",
     "headers": [
       {
         "level": 2,
-        "title": "图标类(Marker)",
-        "slug": "图标类-marker",
+        "title": "Marker",
+        "slug": "marker-1",
         "children": [
           {
             "level": 3,
-            "title": "new Marker()",
-            "slug": "new-marker",
+            "title": "new Marker(options)",
+            "slug": "new-marker-options",
             "children": []
           }
         ]

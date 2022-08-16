@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-10 17:58:21
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-12 16:05:40
+ * @LastEditTime: 2022-08-16 12:00:03
  */
 import * as THREE from 'three';
 import Entity from '../entity';
@@ -12,7 +12,7 @@ import { extend } from '../../Util/common';
 class ElectricShield extends Entity {
   /**
    * @description 发光罩
-   * @param {*} options -  参数
+   * @param {object} options -  参数
    * @param {string} options.name -  图层名称
    * @param {boolean} options.show - 是否可见
    * @param {string} options.color - 发光罩颜色

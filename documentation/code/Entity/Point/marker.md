@@ -1,22 +1,33 @@
 ---
-title: 图标类
+title: marker
 ---
 
-# 图标类
+# marker
 
 <a name="Marker"></a>
 
-## 图标类(Marker)
+## Marker
 
 **Kind**: global class  
 **Version**: 1.0.0  
 <a name="new_Marker_new"></a>
 
-### new Marker()
+### new Marker(options)
 
-图标类
+精灵图标类
 
 **Returns**: [<code>Marker</code>](#Marker) - -返回图标对象
+
+| Param               | Type                  | Description          |
+| ------------------- | --------------------- | -------------------- |
+| options             | <code>object</code>   | -参数                |
+| options.name        | <code>string</code>   | 图层类               |
+| options.show        | <code>boolean</code>  | 是否显示             |
+| options.renderOrder | <code>number</code>   | 渲染层级             |
+| options.position    | <code>Array</code>    | 图标位置坐标         |
+| options.scale       | <code>Array</code>    | 图标比例             |
+| options.path        | <code>string</code>   | 图标路径             |
+| options.click       | <code>function</code> | 图标点击后的回调参数 |
 
 ## **运行示例**
 
@@ -33,48 +44,64 @@ title: 图标类
 ::: details 代码示例
 
 ```html
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>点标记</title>
+    <title>标记</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
   </head>
+
   <body>
     <div id="three-container"></div>
-    <script src="http://10.0.9.140:5500/build/ftthree.js"></script>
+
+    <script src="../lib/ftthree.js"></script>
     <script>
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [0, 0],
-        height: 100,
-        pitch: 0,
-        bearing: 45
+        height: 100
       });
-      const geometry = new THREE.PlaneGeometry(50, 50);
-      const material = new THREE.MeshBasicMaterial({
-        color: new THREE.Color('#0000FF')
+      window.viewer = viewer;
+      const geometry = new ftthree.PlaneGeometry(50, 50);
+      const material = new ftthree.MeshBasicMaterial({
+        color: new ftthree.Color('#0000FF')
       });
-      const mesh = new THREE.Mesh(geometry, material);
+      const mesh = new ftthree.Mesh(geometry, material);
+      mesh.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
       viewer.scene.add(mesh);
       const marker = new ftthree.Marker({
         name: 'marker',
         show: true,
         renderOrder: 22,
-        position: new THREE.Vector3(0, 0, 10),
-        scale: new THREE.Vector3(1, 1, 1),
+        position: [0, 10, 0],
+        scale: [10, 10, 10],
         click: entity => {
           console.log(entity);
         }
       });
       viewer.addEntity(marker);
     </script>
-    <style>
-      #three-container {
-        width: 100%;
-        height: 400px;
-      }
-    </style>
   </body>
 </html>
 ```

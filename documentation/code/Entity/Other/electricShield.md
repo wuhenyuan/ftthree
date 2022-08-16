@@ -17,7 +17,7 @@ title: electricShield
 
 | Param            | Type                 | Description  |
 | ---------------- | -------------------- | ------------ |
-| options          | <code>\*</code>      | 参数         |
+| options          | <code>object</code>  | 参数         |
 | options.name     | <code>string</code>  | 图层名称     |
 | options.show     | <code>boolean</code> | 是否可见     |
 | options.color    | <code>string</code>  | 发光罩颜色   |

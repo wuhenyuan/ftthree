@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-06-22 10:59:08
- * @LastEditors: xjh
- * @LastEditTime: 2022-08-02 11:36:56
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-16 15:48:11
  */
 // import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import * as THREE from 'three';
@@ -19,8 +19,8 @@ class SoildLine extends Entity {
    * @param {number} options.lineWidth - 道路宽度
    * @param {Array} options.path -  坐标数组
    * @param {HTMLCanvasElement} options.canvas - 画布
-   * @param {*} options.color - 道路实线颜色
-   * @param {*} options.polygonOffset - 立方体偏移
+   * @param {string} options.color - 道路实线颜色
+   * @param {number} options.polygonOffset - 多边形偏移
    */
 
   constructor(options) {
