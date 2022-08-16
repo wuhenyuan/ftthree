@@ -9,7 +9,7 @@
  * @Autor: cy
  * @Date: 2021-05-13 14:34:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 16:46:51
+ * @LastEditTime: 2022-08-16 19:00:22
  */
 import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
@@ -24,10 +24,12 @@ class GridHeatMap extends Entity {
   /**
    **
    *
-   * @description 构造函数
-   * @param {object} obj - 需要绘制的数据,GeoJSON点数组
+   * @description 网格热力图
+   * @param {object} opts - 参数
+   * @param {Array} opts.data - 需要绘制的数据
+   * @param {number} opts.space - 分段数
    * @example
-   * GridHeatMap({
+   * ftthree.GridHeatMap({
    * data: [{
    * geometry: {
    * coordinates:[112,23]
@@ -49,8 +51,8 @@ class GridHeatMap extends Entity {
    * @returns {Group} 返回网格group
    */
 
-  constructor(obj) {
-    const curOpt = { ...obj };
+  constructor(opts) {
+    const curOpt = { ...opts };
     super('gridheatmap', curOpt);
     extend(this, curOpt);
     this.addEventListener('entity_add', () => {
@@ -62,7 +64,7 @@ class GridHeatMap extends Entity {
   }
 
   add() {
-    this.name += this.createUuid();
+    this.sname = this.name + this.createUuid();
     const { data, gradient, space } = this;
     const gridGroup = this.drawGrid(data, gradient, space);
     this.entities.push(gridGroup);

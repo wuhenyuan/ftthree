@@ -1,37 +1,38 @@
 ---
-title: 网格热力
+title: gridHeatmap
 ---
 
-# 网格热力 (gridHeatmap)
+# gridHeatmap
 
 <a name="GridHeatMap"></a>
 
-## 网格热力 (gridHeatmap)
+## GridHeatMap
 
 **Kind**: global class  
 **Version**: 1.0.0
 
-- [网格热力 (gridHeatmap)](#网格热力-gridheatmap)
-  - [网格热力 (gridHeatmap)](#网格热力-gridheatmap-1)
-    - [new GridHeatMap(obj)](#new-gridheatmapobj)
-    - [GridHeatMap.updateGrid(grid, data, gradient, isAnimation, animationTime, callback)](#gridheatmapupdategridgrid-data-gradient-isanimation-animationtime-callback)
+- [GridHeatMap](#GridHeatMap)
+  - [new GridHeatMap(opts)](#new_GridHeatMap_new)
+  - [.updateGrid(grid, data, gradient, isAnimation, animationTime, callback)](#GridHeatMap.updateGrid)
 
 <a name="new_GridHeatMap_new"></a>
 
-### new GridHeatMap(obj)
+### new GridHeatMap(opts)
 
 生成网格热力图
 
 **Returns**: <code>Group</code> - 根据参数返回网格热力图
 
-| Param | Type                | Description                   |
-| ----- | ------------------- | ----------------------------- |
-| obj   | <code>object</code> | 需要绘制的数据,GeoJSON 点数组 |
+| Param      | Type                | Description    |
+| ---------- | ------------------- | -------------- |
+| opts       | <code>object</code> | 参数           |
+| opts.data  | <code>Array</code>  | 需要绘制的数据 |
+| opts.space | <code>number</code> | 分段数         |
 
 **Example**
 
 ```js
-GridHeatMap({
+ftthree.GridHeatMap({
   data: [
     {
       geometry: {
@@ -139,7 +140,7 @@ GridHeatMap({
           gridheatmap: gridheatmap,
           data: features1,
           isAnimation: true,
-          space: 10,
+          space: 100,
           callback: () => {
             console.log('完成渲染');
           }
