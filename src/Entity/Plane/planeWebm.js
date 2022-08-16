@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-10-18 18:06:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-18 11:56:01
+ * @LastEditTime: 2022-08-16 21:35:03
  */
 import {
   PlaneGeometry,
@@ -60,7 +60,7 @@ class PlaneWebm extends Entity {
   }
 
   add() {
-    this.name += this.createUuid();
+    this.id = this.createUuid();
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)

@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-17 16:03:23
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 16:44:09
+ * @LastEditTime: 2022-08-16 21:31:38
  */
 /*
  * @Description:
@@ -30,7 +30,7 @@ class SkyFlyLine extends Entity {
   }
 
   add() {
-    this.name += this.createUuid();
+    this.id = this.createUuid();
     const { bounds, lineNum, height, center } = this;
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),

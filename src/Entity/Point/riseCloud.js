@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-10 14:40:18
+ * @LastEditTime: 2022-08-16 21:35:31
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -52,7 +52,7 @@ class RiseCloud extends Entity {
   }
 
   add() {
-    this.name += this.createUuid();
+    this.id = this.createUuid();
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)

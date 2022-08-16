@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2020-11-16 16:20:02
- * @LastEditTime: 2022-06-23 20:18:09
- * @LastEditors: xjh
+ * @LastEditTime: 2022-08-16 21:31:25
+ * @LastEditors: wenrongz 2920356983@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \3d_bigdata_visualization\src\mapeffects\flowTrailPlaneLine.js
  */
@@ -44,6 +44,7 @@ class FlowTrailPlaneLine extends Entity {
       if (!canvas) {
         throw 'canvas not found';
       }
+      this.id = this.createUuid();
       const flowLine = this.createFlowTrailPlaneLine();
       this.entities.push(flowLine);
       this.viewer.scene.add(flowLine);

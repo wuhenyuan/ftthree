@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 15:48:38
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 11:54:21
+ * @LastEditTime: 2022-08-16 21:10:48
  */
 import { Color } from 'three';
 import BaseWall from './baseWall';
@@ -40,7 +40,8 @@ class RippleWall extends BaseWall {
   }
 
   add() {
-    this.name += this.createUuid();
+    // this.sname = this.name + this.createUuid();
+    this.id = this.createUuid();
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)

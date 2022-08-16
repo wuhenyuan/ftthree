@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-10 17:58:21
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 12:00:03
+ * @LastEditTime: 2022-08-16 21:32:10
  */
 import * as THREE from 'three';
 import Entity from '../entity';
@@ -48,7 +48,7 @@ class ElectricShield extends Entity {
   }
 
   add() {
-    this.name += this.createUuid();
+    this.id = this.createUuid();
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)

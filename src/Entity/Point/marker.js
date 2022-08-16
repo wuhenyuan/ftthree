@@ -1,7 +1,7 @@
 /*
  * @Author: oyzy
  * @Date: 2021-09-01 16:01:27
- * @LastEditTime: 2022-08-16 18:30:20
+ * @LastEditTime: 2022-08-16 21:35:15
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description:
  * @FilePath: \ftthree\src\Entity\Point\marker.js
@@ -54,7 +54,7 @@ class Marker extends Entity {
 
   add() {
     // this.name = this.sname + this.createUuid();
-    this.sname = this.name + this.createUuid();
+    this.id = this.createUuid();
     this.entities.push(this.createMarker());
     this.viewer.scene.add(this.entities[0]);
     this.viewer.cameraControl.controls.addEventListener(

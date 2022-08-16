@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:32:36
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-15 16:06:56
+ * @LastEditTime: 2022-08-16 19:31:08
  */
 import * as THREE from 'three';
 import { GroundMirror } from '../Postprocessing/reflector';
@@ -42,10 +42,10 @@ export default class EffectsManage {
   }
 
   addSprites(effectOpts) {
-    const { img: image, position, name, scale, isBloom } = effectOpts;
+    const { path, position, name, scale, isBloom } = effectOpts;
     const marker = new Marker({
       name,
-      image,
+      path,
       scale: [...scale],
       position: [...position],
       click: entity => {
@@ -59,7 +59,7 @@ export default class EffectsManage {
   }
 
   addReflector(effectOpts) {
-    const { width, height,  radius, position, name } = effectOpts;
+    const { width, height, radius, position, name } = effectOpts;
     const mirror = GroundMirror(name, width, height, radius, position);
     this.layer.add(mirror);
   }

@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-11-01 16:48:39
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 17:07:15
+ * @LastEditTime: 2022-08-16 21:31:55
  */
 import * as THREE from 'three';
 import { MeshLine, MeshLineMaterial } from 'three.meshline';
@@ -43,7 +43,7 @@ class TextureLine extends Entity {
   }
 
   add() {
-    this.name += this.createUuid();
+    this.id = this.createUuid();
     const LineMesh = this.createTextureLine();
     this.entities.push(LineMesh);
     this.viewer.scene.add(LineMesh);

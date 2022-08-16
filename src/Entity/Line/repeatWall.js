@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-17 11:45:18
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 15:12:16
+ * @LastEditTime: 2022-08-16 21:10:22
  */
 import { Color, TextureLoader, RepeatWrapping } from 'three';
 import BaseWall from './baseWall';
@@ -39,9 +39,10 @@ class RepeatWall extends BaseWall {
   }
 
   add() {
-    this.name += this.createUuid();
+    this.id = this.createUuid();
+    // this.sname = this.name + this.createUuid();
     this.viewer.animationManager.regist(
-      ''.concat(this.name, 'Update_').concat(this.id),
+      ''.concat(this.sname, 'Update_').concat(this.id),
       this.update.bind(this)
     );
     const map = new TextureLoader().load(this.map);

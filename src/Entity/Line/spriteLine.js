@@ -39,7 +39,7 @@ class SpriteLine extends Entity {
   }
 
   add() {
-    this.name += this.createUuid();
+    this.id = this.createUuid();
     const { canvas } = this;
     if (!canvas) {
       // throw 'canvas not found';
