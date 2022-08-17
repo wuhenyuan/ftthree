@@ -81,7 +81,7 @@
         viewer.scene.background = texture;
       });
     };
-    addSkybox('../assets/skybox/217/');
+    addSkybox('http://10.0.3.10/ftthree/skybox/217/');
 
     gui
       .add(params, 'type', [
@@ -108,24 +108,24 @@
             viewer.scene.add(sky);
             break;
           case '蓝天':
-            addSkybox('../assets/skybox/day/');
+            addSkybox('http://10.0.3.10/ftthree/skybox/day/');
             break;
           case '白天':
-            addSkybox('../assets/skybox/217/');
+            addSkybox('http://10.0.3.10/ftthree/skybox/217/');
             break;
           case '清晨':
-            addSkybox('../assets/skybox/218/');
+            addSkybox('http://10.0.3.10/ftthree/skybox/218/');
             break;
           case '黄昏':
-            addSkybox('../assets/skybox/219/');
+            addSkybox('http://10.0.3.10/ftthree/skybox/219/');
             break;
           case '阴雨':
-            addSkybox('../assets/skybox/220/');
+            addSkybox('http://10.0.3.10/ftthree/skybox/220/');
             break;
           case '球形天空':
             const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
               1000,
-              '../assets/skybox/4.jpg',
+              'http://10.0.3.10/ftthree/skybox/4.jpg',
               '#ffffff'
             ).then(skySphereBox => {
               skySphereBox.name = 'skybox';
@@ -133,7 +133,7 @@
             });
             break;
           case '黄昏2':
-            addSkybox('../assets/skybox/afternoon/');
+            addSkybox('http://10.0.3.10/ftthree/skybox/afternoon/');
             break;
           default:
             break;

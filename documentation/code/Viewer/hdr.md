@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-24 09:50:59
+ * @LastEditTime: 2022-08-17 11:51:26
  * @FilePath: \ftthree\documentation\code\Viewer\hdr.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -125,7 +125,7 @@
           viewer.scene.background = texture;
         }
       );
-      const url = '../assets/020.hdr';
+      const url = 'http://10.0.3.10/ftthree/020.hdr';
       const glbLayer = new ftthree.GlbLayer();
       glbLayer.addGltfModel(
         '../assets/model/zhongzhuanzhan.glb',
