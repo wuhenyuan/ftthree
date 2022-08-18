@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-17 17:44:44
+ * @LastEditTime: 2022-08-18 21:00:01
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -81,6 +81,16 @@ export default class LoadConfig {
   }
 
   /**
+   * @description 切换场景环境要素，后处理，以及相机相关参数
+   * @param {object} environment -  环境要素
+   * @param {object} cameraConfig -  相机相关参数
+   */
+  changeEffect(environment, cameraConfig) {
+    this.sceneEnviroment.changeTheme(environment);
+    this.setCameraState(cameraConfig);
+  }
+
+  /**
    * @description 通过配置切换专题
    * @param {number} themeIndex - 主题索引
    * @param {boolean} isFadeOut - 是否渐隐渐现
@@ -109,7 +119,7 @@ export default class LoadConfig {
           that.viewer.cameraControl.setLookAt(
             ...cameraConfig.from.position,
             ...cameraConfig.from.target,
-            0.01,
+            1,
             () => {
               that.viewer.cameraControl.setLookAt(
                 ...cameraConfig.to.position,

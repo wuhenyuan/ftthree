@@ -739,6 +739,8 @@
     const gui = new dat.GUI();
     gui.add(params, 'theme', [0, 1]).onChange(function (value) {
       viewer.sceneConfig.changeTheme(value, true);
+      // viewer.sceneConfig.changeEffect(sceneConfig.themeConfig[value].environment, sceneConfig.themeConfig[value]
+      //   .cameraConfig);
     });
 
   </script>

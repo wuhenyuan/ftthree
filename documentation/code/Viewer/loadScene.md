@@ -26,6 +26,30 @@ title: viewer
 | dom     | dom 元素或者 domid |
 | options | 场景初始化参数     |
 
+## Functions
+
+<dl>
+<dt><a href="#changeEffect">changeEffect(environment, cameraConfig)</a></dt>
+<dd><p>切换场景环境要素，后处理，以及相机相关参数</p>
+</dd>
+<dt><a href="#changeTheme">changeTheme(themeIndex, isFadeOut, callback)</a></dt>
+<dd><p>通过配置切换专题</p>
+</dd>
+</dl>
+
+<a name="changeEffect"></a>
+
+## changeEffect(environment, cameraConfig)
+
+切换场景环境要素，后处理，以及相机相关参数
+
+**Kind**: global function
+
+| Param        | Type                | Description  |
+| ------------ | ------------------- | ------------ |
+| environment  | <code>object</code> | 环境要素     |
+| cameraConfig | <code>object</code> | 相机相关参数 |
+
 ## changeTheme(themeIndex, isFadeOut, callback)
 
 通过配置切换专题
@@ -94,7 +118,6 @@ title: viewer
         staticSourceUrl: `http://10.0.3.10/ftthree/model/test`,
         themeConfig: [
           {
-            isFadeOut: true,
             // 相机配置
             cameraConfig: {
               from: {
@@ -132,11 +155,7 @@ title: viewer
                   type: 'directionalLight',
                   color: 0xffffff,
                   intensity: 10,
-                  position: {
-                    x: 7000,
-                    y: 40000,
-                    z: 10000
-                  },
+                  position: [7000, 40000, 10000],
                   isCastShadow: false,
                   isHelper: false
                 }
@@ -336,7 +355,7 @@ title: viewer
                 type: 'sprites',
                 options: {
                   name: 'oneSiteLabel',
-                  img: `http://10.0.3.10/ftthree/sources/1号工地-2.png`,
+                  path: `http://10.0.3.10/ftthree/sources/1号工地-2.png`,
                   position: [-978.8652483189078, 300, 41059.12084409611],
                   scale: [200, 100, 100],
                   isClick: true,
@@ -347,7 +366,7 @@ title: viewer
                 type: 'sprites',
                 options: {
                   name: 'twoSiteLabel',
-                  img: `http://10.0.3.10/ftthree/sources/twoSite.png`,
+                  path: `http://10.0.3.10/ftthree/sources/twoSite.png`,
                   position: [-1071.619987805638, 350, 40018.67400782682],
                   scale: [200, 100, 100],
                   isClick: false,
@@ -358,7 +377,7 @@ title: viewer
                 type: 'sprites',
                 options: {
                   name: 'threeSiteLabel',
-                  img: `http://10.0.3.10/ftthree/sources/threeSite.png`,
+                  path: `http://10.0.3.10/ftthree/sources/threeSite.png`,
                   position: [183.95970143096554, 300, 40755.94624341792],
                   scale: [200, 100, 100],
                   isClick: false,
@@ -368,7 +387,6 @@ title: viewer
             ]
           },
           {
-            isFadeOut: false,
             // 相机配置
             cameraConfig: {
               from: {
@@ -408,11 +426,7 @@ title: viewer
                   type: 'spotLight',
                   color: 0x96a69c,
                   intensity: 4,
-                  position: {
-                    x: -350,
-                    y: 500,
-                    z: 300
-                  },
+                  position: [-350, 500, 300],
                   isCastShadow: true,
                   distance: 30000,
                   isHelper: false,
@@ -424,11 +438,7 @@ title: viewer
                   type: 'spotLight',
                   color: 0xd9edff,
                   intensity: 0.5,
-                  position: {
-                    x: -350,
-                    y: 400,
-                    z: 200
-                  },
+                  position: [-350, 400, 200],
                   isCastShadow: false,
                   distance: 8000,
                   isHelper: false,
@@ -818,6 +828,8 @@ title: viewer
       const gui = new dat.GUI();
       gui.add(params, 'theme', [0, 1]).onChange(function (value) {
         viewer.sceneConfig.changeTheme(value, true);
+        // viewer.sceneConfig.changeEffect(sceneConfig.themeConfig[value].environment, sceneConfig.themeConfig[value]
+        //   .cameraConfig);
       });
     </script>
   </body>
