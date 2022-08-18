@@ -4,7 +4,7 @@ dist/
 docs/
 build/ftthree.js
 
-CHANGELOG.md
+
 
 # local env files
 .env.local

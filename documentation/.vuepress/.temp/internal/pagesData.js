@@ -149,4 +149,6 @@ export const pagesData = {
   "v-b4eca666": () => import(/* webpackChunkName: "v-b4eca666" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/threejs-3d-tiles/tile-parsers.html.js").then(({ data }) => data),
   // path: /404.html
   "v-3706649a": () => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.js").then(({ data }) => data),
+  // path: /CHANGELOG.html
+  "v-18cc131e": () => import(/* webpackChunkName: "v-18cc131e" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/CHANGELOG.html.js").then(({ data }) => data),
 }

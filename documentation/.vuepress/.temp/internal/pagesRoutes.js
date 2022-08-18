@@ -76,6 +76,7 @@ const routeItems = [
   ["v-1be025c4","/code/LoadService/threejs-3d-tiles/tile-header.html",{"title":"tile-header"},["/code/LoadService/threejs-3d-tiles/tile-header","/code/LoadService/threejs-3d-tiles/tile-header.md"]],
   ["v-b4eca666","/code/LoadService/threejs-3d-tiles/tile-parsers.html",{"title":"tile-parsers"},["/code/LoadService/threejs-3d-tiles/tile-parsers","/code/LoadService/threejs-3d-tiles/tile-parsers.md"]],
   ["v-3706649a","/404.html",{"title":""},["/404"]],
+  ["v-18cc131e","/CHANGELOG.html",{"title":""},["/CHANGELOG","/CHANGELOG.md"]],
 ]
 
 export const pagesRoutes = routeItems.reduce(

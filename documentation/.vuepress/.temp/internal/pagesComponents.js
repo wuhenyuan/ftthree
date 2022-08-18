@@ -151,4 +151,6 @@ export const pagesComponents = {
   "v-b4eca666": defineAsyncComponent(() => import(/* webpackChunkName: "v-b4eca666" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
+  // path: /CHANGELOG.html
+  "v-18cc131e": defineAsyncComponent(() => import(/* webpackChunkName: "v-18cc131e" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/CHANGELOG.html.vue")),
 }

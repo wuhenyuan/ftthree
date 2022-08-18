@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-17 16:57:13
+ * @LastEditTime: 2022-08-17 17:44:44
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -109,7 +109,7 @@ export default class LoadConfig {
           that.viewer.cameraControl.setLookAt(
             ...cameraConfig.from.position,
             ...cameraConfig.from.target,
-            1,
+            0.01,
             () => {
               that.viewer.cameraControl.setLookAt(
                 ...cameraConfig.to.position,
