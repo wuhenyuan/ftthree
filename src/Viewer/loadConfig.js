@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-18 21:00:01
+ * @LastEditTime: 2022-08-19 15:08:34
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -30,7 +30,7 @@ export default class LoadConfig {
     this.sceneEnviroment = new Environment(this.viewer, { data: environmentConfig });
   }
 
-  setCameraState(cameraConfig) {
+  setCameraState(cameraConfig, isFly = true) {
     const {
       to,
       maxDistance,
@@ -44,8 +44,10 @@ export default class LoadConfig {
       near,
       far
     } = cameraConfig;
-    this.viewer.cameraControl.camera.position.set(...to.position);
-    this.viewer.cameraControl.controls.target.set(...to.target);
+    if (isFly) {
+      this.viewer.cameraControl.camera.position.set(...to.position);
+      this.viewer.cameraControl.controls.target.set(...to.target);
+    }
     this.viewer.camera.near = near;
     this.viewer.camera.far = far;
     this.viewer.cameraControl.controls.maxDistance = maxDistance;
@@ -57,6 +59,7 @@ export default class LoadConfig {
     this.viewer.cameraControl.controls.dampingFactor = dampingFactor;
     this.viewer.cameraControl.controls.draggingDampingFactor = draggingDampingFactor;
     this.viewer.camera.updateProjectionMatrix(); // 刷新相机状态
+    this.viewer.cameraControl.controls.update();
   }
 
   initModel(sceneConfig) {
@@ -84,10 +87,11 @@ export default class LoadConfig {
    * @description 切换场景环境要素，后处理，以及相机相关参数
    * @param {object} environment -  环境要素
    * @param {object} cameraConfig -  相机相关参数
+   * @param {boolean} isFly - 相机动画是否飞行
    */
-  changeEffect(environment, cameraConfig) {
+  changeEffect(environment, cameraConfig, isFly) {
     this.sceneEnviroment.changeTheme(environment);
-    this.setCameraState(cameraConfig);
+    this.setCameraState(cameraConfig, isFly);
   }
 
   /**
@@ -113,7 +117,7 @@ export default class LoadConfig {
         duration: 2000,
         done() {
           that.sceneEnviroment.changeTheme(environment);
-          that.setCameraState(cameraConfig);
+          that.setCameraState(cameraConfig, true);
           that.modelLayer.setModelStateByTween(`scene${themeIndex}`, 1, true);
           that.effectsLayer.reloadEffects(effects);
           that.viewer.cameraControl.setLookAt(
@@ -134,7 +138,7 @@ export default class LoadConfig {
       });
     } else {
       that.sceneEnviroment.changeTheme(environment);
-      that.setCameraState(cameraConfig);
+      that.setCameraState(cameraConfig, true);
       that.modelLayer.setModelStateByTween(`scene${themeIndex}`, 1, true);
       that.effectsLayer.reloadEffects(effects);
       that.viewer.cameraControl.setLookAt(

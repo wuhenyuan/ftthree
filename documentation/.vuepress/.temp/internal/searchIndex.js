@@ -920,142 +920,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "cubeSkyBox",
-    "headers": [
-      {
-        "level": 2,
-        "title": "CubeSkyBox",
-        "slug": "cubeskybox-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new CubeSkyBox(viewer, opts)",
-            "slug": "new-cubeskybox-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.initSkyBox(textures1, textures2, size)",
-            "slug": "cubeskybox-initskybox-textures1-textures2-size",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.loadSkyPics(callback)",
-            "slug": "cubeskybox-loadskypics-callback",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.loadPic(callback, url, index, list)",
-            "slug": "cubeskybox-loadpic-callback-url-index-list",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.initSkyMaterials(textures1, textures2) ⇒ Array",
-            "slug": "cubeskybox-initskymaterials-textures1-textures2-⇒-array",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.getShaderMaterial(texture1, texture2) ⇒ object",
-            "slug": "cubeskybox-getshadermaterial-texture1-texture2-⇒-object",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/WeatherChange/cubeSkyBox.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "dayNightConvert",
-    "headers": [
-      {
-        "level": 2,
-        "title": "DayNightConvert",
-        "slug": "daynightconvert-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new DayNightConvert(viewer, opts)",
-            "slug": "new-daynightconvert-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "dayNightConvert.changeDay(isDay, time)",
-            "slug": "daynightconvert-changeday-isday-time",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/WeatherChange/dayNightConvert.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "modelConvert",
-    "headers": [
-      {
-        "level": 2,
-        "title": "title: modelConvert",
-        "slug": "title-modelconvert",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "ModelConvert",
-        "slug": "modelconvert-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ModelConvert(viewer, opts)",
-            "slug": "new-modelconvert-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "modelConvert.getShaderMaterial(texture1, texture2, repeatX, repeatY, isFlip)",
-            "slug": "modelconvert-getshadermaterial-texture1-texture2-repeatx-repeaty-isflip",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "modelConvert.loadPic(callback, url, url2, index, list)",
-            "slug": "modelconvert-loadpic-callback-url-url2-index-list",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "modelConvert.loadImages(callback)",
-            "slug": "modelconvert-loadimages-callback",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/WeatherChange/modelConvert.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/WeatherChange/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "全局动画管理器",
     "headers": [
       {
@@ -1226,8 +1090,8 @@ export const searchIndex = [
       },
       {
         "level": 2,
-        "title": "changeEffect(environment, cameraConfig)",
-        "slug": "changeeffect-environment-cameraconfig",
+        "title": "changeEffect(environment, cameraConfig, isFly)",
+        "slug": "changeeffect-environment-cameraconfig-isfly",
         "children": []
       },
       {
@@ -1393,154 +1257,138 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "entity",
+    "title": "cubeSkyBox",
     "headers": [
       {
         "level": 2,
-        "title": "Entity",
-        "slug": "entity-1",
+        "title": "CubeSkyBox",
+        "slug": "cubeskybox-1",
         "children": [
           {
             "level": 3,
-            "title": "new Entity(id, options)",
-            "slug": "new-entity-id-options",
+            "title": "new CubeSkyBox(viewer, opts)",
+            "slug": "new-cubeskybox-viewer-opts",
             "children": []
           },
           {
             "level": 3,
-            "title": "entity.lookAt(target)",
-            "slug": "entity-lookat-target",
+            "title": "cubeSkyBox.initSkyBox(textures1, textures2, size)",
+            "slug": "cubeskybox-initskybox-textures1-textures2-size",
             "children": []
           },
           {
             "level": 3,
-            "title": "entity.createEntity(options) ⇒ Mesh",
-            "slug": "entity-createentity-options-⇒-mesh",
+            "title": "cubeSkyBox.loadSkyPics(callback)",
+            "slug": "cubeskybox-loadskypics-callback",
             "children": []
           },
           {
             "level": 3,
-            "title": "entity.createGemetry(options) ⇒ geometry",
-            "slug": "entity-creategemetry-options-⇒-geometry",
+            "title": "cubeSkyBox.loadPic(callback, url, index, list)",
+            "slug": "cubeskybox-loadpic-callback-url-index-list",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.initSkyMaterials(textures1, textures2) ⇒ Array",
+            "slug": "cubeskybox-initskymaterials-textures1-textures2-⇒-array",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.getShaderMaterial(texture1, texture2) ⇒ object",
+            "slug": "cubeskybox-getshadermaterial-texture1-texture2-⇒-object",
             "children": []
           }
         ]
       }
     ],
-    "path": "/newCode/Entity/entity.html",
+    "path": "/code/WeatherChange/cubeSkyBox.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "dayNightConvert",
+    "headers": [
+      {
+        "level": 2,
+        "title": "DayNightConvert",
+        "slug": "daynightconvert-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new DayNightConvert(viewer, opts)",
+            "slug": "new-daynightconvert-viewer-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "dayNightConvert.changeDay(isDay, time)",
+            "slug": "daynightconvert-changeday-isday-time",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/WeatherChange/dayNightConvert.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "modelConvert",
+    "headers": [
+      {
+        "level": 2,
+        "title": "title: modelConvert",
+        "slug": "title-modelconvert",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "ModelConvert",
+        "slug": "modelconvert-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ModelConvert(viewer, opts)",
+            "slug": "new-modelconvert-viewer-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "modelConvert.getShaderMaterial(texture1, texture2, repeatX, repeatY, isFlip)",
+            "slug": "modelconvert-getshadermaterial-texture1-texture2-repeatx-repeaty-isflip",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "modelConvert.loadPic(callback, url, url2, index, list)",
+            "slug": "modelconvert-loadpic-callback-url-url2-index-list",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "modelConvert.loadImages(callback)",
+            "slug": "modelconvert-loadimages-callback",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/WeatherChange/modelConvert.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
     "title": "__index__",
     "headers": [],
-    "path": "/newCode/Entity/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "glbLayer",
-    "headers": [
-      {
-        "level": 2,
-        "title": "GlbLayer",
-        "slug": "glblayer-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new GlbLayer()",
-            "slug": "new-glblayer",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "glbLayer.addGltfModel(url, key, config, callback)",
-            "slug": "glblayer-addgltfmodel-url-key-config-callback",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/LoadService/glbLayer.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "tile3dLayer",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Tile3dLayer",
-        "slug": "tile3dlayer-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Tile3dLayer(viewer, opts)",
-            "slug": "new-tile3dlayer-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "tile3dLayer.add3dtiles(url, styleParams, position)",
-            "slug": "tile3dlayer-add3dtiles-url-styleparams-position",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "tile3dLayer.toggleTilesets(visible) ⇒ *",
-            "slug": "tile3dlayer-toggletilesets-visible-⇒",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/LoadService/tile3dLayer.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "walkman",
-    "headers": [
-      {
-        "level": 2,
-        "title": "WalkMan",
-        "slug": "walkman-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new WalkMan(opts)",
-            "slug": "new-walkman-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "walkMan.addWalkMan(opts)",
-            "slug": "walkman-addwalkman-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "walkMan.removeWalkMan()",
-            "slug": "walkman-removewalkman",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "WalkMan.manOnRender(mixerList)",
-            "slug": "walkman-manonrender-mixerlist",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/LoadService/walkman.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/newCode/LoadService/__index__.html",
+    "path": "/code/WeatherChange/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1726,55 +1574,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "CSS3dBoard",
-    "headers": [
-      {
-        "level": 2,
-        "title": "CSS3dBoard",
-        "slug": "css3dboard-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new CSS3dBoard(options)",
-            "slug": "new-css3dboard-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/CSS3dBoard.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "electricShield",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ElectricShield",
-        "slug": "electricshield-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ElectricShield(options)",
-            "slug": "new-electricshield-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Other/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "ftHeatmap",
     "headers": [
       {
@@ -1841,6 +1640,55 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Plane/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "CSS3dBoard",
+    "headers": [
+      {
+        "level": 2,
+        "title": "CSS3dBoard",
+        "slug": "css3dboard-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new CSS3dBoard(options)",
+            "slug": "new-css3dboard-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/CSS3dBoard.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "electricShield",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ElectricShield",
+        "slug": "electricshield-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ElectricShield(options)",
+            "slug": "new-electricshield-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Other/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1954,6 +1802,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Polygon/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "extrudeMesh",
     "headers": [
       {
@@ -2005,13 +1860,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/PolyExtruded/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Polygon/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -2077,523 +1925,6 @@ export const searchIndex = [
       }
     ],
     "path": "/code/LoadService/threejs-3d-tiles/tile-parsers.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "CSS3dBoard",
-    "headers": [
-      {
-        "level": 2,
-        "title": "CSS3dBoard",
-        "slug": "css3dboard-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new CSS3dBoard(options)",
-            "slug": "new-css3dboard-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Other/CSS3dBoard.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "electricShield",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ElectricShield",
-        "slug": "electricshield-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ElectricShield(options)",
-            "slug": "new-electricshield-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/newCode/Entity/Other/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "lineText",
-    "headers": [
-      {
-        "level": 2,
-        "title": "LineText",
-        "slug": "linetext-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new LineText(opts)",
-            "slug": "new-linetext-opts",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Point/lineText.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "marker",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Marker",
-        "slug": "marker-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Marker(options)",
-            "slug": "new-marker-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Point/marker.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "riseCloud",
-    "headers": [
-      {
-        "level": 2,
-        "title": "RiseCloud",
-        "slug": "risecloud-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new RiseCloud(options)",
-            "slug": "new-risecloud-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Point/riseCloud.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "weather",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Weather",
-        "slug": "weather-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Weather(options)",
-            "slug": "new-weather-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Point/weather.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/newCode/Entity/Point/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "baseWall",
-    "headers": [],
-    "path": "/newCode/Entity/Line/baseWall.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "flowGlowPlaneLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FlowGlowPlaneLine",
-        "slug": "flowglowplaneline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FlowGlowPlaneLine(options)",
-            "slug": "new-flowglowplaneline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Line/flowGlowPlaneLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "flowTrailPlaneLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FlowTrailPlaneLine",
-        "slug": "flowtrailplaneline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FlowTrailPlaneLine(options)",
-            "slug": "new-flowtrailplaneline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Line/flowTrailPlaneLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "repeatWall",
-    "headers": [
-      {
-        "level": 2,
-        "title": "RepeatWall",
-        "slug": "repeatwall-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new RepeatWall(options)",
-            "slug": "new-repeatwall-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Line/repeatWall.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "rippleWall",
-    "headers": [
-      {
-        "level": 2,
-        "title": "RippleWall",
-        "slug": "ripplewall-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new RippleWall(options)",
-            "slug": "new-ripplewall-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Line/rippleWall.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "skyflyline",
-    "headers": [],
-    "path": "/newCode/Entity/Line/skyflyline.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "soildLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "SoildLine",
-        "slug": "soildline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new SoildLine(options)",
-            "slug": "new-soildline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Line/soildLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "spriteLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "SpriteLine",
-        "slug": "spriteline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new SpriteLine(options)",
-            "slug": "new-spriteline-options",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "spriteLine.getLineMaterial(lineWidth, map) ⇒ material",
-            "slug": "spriteline-getlinematerial-linewidth-map-⇒-material",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "spriteLine.createLineGeometry(path) ⇒ geometry",
-            "slug": "spriteline-createlinegeometry-path-⇒-geometry",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Line/spriteLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "textureLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "TextureLine",
-        "slug": "textureline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new TextureLine(opts)",
-            "slug": "new-textureline-opts",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Line/textureLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/newCode/Entity/Line/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "ftHeatmap",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ftHeatMap",
-        "slug": "ftheatmap-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ftHeatMap(opts)",
-            "slug": "new-ftheatmap-opts",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Plane/ftHeatmap.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "ocean",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Ocean",
-        "slug": "ocean-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Ocean(viewer, opts)",
-            "slug": "new-ocean-viewer-opts",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Plane/ocean.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "planeWebm",
-    "headers": [
-      {
-        "level": 2,
-        "title": "PlaneWebm",
-        "slug": "planewebm-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new PlaneWebm(options)",
-            "slug": "new-planewebm-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/Plane/planeWebm.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/newCode/Entity/Plane/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "extrudeMesh",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ExtrudeMesh",
-        "slug": "extrudemesh-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ExtrudeMesh(options)",
-            "slug": "new-extrudemesh-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/PolyExtruded/extrudeMesh.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "gridHeatmap",
-    "headers": [
-      {
-        "level": 2,
-        "title": "GridHeatMap",
-        "slug": "gridheatmap-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new GridHeatMap(opts)",
-            "slug": "new-gridheatmap-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "GridHeatMap.updateGrid(grid, data, gradient, isAnimation, animationTime, callback)",
-            "slug": "gridheatmap-updategrid-grid-data-gradient-isanimation-animationtime-callback",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Entity/PolyExtruded/gridHeatmap.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/newCode/Entity/PolyExtruded/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/newCode/Entity/Polygon/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "three-tileset",
-    "headers": [],
-    "path": "/newCode/LoadService/threejs-3d-tiles/three-tileset.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "tile-header",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Functions",
-        "slug": "functions",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "createTHREEBoxFromOBB(box)",
-        "slug": "createthreeboxfromobb-box",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "createTHREEOutlineFromOBB(box)",
-        "slug": "createthreeoutlinefromobb-box",
-        "children": []
-      }
-    ],
-    "path": "/newCode/LoadService/threejs-3d-tiles/tile-header.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "tile-parsers",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Functions",
-        "slug": "functions",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "loadPointTile(url)",
-        "slug": "loadpointtile-url",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "loadBatchedModelTile(url)",
-        "slug": "loadbatchedmodeltile-url",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "loadCmptTile(url)",
-        "slug": "loadcmpttile-url",
-        "children": []
-      }
-    ],
-    "path": "/newCode/LoadService/threejs-3d-tiles/tile-parsers.html",
     "pathLocale": "/",
     "extraFields": []
   },

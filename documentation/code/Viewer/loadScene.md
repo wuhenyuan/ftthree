@@ -39,16 +39,19 @@ title: viewer
 
 <a name="changeEffect"></a>
 
-## changeEffect(environment, cameraConfig)
+## changeEffect(environment, cameraConfig, isFly)
 
 切换场景环境要素，后处理，以及相机相关参数
 
 **Kind**: global function
 
-| Param        | Type                | Description  |
-| ------------ | ------------------- | ------------ |
-| environment  | <code>object</code> | 环境要素     |
-| cameraConfig | <code>object</code> | 相机相关参数 |
+| Param        | Type                 | Description      |
+| ------------ | -------------------- | ---------------- |
+| environment  | <code>object</code>  | 环境要素         |
+| cameraConfig | <code>object</code>  | 相机相关参数     |
+| isFly        | <code>boolean</code> | 相机动画是否飞行 |
+
+<a name="changeTheme"></a>
 
 ## changeTheme(themeIndex, isFadeOut, callback)
 

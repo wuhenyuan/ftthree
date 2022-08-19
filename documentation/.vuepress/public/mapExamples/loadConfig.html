@@ -82,7 +82,7 @@
               }
             ],
             skybox: {
-              isVisible: true,
+              isVisible: false,
               radius: 6000,
               texture: '../assets/images/earthSource/night6.jpg',
               isUpdate: true,
@@ -370,8 +370,6 @@
               texture: '../assets/images/earthSource/night6.jpg', //'../night6.jpg'  || ''../assets/skybox/day/' 球形天空盒路径规范/box天空路径规范
               isUpdate: true,
               type: 'sphere', // 'sphere' || 'cube' 天空盒类型
-              startPolarAngle: 0,
-              polarAngle: Math.PI,
               color: '#ffffff',
               position: [0, 0, 0],
               rotation: [0, 0, 0]
@@ -740,7 +738,7 @@
     gui.add(params, 'theme', [0, 1]).onChange(function (value) {
       viewer.sceneConfig.changeTheme(value, true);
       // viewer.sceneConfig.changeEffect(sceneConfig.themeConfig[value].environment, sceneConfig.themeConfig[value]
-      //   .cameraConfig);
+      //   .cameraConfig, false);
     });
 
   </script>

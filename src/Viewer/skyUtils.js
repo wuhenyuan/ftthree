@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-14 15:10:58
+ * @LastEditTime: 2022-08-19 10:26:23
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -78,7 +78,6 @@ class SkyUtils {
    * @returns {THREE.Texture}  天空纹理
    */
   static createSkyFromTextures(url) {
-    
     const loader = new THREE.CubeTextureLoader();
     loader.setPath(url);
     // six pictures in order of: x, -x, y, -y, z, -z, aka, right, left, top, bottom, front, back
