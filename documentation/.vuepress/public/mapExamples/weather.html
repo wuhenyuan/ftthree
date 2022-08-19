@@ -48,7 +48,7 @@
     directional.position.set(0, 0, 1);
     const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
       10000,
-      '../assets/skybox/27.jpg',
+      'http://10.0.3.10/ftthree/skybox/27.jpg',
       '#ffffff'
     ).then(skySphereBox => {
       skySphereBox.name = 'skybox';
@@ -102,12 +102,12 @@
           weather = new ftthree.Weather({
             type: 'snow',
             name: 'snow1',
-            count: 5000,
+            count: 2000,
             area: 500,
             speed: 0.3,
             isThunder: false,
             isCloud: false,
-            size: 5,
+            size: 10,
             position: [0, 0, 0]
           });
           viewer.addEntity(weather);

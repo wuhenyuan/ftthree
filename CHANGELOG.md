@@ -1,4 +1,4 @@
-## 0.3.3 (2022-08-18)
+## 0.3.3 (2022-08-19)
 
 ### ✨ Features | 新功能
 
@@ -78,6 +78,7 @@
 - **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
 - **components:** 修改反射以及外轮廓逻辑 ([d76e18b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d76e18b))
 - **components:** 修改切换专题参数，增加是否渐隐渐现 ([1096c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1096c6d))
+- **components:** 修改专题切换逻辑 ([e8411c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8411c4))
 - **components:** he 合并代码 ([4bd18b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bd18b2))
 - **components:** object3d 默认 z 向上 ([80fae80](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80fae80))
 - **components:** x 新增流动线，修改一些类的输入输出 ([2e05b24](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2e05b24))

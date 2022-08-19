@@ -85,6 +85,8 @@ title: weather
         height: 345.9192302827655
       });
       window.viewer = viewer;
+      viewer.camera.far = 1000;
+      viewer.camera.near = 0;
       viewer.cameraControl.controls.target.set(0, 345.9192302827655, 0);
       // viewer.cameraControl.controls.maxDistance = 300;
       // 修改光配合效果
@@ -92,7 +94,7 @@ title: weather
       directional.position.set(0, 0, 1);
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
         10000,
-        '../assets/skybox/27.jpg',
+        'http://10.0.3.10/ftthree/skybox/27.jpg',
         '#ffffff'
       ).then(skySphereBox => {
         skySphereBox.name = 'skybox';
@@ -106,9 +108,9 @@ title: weather
         area: 500,
         speed: 0.1,
         isThunder: true,
-        isCloud: false,
+        isCloud: true,
         size: 30,
-        position: [0, 0, 0]
+        position: [0, 500, 0]
       });
       window.weather = weather;
       viewer.addEntity(weather);
@@ -146,12 +148,12 @@ title: weather
             weather = new ftthree.Weather({
               type: 'snow',
               name: 'snow1',
-              count: 5000,
+              count: 2000,
               area: 500,
               speed: 0.3,
               isThunder: false,
               isCloud: false,
-              size: 5,
+              size: 10,
               position: [0, 0, 0]
             });
             viewer.addEntity(weather);
@@ -171,10 +173,11 @@ title: weather
             viewer.addEntity(weather);
             setTimeout(() => {
               // 更新雨滴参数
-              weather.area = 1500;
-              weather.position = [0, 200, 0];
+              weather.area = 1000;
+              weather.count = 5000;
+              weather.position = [200, 200, 200];
               weather.isUpdate = true;
-            }, 5000);
+            }, 1000);
             break;
           default:
             break;
