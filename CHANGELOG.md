@@ -121,5 +121,6 @@
 - **components:** 修改天空盒类 ([f7eaa63](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7eaa63))
 - **components:** 修改 ocean 类为海洋材质 ([9c14ee8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c14ee8))
 - **components:**  修改 three 版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))
+- **components:** 增加雪花粒子 ([5172fac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5172fac))
 - **components:** 增加雨滴更新方法 ([3e1e0f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3e1e0f5))
 - **components:** d 修复网格热力 BUG ([c11c038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c11c038))

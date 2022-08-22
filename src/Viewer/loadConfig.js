@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-19 15:08:34
+ * @LastEditTime: 2022-08-22 11:07:19
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -92,6 +92,16 @@ export default class LoadConfig {
   changeEffect(environment, cameraConfig, isFly) {
     this.sceneEnviroment.changeTheme(environment);
     this.setCameraState(cameraConfig, isFly);
+  }
+
+  /**
+   * @description 模型渐隐渐现效果切换
+   * @param {number} themeIndex - 主题索引
+   * @param {number} progress - 进度 0-1
+   * @param {boolean} isShow - 是否展示
+   */
+  setModelStateByTween(themeIndex, progress, isShow) {
+    this.modelLayer.setModelStateByTween(`scene${themeIndex}`, progress, isShow);
   }
 
   /**

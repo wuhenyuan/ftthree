@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: xjh
- * @LastEditTime: 2022-08-15 09:41:34
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-22 11:22:36
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -183,6 +183,7 @@ class LoadModels {
         currMesh.material.opacity = 1;
       } else {
         currMesh.material.transparent = true;
+        currMesh.material.format = THREE.RGBAFormat;
         currMesh.material.opacity = 1 - progress;
       }
     } else {

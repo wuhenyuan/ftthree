@@ -51,6 +51,20 @@ title: viewer
 | cameraConfig | <code>object</code>  | 相机相关参数     |
 | isFly        | <code>boolean</code> | 相机动画是否飞行 |
 
+<a name="setModelStateByTween"></a>
+
+## setModelStateByTween(themeIndex, progress, isShow)
+
+模型渐隐渐现效果切换
+
+**Kind**: global function
+
+| Param      | Type                 | Description |
+| ---------- | -------------------- | ----------- |
+| themeIndex | <code>number</code>  | 主题索引    |
+| progress   | <code>number</code>  | 进度 0-1    |
+| isShow     | <code>boolean</code> | 是否展示    |
+
 <a name="changeTheme"></a>
 
 ## changeTheme(themeIndex, isFadeOut, callback)

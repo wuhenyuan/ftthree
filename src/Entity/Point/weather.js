@@ -157,8 +157,6 @@ class Weather extends Entity {
         blending: THREE.AdditiveBlending, // 融合模式
         sizeAttenuation: this.sizeAttenuation // 粒子远小近大
       });
-      // material.map.offset = new THREE.Vector2((1 / typeNum) * i, 0);
-      // material.map.repeat = new THREE.Vector2(1 / typeNum, 1);
       materials.push(material);
     }
     return materials;
