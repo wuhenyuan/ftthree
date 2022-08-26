@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-23 10:03:24
+ * @LastEditTime: 2022-08-23 20:23:13
 -->
 <html lang="en">
 
@@ -92,7 +92,9 @@
       canvas: document.getElementById('three-container')
     });
 
-    viewer.addEntity(flow);
+    const group = new ftthree.Group();
+    group.name = 'effect';
+    viewer.addEntityLayer([flow], group);
 
   </script>
 </body>

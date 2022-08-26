@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 10:35:35
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 21:24:52
+ * @LastEditTime: 2022-08-23 17:41:41
  */
 import {
   BufferGeometry,
@@ -58,7 +58,8 @@ class BaseWall extends Entity {
     mesh.rotation.set(...this.rotation);
     this.entities.push(mesh);
     this.entityIds.push(mesh.uuid);
-    this.viewer.scene.add(mesh);
+    // this.viewer.scene.add(mesh);
+    this.group.add(mesh);
     if (this.withEntryAni) {
       mesh.scale.set(this.scale[0], 1e-4, this.scale[2]);
       this.enter();

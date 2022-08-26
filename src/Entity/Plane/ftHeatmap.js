@@ -4,7 +4,7 @@
  * @Autor: cy
  * @Date: 2021-08-31 15:37:28
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 21:32:18
+ * @LastEditTime: 2022-08-23 19:37:54
  */
 
 import Heatmap from 'heatmap.js';
@@ -43,7 +43,8 @@ class ftHeatMap extends Entity {
     const curOpt = { ...opts };
     super('ftheatmap', curOpt);
     extend(this, curOpt);
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -124,12 +125,12 @@ class ftHeatMap extends Entity {
     currentMesh.position.set(...center);
     // app.removeChild(heatmapCanvans);
     this.entities.push(currentMesh);
-    this.viewer.scene.add(currentMesh);
+    this.group.add(currentMesh);
   }
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
   }
 
   // 创建热力图+

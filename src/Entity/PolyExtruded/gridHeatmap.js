@@ -9,7 +9,7 @@
  * @Autor: cy
  * @Date: 2021-05-13 14:34:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 21:36:01
+ * @LastEditTime: 2022-08-23 20:02:36
  */
 import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
@@ -55,7 +55,8 @@ class GridHeatMap extends Entity {
     const curOpt = { ...opts };
     super('gridheatmap', curOpt);
     extend(this, curOpt);
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -68,12 +69,12 @@ class GridHeatMap extends Entity {
     const { data, gradient, space } = this;
     const gridGroup = this.drawGrid(data, gradient, space);
     this.entities.push(gridGroup);
-    this.viewer.scene.add(gridGroup);
+    this.group.add(gridGroup);
   }
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
   }
 
   static getLines(points, spacing = 700) {

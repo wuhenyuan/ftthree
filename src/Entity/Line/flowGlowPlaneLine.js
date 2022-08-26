@@ -23,7 +23,8 @@ class FlowGlowPlaneLine extends Entity {
     this.O = [0, 0];
     this.ee = [0, 0];
     (this.te = [0, 0]), (this.le = [0, 0]), (this.ae = [0, 0]);
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -40,11 +41,13 @@ class FlowGlowPlaneLine extends Entity {
       this.id = this.createUuid();
       const flowLine = this.createFlowGlowPlaneLine();
       this.entities.push(flowLine);
-      this.viewer.scene.add(flowLine);
+      // this.viewer.scene.add(flowLine);
+      this.group.add(flowLine);
       this.viewer.animationManager.regist(
         ''.concat(this.name, 'Update_').concat(this.id),
         this.update.bind(this)
       );
+      return flowLine;
     } catch (error) {
       console.log(error);
     }
@@ -52,7 +55,7 @@ class FlowGlowPlaneLine extends Entity {
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 

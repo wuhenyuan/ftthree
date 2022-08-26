@@ -1,7 +1,7 @@
 /*
  * @Author: oyzy
  * @Date: 2021-09-01 16:01:27
- * @LastEditTime: 2022-08-16 21:35:15
+ * @LastEditTime: 2022-08-23 19:43:11
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description:
  * @FilePath: \ftthree\src\Entity\Point\marker.js
@@ -44,7 +44,8 @@ class Marker extends Entity {
     super('marker', options);
     extend(this, curOpt);
     Object.assign(this, options);
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -56,7 +57,7 @@ class Marker extends Entity {
     // this.name = this.sname + this.createUuid();
     this.id = this.createUuid();
     this.entities.push(this.createMarker());
-    this.viewer.scene.add(this.entities[0]);
+    this.group.add(this.entities[0]);
     this.viewer.cameraControl.controls.addEventListener(
       'update',
       this.controlUpdateListener.bind(this)
@@ -65,7 +66,7 @@ class Marker extends Entity {
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
     this.viewer.cameraControl.controls.removeEventListener(
       'update',
       this.controlUpdateListener.bind(this)

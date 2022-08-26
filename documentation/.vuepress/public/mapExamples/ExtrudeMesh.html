@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-16 18:18:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-20 16:30:50
+ * @LastEditTime: 2022-08-23 20:19:11
 -->
 <!--
  * @Description:
@@ -70,7 +70,9 @@
       ShapePoint: path,
       position
     });
-    viewer.addEntity(extrudeMesh);
+    const group = new ftthree.Group();
+    group.name = 'effect';
+    viewer.addEntityLayer([extrudeMesh], group);
 
   </script>
 </body>

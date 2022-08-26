@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-10 10:19:06
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-05-20 16:30:59
+ * @LastEditTime: 2022-08-23 20:26:31
 -->
 <html lang="en">
 
@@ -61,8 +61,9 @@
       data: features,
       space: 10
     });
-
-    viewer.addEntity(gridheatmap);
+    const group = new ftthree.Group();
+    group.name = 'effect';
+    viewer.addEntityLayer([gridheatmap], group);
     // mesh.rotateX(Math.PI / 2);
     // viewer.scene.add(mesh);
 

@@ -93,7 +93,9 @@ title: electricShield
         scale: [1, 1, 1],
         speed: 0.02
       });
-      viewer.addEntity(shield2);
+      const group = new ftthree.Group();
+      group.name = 'effect';
+      viewer.addEntityLayer([shield2], group);
     </script>
   </body>
 </html>

@@ -38,13 +38,13 @@ class Viewer {
 
     /**
      * @description 场景
-     * @type {THREE.Scene}
+     * @type {ftthree.Scene}
      */
     this.scene = new THREE.Scene();
 
     /**
      * @description 透视相机
-     * @type {THREE.PerspectiveCamera}
+     * @type {ftthree.PerspectiveCamera}
      */
     this.camera = new THREE.PerspectiveCamera(
       45,
@@ -63,7 +63,7 @@ class Viewer {
     // this.cameraControl.rotateTo(opts.pitch, opts.bearing, true);
     /**
      * @description 渲染器
-     * @type {THREE.WebGLRenderer}
+     * @type {ftthree.WebGLRenderer}
      */
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -188,7 +188,58 @@ class Viewer {
     if (opts.renderCallBack instanceof Function) this.opts.renderCallBack();
   }
 
-  addEntity(entity) {
+  /**
+   * @description 批量添加要素进图层，图层添加进场景
+   * @param {Array} entitys - 基础要素类
+   * @param {Group} group - 图层组
+   */
+  addEntityLayer(entitys, group) {
+    if (entitys.length > 0) {
+      for (let i = 0; i < entitys.length; i++) {
+        const entity = entitys[i];
+        if (!entity) {
+          throw new Error('entity is null');
+        } else if (entity.hasEventListener) {
+          this.addEntity(entity, group);
+        }
+      }
+    }
+
+    // // 对象形式丢进去，赋予id
+    const entitysInfo = {
+      id: group.name,
+      list: entitys
+    };
+    this.entities.push(entitysInfo);
+    this.scene.add(group);
+  }
+
+  getEntitysByName(name) {
+    return this.entities.find(item => item.id === name);
+  }
+
+  /**
+   * @description 从场景移除图层
+   * @param {string} name -  图层名
+   */
+  removeEntityLayer(name) {
+    const group = this.scene.getObjectByName(name);
+    const entitysInfo = this.getEntitysByName(name);
+    if (entitysInfo.list.length > 0) {
+      for (let i = 0; i < entitysInfo.list.length; i++) {
+        this.removeEntity(entitysInfo.list[i], group);
+      }
+      this.entities.splice(this.entities.indexOf(entitysInfo), 1);
+      this.scene.remove(group);
+    }
+  }
+
+  /**
+   * @description 从图层添加要素
+   * @param {Entity}entity
+   * @param {Group} group - 图层组
+   */
+  addEntity(entity, group) {
     if (!entity) {
       throw new Error('entity is null');
     } else if (entity.hasEventListener) {
@@ -196,20 +247,24 @@ class Viewer {
       entity.viewer = this;
       entity.fireEvent({
         type: 'entity_add',
-        viewer: this
+        viewer: this,
+        group
       });
     }
-    this.entities.push(entity);
   }
 
-  removeEntity(entity) {
-    if (this.entities.indexOf(entity) > -1) {
-      entity.fireEvent({
-        type: 'entity_remove',
-        viewer: this
-      });
-      delete this.entities[this.entities.indexOf(entity)];
-    }
+  /**
+   * @description 从图层移除要素
+   * @param {Entity}entity
+   * @param {Group} group - 图层组
+   */
+  removeEntity(entity, group) {
+    entity.fireEvent({
+      type: 'entity_remove',
+      viewer: this,
+      group
+    });
+    group.remove(entity);
   }
 
   /**

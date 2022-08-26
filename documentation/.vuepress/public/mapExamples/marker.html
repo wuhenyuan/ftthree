@@ -1,7 +1,7 @@
 <!--
  * @Author: oyzy
  * @Date: 2021-09-15 10:26:42
- * @LastEditTime: 2022-08-16 18:34:14
+ * @LastEditTime: 2022-08-23 20:35:29
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description:
  * @FilePath: \ftthree\examples\label.html
@@ -64,7 +64,9 @@
         console.log(entity);
       }
     });
-    viewer.addEntity(marker);
+    const group = new ftthree.Group();
+    group.name = 'effect';
+    viewer.addEntityLayer([marker], group);
 
   </script>
 </body>

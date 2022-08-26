@@ -36,4 +36,4 @@ const riseCloud = new RiseCloud({
   height: 30,
   scale: 30
 });
-viewer.addEntity(riseCloud);
+viewer.addEntityLayer(riseCloud);

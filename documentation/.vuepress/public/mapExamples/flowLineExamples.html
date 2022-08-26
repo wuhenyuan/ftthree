@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-22 22:14:39
+ * @LastEditTime: 2022-08-23 17:56:20
 -->
 <html lang="en">
 
@@ -91,8 +91,9 @@
       duration: 3000,
       canvas: document.getElementById('three-container')
     });
-
-    viewer.addEntity(glow);
+    const group = new ftthree.Group();
+    group.name = 'roadLine';
+    viewer.addEntityLayer([glow], group);
 
   </script>
 </body>

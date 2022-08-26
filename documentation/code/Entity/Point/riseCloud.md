@@ -100,7 +100,7 @@ title: riseCloud
       directional.position.set(0, 0, 1);
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
         10000,
-        '../assets/skybox/night.jpg',
+        'http://10.0.3.10/ftthree//skybox/night.jpg',
         '#ffffff'
       ).then(skySphereBox => {
         skySphereBox.name = 'skybox';
@@ -127,7 +127,9 @@ title: riseCloud
         speed: 0.01
       });
 
-      viewer.addEntity(riseCloud);
+      const group = new ftthree.Group();
+      group.name = 'effect';
+      viewer.addEntityLayer([riseCloud], group);
     </script>
   </body>
 </html>

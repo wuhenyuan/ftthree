@@ -30,4 +30,4 @@ const weather = new Weather({
   size: 10,
   position: [0, 0, 0]
 });
-viewer.addEntity(weather);
+viewer.addEntityLayer(weather);

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-19 16:52:03
+ * @LastEditTime: 2022-08-23 19:44:56
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -55,7 +55,8 @@ class Weather extends Entity {
 
     super('11234422', curOpt);
     extend(this, curOpt);
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -97,7 +98,7 @@ class Weather extends Entity {
         cloud.material.opacity = 0.6;
         this.cloudParticles.push(cloud);
         this.entities.push(cloud);
-        this.viewer.scene.add(cloud);
+        this.group.add(cloud);
       }
     });
   }
@@ -105,7 +106,7 @@ class Weather extends Entity {
   addThunder() {
     this.point = new THREE.PointLight(0xffffff, 30, this.area, 1.7);
     this.point.position.set(this.position[0] + 200, this.position[1], this.position[2] + 100);
-    this.viewer.scene.add(this.point);
+    this.group.add(this.point);
     this.entities.push(this.point);
   }
 
@@ -170,7 +171,7 @@ class Weather extends Entity {
     for (let i = 0; i < typeNum; i++) {
       const points = new THREE.Points(this.geometrys[i], materials[i]);
       clouds.push(points);
-      this.viewer.scene.add(points);
+      this.group.add(points);
     }
   }
 
@@ -329,7 +330,7 @@ class Weather extends Entity {
     this.material = this.createRainMaterial();
     const mesh = new THREE.Mesh(this.rainGeometry, this.material);
     this.entities.push(mesh);
-    this.viewer.scene.add(mesh);
+    this.group.add(mesh);
   }
 
   add() {
@@ -356,7 +357,7 @@ class Weather extends Entity {
   remove() {
     for (let i = 0; i < this.entities.length; i++) {
       this.disposeHierarchy(this.entities[i], this.dispose);
-      this.viewer.scene.remove(this.entities[i]);
+      this.group.remove(this.entities[i]);
     }
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }

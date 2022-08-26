@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-17 11:45:18
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 21:10:22
+ * @LastEditTime: 2022-08-23 18:11:53
  */
 import { Color, TextureLoader, RepeatWrapping } from 'three';
 import BaseWall from './baseWall';
@@ -30,7 +30,8 @@ class RepeatWall extends BaseWall {
     const curOpt = { ...baseOpt, ...options };
     super('123322', curOpt);
     extend(this, curOpt);
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -100,7 +101,7 @@ class RepeatWall extends BaseWall {
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 }

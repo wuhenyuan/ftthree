@@ -116,7 +116,9 @@ ftthree.ftHeatMap({
 
       // mesh.name = 'heatmap';
 
-      viewer.addEntity(heatmap);
+      const group = new ftthree.Group();
+      group.name = 'effect';
+      viewer.addEntityLayer([heatmap], group);
     </script>
   </body>
 </html>

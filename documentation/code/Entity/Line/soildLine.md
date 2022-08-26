@@ -98,7 +98,7 @@
         canvas: viewer.canvas,
         name: '道路实线'
       });
-      viewer.addEntity(roadLine);
+      viewer.addEntityLayer(roadLine);
     </script>
   </body>
 </html>

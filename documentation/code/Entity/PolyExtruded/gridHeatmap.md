@@ -122,7 +122,9 @@ ftthree.GridHeatMap({
         space: 10
       });
 
-      viewer.addEntity(gridheatmap);
+      const group = new ftthree.Group();
+      group.name = 'effect';
+      viewer.addEntityLayer([gridheatmap], group);
 
       setTimeout(() => {
         const features1 = [];

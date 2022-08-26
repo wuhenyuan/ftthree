@@ -100,7 +100,9 @@ title: marker
           console.log(entity);
         }
       });
-      viewer.addEntity(marker);
+      const group = new ftthree.Group();
+      group.name = 'effect';
+      viewer.addEntityLayer([marker], group);
     </script>
   </body>
 </html>

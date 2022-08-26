@@ -13,14 +13,18 @@ title: viewer
 - [Viewer](#Viewer)
   - [new Viewer(dom, options)](#new_Viewer_new)
   - [.canvas](#Viewer+canvas) : <code>HTMLCanvasElement</code>
-  - [.scene](#Viewer+scene) : <code>THREE.Scene</code>
-  - [.camera](#Viewer+camera) : <code>THREE.PerspectiveCamera</code>
+  - [.scene](#Viewer+scene) : <code>ftthree.Scene</code>
+  - [.camera](#Viewer+camera) : <code>ftthree.PerspectiveCamera</code>
   - [.cameraControl](#Viewer+cameraControl) : <code>FTCameraControl</code>
-  - [.renderer](#Viewer+renderer) : <code>THREE.WebGLRenderer</code>
+  - [.renderer](#Viewer+renderer) : <code>ftthree.WebGLRenderer</code>
   - [.animationManager](#Viewer+animationManager) : <code>animationManager</code>
   - [.composer](#Viewer+composer) : <code>Composer</code>
   - [.css3dRenderer](#Viewer+css3dRenderer)
-  - [.ambientLight](#Viewer+ambientLight) : <code>THREE.AmbientLight</code>
+  - [.ambientLight](#Viewer+ambientLight) : <code>ftthree.AmbientLight</code>
+  - [.addEntityLayer(entitys, group)](#Viewer+addEntityLayer)
+  - [.removeEntityLayer(name)](#Viewer+removeEntityLayer)
+  - [.addEntity(entity, group)](#Viewer+addEntity)
+  - [.removeEntity(entity, group)](#Viewer+removeEntity)
   - [.createTween(object)](#Viewer+createTween) ⇒ <code>Tween</code>
   - [.destroy()](#Viewer+destroy)
 
@@ -53,14 +57,14 @@ const viewer = new Viewer(container, { center: [0, 0], height: 100, up: 'z' });
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+scene"></a>
 
-### viewer.scene : <code>THREE.Scene</code>
+### viewer.scene : <code>ftthree.Scene</code>
 
 场景
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+camera"></a>
 
-### viewer.camera : <code>THREE.PerspectiveCamera</code>
+### viewer.camera : <code>ftthree.PerspectiveCamera</code>
 
 透视相机
 
@@ -74,7 +78,7 @@ const viewer = new Viewer(container, { center: [0, 0], height: 100, up: 'z' });
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+renderer"></a>
 
-### viewer.renderer : <code>THREE.WebGLRenderer</code>
+### viewer.renderer : <code>ftthree.WebGLRenderer</code>
 
 渲染器
 
@@ -102,11 +106,62 @@ css3d 渲染器
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+ambientLight"></a>
 
-### viewer.ambientLight : <code>THREE.AmbientLight</code>
+### viewer.ambientLight : <code>ftthree.AmbientLight</code>
 
 基础灯光
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
+<a name="Viewer+addEntityLayer"></a>
+
+### viewer.addEntityLayer(entitys, group)
+
+批量添加要素进图层，图层添加进场景
+
+**Kind**: instance method of [<code>Viewer</code>](#Viewer)
+
+| Param   | Type               | Description |
+| ------- | ------------------ | ----------- |
+| entitys | <code>Array</code> | 基础要素类  |
+| group   | <code>Group</code> | 图层组      |
+
+<a name="Viewer+removeEntityLayer"></a>
+
+### viewer.removeEntityLayer(name)
+
+从场景移除图层
+
+**Kind**: instance method of [<code>Viewer</code>](#Viewer)
+
+| Param | Type                | Description |
+| ----- | ------------------- | ----------- |
+| name  | <code>string</code> | 图层名      |
+
+<a name="Viewer+addEntity"></a>
+
+### viewer.addEntity(entity, group)
+
+从图层添加要素
+
+**Kind**: instance method of [<code>Viewer</code>](#Viewer)
+
+| Param  | Type                | Description |
+| ------ | ------------------- | ----------- |
+| entity | <code>Entity</code> |             |
+| group  | <code>Group</code>  | 图层组      |
+
+<a name="Viewer+removeEntity"></a>
+
+### viewer.removeEntity(entity, group)
+
+从图层移除要素
+
+**Kind**: instance method of [<code>Viewer</code>](#Viewer)
+
+| Param  | Type                | Description |
+| ------ | ------------------- | ----------- |
+| entity | <code>Entity</code> |             |
+| group  | <code>Group</code>  | 图层组      |
+
 <a name="Viewer+createTween"></a>
 
 ### viewer.createTween(object) ⇒ <code>Tween</code>

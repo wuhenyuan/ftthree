@@ -113,7 +113,7 @@ title: perspectiveMode
       viewer.cameraControl.controls.target.set(0, 100, 0);
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
         1000,
-        '../assets/skybox/night.jpg',
+        'http://10.0.3.10/ftthree//skybox/night.jpg',
         '#ffffff'
       ).then(skySphereBox => {
         skySphereBox.name = 'skybox';

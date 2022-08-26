@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-23 19:13:31
+ * @LastEditTime: 2022-08-23 20:37:47
 -->
 <html lang="en">
 
@@ -56,7 +56,9 @@
       canvas: viewer.canvas,
       name: '道路实线'
     });
-    viewer.addEntity(roadLine);
+    const group = new ftthree.Group();
+    group.name = 'effect';
+    viewer.addEntityLayer([roadLine], group);
 
   </script>
 </body>

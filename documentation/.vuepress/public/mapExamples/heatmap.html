@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-09 14:56:39
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 17:18:05
+ * @LastEditTime: 2022-08-23 20:32:24
 -->
 
 <html lang="en">
@@ -67,8 +67,9 @@
     });
 
     // mesh.name = 'heatmap';
-
-    viewer.addEntity(heatmap);
+    const group = new ftthree.Group();
+    group.name = 'effect';
+    viewer.addEntityLayer([heatmap], group);
 
   </script>
 </body>

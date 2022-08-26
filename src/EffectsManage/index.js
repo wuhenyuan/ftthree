@@ -52,7 +52,7 @@ export default class EffectsManage {
         console.log(entity);
       }
     });
-    this.viewer.addEntity(marker);
+    this.viewer.addEntityLayer(marker);
     if (isBloom) {
       bloom(this.viewer.scene, name);
     }
@@ -72,7 +72,7 @@ export default class EffectsManage {
       size,
       url
     });
-    this.viewer.addEntity(webm);
+    this.viewer.addEntityLayer(webm);
   }
 
   reloadEffects(data) {

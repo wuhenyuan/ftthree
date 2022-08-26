@@ -35,4 +35,4 @@ wall.addEventListener('entity_add', e => {
   console.log(e, '哈哈哈哈哈');
   wall.position = [0, 200, 10];
 });
-viewer.addEntity(wall);
+viewer.addEntityLayer(wall);

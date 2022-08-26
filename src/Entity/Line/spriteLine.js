@@ -30,7 +30,8 @@ class SpriteLine extends Entity {
     const curOpt = { ...baseOpt, ...options };
     super('SpriteLine', curOpt);
     extend(this, curOpt);
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -48,7 +49,7 @@ class SpriteLine extends Entity {
     spriteLine.renderOrder = this.renderOrder;
     spriteLine.position.set(...this.position);
     this.entities.push(spriteLine);
-    this.viewer.scene.add(spriteLine);
+    this.group.add(spriteLine);
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)
@@ -57,7 +58,7 @@ class SpriteLine extends Entity {
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 

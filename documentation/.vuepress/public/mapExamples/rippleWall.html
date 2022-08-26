@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 19:58:46
+ * @LastEditTime: 2022-08-23 20:36:51
 -->
 <html lang="en">
 
@@ -61,7 +61,9 @@
       height: 500,
       speed: 1.5
     });
-    viewer.addEntity(wall);
+    const group = new ftthree.Group();
+    group.name = 'effect';
+    viewer.addEntityLayer([wall], group);
 
   </script>
 </body>

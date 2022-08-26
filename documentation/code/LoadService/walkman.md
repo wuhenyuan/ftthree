@@ -124,7 +124,7 @@ title: walkman
       // 加载天空盒子
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
         10000,
-        '../assets/skybox/night.jpg',
+        'http://10.0.3.10/ftthree//skybox/night.jpg',
         '#ffffff'
       ).then(skySphereBox => {
         skySphereBox.name = 'skybox';

@@ -85,7 +85,6 @@ title: planeWebm
         size: [50, 50],
         url: 'http://10.0.3.10/three_simple_studio/assets/threeDResource/radar_01.webm' // 可修改路径，替换资源
       });
-      viewer.addEntity(radarScan);
 
       const post = new ftthree.PlaneWebm({
         position: [0, 15, 0],
@@ -93,7 +92,9 @@ title: planeWebm
         size: [20, 50],
         url: 'http://10.0.3.10/three_simple_studio/assets/threeDResource/post.webm'
       });
-      viewer.addEntity(post);
+      const group = new ftthree.Group();
+      group.name = 'effect';
+      viewer.addEntityLayer([post, radarScan], group);
       // post.entities[0].geometry.rotateX(Math.PI / 2);
 
       gui

@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-07-01 14:55:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 21:35:10
+ * @LastEditTime: 2022-08-23 19:42:37
  */
 import * as THREE from 'three';
 import Entity from '../entity';
@@ -32,7 +32,8 @@ class LineText extends Entity {
     const curOpt = { ...defaultOpt, ...obj };
     super('ftheatmap', curOpt);
     extend(this, curOpt);
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -47,13 +48,13 @@ class LineText extends Entity {
       res.position.set(...this.position);
       res.rotation.set(...this.rotation);
       this.entities.push(res);
-      this.viewer.scene.add(res);
+      this.group.add(res);
     });
   }
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
   }
 
   createLineText() {

@@ -95,7 +95,9 @@ title: repeatWall
         speed: 0.05,
         height: 500
       });
-      viewer.addEntity(wall);
+      const group = new ftthree.Group();
+      group.name = 'effect';
+      viewer.addEntityLayer([wall], group);
 
       const image = new Image();
       image.src = wall.map;

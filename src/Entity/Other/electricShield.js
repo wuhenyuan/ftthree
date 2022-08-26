@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-10 17:58:21
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 21:32:10
+ * @LastEditTime: 2022-08-23 19:37:06
  */
 import * as THREE from 'three';
 import Entity from '../entity';
@@ -39,7 +39,8 @@ class ElectricShield extends Entity {
     const curOpt = { ...baseOpt, ...options };
     super('11234422', curOpt);
     extend(this, curOpt);
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -47,14 +48,7 @@ class ElectricShield extends Entity {
     });
   }
 
-  add() {
-    this.id = this.createUuid();
-    this.viewer.animationManager.regist(
-      ''.concat(this.name, 'Update_').concat(this.id),
-      this.update.bind(this)
-    );
-    console.log('为啥这没反应');
-    const geometry = new THREE.SphereBufferGeometry(this.radius, 32, 32);
+  createMaterial() {
     const uniforms = {
       time: { type: 'f', value: 0 },
       color: {
@@ -143,28 +137,30 @@ class ElectricShield extends Entity {
       // depthTest: !0,
       side: THREE.DoubleSide
     });
+    return material;
+  }
 
-    // const material = new MeshBasicMaterial({
-    //   color: new Color(this.color)
-    // });
+  add() {
+    this.id = this.createUuid();
+    this.viewer.animationManager.regist(
+      ''.concat(this.name, 'Update_').concat(this.id),
+      this.update.bind(this)
+    );
+    const geometry = new THREE.SphereBufferGeometry(this.radius, 32, 32);
+    const material = this.createMaterial();
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = this.name;
     mesh.visible = this.show;
     this.entities.push(mesh);
-    // mesh.scale.set(
-    //   Math.max(this.scale.x, 0.01),
-    //   Math.max(this.scale.y, 0.01),
-    //   Math.max(this.scale.z, 0.01)
-    // );
     mesh.scale.set(...this.scale);
     mesh.rotation.set(...this.rotation);
     mesh.position.set(...this.position);
-    this.viewer.scene.add(mesh);
+    this.group.add(mesh);
   }
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 

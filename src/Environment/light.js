@@ -117,7 +117,7 @@ export default class LightsController {
   initLights() {
     this.options.data.map(light => {
       switch (light.type) {
-        case 'amientLight':
+        case 'ambientLight':
           this.addAmientLight(light);
           break;
         case 'hemiLight':

@@ -95,7 +95,9 @@ title: rippleWall
         height: 500,
         speed: 15
       });
-      viewer.addEntity(wall);
+      const group = new ftthree.Group();
+      group.name = 'effect';
+      viewer.addEntityLayer([wall], group);
     </script>
   </body>
 </html>

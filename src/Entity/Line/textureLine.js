@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-11-01 16:48:39
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 21:31:55
+ * @LastEditTime: 2022-08-23 18:57:46
  */
 import * as THREE from 'three';
 import { MeshLine, MeshLineMaterial } from 'three.meshline';
@@ -34,7 +34,8 @@ class TextureLine extends Entity {
     const curOpt = { ...defaultOpt, ...opts };
     super('textureLine', curOpt);
     extend(this, curOpt);
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -46,12 +47,12 @@ class TextureLine extends Entity {
     this.id = this.createUuid();
     const LineMesh = this.createTextureLine();
     this.entities.push(LineMesh);
-    this.viewer.scene.add(LineMesh);
+    this.group.add(LineMesh);
   }
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
   }
 
   createTextureLine() {

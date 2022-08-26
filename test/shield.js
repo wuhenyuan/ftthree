@@ -61,4 +61,4 @@ const shield2 = new ElectricShield({
   scale: [1, 1, 1],
   speed: 0.02
 });
-viewer.addEntity(shield2);
+viewer.addEntityLayer(shield2);

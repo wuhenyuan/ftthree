@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-06-22 10:59:08
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 21:31:44
+ * @LastEditTime: 2022-08-23 18:56:05
  */
 // import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import * as THREE from 'three';
@@ -32,7 +32,8 @@ class SoildLine extends Entity {
     extend(this, curOpt);
     this.option = { ...options };
     this.mesh = null;
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -52,7 +53,7 @@ class SoildLine extends Entity {
     mesh.renderOrder = this.renderOrder;
     mesh.name = this.name;
     this.entities.push(mesh);
-    this.viewer.scene.add(mesh);
+    this.group.add(mesh);
   }
 
   getLineMaterial(width, linecolor, canvas) {
@@ -85,7 +86,7 @@ class SoildLine extends Entity {
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
   }
 }
 

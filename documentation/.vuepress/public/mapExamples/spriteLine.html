@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
- * @LastEditors: xjh
- * @LastEditTime: 2022-06-30 19:51:56
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-23 20:38:07
 -->
 <html lang="en">
 
@@ -57,7 +57,9 @@
       path,
       speed: 0.2
     });
-    viewer.addEntity(spriteLine);
+    const group = new ftthree.Group();
+    group.name = 'effect';
+    viewer.addEntityLayer([spriteLine], group);
 
     gui
       .add({

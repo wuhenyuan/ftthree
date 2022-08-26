@@ -148,7 +148,7 @@ const spriteLine = new SpriteLine({
   name: 'xxx',
   position: [100, 200, 100]
 });
-viewer.addEntity(spriteLine);
+viewer.addEntityLayer(spriteLine);
 
 const spriteLine1 = new SpriteLine({
   canvas: container,
@@ -160,7 +160,7 @@ const spriteLine1 = new SpriteLine({
   name: 'xxx1',
   position: [100, 200, 100]
 });
-viewer.addEntity(spriteLine1);
+viewer.addEntityLayer(spriteLine1);
 
 // const roadFlow = new RoadFlow({
 //   with: 10,
@@ -177,7 +177,7 @@ viewer.addEntity(spriteLine1);
 //   canvas: viewer.canvas,
 //   name: '道路实线'
 // });
-// viewer.addEntity(roadLine);
+// viewer.addEntityLayer(roadLine);
 
 const roadLine2 = new SoildLine({
   width: 40,
@@ -189,7 +189,7 @@ const roadLine2 = new SoildLine({
   polygonOffsetUnits: -100,
   name: '道路实线'
 });
-viewer.addEntity(roadLine2);
+viewer.addEntityLayer(roadLine2);
 
 const flow = new FlowTrailPlaneLine({
   name: 'flowGlowPlaneLine',
@@ -202,7 +202,7 @@ const flow = new FlowTrailPlaneLine({
   duration: 3000,
   canvas: document.getElementById('app')
 });
-viewer.addEntity(flow);
+viewer.addEntityLayer(flow);
 
 const linetext = new LineText({
   paths: [
@@ -219,4 +219,4 @@ const linetext = new LineText({
   position: [0, 200, 0]
 });
 linetext.addEventListener('entity_add', () => {});
-viewer.addEntity(linetext);
+viewer.addEntityLayer(linetext);

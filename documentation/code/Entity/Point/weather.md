@@ -113,7 +113,9 @@ title: weather
         position: [0, 500, 0]
       });
       window.weather = weather;
-      viewer.addEntity(weather);
+      const group = new ftthree.Group();
+      group.name = 'effect';
+      viewer.addEntityLayer([weather], group);
       const glbLayer = new ftthree.GlbLayer();
       glbLayer.addGltfModel(
         'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
@@ -128,21 +130,24 @@ title: weather
       const params = {
         type: '下雨'
       };
-      gui.add(params, 'type', ['下雨', '下雪', '局部暴雨']).onChange(function (value) {
-        viewer.removeEntity(weather);
+      gui.add(params, 'type', ['下雨', '下雪']).onChange(function (value) {
+        viewer.removeEntityLayer('effect');
         switch (value) {
           case '下雨':
             weather = new ftthree.Weather({
               type: 'rain',
+              name: 'rain1',
               count: 5000,
               area: 500,
               speed: 0.1,
               isThunder: true,
-              isCloud: false,
+              isCloud: true,
               size: 30,
-              position: [0, 0, 0]
+              position: [0, 500, 0]
             });
-            viewer.addEntity(weather);
+            const group = new ftthree.Group();
+            group.name = 'effect';
+            viewer.addEntityLayer([weather], group);
             break;
           case '下雪':
             weather = new ftthree.Weather({
@@ -156,28 +161,9 @@ title: weather
               size: 10,
               position: [0, 0, 0]
             });
-            viewer.addEntity(weather);
-            break;
-          case '局部暴雨':
-            // 更新雨滴参数
-            weather = new ftthree.Weather({
-              type: 'rain',
-              count: 5000,
-              area: 500,
-              speed: 0.1,
-              isThunder: true,
-              isCloud: false,
-              size: 30,
-              position: [0, 0, 0]
-            });
-            viewer.addEntity(weather);
-            setTimeout(() => {
-              // 更新雨滴参数
-              weather.area = 1000;
-              weather.count = 5000;
-              weather.position = [200, 200, 200];
-              weather.isUpdate = true;
-            }, 1000);
+            const group1 = new ftthree.Group();
+            group1.name = 'effect';
+            viewer.addEntityLayer([weather], group1);
             break;
           default:
             break;

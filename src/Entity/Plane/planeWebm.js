@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-10-18 18:06:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 21:35:03
+ * @LastEditTime: 2022-08-23 19:39:02
  */
 import {
   PlaneGeometry,
@@ -42,7 +42,8 @@ class PlaneWebm extends Entity {
     extend(this, curOpt);
 
     this.addPropertyListener('size', this.sizeChange.bind(this));
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -100,7 +101,7 @@ class PlaneWebm extends Entity {
     mesh.hover = this.hover;
     this.entities.push(mesh);
     this.entityIds.push(mesh.uuid);
-    this.viewer.scene.add(mesh);
+    this.group.add(mesh);
   }
 
   update() {
@@ -111,7 +112,7 @@ class PlaneWebm extends Entity {
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 }

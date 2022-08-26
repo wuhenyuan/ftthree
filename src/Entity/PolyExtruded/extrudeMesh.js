@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-10 17:58:21
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 18:36:07
+ * @LastEditTime: 2022-08-23 20:01:54
  */
 import * as THREE from 'three';
 import Entity from '../entity';
@@ -30,7 +30,8 @@ class ExtrudeMesh extends Entity {
     const curOpt = { ...options };
     super('extrudemesh', curOpt);
     extend(this, curOpt);
-    this.addEventListener('entity_add', () => {
+    this.addEventListener('entity_add', info => {
+      this.group = info.group;
       this.add();
     });
     this.addEventListener('entity_remove', () => {
@@ -43,7 +44,6 @@ class ExtrudeMesh extends Entity {
     const { ShapePoint, position, color = '#ff0000', height = 100, holepaths = [] } = this;
     const topShape = new THREE.Shape([...ShapePoint]);
     if (holepaths && holepaths.lenght > 0) {
-      console.log('jinru');
       if (holepaths[0] instanceof Array) {
         holepaths.forEach(path => {
           const holepath = new THREE.Path(path);
@@ -82,12 +82,12 @@ class ExtrudeMesh extends Entity {
     // topMesh.rotation.set(0, 0, Math.PI / 2);
     topMesh.position.set(position.x, position.y, position.z);
     this.entities.push(topMesh);
-    this.viewer.scene.add(topMesh);
+    this.group.add(topMesh);
   }
 
   remove() {
     this.disposeHierarchy(this.entities[0], this.dispose);
-    this.viewer.scene.remove(this.entities[0]);
+    this.group.remove(this.entities[0]);
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
   }
 }
