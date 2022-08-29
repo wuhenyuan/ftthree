@@ -9,12 +9,12 @@ export const pagesComponents = {
   "v-146a1089": defineAsyncComponent(() => import(/* webpackChunkName: "v-146a1089" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/index.html.vue")),
   // path: /code/DrawHelper/__index__.html
   "v-343684db": defineAsyncComponent(() => import(/* webpackChunkName: "v-343684db" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/DrawHelper/__index__.html.vue")),
+  // path: /code/Handle/clickHandle.html
+  "v-5bdcaf47": defineAsyncComponent(() => import(/* webpackChunkName: "v-5bdcaf47" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Handle/clickHandle.html.vue")),
   // path: /code/Entity/entity.html
   "v-7d5a19da": defineAsyncComponent(() => import(/* webpackChunkName: "v-7d5a19da" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/entity.html.vue")),
   // path: /code/Entity/__index__.html
   "v-66b8c32c": defineAsyncComponent(() => import(/* webpackChunkName: "v-66b8c32c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/__index__.html.vue")),
-  // path: /code/Handle/clickHandle.html
-  "v-5bdcaf47": defineAsyncComponent(() => import(/* webpackChunkName: "v-5bdcaf47" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Handle/clickHandle.html.vue")),
   // path: /code/LayerService/__index__.html
   "v-43d666c9": defineAsyncComponent(() => import(/* webpackChunkName: "v-43d666c9" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LayerService/__index__.html.vue")),
   // path: /code/LoadService/glbLayer.html

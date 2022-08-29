@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-22 11:22:36
+ * @LastEditTime: 2022-08-29 18:08:24
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -26,11 +26,14 @@ class LoadModels {
   }
 
   addGltfModel(url, key, config, themeName, callbackFn) {
+    const { envmapUrl } = config;
+    let cubeTexture;
+    if (envmapUrl.length > 0) cubeTexture = new THREE.CubeTextureLoader().load(envmapUrl);
     this.glbLayer.addGltfModel(url, key, null, (model, animation) => {
       const child = model;
       child.userData.config = config;
       this.modelGroupsObj[themeName].add(child);
-      this.addModelConfig(child);
+      this.addModelConfig(child, cubeTexture);
       this.uvMapAnimation(child);
       this.modelAnimation(child, animation);
       if (callbackFn instanceof Function) {
@@ -39,7 +42,7 @@ class LoadModels {
     });
   }
 
-  addModelConfig(model) {
+  addModelConfig(model, cubeTexture) {
     const { position, rotate, scale, isBloom, bloomList } = model.userData.config;
     const pos = position || [0, 0, 0];
     model.position.set(...pos);
@@ -59,10 +62,10 @@ class LoadModels {
         bloom(this.scene, model.name);
       }
     }
-    this.setDeptAndShadow(model.userData.config, model);
+    this.setDeptAndShadow(model.userData.config, model, cubeTexture);
   }
 
-  setDeptAndShadow(config, mesh) {
+  setDeptAndShadow(config, mesh, cubeTexture) {
     const {
       opacity,
       transparent,
@@ -71,7 +74,6 @@ class LoadModels {
       depthTestState,
       depthWrite,
       alphaTest,
-      envmapUrl,
       envMapIntensity,
       renderOrder
     } = config;
@@ -86,9 +88,11 @@ class LoadModels {
       currMesh.material.depthWrite = depthWrite || true;
       currMesh.material.depthTest = depthTestState || true;
       currMesh.material.alphaTest = alphaTest || 0;
-      if (envmapUrl.length > 0) {
-        const cubeTexture = new THREE.CubeTextureLoader().load(envmapUrl);
+      if (cubeTexture) {
+        // const cubeTexture = new THREE.CubeTextureLoader().load(envmapUrl);
+        // eslint-disable-next-line no-param-reassign
         cubeTexture.magFilter = THREE.LinearFilter;
+        // eslint-disable-next-line no-param-reassign
         cubeTexture.minFilter = THREE.LinearFilter;
         currMesh.material.envMapIntensity = envMapIntensity;
         currMesh.material.envMap = cubeTexture;

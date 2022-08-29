@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:32:36
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 19:31:08
+ * @LastEditTime: 2022-08-29 17:56:37
  */
 import * as THREE from 'three';
 import { GroundMirror } from '../Postprocessing/reflector';
@@ -15,7 +15,11 @@ export default class EffectsManage {
   constructor(viewer, opts) {
     this.options = { ...opts };
     this.layer = new THREE.Group();
+    this.name = 'effect';
+    this.effectLayer = new THREE.Group();
+    this.effectLayer.name = this.name;
     this.viewer = viewer;
+    this.list = [];
     this.viewer.scene.add(this.layer);
     this.initEffects(this.options.data);
   }
@@ -37,6 +41,8 @@ export default class EffectsManage {
         default:
           break;
       }
+      console.log('设置图层特效', this.list);
+      this.viewer.addEntityLayer(this.list, this.effectLayer);
       return item;
     });
   }
@@ -52,7 +58,7 @@ export default class EffectsManage {
         console.log(entity);
       }
     });
-    this.viewer.addEntityLayer(marker);
+    this.list.push(marker);
     if (isBloom) {
       bloom(this.viewer.scene, name);
     }
@@ -72,7 +78,7 @@ export default class EffectsManage {
       size,
       url
     });
-    this.viewer.addEntityLayer(webm);
+    this.list.push(webm);
   }
 
   reloadEffects(data) {
@@ -81,11 +87,12 @@ export default class EffectsManage {
   }
 
   clearLayer() {
+    // this.viewer.entities.map(entity => {
+    //   this.viewer.removeEntityLayer(entity);
+    //   return null;
+    // });
+    this.viewer.removeEntityLayer(this.name);
     this.layer.clear();
-    this.viewer.entities.map(entity => {
-      this.viewer.removeEntity(entity);
-      return null;
-    });
     this.viewer.entities = [];
   }
 }

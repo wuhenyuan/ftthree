@@ -1,4 +1,4 @@
-## 0.3.3 (2022-08-22)
+## 0.3.4 (2022-08-26)
 
 ### ✨ Features | 新功能
 
@@ -15,6 +15,7 @@
 - **components:** 补充提交 vuepress 的文档 ([aa43535](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aa43535))
 - **components:** 补充 vuepress 的提交 ([9a9cf55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9a9cf55))
 - **components:** 补充 vuepress 相关文件的提交 ([b95db4c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b95db4c))
+- **components:** 场景配置新增切换模型动画 ([0d99524](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0d99524))
 - **components:** 调整灯光 ([fed97bc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fed97bc))
 - **components:** 调整后处理逻辑模块，便于初始化的时候传入后处理参数 ([c210d1a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c210d1a))
 - **components:** 调整环境 hdr ([57ff930](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57ff930))
