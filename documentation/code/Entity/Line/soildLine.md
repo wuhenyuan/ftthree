@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-06-23 10:38:28
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 15:52:05
+ * @LastEditTime: 2022-08-30 11:30:12
  * @FilePath: \ftthree\documentation\code\Entity\Line\soildLine.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -98,7 +98,7 @@
         canvas: viewer.canvas,
         name: '道路实线'
       });
-      viewer.addEntityLayer(roadLine);
+      viewer.addEntityLayer([roadLine], 'effect');
     </script>
   </body>
 </html>

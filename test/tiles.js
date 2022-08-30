@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-06-17 15:32:44
- * @LastEditors: xjh
- * @LastEditTime: 2022-06-29 16:15:57
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-30 11:35:35
  */
 import * as THREE from 'three';
 import { Tile3dLayer } from '../src/LoadService/index';

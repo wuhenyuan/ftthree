@@ -127,9 +127,7 @@ ftthree.LineText({ features, showField, fontSize, fontColor, fontScale, fontUrl 
         fontScale: 1
       });
 
-      const group = new ftthree.Group();
-      group.name = 'effect';
-      viewer.addEntityLayer([linetext], group);
+      viewer.addEntityLayer([linetext], 'effect');
     </script>
   </body>
 </html>

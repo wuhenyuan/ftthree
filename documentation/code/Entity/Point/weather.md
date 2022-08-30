@@ -113,9 +113,7 @@ title: weather
         position: [0, 500, 0]
       });
       window.weather = weather;
-      const group = new ftthree.Group();
-      group.name = 'effect';
-      viewer.addEntityLayer([weather], group);
+      viewer.addEntityLayer([weather], 'effect');
       const glbLayer = new ftthree.GlbLayer();
       glbLayer.addGltfModel(
         'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
@@ -145,9 +143,7 @@ title: weather
               size: 30,
               position: [0, 500, 0]
             });
-            const group = new ftthree.Group();
-            group.name = 'effect';
-            viewer.addEntityLayer([weather], group);
+            viewer.addEntityLayer([weather], 'effect');
             break;
           case '下雪':
             weather = new ftthree.Weather({
@@ -161,9 +157,7 @@ title: weather
               size: 10,
               position: [0, 0, 0]
             });
-            const group1 = new ftthree.Group();
-            group1.name = 'effect';
-            viewer.addEntityLayer([weather], group1);
+            viewer.addEntityLayer([weather], 'effect');
             break;
           default:
             break;

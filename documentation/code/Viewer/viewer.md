@@ -20,8 +20,8 @@ title: viewer
   - [.animationManager](#Viewer+animationManager) : <code>animationManager</code>
   - [.composer](#Viewer+composer) : <code>Composer</code>
   - [.css3dRenderer](#Viewer+css3dRenderer)
-  - [.ambientLight](#Viewer+ambientLight) : <code>ftthree.AmbientLight</code>
-  - [.addEntityLayer(entitys, group)](#Viewer+addEntityLayer)
+  - [.ambientLight](#Viewer+ambientLight) : <code>THREE.AmbientLight</code>
+  - [.addEntityLayer(entitys, name)](#Viewer+addEntityLayer)
   - [.removeEntityLayer(name)](#Viewer+removeEntityLayer)
   - [.addEntity(entity, group)](#Viewer+addEntity)
   - [.removeEntity(entity, group)](#Viewer+removeEntity)
@@ -106,23 +106,23 @@ css3d 渲染器
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+ambientLight"></a>
 
-### viewer.ambientLight : <code>ftthree.AmbientLight</code>
+### viewer.ambientLight : <code>THREE.AmbientLight</code>
 
 基础灯光
 
 **Kind**: instance property of [<code>Viewer</code>](#Viewer)  
 <a name="Viewer+addEntityLayer"></a>
 
-### viewer.addEntityLayer(entitys, group)
+### viewer.addEntityLayer(entitys, name)
 
 批量添加要素进图层，图层添加进场景
 
 **Kind**: instance method of [<code>Viewer</code>](#Viewer)
 
-| Param   | Type               | Description |
-| ------- | ------------------ | ----------- |
-| entitys | <code>Array</code> | 基础要素类  |
-| group   | <code>Group</code> | 图层组      |
+| Param   | Type                | Description |
+| ------- | ------------------- | ----------- |
+| entitys | <code>Array</code>  | 基础要素类  |
+| name    | <code>string</code> | 图层名称    |
 
 <a name="Viewer+removeEntityLayer"></a>
 

@@ -1,4 +1,4 @@
-## 0.3.4 (2022-08-26)
+## 0.3.4 (2022-08-29)
 
 ### ✨ Features | 新功能
 
@@ -105,6 +105,7 @@
 - **components:** 更新天空盒纹理 ([025418e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/025418e))
 - **components:** 合并代码 ([b0d746c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0d746c))
 - **components:** 将案例模型放到模型 ([7ee0010](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ee0010))
+- **components:** 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c4c34))
 - **components:** 设置 gamma 不起效 ([66bd7e1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/66bd7e1))
 - **components:** 新增模型动画 ([627c6ce](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/627c6ce))
 - **components:** 新增模型回调 ([71eba0c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/71eba0c))

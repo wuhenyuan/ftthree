@@ -130,9 +130,7 @@ ftthree.FlowGlowPlaneLine({ canvas, lineWidth, color, isClose, path, duration })
         duration: 3000,
         canvas: document.getElementById('three-container')
       });
-      const group = new ftthree.Group();
-      group.name = 'roadLine';
-      viewer.addEntityLayer([glow], group);
+      viewer.addEntityLayer([glow], 'roadLine');
     </script>
   </body>
 </html>

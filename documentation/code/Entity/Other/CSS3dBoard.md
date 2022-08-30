@@ -149,9 +149,7 @@ css3d 窗口渲染
           visibleZoom: 0
         }
       });
-      const group = new ftthree.Group();
-      group.name = 'css3d';
-      this.viewer.addEntityLayer([css3d], group);
+      this.viewer.addEntityLayer([css3d], 'css3d');
     </script>
   </body>
 </html>

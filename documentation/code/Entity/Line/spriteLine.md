@@ -99,9 +99,7 @@ title: spriteLine
         path,
         speed: 0.2
       });
-      const group = new ftthree.Group();
-      group.name = 'effect';
-      viewer.addEntityLayer([spriteLine], group);
+      viewer.addEntityLayer([spriteLine], 'effect');
 
       gui
         .add(

@@ -191,9 +191,11 @@ class Viewer {
   /**
    * @description 批量添加要素进图层，图层添加进场景
    * @param {Array} entitys - 基础要素类
-   * @param {Group} group - 图层组
+   * @param {string} name - 图层名称
    */
-  addEntityLayer(entitys, group) {
+  addEntityLayer(entitys, name) {
+    const group = new THREE.Group();
+    group.name = name;
     if (entitys.length > 0) {
       for (let i = 0; i < entitys.length; i++) {
         const entity = entitys[i];

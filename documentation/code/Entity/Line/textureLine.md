@@ -100,9 +100,7 @@ fthree.TextureLine({ path, opacity, textureUrl, textureDistance, lineWidth });
         textureDistance: 50,
         lineWidth: 20
       });
-      const group = new ftthree.Group();
-      group.name = 'effect';
-      viewer.addEntityLayer([linetext], group);
+      viewer.addEntityLayer([linetext], 'effect');
     </script>
   </body>
 </html>

@@ -92,9 +92,7 @@ title: planeWebm
         size: [20, 50],
         url: 'http://10.0.3.10/three_simple_studio/assets/threeDResource/post.webm'
       });
-      const group = new ftthree.Group();
-      group.name = 'effect';
-      viewer.addEntityLayer([post, radarScan], group);
+      viewer.addEntityLayer([post, radarScan], 'effect');
       // post.entities[0].geometry.rotateX(Math.PI / 2);
 
       gui

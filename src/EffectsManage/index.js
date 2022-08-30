@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:32:36
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-29 17:56:37
+ * @LastEditTime: 2022-08-30 11:33:41
  */
 import * as THREE from 'three';
 import { GroundMirror } from '../Postprocessing/reflector';
@@ -16,8 +16,6 @@ export default class EffectsManage {
     this.options = { ...opts };
     this.layer = new THREE.Group();
     this.name = 'effect';
-    this.effectLayer = new THREE.Group();
-    this.effectLayer.name = this.name;
     this.viewer = viewer;
     this.list = [];
     this.viewer.scene.add(this.layer);
@@ -42,7 +40,7 @@ export default class EffectsManage {
           break;
       }
       console.log('设置图层特效', this.list);
-      this.viewer.addEntityLayer(this.list, this.effectLayer);
+      this.viewer.addEntityLayer(this.list, this.name);
       return item;
     });
   }

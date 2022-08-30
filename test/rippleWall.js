@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-06-17 10:30:47
- * @LastEditors: xjh
- * @LastEditTime: 2022-06-17 14:53:22
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-08-30 11:34:03
  */
 import * as THREE from 'three';
 import { Viewer } from '../src/Viewer';
@@ -35,4 +35,4 @@ wall.addEventListener('entity_add', e => {
   console.log(e, '哈哈哈哈哈');
   wall.position = [0, 200, 10];
 });
-viewer.addEntityLayer(wall);
+viewer.addEntityLayer([wall], 'effect');

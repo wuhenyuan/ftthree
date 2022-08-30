@@ -127,9 +127,7 @@ title: riseCloud
         speed: 0.01
       });
 
-      const group = new ftthree.Group();
-      group.name = 'effect';
-      viewer.addEntityLayer([riseCloud], group);
+      viewer.addEntityLayer([riseCloud], 'effect');
     </script>
   </body>
 </html>

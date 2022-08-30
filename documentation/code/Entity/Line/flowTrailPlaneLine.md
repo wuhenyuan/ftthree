@@ -126,9 +126,7 @@ title: flowTrailPlaneLine
         canvas: document.getElementById('three-container')
       });
 
-      const group = new ftthree.Group();
-      group.name = 'effect';
-      viewer.addEntityLayer([flow], group);
+      viewer.addEntityLayer([flow], 'effect');
     </script>
   </body>
 </html>
