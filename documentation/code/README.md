@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 18:37:15
+ * @LastEditTime: 2022-08-31 15:00:04
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -82,22 +82,23 @@
 
 ## 动画
 
-| 序号 |                                 内容                                  |      说明      |
-| ---- | :-------------------------------------------------------------------: | :------------: |
-| 1    |            [new ftThree.Marker](./Entity/Point/marker.md)             |   精灵图标类   |
-| 2    |          [new ftThree.LineText](./Entity/Point/lineText.md)           |    线性文字    |
-| 3    |         [new ftThree.SpriteLine](./Entity/Line/spriteLine.md)         | 贴图道路流动线 |
-| 4    |        [new ftThree.TextureLine](./Entity/Line/textureLine.md)        |    贴图飞线    |
-| 5    |  [new ftThree.FlowGlowPlaneLine](./Entity/Line/flowGlowPlaneLine.md)  |   发光流动线   |
-| 6    |         [new ftThree.ftHeatMap](./Entity/Plane/ftHeatMap.md)          |     热力图     |
-| 7    |    [new ftThree.GridHeatMap](./Entity/PolyExtruded/gridHeatmap.md)    |   网格热力图   |
-| 8    |             [new ftThree.Ocean](./Entity/Plane/ocean.md)              |    海洋材质    |
-| 9    |          [new ftThree.SoildLine](./Entity/Line/soildLine.md)          |    道路实线    |
-| 10   | [new ftThree.FlowTrailPlaneLine](./Entity/Line/flowTrailPlaneLine.md) |  道路流动线 2  |
-| 11   |         [new ftThree.RepeatWall](./Entity/Line/repeatWall.md)         |  重复贴图围墙  |
-| 12   |         [new ftThree.RippleWall](./Entity/Line/rippleWall.md)         |    上升围墙    |
-| 13   |  [new ftThree.PerspectiveMode](./Postprocessing/perspectiveMode.md)   |    透视模式    |
-| 14   |            [new ftThree.WalkMan](./LoadService/walkman.md)            |    行走模式    |
-| 15   |         [new ftThree.PlaneWebm](./Entity/Plane/planeWebm.md)          |    视频纹理    |
-| 16   |         [new ftThree.RiseCloud](./Entity/Point/riseCloud.md)          |    上升粒子    |
-| 17   |    [new ftThree.ElectricShield](./Entity/Other/electricShield.md)     |   电流发光罩   |
+| 序号 |                                 内容                                  |       说明       |
+| ---- | :-------------------------------------------------------------------: | :--------------: |
+| 1    |            [new ftThree.Marker](./Entity/Point/marker.md)             |    精灵图标类    |
+| 2    |          [new ftThree.LineText](./Entity/Point/lineText.md)           |     线性文字     |
+| 3    |         [new ftThree.SpriteLine](./Entity/Line/spriteLine.md)         |  贴图道路流动线  |
+| 4    |        [new ftThree.TextureLine](./Entity/Line/textureLine.md)        |     贴图飞线     |
+| 5    |  [new ftThree.FlowGlowPlaneLine](./Entity/Line/flowGlowPlaneLine.md)  |    发光流动线    |
+| 6    |         [new ftThree.ftHeatMap](./Entity/Plane/ftHeatMap.md)          |      热力图      |
+| 7    |    [new ftThree.GridHeatMap](./Entity/PolyExtruded/gridHeatmap.md)    |    网格热力图    |
+| 8    |             [new ftThree.Ocean](./Entity/Plane/ocean.md)              |     海洋材质     |
+| 9    |          [new ftThree.SoildLine](./Entity/Line/soildLine.md)          |     道路实线     |
+| 10   | [new ftThree.FlowTrailPlaneLine](./Entity/Line/flowTrailPlaneLine.md) |   道路流动线 2   |
+| 11   |         [new ftThree.RepeatWall](./Entity/Line/repeatWall.md)         |   重复贴图围墙   |
+| 12   |         [new ftThree.RippleWall](./Entity/Line/rippleWall.md)         |     上升围墙     |
+| 13   |  [new ftThree.PerspectiveMode](./Postprocessing/perspectiveMode.md)   |     透视模式     |
+| 14   |            [new ftThree.WalkMan](./LoadService/walkman.md)            |     行走模式     |
+| 15   |         [new ftThree.PlaneWebm](./Entity/Plane/planeWebm.md)          |     视频纹理     |
+| 16   |         [new ftThree.RiseCloud](./Entity/Point/riseCloud.md)          |     上升粒子     |
+| 17   |    [new ftThree.ElectricShield](./Entity/Other/electricShield.md)     |    电流发光罩    |
+| 18   |      [new ftThree.EffectGround](./Entity/Plane/effectGround.md)       | 网格地面扩散特效 |
