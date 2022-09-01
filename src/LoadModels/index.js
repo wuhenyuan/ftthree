@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-29 18:08:24
+ * @LastEditTime: 2022-09-01 17:29:54
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -16,6 +16,7 @@ class LoadModels {
     this.modelGroupsObj = {};
     this.scene = scene;
     this.animationManager = animationManager;
+    this.meshs = [];
   }
 
   addModelGroup(name) {
@@ -27,6 +28,8 @@ class LoadModels {
 
   addGltfModel(url, key, config, themeName, callbackFn) {
     const { envmapUrl } = config;
+    // eslint-disable-next-line no-param-reassign
+    config.meshs = this.meshs;
     let cubeTexture;
     if (envmapUrl.length > 0) cubeTexture = new THREE.CubeTextureLoader().load(envmapUrl);
     this.glbLayer.addGltfModel(url, key, null, (model, animation) => {
@@ -79,6 +82,7 @@ class LoadModels {
     } = config;
     const currMesh = mesh;
     if (currMesh.isMesh) {
+      this.meshs.push(currMesh);
       currMesh.userData.config = config;
       currMesh.material.opacity = opacity || 1.0;
       currMesh.material.transparent = transparent || false;
@@ -202,5 +206,3 @@ class LoadModels {
 }
 
 export default LoadModels;
-
-

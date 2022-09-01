@@ -1,4 +1,4 @@
-## 0.3.4 (2022-08-30)
+## 0.3.4 (2022-08-31)
 
 ### ✨ Features | 新功能
 
@@ -61,6 +61,7 @@
 - **components:** 新增天空盒类案例 ([1b81e4a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b81e4a))
 - **components:** 新增贴图天空盒案例 ([e3d42d9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e3d42d9))
 - **components:** 新增透视模式 ([b8e1061](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b8e1061))
+- **components:** 新增网格地面扩散特效 ([c1ffae4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c1ffae4))
 - **components:**  新增网格热力文件，BUG 待修复 ([e1b2f99](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e1b2f99))
 - **components:** 新增纹理飞线 ([020d857](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/020d857))
 - **components:** 新增下雨或者下雪天气 ([e8c2fa7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8c2fa7))

@@ -130,7 +130,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'daolu_feixian',
@@ -164,7 +165,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'daolu_feixian_lu',
@@ -182,7 +184,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: '1haogongdi',
@@ -200,7 +203,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: '2haogongdi',
@@ -219,7 +223,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: '3haogongdi',
@@ -238,7 +243,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'dachangjing_dm',
@@ -256,7 +262,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             }
           ],
           effects: [{
@@ -420,7 +427,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_diaota',
@@ -437,7 +445,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_lvwang',
@@ -454,7 +463,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_jzbox',
@@ -469,7 +479,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_peilou',
@@ -484,7 +495,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_shengjiangji',
@@ -508,7 +520,8 @@
               ],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_shu',
@@ -525,7 +538,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_zhenghe',
@@ -542,7 +556,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_zhuzi',
@@ -559,7 +574,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_dimian',
@@ -576,7 +592,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_dimian_da',
@@ -593,7 +610,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_di_houdu',
@@ -610,7 +628,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_di_jt',
@@ -635,7 +654,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_di_tx',
@@ -652,7 +672,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_FX',
@@ -685,7 +706,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_LVDI',
@@ -702,7 +724,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             },
             {
               key: 'cS_weilan',
@@ -719,7 +742,8 @@
               envmapUrl: [],
               envMapIntensity: 1,
               bloomList: [],
-              renderOrder: 0
+              renderOrder: 0,
+              meshs: [],
             }
           ],
           effects: [],
@@ -733,6 +757,8 @@
     let viewer = new ftthree.Viewer(container, {
       config: sceneConfig
     });
+
+    console.log(sceneConfig);
 
     const gui = new dat.GUI();
     gui.add(params, 'theme', [0, 1]).onChange(function (value) {
