@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
+import lensflare0 from '../assets/lensflare/lensflare0.png';
+import lensflare3 from '../assets/lensflare/lensflare3.png';
 /**
  * 环境光	均匀照亮整个场景
  *半球光	天空颜色和地板颜色之间的渐变光，照亮整个场景
@@ -19,8 +22,23 @@ export default class LightsController {
   }
 
   /**
-   * 模拟环境光
-   *
+   * @description 开启光晕
+   * @param {number} lensDistance -  光晕距离
+   */
+  addLensFlare() {
+    const loader = new THREE.TextureLoader();
+    const texture0 = loader.load(lensflare0);
+    const texture1 = loader.load(lensflare3);
+    const lensflare = new Lensflare();
+    lensflare.addElement(new LensflareElement(texture0, 500, 0));
+    lensflare.addElement(new LensflareElement(texture1, 60, 0.5));
+    lensflare.addElement(new LensflareElement(texture1, 60, 0.7));
+    lensflare.addElement(new LensflareElement(texture1, 600, 1));
+    return lensflare;
+  }
+
+  /**
+   * @description 半球光  天空颜色和地板颜色之间的渐变光，照亮整个场景
    * @param {*} skyColor - 天空颜色
    * @param {*} groundColor - 地板颜色
    * @param {*} intensity - 强度
@@ -31,6 +49,13 @@ export default class LightsController {
     this.lightGroup.add(hemiLight);
   }
 
+  /**
+   * @description 环境光	均匀照亮整个场景
+   * @param {object} options -  环境光参数
+   * @param {boolean} options.visible - 是否开启
+   * @param {number} options.intensity - 强度
+   * @param {number} options.color - 环境光颜色
+   */
   addAmientLight({ visible, intensity, color }) {
     const ambientLight = new THREE.AmbientLight(color); // soft white light
     ambientLight.name = 'ambientLight';
@@ -40,18 +65,18 @@ export default class LightsController {
   }
 
   /**
-   * 聚光灯参数
-   *
-   * @param {*} name - 灯名称
-   * @param {*} color - 颜色
-   * @param {*} intensity - 强度
-   * @param {*} position - 位置
-   * @param {*} isCastShadow - 是否接受阴影
-   * @param {*} distance - 光线从亮到暗的范围
-   * @param {*} isHelper - 是否开启灯光辅助
-   * @param {*} normalBias - 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影  0.00 <---> 0.05 最好的区间
-   * @param {*} bias - 平面，0.00 <---> 0.05 最好的区间
-   * @param {*} angle - 平面，光锥末端的宽度，以弧度为单位
+   * @description 添加聚光灯
+   * @param {object} opts - 聚光灯
+   * @param {string} opts.name - 灯名称
+   * @param {string} opts.color - 颜色
+   * @param {number} opts.intensity - 强度
+   * @param {Array} opts.position - 位置
+   * @param {boolean} opts.isCastShadow - 是否接受阴影
+   * @param {number} opts.distance - 光线从亮到暗的范围
+   * @param {boolean} opts.isHelper - 是否开启灯光辅助
+   * @param {number} opts.normalBias - 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影  0.00 <---> 0.05 最好的区间
+   * @param {number} opts.bias - 平面，0.00 <---> 0.05 最好的区间
+   * @param {number} opts.angle - 平面，光锥末端的宽度，以弧度为单位
    */
   addSpotLight({
     name,
@@ -90,11 +115,36 @@ export default class LightsController {
     this.lightGroup.add(spotLight);
   }
 
-  addPointLight({ name, intensity, distance, color, position, isCastShadow, isHelper }) {
+  /**
+   * @description 添加点光源
+   * @param {object} opts - 点光源参数
+   * @param {string} opts.name - 灯名称
+   * @param {string} opts.color - 颜色
+   * @param {number} opts.intensity - 强度
+   * @param {Array} opts.position - 位置
+   * @param {boolean} opts.isCastShadow - 是否接受阴影
+   * @param {number} opts.distance - 光线从亮到暗的范围
+   * @param opts.isLensFlare
+   * @param {boolean} opts.isHelper - 是否开启灯光辅助
+   */
+  addPointLight({
+    name,
+    intensity,
+    distance,
+    color,
+    position,
+    isCastShadow,
+    isHelper,
+    isLensFlare = false
+  }) {
     const pointLight = new THREE.PointLight(color, intensity, distance);
     pointLight.name = name;
     pointLight.position.set(...position);
     pointLight.castShadow = isCastShadow;
+    if (isLensFlare) {
+      const lensFlare = this.addLensFlare();
+      pointLight.add(lensFlare);
+    }
     if (isHelper) {
       const pointLightHelper = new THREE.PointLightHelper(pointLight, distance);
       this.lightGroup.add(pointLightHelper);
@@ -102,6 +152,17 @@ export default class LightsController {
     this.lightGroup.add(pointLight);
   }
 
+  /**
+   * @description 添加平行光
+   * @param {object} opts - 平行光参数
+   * @param {string} opts.name - 灯名称
+   * @param {string} opts.color - 颜色
+   * @param {number} opts.intensity - 强度
+   * @param {Array} opts.position - 位置
+   * @param {boolean} opts.isCastShadow - 是否接受阴影
+   * @param {number} opts.distance - 光线从亮到暗的范围
+   * @param {boolean} opts.isHelper - 是否开启灯光辅助
+   */
   addDirectionalLight({ name, intensity, color, position, isCastShadow, isHelper }) {
     const directionalLight = new THREE.DirectionalLight(color, intensity);
     directionalLight.name = name;
