@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-10-18 18:06:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-31 14:25:28
+ * @LastEditTime: 2022-09-05 11:45:49
  */
 import {
   Group,
@@ -49,12 +49,12 @@ class EffectGround extends Entity {
       {
         name: '小框框',
         image: icon1Image,
-        color: new Color(0x36d7ff),
+        color: new Color(0x328acf),
         opacity: 0.26,
         maskImage: mask1Image,
-        flowColor: new Color(0x12d0ff),
+        flowColor: new Color(0x79ffd9),
         glowFactor: 10,
-        animationSpeed: 0.5,
+        animationSpeed: 1,
         groundClearance: -1,
         repeatFactorX: 3,
         repeatFactorY: 3
@@ -62,10 +62,10 @@ class EffectGround extends Entity {
       {
         name: '格子',
         image: icon2Image,
-        color: new Color(0xffffff),
+        color: new Color(0x328acf),
         opacity: 0.2,
         maskImage: icon2Image,
-        flowColor: new Color(0xc495ff),
+        flowColor: new Color(0x85ffff),
         glowFactor: 5.2,
         animationSpeed: 0.5,
         groundClearance: 1,
@@ -75,10 +75,10 @@ class EffectGround extends Entity {
       {
         name: '条纹',
         image: icon3Image,
-        color: new Color(0xffffff),
+        color: new Color(0x2b4c91),
         opacity: 0.5,
         maskImage: mask1Image,
-        flowColor: new Color(0x75fff9),
+        flowColor: new Color(0x86ffec),
         glowFactor: 0,
         animationSpeed: 1,
         groundClearance: 1,
@@ -88,7 +88,7 @@ class EffectGround extends Entity {
       {
         name: '格子2',
         image: icon2Image,
-        color: new Color(0x3fe8ff),
+        color: new Color(0x3378b7),
         opacity: 0.2,
         maskImage: mask1Image,
         flowColor: new Color(0xffffff),
@@ -101,10 +101,10 @@ class EffectGround extends Entity {
       {
         name: '小点点',
         image: icon5Image,
-        color: new Color(0xffffff),
+        color: new Color(0x181818),
         opacity: 0,
         maskImage: mask1Image,
-        flowColor: new Color(0xd0fdff),
+        flowColor: new Color(0xffffff),
         glowFactor: 10,
         animationSpeed: 0.5,
         groundClearance: -2,
@@ -114,7 +114,7 @@ class EffectGround extends Entity {
       {
         name: '特效地面1645158710563',
         image: icon6Image,
-        color: new Color(0x101010),
+        color: new Color(0x080d16),
         opacity: 1,
         repeatFactor: 30,
         repeatFactorX: 30,

@@ -1,4 +1,4 @@
-## 0.3.4 (2022-09-01)
+## 0.3.4 (2022-09-05)
 
 ### ✨ Features | 新功能
 
@@ -39,6 +39,7 @@
 - **components:** 新增场景配置的 webm，以及调整 webm 参数 ([a2ca477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2ca477))
 - **components:** 新增代码混淆 ([c5af61b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5af61b))
 - **components:** 新增道路实线和道路流动线 1，昼夜变换天空盒封装 ([08cf6cb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08cf6cb))
+- **components:** 新增点光源光晕 ([7102ec5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7102ec5))
 - **components:** 新增电流发光罩，修改镜面的反射传入几何，修改为 shape ([effec0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/effec0f))
 - **components:** 新增动画控制器 ([eaed7da](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eaed7da))
 - **components:** 新增反射类案例 ([5d3b417](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d3b417))
