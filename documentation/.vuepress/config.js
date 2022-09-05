@@ -3,19 +3,28 @@
  * @Autor: xjh
  * @Date: 2022-04-26 15:24:06
  * @LastEditors: xjh
- * @LastEditTime: 2022-08-15 09:38:17
+ * @LastEditTime: 2022-09-05 11:24:00
  */
-const { hopeTheme } = require('vuepress-theme-hope');
-const { searchPlugin } = require('@vuepress/plugin-search');
+import { defineUserConfig } from 'vuepress';
+import { hopeTheme } from 'vuepress-theme-hope';
+import { searchPlugin } from '@vuepress/plugin-search';
 
-module.exports = {
+export default defineUserConfig({
   base: '/fte_doc/',
   lang: 'zh-CN',
   title: '凡拓fte API',
   description: '这是我的第一个 VuePress 站点',
   theme: hopeTheme({
+    author: false,
+    sidebar: 'heading',
+    iconAssets: 'iconfont',
+    themeColor: {
+      green: '#3eaf7c',
+      blue: '#2196f3',
+      red: '#f26d6d',
+      orange: '#fb9b5f'
+    },
     themeConfig: {
-      sidebar: ['/', '/code/'],
       mdEnhance: {
         enableAll: true,
         presentation: {
@@ -39,9 +48,5 @@ module.exports = {
       }
     })
   ],
-  head: [
-    // ['script', { src: 'http://10.0.9.140:5500/build/ftthree.js' }],
-    // ['script', { src: 'http://10.0.9.140:5500/build/three.js' }],
-    // ['script', { src: 'http://10.0.9.140:5500/build/dat.gui.min.js' }]
-  ]
-};
+  head: []
+});

@@ -16,3 +16,16 @@
 .theme-container .page{
   padding-left: calc(var(--sidebar-width) - 10rem);
 }
+
+
+.home.project {
+  display: block;
+  max-width: var(--home-page-width);
+  min-height: calc(92vh - var(--navbar-height));
+  margin: 0 auto;
+  padding: var(--navbar-height) 2rem 0;
+}
+
+.home .hero{
+  text-align: center !important;
+}
