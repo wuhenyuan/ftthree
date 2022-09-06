@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-10-18 18:06:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-05 11:45:49
+ * @LastEditTime: 2022-09-06 10:17:09
  */
 import {
   Group,
@@ -27,10 +27,11 @@ import { extend } from '../../Util/common';
 class EffectGround extends Entity {
   /**
    * @description 扩散特效地面
-   * @param {*} options -  -参数
+   * @param {object} options -参数
    * @param {string} options.name -要素名称
    * @param {number} options.radius - 地面半径
    * @param {number} options.speed - 扩散速度
+   * @param {object}  options.baseImageOpts - 基础颜色贴图配置
    */
   constructor(options) {
     const baseOpt = {
@@ -45,14 +46,14 @@ class EffectGround extends Entity {
     this.groundGroup = new Group();
     this.groundGroup.name = 'effectGround';
     // 地面贴图参数组合
-    const baseImageOpts = [
+    const imageOpts = [
       {
         name: '小框框',
-        image: icon1Image,
-        color: new Color(0x328acf),
+        url: icon1Image,
+        color: 0x328acf,
         opacity: 0.26,
-        maskImage: mask1Image,
-        flowColor: new Color(0x79ffd9),
+        maskUrl: mask1Image,
+        flowColor: 0x79ffd9,
         glowFactor: 10,
         animationSpeed: 1,
         groundClearance: -1,
@@ -61,11 +62,11 @@ class EffectGround extends Entity {
       },
       {
         name: '格子',
-        image: icon2Image,
-        color: new Color(0x328acf),
+        url: icon2Image,
+        color: 0x328acf,
         opacity: 0.2,
-        maskImage: icon2Image,
-        flowColor: new Color(0x85ffff),
+        maskUrl: icon2Image,
+        flowColor: 0x85ffff,
         glowFactor: 5.2,
         animationSpeed: 0.5,
         groundClearance: 1,
@@ -74,11 +75,11 @@ class EffectGround extends Entity {
       },
       {
         name: '条纹',
-        image: icon3Image,
-        color: new Color(0x2b4c91),
+        url: icon3Image,
+        color: 0x2b4c91,
         opacity: 0.5,
-        maskImage: mask1Image,
-        flowColor: new Color(0x86ffec),
+        maskUrl: mask1Image,
+        flowColor: 0x86ffec,
         glowFactor: 0,
         animationSpeed: 1,
         groundClearance: 1,
@@ -87,10 +88,10 @@ class EffectGround extends Entity {
       },
       {
         name: '格子2',
-        image: icon2Image,
-        color: new Color(0x3378b7),
+        url: icon2Image,
+        color: 0x3378b7,
         opacity: 0.2,
-        maskImage: mask1Image,
+        maskUrl: mask1Image,
         flowColor: new Color(0xffffff),
         glowFactor: 0,
         animationSpeed: 1,
@@ -100,10 +101,10 @@ class EffectGround extends Entity {
       },
       {
         name: '小点点',
-        image: icon5Image,
+        url: icon5Image,
         color: new Color(0x181818),
         opacity: 0,
-        maskImage: mask1Image,
+        maskUrl: mask1Image,
         flowColor: new Color(0xffffff),
         glowFactor: 10,
         animationSpeed: 0.5,
@@ -113,23 +114,25 @@ class EffectGround extends Entity {
       },
       {
         name: '特效地面1645158710563',
-        image: icon6Image,
+        url: icon6Image,
         color: new Color(0x080d16),
         opacity: 1,
         repeatFactor: 30,
         repeatFactorX: 30,
         repeatFactorY: 30,
-        maskImage: mask1Image,
+        maskUrl: mask1Image,
         flowColor: new Color(0xffffff),
         glowFactor: 0,
         animationSpeed: 1,
         groundClearance: -4
       }
     ];
+    const defaultImageOpts = this.baseImageOpts || imageOpts;
+    console.log(defaultImageOpts);
     this.addEventListener('entity_add', info => {
       this.group = info.group;
       this.group.add(this.groundGroup);
-      this.add(baseImageOpts);
+      this.add(defaultImageOpts);
     });
     this.addEventListener('entity_remove', () => {
       this.remove();
@@ -137,8 +140,8 @@ class EffectGround extends Entity {
   }
 
   createMaterial({
-    image,
-    maskImage,
+    url,
+    maskUrl,
     opacity = 0,
     repeatFactor = 1,
     color = null,
@@ -154,10 +157,11 @@ class EffectGround extends Entity {
     let texture = null;
     let maskTexture = null;
     if (!groundReflect) {
-      texture = loader.load(image);
+      texture = loader.load(url);
+      console.log(url);
       texture.wrapS = RepeatWrapping;
       texture.wrapT = RepeatWrapping;
-      maskTexture = loader.load(maskImage);
+      maskTexture = loader.load(maskUrl);
       maskTexture.wrapS = RepeatWrapping;
       maskTexture.wrapT = RepeatWrapping;
     }
@@ -169,10 +173,10 @@ class EffectGround extends Entity {
       alpha: { value: opacity },
       repeatFactor: { value: [repeatX || repeatFactor, repeatY || repeatFactor] },
       maskMap: { value: maskTexture },
-      color: { value: color },
+      color: { value: new Color(color) },
       glowFactor: { value: glowFactor },
       speed: { value: speed },
-      flowColor: { value: flowColor }
+      flowColor: { value: new Color(flowColor) }
     };
     const vertexShader = groundReflect
       ? '\n\t\t#include <common>\n\t\t#include <logdepthbuf_pars_vertex>\n\t\tvoid main() {\n\t\t\tgl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);\n\t\t\t#include <logdepthbuf_vertex>\n\t\t}\n\t    '
