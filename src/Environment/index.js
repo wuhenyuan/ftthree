@@ -3,11 +3,11 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-10 11:22:47
+ * @LastEditTime: 2022-09-07 10:45:52
  */
 import * as THREE from 'three';
 import SkyBox from './skybox';
-import LightsController from './light';
+import LightsController from '../Viewer/light';
 import SkyUtils from '../Viewer/skyUtils';
 
 export default class Environment {
@@ -31,8 +31,8 @@ export default class Environment {
     this.renderer.shadowMap.enabled = shadowEnabled;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputEncoding = THREE.sRGBEncoding;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; 
-    this.renderer.toneMappingExposure = exposure;   // 渲染器将允许多少光线进入
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = exposure; // 渲染器将允许多少光线进入
     // this.renderer.logarithmicDepthBuffer = true;
   }
 

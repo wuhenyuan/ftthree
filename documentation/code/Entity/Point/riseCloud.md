@@ -20,7 +20,7 @@ title: riseCloud
 
 | Param             | Type                | Description        |
 | ----------------- | ------------------- | ------------------ |
-| options           | <code>\*</code>     | 参数               |
+| options           | <code>object</code> | 参数               |
 | options.name      | <code>string</code> | 图层名称           |
 | options.count     | <code>number</code> | 粒子数量           |
 | options.bounds    | <code>Array</code>  | 粒子范围           |
@@ -28,6 +28,8 @@ title: riseCloud
 | options.height    | <code>number</code> | 粒子最初高度       |
 | options.scale     | <code>number</code> | 粒子比例大小       |
 | options.speed     | <code>number</code> | 粒子上升速度       |
+| options.url       | <code>string</code> | 粒子图片路径       |
+| options.color     | <code>string</code> | 粒子颜色           |
 
 ## **运行示例**
 
@@ -123,7 +125,7 @@ title: riseCloud
         bounds: [-200, -200, 200, 200],
         maxHeight: 100,
         height: 0,
-        scale: 0.5,
+        scale: 5,
         speed: 0.01
       });
 

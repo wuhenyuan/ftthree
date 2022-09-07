@@ -26,9 +26,9 @@ export const searchIndex = [
       },
       {
         "level": 2,
-        "title": "核心类",
-        "slug": "核心类",
-        "link": "#核心类",
+        "title": "环境设置",
+        "slug": "环境设置",
+        "link": "#环境设置",
         "children": []
       },
       {
@@ -101,13 +101,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "clickHandle",
-    "headers": [],
-    "path": "/code/Handle/clickHandle.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "__index__",
     "headers": [],
     "path": "/code/DrawHelper/__index__.html",
@@ -166,16 +159,95 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "__index__",
+    "title": "light",
+    "headers": [
+      {
+        "level": 2,
+        "title": "LightsController",
+        "slug": "lightscontroller",
+        "link": "#lightscontroller",
+        "children": [
+          {
+            "level": 3,
+            "title": "new LightsController(opts)",
+            "slug": "new-lightscontroller-opts",
+            "link": "#new-lightscontroller-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "lightsController.addLensFlare(lensDistance)",
+            "slug": "lightscontroller-addlensflare-lensdistance",
+            "link": "#lightscontroller-addlensflare-lensdistance",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "lightsController.addHemisphereLight(skyColor, groundColor, intensity)",
+            "slug": "lightscontroller-addhemispherelight-skycolor-groundcolor-intensity",
+            "link": "#lightscontroller-addhemispherelight-skycolor-groundcolor-intensity",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "lightsController.addAmientLight(options)",
+            "slug": "lightscontroller-addamientlight-options",
+            "link": "#lightscontroller-addamientlight-options",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "lightsController.addSpotLight(opts)",
+            "slug": "lightscontroller-addspotlight-opts",
+            "link": "#lightscontroller-addspotlight-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "lightsController.addPointLight(opts)",
+            "slug": "lightscontroller-addpointlight-opts",
+            "link": "#lightscontroller-addpointlight-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "lightsController.addDirectionalLight(opts)",
+            "slug": "lightscontroller-adddirectionallight-opts",
+            "link": "#lightscontroller-adddirectionallight-opts",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Environment/light.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "skybox",
     "headers": [],
-    "path": "/code/LayerService/__index__.html",
+    "path": "/code/Environment/skybox.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
     "title": "__index__",
     "headers": [],
-    "path": "/code/MapUtils/__index__.html",
+    "path": "/code/Environment/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "clickHandle",
+    "headers": [],
+    "path": "/code/Handle/clickHandle.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/LayerService/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -315,6 +387,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/LoadService/__index__%20.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/MapUtils/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1599,59 +1678,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "CSS3dBoard",
-    "headers": [
-      {
-        "level": 2,
-        "title": "CSS3dBoard",
-        "slug": "css3dboard-1",
-        "link": "#css3dboard-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new CSS3dBoard(options)",
-            "slug": "new-css3dboard-options",
-            "link": "#new-css3dboard-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/CSS3dBoard.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "electricShield",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ElectricShield",
-        "slug": "electricshield-1",
-        "link": "#electricshield-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ElectricShield(options)",
-            "slug": "new-electricshield-options",
-            "link": "#new-electricshield-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Other/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "baseWall",
     "headers": [],
     "path": "/code/Entity/Line/baseWall.html",
@@ -1844,6 +1870,59 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Line/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "CSS3dBoard",
+    "headers": [
+      {
+        "level": 2,
+        "title": "CSS3dBoard",
+        "slug": "css3dboard-1",
+        "link": "#css3dboard-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new CSS3dBoard(options)",
+            "slug": "new-css3dboard-options",
+            "link": "#new-css3dboard-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/CSS3dBoard.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "electricShield",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ElectricShield",
+        "slug": "electricshield-1",
+        "link": "#electricshield-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ElectricShield(options)",
+            "slug": "new-electricshield-options",
+            "link": "#new-electricshield-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Other/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -2067,13 +2146,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Polygon/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "extrudeMesh",
     "headers": [
       {
@@ -2130,6 +2202,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/PolyExtruded/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Polygon/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

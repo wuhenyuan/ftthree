@@ -21,6 +21,7 @@ title: effectGround
 | options.name          | <code>string</code> | 要素名称         |
 | options.radius        | <code>number</code> | 地面半径         |
 | options.speed         | <code>number</code> | 扩散速度         |
+| options.position      | <code>Array</code>  | 地面位置坐标     |
 | options.baseImageOpts | <code>object</code> | 基础颜色贴图配置 |
 
 **运行示例**

@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-01 17:29:54
+ * @LastEditTime: 2022-09-06 16:00:23
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -29,7 +29,7 @@ class LoadModels {
   addGltfModel(url, key, config, themeName, callbackFn) {
     const { envmapUrl } = config;
     // eslint-disable-next-line no-param-reassign
-    config.meshs = this.meshs;
+    if (config.meshs) config.meshs = this.meshs;
     let cubeTexture;
     if (envmapUrl.length > 0) cubeTexture = new THREE.CubeTextureLoader().load(envmapUrl);
     this.glbLayer.addGltfModel(url, key, null, (model, animation) => {

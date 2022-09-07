@@ -227,12 +227,14 @@ class Viewer {
   removeEntityLayer(name) {
     const group = this.scene.getObjectByName(name);
     const entitysInfo = this.getEntitysByName(name);
-    if (entitysInfo.list.length > 0) {
-      for (let i = 0; i < entitysInfo.list.length; i++) {
-        this.removeEntity(entitysInfo.list[i], group);
+    if (group && entitysInfo) {
+      if (entitysInfo.list.length > 0) {
+        for (let i = 0; i < entitysInfo.list.length; i++) {
+          this.removeEntity(entitysInfo.list[i], group);
+        }
+        this.entities.splice(this.entities.indexOf(entitysInfo), 1);
+        this.scene.remove(group);
       }
-      this.entities.splice(this.entities.indexOf(entitysInfo), 1);
-      this.scene.remove(group);
     }
   }
 

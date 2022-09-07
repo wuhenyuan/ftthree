@@ -2,16 +2,23 @@ import * as THREE from 'three';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
 import lensflare0 from '../assets/lensflare/lensflare0.png';
 import lensflare3 from '../assets/lensflare/lensflare3.png';
+
 /**
  * 环境光	均匀照亮整个场景
- *半球光	天空颜色和地板颜色之间的渐变光，照亮整个场景
- *定向光	相互平行的太阳光线，无论位置如何，都具有无限范围
- *点光源	无限小灯笼，从其位置向各个方向照明
- *聚光灯	手电筒，锥形从亮到暗
- *矩形区域光	摄影棚灯
+ * 半球光	天空颜色和地板颜色之间的渐变光，照亮整个场景
+ * 定向光	相互平行的太阳光线，无论位置如何，都具有无限范围
+ * 点光源	无限小灯笼，从其位置向各个方向照明
+ * 聚光灯	手电筒，锥形从亮到暗
+ * 矩形区域光	摄影棚灯
  * 性能成本  AmbientLight < HemisphereLight < DirectionalLight < PointLight < SpotLight < RectAreaLight
  */
-export default class LightsController {
+class LightsController {
+  /**
+   * @description 光源调节
+   * @param {object} opts - 光源调节参数
+   * @param {ftthree.Scene} opts.scene - 场景
+   * @param {Array} opts.data - 灯光数组  
+   */
   constructor(opts) {
     this.options = { ...opts };
     this.scene = this.options.scene;
@@ -65,7 +72,7 @@ export default class LightsController {
   }
 
   /**
-   * @description 添加聚光灯
+   * @description 添加聚光灯  手电筒，锥形从亮到暗
    * @param {object} opts - 聚光灯
    * @param {string} opts.name - 灯名称
    * @param {string} opts.color - 颜色
@@ -116,7 +123,7 @@ export default class LightsController {
   }
 
   /**
-   * @description 添加点光源
+   * @description 添加点光源 无限小灯笼，从其位置向各个方向照明
    * @param {object} opts - 点光源参数
    * @param {string} opts.name - 灯名称
    * @param {string} opts.color - 颜色
@@ -209,3 +216,5 @@ export default class LightsController {
     this.lightGroup.clear();
   }
 }
+
+export default LightsController;

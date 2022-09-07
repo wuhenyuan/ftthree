@@ -2,14 +2,15 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-23 19:43:20
+ * @LastEditTime: 2022-09-07 10:31:30
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import * as THREE from 'three';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
-import cloud from '../../assets/texture/cloud1.png';
+// import cloud from '../../assets/texture/cloud1.png';
+import lightSpot from '../../assets/texture/lightSpot.png';
 
 /**
  * @description 上升粒子
@@ -19,7 +20,7 @@ import cloud from '../../assets/texture/cloud1.png';
 class RiseCloud extends Entity {
   /**
    * @description 上升粒子
-   * @param {*} options - 参数
+   * @param {object} options - 参数
    * @param {string} options.name - 图层名称
    * @param {number} options.count - 粒子数量
    * @param {Array} options.bounds - 粒子范围
@@ -27,6 +28,8 @@ class RiseCloud extends Entity {
    * @param {number} options.height - 粒子最初高度
    * @param {number} options.scale - 粒子比例大小
    * @param {number} options.speed - 粒子上升速度
+   * @param {string} options.url - 粒子图片路径
+   * @param {string} options.color - 粒子颜色
    */
   constructor(options) {
     const baseOpt = {
@@ -36,7 +39,9 @@ class RiseCloud extends Entity {
       maxHeight: 100,
       height: 0,
       scale: 0.5,
-      speed: 0.01
+      speed: 0.01,
+      url: lightSpot,
+      color: 'rgba(43, 76, 145, 1)'
     };
 
     const curOpt = { ...baseOpt, ...options };
@@ -59,8 +64,8 @@ class RiseCloud extends Entity {
       this.update.bind(this)
     );
     const lineGroup = new THREE.Group();
-    const texture = new THREE.TextureLoader().load(cloud);
-    const materialC = new THREE.SpriteMaterial({ map: texture, color: 0xffffff, fog: false });
+    const texture = new THREE.TextureLoader().load(this.url);
+    const materialC = new THREE.SpriteMaterial({ map: texture, color: this.color, fog: false });
     for (let i = 0; i < this.count; i += 1) {
       const [x1, y1, x2, y2] = this.bounds;
       const positionx = this.randomNum(x1, x2, 6);

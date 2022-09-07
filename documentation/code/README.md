@@ -1,8 +1,8 @@
 <!--
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
- * @LastEditors: xjh
- * @LastEditTime: 2022-09-05 14:23:46
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-09-06 16:53:08
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -11,7 +11,7 @@
 
 - [fte 开发文档](#fte-开发文档)
   - [基础类](#基础类)
-  - [核心类](#核心类)
+  - [环境设置](#环境设置)
   - [图层类](#图层类)
   - [镜头控制类](#镜头控制类)
   - [效果类](#效果类)
@@ -26,14 +26,15 @@
 | 1    |  [new ftThree.Viewer](./Viewer/viewer.md)   |     快速创建场景     |
 | 2    | [new ftThree.Viewer](./Viewer/loadScene.md) | 通过配置文件载入场景 |
 
-## 核心类
+## 环境设置
 
-| 序号 |                         内容                         |    说明    |
-| ---- | :--------------------------------------------------: | :--------: |
-| 1    |       [new ftThree.Entity](./Entity/entity.md)       | 基础实体类 |
-| 2    |     [new ftThree.SkyUtils](./Viewer/skyUtils.md)     |  天空盒子  |
-| 3    | [new ftThree.Composer](./Postprocessing/composer.md) | 后期处理类 |
-| 4    |       [viewer.environmentHDR](./Viewer/hdr.md)       |   hdr 类   |
+| 序号 |                         内容                          |    说明    |
+| ---- | :---------------------------------------------------: | :--------: |
+| 1    |       [new ftThree.Entity](./Entity/entity.md)        | 基础实体类 |
+| 2    |     [new ftThree.SkyUtils](./Viewer/skyUtils.md)      |  天空盒子  |
+| 3    | [new ftThree.Composer](./Postprocessing/composer.md)  | 后期处理类 |
+| 4    |       [viewer.environmentHDR](./Viewer/hdr.md)        |   hdr 类   |
+| 5    | [new ftThree.LightController](./Environment/light.md) |  光源调节  |
 
 ---
 

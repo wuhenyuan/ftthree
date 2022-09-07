@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-10-18 18:06:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-06 10:17:09
+ * @LastEditTime: 2022-09-06 18:03:59
  */
 import {
   Group,
@@ -31,13 +31,15 @@ class EffectGround extends Entity {
    * @param {string} options.name -要素名称
    * @param {number} options.radius - 地面半径
    * @param {number} options.speed - 扩散速度
+   * @param {Array}  options.position - 地面位置坐标
    * @param {object}  options.baseImageOpts - 基础颜色贴图配置
    */
   constructor(options) {
     const baseOpt = {
       name: 'effectGround',
       radius: 5000,
-      speed: 0.02
+      speed: 0.02,
+      position: [0, 0, 0]
     };
 
     const curOpt = { ...baseOpt, ...options };
@@ -128,7 +130,6 @@ class EffectGround extends Entity {
       }
     ];
     const defaultImageOpts = this.baseImageOpts || imageOpts;
-    console.log(defaultImageOpts);
     this.addEventListener('entity_add', info => {
       this.group = info.group;
       this.group.add(this.groundGroup);
@@ -158,7 +159,6 @@ class EffectGround extends Entity {
     let maskTexture = null;
     if (!groundReflect) {
       texture = loader.load(url);
-      console.log(url);
       texture.wrapS = RepeatWrapping;
       texture.wrapT = RepeatWrapping;
       maskTexture = loader.load(maskUrl);
@@ -213,6 +213,7 @@ class EffectGround extends Entity {
     const geometry = new PlaneGeometry(radius, radius);
     const mesh = new Mesh(geometry, material);
     mesh.rotateX(-Math.PI / 2);
+    mesh.position.set(...this.position);
     this.groundGroup.add(mesh);
     this.entities.push(mesh);
   }

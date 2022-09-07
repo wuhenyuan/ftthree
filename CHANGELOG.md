@@ -1,4 +1,4 @@
-## 0.3.4 (2022-09-05)
+## 0.3.4 (2022-09-06)
 
 ### ✨ Features | 新功能
 
@@ -60,6 +60,7 @@
 - **components:** 新增热力图 ([4cc2748](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4cc2748))
 - **components:** 新增实体对象，完善 entity 流程 ([32f5adb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/32f5adb))
 - **components:** 新增示例 ([509f10a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/509f10a))
+- **components:** 新增首页介绍 ([98b225b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/98b225b))
 - **components:** 新增天空盒类案例 ([1b81e4a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b81e4a))
 - **components:** 新增贴图天空盒案例 ([e3d42d9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e3d42d9))
 - **components:** 新增透视模式 ([b8e1061](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b8e1061))
