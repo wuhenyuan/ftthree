@@ -137,7 +137,7 @@ title: light
 ## **运行示例**
 
 <iframe
-  :src="$withBase('/mapExamples/lightsController.html')"
+  :src="$withBase('/mapExamples/lightController.html')"
   width="100%"
   height="400"
   frameborder="0"
