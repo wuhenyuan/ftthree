@@ -17,7 +17,7 @@ class LightsController {
    * @description 光源调节
    * @param {object} opts - 光源调节参数
    * @param {ftthree.Scene} opts.scene - 场景
-   * @param {Array} opts.data - 灯光数组  
+   * @param {Array} opts.data - 灯光数组
    */
   constructor(opts) {
     this.options = { ...opts };
@@ -32,15 +32,16 @@ class LightsController {
    * @description 开启光晕
    * @param {number} lensDistance -  光晕距离
    */
-  addLensFlare() {
+  addLensFlare(lensDistance) {
     const loader = new THREE.TextureLoader();
     const texture0 = loader.load(lensflare0);
     const texture1 = loader.load(lensflare3);
     const lensflare = new Lensflare();
-    lensflare.addElement(new LensflareElement(texture0, 500, 0));
-    lensflare.addElement(new LensflareElement(texture1, 60, 0.5));
-    lensflare.addElement(new LensflareElement(texture1, 60, 0.7));
-    lensflare.addElement(new LensflareElement(texture1, 600, 1));
+    lensflare.addElement(new LensflareElement(texture0, 200, 0));
+    lensflare.addElement(new LensflareElement(texture1, 50, lensDistance - 0.5));
+    lensflare.addElement(new LensflareElement(texture1, 50, lensDistance - 0.4));
+    lensflare.addElement(new LensflareElement(texture1, 50, lensDistance));
+    lensflare.addElement(new LensflareElement(texture1, 120, lensDistance));
     return lensflare;
   }
 
@@ -131,7 +132,8 @@ class LightsController {
    * @param {Array} opts.position - 位置
    * @param {boolean} opts.isCastShadow - 是否接受阴影
    * @param {number} opts.distance - 光线从亮到暗的范围
-   * @param opts.isLensFlare
+   * @param {boolean} opts.isLensFlare - 是否开启光晕
+   * @param  {number} opts.lensDistance - 光晕距离
    * @param {boolean} opts.isHelper - 是否开启灯光辅助
    */
   addPointLight({
@@ -142,14 +144,15 @@ class LightsController {
     position,
     isCastShadow,
     isHelper,
-    isLensFlare = false
+    isLensFlare = false,
+    lensDistance = 1
   }) {
     const pointLight = new THREE.PointLight(color, intensity, distance);
     pointLight.name = name;
     pointLight.position.set(...position);
     pointLight.castShadow = isCastShadow;
     if (isLensFlare) {
-      const lensFlare = this.addLensFlare();
+      const lensFlare = this.addLensFlare(lensDistance);
       pointLight.add(lensFlare);
     }
     if (isHelper) {

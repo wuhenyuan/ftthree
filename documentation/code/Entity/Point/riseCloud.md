@@ -46,14 +46,6 @@ title: riseCloud
 ::: details 代码示例
 
 ```html
-<!--
- * @Author: wenrongz 2920356983@qq.com
- * @Date: 2022-08-09 16:50:38
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-10 11:58:30
- * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\riseCloud.html
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AEthis.vew
--->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
