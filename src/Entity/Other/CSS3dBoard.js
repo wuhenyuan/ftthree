@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-15 16:42:04
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-23 19:04:07
+ * @LastEditTime: 2022-09-14 15:56:13
  * @FilePath: \ftthree\src\Entity\Other\CSS3dBoard.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -31,11 +31,11 @@ class CSS3dBoard extends Entity {
    * @param {number} options.renderOrder - 元素渲染层级
    * @param {object} options.attr - 属性信息，可以任意附加属性
    * @param {boolean} options.scaleByDistance - 是否根据层级缩放
-   * @param {boolean} options.zoomOptions - 缩放参数
+   * @param {object} options.zoomOptions - 缩放参数
    * @param {number} options.zoomOptions.ascale - 缩放比例
    * @param {number} options.zoomOptions.visibleZoom - 可见层级
    * @param {boolean} options.pointerEvents - 父元素是否可以鼠标交互，为false可以穿透操作以及缩放地图但无法进行鼠标交互以及触发相关事件
-   * @param {number} options.click - 元素点击事件
+   * @param {Function} options.click - 元素点击事件
    */
   constructor(options) {
     const baseOpt = {
@@ -78,13 +78,15 @@ class CSS3dBoard extends Entity {
   add() {
     this.id = this.createUuid();
     const element = document.createElement('div');
-    element.className = '';
+    element.className = 'divGraphic';
+    element.style = 'transform-origin:left bottom 0px;width:100%;height:100%;';
     element.style.height = `${this.height}px`;
     element.innerHTML = this.innerHTML;
     const css3d = new CSS3DObject(element);
     css3d.scale.set(...this.scale);
     css3d.position.set(...this.position);
-    css3d.element.style.pointerEvents = this.pointerEvents ? 'all' : 'none';
+    // css3d.element.style.pointerEvents = this.pointerEvents ? 'all' : 'none';
+    css3d.element.style.pointerEvents = 'none';
     css3d.element.style.visibility = this.show ? 'visible' : 'hidden';
     css3d.renderOrder = this.renderOrder;
     css3d.attr = this.attr; // 附加属性内容

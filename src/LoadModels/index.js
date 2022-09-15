@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-06 16:00:23
+ * @LastEditTime: 2022-09-14 15:30:42
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -103,7 +103,7 @@ class LoadModels {
       }
     } else {
       currMesh.children.map(item => {
-        return this.setDeptAndShadow(config, item);
+        return this.setDeptAndShadow(config, item, cubeTexture);
       });
     }
   }

@@ -203,3 +203,91 @@ viewer.createTween({
 销毁场景
 
 **Kind**: instance method of [<code>Viewer</code>](#Viewer)
+
+### viewer.renderer.setClearAlpha()
+
+背景透明
+
+**Example**
+
+```js
+viewer.renderer.setClearAlpha(0.8);
+```
+
+## **运行示例**
+
+<iframe
+  :src="$withBase('/mapExamples/renderAlpha.html')"
+  width="100%"
+  height="400"
+  frameborder="0"
+  scrolling="No"
+  leftmargin="0"
+  topmargin="0"
+/>
+
+::: details 代码示例
+
+```html
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>加载模型</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        margin: 0;
+        overflow: hidden;
+        /* 溢出隐藏 */
+        background: url('../assets/images/back.webp') center no-repeat;
+      }
+
+      #three-container {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="three-container"></div>
+    <script src="../lib/ftthree.js"></script>
+    <script src="../lib/dat.gui.min.js"></script>
+    <script>
+      let container = document.getElementById('three-container');
+      let viewer = new ftthree.Viewer(container, {
+        center: [0, 0],
+        height: 400
+      });
+      window.viewer = viewer;
+
+      // 设置背景透明
+      viewer.renderer.setClearAlpha(0.8);
+
+      viewer.cameraControl.controls.target.set(0, 100, 0);
+
+      const glbLayer = new ftthree.GlbLayer();
+      glbLayer.addGltfModel(
+        'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
+        'zhongzhuanzhan',
+        null,
+        (model, animation) => {
+          viewer.scene.add(model);
+        }
+      );
+    </script>
+  </body>
+</html>
+```
+
+:::

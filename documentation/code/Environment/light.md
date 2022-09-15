@@ -51,11 +51,11 @@ title: light
 
 **Kind**: instance method of [<code>LightsController</code>](#LightsController)
 
-| Param       | Type            | Description |
-| ----------- | --------------- | ----------- |
-| skyColor    | <code>\*</code> | 天空颜色    |
-| groundColor | <code>\*</code> | 地板颜色    |
-| intensity   | <code>\*</code> | 强度        |
+| Param       | Type                | Description |
+| ----------- | ------------------- | ----------- |
+| skyColor    | <code>string</code> | 天空颜色    |
+| groundColor | <code>string</code> | 地板颜色    |
+| intensity   | <code>number</code> | 强度        |
 
 <a name="LightsController+addAmientLight"></a>
 

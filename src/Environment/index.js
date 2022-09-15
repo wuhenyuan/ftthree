@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-07 10:45:52
+ * @LastEditTime: 2022-09-15 15:23:31
  */
 import * as THREE from 'three';
 import SkyBox from './skybox';
@@ -53,7 +53,11 @@ export default class Environment {
 
   setFog(fog) {
     const { isOpen, color, density, near, far } = fog;
-    if (isOpen) this.scene.fog = new THREE.Fog(color, near, far, density);
+    if (isOpen) {
+      this.scene.fog = new THREE.Fog(color, near, far, density);
+    } else {
+      this.scene.fog = undefined;
+    }
   }
 
   setPostProcessing(postProcessing) {

@@ -47,9 +47,9 @@ class LightsController {
 
   /**
    * @description 半球光  天空颜色和地板颜色之间的渐变光，照亮整个场景
-   * @param {*} skyColor - 天空颜色
-   * @param {*} groundColor - 地板颜色
-   * @param {*} intensity - 强度
+   * @param {string} skyColor - 天空颜色
+   * @param {string} groundColor - 地板颜色
+   * @param {number} intensity - 强度
    */
   addHemisphereLight(skyColor, groundColor, intensity) {
     const hemiLight = new THREE.HemisphereLight(skyColor, groundColor, intensity);

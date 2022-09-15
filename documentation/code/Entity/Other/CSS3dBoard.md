@@ -32,11 +32,11 @@ css3d 窗口渲染
 | options.renderOrder             | <code>number</code>                   | 元素渲染层级                                                                                |
 | options.attr                    | <code>object</code>                   | 属性信息，可以任意附加属性                                                                  |
 | options.scaleByDistance         | <code>boolean</code>                  | 是否根据层级缩放                                                                            |
-| options.zoomOptions             | <code>boolean</code>                  | 缩放参数                                                                                    |
+| options.zoomOptions             | <code>object</code>                   | 缩放参数                                                                                    |
 | options.zoomOptions.ascale      | <code>number</code>                   | 缩放比例                                                                                    |
 | options.zoomOptions.visibleZoom | <code>number</code>                   | 可见层级                                                                                    |
 | options.pointerEvents           | <code>boolean</code>                  | 父元素是否可以鼠标交互，为 false 可以穿透操作以及缩放地图但无法进行鼠标交互以及触发相关事件 |
-| options.click                   | <code>number</code>                   | 元素点击事件                                                                                |
+| options.click                   | <code>Function</code>                 | 元素点击事件                                                                                |
 
 **运行示例**
 
