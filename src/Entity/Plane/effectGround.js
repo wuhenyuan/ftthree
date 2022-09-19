@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-10-18 18:06:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-06 18:03:59
+ * @LastEditTime: 2022-09-19 17:36:39
  */
 import {
   Group,
@@ -151,8 +151,8 @@ class EffectGround extends Entity {
     flowColor = null,
     groundReflect = !1,
     animationType = 'flow',
-    repeatX = 1,
-    repeatY = 1
+    repeatFactorX = 1,
+    repeatFactorY = 1
   }) {
     const loader = new TextureLoader();
     let texture = null;
@@ -171,7 +171,7 @@ class EffectGround extends Entity {
       time: { value: 0 },
       opacity: { value: 1 },
       alpha: { value: opacity },
-      repeatFactor: { value: [repeatX || repeatFactor, repeatY || repeatFactor] },
+      repeatFactor: { value: [repeatFactorX || repeatFactor, repeatFactorY || repeatFactor] },
       maskMap: { value: maskTexture },
       color: { value: new Color(color) },
       glowFactor: { value: glowFactor },
