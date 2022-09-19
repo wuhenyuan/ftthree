@@ -26,3 +26,4 @@ pnpm-debug.log*
 *.sw?
 documentation/.vuepress/.temp/
 documentation/.vuepress/.cache/
+documentation/.vuepress/public/lib/ftthree.js

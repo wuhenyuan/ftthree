@@ -3,33 +3,24 @@
  * @Autor: xjh
  * @Date: 2022-06-13 17:53:25
  * @LastEditors: xjh
- * @LastEditTime: 2022-06-13 19:34:10
+ * @LastEditTime: 2022-09-16 15:38:19
  */
 import * as THREE from 'three';
+import { Vector3 } from 'three';
 import { Viewer } from '../src/Viewer';
+import logoPng from './assets/img/logo/frontop-01.png';
 
 const container = document.querySelector('#app');
 const viewer = new Viewer(container, {
   center: [0, 0],
   height: 100,
   pitch: 0,
-  bearing: 45,
-  composer: {
-    enabled: false, // 是否开启后处理
-    outlineEnabled: true, // 是否开启外轮廓高亮
-    bloomRadius: 0, // 泛光半径
-    bloomStrength: 0, // 泛光强度
-    dofEnabled: false, // 景深
-    unrealBloomEnabled: false, // 是否开启泛光
-    saoEnabled: false,
-    smaaEnabled: true, // 是否开启抗锯齿
-    ssaoEnabled: false, // 环境光遮蔽
-    ssrDistance: 0,
-    ssrThickness: 0,
-    ssrEnabled: false, // 是否开启环境反射
-    gammaEnabled: false
-  }
+  bearing: 45
 });
+// 设置背景透明
+viewer.renderer.setClearColor(0x000000, 0.0);
+
+// viewer.renderer.setClearAlpha(0.1);
 
 const geometry = new THREE.PlaneGeometry(50, 50);
 const material = new THREE.MeshBasicMaterial({
@@ -38,3 +29,34 @@ const material = new THREE.MeshBasicMaterial({
 const mesh = new THREE.Mesh(geometry, material);
 mesh.rotateX(-Math.PI / 2);
 viewer.scene.add(mesh);
+
+const texture = new THREE.TextureLoader().load(logoPng);
+texture.wrapS = THREE.RepeatWrapping;
+texture.wrapT = THREE.RepeatWrapping;
+
+const geometry11 = new THREE.PlaneGeometry(20, 20, 1, 1);
+// const geometry1 = new THREE.BoxGeometry(200, 200, 200);
+const material1 = new THREE.MeshBasicMaterial({ map: texture });
+material1.transparent = true;
+material1.blending = THREE.NormalBlending;
+
+const mesh1 = new THREE.Mesh(geometry11, material1);
+mesh1.name = 'logo';
+viewer.scene.add(mesh1);
+
+const render = () => {
+  const x = 80;
+  const y = 850;
+  const x1 = (x / window.innerWidth) * 2 - 1;
+  const y1 = -(y / window.innerHeight) * 2 + 1;
+  const stdVector = new Vector3(x1, y1, 0.5);
+  const worldVector = stdVector.unproject(viewer.camera);
+  mesh1.position.set(worldVector.x, worldVector.y, worldVector.z);
+};
+
+const animate = () => {
+  render();
+  requestAnimationFrame(animate);
+};
+
+animate();

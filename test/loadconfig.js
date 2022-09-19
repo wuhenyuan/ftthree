@@ -1,84 +1,108 @@
+import { Raycaster, Vector2 } from 'three';
 import { Viewer } from '../src/Viewer';
-import skybox1 from '../src/assets/map/night6.jpg';
+import CSS3dBoard from '../src/Entity/Other/CSS3dBoard';
+// import { bloom } from '../src/Postprocessing/bloom';
+import { setOutlineStyle, addOutLineObject } from '../src/Postprocessing/outLine';
+import lightsky from '../src/assets/map/lightsky.jpg';
 
 const sceneConfig = {
-  staticSourceUrl: `http://10.0.3.10/ghy-demo`,
+  staticSourceUrl: `http://10.0.3.10/danling_ioc`,
   themeConfig: [
     {
       // 相机配置以及相机控制器配置
       cameraConfig: {
         from: {
-          position: [-523.7553556134213, 312.0417319607793, 1185.9850994685648],
-          target: [8.020871583645972, -203.66483085338822, -105.52349407933247]
+          position: [1218.9087194196297, 875.733220081881, -849.3033162218836],
+          target: [0, 0, 0]
         },
         to: {
-          position: [-523.7553556134213, 312.0417319607793, 1185.9850994685648],
-          target: [8.020871583645972, -203.66483085338822, -105.52349407933247]
+          position: [1445.6271421037197, 825.8624990346727, 1653.7061110986303],
+          target: [1300.524673371595, -149.70496618554142, 379.30941854207435]
         },
-        maxDistance: 300000,
-        minDistance: 1000,
-        dollySpeed: 0.2,
-        truckSpeed: 0.3,
-        polarRotateSpeed: 0.1,
-        azimuthRotateSpeed: 0.1,
-        dampingFactor: 0.8,
+        maxDistance: 7500,
+        dollySpeed: 0.05,
+        truckSpeed: 1,
+        polarRotateSpeed: 1,
+        azimuthRotateSpeed: 1,
+        dampingFactor: 0.5,
         draggingDampingFactor: 0.25,
         near: 1,
-        far: 50000
+        far: 200000
       },
       // 场景基础环境（渲染器，灯光，天空盒，雾化，后处理配置）
       environment: {
         renderer: {
           isAmientLight: true,
           intensity: 1.5,
-          exposure: 0.4,
+          exposure: 0.8,
+          isInitBloom: false, // 初始化是否开启泛光,
           shadowEnabled: true // 是否开启阴影
         },
         lights: [
           {
-            type: 'amientLight',
+            type: 'ambientLight',
             intensity: 4,
             color: 0xffffff,
-            visible: true
+            visible: false
           },
           {
-            name: 'spotLight2',
+            name: 'spotLight-main',
             type: 'spotLight',
             color: 0xffffff,
             intensity: 6,
-            position: { x: 0, y: 1500, z: 0 },
+            position: [40000, 64000, 40000],
+            rotate: [0, 1.711, 0],
+            distance: 200000.0,
             isCastShadow: true,
+            isHelper: false,
+            // normalBias: 0.0000005,
+            bias: -0.00000028 // 0.00000000000000001
+          },
+          {
+            name: 'spotLight-reflect',
+            type: 'spotLight',
+            color: 0xffffff,
+            // angle: 1.191,
+            intensity: 2,
+            position: [7000, 10200, 5000],
+            rotate: [0, 0, 0],
+            distance: 12000,
+            isCastShadow: false,
+            isHelper: false
+          },
+          {
+            name: 'spotLight-back',
+            type: 'spotLight',
+            color: 0xffffff,
+            intensity: 0.5,
+            position: [-40000, 64000, -40000],
+            rotate: [0, -1.711, 0],
             distance: 3000000,
+            isCastShadow: false,
+            isHelper: false
+          },
+          {
+            name: 'spotLight-auxiliary',
+            type: 'spotLight',
+            color: 0xffffff,
+            intensity: 0.5,
+            position: [-40000, 64000, 40000],
+            rotate: [0, 1.711 / 2, 0],
+            distance: 3000000,
+            isCastShadow: false,
             isHelper: false
           }
-          // {
-          //   name: 'spotLight1',
-          //   type: 'spotLight',
-          //   color: 0xffffff,
-          //   intensity: 0.2,
-          //   position: {
-          //     x: 0,
-          //     y: 200,
-          //     z: 2000
-          //   },
-          //   distance: 3000000,
-          //   isCastShadow: false,
-          //   isHelper: true
-          // }
         ],
         skybox: {
           isVisible: true,
-          radius: 6000,
-          texture: skybox1,
+          radius: 50000,
+          texture: lightsky,
           isUpdate: true,
-          position: {
-            x: 0,
-            y: 0,
-            z: 40000
-          }
+          position: [0, 0, 0],
+          rotation: [0, 0, 0]
         },
         fog: {
-          isOpen: true,
+          isOpen: false,
           color: 0x4a90e2,
           near: 100,
           far: 10000
@@ -87,9 +111,9 @@ const sceneConfig = {
         postProcessing: {
           enabled: true, // 是否开启后处理
           outlineEnabled: false, // 是否开启外轮廓高亮
-          bloomRadius: 0.1, // 泛光半径
-          bloomStrength: 0.5, // 泛光强度
-          bloomThreshold: 0.2,
+          bloomRadius: 1, // 泛光半径
+          bloomStrength: 1, // 泛光强度
+          bloomThreshold: 0.1,
           dofEnabled: false, // 景深
           unrealBloomEnabled: true, // 是否开启泛光
           saoEnabled: false,
@@ -105,607 +129,57 @@ const sceneConfig = {
       // 该主题需要加载的模型
       models: [
         {
-          key: 'ground',
-          url: `/model/ground.glb`,
+          key: 'baimo',
+          url: `/glb/baimo.glb`,
           depthTestState: true,
           depthWrite: true,
           isBloom: false,
-          castShadow: false,
-          receiveShadow: false,
-          transparent: false,
+          bloomList: [], // 泛光模型列表
+          castShadow: true,
+          receiveShadow: true,
+          transparent: true,
           position: [0, 0, 0],
-          opacity: 1.0,
+          opacity: 0,
           scale: [1, 1, 1],
-          rotate: [0, 0, 0],
-          envmapUrl: [],
-          envMapIntensity: 1,
-          bloomList: []
+          rotate: [0, -1.571, 0],
+          envmapUrl: []
         },
         {
-          key: 'building',
-          url: `/model/SM_ft_fg.glb`,
+          key: 'cunzhuang',
+          url: `/glb/cunzhuang.glb`,
           depthTestState: true,
           depthWrite: true,
-          isBloom: true,
+          isBloom: false,
+          bloomList: [], // 泛光模型列表
+          castShadow: true,
+          receiveShadow: true,
+          transparent: true,
+          position: [0, -10, 0],
+          opacity: 0,
+          scale: [1, 1, 1],
+          rotate: [0, -1.571, 0],
+          envmapUrl: []
+        },
+        {
+          key: 'shu',
+          url: `/glb/shu.glb`,
+          depthTestState: true,
+          depthWrite: true,
+          isBloom: false,
+          bloomList: [], // 泛光模型列表
           castShadow: false,
           receiveShadow: false,
           transparent: true,
-          position: [0, 0, 0],
-          opacity: 0.8,
+          position: [0, -15, 0],
+          opacity: 0,
           scale: [1, 1, 1],
-          rotate: [0, 0, 0],
-          envmapUrl: [],
-          envMapIntensity: 1,
-          bloomList: []
+          rotate: [0, -1.571, 0],
+          envmapUrl: []
         }
-        // {
-        //   key: 'daolu_feixian',
-        //   url: `/model/daolu_feixian.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: true,
-        //   castShadow: false,
-        //   receiveShadow: true,
-        //   transparent: true,
-        //   alphaTest: 0.2,
-        //   position: [0, 30, 40000],
-        //   opacity: 1.0,
-        //   uvMap: [
-        //     {
-        //       name: `SM_daolul_feixian_H_4`,
-        //       offset: {
-        //         x: 0,
-        //         y: -0.007
-        //       }
-        //     },
-        //     {
-        //       name: `SM_daolul_feixian_L_4`,
-        //       offset: {
-        //         x: 0,
-        //         y: -0.007
-        //       }
-        //     }
-        //   ],
-        //   scale: [1, 1, 1],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: []
-        // },
-        // {
-        //   key: 'daolu_feixian_lu',
-        //   url: `/model/daolu_feixian_lu.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: false,
-        //   castShadow: false,
-        //   receiveShadow: false,
-        //   transparent: true,
-        //   position: [0, 0, 40000],
-        //   opacity: 1.0,
-        //   scale: [1, 1, 1],
-        //   rotate: [0, 0, 0]
-        // },
-        // {
-        //   key: '1haogongdi',
-        //   url: `/model/1haogongdi.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: true,
-        //   castShadow: false,
-        //   receiveShadow: false,
-        //   transparent: true,
-        //   position: [0, 0, 40000],
-        //   opacity: 1.0,
-        //   scale: [1, 1, 1],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: []
-        // },
-        // {
-        //   key: '2haogongdi',
-        //   url: `/model/2haogongdi.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: true,
-        //   castShadow: false,
-        //   receiveShadow: false,
-        //   transparent: true,
-        //   position: [0, 0, 40000],
-        //   opacity: 1.0,
-        //   alphaTest: 0.2,
-        //   scale: [1, 1, 1],
-        //   rotate: [0, 0, 0],
-        //   envUrl: `/source/`,
-        //   envMap: []
-        // },
-        // {
-        //   key: '3haogongdi',
-        //   url: `/model/3haogongdi.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: true,
-        //   castShadow: false,
-        //   receiveShadow: false,
-        //   transparent: true,
-        //   position: [0, 0, 40000],
-        //   alphaTest: 0.2,
-        //   opacity: 1.0,
-        //   scale: [1, 1, 1],
-        //   rotate: [0, 0, 0],
-        //   envUrl: `/source/`,
-        //   envMap: []
-        // },
-        // {
-        //   key: 'dachangjing_dm',
-        //   url: `/model/dachangjing_dm.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: false,
-        //   castShadow: false,
-        //   receiveShadow: false,
-        //   transparent: false,
-        //   position: [0, 0, 40000],
-        //   opacity: 0,
-        //   scale: [1, 1, 1],
-        //   rotate: [0, 0, 0],
-        //   envUrl: `/source/`,
-        //   envMap: []
-        // }
       ],
       // 精灵图，镜面等，持续扩展中
-      effects: [
-        // {
-        //   type: 'reflector',
-        //   options: {
-        //     name: 'mirrorPlane',
-        //     position: [0, -0.1, 40000],
-        //     radius: 6000
-        //   }
-        // },
-        // {
-        //   type: 'sprites',
-        //   options: {
-        //     name: 'oneSiteLabel',
-        //     img: `http://10.0.3.10/fc_gongdiIOC/source/1号工地-2.png`,
-        //     position: [-978.8652483189078, 300, 41059.12084409611],
-        //     scale: [200, 100, 100],
-        //     isClick: true,
-        //     isBloom: true
-        //   }
-        // },
-        // {
-        //   type: 'sprites',
-        //   options: {
-        //     name: 'twoSiteLabel',
-        //     img: `http://10.0.3.10/fc_gongdiIOC/source/twoSite.png`,
-        //     position: [-1071.619987805638, 350, 40018.67400782682],
-        //     scale: [200, 100, 100],
-        //     isClick: false,
-        //     isBloom: true
-        //   }
-        // },
-        // {
-        //   type: 'sprites',
-        //   options: {
-        //     name: 'threeSiteLabel',
-        //     img: `http://10.0.3.10/fc_gongdiIOC/source/threeSite.png`,
-        //     position: [183.95970143096554, 300, 40755.94624341792],
-        //     scale: [200, 100, 100],
-        //     isClick: false,
-        //     isBloom: true
-        //   }
-        // }
-      ]
+      effects: []
     }
-    // {
-    //   // 相机配置
-    //   cameraConfig: {
-    //     from: {
-    //       position: [70.7177845460827, 358.4189538540448, 507.27946570796786],
-    //       target: [61.12420692909177, -5.7323381878088995, 5.118838819096918]
-    //     },
-    //     to: {
-    //       position: [64.96275768090192, 239.87799452858323, 309.31305478256184],
-    //       target: [61.124206929091784, -5.7323381878088995, 5.118838819096918]
-    //     },
-    //     maxDistance: 23000, // 相机最远距离
-    //     dollySpeed: 0.2, // 滚轮速度
-    //     truckSpeed: 0.3, // 拖动速度
-    //     polarRotateSpeed: 0.1, // 极转速度
-    //     azimuthRotateSpeed: 0.1, // 方位角旋转速度
-    //     dampingFactor: 0.8, // 阻力系数
-    //     draggingDampingFactor: 0.25, // 拖动阻尼系数
-    //     near: 1,
-    //     far: 50000
-    //   },
-    //   // 场景基础环境（渲染器，灯光，天空盒，雾化，后处理配置）
-    //   environment: {
-    //     renderer: {
-    //       isAmientLight: true,
-    //       intensity: 1.5,
-    //       exposure: 0.5,
-    //       shadowEnabled: true // 是否开启阴影
-    //     },
-    //     // 灯光
-    //     lights: [
-    //       {
-    //         type: 'amientLight',
-    //         intensity: 0.2,
-    //         color: 0xffffff,
-    //         visible: true
-    //       },
-    //       {
-    //         name: 'spotLight1',
-    //         type: 'spotLight',
-    //         color: 0x96a69c,
-    //         intensity: 4,
-    //         position: {
-    //           x: -350,
-    //           y: 500,
-    //           z: 300
-    //         },
-    //         isCastShadow: true,
-    //         distance: 30000,
-    //         isHelper: false
-    //       },
-    //       {
-    //         name: 'spotLight2',
-    //         type: 'spotLight',
-    //         color: 0xd9edff,
-    //         intensity: 0.5,
-    //         position: {
-    //           x: -350,
-    //           y: 400,
-    //           z: 200
-    //         },
-    //         isCastShadow: false,
-    //         distance: 8000,
-    //         isHelper: false
-    //       }
-    //     ],
-    //     // 天空盒子
-    //     skybox: {
-    //       isVisible: true,
-    //       radius: 5000,
-    //       texture: skybox1,
-    //       isUpdate: true,
-    //       startPolarAngle: 0,
-    //       polarAngle: Math.PI,
-    //       color: '#ffffff',
-    //       position: {
-    //         x: 0,
-    //         y: 0,
-    //         z: 0
-    //       }
-    //     },
-    //     // 雾化
-    //     fog: {
-    //       isOpen: false,
-    //       color: 0x0b1550,
-    //       near: 1,
-    //       far: 10000
-    //     },
-    //     // 后处理（泛光，抗锯齿，gamma校正等）
-    //     postProcessing: {
-    //       enabled: false, // 是否开启后处理
-    //       outlineEnabled: false, // 是否开启外轮廓高亮
-    //       bloomRadius: 0, // 泛光半径
-    //       bloomStrength: 5, // 泛光强度
-    //       dofEnabled: false, // 景深
-    //       unrealBloomEnabled: false, // 是否开启泛光
-    //       saoEnabled: false,
-    //       fxaaEnabled: false, // 是否开启抗锯齿
-    //       ssaoEnabled: false, // 环境光遮蔽
-    //       ssrDistance: 0,
-    //       ssrThickness: 0,
-    //       ssrEnabled: false, // 是否开启环境反射
-    //       gammaEnabled: false,
-    //       smaaEnabled: false
-    //     }
-    //   },
-    //   // 该主题需要加载的模型
-    //   models: [
-    //     {
-    //       key: 'cS_car',
-    //       url: `/model/gongdi/che.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: false,
-    //       castShadow: true,
-    //       receiveShadow: false,
-    //       transparent: false,
-    //       uvMap: [
-    //         {
-    //           name: `che_UV`,
-    //           offset: {
-    //             x: -0.003,
-    //             y: 0
-    //           }
-    //         }
-    //       ],
-    //       opacity: 0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_diaota',
-    //       url: `/model/gongdi/diaota.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: true,
-    //       castShadow: true,
-    //       receiveShadow: false,
-    //       transparent: false,
-    //       opacity: 0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_lvwang',
-    //       url: `/model/gongdi/lvwang.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: false,
-    //       castShadow: true,
-    //       receiveShadow: true,
-    //       transparent: true,
-    //       opacity: 1.0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_jzbox',
-    //       url: `/model/gongdi/JZ_box.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: false,
-    //       castShadow: true,
-    //       receiveShadow: true,
-    //       transparent: true,
-    //       opacity: 0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0]
-    //     },
-    //     {
-    //       key: 'cS_peilou',
-    //       url: `/model/gongdi/peilou.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: false,
-    //       castShadow: false,
-    //       receiveShadow: false,
-    //       transparent: true,
-    //       opacity: 1.0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0]
-    //     },
-    //     {
-    //       key: 'cS_shengjiangji',
-    //       url: `/model/gongdi/shengjiangji.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: true,
-    //       castShadow: true,
-    //       receiveShadow: false,
-    //       transparent: false,
-    //       opacity: 0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: ['right.jpg', 'left.jpg', 'back.jpg', 'front.jpg', 'top.jpg', 'bottom.jpg']
-    //     },
-    //     {
-    //       key: 'cS_shu',
-    //       url: `/model/gongdi/shu.glb`,
-    //       depthTestState: true,
-    //       depthWrite: false,
-    //       isBloom: false,
-    //       castShadow: true,
-    //       receiveShadow: false,
-    //       transparent: true,
-    //       opacity: 1.0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_zhenghe',
-    //       url: `/model/gongdi/zhenghe.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: true,
-    //       castShadow: true,
-    //       receiveShadow: true,
-    //       transparent: false,
-    //       opacity: 0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_zhuzi',
-    //       url: `/model/gongdi/zhuzi.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: true,
-    //       castShadow: true,
-    //       receiveShadow: true,
-    //       transparent: false,
-    //       opacity: 0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_dimian',
-    //       url: `/model/gongdi/dimian.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: false,
-    //       castShadow: false,
-    //       receiveShadow: true,
-    //       transparent: false,
-    //       opacity: 0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_dimian_da',
-    //       url: `/model/gongdi/dimian_da.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: false,
-    //       castShadow: false,
-    //       receiveShadow: true,
-    //       transparent: false,
-    //       opacity: 0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_di_houdu',
-    //       url: `/model/gongdi/GD_di_houdu.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: false,
-    //       castShadow: true,
-    //       receiveShadow: true,
-    //       transparent: false,
-    //       opacity: 0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_di_jt',
-    //       url: `/model/gongdi/GD_di_jt.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: false,
-    //       castShadow: true,
-    //       receiveShadow: true,
-    //       transparent: true,
-    //       alphaTest: 0.2,
-    //       uvMap: [
-    //         {
-    //           name: `pPlane33`,
-    //           offset: {
-    //             x: -0.003,
-    //             y: 0
-    //           }
-    //         }
-    //       ],
-    //       opacity: 1.0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_di_tx',
-    //       url: `/model/gongdi/GD_di_tx.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: false,
-    //       castShadow: true,
-    //       receiveShadow: true,
-    //       transparent: true,
-    //       opacity: 1.0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_FX',
-    //       url: `/model/gongdi/GD_FX.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: true,
-    //       castShadow: false,
-    //       receiveShadow: true,
-    //       transparent: true,
-    //       alphaTest: 0.1,
-    //       uvMap: [
-    //         {
-    //           name: `GD_FX_H_4`,
-    //           offset: {
-    //             x: 0,
-    //             y: -0.003
-    //           }
-    //         },
-    //         {
-    //           name: `GD_FX_L_4`,
-    //           offset: {
-    //             x: 0,
-    //             y: -0.003
-    //           }
-    //         }
-    //       ],
-    //       opacity: 1.0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_LVDI',
-    //       url: `/model/gongdi/GD_LVDI.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: false,
-    //       castShadow: false,
-    //       receiveShadow: true,
-    //       transparent: false,
-    //       opacity: 0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     },
-    //     {
-    //       key: 'cS_weilan',
-    //       url: `/model/gongdi/weilan_01.glb`,
-    //       depthTestState: true,
-    //       depthWrite: true,
-    //       isBloom: false,
-    //       castShadow: true,
-    //       receiveShadow: true,
-    //       transparent: true,
-    //       opacity: 1.0,
-    //       scale: [1, 1, 1],
-    //       rotate: [0, 0, 0],
-    //       envUrl: `/source/`,
-    //       envMap: []
-    //     }
-    //   ],
-    //   effects: [
-    //     // {
-    //     //   type: 'webm',
-    //     //   options: {
-    //     //     position: [0, -30, 0],
-    //     //     faceCamera: 0,
-    //     //     size: [3000, 3000],
-    //     //     rotation: [-Math.PI / 2, 0, Math.PI / 2],
-    //     //     url: '../assets/transStation.webm' // 可修改路径，替换资源
-    //     //   }
-    //     // }
-    //   ],
-    //   effectComposers: [],
-    //   animations: []
-    // }
   ],
   reloadModel: true
 };
@@ -715,3 +189,97 @@ const callbackFn = model => {
 const container = document.querySelector('#app');
 const viewer = new Viewer(container, { config: sceneConfig, modelCallback: callbackFn });
 window.viewer = viewer;
+
+const initClickEvent = () => {
+  const { canvas, camera, scene } = viewer;
+  const raycaster = new Raycaster();
+  const mouse = new Vector2();
+  canvas.addEventListener(
+    'click',
+    event => {
+      mouse.x = (event.offsetX / canvas.clientWidth) * 2 - 1;
+      mouse.y = -(event.offsetY / canvas.clientHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(scene.children, true);
+      if (intersects[0]) {
+        console.log(intersects[0]);
+        setOutlineStyle(viewer.composer, {
+          edgeStrength: 8, // 沟边深浅
+          edgeGlow: 0.5, // 光晕
+          edgeThickness: 1.5, // 粗细
+          pulsePeriod: 2, // 闪烁 （1、2、3、4、5...闪烁，数字越大频率越慢）
+          visibleEdgeColor: 0x0042ff, // 沟边颜色
+          hiddenEdgeColor: 0x000000 // 被挡住的颜色
+        });
+        addOutLineObject(viewer.composer, intersects[0].object.parent);
+      }
+    },
+    false
+  );
+};
+
+initClickEvent();
+const labelData = [
+  { label: '16栋', position: [1274.4865481958357, 150.06235812968399, 407.1462515322023] },
+  { label: '5栋', position: [1390.007669240627, 210.07112879592364, 402.8269832315833] }
+];
+
+labelData.map(item => {
+  // 创建css3d
+  const css3d = new CSS3dBoard({
+    name: 'roadlabelboard',
+    faceCamera: true,
+    innerHTML: `<div class="xiaoqu-label" userData="${item.label}">
+     <div class="board-content board-text">${item.label}</div>
+   </div><div class="xiaoqu-label-bottom"></div>
+   `,
+    className: 'roadlabelboard',
+    scale: [0.1, 0.1, 0.1],
+    show: true,
+    pointerEvents: 'none',
+    renderOrder: 20,
+    position: item.position,
+    height: item.position[1],
+    isZoom: true,
+    click: evt => {
+      let outLineObj = null;
+      if (evt.currentTarget.textContent.includes('5栋')) {
+        outLineObj = viewer.scene.getChildByName('fangzi_01');
+        viewer.cameraControl.setLookAt(
+          1601.5687420108725,
+          235.65182082243751,
+          675.3825438500323,
+          1274.0007187457186,
+          -73.73428342014796,
+          307.182238655953,
+          3
+        );
+      } else if (evt.currentTarget.textContent.includes('16栋')) {
+        outLineObj = viewer.scene.getChildByName('fangzi_02');
+        viewer.cameraControl.setLookAt(
+          1123.5128371085473,
+          341.8080331214903,
+          647.2705653355898,
+          1331.9203780389284,
+          -76.7149113186047,
+          352.33980320801925,
+          3
+        );
+      }
+      setOutlineStyle(viewer.composer, {
+        edgeStrength: 8, // 沟边深浅
+        edgeGlow: 0.5, // 光晕
+        edgeThickness: 1.5, // 粗细
+        pulsePeriod: 2, // 闪烁 （1、2、3、4、5...闪烁，数字越大频率越慢）
+        visibleEdgeColor: 0x0042ff, // 沟边颜色
+        hiddenEdgeColor: 0x000000 // 被挡住的颜色
+      });
+      addOutLineObject(viewer.composer, outLineObj);
+    },
+    zoomOptions: {
+      ascale: 3,
+      visibleZoom: 0
+    }
+  });
+  viewer.addEntityLayer([css3d], 'css3d');
+});

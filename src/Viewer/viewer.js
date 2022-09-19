@@ -5,10 +5,12 @@ import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
 import FTCameraControls from './ftCameraControls';
 import EnvironmentHDR from './hdr';
 import ClickHandle from '../Handle/clickHandle';
-
+// import MixinsLogo from './mixinsLogo';
 import AnimationManager from './animationManager';
 import Composer from '../Postprocessing/composer';
 import LoadConfig from './loadConfig';
+import logoPng from '../../test/assets/img/logo/frontop-01.png';
+import { getLogoPosition } from '../Util/dom';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../Postprocessing/unrealBloom';
 
 /**
@@ -60,7 +62,6 @@ class Viewer {
      */
 
     this.cameraControl = new FTCameraControls(this.camera, this.canvas);
-    // this.cameraControl.rotateTo(opts.pitch, opts.bearing, true);
     /**
      * @description 渲染器
      * @type {ftthree.WebGLRenderer}
@@ -68,10 +69,7 @@ class Viewer {
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true
-      // preserveDrawingBuffer: true,
-      // logarithmicDepthBuffer: true
     });
-    // this.renderer.setClearColor(new THREE.Color("#000000"));
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     const backColor = opts.backColor ? opts.backColor : '#000000';
     this.renderer.setClearColor(new THREE.Color(backColor));
@@ -87,6 +85,38 @@ class Viewer {
      */
     this.animationManager = new AnimationManager();
     this.environmentHDR = new EnvironmentHDR({ renderer: this.renderer });
+
+    const logoViews = [
+      {
+        position: 'bottom-left',
+        width: 1.0,
+        height: 1.0
+      },
+      {
+        position: 'bottom-left',
+        width: 0.288 * 0.3,
+        height: 0.128 * 0.3,
+        background: new THREE.Color(0.7, 0.5, 0.5),
+        eye: [0, 0, 120],
+        up: [0, 1, 0]
+      }
+    ];
+    this.logoScene = new THREE.Scene();
+    const logoTexture = new THREE.TextureLoader().load(logoPng);
+    logoTexture.wrapS = THREE.RepeatWrapping;
+    logoTexture.wrapT = THREE.RepeatWrapping;
+    logoTexture.anisotropy = 64;
+    logoTexture.repeat.set(1, 1);
+    logoTexture.needsUpdate = true;
+    this.logoScene.background = logoTexture;
+    this.logoCamera = new THREE.PerspectiveCamera(
+      45,
+      window.innerWidth / window.innerHeight,
+      1,
+      10000
+    );
+    this.logoCamera.position.fromArray([0, 0, 120]);
+    this.logoCamera.up.fromArray([0, 1, 0]);
 
     const sceneObj = {
       scene: this.scene,
@@ -121,11 +151,8 @@ class Viewer {
     this.composer = new Composer(sceneObj, effect);
 
     this.materials = {};
-    // this.finalcomposer = this.composer.composer;
-    // this.bloomComposer = this.composer.bloomComposer;
-    // this.bloomPass = this.composer.unrealBloomPass;
+
     this.bloomLayer = createLayer(1);
-    // this.groundReflector = this.composer.groundReflector;
 
     // 注册entity的click事件
     ClickHandle.initClickEvent(this);
@@ -160,13 +187,10 @@ class Viewer {
       this.ambientLight.intensity = 1;
       this.scene.add(this.ambientLight);
     }
-
-    // const clock = new THREE.Clock();
     window.addEventListener('resize', () => {
       this.resize();
     });
-    const render = () => {
-      // const delta = clock.getDelta();
+    const sceneRender = () => {
       this.cameraControl.update();
       TWEEN.update();
       this.animationManager.excute();
@@ -174,11 +198,25 @@ class Viewer {
         this.renderer.render(this.scene, this.camera);
       } else {
         if (this.composer.unrealBloomPass) this.readyToBloom();
-        // this.CircleSWeepUpdate();
         this.composer.composer.render();
         this.renderer.clearDepth();
       }
       this.css3dRenderer.render(this.scene, this.camera);
+    };
+    const render = () => {
+      if (opts.attribution === true) {
+        logoViews.map((view, index) => {
+          const [width, height, left, bottom] = getLogoPosition(view);
+          this.renderer.setViewport(left, bottom, width, height);
+          this.renderer.setScissor(left, bottom, width, height);
+          this.renderer.setScissorTest(true);
+          if (index === 0) {
+            sceneRender();
+          } else {
+            this.renderer.render(this.logoScene, this.logoCamera);
+          }
+        });
+      } else sceneRender();
     };
     const animate = () => {
       render();
@@ -271,28 +309,6 @@ class Viewer {
     group.remove(entity);
   }
 
-  /**
-   *  @description 创建tween补间动画
-   * @param {*} object
-   * @returns {Tween} tween
-   * @example
-   *  viewer.createTween({
-   *  startObject: {
-            x: isDay ? 1 : 0
-          },
-          endObject: {
-            x: !isDay ? 1 : 0
-          },
-          update(object) {
-            that.time.value = object.x;
-            !isDay ? color1.lerp(color2, object.x) : color2.lerp(color1, 1 - object.x);
-          },
-          duration: 1000,
-          done() {
-            console.log(111);
-          }
-        })
-   */
   createTween(object) {
     const tween = new TWEEN.Tween(object.startObject) // Create a new tween that modifies 'coords'.
       .to(object.endObject, object.duration) // Move to (300, 200) in 1 second.
@@ -352,17 +368,6 @@ class Viewer {
     this.scene.traverse(restoreMaterial(this.materials));
   }
 
-  // CircleSWeepUpdate() {
-  //   if (this.composer.circleSweepPass) {
-  //     if (this.composer.circleSweepPass.depthMaterial.uniforms.innerRadius.value > 50) {
-  //       this.composer.circleSweepPass.depthMaterial.uniforms.innerRadius.value = -5;
-  //       this.composer.circleSweepPass.depthMaterial.uniforms.outerRadius.value = 0;
-  //     }
-  //     this.composer.circleSweepPass.depthMaterial.uniforms.innerRadius.value += 0.4;
-  //     this.composer.circleSweepPass.depthMaterial.uniforms.outerRadius.value += 0.4;
-  //   }
-  // }
-
   disposeMesh(mesh) {
     if (mesh instanceof THREE.Mesh || mesh instanceof THREE.Sprite) {
       mesh.geometry.dispose();
@@ -385,7 +390,7 @@ class Viewer {
    * @description 销毁场景
    */
   destroy() {
-    if (this.scene.children > 0) {
+    if (this.scene.children.length > 0) {
       for (let i = 0; i < this.scene.children.length; i++) {
         this.disposeMesh(this.scene.children[i]);
         this.scene.remove(this.scene.children[i]);
@@ -399,7 +404,7 @@ class Viewer {
     this.css3dRenderer = null;
     this.renderer.dispose();
     this.renderer.forceContextLoss();
-    this.renderer.context = null;
+    // this.renderer.context = null;
     this.renderer.domElement = null;
     this.renderer = null;
   }

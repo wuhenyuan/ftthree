@@ -1,4 +1,4 @@
-## 0.3.4 (2022-09-15)
+## 0.3.4 (2022-09-08)
 
 ### ✨ Features | 新功能
 
@@ -123,7 +123,6 @@
 - **components:** 修复后处理统一设置参数不起效问题 ([eff231d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eff231d))
 - **components:**  修复拉伸体无法正常运行的问题 ([0549be7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0549be7))
 - **components:** 修复提交忽略 vuepress 的本地文件 ([6b828c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6b828c2))
-- **components:** 修复雾化切换场景不起效以及新增背景透明示例 ([bf9d001](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bf9d001))
 - **components:** 修复线性文字显示以及反射的出现的断线问题 ([067c3ad](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/067c3ad))
 - **components:**  修复相机旋转不正常 ([28c7c19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/28c7c19))
 - **components:** 修复 soildLine 的深度测试 ([3192ca7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3192ca7))
