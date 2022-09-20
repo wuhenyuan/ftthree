@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: xjh
- * @LastEditTime: 2022-09-19 18:15:54
+ * @LastEditTime: 2022-09-20 16:12:17
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -208,6 +208,32 @@ class LoadModels {
         return this.recursionModel(item, progress, isShow);
       });
     }
+  }
+
+  clearGroup(group) {
+    // 释放 几何体 和 材质
+    const clearCache = item => {
+      item.geometry.dispose();
+      item.material.dispose();
+    };
+
+    // 递归释放物体下的 几何体 和 材质
+    const removeObj = obj => {
+      let arr = obj.children.filter(x => x);
+      arr.forEach(item => {
+        if (item.children.length) {
+          removeObj(item);
+        } else {
+          clearCache(item);
+          item.clear();
+        }
+      });
+      obj.clear();
+      arr = null;
+    };
+
+    // 移除 group
+    removeObj(group);
   }
 }
 

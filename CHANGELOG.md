@@ -27,6 +27,7 @@
 - feat(components): 通过场景配置传入 bloom 对象 ([7ac1819](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/7ac1819))
 - feat(components):  完成热力和网格热力 新增线状文字 ([534f28d](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/534f28d))
 - feat(components): 完善针对 webm 格式的视频支持 ([67a96dc](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/67a96dc))
+- feat(components): 新增：2 个方法，指定缓存加载专题模型，传入专题名称移除该专题模型组,以及定版本号。 ([8db5479](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/8db5479))
 - feat(components): 新增场景配置的 webm，以及调整 webm 参数 ([a2ca477](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/a2ca477))
 - feat(components): 新增代码混淆 ([c5af61b](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/c5af61b))
 - feat(components): 新增道路实线和道路流动线 1，昼夜变换天空盒封装 ([08cf6cb](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/08cf6cb))
