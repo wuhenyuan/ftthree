@@ -111,6 +111,7 @@
 - fix(components): 将案例模型放到模型 ([7ee0010](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/7ee0010))
 - fix(components): 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/d0c4c34))
 - fix(components): 设置 gamma 不起效 ([66bd7e1](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/66bd7e1))
+- fix(components): 完善移除模型组时释放内存 ([caab3fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/caab3fb))
 - fix(components): 新增模型动画 ([627c6ce](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/627c6ce))
 - fix(components): 新增模型回调 ([71eba0c](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/71eba0c))
 - fix(components): 新增 polygonOffsetUnits ([b277ab5](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/b277ab5))

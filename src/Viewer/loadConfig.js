@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
  * @LastEditors: xjh
- * @LastEditTime: 2022-09-20 16:13:01
+ * @LastEditTime: 2022-09-20 16:17:17
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -88,8 +88,10 @@ export default class LoadConfig {
 
   removeModelGroup(groupName) {
     const group = this.modelLayer.modelGroupsObj[`modelGroup_${groupName}`];
-    this.modelLayer.clearGroup(group);
-    this.viewer.scene.remove(group);
+    if (group) {
+      this.modelLayer.clearGroup(group);
+      this.viewer.scene.remove(group);
+    }
   }
 
   initIndexdDB(staticSourceUrl, modelInfo, key) {
