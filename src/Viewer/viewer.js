@@ -56,6 +56,8 @@ class Viewer {
     );
 
     this.scene.add(this.camera);
+
+    this.clock = new THREE.Clock();
     /**
      * @description 相机控制器
      * @type {FTCameraControl}

@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-14 15:30:42
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-09-19 18:15:54
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -40,7 +40,7 @@ class LoadModels {
       this.uvMapAnimation(child);
       this.modelAnimation(child, animation);
       if (callbackFn instanceof Function) {
-        callbackFn(child);
+        callbackFn(child, animation);
       }
     });
   }
@@ -151,9 +151,12 @@ class LoadModels {
     temp.stopAnimation = () => this.toggleAnimation(false, temp);
     temp.reStart = newSpeed => this.reStart(newSpeed, temp);
     const mixer = new THREE.AnimationMixer(temp);
+    mixer.speedScale = speed || 1.0;
     mixer.clipAction(animations[0]).play();
+    const clock = new THREE.Clock();
     this.animationManager.regist(`${temp.name}_animation`, () => {
-      mixer.update(speed || 0.1);
+      const t = clock.getDelta();
+      mixer.update(t);
     });
     if (isOpen === false) this.toggleAnimation(false, temp);
   }
@@ -161,9 +164,12 @@ class LoadModels {
   reStart(newSpeed, model) {
     this.animationManager.unload(`${model.name}_animation`);
     const mixer = new THREE.AnimationMixer(model);
+    mixer.timeScale = newSpeed;
     mixer.clipAction(model.animations[0]).play();
+    const clock = new THREE.Clock();
     this.animationManager.regist(`${model.name}_animation`, () => {
-      mixer.update(newSpeed);
+      const t = clock.getDelta();
+      mixer.update(t);
     });
   }
 

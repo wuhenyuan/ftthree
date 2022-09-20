@@ -84,6 +84,7 @@ class LightsController {
    * @param {boolean} opts.isHelper - 是否开启灯光辅助
    * @param {number} opts.normalBias - 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影  0.00 <---> 0.05 最好的区间
    * @param {number} opts.bias - 平面，0.00 <---> 0.05 最好的区间
+   * @param opts.target
    * @param {number} opts.angle - 平面，光锥末端的宽度，以弧度为单位
    */
   addSpotLight({
@@ -96,8 +97,10 @@ class LightsController {
     isHelper,
     normalBias,
     bias,
-    angle
+    angle,
+    target
   }) {
+    let spotLightHelper = null;
     const spotLight = new THREE.SpotLight(color, intensity);
     spotLight.name = name;
     spotLight.position.set(...position);
@@ -117,8 +120,21 @@ class LightsController {
       spotLight.shadow.normalBias = normalBias || spotLight.shadow.normalBias; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
     }
     if (isHelper) {
-      const spotLightHelper = new THREE.SpotLightHelper(spotLight);
+      spotLightHelper = new THREE.SpotLightHelper(spotLight);
+      spotLightHelper.name = 'spotLightHelper';
       this.lightGroup.add(spotLightHelper);
+    }
+    if (target) {
+      const { x: x1, y: y1, z: z1 } = target;
+      const targetObject = new THREE.Object3D();
+      targetObject.position.set(x1, y1, z1);
+      this.scene.add(targetObject);
+      spotLight.target = targetObject;
+      if (spotLightHelper) {
+        setTimeout(() => {
+          spotLightHelper.update();
+        }, 1000);
+      }
     }
     this.lightGroup.add(spotLight);
   }
