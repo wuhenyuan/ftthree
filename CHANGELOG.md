@@ -1,4 +1,4 @@
-## <small>0.3.4 (2022-09-19)</small>
+## <small>0.3.4 (2022-09-20)</small>
 
 - feat(components): 1、抽出 resize 方法供外部调用 ([8c18abc](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/8c18abc))
 - feat(components): 1、完善 marker 功能 ([873c26e](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/873c26e))
@@ -69,6 +69,7 @@
 - feat(components): 新增 hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/08d29bd))
 - feat(components): 新增 rippleWall baseWall ([45441e2](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/45441e2))
 - feat(components): 新增 smaa 抗锯齿 ([3a6e2c6](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/3a6e2c6))
+- feat(components): 新增 sportLight 的 target 和模型动画的完善 ([6903583](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/6903583))
 - feat(components): 新增 tween 补间动画方法，以及日夜切换的初始版本 ([317e951](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/317e951))
 - feat(components): 新增 vite 配置，解决无法调试问题，基于 test 文件夹内 ([ab7063e](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/ab7063e))
 - feat(components): 新增 vuepress 的 sdk 文档 ([b4050df](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/b4050df))
@@ -117,6 +118,7 @@
 - fix(components): 修复反射出现的断线问题 ([a7fb1e0](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/a7fb1e0))
 - fix(components): 修复后处理统一设置参数不起效问题 ([eff231d](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/eff231d))
 - fix(components):  修复拉伸体无法正常运行的问题 ([0549be7](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/0549be7))
+- fix(components): 修复特效地面的 repeat 参数不起效 bug ([8af965e](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/8af965e))
 - fix(components): 修复提交忽略 vuepress 的本地文件 ([6b828c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/6b828c2))
 - fix(components): 修复雾化切换场景不起效以及新增背景透明示例 ([bf9d001](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/bf9d001))
 - fix(components): 修复线性文字显示以及反射的出现的断线问题 ([067c3ad](https://e.coding.net/fantuo5/3dProduct/ftthree/commits/067c3ad))

@@ -31,6 +31,14 @@ class Viewer {
   constructor(dom, options) {
     const opts = { ...options };
     const isDOM = dom instanceof HTMLElement;
+    const date = new Date();
+
+    /**
+     * @description 版本号
+     * @type {REVISION}
+     */
+    this.REVISION = `0.0.1-alpha.0`;
+    this.buildTime = date.toLocaleString();
 
     /**
      * @description 场景canvas对象

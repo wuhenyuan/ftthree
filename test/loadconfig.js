@@ -181,7 +181,7 @@ const sceneConfig = {
       effects: []
     }
   ],
-  reloadModel: true
+  reloadModel: false
 };
 const callbackFn = model => {
   return model;

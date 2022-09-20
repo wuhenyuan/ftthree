@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-01 16:54:09
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-09-20 15:32:27
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -73,6 +73,21 @@ export default class LoadConfig {
         });
       });
     }
+  }
+
+  addModelByConfig(modelConfig, name) {
+    if (!name) {
+      throw new Error('modelGroup name is null');
+    }
+    this.modelLayer.addModelGroup(`modelGroup_${name}`);
+    modelConfig.map(model => {
+      this.initIndexdDB(this.option.staticSourceUrl, model, `modelGroup_${name}`);
+      return model;
+    });
+  }
+
+  removeModelGroup(groupName) {
+    this.viewer.scene.remove(this.modelLayer.modelGroupsObj[`modelGroup_${groupName}`]);
   }
 
   initIndexdDB(staticSourceUrl, modelInfo, key) {
