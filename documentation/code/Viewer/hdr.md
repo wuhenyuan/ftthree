@@ -1,15 +1,6 @@
-<!--
- * @Author: wenrongz 2920356983@qq.com
- * @Date: 2022-05-06 10:55:43
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-17 11:51:26
- * @FilePath: \ftthree\documentation\code\Viewer\hdr.md
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
--->
-
 ---
-
-## title: hdr
+title: hdr
+---
 
 # hdr
 
@@ -21,8 +12,8 @@
 
 - [EnvironmentHDR](#EnvironmentHDR)
   - [new EnvironmentHDR(opts)](#new_EnvironmentHDR_new)
-  - [.getEquirectangularMapTexture(pmremGenerator, path, callback)](#EnvironmentHDR+getEquirectangularMapTexture) ⇒
-  - [.getCubeMapTexture(pmremGenerator, scene, paths, callback)](#EnvironmentHDR+getCubeMapTexture) ⇒
+  - [.getEquirectangularMapTexture(pmremGenerator, path, isNeutral, callback, isNeutral)](#EnvironmentHDR+getEquirectangularMapTexture) ⇒
+  - [.getCubeMapTexture(pmremGenerator, paths, callback)](#EnvironmentHDR+getCubeMapTexture) ⇒
 
 <a name="new_EnvironmentHDR_new"></a>
 
@@ -36,22 +27,24 @@
 
 <a name="EnvironmentHDR+getEquirectangularMapTexture"></a>
 
-### environmentHDR.getEquirectangularMapTexture(pmremGenerator, path, callback) ⇒
+### environmentHDR.getEquirectangularMapTexture(pmremGenerator, path, isNeutral, callback, isNeutral) ⇒
 
 创建场景环境 hdr 图- 圆柱体 hdr
 
 **Kind**: instance method of [<code>EnvironmentHDR</code>](#EnvironmentHDR)  
 **Returns**: hdr
 
-| Param          | Type                        | Description |
-| -------------- | --------------------------- | ----------- |
-| pmremGenerator | <code>pmremGenerator</code> |             |
-| path           | <code>string</code>         | hdr 路径    |
-| callback       | <code>function</code>       | 回调函数    |
+| Param          | Type                        | Default            | Description      |
+| -------------- | --------------------------- | ------------------ | ---------------- |
+| pmremGenerator | <code>pmremGenerator</code> |                    |                  |
+| path           | <code>string</code>         |                    | hdr 路径         |
+| isNeutral      |                             | <code>false</code> |                  |
+| callback       | <code>function</code>       |                    | 回调函数         |
+| isNeutral      | <code>boolean</code>        |                    | 是否开启室内 hdr |
 
 <a name="EnvironmentHDR+getCubeMapTexture"></a>
 
-### environmentHDR.getCubeMapTexture(pmremGenerator, scene, paths, callback) ⇒
+### environmentHDR.getCubeMapTexture(pmremGenerator, paths, callback) ⇒
 
 创建场景盒子环境 hdr 图
 
@@ -126,9 +119,9 @@
         }
       );
       const url = 'http://10.0.3.10/ftthree/020.hdr';
-      const glbLayer = new ftthree.GlbLayer();
+      const glbLayer = new ftthree.GlbLayer(viewer.renderer);
       glbLayer.addGltfModel(
-        '../assets/model/zhongzhuanzhan.glb',
+        'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
         'zhongzhuanzhan',
         null,
         (model, animation) => {
@@ -142,7 +135,8 @@
           url,
           envmap => {
             viewer.scene.environment = envmap;
-          }
+          },
+          false
         );
       };
 
@@ -153,19 +147,19 @@
       };
 
       const gui = new dat.GUI();
-      gui.add(params, 'envMap', ['EquirectangularHDR', 'CUBEHDR']).onChange(value => {
+      gui.add(params, 'envMap', ['EquirectangularHDR', 'CUBEHDR', 'Neutral']).onChange(value => {
         if (value === 'EquirectangularHDR') {
           // 环境hdr
           addHdr();
         } else if (value === 'CUBEHDR') {
           // cube hdr
           const paths = [
-            '../assets/images/envmap/px.png',
-            '../assets/images/envmap/nx.png',
-            '../assets/images/envmap/py.png',
-            '../assets/images/envmap/ny.png',
-            '../assets/images/envmap/pz.png',
-            '../assets/images/envmap/nz.png'
+            'http://10.0.3.10/ftthree/images/envmap/px.png',
+            'http://10.0.3.10/ftthree/images/envmap/nx.png',
+            'http://10.0.3.10/ftthree/images/envmap/py.png',
+            'http://10.0.3.10/ftthree/images/envmap/ny.png',
+            'http://10.0.3.10/ftthree/images/envmap/pz.png',
+            'http://10.0.3.10/ftthree/images/envmap/nz.png'
           ];
           viewer.environmentHDR.getCubeMapTexture(
             viewer.environmentHDR.pmremGenerator,
@@ -173,6 +167,15 @@
             envmap => {
               viewer.scene.environment = envmap;
             }
+          );
+        } else if (value === 'Neutral') {
+          viewer.environmentHDR.getEquirectangularMapTexture(
+            viewer.environmentHDR.pmremGenerator,
+            '',
+            envmap => {
+              viewer.scene.environment = envmap;
+            },
+            true
           );
         }
       });

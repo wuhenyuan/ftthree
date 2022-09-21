@@ -1234,13 +1234,6 @@ export const searchIndex = [
     "headers": [
       {
         "level": 2,
-        "title": "title: hdr",
-        "slug": "title-hdr",
-        "link": "#title-hdr",
-        "children": []
-      },
-      {
-        "level": 2,
         "title": "EnvironmentHDR",
         "slug": "environmenthdr",
         "link": "#environmenthdr",
@@ -1254,16 +1247,16 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "environmentHDR.getEquirectangularMapTexture(pmremGenerator, path, callback) ⇒",
-            "slug": "environmenthdr-getequirectangularmaptexture-pmremgenerator-path-callback-⇒",
-            "link": "#environmenthdr-getequirectangularmaptexture-pmremgenerator-path-callback-⇒",
+            "title": "environmentHDR.getEquirectangularMapTexture(pmremGenerator, path, isNeutral, callback, isNeutral) ⇒",
+            "slug": "environmenthdr-getequirectangularmaptexture-pmremgenerator-path-isneutral-callback-isneutral-⇒",
+            "link": "#environmenthdr-getequirectangularmaptexture-pmremgenerator-path-isneutral-callback-isneutral-⇒",
             "children": []
           },
           {
             "level": 3,
-            "title": "environmentHDR.getCubeMapTexture(pmremGenerator, scene, paths, callback) ⇒",
-            "slug": "environmenthdr-getcubemaptexture-pmremgenerator-scene-paths-callback-⇒",
-            "link": "#environmenthdr-getcubemaptexture-pmremgenerator-scene-paths-callback-⇒",
+            "title": "environmentHDR.getCubeMapTexture(pmremGenerator, paths, callback) ⇒",
+            "slug": "environmenthdr-getcubemaptexture-pmremgenerator-paths-callback-⇒",
+            "link": "#environmenthdr-getcubemaptexture-pmremgenerator-paths-callback-⇒",
             "children": []
           }
         ]

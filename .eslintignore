@@ -4,3 +4,4 @@ build/*
 examples/*
 src/Entity/Line/flowGlowPlaneLine.js
 src/Entity/Line/flowTrailPlaneLine.js
+src/LoadService/EXT_mesh_gpu_instancing.js

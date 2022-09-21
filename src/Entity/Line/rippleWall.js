@@ -41,7 +41,6 @@ class RippleWall extends BaseWall {
   }
 
   add() {
-    // this.sname = this.name + this.createUuid();
     this.id = this.createUuid();
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),

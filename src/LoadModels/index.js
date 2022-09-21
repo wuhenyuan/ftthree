@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: xjh
- * @LastEditTime: 2022-09-20 16:12:17
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-09-21 17:56:39
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -11,8 +11,8 @@ import { bloom } from '../Postprocessing/bloom';
 
 class LoadModels {
   constructor(viewer) {
-    const { scene, animationManager } = viewer;
-    this.glbLayer = new GlbLayer();
+    const { scene, animationManager, renderer } = viewer;
+    this.glbLayer = new GlbLayer(renderer);
     this.modelGroupsObj = {};
     this.scene = scene;
     this.animationManager = animationManager;
@@ -29,7 +29,7 @@ class LoadModels {
   addGltfModel(url, key, config, themeName, callbackFn) {
     const { envmapUrl } = config;
     // eslint-disable-next-line no-param-reassign
-    if (config.meshs) config.meshs = this.meshs;
+    // if (config.meshs) config.meshs = this.meshs;  // 内存溢出，放弃使用
     let cubeTexture;
     if (envmapUrl.length > 0) cubeTexture = new THREE.CubeTextureLoader().load(envmapUrl);
     this.glbLayer.addGltfModel(url, key, null, (model, animation) => {
@@ -87,6 +87,10 @@ class LoadModels {
       currMesh.material.opacity = opacity || 1.0;
       currMesh.material.transparent = transparent || false;
       currMesh.renderOrder = renderOrder || 0;
+      // 手动加个Uuid
+      if (!currMesh.uuid) {
+        currMesh.uuid = this.createUuid();
+      }
       if (castShadow) currMesh.castShadow = castShadow;
       if (receiveShadow) currMesh.receiveShadow = receiveShadow;
       currMesh.material.depthWrite = depthWrite || true;
@@ -208,6 +212,13 @@ class LoadModels {
         return this.recursionModel(item, progress, isShow);
       });
     }
+  }
+
+  createUuid() {
+    const S4 = () => {
+      return ((1 + Math.random()) * 0x10000 || 0).toString(16).substring(1);
+    };
+    return `${S4() + S4()}-${S4()}-${S4()}-${S4()}-${S4()}${S4()}${S4()}`;
   }
 
   clearGroup(group) {

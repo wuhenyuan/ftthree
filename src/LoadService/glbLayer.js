@@ -2,30 +2,46 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-09 17:35:19
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-01 16:51:00
+ * @LastEditTime: 2022-09-21 17:01:13
  * @FilePath: \ftthree\src\LoadService\glbLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
-// import * as THREE from 'three';
+import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
+// eslint-disable-next-line import/extensions
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { LoadingManager } from 'three';
+import GLTFInstancingExtension from './EXT_mesh_gpu_instancing';
 
 /**
  * @description glb模型图层
  */
 class GlbLayer {
-  constructor() {
+  constructor(renderer) {
+    this.renderer = renderer;
     this.initLoader();
   }
 
   initLoader() {
     const workerUrl = `./draco/`;
-    this.gltfLoader = new GLTFLoader();
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath(workerUrl);
-    dracoLoader.setDecoderConfig({ type: 'js' });
-    dracoLoader.preload();
-    this.gltfLoader.setDRACOLoader(dracoLoader);
+    const basisUrl = `./basis/`;
+    const MANAGER = new LoadingManager();
+    const DRACO_LOADER = new DRACOLoader(MANAGER).setDecoderPath(workerUrl);
+    const KTX2_LOADER = new KTX2Loader(MANAGER).setTranscoderPath(basisUrl);
+    this.gltfLoader = new GLTFLoader(MANAGER)
+      .setCrossOrigin('anonymous')
+      .setDRACOLoader(DRACO_LOADER)
+      .setKTX2Loader(KTX2_LOADER.detectSupport(this.renderer))
+      .setMeshoptDecoder(MeshoptDecoder);
+    this.gltfLoader.register(parser => new GLTFInstancingExtension(parser));
+
+    // this.gltfLoader = new GLTFLoader();
+    // const dracoLoader = new DRACOLoader();
+    // dracoLoader.setDecoderPath(workerUrl);
+    // dracoLoader.setDecoderConfig({ type: 'js' });
+    // dracoLoader.preload();
+    // this.gltfLoader.setDRACOLoader(dracoLoader);
   }
 
   /**

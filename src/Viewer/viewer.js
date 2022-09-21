@@ -81,8 +81,9 @@ class Viewer {
       alpha: true
     });
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
-    const backColor = opts.backColor ? opts.backColor : '#000000';
-    this.renderer.setClearColor(new THREE.Color(backColor));
+    // this.renderer.physicallyCorrectLights = true;
+    // this.renderer.sortObjects = true;
+    this.renderer.setClearColor(new THREE.Color(opts.backColor || '#000000'));
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     this.renderer.toneMappingExposure = 1;
@@ -204,6 +205,7 @@ class Viewer {
       this.cameraControl.update();
       TWEEN.update();
       this.animationManager.excute();
+      this.renderer.render(this.scene, this.camera);
       if (!this.composer.composerEnabled) {
         this.renderer.render(this.scene, this.camera);
       } else {
