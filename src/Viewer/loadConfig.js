@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
  * @LastEditors: xjh
- * @LastEditTime: 2022-09-20 16:17:17
+ * @LastEditTime: 2022-09-21 11:06:44
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -72,6 +72,8 @@ export default class LoadConfig {
           return model;
         });
       });
+    } else {
+      this.option.indexdDBCallback();
     }
   }
 
