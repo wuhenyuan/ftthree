@@ -106,7 +106,7 @@ glb 模型图层
         skySphereBox.name = 'skybox';
         viewer.scene.add(skySphereBox);
       });
-      const glbLayer = new ftthree.GlbLayer();
+      const glbLayer = new ftthree.GlbLayer(viewer.renderer);
       glbLayer.addGltfModel(
         'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
         'zhongzhuanzhan',

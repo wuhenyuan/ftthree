@@ -105,7 +105,7 @@ css3d 窗口渲染
         -0.00008404301840137505,
         82.96371798829206
       );
-      const glbLayer = new ftthree.GlbLayer();
+      const glbLayer = new ftthree.GlbLayer(viewer.renderer);
       glbLayer.addGltfModel(
         'http://10.0.3.10/ftthree/model/zhongguo.glb',
         'zhongguo',

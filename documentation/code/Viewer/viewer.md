@@ -276,7 +276,7 @@ viewer.renderer.setClearAlpha(0.8);
 
       viewer.cameraControl.controls.target.set(0, 100, 0);
 
-      const glbLayer = new ftthree.GlbLayer();
+      const glbLayer = new ftthree.GlbLayer(viewer.renderer);
       glbLayer.addGltfModel(
         'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
         'zhongzhuanzhan',

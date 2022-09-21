@@ -206,7 +206,7 @@ title: walkman
 
       // 加载模型图层
       let list = [];
-      const glbLayer = new ftthree.GlbLayer();
+      const glbLayer = new ftthree.GlbLayer(viewer.renderer);
       const walkMan = new ftthree.WalkMan({
         viewer,
         updateValue: 0.04,

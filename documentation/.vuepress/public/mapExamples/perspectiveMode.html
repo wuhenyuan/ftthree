@@ -58,7 +58,7 @@
     });
 
     const list = []; //需要切换的模型数组
-    const glbLayer = new ftthree.GlbLayer();
+    const glbLayer = new ftthree.GlbLayer(viewer.renderer);
     glbLayer.addGltfModel(
       'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
       'zhongzhuanzhan',

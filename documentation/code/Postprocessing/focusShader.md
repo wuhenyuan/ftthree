@@ -102,7 +102,7 @@
       viewer.scene.add(spotLight);
 
       // 加载测试模型
-      const glbLayer = new ftthree.GlbLayer();
+      const glbLayer = new ftthree.GlbLayer(viewer.renderer);
       glbLayer.addGltfModel(
         'http://10.0.3.10/shanxi_nanfeihong_demo/glb/peilou.glb',
         'model',
