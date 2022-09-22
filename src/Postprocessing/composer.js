@@ -2,12 +2,12 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-15 11:23:06
+ * @LastEditTime: 2022-09-22 16:21:14
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import * as THREE from 'three';
+import { PlaneGeometry, Vector2, RGBEFormat, WebGLMultisampleRenderTarget } from 'three';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
@@ -64,7 +64,10 @@ class Composer {
   enableComposer(enable) {
     this.composerEnabled = enable;
     if (enable && !this.composer) {
-      this.composer = new EffectComposer(this.renderer);
+      const parameters = { format: RGBEFormat };
+      const size = this.renderer.getDrawingBufferSize(new Vector2());
+      this.renderTarget = new WebGLMultisampleRenderTarget(size.width, size.height, parameters);
+      this.composer = new EffectComposer(this.renderer, this.renderTarget);
       this.renderPass = new RenderPass(this.scene, this.camera);
       this.composer.addPass(this.renderPass);
     }
@@ -101,7 +104,7 @@ class Composer {
         this.camera,
         false,
         true,
-        new THREE.Vector2(1 / this.canvas.clientWidth, 1 / this.canvas.clientHeight)
+        new Vector2(1 / this.canvas.clientWidth, 1 / this.canvas.clientHeight)
       );
       pass.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
       pass.params.output = 0;
@@ -129,7 +132,7 @@ class Composer {
   enableOutlinePass(enable) {
     if (enable && !this.outlinePass && this.composer) {
       const pass = new OutlinePass(
-        new THREE.Vector2(this.canvas.clientWidth, this.canvas.clientHeight),
+        new Vector2(this.canvas.clientWidth, this.canvas.clientHeight),
         this.scene,
         this.camera
       );
@@ -153,7 +156,7 @@ class Composer {
    */
   enableSsrPass(enable) {
     if (enable && !this.ssrPass && this.composer) {
-      const geometry = new THREE.PlaneGeometry(6000, 6000);
+      const geometry = new PlaneGeometry(6000, 6000);
       this.groundReflector = new ReflectorForSSRPass(geometry, {
         clipBias: 0.0003,
         textureWidth: this.canvas.clientWidth,
@@ -197,11 +200,15 @@ class Composer {
    */
   enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold }) {
     if (unrealBloomEnabled && !this.unrealBloomPass && this.composer) {
-      const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this.sceneObj, {
-        bloomRadius,
-        bloomStrength,
-        bloomThreshold
-      });
+      const { bloomComposer, bloomPass, shaderPass } = createBloomPass(
+        this.sceneObj,
+        {
+          bloomRadius,
+          bloomStrength,
+          bloomThreshold
+        },
+        this.renderTarget
+      );
       this.composer.addPass(shaderPass);
       bloomComposer.addPass(this.renderPass);
       bloomComposer.addPass(bloomPass);

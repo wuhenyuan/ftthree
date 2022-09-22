@@ -11,14 +11,18 @@ title: glbLayer
 **Kind**: global class
 
 - [GlbLayer](#GlbLayer)
-  - [new GlbLayer()](#new_GlbLayer_new)
+  - [new GlbLayer(renderer)](#new_GlbLayer_new)
   - [.addGltfModel(url, key, config, callback)](#GlbLayer+addGltfModel)
 
 <a name="new_GlbLayer_new"></a>
 
-### new GlbLayer()
+### new GlbLayer(renderer)
 
 glb 模型图层
+
+| Param    | Type                          | Description |
+| -------- | ----------------------------- | ----------- |
+| renderer | <code>ftthree.renderer</code> | 渲染器      |
 
 <a name="GlbLayer+addGltfModel"></a>
 

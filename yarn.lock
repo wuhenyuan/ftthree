@@ -11304,7 +11304,7 @@ three.meshline@^1.4.0:
 
 three@^0.132.0:
   version "0.132.2"
-  resolved "http://10.0.3.242:4837/three/-/three-0.132.2.tgz"
+  resolved "https://registry.yarnpkg.com/three/-/three-0.132.2.tgz#95eb1856147237c03e887cbbe56f964b6fb40b5e"
   integrity sha512-0wcR7LxxkXMn6Gi58gEs3QvY8WpTVXA31L2VOvpjm4ZPYFRHCZC13UqynheFoS5OXDYgtBneN0dhbaNBE8iLhQ==
 
 through2@^2.0.0:

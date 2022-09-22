@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-09 17:35:19
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-21 17:01:13
+ * @LastEditTime: 2022-09-22 11:19:35
  * @FilePath: \ftthree\src\LoadService\glbLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -16,6 +16,7 @@ import GLTFInstancingExtension from './EXT_mesh_gpu_instancing';
 
 /**
  * @description glb模型图层
+ * @param {ftthree.renderer} renderer - 渲染器
  */
 class GlbLayer {
   constructor(renderer) {
@@ -37,6 +38,7 @@ class GlbLayer {
     this.gltfLoader.register(parser => new GLTFInstancingExtension(parser));
 
     // this.gltfLoader = new GLTFLoader();
+    // this.gltfLoader.register(parser => new GLTFInstancingExtension(parser));
     // const dracoLoader = new DRACOLoader();
     // dracoLoader.setDecoderPath(workerUrl);
     // dracoLoader.setDecoderConfig({ type: 'js' });

@@ -161,4 +161,9 @@ export const pagesComponents = {
   "v-b4eca666": defineAsyncComponent(() => import(/* webpackChunkName: "v-b4eca666" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
+  // path: /newCode/Entity/PolyExtruded/__index__.html
+  "v-5e7af38c": defineAsyncComponent(() => import(/* webpackChunkName: "v-5e7af38c" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/__index__.html.vue")),
+}
+// path: /newCode/Entity/PolyExtruded/gridHeatmap.html
+  "v-9afc69f4": defineAsyncComponent(() => import(/* webpackChunkName: "v-9afc69f4" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/newCode/Entity/PolyExtruded/gridHeatmap.html.vue")),
 }

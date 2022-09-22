@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-21 16:39:28
+ * @LastEditTime: 2022-09-22 16:55:26
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -43,6 +43,12 @@ glbLayer.addGltfModel(
   null,
   model => {
     viewer.scene.add(model);
+    model.traverse(node => {
+      if (node.isMesh) {
+        // eslint-disable-next-line no-param-reassign
+        node.material.depthWrite = !node.material.transparent;
+      }
+    });
     console.log(model);
   }
 );

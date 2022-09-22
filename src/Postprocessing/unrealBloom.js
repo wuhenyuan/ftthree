@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-06-10 11:50:24
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-01 17:08:51
+ * @LastEditTime: 2022-09-22 16:20:31
  */
 import * as THREE from 'three';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
@@ -126,11 +126,12 @@ function restoreMaterial(materials) {
 /**
  * @description 创建后处理辉光通道
  * @param sceneObj
+ * @param renderTarget
  * @param options
  */
-function createBloomPass(sceneObj, options) {
+function createBloomPass(sceneObj, options, renderTarget) {
   const { renderer, canvas } = sceneObj;
-  const bloomComposer = new EffectComposer(renderer);
+  const bloomComposer = new EffectComposer(renderer, renderTarget);
   bloomComposer.renderToScreen = false; // 不渲染到屏幕上
   const bloomPass = createUnrealBloomPass(canvas, options);
   // bloomComposer.addPass(bloomPass);

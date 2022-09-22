@@ -1,4 +1,18 @@
-import * as THREE from 'three';
+import {
+  Scene,
+  PerspectiveCamera,
+  Clock,
+  WebGLRenderer,
+  Color,
+  sRGBEncoding,
+  TextureLoader,
+  RepeatWrapping,
+  AmbientLight,
+  Group,
+  Sprite,
+  Mesh,
+  Object3D
+} from 'three';
 
 import TWEEN from '@tweenjs/tween.js';
 import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
@@ -50,13 +64,13 @@ class Viewer {
      * @description 场景
      * @type {ftthree.Scene}
      */
-    this.scene = new THREE.Scene();
+    this.scene = new Scene();
 
     /**
      * @description 透视相机
      * @type {ftthree.PerspectiveCamera}
      */
-    this.camera = new THREE.PerspectiveCamera(
+    this.camera = new PerspectiveCamera(
       45,
       1 * (this.canvas.clientWidth / this.canvas.clientHeight),
       5,
@@ -65,7 +79,7 @@ class Viewer {
 
     this.scene.add(this.camera);
 
-    this.clock = new THREE.Clock();
+    this.clock = new Clock();
     /**
      * @description 相机控制器
      * @type {FTCameraControl}
@@ -76,16 +90,16 @@ class Viewer {
      * @description 渲染器
      * @type {ftthree.WebGLRenderer}
      */
-    this.renderer = new THREE.WebGLRenderer({
+    this.renderer = new WebGLRenderer({
       antialias: true,
       alpha: true
     });
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     // this.renderer.physicallyCorrectLights = true;
     // this.renderer.sortObjects = true;
-    this.renderer.setClearColor(new THREE.Color(opts.backColor || '#000000'));
+    this.renderer.setClearColor(new Color(opts.backColor || '#000000'));
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.outputEncoding = THREE.sRGBEncoding;
+    this.renderer.outputEncoding = sRGBEncoding;
     this.renderer.toneMappingExposure = 1;
     this.canvas.appendChild(this.renderer.domElement);
 
@@ -107,25 +121,20 @@ class Viewer {
         position: 'bottom-left',
         width: 0.288 * 0.3,
         height: 0.128 * 0.3,
-        background: new THREE.Color(0.7, 0.5, 0.5),
+        background: new Color(0.7, 0.5, 0.5),
         eye: [0, 0, 120],
         up: [0, 1, 0]
       }
     ];
-    this.logoScene = new THREE.Scene();
-    const logoTexture = new THREE.TextureLoader().load(logoPng);
-    logoTexture.wrapS = THREE.RepeatWrapping;
-    logoTexture.wrapT = THREE.RepeatWrapping;
+    this.logoScene = new Scene();
+    const logoTexture = new TextureLoader().load(logoPng);
+    logoTexture.wrapS = RepeatWrapping;
+    logoTexture.wrapT = RepeatWrapping;
     logoTexture.anisotropy = 64;
     logoTexture.repeat.set(1, 1);
     logoTexture.needsUpdate = true;
     this.logoScene.background = logoTexture;
-    this.logoCamera = new THREE.PerspectiveCamera(
-      45,
-      window.innerWidth / window.innerHeight,
-      1,
-      10000
-    );
+    this.logoCamera = new PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 10000);
     this.logoCamera.position.fromArray([0, 0, 120]);
     this.logoCamera.up.fromArray([0, 1, 0]);
 
@@ -192,9 +201,9 @@ class Viewer {
 
       /**
        * @description 基础灯光
-       * @type {THREE.AmbientLight}
+       * @type {ftthree.AmbientLight}
        */
-      this.ambientLight = new THREE.AmbientLight(0xffffff); // soft white light
+      this.ambientLight = new AmbientLight(0xffffff); // soft white light
       this.ambientLight.intensity = 1;
       this.scene.add(this.ambientLight);
     }
@@ -203,8 +212,6 @@ class Viewer {
     });
     const sceneRender = () => {
       this.cameraControl.update();
-      TWEEN.update();
-      this.animationManager.excute();
       this.renderer.render(this.scene, this.camera);
       if (!this.composer.composerEnabled) {
         this.renderer.render(this.scene, this.camera);
@@ -214,6 +221,8 @@ class Viewer {
         this.renderer.clearDepth();
       }
       this.css3dRenderer.render(this.scene, this.camera);
+      this.animationManager.excute();
+      TWEEN.update();
     };
     const render = () => {
       if (opts.attribution === true) {
@@ -232,9 +241,9 @@ class Viewer {
     };
     const animate = () => {
       render();
-      this.animationId = window.requestAnimationFrame(animate);
+      // this.animationId = window.requestAnimationFrame(animate);
     };
-    animate();
+    this.renderer.setAnimationLoop(animate); // window resize
     if (opts.renderCallBack instanceof Function) this.opts.renderCallBack();
   }
 
@@ -244,7 +253,7 @@ class Viewer {
    * @param {string} name - 图层名称
    */
   addEntityLayer(entitys, name) {
-    const group = new THREE.Group();
+    const group = new Group();
     group.name = name;
     if (entitys.length > 0) {
       for (let i = 0; i < entitys.length; i++) {
@@ -381,10 +390,10 @@ class Viewer {
   }
 
   disposeMesh(mesh) {
-    if (mesh instanceof THREE.Mesh || mesh instanceof THREE.Sprite) {
+    if (mesh instanceof Mesh || mesh instanceof Sprite) {
       mesh.geometry.dispose();
       mesh.material.dispose();
-    } else if (mesh instanceof THREE.Group || mesh instanceof THREE.Object3D) {
+    } else if (mesh instanceof Group || mesh instanceof Object3D) {
       mesh.children.forEach(item => {
         this.disposeMesh(item);
       });

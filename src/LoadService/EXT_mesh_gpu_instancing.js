@@ -1,4 +1,4 @@
-import {InstancedMesh, Object3D} from 'three';
+import { InstancedMesh, Object3D } from 'three';
 
 /**
  * GPU Instancing Extension
@@ -6,7 +6,7 @@ import {InstancedMesh, Object3D} from 'three';
  * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Vendor/EXT_mesh_gpu_instancing
  *
  */
-export default class GLTFMeshGpuInstancingExtension {
+export default class GLTFInstancingExtension {
   constructor(parser) {
     this.name = 'EXT_mesh_gpu_instancing';
     this.parser = parser;
@@ -16,8 +16,7 @@ export default class GLTFMeshGpuInstancingExtension {
     const json = this.parser.json;
     const nodeDef = json.nodes[nodeIndex];
 
-    if (!nodeDef.extensions || !nodeDef.extensions[this.name] ||
-      nodeDef.mesh === undefined) {
+    if (!nodeDef.extensions || !nodeDef.extensions[this.name] || nodeDef.mesh === undefined) {
       return null;
     }
 
@@ -29,10 +28,12 @@ export default class GLTFMeshGpuInstancingExtension {
     const pending = [];
     const attributes = {};
     for (const key in attributesDef) {
-      pending.push(this.parser.getDependency('accessor', attributesDef[key]).then(accessor => {
-        attributes[key] = accessor;
-        return attributes[key];
-      }));
+      pending.push(
+        this.parser.getDependency('accessor', attributesDef[key]).then(accessor => {
+          attributes[key] = accessor;
+          return attributes[key];
+        })
+      );
     }
 
     if (pending.length < 1) {
@@ -70,9 +71,11 @@ export default class GLTFMeshGpuInstancingExtension {
 
         // We store other attributes to mesh.geometry so far.
         for (const attributeName in attributes) {
-          if (attributeName !== 'TRANSLATION' &&
+          if (
+            attributeName !== 'TRANSLATION' &&
             attributeName !== 'ROTATION' &&
-            attributeName !== 'SCALE') {
+            attributeName !== 'SCALE'
+          ) {
             mesh.geometry.setAttribute(attributeName, attributes[attributeName]);
           }
         }
