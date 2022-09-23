@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-22 16:21:14
+ * @LastEditTime: 2022-09-23 11:41:17
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -19,8 +19,9 @@ import { SSRPass } from 'three/examples/jsm/postprocessing/SSRPass';
 import { ReflectorForSSRPass } from 'three/examples/jsm/objects/ReflectorForSSRPass';
 import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
 import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass';
-import { FocusShader } from 'three/examples/jsm/shaders/FocusShader';
+// import { FocusShader } from 'three/examples/jsm/shaders/FocusShader';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
+import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass';
 import { createBloomPass } from './unrealBloom';
 // import CircleSweepPass from './circleSweepPass';
 
@@ -48,6 +49,9 @@ import { createBloomPass } from './unrealBloom';
  * @param {number} opts.sweepOutRadius - 光圈外圈半径
  * @param {number} opts.fillType - 填充类型 pure 0 linear 1
  * @param {number} opts.fillColor - 光圈填充颜色
+ * @param {number} dofFocus -  焦距，调整远近，对焦时才会清晰
+ * @param {number} dofAperture -  孔径，类似相机孔径调节
+ * @param {number} dofMaxblur -  最大模糊程度
  */
 class Composer {
   constructor(sceneObj, opts) {
@@ -267,13 +271,24 @@ class Composer {
 
   /**
    * @description 是否开启景深模糊，突出中心主要目标的视觉效果，目标中心清晰，周边模糊。
-   * @param {boolean} enable -是否开启
+   * @param  {boolean} enable - 是否开启
+   * @param {object} dofOpts -  景深后处理参数配置
+   * @param {number} dofOpts.focus -  焦距，调整远近，对焦时才会清晰
+   * @param {number} dofOpts.aperture -  孔径，类似相机孔径调节
+   * @param {number} dofOpts.maxblur -  最大模糊程度
    */
-  enableFocusPass(enable) {
+  enableFocusPass(enable, dofOpts) {
     if (enable && !this.focusPass && this.composer) {
-      const pass = new ShaderPass(FocusShader);
-      pass.uniforms.screenWidth.value = this.canvas.clientWidth * window.devicePixelRatio;
-      pass.uniforms.screenHeight.value = this.canvas.clientHeight * window.devicePixelRatio;
+      let dof = {
+        focus: 100.0,
+        aperture: 0.025,
+        maxblur: 0.01,
+        width: this.canvas.clientWidth,
+        height: this.canvas.clientHeight
+      };
+      dof = Object.assign(dof, dofOpts);
+      const pass = new BokehPass(this.scene, this.camera, dof);
+      pass.needsSwap = true;
       this.composer.addPass(pass);
       this.focusPass = pass;
     }
@@ -358,6 +373,9 @@ class Composer {
    * @param {number} opts.sweepOutRadius - 光圈外圈半径
    * @param {number} opts.fillType - 填充类型 pure 0 linear 1
    * @param {number} opts.fillColor - 光圈填充颜色
+   * @param {number} dofFocus -  焦距，调整远近，对焦时才会清晰
+   * @param {number} dofAperture -  孔径，类似相机孔径调节
+   * @param {number} dofMaxblur -  最大模糊程度
    */
   setPostProcessing(opts) {
     const {
@@ -375,13 +393,10 @@ class Composer {
       gammaEnabled,
       enabled,
       smaaEnabled,
-      bloomThreshold
-      // circleSweepEnabled,
-      // sweepCenter,
-      // sweepInRadius,
-      // sweepOutRadius,
-      // fillType,
-      // fillColor
+      bloomThreshold,
+      dofFocus,
+      dofAperture,
+      dofMaxblur
     } = opts;
     this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
@@ -392,21 +407,17 @@ class Composer {
     this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold });
     this.enableSmaaPass(smaaEnabled);
     this.enableSsrPass(ssrEnabled);
-    this.enableFocusPass(dofEnabled);
+    this.enableFocusPass(dofEnabled, {
+      focus: dofFocus || 100.0,
+      aperture: dofAperture || 0.025,
+      maxblur: dofMaxblur || 0.01
+    });
     if (ssrEnabled) {
       this.ssrPass.thickness = ssrThickness;
       this.ssrPass.maxDistance = ssrDistance;
       this.groundReflector.maxDistance = ssrDistance;
     }
     this.enableGammaCorrect(gammaEnabled);
-    // this.enableCircleSWeepPass({
-    //   circleSweepEnabled,
-    //   sweepCenter,
-    //   sweepInRadius,
-    //   sweepOutRadius,
-    //   fillType,
-    //   fillColor
-    // });
   }
 }
 

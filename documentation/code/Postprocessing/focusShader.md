@@ -1,12 +1,16 @@
-### composer.enableFocusPass(enable)
+### composer.enableFocusPass(enable, dofOpts)
 
 是否开启景深模糊，突出中心主要目标的视觉效果，目标中心清晰，周边模糊。
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param  | Type                 | Description |
-| ------ | -------------------- | ----------- |
-| enable | <code>boolean</code> | 是否开启    |
+| Param            | Type                 | Description                    |
+| ---------------- | -------------------- | ------------------------------ |
+| enable           | <code>boolean</code> | 是否开启                       |
+| dofOpts          | <code>object</code>  | 景深后处理参数配置             |
+| dofOpts.focus    | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
+| dofOpts.aperture | <code>number</code>  | 孔径，类似相机孔径调节         |
+| dofOpts.maxblur  | <code>number</code>  | 最大模糊程度                   |
 
 ## **运行示例**
 
@@ -78,7 +82,10 @@
           ssrDistance: 0,
           ssrThickness: 0,
           ssrEnabled: false, // 是否开启环境反射
-          gammaEnabled: false
+          gammaEnabled: false,
+          dofFocus: 50.0,
+          dofAperture: 0.025,
+          dofMaxblur: 0.01
         }
       });
       window.viewer = viewer;
@@ -104,7 +111,7 @@
       // 加载测试模型
       const glbLayer = new ftthree.GlbLayer(viewer.renderer);
       glbLayer.addGltfModel(
-        'http://10.0.3.10/shanxi_nanfeihong_demo/glb/peilou.glb',
+        'http://10.0.3.10/ftthree/model/peilou.glb',
         'model',
         null,
         (model, animation) => {
@@ -115,12 +122,11 @@
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
         1000,
         'http://10.0.3.10/ftthree/skybox/night.jpg',
-        0,
-        Math.PI,
         '#ffffff'
-      );
-      skySphereBox.name = 'skybox';
-      viewer.scene.add(skySphereBox);
+      ).then(skySphereBox => {
+        skySphereBox.name = 'skybox';
+        viewer.scene.add(skySphereBox);
+      });
 
       const focusPass = viewer.composer.focusPass;
       const gui = new dat.GUI();

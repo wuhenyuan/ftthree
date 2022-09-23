@@ -118,14 +118,13 @@ title: tile3dLayer
       viewer.scene.add(directionalLight);
 
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
-        1000000,
+        1000,
         'http://10.0.3.10/ftthree/skybox/night.jpg',
-        0,
-        Math.PI,
         '#ffffff'
-      );
-      skySphereBox.name = 'skybox';
-      viewer.scene.add(skySphereBox);
+      ).then(skySphereBox => {
+        skySphereBox.name = 'skybox';
+        viewer.scene.add(skySphereBox);
+      });
 
       // 测试平面
       const planeGeometry = new ftthree.PlaneGeometry(100000, 100000);

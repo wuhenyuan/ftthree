@@ -51,7 +51,7 @@ class Viewer {
      * @description 版本号
      * @type {REVISION}
      */
-    this.REVISION = `0.0.1-alpha.0`;
+    this.REVISION = `0.0.2-alpha.0`;
     this.buildTime = date.toLocaleString();
 
     /**
