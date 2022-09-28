@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-23 17:25:04
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 21:34:57
+ * @LastEditTime: 2022-09-28 11:58:29
  * @FilePath: \ftthree\src\Entity\Polygon\water.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -49,14 +49,14 @@ class Ocean {
       // geometry
     } = opts;
 
-    const t = new THREE.TextureLoader().load(baseMap);
-    t.wrapS = THREE.RepeatWrapping;
-    t.wrapT = THREE.RepeatWrapping;
-    const geometry = new THREE.PlaneGeometry(0.01, 0.01);
-    this.mesh = new Water(geometry, {
+    this.t = new THREE.TextureLoader().load(baseMap);
+    this.t.wrapS = THREE.RepeatWrapping;
+    this.t.wrapT = THREE.RepeatWrapping;
+    this.geometry = new THREE.PlaneGeometry(0.01, 0.01);
+    this.mesh = new Water(this.geometry, {
       textureWidth: texture || 1024,
       textureHeight: texture || 1024,
-      waterNormals: t,
+      waterNormals: this.t,
       sunDirection: new THREE.Vector3(),
       sunColor: sunColor || 0xfffbf5,
       waterColor: waterColor || 0x2294ff,
@@ -81,9 +81,15 @@ class Ocean {
     }
   }
 
+  /**
+   * @description 海洋对象释放
+   */
   remove() {
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
     this.viewer.scene.remove(this.mesh);
+    this.geometry.dispose();
+    this.material.dispose();
+    this.t.dispose();
   }
 
   createUuid() {

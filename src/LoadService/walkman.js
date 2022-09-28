@@ -2,12 +2,24 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-11 09:49:38
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-12 10:32:42
+ * @LastEditTime: 2022-09-28 15:53:36
  * @FilePath: \ftthree\src\LoadService\walkman.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
  */
-import * as THREE from 'three';
+import {
+  Group,
+  AnimationMixer,
+  RGBAFormat,
+  Color,
+  BoxGeometry,
+  MeshBasicMaterial,
+  Mesh,
+  Vector3,
+  Quaternion,
+  Matrix4,
+  Euler
+} from 'three';
 import GlbLayer from './glbLayer';
 
 class WalkMan {
@@ -35,14 +47,14 @@ class WalkMan {
   addWalkMan({ url, scale, paths, callback }) {
     const { scene } = this.viewer;
     this.removeWalkMan();
-    const manGroup = new THREE.Group();
+    const manGroup = new Group();
     manGroup.name = this.name;
     const mixerList = [];
 
-    const glbLayer = new GlbLayer();
+    const glbLayer = new GlbLayer(this.viewer.renderer);
     paths.forEach((info, index) => {
       glbLayer.addGltfModel(url, this.name, null, (model, animation) => {
-        const mixer = new THREE.AnimationMixer(model);
+        const mixer = new AnimationMixer(model);
         mixer.clipAction(animation[0]).play();
         const thisModel = model.children[0];
         thisModel.scale.set(...scale);
@@ -50,30 +62,30 @@ class WalkMan {
         thisModel.rotation.set(Math.PI / 2, 0, Math.PI);
         // thisModel.rotateX(Math.PI / 2);
         thisModel.traverse(child => {
-          if (child instanceof THREE.Mesh) {
+          if (child.isMesh) {
             const curmesh = child;
             curmesh.renderOrder = 100;
-            curmesh.material.format = THREE.RGBAFormat;
+            curmesh.material.format = RGBAFormat;
             curmesh.material.transparent = true;
-            curmesh.material.color = new THREE.Color(0xffffff);
+            curmesh.material.color = new Color(0xffffff);
             curmesh.material.map = null;
             curmesh.material.opacity = 0.5;
           }
         });
         // 用于射线求交到物体
         const boxheight = 20;
-        const geometry = new THREE.BoxGeometry(7.5, boxheight, 7.5);
-        const material = new THREE.MeshBasicMaterial({
+        const geometry = new BoxGeometry(7.5, boxheight, 7.5);
+        const material = new MeshBasicMaterial({
           color: 0xffffff,
           transparent: true,
           opacity: 0
         });
-        const manbasic = new THREE.Mesh(geometry, material);
+        const manbasic = new Mesh(geometry, material);
         manbasic.userheight = boxheight;
         manbasic.visible = false;
         const curmodel = model;
         manbasic.man = curmodel;
-        const roq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0);
+        const roq = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0);
         curmodel.quaternion.multiply(roq);
         curmodel.path = info.path;
         manbasic.path = info.path;
@@ -108,7 +120,7 @@ class WalkMan {
     const group = this.viewer.scene.getObjectByName(this.name);
     if (group) {
       group.traverse(child => {
-        if (child instanceof THREE.Mesh) {
+        if (child.isMesh) {
           // 清除定时器
           clearInterval(child.intervalId);
         }
@@ -133,15 +145,11 @@ class WalkMan {
   moveman(curpoint, man, turnTime, height, interval) {
     let curP = curpoint;
     const tween = (startPoint, endPoint) => {
-      const mtx = new THREE.Matrix4();
-      mtx.lookAt(
-        new THREE.Vector3(...startPoint),
-        new THREE.Vector3(...endPoint),
-        new THREE.Vector3(0, 1, 0)
-      );
-      mtx.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, 0, 0)));
+      const mtx = new Matrix4();
+      mtx.lookAt(new Vector3(...startPoint), new Vector3(...endPoint), new Vector3(0, 1, 0));
+      mtx.multiply(new Matrix4().makeRotationFromEuler(new Euler(0, 0, 0)));
       // 计算出需要进行旋转的四元数值
-      const toRot = new THREE.Quaternion().setFromRotationMatrix(mtx);
+      const toRot = new Quaternion().setFromRotationMatrix(mtx);
       this.viewer.createTween({
         startObject: { y: 0 },
         endObject: { y: 1 },
@@ -181,7 +189,7 @@ class WalkMan {
       const curpoint = 0;
       const man = manmesh[index];
       let height = 0;
-      if (man instanceof THREE.Mesh) {
+      if (man.isMesh) {
         height = man.userheight / 2;
       }
       if (man.path) {

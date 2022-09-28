@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2021-11-08 15:18:27
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-21 17:37:51
+ * @LastEditTime: 2022-09-23 15:43:50
  * @FilePath: \ftthree\src\Viewer\hdr.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -49,6 +49,7 @@ class EnvironmentHDR {
 
             const envMap = pmremGenerator.fromEquirectangular(texture).texture;
             resolve({ envMap });
+            texture.dispose();
             pmremGenerator.dispose();
             //  threescene.environment = envMap;
             callback(envMap);
@@ -85,6 +86,7 @@ class EnvironmentHDR {
           texture.encoding = sRGBEncoding;
           const rgbmCubeRenderMap = pmremGenerator.fromCubemap(rgbmCubeMap).texture;
           resolve({ rgbmCubeRenderMap });
+          texture.dispose();
           pmremGenerator.dispose();
           callback(rgbmCubeRenderMap);
         },

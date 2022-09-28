@@ -51,7 +51,7 @@ class Viewer {
      * @description 版本号
      * @type {REVISION}
      */
-    this.REVISION = `0.0.2-alpha.0`;
+    this.REVISION = `1.0.2-alpha.0`;
     this.buildTime = date.toLocaleString();
 
     /**
@@ -146,7 +146,7 @@ class Viewer {
     };
 
     const defaultParams = {
-      enabled: false, // 是否开启后处理
+      enabled: true, // 是否开启后处理
       outlineEnabled: false, // 是否开启外轮廓高亮
       bloomRadius: 3, // 泛光半径
       bloomStrength: 0, // 泛光强度
@@ -185,7 +185,7 @@ class Viewer {
     this.css3dRenderer.domElement.style.top = 0;
     this.css3dRenderer.domElement.style.pointerEvents = 'none';
     this.canvas.parentElement.appendChild(this.css3dRenderer.domElement);
-    this.css3dRenderer.render(this.scene, this.camera);
+    // this.css3dRenderer.render(this.scene, this.camera);
     this.css3dRenderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
 
     if (opts.config) {
@@ -207,19 +207,28 @@ class Viewer {
       this.ambientLight.intensity = 1;
       this.scene.add(this.ambientLight);
     }
+
+    // this.frame = new NodeFrame(1);
+    // const clock = new Clock();
+
     window.addEventListener('resize', () => {
       this.resize();
     });
     const sceneRender = () => {
       this.cameraControl.update();
       this.renderer.render(this.scene, this.camera);
-      if (!this.composer.composerEnabled) {
-        this.renderer.render(this.scene, this.camera);
-      } else {
-        if (this.composer.unrealBloomPass) this.readyToBloom();
-        this.composer.composer.render();
-        this.renderer.clearDepth();
-      }
+      // if (!this.composer.composerEnabled) {
+      //   this.renderer.render(this.scene, this.camera);
+      // } else {
+      //   if (this.composer.unrealBloomPass) this.readyToBloom();
+      //   this.composer.composer.render();
+      //   this.renderer.clearDepth();
+      // }
+      // const delta = clock.getDelta();
+      // this.frame.update(delta).updateNode(this.composer.nodepass.material);
+      if (this.composer.unrealBloomPass) this.readyToBloom();
+      this.composer.composer.render();
+      // this.renderer.clearDepth();
       this.css3dRenderer.render(this.scene, this.camera);
       this.animationManager.excute();
       TWEEN.update();
@@ -368,8 +377,7 @@ class Viewer {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     if (this.composer.unrealBloomPass && this.composer.unrealBloomPass.enabled)
       this.composer.bloomComposer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
-    if (this.composer.composerEnabled)
-      this.composer.composer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+    this.composer.composer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     if (this.composer.groundReflector) {
       this.composer.groundReflector
         .getRenderTarget()
@@ -380,7 +388,6 @@ class Viewer {
       );
     }
     this.css3dRenderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
-    this.css3dRenderer.render(this.scene, this.camera);
   }
 
   readyToBloom() {

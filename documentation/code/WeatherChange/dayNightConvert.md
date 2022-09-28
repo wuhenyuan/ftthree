@@ -53,14 +53,6 @@ title: dayNightConvert
 ::: details 代码示例
 
 ```html
-<!--
- * @Author: wenrongz 2920356983@qq.com
- * @Date: 2022-05-06 10:55:43
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-29 11:08:36
- * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
--->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -107,7 +99,8 @@ title: dayNightConvert
             switchTimeMode: true,
             modelPath: `${basisPath}/glb/library.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/library.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/library.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/library.jpg`,
+            isFlip: false
           },
           {
             switchTimeMode: true,
@@ -115,7 +108,8 @@ title: dayNightConvert
             name: 'stadium',
             modelPath: `${basisPath}/glb/stadium.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/stadium.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/stadium.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/stadium.jpg`,
+            isFlip: false
           },
           {
             switchTimeMode: true,
@@ -123,7 +117,8 @@ title: dayNightConvert
             name: 'dining',
             modelPath: `${basisPath}/glb/dining.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/dining.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/dining.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/dining.jpg`,
+            isFlip: false
           },
           {
             switchTimeMode: true,
@@ -131,7 +126,8 @@ title: dayNightConvert
             name: 'fence',
             modelPath: `${basisPath}/glb/fence.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/fence.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/fence.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/fence.jpg`,
+            isFlip: false
           },
           {
             switchTimeMode: true,
@@ -139,7 +135,8 @@ title: dayNightConvert
             name: 'clock',
             modelPath: `${basisPath}/glb/clock.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/clock.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/clock.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/clock.jpg`,
+            isFlip: false
           },
           {
             switchTimeMode: true,
@@ -147,7 +144,8 @@ title: dayNightConvert
             name: 'playground',
             modelPath: `${basisPath}/glb/playground.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/playground.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/playground.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/playground.jpg`,
+            isFlip: false
           },
           {
             CHS_NAME: '宿舍',
@@ -155,7 +153,8 @@ title: dayNightConvert
             name: 'dorm',
             modelPath: `${basisPath}/glb/dorm.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/dorm.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/dorm.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/dorm.jpg`,
+            isFlip: false
           },
           {
             switchTimeMode: true,
@@ -163,7 +162,8 @@ title: dayNightConvert
             name: 'ground',
             modelPath: `${basisPath}/glb/ground.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/ground.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/ground.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/ground.jpg`,
+            isFlip: false
           },
           {
             CHS_NAME: '教学楼A1',
@@ -172,7 +172,8 @@ title: dayNightConvert
             name: 'teaching_A1',
             modelPath: `${basisPath}/glb/teaching_A1.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`,
+            isFlip: false
           },
           {
             CHS_NAME: '教学楼A2',
@@ -181,7 +182,8 @@ title: dayNightConvert
             name: 'teaching_A2',
             modelPath: `${basisPath}/glb/teaching_A2.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A2.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A2.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A2.jpg`,
+            isFlip: false
           },
           {
             CHS_NAME: '教学楼A3',
@@ -190,7 +192,8 @@ title: dayNightConvert
             name: 'teaching_A3',
             modelPath: `${basisPath}/glb/teaching_A3.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A3.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A3.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A3.jpg`,
+            isFlip: false
           },
           {
             CHS_NAME: '教学楼A4',
@@ -199,7 +202,8 @@ title: dayNightConvert
             name: 'teaching_A4',
             modelPath: `${basisPath}/glb/teaching_A4.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A4.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A4.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A4.jpg`,
+            isFlip: false
           },
           {
             CHS_NAME: '教学楼B1',
@@ -208,7 +212,8 @@ title: dayNightConvert
             name: 'teaching_B1',
             modelPath: `${basisPath}/glb/teaching_B1.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`,
+            isFlip: false
           },
           {
             CHS_NAME: '教学楼B2',
@@ -217,7 +222,8 @@ title: dayNightConvert
             name: 'teaching_B2',
             modelPath: `${basisPath}/glb/teaching_B2.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A2.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A2.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A2.jpg`,
+            isFlip: false
           },
           {
             CHS_NAME: '教学楼B3',
@@ -226,7 +232,8 @@ title: dayNightConvert
             name: 'teaching_B3',
             modelPath: `${basisPath}/glb/teaching_B3.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A3.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A3.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A3.jpg`,
+            isFlip: false
           },
           {
             CHS_NAME: '教学楼B4',
@@ -235,7 +242,8 @@ title: dayNightConvert
             name: 'teaching_B4',
             modelPath: `${basisPath}/glb/teaching_B4.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A4.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A4.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A4.jpg`,
+            isFlip: false
           },
           {
             switchTimeMode: true,
@@ -243,7 +251,8 @@ title: dayNightConvert
             name: 'gate',
             modelPath: `${basisPath}/glb/gate.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/gate.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/gate.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/gate.jpg`,
+            isFlip: false
           },
 
           {
@@ -253,7 +262,8 @@ title: dayNightConvert
             name: 'office_A1',
             modelPath: `${basisPath}/glb/office_A1.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/office_A1.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/office_A1.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/office_A1.jpg`,
+            isFlip: false
           },
           {
             CHS_NAME: '行政楼A2',
@@ -262,7 +272,8 @@ title: dayNightConvert
             name: 'office_A2',
             modelPath: `${basisPath}/glb/office_A2.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`,
+            isFlip: false
           },
           {
             CHS_NAME: '行政楼A3',
@@ -271,7 +282,8 @@ title: dayNightConvert
             name: 'office_A3',
             modelPath: `${basisPath}/glb/office_A3.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/office_A3.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/office_A3.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/office_A3.jpg`,
+            isFlip: false
           },
           {
             switchTimeMode: true,
@@ -279,7 +291,8 @@ title: dayNightConvert
             name: 'equipment',
             modelPath: `${basisPath}/glb/device.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/device.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/device.jpg`
+            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/device.jpg`,
+            isFlip: false
           }
         ],
         day: {
@@ -354,9 +367,9 @@ title: dayNightConvert
           bloomRadius: 0, // 泛光半径
           bloomStrength: 2, // 泛光强度
           dofEnabled: false, // 景深
-          unrealBloomEnabled: true, // 是否开启泛光
+          unrealBloomEnabled: false, // 是否开启泛光
           saoEnabled: false,
-          fxaaEnabled: true, // 是否开启抗锯齿
+          fxaaEnabled: false, // 是否开启抗锯齿
           ssaoEnabled: false, // 环境光遮蔽
           ssrDistance: 0,
           ssrThickness: 0,

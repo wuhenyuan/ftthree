@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import { TextureLoader, RepeatWrapping, ShaderMaterial, DoubleSide } from 'three';
 import GlbLayer from '../LoadService/glbLayer';
 
 /**
@@ -12,7 +12,7 @@ class ModelConvert {
       value: 0.0
     };
     this.viewer = viewer;
-    this.textureLoader = new THREE.TextureLoader();
+    this.textureLoader = new TextureLoader();
     this.shaderMaterialList = [];
     Object.assign(this, opts);
     this.loadImages(() => {
@@ -21,7 +21,7 @@ class ModelConvert {
   }
 
   loadModel(basispath, list) {
-    const glbLayer = new GlbLayer();
+    const glbLayer = new GlbLayer(this.viewer.renderer);
     for (let i = 0; i < list.length; i++) {
       const info = list[i];
       glbLayer.addGltfModel(info.modelPath, info.name, null, model => {
@@ -69,13 +69,13 @@ class ModelConvert {
     }
     if (repeatX && repeatY) {
       // eslint-disable-next-line no-param-reassign
-      texture1.wrapS = THREE.RepeatWrapping;
+      texture1.wrapS = RepeatWrapping;
       // eslint-disable-next-line no-param-reassign
-      texture1.wrapT = THREE.RepeatWrapping;
+      texture1.wrapT = RepeatWrapping;
       // eslint-disable-next-line no-param-reassign
-      texture2.wrapS = THREE.RepeatWrapping;
+      texture2.wrapS = RepeatWrapping;
       // eslint-disable-next-line no-param-reassign
-      texture2.wrapT = THREE.RepeatWrapping;
+      texture2.wrapT = RepeatWrapping;
       texture1.repeat.set(repeatX, repeatY);
       texture2.repeat.set(repeatX, repeatY);
     }
@@ -107,11 +107,11 @@ class ModelConvert {
         `
     };
 
-    const material = new THREE.ShaderMaterial({
+    const material = new ShaderMaterial({
       uniforms: shader.uniforms,
       vertexShader: shader.vs,
       fragmentShader: shader.fs,
-      side: THREE.DoubleSide,
+      side: DoubleSide,
       transparent: true
     });
 

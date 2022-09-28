@@ -1,4 +1,13 @@
-import * as THREE from 'three';
+import {
+  Mesh,
+  ShaderMaterial,
+  Vector2,
+  Color,
+  AdditiveBlending,
+  DoubleSide,
+  BufferAttribute,
+  BufferGeometry
+} from 'three';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 // 道路流动发光线
@@ -63,7 +72,7 @@ class FlowGlowPlaneLine extends Entity {
     const { lineWidth, color, isClose, path, duration } = this;
     const geometry = this.createLineGeometry(path, isClose);
     const material = this.getLineMaterial(lineWidth, color);
-    const glowPlaneLine = new THREE.Mesh(geometry, material);
+    const glowPlaneLine = new Mesh(geometry, material);
     glowPlaneLine._createTime = new Date().getTime();
     glowPlaneLine.duration = duration;
     glowPlaneLine.overlay = false;
@@ -80,11 +89,11 @@ class FlowGlowPlaneLine extends Entity {
       flowGlowPlaneLine_fragment:
         'precision highp float;\r\nuniform float visibility;\r\nuniform vec3 color;\r\nuniform float lineWidth;\r\nuniform float aspect;\r\nuniform float time;\r\n\r\n#include <common>\r\n#include <fog_pars_fragment>\r\n\r\nvarying vec2 vUv;\r\n// varying float vCounters;\r\n\r\nvoid main() {\r\n  vec2 uv = vUv;\r\n  float deltaY = abs(uv.y - 0.5);\r\n  float spectrum = 0.18 / deltaY;\r\n  uv.x = fract(uv.x - time);\r\n\r\n  float opacity = uv.x * 1.25 - 0.25;\r\n  float topUv = 0.5 / aspect;\r\n  float radX = 1. - topUv;\r\n  if (uv.x >= radX) {\r\n    float uvDeltaX = uv.x - radX;\r\n    float x1 = sqrt((1. - deltaY * deltaY / 0.25) * topUv * topUv);\r\n    if (x1 < uv.x - radX) {\r\n      discard;\r\n    }\r\n  }\r\n\r\n  float glowPower = 0.1;\r\n  float taperPower = 1.0;\r\n  float glow = glowPower / abs(uv.y - 0.5) - (glowPower / 0.5);\r\n\r\n  if (taperPower <= 0.99999) {\r\n    glow *= min(1.0, taperPower / (0.5 - uv.x * 0.5) - (taperPower / 0.5));\r\n  }\r\n\r\n  gl_FragColor = vec4(max(vec3(glow - 1.0 + color), color), clamp(0.0, 1.0, glow) * opacity);\r\n\r\n  // gl_FragColor.a *= step(vCounters, visibility);\r\n  #include <fog_fragment>\r\n}\r\n'
     };
-    const material = new THREE.ShaderMaterial({
+    const material = new ShaderMaterial({
       uniforms: {
         resolution: {
           type: 'v2',
-          value: new THREE.Vector2(this.canvas.clientWidth, this.canvas.clientHeight)
+          value: new Vector2(this.canvas.clientWidth, this.canvas.clientHeight)
         },
         lineWidth: {
           type: 'f',
@@ -92,7 +101,7 @@ class FlowGlowPlaneLine extends Entity {
         },
         color: {
           type: 'c',
-          value: new THREE.Color(color)
+          value: new Color(color)
         },
         opacity: {
           type: 'f',
@@ -107,11 +116,11 @@ class FlowGlowPlaneLine extends Entity {
       },
       vertexShader: vertexs.normal_vertex,
       fragmentShader: fragments.flowGlowPlaneLine_fragment,
-      blending: THREE.AdditiveBlending,
+      blending: AdditiveBlending,
       transparent: !0,
       depthWrite: !1,
       depthTest: !0,
-      side: THREE.DoubleSide
+      side: DoubleSide
       // fog: this.fog,
     });
     return material;
@@ -355,10 +364,10 @@ class FlowGlowPlaneLine extends Entity {
         (o[Y + 10] = g / baseUVYLength),
         (o[Y + 11] = 1);
     }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(c), 3));
-    geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(o), 2));
-    geometry.setAttribute('facenormal', new THREE.BufferAttribute(new Float32Array(s), 3));
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(c), 3));
+    geometry.setAttribute('uv', new BufferAttribute(new Float32Array(o), 2));
+    geometry.setAttribute('facenormal', new BufferAttribute(new Float32Array(s), 3));
     return geometry;
   }
 

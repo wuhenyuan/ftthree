@@ -2,13 +2,12 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-16 17:47:21
+ * @LastEditTime: 2022-09-27 15:41:41
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
  *
  */
-import * as THREE from 'three';
 import { Viewer } from '../src/Viewer';
 import { GlbLayer } from '../src/LoadService';
 import { BuildRisingEffect } from '../src/Entity/Other';
@@ -38,12 +37,12 @@ const viewer = new Viewer(container, {
 window.viewer = viewer;
 // viewer.ambientLight.intensity = 0.4;
 
-const glbLayer = new GlbLayer();
+const glbLayer = new GlbLayer(viewer.renderer);
 glbLayer.addGltfModel('http://10.0.3.10/ftthree/model/JZ-3.glb', 'zhongzhuanzhan', null, model => {
   const outBoxMaterial = [];
   viewer.scene.add(model);
   model.children.forEach(child => {
-    if (child instanceof THREE.Mesh && child.name.includes('JZ-4')) {
+    if (child.isMesh && child.name.includes('JZ-4')) {
       // eslint-disable-next-line no-param-reassign
       child.visible = false;
       //  bloom(viewer.scene, child.name);

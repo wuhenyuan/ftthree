@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-05 11:56:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-11 15:03:20
+ * @LastEditTime: 2022-09-23 16:41:56
  * @FilePath: \ftthree\src\Postprocessing\perspectiveMode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -84,7 +84,7 @@ class PerspectiveMode {
               curmodel.visible = !!display;
             }
             model.traverse(mesh => {
-              if (mesh instanceof THREE.Mesh) {
+              if (mesh.isMesh) {
                 const curMesh = mesh;
                 changeMaterial(curMesh, curmaterial, display);
                 if (hidemesh.indexOf(curMesh.name) !== -1) {
@@ -92,7 +92,7 @@ class PerspectiveMode {
                 }
               }
             });
-          } else if (model instanceof THREE.Mesh) {
+          } else if (model.isMesh) {
             changeMaterial(model, curmaterial, display);
             if (hidemesh.indexOf(model.name) !== -1) {
               curmodel.visible = !!display;

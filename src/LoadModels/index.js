@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-21 17:56:39
+ * @LastEditTime: 2022-09-28 14:38:53
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -105,6 +105,7 @@ class LoadModels {
         currMesh.material.envMapIntensity = envMapIntensity;
         currMesh.material.envMap = cubeTexture;
       }
+      currMesh.material.needsUpdate = true;
     } else {
       currMesh.children.map(item => {
         return this.setDeptAndShadow(config, item, cubeTexture);
@@ -226,6 +227,12 @@ class LoadModels {
     const clearCache = item => {
       item.geometry.dispose();
       item.material.dispose();
+      // eslint-disable-next-line no-restricted-syntax
+      for (const key in item.material) {
+        if (key !== 'envMap' && item.material[key] && item.material[key].isTexture) {
+          item.material[key].dispose();
+        }
+      }
     };
 
     // 递归释放物体下的 几何体 和 材质
@@ -237,6 +244,7 @@ class LoadModels {
         } else {
           clearCache(item);
           item.clear();
+          obj.remove(item);
         }
       });
       obj.clear();

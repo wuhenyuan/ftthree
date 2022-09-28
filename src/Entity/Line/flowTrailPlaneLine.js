@@ -1,13 +1,22 @@
 /*
  * @Author: your name
  * @Date: 2020-11-16 16:20:02
- * @LastEditTime: 2022-08-23 18:08:10
+ * @LastEditTime: 2022-09-28 16:07:01
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \3d_bigdata_visualization\src\mapeffects\flowTrailPlaneLine.js
  */
 
-import * as THREE from 'three';
+import {
+  BufferGeometry,
+  BufferAttribute,
+  Mesh,
+  Color,
+  Vector2,
+  ShaderMaterial,
+  AdditiveBlending,
+  DoubleSide
+} from 'three';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 
@@ -68,7 +77,7 @@ class FlowTrailPlaneLine extends Entity {
     const { lineWidth, color, isClose, path, duration, colorEnd, num } = this;
     const geometry = this.createLineGeometry(path, isClose);
     const material = this.getLineMaterial(lineWidth, color, colorEnd, num);
-    const glowPlaneLine = new THREE.Mesh(geometry, material);
+    const glowPlaneLine = new Mesh(geometry, material);
     glowPlaneLine._createTime = new Date().getTime();
     glowPlaneLine.duration = duration;
     glowPlaneLine.overlay = false;
@@ -86,11 +95,11 @@ class FlowTrailPlaneLine extends Entity {
       flowGlowPlaneLine_fragment:
         'precision highp float;\r\nuniform float visibility;\r\nuniform vec3 color;\r\nuniform vec3 color_end;\r\nuniform float lineWidth;\r\nuniform float time;\r\nuniform float trail_opacity;\r\nuniform float num;\r\nuniform float percent;\r\n\r\n#include <common>\r\n#include <fog_pars_fragment>\r\n\r\nvarying vec2 vUv;\r\n// varying float vCounters;\r\n\r\nvoid main() {\r\n  vec2 uv = vUv;\r\n  vec2 uv2 = uv;\r\n  uv.x *= num;\r\n  uv.x = mod(uv.x - time, 1.);\r\n  uv.x = uv.x * percent - (percent - 1.);\r\n\r\n  float trailOpacity = trail_opacity;\r\n  gl_FragColor = vec4(mix(color, color_end, uv2.x), trailOpacity);\r\n  if (uv.x > trailOpacity) {\r\n    gl_FragColor = vec4(mix(vec3(1., 1., 1.), gl_FragColor.rgb, 1.-uv.x), uv.x);\r\n  }\r\n\r\n  // gl_FragColor.a *= step(vCounters, visibility);\r\n  #include <fog_fragment>\r\n}\r\n'
     };
-    const material = new THREE.ShaderMaterial({
+    const material = new ShaderMaterial({
       uniforms: {
         resolution: {
           type: 'v2',
-          value: new THREE.Vector2(this.canvas.clientWidth, this.canvas.clientHeight)
+          value: new Vector2(this.canvas.clientWidth, this.canvas.clientHeight)
         },
         lineWidth: {
           type: 'f',
@@ -98,11 +107,11 @@ class FlowTrailPlaneLine extends Entity {
         },
         color: {
           type: 'c',
-          value: new THREE.Color(color)
+          value: new Color(color)
         },
         color_end: {
           type: 'c',
-          value: new THREE.Color(colorEnd)
+          value: new Color(colorEnd)
         },
         trail_opacity: { type: 'f', value: 0.15 },
         num: { type: 'f', value: num },
@@ -118,11 +127,11 @@ class FlowTrailPlaneLine extends Entity {
       },
       vertexShader: vertexs.normal_vertex,
       fragmentShader: fragments.flowGlowPlaneLine_fragment,
-      blending: THREE.AdditiveBlending,
+      blending: AdditiveBlending,
       transparent: !0,
       depthWrite: !1,
       depthTest: !0,
-      side: THREE.DoubleSide
+      side: DoubleSide
       // fog: this.fog,
     });
     return material;
@@ -366,10 +375,10 @@ class FlowTrailPlaneLine extends Entity {
         (o[Y + 10] = g / baseUVYLength),
         (o[Y + 11] = 1);
     }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(c), 3));
-    geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(o), 2));
-    geometry.setAttribute('facenormal', new THREE.BufferAttribute(new Float32Array(s), 3));
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(c), 3));
+    geometry.setAttribute('uv', new BufferAttribute(new Float32Array(o), 2));
+    geometry.setAttribute('facenormal', new BufferAttribute(new Float32Array(s), 3));
     return geometry;
   }
 

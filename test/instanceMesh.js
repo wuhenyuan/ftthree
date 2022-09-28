@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-22 16:55:26
+ * @LastEditTime: 2022-09-28 14:35:46
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -34,6 +34,8 @@ const viewer = new Viewer(container, {
 });
 
 window.viewer = viewer;
+// viewer.renderer.near = 0.01;
+// viewer.renderer.far = 1000;
 // viewer.ambientLight.intensity = 0.4;
 
 const glbLayer = new GlbLayer(viewer.renderer);
@@ -41,14 +43,8 @@ glbLayer.addGltfModel(
   'http://10.0.3.10/ftthree/model/instancing/SM_LN_SHU_cs.glb',
   'SM_LN_SHU',
   null,
-  model => {
-    viewer.scene.add(model);
-    model.traverse(node => {
-      if (node.isMesh) {
-        // eslint-disable-next-line no-param-reassign
-        node.material.depthWrite = !node.material.transparent;
-      }
-    });
-    console.log(model);
+  scene => {
+    viewer.scene.add(scene);
+    console.log(scene);
   }
 );

@@ -3,9 +3,10 @@
  * @Autor: cy
  * @Date: 2021-07-01 14:55:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-23 19:42:37
+ * @LastEditTime: 2022-09-28 16:02:59
  */
-import * as THREE from 'three';
+import { Group, CatmullRomCurve3, MeshBasicMaterial, DoubleSide, ShapeGeometry, Mesh } from 'three';
+import { FontLoader } from 'three/examples/jsm/loaders/FontLoader';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 
@@ -61,23 +62,23 @@ class LineText extends Entity {
     const { paths, fontSize, fontColor, fontScale, fontUrl } = this;
     return new Promise((resolve, reject) => {
       try {
-        const loader = new THREE.FontLoader();
+        const loader = new FontLoader();
         loader.load(
           fontUrl,
           // 'http://10.0.3.10/smart_city_traffic/mapSources/font/font.typeface.json',
           font => {
-            const textgroup = new THREE.Group();
+            const textgroup = new Group();
             paths.map(data => {
               const { text, path } = data;
-              const curve = new THREE.CatmullRomCurve3(path);
+              const curve = new CatmullRomCurve3(path);
               curve.curveType = 'centripetal';
               curve.closed = false;
 
-              const matLite = new THREE.MeshBasicMaterial({
+              const matLite = new MeshBasicMaterial({
                 color: fontColor,
                 transparent: true,
                 opacity: 1,
-                side: THREE.DoubleSide
+                side: DoubleSide
               });
               const message = text.split('');
 
@@ -85,9 +86,9 @@ class LineText extends Entity {
               const positions = this.getWordPosition(line);
               message.forEach((element, index) => {
                 const shapes = font.generateShapes(element, fontSize);
-                const geometry = new THREE.ShapeGeometry(shapes);
+                const geometry = new ShapeGeometry(shapes);
                 geometry.rotateX(-Math.PI / 2);
-                const textmesh = new THREE.Mesh(geometry, matLite);
+                const textmesh = new Mesh(geometry, matLite);
                 textmesh.position.set(positions[index].x, positions[index].y, positions[index].z);
                 textmesh.scale.set(fontScale, fontScale, fontScale);
                 textgroup.add(textmesh);

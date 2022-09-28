@@ -11,7 +11,7 @@ title: composer
 **Kind**: global class
 
 - [Composer](#Composer)
-  - [new Composer(sceneObj, opts, dofFocus, dofAperture, dofMaxblur)](#new_Composer_new)
+  - [new Composer(sceneObj, opts)](#new_Composer_new)
   - [.enableComposer(enable)](#Composer+enableComposer)
   - [.enableGammaCorrect(enable)](#Composer+enableGammaCorrect)
   - [.enableSaoPass(enable)](#Composer+enableSaoPass)
@@ -22,11 +22,11 @@ title: composer
   - [.enableSsaoPass(enable)](#Composer+enableSsaoPass)
   - [.enableFocusPass(enable, dofOpts)](#Composer+enableFocusPass)
   - [.enableSmaaPass(enable)](#Composer+enableSmaaPass)
-  - [.setPostProcessing(opts, dofFocus, dofAperture, dofMaxblur)](#Composer+setPostProcessing)
+  - [.setPostProcessing(opts)](#Composer+setPostProcessing)
 
 <a name="new_Composer_new"></a>
 
-### new Composer(sceneObj, opts, dofFocus, dofAperture, dofMaxblur)
+### new Composer(sceneObj, opts)
 
 后期处理类
 
@@ -54,9 +54,9 @@ title: composer
 | opts.sweepOutRadius     | <code>number</code>  | 光圈外圈半径                   |
 | opts.fillType           | <code>number</code>  | 填充类型 pure 0 linear 1       |
 | opts.fillColor          | <code>number</code>  | 光圈填充颜色                   |
-| dofFocus                | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
-| dofAperture             | <code>number</code>  | 孔径，类似相机孔径调节         |
-| dofMaxblur              | <code>number</code>  | 最大模糊程度                   |
+| opts.dofFocus           | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
+| opts.dofAperture        | <code>number</code>  | 孔径，类似相机孔径调节         |
+| opts.dofMaxblur         | <code>number</code>  | 最大模糊程度                   |
 
 <a name="Composer+enableComposer"></a>
 
@@ -188,7 +188,7 @@ sao 开关
 
 <a name="Composer+setPostProcessing"></a>
 
-### composer.setPostProcessing(opts, dofFocus, dofAperture, dofMaxblur)
+### composer.setPostProcessing(opts)
 
 设置后处理参数
 
@@ -217,6 +217,6 @@ sao 开关
 | opts.sweepOutRadius     | <code>number</code>  | 光圈外圈半径                   |
 | opts.fillType           | <code>number</code>  | 填充类型 pure 0 linear 1       |
 | opts.fillColor          | <code>number</code>  | 光圈填充颜色                   |
-| dofFocus                | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
-| dofAperture             | <code>number</code>  | 孔径，类似相机孔径调节         |
-| dofMaxblur              | <code>number</code>  | 最大模糊程度                   |
+| opts.dofFocus           | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
+| opts.dofAperture        | <code>number</code>  | 孔径，类似相机孔径调节         |
+| opts.dofMaxblur         | <code>number</code>  | 最大模糊程度                   |

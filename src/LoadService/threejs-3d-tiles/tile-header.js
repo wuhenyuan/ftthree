@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-01 16:17:00
- * @LastEditTime: 2022-06-23 15:28:18
- * @LastEditors: xjh
+ * @LastEditTime: 2022-09-23 16:41:34
+ * @LastEditors: wenrongz 2920356983@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \harp_app\threejs-3d-tiles\tile-header.js
  */
@@ -369,7 +369,7 @@ export default class TileHeader {
           // const color = new THREE.Color(this.styleParams.color);
           gltf.scene.traverse(child => {
             const childTemp = child;
-            if (child instanceof THREE.Mesh) {
+            if (child.isMesh) {
               childTemp.castShadow = true; // 产生阴影
               childTemp.receiveShadow = true; // 接受阴影
               childTemp.geometry.computeBoundingBox();

@@ -3,10 +3,10 @@
  * @Autor: cy
  * @Date: 2022-04-19 15:22:31
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-18 18:27:09
+ * @LastEditTime: 2022-09-23 15:17:44
  */
 
-import * as THREE from 'three';
+import { MOUSE, Vector3, Matrix4, Quaternion } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 
@@ -26,9 +26,9 @@ class FTCameraControls {
      */
     this.controls = new OrbitControls(camera, canvas);
     this.controls.mouseButtons = {
-      LEFT: THREE.MOUSE.PAN,
-      MIDDLE: THREE.MOUSE.DOLLY,
-      RIGHT: THREE.MOUSE.ROTATE
+      LEFT: MOUSE.PAN,
+      MIDDLE: MOUSE.DOLLY,
+      RIGHT: MOUSE.ROTATE
     };
     /**
      * @description 传入的Camera对象
@@ -66,11 +66,11 @@ class FTCameraControls {
   setLookAt(px, py, pz, tx, ty, tz, flytime = 3, callback) {
     const camerapositon = this.camera.position;
     const cameratarget = this.controls.target;
-    const position = new THREE.Vector3(px, py, pz);
-    const target = new THREE.Vector3(tx, ty, tz);
+    const position = new Vector3(px, py, pz);
+    const target = new Vector3(tx, ty, tz);
 
-    const matrix = new THREE.Matrix4().lookAt(position, target, new THREE.Vector3(0, 1, 0));
-    const quaternion = new THREE.Quaternion().setFromRotationMatrix(matrix);
+    const matrix = new Matrix4().lookAt(position, target, new Vector3(0, 1, 0));
+    const quaternion = new Quaternion().setFromRotationMatrix(matrix);
     new TWEEN.Tween({
       x: camerapositon.x,
       y: camerapositon.y,

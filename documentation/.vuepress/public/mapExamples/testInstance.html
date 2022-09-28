@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-21 18:02:43
+ * @LastEditTime: 2022-09-28 14:47:35
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -73,18 +73,18 @@
       this.update
     );
 
-    const addHdr = () => {
-      viewer.environmentHDR.getEquirectangularMapTexture(
-        viewer.environmentHDR.pmremGenerator,
-        '',
-        envmap => {
-          viewer.scene.environment = envmap;
-          console.log(envmap);
-        },
-        true
-      );
-    };
-    addHdr();
+    // const addHdr = () => {
+    //   viewer.environmentHDR.getEquirectangularMapTexture(
+    //     viewer.environmentHDR.pmremGenerator,
+    //     '',
+    //     envmap => {
+    //       viewer.scene.environment = envmap;
+    //       console.log(envmap);
+    //     },
+    //     true
+    //   );
+    // };
+    // addHdr();
     const glbLayer = new ftthree.GlbLayer(viewer.renderer);
     glbLayer.addGltfModel(
       'http://10.0.3.10/ftthree/model/instancing/SM_LN_SHU_cs.glb',

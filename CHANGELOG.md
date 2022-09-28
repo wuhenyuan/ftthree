@@ -1,4 +1,4 @@
-## 0.3.4 (2022-09-22)
+## 0.3.4 (2022-09-23)
 
 ### ✨ Features | 新功能
 
@@ -102,6 +102,7 @@
 - **components:** 调整部分案例 ([d6c0124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d6c0124))
 - **components:** 调整部分示例 ([4e1331d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e1331d))
 - **components:** 调整部分文档功能注释 2）所有向量修改为数组传入配置 3）将 marker 类修改为精灵图类 ([091618d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/091618d))
+- **components:** 调整景深后处理配置 ([c920214](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c920214))
 - **components:** 调整配置参数（mindistance） ([07e0a60](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/07e0a60))
 - **components:** 调整上升粒子传入参数大小和默认贴图 ([6c55b81](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6c55b81))
 - **components:** 调整天空盒 ([11f3a9a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/11f3a9a))
