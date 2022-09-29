@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-28 14:38:53
+ * @LastEditTime: 2022-09-29 17:36:14
  */
 import * as THREE from 'three';
 import GlbLayer from '../LoadService/glbLayer';
@@ -11,12 +11,13 @@ import { bloom } from '../Postprocessing/bloom';
 
 class LoadModels {
   constructor(viewer) {
-    const { scene, animationManager, renderer } = viewer;
-    this.glbLayer = new GlbLayer(renderer);
+    const { scene, animationManager, renderer, animationId } = viewer;
+    this.renderer = renderer;
+    this.glbLayer = new GlbLayer(this.renderer);
     this.modelGroupsObj = {};
     this.scene = scene;
     this.animationManager = animationManager;
-    this.meshs = [];
+    this.animationId = animationId;
   }
 
   addModelGroup(name) {
@@ -29,7 +30,6 @@ class LoadModels {
   addGltfModel(url, key, config, themeName, callbackFn) {
     const { envmapUrl } = config;
     // eslint-disable-next-line no-param-reassign
-    // if (config.meshs) config.meshs = this.meshs;  // 内存溢出，放弃使用
     let cubeTexture;
     if (envmapUrl.length > 0) cubeTexture = new THREE.CubeTextureLoader().load(envmapUrl);
     this.glbLayer.addGltfModel(url, key, null, (model, animation) => {
@@ -82,7 +82,6 @@ class LoadModels {
     } = config;
     const currMesh = mesh;
     if (currMesh.isMesh) {
-      this.meshs.push(currMesh);
       currMesh.userData.config = config;
       currMesh.material.opacity = opacity || 1.0;
       currMesh.material.transparent = transparent || false;
@@ -226,13 +225,14 @@ class LoadModels {
     // 释放 几何体 和 材质
     const clearCache = item => {
       item.geometry.dispose();
-      item.material.dispose();
       // eslint-disable-next-line no-restricted-syntax
       for (const key in item.material) {
         if (key !== 'envMap' && item.material[key] && item.material[key].isTexture) {
           item.material[key].dispose();
         }
       }
+      item.material.dispose();
+      cancelAnimationFrame(this.animationId);
     };
 
     // 递归释放物体下的 几何体 和 材质
@@ -248,6 +248,7 @@ class LoadModels {
         }
       });
       obj.clear();
+      console.log(this.renderer.info);
       arr = null;
     };
 

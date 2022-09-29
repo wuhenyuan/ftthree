@@ -243,9 +243,10 @@ class Viewer {
     };
     const animate = () => {
       render();
-      // this.animationId = window.requestAnimationFrame(animate);
+      this.animationId = window.requestAnimationFrame(animate);
     };
-    this.renderer.setAnimationLoop(animate); // window resize
+    animate();
+    // this.renderer.setAnimationLoop(animate); // window resize
     if (opts.renderCallBack instanceof Function) this.opts.renderCallBack();
   }
 

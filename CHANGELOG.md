@@ -1,4 +1,4 @@
-## 0.3.4 (2022-09-28)
+## 0.3.4 (2022-09-29)
 
 ### ✨ Features | 新功能
 
@@ -138,6 +138,7 @@
 - **components:**  修复相机旋转不正常 ([28c7c19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/28c7c19))
 - **components:** 修复 soildLine 的深度测试 ([3192ca7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3192ca7))
 - **components:** 修改动画注册器的唯一 id 为 uuid ([d0c7f97](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c7f97))
+- **components:** 修改多渲染画布引用，无法解决深度剥离 ([5a8800c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5a8800c))
 - **components:** 修改天空盒类 ([f7eaa63](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7eaa63))
 - **components:** 修改 ocean 类为海洋材质 ([9c14ee8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c14ee8))
 - **components:**  修改 three 版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))

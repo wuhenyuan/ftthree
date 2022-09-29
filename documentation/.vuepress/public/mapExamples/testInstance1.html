@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-29 15:22:10
+ * @LastEditTime: 2022-09-29 17:40:23
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -46,7 +46,7 @@
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
       center: [0, 0],
-      height: 400
+      height: 1895.346571165229
     });
     window.viewer = viewer;
     viewer.cameraControl.controls.target.set(0, 100, 0);
@@ -73,41 +73,20 @@
       this.update
     );
 
-    // const addHdr = () => {
-    //   viewer.environmentHDR.getEquirectangularMapTexture(
-    //     viewer.environmentHDR.pmremGenerator,
-    //     '',
-    //     envmap => {
-    //       viewer.scene.environment = envmap;
-    //       console.log(envmap);
-    //     },
-    //     true
-    //   );
-    // };
-    // addHdr();
+
     const glbLayer = new ftthree.GlbLayer(viewer.renderer);
 
-    // for (let i = 1; i < 18; i++) {
-    //   glbLayer.addGltfModel(
-    //     'http://10.0.3.10/ftthree/model/instancing/SHU' + i + '.glb',
-    //     'zw' + i,
-    //     null,
-    //     (model, animation) => {
-    //       viewer.scene.add(model);
-    //       model.position.set(0, i * 10, 0);
-    //     }
-    //   );
-    // }
-
-    glbLayer.addGltfModel(
-      'http://10.0.3.10/longnanIOC/glb/cs2_blender.glb',
-      'zw',
-      null,
-      (model, animation) => {
-        viewer.scene.add(model);
-        model.position.set(0, 10, 0);
-      }
-    );
+    for (let i = 1; i < 6; i++) {
+      glbLayer.addGltfModel(
+        'http://10.0.3.10/longnanIOC/glb/SHU' + i + '.glb',
+        'zw',
+        null,
+        (model, animation) => {
+          viewer.scene.add(model);
+          model.position.set(0, 10, 0);
+        }
+      );
+    }
 
   </script>
 </body>
