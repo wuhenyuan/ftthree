@@ -2,12 +2,12 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-27 18:40:00
+ * @LastEditTime: 2022-09-29 14:58:15
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { PlaneGeometry, Vector2, RGBEFormat, WebGLMultisampleRenderTarget } from 'three';
+import { PlaneGeometry, Vector2 } from 'three';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
@@ -68,10 +68,14 @@ class Composer {
   enableComposer(enable) {
     this.composerEnabled = enable;
     if (enable && !this.composer) {
-      const parameters = { format: RGBEFormat };
-      const size = this.renderer.getDrawingBufferSize(new Vector2());
-      this.renderTarget = new WebGLMultisampleRenderTarget(size.width, size.height, parameters);
-      this.composer = new EffectComposer(this.renderer, this.renderTarget);
+      // const parameters = { format: RGBEFormat };
+      // const size = this.renderer.getDrawingBufferSize(new Vector2());
+      // this.renderTarget = new WebGLMultisampleRenderTarget(size.width, size.height, parameters);
+      // this.renderTarget.texture.minFilter = NearestFilter;
+      // this.renderTarget.texture.magFilter = NearestFilter;
+      // this.renderTarget.texture.type = FloatType;
+
+      this.composer = new EffectComposer(this.renderer);
       this.renderPass = new RenderPass(this.scene, this.camera);
       this.composer.addPass(this.renderPass);
     }
@@ -204,17 +208,14 @@ class Composer {
    */
   enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold }) {
     if (unrealBloomEnabled && !this.unrealBloomPass && this.composer) {
-      const { bloomComposer, bloomPass, shaderPass } = createBloomPass(
-        this.sceneObj,
-        {
-          bloomRadius,
-          bloomStrength,
-          bloomThreshold
-        },
-        this.renderTarget
-      );
-      this.composer.addPass(shaderPass);
+      const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this.sceneObj, {
+        bloomRadius,
+        bloomStrength,
+        bloomThreshold
+      });
+      bloomPass.needsSwap = true;
       bloomComposer.addPass(this.renderPass);
+      this.composer.addPass(shaderPass);
       bloomComposer.addPass(bloomPass);
       this.unrealBloomPass = bloomPass;
       this.bloomComposer = bloomComposer;
@@ -391,14 +392,14 @@ class Composer {
       ssrThickness,
       ssrEnabled, // 是否开启环境反射
       gammaEnabled,
-      // enabled,
+      enabled,
       smaaEnabled,
       bloomThreshold,
       dofFocus,
       dofAperture,
       dofMaxblur
     } = opts;
-    this.composerEnabled = true;
+    this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
     this.enableFxaaPass(fxaaEnabled);
     this.enableSaoPass(saoEnabled);

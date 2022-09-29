@@ -51,7 +51,7 @@ class Viewer {
      * @description 版本号
      * @type {REVISION}
      */
-    this.REVISION = `1.0.2-alpha.0`;
+    this.REVISION = `1.0.3-alpha.0`;
     this.buildTime = date.toLocaleString();
 
     /**
@@ -158,7 +158,7 @@ class Viewer {
       ssrDistance: 10,
       ssrThickness: 0.5,
       ssrEnabled: false, // 是否开启环境反射
-      gammaEnabled: false,
+      gammaEnabled: true,
       smaaEnabled: false
     };
 
@@ -217,18 +217,11 @@ class Viewer {
     const sceneRender = () => {
       this.cameraControl.update();
       this.renderer.render(this.scene, this.camera);
-      // if (!this.composer.composerEnabled) {
-      //   this.renderer.render(this.scene, this.camera);
-      // } else {
-      //   if (this.composer.unrealBloomPass) this.readyToBloom();
-      //   this.composer.composer.render();
-      //   this.renderer.clearDepth();
-      // }
-      // const delta = clock.getDelta();
-      // this.frame.update(delta).updateNode(this.composer.nodepass.material);
-      if (this.composer.unrealBloomPass) this.readyToBloom();
-      this.composer.composer.render();
-      // this.renderer.clearDepth();
+      if (this.composer.composerEnabled) {
+        if (this.composer.unrealBloomPass) this.readyToBloom();
+        this.composer.composer.render();
+        this.renderer.clearDepth();
+      }
       this.css3dRenderer.render(this.scene, this.camera);
       this.animationManager.excute();
       TWEEN.update();
