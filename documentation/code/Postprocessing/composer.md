@@ -41,7 +41,6 @@ title: composer
 | opts.dofEnabled         | <code>boolean</code> | 是否开启景深                   |
 | opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光                   |
 | opts.saoEnabled         | <code>boolean</code> | 是否开 sao                     |
-| opts.fxaaEnabled        | <code>boolean</code> | 是否开启抗锯齿                 |
 | opts.ssaoEnabled        | <code>boolean</code> | 环境光遮蔽                     |
 | opts.ssrDistance        | <code>number</code>  | 环境反射距离                   |
 | opts.ssrThickness       | <code>number</code>  | 环境反射强度                   |
@@ -204,7 +203,6 @@ sao 开关
 | opts.dofEnabled         | <code>boolean</code> | 是否开启景深                   |
 | opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光                   |
 | opts.saoEnabled         | <code>boolean</code> | 是否开 sao                     |
-| opts.fxaaEnabled        | <code>boolean</code> | 是否开启抗锯齿                 |
 | opts.ssaoEnabled        | <code>boolean</code> | 环境光遮蔽                     |
 | opts.ssrDistance        | <code>number</code>  | 环境反射距离                   |
 | opts.ssrThickness       | <code>number</code>  | 环境反射强度                   |

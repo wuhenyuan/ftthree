@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-29 14:58:15
+ * @LastEditTime: 2022-10-09 10:13:59
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -36,7 +36,6 @@ import { createBloomPass } from './unrealBloom';
  * @param {boolean} opts.dofEnabled -  是否开启景深
  * @param {boolean} opts.unrealBloomEnabled - 是否开启泛光
  * @param {boolean}  opts.saoEnabled - 是否开sao
- * @param {boolean} opts.fxaaEnabled - 是否开启抗锯齿
  * @param {boolean} opts.ssaoEnabled - 环境光遮蔽
  * @param {number} opts.ssrDistance - 环境反射距离
  * @param {number} opts.ssrThickness - 环境反射强度
@@ -66,15 +65,7 @@ class Composer {
    * @param {boolean} enable
    */
   enableComposer(enable) {
-    this.composerEnabled = enable;
     if (enable && !this.composer) {
-      // const parameters = { format: RGBEFormat };
-      // const size = this.renderer.getDrawingBufferSize(new Vector2());
-      // this.renderTarget = new WebGLMultisampleRenderTarget(size.width, size.height, parameters);
-      // this.renderTarget.texture.minFilter = NearestFilter;
-      // this.renderTarget.texture.magFilter = NearestFilter;
-      // this.renderTarget.texture.type = FloatType;
-
       this.composer = new EffectComposer(this.renderer);
       this.renderPass = new RenderPass(this.scene, this.camera);
       this.composer.addPass(this.renderPass);
@@ -361,7 +352,6 @@ class Composer {
    * @param {boolean} opts.dofEnabled -  是否开启景深
    * @param {boolean} opts.unrealBloomEnabled - 是否开启泛光
    * @param {boolean}  opts.saoEnabled - 是否开sao
-   * @param {boolean} opts.fxaaEnabled - 是否开启抗锯齿
    * @param {boolean} opts.ssaoEnabled - 环境光遮蔽
    * @param {number} opts.ssrDistance - 环境反射距离
    * @param {number} opts.ssrThickness - 环境反射强度
@@ -386,7 +376,6 @@ class Composer {
       dofEnabled, // 景深
       unrealBloomEnabled, // 是否开启泛光
       saoEnabled,
-      fxaaEnabled, // 是否开启抗锯齿
       ssaoEnabled, // 环境光遮蔽
       ssrDistance,
       ssrThickness,
@@ -401,7 +390,7 @@ class Composer {
     } = opts;
     this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
-    this.enableFxaaPass(fxaaEnabled);
+    // this.enableFxaaPass(fxaaEnabled);
     this.enableSaoPass(saoEnabled);
     this.enableSsaoPass(ssaoEnabled);
     this.enableOutlinePass(outlineEnabled);

@@ -125,7 +125,6 @@ const sceneConfig = {
           dofEnabled: false, // 景深
           unrealBloomEnabled: true, // 是否开启泛光
           saoEnabled: false,
-          fxaaEnabled: true, // 是否开启抗锯齿
           ssaoEnabled: false, // 环境光遮蔽
           ssrDistance: 0,
           ssrThickness: 0,
@@ -459,7 +458,6 @@ const sceneConfig = {
           dofEnabled: false, // 景深
           unrealBloomEnabled: false, // 是否开启泛光
           saoEnabled: false,
-          fxaaEnabled: false, // 是否开启抗锯齿
           ssaoEnabled: false, // 环境光遮蔽
           ssrDistance: 0,
           ssrThickness: 0,
@@ -702,7 +700,6 @@ const sceneConfig = {
           dofEnabled: false, // 景深
           unrealBloomEnabled: true, // 是否开启泛光
           saoEnabled: false,
-          fxaaEnabled: true, // 是否开启抗锯齿
           ssaoEnabled: false, // 环境光遮蔽
           ssrDistance: 0,
           ssrThickness: 0,

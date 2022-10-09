@@ -2,10 +2,10 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-10 15:20:35
- * @LastEditors: xjh
- * @LastEditTime: 2021-10-19 11:17:00
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-10-08 17:20:14
  */
-import { MeshFaceMaterial } from 'three';
+// import { MeshFaceMaterial } from 'three';
 
 /**
  * 事件监听
@@ -47,13 +47,13 @@ const DestroyAble = Base =>
       const { geometry, material } = entity;
       if (geometry) geometry.dispose();
       if (material) {
-        if (material instanceof MeshFaceMaterial || material.type === 'MeshFaceMaterial') {
-          material.materials.forEach(curMaterial => {
-            self.disposeMaterial(curMaterial);
-          });
-        } else {
-          self.disposeMaterial(material);
-        }
+        // if (material instanceof MeshFaceMaterial || material.type === 'MeshFaceMaterial') {
+        //   material.materials.forEach(curMaterial => {
+        //     self.disposeMaterial(curMaterial);
+        //   });
+        // } else {
+        self.disposeMaterial(material);
+        // }
       }
     }
 

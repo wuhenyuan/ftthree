@@ -51,7 +51,7 @@ class Viewer {
      * @description 版本号
      * @type {REVISION}
      */
-    this.REVISION = `1.0.3-alpha.0`;
+    this.REVISION = `1.1.3-alpha.0`;
     this.buildTime = date.toLocaleString();
 
     /**
@@ -153,7 +153,6 @@ class Viewer {
       dofEnabled: false, // 景深
       unrealBloomEnabled: false, // 是否开启泛光
       saoEnabled: false,
-      fxaaEnabled: false, // 是否开启抗锯齿
       ssaoEnabled: false, // 环境光遮蔽
       ssrDistance: 10,
       ssrThickness: 0.5,
@@ -246,7 +245,6 @@ class Viewer {
       this.animationId = window.requestAnimationFrame(animate);
     };
     animate();
-    // this.renderer.setAnimationLoop(animate); // window resize
     if (opts.renderCallBack instanceof Function) this.opts.renderCallBack();
   }
 
@@ -392,8 +390,16 @@ class Viewer {
 
   disposeMesh(mesh) {
     if (mesh instanceof Mesh || mesh instanceof Sprite) {
-      mesh.geometry.dispose();
-      mesh.material.dispose();
+      if (mesh.geometry) mesh.geometry.dispose();
+      if (mesh.material) {
+        // eslint-disable-next-line no-restricted-syntax
+        for (const key in mesh.material) {
+          if (key !== 'envMap' && mesh.material[key] && mesh.material[key].isTexture) {
+            mesh.material[key].dispose();
+          }
+        }
+        mesh.material.dispose();
+      }
     } else if (mesh instanceof Group || mesh instanceof Object3D) {
       mesh.children.forEach(item => {
         this.disposeMesh(item);
@@ -417,7 +423,6 @@ class Viewer {
         this.disposeMesh(this.scene.children[i]);
         this.scene.remove(this.scene.children[i]);
       }
-      console.log('销毁成功', this.scene.children);
     }
     cancelAnimationFrame(this.animationId);
     this.scene = null;

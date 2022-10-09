@@ -89,12 +89,12 @@ title: effectGround
           dofEnabled: false, // 景深
           unrealBloomEnabled: false, // 是否开启泛光
           saoEnabled: false,
-          fxaaEnabled: false, // 是否开启抗锯齿
           ssaoEnabled: false, // 环境光遮蔽
           ssrDistance: 0.1,
           ssrThickness: 0.018,
           ssrEnabled: false, // 是否开启环境反射
-          gammaEnabled: false
+          gammaEnabled: false,
+          smaaEnabled: false
         }
       });
       window.viewer = viewer;

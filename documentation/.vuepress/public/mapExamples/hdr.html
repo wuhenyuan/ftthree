@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2020-10-14 15:24:19
- * @LastEditTime: 2022-09-21 17:49:01
+ * @LastEditTime: 2022-10-08 15:33:06
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \maptalks.three-master\demo\minjs\pulse-shine.html
@@ -55,7 +55,6 @@
           viewer.scene.background = texture;
         }
       );
-    const url = 'http://10.0.3.10/ftthree/020.hdr';
     const glbLayer = new ftthree.GlbLayer(viewer.renderer);
     glbLayer.addGltfModel(
       'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
@@ -66,10 +65,12 @@
       }
     );
 
+    console.log(viewer.environmentHDR.pmremGenerator);
+
     const addHdr = () => {
       viewer.environmentHDR.getEquirectangularMapTexture(
         viewer.environmentHDR.pmremGenerator,
-        url,
+        'http://10.0.3.10/ftthree/020.hdr',
         envmap => {
           viewer.scene.environment = envmap;
         },

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2021-11-08 15:18:27
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-23 15:43:50
+ * @LastEditTime: 2022-10-08 15:36:32
  * @FilePath: \ftthree\src\Viewer\hdr.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -11,7 +11,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import {
   // ShaderChunk,
   PMREMGenerator,
-  UnsignedByteType,
+  HalfFloatType,
   CubeTextureLoader,
   sRGBEncoding
 } from 'three';
@@ -41,7 +41,7 @@ class EnvironmentHDR {
     if (!path && !isNeutral) return Promise.resolve({ envMap: null });
     return new Promise((resolve, reject) => {
       if (!isNeutral) {
-        new RGBELoader().setDataType(UnsignedByteType).load(
+        new RGBELoader().setDataType(HalfFloatType).load(
           path,
           rgbmMap => {
             const texture = rgbmMap;

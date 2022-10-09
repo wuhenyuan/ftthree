@@ -69,6 +69,14 @@ title: tile3dLayer
 ::: details 代码示例
 
 ```html
+<!--
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-05-06 10:55:43
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-10-08 16:07:06
+ * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -118,7 +126,7 @@ title: tile3dLayer
       viewer.scene.add(directionalLight);
 
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
-        1000,
+        1000000,
         'http://10.0.3.10/ftthree/skybox/night.jpg',
         '#ffffff'
       ).then(skySphereBox => {

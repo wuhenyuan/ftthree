@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-09 17:35:19
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-28 11:27:11
+ * @LastEditTime: 2022-10-09 10:48:33
  * @FilePath: \ftthree\src\LoadService\glbLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -43,7 +43,6 @@ class GlbLayer {
     DRACO_LOADER.preload();
     const KTX2_LOADER = new KTX2Loader(MANAGER).setTranscoderPath(`./basis/`);
     this.gltfLoader = new GLTFLoader(MANAGER)
-      .setCrossOrigin('*')
       .setDRACOLoader(DRACO_LOADER)
       .setKTX2Loader(KTX2_LOADER.detectSupport(this.renderer))
       .setMeshoptDecoder(MeshoptDecoder);

@@ -2,13 +2,13 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-23 17:25:04
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-28 11:58:29
+ * @LastEditTime: 2022-10-08 16:22:31
  * @FilePath: \ftthree\src\Entity\Polygon\water.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
+import { TextureLoader, RepeatWrapping, PlaneGeometry, Vector3 } from 'three';
 import { Water } from 'three/examples/jsm/objects/Water';
-import * as THREE from 'three';
 import baseMap from '../../assets/texture/waternormals.jpg';
 
 /**
@@ -49,26 +49,26 @@ class Ocean {
       // geometry
     } = opts;
 
-    this.t = new THREE.TextureLoader().load(baseMap);
-    this.t.wrapS = THREE.RepeatWrapping;
-    this.t.wrapT = THREE.RepeatWrapping;
-    this.geometry = new THREE.PlaneGeometry(0.01, 0.01);
-    this.mesh = new Water(this.geometry, {
+    this.t = new TextureLoader().load(baseMap);
+    this.t.wrapS = RepeatWrapping;
+    this.t.wrapT = RepeatWrapping;
+    const geometry = new PlaneGeometry(0.001, 0.001);
+    this.mesh = new Water(geometry, {
       textureWidth: texture || 1024,
       textureHeight: texture || 1024,
       waterNormals: this.t,
-      sunDirection: new THREE.Vector3(),
+      sunDirection: new Vector3(),
       sunColor: sunColor || 0xfffbf5,
       waterColor: waterColor || 0x2294ff,
       distortionScale: distortionScale || 2
     });
     this.mesh.rotation.x = -Math.PI / 2;
-    // this.mesh.visible = false;
     this.mesh.name = 'ocean';
     this.material = this.mesh.material;
     this.material.uniforms.alpha.value = alpha || 1;
     this.material.uniforms.size.value = size || 0.1;
     this.viewer.scene.add(this.mesh);
+    // this.mesh.visible = false;
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)
@@ -87,7 +87,7 @@ class Ocean {
   remove() {
     this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
     this.viewer.scene.remove(this.mesh);
-    this.geometry.dispose();
+    this.mesh.geometry.dispose();
     this.material.dispose();
     this.t.dispose();
   }

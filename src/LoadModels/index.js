@@ -3,9 +3,17 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-29 17:36:14
+ * @LastEditTime: 2022-10-09 10:20:48
  */
-import * as THREE from 'three';
+import {
+  Group,
+  CubeTextureLoader,
+  LinearFilter,
+  AnimationMixer,
+  Clock,
+  RGBAFormat,
+  Sprite
+} from 'three';
 import GlbLayer from '../LoadService/glbLayer';
 import { bloom } from '../Postprocessing/bloom';
 
@@ -21,7 +29,7 @@ class LoadModels {
   }
 
   addModelGroup(name) {
-    const modelGroup = new THREE.Group();
+    const modelGroup = new Group();
     modelGroup.name = name;
     this.scene.add(modelGroup);
     this.modelGroupsObj[name] = modelGroup;
@@ -31,7 +39,7 @@ class LoadModels {
     const { envmapUrl } = config;
     // eslint-disable-next-line no-param-reassign
     let cubeTexture;
-    if (envmapUrl.length > 0) cubeTexture = new THREE.CubeTextureLoader().load(envmapUrl);
+    if (envmapUrl.length > 0) cubeTexture = new CubeTextureLoader().load(envmapUrl);
     this.glbLayer.addGltfModel(url, key, null, (model, animation) => {
       const child = model;
       child.userData.config = config;
@@ -98,9 +106,9 @@ class LoadModels {
       if (cubeTexture) {
         // const cubeTexture = new THREE.CubeTextureLoader().load(envmapUrl);
         // eslint-disable-next-line no-param-reassign
-        cubeTexture.magFilter = THREE.LinearFilter;
+        cubeTexture.magFilter = LinearFilter;
         // eslint-disable-next-line no-param-reassign
-        cubeTexture.minFilter = THREE.LinearFilter;
+        cubeTexture.minFilter = LinearFilter;
         currMesh.material.envMapIntensity = envMapIntensity;
         currMesh.material.envMap = cubeTexture;
       }
@@ -154,10 +162,10 @@ class LoadModels {
     temp.startAnimation = () => this.toggleAnimation(true, temp);
     temp.stopAnimation = () => this.toggleAnimation(false, temp);
     temp.reStart = newSpeed => this.reStart(newSpeed, temp);
-    const mixer = new THREE.AnimationMixer(temp);
+    const mixer = new AnimationMixer(temp);
     mixer.speedScale = speed || 1.0;
     mixer.clipAction(animations[0]).play();
-    const clock = new THREE.Clock();
+    const clock = new Clock();
     this.animationManager.regist(`${temp.name}_animation`, () => {
       const t = clock.getDelta();
       mixer.update(t);
@@ -167,10 +175,10 @@ class LoadModels {
 
   reStart(newSpeed, model) {
     this.animationManager.unload(`${model.name}_animation`);
-    const mixer = new THREE.AnimationMixer(model);
+    const mixer = new AnimationMixer(model);
     mixer.timeScale = newSpeed;
     mixer.clipAction(model.animations[0]).play();
-    const clock = new THREE.Clock();
+    const clock = new Clock();
     this.animationManager.regist(`${model.name}_animation`, () => {
       const t = clock.getDelta();
       mixer.update(t);
@@ -201,7 +209,7 @@ class LoadModels {
         currMesh.material.opacity = 1;
       } else {
         currMesh.material.transparent = true;
-        currMesh.material.format = THREE.RGBAFormat;
+        currMesh.material.format = RGBAFormat;
         currMesh.material.opacity = 1 - progress;
       }
     } else {
@@ -237,19 +245,28 @@ class LoadModels {
 
     // 递归释放物体下的 几何体 和 材质
     const removeObj = obj => {
-      let arr = obj.children.filter(x => x);
-      arr.forEach(item => {
-        if (item.children.length) {
-          removeObj(item);
-        } else {
-          clearCache(item);
-          item.clear();
-          obj.remove(item);
-        }
-      });
-      obj.clear();
-      console.log(this.renderer.info);
-      arr = null;
+      // let arr = obj.children.filter(x => x);
+      // arr.forEach(item => {
+      //   if (item.children.length) {
+      //     removeObj(item);
+      //   } else {
+      //     clearCache(item);
+      //     item.clear();
+      //     obj.remove(item);
+      //   }
+      // });
+      // obj.clear();
+      // arr = null;
+      if (obj instanceof Group) {
+        obj.traverse(child => {
+          if (child.isMesh || child instanceof Sprite) {
+            clearCache(child);
+            child.clear();
+            obj.remove(child);
+          }
+        });
+        obj.clear();
+      }
     };
 
     // 移除 group

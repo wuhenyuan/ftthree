@@ -77,7 +77,6 @@
           dofEnabled: true, // 开启景深模糊
           unrealBloomEnabled: false, // 是否开启泛光
           saoEnabled: false,
-          fxaaEnabled: true, // 是否开启抗锯齿
           ssaoEnabled: false, // 环境光遮蔽
           ssrDistance: 0,
           ssrThickness: 0,
@@ -86,6 +85,7 @@
           dofFocus: 50.0,
           dofAperture: 0.025,
           dofMaxblur: 0.01
+          smaaEnabled: false
         }
       });
       window.viewer = viewer;
