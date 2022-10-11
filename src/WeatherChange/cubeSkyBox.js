@@ -2,11 +2,11 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-28 10:55:46
+ * @LastEditTime: 2022-10-11 14:24:40
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import * as THREE from 'three';
+import { TextureLoader, Mesh, BoxBufferGeometry, ShaderMaterial, DoubleSide } from 'three';
 
 /**
  * @description 立方体天空盒
@@ -20,7 +20,7 @@ class CubeSkyBox {
     };
     this.viewer = viewer;
     this.sky = null; // 天空盒子
-    this.textureLoader = new THREE.TextureLoader();
+    this.textureLoader = new TextureLoader();
     this.currentTextures = null; // 当前的天空盒纹理
     Object.assign(this, opts);
     const that = this;
@@ -36,7 +36,7 @@ class CubeSkyBox {
    * @param textures2
    */
   initSkyBox(size, textures1, textures2) {
-    const box = new THREE.Mesh(new THREE.BoxBufferGeometry(1, 1, 1));
+    const box = new Mesh(new BoxBufferGeometry(1, 1, 1));
     box.scale.set(size, size, size);
     this.sky = box;
     this.sky.material = this.initSkyMaterials(textures1, textures2);
@@ -127,11 +127,11 @@ class CubeSkyBox {
     }
     `
     };
-    const material = new THREE.ShaderMaterial({
+    const material = new ShaderMaterial({
       uniforms: shader.uniforms,
       vertexShader: shader.vs,
       fragmentShader: shader.fs,
-      side: THREE.DoubleSide,
+      side: DoubleSide,
       transparent: true
     });
 

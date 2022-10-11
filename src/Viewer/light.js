@@ -1,4 +1,16 @@
-import * as THREE from 'three';
+import {
+  Group,
+  TextureLoader,
+  HemisphereLight,
+  AmbientLight,
+  SpotLight,
+  SpotLightHelper,
+  Object3D,
+  PointLight,
+  PointLightHelper,
+  DirectionalLight,
+  DirectionalLightHelper
+} from 'three';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
 import lensflare0 from '../assets/lensflare/lensflare0.png';
 import lensflare3 from '../assets/lensflare/lensflare3.png';
@@ -22,7 +34,7 @@ class LightsController {
   constructor(opts) {
     this.options = { ...opts };
     this.scene = this.options.scene;
-    this.lightGroup = new THREE.Group();
+    this.lightGroup = new Group();
     this.lightGroup.name = 'lightGroup';
     this.scene.add(this.lightGroup);
     this.initLights();
@@ -33,7 +45,7 @@ class LightsController {
    * @param {number} lensDistance -  光晕距离
    */
   addLensFlare(lensDistance) {
-    const loader = new THREE.TextureLoader();
+    const loader = new TextureLoader();
     const texture0 = loader.load(lensflare0);
     const texture1 = loader.load(lensflare3);
     const lensflare = new Lensflare();
@@ -52,7 +64,7 @@ class LightsController {
    * @param {number} intensity - 强度
    */
   addHemisphereLight(skyColor, groundColor, intensity) {
-    const hemiLight = new THREE.HemisphereLight(skyColor, groundColor, intensity);
+    const hemiLight = new HemisphereLight(skyColor, groundColor, intensity);
     hemiLight.name = 'hemiLight';
     this.lightGroup.add(hemiLight);
   }
@@ -65,7 +77,7 @@ class LightsController {
    * @param {number} options.color - 环境光颜色
    */
   addAmientLight({ visible, intensity, color }) {
-    const ambientLight = new THREE.AmbientLight(color); // soft white light
+    const ambientLight = new AmbientLight(color); // soft white light
     ambientLight.name = 'ambientLight';
     ambientLight.intensity = intensity;
     ambientLight.visible = visible;
@@ -101,7 +113,7 @@ class LightsController {
     target
   }) {
     let spotLightHelper = null;
-    const spotLight = new THREE.SpotLight(color, intensity);
+    const spotLight = new SpotLight(color, intensity);
     spotLight.name = name;
     spotLight.position.set(...position);
     spotLight.angle = angle || 0.68; // 光锥末端的宽度，以弧度为单位
@@ -120,13 +132,13 @@ class LightsController {
       spotLight.shadow.normalBias = normalBias || spotLight.shadow.normalBias; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
     }
     if (isHelper) {
-      spotLightHelper = new THREE.SpotLightHelper(spotLight);
+      spotLightHelper = new SpotLightHelper(spotLight);
       spotLightHelper.name = 'spotLightHelper';
       this.lightGroup.add(spotLightHelper);
     }
     if (target) {
       const { x: x1, y: y1, z: z1 } = target;
-      const targetObject = new THREE.Object3D();
+      const targetObject = new Object3D();
       targetObject.position.set(x1, y1, z1);
       this.scene.add(targetObject);
       spotLight.target = targetObject;
@@ -163,7 +175,7 @@ class LightsController {
     isLensFlare = false,
     lensDistance = 1
   }) {
-    const pointLight = new THREE.PointLight(color, intensity, distance);
+    const pointLight = new PointLight(color, intensity, distance);
     pointLight.name = name;
     pointLight.position.set(...position);
     pointLight.castShadow = isCastShadow;
@@ -172,7 +184,7 @@ class LightsController {
       pointLight.add(lensFlare);
     }
     if (isHelper) {
-      const pointLightHelper = new THREE.PointLightHelper(pointLight, distance);
+      const pointLightHelper = new PointLightHelper(pointLight, distance);
       this.lightGroup.add(pointLightHelper);
     }
     this.lightGroup.add(pointLight);
@@ -190,12 +202,12 @@ class LightsController {
    * @param {boolean} opts.isHelper - 是否开启灯光辅助
    */
   addDirectionalLight({ name, intensity, color, position, isCastShadow, isHelper }) {
-    const directionalLight = new THREE.DirectionalLight(color, intensity);
+    const directionalLight = new DirectionalLight(color, intensity);
     directionalLight.name = name;
     directionalLight.position.set(...position);
     directionalLight.castShadow = isCastShadow;
     if (isHelper) {
-      const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight, 1000);
+      const directionalLightHelper = new DirectionalLightHelper(directionalLight, 1000);
       this.lightGroup.add(directionalLightHelper);
     }
     this.lightGroup.add(directionalLight);

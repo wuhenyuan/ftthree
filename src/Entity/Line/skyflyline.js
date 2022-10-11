@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-17 16:03:23
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-16 21:31:38
+ * @LastEditTime: 2022-10-10 11:49:52
  */
 /*
  * @Description:
@@ -12,7 +12,16 @@
  * @LastEditors: xjh
  * @LastEditTime: 2021-09-13 16:57:04
  */
-import * as THREE from 'three';
+import {
+  Group,
+  Mesh,
+  PlaneBufferGeometry,
+  TextureLoader,
+  RepeatWrapping,
+  MeshBasicMaterial,
+  AdditiveBlending,
+  DoubleSide
+} from 'three';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 
@@ -36,14 +45,14 @@ class SkyFlyLine extends Entity {
       ''.concat(this.name, 'Update_').concat(this.id),
       this.update.bind(this)
     );
-    const lineGroup = new THREE.Group();
+    const lineGroup = new Group();
     const geometry = this.getGeometry();
     const material = this.getMaterial();
     for (let i = 0; i < lineNum; i++) {
       const [x1, y1, x2, y2] = bounds;
       const positionx = this.randomNum(x1, x2, 6);
       const positiony = this.randomNum(y1, y2, 6);
-      const mesh = new THREE.Mesh(geometry, material);
+      const mesh = new Mesh(geometry, material);
       // mesh.rotation.set(-Math.PI / 2, -Math.PI / 2, -Math.PI / 2);
       // mesh.position.set(-(position[1] + geoOffset.y), height, -(position[0] + geoOffset.x));  //相机y轴
       mesh.rotation.set(0, Math.PI / 2, Math.PI / 2);
@@ -72,7 +81,7 @@ class SkyFlyLine extends Entity {
   }
 
   getGeometry() {
-    const geometry = new THREE.PlaneBufferGeometry(200, 100000);
+    const geometry = new PlaneBufferGeometry(200, 100000);
     return geometry;
     // return geometry;
   }
@@ -102,16 +111,16 @@ class SkyFlyLine extends Entity {
 
   getMaterial() {
     const { imgurl } = this;
-    const texture = new THREE.TextureLoader().load(imgurl);
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
+    const texture = new TextureLoader().load(imgurl);
+    texture.wrapS = RepeatWrapping;
+    texture.wrapT = RepeatWrapping;
     texture.repeat.set(1, 3);
-    const material = new THREE.MeshBasicMaterial({
+    const material = new MeshBasicMaterial({
       map: texture,
       transparent: true,
       depthTest: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide
+      blending: AdditiveBlending,
+      side: DoubleSide
     });
     return material;
   }

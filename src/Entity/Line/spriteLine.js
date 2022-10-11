@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import { Mesh, Clock, TextureLoader, RepeatWrapping, BufferGeometry, BufferAttribute } from 'three';
 
 import { MeshLine, MeshLineMaterial } from 'three.meshline';
 // import { Line2 } from 'three/examples/jsm/lines/Line2';
@@ -69,8 +69,8 @@ class SpriteLine extends Entity {
     meshLine.setGeometry(geometry);
     const material = this.getLineMaterial(lineWidth, map);
     material.uniforms.resolution.value.set(canvas.clientWidth, canvas.clientHeight);
-    const spriteLine = new THREE.Mesh(meshLine.geometry, material);
-    spriteLine.clock = new THREE.Clock();
+    const spriteLine = new Mesh(meshLine.geometry, material);
+    spriteLine.clock = new Clock();
     return spriteLine;
   }
 
@@ -83,10 +83,10 @@ class SpriteLine extends Entity {
    * @returns {material} 材质
    */
   getLineMaterial(lineWidth, map) {
-    const texture = new THREE.TextureLoader().load(map);
+    const texture = new TextureLoader().load(map);
     texture.anisotropy = 16;
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
+    texture.wrapS = RepeatWrapping;
+    texture.wrapT = RepeatWrapping;
     return new MeshLineMaterial({
       map: texture,
       useMap: true,
@@ -108,8 +108,8 @@ class SpriteLine extends Entity {
    * @returns {geometry}线几何
    */
   createLineGeometry(path) {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(path), 3));
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(path), 3));
     return geometry;
   }
 

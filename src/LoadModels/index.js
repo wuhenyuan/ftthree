@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-09 10:20:48
+ * @LastEditTime: 2022-10-11 14:28:51
  */
 import {
   Group,
@@ -12,7 +12,8 @@ import {
   AnimationMixer,
   Clock,
   RGBAFormat,
-  Sprite
+  Sprite,
+  Cache
 } from 'three';
 import GlbLayer from '../LoadService/glbLayer';
 import { bloom } from '../Postprocessing/bloom';
@@ -86,33 +87,31 @@ class LoadModels {
       depthWrite,
       alphaTest,
       envMapIntensity,
-      renderOrder
+      renderOrder,
+      isChange = true
     } = config;
     const currMesh = mesh;
     if (currMesh.isMesh) {
-      currMesh.userData.config = config;
-      currMesh.material.opacity = opacity || 1.0;
-      currMesh.material.transparent = transparent || false;
-      currMesh.renderOrder = renderOrder || 0;
-      // 手动加个Uuid
-      if (!currMesh.uuid) {
-        currMesh.uuid = this.createUuid();
+      if (isChange) {
+        currMesh.userData.config = config;
+        currMesh.material.opacity = opacity || 1.0;
+        currMesh.material.transparent = transparent || false;
+        currMesh.renderOrder = renderOrder || 0;
+        currMesh.material.depthWrite = depthWrite || true;
+        currMesh.material.depthTest = depthTestState || false;
+        if (transparent) currMesh.material.alphaTest = alphaTest || 0;
+        currMesh.material.needsUpdate = true;
+        if (cubeTexture) {
+          // eslint-disable-next-line no-param-reassign
+          cubeTexture.magFilter = LinearFilter;
+          // eslint-disable-next-line no-param-reassign
+          cubeTexture.minFilter = LinearFilter;
+          currMesh.material.envMapIntensity = envMapIntensity;
+          currMesh.material.envMap = cubeTexture;
+        }
       }
-      if (castShadow) currMesh.castShadow = castShadow;
-      if (receiveShadow) currMesh.receiveShadow = receiveShadow;
-      currMesh.material.depthWrite = depthWrite || true;
-      currMesh.material.depthTest = depthTestState || true;
-      currMesh.material.alphaTest = alphaTest || 0;
-      if (cubeTexture) {
-        // const cubeTexture = new THREE.CubeTextureLoader().load(envmapUrl);
-        // eslint-disable-next-line no-param-reassign
-        cubeTexture.magFilter = LinearFilter;
-        // eslint-disable-next-line no-param-reassign
-        cubeTexture.minFilter = LinearFilter;
-        currMesh.material.envMapIntensity = envMapIntensity;
-        currMesh.material.envMap = cubeTexture;
-      }
-      currMesh.material.needsUpdate = true;
+      currMesh.castShadow = castShadow || false;
+      currMesh.receiveShadow = receiveShadow || false;
     } else {
       currMesh.children.map(item => {
         return this.setDeptAndShadow(config, item, cubeTexture);
@@ -240,23 +239,10 @@ class LoadModels {
         }
       }
       item.material.dispose();
-      cancelAnimationFrame(this.animationId);
     };
 
     // 递归释放物体下的 几何体 和 材质
     const removeObj = obj => {
-      // let arr = obj.children.filter(x => x);
-      // arr.forEach(item => {
-      //   if (item.children.length) {
-      //     removeObj(item);
-      //   } else {
-      //     clearCache(item);
-      //     item.clear();
-      //     obj.remove(item);
-      //   }
-      // });
-      // obj.clear();
-      // arr = null;
       if (obj instanceof Group) {
         obj.traverse(child => {
           if (child.isMesh || child instanceof Sprite) {
@@ -266,9 +252,11 @@ class LoadModels {
           }
         });
         obj.clear();
+        cancelAnimationFrame(this.animationId);
+        Cache.clear();
+        console.log(this.renderer.info);
       }
     };
-
     // 移除 group
     removeObj(group);
   }

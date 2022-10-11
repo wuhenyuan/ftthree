@@ -2,11 +2,11 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-05 11:56:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-23 16:41:56
+ * @LastEditTime: 2022-10-10 16:55:12
  * @FilePath: \ftthree\src\Postprocessing\perspectiveMode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import * as THREE from 'three';
+import { Group } from 'three';
 
 class PerspectiveMode {
   /**
@@ -78,7 +78,7 @@ class PerspectiveMode {
           curmodel.visible = true;
           const curmaterial = material[model.name] ? material[model.name] : material.default;
 
-          if (model instanceof THREE.Group) {
+          if (model instanceof Group) {
             if (hidemesh.indexOf(model.name) !== -1) {
               curmodel.renderOrder = 20;
               curmodel.visible = !!display;
@@ -129,7 +129,7 @@ class PerspectiveMode {
       if (object.material) object.material.dispose();
       if (object.material?.map) object.material.map.dispose();
 
-      if (object instanceof THREE.Group) {
+      if (object instanceof Group) {
         object.traverse(mesh => {
           if (mesh.geometry) mesh.geometry.dispose();
           if (mesh.material) mesh.material.dispose();

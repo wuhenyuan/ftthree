@@ -3,9 +3,9 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-15 15:23:31
+ * @LastEditTime: 2022-10-11 11:03:43
  */
-import * as THREE from 'three';
+import { Fog } from 'three';
 import SkyBox from './skybox';
 import LightsController from '../Viewer/light';
 import SkyUtils from '../Viewer/skyUtils';
@@ -27,12 +27,8 @@ export default class Environment {
 
   setRenderer(renderer) {
     const { exposure, shadowEnabled } = renderer;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = shadowEnabled;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.outputEncoding = THREE.sRGBEncoding;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = exposure; // 渲染器将允许多少光线进入
+    this.renderer.toneMappingExposure = exposure || 1; // 渲染器将允许多少光线进入
     // this.renderer.logarithmicDepthBuffer = true;
   }
 
@@ -52,9 +48,9 @@ export default class Environment {
   }
 
   setFog(fog) {
-    const { isOpen, color, density, near, far } = fog;
+    const { isOpen, color, near, far } = fog;
     if (isOpen) {
-      this.scene.fog = new THREE.Fog(color, near, far, density);
+      this.scene.fog = new Fog(color, near, far);
     } else {
       this.scene.fog = undefined;
     }

@@ -3,10 +3,10 @@
  * @Autor: xjh
  * @Date: 2022-06-22 10:59:08
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-23 18:56:05
+ * @LastEditTime: 2022-10-10 16:57:25
  */
 // import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils';
-import * as THREE from 'three';
+import { Mesh, Clock, Vector2, Color, DoubleSide, BufferGeometry, BufferAttribute } from 'three';
 import { MeshLine, MeshLineMaterial } from 'three.meshline';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
@@ -48,8 +48,8 @@ class SoildLine extends Entity {
     const meshLine = new MeshLine();
     meshLine.setGeometry(geometry);
     const material = this.getLineMaterial(width, color, canvas);
-    const mesh = new THREE.Mesh(meshLine.geometry, material);
-    mesh.clock = new THREE.Clock();
+    const mesh = new Mesh(meshLine.geometry, material);
+    mesh.clock = new Clock();
     mesh.renderOrder = this.renderOrder;
     mesh.name = this.name;
     this.entities.push(mesh);
@@ -57,10 +57,10 @@ class SoildLine extends Entity {
   }
 
   getLineMaterial(width, linecolor, canvas) {
-    this.resolution = new THREE.Vector2(canvas.clientWidth, canvas.clientHeight);
+    this.resolution = new Vector2(canvas.clientWidth, canvas.clientHeight);
     return new MeshLineMaterial({
       useMap: false,
-      color: new THREE.Color(linecolor),
+      color: new Color(linecolor),
       opacity: 1,
       dashArray: 0,
       dashOffset: 0,
@@ -71,7 +71,7 @@ class SoildLine extends Entity {
       transparent: true,
       sizeAttenuation: false,
       resolution: this.resolution,
-      side: THREE.DoubleSide,
+      side: DoubleSide,
       polygonOffset: this.polygonOffset || 0,
       polygonOffsetUnits: this.polygonOffsetUnits || 0,
       polygonOffsetFactor: this.polygonOffsetFactor || 0
@@ -79,8 +79,8 @@ class SoildLine extends Entity {
   }
 
   static createLineGeometry(path) {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(path), 3));
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(path), 3));
     return geometry;
   }
 

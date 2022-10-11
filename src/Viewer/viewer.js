@@ -11,7 +11,10 @@ import {
   Group,
   Sprite,
   Mesh,
-  Object3D
+  Object3D,
+  PCFSoftShadowMap,
+  ACESFilmicToneMapping,
+  Cache
 } from 'three';
 
 import TWEEN from '@tweenjs/tween.js';
@@ -51,7 +54,7 @@ class Viewer {
      * @description 版本号
      * @type {REVISION}
      */
-    this.REVISION = `1.1.3-alpha.0`;
+    this.REVISION = `1.1.4-alpha.0`;
     this.buildTime = date.toLocaleString();
 
     /**
@@ -96,10 +99,12 @@ class Viewer {
     });
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     // this.renderer.physicallyCorrectLights = true;
-    // this.renderer.sortObjects = true;
     this.renderer.setClearColor(new Color(opts.backColor || '#000000'));
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = false;
+    this.renderer.shadowMap.type = PCFSoftShadowMap;
     this.renderer.outputEncoding = sRGBEncoding;
+    this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1;
     this.canvas.appendChild(this.renderer.domElement);
 
@@ -146,7 +151,7 @@ class Viewer {
     };
 
     const defaultParams = {
-      enabled: true, // 是否开启后处理
+      enabled: false, // 是否开启后处理
       outlineEnabled: false, // 是否开启外轮廓高亮
       bloomRadius: 3, // 泛光半径
       bloomStrength: 0, // 泛光强度
@@ -215,11 +220,11 @@ class Viewer {
     });
     const sceneRender = () => {
       this.cameraControl.update();
-      this.renderer.render(this.scene, this.camera);
-      if (this.composer.composerEnabled) {
+      if (!this.composer.composerEnabled) {
+        this.renderer.render(this.scene, this.camera);
+      } else {
         if (this.composer.unrealBloomPass) this.readyToBloom();
         this.composer.composer.render();
-        this.renderer.clearDepth();
       }
       this.css3dRenderer.render(this.scene, this.camera);
       this.animationManager.excute();
@@ -331,6 +336,11 @@ class Viewer {
     group.remove(entity);
   }
 
+  /**
+   * @description 创建tween动画
+   * @param {*} object
+   * @returns
+   */
   createTween(object) {
     const tween = new TWEEN.Tween(object.startObject) // Create a new tween that modifies 'coords'.
       .to(object.endObject, object.duration) // Move to (300, 200) in 1 second.
@@ -418,22 +428,34 @@ class Viewer {
    * @description 销毁场景
    */
   destroy() {
-    if (this.scene.children.length > 0) {
-      for (let i = 0; i < this.scene.children.length; i++) {
-        this.disposeMesh(this.scene.children[i]);
-        this.scene.remove(this.scene.children[i]);
+    try {
+      if (this.scene.children.length > 0) {
+        for (let i = 0; i < this.scene.children.length; i++) {
+          const mesh = this.scene.children[i];
+          this.disposeMesh(mesh);
+          mesh.clear();
+          this.scene.remove(mesh);
+        }
       }
+      window.removeEventListener('resize', this.resize);
+      this.scene.clear();
+      this.camera = null;
+      this.canvas = null;
+      this.css3dRenderer = null;
+      this.renderer.dispose();
+      this.renderer.forceContextLoss();
+      const gl = this.renderer.domElement.getContext('webgl');
+      // eslint-disable-next-line no-unused-expressions
+      gl && gl.getExtension('WEBGL_lose_context').loseContext();
+      console.log(this.renderer.info);
+      this.renderer.domElement = null;
+      this.renderer.content = null;
+      this.renderer = null;
+      cancelAnimationFrame(this.animationId);
+      Cache.clear();
+    } catch (e) {
+      console.log(e);
     }
-    cancelAnimationFrame(this.animationId);
-    this.scene = null;
-    this.camera = null;
-    this.canvas = null;
-    this.css3dRenderer = null;
-    this.renderer.dispose();
-    this.renderer.forceContextLoss();
-    // this.renderer.context = null;
-    this.renderer.domElement = null;
-    this.renderer = null;
   }
 }
 

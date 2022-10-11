@@ -2,11 +2,22 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-19 10:26:23
+ * @LastEditTime: 2022-10-11 14:23:23
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import * as THREE from 'three';
+import {
+  Color,
+  Vector3,
+  SphereBufferGeometry,
+  ShaderMaterial,
+  BackSide,
+  Mesh,
+  sRGBEncoding,
+  CubeTextureLoader,
+  TextureLoader,
+  RepeatWrapping
+} from 'three';
 /**
  * @description 天空盒
  */
@@ -18,8 +29,8 @@ class SkyUtils {
    * @param {number} radius -  半径 推荐radius最小值为4000，最大值为20000
    * @param {number}widthSegments -  - 宽度段
    * @param {number}heightSegments - 高度段
-   * @param {THREE.Vector3}skyCenter - 天空中心
-   * @returns {THREE.Mesh} sky
+   * @param {fthree.Vector3}skyCenter - 天空中心
+   * @returns {fthree.Mesh} sky
    */
   static createSky(radius, widthSegments, heightSegments, skyCenter) {
     const vertexShader = `
@@ -49,24 +60,24 @@ class SkyUtils {
       gl_FragColor = vec4(color , 1.0 );
     }`;
     const uniforms = {
-      topColor: { value: new THREE.Color(0x86b6f5) },
-      skylineColor: { value: new THREE.Color(0xffffff) },
-      bottomColor: { value: new THREE.Color(0x999999) },
+      topColor: { value: new Color(0x86b6f5) },
+      skylineColor: { value: new Color(0xffffff) },
+      bottomColor: { value: new Color(0x999999) },
       offset: { value: 400 },
       exponent: { value: 0.9 },
-      skyCenter: { value: skyCenter || new THREE.Vector3() }
+      skyCenter: { value: skyCenter || new Vector3() }
     };
     // note that the camera's far distance should bigger than the radius,
     // otherwise, you cannot see the sky
-    const skyGeo = new THREE.SphereBufferGeometry(radius, widthSegments, heightSegments);
-    const skyMat = new THREE.ShaderMaterial({
+    const skyGeo = new SphereBufferGeometry(radius, widthSegments, heightSegments);
+    const skyMat = new ShaderMaterial({
       uniforms,
       vertexShader,
       fragmentShader,
-      side: THREE.BackSide
+      side: BackSide
     });
 
-    const sky = new THREE.Mesh(skyGeo, skyMat);
+    const sky = new Mesh(skyGeo, skyMat);
     sky.name = this.NAME;
     sky.userData.selectable = false;
     return sky;
@@ -78,7 +89,7 @@ class SkyUtils {
    * @returns {THREE.Texture}  天空纹理
    */
   static createSkyFromTextures(url) {
-    const loader = new THREE.CubeTextureLoader();
+    const loader = new CubeTextureLoader();
     loader.setPath(url);
     // six pictures in order of: x, -x, y, -y, z, -z, aka, right, left, top, bottom, front, back
     const pictures = ['right.jpg', 'left.jpg', 'top.jpg', 'bottom.jpg', 'front.jpg', 'back.jpg']; // y轴向上
@@ -87,7 +98,7 @@ class SkyUtils {
     return new Promise(resolve => {
       loader.load(pictures, t => {
         // eslint-disable-next-line no-param-reassign
-        t.encoding = THREE.sRGBEncoding;
+        t.encoding = sRGBEncoding;
         resolve(t);
       });
     });
@@ -102,28 +113,28 @@ class SkyUtils {
    * @returns {THREE.Mesh} sky
    */
   static createSphereSkyBox(radius, map, color, positions) {
-    const loader = new THREE.TextureLoader();
+    const loader = new TextureLoader();
     return new Promise(resolve => {
       loader.load(map, texture => {
         const t = texture;
-        t.wrapS = THREE.RepeatWrapping;
-        t.wrapT = THREE.RepeatWrapping;
-        t.encoding = THREE.sRGBEncoding;
-        const geometry = new THREE.SphereBufferGeometry(radius, 64, 64, 0, 2 * Math.PI, 0, Math.PI);
+        t.wrapS = RepeatWrapping;
+        t.wrapT = RepeatWrapping;
+        t.encoding = sRGBEncoding;
+        const geometry = new SphereBufferGeometry(radius, 64, 64, 0, 2 * Math.PI, 0, Math.PI);
         const c = {
           map: { type: 't', value: texture },
-          color: { type: 'c', value: new THREE.Color(color) }
+          color: { type: 'c', value: new Color(color) }
         };
-        const material = new THREE.ShaderMaterial({
+        const material = new ShaderMaterial({
           uniforms: c,
           vertexShader:
             'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nvoid main() {\r\n  vUv = uv;\r\n  gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\r\n}\r\n',
           fragmentShader:
             'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nuniform sampler2D map;\r\nuniform vec3 color;\r\nvoid main() {\r\n  gl_FragColor = texture2D(map, vUv);\r\n  gl_FragColor.rgb *= color;\r\n}\r\n',
-          side: THREE.BackSide,
+          side: BackSide,
           transparent: false
         });
-        const skyBox = new THREE.Mesh(geometry, material);
+        const skyBox = new Mesh(geometry, material);
         skyBox.name = 'skybox';
         if (positions && positions.length > 0) skyBox.position.set(...positions);
         resolve(skyBox);
@@ -142,10 +153,10 @@ class SkyUtils {
   static updateSphereSkybox(scene, { radius, map, positions }) {
     const skyBox = scene.getObjectByName('skybox');
     if (skyBox) {
-      skyBox.geometry = new THREE.SphereBufferGeometry(radius, 64, 64, 0, 2 * Math.PI, 0, Math.PI);
-      const l = new THREE.TextureLoader().load(map);
-      l.wrapS = THREE.RepeatWrapping;
-      l.wrapT = THREE.RepeatWrapping;
+      skyBox.geometry = new SphereBufferGeometry(radius, 64, 64, 0, 2 * Math.PI, 0, Math.PI);
+      const l = new TextureLoader().load(map);
+      l.wrapS = RepeatWrapping;
+      l.wrapT = RepeatWrapping;
       skyBox.material.uniforms.map.value = l;
       skyBox.position.set(...positions);
     }

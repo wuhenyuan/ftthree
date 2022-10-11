@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-09 17:35:19
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-09 10:48:33
+ * @LastEditTime: 2022-10-10 15:51:29
  * @FilePath: \ftthree\src\LoadService\glbLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -47,14 +47,6 @@ class GlbLayer {
       .setKTX2Loader(KTX2_LOADER.detectSupport(this.renderer))
       .setMeshoptDecoder(MeshoptDecoder);
     this.gltfLoader.register(parser => new GLTFInstancingExtension(parser));
-
-    // this.gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    // this.gltfLoader.register(parser => new GLTFInstancingExtension(parser));
-    // const dracoLoader = new DRACOLoader();
-    // dracoLoader.setDecoderPath(workerUrl);
-    // dracoLoader.setDecoderConfig({ type: 'js' });
-    // dracoLoader.preload();
-    // this.gltfLoader.setDRACOLoader(dracoLoader);
   }
 
   /**
@@ -62,6 +54,7 @@ class GlbLayer {
    * @param {string} url - glb地址
    * @param {string} key - glb图层名称
    * @param {object} config - 需要存储在glb的要素信息
+   * @param isInstance
    * @param {Function} callback - 回调函数（返回模型以及模型动画）
    */
   addGltfModel(url, key, config, callback) {

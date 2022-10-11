@@ -1,4 +1,4 @@
-## 0.3.4 (2022-09-29)
+## 0.3.4 (2022-10-09)
 
 ### ✨ Features | 新功能
 
@@ -90,6 +90,7 @@
 - **components:** 修改专题切换逻辑 ([e8411c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8411c4))
 - **components:** he 合并代码 ([4bd18b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bd18b2))
 - **components:** object3d 默认 z 向上 ([80fae80](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80fae80))
+- **components:** three 版本上升到 142 ([11d936c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/11d936c))
 - **components:** threejs 版本调整为 133 版本 ([797dd58](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/797dd58))
 - **components:** threejs 版本上升为 134 ([7d06e6f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7d06e6f))
 - **components:** viewer 新增 logo 标注 ([3e6fe30](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3e6fe30))
