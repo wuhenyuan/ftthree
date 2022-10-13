@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:26:29
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-11 11:04:45
+ * @LastEditTime: 2022-10-12 11:54:40
  */
 import {
   TextureLoader,
@@ -55,7 +55,6 @@ export default class SkyBox {
   reload({ isVisible, radius, isUpdate, texture, position, rotation }) {
     const skyBox = this.scene.getObjectByName('sphereSkyBox');
     skyBox.geometry = new SphereBufferGeometry(radius, 64, 64, 0, 2 * Math.PI, 0, Math.PI);
-    console.log(skyBox.geometry);
     if (isUpdate) {
       new TextureLoader().load(texture, l => {
         const map = l;

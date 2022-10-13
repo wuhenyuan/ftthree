@@ -137,9 +137,9 @@ class LightsController {
       this.lightGroup.add(spotLightHelper);
     }
     if (target) {
-      const { x: x1, y: y1, z: z1 } = target;
+      // const { x: x1, y: y1, z: z1 } = target;
       const targetObject = new Object3D();
-      targetObject.position.set(x1, y1, z1);
+      targetObject.position.set(...target);
       this.scene.add(targetObject);
       spotLight.target = targetObject;
       if (spotLightHelper) {

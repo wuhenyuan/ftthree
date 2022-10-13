@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:32:36
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-30 11:33:41
+ * @LastEditTime: 2022-10-12 11:54:26
  */
 import * as THREE from 'three';
 import { GroundMirror } from '../Postprocessing/reflector';
@@ -39,7 +39,6 @@ export default class EffectsManage {
         default:
           break;
       }
-      console.log('设置图层特效', this.list);
       this.viewer.addEntityLayer(this.list, this.name);
       return item;
     });
