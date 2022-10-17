@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-17 15:35:27
+ * @LastEditors: cy
+ * @LastEditTime: 2022-10-17 15:54:56
  */
 import {
   Group,
@@ -164,9 +164,8 @@ class LoadModels {
     temp.reStart = newSpeed => this.reStart(newSpeed, temp);
     const mixer = new AnimationMixer(temp);
     mixer.timeScale = speed || 1.0;
-    console.log(startTime * animations[0].duration);
-    mixer.setTime(0 || startTime * animations[0].duration);
     mixer.clipAction(animations[0]).play();
+    mixer.setTime(0 || startTime * animations[0].duration);
     const clock = new Clock();
     this.animationManager.regist(`${temp.name}_animation`, () => {
       const t = clock.getDelta();
