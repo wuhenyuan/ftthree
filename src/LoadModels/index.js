@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-11 14:28:51
+ * @LastEditTime: 2022-10-17 15:35:27
  */
 import {
   Group,
@@ -134,9 +134,10 @@ class LoadModels {
 
   bindAnimationManager(item, model, key) {
     const { name, offset } = item;
-    const mesh = model.children.filter(child => {
-      return child.name === name;
-    })[0];
+    // const mesh = model.children.filter(child => {
+    //   return child.name === name;
+    // })[0];
+    const mesh = model.getObjectByName(name);
     this.animationManager.regist(
       ''.concat(`Update_uvMap_${key}_${name}`),
       LoadModels.uvMapOnRender.bind(this, mesh, offset)
@@ -155,14 +156,16 @@ class LoadModels {
     const { config } = temp.userData;
     if (config.animation === undefined) return;
     if (config.animation.isOpen === undefined) return;
-    const { speed, isOpen } = temp.userData.config.animation;
+    const { speed, isOpen, startTime } = temp.userData.config.animation;
     if (animations.length <= 0) return;
     temp.animations = animations;
     temp.startAnimation = () => this.toggleAnimation(true, temp);
     temp.stopAnimation = () => this.toggleAnimation(false, temp);
     temp.reStart = newSpeed => this.reStart(newSpeed, temp);
     const mixer = new AnimationMixer(temp);
-    mixer.speedScale = speed || 1.0;
+    mixer.timeScale = speed || 1.0;
+    console.log(startTime * animations[0].duration);
+    mixer.setTime(0 || startTime * animations[0].duration);
     mixer.clipAction(animations[0]).play();
     const clock = new Clock();
     this.animationManager.regist(`${temp.name}_animation`, () => {
