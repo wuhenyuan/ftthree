@@ -2,12 +2,12 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-23 17:25:04
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-08 16:22:31
+ * @LastEditTime: 2022-10-21 17:47:26
  * @FilePath: \ftthree\src\Entity\Polygon\water.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { TextureLoader, RepeatWrapping, PlaneGeometry, Vector3 } from 'three';
+import { TextureLoader, RepeatWrapping, PlaneGeometry, Vector3, DoubleSide } from 'three';
 import { Water } from 'three/examples/jsm/objects/Water';
 import baseMap from '../../assets/texture/waternormals.jpg';
 
@@ -22,8 +22,8 @@ import baseMap from '../../assets/texture/waternormals.jpg';
  * @param {number} opts.distortionScale -波浪深度
  * @param {number} opts.size -波浪密度
  * @param {number} opts.highly -水面高度
- * @param {number} opts.flowing -水流方向及速度
- * @param {fthree.BufferGeometry} opts.geometry -几何对象
+ * @param {number} opts.flowSpeed -水流速度
+ * @param {number} opts.direction -水流方向
  */
 class Ocean {
   constructor(viewer, opts) {
@@ -43,12 +43,9 @@ class Ocean {
       sunColor, // 太阳光颜色
       waterColor, // 水面颜色
       distortionScale, // 波浪深度
-      size // 波浪密度
-      // encoding, // 是否开启RGB模式（如开启gamma，则需true。否则false。开启后期通道需设置为false）
-      // highly // 水面高度
-      // geometry
+      size, // 波浪密度
+      direction
     } = opts;
-
     this.t = new TextureLoader().load(baseMap);
     this.t.wrapS = RepeatWrapping;
     this.t.wrapT = RepeatWrapping;
@@ -57,17 +54,20 @@ class Ocean {
       textureWidth: texture || 1024,
       textureHeight: texture || 1024,
       waterNormals: this.t,
-      sunDirection: new Vector3(),
+      sunDirection: new Vector3(0.8, 0.8, 0.8),
       sunColor: sunColor || 0xfffbf5,
-      waterColor: waterColor || 0x2294ff,
-      distortionScale: distortionScale || 2
+      waterColor: waterColor || 0x0051b6,
+      distortionScale: distortionScale || 2,
+      side: DoubleSide,
+      fog: true
     });
     this.mesh.rotation.x = -Math.PI / 2;
     this.mesh.name = 'ocean';
     this.material = this.mesh.material;
-    this.material.uniforms.alpha.value = alpha || 1;
+    this.material.uniforms.alpha.value = alpha || 0.9;
     this.material.uniforms.size.value = size || 0.1;
     this.viewer.scene.add(this.mesh);
+    this.returnDir(direction);
     // this.mesh.visible = false;
     this.viewer.animationManager.regist(
       ''.concat(this.name, 'Update_').concat(this.id),
@@ -75,9 +75,21 @@ class Ocean {
     );
   }
 
+  returnDir(value) {
+    if (value === 1) {
+      this.Dir = 1;
+    } else if (value === 2) {
+      this.Dir = -1;
+    } else if (value === 3) {
+      this.Dir = -1;
+    } else {
+      this.Dir = 1;
+    }
+  }
+
   update() {
     if (this.material) {
-      this.material.uniforms.time.value += this.flowing / 60;
+      this.material.uniforms.time.value += this.flowSpeed * this.Dir * 0.0005;
     }
   }
 

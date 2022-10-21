@@ -1,4 +1,4 @@
-## 0.3.4 (2022-10-17)
+## 0.3.4 (2022-10-21)
 
 ### ✨ Features | 新功能
 
@@ -9,6 +9,7 @@
 - **components): feat(components:** 新增天空盒类案例 ([adb9dc8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/adb9dc8))
 - **components): feat(components:** 新增贴图天空盒案例 ([41a34e9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/41a34e9))
 - **components): feat(components:** 新增纹理飞线 ([06830e3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/06830e3))
+- **components): fix(components:**  修复相机旋转不正常 ([fe016a7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fe016a7))
 - **components:** 1、抽出 resize 方法供外部调用 ([8c18abc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c18abc))
 - **components:** 1、完善 marker 功能 ([873c26e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/873c26e))
 - **components:** 1、新增 label 目录 2、新增 marker 图标功能 3、新增点击事件注册 ([4094650](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4094650))
@@ -102,6 +103,7 @@
 
 - 完善墙体效果，以及新增示例 ([ea063b8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ea063b8))
 - **components): feat(components): feat(components:** 新增模型加载测试页面 ([92b67ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92b67ab))
+- **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
 - **components:** 调整部分案例 ([d6c0124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d6c0124))
 - **components:** 调整部分示例 ([4e1331d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e1331d))
 - **components:** 调整部分文档功能注释 2）所有向量修改为数组传入配置 3）将 marker 类修改为精灵图类 ([091618d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/091618d))

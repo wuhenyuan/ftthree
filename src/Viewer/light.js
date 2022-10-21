@@ -53,7 +53,6 @@ class LightsController {
     const loader = new TextureLoader();
     const texture0 = loader.load(lensflare0);
     const texture1 = loader.load(lensflare3);
-    console.log(texture0, texture1);
     texture0.encoding = sRGBEncoding;
     texture1.encoding = sRGBEncoding;
     const lensflare = new Lensflare();
@@ -79,9 +78,9 @@ class LightsController {
    */
   addHemisphereLight(skyColor, groundColor, intensity) {
     const hemiLight = new HemisphereLight(
-      0xffffff || skyColor,
-      0x888888 || groundColor,
-      0.2 || intensity
+      skyColor || 0xffffff,
+      groundColor || 0x888888,
+      intensity || 0.2
     );
     hemiLight.name = 'hemiLight';
     this.lightGroup.add(hemiLight);
@@ -250,13 +249,13 @@ class LightsController {
     } else {
       this.sunLight[this.sunList].position.set(0, 500, 500);
     }
-    this.sunLight[this.sunList].castShadow = false || isCastShadow;
-    this.sunLight[this.sunList].shadow.mapSize.width = 2048 || definition;
-    this.sunLight[this.sunList].shadow.mapSize.height = 2048 || definition;
+    this.sunLight[this.sunList].castShadow = isCastShadow || false;
+    this.sunLight[this.sunList].shadow.mapSize.width = definition || 2048;
+    this.sunLight[this.sunList].shadow.mapSize.height = definition || 2048;
     this.sunLight[this.sunList].shadow.camera.near = 10;
     this.sunLight[this.sunList].shadow.camera.far = 2000;
-    this.sunLight[this.sunList].shadow.bias = -0.000125 || -0.000005 * bias; // 阴影偏移
-    const d = 500 || scope * 10;
+    this.sunLight[this.sunList].shadow.bias = bias ? -0.000005 * bias : -0.000125; // 阴影偏移
+    const d = scope ? scope * 10 : 500;
     this.sunLight[this.sunList].shadow.camera.left = -d;
     this.sunLight[this.sunList].shadow.camera.right = d;
     this.sunLight[this.sunList].shadow.camera.top = d;

@@ -20,19 +20,19 @@ title: ocean
 
 海洋材质
 
-| Param                | Type                               | Description      |
-| -------------------- | ---------------------------------- | ---------------- |
-| viewer               | <code>Viewer</code>                | viewer 对象      |
-| opts                 | <code>object</code>                | 动态水面参数设置 |
-| opts.texture         | <code>number</code>                | 反射分辨率       |
-| opts.alpha           | <code>number</code>                | 透明度           |
-| opts.sunColor        | <code>string</code>                | 太阳光颜色       |
-| opts.waterColor      | <code>string</code>                | 水面颜色         |
-| opts.distortionScale | <code>number</code>                | 波浪深度         |
-| opts.size            | <code>number</code>                | 波浪密度         |
-| opts.highly          | <code>number</code>                | 水面高度         |
-| opts.flowing         | <code>number</code>                | 水流方向及速度   |
-| opts.geometry        | <code>fthree.BufferGeometry</code> | 几何对象         |
+| Param                | Type                | Description      |
+| -------------------- | ------------------- | ---------------- |
+| viewer               | <code>Viewer</code> | viewer 对象      |
+| opts                 | <code>object</code> | 动态水面参数设置 |
+| opts.texture         | <code>number</code> | 反射分辨率       |
+| opts.alpha           | <code>number</code> | 透明度           |
+| opts.sunColor        | <code>string</code> | 太阳光颜色       |
+| opts.waterColor      | <code>string</code> | 水面颜色         |
+| opts.distortionScale | <code>number</code> | 波浪深度         |
+| opts.size            | <code>number</code> | 波浪密度         |
+| opts.highly          | <code>number</code> | 水面高度         |
+| opts.flowSpeed       | <code>number</code> | 水流速度         |
+| opts.direction       | <code>number</code> | 水流方向         |
 
 <a name="Ocean+remove"></a>
 
@@ -89,6 +89,7 @@ title: ocean
     <div id="three-container"></div>
 
     <script src="../lib/ftthree.js"></script>
+    <script src="../lib/dat.gui.min.js"></script>
     <script>
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
@@ -114,7 +115,8 @@ title: ocean
         size: 1, //波浪密度
         encoding: true, //是否开启RGB模式（如开启gamma，则需true。否则false。开启后期通道需设置为false）
         highly: -3.848, //水面高度
-        flowing: 1 //水流方向及速度
+        flowSpeed: 60, //水流速度
+        direction: 0
       });
       console.log(ocean.material);
       const mesh = new ftthree.Mesh(geometry, ocean.material);
@@ -125,6 +127,71 @@ title: ocean
       mesh1.rotation.x = -Math.PI / 2;
       mesh1.position.set(4000, 200, 0);
       viewer.scene.add(mesh1);
+
+      const gui = new dat.GUI();
+
+      const waterUniforms = ocean.material.uniforms;
+
+      gui
+        .addColor(
+          {
+            waterColor: '#2294ff'
+          },
+          'waterColor'
+        )
+        .onChange(function (value) {
+          waterUniforms.waterColor.value.setStyle(value);
+        });
+
+      gui
+        .addColor(
+          {
+            sunColor: '#fffbf5'
+          },
+          'sunColor'
+        )
+        .onChange(function (value) {
+          waterUniforms.sunColor.value.setStyle(value);
+        });
+
+      gui
+        .add(
+          {
+            size: 1.0
+          },
+          'size',
+          0.1,
+          10
+        )
+        .onChange(function (value) {
+          waterUniforms.size.value = value;
+        });
+
+      gui
+        .add(
+          {
+            alpha: 1.0
+          },
+          'alpha',
+          0,
+          1
+        )
+        .onChange(function (value) {
+          waterUniforms.alpha.value = value;
+        });
+
+      gui
+        .add(
+          {
+            distortionScale: 1.0
+          },
+          'distortionScale',
+          0,
+          8
+        )
+        .onChange(function (value) {
+          waterUniforms.distortionScale.value = value;
+        });
     </script>
   </body>
 </html>
