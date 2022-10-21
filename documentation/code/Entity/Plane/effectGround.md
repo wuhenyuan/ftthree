@@ -109,8 +109,7 @@ title: effectGround
       viewer.scene.add(hemiLight);
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
         3000,
-        'http://10.0.3.10/ftthree/skybox/27.jpg',
-        '#ffffff'
+        'http://10.0.3.10/ftthree/skybox/27.jpg'
       ).then(skySphereBox => {
         skySphereBox.name = 'skybox';
         viewer.scene.add(skySphereBox);

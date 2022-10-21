@@ -10,13 +10,14 @@ import {
   AmbientLight,
   Group,
   Sprite,
-  Mesh,
   Object3D,
   PCFSoftShadowMap,
   ACESFilmicToneMapping,
-  Cache
+  Cache,
+  Fog,
+  FogExp2
 } from 'three';
-
+import WebGL from 'three/examples/jsm/capabilities/WebGL';
 import TWEEN from '@tweenjs/tween.js';
 import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
 import FTCameraControls from './ftCameraControls';
@@ -50,6 +51,11 @@ class Viewer {
     const isDOM = dom instanceof HTMLElement;
     const date = new Date();
 
+    if (WebGL.isWebGL2Available() === false) {
+      alert('友情提醒：对不起！您的浏览器不支持WebGL2.0，请把网页浏览器升级到最新版');
+      return false;
+    }
+
     /**
      * @description 版本号
      * @type {REVISION}
@@ -68,6 +74,11 @@ class Viewer {
      * @type {ftthree.Scene}
      */
     this.scene = new Scene();
+
+    this.fogExp2 = new FogExp2(0xc1dbfe, 0.001);
+    this.fogExp2.name = 'fogExp2';
+    this.fogExp = new Fog(0xc1dbfe, 500, 1500);
+    this.fogExp.name = 'fogExp';
 
     /**
      * @description 透视相机
@@ -95,7 +106,8 @@ class Viewer {
      */
     this.renderer = new WebGLRenderer({
       antialias: true,
-      alpha: true
+      alpha: !!opts.attribution
+      // preserveDrawingBuffer: true
     });
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     // this.renderer.physicallyCorrectLights = true;
@@ -177,6 +189,11 @@ class Viewer {
     this.materials = {};
 
     this.bloomLayer = createLayer(1);
+
+    /**
+     * @description 雾
+     */
+    this.fogExp = { isOpen: false, color: 0xc1dbfe, near: 500, far: 1500 };
 
     // 注册entity的click事件
     ClickHandle.initClickEvent(this);
@@ -394,12 +411,19 @@ class Viewer {
 
   readyToBloom() {
     this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
+    if (this.fogExp.isOpen) {
+      this.scene.fog.color.set(0x000000);
+    }
     this.composer.bloomComposer.render();
     this.scene.traverse(restoreMaterial(this.materials));
+    if (this.fogExp.isOpen) {
+      this.scene.fog.color.set(this.fogExp.color);
+      this.scene.fog.color.convertSRGBToLinear();
+    }
   }
 
   disposeMesh(mesh) {
-    if (mesh instanceof Mesh || mesh instanceof Sprite) {
+    if (mesh.isMesh || mesh instanceof Sprite) {
       if (mesh.geometry) mesh.geometry.dispose();
       if (mesh.material) {
         // eslint-disable-next-line no-restricted-syntax

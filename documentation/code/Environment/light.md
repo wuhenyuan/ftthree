@@ -8,16 +8,24 @@ title: light
 
 ## LightsController
 
+环境光 均匀照亮整个场景
+半球光 天空颜色和地板颜色之间的渐变光，照亮整个场景
+定向光 相互平行的太阳光线，无论位置如何，都具有无限范围
+点光源 无限小灯笼，从其位置向各个方向照明
+聚光灯 手电筒，锥形从亮到暗
+矩形区域光 摄影棚灯
+性能成本 AmbientLight < HemisphereLight < DirectionalLight < PointLight < SpotLight < RectAreaLight
+
 **Kind**: global class
 
 - [LightsController](#LightsController)
   - [new LightsController(opts)](#new_LightsController_new)
-  - [.addLensFlare(lensDistance)](#LightsController+addLensFlare)
   - [.addHemisphereLight(skyColor, groundColor, intensity)](#LightsController+addHemisphereLight)
   - [.addAmientLight(options)](#LightsController+addAmientLight)
   - [.addSpotLight(opts)](#LightsController+addSpotLight)
   - [.addPointLight(opts)](#LightsController+addPointLight)
-  - [.addDirectionalLight(opts)](#LightsController+addDirectionalLight)
+  - [.addSunLight(param0)](#LightsController+addSunLight)
+  - [.lensFlareSW(param0)](#LightsController+lensFlareSW)
 
 <a name="new_LightsController_new"></a>
 
@@ -30,18 +38,6 @@ title: light
 | opts       | <code>object</code>        | 光源调节参数 |
 | opts.scene | <code>ftthree.Scene</code> | 场景         |
 | opts.data  | <code>Array</code>         | 灯光数组     |
-
-<a name="LightsController+addLensFlare"></a>
-
-### lightsController.addLensFlare(lensDistance)
-
-开启光晕
-
-**Kind**: instance method of [<code>LightsController</code>](#LightsController)
-
-| Param        | Type                | Description |
-| ------------ | ------------------- | ----------- |
-| lensDistance | <code>number</code> | 光晕距离    |
 
 <a name="LightsController+addHemisphereLight"></a>
 
@@ -92,6 +88,7 @@ title: light
 | opts.isHelper     | <code>boolean</code> | 是否开启灯光辅助                                                                |
 | opts.normalBias   | <code>number</code>  | 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影 0.00 <---> 0.05 最好的区间 |
 | opts.bias         | <code>number</code>  | 平面，0.00 <---> 0.05 最好的区间                                                |
+| opts.target       |                      |                                                                                 |
 | opts.angle        | <code>number</code>  | 平面，光锥末端的宽度，以弧度为单位                                              |
 
 <a name="LightsController+addPointLight"></a>
@@ -111,28 +108,44 @@ title: light
 | opts.position     | <code>Array</code>   | 位置               |
 | opts.isCastShadow | <code>boolean</code> | 是否接受阴影       |
 | opts.distance     | <code>number</code>  | 光线从亮到暗的范围 |
-| opts.isLensFlare  | <code>boolean</code> | 是否开启光晕       |
-| opts.lensDistance | <code>number</code>  | 光晕距离           |
 | opts.isHelper     | <code>boolean</code> | 是否开启灯光辅助   |
 
-<a name="LightsController+addDirectionalLight"></a>
+<a name="LightsController+addSunLight"></a>
 
-### lightsController.addDirectionalLight(opts)
+### lightsController.addSunLight(param0)
 
-添加平行光
+主光源
 
 **Kind**: instance method of [<code>LightsController</code>](#LightsController)
 
-| Param             | Type                 | Description        |
-| ----------------- | -------------------- | ------------------ |
-| opts              | <code>object</code>  | 平行光参数         |
-| opts.name         | <code>string</code>  | 灯名称             |
-| opts.color        | <code>string</code>  | 颜色               |
-| opts.intensity    | <code>number</code>  | 强度               |
-| opts.position     | <code>Array</code>   | 位置               |
-| opts.isCastShadow | <code>boolean</code> | 是否接受阴影       |
-| opts.distance     | <code>number</code>  | 光线从亮到暗的范围 |
-| opts.isHelper     | <code>boolean</code> | 是否开启灯光辅助   |
+| Param               | Type                | Description        |
+| ------------------- | ------------------- | ------------------ |
+| param0              | <code>number</code> | 主光源参数         |
+| param0.name         | <code>number</code> | 主光源名称         |
+| param0.intensity    | <code>number</code> | -主光源强度        |
+| param0.color        | <code>number</code> | 主光源颜色         |
+| param0.isCastShadow | <code>number</code> | 是否投射阴影       |
+| param0.isHelper     | <code>number</code> | 是否开启辅助线开关 |
+| param0.high         | <code>number</code> | 主光源高度         |
+| param0.angle        | <code>number</code> | 主光源水平角度     |
+| param0.bias         | <code>number</code> | 主光源阴影偏移     |
+| param0.definition   | <code>number</code> | 主光源阴影清晰度   |
+| param0.scope        | <code>number</code> | 主光源阴影范围     |
+| param0.position     | <code>Array</code>  | 主光源坐标数组     |
+
+<a name="LightsController+lensFlareSW"></a>
+
+### lightsController.lensFlareSW(param0)
+
+太阳光晕
+
+**Kind**: instance method of [<code>LightsController</code>](#LightsController)
+
+| Param               | Type                 | Description  |
+| ------------------- | -------------------- | ------------ |
+| param0              | <code>object</code>  | 太阳光晕     |
+| param0.isLensflare  | <code>boolean</code> | 太阳光晕开关 |
+| param0.lensDistance | <code>number</code>  | 太阳光晕距离 |
 
 ## **运行示例**
 
@@ -154,7 +167,7 @@ title: light
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>加载模型</title>
+    <title>太阳光晕效果</title>
     <style>
       * {
         margin: 0;
@@ -188,11 +201,13 @@ title: light
         height: 400
       });
       window.viewer = viewer;
+      viewer.camera.far = 20000;
+      viewer.ambientLight.visibled = false;
+      viewer.cameraControl.maxDistance = 500;
       viewer.cameraControl.controls.target.set(0, 100, 0);
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
-        500,
-        'http://10.0.3.10/ftthree/skybox/7.jpg',
-        '#ffffff'
+        2000,
+        'http://10.0.3.10/ftthree/skybox/7.jpg'
       ).then(skySphereBox => {
         skySphereBox.name = 'skybox';
         viewer.scene.add(skySphereBox);
@@ -201,16 +216,24 @@ title: light
         scene: viewer.scene,
         data: [
           {
-            type: 'pointLight',
-            name: 'pointLight',
-            intensity: 5,
-            distance: 2000,
-            color: '#d2691e',
-            position: [-350, 50, -350],
-            isCastShadow: false,
+            name: 'sunLight1',
+            type: 'sunLight',
+            isCastShadow: true,
             isHelper: false,
-            isLensFlare: true,
-            lensDistance: 0.7
+            color: '#ffc97d',
+            intensity: 1,
+            high: 17.87,
+            angle: 226.6,
+            bias: 20.31,
+            definition: 2048,
+            scope: 50,
+            intensity: 1
+          },
+          {
+            name: 'lensFlare1',
+            type: 'lensFlare',
+            isLensflare: true,
+            lensDistance: 0.2
           }
         ]
       };
@@ -222,6 +245,11 @@ title: light
         null,
         (model, animation) => {
           viewer.scene.add(model);
+          model.traverse(child => {
+            if (child.isMesh) {
+              child.castShadow = true;
+            }
+          });
         }
       );
     </script>

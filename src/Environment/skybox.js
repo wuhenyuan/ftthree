@@ -3,14 +3,13 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:26:29
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-12 11:54:40
+ * @LastEditTime: 2022-10-21 11:39:55
  */
 import {
   TextureLoader,
   RepeatWrapping,
   SphereBufferGeometry,
-  Color,
-  ShaderMaterial,
+  MeshBasicMaterial,
   BackSide,
   Mesh
 } from 'three';
@@ -23,25 +22,30 @@ export default class SkyBox {
   }
 
   initSkyBox() {
-    const { isVisible, radius, texture, color, position, rotation } = this.options.data;
+    const { isVisible, radius, texture, position, rotation } = this.options.data;
     const loader = new TextureLoader();
     loader.load(texture, l => {
       const map = l;
       map.wrapS = RepeatWrapping;
       map.wrapT = RepeatWrapping;
       const geometry = new SphereBufferGeometry(radius, 64, 64, 0, 2 * Math.PI, 0, Math.PI);
-      const c = {
-        map: { type: 't', value: l },
-        color: { type: 'c', value: new Color(color) }
-      };
-      const material = new ShaderMaterial({
-        uniforms: c,
-        vertexShader:
-          'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nvoid main() {\r\n  vUv = uv;\r\n  gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\r\n}\r\n',
-        fragmentShader:
-          'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nuniform sampler2D map;\r\nuniform vec3 color;\r\nvoid main() {\r\n  gl_FragColor = texture2D(map, vUv);\r\n  gl_FragColor.rgb *= color;\r\n}\r\n',
+      // const c = {
+      //   map: { type: 't', value: l },
+      //   color: { type: 'c', value: new Color(color) }
+      // };
+      // const material = new ShaderMaterial({
+      //   uniforms: c,
+      //   vertexShader:
+      //     'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nvoid main() {\r\n  vUv = uv;\r\n  gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\r\n}\r\n',
+      //   fragmentShader:
+      //     'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nuniform sampler2D map;\r\nuniform vec3 color;\r\nvoid main() {\r\n  gl_FragColor = texture2D(map, vUv);\r\n  gl_FragColor.rgb *= color;\r\n}\r\n',
+      //   side: BackSide,
+      //   transparent: false
+      // });
+      const material = new MeshBasicMaterial({
+        map,
         side: BackSide,
-        transparent: false
+        fog: false
       });
       const skySphereBox = new Mesh(geometry, material);
       skySphereBox.name = 'sphereSkyBox';

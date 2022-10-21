@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-11 14:23:23
+ * @LastEditTime: 2022-10-21 11:21:58
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -16,7 +16,8 @@ import {
   sRGBEncoding,
   CubeTextureLoader,
   TextureLoader,
-  RepeatWrapping
+  RepeatWrapping,
+  MeshBasicMaterial
 } from 'three';
 /**
  * @description 天空盒
@@ -108,11 +109,10 @@ class SkyUtils {
    * @description 球形贴图天空
    * @param {number} radius -   半径
    * @param {string} map -  贴图路径
-   * @param {*} color - 天空盒颜色
    * @param {Array} positions - 天空盒中心点
    * @returns {THREE.Mesh} sky
    */
-  static createSphereSkyBox(radius, map, color, positions) {
+  static createSphereSkyBox(radius, map, positions) {
     const loader = new TextureLoader();
     return new Promise(resolve => {
       loader.load(map, texture => {
@@ -121,18 +121,23 @@ class SkyUtils {
         t.wrapT = RepeatWrapping;
         t.encoding = sRGBEncoding;
         const geometry = new SphereBufferGeometry(radius, 64, 64, 0, 2 * Math.PI, 0, Math.PI);
-        const c = {
-          map: { type: 't', value: texture },
-          color: { type: 'c', value: new Color(color) }
-        };
-        const material = new ShaderMaterial({
-          uniforms: c,
-          vertexShader:
-            'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nvoid main() {\r\n  vUv = uv;\r\n  gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\r\n}\r\n',
-          fragmentShader:
-            'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nuniform sampler2D map;\r\nuniform vec3 color;\r\nvoid main() {\r\n  gl_FragColor = texture2D(map, vUv);\r\n  gl_FragColor.rgb *= color;\r\n}\r\n',
+        // const c = {
+        //   map: { type: 't', value: texture },
+        //   color: { type: 'c', value: new Color(color) }
+        // };
+        // const material = new ShaderMaterial({
+        //   uniforms: c,
+        //   vertexShader:
+        //     'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nvoid main() {\r\n  vUv = uv;\r\n  gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\r\n}\r\n',
+        //   fragmentShader:
+        //     'precision lowp float;\r\nprecision lowp int;\r\n\r\nvarying vec2 vUv;\r\nuniform sampler2D map;\r\nuniform vec3 color;\r\nvoid main() {\r\n  gl_FragColor = texture2D(map, vUv);\r\n  gl_FragColor.rgb *= color;\r\n}\r\n',
+        //   side: BackSide,
+        //   transparent: false
+        // });
+        const material = new MeshBasicMaterial({
+          map: t,
           side: BackSide,
-          transparent: false
+          fog: false
         });
         const skyBox = new Mesh(geometry, material);
         skyBox.name = 'skybox';

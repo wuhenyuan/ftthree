@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-06-07 15:18:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-09 10:07:45
+ * @LastEditTime: 2022-10-19 11:44:05
  * @FilePath: \ftthree\documentation\code\Postprocessing\bloom.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -41,6 +41,14 @@
 ::: details 代码示例
 
 ```html
+<!--
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-06-07 21:11:16
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-10-19 11:43:43
+ * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\bloom.html
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -87,7 +95,7 @@
           enabled: true, // 是否开启后处理
           outlineEnabled: false, // 是否开启外轮廓高亮
           bloomRadius: 0, // 泛光半径
-          bloomStrength: 10, // 泛光强度
+          bloomStrength: 5, // 泛光强度
           dofEnabled: false, // 景深
           unrealBloomEnabled: true, // 是否开启泛光
           saoEnabled: false,
@@ -96,14 +104,15 @@
           ssrThickness: 0,
           ssrEnabled: false, // 是否开启环境反射
           gammaEnabled: false,
-          smaaEnabled: false
+          smaaEnabled: true
         }
       });
       window.viewer = viewer;
 
       viewer.camera.near = 0.1;
       viewer.camera.far = 10000;
-
+      viewer.scene.fog = new ftthree.Fog(0xc1dbfe, 5000, 10000);
+      viewer.fogExp.isOpen = true;
       viewer.ambientLight.visible = false; // 隐藏基础灯光
 
       // // 场景灯光
@@ -114,7 +123,9 @@
 
       geometry = new ftthree.BoxGeometry(500, 500, 500);
       material = new ftthree.MeshStandardMaterial({
-        color: 'green'
+        color: 'green',
+        transparent: true,
+        opacity: 0.9
       });
       mesh = new ftthree.Mesh(geometry, material);
       mesh.position.set(50, 280, 400);
@@ -138,11 +149,6 @@
       viewer.scene.add(mesh);
 
       ftthree.bloom(viewer.scene, 'bloom');
-      // viewer.composer.enableUnrealBloomPass({
-      //   unrealBloomEnabled: false,
-      //   bloomRadius: 1,
-      //   bloomStrength: 10
-      // });
     </script>
   </body>
 </html>

@@ -54,14 +54,6 @@ glb 模型图层
 ::: details 代码示例
 
 ```html
-<!--
- * @Author: wenrongz 2920356983@qq.com
- * @Date: 2022-05-06 10:55:43
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-07-05 10:22:57
- * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
--->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -102,14 +94,12 @@ glb 模型图层
       });
       window.viewer = viewer;
       viewer.cameraControl.controls.target.set(0, 100, 0);
-      const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
-        1000,
-        '../assets/skybox/4.jpg',
-        '#ffffff'
-      ).then(skySphereBox => {
-        skySphereBox.name = 'skybox';
-        viewer.scene.add(skySphereBox);
-      });
+      const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(1000, '../assets/skybox/4.jpg').then(
+        skySphereBox => {
+          skySphereBox.name = 'skybox';
+          viewer.scene.add(skySphereBox);
+        }
+      );
       const glbLayer = new ftthree.GlbLayer(viewer.renderer);
       glbLayer.addGltfModel(
         'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',

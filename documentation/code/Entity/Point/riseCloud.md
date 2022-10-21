@@ -94,8 +94,7 @@ title: riseCloud
       directional.position.set(0, 0, 1);
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
         10000,
-        'http://10.0.3.10/ftthree//skybox/night.jpg',
-        '#ffffff'
+        'http://10.0.3.10/ftthree//skybox/night.jpg'
       ).then(skySphereBox => {
         skySphereBox.name = 'skybox';
         viewer.scene.add(skySphereBox);

@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-11 11:03:43
+ * @LastEditTime: 2022-10-18 17:51:17
  */
 import { Fog } from 'three';
 import SkyBox from './skybox';
@@ -18,6 +18,7 @@ export default class Environment {
     this.scene = viewer.scene;
     this.renderer = viewer.renderer;
     this.composer = viewer.composer;
+    this.fogExp = viewer.fogExp;
     this.setRenderer(renderer);
     this.initLights(lights);
     this.initSkybox(skybox);
@@ -54,6 +55,7 @@ export default class Environment {
     } else {
       this.scene.fog = undefined;
     }
+    this.fogExp = fog;
   }
 
   setPostProcessing(postProcessing) {

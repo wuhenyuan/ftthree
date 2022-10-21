@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-09 10:13:59
+ * @LastEditTime: 2022-10-18 14:59:25
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -107,15 +107,11 @@ class Composer {
       );
       pass.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
       pass.params.output = 0;
-      pass.params.saoBias = 0.5; // -1 - 1
-      pass.params.saoIntensity = 0.000836; // 0 - 1
-      pass.params.saoScale = 3.4; // 0 - 10
-      pass.params.saoKernelRadius = 40; // 1 - 100
-      pass.params.saoMinResolution = 0; // 0 - 1
-      // pass.params.saoBlur = true;
-      // pass.params.saoBlurRadius = 8; // 0 - 200
-      // pass.params.saoBlurStdDev = 4; // 0.5 - 150
-      // pass.params.saoBlurDepthCutoff = 0.01; // 0 - 0.1
+      // pass.params.saoBias = 0.5; // -1 - 1
+      // pass.params.saoIntensity = 0.000836; // 0 - 1
+      pass.params.saoScale = 5000; // 0 - 10
+      pass.params.saoKernelRadius = 6; // 1 - 100
+      // pass.params.saoMinResolution = 0; // 0 - 1
       this.composer.addPass(pass);
       this.saoPass = pass;
     }
@@ -135,9 +131,9 @@ class Composer {
         this.scene,
         this.camera
       );
-      pass.edgeStrength = 5;
-      pass.edgeGlow = 0.8;
-      pass.edgeThickness = 1.0;
+      pass.edgeStrength = 3;
+      pass.edgeGlow = 0.1;
+      pass.edgeThickness = 0.2;
       pass.pulsePeriod = 0; // 0: don't pulse
       pass.visibleEdgeColor.set(0xff9600);
       pass.hiddenEdgeColor.set(0x2b0d00);
@@ -167,6 +163,7 @@ class Composer {
       this.groundReflector.visible = false;
       this.groundReflector.rotation.x = -Math.PI / 2;
       this.groundReflector.name = 'groundReflector';
+
       this.scene.add(this.groundReflector);
 
       const pass = new SSRPass({
@@ -176,8 +173,11 @@ class Composer {
         width: this.canvas.clientWidth,
         height: this.canvas.clientHeight,
         groundReflector: this.groundReflector,
-        selects: null
+        selects: []
       });
+      pass.infiniteThick = false;
+      pass.opacity = 0.5;
+      pass.maxDistance = 10;
       this.composer.addPass(pass);
       // this.groundReflector.distanceAttenuation = pass.distanceAttenuation;
       // this.groundReflector.opacity = pass.opacity;
@@ -299,6 +299,7 @@ class Composer {
         this.canvas.clientWidth * this.renderer.getPixelRatio(),
         this.canvas.clientHeight * this.renderer.getPixelRatio()
       );
+      pass.enabled = true;
       this.composer.addPass(pass);
       this.smaaPass = pass;
     }
@@ -395,7 +396,6 @@ class Composer {
     this.enableSsaoPass(ssaoEnabled);
     this.enableOutlinePass(outlineEnabled);
     this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold });
-    this.enableSmaaPass(smaaEnabled);
     this.enableSsrPass(ssrEnabled);
     this.enableFocusPass(dofEnabled, {
       focus: dofFocus || 100.0,
@@ -408,6 +408,7 @@ class Composer {
       this.groundReflector.maxDistance = ssrDistance;
     }
     this.enableGammaCorrect(gammaEnabled);
+    this.enableSmaaPass(smaaEnabled);
   }
 }
 

@@ -3,9 +3,9 @@
  * @Autor: xjh
  * @Date: 2021-06-10 11:50:24
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-29 14:41:50
+ * @LastEditTime: 2022-10-19 15:40:43
  */
-import * as THREE from 'three';
+import { Vector2, MeshBasicMaterial, ShaderMaterial, Layers } from 'three';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
 // import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
@@ -18,7 +18,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
  */
 function createUnrealBloomPass(canvas, options) {
   const bloomPass = new UnrealBloomPass(
-    new THREE.Vector2(canvas.clientWidth, canvas.clientHeight),
+    new Vector2(canvas.clientWidth, canvas.clientHeight),
     1.5,
     0.4,
     0.85
@@ -31,7 +31,7 @@ function createUnrealBloomPass(canvas, options) {
   bloomPass.threshold = params.bloomThreshold || 0;
   bloomPass.strength = params.bloomStrength;
   bloomPass.radius = params.bloomRadius;
-  bloomPass.basic = new THREE.MeshBasicMaterial({ color: 0x29ebe2 });
+  bloomPass.basic = new MeshBasicMaterial({ color: 0x29ebe2 });
   return bloomPass;
 }
 
@@ -40,7 +40,7 @@ function createUnrealBloomPass(canvas, options) {
  * @param bloomComposer
  */
 function createShaderPass(bloomComposer) {
-  const shaderMaterial = new THREE.ShaderMaterial({
+  const shaderMaterial = new ShaderMaterial({
     uniforms: {
       baseTexture: { value: null },
       bloomTexture: { value: bloomComposer.renderTarget2.texture }
@@ -50,47 +50,31 @@ function createShaderPass(bloomComposer) {
       vUv = uv;
       gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
     }`,
-    fragmentShader: ` uniform sampler2D baseTexture;
-    uniform sampler2D bloomTexture;
-    varying vec2 vUv;
-    vec4 mapTexelToLinear( vec4 value ) {
-      return LinearToLinear( value );
-    }
-    vec4 getTexture( sampler2D texelToLinearTexture ) {
-      return mapTexelToLinear( texture2D( texelToLinearTexture , vUv ) );
-    }
-    void main() {
-      gl_FragColor = ( getTexture( baseTexture ) + vec4( 1.0 ) * getTexture( bloomTexture ) );
-      gl_FragColor.a =  getTexture( baseTexture ).a;
-    }`,
-    //     fragmentShader: `uniform sampler2D baseTexture;
-    //     uniform sampler2D bloomTexture;
-    //     varying vec2 vUv;
-    //     void main() {
-    //       gl_FragColor = ( texture2D( baseTexture, vUv ) + vec4( 1.0 ) * texture2D( bloomTexture, vUv ) );
-
-    //     }
-    // `,
+    // fragmentShader: ` uniform sampler2D baseTexture;
+    // uniform sampler2D bloomTexture;
+    // varying vec2 vUv;
+    // vec4 mapTexelToLinear( vec4 value ) {
+    //   return LinearToLinear( value );
+    // }
+    // vec4 getTexture( sampler2D texelToLinearTexture ) {
+    //   return mapTexelToLinear( texture2D( texelToLinearTexture , vUv ) );
+    // }
+    // void main() {
+    //   gl_FragColor = ( getTexture( baseTexture ) + vec4( 1.0 ) * getTexture( bloomTexture ) );
+    //   gl_FragColor.a =  getTexture( baseTexture ).a;
+    // }`,
+    fragmentShader: `uniform sampler2D baseTexture;
+        uniform sampler2D bloomTexture;
+        varying vec2 vUv;
+        void main() {gl_FragColor = ( texture2D( baseTexture, vUv ) + vec4( 1.0 ) * texture2D( bloomTexture, vUv ) );}
+    `,
     defines: {}
   });
   const shaderPass = new ShaderPass(shaderMaterial, 'baseTexture');
   shaderPass.needsSwap = true;
+  shaderPass.enabled = true;
   return shaderPass;
 }
-
-// /**
-//  * @description 抗锯齿，fxaa、smaa、ssaa都可以抗锯齿，抗锯齿效果依次增强
-//  * @param renderer
-//  * @param canvas
-//  */
-// function createFxaaPass(renderer, canvas) {
-//   const FxaaPass = new ShaderPass(FXAAShader);
-//   const pixelRatio = renderer.getPixelRatio();
-//   FxaaPass.material.uniforms.resolution.value.x = 1 / (canvas.clientWidth * pixelRatio);
-//   FxaaPass.material.uniforms.resolution.value.y = 1 / (canvas.clientHeight * pixelRatio);
-//   FxaaPass.renderToScreen = true;
-//   return FxaaPass;
-// }
 
 /**
  * @description 存储当前网格对象材质
@@ -143,17 +127,9 @@ function createBloomPass(sceneObj, options) {
  * @param num
  */
 function createLayer(num) {
-  const layer = new THREE.Layers();
+  const layer = new Layers();
   layer.set(num);
   return layer;
 }
 
-export {
-  // createUnrealBloomPass,
-  // createShaderPass,
-  // createSmaaPass,
-  darkenNonBloomed,
-  restoreMaterial,
-  createBloomPass,
-  createLayer
-};
+export { darkenNonBloomed, restoreMaterial, createBloomPass, createLayer };

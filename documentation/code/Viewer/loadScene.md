@@ -162,23 +162,33 @@ title: viewer
               },
               lights: [
                 {
-                  type: 'amientLight',
+                  type: 'ambientLight',
                   intensity: 0.2,
                   color: 0xffffff,
                   visible: true
                 },
                 {
-                  name: 'directionalLight1',
-                  type: 'directionalLight',
-                  color: 0xffffff,
-                  intensity: 10,
-                  position: [7000, 40000, 10000],
+                  name: 'sunLight1',
+                  type: 'sunLight',
                   isCastShadow: false,
-                  isHelper: false
+                  isHelper: false,
+                  color: 0xffffff,
+                  intensity: 10.0,
+                  high: 45,
+                  angle: 0,
+                  bias: 25,
+                  definition: 0,
+                  scope: 50
+                },
+                {
+                  name: 'lensFlare',
+                  type: 'lensFlare',
+                  isLensflare: false,
+                  lensDistance: 50
                 }
               ],
               skybox: {
-                isVisible: true,
+                isVisible: false,
                 radius: 6000,
                 texture: '../assets/images/earthSource/night6.jpg',
                 isUpdate: true,
@@ -189,9 +199,8 @@ title: viewer
               fog: {
                 isOpen: true,
                 color: 0x4a90e2,
-                near: 100,
+                near: 10,
                 far: 10000
-                // density: 0.00002
               },
               postProcessing: {
                 enabled: true, // 是否开启后处理
@@ -226,7 +235,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'daolu_feixian',
@@ -261,7 +271,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'daolu_feixian_lu',
@@ -279,7 +290,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: '1haogongdi',
@@ -297,7 +309,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: '2haogongdi',
@@ -316,7 +329,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: '3haogongdi',
@@ -335,7 +349,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'dachangjing_dm',
@@ -353,7 +368,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               }
             ],
             effects: [
@@ -432,7 +448,7 @@ title: viewer
               // 灯光
               lights: [
                 {
-                  type: 'amientLight',
+                  type: 'ambientLight',
                   intensity: 0.2,
                   color: 0xffffff,
                   visible: true
@@ -469,8 +485,6 @@ title: viewer
                 texture: '../assets/images/earthSource/night6.jpg', //'../night6.jpg'  || ''../assets/skybox/day/' 球形天空盒路径规范/box天空路径规范
                 isUpdate: true,
                 type: 'sphere', // 'sphere' || 'cube' 天空盒类型
-                startPolarAngle: 0,
-                polarAngle: Math.PI,
                 color: '#ffffff',
                 position: [0, 0, 0],
                 rotation: [0, 0, 0]
@@ -479,7 +493,7 @@ title: viewer
               fog: {
                 isOpen: false,
                 color: 0x0b1550,
-                near: 1,
+                near: 500,
                 far: 10000
               },
               postProcessing: {
@@ -523,7 +537,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_diaota',
@@ -540,7 +555,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_lvwang',
@@ -557,7 +573,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_jzbox',
@@ -572,7 +589,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_peilou',
@@ -587,7 +605,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_shengjiangji',
@@ -602,16 +621,17 @@ title: viewer
                 scale: [1, 1, 1],
                 rotate: [0, 0, 0],
                 envmapUrl: [
-                  '/source/right.jpg',
-                  '/source/left.jpg',
-                  '/source/back.jpg',
-                  '/source/front.jpg',
-                  '/source/top.jpg',
-                  '/source/bottom.jpg'
+                  'http://10.0.3.10/ftthree/images/envmap/right.jpg',
+                  'http://10.0.3.10/ftthree/images/envmap/left.jpg',
+                  'http://10.0.3.10/ftthree/images/envmap/back.jpg',
+                  'http://10.0.3.10/ftthree/images/envmap/front.jpg',
+                  'http://10.0.3.10/ftthree/images/envmap/top.jpg',
+                  'http://10.0.3.10/ftthree/images/envmap/bottom.jpg'
                 ],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_shu',
@@ -628,7 +648,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_zhenghe',
@@ -645,7 +666,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_zhuzi',
@@ -662,7 +684,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_dimian',
@@ -679,7 +702,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_dimian_da',
@@ -696,7 +720,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_di_houdu',
@@ -713,7 +738,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_di_jt',
@@ -740,7 +766,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_di_tx',
@@ -757,7 +784,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_FX',
@@ -791,7 +819,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_LVDI',
@@ -808,7 +837,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               },
               {
                 key: 'cS_weilan',
@@ -825,7 +855,8 @@ title: viewer
                 envmapUrl: [],
                 envMapIntensity: 1,
                 bloomList: [],
-                renderOrder: 0
+                renderOrder: 0,
+                meshs: []
               }
             ],
             effects: [],
@@ -840,11 +871,13 @@ title: viewer
         config: sceneConfig
       });
 
+      console.log(sceneConfig);
+
       const gui = new dat.GUI();
       gui.add(params, 'theme', [0, 1]).onChange(function (value) {
         viewer.sceneConfig.changeTheme(value, true);
         // viewer.sceneConfig.changeEffect(sceneConfig.themeConfig[value].environment, sceneConfig.themeConfig[value]
-        //   .cameraConfig);
+        //   .cameraConfig, false);
       });
     </script>
   </body>

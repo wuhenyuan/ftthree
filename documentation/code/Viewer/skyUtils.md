@@ -14,7 +14,7 @@ title: skyUtils
   - [new SkyUtils()](#new_SkyUtils_new)
   - [.createSky(radius, widthSegments, heightSegments, skyCenter)](#SkyUtils.createSky) ⇒ <code>THREE.Mesh</code>
   - [.createSkyFromTextures(url)](#SkyUtils.createSkyFromTextures) ⇒ <code>THREE.Texture</code>
-  - [.createSphereSkyBox(radius, map, color, positions)](#SkyUtils.createSphereSkyBox) ⇒ <code>THREE.Mesh</code>
+  - [.createSphereSkyBox(radius, map, positions)](#SkyUtils.createSphereSkyBox) ⇒ <code>THREE.Mesh</code>
   - [.updateSphereSkybox(scene, opts)](#SkyUtils.updateSphereSkybox)
 
 <a name="new_SkyUtils_new"></a>
@@ -65,7 +65,6 @@ title: skyUtils
 | --------- | ------------------- | ------------ |
 | radius    | <code>number</code> | 半径         |
 | map       | <code>string</code> | 贴图路径     |
-| color     | <code>\*</code>     | 天空盒颜色   |
 | positions | <code>Array</code>  | 天空盒中心点 |
 
 <a name="SkyUtils.updateSphereSkybox"></a>
@@ -228,8 +227,7 @@ title: skyUtils
             case '球形天空':
               const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
                 1000,
-                '../assets/skybox/4.jpg',
-                '#ffffff'
+                '../assets/skybox/4.jpg'
               ).then(skySphereBox => {
                 skySphereBox.name = 'skybox';
                 viewer.scene.add(skySphereBox);

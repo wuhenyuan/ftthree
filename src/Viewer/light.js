@@ -9,7 +9,9 @@ import {
   PointLight,
   PointLightHelper,
   DirectionalLight,
-  DirectionalLightHelper
+  DirectionalLightHelper,
+  sRGBEncoding,
+  CameraHelper
 } from 'three';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
 import lensflare0 from '../assets/lensflare/lensflare0.png';
@@ -36,24 +38,36 @@ class LightsController {
     this.scene = this.options.scene;
     this.lightGroup = new Group();
     this.lightGroup.name = 'lightGroup';
+    this.lensflare = this.addLensFlare();
     this.scene.add(this.lightGroup);
+    // 太阳光
+    this.sunLight = [];
+    this.sunHelper = [];
+    this.shadowHelper = [];
+    this.sunList = 0;
+    this.sunlightDpi = [];
     this.initLights();
   }
 
-  /**
-   * @description 开启光晕
-   * @param {number} lensDistance -  光晕距离
-   */
-  addLensFlare(lensDistance) {
+  addLensFlare() {
     const loader = new TextureLoader();
     const texture0 = loader.load(lensflare0);
     const texture1 = loader.load(lensflare3);
+    console.log(texture0, texture1);
+    texture0.encoding = sRGBEncoding;
+    texture1.encoding = sRGBEncoding;
     const lensflare = new Lensflare();
-    lensflare.addElement(new LensflareElement(texture0, 200, 0));
-    lensflare.addElement(new LensflareElement(texture1, 50, lensDistance - 0.5));
-    lensflare.addElement(new LensflareElement(texture1, 50, lensDistance - 0.4));
-    lensflare.addElement(new LensflareElement(texture1, 50, lensDistance));
-    lensflare.addElement(new LensflareElement(texture1, 120, lensDistance));
+    // lensflare.addElement(new LensflareElement(texture0, 200, 0));
+    // lensflare.addElement(new LensflareElement(texture1, 50, lensDistance - 0.5));
+    // lensflare.addElement(new LensflareElement(texture1, 50, lensDistance - 0.4));
+    // lensflare.addElement(new LensflareElement(texture1, 50, lensDistance));
+    // lensflare.addElement(new LensflareElement(texture1, 120, lensDistance));
+    lensflare.addElement(new LensflareElement(texture0, 600, 0));
+    lensflare.addElement(new LensflareElement(texture1, 60, 0.6));
+    lensflare.addElement(new LensflareElement(texture1, 70, 0.7));
+    lensflare.addElement(new LensflareElement(texture1, 200, 0.9));
+    lensflare.addElement(new LensflareElement(texture1, 80, 1));
+    lensflare.position.set(0, 2000, 5000);
     return lensflare;
   }
 
@@ -64,7 +78,11 @@ class LightsController {
    * @param {number} intensity - 强度
    */
   addHemisphereLight(skyColor, groundColor, intensity) {
-    const hemiLight = new HemisphereLight(skyColor, groundColor, intensity);
+    const hemiLight = new HemisphereLight(
+      0xffffff || skyColor,
+      0x888888 || groundColor,
+      0.2 || intensity
+    );
     hemiLight.name = 'hemiLight';
     this.lightGroup.add(hemiLight);
   }
@@ -160,29 +178,13 @@ class LightsController {
    * @param {Array} opts.position - 位置
    * @param {boolean} opts.isCastShadow - 是否接受阴影
    * @param {number} opts.distance - 光线从亮到暗的范围
-   * @param {boolean} opts.isLensFlare - 是否开启光晕
-   * @param  {number} opts.lensDistance - 光晕距离
    * @param {boolean} opts.isHelper - 是否开启灯光辅助
    */
-  addPointLight({
-    name,
-    intensity,
-    distance,
-    color,
-    position,
-    isCastShadow,
-    isHelper,
-    isLensFlare = false,
-    lensDistance = 1
-  }) {
+  addPointLight({ name, intensity, distance, color, position, isCastShadow, isHelper }) {
     const pointLight = new PointLight(color, intensity, distance);
     pointLight.name = name;
     pointLight.position.set(...position);
     pointLight.castShadow = isCastShadow;
-    if (isLensFlare) {
-      const lensFlare = this.addLensFlare(lensDistance);
-      pointLight.add(lensFlare);
-    }
     if (isHelper) {
       const pointLightHelper = new PointLightHelper(pointLight, distance);
       this.lightGroup.add(pointLightHelper);
@@ -190,27 +192,131 @@ class LightsController {
     this.lightGroup.add(pointLight);
   }
 
+  // /**
+  //  * @description 添加平行光
+  //  * @param {object} opts - 平行光参数
+  //  * @param {string} opts.name - 灯名称
+  //  * @param {string} opts.color - 颜色
+  //  * @param {number} opts.intensity - 强度
+  //  * @param {Array} opts.position - 位置
+  //  * @param {boolean} opts.isCastShadow - 是否接受阴影
+  //  * @param {number} opts.distance - 光线从亮到暗的范围
+  //  * @param {boolean} opts.isHelper - 是否开启灯光辅助
+  //  */
+  // addDirectionalLight({ name, intensity, color, position, isCastShadow, isHelper }) {
+  //   const directionalLight = new DirectionalLight(color, intensity);
+  //   directionalLight.name = name;
+  //   directionalLight.position.set(...position);
+  //   directionalLight.castShadow = isCastShadow;
+  //   if (isHelper) {
+  //     const directionalLightHelper = new DirectionalLightHelper(directionalLight, 1000);
+  //     this.lightGroup.add(directionalLightHelper);
+  //   }
+  //   this.lightGroup.add(directionalLight);
+  // }
+
   /**
-   * @description 添加平行光
-   * @param {object} opts - 平行光参数
-   * @param {string} opts.name - 灯名称
-   * @param {string} opts.color - 颜色
-   * @param {number} opts.intensity - 强度
-   * @param {Array} opts.position - 位置
-   * @param {boolean} opts.isCastShadow - 是否接受阴影
-   * @param {number} opts.distance - 光线从亮到暗的范围
-   * @param {boolean} opts.isHelper - 是否开启灯光辅助
+   * @description 主光源
+   * @param {number} param0 -主光源参数
+   * @param {number}param0.name - 主光源名称
+   * @param {number}param0.intensity -  -主光源强度
+   * @param {number}param0.color - 主光源颜色
+   * @param {number}param0.isCastShadow - 是否投射阴影
+   * @param {number}param0.isHelper - 是否开启辅助线开关
+   * @param {number}param0.high - 主光源高度
+   * @param {number}param0.angle - 主光源水平角度
+   * @param {number}param0.bias - 主光源阴影偏移
+   * @param {number}param0.definition - 主光源阴影清晰度
+   * @param {number}param0.scope - 主光源阴影范围
+   * @param {Array}param0.position - 主光源坐标数组
    */
-  addDirectionalLight({ name, intensity, color, position, isCastShadow, isHelper }) {
-    const directionalLight = new DirectionalLight(color, intensity);
-    directionalLight.name = name;
-    directionalLight.position.set(...position);
-    directionalLight.castShadow = isCastShadow;
-    if (isHelper) {
-      const directionalLightHelper = new DirectionalLightHelper(directionalLight, 1000);
-      this.lightGroup.add(directionalLightHelper);
+  addSunLight({
+    name,
+    intensity,
+    color,
+    isCastShadow,
+    isHelper,
+    high = 45,
+    angle = 0,
+    bias,
+    definition = 2048,
+    scope,
+    position = []
+  }) {
+    this.sunLight[this.sunList] = new DirectionalLight(0xffffff || color, intensity);
+    this.sunLight[this.sunList].name = name;
+    if (position.length > 0) {
+      this.sunLight[this.sunList].position.set(...position);
+    } else {
+      this.sunLight[this.sunList].position.set(0, 500, 500);
     }
-    this.lightGroup.add(directionalLight);
+    this.sunLight[this.sunList].castShadow = false || isCastShadow;
+    this.sunLight[this.sunList].shadow.mapSize.width = 2048 || definition;
+    this.sunLight[this.sunList].shadow.mapSize.height = 2048 || definition;
+    this.sunLight[this.sunList].shadow.camera.near = 10;
+    this.sunLight[this.sunList].shadow.camera.far = 2000;
+    this.sunLight[this.sunList].shadow.bias = -0.000125 || -0.000005 * bias; // 阴影偏移
+    const d = 500 || scope * 10;
+    this.sunLight[this.sunList].shadow.camera.left = -d;
+    this.sunLight[this.sunList].shadow.camera.right = d;
+    this.sunLight[this.sunList].shadow.camera.top = d;
+    this.sunLight[this.sunList].shadow.camera.bottom = -d;
+    this.sunLight[this.sunList].shadow.radius = 2;
+    this.lightGroup.add(this.sunLight[this.sunList]);
+    if (isHelper) {
+      this.sunHelper[this.sunList] = new DirectionalLightHelper(this.sunLight[this.sunList], 10);
+      this.lightGroup.add(this.sunHelper[this.sunList]);
+      this.shadowHelper[this.sunList] = new CameraHelper(this.sunLight[this.sunList].shadow.camera);
+      this.lightGroup.add(this.shadowHelper[this.sunList]);
+    }
+    this.sunlightDpi[this.sunList] = 0;
+
+    // 主光源水平角度
+    this.sunlightDpi[this.sunList] = (angle * Math.PI) / 180;
+    this.sunLight[this.sunList].position.x =
+      (1000 - this.sunLight[this.sunList].position.y) * Math.sin(this.sunlightDpi[this.sunList]);
+    this.sunLight[this.sunList].position.z =
+      (1000 - this.sunLight[this.sunList].position.y) * Math.cos(this.sunlightDpi[this.sunList]);
+    if (this.isLensflare && this.sunList === 0) {
+      this.lensflare.position.x = this.sunLight[0].position.x * 10 * this.lensDistance;
+      this.lensflare.position.z = this.sunLight[0].position.z * 10 * this.lensDistance;
+    }
+
+    // 主光源高度
+    this.sunLight[this.sunList].position.y = high * (1000 / 90);
+    this.sunLight[this.sunList].position.x =
+      (1000 - this.sunLight[this.sunList].position.y) * Math.sin(this.sunlightDpi[this.sunList]);
+    this.sunLight[this.sunList].position.z =
+      (1000 - this.sunLight[this.sunList].position.y) * Math.cos(this.sunlightDpi[this.sunList]);
+    if (this.isLensflare && this.sunList === 0) {
+      this.lensflare.position.y = this.sunLight[0].position.y * 4 * this.lensDistance;
+    }
+
+    this.sunList++;
+  }
+
+  /**
+   * @description 太阳光晕
+   * @param {object} param0 - 太阳光晕
+   * @param param0.isLensflare - 太阳光晕开关
+   * @param param0.lensDistance -太阳光晕距离
+   */
+  lensFlareSW({ isLensflare, lensDistance }) {
+    this.isLensflare = isLensflare;
+    this.lensDistance = lensDistance;
+    if (isLensflare) {
+      this.lightGroup.add(this.lensflare);
+      console.log(this.sunLight);
+      if (this.sunLight[0] === undefined) {
+        this.lensflare.position.x = 0 * lensDistance;
+        this.lensflare.position.y = 4000 * lensDistance;
+        this.lensflare.position.z = 10000 * lensDistance;
+      } else {
+        this.lensflare.position.x = this.sunLight[0].position.x * 10 * lensDistance;
+        this.lensflare.position.y = this.sunLight[0].position.y * 4 * lensDistance;
+        this.lensflare.position.z = this.sunLight[0].position.z * 10 * lensDistance;
+      }
+    }
   }
 
   initLights() {
@@ -228,8 +334,11 @@ class LightsController {
         case 'pointLight':
           this.addPointLight(light);
           break;
-        case 'directionalLight':
-          this.addDirectionalLight(light);
+        case 'sunLight' || 'directionalLight':
+          this.addSunLight(light);
+          break;
+        case 'lensFlare':
+          this.lensFlareSW(light);
           break;
         default:
           break;
@@ -245,6 +354,13 @@ class LightsController {
 
   clear() {
     this.lightGroup.clear();
+    this.sunLight = [];
+    this.sunHelper = [];
+    this.shadowHelper = [];
+    this.sunList = 0;
+    this.sunlightDpi = [];
+    this.isLensflare = false;
+    this.lensDistance = 1;
   }
 }
 

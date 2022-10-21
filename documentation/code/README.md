@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-06 16:53:08
+ * @LastEditTime: 2022-10-20 17:16:11
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -30,11 +30,10 @@
 
 | 序号 |                         内容                          |    说明    |
 | ---- | :---------------------------------------------------: | :--------: |
-| 1    |       [new ftThree.Entity](./Entity/entity.md)        | 基础实体类 |
-| 2    |     [new ftThree.SkyUtils](./Viewer/skyUtils.md)      |  天空盒子  |
-| 3    | [new ftThree.Composer](./Postprocessing/composer.md)  | 后期处理类 |
-| 4    |       [viewer.environmentHDR](./Viewer/hdr.md)        |   hdr 类   |
-| 5    | [new ftThree.LightController](./Environment/light.md) |  光源调节  |
+| 1    |     [new ftThree.SkyUtils](./Viewer/skyUtils.md)      |  天空盒子  |
+| 2    | [new ftThree.Composer](./Postprocessing/composer.md)  | 后期处理类 |
+| 3    |       [viewer.environmentHDR](./Viewer/hdr.md)        |   hdr 类   |
+| 4    | [new ftThree.LightController](./Environment/light.md) |  光源调节  |
 
 ---
 

@@ -1,5 +1,0 @@
----
-title: skybox
----
-
-# skybox

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-06-07 21:11:16
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-09 10:02:13
+ * @LastEditTime: 2022-10-19 15:33:24
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\bloom.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -67,7 +67,8 @@
 
     viewer.camera.near = 0.1;
     viewer.camera.far = 10000;
-
+    viewer.scene.fog = new ftthree.Fog(0xc1dbfe, 5000, 10000);
+    viewer.fogExp.isOpen = true;
     viewer.ambientLight.visible = false; // 隐藏基础灯光
 
     // // 场景灯光
@@ -78,7 +79,9 @@
 
     geometry = new ftthree.BoxGeometry(500, 500, 500);
     material = new ftthree.MeshStandardMaterial({
-      color: 'green'
+      color: 'green',
+      transparent: true,
+      opacity: 0.9
     });
     mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(50, 280, 400);
@@ -86,7 +89,9 @@
 
     geometry = new ftthree.IcosahedronGeometry(250, 400);
     material = new ftthree.MeshStandardMaterial({
-      color: 'cyan'
+      color: 'cyan',
+      transparent: true,
+      opacity: 0.9
     });
     mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(-600, 300, 100);
@@ -102,11 +107,6 @@
     viewer.scene.add(mesh);
 
     ftthree.bloom(viewer.scene, 'bloom');
-    // viewer.composer.enableUnrealBloomPass({
-    //   unrealBloomEnabled: false,
-    //   bloomRadius: 1,
-    //   bloomStrength: 10
-    // });
 
   </script>
 </body>

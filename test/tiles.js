@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-06-17 15:32:44
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-30 11:35:35
+ * @LastEditTime: 2022-10-21 11:27:03
  */
 import * as THREE from 'three';
 import { Tile3dLayer } from '../src/LoadService/index';
@@ -35,8 +35,7 @@ const skySphereBox = skyUtils.createSphereSkyBox(
   1000000,
   'http://10.0.3.10/ftthree/skybox/night.jpg',
   0,
-  Math.PI,
-  '#ffffff'
+  Math.PI
 );
 skySphereBox.name = 'skybox';
 viewer.scene.add(skySphereBox);

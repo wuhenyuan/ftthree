@@ -1,9 +1,9 @@
 <!--
  * @Author: wenrongz 2920356983@qq.com
- * @Date: 2022-05-06 10:55:43
+ * @Date: 2022-09-07 17:50:29
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-08 17:49:29
- * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
+ * @LastEditTime: 2022-10-21 11:45:24
+ * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\lightController.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
 <html lang="en">
@@ -12,7 +12,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>加载模型</title>
+  <title>太阳光晕效果</title>
   <style>
     * {
       margin: 0;
@@ -47,11 +47,13 @@
       height: 400
     });
     window.viewer = viewer;
+    viewer.camera.far = 20000;
+    viewer.ambientLight.visibled = false;
+    viewer.cameraControl.maxDistance = 500;
     viewer.cameraControl.controls.target.set(0, 100, 0);
     const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
-      500,
+      2000,
       'http://10.0.3.10/ftthree/skybox/7.jpg',
-      '#ffffff'
     ).then(skySphereBox => {
       skySphereBox.name = 'skybox';
       viewer.scene.add(skySphereBox);
@@ -59,17 +61,26 @@
     const options = {
       scene: viewer.scene,
       data: [{
-        type: 'pointLight',
-        name: 'pointLight',
-        intensity: 5,
-        distance: 2000,
-        color: '#d2691e',
-        position: [-350, 50, -350],
-        isCastShadow: false,
-        isHelper: false,
-        isLensFlare: true,
-        lensDistance: 0.7
-      }]
+          name: 'sunLight1',
+          type: 'sunLight',
+          isCastShadow: true,
+          isHelper: false,
+          color: '#ffc97d',
+          intensity: 1,
+          high: 17.87,
+          angle: 226.6,
+          bias: 20.31,
+          definition: 2048,
+          scope: 50,
+          intensity: 1,
+        },
+        {
+          name: 'lensFlare1',
+          type: 'lensFlare',
+          isLensflare: true,
+          lensDistance: 0.2
+        }
+      ]
     }
     const lightController = new ftthree.LightsController(options);
     const glbLayer = new ftthree.GlbLayer(viewer.renderer);
@@ -79,6 +90,11 @@
       null,
       (model, animation) => {
         viewer.scene.add(model);
+        model.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+          }
+        });
       }
     );
 

@@ -72,13 +72,23 @@
                 visible: true
               },
               {
-                name: 'directionalLight1',
-                type: 'directionalLight',
-                color: 0xffffff,
-                intensity: 10,
-                position: [7000, 40000, 10000],
+                name: 'sunLight1',
+                type: 'sunLight',
                 isCastShadow: false,
-                isHelper: false
+                isHelper: false,
+                color: 0xffffff,
+                intensity: 1,
+                high: 30,
+                angle: 180,
+                bias: 75,
+                definition: 2048,
+                scope: 50,
+              },
+              {
+                name: 'lensFlare',
+                type: 'lensFlare',
+                isLensflare: false,
+                lensDistance: 1
               }
             ],
             skybox: {
@@ -93,9 +103,8 @@
             fog: {
               isOpen: true,
               color: 0x4a90e2,
-              near: 100,
+              near: 10,
               far: 10000
-              // density: 0.00002
             },
             postProcessing: {
               enabled: true, // 是否开启后处理
@@ -384,7 +393,7 @@
             fog: {
               isOpen: false,
               color: 0x0b1550,
-              near: 1,
+              near: 500,
               far: 10000
             },
             postProcessing: {

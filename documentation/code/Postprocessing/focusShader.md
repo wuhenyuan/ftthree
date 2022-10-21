@@ -122,7 +122,6 @@
       const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
         1000,
         'http://10.0.3.10/ftthree/skybox/night.jpg',
-        '#ffffff'
       ).then(skySphereBox => {
         skySphereBox.name = 'skybox';
         viewer.scene.add(skySphereBox);
