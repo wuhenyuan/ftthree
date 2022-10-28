@@ -120,6 +120,7 @@
 - **components:** 泛光设置不显示 bug 修复 ([6f41022](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6f41022))
 - **components:** 赋予新建 mesh 唯一 uuid ([50b27f8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/50b27f8))
 - **components:** 更新天空盒纹理 ([025418e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/025418e))
+- **components:** 海洋新增方向参数，修改速度参数命名 ([c3c34d5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3c34d5))
 - **components:** 合并代码 ([b0d746c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0d746c))
 - **components:** 将案例模型放到模型 ([7ee0010](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ee0010))
 - **components:** 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c4c34))
