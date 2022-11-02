@@ -846,6 +846,7 @@ const indexedDBFn = () => {
 const container = document.querySelector('#app');
 viewer = new Viewer(container, {
   config: sceneConfig,
+  attribution: true,
   modelCallback: callbackFn,
   indexdDBCallback: indexedDBFn
 });

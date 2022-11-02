@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:26:29
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-21 11:39:55
+ * @LastEditTime: 2022-11-02 16:26:29
  */
 import {
   TextureLoader,
@@ -65,7 +65,7 @@ export default class SkyBox {
         map.needsUpdate = true;
         map.wrapS = RepeatWrapping;
         map.wrapT = RepeatWrapping;
-        skyBox.material.uniforms.map.value = l;
+        skyBox.material.map.value = l;
         skyBox.visible = isVisible;
         skyBox.position.set(...position);
         skyBox.rotation.set(...rotation);

@@ -27,7 +27,7 @@ import ClickHandle from '../Handle/clickHandle';
 import AnimationManager from './animationManager';
 import Composer from '../Postprocessing/composer';
 import LoadConfig from './loadConfig';
-import logoPng from '../../test/assets/img/logo/frontop-01.png';
+import logoPng from '../../test/assets/img/logo/frontop-02.png';
 import { getLogoPosition } from '../Util/dom';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../Postprocessing/unrealBloom';
 
