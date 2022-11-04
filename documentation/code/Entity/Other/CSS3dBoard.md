@@ -53,106 +53,187 @@ css3d 窗口渲染
 ::: details 示例代码
 
 ```html
+<!--
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-05-06 10:55:43
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-09-14 16:03:45
+ * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>css3d窗口渲染</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-      }
 
-      html,
-      body {
-        width: 100%;
-        height: 100%;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>css3d窗口渲染</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
 
-      .board-content {
-        width: 50px;
-        position: absolute;
-        top: 0px;
-        left: 0px;
-        pointer-events: all;
-      }
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
 
-      #three-container {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        left: 0;
-        top: 0;
-      }
-    </style>
-  </head>
+    .road-board {
+      width: 300px;
+      height: 300px;
+    }
 
-  <body>
-    <div id="three-container"></div>
-    <script src="../lib/ftthree.js"></script>
-    <script src="../lib/dat.gui.min.js"></script>
-    <script>
-      let container = document.getElementById('three-container');
-      let viewer = new ftthree.Viewer(container, {
-        center: [0.0004356099494112247, 0.00280199233170936],
-        height: 2935.525044204965
-      });
-      window.viewer = viewer;
-      viewer.cameraControl.controls.target.set(
-        14.273078170687706,
-        -0.00008404301840137505,
-        82.96371798829206
-      );
-      const glbLayer = new ftthree.GlbLayer(viewer.renderer);
-      glbLayer.addGltfModel(
-        'http://10.0.3.10/ftthree/model/zhongguo.glb',
-        'zhongguo',
-        null,
-        (model, animation) => {
-          viewer.scene.add(model);
-          model.scale.set(1000, 1000, 1000);
-        }
-      );
-      glbLayer.addGltfModel(
-        'http://10.0.3.10/ftthree/model/zhongguodi.glb',
-        'zhongguodi',
-        null,
-        (model, animation) => {
-          viewer.scene.add(model);
-          model.scale.set(1000, 1000, 1000);
-        }
-      );
+    .board-content {
+      width: 50px;
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      pointer-events: all;
+    }
 
-      // 创建css3d
-      let text = '中国';
-      const css3d = new ftthree.CSS3dBoard({
+    #three-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    .img-container {
+        width: 650px;
+        height: 350px;
+        line-height: 350px;
+        text-align: center;
+        box-shadow: 0 0 100px rgba(220, 255, 220, 0.9) inset;
+        -webkit-box-reflect:below 3px -webkit-linear-gradient(top,rgba(0,0,0,0) 40%,rgba(0,0,0,0.5));
+        background-size: 100%;
+        transform: rotateY(0deg);
+    }
+
+  </style>
+</head>
+
+<body>
+  <div id="three-container"></div>
+  <script src="../lib/ftthree.js"></script>
+  <script src="../lib/dat.gui.min.js"></script>
+  <script>
+    let container = document.getElementById('three-container');
+    let viewer = new ftthree.Viewer(container, {
+      center: [14.27310, 3686.98903],
+      height: 82.96657
+    });
+    viewer.cameraControl.controls.maxDistance = 4800;
+    viewer.cameraControl.controls.target.set(
+      14.27307,
+      -0.00008,
+      82.96371
+    );
+    viewer.cameraControl.controls.enabled = false;
+
+    viewer.scene.add( new ftthree.AxesHelper(1000,1000,1000) );
+
+    let SkyUtils = ftthree.SkyUtils, CSS3dBoard = ftthree.CSS3dBoard;
+
+    SkyUtils.createSphereSkyBox(5000,'../assets/images/earthSource/night6.jpg').then(sky => {
+      viewer.scene.add(sky);
+    })
+    const data = [
+      {
+        url: '../assets/gif/5fPvfSPAlX4uPP2mxQ7BrDgiXaVe3Ds5.gif'
+      },
+      {
+        url: '../assets/gif/78xQfJ1phF0BCvtYEAsrucBFTPynDKCR.gif'
+      },
+      {
+        url: '../assets/gif/Bp7LtT4orKA8VtP1Ap4PYrKq12SkGfco.gif'
+      },
+      {
+        url: '../assets/gif/e0J6ZI5GBprrkHtJmRmcSffEDBOtaGoC.gif'
+      },
+      {
+        url: '../assets/gif/F66BcQGh1ixr7cDg6mDR0s1NUBTAZ8FS.gif'
+      },
+      {
+        url: '../assets/gif/IoUap61m6I6UkHaMXo8T3MeaNczBnl9z.gif'
+      },
+      {
+        url: '../assets/gif/mbGd5HBLX48q6Zu4P324vxpIjl0UMcP6.gif'
+      },
+      {
+        url: '../assets/gif/w3icsdHn9CwFhrpSNHcDtXiuFkPxrJHD.gif'
+      },
+      {
+        url: '../assets/gif/y70jzDvBgHT1lde0FpsDMnHvFReFmgh5.gif'
+      },
+    ];
+
+    let r = 1;
+    const radian = ftthree.MathUtils.degToRad(40);
+    for (let i = 0; i < 9; i ++) {
+      const dom = `<div style=" background-image: url(${data[i].url});" class="img-container"></div>`;
+      const position = [Math.cos(radian * i + 1.5707) * r, 0, Math.sin(radian * i + 1.5707) * r];
+      const css3d = new CSS3dBoard({
         name: 'roadlabelboard',
-        faceCamera: true,
-        innerHTML: `<div class="road-board" userData="${text}">
-        <div class="board-content board-text">${text}</div>
-      </div>`,
-        className: 'roadlabelboard',
-        scale: [10, 10, 10],
+        innerHTML: dom,
+        className: 'img',
+        scale: [1, 1, 1],
         show: true,
         pointerEvents: 'none',
         renderOrder: 20,
-        position: [0, 10, 0],
-        height: 50,
-        click: () => {
-          console.log('呦呵点中啦');
-        },
-        isZoom: true,
-        zoomOptions: {
-          ascale: 3,
-          visibleZoom: 0
-        }
+        position,
+        height: 0,
+        click: () => {},
+        isZoom: false,
       });
-      this.viewer.addEntityLayer([css3d], 'css3d');
-    </script>
-  </body>
+
+      viewer.addEntityLayer([css3d], 'css3d' + i);
+
+      const pos = css3d.entities[0].position.clone();
+      const noraml = pos.normalize();
+      css3d.entities[0].lookAt(css3d.entities[0].position.clone().add(noraml.multiplyScalar(100)));
+      css3d.entities[0].element.style.transformOrigin = '50% 50% 0';
+      css3d.entities[0].element.style.width = 'auto';
+      css3d.entities[0].element.style.height = 'auto';
+    }
+
+    r = 1000;
+    viewer.createTween({
+      startObject: { value: 0 },
+      endObject: { value: 1 },
+      update(obj) {
+        const currentRadius = r * obj.value;
+        viewer.entities.forEach(el => {
+          if (!el.list[0].entities[0].position.__x__) {
+            el.list[0].entities[0].position.__x__ = el.list[0].entities[0].position.x;
+            el.list[0].entities[0].position.__z__ = el.list[0].entities[0].position.z;
+          }
+          el.list[0].entities[0].position.x = el.list[0].entities[0].position.__x__ * currentRadius;
+          el.list[0].entities[0].position.z = el.list[0].entities[0].position.__z__ * currentRadius;
+        });
+      },
+      duration: 2000,
+      done() {
+        setTimeout(() => {
+          viewer.createTween({
+            startObject: viewer.cameraControl.controls.object.position,
+            endObject: { x: 14.27310, y: 321.34219, z:  3755.90822 },
+            update() {},
+            done() {
+              viewer.cameraControl.controls.enabled = true;
+            }
+          });
+        }, 500);
+      }
+    });
+
+  </script>
+</body>
+
 </html>
+
 ```
 
 :::
