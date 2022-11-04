@@ -12,10 +12,11 @@ title: skyUtils
 
 - [SkyUtils](#SkyUtils)
   - [new SkyUtils()](#new_SkyUtils_new)
-  - [.createSky(radius, widthSegments, heightSegments, skyCenter)](#SkyUtils.createSky) ⇒ <code>THREE.Mesh</code>
+  - [.createSky(radius, widthSegments, heightSegments, skyCenter)](#SkyUtils.createSky) ⇒ <code>fthree.Mesh</code>
   - [.createSkyFromTextures(url)](#SkyUtils.createSkyFromTextures) ⇒ <code>THREE.Texture</code>
   - [.createSphereSkyBox(radius, map, positions)](#SkyUtils.createSphereSkyBox) ⇒ <code>THREE.Mesh</code>
   - [.updateSphereSkybox(scene, opts)](#SkyUtils.updateSphereSkybox)
+  - [.createDynamicSky(cloudSpeed, cloudScale, cloudInt, skycolour1, skycolour2, radius, position, animationManager)](#SkyUtils.createDynamicSky)
 
 <a name="new_SkyUtils_new"></a>
 
@@ -25,19 +26,19 @@ title: skyUtils
 
 <a name="SkyUtils.createSky"></a>
 
-### SkyUtils.createSky(radius, widthSegments, heightSegments, skyCenter) ⇒ <code>THREE.Mesh</code>
+### SkyUtils.createSky(radius, widthSegments, heightSegments, skyCenter) ⇒ <code>fthree.Mesh</code>
 
 创建带地平线渐变的天空
 
 **Kind**: static method of [<code>SkyUtils</code>](#SkyUtils)  
-**Returns**: <code>THREE.Mesh</code> - sky
+**Returns**: <code>fthree.Mesh</code> - sky
 
-| Param          | Type                       | Description                                    |
-| -------------- | -------------------------- | ---------------------------------------------- |
-| radius         | <code>number</code>        | 半径 推荐 radius 最小值为 4000，最大值为 20000 |
-| widthSegments  | <code>number</code>        | - 宽度段                                       |
-| heightSegments | <code>number</code>        | 高度段                                         |
-| skyCenter      | <code>THREE.Vector3</code> | 天空中心                                       |
+| Param          | Type                        | Description                                    |
+| -------------- | --------------------------- | ---------------------------------------------- |
+| radius         | <code>number</code>         | 半径 推荐 radius 最小值为 4000，最大值为 20000 |
+| widthSegments  | <code>number</code>         | - 宽度段                                       |
+| heightSegments | <code>number</code>         | 高度段                                         |
+| skyCenter      | <code>fthree.Vector3</code> | 天空中心                                       |
 
 <a name="SkyUtils.createSkyFromTextures"></a>
 
@@ -54,7 +55,7 @@ title: skyUtils
 
 <a name="SkyUtils.createSphereSkyBox"></a>
 
-### SkyUtils.createSphereSkyBox(radius, map, color, positions) ⇒ <code>THREE.Mesh</code>
+### SkyUtils.createSphereSkyBox(radius, map, positions) ⇒ <code>THREE.Mesh</code>
 
 球形贴图天空
 
@@ -82,7 +83,25 @@ title: skyUtils
 | opts.radius    | <code>number</code>      | 半径        |
 | opts.map       | <code>string</code>      | 纹理        |
 | opts.positions | <code>Array</code>       | 数组        |
-| opts.name      | <code>string</code>      | 名称        |
+
+<a name="SkyUtils.createDynamicSky"></a>
+
+### SkyUtils.createDynamicSky(cloudSpeed, cloudScale, cloudInt, skycolour1, skycolour2, radius, position, animationManager)
+
+动态天空
+
+**Kind**: static method of [<code>SkyUtils</code>](#SkyUtils)
+
+| Param            | Type                | Default                          | Description    |
+| ---------------- | ------------------- | -------------------------------- | -------------- |
+| cloudSpeed       | <code>number</code> | <code>0.02</code>                | 云层流动速度   |
+| cloudScale       | <code>number</code> | <code>2.1</code>                 | - 云朵大小     |
+| cloudInt         | <code>number</code> | <code>0.5</code>                 | 云层色彩       |
+| skycolour1       | <code>string</code> | <code>&quot;#336699&quot;</code> | 西方天空颜色   |
+| skycolour2       | <code>string</code> | <code>&quot;#66b2ff&quot;</code> | 东方天空颜色   |
+| radius           | <code>number</code> | <code>5000</code>                | 半径           |
+| position         | <code>number</code> |                                  | 位置数组       |
+| animationManager | <code>\*</code>     |                                  | 全局动画管理器 |
 
 ## **运行示例**
 
@@ -165,7 +184,7 @@ title: skyUtils
       // 加载测试模型
       const glbLayer = new ftthree.GlbLayer(viewer.renderer);
       glbLayer.addGltfModel(
-        'http://10.0.3.10/shanxi_nanfeihong_demo/glb/peilou.glb',
+        'http://10.0.3.10/ftthree/model/peilou.glb',
         'model',
         null,
         (model, animation) => {
@@ -183,7 +202,7 @@ title: skyUtils
           viewer.scene.background = texture;
         });
       };
-      addSkybox('../assets/skybox/217/');
+      addSkybox('http://10.0.3.10/ftthree/skybox/217/');
 
       gui
         .add(params, 'type', [
@@ -194,7 +213,8 @@ title: skyUtils
           '阴雨',
           '清晨',
           '黄昏2',
-          '球形天空'
+          '球形天空',
+          '动态天空'
         ])
         .onChange(function (value) {
           //切换天空盒类型
@@ -210,31 +230,44 @@ title: skyUtils
               viewer.scene.add(sky);
               break;
             case '蓝天':
-              addSkybox('../assets/skybox/day/');
+              addSkybox('http://10.0.3.10/ftthree/skybox/day/');
               break;
             case '白天':
-              addSkybox('../assets/skybox/217/');
+              addSkybox('http://10.0.3.10/ftthree/skybox/217/');
               break;
             case '清晨':
-              addSkybox('../assets/skybox/218/');
+              addSkybox('http://10.0.3.10/ftthree/skybox/218/');
               break;
             case '黄昏':
-              addSkybox('../assets/skybox/219/');
+              addSkybox('http://10.0.3.10/ftthree/skybox/219/');
               break;
             case '阴雨':
-              addSkybox('../assets/skybox/220/');
+              addSkybox('http://10.0.3.10/ftthree/skybox/220/');
               break;
             case '球形天空':
               const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
                 1000,
-                '../assets/skybox/4.jpg'
+                'http://10.0.3.10/ftthree/skybox/4.jpg'
               ).then(skySphereBox => {
                 skySphereBox.name = 'skybox';
                 viewer.scene.add(skySphereBox);
               });
               break;
             case '黄昏2':
-              addSkybox('../assets/skybox/afternoon/');
+              addSkybox('http://10.0.3.10/ftthree/skybox/afternoon/');
+              break;
+            case '动态天空':
+              const sky1 = ftthree.SkyUtils.createDynamicSky(
+                0.02,
+                2.1,
+                0.5,
+                '#336699',
+                '#66b2ff',
+                10000,
+                [0, -100, 0],
+                viewer.animationManager
+              );
+              viewer.scene.add(sky1);
               break;
             default:
               break;

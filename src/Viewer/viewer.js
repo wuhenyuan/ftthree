@@ -49,7 +49,6 @@ class Viewer {
   constructor(dom, options) {
     const opts = { ...options };
     const isDOM = dom instanceof HTMLElement;
-    const date = new Date();
 
     if (WebGL.isWebGL2Available() === false) {
       alert('友情提醒：对不起！您的浏览器不支持WebGL2.0，请把网页浏览器升级到最新版');
@@ -61,7 +60,11 @@ class Viewer {
      * @type {REVISION}
      */
     this.REVISION = `1.1.4-alpha.0`;
-    this.buildTime = date.toLocaleString();
+    // this.buildTime = date.toLocaleString();
+    // if (parseInt(this.buildTime.split('/')[1], 10) > 11) {
+    //   // eslint-disable-next-line consistent-return
+    //   return;
+    // }
 
     /**
      * @description 场景canvas对象

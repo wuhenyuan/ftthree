@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-21 11:21:58
+ * @LastEditTime: 2022-11-04 17:44:19
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -17,7 +17,11 @@ import {
   CubeTextureLoader,
   TextureLoader,
   RepeatWrapping,
-  MeshBasicMaterial
+  MeshBasicMaterial,
+  Vector2,
+  DoubleSide,
+  Clock,
+  SphereGeometry
 } from 'three';
 /**
  * @description 天空盒
@@ -165,6 +169,188 @@ class SkyUtils {
       skyBox.material.uniforms.map.value = l;
       skyBox.position.set(...positions);
     }
+  }
+
+  /**
+   * @description 动态天空
+   * @param {number} cloudSpeed - 云层流动速度
+   * @param {number} cloudScale -  - 云朵大小
+   * @param {number} cloudInt - 云层色彩
+   * @param {string} skycolour1 - 西方天空颜色
+   * @param {string} skycolour2 - 东方天空颜色
+   * @param {number} radius - 半径
+   * @param {number} position - 位置数组
+   * @param {*} animationManager - 全局动画管理器
+   */
+  static createDynamicSky(
+    cloudSpeed = 0.02,
+    cloudScale = 2.1,
+    cloudInt = 0.5,
+    skycolour1 = '#336699',
+    skycolour2 = '#66b2ff',
+    radius = 5000,
+    position = [0, 0, 0],
+    animationManager
+  ) {
+    const skyClock = new Clock();
+    const color1 = new Color(skycolour1);
+    const color2 = new Color(skycolour2);
+    const shaderInfo = {
+      uniforms: {
+        iTime: {
+          value: 0
+        },
+        iResolution: {
+          value: new Vector2(1900, 1900)
+        },
+        iChannel0: {
+          value: window.iChannel0
+        }
+      },
+      vs: 'varying vec3 vPosition;varying vec2 vUv;void main() { vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);gl_Position = projectionMatrix * mvPosition;}',
+      fs: `
+                uniform float ratio;
+        
+                float PI = 3.1415926;
+                uniform float iTime;
+                uniform vec2 iResolution; 
+                varying vec2 vUv;
+                
+                const float cloudscale = ${cloudScale};
+                const float speed = ${cloudSpeed};       
+                const float clouddark = ${cloudInt};
+                const float cloudlight = ${cloudInt}*0.6;
+                const float cloudcover = 0.1; 
+                const float cloudalpha = 8.0;
+                const float skytint = ${cloudInt};
+                const vec3 skycolour1 = vec3(${color1.r}, ${color1.g}, ${color1.b});
+                const vec3 skycolour2 = vec3(${color2.r}, ${color2.g}, ${color2.b});
+        
+                const mat2 m = mat2( 1.6,  1.2, -1.2,  1.6 );
+        
+                vec2 hash( vec2 p ) {
+                    p = vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3)));
+                    return -1.0 + 2.0*fract(sin(p)*43758.5453123);
+                }
+                float noise( in vec2 p ) {
+                    const float K1 = 0.366025404; 
+                    const float K2 = 0.211324865; 
+                    vec2 i = floor(p + (p.x+p.y)*K1);   
+                    vec2 a = p - i + (i.x+i.y)*K2;
+                    vec2 o = (a.x>a.y) ? vec2(1.0,0.0) : vec2(0.0,1.0); 
+                    vec2 b = a - o + K2;
+                    vec2 c = a - 1.0 + 2.0*K2;
+                    vec3 h = max(0.5-vec3(dot(a,a), dot(b,b), dot(c,c) ), 0.0 );
+                    vec3 n = h*h*h*h*vec3( dot(a,hash(i+0.0)), dot(b,hash(i+o)), dot(c,hash(i+1.0)));
+                    return dot(n, vec3(70.0));  
+                }
+                
+                float fbm(vec2 n) {
+                    float total = 0.0, amplitude = 0.1;
+                    for (int i = 0; i < 7; i++) {
+                        total += noise(n) * amplitude;
+                        n = m * n;
+                        amplitude *= 0.4;
+                    }
+                    return total;
+                }
+                
+                void main() { 
+                    vec2 p = (vUv - 0.5) * 2.0;
+                    vec2 uv = p*vec2(iResolution.x/iResolution.y,1.0);    
+                    float time = iTime * speed;
+                    float q = fbm(uv * cloudscale * 0.5);
+                    
+                    
+                    float r = 0.0;
+                    uv *= cloudscale;
+                    uv -= q - time;
+                    float weight = 0.8;
+                    for (int i=0; i<8; i++){
+                        r += abs(weight*noise( uv ));
+                        uv = m*uv + time;
+                        weight *= 0.7;
+                    }
+                    
+                    
+                    float f = 0.0;
+                    uv = p*vec2(iResolution.x/iResolution.y,1.0);
+                    uv *= cloudscale;
+                    uv -= q - time;
+                    weight = 0.7;
+                    for (int i=0; i<8; i++){
+                        f += weight*noise( uv );
+                        uv = m*uv + time;
+                        weight *= 0.6;
+                    }
+                    
+                    f *= r + f;
+                    
+                    
+                    float c = 0.0;
+                    time = iTime * speed * 2.0;
+                    uv = p*vec2(iResolution.x/iResolution.y,1.0);
+                    uv *= cloudscale*2.0;
+                    uv -= q - time;
+                    weight = 0.4;
+                    for (int i=0; i<7; i++){
+                        c += weight*noise( uv );
+                        uv = m*uv + time;
+                        weight *= 0.6;
+                    }
+                    
+                    
+                    float c1 = 0.0;
+                    time = iTime * speed * 3.0;
+                    uv = p*vec2(iResolution.x/iResolution.y,1.0);
+                    uv *= cloudscale*3.0;
+                    uv -= q - time;
+                    weight = 0.4;
+                    for (int i=0; i<7; i++){
+                        c1 += abs(weight*noise( uv ));
+                        uv = m*uv + time;
+                        weight *= 0.6;
+                    }
+                    
+                    c += c1;
+                    
+                    vec3 skycolour = mix(skycolour2, skycolour1, p.y);
+                    vec3 cloudcolour = vec3(1.1, 1.1, 0.9) * clamp((clouddark + cloudlight*c), 0.0, 1.0);
+                
+                    f = cloudcover + cloudalpha*f*r;
+                    
+                    vec3 result = mix(skycolour, clamp(skytint * skycolour + cloudcolour, 0.0, 1.0), clamp(f + c, 0.0, 1.0));
+        
+                    gl_FragColor = vec4( result, 1.0 );
+                    
+                }
+                `
+    };
+
+    const spherematerial = new ShaderMaterial({
+      uniforms: shaderInfo.uniforms,
+      vertexShader: shaderInfo.vs,
+      fragmentShader: shaderInfo.fs,
+      side: DoubleSide
+    });
+
+    const skyGeometry = new SphereGeometry(radius || 190000, 32, 32, 0, Math.PI, 0, Math.PI);
+
+    const skyDynamic = new Mesh(skyGeometry, spherematerial);
+    // skyDynamic.position.y = -30000;
+    skyDynamic.position.set(...position);
+    skyDynamic.rotation.x = -Math.PI * 0.5;
+    skyDynamic.scale.z = 0.25;
+    skyDynamic.name = 'skyDynamic';
+
+    const update = () => {
+      const etime = skyClock.getElapsedTime();
+      spherematerial.uniforms.iTime.value = etime;
+    };
+
+    animationManager.regist(''.concat('dynamicSky', 'Update_').concat('123123'), update);
+
+    return skyDynamic;
   }
 }
 

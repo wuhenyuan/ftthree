@@ -92,7 +92,8 @@
         '阴雨',
         '清晨',
         '黄昏2',
-        '球形天空'
+        '球形天空',
+        '动态天空'
       ])
       .onChange(function (value) {
         //切换天空盒类型
@@ -133,6 +134,19 @@
             break;
           case '黄昏2':
             addSkybox('http://10.0.3.10/ftthree/skybox/afternoon/');
+            break;
+          case '动态天空':
+            const sky1 = ftthree.SkyUtils.createDynamicSky(
+              0.02,
+              2.1,
+              0.5,
+              '#336699',
+              '#66b2ff',
+              10000,
+              [0, -100, 0],
+              viewer.animationManager
+            );
+            viewer.scene.add(sky1);
             break;
           default:
             break;

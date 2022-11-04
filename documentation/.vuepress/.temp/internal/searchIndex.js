@@ -108,6 +108,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "clickHandle",
+    "headers": [],
+    "path": "/code/Handle/clickHandle.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "基础要素类",
     "headers": [
       {
@@ -234,13 +241,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Environment/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "clickHandle",
-    "headers": [],
-    "path": "/code/Handle/clickHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1335,9 +1335,9 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "SkyUtils.createSky(radius, widthSegments, heightSegments, skyCenter) ⇒ THREE.Mesh",
-            "slug": "skyutils-createsky-radius-widthsegments-heightsegments-skycenter-⇒-three-mesh",
-            "link": "#skyutils-createsky-radius-widthsegments-heightsegments-skycenter-⇒-three-mesh",
+            "title": "SkyUtils.createSky(radius, widthSegments, heightSegments, skyCenter) ⇒ fthree.Mesh",
+            "slug": "skyutils-createsky-radius-widthsegments-heightsegments-skycenter-⇒-fthree-mesh",
+            "link": "#skyutils-createsky-radius-widthsegments-heightsegments-skycenter-⇒-fthree-mesh",
             "children": []
           },
           {
@@ -1349,9 +1349,9 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "SkyUtils.createSphereSkyBox(radius, map, color, positions) ⇒ THREE.Mesh",
-            "slug": "skyutils-createsphereskybox-radius-map-color-positions-⇒-three-mesh",
-            "link": "#skyutils-createsphereskybox-radius-map-color-positions-⇒-three-mesh",
+            "title": "SkyUtils.createSphereSkyBox(radius, map, positions) ⇒ THREE.Mesh",
+            "slug": "skyutils-createsphereskybox-radius-map-positions-⇒-three-mesh",
+            "link": "#skyutils-createsphereskybox-radius-map-positions-⇒-three-mesh",
             "children": []
           },
           {
@@ -1359,6 +1359,13 @@ export const searchIndex = [
             "title": "SkyUtils.updateSphereSkybox(scene, opts)",
             "slug": "skyutils-updatesphereskybox-scene-opts",
             "link": "#skyutils-updatesphereskybox-scene-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "SkyUtils.createDynamicSky(cloudSpeed, cloudScale, cloudInt, skycolour1, skycolour2, radius, position, animationManager)",
+            "slug": "skyutils-createdynamicsky-cloudspeed-cloudscale-cloudint-skycolour1-skycolour2-radius-position-animationmanager",
+            "link": "#skyutils-createdynamicsky-cloudspeed-cloudscale-cloudint-skycolour1-skycolour2-radius-position-animationmanager",
             "children": []
           }
         ]
@@ -1678,59 +1685,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "CSS3dBoard",
-    "headers": [
-      {
-        "level": 2,
-        "title": "CSS3dBoard",
-        "slug": "css3dboard-1",
-        "link": "#css3dboard-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new CSS3dBoard(options)",
-            "slug": "new-css3dboard-options",
-            "link": "#new-css3dboard-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/CSS3dBoard.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "electricShield",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ElectricShield",
-        "slug": "electricshield-1",
-        "link": "#electricshield-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ElectricShield(options)",
-            "slug": "new-electricshield-options",
-            "link": "#new-electricshield-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Other/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "baseWall",
     "headers": [],
     "path": "/code/Entity/Line/baseWall.html",
@@ -1923,6 +1877,59 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Line/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "CSS3dBoard",
+    "headers": [
+      {
+        "level": 2,
+        "title": "CSS3dBoard",
+        "slug": "css3dboard-1",
+        "link": "#css3dboard-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new CSS3dBoard(options)",
+            "slug": "new-css3dboard-options",
+            "link": "#new-css3dboard-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/CSS3dBoard.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "electricShield",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ElectricShield",
+        "slug": "electricshield-1",
+        "link": "#electricshield-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ElectricShield(options)",
+            "slug": "new-electricshield-options",
+            "link": "#new-electricshield-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Other/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
