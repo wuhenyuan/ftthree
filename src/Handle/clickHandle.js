@@ -25,7 +25,8 @@ export default class ClickHandle {
         if (intersects[0]) {
           const clickEntity = intersects[0].object;
           if (clickEntity && typeof clickEntity.click === 'function') {
-            clickEntity.click(clickEntity);
+            // 添加传递射线相交信息
+            clickEntity.click(clickEntity, intersects);
           }
         }
       },
