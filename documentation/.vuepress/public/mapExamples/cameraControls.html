@@ -257,7 +257,7 @@
       const state = viewer.cameraControl.getCameraState();
       const target = intersects[0].point;
       const offset = target.clone().sub(state[1]);
-      const distance = offset.length()
+      const distance = offset.length();
       const time = distance / 250;
       const pos = state[0].clone().add(offset);
       const normal = intersects[0].face.normal;
@@ -297,10 +297,9 @@
 
     glbLayer.addGltfModel(
       'http://10.0.3.10/ftthree/jingzhou/jz.glb',
-      'zhongzhuanzhan',
+      'jz',
       null,
       (model) => {
-        console.log(1233);
         viewer.scene.add(model);
         const anchor = creatAnchor();
         model.traverse(el => {

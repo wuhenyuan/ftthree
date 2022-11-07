@@ -93,13 +93,6 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
 ::: details 代码示例
 
 ```html
-<!--
- * @Description:
- * @Autor: cy
- * @Date: 2021-09-13 16:49:43
- * @LastEditors: cy
- * @LastEditTime: 2022-05-30 16:46:28
--->
 <html lang="en">
 
 <head>
@@ -352,7 +345,7 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
       const state = viewer.cameraControl.getCameraState();
       const target = intersects[0].point;
       const offset = target.clone().sub(state[1]);
-      const distance = offset.length()
+      const distance = offset.length();
       const time = distance / 250;
       const pos = state[0].clone().add(offset);
       const normal = intersects[0].face.normal;
@@ -392,10 +385,9 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
 
     glbLayer.addGltfModel(
       'http://10.0.3.10/ftthree/jingzhou/jz.glb',
-      'zhongzhuanzhan',
+      'jz',
       null,
       (model) => {
-        console.log(1233);
         viewer.scene.add(model);
         const anchor = creatAnchor();
         model.traverse(el => {
