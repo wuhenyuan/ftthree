@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:26:29
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-11-02 16:26:29
+ * @LastEditTime: 2022-11-08 17:23:17
  */
 import {
   TextureLoader,
@@ -17,7 +17,7 @@ import {
 export default class SkyBox {
   constructor(opts) {
     this.options = { ...opts };
-    this.scene = this.options.scene;
+    this.group = this.options.group;
     this.initSkyBox();
   }
 
@@ -52,12 +52,12 @@ export default class SkyBox {
       skySphereBox.position.set(...position);
       skySphereBox.rotation.set(...rotation);
       skySphereBox.visible = isVisible;
-      this.scene.add(skySphereBox);
+      this.group.add(skySphereBox);
     });
   }
 
   reload({ isVisible, radius, isUpdate, texture, position, rotation }) {
-    const skyBox = this.scene.getObjectByName('sphereSkyBox');
+    const skyBox = this.group.getObjectByName('sphereSkyBox');
     skyBox.geometry = new SphereBufferGeometry(radius, 64, 64, 0, 2 * Math.PI, 0, Math.PI);
     if (isUpdate) {
       new TextureLoader().load(texture, l => {

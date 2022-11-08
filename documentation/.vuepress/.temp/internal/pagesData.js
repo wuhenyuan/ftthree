@@ -7,8 +7,6 @@ export const pagesData = {
   "v-5c0c536d": () => import(/* webpackChunkName: "v-5c0c536d" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/update/index.html.js").then(({ data }) => data),
   // path: /code/DrawHelper/__index__.html
   "v-343684db": () => import(/* webpackChunkName: "v-343684db" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/DrawHelper/__index__.html.js").then(({ data }) => data),
-  // path: /code/Handle/clickHandle.html
-  "v-5bdcaf47": () => import(/* webpackChunkName: "v-5bdcaf47" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Handle/clickHandle.html.js").then(({ data }) => data),
   // path: /code/Entity/entity.html
   "v-7d5a19da": () => import(/* webpackChunkName: "v-7d5a19da" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Entity/entity.html.js").then(({ data }) => data),
   // path: /code/Entity/__index__.html
@@ -17,6 +15,8 @@ export const pagesData = {
   "v-30232ee8": () => import(/* webpackChunkName: "v-30232ee8" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Environment/light.html.js").then(({ data }) => data),
   // path: /code/Environment/__index__.html
   "v-612faeac": () => import(/* webpackChunkName: "v-612faeac" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Environment/__index__.html.js").then(({ data }) => data),
+  // path: /code/Handle/clickHandle.html
+  "v-5bdcaf47": () => import(/* webpackChunkName: "v-5bdcaf47" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/Handle/clickHandle.html.js").then(({ data }) => data),
   // path: /code/LayerService/__index__.html
   "v-43d666c9": () => import(/* webpackChunkName: "v-43d666c9" */"D:/ftthree/ftthree/documentation/.vuepress/.temp/pages/code/LayerService/__index__.html.js").then(({ data }) => data),
   // path: /code/LoadService/glbLayer.html

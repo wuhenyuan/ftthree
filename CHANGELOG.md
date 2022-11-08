@@ -1,4 +1,4 @@
-## 0.3.4 (2022-11-02)
+## 0.3.4 (2022-11-04)
 
 ### ✨ Features | 新功能
 
@@ -46,6 +46,7 @@
 - **components:** 新增点光源光晕（后期需要调整） ([bcfd64e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bcfd64e))
 - **components:** 新增电流发光罩，修改镜面的反射传入几何，修改为 shape ([effec0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/effec0f))
 - **components:** 新增动画控制器 ([eaed7da](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eaed7da))
+- **components:** 新增动态天空 ([7f412fa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7f412fa))
 - **components:** 新增反射类案例 ([5d3b417](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d3b417))
 - **components:** 新增海洋材质 ([ff7bea5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ff7bea5))
 - **components:** 新增后处理场景切换参数 ([3429170](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3429170))

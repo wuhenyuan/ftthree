@@ -108,13 +108,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "clickHandle",
-    "headers": [],
-    "path": "/code/Handle/clickHandle.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "基础要素类",
     "headers": [
       {
@@ -241,6 +234,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Environment/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "clickHandle",
+    "headers": [],
+    "path": "/code/Handle/clickHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1363,9 +1363,9 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "SkyUtils.createDynamicSky(cloudSpeed, cloudScale, cloudInt, skycolour1, skycolour2, radius, position, animationManager)",
-            "slug": "skyutils-createdynamicsky-cloudspeed-cloudscale-cloudint-skycolour1-skycolour2-radius-position-animationmanager",
-            "link": "#skyutils-createdynamicsky-cloudspeed-cloudscale-cloudint-skycolour1-skycolour2-radius-position-animationmanager",
+            "title": "SkyUtils.createDynamicSky(opts, animationManager)",
+            "slug": "skyutils-createdynamicsky-opts-animationmanager",
+            "link": "#skyutils-createdynamicsky-opts-animationmanager",
             "children": []
           }
         ]

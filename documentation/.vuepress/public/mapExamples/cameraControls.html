@@ -32,16 +32,135 @@
       top: 0;
     }
 
-    .box1 {
-      position: absolute;
-      top: 30px;
-      left: 30px;
+    .btns {
+        display: -webkit-box;
+        display: flex;
+        height: auto;
+        width: auto;
+        -webkit-box-align: center;
+        align-items: center;
+        -webkit-box-pack: center;
+        justify-content: center;
+        -webkit-box-orient: vertical;
+        -webkit-box-direction: normal;
+        flex-flow: column;
+        position: fixed;
+        top: 50%;
+        margin-top: -50px;
+        left: 20px;
     }
 
-    .box2 {
-      position: absolute;
-      top: 60px;
-      left: 30px;
+    .btns a {
+        width: 80px;
+        height: 20px;
+        padding: 6px;
+        font-size: 0.5rem;
+        color: #fff;
+        text-align: center;
+        text-transform: uppercase;
+        text-decoration: none;
+        box-shadow: 0 0 0 1px inset rgba(158, 158, 158, 0.8);
+        position: relative;
+        margin: 10px 0;
+    }
+
+    .btns a:after,
+    .btns a:before {
+        content: "";
+        width: 1px;
+        position: absolute;
+        height: 4px;
+        background: #0f1923;
+        left: 0;
+        top: 50%;
+        -webkit-transform: translateY(-50%);
+        transform: translateY(-50%);
+    }
+
+    .btns a:before {
+        right: 0;
+        left: initial;
+    }
+
+    .btns a p {
+        margin: 0;
+        height: 20px;
+        line-height: 20px;
+        box-sizing: border-box;
+        z-index: 1;
+        left: 0;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btns a p span.base {
+        box-sizing: border-box;
+        position: absolute;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        left: 0;
+        border: 1px solid #43f2f8;
+    }
+
+    .btns a p span.base:before {
+        content: "";
+        width: 2px;
+        height: 2px;
+        left: -1px;
+        top: -1px;
+        background: #0f1923;
+        position: absolute;
+        -webkit-transition: 0.3s ease-out all;
+        transition: 0.3s ease-out all;
+    }
+
+    .btns a p span.bg {
+        left: -5%;
+        position: absolute;
+        background: #43f2f8;
+        width: 0;
+        height: 100%;
+        z-index: 3;
+        -webkit-transition: 0.3s ease-out all;
+        transition: 0.3s ease-out all;
+        -webkit-transform: skewX(-10deg);
+        transform: skewX(-10deg);
+    }
+
+    .btns a p span.text {
+        z-index: 4;
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+
+    .btns a p span.text:after {
+        content: "";
+        width: 4px;
+        height: 4px;
+        right: 0;
+        bottom: 0;
+        background: #0f1923;
+        position: absolute;
+        -webkit-transition: 0.3s ease-out all;
+        transition: 0.3s ease-out all;
+        z-index: 5;
+    }
+
+    .btns .selected-a {
+        color: #363605;
+    }
+
+    .btns a span.bg2 {
+        width: 110% !important;
+    }
+
+    .btns a span.text2:after {
+        background: #ffffff !important;
     }
 
   </style>
@@ -49,55 +168,147 @@
 
 <body>
   <div id="three-container"></div>
-  <button class="box1" onclick="gotobox1()">BOX1</button>
-  <button class="box2" onclick="gotobox2()">BOX2</button>
+  <div class="btns">
+    <a class="btns-a selected-a" href="#">
+      <p class="btn"><span class="bg bg2"></span><span class="base"></span><span class="text text2">开关相机聚焦</span></p>
+    </a>
+  </div>
   <script src="../lib/ftthree.js"></script>
   <script>
+   
+    const Viewer = ftthree.Viewer, GlbLayer = ftthree.GlbLayer, SkyUtils = ftthree.SkyUtils;
     let container = document.getElementById('three-container');
-    let viewer = new ftthree.Viewer(container, {
-      center: [0, 0],
-      height: 40
-    });
-    window.viewer = viewer;
-    const axesHelper = new ftthree.AxesHelper(5000);
-    viewer.scene.add(axesHelper);
-    const geometry = new ftthree.BoxGeometry(2, 2, 2);
-    const material = new ftthree.MeshBasicMaterial({
-      color: 0xff0000
-    });
-    const cube = new ftthree.Mesh(geometry, material);
-    cube.position.set(0, 0, 2);
-    viewer.scene.add(cube);
-    const geometry1 = new ftthree.BoxGeometry(2, 2, 2);
-    const cube1 = new ftthree.Mesh(geometry, material);
-    cube1.position.set(10, 2, 10);
-    viewer.scene.add(cube1);
-    const planegeometry = new ftthree.PlaneGeometry(100, 100);
-    planegeometry.rotateX(Math.PI / 2);
-    const planematerial = new ftthree.MeshBasicMaterial({
-      color: 0xffffff,
-      side: ftthree.DoubleSide
+    let viewer = new Viewer(container, {
+      center: [-376.0790, 133.4514],
+      height: 27.48267
     });
 
-    const plane = new ftthree.Mesh(planegeometry, planematerial);
-    console.log(plane);
-    viewer.scene.add(plane);
+    // 加载天空盒子
+    const skySphereBox = SkyUtils.createSphereSkyBox(
+      10000,
+      'http://10.0.3.10/ftthree//skybox/night.jpg'
+    ).then(skySphereBox => {
+      skySphereBox.name = 'skybox';
+      viewer.scene.add(skySphereBox);
+    });
 
-    function gotobox1() {
-      viewer.cameraControl.setLookAt(
-        3.1469509736967964,
-        10.999528561174271,
-        29.49283386055447,
-        13.97055441289718,
-        -3.5418359424741936,
-        -1.725883713409836,
-        1
-      );
+    // 加载模型图层
+    const glbLayer = new GlbLayer( viewer.renderer);
+
+    let anchor;
+    const params = {
+      ftCameraControlsEnable: true,
+    };
+
+    const creatAnchor = () => {
+      const group = new ftthree.Group();
+      const textureLoader = new ftthree.TextureLoader();
+      const t = textureLoader.load('../assets/images/light.png');
+      const planeGeometry = new ftthree.PlaneBufferGeometry(4, 20);
+      planeGeometry.translate(0,10,0);
+      const planeMaterial = new ftthree.MeshBasicMaterial({
+        map: t,
+        transparent: true,
+        blending: ftthree.AdditiveBlending,
+        depthWrite: false,
+        depthTest: false,
+        side: ftthree.DoubleSide,
+        color: '#DF78FF'
+      });
+      const plane = new ftthree.Mesh(planeGeometry, planeMaterial);
+      const radius = ftthree.MathUtils.degToRad(45);
+      for (let i = radius; i < Math.PI; i += radius) {
+        plane.add(plane.clone().rotateY(i));
+      }
+      
+      const planeGeometry2 = new ftthree.PlaneBufferGeometry(30, 30);
+      planeGeometry2.rotateX(Math.PI / 2);
+      const plane2 = new ftthree.Mesh(planeGeometry2, new ftthree.MeshBasicMaterial({
+        map: textureLoader.load('../assets/images/light-chassis.png'),
+        transparent: true,
+        blending: ftthree.AdditiveBlending,
+        depthWrite: false,
+        depthTest: false,
+        side: ftthree.DoubleSide,
+        color: '#DF78FF'
+      }));
+
+      let delta = 0.0;
+      let speed = 0.025;
+      plane2.onBeforeRender = function() {
+        delta += speed;
+        this.scale.set(delta%1, delta%1, delta%1);
+      }
+
+      group.add(plane);
+      group.add(plane2);
+      group.position.y = 7;
+      viewer.scene.add(group);
+      anchor = group;
     }
 
-    function gotobox2() {
-      viewer.cameraControl.setLookAt(-3, 6, 14, 4, -3, -6, 1);
+
+
+    const meshClickEvent = (mesh, intersects) => {
+      if (!params.ftCameraControlsEnable) {
+        return;
+      }
+      anchor.visible = true;
+      const state = viewer.cameraControl.getCameraState();
+      const target = intersects[0].point;
+      const offset = target.clone().sub(state[1]);
+      const distance = offset.length();
+      const time = distance / 250;
+      const pos = state[0].clone().add(offset);
+      const normal = intersects[0].face.normal;
+      mesh.localToWorld(normal);
+      viewer.cameraControl.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, time, function() {
+        if (anchor) {
+          normal.normalize();
+          anchor.position.copy(target);
+          anchor.position.add(normal.clone().multiplyScalar(0.15));
+          anchor.quaternion.setFromUnitVectors(
+            new ftthree.Vector3(0, 1, 0),
+            normal
+          );
+        }
+      });
+
     }
+
+    const btnDom = document.getElementsByClassName('btn')[0];
+    btnDom.onclick = function(e) {
+      params.ftCameraControlsEnable = !params.ftCameraControlsEnable;
+      const aDom = document.getElementsByClassName('btns-a')[0];
+      const bgDom = document.getElementsByClassName('bg')[0];
+      const textDom = document.getElementsByClassName('text')[0];
+      if (params.ftCameraControlsEnable) {
+        aDom.classList.add('selected-a'); 
+        bgDom.classList.add('bg2'); 
+        textDom.classList.add('text2'); 
+      } else {
+        aDom.classList.remove('selected-a'); 
+        bgDom.classList.remove('bg2'); 
+        textDom.classList.remove('text2'); 
+      }
+      anchor.visible = params.ftCameraControlsEnable;
+    }
+
+
+    glbLayer.addGltfModel(
+      'http://10.0.3.10/ftthree/jingzhou/jz.glb',
+      'jz',
+      null,
+      (model) => {
+        viewer.scene.add(model);
+        const anchor = creatAnchor();
+        model.traverse(el => {
+          if (el.isMesh) {
+            el.click = meshClickEvent;
+          }
+        });
+      }
+    );
 
   </script>
 </body>

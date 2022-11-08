@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-11-04 17:44:19
+ * @LastEditTime: 2022-11-08 17:33:20
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -182,19 +182,26 @@ class SkyUtils {
    * @param {number} position - 位置数组
    * @param {*} animationManager - 全局动画管理器
    */
+
+  /**
+   * @description 动态天空
+   * @param {object} opts -  动态天空参数
+   * @param {number} opts.cloudSpeed - 云层流动速度
+   * @param {number} opts.cloudScale - 云朵大小
+   * @param {number} opts.cloudInt - 云层色彩
+   * @param {string} opts.skycolor1 - 西方天空颜色
+   * @param  {string} opts.skycolor2 - 东方天空颜色
+   * @param {number} opts.radius - 半径
+   * @param {number} opts.position - 位置数组
+   * @param {*} animationManager - 全局动画管理器
+   */
   static createDynamicSky(
-    cloudSpeed = 0.02,
-    cloudScale = 2.1,
-    cloudInt = 0.5,
-    skycolour1 = '#336699',
-    skycolour2 = '#66b2ff',
-    radius = 5000,
-    position = [0, 0, 0],
+    { cloudSpeed, cloudScale, cloudInt, skycolor1, skycolor2, radius, position },
     animationManager
   ) {
     const skyClock = new Clock();
-    const color1 = new Color(skycolour1);
-    const color2 = new Color(skycolour2);
+    const color1 = new Color(skycolor1);
+    const color2 = new Color(skycolor2);
     const shaderInfo = {
       uniforms: {
         iTime: {
@@ -222,7 +229,7 @@ class SkyUtils {
                 const float cloudlight = ${cloudInt}*0.6;
                 const float cloudcover = 0.1; 
                 const float cloudalpha = 8.0;
-                const float skytint = ${cloudInt};
+                const float skytint = ${cloudInt}; 
                 const vec3 skycolour1 = vec3(${color1.r}, ${color1.g}, ${color1.b});
                 const vec3 skycolour2 = vec3(${color2.r}, ${color2.g}, ${color2.b});
         

@@ -16,7 +16,7 @@ title: skyUtils
   - [.createSkyFromTextures(url)](#SkyUtils.createSkyFromTextures) ⇒ <code>THREE.Texture</code>
   - [.createSphereSkyBox(radius, map, positions)](#SkyUtils.createSphereSkyBox) ⇒ <code>THREE.Mesh</code>
   - [.updateSphereSkybox(scene, opts)](#SkyUtils.updateSphereSkybox)
-  - [.createDynamicSky(cloudSpeed, cloudScale, cloudInt, skycolour1, skycolour2, radius, position, animationManager)](#SkyUtils.createDynamicSky)
+  - [.createDynamicSky(opts, animationManager)](#SkyUtils.createDynamicSky)
 
 <a name="new_SkyUtils_new"></a>
 
@@ -86,22 +86,23 @@ title: skyUtils
 
 <a name="SkyUtils.createDynamicSky"></a>
 
-### SkyUtils.createDynamicSky(cloudSpeed, cloudScale, cloudInt, skycolour1, skycolour2, radius, position, animationManager)
+### SkyUtils.createDynamicSky(opts, animationManager)
 
 动态天空
 
 **Kind**: static method of [<code>SkyUtils</code>](#SkyUtils)
 
-| Param            | Type                | Default                          | Description    |
-| ---------------- | ------------------- | -------------------------------- | -------------- |
-| cloudSpeed       | <code>number</code> | <code>0.02</code>                | 云层流动速度   |
-| cloudScale       | <code>number</code> | <code>2.1</code>                 | - 云朵大小     |
-| cloudInt         | <code>number</code> | <code>0.5</code>                 | 云层色彩       |
-| skycolour1       | <code>string</code> | <code>&quot;#336699&quot;</code> | 西方天空颜色   |
-| skycolour2       | <code>string</code> | <code>&quot;#66b2ff&quot;</code> | 东方天空颜色   |
-| radius           | <code>number</code> | <code>5000</code>                | 半径           |
-| position         | <code>number</code> |                                  | 位置数组       |
-| animationManager | <code>\*</code>     |                                  | 全局动画管理器 |
+| Param            | Type                | Description    |
+| ---------------- | ------------------- | -------------- |
+| opts             | <code>object</code> | 动态天空参数   |
+| opts.cloudSpeed  | <code>number</code> | 云层流动速度   |
+| opts.cloudScale  | <code>number</code> | 云朵大小       |
+| opts.cloudInt    | <code>number</code> | 云层色彩       |
+| opts.skycolor1   | <code>string</code> | 西方天空颜色   |
+| opts.skycolor2   | <code>string</code> | 东方天空颜色   |
+| opts.radius      | <code>number</code> | 半径           |
+| opts.position    | <code>number</code> | 位置数组       |
+| animationManager | <code>\*</code>     | 全局动画管理器 |
 
 ## **运行示例**
 

@@ -136,14 +136,15 @@
             addSkybox('http://10.0.3.10/ftthree/skybox/afternoon/');
             break;
           case '动态天空':
-            const sky1 = ftthree.SkyUtils.createDynamicSky(
-              0.02,
-              2.1,
-              0.5,
-              '#336699',
-              '#66b2ff',
-              10000,
-              [0, -100, 0],
+            const sky1 = ftthree.SkyUtils.createDynamicSky({
+                cloudSpeed: 0.02,
+                cloudScale: 2.1,
+                cloudInt: 0.5,
+                skycolor1: '#336699',
+                skycolor2: '#66b2ff',
+                radius: 10000,
+                position: [0, -100, 0]
+              },
               viewer.animationManager
             );
             viewer.scene.add(sky1);

@@ -3,9 +3,9 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-18 17:51:17
+ * @LastEditTime: 2022-11-08 17:29:10
  */
-import { Fog } from 'three';
+import { Fog, Group } from 'three';
 import SkyBox from './skybox';
 import LightsController from '../Viewer/light';
 import SkyUtils from '../Viewer/skyUtils';
@@ -15,10 +15,12 @@ export default class Environment {
     this.options = { ...opts };
     const { renderer, lights, skybox, fog, postProcessing } = this.options.data;
     this.lightGroup = null;
+    this.skyGroup = new Group();
     this.scene = viewer.scene;
     this.renderer = viewer.renderer;
     this.composer = viewer.composer;
     this.fogExp = viewer.fogExp;
+    this.animationManager = viewer.animationManager;
     this.setRenderer(renderer);
     this.initLights(lights);
     this.initSkybox(skybox);
@@ -34,7 +36,7 @@ export default class Environment {
   }
 
   initLights(lights) {
-    this.lights = new LightsController({ scene: this.scene, data: lights });
+    this.lights = new LightsController({ group: this.skyGroup, data: lights });
   }
 
   initSkybox(skybox) {
@@ -45,6 +47,9 @@ export default class Environment {
       SkyUtils.createSkyFromTextures(skybox.texture).then(texture => {
         this.scene.background = texture;
       });
+    } else if (type === 'dynamic') {
+      const sky1 = SkyUtils.createDynamicSky(skybox, this.animationManager);
+      this.skyGroup.add(sky1);
     }
   }
 
@@ -81,5 +86,7 @@ export default class Environment {
 
   clearEnvironment() {
     this.lights.clear();
+    this.skyGroup.clear();
+    this.scene.background = null;
   }
 }
