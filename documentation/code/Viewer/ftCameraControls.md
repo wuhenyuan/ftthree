@@ -324,10 +324,13 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
 
       let delta = 0.0;
       let speed = 0.025;
-      plane2.onBeforeRender = function() {
-        delta += speed;
-        this.scale.set(delta%1, delta%1, delta%1);
-      }
+      viewer.animationManager.regist(
+        ''.concat('custom', 'Update_'),
+        function() {
+          delta += speed;
+          plane2.scale.set(delta%1, delta%1, delta%1);
+        }
+      );
 
       group.add(plane);
       group.add(plane2);
