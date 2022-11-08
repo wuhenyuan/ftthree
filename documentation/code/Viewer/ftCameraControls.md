@@ -93,33 +93,35 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
 ::: details 代码示例
 
 ```html
+
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>相机控制器</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-      }
 
-      html,
-      body {
-        width: 100%;
-        height: 100%;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>相机控制器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
 
-      #three-container {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        left: 0;
-        top: 0;
-      }
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
 
-      .btns {
+    #three-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    .btns {
         display: -webkit-box;
         display: flex;
         height: auto;
@@ -135,9 +137,9 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
         top: 50%;
         margin-top: -50px;
         left: 20px;
-      }
+    }
 
-      .btns a {
+    .btns a {
         width: 80px;
         height: 20px;
         padding: 6px;
@@ -149,11 +151,11 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
         box-shadow: 0 0 0 1px inset rgba(158, 158, 158, 0.8);
         position: relative;
         margin: 10px 0;
-      }
+    }
 
-      .btns a:after,
-      .btns a:before {
-        content: '';
+    .btns a:after,
+    .btns a:before {
+        content: "";
         width: 1px;
         position: absolute;
         height: 4px;
@@ -162,14 +164,14 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
         top: 50%;
         -webkit-transform: translateY(-50%);
         transform: translateY(-50%);
-      }
+    }
 
-      .btns a:before {
+    .btns a:before {
         right: 0;
         left: initial;
-      }
+    }
 
-      .btns a p {
+    .btns a p {
         margin: 0;
         height: 20px;
         line-height: 20px;
@@ -179,9 +181,9 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
         width: 100%;
         position: relative;
         overflow: hidden;
-      }
+    }
 
-      .btns a p span.base {
+    .btns a p span.base {
         box-sizing: border-box;
         position: absolute;
         z-index: 2;
@@ -189,10 +191,10 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
         height: 100%;
         left: 0;
         border: 1px solid #43f2f8;
-      }
+    }
 
-      .btns a p span.base:before {
-        content: '';
+    .btns a p span.base:before {
+        content: "";
         width: 2px;
         height: 2px;
         left: -1px;
@@ -201,9 +203,9 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
         position: absolute;
         -webkit-transition: 0.3s ease-out all;
         transition: 0.3s ease-out all;
-      }
+    }
 
-      .btns a p span.bg {
+    .btns a p span.bg {
         left: -5%;
         position: absolute;
         background: #43f2f8;
@@ -214,19 +216,19 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
         transition: 0.3s ease-out all;
         -webkit-transform: skewX(-10deg);
         transform: skewX(-10deg);
-      }
+    }
 
-      .btns a p span.text {
+    .btns a p span.text {
         z-index: 4;
         width: 100%;
         height: 100%;
         position: absolute;
         left: 0;
         top: 0;
-      }
+    }
 
-      .btns a p span.text:after {
-        content: '';
+    .btns a p span.text:after {
+        content: "";
         width: 4px;
         height: 4px;
         right: 0;
@@ -236,161 +238,161 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
         -webkit-transition: 0.3s ease-out all;
         transition: 0.3s ease-out all;
         z-index: 5;
-      }
+    }
 
-      .btns .selected-a {
+    .btns .selected-a {
         color: #363605;
-      }
+    }
 
-      .btns a span.bg2 {
+    .btns a span.bg2 {
         width: 110% !important;
-      }
+    }
 
-      .btns a span.text2:after {
+    .btns a span.text2:after {
         background: #ffffff !important;
+    }
+
+  </style>
+</head>
+
+<body>
+  <div id="three-container"></div>
+  <div class="btns">
+    <a class="btns-a selected-a" href="#">
+      <p class="btn"><span class="bg bg2"></span><span class="base"></span><span class="text text2">开关相机聚焦</span></p>
+    </a>
+  </div>
+  <script src="../lib/ftthree.js"></script>
+  <script>
+   
+    const Viewer = ftthree.Viewer, GlbLayer = ftthree.GlbLayer, SkyUtils = ftthree.SkyUtils;
+    let container = document.getElementById('three-container');
+    let viewer = new Viewer(container, {
+      center: [-376.0790, 133.4514],
+      height: 27.48267
+    });
+
+    // 加载天空盒子
+    const skySphereBox = SkyUtils.createSphereSkyBox(
+      10000,
+      'http://10.0.3.10/ftthree//skybox/night.jpg'
+    ).then(skySphereBox => {
+      skySphereBox.name = 'skybox';
+      viewer.scene.add(skySphereBox);
+    });
+
+    // 加载模型图层
+    const glbLayer = new GlbLayer( viewer.renderer);
+
+    let anchor;
+    const params = {
+      ftCameraControlsEnable: true,
+    };
+
+    const creatAnchor = () => {
+      const group = new ftthree.Group();
+      const textureLoader = new ftthree.TextureLoader();
+      const t = textureLoader.load('../assets/images/light.png');
+      const planeGeometry = new ftthree.PlaneBufferGeometry(8, 40);
+      planeGeometry.translate(0,20,0);
+      const planeMaterial = new ftthree.MeshBasicMaterial({
+        map: t,
+        transparent: true,
+        blending: ftthree.AdditiveBlending,
+        depthWrite: false,
+        depthTest: false,
+        side: ftthree.DoubleSide,
+        color: '#DF78FF'
+      });
+      const plane = new ftthree.Mesh(planeGeometry, planeMaterial);
+      const radius = ftthree.MathUtils.degToRad(45);
+      for (let i = radius; i < Math.PI; i += radius) {
+        plane.add(plane.clone().rotateY(i));
       }
-    </style>
-  </head>
+      
+      const planeGeometry2 = new ftthree.PlaneBufferGeometry(60, 60);
+      planeGeometry2.rotateX(Math.PI / 2);
+      const plane2 = new ftthree.Mesh(planeGeometry2, new ftthree.MeshBasicMaterial({
+        map: textureLoader.load('../assets/images/light-chassis.png'),
+        transparent: true,
+        blending: ftthree.AdditiveBlending,
+        depthWrite: false,
+        depthTest: false,
+        side: ftthree.DoubleSide,
+        color: '#DF78FF'
+      }));
 
-  <body>
-    <div id="three-container"></div>
-    <div class="btns">
-      <a class="btns-a selected-a" href="#">
-        <p class="btn">
-          <span class="bg bg2"></span><span class="base"></span
-          ><span class="text text2">开关相机聚焦</span>
-        </p>
-      </a>
-    </div>
-    <script src="../lib/ftthree.js"></script>
-    <script>
-      const Viewer = ftthree.Viewer,
-        GlbLayer = ftthree.GlbLayer,
-        SkyUtils = ftthree.SkyUtils;
-      let container = document.getElementById('three-container');
-      let viewer = new Viewer(container, {
-        center: [-376.079, 133.4514],
-        height: 27.48267
-      });
-
-      // 加载天空盒子
-      const skySphereBox = SkyUtils.createSphereSkyBox(
-        10000,
-        'http://10.0.3.10/ftthree//skybox/night.jpg'
-      ).then(skySphereBox => {
-        skySphereBox.name = 'skybox';
-        viewer.scene.add(skySphereBox);
-      });
-
-      // 加载模型图层
-      const glbLayer = new GlbLayer(viewer.renderer);
-
-      let anchor;
-      const params = {
-        ftCameraControlsEnable: true
-      };
-
-      const creatAnchor = () => {
-        const group = new ftthree.Group();
-        const textureLoader = new ftthree.TextureLoader();
-        const t = textureLoader.load('../assets/images/light.png');
-        const planeGeometry = new ftthree.PlaneBufferGeometry(4, 20);
-        planeGeometry.translate(0, 10, 0);
-        const planeMaterial = new ftthree.MeshBasicMaterial({
-          map: t,
-          transparent: true,
-          blending: ftthree.AdditiveBlending,
-          depthWrite: false,
-          depthTest: false,
-          side: ftthree.DoubleSide,
-          color: '#DF78FF'
-        });
-        const plane = new ftthree.Mesh(planeGeometry, planeMaterial);
-        const radius = ftthree.MathUtils.degToRad(45);
-        for (let i = radius; i < Math.PI; i += radius) {
-          plane.add(plane.clone().rotateY(i));
-        }
-
-        const planeGeometry2 = new ftthree.PlaneBufferGeometry(30, 30);
-        planeGeometry2.rotateX(Math.PI / 2);
-        const plane2 = new ftthree.Mesh(
-          planeGeometry2,
-          new ftthree.MeshBasicMaterial({
-            map: textureLoader.load('../assets/images/light-chassis.png'),
-            transparent: true,
-            blending: ftthree.AdditiveBlending,
-            depthWrite: false,
-            depthTest: false,
-            side: ftthree.DoubleSide,
-            color: '#DF78FF'
-          })
-        );
-
-        let delta = 0.0;
-        let speed = 0.025;
-        plane2.onBeforeRender = function () {
+      let delta = 0.0;
+      let speed = 0.025;
+      viewer.animationManager.regist(
+        ''.concat('custom', 'Update_'),
+        function() {
           delta += speed;
-          this.scale.set(delta % 1, delta % 1, delta % 1);
-        };
-
-        group.add(plane);
-        group.add(plane2);
-        group.position.y = 7;
-        viewer.scene.add(group);
-        anchor = group;
-      };
-
-      const meshClickEvent = (mesh, intersects) => {
-        if (!params.ftCameraControlsEnable) {
-          return;
+          plane2.scale.set(delta%1, delta%1, delta%1);
         }
-        anchor.visible = true;
-        const state = viewer.cameraControl.getCameraState();
-        const target = intersects[0].point;
-        const offset = target.clone().sub(state[1]);
-        const distance = offset.length();
-        const time = distance / 250;
-        const pos = state[0].clone().add(offset);
-        const normal = intersects[0].face.normal;
-        mesh.localToWorld(normal);
-        viewer.cameraControl.setLookAt(
-          pos.x,
-          pos.y,
-          pos.z,
-          target.x,
-          target.y,
-          target.z,
-          time,
-          function () {
-            if (anchor) {
-              normal.normalize();
-              anchor.position.copy(target);
-              anchor.position.add(normal.clone().multiplyScalar(0.15));
-              anchor.quaternion.setFromUnitVectors(new ftthree.Vector3(0, 1, 0), normal);
-            }
-          }
-        );
-      };
+      );
 
-      const btnDom = document.getElementsByClassName('btn')[0];
-      btnDom.onclick = function (e) {
-        params.ftCameraControlsEnable = !params.ftCameraControlsEnable;
-        const aDom = document.getElementsByClassName('btns-a')[0];
-        const bgDom = document.getElementsByClassName('bg')[0];
-        const textDom = document.getElementsByClassName('text')[0];
-        if (params.ftCameraControlsEnable) {
-          aDom.classList.add('selected-a');
-          bgDom.classList.add('bg2');
-          textDom.classList.add('text2');
-        } else {
-          aDom.classList.remove('selected-a');
-          bgDom.classList.remove('bg2');
-          textDom.classList.remove('text2');
+      group.add(plane);
+      group.add(plane2);
+      group.position.y = 7;
+      viewer.scene.add(group);
+      anchor = group;
+    }
+
+
+
+    const meshClickEvent = (mesh, intersects) => {
+      if (!params.ftCameraControlsEnable) {
+        return;
+      }
+      anchor.visible = true;
+      const state = viewer.cameraControl.getCameraState();
+      const target = intersects[0].point;
+      const offset = target.clone().sub(state[1]);
+      const distance = offset.length();
+      const time = distance / 512;
+      const pos = state[0].clone().add(offset);
+      const normal = intersects[0].face.normal;
+      mesh.localToWorld(normal);
+      normal.sub(mesh.localToWorld(new ftthree.Vector3()));
+      viewer.cameraControl.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, time, function() {
+        if (anchor) {
+          normal.normalize();
+          anchor.position.copy(target);
+          anchor.position.add(normal.clone().multiplyScalar(0.15));
+          anchor.quaternion.setFromUnitVectors(
+            new ftthree.Vector3(0, 1, 0),
+            normal
+          );
         }
-        anchor.visible = params.ftCameraControlsEnable;
-      };
+      });
 
-      glbLayer.addGltfModel('http://10.0.3.10/ftthree/jingzhou/jz.glb', 'jz', null, model => {
+    }
+
+    const btnDom = document.getElementsByClassName('btn')[0];
+    btnDom.onclick = function(e) {
+      params.ftCameraControlsEnable = !params.ftCameraControlsEnable;
+      const aDom = document.getElementsByClassName('btns-a')[0];
+      const bgDom = document.getElementsByClassName('bg')[0];
+      const textDom = document.getElementsByClassName('text')[0];
+      if (params.ftCameraControlsEnable) {
+        aDom.classList.add('selected-a'); 
+        bgDom.classList.add('bg2'); 
+        textDom.classList.add('text2'); 
+      } else {
+        aDom.classList.remove('selected-a'); 
+        bgDom.classList.remove('bg2'); 
+        textDom.classList.remove('text2'); 
+      }
+      anchor.visible = params.ftCameraControlsEnable;
+    }
+
+
+    glbLayer.addGltfModel(
+      'http://10.0.3.10/ftthree/model/SM_jianzhu.glb',
+      'SM_jianzhu',
+      null,
+      (model) => {
         viewer.scene.add(model);
         const anchor = creatAnchor();
         model.traverse(el => {
@@ -398,10 +400,14 @@ three.js 原生相机控制 此控制器任何原生属性 都可由 FTCameraCon
             el.click = meshClickEvent;
           }
         });
-      });
-    </script>
-  </body>
+      }
+    );
+
+  </script>
+</body>
+
 </html>
+
 ```
 
 :::
