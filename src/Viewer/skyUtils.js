@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-11-08 17:33:20
+ * @LastEditTime: 2022-11-08 18:13:17
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -192,11 +192,12 @@ class SkyUtils {
    * @param {string} opts.skycolor1 - 西方天空颜色
    * @param  {string} opts.skycolor2 - 东方天空颜色
    * @param {number} opts.radius - 半径
-   * @param {number} opts.position - 位置数组
+   * @param {Array} opts.position - 位置数组
+   * @param {Array} opts.rotation - 旋转数组
    * @param {*} animationManager - 全局动画管理器
    */
   static createDynamicSky(
-    { cloudSpeed, cloudScale, cloudInt, skycolor1, skycolor2, radius, position },
+    { cloudSpeed, cloudScale, cloudInt, skycolor1, skycolor2, radius, position, rotation },
     animationManager
   ) {
     const skyClock = new Clock();
@@ -346,6 +347,7 @@ class SkyUtils {
     const skyDynamic = new Mesh(skyGeometry, spherematerial);
     // skyDynamic.position.y = -30000;
     skyDynamic.position.set(...position);
+    skyDynamic.rotation.set(...rotation);
     skyDynamic.rotation.x = -Math.PI * 0.5;
     skyDynamic.scale.z = 0.25;
     skyDynamic.name = 'skyDynamic';

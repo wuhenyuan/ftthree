@@ -101,7 +101,8 @@ title: skyUtils
 | opts.skycolor1   | <code>string</code> | 西方天空颜色   |
 | opts.skycolor2   | <code>string</code> | 东方天空颜色   |
 | opts.radius      | <code>number</code> | 半径           |
-| opts.position    | <code>number</code> | 位置数组       |
+| opts.position    | <code>Array</code>  | 位置数组       |
+| opts.rotation    | <code>Array</code>  | 旋转数组       |
 | animationManager | <code>\*</code>     | 全局动画管理器 |
 
 ## **运行示例**
@@ -259,13 +260,16 @@ title: skyUtils
               break;
             case '动态天空':
               const sky1 = ftthree.SkyUtils.createDynamicSky(
-                0.02,
-                2.1,
-                0.5,
-                '#336699',
-                '#66b2ff',
-                10000,
-                [0, -100, 0],
+                {
+                  cloudSpeed: 0.02,
+                  cloudScale: 2.1,
+                  cloudInt: 0.5,
+                  skycolor1: '#336699',
+                  skycolor2: '#66b2ff',
+                  radius: 10000,
+                  position: [0, -100, 0],
+                  rotation: [0, 0, 0]
+                },
                 viewer.animationManager
               );
               viewer.scene.add(sky1);

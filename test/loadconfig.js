@@ -101,13 +101,15 @@ const sceneConfig = {
         ],
         skybox: {
           isVisible: true,
-          radius: 600000,
-          texture: lightsky,
-          type: 'sphere',
-          rotation: [0, Math.PI / 2, 0],
-          // rotation: [ 0, Math.PI / 2, 0],
-          isUpdate: true,
-          position: [0, 0, 0]
+          type: 'dynamic',
+          cloudSpeed: 0.02,
+          cloudScale: 2.1,
+          cloudInt: 0.5,
+          skycolor1: '#336699',
+          skycolor2: '#66b2ff',
+          radius: 10000,
+          position: [0, -100, 0],
+          rotation: [0, 0, 0]
         },
         fog: {
           isOpen: false,

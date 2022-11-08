@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-11-08 17:29:10
+ * @LastEditTime: 2022-11-08 18:21:05
  */
 import { Fog, Group } from 'three';
 import SkyBox from './skybox';
@@ -15,7 +15,6 @@ export default class Environment {
     this.options = { ...opts };
     const { renderer, lights, skybox, fog, postProcessing } = this.options.data;
     this.lightGroup = null;
-    this.skyGroup = new Group();
     this.scene = viewer.scene;
     this.renderer = viewer.renderer;
     this.composer = viewer.composer;
@@ -36,13 +35,16 @@ export default class Environment {
   }
 
   initLights(lights) {
-    this.lights = new LightsController({ group: this.skyGroup, data: lights });
+    this.lights = new LightsController({ scene: this.scene, data: lights });
   }
 
   initSkybox(skybox) {
+    this.skyGroup = new Group();
+    this.skyGroup.name = 'skybox';
+    this.scene.add(this.skyGroup);
     const type = skybox.type || 'sphere';
     if (type === 'sphere') {
-      this.skybox = new SkyBox({ scene: this.scene, data: skybox });
+      this.skybox = new SkyBox({ group: this.skyGroup, data: skybox });
     } else if (type === 'cube') {
       SkyUtils.createSkyFromTextures(skybox.texture).then(texture => {
         this.scene.background = texture;
@@ -74,11 +76,15 @@ export default class Environment {
     this.lights.reload(lights);
     const type = skybox.type || 'sphere';
     if (type === 'sphere') {
-      this.skybox.reload(skybox);
+      // this.skybox.reload(skybox);
+      this.skybox = new SkyBox({ group: this.skyGroup, data: skybox });
     } else if (type === 'cube') {
       SkyUtils.createSkyFromTextures(skybox.texture).then(texture => {
         this.scene.background = texture;
       });
+    } else if (type === 'dynamic') {
+      const sky1 = SkyUtils.createDynamicSky(skybox, this.animationManager);
+      this.skyGroup.add(sky1);
     }
     this.setFog(fog);
     this.setPostProcessing(postProcessing);
