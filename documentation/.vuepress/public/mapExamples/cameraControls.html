@@ -204,8 +204,8 @@
       const group = new ftthree.Group();
       const textureLoader = new ftthree.TextureLoader();
       const t = textureLoader.load('../assets/images/light.png');
-      const planeGeometry = new ftthree.PlaneBufferGeometry(4, 20);
-      planeGeometry.translate(0,10,0);
+      const planeGeometry = new ftthree.PlaneBufferGeometry(8, 40);
+      planeGeometry.translate(0,20,0);
       const planeMaterial = new ftthree.MeshBasicMaterial({
         map: t,
         transparent: true,
@@ -221,7 +221,7 @@
         plane.add(plane.clone().rotateY(i));
       }
       
-      const planeGeometry2 = new ftthree.PlaneBufferGeometry(30, 30);
+      const planeGeometry2 = new ftthree.PlaneBufferGeometry(60, 60);
       planeGeometry2.rotateX(Math.PI / 2);
       const plane2 = new ftthree.Mesh(planeGeometry2, new ftthree.MeshBasicMaterial({
         map: textureLoader.load('../assets/images/light-chassis.png'),
@@ -258,10 +258,11 @@
       const target = intersects[0].point;
       const offset = target.clone().sub(state[1]);
       const distance = offset.length();
-      const time = distance / 250;
+      const time = distance / 512;
       const pos = state[0].clone().add(offset);
       const normal = intersects[0].face.normal;
       mesh.localToWorld(normal);
+      normal.sub(mesh.localToWorld(new ftthree.Vector3()));
       viewer.cameraControl.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, time, function() {
         if (anchor) {
           normal.normalize();
@@ -296,8 +297,8 @@
 
 
     glbLayer.addGltfModel(
-      'http://10.0.3.10/ftthree/jingzhou/jz.glb',
-      'jz',
+      'http://10.0.3.10/ftthree/model/SM_jianzhu.glb',
+      'SM_jianzhu',
       null,
       (model) => {
         viewer.scene.add(model);
