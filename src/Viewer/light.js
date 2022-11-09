@@ -333,7 +333,8 @@ class LightsController {
         case 'pointLight':
           this.addPointLight(light);
           break;
-        case 'sunLight' || 'directionalLight':
+        case 'sunLight':
+        case 'directionalLight':
           this.addSunLight(light);
           break;
         case 'lensFlare':
