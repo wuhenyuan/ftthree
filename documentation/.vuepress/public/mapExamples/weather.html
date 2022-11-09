@@ -172,7 +172,7 @@
     lightsController.lightGroup.add(lightsController.lensflare);
 
     // 添加雾化
-    viewer.scene.fog = new ftthree.FogExp2(0x3d3d3d, 0.002)
+    viewer.scene.fog = new ftthree.FogExp2(0x000000, 0.002);
 
     viewer.cameraControl.controls.maxPolarAngle =(Math.PI / 180) * 75;
     viewer.cameraControl.controls.screenSpacePanning = false;
@@ -298,11 +298,21 @@
           speed: 0.3,
           isThunder: false,
           isCloud: false,
-          size: 10,
+          size: 5,
           position: [0, -100, 0],
+          sizeAttenuation: true,
           ...snowOpts
         });
+     
         viewer.addEntityLayer([weather], 'effect');
+
+        weather.group.traverse(el => {
+          if (el.isPoints) {
+            el.material.fog = false;
+            el.material.opacity = 1.0;
+            el.material.vertexColors = true;
+          }
+        });
       }
       
     });
