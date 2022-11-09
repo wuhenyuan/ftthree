@@ -2040,6 +2040,66 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "extrudeMesh",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ExtrudeMesh",
+        "slug": "extrudemesh-1",
+        "link": "#extrudemesh-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ExtrudeMesh(options)",
+            "slug": "new-extrudemesh-options",
+            "link": "#new-extrudemesh-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/PolyExtruded/extrudeMesh.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "gridHeatmap",
+    "headers": [
+      {
+        "level": 2,
+        "title": "GridHeatMap",
+        "slug": "gridheatmap-1",
+        "link": "#gridheatmap-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new GridHeatMap(opts)",
+            "slug": "new-gridheatmap-opts",
+            "link": "#new-gridheatmap-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "GridHeatMap.updateGrid(grid, data, gradient, isAnimation, animationTime, callback)",
+            "slug": "gridheatmap-updategrid-grid-data-gradient-isanimation-animationtime-callback",
+            "link": "#gridheatmap-updategrid-grid-data-gradient-isanimation-animationtime-callback",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/PolyExtruded/gridHeatmap.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/PolyExtruded/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "lineText",
     "headers": [
       {
@@ -2156,66 +2216,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Point/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "extrudeMesh",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ExtrudeMesh",
-        "slug": "extrudemesh-1",
-        "link": "#extrudemesh-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ExtrudeMesh(options)",
-            "slug": "new-extrudemesh-options",
-            "link": "#new-extrudemesh-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/PolyExtruded/extrudeMesh.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "gridHeatmap",
-    "headers": [
-      {
-        "level": 2,
-        "title": "GridHeatMap",
-        "slug": "gridheatmap-1",
-        "link": "#gridheatmap-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new GridHeatMap(opts)",
-            "slug": "new-gridheatmap-opts",
-            "link": "#new-gridheatmap-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "GridHeatMap.updateGrid(grid, data, gradient, isAnimation, animationTime, callback)",
-            "slug": "gridheatmap-updategrid-grid-data-gradient-isanimation-animationtime-callback",
-            "link": "#gridheatmap-updategrid-grid-data-gradient-isanimation-animationtime-callback",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/PolyExtruded/gridHeatmap.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/PolyExtruded/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

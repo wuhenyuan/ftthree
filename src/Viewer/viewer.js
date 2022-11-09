@@ -277,8 +277,9 @@ class Viewer {
    * @description 批量添加要素进图层，图层添加进场景
    * @param {Array} entitys - 基础要素类
    * @param {string} name - 图层名称
+   * @param {Function} callback - 回调函数，返回图层
    */
-  addEntityLayer(entitys, name) {
+  addEntityLayer(entitys, name, callback) {
     const group = new Group();
     group.name = name;
     if (entitys.length > 0) {
@@ -288,6 +289,9 @@ class Viewer {
           throw new Error('entity is null');
         } else if (entity.hasEventListener) {
           this.addEntity(entity, group);
+        }
+        if (i === entitys.length - 1) {
+          callback(group);
         }
       }
     }
@@ -325,7 +329,7 @@ class Viewer {
 
   /**
    * @description 从图层添加要素
-   * @param {Entity}entity
+   * @param {Entity} entity
    * @param {Group} group - 图层组
    */
   addEntity(entity, group) {

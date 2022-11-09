@@ -119,10 +119,11 @@ css3d 渲染器
 
 **Kind**: instance method of [<code>Viewer</code>](#Viewer)
 
-| Param   | Type                | Description |
-| ------- | ------------------- | ----------- |
-| entitys | <code>Array</code>  | 基础要素类  |
-| name    | <code>string</code> | 图层名称    |
+| Param    | Type                  | Description        |
+| -------- | --------------------- | ------------------ |
+| name     | <code>Array</code>    | 要素数组           |
+| name     | <code>string</code>   | 图层名称           |
+| callback | <code>function</code> | 回调函数，返回图层 |
 
 <a name="Viewer+removeEntityLayer"></a>
 
