@@ -47,39 +47,41 @@ title: weather
 
 ```html
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>天气变化</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-      }
 
-      html,
-      body {
-        width: 100%;
-        height: 100%;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>天气变化</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
 
-      #three-container {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        left: 0;
-        top: 0;
-      }
-    </style>
-  </head>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
 
-  <body>
-    <div id="three-container"></div>
-    <script src="../lib/ftthree.js"></script>
-    <script src="../lib/dat.gui.min.js"></script>
-    <script>
-      let container = document.getElementById('three-container');
+    #three-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+  </style>
+</head>
+
+<body>
+  <div id="three-container"></div>
+  <script src="../lib/ftthree.js"></script>
+  <script src="../lib/dat.gui.min.js"></script>
+  <script>
+    let container = document.getElementById('three-container');
     const sceneConfig = {
       staticSourceUrl: `http://10.0.3.10/ftthree`,
       themeConfig: [
@@ -218,7 +220,7 @@ title: weather
     lightsController.lightGroup.add(lightsController.lensflare);
 
     // 添加雾化
-    viewer.scene.fog = new ftthree.FogExp2(0x3d3d3d, 0.002)
+    viewer.scene.fog = new ftthree.FogExp2(0x000000, 0.002);
 
     viewer.cameraControl.controls.maxPolarAngle =(Math.PI / 180) * 75;
     viewer.cameraControl.controls.screenSpacePanning = false;
@@ -344,17 +346,29 @@ title: weather
           speed: 0.3,
           isThunder: false,
           isCloud: false,
-          size: 10,
+          size: 5,
           position: [0, -100, 0],
+          sizeAttenuation: true,
           ...snowOpts
         });
+     
         viewer.addEntityLayer([weather], 'effect');
+
+        weather.group.traverse(el => {
+          if (el.isPoints) {
+            el.material.fog = false;
+            el.material.opacity = 1.0;
+            el.material.vertexColors = true;
+          }
+        });
       }
       
     });
-    </script>
-  </body>
+  </script>
+</body>
+
 </html>
+
 ```
 
 :::
