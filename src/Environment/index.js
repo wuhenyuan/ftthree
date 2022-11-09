@@ -36,13 +36,13 @@ export default class Environment {
   }
 
   initLights(lights) {
-    this.lights = new LightsController({ group: this.skyGroup, data: lights });
+    this.lights = new LightsController({ scene: this.scene, data: lights });
   }
 
   initSkybox(skybox) {
     const type = skybox.type || 'sphere';
     if (type === 'sphere') {
-      this.skybox = new SkyBox({ scene: this.scene, data: skybox });
+      this.skybox = new SkyBox({ group: this.skyGroup, data: skybox });
     } else if (type === 'cube') {
       SkyUtils.createSkyFromTextures(skybox.texture).then(texture => {
         this.scene.background = texture;
