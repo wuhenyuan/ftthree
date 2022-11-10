@@ -220,7 +220,7 @@ title: weather
     lightsController.lightGroup.add(lightsController.lensflare);
 
     // 添加雾化
-    viewer.scene.fog = new ftthree.FogExp2(0x000000, 0.002);
+    viewer.scene.fog = new ftthree.FogExp2(0x3d3d3d, 0.002);
 
     viewer.cameraControl.controls.maxPolarAngle =(Math.PI / 180) * 75;
     viewer.cameraControl.controls.screenSpacePanning = false;
@@ -229,6 +229,8 @@ title: weather
     const guiControls = {
       weather: 0,
     }
+
+    const cb = () => {};
 
     const rainFolder = gui.addFolder('天气');
     rainFolder.closed = false;
@@ -334,7 +336,7 @@ title: weather
           position: [0, 500, 0],
           ...rainOpts,
         });
-        viewer.addEntityLayer([weather], 'effect');
+        viewer.addEntityLayer([weather], 'effect', cb);
       }
 
       if (snowOpts) {
@@ -352,7 +354,7 @@ title: weather
           ...snowOpts
         });
      
-        viewer.addEntityLayer([weather], 'effect');
+        viewer.addEntityLayer([weather], 'effect', cb);
 
         weather.group.traverse(el => {
           if (el.isPoints) {
@@ -368,6 +370,7 @@ title: weather
 </body>
 
 </html>
+
 
 ```
 
