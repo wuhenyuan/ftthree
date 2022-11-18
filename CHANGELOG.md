@@ -1,4 +1,4 @@
-## 0.3.4 (2022-11-08)
+## 0.3.4 (2022-11-09)
 
 ### ✨ Features | 新功能
 
@@ -117,6 +117,7 @@
 - **components:** 调整网格地面初始化效果 ([8fa8d02](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8fa8d02))
 - **components:** 调整下雨效果 ([7d7566b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7d7566b))
 - **components:** 调整 entity 的 postion、scale 等参数结构以及绑定事件 ([d2884e6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d2884e6))
+- **components:** 动态天空切换 bug ([4a45469](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4a45469))
 - **components:** 翻 y 轴后对光墙的修改 ([92ab6ec](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92ab6ec))
 - **components:** 泛光设置不显示 bug 修复 ([6f41022](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6f41022))
 - **components:** 赋予新建 mesh 唯一 uuid ([50b27f8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/50b27f8))
@@ -125,8 +126,11 @@
 - **components:** 合并代码 ([b0d746c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0d746c))
 - **components:** 将案例模型放到模型 ([7ee0010](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ee0010))
 - **components:** 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c4c34))
+- **components:** 解决灯光配置报错问题 ([f6edb89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6edb89))
+- **components:** 解决无法添加平行光 bug ([f896514](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f896514))
 - **components:** 删除 132 的 patcj ([f6238b6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6238b6))
 - **components:** 设置 gamma 不起效 ([66bd7e1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/66bd7e1))
+- **components:** 添加要素图层方法增加回调方法 ([74d9e89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74d9e89))
 - **components:** 完善清除模型数组的逻辑 ([3c0bc6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c0bc6e))
 - **components:** 完善移除模型组时释放内存 ([caab3fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caab3fb))
 - **components:** 新增模型动画 ([627c6ce](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/627c6ce))

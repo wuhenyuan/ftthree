@@ -279,7 +279,7 @@ class Viewer {
    * @param {string} name - 图层名称
    * @param {Function} callback - 回调函数，返回图层
    */
-  addEntityLayer(entitys, name, callback) {
+  addEntityLayer(entitys, name, callback = () => {}) {
     const group = new Group();
     group.name = name;
     if (entitys.length > 0) {
@@ -290,7 +290,7 @@ class Viewer {
         } else if (entity.hasEventListener) {
           this.addEntity(entity, group);
         }
-        if (i === entitys.length - 1) {
+        if (i === entitys.length - 1 && typeof callback === 'function') {
           callback(group);
         }
       }
