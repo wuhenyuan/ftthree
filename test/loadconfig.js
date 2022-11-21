@@ -1,9 +1,10 @@
 import { Raycaster, Vector2 } from 'three';
 import { Viewer } from '../src/Viewer';
-import CSS3dBoard from '../src/Entity/Other/CSS3dBoard';
+// import CSS3dBoard from '../src/Entity/Other/CSS3dBoard';
 // import { bloom } from '../src/Postprocessing/bloom';
-import { setOutlineStyle, addOutLineObject } from '../src/Postprocessing/outLine';
+// import { setOutlineStyle, addOutLineObject } from '../src/Postprocessing/outLine';
 import lightsky from '../src/assets/map/lightsky.jpg';
+import buildingSplit from '../src/Animation/buildingSplit';
 
 const sceneConfig = {
   staticSourceUrl: `http://10.0.3.10/xingyebank`,
@@ -101,14 +102,11 @@ const sceneConfig = {
         ],
         skybox: {
           isVisible: true,
-          type: 'dynamic',
-          cloudSpeed: 0.02,
-          cloudScale: 2.1,
-          cloudInt: 0.5,
-          skycolor1: '#336699',
-          skycolor2: '#66b2ff',
-          radius: 10000,
-          position: [0, -100, 0],
+          radius: 30000,
+          texture: lightsky,
+          isUpdate: true,
+          type: 'sphere',
+          position: [0, 0, 0],
           rotation: [0, 0, 0]
         },
         fog: {
@@ -137,26 +135,9 @@ const sceneConfig = {
       },
       // 该主题需要加载的模型
       models: [
-        // {
-        //   key: 'zhulou',
-        //   url: `/model/SM_PL.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: false,
-        //   bloomList: [], // 泛光模型列表
-        //   castShadow: false,
-        //   receiveShadow: false,
-        //   transparent: true,
-        //   position: [0, 0, 0],
-        //   opacity: 1.0,
-        //   renderOrder: 10,
-        //   scale: [1, 1, 1],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: []
-        // },
         {
-          key: 'peilou',
-          url: `/model/SM_PL.glb`,
+          key: 'L01',
+          url: `/model/shinei_01.glb`,
           depthTestState: true,
           depthWrite: true,
           isBloom: false,
@@ -171,89 +152,9 @@ const sceneConfig = {
           rotate: [0, 0, 0],
           envmapUrl: []
         },
-        // {
-        //   key: 'dimian_da',
-        //   url: `/model/dimian_da.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: false,
-        //   bloomList: [], // 泛光模型列表
-        //   castShadow: false,
-        //   receiveShadow: true,
-        //   transparent: true,
-        //   position: [0, 0, 0],
-        //   opacity: 1.0,
-        //   scale: [100, 100, 100],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: []
-        // },
-        // {
-        //   key: 'di_houdu',
-        //   url: `/model/GD_di_houdu.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: false,
-        //   bloomList: [], // 泛光模型列表
-        //   castShadow: false,
-        //   receiveShadow: true,
-        //   transparent: true,
-        //   position: [0, 0, 0],
-        //   opacity: 1.0,
-        //   scale: [100, 100, 100],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: []
-        // },
-        // {
-        //   key: 'di_jt',
-        //   url: `/model/GD_di_jt.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: false,
-        //   bloomList: [], // 泛光模型列表
-        //   castShadow: false,
-        //   receiveShadow: true,
-        //   transparent: true,
-        //   position: [0, 0, 0],
-        //   opacity: 1.0,
-        //   scale: [100, 100, 100],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: []
-        // },
-        // {
-        //   key: 'di_tx',
-        //   url: `/model/GD_di_tx.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: false,
-        //   bloomList: [], // 泛光模型列表
-        //   castShadow: false,
-        //   receiveShadow: true,
-        //   transparent: true,
-        //   position: [0, 0, 0],
-        //   opacity: 1.0,
-        //   scale: [100, 100, 100],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: []
-        // },
-        // {
-        //   key: 'LVDI',
-        //   url: `/model/GD_LVDI.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: false,
-        //   bloomList: [], // 泛光模型列表
-        //   castShadow: false,
-        //   receiveShadow: true,
-        //   transparent: true,
-        //   position: [0, 0, 0],
-        //   opacity: 1.0,
-        //   scale: [100, 100, 100],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: []
-        // },
         {
-          key: 'GD_FX',
-          url: `/model/GD_FX.glb`,
+          key: 'L02',
+          url: `/model/shinei_02.glb`,
           depthTestState: true,
           depthWrite: true,
           isBloom: false,
@@ -261,105 +162,27 @@ const sceneConfig = {
           castShadow: false,
           receiveShadow: true,
           transparent: true,
-          position: [0, 0, 0],
-          opacity: 1.0,
-          scale: [100, 100, 100],
-          rotate: [0, 0, 0],
-          envmapUrl: [],
-          uvMap: [
-            { name: `GD_FX_H_4`, offset: { x: 0, y: -0.001 } },
-            { name: `GD_FX_L_4`, offset: { x: 0, y: -0.001 } }
-          ]
-        },
-        {
-          key: 'shu',
-          url: `/model/SHU.glb`,
-          depthTestState: true,
-          depthWrite: true,
-          isBloom: false,
-          bloomList: [], // 泛光模型列表
-          castShadow: true,
-          receiveShadow: false,
-          transparent: true,
-          renderOrder: 12,
-          uvMap: [],
-          alphaTest: 0.2,
-          position: [0, 0, 0],
+          position: [0, 100, 0],
           opacity: 1.0,
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
           envmapUrl: []
         },
         {
-          key: 'highLightBox',
-          url: `/model/XINGYE_BOX.glb`,
-          depthTestState: true,
-          depthWrite: true,
-          isBloom: true,
-          bloomList: ['Box035'], // 泛光模型列表
-          castShadow: false,
-          receiveShadow: false,
-          transparent: true,
-          alphaTest: 0.2,
-          position: [0, 0, 0],
-          opacity: 1.0,
-          uvMap: [],
-          scale: [100, 100, 100],
-          rotate: [0, 0, 0],
-          envmapUrl: []
-        },
-        {
-          key: 'highLightSmallBox',
-          url: `/model/BOX_FUJIA.glb`,
-          depthTestState: true,
-          depthWrite: true,
-          isBloom: true,
-          bloomList: ['SM_BOX_01', 'SM_BOX_02'], // 泛光模型列表
-          castShadow: false,
-          receiveShadow: false,
-          transparent: true,
-          alphaTest: 0.2,
-          position: [0, 0, 0],
-          opacity: 1.0,
-          uvMap: [],
-          scale: [1, 1, 1],
-          rotate: [0, 0, 0],
-          envmapUrl: []
-        },
-        {
-          key: 'SM_jianzhu',
-          url: `/model/SM_jianzhu.glb`,
+          key: 'L03',
+          url: `/model/shinei_03.glb`,
           depthTestState: true,
           depthWrite: true,
           isBloom: false,
           bloomList: [], // 泛光模型列表
-          castShadow: true,
+          castShadow: false,
           receiveShadow: true,
-          transparent: false,
-          alphaTest: 0.2,
-          position: [0, 0, 0],
+          transparent: true,
+          position: [0, 200, 0],
           opacity: 1.0,
-          uvMap: [],
           scale: [1, 1, 1],
           rotate: [0, 0, 0],
-          // envmapUrl: [],
-          envmapUrl: [
-            `http://10.0.3.10/xingyebank/hdr/right.jpg`,
-            `http://10.0.3.10/xingyebank/hdr/left.jpg`,
-            `http://10.0.3.10/xingyebank/hdr/back.jpg`,
-            `http://10.0.3.10/xingyebank/hdr/front.jpg`,
-            `http://10.0.3.10/xingyebank/hdr/top.jpg`,
-            `http://10.0.3.10/xingyebank/hdr/bottom.jpg`
-          ],
-          // envmapUrl: [
-          //   `${resourceServerUrl}/hdr2/posx1.png`,
-          //   `${resourceServerUrl}/hdr2/negx1.png`,
-          //   `${resourceServerUrl}/hdr2/posy1.png`,
-          //   `${resourceServerUrl}/hdr2/negy1.png`,
-          //   `${resourceServerUrl}/hdr2/posz1.png`,
-          //   `${resourceServerUrl}/hdr2/negz1.png`
-          // ],
-          envMapIntensity: 2
+          envmapUrl: []
         }
       ],
       // 精灵图，镜面等，持续扩展中
@@ -591,249 +414,6 @@ const sceneConfig = {
         ];
       })(),
       effects: []
-    },
-    {
-      // 相机配置以及相机控制器配置
-      cameraConfig: {
-        from: {
-          position: [6476.169606033393, 6910.428765446063, 16261.864497144717],
-          target: [6335.2071717165845, 4547.9297755095495, -1235.2876861699376]
-        },
-        to: {
-          position: [6476.169606033393, 6910.428765446063, 16261.864497144717],
-          target: [6335.2071717165845, 4547.9297755095495, -1235.2876861699376]
-        },
-        maxDistance: 60469,
-        minDistance: 800,
-        dollySpeed: 0.4,
-        truckSpeed: 0.6,
-        polarRotateSpeed: 0.4,
-        azimuthRotateSpeed: 0.4,
-        dampingFactor: 0.4,
-        draggingDampingFactor: 0.25,
-        near: 100,
-        far: 5000000
-      },
-      // 场景基础环境（渲染器，灯光，天空盒，雾化，后处理配置）
-      environment: {
-        renderer: {
-          isAmientLight: true,
-          intensity: 1.5,
-          exposure: 0.3,
-          shadowEnabled: true // 是否开启阴影
-        },
-        lights: [
-          {
-            type: 'amientLight',
-            intensity: 0.2,
-            color: 0xffffff,
-            visible: false
-          },
-          {
-            name: 'spotLight-main',
-            type: 'spotLight',
-            color: 0xffffff,
-            intensity: 6,
-            position: [40000, 64000, 40000],
-            rotate: [0, 1.711, 0],
-            distance: 3000000,
-            isCastShadow: true,
-            isHelper: false
-            // normalBias: 0.05,
-            // bias: 0.05
-          },
-          {
-            name: 'spotLight-reflect',
-            type: 'spotLight',
-            color: 0xffffff,
-            // angle: 1.191,
-            intensity: 2,
-            position: [7000, 10200, 5000],
-            rotate: [0, 0, 0],
-            distance: 12000,
-            isCastShadow: false,
-            isHelper: false
-          },
-          {
-            name: 'spotLight-back',
-            type: 'spotLight',
-            color: 0xffffff,
-            intensity: 0.5,
-            position: [-40000, 64000, -40000],
-            rotate: [0, -1.711, 0],
-            distance: 3000000,
-            isCastShadow: false,
-            isHelper: false
-          },
-          {
-            name: 'spotLight-auxiliary',
-            type: 'spotLight',
-            color: 0xffffff,
-            intensity: 0.5,
-            position: [-40000, 64000, 40000],
-            rotate: [0, 1.711 / 2, 0],
-            distance: 3000000,
-            isCastShadow: false,
-            isHelper: false
-          }
-        ],
-        skybox: {
-          isVisible: true,
-          radius: 600000,
-          texture: lightsky,
-          type: 'sphere',
-          rotation: [0, Math.PI / 2, 0],
-          isUpdate: true,
-          position: [0, 0, 0]
-        },
-        fog: {
-          isOpen: false,
-          color: 0x4a90e2,
-          near: 100,
-          far: 10000
-          // density: 0.00002
-        },
-        postProcessing: {
-          enabled: false, // 是否开启后处理
-          outlineEnabled: false, // 是否开启外轮廓高亮
-          bloomRadius: 0.01, // 泛光半径
-          bloomStrength: 0.05, // 泛光强度
-          bloomThreshold: 0.1,
-          dofEnabled: false, // 景深
-          unrealBloomEnabled: true, // 是否开启泛光
-          saoEnabled: false,
-          ssaoEnabled: false, // 环境光遮蔽
-          ssrDistance: 0,
-          ssrThickness: 0,
-          ssrEnabled: false, // 是否开启环境反射
-          gammaEnabled: true,
-          smaaEnabled: true
-        }
-      },
-      // 该主题需要加载的模型
-      models: [
-        // {
-        //   key: 'peilou',
-        //   url: `/model/SM_PL.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: false,
-        //   bloomList: [], // 泛光模型列表
-        //   castShadow: false,
-        //   receiveShadow: false,
-        //   transparent: true,
-        //   position: [0, 0, 0],
-        //   opacity: 1.0,
-        //   renderOrder: 13,
-        //   scale: [1, 1, 1],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: []
-        // },
-        // {
-        //   key: 'GD_FX',
-        //   url: `/model/GD_FX.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: false,
-        //   bloomList: [], // 泛光模型列表
-        //   castShadow: false,
-        //   receiveShadow: true,
-        //   transparent: true,
-        //   position: [0, 0, 0],
-        //   opacity: 1.0,
-        //   scale: [100, 100, 100],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: [],
-        //   uvMap: [
-        //     { name: `GD_FX_H_4`, offset: [ 0, -0.001 } },
-        //     { name: `GD_FX_L_4`, offset: [ 0, -0.001 } }
-        //   ]
-        // },
-        {
-          key: 'zhangjiang_shu',
-          url: `/model/shanghai/shu.glb`,
-          depthTestState: true,
-          depthWrite: true,
-          isBloom: false,
-          bloomList: [], // 泛光模型列表
-          castShadow: true,
-          receiveShadow: false,
-          transparent: true,
-          // renderOrder: 12,
-          uvMap: [],
-          alphaTest: 0.2,
-          position: [0, 0, 0],
-          opacity: 1.0,
-          scale: [100, 100, 100],
-          rotate: [0, 0, 0],
-          envmapUrl: []
-        },
-        // {
-        //   key: 'highLightBox',
-        //   url: `/model/XINGYE_BOX.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: true,
-        //   bloomList: ['Box035'], // 泛光模型列表
-        //   castShadow: false,
-        //   receiveShadow: false,
-        //   transparent: true,
-        //   alphaTest: 0.2,
-        //   position: [0, 0, 0],
-        //   opacity: 1.0,
-        //   uvMap: [],
-        //   scale: [100, 100, 100],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: []
-        // },
-        // {
-        //   key: 'highLightSmallBox',
-        //   url: `/model/BOX_FUJIA.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: true,
-        //   bloomList: ['SM_BOX_01', 'SM_BOX_02'], // 泛光模型列表
-        //   castShadow: false,
-        //   receiveShadow: false,
-        //   transparent: true,
-        //   alphaTest: 0.2,
-        //   position: [0, 0, 0],
-        //   opacity: 1.0,
-        //   uvMap: [],
-        //   scale: [1, 1, 1],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: []
-        // },
-        {
-          key: 'zhangjiangBuilding',
-          url: `/model/shanghai/zhangjiang_jianzhu.glb`,
-          depthTestState: true,
-          depthWrite: true,
-          isBloom: false,
-          bloomList: [], // 泛光模型列表
-          castShadow: true,
-          receiveShadow: true,
-          transparent: false,
-          alphaTest: 0.2,
-          position: [0, 0, 0],
-          opacity: 1.0,
-          uvMap: [],
-          scale: [100, 100, 100],
-          rotate: [0, 0, 0],
-          envmapUrl: [],
-          // envmapUrl: [
-          //   `${resourceServerUrl}/hdr/right.jpg`,
-          //   `${resourceServerUrl}/hdr/left.jpg`,
-          //   `${resourceServerUrl}/hdr/back.jpg`,
-          //   `${resourceServerUrl}/hdr/front.jpg`,
-          //   `${resourceServerUrl}/hdr/top.jpg`,
-          //   `${resourceServerUrl}/hdr/bottom.jpg`
-          // ],
-          envMapIntensity: 2
-        }
-      ],
-      // 精灵图，镜面等，持续扩展中
-      effects: []
     }
   ],
   reloadModel: false
@@ -854,6 +434,7 @@ viewer = new Viewer(container, {
 });
 window.viewer = viewer;
 
+const list = ['L01', 'L02', 'L03']; // 楼层数组
 const initClickEvent = () => {
   const { canvas, camera, scene } = viewer;
   const raycaster = new Raycaster();
@@ -867,15 +448,16 @@ const initClickEvent = () => {
       const intersects = raycaster.intersectObjects(scene.children, true);
       if (intersects[0]) {
         console.log(intersects[0]);
-        setOutlineStyle(viewer.composer, {
-          edgeStrength: 8, // 沟边深浅
-          edgeGlow: 0.5, // 光晕
-          edgeThickness: 1.5, // 粗细
-          pulsePeriod: 2, // 闪烁 （1、2、3、4、5...闪烁，数字越大频率越慢）
-          visibleEdgeColor: 0x0042ff, // 沟边颜色
-          hiddenEdgeColor: 0x000000 // 被挡住的颜色
-        });
-        addOutLineObject(viewer.composer, intersects[0].object.parent);
+        for (let i = 0; i < list.length; i++) {
+          if (
+            intersects[0].object.userData.config &&
+            intersects[0].object.userData.config.key.indexOf(list[i]) === 0
+          ) {
+            buildingSplit(viewer, list[i], [200, 0, 0], 500); // 点击楼层抽出该楼层
+          } else {
+            buildingSplit(viewer, list[i], [0, 0, 0], 300); // 点击楼层抽出该楼层
+          }
+        }
       }
     },
     false
@@ -883,67 +465,3 @@ const initClickEvent = () => {
 };
 
 initClickEvent();
-const labelData = [
-  { label: '16栋', position: [1274.4865481958357, 150.06235812968399, 407.1462515322023] },
-  { label: '5栋', position: [1390.007669240627, 210.07112879592364, 402.8269832315833] }
-];
-
-labelData.map(item => {
-  // 创建css3d
-  const css3d = new CSS3dBoard({
-    name: 'roadlabelboard',
-    faceCamera: true,
-    innerHTML: `<div class="xiaoqu-label" userData="${item.label}">
-     <div class="board-content board-text">${item.label}</div>
-   </div><div class="xiaoqu-label-bottom"></div>
-   `,
-    className: 'roadlabelboard',
-    scale: [0.1, 0.1, 0.1],
-    show: true,
-    pointerEvents: 'none',
-    renderOrder: 20,
-    position: item.position,
-    height: item.position[1],
-    isZoom: true,
-    click: evt => {
-      let outLineObj = null;
-      if (evt.currentTarget.textContent.includes('5栋')) {
-        outLineObj = viewer.scene.getChildByName('fangzi_01');
-        viewer.cameraControl.setLookAt(
-          1601.5687420108725,
-          235.65182082243751,
-          675.3825438500323,
-          1274.0007187457186,
-          -73.73428342014796,
-          307.182238655953,
-          3
-        );
-      } else if (evt.currentTarget.textContent.includes('16栋')) {
-        outLineObj = viewer.scene.getChildByName('fangzi_02');
-        viewer.cameraControl.setLookAt(
-          1123.5128371085473,
-          341.8080331214903,
-          647.2705653355898,
-          1331.9203780389284,
-          -76.7149113186047,
-          352.33980320801925,
-          3
-        );
-      }
-      setOutlineStyle(viewer.composer, {
-        edgeStrength: 8, // 沟边深浅
-        edgeGlow: 0.5, // 光晕
-        edgeThickness: 1.5, // 粗细
-        pulsePeriod: 2, // 闪烁 （1、2、3、4、5...闪烁，数字越大频率越慢）
-        visibleEdgeColor: 0x0042ff, // 沟边颜色
-        hiddenEdgeColor: 0x000000 // 被挡住的颜色
-      });
-      addOutLineObject(viewer.composer, outLineObj);
-    },
-    zoomOptions: {
-      ascale: 3,
-      visibleZoom: 0
-    }
-  });
-  viewer.addEntityLayer([css3d], 'css3d');
-});

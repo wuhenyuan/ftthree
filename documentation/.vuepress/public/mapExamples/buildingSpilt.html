@@ -1,0 +1,274 @@
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>使用配置初始化场景</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
+
+    #three-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+  </style>
+</head>
+
+<body>
+  <div id="three-container"></div>
+
+  <script src="../lib/ftthree.js"></script>
+  <script src="../lib/dat.gui.min.js"></script>
+  <script>
+    const params = {
+      theme: 0
+    };
+    const sceneConfig = {
+      staticSourceUrl: `http://10.0.3.10/xingyebank`,
+      themeConfig: [{
+        // 相机配置以及相机控制器配置
+        cameraConfig: {
+          from: {
+            position: [226.57426755667248, 391.6638257667695, 968.6367057708683],
+            target: [-9.355862511475753, -127.21234489412082, -509.9430505621499]
+          },
+          to: {
+            position: [226.57426755667248, 391.6638257667695, 968.6367057708683],
+            target: [-9.355862511475753, -127.21234489412082, -509.9430505621499]
+          },
+          maxDistance: 60469,
+          minDistance: 800,
+          dollySpeed: 0.4,
+          truckSpeed: 0.6,
+          polarRotateSpeed: 0.4,
+          azimuthRotateSpeed: 0.4,
+          dampingFactor: 0.4,
+          draggingDampingFactor: 0.25,
+          // dollySpeed: 0.8,
+          // truckSpeed: 0.8,
+          // polarRotateSpeed: 0.6,
+          // azimuthRotateSpeed: 0.6,
+          // dampingFactor: 0.3,
+          // draggingDampingFactor: 0.1,
+          near: 100,
+          far: 5000000
+        },
+        // 场景基础环境（渲染器，灯光，天空盒，雾化，后处理配置）
+        environment: {
+          renderer: {
+            isAmientLight: true,
+            intensity: 1.5,
+            exposure: 0.3,
+            shadowEnabled: true // 是否开启阴影
+          },
+          lights: [{
+              type: 'amientLight',
+              intensity: 0.2,
+              color: 0xffffff,
+              visible: false
+            },
+            {
+              name: 'spotLight-main',
+              type: 'spotLight',
+              color: 0xffffff,
+              intensity: 6,
+              position: [40000, 64000, 40000],
+              rotate: [0, 1.711, 0],
+              distance: 3000000,
+              isCastShadow: true,
+              isHelper: false
+              // normalBias: 0.05,
+              // bias: 0.05
+            },
+            {
+              name: 'spotLight-reflect',
+              type: 'spotLight',
+              color: 0xffffff,
+              // angle: 1.191,
+              intensity: 2,
+              position: [7000, 10200, 5000],
+              rotate: [0, 0, 0],
+              distance: 12000,
+              isCastShadow: false,
+              isHelper: false
+            },
+            {
+              name: 'spotLight-back',
+              type: 'spotLight',
+              color: 0xffffff,
+              intensity: 0.5,
+              position: [-40000, 64000, -40000],
+              rotate: [0, -1.711, 0],
+              distance: 3000000,
+              isCastShadow: false,
+              isHelper: false
+            },
+            {
+              name: 'spotLight-auxiliary',
+              type: 'spotLight',
+              color: 0xffffff,
+              intensity: 0.5,
+              position: [-40000, 64000, 40000],
+              rotate: [0, 1.711 / 2, 0],
+              distance: 3000000,
+              isCastShadow: false,
+              isHelper: false
+            }
+          ],
+          skybox: {
+            isVisible: true,
+            radius: 30000,
+            texture: '../assets/images/earthSource/night6.jpg',
+            isUpdate: true,
+            type: 'sphere',
+            position: [0, 0, 0],
+            rotation: [0, 0, 0]
+          },
+          fog: {
+            isOpen: false,
+            color: 0x4a90e2,
+            near: 100,
+            far: 10000
+            // density: 0.00002
+          },
+          postProcessing: {
+            enabled: true, // 是否开启后处理
+            outlineEnabled: false, // 是否开启外轮廓高亮
+            bloomRadius: 0.01, // 泛光半径
+            bloomStrength: 0.05, // 泛光强度
+            bloomThreshold: 0.1,
+            dofEnabled: false, // 景深
+            unrealBloomEnabled: true, // 是否开启泛光
+            saoEnabled: false,
+            ssaoEnabled: false, // 环境光遮蔽
+            ssrDistance: 0,
+            ssrThickness: 0,
+            ssrEnabled: false, // 是否开启环境反射
+            gammaEnabled: true,
+            smaaEnabled: true
+          }
+        },
+        // 该主题需要加载的模型
+        models: [{
+            key: 'L01',
+            url: `/model/shinei_01.glb`,
+            depthTestState: true,
+            depthWrite: true,
+            isBloom: false,
+            bloomList: [], // 泛光模型列表
+            castShadow: false,
+            receiveShadow: false,
+            transparent: true,
+            position: [0, 0, 0],
+            opacity: 1.0,
+            renderOrder: 13,
+            scale: [1, 1, 1],
+            rotate: [0, 0, 0],
+            envmapUrl: []
+          },
+          {
+            key: 'L02',
+            url: `/model/shinei_02.glb`,
+            depthTestState: true,
+            depthWrite: true,
+            isBloom: false,
+            bloomList: [], // 泛光模型列表
+            castShadow: false,
+            receiveShadow: true,
+            transparent: true,
+            position: [0, 100, 0],
+            opacity: 1.0,
+            scale: [1, 1, 1],
+            rotate: [0, 0, 0],
+            envmapUrl: []
+          },
+          {
+            key: 'L03',
+            url: `/model/shinei_03.glb`,
+            depthTestState: true,
+            depthWrite: true,
+            isBloom: false,
+            bloomList: [], // 泛光模型列表
+            castShadow: false,
+            receiveShadow: true,
+            transparent: true,
+            position: [0, 200, 0],
+            opacity: 1.0,
+            scale: [1, 1, 1],
+            rotate: [0, 0, 0],
+            envmapUrl: []
+          }
+        ],
+        // 精灵图，镜面等，持续扩展中
+        effects: []
+      }],
+      reloadModel: true
+    };
+    let container = document.getElementById('three-container');
+    let viewer = new ftthree.Viewer(container, {
+      config: sceneConfig,
+    });
+
+    console.log(sceneConfig);
+
+    const list = ['L01', 'L02', 'L03']; // 楼层数组
+    const initClickEvent = () => {
+      const {
+        canvas,
+        camera,
+        scene
+      } = viewer;
+      const raycaster = new ftthree.Raycaster();
+      const mouse = new ftthree.Vector2();
+      canvas.addEventListener(
+        'click',
+        event => {
+          mouse.x = (event.offsetX / canvas.clientWidth) * 2 - 1;
+          mouse.y = -(event.offsetY / canvas.clientHeight) * 2 + 1;
+          raycaster.setFromCamera(mouse, camera);
+          const intersects = raycaster.intersectObjects(scene.children, true);
+          if (intersects[0]) {
+            console.log(intersects[0]);
+            for (let i = 0; i < list.length; i++) {
+              if (
+                intersects[0].object.userData.config &&
+                intersects[0].object.userData.config.key.indexOf(list[i]) === 0
+              ) {
+                ftthree.buildingSplit(viewer, list[i], [200, 0, 0], 500); // 点击楼层抽出该楼层
+              } else {
+                ftthree.buildingSplit(viewer, list[i], [0, 0, 0], 300); // 点击楼层抽出该楼层
+              }
+            }
+          }
+        },
+        false
+      );
+    };
+
+    initClickEvent();
+
+    // const gui = new dat.GUI();
+    // gui.add(params, '楼层动画', ['楼层抽出', '手风琴']).onChange(function (value) {
+    //   viewer.sceneConfig.changeTheme(value, true);
+    //   // viewer.sceneConfig.changeEffect(sceneConfig.themeConfig[value].environment, sceneConfig.themeConfig[value]
+    //   //   .cameraConfig, false);
+    // });
+
+  </script>
+</body>
+
+</html>

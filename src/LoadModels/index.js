@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: cy
- * @LastEditTime: 2022-10-17 15:54:56
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-11-18 14:39:35
  */
 import {
   Group,
@@ -58,6 +58,8 @@ class LoadModels {
     const { position, rotate, scale, isBloom, bloomList } = model.userData.config;
     const pos = position || [0, 0, 0];
     model.position.set(...pos);
+    // eslint-disable-next-line no-param-reassign
+    model.userData.oldPos = model.position.clone(); //  模型动画（例如楼层拆分等）
     if (rotate) {
       model.rotateX(rotate[0]);
       model.rotateY(rotate[1]);
@@ -94,6 +96,7 @@ class LoadModels {
     if (currMesh.isMesh) {
       if (isChange) {
         currMesh.userData.config = config;
+        currMesh.userData.oldPos = currMesh.position.clone(); //  模型动画（例如楼层拆分等）
         currMesh.material.opacity = opacity || 1.0;
         currMesh.material.transparent = transparent || false;
         currMesh.renderOrder = renderOrder || 0;
