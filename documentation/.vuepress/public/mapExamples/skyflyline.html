@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-13 16:49:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-30 11:17:31
+ * @LastEditTime: 2022-11-22 17:57:24
 -->
 <html lang="en">
 
@@ -43,18 +43,51 @@
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
       center: [0, 0],
-      height: 100
+      height: 1000,
+      composer: {
+        enabled: true, // 是否开启后处理
+        outlineEnabled: false, // 是否开启外轮廓高亮
+        bloomRadius: 0, // 泛光半径
+        bloomStrength: 5, // 泛光强度
+        dofEnabled: false, // 景深
+        unrealBloomEnabled: true, // 是否开启泛光
+        saoEnabled: false,
+        ssaoEnabled: false, // 环境光遮蔽
+        ssrDistance: 0,
+        ssrThickness: 0,
+        ssrEnabled: false, // 是否开启环境反射
+        gammaEnabled: false,
+        smaaEnabled: true
+      }
     });
     window.viewer = viewer;
+    viewer.cameraControl.maxDistance = 1000;
 
-    let linetext = new ftthree.SkyFlyLine({
-      bounds: [0, 0, 50000, 50000],
-      imgurl: 'http://10.0.3.10/ftthrees/linerise.png',
-      lineNum: 20,
+    const glbLayer = new ftthree.GlbLayer(viewer.renderer);
+    glbLayer.addGltfModel(
+      '../models/berg.glb',
+      'berg',
+      null,
+      (model, animation) => {
+        model.position.y = -10;
+        viewer.scene.add(model);
+      }
+    );
+    // 天空盒
+    ftthree.SkyUtils.createSphereSkyBox(5000, '../assets/images/earthSource/night.jpg').then(sky => {
+      viewer.scene.add(sky);
+    })
+
+    let flyLine = new ftthree.SkyFlyLine({
+      bounds: [0, 0, 1000, 1000],
+      imgurl: '../assets/images/line.png',
+      count: 3,
+      lineNum: 50,
+      scale: 2,
       height: 200,
-      center: new ftthree.Vector3(0, 0, 0)
+      center: new ftthree.Vector3(0, -100, 0)
     });
-    viewer.addEntityLayer([linetext], 'effect');
+    viewer.addEntityLayer([flyLine], 'effect');
 
   </script>
 </body>

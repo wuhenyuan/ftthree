@@ -1,17 +1,3 @@
-/*
- * @Description:
- * @Autor: cy
- * @Date: 2021-09-17 16:03:23
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-10 11:49:52
- */
-/*
- * @Description:
- * @Autor: xjh
- * @Date: 2021-09-10 17:58:21
- * @LastEditors: xjh
- * @LastEditTime: 2021-09-13 16:57:04
- */
 import {
   Group,
   Mesh,
@@ -26,10 +12,22 @@ import Entity from '../entity';
 import { extend } from '../../Util/common';
 
 class SkyFlyLine extends Entity {
+  /**
+   * @description 上升飞线
+   * @param {object} options - 飞线参数
+   * @param {number} options.bounds - 飞线随机范围
+   * @param {number} options.count - 单条飞线内的个数
+   * @param {number} options.lineNum -随机飞线数量
+   * @param {number} options.scale - 飞线大小
+   * @param {number} options.height - 动画到达最高的高度
+   * @param {Array} options.center - 整个飞线数组的中心坐标
+   * @param {string} options.imgurl - 贴图相对路径
+   */
   constructor(options) {
     const curOpt = { ...options };
     super('SkyFlyLine', curOpt);
     extend(this, curOpt);
+    this.numMap = [];
     this.addEventListener('entity_add', () => {
       this.add();
     });
@@ -40,25 +38,37 @@ class SkyFlyLine extends Entity {
 
   add() {
     this.id = this.createUuid();
-    const { bounds, lineNum, height, center } = this;
+    const { bounds, count, lineNum, scale, height, center, imgurl } = this;
     this.viewer.animationManager.regist(
-      ''.concat(this.name, 'Update_').concat(this.id),
+      ''.concat('skyFlyLine', 'Update_').concat(this.id),
       this.update.bind(this)
     );
     const lineGroup = new Group();
-    const geometry = this.getGeometry();
-    const material = this.getMaterial();
+    const lineBasic = new Mesh(new PlaneBufferGeometry(0.001, 0.001));
+    lineGroup.add(lineBasic);
     for (let i = 0; i < lineNum; i++) {
+      const geometry = this.getGeometry();
+      this.numMap[i] = new TextureLoader().load(imgurl);
+      this.numMap[i].wrapS = RepeatWrapping;
+      this.numMap[i].wrapT = RepeatWrapping;
+      this.numMap[i].repeat.set(1, this.count);
+      const material = new MeshBasicMaterial({
+        map: this.numMap[i],
+        transparent: true,
+        depthTest: false,
+        blending: AdditiveBlending,
+        side: DoubleSide
+      });
       const [x1, y1, x2, y2] = bounds;
       const positionx = this.randomNum(x1, x2, 6);
-      const positiony = this.randomNum(y1, y2, 6);
+      const positionz = this.randomNum(y1, y2, 6);
       const mesh = new Mesh(geometry, material);
       // mesh.rotation.set(-Math.PI / 2, -Math.PI / 2, -Math.PI / 2);
-      // mesh.position.set(-(position[1] + geoOffset.y), height, -(position[0] + geoOffset.x));  //相机y轴
-      mesh.rotation.set(0, Math.PI / 2, Math.PI / 2);
-      mesh.position.set(positionx, positiony, height);
-      mesh.material.map.offset.y = 100;
-      lineGroup.add(mesh);
+      mesh.position.set(positionx, height + 64 * count * scale, positionz); // 相机y轴
+      mesh.scale.set(scale, scale, scale);
+      mesh.renderOrder = 21;
+      mesh.layers.enable(1);
+      lineBasic.add(mesh);
     }
     lineGroup.position.set(center.x, center.y, center.z);
     this.entities.push(lineGroup);
@@ -72,16 +82,14 @@ class SkyFlyLine extends Entity {
   }
 
   update() {
-    const curItem = this.entities[0];
-    for (let i = 0; i < curItem.children.length; i++) {
+    for (let i = 0; i < this.lineNum; i++) {
       const timeL = new Date().getTime() * 0.0002;
-      curItem.children[i].material.map.offset.y =
-        -(timeL * curItem.children[i].material.map.repeat.y) % 1;
+      this.numMap[i].offset.y = -(timeL * this.numMap[i].repeat.y) % 1;
     }
   }
 
   getGeometry() {
-    const geometry = new PlaneBufferGeometry(200, 100000);
+    const geometry = new PlaneBufferGeometry(1, 128 * this.count);
     return geometry;
     // return geometry;
   }
@@ -114,7 +122,7 @@ class SkyFlyLine extends Entity {
     const texture = new TextureLoader().load(imgurl);
     texture.wrapS = RepeatWrapping;
     texture.wrapT = RepeatWrapping;
-    texture.repeat.set(1, 3);
+    texture.repeat.set(1, this.count);
     const material = new MeshBasicMaterial({
       map: texture,
       transparent: true,

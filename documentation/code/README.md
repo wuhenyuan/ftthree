@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-11-18 17:49:55
+ * @LastEditTime: 2022-11-22 17:38:44
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -103,3 +103,4 @@
 | 17   |    [new ftThree.ElectricShield](./Entity/Other/electricShield.md)     |    电流发光罩    |
 | 18   |      [new ftThree.EffectGround](./Entity/Plane/effectGround.md)       | 网格地面扩散特效 |
 | 19   |       [new ftThree.buildingSplit](./Animation/buildingSplit.md)       |     楼层拆分     |
+| 20   |         [new ftThree.SkyFlyLine](./Entity/Line/skyFlyLine.md)         |     上升飞线     |
