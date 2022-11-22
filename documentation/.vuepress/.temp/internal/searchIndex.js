@@ -101,6 +101,79 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "buildingSplit",
+    "headers": [
+      {
+        "level": 2,
+        "title": "buildingSplit(viewer, childName, position, time)",
+        "slug": "buildingsplit-viewer-childname-position-time",
+        "link": "#buildingsplit-viewer-childname-position-time",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Animation/buildingSplit.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "perspectiveMode",
+    "headers": [
+      {
+        "level": 2,
+        "title": "PerspectiveMode",
+        "slug": "perspectivemode-1",
+        "link": "#perspectivemode-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new PerspectiveMode(sceneObj)",
+            "slug": "new-perspectivemode-sceneobj",
+            "link": "#new-perspectivemode-sceneobj",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "perspectiveMode.switchMaterial(meshs, hidemesh, material, callback, scaleMesh, display, time1, time2)",
+            "slug": "perspectivemode-switchmaterial-meshs-hidemesh-material-callback-scalemesh-display-time1-time2",
+            "link": "#perspectivemode-switchmaterial-meshs-hidemesh-material-callback-scalemesh-display-time1-time2",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "perspectiveMode.destroy(models)",
+            "slug": "perspectivemode-destroy-models",
+            "link": "#perspectivemode-destroy-models",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Animation/perspectiveMode.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Animation/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "__index__",
     "headers": [],
     "path": "/code/DrawHelper/__index__.html",
@@ -394,20 +467,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/MapUtils/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "popup",
-    "headers": [],
-    "path": "/code/Popup/popup.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Popup/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -812,6 +871,20 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Postprocessing/unrealBloom.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "popup",
+    "headers": [],
+    "path": "/code/Popup/popup.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Popup/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1934,112 +2007,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "effectGround",
-    "headers": [
-      {
-        "level": 2,
-        "title": "EffectGround",
-        "slug": "effectground-1",
-        "link": "#effectground-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new EffectGround(options)",
-            "slug": "new-effectground-options",
-            "link": "#new-effectground-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Plane/effectGround.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "ftHeatmap",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ftHeatMap",
-        "slug": "ftheatmap-1",
-        "link": "#ftheatmap-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ftHeatMap(opts)",
-            "slug": "new-ftheatmap-opts",
-            "link": "#new-ftheatmap-opts",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Plane/ftHeatmap.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "ocean",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Ocean",
-        "slug": "ocean-1",
-        "link": "#ocean-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Ocean(viewer, opts)",
-            "slug": "new-ocean-viewer-opts",
-            "link": "#new-ocean-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "ocean.remove()",
-            "slug": "ocean-remove",
-            "link": "#ocean-remove",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Plane/ocean.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "planeWebm",
-    "headers": [
-      {
-        "level": 2,
-        "title": "PlaneWebm",
-        "slug": "planewebm-1",
-        "link": "#planewebm-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new PlaneWebm(options)",
-            "slug": "new-planewebm-options",
-            "link": "#new-planewebm-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Plane/planeWebm.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Plane/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "lineText",
     "headers": [
       {
@@ -2156,6 +2123,112 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Point/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "effectGround",
+    "headers": [
+      {
+        "level": 2,
+        "title": "EffectGround",
+        "slug": "effectground-1",
+        "link": "#effectground-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new EffectGround(options)",
+            "slug": "new-effectground-options",
+            "link": "#new-effectground-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Plane/effectGround.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "ftHeatmap",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ftHeatMap",
+        "slug": "ftheatmap-1",
+        "link": "#ftheatmap-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ftHeatMap(opts)",
+            "slug": "new-ftheatmap-opts",
+            "link": "#new-ftheatmap-opts",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Plane/ftHeatmap.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "ocean",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Ocean",
+        "slug": "ocean-1",
+        "link": "#ocean-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Ocean(viewer, opts)",
+            "slug": "new-ocean-viewer-opts",
+            "link": "#new-ocean-viewer-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "ocean.remove()",
+            "slug": "ocean-remove",
+            "link": "#ocean-remove",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Plane/ocean.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "planeWebm",
+    "headers": [
+      {
+        "level": 2,
+        "title": "PlaneWebm",
+        "slug": "planewebm-1",
+        "link": "#planewebm-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new PlaneWebm(options)",
+            "slug": "new-planewebm-options",
+            "link": "#new-planewebm-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Plane/planeWebm.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Plane/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

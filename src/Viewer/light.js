@@ -111,9 +111,10 @@ class LightsController {
    * @param {boolean} opts.isCastShadow - 是否接受阴影
    * @param {number} opts.distance - 光线从亮到暗的范围
    * @param {boolean} opts.isHelper - 是否开启灯光辅助
-   * @param {number} opts.normalBias - 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影  0.00 <---> 0.05 最好的区间
-   * @param {number} opts.bias - 平面，0.00 <---> 0.05 最好的区间
-   * @param opts.target
+   * @param {number} opts.normalBias - 法线阴影偏移
+   * @param {number} opts.bias - 阴影偏移
+   * @param {Array} opts.target - 目标位置
+   * @param {number} opts.mapSize - 阴影质量，默认4096
    * @param {number} opts.angle - 平面，光锥末端的宽度，以弧度为单位
    */
   addSpotLight({
@@ -127,7 +128,8 @@ class LightsController {
     normalBias,
     bias,
     angle,
-    target
+    target,
+    mapSize
   }) {
     let spotLightHelper = null;
     const spotLight = new SpotLight(color, intensity);
@@ -139,14 +141,14 @@ class LightsController {
     spotLight.distance = distance; // 光线从亮到暗的范围
     spotLight.castShadow = isCastShadow;
     if (isCastShadow) {
-      spotLight.shadow.mapSize.width = 4096;
-      spotLight.shadow.mapSize.height = 4096;
+      spotLight.shadow.mapSize.width = mapSize || 2048;
+      spotLight.shadow.mapSize.height = mapSize || 2048;
       spotLight.shadow.camera.near = 60;
-      spotLight.shadow.camera.far = distance;
+      spotLight.shadow.camera.far = distance || 8192;
       spotLight.shadow.focus = 0.2;
       // 为解决暗影问题 0.00 <---> 0.05 最好的区间
-      spotLight.shadow.bias = bias || spotLight.shadow.bias; // 平面
-      spotLight.shadow.normalBias = normalBias || spotLight.shadow.normalBias; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
+      spotLight.shadow.bias = bias || -0.00001; // 平面
+      spotLight.shadow.normalBias = normalBias || -0.00001; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
     }
     if (isHelper) {
       spotLightHelper = new SpotLightHelper(spotLight);
@@ -157,7 +159,7 @@ class LightsController {
       // const { x: x1, y: y1, z: z1 } = target;
       const targetObject = new Object3D();
       targetObject.position.set(...target);
-      this.scene.add(targetObject);
+      this.lightGroup.add(targetObject);
       spotLight.target = targetObject;
       if (spotLightHelper) {
         setTimeout(() => {
@@ -222,12 +224,13 @@ class LightsController {
    * @param {number}param0.color - 主光源颜色
    * @param {number}param0.isCastShadow - 是否投射阴影
    * @param {number}param0.isHelper - 是否开启辅助线开关
-   * @param {number}param0.high - 主光源高度
-   * @param {number}param0.angle - 主光源水平角度
+   * @param {number}param0.near - 阴影近平面
+   * @param {number}param0.far - 阴影远平面
    * @param {number}param0.bias - 主光源阴影偏移
    * @param {number}param0.definition - 主光源阴影清晰度
    * @param {number}param0.scope - 主光源阴影范围
    * @param {Array}param0.position - 主光源坐标数组
+   * @param {Array} param0.target - 目标位置
    */
   addSunLight({
     name,
@@ -235,27 +238,24 @@ class LightsController {
     color,
     isCastShadow,
     isHelper,
-    high = 45,
-    angle = 0,
+    near,
+    far,
     bias,
     definition = 2048,
     scope,
-    position = []
+    position = [],
+    target
   }) {
     this.sunLight[this.sunList] = new DirectionalLight(0xffffff || color, intensity);
     this.sunLight[this.sunList].name = name;
-    if (position.length > 0) {
-      this.sunLight[this.sunList].position.set(...position);
-    } else {
-      this.sunLight[this.sunList].position.set(0, 500, 500);
-    }
+    this.sunLight[this.sunList].position.set(...position);
     this.sunLight[this.sunList].castShadow = isCastShadow || false;
     this.sunLight[this.sunList].shadow.mapSize.width = definition || 2048;
     this.sunLight[this.sunList].shadow.mapSize.height = definition || 2048;
-    this.sunLight[this.sunList].shadow.camera.near = 10;
-    this.sunLight[this.sunList].shadow.camera.far = 2000;
+    this.sunLight[this.sunList].shadow.camera.near = near || 10;
+    this.sunLight[this.sunList].shadow.camera.far = far || 2000;
     this.sunLight[this.sunList].shadow.bias = bias ? -0.000005 * bias : -0.000125; // 阴影偏移
-    const d = scope ? scope * 10 : 500;
+    const d = scope ? scope * 10 : 2048;
     this.sunLight[this.sunList].shadow.camera.left = -d;
     this.sunLight[this.sunList].shadow.camera.right = d;
     this.sunLight[this.sunList].shadow.camera.top = d;
@@ -268,28 +268,36 @@ class LightsController {
       this.shadowHelper[this.sunList] = new CameraHelper(this.sunLight[this.sunList].shadow.camera);
       this.lightGroup.add(this.shadowHelper[this.sunList]);
     }
+
+    if (target) {
+      // const { x: x1, y: y1, z: z1 } = target;
+      const targetObject = new Object3D();
+      targetObject.position.set(...target);
+      this.lightGroup.add(targetObject);
+      this.sunLight[this.sunList].target = targetObject;
+    }
     this.sunlightDpi[this.sunList] = 0;
 
-    // 主光源水平角度
-    this.sunlightDpi[this.sunList] = (angle * Math.PI) / 180;
-    this.sunLight[this.sunList].position.x =
-      (1000 - this.sunLight[this.sunList].position.y) * Math.sin(this.sunlightDpi[this.sunList]);
-    this.sunLight[this.sunList].position.z =
-      (1000 - this.sunLight[this.sunList].position.y) * Math.cos(this.sunlightDpi[this.sunList]);
-    if (this.isLensflare && this.sunList === 0) {
-      this.lensflare.position.x = this.sunLight[0].position.x * 10 * this.lensDistance;
-      this.lensflare.position.z = this.sunLight[0].position.z * 10 * this.lensDistance;
-    }
+    // // 主光源水平角度
+    // this.sunlightDpi[this.sunList] = (angle * Math.PI) / 180;
+    // this.sunLight[this.sunList].position.x =
+    //   (1000 - this.sunLight[this.sunList].position.y) * Math.sin(this.sunlightDpi[this.sunList]);
+    // this.sunLight[this.sunList].position.z =
+    //   (1000 - this.sunLight[this.sunList].position.y) * Math.cos(this.sunlightDpi[this.sunList]);
+    // if (this.isLensflare && this.sunList === 0) {
+    //   this.lensflare.position.x = this.sunLight[0].position.x * 10 * this.lensDistance;
+    //   this.lensflare.position.z = this.sunLight[0].position.z * 10 * this.lensDistance;
+    // }
 
-    // 主光源高度
-    this.sunLight[this.sunList].position.y = high * (1000 / 90);
-    this.sunLight[this.sunList].position.x =
-      (1000 - this.sunLight[this.sunList].position.y) * Math.sin(this.sunlightDpi[this.sunList]);
-    this.sunLight[this.sunList].position.z =
-      (1000 - this.sunLight[this.sunList].position.y) * Math.cos(this.sunlightDpi[this.sunList]);
-    if (this.isLensflare && this.sunList === 0) {
-      this.lensflare.position.y = this.sunLight[0].position.y * 4 * this.lensDistance;
-    }
+    // // 主光源高度
+    // this.sunLight[this.sunList].position.y = high * (1000 / 90);
+    // this.sunLight[this.sunList].position.x =
+    //   (1000 - this.sunLight[this.sunList].position.y) * Math.sin(this.sunlightDpi[this.sunList]);
+    // this.sunLight[this.sunList].position.z =
+    //   (1000 - this.sunLight[this.sunList].position.y) * Math.cos(this.sunlightDpi[this.sunList]);
+    // if (this.isLensflare && this.sunList === 0) {
+    //   this.lensflare.position.y = this.sunLight[0].position.y * 4 * this.lensDistance;
+    // }
 
     this.sunList++;
   }
@@ -297,8 +305,8 @@ class LightsController {
   /**
    * @description 太阳光晕
    * @param {object} param0 - 太阳光晕
-   * @param param0.isLensflare - 太阳光晕开关
-   * @param param0.lensDistance -太阳光晕距离
+   * @param {boolean} param0.isLensflare - 太阳光晕开关
+   * @param {number} param0.lensDistance -太阳光晕距离
    */
   lensFlareSW({ isLensflare, lensDistance }) {
     this.isLensflare = isLensflare;

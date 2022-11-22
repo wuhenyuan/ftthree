@@ -76,20 +76,21 @@ title: light
 
 **Kind**: instance method of [<code>LightsController</code>](#LightsController)
 
-| Param             | Type                 | Description                                                                     |
-| ----------------- | -------------------- | ------------------------------------------------------------------------------- |
-| opts              | <code>object</code>  | 聚光灯                                                                          |
-| opts.name         | <code>string</code>  | 灯名称                                                                          |
-| opts.color        | <code>string</code>  | 颜色                                                                            |
-| opts.intensity    | <code>number</code>  | 强度                                                                            |
-| opts.position     | <code>Array</code>   | 位置                                                                            |
-| opts.isCastShadow | <code>boolean</code> | 是否接受阴影                                                                    |
-| opts.distance     | <code>number</code>  | 光线从亮到暗的范围                                                              |
-| opts.isHelper     | <code>boolean</code> | 是否开启灯光辅助                                                                |
-| opts.normalBias   | <code>number</code>  | 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影 0.00 <---> 0.05 最好的区间 |
-| opts.bias         | <code>number</code>  | 平面，0.00 <---> 0.05 最好的区间                                                |
-| opts.target       |                      |                                                                                 |
-| opts.angle        | <code>number</code>  | 平面，光锥末端的宽度，以弧度为单位                                              |
+| Param             | Type                 | Description                        |
+| ----------------- | -------------------- | ---------------------------------- |
+| opts              | <code>object</code>  | 聚光灯                             |
+| opts.name         | <code>string</code>  | 灯名称                             |
+| opts.color        | <code>string</code>  | 颜色                               |
+| opts.intensity    | <code>number</code>  | 强度                               |
+| opts.position     | <code>Array</code>   | 位置                               |
+| opts.isCastShadow | <code>boolean</code> | 是否接受阴影                       |
+| opts.distance     | <code>number</code>  | 光线从亮到暗的范围                 |
+| opts.isHelper     | <code>boolean</code> | 是否开启灯光辅助                   |
+| opts.normalBias   | <code>number</code>  | 法线阴影偏移                       |
+| opts.bias         | <code>number</code>  | 阴影偏移                           |
+| opts.target       | <code>Array</code>   | 目标位置                           |
+| opts.mapSize      | <code>number</code>  | 阴影质量，默认 4096                |
+| opts.angle        | <code>number</code>  | 平面，光锥末端的宽度，以弧度为单位 |
 
 <a name="LightsController+addPointLight"></a>
 
@@ -126,12 +127,13 @@ title: light
 | param0.color        | <code>number</code> | 主光源颜色         |
 | param0.isCastShadow | <code>number</code> | 是否投射阴影       |
 | param0.isHelper     | <code>number</code> | 是否开启辅助线开关 |
-| param0.high         | <code>number</code> | 主光源高度         |
-| param0.angle        | <code>number</code> | 主光源水平角度     |
+| param0.near         | <code>number</code> | 阴影近平面         |
+| param0.far          | <code>number</code> | 阴影远平面         |
 | param0.bias         | <code>number</code> | 主光源阴影偏移     |
 | param0.definition   | <code>number</code> | 主光源阴影清晰度   |
 | param0.scope        | <code>number</code> | 主光源阴影范围     |
 | param0.position     | <code>Array</code>  | 主光源坐标数组     |
+| param0.target       | <code>Array</code>  | 目标位置           |
 
 <a name="LightsController+lensFlareSW"></a>
 
