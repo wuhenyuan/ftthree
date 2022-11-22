@@ -43,12 +43,28 @@
         // 相机配置以及相机控制器配置
         cameraConfig: {
           from: {
-            position: [226.57426755667248, 391.6638257667695, 968.6367057708683],
-            target: [-9.355862511475753, -127.21234489412082, -509.9430505621499]
+            position: [
+              37.71340485088234,
+              105.79795697520578,
+              258.1628871066096
+            ],
+            target: [
+              -81.39487243815051,
+              -156.1543710123099,
+              -488.2915295479908
+            ]
           },
           to: {
-            position: [226.57426755667248, 391.6638257667695, 968.6367057708683],
-            target: [-9.355862511475753, -127.21234489412082, -509.9430505621499]
+            position: [
+              37.71340485088234,
+              105.79795697520578,
+              258.1628871066096
+            ],
+            target: [
+              -81.39487243815051,
+              -156.1543710123099,
+              -488.2915295479908
+            ]
           },
           maxDistance: 60469,
           minDistance: 800,
@@ -76,63 +92,17 @@
             shadowEnabled: true // 是否开启阴影
           },
           lights: [{
-              type: 'amientLight',
-              intensity: 0.2,
+              type: 'ambientLight',
+              intensity: 5,
               color: 0xffffff,
-              visible: false
+              visible: true
             },
-            {
-              name: 'spotLight-main',
-              type: 'spotLight',
-              color: 0xffffff,
-              intensity: 6,
-              position: [40000, 64000, 40000],
-              rotate: [0, 1.711, 0],
-              distance: 3000000,
-              isCastShadow: true,
-              isHelper: false
-              // normalBias: 0.05,
-              // bias: 0.05
-            },
-            {
-              name: 'spotLight-reflect',
-              type: 'spotLight',
-              color: 0xffffff,
-              // angle: 1.191,
-              intensity: 2,
-              position: [7000, 10200, 5000],
-              rotate: [0, 0, 0],
-              distance: 12000,
-              isCastShadow: false,
-              isHelper: false
-            },
-            {
-              name: 'spotLight-back',
-              type: 'spotLight',
-              color: 0xffffff,
-              intensity: 0.5,
-              position: [-40000, 64000, -40000],
-              rotate: [0, -1.711, 0],
-              distance: 3000000,
-              isCastShadow: false,
-              isHelper: false
-            },
-            {
-              name: 'spotLight-auxiliary',
-              type: 'spotLight',
-              color: 0xffffff,
-              intensity: 0.5,
-              position: [-40000, 64000, 40000],
-              rotate: [0, 1.711 / 2, 0],
-              distance: 3000000,
-              isCastShadow: false,
-              isHelper: false
-            }
+
           ],
           skybox: {
             isVisible: true,
-            radius: 30000,
-            texture: '../assets/images/earthSource/night6.jpg',
+            radius: 10000,
+            texture: '../assets/images/earthSource/1.jpg',
             isUpdate: true,
             type: 'sphere',
             position: [0, 0, 0],
@@ -140,13 +110,13 @@
           },
           fog: {
             isOpen: false,
-            color: 0x4a90e2,
-            near: 100,
-            far: 10000
+            color: 0xc1dbfe,
+            near: 20,
+            far: 5000
             // density: 0.00002
           },
           postProcessing: {
-            enabled: true, // 是否开启后处理
+            enabled: false, // 是否开启后处理
             outlineEnabled: false, // 是否开启外轮廓高亮
             bloomRadius: 0.01, // 泛光半径
             bloomStrength: 0.05, // 泛光强度
@@ -176,7 +146,7 @@
             position: [0, 0, 0],
             opacity: 1.0,
             renderOrder: 13,
-            scale: [1, 1, 1],
+            scale: [0.1, 0.1, 0.1],
             rotate: [0, 0, 0],
             envmapUrl: []
           },
@@ -190,9 +160,9 @@
             castShadow: false,
             receiveShadow: true,
             transparent: true,
-            position: [0, 100, 0],
+            position: [0, 5, 0],
             opacity: 1.0,
-            scale: [1, 1, 1],
+            scale: [0.1, 0.1, 0.1],
             rotate: [0, 0, 0],
             envmapUrl: []
           },
@@ -206,9 +176,9 @@
             castShadow: false,
             receiveShadow: true,
             transparent: true,
-            position: [0, 200, 0],
+            position: [0, 10, 0],
             opacity: 1.0,
-            scale: [1, 1, 1],
+            scale: [0.1, 0.1, 0.1],
             rotate: [0, 0, 0],
             envmapUrl: []
           }
@@ -223,7 +193,18 @@
       config: sceneConfig,
     });
 
-    console.log(sceneConfig);
+    const textureLoader = new ftthree.TextureLoader();
+    const groundMap = textureLoader.load('../assets/ground/lawn.png');
+    groundMap.wrapS = groundMap.wrapT = ftthree.RepeatWrapping;
+    groundMap.repeat.set(10000, 10000);
+    const ground = new ftthree.Mesh(new ftthree.PlaneGeometry(10000, 10000), new ftthree.MeshStandardMaterial({
+      color: 0x333333,
+      map: groundMap,
+    }));
+    ground.rotateX(-Math.PI / 2);
+    ground.position.y = -100;
+    viewer.scene.add(ground);
+
 
     const list = ['L01', 'L02', 'L03']; // 楼层数组
     const initClickEvent = () => {
@@ -248,7 +229,7 @@
                 intersects[0].object.userData.config &&
                 intersects[0].object.userData.config.key.indexOf(list[i]) === 0
               ) {
-                ftthree.buildingSplit(viewer, list[i], [200, 0, 0], 500); // 点击楼层抽出该楼层
+                ftthree.buildingSplit(viewer, list[i], [30, 0, 0], 500); // 点击楼层抽出该楼层
               } else {
                 ftthree.buildingSplit(viewer, list[i], [0, 0, 0], 300); // 点击楼层抽出该楼层
               }
@@ -261,12 +242,48 @@
 
     initClickEvent();
 
-    // const gui = new dat.GUI();
-    // gui.add(params, '楼层动画', ['楼层抽出', '手风琴']).onChange(function (value) {
-    //   viewer.sceneConfig.changeTheme(value, true);
-    //   // viewer.sceneConfig.changeEffect(sceneConfig.themeConfig[value].environment, sceneConfig.themeConfig[value]
-    //   //   .cameraConfig, false);
-    // });
+    const gui = new dat.GUI();
+    gui.add({
+      '楼层动画': '点击拉出楼层'
+    }, '楼层动画', ['点击拉出楼层', '楼层抽出', '楼层全部展开', '展示一楼', '复位动画']).onChange(function (value) {
+      switch (value) {
+        case '楼层抽出':
+          const allFloor = ['L01', 'L02', 'L03']; // 楼层数组
+          let num = 0;
+          const interval = setInterval(() => {
+            for (let i = 0; i < allFloor.length; i++) {
+              if (i == list) {
+                continue;
+              }
+              ftthree.buildingSplit(viewer, allFloor[i], [0, 0, 0], 300); //其它楼层复位  
+            }
+            ftthree.buildingSplit(viewer, allFloor[num], [30, 0, 0], 500); //楼层名, xyz偏移坐标, 动画持续时间
+            num++;
+            if (num == allFloor.length + 1) {
+              clearInterval(interval);
+            }
+          }, 500);
+          break;
+        case '楼层全部展开':
+          ftthree.buildingSplit(viewer, "L01", [0, 0, 0], 500); //楼层名, xyz偏移坐标, 动画持续时间
+          ftthree.buildingSplit(viewer, "L02", [0, 10, 0], 500);
+          ftthree.buildingSplit(viewer, "L03", [0, 20, 0], 500);
+          break;
+        case '展示一楼':
+          // 展示一楼
+          ftthree.buildingSplit(viewer, "L01", [0, 0, 0], 500); //楼层名, xyz偏移坐标, 动画持续时间
+          ftthree.buildingSplit(viewer, "L02", [0, 10, 0], 500);
+          ftthree.buildingSplit(viewer, "L03", [0, 10.5, 0], 500);
+          break;
+        case '复位动画':
+          ftthree.buildingSplit(viewer, "L01", [0, 0, 0], 500); //楼层名, xyz偏移坐标, 动画持续时间
+          ftthree.buildingSplit(viewer, "L02", [0, 0, 0], 500);
+          ftthree.buildingSplit(viewer, "L03", [0, 0, 0], 500);
+          break;
+        default:
+          break;
+      }
+    });
 
   </script>
 </body>
