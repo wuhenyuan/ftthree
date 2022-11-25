@@ -64,6 +64,7 @@
 - **components:** 新增配置项的天空盒旋转操作 ([18d13cc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18d13cc))
 - **components:** 新增球形天空盒示例 ([e8bb5b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8bb5b4))
 - **components:** 新增热力图 ([4cc2748](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4cc2748))
+- **components:** 新增上升飞线 ([fdc289e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fdc289e))
 - **components:** 新增实体对象，完善 entity 流程 ([32f5adb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/32f5adb))
 - **components:** 新增示例 ([509f10a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/509f10a))
 - **components:** 新增首页介绍 ([98b225b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/98b225b))

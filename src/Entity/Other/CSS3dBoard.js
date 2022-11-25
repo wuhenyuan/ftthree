@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-15 16:42:04
- * @LastEditors: xjh
- * @LastEditTime: 2022-09-19 17:48:38
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-11-24 17:52:51
  * @FilePath: \ftthree\src\Entity\Other\CSS3dBoard.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -10,8 +10,8 @@ import { CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 import { getTargetAndDistance } from '../../MapUtils/zoomLevel';
-import VerticalOrigin from '../../Viewer/VerticalOrigin';
-import HorizontalOrigin from '../../Viewer/HorizontalOrigin';
+// import VerticalOrigin from '../../Viewer/VerticalOrigin';
+// import HorizontalOrigin from '../../Viewer/HorizontalOrigin';
 
 class CSS3dBoard extends Entity {
   /**
@@ -25,8 +25,8 @@ class CSS3dBoard extends Entity {
    * @param {string} options.style.className - 自定义的样式名
    * @param {string} options.style.html - html文本
    * @param {number}  options.style.height - 元素高度
-   * @param {ftthree.HorizontalOrigin}  options.style.horizontalOrigin - 横向方向定位 CENTER,LEFT,RIGHT
-   * @param {ftthree.VerticalOrigin}  options.style.verticalOrigin - 垂直方向定位 CENTER,BOTTOM, TOP
+  //  * @param {ftthree.HorizontalOrigin}  options.style.horizontalOrigin - 横向方向定位 CENTER,LEFT,RIGHT
+  //  * @param {ftthree.VerticalOrigin}  options.style.verticalOrigin - 垂直方向定位 CENTER,BOTTOM, TOP
    * @param {boolean} options.show - 是否显示
    * @param {number} options.renderOrder - 元素渲染层级
    * @param {object} options.attr - 属性信息，可以任意附加属性
@@ -44,16 +44,17 @@ class CSS3dBoard extends Entity {
       position: [0, 0, 0],
       scale: [1, 1, 1],
       style: {
-        className: '',
+        className: 'css3d',
         html: ` `,
         height: 50,
-        horizontalOrigin: HorizontalOrigin.CENTER, // 横向方向定位
-        verticalOrigin: VerticalOrigin.CENTER // 垂直方向定位
+        width: 50
+        // horizontalOrigin: HorizontalOrigin.CENTER, // 横向方向定位
+        // verticalOrigin: VerticalOrigin.CENTER // 垂直方向定位
       },
       renderOrder: 20,
       attr: {}, // 属性信息，可以任意附加属性
       show: true,
-      isZoom: false,
+      scaleByDistance: false,
       zoomOptions: {
         ascale: 0.66,
         visibleZoom: 1
@@ -78,10 +79,11 @@ class CSS3dBoard extends Entity {
   add() {
     this.id = this.createUuid();
     const element = document.createElement('div');
-    element.className = 'divGraphic';
+    element.className = this.style.className;
     element.style = 'transform-origin:left bottom 0px;width:100%;height:100%;';
-    element.style.height = `${this.height}px`;
-    element.innerHTML = this.innerHTML;
+    element.style.height = `${this.style.height}px`;
+    element.style.width = `${this.style.width}px`;
+    element.innerHTML = this.style.html;
     const css3d = new CSS3DObject(element);
     css3d.scale.set(...this.scale);
     css3d.position.set(...this.position);
@@ -104,7 +106,7 @@ class CSS3dBoard extends Entity {
     });
     this.entities.push(css3d);
     this.viewer.scene.add(css3d);
-    if (this.isZoom) {
+    if (this.scaleByDistance) {
       const { ascale, visibleZoom } = this.zoomOptions;
       this.getBoardScale(css3d, ascale, visibleZoom);
     }
