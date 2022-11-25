@@ -234,6 +234,7 @@ class LightsController {
    */
   addSunLight({
     name,
+    tabsName,
     intensity,
     color,
     isCastShadow,
@@ -244,14 +245,16 @@ class LightsController {
     definition = 2048,
     scope,
     position = [],
-    target
+    target,
+    mapSize
   }) {
     this.sunLight[this.sunList] = new DirectionalLight(0xffffff || color, intensity);
-    this.sunLight[this.sunList].name = name;
+    this.sunLight[this.sunList].name = tabsName || name;
     this.sunLight[this.sunList].position.set(...position);
     this.sunLight[this.sunList].castShadow = isCastShadow || false;
-    this.sunLight[this.sunList].shadow.mapSize.width = definition || 2048;
-    this.sunLight[this.sunList].shadow.mapSize.height = definition || 2048;
+    // 兼容bi编辑器数据
+    this.sunLight[this.sunList].shadow.mapSize.width = mapSize ? mapSize[0] : (definition || 2048);
+    this.sunLight[this.sunList].shadow.mapSize.height = mapSize ? mapSize[1] : (definition || 2048);
     this.sunLight[this.sunList].shadow.camera.near = near || 10;
     this.sunLight[this.sunList].shadow.camera.far = far || 2000;
     this.sunLight[this.sunList].shadow.bias = bias ? -0.000005 * bias : -0.000125; // 阴影偏移
