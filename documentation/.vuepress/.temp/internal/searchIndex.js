@@ -101,6 +101,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/DrawHelper/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "buildingSplit",
     "headers": [
       {
@@ -170,13 +177,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Animation/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/DrawHelper/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -524,9 +524,9 @@ export const searchIndex = [
         "children": [
           {
             "level": 3,
-            "title": "new Composer(sceneObj, opts)",
-            "slug": "new-composer-sceneobj-opts",
-            "link": "#new-composer-sceneobj-opts",
+            "title": "new Composer(sceneObj, opts, dofFocus, dofAperture, dofMaxblur, lutEnabled, lutIntensity, lutType)",
+            "slug": "new-composer-sceneobj-opts-doffocus-dofaperture-dofmaxblur-lutenabled-lutintensity-luttype",
+            "link": "#new-composer-sceneobj-opts-doffocus-dofaperture-dofmaxblur-lutenabled-lutintensity-luttype",
             "children": []
           },
           {
@@ -601,9 +601,16 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "composer.setPostProcessing(opts)",
-            "slug": "composer-setpostprocessing-opts",
-            "link": "#composer-setpostprocessing-opts",
+            "title": "composer.enableLUTPass(lutEnabled, lutIntensity, lutType)",
+            "slug": "composer-enablelutpass-lutenabled-lutintensity-luttype",
+            "link": "#composer-enablelutpass-lutenabled-lutintensity-luttype",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setPostProcessing(opts, dofFocus, dofAperture, dofMaxblur, lutEnabled, lutIntensity, lutType)",
+            "slug": "composer-setpostprocessing-opts-doffocus-dofaperture-dofmaxblur-lutenabled-lutintensity-luttype",
+            "link": "#composer-setpostprocessing-opts-doffocus-dofaperture-dofmaxblur-lutenabled-lutintensity-luttype",
             "children": []
           }
         ]
@@ -1758,59 +1765,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "CSS3dBoard",
-    "headers": [
-      {
-        "level": 2,
-        "title": "CSS3dBoard",
-        "slug": "css3dboard-1",
-        "link": "#css3dboard-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new CSS3dBoard(options)",
-            "slug": "new-css3dboard-options",
-            "link": "#new-css3dboard-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/CSS3dBoard.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "electricShield",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ElectricShield",
-        "slug": "electricshield-1",
-        "link": "#electricshield-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ElectricShield(options)",
-            "slug": "new-electricshield-options",
-            "link": "#new-electricshield-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Other/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "baseWall",
     "headers": [],
     "path": "/code/Entity/Line/baseWall.html",
@@ -2030,108 +1984,55 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "effectGround",
+    "title": "CSS3dBoard",
     "headers": [
       {
         "level": 2,
-        "title": "EffectGround",
-        "slug": "effectground-1",
-        "link": "#effectground-1",
+        "title": "CSS3dBoard",
+        "slug": "css3dboard-1",
+        "link": "#css3dboard-1",
         "children": [
           {
             "level": 3,
-            "title": "new EffectGround(options)",
-            "slug": "new-effectground-options",
-            "link": "#new-effectground-options",
+            "title": "new CSS3dBoard(options)",
+            "slug": "new-css3dboard-options",
+            "link": "#new-css3dboard-options",
             "children": []
           }
         ]
       }
     ],
-    "path": "/code/Entity/Plane/effectGround.html",
+    "path": "/code/Entity/Other/CSS3dBoard.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
-    "title": "ftHeatmap",
+    "title": "electricShield",
     "headers": [
       {
         "level": 2,
-        "title": "ftHeatMap",
-        "slug": "ftheatmap-1",
-        "link": "#ftheatmap-1",
+        "title": "ElectricShield",
+        "slug": "electricshield-1",
+        "link": "#electricshield-1",
         "children": [
           {
             "level": 3,
-            "title": "new ftHeatMap(opts)",
-            "slug": "new-ftheatmap-opts",
-            "link": "#new-ftheatmap-opts",
+            "title": "new ElectricShield(options)",
+            "slug": "new-electricshield-options",
+            "link": "#new-electricshield-options",
             "children": []
           }
         ]
       }
     ],
-    "path": "/code/Entity/Plane/ftHeatmap.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "ocean",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Ocean",
-        "slug": "ocean-1",
-        "link": "#ocean-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Ocean(viewer, opts)",
-            "slug": "new-ocean-viewer-opts",
-            "link": "#new-ocean-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "ocean.remove()",
-            "slug": "ocean-remove",
-            "link": "#ocean-remove",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Plane/ocean.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "planeWebm",
-    "headers": [
-      {
-        "level": 2,
-        "title": "PlaneWebm",
-        "slug": "planewebm-1",
-        "link": "#planewebm-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new PlaneWebm(options)",
-            "slug": "new-planewebm-options",
-            "link": "#new-planewebm-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Plane/planeWebm.html",
+    "path": "/code/Entity/Other/electricShield.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
     "title": "__index__",
     "headers": [],
-    "path": "/code/Entity/Plane/__index__.html",
+    "path": "/code/Entity/Other/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -2252,6 +2153,112 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Point/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "effectGround",
+    "headers": [
+      {
+        "level": 2,
+        "title": "EffectGround",
+        "slug": "effectground-1",
+        "link": "#effectground-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new EffectGround(options)",
+            "slug": "new-effectground-options",
+            "link": "#new-effectground-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Plane/effectGround.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "ftHeatmap",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ftHeatMap",
+        "slug": "ftheatmap-1",
+        "link": "#ftheatmap-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ftHeatMap(opts)",
+            "slug": "new-ftheatmap-opts",
+            "link": "#new-ftheatmap-opts",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Plane/ftHeatmap.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "ocean",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Ocean",
+        "slug": "ocean-1",
+        "link": "#ocean-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Ocean(viewer, opts)",
+            "slug": "new-ocean-viewer-opts",
+            "link": "#new-ocean-viewer-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "ocean.remove()",
+            "slug": "ocean-remove",
+            "link": "#ocean-remove",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Plane/ocean.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "planeWebm",
+    "headers": [
+      {
+        "level": 2,
+        "title": "PlaneWebm",
+        "slug": "planewebm-1",
+        "link": "#planewebm-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new PlaneWebm(options)",
+            "slug": "new-planewebm-options",
+            "link": "#new-planewebm-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Plane/planeWebm.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Plane/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

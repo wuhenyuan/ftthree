@@ -11,7 +11,7 @@ title: composer
 **Kind**: global class
 
 - [Composer](#Composer)
-  - [new Composer(sceneObj, opts)](#new_Composer_new)
+  - [new Composer(sceneObj, opts, dofFocus, dofAperture, dofMaxblur, lutEnabled, lutIntensity, lutType)](#new_Composer_new)
   - [.enableComposer(enable)](#Composer+enableComposer)
   - [.enableGammaCorrect(enable)](#Composer+enableGammaCorrect)
   - [.enableSaoPass(enable)](#Composer+enableSaoPass)
@@ -22,11 +22,12 @@ title: composer
   - [.enableSsaoPass(enable)](#Composer+enableSsaoPass)
   - [.enableFocusPass(enable, dofOpts)](#Composer+enableFocusPass)
   - [.enableSmaaPass(enable)](#Composer+enableSmaaPass)
-  - [.setPostProcessing(opts)](#Composer+setPostProcessing)
+  - [.enableLUTPass(lutEnabled, lutIntensity, lutType)](#Composer+enableLUTPass)
+  - [.setPostProcessing(opts, dofFocus, dofAperture, dofMaxblur, lutEnabled, lutIntensity, lutType)](#Composer+setPostProcessing)
 
 <a name="new_Composer_new"></a>
 
-### new Composer(sceneObj, opts)
+### new Composer(sceneObj, opts, dofFocus, dofAperture, dofMaxblur, lutEnabled, lutIntensity, lutType)
 
 后期处理类
 
@@ -53,9 +54,12 @@ title: composer
 | opts.sweepOutRadius     | <code>number</code>  | 光圈外圈半径                   |
 | opts.fillType           | <code>number</code>  | 填充类型 pure 0 linear 1       |
 | opts.fillColor          | <code>number</code>  | 光圈填充颜色                   |
-| opts.dofFocus           | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
-| opts.dofAperture        | <code>number</code>  | 孔径，类似相机孔径调节         |
-| opts.dofMaxblur         | <code>number</code>  | 最大模糊程度                   |
+| dofFocus                | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
+| dofAperture             | <code>number</code>  | 孔径，类似相机孔径调节         |
+| dofMaxblur              | <code>number</code>  | 最大模糊程度                   |
+| lutEnabled              | <code>boolean</code> | 是否开启                       |
+| lutIntensity            | <code>number</code>  | lut 强度                       |
+| lutType                 | <code>number</code>  | lut 滤镜类型                   |
 
 <a name="Composer+enableComposer"></a>
 
@@ -185,9 +189,23 @@ sao 开关
 | ------ | -------------------- |
 | enable | <code>boolean</code> |
 
+<a name="Composer+enableLUTPass"></a>
+
+### composer.enableLUTPass(lutEnabled, lutIntensity, lutType)
+
+lut 滤镜
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param        | Type                 | Default                | Description  |
+| ------------ | -------------------- | ---------------------- | ------------ |
+| lutEnabled   | <code>boolean</code> |                        | 是否开启     |
+| lutIntensity | <code>number</code>  | <code>1</code>         | lut 强度     |
+| lutType      | <code>number</code>  | <code>Lenox 340</code> | lut 滤镜类型 |
+
 <a name="Composer+setPostProcessing"></a>
 
-### composer.setPostProcessing(opts)
+### composer.setPostProcessing(opts, dofFocus, dofAperture, dofMaxblur, lutEnabled, lutIntensity, lutType)
 
 设置后处理参数
 
@@ -215,6 +233,9 @@ sao 开关
 | opts.sweepOutRadius     | <code>number</code>  | 光圈外圈半径                   |
 | opts.fillType           | <code>number</code>  | 填充类型 pure 0 linear 1       |
 | opts.fillColor          | <code>number</code>  | 光圈填充颜色                   |
-| opts.dofFocus           | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
-| opts.dofAperture        | <code>number</code>  | 孔径，类似相机孔径调节         |
-| opts.dofMaxblur         | <code>number</code>  | 最大模糊程度                   |
+| dofFocus                | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
+| dofAperture             | <code>number</code>  | 孔径，类似相机孔径调节         |
+| dofMaxblur              | <code>number</code>  | 最大模糊程度                   |
+| lutEnabled              | <code>boolean</code> | 是否开启                       |
+| lutIntensity            | <code>number</code>  | lut 强度                       |
+| lutType                 | <code>number</code>  | lut 滤镜类型                   |
