@@ -92,12 +92,14 @@ class LightsController {
    * @param {boolean} options.visible - 是否开启
    * @param {number} options.intensity - 强度
    * @param {number} options.color - 环境光颜色
+   * @param {string} options.tabsName - 环境光名称
    */
-  addAmientLight({ visible, intensity, color }) {
+  addAmientLight({ visible, intensity, color, tabsName }) {
     const ambientLight = new AmbientLight(color); // soft white light
     ambientLight.name = 'ambientLight';
     ambientLight.intensity = intensity;
-    ambientLight.visible = visible;
+    if(visible !== undefined) ambientLight.visible = visible;
+    if(tabsName) ambientLight.name = tabsName;
     this.lightGroup.add(ambientLight);
   }
 
@@ -105,6 +107,7 @@ class LightsController {
    * @description 添加聚光灯  手电筒，锥形从亮到暗
    * @param {object} opts - 聚光灯
    * @param {string} opts.name - 灯名称
+   * @param {string} opts.tabsName - 编辑器灯名称
    * @param {string} opts.color - 颜色
    * @param {number} opts.intensity - 强度
    * @param {Array} opts.position - 位置
@@ -119,6 +122,7 @@ class LightsController {
    */
   addSpotLight({
     name,
+    tabsName,
     color,
     intensity,
     position,
@@ -133,7 +137,7 @@ class LightsController {
   }) {
     let spotLightHelper = null;
     const spotLight = new SpotLight(color, intensity);
-    spotLight.name = name;
+    spotLight.name = name || tabsName;
     spotLight.position.set(...position);
     spotLight.angle = angle || 0.68; // 光锥末端的宽度，以弧度为单位
     spotLight.penumbra = 0.62; // 光锥形状边缘的锐度，1 最锐利
@@ -174,6 +178,7 @@ class LightsController {
    * @description 添加点光源 无限小灯笼，从其位置向各个方向照明
    * @param {object} opts - 点光源参数
    * @param {string} opts.name - 灯名称
+   * @param {string} opts.tabsName - 编辑器灯名称
    * @param {string} opts.color - 颜色
    * @param {number} opts.intensity - 强度
    * @param {Array} opts.position - 位置
@@ -181,9 +186,9 @@ class LightsController {
    * @param {number} opts.distance - 光线从亮到暗的范围
    * @param {boolean} opts.isHelper - 是否开启灯光辅助
    */
-  addPointLight({ name, intensity, distance, color, position, isCastShadow, isHelper }) {
+  addPointLight({ name, tabsName, intensity, distance, color, position, isCastShadow, isHelper }) {
     const pointLight = new PointLight(color, intensity, distance);
-    pointLight.name = name;
+    pointLight.name = name || tabsName;
     pointLight.position.set(...position);
     pointLight.castShadow = isCastShadow;
     if (isHelper) {
@@ -246,7 +251,10 @@ class LightsController {
     scope,
     position = [],
     target,
-    mapSize
+    mapSize,
+    rotate,
+    angle,
+    radius
   }) {
     this.sunLight[this.sunList] = new DirectionalLight(0xffffff || color, intensity);
     this.sunLight[this.sunList].name = tabsName || name;
@@ -263,7 +271,7 @@ class LightsController {
     this.sunLight[this.sunList].shadow.camera.right = d;
     this.sunLight[this.sunList].shadow.camera.top = d;
     this.sunLight[this.sunList].shadow.camera.bottom = -d;
-    this.sunLight[this.sunList].shadow.radius = 2;
+    this.sunLight[this.sunList].shadow.radius = radius || 2;
     this.lightGroup.add(this.sunLight[this.sunList]);
     if (isHelper) {
       this.sunHelper[this.sunList] = new DirectionalLightHelper(this.sunLight[this.sunList], 10);
