@@ -1,4 +1,4 @@
-## 0.3.4 (2022-11-25)
+## 0.3.4 (2022-11-28)
 
 ### ✨ Features | 新功能
 
@@ -82,6 +82,7 @@
 - **components:** 新增昼夜变换 ([6bb2d2c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6bb2d2c))
 - **components:** 新增 css3d 窗口 ([e298038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e298038))
 - **components:** 新增 hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08d29bd))
+- **components:** 新增 Lut 滤镜 ([8910ca9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8910ca9))
 - **components:** 新增 rippleWall baseWall ([45441e2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/45441e2))
 - **components:** 新增 smaa 抗锯齿 ([3a6e2c6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a6e2c6))
 - **components:** 新增 sportLight 的 target 和模型动画的完善 ([6903583](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6903583))
@@ -155,6 +156,7 @@
 - **components:**  修复相机旋转不正常 ([28c7c19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/28c7c19))
 - **components:** 修复移除对象数组内存泄露 bug ([a0e0f4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a0e0f4e))
 - **components:** 修复 soildLine 的深度测试 ([3192ca7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3192ca7))
+- **components:** 修改灯光参数兼容 BI 编辑器数据 ([e73c8a6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e73c8a6))
 - **components:** 修改动画注册器的唯一 id 为 uuid ([d0c7f97](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c7f97))
 - **components:** 修改多渲染画布引用，无法解决深度剥离 ([5a8800c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5a8800c))
 - **components:** 修改天空盒类 ([f7eaa63](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7eaa63))

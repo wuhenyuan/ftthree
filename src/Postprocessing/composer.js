@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-11-28 20:10:36
+ * @LastEditTime: 2022-12-06 11:28:02
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -45,14 +45,12 @@ import { createBloomPass } from './unrealBloom';
  * @param {boolean} opts.ssrEnabled - 是否开启环境反射
  * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
  * @param {boolean} opts.smaaEnabled - 是否开启smaa抗锯齿
- * @param {number} opts.fillType - 填充类型 pure 0 linear 1
- * @param {number} opts.fillColor - 光圈填充颜色
- * @param {number} dofFocus -  焦距，调整远近，对焦时才会清晰
- * @param {number} dofAperture -  孔径，类似相机孔径调节
- * @param {number} dofMaxblur -  最大模糊程度
- * @param {boolean} lutEnabled -  是否开启
- * @param {number} lutIntensity - lut强度
- * @param {number} lutType - lut滤镜类型
+ * @param {number} opts.dofFocus -  焦距，调整远近，对焦时才会清晰
+ * @param {number} opts.dofAperture -  孔径，类似相机孔径调节
+ * @param {number} opts.dofMaxblur -  最大模糊程度
+ * @param {boolean} opts.lutEnabled -  是否开启
+ * @param {number} opts.lutIntensity - lut强度
+ * @param {number} opts.lutType - lut滤镜类型
  */
 class Composer {
   constructor(sceneObj, opts) {
@@ -317,44 +315,43 @@ class Composer {
    * @param {number} lutType - lut滤镜类型
    */
   enableLUTPass(lutEnabled, lutIntensity = 1, lutType = 'Lenox 340') {
-    const lutMap = {
-      'Arabica 12': null, // 暮光
-      'Chemical 168': null, // 青松
-      'Clayton 33': null, // 灰度
-      'Django 25': null, // 老街
-      'Faded 47': null, // 褪色
-      'Fusion 88': null, // 庞贝城
-      'Hyla 68': null, // 粉黛
-      'Lenox 340': null, // 碧波
-      'Lucky 64': null, // 白日梦
-      'Paladin 1875': null, // 沙尘暴
-      'Pasadena 21': null, // 西西里
-      'Pitaya 15': null, // 莫奈
-      'Sprocket 231': null, // 江南
-      'Teigen 28': null, // 糖果
-      'Zeke 39': null // 暗房
-    };
-
-    Object.keys(lutMap).forEach(name => {
-      if (/\.CUBE$/i.test(name)) {
-        new LUTCubeLoader().load(`../assets/lut/${name}`, result => {
-          lutMap[name] = result;
-        });
-      } else {
-        new LUT3dlLoader().load(`../assets/lut/${name}`, result => {
-          lutMap[name] = result;
-        });
-      }
-    });
-
     if (lutEnabled && !this.lutPass && this.composer) {
+      const lutMap = {
+        'Arabica 12': null, // 暮光
+        'Chemical 168': null, // 青松
+        'Clayton 33': null, // 灰度
+        'Django 25': null, // 老街
+        'Faded 47': null, // 褪色
+        'Fusion 88': null, // 庞贝城
+        'Hyla 68': null, // 粉黛
+        'Lenox 340': null, // 碧波
+        'Lucky 64': null, // 白日梦
+        'Paladin 1875': null, // 沙尘暴
+        'Pasadena 21': null, // 西西里
+        'Pitaya 15': null, // 莫奈
+        'Sprocket 231': null, // 江南
+        'Teigen 28': null, // 糖果
+        'Zeke 39': null // 暗房
+      };
+
+      Object.keys(lutMap).forEach(name => {
+        if (/\.CUBE$/i.test(name)) {
+          new LUTCubeLoader().load(`url/${name}`, result => {
+            lutMap[name] = result;
+          });
+        } else {
+          new LUT3dlLoader().load(`../assets/lut/${name}`, result => {
+            lutMap[name] = result;
+          });
+        }
+      });
       const lutPass = new LUTPass();
       this.composer.addPass(lutPass);
       lutPass.intensity = lutIntensity;
       lutPass.lut = lutMap[lutType];
     }
-    if (this.smaaPass) {
-      this.smaaPass.enabled = lutEnabled;
+    if (this.lutPass) {
+      this.lutPass.enabled = lutEnabled;
     }
   }
 
@@ -413,18 +410,12 @@ class Composer {
    * @param {boolean} opts.ssrEnabled - 是否开启环境反射
    * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
    * @param {boolean} opts.smaaEnabled -  是否开启smaa抗锯齿
-   * @param {boolean} opts.circleSweepEnabled - 是否开启光圈扩散
-   * @param {number} opts.sweepCenter - 光圈中心
-   * @param {number} opts.sweepInRadius - 光圈内圈半径
-   * @param {number} opts.sweepOutRadius - 光圈外圈半径
-   * @param {number} opts.fillType - 填充类型 pure 0 linear 1
-   * @param {number} opts.fillColor - 光圈填充颜色
-   * @param {number} dofFocus -  焦距，调整远近，对焦时才会清晰
-   * @param {number} dofAperture -  孔径，类似相机孔径调节
-   * @param {number} dofMaxblur -  最大模糊程度
-   * @param {boolean} lutEnabled -  是否开启
-   * @param {number} lutIntensity - lut强度
-   * @param {number} lutType - lut滤镜类型
+   * @param {number} opts.dofFocus -  焦距，调整远近，对焦时才会清晰
+   * @param {number} opts.dofAperture -  孔径，类似相机孔径调节
+   * @param {number} opts.dofMaxblur -  最大模糊程度
+   * @param {boolean} opts.lutEnabled -  是否开启
+   * @param {number} opts.lutIntensity - lut强度
+   * @param {number} opts.lutType - lut滤镜类型
    */
   setPostProcessing(opts) {
     const {
