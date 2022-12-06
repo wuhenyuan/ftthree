@@ -1,4 +1,4 @@
-## 0.3.4 (2022-11-28)
+## 0.3.4 (2022-12-06)
 
 ### ✨ Features | 新功能
 
@@ -49,6 +49,7 @@
 - **components:** 新增动态天空 ([7f412fa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7f412fa))
 - **components:** 新增反射类案例 ([5d3b417](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d3b417))
 - **components:** 新增海洋材质 ([ff7bea5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ff7bea5))
+- **components:** 新增河流材质 ([713d4f7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/713d4f7))
 - **components:** 新增后处理场景切换参数 ([3429170](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3429170))
 - **components:** 新增后处理的泛光 ([e30a13f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e30a13f))
 - **components:** 新增后处理沟边设置 ([3b9d2fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3b9d2fb))
@@ -109,6 +110,7 @@
 - **components): feat(components): feat(components:** 新增模型加载测试页面 ([92b67ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92b67ab))
 - **components): fix(components:** 添加要素图层方法增加回调方法 ([67b405a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67b405a))
 - **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
+- **components:** 灯光数据兼容 ([0b88bb2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b88bb2))
 - **components:** 调整部分案例 ([d6c0124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d6c0124))
 - **components:** 调整部分示例 ([4e1331d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e1331d))
 - **components:** 调整部分文档功能注释 2）所有向量修改为数组传入配置 3）将 marker 类修改为精灵图类 ([091618d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/091618d))

@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>景深模糊</title>
+  <title>lut滤镜</title>
   <style>
     * {
       margin: 0;
@@ -51,13 +51,14 @@
         ssrThickness: 0,
         ssrEnabled: false, // 是否开启环境反射
         gammaEnabled: false,
-        dofEnabled: true, // 开启景深模糊
+        dofEnabled: false, // 开启景深模糊
         dofFocus: 50.0,
         dofAperture: 0.025,
         dofMaxblur: 0.01,
         lutEnabled: true, // lut滤镜是否开启
         lutIntensity: 1, // lut强度
-        lutType: 'Lenox 340', // lut滤镜类型
+        lutType: 'Lenox 340',
+        lutUrl: '../assets/lut' // lut滤镜类型
       }
     });
     window.viewer = viewer;
@@ -99,9 +100,48 @@
       viewer.scene.add(skySphereBox);
     });
 
-    // const lutPass = viewer.composer.lutPass;
-    // const gui = new dat.GUI();
-    // gui.add(lutPass, 'enabled');
+    const lutMap = {
+      'Arabica 12': null, // 暮光
+      'Chemical 168': null, // 青松
+      'Clayton 33': null, // 灰度
+      'Django 25': null, // 老街
+      'Faded 47': null, // 褪色
+      'Fusion 88': null, // 庞贝城
+      'Hyla 68': null, // 粉黛
+      'Lenox 340': null, // 碧波
+      'Lucky 64': null, // 白日梦
+      'Paladin 1875': null, // 沙尘暴
+      'Pasadena 21': null, // 西西里
+      'Pitaya 15': null, // 莫奈
+      'Sprocket 231': null, // 江南
+      'Teigen 28': null, // 糖果
+      'Zeke 39': null // 暗房
+    };
+
+    const params = {
+      enabled: true,
+      lut: 'Lenox 340',
+      intensity: 1,
+    };
+
+
+
+    setTimeout(() => {
+      const lutPass = viewer.composer.lutPass;
+      console.log(lutPass);
+      const gui = new dat.GUI();
+      gui.add(params, 'enabled').onChange((value) => {
+        viewer.composer.setlutEnabled(value);
+      });
+      gui.add(params, 'lut', Object.keys(lutMap)).onChange((value) => {
+        viewer.composer.setLutType(value);
+      });;
+      gui.add(params, 'intensity').min(0).max(3).onChange((value) => {
+        viewer.composer.setLutIntensity(value);
+
+      });
+
+    }, 300);
 
   </script>
 </body>

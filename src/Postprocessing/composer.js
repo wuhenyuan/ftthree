@@ -2,12 +2,12 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-06 11:28:02
+ * @LastEditTime: 2022-12-06 17:42:31
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { PlaneGeometry, Vector2 } from 'three';
+import { PlaneGeometry, Vector2, LoadingManager } from 'three';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
@@ -25,7 +25,6 @@ import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass';
 // import CircleSweepPass from './circleSweepPass';
 import { LUTPass } from 'three/examples/jsm/postprocessing/LUTPass';
 import { LUTCubeLoader } from 'three/examples/jsm/loaders/LUTCubeLoader';
-import { LUT3dlLoader } from 'three/examples/jsm/loaders/LUT3dlLoader';
 import { createBloomPass } from './unrealBloom';
 
 /**
@@ -51,6 +50,7 @@ import { createBloomPass } from './unrealBloom';
  * @param {boolean} opts.lutEnabled -  是否开启
  * @param {number} opts.lutIntensity - lut强度
  * @param {number} opts.lutType - lut滤镜类型
+ * @param {string} lutUrl - lut滤镜素材地址
  */
 class Composer {
   constructor(sceneObj, opts) {
@@ -313,10 +313,11 @@ class Composer {
    * @param {boolean} lutEnabled -  是否开启
    * @param {number} lutIntensity - lut强度
    * @param {number} lutType - lut滤镜类型
+   * @param {string} lutUrl - lut滤镜素材地址
    */
-  enableLUTPass(lutEnabled, lutIntensity = 1, lutType = 'Lenox 340') {
+  enableLUTPass(lutEnabled, lutIntensity = 1, lutType = 'Lenox 340', lutUrl) {
     if (lutEnabled && !this.lutPass && this.composer) {
-      const lutMap = {
+      this.lutMap = {
         'Arabica 12': null, // 暮光
         'Chemical 168': null, // 青松
         'Clayton 33': null, // 灰度
@@ -333,66 +334,54 @@ class Composer {
         'Teigen 28': null, // 糖果
         'Zeke 39': null // 暗房
       };
+      const MANAGER = new LoadingManager();
+      MANAGER.onLoad = () => {
+        this.lutPass = new LUTPass();
+        this.composer.addPass(this.lutPass);
+        this.lutPass.intensity = lutIntensity;
+        this.lutPass.lut = this.lutMap[lutType].texture3D;
 
-      Object.keys(lutMap).forEach(name => {
-        if (/\.CUBE$/i.test(name)) {
-          new LUTCubeLoader().load(`url/${name}`, result => {
-            lutMap[name] = result;
-          });
-        } else {
-          new LUT3dlLoader().load(`../assets/lut/${name}`, result => {
-            lutMap[name] = result;
-          });
+        if (this.lutPass) {
+          this.lutPass.enabled = lutEnabled;
         }
+      };
+      Object.keys(this.lutMap).forEach(name => {
+        new LUTCubeLoader(MANAGER).load(`${lutUrl}/${name}.CUBE`, result => {
+          this.lutMap[name] = result;
+        });
       });
-      const lutPass = new LUTPass();
-      this.composer.addPass(lutPass);
-      lutPass.intensity = lutIntensity;
-      lutPass.lut = lutMap[lutType];
     }
+  }
+
+  /**
+   * @description  是否开启lut滤镜
+   * @param {boolean} lutEnabled -  是否开启
+   */
+  setlutEnabled(lutEnabled) {
     if (this.lutPass) {
       this.lutPass.enabled = lutEnabled;
     }
   }
 
-  // /**
-  //  * @description 是否开启光圈扩散
-  //  * @param {object} opts - 参数
-  //  * @param {boolean} opts.circleSweepEnabled - 是否开启光圈扩散
-  //  * @param {number} opts.sweepCenter - 光圈中心
-  //  * @param {number} opts.sweepInRadius - 光圈内圈半径
-  //  * @param {number} opts.sweepOutRadius - 光圈外圈半径
-  //  * @param {number} opts.fillType - 填充类型 pure 0 linear 1
-  //  * @param opts.enable
-  //  * @param opts.style
-  //  * @param opts.type
-  //  * @param opts.intensity
-  //  * @param {number} opts.fillColor - 光圈填充颜色
-  //  */
-  // enableCircleSWeepPass({
-  //   circleSweepEnabled,
-  //   sweepCenter,
-  //   sweepInRadius,
-  //   sweepOutRadius,
-  //   fillType,
-  //   fillColor
-  // }) {
-  //   if (circleSweepEnabled && !this.circleSweep && this.composer) {
-  //     const pass = new CircleSweepPass(this.sceneObj, {
-  //       sweepCenter,
-  //       sweepInRadius,
-  //       sweepOutRadius,
-  //       fillType,
-  //       fillColor
-  //     });
-  //     this.composer.addPass(pass);
-  //     this.circleSweepPass = pass;
-  //   }
+  /**
+   * @description  设置lut滤镜
+   * @param {number} lutIntensity - lut滤镜强度
+   */
+  setLutIntensity(lutIntensity) {
+    if (this.lutPass) {
+      this.lutPass.intensity = lutIntensity;
+    }
+  }
 
-  //   if (this.circleSweepPass) {
-  //     this.circleSweepPass.enabled = circleSweepEnabled;
-  //   }
-  // }
+  /**
+   * @description 设置lut滤镜类型
+   * @param {string}lutType - lut滤镜类型
+   */
+  setLutType(lutType) {
+    if (this.lutPass) {
+      this.lutPass.lut = this.lutMap[lutType].texture3D;
+    }
+  }
 
   /**
    * @description 设置后处理参数
@@ -416,6 +405,7 @@ class Composer {
    * @param {boolean} opts.lutEnabled -  是否开启
    * @param {number} opts.lutIntensity - lut强度
    * @param {number} opts.lutType - lut滤镜类型
+   * @param {string} lutUrl - lut滤镜素材地址
    */
   setPostProcessing(opts) {
     const {
@@ -438,11 +428,13 @@ class Composer {
       dofMaxblur,
       lutEnabled,
       lutIntensity,
-      lutType
+      lutType,
+      lutUrl
     } = opts;
     this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
     // this.enableFxaaPass(fxaaEnabled);
+    this.enableLUTPass(lutEnabled, lutIntensity, lutType, lutUrl);
     this.enableSaoPass(saoEnabled);
     this.enableSsaoPass(ssaoEnabled);
     this.enableOutlinePass(outlineEnabled);
@@ -460,7 +452,6 @@ class Composer {
     }
     this.enableGammaCorrect(gammaEnabled);
     this.enableSmaaPass(smaaEnabled);
-    this.enableLUTPass(lutEnabled, lutIntensity, lutType);
   }
 }
 

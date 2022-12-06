@@ -11,7 +11,7 @@ title: composer
 **Kind**: global class
 
 - [Composer](#Composer)
-  - [new Composer(sceneObj, opts, dofFocus, dofAperture, dofMaxblur, lutEnabled, lutIntensity, lutType)](#new_Composer_new)
+  - [new Composer(sceneObj, opts, lutUrl)](#new_Composer_new)
   - [.enableComposer(enable)](#Composer+enableComposer)
   - [.enableGammaCorrect(enable)](#Composer+enableGammaCorrect)
   - [.enableSaoPass(enable)](#Composer+enableSaoPass)
@@ -22,12 +22,15 @@ title: composer
   - [.enableSsaoPass(enable)](#Composer+enableSsaoPass)
   - [.enableFocusPass(enable, dofOpts)](#Composer+enableFocusPass)
   - [.enableSmaaPass(enable)](#Composer+enableSmaaPass)
-  - [.enableLUTPass(lutEnabled, lutIntensity, lutType)](#Composer+enableLUTPass)
-  - [.setPostProcessing(opts, dofFocus, dofAperture, dofMaxblur, lutEnabled, lutIntensity, lutType)](#Composer+setPostProcessing)
+  - [.enableLUTPass(lutEnabled, lutIntensity, lutType, lutUrl)](#Composer+enableLUTPass)
+  - [.setlutEnabled(lutEnabled)](#Composer+setlutEnabled)
+  - [.setLutIntensity(lutIntensity)](#Composer+setLutIntensity)
+  - [.setLutType(lutType)](#Composer+setLutType)
+  - [.setPostProcessing(opts, lutUrl)](#Composer+setPostProcessing)
 
 <a name="new_Composer_new"></a>
 
-### new Composer(sceneObj, opts, dofFocus, dofAperture, dofMaxblur, lutEnabled, lutIntensity, lutType)
+### new Composer(sceneObj, opts, lutUrl)
 
 后期处理类
 
@@ -48,18 +51,13 @@ title: composer
 | opts.ssrEnabled         | <code>boolean</code> | 是否开启环境反射               |
 | opts.gammaEnabled       | <code>boolean</code> | 是否开启颜色校正               |
 | opts.smaaEnabled        | <code>boolean</code> | 是否开启 smaa 抗锯齿           |
-| opts.circleSweepEnabled | <code>boolean</code> | 是否开启光圈扩散               |
-| opts.sweepCenter        | <code>number</code>  | 光圈中心                       |
-| opts.sweepInRadius      | <code>number</code>  | 光圈内圈半径                   |
-| opts.sweepOutRadius     | <code>number</code>  | 光圈外圈半径                   |
-| opts.fillType           | <code>number</code>  | 填充类型 pure 0 linear 1       |
-| opts.fillColor          | <code>number</code>  | 光圈填充颜色                   |
-| dofFocus                | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
-| dofAperture             | <code>number</code>  | 孔径，类似相机孔径调节         |
-| dofMaxblur              | <code>number</code>  | 最大模糊程度                   |
-| lutEnabled              | <code>boolean</code> | 是否开启                       |
-| lutIntensity            | <code>number</code>  | lut 强度                       |
-| lutType                 | <code>number</code>  | lut 滤镜类型                   |
+| opts.dofFocus           | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
+| opts.dofAperture        | <code>number</code>  | 孔径，类似相机孔径调节         |
+| opts.dofMaxblur         | <code>number</code>  | 最大模糊程度                   |
+| opts.lutEnabled         | <code>boolean</code> | 是否开启                       |
+| opts.lutIntensity       | <code>number</code>  | lut 强度                       |
+| opts.lutType            | <code>number</code>  | lut 滤镜类型                   |
+| lutUrl                  | <code>string</code>  | lut 滤镜素材地址               |
 
 <a name="Composer+enableComposer"></a>
 
@@ -191,21 +189,58 @@ sao 开关
 
 <a name="Composer+enableLUTPass"></a>
 
-### composer.enableLUTPass(lutEnabled, lutIntensity, lutType)
+### composer.enableLUTPass(lutEnabled, lutIntensity, lutType, lutUrl)
 
 lut 滤镜
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param        | Type                 | Default                | Description  |
-| ------------ | -------------------- | ---------------------- | ------------ |
-| lutEnabled   | <code>boolean</code> |                        | 是否开启     |
-| lutIntensity | <code>number</code>  | <code>1</code>         | lut 强度     |
-| lutType      | <code>number</code>  | <code>Lenox 340</code> | lut 滤镜类型 |
+| Param        | Type                 | Default                | Description      |
+| ------------ | -------------------- | ---------------------- | ---------------- |
+| lutEnabled   | <code>boolean</code> |                        | 是否开启         |
+| lutIntensity | <code>number</code>  | <code>1</code>         | lut 强度         |
+| lutType      | <code>number</code>  | <code>Lenox 340</code> | lut 滤镜类型     |
+| lutUrl       | <code>string</code>  |                        | lut 滤镜素材地址 |
+
+<a name="Composer+setlutEnabled"></a>
+
+### composer.setlutEnabled(lutEnabled)
+
+是否开启 lut 滤镜
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param      | Type                 | Description |
+| ---------- | -------------------- | ----------- |
+| lutEnabled | <code>boolean</code> | 是否开启    |
+
+<a name="Composer+setLutIntensity"></a>
+
+### composer.setLutIntensity(lutIntensity)
+
+设置 lut 滤镜
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param        | Type                | Description  |
+| ------------ | ------------------- | ------------ |
+| lutIntensity | <code>number</code> | lut 滤镜强度 |
+
+<a name="Composer+setLutType"></a>
+
+### composer.setLutType(lutType)
+
+设置 lut 滤镜类型
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param   | Type                | Description  |
+| ------- | ------------------- | ------------ |
+| lutType | <code>string</code> | lut 滤镜类型 |
 
 <a name="Composer+setPostProcessing"></a>
 
-### composer.setPostProcessing(opts, dofFocus, dofAperture, dofMaxblur, lutEnabled, lutIntensity, lutType)
+### composer.setPostProcessing(opts, lutUrl)
 
 设置后处理参数
 
@@ -227,15 +262,10 @@ lut 滤镜
 | opts.ssrEnabled         | <code>boolean</code> | 是否开启环境反射               |
 | opts.gammaEnabled       | <code>boolean</code> | 是否开启颜色校正               |
 | opts.smaaEnabled        | <code>boolean</code> | 是否开启 smaa 抗锯齿           |
-| opts.circleSweepEnabled | <code>boolean</code> | 是否开启光圈扩散               |
-| opts.sweepCenter        | <code>number</code>  | 光圈中心                       |
-| opts.sweepInRadius      | <code>number</code>  | 光圈内圈半径                   |
-| opts.sweepOutRadius     | <code>number</code>  | 光圈外圈半径                   |
-| opts.fillType           | <code>number</code>  | 填充类型 pure 0 linear 1       |
-| opts.fillColor          | <code>number</code>  | 光圈填充颜色                   |
-| dofFocus                | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
-| dofAperture             | <code>number</code>  | 孔径，类似相机孔径调节         |
-| dofMaxblur              | <code>number</code>  | 最大模糊程度                   |
-| lutEnabled              | <code>boolean</code> | 是否开启                       |
-| lutIntensity            | <code>number</code>  | lut 强度                       |
-| lutType                 | <code>number</code>  | lut 滤镜类型                   |
+| opts.dofFocus           | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
+| opts.dofAperture        | <code>number</code>  | 孔径，类似相机孔径调节         |
+| opts.dofMaxblur         | <code>number</code>  | 最大模糊程度                   |
+| opts.lutEnabled         | <code>boolean</code> | 是否开启                       |
+| opts.lutIntensity       | <code>number</code>  | lut 强度                       |
+| opts.lutType            | <code>number</code>  | lut 滤镜类型                   |
+| lutUrl                  | <code>string</code>  | lut 滤镜素材地址               |
