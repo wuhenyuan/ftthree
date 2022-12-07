@@ -55,6 +55,7 @@
         dofFocus: 50.0,
         dofAperture: 0.025,
         dofMaxblur: 0.01,
+        smaaEnabled: true,
         lutEnabled: true, // lut滤镜是否开启
         lutIntensity: 1, // lut强度
         lutType: 'Lenox 340',
@@ -66,7 +67,6 @@
     viewer.camera.near = 1;
     viewer.camera.far = 50000;
 
-    viewer.cameraControl.maxDistance = 500;
 
     viewer.scene.background = new ftthree.Color(0xffffff); // 场景背景
 
@@ -84,17 +84,31 @@
     // 加载测试模型
     const glbLayer = new ftthree.GlbLayer(viewer.renderer);
     glbLayer.addGltfModel(
-      'http://10.0.3.10/ftthree/model/peilou.glb',
+      'http://10.0.3.10/ftthree/model/SM_jianzhu.glb',
       'model',
       null,
       (model, animation) => {
+        model.scale.set(0.1, 0.1, 0.1);
         viewer.scene.add(model);
       }
     );
 
+    const addHdr = () => {
+      viewer.environmentHDR.getEquirectangularMapTexture(
+        viewer.environmentHDR.pmremGenerator,
+        '',
+        envmap => {
+          viewer.scene.environment = envmap;
+          console.log(envmap);
+        },
+        true
+      );
+    };
+    addHdr();
+
     const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
-      1000,
-      'http://10.0.3.10/ftthree/skybox/night.jpg',
+      10000,
+      'http://10.0.3.10/ftthree/skybox/4.jpg',
     ).then(skySphereBox => {
       skySphereBox.name = 'skybox';
       viewer.scene.add(skySphereBox);

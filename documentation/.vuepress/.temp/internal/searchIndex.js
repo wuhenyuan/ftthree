@@ -325,6 +325,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/MapUtils/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "glbLayer",
     "headers": [
       {
@@ -460,13 +467,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/LoadService/__index__%20.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/MapUtils/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1244,159 +1244,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "cubeSkyBox",
-    "headers": [
-      {
-        "level": 2,
-        "title": "CubeSkyBox",
-        "slug": "cubeskybox-1",
-        "link": "#cubeskybox-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new CubeSkyBox(viewer, opts)",
-            "slug": "new-cubeskybox-viewer-opts",
-            "link": "#new-cubeskybox-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.initSkyBox(textures1, textures2, size)",
-            "slug": "cubeskybox-initskybox-textures1-textures2-size",
-            "link": "#cubeskybox-initskybox-textures1-textures2-size",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.loadSkyPics(callback)",
-            "slug": "cubeskybox-loadskypics-callback",
-            "link": "#cubeskybox-loadskypics-callback",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.loadPic(callback, url, index, list)",
-            "slug": "cubeskybox-loadpic-callback-url-index-list",
-            "link": "#cubeskybox-loadpic-callback-url-index-list",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.initSkyMaterials(textures1, textures2) ⇒ Array",
-            "slug": "cubeskybox-initskymaterials-textures1-textures2-⇒-array",
-            "link": "#cubeskybox-initskymaterials-textures1-textures2-⇒-array",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.getShaderMaterial(texture1, texture2) ⇒ object",
-            "slug": "cubeskybox-getshadermaterial-texture1-texture2-⇒-object",
-            "link": "#cubeskybox-getshadermaterial-texture1-texture2-⇒-object",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/WeatherChange/cubeSkyBox.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "dayNightConvert",
-    "headers": [
-      {
-        "level": 2,
-        "title": "DayNightConvert",
-        "slug": "daynightconvert-1",
-        "link": "#daynightconvert-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new DayNightConvert(viewer, opts)",
-            "slug": "new-daynightconvert-viewer-opts",
-            "link": "#new-daynightconvert-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "dayNightConvert.changeDay(isDay, time)",
-            "slug": "daynightconvert-changeday-isday-time",
-            "link": "#daynightconvert-changeday-isday-time",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/WeatherChange/dayNightConvert.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "modelConvert",
-    "headers": [
-      {
-        "level": 2,
-        "title": "title: modelConvert",
-        "slug": "title-modelconvert",
-        "link": "#title-modelconvert",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "ModelConvert",
-        "slug": "modelconvert-1",
-        "link": "#modelconvert-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ModelConvert(viewer, opts)",
-            "slug": "new-modelconvert-viewer-opts",
-            "link": "#new-modelconvert-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "modelConvert.getShaderMaterial(texture1, texture2, repeatX, repeatY, isFlip)",
-            "slug": "modelconvert-getshadermaterial-texture1-texture2-repeatx-repeaty-isflip",
-            "link": "#modelconvert-getshadermaterial-texture1-texture2-repeatx-repeaty-isflip",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "modelConvert.loadPic(callback, url, url2, index, list)",
-            "slug": "modelconvert-loadpic-callback-url-url2-index-list",
-            "link": "#modelconvert-loadpic-callback-url-url2-index-list",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "modelConvert.loadImages(callback)",
-            "slug": "modelconvert-loadimages-callback",
-            "link": "#modelconvert-loadimages-callback",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/WeatherChange/modelConvert.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/WeatherChange/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "全局动画管理器",
     "headers": [
       {
@@ -1825,6 +1672,159 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Viewer/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "cubeSkyBox",
+    "headers": [
+      {
+        "level": 2,
+        "title": "CubeSkyBox",
+        "slug": "cubeskybox-1",
+        "link": "#cubeskybox-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new CubeSkyBox(viewer, opts)",
+            "slug": "new-cubeskybox-viewer-opts",
+            "link": "#new-cubeskybox-viewer-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.initSkyBox(textures1, textures2, size)",
+            "slug": "cubeskybox-initskybox-textures1-textures2-size",
+            "link": "#cubeskybox-initskybox-textures1-textures2-size",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.loadSkyPics(callback)",
+            "slug": "cubeskybox-loadskypics-callback",
+            "link": "#cubeskybox-loadskypics-callback",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.loadPic(callback, url, index, list)",
+            "slug": "cubeskybox-loadpic-callback-url-index-list",
+            "link": "#cubeskybox-loadpic-callback-url-index-list",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.initSkyMaterials(textures1, textures2) ⇒ Array",
+            "slug": "cubeskybox-initskymaterials-textures1-textures2-⇒-array",
+            "link": "#cubeskybox-initskymaterials-textures1-textures2-⇒-array",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.getShaderMaterial(texture1, texture2) ⇒ object",
+            "slug": "cubeskybox-getshadermaterial-texture1-texture2-⇒-object",
+            "link": "#cubeskybox-getshadermaterial-texture1-texture2-⇒-object",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/WeatherChange/cubeSkyBox.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "dayNightConvert",
+    "headers": [
+      {
+        "level": 2,
+        "title": "DayNightConvert",
+        "slug": "daynightconvert-1",
+        "link": "#daynightconvert-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new DayNightConvert(viewer, opts)",
+            "slug": "new-daynightconvert-viewer-opts",
+            "link": "#new-daynightconvert-viewer-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "dayNightConvert.changeDay(isDay, time)",
+            "slug": "daynightconvert-changeday-isday-time",
+            "link": "#daynightconvert-changeday-isday-time",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/WeatherChange/dayNightConvert.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "modelConvert",
+    "headers": [
+      {
+        "level": 2,
+        "title": "title: modelConvert",
+        "slug": "title-modelconvert",
+        "link": "#title-modelconvert",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "ModelConvert",
+        "slug": "modelconvert-1",
+        "link": "#modelconvert-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ModelConvert(viewer, opts)",
+            "slug": "new-modelconvert-viewer-opts",
+            "link": "#new-modelconvert-viewer-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "modelConvert.getShaderMaterial(texture1, texture2, repeatX, repeatY, isFlip)",
+            "slug": "modelconvert-getshadermaterial-texture1-texture2-repeatx-repeaty-isflip",
+            "link": "#modelconvert-getshadermaterial-texture1-texture2-repeatx-repeaty-isflip",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "modelConvert.loadPic(callback, url, url2, index, list)",
+            "slug": "modelconvert-loadpic-callback-url-url2-index-list",
+            "link": "#modelconvert-loadpic-callback-url-url2-index-list",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "modelConvert.loadImages(callback)",
+            "slug": "modelconvert-loadimages-callback",
+            "link": "#modelconvert-loadimages-callback",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/WeatherChange/modelConvert.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/WeatherChange/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
