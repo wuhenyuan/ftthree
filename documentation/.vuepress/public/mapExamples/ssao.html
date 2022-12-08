@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-06-08 10:25:55
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-09 10:07:33
+ * @LastEditTime: 2022-12-08 18:08:06
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\sao.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -56,6 +56,9 @@
         unrealBloomEnabled: false, // 是否开启泛光
         saoEnabled: false,
         ssaoEnabled: true, // 环境光遮蔽
+        ssaoRadius: 12.32,
+        ssaoMinDistance: 0.001,
+        ssaoMaxDistance: 0.3,
         ssrDistance: 0,
         ssrThickness: 0,
         ssrEnabled: false, // 是否开启环境反射
@@ -68,48 +71,66 @@
     viewer.camera.near = 0.1;
     viewer.camera.far = 10000;
 
-    viewer.scene.fog = new ftthree.Fog(0x443333, 4000, 10000);
-    viewer.scene.background = new ftthree.Color(0x443333);
+    viewer.camera.minDistance = 20;
 
     viewer.ambientLight.visible = false; // 隐藏基础灯光
 
     viewer.scene.add(new ftthree.DirectionalLight());
     viewer.scene.add(new ftthree.HemisphereLight());
 
-    const group = new ftthree.Group();
-    viewer.scene.add(group);
+    // 加载测试模型
+    const glbLayer = new ftthree.GlbLayer(viewer.renderer);
+    glbLayer.addGltfModel(
+      'http://10.0.3.10/ftthree/model/SM_jianzhu.glb',
+      'model',
+      null,
+      (model, animation) => {
+        model.scale.set(0.1, 0.1, 0.1);
+        viewer.scene.add(model);
+      }
+    );
 
-    const geometry = new ftthree.BoxGeometry(10, 10, 10);
+    const addHdr = () => {
+      viewer.environmentHDR.getEquirectangularMapTexture(
+        viewer.environmentHDR.pmremGenerator,
+        '',
+        envmap => {
+          viewer.scene.environment = envmap;
+          console.log(envmap);
+        },
+        true
+      );
+    };
+    addHdr();
 
-    for (let i = 0; i < 100; i++) {
-      const material = new ftthree.MeshLambertMaterial({
-        color: Math.random() * 0xffffff
-      });
-
-      const mesh = new ftthree.Mesh(geometry, material);
-      mesh.position.x = Math.random() * 400 - 200;
-      mesh.position.y = Math.random() * 400 - 200;
-      mesh.position.z = Math.random() * 400 - 200;
-      mesh.rotation.x = Math.random();
-      mesh.rotation.y = Math.random();
-      mesh.rotation.z = Math.random();
-
-      mesh.scale.setScalar(Math.random() * 10 + 2);
-      group.add(mesh);
-    }
-
-    ftthree.setSsaoParams(viewer.composer, {
-      kernelRadius: 12.32,
-      minDistance: 0.001,
-      maxDistance: 0.3
+    const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
+      10000,
+      'http://10.0.3.10/ftthree/skybox/4.jpg',
+    ).then(skySphereBox => {
+      skySphereBox.name = 'skybox';
+      viewer.scene.add(skySphereBox);
     });
 
-    const ssaoPass = viewer.composer.ssaoPass;
-    console.log(ssaoPass);
+
     const gui = new dat.GUI();
-    gui.add(ssaoPass, 'kernelRadius').min(0).max(32);
-    gui.add(ssaoPass, 'minDistance').min(0.001).max(0.02);
-    gui.add(ssaoPass, 'maxDistance').min(0.01).max(0.5);
+    const params = {
+      enable: true,
+      ssaoRadius: 12.32,
+      ssaoMinDistance: 0.001,
+      ssaoMaxDistance: 0.3,
+    };
+    gui.add(params, 'enable').onChange((value) => {
+      viewer.composer.setSSAOEnabled(value);
+    });
+    gui.add(params, 'ssaoRadius').min(0).max(32).onChange((value) => {
+      viewer.composer.setSSAORadius(value);
+    });
+    gui.add(params, 'ssaoMinDistance').min(0.001).max(0.02).onChange((value) => {
+      viewer.composer.setSsaoMinDistance(value);
+    });
+    gui.add(params, 'ssaoMaxDistance').min(0.01).max(0.5).onChange((value) => {
+      viewer.composer.setSsaoMaxDistance(value);
+    });
 
   </script>
 </body>

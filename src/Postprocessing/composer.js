@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-06 17:42:31
+ * @LastEditTime: 2022-12-08 18:00:46
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -29,28 +29,29 @@ import { createBloomPass } from './unrealBloom';
 
 /**
  * @description 后期处理类
- * @param {object}sceneObj - 场景对象
  * @param {object} opts -  后处理参数
- * @param {boolean} opts.outlineEnabled -  是否泛光
+ * @param {boolean} opts.ssrEnabled - 是否开启环境反射
+ * @param {number} opts.ssrDistance - 环境反射距离
+ * @param {number} opts.ssrThickness - 环境反射强度
+ * @param {boolean} opts.ssaoEnabled - 全局阴影
+ * @param {number} opts.ssaoRadius - 全局投影半径
+ * @param {number}  opts.ssaoMinDistance - 全局投影最小距离
+ * @param {number} opts.ssaoMaxDistance - 全局投影最大距离
+ * @param {boolean} opts.dofEnabled -  是否开启景深模糊
+ * @param {number} opts.dofFocus -  景深焦距
+ * @param {number} opts.dofAperture -  景深孔径
+ * @param {number} opts.dofMaxblur -  景深最大模糊程度
+ * @param {boolean} opts.unrealBloomEnabled - 是否开启泛光
  * @param {number} opts.bloomRadius -  泛光半径
  * @param {number} opts.bloomStrength -  泛光强度
  * @param {number} opts.bloomThreshold - 泛光线性衰减程度
- * @param {boolean} opts.dofEnabled -  是否开启景深
- * @param {boolean} opts.unrealBloomEnabled - 是否开启泛光
- * @param {boolean}  opts.saoEnabled - 是否开sao
- * @param {boolean} opts.ssaoEnabled - 环境光遮蔽
- * @param {number} opts.ssrDistance - 环境反射距离
- * @param {number} opts.ssrThickness - 环境反射强度
- * @param {boolean} opts.ssrEnabled - 是否开启环境反射
- * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
- * @param {boolean} opts.smaaEnabled - 是否开启smaa抗锯齿
- * @param {number} opts.dofFocus -  焦距，调整远近，对焦时才会清晰
- * @param {number} opts.dofAperture -  孔径，类似相机孔径调节
- * @param {number} opts.dofMaxblur -  最大模糊程度
  * @param {boolean} opts.lutEnabled -  是否开启
  * @param {number} opts.lutIntensity - lut强度
  * @param {number} opts.lutType - lut滤镜类型
- * @param {string} lutUrl - lut滤镜素材地址
+ * @param {string} opts.lutUrl - lut滤镜素材地址
+ * @param {boolean} opts.outlineEnabled -  是否泛光
+ * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
+ * @param {boolean} opts.smaaEnabled -  是否开启smaa抗锯齿
  */
 class Composer {
   constructor(sceneObj, opts) {
@@ -239,25 +240,68 @@ class Composer {
   }
 
   /**
-   * @description 环境光遮蔽是否开启
-   * @param {boolean}enable - 是否开启
+   * @description 全局投影是否开启
+   * @param {boolean} ssaoEnabled - 是否开启
+   * @param {number} ssaoRadius - 全局投影半径
+   * @param {number}  ssaoMinDistance - 全局投影最小距离
+   * @param {number} ssaoMaxDistance - 全局投影最大距离
    */
-  enableSsaoPass(enable) {
-    if (enable && !this.ssaoPass && this.composer) {
+  enableSsaoPass(ssaoEnabled, ssaoRadius = 12.32, ssaoMinDistance = 0.001, ssaoMaxDistance = 0.3) {
+    if (ssaoEnabled && !this.ssaoPass && this.composer) {
       const ssaoPass = new SSAOPass(
         this.scene,
         this.camera,
         this.canvas.clientWidth,
         this.canvas.clientHeight
       );
-      ssaoPass.kernelRadius = 12.32;
-      ssaoPass.maxDistance = 0.3;
-      ssaoPass.minDistance = 0.001;
+      ssaoPass.kernelRadius = ssaoRadius;
+      ssaoPass.maxDistance = ssaoMaxDistance;
+      ssaoPass.minDistance = ssaoMinDistance;
       this.composer.addPass(ssaoPass);
       this.ssaoPass = ssaoPass;
     }
     if (this.ssaoPass) {
-      this.ssaoPass.enabled = enable;
+      this.ssaoPass.enabled = ssaoEnabled;
+    }
+  }
+
+  /**
+   * @Description 设置全局阴影是否开启
+   * @param {boolean} ssaoEnabled - 全局阴影是否开启
+   */
+  setSSAOEnabled(ssaoEnabled) {
+    if (this.ssaoPass) {
+      this.ssaoPass.enabled = ssaoEnabled;
+    }
+  }
+
+  /**
+   * @Description 设置全局投影半径
+   * @param {number} ssaoRadius - 全局阴影半径
+   */
+  setSSAORadius(ssaoRadius) {
+    if (this.ssaoPass) {
+      this.ssaoPass.kernelRadius = ssaoRadius;
+    }
+  }
+
+  /**
+   * @Description 设置全局投影最大距离
+   * @param {*} ssaoMaxDistance - 全局投影最大距离
+   */
+  setSsaoMaxDistance(ssaoMaxDistance) {
+    if (this.ssaoPass) {
+      this.ssaoPass.maxDistance = ssaoMaxDistance;
+    }
+  }
+
+  /**
+   * @Description 设置全局投影最小距离
+   * @param {number} ssaoMinDistance - 全局投影最小距离
+   */
+  setSsaoMinDistance(ssaoMinDistance) {
+    if (this.ssaoPass) {
+      this.ssaoPass.minDistance = ssaoMinDistance;
     }
   }
 
@@ -386,26 +430,28 @@ class Composer {
   /**
    * @description 设置后处理参数
    * @param {object} opts -  后处理参数
-   * @param {boolean} opts.outlineEnabled -  是否泛光
+   * @param {boolean} opts.ssrEnabled - 是否开启环境反射
+   * @param {number} opts.ssrDistance - 环境反射距离
+   * @param {number} opts.ssrThickness - 环境反射强度
+   * @param {boolean} opts.ssaoEnabled - 全局阴影
+   * @param {number} opts.ssaoRadius - 全局投影半径
+   * @param {number}  opts.ssaoMinDistance - 全局投影最小距离
+   * @param {number} opts.ssaoMaxDistance - 全局投影最大距离
+   * @param {boolean} opts.dofEnabled -  是否开启景深模糊
+   * @param {number} opts.dofFocus -  景深焦距
+   * @param {number} opts.dofAperture -  景深孔径
+   * @param {number} opts.dofMaxblur -  景深最大模糊程度
+   * @param {boolean} opts.unrealBloomEnabled - 是否开启泛光
    * @param {number} opts.bloomRadius -  泛光半径
    * @param {number} opts.bloomStrength -  泛光强度
    * @param {number} opts.bloomThreshold - 泛光线性衰减程度
-   * @param {boolean} opts.dofEnabled -  是否开启景深
-   * @param {boolean} opts.unrealBloomEnabled - 是否开启泛光
-   * @param {boolean}  opts.saoEnabled - 是否开sao
-   * @param {boolean} opts.ssaoEnabled - 环境光遮蔽
-   * @param {number} opts.ssrDistance - 环境反射距离
-   * @param {number} opts.ssrThickness - 环境反射强度
-   * @param {boolean} opts.ssrEnabled - 是否开启环境反射
-   * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
-   * @param {boolean} opts.smaaEnabled -  是否开启smaa抗锯齿
-   * @param {number} opts.dofFocus -  焦距，调整远近，对焦时才会清晰
-   * @param {number} opts.dofAperture -  孔径，类似相机孔径调节
-   * @param {number} opts.dofMaxblur -  最大模糊程度
    * @param {boolean} opts.lutEnabled -  是否开启
    * @param {number} opts.lutIntensity - lut强度
    * @param {number} opts.lutType - lut滤镜类型
-   * @param {string} lutUrl - lut滤镜素材地址
+   * @param {string} opts.lutUrl - lut滤镜素材地址
+   * @param {boolean} opts.outlineEnabled -  是否泛光
+   * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
+   * @param {boolean} opts.smaaEnabled -  是否开启smaa抗锯齿
    */
   setPostProcessing(opts) {
     const {
@@ -414,11 +460,13 @@ class Composer {
       bloomStrength, // 泛光强度
       dofEnabled, // 景深
       unrealBloomEnabled, // 是否开启泛光
-      saoEnabled,
       ssaoEnabled, // 环境光遮蔽
+      ssaoRadius,
+      ssaoMinDistance,
+      ssaoMaxDistance,
+      ssrEnabled, // 是否开启环境反射
       ssrDistance,
       ssrThickness,
-      ssrEnabled, // 是否开启环境反射
       gammaEnabled,
       enabled,
       smaaEnabled,
@@ -435,8 +483,8 @@ class Composer {
     this.enableComposer(this.composerEnabled);
     // this.enableFxaaPass(fxaaEnabled);
     this.enableLUTPass(lutEnabled, lutIntensity, lutType, lutUrl);
-    this.enableSaoPass(saoEnabled);
-    this.enableSsaoPass(ssaoEnabled);
+    // this.enableSaoPass(saoEnabled);
+    this.enableSsaoPass(ssaoEnabled, ssaoRadius, ssaoMinDistance, ssaoMaxDistance);
     this.enableOutlinePass(outlineEnabled);
     this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold });
     this.enableSsrPass(ssrEnabled);

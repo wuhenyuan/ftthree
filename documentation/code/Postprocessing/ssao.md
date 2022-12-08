@@ -1,16 +1,65 @@
-## setSsaoParams(composer, root0)
+### composer.enableSsaoPass(ssaoEnabled, ssaoRadius, ssaoMinDistance, ssaoMaxDistance)
 
-设置环境光遮蔽参数
+全局投影是否开启
 
-**Kind**: global function
+**Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param              | Type                  | Description |
-| ------------------ | --------------------- | ----------- |
-| composer           | <code>Composer</code> | 后处理类    |
-| root0              | <code>object</code>   | 参数        |
-| root0.kernelRadius | <code>number</code>   | 半径        |
-| root0.maxDistance  | <code>number</code>   | 最大距离    |
-| root0.minDistance  | <code>number</code>   | 最小距离    |
+| Param           | Type                 | Default            | Description      |
+| --------------- | -------------------- | ------------------ | ---------------- |
+| ssaoEnabled     | <code>boolean</code> |                    | 是否开启         |
+| ssaoRadius      | <code>number</code>  | <code>12.32</code> | 全局投影半径     |
+| ssaoMinDistance | <code>number</code>  | <code>0.001</code> | 全局投影最小距离 |
+| ssaoMaxDistance | <code>number</code>  | <code>0.3</code>   | 全局投影最大距离 |
+
+<a name="Composer+setSSAOEnabled"></a>
+
+### composer.setSSAOEnabled(ssaoEnabled)
+
+设置全局阴影是否开启
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param       | Type            | Description      |
+| ----------- | --------------- | ---------------- |
+| ssaoEnabled | <code>\*</code> | 全局阴影是否开启 |
+
+<a name="Composer+setSSAORadius"></a>
+
+### composer.setSSAORadius(ssaoRadius)
+
+设置全局投影半径
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param      | Type                | Description  |
+| ---------- | ------------------- | ------------ |
+| ssaoRadius | <code>number</code> | 全局阴影半径 |
+
+<a name="Composer+setSsaoMaxDistance"></a>
+
+### composer.setSsaoMaxDistance(ssaoMaxDistance)
+
+设置全局投影最大距离
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param           | Type            | Description      |
+| --------------- | --------------- | ---------------- |
+| ssaoMaxDistance | <code>\*</code> | 全局投影最大距离 |
+
+<a name="Composer+setSsaoMinDistance"></a>
+
+### composer.setSsaoMinDistance(ssaoMinDistance)
+
+设置全局投影最小距离
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param           | Type                | Description      |
+| --------------- | ------------------- | ---------------- |
+| ssaoMinDistance | <code>number</code> | 全局投影最小距离 |
+
+<a name="Composer+enableFocusPass"></a>
 
 ## **运行示例**
 
@@ -78,6 +127,9 @@
           unrealBloomEnabled: false, // 是否开启泛光
           saoEnabled: false,
           ssaoEnabled: true, // 环境光遮蔽
+          ssaoRadius: 12.32,
+          ssaoMinDistance: 0.001,
+          ssaoMaxDistance: 0.3,
           ssrDistance: 0,
           ssrThickness: 0,
           ssrEnabled: false, // 是否开启环境反射
@@ -90,48 +142,77 @@
       viewer.camera.near = 0.1;
       viewer.camera.far = 10000;
 
-      viewer.scene.fog = new ftthree.Fog(0x443333, 4000, 10000);
-      viewer.scene.background = new ftthree.Color(0x443333);
+      viewer.camera.minDistance = 20;
 
       viewer.ambientLight.visible = false; // 隐藏基础灯光
 
       viewer.scene.add(new ftthree.DirectionalLight());
       viewer.scene.add(new ftthree.HemisphereLight());
 
-      const group = new ftthree.Group();
-      viewer.scene.add(group);
+      // 加载测试模型
+      const glbLayer = new ftthree.GlbLayer(viewer.renderer);
+      glbLayer.addGltfModel(
+        'http://10.0.3.10/ftthree/model/SM_jianzhu.glb',
+        'model',
+        null,
+        (model, animation) => {
+          model.scale.set(0.1, 0.1, 0.1);
+          viewer.scene.add(model);
+        }
+      );
 
-      const geometry = new ftthree.BoxGeometry(10, 10, 10);
+      const addHdr = () => {
+        viewer.environmentHDR.getEquirectangularMapTexture(
+          viewer.environmentHDR.pmremGenerator,
+          '',
+          envmap => {
+            viewer.scene.environment = envmap;
+            console.log(envmap);
+          },
+          true
+        );
+      };
+      addHdr();
 
-      for (let i = 0; i < 100; i++) {
-        const material = new ftthree.MeshLambertMaterial({
-          color: Math.random() * 0xffffff
-        });
-
-        const mesh = new ftthree.Mesh(geometry, material);
-        mesh.position.x = Math.random() * 400 - 200;
-        mesh.position.y = Math.random() * 400 - 200;
-        mesh.position.z = Math.random() * 400 - 200;
-        mesh.rotation.x = Math.random();
-        mesh.rotation.y = Math.random();
-        mesh.rotation.z = Math.random();
-
-        mesh.scale.setScalar(Math.random() * 10 + 2);
-        group.add(mesh);
-      }
-
-      ftthree.setSsaoParams(viewer.composer, {
-        kernelRadius: 12.32,
-        minDistance: 0.001,
-        maxDistance: 0.3
+      const skySphereBox = ftthree.SkyUtils.createSphereSkyBox(
+        10000,
+        'http://10.0.3.10/ftthree/skybox/4.jpg'
+      ).then(skySphereBox => {
+        skySphereBox.name = 'skybox';
+        viewer.scene.add(skySphereBox);
       });
 
-      const ssaoPass = viewer.composer.ssaoPass;
-      console.log(ssaoPass);
       const gui = new dat.GUI();
-      gui.add(ssaoPass, 'kernelRadius').min(0).max(32);
-      gui.add(ssaoPass, 'minDistance').min(0.001).max(0.02);
-      gui.add(ssaoPass, 'maxDistance').min(0.01).max(0.5);
+      const params = {
+        enable: true,
+        ssaoRadius: 12.32,
+        ssaoMinDistance: 0.001,
+        ssaoMaxDistance: 0.3
+      };
+      gui.add(params, 'enable').onChange(value => {
+        viewer.composer.setSSAOEnabled(value);
+      });
+      gui
+        .add(params, 'ssaoRadius')
+        .min(0)
+        .max(32)
+        .onChange(value => {
+          viewer.composer.setSSAORadius(value);
+        });
+      gui
+        .add(params, 'ssaoMinDistance')
+        .min(0.001)
+        .max(0.02)
+        .onChange(value => {
+          viewer.composer.setSsaoMinDistance(value);
+        });
+      gui
+        .add(params, 'ssaoMaxDistance')
+        .min(0.01)
+        .max(0.5)
+        .onChange(value => {
+          viewer.composer.setSsaoMaxDistance(value);
+        });
     </script>
   </body>
 </html>

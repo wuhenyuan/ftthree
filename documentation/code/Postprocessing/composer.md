@@ -11,7 +11,7 @@ title: composer
 **Kind**: global class
 
 - [Composer](#Composer)
-  - [new Composer(sceneObj, opts, lutUrl)](#new_Composer_new)
+  - [new Composer(opts, lutUrl)](#new_Composer_new)
   - [.enableComposer(enable)](#Composer+enableComposer)
   - [.enableGammaCorrect(enable)](#Composer+enableGammaCorrect)
   - [.enableSaoPass(enable)](#Composer+enableSaoPass)
@@ -19,7 +19,11 @@ title: composer
   - [.enableSsrPass(enable)](#Composer+enableSsrPass)
   - [.enableUnrealBloomPass(param)](#Composer+enableUnrealBloomPass)
   - [.enableFxaaPass(enable)](#Composer+enableFxaaPass)
-  - [.enableSsaoPass(enable)](#Composer+enableSsaoPass)
+  - [.enableSsaoPass(ssaoEnabled, ssaoRadius, ssaoMinDistance, ssaoMaxDistance)](#Composer+enableSsaoPass)
+  - [.setSSAOEnabled(ssaoEnabled)](#Composer+setSSAOEnabled)
+  - [.setSSAORadius(ssaoRadius)](#Composer+setSSAORadius)
+  - [.setSsaoMaxDistance(ssaoMaxDistance)](#Composer+setSsaoMaxDistance)
+  - [.setSsaoMinDistance(ssaoMinDistance)](#Composer+setSsaoMinDistance)
   - [.enableFocusPass(enable, dofOpts)](#Composer+enableFocusPass)
   - [.enableSmaaPass(enable)](#Composer+enableSmaaPass)
   - [.enableLUTPass(lutEnabled, lutIntensity, lutType, lutUrl)](#Composer+enableLUTPass)
@@ -30,34 +34,35 @@ title: composer
 
 <a name="new_Composer_new"></a>
 
-### new Composer(sceneObj, opts, lutUrl)
+### new Composer(opts, lutUrl)
 
 后期处理类
 
-| Param                   | Type                 | Description                    |
-| ----------------------- | -------------------- | ------------------------------ |
-| sceneObj                | <code>object</code>  | 场景对象                       |
-| opts                    | <code>object</code>  | 后处理参数                     |
-| opts.outlineEnabled     | <code>boolean</code> | 是否泛光                       |
-| opts.bloomRadius        | <code>number</code>  | 泛光半径                       |
-| opts.bloomStrength      | <code>number</code>  | 泛光强度                       |
-| opts.bloomThreshold     | <code>number</code>  | 泛光线性衰减程度               |
-| opts.dofEnabled         | <code>boolean</code> | 是否开启景深                   |
-| opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光                   |
-| opts.saoEnabled         | <code>boolean</code> | 是否开 sao                     |
-| opts.ssaoEnabled        | <code>boolean</code> | 环境光遮蔽                     |
-| opts.ssrDistance        | <code>number</code>  | 环境反射距离                   |
-| opts.ssrThickness       | <code>number</code>  | 环境反射强度                   |
-| opts.ssrEnabled         | <code>boolean</code> | 是否开启环境反射               |
-| opts.gammaEnabled       | <code>boolean</code> | 是否开启颜色校正               |
-| opts.smaaEnabled        | <code>boolean</code> | 是否开启 smaa 抗锯齿           |
-| opts.dofFocus           | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
-| opts.dofAperture        | <code>number</code>  | 孔径，类似相机孔径调节         |
-| opts.dofMaxblur         | <code>number</code>  | 最大模糊程度                   |
-| opts.lutEnabled         | <code>boolean</code> | 是否开启                       |
-| opts.lutIntensity       | <code>number</code>  | lut 强度                       |
-| opts.lutType            | <code>number</code>  | lut 滤镜类型                   |
-| lutUrl                  | <code>string</code>  | lut 滤镜素材地址               |
+| Param                   | Type                 | Description          |
+| ----------------------- | -------------------- | -------------------- |
+| opts                    | <code>object</code>  | 后处理参数           |
+| opts.ssrEnabled         | <code>boolean</code> | 是否开启环境反射     |
+| opts.ssrDistance        | <code>number</code>  | 环境反射距离         |
+| opts.ssrThickness       | <code>number</code>  | 环境反射强度         |
+| opts.ssaoEnabled        | <code>boolean</code> | 全局阴影             |
+| opts.ssaoRadius         | <code>number</code>  | 全局投影半径         |
+| opts.ssaoMinDistance    | <code>number</code>  | 全局投影最小距离     |
+| opts.ssaoMaxDistance    | <code>number</code>  | 全局投影最大距离     |
+| opts.dofEnabled         | <code>boolean</code> | 是否开启景深模糊     |
+| opts.dofFocus           | <code>number</code>  | 景深焦距             |
+| opts.dofAperture        | <code>number</code>  | 景深孔径             |
+| opts.dofMaxblur         | <code>number</code>  | 景深最大模糊程度     |
+| opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光         |
+| opts.bloomRadius        | <code>number</code>  | 泛光半径             |
+| opts.bloomStrength      | <code>number</code>  | 泛光强度             |
+| opts.bloomThreshold     | <code>number</code>  | 泛光线性衰减程度     |
+| opts.lutEnabled         | <code>boolean</code> | 是否开启             |
+| opts.lutIntensity       | <code>number</code>  | lut 强度             |
+| opts.lutType            | <code>number</code>  | lut 滤镜类型         |
+| lutUrl                  | <code>string</code>  | lut 滤镜素材地址     |
+| opts.outlineEnabled     | <code>boolean</code> | 是否泛光             |
+| opts.gammaEnabled       | <code>boolean</code> | 是否开启颜色校正     |
+| opts.smaaEnabled        | <code>boolean</code> | 是否开启 smaa 抗锯齿 |
 
 <a name="Composer+enableComposer"></a>
 
@@ -149,15 +154,66 @@ sao 开关
 
 <a name="Composer+enableSsaoPass"></a>
 
-### composer.enableSsaoPass(enable)
+### composer.enableSsaoPass(ssaoEnabled, ssaoRadius, ssaoMinDistance, ssaoMaxDistance)
 
-环境光遮蔽是否开启
+全局投影是否开启
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param  | Type                 | Description |
-| ------ | -------------------- | ----------- |
-| enable | <code>boolean</code> | 是否开启    |
+| Param           | Type                 | Default            | Description      |
+| --------------- | -------------------- | ------------------ | ---------------- |
+| ssaoEnabled     | <code>boolean</code> |                    | 是否开启         |
+| ssaoRadius      | <code>number</code>  | <code>12.32</code> | 全局投影半径     |
+| ssaoMinDistance | <code>number</code>  | <code>0.001</code> | 全局投影最小距离 |
+| ssaoMaxDistance | <code>number</code>  | <code>0.3</code>   | 全局投影最大距离 |
+
+<a name="Composer+setSSAOEnabled"></a>
+
+### composer.setSSAOEnabled(ssaoEnabled)
+
+设置全局阴影是否开启
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param       | Type            | Description      |
+| ----------- | --------------- | ---------------- |
+| ssaoEnabled | <code>\*</code> | 全局阴影是否开启 |
+
+<a name="Composer+setSSAORadius"></a>
+
+### composer.setSSAORadius(ssaoRadius)
+
+设置全局投影半径
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param      | Type                | Description  |
+| ---------- | ------------------- | ------------ |
+| ssaoRadius | <code>number</code> | 全局阴影半径 |
+
+<a name="Composer+setSsaoMaxDistance"></a>
+
+### composer.setSsaoMaxDistance(ssaoMaxDistance)
+
+设置全局投影最大距离
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param           | Type            | Description      |
+| --------------- | --------------- | ---------------- |
+| ssaoMaxDistance | <code>\*</code> | 全局投影最大距离 |
+
+<a name="Composer+setSsaoMinDistance"></a>
+
+### composer.setSsaoMinDistance(ssaoMinDistance)
+
+设置全局投影最小距离
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param           | Type                | Description      |
+| --------------- | ------------------- | ---------------- |
+| ssaoMinDistance | <code>number</code> | 全局投影最小距离 |
 
 <a name="Composer+enableFocusPass"></a>
 
@@ -246,26 +302,28 @@ lut 滤镜
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param                   | Type                 | Description                    |
-| ----------------------- | -------------------- | ------------------------------ |
-| opts                    | <code>object</code>  | 后处理参数                     |
-| opts.outlineEnabled     | <code>boolean</code> | 是否泛光                       |
-| opts.bloomRadius        | <code>number</code>  | 泛光半径                       |
-| opts.bloomStrength      | <code>number</code>  | 泛光强度                       |
-| opts.bloomThreshold     | <code>number</code>  | 泛光线性衰减程度               |
-| opts.dofEnabled         | <code>boolean</code> | 是否开启景深                   |
-| opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光                   |
-| opts.saoEnabled         | <code>boolean</code> | 是否开 sao                     |
-| opts.ssaoEnabled        | <code>boolean</code> | 环境光遮蔽                     |
-| opts.ssrDistance        | <code>number</code>  | 环境反射距离                   |
-| opts.ssrThickness       | <code>number</code>  | 环境反射强度                   |
-| opts.ssrEnabled         | <code>boolean</code> | 是否开启环境反射               |
-| opts.gammaEnabled       | <code>boolean</code> | 是否开启颜色校正               |
-| opts.smaaEnabled        | <code>boolean</code> | 是否开启 smaa 抗锯齿           |
-| opts.dofFocus           | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
-| opts.dofAperture        | <code>number</code>  | 孔径，类似相机孔径调节         |
-| opts.dofMaxblur         | <code>number</code>  | 最大模糊程度                   |
-| opts.lutEnabled         | <code>boolean</code> | 是否开启                       |
-| opts.lutIntensity       | <code>number</code>  | lut 强度                       |
-| opts.lutType            | <code>number</code>  | lut 滤镜类型                   |
-| lutUrl                  | <code>string</code>  | lut 滤镜素材地址               |
+| Param                   | Type                 | Description          |
+| ----------------------- | -------------------- | -------------------- |
+| opts                    | <code>object</code>  | 后处理参数           |
+| opts.ssrEnabled         | <code>boolean</code> | 是否开启环境反射     |
+| opts.ssrDistance        | <code>number</code>  | 环境反射距离         |
+| opts.ssrThickness       | <code>number</code>  | 环境反射强度         |
+| opts.ssaoEnabled        | <code>boolean</code> | 全局阴影             |
+| opts.ssaoRadius         | <code>number</code>  | 全局投影半径         |
+| opts.ssaoMinDistance    | <code>number</code>  | 全局投影最小距离     |
+| opts.ssaoMaxDistance    | <code>number</code>  | 全局投影最大距离     |
+| opts.dofEnabled         | <code>boolean</code> | 是否开启景深模糊     |
+| opts.dofFocus           | <code>number</code>  | 景深焦距             |
+| opts.dofAperture        | <code>number</code>  | 景深孔径             |
+| opts.dofMaxblur         | <code>number</code>  | 景深最大模糊程度     |
+| opts.unrealBloomEnabled | <code>boolean</code> | 是否开启泛光         |
+| opts.bloomRadius        | <code>number</code>  | 泛光半径             |
+| opts.bloomStrength      | <code>number</code>  | 泛光强度             |
+| opts.bloomThreshold     | <code>number</code>  | 泛光线性衰减程度     |
+| opts.lutEnabled         | <code>boolean</code> | 是否开启             |
+| opts.lutIntensity       | <code>number</code>  | lut 强度             |
+| opts.lutType            | <code>number</code>  | lut 滤镜类型         |
+| lutUrl                  | <code>string</code>  | lut 滤镜素材地址     |
+| opts.outlineEnabled     | <code>boolean</code> | 是否泛光             |
+| opts.gammaEnabled       | <code>boolean</code> | 是否开启颜色校正     |
+| opts.smaaEnabled        | <code>boolean</code> | 是否开启 smaa 抗锯齿 |
