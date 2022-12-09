@@ -1,16 +1,65 @@
-### composer.enableFocusPass(enable, dofOpts)
+<a name="Composer+enableFocusPass"></a>
 
-是否开启景深模糊，突出中心主要目标的视觉效果，目标中心清晰，周边模糊。
+### composer.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur)
+
+是否开启景深模糊
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param            | Type                 | Description                    |
-| ---------------- | -------------------- | ------------------------------ |
-| enable           | <code>boolean</code> | 是否开启                       |
-| dofOpts          | <code>object</code>  | 景深后处理参数配置             |
-| dofOpts.focus    | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
-| dofOpts.aperture | <code>number</code>  | 孔径，类似相机孔径调节         |
-| dofOpts.maxblur  | <code>number</code>  | 最大模糊程度                   |
+| Param       | Type                 | Description      |
+| ----------- | -------------------- | ---------------- |
+| dofEnabled  | <code>boolean</code> | 景深开关         |
+| dofFocus    | <code>number</code>  | 景深焦距         |
+| dofAperture | <code>number</code>  | 景深孔径         |
+| dofMaxblur  | <code>number</code>  | 景深最大模糊程度 |
+
+<a name="Composer+setFocusEnabled"></a>
+
+### composer.setFocusEnabled(dofEnabled)
+
+设置是否开启景深
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param      | Type                 | Description |
+| ---------- | -------------------- | ----------- |
+| dofEnabled | <code>boolean</code> | 景深开关    |
+
+<a name="Composer+setDofFocus"></a>
+
+### composer.setDofFocus(dofFocus)
+
+设置景深孔径
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param    | Type                | Description |
+| -------- | ------------------- | ----------- |
+| dofFocus | <code>number</code> | 景深孔径    |
+
+<a name="Composer+setDofAperture"></a>
+
+### composer.setDofAperture(dofAperture)
+
+设置景深焦距
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param       | Type                | Description |
+| ----------- | ------------------- | ----------- |
+| dofAperture | <code>number</code> | 景深焦距    |
+
+<a name="Composer+setDofMaxblur"></a>
+
+### composer.setDofMaxblur(dofMaxblur)
+
+设置景深最大模糊程度
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param      | Type                | Description      |
+| ---------- | ------------------- | ---------------- |
+| dofMaxblur | <code>number</code> | 景深最大模糊程度 |
 
 ## **运行示例**
 

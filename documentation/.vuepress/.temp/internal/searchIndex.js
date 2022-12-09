@@ -79,6 +79,28 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "0.3.4 (2022-08-26)",
+    "headers": [
+      {
+        "level": 3,
+        "title": "✨ Features | 新功能",
+        "slug": "✨-features-新功能",
+        "link": "#✨-features-新功能",
+        "children": []
+      },
+      {
+        "level": 3,
+        "title": "🐛 Bug Fixes | Bug 修复",
+        "slug": "🐛-bug-fixes-bug-修复",
+        "link": "#🐛-bug-fixes-bug-修复",
+        "children": []
+      }
+    ],
+    "path": "/update/",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "babel.config",
     "headers": [],
     "path": "/newCode/babel.config.html",
@@ -104,28 +126,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/newCode/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "0.3.4 (2022-08-26)",
-    "headers": [
-      {
-        "level": 3,
-        "title": "✨ Features | 新功能",
-        "slug": "✨-features-新功能",
-        "link": "#✨-features-新功能",
-        "children": []
-      },
-      {
-        "level": 3,
-        "title": "🐛 Bug Fixes | Bug 修复",
-        "slug": "🐛-bug-fixes-bug-修复",
-        "link": "#🐛-bug-fixes-bug-修复",
-        "children": []
-      }
-    ],
-    "path": "/update/",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -500,20 +500,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "popup",
-    "headers": [],
-    "path": "/code/Popup/popup.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Popup/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "bloom",
     "headers": [
       {
@@ -553,9 +539,9 @@ export const searchIndex = [
         "children": [
           {
             "level": 3,
-            "title": "new Composer(opts, lutUrl)",
-            "slug": "new-composer-opts-luturl",
-            "link": "#new-composer-opts-luturl",
+            "title": "new Composer(opts)",
+            "slug": "new-composer-opts",
+            "link": "#new-composer-opts",
             "children": []
           },
           {
@@ -595,16 +581,37 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "composer.enableUnrealBloomPass(param)",
-            "slug": "composer-enableunrealbloompass-param",
-            "link": "#composer-enableunrealbloompass-param",
+            "title": "composer.enableUnrealBloomPass(unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold)",
+            "slug": "composer-enableunrealbloompass-unrealbloomenabled-bloomradius-bloomstrength-bloomthreshold",
+            "link": "#composer-enableunrealbloompass-unrealbloomenabled-bloomradius-bloomstrength-bloomthreshold",
             "children": []
           },
           {
             "level": 3,
-            "title": "composer.enableFxaaPass(enable)",
-            "slug": "composer-enablefxaapass-enable",
-            "link": "#composer-enablefxaapass-enable",
+            "title": "composer.setBloomPassEnabled(unrealBloomEnabled)",
+            "slug": "composer-setbloompassenabled-unrealbloomenabled",
+            "link": "#composer-setbloompassenabled-unrealbloomenabled",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setBloomPassRadius(bloomRadius)",
+            "slug": "composer-setbloompassradius-bloomradius",
+            "link": "#composer-setbloompassradius-bloomradius",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setBloomPassThreshold(bloomThreshold)",
+            "slug": "composer-setbloompassthreshold-bloomthreshold",
+            "link": "#composer-setbloompassthreshold-bloomthreshold",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setBloomPassStrength(bloomStrength)",
+            "slug": "composer-setbloompassstrength-bloomstrength",
+            "link": "#composer-setbloompassstrength-bloomstrength",
             "children": []
           },
           {
@@ -644,9 +651,37 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "composer.enableFocusPass(enable, dofOpts)",
-            "slug": "composer-enablefocuspass-enable-dofopts",
-            "link": "#composer-enablefocuspass-enable-dofopts",
+            "title": "composer.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur)",
+            "slug": "composer-enablefocuspass-dofenabled-doffocus-dofaperture-dofmaxblur",
+            "link": "#composer-enablefocuspass-dofenabled-doffocus-dofaperture-dofmaxblur",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setFocusEnabled(dofEnabled)",
+            "slug": "composer-setfocusenabled-dofenabled",
+            "link": "#composer-setfocusenabled-dofenabled",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setDofFocus(dofFocus)",
+            "slug": "composer-setdoffocus-doffocus",
+            "link": "#composer-setdoffocus-doffocus",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setDofAperture(dofAperture)",
+            "slug": "composer-setdofaperture-dofaperture",
+            "link": "#composer-setdofaperture-dofaperture",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setDofMaxblur(dofMaxblur)",
+            "slug": "composer-setdofmaxblur-dofmaxblur",
+            "link": "#composer-setdofmaxblur-dofmaxblur",
             "children": []
           },
           {
@@ -686,9 +721,9 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "composer.setPostProcessing(opts, lutUrl)",
-            "slug": "composer-setpostprocessing-opts-luturl",
-            "link": "#composer-setpostprocessing-opts-luturl",
+            "title": "composer.setPostProcessing(opts)",
+            "slug": "composer-setpostprocessing-opts",
+            "link": "#composer-setpostprocessing-opts",
             "children": []
           }
         ]
@@ -703,9 +738,37 @@ export const searchIndex = [
     "headers": [
       {
         "level": 3,
-        "title": "composer.enableFocusPass(enable, dofOpts)",
-        "slug": "composer-enablefocuspass-enable-dofopts",
-        "link": "#composer-enablefocuspass-enable-dofopts",
+        "title": "composer.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur)",
+        "slug": "composer-enablefocuspass-dofenabled-doffocus-dofaperture-dofmaxblur",
+        "link": "#composer-enablefocuspass-dofenabled-doffocus-dofaperture-dofmaxblur",
+        "children": []
+      },
+      {
+        "level": 3,
+        "title": "composer.setFocusEnabled(dofEnabled)",
+        "slug": "composer-setfocusenabled-dofenabled",
+        "link": "#composer-setfocusenabled-dofenabled",
+        "children": []
+      },
+      {
+        "level": 3,
+        "title": "composer.setDofFocus(dofFocus)",
+        "slug": "composer-setdoffocus-doffocus",
+        "link": "#composer-setdoffocus-doffocus",
+        "children": []
+      },
+      {
+        "level": 3,
+        "title": "composer.setDofAperture(dofAperture)",
+        "slug": "composer-setdofaperture-dofaperture",
+        "link": "#composer-setdofaperture-dofaperture",
+        "children": []
+      },
+      {
+        "level": 3,
+        "title": "composer.setDofMaxblur(dofMaxblur)",
+        "slug": "composer-setdofmaxblur-dofmaxblur",
+        "link": "#composer-setdofmaxblur-dofmaxblur",
         "children": []
       },
       {
@@ -716,7 +779,7 @@ export const searchIndex = [
         "children": []
       }
     ],
-    "path": "/code/Postprocessing/focusShader.html",
+    "path": "/code/Postprocessing/dof.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -916,35 +979,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "sao",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Functions",
-        "slug": "functions",
-        "link": "#functions",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "setSaoParams(composer, root0)",
-        "slug": "setsaoparams-composer-root0",
-        "link": "#setsaoparams-composer-root0",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Postprocessing/sao.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "",
     "headers": [
       {
@@ -1041,6 +1075,20 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Postprocessing/unrealBloom.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "popup",
+    "headers": [],
+    "path": "/code/Popup/popup.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Popup/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -2315,9 +2363,9 @@ export const searchIndex = [
         "children": [
           {
             "level": 3,
-            "title": "new Composer(opts, lutUrl)",
-            "slug": "new-composer-opts-luturl",
-            "link": "#new-composer-opts-luturl",
+            "title": "new Composer(opts)",
+            "slug": "new-composer-opts",
+            "link": "#new-composer-opts",
             "children": []
           },
           {
@@ -2357,16 +2405,37 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "composer.enableUnrealBloomPass(param)",
-            "slug": "composer-enableunrealbloompass-param",
-            "link": "#composer-enableunrealbloompass-param",
+            "title": "composer.enableUnrealBloomPass(unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold)",
+            "slug": "composer-enableunrealbloompass-unrealbloomenabled-bloomradius-bloomstrength-bloomthreshold",
+            "link": "#composer-enableunrealbloompass-unrealbloomenabled-bloomradius-bloomstrength-bloomthreshold",
             "children": []
           },
           {
             "level": 3,
-            "title": "composer.enableFxaaPass(enable)",
-            "slug": "composer-enablefxaapass-enable",
-            "link": "#composer-enablefxaapass-enable",
+            "title": "composer.setBloomPassEnabled(unrealBloomEnabled)",
+            "slug": "composer-setbloompassenabled-unrealbloomenabled",
+            "link": "#composer-setbloompassenabled-unrealbloomenabled",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setBloomPassRadius(bloomRadius)",
+            "slug": "composer-setbloompassradius-bloomradius",
+            "link": "#composer-setbloompassradius-bloomradius",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setBloomPassThreshold(bloomThreshold)",
+            "slug": "composer-setbloompassthreshold-bloomthreshold",
+            "link": "#composer-setbloompassthreshold-bloomthreshold",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setBloomPassStrength(bloomStrength)",
+            "slug": "composer-setbloompassstrength-bloomstrength",
+            "link": "#composer-setbloompassstrength-bloomstrength",
             "children": []
           },
           {
@@ -2406,9 +2475,37 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "composer.enableFocusPass(enable, dofOpts)",
-            "slug": "composer-enablefocuspass-enable-dofopts",
-            "link": "#composer-enablefocuspass-enable-dofopts",
+            "title": "composer.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur)",
+            "slug": "composer-enablefocuspass-dofenabled-doffocus-dofaperture-dofmaxblur",
+            "link": "#composer-enablefocuspass-dofenabled-doffocus-dofaperture-dofmaxblur",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setFocusEnabled(dofEnabled)",
+            "slug": "composer-setfocusenabled-dofenabled",
+            "link": "#composer-setfocusenabled-dofenabled",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setDofFocus(dofFocus)",
+            "slug": "composer-setdoffocus-doffocus",
+            "link": "#composer-setdoffocus-doffocus",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setDofAperture(dofAperture)",
+            "slug": "composer-setdofaperture-dofaperture",
+            "link": "#composer-setdofaperture-dofaperture",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "composer.setDofMaxblur(dofMaxblur)",
+            "slug": "composer-setdofmaxblur-dofmaxblur",
+            "link": "#composer-setdofmaxblur-dofmaxblur",
             "children": []
           },
           {
@@ -2448,9 +2545,9 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "composer.setPostProcessing(opts, lutUrl)",
-            "slug": "composer-setpostprocessing-opts-luturl",
-            "link": "#composer-setpostprocessing-opts-luturl",
+            "title": "composer.setPostProcessing(opts)",
+            "slug": "composer-setpostprocessing-opts",
+            "link": "#composer-setpostprocessing-opts",
             "children": []
           }
         ]
@@ -3442,6 +3539,59 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "CSS3dBoard",
+    "headers": [
+      {
+        "level": 2,
+        "title": "CSS3dBoard",
+        "slug": "css3dboard-1",
+        "link": "#css3dboard-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new CSS3dBoard(options)",
+            "slug": "new-css3dboard-options",
+            "link": "#new-css3dboard-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/CSS3dBoard.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "electricShield",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ElectricShield",
+        "slug": "electricshield-1",
+        "link": "#electricshield-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ElectricShield(options)",
+            "slug": "new-electricshield-options",
+            "link": "#new-electricshield-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Other/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "baseWall",
     "headers": [],
     "path": "/code/Entity/Line/baseWall.html",
@@ -3657,59 +3807,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Line/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "CSS3dBoard",
-    "headers": [
-      {
-        "level": 2,
-        "title": "CSS3dBoard",
-        "slug": "css3dboard-1",
-        "link": "#css3dboard-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new CSS3dBoard(options)",
-            "slug": "new-css3dboard-options",
-            "link": "#new-css3dboard-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/CSS3dBoard.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "electricShield",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ElectricShield",
-        "slug": "electricshield-1",
-        "link": "#electricshield-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ElectricShield(options)",
-            "slug": "new-electricshield-options",
-            "link": "#new-electricshield-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Other/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -4030,6 +4127,78 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "three-tileset",
+    "headers": [],
+    "path": "/code/LoadService/threejs-3d-tiles/three-tileset.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "tile-header",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "link": "#functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "createTHREEBoxFromOBB(box)",
+        "slug": "createthreeboxfromobb-box",
+        "link": "#createthreeboxfromobb-box",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "createTHREEOutlineFromOBB(box)",
+        "slug": "createthreeoutlinefromobb-box",
+        "link": "#createthreeoutlinefromobb-box",
+        "children": []
+      }
+    ],
+    "path": "/code/LoadService/threejs-3d-tiles/tile-header.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "tile-parsers",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "link": "#functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "loadPointTile(url)",
+        "slug": "loadpointtile-url",
+        "link": "#loadpointtile-url",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "loadBatchedModelTile(url)",
+        "slug": "loadbatchedmodeltile-url",
+        "link": "#loadbatchedmodeltile-url",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "loadCmptTile(url)",
+        "slug": "loadcmpttile-url",
+        "link": "#loadcmpttile-url",
+        "children": []
+      }
+    ],
+    "path": "/code/LoadService/threejs-3d-tiles/tile-parsers.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "baseWall",
     "headers": [],
     "path": "/newCode/Entity/Line/baseWall.html",
@@ -4238,78 +4407,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/newCode/Entity/Line/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "three-tileset",
-    "headers": [],
-    "path": "/code/LoadService/threejs-3d-tiles/three-tileset.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "tile-header",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Functions",
-        "slug": "functions",
-        "link": "#functions",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "createTHREEBoxFromOBB(box)",
-        "slug": "createthreeboxfromobb-box",
-        "link": "#createthreeboxfromobb-box",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "createTHREEOutlineFromOBB(box)",
-        "slug": "createthreeoutlinefromobb-box",
-        "link": "#createthreeoutlinefromobb-box",
-        "children": []
-      }
-    ],
-    "path": "/code/LoadService/threejs-3d-tiles/tile-header.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "tile-parsers",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Functions",
-        "slug": "functions",
-        "link": "#functions",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "loadPointTile(url)",
-        "slug": "loadpointtile-url",
-        "link": "#loadpointtile-url",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "loadBatchedModelTile(url)",
-        "slug": "loadbatchedmodeltile-url",
-        "link": "#loadbatchedmodeltile-url",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "loadCmptTile(url)",
-        "slug": "loadcmpttile-url",
-        "link": "#loadcmpttile-url",
-        "children": []
-      }
-    ],
-    "path": "/code/LoadService/threejs-3d-tiles/tile-parsers.html",
     "pathLocale": "/",
     "extraFields": []
   },

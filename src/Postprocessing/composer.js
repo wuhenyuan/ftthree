@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-08 18:00:46
+ * @LastEditTime: 2022-12-09 17:30:58
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -17,7 +17,7 @@ import { SAOPass } from 'three/examples/jsm/postprocessing/SAOPass';
 import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass';
 import { SSRPass } from 'three/examples/jsm/postprocessing/SSRPass';
 import { ReflectorForSSRPass } from 'three/examples/jsm/objects/ReflectorForSSRPass';
-import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
+// import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
 import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass';
 // import { FocusShader } from 'three/examples/jsm/shaders/FocusShader';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
@@ -72,11 +72,6 @@ class Composer {
       this.composer.addPass(this.renderPass);
     }
   }
-
-  // /**
-  //  * @description 是否开启smaa抗锯齿
-  //  * @param {boolean} enable
-  //  */
 
   /**
    * @description 是否开启颜色校正
@@ -191,14 +186,13 @@ class Composer {
   }
 
   /**
-   * @description  开启泛光
-   * @param {*} param -  -泛光参数
-   * @param {boolean} param.unrealBloomEnabled -是否开启单个泛光
-   * @param {number} param.bloomRadius -泛光半径
-   * @param {number} param.bloomStrength - 泛光强度
-   * @param {number} param.bloomThreshold - 泛光强度
+   * @description 开启泛光
+   * @param {boolean} unrealBloomEnabled -是否开启泛光
+   * @param {number} bloomRadius - 泛光半径
+   * @param {number} bloomStrength - 泛光强度
+   * @param {number}  bloomThreshold - 泛光线性衰减程度
    */
-  enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold }) {
+  enableUnrealBloomPass(unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold) {
     if (unrealBloomEnabled && !this.unrealBloomPass && this.composer) {
       const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this.sceneObj, {
         bloomRadius,
@@ -218,30 +212,70 @@ class Composer {
   }
 
   /**
-   * @description  开启fxaa抗锯齿
-   * @param {boolean}enable -是否开启
+   * @description 是否开启泛光
+   * @param {boolean} unrealBloomEnabled - 是否开启
    */
-  enableFxaaPass(enable) {
-    if (enable && !this.effectFxaaPass && this.composer) {
-      const pass = new ShaderPass(FXAAShader);
-      // eslint-disable-next-line
-      pass.uniforms['resolution'].value.set(
-        1 / this.canvas.clientWidth,
-        1 / this.canvas.clientHeight
-      );
-      pass.setSize(this.width, this.height);
-      pass.renderToScreen = true;
-      this.composer.addPass(pass);
-      this.effectFxaaPass = pass;
-    }
-    if (this.effectFxaaPass) {
-      this.effectFxaaPass.enabled = enable;
+  setBloomPassEnabled(unrealBloomEnabled) {
+    if (this.unrealBloomPass) {
+      this.unrealBloomPass.enabled = unrealBloomEnabled;
     }
   }
 
   /**
+   * @description 设置泛光半径
+   * @param {number} bloomRadius - 泛光半径
+   */
+  setBloomPassRadius(bloomRadius) {
+    if (this.unrealBloomPass) {
+      this.unrealBloomPass.radius = bloomRadius;
+    }
+  }
+
+  /**
+   * @description 设置泛光线性衰减程度
+   * @param {number} bloomThreshold - 泛光线性衰减程度
+   */
+  setBloomPassThreshold(bloomThreshold) {
+    if (this.unrealBloomPass) {
+      this.unrealBloomPass.threshold = bloomThreshold;
+    }
+  }
+
+  /**
+   * @description 设置泛光强度
+   * @param {number} bloomStrength - 泛光强度
+   */
+  setBloomPassStrength(bloomStrength) {
+    if (this.unrealBloomPass) {
+      this.unrealBloomPass.threshold = bloomStrength;
+    }
+  }
+
+  // /**
+  //  * @description  开启fxaa抗锯齿
+  //  * @param {boolean}enable - fxaa开关
+  //  */
+  // enableFxaaPass(enable) {
+  //   if (enable && !this.effectFxaaPass && this.composer) {
+  //     const pass = new ShaderPass(FXAAShader);
+  //     // eslint-disable-next-line
+  //     pass.uniforms['resolution'].value.set(
+  //       1 / this.canvas.clientWidth,
+  //       1 / this.canvas.clientHeight
+  //     );
+  //     pass.setSize(this.width, this.height);
+  //     pass.renderToScreen = true;
+  //     this.composer.addPass(pass);
+  //     this.effectFxaaPass = pass;
+  //   }
+  //   if (this.effectFxaaPass) {
+  //     this.effectFxaaPass.enabled = enable;
+  //   }
+  // }
+
+  /**
    * @description 全局投影是否开启
-   * @param {boolean} ssaoEnabled - 是否开启
+   * @param {boolean} ssaoEnabled - 全局投影开关
    * @param {number} ssaoRadius - 全局投影半径
    * @param {number}  ssaoMinDistance - 全局投影最小距离
    * @param {number} ssaoMaxDistance - 全局投影最大距离
@@ -287,7 +321,7 @@ class Composer {
 
   /**
    * @Description 设置全局投影最大距离
-   * @param {*} ssaoMaxDistance - 全局投影最大距离
+   * @param {number} ssaoMaxDistance - 全局投影最大距离
    */
   setSsaoMaxDistance(ssaoMaxDistance) {
     if (this.ssaoPass) {
@@ -306,30 +340,68 @@ class Composer {
   }
 
   /**
-   * @description 是否开启景深模糊，突出中心主要目标的视觉效果，目标中心清晰，周边模糊。
-   * @param  {boolean} enable - 是否开启
-   * @param {object} dofOpts -  景深后处理参数配置
-   * @param {number} dofOpts.focus -  焦距，调整远近，对焦时才会清晰
-   * @param {number} dofOpts.aperture -  孔径，类似相机孔径调节
-   * @param {number} dofOpts.maxblur -  最大模糊程度
+   * @description 是否开启景深模糊
+   * @param {boolean} dofEnabled - 景深开关
+   * @param {number} dofFocus -  景深焦距
+   * @param {number} dofAperture - 景深孔径
+   * @param {number} dofMaxblur - 景深最大模糊程度
    */
-  enableFocusPass(enable, dofOpts) {
-    if (enable && !this.focusPass && this.composer) {
-      let dof = {
-        focus: 100.0,
-        aperture: 0.025,
-        maxblur: 0.01,
+  enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur) {
+    if (dofEnabled && !this.focusPass && this.composer) {
+      const dof = {
+        focus: dofFocus || 100.0,
+        aperture: dofAperture || 0.025,
+        maxblur: dofMaxblur || 0.01,
         width: this.canvas.clientWidth,
         height: this.canvas.clientHeight
       };
-      dof = Object.assign(dof, dofOpts);
       const pass = new BokehPass(this.scene, this.camera, dof);
       pass.needsSwap = true;
       this.composer.addPass(pass);
       this.focusPass = pass;
     }
     if (this.focusPass) {
-      this.focusPass.enabled = enable;
+      this.focusPass.enabled = dofEnabled;
+    }
+  }
+
+  /**
+   * @description 设置是否开启景深
+   * @param {boolean} dofEnabled -  景深开关
+   */
+  setFocusEnabled(dofEnabled) {
+    if (this.focusPass) {
+      this.focusPass.enabled = dofEnabled;
+    }
+  }
+
+  /**
+   * @description 设置景深孔径
+   * @param {number} dofFocus - 景深孔径
+   */
+  setDofFocus(dofFocus) {
+    if (this.focusPass) {
+      this.focusPass.focus = dofFocus;
+    }
+  }
+
+  /**
+   * @description 设置景深焦距
+   * @param {number} dofAperture - 景深焦距
+   */
+  setDofAperture(dofAperture) {
+    if (this.focusPass) {
+      this.focusPass.aperture = dofAperture;
+    }
+  }
+
+  /**
+   * @description 设置景深最大模糊程度
+   * @param {number} dofMaxblur - 景深最大模糊程度
+   */
+  setDofMaxblur(dofMaxblur) {
+    if (this.focusPass) {
+      this.focusPass.aperture = dofMaxblur;
     }
   }
 
@@ -486,13 +558,9 @@ class Composer {
     // this.enableSaoPass(saoEnabled);
     this.enableSsaoPass(ssaoEnabled, ssaoRadius, ssaoMinDistance, ssaoMaxDistance);
     this.enableOutlinePass(outlineEnabled);
-    this.enableUnrealBloomPass({ unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold });
+    this.enableUnrealBloomPass(unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold);
     this.enableSsrPass(ssrEnabled);
-    this.enableFocusPass(dofEnabled, {
-      focus: dofFocus || 100.0,
-      aperture: dofAperture || 0.025,
-      maxblur: dofMaxblur || 0.01
-    });
+    this.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur);
     if (ssrEnabled) {
       this.ssrPass.thickness = ssrThickness;
       this.ssrPass.maxDistance = ssrDistance;

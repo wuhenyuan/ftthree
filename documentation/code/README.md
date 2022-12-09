@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-06 18:01:11
+ * @LastEditTime: 2022-12-09 16:43:44
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -64,7 +64,7 @@
 | 3    |        [Bloom](./Postprocessing/bloom.md)        |     泛光设置     |
 | 4    |          [Sao](./Postprocessing/sao.md)          |     sao 设置     |
 | 5    |         [Ssao](./Postprocessing/ssao.md)         |  环境光遮蔽设置  |
-| 6    |   [FocusPass](./Postprocessing/focusShader.md)   |     景深模糊     |
+| 6    |       [FocusPass](./Postprocessing/dof.md)       |     景深模糊     |
 | 7    | [groundMirror](./Postprocessing/groundMirror.md) |     镜面反射     |
 | 7    |        [LutPass](./Postprocessing/lut.md)        |     LUT 滤镜     |
 

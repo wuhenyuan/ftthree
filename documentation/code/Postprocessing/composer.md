@@ -11,30 +11,37 @@ title: composer
 **Kind**: global class
 
 - [Composer](#Composer)
-  - [new Composer(opts, lutUrl)](#new_Composer_new)
+  - [new Composer(opts)](#new_Composer_new)
   - [.enableComposer(enable)](#Composer+enableComposer)
   - [.enableGammaCorrect(enable)](#Composer+enableGammaCorrect)
   - [.enableSaoPass(enable)](#Composer+enableSaoPass)
   - [.enableOutlinePass(enable)](#Composer+enableOutlinePass)
   - [.enableSsrPass(enable)](#Composer+enableSsrPass)
-  - [.enableUnrealBloomPass(param)](#Composer+enableUnrealBloomPass)
-  - [.enableFxaaPass(enable)](#Composer+enableFxaaPass)
+  - [.enableUnrealBloomPass(unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold)](#Composer+enableUnrealBloomPass)
+  - [.setBloomPassEnabled(unrealBloomEnabled)](#Composer+setBloomPassEnabled)
+  - [.setBloomPassRadius(bloomRadius)](#Composer+setBloomPassRadius)
+  - [.setBloomPassThreshold(bloomThreshold)](#Composer+setBloomPassThreshold)
+  - [.setBloomPassStrength(bloomStrength)](#Composer+setBloomPassStrength)
   - [.enableSsaoPass(ssaoEnabled, ssaoRadius, ssaoMinDistance, ssaoMaxDistance)](#Composer+enableSsaoPass)
   - [.setSSAOEnabled(ssaoEnabled)](#Composer+setSSAOEnabled)
   - [.setSSAORadius(ssaoRadius)](#Composer+setSSAORadius)
   - [.setSsaoMaxDistance(ssaoMaxDistance)](#Composer+setSsaoMaxDistance)
   - [.setSsaoMinDistance(ssaoMinDistance)](#Composer+setSsaoMinDistance)
-  - [.enableFocusPass(enable, dofOpts)](#Composer+enableFocusPass)
+  - [.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur)](#Composer+enableFocusPass)
+  - [.setFocusEnabled(dofEnabled)](#Composer+setFocusEnabled)
+  - [.setDofFocus(dofFocus)](#Composer+setDofFocus)
+  - [.setDofAperture(dofAperture)](#Composer+setDofAperture)
+  - [.setDofMaxblur(dofMaxblur)](#Composer+setDofMaxblur)
   - [.enableSmaaPass(enable)](#Composer+enableSmaaPass)
   - [.enableLUTPass(lutEnabled, lutIntensity, lutType, lutUrl)](#Composer+enableLUTPass)
   - [.setlutEnabled(lutEnabled)](#Composer+setlutEnabled)
   - [.setLutIntensity(lutIntensity)](#Composer+setLutIntensity)
   - [.setLutType(lutType)](#Composer+setLutType)
-  - [.setPostProcessing(opts, lutUrl)](#Composer+setPostProcessing)
+  - [.setPostProcessing(opts)](#Composer+setPostProcessing)
 
 <a name="new_Composer_new"></a>
 
-### new Composer(opts, lutUrl)
+### new Composer(opts)
 
 后期处理类
 
@@ -59,7 +66,7 @@ title: composer
 | opts.lutEnabled         | <code>boolean</code> | 是否开启             |
 | opts.lutIntensity       | <code>number</code>  | lut 强度             |
 | opts.lutType            | <code>number</code>  | lut 滤镜类型         |
-| lutUrl                  | <code>string</code>  | lut 滤镜素材地址     |
+| opts.lutUrl             | <code>string</code>  | lut 滤镜素材地址     |
 | opts.outlineEnabled     | <code>boolean</code> | 是否泛光             |
 | opts.gammaEnabled       | <code>boolean</code> | 是否开启颜色校正     |
 | opts.smaaEnabled        | <code>boolean</code> | 是否开启 smaa 抗锯齿 |
@@ -126,31 +133,66 @@ sao 开关
 
 <a name="Composer+enableUnrealBloomPass"></a>
 
-### composer.enableUnrealBloomPass(param)
+### composer.enableUnrealBloomPass(unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold)
 
 开启泛光
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param                    | Type                 | Description      |
-| ------------------------ | -------------------- | ---------------- |
-| param                    | <code>\*</code>      | -泛光参数        |
-| param.unrealBloomEnabled | <code>boolean</code> | 是否开启单个泛光 |
-| param.bloomRadius        | <code>number</code>  | 泛光半径         |
-| param.bloomStrength      | <code>number</code>  | 泛光强度         |
-| param.bloomThreshold     | <code>number</code>  | 泛光强度         |
+| Param              | Type                 | Description      |
+| ------------------ | -------------------- | ---------------- |
+| unrealBloomEnabled | <code>boolean</code> | 是否开启泛光     |
+| bloomRadius        | <code>number</code>  | 泛光半径         |
+| bloomStrength      | <code>number</code>  | 泛光强度         |
+| bloomThreshold     | <code>number</code>  | 泛光线性衰减程度 |
 
-<a name="Composer+enableFxaaPass"></a>
+<a name="Composer+setBloomPassEnabled"></a>
 
-### composer.enableFxaaPass(enable)
+### composer.setBloomPassEnabled(unrealBloomEnabled)
 
-开启 fxaa 抗锯齿
+是否开启泛光
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param  | Type                 | Description |
-| ------ | -------------------- | ----------- |
-| enable | <code>boolean</code> | 是否开启    |
+| Param              | Type                 | Description |
+| ------------------ | -------------------- | ----------- |
+| unrealBloomEnabled | <code>boolean</code> | 是否开启    |
+
+<a name="Composer+setBloomPassRadius"></a>
+
+### composer.setBloomPassRadius(bloomRadius)
+
+设置泛光半径
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param       | Type                | Description |
+| ----------- | ------------------- | ----------- |
+| bloomRadius | <code>number</code> | 泛光半径    |
+
+<a name="Composer+setBloomPassThreshold"></a>
+
+### composer.setBloomPassThreshold(bloomThreshold)
+
+设置泛光线性衰减程度
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param          | Type                | Description      |
+| -------------- | ------------------- | ---------------- |
+| bloomThreshold | <code>number</code> | 泛光线性衰减程度 |
+
+<a name="Composer+setBloomPassStrength"></a>
+
+### composer.setBloomPassStrength(bloomStrength)
+
+设置泛光强度
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param         | Type                | Description |
+| ------------- | ------------------- | ----------- |
+| bloomStrength | <code>number</code> | 泛光强度    |
 
 <a name="Composer+enableSsaoPass"></a>
 
@@ -162,7 +204,7 @@ sao 开关
 
 | Param           | Type                 | Default            | Description      |
 | --------------- | -------------------- | ------------------ | ---------------- |
-| ssaoEnabled     | <code>boolean</code> |                    | 是否开启         |
+| ssaoEnabled     | <code>boolean</code> |                    | 全局投影开关     |
 | ssaoRadius      | <code>number</code>  | <code>12.32</code> | 全局投影半径     |
 | ssaoMinDistance | <code>number</code>  | <code>0.001</code> | 全局投影最小距离 |
 | ssaoMaxDistance | <code>number</code>  | <code>0.3</code>   | 全局投影最大距离 |
@@ -175,9 +217,9 @@ sao 开关
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param       | Type            | Description      |
-| ----------- | --------------- | ---------------- |
-| ssaoEnabled | <code>\*</code> | 全局阴影是否开启 |
+| Param       | Type                 | Description      |
+| ----------- | -------------------- | ---------------- |
+| ssaoEnabled | <code>boolean</code> | 全局阴影是否开启 |
 
 <a name="Composer+setSSAORadius"></a>
 
@@ -199,9 +241,9 @@ sao 开关
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param           | Type            | Description      |
-| --------------- | --------------- | ---------------- |
-| ssaoMaxDistance | <code>\*</code> | 全局投影最大距离 |
+| Param           | Type                | Description      |
+| --------------- | ------------------- | ---------------- |
+| ssaoMaxDistance | <code>number</code> | 全局投影最大距离 |
 
 <a name="Composer+setSsaoMinDistance"></a>
 
@@ -217,19 +259,66 @@ sao 开关
 
 <a name="Composer+enableFocusPass"></a>
 
-### composer.enableFocusPass(enable, dofOpts)
+### composer.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur)
 
-是否开启景深模糊，突出中心主要目标的视觉效果，目标中心清晰，周边模糊。
+是否开启景深模糊
 
 **Kind**: instance method of [<code>Composer</code>](#Composer)
 
-| Param            | Type                 | Description                    |
-| ---------------- | -------------------- | ------------------------------ |
-| enable           | <code>boolean</code> | 是否开启                       |
-| dofOpts          | <code>object</code>  | 景深后处理参数配置             |
-| dofOpts.focus    | <code>number</code>  | 焦距，调整远近，对焦时才会清晰 |
-| dofOpts.aperture | <code>number</code>  | 孔径，类似相机孔径调节         |
-| dofOpts.maxblur  | <code>number</code>  | 最大模糊程度                   |
+| Param       | Type                 | Description      |
+| ----------- | -------------------- | ---------------- |
+| dofEnabled  | <code>boolean</code> | 景深开关         |
+| dofFocus    | <code>number</code>  | 景深焦距         |
+| dofAperture | <code>number</code>  | 景深孔径         |
+| dofMaxblur  | <code>number</code>  | 景深最大模糊程度 |
+
+<a name="Composer+setFocusEnabled"></a>
+
+### composer.setFocusEnabled(dofEnabled)
+
+设置是否开启景深
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param      | Type                 | Description |
+| ---------- | -------------------- | ----------- |
+| dofEnabled | <code>boolean</code> | 景深开关    |
+
+<a name="Composer+setDofFocus"></a>
+
+### composer.setDofFocus(dofFocus)
+
+设置景深孔径
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param    | Type                | Description |
+| -------- | ------------------- | ----------- |
+| dofFocus | <code>number</code> | 景深孔径    |
+
+<a name="Composer+setDofAperture"></a>
+
+### composer.setDofAperture(dofAperture)
+
+设置景深焦距
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param       | Type                | Description |
+| ----------- | ------------------- | ----------- |
+| dofAperture | <code>number</code> | 景深焦距    |
+
+<a name="Composer+setDofMaxblur"></a>
+
+### composer.setDofMaxblur(dofMaxblur)
+
+设置景深最大模糊程度
+
+**Kind**: instance method of [<code>Composer</code>](#Composer)
+
+| Param      | Type                | Description      |
+| ---------- | ------------------- | ---------------- |
+| dofMaxblur | <code>number</code> | 景深最大模糊程度 |
 
 <a name="Composer+enableSmaaPass"></a>
 
@@ -296,7 +385,7 @@ lut 滤镜
 
 <a name="Composer+setPostProcessing"></a>
 
-### composer.setPostProcessing(opts, lutUrl)
+### composer.setPostProcessing(opts)
 
 设置后处理参数
 
@@ -323,7 +412,7 @@ lut 滤镜
 | opts.lutEnabled         | <code>boolean</code> | 是否开启             |
 | opts.lutIntensity       | <code>number</code>  | lut 强度             |
 | opts.lutType            | <code>number</code>  | lut 滤镜类型         |
-| lutUrl                  | <code>string</code>  | lut 滤镜素材地址     |
+| opts.lutUrl             | <code>string</code>  | lut 滤镜素材地址     |
 | opts.outlineEnabled     | <code>boolean</code> | 是否泛光             |
 | opts.gammaEnabled       | <code>boolean</code> | 是否开启颜色校正     |
 | opts.smaaEnabled        | <code>boolean</code> | 是否开启 smaa 抗锯齿 |
