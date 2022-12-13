@@ -247,7 +247,7 @@ class Composer {
    */
   setBloomPassStrength(bloomStrength) {
     if (this.unrealBloomPass) {
-      this.unrealBloomPass.threshold = bloomStrength;
+      this.unrealBloomPass.strength = bloomStrength;
     }
   }
 
