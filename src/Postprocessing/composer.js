@@ -205,9 +205,11 @@ class Composer {
       bloomComposer.addPass(bloomPass);
       this.unrealBloomPass = bloomPass;
       this.bloomComposer = bloomComposer;
+      this.outputUnrealBloomPass = shaderPass;
     }
     if (this.unrealBloomPass) {
       this.unrealBloomPass.enabled = unrealBloomEnabled;
+      this.outputUnrealBloomPass.enabled = unrealBloomEnabled; // 同时关闭输出泛光通道
     }
   }
 

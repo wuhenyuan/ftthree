@@ -243,7 +243,7 @@ class Viewer {
       if (!this.composer.composerEnabled) {
         this.renderer.render(this.scene, this.camera);
       } else {
-        if (this.composer.unrealBloomPass) this.readyToBloom();
+        if (this.composer.unrealBloomPass && this.composer.unrealBloomPass.enabled) this.readyToBloom();
         this.composer.composer.render();
       }
       this.css3dRenderer.render(this.scene, this.camera);
