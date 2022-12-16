@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-09 17:30:58
+ * @LastEditTime: 2022-12-15 10:35:43
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -552,9 +552,21 @@ class Composer {
       lutIntensity,
       lutType,
       lutUrl
+      // toneMappingEnabled, // 色调
+      // toneMappingBrightness, // 亮度
+      // toneMappingContrast, // 对比度
+      // toneMappingHue, // 色相
+      // toneMappingSaturation // 饱和度
     } = opts;
     this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
+    // this.enableToneMapping(
+    //   toneMappingEnabled,
+    //   toneMappingBrightness,
+    //   toneMappingContrast,
+    //   toneMappingHue,
+    //   toneMappingSaturation
+    // ); // 设置色调
     // this.enableFxaaPass(fxaaEnabled);
     this.enableLUTPass(lutEnabled, lutIntensity, lutType, lutUrl);
     // this.enableSaoPass(saoEnabled);

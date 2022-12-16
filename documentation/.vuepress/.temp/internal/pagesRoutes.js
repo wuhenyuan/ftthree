@@ -82,4 +82,5 @@ export const pagesRoutes = [
   ["v-1be025c4","/code/LoadService/threejs-3d-tiles/tile-header.html",{"title":"tile-header"},["/code/LoadService/threejs-3d-tiles/tile-header","/code/LoadService/threejs-3d-tiles/tile-header.md"]],
   ["v-b4eca666","/code/LoadService/threejs-3d-tiles/tile-parsers.html",{"title":"tile-parsers"},["/code/LoadService/threejs-3d-tiles/tile-parsers","/code/LoadService/threejs-3d-tiles/tile-parsers.md"]],
   ["v-3706649a","/404.html",{"title":""},["/404"]],
+  ["v-41b0ea37","/code/Viewer/backGround.html",{"title":"backGround"},["/code/Viewer/backGround","/code/Viewer/backGround.md"]],
 ]

@@ -3,15 +3,15 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:26:29
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-11-08 17:23:17
+ * @LastEditTime: 2022-12-16 17:04:26
  */
 import {
   TextureLoader,
   RepeatWrapping,
   SphereBufferGeometry,
   MeshBasicMaterial,
-  BackSide,
-  Mesh
+  Mesh,
+  DoubleSide
 } from 'three';
 
 export default class SkyBox {
@@ -22,7 +22,7 @@ export default class SkyBox {
   }
 
   initSkyBox() {
-    const { isVisible, radius, texture, position, rotation } = this.options.data;
+    const { isVisible = true, radius, texture, position, rotation } = this.options.data;
     const loader = new TextureLoader();
     loader.load(texture, l => {
       const map = l;
@@ -44,7 +44,7 @@ export default class SkyBox {
       // });
       const material = new MeshBasicMaterial({
         map,
-        side: BackSide,
+        side: DoubleSide,
         fog: false
       });
       const skySphereBox = new Mesh(geometry, material);

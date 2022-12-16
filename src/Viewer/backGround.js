@@ -1,0 +1,77 @@
+/*
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-12-12 15:30:23
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-12-16 19:40:19
+ * @FilePath: \ftthree\src\Viewer\skyboxController.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+import { Color, Group, TextureLoader } from 'three';
+// eslint-disable-next-line import/no-named-as-default-member
+import SkyUtils from './skyUtils';
+
+class BackGround {
+  /**
+   * @description 场景背景业务类
+   * @param {Viewer} viewer -  场景类
+   * @param {object} opts - 参数
+   * @param {string} opts.type - 场景背景类型skybox,image,color,noBackground
+   * @param {string} opts.skyType - 天空盒类型 sphere,dynamic,cube
+   * @param {string} opts.texture - 图片路径
+   * @param {string} opts.color - 背景颜色
+   * @param {Array} opts.position - 天空坐标数组
+   * @param {Array} opts.rotation - 天空旋转坐标数组
+   * @param {number} opts.radius - 天空盒半径
+   */
+  constructor(viewer, opts) {
+    const { scene, animationManager } = viewer;
+    this.scene = scene;
+    this.animationManager = animationManager;
+    this.skyGroup = new Group();
+    this.skyGroup.name = 'skybox';
+    this.scene.add(this.skyGroup);
+    this.skyGroup.visible = opts.backType === 'skybox';
+    switch (opts.type) {
+      case 'skybox':
+        this.addSkyBox(opts);
+        break;
+      case 'image':
+        // eslint-disable-next-line no-case-declarations
+        const texture = new TextureLoader().load(opts.texture);
+        this.scene.background = texture;
+        break;
+      case 'color':
+        this.scene.background = new Color(opts.color);
+        break;
+      case 'noBackGround':
+        this.scene.background = new Color('#000000');
+        break;
+      default:
+        break;
+    }
+  }
+
+  addSkyBox(opts) {
+    this.skyGroup.clear();
+    const type = opts.skyType || 'sphere';
+    const { radius, texture, position, rotation } = opts;
+    if (type === 'sphere') {
+      SkyUtils.createSphereSkyBox(radius, texture).then(skySphereBox => {
+        const skybox = skySphereBox;
+        skybox.name = 'skybox2';
+        skybox.position.set(...position);
+        skybox.rotation.set(...rotation);
+        this.skyGroup.add(skySphereBox);
+      });
+    } else if (type === 'cube') {
+      SkyUtils.createSkyFromTextures(texture).then(texture1 => {
+        this.scene.background = texture1;
+      });
+    } else if (type === 'dynamic') {
+      const sky1 = SkyUtils.createDynamicSky(opts, this.animationManager);
+      this.skyGroup.add(sky1);
+    }
+  }
+}
+
+export default BackGround;

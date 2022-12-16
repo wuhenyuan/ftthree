@@ -167,28 +167,6 @@ export const pagesComponents = {
   "v-b4eca666": defineAsyncComponent(() => import(/* webpackChunkName: "v-b4eca666" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
   // path: /404.html
   "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-ce/threejs-3d-tiles/tile-parsers.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-oadService/threejs-3d-tiles/tile-parsers.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-iles/tile-header.html.vue")),
-  // path: /code/LoadService/threejs-3d-tiles/tile-parsers.html
-  "v-b4eca666": defineAsyncComponent(() => import(/* webpackChunkName: "v-b4eca666" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-press/.temp/pages/code/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
-}
-ervice/threejs-3d-tiles/tile-parsers.html.vue")),
-  // path: /newCode/LoadService/threejs-3d-tiles/tile-parsers.html
-  "v-00e490df": defineAsyncComponent(() => import(/* webpackChunkName: "v-00e490df" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/newCode/LoadService/threejs-3d-tiles/tile-parsers.html.vue")),
-  // path: /404.html
-  "v-3706649a": defineAsyncComponent(() => import(/* webpackChunkName: "v-3706649a" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/404.html.vue")),
+  // path: /code/Viewer/backGround.html
+  "v-41b0ea37": defineAsyncComponent(() => import(/* webpackChunkName: "v-41b0ea37" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Viewer/backGround.html.vue")),
 }
