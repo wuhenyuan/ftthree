@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-16 19:41:34
+ * @LastEditTime: 2022-12-19 15:34:50
  */
 import { Fog } from 'three';
 // import SkyBox from './skybox';
@@ -65,8 +65,8 @@ export default class Environment {
       radius: 0
     };
     const curOpt = { ...defaultOpts, ...opts };
-    const background = new BackGround(this.viewer, curOpt);
-    console.log(curOpt, background);
+    const background = new BackGround(this.viewer);
+    background.addBackGround(curOpt);
   }
 
   setFog(fog) {

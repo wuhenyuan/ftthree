@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-12-12 15:30:23
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-16 19:40:19
+ * @LastEditTime: 2022-12-19 11:41:00
  * @FilePath: \ftthree\src\Viewer\skyboxController.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -23,14 +23,17 @@ class BackGround {
    * @param {Array} opts.rotation - 天空旋转坐标数组
    * @param {number} opts.radius - 天空盒半径
    */
-  constructor(viewer, opts) {
+  constructor(viewer) {
     const { scene, animationManager } = viewer;
     this.scene = scene;
     this.animationManager = animationManager;
     this.skyGroup = new Group();
-    this.skyGroup.name = 'skybox';
+    this.skyGroup.name = 'backGround';
     this.scene.add(this.skyGroup);
-    this.skyGroup.visible = opts.backType === 'skybox';
+  }
+
+  addBackGround(opts) {
+    this.skyGroup.clear();
     switch (opts.type) {
       case 'skybox':
         this.addSkyBox(opts);
@@ -44,6 +47,7 @@ class BackGround {
         this.scene.background = new Color(opts.color);
         break;
       case 'noBackGround':
+        this.skyGroup.visible = false;
         this.scene.background = new Color('#000000');
         break;
       default:
@@ -52,7 +56,6 @@ class BackGround {
   }
 
   addSkyBox(opts) {
-    this.skyGroup.clear();
     const type = opts.skyType || 'sphere';
     const { radius, texture, position, rotation } = opts;
     if (type === 'sphere') {

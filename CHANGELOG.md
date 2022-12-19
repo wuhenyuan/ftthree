@@ -1,4 +1,4 @@
-## 0.3.4 (2022-12-09)
+## 0.3.4 (2022-12-16)
 
 ### ✨ Features | 新功能
 
@@ -38,6 +38,7 @@
 - **components:**  完成热力和网格热力 新增线状文字 ([534f28d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/534f28d))
 - **components:** 完善针对 webm 格式的视频支持 ([67a96dc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67a96dc))
 - **components:** 新增：2 个方法，指定缓存加载专题模型，传入专题名称移除该专题模型组,以及定版本号。 ([8db5479](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8db5479))
+- **components:** 新增背景类 ([9eddefc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9eddefc))
 - **components:** 新增场景配置的 webm，以及调整 webm 参数 ([a2ca477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2ca477))
 - **components:** 新增初始化 indexdDB 回调 ([af6ebda](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af6ebda))
 - **components:** 新增代码混淆 ([c5af61b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5af61b))
@@ -162,6 +163,8 @@
 - **components:** 修改灯光参数兼容 BI 编辑器数据 ([e73c8a6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e73c8a6))
 - **components:** 修改动画注册器的唯一 id 为 uuid ([d0c7f97](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c7f97))
 - **components:** 修改多渲染画布引用，无法解决深度剥离 ([5a8800c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5a8800c))
+- **components:** 修改泛光后处理设置，兼容编辑器数据更改 ([dd21396](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dd21396))
+- **components:** 修改泛光强度参数 ([9abbc79](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9abbc79))
 - **components:** 修改天空盒类 ([f7eaa63](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7eaa63))
 - **components:** 修改 ocean 类为海洋材质 ([9c14ee8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c14ee8))
 - **components:**  修改 three 版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))

@@ -1,4 +1,4 @@
-dai<html lang="en">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
@@ -215,7 +215,8 @@ dai<html lang="en">
       return t;
     }
 
-    const backGround = new ftthree.BackGround(viewer, {
+    const backGround = new ftthree.BackGround(viewer);
+    backGround.addBackGround({
       type: 'skybox',
       skyType: 'sphere',
       texture: 'http://10.0.3.10/ftthree/skybox/4.jpg',
@@ -228,10 +229,18 @@ dai<html lang="en">
     const switchBackGround = (key) => {
       switch (key) {
         case '环境光照贴图':
-          const backGround1 = backGround;
+          backGround.addBackGround({
+            type: 'skybox',
+            skyType: 'sphere',
+            texture: 'http://10.0.3.10/ftthree/skybox/4.jpg',
+            color: '',
+            position: [0, 0, 0],
+            rotation: [0, 0, 0],
+            radius: 1000
+          });
           break;
         case '图片':
-          const backGround2 = new ftthree.BackGround(viewer, {
+          backGround.addBackGround({
             type: 'image',
             skyType: '',
             texture: 'http://10.0.3.10/ftthree/skybox/test.jpg',
@@ -243,7 +252,7 @@ dai<html lang="en">
           break;
 
         case '颜色':
-          const backGround3 = new ftthree.BackGround(viewer, {
+          backGround.addBackGround({
             type: 'color',
             skyType: '',
             texture: '',
@@ -254,7 +263,7 @@ dai<html lang="en">
           });
           break;
         case '无背景':
-          const backGround4 = new ftthree.BackGround(viewer, {
+          backGround.addBackGround({
             type: 'noBackGround',
             skyType: '',
             texture: '',
