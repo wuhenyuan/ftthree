@@ -4,7 +4,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-16 18:37:22
+ * @LastEditTime: 2022-12-21 18:37:49
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -34,31 +34,37 @@ export default class LoadConfig {
   setCameraState(cameraConfig, isFly = true) {
     const {
       to,
-      maxDistance,
-      minDistance,
+      distanceMin,
+      distanceMax,
       dollySpeed,
       truckSpeed,
       polarRotateSpeed,
       azimuthRotateSpeed,
       dampingFactor,
       draggingDampingFactor,
-      near,
-      far
+      viewDistanceMin,
+      viewDistanceMax,
+      fov,
+      inclinationAngleMin,
+      inclinationAngleMax
     } = cameraConfig;
     if (isFly) {
       this.viewer.cameraControl.camera.position.set(...to.position);
       this.viewer.cameraControl.controls.target.set(...to.target);
     }
-    this.viewer.camera.near = near;
-    this.viewer.camera.far = far;
-    this.viewer.cameraControl.controls.maxDistance = maxDistance;
-    this.viewer.cameraControl.controls.minDistance = minDistance || 0;
+    this.viewer.camera.near = viewDistanceMin;
+    this.viewer.camera.far = viewDistanceMax;
+    this.viewer.fov = fov || 45; // 视场角
+    this.viewer.cameraControl.controls.maxDistance = distanceMax;
+    this.viewer.cameraControl.controls.minDistance = distanceMin || 0;
     this.viewer.cameraControl.controls.dollySpeed = dollySpeed;
     this.viewer.cameraControl.controls.truckSpeed = truckSpeed;
     this.viewer.cameraControl.controls.polarRotateSpeed = polarRotateSpeed;
     this.viewer.cameraControl.controls.azimuthRotateSpeed = azimuthRotateSpeed;
     this.viewer.cameraControl.controls.dampingFactor = dampingFactor;
-    this.viewer.cameraControl.controls.draggingDampingFactor = draggingDampingFactor;
+    this.viewer.cameraControl.controls.draggingDampingFnangactor = draggingDampingFactor;
+    this.viewer.cameraControl.controls.minPolarAngle = ((inclinationAngleMin + 90) / 180) * Math.PI;
+    this.viewer.cameraControl.controls.maxPolarAngle = ((inclinationAngleMax + 90) / 180) * Math.PI;
     this.viewer.camera.updateProjectionMatrix(); // 刷新相机状态
     this.viewer.cameraControl.controls.update();
   }
@@ -155,7 +161,7 @@ export default class LoadConfig {
           that.viewer.cameraControl.setLookAt(
             ...cameraConfig.from.position,
             ...cameraConfig.from.target,
-            1,
+            cameraConfig.flyTime || 1,
             () => {
               that.viewer.cameraControl.setLookAt(
                 ...cameraConfig.to.position,

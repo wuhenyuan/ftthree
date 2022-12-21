@@ -1,4 +1,4 @@
-## 0.3.4 (2022-12-16)
+## 0.3.4 (2022-12-19)
 
 ### ✨ Features | 新功能
 
@@ -147,6 +147,7 @@
 - **components:** 新增 polygonOffsetUnits ([b277ab5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b277ab5))
 - **components:** 修复 3dtiles 的封装 ([244c305](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/244c305))
 - **components:** 修复 3dtiles 的问题 ([308f1fa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/308f1fa))
+- **components:** 修复背景类的 bug ([80a2609](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80a2609))
 - **components:** 修复场景配置每次遍历材质修改 d 的 Bug，修复实例化树加载的性能问题 ([53f7e4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/53f7e4e))
 - **components:** 修复场景切换天空盒纹理的 bug ([891dca5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/891dca5))
 - **components:** 修复反射出现的断线问题 ([a7fb1e0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a7fb1e0))

@@ -50,15 +50,20 @@
               position: [-1342.55364603493, 980.3668148296898, 42926.2581690728],
               target: [-514.260610555416, -984.1802301969516, 39554.24929623448]
             },
-            maxDistance: 3000,
             dollySpeed: 0.05,
             truckSpeed: 1,
-            polarRotateSpeed: 1,
-            azimuthRotateSpeed: 1,
-            dampingFactor: 0.5,
-            draggingDampingFactor: 0.25,
-            near: 1,
-            far: 50000
+            polarRotateSpeed: 1, // 极性旋转速度 
+            azimuthRotateSpeed: 1, // 水平角旋转速度
+            dampingFactor: 0.5, // 阻尼因子
+            draggingDampingFactor: 0.25, // 拖拽阻尼因子
+            fov: 45, // 视场角
+            viewDistanceMin: 1, // 最小可视距离
+            viewDistanceMax: 50000, // 最大可视距离
+            distanceMin: 1, // 裁剪面最小距离
+            distanceMax: 3000, // 裁剪面最大距离
+            inclinationAngleMin: -90, // 最小俯仰角
+            inclinationAngleMax: 90, // 最大俯仰角
+            flyTime: 1,
           },
           environment: {
             renderer: {
@@ -121,7 +126,7 @@
               dofEnabled: false, // 开启景深模糊
               dofFocus: 50.0, // 景深焦距
               dofAperture: 0.025, // 景深孔径
-              dofMaxblur: 0.01, // 景深最大模糊程度
+              dofMaxblur: 0.01, // 景深最大模糊程度我
 
               unrealBloomEnabled: true, // 是否开启泛光
               bloomStrength: 0.3, // 泛光强度
