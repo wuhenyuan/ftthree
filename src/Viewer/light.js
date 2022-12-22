@@ -92,7 +92,7 @@ class LightsController {
    * @param {boolean} options.visible - 是否开启
    * @param {number} options.intensity - 强度
    * @param {number} options.color - 环境光颜色
-   * @param {string} options.tabsName - 环境光名称
+   * @param {string} options.tabsName - BI环境光名称
    */
   addAmientLight({ visible, intensity, color, tabsName }) {
     const ambientLight = new AmbientLight(color); // soft white light
@@ -107,7 +107,7 @@ class LightsController {
    * @description 添加聚光灯  手电筒，锥形从亮到暗
    * @param {object} opts - 聚光灯
    * @param {string} opts.name - 灯名称
-   * @param {string} opts.tabsName - 编辑器灯名称
+   * @param {string} opts.tabsName - BI灯名称
    * @param {string} opts.color - 颜色
    * @param {number} opts.intensity - 强度
    * @param {Array} opts.position - 位置
@@ -119,6 +119,7 @@ class LightsController {
    * @param {Array} opts.target - 目标位置
    * @param {number} opts.mapSize - 阴影质量，默认4096
    * @param {number} opts.angle - 平面，光锥末端的宽度，以弧度为单位
+   * @param {number} opts.radius - 阴影半径
    */
   addSpotLight({
     name,
@@ -133,7 +134,8 @@ class LightsController {
     bias,
     angle,
     target,
-    mapSize
+    mapSize,
+    radius
   }) {
     let spotLightHelper = null;
     const spotLight = new SpotLight(color, intensity);
@@ -145,14 +147,17 @@ class LightsController {
     spotLight.distance = distance; // 光线从亮到暗的范围
     spotLight.castShadow = isCastShadow;
     if (isCastShadow) {
-      spotLight.shadow.mapSize.width = mapSize || 2048;
-      spotLight.shadow.mapSize.height = mapSize || 2048;
+      // eslint-disable-next-line no-param-reassign
+      mapSize = this.getLightShadowMapSize(mapSize);
+      spotLight.shadow.mapSize.width = mapSize[0] || 2048;
+      spotLight.shadow.mapSize.height = mapSize[1] || 2048;
       spotLight.shadow.camera.near = 60;
       spotLight.shadow.camera.far = distance || 8192;
       spotLight.shadow.focus = 0.2;
       // 为解决暗影问题 0.00 <---> 0.05 最好的区间
       spotLight.shadow.bias = bias || -0.00001; // 平面
       spotLight.shadow.normalBias = normalBias || -0.00001; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
+      spotLight.shadow.radius = radius || 1;
     }
     if (isHelper) {
       spotLightHelper = new SpotLightHelper(spotLight);
@@ -175,22 +180,57 @@ class LightsController {
   }
 
   /**
+   * @description 获取BI mapSize
+   * @param mapSize
+   * @param {number|string|Array} opts.mapSize - 阴影质量
+   */
+  getLightShadowMapSize(mapSize) {
+    if (typeof mapSize === 'string' && mapSize.includes(',')) {
+      // eslint-disable-next-line no-param-reassign
+      mapSize = mapSize.split(',').map(Number);
+    } else if (typeof mapSize === 'number') {
+       // eslint-disable-next-line no-param-reassign
+      mapSize = [mapSize, mapSize];
+    } else if (mapSize === undefined) {
+       // eslint-disable-next-line no-param-reassign
+      mapSize = [2048, 2048];
+    }
+    return mapSize;
+  }
+
+  /**
    * @description 添加点光源 无限小灯笼，从其位置向各个方向照明
    * @param {object} opts - 点光源参数
    * @param {string} opts.name - 灯名称
-   * @param {string} opts.tabsName - 编辑器灯名称
+   * @param {string} opts.tabsName - BI灯名称
    * @param {string} opts.color - 颜色
    * @param {number} opts.intensity - 强度
    * @param {Array} opts.position - 位置
    * @param {boolean} opts.isCastShadow - 是否接受阴影
    * @param {number} opts.distance - 光线从亮到暗的范围
    * @param {boolean} opts.isHelper - 是否开启灯光辅助
+   * @param {number|string|Array} opts.mapSize - 阴影质量
+   * @param {number} opts.normalBias - 法线阴影偏移
+   * @param {number} opts.bias - 阴影偏移
+   * @param {number} opts.radius - 阴影半径
    */
-  addPointLight({ name, tabsName, intensity, distance, color, position, isCastShadow, isHelper }) {
+  addPointLight({ name, tabsName, intensity, distance, color, position, isCastShadow, isHelper, mapSize, bias, normalBias, radius }) {
     const pointLight = new PointLight(color, intensity, distance);
     pointLight.name = name || tabsName;
     pointLight.position.set(...position);
     pointLight.castShadow = isCastShadow;
+    if (isCastShadow) {
+      // eslint-disable-next-line no-param-reassign
+      mapSize = this.getLightShadowMapSize(mapSize);
+      pointLight.shadow.mapSize.width = mapSize[0] || 2048;
+      pointLight.shadow.mapSize.height = mapSize[1] || 2048;
+      pointLight.shadow.camera.near = 60;
+      pointLight.shadow.camera.far = distance || 8192;
+      // 为解决暗影问题 0.00 <---> 0.05 最好的区间
+      pointLight.shadow.bias = bias || -0.00001; // 平面
+      pointLight.shadow.normalBias = normalBias || -0.00001; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
+      pointLight.shadow.radius = radius || 1;
+    }
     if (isHelper) {
       const pointLightHelper = new PointLightHelper(pointLight, distance);
       this.lightGroup.add(pointLightHelper);
@@ -225,6 +265,7 @@ class LightsController {
    * @description 主光源
    * @param {number} param0 -主光源参数
    * @param {number}param0.name - 主光源名称
+   * @param {number}param0.tabsName - BI主光源名称
    * @param {number}param0.intensity -  -主光源强度
    * @param {number}param0.color - 主光源颜色
    * @param {number}param0.isCastShadow - 是否投射阴影
@@ -236,6 +277,8 @@ class LightsController {
    * @param {number}param0.scope - 主光源阴影范围
    * @param {Array}param0.position - 主光源坐标数组
    * @param {Array} param0.target - 目标位置
+   * @param {Array|string} param0.mapSize - 阴影贴图尺寸
+   * @param {number} param0.radius - 阴影半径
    */
   addSunLight({
     name,
@@ -252,15 +295,14 @@ class LightsController {
     position = [],
     target,
     mapSize,
-    rotate,
-    angle,
     radius
   }) {
     this.sunLight[this.sunList] = new DirectionalLight(0xffffff || color, intensity);
     this.sunLight[this.sunList].name = tabsName || name;
     this.sunLight[this.sunList].position.set(...position);
     this.sunLight[this.sunList].castShadow = isCastShadow || false;
-    // 兼容bi编辑器数据
+    // eslint-disable-next-line no-param-reassign
+    mapSize = this.getLightShadowMapSize(mapSize);
     this.sunLight[this.sunList].shadow.mapSize.width = mapSize ? mapSize[0] : (definition || 2048);
     this.sunLight[this.sunList].shadow.mapSize.height = mapSize ? mapSize[1] : (definition || 2048);
     this.sunLight[this.sunList].shadow.camera.near = near || 10;
