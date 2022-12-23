@@ -25,14 +25,22 @@ title: ocean
 | viewer               | <code>Viewer</code> | viewer 对象      |
 | opts                 | <code>object</code> | 动态水面参数设置 |
 | opts.texture         | <code>number</code> | 反射分辨率       |
+| opts.sunDirection    | <code>Array</code>  | 太阳光方位       |
 | opts.alpha           | <code>number</code> | 透明度           |
 | opts.sunColor        | <code>string</code> | 太阳光颜色       |
 | opts.waterColor      | <code>string</code> | 水面颜色         |
 | opts.distortionScale | <code>number</code> | 波浪深度         |
 | opts.size            | <code>number</code> | 波浪密度         |
-| opts.highly          | <code>number</code> | 水面高度         |
 | opts.flowSpeed       | <code>number</code> | 水流速度         |
 | opts.direction       | <code>number</code> | 水流方向         |
+
+<a name="Ocean+remove"></a>
+
+### ocean.remove()
+
+海洋对象释放
+
+**Kind**: instance method of [<code>Ocean</code>](#Ocean)
 
 <a name="Ocean+remove"></a>
 

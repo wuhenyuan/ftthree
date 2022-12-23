@@ -1,4 +1,4 @@
-## 0.3.4 (2022-12-21)
+## 0.3.4 (2022-12-23)
 
 ### ✨ Features | 新功能
 
@@ -76,6 +76,7 @@
 - **components:** 新增网格地面扩散特效 ([c1ffae4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c1ffae4))
 - **components:**  新增网格热力文件，BUG 待修复 ([e1b2f99](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e1b2f99))
 - **components:** 新增纹理飞线 ([020d857](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/020d857))
+- **components:** 新增雾控制器，优化 142 版本的 three 更新雾化状态后材质未更新的 bug ([5b6882c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5b6882c))
 - **components:** 新增下雨或者下雪天气 ([e8c2fa7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8c2fa7))
 - **components:** 新增相机参数配置调整 ([62176ee](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/62176ee))
 - **components:**  新增相机控制区 ([c3fec43](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3fec43))
@@ -133,6 +134,7 @@
 - **components:** 更新天空盒纹理 ([025418e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/025418e))
 - **components:** 海洋新增方向参数，修改速度参数命名 ([c3c34d5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3c34d5))
 - **components:** 合并代码 ([b0d746c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0d746c))
+- **components:** 兼容 BI 阴影 mapsize 数据 ([285e693](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/285e693))
 - **components:** 将案例模型放到模型 ([7ee0010](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ee0010))
 - **components:** 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c4c34))
 - **components:** 解决灯光配置报错问题 ([f6edb89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6edb89))

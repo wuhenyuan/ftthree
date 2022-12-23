@@ -2339,6 +2339,13 @@ export const searchIndex = [
             "slug": "ocean-remove",
             "link": "#ocean-remove",
             "children": []
+          },
+          {
+            "level": 3,
+            "title": "ocean.remove()",
+            "slug": "ocean-remove-1",
+            "link": "#ocean-remove-1",
+            "children": []
           }
         ]
       }

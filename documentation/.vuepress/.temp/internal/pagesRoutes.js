@@ -40,6 +40,7 @@ export const pagesRoutes = [
   ["v-93d77baa","/code/Util/__index__.html",{"title":"__index__"},["/code/Util/__index__","/code/Util/__index__.md"]],
   ["v-420b67dc","/code/Viewer/animationManager.html",{"title":"全局动画管理器"},["/code/Viewer/animationManager","/code/Viewer/animationManager.md"]],
   ["v-41b0ea37","/code/Viewer/backGround.html",{"title":"backGround"},["/code/Viewer/backGround","/code/Viewer/backGround.md"]],
+  ["v-d7c1169a","/code/Viewer/fogController.html",{"title":"fogController"},["/code/Viewer/fogController","/code/Viewer/fogController.md"]],
   ["v-5a3311fc","/code/Viewer/ftCameraControls.html",{"title":"ftCameraControls"},["/code/Viewer/ftCameraControls","/code/Viewer/ftCameraControls.md"]],
   ["v-0260df37","/code/Viewer/hdr.html",{"title":"hdr"},["/code/Viewer/hdr","/code/Viewer/hdr.md"]],
   ["v-4942a1e7","/code/Viewer/loadScene.html",{"title":"viewer"},["/code/Viewer/loadScene","/code/Viewer/loadScene.md"]],
@@ -83,5 +84,4 @@ export const pagesRoutes = [
   ["v-1be025c4","/code/LoadService/threejs-3d-tiles/tile-header.html",{"title":"tile-header"},["/code/LoadService/threejs-3d-tiles/tile-header","/code/LoadService/threejs-3d-tiles/tile-header.md"]],
   ["v-b4eca666","/code/LoadService/threejs-3d-tiles/tile-parsers.html",{"title":"tile-parsers"},["/code/LoadService/threejs-3d-tiles/tile-parsers","/code/LoadService/threejs-3d-tiles/tile-parsers.md"]],
   ["v-3706649a","/404.html",{"title":""},["/404"]],
-  ["v-d7c1169a","/code/Viewer/fogController.html",{"title":"fogController"},["/code/Viewer/fogController","/code/Viewer/fogController.md"]],
 ]
