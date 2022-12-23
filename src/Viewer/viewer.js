@@ -13,9 +13,7 @@ import {
   Object3D,
   PCFSoftShadowMap,
   ACESFilmicToneMapping,
-  Cache,
-  Fog,
-  FogExp2
+  Cache
 } from 'three';
 import WebGL from 'three/examples/jsm/capabilities/WebGL';
 import TWEEN from '@tweenjs/tween.js';
@@ -77,11 +75,6 @@ class Viewer {
      * @type {ftthree.Scene}
      */
     this.scene = new Scene();
-
-    this.fogExp2 = new FogExp2(0xc1dbfe, 0.001);
-    this.fogExp2.name = 'fogExp2';
-    this.fogExp = new Fog(0xc1dbfe, 500, 1500);
-    this.fogExp.name = 'fogExp';
 
     /**
      * @description 透视相机
@@ -243,7 +236,8 @@ class Viewer {
       if (!this.composer.composerEnabled) {
         this.renderer.render(this.scene, this.camera);
       } else {
-        if (this.composer.unrealBloomPass && this.composer.unrealBloomPass.enabled) this.readyToBloom();
+        if (this.composer.unrealBloomPass && this.composer.unrealBloomPass.enabled)
+          this.readyToBloom();
         this.composer.composer.render();
       }
       this.css3dRenderer.render(this.scene, this.camera);
@@ -418,15 +412,15 @@ class Viewer {
 
   readyToBloom() {
     this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
-    if (this.fogExp.isOpen) {
-      this.scene.fog.color.set(0x000000);
-    }
+    // if (this.fogExp.isOpen) {
+    //   this.scene.fog.color.set(0x000000);
+    // }
     this.composer.bloomComposer.render();
     this.scene.traverse(restoreMaterial(this.materials));
-    if (this.fogExp.isOpen) {
-      this.scene.fog.color.set(this.fogExp.color);
-      this.scene.fog.color.convertSRGBToLinear();
-    }
+    // if (this.fogExp.isOpen) {
+    //   this.scene.fog.color.set(this.fogExp.color);
+    //   this.scene.fog.color.convertSRGBToLinear();
+    // }
   }
 
   disposeMesh(mesh) {

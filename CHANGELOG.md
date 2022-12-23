@@ -1,4 +1,4 @@
-## 0.3.4 (2022-12-19)
+## 0.3.4 (2022-12-21)
 
 ### ✨ Features | 新功能
 
@@ -77,6 +77,7 @@
 - **components:**  新增网格热力文件，BUG 待修复 ([e1b2f99](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e1b2f99))
 - **components:** 新增纹理飞线 ([020d857](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/020d857))
 - **components:** 新增下雨或者下雪天气 ([e8c2fa7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8c2fa7))
+- **components:** 新增相机参数配置调整 ([62176ee](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/62176ee))
 - **components:**  新增相机控制区 ([c3fec43](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3fec43))
 - **components:** 新增行走模式 ([830ae1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/830ae1b))
 - **components:** 新增要素类 ([1b9e7cf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b9e7cf))

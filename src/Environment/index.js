@@ -3,9 +3,9 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-19 15:34:50
+ * @LastEditTime: 2022-12-23 15:49:22
  */
-import { Fog } from 'three';
+import FogController from '../Viewer/fogController';
 // import SkyBox from './skybox';
 import LightsController from '../Viewer/light';
 // import SkyUtils from '../Viewer/skyUtils';
@@ -19,9 +19,9 @@ export default class Environment {
     this.scene = viewer.scene;
     this.renderer = viewer.renderer;
     this.composer = viewer.composer;
-    this.fogExp = viewer.fogExp;
     this.animationManager = viewer.animationManager;
     this.viewer = viewer;
+    this.FogController = new FogController(viewer);
     this.setRenderer(renderer);
     this.initLights(lights);
     this.initSkybox(skybox);
@@ -71,12 +71,7 @@ export default class Environment {
 
   setFog(fog) {
     const { isOpen, color, near, far } = fog;
-    if (isOpen) {
-      this.scene.fog = new Fog(color, near, far);
-    } else {
-      this.scene.fog = undefined;
-    }
-    this.fogExp = fog;
+    this.FogController.setFogs(isOpen, color, near, far);
   }
 
   setPostProcessing(postProcessing) {
