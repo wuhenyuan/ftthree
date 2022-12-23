@@ -3,8 +3,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-21 18:37:49
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-12-23 17:43:07
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -14,16 +14,24 @@ import IndexDBCache from '../LoadModels/indexDBCache';
 export default class LoadConfig {
   constructor(viewer, opts) {
     const { staticSourceUrl, themeConfig } = opts;
+    const { environment, cameraConfig, effects } = themeConfig[0];
+    let spaceEffectData = null;
     this.option = { ...opts };
     this.viewer = viewer;
     this.currThemeIndex = 0;
+    // 此处兼容BI场景编辑器的数据
+    if (environment.spaceEffect) spaceEffectData = [...environment.spaceEffect];
+    else spaceEffectData = [...effects];
     this.effectsLayer = new EffectsManage(this.viewer, {
-      data: themeConfig[0].effects,
+      data: spaceEffectData,
       staticSourceUrl
     });
     this.modelLayer = new LoadModels(this.viewer);
     this.initEnviroment(themeConfig[0].environment);
-    this.setCameraState(themeConfig[0].cameraConfig);
+    // 此处兼容BI场景编辑器的数据
+    if (environment.camera) {
+      this.setCameraState(environment.camera);
+    } else this.setCameraState(cameraConfig);
     this.indexDB = new IndexDBCache(this.initModel.bind(this, opts));
   }
 
@@ -49,8 +57,14 @@ export default class LoadConfig {
       inclinationAngleMax
     } = cameraConfig;
     if (isFly) {
-      this.viewer.cameraControl.camera.position.set(...to.position);
-      this.viewer.cameraControl.controls.target.set(...to.target);
+      if (to) {
+        this.viewer.cameraControl.camera.position.set(...to.position);
+        this.viewer.cameraControl.controls.target.set(...to.target);
+      } else {
+        // 兼容BI
+        this.viewer.cameraControl.camera.position.set(cameraConfig.position);
+        this.viewer.cameraControl.controls.target.set(cameraConfig.target);
+      }
     }
     this.viewer.camera.near = viewDistanceMin;
     this.viewer.camera.far = viewDistanceMax;

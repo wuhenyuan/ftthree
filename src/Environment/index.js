@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-23 15:49:22
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-12-23 18:34:38
  */
 import FogController from '../Viewer/fogController';
 // import SkyBox from './skybox';
@@ -14,7 +14,7 @@ import BackGround from '../Viewer/backGround';
 export default class Environment {
   constructor(viewer, opts) {
     this.options = { ...opts };
-    const { renderer, lights, skybox, fog, postProcessing } = this.options.data;
+    const { renderer, lights, skyBox, fog, postProcessing } = this.options.data;
     this.lightGroup = null;
     this.scene = viewer.scene;
     this.renderer = viewer.renderer;
@@ -24,7 +24,7 @@ export default class Environment {
     this.FogController = new FogController(viewer);
     this.setRenderer(renderer);
     this.initLights(lights);
-    this.initSkybox(skybox);
+    this.initSkybox(skyBox);
     this.setFog(fog);
     this.setPostProcessing(postProcessing);
   }
@@ -33,6 +33,9 @@ export default class Environment {
     const { exposure, shadowEnabled } = renderer;
     this.renderer.shadowMap.enabled = shadowEnabled;
     this.renderer.toneMappingExposure = exposure || 1; // 渲染器将允许多少光线进入
+    // this.viewer.ambientLight.visible = !!isAmientLight;
+    // this.viewer.ambientLight.intensity = intensity || 0;
+    // this.viewer.ambientLight.intensity = 0.1;
     // this.renderer.logarithmicDepthBuffer = true;
   }
 

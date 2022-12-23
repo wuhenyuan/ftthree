@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-12-12 15:30:23
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-19 11:41:00
+ * @LastEditors: xjh
+ * @LastEditTime: 2022-12-23 18:38:58
  * @FilePath: \ftthree\src\Viewer\skyboxController.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -57,13 +57,14 @@ class BackGround {
 
   addSkyBox(opts) {
     const type = opts.skyType || 'sphere';
-    const { radius, texture, position, rotation } = opts;
+    const { radius, texture, position, rotation, rotateY } = opts;
     if (type === 'sphere') {
       SkyUtils.createSphereSkyBox(radius, texture).then(skySphereBox => {
         const skybox = skySphereBox;
         skybox.name = 'skybox2';
         skybox.position.set(...position);
-        skybox.rotation.set(...rotation);
+        if (rotation) skybox.rotation.set(...rotation);
+        if (rotateY) skybox.rotateY(rotateY);
         this.skyGroup.add(skySphereBox);
       });
     } else if (type === 'cube') {
