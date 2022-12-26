@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-12-12 15:30:23
- * @LastEditors: xjh
- * @LastEditTime: 2022-12-23 18:38:58
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-12-26 16:30:29
  * @FilePath: \ftthree\src\Viewer\skyboxController.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -35,7 +35,7 @@ class BackGround {
   addBackGround(opts) {
     this.skyGroup.clear();
     switch (opts.type) {
-      case 'skybox':
+      case 'skyBox':
         this.addSkyBox(opts);
         break;
       case 'image':

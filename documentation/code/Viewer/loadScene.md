@@ -192,7 +192,7 @@ title: viewer
                   lensDistance: 1
                 }
               ],
-              skybox: {
+              skyBox: {
                 type: 'noBackGround',
                 skyType: '',
                 texture: '',
@@ -504,8 +504,8 @@ title: viewer
                 }
               ],
               // 天空盒子
-              skybox: {
-                type: 'skybox',
+              skyBox: {
+                type: 'skyBox',
                 skyType: 'sphere',
                 texture: '../assets/images/earthSource/night6.jpg',
                 color: '',

@@ -42,7 +42,6 @@ title: backGround
 ::: details 代码示例
 
 ```html
-dai
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -52,7 +51,7 @@ dai
       content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"
     />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>背景类</title>
+    <title>渐变天空</title>
     <style>
       * {
         margin: 0;
@@ -256,7 +255,7 @@ dai
 
       const backGround = new ftthree.BackGround(viewer);
       backGround.addBackGround({
-        type: 'skybox',
+        type: 'skyBox',
         skyType: 'sphere',
         texture: 'http://10.0.3.10/ftthree/skybox/4.jpg',
         color: '',
@@ -269,7 +268,7 @@ dai
         switch (key) {
           case '环境光照贴图':
             backGround.addBackGround({
-              type: 'skybox',
+              type: 'skyBox',
               skyType: 'sphere',
               texture: 'http://10.0.3.10/ftthree/skybox/4.jpg',
               color: '',

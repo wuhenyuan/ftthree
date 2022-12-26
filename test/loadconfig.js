@@ -97,7 +97,7 @@ const sceneConfig = {
           }
         ],
         skyBox: {
-          type: 'skybox',
+          type: 'skyBox',
           skyType: 'sphere',
           texture: lightsky,
           color: '',
