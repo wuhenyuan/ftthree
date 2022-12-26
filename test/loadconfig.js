@@ -96,7 +96,7 @@ const sceneConfig = {
             isHelper: false
           }
         ],
-        skybox: {
+        skyBox: {
           type: 'skybox',
           skyType: 'sphere',
           texture: lightsky,
@@ -268,7 +268,7 @@ const sceneConfig = {
           }
         ],
         // 天空盒子
-        skybox: {
+        skyBox: {
           type: 'skybox',
           skyType: 'sphere',
           texture: lightsky,

@@ -1,4 +1,4 @@
-## 0.3.4 (2022-12-23)
+## 0.3.4 (2022-12-26)
 
 ### ✨ Features | 新功能
 
@@ -178,3 +178,4 @@
 - **components:** 增加 gltfloader 扩展以及 hdr 的室内扩展 ([125a697](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/125a697))
 - **components:** d 修复网格热力 BUG ([c11c038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c11c038))
 - **components:** renderer 引入多渲染目标，对后处理逻辑进行优化 ([bb75208](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bb75208))
+- **components:** sdk 兼容 BI 编辑器的导出配置 ([d1d667e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1d667e))

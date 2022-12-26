@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
- * @LastEditors: xjh
- * @LastEditTime: 2022-12-23 18:34:38
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2022-12-26 16:27:18
  */
 import FogController from '../Viewer/fogController';
 // import SkyBox from './skybox';
@@ -44,20 +44,6 @@ export default class Environment {
   }
 
   initSkybox(opts) {
-    // this.skyGroup = new Group();
-    // this.skyGroup.name = 'skybox';
-    // this.scene.add(this.skyGroup);
-    // const type = skybox.type || 'sphere';
-    // if (type === 'sphere') {
-    //   this.skybox = new SkyBox({ group: this.skyGroup, data: skybox });
-    // } else if (type === 'cube') {
-    //   SkyUtils.createSkyFromTextures(skybox.texture).then(texture => {
-    //     this.scene.background = texture;
-    //   });
-    // } else if (type === 'dynamic') {
-    //   const sky1 = SkyUtils.createDynamicSky(skybox, this.animationManager);
-    //   this.skyGroup.add(sky1);
-    // }
     // eslint-disable-next-line no-unused-vars
     const defaultOpts = {
       type: 'noBackGround',
@@ -86,18 +72,6 @@ export default class Environment {
     this.clearEnvironment();
     this.setRenderer(renderer);
     this.lights.reload(lights);
-    // const type = skybox.type || 'sphere';
-    // if (type === 'sphere') {
-    //   // this.skybox.reload(skybox);
-    //   this.skybox = new SkyBox({ group: this.skyGroup, data: skybox });
-    // } else if (type === 'cube') {
-    //   SkyUtils.createSkyFromTextures(skybox.texture).then(texture => {
-    //     this.scene.background = texture;
-    //   });
-    // } else if (type === 'dynamic') {
-    //   const sky1 = SkyUtils.createDynamicSky(skybox, this.animationManager);
-    //   this.skyGroup.add(sky1);
-    // }
     this.initSkybox(skybox);
     this.setFog(fog);
     this.setPostProcessing(postProcessing);
