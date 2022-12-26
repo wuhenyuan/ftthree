@@ -127,6 +127,7 @@
 - **components:** 调整网格地面初始化效果 ([8fa8d02](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8fa8d02))
 - **components:** 调整下雨效果 ([7d7566b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7d7566b))
 - **components:** 调整 entity 的 postion、scale 等参数结构以及绑定事件 ([d2884e6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d2884e6))
+- **components:** 调整 ocean 类参数 ([9124e12](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9124e12))
 - **components:** 动态天空切换 bug ([4a45469](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4a45469))
 - **components:** 翻 y 轴后对光墙的修改 ([92ab6ec](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92ab6ec))
 - **components:** 泛光设置不显示 bug 修复 ([6f41022](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6f41022))
