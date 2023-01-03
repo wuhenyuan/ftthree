@@ -9817,6 +9817,11 @@ postcss@^8.4.16:
     picocolors "^1.0.0"
     source-map-js "^1.0.2"
 
+postprocessing@^6.29.2:
+  version "6.29.2"
+  resolved "http://10.0.3.242:4837/postprocessing/-/postprocessing-6.29.2.tgz#b369007f7f4d5232c27d7a0a6083221425b043c7"
+  integrity sha512-L+zyFPkywW4/Zp3A84aZzN3y/UNao9j7+2c4nwnugZyRXnMur6woDG4MrGKpSYlQy5o73NNzgSkx9s5iGpYUfg==
+
 prelude-ls@^1.2.1:
   version "1.2.1"
   resolved "http://10.0.3.242:4837/prelude-ls/-/prelude-ls-1.2.1.tgz"

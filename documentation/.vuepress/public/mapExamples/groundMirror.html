@@ -3,7 +3,7 @@
  * @Autor: zwr
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-09 10:04:29
+ * @LastEditTime: 2023-01-03 10:44:23
 -->
 <html lang="en">
 
@@ -88,6 +88,7 @@
     });
     mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(50, 280, 400);
+    mesh.name = 'greenBox';
     viewer.scene.add(mesh);
     // selects.push(mesh);
 
@@ -97,6 +98,7 @@
     });
     mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(-600, 300, 100);
+    mesh.name = 'cyanBox';
     viewer.scene.add(mesh);
 
     geometry = new ftthree.ConeGeometry(250, 500, 640);
@@ -105,24 +107,19 @@
     });
     mesh = new ftthree.Mesh(geometry, material);
     mesh.position.set(800, 280, 300);
+    mesh.name = 'yellowBox';
     viewer.scene.add(mesh);
 
-    const mirror = ftthree.GroundMirror('mirror',
-      3000,
-      2500,
-      300, [0, 0, 0]);
-    viewer.scene.add(mirror);
-
-    // 辅助平面参考，更好知道自己创建镜面形状
-    const material1 = new ftthree.MeshStandardMaterial({
-      color: '0xffffff',
-      transparent: true,
-      opacity: 0.5
+    const mirror = ftthree.GroundMirror({
+      width: 3000,
+      height: 2500,
+      radius: 300,
+      position: [0, 0, 0],
+      opacity: 0.3,
+      quality: 512,
+      scene: viewer.scene
     });
-    const mesh1 = new ftthree.Mesh(mirror.geometry, material1);
-    mesh1.rotateX(-Math.PI / 2);
-    mesh1.position.set(0, 1, 0);
-    viewer.scene.add(mesh1);
+
     window.mirror = mirror;
 
   </script>

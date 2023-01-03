@@ -36,63 +36,61 @@
     let container = document.getElementById('three-container');
     const sceneConfig = {
       staticSourceUrl: `http://10.0.3.10/ftthree`,
-      themeConfig: [
-        {
-          cameraConfig: {
-            to: {
-              position: [135.6074, 69.8164, 224.5559],
-              target: [-10.8963, -6.9714, -21.7416]
-            },
-            maxDistance: 550,
-            minDistance: 0,
-            dollySpeed: 0.4,
-            truckSpeed: 0.6,
-            polarRotateSpeed: 0.4,
-            azimuthRotateSpeed: 0.4,
-            dampingFactor: 0.4,
-            draggingDampingFactor: 0.25,
-            near: 0.1,
+      themeConfig: [{
+        cameraConfig: {
+          to: {
+            position: [135.6074, 69.8164, 224.5559],
+            target: [-10.8963, -6.9714, -21.7416]
+          },
+          dollySpeed: 0.4,
+          truckSpeed: 0.6,
+          polarRotateSpeed: 0.4,
+          azimuthRotateSpeed: 0.4,
+          dampingFactor: 0.4,
+          draggingDampingFactor: 0.25,
+          fov: 45, // 视场角
+          viewDistanceMin: 0.1, // 最小可视距离
+          viewDistanceMax: 10000, // 最大可视距离
+          distanceMin: 0, // 裁剪面最小距离
+          distanceMax: 550, // 裁剪面最大距离
+          inclinationAngleMin: -90, // 最小俯仰角
+          inclinationAngleMax: 90, // 最大俯仰角
+          flyTime: 1
+        },
+        effects: [],
+        environment: {
+          renderer: {
+            exposure: 0.3,
+            shadowEnabled: true // 是否开启阴影
+          },
+          lights: [],
+          skyBox: {},
+          fog: {
+            isOpen: true,
+            color: '#4a90e2',
+            near: 100,
             far: 10000
           },
-          effects: [],
-          environment: {
-            renderer: {
-              isAmientLight: true,
-              intensity: 1.5,
-              exposure: 0.3,
-              shadowEnabled: true // 是否开启阴影
-            },
-            lights: [],
-            skybox: {},
-            fog: {
-              isOpen: true,
-              color: 0x4a90e2,
-              near: 100,
-              far: 10000
-            },
-            postProcessing: {},
-          },
-          models: [
-            {
-              key: 'peilou',
-              url: `model/zhongzhuanzhan.glb`,
-              depthTestState: true,
-              depthWrite: true,
-              isBloom: false,
-              bloomList: [], // 泛光模型列表
-              castShadow: false,
-              receiveShadow: false,
-              transparent: true,
-              position: [0, 0, 0],
-              opacity: 1.0,
-              renderOrder: 13,
-              scale: [1, 1, 1],
-              rotate: [0, -Math.PI / 1.8, 0],
-              envmapUrl: []
-            },
-          ],
-        }
-      ],
+          postProcessing: {},
+        },
+        models: [{
+          key: 'peilou',
+          url: `model/zhongzhuanzhan.glb`,
+          depthTestState: true,
+          depthWrite: true,
+          isBloom: false,
+          bloomList: [], // 泛光模型列表
+          castShadow: false,
+          receiveShadow: false,
+          transparent: true,
+          position: [0, 0, 0],
+          opacity: 1.0,
+          renderOrder: 13,
+          scale: [1, 1, 1],
+          rotate: [0, -Math.PI / 1.8, 0],
+          envmapUrl: []
+        }, ],
+      }],
     };
 
     const SkyUtils = ftthree.SkyUtils;
@@ -100,11 +98,11 @@
     const Viewer = ftthree.Viewer;
     const GlbLayer = ftthree.GlbLayer;
     const Weather = ftthree.Weather;
-    
+
 
     const pending = [
       SkyUtils.createSkyFromTextures('http://10.0.3.10/ftthree/skybox/afternoon/'),
-      SkyUtils.createSphereSkyBox(5000,'http://10.0.3.10/ftthree/skybox/27.jpg')
+      SkyUtils.createSphereSkyBox(5000, 'http://10.0.3.10/ftthree/skybox/27.jpg')
     ];
 
     let backgroundTextures;
@@ -125,7 +123,7 @@
         viewer.scene.background = null;
         viewer.scene.add(backgroundTextures[1]);
       }
-    }  
+    }
 
     const updateFog = val => {
       viewer.scene.fog.density = val;
@@ -146,14 +144,12 @@
 
     let lightsController = new LightsController({
       scene: viewer.scene,
-      data: [
-        {
-          type: 'ambientLight',
-          intensity: 2.0,
-          color: 0xffffff,
-          visible: true
-        },
-      ]
+      data: [{
+        type: 'ambientLight',
+        intensity: 2.0,
+        color: 0xffffff,
+        visible: true
+      }, ]
     });
 
     const glbLayer = new GlbLayer(viewer.renderer);
@@ -174,7 +170,7 @@
     // 添加雾化
     viewer.scene.fog = new ftthree.FogExp2(0x3d3d3d, 0.002);
 
-    viewer.cameraControl.controls.maxPolarAngle =(Math.PI / 180) * 75;
+    viewer.cameraControl.controls.maxPolarAngle = (Math.PI / 180) * 75;
     viewer.cameraControl.controls.screenSpacePanning = false;
 
     const gui = new dat.GUI();
@@ -191,11 +187,11 @@
       '小雨': 1,
       '中雨': 2,
       '大雨': 3,
-      '暴雨': 4,  
+      '暴雨': 4,
       '小雪': 5,
       '中雪': 6,
       '大雪': 7,
-      '暴雪': 8,  
+      '暴雪': 8,
     }).onChange(val => {
       val = Number(val);
       lightsController.lensflare.visible = !val;
@@ -305,7 +301,7 @@
           sizeAttenuation: true,
           ...snowOpts
         });
-     
+
         viewer.addEntityLayer([weather], 'effect', cb);
 
         weather.group.traverse(el => {
@@ -316,8 +312,9 @@
           }
         });
       }
-      
+
     });
+
   </script>
 </body>
 

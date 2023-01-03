@@ -1,3 +1,54 @@
+diff --git a/node_modules/three/examples/jsm/objects/Reflector.js b/node_modules/three/examples/jsm/objects/Reflector.js
+index 6dae121..1fc6c89 100644
+--- a/node_modules/three/examples/jsm/objects/Reflector.js
++++ b/node_modules/three/examples/jsm/objects/Reflector.js
+@@ -59,7 +59,7 @@ class Reflector extends Mesh {
+ 		material.uniforms[ 'tDiffuse' ].value = renderTarget.texture;
+ 		material.uniforms[ 'color' ].value = color;
+ 		material.uniforms[ 'textureMatrix' ].value = textureMatrix;
+-
++		material.uniforms[ 'alpha' ].value = options.opacity  || 0.3;  // 新增透明度的设置
+ 		this.material = material;
+ 
+ 		this.onBeforeRender = function ( renderer, scene, camera ) {
+@@ -207,8 +207,10 @@ Reflector.ReflectorShader = {
+ 
+ 		'textureMatrix': {
+ 			value: null
+-		}
+-
++		},
++		'alpha':{
++			value: .3
++		},
+ 	},
+ 
+ 	vertexShader: /* glsl */`
+@@ -232,12 +234,14 @@ Reflector.ReflectorShader = {
+ 		uniform vec3 color;
+ 		uniform sampler2D tDiffuse;
+ 		varying vec4 vUv;
++		uniform float alpha;
++		uniform float blur;
+ 
+ 		#include <logdepthbuf_pars_fragment>
+ 
+ 		float blendOverlay( float base, float blend ) {
+ 
+-			return( base < 0.5 ? ( 2.0 * base * blend ) : ( 1.0 - 2.0 * ( 1.0 - base ) * ( 1.0 - blend ) ) );
++			return( base < 1.0 ? ( .3 * base * blend ) : ( 1.0 - 2.0 * ( 1.0 - base ) * ( 1.0 - blend ) ) );
+ 
+ 		}
+ 
+@@ -252,7 +256,7 @@ Reflector.ReflectorShader = {
+ 			#include <logdepthbuf_fragment>
+ 
+ 			vec4 base = texture2DProj( tDiffuse, vUv );
+-			gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );
++			gl_FragColor = vec4( blendOverlay( base.rgb, color ), alpha );
+ 
+ 			#include <encodings_fragment>
+ 
 diff --git a/node_modules/three/examples/jsm/objects/Water2.js b/node_modules/three/examples/jsm/objects/Water2.js
 index 01c0fab..599ab9b 100644
 --- a/node_modules/three/examples/jsm/objects/Water2.js

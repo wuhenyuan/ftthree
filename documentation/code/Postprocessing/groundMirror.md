@@ -1,32 +1,21 @@
----
-title: groundMirror
----
-
-# groundMirror
-
-## Functions
-
-<dl>
-<dt><a href="#GroundMirror">GroundMirror(name, position, boundary)</a></dt>
-<dd><p>光滑地面，例如地砖的镜面反射</p>
-</dd>
-</dl>
-
 <a name="GroundMirror"></a>
 
-## GroundMirror(name, width, height, radius, position)
+## GroundMirror(options)
 
 光滑地面，例如地砖的镜面反射(shape)
 
 **Kind**: global function
 
-| Param    | Type                | Description |
-| -------- | ------------------- | ----------- |
-| name     | <code>string</code> | 名称        |
-| width    | <code>number</code> | 宽          |
-| height   | <code>number</code> | 高          |
-| radius   | <code>number</code> | 半径        |
-| position | <code>Array</code>  | 位置        |
+| Param            | Type                | Description  |
+| ---------------- | ------------------- | ------------ |
+| options          | <code>object</code> | 参数         |
+| options.width    | <code>number</code> | 宽           |
+| options.height   | <code>number</code> | 高           |
+| options.radius   | <code>number</code> | 半径         |
+| options.position | <code>Array</code>  | 位置         |
+| options.opacity  | <code>number</code> | 透明度       |
+| options.scene    | <code>number</code> | 场景         |
+| options.quality  | <code>number</code> | 反射纹理质量 |
 
 ## **运行示例**
 
@@ -43,6 +32,13 @@ title: groundMirror
 ::: details 代码示例
 
 ```html
+<!--
+ * @Description:
+ * @Autor: zwr
+ * @Date: 2021-09-15 16:09:45
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-01-03 10:44:23
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -127,6 +123,7 @@ title: groundMirror
       });
       mesh = new ftthree.Mesh(geometry, material);
       mesh.position.set(50, 280, 400);
+      mesh.name = 'greenBox';
       viewer.scene.add(mesh);
       // selects.push(mesh);
 
@@ -136,6 +133,7 @@ title: groundMirror
       });
       mesh = new ftthree.Mesh(geometry, material);
       mesh.position.set(-600, 300, 100);
+      mesh.name = 'cyanBox';
       viewer.scene.add(mesh);
 
       geometry = new ftthree.ConeGeometry(250, 500, 640);
@@ -144,21 +142,19 @@ title: groundMirror
       });
       mesh = new ftthree.Mesh(geometry, material);
       mesh.position.set(800, 280, 300);
+      mesh.name = 'yellowBox';
       viewer.scene.add(mesh);
 
-      const mirror = ftthree.GroundMirror('mirror', 3000, 2500, 300, [0, 0, 0]);
-      viewer.scene.add(mirror);
-
-      // 辅助平面参考，更好知道自己创建镜面形状
-      const material1 = new ftthree.MeshStandardMaterial({
-        color: '0xffffff',
-        transparent: true,
-        opacity: 0.5
+      const mirror = ftthree.GroundMirror({
+        width: 3000,
+        height: 2500,
+        radius: 300,
+        position: [0, 0, 0],
+        opacity: 0.3,
+        quality: 512,
+        scene: viewer.scene
       });
-      const mesh1 = new ftthree.Mesh(mirror.geometry, material1);
-      mesh1.rotateX(-Math.PI / 2);
-      mesh1.position.set(0, 1, 0);
-      viewer.scene.add(mesh1);
+
       window.mirror = mirror;
     </script>
   </body>
