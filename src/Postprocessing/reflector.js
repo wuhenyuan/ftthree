@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 11:37:38
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-03 10:43:58
+ * @LastEditTime: 2023-01-03 17:23:34
  * @FilePath: \ftthree\src\Viewer\reflector.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -77,7 +77,7 @@ function GroundMirror({ width, height, radius, position, opacity, scene, quality
     textureHeight: quality || window.innerWidth * window.devicePixelRatio,
     textureWidth: quality || window.innerHeight * window.devicePixelRatio,
     color: 0x777777,
-    opacity
+    opacity: opacity || 0.8
   });
   mirror.material.transparent = true;
   mirror.position.set(...position);

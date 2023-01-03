@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:32:36
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-12 11:54:26
+ * @LastEditTime: 2023-01-03 17:23:18
  */
 import * as THREE from 'three';
 import { GroundMirror } from '../Postprocessing/reflector';
@@ -62,8 +62,16 @@ export default class EffectsManage {
   }
 
   addReflector(effectOpts) {
-    const { width, height, radius, position, name } = effectOpts;
-    const mirror = GroundMirror(name, width, height, radius, position);
+    const { width, height, radius, position, opacity, quality } = effectOpts;
+    const mirror = GroundMirror({
+      width,
+      height,
+      radius,
+      position,
+      opacity,
+      quality,
+      scene: this.viewer.scene
+    });
     this.layer.add(mirror);
   }
 

@@ -1,4 +1,4 @@
-## 0.3.4 (2022-12-26)
+## 0.3.4 (2023-01-03)
 
 ### ✨ Features | 新功能
 
@@ -21,6 +21,7 @@
 - **components:** 调整灯光 ([fed97bc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fed97bc))
 - **components:** 调整后处理逻辑模块，便于初始化的时候传入后处理参数 ([c210d1a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c210d1a))
 - **components:** 调整环境 hdr ([57ff930](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57ff930))
+- **components:** 调整镜面反射的参数，新增透明度，以及 blur 调整 ([3da59c8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3da59c8))
 - **components:** 调整模型文档 ([5705f0c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5705f0c))
 - **components:** 调整配置项的天空盒的位置参数和旋转参数 ([3d344df](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d344df))
 - **components:** 调整热力图的轴 ([62c8baa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/62c8baa))
