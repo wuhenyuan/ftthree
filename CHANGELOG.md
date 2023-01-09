@@ -1,4 +1,4 @@
-## 0.3.4 (2023-01-04)
+## 0.3.4 (2023-01-09)
 
 ### ✨ Features | 新功能
 
@@ -65,6 +65,7 @@
 - **components:** 新增模型加载测试页面 ([9777f97](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9777f97))
 - **components:** 新增模型加载以及周边环境反射 ([188f223](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/188f223))
 - **components:** 新增配置项的天空盒旋转操作 ([18d13cc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18d13cc))
+- **components:** 新增碰撞检测以及虚拟人物键盘控制（第一人称） ([a9ddfad](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a9ddfad))
 - **components:** 新增球形天空盒示例 ([e8bb5b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8bb5b4))
 - **components:** 新增热力图 ([4cc2748](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4cc2748))
 - **components:** 新增上升飞线 ([fdc289e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fdc289e))

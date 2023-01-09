@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2020-10-14 15:24:19
- * @LastEditTime: 2023-01-09 15:17:08
+ * @LastEditTime: 2023-01-09 18:47:49
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \maptalks.three-master\demo\minjs\pulse-shine.html
@@ -47,7 +47,9 @@
       center: [0, 0],
       height: 10
     });
+    viewer.camera.near = 0.01;
     window.viewer = viewer;
+    viewer.ambientLight.visible = false; // 隐藏基础灯光
     // 天空盒子
     ftthree.SkyUtils.createSkyFromTextures('http://10.0.3.10/ftthree/skybox/218/')
       .then(
@@ -55,40 +57,75 @@
           viewer.scene.background = texture;
         }
       );
-    const glbLayer = new ftthree.GlbLayer(viewer.renderer);
-    glbLayer.addGltfModel(
-      'http://10.0.3.10/lizhenIOC/glb/jigui.glb',
-      'zhongzhuanzhan',
-      null,
-      (model, animation) => {
-        viewer.scene.add(model);
-      }
-    );
 
-    console.log(viewer.environmentHDR.pmremGenerator);
+    const addGlb = (envMap) => {
+      // 加载测试模型
+      const glbLayer = new ftthree.GlbLayer(viewer.renderer);
+      glbLayer.addGltfModel(
+        'http://10.0.3.10/lizhenIOC/glb/jigui.glb',
+        'zhongzhuanzhan',
+        null,
+        (model, animation) => {
+          viewer.scene.add(model);
+          //   model.traverse((child) => {
+          //     if (child.isMesh) {
+          //       child.material.envMap = envMap;
+          //       child.material.needsUpdate = true;
+          //     }
 
+          //   });
+        }
+      );
+    }
+
+
+
+
+    // 初始化环境贴图变量
+    let envTestMap;
     const addHdr = () => {
-      viewer.environmentHDR.getEquirectangularMapTexture(
+      const url = 'http://10.0.3.10/lizhenIOC/hd/';
+      const paths = [
+        url + 'px.png',
+        url + 'nx.png',
+        url + 'py.png',
+        url + 'ny.png',
+        url + 'pz.png',
+        url + 'nz.png'
+      ];
+      viewer.environmentHDR.getCubeMapTexture(
         viewer.environmentHDR.pmremGenerator,
-        'http://10.0.3.10/ftthree/020.hdr',
+        paths,
         envmap => {
+          console.log(envmap);
           viewer.scene.environment = envmap;
-        },
-        false
+          addGlb(envmap);
+        }
       );
     };
 
     addHdr();
 
+
+
+
+
+
+
     const params = {
-      envMap: 'EquirectangularHDR'
+      envMap: 'CUBEHDR'
     };
 
     const gui = new dat.GUI();
     gui.add(params, 'envMap', ['EquirectangularHDR', 'CUBEHDR', 'Neutral']).onChange(value => {
       if (value === 'EquirectangularHDR') {
         // 环境hdr
-        addHdr();
+        viewer.environmentHDR.getEquirectangularMapTexture(
+          viewer.environmentHDR.pmremGenerator,
+          'http://10.0.3.10/ftthree/020.hdr',
+          envmap => {
+            viewer.scene.environment = envmap;
+          });
       } else if (value === 'CUBEHDR') {
         // cube hdr
         const url = 'http://10.0.3.10/lizhenIOC/hd/';
@@ -114,6 +151,7 @@
           '',
           envmap => {
             viewer.scene.environment = envmap;
+            envTestMap = envmap;
           },
           true
         );

@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/examples/jsm/objects/Reflector.js b/node_modules/three/examples/jsm/objects/Reflector.js
-index 6dae121..1fc6c89 100644
+index 6dae121..32c0e2c 100644
 --- a/node_modules/three/examples/jsm/objects/Reflector.js
 +++ b/node_modules/three/examples/jsm/objects/Reflector.js
 @@ -59,7 +59,7 @@ class Reflector extends Mesh {
@@ -24,7 +24,7 @@ index 6dae121..1fc6c89 100644
  	},
  
  	vertexShader: /* glsl */`
-@@ -232,12 +234,14 @@ Reflector.ReflectorShader = {
+@@ -232,6 +234,8 @@ Reflector.ReflectorShader = {
  		uniform vec3 color;
  		uniform sampler2D tDiffuse;
  		varying vec4 vUv;
@@ -32,13 +32,6 @@ index 6dae121..1fc6c89 100644
 +		uniform float blur;
  
  		#include <logdepthbuf_pars_fragment>
- 
- 		float blendOverlay( float base, float blend ) {
- 
--			return( base < 0.5 ? ( 2.0 * base * blend ) : ( 1.0 - 2.0 * ( 1.0 - base ) * ( 1.0 - blend ) ) );
-+			return( base < 1.0 ? ( .3 * base * blend ) : ( 1.0 - 2.0 * ( 1.0 - base ) * ( 1.0 - blend ) ) );
- 
- 		}
  
 @@ -252,7 +256,7 @@ Reflector.ReflectorShader = {
  			#include <logdepthbuf_fragment>
@@ -69,4 +62,16 @@ index 01c0fab..599ab9b 100644
 +		this.material.uniforms[ 'tRefractionMap' ].value = refractionMap || refractor.getRenderTarget().texture;
  		this.material.uniforms[ 'tNormalMap0' ].value = normalMap0;
  		this.material.uniforms[ 'tNormalMap1' ].value = normalMap1;
+ 
+diff --git a/node_modules/three/src/extras/PMREMGenerator.js b/node_modules/three/src/extras/PMREMGenerator.js
+index 9e752b9..c1765b3 100644
+--- a/node_modules/three/src/extras/PMREMGenerator.js
++++ b/node_modules/three/src/extras/PMREMGenerator.js
+@@ -416,7 +416,6 @@ class PMREMGenerator {
+ 		const size = this._cubeSize;
+ 
+ 		_setViewport( cubeUVRenderTarget, 0, 0, 3 * size, 2 * size );
+-
+ 		renderer.setRenderTarget( cubeUVRenderTarget );
+ 		renderer.render( mesh, _flatCamera );
  

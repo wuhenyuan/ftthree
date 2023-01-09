@@ -72,6 +72,14 @@ title: hdr
 ::: details 代码示例
 
 ```html
+<!--
+ * @Author: your name
+ * @Date: 2020-10-14 15:24:19
+ * @LastEditTime: 2023-01-09 16:31:30
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @Description: In User Settings Edit
+ * @FilePath: \maptalks.three-master\demo\minjs\pulse-shine.html
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -109,19 +117,19 @@ title: hdr
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
         center: [0, 0],
-        height: 1000
+        height: 10
       });
       window.viewer = viewer;
+      viewer.ambientLight.visible = false; // 隐藏基础灯光
       // 天空盒子
       ftthree.SkyUtils.createSkyFromTextures('http://10.0.3.10/ftthree/skybox/218/').then(
         texture => {
           viewer.scene.background = texture;
         }
       );
-      const url = 'http://10.0.3.10/ftthree/020.hdr';
       const glbLayer = new ftthree.GlbLayer(viewer.renderer);
       glbLayer.addGltfModel(
-        'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
+        'http://10.0.3.10/lizhenIOC/glb/jigui.glb',
         'zhongzhuanzhan',
         null,
         (model, animation) => {
@@ -129,10 +137,12 @@ title: hdr
         }
       );
 
+      console.log(viewer.environmentHDR.pmremGenerator);
+
       const addHdr = () => {
         viewer.environmentHDR.getEquirectangularMapTexture(
           viewer.environmentHDR.pmremGenerator,
-          url,
+          'http://10.0.3.10/ftthree/020.hdr',
           envmap => {
             viewer.scene.environment = envmap;
           },
@@ -153,18 +163,20 @@ title: hdr
           addHdr();
         } else if (value === 'CUBEHDR') {
           // cube hdr
+          const url = 'http://10.0.3.10/lizhenIOC/hd/';
           const paths = [
-            'http://10.0.3.10/ftthree/images/envmap/px.png',
-            'http://10.0.3.10/ftthree/images/envmap/nx.png',
-            'http://10.0.3.10/ftthree/images/envmap/py.png',
-            'http://10.0.3.10/ftthree/images/envmap/ny.png',
-            'http://10.0.3.10/ftthree/images/envmap/pz.png',
-            'http://10.0.3.10/ftthree/images/envmap/nz.png'
+            url + 'px.png',
+            url + 'nx.png',
+            url + 'py.png',
+            url + 'ny.png',
+            url + 'pz.png',
+            url + 'nz.png'
           ];
           viewer.environmentHDR.getCubeMapTexture(
             viewer.environmentHDR.pmremGenerator,
             paths,
             envmap => {
+              console.log(envmap);
               viewer.scene.environment = envmap;
             }
           );

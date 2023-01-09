@@ -2,19 +2,24 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2021-11-08 15:18:27
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-08 15:36:32
+ * @LastEditTime: 2023-01-09 20:54:43
  * @FilePath: \ftthree\src\Viewer\hdr.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment';
 import {
-  // ShaderChunk,
+  DefaultLoadingManager,
   PMREMGenerator,
   HalfFloatType,
+  LinearFilter,
+  CubeReflectionMapping,
   CubeTextureLoader,
-  sRGBEncoding
+  sRGBEncoding,
+  RGBAFormat,
+  EquirectangularReflectionMapping
 } from 'three';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment';
+// import { HDRCubeTextureLoader } from 'three/examples/jsm/loaders/HDRCubeTextureLoader';
 
 class EnvironmentHDR {
   /**
@@ -24,6 +29,11 @@ class EnvironmentHDR {
   constructor(opts) {
     const { renderer } = opts;
     this.pmremGenerator = new PMREMGenerator(renderer);
+    DefaultLoadingManager.onLoad = () => {
+      // 释放资源
+      console.log('释放pmremGenerator资源');
+      this.pmremGenerator.dispose();
+    };
     // this.pmremGenerator.compileEquirectangularShader();
   }
 
@@ -46,11 +56,12 @@ class EnvironmentHDR {
           rgbmMap => {
             const texture = rgbmMap;
             // texture.flipY = false;
-
+            texture.mapping = EquirectangularReflectionMapping;
+            texture.magFilter = LinearFilter;
             const envMap = pmremGenerator.fromEquirectangular(texture).texture;
             resolve({ envMap });
             texture.dispose();
-            pmremGenerator.dispose();
+            // pmremGenerator.dispose();
             //  threescene.environment = envMap;
             callback(envMap);
           },
@@ -60,7 +71,7 @@ class EnvironmentHDR {
       } else {
         const envMap = this.pmremGenerator.fromScene(new RoomEnvironment()).texture;
         resolve({ envMap });
-        pmremGenerator.dispose();
+        // pmremGenerator.dispose();
         //  threescene.environment = envMap;
         callback(envMap);
       }
@@ -83,11 +94,15 @@ class EnvironmentHDR {
         paths,
         rgbmCubeMap => {
           const texture = rgbmCubeMap;
+          // texture.generateMipmaps = true;
+          texture.format = RGBAFormat;
+          // texture.magFilter = LinearFilter;
+          texture.mapping = CubeReflectionMapping;
           texture.encoding = sRGBEncoding;
           const rgbmCubeRenderMap = pmremGenerator.fromCubemap(rgbmCubeMap).texture;
           resolve({ rgbmCubeRenderMap });
           texture.dispose();
-          pmremGenerator.dispose();
+          // pmremGenerator.dispose();
           callback(rgbmCubeRenderMap);
         },
         undefined,
