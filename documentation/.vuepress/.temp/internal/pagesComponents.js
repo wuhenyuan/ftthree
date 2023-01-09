@@ -7,14 +7,20 @@ export const pagesComponents = {
   "v-146a1089": defineAsyncComponent(() => import(/* webpackChunkName: "v-146a1089" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/index.html.vue")),
   // path: /update/
   "v-5c0c536d": defineAsyncComponent(() => import(/* webpackChunkName: "v-5c0c536d" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/update/index.html.vue")),
-  // path: /code/DrawHelper/__index__.html
-  "v-343684db": defineAsyncComponent(() => import(/* webpackChunkName: "v-343684db" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/DrawHelper/__index__.html.vue")),
   // path: /code/Animation/buildingSplit.html
   "v-58dfdd32": defineAsyncComponent(() => import(/* webpackChunkName: "v-58dfdd32" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Animation/buildingSplit.html.vue")),
   // path: /code/Animation/perspectiveMode.html
   "v-0aa516ce": defineAsyncComponent(() => import(/* webpackChunkName: "v-0aa516ce" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Animation/perspectiveMode.html.vue")),
   // path: /code/Animation/__index__.html
   "v-754d5b5b": defineAsyncComponent(() => import(/* webpackChunkName: "v-754d5b5b" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Animation/__index__.html.vue")),
+  // path: /code/Control/collision.html
+  "v-5ff3007c": defineAsyncComponent(() => import(/* webpackChunkName: "v-5ff3007c" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Control/collision.html.vue")),
+  // path: /code/Control/firstPersonCameraControl.html
+  "v-0b1d3faa": defineAsyncComponent(() => import(/* webpackChunkName: "v-0b1d3faa" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Control/firstPersonCameraControl.html.vue")),
+  // path: /code/Control/__index__.html
+  "v-401b5aa2": defineAsyncComponent(() => import(/* webpackChunkName: "v-401b5aa2" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Control/__index__.html.vue")),
+  // path: /code/DrawHelper/__index__.html
+  "v-343684db": defineAsyncComponent(() => import(/* webpackChunkName: "v-343684db" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/DrawHelper/__index__.html.vue")),
   // path: /code/Entity/entity.html
   "v-7d5a19da": defineAsyncComponent(() => import(/* webpackChunkName: "v-7d5a19da" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/entity.html.vue")),
   // path: /code/Entity/__index__.html
@@ -105,34 +111,14 @@ export const pagesComponents = {
   "v-390d130a": defineAsyncComponent(() => import(/* webpackChunkName: "v-390d130a" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/WeatherChange/modelConvert.html.vue")),
   // path: /code/WeatherChange/__index__.html
   "v-7c38e19b": defineAsyncComponent(() => import(/* webpackChunkName: "v-7c38e19b" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/WeatherChange/__index__.html.vue")),
+  // path: /newCode/Control/firstPersonCameraControl.html
+  "v-07cc3fd9": defineAsyncComponent(() => import(/* webpackChunkName: "v-07cc3fd9" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/newCode/Control/firstPersonCameraControl.html.vue")),
   // path: /code/Entity/Other/CSS3dBoard.html
   "v-42b33f65": defineAsyncComponent(() => import(/* webpackChunkName: "v-42b33f65" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Other/CSS3dBoard.html.vue")),
   // path: /code/Entity/Other/electricShield.html
   "v-1c23ed91": defineAsyncComponent(() => import(/* webpackChunkName: "v-1c23ed91" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Other/electricShield.html.vue")),
   // path: /code/Entity/Other/__index__.html
   "v-146b0d29": defineAsyncComponent(() => import(/* webpackChunkName: "v-146b0d29" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Other/__index__.html.vue")),
-  // path: /code/Entity/Plane/effectGround.html
-  "v-1fd37dea": defineAsyncComponent(() => import(/* webpackChunkName: "v-1fd37dea" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/effectGround.html.vue")),
-  // path: /code/Entity/Plane/ftHeatmap.html
-  "v-1116891e": defineAsyncComponent(() => import(/* webpackChunkName: "v-1116891e" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/ftHeatmap.html.vue")),
-  // path: /code/Entity/Plane/ocean.html
-  "v-5554439e": defineAsyncComponent(() => import(/* webpackChunkName: "v-5554439e" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/ocean.html.vue")),
-  // path: /code/Entity/Plane/planeWebm.html
-  "v-488d527a": defineAsyncComponent(() => import(/* webpackChunkName: "v-488d527a" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/planeWebm.html.vue")),
-  // path: /code/Entity/Plane/river.html
-  "v-27a5d43a": defineAsyncComponent(() => import(/* webpackChunkName: "v-27a5d43a" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/river.html.vue")),
-  // path: /code/Entity/Plane/__index__.html
-  "v-df659f46": defineAsyncComponent(() => import(/* webpackChunkName: "v-df659f46" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/__index__.html.vue")),
-  // path: /code/Entity/Point/lineText.html
-  "v-27958b16": defineAsyncComponent(() => import(/* webpackChunkName: "v-27958b16" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/lineText.html.vue")),
-  // path: /code/Entity/Point/marker.html
-  "v-5b48193d": defineAsyncComponent(() => import(/* webpackChunkName: "v-5b48193d" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/marker.html.vue")),
-  // path: /code/Entity/Point/riseCloud.html
-  "v-0ea00362": defineAsyncComponent(() => import(/* webpackChunkName: "v-0ea00362" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/riseCloud.html.vue")),
-  // path: /code/Entity/Point/weather.html
-  "v-b6e9d672": defineAsyncComponent(() => import(/* webpackChunkName: "v-b6e9d672" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/weather.html.vue")),
-  // path: /code/Entity/Point/__index__.html
-  "v-556766a9": defineAsyncComponent(() => import(/* webpackChunkName: "v-556766a9" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/__index__.html.vue")),
   // path: /code/Entity/Line/baseWall.html
   "v-bb721034": defineAsyncComponent(() => import(/* webpackChunkName: "v-bb721034" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Line/baseWall.html.vue")),
   // path: /code/Entity/Line/flowGlowPlaneLine.html
@@ -155,6 +141,28 @@ export const pagesComponents = {
   "v-a7f179bc": defineAsyncComponent(() => import(/* webpackChunkName: "v-a7f179bc" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Line/textureLine.html.vue")),
   // path: /code/Entity/Line/__index__.html
   "v-4b22ca5f": defineAsyncComponent(() => import(/* webpackChunkName: "v-4b22ca5f" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Line/__index__.html.vue")),
+  // path: /code/Entity/Plane/effectGround.html
+  "v-1fd37dea": defineAsyncComponent(() => import(/* webpackChunkName: "v-1fd37dea" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/effectGround.html.vue")),
+  // path: /code/Entity/Plane/ftHeatmap.html
+  "v-1116891e": defineAsyncComponent(() => import(/* webpackChunkName: "v-1116891e" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/ftHeatmap.html.vue")),
+  // path: /code/Entity/Plane/ocean.html
+  "v-5554439e": defineAsyncComponent(() => import(/* webpackChunkName: "v-5554439e" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/ocean.html.vue")),
+  // path: /code/Entity/Plane/planeWebm.html
+  "v-488d527a": defineAsyncComponent(() => import(/* webpackChunkName: "v-488d527a" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/planeWebm.html.vue")),
+  // path: /code/Entity/Plane/river.html
+  "v-27a5d43a": defineAsyncComponent(() => import(/* webpackChunkName: "v-27a5d43a" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/river.html.vue")),
+  // path: /code/Entity/Plane/__index__.html
+  "v-df659f46": defineAsyncComponent(() => import(/* webpackChunkName: "v-df659f46" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Plane/__index__.html.vue")),
+  // path: /code/Entity/Point/lineText.html
+  "v-27958b16": defineAsyncComponent(() => import(/* webpackChunkName: "v-27958b16" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/lineText.html.vue")),
+  // path: /code/Entity/Point/marker.html
+  "v-5b48193d": defineAsyncComponent(() => import(/* webpackChunkName: "v-5b48193d" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/marker.html.vue")),
+  // path: /code/Entity/Point/riseCloud.html
+  "v-0ea00362": defineAsyncComponent(() => import(/* webpackChunkName: "v-0ea00362" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/riseCloud.html.vue")),
+  // path: /code/Entity/Point/weather.html
+  "v-b6e9d672": defineAsyncComponent(() => import(/* webpackChunkName: "v-b6e9d672" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/weather.html.vue")),
+  // path: /code/Entity/Point/__index__.html
+  "v-556766a9": defineAsyncComponent(() => import(/* webpackChunkName: "v-556766a9" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/Point/__index__.html.vue")),
   // path: /code/Entity/PolyExtruded/extrudeMesh.html
   "v-bea14ff0": defineAsyncComponent(() => import(/* webpackChunkName: "v-bea14ff0" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Entity/PolyExtruded/extrudeMesh.html.vue")),
   // path: /code/Entity/PolyExtruded/gridHeatmap.html

@@ -57,7 +57,7 @@ class Viewer {
      * @description 版本号
      * @type {REVISION}
      */
-    this.REVISION = `1.1.5-alpha.0`;
+    this.REVISION = `1.1.6-alpha.0`;
     // this.buildTime = date.toLocaleString();
     // if (parseInt(this.buildTime.split('/')[1], 10) > 11) {
     //   // eslint-disable-next-line consistent-return
@@ -96,6 +96,7 @@ class Viewer {
      */
 
     this.cameraControl = new FTCameraControls(this.camera, this.canvas);
+
     /**
      * @description 渲染器
      * @type {ftthree.WebGLRenderer}
@@ -226,7 +227,6 @@ class Viewer {
     }
 
     // this.frame = new NodeFrame(1);
-    // const clock = new Clock();
 
     window.addEventListener('resize', () => {
       this.resize();

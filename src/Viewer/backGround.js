@@ -34,6 +34,7 @@ class BackGround {
 
   addBackGround(opts) {
     this.skyGroup.clear();
+    this.animationManager.unload(''.concat('dynamicSky', 'Update_').concat('123123')); // 移除动画
     switch (opts.type) {
       case 'skyBox':
         this.addSkyBox(opts);
