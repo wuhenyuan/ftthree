@@ -1,4 +1,4 @@
-## 0.3.4 (2023-01-04)
+## 0.3.4 (2023-01-11)
 
 ### ✨ Features | 新功能
 
@@ -61,10 +61,12 @@
 - **components:**  新增拉伸体 ([007e50a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/007e50a))
 - **components:** 新增粒子特效 ([643ffa8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/643ffa8))
 - **components:** 新增楼层拆分 ([66dc0ff](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/66dc0ff))
+- **components:** 新增模型爆炸功能（中心炸开） ([b0f98c9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0f98c9))
 - **components:** 新增模型动画管理，启动和停止以及配置传参 ([d48922d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d48922d))
 - **components:** 新增模型加载测试页面 ([9777f97](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9777f97))
 - **components:** 新增模型加载以及周边环境反射 ([188f223](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/188f223))
 - **components:** 新增配置项的天空盒旋转操作 ([18d13cc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18d13cc))
+- **components:** 新增碰撞检测以及虚拟人物键盘控制（第一人称） ([a9ddfad](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a9ddfad))
 - **components:** 新增球形天空盒示例 ([e8bb5b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8bb5b4))
 - **components:** 新增热力图 ([4cc2748](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4cc2748))
 - **components:** 新增上升飞线 ([fdc289e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fdc289e))
@@ -173,6 +175,7 @@
 - **components:** 修改多渲染画布引用，无法解决深度剥离 ([5a8800c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5a8800c))
 - **components:** 修改泛光后处理设置，兼容编辑器数据更改 ([dd21396](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dd21396))
 - **components:** 修改泛光强度参数 ([9abbc79](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9abbc79))
+- **components:** 修改立方体 hdr 映射 ([0fa0b26](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0fa0b26))
 - **components:** 修改天空盒类 ([f7eaa63](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7eaa63))
 - **components:** 修改 ocean 类为海洋材质 ([9c14ee8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c14ee8))
 - **components:**  修改 three 版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))

@@ -69,6 +69,7 @@ title: buildingSplit
       const params = {
         theme: 0
       };
+
       const sceneConfig = {
         staticSourceUrl: `http://10.0.3.10/xingyebank`,
         themeConfig: [
@@ -83,28 +84,23 @@ title: buildingSplit
                 position: [37.71340485088234, 105.79795697520578, 258.1628871066096],
                 target: [-81.39487243815051, -156.1543710123099, -488.2915295479908]
               },
-              maxDistance: 60469,
-              minDistance: 800,
               dollySpeed: 0.4,
               truckSpeed: 0.6,
-              polarRotateSpeed: 0.4,
-              azimuthRotateSpeed: 0.4,
-              dampingFactor: 0.4,
-              draggingDampingFactor: 0.25,
-              // dollySpeed: 0.8,
-              // truckSpeed: 0.8,
-              // polarRotateSpeed: 0.6,
-              // azimuthRotateSpeed: 0.6,
-              // dampingFactor: 0.3,
-              // draggingDampingFactor: 0.1,
-              near: 100,
-              far: 5000000
+              azimuthRotateSpeed: 1, // 水平角旋转速度
+              dampingFactor: 0.5, // 阻尼因子
+              draggingDampingFactor: 0.25, // 拖拽阻尼因子
+              fov: 45, // 视场角
+              viewDistanceMin: 1, // 最小可视距离 near
+              viewDistanceMax: 10000, // 最大可视距离 far
+              distanceMin: 1, // 裁剪面最小距离 mindistance
+              distanceMax: 3000, // 裁剪面最大距离  maxdistance
+              inclinationAngleMin: -90, // 最小俯仰角
+              inclinationAngleMax: 90, // 最大俯仰角
+              flyTime: 2
             },
             // 场景基础环境（渲染器，灯光，天空盒，雾化，后处理配置）
             environment: {
               renderer: {
-                isAmientLight: true,
-                intensity: 1.5,
                 exposure: 0.3,
                 shadowEnabled: true // 是否开启阴影
               },
@@ -116,14 +112,14 @@ title: buildingSplit
                   visible: true
                 }
               ],
-              skybox: {
-                isVisible: true,
-                radius: 10000,
-                texture: '../assets/images/earthSource/1.jpg',
-                isUpdate: true,
-                type: 'sphere',
+              skyBox: {
+                type: 'skyBox',
+                skyType: 'sphere',
+                texture: 'http://10.0.3.10/ftthree/skybox/4.jpg',
+                color: '',
                 position: [0, 0, 0],
-                rotation: [0, 0, 0]
+                rotation: [0, 0, 0],
+                radius: 5000
               },
               fog: {
                 isOpen: false,
@@ -134,19 +130,33 @@ title: buildingSplit
               },
               postProcessing: {
                 enabled: false, // 是否开启后处理
-                outlineEnabled: false, // 是否开启外轮廓高亮
-                bloomRadius: 0.01, // 泛光半径
-                bloomStrength: 0.05, // 泛光强度
-                bloomThreshold: 0.1,
-                dofEnabled: false, // 景深
-                unrealBloomEnabled: true, // 是否开启泛光
-                saoEnabled: false,
-                ssaoEnabled: false, // 环境光遮蔽
-                ssrDistance: 0,
-                ssrThickness: 0,
+
                 ssrEnabled: false, // 是否开启环境反射
-                gammaEnabled: true,
-                smaaEnabled: true
+                ssrDistance: 0, // 最大距离
+                ssrThickness: 0, // 环境反射厚度
+
+                ssaoEnabled: false, //  全局投影
+                ssaoRadius: 12.32, // 全局投影半径
+                ssaoMinDistance: 0.001, // 全局投影最小距离
+                ssaoMaxDistance: 0.3, // 全局投影最大距离
+
+                dofEnabled: false, // 开启景深模糊
+                dofFocus: 50.0, // 景深焦距
+                dofAperture: 0.025, // 景深孔径
+                dofMaxblur: 0.01, // 景深最大模糊程度我
+
+                unrealBloomEnabled: true, // 是否开启泛光
+                bloomStrength: 0.3, // 泛光强度
+                bloomRadius: 0.01, // 泛光半径
+                bloomThreshold: 0.3, // 泛光线性衰减
+
+                lutEnabled: false, // lut滤镜是否开启
+                lutIntensity: 1, // lut强度
+                lutType: 'Lenox 340', // lut滤镜类型
+                lutUrl: '../assets/lut',
+
+                outlineEnabled: false, // 是否开启外轮廓高亮
+                gammaEnabled: false // 是否开启颜色校正
               }
             },
             // 该主题需要加载的模型
@@ -215,7 +225,7 @@ title: buildingSplit
       const textureLoader = new ftthree.TextureLoader();
       const groundMap = textureLoader.load('../assets/ground/lawn.png');
       groundMap.wrapS = groundMap.wrapT = ftthree.RepeatWrapping;
-      groundMap.repeat.set(10000, 10000);
+      groundMap.repeat.set(1000, 1000);
       const ground = new ftthree.Mesh(
         new ftthree.PlaneGeometry(10000, 10000),
         new ftthree.MeshStandardMaterial({

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-11 14:16:11
+ * @LastEditTime: 2023-01-11 14:50:27
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -153,9 +153,9 @@ window.viewer = viewer;
 
 setTimeout(() => {
   const modelExplode = new ModelExplode(viewer, viewer.scene.children[4].children[0]);
-  modelExplode.explodeCenter(10, 3, false);
+  modelExplode.explodeCenter(10, 3, true);
 
   setTimeout(() => {
-    modelExplode.explodeCenter(10, 3, true);
+    modelExplode.explodeCenter(10, 3, false);
   }, 8000);
 }, 3000);

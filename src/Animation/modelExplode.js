@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-05 11:56:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-11 14:24:34
+ * @LastEditTime: 2023-01-11 21:18:43
  * @FilePath: \ftthree\src\Postprocessing\perspectiveMode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -77,18 +77,21 @@ class ModelExplode {
    * @description 模型中心炸开
    * @param {number} scalar - 爆炸系数
    * @param {number} time - 动画时间（s）
-   * @param {boolean}isRecover -是否重置模型
+   * @param {boolean} isExplode - 爆炸与否（否=>恢复模型本身位置）
+   * @param {Function} callback - 动画完成的回调函数
    */
-  explodeCenter(scalar, time, isRecover = false) {
+  explodeCenter(scalar, time, isExplode = true, callback = () => {}) {
     const that = this;
     that.viewer.createTween({
-      startObject: isRecover ? { x: scalar } : { x: 1 },
-      endObject: isRecover ? { x: 1 } : { x: scalar },
+      startObject: isExplode ? { x: 1 } : { x: scalar },
+      endObject: isExplode ? { x: scalar } : { x: 1 },
       update(obj) {
         that.updateCenterScalar(that.model, obj.x);
       },
       duration: time * 1000 || 2000,
-      done() {}
+      done() {
+        if (callback instanceof Function) callback();
+      }
     });
   }
 

@@ -1,4 +1,4 @@
-## 0.3.4 (2023-01-09)
+## 0.3.4 (2023-01-11)
 
 ### ✨ Features | 新功能
 
@@ -61,6 +61,7 @@
 - **components:**  新增拉伸体 ([007e50a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/007e50a))
 - **components:** 新增粒子特效 ([643ffa8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/643ffa8))
 - **components:** 新增楼层拆分 ([66dc0ff](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/66dc0ff))
+- **components:** 新增模型爆炸功能（中心炸开） ([b0f98c9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0f98c9))
 - **components:** 新增模型动画管理，启动和停止以及配置传参 ([d48922d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d48922d))
 - **components:** 新增模型加载测试页面 ([9777f97](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9777f97))
 - **components:** 新增模型加载以及周边环境反射 ([188f223](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/188f223))

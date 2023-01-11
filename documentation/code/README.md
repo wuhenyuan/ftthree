@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-11 14:22:21
+ * @LastEditTime: 2023-01-11 15:10:35
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -83,7 +83,7 @@
 | ---- | :-----------------------------------------: | :------------: |
 | 1    | [CSS3dBoard](./Entity/Other/CSS3dBoard.md/) | css3d 窗口渲染 |
 
-## 视觉效果
+## 模型动画
 
 | 序号 |                                内容                                |   说明   |
 | ---- | :----------------------------------------------------------------: | :------: |
@@ -92,7 +92,7 @@
 | 3    |     [new ftThree.buildingSplit](./Animation/buildingSplit.md)      | 楼层拆分 |
 | 4    |      [new ftThree.ModelExplode](./Animation/modelExplode.md)       | 模型爆炸 |
 
-## 动画
+## 特效
 
 | 序号 |                                 内容                                  |       说明       |
 | ---- | :-------------------------------------------------------------------: | :--------------: |

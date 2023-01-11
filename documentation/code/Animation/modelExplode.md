@@ -1,15 +1,6 @@
-<!--
- * @Author: wenrongz 2920356983@qq.com
- * @Date: 2023-01-11 14:18:00
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-11 14:42:10
- * @FilePath: \ftthree\documentation\code\Animation\modelExplode.md
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
--->
-
 ---
-
-## title: modelExplode
+title: modelExplode
+---
 
 # modelExplode
 
@@ -21,7 +12,7 @@
 
 - [ModelExplode](#ModelExplode)
   - [new ModelExplode(viewer, model)](#new_ModelExplode_new)
-  - [.explodeCenter(scalar, time, isRecover)](#ModelExplode+explodeCenter)
+  - [.explodeCenter(scalar, time, isExplode, callback)](#ModelExplode+explodeCenter)
 
 <a name="new_ModelExplode_new"></a>
 
@@ -36,17 +27,18 @@
 
 <a name="ModelExplode+explodeCenter"></a>
 
-### modelExplode.explodeCenter(scalar, time, isRecover)
+### modelExplode.explodeCenter(scalar, time, isExplode, callback)
 
 模型中心炸开
 
 **Kind**: instance method of [<code>ModelExplode</code>](#ModelExplode)
 
-| Param     | Type                 | Default            | Description   |
-| --------- | -------------------- | ------------------ | ------------- |
-| scalar    | <code>number</code>  |                    | 爆炸系数      |
-| time      | <code>number</code>  |                    | 动画时间（s） |
-| isRecover | <code>boolean</code> | <code>false</code> | 是否重置模型  |
+| Param     | Type                  | Default           | Description                      |
+| --------- | --------------------- | ----------------- | -------------------------------- |
+| scalar    | <code>number</code>   |                   | 爆炸系数                         |
+| time      | <code>number</code>   |                   | 动画时间（s）                    |
+| isExplode | <code>boolean</code>  | <code>true</code> | 爆炸与否（否=>恢复模型本身位置） |
+| callback  | <code>function</code> |                   | 动画完成的回调函数               |
 
 ## **运行示例**
 
@@ -106,14 +98,14 @@
               // 相机配置
               cameraConfig: {
                 from: {
-                  position: [288.69858433978555, 24.166233812739655, -28.33793483034146],
-                  target: [10.328215295740744, 0, 4.042643814842877]
+                  position: [-7.019570830091276, 186.75851192544366, -15.112115180378394],
+                  target: [-8.141883765871926, 186.7208679885753, -14.809555714467002]
                 },
                 to: {
-                  position: [288.69858433978555, 24.166233812739655, -28.33793483034146],
-                  target: [10.328215295740744, 0, 4.042643814842877]
+                  position: [-7.019570830091276, 186.75851192544366, -15.112115180378394],
+                  target: [-8.141883765871926, 186.7208679885753, -14.809555714467002]
                 },
-                dollySpeed: 0.05,
+                dollySpeed: 1,
                 truckSpeed: 1,
                 polarRotateSpeed: 1, // 极性旋转速度
                 azimuthRotateSpeed: 1, // 水平角旋转速度
@@ -125,7 +117,7 @@
                 distanceMin: 1, // 裁剪面最小距离 mindistance
                 distanceMax: 3000, // 裁剪面最大距离  maxdistance
                 inclinationAngleMin: -90, // 最小俯仰角
-                inclinationAngleMax: 90, // 最大俯仰角
+                inclinationAngleMax: 180, // 最大俯仰角
                 flyTime: 1
               },
               environment: {
@@ -218,13 +210,12 @@
                   transparent: true,
                   position: [0, 0, 0],
                   opacity: 1.0,
-                  scale: [100, 100, 100],
+                  scale: [300, 300, 300],
                   rotate: [0, 0, 0],
                   envmapUrl: [],
                   envMapIntensity: 1,
                   bloomList: [],
-                  renderOrder: 0,
-                  meshs: []
+                  renderOrder: 0
                 }
               ],
               effects: []
@@ -242,7 +233,7 @@
         const modelExplode = new ftthree.ModelExplode(viewer, viewer.scene.children[4].children[0]);
         const gui = new dat.GUI();
         gui.add(params, '动画开始', false).onChange(function (value) {
-          modelExplode.explodeCenter(5, 3, !value);
+          modelExplode.explodeCenter(5, 3, value);
         });
       }, 3000);
     </script>
