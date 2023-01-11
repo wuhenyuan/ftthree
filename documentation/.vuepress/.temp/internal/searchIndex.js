@@ -68,6 +68,13 @@ export const searchIndex = [
       },
       {
         "level": 2,
+        "title": "视觉效果",
+        "slug": "视觉效果",
+        "link": "#视觉效果",
+        "children": []
+      },
+      {
+        "level": 2,
         "title": "动画",
         "slug": "动画",
         "link": "#动画",
@@ -127,6 +134,43 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Animation/buildingSplit.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "modelExplode",
+    "headers": [
+      {
+        "level": 2,
+        "title": "title: modelExplode",
+        "slug": "title-modelexplode",
+        "link": "#title-modelexplode",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "ModelExplode",
+        "slug": "modelexplode-1",
+        "link": "#modelexplode-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ModelExplode(viewer, model)",
+            "slug": "new-modelexplode-viewer-model",
+            "link": "#new-modelexplode-viewer-model",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "modelExplode.explodeCenter(scalar, time, isRecover)",
+            "slug": "modelexplode-explodecenter-scalar-time-isrecover",
+            "link": "#modelexplode-explodecenter-scalar-time-isrecover",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Animation/modelExplode.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1402,6 +1446,159 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "cubeSkyBox",
+    "headers": [
+      {
+        "level": 2,
+        "title": "CubeSkyBox",
+        "slug": "cubeskybox-1",
+        "link": "#cubeskybox-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new CubeSkyBox(viewer, opts)",
+            "slug": "new-cubeskybox-viewer-opts",
+            "link": "#new-cubeskybox-viewer-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.initSkyBox(textures1, textures2, size)",
+            "slug": "cubeskybox-initskybox-textures1-textures2-size",
+            "link": "#cubeskybox-initskybox-textures1-textures2-size",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.loadSkyPics(callback)",
+            "slug": "cubeskybox-loadskypics-callback",
+            "link": "#cubeskybox-loadskypics-callback",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.loadPic(callback, url, index, list)",
+            "slug": "cubeskybox-loadpic-callback-url-index-list",
+            "link": "#cubeskybox-loadpic-callback-url-index-list",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.initSkyMaterials(textures1, textures2) ⇒ Array",
+            "slug": "cubeskybox-initskymaterials-textures1-textures2-⇒-array",
+            "link": "#cubeskybox-initskymaterials-textures1-textures2-⇒-array",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "cubeSkyBox.getShaderMaterial(texture1, texture2) ⇒ object",
+            "slug": "cubeskybox-getshadermaterial-texture1-texture2-⇒-object",
+            "link": "#cubeskybox-getshadermaterial-texture1-texture2-⇒-object",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/WeatherChange/cubeSkyBox.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "dayNightConvert",
+    "headers": [
+      {
+        "level": 2,
+        "title": "DayNightConvert",
+        "slug": "daynightconvert-1",
+        "link": "#daynightconvert-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new DayNightConvert(viewer, opts)",
+            "slug": "new-daynightconvert-viewer-opts",
+            "link": "#new-daynightconvert-viewer-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "dayNightConvert.changeDay(isDay, time)",
+            "slug": "daynightconvert-changeday-isday-time",
+            "link": "#daynightconvert-changeday-isday-time",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/WeatherChange/dayNightConvert.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "modelConvert",
+    "headers": [
+      {
+        "level": 2,
+        "title": "title: modelConvert",
+        "slug": "title-modelconvert",
+        "link": "#title-modelconvert",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "ModelConvert",
+        "slug": "modelconvert-1",
+        "link": "#modelconvert-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ModelConvert(viewer, opts)",
+            "slug": "new-modelconvert-viewer-opts",
+            "link": "#new-modelconvert-viewer-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "modelConvert.getShaderMaterial(texture1, texture2, repeatX, repeatY, isFlip)",
+            "slug": "modelconvert-getshadermaterial-texture1-texture2-repeatx-repeaty-isflip",
+            "link": "#modelconvert-getshadermaterial-texture1-texture2-repeatx-repeaty-isflip",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "modelConvert.loadPic(callback, url, url2, index, list)",
+            "slug": "modelconvert-loadpic-callback-url-url2-index-list",
+            "link": "#modelconvert-loadpic-callback-url-url2-index-list",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "modelConvert.loadImages(callback)",
+            "slug": "modelconvert-loadimages-callback",
+            "link": "#modelconvert-loadimages-callback",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/WeatherChange/modelConvert.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/WeatherChange/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "全局动画管理器",
     "headers": [
       {
@@ -1901,182 +2098,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "cubeSkyBox",
-    "headers": [
-      {
-        "level": 2,
-        "title": "CubeSkyBox",
-        "slug": "cubeskybox-1",
-        "link": "#cubeskybox-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new CubeSkyBox(viewer, opts)",
-            "slug": "new-cubeskybox-viewer-opts",
-            "link": "#new-cubeskybox-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.initSkyBox(textures1, textures2, size)",
-            "slug": "cubeskybox-initskybox-textures1-textures2-size",
-            "link": "#cubeskybox-initskybox-textures1-textures2-size",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.loadSkyPics(callback)",
-            "slug": "cubeskybox-loadskypics-callback",
-            "link": "#cubeskybox-loadskypics-callback",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.loadPic(callback, url, index, list)",
-            "slug": "cubeskybox-loadpic-callback-url-index-list",
-            "link": "#cubeskybox-loadpic-callback-url-index-list",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.initSkyMaterials(textures1, textures2) ⇒ Array",
-            "slug": "cubeskybox-initskymaterials-textures1-textures2-⇒-array",
-            "link": "#cubeskybox-initskymaterials-textures1-textures2-⇒-array",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "cubeSkyBox.getShaderMaterial(texture1, texture2) ⇒ object",
-            "slug": "cubeskybox-getshadermaterial-texture1-texture2-⇒-object",
-            "link": "#cubeskybox-getshadermaterial-texture1-texture2-⇒-object",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/WeatherChange/cubeSkyBox.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "dayNightConvert",
-    "headers": [
-      {
-        "level": 2,
-        "title": "DayNightConvert",
-        "slug": "daynightconvert-1",
-        "link": "#daynightconvert-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new DayNightConvert(viewer, opts)",
-            "slug": "new-daynightconvert-viewer-opts",
-            "link": "#new-daynightconvert-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "dayNightConvert.changeDay(isDay, time)",
-            "slug": "daynightconvert-changeday-isday-time",
-            "link": "#daynightconvert-changeday-isday-time",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/WeatherChange/dayNightConvert.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "modelConvert",
-    "headers": [
-      {
-        "level": 2,
-        "title": "title: modelConvert",
-        "slug": "title-modelconvert",
-        "link": "#title-modelconvert",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "ModelConvert",
-        "slug": "modelconvert-1",
-        "link": "#modelconvert-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ModelConvert(viewer, opts)",
-            "slug": "new-modelconvert-viewer-opts",
-            "link": "#new-modelconvert-viewer-opts",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "modelConvert.getShaderMaterial(texture1, texture2, repeatX, repeatY, isFlip)",
-            "slug": "modelconvert-getshadermaterial-texture1-texture2-repeatx-repeaty-isflip",
-            "link": "#modelconvert-getshadermaterial-texture1-texture2-repeatx-repeaty-isflip",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "modelConvert.loadPic(callback, url, url2, index, list)",
-            "slug": "modelconvert-loadpic-callback-url-url2-index-list",
-            "link": "#modelconvert-loadpic-callback-url-url2-index-list",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "modelConvert.loadImages(callback)",
-            "slug": "modelconvert-loadimages-callback",
-            "link": "#modelconvert-loadimages-callback",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/WeatherChange/modelConvert.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/WeatherChange/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FirstPersonCameraControl",
-        "slug": "firstpersoncameracontrol",
-        "link": "#firstpersoncameracontrol",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FirstPersonCameraControl(viewer, options, url, act, rotation, distance, speed, collision, stature, light, lightIntensity)",
-            "slug": "new-firstpersoncameracontrol-viewer-options-url-act-rotation-distance-speed-collision-stature-light-lightintensity",
-            "link": "#new-firstpersoncameracontrol-viewer-options-url-act-rotation-distance-speed-collision-stature-light-lightintensity",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/newCode/Control/firstPersonCameraControl.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "CSS3dBoard",
     "headers": [
       {
@@ -2126,225 +2147,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Other/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "baseWall",
-    "headers": [],
-    "path": "/code/Entity/Line/baseWall.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "flowGlowPlaneLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FlowGlowPlaneLine",
-        "slug": "flowglowplaneline-1",
-        "link": "#flowglowplaneline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FlowGlowPlaneLine(options)",
-            "slug": "new-flowglowplaneline-options",
-            "link": "#new-flowglowplaneline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/flowGlowPlaneLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "flowLine",
-    "headers": [],
-    "path": "/code/Entity/Line/flowLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "flowTrailPlaneLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FlowTrailPlaneLine",
-        "slug": "flowtrailplaneline-1",
-        "link": "#flowtrailplaneline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FlowTrailPlaneLine(options)",
-            "slug": "new-flowtrailplaneline-options",
-            "link": "#new-flowtrailplaneline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/flowTrailPlaneLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "repeatWall",
-    "headers": [
-      {
-        "level": 2,
-        "title": "RepeatWall",
-        "slug": "repeatwall-1",
-        "link": "#repeatwall-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new RepeatWall(options)",
-            "slug": "new-repeatwall-options",
-            "link": "#new-repeatwall-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/repeatWall.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "rippleWall",
-    "headers": [
-      {
-        "level": 2,
-        "title": "RippleWall",
-        "slug": "ripplewall-1",
-        "link": "#ripplewall-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new RippleWall(options)",
-            "slug": "new-ripplewall-options",
-            "link": "#new-ripplewall-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/rippleWall.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "skyflyline",
-    "headers": [
-      {
-        "level": 2,
-        "title": "title: skyflyline",
-        "slug": "title-skyflyline",
-        "link": "#title-skyflyline",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "SkyFlyLine",
-        "slug": "skyflyline-1",
-        "link": "#skyflyline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new SkyFlyLine(options)",
-            "slug": "new-skyflyline-options",
-            "link": "#new-skyflyline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/skyflyline.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "soildLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "title: soildLine",
-        "slug": "title-soildline",
-        "link": "#title-soildline",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "SoildLine",
-        "slug": "soildline-1",
-        "link": "#soildline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new SoildLine(options)",
-            "slug": "new-soildline-options",
-            "link": "#new-soildline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/soildLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "spriteLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "SpriteLine",
-        "slug": "spriteline-1",
-        "link": "#spriteline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new SpriteLine(options)",
-            "slug": "new-spriteline-options",
-            "link": "#new-spriteline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/spriteLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "textureLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "TextureLine",
-        "slug": "textureline-1",
-        "link": "#textureline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new TextureLine(opts)",
-            "slug": "new-textureline-opts",
-            "link": "#new-textureline-opts",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/textureLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Line/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -2668,6 +2470,225 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Polygon/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "baseWall",
+    "headers": [],
+    "path": "/code/Entity/Line/baseWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "flowGlowPlaneLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FlowGlowPlaneLine",
+        "slug": "flowglowplaneline-1",
+        "link": "#flowglowplaneline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FlowGlowPlaneLine(options)",
+            "slug": "new-flowglowplaneline-options",
+            "link": "#new-flowglowplaneline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/flowGlowPlaneLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "flowLine",
+    "headers": [],
+    "path": "/code/Entity/Line/flowLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "flowTrailPlaneLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FlowTrailPlaneLine",
+        "slug": "flowtrailplaneline-1",
+        "link": "#flowtrailplaneline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FlowTrailPlaneLine(options)",
+            "slug": "new-flowtrailplaneline-options",
+            "link": "#new-flowtrailplaneline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/flowTrailPlaneLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "repeatWall",
+    "headers": [
+      {
+        "level": 2,
+        "title": "RepeatWall",
+        "slug": "repeatwall-1",
+        "link": "#repeatwall-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new RepeatWall(options)",
+            "slug": "new-repeatwall-options",
+            "link": "#new-repeatwall-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/repeatWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "rippleWall",
+    "headers": [
+      {
+        "level": 2,
+        "title": "RippleWall",
+        "slug": "ripplewall-1",
+        "link": "#ripplewall-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new RippleWall(options)",
+            "slug": "new-ripplewall-options",
+            "link": "#new-ripplewall-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/rippleWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "skyflyline",
+    "headers": [
+      {
+        "level": 2,
+        "title": "title: skyflyline",
+        "slug": "title-skyflyline",
+        "link": "#title-skyflyline",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "SkyFlyLine",
+        "slug": "skyflyline-1",
+        "link": "#skyflyline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new SkyFlyLine(options)",
+            "slug": "new-skyflyline-options",
+            "link": "#new-skyflyline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/skyflyline.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "soildLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "title: soildLine",
+        "slug": "title-soildline",
+        "link": "#title-soildline",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "SoildLine",
+        "slug": "soildline-1",
+        "link": "#soildline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new SoildLine(options)",
+            "slug": "new-soildline-options",
+            "link": "#new-soildline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/soildLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "spriteLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "SpriteLine",
+        "slug": "spriteline-1",
+        "link": "#spriteline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new SpriteLine(options)",
+            "slug": "new-spriteline-options",
+            "link": "#new-spriteline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/spriteLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "textureLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "TextureLine",
+        "slug": "textureline-1",
+        "link": "#textureline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new TextureLine(opts)",
+            "slug": "new-textureline-opts",
+            "link": "#new-textureline-opts",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/textureLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Line/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

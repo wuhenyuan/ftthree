@@ -19,6 +19,8 @@ class Collision {
     const group = new Group();
     group.name = 'collison';
     this.viewer.scene.add(group);
+
+    this.thisCamera = this.viewer.camera;
     this.MovingCube = new Mesh(
       new PlaneGeometry(this.distance, this.distance),
       new MeshBasicMaterial({ wireframe: true })
@@ -47,22 +49,24 @@ class Collision {
     document.addEventListener('keydown', this.onKeyDown.bind(this), false);
   }
 
+  avatar(man) {
+    this.thisCamera = man;
+  }
+
   onKeyDown(event) {
-    if (this.viewer.cameraControl.enabled === true || this.viewer.camera.name === 'avatar') {
-      const objH = this.viewer.camera.position.y + this.stature * 0.5;
-      switch (event.keyCode) {
-        case 32 /* spacebar */:
-          if (this.nowH === true) {
-            new TWEEN.Tween(this.viewer.camera.position).to({ y: objH }, 500).start();
-            this.nowH = false;
-            setTimeout(() => {
-              this.nowH = true;
-            }, 1000);
-          }
-          break;
-        default:
-          break;
-      }
+    const objH = this.viewer.camera.position.y + this.stature * 0.5;
+    switch (event.keyCode) {
+      case 32 /* spacebar */:
+        if (this.nowH === true) {
+          new TWEEN.Tween(this.viewer.camera.position).to({ y: objH }, 500).start();
+          this.nowH = false;
+          setTimeout(() => {
+            this.nowH = true;
+          }, 1000);
+        }
+        break;
+      default:
+        break;
     }
   }
 

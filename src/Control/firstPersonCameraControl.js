@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2023-01-04 11:43:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-09 14:17:29
+ * @LastEditTime: 2023-01-10 19:59:38
  * @FilePath: \ftthree\src\Control\firstPersonCameraControl.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -39,8 +39,6 @@ class FirstPersonCameraControl {
     this.Sbottom = false; // 往后
     this.jumpSp = false; // 跳跃
 
-    this.manClock = new Clock();
-
     this.addManModel();
   }
 
@@ -50,10 +48,13 @@ class FirstPersonCameraControl {
     const glbLayer = new GlbLayer(scope.viewer.renderer);
     glbLayer.addGltfModel(scope.url, 'firstControlRole', null, (model, animation) => {
       const mixer = new AnimationMixer(model);
-      for (let i = 0; i < animation.length; i++) {
-        scope.actions[i] = mixer.clipAction(animation[i]);
+
+      if (animation.length > 0) {
+        for (let i = 0; i < animation.length; i++) {
+          scope.actions[i] = mixer.clipAction(animation[i]);
+        }
+        // scope.actions[0].play();
       }
-      scope.actions[0].play();
 
       scope.man = new Mesh(new PlaneBufferGeometry(0.01, 0.01));
       scope.man.position.set(...this.position);
@@ -70,9 +71,13 @@ class FirstPersonCameraControl {
       scope.actions[scope.act[3]].repetitions = 1; // 运动重复率
       scope.jump();
 
-      scope.firstPersonCameraControl = new FirstPersonControls(scope.man, scope.viewer.canvas);
-      scope.firstPersonCameraControl.movementSpeed = scope.speed;
-      scope.firstPersonCameraControl.lookSpeed = 0.1;
+      scope.control = new FirstPersonControls(scope.man, scope.viewer.renderer.domElement);
+      scope.control.movementSpeed = scope.speed;
+      scope.control.lookSpeed = 0.1;
+
+      // 开启碰撞检测
+      scope.collision.avatar(scope.man);
+      scope.collision.enabled = true;
 
       scope.spotLight = new SpotLight(0xffffff, scope.lightIntensity);
       scope.spotLight.name = 'rayTracing';
@@ -90,6 +95,10 @@ class FirstPersonCameraControl {
         scope.group.add(scope.spotLight);
       }
 
+      
+
+    this.manClock = new Clock();
+
       scope.viewer.animationManager.regist(
         ''.concat('updatePersonControl', 'Update_').concat('123123'),
         scope.update.bind(scope)
@@ -97,7 +106,23 @@ class FirstPersonCameraControl {
       // 绑定鼠标事件
       document.addEventListener('keydown', scope.onKeyDown.bind(scope), false);
       document.addEventListener('keyup', scope.onKeyUp.bind(scope), false);
+
+      const clock = new Clock();
+      scope.viewer.animationManager.regist(
+        ''.concat('updatePersonControl', 'Update_').concat('123123'),
+        () => {
+          const t = clock.getDelta();
+          mixer.update(t);
+        }
+      );
+
+      // 停止动画
     });
+  }
+
+  static manOnRender(mixer) {
+    const delta = this.manClock.getDelta();
+    mixer.update(delta);
   }
 
   static moveSpeed(value) {
@@ -236,12 +261,16 @@ class FirstPersonCameraControl {
 
   update() {
     const delta = this.manClock.getDelta();
-    if (this.firstPersonCameraControl) {
-      this.firstPersonCameraControl.update(delta);
+    if (this.control) {
+      this.control.update(delta);
     }
 
     this.man.lookAt(
-      new Vector3(this.viewer.camera.position.x, this.man.position.y, this.viewer.camera.position.z)
+      new Vector3(
+        this.viewer.camera.position.x,
+        this.man.position.y + this.stature,
+        this.viewer.camera.position.z
+      )
     );
     this.viewer.cameraControl.controls.target.set(
       this.man.position.x,

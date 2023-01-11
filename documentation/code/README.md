@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-09 15:31:29
+ * @LastEditTime: 2023-01-11 14:22:21
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -83,6 +83,15 @@
 | ---- | :-----------------------------------------: | :------------: |
 | 1    | [CSS3dBoard](./Entity/Other/CSS3dBoard.md/) | css3d 窗口渲染 |
 
+## 视觉效果
+
+| 序号 |                                内容                                |   说明   |
+| ---- | :----------------------------------------------------------------: | :------: |
+| 1    | [new ftThree.PerspectiveMode](./Postprocessing/perspectiveMode.md) | 透视模式 |
+| 2    |          [new ftThree.WalkMan](./LoadService/walkman.md)           | 行走模式 |
+| 3    |     [new ftThree.buildingSplit](./Animation/buildingSplit.md)      | 楼层拆分 |
+| 4    |      [new ftThree.ModelExplode](./Animation/modelExplode.md)       | 模型爆炸 |
+
 ## 动画
 
 | 序号 |                                 内容                                  |       说明       |
@@ -99,12 +108,9 @@
 | 10   | [new ftThree.FlowTrailPlaneLine](./Entity/Line/flowTrailPlaneLine.md) |   道路流动线 2   |
 | 11   |         [new ftThree.RepeatWall](./Entity/Line/repeatWall.md)         |   重复贴图围墙   |
 | 12   |         [new ftThree.RippleWall](./Entity/Line/rippleWall.md)         |     上升围墙     |
-| 13   |  [new ftThree.PerspectiveMode](./Postprocessing/perspectiveMode.md)   |     透视模式     |
-| 14   |            [new ftThree.WalkMan](./LoadService/walkman.md)            |     行走模式     |
-| 15   |         [new ftThree.PlaneWebm](./Entity/Plane/planeWebm.md)          |     视频纹理     |
-| 16   |         [new ftThree.RiseCloud](./Entity/Point/riseCloud.md)          |     上升粒子     |
-| 17   |    [new ftThree.ElectricShield](./Entity/Other/electricShield.md)     |    电流发光罩    |
-| 18   |      [new ftThree.EffectGround](./Entity/Plane/effectGround.md)       | 网格地面扩散特效 |
-| 19   |       [new ftThree.buildingSplit](./Animation/buildingSplit.md)       |     楼层拆分     |
-| 20   |         [new ftThree.SkyFlyLine](./Entity/Line/skyFlyLine.md)         |     上升飞线     |
-| 21   |             [new ftThree.River](./Entity/Plane/river.md)              |       河流       |
+| 13   |         [new ftThree.PlaneWebm](./Entity/Plane/planeWebm.md)          |     视频纹理     |
+| 14   |         [new ftThree.RiseCloud](./Entity/Point/riseCloud.md)          |     上升粒子     |
+| 15   |    [new ftThree.ElectricShield](./Entity/Other/electricShield.md)     |    电流发光罩    |
+| 16   |      [new ftThree.EffectGround](./Entity/Plane/effectGround.md)       | 网格地面扩散特效 |
+| 17   |         [new ftThree.SkyFlyLine](./Entity/Line/skyFlyLine.md)         |     上升飞线     |
+| 18   |             [new ftThree.River](./Entity/Plane/river.md)              |       河流       |
