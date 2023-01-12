@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-07 10:31:30
+ * @LastEditors: xjh
+ * @LastEditTime: 2023-01-12 20:40:22
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -41,6 +41,7 @@ class RiseCloud extends Entity {
       scale: 0.5,
       speed: 0.01,
       url: lightSpot,
+      renderOrder: 1,
       color: 'rgba(43, 76, 145, 1)'
     };
 
@@ -64,6 +65,7 @@ class RiseCloud extends Entity {
       this.update.bind(this)
     );
     const lineGroup = new THREE.Group();
+    lineGroup.renderOrder = this.renderOrder;
     const texture = new THREE.TextureLoader().load(this.url);
     const materialC = new THREE.SpriteMaterial({ map: texture, color: this.color, fog: false });
     for (let i = 0; i < this.count; i += 1) {

@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-05 11:56:20
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-10 16:55:12
+ * @LastEditors: xjh
+ * @LastEditTime: 2023-01-12 18:27:04
  * @FilePath: \ftthree\src\Postprocessing\perspectiveMode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -58,7 +58,7 @@ class PerspectiveMode {
         that.savedMaterial[mesh.uuid] = mesh.material.clone();
         curMesh.material = meshmaterial;
         curMesh.material.needsUpdate = true;
-        curMesh.renderOrder = 20;
+        // curMesh.renderOrder = 20;
       } else {
         curMesh.material = this.savedMaterial[mesh.uuid];
         curMesh.material.needsUpdate = true;
@@ -80,7 +80,7 @@ class PerspectiveMode {
 
           if (model instanceof Group) {
             if (hidemesh.indexOf(model.name) !== -1) {
-              curmodel.renderOrder = 20;
+              // curmodel.renderOrder = 20;
               curmodel.visible = !!display;
             }
             model.traverse(mesh => {
