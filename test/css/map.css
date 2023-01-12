@@ -1,4 +1,4 @@
-.xiaoqu-label{
+.xiaoqu-label {
   pointer-events: none;
   text-align: center;
   /* padding-top: 10px; */
@@ -8,13 +8,32 @@
   font-size: 12px;
   line-height: 23px;
   background: url(/test/assets/img/xiaoqu/名牌.png) no-repeat;
-  background-size: 100% 100%
+  background-size: 100% 100%;
 }
 
-.xiaoqu-label-bottom{
+.xiaoqu-label-bottom {
   margin: auto;
   width: 30px;
   height: 50px;
   background: url('../assets/img/xiaoqu/箭头.png') no-repeat;
-  background-size: 100% 100%
+  background-size: 100% 100%;
+}
+
+.dcjboard-big {
+  position: absolute;
+  top: -150px;
+  left: 0px;
+  height: 400px;
+  width: 350px;
+}
+.zhongzhuanzhan-smart {
+  background-size: contain;
+  background-image: url('../assets/img/zzzimg-smart.png');
+}
+.active-zone {
+  position: absolute;
+  pointer-events: all;
+  height: 80px;
+  width: 80px;
+  bottom: 150px;
 }

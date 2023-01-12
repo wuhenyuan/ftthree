@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-15 16:42:04
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-11-24 17:52:51
+ * @LastEditors: oyzy
+ * @LastEditTime: 2022-12-27 17:37:15
  * @FilePath: \ftthree\src\Entity\Other\CSS3dBoard.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -24,9 +24,8 @@ class CSS3dBoard extends Entity {
    * @param {string} options.style - 样式信息
    * @param {string} options.style.className - 自定义的样式名
    * @param {string} options.style.html - html文本
-   * @param {number}  options.style.height - 元素高度
-  //  * @param {ftthree.HorizontalOrigin}  options.style.horizontalOrigin - 横向方向定位 CENTER,LEFT,RIGHT
-  //  * @param {ftthree.VerticalOrigin}  options.style.verticalOrigin - 垂直方向定位 CENTER,BOTTOM, TOP
+   * @param {ftthree.HorizontalOrigin}  options.style.horizontalOrigin - 横向方向定位 CENTER,LEFT,RIGHT
+   * @param {ftthree.VerticalOrigin}  options.style.verticalOrigin - 垂直方向定位 CENTER,BOTTOM, TOP
    * @param {boolean} options.show - 是否显示
    * @param {number} options.renderOrder - 元素渲染层级
    * @param {object} options.attr - 属性信息，可以任意附加属性
@@ -37,6 +36,7 @@ class CSS3dBoard extends Entity {
    * @param {boolean} options.pointerEvents - 父元素是否可以鼠标交互，为false可以穿透操作以及缩放地图但无法进行鼠标交互以及触发相关事件
    * @param {Function} options.click - 元素点击事件
    */
+
   constructor(options) {
     const baseOpt = {
       name: 'css3dObject',
@@ -46,8 +46,6 @@ class CSS3dBoard extends Entity {
       style: {
         className: 'css3d',
         html: ` `,
-        height: 50,
-        width: 50
         // horizontalOrigin: HorizontalOrigin.CENTER, // 横向方向定位
         // verticalOrigin: VerticalOrigin.CENTER // 垂直方向定位
       },
@@ -60,12 +58,9 @@ class CSS3dBoard extends Entity {
         visibleZoom: 1
       },
       pointerEvents: false,
-      click: e => {
-        console.log('选中该css3d对象', e);
-      }
     };
     const curOpt = { ...baseOpt, ...options };
-    super('11234422', curOpt);
+    super('css3dObject', curOpt);
     extend(this, curOpt);
     this.addEventListener('entity_add', info => {
       this.group = info.group;
@@ -80,22 +75,16 @@ class CSS3dBoard extends Entity {
     this.id = this.createUuid();
     const element = document.createElement('div');
     element.className = this.style.className;
-    element.style = 'transform-origin:left bottom 0px;width:100%;height:100%;';
-    element.style.height = `${this.style.height}px`;
-    element.style.width = `${this.style.width}px`;
     element.innerHTML = this.style.html;
     const css3d = new CSS3DObject(element);
     css3d.scale.set(...this.scale);
     css3d.position.set(...this.position);
-    // css3d.element.style.pointerEvents = this.pointerEvents ? 'all' : 'none';
     css3d.element.style.pointerEvents = 'none';
     css3d.element.style.visibility = this.show ? 'visible' : 'hidden';
     css3d.renderOrder = this.renderOrder;
-    css3d.attr = this.attr; // 附加属性内容
-    css3d.element.addEventListener('click', event => {
-      this.click(event);
-    }); // 绑定css3d的点击事件
-    // css3d 的滚轮事件，需要传递到地图，以免无法缩放
+    // 附加属性内容
+    css3d.attr = this.attr;
+    // css3d 的滚轮事件，需要传递到地图，以免 无法缩放
     css3d.element.addEventListener('mousewheel', event => {
       const wheelEvent = new WheelEvent('wheel', { deltaY: event.deltaY });
       this.viewer.canvas.dispatchEvent(wheelEvent);
@@ -111,7 +100,7 @@ class CSS3dBoard extends Entity {
       this.getBoardScale(css3d, ascale, visibleZoom);
     }
     this.viewer.animationManager.regist(
-      ''.concat(this.name, 'Update_').concat(this.id),
+      this.name.concat('Update_', this.id),
       this.update.bind(this)
     );
   }

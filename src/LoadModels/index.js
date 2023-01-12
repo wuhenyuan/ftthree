@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-11-18 14:39:35
+ * @LastEditors: oyzy
+ * @LastEditTime: 2023-01-11 17:58:58
  */
 import {
   Group,
@@ -44,10 +44,11 @@ class LoadModels {
     this.glbLayer.addGltfModel(url, key, null, (model, animation) => {
       const child = model;
       child.userData.config = config;
+      this.modelAnimation(child, animation);
       this.modelGroupsObj[themeName].add(child);
       this.addModelConfig(child, cubeTexture);
       this.uvMapAnimation(child);
-      this.modelAnimation(child, animation);
+
       if (callbackFn instanceof Function) {
         callbackFn(child, animation);
       }
@@ -156,25 +157,28 @@ class LoadModels {
 
   modelAnimation(model, animations) {
     const temp = model;
+    temp.animations = animations;
     const { config } = temp.userData;
     if (config.animation === undefined) return;
     if (config.animation.isOpen === undefined) return;
-    const { speed, isOpen, startTime } = temp.userData.config.animation;
     if (animations.length <= 0) return;
-    temp.animations = animations;
     temp.startAnimation = () => this.toggleAnimation(true, temp);
     temp.stopAnimation = () => this.toggleAnimation(false, temp);
     temp.reStart = newSpeed => this.reStart(newSpeed, temp);
     const mixer = new AnimationMixer(temp);
-    mixer.timeScale = speed || 1.0;
-    mixer.clipAction(animations[0]).play();
-    mixer.setTime(0 || startTime * animations[0].duration);
+    const actions = [];
+    animations.forEach(aniam => {
+      actions.push(mixer.clipAction(aniam));
+    });
+    temp.animationObj = {
+      mixer,
+      actions
+    };
     const clock = new Clock();
     this.animationManager.regist(`${temp.name}_animation`, () => {
       const t = clock.getDelta();
       mixer.update(t);
     });
-    if (isOpen === false) this.toggleAnimation(false, temp);
   }
 
   reStart(newSpeed, model) {
