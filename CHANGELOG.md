@@ -1,4 +1,4 @@
-## 0.3.4 (2023-01-11)
+## 0.3.4 (2023-01-15)
 
 ### ✨ Features | 新功能
 
@@ -13,6 +13,7 @@
 - **components:** 1、抽出 resize 方法供外部调用 ([8c18abc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c18abc))
 - **components:** 1、完善 marker 功能 ([873c26e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/873c26e))
 - **components:** 1、新增 label 目录 2、新增 marker 图标功能 3、新增点击事件注册 ([4094650](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4094650))
+- **components:** 1、修改加载模型时的动画处理类 2、修改 css3d 类 ([8105362](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8105362))
 - **components:** 补充提交 vuepress 的文档 ([aa43535](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aa43535))
 - **components:** 补充 vuepress 的提交 ([9a9cf55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9a9cf55))
 - **components:** 补充 vuepress 相关文件的提交 ([b95db4c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b95db4c))
@@ -100,6 +101,7 @@
 - **components:** 修改反射以及外轮廓逻辑 ([d76e18b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d76e18b))
 - **components:** 修改切换专题参数，增加是否渐隐渐现 ([1096c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1096c6d))
 - **components:** 修改专题切换逻辑 ([e8411c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8411c4))
+- **components:** hdr 新增 exr 加载类型 ([3fd18af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3fd18af))
 - **components:** he 合并代码 ([4bd18b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bd18b2))
 - **components:** object3d 默认 z 向上 ([80fae80](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80fae80))
 - **components:** three 版本上升到 142 ([11d936c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/11d936c))
@@ -177,6 +179,7 @@
 - **components:** 修改泛光后处理设置，兼容编辑器数据更改 ([dd21396](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dd21396))
 - **components:** 修改泛光强度参数 ([9abbc79](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9abbc79))
 - **components:** 修改立方体 hdr 映射 ([0fa0b26](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0fa0b26))
+- **components:** 修改上升粒子和透视模式的 renderOrder ([c591566](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c591566))
 - **components:** 修改天空盒类 ([f7eaa63](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7eaa63))
 - **components:** 修改 ocean 类为海洋材质 ([9c14ee8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c14ee8))
 - **components:**  修改 three 版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))

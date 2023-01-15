@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-21 11:24:30
+ * @LastEditTime: 2023-01-15 12:29:23
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -67,13 +67,7 @@
         list.push(model);
       }
     );
-    const perspectiveMode = new ftthree.PerspectiveMode({
-      viewer,
-      scene: viewer.scene,
-      camera: viewer.camera,
-      renderer: viewer.renderer,
-      canvas: viewer.canvas
-    });
+    const perspectiveMode = new ftthree.PerspectiveMode(viewer);
 
     // 材质
     const material = new ftthree.MeshLambertMaterial({

@@ -98,8 +98,8 @@ class LightsController {
     const ambientLight = new AmbientLight(color); // soft white light
     ambientLight.name = 'ambientLight';
     ambientLight.intensity = intensity;
-    if(visible !== undefined) ambientLight.visible = visible;
-    if(tabsName) ambientLight.name = tabsName;
+    if (visible !== undefined) ambientLight.visible = visible;
+    if (tabsName) ambientLight.name = tabsName;
     this.lightGroup.add(ambientLight);
   }
 
@@ -189,10 +189,10 @@ class LightsController {
       // eslint-disable-next-line no-param-reassign
       mapSize = mapSize.split(',').map(Number);
     } else if (typeof mapSize === 'number') {
-       // eslint-disable-next-line no-param-reassign
+      // eslint-disable-next-line no-param-reassign
       mapSize = [mapSize, mapSize];
     } else if (mapSize === undefined) {
-       // eslint-disable-next-line no-param-reassign
+      // eslint-disable-next-line no-param-reassign
       mapSize = [2048, 2048];
     }
     return mapSize;
@@ -214,7 +214,20 @@ class LightsController {
    * @param {number} opts.bias - 阴影偏移
    * @param {number} opts.radius - 阴影半径
    */
-  addPointLight({ name, tabsName, intensity, distance, color, position, isCastShadow, isHelper, mapSize, bias, normalBias, radius }) {
+  addPointLight({
+    name,
+    tabsName,
+    intensity,
+    distance,
+    color,
+    position,
+    isCastShadow,
+    isHelper,
+    mapSize,
+    bias,
+    normalBias,
+    radius
+  }) {
     const pointLight = new PointLight(color, intensity, distance);
     pointLight.name = name || tabsName;
     pointLight.position.set(...position);
@@ -283,32 +296,32 @@ class LightsController {
   addSunLight({
     name,
     tabsName,
-    intensity,
-    color,
+    intensity = 1,
+    color = '#ffffff',
     isCastShadow,
     isHelper,
-    near,
-    far,
-    bias,
+    near = 1,
+    far = 2000,
+    bias = 1,
     definition = 2048,
-    scope,
+    scope = 2048,
     position = [],
     target,
-    mapSize,
-    radius
+    mapSize = 2048,
+    radius = 2
   }) {
-    this.sunLight[this.sunList] = new DirectionalLight(0xffffff || color, intensity);
+    this.sunLight[this.sunList] = new DirectionalLight(color || 0xffffff, intensity);
     this.sunLight[this.sunList].name = tabsName || name;
     this.sunLight[this.sunList].position.set(...position);
     this.sunLight[this.sunList].castShadow = isCastShadow || false;
     // eslint-disable-next-line no-param-reassign
     mapSize = this.getLightShadowMapSize(mapSize);
-    this.sunLight[this.sunList].shadow.mapSize.width = mapSize ? mapSize[0] : (definition || 2048);
-    this.sunLight[this.sunList].shadow.mapSize.height = mapSize ? mapSize[1] : (definition || 2048);
-    this.sunLight[this.sunList].shadow.camera.near = near || 10;
+    this.sunLight[this.sunList].shadow.mapSize.width = mapSize ? mapSize[0] : definition || 2048;
+    this.sunLight[this.sunList].shadow.mapSize.height = mapSize ? mapSize[1] : definition || 2048;
+    this.sunLight[this.sunList].shadow.camera.near = near || 1;
     this.sunLight[this.sunList].shadow.camera.far = far || 2000;
     this.sunLight[this.sunList].shadow.bias = bias ? -0.000005 * bias : -0.000125; // 阴影偏移
-    const d = scope ? scope * 10 : 2048;
+    const d = scope || 2048;
     this.sunLight[this.sunList].shadow.camera.left = -d;
     this.sunLight[this.sunList].shadow.camera.right = d;
     this.sunLight[this.sunList].shadow.camera.top = d;

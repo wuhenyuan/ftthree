@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-05 11:56:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-13 21:54:40
+ * @LastEditTime: 2023-01-15 12:28:17
  * @FilePath: \ftthree\src\Postprocessing\perspectiveMode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -11,10 +11,16 @@ import { Group } from 'three';
 class PerspectiveMode {
   /**
    * @description 透视模式，用于模型显现和隐藏的动画效果、包括透明变化、生长变化。
-   * @param {object} sceneObj -  场景对象
+   * @param {Viewer} viewer -  场景对象
    */
-  constructor(sceneObj) {
-    Object.assign(this, sceneObj);
+  constructor(viewer) {
+    const { scene, camera, renderer, canvas } = viewer;
+    this.viewer = viewer;
+    this.scene = scene;
+    this.camera = camera;
+    this.renderer = renderer;
+    this.canvas = canvas;
+    // Object.assign(this, sceneObj);
     this.savedMaterial = {};
     this.option = null;
   }

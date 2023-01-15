@@ -185,9 +185,9 @@ export const searchIndex = [
         "children": [
           {
             "level": 3,
-            "title": "new PerspectiveMode(sceneObj)",
-            "slug": "new-perspectivemode-sceneobj",
-            "link": "#new-perspectivemode-sceneobj",
+            "title": "new PerspectiveMode(viewer)",
+            "slug": "new-perspectivemode-viewer",
+            "link": "#new-perspectivemode-viewer",
             "children": []
           },
           {
@@ -371,6 +371,13 @@ export const searchIndex = [
             "title": "lightsController.addSpotLight(opts)",
             "slug": "lightscontroller-addspotlight-opts",
             "link": "#lightscontroller-addspotlight-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "lightsController.getLightShadowMapSize(mapSize)",
+            "slug": "lightscontroller-getlightshadowmapsize-mapsize",
+            "link": "#lightscontroller-getlightshadowmapsize-mapsize",
             "children": []
           },
           {

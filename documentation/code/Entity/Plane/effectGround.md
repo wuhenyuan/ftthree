@@ -39,6 +39,13 @@ title: effectGround
 ::: details 示例代码
 
 ```html
+<!--
+ * @Description:
+ * @Autor: zwr
+ * @Date: 2021-09-15 16:09:45
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-01-15 18:59:36
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -94,7 +101,7 @@ title: effectGround
           ssrThickness: 0.018,
           ssrEnabled: false, // 是否开启环境反射
           gammaEnabled: false,
-          smaaEnabled: false
+          smaaEnabled: true
         }
       });
       window.viewer = viewer;
@@ -239,8 +246,8 @@ title: effectGround
           url: 'http://10.0.3.10/ftthree/ground/blackGold/icon_20210407163008223_378401.png',
           color: 'rgba(24,24,24,1)',
           opacity: 0.97,
-          repeatFactorX: 30,
-          repeatFactorY: 30,
+          repeatFactorX: 10,
+          repeatFactorY: 10,
           maskUrl: 'http://10.0.3.10/ftthree/ground/blackGold/systemIcons/光1.png',
           flowColor: '#ffffff',
           glowFactor: 0,
@@ -253,8 +260,8 @@ title: effectGround
           url: 'http://10.0.3.10/ftthree/ground/blackGold/systemIcons/地板面02.png',
           color: 'rgba(8,13,22,1)',
           opacity: 0.6,
-          repeatFactorX: 30,
-          repeatFactorY: 30,
+          repeatFactorX: 10,
+          repeatFactorY: 10,
           maskUrl: 'http://10.0.3.10/ftthree/ground/blackGold/systemIcons/光1.png',
           flowColor: '#ffffff',
           glowFactor: 0,
@@ -335,6 +342,79 @@ title: effectGround
           repeatFactorY: 5
         }
       ];
+      const honeyCumb = [
+        {
+          code: 'g1648710052168',
+          name: '小框框',
+          url: 'http://10.0.3.10/ftthree/ground/blue/icon_20220311102510983_318887.png',
+          color: 'rgba(54,215,255,1)',
+          opacity: 0.26,
+          maskUrl: 'http://10.0.3.10/ftthree/ground/blue/systemIcons/光1.png',
+          flowColor: 'rgba(18,208,255,1)',
+          glowFactor: 6.4,
+          animationSpeed: 0.5,
+          groundClearance: -1,
+          repeatFactorX: 5,
+          repeatFactorY: 5
+        },
+        {
+          code: 'g1648710052168',
+          name: '格子',
+          url: 'http://10.0.3.10/ftthree/ground/honeycomb/111.png',
+          color: '#ffffff',
+          opacity: 0.2,
+          maskUrl: 'http://10.0.3.10/ftthree/ground/blue/systemIcons/光1.png',
+          flowColor: '#8effff',
+          glowFactor: 5.2,
+          animationSpeed: 0.5,
+          groundClearance: 1,
+          repeatFactorX: 10,
+          repeatFactorY: 10
+        },
+        {
+          code: 'g1648710052168',
+          name: '条纹',
+          url: 'http://10.0.3.10/ftthree/ground/blue/icon_20211208113649396_976985.png',
+          color: '#ffffff',
+          opacity: 0.5,
+          maskUrl: 'http://10.0.3.10/ftthree/ground/blue/systemIcons/光1.png',
+          flowColor: 'rgba(117,255,249,1)',
+          glowFactor: 0,
+          animationSpeed: 1,
+          groundClearance: 1,
+          repeatFactorX: 5,
+          repeatFactorY: 5
+        },
+        {
+          code: 'g1648710052168',
+          name: '格子2',
+          url: 'http://10.0.3.10/ftthree/ground/blue/icon_20211208112842284_782756.png',
+          color: 'rgba(66,113,211,1)',
+          opacity: 0.2,
+          maskUrl: 'http://10.0.3.10/ftthree/ground/blue/systemIcons/光1.png',
+          flowColor: '#ffffff',
+          glowFactor: 0,
+          animationSpeed: 0.6,
+          groundClearance: -2,
+          repeatFactorX: 10,
+          repeatFactorY: 10
+        },
+        {
+          code: 'g1648710052168',
+          name: '小点点',
+          url: 'http://10.0.3.10/ftthree/ground/blue/icon_20220311102341689_994426.png',
+          color: '#ffffff',
+          opacity: 0,
+          maskUrl: 'http://10.0.3.10/ftthree/ground/blue/systemIcons/光1.png',
+          flowColor: 'rgba(208,253,255,1)',
+          glowFactor: 10,
+          animationSpeed: 0.5,
+          groundClearance: -2,
+          repeatFactorX: 5,
+          repeatFactorY: 5
+        }
+      ];
+
       const ground = new ftthree.EffectGround({
         name: 'effectGround',
         radius: 500,
@@ -350,9 +430,10 @@ title: effectGround
       const paramsKey = {
         blackGold: blackGold,
         lightBlue: lightBlue,
-        blue: blue
+        blue: blue,
+        蜂窝扫光: honeyCumb
       };
-      gui.add(params, 'type', ['blackGold', 'lightBlue', 'blue']).onChange(value => {
+      gui.add(params, 'type', ['blackGold', 'lightBlue', 'blue', '蜂窝扫光']).onChange(value => {
         viewer.removeEntityLayer('effect1');
         const ground = new ftthree.EffectGround({
           name: 'effectGround',

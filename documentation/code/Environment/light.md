@@ -23,6 +23,7 @@ title: light
   - [.addHemisphereLight(skyColor, groundColor, intensity)](#LightsController+addHemisphereLight)
   - [.addAmientLight(options)](#LightsController+addAmientLight)
   - [.addSpotLight(opts)](#LightsController+addSpotLight)
+  - [.getLightShadowMapSize(mapSize)](#LightsController+getLightShadowMapSize)
   - [.addPointLight(opts)](#LightsController+addPointLight)
   - [.addSunLight(param0)](#LightsController+addSunLight)
   - [.lensFlareSW(param0)](#LightsController+lensFlareSW)
@@ -61,12 +62,13 @@ title: light
 
 **Kind**: instance method of [<code>LightsController</code>](#LightsController)
 
-| Param             | Type                 | Description |
-| ----------------- | -------------------- | ----------- |
-| options           | <code>object</code>  | 环境光参数  |
-| options.visible   | <code>boolean</code> | 是否开启    |
-| options.intensity | <code>number</code>  | 强度        |
-| options.color     | <code>number</code>  | 环境光颜色  |
+| Param             | Type                 | Description   |
+| ----------------- | -------------------- | ------------- |
+| options           | <code>object</code>  | 环境光参数    |
+| options.visible   | <code>boolean</code> | 是否开启      |
+| options.intensity | <code>number</code>  | 强度          |
+| options.color     | <code>number</code>  | 环境光颜色    |
+| options.tabsName  | <code>string</code>  | BI 环境光名称 |
 
 <a name="LightsController+addSpotLight"></a>
 
@@ -80,6 +82,7 @@ title: light
 | ----------------- | -------------------- | ---------------------------------- |
 | opts              | <code>object</code>  | 聚光灯                             |
 | opts.name         | <code>string</code>  | 灯名称                             |
+| opts.tabsName     | <code>string</code>  | BI 灯名称                          |
 | opts.color        | <code>string</code>  | 颜色                               |
 | opts.intensity    | <code>number</code>  | 强度                               |
 | opts.position     | <code>Array</code>   | 位置                               |
@@ -91,6 +94,20 @@ title: light
 | opts.target       | <code>Array</code>   | 目标位置                           |
 | opts.mapSize      | <code>number</code>  | 阴影质量，默认 4096                |
 | opts.angle        | <code>number</code>  | 平面，光锥末端的宽度，以弧度为单位 |
+| opts.radius       | <code>number</code>  | 阴影半径                           |
+
+<a name="LightsController+getLightShadowMapSize"></a>
+
+### lightsController.getLightShadowMapSize(mapSize)
+
+获取 BI mapSize
+
+**Kind**: instance method of [<code>LightsController</code>](#LightsController)
+
+| Param        | Type                                                             | Description |
+| ------------ | ---------------------------------------------------------------- | ----------- |
+| mapSize      |                                                                  |             |
+| opts.mapSize | <code>number</code> \| <code>string</code> \| <code>Array</code> | 阴影质量    |
 
 <a name="LightsController+addPointLight"></a>
 
@@ -100,16 +117,21 @@ title: light
 
 **Kind**: instance method of [<code>LightsController</code>](#LightsController)
 
-| Param             | Type                 | Description        |
-| ----------------- | -------------------- | ------------------ |
-| opts              | <code>object</code>  | 点光源参数         |
-| opts.name         | <code>string</code>  | 灯名称             |
-| opts.color        | <code>string</code>  | 颜色               |
-| opts.intensity    | <code>number</code>  | 强度               |
-| opts.position     | <code>Array</code>   | 位置               |
-| opts.isCastShadow | <code>boolean</code> | 是否接受阴影       |
-| opts.distance     | <code>number</code>  | 光线从亮到暗的范围 |
-| opts.isHelper     | <code>boolean</code> | 是否开启灯光辅助   |
+| Param             | Type                                                             | Description        |
+| ----------------- | ---------------------------------------------------------------- | ------------------ |
+| opts              | <code>object</code>                                              | 点光源参数         |
+| opts.name         | <code>string</code>                                              | 灯名称             |
+| opts.tabsName     | <code>string</code>                                              | BI 灯名称          |
+| opts.color        | <code>string</code>                                              | 颜色               |
+| opts.intensity    | <code>number</code>                                              | 强度               |
+| opts.position     | <code>Array</code>                                               | 位置               |
+| opts.isCastShadow | <code>boolean</code>                                             | 是否接受阴影       |
+| opts.distance     | <code>number</code>                                              | 光线从亮到暗的范围 |
+| opts.isHelper     | <code>boolean</code>                                             | 是否开启灯光辅助   |
+| opts.mapSize      | <code>number</code> \| <code>string</code> \| <code>Array</code> | 阴影质量           |
+| opts.normalBias   | <code>number</code>                                              | 法线阴影偏移       |
+| opts.bias         | <code>number</code>                                              | 阴影偏移           |
+| opts.radius       | <code>number</code>                                              | 阴影半径           |
 
 <a name="LightsController+addSunLight"></a>
 
@@ -119,21 +141,24 @@ title: light
 
 **Kind**: instance method of [<code>LightsController</code>](#LightsController)
 
-| Param               | Type                | Description        |
-| ------------------- | ------------------- | ------------------ |
-| param0              | <code>number</code> | 主光源参数         |
-| param0.name         | <code>number</code> | 主光源名称         |
-| param0.intensity    | <code>number</code> | -主光源强度        |
-| param0.color        | <code>number</code> | 主光源颜色         |
-| param0.isCastShadow | <code>number</code> | 是否投射阴影       |
-| param0.isHelper     | <code>number</code> | 是否开启辅助线开关 |
-| param0.near         | <code>number</code> | 阴影近平面         |
-| param0.far          | <code>number</code> | 阴影远平面         |
-| param0.bias         | <code>number</code> | 主光源阴影偏移     |
-| param0.definition   | <code>number</code> | 主光源阴影清晰度   |
-| param0.scope        | <code>number</code> | 主光源阴影范围     |
-| param0.position     | <code>Array</code>  | 主光源坐标数组     |
-| param0.target       | <code>Array</code>  | 目标位置           |
+| Param               | Type                                      | Description        |
+| ------------------- | ----------------------------------------- | ------------------ |
+| param0              | <code>number</code>                       | 主光源参数         |
+| param0.name         | <code>number</code>                       | 主光源名称         |
+| param0.tabsName     | <code>number</code>                       | BI 主光源名称      |
+| param0.intensity    | <code>number</code>                       | -主光源强度        |
+| param0.color        | <code>number</code>                       | 主光源颜色         |
+| param0.isCastShadow | <code>number</code>                       | 是否投射阴影       |
+| param0.isHelper     | <code>number</code>                       | 是否开启辅助线开关 |
+| param0.near         | <code>number</code>                       | 阴影近平面         |
+| param0.far          | <code>number</code>                       | 阴影远平面         |
+| param0.bias         | <code>number</code>                       | 主光源阴影偏移     |
+| param0.definition   | <code>number</code>                       | 主光源阴影清晰度   |
+| param0.scope        | <code>number</code>                       | 主光源阴影范围     |
+| param0.position     | <code>Array</code>                        | 主光源坐标数组     |
+| param0.target       | <code>Array</code>                        | 目标位置           |
+| param0.mapSize      | <code>Array</code> \| <code>string</code> | 阴影贴图尺寸       |
+| param0.radius       | <code>number</code>                       | 阴影半径           |
 
 <a name="LightsController+lensFlareSW"></a>
 

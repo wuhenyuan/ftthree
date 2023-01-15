@@ -3,14 +3,15 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-15 10:17:17
+ * @LastEditTime: 2023-01-15 18:07:18
  */
-import { ACESFilmicToneMapping, LinearToneMapping } from 'three';
+import { ACESFilmicToneMapping, LinearToneMapping, PCFSoftShadowMap } from 'three';
 import FogController from '../Viewer/fogController';
 // import SkyBox from './skybox';
 import LightsController from '../Viewer/light';
 // import SkyUtils from '../Viewer/skyUtils';
 import BackGround from '../Viewer/backGround';
+import EnvironmentHDR from '../Viewer/hdr';
 
 export default class Environment {
   constructor(viewer, opts) {
@@ -23,6 +24,7 @@ export default class Environment {
     this.animationManager = viewer.animationManager;
     this.viewer = viewer;
     this.FogController = new FogController(viewer);
+    this.environmentHDR = new EnvironmentHDR({ renderer: this.renderer });
     this.setRenderer(renderer);
     this.initLights(lights);
     this.initSkybox(skyBox);
@@ -31,14 +33,24 @@ export default class Environment {
   }
 
   setRenderer(renderer) {
-    const { exposure, shadowEnabled, type = 'aces' } = renderer;
+    const { exposure, shadowEnabled, type = 'aces', envType = 'none', envUrl = '' } = renderer;
     this.renderer.shadowMap.enabled = shadowEnabled;
+    this.renderer.shadowMap.type = PCFSoftShadowMap;
     this.renderer.toneMappingExposure = exposure || 1; // 渲染器将允许多少光线进入
     this.renderer.toneMapping = type === 'aces' ? ACESFilmicToneMapping : LinearToneMapping;
     // this.viewer.ambientLight.visible = !!isAmientLight;
     // this.viewer.ambientLight.intensity = intensity || 0;
     // this.viewer.ambientLight.intensity = 0.1;
     // this.renderer.logarithmicDepthBuffer = true;
+    this.environmentHDR.getEquirectangularMapTexture(
+      this.viewer.environmentHDR.pmremGenerator,
+      envUrl,
+      //  `${sceneConfig.staticSourceUrl}/hd/footprint_court_2k.exr`,
+      envmap => {
+        this.viewer.scene.environment = envmap;
+      },
+      envType
+    );
   }
 
   initLights(lights) {

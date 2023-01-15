@@ -11,19 +11,19 @@ title: perspectiveMode
 **Kind**: global class
 
 - [PerspectiveMode](#PerspectiveMode)
-  - [new PerspectiveMode(sceneObj)](#new_PerspectiveMode_new)
+  - [new PerspectiveMode(viewer)](#new_PerspectiveMode_new)
   - [.switchMaterial(meshs, hidemesh, material, callback, scaleMesh, display, time1, time2)](#PerspectiveMode+switchMaterial)
   - [.destroy(models)](#PerspectiveMode+destroy)
 
 <a name="new_PerspectiveMode_new"></a>
 
-### new PerspectiveMode(sceneObj)
+### new PerspectiveMode(viewer)
 
 透视模式，用于模型显现和隐藏的动画效果、包括透明变化、生长变化。
 
-| Param    | Type                | Description |
-| -------- | ------------------- | ----------- |
-| sceneObj | <code>object</code> | 场景对象    |
+| Param  | Type                | Description |
+| ------ | ------------------- | ----------- |
+| viewer | <code>Viewer</code> | 场景对象    |
 
 <a name="PerspectiveMode+switchMaterial"></a>
 
@@ -130,13 +130,7 @@ title: perspectiveMode
           list.push(model);
         }
       );
-      const perspectiveMode = new ftthree.PerspectiveMode({
-        viewer,
-        scene: viewer.scene,
-        camera: viewer.camera,
-        renderer: viewer.renderer,
-        canvas: viewer.canvas
-      });
+      const perspectiveMode = new ftthree.PerspectiveMode(viewer);
 
       // 材质
       const material = new ftthree.MeshLambertMaterial({
