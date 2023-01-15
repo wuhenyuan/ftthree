@@ -34,6 +34,7 @@
 - **components:** 更换轴为 threejs 默认轴 ([0e2f810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e2f810))
 - **components:** 更新 meshline 引用 ([4659baf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4659baf))
 - **components:** 将后处理抗锯齿效果暂时效果为 fxaa ([a04b823](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a04b823))
+- **components:** 扩散地面新增蜂窝特效 ([bd6977e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd6977e))
 - **components:** 设置所有架构 ([c715170](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c715170))
 - **components:** 添加全局动画管理器 ([bd9c698](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd9c698))
 - **components:** 通过场景配置传入 bloom 对象 ([7ac1819](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ac1819))

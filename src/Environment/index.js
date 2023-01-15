@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-15 18:07:18
+ * @LastEditTime: 2023-01-15 20:31:47
  */
 import { ACESFilmicToneMapping, LinearToneMapping, PCFSoftShadowMap } from 'three';
 import FogController from '../Viewer/fogController';
@@ -25,6 +25,8 @@ export default class Environment {
     this.viewer = viewer;
     this.FogController = new FogController(viewer);
     this.environmentHDR = new EnvironmentHDR({ renderer: this.renderer });
+
+    this.background = new BackGround(this.viewer);
     this.setRenderer(renderer);
     this.initLights(lights);
     this.initSkybox(skyBox);
@@ -68,8 +70,7 @@ export default class Environment {
       radius: 0
     };
     const curOpt = { ...defaultOpts, ...opts };
-    const background = new BackGround(this.viewer);
-    background.addBackGround(curOpt);
+    this.background.addBackGround(curOpt);
   }
 
   setFog(fog) {
@@ -82,11 +83,11 @@ export default class Environment {
   }
 
   changeTheme(themeConfig) {
-    const { lights, skybox, fog, renderer, postProcessing } = themeConfig;
+    const { lights, skyBox, fog, renderer, postProcessing } = themeConfig;
     this.clearEnvironment();
     this.setRenderer(renderer);
     this.lights.reload(lights);
-    this.initSkybox(skybox);
+    this.initSkybox(skyBox);
     this.setFog(fog);
     this.setPostProcessing(postProcessing);
   }
