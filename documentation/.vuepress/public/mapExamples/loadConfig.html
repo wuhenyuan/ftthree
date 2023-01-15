@@ -68,7 +68,8 @@
           environment: {
             renderer: {
               exposure: 1,
-              shadowEnabled: true // 是否开启阴影
+              shadowEnabled: true, // 是否开启阴影
+              type: 'aces' // 类型有aces和linear
             },
             lights: [{
                 type: 'ambientLight',
@@ -803,7 +804,10 @@
     };
     let container = document.getElementById('three-container');
     let viewer = new ftthree.Viewer(container, {
-      config: sceneConfig
+      config: sceneConfig,
+      modelCallback: () => {
+        console.log('加载完成了？');
+      }
     });
 
     console.log(sceneConfig);

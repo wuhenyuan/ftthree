@@ -444,8 +444,9 @@ const sceneConfig = {
   reloadModel: false
 };
 let viewer = null;
-const callbackFn = model => {
-  return model;
+const callbackFn = () => {
+  // return model;
+  console.log('模型加载完成');
 };
 const indexedDBFn = () => {
   viewer.sceneConfig.addModelByConfig(sceneConfig.themeConfig[0].models, 'aa');

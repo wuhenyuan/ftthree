@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2021-11-08 15:18:27
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-09 20:54:43
+ * @LastEditTime: 2023-01-15 10:49:45
  * @FilePath: \ftthree\src\Viewer\hdr.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -17,6 +17,7 @@ import {
   RGBAFormat,
   EquirectangularReflectionMapping
 } from 'three';
+import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment';
 // import { HDRCubeTextureLoader } from 'three/examples/jsm/loaders/HDRCubeTextureLoader';
@@ -41,16 +42,16 @@ class EnvironmentHDR {
    * @description 创建场景环境hdr图- 圆柱体hdr
    * @param {pmremGenerator} pmremGenerator
    * @param {string} path - hdr路径
-   * @param isNeutral
    * @param {Function} callback - 回调函数
-   * @param {boolean} isNeutral - 是否开启室内hdr
+   * @param {string} type - Hdr类型(hdr,exr,none,neutral)
    * @returns hdr
    */
-  getEquirectangularMapTexture(pmremGenerator, path, callback, isNeutral = false) {
+  getEquirectangularMapTexture(pmremGenerator, path, callback, type = 'hdr') {
     pmremGenerator.compileEquirectangularShader();
-    if (!path && !isNeutral) return Promise.resolve({ envMap: null });
+    // if (!path) return Promise.resolve({ envMap: null });
+    // eslint-disable-next-line consistent-return
     return new Promise((resolve, reject) => {
-      if (!isNeutral) {
+      if (type === 'hdr') {
         new RGBELoader().setDataType(HalfFloatType).load(
           path,
           rgbmMap => {
@@ -68,12 +69,32 @@ class EnvironmentHDR {
           undefined,
           reject
         );
-      } else {
+      } else if (type === 'neutral') {
         const envMap = this.pmremGenerator.fromScene(new RoomEnvironment()).texture;
         resolve({ envMap });
         // pmremGenerator.dispose();
         //  threescene.environment = envMap;
         callback(envMap);
+      } else if (type === 'exr') {
+        new EXRLoader().setDataType(HalfFloatType).load(
+          path,
+          rgbmMap => {
+            const texture = rgbmMap;
+            // texture.flipY = false;
+            texture.mapping = EquirectangularReflectionMapping;
+            texture.magFilter = LinearFilter;
+            const envMap = pmremGenerator.fromEquirectangular(texture).texture;
+            resolve({ envMap });
+            texture.dispose();
+            // pmremGenerator.dispose();
+            //  threescene.environment = envMap;
+            callback(envMap);
+          },
+          undefined,
+          reject
+        );
+      } else if (type === 'none') {
+        return Promise.resolve({ envMap: null });
       }
     });
   }

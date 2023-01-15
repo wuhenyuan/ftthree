@@ -3,8 +3,9 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-26 16:27:18
+ * @LastEditTime: 2023-01-15 10:17:17
  */
+import { ACESFilmicToneMapping, LinearToneMapping } from 'three';
 import FogController from '../Viewer/fogController';
 // import SkyBox from './skybox';
 import LightsController from '../Viewer/light';
@@ -30,9 +31,10 @@ export default class Environment {
   }
 
   setRenderer(renderer) {
-    const { exposure, shadowEnabled } = renderer;
+    const { exposure, shadowEnabled, type = 'aces' } = renderer;
     this.renderer.shadowMap.enabled = shadowEnabled;
     this.renderer.toneMappingExposure = exposure || 1; // 渲染器将允许多少光线进入
+    this.renderer.toneMapping = type === 'aces' ? ACESFilmicToneMapping : LinearToneMapping;
     // this.viewer.ambientLight.visible = !!isAmientLight;
     // this.viewer.ambientLight.intensity = intensity || 0;
     // this.viewer.ambientLight.intensity = 0.1;

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-10 15:12:39
+ * @LastEditTime: 2023-01-13 00:32:08
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -31,9 +31,9 @@ const viewer = new Viewer(container, {
           },
           dollySpeed: 0.05,
           truckSpeed: 1,
-          polarRotateSpeed: 1, // 极性旋转速度
+          polarRotateSpeed: 1, // 极性旋转速度w
           azimuthRotateSpeed: 1, // 水平角旋转速度
-          dampingFactor: 0.5, // 阻尼因子
+          dampingFactor: 0.1, // 阻尼因子
           draggingDampingFactor: 0.25, // 拖拽阻尼因子
           fov: 45, // 视场角
           viewDistanceMin: 1, // 最小可视距离 near
@@ -134,7 +134,7 @@ const viewer = new Viewer(container, {
             transparent: true,
             position: [0, 0, 0],
             opacity: 1.0,
-            scale: [0.05, 0.05, 0.05],
+            scale: [0.01, 0.01, 0.01],
             rotate: [0, 0, 0],
             envmapUrl: [],
             envMapIntensity: 1,
@@ -187,16 +187,16 @@ const collision = new Collision(viewer, parameter); // 初始化碰撞检测
 const options = {
   url: 'http://10.0.3.10/ftthree/model/walk/man.gltf', // 虚拟人物模型
   act: [3, 1, 0, 2], // 动画序列下标，顺序分别为[站立、行走、跑步、跳跃]
-  rotation: Math.PI, // 人物旋转弧度
-  distance: 25, // 视线距离虚拟人物的距离
-  speed: 30, // 人物移动速度
+  rotation: -Math.PI / 2, // 人物旋转弧度
+  distance: 20, // 视线距离虚拟人物的距离
+  speed: 15, // 人物移动速度
   running: 50, // 人物跑步阈值，行走速度达到这个值就调用跑步动画
   collision, // 碰撞检测器
   stature: 6.2, // 人物高度矫正，基本与collision中的stature相同
-  light: [-10, 10, 10], // 添加光线跟踪，人物在地面产生阴影，光源相对人物的坐标方向
+  light: [-10, 20, 10], // 添加光线跟踪，人物在地面产生阴影，光源相对人物的坐标方向
   lightIntensity: 5, // 跟踪光线的强度，为0则关闭
-  position: [0, 0, 0], // 起始位置
-  modelScale: 3 // 人物模型位置
+  position: [0, 6, 0], // 起始位置
+  modelScale: 1 // 人物模型位置
 };
 const firstCameraControl = new FirstPersonCameraControl(viewer, options);
 console.log(firstCameraControl);

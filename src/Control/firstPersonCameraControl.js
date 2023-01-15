@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2023-01-04 11:43:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-10 19:59:38
+ * @LastEditTime: 2023-01-13 00:25:39
  * @FilePath: \ftthree\src\Control\firstPersonCameraControl.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -47,33 +47,35 @@ class FirstPersonCameraControl {
     const scope = this;
     const glbLayer = new GlbLayer(scope.viewer.renderer);
     glbLayer.addGltfModel(scope.url, 'firstControlRole', null, (model, animation) => {
+      model.position.set(...scope.position);
       const mixer = new AnimationMixer(model);
 
       if (animation.length > 0) {
         for (let i = 0; i < animation.length; i++) {
           scope.actions[i] = mixer.clipAction(animation[i]);
+          // mixer.clipAction(animation[i]).play();
         }
         // scope.actions[0].play();
       }
 
-      scope.man = new Mesh(new PlaneBufferGeometry(0.01, 0.01));
-      scope.man.position.set(...this.position);
-      scope.man.name = 'avatar';
-      scope.group.add(scope.man);
+      const man = new Mesh(new PlaneBufferGeometry(0.01, 0.01));
+      man.position.set(model.position.x, model.position.y, model.position.z);
+      man.name = 'avatar';
+      scope.group.add(man);
 
       const child = model;
       child.name = 'avatar';
       child.position.set(0, -scope.stature, 0);
       child.rotation.set(0, scope.rotation, 0);
       child.scale.set(this.modelScale, scope.modelScale, scope.modelScale);
-      scope.man.add(child);
+      man.add(child);
 
       scope.actions[scope.act[3]].repetitions = 1; // 运动重复率
       scope.jump();
 
-      scope.control = new FirstPersonControls(scope.man, scope.viewer.renderer.domElement);
-      scope.control.movementSpeed = scope.speed;
-      scope.control.lookSpeed = 0.1;
+      const control = new FirstPersonControls(man, scope.viewer.renderer.domElement);
+      control.movementSpeed = scope.speed || 15;
+      control.lookSpeed = 0.1;
 
       // 开启碰撞检测
       scope.collision.avatar(scope.man);
@@ -95,40 +97,69 @@ class FirstPersonCameraControl {
         scope.group.add(scope.spotLight);
       }
 
-      
-
-    this.manClock = new Clock();
-
-      scope.viewer.animationManager.regist(
-        ''.concat('updatePersonControl', 'Update_').concat('123123'),
-        scope.update.bind(scope)
-      );
-      // 绑定鼠标事件
-      document.addEventListener('keydown', scope.onKeyDown.bind(scope), false);
-      document.addEventListener('keyup', scope.onKeyUp.bind(scope), false);
+      // scope.viewer.cameraControl.controls.maxDistance = scope.distance;
+      // scope.viewer.cameraControl.controls.minDistance = scope.distance;
 
       const clock = new Clock();
       scope.viewer.animationManager.regist(
-        ''.concat('updatePersonControl', 'Update_').concat('123123'),
+        ''.concat('updatePersonAnimation', 'Update_').concat('123123'),
         () => {
           const t = clock.getDelta();
           mixer.update(t);
         }
       );
 
+      // 绑定鼠标事件
+      document.addEventListener('keydown', scope.onKeyDown.bind(scope), false);
+      document.addEventListener('keyup', scope.onKeyUp.bind(scope), false);
+
       // 停止动画
+      mixer.addEventListener('finished', () => {
+        this.jumpSp = false;
+        this.stand();
+      });
+
+      const update = () => {
+        const delta = clock.getDelta();
+        if (control) {
+          control.update(delta);
+        }
+        man.lookAt(
+          new Vector3(
+            scope.viewer.camera.position.x,
+            man.position.y,
+            scope.viewer.camera.position.z
+          )
+        );
+        scope.viewer.cameraControl.controls.target.set(
+          man.position.x,
+          man.position.y + scope.stature,
+          man.position.z
+        );
+
+        if (scope.lightIntensity > 0) {
+          scope.spotLight.target = man;
+          scope.spotLight.position.set(
+            man.position.x + scope.light[0],
+            man.position.y + scope.light[1],
+            man.position.z + scope.light[2]
+          );
+        }
+      };
+
+      // const manClock = new Clock();
+      scope.viewer.animationManager.regist(
+        ''.concat('updatePersonControl', 'Update_').concat('123123'),
+        update
+      );
     });
   }
 
-  static manOnRender(mixer) {
-    const delta = this.manClock.getDelta();
-    mixer.update(delta);
-  }
-
   static moveSpeed(value) {
-    this.speed = value;
-    this.firstPersonCameraControl.movementSpeed = this.speed;
-    this.walk();
+    FirstPersonCameraControl.speed = value;
+    FirstPersonCameraControl.firstPersonCameraControl.movementSpeed =
+      FirstPersonCameraControl.speed;
+    FirstPersonCameraControl.walk();
   }
 
   static light(value) {
@@ -256,35 +287,6 @@ class FirstPersonCameraControl {
       this.actions.length > 1
     ) {
       this.stand();
-    }
-  }
-
-  update() {
-    const delta = this.manClock.getDelta();
-    if (this.control) {
-      this.control.update(delta);
-    }
-
-    this.man.lookAt(
-      new Vector3(
-        this.viewer.camera.position.x,
-        this.man.position.y + this.stature,
-        this.viewer.camera.position.z
-      )
-    );
-    this.viewer.cameraControl.controls.target.set(
-      this.man.position.x,
-      this.man.position.y,
-      this.man.position.z
-    );
-
-    if (this.lightIntensity > 0) {
-      this.spotLight.target = this.man;
-      this.spotLight.position.set(
-        this.man.position.x + this.light[0],
-        this.man.position.y + this.light[1],
-        this.man.position.z + this.light[2]
-      );
     }
   }
 }

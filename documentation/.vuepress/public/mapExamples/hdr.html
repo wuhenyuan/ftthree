@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2020-10-14 15:24:19
- * @LastEditTime: 2023-01-09 16:31:30
+ * @LastEditTime: 2023-01-15 10:51:51
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \maptalks.three-master\demo\minjs\pulse-shine.html
@@ -68,57 +68,59 @@
 
     console.log(viewer.environmentHDR.pmremGenerator);
 
-    const addHdr = () => {
+    const addHdr = (hdrURL, type) => {
       viewer.environmentHDR.getEquirectangularMapTexture(
         viewer.environmentHDR.pmremGenerator,
-        'http://10.0.3.10/ftthree/020.hdr',
+        hdrURL,
         envmap => {
           viewer.scene.environment = envmap;
         },
-        false
+        type
       );
     };
 
-    addHdr();
+    addHdr('http://10.0.3.10/ftthree/020.hdr', 'hdr');
 
     const params = {
       envMap: 'EquirectangularHDR'
     };
 
     const gui = new dat.GUI();
-    gui.add(params, 'envMap', ['EquirectangularHDR', 'CUBEHDR', 'Neutral']).onChange(value => {
-      if (value === 'EquirectangularHDR') {
-        // 环境hdr
-        addHdr();
-      } else if (value === 'CUBEHDR') {
-        // cube hdr
-        const url = 'http://10.0.3.10/lizhenIOC/hd/';
-        const paths = [
-          url + 'px.png',
-          url + 'nx.png',
-          url + 'py.png',
-          url + 'ny.png',
-          url + 'pz.png',
-          url + 'nz.png'
-        ];
-        viewer.environmentHDR.getCubeMapTexture(
-          viewer.environmentHDR.pmremGenerator,
-          paths,
-          envmap => {
-            console.log(envmap);
-            viewer.scene.environment = envmap;
-          }
-        );
-      } else if (value === 'Neutral') {
-        viewer.environmentHDR.getEquirectangularMapTexture(
-          viewer.environmentHDR.pmremGenerator,
-          '',
-          envmap => {
-            viewer.scene.environment = envmap;
-          },
-          true
-        );
+    gui.add(params, 'envMap', ['EquirectangularHDR', 'CUBEHDR', 'Neutral', 'footprint-court']).onChange(value => {
+      switch (value) {
+        case 'EquirectangularHDR':
+          addHdr('http://10.0.3.10/ftthree/020.hdr', 'hdr');
+          break;
+        case 'CUBEHDR':
+          // cube hdr
+          const url = 'http://10.0.3.10/lizhenIOC/hd/';
+          const paths = [
+            url + 'px.png',
+            url + 'nx.png',
+            url + 'py.png',
+            url + 'ny.png',
+            url + 'pz.png',
+            url + 'nz.png'
+          ];
+          viewer.environmentHDR.getCubeMapTexture(
+            viewer.environmentHDR.pmremGenerator,
+            paths,
+            envmap => {
+              console.log(envmap);
+              viewer.scene.environment = envmap;
+            }
+          );
+          break;
+        case 'Neutral':
+          addHdr('', 'neutral');
+          break;
+        case 'footprint-court':
+          addHdr('http://10.0.3.10/ftthree/footprint_court_2k.exr', 'exr');
+          break;
+        default:
+          break;
       }
+
     });
 
   </script>
