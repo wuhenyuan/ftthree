@@ -3,8 +3,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
- * @LastEditors: xjh
- * @LastEditTime: 2022-12-23 17:43:07
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-01-16 10:38:59
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -27,7 +27,7 @@ export default class LoadConfig {
       staticSourceUrl
     });
     this.modelLayer = new LoadModels(this.viewer);
-    this.initEnviroment(themeConfig[0].environment);
+    this.initEnviroment(staticSourceUrl, themeConfig[0].environment);
     // 此处兼容BI场景编辑器的数据
     if (environment.camera) {
       this.setCameraState(environment.camera);
@@ -35,8 +35,10 @@ export default class LoadConfig {
     this.indexDB = new IndexDBCache(this.initModel.bind(this, opts));
   }
 
-  initEnviroment(environmentConfig) {
-    this.sceneEnviroment = new Environment(this.viewer, { data: environmentConfig });
+  initEnviroment(staticSourceUrl, environmentConfig) {
+    this.sceneEnviroment = new Environment(staticSourceUrl, this.viewer, {
+      data: environmentConfig
+    });
   }
 
   setCameraState(cameraConfig, isFly = true) {

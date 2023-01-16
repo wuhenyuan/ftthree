@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-15 20:31:47
+ * @LastEditTime: 2023-01-16 10:45:55
  */
 import { ACESFilmicToneMapping, LinearToneMapping, PCFSoftShadowMap } from 'three';
 import FogController from '../Viewer/fogController';
@@ -14,7 +14,7 @@ import BackGround from '../Viewer/backGround';
 import EnvironmentHDR from '../Viewer/hdr';
 
 export default class Environment {
-  constructor(viewer, opts) {
+  constructor(staticSourceUrl, viewer, opts) {
     this.options = { ...opts };
     const { renderer, lights, skyBox, fog, postProcessing } = this.options.data;
     this.lightGroup = null;
@@ -25,16 +25,16 @@ export default class Environment {
     this.viewer = viewer;
     this.FogController = new FogController(viewer);
     this.environmentHDR = new EnvironmentHDR({ renderer: this.renderer });
-
+    this.staticSourceUrl = staticSourceUrl;
     this.background = new BackGround(this.viewer);
-    this.setRenderer(renderer);
+    this.setRenderer(renderer, this.staticSourceUrl);
     this.initLights(lights);
     this.initSkybox(skyBox);
     this.setFog(fog);
     this.setPostProcessing(postProcessing);
   }
 
-  setRenderer(renderer) {
+  setRenderer(renderer, staticSourceUrl) {
     const { exposure, shadowEnabled, type = 'aces', envType = 'none', envUrl = '' } = renderer;
     this.renderer.shadowMap.enabled = shadowEnabled;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
@@ -46,7 +46,7 @@ export default class Environment {
     // this.renderer.logarithmicDepthBuffer = true;
     this.environmentHDR.getEquirectangularMapTexture(
       this.viewer.environmentHDR.pmremGenerator,
-      envUrl,
+      staticSourceUrl + envUrl,
       //  `${sceneConfig.staticSourceUrl}/hd/footprint_court_2k.exr`,
       envmap => {
         this.viewer.scene.environment = envmap;
@@ -85,7 +85,7 @@ export default class Environment {
   changeTheme(themeConfig) {
     const { lights, skyBox, fog, renderer, postProcessing } = themeConfig;
     this.clearEnvironment();
-    this.setRenderer(renderer);
+    this.setRenderer(renderer, this.staticSourceUrl);
     this.lights.reload(lights);
     this.initSkybox(skyBox);
     this.setFog(fog);

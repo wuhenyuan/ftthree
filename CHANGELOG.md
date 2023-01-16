@@ -182,6 +182,7 @@
 - **components:** 修改立方体 hdr 映射 ([0fa0b26](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0fa0b26))
 - **components:** 修改上升粒子和透视模式的 renderOrder ([c591566](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c591566))
 - **components:** 修改天空盒类 ([f7eaa63](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7eaa63))
+- **components:** 修改天空盒切换 ([87e566e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/87e566e))
 - **components:** 修改 ocean 类为海洋材质 ([9c14ee8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c14ee8))
 - **components:**  修改 three 版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))
 - **components:** 增加雪花粒子 ([5172fac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5172fac))

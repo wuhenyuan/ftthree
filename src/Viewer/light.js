@@ -38,7 +38,7 @@ class LightsController {
     this.scene = this.options.scene;
     this.lightGroup = new Group();
     this.lightGroup.name = 'lightGroup';
-    this.lensflare = this.addLensFlare();
+    // this.lensflare = this.addLensFlare();
     this.scene.add(this.lightGroup);
     // 太阳光
     this.sunLight = [];
@@ -49,7 +49,7 @@ class LightsController {
     this.initLights();
   }
 
-  addLensFlare() {
+  addLensFlare(size = 1) {
     const loader = new TextureLoader();
     const texture0 = loader.load(lensflare0);
     const texture1 = loader.load(lensflare3);
@@ -61,11 +61,11 @@ class LightsController {
     // lensflare.addElement(new LensflareElement(texture1, 50, lensDistance - 0.4));
     // lensflare.addElement(new LensflareElement(texture1, 50, lensDistance));
     // lensflare.addElement(new LensflareElement(texture1, 120, lensDistance));
-    lensflare.addElement(new LensflareElement(texture0, 600, 0));
-    lensflare.addElement(new LensflareElement(texture1, 60, 0.6));
-    lensflare.addElement(new LensflareElement(texture1, 70, 0.7));
-    lensflare.addElement(new LensflareElement(texture1, 200, 0.9));
-    lensflare.addElement(new LensflareElement(texture1, 80, 1));
+    lensflare.addElement(new LensflareElement(texture0, 600 * size, 0));
+    lensflare.addElement(new LensflareElement(texture1, 60 * size, 0.6));
+    lensflare.addElement(new LensflareElement(texture1, 70 * size, 0.7));
+    lensflare.addElement(new LensflareElement(texture1, 200 * size, 0.9));
+    lensflare.addElement(new LensflareElement(texture1, 80 * size, 1));
     lensflare.position.set(0, 2000, 5000);
     return lensflare;
   }
@@ -321,7 +321,7 @@ class LightsController {
     this.sunLight[this.sunList].shadow.camera.near = near || 1;
     this.sunLight[this.sunList].shadow.camera.far = far || 2000;
     this.sunLight[this.sunList].shadow.bias = bias ? -0.000005 * bias : -0.000125; // 阴影偏移
-    const d = scope || 2048;
+    const d = scope * 50 || 2048;
     this.sunLight[this.sunList].shadow.camera.left = -d;
     this.sunLight[this.sunList].shadow.camera.right = d;
     this.sunLight[this.sunList].shadow.camera.top = d;
@@ -412,6 +412,7 @@ class LightsController {
           this.addSunLight(light);
           break;
         case 'lensFlare':
+          this.lensflare = this.addLensFlare(light.size);
           this.lensFlareSW(light);
           break;
         default:
