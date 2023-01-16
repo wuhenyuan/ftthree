@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-16 17:59:34
+ * @LastEditTime: 2023-01-16 22:30:36
  */
 import { ACESFilmicToneMapping, LinearToneMapping, PCFSoftShadowMap } from 'three';
 import FogController from '../Viewer/fogController';
@@ -61,7 +61,11 @@ export default class Environment {
       staticSourceUrl + envUrl,
       //  `${sceneConfig.staticSourceUrl}/hd/footprint_court_2k.exr`,
       envmap => {
-        this.viewer.scene.environment = envmap;
+        if (envType === 'none') {
+          this.viewer.scene.environment = null;
+        } else {
+          this.viewer.scene.environment = envmap;
+        }
       },
       envType
     );
