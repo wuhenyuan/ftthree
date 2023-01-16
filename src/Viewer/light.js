@@ -120,6 +120,7 @@ class LightsController {
    * @param {number} opts.mapSize - 阴影质量，默认4096
    * @param {number} opts.angle - 平面，光锥末端的宽度，以弧度为单位
    * @param {number} opts.radius - 阴影半径
+   * @param opts.decay - 灯光衰减程度
    */
   addSpotLight({
     name,
@@ -135,7 +136,8 @@ class LightsController {
     angle,
     target,
     mapSize,
-    radius
+    radius,
+    decay = 1
   }) {
     let spotLightHelper = null;
     const spotLight = new SpotLight(color, intensity);
@@ -158,6 +160,7 @@ class LightsController {
       spotLight.shadow.bias = bias || 0; // 平面
       spotLight.shadow.normalBias = normalBias || 0; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
       spotLight.shadow.radius = radius || 1;
+      spotLight.shadow.decay = decay;
     }
     if (isHelper) {
       spotLightHelper = new SpotLightHelper(spotLight);
@@ -292,7 +295,7 @@ class LightsController {
    * @param {Array} param0.target - 目标位置
    * @param {Array|string} param0.mapSize - 阴影贴图尺寸
    * @param {number} param0.radius - 阴影半径
-   * @param {number} param0.radius - 阴影半径
+   * @param {number} param0.focus - 阴影采样参数
    */
   addSunLight({
     name,

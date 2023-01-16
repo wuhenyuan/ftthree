@@ -95,6 +95,7 @@ title: light
 | opts.mapSize      | <code>number</code>  | 阴影质量，默认 4096                |
 | opts.angle        | <code>number</code>  | 平面，光锥末端的宽度，以弧度为单位 |
 | opts.radius       | <code>number</code>  | 阴影半径                           |
+| opts.decay        |                      | 灯光衰减程度                       |
 
 <a name="LightsController+getLightShadowMapSize"></a>
 
@@ -141,24 +142,25 @@ title: light
 
 **Kind**: instance method of [<code>LightsController</code>](#LightsController)
 
-| Param               | Type                                      | Description        |
-| ------------------- | ----------------------------------------- | ------------------ |
-| param0              | <code>number</code>                       | 主光源参数         |
-| param0.name         | <code>number</code>                       | 主光源名称         |
-| param0.tabsName     | <code>number</code>                       | BI 主光源名称      |
-| param0.intensity    | <code>number</code>                       | -主光源强度        |
-| param0.color        | <code>number</code>                       | 主光源颜色         |
-| param0.isCastShadow | <code>number</code>                       | 是否投射阴影       |
-| param0.isHelper     | <code>number</code>                       | 是否开启辅助线开关 |
-| param0.near         | <code>number</code>                       | 阴影近平面         |
-| param0.far          | <code>number</code>                       | 阴影远平面         |
-| param0.bias         | <code>number</code>                       | 主光源阴影偏移     |
-| param0.definition   | <code>number</code>                       | 主光源阴影清晰度   |
-| param0.scope        | <code>number</code>                       | 主光源阴影范围     |
-| param0.position     | <code>Array</code>                        | 主光源坐标数组     |
-| param0.target       | <code>Array</code>                        | 目标位置           |
-| param0.mapSize      | <code>Array</code> \| <code>string</code> | 阴影贴图尺寸       |
-| param0.radius       | <code>number</code>                       | 阴影半径           |
+| Param               | Type                                      | Description                |
+| ------------------- | ----------------------------------------- | -------------------------- |
+| param0              | <code>number</code>                       | 主光源参数                 |
+| param0.name         | <code>number</code>                       | 主光源名称                 |
+| param0.tabsName     | <code>number</code>                       | BI 主光源名称              |
+| param0.intensity    | <code>number</code>                       | -主光源强度                |
+| param0.color        | <code>number</code>                       | 主光源颜色                 |
+| param0.isCastShadow | <code>number</code>                       | 是否投射阴影               |
+| param0.isHelper     | <code>number</code>                       | 是否开启辅助线开关         |
+| param0.near         | <code>number</code>                       | 阴影近平面                 |
+| param0.far          | <code>number</code>                       | 阴影远平面                 |
+| param0.bias         | <code>number</code>                       | 主光源阴影偏移             |
+| param0.definition   | <code>number</code>                       | 主光源阴影清晰度 2048 默认 |
+| param0.scope        | <code>number</code>                       | 主光源阴影范围 默认 2048   |
+| param0.position     | <code>Array</code>                        | 主光源坐标数组             |
+| param0.target       | <code>Array</code>                        | 目标位置                   |
+| param0.mapSize      | <code>Array</code> \| <code>string</code> | 阴影贴图尺寸               |
+| param0.radius       | <code>number</code>                       | 阴影半径                   |
+| param0.focus        | <code>number</code>                       | 阴影采样参数               |
 
 <a name="LightsController+lensFlareSW"></a>
 
