@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2021-11-08 15:18:27
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-15 10:49:45
+ * @LastEditTime: 2023-01-16 14:36:08
  * @FilePath: \ftthree\src\Viewer\hdr.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -32,10 +32,9 @@ class EnvironmentHDR {
     this.pmremGenerator = new PMREMGenerator(renderer);
     DefaultLoadingManager.onLoad = () => {
       // 释放资源
-      console.log('释放pmremGenerator资源');
+      // console.log('释放pmremGenerator资源');
       this.pmremGenerator.dispose();
     };
-    // this.pmremGenerator.compileEquirectangularShader();
   }
 
   /**

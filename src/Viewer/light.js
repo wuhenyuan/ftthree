@@ -38,7 +38,7 @@ class LightsController {
     this.scene = this.options.scene;
     this.lightGroup = new Group();
     this.lightGroup.name = 'lightGroup';
-    // this.lensflare = this.addLensFlare();
+    this.lensflare = this.addLensFlare(1);
     this.scene.add(this.lightGroup);
     // 太阳光
     this.sunLight = [];
@@ -155,8 +155,8 @@ class LightsController {
       spotLight.shadow.camera.far = distance || 8192;
       spotLight.shadow.focus = 0.2;
       // 为解决暗影问题 0.00 <---> 0.05 最好的区间
-      spotLight.shadow.bias = bias || -0.00001; // 平面
-      spotLight.shadow.normalBias = normalBias || -0.00001; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
+      spotLight.shadow.bias = bias || 0; // 平面
+      spotLight.shadow.normalBias = normalBias || 0; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
       spotLight.shadow.radius = radius || 1;
     }
     if (isHelper) {
@@ -240,8 +240,8 @@ class LightsController {
       pointLight.shadow.camera.near = 60;
       pointLight.shadow.camera.far = distance || 8192;
       // 为解决暗影问题 0.00 <---> 0.05 最好的区间
-      pointLight.shadow.bias = bias || -0.00001; // 平面
-      pointLight.shadow.normalBias = normalBias || -0.00001; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
+      pointLight.shadow.bias = bias || 0; // 平面
+      pointLight.shadow.normalBias = normalBias || 0; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
       pointLight.shadow.radius = radius || 1;
     }
     if (isHelper) {
@@ -286,11 +286,12 @@ class LightsController {
    * @param {number}param0.near - 阴影近平面
    * @param {number}param0.far - 阴影远平面
    * @param {number}param0.bias - 主光源阴影偏移
-   * @param {number}param0.definition - 主光源阴影清晰度
-   * @param {number}param0.scope - 主光源阴影范围
+   * @param {number}param0.definition - 主光源阴影清晰度  2048默认
+   * @param {number}param0.scope - 主光源阴影范围 默认2048
    * @param {Array}param0.position - 主光源坐标数组
    * @param {Array} param0.target - 目标位置
    * @param {Array|string} param0.mapSize - 阴影贴图尺寸
+   * @param {number} param0.radius - 阴影半径
    * @param {number} param0.radius - 阴影半径
    */
   addSunLight({
@@ -302,13 +303,14 @@ class LightsController {
     isHelper,
     near = 1,
     far = 2000,
-    bias = 1,
+    bias = 0,
     definition = 2048,
     scope = 2048,
     position = [],
     target,
     mapSize = 2048,
-    radius = 2
+    radius = 2,
+    focus = 1
   }) {
     this.sunLight[this.sunList] = new DirectionalLight(color || 0xffffff, intensity);
     this.sunLight[this.sunList].name = tabsName || name;
@@ -320,13 +322,14 @@ class LightsController {
     this.sunLight[this.sunList].shadow.mapSize.height = mapSize ? mapSize[1] : definition || 2048;
     this.sunLight[this.sunList].shadow.camera.near = near || 1;
     this.sunLight[this.sunList].shadow.camera.far = far || 2000;
-    this.sunLight[this.sunList].shadow.bias = bias ? -0.000005 * bias : -0.000125; // 阴影偏移
-    const d = scope * 50 || 2048;
+    this.sunLight[this.sunList].shadow.bias = bias || -0.000125; // 阴影偏移
+    const d = scope || 2048;
     this.sunLight[this.sunList].shadow.camera.left = -d;
     this.sunLight[this.sunList].shadow.camera.right = d;
     this.sunLight[this.sunList].shadow.camera.top = d;
     this.sunLight[this.sunList].shadow.camera.bottom = -d;
-    this.sunLight[this.sunList].shadow.radius = radius || 2;
+    this.sunLight[this.sunList].shadow.radius = radius;
+    this.sunLight[this.sunList].shadow.focus = focus;
     this.lightGroup.add(this.sunLight[this.sunList]);
     if (isHelper) {
       this.sunHelper[this.sunList] = new DirectionalLightHelper(this.sunLight[this.sunList], 10);
@@ -379,7 +382,6 @@ class LightsController {
     this.lensDistance = lensDistance;
     if (isLensflare) {
       this.lightGroup.add(this.lensflare);
-      console.log(this.sunLight);
       if (this.sunLight[0] === undefined) {
         this.lensflare.position.x = 0 * lensDistance;
         this.lensflare.position.y = 4000 * lensDistance;

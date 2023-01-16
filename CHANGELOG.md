@@ -1,4 +1,4 @@
-## 0.3.4 (2023-01-15)
+## 0.3.4 (2023-01-16)
 
 ### ✨ Features | 新功能
 
@@ -171,6 +171,7 @@
 - **components:** 修复线性文字显示以及反射的出现的断线问题 ([067c3ad](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/067c3ad))
 - **components:**  修复相机旋转不正常 ([28c7c19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/28c7c19))
 - **components:** 修复移除对象数组内存泄露 bug ([a0e0f4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a0e0f4e))
+- **components:** 修复 hdr 切换以及增加切换模型的优化 ([dc69bf3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dc69bf3))
 - **components:** 修复 loadconfig ([ec5ee1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ec5ee1b))
 - **components:** 修复 Lut 滤镜参数 ([ef31e36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ef31e36))
 - **components:** 修复 soildLine 的深度测试 ([3192ca7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3192ca7))

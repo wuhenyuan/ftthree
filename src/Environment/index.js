@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-16 10:45:55
+ * @LastEditTime: 2023-01-16 17:59:34
  */
 import { ACESFilmicToneMapping, LinearToneMapping, PCFSoftShadowMap } from 'three';
 import FogController from '../Viewer/fogController';
@@ -35,11 +35,23 @@ export default class Environment {
   }
 
   setRenderer(renderer, staticSourceUrl) {
-    const { exposure, shadowEnabled, type = 'aces', envType = 'none', envUrl = '' } = renderer;
+    const {
+      exposure,
+      shadowEnabled,
+      type = 'aces',
+      envType = 'none',
+      envUrl = '',
+      pixelRatio
+    } = renderer;
     this.renderer.shadowMap.enabled = shadowEnabled;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
     this.renderer.toneMappingExposure = exposure || 1; // 渲染器将允许多少光线进入
     this.renderer.toneMapping = type === 'aces' ? ACESFilmicToneMapping : LinearToneMapping;
+    if (pixelRatio) {
+      this.renderer.setPixelRatio(pixelRatio);
+    } else {
+      Math.min(window.devicePixelRatio, 2);
+    }
     // this.viewer.ambientLight.visible = !!isAmientLight;
     // this.viewer.ambientLight.intensity = intensity || 0;
     // this.viewer.ambientLight.intensity = 0.1;

@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-16 10:42:18
+ * @LastEditTime: 2023-01-16 15:43:43
  */
 import {
   Group,
@@ -70,7 +70,7 @@ class LoadModels {
     const curscale = scale || [1, 1, 1];
     model.scale.set(...curscale);
     // eslint-disable-next-line no-param-reassign
-    model.visible = visible || true;
+    model.visible = visible;
     if (isBloom) {
       if (bloomList.length > 0) {
         for (let i = 0; i < bloomList.length; i++) {
@@ -88,8 +88,8 @@ class LoadModels {
     const {
       opacity,
       transparent,
-      castShadow,
-      receiveShadow,
+      castShadow = false,
+      receiveShadow = false,
       depthTestState,
       depthWrite,
       alphaTest,
@@ -123,8 +123,8 @@ class LoadModels {
           currMesh.material.envMap = texture;
         }
       }
-      currMesh.castShadow = castShadow || false;
-      currMesh.receiveShadow = receiveShadow || false;
+      currMesh.castShadow = castShadow;
+      currMesh.receiveShadow = receiveShadow;
     } else {
       currMesh.children.map(item => {
         return this.setDeptAndShadow(config, item, cubeTexture);
