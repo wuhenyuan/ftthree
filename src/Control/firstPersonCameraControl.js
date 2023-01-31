@@ -1,293 +1,306 @@
+/* eslint-disable no-underscore-dangle */
 /*
- * @Author: wenrongz 2920356983@qq.com
- * @Date: 2023-01-04 11:43:10
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-13 00:25:39
- * @FilePath: \ftthree\src\Control\firstPersonCameraControl.js
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ * @Author: hongxu.lin
+ * @Date: 2020-07-06 15:11:50
+ * @LastEditTime: 2023-01-31 11:37:29
  */
-import { Mesh, PlaneBufferGeometry, Group, AnimationMixer, SpotLight, Clock, Vector3 } from 'three';
-import { FirstPersonControls } from 'three/examples/jsm/controls/FirstPersonControls';
-import GlbLayer from '../LoadService/glbLayer';
+
+import { Vector3, Raycaster, Euler } from 'three';
 
 class FirstPersonCameraControl {
   /**
-   * @description  在场景中以第一人称的视角控制人物的漫游，包括站立、行走、跑步、跳跃等动作。Tips: 虚拟化身人物模型需绑定动画。Tips: W、S、A、D键行走方向，空格键跳跃。
-   * @param {Viewer} viewer - 场景viewer
-   * @param {object} options -  参数
-   * @param {string} url - 人物模型地址
-   * @param {Array} act - 数组，动画序列下标，顺序分别为[站立、行走、跑步、跳跃]
-   * @param {number} rotation - 浮点数，人物旋转弧度
-   * @param {number} distance - 视线距离虚拟人物的距离
-   * @param {number} speed - 人物默认移动速度
-   * @param {Function} collision - 碰撞检测
-   * @param {number} stature - 人物高度矫正，基本与collision中的stature相同
-   * @param {Array} light - 添加光线跟踪，人物在地面产生阴影，光源相对人物的坐标方向
-   * @param {number} lightIntensity - 跟踪光线的强度，为0则关闭
+   * @description 第一人称相机控制
+   * @param {object} opts - 参数
+   * @param {Viewer} opts.viewer - 场景类
+   * @param {Array} opts.grounds - 重力检测模型数组
+   * @param {Array} opts.colliders - 碰撞检测模型数组
+   * @param {number} opts.playerHeight - 落地高度
+   * @param {number} opts.moveSpeed - 移动速度
    */
-  constructor(viewer, options) {
-    Object.assign(this, options);
-    this.viewer = viewer;
-    this.group = new Group();
-    this.group.name = ' firstPersonControl';
-    this.viewer.scene.add(this.group);
-    this.actions = []; // 动作数组存储
-
-    this.Aleft = false; // 往左
-    this.Dright = false; // 往右
-    this.Wtop = false; // 往前
-    this.Sbottom = false; // 往后
-    this.jumpSp = false; // 跳跃
-
-    this.addManModel();
+  constructor({ viewer, grounds, colliders, playerHeight, moveSpeed }) {
+    this.camera = viewer.camera;
+    this.domElement = viewer.renderer.domElement;
+    this.animationManager = viewer.animationManager;
+    this.cameraControl = viewer.cameraControl;
+    this.isEnabled = false;
+    // internal params for move forward/right
+    this.rayCastObjects = grounds;
+    this.graOriginOffset = new Vector3(0, -1, 0);
+    this.rayOriginOffset = new Vector3(0, 1, 0);
+    this.camerLocalDirection = new Vector3();
+    this.tmpVector = new Vector3();
+    this._rayCaster = new Raycaster();
+    this.fallingTime = 0;
+    // internal params for mouse move rotation
+    this._euler = new Euler(0, 0, 0, 'YZX');
+    this._prevMouseX = 0;
+    this._prevMouseY = 0;
+    // public settings
+    this.applyGravity = true;
+    this.applyCollision = true;
+    this.positionEasing = false;
+    this.lookflag = 1;
+    this.lookSpeed = 0.008;
+    this.moveSpeed = moveSpeed || 0.1;
+    this.playerHeight = playerHeight || 1.6;
+    this.g = 0.2;
+    this._colliders = colliders;
+    // event bindings
+    this.bindmousedown = this.onMouseDown.bind(this);
+    this.bindmouseup = this.onMouseUp.bind(this);
+    this.bindmousemove = this.onMouseMove.bind(this);
+    this.bindonKeyDown = this.onKeyDown.bind(this);
+    this.bindonKeyUp = this.onKeyUp.bind(this);
+    this.animationManager.regist(
+      ''.concat('firstPersonControl', 'Update_').concat(123123),
+      this.update.bind(this)
+    );
   }
 
-  // 加载第一人称角色模型
-  addManModel() {
-    const scope = this;
-    const glbLayer = new GlbLayer(scope.viewer.renderer);
-    glbLayer.addGltfModel(scope.url, 'firstControlRole', null, (model, animation) => {
-      model.position.set(...scope.position);
-      const mixer = new AnimationMixer(model);
-
-      if (animation.length > 0) {
-        for (let i = 0; i < animation.length; i++) {
-          scope.actions[i] = mixer.clipAction(animation[i]);
-          // mixer.clipAction(animation[i]).play();
-        }
-        // scope.actions[0].play();
-      }
-
-      const man = new Mesh(new PlaneBufferGeometry(0.01, 0.01));
-      man.position.set(model.position.x, model.position.y, model.position.z);
-      man.name = 'avatar';
-      scope.group.add(man);
-
-      const child = model;
-      child.name = 'avatar';
-      child.position.set(0, -scope.stature, 0);
-      child.rotation.set(0, scope.rotation, 0);
-      child.scale.set(this.modelScale, scope.modelScale, scope.modelScale);
-      man.add(child);
-
-      scope.actions[scope.act[3]].repetitions = 1; // 运动重复率
-      scope.jump();
-
-      const control = new FirstPersonControls(man, scope.viewer.renderer.domElement);
-      control.movementSpeed = scope.speed || 15;
-      control.lookSpeed = 0.1;
-
-      // 开启碰撞检测
-      scope.collision.avatar(scope.man);
-      scope.collision.enabled = true;
-
-      scope.spotLight = new SpotLight(0xffffff, scope.lightIntensity);
-      scope.spotLight.name = 'rayTracing';
-      if (scope.lightIntensity > 0) {
-        scope.spotLight.castShadow = true;
-        scope.spotLight.angle = Math.PI / 6;
-        scope.spotLight.penumbra = 0.9;
-        scope.spotLight.decay = 2;
-        scope.spotLight.distance = 50;
-        scope.spotLight.shadow.mapSize.width = 512;
-        scope.spotLight.shadow.mapSize.height = 512;
-        scope.spotLight.shadow.camera.near = 1;
-        scope.spotLight.shadow.camera.far = 30;
-        scope.spotLight.shadow.bias = -0.0005;
-        scope.group.add(scope.spotLight);
-      }
-
-      // scope.viewer.cameraControl.controls.maxDistance = scope.distance;
-      // scope.viewer.cameraControl.controls.minDistance = scope.distance;
-
-      const clock = new Clock();
-      scope.viewer.animationManager.regist(
-        ''.concat('updatePersonAnimation', 'Update_').concat('123123'),
-        () => {
-          const t = clock.getDelta();
-          mixer.update(t);
-        }
-      );
-
-      // 绑定鼠标事件
-      document.addEventListener('keydown', scope.onKeyDown.bind(scope), false);
-      document.addEventListener('keyup', scope.onKeyUp.bind(scope), false);
-
-      // 停止动画
-      mixer.addEventListener('finished', () => {
-        this.jumpSp = false;
-        this.stand();
-      });
-
-      const update = () => {
-        const delta = clock.getDelta();
-        if (control) {
-          control.update(delta);
-        }
-        man.lookAt(
-          new Vector3(
-            scope.viewer.camera.position.x,
-            man.position.y,
-            scope.viewer.camera.position.z
-          )
-        );
-        scope.viewer.cameraControl.controls.target.set(
-          man.position.x,
-          man.position.y + scope.stature,
-          man.position.z
-        );
-
-        if (scope.lightIntensity > 0) {
-          scope.spotLight.target = man;
-          scope.spotLight.position.set(
-            man.position.x + scope.light[0],
-            man.position.y + scope.light[1],
-            man.position.z + scope.light[2]
-          );
-        }
-      };
-
-      // const manClock = new Clock();
-      scope.viewer.animationManager.regist(
-        ''.concat('updatePersonControl', 'Update_').concat('123123'),
-        update
-      );
-    });
+  /**
+   * @param  {object} colliders - set objects for collision detection
+   */
+  set colliders(colliders) {
+    this._colliders = colliders;
   }
 
-  static moveSpeed(value) {
-    FirstPersonCameraControl.speed = value;
-    FirstPersonCameraControl.firstPersonCameraControl.movementSpeed =
-      FirstPersonCameraControl.speed;
-    FirstPersonCameraControl.walk();
-  }
-
-  static light(value) {
-    let have = false;
-    this.spotLight.intensity = Number(value);
-    if (Number(value) === 0) {
-      this.group.remove(this.spotLight);
-    } else {
-      this.group.traverse(child => {
-        if (child.name === 'rayTracing') {
-          have = true;
-        }
-      });
-      if (have === false) {
-        this.group.add(this.spotLight);
-      }
+  /**
+   * @param {boolean} isEnabled - set if this camera control is enabled
+   */
+  set enabled(isEnabled) {
+    if (this.isEnabled !== isEnabled) {
+      this.isEnabled = isEnabled;
+      this._euler.setFromQuaternion(this.camera.quaternion);
+      if (isEnabled) this.addEvents();
+      else this.removeEvents();
     }
   }
 
-  jump() {
-    this.actions[this.act[0]].stop();
-    this.actions[this.act[1]].stop();
-    this.actions[this.act[2]].stop();
-    this.actions[this.act[3]].play();
+  /**
+   * @description: getter if current camera control is enabled.
+   */
+  get enabled() {
+    return this.isEnabled;
   }
 
-  walk() {
-    if (this.speed < this.running) {
-      this.actions[this.act[0]].stop();
-      this.actions[this.act[1]].play();
-      this.actions[this.act[2]].stop();
-      this.actions[this.act[3]].stop();
-    } else {
-      this.actions[this.act[0]].stop();
-      this.actions[this.act[1]].stop();
-      this.actions[this.act[2]].play();
-      this.actions[this.act[3]].stop();
-    }
+  addEvents() {
+    this.domElement.addEventListener('mousedown', this.bindmousedown, false);
+    this.domElement.addEventListener('mouseup', this.bindmouseup, false);
+    document.body.addEventListener('keydown', this.bindonKeyDown, false);
+    document.body.addEventListener('keyup', this.bindonKeyUp, false);
+    // this.cameraControl.enabled = false;
   }
 
-  stand() {
-    this.actions[this.act[0]].play();
-    this.actions[this.act[1]].stop();
-    this.actions[this.act[2]].stop();
-    this.actions[this.act[3]].stop();
+  removeEvents() {
+    this.domElement.removeEventListener('mousedown', this.bindmousedown);
+    this.domElement.removeEventListener('mouseup', this.bindmouseup);
+    document.body.removeEventListener('keydown', this.bindonKeyDown);
+    document.body.removeEventListener('keyup', this.bindonKeyUp);
+    this.animationManager.unload(''.concat('firstPersonControl', 'Update_').concat(123123));
+    // this.cameraControl.enabled = true;
+  }
+
+  onMouseDown(event) {
+    this.domElement.addEventListener('mousemove', this.bindmousemove, false);
+    this._prevMouseX = event.screenX;
+    this._prevMouseY = event.screenY;
+  }
+
+  onMouseMove(event) {
+    const movementX = this._prevMouseX ? event.screenX - this._prevMouseX : 0;
+    const movementY = this._prevMouseY ? event.screenY - this._prevMouseY : 0;
+    // euler旋转顺序 y z x
+    // euler.x~y轴旋转
+    // euler.y~z轴旋转
+    this._euler.y -= movementX * this.lookSpeed;
+    this._euler.x -= movementY * this.lookflag * this.lookSpeed;
+    this.camera.quaternion.setFromEuler(this._euler);
+    this._prevMouseX = event.screenX;
+    this._prevMouseY = event.screenY;
+  }
+
+  onMouseUp() {
+    this.domElement.removeEventListener('mousemove', this.bindmousemove);
   }
 
   onKeyDown(event) {
-    if (this.jumpSp === false) {
-      switch (event.keyCode) {
-        case 38: /* up */
-        case 87:
-          /* W */
-          this.walk();
-          this.Wtop = true;
-          break;
+    // eslint-disable-next-line default-case
+    switch (event.keyCode) {
+      case 38: // up
+        this.rotateY(-1);
+        console.log('没进来？up');
+        break;
+      case 87: // w
+        this.camerLocalDirection.z = 1;
+        console.log('没进来？w');
+        break;
 
-        case 37: /* left */
-        case 65:
-          /* A */
-          this.walk();
-          this.Aleft = true;
-          break;
+      case 37: // left
+        this.rotateX(-1);
+        console.log('没进来？left');
+        break;
+      case 65: // a
+        this.camerLocalDirection.x = -1;
+        console.log('没进来？a');
+        break;
 
-        case 40: /* down */
-        case 83:
-          /* S */
-          this.walk();
-          this.Sbottom = true;
-          break;
+      case 40: // down
+        this.rotateY(1);
+        console.log('没进来？down');
+        break;
+      case 83: // s
+        this.camerLocalDirection.z = -1;
+        console.log('没进来？s');
+        break;
 
-        case 39: /* right */
-        case 68:
-          /* D */
-          this.walk();
-          this.Dright = true;
-          break;
-
-        case 32:
-          /* spacebar */
-          this.jump();
-          this.jumpSp = true;
-          break;
-        default:
-          break;
-      }
+      case 39: // right
+        this.rotateX(1);
+        console.log('没进来？right');
+        break;
+      case 68: // d
+        this.camerLocalDirection.x = 1;
+        console.log('没进来？d');
+        break;
     }
   }
 
   onKeyUp(event) {
+    // eslint-disable-next-line default-case
     switch (event.keyCode) {
-      case 38: /* up */
-      case 87:
-        /* W */
-        this.Wtop = false;
+      case 38: // up
+      case 87: // w
+        // eslint-disable-next-line no-underscore-dangle
+        this.camerLocalDirection.z = 0;
         break;
 
-      case 37: /* left */
-      case 65:
-        /* A */
-        this.Aleft = false;
+      case 37: // left
+      case 65: // a
+        // eslint-disable-next-line no-underscore-dangle
+        this.camerLocalDirection.x = 0;
         break;
 
-      case 40: /* down */
-      case 83:
-        /* S */
-        this.Sbottom = false;
+      case 40: // down
+      case 83: // s
+        // eslint-disable-next-line no-underscore-dangle
+        this.camerLocalDirection.z = 0;
         break;
 
-      case 39: /* right */
-      case 68:
-        /* D */
-        this.Dright = false;
-        break;
-      default:
+      case 39: // right
+      case 68: // d
+        // eslint-disable-next-line no-underscore-dangle
+        this.camerLocalDirection.x = 0;
         break;
     }
+  }
 
-    if (
-      this.Wtop === false &&
-      this.Sbottom === false &&
-      this.Aleft === false &&
-      this.Dright === false &&
-      this.jumpSp === false &&
-      this.actions.length > 1
-    ) {
-      this.stand();
+  /**
+   * @description: rotate camera by left/right
+   * @param {number} value
+   * @return: null
+   */
+  rotateX(value) {
+    this._euler.y -= value * this.lookSpeed;
+    this.camera.quaternion.setFromEuler(this._euler);
+  }
+
+  /**
+   * @description: rotate camera by up/down
+   * @param  {number} value
+   * @return: null
+   */
+  rotateY(value) {
+    this._euler.x -= value * this.lookflag * 0.5 * this.lookSpeed;
+    this.camera.quaternion.setFromEuler(this._euler);
+  }
+
+  /**
+   * @description: update current calcuate each frame.
+   */
+  update() {
+    // gravity test
+    this.gravityTest();
+    // collision test
+    this.collisionTest();
+  }
+
+  gravityTest() {
+    if (this.applyGravity && this.rayCastObjects) {
+      let isFalling = true;
+      this.fallingTime += 0.01;
+      this.tmpVector.set(0, -1, 0);
+      const intersect = this.hitTest(this.rayCastObjects, this.graOriginOffset);
+      if (intersect) {
+        const newPosition = intersect.point.add(new Vector3(0, this.playerHeight, 0));
+        if (this.positionEasing) {
+          if (
+            newPosition.y >= this.camera.position.y ||
+            newPosition.y - this.camera.position.y < 0.2
+          ) {
+            // 上下楼梯时逐步上升 以免明显顿挫感
+            this.camera.position.y += (newPosition.y - this.camera.position.y) * 0.08;
+            this.fallingTime = 0;
+            isFalling = false;
+            return;
+          }
+        } else if (intersect.distance < this.playerHeight) {
+          this.camera.position.y = newPosition.y;
+          this.fallingTime = 0;
+          isFalling = false;
+        }
+      }
+
+      if (isFalling) {
+        // eslint-disable-next-line no-restricted-properties
+        this.camera.position.y -= this.g * Math.pow(this.fallingTime, 2);
+      }
     }
+  }
+
+  collisionTest() {
+    if (this.camerLocalDirection.x !== 0) this.collisionTestX();
+    if (this.camerLocalDirection.z !== 0) this.collisionTestZ();
+  }
+
+  collisionTestX() {
+    this.tmpVector.setFromMatrixColumn(this.camera.matrix, 0);
+    this.tmpVector.multiplyScalar(this.camerLocalDirection.x);
+    if (this.applyCollision) {
+      // eslint-disable-next-line no-underscore-dangle
+      const intersect = this.hitTest(this._colliders, this.rayOriginOffset);
+      if (intersect && intersect.distance < 0.3) {
+        return;
+      }
+    }
+
+    this.camera.position.addScaledVector(this.tmpVector, this.moveSpeed);
+  }
+
+  collisionTestZ() {
+    this.tmpVector.setFromMatrixColumn(this.camera.matrix, 0);
+    this.tmpVector.crossVectors(this.camera.up, this.tmpVector);
+    this.tmpVector.multiplyScalar(this.camerLocalDirection.z);
+    if (this.applyCollision) {
+      // eslint-disable-next-line no-underscore-dangle
+      const intersect = this.hitTest(this._colliders, this.rayOriginOffset);
+      if (intersect && intersect.distance < 0.3) {
+        return;
+      }
+    }
+
+    this.camera.position.addScaledVector(this.tmpVector, this.moveSpeed);
+  }
+
+  hitTest(rayCastObjects, rayOriginOffset) {
+    let result = null;
+    const origin = this.camera.position.clone().add(rayOriginOffset);
+    this._rayCaster.ray.origin = origin;
+    this._rayCaster.ray.direction = this.tmpVector;
+    const intersect = this._rayCaster.intersectObjects(rayCastObjects, true);
+    if (intersect && intersect.length > 0) {
+      // eslint-disable-next-line prefer-destructuring
+      result = intersect[0];
+    }
+    return result;
   }
 }
 
