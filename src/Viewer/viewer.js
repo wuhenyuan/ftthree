@@ -232,7 +232,7 @@ class Viewer {
       this.resize();
     });
     const sceneRender = () => {
-      this.cameraControl.update();
+      if (this.cameraControl.enabled) this.cameraControl.update();
       if (!this.composer.composerEnabled) {
         this.renderer.render(this.scene, this.camera);
       } else {

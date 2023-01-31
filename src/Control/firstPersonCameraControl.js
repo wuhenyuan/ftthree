@@ -2,7 +2,7 @@
 /*
  * @Author: hongxu.lin
  * @Date: 2020-07-06 15:11:50
- * @LastEditTime: 2023-01-31 11:37:29
+ * @LastEditTime: 2023-01-31 17:16:47
  */
 
 import { Vector3, Raycaster, Euler } from 'three';
@@ -11,13 +11,15 @@ class FirstPersonCameraControl {
   /**
    * @description 第一人称相机控制
    * @param {object} opts - 参数
+   * @param {Array} opts.initialPosition - 是否鼠标选择初始位置
+   * @param {boolean} opts.collision - 是否开启碰撞
+   * @param {Array} opts.colliders - 碰撞检测模型数组
    * @param {Viewer} opts.viewer - 场景类
    * @param {Array} opts.grounds - 重力检测模型数组
-   * @param {Array} opts.colliders - 碰撞检测模型数组
    * @param {number} opts.playerHeight - 落地高度
    * @param {number} opts.moveSpeed - 移动速度
    */
-  constructor({ viewer, grounds, colliders, playerHeight, moveSpeed }) {
+  constructor({ viewer, collision, grounds, colliders, playerHeight, moveSpeed }) {
     this.camera = viewer.camera;
     this.domElement = viewer.renderer.domElement;
     this.animationManager = viewer.animationManager;
@@ -37,7 +39,7 @@ class FirstPersonCameraControl {
     this._prevMouseY = 0;
     // public settings
     this.applyGravity = true;
-    this.applyCollision = true;
+    this.applyCollision = collision || false;
     this.positionEasing = false;
     this.lookflag = 1;
     this.lookSpeed = 0.008;
@@ -88,7 +90,7 @@ class FirstPersonCameraControl {
     this.domElement.addEventListener('mouseup', this.bindmouseup, false);
     document.body.addEventListener('keydown', this.bindonKeyDown, false);
     document.body.addEventListener('keyup', this.bindonKeyUp, false);
-    // this.cameraControl.enabled = false;
+    this.cameraControl.enabled = false;
   }
 
   removeEvents() {
@@ -97,7 +99,7 @@ class FirstPersonCameraControl {
     document.body.removeEventListener('keydown', this.bindonKeyDown);
     document.body.removeEventListener('keyup', this.bindonKeyUp);
     this.animationManager.unload(''.concat('firstPersonControl', 'Update_').concat(123123));
-    // this.cameraControl.enabled = true;
+    this.cameraControl.enabled = true;
   }
 
   onMouseDown(event) {
@@ -128,38 +130,30 @@ class FirstPersonCameraControl {
     switch (event.keyCode) {
       case 38: // up
         this.rotateY(-1);
-        console.log('没进来？up');
         break;
       case 87: // w
         this.camerLocalDirection.z = 1;
-        console.log('没进来？w');
         break;
 
       case 37: // left
         this.rotateX(-1);
-        console.log('没进来？left');
         break;
       case 65: // a
         this.camerLocalDirection.x = -1;
-        console.log('没进来？a');
         break;
 
       case 40: // down
         this.rotateY(1);
-        console.log('没进来？down');
         break;
       case 83: // s
         this.camerLocalDirection.z = -1;
-        console.log('没进来？s');
         break;
 
       case 39: // right
         this.rotateX(1);
-        console.log('没进来？right');
         break;
       case 68: // d
         this.camerLocalDirection.x = 1;
-        console.log('没进来？d');
         break;
     }
   }
@@ -217,10 +211,12 @@ class FirstPersonCameraControl {
    * @description: update current calcuate each frame.
    */
   update() {
-    // gravity test
-    this.gravityTest();
-    // collision test
-    this.collisionTest();
+    if (this.enabled) {
+      // gravity test
+      this.gravityTest();
+      // collision test
+      this.collisionTest();
+    }
   }
 
   gravityTest() {

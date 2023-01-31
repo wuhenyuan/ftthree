@@ -13,6 +13,8 @@ export const pagesData = {
   "v-0aa516ce": () => import(/* webpackChunkName: "v-0aa516ce" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Animation/perspectiveMode.html.js").then(({ data }) => data),
   // path: /code/Animation/__index__.html
   "v-754d5b5b": () => import(/* webpackChunkName: "v-754d5b5b" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Animation/__index__.html.js").then(({ data }) => data),
+  // path: /code/Control/avatarControl.html
+  "v-ce8b1220": () => import(/* webpackChunkName: "v-ce8b1220" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Control/avatarControl.html.js").then(({ data }) => data),
   // path: /code/Control/collision.html
   "v-5ff3007c": () => import(/* webpackChunkName: "v-5ff3007c" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Control/collision.html.js").then(({ data }) => data),
   // path: /code/Control/firstPersonCameraControl.html

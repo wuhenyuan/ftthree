@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-31 11:27:44
+ * @LastEditTime: 2023-01-31 17:37:17
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -21,11 +21,11 @@ const viewer = new Viewer(container, {
         // 相机配置
         cameraConfig: {
           from: {
-            position: [288.69858433978555, 24.166233812739655, -28.33793483034146],
+            position: [288.69858433978555, 24, -28.33793483034146],
             target: [10.328215295740744, 0, 4.042643814842877]
           },
           to: {
-            position: [288.69858433978555, 24.166233812739655, -28.33793483034146],
+            position: [288.69858433978555, 24, -28.33793483034146],
             target: [10.328215295740744, 0, 4.042643814842877]
           },
           dollySpeed: 0.05,
@@ -155,12 +155,13 @@ window.viewer = viewer;
 const grounds = [];
 const list = [];
 const childs = ['ck011', 'ck012', 'ck037', 'ck082', 'ck255', 'ck002']; // 地面、墙
-const ground = ['ck011'];
+const ground = ['ck011', 'ck012', 'ck037', 'ck082', 'ck255', 'ck002'];
 // 模型再次设置
 
 setTimeout(() => {
   viewer.scene.traverse(child => {
     if (child.isMesh) {
+      console.log(child);
       for (let i = 0; i < childs.length; i++) {
         if (child.name === childs[i]) {
           grounds.push(child); // 归集需要碰撞检测的模型
@@ -173,17 +174,16 @@ setTimeout(() => {
       }
     }
   });
-}, 5000);
-
-const firstperson = new FirstPersonCameraControl({
-  viewer,
-  grounds: list,
-  colliders: grounds,
-  playerHeight: 3,
-  moveSpeed: 1
-});
-firstperson.enabled = false;
+}, 3000);
 
 setTimeout(() => {
+  const firstperson = new FirstPersonCameraControl({
+    viewer,
+    collision: true,
+    grounds: list,
+    colliders: grounds,
+    playerHeight: 10,
+    moveSpeed: 2
+  });
   firstperson.enabled = true;
 }, 5000);

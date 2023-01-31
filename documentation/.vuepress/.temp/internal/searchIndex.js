@@ -226,6 +226,29 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "avatarControl",
+    "headers": [
+      {
+        "level": 2,
+        "title": "AvatarControl",
+        "slug": "avatarcontrol-1",
+        "link": "#avatarcontrol-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new AvatarControl(viewer, options, url, act, rotation, distance, speed, collision, stature, light, lightIntensity)",
+            "slug": "new-avatarcontrol-viewer-options-url-act-rotation-distance-speed-collision-stature-light-lightintensity",
+            "link": "#new-avatarcontrol-viewer-options-url-act-rotation-distance-speed-collision-stature-light-lightintensity",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Control/avatarControl.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "collision",
     "headers": [
       {
@@ -249,22 +272,71 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "",
+    "title": "firstPersonCameraControl",
     "headers": [
       {
         "level": 2,
         "title": "FirstPersonCameraControl",
-        "slug": "firstpersoncameracontrol",
-        "link": "#firstpersoncameracontrol",
+        "slug": "firstpersoncameracontrol-1",
+        "link": "#firstpersoncameracontrol-1",
         "children": [
           {
             "level": 3,
-            "title": "new FirstPersonCameraControl(viewer, options, url, act, rotation, distance, speed, collision, stature, light, lightIntensity)",
-            "slug": "new-firstpersoncameracontrol-viewer-options-url-act-rotation-distance-speed-collision-stature-light-lightintensity",
-            "link": "#new-firstpersoncameracontrol-viewer-options-url-act-rotation-distance-speed-collision-stature-light-lightintensity",
+            "title": "new FirstPersonCameraControl(opts)",
+            "slug": "new-firstpersoncameracontrol-opts",
+            "link": "#new-firstpersoncameracontrol-opts",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "firstPersonCameraControl.colliders",
+            "slug": "firstpersoncameracontrol-colliders",
+            "link": "#firstpersoncameracontrol-colliders",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "firstPersonCameraControl.enabled",
+            "slug": "firstpersoncameracontrol-enabled",
+            "link": "#firstpersoncameracontrol-enabled",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "firstPersonCameraControl.enabled",
+            "slug": "firstpersoncameracontrol-enabled-1",
+            "link": "#firstpersoncameracontrol-enabled-1",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "firstPersonCameraControl.rotateX(value)",
+            "slug": "firstpersoncameracontrol-rotatex-value",
+            "link": "#firstpersoncameracontrol-rotatex-value",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "firstPersonCameraControl.rotateY(value)",
+            "slug": "firstpersoncameracontrol-rotatey-value",
+            "link": "#firstpersoncameracontrol-rotatey-value",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "firstPersonCameraControl.update()",
+            "slug": "firstpersoncameracontrol-update",
+            "link": "#firstpersoncameracontrol-update",
             "children": []
           }
         ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
       }
     ],
     "path": "/code/Control/firstPersonCameraControl.html",

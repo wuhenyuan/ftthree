@@ -15,6 +15,8 @@ export const pagesComponents = {
   "v-0aa516ce": defineAsyncComponent(() => import(/* webpackChunkName: "v-0aa516ce" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Animation/perspectiveMode.html.vue")),
   // path: /code/Animation/__index__.html
   "v-754d5b5b": defineAsyncComponent(() => import(/* webpackChunkName: "v-754d5b5b" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Animation/__index__.html.vue")),
+  // path: /code/Control/avatarControl.html
+  "v-ce8b1220": defineAsyncComponent(() => import(/* webpackChunkName: "v-ce8b1220" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Control/avatarControl.html.vue")),
   // path: /code/Control/collision.html
   "v-5ff3007c": defineAsyncComponent(() => import(/* webpackChunkName: "v-5ff3007c" */"D:/ftthree/ftthreeV2/ftthree/documentation/.vuepress/.temp/pages/code/Control/collision.html.vue")),
   // path: /code/Control/firstPersonCameraControl.html
