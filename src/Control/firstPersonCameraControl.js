@@ -1,69 +1,59 @@
-/* eslint-disable no-underscore-dangle */
 /*
  * @Author: hongxu.lin
  * @Date: 2020-07-06 15:11:50
- * @LastEditTime: 2023-01-31 17:16:47
+ * @LastEditTime: 2023-02-01 17:49:27
  */
 
-import { Vector3, Raycaster, Euler } from 'three';
+import { Vector3, Euler, Raycaster } from 'three';
 
 class FirstPersonCameraControl {
   /**
-   * @description 第一人称相机控制
+   * @description 第一人称控制（带碰撞检测）
    * @param {object} opts - 参数
-   * @param {Array} opts.initialPosition - 是否鼠标选择初始位置
-   * @param {boolean} opts.collision - 是否开启碰撞
-   * @param {Array} opts.colliders - 碰撞检测模型数组
-   * @param {Viewer} opts.viewer - 场景类
-   * @param {Array} opts.grounds - 重力检测模型数组
-   * @param {number} opts.playerHeight - 落地高度
-   * @param {number} opts.moveSpeed - 移动速度
+   * @param {Viewer}opts.viewer - 场景类
+   * @param {Array} opts.colliders - 碰撞对象
+   * @param {number} opts.moveSpeed - 移动对象
+   * @param {number} opts.personHeight - 人的高度
    */
-  constructor({ viewer, collision, grounds, colliders, playerHeight, moveSpeed }) {
+  constructor({ viewer, colliders, moveSpeed, personHeight }) {
     this.camera = viewer.camera;
     this.domElement = viewer.renderer.domElement;
     this.animationManager = viewer.animationManager;
     this.cameraControl = viewer.cameraControl;
     this.isEnabled = false;
     // internal params for move forward/right
-    this.rayCastObjects = grounds;
-    this.graOriginOffset = new Vector3(0, -1, 0);
-    this.rayOriginOffset = new Vector3(0, 1, 0);
+    this.rayCastObjects = colliders;
+    this.rayOriginOffset = new Vector3(0, -1, 0);
     this.camerLocalDirection = new Vector3();
     this.tmpVector = new Vector3();
-    this._rayCaster = new Raycaster();
+    this.rayCaster = new Raycaster();
     this.fallingTime = 0;
     // internal params for mouse move rotation
-    this._euler = new Euler(0, 0, 0, 'YZX');
-    this._prevMouseX = 0;
-    this._prevMouseY = 0;
+    this.euler = new Euler(0, 0, 0, 'YZX');
+    this.prevMouseX = 0;
+    this.prevMouseY = 0;
     // public settings
     this.applyGravity = true;
-    this.applyCollision = collision || false;
-    this.positionEasing = false;
+    this.applyCollision = true;
+    this.positionEasing = true;
     this.lookflag = 1;
     this.lookSpeed = 0.008;
-    this.moveSpeed = moveSpeed || 0.1;
-    this.playerHeight = playerHeight || 1.6;
-    this.g = 0.2;
-    this._colliders = colliders;
+    this.moveSpeed = moveSpeed || 0.02;
+    this.playerHeight = personHeight || 1.4;
+    this.g = 9.8;
     // event bindings
     this.bindmousedown = this.onMouseDown.bind(this);
     this.bindmouseup = this.onMouseUp.bind(this);
     this.bindmousemove = this.onMouseMove.bind(this);
     this.bindonKeyDown = this.onKeyDown.bind(this);
     this.bindonKeyUp = this.onKeyUp.bind(this);
-    this.animationManager.regist(
-      ''.concat('firstPersonControl', 'Update_').concat(123123),
-      this.update.bind(this)
-    );
   }
 
   /**
    * @param  {object} colliders - set objects for collision detection
    */
   set colliders(colliders) {
-    this._colliders = colliders;
+    this.rayCastObjects = colliders;
   }
 
   /**
@@ -72,7 +62,7 @@ class FirstPersonCameraControl {
   set enabled(isEnabled) {
     if (this.isEnabled !== isEnabled) {
       this.isEnabled = isEnabled;
-      this._euler.setFromQuaternion(this.camera.quaternion);
+      this.euler.setFromQuaternion(this.camera.quaternion);
       if (isEnabled) this.addEvents();
       else this.removeEvents();
     }
@@ -88,8 +78,12 @@ class FirstPersonCameraControl {
   addEvents() {
     this.domElement.addEventListener('mousedown', this.bindmousedown, false);
     this.domElement.addEventListener('mouseup', this.bindmouseup, false);
-    document.body.addEventListener('keydown', this.bindonKeyDown, false);
-    document.body.addEventListener('keyup', this.bindonKeyUp, false);
+    document.body.addEventListener('keydown', this.bindonKeyDown, true);
+    document.body.addEventListener('keyup', this.bindonKeyUp, true);
+    this.animationManager.regist(
+      ''.concat('firstPersonControl', 'Update_').concat(123123),
+      this.update.bind(this)
+    );
     this.cameraControl.enabled = false;
   }
 
@@ -104,21 +98,21 @@ class FirstPersonCameraControl {
 
   onMouseDown(event) {
     this.domElement.addEventListener('mousemove', this.bindmousemove, false);
-    this._prevMouseX = event.screenX;
-    this._prevMouseY = event.screenY;
+    this.prevMouseX = event.screenX;
+    this.prevMouseY = event.screenY;
   }
 
   onMouseMove(event) {
-    const movementX = this._prevMouseX ? event.screenX - this._prevMouseX : 0;
-    const movementY = this._prevMouseY ? event.screenY - this._prevMouseY : 0;
+    const movementX = this.prevMouseX ? event.screenX - this.prevMouseX : 0;
+    const movementY = this.prevMouseY ? event.screenY - this.prevMouseY : 0;
     // euler旋转顺序 y z x
     // euler.x~y轴旋转
     // euler.y~z轴旋转
-    this._euler.y -= movementX * this.lookSpeed;
-    this._euler.x -= movementY * this.lookflag * this.lookSpeed;
-    this.camera.quaternion.setFromEuler(this._euler);
-    this._prevMouseX = event.screenX;
-    this._prevMouseY = event.screenY;
+    this.euler.y -= movementX * this.lookSpeed;
+    this.euler.x -= movementY * this.lookflag * this.lookSpeed;
+    this.camera.quaternion.setFromEuler(this.euler);
+    this.prevMouseX = event.screenX;
+    this.prevMouseY = event.screenY;
   }
 
   onMouseUp() {
@@ -126,7 +120,6 @@ class FirstPersonCameraControl {
   }
 
   onKeyDown(event) {
-    // eslint-disable-next-line default-case
     switch (event.keyCode) {
       case 38: // up
         this.rotateY(-1);
@@ -154,35 +147,35 @@ class FirstPersonCameraControl {
         break;
       case 68: // d
         this.camerLocalDirection.x = 1;
+
+        break;
+      default:
         break;
     }
   }
 
   onKeyUp(event) {
-    // eslint-disable-next-line default-case
     switch (event.keyCode) {
       case 38: // up
       case 87: // w
-        // eslint-disable-next-line no-underscore-dangle
         this.camerLocalDirection.z = 0;
         break;
 
       case 37: // left
       case 65: // a
-        // eslint-disable-next-line no-underscore-dangle
         this.camerLocalDirection.x = 0;
         break;
 
       case 40: // down
       case 83: // s
-        // eslint-disable-next-line no-underscore-dangle
         this.camerLocalDirection.z = 0;
         break;
 
       case 39: // right
       case 68: // d
-        // eslint-disable-next-line no-underscore-dangle
         this.camerLocalDirection.x = 0;
+        break;
+      default:
         break;
     }
   }
@@ -193,8 +186,8 @@ class FirstPersonCameraControl {
    * @return: null
    */
   rotateX(value) {
-    this._euler.y -= value * this.lookSpeed;
-    this.camera.quaternion.setFromEuler(this._euler);
+    this.euler.y -= value * this.lookSpeed;
+    this.camera.quaternion.setFromEuler(this.euler);
   }
 
   /**
@@ -203,20 +196,18 @@ class FirstPersonCameraControl {
    * @return: null
    */
   rotateY(value) {
-    this._euler.x -= value * this.lookflag * 0.5 * this.lookSpeed;
-    this.camera.quaternion.setFromEuler(this._euler);
+    this.euler.x -= value * this.lookflag * 0.5 * this.lookSpeed;
+    this.camera.quaternion.setFromEuler(this.euler);
   }
 
   /**
    * @description: update current calcuate each frame.
    */
   update() {
-    if (this.enabled) {
-      // gravity test
-      this.gravityTest();
-      // collision test
-      this.collisionTest();
-    }
+    // gravity test
+    this.gravityTest();
+    // collision test
+    this.collisionTest();
   }
 
   gravityTest() {
@@ -224,7 +215,7 @@ class FirstPersonCameraControl {
       let isFalling = true;
       this.fallingTime += 0.01;
       this.tmpVector.set(0, -1, 0);
-      const intersect = this.hitTest(this.rayCastObjects, this.graOriginOffset);
+      const intersect = this.hitTest();
       if (intersect) {
         const newPosition = intersect.point.add(new Vector3(0, this.playerHeight, 0));
         if (this.positionEasing) {
@@ -233,6 +224,7 @@ class FirstPersonCameraControl {
             newPosition.y - this.camera.position.y < 0.2
           ) {
             // 上下楼梯时逐步上升 以免明显顿挫感
+
             this.camera.position.y += (newPosition.y - this.camera.position.y) * 0.08;
             this.fallingTime = 0;
             isFalling = false;
@@ -246,8 +238,7 @@ class FirstPersonCameraControl {
       }
 
       if (isFalling) {
-        // eslint-disable-next-line no-restricted-properties
-        this.camera.position.y -= this.g * Math.pow(this.fallingTime, 2);
+        this.camera.position.y -= this.g ** (this.fallingTime, 2);
       }
     }
   }
@@ -261,8 +252,7 @@ class FirstPersonCameraControl {
     this.tmpVector.setFromMatrixColumn(this.camera.matrix, 0);
     this.tmpVector.multiplyScalar(this.camerLocalDirection.x);
     if (this.applyCollision) {
-      // eslint-disable-next-line no-underscore-dangle
-      const intersect = this.hitTest(this._colliders, this.rayOriginOffset);
+      const intersect = this.hitTest();
       if (intersect && intersect.distance < 0.3) {
         return;
       }
@@ -276,8 +266,7 @@ class FirstPersonCameraControl {
     this.tmpVector.crossVectors(this.camera.up, this.tmpVector);
     this.tmpVector.multiplyScalar(this.camerLocalDirection.z);
     if (this.applyCollision) {
-      // eslint-disable-next-line no-underscore-dangle
-      const intersect = this.hitTest(this._colliders, this.rayOriginOffset);
+      const intersect = this.hitTest();
       if (intersect && intersect.distance < 0.3) {
         return;
       }
@@ -286,12 +275,12 @@ class FirstPersonCameraControl {
     this.camera.position.addScaledVector(this.tmpVector, this.moveSpeed);
   }
 
-  hitTest(rayCastObjects, rayOriginOffset) {
+  hitTest() {
     let result = null;
-    const origin = this.camera.position.clone().add(rayOriginOffset);
-    this._rayCaster.ray.origin = origin;
-    this._rayCaster.ray.direction = this.tmpVector;
-    const intersect = this._rayCaster.intersectObjects(rayCastObjects, true);
+    const origin = this.camera.position.clone().add(this.rayOriginOffset);
+    this.rayCaster.ray.origin = origin;
+    this.rayCaster.ray.direction = this.tmpVector;
+    const intersect = this.rayCaster.intersectObject(this.rayCastObjects, true);
     if (intersect && intersect.length > 0) {
       // eslint-disable-next-line prefer-destructuring
       result = intersect[0];

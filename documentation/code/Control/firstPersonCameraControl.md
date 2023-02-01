@@ -23,18 +23,15 @@ title: firstPersonCameraControl
 
 ### new FirstPersonCameraControl(opts)
 
-第一人称相机控制
+第一人称控制（带碰撞检测）
 
-| Param                | Type                 | Description          |
-| -------------------- | -------------------- | -------------------- |
-| opts                 | <code>object</code>  | 参数                 |
-| opts.initialPosition | <code>Array</code>   | 是否鼠标选择初始位置 |
-| opts.collision       | <code>boolean</code> | 是否开启碰撞         |
-| opts.colliders       | <code>Array</code>   | 碰撞检测模型数组     |
-| opts.viewer          | <code>Viewer</code>  | 场景类               |
-| opts.grounds         | <code>Array</code>   | 重力检测模型数组     |
-| opts.playerHeight    | <code>number</code>  | 落地高度             |
-| opts.moveSpeed       | <code>number</code>  | 移动速度             |
+| Param             | Type                | Description |
+| ----------------- | ------------------- | ----------- |
+| opts              | <code>object</code> | 参数        |
+| opts.viewer       | <code>Viewer</code> | 场景类      |
+| opts.colliders    | <code>Array</code>  | 碰撞对象    |
+| opts.moveSpeed    | <code>number</code> | 移动对象    |
+| opts.personHeight | <code>number</code> | 人的高度    |
 
 <a name="FirstPersonCameraControl+colliders"></a>
 
@@ -291,11 +288,11 @@ title: firstPersonCameraControl
         viewer.scene.traverse(child => {
           if (child.isMesh) {
             console.log(child);
-            for (let i = 0; i < childs.length; i++) {
-              if (child.name === childs[i]) {
-                grounds.push(child); // 归集需要碰撞检测的模型
-              }
-            }
+            // for (let i = 0; i < childs.length; i++) {
+            //   if (child.name === childs[i]) {
+            grounds.push(child); // 归集需要碰撞检测的模型
+            //   }
+            // }
           }
         });
       }, 3000);
@@ -306,7 +303,7 @@ title: firstPersonCameraControl
           collision: true,
           grounds: grounds,
           colliders: grounds,
-          playerHeight: 10,
+          playerHeight: 1.6,
           moveSpeed: 2
         });
         firstperson.enabled = true;
