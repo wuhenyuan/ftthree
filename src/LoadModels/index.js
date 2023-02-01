@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-16 15:43:43
+ * @LastEditors: oyzy
+ * @LastEditTime: 2023-02-01 11:06:41
  */
 import {
   Group,
@@ -168,8 +168,7 @@ class LoadModels {
     const temp = model;
     temp.animations = animations;
     const { config } = temp.userData;
-    if (config.animation === undefined) return;
-    if (config.animation.isOpen === undefined) return;
+    if (!(config.animation && config.animation.isOpen)) return;
     if (animations.length <= 0) return;
     temp.startAnimation = () => this.toggleAnimation(true, temp);
     temp.stopAnimation = () => this.toggleAnimation(false, temp);
@@ -177,7 +176,9 @@ class LoadModels {
     const mixer = new AnimationMixer(temp);
     const actions = [];
     animations.forEach(aniam => {
-      actions.push(mixer.clipAction(aniam));
+      const action = mixer.clipAction(aniam);
+      action.play();
+      actions.push(action);
     });
     temp.animationObj = {
       mixer,
