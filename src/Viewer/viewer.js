@@ -231,6 +231,12 @@ class Viewer {
     window.addEventListener('resize', () => {
       this.resize();
     });
+
+    // 禁止场景右键菜单弹出
+    this.canvas.addEventListener('contextmenu', event => {
+      event.preventDefault();
+    });
+
     const sceneRender = () => {
       if (this.cameraControl.enabled) this.cameraControl.update();
       if (!this.composer.composerEnabled) {
