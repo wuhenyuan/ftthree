@@ -226,6 +226,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/DrawHelper/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "avatarControl",
     "headers": [
       {
@@ -268,6 +275,106 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Control/collision.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "collisionController",
+    "headers": [
+      {
+        "level": 2,
+        "title": "CollisionController",
+        "slug": "collisioncontroller-1",
+        "link": "#collisioncontroller-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new CollisionController(camera, domElement, capsuleParam, collisionGroup, moveSpeed, lookSpeed, position)",
+            "slug": "new-collisioncontroller-camera-domelement-capsuleparam-collisiongroup-movespeed-lookspeed-position",
+            "link": "#new-collisioncontroller-camera-domelement-capsuleparam-collisiongroup-movespeed-lookspeed-position",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "collisionController.enabled",
+            "slug": "collisioncontroller-enabled",
+            "link": "#collisioncontroller-enabled",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "collisionController.enabled",
+            "slug": "collisioncontroller-enabled-1",
+            "link": "#collisioncontroller-enabled-1",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "collisionController.position",
+            "slug": "collisioncontroller-position",
+            "link": "#collisioncontroller-position",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "collisionController.initWorld() ⇒ *",
+            "slug": "collisioncontroller-initworld-⇒",
+            "link": "#collisioncontroller-initworld-⇒",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "collisionController.addEventListener() ⇒ *",
+            "slug": "collisioncontroller-addeventlistener-⇒",
+            "link": "#collisioncontroller-addeventlistener-⇒",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "collisionController.playerCollisions() ⇒ *",
+            "slug": "collisioncontroller-playercollisions-⇒",
+            "link": "#collisioncontroller-playercollisions-⇒",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "collisionController.updatePlayer(deltaTime) ⇒ *",
+            "slug": "collisioncontroller-updateplayer-deltatime-⇒",
+            "link": "#collisioncontroller-updateplayer-deltatime-⇒",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "collisionController.getForwardVector() ⇒ *",
+            "slug": "collisioncontroller-getforwardvector-⇒",
+            "link": "#collisioncontroller-getforwardvector-⇒",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "collisionController.getSideVector() ⇒ *",
+            "slug": "collisioncontroller-getsidevector-⇒",
+            "link": "#collisioncontroller-getsidevector-⇒",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "collisionController.controls(deltaTime) ⇒ *",
+            "slug": "collisioncontroller-controls-deltatime-⇒",
+            "link": "#collisioncontroller-controls-deltatime-⇒",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "collisionController.update() ⇒ *",
+            "slug": "collisioncontroller-update-⇒",
+            "link": "#collisioncontroller-update-⇒",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Control/collisionController.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -398,13 +505,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/DrawHelper/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -648,6 +748,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/MapUtils/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "popup",
     "headers": [],
     "path": "/code/Popup/popup.html",
@@ -658,50 +765,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Popup/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/MapUtils/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "circleSweepPass",
-    "headers": [],
-    "path": "/code/Renderer/circleSweepPass.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "css3dRenderer",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FTCSS3DRenderer",
-        "slug": "ftcss3drenderer",
-        "link": "#ftcss3drenderer",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FTCSS3DRenderer(option)",
-            "slug": "new-ftcss3drenderer-option",
-            "link": "#new-ftcss3drenderer-option",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Renderer/css3dRenderer.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Renderer/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1274,6 +1337,43 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Postprocessing/unrealBloom.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "circleSweepPass",
+    "headers": [],
+    "path": "/code/Renderer/circleSweepPass.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "css3dRenderer",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FTCSS3DRenderer",
+        "slug": "ftcss3drenderer",
+        "link": "#ftcss3drenderer",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FTCSS3DRenderer(option)",
+            "slug": "new-ftcss3drenderer-option",
+            "link": "#new-ftcss3drenderer-option",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Renderer/css3dRenderer.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Renderer/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -2449,6 +2549,126 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "lineText",
+    "headers": [
+      {
+        "level": 2,
+        "title": "LineText",
+        "slug": "linetext-1",
+        "link": "#linetext-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new LineText(opts)",
+            "slug": "new-linetext-opts",
+            "link": "#new-linetext-opts",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Point/lineText.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "marker",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Marker",
+        "slug": "marker-1",
+        "link": "#marker-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Marker(options)",
+            "slug": "new-marker-options",
+            "link": "#new-marker-options",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Entity/Point/marker.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "riseCloud",
+    "headers": [
+      {
+        "level": 2,
+        "title": "RiseCloud",
+        "slug": "risecloud-1",
+        "link": "#risecloud-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new RiseCloud(options)",
+            "slug": "new-risecloud-options",
+            "link": "#new-risecloud-options",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Entity/Point/riseCloud.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "weather",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Weather",
+        "slug": "weather-1",
+        "link": "#weather-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Weather(options)",
+            "slug": "new-weather-options",
+            "link": "#new-weather-options",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Entity/Point/weather.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Point/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "effectGround",
     "headers": [
       {
@@ -2581,126 +2801,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Plane/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "lineText",
-    "headers": [
-      {
-        "level": 2,
-        "title": "LineText",
-        "slug": "linetext-1",
-        "link": "#linetext-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new LineText(opts)",
-            "slug": "new-linetext-opts",
-            "link": "#new-linetext-opts",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Point/lineText.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "marker",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Marker",
-        "slug": "marker-1",
-        "link": "#marker-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Marker(options)",
-            "slug": "new-marker-options",
-            "link": "#new-marker-options",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Entity/Point/marker.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "riseCloud",
-    "headers": [
-      {
-        "level": 2,
-        "title": "RiseCloud",
-        "slug": "risecloud-1",
-        "link": "#risecloud-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new RiseCloud(options)",
-            "slug": "new-risecloud-options",
-            "link": "#new-risecloud-options",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Entity/Point/riseCloud.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "weather",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Weather",
-        "slug": "weather-1",
-        "link": "#weather-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Weather(options)",
-            "slug": "new-weather-options",
-            "link": "#new-weather-options",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Entity/Point/weather.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Point/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

@@ -125,6 +125,7 @@
 - **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
 - **components:** 灯光数据兼容 ([0b88bb2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b88bb2))
 - **components:** 第一人称的射线求交优化 ([0a2583f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0a2583f))
+- **components:** 第一人称碰撞检测修改为八叉树碰撞检测 ([072543d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/072543d))
 - **components:** 第一人称新增碰撞距离 ([3a8f9de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a8f9de))
 - **components:** 第一人称新增转向速度 ([92a5a8a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92a5a8a))
 - **components:** 调整部分案例 ([d6c0124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d6c0124))
