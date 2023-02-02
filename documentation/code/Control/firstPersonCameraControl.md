@@ -30,7 +30,8 @@ title: firstPersonCameraControl
 | opts              | <code>object</code> | 参数        |
 | opts.viewer       | <code>Viewer</code> | 场景类      |
 | opts.colliders    | <code>Array</code>  | 碰撞对象    |
-| opts.moveSpeed    | <code>number</code> | 移动对象    |
+| opts.moveSpeed    | <code>number</code> | 移动速度    |
+| opts.lookSpeed    | <code>number</code> | 转向速度    |
 | opts.personHeight | <code>number</code> | 人的高度    |
 
 <a name="FirstPersonCameraControl+colliders"></a>

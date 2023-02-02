@@ -1,4 +1,4 @@
-## 0.3.4 (2023-01-31)
+## 0.3.4 (2023-02-01)
 
 ### ✨ Features | 新功能
 
@@ -120,6 +120,7 @@
 - **components): feat(components): feat(components:** 新增模型加载测试页面 ([92b67ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92b67ab))
 - **components): fix(components:** 添加要素图层方法增加回调方法 ([67b405a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67b405a))
 - **components): fix(components:** 修复 hdr 切换 bug ([4c6a86c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c6a86c))
+- **components:** 1、修复动画配置不生效问题 ([08b1824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08b1824))
 - **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
 - **components:** 灯光数据兼容 ([0b88bb2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b88bb2))
 - **components:** 调整部分案例 ([d6c0124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d6c0124))
@@ -165,6 +166,7 @@
 - **components:** 修复背景类的 bug ([80a2609](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80a2609))
 - **components:** 修复场景配置每次遍历材质修改 d 的 Bug，修复实例化树加载的性能问题 ([53f7e4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/53f7e4e))
 - **components:** 修复场景切换天空盒纹理的 bug ([891dca5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/891dca5))
+- **components:** 修复第一人称碰撞失效的 bug ([60bf95a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/60bf95a))
 - **components:** 修复反射出现的断线问题 ([a7fb1e0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a7fb1e0))
 - **components:** 修复后处理统一设置参数不起效问题 ([eff231d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eff231d))
 - **components:**  修复拉伸体无法正常运行的问题 ([0549be7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0549be7))

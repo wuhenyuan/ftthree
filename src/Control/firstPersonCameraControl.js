@@ -1,7 +1,7 @@
 /*
  * @Author: hongxu.lin
  * @Date: 2020-07-06 15:11:50
- * @LastEditTime: 2023-02-01 17:49:27
+ * @LastEditTime: 2023-02-02 10:06:25
  */
 
 import { Vector3, Euler, Raycaster } from 'three';
@@ -12,10 +12,11 @@ class FirstPersonCameraControl {
    * @param {object} opts - 参数
    * @param {Viewer}opts.viewer - 场景类
    * @param {Array} opts.colliders - 碰撞对象
-   * @param {number} opts.moveSpeed - 移动对象
+   * @param {number} opts.moveSpeed - 移动速度
+   * @param {number} opts.lookSpeed - 转向速度
    * @param {number} opts.personHeight - 人的高度
    */
-  constructor({ viewer, colliders, moveSpeed, personHeight }) {
+  constructor({ viewer, colliders, moveSpeed, lookSpeed, personHeight }) {
     this.camera = viewer.camera;
     this.domElement = viewer.renderer.domElement;
     this.animationManager = viewer.animationManager;
@@ -37,7 +38,7 @@ class FirstPersonCameraControl {
     this.applyCollision = true;
     this.positionEasing = true;
     this.lookflag = 1;
-    this.lookSpeed = 0.008;
+    this.lookSpeed = lookSpeed || 0.008;
     this.moveSpeed = moveSpeed || 0.02;
     this.playerHeight = personHeight || 1.4;
     this.g = 9.8;
