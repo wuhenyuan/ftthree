@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-02-01 16:27:29
+ * @LastEditTime: 2023-02-02 14:27:39
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -44,7 +44,7 @@ glbLayer.addGltfModel(
   null,
   model => {
     viewer.scene.add(model);
-    firstperson.colliders = model;
+    firstperson.colliders = [model];
     console.log(firstperson.colliders);
     firstperson.enabled = true;
   },

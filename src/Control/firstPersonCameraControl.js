@@ -1,7 +1,7 @@
 /*
  * @Author: hongxu.lin
  * @Date: 2020-07-06 15:11:50
- * @LastEditTime: 2023-02-02 10:06:25
+ * @LastEditTime: 2023-02-02 14:27:23
  */
 
 import { Vector3, Euler, Raycaster } from 'three';
@@ -283,7 +283,7 @@ class FirstPersonCameraControl {
     const origin = this.camera.position.clone().add(this.rayOriginOffset);
     this.rayCaster.ray.origin = origin;
     this.rayCaster.ray.direction = this.tmpVector;
-    const intersect = this.rayCaster.intersectObject(this.rayCastObjects, true);
+    const intersect = this.rayCaster.intersectObjects(this.rayCastObjects, true);
     if (intersect && intersect.length > 0) {
       // eslint-disable-next-line prefer-destructuring
       result = intersect[0];

@@ -124,6 +124,7 @@
 - **components:** 1、修复动画配置不生效问题 ([08b1824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08b1824))
 - **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
 - **components:** 灯光数据兼容 ([0b88bb2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b88bb2))
+- **components:** 第一人称新增碰撞距离 ([3a8f9de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a8f9de))
 - **components:** 第一人称新增转向速度 ([92a5a8a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92a5a8a))
 - **components:** 调整部分案例 ([d6c0124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d6c0124))
 - **components:** 调整部分示例 ([4e1331d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e1331d))
