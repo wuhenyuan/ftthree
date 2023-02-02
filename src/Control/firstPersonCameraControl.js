@@ -1,10 +1,11 @@
 /*
  * @Author: hongxu.lin
  * @Date: 2020-07-06 15:11:50
- * @LastEditTime: 2023-02-02 14:27:23
+ * @LastEditTime: 2023-02-02 20:01:02
  */
 
 import { Vector3, Euler, Raycaster } from 'three';
+import CollisionController from './collisionController';
 
 class FirstPersonCameraControl {
   /**
@@ -22,10 +23,28 @@ class FirstPersonCameraControl {
     this.domElement = viewer.renderer.domElement;
     this.animationManager = viewer.animationManager;
     this.cameraControl = viewer.cameraControl;
+    this.scene = viewer.scene;
     this.isEnabled = false;
     // internal params for move forward/right
     this.rayCastObjects = colliders;
     this.rayOriginOffset = new Vector3(0, -1, 0);
+
+    // 引入基于八叉树的碰撞检测控制器
+    this.controls = new CollisionController(
+      this.camera,
+      this.domElement,
+      {
+        start: new Vector3(0, 0.35, 0),
+        end: new Vector3(0, personHeight - 0.6 || 1, 0),
+        radius: distance || 0.35
+      },
+      this.rayCastObjects,
+      this.camera.position,
+      lookSpeed,
+      moveSpeed
+    );
+    this.controls.update();
+
     this.camerLocalDirection = new Vector3();
     this.tmpVector = new Vector3();
     this.rayCaster = new Raycaster();
@@ -40,16 +59,14 @@ class FirstPersonCameraControl {
     this.applyCollision = true;
     this.positionEasing = true;
     this.lookflag = 1;
-    this.lookSpeed = lookSpeed || 0.008;
-    this.moveSpeed = moveSpeed || 0.02;
     this.playerHeight = personHeight || 1.4;
     this.g = 9.8;
     // event bindings
-    this.bindmousedown = this.onMouseDown.bind(this);
-    this.bindmouseup = this.onMouseUp.bind(this);
-    this.bindmousemove = this.onMouseMove.bind(this);
-    this.bindonKeyDown = this.onKeyDown.bind(this);
-    this.bindonKeyUp = this.onKeyUp.bind(this);
+    // this.bindmousedown = this.onMouseDown.bind(this);
+    // this.bindmouseup = this.onMouseUp.bind(this);
+    // this.bindmousemove = this.onMouseMove.bind(this);
+    // this.bindonKeyDown = this.onKeyDown.bind(this);
+    // this.bindonKeyUp = this.onKeyUp.bind(this);
   }
 
   /**
@@ -65,9 +82,10 @@ class FirstPersonCameraControl {
   set enabled(isEnabled) {
     if (this.isEnabled !== isEnabled) {
       this.isEnabled = isEnabled;
-      this.euler.setFromQuaternion(this.camera.quaternion);
+      // this.euler.setFromQuaternion(this.camera.quaternion);
       if (isEnabled) this.addEvents();
       else this.removeEvents();
+      this.controls.enabled = isEnabled;
     }
   }
 
@@ -79,10 +97,10 @@ class FirstPersonCameraControl {
   }
 
   addEvents() {
-    this.domElement.addEventListener('mousedown', this.bindmousedown, false);
-    this.domElement.addEventListener('mouseup', this.bindmouseup, false);
-    document.body.addEventListener('keydown', this.bindonKeyDown, true);
-    document.body.addEventListener('keyup', this.bindonKeyUp, true);
+    // this.domElement.addEventListener('mousedown', this.bindmousedown, false);
+    // this.domElement.addEventListener('mouseup', this.bindmouseup, false);
+    // document.body.addEventListener('keydown', this.bindonKeyDown, true);
+    // document.body.addEventListener('keyup', this.bindonKeyUp, true);
     this.animationManager.regist(
       ''.concat('firstPersonControl', 'Update_').concat(123123),
       this.update.bind(this)
@@ -91,10 +109,10 @@ class FirstPersonCameraControl {
   }
 
   removeEvents() {
-    this.domElement.removeEventListener('mousedown', this.bindmousedown);
-    this.domElement.removeEventListener('mouseup', this.bindmouseup);
-    document.body.removeEventListener('keydown', this.bindonKeyDown);
-    document.body.removeEventListener('keyup', this.bindonKeyUp);
+    // this.domElement.removeEventListener('mousedown', this.bindmousedown);
+    // this.domElement.removeEventListener('mouseup', this.bindmouseup);
+    // document.body.removeEventListener('keydown', this.bindonKeyDown);
+    // document.body.removeEventListener('keyup', this.bindonKeyUp);
     this.animationManager.unload(''.concat('firstPersonControl', 'Update_').concat(123123));
     this.cameraControl.enabled = true;
   }
@@ -208,9 +226,10 @@ class FirstPersonCameraControl {
    */
   update() {
     // gravity test
-    this.gravityTest();
+    // this.gravityTest();
     // collision test
-    this.collisionTest();
+    // this.collisionTest();
+    this.controls.update();
   }
 
   gravityTest() {

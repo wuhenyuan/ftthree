@@ -73,7 +73,13 @@
       null,
       model => {
         viewer.scene.add(model);
-        firstperson.colliders = [model];
+        const firstperson = new ftthree.FirstPersonCameraControl({
+          viewer,
+          colliders: [model],
+          personHeight: 1.6,
+          moveSpeed: 0.5,
+          lookSpeed: 0.5
+        });
         firstperson.enabled = true;
       },
       false
