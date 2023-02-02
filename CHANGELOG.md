@@ -1,4 +1,4 @@
-## 0.3.4 (2023-02-01)
+## 0.3.4 (2023-02-02)
 
 ### ✨ Features | 新功能
 
@@ -11,6 +11,7 @@
 - **components): feat(components:** 新增纹理飞线 ([06830e3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/06830e3))
 - **components): fix(components:**  修复相机旋转不正常 ([fe016a7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fe016a7))
 - **components:** 1、抽出 resize 方法供外部调用 ([8c18abc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c18abc))
+- **components:** 1、禁止场景弹出右键菜单 ([f51dfe8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f51dfe8))
 - **components:** 1、完善 marker 功能 ([873c26e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/873c26e))
 - **components:** 1、新增 label 目录 2、新增 marker 图标功能 3、新增点击事件注册 ([4094650](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4094650))
 - **components:** 1、修改加载模型时的动画处理类 2、修改 css3d 类 ([8105362](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8105362))
@@ -123,6 +124,7 @@
 - **components:** 1、修复动画配置不生效问题 ([08b1824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08b1824))
 - **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
 - **components:** 灯光数据兼容 ([0b88bb2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b88bb2))
+- **components:** 第一人称新增转向速度 ([92a5a8a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92a5a8a))
 - **components:** 调整部分案例 ([d6c0124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d6c0124))
 - **components:** 调整部分示例 ([4e1331d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e1331d))
 - **components:** 调整部分文档功能注释 2）所有向量修改为数组传入配置 3）将 marker 类修改为精灵图类 ([091618d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/091618d))

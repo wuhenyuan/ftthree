@@ -14,9 +14,10 @@ class FirstPersonCameraControl {
    * @param {Array} opts.colliders - 碰撞对象
    * @param {number} opts.moveSpeed - 移动速度
    * @param {number} opts.lookSpeed - 转向速度
+   * @param {number} opts.distance -  前后碰撞的距离
    * @param {number} opts.personHeight - 人的高度
    */
-  constructor({ viewer, colliders, moveSpeed, lookSpeed, personHeight }) {
+  constructor({ viewer, colliders, moveSpeed, lookSpeed, distance, personHeight }) {
     this.camera = viewer.camera;
     this.domElement = viewer.renderer.domElement;
     this.animationManager = viewer.animationManager;
@@ -29,6 +30,7 @@ class FirstPersonCameraControl {
     this.tmpVector = new Vector3();
     this.rayCaster = new Raycaster();
     this.fallingTime = 0;
+    this.distance = distance || 0.3;
     // internal params for mouse move rotation
     this.euler = new Euler(0, 0, 0, 'YZX');
     this.prevMouseX = 0;
@@ -254,7 +256,7 @@ class FirstPersonCameraControl {
     this.tmpVector.multiplyScalar(this.camerLocalDirection.x);
     if (this.applyCollision) {
       const intersect = this.hitTest();
-      if (intersect && intersect.distance < 0.3) {
+      if (intersect && intersect.distance < this.distance) {
         return;
       }
     }
@@ -268,7 +270,7 @@ class FirstPersonCameraControl {
     this.tmpVector.multiplyScalar(this.camerLocalDirection.z);
     if (this.applyCollision) {
       const intersect = this.hitTest();
-      if (intersect && intersect.distance < 0.3) {
+      if (intersect && intersect.distance < this.distance) {
         return;
       }
     }
