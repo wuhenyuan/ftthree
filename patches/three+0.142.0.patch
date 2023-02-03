@@ -1,3 +1,19 @@
+diff --git a/node_modules/three/examples/jsm/math/Octree.js b/node_modules/three/examples/jsm/math/Octree.js
+index db3732c..6cc93fd 100644
+--- a/node_modules/three/examples/jsm/math/Octree.js
++++ b/node_modules/three/examples/jsm/math/Octree.js
+@@ -406,9 +406,11 @@ class Octree {
+ 
+ 	fromGraphNode( group ) {
+ 		
++
+ 		group.updateWorldMatrix( true, true );
+ 
+ 		group.traverse( ( obj ) => {
++			console.log('建立八叉树', obj);
+ 
+ 			if ( obj.isMesh === true ) {
+ 
 diff --git a/node_modules/three/examples/jsm/objects/Reflector.js b/node_modules/three/examples/jsm/objects/Reflector.js
 index 6dae121..32c0e2c 100644
 --- a/node_modules/three/examples/jsm/objects/Reflector.js

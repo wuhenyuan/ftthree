@@ -90,9 +90,9 @@ export const searchIndex = [
     "headers": [
       {
         "level": 2,
-        "title": "0.3.4 (2023-01-11)",
-        "slug": "_0-3-4-2023-01-11",
-        "link": "#_0-3-4-2023-01-11",
+        "title": "0.3.4 (2023-02-02)",
+        "slug": "_0-3-4-2023-02-02",
+        "link": "#_0-3-4-2023-02-02",
         "children": [
           {
             "level": 3,
@@ -222,13 +222,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Animation/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/DrawHelper/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -454,6 +447,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Control/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/DrawHelper/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -751,20 +751,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/MapUtils/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "popup",
-    "headers": [],
-    "path": "/code/Popup/popup.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Popup/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1341,39 +1327,16 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "circleSweepPass",
+    "title": "popup",
     "headers": [],
-    "path": "/code/Renderer/circleSweepPass.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "css3dRenderer",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FTCSS3DRenderer",
-        "slug": "ftcss3drenderer",
-        "link": "#ftcss3drenderer",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FTCSS3DRenderer(option)",
-            "slug": "new-ftcss3drenderer-option",
-            "link": "#new-ftcss3drenderer-option",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Renderer/css3dRenderer.html",
+    "path": "/code/Popup/popup.html",
     "pathLocale": "/",
     "extraFields": []
   },
   {
     "title": "__index__",
     "headers": [],
-    "path": "/code/Renderer/__index__.html",
+    "path": "/code/Popup/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1621,6 +1584,43 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Util/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "circleSweepPass",
+    "headers": [],
+    "path": "/code/Renderer/circleSweepPass.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "css3dRenderer",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FTCSS3DRenderer",
+        "slug": "ftcss3drenderer",
+        "link": "#ftcss3drenderer",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FTCSS3DRenderer(option)",
+            "slug": "new-ftcss3drenderer-option",
+            "link": "#new-ftcss3drenderer-option",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Renderer/css3dRenderer.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Renderer/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -2277,6 +2277,59 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "CSS3dBoard",
+    "headers": [
+      {
+        "level": 2,
+        "title": "CSS3dBoard",
+        "slug": "css3dboard-1",
+        "link": "#css3dboard-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new CSS3dBoard(options)",
+            "slug": "new-css3dboard-options",
+            "link": "#new-css3dboard-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/CSS3dBoard.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "electricShield",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ElectricShield",
+        "slug": "electricshield-1",
+        "link": "#electricshield-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ElectricShield(options)",
+            "slug": "new-electricshield-options",
+            "link": "#new-electricshield-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Other/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "baseWall",
     "headers": [],
     "path": "/code/Entity/Line/baseWall.html",
@@ -2496,179 +2549,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "CSS3dBoard",
-    "headers": [
-      {
-        "level": 2,
-        "title": "CSS3dBoard",
-        "slug": "css3dboard-1",
-        "link": "#css3dboard-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new CSS3dBoard(options)",
-            "slug": "new-css3dboard-options",
-            "link": "#new-css3dboard-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/CSS3dBoard.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "electricShield",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ElectricShield",
-        "slug": "electricshield-1",
-        "link": "#electricshield-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ElectricShield(options)",
-            "slug": "new-electricshield-options",
-            "link": "#new-electricshield-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Other/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "lineText",
-    "headers": [
-      {
-        "level": 2,
-        "title": "LineText",
-        "slug": "linetext-1",
-        "link": "#linetext-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new LineText(opts)",
-            "slug": "new-linetext-opts",
-            "link": "#new-linetext-opts",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Point/lineText.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "marker",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Marker",
-        "slug": "marker-1",
-        "link": "#marker-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Marker(options)",
-            "slug": "new-marker-options",
-            "link": "#new-marker-options",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Entity/Point/marker.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "riseCloud",
-    "headers": [
-      {
-        "level": 2,
-        "title": "RiseCloud",
-        "slug": "risecloud-1",
-        "link": "#risecloud-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new RiseCloud(options)",
-            "slug": "new-risecloud-options",
-            "link": "#new-risecloud-options",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Entity/Point/riseCloud.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "weather",
-    "headers": [
-      {
-        "level": 2,
-        "title": "Weather",
-        "slug": "weather-1",
-        "link": "#weather-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new Weather(options)",
-            "slug": "new-weather-options",
-            "link": "#new-weather-options",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Entity/Point/weather.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Point/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "effectGround",
     "headers": [
       {
@@ -2801,6 +2681,126 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Plane/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "lineText",
+    "headers": [
+      {
+        "level": 2,
+        "title": "LineText",
+        "slug": "linetext-1",
+        "link": "#linetext-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new LineText(opts)",
+            "slug": "new-linetext-opts",
+            "link": "#new-linetext-opts",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Point/lineText.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "marker",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Marker",
+        "slug": "marker-1",
+        "link": "#marker-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Marker(options)",
+            "slug": "new-marker-options",
+            "link": "#new-marker-options",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Entity/Point/marker.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "riseCloud",
+    "headers": [
+      {
+        "level": 2,
+        "title": "RiseCloud",
+        "slug": "risecloud-1",
+        "link": "#risecloud-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new RiseCloud(options)",
+            "slug": "new-risecloud-options",
+            "link": "#new-risecloud-options",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Entity/Point/riseCloud.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "weather",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Weather",
+        "slug": "weather-1",
+        "link": "#weather-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new Weather(options)",
+            "slug": "new-weather-options",
+            "link": "#new-weather-options",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Entity/Point/weather.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Point/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -2951,16 +2951,3 @@ export const searchIndex = [
     "extraFields": []
   }
 ]
-
-if (import.meta.webpackHot) {
-  import.meta.webpackHot.accept()
-  if (__VUE_HMR_RUNTIME__.updateSearchIndex) {
-    __VUE_HMR_RUNTIME__.updateSearchIndex(searchIndex)
-  }
-}
-
-if (import.meta.hot) {
-  import.meta.hot.accept(({ searchIndex }) => {
-    __VUE_HMR_RUNTIME__.updateSearchIndex(searchIndex)
-  })
-}

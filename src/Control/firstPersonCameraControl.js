@@ -1,7 +1,7 @@
 /*
  * @Author: hongxu.lin
  * @Date: 2020-07-06 15:11:50
- * @LastEditTime: 2023-02-02 20:01:02
+ * @LastEditTime: 2023-02-03 14:53:54
  */
 
 import { Vector3, Euler, Raycaster } from 'three';
@@ -28,7 +28,7 @@ class FirstPersonCameraControl {
     // internal params for move forward/right
     this.rayCastObjects = colliders;
     this.rayOriginOffset = new Vector3(0, -1, 0);
-
+    const position = this.camera.position.clone();
     // 引入基于八叉树的碰撞检测控制器
     this.controls = new CollisionController(
       this.camera,
@@ -39,7 +39,7 @@ class FirstPersonCameraControl {
         radius: distance || 0.35
       },
       this.rayCastObjects,
-      this.camera.position,
+      position,
       lookSpeed,
       moveSpeed
     );
@@ -105,7 +105,7 @@ class FirstPersonCameraControl {
       ''.concat('firstPersonControl', 'Update_').concat(123123),
       this.update.bind(this)
     );
-    this.cameraControl.enabled = false;
+    this.cameraControl.controls.enabled = false;
   }
 
   removeEvents() {
@@ -114,7 +114,7 @@ class FirstPersonCameraControl {
     // document.body.removeEventListener('keydown', this.bindonKeyDown);
     // document.body.removeEventListener('keyup', this.bindonKeyUp);
     this.animationManager.unload(''.concat('firstPersonControl', 'Update_').concat(123123));
-    this.cameraControl.enabled = true;
+    this.cameraControl.controls.enabled = true;
   }
 
   onMouseDown(event) {

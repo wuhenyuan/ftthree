@@ -160,18 +160,6 @@ title: firstPersonCameraControl
       viewer.camera.near = 0.001;
       viewer.camera.far = 100;
       viewer.camera.updateProjectionMatrix(); // 刷新相机状态
-      // viewer.ambientLight.intensity = 0.4;
-
-      // const ground = ['ck011', 'ck012', 'ck037', 'ck082', 'ck255', 'ck002'];
-      // 模型再次设置
-
-      const firstperson = new ftthree.FirstPersonCameraControl({
-        viewer,
-        colliders: null,
-        personHeight: 1.6,
-        moveSpeed: 0.02
-      });
-      firstperson.enabled = false;
 
       const glbLayer = new ftthree.GlbLayer(viewer.renderer);
       glbLayer.addGltfModel(

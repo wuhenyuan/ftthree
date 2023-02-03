@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2023-01-31 17:38:09
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-02-02 14:28:18
+ * @LastEditTime: 2023-02-02 20:40:04
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\firstControl.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -53,18 +53,8 @@
     viewer.camera.near = 0.001;
     viewer.camera.far = 100;
     viewer.camera.updateProjectionMatrix(); // 刷新相机状态
-    // viewer.ambientLight.intensity = 0.4;
 
-    // const ground = ['ck011', 'ck012', 'ck037', 'ck082', 'ck255', 'ck002'];
-    // 模型再次设置
 
-    const firstperson = new ftthree.FirstPersonCameraControl({
-      viewer,
-      colliders: null,
-      personHeight: 1.6,
-      moveSpeed: 0.02
-    });
-    firstperson.enabled = false;
 
     const glbLayer = new ftthree.GlbLayer(viewer.renderer);
     glbLayer.addGltfModel(
