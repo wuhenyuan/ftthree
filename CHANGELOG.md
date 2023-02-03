@@ -161,6 +161,7 @@
 - **components:** 添加要素图层方法增加回调方法 ([74d9e89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74d9e89))
 - **components:** 完善清除模型数组的逻辑 ([3c0bc6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c0bc6e))
 - **components:** 完善移除模型组时释放内存 ([caab3fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caab3fb))
+- **components:** 新增第一人称碰撞是否开启八叉树检测参数 ([57d39b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57d39b2))
 - **components:** 新增聚光灯灯光衰减参数 ([48dae8e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48dae8e))
 - **components:** 新增模型动画 ([627c6ce](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/627c6ce))
 - **components:** 新增模型动画参数 ([cf232d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf232d6))

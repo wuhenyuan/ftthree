@@ -165,7 +165,6 @@ title: firstPersonCameraControl
           const firstperson = new ftthree.FirstPersonCameraControl({
             viewer,
             isOctree: true,
-            isOctree: true,
             colliders: [model],
             personHeight: 1.6,
             moveSpeed: 0.5,

@@ -19,7 +19,7 @@ class FirstPersonCameraControl {
    * @param {number} opts.distance -  前后碰撞的距离
    * @param {number} opts.personHeight - 人的高度
    */
-  constructor({ viewer, colliders, moveSpeed, lookSpeed, distance, personHeight }) {
+  constructor({ viewer, isOctree, colliders, moveSpeed, lookSpeed, distance, personHeight }) {
     this.camera = viewer.camera;
     this.domElement = viewer.renderer.domElement;
     this.animationManager = viewer.animationManager;
@@ -31,7 +31,7 @@ class FirstPersonCameraControl {
     this.rayOriginOffset = new Vector3(0, -1, 0);
     const position = this.camera.position.clone();
 
-    this.isOctree = false;
+    this.isOctree = isOctree || false;
     if (this.isOctree) {
       // 引入基于八叉树的碰撞检测控制器
       this.controls = new CollisionController(
