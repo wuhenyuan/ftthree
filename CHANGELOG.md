@@ -1,4 +1,4 @@
-## 0.3.4 (2023-02-02)
+## 0.3.4 (2023-02-03)
 
 ### ✨ Features | 新功能
 
@@ -171,6 +171,7 @@
 - **components:** 修复背景类的 bug ([80a2609](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80a2609))
 - **components:** 修复场景配置每次遍历材质修改 d 的 Bug，修复实例化树加载的性能问题 ([53f7e4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/53f7e4e))
 - **components:** 修复场景切换天空盒纹理的 bug ([891dca5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/891dca5))
+- **components:** 修复第一人称落地的镜头歪问题 ([42c8adc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/42c8adc))
 - **components:** 修复第一人称碰撞失效的 bug ([60bf95a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/60bf95a))
 - **components:** 修复反射出现的断线问题 ([a7fb1e0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a7fb1e0))
 - **components:** 修复后处理统一设置参数不起效问题 ([eff231d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eff231d))

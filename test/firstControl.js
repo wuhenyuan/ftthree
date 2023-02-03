@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-02-02 21:10:53
+ * @LastEditTime: 2023-02-03 16:43:41
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -39,7 +39,7 @@ for (let i = 0; i < list.length; i++) {
     null,
     model => {
       viewer.scene.add(model);
-      
+
       if (list[i] === 'CJ' || list[i] === 'shinei') {
         list1.push(model);
       }
@@ -62,7 +62,8 @@ setTimeout(() => {
     colliders: list1,
     personHeight: 2,
     moveSpeed: 0.5,
-    lookSpeed: 0.5
+    lookSpeed: 0.5,
+    isOctree: false
   });
   firstperson.enabled = true;
 }, 10000);

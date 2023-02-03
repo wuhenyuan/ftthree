@@ -170,10 +170,10 @@ class CollisionController {
   }
 
   removeEventListener() {
-    document.body.removeEventListener('keydown', this.bindonKeyDown);
-    document.body.removeEventListener('keyup', this.bindonKeyUp);
-    this.domElement.removeEventListener('mousedown', this.bindmousedown);
-    this.domElement.removeEventListener('mouseup', this.bindmouseup);
+    document.body.removeEventListener('keydown', this.bindonKeyDown, false);
+    document.body.removeEventListener('keyup', this.bindonKeyUp, false);
+    this.domElement.removeEventListener('mousedown', this.bindmousedown, false);
+    this.domElement.removeEventListener('mouseup', this.bindmouseup, false);
   }
 
   /**

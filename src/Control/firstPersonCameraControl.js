@@ -1,7 +1,7 @@
 /*
  * @Author: hongxu.lin
  * @Date: 2020-07-06 15:11:50
- * @LastEditTime: 2023-02-03 14:53:54
+ * @LastEditTime: 2023-02-03 16:40:24
  */
 
 import { Vector3, Euler, Raycaster } from 'three';
@@ -12,6 +12,7 @@ class FirstPersonCameraControl {
    * @description 第一人称控制（带碰撞检测）
    * @param {object} opts - 参数
    * @param {Viewer}opts.viewer - 场景类
+   * @param {Array} opts.isOctree - 是否开启八叉树碰撞，默认射线检测(大场景亦可)。八叉树（碰撞较为流畅，超过4万面场景建立八叉树会有卡顿崩溃问题，目前适用于小场景）
    * @param {Array} opts.colliders - 碰撞对象
    * @param {number} opts.moveSpeed - 移动速度
    * @param {number} opts.lookSpeed - 转向速度
@@ -29,21 +30,25 @@ class FirstPersonCameraControl {
     this.rayCastObjects = colliders;
     this.rayOriginOffset = new Vector3(0, -1, 0);
     const position = this.camera.position.clone();
-    // 引入基于八叉树的碰撞检测控制器
-    this.controls = new CollisionController(
-      this.camera,
-      this.domElement,
-      {
-        start: new Vector3(0, 0.35, 0),
-        end: new Vector3(0, personHeight - 0.6 || 1, 0),
-        radius: distance || 0.35
-      },
-      this.rayCastObjects,
-      position,
-      lookSpeed,
-      moveSpeed
-    );
-    this.controls.update();
+
+    this.isOctree = false;
+    if (this.isOctree) {
+      // 引入基于八叉树的碰撞检测控制器
+      this.controls = new CollisionController(
+        this.camera,
+        this.domElement,
+        {
+          start: new Vector3(0, 0.35, 0),
+          end: new Vector3(0, personHeight - 0.6 || 1, 0),
+          radius: distance || 0.35
+        },
+        this.rayCastObjects,
+        position,
+        lookSpeed,
+        moveSpeed
+      );
+      this.controls.update();
+    }
 
     this.camerLocalDirection = new Vector3();
     this.tmpVector = new Vector3();
@@ -61,12 +66,17 @@ class FirstPersonCameraControl {
     this.lookflag = 1;
     this.playerHeight = personHeight || 1.4;
     this.g = 9.8;
+
+    this.moveSpeed = moveSpeed || 0.01;
+    this.lookSpeed = lookSpeed || 0.008;
     // event bindings
-    // this.bindmousedown = this.onMouseDown.bind(this);
-    // this.bindmouseup = this.onMouseUp.bind(this);
-    // this.bindmousemove = this.onMouseMove.bind(this);
-    // this.bindonKeyDown = this.onKeyDown.bind(this);
-    // this.bindonKeyUp = this.onKeyUp.bind(this);
+    if (!this.isOctree) {
+      this.bindmousedown = this.onMouseDown.bind(this);
+      this.bindmouseup = this.onMouseUp.bind(this);
+      this.bindmousemove = this.onMouseMove.bind(this);
+      this.bindonKeyDown = this.onKeyDown.bind(this);
+      this.bindonKeyUp = this.onKeyUp.bind(this);
+    }
   }
 
   /**
@@ -85,7 +95,7 @@ class FirstPersonCameraControl {
       // this.euler.setFromQuaternion(this.camera.quaternion);
       if (isEnabled) this.addEvents();
       else this.removeEvents();
-      this.controls.enabled = isEnabled;
+      if (this.isOctree) this.controls.enabled = isEnabled;
     }
   }
 
@@ -97,10 +107,12 @@ class FirstPersonCameraControl {
   }
 
   addEvents() {
-    // this.domElement.addEventListener('mousedown', this.bindmousedown, false);
-    // this.domElement.addEventListener('mouseup', this.bindmouseup, false);
-    // document.body.addEventListener('keydown', this.bindonKeyDown, true);
-    // document.body.addEventListener('keyup', this.bindonKeyUp, true);
+    if (!this.isOctree) {
+      this.domElement.addEventListener('mousedown', this.bindmousedown, false);
+      this.domElement.addEventListener('mouseup', this.bindmouseup, false);
+      document.body.addEventListener('keydown', this.bindonKeyDown, false);
+      document.body.addEventListener('keyup', this.bindonKeyUp, false);
+    }
     this.animationManager.regist(
       ''.concat('firstPersonControl', 'Update_').concat(123123),
       this.update.bind(this)
@@ -109,10 +121,12 @@ class FirstPersonCameraControl {
   }
 
   removeEvents() {
-    // this.domElement.removeEventListener('mousedown', this.bindmousedown);
-    // this.domElement.removeEventListener('mouseup', this.bindmouseup);
-    // document.body.removeEventListener('keydown', this.bindonKeyDown);
-    // document.body.removeEventListener('keyup', this.bindonKeyUp);
+    if (!this.isOctree) {
+      this.domElement.removeEventListener('mousedown', this.bindmousedown, false);
+      this.domElement.removeEventListener('mouseup', this.bindmouseup, false);
+      document.body.removeEventListener('keydown', this.bindonKeyDown, false);
+      document.body.removeEventListener('keyup', this.bindonKeyUp, false);
+    }
     this.animationManager.unload(''.concat('firstPersonControl', 'Update_').concat(123123));
     this.cameraControl.controls.enabled = true;
   }
@@ -226,10 +240,12 @@ class FirstPersonCameraControl {
    */
   update() {
     // gravity test
-    // this.gravityTest();
-    // collision test
-    // this.collisionTest();
-    this.controls.update();
+    if (!this.isOctree) {
+      this.gravityTest();
+      this.collisionTest();
+    } else {
+      this.controls.update();
+    }
   }
 
   gravityTest() {
