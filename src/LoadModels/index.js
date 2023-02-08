@@ -81,6 +81,11 @@ class LoadModels {
       }
     }
     this.setDeptAndShadow(model.userData.config, model, cubeTexture);
+    // model.traverse(child => {
+    //   if (child.isMesh) {
+    //     this.setDeptAndShadow(model.userData.config, child, cubeTexture);
+    //   }
+    // });
   }
 
   // 设置阴影，不受isChange参数的影响
@@ -98,38 +103,39 @@ class LoadModels {
       isChange = false
     } = config;
     const currMesh = mesh;
-    if (currMesh.isMesh) {
-      if (isChange) {
-        const cloneMesh = currMesh.clone();
-        currMesh.material.format = RGBAFormat;
-        currMesh.material.encoding = sRGBEncoding;
-        currMesh.userData.config = config;
-        currMesh.userData.oldPos = currMesh.position.clone(); //  模型动画（例如楼层拆分等）
-        currMesh.material.opacity = opacity || 1.0;
-        currMesh.material.transparent = transparent || cloneMesh.material.transparent;
-        currMesh.renderOrder = renderOrder || cloneMesh.renderOrder;
-        currMesh.material.depthWrite = depthWrite || cloneMesh.material.depthWrite;
-        currMesh.material.depthTest = depthTestState || cloneMesh.material.depthTest;
-        if (transparent) currMesh.material.alphaTest = alphaTest || cloneMesh.material.alphaTest;
-        currMesh.material.needsUpdate = true;
-        if (cubeTexture) {
-          const texture = cubeTexture;
-          // eslint-disable-next-line no-param-reassign
-          texture.magFilter = LinearFilter;
-          // eslint-disable-next-line no-param-reassign
-          texture.minFilter = LinearFilter;
-          texture.encoding = sRGBEncoding;
-          currMesh.material.envMapIntensity = envMapIntensity;
-          currMesh.material.envMap = texture;
-        }
+    // if (currMesh.isMesh) {
+    if (isChange) {
+      const cloneMesh = currMesh.clone();
+      currMesh.material.format = RGBAFormat;
+      currMesh.material.encoding = sRGBEncoding;
+      currMesh.userData.config = config;
+      currMesh.userData.oldPos = currMesh.position.clone(); //  模型动画（例如楼层拆分等）
+      currMesh.material.opacity = opacity || 1.0;
+      currMesh.material.transparent = transparent || cloneMesh.material.transparent;
+      currMesh.renderOrder = renderOrder || cloneMesh.renderOrder;
+      currMesh.material.depthWrite = depthWrite || cloneMesh.material.depthWrite;
+      currMesh.material.depthTest = depthTestState || cloneMesh.material.depthTest;
+      if (transparent) currMesh.material.alphaTest = alphaTest || cloneMesh.material.alphaTest;
+      currMesh.material.needsUpdate = true;
+      if (cubeTexture) {
+        const texture = cubeTexture;
+        // eslint-disable-next-line no-param-reassign
+        texture.magFilter = LinearFilter;
+        // eslint-disable-next-line no-param-reassign
+        texture.minFilter = LinearFilter;
+        texture.encoding = sRGBEncoding;
+        currMesh.material.envMap = texture;
       }
-      currMesh.castShadow = castShadow;
-      currMesh.receiveShadow = receiveShadow;
-    } else {
-      currMesh.children.map(item => {
-        return this.setDeptAndShadow(config, item, cubeTexture);
-      });
+      currMesh.material.envMapIntensity = envMapIntensity || 1;
     }
+    currMesh.castShadow = castShadow;
+    currMesh.receiveShadow = receiveShadow;
+    // }
+    // else {
+    //   currMesh.children.map(item => {
+    //     return this.setDeptAndShadow(config, item, cubeTexture);
+    //   });
+    // }
   }
 
   uvMapAnimation(model) {
