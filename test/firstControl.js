@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-02-03 17:03:31
+ * @LastEditTime: 2023-02-08 15:05:50
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -61,9 +61,10 @@ setTimeout(() => {
     viewer,
     colliders: list1,
     personHeight: 2,
-    moveSpeed: 0.5,
-    lookSpeed: 0.5,
-    isOctree: true
+    moveSpeed: 0.05,
+    lookSpeed: 0.008,
+    isOctree: false,
+    speedUp: 10
   });
   firstperson.enabled = true;
-}, 10000);
+}, 5000);

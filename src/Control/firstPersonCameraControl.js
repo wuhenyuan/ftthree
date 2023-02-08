@@ -1,7 +1,7 @@
 /*
  * @Author: hongxu.lin
  * @Date: 2020-07-06 15:11:50
- * @LastEditTime: 2023-02-03 16:40:24
+ * @LastEditTime: 2023-02-08 15:09:39
  */
 
 import { Vector3, Euler, Raycaster } from 'three';
@@ -15,11 +15,21 @@ class FirstPersonCameraControl {
    * @param {Array} opts.isOctree - 是否开启八叉树碰撞，默认射线检测(大场景亦可)。八叉树（碰撞较为流畅，超过4万面场景建立八叉树会有卡顿崩溃问题，目前适用于小场景）
    * @param {Array} opts.colliders - 碰撞对象
    * @param {number} opts.moveSpeed - 移动速度
+   * @param {number} opts.speedUp - 加速度（同时按shift后的速度倍数）
    * @param {number} opts.lookSpeed - 转向速度
    * @param {number} opts.distance -  前后碰撞的距离
    * @param {number} opts.personHeight - 人的高度
    */
-  constructor({ viewer, isOctree, colliders, moveSpeed, lookSpeed, distance, personHeight }) {
+  constructor({
+    viewer,
+    isOctree,
+    colliders,
+    moveSpeed,
+    speedUp,
+    lookSpeed,
+    distance,
+    personHeight
+  }) {
     this.camera = viewer.camera;
     this.domElement = viewer.renderer.domElement;
     this.animationManager = viewer.animationManager;
@@ -69,6 +79,9 @@ class FirstPersonCameraControl {
 
     this.moveSpeed = moveSpeed || 0.01;
     this.lookSpeed = lookSpeed || 0.008;
+
+    this.speed = this.moveSpeed;
+    this.speedUp = speedUp || 1.5;
     // event bindings
     if (!this.isOctree) {
       this.bindmousedown = this.onMouseDown.bind(this);
@@ -155,6 +168,10 @@ class FirstPersonCameraControl {
   }
 
   onKeyDown(event) {
+    /* 判断是否按下shift键 */
+    if (event.shiftKey) {
+      this.speed = this.moveSpeed * this.speedUp;
+    }
     switch (event.keyCode) {
       case 38: // up
         this.rotateY(-1);
@@ -162,27 +179,23 @@ class FirstPersonCameraControl {
       case 87: // w
         this.camerLocalDirection.z = 1;
         break;
-
       case 37: // left
         this.rotateX(-1);
         break;
       case 65: // a
         this.camerLocalDirection.x = -1;
         break;
-
       case 40: // down
         this.rotateY(1);
         break;
       case 83: // s
         this.camerLocalDirection.z = -1;
         break;
-
       case 39: // right
         this.rotateX(1);
         break;
       case 68: // d
         this.camerLocalDirection.x = 1;
-
         break;
       default:
         break;
@@ -190,6 +203,7 @@ class FirstPersonCameraControl {
   }
 
   onKeyUp(event) {
+    this.speed = this.moveSpeed;
     switch (event.keyCode) {
       case 38: // up
       case 87: // w
@@ -296,7 +310,7 @@ class FirstPersonCameraControl {
       }
     }
 
-    this.camera.position.addScaledVector(this.tmpVector, this.moveSpeed);
+    this.camera.position.addScaledVector(this.tmpVector, this.speed);
   }
 
   collisionTestZ() {
@@ -310,7 +324,7 @@ class FirstPersonCameraControl {
       }
     }
 
-    this.camera.position.addScaledVector(this.tmpVector, this.moveSpeed);
+    this.camera.position.addScaledVector(this.tmpVector, this.speed);
   }
 
   hitTest() {

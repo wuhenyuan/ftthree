@@ -32,6 +32,7 @@ title: firstPersonCameraControl
 | opts.isOctree     | <code>Array</code>  | 是否开启八叉树碰撞，默认射线检测(大场景亦可)。八叉树（碰撞较为流畅，超过 4 万面场景建立八叉树会有卡顿崩溃问题，目前适用于小场景） |
 | opts.colliders    | <code>Array</code>  | 碰撞对象                                                                                                                          |
 | opts.moveSpeed    | <code>number</code> | 移动速度                                                                                                                          |
+| opts.speedUp      | <code>number</code> | 加速度（同时按 shift 后的速度倍数）                                                                                               |
 | opts.lookSpeed    | <code>number</code> | 转向速度                                                                                                                          |
 | opts.distance     | <code>number</code> | 前后碰撞的距离                                                                                                                    |
 | opts.personHeight | <code>number</code> | 人的高度                                                                                                                          |
@@ -113,7 +114,7 @@ title: firstPersonCameraControl
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>使用配置初始化场景</title>
+    <title>第一人称相机控制</title>
     <style>
       * {
         margin: 0;
