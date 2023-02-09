@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: oyzy
- * @LastEditTime: 2023-02-01 11:06:41
+ * @LastEditTime: 2023-02-07 15:57:23
  */
 import {
   Group,
@@ -173,8 +173,9 @@ class LoadModels {
   modelAnimation(model, animations) {
     const temp = model;
     temp.animations = animations;
-    const { config } = temp.userData;
-    if (!(config.animation && config.animation.isOpen)) return;
+    const { animation } = temp.userData.config;
+    const { isOpen, startTime } = animation;
+    if (!(animation && isOpen)) return;
     if (animations.length <= 0) return;
     temp.startAnimation = () => this.toggleAnimation(true, temp);
     temp.stopAnimation = () => this.toggleAnimation(false, temp);
@@ -183,6 +184,7 @@ class LoadModels {
     const actions = [];
     animations.forEach(aniam => {
       const action = mixer.clipAction(aniam);
+      action.startAt(startTime || 0);
       action.play();
       actions.push(action);
     });
