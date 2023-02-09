@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: oyzy
- * @LastEditTime: 2023-02-07 15:57:23
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-02-09 10:33:26
  */
 import {
   Group,
@@ -80,12 +80,12 @@ class LoadModels {
         bloom(this.scene, model.name);
       }
     }
-    this.setDeptAndShadow(model.userData.config, model, cubeTexture);
-    // model.traverse(child => {
-    //   if (child.isMesh) {
-    //     this.setDeptAndShadow(model.userData.config, child, cubeTexture);
-    //   }
-    // });
+    // this.setDeptAndShadow(model.userData.config, model, cubeTexture);
+    model.traverse(child => {
+      if (child.isMesh) {
+        this.setDeptAndShadow(model.userData.config, child, cubeTexture);
+      }
+    });
   }
 
   // 设置阴影，不受isChange参数的影响
