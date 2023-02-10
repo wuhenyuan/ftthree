@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-05 11:56:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-15 12:28:17
+ * @LastEditTime: 2023-02-09 19:23:54
  * @FilePath: \ftthree\src\Postprocessing\perspectiveMode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -28,7 +28,7 @@ class PerspectiveMode {
   /**
    * @description 渐变隐藏显现模型
    * @param {Array} meshs - 模型数组
-   * @param {*} hidemesh - 隐藏的模型
+   * @param {Array} hidemesh - 隐藏的模型
    * @param {Obect} material - 材质哈希表
    * @param {Function} callback - 回调函数
    * @param {*} scaleMesh - 比例模型
@@ -38,16 +38,21 @@ class PerspectiveMode {
    */
   switchMaterial(meshs, hidemesh, material, callback, scaleMesh = null, display, time1, time2) {
     const updateScale = obj => {
-      meshs.forEach(model => {
-        const curmodel = model;
+      const lens = meshs.length;
+      for (let i = 0; i < lens; i += 1) {
+        const curmodel = meshs[i];
         curmodel.scale.set(curmodel.scale.x, obj.x * curmodel.scale.x, curmodel.scale.x);
-      });
+      }
+      // meshs.forEach(model => {
+      //   const curmodel = model;
+      //   curmodel.scale.set(curmodel.scale.x, obj.x * curmodel.scale.x, curmodel.scale.x);
+      // });
       if (scaleMesh && !display) {
         scaleMesh.scale.set(scaleMesh.scale.x, obj.x * scaleMesh.scale.x, scaleMesh.scale.x);
       }
     };
     if (this.option === null) {
-      this.renderer.localClippingEnabled = true;
+      // this.renderer.localClippingEnabled = true;
       this.option = {
         meshs,
         hidemesh,
@@ -63,12 +68,10 @@ class PerspectiveMode {
         const meshmaterial = material[mesh.name] ? material[mesh.name] : curmaterial;
         that.savedMaterial[mesh.uuid] = mesh.material.clone();
         curMesh.material = meshmaterial;
-        curMesh.material.needsUpdate = true;
-        // curMesh.renderOrder = 20;
       } else {
         curMesh.material = this.savedMaterial[mesh.uuid];
-        curMesh.material.needsUpdate = true;
       }
+      curMesh.material.needsUpdate = true;
     };
 
     this.viewer.createTween({
@@ -83,27 +86,15 @@ class PerspectiveMode {
           const curmodel = model;
           curmodel.visible = true;
           const curmaterial = material[model.name] ? material[model.name] : material.default;
-
-          if (model instanceof Group) {
-            if (hidemesh.indexOf(model.name) !== -1) {
-              // curmodel.renderOrder = 20;
-              curmodel.visible = !!display;
-            }
-            model.traverse(mesh => {
-              if (mesh.isMesh) {
-                const curMesh = mesh;
-                changeMaterial(curMesh, curmaterial, display);
-                if (hidemesh.indexOf(curMesh.name) !== -1) {
-                  curMesh.visible = !!display;
-                }
+          model.traverse(child => {
+            if (child.isMesh) {
+              const curMesh = child;
+              changeMaterial(curMesh, curmaterial, display);
+              if (hidemesh.indexOf(curMesh.name) !== -1) {
+                curMesh.visible = !!display;
               }
-            });
-          } else if (model.isMesh) {
-            changeMaterial(model, curmaterial, display);
-            if (hidemesh.indexOf(model.name) !== -1) {
-              curmodel.visible = !!display;
             }
-          }
+          });
         });
       }
     });

@@ -1,4 +1,4 @@
-## 0.3.4 (2023-02-08)
+## 0.3.4 (2023-02-09)
 
 ### ✨ Features | 新功能
 
@@ -15,6 +15,7 @@
 - **components:** 1、完善 marker 功能 ([873c26e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/873c26e))
 - **components:** 1、新增 label 目录 2、新增 marker 图标功能 3、新增点击事件注册 ([4094650](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4094650))
 - **components:** 1、修改加载模型时的动画处理类 2、修改 css3d 类 ([8105362](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8105362))
+- **components:** 1、增加模型动画参数 startTime，用于动画延迟启动 ([981d24b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/981d24b))
 - **components:** 补充提交 vuepress 的文档 ([aa43535](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aa43535))
 - **components:** 补充 vuepress 的提交 ([9a9cf55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9a9cf55))
 - **components:** 补充 vuepress 相关文件的提交 ([b95db4c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b95db4c))
@@ -121,6 +122,7 @@
 - 完善墙体效果，以及新增示例 ([ea063b8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ea063b8))
 - **components): feat(components): feat(components:** 新增模型加载测试页面 ([92b67ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92b67ab))
 - **components): fix(components:** 添加要素图层方法增加回调方法 ([67b405a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67b405a))
+- **components): fix(components:** 修复环境光强度不起效设置 bug ([7cefc20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7cefc20))
 - **components): fix(components:** 修复 hdr 切换 bug ([4c6a86c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c6a86c))
 - **components:** 1、修复动画配置不生效问题 ([08b1824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08b1824))
 - **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
