@@ -36,8 +36,7 @@ title: perspectiveMode
 | Param     | Type                  | Default       | Description                                  |
 | --------- | --------------------- | ------------- | -------------------------------------------- |
 | meshs     | <code>Array</code>    |               | 模型数组                                     |
-| hidemesh  | <code>\*</code>       |               | 隐藏的模型                                   |
-| material  | <code>Obect</code>    |               | 材质哈希表                                   |
+| material  | <code>Obect</code>    |               | 透视材质                                     |
 | callback  | <code>function</code> |               | 回调函数                                     |
 | scaleMesh | <code>\*</code>       | <code></code> | 比例模型                                     |
 | display   | <code>boolean</code>  |               | 显示（恢复原有材质）还是隐藏（进入透视模式） |
@@ -140,13 +139,6 @@ title: perspectiveMode
         depthWrite: false,
         side: ftthree.DoubleSide
       });
-      const plmaterial = new ftthree.MeshLambertMaterial({
-        opacity: 0.1,
-        transparent: true,
-        color: 0x024fa4,
-        depthWrite: false,
-        side: ftthree.DoubleSide
-      });
 
       const gui = new dat.GUI();
       const params = {
@@ -155,11 +147,7 @@ title: perspectiveMode
       gui.add(params, '实景模式').onChange(value => {
         perspectiveMode.switchMaterial(
           list,
-          [],
-          {
-            default: material,
-            peilou: plmaterial
-          },
+          material,
           () => {
             console.log('切换成功');
           },

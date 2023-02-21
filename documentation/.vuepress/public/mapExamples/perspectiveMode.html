@@ -77,13 +77,7 @@
       depthWrite: false,
       side: ftthree.DoubleSide
     });
-    const plmaterial = new ftthree.MeshLambertMaterial({
-      opacity: 0.1,
-      transparent: true,
-      color: 0x024fa4,
-      depthWrite: false,
-      side: ftthree.DoubleSide
-    });
+
 
     const gui = new dat.GUI();
     const params = {
@@ -91,11 +85,7 @@
     };
     gui.add(params, '实景模式').onChange(value => {
       perspectiveMode.switchMaterial(
-        list,
-        [], {
-          default: material,
-          peilou: plmaterial
-        },
+        list, material,
         () => {
           console.log('切换成功');
         },

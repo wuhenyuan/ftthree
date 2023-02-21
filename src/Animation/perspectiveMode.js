@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-05 11:56:20
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-02-09 19:23:54
+ * @LastEditTime: 2023-02-15 17:21:21
  * @FilePath: \ftthree\src\Postprocessing\perspectiveMode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -28,25 +28,20 @@ class PerspectiveMode {
   /**
    * @description 渐变隐藏显现模型
    * @param {Array} meshs - 模型数组
-   * @param {Array} hidemesh - 隐藏的模型
-   * @param {Obect} material - 材质哈希表
+   * @param {Obect} material - 透视材质
    * @param {Function} callback - 回调函数
    * @param {*} scaleMesh - 比例模型
    * @param {boolean} display - 显示（恢复原有材质）还是隐藏（进入透视模式）
    * @param {number} time1 - 动画压平的时间
    * @param {number} time2 - 模型抬升的时间
    */
-  switchMaterial(meshs, hidemesh, material, callback, scaleMesh = null, display, time1, time2) {
+  switchMaterial(meshs, material, callback, scaleMesh = null, display, time1, time2) {
     const updateScale = obj => {
       const lens = meshs.length;
       for (let i = 0; i < lens; i += 1) {
         const curmodel = meshs[i];
         curmodel.scale.set(curmodel.scale.x, obj.x * curmodel.scale.x, curmodel.scale.x);
       }
-      // meshs.forEach(model => {
-      //   const curmodel = model;
-      //   curmodel.scale.set(curmodel.scale.x, obj.x * curmodel.scale.x, curmodel.scale.x);
-      // });
       if (scaleMesh && !display) {
         scaleMesh.scale.set(scaleMesh.scale.x, obj.x * scaleMesh.scale.x, scaleMesh.scale.x);
       }
@@ -55,23 +50,39 @@ class PerspectiveMode {
       // this.renderer.localClippingEnabled = true;
       this.option = {
         meshs,
-        hidemesh,
         material
       };
     }
 
     const that = this;
 
-    const changeMaterial = (mesh, curmaterial, show) => {
-      const curMesh = mesh;
-      if (!show) {
-        const meshmaterial = material[mesh.name] ? material[mesh.name] : curmaterial;
-        that.savedMaterial[mesh.uuid] = mesh.material.clone();
-        curMesh.material = meshmaterial;
-      } else {
-        curMesh.material = this.savedMaterial[mesh.uuid];
+    const changeGroups = list => {
+      const lens = list.length;
+      for (let i = 0; i < lens; i += 1) {
+        const model = list[i];
+        // model.visible = true;
+        // const curmaterial = material[model.name] ? material[model.name] : material.default;
+        model.traverse(child => {
+          if (child.isMesh) {
+            const curMesh = child;
+            if (!display) {
+              // const meshmaterial = material[mesh.name] ? material[mesh.name] : curmaterial;
+              that.savedMaterial[curMesh.uuid] = curMesh.material.clone();
+              curMesh.material = material;
+            } else {
+              curMesh.material = this.savedMaterial[curMesh.uuid];
+            }
+            curMesh.material.needsUpdate = true;
+          }
+        });
       }
-      curMesh.material.needsUpdate = true;
+    };
+
+    const scaleResize = (callback1, display1) => {
+      if (callback1 && typeof callback1 === 'function') {
+        callback();
+        if (!display1) this.option = null; // 如果恢复则置空参数
+      }
     };
 
     this.viewer.createTween({
@@ -82,20 +93,7 @@ class PerspectiveMode {
       },
       duration: time1,
       done() {
-        meshs.forEach(model => {
-          const curmodel = model;
-          curmodel.visible = true;
-          const curmaterial = material[model.name] ? material[model.name] : material.default;
-          model.traverse(child => {
-            if (child.isMesh) {
-              const curMesh = child;
-              changeMaterial(curMesh, curmaterial, display);
-              if (hidemesh.indexOf(curMesh.name) !== -1) {
-                curMesh.visible = !!display;
-              }
-            }
-          });
-        });
+        changeGroups(meshs);
       }
     });
     this.viewer.createTween({
@@ -106,10 +104,7 @@ class PerspectiveMode {
       },
       duration: time2,
       done() {
-        if (callback && typeof callback === 'function') {
-          callback();
-          if (!display) this.option = null; // 如果恢复则置空参数
-        }
+        scaleResize(callback, display);
       }
     });
   }

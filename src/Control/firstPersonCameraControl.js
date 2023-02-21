@@ -1,9 +1,3 @@
-/*
- * @Author: hongxu.lin
- * @Date: 2020-07-06 15:11:50
- * @LastEditTime: 2023-02-08 15:09:39
- */
-
 import { Vector3, Euler, Raycaster } from 'three';
 import CollisionController from './collisionController';
 
@@ -76,6 +70,10 @@ class FirstPersonCameraControl {
     this.lookflag = 1;
     this.playerHeight = personHeight || 1.4;
     this.g = 9.8;
+
+    this.constrainVertical = false;
+    this.verticalMin = 0;
+    this.verticalMax = Math.PI;
 
     this.moveSpeed = moveSpeed || 0.01;
     this.lookSpeed = lookSpeed || 0.008;

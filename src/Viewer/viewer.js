@@ -250,8 +250,10 @@ class Viewer {
       this.animationManager.excute();
       TWEEN.update();
     };
-    const render = () => {
-      if (opts.attribution === true) {
+    this.render = () => {
+      if (opts.attribution !== true) {
+        sceneRender();
+      } else {
         logoViews.map((view, index) => {
           const [width, height, left, bottom] = getLogoPosition(view);
           this.renderer.setViewport(left, bottom, width, height);
@@ -263,10 +265,10 @@ class Viewer {
             this.renderer.render(this.logoScene, this.logoCamera);
           }
         });
-      } else sceneRender();
+      }
     };
     const animate = () => {
-      render();
+      this.render();
       this.animationId = window.requestAnimationFrame(animate);
     };
     animate();
@@ -401,19 +403,22 @@ class Viewer {
     // Update renderer
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    if (this.composer.unrealBloomPass && this.composer.unrealBloomPass.enabled)
-      this.composer.bloomComposer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
-    this.composer.composer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
-    if (this.composer.groundReflector) {
-      this.composer.groundReflector
-        .getRenderTarget()
-        .setSize(this.canvas.clientWidth, this.canvas.clientHeight);
-      this.composer.groundReflector.resolution.set(
-        this.canvas.clientWidth,
-        this.canvas.clientHeight
-      );
+    if (this.composer.composerEnabled) {
+      if (this.composer.unrealBloomPass && this.composer.unrealBloomPass.enabled)
+        this.composer.bloomComposer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+      this.composer.composer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+      if (this.composer.groundReflector) {
+        this.composer.groundReflector
+          .getRenderTarget()
+          .setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+        this.composer.groundReflector.resolution.set(
+          this.canvas.clientWidth,
+          this.canvas.clientHeight
+        );
+      }
     }
     this.css3dRenderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);
+    this.render();
   }
 
   readyToBloom() {
