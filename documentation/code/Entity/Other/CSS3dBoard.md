@@ -15,26 +15,25 @@ title: CSS3dBoard
 
 css3d 窗口渲染
 
-| Param                           | Type                  | Description                                                                                                                                                                                                         |
-| ------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| options                         | <code>object</code>   | 参数                                                                                                                                                                                                                |
-| options.name                    | <code>string</code>   | css3d 窗口名称                                                                                                                                                                                                      |
-| options.faceCamera              | <code>boolean</code>  | 是否永远面向相机                                                                                                                                                                                                    |
-| options.position                | <code>Array</code>    | 元素坐标                                                                                                                                                                                                            |
-| options.scale                   | <code>Array</code>    | css3d 比例大小                                                                                                                                                                                                      |
-| options.style                   | <code>string</code>   | 样式信息                                                                                                                                                                                                            |
-| options.style.className         | <code>string</code>   | 自定义的样式名                                                                                                                                                                                                      |
-| options.style.html              | <code>string</code>   | html 文本                                                                                                                                                                                                           |
-| options.style.height            | <code>number</code>   | 元素高度 // _ @param {ftthree.HorizontalOrigin} options.style.horizontalOrigin - 横向方向定位 CENTER,LEFT,RIGHT // _ @param {ftthree.VerticalOrigin} options.style.verticalOrigin - 垂直方向定位 CENTER,BOTTOM, TOP |
-| options.show                    | <code>boolean</code>  | 是否显示                                                                                                                                                                                                            |
-| options.renderOrder             | <code>number</code>   | 元素渲染层级                                                                                                                                                                                                        |
-| options.attr                    | <code>object</code>   | 属性信息，可以任意附加属性                                                                                                                                                                                          |
-| options.scaleByDistance         | <code>boolean</code>  | 是否根据层级缩放                                                                                                                                                                                                    |
-| options.zoomOptions             | <code>object</code>   | 缩放参数                                                                                                                                                                                                            |
-| options.zoomOptions.ascale      | <code>number</code>   | 缩放比例                                                                                                                                                                                                            |
-| options.zoomOptions.visibleZoom | <code>number</code>   | 可见层级                                                                                                                                                                                                            |
-| options.pointerEvents           | <code>boolean</code>  | 父元素是否可以鼠标交互，为 false 可以穿透操作以及缩放地图但无法进行鼠标交互以及触发相关事件                                                                                                                         |
-| options.click                   | <code>function</code> | 元素点击事件                                                                                                                                                                                                        |
+| Param                           | Type                  | Description                                                                                 |
+| ------------------------------- | --------------------- | ------------------------------------------------------------------------------------------- |
+| options                         | <code>object</code>   | 参数                                                                                        |
+| options.name                    | <code>string</code>   | css3d 窗口名称                                                                              |
+| options.faceCamera              | <code>boolean</code>  | 是否永远面向相机                                                                            |
+| options.position                | <code>Array</code>    | 元素坐标                                                                                    |
+| options.scale                   | <code>Array</code>    | css3d 比例大小                                                                              |
+| options.style                   | <code>string</code>   | 样式信息                                                                                    |
+| options.style.className         | <code>string</code>   | 自定义的样式名                                                                              |
+| options.style.html              | <code>string</code>   | html 文本                                                                                   |
+| options.show                    | <code>boolean</code>  | 是否显示                                                                                    |
+| options.renderOrder             | <code>number</code>   | 元素渲染层级                                                                                |
+| options.attr                    | <code>object</code>   | 属性信息，可以任意附加属性                                                                  |
+| options.scaleByDistance         | <code>boolean</code>  | 是否根据层级缩放                                                                            |
+| options.zoomOptions             | <code>object</code>   | 缩放参数                                                                                    |
+| options.zoomOptions.ascale      | <code>number</code>   | 缩放比例                                                                                    |
+| options.zoomOptions.visibleZoom | <code>number</code>   | 可见层级                                                                                    |
+| options.pointerEvents           | <code>boolean</code>  | 父元素是否可以鼠标交互，为 false 可以穿透操作以及缩放地图但无法进行鼠标交互以及触发相关事件 |
+| options.click                   | <code>function</code> | 元素点击事件                                                                                |
 
 **运行示例**
 
@@ -51,14 +50,6 @@ css3d 窗口渲染
 ::: details 示例代码
 
 ```html
-<!--
- * @Author: wenrongz 2920356983@qq.com
- * @Date: 2022-05-06 10:55:43
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-14 16:03:45
- * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
--->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -170,17 +161,22 @@ css3d 窗口渲染
         const position = [Math.cos(radian * i + 1.5707) * r, 0, Math.sin(radian * i + 1.5707) * r];
         const css3d = new CSS3dBoard({
           name: 'roadlabelboard',
-          innerHTML: dom,
-          className: 'img',
+          faceCamera: false,
+          position: [0, 0, 0],
           scale: [1, 1, 1],
-          show: true,
-          pointerEvents: 'none',
+          style: {
+            className: 'img',
+            html: dom
+          },
           renderOrder: 20,
-          position,
-          height: 0,
-          width: 0,
-          click: () => {},
-          isZoom: false
+          attr: {}, // 属性信息，可以任意附加属性
+          show: true,
+          scaleByDistance: false,
+          zoomOptions: {
+            ascale: 0.66,
+            visibleZoom: 1
+          },
+          pointerEvents: false
         });
 
         viewer.addEntityLayer([css3d], 'css3d' + i);
@@ -197,8 +193,12 @@ css3d 窗口渲染
 
       r = 1000;
       viewer.createTween({
-        startObject: { value: 0 },
-        endObject: { value: 1 },
+        startObject: {
+          value: 0
+        },
+        endObject: {
+          value: 1
+        },
         update(obj) {
           const currentRadius = r * obj.value;
           viewer.entities.forEach(el => {
@@ -217,7 +217,11 @@ css3d 窗口渲染
           setTimeout(() => {
             viewer.createTween({
               startObject: viewer.cameraControl.controls.object.position,
-              endObject: { x: 14.2731, y: 321.34219, z: 3755.90822 },
+              endObject: {
+                x: 14.2731,
+                y: 321.34219,
+                z: 3755.90822
+              },
               update() {},
               done() {
                 viewer.cameraControl.controls.enabled = true;

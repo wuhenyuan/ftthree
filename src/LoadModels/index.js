@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-02-09 10:33:26
+ * @LastEditTime: 2023-02-24 12:27:40
  */
 import {
   Group,
@@ -173,10 +173,10 @@ class LoadModels {
   modelAnimation(model, animations) {
     const temp = model;
     temp.animations = animations;
+    if (animations.length <= 0) return;
     const { animation } = temp.userData.config;
     const { isOpen, startTime } = animation;
     if (!(animation && isOpen)) return;
-    if (animations.length <= 0) return;
     temp.startAnimation = () => this.toggleAnimation(true, temp);
     temp.stopAnimation = () => this.toggleAnimation(false, temp);
     temp.reStart = newSpeed => this.reStart(newSpeed, temp);

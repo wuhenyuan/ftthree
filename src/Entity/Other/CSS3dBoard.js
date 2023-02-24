@@ -24,8 +24,6 @@ class CSS3dBoard extends Entity {
    * @param {string} options.style - 样式信息
    * @param {string} options.style.className - 自定义的样式名
    * @param {string} options.style.html - html文本
-   * @param {ftthree.HorizontalOrigin}  options.style.horizontalOrigin - 横向方向定位 CENTER,LEFT,RIGHT
-   * @param {ftthree.VerticalOrigin}  options.style.verticalOrigin - 垂直方向定位 CENTER,BOTTOM, TOP
    * @param {boolean} options.show - 是否显示
    * @param {number} options.renderOrder - 元素渲染层级
    * @param {object} options.attr - 属性信息，可以任意附加属性
@@ -45,7 +43,7 @@ class CSS3dBoard extends Entity {
       scale: [1, 1, 1],
       style: {
         className: 'css3d',
-        html: ` `,
+        html: ` `
         // horizontalOrigin: HorizontalOrigin.CENTER, // 横向方向定位
         // verticalOrigin: VerticalOrigin.CENTER // 垂直方向定位
       },
@@ -57,7 +55,7 @@ class CSS3dBoard extends Entity {
         ascale: 0.66,
         visibleZoom: 1
       },
-      pointerEvents: false,
+      pointerEvents: false
     };
     const curOpt = { ...baseOpt, ...options };
     super('css3dObject', curOpt);

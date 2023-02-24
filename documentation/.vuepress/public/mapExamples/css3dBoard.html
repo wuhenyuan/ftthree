@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-14 16:03:45
+ * @LastEditTime: 2023-02-24 14:55:23
  * @FilePath: \ftthree\documentation\.vuepress\public\mapExamples\loadGlbModel.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -47,14 +47,14 @@
     }
 
     .img-container {
-        width: 650px;
-        height: 350px;
-        line-height: 350px;
-        text-align: center;
-        box-shadow: 0 0 100px rgba(220, 255, 220, 0.9) inset;
-        -webkit-box-reflect:below 3px -webkit-linear-gradient(top,rgba(0,0,0,0) 40%,rgba(0,0,0,0.5));
-        background-size: 100%;
-        transform: rotateY(0deg);
+      width: 650px;
+      height: 350px;
+      line-height: 350px;
+      text-align: center;
+      box-shadow: 0 0 100px rgba(220, 255, 220, 0.9) inset;
+      -webkit-box-reflect: below 3px -webkit-linear-gradient(top, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.5));
+      background-size: 100%;
+      transform: rotateY(0deg);
     }
 
   </style>
@@ -78,15 +78,15 @@
     );
     viewer.cameraControl.controls.enabled = false;
 
-    viewer.scene.add( new ftthree.AxesHelper(1000,1000,1000) );
+    viewer.scene.add(new ftthree.AxesHelper(1000, 1000, 1000));
 
-    let SkyUtils = ftthree.SkyUtils, CSS3dBoard = ftthree.CSS3dBoard;
+    let SkyUtils = ftthree.SkyUtils,
+      CSS3dBoard = ftthree.CSS3dBoard;
 
-    SkyUtils.createSphereSkyBox(5000,'../assets/images/earthSource/night6.jpg').then(sky => {
+    SkyUtils.createSphereSkyBox(5000, '../assets/images/earthSource/night6.jpg').then(sky => {
       viewer.scene.add(sky);
     })
-    const data = [
-      {
+    const data = [{
         url: '../assets/gif/5fPvfSPAlX4uPP2mxQ7BrDgiXaVe3Ds5.gif'
       },
       {
@@ -117,21 +117,27 @@
 
     let r = 1;
     const radian = ftthree.MathUtils.degToRad(40);
-    for (let i = 0; i < 9; i ++) {
+    for (let i = 0; i < 9; i++) {
       const dom = `<div style=" background-image: url(${data[i].url});" class="img-container"></div>`;
       const position = [Math.cos(radian * i + 1.5707) * r, 0, Math.sin(radian * i + 1.5707) * r];
       const css3d = new CSS3dBoard({
         name: 'roadlabelboard',
-        innerHTML: dom,
-        className: 'img',
+        faceCamera: false,
+        position: [0, 0, 0],
         scale: [1, 1, 1],
-        show: true,
-        pointerEvents: 'none',
+        style: {
+          className: 'img',
+          html: dom,
+        },
         renderOrder: 20,
-        position,
-        height: 0,
-        click: () => {},
-        isZoom: false,
+        attr: {}, // 属性信息，可以任意附加属性
+        show: true,
+        scaleByDistance: false,
+        zoomOptions: {
+          ascale: 0.66,
+          visibleZoom: 1
+        },
+        pointerEvents: false,
       });
 
       viewer.addEntityLayer([css3d], 'css3d' + i);
@@ -146,8 +152,12 @@
 
     r = 1000;
     viewer.createTween({
-      startObject: { value: 0 },
-      endObject: { value: 1 },
+      startObject: {
+        value: 0
+      },
+      endObject: {
+        value: 1
+      },
       update(obj) {
         const currentRadius = r * obj.value;
         viewer.entities.forEach(el => {
@@ -164,7 +174,11 @@
         setTimeout(() => {
           viewer.createTween({
             startObject: viewer.cameraControl.controls.object.position,
-            endObject: { x: 14.27310, y: 321.34219, z:  3755.90822 },
+            endObject: {
+              x: 14.27310,
+              y: 321.34219,
+              z: 3755.90822
+            },
             update() {},
             done() {
               viewer.cameraControl.controls.enabled = true;
