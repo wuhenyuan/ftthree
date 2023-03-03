@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-02-24 12:27:40
+ * @LastEditTime: 2023-03-03 11:10:59
  */
 import {
   Group,
@@ -81,9 +81,12 @@ class LoadModels {
       }
     }
     // this.setDeptAndShadow(model.userData.config, model, cubeTexture);
+    const { config } = model.userData; // 减少查询
     model.traverse(child => {
       if (child.isMesh) {
-        this.setDeptAndShadow(model.userData.config, child, cubeTexture);
+        // eslint-disable-next-line no-param-reassign
+        child.userData.config = config;
+        this.setDeptAndShadow(config, child, cubeTexture);
       }
     });
   }
@@ -91,19 +94,18 @@ class LoadModels {
   // 设置阴影，不受isChange参数的影响
   setDeptAndShadow(config, mesh, cubeTexture) {
     const {
-      opacity,
-      transparent,
+      opacity = 1,
+      transparent = false,
       castShadow = false,
       receiveShadow = false,
-      depthTestState,
-      depthWrite,
-      alphaTest,
-      envMapIntensity,
-      renderOrder,
+      depthTestState = true,
+      depthWrite = true,
+      alphaTest = 1,
+      envMapIntensity = 1,
+      renderOrder = 0,
       isChange = false
     } = config;
     const currMesh = mesh;
-    // if (currMesh.isMesh) {
     if (isChange) {
       const cloneMesh = currMesh.clone();
       currMesh.material.format = RGBAFormat;
@@ -130,7 +132,6 @@ class LoadModels {
     }
     currMesh.castShadow = castShadow;
     currMesh.receiveShadow = receiveShadow;
-    // }
     // else {
     //   currMesh.children.map(item => {
     //     return this.setDeptAndShadow(config, item, cubeTexture);
@@ -175,8 +176,9 @@ class LoadModels {
     temp.animations = animations;
     if (animations.length <= 0) return;
     const { animation } = temp.userData.config;
+    if (!animation) return;
     const { isOpen, startTime } = animation;
-    if (!(animation && isOpen)) return;
+    if (!isOpen) return;
     temp.startAnimation = () => this.toggleAnimation(true, temp);
     temp.stopAnimation = () => this.toggleAnimation(false, temp);
     temp.reStart = newSpeed => this.reStart(newSpeed, temp);

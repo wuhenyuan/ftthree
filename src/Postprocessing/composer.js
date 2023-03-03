@@ -2,12 +2,12 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-12-15 10:35:43
+ * @LastEditTime: 2023-03-03 10:34:07
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { PlaneGeometry, Vector2, LoadingManager } from 'three';
+import { PlaneGeometry, Vector2, LoadingManager, WebGLRenderTarget } from 'three';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
@@ -59,6 +59,7 @@ class Composer {
     Object.assign(this, sceneObj);
     this.composer = null;
     this.setPostProcessing(opts);
+    this.samples = 4; // 重采样次数
   }
 
   /**
@@ -582,6 +583,17 @@ class Composer {
     }
     this.enableGammaCorrect(gammaEnabled);
     this.enableSmaaPass(smaaEnabled);
+
+    // 增加重采样
+    if (enabled && this.composer) {
+      if (this.composer.renderTarget1.samples !== this.samples) {
+        const size = this.renderer.getDrawingBufferSize(new Vector2());
+        const renderTarget = new WebGLRenderTarget(size.width, size.height, {
+          samples: this.samples
+        });
+        this.composer.reset(renderTarget);
+      }
+    }
   }
 }
 
