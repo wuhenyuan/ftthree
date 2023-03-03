@@ -1,12 +1,12 @@
 const indexDB = window.indexedDB || window.webkitIndexedDB || window.mozIndexedDB;
 
 class IndexDBCache {
-  constructor(callback) {
+  constructor(callback, dbversion) {
     this.db = null;
     this.transaction = null;
     this.request = null;
     this.cacheTableName = 'modalcache';
-    this.dbversion = 1;
+    this.dbversion = dbversion || 1;
     this.initDB(callback);
   }
 

@@ -4,7 +4,7 @@
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-16 10:38:59
+ * @LastEditTime: 2023-03-03 11:55:04
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -13,7 +13,7 @@ import IndexDBCache from '../LoadModels/indexDBCache';
 
 export default class LoadConfig {
   constructor(viewer, opts) {
-    const { staticSourceUrl, themeConfig } = opts;
+    const { staticSourceUrl, themeConfig, dbVersion } = opts;
     const { environment, cameraConfig, effects } = themeConfig[0];
     let spaceEffectData = null;
     this.option = { ...opts };
@@ -32,7 +32,7 @@ export default class LoadConfig {
     if (environment.camera) {
       this.setCameraState(environment.camera);
     } else this.setCameraState(cameraConfig);
-    this.indexDB = new IndexDBCache(this.initModel.bind(this, opts));
+    this.indexDB = new IndexDBCache(this.initModel.bind(this, opts), dbVersion);
   }
 
   initEnviroment(staticSourceUrl, environmentConfig) {

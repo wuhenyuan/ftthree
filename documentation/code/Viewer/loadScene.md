@@ -132,6 +132,7 @@ title: viewer
         theme: 0
       };
       const sceneConfig = {
+        dbVersion: 1, //  indexdb版本，更新模型的时候变更版本后触发数据库更新
         staticSourceUrl: `http://10.0.3.10/ftthree/model/test`,
         themeConfig: [
           {
@@ -163,7 +164,8 @@ title: viewer
             environment: {
               renderer: {
                 exposure: 1,
-                shadowEnabled: true // 是否开启阴影
+                shadowEnabled: true, // 是否开启阴影
+                type: 'aces' // 类型有aces和linear
               },
               lights: [
                 {
@@ -908,7 +910,10 @@ title: viewer
       };
       let container = document.getElementById('three-container');
       let viewer = new ftthree.Viewer(container, {
-        config: sceneConfig
+        config: sceneConfig,
+        modelCallback: () => {
+          console.log('加载完成了？');
+        }
       });
 
       console.log(sceneConfig);

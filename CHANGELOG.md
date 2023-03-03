@@ -1,4 +1,4 @@
-## 0.3.4 (2023-02-24)
+## 0.3.4 (2023-03-03)
 
 ### ✨ Features | 新功能
 
@@ -208,6 +208,7 @@
 - **components:**  修改 three 版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))
 - **components:** 增加雪花粒子 ([5172fac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5172fac))
 - **components:** 增加雨滴更新方法 ([3e1e0f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3e1e0f5))
+- **components:** 增加重采样以及修复 loadconfig 部分不显示问题 ([9f5f3b1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9f5f3b1))
 - **components:** 增加 gltfloader 扩展以及 hdr 的室内扩展 ([125a697](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/125a697))
 - **components:** css3dresize 失效问题修复 ([dff722a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dff722a))
 - **components:** d 修复网格热力 BUG ([c11c038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c11c038))
