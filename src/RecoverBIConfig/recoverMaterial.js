@@ -1,0 +1,285 @@
+/*
+ * @Description:
+ * @Autor: xjh
+ * @Date: 2023-02-27 17:19:25
+ * @LastEditors: xjh
+ * @LastEditTime: 2023-03-06 15:57:20
+ */
+import { RepeatWrapping, TextureLoader } from 'three';
+import { utilsMaterialMapOffsetAnimation } from '../Util/threeObject';
+
+// const MaterialProperty = {
+//   MeshStandardMaterial: [
+//     'map',
+//     'metalnessMap',
+//     'specularMap',
+//     'envMap',
+//     'bumpMap',
+//     'normalMap',
+//     'emissiveMap',
+//     'aoMap',
+//     'mapIntensity',
+//     'metalness',
+//     'side',
+//     'envMapIntensity',
+//     'transparent',
+//     'opacity',
+//     'emissiveIntensity',
+//     'aoMapIntensity',
+//     'fog',
+//     'color',
+//     'emissive',
+//     'ScreenSpaceReflection',
+//     'bumpMapScale',
+//     'normalMapScale',
+//     'polygonOffsetUnits',
+//     'polygonOffsetFactor',
+//     'wrapS',
+//     'wrapT',
+//     'depthType'
+//   ],
+//   Water: [
+//     'waterColor', // 水颜色
+//     'sunColor', // 太阳颜色
+//     'alpha', // 水面透明度
+//     'flowSpeed', // 水流速度
+//     'highly', // 水面高度
+//     'direction', // 水流方向
+//     'distortionScale', // 波浪深度
+//     'size' // 波浪密度
+//   ]
+// };
+
+class ReceiveMaterial {
+  constructor(opts) {
+    this.opts = { ...opts };
+    this.materials = [];
+    this.viewer = this.opts.viewer;
+    this.renderer = this.viewer.renderer;
+    this.textureLoader = new TextureLoader();
+    this.materialAttrMap = {
+      wrapS: '_offsetS',
+      wrapT: '_offsetT'
+    };
+  }
+
+  loadMaterial(material, jsonData) {
+    Object.keys(jsonData).map(propObj => {
+      const temp = {
+        prop: propObj,
+        value: jsonData[propObj]
+      };
+      this.setMaterialProperty(material, temp);
+    });
+  }
+
+  setMaterialProperty(material, jsonData) {
+    // const sharedStandardMaterialNodes = this.getSharedMaterialNodes(target);
+    const mtl = material;
+    if (!mtl) return;
+    const { value, prop } = jsonData;
+    switch (prop) {
+      case 'map':
+      case 'metalnessMap':
+      case 'specularMap':
+      case 'bumpMap':
+      case 'normalMap':
+      case 'emissiveMap':
+      case 'aoMap':
+      case 'roughnessMap':
+        if (value && typeof value === 'string' && value.startsWith('http')) {
+          this.textureLoader.load(value, t => {
+            t.wrapS = RepeatWrapping;
+            t.wrapT = RepeatWrapping;
+            t.encoding = this.renderer.outputEncoding;
+            if (mtl[prop]) {
+              this.copyTextureParams(t, mtl[prop]);
+            }
+            mtl[prop] = t;
+            mtl.needsUpdate = true;
+          });
+        }
+        break;
+      case 'envMap':
+        if (value && value.length) {
+          if (value.length === 1) {
+            this.viewer.environmentHDR.getEquirectangularMapTexture(
+              this.viewer.environmentHDR.pmremGenerator,
+              value[0].url,
+              envMap => {
+                mtl[prop] = envMap;
+                mtl.needsUpdate = true;
+              },
+              true
+            );
+          } else if (value.length === 6) {
+            if (!value[0]) return;
+            const cubePaths = [];
+            value.map(el => {
+              cubePaths.push(el.url);
+            });
+            const { url } = value[0];
+            const paths = cubePaths || [
+              `${url}right.jpg`,
+              `${url}left.jpg`,
+              `${url}top.jpg`,
+              `${url}bottom.jpg`,
+              `${url}front.jpg`,
+              `${url}back.jpg`
+            ];
+            this.viewer.environmentHDR.getCubeMapTexture(
+              this.viewer.environmentHDR.pmremGenerator,
+              paths,
+              envMap => {
+                mtl[prop] = envMap;
+                mtl.needsUpdate = true;
+              }
+            );
+          }
+        }
+
+        break;
+      case 'mapIntensity':
+      case 'metalness':
+      case 'side':
+      case 'envMapIntensity':
+      case 'transparent':
+      case 'opacity':
+      case 'emissiveIntensity':
+      case 'aoMapIntensity':
+      case 'fog':
+      case 'roughness':
+        if (prop === 'mapIntensity' && !mtl.onBeforeCompileEndSign) {
+          setTimeout(() => {
+            mtl[prop] = value;
+          }, 300);
+        } else {
+          mtl[prop] = value;
+        }
+
+        break;
+      case 'color':
+      case 'emissive':
+        if (!(value && value.startsWith('#')) && !value.startsWith('rgba')) {
+          mtl[prop].set(`#${value}`);
+        }
+        mtl[prop].set(value);
+        break;
+      case 'ScreenSpaceReflection': // ssr
+        // if (sharedStandardMaterialNodes && sharedStandardMaterialNodes[name]) {
+        //   if (value) {
+        //     sharedStandardMaterialNodes[name].forEach(el => {
+        //       this.editor.addSSRObject(el);
+        //     });
+        //   } else {
+        //     sharedStandardMaterialNodes[name].forEach(el => {
+        //       this.editor.removeSSRObject(el);
+        //     });
+        //   }
+        // }
+        break;
+      case 'bumpMapScale': // 凹凸贴图强度
+        mtl.bumpScale = value * 0.1;
+        break;
+      case 'normalMapScale': // 法线贴图强度
+        mtl.normalScale.set(value * 0.1, value * 0.1);
+        break;
+      case 'polygonOffsetUnits': // 多边形偏移
+      case 'polygonOffsetFactor':
+        mtl.polygonOffset = true;
+        mtl[prop] = value;
+        break;
+      case 'wrapS': // uv offset
+      case 'wrapT':
+        utilsMaterialMapOffsetAnimation(mtl);
+        mtl[this.materialAttrMap[prop]] = value;
+        break;
+      case 'depthTest':
+      case 'depthWrite':
+        mtl[prop] = value;
+        break;
+      default:
+        break;
+    }
+  }
+
+  copyTextureParams(target, source) {
+    target.name = source.name;
+    target.mipmaps = source.mipmaps.slice(0);
+    target.mapping = source.mapping;
+    target.wrapS = source.wrapS;
+    target.wrapT = source.wrapT;
+    target.magFilter = source.magFilter;
+    target.minFilter = source.minFilter;
+    target.anisotropy = source.anisotropy;
+    target.format = source.format;
+    target.internalFormat = source.internalFormat;
+    target.type = source.type;
+    target.offset.copy(source.offset);
+    target.repeat.copy(source.repeat);
+    target.center.copy(source.center);
+    target.rotation = source.rotation;
+    target.matrixAutoUpdate = source.matrixAutoUpdate;
+    target.matrix.copy(source.matrix);
+    target.generateMipmaps = source.generateMipmaps;
+    target.premultiplyAlpha = source.premultiplyAlpha;
+    target.flipY = source.flipY;
+    target.unpackAlignment = source.unpackAlignment;
+    target.encoding = source.encoding;
+    target.userData = JSON.parse(JSON.stringify(source.userData));
+    target.needsUpdate = true;
+  }
+
+  getSharedMaterialNodes(target) {
+    if (target.isModelNode) return target.model.sharedStandardMaterialNodes;
+    return undefined;
+  }
+
+  /* eslint no-param-reassign: "error" */
+  setWaterMaterialProperty(target, jsonData) {
+    const sharedStandardMaterialNodes = this.getSharedMaterialNodes(target);
+    /**
+     * @param cb
+     */
+    function forEachNode(cb) {
+      sharedStandardMaterialNodes[jsonData.name].forEach(el => {
+        if (el.ocean) cb(el);
+      });
+    }
+    if (sharedStandardMaterialNodes && sharedStandardMaterialNodes[jsonData.name]) {
+      switch (jsonData.prop) {
+        case 'waterColor':
+        case 'sunColor':
+          if (jsonData.value.startsWith && jsonData.value.startsWith('0x')) {
+            jsonData.value = jsonData.value.replace('0x', '#');
+          }
+          forEachNode(el => {
+            el.ocean.material.uniforms[jsonData.prop].value.set(jsonData.value);
+          });
+          break;
+        case 'alpha':
+        case 'distortionScale':
+        case 'size':
+          forEachNode(el => {
+            el.ocean.material.uniforms[jsonData.prop].value = jsonData.value;
+          });
+          break;
+        case 'flowSpeed':
+          forEachNode(el => {
+            el.ocean.flowSpeed = jsonData.value;
+          });
+          break;
+        case 'direction':
+          forEachNode(el => {
+            el.ocean.returnDir(jsonData.value);
+          });
+          break;
+        case 'highly': // 待补充
+        default:
+          break;
+      }
+    }
+  }
+}
+
+export default ReceiveMaterial;

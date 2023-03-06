@@ -11,7 +11,7 @@ class IndexDBCache {
   }
 
   initDB(callback) {
-    this.request = indexDB.open('cacheModel', this.dbversion);
+    this.request = indexDB.open(`cacheModel_${this.dbversion}`, this.dbversion);
     this.request.onsuccess = () => {
       this.db = this.request.result;
       console.log('success db');

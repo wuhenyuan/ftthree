@@ -3,8 +3,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-03 11:55:04
+ * @LastEditors: xjh
+ * @LastEditTime: 2023-03-06 15:51:10
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -13,14 +13,14 @@ import IndexDBCache from '../LoadModels/indexDBCache';
 
 export default class LoadConfig {
   constructor(viewer, opts) {
-    const { staticSourceUrl, themeConfig, dbVersion } = opts;
+    const { staticSourceUrl, themeConfig, dbVersion, type } = opts;
     const { environment, cameraConfig, effects } = themeConfig[0];
     let spaceEffectData = null;
     this.option = { ...opts };
     this.viewer = viewer;
     this.currThemeIndex = 0;
     // 此处兼容BI场景编辑器的数据
-    if (environment.spaceEffect) spaceEffectData = [...environment.spaceEffect];
+    if (type === 'BIJson') spaceEffectData = [...environment.spaceEffect];
     else spaceEffectData = [...effects];
     this.effectsLayer = new EffectsManage(this.viewer, {
       data: spaceEffectData,
@@ -29,7 +29,7 @@ export default class LoadConfig {
     this.modelLayer = new LoadModels(this.viewer);
     this.initEnviroment(staticSourceUrl, themeConfig[0].environment);
     // 此处兼容BI场景编辑器的数据
-    if (environment.camera) {
+    if (type === 'BIJson') {
       this.setCameraState(environment.camera);
     } else this.setCameraState(cameraConfig);
     this.indexDB = new IndexDBCache(this.initModel.bind(this, opts), dbVersion);
@@ -64,8 +64,8 @@ export default class LoadConfig {
         this.viewer.cameraControl.controls.target.set(...to.target);
       } else {
         // 兼容BI
-        this.viewer.cameraControl.camera.position.set(cameraConfig.position);
-        this.viewer.cameraControl.controls.target.set(cameraConfig.target);
+        this.viewer.cameraControl.camera.position.set(...cameraConfig.position[0]);
+        this.viewer.cameraControl.controls.target.set(...cameraConfig.target[0]);
       }
     }
     this.viewer.camera.near = viewDistanceMin;
@@ -86,8 +86,16 @@ export default class LoadConfig {
   }
 
   initModel(sceneConfig) {
-    const { reloadModel, themeConfig, staticSourceUrl } = sceneConfig;
-    if (reloadModel) {
+    const { reloadModel, themeConfig, staticSourceUrl, type } = sceneConfig;
+    if (type === 'BIJson') {
+      themeConfig.map((item, index) => {
+        this.modelLayer.addModelGroup(`scene${index}`);
+        item.models.map(model => {
+          this.initIndexdDB4BI(model, `scene${index}`);
+          return model;
+        });
+      });
+    } else if (reloadModel) {
       themeConfig.map((item, index) => {
         this.modelLayer.addModelGroup(`scene${index}`);
         item.models.map(model => {
@@ -123,6 +131,21 @@ export default class LoadConfig {
     const url = `${staticSourceUrl}/${modelInfo.url}`;
     this.indexDB.cacheModel(url).then(res => {
       this.modelLayer.addGltfModel(res, modelInfo.key, modelInfo, key, this.option.modelCallback);
+      return res;
+    });
+  }
+
+  initIndexdDB4BI(modelInfo, key) {
+    const { path, options } = modelInfo;
+    this.indexDB.cacheModel(path).then(res => {
+      this.modelLayer.addGltfModel(
+        res,
+        modelInfo.key,
+        options,
+        key,
+        this.option.modelCallback,
+        'BI'
+      );
       return res;
     });
   }

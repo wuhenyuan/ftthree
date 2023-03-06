@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-03 11:10:59
+ * @LastEditors: xjh
+ * @LastEditTime: 2023-03-06 15:58:14
  */
 import {
   Group,
@@ -16,6 +16,7 @@ import {
   Cache,
   sRGBEncoding
 } from 'three';
+import ReceiveModel from '../RecoverBIConfig/recoverModel';
 import GlbLayer from '../LoadService/glbLayer';
 import { bloom } from '../Postprocessing/bloom';
 
@@ -28,6 +29,7 @@ class LoadModels {
     this.scene = scene;
     this.animationManager = animationManager;
     this.animationId = animationId;
+    this.receiveModel = new ReceiveModel({ viewer });
   }
 
   addModelGroup(name) {
@@ -37,19 +39,25 @@ class LoadModels {
     this.modelGroupsObj[name] = modelGroup;
   }
 
-  addGltfModel(url, key, config, themeName, callbackFn) {
+  addGltfModel(url, key, config, themeName, callbackFn, type) {
     const { envmapUrl } = config;
     // eslint-disable-next-line no-param-reassign
     let cubeTexture;
-    if (envmapUrl.length > 0) cubeTexture = new CubeTextureLoader().load(envmapUrl);
+    if (envmapUrl && envmapUrl.length > 0) cubeTexture = new CubeTextureLoader().load(envmapUrl);
     this.glbLayer.addGltfModel(url, key, null, (model, animation) => {
       const child = model;
       child.userData.config = config;
-      this.modelAnimation(child, animation);
       this.modelGroupsObj[themeName].add(child);
+      if (type === 'BI') {
+        this.receiveModel.loadModelConfig(child, config);
+        if (callbackFn instanceof Function) {
+          callbackFn(child, animation);
+        }
+        return;
+      }
+      this.modelAnimation(child, animation);
       this.addModelConfig(child, cubeTexture);
       this.uvMapAnimation(child);
-
       if (callbackFn instanceof Function) {
         callbackFn(child, animation);
       }
@@ -175,8 +183,8 @@ class LoadModels {
     const temp = model;
     temp.animations = animations;
     if (animations.length <= 0) return;
-    const { animation } = temp.userData.config;
-    if (!animation) return;
+    let { animation } = temp.userData.config;
+    if (!animation) animation = {};
     const { isOpen, startTime } = animation;
     if (!isOpen) return;
     temp.startAnimation = () => this.toggleAnimation(true, temp);
