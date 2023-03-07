@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 11:08:25
- * @LastEditors: xjh
- * @LastEditTime: 2023-01-12 20:40:22
+ * @LastEditors: cy
+ * @LastEditTime: 2023-03-07 11:33:41
  * @FilePath: \ftthree\src\Entity\Other\weather.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -49,6 +49,26 @@ class RiseCloud extends Entity {
 
     super('11234422', curOpt);
     extend(this, curOpt);
+    if (
+      options.color &&
+      typeof this.color !== 'string' &&
+      JSON.stringify(this.color).includes('{')
+    ) {
+      const keys = Object.keys(this.color);
+      this.colorobjs = {};
+      keys.forEach(key => {
+        this.colorobjs[`${key}`] = new THREE.Color(this.color[key]);
+      });
+      if (!this.colorobjs['0']) {
+        this.colorobjs['0'] = new THREE.Color('rgba(0, 0, 255, 1)');
+        this.color['0'] = 'rgba(0, 0, 255, 1)';
+      }
+      if (!this.colorobjs['1']) {
+        this.colorobjs['1'] = new THREE.Color('rgba(255, 0, 0, 1)');
+        this.color['1'] = 'rgba(255, 0, 0, 1)';
+      }
+      console.log(this.colorobjs);
+    }
     this.addEventListener('entity_add', info => {
       this.group = info.group;
       this.add();
@@ -67,12 +87,17 @@ class RiseCloud extends Entity {
     const lineGroup = new THREE.Group();
     lineGroup.renderOrder = this.renderOrder;
     const texture = new THREE.TextureLoader().load(this.url);
-    const materialC = new THREE.SpriteMaterial({ map: texture, color: this.color, fog: false });
+
+    const materialC = new THREE.SpriteMaterial({
+      map: texture,
+      color: this.setColorByTime(0),
+      fog: false
+    });
     for (let i = 0; i < this.count; i += 1) {
       const [x1, y1, x2, y2] = this.bounds;
       const positionx = this.randomNum(x1, x2, 6);
       const positiony = this.randomNum(y1, y2, 6);
-      const sprite = new THREE.Sprite(materialC);
+      const sprite = new THREE.Sprite(materialC.clone());
       const height = Math.random() * (this.maxHeight - this.height) + this.height;
       sprite.position.set(positionx, height, positiony);
       sprite.maxheight = this.maxHeight;
@@ -113,6 +138,38 @@ class RiseCloud extends Entity {
     }
   }
 
+  setColorByTime(value) {
+    const backupcolor = this.color.isColor ? this.color : new THREE.Color(this.color);
+    if (typeof this.color === 'string' || !JSON.stringify(this.color).includes('{')) {
+      return backupcolor;
+    }
+    let resultColor = null;
+    const numkeys = Object.keys(this.color);
+    numkeys.sort((a, b) => {
+      return parseFloat(a) - parseFloat(b);
+    });
+    // eslint-disable-next-line consistent-return
+    numkeys.forEach((k, i) => {
+      const curnum = parseFloat(k);
+      const nextnum = parseFloat(numkeys[i + 1]);
+      if (value > curnum && value < nextnum) {
+        const curpesent = (value - curnum) / (nextnum - curnum);
+        const curcolor = this.colorobjs[`${k}`];
+        const nextcolor = this.colorobjs[`${numkeys[i + 1]}`];
+
+        resultColor = new THREE.Color(
+          curcolor.r + (nextcolor.r - curcolor.r) * curpesent,
+          curcolor.g + (nextcolor.g - curcolor.g) * curpesent,
+          curcolor.b + (nextcolor.b - curcolor.b) * curpesent
+        );
+      }
+    });
+    if (resultColor) {
+      return resultColor;
+    }
+    return backupcolor;
+  }
+
   remove() {
     for (let i = 0; i < this.entities.length; i++) {
       this.disposeHierarchy(this.entities[i], this.dispose);
@@ -122,13 +179,23 @@ class RiseCloud extends Entity {
   }
 
   update() {
+    // console.log(
+    //   this.setColorByTime(
+    //     (this.entities[0].children[0].position.y - this.height) /
+    //       (this.entities[0].children[0].maxheight - this.height)
+    //   )
+    // );
     this.entities[0].traverse(item => {
       if (item instanceof THREE.Sprite) {
         const curitem = item;
         if (curitem.position.y > curitem.maxheight) {
           this.resetPosition(curitem);
+          curitem.material.color = this.setColorByTime(0);
         } else {
           curitem.translateY(27 * this.speed); // 速度
+          curitem.material.color = this.setColorByTime(
+            (curitem.position.y - this.height) / (curitem.maxheight - this.height)
+          );
         }
       }
     });
