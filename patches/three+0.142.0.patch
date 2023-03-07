@@ -1,11 +1,11 @@
 diff --git a/node_modules/three/examples/jsm/math/Octree.js b/node_modules/three/examples/jsm/math/Octree.js
-index db3732c..6cc93fd 100644
+index db3732c..07baf70 100644
 --- a/node_modules/three/examples/jsm/math/Octree.js
 +++ b/node_modules/three/examples/jsm/math/Octree.js
 @@ -406,9 +406,11 @@ class Octree {
  
  	fromGraphNode( group ) {
- 		
+ 
 +
  		group.updateWorldMatrix( true, true );
  
@@ -58,6 +58,22 @@ index 6dae121..32c0e2c 100644
  
  			#include <encodings_fragment>
  
+diff --git a/node_modules/three/examples/jsm/objects/Water.js b/node_modules/three/examples/jsm/objects/Water.js
+index 4067c60..22d15c0 100644
+--- a/node_modules/three/examples/jsm/objects/Water.js
++++ b/node_modules/three/examples/jsm/objects/Water.js
+@@ -191,6 +191,11 @@ class Water extends Mesh {
+ 			vertexShader: mirrorShader.vertexShader,
+ 			uniforms: UniformsUtils.clone( mirrorShader.uniforms ),
+ 			lights: true,
++			transparent: true,
++			opacity: alpha,
++			depthWrite: false,
++			side: side,
++			fog: fog,
+ 			side: side,
+ 			fog: fog
+ 		} );
 diff --git a/node_modules/three/examples/jsm/objects/Water2.js b/node_modules/three/examples/jsm/objects/Water2.js
 index 01c0fab..599ab9b 100644
 --- a/node_modules/three/examples/jsm/objects/Water2.js
