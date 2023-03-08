@@ -59,10 +59,10 @@ index 6dae121..32c0e2c 100644
  			#include <encodings_fragment>
  
 diff --git a/node_modules/three/examples/jsm/objects/Water.js b/node_modules/three/examples/jsm/objects/Water.js
-index 4067c60..22d15c0 100644
+index 4067c60..2798c46 100644
 --- a/node_modules/three/examples/jsm/objects/Water.js
 +++ b/node_modules/three/examples/jsm/objects/Water.js
-@@ -191,6 +191,11 @@ class Water extends Mesh {
+@@ -191,8 +191,12 @@ class Water extends Mesh {
  			vertexShader: mirrorShader.vertexShader,
  			uniforms: UniformsUtils.clone( mirrorShader.uniforms ),
  			lights: true,
@@ -72,8 +72,10 @@ index 4067c60..22d15c0 100644
 +			side: side,
 +			fog: fog,
  			side: side,
- 			fog: fog
+-			fog: fog
  		} );
+ 
+ 		material.uniforms[ 'mirrorSampler' ].value = renderTarget.texture;
 diff --git a/node_modules/three/examples/jsm/objects/Water2.js b/node_modules/three/examples/jsm/objects/Water2.js
 index 01c0fab..599ab9b 100644
 --- a/node_modules/three/examples/jsm/objects/Water2.js

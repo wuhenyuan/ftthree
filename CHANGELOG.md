@@ -1,4 +1,4 @@
-## 0.3.4 (2023-03-03)
+## 0.3.4 (2023-03-07)
 
 ### ✨ Features | 新功能
 
@@ -41,6 +41,7 @@
 - **components:** 设置所有架构 ([c715170](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c715170))
 - **components:** 添加全局动画管理器 ([bd9c698](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd9c698))
 - **components:** 通过场景配置传入 bloom 对象 ([7ac1819](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ac1819))
+- **components:** 同步兼容 BI 导出的场景 json ([c3c2e0e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3c2e0e))
 - **components:**  完成热力和网格热力 新增线状文字 ([534f28d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/534f28d))
 - **components:** 完善针对 webm 格式的视频支持 ([67a96dc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67a96dc))
 - **components:** 新增：2 个方法，指定缓存加载专题模型，传入专题名称移除该专题模型组,以及定版本号。 ([8db5479](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8db5479))
@@ -76,6 +77,7 @@
 - **components:** 新增球形天空盒示例 ([e8bb5b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8bb5b4))
 - **components:** 新增热力图 ([4cc2748](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4cc2748))
 - **components:** 新增上升飞线 ([fdc289e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fdc289e))
+- **components:**  新增上升例子  粒子渐变 ([f6dac22](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6dac22))
 - **components:** 新增实体对象，完善 entity 流程 ([32f5adb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/32f5adb))
 - **components:** 新增示例 ([509f10a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/509f10a))
 - **components:** 新增首页介绍 ([98b225b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/98b225b))
@@ -165,6 +167,7 @@
 - **components:** 完善清除模型数组的逻辑 ([3c0bc6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c0bc6e))
 - **components:** 完善移除模型组时释放内存 ([caab3fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caab3fb))
 - **components:** 新增第一人称碰撞是否开启八叉树检测参数 ([57d39b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57d39b2))
+- **components:** 新增海边水面 ([4d244ea](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4d244ea))
 - **components:** 新增聚光灯灯光衰减参数 ([48dae8e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48dae8e))
 - **components:** 新增模型动画 ([627c6ce](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/627c6ce))
 - **components:** 新增模型动画参数 ([cf232d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf232d6))
@@ -214,3 +217,4 @@
 - **components:** d 修复网格热力 BUG ([c11c038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c11c038))
 - **components:** renderer 引入多渲染目标，对后处理逻辑进行优化 ([bb75208](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bb75208))
 - **components:** sdk 兼容 BI 编辑器的导出配置 ([d1d667e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1d667e))
+- **components:** ssao 增加采样次数 ([ab1b298](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ab1b298))

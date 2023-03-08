@@ -65,6 +65,14 @@ title: ocean
 ::: details 示例代码
 
 ```html
+<!--
+ * @Description:
+ * @Autor: cy
+ * @Date: 2021-09-09 14:56:39
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-03-08 10:52:49
+-->
+
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -116,15 +124,14 @@ title: ocean
       const geometry = new ftthree.PlaneGeometry(4000, 4000);
       const ocean = new ftthree.Ocean(viewer, {
         texture: 1024, //反射分辨率
-        alpha: 1, //透明度
+        alpha: 0.6, //透明度
         sunColor: 0xfffbf5, //太阳光颜色
         waterColor: 0x2294ff, //水面颜色
-        distortionScale: 2, //波浪深度
-        size: 1, //波浪密度
-        encoding: true, //是否开启RGB模式（如开启gamma，则需true。否则false。开启后期通道需设置为false）
-        highly: -3.848, //水面高度
+        distortionScale: 2.5, //波浪深度
+        size: 0.01, //波浪密度
         flowSpeed: 60, //水流速度
-        direction: 0
+        direction: 1,
+        sunDirection: [1, 1, 1]
       });
       console.log(ocean.material);
       const mesh = new ftthree.Mesh(geometry, ocean.material);
@@ -135,7 +142,6 @@ title: ocean
       mesh1.rotation.x = -Math.PI / 2;
       mesh1.position.set(4000, 200, 0);
       viewer.scene.add(mesh1);
-
       const gui = new dat.GUI();
 
       const waterUniforms = ocean.material.uniforms;
@@ -165,7 +171,7 @@ title: ocean
       gui
         .add(
           {
-            size: 1.0
+            size: 0.01
           },
           'size',
           0.1,
@@ -178,7 +184,7 @@ title: ocean
       gui
         .add(
           {
-            alpha: 1.0
+            alpha: 0.6
           },
           'alpha',
           0,
@@ -191,7 +197,7 @@ title: ocean
       gui
         .add(
           {
-            distortionScale: 1.0
+            distortionScale: 2.5
           },
           'distortionScale',
           0,
