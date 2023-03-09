@@ -8,21 +8,49 @@ title: river
 
 ## River
 
-**Kind**: global class  
+**Kind**: global class
+
+- [River](#River)
+  - [new River(opts)](#new_River_new)
+  - [.setDirection(water, value)](#River+setDirection)
+  - [.remove()](#River+remove)
+
 <a name="new_River_new"></a>
 
 ### new River(opts)
 
 河流
 
-| Param               | Type                | Description      |
-| ------------------- | ------------------- | ---------------- |
-| opts                | <code>object</code> | 动态河流参数设置 |
-| opts.name           | <code>string</code> | 要素名称         |
-| opts.color          | <code>string</code> | 河流颜色         |
-| opts.flowXDirection | <code>number</code> | 河流 X 方向流向  |
-| opts.flowYDirection | <code>number</code> | 河流 Y 方向流向  |
-| opts.speed          | <code>number</code> | 河流速度         |
+| Param          | Type                | Description      |
+| -------------- | ------------------- | ---------------- |
+| opts           | <code>object</code> | 动态河流参数设置 |
+| opts.texture   | <code>string</code> | 反射分辨率       |
+| opts.color     | <code>string</code> | 河流颜色         |
+| opts.direction | <code>number</code> | 河流方向         |
+| opts.speed     | <code>number</code> | 河流速度         |
+| opts.opacity   | <code>number</code> | 河流透明度       |
+| opts.isSky     | <code>number</code> | 是否反射天空图   |
+
+<a name="River+setDirection"></a>
+
+### river.setDirection(water, value)
+
+改变水流方向 0,1,2，3
+
+**Kind**: instance method of [<code>River</code>](#River)
+
+| Param | Type                | Description |
+| ----- | ------------------- | ----------- |
+| water |                     |             |
+| value | <code>number</code> | 水流方向    |
+
+<a name="River+remove"></a>
+
+### river.remove()
+
+海洋对象释放
+
+**Kind**: instance method of [<code>River</code>](#River)
 
 **运行示例**
 
@@ -44,7 +72,7 @@ title: river
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>河流</title>
+    <title>河流材质</title>
     <style>
       * {
         margin: 0;
@@ -88,17 +116,37 @@ title: river
         }
       );
       const geometry = new ftthree.PlaneGeometry(4000, 4000);
-      const river = new ftthree.River({
-        geometry,
+      const river = new ftthree.River(viewer, {
         color: '#1D282C', // 颜色
-        name: 'river',
-        scale: 2, // 比例
-        flowXDirection: 1, // X方向流向
-        flowYDirection: 1, // Y方向流向
-        speed: 0.06 //  速度
+        scale: 0.5, // 比例
+        direction: 0, // 方向流向
+        speed: 20, //  速度
+        opacity: 0.6,
+        isSky: true
       });
 
-      viewer.addEntityLayer([river], 'effect');
+      const mesh = new ftthree.Mesh(geometry, river.material);
+      mesh.rotation.x = -Math.PI / 2;
+      viewer.scene.add(mesh);
+      const mesh1 = new ftthree.Mesh(geometry, river.material);
+      mesh1.rotation.x = -Math.PI / 2;
+      mesh1.position.set(4000, 200, 0);
+      viewer.scene.add(mesh1);
+
+      const gui = new dat.GUI();
+
+      const waterUniforms = river.material.uniforms;
+
+      gui
+        .addColor(
+          {
+            color: '#1D282C'
+          },
+          'color'
+        )
+        .onChange(function (value) {
+          waterUniforms.color.value.setStyle(value);
+        });
     </script>
   </body>
 </html>

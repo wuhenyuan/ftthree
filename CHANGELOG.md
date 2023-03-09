@@ -1,4 +1,4 @@
-## 0.3.4 (2023-03-07)
+## 0.3.4 (2023-03-08)
 
 ### ✨ Features | 新功能
 
@@ -187,6 +187,7 @@
 - **components:**  修复拉伸体无法正常运行的问题 ([0549be7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0549be7))
 - **components:** 修复平行光的阴影偏移 ([aca4ad2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aca4ad2))
 - **components:** 修复示例不出现问题 ([6aa40de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6aa40de))
+- **components:** 修复水面问题 ([6d681c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6d681c7))
 - **components:** 修复特效地面的 repeat 参数不起效 bug ([8af965e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8af965e))
 - **components:** 修复提交忽略 vuepress 的本地文件 ([6b828c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6b828c2))
 - **components:** 修复雾化切换场景不起效以及新增背景透明示例 ([bf9d001](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bf9d001))
