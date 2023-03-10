@@ -77,10 +77,17 @@ index 4067c60..2798c46 100644
  
  		material.uniforms[ 'mirrorSampler' ].value = renderTarget.texture;
 diff --git a/node_modules/three/examples/jsm/objects/Water2.js b/node_modules/three/examples/jsm/objects/Water2.js
-index 01c0fab..08f3a49 100644
+index 01c0fab..b10716d 100644
 --- a/node_modules/three/examples/jsm/objects/Water2.js
 +++ b/node_modules/three/examples/jsm/objects/Water2.js
-@@ -48,6 +48,7 @@ class Water extends Mesh {
+@@ -45,9 +45,14 @@ class Water extends Mesh {
+ 
+ 		const textureLoader = new TextureLoader();
+ 
++		const reMap = null;
++		if(options.isSky) {
++			reMap=options.refractionMap  || textureLoader.load( 'textures/water/refraction.jpg' );
++		} 
  		const flowMap = options.flowMap || undefined;
  		const normalMap0 = options.normalMap0 || textureLoader.load( 'textures/water/Water_1_M_Normal.jpg' );
  		const normalMap1 = options.normalMap1 || textureLoader.load( 'textures/water/Water_2_M_Normal.jpg' );
@@ -88,7 +95,7 @@ index 01c0fab..08f3a49 100644
  
  		const cycle = 0.15; // a cycle of a flow map phase
  		const halfCycle = cycle * 0.5;
-@@ -121,7 +122,7 @@ class Water extends Mesh {
+@@ -121,7 +126,7 @@ class Water extends Mesh {
  		normalMap1.wrapS = normalMap1.wrapT = RepeatWrapping;
  
  		this.material.uniforms[ 'tReflectionMap' ].value = reflector.getRenderTarget().texture;
@@ -97,14 +104,6 @@ index 01c0fab..08f3a49 100644
  		this.material.uniforms[ 'tNormalMap0' ].value = normalMap0;
  		this.material.uniforms[ 'tNormalMap1' ].value = normalMap1;
  
-@@ -159,6 +160,7 @@ class Water extends Mesh {
- 
- 			const delta = clock.getDelta();
- 			const config = scope.material.uniforms[ 'config' ];
-+			console.log('没流动？');
- 
- 			config.value.x += flowSpeed * delta; // flowMapOffset0
- 			config.value.y = config.value.x + halfCycle; // flowMapOffset1
 diff --git a/node_modules/three/src/extras/PMREMGenerator.js b/node_modules/three/src/extras/PMREMGenerator.js
 index 9e752b9..c1765b3 100644
 --- a/node_modules/three/src/extras/PMREMGenerator.js

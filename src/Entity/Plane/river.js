@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-23 17:25:04
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-09 17:55:51
+ * @LastEditTime: 2023-03-10 10:53:34
  * @FilePath: \ftthree\src\Entity\Polygon\water.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -49,6 +49,7 @@ class River {
       normalMap0: textureLoader.load(waterNormal1),
       normalMap1: textureLoader.load(waterNormal2),
       // flowMap: textureLoader.load(flowImg),
+      isSky,
       refractionMap: isSky ? textureLoader.load(refractionImg) : null
     });
     water.rotation.x = -Math.PI / 2;
