@@ -1,0 +1,118 @@
+/*
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-07-27 16:10:34
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-03-14 16:19:08
+ * @FilePath: \ftthree\test\rain.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ *
+ *
+ */
+import { Viewer } from '../src/Viewer';
+import { GlbLayer, WalkMan } from '../src/LoadService';
+
+const container = document.querySelector('#app');
+const viewer = new Viewer(container, {
+  center: [0, 0],
+  height: 1000
+});
+
+window.viewer = viewer;
+
+const glbLayer = new GlbLayer(viewer.renderer);
+// 人行走模式的回调函数
+const callback = (man, mesh) => {
+  console.log(man, mesh);
+};
+// 人行走路径
+const paths = [
+  {
+    name: '廖华',
+    ID: '0828',
+    phone: '134****4320',
+    department: '商务部',
+    job: '商务总监',
+    online: '离岗',
+    picture: 'json/picture/0828.jpg',
+    path: [
+      [-354.35844895790547, 5.915823036682923, 356.66982270014705],
+      [-356.92788276139635, 5.915671060060959, 721.281699832909]
+    ]
+  },
+  {
+    name: '张童川',
+    ID: '0834',
+    phone: '136****2799',
+    department: '安保部',
+    job: '前门保安',
+    online: '在岗',
+    picture: 'json/picture/0828.jpg',
+    path: [
+      [-330.47937040001733, 4.450217499828447, 284.30350502124634],
+      [76.33878987891056, 4.450216685938689, 290.74352311963236]
+    ]
+  },
+  {
+    name: '李娟',
+    ID: '4522',
+    phone: '184****9341',
+    department: '策划部',
+    job: '运营总监',
+    online: '在岗',
+    picture: 'json/picture/0828.jpg',
+    path: [
+      [64.01158023609554, 4.450253632290733, -564.548509945038],
+      [-490.6987676150655, 4.450253708021303, -566.2810234554]
+    ]
+  },
+  {
+    name: '刘文彬',
+    ID: '0011',
+    phone: '189****0157',
+    department: '策划部',
+    job: '副总经理',
+    online: '在岗',
+    picture: 'json/picture/0828.jpg',
+    path: [
+      [231.17835255748173, 5.914964591565877, -590.1795524623831],
+      [512.7121517407461, 5.91482073104089, -338.34745379623746]
+    ]
+  },
+  {
+    name: '刘文彬1',
+    ID: '0011',
+    phone: '189****0157',
+    department: '策划部',
+    job: '副总经理',
+    online: '在岗',
+    picture: 'json/picture/0828.jpg',
+    path: [
+      [-577.4574451816989, 4.450248790702103, -417.78625389169383],
+      [-590.7987978583553, 4.450227152939006, 55.7980839705139]
+    ]
+  }
+];
+const list = [];
+const walkMan = new WalkMan({
+  viewer,
+  updateValue: 0.01,
+  turnTime: 500,
+  interval: 10000
+});
+glbLayer.addGltfModel(
+  'http://10.0.3.10/ftthree/model/zhongzhuanzhan.glb',
+  'zhongzhuanzhan',
+  null,
+  model => {
+    viewer.scene.add(model);
+    model.scale.set(10, 10, 10);
+    list.push(model);
+
+    walkMan.addWalkMan({
+      url: 'http://10.0.3.10/ftthree/model/walk/walk.gltf',
+      scale: [0.1, 0.1, 0.1],
+      paths,
+      callback
+    });
+  }
+);
