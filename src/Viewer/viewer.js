@@ -57,7 +57,7 @@ class Viewer {
      * @description 版本号
      * @type {REVISION}
      */
-    this.REVISION = `1.1.8-alpha.0`;
+    this.REVISION = `1.1.9-alpha.0`;
     // this.buildTime = date.toLocaleString();
     // if (parseInt(this.buildTime.split('/')[1], 10) > 11) {
     //   // eslint-disable-next-line consistent-return
@@ -369,8 +369,8 @@ class Viewer {
    */
   createTween(object) {
     const tween = new TWEEN.Tween(object.startObject) // Create a new tween that modifies 'coords'.
-      .to(object.endObject, object.duration) // Move to (300, 200) in 1 second.
-      .easing(TWEEN.Easing.Cubic.InOut); // Use an easing function to make the animation smooth.
+      .to(object.endObject, object.duration); // Move to (300, 200) in 1 second.
+    // .easing(TWEEN.Easing.Cubic.InOut); // Use an easing function to make the animation smooth.
     return (
       tween.onStart(() => {
         if (object.controlsDisabled && tween.controls) tween.controls.enabled = !1;

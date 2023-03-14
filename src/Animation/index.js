@@ -2,13 +2,14 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-11-18 10:58:36
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-10 21:48:44
+ * @LastEditTime: 2023-03-13 16:33:34
  * @FilePath: \ftthree\src\animation\index.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import PerspectiveMode from './perspectiveMode';
 
+import ExplodeLight from './explodeLight';
 import buildingSplit from './buildingSplit';
 import ModelExplode from './modelExplode';
 
-export { PerspectiveMode, buildingSplit, ModelExplode };
+export { PerspectiveMode, buildingSplit, ModelExplode, ExplodeLight };

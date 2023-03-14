@@ -1,4 +1,4 @@
-## 0.3.4 (2023-03-09)
+## 0.3.4 (2023-03-10)
 
 ### ✨ Features | 新功能
 
@@ -123,6 +123,7 @@
 
 - 完善墙体效果，以及新增示例 ([ea063b8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ea063b8))
 - **components): feat(components): feat(components:** 新增模型加载测试页面 ([92b67ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92b67ab))
+- **components): fix(components:** 调整透明河流 ([cbc89bb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cbc89bb))
 - **components): fix(components:** 添加要素图层方法增加回调方法 ([67b405a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67b405a))
 - **components): fix(components:** 修复环境光强度不起效设置 bug ([7cefc20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7cefc20))
 - **components): fix(components:** 修复 hdr 切换 bug ([4c6a86c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c6a86c))

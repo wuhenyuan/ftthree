@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-02-02 20:10:00
+ * @LastEditTime: 2023-03-14 10:20:20
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -104,13 +104,14 @@
 | 6    |         [new ftThree.ftHeatMap](./Entity/Plane/ftHeatMap.md)          |      热力图      |
 | 7    |    [new ftThree.GridHeatMap](./Entity/PolyExtruded/gridHeatmap.md)    |    网格热力图    |
 | 8    |             [new ftThree.Ocean](./Entity/Plane/ocean.md)              |     海洋材质     |
-| 9    |          [new ftThree.SoildLine](./Entity/Line/soildLine.md)          |     道路实线     |
-| 10   | [new ftThree.FlowTrailPlaneLine](./Entity/Line/flowTrailPlaneLine.md) |   道路流动线 2   |
-| 11   |         [new ftThree.RepeatWall](./Entity/Line/repeatWall.md)         |   重复贴图围墙   |
-| 12   |         [new ftThree.RippleWall](./Entity/Line/rippleWall.md)         |     上升围墙     |
-| 13   |         [new ftThree.PlaneWebm](./Entity/Plane/planeWebm.md)          |     视频纹理     |
-| 14   |         [new ftThree.RiseCloud](./Entity/Point/riseCloud.md)          |     上升粒子     |
-| 15   |    [new ftThree.ElectricShield](./Entity/Other/electricShield.md)     |    电流发光罩    |
-| 16   |      [new ftThree.EffectGround](./Entity/Plane/effectGround.md)       | 网格地面扩散特效 |
-| 17   |         [new ftThree.SkyFlyLine](./Entity/Line/skyFlyLine.md)         |     上升飞线     |
-| 18   |             [new ftThree.River](./Entity/Plane/river.md)              |       河流       |
+| 9    |             [new ftThree.River](./Entity/Plane/river.md)              |       河流       |
+| 10   |          [new ftThree.SoildLine](./Entity/Line/soildLine.md)          |     道路实线     |
+| 11   | [new ftThree.FlowTrailPlaneLine](./Entity/Line/flowTrailPlaneLine.md) |   道路流动线 2   |
+| 12   |         [new ftThree.RepeatWall](./Entity/Line/repeatWall.md)         |   重复贴图围墙   |
+| 13   |         [new ftThree.RippleWall](./Entity/Line/rippleWall.md)         |     上升围墙     |
+| 14   |         [new ftThree.PlaneWebm](./Entity/Plane/planeWebm.md)          |     视频纹理     |
+| 15   |         [new ftThree.RiseCloud](./Entity/Point/riseCloud.md)          |     上升粒子     |
+| 16   |    [new ftThree.ElectricShield](./Entity/Other/electricShield.md)     |    电流发光罩    |
+| 17   |      [new ftThree.EffectGround](./Entity/Plane/effectGround.md)       | 网格地面扩散特效 |
+| 18   |         [new ftThree.SkyFlyLine](./Entity/Line/skyFlyLine.md)         |     上升飞线     |
+| 19   |        [new ftThree.ExplodeLight](./Animation/explodeLight.md)        |    爆炸光特效    |

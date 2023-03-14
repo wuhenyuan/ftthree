@@ -122,7 +122,7 @@ title: river
         direction: 0, // 方向流向
         speed: 20, //  速度
         opacity: 0.6,
-        isSky: true
+        isSky: false
       });
 
       const mesh = new ftthree.Mesh(geometry, river.material);

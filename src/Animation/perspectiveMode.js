@@ -94,17 +94,17 @@ class PerspectiveMode {
       duration: time1,
       done() {
         changeGroups(meshs);
-      }
-    });
-    this.viewer.createTween({
-      startObject: { x: 0 },
-      endObject: { x: 1 },
-      update(obj) {
-        updateScale(obj);
-      },
-      duration: time2,
-      done() {
-        scaleResize(callback, display);
+        that.viewer.createTween({
+          startObject: { x: 0 },
+          endObject: { x: 1 },
+          update(obj) {
+            updateScale(obj);
+          },
+          duration: time2,
+          done() {
+            scaleResize(callback, display);
+          }
+        });
       }
     });
   }
