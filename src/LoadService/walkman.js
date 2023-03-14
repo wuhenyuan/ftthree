@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-11 09:49:38
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-28 15:53:36
+ * @LastEditors: cy
+ * @LastEditTime: 2023-03-14 11:30:02
  * @FilePath: \ftthree\src\LoadService\walkman.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -18,7 +18,8 @@ import {
   Vector3,
   Quaternion,
   Matrix4,
-  Euler
+  Euler,
+  Clock
 } from 'three';
 import GlbLayer from './glbLayer';
 
@@ -34,6 +35,7 @@ class WalkMan {
   constructor(opts) {
     Object.assign(this, opts);
     this.name = 'walkman';
+    this.clock = new Clock();
   }
 
   /**
@@ -136,8 +138,9 @@ class WalkMan {
    */
   static manOnRender(mixerList) {
     if (mixerList) {
+      const delta = this.clock.getDelta();
       for (let index = 0; index < mixerList.length; index += 1) {
-        mixerList[index].update(this.updateValue);
+        mixerList[index].update(delta * this.updateValue);
       }
     }
   }
@@ -174,27 +177,29 @@ class WalkMan {
       const entPoint = man.path[curP + 1];
       tween(startPoint, entPoint);
       curP += 1;
-    } else {
-      const startPoint = man.path[curP];
-      const entPoint = man.path[0];
-      tween(startPoint, entPoint);
-      curP = 0;
+      return curP;
     }
+    const startPoint = man.path[curP];
+    const entPoint = man.path[0];
+    tween(startPoint, entPoint);
+    curP = 0;
+    return curP;
   }
 
   moveManFunc(manlist) {
     const manmesh = manlist;
     for (let index = 0; index < manlist.length; index += 1) {
       const { interval, turnTime } = this;
-      const curpoint = 0;
+      let curpoint = 0;
       const man = manmesh[index];
       let height = 0;
       if (man.isMesh) {
         height = man.userheight / 2;
       }
       if (man.path) {
+        curpoint = this.moveman(curpoint, man, turnTime, height, interval);
         const intervalid = setInterval(() => {
-          this.moveman(curpoint, man, turnTime, height, interval);
+          curpoint = this.moveman(curpoint, man, turnTime, height, interval);
         }, interval);
         man.intervalId = intervalid;
       }
