@@ -35,6 +35,7 @@
 - **components:** 调整通过配置创建 viewer，新增聚光灯的 bias 以及 normalsBias 的调整 ([8bbcf74](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8bbcf74))
 - **components:** 封装基类，完善 entity 类 ([9bfd878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bfd878))
 - **components:** 更换轴为 threejs 默认轴 ([0e2f810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e2f810))
+- **components:** 更新爆炸光案例 ([07406ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/07406ab))
 - **components:** 更新 meshline 引用 ([4659baf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4659baf))
 - **components:** 将后处理抗锯齿效果暂时效果为 fxaa ([a04b823](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a04b823))
 - **components:** 扩散地面新增蜂窝特效 ([bd6977e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd6977e))

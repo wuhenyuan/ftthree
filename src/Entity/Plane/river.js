@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-23 17:25:04
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-10 10:53:34
+ * @LastEditTime: 2023-03-14 11:21:38
  * @FilePath: \ftthree\src\Entity\Polygon\water.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -27,6 +27,7 @@ class River {
   constructor(viewer, opts) {
     this.name = 'river';
     this.viewer = viewer;
+    this.water = null;
     this.material = null;
     this.clock = new Clock();
     // const curOpt = { ...defaultOpt, ...opts };
@@ -53,77 +54,71 @@ class River {
       refractionMap: isSky ? textureLoader.load(refractionImg) : null
     });
     water.rotation.x = -Math.PI / 2;
-    if (direction === 1) {
-      this.setDirection(water, 1);
-    } else if (direction === 2) {
-      this.setDirection(water, 2);
-    } else if (direction === 3) {
-      this.setDirection(water, 3);
-    } else {
-      this.setDirection(water, 0);
-    }
-    water.name = this.name;
-    this.viewer.scene.add(water);
-    this.material = water.material;
+    this.water = water;
+    this.material = this.water.material;
     this.material.uniforms.reflectivity.value = opacity || 0.9;
     this.material.uniforms.config.value.w = scale || 10;
+    this.setDirection(direction);
+    water.name = this.name;
+    this.viewer.scene.add(water);
   }
 
   /**
    * @description 改变水流方向0,1,2，3
-   * @param water
    * @param {number} value - 水流方向
    */
-  setDirection(water, value) {
+  setDirection(value) {
     if (value === 1) {
-      water.material.uniforms.flowDirection.value.set(0, 1);
+      this.water.material.uniforms.flowDirection.value.set(0, 1);
     } else if (value === 2) {
-      water.material.uniforms.flowDirection.value.set(-1, 0);
+      this.water.material.uniforms.flowDirection.value.set(-1, 0);
     } else if (value === 3) {
-      water.material.uniforms.flowDirection.value.set(0, -1);
+      this.water.material.uniforms.flowDirection.value.set(0, -1);
     } else {
-      water.material.uniforms.flowDirection.value.set(1, 0);
+      this.water.material.uniforms.flowDirection.value.set(1, 0);
     }
-    water.material.uniforms.flowDirection.value.normalize();
+    this.water.material.uniforms.flowDirection.value.normalize();
   }
 
-  // /**
-  //  * @description 改变水流速度
-  //  * @param {number} value - 水流速
-  //  */
-  // speed(value) {
-  //   this.water.flowSpeed = value * 0.002;
-  // }
-
-  // /**
-  //  * @description 改变水流密度
-  //  * @param {number} value - 水流密度
-  //  */
-  // density(value) {
-  //   this.water.material.uniforms.config.value.w = value;
-  // }
-
-  // /**
-  //  * @description 改变水流颜色
-  //  * @param {number} value - 水流颜色
-  //  */
-  // color(value) {
-  //   this.water.material.uniforms.color.value.set(value);
-  // }
-
-  // /**
-  //  * @description 改变水流透明度
-  //  * @param {number} value - 透明度
-  //  */
-  // opacity(value) {
-  //   this.water.material.uniforms.reflectivity.value = value;
-  // }
+  /**
+   * @description 改变水流速度
+   * @param {number} value - 水流速
+   */
+  changeSpeed(value) {
+    this.water.flowSpeed = value * 0.002;
+  }
 
   /**
-   * @description 海洋对象释放
+   * @description 改变水流密度
+   * @param {number} value - 水流密度
+   */
+  changeDensity(value) {
+    this.water.material.uniforms.config.value.w = value;
+  }
+
+  /**
+   * @description 改变水流颜色
+   * @param {number} value - 水流颜色
+   */
+  changeColor(value) {
+    this.water.material.uniforms.color.value.set(value);
+  }
+
+  /**
+   * @description 改变水流透明度
+   * @param {number} value - 透明度
+   */
+  changeOpacity(value) {
+    this.water.material.uniforms.reflectivity.value = value;
+  }
+
+  /**
+   * @description 销毁
    */
   remove() {
     this.viewer.scene.remove(this.water);
+    this.water = null;
+    this.material = null;
     this.water.geometry.dispose();
     this.water.material.dispose();
   }

@@ -12,7 +12,11 @@ title: river
 
 - [River](#River)
   - [new River(opts)](#new_River_new)
-  - [.setDirection(water, value)](#River+setDirection)
+  - [.setDirection(value)](#River+setDirection)
+  - [.changeSpeed(value)](#River+changeSpeed)
+  - [.changeDensity(value)](#River+changeDensity)
+  - [.changeColor(value)](#River+changeColor)
+  - [.changeOpacity(value)](#River+changeOpacity)
   - [.remove()](#River+remove)
 
 <a name="new_River_new"></a>
@@ -33,7 +37,7 @@ title: river
 
 <a name="River+setDirection"></a>
 
-### river.setDirection(water, value)
+### river.setDirection(value)
 
 改变水流方向 0,1,2，3
 
@@ -41,14 +45,61 @@ title: river
 
 | Param | Type                | Description |
 | ----- | ------------------- | ----------- |
-| water |                     |             |
 | value | <code>number</code> | 水流方向    |
+
+<a name="River+changeSpeed"></a>
+
+### river.changeSpeed(value)
+
+改变水流速度
+
+**Kind**: instance method of [<code>River</code>](#River)
+
+| Param | Type                | Description |
+| ----- | ------------------- | ----------- |
+| value | <code>number</code> | 水流速      |
+
+<a name="River+changeDensity"></a>
+
+### river.changeDensity(value)
+
+改变水流密度
+
+**Kind**: instance method of [<code>River</code>](#River)
+
+| Param | Type                | Description |
+| ----- | ------------------- | ----------- |
+| value | <code>number</code> | 水流密度    |
+
+<a name="River+changeColor"></a>
+
+### river.changeColor(value)
+
+改变水流颜色
+
+**Kind**: instance method of [<code>River</code>](#River)
+
+| Param | Type                | Description |
+| ----- | ------------------- | ----------- |
+| value | <code>number</code> | 水流颜色    |
+
+<a name="River+changeOpacity"></a>
+
+### river.changeOpacity(value)
+
+改变水流透明度
+
+**Kind**: instance method of [<code>River</code>](#River)
+
+| Param | Type                | Description |
+| ----- | ------------------- | ----------- |
+| value | <code>number</code> | 透明度      |
 
 <a name="River+remove"></a>
 
 ### river.remove()
 
-海洋对象释放
+销毁
 
 **Kind**: instance method of [<code>River</code>](#River)
 
@@ -67,6 +118,14 @@ title: river
 ::: details 示例代码
 
 ```html
+<!--
+ * @Description:
+ * @Autor: cy
+ * @Date: 2021-09-09 14:56:39
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-03-14 14:08:05
+-->
+
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -117,11 +176,11 @@ title: river
       );
       const geometry = new ftthree.PlaneGeometry(4000, 4000);
       const river = new ftthree.River(viewer, {
-        color: '#1D282C', // 颜色
-        scale: 0.5, // 比例
-        direction: 0, // 方向流向
-        speed: 20, //  速度
-        opacity: 0.6,
+        color: '#e8e8e8', // 颜色
+        scale: 0.98, // 比例
+        direction: 1, // 方向流向
+        speed: 100, //  速度
+        opacity: 1,
         isSky: false
       });
 
@@ -134,19 +193,33 @@ title: river
       viewer.scene.add(mesh1);
 
       const gui = new dat.GUI();
+      const params = {
+        水流颜色: '#e8e8e8',
+        水流密度: 0.98,
+        水流透明度: 1,
+        水流速度: 100,
+        水流方向: 1
+      };
+      window.water = river.water;
+      gui.addColor(params, '水流颜色').onChange(value => {
+        river.changeColor(value);
+      });
 
-      const waterUniforms = river.material.uniforms;
+      gui.add(params, '水流密度', 0, 10).onChange(value => {
+        river.changeDensity(value);
+      });
 
-      gui
-        .addColor(
-          {
-            color: '#1D282C'
-          },
-          'color'
-        )
-        .onChange(function (value) {
-          waterUniforms.color.value.setStyle(value);
-        });
+      gui.add(params, '水流透明度', 0, 1).onChange(value => {
+        river.changeOpacity(value);
+      });
+
+      gui.add(params, '水流速度', 0, 300).onChange(value => {
+        river.changeSpeed(value);
+      });
+
+      gui.add(params, '水流方向', [0, 1, 2, 3]).onChange(value => {
+        river.setDirection(value);
+      });
     </script>
   </body>
 </html>
