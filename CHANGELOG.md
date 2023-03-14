@@ -1,4 +1,4 @@
-## 0.3.4 (2023-03-10)
+## 0.3.4 (2023-03-14)
 
 ### ✨ Features | 新功能
 
@@ -45,6 +45,7 @@
 - **components:**  完成热力和网格热力 新增线状文字 ([534f28d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/534f28d))
 - **components:** 完善针对 webm 格式的视频支持 ([67a96dc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67a96dc))
 - **components:** 新增：2 个方法，指定缓存加载专题模型，传入专题名称移除该专题模型组,以及定版本号。 ([8db5479](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8db5479))
+- **components:** 新增爆炸光特效，以及去掉 viewer 的 tween 执行默认函数 ([eb8324c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eb8324c))
 - **components:** 新增背景类 ([9eddefc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9eddefc))
 - **components:** 新增场景配置的 webm，以及调整 webm 参数 ([a2ca477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2ca477))
 - **components:** 新增初始化 indexdDB 回调 ([af6ebda](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af6ebda))

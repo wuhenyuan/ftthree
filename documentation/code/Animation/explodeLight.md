@@ -65,7 +65,7 @@ title: explodeLight
 ## **运行示例**
 
 <iframe
-  :src="$withBase('/mapExamples/modelExplode.html')"
+  :src="$withBase('/mapExamples/explodeLight.html')"
   width="100%"
   height="400"
   frameborder="0"
