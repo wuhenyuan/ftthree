@@ -3,7 +3,7 @@
  * @Autor:zwr
  * @Date: 2021-09-15 16:09:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-17 17:53:23
+ * @LastEditTime: 2023-03-15 14:50:17
 -->
 <html lang="en">
 
@@ -59,10 +59,9 @@
         ssrThickness: 0,
         ssrEnabled: false, // 是否开启环境反射
         gammaEnabled: false,
-        smaaEnabled: true
+        smaaEnabled: false
       }
     });
-    window.viewer = viewer;
 
     viewer.camera.near = 0.1;
     viewer.camera.far = 10000;
@@ -82,22 +81,24 @@
     spotLight.position.set(0, 8000, 1000);
     viewer.scene.add(spotLight);
 
-    let geometry, material, mesh;
+    let geometry, material;
 
     // 需要轮廓高亮的物体
     geometry = new ftthree.BoxGeometry(500, 500, 500);
     material = new ftthree.MeshStandardMaterial({
       color: 'green'
     });
-    mesh = new ftthree.Mesh(geometry, material);
-    mesh.position.set(50, 300, 400);
-    viewer.scene.add(mesh);
+    const mesh2 = new ftthree.Mesh(geometry, material);
+    mesh2.position.set(50, 300, 400);
+    mesh2.name = 'Box1';
+    viewer.scene.add(mesh2);
 
     geometry = new ftthree.IcosahedronGeometry(250, 400);
     material = new ftthree.MeshStandardMaterial({
       color: 'cyan'
     });
-    mesh = new ftthree.Mesh(geometry, material);
+    const mesh = new ftthree.Mesh(geometry, material);
+    mesh.name = 'Icos1';
     mesh.position.set(-600, 400, 100);
     viewer.scene.add(mesh);
     // selects.push(mesh);
@@ -106,9 +107,10 @@
     material = new ftthree.MeshStandardMaterial({
       color: 'yellow'
     });
-    mesh = new ftthree.Mesh(geometry, material);
-    mesh.position.set(800, 400, 300);
-    viewer.scene.add(mesh);
+    const mesh1 = new ftthree.Mesh(geometry, material);
+    mesh1.name = 'test1';
+    mesh1.position.set(800, 400, 300);
+    viewer.scene.add(mesh1);
     ftthree.setOutlineStyle(viewer.composer, {
       edgeStrength: 8, //沟边深浅
       edgeGlow: 0.5, //光晕
@@ -117,7 +119,7 @@
       visibleEdgeColor: 0x0042ff, //沟边颜色
       hiddenEdgeColor: 0x000000 //被挡住的颜色
     });
-    ftthree.addOutLineObject(viewer.composer, mesh);
+    ftthree.outLineObject(viewer, ['test1', 'Icos1']);
 
   </script>
 </body>

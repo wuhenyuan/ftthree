@@ -7,7 +7,7 @@ title: outLine
 ## Functions
 
 <dl>
-<dt><a href="#addOutLineObject">addOutLineObject(composer, object)</a></dt>
+<dt><a href="#outLineObject">outLineObject(viewer, object)</a></dt>
 <dd><p>对指定的“子模型元素”，外轮廓高亮显示</p>
 </dd>
 <dt><a href="#setOutlineStyle">setOutlineStyle(composer, options)</a></dt>
@@ -15,18 +15,18 @@ title: outLine
 </dd>
 </dl>
 
-<a name="addOutLineObject"></a>
+<a name="outLineObject"></a>
 
-## addOutLineObject(composer, object)
+## outLineObject(viewer, object)
 
 对指定的“子模型元素”，外轮廓高亮显示
 
 **Kind**: global function
 
-| Param    | Type                | Description  |
-| -------- | ------------------- | ------------ |
-| composer |                     | 后处理效果类 |
-| object   | <code>object</code> | 子模型元素   |
+| Param  | Type                | Description                                            |
+| ------ | ------------------- | ------------------------------------------------------ |
+| viewer | <code>Viewer</code> | - 场景类                                               |
+| object | <code>string</code> | 字符串，“子模型元素”的名称。或者为包含该字符串的数组。 |
 
 <a name="setOutlineStyle"></a>
 
@@ -112,15 +112,14 @@ title: outLine
           dofEnabled: false, // 景深
           unrealBloomEnabled: false, // 是否开启泛光
           saoEnabled: false,
-          smaaEnabled: true, // 是否开启抗锯齿
           ssaoEnabled: false, // 环境光遮蔽
           ssrDistance: 0,
           ssrThickness: 0,
           ssrEnabled: false, // 是否开启环境反射
-          gammaEnabled: false
+          gammaEnabled: false,
+          smaaEnabled: false
         }
       });
-      window.viewer = viewer;
 
       viewer.camera.near = 0.1;
       viewer.camera.far = 10000;
@@ -140,22 +139,24 @@ title: outLine
       spotLight.position.set(0, 8000, 1000);
       viewer.scene.add(spotLight);
 
-      let geometry, material, mesh;
+      let geometry, material;
 
       // 需要轮廓高亮的物体
       geometry = new ftthree.BoxGeometry(500, 500, 500);
       material = new ftthree.MeshStandardMaterial({
         color: 'green'
       });
-      mesh = new ftthree.Mesh(geometry, material);
-      mesh.position.set(50, 300, 400);
-      viewer.scene.add(mesh);
+      const mesh2 = new ftthree.Mesh(geometry, material);
+      mesh2.position.set(50, 300, 400);
+      mesh2.name = 'Box1';
+      viewer.scene.add(mesh2);
 
       geometry = new ftthree.IcosahedronGeometry(250, 400);
       material = new ftthree.MeshStandardMaterial({
         color: 'cyan'
       });
-      mesh = new ftthree.Mesh(geometry, material);
+      const mesh = new ftthree.Mesh(geometry, material);
+      mesh.name = 'Icos1';
       mesh.position.set(-600, 400, 100);
       viewer.scene.add(mesh);
       // selects.push(mesh);
@@ -164,18 +165,19 @@ title: outLine
       material = new ftthree.MeshStandardMaterial({
         color: 'yellow'
       });
-      mesh = new ftthree.Mesh(geometry, material);
-      mesh.position.set(800, 400, 300);
-      viewer.scene.add(mesh);
+      const mesh1 = new ftthree.Mesh(geometry, material);
+      mesh1.name = 'test1';
+      mesh1.position.set(800, 400, 300);
+      viewer.scene.add(mesh1);
       ftthree.setOutlineStyle(viewer.composer, {
         edgeStrength: 8, //沟边深浅
         edgeGlow: 0.5, //光晕
         edgeThickness: 1.5, //粗细
-        pulsePeriod: 2, //闪烁 （1、2、3、4、5...闪烁，数字越大频率越慢）
+        pulsePeriod: 5, //闪烁 （1、2、3、4、5...闪烁，数字越大频率越慢）
         visibleEdgeColor: 0x0042ff, //沟边颜色
         hiddenEdgeColor: 0x000000 //被挡住的颜色
       });
-      ftthree.addOutLineObject(viewer.composer, mesh);
+      ftthree.outLineObject(viewer, ['test1', 'Icos1']);
     </script>
   </body>
 </html>
