@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: xjh
- * @LastEditTime: 2023-03-06 15:58:14
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-03-15 16:12:18
  */
 import {
   Group,
@@ -108,24 +108,23 @@ class LoadModels {
       receiveShadow = false,
       depthTestState = true,
       depthWrite = true,
-      alphaTest = 1,
+      alphaTest = 0,
       envMapIntensity = 1,
       renderOrder = 0,
       isChange = false
     } = config;
     const currMesh = mesh;
     if (isChange) {
-      const cloneMesh = currMesh.clone();
       currMesh.material.format = RGBAFormat;
       currMesh.material.encoding = sRGBEncoding;
       currMesh.userData.config = config;
       currMesh.userData.oldPos = currMesh.position.clone(); //  模型动画（例如楼层拆分等）
       currMesh.material.opacity = opacity || 1.0;
-      currMesh.material.transparent = transparent || cloneMesh.material.transparent;
-      currMesh.renderOrder = renderOrder || cloneMesh.renderOrder;
-      currMesh.material.depthWrite = depthWrite || cloneMesh.material.depthWrite;
-      currMesh.material.depthTest = depthTestState || cloneMesh.material.depthTest;
-      if (transparent) currMesh.material.alphaTest = alphaTest || cloneMesh.material.alphaTest;
+      currMesh.material.transparent = transparent || false;
+      currMesh.renderOrder = renderOrder || 0;
+      currMesh.material.depthWrite = depthWrite || true;
+      currMesh.material.depthTest = depthTestState || true;
+      if (transparent) currMesh.material.alphaTest = alphaTest || 0;
       currMesh.material.needsUpdate = true;
       if (cubeTexture) {
         const texture = cubeTexture;

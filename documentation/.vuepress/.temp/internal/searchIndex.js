@@ -2780,44 +2780,30 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "river.setDirection(value)",
-            "slug": "river-setdirection-value",
-            "link": "#river-setdirection-value",
+            "title": "River.speed(speed)",
+            "slug": "river-speed-speed",
+            "link": "#river-speed-speed",
             "children": []
           },
           {
             "level": 3,
-            "title": "river.changeSpeed(value)",
-            "slug": "river-changespeed-value",
-            "link": "#river-changespeed-value",
+            "title": "River.direction(dir)",
+            "slug": "river-direction-dir",
+            "link": "#river-direction-dir",
             "children": []
           },
           {
             "level": 3,
-            "title": "river.changeDensity(value)",
-            "slug": "river-changedensity-value",
-            "link": "#river-changedensity-value",
+            "title": "River.density(density)",
+            "slug": "river-density-density",
+            "link": "#river-density-density",
             "children": []
           },
           {
             "level": 3,
-            "title": "river.changeColor(value)",
-            "slug": "river-changecolor-value",
-            "link": "#river-changecolor-value",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "river.changeOpacity(value)",
-            "slug": "river-changeopacity-value",
-            "link": "#river-changeopacity-value",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "river.remove()",
-            "slug": "river-remove",
-            "link": "#river-remove",
+            "title": "River.opacity(opacity, opacity-)",
+            "slug": "river-opacity-opacity-opacity",
+            "link": "#river-opacity-opacity-opacity",
             "children": []
           }
         ]

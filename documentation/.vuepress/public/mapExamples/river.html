@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-09 14:56:39
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-14 14:08:05
+ * @LastEditTime: 2023-03-15 17:04:11
 -->
 
 <html lang="en">
@@ -62,7 +62,7 @@
       color: '#e8e8e8', // 颜色
       scale: 0.98, // 比例
       direction: 1, // 方向流向
-      speed: 100, //  速度
+      speed: 1, //  速度
       opacity: 1,
       isSky: false
     });
@@ -80,30 +80,31 @@
       水流颜色: '#e8e8e8',
       水流密度: 0.98,
       水流透明度: 1,
-      水流速度: 100,
+      水流速度: 1,
       水流方向: 1
 
     };
     window.water = river.water;
     gui.addColor(params, '水流颜色').onChange(value => {
-      river.changeColor(value);
+      ftthree.River.color(value);
     });
 
     gui.add(params, '水流密度', 0, 10).onChange(value => {
-      river.changeDensity(value);
+      ftthree.River.density(value);
     });
 
 
     gui.add(params, '水流透明度', 0, 1).onChange(value => {
-      river.changeOpacity(value);
+      ftthree.River.opacity(value);
     });
 
-    gui.add(params, '水流速度', 0, 300).onChange(value => {
-      river.changeSpeed(value);
+    gui.add(params, '水流速度', 0, 1).onChange(value => {
+
+      ftthree.River.speed(value);
     });
 
     gui.add(params, '水流方向', [0, 1, 2, 3]).onChange(value => {
-      river.setDirection(value);
+      ftthree.River.direction(value);
     });
 
   </script>

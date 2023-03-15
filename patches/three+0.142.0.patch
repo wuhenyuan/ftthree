@@ -77,14 +77,22 @@ index 4067c60..2798c46 100644
  
  		material.uniforms[ 'mirrorSampler' ].value = renderTarget.texture;
 diff --git a/node_modules/three/examples/jsm/objects/Water2.js b/node_modules/three/examples/jsm/objects/Water2.js
-index 01c0fab..b10716d 100644
+index 01c0fab..e8b1849 100644
 --- a/node_modules/three/examples/jsm/objects/Water2.js
 +++ b/node_modules/three/examples/jsm/objects/Water2.js
-@@ -45,9 +45,14 @@ class Water extends Mesh {
+@@ -38,16 +38,21 @@ class Water extends Mesh {
+ 		const textureHeight = options.textureHeight || 512;
+ 		const clipBias = options.clipBias || 0;
+ 		const flowDirection = options.flowDirection || new Vector2( 1, 0 );
+-		const flowSpeed = options.flowSpeed || 0.03;
++		scope.flowSpeed = options.flowSpeed || 0.03;
+ 		const reflectivity = options.reflectivity || 0.02;
+ 		const scale = options.scale || 1;
+ 		const shader = options.shader || Water.WaterShader;
  
  		const textureLoader = new TextureLoader();
  
-+		const reMap = null;
++		let reMap = null;
 +		if(options.isSky) {
 +			reMap=options.refractionMap  || textureLoader.load( 'textures/water/refraction.jpg' );
 +		} 
@@ -104,6 +112,16 @@ index 01c0fab..b10716d 100644
  		this.material.uniforms[ 'tNormalMap0' ].value = normalMap0;
  		this.material.uniforms[ 'tNormalMap1' ].value = normalMap1;
  
+@@ -159,8 +164,7 @@ class Water extends Mesh {
+ 
+ 			const delta = clock.getDelta();
+ 			const config = scope.material.uniforms[ 'config' ];
+-
+-			config.value.x += flowSpeed * delta; // flowMapOffset0
++			config.value.x += scope.flowSpeed * delta; // flowMapOffset0
+ 			config.value.y = config.value.x + halfCycle; // flowMapOffset1
+ 
+ 			// Important: The distance between offsets should be always the value of "halfCycle".
 diff --git a/node_modules/three/src/extras/PMREMGenerator.js b/node_modules/three/src/extras/PMREMGenerator.js
 index 9e752b9..c1765b3 100644
 --- a/node_modules/three/src/extras/PMREMGenerator.js
