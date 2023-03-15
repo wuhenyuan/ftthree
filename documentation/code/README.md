@@ -92,6 +92,12 @@
 | 3    |     [new ftThree.buildingSplit](./Animation/buildingSplit.md)      | 楼层拆分 |
 | 4    |      [new ftThree.ModelExplode](./Animation/modelExplode.md)       | 模型爆炸 |
 
+## 触发事件
+
+| 序号 |                      内容                      |      说明      |
+| ---- | :--------------------------------------------: | :------------: |
+| 1    | [new ftThree.RayHandle](./Handle/rayHandle.md) | 鼠标触发事件类 |
+
 ## 特效
 
 | 序号 |                                 内容                                  |       说明       |

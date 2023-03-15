@@ -1,7 +1,7 @@
 /*
  * @Author: oyzy
  * @Date: 2021-09-15 14:24:19
- * @LastEditTime: 2023-03-14 16:47:38
+ * @LastEditTime: 2023-03-14 17:26:10
  * @LastEditors: wenrongz 2920356983@qq.com
  * @Description:
  * @FilePath: \ftthree\src\Handle\clickHandle.js
@@ -19,7 +19,10 @@ export default class RayHandle {
    */
   constructor(opts) {
     Object.assign(this, opts);
-    this.mouseMoveObj = [];
+    this.mouseMoveObj = []; // 鼠标移入模型元素组
+    this.function = {
+      noneCallback: () => {}
+    }; // 鼠标移出回调方法
   }
 
   /**
@@ -100,9 +103,8 @@ export default class RayHandle {
 
   /**
    * @description 鼠标移入移出
-   * @param {Function} noneCallback - 回调函数
    */
-  initMouseMoveEvent(noneCallback) {
+  initMouseMoveEvent() {
     const { canvas, camera } = this;
     const raycaster = new Raycaster();
     const mouse = new Vector2();
@@ -121,16 +123,32 @@ export default class RayHandle {
           }
         });
         if (intersects.length === 0) {
-          noneCallback();
+          this.function.noneCallback();
         }
       }
     };
   }
 
+  /**
+   * @description 设置mouseout回调函数
+   * @param {Function} callback - 回调函数
+   */
+  setMouseOut(callback) {
+    this.function.noneCallback = callback;
+  }
+
+  /**
+   * @description 添加模型鼠标交互移入数组
+   * @param {Array} meshs - 鼠标移入交互模型元素数组
+   */
   addMoveObj(meshs) {
     this.mouseMoveObj = [...this.mouseMoveObj, ...meshs];
   }
 
+  /**
+   * @description 移除模型交互移入数组
+   * @param {Array} meshs -鼠标移入交互模型元素数组
+   */
   removeMoveObj(meshs) {
     this.mouseMoveObj = this.mouseMoveObj.filter(moveobj => {
       let isremove = true;

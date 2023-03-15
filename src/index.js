@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-06 16:29:45
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-10 21:49:00
+ * @LastEditTime: 2023-03-14 17:37:11
  */
 /**
  * @description 基于three封装的npm私库
@@ -24,4 +24,5 @@ export * from './Postprocessing';
 export * from './WeatherChange';
 export * from './Animation';
 export * from './Control';
+export * from './Handle';
 export * from 'three';

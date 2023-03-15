@@ -5,16 +5,6 @@ export const pagesData = {
   "v-146a1089": () => import(/* webpackChunkName: "v-146a1089" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/index.html.js").then(({ data }) => data),
   // path: /update/
   "v-5c0c536d": () => import(/* webpackChunkName: "v-5c0c536d" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/update/index.html.js").then(({ data }) => data),
-  // path: /code/Animation/buildingSplit.html
-  "v-58dfdd32": () => import(/* webpackChunkName: "v-58dfdd32" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Animation/buildingSplit.html.js").then(({ data }) => data),
-  // path: /code/Animation/explodeLight.html
-  "v-2372c930": () => import(/* webpackChunkName: "v-2372c930" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Animation/explodeLight.html.js").then(({ data }) => data),
-  // path: /code/Animation/modelExplode.html
-  "v-132d964d": () => import(/* webpackChunkName: "v-132d964d" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Animation/modelExplode.html.js").then(({ data }) => data),
-  // path: /code/Animation/perspectiveMode.html
-  "v-0aa516ce": () => import(/* webpackChunkName: "v-0aa516ce" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Animation/perspectiveMode.html.js").then(({ data }) => data),
-  // path: /code/Animation/__index__.html
-  "v-754d5b5b": () => import(/* webpackChunkName: "v-754d5b5b" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Animation/__index__.html.js").then(({ data }) => data),
   // path: /code/Control/avatarControl.html
   "v-ce8b1220": () => import(/* webpackChunkName: "v-ce8b1220" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Control/avatarControl.html.js").then(({ data }) => data),
   // path: /code/Control/collision.html
@@ -25,6 +15,16 @@ export const pagesData = {
   "v-0b1d3faa": () => import(/* webpackChunkName: "v-0b1d3faa" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Control/firstPersonCameraControl.html.js").then(({ data }) => data),
   // path: /code/Control/__index__.html
   "v-401b5aa2": () => import(/* webpackChunkName: "v-401b5aa2" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Control/__index__.html.js").then(({ data }) => data),
+  // path: /code/Animation/buildingSplit.html
+  "v-58dfdd32": () => import(/* webpackChunkName: "v-58dfdd32" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Animation/buildingSplit.html.js").then(({ data }) => data),
+  // path: /code/Animation/explodeLight.html
+  "v-2372c930": () => import(/* webpackChunkName: "v-2372c930" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Animation/explodeLight.html.js").then(({ data }) => data),
+  // path: /code/Animation/modelExplode.html
+  "v-132d964d": () => import(/* webpackChunkName: "v-132d964d" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Animation/modelExplode.html.js").then(({ data }) => data),
+  // path: /code/Animation/perspectiveMode.html
+  "v-0aa516ce": () => import(/* webpackChunkName: "v-0aa516ce" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Animation/perspectiveMode.html.js").then(({ data }) => data),
+  // path: /code/Animation/__index__.html
+  "v-754d5b5b": () => import(/* webpackChunkName: "v-754d5b5b" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Animation/__index__.html.js").then(({ data }) => data),
   // path: /code/DrawHelper/__index__.html
   "v-343684db": () => import(/* webpackChunkName: "v-343684db" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/DrawHelper/__index__.html.js").then(({ data }) => data),
   // path: /code/Entity/entity.html
@@ -37,6 +37,8 @@ export const pagesData = {
   "v-612faeac": () => import(/* webpackChunkName: "v-612faeac" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Environment/__index__.html.js").then(({ data }) => data),
   // path: /code/Handle/clickHandle.html
   "v-5bdcaf47": () => import(/* webpackChunkName: "v-5bdcaf47" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Handle/clickHandle.html.js").then(({ data }) => data),
+  // path: /code/Handle/rayHandle.html
+  "v-59309ae5": () => import(/* webpackChunkName: "v-59309ae5" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Handle/rayHandle.html.js").then(({ data }) => data),
   // path: /code/LayerService/__index__.html
   "v-43d666c9": () => import(/* webpackChunkName: "v-43d666c9" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/LayerService/__index__.html.js").then(({ data }) => data),
   // path: /code/LoadService/glbLayer.html
@@ -49,10 +51,6 @@ export const pagesData = {
   "v-1608f682": () => import(/* webpackChunkName: "v-1608f682" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/LoadService/__index__ .html.js").then(({ data }) => data),
   // path: /code/MapUtils/__index__.html
   "v-456c2d98": () => import(/* webpackChunkName: "v-456c2d98" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/MapUtils/__index__.html.js").then(({ data }) => data),
-  // path: /code/Popup/popup.html
-  "v-4eebfb99": () => import(/* webpackChunkName: "v-4eebfb99" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Popup/popup.html.js").then(({ data }) => data),
-  // path: /code/Popup/__index__.html
-  "v-039d649a": () => import(/* webpackChunkName: "v-039d649a" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Popup/__index__.html.js").then(({ data }) => data),
   // path: /code/Postprocessing/bloom.html
   "v-0775b7ee": () => import(/* webpackChunkName: "v-0775b7ee" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Postprocessing/bloom.html.js").then(({ data }) => data),
   // path: /code/Postprocessing/composer.html
@@ -73,6 +71,10 @@ export const pagesData = {
   "v-2eaedd50": () => import(/* webpackChunkName: "v-2eaedd50" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Postprocessing/ssao.html.js").then(({ data }) => data),
   // path: /code/Postprocessing/unrealBloom.html
   "v-1fa91e40": () => import(/* webpackChunkName: "v-1fa91e40" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Postprocessing/unrealBloom.html.js").then(({ data }) => data),
+  // path: /code/Popup/popup.html
+  "v-4eebfb99": () => import(/* webpackChunkName: "v-4eebfb99" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Popup/popup.html.js").then(({ data }) => data),
+  // path: /code/Popup/__index__.html
+  "v-039d649a": () => import(/* webpackChunkName: "v-039d649a" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Popup/__index__.html.js").then(({ data }) => data),
   // path: /code/Renderer/circleSweepPass.html
   "v-5b48c88f": () => import(/* webpackChunkName: "v-5b48c88f" */"D:/ftthree/ftthreev3/ftthree/documentation/.vuepress/.temp/pages/code/Renderer/circleSweepPass.html.js").then(({ data }) => data),
   // path: /code/Renderer/css3dRenderer.html

@@ -75,6 +75,13 @@ export const searchIndex = [
       },
       {
         "level": 2,
+        "title": "触发事件",
+        "slug": "触发事件",
+        "link": "#触发事件",
+        "children": []
+      },
+      {
+        "level": 2,
         "title": "特效",
         "slug": "特效",
         "link": "#特效",
@@ -112,167 +119,6 @@ export const searchIndex = [
       }
     ],
     "path": "/update/",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "buildingSplit",
-    "headers": [
-      {
-        "level": 2,
-        "title": "buildingSplit(viewer, childName, position, time)",
-        "slug": "buildingsplit-viewer-childname-position-time",
-        "link": "#buildingsplit-viewer-childname-position-time",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Animation/buildingSplit.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "explodeLight",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ExplodeLight",
-        "slug": "explodelight-1",
-        "link": "#explodelight-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ExplodeLight(options)",
-            "slug": "new-explodelight-options",
-            "link": "#new-explodelight-options",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "explodeLight.enabled(bool)",
-            "slug": "explodelight-enabled-bool",
-            "link": "#explodelight-enabled-bool",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "explodeLight.changeSpeed(value)",
-            "slug": "explodelight-changespeed-value",
-            "link": "#explodelight-changespeed-value",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "explodeLight.destroy()",
-            "slug": "explodelight-destroy",
-            "link": "#explodelight-destroy",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Animation/explodeLight.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "modelExplode",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ModelExplode",
-        "slug": "modelexplode-1",
-        "link": "#modelexplode-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ModelExplode(viewer, model)",
-            "slug": "new-modelexplode-viewer-model",
-            "link": "#new-modelexplode-viewer-model",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "modelExplode.explodeCenter(scalar, time, isExplode, callback)",
-            "slug": "modelexplode-explodecenter-scalar-time-isexplode-callback",
-            "link": "#modelexplode-explodecenter-scalar-time-isexplode-callback",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Animation/modelExplode.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "perspectiveMode",
-    "headers": [
-      {
-        "level": 2,
-        "title": "PerspectiveMode",
-        "slug": "perspectivemode-1",
-        "link": "#perspectivemode-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new PerspectiveMode(viewer)",
-            "slug": "new-perspectivemode-viewer",
-            "link": "#new-perspectivemode-viewer",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "perspectiveMode.switchMaterial(meshs, hidemesh, material, callback, scaleMesh, display, time1, time2)",
-            "slug": "perspectivemode-switchmaterial-meshs-hidemesh-material-callback-scalemesh-display-time1-time2",
-            "link": "#perspectivemode-switchmaterial-meshs-hidemesh-material-callback-scalemesh-display-time1-time2",
-            "children": []
-          },
-          {
-            "level": 3,
-            "title": "perspectiveMode.destroy(models)",
-            "slug": "perspectivemode-destroy-models",
-            "link": "#perspectivemode-destroy-models",
-            "children": []
-          }
-        ]
-      },
-      {
-        "level": 2,
-        "title": "运行示例",
-        "slug": "运行示例",
-        "link": "#运行示例",
-        "children": []
-      }
-    ],
-    "path": "/code/Animation/perspectiveMode.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Animation/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -502,6 +348,167 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "buildingSplit",
+    "headers": [
+      {
+        "level": 2,
+        "title": "buildingSplit(viewer, childName, position, time)",
+        "slug": "buildingsplit-viewer-childname-position-time",
+        "link": "#buildingsplit-viewer-childname-position-time",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Animation/buildingSplit.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "explodeLight",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ExplodeLight",
+        "slug": "explodelight-1",
+        "link": "#explodelight-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ExplodeLight(options)",
+            "slug": "new-explodelight-options",
+            "link": "#new-explodelight-options",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "explodeLight.enabled(bool)",
+            "slug": "explodelight-enabled-bool",
+            "link": "#explodelight-enabled-bool",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "explodeLight.changeSpeed(value)",
+            "slug": "explodelight-changespeed-value",
+            "link": "#explodelight-changespeed-value",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "explodeLight.destroy()",
+            "slug": "explodelight-destroy",
+            "link": "#explodelight-destroy",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Animation/explodeLight.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "modelExplode",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ModelExplode",
+        "slug": "modelexplode-1",
+        "link": "#modelexplode-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ModelExplode(viewer, model)",
+            "slug": "new-modelexplode-viewer-model",
+            "link": "#new-modelexplode-viewer-model",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "modelExplode.explodeCenter(scalar, time, isExplode, callback)",
+            "slug": "modelexplode-explodecenter-scalar-time-isexplode-callback",
+            "link": "#modelexplode-explodecenter-scalar-time-isexplode-callback",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Animation/modelExplode.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "perspectiveMode",
+    "headers": [
+      {
+        "level": 2,
+        "title": "PerspectiveMode",
+        "slug": "perspectivemode-1",
+        "link": "#perspectivemode-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new PerspectiveMode(viewer)",
+            "slug": "new-perspectivemode-viewer",
+            "link": "#new-perspectivemode-viewer",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "perspectiveMode.switchMaterial(meshs, hidemesh, material, callback, scaleMesh, display, time1, time2)",
+            "slug": "perspectivemode-switchmaterial-meshs-hidemesh-material-callback-scalemesh-display-time1-time2",
+            "link": "#perspectivemode-switchmaterial-meshs-hidemesh-material-callback-scalemesh-display-time1-time2",
+            "children": []
+          },
+          {
+            "level": 3,
+            "title": "perspectiveMode.destroy(models)",
+            "slug": "perspectivemode-destroy-models",
+            "link": "#perspectivemode-destroy-models",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Animation/perspectiveMode.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Animation/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "__index__",
     "headers": [],
     "path": "/code/DrawHelper/__index__.html",
@@ -649,6 +656,56 @@ export const searchIndex = [
     "title": "clickHandle",
     "headers": [],
     "path": "/code/Handle/clickHandle.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "rayHandle",
+    "headers": [
+      {
+        "level": 2,
+        "title": "Functions",
+        "slug": "functions",
+        "link": "#functions",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "initClickEvent(intersectList, callback)",
+        "slug": "initclickevent-intersectlist-callback",
+        "link": "#initclickevent-intersectlist-callback",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "initMouseMoveEvent()",
+        "slug": "initmousemoveevent",
+        "link": "#initmousemoveevent",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "setMouseOut(callback)",
+        "slug": "setmouseout-callback",
+        "link": "#setmouseout-callback",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "addMoveObj(meshs)",
+        "slug": "addmoveobj-meshs",
+        "link": "#addmoveobj-meshs",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "removeMoveObj(meshs)",
+        "slug": "removemoveobj-meshs",
+        "link": "#removemoveobj-meshs",
+        "children": []
+      }
+    ],
+    "path": "/code/Handle/rayHandle.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -802,20 +859,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/MapUtils/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "popup",
-    "headers": [],
-    "path": "/code/Popup/popup.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Popup/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -1388,6 +1431,20 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Postprocessing/unrealBloom.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "popup",
+    "headers": [],
+    "path": "/code/Popup/popup.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Popup/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

@@ -28,7 +28,7 @@ import LoadConfig from './loadConfig';
 import logoPng from '../../test/assets/img/logo/frontop-02.png';
 import { getLogoPosition } from '../Util/dom';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../Postprocessing/unrealBloom';
-import RayHandle from '../Control/rayHandle';
+import RayHandle from '../Handle/rayHandle';
 
 /**
  * @description  初始化场景
@@ -165,9 +165,8 @@ class Viewer {
      * @type {RayHandle}
      */
     this.RayHandle = new RayHandle(sceneObj);
-    const noneCallBack = () => {};
     //  this.RayHandle.initClickEvent();
-    this.RayHandle.initMouseMoveEvent(noneCallBack);
+    this.RayHandle.initMouseMoveEvent();
 
     const defaultParams = {
       enabled: false, // 是否开启后处理
