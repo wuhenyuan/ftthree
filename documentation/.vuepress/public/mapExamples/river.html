@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-09 14:56:39
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-15 17:04:11
+ * @LastEditTime: 2023-03-16 15:02:53
 -->
 
 <html lang="en">
@@ -66,6 +66,7 @@
       opacity: 1,
       isSky: false
     });
+    window.river = river;
 
     const mesh = new ftthree.Mesh(geometry, river.material);
     mesh.rotation.x = -Math.PI / 2;

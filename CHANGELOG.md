@@ -146,6 +146,7 @@
 - **components:** 调整配置参数（mindistance） ([07e0a60](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/07e0a60))
 - **components:** 调整平行光参数 ([5bbbfbf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5bbbfbf))
 - **components:** 调整上升粒子传入参数大小和默认贴图 ([6c55b81](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6c55b81))
+- **components:** 调整水流密度等方法 ([4470df7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4470df7))
 - **components:** 调整天空盒 ([11f3a9a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/11f3a9a))
 - **components:** 调整天空盒案例 ([ecfb703](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ecfb703))
 - **components:** 调整天气方法参数 ([3d6c2fe](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d6c2fe))
