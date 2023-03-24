@@ -20,5 +20,6 @@ export * from './Plane';
 export * from './PolyExtruded';
 export * from './Polygon';
 export * from './Other';
+export * from './Sphere';
 
 export { Entity };

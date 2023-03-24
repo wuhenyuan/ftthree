@@ -77,10 +77,10 @@ index 4067c60..2798c46 100644
  
  		material.uniforms[ 'mirrorSampler' ].value = renderTarget.texture;
 diff --git a/node_modules/three/examples/jsm/objects/Water2.js b/node_modules/three/examples/jsm/objects/Water2.js
-index 01c0fab..e8b1849 100644
+index 01c0fab..0f07db2 100644
 --- a/node_modules/three/examples/jsm/objects/Water2.js
 +++ b/node_modules/three/examples/jsm/objects/Water2.js
-@@ -38,16 +38,21 @@ class Water extends Mesh {
+@@ -38,19 +38,24 @@ class Water extends Mesh {
  		const textureHeight = options.textureHeight || 512;
  		const clipBias = options.clipBias || 0;
  		const flowDirection = options.flowDirection || new Vector2( 1, 0 );
@@ -101,8 +101,13 @@ index 01c0fab..e8b1849 100644
  		const normalMap1 = options.normalMap1 || textureLoader.load( 'textures/water/Water_2_M_Normal.jpg' );
 +		const refractionMap = options.refractionMap  || textureLoader.load( 'textures/water/refraction.jpg' );
  
- 		const cycle = 0.15; // a cycle of a flow map phase
- 		const halfCycle = cycle * 0.5;
+-		const cycle = 0.15; // a cycle of a flow map phase
+-		const halfCycle = cycle * 0.5;
++		scope.cycle = 0.15; // a cycle of a flow map phase
++		scope.halfCycle = scope.cycle * 0.5;
+ 		const textureMatrix = new Matrix4();
+ 		const clock = new Clock();
+ 
 @@ -121,7 +126,7 @@ class Water extends Mesh {
  		normalMap1.wrapS = normalMap1.wrapT = RepeatWrapping;
  
@@ -112,16 +117,60 @@ index 01c0fab..e8b1849 100644
  		this.material.uniforms[ 'tNormalMap0' ].value = normalMap0;
  		this.material.uniforms[ 'tNormalMap1' ].value = normalMap1;
  
-@@ -159,8 +164,7 @@ class Water extends Mesh {
+@@ -134,8 +139,8 @@ class Water extends Mesh {
+ 		// inital values
  
+ 		this.material.uniforms[ 'config' ].value.x = 0; // flowMapOffset0
+-		this.material.uniforms[ 'config' ].value.y = halfCycle; // flowMapOffset1
+-		this.material.uniforms[ 'config' ].value.z = halfCycle; // halfCycle
++		this.material.uniforms[ 'config' ].value.y = scope.halfCycle; // flowMapOffset1
++		this.material.uniforms[ 'config' ].value.z = scope.halfCycle; // halfCycle
+ 		this.material.uniforms[ 'config' ].value.w = scale; // scale
+ 
+ 		// functions
+@@ -157,11 +162,11 @@ class Water extends Mesh {
+ 
+ 		function updateFlow() {
+ 			
++
  			const delta = clock.getDelta();
  			const config = scope.material.uniforms[ 'config' ];
 -
 -			config.value.x += flowSpeed * delta; // flowMapOffset0
+-			config.value.y = config.value.x + halfCycle; // flowMapOffset1
 +			config.value.x += scope.flowSpeed * delta; // flowMapOffset0
- 			config.value.y = config.value.x + halfCycle; // flowMapOffset1
++			config.value.y = config.value.x + scope.halfCycle; // flowMapOffset1
  
  			// Important: The distance between offsets should be always the value of "halfCycle".
+ 			// Moreover, both offsets should be in the range of [ 0, cycle ].
+@@ -170,22 +175,22 @@ class Water extends Mesh {
+ 			if ( config.value.x >= cycle ) {
+ 
+ 				config.value.x = 0;
+-				config.value.y = halfCycle;
++				config.value.y = scope.halfCycle;
+ 
+-			} else if ( config.value.y >= cycle ) {
++			} else if ( config.value.y >= scope.cycle ) {
+ 
+-				config.value.y = config.value.y - cycle;
++				config.value.y = config.value.y - scope.cycle;
+ 
+ 			}
+ 
+ 		}
+ 
+-		//
++		
+ 
+ 		this.onBeforeRender = function ( renderer, scene, camera ) {
+ 
+ 			updateTextureMatrix( camera );
+-			updateFlow();
++			// updateFlow();
+ 
+ 			scope.visible = false;
+ 
 diff --git a/node_modules/three/src/extras/PMREMGenerator.js b/node_modules/three/src/extras/PMREMGenerator.js
 index 9e752b9..c1765b3 100644
 --- a/node_modules/three/src/extras/PMREMGenerator.js

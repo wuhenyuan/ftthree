@@ -3,7 +3,7 @@
  * @Autor: cy
  * @Date: 2021-09-09 14:56:39
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-16 15:02:53
+ * @LastEditTime: 2023-03-23 17:34:39
 -->
 
 <html lang="en">
@@ -59,6 +59,7 @@
       );
     const geometry = new ftthree.PlaneGeometry(4000, 4000);
     const river = new ftthree.River(viewer, {
+      name: 'water11',
       color: '#e8e8e8', // 颜色
       scale: 0.98, // 比例
       direction: 1, // 方向流向
@@ -66,12 +67,26 @@
       opacity: 1,
       isSky: false
     });
-    window.river = river;
-
     const mesh = new ftthree.Mesh(geometry, river.material);
     mesh.rotation.x = -Math.PI / 2;
     viewer.scene.add(mesh);
-    const mesh1 = new ftthree.Mesh(geometry, river.material);
+
+
+    const river2 = new ftthree.River(viewer, {
+      name: 'test11',
+      color: '#e8e8e8', // 颜色
+      scale: 0.98, // 比例
+      direction: 1, // 方向流向
+      speed: 0.3, //  速度
+      opacity: 1,
+      isSky: false
+    });
+
+    window.river = river;
+    window.river2 = river2;
+
+
+    const mesh1 = new ftthree.Mesh(geometry, river2.material);
     mesh1.rotation.x = -Math.PI / 2;
     mesh1.position.set(4000, 200, 0);
     viewer.scene.add(mesh1);
@@ -85,27 +100,31 @@
       水流方向: 1
 
     };
-    window.water = river.water;
     gui.addColor(params, '水流颜色').onChange(value => {
-      ftthree.River.color(value);
+      ftthree.River.color(river, value);
+      ftthree.River.color(river2, value);
     });
 
     gui.add(params, '水流密度', 0, 10).onChange(value => {
-      ftthree.River.density(value);
+      ftthree.River.density(river, value);
+      ftthree.River.density(river2, value);
     });
 
 
     gui.add(params, '水流透明度', 0, 1).onChange(value => {
-      ftthree.River.opacity(value);
+      ftthree.River.opacity(river, value);
+      ftthree.River.opacity(river2, value);
     });
 
     gui.add(params, '水流速度', 0, 1).onChange(value => {
 
-      ftthree.River.speed(value);
+      ftthree.River.speed(river, value);
+      ftthree.River.speed(river2, value);
     });
 
     gui.add(params, '水流方向', [0, 1, 2, 3]).onChange(value => {
-      ftthree.River.direction(value);
+      ftthree.River.direction(river, value);
+      ftthree.River.direction(river2, value);
     });
 
   </script>
