@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-14 10:20:20
+ * @LastEditTime: 2023-03-28 12:02:29
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -121,3 +121,12 @@
 | 17   |      [new ftThree.EffectGround](./Entity/Plane/effectGround.md)       | 网格地面扩散特效 |
 | 18   |         [new ftThree.SkyFlyLine](./Entity/Line/skyFlyLine.md)         |     上升飞线     |
 | 19   |        [new ftThree.ExplodeLight](./Animation/explodeLight.md)        |    爆炸光特效    |
+
+## 3d 真实地球组件
+
+| 序号 |                               内容                                |   说明   |
+| ---- | :---------------------------------------------------------------: | :------: |
+| 1    |       [new ftThree.RealEarth](./Entity/Sphere/realEarth.md)       | 真实地球 |
+| 2    | [new ftThree.AtmosphereInner](./Entity/Sphere/atmosphereInner.md) | 大气层内 |
+| 3    |      [new ftThree.Atmosphere](./Entity/Sphere/atmosphere.md)      |  大气层  |
+| 4    | [new ftThree.TechnologyCloud](./Entity/Sphere/technolgyCloud.md)  | 科技感云 |
