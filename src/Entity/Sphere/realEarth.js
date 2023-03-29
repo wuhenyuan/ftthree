@@ -18,10 +18,11 @@ class RealEarth extends Entity {
    * @param {number} options.opacity - 透明度
    * @param {string} options.map - 地球贴图
    * @param {string} options.color - 基础贴图颜色叠加
-   * @param {boolean} options.isBumpMap - 是否支持高度贴图
-   * @param {boolean} options.isMetalnessMap - 是否支持金属贴图
+   * @param {boolean} options.displacementMapSupport - 是否支持高度贴图
+   * @param {boolean} options.bumpMapSupport - 是否支持凹凸贴图
+   * @param {boolean} options.metalnessMapSupport - 是否支持金属贴图
    * @param {number} options.metalness - 金属度
-   * @param {boolean} options.isEmissiveMap - 是否支持发光通道
+   * @param {boolean} options.emissiveSupport - 是否支持发光通道
    * @param {boolean} options.emissiveMap - 发光纹理
    * @param {boolean} options.emissiveIntensity - 发光强度
    * @param {boolean} options.emissive - 发光颜色
@@ -33,11 +34,11 @@ class RealEarth extends Entity {
       map: earthImg,
       color: '#D5DDE9',
       opacity: 0.561,
-      isBumpMap: true,
-      isMetalnessMap: true,
+      bumpMapSupport: true,
+      metalnessMapSupport: true,
       metalness: 0.071,
-      displacementMap: true,
-      isEmissiveMap: true,
+      displacementMapSupport: true,
+      emissiveSupport: true,
       emissiveMap: emssiveImg,
       emissiveIntensity: 1.5,
       emissive: '#2D63C0'

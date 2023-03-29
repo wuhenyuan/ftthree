@@ -48,7 +48,7 @@ class AtmosphereInner extends Entity {
     this.group.add(glowMesh);
   }
 
-  initMaterial(opacity, color) {
+  initMaterial(opacity, color, inRadius) {
     const vertexShader = [
       'varying vec3 vVertexWorldPosition;',
       'varying vec3 vVertexNormal;',
@@ -85,7 +85,7 @@ class AtmosphereInner extends Entity {
       uniforms: {
         division: {
           type: 'f',
-          value: Math.sqrt(this.inRadius * this.inRadius - 1e6) / this.inRadius
+          value: Math.sqrt(inRadius * inRadius - 1e6) / inRadius
         },
         coeficient: {
           type: 'f',

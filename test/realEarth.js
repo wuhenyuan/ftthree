@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-28 11:31:35
+ * @LastEditTime: 2023-03-28 14:55:32
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -28,26 +28,26 @@ const realEarth = new RealEarth({
   map: earthImg,
   color: '#D5DDE9',
   opacity: 0.561,
-  isBumpMap: true,
-  isMetalnessMap: true,
+  bumpMapSupport: true,
+  metalnessMapSupport: true,
   metalness: 0.071,
-  displacementMap: true,
-  isEmissiveMap: true,
+  displacementMapSupport: true,
+  emissiveSupport: true,
   emissiveMap: emssiveImg,
   emissiveIntensity: 1.5,
   emissive: '#2D63C0'
 });
 
 const atmosphere = new Atmosphere({
-  height: 150,
+  height: 100,
   color: '#96D8FC',
   opacity: 1,
   name: 'atmosphere'
 });
 
 const atmosphereInner = new Atmosphere({
-  height: 100,
-  color: '#96D8FC',
+  height: 170,
+  color: '#6CC0FC',
   opacity: 1,
   name: 'atmosphereInner'
 });

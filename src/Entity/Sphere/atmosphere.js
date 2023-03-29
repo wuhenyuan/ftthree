@@ -43,7 +43,6 @@ class Atmosphere extends Entity {
     const geometry = new SphereGeometry(inRadius, 64, 64);
     const glowOutMesh = new Mesh(geometry, material.materialGlowOut);
     glowOutMesh.name = `${this.name}1${this.id}`;
-    // glowOutMesh.visible = show;
     const glowMesh = new Mesh(geometry, material.materialGlow);
     glowMesh.name = `${this.name}2${this.id}`;
     this.group.add(glowOutMesh);
@@ -64,9 +63,9 @@ class Atmosphere extends Entity {
     ].join('\n');
     const fragmentShader = [
       'uniform vec3 glowColor;',
+      'uniform float  opacity;',
       'uniform float  division;',
       'uniform float  coeficient;',
-      'uniform float  opacity;',
       'uniform float  power;',
       'uniform float  scale;',
       'varying vec3 vVertexNormal;',
@@ -77,21 +76,22 @@ class Atmosphere extends Entity {
       ' vec3 viewCameraToVertex = (viewMatrix * vec4(worldVertexToCamera, 0.0)).xyz;',
       ' viewCameraToVertex  = normalize(viewCameraToVertex);',
       ' float intensity   = coeficient + dot(vVertexNormal, viewCameraToVertex);',
-      ' if(intensity < division){ discard;}',
+      ' if(intensity > division){ discard;}',
       ' intensity = intensity / division * scale;',
       ' intensity = pow(intensity, power);',
-      ' gl_FragColor = vec4(glowColor, opacity*(1.0 - intensity));',
+      ' gl_FragColor = vec4(glowColor, opacity*intensity);',
       '}'
     ].join('\n');
+    const materialColor = new Color(color);
     const materialGlowOut = new ShaderMaterial({
       uniforms: {
         division: {
           type: 'f',
-          value: Math.sqrt(inRadius * this.inRadius - 1e6) / this.inRadius
+          value: Math.sqrt(inRadius * inRadius - 1e6) / inRadius
         },
         coeficient: {
           type: 'f',
-          value: 1e-4
+          value: -1e-4
         },
         power: {
           type: 'f',
@@ -103,7 +103,7 @@ class Atmosphere extends Entity {
         },
         glowColor: {
           type: 'c',
-          value: new Color(color)
+          value: materialColor
         },
         opacity: {
           type: 'f',
@@ -114,18 +114,17 @@ class Atmosphere extends Entity {
       fragmentShader,
       blending: NormalBlending,
       transparent: true,
-      depthWrite: false,
-      depthTest: false
+      depthWrite: false
     });
     const materialGlow = new ShaderMaterial({
       uniforms: {
         division: {
           type: 'f',
-          value: Math.sqrt(this.inRadius * this.inRadius - 1e6) / this.inRadius
+          value: Math.sqrt(inRadius * inRadius - 1e6) / inRadius
         },
         coeficient: {
           type: 'f',
-          value: 1e-4
+          value: -1e-4
         },
         power: {
           type: 'f',
@@ -137,7 +136,7 @@ class Atmosphere extends Entity {
         },
         glowColor: {
           type: 'c',
-          value: new Color(color)
+          value: materialColor
         },
         opacity: {
           type: 'f',
@@ -148,8 +147,7 @@ class Atmosphere extends Entity {
       fragmentShader,
       blending: NormalBlending,
       transparent: true,
-      depthWrite: false,
-      depthTest: false
+      depthWrite: false
     });
 
     const material = {
