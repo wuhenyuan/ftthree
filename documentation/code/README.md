@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-06 10:55:43
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-28 12:02:29
+ * @LastEditTime: 2023-03-31 14:23:44
  * @FilePath: \ftthree\documentation\code\README.md
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
@@ -130,3 +130,9 @@
 | 2    | [new ftThree.AtmosphereInner](./Entity/Sphere/atmosphereInner.md) | 大气层内 |
 | 3    |      [new ftThree.Atmosphere](./Entity/Sphere/atmosphere.md)      |  大气层  |
 | 4    | [new ftThree.TechnologyCloud](./Entity/Sphere/technolgyCloud.md)  | 科技感云 |
+
+## 增值套件
+
+| 序号 |                         内容                          |  说明  |
+| ---- | :---------------------------------------------------: | :----: |
+| 1    | [new ftThree.DigitalHuman](./Animation/digitalMan.md) | 数字人 |

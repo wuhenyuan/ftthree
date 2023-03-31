@@ -350,27 +350,6 @@ class LightsController {
     }
     this.sunlightDpi[this.sunList] = 0;
 
-    // // 主光源水平角度
-    // this.sunlightDpi[this.sunList] = (angle * Math.PI) / 180;
-    // this.sunLight[this.sunList].position.x =
-    //   (1000 - this.sunLight[this.sunList].position.y) * Math.sin(this.sunlightDpi[this.sunList]);
-    // this.sunLight[this.sunList].position.z =
-    //   (1000 - this.sunLight[this.sunList].position.y) * Math.cos(this.sunlightDpi[this.sunList]);
-    // if (this.isLensflare && this.sunList === 0) {
-    //   this.lensflare.position.x = this.sunLight[0].position.x * 10 * this.lensDistance;
-    //   this.lensflare.position.z = this.sunLight[0].position.z * 10 * this.lensDistance;
-    // }
-
-    // // 主光源高度
-    // this.sunLight[this.sunList].position.y = high * (1000 / 90);
-    // this.sunLight[this.sunList].position.x =
-    //   (1000 - this.sunLight[this.sunList].position.y) * Math.sin(this.sunlightDpi[this.sunList]);
-    // this.sunLight[this.sunList].position.z =
-    //   (1000 - this.sunLight[this.sunList].position.y) * Math.cos(this.sunlightDpi[this.sunList]);
-    // if (this.isLensflare && this.sunList === 0) {
-    //   this.lensflare.position.y = this.sunLight[0].position.y * 4 * this.lensDistance;
-    // }
-
     this.sunList++;
   }
 

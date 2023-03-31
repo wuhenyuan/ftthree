@@ -93,6 +93,13 @@ export const searchIndex = [
         "slug": "_3d-真实地球组件",
         "link": "#_3d-真实地球组件",
         "children": []
+      },
+      {
+        "level": 2,
+        "title": "增值套件",
+        "slug": "增值套件",
+        "link": "#增值套件",
+        "children": []
       }
     ],
     "path": "/code/",
@@ -148,6 +155,43 @@ export const searchIndex = [
       }
     ],
     "path": "/code/Animation/buildingSplit.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "digitalMan",
+    "headers": [
+      {
+        "level": 2,
+        "title": "title: digitalMan",
+        "slug": "title-digitalman",
+        "link": "#title-digitalman",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "DigitalHuman",
+        "slug": "digitalhuman",
+        "link": "#digitalhuman",
+        "children": [
+          {
+            "level": 3,
+            "title": "new DigitalHuman(options)",
+            "slug": "new-digitalhuman-options",
+            "link": "#new-digitalhuman-options",
+            "children": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "title": "运行示例",
+        "slug": "运行示例",
+        "link": "#运行示例",
+        "children": []
+      }
+    ],
+    "path": "/code/Animation/digitalMan.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -863,13 +907,6 @@ export const searchIndex = [
     "extraFields": []
   },
   {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/MapUtils/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
     "title": "popup",
     "headers": [],
     "path": "/code/Popup/popup.html",
@@ -880,6 +917,13 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Popup/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/MapUtils/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -2392,6 +2436,59 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "CSS3dBoard",
+    "headers": [
+      {
+        "level": 2,
+        "title": "CSS3dBoard",
+        "slug": "css3dboard-1",
+        "link": "#css3dboard-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new CSS3dBoard(options)",
+            "slug": "new-css3dboard-options",
+            "link": "#new-css3dboard-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/CSS3dBoard.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "electricShield",
+    "headers": [
+      {
+        "level": 2,
+        "title": "ElectricShield",
+        "slug": "electricshield-1",
+        "link": "#electricshield-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new ElectricShield(options)",
+            "slug": "new-electricshield-options",
+            "link": "#new-electricshield-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Other/electricShield.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Other/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "baseWall",
     "headers": [],
     "path": "/code/Entity/Line/baseWall.html",
@@ -2771,59 +2868,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Plane/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "CSS3dBoard",
-    "headers": [
-      {
-        "level": 2,
-        "title": "CSS3dBoard",
-        "slug": "css3dboard-1",
-        "link": "#css3dboard-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new CSS3dBoard(options)",
-            "slug": "new-css3dboard-options",
-            "link": "#new-css3dboard-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/CSS3dBoard.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "electricShield",
-    "headers": [
-      {
-        "level": 2,
-        "title": "ElectricShield",
-        "slug": "electricshield-1",
-        "link": "#electricshield-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new ElectricShield(options)",
-            "slug": "new-electricshield-options",
-            "link": "#new-electricshield-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Other/electricShield.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Other/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
