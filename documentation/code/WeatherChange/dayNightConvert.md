@@ -100,7 +100,16 @@ title: dayNightConvert
             modelPath: `${basisPath}/glb/library.glb`,
             dayTexturesPath: `${basisPath}/images/textures/${precision}/day/library.jpg`,
             nightTexturesPath: `${basisPath}/images/textures/${precision}/night/library.jpg`,
-            isFlip: false
+            isFlip: false,
+            isTraverse: false, // 是否遍历子节点的mesh
+            childList: [
+              {
+                childName: '',
+                dayTexturesPath: ``,
+                nightTexturesPath: ``,
+                isFlip: false
+              }
+            ]
           },
           {
             switchTimeMode: true,
@@ -374,7 +383,7 @@ title: dayNightConvert
           ssrThickness: 0,
           ssrEnabled: false, // 是否开启环境反射
           gammaEnabled: false,
-          smaaEnabled: true
+          smaaEnabled: false
         },
         backColor: '#001326'
       });

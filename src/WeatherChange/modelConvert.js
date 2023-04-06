@@ -26,28 +26,45 @@ class ModelConvert {
       const info = list[i];
       glbLayer.addGltfModel(info.modelPath, info.name, null, model => {
         this.viewer.scene.add(model);
-        const shaderMaterial = this.getShaderMaterial(
-          info.dayTexture,
-          info.nightTexture,
-          info.repeatX,
-          info.repeatY,
-          info.isFlip
-        );
-        this.shaderMaterialList.push(shaderMaterial.shader);
-        model.traverse(e => {
-          if (e.material) {
-            if (Array.isArray(e.material)) {
-              const arr = [];
-              // eslint-disable-next-line no-unused-vars
-              e.material.forEach(m => {
-                arr.push(shaderMaterial.material);
-              });
-              e.material = list;
-            } else {
-              e.material = shaderMaterial.material;
+        if (info.isTraverse) {
+          for (let j = 0; j < info.childList.length; j++) {
+            const item = info.childList[j];
+            const mesh = model.getObjectByName(item.childName);
+            if (mesh) {
+              const shaderMaterial = this.getShaderMaterial(
+                item.dayTexture,
+                item.nightTexture,
+                item.repeatX || 1,
+                item.repeatY || 1,
+                item.isFlip
+              );
+              mesh.material = shaderMaterial.material;
             }
           }
-        });
+        } else {
+          const shaderMaterial1 = this.getShaderMaterial(
+            info.dayTexture,
+            info.nightTexture,
+            info.repeatX,
+            info.repeatY,
+            info.isFlip
+          );
+          this.shaderMaterialList.push(shaderMaterial1.shader);
+          model.traverse(e => {
+            if (e.material) {
+              if (Array.isArray(e.material)) {
+                const arr = [];
+                // eslint-disable-next-line no-unused-vars
+                e.material.forEach(m => {
+                  arr.push(shaderMaterial1.material);
+                });
+                e.material = list;
+              } else {
+                e.material = shaderMaterial1.material;
+              }
+            }
+          });
+        }
       });
     }
   }
