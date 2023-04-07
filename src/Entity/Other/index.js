@@ -9,5 +9,6 @@
 import ElectricShield from './electricShield';
 import CSS3dBoard from './CSS3dBoard';
 import BuildRisingEffect from './buildRisingEffect';
+import BiPlatformIcon from './BiPlatformIcon';
 
-export { ElectricShield, CSS3dBoard, BuildRisingEffect };
+export { ElectricShield, CSS3dBoard, BuildRisingEffect, BiPlatformIcon };
