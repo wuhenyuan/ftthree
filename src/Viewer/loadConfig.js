@@ -41,6 +41,25 @@ export default class LoadConfig {
     });
   }
 
+  // 视角漫游
+  playCameraAnimations(position, target, flyTime, flyInterval = 0, i = 0) {
+    let index = i;
+    const p = position[index];
+    const t = target[index];
+    const f = flyTime[index];
+    // console.log(111);
+    this.viewer.cameraControl.setLookAt(...p, ...t, f || 1, () => {
+      if (index === position.length - 1) {
+        // console.log('end');
+        return;
+      }
+
+      setTimeout(() => {
+        this.playCameraAnimations(position, target, flyTime, flyInterval, ++index);
+      }, flyInterval * 1000);
+    });
+  }
+
   setCameraState(cameraConfig, isFly = true) {
     const {
       to,
@@ -56,16 +75,21 @@ export default class LoadConfig {
       viewDistanceMax,
       fov,
       inclinationAngleMin,
-      inclinationAngleMax
+      inclinationAngleMax,
+      position,
+      target,
+      flyTime,
+      flyInterval
     } = cameraConfig;
     if (isFly) {
       if (to) {
         this.viewer.cameraControl.camera.position.set(...to.position);
         this.viewer.cameraControl.controls.target.set(...to.target);
       } else {
-        // 兼容BI
-        this.viewer.cameraControl.camera.position.set(...cameraConfig.position[0]);
-        this.viewer.cameraControl.controls.target.set(...cameraConfig.target[0]);
+        // 兼容BI 可实现视角漫游
+        this.playCameraAnimations(position, target, flyTime, flyInterval);
+        // this.viewer.cameraControl.camera.position.set(...cameraConfig.position[0]);
+        // this.viewer.cameraControl.controls.target.set(...cameraConfig.target[0]);
       }
     }
     this.viewer.camera.near = viewDistanceMin;
