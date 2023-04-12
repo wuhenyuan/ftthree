@@ -112,12 +112,20 @@ export default class LoadConfig {
   initModel(sceneConfig) {
     const { reloadModel, themeConfig, staticSourceUrl, type } = sceneConfig;
     if (type === 'BIJson') {
-      themeConfig.map((item, index) => {
-        this.modelLayer.addModelGroup(`scene${index}`);
-        item.models.map(model => {
-          this.initIndexdDB4BI(model, `scene${index}`);
-          return model;
-        });
+      // themeConfig.map((item, index) => {
+      //   this.modelLayer.addModelGroup(`scene${index}`);
+      //   item.models.map(model => {
+      //     this.initIndexdDB4BI(model, `scene${index}`);
+      //     return model;
+      //   });
+      // });
+      // 2023/04/12 修改BI初始化模型 默认仅以状态一内容初始化模型
+      // 因为不同状态下 模型/图标除矩阵信息 显隐外一致
+      const defaultScene = themeConfig[0];
+      this.modelLayer.addModelGroup(`defaultScene`);
+      defaultScene.models.map(model => {
+        this.initIndexdDB4BI(model, `defaultScene`);
+        return model;
       });
     } else if (reloadModel) {
       themeConfig.map((item, index) => {

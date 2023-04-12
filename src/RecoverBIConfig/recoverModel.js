@@ -22,6 +22,7 @@ class ReceiveModel {
   loadModelConfig(target, jsonData) {
     const arrJsonData = this.treeToArr(jsonData.children);
     this.setMeshProperty(target, jsonData);
+    this.bindBIIndex(target, jsonData.index);
     target.traverse(child => {
       const childJsonData = arrJsonData.find(item => item.name === child.name);
       if (!childJsonData) return;
@@ -63,6 +64,10 @@ class ReceiveModel {
         }
       }
     });
+  }
+
+  bindBIIndex(entity, BIIndex) {
+    if (BIIndex) entity.BIIndex = BIIndex;
   }
 
   convertColorForm(color) {
