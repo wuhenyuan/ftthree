@@ -168,8 +168,8 @@ export default class LoadConfig {
   }
 
   initIndexdDB4BI(modelInfo, key) {
-    const { path, options } = modelInfo;
-    this.indexDB.cacheModel(path).then(res => {
+    const { options } = modelInfo;
+    this.indexDB.cacheModel(options.url).then(res => {
       this.modelLayer.addGltfModel(
         res,
         modelInfo.key,
