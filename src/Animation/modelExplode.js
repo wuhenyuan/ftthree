@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-05 11:56:20
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-11 21:18:43
+ * @LastEditors: cy
+ * @LastEditTime: 2023-04-14 18:13:13
  * @FilePath: \ftthree\src\Postprocessing\perspectiveMode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -82,6 +82,273 @@ class ModelExplode {
    */
   explodeCenter(scalar, time, isExplode = true, callback = () => {}) {
     const that = this;
+    that.model.traverse(child => {
+      const curmesh = child;
+      if (child.isMesh) {
+        // 爆炸方向
+        curmesh.userData.resultExplodeCenter = child.userData.explodeCenter;
+        curmesh.userData.worldDir = new Vector3()
+          .subVectors(child.userData.meshCenter, child.userData.explodeCenter)
+          .normalize();
+        // 爆炸距离 mesh中心点到爆炸中心点的距离
+        curmesh.userData.worldDistance = new Vector3().subVectors(
+          child.userData.meshCenter,
+          child.userData.explodeCenter
+        );
+      }
+    });
+    that.viewer.createTween({
+      startObject: isExplode ? { x: 1 } : { x: scalar },
+      endObject: isExplode ? { x: scalar } : { x: 1 },
+      update(obj) {
+        that.updateCenterScalar(that.model, obj.x);
+      },
+      duration: time * 1000 || 2000,
+      done() {
+        if (callback instanceof Function) callback();
+      }
+    });
+  }
+
+  /**
+   * @description 模型延X轴平铺
+   * @param {number} scalar - 爆炸系数
+   * @param {number} time - 动画时间（s）
+   * @param {boolean} isExplode - 爆炸与否（否=>恢复模型本身位置）
+   * @param {Function} callback - 动画完成的回调函数
+   */
+  explodeByXPlane(scalar, time, isExplode = true, callback = () => {}) {
+    const that = this;
+    that.model.traverse(child => {
+      const curmesh = child;
+      if (child.isMesh) {
+        // 爆炸方向
+        const newexplodeCenter = new Vector3(
+          child.userData.meshCenter.x,
+          child.userData.explodeCenter.y,
+          child.userData.explodeCenter.z
+        );
+        curmesh.userData.resultExplodeCenter = newexplodeCenter;
+        curmesh.userData.worldDir = new Vector3()
+          .subVectors(child.userData.meshCenter, newexplodeCenter)
+          .normalize();
+        // 爆炸距离 mesh中心点到爆炸中心点的距离
+        curmesh.userData.worldDistance = new Vector3().subVectors(
+          child.userData.meshCenter,
+          newexplodeCenter
+        );
+      }
+    });
+    that.viewer.createTween({
+      startObject: isExplode ? { x: 1 } : { x: scalar },
+      endObject: isExplode ? { x: scalar } : { x: 1 },
+      update(obj) {
+        that.updateCenterScalar(that.model, obj.x);
+      },
+      duration: time * 1000 || 2000,
+      done() {
+        if (callback instanceof Function) callback();
+      }
+    });
+  }
+
+  /**
+   * @description 模型延Y轴平铺
+   * @param {number} scalar - 爆炸系数
+   * @param {number} time - 动画时间（s）
+   * @param {boolean} isExplode - 爆炸与否（否=>恢复模型本身位置）
+   * @param {Function} callback - 动画完成的回调函数
+   */
+  explodeByYPlane(scalar, time, isExplode = true, callback = () => {}) {
+    const that = this;
+    that.model.traverse(child => {
+      const curmesh = child;
+      if (child.isMesh) {
+        // 爆炸方向
+        const newexplodeCenter = new Vector3(
+          child.userData.explodeCenter.x,
+          child.userData.meshCenter.y,
+          child.userData.explodeCenter.z
+        );
+        curmesh.userData.resultExplodeCenter = newexplodeCenter;
+        curmesh.userData.worldDir = new Vector3()
+          .subVectors(child.userData.meshCenter, newexplodeCenter)
+          .normalize();
+        // 爆炸距离 mesh中心点到爆炸中心点的距离
+        curmesh.userData.worldDistance = new Vector3().subVectors(
+          child.userData.meshCenter,
+          newexplodeCenter
+        );
+      }
+    });
+    that.viewer.createTween({
+      startObject: isExplode ? { x: 1 } : { x: scalar },
+      endObject: isExplode ? { x: scalar } : { x: 1 },
+      update(obj) {
+        that.updateCenterScalar(that.model, obj.x);
+      },
+      duration: time * 1000 || 2000,
+      done() {
+        if (callback instanceof Function) callback();
+      }
+    });
+  }
+
+  /**
+   * @description 模型延Z轴平铺
+   * @param {number} scalar - 爆炸系数
+   * @param {number} time - 动画时间（s）
+   * @param {boolean} isExplode - 爆炸与否（否=>恢复模型本身位置）
+   * @param {Function} callback - 动画完成的回调函数
+   */
+  explodeByZPlane(scalar, time, isExplode = true, callback = () => {}) {
+    const that = this;
+    that.model.traverse(child => {
+      const curmesh = child;
+      if (child.isMesh) {
+        // 爆炸方向
+        const newexplodeCenter = new Vector3(
+          child.userData.explodeCenter.x,
+          child.userData.explodeCenter.y,
+          child.userData.meshCenter.z
+        );
+        curmesh.userData.resultExplodeCenter = newexplodeCenter;
+        curmesh.userData.worldDir = new Vector3()
+          .subVectors(child.userData.meshCenter, newexplodeCenter)
+          .normalize();
+        // 爆炸距离 mesh中心点到爆炸中心点的距离
+        curmesh.userData.worldDistance = new Vector3().subVectors(
+          child.userData.meshCenter,
+          newexplodeCenter
+        );
+      }
+    });
+    that.viewer.createTween({
+      startObject: isExplode ? { x: 1 } : { x: scalar },
+      endObject: isExplode ? { x: scalar } : { x: 1 },
+      update(obj) {
+        that.updateCenterScalar(that.model, obj.x);
+      },
+      duration: time * 1000 || 2000,
+      done() {
+        if (callback instanceof Function) callback();
+      }
+    });
+  }
+
+  /**
+   * @description 模型延X轴炸开
+   * @param {number} scalar - 爆炸系数
+   * @param {number} time - 动画时间（s）
+   * @param {boolean} isExplode - 爆炸与否（否=>恢复模型本身位置）
+   * @param {Function} callback - 动画完成的回调函数
+   */
+  explodeByXAxios(scalar, time, isExplode = true, callback = () => {}) {
+    const that = this;
+    that.model.traverse(child => {
+      const curmesh = child;
+      if (child.isMesh) {
+        // 爆炸方向
+        const newexplodeCenter = new Vector3(
+          child.userData.explodeCenter.x,
+          child.userData.meshCenter.y,
+          child.userData.meshCenter.z
+        );
+        curmesh.userData.resultExplodeCenter = newexplodeCenter;
+        curmesh.userData.worldDir = new Vector3()
+          .subVectors(child.userData.meshCenter, newexplodeCenter)
+          .normalize();
+        // 爆炸距离 mesh中心点到爆炸中心点的距离
+        curmesh.userData.worldDistance = new Vector3().subVectors(
+          child.userData.meshCenter,
+          newexplodeCenter
+        );
+      }
+    });
+    that.viewer.createTween({
+      startObject: isExplode ? { x: 1 } : { x: scalar },
+      endObject: isExplode ? { x: scalar } : { x: 1 },
+      update(obj) {
+        that.updateCenterScalar(that.model, obj.x);
+      },
+      duration: time * 1000 || 2000,
+      done() {
+        if (callback instanceof Function) callback();
+      }
+    });
+  }
+
+  /**
+   * @description 模型延Y轴炸开
+   * @param {number} scalar - 爆炸系数
+   * @param {number} time - 动画时间（s）
+   * @param {boolean} isExplode - 爆炸与否（否=>恢复模型本身位置）
+   * @param {Function} callback - 动画完成的回调函数
+   */
+  explodeByYAxios(scalar, time, isExplode = true, callback = () => {}) {
+    const that = this;
+    that.model.traverse(child => {
+      const curmesh = child;
+      if (child.isMesh) {
+        // 爆炸方向
+        const newexplodeCenter = new Vector3(
+          child.userData.meshCenter.x,
+          child.userData.explodeCenter.y,
+          child.userData.meshCenter.z
+        );
+        curmesh.userData.resultExplodeCenter = newexplodeCenter;
+        curmesh.userData.worldDir = new Vector3()
+          .subVectors(child.userData.meshCenter, newexplodeCenter)
+          .normalize();
+        // 爆炸距离 mesh中心点到爆炸中心点的距离
+        curmesh.userData.worldDistance = new Vector3().subVectors(
+          child.userData.meshCenter,
+          newexplodeCenter
+        );
+      }
+    });
+    that.viewer.createTween({
+      startObject: isExplode ? { x: 1 } : { x: scalar },
+      endObject: isExplode ? { x: scalar } : { x: 1 },
+      update(obj) {
+        that.updateCenterScalar(that.model, obj.x);
+      },
+      duration: time * 1000 || 2000,
+      done() {
+        if (callback instanceof Function) callback();
+      }
+    });
+  }
+
+  /**
+   * @description 模型延Z轴炸开
+   * @param {number} scalar - 爆炸系数
+   * @param {number} time - 动画时间（s）
+   * @param {boolean} isExplode - 爆炸与否（否=>恢复模型本身位置）
+   * @param {Function} callback - 动画完成的回调函数
+   */
+  explodeByZAxios(scalar, time, isExplode = true, callback = () => {}) {
+    const that = this;
+    that.model.traverse(child => {
+      const curmesh = child;
+      if (child.isMesh) {
+        // 爆炸方向
+        const newexplodeCenter = new Vector3(
+          child.userData.meshCenter.x,
+          child.userData.meshCenter.y,
+          child.userData.explodeCenter.z
+        );
+        curmesh.userData.resultExplodeCenter = newexplodeCenter;
+        curmesh.userData.worldDir = new Vector3()
+          .subVectors(child.userData.meshCenter, newexplodeCenter)
+          .normalize();
+        // 爆炸距离 mesh中心点到爆炸中心点的距离
+        curmesh.userData.worldDistance = new Vector3().subVectors(
+          child.userData.meshCenter,
+          newexplodeCenter
+        );
+      }
+    });
     that.viewer.createTween({
       startObject: isExplode ? { x: 1 } : { x: scalar },
       endObject: isExplode ? { x: scalar } : { x: 1 },
@@ -106,7 +373,7 @@ class ModelExplode {
         value.userData.meshCenter,
         value.userData.originPosition
       );
-      const center = value.userData.explodeCenter;
+      const center = value.userData.resultExplodeCenter;
       const newPos = new Vector3().copy(center).add(distance).sub(offset);
       const localPosition = value.parent?.worldToLocal(newPos.clone());
       if (localPosition) value.position.copy(localPosition);
