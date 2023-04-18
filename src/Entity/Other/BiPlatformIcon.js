@@ -18,7 +18,7 @@ class ComputeZOrder {
 
   static sceneOnBeforeRender() {
     const arr = ComputeZOrder.filterIconNodeArray();
-    const { camera } = window.viewer;
+    const { camera } = ComputeZOrder.viewer;
     arr.forEach(el => {
       const objectData = {
         distanceToCameraSquared: RenderDOM.getDistanceToSquared(camera, el)
@@ -62,12 +62,12 @@ ComputeZOrder.cache = { objects: new WeakMap() };
 
 class BiPlatformIcon extends Object3D {
   /**
-   *
+   * @param viewer
    * @param {*} data - BI项目的icon原始上级数据
    */
-  constructor(data) {
+  constructor(viewer, data) {
     super();
-    this.viewer = window.viewer;
+    this.viewer = viewer;
 
     // icon真实/固定大小初始配置
     this.realSize = 80;
@@ -81,6 +81,7 @@ class BiPlatformIcon extends Object3D {
     this.zOrder = 0;
 
     ComputeZOrder.iconNodeArray.push(this);
+    ComputeZOrder.viewer = viewer;
     this.viewer.scene.onBeforeRender = ComputeZOrder.sceneOnBeforeRender;
 
     // object3d被移除事件

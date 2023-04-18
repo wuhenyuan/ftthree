@@ -10,6 +10,7 @@ import { GroundMirror } from '../Postprocessing/reflector';
 import Marker from '../Entity/Point/marker';
 import { bloom } from '../Postprocessing/bloom';
 import PlaneWebm from '../Entity/Plane/planeWebm';
+import { BiPlatformIcon } from '../Entity/Other';
 
 export default class EffectsManage {
   constructor(viewer, opts) {
@@ -35,6 +36,9 @@ export default class EffectsManage {
           break;
         case 'webm':
           this.addWebm(item.options);
+          break;
+        case 'icon':
+          this.initBiPlatformIcon(item);
           break;
         default:
           break;
@@ -84,6 +88,14 @@ export default class EffectsManage {
       url
     });
     this.list.push(webm);
+  }
+
+  // 初始化
+  initBiPlatformIcon(option) {
+    const icon = new BiPlatformIcon(this.viewer, option);
+    this.viewer.addEntityLayer([icon.CSS3dBoard], `css3d_${option.name}`);
+    // 初始化icon文字/内嵌图标等内容
+    icon.initContent();
   }
 
   reloadEffects(data) {

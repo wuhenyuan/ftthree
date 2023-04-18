@@ -13,15 +13,17 @@ import IndexDBCache from '../LoadModels/indexDBCache';
 
 export default class LoadConfig {
   constructor(viewer, opts) {
-    const { staticSourceUrl, themeConfig, dbVersion, type } = opts;
+    const { staticSourceUrl, themeConfig, dbVersion, type, isLoadedIcon = false } = opts;
     const { environment, cameraConfig, effects } = themeConfig[0];
-    let spaceEffectData = null;
+    let spaceEffectData = [...effects];
     this.option = { ...opts };
     this.viewer = viewer;
     this.currThemeIndex = 0;
     // 此处兼容BI场景编辑器的数据
-    if (type === 'BIJson') spaceEffectData = [...environment.spaceEffect];
-    else spaceEffectData = [...effects];
+    // if (type === 'BIJson') spaceEffectData = [...environment.spaceEffect];
+    // else spaceEffectData = [...effects];
+    // 默认不加载BI图标资源 则过滤
+    if (!isLoadedIcon) spaceEffectData = spaceEffectData.filter(item => item.type !== 'icon');
     this.effectsLayer = new EffectsManage(this.viewer, {
       data: spaceEffectData,
       staticSourceUrl
@@ -121,11 +123,10 @@ export default class LoadConfig {
       // });
       // 2023/04/12 修改BI初始化模型 默认仅以状态一内容初始化模型
       // 因为不同状态下 模型/图标除矩阵信息 显隐外一致
-      const defaultScene = themeConfig[0];
+      const { models } = themeConfig[0];
       this.modelLayer.addModelGroup(`defaultScene`);
-      defaultScene.models.map(model => {
+      models.forEach(model => {
         this.initIndexdDB4BI(model, `defaultScene`);
-        return model;
       });
     } else if (reloadModel) {
       themeConfig.map((item, index) => {
