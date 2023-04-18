@@ -79,15 +79,11 @@ class AnimationManager {
    * this.viewer.animationManager.unload(''.concat('electricShield', 'Update_').concat(this.id));
    */
   unload(name) {
-    for (let t = 0; t < this.animationHandlers.length; t++)
-      if (this.animationHandlers[t].name === name)
-        return (
-          this.animationHandlers.splice(
-            this.animationHandlers.indexOf(this.animationHandlers[t]),
-            1
-          ),
-          true
-        );
+    for (let t = 0; t < this.animationHandlers.length; t++) {
+      if (this.animationHandlers[t].name === name) {
+        return this.animationHandlers.splice(t, 1);
+      }
+    }
     return false;
   }
 
