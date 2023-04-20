@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-16 19:11:15
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-11 14:24:40
+ * @LastEditTime: 2023-04-10 16:29:03
  * @FilePath: \ftthree\src\Viewer\skyUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -39,6 +39,7 @@ class CubeSkyBox {
     const box = new Mesh(new BoxBufferGeometry(1, 1, 1));
     box.scale.set(size, size, size);
     this.sky = box;
+    this.sky.name = 'dayNightSkyBox';
     this.sky.material = this.initSkyMaterials(textures1, textures2);
     this.viewer.scene.add(this.sky);
   }
@@ -62,7 +63,8 @@ class CubeSkyBox {
    * @param {Array} list - 图片数组
    */
   loadPic(callback, url, index, list) {
-    this.textureLoader.load(`${this.basisPath}/images/sky/${url}`, texture => {
+    // "${this.basisPath}/images/sky/${url}`"
+    this.textureLoader.load(this.day.skybox.path + url, texture => {
       if (index <= 5) {
         this.day.skybox.textures.push(texture);
       } else {

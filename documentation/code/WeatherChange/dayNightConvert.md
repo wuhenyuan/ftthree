@@ -12,7 +12,7 @@ title: dayNightConvert
 
 - [DayNightConvert](#DayNightConvert)
   - [new DayNightConvert(viewer, opts)](#new_DayNightConvert_new)
-  - [.changeDay(isDay, time)](#DayNightConvert+changeDay)
+  - [.changeDay(isDay, time, callback)](#DayNightConvert+changeDay)
 
 <a name="new_DayNightConvert_new"></a>
 
@@ -27,16 +27,17 @@ title: dayNightConvert
 
 <a name="DayNightConvert+changeDay"></a>
 
-### dayNightConvert.changeDay(isDay, time)
+### dayNightConvert.changeDay(isDay, time, callback)
 
 动画开启
 
 **Kind**: instance method of [<code>DayNightConvert</code>](#DayNightConvert)
 
-| Param | Type                 | Description |
-| ----- | -------------------- | ----------- |
-| isDay | <code>boolean</code> | 是否白天    |
-| time  | <code>number</code>  | 动画时长    |
+| Param    | Type                  | Description |
+| -------- | --------------------- | ----------- |
+| isDay    | <code>boolean</code>  | 是否白天    |
+| time     | <code>number</code>   | 动画时长    |
+| callback | <code>function</code> | 动画时长    |
 
 ## **运行示例**
 
@@ -86,222 +87,217 @@ title: dayNightConvert
     <script src="../lib/ftthree.js"></script>
     <script src="../lib/dat.gui.min.js"></script>
     <script>
-      const basisPath = 'http://10.0.3.10/ftthree/daynightConvert';
       const precision = 'lowp';
+
+      const basisPath = 'http://10.0.3.10/smart_factory';
 
       // 昼夜切换的环境json配置
       const effectJson = {
-        basisPath: 'http://10.0.3.10/ftthree/daynightConvert',
+        basisPath,
         data: [
           {
-            CHS_NAME: '图书馆',
-            name: 'library',
+            CHS_NAME: '厂区',
+            name: 'changqu',
             switchTimeMode: true,
-            modelPath: `${basisPath}/glb/library.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/library.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/library.jpg`,
+            modelPath: null,
+            dayTexturesPath: ``,
+            nightTexturesPath: ``,
             isFlip: false,
-            isTraverse: false, // 是否遍历子节点的mesh
+            isTraverse: true, // 是否遍历子节点的mesh
             childList: [
               {
-                childName: '',
-                dayTexturesPath: ``,
-                nightTexturesPath: ``,
+                childName: 'Alou_',
+                dayTexturesPath: `${basisPath}/texture/day/Alou_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/Alou_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'Blou',
+                dayTexturesPath: `${basisPath}/texture/day/Blou_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/Blou_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'boli',
+                dayTexturesPath: `${basisPath}/texture/day/boli_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/boli_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'caodi',
+                dayTexturesPath: `${basisPath}/texture/day/caodi_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/caodi_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'Clou',
+                dayTexturesPath: `${basisPath}/texture/day/Clou_Base_Color.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/Clou_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'damen',
+                dayTexturesPath: `${basisPath}/texture/day/damen_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/damen_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'dengdai_01',
+                dayTexturesPath: `${basisPath}/texture/day/dengdai_01_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/dengdai_01_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'dengdai_02',
+                dayTexturesPath: `${basisPath}/texture/day/dengdai_02_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/dengdai_02_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'dengdai_03',
+                dayTexturesPath: `${basisPath}/texture/day/dengdai_03_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/dengdai_03_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'feixian_01',
+                dayTexturesPath: `${basisPath}/texture/day/feixian_01.jpg`,
+                nightTexturesPath: `${basisPath}/texture/day/feixian_01.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'feixian_02',
+                dayTexturesPath: `${basisPath}/texture/day/feixian_02.jpg`,
+                nightTexturesPath: `${basisPath}/texture/day/feixian_02.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'guoqi_01',
+                dayTexturesPath: `${basisPath}/texture/day/guoqi_01_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/day/guoqi_01_bai.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'guoqi_02',
+                dayTexturesPath: `${basisPath}/texture/day/guoqi_02_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/day/guoqi_02_bai.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'PL_01',
+                dayTexturesPath: `${basisPath}/texture/day/PL_01_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/PL_01_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'PL_02',
+                dayTexturesPath: `${basisPath}/texture/day/PL_02_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/PL_02_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'PL_03',
+                dayTexturesPath: `${basisPath}/texture/day/PL_03_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/PL_03_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'qiao',
+                dayTexturesPath: `${basisPath}/texture/day/qiao_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/qiao_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'tm_01',
+                dayTexturesPath: `${basisPath}/texture/day/tm_01.jpg`,
+                nightTexturesPath: `${basisPath}/texture/day/tm_01.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'tm_02',
+                dayTexturesPath: `${basisPath}/texture/day/tm_02.jpg`,
+                nightTexturesPath: `${basisPath}/texture/day/tm_02.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'wang',
+                dayTexturesPath: `${basisPath}/texture/day/wang.jpg`,
+                nightTexturesPath: `${basisPath}/texture/day/wang.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'weilan',
+                dayTexturesPath: `${basisPath}/texture/day/weilan_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/weilan_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'wufeng_01',
+                dayTexturesPath: `${basisPath}/texture/day/wufeng_01_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/wufeng_01_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'wufeng_02',
+                dayTexturesPath: `${basisPath}/texture/day/wufeng_02_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/day/wufeng_02_bai.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'wufeng_03',
+                dayTexturesPath: `${basisPath}/texture/day/wufeng_03_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/day/wufeng_03_bai.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'wufeng_04',
+                dayTexturesPath: `${basisPath}/texture/day/wufeng_04.jpg`,
+                nightTexturesPath: `${basisPath}/texture/day/wufeng_04.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'wufeng_05',
+                dayTexturesPath: `${basisPath}/texture/day/wufeng_05.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/wufeng_05_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'wufeng_06',
+                dayTexturesPath: `${basisPath}/texture/day/wufeng_06_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/wufeng_06_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'wufeng_07',
+                dayTexturesPath: `${basisPath}/texture/day/wufeng_07_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/wufeng_07_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'wufeng_08',
+                dayTexturesPath: `${basisPath}/texture/day/wufeng_08_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/wufeng_08_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'wufeng_09',
+                dayTexturesPath: `${basisPath}/texture/day/wufeng_09_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/wufeng_09_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'wufeng_10',
+                dayTexturesPath: `${basisPath}/texture/day/wufeng_10_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/wufeng_10_hei.jpg`,
+                isFlip: false
+              },
+              {
+                childName: 'xdm',
+                dayTexturesPath: `${basisPath}/texture/day/xdm_bai.jpg`,
+                nightTexturesPath: `${basisPath}/texture/night/xdm_hei.jpg`,
                 isFlip: false
               }
             ]
-          },
-          {
-            switchTimeMode: true,
-            CHS_NAME: '体育馆',
-            name: 'stadium',
-            modelPath: `${basisPath}/glb/stadium.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/stadium.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/stadium.jpg`,
-            isFlip: false
-          },
-          {
-            switchTimeMode: true,
-            CHS_NAME: '食堂',
-            name: 'dining',
-            modelPath: `${basisPath}/glb/dining.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/dining.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/dining.jpg`,
-            isFlip: false
-          },
-          {
-            switchTimeMode: true,
-            CHS_NAME: '围栏',
-            name: 'fence',
-            modelPath: `${basisPath}/glb/fence.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/fence.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/fence.jpg`,
-            isFlip: false
-          },
-          {
-            switchTimeMode: true,
-            CHS_NAME: '钟表',
-            name: 'clock',
-            modelPath: `${basisPath}/glb/clock.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/clock.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/clock.jpg`,
-            isFlip: false
-          },
-          {
-            switchTimeMode: true,
-            CHS_NAME: '操场',
-            name: 'playground',
-            modelPath: `${basisPath}/glb/playground.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/playground.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/playground.jpg`,
-            isFlip: false
-          },
-          {
-            CHS_NAME: '宿舍',
-            switchTimeMode: true,
-            name: 'dorm',
-            modelPath: `${basisPath}/glb/dorm.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/dorm.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/dorm.jpg`,
-            isFlip: false
-          },
-          {
-            switchTimeMode: true,
-            CHS_NAME: '地面',
-            name: 'ground',
-            modelPath: `${basisPath}/glb/ground.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/ground.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/ground.jpg`,
-            isFlip: false
-          },
-          {
-            CHS_NAME: '教学楼A1',
-            switchTimeMode: true,
-            group: 'teaching',
-            name: 'teaching_A1',
-            modelPath: `${basisPath}/glb/teaching_A1.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`,
-            isFlip: false
-          },
-          {
-            CHS_NAME: '教学楼A2',
-            switchTimeMode: true,
-            group: 'teaching',
-            name: 'teaching_A2',
-            modelPath: `${basisPath}/glb/teaching_A2.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A2.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A2.jpg`,
-            isFlip: false
-          },
-          {
-            CHS_NAME: '教学楼A3',
-            switchTimeMode: true,
-            group: 'teaching',
-            name: 'teaching_A3',
-            modelPath: `${basisPath}/glb/teaching_A3.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A3.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A3.jpg`,
-            isFlip: false
-          },
-          {
-            CHS_NAME: '教学楼A4',
-            switchTimeMode: true,
-            group: 'teaching',
-            name: 'teaching_A4',
-            modelPath: `${basisPath}/glb/teaching_A4.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A4.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A4.jpg`,
-            isFlip: false
-          },
-          {
-            CHS_NAME: '教学楼B1',
-            switchTimeMode: true,
-            group: 'teaching',
-            name: 'teaching_B1',
-            modelPath: `${basisPath}/glb/teaching_B1.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`,
-            isFlip: false
-          },
-          {
-            CHS_NAME: '教学楼B2',
-            switchTimeMode: true,
-            group: 'teaching',
-            name: 'teaching_B2',
-            modelPath: `${basisPath}/glb/teaching_B2.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A2.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A2.jpg`,
-            isFlip: false
-          },
-          {
-            CHS_NAME: '教学楼B3',
-            switchTimeMode: true,
-            group: 'teaching',
-            name: 'teaching_B3',
-            modelPath: `${basisPath}/glb/teaching_B3.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A3.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A3.jpg`,
-            isFlip: false
-          },
-          {
-            CHS_NAME: '教学楼B4',
-            switchTimeMode: true,
-            group: 'teaching',
-            name: 'teaching_B4',
-            modelPath: `${basisPath}/glb/teaching_B4.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A4.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A4.jpg`,
-            isFlip: false
-          },
-          {
-            switchTimeMode: true,
-            CHS_NAME: '校门',
-            name: 'gate',
-            modelPath: `${basisPath}/glb/gate.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/gate.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/gate.jpg`,
-            isFlip: false
-          },
-
-          {
-            CHS_NAME: '行政楼A1',
-            switchTimeMode: true,
-            group: 'office',
-            name: 'office_A1',
-            modelPath: `${basisPath}/glb/office_A1.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/office_A1.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/office_A1.jpg`,
-            isFlip: false
-          },
-          {
-            CHS_NAME: '行政楼A2',
-            switchTimeMode: true,
-            group: 'office',
-            name: 'office_A2',
-            modelPath: `${basisPath}/glb/office_A2.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/teaching_A1.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/teaching_A1.jpg`,
-            isFlip: false
-          },
-          {
-            CHS_NAME: '行政楼A3',
-            switchTimeMode: true,
-            group: 'office',
-            name: 'office_A3',
-            modelPath: `${basisPath}/glb/office_A3.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/office_A3.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/office_A3.jpg`,
-            isFlip: false
-          },
-          {
-            switchTimeMode: true,
-            CHS_NAME: '智能设备',
-            name: 'equipment',
-            modelPath: `${basisPath}/glb/device.glb`,
-            dayTexturesPath: `${basisPath}/images/textures/${precision}/day/device.jpg`,
-            nightTexturesPath: `${basisPath}/images/textures/${precision}/night/device.jpg`,
-            isFlip: false
           }
         ],
         day: {
@@ -310,13 +306,14 @@ title: dayNightConvert
             color: '#777777'
           },
           skybox: {
+            path: `${basisPath}/images/sky/`,
             names: [
-              'posx.png', // 右(-1,0,0)
-              'negx.png', // 左(1,0,0)
-              'posy.png', // 上(0,1,0)
-              'negy.png', // 下(0,-1,0)
-              'posz.png', // 前(0,0,1)
-              'negz.png' // 后(0,0,-1)
+              'posx.png', // 右(-1,0,0)
+              'negx.png', // 左(1,0,0)
+              'posy.png', // 上(0,1,0)
+              'negy.png', // 下(0,-1,0)
+              'posz.png', // 前(0,0,1)
+              'negz.png' // 后(0,0,-1)
             ],
             textures: [],
             size: 10000,
@@ -337,14 +334,14 @@ title: dayNightConvert
             color: '#777777'
           },
           skybox: {
-            path: basisPath + 'images/sky/',
+            path: `${basisPath}image/skybox/sky`,
             names: [
-              'px.png', // 右(-1,0,0)
-              'nx.png', // 左(1,0,0)
-              'py.png', // 上(0,1,0)
-              'ny.png', // 下(0,-1,0)
-              'pz.png', // 前(0,0,1)
-              'nz.png' // 后(0,0,-1)
+              'px.png', // 右(-1,0,0)
+              'nx.png', // 左(1,0,0)
+              'py.png', // 上(0,1,0)
+              'ny.png', // 下(0,-1,0)
+              'pz.png', // 前(0,0,1)
+              'nz.png' // 后(0,0,-1)
             ],
             textures: [],
             size: 10000,
@@ -356,14 +353,10 @@ title: dayNightConvert
           envTexture: {
             intensity: 0.3,
             name: 'night',
-            path: basisPath + 'images/env/hdr4/',
+            path: `${basisPath}image/env/hdr4/`,
             imgPaths: ['px.png', 'nx.png', 'py.png', 'ny.png', 'pz.png', 'nz.png']
           }
         }
-      };
-
-      this.time = {
-        value: 0.0
       };
 
       let container = document.getElementById('three-container');
@@ -391,15 +384,29 @@ title: dayNightConvert
       viewer.camera.far = 100000;
       viewer.ambientLight.intensity = 2;
 
-      const dayNightConvert = new ftthree.DayNightConvert(viewer, effectJson);
+      const glbLayer = new ftthree.GlbLayer(viewer.renderer);
+      glbLayer.addGltfModel(
+        `http://10.0.3.10/smart_factory/glb/A5.glb`,
+        'changqu',
+        null,
+        model => {
+          console.log(model);
+          viewer.scene.add(model);
+        },
+        false
+      );
 
-      const gui = new dat.GUI();
-      const params = {
-        白天: true
-      };
-      gui.add(params, '白天').onChange(value => {
-        dayNightConvert.changeDay(value, 2000);
-      });
+      setTimeout(() => {
+        const dayNightConvert = new ftthree.DayNightConvert(viewer, effectJson);
+
+        const gui = new dat.GUI();
+        const params = {
+          白天: true
+        };
+        gui.add(params, '白天').onChange(value => {
+          dayNightConvert.changeDay(value, 2000);
+        });
+      }, 5000);
     </script>
   </body>
 </html>

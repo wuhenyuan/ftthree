@@ -335,6 +335,13 @@ export const searchIndex = [
     "extraFields": []
   },
   {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/DrawHelper/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
     "title": "avatarControl",
     "headers": [
       {
@@ -556,13 +563,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Control/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/DrawHelper/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -2358,9 +2358,9 @@ export const searchIndex = [
           },
           {
             "level": 3,
-            "title": "dayNightConvert.changeDay(isDay, time)",
-            "slug": "daynightconvert-changeday-isday-time",
-            "link": "#daynightconvert-changeday-isday-time",
+            "title": "dayNightConvert.changeDay(isDay, time, callback)",
+            "slug": "daynightconvert-changeday-isday-time-callback",
+            "link": "#daynightconvert-changeday-isday-time-callback",
             "children": []
           }
         ]
@@ -2432,225 +2432,6 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/WeatherChange/__index__.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "baseWall",
-    "headers": [],
-    "path": "/code/Entity/Line/baseWall.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "flowGlowPlaneLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FlowGlowPlaneLine",
-        "slug": "flowglowplaneline-1",
-        "link": "#flowglowplaneline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FlowGlowPlaneLine(options)",
-            "slug": "new-flowglowplaneline-options",
-            "link": "#new-flowglowplaneline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/flowGlowPlaneLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "flowLine",
-    "headers": [],
-    "path": "/code/Entity/Line/flowLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "flowTrailPlaneLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "FlowTrailPlaneLine",
-        "slug": "flowtrailplaneline-1",
-        "link": "#flowtrailplaneline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new FlowTrailPlaneLine(options)",
-            "slug": "new-flowtrailplaneline-options",
-            "link": "#new-flowtrailplaneline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/flowTrailPlaneLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "repeatWall",
-    "headers": [
-      {
-        "level": 2,
-        "title": "RepeatWall",
-        "slug": "repeatwall-1",
-        "link": "#repeatwall-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new RepeatWall(options)",
-            "slug": "new-repeatwall-options",
-            "link": "#new-repeatwall-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/repeatWall.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "rippleWall",
-    "headers": [
-      {
-        "level": 2,
-        "title": "RippleWall",
-        "slug": "ripplewall-1",
-        "link": "#ripplewall-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new RippleWall(options)",
-            "slug": "new-ripplewall-options",
-            "link": "#new-ripplewall-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/rippleWall.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "skyflyline",
-    "headers": [
-      {
-        "level": 2,
-        "title": "title: skyflyline",
-        "slug": "title-skyflyline",
-        "link": "#title-skyflyline",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "SkyFlyLine",
-        "slug": "skyflyline-1",
-        "link": "#skyflyline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new SkyFlyLine(options)",
-            "slug": "new-skyflyline-options",
-            "link": "#new-skyflyline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/skyflyline.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "soildLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "title: soildLine",
-        "slug": "title-soildline",
-        "link": "#title-soildline",
-        "children": []
-      },
-      {
-        "level": 2,
-        "title": "SoildLine",
-        "slug": "soildline-1",
-        "link": "#soildline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new SoildLine(options)",
-            "slug": "new-soildline-options",
-            "link": "#new-soildline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/soildLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "spriteLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "SpriteLine",
-        "slug": "spriteline-1",
-        "link": "#spriteline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new SpriteLine(options)",
-            "slug": "new-spriteline-options",
-            "link": "#new-spriteline-options",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/spriteLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "textureLine",
-    "headers": [
-      {
-        "level": 2,
-        "title": "TextureLine",
-        "slug": "textureline-1",
-        "link": "#textureline-1",
-        "children": [
-          {
-            "level": 3,
-            "title": "new TextureLine(opts)",
-            "slug": "new-textureline-opts",
-            "link": "#new-textureline-opts",
-            "children": []
-          }
-        ]
-      }
-    ],
-    "path": "/code/Entity/Line/textureLine.html",
-    "pathLocale": "/",
-    "extraFields": []
-  },
-  {
-    "title": "__index__",
-    "headers": [],
-    "path": "/code/Entity/Line/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },
@@ -2988,6 +2769,225 @@ export const searchIndex = [
     "title": "__index__",
     "headers": [],
     "path": "/code/Entity/Point/__index__.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "baseWall",
+    "headers": [],
+    "path": "/code/Entity/Line/baseWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "flowGlowPlaneLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FlowGlowPlaneLine",
+        "slug": "flowglowplaneline-1",
+        "link": "#flowglowplaneline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FlowGlowPlaneLine(options)",
+            "slug": "new-flowglowplaneline-options",
+            "link": "#new-flowglowplaneline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/flowGlowPlaneLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "flowLine",
+    "headers": [],
+    "path": "/code/Entity/Line/flowLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "flowTrailPlaneLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "FlowTrailPlaneLine",
+        "slug": "flowtrailplaneline-1",
+        "link": "#flowtrailplaneline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new FlowTrailPlaneLine(options)",
+            "slug": "new-flowtrailplaneline-options",
+            "link": "#new-flowtrailplaneline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/flowTrailPlaneLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "repeatWall",
+    "headers": [
+      {
+        "level": 2,
+        "title": "RepeatWall",
+        "slug": "repeatwall-1",
+        "link": "#repeatwall-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new RepeatWall(options)",
+            "slug": "new-repeatwall-options",
+            "link": "#new-repeatwall-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/repeatWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "rippleWall",
+    "headers": [
+      {
+        "level": 2,
+        "title": "RippleWall",
+        "slug": "ripplewall-1",
+        "link": "#ripplewall-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new RippleWall(options)",
+            "slug": "new-ripplewall-options",
+            "link": "#new-ripplewall-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/rippleWall.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "skyflyline",
+    "headers": [
+      {
+        "level": 2,
+        "title": "title: skyflyline",
+        "slug": "title-skyflyline",
+        "link": "#title-skyflyline",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "SkyFlyLine",
+        "slug": "skyflyline-1",
+        "link": "#skyflyline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new SkyFlyLine(options)",
+            "slug": "new-skyflyline-options",
+            "link": "#new-skyflyline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/skyflyline.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "soildLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "title: soildLine",
+        "slug": "title-soildline",
+        "link": "#title-soildline",
+        "children": []
+      },
+      {
+        "level": 2,
+        "title": "SoildLine",
+        "slug": "soildline-1",
+        "link": "#soildline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new SoildLine(options)",
+            "slug": "new-soildline-options",
+            "link": "#new-soildline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/soildLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "spriteLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "SpriteLine",
+        "slug": "spriteline-1",
+        "link": "#spriteline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new SpriteLine(options)",
+            "slug": "new-spriteline-options",
+            "link": "#new-spriteline-options",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/spriteLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "textureLine",
+    "headers": [
+      {
+        "level": 2,
+        "title": "TextureLine",
+        "slug": "textureline-1",
+        "link": "#textureline-1",
+        "children": [
+          {
+            "level": 3,
+            "title": "new TextureLine(opts)",
+            "slug": "new-textureline-opts",
+            "link": "#new-textureline-opts",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "path": "/code/Entity/Line/textureLine.html",
+    "pathLocale": "/",
+    "extraFields": []
+  },
+  {
+    "title": "__index__",
+    "headers": [],
+    "path": "/code/Entity/Line/__index__.html",
     "pathLocale": "/",
     "extraFields": []
   },

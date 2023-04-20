@@ -218,6 +218,7 @@ class Viewer {
     if (opts.config) {
       this.isLoadConfig = true;
       const { config, modelCallback, indexdDBCallback } = opts;
+      this.config = opts.config; // 存一份配置在viewer里面后期获取
       this.sceneConfig = new LoadConfig(this, { ...config, modelCallback, indexdDBCallback });
     } else {
       this.camera.position.set(opts.center[0], opts.center[1], opts.height);

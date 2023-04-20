@@ -1,4 +1,4 @@
-## 0.3.4 (2023-03-31)
+## 0.3.4 (2023-04-06)
 
 ### ✨ Features | 新功能
 
@@ -227,6 +227,7 @@
 - **components:** 增加雨滴更新方法 ([3e1e0f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3e1e0f5))
 - **components:** 增加重采样以及修复 loadconfig 部分不显示问题 ([9f5f3b1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9f5f3b1))
 - **components:** 增加 gltfloader 扩展以及 hdr 的室内扩展 ([125a697](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/125a697))
+- **components:** 昼夜切换新增子节点替换 ([15772d4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/15772d4))
 - **components:** css3dresize 失效问题修复 ([dff722a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dff722a))
 - **components:** d 修复网格热力 BUG ([c11c038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c11c038))
 - **components:** renderer 引入多渲染目标，对后处理逻辑进行优化 ([bb75208](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bb75208))

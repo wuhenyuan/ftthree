@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-06-10 11:50:24
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-10-19 15:40:43
+ * @LastEditTime: 2023-04-19 15:52:08
  */
 import { Vector2, MeshBasicMaterial, ShaderMaterial, Layers } from 'three';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
@@ -87,7 +87,14 @@ function darkenNonBloomed(bloomLayer, materials) {
     const tObj = obj;
     if ((obj.isMesh || obj.isSprite || obj.isLine) && bloomLayer.test(obj.layers) === false) {
       tMaterials[obj.uuid] = obj.material;
-      tObj.material.colorWrite = false;
+      if (tObj.material instanceof Array) {
+        for (let i = 0; i < tObj.material.length; i++) {
+          const material = tObj.material[i];
+          material.colorWrite = false;
+        }
+      } else {
+        tObj.material.colorWrite = false;
+      }
     }
   };
 }
@@ -102,6 +109,14 @@ function restoreMaterial(materials) {
     const tObj = obj;
     if (materials[obj.uuid]) {
       tObj.material.colorWrite = true;
+      if (tObj.material instanceof Array) {
+        for (let i = 0; i < tObj.material.length; i++) {
+          const material1 = tObj.material[i];
+          material1.colorWrite = true;
+        }
+      } else {
+        tObj.material.colorWrite = true;
+      }
       delete tMaterials[obj.uuid];
     }
   };

@@ -1,5 +1,4 @@
 import { TextureLoader, RepeatWrapping, ShaderMaterial, DoubleSide } from 'three';
-import GlbLayer from '../LoadService/glbLayer';
 
 /**
  * @description  模型风格转换
@@ -16,16 +15,17 @@ class ModelConvert {
     this.shaderMaterialList = [];
     Object.assign(this, opts);
     this.loadImages(() => {
-      this.loadModel(this.basispath, this.data);
+      // this.loadModel(this.basispath, this.data);
+      this.loadModel(this.data);
     });
   }
 
-  loadModel(basispath, list) {
-    const glbLayer = new GlbLayer(this.viewer.renderer);
+  loadModel(list) {
+    // const glbLayer = new GlbLayer(this.viewer.renderer);
     for (let i = 0; i < list.length; i++) {
       const info = list[i];
-      glbLayer.addGltfModel(info.modelPath, info.name, null, model => {
-        this.viewer.scene.add(model);
+      const model = this.viewer.scene.getObjectByName(info.name);
+      if (model) {
         if (info.isTraverse) {
           for (let j = 0; j < info.childList.length; j++) {
             const item = info.childList[j];
@@ -65,7 +65,9 @@ class ModelConvert {
             }
           });
         }
-      });
+      } else {
+        console.log('没找到模型');
+      }
     }
   }
 
@@ -178,13 +180,20 @@ class ModelConvert {
    */
   loadImages(callback) {
     const index = 0;
-    this.loadPic(
-      callback,
-      this.data[index].dayTexturesPath,
-      this.data[index].nightTexturesPath,
-      index,
-      this.data
-    );
+    if (this.data[index].isTraverse) {
+      for (let i = 0; i < this.data[index].childList.length; i++) {
+        const list = this.data[index].childList;
+        this.loadPic(callback, list[i].dayTexturesPath, list[i].nightTexturesPath, i, list);
+      }
+    } else {
+      this.loadPic(
+        callback,
+        this.data[index].dayTexturesPath,
+        this.data[index].nightTexturesPath,
+        index,
+        this.data
+      );
+    }
   }
 }
 

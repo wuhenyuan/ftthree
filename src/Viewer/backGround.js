@@ -33,6 +33,7 @@ class BackGround {
   }
 
   addBackGround(opts) {
+    this.skyGroup.userData = opts; // 存在userData里面
     this.skyGroup.clear();
     this.animationManager.unload(''.concat('dynamicSky', 'Update_').concat('123123')); // 移除动画
     switch (opts.type) {
