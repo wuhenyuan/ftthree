@@ -22,7 +22,7 @@ class ReceiveModel {
   loadModelConfig(target, jsonData) {
     const arrJsonData = this.treeToArr(jsonData.children);
     this.setMeshProperty(target, jsonData);
-    this.bindBIIndex(target, jsonData.index);
+    this.saveBIData(target, jsonData);
     target.traverse(child => {
       const childJsonData = arrJsonData.find(item => item.name === child.name);
       if (!childJsonData) return;
@@ -60,10 +60,17 @@ class ReceiveModel {
           // eslint-disable-next-line no-param-reassign
           child.material = ocean.material;
         } else {
-          this.receiveMaterial.loadMaterial(child.material, materialConfig);
+          this.receiveMaterial.loadMaterial(child.material, materialConfig, target);
         }
       }
     });
+  }
+
+  saveBIData(target, BIData) {
+    if (BIData) {
+      target.BIData = BIData;
+      this.bindBIIndex(target, BIData.index);
+    } else console.warn('缺失BIData');
   }
 
   bindBIIndex(entity, BIIndex) {

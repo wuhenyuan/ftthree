@@ -63,21 +63,23 @@ class ReceiveMaterial {
     };
   }
 
-  loadMaterial(material, jsonData) {
+  loadMaterial(material, jsonData, target) {
     Object.keys(jsonData).map(propObj => {
       const temp = {
         prop: propObj,
         value: jsonData[propObj]
       };
-      this.setMaterialProperty(material, temp);
+      this.setMaterialProperty(material, temp, target);
     });
   }
 
-  setMaterialProperty(material, jsonData) {
+  setMaterialProperty(material, jsonData, target) {
     // const sharedStandardMaterialNodes = this.getSharedMaterialNodes(target);
     const mtl = material;
     if (!mtl) return;
     const { value, prop } = jsonData;
+    const mtlData = target.BIData.material[material.name];
+    // const mtlData = material[jsonData.name];
     switch (prop) {
       case 'map':
       case 'metalnessMap':
@@ -150,21 +152,22 @@ class ReceiveMaterial {
       case 'fog':
       case 'roughness':
         if (prop === 'mapIntensity' && !mtl.onBeforeCompileEndSign) {
-          setTimeout(() => {
-            mtl[prop] = value;
-          }, 300);
-        } else {
-          mtl[prop] = value;
-        }
-
+          mtl.color.set(mtlData.color);
+          mtl.color.multiplyScalar(jsonData.value);
+        } else mtl[prop] = value;
         break;
       case 'color':
-      case 'emissive':
-        if (!(value && value.startsWith('#')) && !value.startsWith('rgba')) {
-          mtl[prop].set(`#${value}`);
-        }
-        mtl[prop].set(value);
+      case 'emissive': {
+        let temp;
+        if ((jsonData.value && jsonData.value.startsWith('#')) || jsonData.value.startsWith('rgba'))
+          temp = jsonData.value;
+        else temp = `#${jsonData.value}`;
+
+        mtl[jsonData.prop].set(temp);
+
+        if (jsonData.prop === 'color') mtl.color.multiplyScalar(mtlData.mapIntensity);
         break;
+      }
       case 'ScreenSpaceReflection': // ssr
         // if (sharedStandardMaterialNodes && sharedStandardMaterialNodes[name]) {
         //   if (value) {
