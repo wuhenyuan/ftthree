@@ -25,17 +25,17 @@ title: firstPersonCameraControl
 
 第一人称控制（带碰撞检测）
 
-| Param             | Type                | Description                                                                                                                       |
-| ----------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| opts              | <code>object</code> | 参数                                                                                                                              |
-| opts.viewer       | <code>Viewer</code> | 场景类                                                                                                                            |
-| opts.isOctree     | <code>Array</code>  | 是否开启八叉树碰撞，默认射线检测(大场景亦可)。八叉树（碰撞较为流畅，超过 4 万面场景建立八叉树会有卡顿崩溃问题，目前适用于小场景） |
-| opts.colliders    | <code>Array</code>  | 碰撞对象                                                                                                                          |
-| opts.moveSpeed    | <code>number</code> | 移动速度                                                                                                                          |
-| opts.speedUp      | <code>number</code> | 加速度（同时按 shift 后的速度倍数）                                                                                               |
-| opts.lookSpeed    | <code>number</code> | 转向速度                                                                                                                          |
-| opts.distance     | <code>number</code> | 前后碰撞的距离                                                                                                                    |
-| opts.personHeight | <code>number</code> | 人的高度                                                                                                                          |
+| Param             | Type                 | Description                                                                                                                       |
+| ----------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| opts              | <code>object</code>  | 参数                                                                                                                              |
+| opts.viewer       | <code>Viewer</code>  | 场景类                                                                                                                            |
+| opts.isOctree     | <code>boolean</code> | 是否开启八叉树碰撞，默认射线检测(大场景亦可)。八叉树（碰撞较为流畅，超过 4 万面场景建立八叉树会有卡顿崩溃问题，目前适用于小场景） |
+| opts.colliders    | <code>Array</code>   | 碰撞对象                                                                                                                          |
+| opts.moveSpeed    | <code>number</code>  | 移动速度                                                                                                                          |
+| opts.speedUp      | <code>number</code>  | 加速度（同时按 shift 后的速度倍数）                                                                                               |
+| opts.lookSpeed    | <code>number</code>  | 转向速度                                                                                                                          |
+| opts.distance     | <code>number</code>  | 前后碰撞的距离                                                                                                                    |
+| opts.personHeight | <code>number</code>  | 人的高度                                                                                                                          |
 
 <a name="FirstPersonCameraControl+colliders"></a>
 

@@ -6,7 +6,7 @@ class FirstPersonCameraControl {
    * @description 第一人称控制（带碰撞检测）
    * @param {object} opts - 参数
    * @param {Viewer}opts.viewer - 场景类
-   * @param {Array} opts.isOctree - 是否开启八叉树碰撞，默认射线检测(大场景亦可)。八叉树（碰撞较为流畅，超过4万面场景建立八叉树会有卡顿崩溃问题，目前适用于小场景）
+   * @param {boolean} opts.isOctree - 是否开启八叉树碰撞，默认射线检测(大场景亦可)。八叉树（碰撞较为流畅，超过4万面场景建立八叉树会有卡顿崩溃问题，目前适用于小场景）
    * @param {Array} opts.colliders - 碰撞对象
    * @param {number} opts.moveSpeed - 移动速度
    * @param {number} opts.speedUp - 加速度（同时按shift后的速度倍数）

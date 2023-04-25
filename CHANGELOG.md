@@ -1,4 +1,4 @@
-## 0.3.4 (2023-04-06)
+## 0.3.4 (2023-04-20)
 
 ### ✨ Features | 新功能
 
@@ -16,6 +16,10 @@
 - **components:** 1、新增 label 目录 2、新增 marker 图标功能 3、新增点击事件注册 ([4094650](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4094650))
 - **components:** 1、修改加载模型时的动画处理类 2、修改 css3d 类 ([8105362](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8105362))
 - **components:** 1、增加模型动画参数 startTime，用于动画延迟启动 ([981d24b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/981d24b))
+- **components:** 1.2023/04/12 修改 BI 初始化模型 默认仅以状态一内容初始化模型 2.初始化 BI 模型新增绑定对应 BIindex ([fa4c329](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fa4c329))
+- **components:** 1.新增兼容 BI 编辑器图标的类 交互弹窗注释尚未补充 仅给图标类写完注释 ([f1e8680](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f1e8680))
+- **components:** 1.新增兼容 BI 的视角漫游功能 ([b4a49f6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4a49f6))
+- **components:** 1.在 effect 初始化新增 BI 图标的创建 2.新增 isLoadedIcon 控制默认不加载图标 3.优化 biIcon 类 ([bb06ca4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bb06ca4))
 - **components:** 补充提交 vuepress 的文档 ([aa43535](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aa43535))
 - **components:** 补充 vuepress 的提交 ([9a9cf55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9a9cf55))
 - **components:** 补充 vuepress 相关文件的提交 ([b95db4c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b95db4c))
@@ -114,6 +118,7 @@
 - **components:** 修改反射以及外轮廓逻辑 ([d76e18b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d76e18b))
 - **components:** 修改切换专题参数，增加是否渐隐渐现 ([1096c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1096c6d))
 - **components:** 修改专题切换逻辑 ([e8411c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8411c4))
+- **components:** feat: 优化取消动画的注册 unlaod 逻辑 ([cd63531](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cd63531))
 - **components:** hdr 新增 exr 加载类型 ([3fd18af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3fd18af))
 - **components:** he 合并代码 ([4bd18b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bd18b2))
 - **components:** object3d 默认 z 向上 ([80fae80](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80fae80))
@@ -122,6 +127,7 @@
 - **components:** threejs 版本上升为 134 ([7d06e6f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7d06e6f))
 - **components:** viewer 新增 logo 标注 ([3e6fe30](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3e6fe30))
 - **components:** x 新增流动线，修改一些类的输入输出 ([2e05b24](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2e05b24))
+- **components:** x 新增模型爆炸延各个方向炸开 ([d1073d8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1073d8))
 - **components:** xi 新增飞线，拉伸体 ([58ac790](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/58ac790))
 - **components:** xiugai 修改一些问题 ([798d9d1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/798d9d1))
 
@@ -135,7 +141,9 @@
 - **components): fix(components:** 添加要素图层方法增加回调方法 ([67b405a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67b405a))
 - **components): fix(components:** 修复环境光强度不起效设置 bug ([7cefc20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7cefc20))
 - **components): fix(components:** 修复 hdr 切换 bug ([4c6a86c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c6a86c))
+- **components): fix(components:** 昼夜切换新增子节点替换 ([601b8f2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/601b8f2))
 - **components:** 1、修复动画配置不生效问题 ([08b1824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08b1824))
+- **components:** 1.修改 BI 初始化模型的路径加载属性 ([6674346](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6674346))
 - **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
 - **components:** 灯光数据兼容 ([0b88bb2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b88bb2))
 - **components:** 第一人称的射线求交优化 ([0a2583f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0a2583f))

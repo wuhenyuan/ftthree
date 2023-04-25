@@ -75,12 +75,15 @@
       [-98.020019, 38.878204],
       [-97.635498, 38.873928]
     ];
-    const data1 = [];
-    const data2 = [];
-    pointarr.forEach((point, index) => {
-      data1.push(new ftthree.Vector3(index * 20, 0, 0));
-      data2.push(new ftthree.Vector3(index * 20, 200, 0));
-    });
+    // const data1 = [];
+    // const data2 = [];
+    // pointarr.forEach((point, index) => {
+    //   data1.push(new ftthree.Vector3(index * 20, 0, 0));
+    //   data2.push(new ftthree.Vector3(index * 20, 200, 0));
+    // });
+
+    const data1 = [new ftthree.Vector3(0, 0, 0), new ftthree.Vector3(10000, 0, 10000)];
+
     let glow = new ftthree.FlowGlowPlaneLine({
       name: 'flowGlowPlaneLine',
       lineWidth: 16,
