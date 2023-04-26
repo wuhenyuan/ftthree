@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-08 17:47:56
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-06-14 17:41:58
+ * @LastEditors: xjh
+ * @LastEditTime: 2023-04-26 22:16:31
  */
 import resolve from 'rollup-plugin-node-resolve';
 import babel from 'rollup-plugin-babel';
@@ -39,6 +39,6 @@ export default {
   output: {
     format: 'umd',
     name: 'ftthree',
-    file: 'documentation/.vuepress/public/lib/ftthree.js'
+    file: 'build/ftthree.js'
   }
 };

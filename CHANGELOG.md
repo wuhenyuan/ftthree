@@ -132,6 +132,7 @@
 - **components:** x 新增模型爆炸延各个方向炸开 ([d1073d8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1073d8))
 - **components:** xi 新增飞线，拉伸体 ([58ac790](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/58ac790))
 - **components:** xiugai 修改一些问题 ([798d9d1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/798d9d1))
+- **deps:** 剔除不必要的包 ([8488372](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8488372))
 
 ### 🐛 Bug Fixes | Bug 修复
 
