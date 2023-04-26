@@ -7,7 +7,6 @@
     "@babel/preset-env": "^7.15.8",
     "@commitlint/cli": "^12.1.1",
     "@commitlint/config-conventional": "^12.1.1",
-    "@vuepress/plugin-search": "^2.0.0-beta.51",
     "commitizen": "^4.2.3",
     "cz-conventional-changelog": "^3.3.0",
     "cz-customizable": "^6.3.0",
@@ -22,9 +21,7 @@
     "lint-staged": "^10.5.4",
     "prettier": "^2.2.1",
     "rollup-plugin-node-builtins": "^2.1.2",
-    "vuepress": "2.0.0-beta.51",
-    "vuepress-jsdoc": "^4.3.0",
-    "vuepress-theme-hope": "2.0.0-beta.97"
+    "vuepress-jsdoc": "^4.3.0"
   },
   "author": "zwr",
   "contributors": [
@@ -41,7 +38,6 @@
     "@loaders.gl/core": "^3.2.0",
     "@loaders.gl/gltf": "^3.2.0",
     "@loaders.gl/tiles": "^3.2.0",
-    "@mr-hope/vuepress-plugin-copy-code": "^1.28.3",
     "@rollup/plugin-alias": "^3.1.9",
     "@rollup/plugin-babel": "^5.3.1",
     "@rollup/plugin-commonjs": "^20.0.0",
@@ -55,10 +51,7 @@
     "conventional-changelog": "^3.1.25",
     "conventional-changelog-cli": "^2.2.2",
     "conventional-changelog-custom-config": "^0.3.1",
-    "docdash": "^1.2.0",
     "heatmap.js": "^2.0.5",
-    "jsdoc": "^3.6.7",
-    "minami": "^1.2.3",
     "patch-package": "^6.4.7",
     "postprocessing": "^6.29.2",
     "rollup": "^2.56.3",
@@ -84,7 +77,7 @@
     "patch": "patch-package",
     "build": "rollup -c",
     "build2": "rollup -c && yarn run output",
-    "output": "javascript-obfuscator documentation/.vuepress/public/lib/ftthree.js --output documentation/.vuepress/public/lib --compact true --self-defending true --debug-protection true --disable-console-output true --string-array true",
+    "output": "javascript-obfuscator build/ftthree.js --output build --compact true --self-defending true --debug-protection true --disable-console-output true --string-array true",
     "docs": "jsdoc --configure jsdoc.config.json",
     "prepare": "husky install",
     "lint": "eslint --ext .js,.vue src",
@@ -93,9 +86,7 @@
     "commitsingle": "git cz && yarn run changelog && git push",
     "postinstall": "patch-package",
     "publish": "publish",
-    "jsdocs2md": "vuepress-jsdoc --source ./src --dist . --folder ./documentation/newCode",
-    "docs:dev": "vuepress dev documentation",
-    "docs:build": "vuepress build documentation"
+    "jsdocs2md": "vuepress-jsdoc --source ./src --dist . --folder ./docs"
   },
   "repository": "https://e.coding.net/fantuo5/3dProduct/ftthree.git",
   "license": "MIT"

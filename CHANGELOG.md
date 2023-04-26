@@ -1,4 +1,4 @@
-## 0.3.4 (2023-04-20)
+## 0.3.4 (2023-04-26)
 
 ### ✨ Features | 新功能
 
@@ -19,6 +19,7 @@
 - **components:** 1.2023/04/12 修改 BI 初始化模型 默认仅以状态一内容初始化模型 2.初始化 BI 模型新增绑定对应 BIindex ([fa4c329](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fa4c329))
 - **components:** 1.新增兼容 BI 编辑器图标的类 交互弹窗注释尚未补充 仅给图标类写完注释 ([f1e8680](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f1e8680))
 - **components:** 1.新增兼容 BI 的视角漫游功能 ([b4a49f6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4a49f6))
+- **components:** 1.新增兼容 BI 模型材质的贴图强度的属性更新 2.同步 BI 模型材质的颜色设置 ([73a8aef](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/73a8aef))
 - **components:** 1.在 effect 初始化新增 BI 图标的创建 2.新增 isLoadedIcon 控制默认不加载图标 3.优化 biIcon 类 ([bb06ca4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bb06ca4))
 - **components:** 补充提交 vuepress 的文档 ([aa43535](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aa43535))
 - **components:** 补充 vuepress 的提交 ([9a9cf55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9a9cf55))
@@ -85,6 +86,7 @@
 - **components:** 新增碰撞检测以及虚拟人物键盘控制（第一人称） ([a9ddfad](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a9ddfad))
 - **components:** 新增球形天空盒示例 ([e8bb5b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8bb5b4))
 - **components:** 新增热力图 ([4cc2748](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4cc2748))
+- **components:** 新增溶解效果 ([7214342](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7214342))
 - **components:** 新增上升飞线 ([fdc289e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fdc289e))
 - **components:**  新增上升例子  粒子渐变 ([f6dac22](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6dac22))
 - **components:** 新增实体对象，完善 entity 流程 ([32f5adb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/32f5adb))
