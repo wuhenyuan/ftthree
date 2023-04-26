@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-09 17:35:19
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-02-24 11:47:51
+ * @LastEditors: xjh
+ * @LastEditTime: 2023-04-26 21:08:03
  * @FilePath: \ftthree\src\LoadService\glbLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -56,8 +56,9 @@ class GlbLayer {
    * @param {object} config - 需要存储在glb的要素信息
    * @param isInstance
    * @param {Function} callback - 回调函数（返回模型以及模型动画）
+   * @param {Function} progress - 加载进程回调
    */
-  addGltfModel(url, key, config, callback) {
+  addGltfModel(url, key, config, callback, progress) {
     this.gltfLoader.load(
       url,
       obj => {
@@ -66,7 +67,7 @@ class GlbLayer {
         scene.userData.config = config;
         callback(scene, animations);
       },
-      undefined,
+      progress,
       error => {
         console.error(error);
       }
