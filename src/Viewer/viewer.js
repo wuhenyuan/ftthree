@@ -249,6 +249,7 @@ class Viewer {
 
     const sceneRender = () => {
       if (this.cameraControl.enabled) this.cameraControl.update();
+      if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       if (!this.composer.composerEnabled) {
         this.renderer.render(this.scene, this.camera);
       } else {
