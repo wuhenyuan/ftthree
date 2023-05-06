@@ -2,12 +2,12 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-23 17:25:04
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-23 18:02:41
+ * @LastEditTime: 2023-04-27 22:03:53
  * @FilePath: \ftthree\src\Entity\Polygon\water.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { TextureLoader, Vector2, PlaneGeometry, Clock } from 'three';
+import { TextureLoader, Vector2, PlaneGeometry } from 'three';
 import { Water } from 'three/examples/jsm/objects/Water2';
 import refractionImg from '../../assets/texture/river/refraction.jpg';
 import waterNormal1 from '../../assets/texture/river/Water_1_M_Normal.jpg';
@@ -44,8 +44,6 @@ class River {
       isSky: opts.isSky,
       refractionMap: opts.isSky ? textureLoader.load(refractionImg) : null
     });
-
-    const clock = new Clock();
 
     // this.material = water.material;
 
@@ -123,21 +121,6 @@ class River {
       water1.material.uniforms.color.value.set(color);
     };
 
-    const updateFlow = () => {
-      const delta = clock.getDelta();
-      const { config } = this.material.uniforms;
-      config.value.x += water.flowSpeed * delta; // flowMapOffset0
-      config.value.y = config.value.x + water.halfCycle; // flowMapOffset1
-
-      if (config.value.x >= water.cycle) {
-        config.value.x = 0;
-        config.value.y = water.halfCycle;
-      } else if (config.value.y >= water.cycle) {
-        // eslint-disable-next-line operator-assignment
-        config.value.y = config.value.y - water.cycle;
-      }
-    };
-
     const id = createUuid();
 
     /**
@@ -159,10 +142,6 @@ class River {
 
     water.name = opts.name + id;
     viewer.scene.add(water);
-    viewer.animationManager.regist(
-      ''.concat(opts.name, 'Update_').concat(id),
-      updateFlow.bind(this)
-    );
 
     return water;
   }

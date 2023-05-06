@@ -140,6 +140,88 @@ class ModelConvert {
     };
   }
 
+  // /**
+  //  * @description 初始化模型的两套日夜材质新增Lightmap
+  //  * @param {Array} texture1 -  纹理数组1
+  //  * @param {Array} texture2 -  纹理数组2
+  //  * @param {string} lightMapTexture -  -灯光材质
+  //  * @param {string} windowColor - 窗户颜色
+  //  * @param {string} lampColor -路灯颜色
+  //  * @param {string} otherColor - 其他颜色
+  //  * @param {boolean} isFlip - 纹理是否翻转
+  //  */
+  // getShaderMaterial(
+  //   texture1,
+  //   texture2,
+  //   lightMapTexture,
+  //   windowColor = '#ffffff',
+  //   lampColor = '#ffffff',
+  //   otherColor = '#ffffff',
+  //   isFlip
+  // ) {
+  //   const bakedDayTexture = texture1;
+  //   const bakedNightTexture = texture2;
+  //   const lightMap = lightMapTexture;
+  //   if (!isFlip) {
+  //     bakedDayTexture.flipY = false;
+  //     bakedNightTexture.flipY = false;
+  //     lightMap.flipY = false;
+  //   }
+
+  //   bakedDayTexture.wrapS = RepeatWrapping;
+  //   bakedDayTexture.wrapT = RepeatWrapping;
+  //   bakedNightTexture.wrapS = RepeatWrapping;
+  //   bakedNightTexture.wrapT = RepeatWrapping;
+
+  //   const shader = {
+  //     uniforms: {
+  //       ys_day_tex: {
+  //         value: bakedDayTexture
+  //       },
+  //       ys_night_tex: {
+  //         value: bakedNightTexture
+  //       },
+  //       ys_light_tex: {
+  //         value: lightMap
+  //       },
+  //       mix_number: this.time,
+  //       ys_window_color: {
+  //         value: new Color(windowColor)
+  //       },
+  //       ys_window_strength: {
+  //         value: 0
+  //       },
+  //       ys_lamp_color: {
+  //         value: new Color(lampColor)
+  //       },
+  //       ys_lamp_strength: {
+  //         value: 0
+  //       },
+  //       ys_other_color: {
+  //         value: new Color(otherColor)
+  //       },
+  //       ys_other_strength: {
+  //         value: 0
+  //       }
+  //     },
+  //     vs: 'varying vec2 vUv;\n\nvoid main()\n{\n    vec4 modelPosition = modelMatrix * vec4(position, 1.0);\n    vec4 viewPosition = viewMatrix * modelPosition;\n    vec4 projectionPosition = projectionMatrix * viewPosition;\n    gl_Position = projectionPosition;\n\n    vUv = uv;\n}',
+  //     fs: 'uniform sampler2D ys_day_tex; \nuniform sampler2D ys_night_tex;\nuniform sampler2D ys_light_tex;\n\nuniform float mix_number;\n\nuniform vec3 ys_window_color;\nuniform float ys_window_strength; // 窗户\n\nuniform vec3 ys_lamp_color;\nuniform float ys_lamp_strength; // 路灯\n\nuniform vec3 ys_other_color;\nuniform float ys_other_strength; // 其他\n\n// 纹理中 红 黄 蓝 (颜色是可以随意的 )分别 代表 窗户 路灯 其他， 这样 和 strength 相乘 代表 每个片元的 颜色强度\n\nvarying vec2 vUv;\n\n// #pragma glslify: blend = require(glsl-blend/add)\n// #pragma glslify: blend = require(glsl-blend/lighten) \n// #pragma glslify: blend = require(glsl-blend/screen)\n#pragma glslify: blend = require(glsl-blend/normal) // 混合 可以直接用mix\n\nvoid main()\n{\n    vec3 day_color = texture2D(ys_day_tex, vUv).rgb;\n    vec3 night_color = texture2D(ys_night_tex, vUv).rgb;\n    vec3 frag_color = mix(day_color, night_color, mix_number);\n    vec3 light_color = texture2D(ys_light_tex, vUv).rgb;\n\n    frag_color = mix(frag_color, ys_window_color, light_color.r * ys_window_strength);\n    frag_color = mix(frag_color, ys_lamp_color, light_color.g * ys_lamp_strength);\n    frag_color = mix(frag_color, ys_other_color, light_color.b * ys_other_strength);\n\n\n    gl_FragColor = vec4(frag_color, 1.0);\n}'
+  //   };
+
+  //   const material = new ShaderMaterial({
+  //     uniforms: shader.uniforms,
+  //     vertexShader: shader.vs,
+  //     fragmentShader: shader.fs,
+  //     side: DoubleSide,
+  //     transparent: true
+  //   });
+
+  //   return {
+  //     shader,
+  //     material
+  //   };
+  // }
+
   /**
    * @description 读取纹理图加载
    * @param {Function} callback -  回调函数
