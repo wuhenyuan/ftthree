@@ -108,13 +108,17 @@ class Atmosphere extends Entity {
         opacity: {
           type: 'f',
           value: opacity
-        }
+        },
+        fogColor: { type: 'c', value: this.viewer.scene.fog.color },
+        fogNear: { type: 'f', value: this.viewer.scene.fog.near },
+        fogFar: { type: 'f', value: this.viewer.scene.fog.far }
       },
       vertexShader,
       fragmentShader,
       blending: NormalBlending,
       transparent: true,
-      depthWrite: false
+      depthWrite: false,
+      fog: true
     });
     const materialGlow = new ShaderMaterial({
       uniforms: {
@@ -141,13 +145,17 @@ class Atmosphere extends Entity {
         opacity: {
           type: 'f',
           value: opacity
-        }
+        },
+        fogColor: { type: 'c', value: this.viewer.scene.fog.color },
+        fogNear: { type: 'f', value: this.viewer.scene.fog.near },
+        fogFar: { type: 'f', value: this.viewer.scene.fog.far }
       },
       vertexShader,
       fragmentShader,
       blending: NormalBlending,
       transparent: true,
-      depthWrite: false
+      depthWrite: false,
+      fog: true
     });
 
     const material = {

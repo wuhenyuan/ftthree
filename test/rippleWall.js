@@ -3,10 +3,11 @@
  * @Autor: xjh
  * @Date: 2022-06-17 10:30:47
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-30 11:34:03
+ * @LastEditTime: 2023-05-11 19:52:47
  */
 import * as THREE from 'three';
 import { Viewer } from '../src/Viewer';
+import FogController from '../src/Viewer/fogController';
 import RippleWall from '../src/Entity/Line/rippleWall';
 
 const container = document.querySelector('#app');
@@ -15,6 +16,9 @@ const viewer = new Viewer(container, {
   height: 1000
 });
 window.viewer = viewer;
+
+const fogController = new FogController(viewer);
+fogController.setFogs(true, '#4a90e2', 10, 10000);
 const path = [];
 path.push(new THREE.Vector3(700, 0, 700));
 path.push(new THREE.Vector3(700, 0, -700));

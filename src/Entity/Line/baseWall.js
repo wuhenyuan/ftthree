@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 10:35:35
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-23 17:41:41
+ * @LastEditTime: 2023-05-11 20:12:44
  */
 import {
   BufferGeometry,
@@ -43,7 +43,8 @@ class BaseWall extends Entity {
       transparent: !0,
       depthWrite: !1,
       depthTest: !0,
-      side: DoubleSide
+      side: DoubleSide,
+      fog: true
     });
     const mesh = new Mesh(geometry, material);
     mesh.name = this.name;

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-05-06 15:53:02
+ * @LastEditTime: 2023-05-08 10:24:40
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -45,7 +45,6 @@ glbLayer.addGltfModel(
     viewer.scene.add(model);
     model.traverse(child => {
       if (child.isMesh && child.name === 'SM_jxjw_shuixi') {
-        console.log('没进来');
         // eslint-disable-next-line no-param-reassign
         child.visible = true;
         const river = new River(viewer, {
@@ -58,16 +57,6 @@ glbLayer.addGltfModel(
           opacity: 1,
           isReflect: false
         });
-        // const river1 = new River(viewer, {
-        //   geometry,
-        //   name: 'water11',
-        //   color: '#e8e8e8', // 颜色
-        //   scale: 0.98, // 比例
-        //   direction: 1, // 方向流向
-        //   speed: 1, //  速度
-        //   opacity: 1,
-        //   isReflect: false
-        // });
         viewer.addEntityLayer([river], 'effect');
       }
     });

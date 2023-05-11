@@ -153,13 +153,17 @@ class TechnologyCloud extends Entity {
         cloudTexture: {
           type: 'f',
           value: this.cloudTexture
-        }
+        },
+        fogColor: { type: 'c', value: this.viewer.scene.fog.color },
+        fogNear: { type: 'f', value: this.viewer.scene.fog.near },
+        fogFar: { type: 'f', value: this.viewer.scene.fog.far }
       },
       blending: AdditiveBlending,
       vertexShader,
       fragmentShader,
       transparent: true,
-      depthTest: false
+      depthTest: false,
+      fog: true
     });
     return material;
   }

@@ -176,7 +176,10 @@ class EffectGround extends Entity {
       color: { value: new Color(color) },
       glowFactor: { value: glowFactor },
       speed: { value: speed },
-      flowColor: { value: new Color(flowColor) }
+      flowColor: { value: new Color(flowColor) },
+      fogColor: { type: 'c', value: this.viewer.scene.fog.color },
+      fogNear: { type: 'f', value: this.viewer.scene.fog.near },
+      fogFar: { type: 'f', value: this.viewer.scene.fog.far }
     };
     const vertexShader = groundReflect
       ? '\n\t\t#include <common>\n\t\t#include <logdepthbuf_pars_vertex>\n\t\tvoid main() {\n\t\t\tgl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);\n\t\t\t#include <logdepthbuf_vertex>\n\t\t}\n\t    '
@@ -192,7 +195,8 @@ class EffectGround extends Entity {
       vertexShader,
       fragmentShader,
       transparent: !0,
-      depthWrite: !1
+      depthWrite: !1,
+      fog: true
     });
     return material;
   }

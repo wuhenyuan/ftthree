@@ -164,7 +164,10 @@ class ftHeatMap extends Entity {
       side: THREE.DoubleSide,
       uniforms: {
         heightMap: { value: texture },
-        heightRatio: { value: meshHeight || 1000 }
+        heightRatio: { value: meshHeight || 1000 },
+        fogColor: { type: 'c', value: this.viewer.scene.fog.color },
+        fogNear: { type: 'f', value: this.viewer.scene.fog.near },
+        fogFar: { type: 'f', value: this.viewer.scene.fog.far }
       },
       vertexShader: `
         uniform sampler2D heightMap;
@@ -189,7 +192,8 @@ class ftHeatMap extends Entity {
           gl_FragColor = vec4(cl, .8 - v * v) ;
 		    }
       `,
-      transparent: true
+      transparent: true,
+      fog: true
     });
     texture.needsUpdate = true;
     texture.dispose();

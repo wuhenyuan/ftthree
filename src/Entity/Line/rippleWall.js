@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 15:48:38
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-23 18:12:19
+ * @LastEditTime: 2023-05-11 20:11:56
  */
 import { Color } from 'three';
 import BaseWall from './baseWall';
@@ -54,7 +54,11 @@ class RippleWall extends BaseWall {
       },
       opacity: { type: 'f', value: this.opacity },
       num: { type: 'f', value: this.num },
-      hiz: { type: 'f', value: this.hiz }
+      hiz: { type: 'f', value: this.hiz },
+      exponent: { type: 'f', value: 0.6 },
+      fogColor: { type: 'c', value: this.viewer.scene.fog.color },
+      fogNear: { type: 'f', value: this.viewer.scene.fog.near },
+      fogFar: { type: 'f', value: this.viewer.scene.fog.far }
     };
     this.createEntity({
       uniforms,
