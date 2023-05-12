@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2023-02-27 17:19:25
  * @LastEditors: xjh
- * @LastEditTime: 2023-03-06 15:57:20
+ * @LastEditTime: 2023-05-11 21:23:37
  */
 import { RepeatWrapping, TextureLoader } from 'three';
 import { utilsMaterialMapOffsetAnimation } from '../Util/threeObject';
@@ -89,6 +89,7 @@ class ReceiveMaterial {
       case 'emissiveMap':
       case 'aoMap':
       case 'roughnessMap':
+      case 'alphaMap':
         if (value && typeof value === 'string' && value.startsWith('http')) {
           this.textureLoader.load(value, t => {
             t.wrapS = RepeatWrapping;
@@ -100,6 +101,9 @@ class ReceiveMaterial {
             mtl[prop] = t;
             mtl.needsUpdate = true;
           });
+        } else if (value === null) {
+          mtl[prop] = null;
+          mtl.needsUpdate = true;
         }
         break;
       case 'envMap':
@@ -151,10 +155,10 @@ class ReceiveMaterial {
       case 'aoMapIntensity':
       case 'fog':
       case 'roughness':
-        if (prop === 'mapIntensity' && !mtl.onBeforeCompileEndSign) {
+        if (prop === 'mapIntensity') {
           mtl.color.set(mtlData.color);
           mtl.color.multiplyScalar(jsonData.value);
-        } else mtl[prop] = value;
+        }
         break;
       case 'color':
       case 'emissive': {

@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-01-16 22:30:36
+ * @LastEditors: xjh
+ * @LastEditTime: 2023-05-11 21:49:30
  */
 import { ACESFilmicToneMapping, LinearToneMapping, PCFSoftShadowMap } from 'three';
 import FogController from '../Viewer/fogController';
@@ -40,7 +40,7 @@ export default class Environment {
       shadowEnabled,
       type = 'aces',
       envType = 'none',
-      envUrl = '',
+      envHdr = '',
       pixelRatio
     } = renderer;
     this.renderer.shadowMap.enabled = shadowEnabled;
@@ -58,7 +58,7 @@ export default class Environment {
     // this.renderer.logarithmicDepthBuffer = true;
     this.environmentHDR.getEquirectangularMapTexture(
       this.viewer.environmentHDR.pmremGenerator,
-      staticSourceUrl + envUrl,
+      staticSourceUrl + envHdr,
       //  `${sceneConfig.staticSourceUrl}/hd/footprint_court_2k.exr`,
       envmap => {
         if (envType === 'none') {

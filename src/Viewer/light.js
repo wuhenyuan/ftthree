@@ -14,6 +14,7 @@ import {
   CameraHelper
 } from 'three';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
+import { utilsDegToRad } from '../Util/threeObject';
 import lensflare0 from '../assets/lensflare/lensflare0.png';
 import lensflare3 from '../assets/lensflare/lensflare3.png';
 
@@ -143,7 +144,7 @@ class LightsController {
     const spotLight = new SpotLight(color, intensity);
     spotLight.name = name || tabsName;
     spotLight.position.set(...position);
-    spotLight.angle = angle || 0.68; // 光锥末端的宽度，以弧度为单位
+    spotLight.angle = utilsDegToRad(angle) || 0.68; // 光锥末端的宽度，以弧度为单位
     spotLight.penumbra = 0.62; // 光锥形状边缘的锐度，1 最锐利
     spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
     spotLight.distance = distance; // 光线从亮到暗的范围
@@ -153,9 +154,11 @@ class LightsController {
       mapSize = this.getLightShadowMapSize(mapSize);
       spotLight.shadow.mapSize.width = mapSize[0] || 2048;
       spotLight.shadow.mapSize.height = mapSize[1] || 2048;
-      spotLight.shadow.camera.near = 60;
       spotLight.shadow.camera.far = distance || 8192;
-      spotLight.shadow.focus = 0.2;
+      spotLight.shadow.camera.near = Math.max(1, spotLight.shadow.camera.far / 100000);
+      spotLight.shadow.camera.updateProjectionMatrix();
+
+      spotLight.shadow.focus = 1.0;
       // 为解决暗影问题 0.00 <---> 0.05 最好的区间
       spotLight.shadow.bias = bias || 0; // 平面
       spotLight.shadow.normalBias = normalBias || 0; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
