@@ -3,8 +3,9 @@
  * @Autor: xjh
  * @Date: 2023-02-27 17:20:16
  * @LastEditors: xjh
- * @LastEditTime: 2023-03-06 15:58:11
+ * @LastEditTime: 2023-05-12 11:37:21
  */
+import { AnimationMixer, Clock } from 'three';
 import { bloom } from '../Postprocessing/bloom';
 import Ocean from '../Entity/Plane/ocean';
 import ReceiveMaterial from './recoverMaterial';
@@ -71,6 +72,25 @@ class ReceiveModel {
       target.BIData = BIData;
       this.bindBIIndex(target, BIData.index);
     } else console.warn('缺失BIData');
+  }
+
+  bindAnimation(model, animations, animationManager) {
+    const temp = model;
+    const clock = new Clock();
+    temp.animations = animations;
+    if (animations.length <= 0) return;
+    const mixer = new AnimationMixer(temp);
+    const actions = [];
+    animations.forEach(aniam => {
+      const action = mixer.clipAction(aniam);
+      action.startAt(0);
+      action.play();
+      actions.push(action);
+    });
+    animationManager.regist(`${temp.name}_animation`, () => {
+      const t = clock.getDelta();
+      mixer.update(t);
+    });
   }
 
   bindBIIndex(entity, BIIndex) {

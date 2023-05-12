@@ -1,4 +1,4 @@
-## 0.3.4 (2023-05-06)
+## 0.3.4 (2023-05-12)
 
 ### ✨ Features | 新功能
 
@@ -190,6 +190,7 @@
 - **components:** 设置 gamma 不起效 ([66bd7e1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/66bd7e1))
 - **components:** 添加渲染帧之前处理事件 ([12fb7a4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/12fb7a4))
 - **components:** 添加要素图层方法增加回调方法 ([74d9e89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74d9e89))
+- **components:** 同步 bi 导出的材质和灯光配置 ([383fab9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/383fab9))
 - **components:** 完善清除模型数组的逻辑 ([3c0bc6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c0bc6e))
 - **components:** 完善移除模型组时释放内存 ([caab3fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caab3fb))
 - **components:** 新增第一人称碰撞是否开启八叉树检测参数 ([57d39b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57d39b2))
@@ -216,6 +217,7 @@
 - **components:** 修复水面问题 ([6d681c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6d681c7))
 - **components:** 修复特效地面的 repeat 参数不起效 bug ([8af965e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8af965e))
 - **components:** 修复提交忽略 vuepress 的本地文件 ([6b828c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6b828c2))
+- **components:** 修复雾化对 shadermaterial 的影响 ([885eef8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/885eef8))
 - **components:** 修复雾化切换场景不起效以及新增背景透明示例 ([bf9d001](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bf9d001))
 - **components:** 修复线性文字显示以及反射的出现的断线问题 ([067c3ad](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/067c3ad))
 - **components:**  修复相机旋转不正常 ([28c7c19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/28c7c19))

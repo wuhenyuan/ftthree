@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2023-02-27 17:19:25
  * @LastEditors: xjh
- * @LastEditTime: 2023-05-11 21:23:37
+ * @LastEditTime: 2023-05-12 11:39:13
  */
 import { RepeatWrapping, TextureLoader } from 'three';
 import { utilsMaterialMapOffsetAnimation } from '../Util/threeObject';
@@ -155,6 +155,7 @@ class ReceiveMaterial {
       case 'aoMapIntensity':
       case 'fog':
       case 'roughness':
+        mtl[prop] = value;
         if (prop === 'mapIntensity') {
           mtl.color.set(mtlData.color);
           mtl.color.multiplyScalar(jsonData.value);

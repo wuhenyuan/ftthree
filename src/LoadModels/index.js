@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-15 16:12:18
+ * @LastEditors: xjh
+ * @LastEditTime: 2023-05-12 11:37:09
  */
 import {
   Group,
@@ -50,6 +50,7 @@ class LoadModels {
       this.modelGroupsObj[themeName].add(child);
       if (type === 'BI') {
         this.receiveModel.loadModelConfig(child, config);
+        this.receiveModel.bindAnimation(child, animation, this.animationManager);
         if (callbackFn instanceof Function) {
           callbackFn(child, animation);
         }
