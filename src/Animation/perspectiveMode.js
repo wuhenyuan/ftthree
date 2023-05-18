@@ -67,7 +67,7 @@ class PerspectiveMode {
             const curMesh = child;
             if (!display) {
               // const meshmaterial = material[mesh.name] ? material[mesh.name] : curmaterial;
-              that.savedMaterial[curMesh.uuid] = curMesh.savedMaterial;
+              that.savedMaterial[curMesh.uuid] = curMesh.material;
               curMesh.material = material;
             } else {
               curMesh.material = this.savedMaterial[curMesh.uuid];
