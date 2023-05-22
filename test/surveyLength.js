@@ -48,8 +48,7 @@ let jsonData = [];
 const divInfo = [];
 
 // 鼠标单击场景中的模型
-const onDown = function (name, buttons, position) {
-  console.log(1111);
+const onDown = (name, buttons, position) => {
   // 右键点击
   if (buttons === 'right') {
     SurveyLengthTool.addPoint(position); // 单击鼠标右键添加关键点，得到当前点击场景的坐标点
@@ -57,12 +56,11 @@ const onDown = function (name, buttons, position) {
 };
 
 // 鼠标双击场景中的模型
-const onDouble = function (name, buttons) {
-  console.log(2222);
+const onDouble = (name, buttons) => {
   // 左键双击得到结果
   if (buttons === 'left') {
     jsonData = SurveyLengthTool.result(); // 双击鼠标左键结束，输出计算结果
-    for (let i = 0; i < jsonData.length; i++) {
+    for (let i = 0; i < jsonData.length; i += 1) {
       // 创建标注信息框
       divInfo[i] = document.createElement('div');
       divInfo[i].className = 'infoBox';
@@ -76,7 +74,7 @@ const mouseDown = new MouseDownEvent(viewer, onDown, onDouble, childs); // 初�
 SurveyLengthTool.enabled(true); // true开， false关
 
 const update = () => {
-  for (let i = 0; i < jsonData.length; i++) {
+  for (let i = 0; i < jsonData.length; i += 1) {
     const vector = mapped3to2(viewer, jsonData[i].position);
     divInfo[i].style.bottom = `${vector.y}px`;
     divInfo[i].style.left = `${vector.x - 50}px`;

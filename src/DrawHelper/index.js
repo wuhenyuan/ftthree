@@ -11,7 +11,6 @@
  */
 
 import SurveyLengthTool from './surveyLengthTool';
-// import DrawPathHelp from './drawPathHelp';
+import SurveyAreaTool from './surveyAreaTool';
 
-// eslint-disable-next-line import/prefer-default-export
-export { SurveyLengthTool };
+export { SurveyLengthTool, SurveyAreaTool };

@@ -1,4 +1,4 @@
-## 0.3.4 (2023-05-12)
+## 0.3.4 (2023-05-17)
 
 ### ✨ Features | 新功能
 
@@ -66,6 +66,7 @@
 - **components:** 新增电流发光罩，修改镜面的反射传入几何，修改为 shape ([effec0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/effec0f))
 - **components:** 新增动画控制器 ([eaed7da](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eaed7da))
 - **components:** 新增动态天空 ([7f412fa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7f412fa))
+- **components:** 新增多点距离测量，鼠标单击双击，鼠标移入移出事件 ([e2e99ac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2e99ac))
 - **components:** 新增反射类案例 ([5d3b417](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d3b417))
 - **components:** 新增海洋材质 ([ff7bea5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ff7bea5))
 - **components:** 新增河流材质 ([713d4f7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/713d4f7))
@@ -190,6 +191,7 @@
 - **components:** 设置 gamma 不起效 ([66bd7e1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/66bd7e1))
 - **components:** 添加渲染帧之前处理事件 ([12fb7a4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/12fb7a4))
 - **components:** 添加要素图层方法增加回调方法 ([74d9e89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74d9e89))
+- **components:** 同步 bi 编辑器里的模型动画自动播放 ([88501e3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/88501e3))
 - **components:** 同步 bi 导出的材质和灯光配置 ([383fab9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/383fab9))
 - **components:** 完善清除模型数组的逻辑 ([3c0bc6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c0bc6e))
 - **components:** 完善移除模型组时释放内存 ([caab3fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caab3fb))
