@@ -1,4 +1,4 @@
-## 0.3.4 (2023-05-17)
+## 0.3.4 (2023-05-22)
 
 ### ✨ Features | 新功能
 
@@ -107,6 +107,7 @@
 - **components:** 新增行走模式 ([830ae1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/830ae1b))
 - **components:** 新增要素类 ([1b9e7cf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b9e7cf))
 - **components:** 新增载入 json 配置场景示例，整理 sdk 分类 ([f1581ff](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f1581ff))
+- **components:** 新增正射测量 ([82a6c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/82a6c6d))
 - **components:** 新增昼夜变换 ([6bb2d2c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6bb2d2c))
 - **components:** 新增 css3d 窗口 ([e298038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e298038))
 - **components:** 新增 hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08d29bd))
@@ -139,6 +140,8 @@
 
 - 完善墙体效果，以及新增示例 ([ea063b8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ea063b8))
 - **components): docs(components:** 调整文档内容 ([d4c3c36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d4c3c36))
+- **components): docs(components:** 透视模式恢复后使用原材质 ([b660b40](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b660b40))
+- **components): docs(components:** 透视模式恢复后使用原材质 ([8abedab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8abedab))
 - **components): feat(components): feat(components:** 新增模型加载测试页面 ([92b67ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92b67ab))
 - **components): fix(components): fix(components:** 调整水流密度等方法 ([2355c69](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2355c69))
 - **components): fix(components:** 调整水流密度等方法 ([ba4a8f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba4a8f5))
