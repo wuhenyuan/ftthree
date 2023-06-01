@@ -1,4 +1,13 @@
-import { Group, SphereGeometry, Mesh, Color, ShaderMaterial, NormalBlending } from 'three';
+import {
+  Group,
+  SphereGeometry,
+  Mesh,
+  Color,
+  ShaderMaterial,
+  NormalBlending,
+  UniformsLib,
+  UniformsUtils
+} from 'three';
 
 import Entity from '../entity';
 
@@ -81,36 +90,34 @@ class AtmosphereInner extends Entity {
       ' gl_FragColor = vec4(glowColor, opacity*(1.0 - intensity));',
       '}'
     ].join('\n');
-    const materialGlowOut = new ShaderMaterial({
-      uniforms: {
-        division: {
-          type: 'f',
-          value: Math.sqrt(inRadius * inRadius - 1e6) / inRadius
-        },
-        coeficient: {
-          type: 'f',
-          value: 1e-4
-        },
-        power: {
-          type: 'f',
-          value: 5
-        },
-        scale: {
-          type: 'f',
-          value: 0.85
-        },
-        glowColor: {
-          type: 'c',
-          value: new Color(color)
-        },
-        opacity: {
-          type: 'f',
-          value: opacity
-        },
-        fogColor: { type: 'c', value: this.viewer.scene.fog.color },
-        fogNear: { type: 'f', value: this.viewer.scene.fog.near },
-        fogFar: { type: 'f', value: this.viewer.scene.fog.far }
+    const uniforms = {
+      division: {
+        type: 'f',
+        value: Math.sqrt(inRadius * inRadius - 1e6) / inRadius
       },
+      coeficient: {
+        type: 'f',
+        value: 1e-4
+      },
+      power: {
+        type: 'f',
+        value: 5
+      },
+      scale: {
+        type: 'f',
+        value: 0.85
+      },
+      glowColor: {
+        type: 'c',
+        value: new Color(color)
+      },
+      opacity: {
+        type: 'f',
+        value: opacity
+      }
+    };
+    const materialGlowOut = new ShaderMaterial({
+      uniforms: UniformsUtils.merge([UniformsLib.fog, uniforms]),
       vertexShader,
       fragmentShader,
       blending: NormalBlending,
@@ -119,36 +126,37 @@ class AtmosphereInner extends Entity {
       depthTest: false,
       fog: true
     });
-    const materialGlow = new ShaderMaterial({
-      uniforms: {
-        division: {
-          type: 'f',
-          value: Math.sqrt(this.inRadius * this.inRadius - 1e6) / this.inRadius
-        },
-        coeficient: {
-          type: 'f',
-          value: 1e-4
-        },
-        power: {
-          type: 'f',
-          value: 25
-        },
-        scale: {
-          type: 'f',
-          value: 1
-        },
-        glowColor: {
-          type: 'c',
-          value: new Color(color)
-        },
-        opacity: {
-          type: 'f',
-          value: opacity
-        },
-        fogColor: { type: 'c', value: this.viewer.scene.fog.color },
-        fogNear: { type: 'f', value: this.viewer.scene.fog.near },
-        fogFar: { type: 'f', value: this.viewer.scene.fog.far }
+    const glowUniforms = {
+      division: {
+        type: 'f',
+        value: Math.sqrt(this.inRadius * this.inRadius - 1e6) / this.inRadius
       },
+      coeficient: {
+        type: 'f',
+        value: 1e-4
+      },
+      power: {
+        type: 'f',
+        value: 25
+      },
+      scale: {
+        type: 'f',
+        value: 1
+      },
+      glowColor: {
+        type: 'c',
+        value: new Color(color)
+      },
+      opacity: {
+        type: 'f',
+        value: opacity
+      }
+      // fogColor: { type: 'c', value: this.viewer.scene.fog.color },
+      // fogNear: { type: 'f', value: this.viewer.scene.fog.near },
+      // fogFar: { type: 'f', value: this.viewer.scene.fog.far }
+    };
+    const materialGlow = new ShaderMaterial({
+      uniforms: UniformsUtils.merge([UniformsLib.fog, glowUniforms]),
       vertexShader,
       fragmentShader,
       blending: NormalBlending,

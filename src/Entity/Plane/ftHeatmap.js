@@ -4,11 +4,23 @@
  * @Autor: cy
  * @Date: 2021-08-31 15:37:28
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-23 19:37:54
+ * @LastEditTime: 2023-06-01 19:51:17
  */
 
 import Heatmap from 'heatmap.js';
-import * as THREE from 'three';
+import {
+  UniformsLib,
+  UniformsUtils,
+  Texture,
+  LinearFilter,
+  DoubleSide,
+  ShaderMaterial,
+  PlaneBufferGeometry,
+  sRGBEncoding,
+  Mesh,
+  MeshBasicMaterial,
+  PlaneGeometry
+} from 'three';
 import Entity from '../entity';
 import { extend } from '../../Util/common';
 /**
@@ -157,18 +169,17 @@ class ftHeatMap extends Entity {
           }
     });
     heatmapInstance.setData(heatmapdata);
-    const texture = new THREE.Texture(heatmapInstance._renderer.canvas);
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    const material = new THREE.ShaderMaterial({
-      side: THREE.DoubleSide,
-      uniforms: {
-        heightMap: { value: texture },
-        heightRatio: { value: meshHeight || 1000 },
-        fogColor: { type: 'c', value: this.viewer.scene.fog.color },
-        fogNear: { type: 'f', value: this.viewer.scene.fog.near },
-        fogFar: { type: 'f', value: this.viewer.scene.fog.far }
-      },
+    const texture = new Texture(heatmapInstance._renderer.canvas);
+    texture.minFilter = LinearFilter;
+    texture.magFilter = LinearFilter;
+    const uniforms = {
+      heightMap: { value: texture },
+      heightRatio: { value: meshHeight || 1000 }
+    };
+
+    const material = new ShaderMaterial({
+      side: DoubleSide,
+      uniforms: UniformsUtils.merge([UniformsLib.fog, uniforms]),
       vertexShader: `
         uniform sampler2D heightMap;
         uniform float heightRatio;
@@ -197,14 +208,14 @@ class ftHeatMap extends Entity {
     });
     texture.needsUpdate = true;
     texture.dispose();
-    const geometry = new THREE.PlaneBufferGeometry(
+    const geometry = new PlaneBufferGeometry(
       width,
       height,
       // 2
       1e3,
       Math.floor((1e3 / width) * height)
     );
-    const mesh = new THREE.Mesh(geometry, material);
+    const mesh = new Mesh(geometry, material);
     mesh.rotateX(Math.PI / 2);
     return mesh;
   }
@@ -240,21 +251,21 @@ class ftHeatMap extends Entity {
 
     heatmapInstance.repaint();
     // eslint-disable-next-line no-underscore-dangle
-    const texture = new THREE.Texture(heatmapInstance._renderer.canvas);
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.encoding = THREE.sRGBEncoding;
-    const material = new THREE.MeshBasicMaterial({
+    const texture = new Texture(heatmapInstance._renderer.canvas);
+    texture.minFilter = LinearFilter;
+    texture.magFilter = LinearFilter;
+    texture.encoding = sRGBEncoding;
+    const material = new MeshBasicMaterial({
       map: texture,
-      side: THREE.DoubleSide,
+      side: DoubleSide,
       // color: new THREE.Color('#00ff00'),
       transparent: true,
       opacity: 1
     });
     texture.needsUpdate = true;
     texture.dispose();
-    const geometry = new THREE.PlaneGeometry(width, height);
-    const mesh = new THREE.Mesh(geometry, material);
+    const geometry = new PlaneGeometry(width, height);
+    const mesh = new Mesh(geometry, material);
     mesh.rotateX(Math.PI / 2);
     return mesh;
   }

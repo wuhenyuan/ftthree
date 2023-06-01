@@ -1,4 +1,4 @@
-## 0.3.4 (2023-05-22)
+## 0.3.4 (2023-05-26)
 
 ### ✨ Features | 新功能
 
@@ -57,6 +57,7 @@
 - **components:** 新增背景类 ([9eddefc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9eddefc))
 - **components:** 新增场景配置的 webm，以及调整 webm 参数 ([a2ca477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2ca477))
 - **components:** 新增初始化 indexdDB 回调 ([af6ebda](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af6ebda))
+- **components:** 新增从上到下的建筑渐变渲染 ([5ed9871](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5ed9871))
 - **components:** 新增大气层内，大气层，科技感云 ([7d049b5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7d049b5))
 - **components:** 新增代码混淆 ([c5af61b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5af61b))
 - **components:** 新增道路实线和道路流动线 1，昼夜变换天空盒封装 ([08cf6cb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08cf6cb))
@@ -254,3 +255,4 @@
 - **components:** renderer 引入多渲染目标，对后处理逻辑进行优化 ([bb75208](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bb75208))
 - **components:** sdk 兼容 BI 编辑器的导出配置 ([d1d667e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1d667e))
 - **components:** ssao 增加采样次数 ([ab1b298](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ab1b298))
+- **components:** xi 新增灯光 focus 参数 ([633ec14](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/633ec14))

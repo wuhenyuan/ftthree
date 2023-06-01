@@ -1,4 +1,13 @@
-import { Group, SphereGeometry, Mesh, Color, ShaderMaterial, NormalBlending } from 'three';
+import {
+  Group,
+  SphereGeometry,
+  Mesh,
+  Color,
+  ShaderMaterial,
+  NormalBlending,
+  UniformsUtils,
+  UniformsLib
+} from 'three';
 
 import Entity from '../entity';
 
@@ -83,36 +92,34 @@ class Atmosphere extends Entity {
       '}'
     ].join('\n');
     const materialColor = new Color(color);
-    const materialGlowOut = new ShaderMaterial({
-      uniforms: {
-        division: {
-          type: 'f',
-          value: Math.sqrt(inRadius * inRadius - 1e6) / inRadius
-        },
-        coeficient: {
-          type: 'f',
-          value: -1e-4
-        },
-        power: {
-          type: 'f',
-          value: 5
-        },
-        scale: {
-          type: 'f',
-          value: 0.85
-        },
-        glowColor: {
-          type: 'c',
-          value: materialColor
-        },
-        opacity: {
-          type: 'f',
-          value: opacity
-        },
-        fogColor: { type: 'c', value: this.viewer.scene.fog.color },
-        fogNear: { type: 'f', value: this.viewer.scene.fog.near },
-        fogFar: { type: 'f', value: this.viewer.scene.fog.far }
+    const uniforms = {
+      division: {
+        type: 'f',
+        value: Math.sqrt(inRadius * inRadius - 1e6) / inRadius
       },
+      coeficient: {
+        type: 'f',
+        value: -1e-4
+      },
+      power: {
+        type: 'f',
+        value: 5
+      },
+      scale: {
+        type: 'f',
+        value: 0.85
+      },
+      glowColor: {
+        type: 'c',
+        value: materialColor
+      },
+      opacity: {
+        type: 'f',
+        value: opacity
+      }
+    };
+    const materialGlowOut = new ShaderMaterial({
+      uniforms: UniformsUtils.merge([UniformsLib.fog, uniforms]),
       vertexShader,
       fragmentShader,
       blending: NormalBlending,
@@ -145,10 +152,10 @@ class Atmosphere extends Entity {
         opacity: {
           type: 'f',
           value: opacity
-        },
-        fogColor: { type: 'c', value: this.viewer.scene.fog.color },
-        fogNear: { type: 'f', value: this.viewer.scene.fog.near },
-        fogFar: { type: 'f', value: this.viewer.scene.fog.far }
+        }
+        // fogColor: { type: 'c', value: this.viewer.scene.fog.color },
+        // fogNear: { type: 'f', value: this.viewer.scene.fog.near },
+        // fogFar: { type: 'f', value: this.viewer.scene.fog.far }
       },
       vertexShader,
       fragmentShader,

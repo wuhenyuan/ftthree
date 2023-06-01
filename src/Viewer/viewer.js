@@ -15,7 +15,7 @@ import {
   ACESFilmicToneMapping,
   Cache
 } from 'three';
-import WebGL from 'three/examples/jsm/capabilities/WebGL';
+// import WebGL from 'three/examples/jsm/capabilities/WebGL';
 import TWEEN from '@tweenjs/tween.js';
 import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
 import FTCameraControls from './ftCameraControls';
@@ -49,10 +49,10 @@ class Viewer {
     const opts = { ...options };
     const isDOM = dom instanceof HTMLElement;
 
-    if (WebGL.isWebGL2Available() === false) {
-      alert('友情提醒：对不起！您的浏览器不支持WebGL2.0，请把网页浏览器升级到最新版');
-      return false;
-    }
+    // if (WebGL.isWebGL2Available() === false) {
+    //   alert('友情提醒：对不起！您的浏览器不支持WebGL2.0，请把网页浏览器升级到最新版');
+    //   return false;
+    // }
 
     /**
      * @description 版本号

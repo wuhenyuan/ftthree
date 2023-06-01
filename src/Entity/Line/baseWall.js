@@ -11,7 +11,9 @@ import {
   ShaderMaterial,
   AdditiveBlending,
   DoubleSide,
-  Mesh
+  Mesh,
+  UniformsUtils,
+  UniformsLib
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import Entity from '../entity';
@@ -36,7 +38,8 @@ class BaseWall extends Entity {
     const { uniforms, vertexShader, fragmentShader } = meshParms;
     const geometry = this.createGeometry();
     const material = new ShaderMaterial({
-      uniforms,
+      // uniforms,
+      uniforms: UniformsUtils.merge([UniformsLib.fog, uniforms]),
       vertexShader,
       fragmentShader,
       blending: AdditiveBlending,

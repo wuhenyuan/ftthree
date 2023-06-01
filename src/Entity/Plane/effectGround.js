@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-10-18 18:06:14
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-19 17:36:39
+ * @LastEditTime: 2023-06-01 18:12:09
  */
 import {
   Group,
@@ -12,7 +12,9 @@ import {
   RepeatWrapping,
   ShaderMaterial,
   TextureLoader,
-  Color
+  Color,
+  UniformsLib,
+  UniformsUtils
 } from 'three';
 import icon1Image from '../../assets/texture/ground/icon_20211111180118557_689703.png';
 import icon2Image from '../../assets/texture/ground/icon_20211208112842284_782756.png';
@@ -176,10 +178,7 @@ class EffectGround extends Entity {
       color: { value: new Color(color) },
       glowFactor: { value: glowFactor },
       speed: { value: speed },
-      flowColor: { value: new Color(flowColor) },
-      fogColor: { type: 'c', value: this.viewer.scene.fog.color },
-      fogNear: { type: 'f', value: this.viewer.scene.fog.near },
-      fogFar: { type: 'f', value: this.viewer.scene.fog.far }
+      flowColor: { value: new Color(flowColor) }
     };
     const vertexShader = groundReflect
       ? '\n\t\t#include <common>\n\t\t#include <logdepthbuf_pars_vertex>\n\t\tvoid main() {\n\t\t\tgl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);\n\t\t\t#include <logdepthbuf_vertex>\n\t\t}\n\t    '
@@ -191,7 +190,7 @@ class EffectGround extends Entity {
       ? '\n\t\t#include <logdepthbuf_pars_fragment>\n\t\tvarying vec2 vUv;\n\t\tvarying vec2 mapUv;  \n\t\tuniform sampler2D map; \n\t\tuniform sampler2D maskMap; \n\t\tuniform float time; \n\t\tuniform float opacity;\n\t\tuniform float alpha; \n\t\tuniform vec3 color; \n\t\tuniform vec3 flowColor; \n\t\tuniform float glowFactor; \n\t\tuniform float speed;  \n\t\tvoid main() {\t \n\t\t\tfloat t=mod(time/5.*speed,1.);       \n\t\t\tvec2 uv=abs((vUv-vec2(0.5))*2.0); \n\t\t\tfloat dis = length(uv); \n\t\t\tfloat r = t-dis;  \n\t\t\tvec4 col=texture2D( map, mapUv ); \n\t\t\tvec3 finalCol; \n\t\t\tvec4 mask = texture2D(maskMap, vec2(0.5,r)); \n\t\t\tfinalCol = mix(color,flowColor,clamp(0.,1.,mask.a*glowFactor)); \n\t\t\tgl_FragColor= vec4(finalCol.rgb,(alpha+mask.a*glowFactor)*col.a*(1.-dis)*opacity);\n\t\t\t#include <logdepthbuf_fragment>\n\t\t}\n\t'
       : '\n\t\t#include <logdepthbuf_pars_fragment>\n\t\tvarying vec2 vUv; \n\t\tvarying vec2 mapUv; \n\t\tuniform sampler2D map; \n\t\tuniform sampler2D maskMap; \n\t\tuniform float time; \n\t\tuniform float opacity;\n\t\tuniform float alpha; \n\t\tuniform vec3 color; \n\t\tuniform vec3 flowColor; \n\t\tuniform float glowFactor; \n\t\tuniform float speed;\n\t\tvec2 newUV(vec2 coord,float c,float s) \n\t\t{ \n\t\t\tmat2 m=mat2(c,-s,s,c); \n\t\t\treturn m*coord;\n\t\t}\n\t\tvoid main() {\t \n\t\t\tfloat t=speed*time;       \n\t\t\tvec2 pivot=vec2(0.5,0.5); \n\t\t\tvec2 uv=newUV((vUv-pivot),cos(t),sin(t))+pivot; \n\t\t\tvec4 finalCol;\n\t\t\tif(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.) \n\t\t\t{ \n\t\t\t\tfinalCol=vec4(color,opacity*alpha*texture2D( map, uv ).a);\n\t\t\t}\n\t\t\tgl_FragColor= clamp(finalCol,0.,1.); \n\t\t\t#include <logdepthbuf_fragment>\n\t\t}\n';
     const material = new ShaderMaterial({
-      uniforms,
+      uniforms: UniformsUtils.merge([UniformsLib.fog, uniforms]),
       vertexShader,
       fragmentShader,
       transparent: !0,
