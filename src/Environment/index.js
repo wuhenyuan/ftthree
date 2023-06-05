@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 16:15:20
- * @LastEditors: xjh
- * @LastEditTime: 2023-05-11 21:49:30
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-06-05 15:10:59
  */
 import { ACESFilmicToneMapping, LinearToneMapping, PCFSoftShadowMap } from 'three';
 import FogController from '../Viewer/fogController';
@@ -18,6 +18,7 @@ export default class Environment {
     this.options = { ...opts };
     const { renderer, lights, skyBox, fog, postProcessing } = this.options.data;
     this.lightGroup = null;
+    this.viewer = viewer;
     this.scene = viewer.scene;
     this.renderer = viewer.renderer;
     this.composer = viewer.composer;
@@ -72,7 +73,7 @@ export default class Environment {
   }
 
   initLights(lights) {
-    this.lights = new LightsController({ scene: this.scene, data: lights });
+    this.lights = new LightsController({ viewer: this.viewer, data: lights });
   }
 
   initSkybox(opts) {

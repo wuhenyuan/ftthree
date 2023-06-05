@@ -10,7 +10,7 @@ import {
   PointLightHelper,
   DirectionalLight,
   DirectionalLightHelper,
-  sRGBEncoding,
+  // sRGBEncoding,
   CameraHelper
 } from 'three';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
@@ -31,11 +31,12 @@ class LightsController {
   /**
    * @description 光源调节
    * @param {object} opts - 光源调节参数
-   * @param {ftthree.Scene} opts.scene - 场景
+   * @param {ftthree.Scene} opts.viewer - 场景
    * @param {Array} opts.data - 灯光数组
    */
   constructor(opts) {
     this.options = { ...opts };
+    this.viewer = this.options.viewer;
     this.scene = this.options.scene;
     this.lightGroup = new Group();
     this.lightGroup.name = 'lightGroup';
@@ -47,6 +48,7 @@ class LightsController {
     this.shadowHelper = [];
     this.sunList = 0;
     this.sunlightDpi = [];
+    this.pointLight = [];
     this.initLights();
   }
 
@@ -54,14 +56,9 @@ class LightsController {
     const loader = new TextureLoader();
     const texture0 = loader.load(lensflare0);
     const texture1 = loader.load(lensflare3);
-    texture0.encoding = sRGBEncoding;
-    texture1.encoding = sRGBEncoding;
+    // texture0.encoding = sRGBEncoding;
+    // texture1.encoding = sRGBEncoding;
     const lensflare = new Lensflare();
-    // lensflare.addElement(new LensflareElement(texture0, 200, 0));
-    // lensflare.addElement(new LensflareElement(texture1, 50, lensDistance - 0.5));
-    // lensflare.addElement(new LensflareElement(texture1, 50, lensDistance - 0.4));
-    // lensflare.addElement(new LensflareElement(texture1, 50, lensDistance));
-    // lensflare.addElement(new LensflareElement(texture1, 120, lensDistance));
     lensflare.addElement(new LensflareElement(texture0, 600 * size, 0));
     lensflare.addElement(new LensflareElement(texture1, 60 * size, 0.6));
     lensflare.addElement(new LensflareElement(texture1, 70 * size, 0.7));
@@ -220,6 +217,7 @@ class LightsController {
    * @param {number|string|Array} opts.mapSize - 阴影质量
    * @param {number} opts.normalBias - 法线阴影偏移
    * @param {number} opts.bias - 阴影偏移
+   * @param opts.isFllowCamera
    * @param {number} opts.radius - 阴影半径
    */
   addPointLight({
@@ -234,7 +232,8 @@ class LightsController {
     mapSize,
     bias,
     normalBias,
-    radius
+    radius,
+    isFllowCamera = false
   }) {
     const pointLight = new PointLight(color, intensity, distance);
     pointLight.name = name || tabsName;
@@ -257,30 +256,21 @@ class LightsController {
       this.lightGroup.add(pointLightHelper);
     }
     this.lightGroup.add(pointLight);
+    if (isFllowCamera) {
+      // 开启动画
+      const anName = 'pointLight';
+      this.pointLight.push(pointLight);
+      this.viewer.animationManager.regist(anName.concat('Update_', '11'), this.update.bind(this));
+    }
   }
 
-  // /**
-  //  * @description 添加平行光
-  //  * @param {object} opts - 平行光参数
-  //  * @param {string} opts.name - 灯名称
-  //  * @param {string} opts.color - 颜色
-  //  * @param {number} opts.intensity - 强度
-  //  * @param {Array} opts.position - 位置
-  //  * @param {boolean} opts.isCastShadow - 是否接受阴影
-  //  * @param {number} opts.distance - 光线从亮到暗的范围
-  //  * @param {boolean} opts.isHelper - 是否开启灯光辅助
-  //  */
-  // addDirectionalLight({ name, intensity, color, position, isCastShadow, isHelper }) {
-  //   const directionalLight = new DirectionalLight(color, intensity);
-  //   directionalLight.name = name;
-  //   directionalLight.position.set(...position);
-  //   directionalLight.castShadow = isCastShadow;
-  //   if (isHelper) {
-  //     const directionalLightHelper = new DirectionalLightHelper(directionalLight, 1000);
-  //     this.lightGroup.add(directionalLightHelper);
-  //   }
-  //   this.lightGroup.add(directionalLight);
-  // }
+  update() {
+    for (let i = 0; i < this.pointLight; i++) {
+      const pointLight = this.pointLight[i];
+      pointLight.position.copy(this.viewer.camera.position);
+      pointLight.scale.copy(this.viewercamera.scale);
+    }
+  }
 
   /**
    * @description 主光源
@@ -425,6 +415,9 @@ class LightsController {
     this.sunlightDpi = [];
     this.isLensflare = false;
     this.lensDistance = 1;
+    this.pointLight = [];
+    const name = 'pointLight';
+    this.viewer.animationManager.unload(''.concat(name, 'Update_').concat('11'));
   }
 }
 

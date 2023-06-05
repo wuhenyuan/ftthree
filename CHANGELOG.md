@@ -1,4 +1,4 @@
-## 0.3.4 (2023-05-26)
+## 0.3.4 (2023-06-01)
 
 ### ✨ Features | 新功能
 
@@ -219,6 +219,7 @@
 - **components:** 修复环境光强度不起效设置 bug ([a2c39f1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2c39f1))
 - **components:**  修复拉伸体无法正常运行的问题 ([0549be7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0549be7))
 - **components:** 修复平行光的阴影偏移 ([aca4ad2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aca4ad2))
+- **components:** 修复热力图特效地面的问题 ([dfc51a8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dfc51a8))
 - **components:** 修复示例不出现问题 ([6aa40de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6aa40de))
 - **components:** 修复水面问题 ([6d681c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6d681c7))
 - **components:** 修复特效地面的 repeat 参数不起效 bug ([8af965e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8af965e))
