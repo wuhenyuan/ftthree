@@ -2,12 +2,12 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-03-07 11:03:39
+ * @LastEditTime: 2023-06-06 19:49:07
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { PlaneGeometry, Vector2, LoadingManager, WebGLRenderTarget } from 'three';
+import { PlaneGeometry, Vector2, LoadingManager, WebGLRenderTarget, ShaderMaterial } from 'three';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
@@ -52,6 +52,8 @@ import { createBloomPass } from './unrealBloom';
  * @param {boolean} opts.outlineEnabled -  是否泛光
  * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
  * @param {boolean} opts.smaaEnabled -  是否开启smaa抗锯齿
+ * @param {boolean} opts.distortEnabled - 是否开启色差
+ * @param {boolean} opts.distortIntensity -  色差强度
  */
 class Composer {
   constructor(sceneObj, opts) {
@@ -253,28 +255,6 @@ class Composer {
       this.unrealBloomPass.strength = bloomStrength;
     }
   }
-
-  // /**
-  //  * @description  开启fxaa抗锯齿
-  //  * @param {boolean}enable - fxaa开关
-  //  */
-  // enableFxaaPass(enable) {
-  //   if (enable && !this.effectFxaaPass && this.composer) {
-  //     const pass = new ShaderPass(FXAAShader);
-  //     // eslint-disable-next-line
-  //     pass.uniforms['resolution'].value.set(
-  //       1 / this.canvas.clientWidth,
-  //       1 / this.canvas.clientHeight
-  //     );
-  //     pass.setSize(this.width, this.height);
-  //     pass.renderToScreen = true;
-  //     this.composer.addPass(pass);
-  //     this.effectFxaaPass = pass;
-  //   }
-  //   if (this.effectFxaaPass) {
-  //     this.effectFxaaPass.enabled = enable;
-  //   }
-  // }
 
   /**
    * @description 全局投影是否开启
@@ -508,6 +488,69 @@ class Composer {
   }
 
   /**
+   * @description 设置色差
+   * @param {boolean} enabled
+   * @param {number} intensity
+   */
+  enableDistortPass(enabled, intensity) {
+    if (enabled && !this.distortPass && this.composer) {
+      const LensDistortionShader = {
+        defines: { BAND_MODE: 2, CHROMA_SAMPLES: 1 },
+        uniforms: {
+          tDiffuse: { value: null },
+          baseIor: { value: 0.075 },
+          bandOffset: { value: 0.003 },
+          jitterIntensity: { value: 1 },
+          jitterOffset: { value: 0 }
+        },
+        vertexShader:
+          '\n\t\tvarying vec2 vUv; \n\t\tvarying vec3 viewDir;\n\t\tvoid main() {\n\t\t\tvUv = uv;\n\t\t\tgl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\n\t\t\tviewDir = normalize( ( modelViewMatrix * vec4( position, 1.0 ) ).xyz );\n\t\t}\n\t',
+        fragmentShader:
+          '\n\t\tvarying vec2 vUv;\n\t\tvarying vec3 viewDir;\n\t\tuniform float baseIor;\n\t\tuniform float bandOffset;\n\t\tuniform float jitterIntensity;\n\t\tuniform float jitterOffset;\n\t\tuniform sampler2D tDiffuse;\n\n\t\t#include <common>\n\t\tvoid main() {\n\n\t\t\tvec3 normal = vec3( ( 2.0 * vUv - vec2( 1.0 ) ), 1.0 );\n\t\t\tnormal.z = 1.0;\n\t\t\tnormal = normalize( normal );\n\n\t\t\tvec3 color;\n\n\t\t\t// if NO BANDS\n\t\t\t#if BAND_MODE == 0\n\n\t\t\tvec3 refracted = refract( vec3( 0.0, 0.0, - 1.0 ), normal, baseIor );\n\t\t\tcolor = texture2D( tDiffuse, vUv + refracted.xy ).rgb;\n\n\t\t\t// if RGB or RYGCBV BANDS\n\t\t\t#else\n\n\t\t\tfloat index, randValue, offsetValue;\n\t\t\tfloat r, g, b, r_ior, g_ior, b_ior;\n\t\t\tvec3 r_refracted, g_refracted, b_refracted;\n\t\t\tvec4 r_sample, g_sample, b_sample;\n\n\t\t\t#if BAND_MODE == 2\n\t\t\tfloat y, c, v, y_ior, c_ior, v_ior;\n\t\t\tvec3 y_refracted, c_refracted, v_refracted;\n\t\t\tvec4 y_sample, c_sample, v_sample;\n\t\t\t#endif\n\n\t\t\tfor ( int i = 0; i < CHROMA_SAMPLES; i ++ ) {\n\t\t\t\tindex = float( i );\n\t\t\t\trandValue = rand( sin( index + 1. ) * gl_FragCoord.xy + vec2( jitterOffset, - jitterOffset ) ) - 0.5;\n\t\t\t\toffsetValue = index / float( CHROMA_SAMPLES ) + randValue * jitterIntensity;\n\t\t\t\t#if BAND_MODE == 1\n\t\t\t\trandValue *= 2.0;\n\t\t\t\t#endif\n\n\t\t\t\t// Paper describing functions for creating yellow, cyan, and violet bands and reforming\n\t\t\t\t// them into RGB:\n\t\t\t\t// https://web.archive.org/web/20061108181225/http://home.iitk.ac.in/~shankars/reports/dispersionraytrace.pdf\n\t\t\t\tr_ior = 1.0 + bandOffset * ( 0.0 + offsetValue );\n\t\t\t\tg_ior = 1.0 + bandOffset * ( 2.0 + offsetValue );\n\t\t\t\tb_ior = 1.0 + bandOffset * ( 4.0 + offsetValue );\n\n\t\t\t\tr_refracted = refract( vec3( 0.0, 0.0, - 1.0 ), normal, baseIor / r_ior );\n\t\t\t\tg_refracted = refract( vec3( 0.0, 0.0, - 1.0 ), normal, baseIor / g_ior );\n\t\t\t\tb_refracted = refract( vec3( 0.0, 0.0, - 1.0 ), normal, baseIor / b_ior );\n\n\t\t\t\tr_sample = texture2D( tDiffuse, vUv + r_refracted.xy );\n\t\t\t\tg_sample = texture2D( tDiffuse, vUv + g_refracted.xy );\n\t\t\t\tb_sample = texture2D( tDiffuse, vUv + b_refracted.xy );\n\n\t\t\t\t#if BAND_MODE == 2\n\t\t\t\ty_ior = 1.0 + bandOffset * ( 1.0 + offsetValue );\n\t\t\t\tc_ior = 1.0 + bandOffset * ( 3.0 + offsetValue );\n\t\t\t\tv_ior = 1.0 + bandOffset * ( 5.0 + offsetValue );\n\n\t\t\t\ty_refracted = refract( vec3( 0.0, 0.0, - 1.0 ), normal, baseIor / y_ior );\n\t\t\t\tc_refracted = refract( vec3( 0.0, 0.0, - 1.0 ), normal, baseIor / c_ior );\n\t\t\t\tv_refracted = refract( vec3( 0.0, 0.0, - 1.0 ), normal, baseIor / v_ior );\n\n\t\t\t\ty_sample = texture2D( tDiffuse, vUv + y_refracted.xy );\n\t\t\t\tc_sample = texture2D( tDiffuse, vUv + c_refracted.xy );\n\t\t\t\tv_sample = texture2D( tDiffuse, vUv + v_refracted.xy );\n\n\t\t\t\tr = r_sample.r / 2.0;\n\t\t\t\ty = ( 2.0 * y_sample.r + 2.0 * y_sample.g - y_sample.b ) / 6.0;\n\t\t\t\tg = g_sample.g / 2.0;\n\t\t\t\tc = ( 2.0 * c_sample.g + 2.0 * c_sample.b - c_sample.r ) / 6.0;\n\t\t\t\tb = b_sample.b / 2.0;\n\t\t\t\tv = ( 2.0 * v_sample.b + 2.0 * v_sample.r - v_sample.g ) / 6.0;\n\n\t\t\t\tcolor.r += r + ( 2.0 * v + 2.0 * y - c ) / 3.0;\n\t\t\t\tcolor.g += g + ( 2.0 * y + 2.0 * c - v ) / 3.0;\n\t\t\t\tcolor.b += b + ( 2.0 * c + 2.0 * v - y ) / 3.0;\n\t\t\t\t#else\n\t\t\t\tcolor.r += r_sample.r;\n\t\t\t\tcolor.g += g_sample.g;\n\t\t\t\tcolor.b += b_sample.b;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\tcolor /= float( CHROMA_SAMPLES );\n\t\t\t#endif\n\t\t\tgl_FragColor = vec4( color, 1.0 );\n\t\t}\n\t'
+      };
+
+      const material = new ShaderMaterial(LensDistortionShader);
+      material.shaderType = 'LensDistortionShader';
+      material.defines.BAND_MODE = 2;
+      material.defines.CHROMA_SAMPLES = 16;
+      material.uniforms.baseIor.value = 1;
+      material.uniforms.bandOffset.value = 0;
+      material.uniforms.jitterIntensity.value = 0.5;
+      this.distortPass = new ShaderPass(material, 'tDiffuse');
+      this.distortPass.name = 'ChromaticAberrationPass';
+      this.distortPass.distortMaterial = material;
+      this.composer.addPass(this.distortPass);
+
+      if (this.distortPass) {
+        this.distortPass.enabled = enabled;
+      }
+      this.distortPass.distortMaterial.uniforms.bandOffset.value = 0.005 * intensity;
+    }
+  }
+
+  /**
+   * @description 是否开启色差
+   * @param enabled
+   * @param {boolean} lutEnabled -  是否开启
+   */
+  setDistortPassEnabled(enabled) {
+    if (this.distortPass) {
+      this.distortPass.enabled = enabled;
+    }
+  }
+
+  /**
+   * @description 设置色差强度
+   * @param intensity
+   * @param {number} lutIntensity - 强度
+   */
+  seDistortPassIntensity(intensity) {
+    if (this.distortPass) {
+      this.distortPass.distortMaterial.uniforms.bandOffset.value = 0.005 * intensity;
+    }
+  }
+
+  /**
    * @description 设置后处理参数
    * @param {object} opts -  后处理参数
    * @param {boolean} opts.ssrEnabled - 是否开启环境反射
@@ -532,6 +575,8 @@ class Composer {
    * @param {boolean} opts.outlineEnabled -  是否泛光
    * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
    * @param {boolean} opts.smaaEnabled -  是否开启smaa抗锯齿
+   * @param {boolean} opts.distortEnabled - 是否开启色差
+   * @param {boolean} opts.distortIntensity -  色差强度
    */
   setPostProcessing(opts) {
     const {
@@ -557,7 +602,9 @@ class Composer {
       lutEnabled,
       lutIntensity,
       lutType,
-      lutUrl
+      lutUrl,
+      distortEnabled = false,
+      distortIntensity = 1
       // toneMappingEnabled, // 色调
       // toneMappingBrightness, // 亮度
       // toneMappingContrast, // 对比度
@@ -581,6 +628,7 @@ class Composer {
     this.enableUnrealBloomPass(unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold);
     this.enableSsrPass(ssrEnabled);
     this.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur);
+    this.enableDistortPass(distortEnabled, distortIntensity);
     if (ssrEnabled) {
       this.ssrPass.thickness = ssrThickness;
       this.ssrPass.maxDistance = ssrDistance;

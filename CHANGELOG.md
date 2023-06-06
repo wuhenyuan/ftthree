@@ -1,4 +1,4 @@
-## 0.3.4 (2023-06-01)
+## 0.3.4 (2023-06-05)
 
 ### ✨ Features | 新功能
 
@@ -27,6 +27,7 @@
 - **components:** 场景配置新增切换模型动画 ([0d99524](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0d99524))
 - **components:** 场景配置增加 meshs ([f769aa2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f769aa2))
 - **components:** 第一人称按 shift 与其他键加速 ([c5025b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5025b4))
+- **components:** 点光源新增是否跟随相机 ([02660e7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/02660e7))
 - **components:** 调整灯光 ([fed97bc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fed97bc))
 - **components:** 调整后处理逻辑模块，便于初始化的时候传入后处理参数 ([c210d1a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c210d1a))
 - **components:** 调整环境 hdr ([57ff930](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57ff930))

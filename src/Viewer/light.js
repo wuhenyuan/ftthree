@@ -118,8 +118,8 @@ class LightsController {
    * @param {number} opts.mapSize - 阴影质量，默认4096
    * @param {number} opts.angle - 平面，光锥末端的宽度，以弧度为单位
    * @param {number} opts.radius - 阴影半径
-   * @param opts.focus
-   * @param opts.decay - 灯光衰减程度
+   * @param {number} opts.focus -  -聚焦程度
+   * @param {number} opts.decay - 灯光衰减程度
    */
   addSpotLight({
     name,
@@ -217,8 +217,8 @@ class LightsController {
    * @param {number|string|Array} opts.mapSize - 阴影质量
    * @param {number} opts.normalBias - 法线阴影偏移
    * @param {number} opts.bias - 阴影偏移
-   * @param opts.isFllowCamera
    * @param {number} opts.radius - 阴影半径
+   * @param {boolean}opts.isFllowCamera - 是否跟随相机,默认为false
    */
   addPointLight({
     name,
