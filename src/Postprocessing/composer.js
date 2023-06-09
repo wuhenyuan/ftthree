@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-06-06 19:49:07
+ * @LastEditTime: 2023-06-08 16:37:15
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -26,6 +26,7 @@ import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass';
 import { LUTPass } from 'three/examples/jsm/postprocessing/LUTPass';
 import { LUTCubeLoader } from 'three/examples/jsm/loaders/LUTCubeLoader';
 import { createBloomPass } from './unrealBloom';
+import EdgeBlurPass from './edgeBlurPass';
 
 /**
  * @description 后期处理类
@@ -551,6 +552,55 @@ class Composer {
   }
 
   /**
+   * @description 是否开启边角模糊
+   * @param {boolean} enabled - 是否开启
+   * @param {number} intensity -  强度
+   * @param {number} radius - 半径
+   */
+  enableEdgeBlurPass(enabled, intensity, radius) {
+    if (enabled && !this.edgeBlurPass && this.composer) {
+      this.edgeBlurPass = new EdgeBlurPass();
+      this.edgeBlurPass.name = 'EdgeBlurPass';
+      this.composer.addPass(this.edgeBlurPass);
+    }
+    if (this.edgeBlurPass) {
+      this.edgeBlurPass.enabled = enabled;
+      this.edgeBlurPass.radius = 1 - radius;
+      this.edgeBlurPass.scale = intensity;
+    }
+  }
+
+  /**
+   * @description 设置边角模糊是否开启
+   * @param {boolean} enabled - 是否开启
+   */
+  setEdgeBlurEnabled(enabled) {
+    if (this.edgeBlurPass) {
+      this.edgeBlurPass.enabled = enabled;
+    }
+  }
+
+  /**
+   * @description 设置边角模糊半径
+   * @param {number} radius - 半径
+   */
+  setEdgeBlurRadius(radius) {
+    if (this.edgeBlurPass) {
+      this.edgeBlurPass.radius = 1 - radius;
+    }
+  }
+
+  /**
+   * @description 设置边角模糊强度
+   * @param {number} intensity - 强度
+   */
+  setEdgeBlurIntensity(intensity) {
+    if (this.edgeBlurPass) {
+      this.edgeBlurPass.edgeBlurPass.scale = intensity;
+    }
+  }
+
+  /**
    * @description 设置后处理参数
    * @param {object} opts -  后处理参数
    * @param {boolean} opts.ssrEnabled - 是否开启环境反射
@@ -604,12 +654,10 @@ class Composer {
       lutType,
       lutUrl,
       distortEnabled = false,
-      distortIntensity = 1
-      // toneMappingEnabled, // 色调
-      // toneMappingBrightness, // 亮度
-      // toneMappingContrast, // 对比度
-      // toneMappingHue, // 色相
-      // toneMappingSaturation // 饱和度
+      distortIntensity = 1,
+      edgeBlurEnabled = false,
+      edgeIntensity = 1,
+      edgeRadius = 1
     } = opts;
     this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
@@ -629,6 +677,7 @@ class Composer {
     this.enableSsrPass(ssrEnabled);
     this.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur);
     this.enableDistortPass(distortEnabled, distortIntensity);
+    this.enableEdgeBlurPass(edgeBlurEnabled, edgeIntensity, edgeRadius);
     if (ssrEnabled) {
       this.ssrPass.thickness = ssrThickness;
       this.ssrPass.maxDistance = ssrDistance;

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-06-06 19:00:44
+ * @LastEditTime: 2023-06-09 18:05:33
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -22,7 +22,7 @@ const viewer = new Viewer(container, {
     bloomRadius: 0.1, // 泛光半径
     bloomStrength: 1, // 泛光强度
     dofEnabled: false, // 景深
-    unrealBloomEnabled: true, // 是否开启泛光
+    unrealBloomEnabled: false, // 是否开启泛光
     saoEnabled: false,
     ssaoEnabled: false, // 环境光遮蔽
     ssrDistance: 0,
@@ -30,8 +30,11 @@ const viewer = new Viewer(container, {
     ssrEnabled: false, // 是否开启环境反射
     gammaEnabled: false,
     smaaEnabled: true,
-    distortEnabled: true,
-    distortIntensity: 0.9
+    distortEnabled: false,
+    distortIntensity: 0.9,
+    edgeBlurEnabled: false,
+    edgeIntensity: 0.57,
+    edgeRadius: 0.78
   }
 });
 
