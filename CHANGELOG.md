@@ -1,4 +1,4 @@
-## 0.3.4 (2023-06-09)
+## 0.3.4 (2023-06-15)
 
 ### ✨ Features | 新功能
 
@@ -91,6 +91,7 @@
 - **components:** 新增球形天空盒示例 ([e8bb5b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8bb5b4))
 - **components:** 新增热力图 ([4cc2748](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4cc2748))
 - **components:** 新增溶解效果 ([7214342](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7214342))
+- **components:** 新增扫光 2 ([d831330](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d831330))
 - **components:** 新增色差后处理 ([0987196](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0987196))
 - **components:** 新增上升飞线 ([fdc289e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fdc289e))
 - **components:**  新增上升例子  粒子渐变 ([f6dac22](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6dac22))
