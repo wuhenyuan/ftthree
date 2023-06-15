@@ -17,7 +17,6 @@ import { Clock, ShaderMaterial, Color, AdditiveBlending, DoubleSide } from 'thre
  *  @param {number} options.speed - 数字，光环动画速度
  *  @param {number} options.dColor - RGB颜色，默认颜色
  *  @param {number} options.lColor - RGB颜色，光环的颜色
- *  @param {number} options.lColor - RGB颜色，光环的颜色
  */
 class ExplodeLight {
   constructor(viewer, options) {
