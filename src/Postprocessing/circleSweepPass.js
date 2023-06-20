@@ -3,11 +3,11 @@
  * @Autor: xjh
  * @Date: 2022-04-13 21:20:23
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-08-12 18:41:14
+ * @LastEditTime: 2023-06-19 15:55:00
  */
 import {
   Color,
-  RGBFormat,
+  RGBAFormat,
   ShaderMaterial,
   Vector3,
   NearestFilter,
@@ -17,10 +17,11 @@ import {
 } from 'three';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 
+// 未曾适配142版本，后处理扫光
 class CircleSweepPass extends Pass {
-  constructor(viewer, options) {
+  constructor(sceneObj, options) {
     super();
-    const { scene, camera, renderer, canvas } = viewer;
+    const { scene, camera, canvas, renderer } = sceneObj;
     this.scene = scene;
     this.camera = camera;
     this.renderer = renderer;
@@ -32,7 +33,7 @@ class CircleSweepPass extends Pass {
     this.fillType = fillType || 1; // pure: 0 - linear: 1
     this.fillColor = fillColor || new Color(1, 1, 1);
     this.depthTarget = new WebGLRenderTarget(canvas.clientWidth, canvas.clientHeight);
-    this.depthTarget.texture.format = RGBFormat;
+    this.depthTarget.texture.format = RGBAFormat;
     this.depthTarget.texture.minFilter = NearestFilter;
     this.depthTarget.texture.magFilter = NearestFilter;
     this.depthTarget.texture.generateMipmaps = false;

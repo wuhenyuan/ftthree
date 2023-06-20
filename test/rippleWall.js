@@ -35,8 +35,8 @@ const wall = new RippleWall({
   scale: [0.4, 0.4, 0.4],
   position: [0, 100, 10]
 });
+// eslint-disable-next-line no-unused-vars
 wall.addEventListener('entity_add', e => {
-  console.log(e, '哈哈哈哈哈');
   wall.position = [0, 200, 10];
 });
 viewer.addEntityLayer([wall], 'effect');

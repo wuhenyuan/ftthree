@@ -157,7 +157,8 @@ class Viewer {
       scene: this.scene,
       camera: this.camera,
       renderer: this.renderer,
-      canvas: this.canvas
+      canvas: this.canvas,
+      animationManager: this.animationManager
     };
 
     /**
@@ -494,14 +495,14 @@ class Viewer {
       const gl = this.renderer.domElement.getContext('webgl');
       // eslint-disable-next-line no-unused-expressions
       gl && gl.getExtension('WEBGL_lose_context').loseContext();
-      console.log(this.renderer.info);
+      // console.log(this.renderer.info);
       this.renderer.domElement = null;
       this.renderer.content = null;
       this.renderer = null;
       cancelAnimationFrame(this.animationId);
       Cache.clear();
     } catch (e) {
-      console.log(e);
+      // console.log(e);
     }
   }
 }

@@ -2,12 +2,20 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-06-08 16:37:15
+ * @LastEditTime: 2023-06-16 15:18:16
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { PlaneGeometry, Vector2, LoadingManager, WebGLRenderTarget, ShaderMaterial } from 'three';
+import {
+  Color,
+  PlaneGeometry,
+  Vector2,
+  LoadingManager,
+  WebGLRenderTarget,
+  ShaderMaterial,
+  Vector3
+} from 'three';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
@@ -22,11 +30,11 @@ import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass';
 // import { FocusShader } from 'three/examples/jsm/shaders/FocusShader';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass';
-// import CircleSweepPass from './circleSweepPass';
 import { LUTPass } from 'three/examples/jsm/postprocessing/LUTPass';
 import { LUTCubeLoader } from 'three/examples/jsm/loaders/LUTCubeLoader';
 import { createBloomPass } from './unrealBloom';
 import EdgeBlurPass from './edgeBlurPass';
+import CircleSweepPass from './circleSweepPass';
 
 /**
  * @description 后期处理类
@@ -600,6 +608,42 @@ class Composer {
     }
   }
 
+  enableCircleSweepPass(enabled, cirCenter, innerRadius, outerRadius, fillType, fillColor) {
+    const options = {
+      center: new Vector3(...cirCenter),
+      innerRadius,
+      outerRadius,
+      fillType, // pure: 0 - linear: 1
+      fillColor: new Color(fillColor)
+    };
+    console.log(options);
+    const name = 'sweepCircle';
+    if (enabled && !this.circleSweepPass && this.composer) {
+      this.circleSweepPass = new CircleSweepPass(this.sceneObj, options);
+      this.circleSweepPass.name = 'circleSweepPass';
+      this.composer.addPass(this.circleSweepPass);
+    }
+    if (this.circleSweepPass) {
+      if (enabled) {
+        this.animationManager.regist(
+          name.concat('Update_', '123'),
+          this.updateCircleSweep.bind(this)
+        );
+      } else {
+        this.animationManager.unload(''.concat(name, 'Update_').concat('123'));
+      }
+    }
+  }
+
+  updateCircleSweep() {
+    if (this.circleSweepPass.depthMaterial.uniforms.innerRadius.value > 100) {
+      this.circleSweepPass.depthMaterial.uniforms.innerRadius.value = -5;
+      this.circleSweepPass.depthMaterial.uniforms.outerRadius.value = 0;
+    }
+    this.circleSweepPass.depthMaterial.uniforms.innerRadius.value += 0.4;
+    this.circleSweepPass.depthMaterial.uniforms.outerRadius.value += 0.8;
+  }
+
   /**
    * @description 设置后处理参数
    * @param {object} opts -  后处理参数
@@ -657,7 +701,13 @@ class Composer {
       distortIntensity = 1,
       edgeBlurEnabled = false,
       edgeIntensity = 1,
-      edgeRadius = 1
+      edgeRadius = 1,
+      circleSweepEnabled = false,
+      cirCenter = [5, 0, 5],
+      innerRadius = 5,
+      outerRadius = 100,
+      fillType = 0,
+      fillColor = '#E0FFFF'
     } = opts;
     this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
@@ -678,6 +728,14 @@ class Composer {
     this.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur);
     this.enableDistortPass(distortEnabled, distortIntensity);
     this.enableEdgeBlurPass(edgeBlurEnabled, edgeIntensity, edgeRadius);
+    this.enableCircleSweepPass(
+      circleSweepEnabled,
+      cirCenter,
+      innerRadius,
+      outerRadius,
+      fillType,
+      fillColor
+    );
     if (ssrEnabled) {
       this.ssrPass.thickness = ssrThickness;
       this.ssrPass.maxDistance = ssrDistance;

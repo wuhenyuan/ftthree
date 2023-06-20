@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2023-03-10 15:22:32
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-06-15 18:41:58
+ * @LastEditTime: 2023-06-19 20:16:39
  * @FilePath: \ftthreev3\ftthree\src\Animation\explodeLight.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -13,7 +13,6 @@ class SweepLight {
    * @description 白膜扫光
    * @param viewer
    * @param {object} options - 参数
-   * @param {Array} options.meshs - 需要爆炸光特效的模型数组
    * @param {object} options.diameter - 光环的最大直径
    * @param {number} options.thickness - 数字，光环粗细
    * @param {number} options.speed - 数字，光环动画速度
@@ -22,10 +21,11 @@ class SweepLight {
    */
   constructor(viewer, options) {
     this.exSpeed = null;
-    this.name = 'explodeLight';
+    this.name = 'sweepLight';
     this.clock = new Clock();
     this.viewer = viewer;
     // let time = 0;
+    this.id = 111;
     Object.assign(this, options);
   }
 

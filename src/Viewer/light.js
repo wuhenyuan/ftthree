@@ -37,7 +37,7 @@ class LightsController {
   constructor(opts) {
     this.options = { ...opts };
     this.viewer = this.options.viewer;
-    this.scene = this.options.scene;
+    this.scene = this.options.viewer.scene;
     this.lightGroup = new Group();
     this.lightGroup.name = 'lightGroup';
     this.lensflare = this.addLensFlare(1);
