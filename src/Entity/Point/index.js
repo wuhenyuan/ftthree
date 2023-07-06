@@ -11,5 +11,6 @@ import LineText from './lineText';
 import Weather from './weather';
 import RiseCloud from './riseCloud';
 import TextIcon from './TextIcon';
+import Smoke from './smoke';
 
-export { TextIcon, Marker, LineText, Weather, RiseCloud };
+export { TextIcon, Marker, LineText, Weather, RiseCloud, Smoke };
