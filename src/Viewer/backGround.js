@@ -1,9 +1,9 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-12-12 15:30:23
- * @LastEditors: xjh
- * @LastEditTime: 2023-03-01 15:15:56
- * @FilePath: \ftthree\src\Viewer\skyboxController.js
+ * @LastEditors: oyzy
+ * @LastEditTime: 2023-07-11 10:28:12
+ * @FilePath: \ftthree\src\Viewer\backGround.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { Color, Group, TextureLoader } from 'three';
@@ -35,6 +35,7 @@ class BackGround {
   addBackGround(opts) {
     this.skyGroup.userData = opts; // 存在userData里面
     this.skyGroup.clear();
+    this.skyGroup.visible = true;
     this.animationManager.unload(''.concat('dynamicSky', 'Update_').concat('123123')); // 移除动画
     switch (opts.type) {
       case 'skybox':
