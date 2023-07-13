@@ -1,4 +1,4 @@
-## 0.3.4 (2023-06-20)
+## 0.3.4 (2023-07-06)
 
 ### ✨ Features | 新功能
 
@@ -41,6 +41,7 @@
 - **components:** 调整所有文件的静态资源路径 ([62300d8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/62300d8))
 - **components:** 调整天气下雨实现方式 ([186cf08](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/186cf08))
 - **components:** 调整通过配置创建 viewer，新增聚光灯的 bias 以及 normalsBias 的调整 ([8bbcf74](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8bbcf74))
+- **components:** 调整序列帧和河流 ([d0b57a9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0b57a9))
 - **components:** 封装基类，完善 entity 类 ([9bfd878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bfd878))
 - **components:** 更换轴为 threejs 默认轴 ([0e2f810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e2f810))
 - **components:** 更新爆炸光案例 ([07406ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/07406ab))
