@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-07-12 17:04:00
+ * @LastEditTime: 2023-07-14 14:58:18
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -154,12 +154,14 @@ class Composer {
   }
 
   /**
-   * @description 环境反射开关
-   * @param {boolean}enable -是否开启环境反射
+   * @description 镜面反射开关
+   * @param {boolean} enable -是否开启镜面反射
+   * @param {number} radius - 反射直径
+   * @param {Array} position - 反射平面位置
    */
-  enableSsrPass(enable) {
+  enableSsrPass(enable, radius, position = [0, 0, 0]) {
     if (enable && !this.ssrPass && this.composer) {
-      const geometry = new PlaneGeometry(6000, 6000);
+      const geometry = new PlaneGeometry(radius || 6000, radius || 6000);
       this.groundReflector = new ReflectorForSSRPass(geometry, {
         clipBias: 0.0003,
         textureWidth: this.canvas.clientWidth,
@@ -167,6 +169,7 @@ class Composer {
         color: 0x888888,
         useDepthTexture: true
       });
+      this.groundReflector.position.set(...position);
       this.groundReflector.material.depthWrite = false;
       this.groundReflector.visible = false;
       this.groundReflector.rotation.x = -Math.PI / 2;
@@ -184,16 +187,44 @@ class Composer {
         selects: []
       });
       pass.infiniteThick = false;
-      pass.opacity = 0.5;
+      pass.opacity = 1;
       pass.maxDistance = 10;
       this.composer.addPass(pass);
-      // this.groundReflector.distanceAttenuation = pass.distanceAttenuation;
-      // this.groundReflector.opacity = pass.opacity;
-      // this.groundReflector.fresnel = pass.fresnel;
       this.ssrPass = pass;
     }
     if (this.ssrPass) {
       this.ssrPass.enabled = enable;
+    }
+  }
+
+  /**
+   * @description 设置全局镜面反射开关
+   * @param {boolean} enable -  - 是否开启
+   */
+  setSsrEnabled(enable) {
+    if (this.ssrPass) {
+      this.ssrPass.enabled = enable;
+    }
+  }
+
+  /**
+   *  @description 镜面反射距离
+   *  @param {number} maxDistance -距离
+   */
+  setSsrDistance(maxDistance) {
+    if (this.ssrPass) {
+      this.ssrPass.maxDistance = maxDistance;
+      this.ssrPass.groundReflector.maxDistance = this.ssrPass.maxDistance;
+    }
+  }
+
+  /**
+   * @description 镜面反射强度
+   * @param {number} thickness -强度
+   */
+  setSsrThickness(thickness) {
+    if (this.ssrPass) {
+      this.ssrPass.thickness = thickness;
     }
   }
 
@@ -648,9 +679,11 @@ class Composer {
   /**
    * @description 设置后处理参数
    * @param {object} opts -  后处理参数
-   * @param {boolean} opts.ssrEnabled - 是否开启环境反射
-   * @param {number} opts.ssrDistance - 环境反射距离
-   * @param {number} opts.ssrThickness - 环境反射强度
+   * @param {boolean} opts.ssrEnabled - 是否开启镜面反射
+   * @param {Array} opts.ssrPosition - 镜面坐标数组
+   * @param {number} opts.ssrRadius - 镜面反射范围
+   * @param {number} opts.ssrDistance - 镜面反射距离
+   * @param {number} opts.ssrThickness - 镜面反射强度
    * @param {boolean} opts.ssaoEnabled - 全局阴影
    * @param {number} opts.ssaoRadius - 全局投影半径
    * @param {number}  opts.ssaoMinDistance - 全局投影最小距离
@@ -685,6 +718,8 @@ class Composer {
       ssaoMinDistance,
       ssaoMaxDistance,
       ssrEnabled, // 是否开启环境反射
+      ssrPosition,
+      ssrRadius,
       ssrDistance,
       ssrThickness,
       gammaEnabled,
@@ -702,13 +737,7 @@ class Composer {
       distortIntensity = 1,
       edgeBlurEnabled = false,
       edgeIntensity = 1,
-      edgeRadius = 1,
-      circleSweepEnabled = false,
-      cirCenter = [5, 0, 5],
-      innerRadius = 5,
-      outerRadius = 100,
-      fillType = 0,
-      fillColor = '#E0FFFF'
+      edgeRadius = 1
     } = opts;
     this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
@@ -725,18 +754,10 @@ class Composer {
     this.enableSsaoPass(ssaoEnabled, ssaoRadius, ssaoMinDistance, ssaoMaxDistance);
     this.enableOutlinePass(outlineEnabled);
     this.enableUnrealBloomPass(unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold);
-    this.enableSsrPass(ssrEnabled);
+    this.enableSsrPass(ssrEnabled, ssrRadius, ssrPosition);
     this.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur);
     this.enableDistortPass(distortEnabled, distortIntensity);
     this.enableEdgeBlurPass(edgeBlurEnabled, edgeIntensity, edgeRadius);
-    this.enableCircleSweepPass(
-      circleSweepEnabled,
-      cirCenter,
-      innerRadius,
-      outerRadius,
-      fillType,
-      fillColor
-    );
     if (ssrEnabled) {
       this.ssrPass.thickness = ssrThickness;
       this.ssrPass.maxDistance = ssrDistance;

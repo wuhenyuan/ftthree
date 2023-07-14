@@ -2,15 +2,15 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-07-13 15:08:02
+ * @LastEditTime: 2023-07-14 10:25:48
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
  *
  */
+import { Mesh, PlaneGeometry, MeshPhongMaterial } from 'three';
 import { Viewer } from '../src/Viewer';
 import { GlbLayer, WalkMan } from '../src/LoadService';
-import { bloom } from '../src/Postprocessing';
 
 const container = document.querySelector('#app');
 const viewer = new Viewer(container, {
@@ -19,9 +19,11 @@ const viewer = new Viewer(container, {
   composer: {
     enabled: true, // 是否开启后处理
 
-    ssrEnabled: false, // 是否开启环境反射
-    ssrDistance: 0, // 最大距离
-    ssrThickness: 0, // 环境反射厚度
+    ssrEnabled: true, // 是否开启环境反射
+    ssrPosition: [0, -1, 0],
+    ssrRadius: 10000,
+    ssrDistance: 10, // 最大距离
+    ssrThickness: 0.5, // 环境反射厚度
 
     ssaoEnabled: false, //  全局投影
     ssaoRadius: 12.32, // 全局投影半径
@@ -131,15 +133,26 @@ const walkMan = new WalkMan({
   interval: 10000
 });
 glbLayer.addGltfModel(
-  'http://10.0.3.10/ftthree_resource/model/zhongzhuanzhan/zhongzhuanzhan.glb',
+  'http://10.0.3.10/ftthree_resource/model/cbd0.glb',
   'zhongzhuanzhan',
   null,
   model => {
     viewer.scene.add(model);
     model.scale.set(10, 10, 10);
-    list.push(model);
-
-    bloom(viewer.scene, 'BORSCHE035');
+    model.traverse(child => {
+      if (child.isMesh) {
+        list.push(child);
+      }
+    });
+    console.log(list);
+    const geometry = new PlaneGeometry(10000, 10000);
+    const mesh = new Mesh(
+      geometry,
+      new MeshPhongMaterial({ color: '0x888888', specular: 0x101010 })
+    );
+    mesh.rotateX(-Math.PI / 2);
+    mesh.position.set(0, -1, 0);
+    viewer.scene.add(mesh);
     walkMan.addWalkMan({
       url: 'http://10.0.3.10/ftthree/model/walk/walk.gltf',
       scale: [0.1, 0.1, 0.1],

@@ -1,4 +1,4 @@
-## 0.3.4 (2023-07-06)
+## 0.3.4 (2023-07-13)
 
 ### ✨ Features | 新功能
 
@@ -130,6 +130,7 @@
 - **components:** 修改反射以及外轮廓逻辑 ([d76e18b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d76e18b))
 - **components:** 修改切换专题参数，增加是否渐隐渐现 ([1096c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1096c6d))
 - **components:** 修改专题切换逻辑 ([e8411c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8411c4))
+- **components:** 优化泛光 ([7ffd045](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ffd045))
 - **components:** feat: 优化取消动画的注册 unlaod 逻辑 ([cd63531](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cd63531))
 - **components:** hdr 新增 exr 加载类型 ([3fd18af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3fd18af))
 - **components:** he 合并代码 ([4bd18b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bd18b2))
@@ -158,6 +159,7 @@
 - **components): fix(components:** 修复环境光强度不起效设置 bug ([7cefc20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7cefc20))
 - **components): fix(components:** 修复 hdr 切换 bug ([4c6a86c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c6a86c))
 - **components): fix(components:** 昼夜切换新增子节点替换 ([601b8f2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/601b8f2))
+- **components:** 1、天空背景类，设置无背景后再添加天空盒会有不显示的问题，设置 visible 即可 ([f873f9a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f873f9a))
 - **components:** 1、修复动画配置不生效问题 ([08b1824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08b1824))
 - **components:** 1.修改 BI 初始化模型的路径加载属性 ([6674346](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6674346))
 - **components:** 补充修改打包路径 ([5b4ce9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5b4ce9e))
