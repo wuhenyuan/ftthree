@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-07-14 14:58:18
+ * @LastEditTime: 2023-07-18 16:06:50
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -375,8 +375,8 @@ class Composer {
    * @param {number} dofAperture - 景深孔径
    * @param {number} dofMaxblur - 景深最大模糊程度
    */
-  enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur) {
-    if (dofEnabled && !this.focusPass && this.composer) {
+  enableDofPass(dofEnabled, dofFocus, dofAperture, dofMaxblur) {
+    if (dofEnabled && !this.dofPass && this.composer) {
       const dof = {
         focus: dofFocus || 100.0,
         aperture: dofAperture || 0.025,
@@ -387,10 +387,10 @@ class Composer {
       const pass = new BokehPass(this.scene, this.camera, dof);
       pass.needsSwap = true;
       this.composer.addPass(pass);
-      this.focusPass = pass;
+      this.dofPass = pass;
     }
-    if (this.focusPass) {
-      this.focusPass.enabled = dofEnabled;
+    if (this.dofPass) {
+      this.dofPass.enabled = dofEnabled;
     }
   }
 
@@ -398,9 +398,9 @@ class Composer {
    * @description 设置是否开启景深
    * @param {boolean} dofEnabled -  景深开关
    */
-  setFocusEnabled(dofEnabled) {
-    if (this.focusPass) {
-      this.focusPass.enabled = dofEnabled;
+  setDofEnabled(dofEnabled) {
+    if (this.dofPass) {
+      this.dofPass.enabled = dofEnabled;
     }
   }
 
@@ -409,8 +409,8 @@ class Composer {
    * @param {number} dofFocus - 景深孔径
    */
   setDofFocus(dofFocus) {
-    if (this.focusPass) {
-      this.focusPass.focus = dofFocus;
+    if (this.dofPass) {
+      this.dofPass.uniforms.focus.value = dofFocus;
     }
   }
 
@@ -419,8 +419,8 @@ class Composer {
    * @param {number} dofAperture - 景深焦距
    */
   setDofAperture(dofAperture) {
-    if (this.focusPass) {
-      this.focusPass.aperture = dofAperture;
+    if (this.dofPass) {
+      this.dofPass.uniforms.aperture.value = dofAperture * 0.00001;
     }
   }
 
@@ -429,8 +429,8 @@ class Composer {
    * @param {number} dofMaxblur - 景深最大模糊程度
    */
   setDofMaxblur(dofMaxblur) {
-    if (this.focusPass) {
-      this.focusPass.aperture = dofMaxblur;
+    if (this.dofPass) {
+      this.dofPass.uniforms.maxblur.value = dofMaxblur;
     }
   }
 
@@ -755,7 +755,7 @@ class Composer {
     this.enableOutlinePass(outlineEnabled);
     this.enableUnrealBloomPass(unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold);
     this.enableSsrPass(ssrEnabled, ssrRadius, ssrPosition);
-    this.enableFocusPass(dofEnabled, dofFocus, dofAperture, dofMaxblur);
+    this.enableDofPass(dofEnabled, dofFocus, dofAperture, dofMaxblur);
     this.enableDistortPass(distortEnabled, distortIntensity);
     this.enableEdgeBlurPass(edgeBlurEnabled, edgeIntensity, edgeRadius);
     if (ssrEnabled) {

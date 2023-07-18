@@ -1,4 +1,4 @@
-## 0.3.4 (2023-07-13)
+## 0.3.4 (2023-07-14)
 
 ### ✨ Features | 新功能
 
@@ -127,6 +127,7 @@
 - **components:** 新增 vite 配置，解决无法调试问题，基于 test 文件夹内 ([ab7063e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ab7063e))
 - **components:** 新增 vuepress 的 sdk 文档 ([b4050df](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4050df))
 - **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
+- **components:** 修复 ssr 功能 ([4233b20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4233b20))
 - **components:** 修改反射以及外轮廓逻辑 ([d76e18b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d76e18b))
 - **components:** 修改切换专题参数，增加是否渐隐渐现 ([1096c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1096c6d))
 - **components:** 修改专题切换逻辑 ([e8411c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8411c4))
