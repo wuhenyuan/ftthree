@@ -1,4 +1,4 @@
-## 0.3.4 (2023-07-18)
+## 0.3.4 (2023-07-21)
 
 ### ✨ Features | 新功能
 
@@ -99,6 +99,7 @@
 - **components:**  新增上升例子  粒子渐变 ([f6dac22](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6dac22))
 - **components:** 新增实体对象，完善 entity 流程 ([32f5adb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/32f5adb))
 - **components:** 新增示例 ([509f10a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/509f10a))
+- **components:** 新增视频材质 ([3ff3266](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3ff3266))
 - **components:** 新增首页介绍 ([98b225b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/98b225b))
 - **components:** 新增数字人套件 ([459bf39](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/459bf39))
 - **components:** 新增天空盒类案例 ([1b81e4a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b81e4a))
