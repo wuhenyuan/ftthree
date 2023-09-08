@@ -6,7 +6,7 @@
  * @Date: 2022-02-22 15:07:35
  *
  * @LastEditors: cy
- * @LastEditTime: 2023-06-13 16:05:15
+ * @LastEditTime: 2023-06-14 16:38:52
  */
 /* eslint-disable import/no-unresolved */
 import * as THREE from 'three';
@@ -19,7 +19,7 @@ class ExtrudeMap extends Entity {
    *
    * @param {object} opts -参数。包括geojson点集、canvas宽和高，维度、热力图参数、3d热力图高度
    * @param {Array} opts.features -geojson点集
-   * @param {Array} opts.featureColors -geojson点集
+   * @param {Array} opts.featureColors - 一对一的颜色对象
    * @param {number} opts.mainMapExtrude -拉伸高
    * @param {string} opts.mapUrl -贴图图片
    * @param {string} opts.normalMap -法线贴图图片
@@ -28,7 +28,6 @@ class ExtrudeMap extends Entity {
    * @param {string} opts.mainSideColor -侧边颜色,
    * @param {number} opts.SelectedHeight -选中后上升高度,
    * @param {string} opts.selectedColor -选中颜色,
-   * @param {object} opts.featureColors -为单个features赋色,
    * @param {string} opts.borderColor -边线颜色,
    * @param {number} opts.borderWidth -边线宽度,
    * @param {string} opts.hoverColor -鼠标悬浮颜色，为false时无悬浮颜色,

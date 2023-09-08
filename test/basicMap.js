@@ -3,9 +3,8 @@
  * @Autor: xjh
  * @Date: 2022-06-17 10:30:47
  * @LastEditors: cy
- * @LastEditTime: 2023-06-13 16:01:05
+ * @LastEditTime: 2023-09-08 16:43:59
  */
-import * as THREE from 'three';
 import { Viewer } from '../src/Viewer';
 import ExtrudeMap from '../src/Entity/PolyExtruded/ExtrudeMap';
 import jsondata from '../src/assets/map/china.json';
@@ -16,10 +15,6 @@ const viewer = new Viewer(container, {
   height: 1000
 });
 window.viewer = viewer;
-const geometry = new THREE.BoxGeometry(1, 1, 1);
-const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
-const cube = new THREE.Mesh(geometry, material);
-viewer.scene.add(cube);
 const { features } = jsondata;
 const odline = new ExtrudeMap({
   features,

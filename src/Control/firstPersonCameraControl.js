@@ -119,8 +119,8 @@ class FirstPersonCameraControl {
 
   addEvents() {
     if (!this.isOctree) {
-      this.domElement.addEventListener('mousedown', this.bindmousedown, false);
-      this.domElement.addEventListener('mouseup', this.bindmouseup, false);
+      this.domElement.addEventListener('pointerdown', this.bindmousedown, false);
+      this.domElement.addEventListener('pointerup', this.bindmouseup, false);
       document.body.addEventListener('keydown', this.bindonKeyDown, false);
       document.body.addEventListener('keyup', this.bindonKeyUp, false);
     }
@@ -133,8 +133,8 @@ class FirstPersonCameraControl {
 
   removeEvents() {
     if (!this.isOctree) {
-      this.domElement.removeEventListener('mousedown', this.bindmousedown, false);
-      this.domElement.removeEventListener('mouseup', this.bindmouseup, false);
+      this.domElement.removeEventListener('pointerdown', this.bindmousedown, false);
+      this.domElement.removeEventListener('pointerup', this.bindmouseup, false);
       document.body.removeEventListener('keydown', this.bindonKeyDown, false);
       document.body.removeEventListener('keyup', this.bindonKeyUp, false);
     }
@@ -143,7 +143,7 @@ class FirstPersonCameraControl {
   }
 
   onMouseDown(event) {
-    this.domElement.addEventListener('mousemove', this.bindmousemove, false);
+    this.domElement.addEventListener('pointermove', this.bindmousemove, false);
     this.prevMouseX = event.screenX;
     this.prevMouseY = event.screenY;
   }
@@ -162,7 +162,7 @@ class FirstPersonCameraControl {
   }
 
   onMouseUp() {
-    this.domElement.removeEventListener('mousemove', this.bindmousemove);
+    this.domElement.removeEventListener('pointermove', this.bindmousemove);
   }
 
   onKeyDown(event) {

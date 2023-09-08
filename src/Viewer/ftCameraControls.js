@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: cy
  * @Date: 2022-04-19 15:22:31
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-02-20 17:21:07
+ * @LastEditors: cy
+ * @LastEditTime: 2023-08-07 11:46:19
  */
 
 import { MOUSE, Vector3, Matrix4, Quaternion } from 'three';
@@ -103,6 +103,62 @@ class FTCameraControls {
         }
       })
       .start();
+  }
+
+  /**
+   * *
+   *
+   * @description 相机定位,参数可通过getCameraState获取
+   * @param {object} target - 目标坐标
+   * @param {string} opts.x - 目标坐标X坐标
+   * @param {string} opts.y - 目标坐标Y坐标
+   * @param {string} opts.z - 目标坐标Z坐标
+   * @param {object} opts - 参数
+   * @param {string} opts.distance - 距离目标点距离
+   * @param {string} opts.time - 飞行时间，单位（秒)
+   * @param {Function} callback -回调函数，视角切换完成后执行
+   */
+
+  flyTo(
+    target = { x: 0, y: 0, z: 0 },
+    opts = {
+      distance: 100,
+      time: undefined
+    },
+    callback
+  ) {
+    const targetPos = new Vector3(target.x, target.y, target.z); // 目标点位置
+    const cameraPos = this.camera.position; // 摄像机位置
+    const newPos = FTCameraControls.calcTargetPoint(targetPos, cameraPos, opts.distance);
+    this.setLookAt(
+      newPos.x,
+      newPos.y,
+      newPos.z,
+      target.x,
+      target.y,
+      target.z,
+      opts.time || 1.2,
+      () => {
+        this.update();
+        if (callback && typeof callback === 'function') {
+          callback();
+        }
+      }
+    );
+  }
+
+  static calcTargetPoint(targetPos, cameraPos, distence) {
+    // 计算连接线的方向向量D
+    const D = new Vector3().subVectors(cameraPos, targetPos);
+
+    // 计算单位方向向量N
+    const N = D.clone().normalize();
+
+    // 计算距离目标点n个单位的位置向量V
+    const V = N.clone().multiplyScalar(distence || 1000000);
+
+    // 计算连接线上距离目标点n个单位的点P
+    return new Vector3().addVectors(targetPos, V);
   }
 
   /**
