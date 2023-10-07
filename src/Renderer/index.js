@@ -2,10 +2,10 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-18 17:08:58
- * @LastEditors: xjh
- * @LastEditTime: 2022-04-13 21:53:01
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-09-25 10:30:40
  */
-import CircleSweepPass from '../Postprocessing/circleSweepPass';
+import FTCSS3DRenderer from './css3dRenderer';
 
 // eslint-disable-next-line import/prefer-default-export
-export { CircleSweepPass };
+export { FTCSS3DRenderer };

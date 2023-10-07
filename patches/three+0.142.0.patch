@@ -77,7 +77,7 @@ index 4067c60..2798c46 100644
  
  		material.uniforms[ 'mirrorSampler' ].value = renderTarget.texture;
 diff --git a/node_modules/three/examples/jsm/objects/Water2.js b/node_modules/three/examples/jsm/objects/Water2.js
-index 01c0fab..bb7fb52 100644
+index 01c0fab..b2dfb5b 100644
 --- a/node_modules/three/examples/jsm/objects/Water2.js
 +++ b/node_modules/three/examples/jsm/objects/Water2.js
 @@ -38,16 +38,22 @@ class Water extends Mesh {
@@ -128,7 +128,7 @@ index 01c0fab..bb7fb52 100644
 @@ -180,7 +188,6 @@ class Water extends Mesh {
  
  		}
- 		
+ 
 -		//
  
  		this.onBeforeRender = function ( renderer, scene, camera ) {
@@ -145,3 +145,20 @@ index 9e752b9..c1765b3 100644
  		renderer.setRenderTarget( cubeUVRenderTarget );
  		renderer.render( mesh, _flatCamera );
  
+diff --git a/node_modules/three/src/renderers/webgl/WebGLCapabilities.js b/node_modules/three/src/renderers/webgl/WebGLCapabilities.js
+index f33b177..cd1d946 100644
+--- a/node_modules/three/src/renderers/webgl/WebGLCapabilities.js
++++ b/node_modules/three/src/renderers/webgl/WebGLCapabilities.js
+@@ -52,8 +52,10 @@ function WebGLCapabilities( gl, extensions, parameters ) {
+ 
+ 	}
+ 
+-	const isWebGL2 = ( typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext ) ||
+-		( typeof WebGL2ComputeRenderingContext !== 'undefined' && gl instanceof WebGL2ComputeRenderingContext );
++	// const isWebGL2 = ( typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext ) ||
++	// 	( typeof WebGL2ComputeRenderingContext !== 'undefined' && gl instanceof WebGL2ComputeRenderingContext );
++  const isWebGL2 = true;
++
+ 
+ 	let precision = parameters.precision !== undefined ? parameters.precision : 'highp';
+ 	const maxPrecision = getMaxPrecision( precision );

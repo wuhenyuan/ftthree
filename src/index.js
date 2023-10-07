@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2021-09-06 16:29:45
- * @LastEditors: xjh
- * @LastEditTime: 2023-09-22 10:56:06
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-09-28 10:52:55
  */
 /**
  * @description 基于three封装的npm私库
@@ -25,6 +25,7 @@ export * from './WeatherChange';
 export * from './Animation';
 export * from './Control';
 export * from './Handle';
+export * from './light';
 export * from 'three';
 // eslint-disable-next-line import/export
 export * from './SkyCloud';
