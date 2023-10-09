@@ -17,6 +17,7 @@ import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflar
 import { utilsDegToRad } from '../Util/threeObject';
 import lensflare0 from '../assets/lensflare/lensflare0.png';
 import lensflare3 from '../assets/lensflare/lensflare3.png';
+import { VolumeLight, VolumeLightRenderer } from '../light/index';
 
 /**
  * 环境光	均匀照亮整个场景
@@ -49,7 +50,18 @@ class LightsController {
     this.sunList = 0;
     this.sunlightDpi = [];
     this.pointLight = [];
+
+    this.vlRender = new VolumeLightRenderer(this.viewer.renderer, this.viewer.camera); // 体积点光源的renderer
+    this.addEventListener('beforeRender', this.vlRender.render.bind(this.vlRender));
+    window.addEventListener('resize', () => {
+      this.resize();
+    });
     this.initLights();
+  }
+
+  resize() {
+    if (this.VLRenderer)
+      this.VLRenderer.resize(this.viewer.canvas.clientWidth, this.viewer.canvas.clientHeight);
   }
 
   addLensFlare(size = 1) {
@@ -371,6 +383,42 @@ class LightsController {
     }
   }
 
+  // eslint-disable-next-line consistent-return
+  utilsForMaterial(materials, callback) {
+    if (!callback || !materials) return false;
+    if (Array.isArray(materials)) {
+      materials.forEach((mat, i) => {
+        callback(mat, i);
+      });
+    } else {
+      callback(materials);
+    }
+  }
+
+  /**
+   * @description 体积点光源
+   * @param opts.color
+   * @param opts.intensity
+   * @param opts.distance
+   * @param opts.decay
+   * @param {object} opts
+   */
+  addVolumeLight({ color, intensity, distance, decay }) {
+    const volumeLight = new VolumeLight(color, intensity, distance, decay);
+    this.lightGroup.add(volumeLight);
+
+    if (volumeLight.isObject3D) {
+      volumeLight.traverse(el => {
+        if (el.isMesh) {
+          this.utils_forMaterial(el.material, mtl => {
+            this.vlRender.registerMaterial(mtl);
+          });
+        }
+      });
+      this.vlRender.registerLight(volumeLight);
+    }
+  }
+
   initLights() {
     this.options.data.map(light => {
       switch (light.type) {
@@ -393,6 +441,9 @@ class LightsController {
         case 'lensFlare':
           this.lensflare = this.addLensFlare(light.size);
           this.lensFlareSW(light);
+          break;
+        case 'volumeLight':
+          this.addVolumeLight(light);
           break;
         default:
           break;
@@ -417,6 +468,7 @@ class LightsController {
     this.lensDistance = 1;
     this.pointLight = [];
     const name = 'pointLight';
+    if (this.vlRender) this.vlRender.dispose();
     this.viewer.animationManager.unload(''.concat(name, 'Update_').concat('11'));
   }
 }

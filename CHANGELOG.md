@@ -1,4 +1,4 @@
-## 0.3.4 (2023-07-21)
+## 0.3.4 (2023-10-07)
 
 ### ✨ Features | 新功能
 
@@ -46,6 +46,7 @@
 - **components:** 更换轴为 threejs 默认轴 ([0e2f810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e2f810))
 - **components:** 更新爆炸光案例 ([07406ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/07406ab))
 - **components:** 更新 meshline 引用 ([4659baf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4659baf))
+- **components:**  兼容第一人称移动端 ([0b99676](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b99676))
 - **components:** 将后处理抗锯齿效果暂时效果为 fxaa ([a04b823](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a04b823))
 - **components:** 接入 rayhandle ([6e14e68](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e14e68))
 - **components:** 扩散地面新增蜂窝特效 ([bd6977e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd6977e))
@@ -102,6 +103,8 @@
 - **components:** 新增视频材质 ([3ff3266](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3ff3266))
 - **components:** 新增首页介绍 ([98b225b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/98b225b))
 - **components:** 新增数字人套件 ([459bf39](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/459bf39))
+- **components:** 新增体积光 ([105c52e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/105c52e))
+- **components:** 新增体积云 ([0d3da27](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0d3da27))
 - **components:** 新增天空盒类案例 ([1b81e4a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b81e4a))
 - **components:** 新增贴图天空盒案例 ([e3d42d9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e3d42d9))
 - **components:** 新增透视模式 ([b8e1061](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b8e1061))
@@ -117,6 +120,7 @@
 - **components:** 新增载入 json 配置场景示例，整理 sdk 分类 ([f1581ff](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f1581ff))
 - **components:** 新增正射测量 ([82a6c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/82a6c6d))
 - **components:** 新增昼夜变换 ([6bb2d2c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6bb2d2c))
+- **components:** 新增柱状图图层 ([acee60f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/acee60f))
 - **components:** 新增 css3d 窗口 ([e298038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e298038))
 - **components:** 新增 hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08d29bd))
 - **components:** 新增 Lut 滤镜 ([8910ca9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8910ca9))
