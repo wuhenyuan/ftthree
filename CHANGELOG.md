@@ -1,4 +1,4 @@
-## 0.3.4 (2023-10-07)
+## 0.3.4 (2023-10-09)
 
 ### ✨ Features | 新功能
 
@@ -39,6 +39,7 @@
 - **components:** 调整上升粒子方法 ([9d3e464](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9d3e464))
 - **components:** 调整水流材质 ([0b86bae](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b86bae))
 - **components:** 调整所有文件的静态资源路径 ([62300d8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/62300d8))
+- **components:** 调整体积光到 lightControler ([56eb944](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/56eb944))
 - **components:** 调整天气下雨实现方式 ([186cf08](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/186cf08))
 - **components:** 调整通过配置创建 viewer，新增聚光灯的 bias 以及 normalsBias 的调整 ([8bbcf74](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8bbcf74))
 - **components:** 调整序列帧和河流 ([d0b57a9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0b57a9))

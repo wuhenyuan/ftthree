@@ -397,15 +397,18 @@ class LightsController {
 
   /**
    * @description 体积点光源
-   * @param opts.color
-   * @param opts.intensity
-   * @param opts.distance
-   * @param opts.decay
-   * @param {object} opts
+   * @param {object} opts -参数
+   * @param {string} opts.color - 颜色
+   * @param {number} opts.intensity -  强度
+   * @param {number} opts.distance -  距离
+   * @param {Array} opts.position - 坐标
+   * @param {Array} opts.rotation - 旋转
    */
-  addVolumeLight({ color, intensity, distance, decay }) {
-    const volumeLight = new VolumeLight(color, intensity, distance, decay);
+  addVolumeLight({ color, intensity, distance, position = [0, 0, 0], rotation = [0, 0, 0] }) {
+    const volumeLight = new VolumeLight(color, intensity, distance, 2);
     this.lightGroup.add(volumeLight);
+    volumeLight.position.set(...position);
+    volumeLight.rotation.set(...rotation);
 
     if (volumeLight.isObject3D) {
       volumeLight.traverse(el => {
