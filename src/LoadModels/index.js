@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: xjh
- * @LastEditTime: 2023-05-12 11:37:09
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-10-11 10:31:27
  */
 import {
   Group,
@@ -14,7 +14,9 @@ import {
   RGBAFormat,
   Sprite,
   Cache,
-  sRGBEncoding
+  sRGBEncoding,
+  LoopRepeat,
+  LoopOnce
 } from 'three';
 import ReceiveModel from '../RecoverBIConfig/recoverModel';
 import GlbLayer from '../LoadService/glbLayer';
@@ -185,7 +187,7 @@ class LoadModels {
     if (animations.length <= 0) return;
     let { animation } = temp.userData.config;
     if (!animation) animation = {};
-    const { isOpen, startTime } = animation;
+    const { isOpen, startTime, isLoop = true } = animation;
     if (!isOpen) return;
     temp.startAnimation = () => this.toggleAnimation(true, temp);
     temp.stopAnimation = () => this.toggleAnimation(false, temp);
@@ -194,6 +196,7 @@ class LoadModels {
     const actions = [];
     animations.forEach(aniam => {
       const action = mixer.clipAction(aniam);
+      action.loop = isLoop ? LoopRepeat : LoopOnce; // 动画重复次数，是重复循环还是一次
       action.startAt(startTime || 0);
       action.play();
       actions.push(action);
