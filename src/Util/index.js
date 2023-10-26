@@ -8,7 +8,8 @@
 import * as common from './common';
 import * as dom from './dom';
 import * as threeObject from './threeObject';
+import * as biPlatform from './biPlatform';
 import Eventable from './eventAble';
 import createDissolveMaterial from './materials';
 
-export { common, dom, threeObject, Eventable, createDissolveMaterial };
+export { common, dom, threeObject, Eventable, createDissolveMaterial, biPlatform };

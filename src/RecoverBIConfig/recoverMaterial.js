@@ -77,7 +77,7 @@ class ReceiveMaterial {
     // const sharedStandardMaterialNodes = this.getSharedMaterialNodes(target);
     const mtl = material;
     if (!mtl) return;
-    const { value, prop } = jsonData;
+    const { value, prop, name } = jsonData;
     const mtlData = target.BIData.material[material.name];
     // const mtlData = material[jsonData.name];
     switch (prop) {
@@ -90,7 +90,7 @@ class ReceiveMaterial {
       case 'aoMap':
       case 'roughnessMap':
       case 'alphaMap':
-        if (value && typeof value === 'string' && value.startsWith('http')) {
+        if (value && typeof value === 'string' && value !== 'none') {
           this.textureLoader.load(value, t => {
             t.wrapS = RepeatWrapping;
             t.wrapT = RepeatWrapping;
@@ -149,7 +149,6 @@ class ReceiveMaterial {
       case 'metalness':
       case 'side':
       case 'envMapIntensity':
-      case 'transparent':
       case 'opacity':
       case 'emissiveIntensity':
       case 'aoMapIntensity':
@@ -164,9 +163,8 @@ class ReceiveMaterial {
       case 'color':
       case 'emissive': {
         let temp;
-        if ((jsonData.value && jsonData.value.startsWith('#')) || jsonData.value.startsWith('rgba'))
-          temp = jsonData.value;
-        else temp = `#${jsonData.value}`;
+        if ((value && value.startsWith('#')) || value.startsWith('rgba')) temp = value;
+        else temp = `#${value}`;
 
         mtl[jsonData.prop].set(temp);
 
@@ -205,6 +203,28 @@ class ReceiveMaterial {
       case 'depthTest':
       case 'depthWrite':
         mtl[prop] = value;
+        break;
+      case 'transparent': // 透明设置
+        mtl[prop] = value;
+        if (target.BIData.material && target.BIData.material[name]) {
+          if (target.BIData.material[name].alphaMap) {
+            if (value) {
+              this.textureLoader.load(target.BIData.material[name].alphaMap, t => {
+                t.wrapS = RepeatWrapping;
+                t.wrapT = RepeatWrapping;
+                t.encoding = this.renderer.outputEncoding;
+                if (mtl.alphaMap) {
+                  this.copyTextureParams(t, mtl.alphaMap);
+                }
+                mtl.alphaMap = t;
+                mtl.needsUpdate = true;
+              });
+            } else {
+              mtl.alphaMap = null;
+              mtl.needsUpdate = true;
+            }
+          }
+        }
         break;
       default:
         break;

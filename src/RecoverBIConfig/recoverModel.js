@@ -8,6 +8,7 @@
 import { AnimationMixer, Clock } from 'three';
 import { bloom } from '../Postprocessing/bloom';
 import Ocean from '../Entity/Plane/ocean';
+import RoadNet from '../Entity/Other/roadNet';
 import ReceiveMaterial from './recoverMaterial';
 import { utilsFloatEqual, utilsDegToRad } from '../Util/threeObject';
 
@@ -24,44 +25,54 @@ class ReceiveModel {
     const arrJsonData = this.treeToArr(jsonData.children);
     this.setMeshProperty(target, jsonData);
     this.saveBIData(target, jsonData);
-    target.traverse(child => {
+    target.traverse(childNode => {
+      const child = childNode;
       const childJsonData = arrJsonData.find(item => item.name === child.name);
       if (!childJsonData) return;
       this.setMeshProperty(child, childJsonData);
       if (child.material) {
         const materialConfig = jsonData.material[child.material.name];
-        if (materialConfig.materialType === 'Water') {
-          const {
-            waterColor,
-            sunColor,
-            alpha,
-            flowSpeed,
-            highly,
-            direction,
-            distortionScale,
-            size
-          } = materialConfig;
-          const ocean = new Ocean(this.viewer, {
-            texture: 1024, // 反射分辨率
-            alpha, // 透明度
-            sunColor: this.convertColorForm(sunColor), // 太阳光颜色
-            waterColor: this.convertColorForm(waterColor), // 水面颜色
-            distortionScale, // 波浪深度
-            size, // 波浪密度
-            encoding: true, // 是否开启RGB模式（如开启gamma，则需true。否则false。开启后期通道需设置为false）
-            highly, // 水面高度
-            flowSpeed, // 水流速度
-            direction,
-            sunDirection: [0.5, 0.8, 0.5]
-          });
-          const oceanMesh = ocean.mesh;
-          oceanMesh.rotation.x = 0;
-          oceanMesh.updateMatrixWorld(true);
-          oceanMesh.geometry.dispose();
-          // eslint-disable-next-line no-param-reassign
-          child.material = ocean.material;
-        } else {
-          this.receiveMaterial.loadMaterial(child.material, materialConfig, target);
+        switch (materialConfig.materialType) {
+          case 'Water': {
+            const {
+              waterColor,
+              sunColor,
+              alpha,
+              flowSpeed,
+              highly,
+              direction,
+              distortionScale,
+              size
+            } = materialConfig;
+            const ocean = new Ocean(this.viewer, {
+              texture: 1024, // 反射分辨率
+              alpha, // 透明度
+              sunColor: this.convertColorForm(sunColor), // 太阳光颜色
+              waterColor: this.convertColorForm(waterColor), // 水面颜色
+              distortionScale, // 波浪深度
+              size, // 波浪密度
+              encoding: true, // 是否开启RGB模式（如开启gamma，则需true。否则false。开启后期通道需设置为false）
+              highly, // 水面高度
+              flowSpeed, // 水流速度
+              direction,
+              sunDirection: [0.5, 0.8, 0.5]
+            });
+            const oceanMesh = ocean.mesh;
+            oceanMesh.rotation.x = 0;
+            oceanMesh.updateMatrixWorld(true);
+            oceanMesh.geometry.dispose();
+            child.material = ocean.material;
+            break;
+          }
+          case 'RoadNet': {
+            const ml = new RoadNet(materialConfig);
+            child.material = ml;
+            break;
+          }
+
+          default:
+            this.receiveMaterial.loadMaterial(child.material, materialConfig, target);
+            break;
         }
       }
     });
