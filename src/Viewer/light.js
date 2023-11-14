@@ -17,7 +17,7 @@ import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflar
 import { utilsDegToRad } from '../Util/threeObject';
 import lensflare0 from '../assets/lensflare/lensflare0.png';
 import lensflare3 from '../assets/lensflare/lensflare3.png';
-import { VolumeLight, VolumeLightRenderer } from '../light/index';
+// import { VolumeLight, VolumeLightRenderer } from '../light/index';
 
 /**
  * 环境光	均匀照亮整个场景
@@ -51,11 +51,11 @@ class LightsController {
     this.sunlightDpi = [];
     this.pointLight = [];
 
-    this.vlRender = new VolumeLightRenderer(this.viewer.renderer, this.viewer.camera); // 体积点光源的renderer
-    this.addEventListener('beforeRender', this.vlRender.render.bind(this.vlRender));
-    window.addEventListener('resize', () => {
-      this.resize();
-    });
+    // this.vlRender = new VolumeLightRenderer(this.viewer.renderer, this.viewer.camera); // 体积点光源的renderer
+    // this.addEventListener('beforeRender', this.vlRender.render.bind(this.vlRender));
+    // window.addEventListener('resize', () => {
+    //   this.resize();
+    // });
     this.initLights();
   }
 
@@ -395,32 +395,32 @@ class LightsController {
     }
   }
 
-  /**
-   * @description 体积点光源
-   * @param {object} opts -参数
-   * @param {string} opts.color - 颜色
-   * @param {number} opts.intensity -  强度
-   * @param {number} opts.distance -  距离
-   * @param {Array} opts.position - 坐标
-   * @param {Array} opts.rotation - 旋转
-   */
-  addVolumeLight({ color, intensity, distance, position = [0, 0, 0], rotation = [0, 0, 0] }) {
-    const volumeLight = new VolumeLight(color, intensity, distance, 2);
-    this.lightGroup.add(volumeLight);
-    volumeLight.position.set(...position);
-    volumeLight.rotation.set(...rotation);
+  // /**
+  //  * @description 体积点光源
+  //  * @param {object} opts -参数
+  //  * @param {string} opts.color - 颜色
+  //  * @param {number} opts.intensity -  强度
+  //  * @param {number} opts.distance -  距离
+  //  * @param {Array} opts.position - 坐标
+  //  * @param {Array} opts.rotation - 旋转
+  //  */
+  // addVolumeLight({ color, intensity, distance, position = [0, 0, 0], rotation = [0, 0, 0] }) {
+  //   const volumeLight = new VolumeLight(color, intensity, distance, 2);
+  //   this.lightGroup.add(volumeLight);
+  //   volumeLight.position.set(...position);
+  //   volumeLight.rotation.set(...rotation);
 
-    if (volumeLight.isObject3D) {
-      volumeLight.traverse(el => {
-        if (el.isMesh) {
-          this.utils_forMaterial(el.material, mtl => {
-            this.vlRender.registerMaterial(mtl);
-          });
-        }
-      });
-      this.vlRender.registerLight(volumeLight);
-    }
-  }
+  //   if (volumeLight.isObject3D) {
+  //     volumeLight.traverse(el => {
+  //       if (el.isMesh) {
+  //         this.utils_forMaterial(el.material, mtl => {
+  //           this.vlRender.registerMaterial(mtl);
+  //         });
+  //       }
+  //     });
+  //     this.vlRender.registerLight(volumeLight);
+  //   }
+  // }
 
   initLights() {
     this.options.data.map(light => {
@@ -446,7 +446,7 @@ class LightsController {
           this.lensFlareSW(light);
           break;
         case 'volumeLight':
-          this.addVolumeLight(light);
+          // this.addVolumeLight(light);
           break;
         default:
           break;
