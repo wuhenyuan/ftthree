@@ -1,5 +1,5 @@
 diff --git a/node_modules/three.meshline/src/THREE.MeshLine.js b/node_modules/three.meshline/src/THREE.MeshLine.js
-index 433d637..781df49 100644
+index 433d637..150a2f4 100644
 --- a/node_modules/three.meshline/src/THREE.MeshLine.js
 +++ b/node_modules/three.meshline/src/THREE.MeshLine.js
 @@ -386,6 +386,7 @@
@@ -19,7 +19,18 @@ index 433d637..781df49 100644
      '',
      '    mat4 m = projectionMatrix * modelViewMatrix;',
      '    vec4 finalPosition = m * vec4( position, 1.0 );',
-@@ -511,6 +512,7 @@
+@@ -477,7 +478,9 @@
+     THREE.ShaderChunk.logdepthbuf_fragment,
+     '',
+     '    vec4 c = vColor;',
+-    '    if( useMap == 1. ) c *= texture2D( map, vUV * repeat );',
++    '    if( useMap == 1. ){',
++    '        vec4 mapTexel = texture2D( map, vUV * repeat ); c *= mapTexel;  c.a *= (( mapTexel.r + mapTexel.g + mapTexel.b ) / 3.0 );',
++    '    }',
+     '    if( useAlphaMap == 1. ) c.a *= texture2D( alphaMap, vUV * repeat ).a;',
+     '    if( c.a < alphaTest ) discard;',
+     '    if( useDash == 1. ){',
+@@ -511,6 +514,7 @@
            visibility: { value: 1 },
            alphaTest: { value: 0 },
            repeat: { value: new THREE.Vector2(1, 1) },
@@ -27,7 +38,7 @@ index 433d637..781df49 100644
          }),
  
          vertexShader: THREE.ShaderChunk.meshline_vert,
-@@ -666,6 +668,15 @@
+@@ -666,6 +670,15 @@
              this.uniforms.repeat.value.copy(value)
            },
          },
@@ -43,7 +54,7 @@ index 433d637..781df49 100644
        })
  
        this.setValues(parameters)
-@@ -691,7 +702,7 @@
+@@ -691,7 +704,7 @@
      this.visibility = source.visibility
      this.alphaTest = source.alphaTest
      this.repeat.copy(source.repeat)
