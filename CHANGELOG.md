@@ -206,6 +206,7 @@
 - **components:** 赋予新建 mesh 唯一 uuid ([50b27f8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/50b27f8))
 - **components:** 更新天空盒纹理 ([025418e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/025418e))
 - **components:** 海洋新增方向参数，修改速度参数命名 ([c3c34d5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3c34d5))
+- **components:** 合并版本 ([dd41a44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dd41a44))
 - **components:** 合并代码 ([b0d746c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0d746c))
 - **components:** 兼容 BI 阴影 mapsize 数据 ([285e693](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/285e693))
 - **components:** 将案例模型放到模型 ([7ee0010](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ee0010))
