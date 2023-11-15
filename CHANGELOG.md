@@ -1,4 +1,4 @@
-## 0.3.4 (2023-10-11)
+## 0.3.4 (2023-11-14)
 
 ### ✨ Features | 新功能
 
@@ -17,7 +17,9 @@
 - **components:** 1、新增 label 目录 2、新增 marker 图标功能 3、新增点击事件注册 ([4094650](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4094650))
 - **components:** 1、修改加载模型时的动画处理类 2、修改 css3d 类 ([8105362](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8105362))
 - **components:** 1、增加模型动画参数 startTime，用于动画延迟启动 ([981d24b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/981d24b))
+- **components:** 1、增加模型解密模块 ([a4e5f20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a4e5f20))
 - **components:** 1.2023/04/12 修改 BI 初始化模型 默认仅以状态一内容初始化模型 2.初始化 BI 模型新增绑定对应 BIindex ([fa4c329](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fa4c329))
+- **components:** 1.兼容 BI 新增路网材质 ([d53be77](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d53be77))
 - **components:** 1.新增兼容 BI 编辑器图标的类 交互弹窗注释尚未补充 仅给图标类写完注释 ([f1e8680](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f1e8680))
 - **components:** 1.新增兼容 BI 的视角漫游功能 ([b4a49f6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4a49f6))
 - **components:** 1.新增兼容 BI 模型材质的贴图强度的属性更新 2.同步 BI 模型材质的颜色设置 ([73a8aef](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/73a8aef))
@@ -265,6 +267,7 @@
 - **components:**  修改小人行走的问题 ([ecc4dd1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ecc4dd1))
 - **components:** 修改 ocean 类为海洋材质 ([9c14ee8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c14ee8))
 - **components:**  修改 three 版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))
+- **components:** 暂时注释掉隐藏体积光 ([f795b67](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f795b67))
 - **components:** 增加雪花粒子 ([5172fac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5172fac))
 - **components:** 增加雨滴更新方法 ([3e1e0f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3e1e0f5))
 - **components:** 增加重采样以及修复 loadconfig 部分不显示问题 ([9f5f3b1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9f5f3b1))
