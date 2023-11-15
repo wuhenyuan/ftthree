@@ -1,4 +1,4 @@
-## 0.3.4 (2023-11-14)
+## 0.3.4 (2023-11-15)
 
 ### ✨ Features | 新功能
 
@@ -139,6 +139,7 @@
 - **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
 - **components:** 修复 ssr 功能 ([4233b20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4233b20))
 - **components:** 修改反射以及外轮廓逻辑 ([d76e18b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d76e18b))
+- **components:** 修改流动飞线、曲线材质，处理黑色背景贴图透明问题 ([22ebbbb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/22ebbbb))
 - **components:** 修改切换专题参数，增加是否渐隐渐现 ([1096c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1096c6d))
 - **components:** 修改专题切换逻辑 ([e8411c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8411c4))
 - **components:** 优化泛光 ([7ffd045](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ffd045))
@@ -220,6 +221,7 @@
 - **components:** 同步 bi 导出的材质和灯光配置 ([383fab9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/383fab9))
 - **components:** 完善清除模型数组的逻辑 ([3c0bc6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c0bc6e))
 - **components:** 完善移除模型组时释放内存 ([caab3fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caab3fb))
+- **components:** 新版本号 ([29c65af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/29c65af))
 - **components:** 新增第一人称碰撞是否开启八叉树检测参数 ([57d39b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57d39b2))
 - **components:** 新增海边水面 ([4d244ea](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4d244ea))
 - **components:** 新增聚光灯灯光衰减参数 ([48dae8e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48dae8e))
