@@ -1,11 +1,14 @@
 /*
  * @Author: oyzy
  * @Date: 2023-11-10 14:16:29
- * @LastEditTime: 2023-11-10 15:51:32
+ * @LastEditTime: 2023-11-17 17:45:13
  * @LastEditors: oyzy
  * @Description:
  * @FilePath: \ftthree\src\Util\decryptModel.js
  */
+
+// Uint8Array 格式的 ftb 字符 分别是102, 116, 98
+const CONTENTPREFIX = '10211698';
 
 /**
  * 平分数组
@@ -66,7 +69,7 @@ const decrypt = array => {
  * @param {*} url - 资源的url
  * @param {*} blob - 资源的blob
  */
- export default async function decryptModel(url, blob) {
+ export async function decryptModel(url, blob) {
   // 获取文件后缀
   const index = url.lastIndexOf('.');
   const fileType = url.substr(index + 1);
@@ -90,3 +93,24 @@ const decrypt = array => {
   });
 
 }
+
+/**
+ * 模型解密
+ *
+ * @param {*} url - 资源的url
+ */
+export default async function decryptUrl(url) {
+  const data = await fetch(url)
+    .then((response) => response.arrayBuffer())
+    .then((res) => {
+      return res;
+    });
+  const byteList = new Uint8Array(data);
+  const isFtb = byteList.subarray(0,3).join('') === CONTENTPREFIX;
+  // 为ftb内容前缀则解密，否则直接返回
+  const blob = new Blob(isFtb ? decrypt(byteList.slice(3)) : [byteList]);
+  return URL.createObjectURL(blob);
+
+  // 测试
+  // handleDownloadBlob(blob, fileType);
+};

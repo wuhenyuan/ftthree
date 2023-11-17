@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-09 17:35:19
- * @LastEditors: xjh
- * @LastEditTime: 2023-04-26 21:08:03
+ * @LastEditors: oyzy
+ * @LastEditTime: 2023-11-14 17:07:53
  * @FilePath: \ftthree\src\LoadService\glbLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -13,6 +13,7 @@ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { LoadingManager } from 'three';
 import GLTFInstancingExtension from './EXT_mesh_gpu_instancing';
+import decryptUrl from '../Util/decryptModel';
 
 /**
  * @description glb模型图层
@@ -59,19 +60,22 @@ class GlbLayer {
    * @param {Function} progress - 加载进程回调
    */
   addGltfModel(url, key, config, callback, progress) {
-    this.gltfLoader.load(
-      url,
-      obj => {
-        const { scene, animations } = obj;
-        scene.name = key;
-        scene.userData.config = config;
-        callback(scene, animations);
-      },
-      progress,
-      error => {
-        console.error(error);
-      }
-    );
+    decryptUrl(url).then(newUrl => {
+      this.gltfLoader.load(
+        newUrl,
+        obj => {
+          const { scene, animations } = obj;
+          scene.name = key;
+          scene.userData.config = config;
+          callback(scene, animations);
+        },
+        progress,
+        error => {
+          console.error(error);
+        }
+      );
+    });
+
   }
 }
 

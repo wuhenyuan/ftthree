@@ -1,4 +1,3 @@
-import decryptModel from '../Util/decryptModel';
 
 const indexDB = window.indexedDB || window.webkitIndexedDB || window.mozIndexedDB;
 
@@ -62,24 +61,20 @@ class IndexDBCache {
       const transaction = this.db.transaction(this.cacheTableName, 'readwrite');
       const store = transaction.objectStore(this.cacheTableName);
       const response = store.get(url);
-      response.onsuccess = async () => {
+      response.onsuccess = () => {
         if (!response.result) {
           this.loadNetSource(url)
             .then(blob => {
-              decryptModel(url, blob).then(newBlob =>{
-                const newUrl = URL.createObjectURL(newBlob);
-                resolve(newUrl);
-              });
+              const newUrl = URL.createObjectURL(blob);
+              resolve(newUrl);
             })
             .catch(() => {
               resolve(url);
             });
           return;
         }
-        decryptModel(url, response.result.blob).then(newBlob =>{
-          const newUrl = URL.createObjectURL(newBlob);
-          resolve(newUrl);
-        });;
+        const newUrl = URL.createObjectURL(response.result.blob);
+        resolve(newUrl);
       };
       response.onerror = () => {
         resolve(url);
