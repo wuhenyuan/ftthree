@@ -261,6 +261,7 @@ class Viewer {
       this.css3dRenderer.render(this.scene, this.camera);
       this.animationManager.excute();
       TWEEN.update();
+      if (this.onAfterSceneRender) this.onAfterSceneRender();
     };
     this.render = () => {
       if (opts.attribution !== true) {
