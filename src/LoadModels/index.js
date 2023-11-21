@@ -2,8 +2,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 15:47:10
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-10-11 10:31:27
+ * @LastEditors: cy
+ * @LastEditTime: 2023-11-21 10:18:12
  */
 import {
   Group,
@@ -20,6 +20,7 @@ import {
 } from 'three';
 import ReceiveModel from '../RecoverBIConfig/recoverModel';
 import GlbLayer from '../LoadService/glbLayer';
+import FbxLayer from '../LoadService/fbxLayer';
 import { bloom } from '../Postprocessing/bloom';
 
 class LoadModels {
@@ -27,6 +28,7 @@ class LoadModels {
     const { scene, animationManager, renderer, animationId } = viewer;
     this.renderer = renderer;
     this.glbLayer = new GlbLayer(this.renderer);
+    this.fbxLayer = new FbxLayer(this.renderer);
     this.modelGroupsObj = {};
     this.scene = scene;
     this.animationManager = animationManager;
@@ -63,6 +65,32 @@ class LoadModels {
       this.uvMapAnimation(child);
       if (callbackFn instanceof Function) {
         callbackFn(child, animation);
+      }
+    });
+  }
+
+  addFbxModel(url, key, config, themeName, callbackFn) {
+    const { envmapUrl } = config;
+    // eslint-disable-next-line no-param-reassign
+    let cubeTexture;
+    if (envmapUrl && envmapUrl.length > 0) cubeTexture = new CubeTextureLoader().load(envmapUrl);
+    this.fbxLayer.addFBXModel(url, key, null, (model, animation) => {
+      const child = model;
+      child.userData.config = config;
+      this.modelGroupsObj[themeName].add(child);
+      // if (type === 'BI') {
+      //   this.receiveModel.loadModelConfig(child, config);
+      //   this.receiveModel.bindAnimation(child, animation, this.animationManager);
+      //   if (callbackFn instanceof Function) {
+      //     callbackFn(child, animation);
+      //   }
+      //   return;
+      // }
+      this.modelAnimation(child, animation);
+      this.addModelConfig(child, cubeTexture);
+      this.uvMapAnimation(child);
+      if (callbackFn instanceof Function) {
+        callbackFn(child);
       }
     });
   }
