@@ -132,7 +132,8 @@ const viewer = new Viewer(container, {
             envMapIntensity: 1,
             bloomList: [],
             renderOrder: 0,
-            meshs: []
+            meshs: [],
+            modelType: 'glb' // glb|fbx
           }
         ],
         effects: []

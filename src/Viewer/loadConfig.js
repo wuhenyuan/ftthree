@@ -3,8 +3,8 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-05-27 17:10:34
- * @LastEditors: xjh
- * @LastEditTime: 2023-03-06 15:51:10
+ * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2023-11-22 18:52:52
  */
 import Environment from '../Environment';
 import EffectsManage from '../EffectsManage';
@@ -163,7 +163,33 @@ export default class LoadConfig {
   initIndexdDB(staticSourceUrl, modelInfo, key) {
     const url = `${staticSourceUrl}/${modelInfo.url}`;
     this.indexDB.cacheModel(url).then(res => {
-      this.modelLayer.addGltfModel(res, modelInfo.key, modelInfo, key, this.option.modelCallback);
+      // eslint-disable-next-line no-prototype-builtins
+      if (!modelInfo.hasOwnProperty('modelType')) {
+        // eslint-disable-next-line no-param-reassign
+        modelInfo.modelType = 'glb'; // 默认模型格式为glb
+      }
+      switch (modelInfo.modelType) {
+        case 'glb':
+          this.modelLayer.addGltfModel(
+            res,
+            modelInfo.key,
+            modelInfo,
+            key,
+            this.option.modelCallback
+          );
+          break;
+        case 'fbx':
+          this.modelLayer.addFbxModel(
+            res,
+            modelInfo.key,
+            modelInfo,
+            key,
+            this.option.modelCallback
+          );
+          break;
+        default:
+          break;
+      }
       return res;
     });
   }
