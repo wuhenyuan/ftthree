@@ -1,4 +1,4 @@
-## 0.3.4 (2023-11-23)
+## 0.3.4 (2023-11-28)
 
 ### ✨ Features | 新功能
 
@@ -124,6 +124,7 @@
 - **components:** 新增相机参数配置调整 ([62176ee](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/62176ee))
 - **components:**  新增相机控制区 ([c3fec43](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3fec43))
 - **components:** 新增行走模式 ([830ae1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/830ae1b))
+- **components:** 新增选中效果 ([b0fc0cd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0fc0cd))
 - **components:** 新增要素类 ([1b9e7cf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b9e7cf))
 - **components:** 新增载入 json 配置场景示例，整理 sdk 分类 ([f1581ff](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f1581ff))
 - **components:** 新增正射测量 ([82a6c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/82a6c6d))
