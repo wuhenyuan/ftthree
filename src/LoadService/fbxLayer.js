@@ -73,6 +73,18 @@ class FbxLayer {
       );
     });
   }
+  
+  /**
+   * @description 异步版加载FBX格式的模型
+   * @param {string} url - fbx地址
+   */
+  addFBXModelAsync(url) {
+    return new Promise((resolve) => {
+      this.addFBXModel(url, '', '', (scene, animations) => {
+        resolve({scene, animations});
+      });
+    });
+  }
 }
 
 export default FbxLayer;

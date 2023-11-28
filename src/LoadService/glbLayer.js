@@ -20,12 +20,12 @@ import decryptUrl from '../Util/decryptModel';
  * @param {ftthree.renderer} renderer - 渲染器
  */
 class GlbLayer {
-  constructor(renderer) {
+  constructor(renderer, decoderPath) {
     this.renderer = renderer;
-    this.initLoader();
+    this.initLoader(decoderPath);
   }
 
-  initLoader() {
+  initLoader(decoderPath) {
     const MANAGER = new LoadingManager();
     // MANAGER.onStart = (url, itemsLoaded, itemsTotal) => {
     //   console.log(`Started loading file: ${url}\nLoaded ${itemsLoaded} of ${itemsTotal} files.`);
@@ -39,7 +39,7 @@ class GlbLayer {
     MANAGER.onError = url => {
       console.log(`There was an error loading ${url}`);
     };
-    const DRACO_LOADER = new DRACOLoader(MANAGER).setDecoderPath(`./draco/`);
+    const DRACO_LOADER = new DRACOLoader(MANAGER).setDecoderPath(decoderPath || `./draco/`);
     DRACO_LOADER.setDecoderConfig({ type: 'js' });
     DRACO_LOADER.preload();
     const KTX2_LOADER = new KTX2Loader(MANAGER).setTranscoderPath(`./basis/`);
@@ -75,7 +75,19 @@ class GlbLayer {
         }
       );
     });
+  }
 
+   /**
+    * @description 加载glb或者是gltf格式的模型
+    * @param {string} url - glb地址
+    * @returns {Promise} 
+    */
+  addGltfModelAsync(url) {
+    return new Promise((resolve) => {
+      this.addGltfModel(url, '', '', (scene, animations) => {
+        resolve({scene, animations});
+      });
+    });
   }
 }
 
