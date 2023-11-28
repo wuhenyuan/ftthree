@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-11-23 16:12:28
+ * @LastEditTime: 2023-11-27 21:50:39
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -11,6 +11,7 @@
 
 import { Viewer } from '../src/Viewer';
 import { FbxLayer } from '../src/LoadService';
+import { SelectHelper } from '../src/DrawHelper';
 
 const container = document.querySelector('#app');
 const viewer = new Viewer(container, {
@@ -36,12 +37,14 @@ window.viewer = viewer;
 // viewer.addEntityLayer([river], 'effect');
 
 const fbxLayer = new FbxLayer(viewer.renderer);
+const selectHelper = new SelectHelper(viewer.scene);
 fbxLayer.addFBXModel(
   `http://10.0.3.10/ftthree_resource/model/zuzhuangji.fbx`,
   'changqu',
   null,
   model => {
     viewer.scene.add(model);
+    selectHelper.addSelectObject([model]);
   },
   false
 );
