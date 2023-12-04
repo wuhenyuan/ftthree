@@ -34,6 +34,7 @@ class RiseCloud extends Entity {
   constructor(options) {
     const baseOpt = {
       name: 'riseCloud',
+      position: [0, 0, 0],
       count: 400,
       bounds: [-200, -200, 200, 200],
       maxHeight: 100,
@@ -86,6 +87,7 @@ class RiseCloud extends Entity {
     );
     const lineGroup = new THREE.Group();
     lineGroup.renderOrder = this.renderOrder;
+    lineGroup.position.set(...this.position);
     const texture = new THREE.TextureLoader().load(this.url);
 
     const materialC = new THREE.SpriteMaterial({

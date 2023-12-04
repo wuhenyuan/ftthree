@@ -30,10 +30,11 @@ viewer.scene.add(mesh);
 
 const riseCloud = new RiseCloud({
   name: 'riseCloud',
+  position: [1000, 0, 0],
   count: 3000,
   bounds: [-3000, -3000, 3000, 3000],
   maxHeight: 100,
   height: 30,
-  scale: 30
+  scale: 230
 });
 viewer.addEntityLayer([riseCloud], 'effect');
