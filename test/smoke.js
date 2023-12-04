@@ -35,7 +35,8 @@ const smoke = new Smoke({
   position: [0, 0, 0],
   size: 50,
   appearance: 2,
-  height: 25
+  height: 25,
+  speed: 50
 });
 
 viewer.addEntityLayer([smoke], 'effect');
@@ -51,7 +52,7 @@ const water = new Smoke({
   size: 300, // Number（贴图大小）
   appearance: 1, // Integer（样式。 1整个面向镜头，2垂直面向镜头，3水平放置）
   height: 50, // Number（相对坐标点高度）
-  speed: 1, // Float（速度0~1）
+  speed: 50, // Float（速度0~1）
   bloom: false // Boolean（是否发光，true发辉光，false不发光）
 });
 

@@ -29,7 +29,7 @@ class Smoke extends Entity {
    *  @param {number} options.size - 贴图大小
    *  @param {number} options.appearance - 1整个面向镜头，2垂直面向镜头，3水平放置
    *  @param {number} options.height - 相对坐标点高度
-   *  @param {number} options.speed - 速度0~1
+   *  @param {number} options.speed - 速度0~100
    * @param {boolean} options.bloom - 是否发光，true发辉光，false不发光
    */
   constructor(options) {
@@ -40,7 +40,8 @@ class Smoke extends Entity {
       position: [0, 0, 0],
       size: 50,
       appearance: 2,
-      height: 25
+      height: 25,
+      speed: 50
     };
 
     const curOpt = { ...baseOpt, ...options };
@@ -151,7 +152,7 @@ class Smoke extends Entity {
     for (let i = 0; i < this.coord.length; i++) {
       if (this.count[i] < this.focus.length) {
         this.material[i].map = this.focus[Math.floor(this.count[i])];
-        this.count[i] += 0.5;
+        this.count[i] += this.speed / 100;
       } else {
         this.count[i] = 0;
       }

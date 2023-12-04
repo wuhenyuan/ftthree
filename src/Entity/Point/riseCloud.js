@@ -40,7 +40,7 @@ class RiseCloud extends Entity {
       maxHeight: 100,
       height: 0,
       scale: 0.5,
-      speed: 0.01,
+      speed: 10,
       url: lightSpot,
       renderOrder: 1,
       color: 'rgba(43, 76, 145, 1)'
@@ -194,7 +194,7 @@ class RiseCloud extends Entity {
           this.resetPosition(curitem);
           curitem.material.color = this.setColorByTime(0);
         } else {
-          curitem.translateY(27 * this.speed); // 速度
+          curitem.translateY(27 * (this.speed / 1000)); // 速度
           curitem.material.color = this.setColorByTime(
             (curitem.position.y - this.height) / (curitem.maxheight - this.height)
           );
