@@ -11,9 +11,14 @@ import {
   UnsignedShortType,
   Vector3,
   Vector4,
-  WebGLRenderTarget
+  WebGLRenderTarget,
+  Scene,
+  Vector2
 } from 'three';
 import * as POSTPROCESSING from 'postprocessing';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 
 class MeshReflectorMaterial extends MeshStandardMaterial {
   constructor(
@@ -37,7 +42,8 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       reflectorOffset = 0,
       bufferSamples = 8,
       planeNormal = new Vector3(0, 0, 1)
-    } = {}
+    } = {},
+    bloomComposer
   ) {
     super();
 
@@ -82,8 +88,33 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       mixContrast,
       'defines-USE_BLUR': this.hasBlur ? '' : undefined,
       'defines-USE_DEPTH': depthScale > 0 ? '' : undefined,
-      'defines-USE_DISTORTION': distortionMap ? '' : undefined
+      'defines-USE_DISTORTION': distortionMap ? '' : undefined,
+      useBloom: bloomComposer ? 1 : 0,
+      bloomTexture: bloomComposer ? bloomComposer.renderTarget2.texture : '',
+      bloomTextureBlur: this.fbo3.texture,
     };
+
+    // bloom
+    if (bloomComposer) {
+      this.referBloomComposer = bloomComposer;
+      this.bloomComposer = new EffectComposer(this.gl);
+      this.bloomComposer.renderToScreen = false;
+      const renderScene = new RenderPass(scene, this.virtualCamera);
+      this.referBloomComposer?.passes[1]
+      const bloomPass = new UnrealBloomPass(
+        new Vector2(this.referBloomComposer._width, this.referBloomComposer._height),
+        1.5,
+        0.4,
+        0.85
+      );
+      this.bloomComposer.addPass(renderScene);
+      this.bloomComposer.addPass(bloomPass);
+      this.renderScenePass = renderScene;
+      this.unrealBloomPass = bloomPass;
+
+      this.reflectorProps.bloomTexture = this.bloomComposer.renderTarget2.texture;
+      this.bloomLights = [];
+    }
   }
 
   setupBuffers(resolution, blur, bufferSamples) {
@@ -101,12 +132,15 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
 
     const fbo2 = new WebGLRenderTarget(resolution, resolution, parameters);
 
+    const fbo3 = new WebGLRenderTarget(resolution, resolution, parameters);
+
     if (this.gl.capabilities.isWebGL2) {
       fbo1.samples = bufferSamples;
     }
 
     this.fbo1 = fbo1;
     this.fbo2 = fbo2;
+    this.fbo3 = fbo3;
 
     this.kawaseBlurPass = new POSTPROCESSING.KawaseBlurPass();
     this.kawaseBlurPass.setSize(blur[0], blur[1]);
@@ -194,14 +228,51 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     projectionMatrix.elements[14] = this.clipPlane.w;
   }
 
+  readyToBloom() {
+    if (this.bloomComposer && this.referBloomComposer?.passes[1]?.enabled && this.referBloomComposer?.passes[1]?.strength !=0) {
+      // this.gl.setRenderTarget(null);
+      this.unrealBloomPass.threshold = this.referBloomComposer?.passes[1].threshold;
+			this.unrealBloomPass.strength = this.referBloomComposer?.passes[1].strength;
+			this.unrealBloomPass.radius = this.referBloomComposer?.passes[1].radius;
+      if (this.unrealBloomPass.radius === 0) this.unrealBloomPass.radius = -1;
+      this.scene.traverse(el => {
+        if (el.isLight && el.visible) {
+          if (el.layers._preMask === undefined) el.layers._preMask = el.layers.mask;
+          el.layers.set(1);
+          this.bloomLights.push(el);
+        }
+      });
+      this.virtualCamera.layers.set(1);
+      this.bloomComposer.render();
+
+      if (this.hasBlur) {
+        this.kawaseBlurPass.render(this.gl, this.bloomComposer.renderTarget2, this.fbo3);
+      }
+
+      this.virtualCamera.layers.set(0);
+      this.reflectorProps.useBloom = 1.0;
+
+      this.bloomLights.forEach(el => {
+        el.layers.mask = el.layers._preMask;
+        delete el.layers._preMask;
+      })
+
+      this.bloomLights = [];
+    } else {
+      this.reflectorProps.useBloom = 0.0;
+    }
+  }
+
   update() {
     if (this.parent.material !== this) return;
 
     this.parent.visible = false;
     const currentXrEnabled = this.gl.xr.enabled;
     const currentShadowAutoUpdate = this.gl.shadowMap.autoUpdate;
-
     this.beforeRender();
+
+    this.readyToBloom();
+
     this.gl.xr.enabled = false;
     this.gl.shadowMap.autoUpdate = false;
     this.gl.setRenderTarget(this.fbo1);
@@ -218,6 +289,8 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     this.gl.shadowMap.autoUpdate = currentShadowAutoUpdate;
     this.parent.visible = true;
     this.gl.setRenderTarget(null);
+
+    // this.readyToBloom();
   }
 
   onBeforeCompile(shader, ...args) {
@@ -263,6 +336,8 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     uniform sampler2D tDiffuseBlur;
     uniform sampler2D tDepth;
     uniform sampler2D distortionMap;
+    uniform sampler2D bloomTexture;
+    uniform sampler2D bloomTextureBlur;
     uniform float distortion;
     uniform float cameraNear;
     uniform float cameraFar;
@@ -275,6 +350,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     uniform float mixContrast;
     uniform float depthScale;
     uniform float depthToBlurRatioBias;
+    uniform float useBloom;
     varying vec4 my_vUv;    
             ${shader.fragmentShader}`;
 
@@ -290,7 +366,10 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       new_vUv.y += distortionFactor;
       vec4 base = texture2DProj(tDiffuse, new_vUv);
       vec4 blur = texture2DProj(tDiffuseBlur, new_vUv);
+      vec4 baseBloom = texture2DProj(bloomTexture, new_vUv);
+      vec4 bloomBlur = texture2DProj(bloomTextureBlur, new_vUv);
       vec4 merge = base;
+      vec4 mergeBloom = baseBloom;
       #ifdef USE_NORMALMAP
         vec2 normal_uv = vec2(0.0);
         vec4 normalColor = texture2D(normalMap, vUv * normalScale);
@@ -298,9 +377,13 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
         vec3 coord = new_vUv.xyz / new_vUv.w;
         normal_uv = coord.xy + coord.z * my_normal.xz * 0.05;
         vec4 base_normal = texture2D(tDiffuse, normal_uv);
+        vec4 baseBloom_normal = texture2D(bloomTexture, normal_uv);
         vec4 blur_normal = texture2D(tDiffuseBlur, normal_uv);
+        vec4 bloomBlur_normal = texture2D(bloomTextureBlur, normal_uv);
         merge = base_normal;
+        mergeBloom = blur_normal;
         blur = blur_normal;
+        bloomBlur = bloomBlur_normal;
       #endif
       float depthFactor = 0.0001;
       float blurFactor = 0.0;
@@ -311,9 +394,12 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
         depthFactor = max(0.0001, min(1.0, depthFactor));
         #ifdef USE_BLUR
           blur = blur * min(1.0, depthFactor + depthToBlurRatioBias);
+          bloomBlur = bloomBlur * min(1.0, depthFactor + depthToBlurRatioBias);
           merge = merge * min(1.0, depthFactor + 0.5);
+          mergeBloom = mergeBloom * min(1.0, depthFactor + 0.5);
         #else
           merge = merge * depthFactor;
+          mergeBloom = mergeBloom * depthFactor;
         #endif
       #endif
       float reflectorRoughnessFactor = roughness;
@@ -324,12 +410,20 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       #ifdef USE_BLUR
         blurFactor = min(1.0, mixBlur * reflectorRoughnessFactor);
         merge = mix(merge, blur, blurFactor);
-      #endif
+        mergeBloom = mix(mergeBloom, bloomBlur, blurFactor);
+      #endif  
+      if (useBloom == 1.) {
+        // merge = merge + vec4(1.0) * mergeBloom;
+      }
       vec4 newMerge = vec4(0.0, 0.0, 0.0, 1.0);
       newMerge.r = (merge.r - 0.5) * mixContrast + 0.5;
       newMerge.g = (merge.g - 0.5) * mixContrast + 0.5;
       newMerge.b = (merge.b - 0.5) * mixContrast + 0.5;
       diffuseColor.rgb = diffuseColor.rgb * ((1.0 - min(1.0, mirror)) + newMerge.rgb * mixStrength);
+      if (useBloom == 1.) {
+        diffuseColor = diffuseColor + vec4(0.5) * mergeBloom;
+        // diffuseColor = texture2DProj(bloomTexture, new_vUv);
+      }
       `
     );
   }
