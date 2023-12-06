@@ -1,4 +1,4 @@
-## 0.3.4 (2023-11-28)
+## 0.3.4 (2023-12-06)
 
 ### ✨ Features | 新功能
 
@@ -47,10 +47,12 @@
 - **components:** 调整通过配置创建 viewer，新增聚光灯的 bias 以及 normalsBias 的调整 ([8bbcf74](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8bbcf74))
 - **components:** 调整序列帧和河流 ([d0b57a9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0b57a9))
 - **components:** 封装基类，完善 entity 类 ([9bfd878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bfd878))
+- **components:** 更改 上升粒子与喷射粒子的速度比例 ([e2b544d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2b544d))
 - **components:** 更换轴为 threejs 默认轴 ([0e2f810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e2f810))
 - **components:** 更新爆炸光案例 ([07406ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/07406ab))
 - **components:** 更新 meshline 引用 ([4659baf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4659baf))
 - **components:**  兼容第一人称移动端 ([0b99676](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b99676))
+- **components:** 兼容 bi 加载模型需求 ([84b62de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/84b62de))
 - **components:** 将后处理抗锯齿效果暂时效果为 fxaa ([a04b823](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a04b823))
 - **components:** 接入 rayhandle ([6e14e68](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e14e68))
 - **components:** 扩散地面新增蜂窝特效 ([bd6977e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd6977e))
@@ -60,6 +62,7 @@
 - **components:** 同步兼容 BI 导出的场景 json ([c3c2e0e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3c2e0e))
 - **components:**  完成热力和网格热力 新增线状文字 ([534f28d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/534f28d))
 - **components:** 完善针对 webm 格式的视频支持 ([67a96dc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67a96dc))
+- **components:** 新增 上升粒子-配置-position ([d1ed57e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1ed57e))
 - **components:** 新增：2 个方法，指定缓存加载专题模型，传入专题名称移除该专题模型组,以及定版本号。 ([8db5479](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8db5479))
 - **components:** 新增爆炸光特效，以及去掉 viewer 的 tween 执行默认函数 ([eb8324c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eb8324c))
 - **components:** 新增背景类 ([9eddefc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9eddefc))
@@ -150,6 +153,7 @@
 - **components:** 修改切换专题参数，增加是否渐隐渐现 ([1096c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1096c6d))
 - **components:** 修改专题切换逻辑 ([e8411c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8411c4))
 - **components:** 优化泛光 ([7ffd045](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ffd045))
+- **components:** fbxloader 新增 dds 以及 tga 支持 ([ada69e6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ada69e6))
 - **components:** feat: 优化取消动画的注册 unlaod 逻辑 ([cd63531](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cd63531))
 - **components:** hdr 新增 exr 加载类型 ([3fd18af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3fd18af))
 - **components:** he 合并代码 ([4bd18b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bd18b2))
@@ -232,6 +236,7 @@
 - **components:** 新版本号 ([29c65af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/29c65af))
 - **components:** 新增第一人称碰撞是否开启八叉树检测参数 ([57d39b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57d39b2))
 - **components:** 新增海边水面 ([4d244ea](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4d244ea))
+- **components:** 新增镜面材质支持反射辉光效果 ([9ff430e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9ff430e))
 - **components:** 新增聚光灯灯光衰减参数 ([48dae8e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48dae8e))
 - **components:** 新增模型动画 ([627c6ce](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/627c6ce))
 - **components:** 新增模型动画参数 ([cf232d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf232d6))

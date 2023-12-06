@@ -58,7 +58,7 @@ class Viewer {
      * @description 版本号
      * @type {REVISION}
      */
-    this.REVISION = `1.2.0-alpha.0`;
+    this.REVISION = `1.3.0-alpha.0`;
     // this.buildTime = date.toLocaleString();
     // if (parseInt(this.buildTime.split('/')[1], 10) > 11) {
     //   // eslint-disable-next-line consistent-return
