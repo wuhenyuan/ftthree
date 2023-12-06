@@ -236,6 +236,7 @@
 - **components:** 新增模型动画 ([627c6ce](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/627c6ce))
 - **components:** 新增模型动画参数 ([cf232d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf232d6))
 - **components:** 新增模型回调 ([71eba0c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/71eba0c))
+- **components:** 新增选中效果的颜色选择 ([e3d2810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e3d2810))
 - **components:** 新增 polygonOffsetUnits ([b277ab5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b277ab5))
 - **components:** 修复 3dtiles 的封装 ([244c305](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/244c305))
 - **components:** 修复 3dtiles 的问题 ([308f1fa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/308f1fa))

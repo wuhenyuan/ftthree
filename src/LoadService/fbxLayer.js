@@ -2,15 +2,13 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-09 17:35:19
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-11-23 15:12:01
+ * @LastEditTime: 2023-12-06 19:05:12
  * @FilePath: \ftthree\src\LoadService\glbLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader';
-// import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
-// import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
-// // eslint-disable-next-line import/extensions
-// import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
+import { DDSLoader } from 'three/examples/jsm/loaders/DDSLoader';
 import { LoadingManager } from 'three';
 // import GLTFInstancingExtension from './EXT_mesh_gpu_instancing';
 import decryptUrl from '../Util/decryptModel';
@@ -26,6 +24,8 @@ class FbxLayer {
 
   initLoader() {
     const MANAGER = new LoadingManager();
+    MANAGER.addHandler(/\.tga$/i, new TGALoader());
+    MANAGER.addHandler(/\.dds$/i, new DDSLoader());
     // MANAGER.onStart = (url, itemsLoaded, itemsTotal) => {
     //   console.log(`Started loading file: ${url}\nLoaded ${itemsLoaded} of ${itemsTotal} files.`);
     // };
@@ -73,15 +73,15 @@ class FbxLayer {
       );
     });
   }
-  
+
   /**
    * @description 异步版加载FBX格式的模型
    * @param {string} url - fbx地址
    */
   addFBXModelAsync(url) {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.addFBXModel(url, '', '', (scene, animations) => {
-        resolve({scene, animations});
+        resolve({ scene, animations });
       });
     });
   }

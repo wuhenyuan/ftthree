@@ -1,353 +1,16 @@
 diff --git a/node_modules/three.meshline/src/THREE.MeshLine.js b/node_modules/three.meshline/src/THREE.MeshLine.js
-index 433d637..f038ef5 100644
+index 433d637..150a2f4 100644
 --- a/node_modules/three.meshline/src/THREE.MeshLine.js
 +++ b/node_modules/three.meshline/src/THREE.MeshLine.js
-@@ -29,6 +29,13 @@
- 
-       this.widthCallback = null
-       
-+      this.lineWidth = 1
-+      this._lengths = []
-+      this.plane = new THREE.Plane()
-+      this._faceCamera = 1
-+      this._radius = []
-+      this.arcIndexRange = []
-+
-       // Used to raycast
-       this.matrixWorld = new THREE.Matrix4()
- 
-@@ -63,6 +70,30 @@
-             this.setPoints(value, this.widthCallback)
-           },
-         },
-+        faceCamera: {
-+          enumerable: true,
-+          get: function() {
-+            return this._faceCamera
-+          },
-+          set: function(value) {
-+            this._faceCamera = value
-+          },
-+        },
-+        radius: {
-+          enumerable: true,
-+          get: function() {
-+            return this._radius
-+          },
-+          set: function(value) {
-+            this._radius = value
-+          },
-+        },
-+        hasRadius: {
-+          enumerable: true,
-+          get: function() {
-+            return !!this.radius.length && this.radius.find(el => el > 0)
-+          },
-+        }
-       })
-     }
-   }
-@@ -195,9 +226,10 @@
-     )
-   }
- 
--  MeshLine.prototype.copyV3 = function(a) {
-+  MeshLine.prototype.copyV3 = function(a, positions, offset = 0) {
-     var aa = a * 6
--    return [this.positions[aa], this.positions[aa + 1], this.positions[aa + 2]]
-+    var p = positions || this.positions
-+    return [p[aa + offset * 3], p[aa + 1 + offset * 3], p[aa + 2 + offset * 3]]
-   }
- 
-   MeshLine.prototype.process = function() {
-@@ -295,6 +327,7 @@
-       this._attributes.index.needsUpdate = true
-     }
- 
-+    if (!this.faceCamera && this.positions.length / 6 > 1) this.updatetAttribute()
-     this.setAttribute('position', this._attributes.position)
-     this.setAttribute('previous', this._attributes.previous)
-     this.setAttribute('next', this._attributes.next)
-@@ -309,6 +342,269 @@
-     this.computeBoundingBox()
-   }
- 	
-+  MeshLine.prototype.updatetAttribute = function() {
-+    this.generatePointsFromRadius()
-+    var w = this.lineWidth / 2
-+    var points = [new THREE.Vector3(w, 0, 0), new THREE.Vector3(-w, 0, 0)]
-+    var l = this.positions.length / 6, v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3()
-+    var ay, ax = new THREE.Vector3(), az, k, kk, a10, a12
-+    var m4 = new THREE.Matrix4()
-+    var raycast = new THREE.Raycaster()
-+    var InterTarget = new THREE.Vector3()
-+    var positions = []
-+    var uvs = []
-+    var indices_array = []
-+    var count = 0
-+    this._lengths = []
-+    this.upDistance = 0
-+    this.downDistance = 0
-+    for (var j = 0; j < l; j++) {
-+      k = j === l - 1 ? 0 : j + 1
-+      kk = j === 0 ? l - 1 : j - 1
-+
-+      v1.set(this.positions[kk * 6 + 0], this.positions[kk * 6 + 1], this.positions[kk * 6 + 2])
-+      v2.set(this.positions[j * 6 + 0], this.positions[j * 6 + 1], this.positions[j * 6 + 2])
-+      v3.set(this.positions[k * 6 + 0], this.positions[k * 6 + 1], this.positions[k * 6 + 2])
-+
-+      a10 = v3.clone().sub(v2).normalize()
-+      a12 = v1.clone().sub(v2).normalize()
-+      if (a10.length() < 0.00001) continue
-+
-+      if (!this.isClosed) {
-+        if ( j === 0 ) {
-+          a12 = a10.clone().negate()
-+        }
-+        if ( j === l - 1 ) {
-+          a10 = a12.clone().negate()
-+        }
-+      }
-+
-+      var isArcRange = this.isArcRange(j)
-+      var uvLength = v2.distanceTo(v1)
-+      var delta = a10.dot(a12) + 1 < 0.00001 ? 0 : uvLength
-+      var offsetValue = 0.25
-+      // offset start
-+      var angle = Math.acos(a10.dot(a12)) / 2
-+      var offsetLenth = w / Math.sin(angle)
-+      var bisector = a10.clone().add( a12 ).normalize()
-+      var beta = bisector.clone().multiplyScalar(offsetLenth)
-+      var offsetV = v2.clone().add(beta)
-+      var offset
-+      if (!this.isClosed && delta && !isArcRange) {
-+        if (j !== 0 && j != l - 1) {
-+          offset = offsetV.clone().add(a12.clone().multiplyScalar(offsetValue))
-+          az = a12.clone().negate()
-+          this.plane.setFromNormalAndCoplanarPoint( az, offset )
-+          this.createPutMtrix4(ax, az, m4, v2)
-+          this.generatePositionAndUv(points, m4, positions, uvs, count, az, delta - beta.dot(a12) - offsetValue)
-+          count++
-+          delta = 0.1;
-+        }
-+      }
-+
-+      var normal = a10.clone().negate().add( a12 ).normalize()
-+      az = a10
-+      if (j === l - 1) {
-+        az = a12.clone().negate()
-+      }
-+      az.normalize()
-+      this.createPutMtrix4(ax, az, m4, v2)
-+      this.plane.setFromNormalAndCoplanarPoint( normal, v2 )
-+
-+      // 圆弧范围内使用固定长度uv
-+      // var _delta = j < l - 1 ? (isArcRange ? 1 : delta) : 0
-+      // var _delta = v2.distanceTo(v1);
-+      this.generatePositionAndUv(points, m4, positions, uvs, count, az, delta)
-+      count++
-+      // offset end
-+      if (!this.isClosed && delta && !isArcRange) {
-+        if (j !== 0 && j != l - 1) {
-+          offset = offsetV.clone().add(a10.clone().multiplyScalar(offsetValue))
-+          this.plane.setFromNormalAndCoplanarPoint( az, offset )
-+          this.createPutMtrix4(ax, az, m4, v2)
-+          this.generatePositionAndUv(points, m4, positions, uvs, count, az, delta)
-+          count++
-+        }
-+      }
-+    }
-+
-+    // indices
-+    for (var j = 0; j < count; j++) {
-+      if (j < count - 1) {
-+        var n = j * 2
-+        indices_array.push(n, n + 1, n + 2)
-+        indices_array.push(n + 2, n + 1, n + 3)
-+      }
-+    }
-+
-+    this._attributes.position = new THREE.BufferAttribute(new Float32Array(positions), 3)
-+    this._attributes.uv = new THREE.BufferAttribute(new Float32Array(uvs), 2)
-+    this._attributes.index = new THREE.BufferAttribute(new Uint16Array(indices_array), 1)
-+  }
-+
-+  MeshLine.prototype.isArcRange = function(index) {
-+    var arcIndexRange = this.arcIndexRange
-+    var flag = false
-+    this.pointIndex = index
-+    for (const i in arcIndexRange) {
-+      if (eval(arcIndexRange[i][0]) && eval(arcIndexRange[i][1])) {
-+        flag = true;
-+      }
-+    }
-+    return flag;
-+  }
-+
-+  MeshLine.prototype.generatePointsFromRadius = function() {
-+    this.arcIndexRange = []
-+    if (this.hasRadius) {
-+      var points = this.points, radius = this.radius, isClosed = this.isClosed
-+      var curvePath = new THREE.CurvePath()
-+      curvePath.curves =  generateCurves(points, radius, isClosed)
-+      var newPoints = []
-+      for (let i = 0; i < curvePath.curves.length; i++) {
-+        var curve = curvePath.curves[i]
-+        if (curve.type === 'LineCurve3') {
-+          if (i === 0) {
-+            newPoints.push(curve.v1, curve.v2)
-+          } else {
-+            newPoints.push(curve.v2)
-+          }
-+        } else if (curve.type === 'QuadraticBezierCurve3') {
-+          var s = newPoints.length - 1
-+          var ps = curve.getSpacedPoints(16)
-+          newPoints = newPoints.concat(ps.slice(1, ps.length))
-+          var e = newPoints.length - 1
-+          this.arcIndexRange.push([`${s}<=this.pointIndex`, `this.pointIndex<=${e}`])
-+        }
-+      }
-+  
-+      this.positions = []
-+      for (var j = 0; j < newPoints.length; j++) {
-+        var p = newPoints[j]
-+        this.positions.push(p.x, p.y, p.z)
-+        this.positions.push(p.x, p.y, p.z)
-+      }
-+    }
-+  }
-+
-+  MeshLine.prototype.createPutMtrix4 = function(ax = new THREE.Vector3(), az, m4, center) {
-+    var ay = new THREE.Vector3(0, 1, 0)
-+    ax.copy(ay.clone().cross( az )).normalize()
-+
-+    if (ax.lengthSq() === 0) {
-+      if ( Math.abs( ay.z ) === 1 ) {
-+
-+        az.x += 0.0001
-+
-+      } else {
-+
-+        az.z += 0.0001
-+
-+      }
-+
-+      az.normalize()
-+      ax = ay.clone().cross( az )
-+      ax.normalize()
-+    }
-+
-+    m4.makeBasis( ax, ay, az )
-+    m4.setPosition( center.clone().add( az.clone().multiplyScalar( 10000000 ) ) )
-+  }
-+
-+  MeshLine.prototype.generatePositionAndUv = function(points, m4, positions, uvs, j, az, uvLength) {
-+    var raycast = new THREE.Raycaster()
-+    var InterTarget = new THREE.Vector3()
-+    for(var i = 0; i < 2; i++) {
-+      var v = points[ i ].clone()
-+      v.applyMatrix4( m4 )
-+
-+      raycast.set(v, az.clone().negate())
-+
-+      var vInter = raycast.ray.intersectPlane( this.plane, InterTarget )
-+
-+      if ( !vInter ) {
-+        this.plane.normal.negate();
-+        vInter = raycast.ray.intersectPlane( this.plane, InterTarget )
-+      }
-+      if ( !vInter ) {
-+        console.error( '检测失败！' )
-+        return
-+      }
-+
-+      positions.push(vInter.x, vInter.y, vInter.z)
-+      this.updateUVS(positions, uvs, j, i, uvLength)
-+    }
-+  }
-+
-+  MeshLine.prototype.updateUVS = function(positions, uvs, j, i, uvLength) {
-+    if (j === 0) {
-+      uvs.push(0, i)
-+    } else {
-+      var cd = 0;
-+      var distance = i == 0 ? this.upDistance : this.downDistance
-+      if (!uvLength) {
-+        var k = j
-+        var kk = j - 1
-+        var v1 = this.copyV3(k, positions, i)
-+        var v2 = this.copyV3(kk, positions, i)
-+        cd = Math.sqrt(Math.pow(v2[0] - v1[0], 2) + Math.pow(v2[1] - v1[1], 2) + Math.pow(v2[2] - v1[2], 2))
-+      } else {
-+        cd = uvLength
-+      }
-+      uvs.push((cd + distance) * 0.1, i)
-+      if (i == 0) this.upDistance += cd
-+      else this.downDistance += cd
-+      this._lengths.push(this.distance)
-+    }
-+  }
-+
-+  function generateCurves(path, radius, isClosed = false) {
-+    let line
-+    const lineArray = []
-+    let l = isClosed ? path.length / 3 : path.length / 3 - 1
-+  
-+    // line
-+    const lines = []
-+    for (let i = 0; i < l; i ++) {
-+      // next
-+      const k = i === path.length - 1 ? 0 : i + 1
-+      const v1 = new THREE.Vector3().fromArray(path, i * 3)
-+      const v2 = new THREE.Vector3().fromArray(path, k * 3)
-+      line = new THREE.LineCurve3(v1, v2)
-+      lines.push(line)
-+    }
-+  
-+    l = lines.length
-+    for (let i = 0; i < l; i++) {
-+      const k = i === l - 1 ? 0 : i + 1
-+      const line1 = lines[i]
-+      const line2 = lines[k]
-+  
-+      let r = radius[k] || 0
-+  
-+      const dir1 = line1.v1.clone().sub(line1.v2).normalize()
-+      const dir2 = line2.v2.clone().sub(line2.v1).normalize()
-+      const dir = dir1.clone().add(dir2).normalize()
-+      lineArray.push(line1)
-+      if (i === l - 1 && !isClosed) r = 0
-+      if (r) {
-+        if (r > 0) {
-+          dir.negate()
-+        }
-+        const vOrigin = line1.v2.clone()  // 支点
-+        line1.v2.add(dir1.clone().multiplyScalar(Math.abs(r)))
-+        line2.v1.add(dir2.clone().multiplyScalar(Math.abs(r)))
-+        if (r < 0) {
-+          const d = Math.abs(r) / Math.sin(Math.PI / 4)
-+          vOrigin.add(dir.clone().multiplyScalar(d))
-+        }
-+        const qbc = new THREE.QuadraticBezierCurve3(line1.v2, vOrigin, line2.v1)
-+        lineArray.push(qbc)
-+      }
-+    }
-+    return lineArray;
-+  }
-+
-   function memcpy(src, srcOffset, dst, dstOffset, length) {
-     var i
- 
-@@ -386,6 +682,8 @@
+@@ -386,6 +386,7 @@
      'uniform vec3 color;',
      'uniform float opacity;',
      'uniform float sizeAttenuation;',
 +    'uniform vec2 offset;',
-+    'uniform float faceCamera;',
      '',
      'varying vec2 vUV;',
      'varying vec4 vColor;',
-@@ -405,43 +703,46 @@
+@@ -405,7 +406,7 @@
      '    float aspect = resolution.x / resolution.y;',
      '',
      '    vColor = vec4( color, opacity );',
@@ -356,72 +19,7 @@ index 433d637..f038ef5 100644
      '',
      '    mat4 m = projectionMatrix * modelViewMatrix;',
      '    vec4 finalPosition = m * vec4( position, 1.0 );',
--    '    vec4 prevPos = m * vec4( previous, 1.0 );',
--    '    vec4 nextPos = m * vec4( next, 1.0 );',
-+    '    if( faceCamera == 1. ) {',
-+    '        vec4 prevPos = m * vec4( previous, 1.0 );',
-+    '        vec4 nextPos = m * vec4( next, 1.0 );',
-     '',
--    '    vec2 currentP = fix( finalPosition, aspect );',
--    '    vec2 prevP = fix( prevPos, aspect );',
--    '    vec2 nextP = fix( nextPos, aspect );',
-+    '        vec2 currentP = fix( finalPosition, aspect );',
-+    '        vec2 prevP = fix( prevPos, aspect );',
-+    '        vec2 nextP = fix( nextPos, aspect );',
-     '',
--    '    float w = lineWidth * width;',
-+    '        float w = lineWidth * width;',
-     '',
--    '    vec2 dir;',
--    '    if( nextP == currentP ) dir = normalize( currentP - prevP );',
--    '    else if( prevP == currentP ) dir = normalize( nextP - currentP );',
--    '    else {',
--    '        vec2 dir1 = normalize( currentP - prevP );',
--    '        vec2 dir2 = normalize( nextP - currentP );',
--    '        dir = normalize( dir1 + dir2 );',
-+    '        vec2 dir;',
-+    '        if( nextP == currentP ) dir = normalize( currentP - prevP );',
-+    '        else if( prevP == currentP ) dir = normalize( nextP - currentP );',
-+    '        else {',
-+    '            vec2 dir1 = normalize( currentP - prevP );',
-+    '            vec2 dir2 = normalize( nextP - currentP );',
-+    '            dir = normalize( dir1 + dir2 );',
-     '',
--    '        vec2 perp = vec2( -dir1.y, dir1.x );',
--    '        vec2 miter = vec2( -dir.y, dir.x );',
--    '        //w = clamp( w / dot( miter, perp ), 0., 4. * lineWidth * width );',
-+    '            vec2 perp = vec2( -dir1.y, dir1.x );',
-+    '            vec2 miter = vec2( -dir.y, dir.x );',
-+    '            //w = clamp( w / dot( miter, perp ), 0., 4. * lineWidth * width );',
-     '',
--    '    }',
-+    '        }',
-     '',
--    '    //vec2 normal = ( cross( vec3( dir, 0. ), vec3( 0., 0., 1. ) ) ).xy;',
--    '    vec4 normal = vec4( -dir.y, dir.x, 0., 1. );',
--    '    normal.xy *= .5 * w;',
--    '    normal *= projectionMatrix;',
--    '    if( sizeAttenuation == 0. ) {',
--    '        normal.xy *= finalPosition.w;',
--    '        normal.xy /= ( vec4( resolution, 0., 1. ) * projectionMatrix ).xy;',
--    '    }',
-+    '        //vec2 normal = ( cross( vec3( dir, 0. ), vec3( 0., 0., 1. ) ) ).xy;',
-+    '        vec4 normal = vec4( -dir.y, dir.x, 0., 1. );',
-+    '        normal.xy *= .5 * w;',
-+    '        normal *= projectionMatrix;',
-+    '        if( sizeAttenuation == 0. ) {',
-+    '            normal.xy *= finalPosition.w;',
-+    '            normal.xy /= ( vec4( resolution, 0., 1. ) * projectionMatrix ).xy;',
-+    '        }',
-     '',
--    '    finalPosition.xy += normal.xy * side;',
-+    '        finalPosition.xy += normal.xy * side;',
-+    '',
-+    '    }',
-     '',
-     '    gl_Position = finalPosition;',
-     '',
-@@ -477,7 +778,9 @@
+@@ -477,7 +478,9 @@
      THREE.ShaderChunk.logdepthbuf_fragment,
      '',
      '    vec4 c = vColor;',
@@ -432,16 +30,15 @@ index 433d637..f038ef5 100644
      '    if( useAlphaMap == 1. ) c.a *= texture2D( alphaMap, vUV * repeat ).a;',
      '    if( c.a < alphaTest ) discard;',
      '    if( useDash == 1. ){',
-@@ -511,6 +814,8 @@
+@@ -511,6 +514,7 @@
            visibility: { value: 1 },
            alphaTest: { value: 0 },
            repeat: { value: new THREE.Vector2(1, 1) },
-+          offset: { value: new THREE.Vector2(1, 1) },
-+          faceCamera: { value: 1 },
++          offset: { value: new THREE.Vector2(1, 1) }
          }),
  
          vertexShader: THREE.ShaderChunk.meshline_vert,
-@@ -666,6 +971,24 @@
+@@ -666,6 +670,15 @@
              this.uniforms.repeat.value.copy(value)
            },
          },
@@ -454,25 +51,15 @@ index 433d637..f038ef5 100644
 +            this.uniforms.offset.value.copy(value)
 +          },
 +        },
-+        faceCamera: {
-+          enumerable: true,
-+          get: function() {
-+            return this.uniforms.faceCamera.value
-+          },
-+          set: function(value) {
-+            this.uniforms.faceCamera.value = value
-+          },
-+        },
        })
  
        this.setValues(parameters)
-@@ -691,7 +1014,8 @@
+@@ -691,7 +704,7 @@
      this.visibility = source.visibility
      this.alphaTest = source.alphaTest
      this.repeat.copy(source.repeat)
 -
 +    this.offset.copy(source.offset)
-+    this.faceCamera = source.faceCamera
      return this
    }
  
