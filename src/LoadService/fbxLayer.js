@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-09 17:35:19
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-12-07 10:49:15
+ * @LastEditTime: 2023-12-07 15:03:45
  * @FilePath: \ftthree\src\LoadService\glbLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -81,8 +81,14 @@ class FbxLayer {
         const mesh = obj;
         mesh.material.emissive = mesh.material.color;
         mesh.material.emissiveIntensity = 0.5;
-        mesh.material.emissiveMap = obj.material.map;
+        mesh.material.emissiveMap = mesh.material.map;
+        // mesh.material.specularMap = mesh.material.map;
+        // mesh.material.specular = new Color(1, 1, 1);
       }
+      // if (obj.geometry && !obj.geometry.hasAttribute('normal')) {
+      //   const child = obj;
+      //   child.geometry.computeVertexNormals();
+      // }
     });
   }
 

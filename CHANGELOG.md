@@ -1,4 +1,4 @@
-## 0.3.4 (2023-12-06)
+## 0.3.4 (2023-12-07)
 
 ### ✨ Features | 新功能
 
@@ -46,6 +46,7 @@
 - **components:** 调整天气下雨实现方式 ([186cf08](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/186cf08))
 - **components:** 调整通过配置创建 viewer，新增聚光灯的 bias 以及 normalsBias 的调整 ([8bbcf74](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8bbcf74))
 - **components:** 调整序列帧和河流 ([d0b57a9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0b57a9))
+- **components:** 调整 fbxloader 对自发光的显示 ([baf776d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/baf776d))
 - **components:** 封装基类，完善 entity 类 ([9bfd878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bfd878))
 - **components:** 更改 上升粒子与喷射粒子的速度比例 ([e2b544d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2b544d))
 - **components:** 更换轴为 threejs 默认轴 ([0e2f810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e2f810))
