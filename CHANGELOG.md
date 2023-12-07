@@ -3,6 +3,7 @@
 ### ✨ Features | 新功能
 
 - **components): feat(components): feat(components:** 新增反射类案例 ([7312103](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7312103))
+- **components): feat(components:** 调整 fbxloader 对自发光的显示 ([e2a4b14](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2a4b14))
 - **components): feat(components:** 更新 meshline 引用 ([388f43e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/388f43e))
 - **components): feat(components:** 新增反射类案例 ([95bfee3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/95bfee3))
 - **components): feat(components:** 新增模型加载测试页面 ([5e30b44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5e30b44))

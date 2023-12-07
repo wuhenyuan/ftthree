@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2023-11-27 21:23:02
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-12-04 10:23:41
+ * @LastEditTime: 2023-12-07 15:54:38
  * @FilePath: \ftthree\src\DrawHelper\boxHelper.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -11,10 +11,15 @@ import { BoxHelper, Color, Group } from 'three';
 class SelectHelper {
   /**
    * @description 包围盒选中效果
-   * @param {Scene} scene - 场景
+   * @param {Viewer} viewer - 场景
    */
-  constructor(scene) {
-    this.scene = scene;
+  constructor(viewer) {
+    this.scene = viewer.scene;
+    this.name = 'selectHelper';
+    this.viewer.animationManager.regist(
+      this.name.concat('Update_', '1111'),
+      this.update.bind(this)
+    );
     this.group = new Group();
     this.group.name = 'selectGroup';
     this.scene.add(this.group);
@@ -31,6 +36,15 @@ class SelectHelper {
     }
   }
 
+  update() {
+    if (this.group.children.length > 0) {
+      for (let i = 0; i < this.group.children.length; i++) {
+        const helper = this.group.children[i];
+        helper.update();
+      }
+    }
+  }
+
   /**
    * @description 清空选中
    */
@@ -43,6 +57,7 @@ class SelectHelper {
    */
   destroy() {
     this.scene.remove(this.group);
+    this.viewer.animationManager.unload(''.concat(this.name, 'Update_').concat('1111'));
   }
 }
 
