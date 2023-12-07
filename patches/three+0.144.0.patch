@@ -1,8 +1,8 @@
 diff --git a/node_modules/three/examples/jsm/loaders/FBXLoader.js b/node_modules/three/examples/jsm/loaders/FBXLoader.js
-index 4b0dc6f..5189e0f 100644
+index 4b0dc6f..a2a1409 100644
 --- a/node_modules/three/examples/jsm/loaders/FBXLoader.js
 +++ b/node_modules/three/examples/jsm/loaders/FBXLoader.js
-@@ -36,10 +36,12 @@ import {
+@@ -36,10 +36,13 @@ import {
  	Texture,
  	TextureLoader,
  	Uint16BufferAttribute,
@@ -12,11 +12,12 @@ index 4b0dc6f..5189e0f 100644
  	VectorKeyframeTrack,
 -	sRGBEncoding
 +	SRGBColorSpace,
-+	ShapeUtils
++	ShapeUtils,
++  MeshStandardMaterial
  } from 'three';
  import * as fflate from '../libs/fflate.module.js';
  import { NURBSCurve } from '../curves/NURBSCurve.js';
-@@ -316,6 +318,16 @@ class FBXTreeParser {
+@@ -316,6 +319,16 @@ class FBXTreeParser {
  				type = 'image/tga';
  				break;
  
@@ -33,7 +34,7 @@ index 4b0dc6f..5189e0f 100644
  			default:
  
  				console.warn( 'FBXLoader: Image type "' + extension + '" is not supported.' );
-@@ -443,6 +455,22 @@ class FBXTreeParser {
+@@ -443,6 +456,22 @@ class FBXTreeParser {
  
  			}
  
@@ -56,7 +57,7 @@ index 4b0dc6f..5189e0f 100644
  		} else if ( extension === 'psd' ) {
  
  			console.warn( 'FBXLoader: PSD textures are not supported, creating placeholder texture for', textureNode.RelativeFilename );
-@@ -542,12 +570,12 @@ class FBXTreeParser {
+@@ -542,12 +571,12 @@ class FBXTreeParser {
  
  		if ( materialNode.Diffuse ) {
  
@@ -71,7 +72,7 @@ index 4b0dc6f..5189e0f 100644
  
  		}
  
-@@ -559,12 +587,12 @@ class FBXTreeParser {
+@@ -559,12 +588,12 @@ class FBXTreeParser {
  
  		if ( materialNode.Emissive ) {
  
@@ -86,7 +87,7 @@ index 4b0dc6f..5189e0f 100644
  
  		}
  
-@@ -600,12 +628,12 @@ class FBXTreeParser {
+@@ -600,12 +629,12 @@ class FBXTreeParser {
  
  		if ( materialNode.Specular ) {
  
@@ -101,20 +102,27 @@ index 4b0dc6f..5189e0f 100644
  
  		}
  
-@@ -626,10 +654,11 @@ class FBXTreeParser {
+@@ -626,15 +655,12 @@ class FBXTreeParser {
  
  				case 'DiffuseColor':
  				case 'Maya|TEX_color_map':
 +        case '3dsMax|Parameters|base_color_map':
  					parameters.map = scope.getTexture( textureMap, child.ID );
- 					if ( parameters.map !== undefined ) {
- 
+-					if ( parameters.map !== undefined ) {
+-
 -						parameters.map.encoding = sRGBEncoding;
-+						parameters.map.colorSpace = SRGBColorSpace;
- 
- 					}
- 
-@@ -643,7 +672,7 @@ class FBXTreeParser {
+-
+-					}
+-
++					// if ( parameters.map !== undefined ) {
++					// 	parameters.map.colorSpace = SRGBColorSpace;
++					// }
+ 					break;
+-
+ 				case 'DisplacementColor':
+ 					parameters.displacementMap = scope.getTexture( textureMap, child.ID );
+ 					break;
+@@ -643,7 +669,7 @@ class FBXTreeParser {
  					parameters.emissiveMap = scope.getTexture( textureMap, child.ID );
  					if ( parameters.emissiveMap !== undefined ) {
  
@@ -123,7 +131,7 @@ index 4b0dc6f..5189e0f 100644
  
  					}
  
-@@ -659,17 +688,18 @@ class FBXTreeParser {
+@@ -659,17 +685,18 @@ class FBXTreeParser {
  					if ( parameters.envMap !== undefined ) {
  
  						parameters.envMap.mapping = EquirectangularReflectionMapping;
@@ -144,7 +152,7 @@ index 4b0dc6f..5189e0f 100644
  
  					}
  
-@@ -680,10 +710,9 @@ class FBXTreeParser {
+@@ -680,10 +707,9 @@ class FBXTreeParser {
  					parameters.alphaMap = scope.getTexture( textureMap, child.ID );
  					parameters.transparent = true;
  					break;
@@ -156,7 +164,7 @@ index 4b0dc6f..5189e0f 100644
  				case 'VectorDisplacementColor': // NOTE: Seems to be a copy of DisplacementColor
  				default:
  					console.warn( 'THREE.FBXLoader: %s map is not supported in three.js, skipping texture.', type );
-@@ -883,7 +912,7 @@ class FBXTreeParser {
+@@ -883,7 +909,7 @@ class FBXTreeParser {
  
  		this.bindSkeleton( deformers.skeletons, geometryMap, modelMap );
  
@@ -165,7 +173,7 @@ index 4b0dc6f..5189e0f 100644
  
  		sceneGraph.traverse( function ( node ) {
  
-@@ -961,6 +990,7 @@ class FBXTreeParser {
+@@ -961,6 +987,7 @@ class FBXTreeParser {
  				}
  
  				model.name = node.attrName ? PropertyBinding.sanitizeNodeName( node.attrName ) : '';
@@ -173,7 +181,7 @@ index 4b0dc6f..5189e0f 100644
  
  				model.ID = id;
  
-@@ -997,6 +1027,7 @@ class FBXTreeParser {
+@@ -997,6 +1024,7 @@ class FBXTreeParser {
  						// set name and id here - otherwise in cases where "subBone" is created it will not have a name / id
  
  						bone.name = name ? PropertyBinding.sanitizeNodeName( name ) : '';
@@ -181,7 +189,7 @@ index 4b0dc6f..5189e0f 100644
  						bone.ID = id;
  
  						skeleton.bones[ i ] = bone;
-@@ -1153,7 +1184,7 @@ class FBXTreeParser {
+@@ -1153,7 +1181,7 @@ class FBXTreeParser {
  
  			if ( lightAttribute.Color !== undefined ) {
  
@@ -190,19 +198,19 @@ index 4b0dc6f..5189e0f 100644
  
  			}
  
-@@ -1270,7 +1301,10 @@ class FBXTreeParser {
+@@ -1270,7 +1298,10 @@ class FBXTreeParser {
  
  		} else {
  
 -			material = new MeshPhongMaterial( { color: 0xcccccc } );
 +			material = new MeshPhongMaterial( {
-+				name: Loader.DEFAULT_MATERIAL_NAME,
++				name: Loader.DEFAULT_MATERIAL_NAME || 'phong',
 +				color: 0xcccccc
 +			} );
  			materials.push( material );
  
  		}
-@@ -1311,7 +1345,11 @@ class FBXTreeParser {
+@@ -1311,7 +1342,11 @@ class FBXTreeParser {
  		}, null );
  
  		// FBX does not list materials for Nurbs lines, so we'll just put our own in here.
@@ -215,7 +223,7 @@ index 4b0dc6f..5189e0f 100644
  		return new Line( geometry, material );
  
  	}
-@@ -1457,20 +1495,31 @@ class FBXTreeParser {
+@@ -1457,20 +1492,31 @@ class FBXTreeParser {
  
  	}
  
@@ -226,38 +234,38 @@ index 4b0dc6f..5189e0f 100644
 +		if ( 'GlobalSettings' in fbxTree ) {
 +
 +			if ( 'AmbientColor' in fbxTree.GlobalSettings ) {
-+
-+				// Parse ambient color - if it's not set to black (default), create an ambient light
-+
-+				const ambientColor = fbxTree.GlobalSettings.AmbientColor.value;
-+				const r = ambientColor[ 0 ];
-+				const g = ambientColor[ 1 ];
-+				const b = ambientColor[ 2 ];
  
 -		if ( 'GlobalSettings' in fbxTree && 'AmbientColor' in fbxTree.GlobalSettings ) {
-+				if ( r !== 0 || g !== 0 || b !== 0 ) {
++				// Parse ambient color - if it's not set to black (default), create an ambient light
  
 -			const ambientColor = fbxTree.GlobalSettings.AmbientColor.value;
 -			const r = ambientColor[ 0 ];
 -			const g = ambientColor[ 1 ];
 -			const b = ambientColor[ 2 ];
++				const ambientColor = fbxTree.GlobalSettings.AmbientColor.value;
++				const r = ambientColor[ 0 ];
++				const g = ambientColor[ 1 ];
++				const b = ambientColor[ 2 ];
+ 
+-			if ( r !== 0 || g !== 0 || b !== 0 ) {
++				if ( r !== 0 || g !== 0 || b !== 0 ) {
+ 
+-				const color = new Color( r, g, b );
+-				sceneGraph.add( new AmbientLight( color, 1 ) );
 +					const color = new Color( r, g, b ).convertSRGBToLinear();
 +					sceneGraph.add( new AmbientLight( color, 1 ) );
 +
 +				}
 +
 +			}
- 
--			if ( r !== 0 || g !== 0 || b !== 0 ) {
++
 +			if ( 'UnitScaleFactor' in fbxTree.GlobalSettings ) {
- 
--				const color = new Color( r, g, b );
--				sceneGraph.add( new AmbientLight( color, 1 ) );
++
 +				sceneGraph.userData.unitScaleFactor = fbxTree.GlobalSettings.UnitScaleFactor.value;
  
  			}
  
-@@ -1483,6 +1532,12 @@ class FBXTreeParser {
+@@ -1483,6 +1529,12 @@ class FBXTreeParser {
  // parse Geometry data from FBXTree and return map of BufferGeometries
  class GeometryParser {
  
@@ -270,7 +278,7 @@ index 4b0dc6f..5189e0f 100644
  	// Parse nodes in FBXTree.Objects.Geometry
  	parse( deformers ) {
  
-@@ -1503,6 +1558,14 @@ class GeometryParser {
+@@ -1503,6 +1555,14 @@ class GeometryParser {
  
  		}
  
@@ -285,7 +293,7 @@ index 4b0dc6f..5189e0f 100644
  		return geometryMap;
  
  	}
-@@ -1514,11 +1577,9 @@ class GeometryParser {
+@@ -1514,11 +1574,9 @@ class GeometryParser {
  
  			case 'Mesh':
  				return this.parseMeshGeometry( relationships, geoNode, deformers );
@@ -297,7 +305,7 @@ index 4b0dc6f..5189e0f 100644
  
  		}
  
-@@ -1621,15 +1682,7 @@ class GeometryParser {
+@@ -1621,15 +1679,7 @@ class GeometryParser {
  
  		buffers.uvs.forEach( function ( uvBuffer, i ) {
  
@@ -314,7 +322,7 @@ index 4b0dc6f..5189e0f 100644
  
  			geo.setAttribute( name, new Float32BufferAttribute( buffers.uvs[ i ], 2 ) );
  
-@@ -1899,8 +1952,8 @@ class GeometryParser {
+@@ -1899,8 +1949,8 @@ class GeometryParser {
  
  				if ( materialIndex < 0 ) {
  
@@ -325,7 +333,7 @@ index 4b0dc6f..5189e0f 100644
  
  				}
  
-@@ -1950,70 +2003,153 @@ class GeometryParser {
+@@ -1950,70 +2000,153 @@ class GeometryParser {
  
  	}
  
@@ -381,20 +389,11 @@ index 4b0dc6f..5189e0f 100644
  
 -		for ( let i = 2; i < faceLength; i ++ ) {
 +		let triangles;
- 
--			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ 0 ] ] );
--			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ 1 ] ] );
--			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ 2 ] ] );
++
 +		if ( faceLength > 3 ) {
- 
--			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ ( i - 1 ) * 3 ] ] );
--			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ ( i - 1 ) * 3 + 1 ] ] );
--			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ ( i - 1 ) * 3 + 2 ] ] );
++
 +			// Triangulate n-gon using earcut
- 
--			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ i * 3 ] ] );
--			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ i * 3 + 1 ] ] );
--			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ i * 3 + 2 ] ] );
++
 +			const vertices = [];
 +
 +			for ( let i = 0; i < facePositionIndexes.length; i += 3 ) {
@@ -417,14 +416,23 @@ index 4b0dc6f..5189e0f 100644
 +			}
 +
 +			triangles = ShapeUtils.triangulateShape( triangulationInput, [] );
-+
+ 
+-			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ 0 ] ] );
+-			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ 1 ] ] );
+-			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ 2 ] ] );
 +		} else {
-+
+ 
+-			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ ( i - 1 ) * 3 ] ] );
+-			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ ( i - 1 ) * 3 + 1 ] ] );
+-			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ ( i - 1 ) * 3 + 2 ] ] );
 +			// Regular triangle, skip earcut triangulation step
 +			triangles = [[ 0, 1, 2 ]];
 +
 +		}
-+
+ 
+-			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ i * 3 ] ] );
+-			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ i * 3 + 1 ] ] );
+-			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ i * 3 + 2 ] ] );
 +		for ( const [ i0, i1, i2 ] of triangles ) {
 +
 +			buffers.vertex.push( geoInfo.vertexPositions[ facePositionIndexes[ i0 * 3 ] ] );
@@ -522,7 +530,7 @@ index 4b0dc6f..5189e0f 100644
  
  			}
  
-@@ -2027,17 +2163,17 @@ class GeometryParser {
+@@ -2027,17 +2160,17 @@ class GeometryParser {
  
  			if ( geoInfo.normal ) {
  
@@ -549,7 +557,7 @@ index 4b0dc6f..5189e0f 100644
  
  			}
  
-@@ -2047,14 +2183,14 @@ class GeometryParser {
+@@ -2047,14 +2180,14 @@ class GeometryParser {
  
  					if ( buffers.uvs[ j ] === undefined ) buffers.uvs[ j ] = [];
  
@@ -570,7 +578,7 @@ index 4b0dc6f..5189e0f 100644
  
  				} );
  
-@@ -2201,6 +2337,12 @@ class GeometryParser {
+@@ -2201,6 +2334,12 @@ class GeometryParser {
  
  		}
  
@@ -583,7 +591,7 @@ index 4b0dc6f..5189e0f 100644
  		return {
  			dataSize: 4,
  			buffer: buffer,
-@@ -2255,13 +2397,6 @@ class GeometryParser {
+@@ -2255,13 +2394,6 @@ class GeometryParser {
  	// Generate a NurbGeometry from a node in FBXTree.Objects.Geometry
  	parseNurbsGeometry( geoNode ) {
  
@@ -597,7 +605,7 @@ index 4b0dc6f..5189e0f 100644
  		const order = parseInt( geoNode.Order );
  
  		if ( isNaN( order ) ) {
-@@ -2432,7 +2567,7 @@ class AnimationParser {
+@@ -2432,7 +2564,7 @@ class AnimationParser {
  
  					curveNodesMap.get( animationCurveID ).curves[ 'z' ] = animationCurve;
  
@@ -606,7 +614,7 @@ index 4b0dc6f..5189e0f 100644
  
  					curveNodesMap.get( animationCurveID ).curves[ 'morph' ] = animationCurve;
  
-@@ -2632,13 +2767,11 @@ class AnimationParser {
+@@ -2632,13 +2764,11 @@ class AnimationParser {
  		const tracks = [];
  
  		let initialPosition = new Vector3();
@@ -621,7 +629,7 @@ index 4b0dc6f..5189e0f 100644
  		initialScale = initialScale.toArray();
  
  		if ( rawTracks.T !== undefined && Object.keys( rawTracks.T.curves ).length > 0 ) {
-@@ -2650,7 +2783,7 @@ class AnimationParser {
+@@ -2650,7 +2780,7 @@ class AnimationParser {
  
  		if ( rawTracks.R !== undefined && Object.keys( rawTracks.R.curves ).length > 0 ) {
  
@@ -630,47 +638,47 @@ index 4b0dc6f..5189e0f 100644
  			if ( rotationTrack !== undefined ) tracks.push( rotationTrack );
  
  		}
-@@ -2682,32 +2815,20 @@ class AnimationParser {
+@@ -2682,32 +2812,20 @@ class AnimationParser {
  
  	}
  
 -	generateRotationTrack( modelName, curves, initialValue, preRotation, postRotation, eulerOrder ) {
-+	generateRotationTrack( modelName, curves, preRotation, postRotation, eulerOrder ) {
- 
+-
 -		if ( curves.x !== undefined ) {
-+		let times;
-+		let values;
- 
+-
 -			this.interpolateRotations( curves.x );
 -			curves.x.values = curves.x.values.map( MathUtils.degToRad );
-+		if ( curves.x !== undefined && curves.y !== undefined && curves.z !== undefined ) {
++	generateRotationTrack( modelName, curves, preRotation, postRotation, eulerOrder ) {
  
 -		}
 -
 -		if ( curves.y !== undefined ) {
-+			const result = this.interpolateRotations( curves.x, curves.y, curves.z, eulerOrder );
++		let times;
++		let values;
  
 -			this.interpolateRotations( curves.y );
 -			curves.y.values = curves.y.values.map( MathUtils.degToRad );
-+			times = result[ 0 ];
-+			values = result[ 1 ];
++		if ( curves.x !== undefined && curves.y !== undefined && curves.z !== undefined ) {
  
- 		}
+-		}
++			const result = this.interpolateRotations( curves.x, curves.y, curves.z, eulerOrder );
  
 -		if ( curves.z !== undefined ) {
 -
 -			this.interpolateRotations( curves.z );
 -			curves.z.values = curves.z.values.map( MathUtils.degToRad );
--
--		}
--
++			times = result[ 0 ];
++			values = result[ 1 ];
+ 
+ 		}
+ 
 -		const times = this.getTimesForAllAxes( curves );
 -		const values = this.getKeyframeTrackValues( times, curves, initialValue );
 -
  		if ( preRotation !== undefined ) {
  
  			preRotation = preRotation.map( MathUtils.degToRad );
-@@ -2733,15 +2854,32 @@ class AnimationParser {
+@@ -2733,15 +2851,32 @@ class AnimationParser {
  
  		const quaternionValues = [];
  
@@ -704,7 +712,7 @@ index 4b0dc6f..5189e0f 100644
  			quaternion.toArray( quaternionValues, ( i / 3 ) * 4 );
  
  		}
-@@ -2872,47 +3010,110 @@ class AnimationParser {
+@@ -2872,47 +3007,110 @@ class AnimationParser {
  	// Rotations are defined as Euler angles which can have values  of any size
  	// These will be converted to quaternions which don't support values greater than
  	// PI, so we'll interpolate large rotations
@@ -749,51 +757,53 @@ index 4b0dc6f..5189e0f 100644
 +			}
 +
 +			const currentValueRad = currentValue.map( MathUtils.degToRad );
-+
+ 
+-		for ( let i = 1; i < curve.values.length; i ++ ) {
 +			const valuesSpan = [
 +				currentValue[ 0 ] - initialValue[ 0 ],
 +				currentValue[ 1 ] - initialValue[ 1 ],
 +				currentValue[ 2 ] - initialValue[ 2 ],
 +			];
  
--		for ( let i = 1; i < curve.values.length; i ++ ) {
+-			const initialValue = curve.values[ i - 1 ];
+-			const valuesSpan = curve.values[ i ] - initialValue;
 +			const absoluteSpan = [
 +				Math.abs( valuesSpan[ 0 ] ),
 +				Math.abs( valuesSpan[ 1 ] ),
 +				Math.abs( valuesSpan[ 2 ] ),
 +			];
  
--			const initialValue = curve.values[ i - 1 ];
--			const valuesSpan = curve.values[ i ] - initialValue;
+-			const absoluteSpan = Math.abs( valuesSpan );
 +			if ( absoluteSpan[ 0 ] >= 180 || absoluteSpan[ 1 ] >= 180 || absoluteSpan[ 2 ] >= 180 ) {
  
--			const absoluteSpan = Math.abs( valuesSpan );
+-			if ( absoluteSpan >= 180 ) {
 +				const maxAbsSpan = Math.max( ...absoluteSpan );
  
--			if ( absoluteSpan >= 180 ) {
-+				const numSubIntervals = maxAbsSpan / 180;
- 
 -				const numSubIntervals = absoluteSpan / 180;
-+				const E1 = new Euler( ...initialValueRad, eulerOrder );
-+				const E2 = new Euler( ...currentValueRad, eulerOrder );
++				const numSubIntervals = maxAbsSpan / 180;
  
 -				const step = valuesSpan / numSubIntervals;
 -				let nextValue = initialValue + step;
-+				const Q1 = new Quaternion().setFromEuler( E1 );
-+				const Q2 = new Quaternion().setFromEuler( E2 );
++				const E1 = new Euler( ...initialValueRad, eulerOrder );
++				const E2 = new Euler( ...currentValueRad, eulerOrder );
  
 -				const initialTime = curve.times[ i - 1 ];
 -				const timeSpan = curve.times[ i ] - initialTime;
 -				const interval = timeSpan / numSubIntervals;
 -				let nextTime = initialTime + interval;
-+				// Check unroll
-+				if ( Q1.dot( Q2 ) ) {
++				const Q1 = new Quaternion().setFromEuler( E1 );
++				const Q2 = new Quaternion().setFromEuler( E2 );
  
 -				const interpolatedTimes = [];
 -				const interpolatedValues = [];
-+					Q2.set( - Q2.x, - Q2.y, - Q2.z, - Q2.w );
++				// Check unroll
++				if ( Q1.dot( Q2 ) ) {
  
 -				while ( nextTime < curve.times[ i ] ) {
++					Q2.set( - Q2.x, - Q2.y, - Q2.z, - Q2.w );
+ 
+-					interpolatedTimes.push( nextTime );
+-					nextTime += interval;
 +				}
 +
 +				// Interpolate
@@ -803,16 +813,14 @@ index 4b0dc6f..5189e0f 100644
 +				const Q = new Quaternion();
 +				const E = new Euler();
 +				for ( let t = 0; t < 1; t += 1 / numSubIntervals ) {
- 
--					interpolatedTimes.push( nextTime );
--					nextTime += interval;
++
 +					Q.copy( Q1.clone().slerp( Q2.clone(), t ) );
++
++					times.push( initialTime + t * timeSpan );
++					E.setFromQuaternion( Q, eulerOrder );
  
 -					interpolatedValues.push( nextValue );
 -					nextValue += step;
-+					times.push( initialTime + t * timeSpan );
-+					E.setFromQuaternion( Q, eulerOrder );
-+
 +					values.push( E.x );
 +					values.push( E.y );
 +					values.push( E.z );
@@ -837,7 +845,7 @@ index 4b0dc6f..5189e0f 100644
  	}
  
  }
-@@ -3542,13 +3743,7 @@ class BinaryParser {
+@@ -3542,13 +3740,7 @@ class BinaryParser {
  
  				}
  
@@ -852,7 +860,7 @@ index 4b0dc6f..5189e0f 100644
  				const reader2 = new BinaryReader( data.buffer );
  
  				switch ( type ) {
-@@ -3589,6 +3784,7 @@ class BinaryReader {
+@@ -3589,6 +3781,7 @@ class BinaryReader {
  		this.dv = new DataView( buffer );
  		this.offset = 0;
  		this.littleEndian = ( littleEndian !== undefined ) ? littleEndian : true;
@@ -860,7 +868,7 @@ index 4b0dc6f..5189e0f 100644
  
  	}
  
-@@ -3807,19 +4003,15 @@ class BinaryReader {
+@@ -3807,19 +4000,15 @@ class BinaryReader {
  
  	getString( size ) {
  
@@ -885,7 +893,7 @@ index 4b0dc6f..5189e0f 100644
  
  	}
  
-@@ -3965,7 +4157,7 @@ function generateTransform( transformData ) {
+@@ -3965,7 +4154,7 @@ function generateTransform( transformData ) {
  	if ( transformData.preRotation ) {
  
  		const array = transformData.preRotation.map( MathUtils.degToRad );
@@ -894,7 +902,7 @@ index 4b0dc6f..5189e0f 100644
  		lPreRotationM.makeRotationFromEuler( tempEuler.fromArray( array ) );
  
  	}
-@@ -3973,7 +4165,7 @@ function generateTransform( transformData ) {
+@@ -3973,7 +4162,7 @@ function generateTransform( transformData ) {
  	if ( transformData.rotation ) {
  
  		const array = transformData.rotation.map( MathUtils.degToRad );
@@ -903,7 +911,7 @@ index 4b0dc6f..5189e0f 100644
  		lRotationM.makeRotationFromEuler( tempEuler.fromArray( array ) );
  
  	}
-@@ -3981,7 +4173,7 @@ function generateTransform( transformData ) {
+@@ -3981,7 +4170,7 @@ function generateTransform( transformData ) {
  	if ( transformData.postRotation ) {
  
  		const array = transformData.postRotation.map( MathUtils.degToRad );
@@ -912,7 +920,7 @@ index 4b0dc6f..5189e0f 100644
  		lPostRotationM.makeRotationFromEuler( tempEuler.fromArray( array ) );
  		lPostRotationM.invert();
  
-@@ -4101,7 +4293,7 @@ function convertArrayBufferToString( buffer, from, to ) {
+@@ -4101,7 +4290,7 @@ function convertArrayBufferToString( buffer, from, to ) {
  	if ( from === undefined ) from = 0;
  	if ( to === undefined ) to = buffer.byteLength;
  
@@ -921,7 +929,7 @@ index 4b0dc6f..5189e0f 100644
  
  }
  
-@@ -4127,11 +4319,5 @@ function slice( a, b, from, to ) {
+@@ -4127,11 +4316,5 @@ function slice( a, b, from, to ) {
  
  }
  

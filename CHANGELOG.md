@@ -161,6 +161,7 @@
 - **components:** three 版本上升到 142 ([11d936c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/11d936c))
 - **components:** threejs 版本调整为 133 版本 ([797dd58](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/797dd58))
 - **components:** threejs 版本上升为 134 ([7d06e6f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7d06e6f))
+- **components:** threejs 版本升级到 144，fbxloader 优化新增材质扩展 ([08cf613](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08cf613))
 - **components:** viewer 新增 logo 标注 ([3e6fe30](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3e6fe30))
 - **components:** x 新增流动线，修改一些类的输入输出 ([2e05b24](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2e05b24))
 - **components:** x 新增模型爆炸延各个方向炸开 ([d1073d8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1073d8))
