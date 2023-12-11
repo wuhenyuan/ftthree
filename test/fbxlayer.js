@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-12-06 18:51:09
+ * @LastEditTime: 2023-12-07 16:03:43
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
@@ -37,7 +37,7 @@ window.viewer = viewer;
 // viewer.addEntityLayer([river], 'effect');
 
 const fbxLayer = new FbxLayer(viewer.renderer);
-const selectHelper = new SelectHelper(viewer.scene);
+const selectHelper = new SelectHelper(viewer);
 fbxLayer.addFBXModel(
   `http://10.0.3.10/ftthree_resource/model/fbx/永洋整体模型.fbx`,
   'changqu',
