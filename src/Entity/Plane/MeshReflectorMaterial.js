@@ -47,6 +47,11 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
   ) {
     super();
 
+    this.defines = {
+      ...this.defines,
+      MESH_REFLECTOR: ''
+    };
+
     this.gl = renderer;
     this.camera = camera;
     this.scene = scene;
@@ -236,7 +241,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
 			this.unrealBloomPass.radius = this.referBloomComposer?.passes[1].radius;
       if (this.unrealBloomPass.radius === 0) this.unrealBloomPass.radius = -1;
       this.scene.traverse(el => {
-        if (el.isLight && el.visible) {
+        if ((el.isLight || el.isVolumeLight) && el.visible) {
           if (el.layers._preMask === undefined) el.layers._preMask = el.layers.mask;
           el.layers.set(1);
           this.bloomLights.push(el);
