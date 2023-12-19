@@ -1,11 +1,11 @@
 diff --git a/node_modules/three.meshline/src/THREE.MeshLine.js b/node_modules/three.meshline/src/THREE.MeshLine.js
-index 433d637..f038ef5 100644
+index 433d637..5aadd38 100644
 --- a/node_modules/three.meshline/src/THREE.MeshLine.js
 +++ b/node_modules/three.meshline/src/THREE.MeshLine.js
 @@ -29,6 +29,13 @@
  
        this.widthCallback = null
-       
+ 
 +      this.lineWidth = 1
 +      this._lengths = []
 +      this.plane = new THREE.Plane()
@@ -68,39 +68,41 @@ index 433d637..f038ef5 100644
      this.setAttribute('position', this._attributes.position)
      this.setAttribute('previous', this._attributes.previous)
      this.setAttribute('next', this._attributes.next)
-@@ -309,6 +342,269 @@
+@@ -309,6 +342,350 @@
      this.computeBoundingBox()
    }
- 	
+ 
 +  MeshLine.prototype.updatetAttribute = function() {
-+    this.generatePointsFromRadius()
++    this.shouldClosed();
++    this.generatePointsFromRadius()  // 圆弧角处理
 +    var w = this.lineWidth / 2
 +    var points = [new THREE.Vector3(w, 0, 0), new THREE.Vector3(-w, 0, 0)]
 +    var l = this.positions.length / 6, v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3()
-+    var ay, ax = new THREE.Vector3(), az, k, kk, a10, a12
++    var ax = new THREE.Vector3(), az, k, kk, a10, a12
 +    var m4 = new THREE.Matrix4()
-+    var raycast = new THREE.Raycaster()
-+    var InterTarget = new THREE.Vector3()
 +    var positions = []
 +    var uvs = []
 +    var indices_array = []
 +    var count = 0
 +    this._lengths = []
-+    this.upDistance = 0
-+    this.downDistance = 0
++    this.upDistance = 0  // 上段距离
++    this.downDistance = 0  // 下段距离
++    var isClosed = this.isClosed
 +    for (var j = 0; j < l; j++) {
-+      k = j === l - 1 ? 0 : j + 1
-+      kk = j === 0 ? l - 1 : j - 1
++      // last 闭合路径情况下，首尾点相同
++      kk = j === 0 ? (isClosed ? l - 2 : l - 1) : j - 1  
++      // next
++      k = j === l - 1 ? (isClosed ? 1 : 0) : j + 1   
 +
 +      v1.set(this.positions[kk * 6 + 0], this.positions[kk * 6 + 1], this.positions[kk * 6 + 2])
 +      v2.set(this.positions[j * 6 + 0], this.positions[j * 6 + 1], this.positions[j * 6 + 2])
 +      v3.set(this.positions[k * 6 + 0], this.positions[k * 6 + 1], this.positions[k * 6 + 2])
 +
-+      a10 = v3.clone().sub(v2).normalize()
-+      a12 = v1.clone().sub(v2).normalize()
++      a10 = v3.clone().sub(v2).normalize() // next
++      a12 = v1.clone().sub(v2).normalize() // last
 +      if (a10.length() < 0.00001) continue
 +
-+      if (!this.isClosed) {
++      if (!isClosed) {
 +        if ( j === 0 ) {
 +          a12 = a10.clone().negate()
 +        }
@@ -110,45 +112,48 @@ index 433d637..f038ef5 100644
 +      }
 +
 +      var isArcRange = this.isArcRange(j)
-+      var uvLength = v2.distanceTo(v1)
++      var uvLength = v2.distanceTo(v1)  // 使用顶点距离作为uv长度
++      // 近似180度情况下取0，否则取uvLength
 +      var delta = a10.dot(a12) + 1 < 0.00001 ? 0 : uvLength
-+      var offsetValue = 0.25
++      var offsetValue = 0.25  // 每段转角偏移长度
 +      // offset start
 +      var angle = Math.acos(a10.dot(a12)) / 2
 +      var offsetLenth = w / Math.sin(angle)
-+      var bisector = a10.clone().add( a12 ).normalize()
++      var bisector = a10.clone().add( a12 ).normalize()  // 角平分线
 +      var beta = bisector.clone().multiplyScalar(offsetLenth)
 +      var offsetV = v2.clone().add(beta)
 +      var offset
-+      if (!this.isClosed && delta && !isArcRange) {
-+        if (j !== 0 && j != l - 1) {
++   
++      if (delta && !isArcRange) {
++      // if (!isClosed && delta && !isArcRange) {
++        if (j !== 0 && j != l - 1 || isClosed) {
 +          offset = offsetV.clone().add(a12.clone().multiplyScalar(offsetValue))
 +          az = a12.clone().negate()
 +          this.plane.setFromNormalAndCoplanarPoint( az, offset )
 +          this.createPutMtrix4(ax, az, m4, v2)
 +          this.generatePositionAndUv(points, m4, positions, uvs, count, az, delta - beta.dot(a12) - offsetValue)
 +          count++
-+          delta = 0.1;
++          delta = 0.1;  // 非圆弧角转角，每段间固定0.1的uv长度
 +        }
 +      }
 +
++      // if (j === l - 1 && isClosed) continue;  // 结束
++
 +      var normal = a10.clone().negate().add( a12 ).normalize()
 +      az = a10
-+      if (j === l - 1) {
++      if (j === l - 1 && !isClosed) {
 +        az = a12.clone().negate()
 +      }
 +      az.normalize()
 +      this.createPutMtrix4(ax, az, m4, v2)
 +      this.plane.setFromNormalAndCoplanarPoint( normal, v2 )
 +
-+      // 圆弧范围内使用固定长度uv
-+      // var _delta = j < l - 1 ? (isArcRange ? 1 : delta) : 0
-+      // var _delta = v2.distanceTo(v1);
 +      this.generatePositionAndUv(points, m4, positions, uvs, count, az, delta)
 +      count++
++
 +      // offset end
-+      if (!this.isClosed && delta && !isArcRange) {
-+        if (j !== 0 && j != l - 1) {
++      if (delta && !isArcRange) {
++        if (j !== 0 && j != l - 1 || isClosed) {
 +          offset = offsetV.clone().add(a10.clone().multiplyScalar(offsetValue))
 +          this.plane.setFromNormalAndCoplanarPoint( az, offset )
 +          this.createPutMtrix4(ax, az, m4, v2)
@@ -156,15 +161,29 @@ index 433d637..f038ef5 100644
 +          count++
 +        }
 +      }
++
 +    }
 +
-+    // indices
++    // indices 三角化
 +    for (var j = 0; j < count; j++) {
++      var n = j * 2
 +      if (j < count - 1) {
-+        var n = j * 2
 +        indices_array.push(n, n + 1, n + 2)
 +        indices_array.push(n + 2, n + 1, n + 3)
++      } else {
++        // if (isClosed) {
++        //   indices_array.push(n, n + 1, 0)
++        //   indices_array.push(0, n + 1, 1)
++        // }
 +      }
++    }
++
++    // 首点设置半径需首尾uv衔接起来
++    if(this.isArcRange(0)) {
++      var ll = uvs.length / 4 - 1
++      var u = uvs[ll * 4] % 1
++      uvs[0] = u
++      uvs[2] = u
 +    }
 +
 +    this._attributes.position = new THREE.BufferAttribute(new Float32Array(positions), 3)
@@ -172,6 +191,7 @@ index 433d637..f038ef5 100644
 +    this._attributes.index = new THREE.BufferAttribute(new Uint16Array(indices_array), 1)
 +  }
 +
++  // 判断是否属于圆弧角点
 +  MeshLine.prototype.isArcRange = function(index) {
 +    var arcIndexRange = this.arcIndexRange
 +    var flag = false
@@ -183,6 +203,28 @@ index 433d637..f038ef5 100644
 +    }
 +    return flag;
 +  }
++
++  // 
++  MeshLine.prototype.shouldClosed = function() {
++    this.isClosed = false
++    var _points = this._points
++    var l = _points.length / 3 - 1
++    this.isClosed = (_points[0] == _points[l * 3] && _points[1] == _points[l * 3 + 1] && _points[2] == _points[l * 3 + 2])
++
++    // if (this.isClosed) {  // 闭合朝向相机删除最后一个点
++    //   l = this.positions.length / 6
++    //   this.positions = this.positions.slice(0, (l - 1) * 6)
++    // }
++  }
++
++
++  // points 首尾点相同为闭合，反之非闭合
++  // MeshLine.prototype.isClosed = function() {
++  //   var points = this._points
++  //   var l = points.length / 3 - 1
++  //   if (l < 2) return false
++  //   return _points[0] == _points[l * 3] && _points[1] == _points[l * 3 + 1] && _points[2] == _points[l * 3 + 2]
++  // }
 +
 +  MeshLine.prototype.generatePointsFromRadius = function() {
 +    this.arcIndexRange = []
@@ -204,7 +246,11 @@ index 433d637..f038ef5 100644
 +          var ps = curve.getSpacedPoints(16)
 +          newPoints = newPoints.concat(ps.slice(1, ps.length))
 +          var e = newPoints.length - 1
-+          this.arcIndexRange.push([`${s}<=this.pointIndex`, `this.pointIndex<=${e}`])
++          this.arcIndexRange.push([`${s}<=this.pointIndex`, `this.pointIndex<=${e}`])  // 圆弧角开始点与结束点
++
++          if (isClosed && i === curvePath.curves.length - 1) {  // 闭合情况下，首尾点相同，故首点也
++            this.arcIndexRange.push([`0==this.pointIndex`, `true`])  // 圆弧角开始点与结束点
++          }
 +        }
 +      }
 +  
@@ -217,6 +263,7 @@ index 433d637..f038ef5 100644
 +    }
 +  }
 +
++  // 获取摆放的矩阵
 +  MeshLine.prototype.createPutMtrix4 = function(ax = new THREE.Vector3(), az, m4, center) {
 +    var ay = new THREE.Vector3(0, 1, 0)
 +    ax.copy(ay.clone().cross( az )).normalize()
@@ -241,11 +288,21 @@ index 433d637..f038ef5 100644
 +    m4.setPosition( center.clone().add( az.clone().multiplyScalar( 10000000 ) ) )
 +  }
 +
-+  MeshLine.prototype.generatePositionAndUv = function(points, m4, positions, uvs, j, az, uvLength) {
++  /**
++   * @description 获取顶点和uv
++   * @param {Array} points - 形状points
++   * @param {THREE.Matrix4} m4 - 变换矩阵
++   * @param {Array} positions- 存储的顶点数据
++   * @param {Array} uvs - 存储的uv数据
++   * @param {Number} positionIndex - 顶点索引
++   * @param {THREE.Vector3} az - 朝向向量
++   * @param {Number} uvLength - 设置uv长度
++   */
++  MeshLine.prototype.generatePositionAndUv = function(points, m4, positions, uvs, positionIndex, az, uvLength) {
 +    var raycast = new THREE.Raycaster()
 +    var InterTarget = new THREE.Vector3()
-+    for(var i = 0; i < 2; i++) {
-+      var v = points[ i ].clone()
++    for(var pointIndex = 0; pointIndex < points.length; pointIndex++) {
++      var v = points[ pointIndex ].clone()
 +      v.applyMatrix4( m4 )
 +
 +      raycast.set(v, az.clone().negate())
@@ -262,36 +319,51 @@ index 433d637..f038ef5 100644
 +      }
 +
 +      positions.push(vInter.x, vInter.y, vInter.z)
-+      this.updateUVS(positions, uvs, j, i, uvLength)
++      this.updateUVS(positions, uvs, positionIndex, pointIndex, uvLength)
 +    }
 +  }
 +
-+  MeshLine.prototype.updateUVS = function(positions, uvs, j, i, uvLength) {
-+    if (j === 0) {
-+      uvs.push(0, i)
++  /**
++   * @description 获取uv
++   * @param {Array} positions - 顶点数据
++   * @param {Array} uvs - uv数据
++   * @param {Number} positionIndex- 顶点索引
++   * @param {Number} pointIndex - 形状点索引
++   * @param {Number} uvLength - 自定义uv长度，不传就使用两点间的长度作为uv长度
++   */
++  MeshLine.prototype.updateUVS = function(positions, uvs, positionIndex, pointIndex, uvLength) {
++    if (positionIndex === 0) {  // 起点
++      uvs.push(0, pointIndex)
 +    } else {
 +      var cd = 0;
-+      var distance = i == 0 ? this.upDistance : this.downDistance
-+      if (!uvLength) {
-+        var k = j
-+        var kk = j - 1
-+        var v1 = this.copyV3(k, positions, i)
-+        var v2 = this.copyV3(kk, positions, i)
++      var distance = pointIndex == 0 ? this.upDistance : this.downDistance
++      if (!uvLength) {  // 顶点距离长度
++        var k = positionIndex
++        var kk = positionIndex - 1
++        var v1 = this.copyV3(k, positions, pointIndex)  // 当前点
++        var v2 = this.copyV3(kk, positions, pointIndex)  // 上一个点
 +        cd = Math.sqrt(Math.pow(v2[0] - v1[0], 2) + Math.pow(v2[1] - v1[1], 2) + Math.pow(v2[2] - v1[2], 2))
-+      } else {
++      } else {  // 自定义长度
 +        cd = uvLength
 +      }
-+      uvs.push((cd + distance) * 0.1, i)
-+      if (i == 0) this.upDistance += cd
++      var scale = 0.1;
++      uvs.push((cd + distance) * scale, pointIndex)
++      if (pointIndex == 0) this.upDistance += cd
 +      else this.downDistance += cd
-+      this._lengths.push(this.distance)
++      this._lengths.push(this.distance) // 存储全部距离
 +    }
 +  }
 +
++  /**
++   * @description 获取曲线集
++   * @param {Array} path - 路径
++   * @param {Array} radius - 半径数组
++   * @param {Boolean} isClosed - 是否闭合路径
++   */
 +  function generateCurves(path, radius, isClosed = false) {
 +    let line
 +    const lineArray = []
-+    let l = isClosed ? path.length / 3 : path.length / 3 - 1
++    let l = path.length / 3 - 1
 +  
 +    // line
 +    const lines = []
@@ -310,10 +382,11 @@ index 433d637..f038ef5 100644
 +      const line1 = lines[i]
 +      const line2 = lines[k]
 +  
-+      let r = radius[k] || 0
++      let r = Number(radius[k]) || 0
 +  
 +      const dir1 = line1.v1.clone().sub(line1.v2).normalize()
 +      const dir2 = line2.v2.clone().sub(line2.v1).normalize()
++      // 平分线
 +      const dir = dir1.clone().add(dir2).normalize()
 +      lineArray.push(line1)
 +      if (i === l - 1 && !isClosed) r = 0
@@ -322,8 +395,16 @@ index 433d637..f038ef5 100644
 +          dir.negate()
 +        }
 +        const vOrigin = line1.v2.clone()  // 支点
++        const d1 = line1.v1.distanceTo(line1.v2);
++        const d2 = line2.v1.distanceTo(line2.v2);
++
++        if (Math.abs(r) > Math.min(d1, d2)) {
++          r = Math.min(d1, d2) * 0.8;
++        }
++
 +        line1.v2.add(dir1.clone().multiplyScalar(Math.abs(r)))
 +        line2.v1.add(dir2.clone().multiplyScalar(Math.abs(r)))
++
 +        if (r < 0) {
 +          const d = Math.abs(r) / Math.sin(Math.PI / 4)
 +          vOrigin.add(dir.clone().multiplyScalar(d))
@@ -338,7 +419,7 @@ index 433d637..f038ef5 100644
    function memcpy(src, srcOffset, dst, dstOffset, length) {
      var i
  
-@@ -386,6 +682,8 @@
+@@ -386,6 +763,8 @@
      'uniform vec3 color;',
      'uniform float opacity;',
      'uniform float sizeAttenuation;',
@@ -347,7 +428,7 @@ index 433d637..f038ef5 100644
      '',
      'varying vec2 vUV;',
      'varying vec4 vColor;',
-@@ -405,43 +703,46 @@
+@@ -405,43 +784,46 @@
      '    float aspect = resolution.x / resolution.y;',
      '',
      '    vColor = vec4( color, opacity );',
@@ -413,15 +494,15 @@ index 433d637..f038ef5 100644
 +    '            normal.xy *= finalPosition.w;',
 +    '            normal.xy /= ( vec4( resolution, 0., 1. ) * projectionMatrix ).xy;',
 +    '        }',
++    '',
++    '        finalPosition.xy += normal.xy * side;',
      '',
 -    '    finalPosition.xy += normal.xy * side;',
-+    '        finalPosition.xy += normal.xy * side;',
-+    '',
 +    '    }',
      '',
      '    gl_Position = finalPosition;',
      '',
-@@ -477,7 +778,9 @@
+@@ -477,7 +859,9 @@
      THREE.ShaderChunk.logdepthbuf_fragment,
      '',
      '    vec4 c = vColor;',
@@ -432,7 +513,7 @@ index 433d637..f038ef5 100644
      '    if( useAlphaMap == 1. ) c.a *= texture2D( alphaMap, vUV * repeat ).a;',
      '    if( c.a < alphaTest ) discard;',
      '    if( useDash == 1. ){',
-@@ -511,6 +814,8 @@
+@@ -511,6 +895,8 @@
            visibility: { value: 1 },
            alphaTest: { value: 0 },
            repeat: { value: new THREE.Vector2(1, 1) },
@@ -441,7 +522,7 @@ index 433d637..f038ef5 100644
          }),
  
          vertexShader: THREE.ShaderChunk.meshline_vert,
-@@ -666,6 +971,24 @@
+@@ -666,6 +1052,24 @@
              this.uniforms.repeat.value.copy(value)
            },
          },
@@ -466,7 +547,7 @@ index 433d637..f038ef5 100644
        })
  
        this.setValues(parameters)
-@@ -691,7 +1014,8 @@
+@@ -691,7 +1095,8 @@
      this.visibility = source.visibility
      this.alphaTest = source.alphaTest
      this.repeat.copy(source.repeat)
