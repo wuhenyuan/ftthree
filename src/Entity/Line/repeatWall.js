@@ -84,6 +84,7 @@ class RepeatWall extends BaseWall {
       }`,
       fragmentShader: `precision lowp float;
         precision lowp int;
+        #include <fog_pars_fragment>
         uniform float time;
         uniform sampler2D map;
         uniform sampler2D alphaMap;
@@ -104,6 +105,7 @@ class RepeatWall extends BaseWall {
           // gl_FragColor.a *= opacity;
           vec3 tex1Color = vec3(texture2D(alphaMap, vUv));
           if(transparent){gl_FragColor.a *= (tex1Color.x*0.2126+tex1Color.y*0.7152+tex1Color.z*0.0722);}
+          #include <fog_fragment>
         }`,
     });
     const image = new Image();
