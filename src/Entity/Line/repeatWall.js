@@ -21,6 +21,7 @@ class RepeatWall extends BaseWall {
    * @param {string} options.map - 围墙贴图
    * @param {number} options.speed - 围墙速度
    * @param {number} options.height - 围墙高度
+   * @param {number} options.alphaMap - 透明贴图
    * @param {number} options.direction - 围墙方向 0-向上 1-向左 2-向右 3-向下
    */
   constructor(options) {
@@ -28,7 +29,8 @@ class RepeatWall extends BaseWall {
       name: 'repeatWall',
       speed: 0.01,
       map: baseMap,
-      alphaMap: alphaImg
+      alphaMap: alphaImg,
+      transparent: true
     };
     const curOpt = { ...baseOpt, ...options };
     super('123322', curOpt);
@@ -65,7 +67,8 @@ class RepeatWall extends BaseWall {
       map: { type: 't', value: map },
       repeatX: { type: 'f', value: 1 },
       direction: { type: 'f', value: this.direction },
-      alphaMap: { type: 't', value: alphaMap }
+      alphaMap: { type: 't', value: alphaMap },
+      transparent: { type: 'b', value: this.transparent },
     };
     this.createEntity({
       uniforms,
@@ -88,6 +91,7 @@ class RepeatWall extends BaseWall {
         uniform float repeatX;
         uniform float direction;
         uniform vec3 color;
+        uniform bool transparent;
         varying vec2 vUv;
         void main() {
           vec2 uv = vUv;
@@ -99,8 +103,8 @@ class RepeatWall extends BaseWall {
           gl_FragColor.rgb *= color;
           // gl_FragColor.a *= opacity;
           vec3 tex1Color = vec3(texture2D(alphaMap, vUv));
-          gl_FragColor.a *= (tex1Color.x*0.2126+tex1Color.y*0.7152+tex1Color.z*0.0722);
-        }`
+          if(transparent){gl_FragColor.a *= (tex1Color.x*0.2126+tex1Color.y*0.7152+tex1Color.z*0.0722);}
+        }`,
     });
     const image = new Image();
     image.src = this.map;
