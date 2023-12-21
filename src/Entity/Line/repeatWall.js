@@ -20,6 +20,7 @@ class RepeatWall extends BaseWall {
    * @param {string} options.map - 围墙贴图
    * @param {number} options.speed - 围墙速度
    * @param {number} options.height - 围墙高度
+   * @param {number} options.direction - 围墙方向 0-向上 1-向左 2-向右 3-向下
    */
   constructor(options) {
     const baseOpt = {
@@ -56,7 +57,8 @@ class RepeatWall extends BaseWall {
       },
       opacity: { type: 'f', value: this.opacity },
       map: { type: 't', value: map },
-      repeatX: { type: 'f', value: 1 }
+      repeatX: { type: 'f', value: 1 },
+      direction: { type: 'f', value: this.direction }
     };
     this.createEntity({
       uniforms,
@@ -76,15 +78,19 @@ class RepeatWall extends BaseWall {
         uniform sampler2D map;
         uniform float opacity;
         uniform float repeatX;
+        uniform float direction;
         uniform vec3 color;
         varying vec2 vUv;
         void main() {
-            vec2 uv = vUv;
-            uv.x *= repeatX;
-            gl_FragColor = texture2D(map, vec2(fract(uv.x - time), uv.y));
-            gl_FragColor.rgb *= color;
-            gl_FragColor.a *= opacity;
-          }`
+          vec2 uv = vUv;
+          uv.x *= repeatX;
+          if(direction == 0.){gl_FragColor=texture2D(map, vec2(uv.x, (uv.y - time)));}
+          else if(direction==1.){gl_FragColor = texture2D(map, vec2((uv.x + time), uv.y));}
+          else if(direction==2.){gl_FragColor = texture2D(map, vec2((uv.x - time), uv.y));}
+          else if(direction==3.){gl_FragColor = texture2D(map, vec2(uv.x, (uv.y + time)));}
+          gl_FragColor.rgb *= color;
+          gl_FragColor.a *= opacity;
+        }`
     });
     const image = new Image();
     image.src = this.map;
