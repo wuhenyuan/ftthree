@@ -9,6 +9,7 @@ import { Color, TextureLoader, RepeatWrapping } from 'three';
 import BaseWall from './baseWall';
 import { extend } from '../../Util/common';
 import baseMap from '../../assets/map/arrow_colorful.png';
+import alphaImg from '../../assets/map/alphaMap.jpg';
 
 class RepeatWall extends BaseWall {
   /**
@@ -26,7 +27,8 @@ class RepeatWall extends BaseWall {
     const baseOpt = {
       name: 'repeatWall',
       speed: 0.01,
-      map: baseMap
+      map: baseMap,
+      alphaMap: alphaImg
     };
     const curOpt = { ...baseOpt, ...options };
     super('123322', curOpt);
@@ -49,6 +51,10 @@ class RepeatWall extends BaseWall {
     const map = new TextureLoader().load(this.map);
     map.wrapS = RepeatWrapping;
     map.wrapT = RepeatWrapping;
+
+    const alphaMap = new TextureLoader().load(this.alphaMap);
+    alphaMap.wrapS = RepeatWrapping;
+    alphaMap.wrapT = RepeatWrapping;
     const uniforms = {
       time: { type: 'f', value: 0 },
       color: {
@@ -58,7 +64,8 @@ class RepeatWall extends BaseWall {
       opacity: { type: 'f', value: this.opacity },
       map: { type: 't', value: map },
       repeatX: { type: 'f', value: 1 },
-      direction: { type: 'f', value: this.direction }
+      direction: { type: 'f', value: this.direction },
+      alphaMap: { type: 't', value: alphaMap }
     };
     this.createEntity({
       uniforms,
@@ -76,6 +83,7 @@ class RepeatWall extends BaseWall {
         precision lowp int;
         uniform float time;
         uniform sampler2D map;
+        uniform sampler2D alphaMap;
         uniform float opacity;
         uniform float repeatX;
         uniform float direction;
@@ -89,7 +97,9 @@ class RepeatWall extends BaseWall {
           else if(direction==2.){gl_FragColor = texture2D(map, vec2((uv.x - time), uv.y));}
           else if(direction==3.){gl_FragColor = texture2D(map, vec2(uv.x, (uv.y + time)));}
           gl_FragColor.rgb *= color;
-          gl_FragColor.a *= opacity;
+          // gl_FragColor.a *= opacity;
+          vec3 tex1Color = vec3(texture2D(alphaMap, vUv));
+          gl_FragColor.a *= (tex1Color.x*0.2126+tex1Color.y*0.7152+tex1Color.z*0.0722);
         }`
     });
     const image = new Image();

@@ -27,6 +27,7 @@ class SpriteLine extends Entity {
    * @param {string} options.map - 贴图路径
    * @param {Array} options.path - 道路坐标数组
    * @param {Array} options.repeat - x轴平铺数量
+   * @param {Array} options.color - x轴平铺数量
    */
   constructor(options) {
     const baseOpt = {
@@ -72,11 +73,11 @@ class SpriteLine extends Entity {
   }
 
   createSpriteLine() {
-    const { canvas, lineWidth, map, path, repeat } = this;
+    const { canvas, lineWidth, map, path, repeat, color } = this;
     const geometry = this.createLineGeometry(path);
     const meshLine = new MeshLine();
     meshLine.setGeometry(geometry);
-    const material = this.getLineMaterial(lineWidth, map, repeat);
+    const material = this.getLineMaterial(lineWidth, map, repeat, color);
     material.uniforms.resolution.value.set(canvas.clientWidth, canvas.clientHeight);
     const spriteLine = new Mesh(meshLine.geometry, material);
     spriteLine.clock = new Clock();
@@ -90,9 +91,10 @@ class SpriteLine extends Entity {
    * @param {*} lineWidth - 线宽
    * @param {*} map - 纹理图路径
    * @param {*} repeat - x轴平铺数量
+   * @param {*} color - 颜色
    * @returns {material} 材质
    */
-  getLineMaterial(lineWidth, map, repeat) {
+  getLineMaterial(lineWidth, map, repeat, color) {
     const texture = new TextureLoader().load(map);
     texture.anisotropy = 16;
     texture.wrapS = RepeatWrapping;
@@ -101,6 +103,7 @@ class SpriteLine extends Entity {
       map: texture,
       useMap: true,
       lineWidth,
+      color,
       repeat: new Vector2(repeat, 1),
       sizeAttenuation: false,
       transparent: true,
