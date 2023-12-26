@@ -55,6 +55,7 @@
     "conventional-changelog-cli": "^2.2.2",
     "conventional-changelog-custom-config": "^0.3.1",
     "geolib": "^3.3.4",
+    "gltf-pipeline": "^4.1.0",
     "heatmap.js": "^2.0.5",
     "patch-package": "^6.4.7",
     "postprocessing": "^6.29.2",
