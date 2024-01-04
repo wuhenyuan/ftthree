@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 10:35:35
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-05-11 20:12:44
+ * @LastEditTime: 2024-01-04 19:50:58
  */
 import {
   BufferGeometry,
@@ -13,11 +13,19 @@ import {
   DoubleSide,
   Mesh,
   UniformsUtils,
-  UniformsLib
+  UniformsLib,
+  RepeatWrapping,
+  Color,
+  Shape,
+  ShapeGeometry,
+  TextureLoader,
+  MeshPhongMaterial,
+  Vector2
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import Entity from '../entity';
 import { isNil, extend } from '../../Util/common';
+import gradient from '../../assets/texture/gradient01.jpg';
 
 class BaseWall extends Entity {
   constructor(id, options) {
@@ -34,9 +42,21 @@ class BaseWall extends Entity {
     extend(this, curOpt);
   }
 
-  createEntity(meshParms = { uniforms: {}, vertexShader: '', fragmentShader: '' }) {
-    const { uniforms, vertexShader, fragmentShader } = meshParms;
+  // facetype top 1 bottom -1 both 2 none 0
+  createEntity(
+    meshParms = {
+      uniforms: {},
+      vertexShader: '',
+      fragmentShader: '',
+      faceType: 0,
+      color: '#9999FF',
+      texture: gradient,
+      repeat: 4
+    }
+  ) {
+    const { uniforms, vertexShader, fragmentShader, faceType, color, texture, repeat } = meshParms;
     const geometry = this.createGeometry();
+    // const fillMaterial = this.createFillMaterial('#ffffff', 1);
     const material = new ShaderMaterial({
       // uniforms,
       uniforms: UniformsUtils.merge([UniformsLib.fog, uniforms]),
@@ -64,10 +84,46 @@ class BaseWall extends Entity {
     this.entityIds.push(mesh.uuid);
     // this.viewer.scene.add(mesh);
     this.group.add(mesh);
+    if (faceType === 1 || faceType === -1) this.createFace(faceType, color, texture, repeat);
     if (this.withEntryAni) {
       mesh.scale.set(this.scale[0], 1e-4, this.scale[2]);
       this.enter();
     }
+  }
+
+  // facetype top 1 bottom -1 both 2 none 0
+  /**
+   * @param {number}faceType
+   * @param {string}color
+   * @param texture
+   * @param repeat
+   */
+  createFace(faceType, color, texture, repeat) {
+    const list = [];
+    this.path.map(position1 => {
+      list.push(new Vector2(position1.x, position1.z));
+    });
+    const shape = new Shape(list);
+    const geometry = new ShapeGeometry(shape);
+    const material = this.createFillMaterial(color, 0.3, texture, repeat);
+    this.face = new Mesh(geometry, material);
+    this.face.position.set(
+      this.position[0],
+      faceType === 1 ? (this.position[1] + this.height) * this.scale[1] : this.position[1],
+      this.position[2]
+    );
+    this.face.rotateX(-Math.PI / 2);
+    this.face.scale.set(...this.scale);
+    this.entities.push(this.face);
+    this.entityIds.push(this.face.uuid);
+    this.group.add(this.face);
+
+    // // 测试材质表现
+    // const planeGeometry = new PlaneGeometry(500, 500);
+    // const mesh = new Mesh(planeGeometry, material);
+    // this.entities.push(mesh);
+    // this.entityIds.push(mesh.uuid);
+    // this.group.add(mesh);
   }
 
   createGeometry() {
@@ -107,10 +163,12 @@ class BaseWall extends Entity {
     const pos = [];
     const uvs = [];
     const polylenth = polySub[polySub.length - 1];
+
     for (let d = 0, u = pos.length, p = uvs.length; d < this.path.length - 1; d++) {
       const pv1 = this.path[d];
       const pv2 = this.path[d + 1];
       const polyPice = polySub[d];
+
       pos[u++] = pv1.x;
       pos[u++] = 0;
       pos[u++] = pv1.z;
@@ -148,6 +206,28 @@ class BaseWall extends Entity {
     // 计算边界球体
     geometry.computeBoundingSphere();
     return geometry;
+  }
+
+  // create top or bottom material
+  createFillMaterial(color, opacity, texture, repeat) {
+    const topTexture = new TextureLoader().load(texture);
+    topTexture.wrapS = RepeatWrapping;
+    topTexture.wrapT = RepeatWrapping;
+    topTexture.repeat.set(repeat, repeat);
+    return new MeshPhongMaterial({
+      name: 'fillMaterial',
+      transparent: true,
+      fog: true,
+      color: new Color(color),
+      emissive: new Color(color),
+      opacity,
+      side: DoubleSide,
+      depthWrite: false,
+      depthTest: false,
+      map: topTexture,
+      emissiveIntensity: 1,
+      alphaMap: topTexture
+    });
   }
 
   enter() {

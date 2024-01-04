@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-17 11:45:18
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2022-09-20 15:36:05
+ * @LastEditTime: 2024-01-04 19:55:35
  */
 import { Color, TextureLoader, RepeatWrapping } from 'three';
 import BaseWall from './baseWall';
@@ -23,6 +23,9 @@ class RepeatWall extends BaseWall {
    * @param {number} options.height - 围墙高度
    * @param {number} options.alphaMap - 透明贴图
    * @param {number} options.direction - 围墙方向 0-向上 1-向左 2-向右 3-向下
+   * @param {number} options.faceType - 围墙顶面或者底面，或者无   top 1 bottom -1 none 0
+   * @param {string} options.texture - 围墙顶部或者顶面的颜色
+   * @param {number} options.repeat - 贴图重复次数
    */
   constructor(options) {
     const baseOpt = {
@@ -30,7 +33,9 @@ class RepeatWall extends BaseWall {
       speed: 0.01,
       map: baseMap,
       alphaMap: alphaImg,
-      transparent: true
+      transparent: true,
+      repeat: 4,
+      faceType: 0
     };
     const curOpt = { ...baseOpt, ...options };
     super('123322', curOpt);
@@ -68,7 +73,7 @@ class RepeatWall extends BaseWall {
       repeatX: { type: 'f', value: 1 },
       direction: { type: 'f', value: this.direction },
       alphaMap: { type: 't', value: alphaMap },
-      transparent: { type: 'b', value: this.transparent },
+      transparent: { type: 'b', value: this.transparent }
     };
     this.createEntity({
       uniforms,
@@ -107,6 +112,9 @@ class RepeatWall extends BaseWall {
           if(transparent){gl_FragColor.a *= (tex1Color.x*0.2126+tex1Color.y*0.7152+tex1Color.z*0.0722);}
           #include <fog_fragment>
         }`,
+      faceType: this.faceType,
+      texture: this.texture,
+      repeat: this.repeat
     });
     const image = new Image();
     image.src = this.map;
