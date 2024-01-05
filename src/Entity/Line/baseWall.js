@@ -20,7 +20,8 @@ import {
   TextureLoader,
   MeshPhongMaterial,
   Vector2,
-  PlaneGeometry
+  PlaneGeometry,
+  Float32BufferAttribute
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import Entity from '../entity';
@@ -107,6 +108,17 @@ class BaseWall extends Entity {
     const geometry = new ShapeGeometry(shape);
     const material = this.createFillMaterial(color, 0.5, texture, repeat);
     const face = new Mesh(geometry, material);
+
+    const uvs = [];
+
+    uvs.push(0, 1);
+    uvs.push(1, 1);
+    uvs.push(1, 0);
+    uvs.push(0, 0);
+
+    face.geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(uvs), 2));
+    face.geometry.getAttribute('uv').needsUpdate = true;
+
     material.needsUpdate = true;
     face.position.set(
       this.position[0],

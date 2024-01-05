@@ -1,4 +1,4 @@
-## 0.3.4 (2024-01-04)
+## 0.3.4 (2024-01-05)
 
 ### ✨ Features | 新功能
 
@@ -187,6 +187,7 @@
 - **components): docs(components:** 透视模式恢复后使用原材质 ([b660b40](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b660b40))
 - **components): docs(components:** 透视模式恢复后使用原材质 ([8abedab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8abedab))
 - **components): feat(components): feat(components:** 新增模型加载测试页面 ([92b67ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92b67ab))
+- **components): feat(components:** 圍墻頂面或者底面 ([cf0d4cb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf0d4cb))
 - **components): fix(components): fix(components:** 调整水流密度等方法 ([2355c69](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2355c69))
 - **components): fix(components:** 调整水流密度等方法 ([ba4a8f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba4a8f5))
 - **components): fix(components:** 调整透明河流 ([cbc89bb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cbc89bb))
@@ -280,6 +281,7 @@
 - **components:** 修复线性文字显示以及反射的出现的断线问题 ([067c3ad](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/067c3ad))
 - **components:**  修复相机旋转不正常 ([28c7c19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/28c7c19))
 - **components:** 修复移除对象数组内存泄露 bug ([a0e0f4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a0e0f4e))
+- **components:** 修复整数速度光墙停止问题 ([20ae111](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/20ae111))
 - **components:** 修复 hdr 切换以及增加切换模型的优化 ([dc69bf3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dc69bf3))
 - **components:** 修复 hdr 切换 bug ([a176c64](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a176c64))
 - **components:** 修复 loadconfig ([ec5ee1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ec5ee1b))
