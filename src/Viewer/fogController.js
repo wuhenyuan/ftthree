@@ -3,7 +3,7 @@ import { Fog, Group, Object3D, Color, Material } from 'three';
 // 全局高度雾参数控制
 const FogHeightProps = {
   disabledHeight: true,  // 是否禁用高度雾
-  fogTop: 3000,  // 结束高度
+  fogTop: 300,  // 结束高度
   fogBottom: 0,   // 起始高度
 }
 
