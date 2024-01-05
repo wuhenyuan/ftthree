@@ -125,7 +125,7 @@ class RepeatWall extends BaseWall {
   }
 
   update() {
-    this.entities[0].material.uniforms.time.value += this.speed;
+    this.entities[0].material.uniforms.time.value += (this.speed * 0.01);
   }
 
   remove() {
