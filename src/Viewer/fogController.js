@@ -41,7 +41,7 @@ class FogController {
    * @param {number} fogBottom - 开始高度
    * @param {number} fogTop - 结束高度
    */
-  setFogs(isOpen, color, near, far, disabledHeight = true, fogBottom = 0, fogTop = 3000) {
+  setFogs(isOpen, color, near, far, disabledHeight = true, fogBottom = 0, fogTop = 300) {
     if (isOpen) {
       if (this.scene.fog) {
         this.scene.fog.color = new Color(color);
