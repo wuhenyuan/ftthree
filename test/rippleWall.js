@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-06-17 10:30:47
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-01-04 19:51:47
+ * @LastEditTime: 2024-01-05 11:08:04
  */
 import * as THREE from 'three';
 import { Viewer } from '../src/Viewer';
@@ -25,7 +25,7 @@ path.push(new THREE.Vector3(-700, 0, 700));
 path.push(new THREE.Vector3(700, 0, 700));
 const wall = new RippleWall({
   name: 'rippleWall',
-  color: '#9999FF',
+  color: '#ffff00',
   path,
   hiz: 0.15,
   num: 5,

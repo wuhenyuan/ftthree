@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 10:35:35
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-01-04 19:50:58
+ * @LastEditTime: 2024-01-05 11:53:30
  */
 import {
   BufferGeometry,
@@ -15,12 +15,12 @@ import {
   UniformsUtils,
   UniformsLib,
   RepeatWrapping,
-  Color,
   Shape,
   ShapeGeometry,
   TextureLoader,
   MeshPhongMaterial,
-  Vector2
+  Vector2,
+  PlaneGeometry
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import Entity from '../entity';
@@ -105,25 +105,26 @@ class BaseWall extends Entity {
     });
     const shape = new Shape(list);
     const geometry = new ShapeGeometry(shape);
-    const material = this.createFillMaterial(color, 0.3, texture, repeat);
-    this.face = new Mesh(geometry, material);
-    this.face.position.set(
+    const material = this.createFillMaterial(color, 0.5, texture, repeat);
+    const face = new Mesh(geometry, material);
+    material.needsUpdate = true;
+    face.position.set(
       this.position[0],
       faceType === 1 ? (this.position[1] + this.height) * this.scale[1] : this.position[1],
       this.position[2]
     );
-    this.face.rotateX(-Math.PI / 2);
-    this.face.scale.set(...this.scale);
+    face.rotateX(-Math.PI / 2);
+    face.scale.set(...this.scale);
     this.entities.push(this.face);
-    this.entityIds.push(this.face.uuid);
-    this.group.add(this.face);
+    this.entityIds.push(face.uuid);
+    this.group.add(face);
 
     // // 测试材质表现
-    // const planeGeometry = new PlaneGeometry(500, 500);
-    // const mesh = new Mesh(planeGeometry, material);
-    // this.entities.push(mesh);
-    // this.entityIds.push(mesh.uuid);
-    // this.group.add(mesh);
+    const planeGeometry = new PlaneGeometry(500, 500);
+    const mesh = new Mesh(planeGeometry, material);
+    this.entities.push(mesh);
+    this.entityIds.push(mesh.uuid);
+    this.group.add(mesh);
   }
 
   createGeometry() {
@@ -209,7 +210,7 @@ class BaseWall extends Entity {
   }
 
   // create top or bottom material
-  createFillMaterial(color, opacity, texture, repeat) {
+  createFillMaterial(color, opacity, texture = gradient, repeat) {
     const topTexture = new TextureLoader().load(texture);
     topTexture.wrapS = RepeatWrapping;
     topTexture.wrapT = RepeatWrapping;
@@ -218,15 +219,15 @@ class BaseWall extends Entity {
       name: 'fillMaterial',
       transparent: true,
       fog: true,
-      color: new Color(color),
-      emissive: new Color(color),
+      color,
+      emissive: color,
       opacity,
       side: DoubleSide,
       depthWrite: false,
       depthTest: false,
       map: topTexture,
-      emissiveIntensity: 1,
-      alphaMap: topTexture
+      alphaMap: topTexture,
+      emissiveIntensity: 1
     });
   }
 

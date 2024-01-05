@@ -1,4 +1,4 @@
-## 0.3.4 (2023-12-26)
+## 0.3.4 (2024-01-04)
 
 ### ✨ Features | 新功能
 
@@ -70,6 +70,7 @@
 - **components:**  完成热力和网格热力 新增线状文字 ([534f28d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/534f28d))
 - **components:** 完善针对 webm 格式的视频支持 ([67a96dc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67a96dc))
 - **components:** 围墙新增上下左右方向设置 ([ca63021](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ca63021))
+- **components:** 圍墻頂面或者底面 ([1d8bc75](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1d8bc75))
 - **components:** 新增 上升粒子-配置-position ([d1ed57e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1ed57e))
 - **components:** 新增：2 个方法，指定缓存加载专题模型，传入专题名称移除该专题模型组,以及定版本号。 ([8db5479](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8db5479))
 - **components:** 新增爆炸光特效，以及去掉 viewer 的 tween 执行默认函数 ([eb8324c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eb8324c))
@@ -236,6 +237,7 @@
 - **components:** 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c4c34))
 - **components:** 解决灯光配置报错问题 ([f6edb89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6edb89))
 - **components:** 解决无法添加平行光 bug ([f896514](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f896514))
+- **components:** 扩散地面扫光优化 ([cf49a0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf49a0f))
 - **components:** 模型炸开增加回调函数，以及修复楼层拆分示例 ([e151d04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e151d04))
 - **components:** 删除 132 的 patcj ([f6238b6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6238b6))
 - **components:** 设置 gamma 不起效 ([66bd7e1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/66bd7e1))
