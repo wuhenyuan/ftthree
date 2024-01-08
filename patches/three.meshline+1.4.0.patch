@@ -1,5 +1,5 @@
 diff --git a/node_modules/three.meshline/src/THREE.MeshLine.js b/node_modules/three.meshline/src/THREE.MeshLine.js
-index 433d637..5aadd38 100644
+index 433d637..ddaf132 100644
 --- a/node_modules/three.meshline/src/THREE.MeshLine.js
 +++ b/node_modules/three.meshline/src/THREE.MeshLine.js
 @@ -29,6 +29,13 @@
@@ -68,7 +68,7 @@ index 433d637..5aadd38 100644
      this.setAttribute('position', this._attributes.position)
      this.setAttribute('previous', this._attributes.previous)
      this.setAttribute('next', this._attributes.next)
-@@ -309,6 +342,350 @@
+@@ -309,6 +342,370 @@
      this.computeBoundingBox()
    }
  
@@ -123,6 +123,13 @@ index 433d637..5aadd38 100644
 +      var beta = bisector.clone().multiplyScalar(offsetLenth)
 +      var offsetV = v2.clone().add(beta)
 +      var offset
++
++      if (angle < 0.2617993877991494) {  // 夹角过小处理
++        delta = 0
++        a12 = a10.clone().negate()
++        // a10 = a12.clone().negate()
++      }
++       
 +   
 +      if (delta && !isArcRange) {
 +      // if (!isClosed && delta && !isArcRange) {
@@ -147,6 +154,12 @@ index 433d637..5aadd38 100644
 +      az.normalize()
 +      this.createPutMtrix4(ax, az, m4, v2)
 +      this.plane.setFromNormalAndCoplanarPoint( normal, v2 )
++
++      // 夹角过小，翻转points，避免与上一个顶点计算三角面破面问题
++		  if (angle < 0.2617993877991494) {  
++        this.generatePositionAndUv(points.slice(0).reverse(), m4, positions, uvs, count, az, delta)
++        count++
++      }
 +
 +      this.generatePositionAndUv(points, m4, positions, uvs, count, az, delta)
 +      count++
@@ -211,10 +224,17 @@ index 433d637..5aadd38 100644
 +    var l = _points.length / 3 - 1
 +    this.isClosed = (_points[0] == _points[l * 3] && _points[1] == _points[l * 3 + 1] && _points[2] == _points[l * 3 + 2])
 +
-+    // if (this.isClosed) {  // 闭合朝向相机删除最后一个点
-+    //   l = this.positions.length / 6
-+    //   this.positions = this.positions.slice(0, (l - 1) * 6)
-+    // }
++    // if (this.isClosed) {  // 夹角过小不可闭合
++		// 	var v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3();
++		// 	v1.set(this.positions[2 * 6 + 0], this.positions[2 * 6 + 1], this.positions[2 * 6 + 2]);
++		// 	v2.set(this.positions[0 * 6 + 0], this.positions[0 * 6 + 1], this.positions[0 * 6 + 2]);
++		// 	v3.set(this.positions[1 * 6 + 0], this.positions[1 * 6 + 1], this.positions[1 * 6 + 2]);
++		// 	var a10 = v3.clone().sub(v2).normalize(); // next
++		// 	var a12 = v1.clone().sub(v2).normalize(); // last
++		// 	if (Math.acos(a10.dot(a12)) / 2 < 0.17453292519943295) {
++		// 		this.isClosed = !this.isClosed
++		// 	}
++	    // }
 +  }
 +
 +
@@ -419,7 +439,7 @@ index 433d637..5aadd38 100644
    function memcpy(src, srcOffset, dst, dstOffset, length) {
      var i
  
-@@ -386,6 +763,8 @@
+@@ -386,6 +783,8 @@
      'uniform vec3 color;',
      'uniform float opacity;',
      'uniform float sizeAttenuation;',
@@ -428,7 +448,7 @@ index 433d637..5aadd38 100644
      '',
      'varying vec2 vUV;',
      'varying vec4 vColor;',
-@@ -405,43 +784,46 @@
+@@ -405,43 +804,46 @@
      '    float aspect = resolution.x / resolution.y;',
      '',
      '    vColor = vec4( color, opacity );',
@@ -494,15 +514,15 @@ index 433d637..5aadd38 100644
 +    '            normal.xy *= finalPosition.w;',
 +    '            normal.xy /= ( vec4( resolution, 0., 1. ) * projectionMatrix ).xy;',
 +    '        }',
-+    '',
-+    '        finalPosition.xy += normal.xy * side;',
      '',
 -    '    finalPosition.xy += normal.xy * side;',
++    '        finalPosition.xy += normal.xy * side;',
++    '',
 +    '    }',
      '',
      '    gl_Position = finalPosition;',
      '',
-@@ -477,7 +859,9 @@
+@@ -477,7 +879,9 @@
      THREE.ShaderChunk.logdepthbuf_fragment,
      '',
      '    vec4 c = vColor;',
@@ -513,7 +533,7 @@ index 433d637..5aadd38 100644
      '    if( useAlphaMap == 1. ) c.a *= texture2D( alphaMap, vUV * repeat ).a;',
      '    if( c.a < alphaTest ) discard;',
      '    if( useDash == 1. ){',
-@@ -511,6 +895,8 @@
+@@ -511,6 +915,8 @@
            visibility: { value: 1 },
            alphaTest: { value: 0 },
            repeat: { value: new THREE.Vector2(1, 1) },
@@ -522,7 +542,7 @@ index 433d637..5aadd38 100644
          }),
  
          vertexShader: THREE.ShaderChunk.meshline_vert,
-@@ -666,6 +1052,24 @@
+@@ -666,6 +1072,24 @@
              this.uniforms.repeat.value.copy(value)
            },
          },
@@ -547,7 +567,7 @@ index 433d637..5aadd38 100644
        })
  
        this.setValues(parameters)
-@@ -691,7 +1095,8 @@
+@@ -691,7 +1115,8 @@
      this.visibility = source.visibility
      this.alphaTest = source.alphaTest
      this.repeat.copy(source.repeat)
