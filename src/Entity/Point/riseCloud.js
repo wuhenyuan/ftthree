@@ -22,6 +22,7 @@ class RiseCloud extends Entity {
    * @description 上升粒子
    * @param {object} options - 参数
    * @param {string} options.name - 图层名称
+   * @param {Array} options.position - 粒子组坐标
    * @param {number} options.count - 粒子数量
    * @param {Array} options.bounds - 粒子范围
    * @param {number} options.maxHeight - 粒子上升的最高高度

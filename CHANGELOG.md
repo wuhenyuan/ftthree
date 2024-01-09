@@ -188,6 +188,7 @@
 - **components): docs(components:** 透视模式恢复后使用原材质 ([8abedab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8abedab))
 - **components): feat(components): feat(components:** 新增模型加载测试页面 ([92b67ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92b67ab))
 - **components): feat(components:** 圍墻頂面或者底面 ([cf0d4cb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf0d4cb))
+- **components): fix(components): feat(components:** 圍墻頂面或者底面 ([baf3b52](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/baf3b52))
 - **components): fix(components): fix(components:** 调整水流密度等方法 ([2355c69](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2355c69))
 - **components): fix(components:** 调整水流密度等方法 ([ba4a8f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba4a8f5))
 - **components): fix(components:** 调整透明河流 ([cbc89bb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cbc89bb))

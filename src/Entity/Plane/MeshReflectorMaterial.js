@@ -13,14 +13,40 @@ import {
   Vector4,
   WebGLRenderTarget,
   Scene,
-  Vector2
+  Vector2,
+  Object3D
 } from 'three';
 import * as POSTPROCESSING from 'postprocessing';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
+import Renderer from 'three/examples/jsm/renderers/common/renderer';
 
 class MeshReflectorMaterial extends MeshStandardMaterial {
+  /**
+   * @description  镜面反射材质
+   * @param {Renderer} renderer  - 渲染
+   * @param {PerspectiveCamera} camera -相机
+   * @param {Scene} scene -场景
+   * @param {Object3D} object - 对象
+   * @param {object} options - 反射参数
+   * @param {number} options.mixBlur - 多少模糊与表面粗糙度混合（默认值=1）
+   * @param {number} options.mixStrength - 反射的强度
+   * @param {number} options.resolution - 缓冲区外分辨率，越低=越快，越高=质量越好，越慢
+   * @param {array} options.blur - 模糊地面反射（宽度、高度），0跳过模糊
+   * @param {number} options.minDepthThreshold - depthTexture 插值的下边缘（默认值=0）
+   * @param {number} options.maxDepthThreshold - depthTexture插值的上边缘（默认值=0）
+   * @param {number} options.depthScale - 缩放深度因子（0=无深度，默认值=0）
+   * @param {number} options.depthToBlurRatioBias - 在计算模糊量之前向depthTexture添加偏移因子
+   * @param {number} options.mirror - 镜面反射
+   * @param {number} options.distortion - 基于distortionMap纹理的失真量
+   * @param {number} options.mixContrast - 反射的对比度
+   * @param {string} options.distortionMap - 此纹理的红色通道用作失真贴图。默认值为null
+   * @param {number} options.reflectorOffset - 反射偏移值
+   * @param {number} options.bufferSamples - 缓冲采样
+   * @param {Vector3} options.planeNormal - 平面法向量
+   * @param {EffectComposer} bloomComposer - 泛光后处理通道
+   */
   constructor(
     renderer,
     camera,
@@ -96,7 +122,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       'defines-USE_DISTORTION': distortionMap ? '' : undefined,
       useBloom: bloomComposer ? 1 : 0,
       bloomTexture: bloomComposer ? bloomComposer.renderTarget2.texture : '',
-      bloomTextureBlur: this.fbo3.texture,
+      bloomTextureBlur: this.fbo3.texture
     };
 
     // bloom
@@ -105,7 +131,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       this.bloomComposer = new EffectComposer(this.gl);
       this.bloomComposer.renderToScreen = false;
       const renderScene = new RenderPass(scene, this.virtualCamera);
-      this.referBloomComposer?.passes[1]
+      this.referBloomComposer?.passes[1];
       const bloomPass = new UnrealBloomPass(
         new Vector2(this.referBloomComposer._width, this.referBloomComposer._height),
         1.5,
@@ -234,11 +260,15 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
   }
 
   readyToBloom() {
-    if (this.bloomComposer && this.referBloomComposer?.passes[1]?.enabled && this.referBloomComposer?.passes[1]?.strength !=0) {
+    if (
+      this.bloomComposer &&
+      this.referBloomComposer?.passes[1]?.enabled &&
+      this.referBloomComposer?.passes[1]?.strength != 0
+    ) {
       // this.gl.setRenderTarget(null);
       this.unrealBloomPass.threshold = this.referBloomComposer?.passes[1].threshold;
-			this.unrealBloomPass.strength = this.referBloomComposer?.passes[1].strength;
-			this.unrealBloomPass.radius = this.referBloomComposer?.passes[1].radius;
+      this.unrealBloomPass.strength = this.referBloomComposer?.passes[1].strength;
+      this.unrealBloomPass.radius = this.referBloomComposer?.passes[1].radius;
       if (this.unrealBloomPass.radius === 0) this.unrealBloomPass.radius = -1;
       this.scene.traverse(el => {
         if ((el.isLight || el.isVolumeLight) && el.visible) {
@@ -260,7 +290,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       this.bloomLights.forEach(el => {
         el.layers.mask = el.layers._preMask;
         delete el.layers._preMask;
-      })
+      });
 
       this.bloomLights = [];
     } else {
@@ -324,7 +354,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
 
     shader.vertexShader = `
             uniform mat4 textureMatrix;
-            varying vec4 my_vUv;     
+            varying vec4 my_vUv;
           ${shader.vertexShader}`;
 
     shader.vertexShader = shader.vertexShader.replace(
@@ -356,7 +386,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     uniform float depthScale;
     uniform float depthToBlurRatioBias;
     uniform float useBloom;
-    varying vec4 my_vUv;    
+    varying vec4 my_vUv;
             ${shader.fragmentShader}`;
 
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -416,7 +446,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
         blurFactor = min(1.0, mixBlur * reflectorRoughnessFactor);
         merge = mix(merge, blur, blurFactor);
         mergeBloom = mix(mergeBloom, bloomBlur, blurFactor);
-      #endif  
+      #endif
       if (useBloom == 1.) {
         // merge = merge + vec4(1.0) * mergeBloom;
       }
