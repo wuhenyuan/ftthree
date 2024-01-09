@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 10:35:35
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-01-05 11:53:30
+ * @LastEditTime: 2024-01-09 15:37:19
  */
 import {
   BufferGeometry,
@@ -20,7 +20,6 @@ import {
   TextureLoader,
   MeshPhongMaterial,
   Vector2,
-  PlaneGeometry,
   Float32BufferAttribute
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
@@ -108,9 +107,10 @@ class BaseWall extends Entity {
     const geometry = new ShapeGeometry(shape);
     const material = this.createFillMaterial(color, 0.5, texture, repeat);
     const face = new Mesh(geometry, material);
+    face.name = 'wallTopFace';
 
     const uvs = [];
-
+    // 调整shape的uv方向
     uvs.push(0, 1);
     uvs.push(1, 1);
     uvs.push(1, 0);
@@ -130,13 +130,6 @@ class BaseWall extends Entity {
     this.entities.push(this.face);
     this.entityIds.push(face.uuid);
     this.group.add(face);
-
-    // // 测试材质表现
-    const planeGeometry = new PlaneGeometry(500, 500);
-    const mesh = new Mesh(planeGeometry, material);
-    this.entities.push(mesh);
-    this.entityIds.push(mesh.uuid);
-    this.group.add(mesh);
   }
 
   createGeometry() {

@@ -20,7 +20,6 @@ import * as POSTPROCESSING from 'postprocessing';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
-import Renderer from 'three/examples/jsm/renderers/common/renderer';
 
 class MeshReflectorMaterial extends MeshStandardMaterial {
   /**

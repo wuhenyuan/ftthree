@@ -3,12 +3,14 @@
  * @Autor: xjh
  * @Date: 2022-06-17 10:30:47
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-01-05 11:08:04
+ * @LastEditTime: 2024-01-09 15:27:50
  */
 import * as THREE from 'three';
 import { Viewer } from '../src/Viewer';
-import RippleWall from '../src/Entity/Line/rippleWall';
+// import RippleWall from '../src/Entity/Line/rippleWall';
+import RepeatWall from '../src/Entity/Line/repeatWall';
 import gradient01 from './assets/img/gradient01.jpg';
+import arrowColorful from './assets/img/arrow_colorful.png';
 
 const container = document.querySelector('#app');
 const viewer = new Viewer(container, {
@@ -18,19 +20,18 @@ const viewer = new Viewer(container, {
 window.viewer = viewer;
 
 const path = [];
-path.push(new THREE.Vector3(700, 0, 700));
-path.push(new THREE.Vector3(700, 0, -700));
-path.push(new THREE.Vector3(-700, 0, -700));
-path.push(new THREE.Vector3(-700, 0, 700));
-path.push(new THREE.Vector3(700, 0, 700));
-const wall = new RippleWall({
-  name: 'rippleWall',
-  color: '#ffff00',
+path.push(new THREE.Vector3(-485.72, 0, 36.05));
+path.push(new THREE.Vector3(171.82, 0, 228.58));
+path.push(new THREE.Vector3(366.84, 0, -31.48));
+path.push(new THREE.Vector3(64.31, 0, -244.86));
+// path.push(new THREE.Vector3(-485.72, 0, 36.05));
+const wall = new RepeatWall({
+  name: 'repeatWall',
+  color: '#9999FF',
   path,
-  hiz: 0.15,
-  num: 5,
+  map: arrowColorful,
+  speed: 0.05,
   height: 500,
-  scale: [0.4, 0.4, 0.4],
   position: [0, 0, 10],
   faceType: 1,
   texture: gradient01,

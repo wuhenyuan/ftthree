@@ -1,4 +1,4 @@
-## 0.3.4 (2024-01-05)
+## 0.3.4 (2024-01-09)
 
 ### ✨ Features | 新功能
 
@@ -277,6 +277,7 @@
 - **components:** 修复水面问题 ([6d681c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6d681c7))
 - **components:** 修复特效地面的 repeat 参数不起效 bug ([8af965e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8af965e))
 - **components:** 修复提交忽略 vuepress 的本地文件 ([6b828c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6b828c2))
+- **components:** 修复雾高度默认值 ([5fd5dac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5fd5dac))
 - **components:** 修复雾化对 shadermaterial 的影响 ([885eef8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/885eef8))
 - **components:** 修复雾化切换场景不起效以及新增背景透明示例 ([bf9d001](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bf9d001))
 - **components:** 修复线性文字显示以及反射的出现的断线问题 ([067c3ad](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/067c3ad))
@@ -293,6 +294,7 @@
 - **components:** 修改多渲染画布引用，无法解决深度剥离 ([5a8800c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5a8800c))
 - **components:** 修改泛光后处理设置，兼容编辑器数据更改 ([dd21396](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dd21396))
 - **components:** 修改泛光强度参数 ([9abbc79](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9abbc79))
+- **components:** 修改高度雾默认参数 ([aa5cecf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aa5cecf))
 - **components:** 修改立方体 hdr 映射 ([0fa0b26](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0fa0b26))
 - **components:** 修改上升粒子和透视模式的 renderOrder ([c591566](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c591566))
 - **components:** 修改天空盒类 ([f7eaa63](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7eaa63))
@@ -300,6 +302,7 @@
 - **components:**  修改小人行走的问题 ([ecc4dd1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ecc4dd1))
 - **components:** 修改 ocean 类为海洋材质 ([9c14ee8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c14ee8))
 - **components:**  修改 three 版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))
+- **components:** 优化绘制流动路径两线夹角过小时，导致三角面或者坡面问题 ([e341804](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e341804))
 - **components:** 暂时注释掉隐藏体积光 ([f795b67](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f795b67))
 - **components:** 增加雪花粒子 ([5172fac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5172fac))
 - **components:** 增加雨滴更新方法 ([3e1e0f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3e1e0f5))
