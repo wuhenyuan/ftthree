@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2022-06-17 10:30:47
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-01-09 15:27:50
+ * @LastEditTime: 2024-01-12 10:11:42
  */
 import * as THREE from 'three';
 import { Viewer } from '../src/Viewer';
@@ -20,20 +20,21 @@ const viewer = new Viewer(container, {
 window.viewer = viewer;
 
 const path = [];
-path.push(new THREE.Vector3(-485.72, 0, 36.05));
-path.push(new THREE.Vector3(171.82, 0, 228.58));
-path.push(new THREE.Vector3(366.84, 0, -31.48));
-path.push(new THREE.Vector3(64.31, 0, -244.86));
-// path.push(new THREE.Vector3(-485.72, 0, 36.05));
+path.push(new THREE.Vector3(-36.51, 0, 34.21));
+path.push(new THREE.Vector3(32.01, 0, 57.54));
+path.push(new THREE.Vector3(52.95, 0, -13.11));
+path.push(new THREE.Vector3(-44.14, 0, -66.03));
+path.push(new THREE.Vector3(-36.51, 0, 34.21));
 const wall = new RepeatWall({
   name: 'repeatWall',
-  color: '#9999FF',
+  color: 0xffffff,
   path,
   map: arrowColorful,
   speed: 0.05,
   height: 500,
   position: [0, 0, 10],
   faceType: 1,
+  topOpacity: 0.5,
   texture: gradient01,
   repeat: 4
 });

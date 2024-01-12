@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 15:48:38
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-01-05 11:20:58
+ * @LastEditTime: 2024-01-12 10:24:23
  */
 import { Color } from 'three';
 import BaseWall from './baseWall';
@@ -20,6 +20,7 @@ class RippleWall extends BaseWall {
    * @param {number} options.num - 围墙重复次数
    * @param {number} options.height - 围墙高度
    * @param {number} options.speed - 围墙上升速度
+   * @param {number} options.topOpacity - 围墙顶面透明度
    * @param {number} options.faceType - 围墙顶面或者底面，或者无   top 1 bottom -1 none 0
    * @param {string} options.texture - 围墙顶部或者顶面的颜色
    * @param {number} options.repeat - 贴图重复次数
@@ -31,7 +32,8 @@ class RippleWall extends BaseWall {
       hiz: 0.15,
       speed: 1.5,
       repeat: 4,
-      faceType: 0
+      faceType: 0,
+      topOpacity: 0.5
     };
     const curOpt = { ...baseOpt, ...options };
     super('123322', curOpt);

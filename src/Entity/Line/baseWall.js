@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 10:35:35
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-01-09 15:37:19
+ * @LastEditTime: 2024-01-12 10:12:15
  */
 import {
   BufferGeometry,
@@ -49,12 +49,14 @@ class BaseWall extends Entity {
       vertexShader: '',
       fragmentShader: '',
       faceType: 0,
+      topOpacity: 0.5,
       color: '#9999FF',
       texture: gradient,
       repeat: 4
     }
   ) {
-    const { uniforms, vertexShader, fragmentShader, faceType, color, texture, repeat } = meshParms;
+    const { uniforms, vertexShader, fragmentShader, faceType, topOpacity, color, texture, repeat } =
+      meshParms;
     const geometry = this.createGeometry();
     // const fillMaterial = this.createFillMaterial('#ffffff', 1);
     const material = new ShaderMaterial({
@@ -84,28 +86,29 @@ class BaseWall extends Entity {
     this.entityIds.push(mesh.uuid);
     // this.viewer.scene.add(mesh);
     this.group.add(mesh);
-    if (faceType === 1 || faceType === -1) this.createFace(faceType, color, texture, repeat);
+    if (faceType === 1 || faceType === -1)
+      this.createFace(faceType, color, topOpacity, texture, repeat);
     if (this.withEntryAni) {
       mesh.scale.set(this.scale[0], 1e-4, this.scale[2]);
       this.enter();
     }
   }
 
-  // facetype top 1 bottom -1 both 2 none 0
   /**
-   * @param {number}faceType
-   * @param {string}color
-   * @param texture
-   * @param repeat
+   * @param {number} faceType - 围墙类型 top 1 bottom -1 none 0
+   * @param {string} color - 颜色
+   * @param {number} topOpacity - 顶部颜色
+   * @param {string} texture - 顶部纹理
+   * @param {number}  repeat - xy轴纹理重复方向
    */
-  createFace(faceType, color, texture, repeat) {
+  createFace(faceType, color, topOpacity = 0.5, texture, repeat) {
     const list = [];
     this.path.map(position1 => {
       list.push(new Vector2(position1.x, position1.z));
     });
     const shape = new Shape(list);
     const geometry = new ShapeGeometry(shape);
-    const material = this.createFillMaterial(color, 0.5, texture, repeat);
+    const material = this.createFillMaterial(color, topOpacity, texture, repeat);
     const face = new Mesh(geometry, material);
     face.name = 'wallTopFace';
 
@@ -125,12 +128,35 @@ class BaseWall extends Entity {
       faceType === 1 ? (this.position[1] + this.height) * this.scale[1] : this.position[1],
       this.position[2]
     );
-    face.rotateX(-Math.PI / 2);
+    face.rotateX(Math.PI / 2);
     face.scale.set(...this.scale);
     this.entities.push(this.face);
     this.entityIds.push(face.uuid);
     this.group.add(face);
   }
+
+  /**
+   * @description 更新围墙的路径和材质（包括顶面和底面）
+   * @param {list} path - 路径
+   * @param {object} style - 样式
+   * @param {boolean}notUpdatePath - 是否更新路径
+   */
+  update(path, style, notUpdatePath) {
+    let pathParam;
+    if (path && !notUpdatePath) {
+      pathParam = path.slice(0);
+    }
+    this.updateMaterial(style);
+    this.updateGeometry(pathParam, style);
+    this.mesh.visible = true;
+    // eslint-disable-next-line no-unused-expressions
+    style.position && this.group.position.set(...style.position);
+  }
+
+  // 后期补充更新几何和材质
+  updateGeometry() {}
+
+  updateMaterial() {}
 
   createGeometry() {
     const joinLonLat = [];

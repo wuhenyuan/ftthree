@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-17 11:45:18
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-01-04 19:55:35
+ * @LastEditTime: 2024-01-12 10:25:56
  */
 import { Color, TextureLoader, RepeatWrapping } from 'three';
 import BaseWall from './baseWall';
@@ -25,6 +25,7 @@ class RepeatWall extends BaseWall {
    * @param {number} options.direction - 围墙方向 0-向上 1-向左 2-向右 3-向下
    * @param {number} options.faceType - 围墙顶面或者底面，或者无   top 1 bottom -1 none 0
    * @param {string} options.texture - 围墙顶部或者顶面的颜色
+   * @param {number} options.topOpacity - 围墙顶面透明度
    * @param {number} options.repeat - 贴图重复次数
    */
   constructor(options) {
@@ -35,7 +36,8 @@ class RepeatWall extends BaseWall {
       alphaMap: alphaImg,
       transparent: true,
       repeat: 4,
-      faceType: 0
+      faceType: 0,
+      topOpacity: 0.5
     };
     const curOpt = { ...baseOpt, ...options };
     super('123322', curOpt);
@@ -125,7 +127,7 @@ class RepeatWall extends BaseWall {
   }
 
   update() {
-    this.entities[0].material.uniforms.time.value += (this.speed * 0.01);
+    this.entities[0].material.uniforms.time.value += this.speed * 0.01;
   }
 
   remove() {

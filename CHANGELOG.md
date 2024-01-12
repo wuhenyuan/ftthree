@@ -277,6 +277,7 @@
 - **components:** 修复水面问题 ([6d681c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6d681c7))
 - **components:** 修复特效地面的 repeat 参数不起效 bug ([8af965e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8af965e))
 - **components:** 修复提交忽略 vuepress 的本地文件 ([6b828c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6b828c2))
+- **components:** 修复围墙顶面 ([b6ce479](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b6ce479))
 - **components:** 修复雾高度默认值 ([5fd5dac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5fd5dac))
 - **components:** 修复雾化对 shadermaterial 的影响 ([885eef8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/885eef8))
 - **components:** 修复雾化切换场景不起效以及新增背景透明示例 ([bf9d001](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bf9d001))
