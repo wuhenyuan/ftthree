@@ -14,7 +14,7 @@ import alphaImg from '../../assets/map/alphaMap.jpg';
 class RepeatWall extends BaseWall {
   /**
    * @description 重复贴图围墙
-   * @param {object} options
+   * @param {object} options - 参数
    * @param {string} options.name - 围墙名称
    * @param {string} options.color - 围墙颜色
    * @param {Array} options.path - 围墙路径
