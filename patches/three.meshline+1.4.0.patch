@@ -1,5 +1,5 @@
 diff --git a/node_modules/three.meshline/src/THREE.MeshLine.js b/node_modules/three.meshline/src/THREE.MeshLine.js
-index 433d637..ddaf132 100644
+index 433d637..87331af 100644
 --- a/node_modules/three.meshline/src/THREE.MeshLine.js
 +++ b/node_modules/three.meshline/src/THREE.MeshLine.js
 @@ -29,6 +29,13 @@
@@ -64,7 +64,7 @@ index 433d637..ddaf132 100644
        this._attributes.index.needsUpdate = true
      }
  
-+    if (!this.faceCamera && this.positions.length / 6 > 1) this.updatetAttribute()
++    if (!this.faceCamera && this.positions.length / 6 > 1) this.updateAttribute()
      this.setAttribute('position', this._attributes.position)
      this.setAttribute('previous', this._attributes.previous)
      this.setAttribute('next', this._attributes.next)
@@ -72,7 +72,7 @@ index 433d637..ddaf132 100644
      this.computeBoundingBox()
    }
  
-+  MeshLine.prototype.updatetAttribute = function() {
++  MeshLine.prototype.updateAttribute = function() {
 +    this.shouldClosed();
 +    this.generatePointsFromRadius()  // 圆弧角处理
 +    var w = this.lineWidth / 2
@@ -124,7 +124,7 @@ index 433d637..ddaf132 100644
 +      var offsetV = v2.clone().add(beta)
 +      var offset
 +
-+      if (angle < 0.2617993877991494) {  // 夹角过小处理
++      if (angle < 0.2617993877991494 || isNaN(angle)) {  // 夹角过小处理
 +        delta = 0
 +        a12 = a10.clone().negate()
 +        // a10 = a12.clone().negate()
@@ -156,7 +156,7 @@ index 433d637..ddaf132 100644
 +      this.plane.setFromNormalAndCoplanarPoint( normal, v2 )
 +
 +      // 夹角过小，翻转points，避免与上一个顶点计算三角面破面问题
-+		  if (angle < 0.2617993877991494) {  
++		  if (angle < 0.2617993877991494 || isNaN(angle)) {  
 +        this.generatePositionAndUv(points.slice(0).reverse(), m4, positions, uvs, count, az, delta)
 +        count++
 +      }

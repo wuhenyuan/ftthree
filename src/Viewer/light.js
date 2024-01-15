@@ -268,19 +268,33 @@ class LightsController {
       this.lightGroup.add(pointLightHelper);
     }
     this.lightGroup.add(pointLight);
-    if (isFllowCamera) {
-      // 开启动画
-      const anName = 'pointLight';
-      this.pointLight.push(pointLight);
-      this.viewer.animationManager.regist(anName.concat('Update_', '11'), this.update.bind(this));
+    // 设置点光源跟随相机
+    this.setPointLightFllowCamera(pointLight, isFllowCamera);
+  }
+
+  /**
+   * @description 设置点光源跟随相机
+   * @param {THREE.Light} light -点光源
+   * @param {boolean} enabled - 是否跟随
+   */
+  setPointLightFllowCamera(light, enabled) {
+    const anName = 'pointLight';
+    this.viewer.animationManager.unload(anName.concat('Update_', '11'));
+    this.viewer.animationManager.regist(anName.concat('Update_', '11'), this.update.bind(this));
+    if (enabled) {
+      const i = this.pointLight.indexOf(light);
+      if (i === -1) this.pointLight.push(light);
+    } else {
+      const i = this.pointLight.indexOf(light);
+      if (i > -1) this.pointLight.splice(i, 1);
     }
   }
 
   update() {
-    for (let i = 0; i < this.pointLight; i++) {
+    for (let i = 0; i < this.pointLight.length; i++) {
       const pointLight = this.pointLight[i];
       pointLight.position.copy(this.viewer.camera.position);
-      pointLight.scale.copy(this.viewercamera.scale);
+      // pointLight.scale.copy(this.viewercamera.scale);
     }
   }
 
