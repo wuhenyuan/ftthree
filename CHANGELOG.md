@@ -1,4 +1,4 @@
-## 0.3.4 (2024-01-12)
+## 0.3.4 (2024-01-15)
 
 ### ✨ Features | 新功能
 
@@ -69,6 +69,7 @@
 - **components:** 同步兼容 BI 导出的场景 json ([c3c2e0e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3c2e0e))
 - **components:**  完成热力和网格热力 新增线状文字 ([534f28d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/534f28d))
 - **components:** 完善针对 webm 格式的视频支持 ([67a96dc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67a96dc))
+- **components:** 围墙文档 ([869ee1d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/869ee1d))
 - **components:** 围墙新增上下左右方向设置 ([ca63021](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ca63021))
 - **components:** 圍墻頂面或者底面 ([1d8bc75](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1d8bc75))
 - **components:** 新增 上升粒子-配置-position ([d1ed57e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1ed57e))

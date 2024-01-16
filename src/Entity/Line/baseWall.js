@@ -3,7 +3,7 @@
  * @Autor: xjh
  * @Date: 2021-09-15 10:35:35
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-01-12 10:12:15
+ * @LastEditTime: 2024-01-16 14:34:50
  */
 import {
   BufferGeometry,
@@ -108,31 +108,52 @@ class BaseWall extends Entity {
     });
     const shape = new Shape(list);
     const geometry = new ShapeGeometry(shape);
-    const material = this.createFillMaterial(color, topOpacity, texture, repeat);
-    const face = new Mesh(geometry, material);
-    face.name = 'wallTopFace';
+    const texture1 = texture !== '' ? texture : gradient;
+    new TextureLoader().load(texture1, l => {
+      const topTexture = l;
+      topTexture.wrapS = RepeatWrapping;
+      topTexture.wrapT = RepeatWrapping;
+      topTexture.repeat.set(repeat, repeat);
+      const material = new MeshPhongMaterial({
+        name: 'fillMaterial',
+        transparent: true,
+        fog: true,
+        color,
+        emissive: color,
+        opacity: topOpacity,
+        side: DoubleSide,
+        depthWrite: false,
+        depthTest: false,
+        map: topTexture,
+        alphaMap: topTexture,
+        emissiveIntensity: 1
+      });
+      material.needsUpdate = true;
+      const face = new Mesh(geometry, material);
+      face.name = 'wallTopFace';
 
-    const uvs = [];
-    // 调整shape的uv方向
-    uvs.push(0, 1);
-    uvs.push(1, 1);
-    uvs.push(1, 0);
-    uvs.push(0, 0);
+      const uvs = [];
+      // 调整shape的uv方向
+      uvs.push(0, 1);
+      uvs.push(1, 1);
+      uvs.push(1, 0);
+      uvs.push(0, 0);
 
-    face.geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(uvs), 2));
-    face.geometry.getAttribute('uv').needsUpdate = true;
+      face.geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(uvs), 2));
+      face.geometry.getAttribute('uv').needsUpdate = true;
 
-    material.needsUpdate = true;
-    face.position.set(
-      this.position[0],
-      faceType === 1 ? (this.position[1] + this.height) * this.scale[1] : this.position[1],
-      this.position[2]
-    );
-    face.rotateX(Math.PI / 2);
-    face.scale.set(...this.scale);
-    this.entities.push(this.face);
-    this.entityIds.push(face.uuid);
-    this.group.add(face);
+      // material.needsUpdate = true;
+      face.position.set(
+        this.position[0],
+        faceType === 1 ? (this.position[1] + this.height) * this.scale[1] : this.position[1],
+        this.position[2]
+      );
+      face.rotateX(Math.PI / 2);
+      face.scale.set(...this.scale);
+      this.entities.push(this.face);
+      this.entityIds.push(face.uuid);
+      this.group.add(face);
+    });
   }
 
   /**
@@ -238,28 +259,6 @@ class BaseWall extends Entity {
     // 计算边界球体
     geometry.computeBoundingSphere();
     return geometry;
-  }
-
-  // create top or bottom material
-  createFillMaterial(color, opacity, texture = gradient, repeat) {
-    const topTexture = new TextureLoader().load(texture);
-    topTexture.wrapS = RepeatWrapping;
-    topTexture.wrapT = RepeatWrapping;
-    topTexture.repeat.set(repeat, repeat);
-    return new MeshPhongMaterial({
-      name: 'fillMaterial',
-      transparent: true,
-      fog: true,
-      color,
-      emissive: color,
-      opacity,
-      side: DoubleSide,
-      depthWrite: false,
-      depthTest: false,
-      map: topTexture,
-      alphaMap: topTexture,
-      emissiveIntensity: 1
-    });
   }
 
   enter() {
