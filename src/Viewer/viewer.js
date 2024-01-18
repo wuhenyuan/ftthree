@@ -103,8 +103,9 @@ class Viewer {
      * @type {ftthree.WebGLRenderer}
      */
     this.renderer = new WebGLRenderer({
-      antialias: true,
+      antialias: true, // three 默认抗锯齿为msaa
       alpha: !!opts.attribution
+      // logarithmicDepthBuffer: true, // 用来处理图层交叉闪烁问题
       // preserveDrawingBuffer: true
     });
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight);

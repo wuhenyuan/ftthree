@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-07-18 16:06:50
+ * @LastEditTime: 2024-01-18 22:05:14
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -20,12 +20,11 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
-// import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
 import { SAOPass } from 'three/examples/jsm/postprocessing/SAOPass';
 import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass';
 import { SSRPass } from 'three/examples/jsm/postprocessing/SSRPass';
 import { ReflectorForSSRPass } from 'three/examples/jsm/objects/ReflectorForSSRPass';
-// import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
+import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
 import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass';
 // import { FocusShader } from 'three/examples/jsm/shaders/FocusShader';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
@@ -62,7 +61,10 @@ import CircleSweepPass from './circleSweepPass';
  * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
  * @param {boolean} opts.smaaEnabled -  是否开启smaa抗锯齿
  * @param {boolean} opts.distortEnabled - 是否开启色差
- * @param {boolean} opts.distortIntensity -  色差强度
+ * @param {number} opts.distortIntensity -  色差强度
+ * @param {boolean} opts.fxaaEnabled -  是否开启fxaa抗锯齿
+ * @param {boolean} opts.msaaEnabled -  是否开启msaa抗锯齿
+ * @param {boolean} opts.samples -  msaa的重采样次数
  */
 class Composer {
   constructor(sceneObj, opts) {
@@ -75,7 +77,7 @@ class Composer {
 
   /**
    * @description 是否开启后处理效果合成器
-   * @param {boolean} enable
+   * @param {boolean} enable - 是否开启
    */
   enableComposer(enable) {
     if (enable && !this.composer) {
@@ -648,7 +650,6 @@ class Composer {
       fillType, // pure: 0 - linear: 1
       fillColor: new Color(fillColor)
     };
-    console.log(options);
     const name = 'sweepCircle';
     if (enabled && !this.circleSweepPass && this.composer) {
       this.circleSweepPass = new CircleSweepPass(this.sceneObj, options);
@@ -674,6 +675,36 @@ class Composer {
     }
     this.circleSweepPass.depthMaterial.uniforms.innerRadius.value += 0.4;
     this.circleSweepPass.depthMaterial.uniforms.outerRadius.value += 0.8;
+  }
+
+  enableFxaaPass(fxaaEnabled) {
+    if (fxaaEnabled && !this.fxaaPass && this.composer) {
+      const fxaaPass = new ShaderPass(FXAAShader);
+      // const copyPass = new ShaderPass(CopyShader);
+      // this.composer.addPass(copyPass);
+      const pixelRatio = this.renderer.getPixelRatio();
+      fxaaPass.material.uniforms.resolution.value.x = 1 / (this.canvas.clientWidth * pixelRatio);
+      fxaaPass.material.uniforms.resolution.value.y = 1 / (this.canvas.clientHeight * pixelRatio);
+
+      this.composer.addPass(fxaaPass);
+      this.fxaaPass = fxaaPass;
+    }
+    if (this.fxaaPass) {
+      this.fxaaPass.enabled = fxaaEnabled;
+    }
+  }
+
+  enableMsaa(msaaEnabled, samples = 4) {
+    if (this.composer) {
+      if (this.composer.renderTarget1.samples !== this.samples) {
+        const size = this.renderer.getDrawingBufferSize(new Vector2());
+        const renderTarget = new WebGLRenderTarget(size.width, size.height, {
+          samples: msaaEnabled ? samples : 0
+        });
+        this.composer.reset(renderTarget);
+        this.samples = samples;
+      }
+    }
   }
 
   /**
@@ -703,8 +734,10 @@ class Composer {
    * @param {boolean} opts.outlineEnabled -  是否泛光
    * @param {boolean} opts.gammaEnabled - 是否开启颜色校正
    * @param {boolean} opts.smaaEnabled -  是否开启smaa抗锯齿
-   * @param {boolean} opts.distortEnabled - 是否开启色差
-   * @param {boolean} opts.distortIntensity -  色差强度
+   * @param {number} opts.distortIntensity -  色差强度
+   * @param {boolean} opts.fxaaEnabled -  是否开启fxaa抗锯齿
+   * @param {boolean} opts.msaaEnabled -  是否开启msaa抗锯齿
+   * @param {boolean} opts.samples -  msaa的重采样次数
    */
   setPostProcessing(opts) {
     const {
@@ -737,7 +770,10 @@ class Composer {
       distortIntensity = 1,
       edgeBlurEnabled = false,
       edgeIntensity = 1,
-      edgeRadius = 1
+      edgeRadius = 1,
+      fxaaEnabled = false,
+      msaaEnabled = true,
+      samples = 4
     } = opts;
     this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
@@ -748,7 +784,7 @@ class Composer {
     //   toneMappingHue,
     //   toneMappingSaturation
     // ); // 设置色调
-    // this.enableFxaaPass(fxaaEnabled);
+    this.enableFxaaPass(fxaaEnabled);
     this.enableLUTPass(lutEnabled, lutIntensity, lutType, lutUrl);
     // this.enableSaoPass(saoEnabled);
     this.enableSsaoPass(ssaoEnabled, ssaoRadius, ssaoMinDistance, ssaoMaxDistance);
@@ -765,17 +801,17 @@ class Composer {
     }
     this.enableGammaCorrect(gammaEnabled);
     this.enableSmaaPass(smaaEnabled);
-
-    // 增加重采样
-    if (enabled && this.composer) {
-      if (this.composer.renderTarget1.samples !== this.samples) {
-        const size = this.renderer.getDrawingBufferSize(new Vector2());
-        const renderTarget = new WebGLRenderTarget(size.width, size.height, {
-          samples: this.samples
-        });
-        this.composer.reset(renderTarget);
-      }
-    }
+    this.enableMsaa(msaaEnabled, samples);
+    // // 增加重采样
+    // if (enabled && this.composer && msaaEnabled) {
+    //   if (this.composer.renderTarget1.samples !== this.samples) {
+    //     const size = this.renderer.getDrawingBufferSize(new Vector2());
+    //     const renderTarget = new WebGLRenderTarget(size.width, size.height, {
+    //       samples: this.samples
+    //     });
+    //     this.composer.reset(renderTarget);
+    //   }
+    // }
   }
 }
 

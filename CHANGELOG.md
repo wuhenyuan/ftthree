@@ -1,4 +1,4 @@
-## 0.3.4 (2024-01-16)
+## 0.3.4 (2024-01-18)
 
 ### ✨ Features | 新功能
 
@@ -83,6 +83,7 @@
 - **components:** 新增大气层内，大气层，科技感云 ([7d049b5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7d049b5))
 - **components:** 新增代码混淆 ([c5af61b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5af61b))
 - **components:** 新增道路实线和道路流动线 1，昼夜变换天空盒封装 ([08cf6cb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08cf6cb))
+- **components:** 新增地震扩散 ([3f776d1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3f776d1))
 - **components:** 新增第一人称相机控制 ([866287d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/866287d))
 - **components:** 新增点光源光晕 ([7102ec5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7102ec5))
 - **components:** 新增点光源光晕（后期需要调整） ([bcfd64e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bcfd64e))
@@ -274,6 +275,7 @@
 - **components:** 修复后处理统一设置参数不起效问题 ([eff231d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eff231d))
 - **components:** 修复环境光强度不起效设置 bug ([a2c39f1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2c39f1))
 - **components:**  修复拉伸体无法正常运行的问题 ([0549be7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0549be7))
+- **components:** 修复路径重复点导致三角化异常问题 ([5584deb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5584deb))
 - **components:** 修复平行光的阴影偏移 ([aca4ad2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aca4ad2))
 - **components:** 修复热力图特效地面的问题 ([dfc51a8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dfc51a8))
 - **components:** 修复示例不出现问题 ([6aa40de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6aa40de))

@@ -10,7 +10,6 @@
  */
 import { Viewer } from '../src/Viewer';
 import lightsky from './assets/img/8.jpg';
-import { SweepBuilding } from '../src/Animation';
 
 const sceneConfig = {
   staticSourceUrl: `http://10.0.3.10/ftthree/model`,
@@ -106,18 +105,19 @@ const sceneConfig = {
           ssrThickness: 0,
           ssrEnabled: false, // 是否开启环境反射
           gammaEnabled: false,
-          smaaEnabled: true,
+          smaaEnabled: false,
           distortEnabled: false,
           distortIntensity: 0.9,
           edgeBlurEnabled: false,
           edgeIntensity: 0.57,
           edgeRadius: 0.78,
-          circleSweepEnabled: true,
+          circleSweepEnabled: false,
           cirCenter: [5, 0, 5],
           innerRadius: 5,
           outerRadius: 100,
           fillType: 0,
-          fillColor: '#E0FFFF'
+          fillColor: '#E0FFFF',
+          fxaaEnabled: true
         }
       },
       // 该主题需要加载的模型
@@ -168,20 +168,20 @@ viewer = new Viewer(container, {
   indexdDBCallback: indexedDBFn
 });
 window.viewer = viewer;
-const options = {
-  maxRange: 50,
-  scanRange: 0,
-  scanWidth: 0.1,
-  lineSb: 1,
-  lineWidth: 0.002,
-  scanColor: 0xff,
-  scanLineColor: 0xff0000
-};
+// const options = {
+//   maxRange: 50,
+//   scanRange: 0,
+//   scanWidth: 0.1,
+//   lineSb: 1,
+//   lineWidth: 0.002,
+//   scanColor: 0xff,
+//   scanLineColor: 0xff0000
+// };
 
-const sweepBuilding = new SweepBuilding(viewer, options);
+// const sweepBuilding = new SweepBuilding(viewer, options);
 
-// 加载建筑
-sweepBuilding.enabled(true);
+// // 加载建筑
+// sweepBuilding.enabled(true);
 // const glbLayer = new GlbLayer(viewer.renderer);
 // glbLayer.addGltfModel(
 //   'http://10.0.3.10/ftthree/model/jianyu.gltf',
