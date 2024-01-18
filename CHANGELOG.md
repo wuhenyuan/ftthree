@@ -1,4 +1,4 @@
-## 0.3.4 (2024-01-15)
+## 0.3.4 (2024-01-16)
 
 ### ✨ Features | 新功能
 
@@ -240,6 +240,7 @@
 - **components:** 将案例模型放到模型 ([7ee0010](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ee0010))
 - **components:** 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c4c34))
 - **components:** 解决灯光配置报错问题 ([f6edb89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6edb89))
+- **components:** 解决佛山西 0 度线问题 ([603e23e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/603e23e))
 - **components:** 解决无法添加平行光 bug ([f896514](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f896514))
 - **components:** 扩散地面扫光优化 ([cf49a0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf49a0f))
 - **components:** 模型炸开增加回调函数，以及修复楼层拆分示例 ([e151d04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e151d04))
@@ -280,6 +281,7 @@
 - **components:** 修复特效地面的 repeat 参数不起效 bug ([8af965e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8af965e))
 - **components:** 修复提交忽略 vuepress 的本地文件 ([6b828c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6b828c2))
 - **components:** 修复围墙顶面 ([b6ce479](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b6ce479))
+- **components:** 修复围墙 bug ([f912c9b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f912c9b))
 - **components:** 修复雾高度默认值 ([5fd5dac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5fd5dac))
 - **components:** 修复雾化对 shadermaterial 的影响 ([885eef8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/885eef8))
 - **components:** 修复雾化切换场景不起效以及新增背景透明示例 ([bf9d001](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bf9d001))

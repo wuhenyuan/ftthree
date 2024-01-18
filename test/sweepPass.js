@@ -2,15 +2,15 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-07-27 16:10:34
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2023-06-16 17:32:17
+ * @LastEditTime: 2024-01-18 19:56:47
  * @FilePath: \ftthree\test\rain.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  *
  *
  */
 import { Viewer } from '../src/Viewer';
-import { GlbLayer } from '../src/LoadService';
 import lightsky from './assets/img/8.jpg';
+import { SweepBuilding } from '../src/Animation';
 
 const sceneConfig = {
   staticSourceUrl: `http://10.0.3.10/ftthree/model`,
@@ -124,7 +124,7 @@ const sceneConfig = {
       models: [
         {
           key: 'shu',
-          url: `/city.glb`,
+          url: `/jianyu.gltf`,
           depthTestState: true,
           depthWrite: true,
           isBloom: false,
@@ -168,15 +168,32 @@ viewer = new Viewer(container, {
   indexdDBCallback: indexedDBFn
 });
 window.viewer = viewer;
+const options = {
+  maxRange: 50,
+  scanRange: 0,
+  scanWidth: 0.1,
+  lineSb: 1,
+  lineWidth: 0.002,
+  scanColor: 0xff,
+  scanLineColor: 0xff0000
+};
 
-const glbLayer = new GlbLayer(viewer.renderer);
-glbLayer.addGltfModel(
-  'http://10.0.3.10/ftthree/model/city.glb',
-  'JZ',
-  null,
-  model => {
-    const city = model.children[2];
-    viewer.scene.add(city);
-  },
-  false
-);
+const sweepBuilding = new SweepBuilding(viewer, options);
+
+// 加载建筑
+sweepBuilding.enabled(true);
+// const glbLayer = new GlbLayer(viewer.renderer);
+// glbLayer.addGltfModel(
+//   'http://10.0.3.10/ftthree/model/jianyu.gltf',
+//   'JZ',
+//   null,
+//   model => {
+//     const city = model.children[2];
+//     viewer.scene.add(city);
+//     const sweepBuilding = new SweepBuilding(viewer, options);
+
+//     // 加载建筑
+//     sweepBuilding.enabled(true);
+//   },
+//   false
+// );
