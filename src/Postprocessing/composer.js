@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-07 15:08:52
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-01-18 22:05:14
+ * @LastEditTime: 2024-01-19 11:07:47
  * @FilePath: \ftthree\src\Postprocessing\composer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -694,6 +694,11 @@ class Composer {
     }
   }
 
+  /**
+   * @description 是否开启msaa抗锯齿
+   * @param msaaEnabled - 是否开启
+   * @param samples - 重采样次数
+   */
   enableMsaa(msaaEnabled, samples = 4) {
     if (this.composer) {
       if (this.composer.renderTarget1.samples !== this.samples) {
