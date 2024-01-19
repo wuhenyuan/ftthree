@@ -149,6 +149,7 @@
 - **components:** 新增柱状图图层 ([acee60f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/acee60f))
 - **components:** 新增 css3d 窗口 ([e298038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e298038))
 - **components:** 新增 fbxtest ([f5aad2a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5aad2a))
+- **components:** 新增 fxaa 的抗锯齿 ([5c4df56](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c4df56))
 - **components:** 新增 hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08d29bd))
 - **components:** 新增 Lut 滤镜 ([8910ca9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8910ca9))
 - **components:**  新增 OD 先  线 边界线 ([2eac598](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2eac598))
