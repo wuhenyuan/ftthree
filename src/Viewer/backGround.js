@@ -25,6 +25,7 @@ class BackGround {
    */
   constructor(viewer) {
     const { scene, animationManager } = viewer;
+    this.viewer = viewer;
     this.scene = scene;
     this.animationManager = animationManager;
     this.skyGroup = new Group();
@@ -52,7 +53,9 @@ class BackGround {
         break;
       case 'noBackGround':
         this.skyGroup.visible = false;
-        this.scene.background = new Color('#000000');
+        // 20240119：无背景从黑色背景更改为全透明背景
+        // this.scene.background = new Color('#000000');
+        this.viewer.renderer.setClearAlpha(0);
         break;
       default:
         break;
