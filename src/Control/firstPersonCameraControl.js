@@ -13,6 +13,7 @@ class FirstPersonCameraControl {
    * @param {number} opts.lookSpeed - 转向速度
    * @param {number} opts.distance -  前后碰撞的距离
    * @param {number} opts.personHeight - 人的高度
+   * @param {boolean} opts.isCollision - 是否碰撞检测
    */
   constructor({
     viewer,
@@ -22,7 +23,8 @@ class FirstPersonCameraControl {
     speedUp,
     lookSpeed,
     distance,
-    personHeight
+    personHeight,
+    isCollision = true
   }) {
     this.camera = viewer.camera;
     this.domElement = viewer.renderer.domElement;
@@ -31,7 +33,14 @@ class FirstPersonCameraControl {
     this.scene = viewer.scene;
     this.isEnabled = false;
     // internal params for move forward/right
-    this.rayCastObjects = colliders;
+    const groundList = []; // 如果碰撞检测为false,那就只加入地面
+    colliders.forEach(mesh => {
+      if (mesh.name.indexOf('dm') !== -1 || mesh.name.indexOf('ground') !== -1) {
+        groundList.push(mesh);
+      }
+    });
+
+    this.rayCastObjects = isCollision ? colliders : groundList;
     this.rayOriginOffset = new Vector3(0, -1, 0);
     const position = this.camera.position.clone();
 
@@ -195,6 +204,9 @@ class FirstPersonCameraControl {
       case 68: // d
         this.camerLocalDirection.x = 1;
         break;
+      case 32:
+        // 空格弹起
+        break;
       default:
         break;
     }
@@ -221,6 +233,9 @@ class FirstPersonCameraControl {
       case 39: // right
       case 68: // d
         this.camerLocalDirection.x = 0;
+        break;
+      case 32:
+        // 空格弹起
         break;
       default:
         break;

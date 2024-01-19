@@ -1,4 +1,4 @@
-## 0.3.4 (2024-01-18)
+## 0.3.4 (2024-01-19)
 
 ### ✨ Features | 新功能
 
@@ -53,6 +53,7 @@
 - **components:** 调整选中效果的更新 ([5b5b7b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5b5b7b4))
 - **components:** 调整 fbxloader 的自发光 ([0b05e33](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b05e33))
 - **components:** 调整 fbxloader 对自发光的显示 ([baf776d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/baf776d))
+- **components:** 调整 fxaa 和 msaa 的文档 ([c33319e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c33319e))
 - **components:** 封装基类，完善 entity 类 ([9bfd878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bfd878))
 - **components:** 更改 上升粒子与喷射粒子的速度比例 ([e2b544d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2b544d))
 - **components:** 更换轴为 threejs 默认轴 ([0e2f810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e2f810))
