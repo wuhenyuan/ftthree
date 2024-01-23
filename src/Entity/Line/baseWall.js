@@ -99,9 +99,10 @@ class BaseWall extends Entity {
    * @param {string} color - 颜色
    * @param {number} topOpacity - 顶部颜色
    * @param {string} texture - 顶部纹理
-   * @param {number}  repeat - xy轴纹理重复方向
+   * @param {number} repeat - xy轴纹理重复方向
+   * @param callback
    */
-  createFace(faceType, color, topOpacity = 0.5, texture, repeat) {
+  createFace(faceType, color, topOpacity = 0.5, texture, repeat, callback) {
     const list = [];
     this.path.map(position1 => {
       list.push(new Vector2(position1.x, position1.z));
@@ -153,6 +154,8 @@ class BaseWall extends Entity {
       this.entities.push(this.face);
       this.entityIds.push(face.uuid);
       this.group.add(face);
+
+      if (callback) callback();
     });
   }
 
@@ -175,9 +178,9 @@ class BaseWall extends Entity {
   }
 
   // 后期补充更新几何和材质
-  updateGeometry() {}
+  updateGeometry() { }
 
-  updateMaterial() {}
+  updateMaterial() { }
 
   createGeometry() {
     const joinLonLat = [];
