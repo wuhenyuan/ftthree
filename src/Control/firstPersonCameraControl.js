@@ -14,6 +14,7 @@ class FirstPersonCameraControl {
    * @param {number} opts.distance -  前后碰撞的距离
    * @param {number} opts.personHeight - 人的高度
    * @param {boolean} opts.isCollision - 是否碰撞检测
+   * @param {boolean} opts.birthPosition - 自定义出生点
    */
   constructor({
     viewer,
@@ -24,6 +25,7 @@ class FirstPersonCameraControl {
     lookSpeed,
     distance,
     personHeight,
+    birthPosition,
     isCollision = true
   }) {
     this.camera = viewer.camera;
@@ -42,7 +44,8 @@ class FirstPersonCameraControl {
 
     this.rayCastObjects = isCollision ? colliders : groundList;
     this.rayOriginOffset = new Vector3(0, -1, 0);
-    const position = this.camera.position.clone();
+    // const position = this.camera.position.clone();
+    const position = birthPosition ? new Vector3(birthPosition[0], birthPosition[1], birthPosition[2]) : this.camera.position.clone();
 
     this.isOctree = isOctree || false;
     if (this.isOctree) {
