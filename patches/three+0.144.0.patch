@@ -995,3 +995,68 @@ index db3732c..07baf70 100644
  
  			if ( obj.isMesh === true ) {
  
+diff --git a/node_modules/three/examples/jsm/objects/Water.js b/node_modules/three/examples/jsm/objects/Water.js
+index 4067c60..38dbc31 100644
+--- a/node_modules/three/examples/jsm/objects/Water.js
++++ b/node_modules/three/examples/jsm/objects/Water.js
+@@ -210,6 +210,7 @@ class Water extends Mesh {
+ 		scope.material = material;
+ 
+ 		scope.onBeforeRender = function ( renderer, scene, camera ) {
++			if(!scope.shouldRender()) return; 
+ 			
+ 			mirrorWorldPosition.setFromMatrixPosition( scope.matrixWorld );
+ 			cameraWorldPosition.setFromMatrixPosition( camera.matrixWorld );
+@@ -322,6 +323,8 @@ class Water extends Mesh {
+ 
+ 		};
+ 
++		scope.shouldRender = function() { return true; };
++
+ 	}
+ 
+ }
+diff --git a/node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js b/node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js
+index 35bcc48..0e4b096 100644
+--- a/node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js
++++ b/node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js
+@@ -6,7 +6,8 @@ import {
+ 	UniformsUtils,
+ 	Vector2,
+ 	Vector3,
+-	WebGLRenderTarget
++	WebGLRenderTarget,
++	HalfFloatType
+ } from 'three';
+ import { Pass, FullScreenQuad } from './Pass.js';
+ import { CopyShader } from '../shaders/CopyShader.js';
+@@ -42,20 +43,26 @@ class UnrealBloomPass extends Pass {
+ 		let resx = Math.round( this.resolution.x / 2 );
+ 		let resy = Math.round( this.resolution.y / 2 );
+ 
+-		this.renderTargetBright = new WebGLRenderTarget( resx, resy );
++		this.renderTargetBright = new WebGLRenderTarget( resx, resy, {
++			type: HalfFloatType
++		});
+ 		this.renderTargetBright.texture.name = 'UnrealBloomPass.bright';
+ 		this.renderTargetBright.texture.generateMipmaps = false;
+ 
+ 		for ( let i = 0; i < this.nMips; i ++ ) {
+ 
+-			const renderTargetHorizonal = new WebGLRenderTarget( resx, resy );
++			const renderTargetHorizonal = new WebGLRenderTarget( resx, resy, {
++				type: HalfFloatType
++			} );
+ 
+ 			renderTargetHorizonal.texture.name = 'UnrealBloomPass.h' + i;
+ 			renderTargetHorizonal.texture.generateMipmaps = false;
+ 
+ 			this.renderTargetsHorizontal.push( renderTargetHorizonal );
+ 
+-			const renderTargetVertical = new WebGLRenderTarget( resx, resy );
++			const renderTargetVertical = new WebGLRenderTarget( resx, resy, {
++				type: HalfFloatType
++			} );
+ 
+ 			renderTargetVertical.texture.name = 'UnrealBloomPass.v' + i;
+ 			renderTargetVertical.texture.generateMipmaps = false;

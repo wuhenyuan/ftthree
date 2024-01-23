@@ -14,11 +14,14 @@ import {
   LoadingManager,
   WebGLRenderTarget,
   ShaderMaterial,
-  Vector3
+  Vector3,
+  HalfFloatType,
+  LinearFilter,
+  MathUtils
 } from 'three';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
-import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
+// import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
 import { SAOPass } from 'three/examples/jsm/postprocessing/SAOPass';
 import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass';
@@ -31,9 +34,11 @@ import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass';
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass';
 import { LUTPass } from 'three/examples/jsm/postprocessing/LUTPass';
 import { LUTCubeLoader } from 'three/examples/jsm/loaders/LUTCubeLoader';
-import { createBloomPass } from './unrealBloom';
+import { createBloomPass, createUnrealBloomPass } from './unrealBloom';
 import EdgeBlurPass from './edgeBlurPass';
 import CircleSweepPass from './circleSweepPass';
+import GammaCorrectionShader from '../shaders/GammaCorrectionShader';
+import ColorCorrectionShader2 from '../shaders/ColorCorrectionShader2';
 
 /**
  * @description 后期处理类
@@ -99,6 +104,49 @@ class Composer {
     } // 是否gamma校正
     if (this.gammaPass) {
       this.gammaPass.enabled = enable;
+    }
+  }
+
+  /**
+   * @description 是否开启颜色校正
+   * @param {*} enable
+   */
+  enableColorCorrect(enable) {
+    if (enable && !this.colorCorrectPass && this.composer) {
+      const pass = new ShaderPass(ColorCorrectionShader2);
+      this.composer.addPass(pass);
+      this.colorCorrectPass = pass;
+    } // 是否color校正
+    if (this.colorCorrectPass) {
+      this.colorCorrectPass.enabled = !!enable;
+    }
+  }
+
+  /**
+   * @description 更新颜色校正
+   * @param {object} options
+   * @param {number} options.colorExposure - 曝光
+   * @param {number} options.colorBrightness - 亮度
+   * @param {number} options.colorContrast - 对比度
+   * @param {number} options.colorSaturation - 饱和度
+   * @param {number} options.coloTemperature 色温
+   * @param {Number} options.colorTint 色偏
+   * @param {Number} options.colorHue 色相
+   */
+  setColorCorrectPassProps(options) {
+    if (this.colorCorrectPass && this.colorCorrectPass.enabled) {
+      this.colorCorrectPass.uniforms.exposure.value = options.colorExposure || 0;
+      this.colorCorrectPass.uniforms.brightness.value = options.colorBrightness || 0;
+      this.colorCorrectPass.uniforms.contrast.value = options.colorContrast || 0;
+      this.colorCorrectPass.uniforms.saturation.value = options.colorSaturation || 0;
+      this.colorCorrectPass.uniforms.temperature.value = options.coloTemperature || 0;
+      this.colorCorrectPass.uniforms.tint.value = options.colorTint || 0;
+      const sin = Math.sin(MathUtils.degToRad(options.colorHue || 0));
+      const cos = Math.cos(MathUtils.degToRad(options.colorHue || 0));
+      this.colorCorrectPass.uniforms.hue.value
+        .set(2 * cos, -Math.sqrt(3) * sin - cos, Math.sqrt(3) * sin - cos)
+        .addScalar(1)
+        .divideScalar(3);
     }
   }
 
@@ -255,6 +303,38 @@ class Composer {
     if (this.unrealBloomPass) {
       this.unrealBloomPass.enabled = unrealBloomEnabled;
       this.outputUnrealBloomPass.enabled = unrealBloomEnabled; // 同时关闭输出泛光通道
+    }
+  }
+
+   /**
+    * @description 开启全局泛光
+    * @param {boolean} enable -是否开启泛光
+    */
+  enableGlobalUnrealBloomPass(enable) {
+    if (enable && !this.globalUnrealBloomPass && this.composer) {
+      const bloomPass = createUnrealBloomPass(this.sceneObj.canvas);
+      this.composer.addPass(bloomPass);
+      bloomPass.basic.color.set(0xffffff);
+      this.globalUnrealBloomPass = bloomPass;
+    }
+    if (this.globalUnrealBloomPass) {
+      this.globalUnrealBloomPass.enabled = !!enable;
+    }
+  }
+
+  /**
+   * @description 更新全局泛光
+   * @param {boolean} unrealBloomEnabled -是否开启泛光
+   * @param {number} globalBloomRadius - 泛光半径
+   * @param {number} globalBloomStrength - 泛光强度
+   * @param options
+   * @param {number} globalBloomThreshold - 泛光线性衰减程度
+   */
+  setGlobalUnrealBloomPassProps(options) {
+    if (this.globalUnrealBloomPass && this.globalUnrealBloomPass.enabled) {
+      this.globalUnrealBloomPass.threshold = options.globalBloomThreshold || 0;
+      this.globalUnrealBloomPass.strength = options.globalBloomStrength || 0;
+      this.globalUnrealBloomPass.radius = options.globalBloomRadius || 0;
     }
   }
 
@@ -704,7 +784,10 @@ class Composer {
       if (this.composer.renderTarget1.samples !== this.samples) {
         const size = this.renderer.getDrawingBufferSize(new Vector2());
         const renderTarget = new WebGLRenderTarget(size.width, size.height, {
-          samples: msaaEnabled ? samples : 0
+          samples: msaaEnabled ? samples : 0,
+          type: HalfFloatType,
+          minFilter: LinearFilter,
+          magFilter: LinearFilter
         });
         this.composer.reset(renderTarget);
         this.samples = samples;
@@ -751,6 +834,7 @@ class Composer {
       bloomStrength, // 泛光强度
       dofEnabled, // 景深
       unrealBloomEnabled, // 是否开启泛光
+      globalUnrealBloomEnabled, // 是否开启全局泛光
       ssaoEnabled, // 环境光遮蔽
       ssaoRadius,
       ssaoMinDistance,
@@ -778,7 +862,8 @@ class Composer {
       edgeRadius = 1,
       fxaaEnabled = false,
       msaaEnabled = true,
-      samples = 4
+      samples = 4,
+      colorCorrectEnabled = false
     } = opts;
     this.composerEnabled = enabled || false;
     this.enableComposer(this.composerEnabled);
@@ -795,6 +880,7 @@ class Composer {
     this.enableSsaoPass(ssaoEnabled, ssaoRadius, ssaoMinDistance, ssaoMaxDistance);
     this.enableOutlinePass(outlineEnabled);
     this.enableUnrealBloomPass(unrealBloomEnabled, bloomRadius, bloomStrength, bloomThreshold);
+    this.enableGlobalUnrealBloomPass(globalUnrealBloomEnabled);
     this.enableSsrPass(ssrEnabled, ssrRadius, ssrPosition);
     this.enableDofPass(dofEnabled, dofFocus, dofAperture, dofMaxblur);
     this.enableDistortPass(distortEnabled, distortIntensity);
@@ -805,6 +891,7 @@ class Composer {
       this.groundReflector.maxDistance = ssrDistance;
     }
     this.enableGammaCorrect(gammaEnabled);
+    this.enableColorCorrect(colorCorrectEnabled);
     this.enableSmaaPass(smaaEnabled);
     this.enableMsaa(msaaEnabled, samples);
     // // 增加重采样

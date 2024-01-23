@@ -76,6 +76,7 @@ function createShaderPass(bloomComposer) {
   return shaderPass;
 }
 
+const darkMaterial = new MeshBasicMaterial( { color: 'black' } );
 /**
  * @description 存储当前网格对象材质
  * @param bloomLayer
@@ -89,11 +90,13 @@ function darkenNonBloomed(bloomLayer, materials) {
       tMaterials[obj.uuid] = obj.material;
       if (tObj.material instanceof Array) {
         for (let i = 0; i < tObj.material.length; i++) {
-          const material = tObj.material[i];
-          material.colorWrite = false;
+          // const material = tObj.material[i];
+          // material.colorWrite = false;
+          tObj.material[i] = darkMaterial;  // 2024.1.23 解决设置辉光后导致穿透问题
         }
       } else {
-        tObj.material.colorWrite = false;
+        // tObj.material.colorWrite = false;
+        tObj.material = darkMaterial;  // 2024.1.23 解决设置辉光后导致穿透问题
       }
     }
   };
@@ -108,15 +111,17 @@ function restoreMaterial(materials) {
   return obj => {
     const tObj = obj;
     if (materials[obj.uuid]) {
-      tObj.material.colorWrite = true;
-      if (tObj.material instanceof Array) {
-        for (let i = 0; i < tObj.material.length; i++) {
-          const material1 = tObj.material[i];
-          material1.colorWrite = true;
-        }
-      } else {
-        tObj.material.colorWrite = true;
-      }
+      // 2024.1.23 解决设置辉光后导致穿透问题
+      tObj.material = materials[obj.uuid];
+      // tObj.material.colorWrite = true;
+      // if (tObj.material instanceof Array) {
+      //   for (let i = 0; i < tObj.material.length; i++) {
+      //     const material1 = tObj.material[i];
+      //     material1.colorWrite = true;
+      //   }
+      // } else {
+      //   tObj.material.colorWrite = true;
+      // }
       delete tMaterials[obj.uuid];
     }
   };
@@ -147,4 +152,4 @@ function createLayer(num) {
   return layer;
 }
 
-export { darkenNonBloomed, restoreMaterial, createBloomPass, createLayer };
+export { darkenNonBloomed, restoreMaterial, createBloomPass, createLayer, createUnrealBloomPass };
