@@ -129,9 +129,9 @@ class Composer {
    * @param {number} options.colorBrightness - 亮度
    * @param {number} options.colorContrast - 对比度
    * @param {number} options.colorSaturation - 饱和度
-   * @param {number} options.coloTemperature 色温
-   * @param {Number} options.colorTint 色偏
-   * @param {Number} options.colorHue 色相
+   * @param {number} options.coloTemperature - 色温
+   * @param {number} options.colorTint - 色偏
+   * @param {number} options.colorHue - 色相
    */
   setColorCorrectPassProps(options) {
     if (this.colorCorrectPass && this.colorCorrectPass.enabled) {
@@ -292,7 +292,7 @@ class Composer {
         bloomStrength,
         bloomThreshold
       });
-      bloomPass.needsSwap = true;
+      // bloomPass.needsSwap = true;
       bloomComposer.addPass(this.renderPass);
       this.composer.addPass(shaderPass);
       bloomComposer.addPass(bloomPass);

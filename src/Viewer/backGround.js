@@ -6,7 +6,7 @@
  * @FilePath: \ftthree\src\Viewer\backGround.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import { Color, Group, TextureLoader } from 'three';
+import { Color, Group, TextureLoader, sRGBEncoding } from 'three';
 // eslint-disable-next-line import/no-named-as-default-member
 import SkyUtils from './skyUtils';
 
@@ -46,6 +46,7 @@ class BackGround {
       case 'image':
         // eslint-disable-next-line no-case-declarations
         const texture = new TextureLoader().load(opts.texture);
+        texture.encoding = sRGBEncoding;
         this.scene.background = texture;
         break;
       case 'color':
