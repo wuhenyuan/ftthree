@@ -28,9 +28,10 @@ class Smoke extends Entity {
    * @param {Array} options.texture - 包含贴图名的String序列
    *  @param {number} options.size - 贴图大小
    *  @param {number} options.appearance - 1整个面向镜头，2垂直面向镜头，3水平放置
-   *  @param {number} options.height - 相对坐标点高度
+  //  *  @param {number} options.height - 相对坐标点高度
    *  @param {number} options.speed - 速度0~100
    * @param {boolean} options.bloom - 是否发光，true发辉光，false不发光
+   * @param {boolean} options.isBloom - 是否发光，true发辉光，false不发光
    */
   constructor(options) {
     const baseOpt = {
@@ -40,7 +41,7 @@ class Smoke extends Entity {
       position: [0, 0, 0],
       size: 50,
       appearance: 2,
-      height: 25,
+      // height: 25,
       speed: 50
     };
 
@@ -57,7 +58,7 @@ class Smoke extends Entity {
     });
     this.particleEngine = null;
     this.clockForParticleEngine = new Clock();
-    this.id = '1123';
+    this.id = curOpt.id || '1123';
   }
 
   add() {
@@ -95,7 +96,7 @@ class Smoke extends Entity {
 
   addParticle(pos) {
     this.basicPoint[this.list] = new Mesh(new PlaneBufferGeometry(0.01, 0.01));
-    this.basicPoint[this.list].position.set(pos[0], pos[1] + this.height, pos[2]);
+    this.basicPoint[this.list].position.set(pos[0], pos[1] + this.size / 2, pos[2]);
     this.basic.add(this.basicPoint[this.list]);
 
     this.material[this.list] = new MeshBasicMaterial({
@@ -119,16 +120,12 @@ class Smoke extends Entity {
     } else if (this.appearance === 7) {
       this.basicPoint[this.list].rotation.set(0, 0, Math.PI * 0.5);
     }
-    if (this.bloom === true) {
+    if (this.bloom || this.isBloom) {
       this.coord[this.list].layers.enable(1);
     }
     this.basicPoint[this.list].add(this.coord[this.list]);
     this.count[this.list] = Math.random() * this.texture.length;
     this.list++;
-  }
-
-  upPosData(num, pos) {
-    this.basicPoint[num].position.set(pos[0], pos[1] + this.height, pos[2]);
   }
 
   remove(nums) {
@@ -148,7 +145,32 @@ class Smoke extends Entity {
     }
   }
 
-  update() {
+  upPosData(num, pos) {
+    this.basicPoint[num].position.set(pos[0], pos[1] + this.size / 2, pos[2]);
+  }
+
+  updateSize(num, size) {
+    this.coord[num].geometry.dispose();
+    this.coord[num].geometry = new PlaneBufferGeometry(size, size);
+  }
+
+  updateGeometry(path, style) {
+    if (!path) return
+    if (path.length === this.coord.length * 3) {
+      for (let i = 0; i < this.fountain.coord.length; i++) {
+        this.upPosData(i, [path[i * 3], path[i * 3 + 1], path[i * 3 + 2]])
+        if (style) this.updateSize(i, style.size)
+      }
+    } else {
+      this.fountain.addParticle([path[this.list * 3], path[this.list * 3 + 1], path[this.list * 3 + 2]])
+    }
+  }
+
+  updateMaterial(style) {
+    if (style) {
+      this.speed = style.speed;
+      this.appearance = style.appearance;
+    }
     for (let i = 0; i < this.coord.length; i++) {
       if (this.count[i] < this.focus.length) {
         this.material[i].map = this.focus[Math.floor(this.count[i])];
@@ -157,28 +179,44 @@ class Smoke extends Entity {
         this.count[i] = 0;
       }
 
-      if (this.appearance === 1) {
-        this.coord[i].lookAt(this.viewer.camera.position);
-      } else if (this.appearance === 2) {
-        const target = new Vector3(
-          this.viewer.camera.position.x,
-          this.coord[i].position.y,
-          this.viewer.camera.position.z
-        );
-        this.coord[i].lookAt(target);
-      } else if (
-        this.appearance === 4 ||
-        this.appearance === 5 ||
-        this.appearance === 6 ||
-        this.appearance === 7
-      ) {
-        const tempRot = new Vector3();
-        tempRot.copy(this.coord[i].rotation);
-        this.coord[i].lookAt(this.camera.position);
-        this.coord[i].rotation.x = tempRot.x;
-        this.coord[i].rotation.z = tempRot.z;
+      if (style.isBloom) this.coord[i].layers.enable(1);
+      else this.coord[i].layers.set(0);
+
+      switch (this.appearance) {
+        case 1:
+          this.coord[i].lookAt(this.viewer.camera.position);
+          break;
+        case 2:
+          {
+            const target = new Vector3(
+              this.viewer.camera.position.x,
+              this.coord[i].position.y,
+              this.viewer.camera.position.z
+            );
+            this.coord[i].lookAt(target);
+            break;
+          }
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+          {
+            const tempRot = new Vector3();
+            tempRot.copy(this.coord[i].rotation);
+            this.coord[i].lookAt(this.camera.position);
+            this.coord[i].rotation.x = tempRot.x;
+            this.coord[i].rotation.z = tempRot.z;
+            break;
+          }
+        default:
+          break;
       }
     }
+  }
+
+  update(path, style) {
+    this.updateGeometry(path, style);
+    this.updateMaterial(style);
   }
 }
 
