@@ -150,6 +150,7 @@ class Smoke extends Entity {
   }
 
   updateSize(num, size) {
+    this.size = size;
     this.coord[num].geometry.dispose();
     this.coord[num].geometry = new PlaneBufferGeometry(size, size);
   }
@@ -157,20 +158,29 @@ class Smoke extends Entity {
   updateGeometry(path, style) {
     if (!path) return
     if (path.length === this.coord.length * 3) {
-      for (let i = 0; i < this.fountain.coord.length; i++) {
-        this.upPosData(i, [path[i * 3], path[i * 3 + 1], path[i * 3 + 2]])
+      for (let i = 0; i < this.coord.length; i++) {
         if (style) this.updateSize(i, style.size)
+        this.upPosData(i, [path[i * 3], path[i * 3 + 1], path[i * 3 + 2]])
       }
     } else {
-      this.fountain.addParticle([path[this.list * 3], path[this.list * 3 + 1], path[this.list * 3 + 2]])
+      this.addParticle([path[this.list * 3], path[this.list * 3 + 1], path[this.list * 3 + 2]])
     }
   }
 
   updateMaterial(style) {
-    if (style) {
-      this.speed = style.speed;
-      this.appearance = style.appearance;
-    }
+    if (!style) return;
+    this.speed = style.speed;
+    this.appearance = style.appearance;
+    this.coord.forEach(coord => {
+      if (style?.isBloom) coord.layers.enable(1);
+      else coord.layers.set(0);
+    })
+  }
+
+  update(path, style) {
+    this.updateGeometry(path, style);
+    this.updateMaterial(style);
+
     for (let i = 0; i < this.coord.length; i++) {
       if (this.count[i] < this.focus.length) {
         this.material[i].map = this.focus[Math.floor(this.count[i])];
@@ -178,9 +188,6 @@ class Smoke extends Entity {
       } else {
         this.count[i] = 0;
       }
-
-      if (style.isBloom) this.coord[i].layers.enable(1);
-      else this.coord[i].layers.set(0);
 
       switch (this.appearance) {
         case 1:
@@ -212,11 +219,6 @@ class Smoke extends Entity {
           break;
       }
     }
-  }
-
-  update(path, style) {
-    this.updateGeometry(path, style);
-    this.updateMaterial(style);
   }
 }
 
