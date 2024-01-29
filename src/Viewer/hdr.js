@@ -51,9 +51,9 @@ class EnvironmentHDR {
   getEquirectangularMapTexture(pmremGenerator, path, callback, type = 'hdr') {
     pmremGenerator.compileEquirectangularShader();
     // if (!path) return Promise.resolve({ envMap: null });
-    // if (this.equirectangularMapCache.has(path)) {
-    //   return Promise.resolve(this.equirectangularMapCache.get(path));
-    // }
+    if (this.equirectangularMapCache.has(path)) {
+      return Promise.resolve(this.equirectangularMapCache.get(path));
+    }
     // eslint-disable-next-line consistent-return
     return new Promise((resolve, reject) => {
       if (type === 'hdr') {
@@ -152,13 +152,13 @@ class EnvironmentHDR {
     });
   }
 
-  // dispose() {
-  //   // // eslint-disable-next-line no-restricted-syntax
-  //   // for (const texture of this.equirectangularMapCache.values()) {
-  //   //   texture.dispose();
-  //   // }
-  //   // this.equirectangularMapCache.clear();
-  // }
+  dispose() {
+    // // eslint-disable-next-line no-restricted-syntax
+    // for (const texture of this.equirectangularMapCache.values()) {
+    //   texture.dispose();
+    // }
+    // this.equirectangularMapCache.clear();
+  }
 }
 
 export default EnvironmentHDR;
