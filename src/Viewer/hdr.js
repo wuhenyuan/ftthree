@@ -15,7 +15,8 @@ import {
   CubeTextureLoader,
   sRGBEncoding,
   RGBAFormat,
-  EquirectangularReflectionMapping
+  EquirectangularReflectionMapping,
+  TextureLoader
 } from 'three';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
@@ -35,6 +36,8 @@ class EnvironmentHDR {
       // console.log('释放pmremGenerator资源');
       this.pmremGenerator.dispose();
     };
+
+    this.equirectangularMapCache = new Map();
   }
 
   /**
@@ -48,6 +51,9 @@ class EnvironmentHDR {
   getEquirectangularMapTexture(pmremGenerator, path, callback, type = 'hdr') {
     pmremGenerator.compileEquirectangularShader();
     // if (!path) return Promise.resolve({ envMap: null });
+    // if (this.equirectangularMapCache.has(path)) {
+    //   return Promise.resolve(this.equirectangularMapCache.get(path));
+    // }
     // eslint-disable-next-line consistent-return
     return new Promise((resolve, reject) => {
       if (type === 'hdr') {
@@ -64,6 +70,8 @@ class EnvironmentHDR {
             // pmremGenerator.dispose();
             //  threescene.environment = envMap;
             callback(envMap);
+
+            this.equirectangularMapCache.set(path, envMap);
           },
           undefined,
           reject
@@ -92,6 +100,19 @@ class EnvironmentHDR {
           undefined,
           reject
         );
+      } else if (type === 'png' || type === 'jpg' || type === 'jpeg') {
+        new TextureLoader().load(path, rgbmMap => {
+          // texture.encoding = THREE.sRGBEncoding;
+          const texture = rgbmMap;
+          const rt = pmremGenerator.fromEquirectangular(texture);
+          const envMap = rt.texture;
+          // console.log(pmremGenerator.fromEquirectangular(texture));
+          resolve({ envMap, renderTarget: rt });
+          texture.dispose();
+          callback(envMap, rt);
+
+          this.equirectangularMapCache.set(path, envMap);
+        });
       } else if (type === 'none') {
         return Promise.resolve({ envMap: null });
       }
@@ -130,6 +151,14 @@ class EnvironmentHDR {
       );
     });
   }
+
+  // dispose() {
+  //   // // eslint-disable-next-line no-restricted-syntax
+  //   // for (const texture of this.equirectangularMapCache.values()) {
+  //   //   texture.dispose();
+  //   // }
+  //   // this.equirectangularMapCache.clear();
+  // }
 }
 
 export default EnvironmentHDR;
