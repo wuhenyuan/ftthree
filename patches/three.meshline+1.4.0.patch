@@ -1,5 +1,5 @@
 diff --git a/node_modules/three.meshline/src/THREE.MeshLine.js b/node_modules/three.meshline/src/THREE.MeshLine.js
-index 433d637..070c12c 100644
+index 433d637..4e127af 100644
 --- a/node_modules/three.meshline/src/THREE.MeshLine.js
 +++ b/node_modules/three.meshline/src/THREE.MeshLine.js
 @@ -29,6 +29,13 @@
@@ -111,7 +111,7 @@ index 433d637..070c12c 100644
      this.setAttribute('position', this._attributes.position)
      this.setAttribute('previous', this._attributes.previous)
      this.setAttribute('next', this._attributes.next)
-@@ -309,6 +355,370 @@
+@@ -309,6 +355,374 @@
      this.computeBoundingBox()
    }
  
@@ -168,8 +168,10 @@ index 433d637..070c12c 100644
 +      var offset
 +
 +      if (angle < 0.2617993877991494 || isNaN(angle)) {  // 夹角过小处理
-+        delta = 0
-+        a12 = a10.clone().negate()
++        if (j !== l - 1 || isClosed) {  // 过滤非闭合结束点
++          delta = 0
++          a12 = a10.clone().negate()
++        }
 +        // a10 = a12.clone().negate()
 +      }
 +       
@@ -200,8 +202,10 @@ index 433d637..070c12c 100644
 +
 +      // 夹角过小，翻转points，避免与上一个顶点计算三角面破面问题
 +		  if (angle < 0.2617993877991494 || isNaN(angle)) {  
-+        this.generatePositionAndUv(points.slice(0).reverse(), m4, positions, uvs, count, az, delta)
-+        count++
++        if (j !== l - 1 || isClosed) {
++          this.generatePositionAndUv(points.slice(0).reverse(), m4, positions, uvs, count, az, delta)
++          count++
++        }
 +      }
 +
 +      this.generatePositionAndUv(points, m4, positions, uvs, count, az, delta)
@@ -482,7 +486,7 @@ index 433d637..070c12c 100644
    function memcpy(src, srcOffset, dst, dstOffset, length) {
      var i
  
-@@ -386,6 +796,8 @@
+@@ -386,6 +800,8 @@
      'uniform vec3 color;',
      'uniform float opacity;',
      'uniform float sizeAttenuation;',
@@ -491,7 +495,7 @@ index 433d637..070c12c 100644
      '',
      'varying vec2 vUV;',
      'varying vec4 vColor;',
-@@ -405,43 +817,46 @@
+@@ -405,43 +821,46 @@
      '    float aspect = resolution.x / resolution.y;',
      '',
      '    vColor = vec4( color, opacity );',
@@ -565,7 +569,7 @@ index 433d637..070c12c 100644
      '',
      '    gl_Position = finalPosition;',
      '',
-@@ -477,7 +892,9 @@
+@@ -477,7 +896,9 @@
      THREE.ShaderChunk.logdepthbuf_fragment,
      '',
      '    vec4 c = vColor;',
@@ -576,7 +580,7 @@ index 433d637..070c12c 100644
      '    if( useAlphaMap == 1. ) c.a *= texture2D( alphaMap, vUV * repeat ).a;',
      '    if( c.a < alphaTest ) discard;',
      '    if( useDash == 1. ){',
-@@ -511,6 +928,8 @@
+@@ -511,6 +932,8 @@
            visibility: { value: 1 },
            alphaTest: { value: 0 },
            repeat: { value: new THREE.Vector2(1, 1) },
@@ -585,7 +589,7 @@ index 433d637..070c12c 100644
          }),
  
          vertexShader: THREE.ShaderChunk.meshline_vert,
-@@ -666,6 +1085,24 @@
+@@ -666,6 +1089,24 @@
              this.uniforms.repeat.value.copy(value)
            },
          },
@@ -610,7 +614,7 @@ index 433d637..070c12c 100644
        })
  
        this.setValues(parameters)
-@@ -691,7 +1128,8 @@
+@@ -691,7 +1132,8 @@
      this.visibility = source.visibility
      this.alphaTest = source.alphaTest
      this.repeat.copy(source.repeat)
