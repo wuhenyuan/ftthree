@@ -9,6 +9,7 @@
 import { Color, Group, TextureLoader, sRGBEncoding } from 'three';
 // eslint-disable-next-line import/no-named-as-default-member
 import SkyUtils from './skyUtils';
+import { utilsGetFileType, utilsReadRenderTargetPixels } from '../Util/threeObject';
 
 class BackGround {
   /**
@@ -38,6 +39,7 @@ class BackGround {
     this.skyGroup.clear();
     this.skyGroup.visible = true;
     this.animationManager.unload(''.concat('dynamicSky', 'Update_').concat('123123')); // 移除动画
+    this.viewer.renderer.setClearAlpha(1);
     switch (opts.type) {
       case 'skybox':
       case 'skyBox':
@@ -57,6 +59,30 @@ class BackGround {
         // 20240119：无背景从黑色背景更改为全透明背景
         // this.scene.background = new Color('#000000');
         this.viewer.renderer.setClearAlpha(0);
+        break;
+      case 'envMap':
+        this.viewer.environmentHDR.getEquirectangularMapTexture(
+          this.viewer.environmentHDR.pmremGenerator,
+          opts.texture,
+          (envmap, rt) => {
+            this.scene.environment = envmap;
+            this.scene.background = envmap;
+
+            this.scene.environment.fogColor = utilsReadRenderTargetPixels(
+              this.viewer.renderer,
+              rt,
+              10,
+              10,
+              1,
+              1
+            );
+
+            if (opts.callback) {
+              opts.callback();
+            }
+          },
+          utilsGetFileType(opts.texture)
+        );
         break;
       default:
         break;

@@ -9,7 +9,7 @@
  * @LastEditTime: 2023-03-03 15:44:07
  */
 
-import { MathUtils } from 'three';
+import { MathUtils, DataUtils } from 'three';
 import TStore from '../RecoverBIConfig/threeStore';
 
 // 角度转弧度
@@ -53,4 +53,37 @@ export function utilsMaterialMapOffsetAnimation(mtl) {
  */
 export function utilsFloatEqual(a, b, EPS = TStore.utils_EPS) {
   return Math.abs(a - b) < EPS;
+}
+
+/**
+ * 根据路径返回文件类型
+ *
+ * @param {string} -path - 路径
+ * @param path
+ * @returns {string} 文件类型
+ */
+export function utilsGetFileType(path) {
+  const fileExtension = path.split('.').pop().toLowerCase();
+  return fileExtension;
+}
+
+/**
+ * 读取帧缓存像素
+ *
+ * @param {THREE.WebGLRenderer} renderer - 渲染器
+ * @param {THREE.RenderTarget} rt - 帧缓存
+ * @param {Numbert} x - 开始x坐标
+ * @param {Numbert} y - 开始y坐标
+ * @param {number} w - 读取宽度
+ * @param {number} h - 读取高度
+ */
+export function utilsReadRenderTargetPixels(renderer, rt, x, y, w, h) {
+  const data = new Uint16Array(w * h * 4);
+  renderer.readRenderTargetPixels(rt, x, y, w, h, data);
+
+  return [
+    DataUtils.fromHalfFloat(data[0]),
+    DataUtils.fromHalfFloat(data[1]),
+    DataUtils.fromHalfFloat(data[2])
+  ];
 }

@@ -2,14 +2,14 @@ import { Fog, Group, Object3D, Color, Material } from 'three';
 
 // 全局高度雾参数控制
 const FogHeightProps = {
-  disabledHeight: true,  // 是否禁用高度雾
-  fogTop: 300,  // 结束高度
-  fogBottom: 0,   // 起始高度
-}
+  disabledHeight: true, // 是否禁用高度雾
+  fogTop: 300, // 结束高度
+  fogBottom: 0 // 起始高度
+};
 
 Material.prototype.onBuild = (object, parameters) => {
   const props = FogHeightProps;
-  const {uniforms} = parameters;
+  const { uniforms } = parameters;
 
   Object.keys(FogHeightProps).forEach(prop => {
     uniforms[prop] = {
@@ -27,6 +27,7 @@ class FogController {
    */
   constructor(viewer) {
     const { scene, animationManager } = viewer;
+    this.viewer = viewer;
     this.scene = scene;
     this.animationManager = animationManager;
   }
@@ -40,8 +41,9 @@ class FogController {
    * @param {boolean} disabledHeight - 是否禁用高度雾
    * @param {number} fogBottom - 开始高度
    * @param {number} fogTop - 结束高度
+   * @param {boolean} isDefault - 是否跟随背景贴图颜色自动更改颜色
    */
-  setFogs(isOpen, color, near, far, disabledHeight = true, fogBottom = 0, fogTop = 300) {
+  setFogs(isOpen, color, near, far, disabledHeight = true, fogBottom = 0, fogTop = 300, isDefault) {
     if (isOpen) {
       if (this.scene.fog) {
         this.scene.fog.color = new Color(color);
@@ -57,11 +59,28 @@ class FogController {
       this.scene.fog = null;
     }
     this.enabled = isOpen;
+    this.isDefault = isDefault;
+    this.setFogFromSkyBox();
     // 已升级144版本，暂关闭
     // this.animationManager.regist(
     //   ''.concat('updateFOG', 'Update_').concat('123123'),
     //   this.updateSceneMaterial.bind(this)
     // );
+  }
+
+  /**
+   * @description 根据背景设置雾颜色
+   */
+  setFogFromSkyBox() {
+    if (
+      this.enabled &&
+      this.isDefault &&
+      this.scene.environment &&
+      this.scene.environment.fogColor
+    ) {
+      this.scene.fog.color.setRGB(...this.scene.environment.fogColor);
+      this.scene.fog.color.multiplyScalar(this.viewer.renderer.toneMappingExposure);
+    }
   }
 
   // fix:fog置空后材质编译雾化效果仍存在的Bug
