@@ -163,7 +163,8 @@ class Smoke extends Entity {
         this.upPosData(i, [path[i * 3], path[i * 3 + 1], path[i * 3 + 2]])
       }
     } else {
-      this.addParticle([path[this.list * 3], path[this.list * 3 + 1], path[this.list * 3 + 2]])
+      this.addParticle([path[this.list * 3], path[this.list * 3 + 1], path[this.list * 3 + 2]]);
+      if (this.list < path.length / 3) this.updateGeometry(path, style)
     }
   }
 
@@ -210,7 +211,7 @@ class Smoke extends Entity {
           {
             const tempRot = new Vector3();
             tempRot.copy(this.coord[i].rotation);
-            this.coord[i].lookAt(this.camera.position);
+            this.coord[i].lookAt(this.viewer.camera.position);
             this.coord[i].rotation.x = tempRot.x;
             this.coord[i].rotation.z = tempRot.z;
             break;
