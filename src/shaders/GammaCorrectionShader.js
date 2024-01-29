@@ -29,7 +29,9 @@ const GammaCorrectionShader = {
 
 			gl_FragColor = texture2D( tDiffuse, vUv );
 			
-			gl_FragColor.rgb = toneMapping(gl_FragColor.rgb);
+			#if defined( TONE_MAPPING )
+				gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );
+			#endif
 
 			gl_FragColor = linearToOutputTexel( gl_FragColor );
 

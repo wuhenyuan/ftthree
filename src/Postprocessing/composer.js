@@ -292,7 +292,7 @@ class Composer {
         bloomStrength,
         bloomThreshold
       });
-      // bloomPass.needsSwap = true;
+      // bloomPass.needsSwap = true;  // 不交换缓冲区 避免抖动
       bloomComposer.addPass(this.renderPass);
       this.composer.addPass(shaderPass);
       bloomComposer.addPass(bloomPass);
@@ -306,10 +306,10 @@ class Composer {
     }
   }
 
-   /**
-    * @description 开启全局泛光
-    * @param {boolean} enable -是否开启泛光
-    */
+  /**
+   * @description 开启全局泛光
+   * @param {boolean} enable -是否开启泛光
+   */
   enableGlobalUnrealBloomPass(enable) {
     if (enable && !this.globalUnrealBloomPass && this.composer) {
       const bloomPass = createUnrealBloomPass(this.sceneObj.canvas);
