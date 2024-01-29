@@ -109,7 +109,7 @@ class BaseWall extends Entity {
     });
     const shape = new Shape(list);
     const geometry = new ShapeGeometry(shape);
-    const texture1 = texture !== '' ? texture : gradient;
+    const texture1 = texture || gradient;
     new TextureLoader().load(texture1, l => {
       const topTexture = l;
       topTexture.wrapS = RepeatWrapping;
