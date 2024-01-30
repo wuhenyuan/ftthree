@@ -1,4 +1,5 @@
 import { Fog, Group, Object3D, Color, Material } from 'three';
+import { utilsAcesFilmicToneMapping } from '../Util/threeObject';
 
 // 全局高度雾参数控制
 const FogHeightProps = {
@@ -79,7 +80,12 @@ class FogController {
       this.scene.environment.fogColor
     ) {
       this.scene.fog.color.setRGB(...this.scene.environment.fogColor);
-      this.scene.fog.color.multiplyScalar(this.viewer.renderer.toneMappingExposure);
+      if (this.viewer.renderer.toneMapping === 1) {
+        this.scene.fog.color.multiplyScalar(this.viewer.renderer.toneMappingExposure);
+      } else if (this.viewer.renderer.toneMapping === 4) {
+        utilsAcesFilmicToneMapping(this.scene.fog.color, this.viewer.renderer.toneMappingExposure);
+      }
+      
     }
   }
 

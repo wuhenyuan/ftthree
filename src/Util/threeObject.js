@@ -9,7 +9,7 @@
  * @LastEditTime: 2023-03-03 15:44:07
  */
 
-import { MathUtils, DataUtils } from 'three';
+import { MathUtils, DataUtils, Matrix3, Vector3 } from 'three';
 import TStore from '../RecoverBIConfig/threeStore';
 
 // 角度转弧度
@@ -87,3 +87,54 @@ export function utilsReadRenderTargetPixels(renderer, rt, x, y, w, h) {
     DataUtils.fromHalfFloat(data[2])
   ];
 }
+
+/**
+ * 颜色ACES色调的转换
+ *
+ * @param {THREE.Color} color - 源颜色
+ * @param {number} exposure - 曝光系数
+ */
+export function utilsAcesFilmicToneMapping(color, exposure) {
+  const inputMat = new Matrix3().set(
+    0.59719,
+    0.35458,
+    0.04823,
+    0.076,
+    0.90834,
+    0.01566,
+    0.0284,
+    0.13383,
+    0.83777
+  );
+
+  const outputMat = new Matrix3().set(
+    1.60475,
+    -0.53108,
+    -0.07367,
+    -0.10208,
+    1.10813,
+    -0.00605,
+    -0.00327,
+    -0.07276,
+    1.07602
+  );
+
+  color.multiplyScalar(exposure / 0.6);
+  const v = new Vector3();
+  v.set(color.r, color.g, color.b);
+  v.applyMatrix3(inputMat);
+
+  const a = v.clone().multiply(v.clone().addScalar(0.0245786)).subScalar(0.000090537);
+  const b = v
+    .clone()
+    .multiply(v.clone().multiplyScalar(0.983729).addScalar(0.432951))
+    .addScalar(0.238081);
+
+  v.copy(a.divide(b));
+  v.applyMatrix3(outputMat);
+
+  v.clampScalar(0, 1);
+
+  color.setRGB(...v);
+  // return new Color().setRGB(...v);
+}  
