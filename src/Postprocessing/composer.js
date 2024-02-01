@@ -890,9 +890,9 @@ class Composer {
       this.ssrPass.maxDistance = ssrDistance;
       this.groundReflector.maxDistance = ssrDistance;
     }
+    this.enableSmaaPass(smaaEnabled);
     this.enableGammaCorrect(gammaEnabled);
     this.enableColorCorrect(colorCorrectEnabled);
-    this.enableSmaaPass(smaaEnabled);
     this.enableMsaa(msaaEnabled, samples);
     // // 增加重采样
     // if (enabled && this.composer && msaaEnabled) {
