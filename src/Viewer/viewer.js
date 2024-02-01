@@ -440,7 +440,10 @@ class Viewer {
     // if (this.fogExp.isOpen) {
     //   this.scene.fog.color.set(0x000000);
     // }
+    const oldBackground = this.scene.background;
+    this.scene.background = null;
     this.composer.bloomComposer.render();
+    this.scene.background = oldBackground;
     this.scene.traverse(restoreMaterial(this.materials));
     // if (this.fogExp.isOpen) {
     //   this.scene.fog.color.set(this.fogExp.color);
