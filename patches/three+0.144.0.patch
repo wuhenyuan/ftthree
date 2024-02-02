@@ -1016,8 +1016,34 @@ index 4067c60..38dbc31 100644
  	}
  
  }
+diff --git a/node_modules/three/examples/jsm/postprocessing/OutlinePass.js b/node_modules/three/examples/jsm/postprocessing/OutlinePass.js
+index 570ed3c..ae6a184 100644
+--- a/node_modules/three/examples/jsm/postprocessing/OutlinePass.js
++++ b/node_modules/three/examples/jsm/postprocessing/OutlinePass.js
+@@ -41,7 +41,9 @@ class OutlinePass extends Pass {
+ 		const resx = Math.round( this.resolution.x / this.downSampleRatio );
+ 		const resy = Math.round( this.resolution.y / this.downSampleRatio );
+ 
+-		this.renderTargetMaskBuffer = new WebGLRenderTarget( this.resolution.x, this.resolution.y );
++		this.renderTargetMaskBuffer = new WebGLRenderTarget( this.resolution.x, this.resolution.y, {
++			samples: 5
++		} );
+ 		this.renderTargetMaskBuffer.texture.name = 'OutlinePass.mask';
+ 		this.renderTargetMaskBuffer.texture.generateMipmaps = false;
+ 
+@@ -54,7 +56,9 @@ class OutlinePass extends Pass {
+ 		this.prepareMaskMaterial.side = DoubleSide;
+ 		this.prepareMaskMaterial.fragmentShader = replaceDepthToViewZ( this.prepareMaskMaterial.fragmentShader, this.renderCamera );
+ 
+-		this.renderTargetDepthBuffer = new WebGLRenderTarget( this.resolution.x, this.resolution.y );
++		this.renderTargetDepthBuffer = new WebGLRenderTarget( this.resolution.x, this.resolution.y, {
++			samples: 5
++		} );
+ 		this.renderTargetDepthBuffer.texture.name = 'OutlinePass.depth';
+ 		this.renderTargetDepthBuffer.texture.generateMipmaps = false;
+ 
 diff --git a/node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js b/node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js
-index 35bcc48..0e4b096 100644
+index 35bcc48..1eeead9 100644
 --- a/node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js
 +++ b/node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js
 @@ -6,7 +6,8 @@ import {
@@ -1046,7 +1072,7 @@ index 35bcc48..0e4b096 100644
 -			const renderTargetHorizonal = new WebGLRenderTarget( resx, resy );
 +			const renderTargetHorizonal = new WebGLRenderTarget( resx, resy, {
 +				type: HalfFloatType
-+			} );
++			});
  
  			renderTargetHorizonal.texture.name = 'UnrealBloomPass.h' + i;
  			renderTargetHorizonal.texture.generateMipmaps = false;
@@ -1056,7 +1082,7 @@ index 35bcc48..0e4b096 100644
 -			const renderTargetVertical = new WebGLRenderTarget( resx, resy );
 +			const renderTargetVertical = new WebGLRenderTarget( resx, resy, {
 +				type: HalfFloatType
-+			} );
++			});
  
  			renderTargetVertical.texture.name = 'UnrealBloomPass.v' + i;
  			renderTargetVertical.texture.generateMipmaps = false;
