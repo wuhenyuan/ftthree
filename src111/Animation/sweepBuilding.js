@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2023-03-10 15:22:32
  * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-01-18 19:51:04
+ * @LastEditTime: 2024-01-23 09:56:10
  * @FilePath: \ftthreev3\ftthree\src\Animation\explodeLight.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -135,7 +135,8 @@ class SweepBuilding {
       uniform vec2 resolution;
       uniform sampler2D tDiffuse;
       uniform sampler2D tDepth;
-      uniform float cameraNear;uniform float cameraFar;
+      uniform float cameraNear;
+      uniform float cameraFar;
       uniform vec3 scanCenter;
       uniform float maxRange;
       uniform float scanRange;
@@ -228,7 +229,7 @@ class SweepBuilding {
                         // float edgeCircleMask2 = 1.0 - clamp(round(cos(pixelDistance * 2.0 * PI / lineSb) + 1.5-lineWidth),0.0,1.0) + slobel;
                         vec3 scanT = texture2D(scanTexture,vUv).rgb;
                         vec3 dst_color = mix(diffuse.rgb,scanT,pow(percent, 2.0)*edgeCircleMask1);
-                        dst_color = mix(dst_color,scanColor,percent*edgeCircleMask1);
+                        // dst_color = mix(dst_color,scanColor,percent*edgeCircleMask1);
                         gl_FragColor = vec4(dst_color,diffuse.a);
                       }`
     });

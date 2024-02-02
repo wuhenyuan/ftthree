@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 18:00:11
- * @LastEditTime: 2021-09-13 15:56:26
- * @LastEditors: xjh
+ * @LastEditTime: 2024-02-02 17:01:02
+ * @LastEditors: wenrongz 2920356983@qq.com
  * @Description: In User Settings Edit
  * @FilePath: \smart_city_traffic\.eslintrc.js
  */
