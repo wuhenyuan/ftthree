@@ -30,6 +30,7 @@ import { getLogoPosition } from '../Util/dom';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../Postprocessing/unrealBloom';
 import RayHandle from '../Handle/rayHandle';
 
+
 /**
  * @description  初始化场景
  * @returns {Viewer} 返回场景viewer

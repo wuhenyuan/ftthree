@@ -10,6 +10,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
 // import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
+import { utilsFindParent } from '../Util/threeObject';
 
 /**
  * @description 创建辉光通道
@@ -88,14 +89,19 @@ function darkenNonBloomed(bloomLayer, materials) {
     const tObj = obj;
     if ((obj.isMesh || obj.isSprite || obj.isLine) && bloomLayer.test(obj.layers) === false) {
       tMaterials[obj.uuid] = obj.material;
+      const isTransformControls = utilsFindParent(obj, o => o.isTransformControls);
       if (tObj.material instanceof Array) {
         for (let i = 0; i < tObj.material.length; i++) {
           // const material = tObj.material[i];
-          // material.colorWrite = false;
-          tObj.material[i] = darkMaterial;  // 2024.1.23 解决设置辉光后导致穿透问题
+          if (isTransformControls) {
+            tObj.material[i].colorWrite = false;
+          } else {
+            tObj.material[i] = darkMaterial;  // 2024.1.23 解决设置辉光后导致穿透问题
+          }
         }
+      } else if(isTransformControls) {
+        tObj.material.colorWrite = false;
       } else {
-        // tObj.material.colorWrite = false;
         tObj.material = darkMaterial;  // 2024.1.23 解决设置辉光后导致穿透问题
       }
     }
@@ -113,7 +119,7 @@ function restoreMaterial(materials) {
     if (materials[obj.uuid]) {
       // 2024.1.23 解决设置辉光后导致穿透问题
       tObj.material = materials[obj.uuid];
-      // tObj.material.colorWrite = true;
+      tObj.material.colorWrite = true;
       // if (tObj.material instanceof Array) {
       //   for (let i = 0; i < tObj.material.length; i++) {
       //     const material1 = tObj.material[i];

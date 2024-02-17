@@ -52,7 +52,10 @@ class EnvironmentHDR {
     pmremGenerator.compileEquirectangularShader();
     // if (!path) return Promise.resolve({ envMap: null });
     if (this.equirectangularMapCache.has(path)) {
-      return Promise.resolve(this.equirectangularMapCache.get(path));
+      return new Promise(resolve => {
+        resolve({ envMap: this.equirectangularMapCache.get(path) });
+        callback(this.equirectangularMapCache.get(path));
+      });
     }
     // eslint-disable-next-line consistent-return
     return new Promise((resolve, reject) => {
