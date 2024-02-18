@@ -1,3 +1,4 @@
+
 /**
  * @description base useful function
  */
@@ -98,6 +99,28 @@ class BaseUtils {
       return parseFloat(value);
     }
     return defaultValue;
+  }
+
+  static getAttribute(object, key, separator) {
+    let obj = object;
+    let sep = separator;
+    if (separator === undefined) {
+      sep = '/';
+    }
+    if (!object || !key) {
+      return undefined;
+    } // Try to find attribute from object
+    const keys = key.split(sep);
+    if (keys.length) {
+      for (let i = 0, l = keys.length; i < l; i++) {
+        const value = object[keys[i]];
+        if (value === undefined) {
+          return undefined;
+        }
+        obj = value;
+      }
+    }
+    return obj;
   }
 
   /**

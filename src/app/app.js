@@ -1,36 +1,44 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2024-01-31 14:54:53
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-02-02 17:28:44
+ * @LastEditors: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
+ * @LastEditTime: 2024-02-18 11:55:52
  * @FilePath: \ftthree\src\app\app.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { Scene } from 'three';
+import {
+  Scene,
+  AmbientLight,
+  WebGLRenderer,
+  Color,
+  PCFSoftShadowMap,
+  ACESFilmicToneMapping
+} from 'three';
 import Camera from './camera';
 
 class App {
-  /**
-   * @param {object} param
-   * @param options
-   */
-  constructor(options) {
+  
+  constructor(dom, params) {
+    // this.private = new WeakMap(); // 私有化获取
+    this.sceneOpts = params;
     /**
      * @description 版本号
      * @type {REVISION}
      */
     this.REVISION = `1.0.0-alpha.0`;
 
-    const isDOM = options.dom instanceof HTMLElement;
+    const isDOM = dom instanceof HTMLElement;
     /**
-     * @description 场景canvas对象
-     * @type {HTMLCanvasElement}
+     * @description 场景domElement对象
+     * @type {HTMLdomElementElement}
      */
-    this.canvas = isDOM ? options.dom : document.getElementById(options.dom);
-
-    const items = new WeakMap(); // 类部分参数私有化
-    console.log(items);
+    this.domElement = isDOM ? dom: document.getElementById(this.sceneOpts.dom);
+    
+    this.initScene();
+    this.initCamera();
+    this.initLights();
+    this.initRenderer();
   }
 
   initEvents() {}
@@ -52,11 +60,42 @@ class App {
     this.scene = new Scene();
   }
 
-  initLights() {}
+  initLights() {
+    const ambientLight = new AmbientLight({
+      name: 'mainAmbientLight',
+      intensity: 1,
+      color: 0xffffff
+    }); // Create main light
+    this.scene.add(ambientLight);
+
+  }
 
   initModel() {}
 
   initFog() {}
+
+  initRenderer() {
+    this.renderer = new WebGLRenderer({
+      antialias: true, // three 默认抗锯齿为msaa
+      alpha: !!this.params.attribution
+      // logarithmicDepthBuffer: true, // 用来处理图层交叉闪烁问题
+      // preserveDrawingBuffer: true
+    });
+    this.renderer.setSize(this.domElement.clientWidth, this.domElement.clientHeight);
+    // this.renderer.physicallyCorrectLights = true;
+    this.renderer.setClearColor(new Color(this.params.background || '#000000'));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = false;
+    this.renderer.shadowMap.type = PCFSoftShadowMap;
+    // this.renderer.outputEncoding = sRGBEncoding;
+    this.renderer.toneMapping = ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1;
+    this.domElement.appendChild(this.renderer.domElement);
+  }
+
+  initController() {
+    
+  }
 
   /**
    * @description 创建物体
@@ -71,6 +110,7 @@ class App {
    */
   create(params) {
     console.log(params);
+    
   }
 }
 

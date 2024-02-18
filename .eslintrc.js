@@ -1,8 +1,8 @@
 /*
  * @Author: your name
  * @Date: 2021-04-22 18:00:11
- * @LastEditTime: 2024-02-02 17:01:02
- * @LastEditors: wenrongz 2920356983@qq.com
+ * @LastEditTime: 2024-02-18 14:39:14
+ * @LastEditors: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
  * @Description: In User Settings Edit
  * @FilePath: \smart_city_traffic\.eslintrc.js
  */
@@ -47,6 +47,8 @@ module.exports = {
     'jsdoc/valid-types': 1, // Recommended
     'no-plusplus': 0,
     'prettier/prettier': 0,
+    'no-underscore-dangle':1,  // 允许标识符以_开头
+    "no-unreachable": 1, // return，throw，continue，break
     'import/no-unresolved': [2, { ignore: ['^@/'] }],
     'class-methods-use-this': 'off',
     'array-callback-return': 0,

@@ -2,15 +2,15 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2023-09-11 16:18:14
- * @LastEditors: xjh
- * @LastEditTime: 2023-09-22 10:54:07
+ * @LastEditors: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
+ * @LastEditTime: 2024-02-18 11:59:39
  */
 /* eslint-disable no-underscore-dangle */
 import { Vector2, Vector3 } from 'three';
-import { Viewer } from '../src/Viewer';
-import { GlbLayer } from '../src/LoadService';
+import { Viewer } from '../src111/Viewer';
+import { GlbLayer } from '../src111/LoadService';
 // eslint-disable-next-line import/extensions, import/no-named-as-default, import/no-named-as-default-member
-import Sky from '../src/SkyCloud';
+import Sky from '../src111/SkyCloud';
 
 const container = document.querySelector('#app');
 const viewer = new Viewer(container, {

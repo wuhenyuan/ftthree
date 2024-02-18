@@ -1,7 +1,7 @@
 // import { Raycaster, Vector2 } from 'three';
-import { Viewer } from '../src/Viewer';
+import { Viewer } from '../src111/Viewer';
 // import lightsky from './assets/img/8.jpg';
-import DayNightConvert from '../src/WeatherChange/dayNightConvert';
+import DayNightConvert from '../src111/WeatherChange/dayNightConvert';
 
 const sceneConfig = {
   staticSourceUrl: `http://157.148.7.65/public/smart_factory`,
@@ -218,28 +218,6 @@ const sceneConfig = {
             // isOpen: true
           }
         },
-        // {
-        //   key: 'changqudi',
-        //   url: `/glb/mianpian.glb`,
-        //   depthTestState: true,
-        //   depthWrite: true,
-        //   isBloom: false,
-        //   bloomList: [], // 泛光模型列表
-        //   castShadow: false,
-        //   receiveShadow: false,
-        //   transparent: true,
-        //   position: [0, 0.1, 0],
-        //   opacity: 1.0,
-        //   scale: [1, 1, 1],
-        //   rotate: [0, 0, 0],
-        //   envmapUrl: [],
-        //   envMapIntensity: 1,
-        //   renderOrder: -2,
-        //   isChange: false, // 如果设置为false，则不进行材质修改的遍历
-        //   animation: {
-        //     // isOpen: true
-        //   }
-        // },
         {
           key: 'pengzhuang',
           url: `/glb/pengzhuang.glb`,

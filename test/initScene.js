@@ -2,12 +2,12 @@
  * @Description:
  * @Autor: xjh
  * @Date: 2022-06-13 17:53:25
- * @LastEditors: xjh
- * @LastEditTime: 2022-09-16 15:38:19
+ * @LastEditors: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
+ * @LastEditTime: 2024-02-18 11:53:14
  */
 import * as THREE from 'three';
 import { Vector3 } from 'three';
-import { Viewer } from '../src/Viewer';
+import { Viewer } from '../src111/Viewer';
 import logoPng from './assets/img/logo/frontop-01.png';
 
 const container = document.querySelector('#app');
