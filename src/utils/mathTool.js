@@ -16,10 +16,9 @@ class MathTool {
   }
 
   /**
-   * Convert angles to randians.
-   *
-   * @param {Array<number>} angles - The angles.
-   * @returns {Array<number>}
+   * @description 批量转换角度到弧度
+   * @param {Array<number>} angles - 角度数组
+   * @returns {Array<number>} - 弧度数组
    */
   static anglesToRadians(angles) {
     return angles.map(angle => {
@@ -28,8 +27,7 @@ class MathTool {
   }
 
   /**
-   * Convert randians to angles.
-   *
+   * @description 批量转换弧度到角度
    * @param {Array<number>} radians - The radians.
    * @returns {Array<number>}
    */
@@ -40,10 +38,9 @@ class MathTool {
   }
 
   /**
-   * Check whether is prime number.
-   *
-   * @param {number} value - The number.
-   * @returns {boolean}
+   * @description 检测是否为质数
+   * @param {number} value - 数字.
+   * @returns {boolean}  - 布尔值，是否为质数
    */
   static isPrime(value) {
     for (let i = 2, s = Math.sqrt(value); i <= s; i++) {
@@ -55,10 +52,9 @@ class MathTool {
   }
 
   /**
-   * Get the max aligned value.
-   *
-   * @param {number} value - The value.
-   * @param {number} alignedValue - The value what you want to align.
+   * @description 获取最大对齐值
+   * @param {number} value - 数值.
+   * @param {number} alignedValue - 你想要对齐的数值
    * @returns {number}
    */
   static ceilAlign(value, alignedValue) {
@@ -70,10 +66,9 @@ class MathTool {
   }
 
   /**
-   * Get the min aligned value.
-   *
-   * @param {number} value - The value.
-   * @param {number} alignedValue - The value what you want to arrange.
+   * @description 获取最小对齐值
+   * @param {number} value - 数值.
+   * @param {number} alignedValue - 对齐数值.
    * @returns {number}
    */
   static floorAlign(value, alignedValue) {
@@ -81,8 +76,7 @@ class MathTool {
   }
 
   /**
-   * Check whether it's power of 2.
-   *
+   * @description 检查是否2的n次幂
    * @param {number} value
    * @returns {boolean}
    */
@@ -91,9 +85,8 @@ class MathTool {
   }
 
   /**
-   * Get the max number for power of 2.
-   *
-   * @param {number} value
+   * @description 获得2的n次幂最大值
+   * @param {number} value - 数值
    * @returns {number}
    */
   static ceilPowerOfTwo(value) {
@@ -102,9 +95,8 @@ class MathTool {
   }
 
   /**
-   * Convert number to integer.
-   *
-   * @param {number} value - The number
+   * @description 将数字转换为整数
+   * @param {number} value - 数字
    * @returns {number}
    */
   static toInteger(value) {
@@ -120,9 +112,9 @@ class MathTool {
   }
 
   /**
-   * Get the fraction of number.
-   *
-   * @param {number} x - The number.
+   * 
+   * @description 获取数字的小数点后部分
+   * @param {number} x - 数字
    * @returns {number}
    */
   static fract(x) {
@@ -130,12 +122,11 @@ class MathTool {
   }
 
   /**
-   * Exchange the element of array.
-   *
-   * @param {Array} arr - The array.
-   * @param {number} index1 - The first element's index.
-   * @param {number} index2 - The second element's index.
-   * @returns {Array}
+   * @description 交换数组的元素
+   * @param {Array} arr - 数组
+   * @param {number} index1 - 第一个元素下标
+   * @param {number} index2 - 第二个元素下标
+   * @returns {Array} - 数组
    */
   static swapArray(arr, index1, index2) {
     const list = arr;
@@ -145,9 +136,8 @@ class MathTool {
   }
 
   /**
-   * Round up the number.
-   *
-   * @param {number} value - The value number.
+   * @description 将数字四舍五入
+   * @param {number} value - 数字.
    * @param {number} length - The length of fraction.
    * @returns {number}
    */
@@ -163,9 +153,8 @@ class MathTool {
   }
 
   /**
-   * Convert number to hex string format.
-   *
-   * @param {number} value - The number.
+   * @description 将数字转换为十六进制字符串格式
+   * @param {number} value - 数字.
    * @param {string} [pattern="00000000"] - The pattern, default is 32 bits mode.
    * @returns {string}
    */ static toHexNumberString(value, pattern) {
@@ -188,10 +177,9 @@ class MathTool {
   }
 
   /**
-   * Get the distance between vectors (squared).
-   *
-   * @param {Array<number>} v1 - The first vector.
-   * @param {Array<number>} v2 - The second vector.
+   * @description 获取向量之间的距离（平方）
+   * @param {Array<number>} v1 - 第一个坐标点
+   * @param {Array<number>} v2 - 第二个坐标点
    * @returns {number}
    */
   static getDistanceToSquared(v1, v2) {
@@ -209,22 +197,21 @@ class MathTool {
   }
 
   /**
-   * Get the distance between vectors.
-   *
-   * @param {Array<number>} v1 - The first vector.
-   * @param {Array<number>} v2 - The second vector.
+   * @description 获取两点之间的距离
+   * @param {Array<number>} v1 - 第一个坐标点.
+   * @param {Array<number>} v2 - 第二个坐标点
    * @returns {number}
-   */ static getDistance(v1, v2) {
+   */ 
+  static getDistance(v1, v2) {
     return Math.sqrt(MathUtils.getDistanceToSquared(v1, v2));
   }
 
   /**
-   * get duration by speed
-   *
-   * @param {Array<Array<number>>} path - The path.
-   * @param {number} speed - The speed. (m/s)
-   * @param {boolean} [closure=false] - True indicates it's closure lines. default is false.
-   * @returns {number}
+   * @description 按速度获取持续时间
+   * @param {Array<Array<number>>} path - 路径数组.
+   * @param {number} speed - 速度 (m/s)
+   * @param {boolean} [closure=false] - True表示它是闭合线。默认值为false。
+   * @returns {number}  - 持续时间
    * @example
    * let box = new ftthree.Box();
    * let path = [[0, 0, 0], [10, 0, 0]]
@@ -245,11 +232,10 @@ class MathTool {
   }
 
   /**
-   * Generate random vector in [min, max] range.
-   *
-   * @param {Array<number>} min - The min vector.
-   * @param {Array<number>} max - The max vector.
-   * @returns {Array<number>}
+   * @description 生成[min，max]范围内的随机矢量坐标
+   * @param {Array<number>} min - 最小坐标点.
+   * @param {Array<number>} max - 最大坐标点.
+   * @returns {Array<number>} - 随机矢量坐标
    */
   static randomVector(min, max) {
     if (min.length === 2) {
@@ -266,47 +252,63 @@ class MathTool {
   }
 
   /**
-   * Generate random vector [x, y] in [min, max] range.
-   *
+   * @description 生成[min，max]范围内的随机二维坐标点
    * @param {number} min - 最小值.
    * @param {number} max - 最大值.
-   * @returns {Array<number>}
+   * @returns {Array<number>} - 返回数组形式的二维坐标
    */
   static randomVector2Range(min, max) {
     return MathUtils.randomVector([min, min], [max, max]);
   }
 
   /**
-   * Generate random vector [x, y, z] in [min, max] range.
-   *
+   * 
+   *@description 生成[min，max]范围内的随机三维坐标点
    * @param {number} min - 最小值.
    * @param {number} max - 最大值.
-   * @returns {Array<number>}
+   * @returns {Array<number>}  - 返回数组形式的三维坐标
    */
   static randomVector3Range(min, max) {
     return MathUtils.randomVector([min, min, min], [max, max, max]);
   }
 
   /**
-   * Generate random color.
-   *
-   * @returns {number}
+   * @description 生成随机颜色
+   * @returns {number} - 返回16进制的颜色
    */
   static randomColor() {
     return MathUtils.randomInt(0, 0xffffff);
   }
 
   /**
-   * Get the direction vector.
-   *
-   * @param {Array<number>} v1 - The start vector.
-   * @param {Array<number>} v2 - The end vector.
+   * @description 获取定位
+   * @param {Array<number>} v1 - 开始坐标点.
+   * @param {Array<number>} v2 - 结束坐标点
    * @returns {Array<number>}
    */
   static getDirection(v1, v2) {
     const dir = MathUtils.subVector(v2, v1);
     return MathUtils.normalizeVector(dir);
   }
+
+/**
+ * @description 角度转弧度
+ * @param {number} deg - 角度
+ */
+static utilsDegToRad(deg) {
+  return MathUtils.degToRad(deg);
+}
+
+
+/**
+ * @description 弧度转角度
+ * @param {number}rad - 弧度
+ */
+static utilsRadToDeg(rad) {
+  return MathUtils.radToDeg(rad);
+}
+
+
 }
 
 export default MathTool;

@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2024-01-31 14:54:53
  * @LastEditors: janez 2920356983@qq.com
- * @LastEditTime: 2024-02-19 11:54:14
+ * @LastEditTime: 2024-02-19 15:13:50
  * @FilePath: \ftthree\src\app\app.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -57,7 +57,7 @@ class App {
 
       /**
        * @description 获取或者设置渲染窗口的尺寸
-       *  @type {Array}
+       *  @type {Array} - number
        */
       this.size = [this.domElement.clientWidth,this.domElement.clientHeight];
       
@@ -165,6 +165,10 @@ class App {
   }
 
   initScene() {
+    /**
+     * @description 场景
+     * @type {Scene}
+     */
     this.scene = new Scene();
   }
 
@@ -175,7 +179,7 @@ class App {
       color: 0xffffff
     }); // Create main light
     this.scene.add(ambientLight);
-
+   
 
   }
 
@@ -311,6 +315,7 @@ class App {
    */
   create(params) {
     console.log(params);
+     
     
   }
 }
