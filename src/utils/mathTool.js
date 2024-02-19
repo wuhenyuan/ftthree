@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
 
-class MathTool extends MathUtils {
+class MathTool {
   /**
    * @description 匹配数字是否一致
    * @param {number} v1 - The first number.
@@ -268,8 +268,8 @@ class MathTool extends MathUtils {
   /**
    * Generate random vector [x, y] in [min, max] range.
    *
-   * @param {number} min - The min value.
-   * @param {number} max - The max value.
+   * @param {number} min - 最小值.
+   * @param {number} max - 最大值.
    * @returns {Array<number>}
    */
   static randomVector2Range(min, max) {
@@ -279,8 +279,8 @@ class MathTool extends MathUtils {
   /**
    * Generate random vector [x, y, z] in [min, max] range.
    *
-   * @param {number} min - The min value.
-   * @param {number} max - The max value.
+   * @param {number} min - 最小值.
+   * @param {number} max - 最大值.
    * @returns {Array<number>}
    */
   static randomVector3Range(min, max) {

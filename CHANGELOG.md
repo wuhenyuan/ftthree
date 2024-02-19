@@ -1,4 +1,4 @@
-## 0.3.5 (2024-02-02)
+## 0.3.5 (2024-02-18)
 
 ### ✨ Features | 新功能
 
@@ -333,6 +333,7 @@
 - **components:** 优化路径不闭合且只有两个点情况下三角面计算 ([7dcacf2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7dcacf2))
 - **components:** 优化描边锯齿 ([514ea5c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/514ea5c))
 - **components:** 优化默认雾兼容色调映射修改 ([b4bffbc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4bffbc))
+- **components:** 优化选择性辉光在选择特定 mesh 曝光问题、优化天空盒切换只在第一次有效问题 ([74ba1c5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74ba1c5))
 - **components:** 暂时注释掉隐藏体积光 ([f795b67](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f795b67))
 - **components:** 增加雪花粒子 ([5172fac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5172fac))
 - **components:** 增加雨滴更新方法 ([3e1e0f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3e1e0f5))

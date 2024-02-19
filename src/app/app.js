@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2024-01-31 14:54:53
- * @LastEditors: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
- * @LastEditTime: 2024-02-18 11:55:52
+ * @LastEditors: janez 2920356983@qq.com
+ * @LastEditTime: 2024-02-19 10:51:46
  * @FilePath: \ftthree\src\app\app.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -13,9 +13,17 @@ import {
   WebGLRenderer,
   Color,
   PCFSoftShadowMap,
-  ACESFilmicToneMapping
+  ACESFilmicToneMapping,
+  TextureLoader,
+  PerspectiveCamera,
+  RepeatWrapping
 } from 'three';
+import TWEEN from '@tweenjs/tween.js';
 import Camera from './camera';
+import AnimationManager from '../../src111/Viewer/animationManager';
+import logoPng from '../assets/logo/frontop-02.png';
+import { getLogoPosition } from '../utils/dom';
+
 
 class App {
   
@@ -34,12 +42,103 @@ class App {
      * @type {HTMLdomElementElement}
      */
     this.domElement = isDOM ? dom: document.getElementById(this.sceneOpts.dom);
+
+     // 禁止场景右键菜单弹出
+     this.domElement.addEventListener('contextmenu', event => {
+      event.preventDefault();
+    });
+
+    /**
+     * @description 动画控制器
+     * @type {animationManager}
+     */
+      this.animationManager = new AnimationManager();
+
+      /**
+       * @description 获取或者设置渲染窗口的尺寸
+       *  @type {Array}
+       */
+      this.size = [this.domElement.clientWidth,this.domElement.clientHeight];
+      
+      
+      
+      this.initScene();
+      this.initCamera();
+      this.initLights();
+      this.initRenderer();
+
+      const logoViews = [
+        {
+          position: 'bottom-left',
+          width: 1.0,
+          height: 1.0
+        },
+        {
+          position: 'bottom-left',
+          width: 0.288 * 0.3,
+          height: 0.128 * 0.3,
+          background: new Color(0.7, 0.5, 0.5),
+          eye: [0, 0, 120],
+          up: [0, 1, 0]
+        }
+      ];
+
+      const sceneRender = () => {
+        this.renderer.render(this.scene, this.camera);
+        // this.css3dRenderer.render(this.scene, this.camera);
+        this.animationManager.excute();
+        TWEEN.update();
+      };
+
+
+      this.render = () => {
+        if (this.sceneOpts.attribution !== true) {
+          sceneRender();
+        } else {
+          logoViews.map((view, index) => {
+            const [width, height, left, bottom] = getLogoPosition(view);
+            this.renderer.setViewport(left, bottom, width, height);
+            this.renderer.setScissor(left, bottom, width, height);
+            this.renderer.setScissorTest(true);
+            if (index === 0) {
+              sceneRender();
+            } else {
+              this.renderer.render(this.logoScene, this.logoCamera);
+            }
+          });
+        }
+      };
+
+
+
+
+      const animate = () => {
+        this.render();
+        this.animationId = window.requestAnimationFrame(animate);
+      };
+      animate();
+
     
-    this.initScene();
-    this.initCamera();
-    this.initLights();
-    this.initRenderer();
+   
   }
+
+ 
+
+  initLogo() {
+    this.logoScene = new Scene();
+    const logoTexture = new TextureLoader().load(logoPng);
+    logoTexture.wrapS = RepeatWrapping;
+    logoTexture.wrapT = RepeatWrapping;
+    logoTexture.anisotropy = 64;
+    logoTexture.repeat.set(1, 1);
+    logoTexture.needsUpdate = true;
+    this.logoScene.background = logoTexture;
+    this.logoCamera = new PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 10000);
+    this.logoCamera.position.fromArray([0, 0, 120]);
+    this.logoCamera.up.fromArray([0, 1, 0]);
+  }
+
+
 
   initEvents() {}
 
@@ -49,10 +148,12 @@ class App {
     const defaultOpts = {
       viewDistanceMin: 0.1,
       viewDistanceMax: 13000,
-      fov: 45
+      fov: 45,
+      size:this.size
     };
     const opts = Object.assign(defaultOpts, options);
-    this.camera = new Camera(opts);
+    const camera = new Camera(opts);
+    this.camera = camera.node;
     this.scene.add(this.camera);
   }
 
@@ -68,22 +169,27 @@ class App {
     }); // Create main light
     this.scene.add(ambientLight);
 
+
   }
 
-  initModel() {}
+  initModel() {
 
-  initFog() {}
+  }
+
+  initFog() {
+    
+  }
 
   initRenderer() {
     this.renderer = new WebGLRenderer({
       antialias: true, // three 默认抗锯齿为msaa
-      alpha: !!this.params.attribution
+      alpha: !!this.sceneOpts.attribution
       // logarithmicDepthBuffer: true, // 用来处理图层交叉闪烁问题
       // preserveDrawingBuffer: true
     });
     this.renderer.setSize(this.domElement.clientWidth, this.domElement.clientHeight);
     // this.renderer.physicallyCorrectLights = true;
-    this.renderer.setClearColor(new Color(this.params.background || '#000000'));
+    this.renderer.setClearColor(new Color(this.sceneOpts.environment.clearColor || '#000000'));
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = false;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
@@ -95,7 +201,40 @@ class App {
 
   initController() {
     
+    
   }
+
+  destroy() {
+    try {
+      if (this.scene.children.length > 0) {
+        for (let i = 0; i < this.scene.children.length; i++) {
+          const mesh = this.scene.children[i];
+          this.disposeMesh(mesh);
+          mesh.clear();
+          this.scene.remove(mesh);
+        }
+      }
+      window.removeEventListener('resize', this.resize);
+      this.scene.clear();
+      this.camera = null;
+      this.canvas = null;
+      this.css3dRenderer = null;
+      this.renderer.dispose();
+      this.renderer.forceContextLoss();
+      const gl = this.renderer.domElement.getContext('webgl');
+      // eslint-disable-next-line no-unused-expressions
+      gl && gl.getExtension('WEBGL_lose_context').loseContext();
+      // console.log(this.renderer.info);
+      this.renderer.domElement = null;
+      this.renderer.content = null;
+      this.renderer = null;
+      cancelAnimationFrame(this.animationId);
+      Cache.clear();
+    } catch (e) {
+      // console.log(e);
+    }
+  }
+    
 
   /**
    * @description 创建物体

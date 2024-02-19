@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2024-01-31 16:12:22
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-02-01 11:16:10
+ * @LastEditors: janez 2920356983@qq.com
+ * @LastEditTime: 2024-02-18 18:14:30
  * @FilePath: \ftthree\src\app\camera.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -20,9 +20,8 @@ class Camera extends Object3D {
    * @param {object} param.fov - 视场角
    * @param {object} param.viewDistanceMin - 最小可视距离
    * @param {object} param.viewDistanceMax - 最大可视距离
-   * @param {fthree.App} app - fte库入口，提供加载场景，事件绑定，相机控制等功能
    */
-  constructor(param, app) {
+  constructor(param) {
     const defaultParams = param !== undefined ? param : {};
     super(defaultParams);
     this.items = new WeakMap(); // 把部分参数进行私有化操作
@@ -31,8 +30,7 @@ class Camera extends Object3D {
     this.fov = BaseUtils.parseValue(param.fov, 45);
     this.near = BaseUtils.parseValue(param.viewDistanceMin, 0, 1);
     this.far = BaseUtils.parseValue(param.viewDistanceMax, 13000);
-    const { size } = app;
-    this.resize(size[0], size[1]);
+    this.resize(param.size[0], param.size[1]);
     this.viewModeInfo = {
       type: null,
       target: null,
@@ -41,14 +39,14 @@ class Camera extends Object3D {
     }; // 视图切换
     this.node = null; // 相机作为节点
     if (this.projectType === PerspectiveCamera) {
-      this.node = new PerspectiveCamera(this.fov, 1 * (size[0], size[1]), this.near, this.far);
+      this.node = new PerspectiveCamera(this.fov, 1 * (param.size[0], param.size[1]), this.near, this.far);
     } else {
       // 正视投影相机，目前很少用上（没用上）
       this.node = new OrthographicCamera(
-        size[0] / -2,
-        size[0] / 2,
-        size[1] / 2,
-        size[1] / -2,
+        param.size[0] / -2,
+        param.size[0] / 2,
+        param.size[1] / 2,
+        param.size[1] / -2,
         this.near,
         this.far
       );
@@ -90,6 +88,10 @@ class Camera extends Object3D {
     node.setFov(this.fov);
     node.setNear(this.near);
     node.setFar(this.far);
+  }
+
+  resize() {
+    
   }
 }
 
