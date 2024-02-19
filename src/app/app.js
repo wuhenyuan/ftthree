@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2024-01-31 14:54:53
  * @LastEditors: janez 2920356983@qq.com
- * @LastEditTime: 2024-02-19 10:51:46
+ * @LastEditTime: 2024-02-19 11:54:14
  * @FilePath: \ftthree\src\app\app.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -16,11 +16,14 @@ import {
   ACESFilmicToneMapping,
   TextureLoader,
   PerspectiveCamera,
-  RepeatWrapping
+  RepeatWrapping,
+  Group,
+  Object3D,
+  Sprite
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import Camera from './camera';
-import AnimationManager from '../../src111/Viewer/animationManager';
+import AnimationManager from '../animation/animationManager';
 import logoPng from '../assets/logo/frontop-02.png';
 import { getLogoPosition } from '../utils/dom';
 
@@ -44,9 +47,7 @@ class App {
     this.domElement = isDOM ? dom: document.getElementById(this.sceneOpts.dom);
 
      // 禁止场景右键菜单弹出
-     this.domElement.addEventListener('contextmenu', event => {
-      event.preventDefault();
-    });
+     this.domElement.addEventListener('contextmenu', this.onContextMenuEvent);
 
     /**
      * @description 动画控制器
@@ -83,6 +84,8 @@ class App {
         }
       ];
 
+
+      // when render
       const sceneRender = () => {
         this.renderer.render(this.scene, this.camera);
         // this.css3dRenderer.render(this.scene, this.camera);
@@ -117,7 +120,11 @@ class App {
         this.animationId = window.requestAnimationFrame(animate);
       };
       animate();
-
+      
+      // when resize
+      window.addEventListener('resize', () => {
+        this.resize();
+      });
     
    
   }
@@ -204,6 +211,61 @@ class App {
     
   }
 
+  resize() {
+    const width = this.size[0];
+    const height = this.height[1];
+    this.renderer.setSize(width,height);
+    // css3drender
+
+  }
+
+
+  // 右键菜单弹出，阻止冒泡
+  onContextMenuEvent(e) {
+    e.preventDefault();
+    return false;
+  }
+
+
+
+  disposeMesh(mesh) {
+    if (mesh.isMesh || mesh instanceof Sprite) {
+      if (mesh.geometry) mesh.geometry.dispose();
+      if (mesh.material) {
+        // eslint-disable-next-line no-restricted-syntax
+        for (const key in mesh.material) {
+          if (key !== 'envMap' && mesh.material[key] && mesh.material[key].isTexture) {
+            mesh.material[key].dispose();
+          }
+        }
+        mesh.material.dispose();
+      }
+    } else if (mesh instanceof Group || mesh instanceof Object3D) {
+      mesh.children.forEach(item => {
+        this.disposeMesh(item);
+      });
+    }
+    if (mesh.mixer) {
+      const currentMesh = mesh;
+      currentMesh.mixer.stopAllAction();
+      currentMesh.mixer.uncacheRoot(currentMesh.mixer.getRoot());
+      currentMesh.mixer = null;
+      currentMesh.clock.stop();
+    }
+  }
+
+
+  // 解绑所有注册事件
+  disposeEvents() {
+    if (this.domElement) {
+      this.domElement.removeEventListener(
+        "contextmenu",
+        this.onContextMenuEvent
+      );
+    }
+    window.removeEventListener('resize', this.resize);
+  }
+
   destroy() {
     try {
       if (this.scene.children.length > 0) {
@@ -214,7 +276,7 @@ class App {
           this.scene.remove(mesh);
         }
       }
-      window.removeEventListener('resize', this.resize);
+      this.disposeEvents();
       this.scene.clear();
       this.camera = null;
       this.canvas = null;
