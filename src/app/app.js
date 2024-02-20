@@ -36,7 +36,7 @@ class App {
   /**
    * @description FTE APP库入口，提供加载场景、搜索、事件绑定、摄像机控制等功能
    * @param {HTMLdomElementElement} dom - canvas元素
-   * @param {Object} params - 场景参数
+   * @param {object} params - 场景参数
    */
   
   constructor(dom, params) {
@@ -170,6 +170,9 @@ class App {
     this.scene.add(this.activeCamera);
   }
 
+/**
+ * 当前渲染相机
+ */
   get activeCamera() {
     return this.renderCamera.activeCamera;
   }

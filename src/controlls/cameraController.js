@@ -13,7 +13,7 @@ class CameraController extends BaseController {
     super(app);
     this.orbit = new OrbitControls(this.camera, this.app.domElement);
 
-    this.enableRangeRestraint = false; // 是否约束范围
+    this.enableRange = false; // 是否约束范围
 
     this.orbit.addEventListener('change', this.rangeRestraint.bind(this));
 
@@ -63,7 +63,7 @@ class CameraController extends BaseController {
   get camera() {
     return this.app.activeCamera;
   }
-  
+
   get object() {
     return this.app.activeCamera;
   }
@@ -175,6 +175,20 @@ class CameraController extends BaseController {
   }
 
   /**
+   * @description 设置自动旋转速度
+   */
+  set autoRotateSpeed(value) {
+    this.orbit.autoRotateSpeed = value;
+  }
+
+  /**
+   * 获取自动旋转速度
+   */
+  get autoRotateSpeed() {
+    return this.orbit.autoRotateSpeed;
+  }
+
+  /**
    * @description 设置相机阻尼开关状态
    * @param {boolean} value - 阻尼开关
    */
@@ -235,11 +249,34 @@ class CameraController extends BaseController {
   }
 
   /**
-   * @description 设置水平旋转的角度的下限
+   * @description 水平旋转角限制开关状态
+   * @param {boolean} 是否开启水平旋转角限制
+   */
+  set enableAzimuthAngle(value) {
+    this._enableAzimuthAngle = !!value;
+    if (!this._enableAzimuthAngle) {
+      this.orbit.minAzimuthAngle = -Infinity;
+    } else {
+      this.orbit.minAzimuthAngle = this._minAzimuthAngle;
+    }
+  }
+
+  /**
+   * @description 获取水平旋转角限制开关状态
+   */
+  get enableAzimuthAngle() {
+    return this._enableAzimuthAngle;
+  }
+
+  /**
+   * @description 设置水平旋转的角度的下限， 需开启水平旋转角限制开关
    * @param {number} value - 水平角（单位角度）
    */
   set minAzimuthAngle(value) {
-    this.orbit.minAzimuthAngle = MathTool.angleToRadian(value);
+    if (this.enableAzimuthAngle) {
+      this.orbit.minAzimuthAngle = MathTool.angleToRadian(value);
+      this._minAzimuthAngle = this.orbit.minAzimuthAngle;
+    }
   }
 
   /**
@@ -254,7 +291,9 @@ class CameraController extends BaseController {
    * @param {number} value - 水平角（单位角度）
    */
   set maxAzimuthAngle(value) {
-    this.orbit.maxAzimuthAngle = MathTool.angleToRadian(value);
+    if (this.enableAzimuthAngle) {
+      this.orbit.maxAzimuthAngle = MathTool.angleToRadian(value);
+    }
   }
 
   /**
@@ -268,26 +307,21 @@ class CameraController extends BaseController {
    * @description 相机范围约束开关
    * @param {boolean} value - 是否约束范围
    */
-  set enableRangeRestraint(value) {
-    this._enableRangeRestraint = value;
+  set enableRange(value) {
+    this._enableRange = value;
   }
 
   /**
    * @description 获取相机范围约束开关状态
    */
-  get enableRangeRestraint() {
-    return this._enableRangeRestraint;
+  get enableRange() {
+    return this._enableRange;
   }
 
   rangeRestraint(event) {
-    if (!this.enableRangeRestraint) return;
-    this.box3.set(new Vector3().fromArray(this.rangeMin), new Vector3().fromArray(this.rangeMax));
-    this.box3.min.x += this.rangeCenter[0];
-    this.box3.min.y += this.rangeCenter[1];
-    this.box3.min.z += this.rangeCenter[2];
-    this.box3.max.x += this.rangeCenter[0];
-    this.box3.max.y += this.rangeCenter[1];
-    this.box3.max.z += this.rangeCenter[2];
+    if (!this.enableRange) return;
+
+    this.generateRangeBox3();
 
     // 相机移动范围限制
     const originDir = event.target.object.position.clone().sub(event.target.target).normalize();
@@ -301,11 +335,22 @@ class CameraController extends BaseController {
     }
   }
 
-   /**
-    * @description 设置相机范围约束基准点
-    */
+  generateRangeBox3() {
+    this.box3.set(new Vector3().fromArray(this.rangeMin), new Vector3().fromArray(this.rangeMax));
+    this.box3.min.x += this.rangeCenter[0];
+    this.box3.min.y += this.rangeCenter[1];
+    this.box3.min.z += this.rangeCenter[2];
+    this.box3.max.x += this.rangeCenter[0];
+    this.box3.max.y += this.rangeCenter[1];
+    this.box3.max.z += this.rangeCenter[2];
+  }
+
+  /**
+   * @description 设置相机范围约束基准点
+   */
   set rangeCenter(value) {
     this._rangeCenter = this.generateRangeValue(value, 0);
+    this.updateRange();
   }
 
   /**
@@ -321,21 +366,23 @@ class CameraController extends BaseController {
    */
   set rangeMin(value) {
     this._rangeMin = this.generateRangeValue(value, -Infinity);
+    this.updateRange();
   }
 
-   /**
-    * @description 获取相机范围约束的包围盒最小点
-    */
+  /**
+   * @description 获取相机范围约束的包围盒最小点
+   */
   get rangeMin() {
     return this._rangeMin;
   }
 
-   /**
-    * @description 设置相机范围约束的包围盒最大点
-    * @param {Array|number} value - 包围盒最大点，默认值正无穷
-    */
+  /**
+   * @description 设置相机范围约束的包围盒最大点
+   * @param {Array|number} value - 包围盒最大点，默认值正无穷
+   */
   set rangeMax(value) {
     this._rangeMax = this.generateRangeValue(value, Infinity);
+    this.updateRange();
   }
 
   /**
@@ -357,6 +404,25 @@ class CameraController extends BaseController {
     return r;
   }
 
+  updateRange() {
+    if (!this.rangeCenter || !this.rangeMin || !this.rangeMax || !this.enableRange) return;
+    this.generateRangeBox3();
+    const delta = this.orbit.object.position.clone().sub(this.orbit.target);
+    const distance = MathUtils.clamp(delta.length(), this.minDistance, this.maxDistance);
+
+    const dir = delta.clone().normalize();
+    const target = new Vector3().fromArray(this.rangeCenter);
+    const position = target.clone().add(dir.multiplyScalar(distance));
+
+    if (!this.box3.containsPoint(this.orbit.target)) {
+      this.flyTo({
+        position: position.toArray(),
+        target: target.toArray(),
+        duration: 1
+      });
+    }
+  }
+
   /**
    * @description 相机飞行到某位置或物体
    * @param {object} params - 参数列表
@@ -366,34 +432,48 @@ class CameraController extends BaseController {
    * @param {number} params.delayTime - 延迟启动时间
    */
   flyTo(params) {
+    if (this.flyToTween) {
+      this.flyToTween.stop();
+      if (this.flyToTween._onCompleteCallback) {
+        this.flyToTween._onCompleteCallback();
+      } else {
+        this.flyToTween = null;
+      }
+    }
     const { enableRotate, enableZoom, enablePan, target } = this.orbit;
     const { position } = this.orbit.object;
     this.orbit.enableRotate = false;
     this.orbit.enableZoom = false;
     this.orbit.enablePan = false;
     if (!params.object) {
-      createTween({
-        position: position.toArray(),
-        target: target.toArray()
-      }, {
-        position: params.position,
-        target: params.target
-      }, params.duration * 1000, params.delayTime || 0)
-      .onUpdate((ev) => {
-        // console.log(ev.position)
-        this.orbit.object.position.set(...ev.position);
-        this.orbit.target.set(...ev.target);
-        this.orbit.object.updateMatrixWorld(true);
-        // this.update(true);
-        // console.log(this.orbit.object.position);
-      })
-      .onComplete(() => {
-        this.orbit.enableRotate = enableRotate;
-        this.orbit.enableZoom = enableZoom;
-        this.orbit.enablePan = enablePan;
-        console.log("fly end");
-      }).
-      start();
+      this.flyToTween = createTween(
+        {
+          position: position.toArray(),
+          target: target.toArray()
+        },
+        {
+          position: params.position,
+          target: params.target
+        },
+        params.duration * 1000,
+        params.delayTime || 0
+      )
+        .onUpdate(ev => {
+          // console.log(ev.position)
+          this.orbit.object.position.set(...ev.position);
+          this.orbit.target.set(...ev.target);
+          // this.orbit.object.updateMatrixWorld(true);
+          this.update(true);
+          // console.log(this.orbit.object.position);
+        })
+        .onComplete(() => {
+          this.orbit.enableRotate = enableRotate;
+          this.orbit.enableZoom = enableZoom;
+          this.orbit.enablePan = enablePan;
+          this.flyToTween = null;
+          console.log('fly end');
+        })
+        .start();
       // .start();
     }
   }
