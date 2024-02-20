@@ -13,7 +13,9 @@
  */
 const ProjectionType = {
   /** Orthographic */ Orthographic: 'Orthographic',
-  /** Perspective */ Perspective: 'Perspective'
+  /** Perspective */ Perspective: 'Perspective',
+  /** Orthographic */ '2D': '2D',
+  /** Perspective */ '3D': '3D'
 };
 
 /**

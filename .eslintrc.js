@@ -47,8 +47,9 @@ module.exports = {
     'jsdoc/valid-types': 1, // Recommended
     'no-plusplus': 0,
     'prettier/prettier': 0,
-    'no-underscore-dangle':1,  // 允许标识符以_开头
+    'no-underscore-dangle': 0,  // 允许标识符以_开头
     "no-unreachable": 1, // return，throw，continue，break
+    'no-continue': 0,  // 禁止使用continue
     'import/no-unresolved': [2, { ignore: ['^@/'] }],
     'class-methods-use-this': 'off',
     'array-callback-return': 0,

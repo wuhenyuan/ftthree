@@ -1,0 +1,12 @@
+/**
+ * 常量
+ */
+import { Vector3 } from "three";
+
+export const EPS = 0.000001; // 误差阀值
+
+export const DirectX = new Vector3(1, 0, 0);
+
+export const DirectY = new Vector3(0, 1, 0);
+
+export const DirectZ = new Vector3(0, 0, 1);

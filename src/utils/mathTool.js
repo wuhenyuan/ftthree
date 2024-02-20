@@ -16,6 +16,26 @@ class MathTool {
   }
 
   /**
+   * 角度转弧度
+   *
+   * @param {number} angle - 角度
+   * @returns {number}
+   */
+  static angleToRadian(angle) {
+    return MathUtils.degToRad(angle);
+  }
+
+  /**
+   * 弧度转角度
+   *
+   * @param {number} radian - 弧度
+   * @returns {number}
+   */
+  static radianToAngle(radian) {
+    return MathUtils.radToDeg(radian);
+  }
+
+  /**
    * @description 批量转换角度到弧度
    * @param {Array<number>} angles - 角度数组
    * @returns {Array<number>} - 弧度数组
