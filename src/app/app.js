@@ -22,7 +22,9 @@ import {
   Sprite
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
+import CameraController from '../controlls/cameraController';
 import Camera from './camera';
+// eslint-disable-next-line import/no-unresolved
 import AnimationManager from '../animation/animationManager';
 import logoPng from '../assets/logo/frontop-02.png';
 import { getLogoPosition } from '../utils/dom';
@@ -87,8 +89,9 @@ class App {
 
       // when render
       const sceneRender = () => {
-        this.renderer.render(this.scene, this.camera);
+        this.renderer.render(this.scene, this.activeCamera);
         // this.css3dRenderer.render(this.scene, this.camera);
+        this.camera.update();
         this.animationManager.excute();
         TWEEN.update();
       };
@@ -151,17 +154,17 @@ class App {
 
   initPicker() {}
 
-  initCamera(options) {
-    const defaultOpts = {
-      viewDistanceMin: 0.1,
-      viewDistanceMax: 13000,
-      fov: 45,
-      size:this.size
-    };
-    const opts = Object.assign(defaultOpts, options);
-    const camera = new Camera(opts);
-    this.camera = camera.node;
-    this.scene.add(this.camera);
+  /**
+   * 初始化相机
+   */
+  initCamera() {
+    this.renderCamera = new Camera(45, this.size[0], this.size[1], 0.1, 10000);
+    this.camera = new CameraController(this);
+    this.scene.add(this.activeCamera);
+  }
+
+  get activeCamera() {
+    return this.renderCamera.activeCamera;
   }
 
   initScene() {
