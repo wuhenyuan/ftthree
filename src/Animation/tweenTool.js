@@ -15,7 +15,7 @@ import TWEEN from '@tweenjs/tween.js';
  * @param {object} from - 初始化
  * @param {object} to - 目标
  * @param {number} duration- - 动画持续时间（以毫秒为单位）
- * @param duration
+ * @param   duration
  * @param {number} delayTime -  延迟时间（以毫秒为单位）
  * @param {string} lerpType -   缓动类型
  * @returns
