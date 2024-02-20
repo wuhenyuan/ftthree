@@ -6,7 +6,7 @@ import FTBox3 from '../object/FTBox3';
 import { createTween } from '../Animation/tweenTool';
 
 /**
- * base camera controller
+ * @description 基础相机控制器
  */
 class CameraController extends BaseController {
   constructor(app) {

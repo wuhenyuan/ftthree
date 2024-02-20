@@ -11,7 +11,8 @@ import {
   DirectionalLight,
   DirectionalLightHelper,
   // sRGBEncoding,
-  CameraHelper
+  CameraHelper,
+  HemisphereLightHelper
 } from 'three';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
 import { utilsDegToRad } from '../Util/threeObject';
@@ -85,8 +86,10 @@ class LightsController {
    * @param {string} skyColor - 天空颜色
    * @param {string} groundColor - 地板颜色
    * @param {number} intensity - 强度
+   * @param {boolean} isHelper - 是否开启灯光辅助
+   * @param {number}distance - 灯光辅助距离
    */
-  addHemisphereLight(skyColor, groundColor, intensity) {
+  addHemisphereLight({ skyColor, groundColor, intensity, isHelper = false, distance = 5 }) {
     const hemiLight = new HemisphereLight(
       skyColor || 0xffffff,
       groundColor || 0x888888,
@@ -94,6 +97,10 @@ class LightsController {
     );
     hemiLight.name = 'hemiLight';
     this.lightGroup.add(hemiLight);
+    if (isHelper) {
+      const hemisphereHelper = new HemisphereLightHelper(hemiLight, distance);
+      this.lightGroup.add(hemisphereHelper);
+    }
   }
 
   /**

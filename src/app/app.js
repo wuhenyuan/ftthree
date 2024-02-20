@@ -2,7 +2,7 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2024-01-31 14:54:53
  * @LastEditors: janez 2920356983@qq.com
- * @LastEditTime: 2024-02-19 15:13:50
+ * @LastEditTime: 2024-02-20 15:31:40
  * @FilePath: \ftthree\src\app\app.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -28,9 +28,16 @@ import Camera from './camera';
 import AnimationManager from '../animation/animationManager';
 import logoPng from '../assets/logo/frontop-02.png';
 import { getLogoPosition } from '../utils/dom';
+// import LightManager from '../manager/lightManager';
 
 
 class App {
+
+  /**
+   * @description FTE APP库入口，提供加载场景、搜索、事件绑定、摄像机控制等功能
+   * @param {HTMLdomElementElement} dom - canvas元素
+   * @param {Object} params - 场景参数
+   */
   
   constructor(dom, params) {
     // this.private = new WeakMap(); // 私有化获取
@@ -182,7 +189,8 @@ class App {
       color: 0xffffff
     }); // Create main light
     this.scene.add(ambientLight);
-   
+    // 重新初始化 lightManager
+    // this.lightManager = new LightManager(); 
 
   }
 
@@ -203,7 +211,7 @@ class App {
     });
     this.renderer.setSize(this.domElement.clientWidth, this.domElement.clientHeight);
     // this.renderer.physicallyCorrectLights = true;
-    this.renderer.setClearColor(new Color(this.sceneOpts.environment.clearColor || '#000000'));
+    this.renderer.setClearColor(this.sceneOpts.environment.clearColor || '#000000');
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = false;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
@@ -318,6 +326,7 @@ class App {
    */
   create(params) {
     console.log(params);
+
      
     
   }

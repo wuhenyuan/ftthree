@@ -138,6 +138,7 @@
 * **components:** 新增示例 ([509f10a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/509f10a))
 * **components:** 新增视频材质 ([3ff3266](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3ff3266))
 * **components:** 新增首页介绍 ([98b225b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/98b225b))
+* **components:** 新增数学工具以及object工具 ([4729cef](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4729cef))
 * **components:** 新增数字人套件 ([459bf39](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/459bf39))
 * **components:** 新增体积光 ([105c52e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/105c52e))
 * **components:** 新增体积云 ([0d3da27](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0d3da27))

@@ -10,8 +10,8 @@ import {
     PointLightHelper,
     DirectionalLight,
     DirectionalLightHelper,
-    // sRGBEncoding,
-    CameraHelper
+    CameraHelper,
+    HemisphereLightHelper
   } from 'three';
   import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
   import mathTool from '../utils/mathTool';
@@ -32,13 +32,11 @@ import {
     /**
      * @description 光源调节
      * @param {object} opts - 光源调节参数
-     * @param {ftthree.Scene} opts.viewer - 场景
-     * @param {Array} opts.data - 灯光数组
      */
     constructor(opts) {
       this.options = { ...opts };
-      this.viewer = this.options.viewer;
-      this.scene = this.options.viewer.scene;
+      this.app = this.options.app;
+      this.scene = this.options.app.scene;
       this.lightGroup = new Group();
       this.lightGroup.name = 'lightGroup';
       this.lensflare = this.addLensFlare(1);
@@ -51,7 +49,7 @@ import {
       this.sunlightDpi = [];
       this.pointLight = [];
   
-      // this.vlRender = new VolumeLightRenderer(this.viewer.renderer, this.viewer.camera); // 体积点光源的renderer
+      // this.vlRender = new VolumeLightRenderer(this.app.renderer, this.app.camera); // 体积点光源的renderer
       // this.addEventListener('beforeRender', this.vlRender.render.bind(this.vlRender));
       // window.addEventListener('resize', () => {
       //   this.resize();
@@ -59,10 +57,10 @@ import {
       this.initLights();
     }
   
-    resize() {
-      if (this.VLRenderer)
-        this.VLRenderer.resize(this.viewer.canvas.clientWidth, this.viewer.canvas.clientHeight);
-    }
+    // resize() {
+    //   if (this.VLRenderer)
+    //     this.VLRenderer.resize(this.app.canvas.clientWidth, this.app.canvas.clientHeight);
+    // }
   
     addLensFlare(size = 1) {
       const loader = new TextureLoader();
@@ -86,7 +84,7 @@ import {
      * @param {string} groundColor - 地板颜色
      * @param {number} intensity - 强度
      */
-    addHemisphereLight(skyColor, groundColor, intensity) {
+    addHemisphereLight({skyColor, groundColor, intensity, isHelper=false,distance=5}) {
       const hemiLight = new HemisphereLight(
         skyColor || 0xffffff,
         groundColor || 0x888888,
@@ -94,6 +92,12 @@ import {
       );
       hemiLight.name = 'hemiLight';
       this.lightGroup.add(hemiLight);
+      let helper = null;
+    if (isHelper) {
+      helper= new HemisphereLightHelper(hemiLight,distance);
+      helper.name = 'spotLightHelper';
+      this.lightGroup.add(helper);
+    }
     }
   
     /**
@@ -279,8 +283,8 @@ import {
      */
     setPointLightFllowCamera(light, enabled) {
       const anName = 'pointLight';
-      this.viewer.animationManager.unload(anName.concat('Update_', '11'));
-      this.viewer.animationManager.regist(anName.concat('Update_', '11'), this.update.bind(this));
+      this.app.animationManager.unload(anName.concat('Update_', '11'));
+      this.app.animationManager.regist(anName.concat('Update_', '11'), this.update.bind(this));
       if (enabled) {
         const i = this.pointLight.indexOf(light);
         if (i === -1) this.pointLight.push(light);
@@ -293,8 +297,8 @@ import {
     update() {
       for (let i = 0; i < this.pointLight.length; i++) {
         const pointLight = this.pointLight[i];
-        pointLight.position.copy(this.viewer.camera.position);
-        // pointLight.scale.copy(this.viewercamera.scale);
+        pointLight.position.copy(this.app.camera.position);
+        // pointLight.scale.copy(this.appcamera.scale);
       }
     }
   
@@ -486,7 +490,7 @@ import {
       this.pointLight = [];
       const name = 'pointLight';
       if (this.vlRender) this.vlRender.dispose();
-      this.viewer.animationManager.unload(''.concat(name, 'Update_').concat('11'));
+      this.app.animationManager.unload(''.concat(name, 'Update_').concat('11'));
     }
 
 }

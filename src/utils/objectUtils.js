@@ -2,7 +2,7 @@
  * @Author: janez 2920356983@qq.com
  * @Date: 2024-02-19 15:54:55
  * @LastEditors: janez 2920356983@qq.com
- * @LastEditTime: 2024-02-19 17:41:06
+ * @LastEditTime: 2024-02-19 18:20:56
  * @FilePath: \ftthree\src\utils\objectUtils.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -71,8 +71,8 @@ class ObjectUtils {
   /**
    * 读取帧缓存像素
    *
-   * @param {THREE.WebGLRenderer} renderer - 渲染器
-   * @param {THREE.RenderTarget} rt - 帧缓存
+   * @param {WebGLRenderer} renderer - 渲染器
+   * @param {RenderTarget} rt - 帧缓存
    * @param {Numbert} x - 开始x坐标
    * @param {Numbert} y - 开始y坐标
    * @param {number} w - 读取宽度

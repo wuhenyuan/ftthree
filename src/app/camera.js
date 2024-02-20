@@ -1,8 +1,8 @@
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2024-01-31 16:12:22
- * @LastEditors: wenrongz 2920356983@qq.com
- * @LastEditTime: 2024-02-01 11:16:10
+ * @LastEditors: janez 2920356983@qq.com
+ * @LastEditTime: 2024-02-20 10:48:06
  * @FilePath: \ftthree\src\app\camera.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -16,8 +16,7 @@ class Camera {
    * @description 相机基类
    * @param {number} fov - 视野角度
    * @param {number} width - 视野宽度
-   * @param {number} width - 视野高度
-   * @param height
+   * @param {number}height - 高度 
    * @param {number} near - 近裁剪面
    * @param {number} far - 远裁剪面
    */
@@ -53,7 +52,7 @@ class Camera {
 
   /**
    * @description 设置当前活动相机
-   * @param {string|THREE.Camera} value - Orthographic/2D => 正交相机 Perspective/3D 透视投影相机
+   * @param {string|fthree.Camera} value - Orthographic/2D => 正交相机 Perspective/3D 透视投影相机
    */
   set activeCamera(value) {
     if (typeof value === 'string') {
