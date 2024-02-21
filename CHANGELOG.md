@@ -1,4 +1,4 @@
-## 0.3.5 (2024-02-19)
+## 0.3.5 (2024-02-20)
 
 
 ### ✨ Features | 新功能
@@ -74,6 +74,7 @@
 * **components:** 将后处理抗锯齿效果暂时效果为fxaa ([a04b823](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a04b823))
 * **components:** 接入rayhandle ([6e14e68](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e14e68))
 * **components:** 扩散地面新增蜂窝特效 ([bd6977e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd6977e))
+* **components:** 删除src111文件夹。调整src文件夹大小写命名 ([1214532](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1214532))
 * **components:** 设置所有架构 ([c715170](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c715170))
 * **components:** 添加全局动画管理器 ([bd9c698](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd9c698))
 * **components:** 通过场景配置传入bloom对象 ([7ac1819](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ac1819))
@@ -151,6 +152,8 @@
 * **components:** 新增雾控制器，优化142版本的three更新雾化状态后材质未更新的bug ([5b6882c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5b6882c))
 * **components:** 新增下雨或者下雪天气 ([e8c2fa7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8c2fa7))
 * **components:** 新增相机参数配置调整 ([62176ee](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/62176ee))
+* **components:** 新增相机范围约束功能 ([5bbe5ae](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5bbe5ae))
+* **components:** 新增相机基类 ([8ffdf57](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8ffdf57))
 * **components:** 新增相机控制区 ([c3fec43](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3fec43))
 * **components:** 新增行走模式 ([830ae1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/830ae1b))
 * **components:** 新增选中效果 ([b0fc0cd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0fc0cd))
@@ -330,6 +333,7 @@
 * **components:** 修改天空盒类 ([f7eaa63](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7eaa63))
 * **components:** 修改天空盒切换 ([87e566e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/87e566e))
 * **components:** 修改小人行走的问题 ([ecc4dd1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ecc4dd1))
+* **components:** 修改app相机初始化 ([cd079b8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cd079b8))
 * **components:** 修改ocean类为海洋材质 ([9c14ee8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c14ee8))
 * **components:** 修改three版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))
 * **components:** 优化泛光抖动问题和背景贴图色彩空间问题 ([2262139](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2262139))

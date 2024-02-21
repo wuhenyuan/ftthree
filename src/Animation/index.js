@@ -1,4 +1,4 @@
-import AnimationManager from "./animationManager";
-import createTween from './tweenTool';
+import AnimationManager from "./AnimationManager";
+import createTween from './TweenTool';
 
 export {AnimationManager,createTween}

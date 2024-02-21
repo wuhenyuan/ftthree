@@ -1,9 +1,9 @@
 import { Vector3, MathUtils } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
-import BaseController from './baseController';
-import { MathTool, BaseUtils } from '../utils';
-import FTBox3 from '../object/FTBox3';
-import { createTween } from '../Animation/tweenTool';
+import BaseController from './BaseController';
+import { MathTool, BaseUtils } from '../Utils';
+import FTBox3 from '../Object/FTBox3';
+import { createTween } from '../Animation/TweenTool';
 
 /**
  * @description 基础相机控制器

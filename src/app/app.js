@@ -2,14 +2,13 @@
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2024-01-31 14:54:53
  * @LastEditors: janez 2920356983@qq.com
- * @LastEditTime: 2024-02-20 15:31:40
+ * @LastEditTime: 2024-02-20 18:16:53
  * @FilePath: \ftthree\src\app\app.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
 import {
   Scene,
-  AmbientLight,
   WebGLRenderer,
   Color,
   PCFSoftShadowMap,
@@ -22,13 +21,13 @@ import {
   Sprite
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
-import CameraController from '../controlls/cameraController';
-import Camera from './camera';
+import CameraController from '../Controlls/CameraController';
+import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
-import AnimationManager from '../animation/animationManager';
+import AnimationManager from '../Animation/AnimationManager';
 import logoPng from '../assets/logo/frontop-02.png';
-import { getLogoPosition } from '../utils/dom';
-// import LightManager from '../manager/lightManager';
+import { getLogoPosition } from '../Utils/dom';
+import LightManager from '../Manager/LightManager';
 
 
 class App {
@@ -36,7 +35,7 @@ class App {
   /**
    * @description FTE APP库入口，提供加载场景、搜索、事件绑定、摄像机控制等功能
    * @param {HTMLdomElementElement} dom - canvas元素
-   * @param {object} params - 场景参数
+   * @param {Object} params - 场景参数
    */
   
   constructor(dom, params) {
@@ -170,9 +169,6 @@ class App {
     this.scene.add(this.activeCamera);
   }
 
-/**
- * 当前渲染相机
- */
   get activeCamera() {
     return this.renderCamera.activeCamera;
   }
@@ -186,15 +182,9 @@ class App {
   }
 
   initLights() {
-    const ambientLight = new AmbientLight({
-      name: 'mainAmbientLight',
-      intensity: 1,
-      color: 0xffffff
-    }); // Create main light
-    this.scene.add(ambientLight);
     // 重新初始化 lightManager
-    // this.lightManager = new LightManager(); 
-
+    this.lightManager = new LightManager(this); 
+    this.lightManager.initLights(this.sceneOpts.environment.lights);
   }
 
   initModel() {

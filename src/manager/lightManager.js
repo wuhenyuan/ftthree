@@ -1,8 +1,6 @@
 import {
     Group,
     TextureLoader,
-    HemisphereLight,
-    AmbientLight,
     SpotLight,
     SpotLightHelper,
     Object3D,
@@ -11,12 +9,16 @@ import {
     DirectionalLight,
     DirectionalLightHelper,
     CameraHelper,
-    HemisphereLightHelper
   } from 'three';
   import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
-  import mathTool from '../utils/mathTool';
+  import AmbientLightNode from '../Object/Light/AmbientLightNode';
+  import HemisphereLightNode from '../Object/Light/HemisphereLightNode';
+  import {castShadow,shadowCastingLightsFirst } from '../Object/Light/LightUtils';
+  import LightHash from '../Object/Light/LightHash';
+  import mathTool from '../Utils/MathTool';
   import lensflare0 from '../assets/lensflare/lensflare0.png';
   import lensflare3 from '../assets/lensflare/lensflare3.png';
+
   // import { VolumeLight, VolumeLightRenderer } from '../light/index';
   
   /**
@@ -30,17 +32,46 @@ import {
    */
   class LightManager {
     /**
-     * @description 光源调节
-     * @param {object} opts - 光源调节参数
+     * @description 光源调节管理
      */
-    constructor(opts) {
-      this.options = { ...opts };
-      this.app = this.options.app;
-      this.scene = this.options.app.scene;
-      this.lightGroup = new Group();
-      this.lightGroup.name = 'lightGroup';
+    constructor(app) {
+      this.app = app;
+      this.scene = app.scene;
+      this.group = new Group();
+      this.group.name = 'lightLayer';
       this.lensflare = this.addLensFlare(1);
-      this.scene.add(this.lightGroup);
+      this.scene.add(this.group);
+      this.version = 0;
+
+      this.lights = []; // Data caches
+      this.ambient = new Float32Array([0, 0, 0]);
+      this.hemisphere = [];
+      this.directional = [];
+      this.directionalShadow = [];
+      this.directionalShadowMap = [];
+      this.directionalShadowDepthMap = [];
+      this.directionalShadowMatrix = new Float32Array(0);
+      this.point = [];
+      this.pointShadow = [];
+      this.pointShadowMap = [];
+      this.pointShadowMatrix = new Float32Array(0);
+      this.spot = [];
+      this.spotShadow = [];
+      this.spotShadowMap = [];
+      this.spotShadowDepthMap = [];
+      this.spotShadowMatrix = new Float32Array(0); // Status
+      this.useAmbient = false;
+      this.hemisNum = 0;
+      this.directsNum = 0;
+      this.pointsNum = 0;
+      this.spotsNum = 0;
+      this.directShadowNum = 0;
+      this.pointShadowNum = 0;
+      this.spotShadowNum = 0;
+      this.totalNum = 0;
+      this.shadowsNum = 0; // Hash
+      this.hash = new LightHash();
+      
       // 太阳光
       this.sunLight = [];
       this.sunHelper = [];
@@ -49,18 +80,67 @@ import {
       this.sunlightDpi = [];
       this.pointLight = [];
   
-      // this.vlRender = new VolumeLightRenderer(this.app.renderer, this.app.camera); // 体积点光源的renderer
-      // this.addEventListener('beforeRender', this.vlRender.render.bind(this.vlRender));
-      // window.addEventListener('resize', () => {
-      //   this.resize();
-      // });
-      this.initLights();
+     
     }
-  
-    // resize() {
-    //   if (this.VLRenderer)
-    //     this.VLRenderer.resize(this.app.canvas.clientWidth, this.app.canvas.clientHeight);
-    // }
+
+    begin() {
+      this.totalNum = 0;
+      this.shadowsNum = 0;
+    }
+
+    push(light) {
+      this.lights[this.totalNum++] = light;
+      if (castShadow(light)) {
+        this.shadowsNum++;
+      }
+    }
+
+    end(sceneData) {
+      this.lights.length = this.totalNum;
+      this.lights.sort(shadowCastingLightsFirst);
+      this._setupCache(sceneData);
+      this.hash.update(this);
+      this.version++;
+    }
+
+    
+    /**
+     * @description 初始化灯光参数
+     * @param {*} lights 
+     */
+    initLights(lights) {
+      for (let i =0;i<lights.length;i++) {
+        const light = lights[i];
+        switch (light.type) {
+          case 'ambientLight':
+            this.addAmbientLight(light);
+            break;
+          case 'hemiLight' || 'hemisphereLight':
+            this.addHemisphereLight(light);
+            break;
+          case 'spotLight':
+            this.addSpotLight(light);
+            break;
+          case 'pointLight':
+            this.addPointLight(light);
+            break;
+          case 'sunLight':
+          case 'directionalLight':
+            this.addSunLight(light);
+            break;
+          case 'lensFlare':
+            this.lensflare = this.addLensFlare(light.size);
+            this.lensFlareSW(light);
+            break;
+          case 'volumeLight':
+            // this.addVolumeLight(light);
+            break;
+          default:
+            break;
+        }
+      }
+    }
+
   
     addLensFlare(size = 1) {
       const loader = new TextureLoader();
@@ -80,48 +160,45 @@ import {
   
     /**
      * @description 半球光  天空颜色和地板颜色之间的渐变光，照亮整个场景
+     * @param {boolean} show - 是否显示
      * @param {string} skyColor - 天空颜色
      * @param {string} groundColor - 地板颜色
      * @param {number} intensity - 强度
+     * @param {string} name - 强度
      */
-    addHemisphereLight({skyColor, groundColor, intensity, isHelper=false,distance=5}) {
-      const hemiLight = new HemisphereLight(
+    addHemisphereLight({skyColor, groundColor, intensity, isHelper=false, name= 'mainLight',show =true}) {
+      const hemiLight = new HemisphereLightNode(
         skyColor || 0xffffff,
         groundColor || 0x888888,
         intensity || 0.2
       );
-      hemiLight.name = 'hemiLight';
-      this.lightGroup.add(hemiLight);
-      let helper = null;
-    if (isHelper) {
-      helper= new HemisphereLightHelper(hemiLight,distance);
-      helper.name = 'spotLightHelper';
-      this.lightGroup.add(helper);
-    }
+      hemiLight.isHelper =isHelper;
+      hemiLight.visible = show;
+      if(name)hemiLight.name = name;
+      // hemiLight.name = 'hemiLight';
+      this.group.add(hemiLight);
     }
   
     /**
      * @description 环境光	均匀照亮整个场景
      * @param {object} options -  环境光参数
-     * @param {boolean} options.visible - 是否开启
+     * @param {boolean} options.show - 是否开启
      * @param {number} options.intensity - 强度
      * @param {number} options.color - 环境光颜色
      * @param {string} options.tabsName - BI环境光名称
      */
-    addAmientLight({ visible, intensity, color, tabsName }) {
-      const ambientLight = new AmbientLight(color); // soft white light
-      ambientLight.name = 'ambientLight';
+    addAmbientLight({ show, intensity, color,name }) {
+      const ambientLight = new AmbientLightNode(color); // soft white light
       ambientLight.intensity = intensity;
-      if (visible !== undefined) ambientLight.visible = visible;
-      if (tabsName) ambientLight.name = tabsName;
-      this.lightGroup.add(ambientLight);
+      if (show !== undefined) ambientLight.visible = show;
+      if (name) ambientLight.name = name;
+      this.group.add(ambientLight);
     }
   
     /**
      * @description 添加聚光灯  手电筒，锥形从亮到暗
      * @param {object} opts - 聚光灯
      * @param {string} opts.name - 灯名称
-     * @param {string} opts.tabsName - BI灯名称
      * @param {string} opts.color - 颜色
      * @param {number} opts.intensity - 强度
      * @param {Array} opts.position - 位置
@@ -139,7 +216,6 @@ import {
      */
     addSpotLight({
       name,
-      tabsName,
       color,
       intensity,
       position,
@@ -153,17 +229,19 @@ import {
       mapSize,
       radius,
       decay = 1,
-      focus = 1
+      focus = 1,
+      show
     }) {
       let spotLightHelper = null;
       const spotLight = new SpotLight(color, intensity);
-      spotLight.name = name || tabsName;
+      spotLight.name = name;
       spotLight.position.set(...position);
       spotLight.angle = mathTool.utilsDegToRad(angle) || 0.68; // 光锥末端的宽度，以弧度为单位
       spotLight.penumbra = 0.62; // 光锥形状边缘的锐度，1 最锐利
       spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
       spotLight.distance = distance; // 光线从亮到暗的范围
       spotLight.castShadow = isCastShadow;
+      spotLight.visible = show;
       if (isCastShadow) {
         // eslint-disable-next-line no-param-reassign
         mapSize = this.getLightShadowMapSize(mapSize);
@@ -183,13 +261,13 @@ import {
       if (isHelper) {
         spotLightHelper = new SpotLightHelper(spotLight);
         spotLightHelper.name = 'spotLightHelper';
-        this.lightGroup.add(spotLightHelper);
+        this.group.add(spotLightHelper);
       }
       if (target) {
         // const { x: x1, y: y1, z: z1 } = target;
         const targetObject = new Object3D();
         targetObject.position.set(...target);
-        this.lightGroup.add(targetObject);
+        this.group.add(targetObject);
         spotLight.target = targetObject;
         if (spotLightHelper) {
           setTimeout(() => {
@@ -197,7 +275,7 @@ import {
           }, 1000);
         }
       }
-      this.lightGroup.add(spotLight);
+      this.group.add(spotLight);
     }
   
     /**
@@ -223,7 +301,6 @@ import {
      * @description 添加点光源 无限小灯笼，从其位置向各个方向照明
      * @param {object} opts - 点光源参数
      * @param {string} opts.name - 灯名称
-     * @param {string} opts.tabsName - BI灯名称
      * @param {string} opts.color - 颜色
      * @param {number} opts.intensity - 强度
      * @param {Array} opts.position - 位置
@@ -238,7 +315,6 @@ import {
      */
     addPointLight({
       name,
-      tabsName,
       intensity,
       distance,
       color,
@@ -252,7 +328,7 @@ import {
       isFllowCamera = false
     }) {
       const pointLight = new PointLight(color, intensity, distance);
-      pointLight.name = name || tabsName;
+      pointLight.name = name;
       pointLight.position.set(...position);
       pointLight.castShadow = isCastShadow;
       if (isCastShadow) {
@@ -269,9 +345,9 @@ import {
       }
       if (isHelper) {
         const pointLightHelper = new PointLightHelper(pointLight, distance);
-        this.lightGroup.add(pointLightHelper);
+        this.group.add(pointLightHelper);
       }
-      this.lightGroup.add(pointLight);
+      this.group.add(pointLight);
       // 设置点光源跟随相机
       this.setPointLightFllowCamera(pointLight, isFllowCamera);
     }
@@ -358,19 +434,19 @@ import {
       this.sunLight[this.sunList].shadow.camera.bottom = -d;
       this.sunLight[this.sunList].shadow.radius = radius;
       this.sunLight[this.sunList].shadow.focus = focus;
-      this.lightGroup.add(this.sunLight[this.sunList]);
+      this.group.add(this.sunLight[this.sunList]);
       if (isHelper) {
         this.sunHelper[this.sunList] = new DirectionalLightHelper(this.sunLight[this.sunList], 10);
-        this.lightGroup.add(this.sunHelper[this.sunList]);
+        this.group.add(this.sunHelper[this.sunList]);
         this.shadowHelper[this.sunList] = new CameraHelper(this.sunLight[this.sunList].shadow.camera);
-        this.lightGroup.add(this.shadowHelper[this.sunList]);
+        this.group.add(this.shadowHelper[this.sunList]);
       }
   
       if (target) {
         // const { x: x1, y: y1, z: z1 } = target;
         const targetObject = new Object3D();
         targetObject.position.set(...target);
-        this.lightGroup.add(targetObject);
+        this.group.add(targetObject);
         this.sunLight[this.sunList].target = targetObject;
       }
       this.sunlightDpi[this.sunList] = 0;
@@ -388,7 +464,7 @@ import {
       this.isLensflare = isLensflare;
       this.lensDistance = lensDistance;
       if (isLensflare) {
-        this.lightGroup.add(this.lensflare);
+        this.group.add(this.lensflare);
         if (this.sunLight[0] === undefined) {
           this.lensflare.position.x = 0 * lensDistance;
           this.lensflare.position.y = 4000 * lensDistance;
@@ -424,7 +500,7 @@ import {
     //  */
     // addVolumeLight({ color, intensity, distance, position = [0, 0, 0], rotation = [0, 0, 0] }) {
     //   const volumeLight = new VolumeLight(color, intensity, distance, 2);
-    //   this.lightGroup.add(volumeLight);
+    //   this.group.add(volumeLight);
     //   volumeLight.position.set(...position);
     //   volumeLight.rotation.set(...rotation);
   
@@ -440,38 +516,7 @@ import {
     //   }
     // }
   
-    initLights() {
-      this.options.data.map(light => {
-        switch (light.type) {
-          case 'ambientLight':
-            this.addAmientLight(light);
-            break;
-          case 'hemiLight':
-            this.addHemisphereLight(light);
-            break;
-          case 'spotLight':
-            this.addSpotLight(light);
-            break;
-          case 'pointLight':
-            this.addPointLight(light);
-            break;
-          case 'sunLight':
-          case 'directionalLight':
-            this.addSunLight(light);
-            break;
-          case 'lensFlare':
-            this.lensflare = this.addLensFlare(light.size);
-            this.lensFlareSW(light);
-            break;
-          case 'volumeLight':
-            // this.addVolumeLight(light);
-            break;
-          default:
-            break;
-        }
-        return light;
-      });
-    }
+   
   
     reload(lightsConfig) {
       this.options.data = lightsConfig;
@@ -479,7 +524,7 @@ import {
     }
   
     clear() {
-      this.lightGroup.clear();
+      this.group.clear();
       this.sunLight = [];
       this.sunHelper = [];
       this.shadowHelper = [];
