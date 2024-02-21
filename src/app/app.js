@@ -21,12 +21,15 @@ import {
   Sprite
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
+// eslint-disable-next-line import/no-unresolved
 import CameraController from '../Controlls/CameraController';
+// eslint-disable-next-line import/no-unresolved
 import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
 import AnimationManager from '../Animation/AnimationManager';
 import logoPng from '../assets/logo/frontop-02.png';
 import { getLogoPosition } from '../Utils/dom';
+// eslint-disable-next-line import/no-unresolved
 import LightManager from '../Manager/LightManager';
 
 
@@ -35,7 +38,7 @@ class App {
   /**
    * @description FTE APP库入口，提供加载场景、搜索、事件绑定、摄像机控制等功能
    * @param {HTMLdomElementElement} dom - canvas元素
-   * @param {Object} params - 场景参数
+   * @param {object} params - 场景参数
    */
   
   constructor(dom, params) {
