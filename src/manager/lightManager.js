@@ -2,6 +2,7 @@ import {
   Group,
   TextureLoader,
   Object3D,
+  SphereGeometry
 } from 'three';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
 import AmbientLightNode from '../Object/Light/AmbientLightNode';
@@ -40,7 +41,12 @@ class LightManager {
     scene.add(this.group);
     this.version = 0;
 
+    /**
+     * @description 灯光数组
+     */
     this.lights = []; // Data caches
+
+
     this.ambient = new Float32Array([0, 0, 0]);
     this.hemisphere = [];
     this.directional = [];
@@ -195,6 +201,7 @@ class LightManager {
     if (show !== undefined) ambientLight.show = show;
     if (name) ambientLight.name = name;
     this.group.add(ambientLight);
+    this.lights.push(ambientLight);
   }
 
   /**
@@ -269,6 +276,7 @@ class LightManager {
       spotLight.target = targetObject;
     }
     this.group.add(spotLight);
+    this.lights.push(spotLight);
   }
 
   /**
@@ -341,6 +349,7 @@ class LightManager {
     }
     pointLight.isHelper = isHelper;
     this.group.add(pointLight);
+    this.lights.push(pointLight);
     // 设置点光源跟随相机
     this.setPointLightFllowCamera(pointLight, isFllowCamera);
   }
@@ -429,12 +438,7 @@ class LightManager {
     this.sunLight[this.sunList].shadow.focus = focus;
     this.sunLight[this.sunList].show = show;
     this.group.add(this.sunLight[this.sunList]);
-    // if (isHelper) {
-    //   this.sunHelper[this.sunList] = new DirectionalLightHelper(this.sunLight[this.sunList], 10);
-    //   this.group.add(this.sunHelper[this.sunList]);
-    //   this.shadowHelper[this.sunList] = new CameraHelper(this.sunLight[this.sunList].shadow.camera);
-    //   this.group.add(this.shadowHelper[this.sunList]);
-    // }
+    this.lights.push(this.sunLight[this.sunList]);
     this.sunLight[this.sunList].isHelper = isHelper;
     if (target) {
       // const { x: x1, y: y1, z: z1 } = target;
@@ -459,6 +463,7 @@ class LightManager {
     this.lensDistance = lensDistance;
     if (isLensflare) {
       this.group.add(this.lensflare);
+      this.lights.push(this.lensDistance);
       if (this.sunLight[0] === undefined) {
         this.lensflare.position.x = 0 * lensDistance;
         this.lensflare.position.y = 4000 * lensDistance;
@@ -483,32 +488,92 @@ class LightManager {
     }
   }
 
-  // /**
-  //  * @description 体积点光源
-  //  * @param {object} opts -参数
-  //  * @param {string} opts.color - 颜色
-  //  * @param {number} opts.intensity -  强度
-  //  * @param {number} opts.distance -  距离
-  //  * @param {Array} opts.position - 坐标
-  //  * @param {Array} opts.rotation - 旋转
-  //  */
-  // addVolumeLight({ color, intensity, distance, position = [0, 0, 0], rotation = [0, 0, 0] }) {
-  //   const volumeLight = new VolumeLight(color, intensity, distance, 2);
-  //   this.group.add(volumeLight);
-  //   volumeLight.position.set(...position);
-  //   volumeLight.rotation.set(...rotation);
 
-  //   if (volumeLight.isObject3D) {
-  //     volumeLight.traverse(el => {
-  //       if (el.isMesh) {
-  //         this.utils_forMaterial(el.material, mtl => {
-  //           this.vlRender.registerMaterial(mtl);
-  //         });
-  //       }
-  //     });
-  //     this.vlRender.registerLight(volumeLight);
-  //   }
-  // }
+  /**
+   * @description 批量更新灯光
+   * @param {Array} lights - 灯光数组
+   */
+  updateLights(lights) {
+    for(let i = 0; i<lights.length;i++) {
+      const lightOpts = lights[i];
+      const light = this.scene.getObjectById(lightOpts.index);
+      if(light) {
+        if(lightOpts.show ===  undefined) {
+          lightOpts.show = true;
+        } 
+        if(lightOpts.focus === undefined) {
+          lightOpts.focus = 1.0;
+        }
+        if(lightOpts.show) {
+          let position;
+          // let target;
+          switch (light.type) {
+            case 'DirectionalLight':
+            case 'PointLight':
+            case 'SpotLight':
+              this.setLightShadowMapSize(light, lightOpts);
+              light.shadow.bias = lightOpts.bias; // 阴影偏移
+              light.shadow.radius = lightOpts.radius;
+              light.castShadow = !!lightOpts.isCastShadow;
+              if (light.target) light.target.position.set(...lightOpts.target);
+              if (light.isDirectionalLight) {
+                this.updateLightPosition(light, lightOpts);
+                position = this.getLightPositionAndDisitance(light.BIData).pos.toArray();
+              // eslint-disable-next-line no-unused-vars
+              } else position = lightOpts.position;
+              // 更新点光源辅助线尺寸
+              if (light.isPointLight && light.helpers && light.helpers.length) {
+                const lastGeometry = light.helpers[0].geometry;
+                light.helpers[0].geometry = new SphereGeometry(lightOpts.distance, 4, 2);
+                lastGeometry.dispose();
+              }
+             
+              // 点光源设置跟随相机
+              if (light.type === 'PointLight') {
+                this.lights.setPointLightFllowCamera(light, lightOpts.isFllowCamera);
+                if(lightOpts.isFllowCamera)this.deselectObject();  // 移除选中状态
+              }
+              break;
+            case 'HemisphereLight':
+              if (lightOpts.skyColor) light.color.set(lightOpts.skyColor);
+              break;
+              default:
+                break;
+              
+          }
+
+          // if(light.show) {
+             
+
+          // }
+        }
+      }
+    }
+
+  }
+
+
+  /**
+   * @param opts
+   * @description 更新灯光辅助线
+   */
+  updateLightHelpers(opts) {
+    const light = this.scene.getObjectById(opts.index);
+    if(light.helpers)  {
+      if (light.target) light.target.updateMatrixWorld(true);
+      if (light.isDirectionalLight && !light.castShadow) {
+        light.updateMatrixWorld(true);
+        light.shadow.updateMatrices(light);
+      }
+      light.helpers.forEach((el2) => {
+        // eslint-disable-next-line no-unused-expressions
+        el2.visible && el2.update && el2.update();
+      });
+    }
+
+  }
+
+
 
   reload(lightsConfig) {
     this.options.data = lightsConfig;
@@ -516,7 +581,11 @@ class LightManager {
   }
 
   clear() {
+    this.group.traverse((child)=>{
+      child.dispose();
+    });
     this.group.clear();
+    this.lights = [];
     this.sunLight = [];
     this.sunHelper = [];
     this.shadowHelper = [];
