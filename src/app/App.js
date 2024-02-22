@@ -11,7 +11,7 @@ import {
   Scene,
   WebGLRenderer,
   Color,
-  PCFSoftShadowMap,
+  // PCFSoftShadowMap,
   ACESFilmicToneMapping,
   TextureLoader,
   PerspectiveCamera,
@@ -32,6 +32,8 @@ import { getLogoPosition } from '../utils/dom';
 // eslint-disable-next-line import/no-unresolved
 import LightManager from '../manager/LightManager';
 import FogManager from '../manager/FogManager';
+import ShadowManager from '../manager/ShadowManager';
+import { ToneMappingType } from '../enum';
 
 class App {
   /**
@@ -71,11 +73,19 @@ class App {
      */
     this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
 
+
+    /**
+     * @description 场景对象树
+     * @type {Map}
+     */
+    this.objectTree = new Map();
+
+
     this.initScene();
     this.initCamera();
+    this.initRenderer(this.sceneOpts.environment.render);
     this.initLights(this.sceneOpts.environment.lights);
     this.initFog(this.sceneOpts.environment.fog);
-    this.initRenderer(this.sceneOpts.environment.render);
 
     const logoViews = [
       {
@@ -130,6 +140,8 @@ class App {
     window.addEventListener('resize', () => {
       this.resize();
     });
+
+    window.app = this;
   }
 
   initLogo() {
@@ -192,6 +204,13 @@ class App {
      */
     this.lightManager = new LightManager(this);
     this.lightManager.initLights(opts);
+
+
+    /**
+     * @description 场景灯光数组
+     * @type {Array}
+     */
+    this.lights = this.lightManager.lights;
   }
 
   initModel() {}
@@ -216,7 +235,15 @@ class App {
     this.fogManager.setFogs(opts);
   }
 
+
   initRenderer(opts) {
+    const defaultOpts = {
+      exposure:0.8,
+      clearColor:'#000000',
+      toneMapping:'Linear',
+      shadowEnabled:false
+    };
+    Object.assign(defaultOpts,opts);
 
     /**
      * @description  渲染器
@@ -227,20 +254,21 @@ class App {
       // logarithmicDepthBuffer: true, // 用来处理图层交叉闪烁问题
       // preserveDrawingBuffer: true
     });
+
     this.renderer.setSize(this.domElement.clientWidth, this.domElement.clientHeight);
-    // this.renderer.physicallyCorrectLights = true;
     this.renderer.setClearColor(opts.clearColor || '#000000');
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.shadowMap.enabled = false;
-    this.renderer.shadowMap.type = PCFSoftShadowMap;
-    this.renderer.toneMapping = opts.toneMapping || ACESFilmicToneMapping;
+    this.renderer.toneMapping = ToneMappingType[opts.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = opts.exposure || 1;
     //  this.renderer.outputEncoding = opts.outputEncoding || 3001;  // 已被停用
     this.domElement.appendChild(this.renderer.domElement);
 
-    // hdr
+    this.shadowManger = new ShadowManager(this);
+    this.shadowManger.setEnabled(opts.shadowEnabled);
 
+    // hdr
   }
+
 
   initController() {}
 

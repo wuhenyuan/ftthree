@@ -15,8 +15,10 @@ const container = document.querySelector('#app');
 const config = {
   environment: {
     render: {
-      clearColor: 0xcccccc,
-
+      exposure:0.8,
+      clearColor:'#000000',
+      toneMapping:'Linear',
+      shadowEnabled:false
     },
     fog:{
       enable: true,
