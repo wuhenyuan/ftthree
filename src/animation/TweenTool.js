@@ -24,5 +24,4 @@ function createTween(from, to, duration, delayTime = 0, lerpType = TWEEN.Easing.
     return new TWEEN.Tween(from).to(to, duration).delay(delayTime).easing(lerpType);
 }
 
-// eslint-disable-next-line import/prefer-default-export
-export {createTween}
+export default createTween;

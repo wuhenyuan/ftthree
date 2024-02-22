@@ -6,7 +6,7 @@ import BaseController from './baseController';
 import { MathTool, BaseUtils } from '../utils';
 // eslint-disable-next-line import/no-unresolved
 import FTBox3 from '../Object/FTBox3';
-import { createTween } from '../animation/TweenTool';
+import createTween from '../animation/TweenTool';
 
 /**
  * @description 基础相机控制器

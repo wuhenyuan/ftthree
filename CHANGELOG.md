@@ -1,10 +1,11 @@
-## 0.3.5 (2024-02-21)
+## 0.3.5 (2024-02-22)
 
 ### ✨ Features | 新功能
 
 - **components): feat(components): feat(components:** 新增反射类案例 ([7312103](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7312103))
 - **components): feat(components:** 1.重构 smoke 更新方法 可接收参数更新 geometry 与材质 ([33a57c0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/33a57c0))
 - **components): feat(components:** 调整 fbxloader 对自发光的显示 ([e2a4b14](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2a4b14))
+- **components): feat(components:** 调整 lightmanager ([921e93e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/921e93e))
 - **components): feat(components:** 更新 meshline 引用 ([388f43e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/388f43e))
 - **components): feat(components:** 新增反射类案例 ([95bfee3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/95bfee3))
 - **components): feat(components:** 新增模型加载测试页面 ([5e30b44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5e30b44))
@@ -36,6 +37,7 @@
 - **components:** 补充提交 vuepress 的文档 ([aa43535](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aa43535))
 - **components:** 补充 vuepress 的提交 ([9a9cf55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9a9cf55))
 - **components:** 补充 vuepress 相关文件的提交 ([b95db4c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b95db4c))
+- **components:** 测试大小写问题 ([886ce04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/886ce04))
 - **components:** 场景配置新增切换模型动画 ([0d99524](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0d99524))
 - **components:** 场景配置增加 meshs ([f769aa2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f769aa2))
 - **components:** 第一人称按 shift 与其他键加速 ([c5025b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5025b4))
@@ -267,6 +269,7 @@
 - **components:** 扩散地面扫光优化 ([cf49a0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf49a0f))
 - **components:** 模型炸开增加回调函数，以及修复楼层拆分示例 ([e151d04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e151d04))
 - **components:** 删除 132 的 patcj ([f6238b6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6238b6))
+- **components:** 删除相机控制器小写 ([ed92265](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed92265))
 - **components:** 设置背景后开启辉光后整体发亮问题 ([322edd5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/322edd5))
 - **components:** 设置天空盒同步设置环境贴图+雾颜色 ([5f7f199](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f7f199))
 - **components:** 设置 gamma 不起效 ([66bd7e1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/66bd7e1))
@@ -279,6 +282,7 @@
 - **components:** 完善清除模型数组的逻辑 ([3c0bc6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c0bc6e))
 - **components:** 完善移除模型组时释放内存 ([caab3fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caab3fb))
 - **components:** 新版本号 ([29c65af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/29c65af))
+- **components:** 新增大写相机控制器文件 ([ba9c146](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba9c146))
 - **components:** 新增第一人称碰撞是否开启八叉树检测参数 ([57d39b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57d39b2))
 - **components:** 新增海边水面 ([4d244ea](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4d244ea))
 - **components:** 新增镜面材质支持反射辉光效果 ([9ff430e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9ff430e))
