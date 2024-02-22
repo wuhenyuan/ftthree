@@ -13,7 +13,7 @@ import createTween from '../animation/TweenTool';
  */
 class CameraController extends BaseController {
   /**
-   * @description相机控制器
+   * @description 相机控制器
    * @param {object} app - app主体类
    */
   constructor(app) {
@@ -29,6 +29,8 @@ class CameraController extends BaseController {
       RIGHT: MOUSE.ROTATE
     };
     this.orbit.screenSpacePanning = false;
+    this.enableThetaAngle = false;
+    this.thetaAngleLimitRange = [-Infinity, Infinity];
 
     this.box3 = new FTBox3();
 
@@ -256,7 +258,7 @@ class CameraController extends BaseController {
    */
   set phiAngleLimitRange(value) {
     if (Array.isArray) {
-      const { min, max } = value;
+      const [min, max] = value;
       const n = 90 - min;
       const m = 90 - max;
       this.orbit.minPolarAngle = MathTool.angleToRadian(Math.min(n, m));
@@ -281,6 +283,7 @@ class CameraController extends BaseController {
       this.orbit.minAzimuthAngle = -Infinity;
     } else {
       this.orbit.minAzimuthAngle = this._minAzimuthAngle;
+      this.orbit.maxAzimuthAngle = this._maxAzimuthAngle;
     }
   }
 
@@ -296,16 +299,22 @@ class CameraController extends BaseController {
    * @param {Array<number>} value - 水平角（单位角度）
    */
   set thetaAngleLimitRange(value) {
+    const [min, max] = value;
+    const minAzimuthAngle = MathTool.angleToRadian(MathUtils.clamp(Math.min(min, max), -180, 180));
+    const maxAzimuthAngle = MathTool.angleToRadian(MathUtils.clamp(Math.max(min, max), -180, 180));
+    this._minAzimuthAngle = minAzimuthAngle;
+    this._maxAzimuthAngle = maxAzimuthAngle;
     if (this.enableThetaAngle) {
-      const { min, max } = value;
-      this.orbit.minAzimuthAngle = MathTool.angleToRadian(
-        MathUtils.clamp(Math.min(min, max), -180, 180)
-      );
-      this._minAzimuthAngle = this.orbit.minAzimuthAngle;
-      this.orbit.maxAzimuthAngle = MathTool.angleToRadian(
-        MathUtils.clamp(Math.max(min, max), -180, 180)
-      );
+      this.orbit.minAzimuthAngle = minAzimuthAngle;
+      this.orbit.maxAzimuthAngle = maxAzimuthAngle;
     }
+  }
+
+  get thetaAngleLimitRange() {
+    return [
+      MathTool.radianToAngle(this._minAzimuthAngle),
+      MathTool.radianToAngle(this._maxAzimuthAngle)
+    ];
   }
 
   /**
@@ -499,7 +508,7 @@ class CameraController extends BaseController {
   }
 
   /**
-   * @description 获取/设置摄像机坐标点
+   * @description 设置/获取摄像机坐标点
    */
   set position(value) {
     if (Array.isArray(value)) {
@@ -529,15 +538,14 @@ class CameraController extends BaseController {
   }
 
   /**
-   * @param root0
-   * @param root0.positions
-   * @param root0.targets
-   * @param root0.times
-   * @param root0.delay
-   * @param root0.loopMode
-   * @param root0.step
    * @description 漫游相机
-   * @returns {object} 返回摄像机摄像机状态信息
+   * @param {object} params - 参数列表
+   * @param {Array} params.positions - 坐标点数组
+   * @param {Array} params.targets - 观察点数组
+   * @param {Array} params.times - 动画时间数组
+   * @param {Array|number} params.delay - 漫游延迟时间
+   * @param {string} params.loopMode - 循环方式 none: 不循环 repeat：重头循环 round：往返循环
+   * @param {number} params.step - 动画从哪段开始，默认0（第一段）
    */
   roamingCamera({ positions, targets, times, delay = 0, loopMode = 'none', step = 0 }) {
     // const scope = this;
@@ -599,15 +607,14 @@ class CameraController extends BaseController {
 
   /**
    * @description 设置/获取相机空间平移方式
-   * @param {Boolean} value -  true：左右上下， false 左右前后(默认)
+   * @param {boolean} value -  true：左右上下， false 左右前后(默认)
    */
   set screenSpacePanning(value) {
     this.orbit.screenSpacePanning = value;
   }
 
-  get screenSpacePanning () {
+  get screenSpacePanning() {
     return this.orbit.screenSpacePanning;
   }
-
 }
 export default CameraController;

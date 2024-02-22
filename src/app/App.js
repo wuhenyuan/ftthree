@@ -34,6 +34,7 @@ import LightManager from '../manager/LightManager';
 import FogManager from '../manager/FogManager';
 import ShadowManager from '../manager/ShadowManager';
 import { ToneMappingType } from '../enum';
+import EventManager from '../manager/EventManager';
 
 class App {
   /**
@@ -158,7 +159,11 @@ class App {
     this.logoCamera.up.fromArray([0, 1, 0]);
   }
 
-  initEvents() {}
+
+  initEvents() {
+    const evens = new EventManager(this);
+    this.evensManager = evens;
+  }
 
   initPicker() {}
 
@@ -268,7 +273,6 @@ class App {
 
     // hdr
   }
-
 
   initController() {}
 

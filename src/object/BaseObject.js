@@ -1,22 +1,91 @@
-import { BaseUtils } from '../utils';
-import MathTool from '../utils/MathTool';
+import { BaseUtils, MathTool } from '../utils';
 
 class BaseObject {
-  constructor(param) {
+
+  constructor(params) {
     const opt = {};
-    Object.assign(opt, param);
-    this.app = param.app;
+    Object.assign(opt, params);
+    this.app = params.app;
     this.privateI = new WeakMap(); // 私有化参数
-    this.privateI.app = param.app;
+    this.privateI.app = params.app;
     this.privateI.userData = null;
     this.privateI.type = ''; // Temporary Data
     this.privateI.tempData = null; // Update internal order ID for fast searching
     this.privateI.parent = null;
     this.privateI.children = null; // The proxy object
     this.privateI.proxyObject = null; // Show important info what we can not wrap into private space, so bind to object
-    this.name = BaseUtils.parseValue(param.name, '');
-    this.id = BaseUtils.parseValue(param.id, '');
-    this.uuid = param.uuid || MathTool.generateUUID();
+    this.name = BaseUtils.parseValue(params.name, '');
+    this.id = BaseUtils.parseValue(params.id, '');
+    this.uuid = params.uuid || MathTool.generateUUID();
+
+    this.node = null; // o3d载体
+    this.isBaseObject = true;
+    this._loaderEnd = false;  // 加载完成标识
+    this._counter = this.constructor.Counter;
+    this._visible = true; // 默认可见
+  }
+
+  get object() {
+    return this.node;
+  }
+
+   /**
+    *  序列化方法
+    */
+  serialize() {} // 
+
+  /**
+   *  反序列化方法
+   */
+  deserialize() {}  
+
+  /**
+   * @description 设置/获取对象可见性
+   * @param {boolean} value - 是否可见
+   */ 
+  set visible(value) {
+    this._visible = !!value;
+    if (this.node) {
+      this.node.visible = this._visible;
+    }
+  }
+
+  /**
+   * @description 设置/获取坐标点
+   * @param {Array<number>} value - 设置物体相对位置
+   */
+  set position(value) {
+    if (Array.isArray(value)) {
+      this.object.position.set(...value);
+    }
+  }
+
+  get position() {
+    return this.object.position.toArray();
+  }
+
+  /**
+   * @description 设置/获取物体旋转
+   * @param {Array<number>} value - 设置物体相对旋转
+   */
+  set rotation(value) {
+    if (Array.isArray(value)) {
+      this.object.rotation.set(...MathTool.anglesToRadians(value));
+    }
+  }
+
+  get rotation() {
+    return this.object.rotation.toArray();
+  }
+
+  /**
+   * 对象克隆
+   *
+   * @param {boolean} value - 是否可见
+   * @param recursive
+   */ 
+  clone(recursive) {
+    return new this.constructor().copy( this, recursive );
   }
 
   // eslint-disable-next-line consistent-return
@@ -130,5 +199,7 @@ class BaseObject {
     return false;
   }
 }
+
+BaseObject.Counter = 0;  // 计数
 
 export default BaseObject;

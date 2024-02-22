@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import App from "../src/app/app";
+import App from "../src/app/App";
 
 
 
