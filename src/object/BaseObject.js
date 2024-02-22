@@ -1,5 +1,5 @@
-import { BaseUtils } from '../Utils';
-import MathTool from '../Utils/MathTool';
+import { BaseUtils } from '../utils';
+import MathTool from '../utils/MathTool';
 
 class BaseObject {
   constructor(param) {
