@@ -1,0 +1,595 @@
+import { Vector3, MathUtils } from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
+// eslint-disable-next-line import/no-unresolved
+import BaseController from './baseController';
+// eslint-disable-next-line import/no-unresolved
+import { MathTool, BaseUtils } from '../Utils';
+// eslint-disable-next-line import/no-unresolved
+import FTBox3 from '../Object/FTBox3';
+// eslint-disable-next-line import/no-unresolved
+import { createTween } from '../Animation/TweenTool';
+
+/**
+ * @description 基础相机控制器
+ */
+class CameraController extends BaseController {
+  /**
+   * @description相机控制器
+   * @param {object} app - app主体类
+   */
+  constructor(app) {
+    super(app);
+    this.orbit = new OrbitControls(this.object, this.app.domElement);
+
+    this.enableRange = false; // 是否约束范围
+
+    this.orbit.addEventListener('change', this.rangeRestraint.bind(this));
+
+    this.box3 = new FTBox3();
+
+    this.rangeCenter = 0;
+    this.rangeMin = -100;
+    this.rangeMax = 100;
+
+    this.roamingCameraState = {
+      // 漫游镜头数据
+      direction: 1, // 相机漫游循环方向
+      playing: false, // 是否处于相机漫游中
+      loopMode: 'none', // 循环模式
+      version: 0, // 版本号
+      step: 0 // 处于哪段漫游中
+    };
+  }
+
+  /**
+   * @description 设置/获取相机控制器开关
+   * @param {boolean} value - 控制器开关
+   */
+  set enabled(value) {
+    this._enabled = !!value;
+    this.orbit.enabled = this._enabled;
+  }
+
+  /**
+   * 获取相机控制器开关
+   */
+  get enabled() {
+    return this._enabled;
+  }
+
+  /**
+   * @description 更新控制器
+   * @param {boolean} force - 是否强制更新
+   */
+  update(force) {
+    if ((!this.enabled && (this.autoRotate || this.enableDamping)) || force) {
+      this.orbit.update();
+    }
+  }
+
+  set viewMode(value) {
+    this._viewMode = value;
+  }
+
+  get viewMode() {
+    return this._viewMode;
+  }
+
+  /**
+   * @description 获取轨道控制器
+   */
+  get controls() {
+    return this.orbit;
+  }
+
+  /**
+   * @description 获取当前活动相机
+   */
+  get camera() {
+    return this.app.renderCamera;
+  }
+
+  get object() {
+    return this.app.activeCamera;
+  }
+
+  /**
+   * @description 设置/获取相机近裁面
+   * @param {number} value - 相机近裁面距离
+   */
+  set near(value) {
+    this.camera.near = value;
+  }
+
+  /**
+   * 获取相机近裁面
+   */
+  get near() {
+    return this.camera.near;
+  }
+
+  /**
+   * @description 设置/获取相机远裁面
+   * @param {number} value - 相机远裁面距离
+   */
+  set far(value) {
+    this.camera.far = value;
+  }
+
+  /**
+   * 获取相机远裁面
+   */
+  get far() {
+    return this.camera.far;
+  }
+
+  /**
+   * @description 设置/获取相机视角
+   * @param {number} value - 视角大小（单位角度）
+   */
+  set fov(value) {
+    this.camera.fov = value;
+  }
+
+  /**
+   * 获取相机视角
+   */
+  get fov() {
+    return this.camera.fov;
+  }
+
+  /**
+   * @description 设置/获取 摄像机镜头到观察点的距离
+   * @param {number} value - 距离数值
+   */
+  set distance(value) {
+    const delta = this.orbit.object.position.clone().sub(this.orbit.target);
+    const dir = delta.clone().normalize();
+    const position = this.orbit.target.clone().addScaledVector(dir, value);
+    this.object.position.copy(position);
+    this.update(true);
+  }
+
+  get distance() {
+    return this.object.position.distanceTo(this.orbit.target);
+  }
+
+  /**
+   * @description 设置/获取 摄像机距离范围[最小值, 最大值]
+   * @param {Array<number>} value - 距离范围
+   */
+  set distanceLimited(value) {
+    if (Array.isArray(value)) {
+      const [min, max] = value;
+      this.orbit.minDistance = min;
+      this.orbit.maxDistance = max;
+      this.updateDistance();
+    }
+  }
+
+  get distanceLimited() {
+    return [this.orbit.minDistance, this.orbit.maxDistance];
+  }
+
+  updateDistance() {
+    const delta = this.orbit.object.position.clone().sub(this.orbit.target);
+    const [min, max] = this.distanceLimited;
+    const distance = MathUtils.clamp(delta.length(), min, max);
+
+    const dir = delta.normalize();
+    const position = this.orbit.target.clone().add(dir.multiplyScalar(distance));
+
+    this.flyTo({
+      position: position.toArray(),
+      target: this.orbit.target.toArray(),
+      time: 1
+    });
+  }
+
+  /**
+   * @description 设置/获取相机基于视点旋转状态
+   * @param {boolean} value -是否自动旋转
+   */
+  set autoRotate(value) {
+    this.orbit.autoRotate = !!value;
+  }
+
+  /**
+   * 获取相机基于视点旋转状态
+   */
+  get autoRotate() {
+    return this.orbit.autoRotate;
+  }
+
+  /**
+   * @description 设置/获取自动旋转速度
+   */
+  set autoRotateSpeed(value) {
+    this.orbit.autoRotateSpeed = value;
+  }
+
+  /**
+   * 获取自动旋转速度
+   */
+  get autoRotateSpeed() {
+    return this.orbit.autoRotateSpeed;
+  }
+
+  /**
+   * @description 设置/获取相机阻尼开关状态
+   * @param {boolean} value - 阻尼开关
+   */
+  set enableDamping(value) {
+    this.orbit.enableDamping = !!value;
+  }
+
+  /**
+   * 获取相机阻尼开关状态
+   */
+  get enableDamping() {
+    return this.orbit.enableDamping;
+  }
+
+  /**
+   * @description 设置/获取阻尼系数，只有enableDamping阻尼开关处于开启状态才有效果
+   * @param {number} value- - 阻尼系数
+   */
+  set dampingFactor(value) {
+    this.orbit.dampingFactor = value;
+  }
+
+  /**
+   * 获取阻尼系数
+   */
+  get dampingFactor() {
+    return this.orbit.dampingFactor;
+  }
+
+  /**
+   * @description 设置/获取垂直角度（极角）范围，范围大小[-90, 90]
+   * @param {Array<number>} value- - 垂直角度范围
+   */
+  set phiAngleLimitRange(value) {
+    if (Array.isArray) {
+      const { min, max } = value;
+      const n = 90 - min;
+      const m = 90 - max;
+      this.orbit.minPolarAngle = MathTool.angleToRadian(Math.min(n, m));
+      this.orbit.maxPolarAngle = MathTool.angleToRadian(Math.max(n, m));
+    }
+  }
+
+  /**
+   *  获取垂直角度（极角）范围，范围大小[-90, 90]
+   */
+  get phiAngleLimitRange() {
+    return [MathTool.radianToAngle(), MathTool.radianToAngle()];
+  }
+
+  /**
+   * @description 设置/获取水平旋转角限制开关状态
+   * @param {boolean} 是否开启水平旋转角限制
+   */
+  set enableThetaAngle(value) {
+    this._enableThetaAngle = !!value;
+    if (!this._enableThetaAngle) {
+      this.orbit.minAzimuthAngle = -Infinity;
+    } else {
+      this.orbit.minAzimuthAngle = this._minAzimuthAngle;
+    }
+  }
+
+  /**
+   * 获取水平旋转角限制开关状态
+   */
+  get enableThetaAngle() {
+    return this._enableThetaAngle;
+  }
+
+  /**
+   * @description 设置/获取水平角度（方位角）范围，范围大小[-180, 180]
+   * @param {Array<number>} value - 水平角（单位角度）
+   */
+  set thetaAngleLimitRange(value) {
+    if (this.enableThetaAngle) {
+      const { min, max } = value;
+      this.orbit.minAzimuthAngle = MathTool.angleToRadian(
+        MathUtils.clamp(Math.min(min, max), -180, 180)
+      );
+      this._minAzimuthAngle = this.orbit.minAzimuthAngle;
+      this.orbit.maxAzimuthAngle = MathTool.angleToRadian(
+        MathUtils.clamp(Math.max(min, max), -180, 180)
+      );
+    }
+  }
+
+  /**
+   * @description 设置/获取相机范围约束开关
+   * @param {boolean} value - 是否约束范围
+   */
+  set enableRange(value) {
+    this._enableRange = value;
+  }
+
+  /**
+   * 获取相机范围约束开关状态
+   */
+  get enableRange() {
+    return this._enableRange;
+  }
+
+  rangeRestraint(event) {
+    if (!this.enableRange) return;
+
+    this.generateRangeBox3();
+
+    // 相机移动范围限制
+    const originDir = event.target.object.position.clone().sub(event.target.target).normalize();
+    if (!this.box3.containsPoint(event.target.target)) {
+      const target = this.box3.clampPoint(event.target.target, new Vector3());
+      const d = originDir.dot(event.target.object.position.clone().sub(event.target.target));
+      const pos = target.clone().add(originDir.multiplyScalar(d));
+
+      event.target.object.position.copy(pos);
+      event.target.target.copy(target);
+    }
+  }
+
+  generateRangeBox3() {
+    this.box3.set(new Vector3().fromArray(this.rangeMin), new Vector3().fromArray(this.rangeMax));
+    this.box3.min.x += this.rangeCenter[0];
+    this.box3.min.y += this.rangeCenter[1];
+    this.box3.min.z += this.rangeCenter[2];
+    this.box3.max.x += this.rangeCenter[0];
+    this.box3.max.y += this.rangeCenter[1];
+    this.box3.max.z += this.rangeCenter[2];
+  }
+
+  /**
+   * @description 设置/获取相机范围约束基准点
+   */
+  set rangeCenter(value) {
+    this._rangeCenter = this.generateRangeValue(value, 0);
+    this.updateRange();
+  }
+
+  /**
+   * 获取相机范围约束基准点
+   */
+  get rangeCenter() {
+    return this._rangeCenter;
+  }
+
+  /**
+   * @description 设置/获取相机范围约束的包围盒最小点
+   * @param {Array|number} value - 包围盒最小点，默认值负无穷
+   */
+  set rangeMin(value) {
+    this._rangeMin = this.generateRangeValue(value, -Infinity);
+    this.updateRange();
+  }
+
+  /**
+   * 获取相机范围约束的包围盒最小点
+   */
+  get rangeMin() {
+    return this._rangeMin;
+  }
+
+  /**
+   * @description 设置/获取相机范围约束的包围盒最大点
+   * @param {Array|number} value - 包围盒最大点，默认值正无穷
+   */
+  set rangeMax(value) {
+    this._rangeMax = this.generateRangeValue(value, Infinity);
+    this.updateRange();
+  }
+
+  /**
+   * 获取相机范围约束的包围盒最大点
+   */
+  get rangeMax() {
+    return this._rangeMax;
+  }
+
+  generateRangeValue(value, defaultValue) {
+    let r;
+    if (Array.isArray(value)) {
+      r = value;
+    } else if (BaseUtils.parseNumber(value)) {
+      r = [value, value, value];
+    } else {
+      r = [defaultValue, defaultValue, defaultValue];
+    }
+    return r;
+  }
+
+  updateRange() {
+    if (!this.rangeCenter || !this.rangeMin || !this.rangeMax || !this.enableRange) return;
+    this.generateRangeBox3();
+    const delta = this.orbit.object.position.clone().sub(this.orbit.target);
+    const distance = MathUtils.clamp(delta.length(), this.minDistance, this.maxDistance);
+
+    const dir = delta.clone().normalize();
+    const target = new Vector3().fromArray(this.rangeCenter);
+    const position = target.clone().add(dir.multiplyScalar(distance));
+
+    if (!this.box3.containsPoint(this.orbit.target)) {
+      this.flyTo({
+        position: position.toArray(),
+        target: target.toArray(),
+        time: 1
+      });
+    }
+  }
+
+  /**
+   * @description 相机飞行到某位置或物体
+   * @param {object} params - 参数列表
+   * @param {object} params.position - 相机位置
+   * @param {object} params.target - 观察的目标点位置（与 object 参数选填其一）
+   * @param {number} params.time - 运动时间(秒)
+   * @param {number} params.delayTime - 延迟启动时间
+   */
+  flyTo(params) {
+    if (this.flyToTween) {
+      this.flyToTween.stop();
+      if (this.flyToTween._onCompleteCallback) {
+        this.flyToTween._onCompleteCallback();
+      } else {
+        this.flyToTween = null;
+      }
+    }
+    const { enableRotate, enableZoom, enablePan, target } = this.orbit;
+    const { position } = this.orbit.object;
+    this.orbit.enableRotate = false;
+    this.orbit.enableZoom = false;
+    this.orbit.enablePan = false;
+    if (!params.object) {
+      this.flyToTween = createTween(
+        {
+          position: position.toArray(),
+          target: target.toArray()
+        },
+        {
+          position: params.position,
+          target: params.target
+        },
+        params.time * 1000,
+        params.delayTime || 0
+      )
+        .onUpdate(ev => {
+          // console.log(ev.position)
+          this.orbit.object.position.set(...ev.position);
+          this.orbit.target.set(...ev.target);
+          // this.orbit.object.updateMatrixWorld(true);
+          this.update(true);
+          // console.log(this.orbit.object.position);
+        })
+        .onComplete(() => {
+          this.orbit.enableRotate = enableRotate;
+          this.orbit.enableZoom = enableZoom;
+          this.orbit.enablePan = enablePan;
+          this.flyToTween = null;
+          console.log('fly end');
+          if (params.chainEvent) params.chainEvent();
+        })
+        .start();
+      // .start();
+    }
+  }
+
+  /**
+   * @description 设置/获取摄像机观察点
+   * @param {Array<number>}
+   */
+  set target(value) {
+    if (Array.isArray(value)) {
+      this.orbit.target.set(...value);
+    }
+  }
+
+  get target() {
+    return this.orbit.target.toArray();
+  }
+
+  /**
+   * @description 获取/设置摄像机坐标点
+   */
+  set position(value) {
+    if (Array.isArray(value)) {
+      this.object.position.set(...value);
+    }
+  }
+
+  get position() {
+    return this.object.position.toArray();
+  }
+
+  /**
+   * @description 获取摄像机状态信息
+   * @returns {object} 返回摄像机摄像机状态信息
+   */
+  getCameraState() {
+    const result = {
+      target: this.target,
+      position: this.position,
+      fov: this.fov,
+      near: this.near,
+      far: this.far,
+      distance: this.object.position.distanceTo(this.orbit.target)
+    };
+
+    return result;
+  }
+
+  /**
+   * @param root0
+   * @param root0.positions
+   * @param root0.targets
+   * @param root0.times
+   * @param root0.delay
+   * @param root0.loopMode
+   * @param root0.step
+   * @description 漫游相机
+   * @returns {object} 返回摄像机摄像机状态信息
+   */
+  roamingCamera({ positions, targets, times, delay = 0, loopMode = 'none', step = 0 }) {
+    // const scope = this;
+    const curPosition = positions[step];
+    const curTarget = targets[step];
+    const curTime = times[step];
+    const curDelay = Array.isArray(delay) ? delay[step] : delay;
+    let curStep = step;
+
+    const chainEvent = () => {
+      // 链事件
+      if (chainEvent.__version !== this.roamingCameraState.version) return; // 版本号不一致停止旧漫游指令
+      if (curStep === positions.length - 1 && loopMode === 'none') {
+        // 不重复 播放完结束
+        this.roamingCameraState.playing = false;
+        return;
+      }
+      if (curStep === positions.length - 1 && loopMode === 'repeat') {
+        // 重复 重头开始
+        curStep = -1;
+      }
+      if (
+        ((curStep === 0 && this.roamingCameraState.direction === -1) ||
+          (curStep === positions.length - 1 && this.roamingCameraState.direction === 1)) &&
+        loopMode === 'round'
+      ) {
+        // 往返循环 头尾调转方向
+        this.roamingCameraState.direction *= -1;
+      }
+
+      const nextStep = curStep + this.roamingCameraState.direction;
+
+      setTimeout(
+        () => {
+          this.roamingCamera({ positions, targets, times, delay, loopMode, step: nextStep });
+        },
+        curDelay ? curDelay * 1000 : 200 // 0秒过渡的动画稍微停顿一段时间
+      );
+    };
+
+    chainEvent.__version = this.roamingCameraState.version; // 相机漫游版本号
+
+    this.roamingCameraState.step = step; // 漫游进程
+
+    this.flyTo({
+      position: curPosition,
+      target: curTarget,
+      time: curTime,
+      chainEvent
+    });
+  }
+
+  /**
+   * @description 获取漫游相机当前进程
+   */
+  get roamingCameraStep() {
+    return this.roamingCameraState.step;
+  }
+}
+export default CameraController;
