@@ -62,6 +62,7 @@
 - **components:** 调整 fbxloader 的自发光 ([0b05e33](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b05e33))
 - **components:** 调整 fbxloader 对自发光的显示 ([baf776d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/baf776d))
 - **components:** 调整 fxaa 和 msaa 的文档 ([c33319e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c33319e))
+- **components:** 调整 lightmanager ([9d91c83](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9d91c83))
 - **components:** 封装基类，完善 entity 类 ([9bfd878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bfd878))
 - **components:** 更改 上升粒子与喷射粒子的速度比例 ([e2b544d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2b544d))
 - **components:** 更改 天空盒无背景从黑色背景更改为全透明背景 ([06ac494](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/06ac494))

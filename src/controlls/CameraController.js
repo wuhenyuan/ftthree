@@ -3,11 +3,10 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 // eslint-disable-next-line import/no-unresolved
 import BaseController from './baseController';
 // eslint-disable-next-line import/no-unresolved
-import { MathTool, BaseUtils } from '../Utils';
+import { MathTool, BaseUtils } from '../utils';
 // eslint-disable-next-line import/no-unresolved
 import FTBox3 from '../Object/FTBox3';
-// eslint-disable-next-line import/no-unresolved
-import { createTween } from '../Animation/TweenTool';
+import { createTween } from '../animation/TweenTool';
 
 /**
  * @description 基础相机控制器

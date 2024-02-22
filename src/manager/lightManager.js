@@ -2,17 +2,17 @@ import {
   Group,
   TextureLoader,
   Object3D,
-  SphereGeometry
 } from 'three';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
-import AmbientLightNode from '../Object/Light/AmbientLightNode';
-import HemisphereLightNode from '../Object/Light/HemisphereLightNode';
-import PointLightNode from '../Object/Light/PointLightNode';
-import SpotLightNode from '../Object/Light/SpotLightNode';
-import DirectionalLightNode from '../Object/Light/DirectionalLightNode';
-import { castShadow, shadowCastingLightsFirst } from '../Object/Light/LightUtils';
-import LightHash from '../Object/Light/LightHash';
-import mathTool from '../Utils/MathTool';
+import AmbientLightNode from '../object/light/AmbientLightNode';
+import HemisphereLightNode from '../object/light/HemisphereLightNode';
+import PointLightNode from '../object/light/PointLightNode';
+import SpotLightNode from '../object/light/SpotLightNode';
+import DirectionalLightNode from '../object/light/DirectionalLightNode';
+// eslint-disable-next-line import/no-unresolved
+import { castShadow, shadowCastingLightsFirst } from '../object/light/lightUtils';
+import LightHash from '../object/light/LightHash';
+import mathTool from '../utils/MathTool';
 import lensflare0 from '../assets/lensflare/lensflare0.png';
 import lensflare3 from '../assets/lensflare/lensflare3.png';
 
@@ -489,91 +489,7 @@ class LightManager {
   }
 
 
-  /**
-   * @description 批量更新灯光
-   * @param {Array} lights - 灯光数组
-   */
-  updateLights(lights) {
-    for(let i = 0; i<lights.length;i++) {
-      const lightOpts = lights[i];
-      const light = this.scene.getObjectById(lightOpts.index);
-      if(light) {
-        if(lightOpts.show ===  undefined) {
-          lightOpts.show = true;
-        } 
-        if(lightOpts.focus === undefined) {
-          lightOpts.focus = 1.0;
-        }
-        if(lightOpts.show) {
-          let position;
-          // let target;
-          switch (light.type) {
-            case 'DirectionalLight':
-            case 'PointLight':
-            case 'SpotLight':
-              this.setLightShadowMapSize(light, lightOpts);
-              light.shadow.bias = lightOpts.bias; // 阴影偏移
-              light.shadow.radius = lightOpts.radius;
-              light.castShadow = !!lightOpts.isCastShadow;
-              if (light.target) light.target.position.set(...lightOpts.target);
-              if (light.isDirectionalLight) {
-                this.updateLightPosition(light, lightOpts);
-                position = this.getLightPositionAndDisitance(light.BIData).pos.toArray();
-              // eslint-disable-next-line no-unused-vars
-              } else position = lightOpts.position;
-              // 更新点光源辅助线尺寸
-              if (light.isPointLight && light.helpers && light.helpers.length) {
-                const lastGeometry = light.helpers[0].geometry;
-                light.helpers[0].geometry = new SphereGeometry(lightOpts.distance, 4, 2);
-                lastGeometry.dispose();
-              }
-             
-              // 点光源设置跟随相机
-              if (light.type === 'PointLight') {
-                this.lights.setPointLightFllowCamera(light, lightOpts.isFllowCamera);
-                if(lightOpts.isFllowCamera)this.deselectObject();  // 移除选中状态
-              }
-              break;
-            case 'HemisphereLight':
-              if (lightOpts.skyColor) light.color.set(lightOpts.skyColor);
-              break;
-              default:
-                break;
-              
-          }
-
-          // if(light.show) {
-             
-
-          // }
-        }
-      }
-    }
-
-  }
-
-
-  /**
-   * @param opts
-   * @description 更新灯光辅助线
-   */
-  updateLightHelpers(opts) {
-    const light = this.scene.getObjectById(opts.index);
-    if(light.helpers)  {
-      if (light.target) light.target.updateMatrixWorld(true);
-      if (light.isDirectionalLight && !light.castShadow) {
-        light.updateMatrixWorld(true);
-        light.shadow.updateMatrices(light);
-      }
-      light.helpers.forEach((el2) => {
-        // eslint-disable-next-line no-unused-expressions
-        el2.visible && el2.update && el2.update();
-      });
-    }
-
-  }
-
-
+  
 
   reload(lightsConfig) {
     this.options.data = lightsConfig;

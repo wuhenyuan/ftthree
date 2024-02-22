@@ -22,15 +22,15 @@ import {
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 // eslint-disable-next-line import/no-unresolved
-import CameraController from '../Controlls/CameraController';
+import CameraController from '../controlls/CameraController';
 // eslint-disable-next-line import/no-unresolved
 import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
-import AnimationManager from '../Animation/AnimationManager';
+import AnimationManager from '../animation/AnimationManager';
 import logoPng from '../assets/logo/frontop-02.png';
-import { getLogoPosition } from '../Utils/dom';
+import { getLogoPosition } from '../utils/dom';
 // eslint-disable-next-line import/no-unresolved
-import LightManager from '../Manager/LightManager';
+import LightManager from '../manager/LightManager';
 
 
 class App {

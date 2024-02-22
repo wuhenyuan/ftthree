@@ -1,4 +1,4 @@
-// import CameraController from "./cameraController";
-// import BaseController from "./baseController";
+import CameraController from "./CameraController";
 
-// export { BaseController, CameraController };
+// eslint-disable-next-line import/prefer-default-export
+export { CameraController };
