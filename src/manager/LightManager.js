@@ -191,13 +191,11 @@ class LightManager {
    * @param {object} options -  环境光参数
    * @param {boolean} options.show - 是否开启
    * @param {number} options.intensity - 强度
-   * @param {number} options.color - 环境光颜色
-   * @param options.name
-   * @param {string} options.tabsName - BI环境光名称
+   * @param {number} options.color - 颜色
+   * @param {string} options.name -  - 名称
    */
   addAmbientLight({ show, intensity, color, name }) {
-    const ambientLight = new AmbientLightNode(color); // soft white light
-    ambientLight.intensity = intensity;
+    const ambientLight = new AmbientLightNode(color,intensity); // soft white light
     if (show !== undefined) ambientLight.show = show;
     if (name) ambientLight.name = name;
     this.group.add(ambientLight);

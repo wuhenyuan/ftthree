@@ -26,21 +26,20 @@ import CameraController from '../controlls/CameraController';
 // eslint-disable-next-line import/no-unresolved
 import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
-import AnimationManager from '../animation/AnimationManager';
+import AnimationManager from '../manager/AnimationManager';
 import logoPng from '../assets/logo/frontop-02.png';
 import { getLogoPosition } from '../utils/dom';
 // eslint-disable-next-line import/no-unresolved
 import LightManager from '../manager/LightManager';
-
+import FogManager from '../manager/FogManager';
 
 class App {
-
   /**
    * @description FTE APP库入口，提供加载场景、搜索、事件绑定、摄像机控制等功能
    * @param {HTMLdomElementElement} dom - canvas元素
    * @param {object} params - 场景参数
    */
-  
+
   constructor(dom, params) {
     // this.private = new WeakMap(); // 私有化获取
     this.sceneOpts = params;
@@ -55,93 +54,83 @@ class App {
      * @description 场景domElement对象
      * @type {HTMLdomElementElement}
      */
-    this.domElement = isDOM ? dom: document.getElementById(this.sceneOpts.dom);
+    this.domElement = isDOM ? dom : document.getElementById(this.sceneOpts.dom);
 
-     // 禁止场景右键菜单弹出
-     this.domElement.addEventListener('contextmenu', this.onContextMenuEvent);
+    // 禁止场景右键菜单弹出
+    this.domElement.addEventListener('contextmenu', this.onContextMenuEvent);
 
     /**
      * @description 动画控制器
      * @type {animationManager}
      */
-      this.animationManager = new AnimationManager();
+    this.animationManager = new AnimationManager();
 
-      /**
-       * @description 获取或者设置渲染窗口的尺寸
-       *  @type {Array} - number
-       */
-      this.size = [this.domElement.clientWidth,this.domElement.clientHeight];
-      
-      
-      
-      this.initScene();
-      this.initCamera();
-      this.initLights();
-      this.initRenderer();
+    /**
+     * @description 获取或者设置渲染窗口的尺寸
+     *  @type {Array} - number
+     */
+    this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
 
-      const logoViews = [
-        {
-          position: 'bottom-left',
-          width: 1.0,
-          height: 1.0
-        },
-        {
-          position: 'bottom-left',
-          width: 0.288 * 0.3,
-          height: 0.128 * 0.3,
-          background: new Color(0.7, 0.5, 0.5),
-          eye: [0, 0, 120],
-          up: [0, 1, 0]
-        }
-      ];
+    this.initScene();
+    this.initCamera();
+    this.initLights(this.sceneOpts.environment.lights);
+    this.initFog(this.sceneOpts.environment.fog);
+    this.initRenderer(this.sceneOpts.environment.render);
 
+    const logoViews = [
+      {
+        position: 'bottom-left',
+        width: 1.0,
+        height: 1.0
+      },
+      {
+        position: 'bottom-left',
+        width: 0.288 * 0.3,
+        height: 0.128 * 0.3,
+        background: new Color(0.7, 0.5, 0.5),
+        eye: [0, 0, 120],
+        up: [0, 1, 0]
+      }
+    ];
 
-      // when render
-      const sceneRender = () => {
-        this.renderer.render(this.scene, this.activeCamera);
-        // this.css3dRenderer.render(this.scene, this.camera);
-        this.camera.update();
-        this.animationManager.excute();
-        TWEEN.update();
-      };
+    // when render
+    const sceneRender = () => {
+      this.renderer.render(this.scene, this.activeCamera);
+      // this.css3dRenderer.render(this.scene, this.camera);
+      this.camera.update();
+      this.animationManager.excute();
+      TWEEN.update();
+    };
 
+    this.render = () => {
+      if (this.sceneOpts.attribution !== true) {
+        sceneRender();
+      } else {
+        logoViews.map((view, index) => {
+          const [width, height, left, bottom] = getLogoPosition(view);
+          this.renderer.setViewport(left, bottom, width, height);
+          this.renderer.setScissor(left, bottom, width, height);
+          this.renderer.setScissorTest(true);
+          if (index === 0) {
+            sceneRender();
+          } else {
+            this.renderer.render(this.logoScene, this.logoCamera);
+          }
+        });
+      }
+    };
 
-      this.render = () => {
-        if (this.sceneOpts.attribution !== true) {
-          sceneRender();
-        } else {
-          logoViews.map((view, index) => {
-            const [width, height, left, bottom] = getLogoPosition(view);
-            this.renderer.setViewport(left, bottom, width, height);
-            this.renderer.setScissor(left, bottom, width, height);
-            this.renderer.setScissorTest(true);
-            if (index === 0) {
-              sceneRender();
-            } else {
-              this.renderer.render(this.logoScene, this.logoCamera);
-            }
-          });
-        }
-      };
+    const animate = () => {
+      this.render();
+      this.animationId = window.requestAnimationFrame(animate);
+    };
+    animate();
 
-
-
-
-      const animate = () => {
-        this.render();
-        this.animationId = window.requestAnimationFrame(animate);
-      };
-      animate();
-      
-      // when resize
-      window.addEventListener('resize', () => {
-        this.resize();
-      });
-    
-   
+    // when resize
+    window.addEventListener('resize', () => {
+      this.resize();
+    });
   }
-
- 
 
   initLogo() {
     this.logoScene = new Scene();
@@ -157,8 +146,6 @@ class App {
     this.logoCamera.up.fromArray([0, 1, 0]);
   }
 
-
-
   initEvents() {}
 
   initPicker() {}
@@ -168,6 +155,10 @@ class App {
    */
   initCamera() {
     this.renderCamera = new Camera(45, this.size[0], this.size[1], 0.1, 10000);
+
+    /**
+     * @description 相机
+     */
     this.camera = new CameraController(this);
     this.scene.add(this.activeCamera);
   }
@@ -184,21 +175,52 @@ class App {
     this.scene = new Scene();
   }
 
-  initLights() {
-    // 重新初始化 lightManager
-    this.lightManager = new LightManager(this); 
-    this.lightManager.initLights(this.sceneOpts.environment.lights);
+  initLights(opts) {
+    const defaultOpts = [
+      {
+        type: 'ambientLight',
+        intensity: 1,
+        show: true,
+        name: '主光源',
+        color: 0xffffff
+      }
+    ];
+    Object.assign(defaultOpts, opts);
+
+    /**
+     * @description 灯光控制器
+     */
+    this.lightManager = new LightManager(this);
+    this.lightManager.initLights(opts);
   }
 
-  initModel() {
+  initModel() {}
 
+  initFog(opts) {
+    const defaultOpts = {
+      enable: true,
+      color:'#ffffff',
+      near: 0,
+      far: 10000,
+      disabledHeight: true,
+      fogBottom: 0,
+      fogTop: 300,
+      isDefault: true
+    };
+    Object.assign(defaultOpts, opts);
+
+    /**
+     * @description 雾管理器
+     */
+    this.fogManager = new FogManager(this);
+    this.fogManager.setFogs(opts);
   }
 
-  initFog() {
-    
-  }
+  initRenderer(opts) {
 
-  initRenderer() {
+    /**
+     * @description  渲染器
+     */
     this.renderer = new WebGLRenderer({
       antialias: true, // three 默认抗锯齿为msaa
       alpha: !!this.sceneOpts.attribution
@@ -207,37 +229,33 @@ class App {
     });
     this.renderer.setSize(this.domElement.clientWidth, this.domElement.clientHeight);
     // this.renderer.physicallyCorrectLights = true;
-    this.renderer.setClearColor(this.sceneOpts.environment.clearColor || '#000000');
+    this.renderer.setClearColor(opts.clearColor || '#000000');
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = false;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
-    // this.renderer.outputEncoding = sRGBEncoding;
-    this.renderer.toneMapping = ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1;
+    this.renderer.toneMapping = opts.toneMapping || ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = opts.exposure || 1;
+    //  this.renderer.outputEncoding = opts.outputEncoding || 3001;  // 已被停用
     this.domElement.appendChild(this.renderer.domElement);
+
+    // hdr
+
   }
 
-  initController() {
-    
-    
-  }
+  initController() {}
 
   resize() {
     const width = this.size[0];
     const height = this.height[1];
-    this.renderer.setSize(width,height);
+    this.renderer.setSize(width, height);
     // css3drender
-
   }
-
 
   // 右键菜单弹出，阻止冒泡
   onContextMenuEvent(e) {
     e.preventDefault();
     return false;
   }
-
-
 
   disposeMesh(mesh) {
     if (mesh.isMesh || mesh instanceof Sprite) {
@@ -265,14 +283,10 @@ class App {
     }
   }
 
-
   // 解绑所有注册事件
   disposeEvents() {
     if (this.domElement) {
-      this.domElement.removeEventListener(
-        "contextmenu",
-        this.onContextMenuEvent
-      );
+      this.domElement.removeEventListener('contextmenu', this.onContextMenuEvent);
     }
     window.removeEventListener('resize', this.resize);
   }
@@ -307,7 +321,6 @@ class App {
       // console.log(e);
     }
   }
-    
 
   /**
    * @description 创建物体
@@ -322,9 +335,6 @@ class App {
    */
   create(params) {
     console.log(params);
-
-     
-    
   }
 }
 

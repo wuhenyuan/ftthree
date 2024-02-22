@@ -14,15 +14,28 @@ const container = document.querySelector('#app');
 
 const config = {
   environment: {
-    clearColor: 0xcccccc,
+    render: {
+      clearColor: 0xcccccc,
+
+    },
+    fog:{
+      enable: true,
+      color:0x888888,
+      near: 0,
+      far: 10000,
+      disabledHeight: true,
+      fogBottom: 0,
+      fogTop: 300,
+      isDefault: true
+    },
     lights: [
-    //   {
-    //     type: 'ambientLight',
-    //     intensity: 1,
-    //     show: true,
-    //     name: '主光源',
-    //     color: '0xffffff'
-    //   },
+      {
+        type: 'ambientLight',
+        intensity: 1,
+        show: true,
+        name: '主光源',
+        color: 0xffffff
+      },
       {
         type: 'hemiLight',
         name: '灯光1',
