@@ -1,4 +1,4 @@
-import { Vector3, MathUtils } from 'three';
+import { Vector3, MathUtils, MOUSE } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 // eslint-disable-next-line import/no-unresolved
 import BaseController from './baseController';
@@ -23,6 +23,12 @@ class CameraController extends BaseController {
     this.enableRange = false; // 是否约束范围
 
     this.orbit.addEventListener('change', this.rangeRestraint.bind(this));
+    this.orbit.mouseButtons = {
+      LEFT: MOUSE.PAN,
+      MIDDLE: MOUSE.DOLLY,
+      RIGHT: MOUSE.ROTATE
+    };
+    this.orbit.screenSpacePanning = false;
 
     this.box3 = new FTBox3();
 
@@ -590,5 +596,18 @@ class CameraController extends BaseController {
   get roamingCameraStep() {
     return this.roamingCameraState.step;
   }
+
+  /**
+   * @description 设置/获取相机空间平移方式
+   * @param {Boolean} value -  true：左右上下， false 左右前后(默认)
+   */
+  set screenSpacePanning(value) {
+    this.orbit.screenSpacePanning = value;
+  }
+
+  get screenSpacePanning () {
+    return this.orbit.screenSpacePanning;
+  }
+
 }
 export default CameraController;
