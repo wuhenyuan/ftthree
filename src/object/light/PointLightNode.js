@@ -1,27 +1,14 @@
 import { PointLight, PointLightHelper } from 'three';
-import { BaseUtils, MathTool } from '../../utils';
+// import { BaseUtils, MathTool } from '../../utils';
 
 class PointLightNode extends PointLight {
-  constructor(color, intensity, distance = 0, decay = 1, name, id, uuid) {
+  constructor(color, intensity, distance = 0, decay = 1) {
     super(color, intensity);
     this.color = color;
     this.distance = distance;
     this.decay = decay; // for physically correct lights, should be 2.
 
-    /**
-     * @description 名称
-     */
-    this.name = BaseUtils.parseValue(name, '');
-
-    /**
-     * @description 索引id
-     */
-    this.id = BaseUtils.parseValue(id, MathTool.generateUUID());
-
-    /**
-     * @description 索引uuid
-     */
-    this.uuid = uuid || MathTool.generateUUID();
+   
 
     /**
      * @description 显示/隐藏辅助线
@@ -50,21 +37,7 @@ class PointLightNode extends PointLight {
     return this._isHelper;
   }
 
-  set id(value) {
-    this.id = value;
-  }
-
-  get id() {
-    return this.id;
-  }
-
-  set uuid(value) {
-    this.uuid = value;
-  }
-
-  get uuid() {
-    return this.uuid;
-  }
+  
 }
 
 export default PointLightNode;

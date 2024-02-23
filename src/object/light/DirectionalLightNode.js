@@ -1,32 +1,16 @@
 import { DirectionalLight, DirectionalLightHelper } from 'three';
-import { BaseUtils, MathTool } from '../../utils';
+// import { BaseUtils, MathTool } from '../../utils';
 
 class DirectionalLightNode extends DirectionalLight {
   /**
    * @description 平行光
    * @param {string} color - 颜色
    * @param {number} intensity - 强度
-   * @param {number} name
-   * @param {number} id
-   * @param {number} uuid
    * @returns
    */
-  constructor(color, intensity, name, id, uuid) {
+  constructor(color, intensity) {
     super(color, intensity);
-    /**
-     * @description 名称
-     */
-    this.name = BaseUtils.parseValue(name, '');
 
-    /**
-     * @description 索引id
-     */
-    this.id = BaseUtils.parseValue(id, MathTool.generateUUID());
-
-    /**
-     * @description 索引uuid
-     */
-    this.uuid = uuid || MathTool.generateUUID();
     /**
      *@description 显示/隐藏 辅助线
      */
@@ -41,21 +25,29 @@ class DirectionalLightNode extends DirectionalLight {
     return this;
   }
 
-  set id(value) {
-    this.id = value;
-  }
+  // set name(value) {
+  //   this.name = BaseUtils.parseValue(value, '');
+  // }
 
-  get id() {
-    return this.id;
-  }
+  // get name() {
+  //   return this.id;
+  // }
 
-  set uuid(value) {
-    this.uuid = value;
-  }
+  // set id(value) {
+  //   this.id = BaseUtils.parseValue(value, MathTool.generateUUID());
+  // }
 
-  get uuid() {
-    return this.uuid;
-  }
+  // get id() {
+  //   return this.id;
+  // }
+
+  // set uuid(value) {
+  //   this.uuid = BaseUtils.parseValue(value, MathTool.generateUUID());
+  // }
+
+  // get uuid() {
+  //   return this.uuid;
+  // }
 
   set isHelper(value) {
     if (value) {

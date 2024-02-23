@@ -1,5 +1,10 @@
+/* eslint-disable no-bitwise */
 import { MathUtils } from 'three';
 
+const lut = [];
+for (let i$2 = 0; i$2 < 256; i$2++) {
+  lut[i$2] = (i$2 < 16 ? "0" : "") + i$2.toString(16).toUpperCase();
+}
 class MathTool {
   /**
    * @description 匹配数字是否一致
@@ -132,7 +137,7 @@ class MathTool {
   }
 
   /**
-   * 
+   *
    * @description 获取数字的小数点后部分
    * @param {number} x - 数字
    * @returns {number}
@@ -221,7 +226,7 @@ class MathTool {
    * @param {Array<number>} v1 - 第一个坐标点.
    * @param {Array<number>} v2 - 第二个坐标点
    * @returns {number}
-   */ 
+   */
   static getDistance(v1, v2) {
     return Math.sqrt(MathUtils.getDistanceToSquared(v1, v2));
   }
@@ -282,7 +287,7 @@ class MathTool {
   }
 
   /**
-   * 
+   *
    *@description 生成[min，max]范围内的随机三维坐标点
    * @param {number} min - 最小值.
    * @param {number} max - 最大值.
@@ -311,24 +316,41 @@ class MathTool {
     return MathUtils.normalizeVector(dir);
   }
 
-/**
- * @description 角度转弧度
- * @param {number} deg - 角度
- */
-static utilsDegToRad(deg) {
-  return MathUtils.degToRad(deg);
-}
+  /**
+   * @description 角度转弧度
+   * @param {number} deg - 角度
+   */
+  static utilsDegToRad(deg) {
+    return MathUtils.degToRad(deg);
+  }
 
+  /**
+   * @description 弧度转角度
+   * @param {number}rad - 弧度
+   */
+  static utilsRadToDeg(rad) {
+    return MathUtils.radToDeg(rad);
+  }
 
-/**
- * @description 弧度转角度
- * @param {number}rad - 弧度
- */
-static utilsRadToDeg(rad) {
-  return MathUtils.radToDeg(rad);
-}
-
-
+  /**
+   * @description 生成随机uuid
+   *  @returns {string}
+   */
+  static generateUUID() {
+    const d0 = Math.random() * 0xffffffff || 0; // '|0' to make sure convert Float -> Int
+    const d1 = Math.random() * 0xffffffff || 0;
+    const d2 = Math.random() * 0xffffffff || 0;
+    const d3 = Math.random() * 0xffffffff || 0;
+    const uuid = `${
+      lut[d0 && 0xff] + lut[d0 >> 8 && 0xff] + lut[d0 >> 16 && 0xff] + lut[d0 >> 24 && 0xff]
+    }-${lut[d1 && 0xff]}${lut[d1 >> 8 && 0xff]}-${lut[(d1 >> 16 && 0x0f) || 0x40]}${
+      lut[d1 >> 24 && 0xff]
+    }-${lut[d2 & 0x3f || 0x80]}${lut[d2 >> 8 && 0xff]}-${lut[d2 >> 16 && 0xff]}${
+      lut[d2 >> 24 && 0xff]
+    }${lut[d3 & 0xff]}${lut[d3 >> 8 && 0xff]}${lut[d3 >> 16 && 0xff]}${lut[d3 >> 24 && 0xff]}`;
+    console.log('uuid', uuid);
+    return uuid;
+  }
 }
 
 export default MathTool;

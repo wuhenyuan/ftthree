@@ -8,35 +8,19 @@
  */
 
 import { AmbientLight } from 'three';
-import { BaseUtils, MathTool } from '../../utils';
+// import { BaseUtils, MathTool } from '../../utils';
 
 class AmbientLightNode extends AmbientLight {
   /**
    * @description 环境光
    * @param {number} color -  - 颜色[color=0xffffff]
    * @param {number} intensity - 强度[intensity=1]
-   * @param {number} name
-   * @param {number} id
-   * @param {number} uuid
    */
   // eslint-disable-next-line no-useless-constructor
-  constructor(color, intensity, name, id, uuid) {
+  constructor(color, intensity) {
     super(color, intensity);
 
-    /**
-     * @description 名称
-     */
-    this.name = BaseUtils.parseValue(name, '');
-
-    /**
-     * @description 索引id
-     */
-    this.id = BaseUtils.parseValue(id, MathTool.generateUUID());
-
-    /**
-     * @description 索引uuid
-     */
-    this.uuid = uuid || MathTool.generateUUID();
+   
 
     /**
      * @description 显示/隐藏灯光
@@ -46,21 +30,6 @@ class AmbientLightNode extends AmbientLight {
     return this;
   }
 
-  set id(value) {
-    this.id = value;
-  }
-
-  get id() {
-    return this.id;
-  }
-
-  set uuid(value) {
-    this.uuid = value;
-  }
-
-  get uuid() {
-    return this.uuid;
-  }
 }
 
 export default AmbientLightNode;
