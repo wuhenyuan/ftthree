@@ -163,6 +163,7 @@
 - **components:** 新增行走模式 ([830ae1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/830ae1b))
 - **components:** 新增选中效果 ([b0fc0cd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0fc0cd))
 - **components:** 新增要素类 ([1b9e7cf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b9e7cf))
+- **components:** 新增阴影管理器 ([9f5d466](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9f5d466))
 - **components:** 新增载入 json 配置场景示例，整理 sdk 分类 ([f1581ff](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f1581ff))
 - **components:** 新增正射测量 ([82a6c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/82a6c6d))
 - **components:** 新增帧渲染后处理事件 ([30206fc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/30206fc))
