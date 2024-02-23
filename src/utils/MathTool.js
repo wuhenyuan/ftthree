@@ -1,10 +1,7 @@
 /* eslint-disable no-bitwise */
 import { MathUtils } from 'three';
 
-const lut = [];
-for (let i$2 = 0; i$2 < 256; i$2++) {
-  lut[i$2] = (i$2 < 16 ? "0" : "") + i$2.toString(16).toUpperCase();
-}
+
 class MathTool {
   /**
    * @description 匹配数字是否一致
@@ -337,19 +334,7 @@ class MathTool {
    *  @returns {string}
    */
   static generateUUID() {
-    const d0 = Math.random() * 0xffffffff || 0; // '|0' to make sure convert Float -> Int
-    const d1 = Math.random() * 0xffffffff || 0;
-    const d2 = Math.random() * 0xffffffff || 0;
-    const d3 = Math.random() * 0xffffffff || 0;
-    const uuid = `${
-      lut[d0 && 0xff] + lut[d0 >> 8 && 0xff] + lut[d0 >> 16 && 0xff] + lut[d0 >> 24 && 0xff]
-    }-${lut[d1 && 0xff]}${lut[d1 >> 8 && 0xff]}-${lut[(d1 >> 16 && 0x0f) || 0x40]}${
-      lut[d1 >> 24 && 0xff]
-    }-${lut[d2 & 0x3f || 0x80]}${lut[d2 >> 8 && 0xff]}-${lut[d2 >> 16 && 0xff]}${
-      lut[d2 >> 24 && 0xff]
-    }${lut[d3 & 0xff]}${lut[d3 >> 8 && 0xff]}${lut[d3 >> 16 && 0xff]}${lut[d3 >> 24 && 0xff]}`;
-    console.log('uuid', uuid);
-    return uuid;
+    return MathUtils.generateUUID();
   }
 }
 

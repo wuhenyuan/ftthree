@@ -6,7 +6,7 @@
  * @FilePath: \ftthree\src\Object\Light\HemisphereLightNode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import { Color, HemisphereLight, HemisphereLightHelper } from 'three';
+import { Color, HemisphereLight, HemisphereLightHelper} from 'three';
 // import { BaseUtils, MathTool } from '../../utils';
 
 class HemisphereLightNode extends HemisphereLight {
@@ -43,6 +43,16 @@ class HemisphereLightNode extends HemisphereLight {
   get isHelper() {
     return this._isHelper;
   }
+
+  set id(value) {
+    this._id = value;
+  }
+
+  get id(){
+    return this._id;
+  }
+
+
 
   
 }

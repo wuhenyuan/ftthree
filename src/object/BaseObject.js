@@ -6,14 +6,14 @@ class BaseObject {
     const opt = {};
     Object.assign(opt, params);
     this.app = params.app;
-    this.privateI = new WeakMap(); // 私有化参数
-    this.privateI.app = params.app;
-    this.privateI.userData = null;
-    this.privateI.type = ''; // Temporary Data
-    this.privateI.tempData = null; // Update internal order ID for fast searching
-    this.privateI.parent = null;
-    this.privateI.children = null; // The proxy object
-    this.privateI.proxyObject = null; // Show important info what we can not wrap into private space, so bind to object
+    // this.privateI = new WeakMap(); // 私有化参数
+    this.app = params.app;
+    this.userData = null;
+    this.type = ''; // Temporary Data
+    this.tempData = null; // Update internal order ID for fast searching
+    this.parent = null;
+    this.children = null; // The proxy object
+    this.proxyObject = null; // Show important info what we can not wrap into private space, so bind to object
     this.name = BaseUtils.parseValue(params.name, '');
     this.id = BaseUtils.parseValue(params.id, '');
     this.uuid = params.uuid || MathTool.generateUUID();

@@ -1,4 +1,4 @@
-import { SpotLight, SpotLightHelper, Object3D } from 'three';
+import { SpotLight, SpotLightHelper, Object3D} from 'three';
 // import { BaseUtils, MathTool } from '../../utils';
 
 class SpotLightNode extends SpotLight {
@@ -44,6 +44,14 @@ class SpotLightNode extends SpotLight {
 
   get isHelper() {
     return this._isHelper;
+  }
+
+  set id(value) {
+    this._id = value;
+  }
+
+  get id(){
+    return this._id;
   }
 
   

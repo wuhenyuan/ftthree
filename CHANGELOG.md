@@ -7,6 +7,7 @@
 - **components): feat(components:** 1.重构 smoke 更新方法 可接收参数更新 geometry 与材质 ([33a57c0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/33a57c0))
 - **components): feat(components:** 调整 fbxloader 对自发光的显示 ([e2a4b14](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2a4b14))
 - **components): feat(components:** 调整 lightmanager ([921e93e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/921e93e))
+- **components): feat(components:** 更新灯类属性 ([f5a1fd1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5a1fd1))
 - **components): feat(components:** 更新 meshline 引用 ([388f43e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/388f43e))
 - **components): feat(components:** 新增反射类案例 ([95bfee3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/95bfee3))
 - **components): feat(components:** 新增模型加载测试页面 ([5e30b44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5e30b44))

@@ -19,9 +19,19 @@ class AmbientLightNode extends AmbientLight {
   // eslint-disable-next-line no-useless-constructor
   constructor(color, intensity) {
     super(color, intensity);
-   
+    
     return this;
   }
+
+  set id(value) {
+    this._id = value;
+  }
+
+  get id(){
+    return this._id;
+  }
+
+
 }
 
 export default AmbientLightNode;

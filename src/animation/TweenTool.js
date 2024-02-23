@@ -14,8 +14,7 @@ import TWEEN from '@tweenjs/tween.js';
  * @description 创建补间动画
  * @param {object} from - 初始化
  * @param {object} to - 目标
- * @param {number} duration- - 动画持续时间（以毫秒为单位）
- * @param   duration
+ * @param {number} duration - 动画持续时间（以毫秒为单位）
  * @param {number} delayTime -  延迟时间（以毫秒为单位）
  * @param {string} lerpType -   缓动类型
  * @returns

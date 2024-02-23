@@ -33,6 +33,16 @@ class DirectionalLightNode extends DirectionalLight {
   get isHelper() {
     return this._isHelper;
   }
+
+  set id(value) {
+    this._id = value;
+  }
+
+  get id(){
+    return this._id;
+  }
+
+
 }
 
 export default DirectionalLightNode;
