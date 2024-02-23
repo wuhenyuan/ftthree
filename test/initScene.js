@@ -15,14 +15,14 @@ const container = document.querySelector('#app');
 const config = {
   environment: {
     render: {
-      exposure:0.8,
-      clearColor:'#000000',
-      toneMapping:'Linear',
-      shadowEnabled:false
+      exposure: 0.8,
+      clearColor: '#000000',
+      toneMapping: 'Linear',
+      shadowEnabled: false
     },
-    fog:{
+    fog: {
       enable: true,
-      color:0x888888,
+      color: 0x888888,
       near: 0,
       far: 10000,
       disabledHeight: true,
@@ -45,14 +45,14 @@ const config = {
         show: true,
         isHelper: true,
         skyColor: 0xffffff,
-        groundColor: 0x888888,
+        groundColor: 0x888888
       },
       {
         type: 'spotLight',
         name: '聚光灯',
         show: true,
         intensity: 6,
-        color: 0xFFFF00,
+        color: 0xffff00,
         isCastShadow: true,
         distance: 60000000,
         angle: 80,
@@ -60,7 +60,7 @@ const config = {
         target: [5, 5, 5],
         isFllowCamera: false,
         bias: 0.0001,
-        mapSize: [2048,2048],
+        mapSize: [2048, 2048],
         radius: 100,
         focus: 1,
         isHelper: true
@@ -78,7 +78,7 @@ const config = {
         target: [5, 5, 5],
         isFllowCamera: false,
         bias: 0.0001,
-        mapSize: [2048,2048],
+        mapSize: [2048, 2048],
         radius: 100,
         focus: 1,
         isHelper: true
@@ -91,6 +91,8 @@ const config = {
 const app = new App(container, config);
 
 console.log(app);
+
+window.ftApp = app;
 
 const mesh = new Mesh(new BoxGeometry(1, 1, 1, 1), new MeshBasicMaterial({ color: 0x00ff00 }));
 app.scene.add(mesh);

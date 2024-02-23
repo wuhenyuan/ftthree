@@ -7,7 +7,7 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { Color, HemisphereLight, HemisphereLightHelper } from 'three';
-import { BaseUtils,MathTool } from '../../utils';
+import { BaseUtils, MathTool } from '../../utils';
 
 class HemisphereLightNode extends HemisphereLight {
   /**
@@ -17,7 +17,7 @@ class HemisphereLightNode extends HemisphereLight {
    * @param {number} intensity - 强度
    * @returns
    */
-  constructor(skyColor, groundColor, intensity,name,id,uuid) {
+  constructor(skyColor, groundColor, intensity, name, id, uuid) {
     super(skyColor, intensity);
     this.groundColor = new Color(groundColor !== undefined ? groundColor : 0xffffff);
     /**
@@ -25,24 +25,24 @@ class HemisphereLightNode extends HemisphereLight {
      * @param {boolean}
      */
     this.isHelper = false;
-     /**
+    /**
      * @description 名称
      */
-     this.name = BaseUtils.parseValue(name, '');
+    this.name = BaseUtils.parseValue(name, '');
 
-     /**
-      * @description 索引id
-      */
-     this.id = BaseUtils.parseValue(id, '');
- 
-     /**
-      * @description 索引uuid
-      */
-     this.uuid = uuid || MathTool.generateUUID();
-     /**
-      *@description 显示/隐藏 辅助线
-      */
-     this.isHelper = false;
+    /**
+     * @description 索引id
+     */
+    this.id = BaseUtils.parseValue(id, MathTool.generateUUID());
+
+    /**
+     * @description 索引uuid
+     */
+    this.uuid = uuid || MathTool.generateUUID();
+    /**
+     *@description 显示/隐藏 辅助线
+     */
+    this.isHelper = false;
     /**
      * @description 显示/隐藏灯光
      * @description
@@ -80,8 +80,6 @@ class HemisphereLightNode extends HemisphereLight {
   get uuid() {
     return this.uuid;
   }
-
- 
 }
 
 export default HemisphereLightNode;

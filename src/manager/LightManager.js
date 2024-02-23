@@ -1,8 +1,4 @@
-import {
-  Group,
-  TextureLoader,
-  Object3D,
-} from 'three';
+import { Group, TextureLoader, Object3D } from 'three';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
 import AmbientLightNode from '../object/light/AmbientLightNode';
 import HemisphereLightNode from '../object/light/HemisphereLightNode';
@@ -15,6 +11,7 @@ import LightHash from '../object/light/LightHash';
 import mathTool from '../utils/MathTool';
 import lensflare0 from '../assets/lensflare/lensflare0.png';
 import lensflare3 from '../assets/lensflare/lensflare3.png';
+import { generateUUID } from 'three/src/math/mathutils';
 
 // import { VolumeLight, VolumeLightRenderer } from '../light/index';
 
@@ -45,7 +42,6 @@ class LightManager {
      * @description 灯光数组
      */
     this.lights = []; // Data caches
-
 
     this.ambient = new Float32Array([0, 0, 0]);
     this.hemisphere = [];
@@ -486,16 +482,13 @@ class LightManager {
     }
   }
 
-
-  
-
   reload(lightsConfig) {
     this.options.data = lightsConfig;
     this.initLights();
   }
 
   clear() {
-    this.group.traverse((child)=>{
+    this.group.traverse(child => {
       child.dispose();
     });
     this.group.clear();

@@ -21,7 +21,7 @@ class DirectionalLightNode extends DirectionalLight {
     /**
      * @description 索引id
      */
-    this.id = BaseUtils.parseValue(id, '');
+    this.id = BaseUtils.parseValue(id, MathTool.generateUUID());
 
     /**
      * @description 索引uuid
@@ -37,7 +37,6 @@ class DirectionalLightNode extends DirectionalLight {
      * @description
      */
     this.show = this.visible;
-
 
     return this;
   }
@@ -71,8 +70,6 @@ class DirectionalLightNode extends DirectionalLight {
   get isHelper() {
     return this._isHelper;
   }
-
-  
 }
 
 export default DirectionalLightNode;

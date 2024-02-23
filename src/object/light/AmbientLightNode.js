@@ -31,7 +31,7 @@ class AmbientLightNode extends AmbientLight {
     /**
      * @description 索引id
      */
-    this.id = BaseUtils.parseValue(id, '');
+    this.id = BaseUtils.parseValue(id, MathTool.generateUUID());
 
     /**
      * @description 索引uuid
