@@ -73,6 +73,7 @@
 - **components:** 更换轴为 threejs 默认轴 ([0e2f810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e2f810))
 - **components:** 更新爆炸光案例 ([07406ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/07406ab))
 - **components:** 更新灯基类节点属性 ([f43ca85](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f43ca85))
+- **components:** 更新灯类属性 ([08dcc55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08dcc55))
 - **components:** 更新 meshline 引用 ([4659baf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4659baf))
 - **components:** 后处理泛光优化 ([4c582bb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c582bb))
 - **components:**  兼容第一人称移动端 ([0b99676](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b99676))
