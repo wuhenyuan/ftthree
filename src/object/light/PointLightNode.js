@@ -2,7 +2,7 @@ import { PointLight, PointLightHelper } from 'three';
 import { BaseUtils, MathTool } from '../../utils';
 
 class PointLightNode extends PointLight {
-  constructor(color, intensity, distance = 0, decay = 1) {
+  constructor(color, intensity, distance = 0, decay = 1, name, id, uuid) {
     super(color, intensity);
     this.color = color;
     this.distance = distance;

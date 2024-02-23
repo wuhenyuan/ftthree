@@ -2,7 +2,17 @@ import { SpotLight, SpotLightHelper, Object3D } from 'three';
 import { BaseUtils, MathTool } from '../../utils';
 
 class SpotLightNode extends SpotLight {
-  constructor(color, intensity, distance = 0, angle = Math.PI / 3, penumbra = 0, decay = 1) {
+  constructor(
+    color,
+    intensity,
+    distance = 0,
+    angle = Math.PI / 3,
+    penumbra = 0,
+    decay = 1,
+    name,
+    id,
+    uuid
+  ) {
     super(color, intensity);
     this.isSpotLight = true;
     this.type = 'SpotLight';
