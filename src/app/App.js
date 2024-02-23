@@ -170,7 +170,6 @@ class App {
    */
   initCamera() {
     this.renderCamera = new Camera(45, this.size[0], this.size[1], 0.1, 10000);
-
     /**
      * @description 相机
      */
@@ -257,7 +256,7 @@ class App {
       // preserveDrawingBuffer: true
     });
 
-    this.renderer.setSize(this.domElement.clientWidth, this.domElement.clientHeight);
+    this.renderer.setSize(this.size[0], this.size[1]);
     this.renderer.setClearColor(params.clearColor || '#000000');
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;

@@ -19,17 +19,9 @@ class AmbientLightNode extends AmbientLight {
   // eslint-disable-next-line no-useless-constructor
   constructor(color, intensity) {
     super(color, intensity);
-
    
-
-    /**
-     * @description 显示/隐藏灯光
-     * @description
-     */
-    this.show = this.visible;
     return this;
   }
-
 }
 
 export default AmbientLightNode;

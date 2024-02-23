@@ -16,47 +16,18 @@ class DirectionalLightNode extends DirectionalLight {
      */
     this.isHelper = false;
 
-    /**
-     * @description 显示/隐藏灯光
-     * @description
-     */
-    this.show = this.visible;
-
     return this;
   }
 
-  // set name(value) {
-  //   this.name = BaseUtils.parseValue(value, '');
-  // }
-
-  // get name() {
-  //   return this.id;
-  // }
-
-  // set id(value) {
-  //   this.id = BaseUtils.parseValue(value, MathTool.generateUUID());
-  // }
-
-  // get id() {
-  //   return this.id;
-  // }
-
-  // set uuid(value) {
-  //   this.uuid = BaseUtils.parseValue(value, MathTool.generateUUID());
-  // }
-
-  // get uuid() {
-  //   return this.uuid;
-  // }
 
   set isHelper(value) {
     if (value) {
       this.helper = new DirectionalLightHelper(this, 5);
-      this.helper.visible = this.isHelper;
       this.add(this.helper);
     } else {
       this.remove(this.helper);
     }
+    this._isHelper = value;
   }
 
   get isHelper() {

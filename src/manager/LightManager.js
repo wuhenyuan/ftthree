@@ -1,4 +1,4 @@
-import { Group, TextureLoader, Object3D } from 'three';
+import { Group, TextureLoader, Object3D} from 'three';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare';
 import AmbientLightNode from '../object/light/AmbientLightNode';
 import HemisphereLightNode from '../object/light/HemisphereLightNode';
@@ -6,12 +6,9 @@ import PointLightNode from '../object/light/PointLightNode';
 import SpotLightNode from '../object/light/SpotLightNode';
 import DirectionalLightNode from '../object/light/DirectionalLightNode';
 // eslint-disable-next-line import/no-unresolved
-import { castShadow, shadowCastingLightsFirst } from '../object/light/lightUtils';
-import LightHash from '../object/light/LightHash';
 import mathTool from '../utils/MathTool';
 import lensflare0 from '../assets/lensflare/lensflare0.png';
 import lensflare3 from '../assets/lensflare/lensflare3.png';
-import { generateUUID } from 'three/src/math/mathutils';
 
 // import { VolumeLight, VolumeLightRenderer } from '../light/index';
 
@@ -42,35 +39,7 @@ class LightManager {
      * @description 灯光数组
      */
     this.lights = []; // Data caches
-
-    this.ambient = new Float32Array([0, 0, 0]);
-    this.hemisphere = [];
-    this.directional = [];
-    this.directionalShadow = [];
-    this.directionalShadowMap = [];
-    this.directionalShadowDepthMap = [];
-    this.directionalShadowMatrix = new Float32Array(0);
-    this.point = [];
-    this.pointShadow = [];
-    this.pointShadowMap = [];
-    this.pointShadowMatrix = new Float32Array(0);
-    this.spot = [];
-    this.spotShadow = [];
-    this.spotShadowMap = [];
-    this.spotShadowDepthMap = [];
-    this.spotShadowMatrix = new Float32Array(0); // Status
-    this.useAmbient = false;
-    this.hemisNum = 0;
-    this.directsNum = 0;
-    this.pointsNum = 0;
-    this.spotsNum = 0;
-    this.directShadowNum = 0;
-    this.pointShadowNum = 0;
-    this.spotShadowNum = 0;
-    this.totalNum = 0;
-    this.shadowsNum = 0; // Hash
-    this.hash = new LightHash();
-
+   
     // 太阳光
     this.sunLight = [];
     this.sunHelper = [];
@@ -80,25 +49,7 @@ class LightManager {
     this.pointLight = [];
   }
 
-  begin() {
-    this.totalNum = 0;
-    this.shadowsNum = 0;
-  }
-
-  push(light) {
-    this.lights[this.totalNum++] = light;
-    if (castShadow(light)) {
-      this.shadowsNum++;
-    }
-  }
-
-  end(sceneData) {
-    this.lights.length = this.totalNum;
-    this.lights.sort(shadowCastingLightsFirst);
-    this._setupCache(sceneData);
-    this.hash.update(this);
-    this.version++;
-  }
+  
 
   /**
    * @description 初始化灯光参数
@@ -192,7 +143,7 @@ class LightManager {
    */
   addAmbientLight({ show, intensity, color, name }) {
     const ambientLight = new AmbientLightNode(color,intensity); // soft white light
-    if (show !== undefined) ambientLight.show = show;
+    if (show !== undefined) ambientLight.visible = show;
     if (name) ambientLight.name = name;
     this.group.add(ambientLight);
     this.lights.push(ambientLight);
@@ -225,7 +176,7 @@ class LightManager {
     position,
     isCastShadow,
     distance,
-    isHelper,
+    isHelper=false,
     normalBias,
     bias,
     angle,
@@ -244,7 +195,7 @@ class LightManager {
     spotLight.decay = 1; // 光线在远处变暗的速度，通常设置为 1 让距离决定光线衰减
     spotLight.distance = distance; // 光线从亮到暗的范围
     spotLight.castShadow = isCastShadow;
-    spotLight.show = show;
+    spotLight.visible = show;
     spotLight.isHelper = isHelper;
     if (isCastShadow) {
       // eslint-disable-next-line no-param-reassign
@@ -315,8 +266,8 @@ class LightManager {
     distance,
     color,
     position,
-    isCastShadow,
-    isHelper,
+    isCastShadow=false,
+    isHelper=false,
     mapSize,
     bias,
     normalBias,
@@ -328,7 +279,8 @@ class LightManager {
     pointLight.name = name;
     pointLight.position.set(...position);
     pointLight.castShadow = isCastShadow;
-    pointLight.show = show;
+    pointLight.visible = show;
+    pointLight.isHelper = isHelper;
     if (isCastShadow) {
       // eslint-disable-next-line no-param-reassign
       mapSize = this.getLightShadowMapSize(mapSize);
@@ -341,7 +293,6 @@ class LightManager {
       pointLight.shadow.normalBias = normalBias || 0; // 圆形表面，缩小受影响的网格，使其不会在自身上投射阴影
       pointLight.shadow.radius = radius || 1;
     }
-    pointLight.isHelper = isHelper;
     this.group.add(pointLight);
     this.lights.push(pointLight);
     // 设置点光源跟随相机
@@ -399,7 +350,7 @@ class LightManager {
     intensity = 1,
     color = '#ffffff',
     isCastShadow,
-    isHelper,
+    isHelper=false,
     near = 1,
     far = 2000,
     bias = 0,
@@ -430,7 +381,7 @@ class LightManager {
     this.sunLight[this.sunList].shadow.camera.bottom = -d;
     this.sunLight[this.sunList].shadow.radius = radius;
     this.sunLight[this.sunList].shadow.focus = focus;
-    this.sunLight[this.sunList].show = show;
+    this.sunLight[this.sunList].visible = show;
     this.group.add(this.sunLight[this.sunList]);
     this.lights.push(this.sunLight[this.sunList]);
     this.sunLight[this.sunList].isHelper = isHelper;
@@ -501,9 +452,8 @@ class LightManager {
     this.isLensflare = false;
     this.lensDistance = 1;
     this.pointLight = [];
-    const name = 'pointLight';
     if (this.vlRender) this.vlRender.dispose();
-    this.app.animationManager.unload(''.concat(name, 'Update_').concat('11'));
+    this.app.animationManager.unload(''.concat('pointLight', 'Update_').concat('11'));
   }
 }
 

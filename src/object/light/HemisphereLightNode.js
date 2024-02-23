@@ -25,27 +25,19 @@ class HemisphereLightNode extends HemisphereLight {
      * @param {boolean}
      */
     this.isHelper = false;
-    
-    /**
-     *@description 显示/隐藏 辅助线
-     */
-    this.isHelper = false;
-    /**
-     * @description 显示/隐藏灯光
-     * @description
-     */
-    this.show = this.visible;
+   
+   
     return this;
   }
 
   set isHelper(value) {
     if (value) {
       this.helper = new HemisphereLightHelper(this, 5);
-      this.helper.visible = this.isHelper;
       this.add(this.helper);
     } else {
       this.remove(this.helper);
     }
+    this._isHelper = value;
   }
 
   get isHelper() {
