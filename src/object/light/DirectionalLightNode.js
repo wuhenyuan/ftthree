@@ -1,18 +1,32 @@
 import { DirectionalLight, DirectionalLightHelper } from 'three';
+import { BaseUtils, MathTool } from '../../utils';
 
 class DirectionalLightNode extends DirectionalLight {
   /**
    * @description 平行光
    * @param {string} color - 颜色
    * @param {number} intensity - 强度
+   * @param {number} name
+   * @param {number} id
+   * @param {number} uuid
    * @returns
    */
-  constructor(color, intensity) {
+  constructor(color, intensity, name, id, uuid) {
     super(color, intensity);
     /**
-     * @description 索引
+     * @description 名称
      */
-    this.index = this.uuid;
+    this.name = BaseUtils.parseValue(name, '');
+
+    /**
+     * @description 索引id
+     */
+    this.id = BaseUtils.parseValue(id, '');
+
+    /**
+     * @description 索引uuid
+     */
+    this.uuid = uuid || MathTool.generateUUID();
     /**
      *@description 显示/隐藏 辅助线
      */
@@ -23,7 +37,25 @@ class DirectionalLightNode extends DirectionalLight {
      * @description
      */
     this.show = this.visible;
+
+
     return this;
+  }
+
+  set id(value) {
+    this.id = value;
+  }
+
+  get id() {
+    return this.id;
+  }
+
+  set uuid(value) {
+    this.uuid = value;
+  }
+
+  get uuid() {
+    return this.uuid;
   }
 
   set isHelper(value) {
@@ -39,6 +71,8 @@ class DirectionalLightNode extends DirectionalLight {
   get isHelper() {
     return this._isHelper;
   }
+
+  
 }
 
 export default DirectionalLightNode;

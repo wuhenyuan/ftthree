@@ -35,6 +35,7 @@ import FogManager from '../manager/FogManager';
 import ShadowManager from '../manager/ShadowManager';
 import { ToneMappingType } from '../enum';
 import EventManager from '../manager/EventManager';
+import { BaseUtils } from '../utils';
 
 class App {
   /**
@@ -74,17 +75,15 @@ class App {
      */
     this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
 
-
     /**
      * @description 场景对象树
      * @type {Map}
      */
     this.objectTree = new Map();
 
-
     this.initScene();
     this.initCamera();
-    this.initRenderer(this.sceneOpts.environment.render);
+    this.initRenderer(this.sceneOpts.environment.renderer);
     this.initLights(this.sceneOpts.environment.lights);
     this.initFog(this.sceneOpts.environment.fog);
 
@@ -159,7 +158,6 @@ class App {
     this.logoCamera.up.fromArray([0, 1, 0]);
   }
 
-
   initEvents() {
     const evens = new EventManager(this);
     this.evensManager = evens;
@@ -202,14 +200,14 @@ class App {
         color: 0xffffff
       }
     ];
-    Object.assign(defaultOpts, opts);
+    const params = BaseUtils.parseValue(opts,defaultOpts);
+
 
     /**
      * @description 灯光控制器
      */
     this.lightManager = new LightManager(this);
-    this.lightManager.initLights(opts);
-
+    this.lightManager.initLights(params);
 
     /**
      * @description 场景灯光数组
@@ -221,9 +219,10 @@ class App {
   initModel() {}
 
   initFog(opts) {
+   
     const defaultOpts = {
       enable: true,
-      color:'#ffffff',
+      color: '#ffffff',
       near: 0,
       far: 10000,
       disabledHeight: true,
@@ -231,25 +230,23 @@ class App {
       fogTop: 300,
       isDefault: true
     };
-    Object.assign(defaultOpts, opts);
+    const params = BaseUtils.parseValue(opts,defaultOpts);
 
     /**
      * @description 雾管理器
      */
     this.fogManager = new FogManager(this);
-    this.fogManager.setFogs(opts);
+    this.fogManager.setFogs(params);
   }
-
 
   initRenderer(opts) {
     const defaultOpts = {
-      exposure:0.8,
-      clearColor:'#000000',
-      toneMapping:'Linear',
-      shadowEnabled:false
+      exposure: 0.8,
+      clearColor: '#000000',
+      toneMapping: 'Linear',
+      shadowEnabled: false
     };
-    Object.assign(defaultOpts,opts);
-
+    const params = BaseUtils.parseValue(opts,defaultOpts);
     /**
      * @description  渲染器
      */
@@ -261,15 +258,15 @@ class App {
     });
 
     this.renderer.setSize(this.domElement.clientWidth, this.domElement.clientHeight);
-    this.renderer.setClearColor(opts.clearColor || '#000000');
+    this.renderer.setClearColor(params.clearColor || '#000000');
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.toneMapping = ToneMappingType[opts.toneMapping] || ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = opts.exposure || 1;
+    this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = params.exposure || 1;
     //  this.renderer.outputEncoding = opts.outputEncoding || 3001;  // 已被停用
     this.domElement.appendChild(this.renderer.domElement);
 
     this.shadowManger = new ShadowManager(this);
-    this.shadowManger.setEnabled(opts.shadowEnabled);
+    this.shadowManger.setEnabled(params.shadowEnabled);
 
     // hdr
   }
