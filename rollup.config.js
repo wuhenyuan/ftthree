@@ -38,7 +38,7 @@ export default {
   ],
   output: {
     format: 'umd',
-    name: 'ftthree',
+    name: 'ftThree',
     file: 'build/ftthree.js'
   }
 };
