@@ -275,7 +275,7 @@ class App {
   resize() {
     this.size = [this.domElement.clientWidth, this.domElement.clientHeight];  // update canvas 尺寸
     const width = this.size[0];
-    const height = this.height[1];
+    const height = this.size[1];
     this.renderer.setSize(width, height);
     // css3drender
   }
