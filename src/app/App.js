@@ -159,8 +159,8 @@ class App {
   }
 
   initEvents() {
-    const events = new EventManager(this);
-    this.eventsManager = events;
+    const evens = new EventManager(this);
+    this.evensManager = evens;
   }
 
   initPicker() {}
@@ -273,17 +273,21 @@ class App {
   initController() {}
 
   resize() {
-    this.size = [this.domElement.clientWidth, this.domElement.clientHeight];  // update canvas 尺寸
+    this.size = [this.domElement.clientWidth,this.domElement.clientHeight];
     const width = this.size[0];
     const height = this.size[1];
+    // Update camera
+    this.activeCamera.aspect = width /height;
+    this.activeCamera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
-    // css3drender
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.render();
   }
-
 
   set size(value) {
     this._size = value;
   }
+  
 
   get size() {
     return this._size;
