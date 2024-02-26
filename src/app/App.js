@@ -274,9 +274,13 @@ class App {
 
   resize() {
     const width = this.size[0];
-    const height = this.height[1];
+    const height = this.size[1];
+    // Update camera
+    this.activeCamera.aspect = width /height;
+    this.activeCamera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
-    // css3drender
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.render();
   }
 
   // 右键菜单弹出，阻止冒泡
