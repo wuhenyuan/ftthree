@@ -1,4 +1,4 @@
-## 0.3.5 (2024-02-23)
+## 0.3.5 (2024-02-26)
 
 ### ✨ Features | 新功能
 
@@ -189,6 +189,7 @@
 - **components:** 修复景深 ([75c4134](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/75c4134))
 - **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
 - **components:** 修复围墙翻转 bug ([3d73024](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d73024))
+- **components:** 修复 resize 的问题 ([bac0a47](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bac0a47))
 - **components:** 修复 ssr 功能 ([4233b20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4233b20))
 - **components:** 修改反射以及外轮廓逻辑 ([d76e18b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d76e18b))
 - **components:** 修改流动飞线、曲线材质，处理黑色背景贴图透明问题 ([22ebbbb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/22ebbbb))

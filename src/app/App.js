@@ -273,10 +273,20 @@ class App {
   initController() {}
 
   resize() {
+    this.size = [this.domElement.clientWidth, this.domElement.clientHeight];  // update canvas 尺寸
     const width = this.size[0];
     const height = this.height[1];
     this.renderer.setSize(width, height);
     // css3drender
+  }
+
+
+  set size(value) {
+    this._size = value;
+  }
+
+  get size() {
+    return this._size;
   }
 
   // 右键菜单弹出，阻止冒泡
