@@ -159,8 +159,8 @@ class App {
   }
 
   initEvents() {
-    const evens = new EventManager(this);
-    this.evensManager = evens;
+    const events = new EventManager(this);
+    this.eventsManager = events;
   }
 
   initPicker() {}
@@ -274,13 +274,9 @@ class App {
 
   resize() {
     const width = this.size[0];
-    const height = this.size[1];
-    // Update camera
-    this.activeCamera.aspect = width /height;
-    this.activeCamera.updateProjectionMatrix();
+    const height = this.height[1];
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.render();
+    // css3drender
   }
 
   // 右键菜单弹出，阻止冒泡

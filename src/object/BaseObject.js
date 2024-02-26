@@ -6,27 +6,47 @@ class BaseObject {
     const opt = {};
     Object.assign(opt, params);
     this.app = params.app;
-    // this.privateI = new WeakMap(); // 私有化参数
+    this.privateI = new WeakMap(); // 私有化参数
     this.app = params.app;
-    this.userData = null;
-    this.type = ''; // Temporary Data
-    this.tempData = null; // Update internal order ID for fast searching
-    this.parent = null;
-    this.children = null; // The proxy object
-    this.proxyObject = null; // Show important info what we can not wrap into private space, so bind to object
+    this.userData = {};
+    this.type = this.constructor.type; 
+    this.tempData = null; // 临时数据
+    this.parent = null; // 父节点
+    this.children = null; // 子节点
+    this.proxyObject = null; // 显示重要的信息，我们不能包装到私人空间，所以绑定到对象
+    // 绑定标识
     this.name = BaseUtils.parseValue(params.name, '');
     this.id = BaseUtils.parseValue(params.id, '');
     this.uuid = params.uuid || MathTool.generateUUID();
 
+    this.isBaseObject = true;  // 标识
+
     this.node = null; // o3d载体
-    this.isBaseObject = true;
+    this._position = null;  // 坐标
+    this._scale = null;  // 缩放
+    this._rotation = null;  // 旋转
     this._loaderEnd = false;  // 加载完成标识
-    this._counter = this.constructor.Counter;
+    this._counter = this.constructor.Counter;  // 当前计数
+    this._ignoreRaycast = this.constructor.ignoreRaycast;  // 是否被射线过滤
     this._visible = true; // 默认可见
+    this._enabled = true; // 默认启用
   }
 
   get object() {
     return this.node;
+  }
+
+  
+  /**
+   * @description 设置/获取对象启用状态
+   * @param {boolean} value - 是否启用
+   */ 
+  set enabled(value) {
+    this._enabled = !!value; 
+  }
+
+  get enabled() {
+    return this._enabled;
   }
 
    /**
@@ -57,11 +77,13 @@ class BaseObject {
   set position(value) {
     if (Array.isArray(value)) {
       this.object.position.set(...value);
+      this._position = value;
     }
   }
 
   get position() {
-    return this.object.position.toArray();
+    // return this.object.position.toArray();
+    return this._position;
   }
 
   /**
@@ -71,18 +93,29 @@ class BaseObject {
   set rotation(value) {
     if (Array.isArray(value)) {
       this.object.rotation.set(...MathTool.anglesToRadians(value));
+      this._rotation = value;
     }
   }
 
   get rotation() {
-    return this.object.rotation.toArray();
+    return this._rotation;
+  }
+
+  set scale(value) {
+    if (Array.isArray(value)) {
+      this.object.scale.set(...value);
+      this._scale = value;
+    }
+  }
+
+  get scale() {
+    return this._scale;
   }
 
   /**
    * 对象克隆
    *
-   * @param {boolean} value - 是否可见
-   * @param recursive
+   * @param {boolean} recursive - 是否递归内部
    */ 
   clone(recursive) {
     return new this.constructor().copy( this, recursive );
@@ -198,8 +231,36 @@ class BaseObject {
     }
     return false;
   }
+
+  
+  /**
+   * 设置/获取对象是否不被射线检测
+   *
+   * @param {boolean} value - 是否被射线检测
+   */ 
+  set ignoreRaycast(value) {
+    this._ignoreRaycast = !!value;
+  }
+
+  get ignoreRaycast() {
+    return this._ignoreRaycast;
+  }
+
+  setStyle() {}
+
+  getStyle() {}
+
+  set style(value) {
+    this.setStyle(value);
+  }
+
+  get style() {
+    return this.getStyle();
+  }
 }
 
 BaseObject.Counter = 0;  // 计数
+BaseObject.ignoreRaycast = false;
+BaseObject.type = 'BaseObject';
 
 export default BaseObject;

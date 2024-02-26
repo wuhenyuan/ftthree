@@ -168,8 +168,8 @@ class CameraController extends BaseController {
   set distanceLimited(value) {
     if (Array.isArray(value)) {
       const [min, max] = value;
-      this.orbit.minDistance = min;
-      this.orbit.maxDistance = max;
+      this.orbit.minDistance = Math.min(min, max);
+      this.orbit.maxDistance = Math.max(min, max);
       this.updateDistance();
     }
   }
