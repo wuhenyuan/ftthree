@@ -285,7 +285,6 @@ class App {
 
   initEnvironment(value) {
     const defaultOpts = {
-      show: true,
       type: 'neutral',
       path: ''
     };
@@ -391,11 +390,7 @@ class App {
    * @param {string} type - 类型
    * @param {string} path - 贴图路径
    */
-  set environment({ show, type, path }) {
-    if (!show) {
-      this.scene.environment = null;
-      return;
-    }
+  set environment({ type, path }) {
     this._extendPmrem.getEnvironmentMap(
       path,
       type,

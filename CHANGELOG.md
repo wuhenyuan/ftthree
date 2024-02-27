@@ -204,6 +204,7 @@
 - **components:** fbxloader 新增 dds 以及 tga 支持 ([ada69e6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ada69e6))
 - **components:** feat: 优化取消动画的注册 unlaod 逻辑 ([cd63531](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cd63531))
 - **components:** fte 重构，框架搭建 ([d5f8db1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d5f8db1))
+- **components:** hdr 类以及背景类调整 ([274ea3e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/274ea3e))
 - **components:** hdr 新增 exr 加载类型 ([3fd18af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3fd18af))
 - **components:** he 合并代码 ([4bd18b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bd18b2))
 - **components:** object3d 默认 z 向上 ([80fae80](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80fae80))
