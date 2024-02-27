@@ -9,21 +9,18 @@ import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment';
 
-
-
 class ExtendPMREM {
   constructor(renderer) {
     this.pmremGenerator = new PMREMGenerator(renderer);
     this.equirectangularMapCache = new Map();
   }
 
-
   /**
    * @description 获取环境贴图
    * @param {string} path - 纹理路径
    * @param {string} type - 类型
    * @param {Function} callback - 回调函数
-   * @returns 
+   * @returns
    */
   getEnvironmentMap(path, type, callback) {
     this.pmremGenerator.compileEquirectangularShader();
@@ -34,7 +31,6 @@ class ExtendPMREM {
         callback(this.equirectangularMapCache.get(path));
       });
     }
-
     // eslint-disable-next-line consistent-return
     return new Promise((resolve, reject) => {
       if (type === 'hdr') {
@@ -88,6 +84,27 @@ class ExtendPMREM {
       } else if (type === 'none') {
         return Promise.resolve({ envMap: null });
       }
+    });
+  }
+
+  getBackground(path, callback) {
+    return new Promise((resolve, reject) => {
+      new RGBELoader().setDataType(HalfFloatType).load(
+        path,
+        rgbmMap => {
+          const texture = rgbmMap;
+          // texture.flipY = false;
+          texture.mapping = EquirectangularReflectionMapping;
+          texture.magFilter = LinearFilter;
+          const envMap = this.pmremGenerator.fromEquirectangular(texture).texture;
+          resolve({ envMap });
+          texture.dispose();
+          callback(envMap);
+          this.equirectangularMapCache.set(path, envMap);
+        },
+        undefined,
+        reject
+      );
     });
   }
 }

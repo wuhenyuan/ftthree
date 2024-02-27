@@ -20,9 +20,9 @@ const config = {
       toneMapping: 'ACESFilmic',
       shadowEnabled: true
     },
-    background: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg', // rgb(255,0,0) || '#FFFFFF' || 0Xffffff
+    background: 'http://10.0.3.243:60034/version-test/scene/11569/fdc75308-9e5a-4f0a-86d4-b64639bff262.hdr', // rgb(255,0,0) || '#FFFFFF' || 0Xffffff
     envMap: {
-      type: 'none',  //  neutral || exr || hdr || png ||jpg || jpeg || none
+      type: 'hdr',  //  neutral || exr || hdr || png ||jpg || jpeg || none
       path: 'http://10.0.3.243:60034/version-test/scene/11569/fdc75308-9e5a-4f0a-86d4-b64639bff262.hdr'
     },
     // background:'rgb(255,255,0)',

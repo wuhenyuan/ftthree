@@ -405,7 +405,6 @@ class App {
           1,
           1
         );
-        console.log(this.scene.environment.fogColor);
       },
       BaseUtils.utilsGetFileType(path)
     );
@@ -419,7 +418,14 @@ class App {
     if (BaseUtils.isColorString(value)) {
       this.scene.background = new Color(value);
     } else if (BaseUtils.isImage) {
-      this.scene.background = new TextureLoader().load(value);
+      const extension = BaseUtils.utilsGetFileType(value);
+      if (extension === 'jpg' || extension === 'png') {
+        this.scene.background = new TextureLoader().load(value);
+      } else {
+        this._extendPmrem.getBackground(value, envmap => {
+          this.scene.background = envmap;
+        });
+      }
     }
     this._background = value;
   }
