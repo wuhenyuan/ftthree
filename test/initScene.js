@@ -20,6 +20,8 @@ const config = {
       toneMapping: 'ACESFilmic',
       shadowEnabled: true
     },
+    background: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg',
+    // background:'rgb(255,255,0)',
     fog: {
       enable: true,
       color: 0x888888,

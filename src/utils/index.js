@@ -8,5 +8,6 @@
  */
 import BaseUtils from './BaseUtils';
 import MathTool from './MathTool';
+import ObjectUtils from './ObjectUtils';
 
-export { BaseUtils, MathTool };
+export { BaseUtils, MathTool,ObjectUtils };

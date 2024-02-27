@@ -47,6 +47,7 @@ class App {
   constructor(dom, params) {
     // this.private = new WeakMap(); // 私有化获取
     this.sceneOpts = params;
+    const { environment } = this.sceneOpts;
     /**
      * @description 版本号
      * @type {REVISION}
@@ -83,9 +84,10 @@ class App {
 
     this.initScene();
     this.initCamera();
-    this.initRenderer(this.sceneOpts.environment.renderer);
-    this.initLights(this.sceneOpts.environment.lights);
-    this.initFog(this.sceneOpts.environment.fog);
+    this.initRenderer(environment.renderer);
+    this.initLights(environment.lights);
+    this.initFog(environment.fog);
+    this.initBackground(environment.background);
 
     const logoViews = [
       {
@@ -199,8 +201,7 @@ class App {
         color: 0xffffff
       }
     ];
-    const params = BaseUtils.parseValue(opts,defaultOpts);
-
+    const params = BaseUtils.parseValue(opts, defaultOpts);
 
     /**
      * @description 灯光控制器
@@ -218,7 +219,6 @@ class App {
   initModel() {}
 
   initFog(opts) {
-   
     const defaultOpts = {
       enable: true,
       color: '#ffffff',
@@ -229,7 +229,7 @@ class App {
       fogTop: 300,
       isDefault: true
     };
-    const params = BaseUtils.parseValue(opts,defaultOpts);
+    const params = BaseUtils.parseValue(opts, defaultOpts);
 
     /**
      * @description 雾管理器
@@ -245,7 +245,7 @@ class App {
       toneMapping: 'Linear',
       shadowEnabled: false
     };
-    const params = BaseUtils.parseValue(opts,defaultOpts);
+    const params = BaseUtils.parseValue(opts, defaultOpts);
     /**
      * @description  渲染器
      */
@@ -267,17 +267,42 @@ class App {
     this.shadowManger = new ShadowManager(this);
     this.shadowManger.setEnabled(params.shadowEnabled);
 
-    // hdr
+  }
+
+
+  set background(value) {
+    if (BaseUtils.isColorString(value)) {
+      this.scene.background = new Color(value);
+    } else if (BaseUtils.isImage) {
+      this.scene.background = new TextureLoader().load(value);
+    }
+  }
+
+  get background() {
+    return this._background;
+  }
+
+  initBackground(value) {
+    const defaultOpts = new Color('#ffffff');
+    const param = BaseUtils.parseValue(value, defaultOpts);
+    /**
+     * @description  场景背景
+     */
+    this.background = param;
+  }
+
+  initEnvironment() {
+
   }
 
   initController() {}
 
   resize() {
-    this.size = [this.domElement.clientWidth,this.domElement.clientHeight];
+    this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
     const width = this.size[0];
     const height = this.size[1];
     // Update camera
-    this.activeCamera.aspect = width /height;
+    this.activeCamera.aspect = width / height;
     this.activeCamera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -287,7 +312,6 @@ class App {
   set size(value) {
     this._size = value;
   }
-  
 
   get size() {
     return this._size;
