@@ -20,7 +20,12 @@ const config = {
       toneMapping: 'ACESFilmic',
       shadowEnabled: true
     },
-    background: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg',
+    background: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg', // rgb(255,0,0) || '#FFFFFF' || 0Xffffff
+    envMap: {
+      show: false,
+      type: 'hdr',
+      path: 'http://10.0.3.243:60034/version-test/scene/11569/fdc75308-9e5a-4f0a-86d4-b64639bff262.hdr'
+    },
     // background:'rgb(255,255,0)',
     fog: {
       enable: true,
@@ -33,56 +38,56 @@ const config = {
       isDefault: true
     },
     lights: [
-      {
-        type: 'ambientLight',
-        intensity: 10,
-        show: true,
-        name: '主光源',
-        color: 0xffffff
-      },
-      {
-        type: 'hemiLight',
-        name: '灯光1',
-        intensity: 1,
-        show: true,
-        isHelper: true,
-        skyColor: 0xffffff,
-        groundColor: 0x888888
-      },
-      {
-        type: 'spotLight',
-        name: '聚光灯',
-        show: true,
-        intensity: 6,
-        color: 0xffff00,
-        isCastShadow: true,
-        distance: 60000000,
-        angle: 80,
-        position: [10, 10, 10],
-        target: [5, 5, 5],
-        isFllowCamera: false,
-        bias: 0.0001,
-        mapSize: [2048, 2048],
-        radius: 100,
-        focus: 1,
-        isHelper: true
-      }
       // {
-      //   type: 'pointLight',
-      //   name: '点光源',
+      //   type: 'ambientLight',
+      //   intensity: 10,
+      //   show: true,
+      //   name: '主光源',
+      //   color: 0xffffff
+      // },
+      // {
+      //   type: 'hemiLight',
+      //   name: '灯光1',
+      //   intensity: 1,
+      //   show: true,
+      //   isHelper: true,
+      //   skyColor: 0xffffff,
+      //   groundColor: 0x888888
+      // },
+      // {
+      //   type: 'spotLight',
+      //   name: '聚光灯',
       //   show: true,
       //   intensity: 6,
-      //   color: 0xFFB6C1,
+      //   color: 0xffff00,
       //   isCastShadow: true,
-      //   distance: 60,
+      //   distance: 60000000,
+      //   angle: 80,
       //   position: [10, 10, 10],
+      //   target: [5, 5, 5],
       //   isFllowCamera: false,
       //   bias: 0.0001,
       //   mapSize: [2048, 2048],
       //   radius: 100,
-      //   isHelper: true,
-      //   normalBias:0.001
+      //   focus: 1,
+      //   isHelper: true
       // }
+      // // {
+      // //   type: 'pointLight',
+      // //   name: '点光源',
+      // //   show: true,
+      // //   intensity: 6,
+      // //   color: 0xFFB6C1,
+      // //   isCastShadow: true,
+      // //   distance: 60,
+      // //   position: [10, 10, 10],
+      // //   isFllowCamera: false,
+      // //   bias: 0.0001,
+      // //   mapSize: [2048, 2048],
+      // //   radius: 100,
+      // //   isHelper: true,
+      // //   normalBias:0.001
+      // // }
     ]
   },
   attribution: false

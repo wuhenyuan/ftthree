@@ -1,0 +1,95 @@
+import {
+  PMREMGenerator,
+  TextureLoader,
+  HalfFloatType,
+  EquirectangularReflectionMapping,
+  LinearFilter
+} from 'three';
+import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment';
+
+
+
+class ExtendPMREM {
+  constructor(renderer) {
+    this.pmremGenerator = new PMREMGenerator(renderer);
+    this.equirectangularMapCache = new Map();
+  }
+
+
+  /**
+   * @description 获取环境贴图
+   * @param {string} path - 纹理路径
+   * @param {string} type - 类型
+   * @param {Function} callback - 回调函数
+   * @returns 
+   */
+  getEnvironmentMap(path, type, callback) {
+    this.pmremGenerator.compileEquirectangularShader();
+
+    if (this.equirectangularMapCache.has(path)) {
+      return new Promise(resolve => {
+        resolve({ envMap: this.equirectangularMapCache.get(path) });
+        callback(this.equirectangularMapCache.get(path));
+      });
+    }
+
+    // eslint-disable-next-line consistent-return
+    return new Promise((resolve, reject) => {
+      if (type === 'hdr') {
+        new RGBELoader().setDataType(HalfFloatType).load(
+          path,
+          rgbmMap => {
+            const texture = rgbmMap;
+            // texture.flipY = false;
+            texture.mapping = EquirectangularReflectionMapping;
+            texture.magFilter = LinearFilter;
+            const envMap = this.pmremGenerator.fromEquirectangular(texture).texture;
+            resolve({ envMap });
+            texture.dispose();
+            callback(envMap);
+            this.equirectangularMapCache.set(path, envMap);
+          },
+          undefined,
+          reject
+        );
+      } else if (type === 'neutral') {
+        const envMap = this.pmremGenerator.fromScene(new RoomEnvironment()).texture;
+        resolve({ envMap });
+        callback(envMap);
+      } else if (type === 'exr') {
+        new EXRLoader().setDataType(HalfFloatType).load(
+          path,
+          rgbmMap => {
+            const texture = rgbmMap;
+            // texture.flipY = false;
+            texture.mapping = EquirectangularReflectionMapping;
+            texture.magFilter = LinearFilter;
+            const envMap = this.pmremGenerator.fromEquirectangular(texture).texture;
+            resolve({ envMap });
+            texture.dispose();
+            callback(envMap);
+          },
+          undefined,
+          reject
+        );
+      } else if (type === 'png' || type === 'jpg' || type === 'jpeg') {
+        new TextureLoader().load(path, rgbmMap => {
+          // texture.encoding = THREE.sRGBEncoding;
+          const texture = rgbmMap;
+          const rt = this.pmremGenerator.fromEquirectangular(texture);
+          const envMap = rt.texture;
+          resolve({ envMap, renderTarget: rt });
+          texture.dispose();
+          callback(envMap, rt);
+          this.equirectangularMapCache.set(path, envMap);
+        });
+      } else if (type === 'none') {
+        return Promise.resolve({ envMap: null });
+      }
+    });
+  }
+}
+
+export default ExtendPMREM;

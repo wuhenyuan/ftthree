@@ -35,7 +35,8 @@ import FogManager from '../manager/FogManager';
 import ShadowManager from '../manager/ShadowManager';
 import { ToneMappingType } from '../enum';
 import EventManager from '../manager/EventManager';
-import { BaseUtils } from '../utils';
+import { BaseUtils, ObjectUtils } from '../utils';
+import { ExtendPMREM } from '../environment';
 
 class App {
   /**
@@ -87,7 +88,12 @@ class App {
     this.initRenderer(environment.renderer);
     this.initLights(environment.lights);
     this.initFog(environment.fog);
+
+    //
+    this._extendPmrem = new ExtendPMREM(this.renderer);
+
     this.initBackground(environment.background);
+    this.initEnvironment(environment.envMap);
 
     const logoViews = [
       {
@@ -266,20 +272,6 @@ class App {
 
     this.shadowManger = new ShadowManager(this);
     this.shadowManger.setEnabled(params.shadowEnabled);
-
-  }
-
-
-  set background(value) {
-    if (BaseUtils.isColorString(value)) {
-      this.scene.background = new Color(value);
-    } else if (BaseUtils.isImage) {
-      this.scene.background = new TextureLoader().load(value);
-    }
-  }
-
-  get background() {
-    return this._background;
   }
 
   initBackground(value) {
@@ -291,8 +283,14 @@ class App {
     this.background = param;
   }
 
-  initEnvironment() {
-
+  initEnvironment(value) {
+    const defaultOpts = {
+      show: true,
+      type: 'neutral',
+      path: ''
+    };
+    const opts = BaseUtils.parseValue(value, defaultOpts);
+    this.environment = opts;
   }
 
   initController() {}
@@ -386,6 +384,53 @@ class App {
     } catch (e) {
       // console.log(e);
     }
+  }
+
+  /**
+   * @description 设置环境贴图
+   * @param {string} type - 类型
+   * @param {string} path - 贴图路径
+   */
+  set environment({ show, type, path }) {
+    if (!show) {
+      this.scene.environment = null;
+      return;
+    }
+    this._extendPmrem.getEnvironmentMap(
+      path,
+      type,
+      (envmap, rt) => {
+        this.scene.environment = envmap;
+        this._environment = { type, path };
+        this.scene.environment.fogColor = ObjectUtils.utilsReadRenderTargetPixels(
+          this.renderer,
+          rt,
+          10,
+          10,
+          1,
+          1
+        );
+        console.log(this.scene.environment.fogColor);
+      },
+      BaseUtils.utilsGetFileType(path)
+    );
+  }
+
+  get environment() {
+    return this._environment;
+  }
+
+  set background(value) {
+    if (BaseUtils.isColorString(value)) {
+      this.scene.background = new Color(value);
+    } else if (BaseUtils.isImage) {
+      this.scene.background = new TextureLoader().load(value);
+    }
+    this._background = value;
+  }
+
+  get background() {
+    return this._background;
   }
 
   /**

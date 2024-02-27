@@ -1,4 +1,4 @@
-## 0.3.5 (2024-02-26)
+## 0.3.5 (2024-02-27)
 
 ### ✨ Features | 新功能
 
@@ -99,6 +99,7 @@
 - **components:** 新增 上升粒子-配置-position ([d1ed57e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1ed57e))
 - **components:** 新增：2 个方法，指定缓存加载专题模型，传入专题名称移除该专题模型组,以及定版本号。 ([8db5479](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8db5479))
 - **components:** 新增爆炸光特效，以及去掉 viewer 的 tween 执行默认函数 ([eb8324c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eb8324c))
+- **components:** 新增背景类 ([36ffa90](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/36ffa90))
 - **components:** 新增背景类 ([9eddefc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9eddefc))
 - **components:** 新增边角模糊，功能未调试完毕 ([ee0d3b5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ee0d3b5))
 - **components:** 新增场景配置的 webm，以及调整 webm 参数 ([a2ca477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2ca477))
