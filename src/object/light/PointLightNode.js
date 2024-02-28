@@ -4,7 +4,6 @@ import { PointLight, PointLightHelper } from 'three';
 class PointLightNode extends PointLight {
   constructor(color, intensity, distance = 0, decay = 1) {
     super(color, intensity);
-    this.color = color;
     this.distance = distance;
     this.decay = decay; // for physically correct lights, should be 2.
 
@@ -12,7 +11,6 @@ class PointLightNode extends PointLight {
      * @description 显示/隐藏辅助线
      */
     this.isHelper = false;
-
    
     return this;
   }

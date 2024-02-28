@@ -70,23 +70,23 @@ const config = {
         radius: 100,
         focus: 1,
         isHelper: true
+      },
+      {
+        type: 'pointLight',
+        name: '点光源',
+        show: true,
+        intensity: 1,
+        color: 0xFFB6C1,
+        isCastShadow: true,
+        distance: 60,
+        position: [10, 10, 10],
+        isFllowCamera: true,
+        bias: 0.0001,
+        mapSize: [2048, 2048],
+        radius: 100,
+        isHelper: true,
+        normalBias:0.001
       }
-      // {
-      //   type: 'pointLight',
-      //   name: '点光源',
-      //   show: true,
-      //   intensity: 6,
-      //   color: 0xFFB6C1,
-      //   isCastShadow: true,
-      //   distance: 60,
-      //   position: [10, 10, 10],
-      //   isFllowCamera: false,
-      //   bias: 0.0001,
-      //   mapSize: [2048, 2048],
-      //   radius: 100,
-      //   isHelper: true,
-      //   normalBias:0.001
-      // }
     ]
   },
   attribution: false
@@ -103,7 +103,7 @@ mesh.rotateX(-Math.PI / 2);
 app.scene.add(mesh);
 
 
-const mesh1 = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0x00ff00 }));
-mesh1.position.set(2,2,2);
-mesh1.rotateX(-Math.PI / 2);
-app.scene.add(mesh1);
+// const mesh1 = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0x00ff00 }));
+// mesh1.position.set(2,2,2);
+// mesh1.rotateX(-Math.PI / 2);
+// app.scene.add(mesh1);
