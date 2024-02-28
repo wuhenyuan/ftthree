@@ -97,9 +97,9 @@ class App {
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
 
-    this.initBackground(environment.background);
-    this.initEnvironment(environment.envMap);
-    this.initFog(environment.fog);
+    // this.initBackground(environment.background);
+    // this.initEnvironment(environment.envMap);
+    // this.initFog(environment.fog);
 
     /**
      * @description 设置/获取像素比 默认为1，可设置为0-1之间的数值 数值越大，渲染效果越清晰（帧率降低），
@@ -510,6 +510,14 @@ class App {
   create(params) {
     console.log(params);
     return this.objectManger.create(params);
+  }
+
+  /**
+   * @description 根据id获取对象方法
+   * @param  {string|number} id - 唯一标识
+   */
+  getObjectById(id) {
+    return this.objects.getObjectById(id);
   }
 }
 
