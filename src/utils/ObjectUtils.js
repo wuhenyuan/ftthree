@@ -58,7 +58,7 @@ class ObjectUtils {
 
     while (obj2) {
       if (test(obj2)) {
-        result = obj;
+        result = obj2;
         if (!topMost) break;
       }
       obj2 = obj2.parent;
@@ -145,10 +145,15 @@ class ObjectUtils {
    * @param {Object3D} obj - 3d对象
    */
   static utilsDisposeMesh(obj) {
-    this.utilsDisposeNode(obj);
+    if (obj) {
+      for (let i = obj.children.length - 1; i >= 0; i--) {
+        this.utilsDisposeMesh(obj.children[i]);
+        this.utilsDisposeNode(obj.children[i]);
+      }
+    }
   }
 
-  static disposeNode(obj) {
+  static utilsDisposeNode(obj) {
     if (!obj || obj._isDisposed) return;
     obj._isDisposed = true;
     if (obj.geometry && !obj.isSprite) {
@@ -221,6 +226,34 @@ class ObjectUtils {
     mixer.stopAllAction();
     mixer.uncacheRoot(mixer.getRoot());
     if (obj.clock) obj.clock.stop();
+  }
+
+  /**
+   * 数组添加元素
+   *
+   * @param {Array} arr - 目标数组
+   * @param {any} node - 目标元素
+   */
+  static utilsArrayAddNode(arr, node) {
+    if (!arr || !Array.isArray(arr)) return;
+    const i = arr.indexOf(node);
+    if (i === -1) {
+      arr.push(node);
+    }
+  }
+
+  /**
+   * 数组删除元素
+   *
+   * @param {Array} arr - 目标数组
+   * @param {any} node - 目标元素
+   */
+  static utilsArrayRemoveNode(arr, node) {
+    if (!arr || !Array.isArray(arr)) return;
+    const i = arr.indexOf(node);
+    if (i > -1) {
+      arr.splice(i, 1);
+    }
   }
 }
 

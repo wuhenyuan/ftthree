@@ -5,7 +5,7 @@ import NodeMixin from './NodeMixin';
  * object3d检查是否已经创建代理对象方法
  */
 Object3D.prototype.hasProxy = function () {
-  return this.userData?.pId;
+  return this.userData?.pId !== undefined;
 };
 
 /**

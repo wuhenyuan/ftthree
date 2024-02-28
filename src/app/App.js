@@ -307,6 +307,7 @@ class App {
   initObject(params) {
     this.objectManger = new ObjectManager(this);
     const { models } = params;
+    if (!models) return;
     models.forEach(el => {
       this.create(el);
     });
@@ -449,7 +450,7 @@ class App {
           1
         );
       },
-      BaseUtils.utilsGetFileType(path)
+      ObjectUtils.utilsGetFileType(path)
     );
   }
 
@@ -461,7 +462,7 @@ class App {
     if (BaseUtils.isColorString(value)) {
       this.scene.background = new Color(value);
     } else if (BaseUtils.isImage) {
-      const extension = BaseUtils.utilsGetFileType(value);
+      const extension = ObjectUtils.utilsGetFileType(value);
       if (extension === 'jpg' || extension === 'png') {
         this.scene.background = new TextureLoader().load(value);
       } else {

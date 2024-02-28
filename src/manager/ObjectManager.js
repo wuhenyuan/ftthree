@@ -2,6 +2,7 @@ import { Group } from 'three';
 import registerProxy from '../object/proxy';
 import registerNode from '../object/node';
 import { ProxyMappingType, NodeMappingType } from '../enum';
+import { ObjectUtils } from '../utils';
 
 /**
  * 对象管理
@@ -45,7 +46,7 @@ export default class ObjectManager {
    * @param {object} root - 根对象
    * @returns {Object3d}
    */
-  getObjectByName(name, root = this.app.scene) {
+  getObject3dByName(name, root = this.app.scene) {
     const obj = root.getObjectByName(name);
 
     if (!obj || (obj && obj.isScene)) {
@@ -124,6 +125,7 @@ export default class ObjectManager {
 
   async createObject(params, node) {
     const proxy = this.createProxy(params.type, params);
+    // this.save2Tree(params.id, proxy);
     if (node) {
       proxy.node = node;
     }
@@ -134,12 +136,30 @@ export default class ObjectManager {
     return proxy;
   }
 
+  async createObjectFromNode(params, node) {
+    const proxy = this.createProxy(params.type, params);
+    if (node) {
+      proxy.node = node;
+    }
+    await proxy.deserialize(params);
+
+    this.save2Tree(proxy.id, proxy);
+
+    const parent = ObjectUtils.utilsFindParent(node, (el) => { return el.hasProxy() && el !== node });
+    if (parent) {
+      const parentProxy = this.getObjectById(parent.userData.pId);
+      if (parentProxy) parentProxy.add(proxy);
+    }
+
+    return proxy;
+  }
+
   /**
    * @description 添加对象
    * @param  {object} object - proxyObject
    */
   addObject(object) {
-    this.save2Tree(object.id, object);
+    // this.save2Tree(object.id, object);
 
     this.container.add(object.node);
   }

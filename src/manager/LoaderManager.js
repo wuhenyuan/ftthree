@@ -1,6 +1,7 @@
 import { LoadingManager, FileLoader } from 'three';
 import GlbLayer from '../loadService/GlbLayer';
 import FbxLayer from '../loadService/FbxLayer';
+import { ObjectUtils } from '../utils';
 
   /**
    * 加载器
@@ -19,7 +20,7 @@ class LoaderManager {
   loadFiles() {}
 
   load(url) {
-    const extension = url.split('.').pop().toLowerCase();
+    const extension = ObjectUtils.utilsGetFileType(url);
     let result;
     switch (extension) {
       case 'glb':
