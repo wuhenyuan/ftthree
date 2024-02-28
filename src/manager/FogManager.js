@@ -44,7 +44,16 @@ class FogManager {
    * @param {number} fogTop - 结束高度
    * @param {boolean} isDefault - 是否跟随背景贴图颜色自动更改颜色
    */
-  setFogs({enable=true, color=0xffffff, near= 0, far=10000, disabledHeight = true, fogBottom = 0, fogTop = 300, isDefault}) {
+  setFogs({
+    enable = true,
+    color = 0xffffff,
+    near = 0,
+    far = 10000,
+    disabledHeight = true,
+    fogBottom = 0,
+    fogTop = 300,
+    isDefault = true
+  }) {
     if (enable) {
       if (this.scene.fog) {
         this.scene.fog.color = new Color(color);
@@ -64,10 +73,10 @@ class FogManager {
     this.setFogFromSkyBox();
   }
 
-   /**
-    * @description 根据背景设置雾颜色
-    */
-   setFogFromSkyBox() {
+  /**
+   * @description 根据背景设置雾颜色
+   */
+  setFogFromSkyBox() {
     if (
       this.enabled &&
       this.isDefault &&
@@ -78,43 +87,41 @@ class FogManager {
       if (this.app.renderer.toneMapping === 1) {
         this.scene.fog.color.multiplyScalar(this.viewer.renderer.toneMappingExposure);
       } else if (this.app.renderer.toneMapping === 4) {
-        ObjectUtils.utilsAcesFilmicToneMapping(this.scene.fog.color, this.viewer.renderer.toneMappingExposure);
+        ObjectUtils.utilsAcesFilmicToneMapping(
+          this.scene.fog.color,
+          this.viewer.renderer.toneMappingExposure
+        );
       }
     }
   }
 
-
-    // fix:fog置空后材质编译雾化效果仍存在的Bug
-    updateSceneMaterial() {
-        if (this.scene.children.length > 0) {
-          for (let i = 0; i < this.scene.children.length; i++) {
-            const mesh = this.scene.children[i];
-            this.updateMaterial(mesh, i);
-          }
-        }
+  // fix:fog置空后材质编译雾化效果仍存在的Bug
+  updateSceneMaterial() {
+    if (this.scene.children.length > 0) {
+      for (let i = 0; i < this.scene.children.length; i++) {
+        const mesh = this.scene.children[i];
+        this.updateMaterial(mesh, i);
       }
+    }
+  }
 
-      updateMaterial(child, i) {
-        const mesh = child;
-        if (mesh.isMesh && mesh.name !== 'skybox' && mesh.type !== 'Reflector') {
-          mesh.material.fog = this.enabled;
-          mesh.material.needsUpdate = true;
-          if (i === this.scene.children.length - 1) {
-            this.animationManager.unload(
-              ''.concat('updateFOG', 'Update_').concat('123123'),
-              this.updateSceneMaterial
-            );
-          }
-        } else if (mesh instanceof Group || mesh instanceof Object3D) {
-          mesh.children.forEach(item => {
-            this.updateMaterial(item, i);
-          });
-        }
+  updateMaterial(child, i) {
+    const mesh = child;
+    if (mesh.isMesh && mesh.name !== 'skybox' && mesh.type !== 'Reflector') {
+      mesh.material.fog = this.enabled;
+      mesh.material.needsUpdate = true;
+      if (i === this.scene.children.length - 1) {
+        this.animationManager.unload(
+          ''.concat('updateFOG', 'Update_').concat('123123'),
+          this.updateSceneMaterial
+        );
       }
-
-
-
-
+    } else if (mesh instanceof Group || mesh instanceof Object3D) {
+      mesh.children.forEach(item => {
+        this.updateMaterial(item, i);
+      });
+    }
+  }
 }
 
 export default FogManager;
