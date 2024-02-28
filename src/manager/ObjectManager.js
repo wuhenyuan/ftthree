@@ -21,9 +21,9 @@ export default class ObjectManager {
     registerProxy(this); // 代理注册
     registerNode(this); // 节点注册
 
-    this.container = new Group(); // 3d容器
-    this.container.name = 'modelLayer';
-    this.app.scene.add(this.container);
+    this.modelLayer = new Group(); // 3d容器
+    this.modelLayer.name = 'modelLayer';
+    this.app.scene.add(this.modelLayer);
   }
 
   /**
@@ -160,8 +160,7 @@ export default class ObjectManager {
    */
   addObject(object) {
     // this.save2Tree(object.id, object);
-
-    this.container.add(object.node);
+    this.modelLayer.add(object.node);
   }
 
   /**
