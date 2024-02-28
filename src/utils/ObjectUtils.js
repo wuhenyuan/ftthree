@@ -7,18 +7,17 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { DataUtils,Matrix3,Vector3 } from 'three';
+import { DataUtils, Matrix3, Vector3 } from 'three';
 
 /**
  * @description object工具
  */
 class ObjectUtils {
-
-    /**
-     * @description  材质uv偏移动画
-     * @param {object} mtl -   -材质
-     * @returns 
-     */
+  /**
+   * @description  材质uv偏移动画
+   * @param {object} mtl -   -材质
+   * @returns
+   */
   static utilsMaterialMapOffsetAnimation(mtl) {
     if (mtl.onBeforeRenderSign) return;
     const material = mtl;
@@ -32,6 +31,41 @@ class ObjectUtils {
     material.onBeforeRenderSign = true;
   }
 
+  /**
+   * 根据路径返回文件类型
+   *
+   * @param {string} -path - 路径
+   * @param path
+   * @returns {string} 文件类型
+   */
+  static utilsGetFileType(path) {
+    const fileExtension = path.split('.').pop().toLowerCase();
+    return fileExtension;
+  }
+
+  /**
+   * 根据条件查找物体父级节点
+   *
+   * @param obj - THREE.Object3D 从该节点往上找（包括该节点）
+   * @param test - Function 测试方法，例如往上级找柜子 function(object){ return object.isCabinet;} 参见下面的testCabinet方法
+   * @param topMost - Boolean 是否找最顶层符合条件的父级
+   * @returns {*} 返回找到的节点，未找到返回null
+   */
+  static utilsFindParent(obj, test, topMost) {
+    let result = null;
+
+    let obj2 = obj;
+
+    while (obj2) {
+      if (test(obj2)) {
+        result = obj;
+        if (!topMost) break;
+      }
+      obj2 = obj2.parent;
+    }
+
+    return result;
+  }
 
   /**
    * 读取帧缓存像素
@@ -60,50 +94,134 @@ class ObjectUtils {
    * @param {THREE.Color} color - 源颜色
    * @param {number} exposure - 曝光系数
    */
-static utilsAcesFilmicToneMapping(color, exposure) {
-  const inputMat = new Matrix3().set(
-    0.59719,
-    0.35458,
-    0.04823,
-    0.076,
-    0.90834,
-    0.01566,
-    0.0284,
-    0.13383,
-    0.83777
-  );
+  static utilsAcesFilmicToneMapping(color, exposure) {
+    const inputMat = new Matrix3().set(
+      0.59719,
+      0.35458,
+      0.04823,
+      0.076,
+      0.90834,
+      0.01566,
+      0.0284,
+      0.13383,
+      0.83777
+    );
 
-  const outputMat = new Matrix3().set(
-    1.60475,
-    -0.53108,
-    -0.07367,
-    -0.10208,
-    1.10813,
-    -0.00605,
-    -0.00327,
-    -0.07276,
-    1.07602
-  );
+    const outputMat = new Matrix3().set(
+      1.60475,
+      -0.53108,
+      -0.07367,
+      -0.10208,
+      1.10813,
+      -0.00605,
+      -0.00327,
+      -0.07276,
+      1.07602
+    );
 
-  color.multiplyScalar(exposure / 0.6);
-  const v = new Vector3();
-  v.set(color.r, color.g, color.b);
-  v.applyMatrix3(inputMat);
+    color.multiplyScalar(exposure / 0.6);
+    const v = new Vector3();
+    v.set(color.r, color.g, color.b);
+    v.applyMatrix3(inputMat);
 
-  const a = v.clone().multiply(v.clone().addScalar(0.0245786)).subScalar(0.000090537);
-  const b = v
-    .clone()
-    .multiply(v.clone().multiplyScalar(0.983729).addScalar(0.432951))
-    .addScalar(0.238081);
+    const a = v.clone().multiply(v.clone().addScalar(0.0245786)).subScalar(0.000090537);
+    const b = v
+      .clone()
+      .multiply(v.clone().multiplyScalar(0.983729).addScalar(0.432951))
+      .addScalar(0.238081);
 
-  v.copy(a.divide(b));
-  v.applyMatrix3(outputMat);
+    v.copy(a.divide(b));
+    v.applyMatrix3(outputMat);
 
-  v.clampScalar(0, 1);
+    v.clampScalar(0, 1);
 
-  color.setRGB(...v);
-  // return new Color().setRGB(...v);
-}  
+    color.setRGB(...v);
+    // return new Color().setRGB(...v);
+  }
+
+  /**
+   * 释放网格内存
+   *
+   * @param {Object3D} obj - 3d对象
+   */
+  static utilsDisposeMesh(obj) {
+    this.utilsDisposeNode(obj);
+  }
+
+  static disposeNode(obj) {
+    if (!obj || obj._isDisposed) return;
+    obj._isDisposed = true;
+    if (obj.geometry && !obj.isSprite) {
+      // Sprite共用几何体，在非刷新浏览器情况下需保留Sprite Geometry
+      const { geometry } = obj.geometry;
+      geometry._isDisposed = true;
+      geometry.dispose();
+
+      if (geometry.index !== null) {
+        geometry.index.array = null;
+      }
+
+      Object.keys(geometry.attributes).forEach(el => {
+        delete geometry.attributes[el].array;
+      });
+
+      if (!obj.isPolygonMesh) {
+        obj.geometry.attributes = null;
+        obj.geometry = null;
+      }
+    }
+    if (!obj.isPolygonMesh) {
+      if (obj.material) {
+        if (!Array.isArray(obj.material)) {
+          obj.material._isDisposed = true;
+
+          this.utilsDisposeTexture(obj.material);
+          obj.material.userData = {};
+          obj.material.dispose();
+          obj.material = null;
+        } else {
+          for (let j = 0; j < obj.material.length; j++) {
+            obj.material[j]._isDisposed = true;
+
+            this.utilsDisposeTexture(obj.material[j]);
+            obj.material[j].userData = {};
+            obj.material[j].dispose();
+            obj.material[j] = null;
+          }
+        }
+      }
+    }
+    if (obj.mixer) this.utilsDisposeAnimation(obj.mixer, obj);
+    if (obj.animationMixer) this.utilsDisposeAnimation(obj.animationMixer, obj);
+
+    if (obj.userData) obj.userData = {};
+
+    if (obj.isInstancedMesh) obj.dispose();
+
+    if (obj.__clear) obj.__clear();
+
+    if (obj.parent) obj.parent.remove(obj);
+
+    if (obj._listeners) obj._listeners = {};
+  }
+
+  static utilsDisposeTexture(material) {
+    Object.keys(material).forEach(el => {
+      if (material[el] && material[el].isTexture) {
+        if (material[el].source.data && material[el].source.data.close) {
+          material[el].source.data.close();
+        }
+        material[el].dispose();
+        material[el]._isDisposed = true;
+      }
+    });
+  }
+
+  static utilsDisposeAnimation(mixer, obj) {
+    mixer.stopAllAction();
+    mixer.uncacheRoot(mixer.getRoot());
+    if (obj.clock) obj.clock.stop();
+  }
 }
 
 export default ObjectUtils;

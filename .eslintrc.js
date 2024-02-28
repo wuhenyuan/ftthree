@@ -12,6 +12,7 @@ module.exports = {
     es2021: true,
     node: true
   },
+  parser: '@babel/eslint-parser',
   extends: ['airbnb-base', 'plugin:prettier/recommended'],
   parserOptions: {
     ecmaVersion: 12,
@@ -47,9 +48,9 @@ module.exports = {
     'jsdoc/valid-types': 1, // Recommended
     'no-plusplus': 0,
     'prettier/prettier': 0,
-    'no-underscore-dangle': 0,  // 允许标识符以_开头
-    "no-unreachable": 1, // return，throw，continue，break
-    'no-continue': 0,  // 禁止使用continue
+    'no-underscore-dangle': 0, // 允许标识符以_开头
+    'no-unreachable': 1, // return，throw，continue，break
+    'no-continue': 0, // 禁止使用continue
     'import/no-unresolved': [2, { ignore: ['^@/'] }],
     'class-methods-use-this': 'off',
     'array-callback-return': 0,
@@ -66,7 +67,12 @@ module.exports = {
           'response', // for Express responses
           'state', // for vuex state
           'entity',
-          'target'
+          'target',
+          'el',
+          'params',
+          'obj',
+          'object',
+          'material'
         ]
       }
     ],

@@ -1,0 +1,159 @@
+import { Group } from 'three';
+import registerProxy from '../object/proxy';
+import registerNode from '../object/node';
+import { ProxyMappingType, NodeMappingType } from '../enum';
+
+/**
+ * 对象管理
+ */
+export default class ObjectManager {
+  constructor(app) {
+    this.app = app;
+    /**
+     * @description 场景对象树
+     * @type {Map}
+     */
+    this.objectTree = new Map();
+
+    this.proxyTypes = new Map(); // 代理映射
+    this.nodeTypes = new Map(); // 节点映射
+    registerProxy(this); // 代理注册
+    registerNode(this); // 节点注册
+
+    this.container = new Group(); // 3d容器
+    this.container.name = 'modelLayer';
+    this.app.scene.add(this.container);
+  }
+
+  /**
+   * 记录对象树内容
+   *
+   * @param {string} id - 唯一标识
+   * @param {object} object - proxy
+   */
+  save2Tree(id, object) {
+    if (id !== undefined) {
+      if (this.objectTree.has(id)) this.objectTree.delete(id); // 移除旧的依赖关系
+
+      this.objectTree.set(id, object);
+    }
+  }
+
+  /**
+   * @description 根据名称获取对象
+   * @param {string} name - 对象名称
+   * @param {object} root - 根对象
+   * @returns {Object3d}
+   */
+  getObjectByName(name, root = this.app.scene) {
+    const obj = root.getObjectByName(name);
+
+    if (!obj || (obj && obj.isScene)) {
+      // console.warn('未查询到对象！');
+      return null;
+    }
+
+    return obj;
+  }
+
+  /**
+   * @description 根据id获取对象
+   * @param {string} name - 对象名称
+   * @param id
+   * @param {object} root - 根对象
+   * @returns {object}
+   */
+  getObjectById(id) {
+    if (id !== undefined) {
+      if (this.objectTree.has(id)) {
+        return this.objectTree.get(id);
+      }
+    }
+    return null;
+  }
+
+  // 注册代理
+  registerProxy(proxyConstructor) {
+    this.proxyTypes.set(proxyConstructor.type, proxyConstructor);
+  }
+
+  // 创建代理
+  createProxy(type, ...args) {
+    const ProxyClass = this.proxyTypes.get(ProxyMappingType[type]);
+    if (ProxyClass) {
+      return new ProxyClass(this.app, ...args);
+    }
+    return null;
+  }
+
+  // 节点注册
+  registerNode(nodeConstructor) {
+    this.nodeTypes.set(nodeConstructor.type, nodeConstructor);
+  }
+
+  // 创建节点
+  createNode(type, ...args) {
+    const NodeClass = this.nodeTypes.get(NodeMappingType[type]);
+    if (NodeClass) {
+      return new NodeClass(...args);
+    }
+    return null;
+  }
+
+  /**
+   * @description 所有对象的创建入口
+   * @param  {object}params - 参数列表
+   * @param {string} params.type -  参数
+   * @param {number|string} params.id - 物体 ID，可通过 Utils.generateUUID() 生成唯一标识
+   * @param {string} params.name -  名称
+   * @param {string} params.url -  模型资源地址/图片资源地址/页面资源地址
+   * @param {Array} params.position -  物体在世界坐标系下的位置
+   * @param {Array} params.complete - 物体加载完成后的回调函数
+   * @returns {ftthree.ProxyObjecy}
+   */
+  create(params) {
+    const { complete } = params;
+    params.complete = e => {
+      if (complete) {
+        complete(e);
+      }
+    };
+
+    this.createObject(params);
+  }
+
+  async createObject(params, node) {
+    const proxy = this.createProxy(params.type, params);
+    if (node) {
+      proxy.node = node;
+    }
+    await proxy.deserialize(params);
+
+    this.addObject(proxy);
+
+    return proxy;
+  }
+
+  /**
+   * @description 添加对象
+   * @param  {object} object - proxyObject
+   */
+  addObject(object) {
+    this.save2Tree(object.id, object);
+
+    this.container.add(object.node);
+  }
+
+  /**
+   * @description 移除对象
+   * @param  {object} object - proxyObject
+   */
+  removeObject() {}
+
+  // 释放内存
+  dispose() {
+    this.objectTree.clear();
+    this.proxyTypes.clear();
+    this.nodeTypes.clear();
+  }
+}

@@ -20,9 +20,9 @@ export default class EventManager extends EventEmitter {
    */
   addEventListener(event, fn, context, once) {
     if (once) {
-        this.once(event, fn, context);
+      this.once(event, fn, context);
     } else {
-        this.on(event, fn, context);
+      this.on(event, fn, context);
     }
   }
 
@@ -37,7 +37,6 @@ export default class EventManager extends EventEmitter {
    * @param fn
    * @param context
    * @param once
-   * @public
    */
   removeEventListener(event, fn, context, once) {
     this.removeListener(event, fn, context, once);
@@ -56,5 +55,4 @@ export default class EventManager extends EventEmitter {
   dispatchEvent(event, ...args) {
     this.emit(event, ...args);
   }
-
 }

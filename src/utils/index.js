@@ -10,4 +10,4 @@ import BaseUtils from './BaseUtils';
 import MathTool from './MathTool';
 import ObjectUtils from './ObjectUtils';
 
-export { BaseUtils, MathTool,ObjectUtils };
+export { BaseUtils, MathTool, ObjectUtils };

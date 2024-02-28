@@ -1,0 +1,94 @@
+/*
+ * @Author: wenrongz 2920356983@qq.com
+ * @Date: 2022-05-09 17:35:19
+ * @LastEditors: oyzy
+ * @LastEditTime: 2023-11-14 17:07:53
+ * @FilePath: \ftthree\src\LoadService\glbLayer.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
+import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
+// eslint-disable-next-line import/extensions
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { LoadingManager } from 'three';
+import GLTFInstancingExtension from './EXT_mesh_gpu_instancing';
+import decryptUrl from '../utils/decryptModel';
+
+/**
+ * @description glb模型图层
+ * @param {ftthree.renderer} renderer - 渲染器
+ */
+class GlbLayer {
+  constructor(renderer, manager) {
+    this.renderer = renderer;
+    this.initLoader(manager);
+  }
+
+  initLoader(manager) {
+    const MANAGER = manager || new LoadingManager();
+    // MANAGER.onStart = (url, itemsLoaded, itemsTotal) => {
+    //   console.log(`Started loading file: ${url}\nLoaded ${itemsLoaded} of ${itemsTotal} files.`);
+    // };
+    MANAGER.onLoad = () => {
+      console.log('Loading complete!');
+    };
+    // MANAGER.onProgress = (url, itemsLoaded, itemsTotal) => {
+    //   console.log(`Loading file: ${url}\nLoaded ${itemsLoaded} of ${itemsTotal} files.`);
+    // };
+    MANAGER.onError = url => {
+      console.log(`There was an error loading ${url}`);
+    };
+    const DRACO_LOADER = new DRACOLoader(MANAGER).setDecoderPath(`./draco/`);
+    DRACO_LOADER.setDecoderConfig({ type: 'js' });
+    DRACO_LOADER.preload();
+    const KTX2_LOADER = new KTX2Loader(MANAGER).setTranscoderPath(`./basis/`);
+    this.gltfLoader = new GLTFLoader(MANAGER)
+      .setDRACOLoader(DRACO_LOADER)
+      .setKTX2Loader(KTX2_LOADER.detectSupport(this.renderer))
+      .setMeshoptDecoder(MeshoptDecoder);
+    this.gltfLoader.register(parser => new GLTFInstancingExtension(parser));
+  }
+
+  /**
+   * @description 加载glb或者是gltf格式的模型
+   * @param {string} url - glb地址
+   * @param {string} key - glb图层名称
+   * @param {object} config - 需要存储在glb的要素信息
+   * @param isInstance
+   * @param {Function} callback - 回调函数（返回模型以及模型动画）
+   * @param {Function} progress - 加载进程回调
+   */
+  addGltfModel(url, key, config, callback, progress) {
+    decryptUrl(url).then(newUrl => {
+      this.gltfLoader.load(
+        newUrl,
+        obj => {
+          const { scene, animations } = obj;
+          scene.name = key;
+          scene.userData.config = config;
+          callback(scene, animations);
+        },
+        progress,
+        error => {
+          console.error(error);
+        }
+      );
+    });
+  }
+
+   /**
+    * @description 加载glb或者是gltf格式的模型
+    * @param {string} url - glb地址
+    * @returns {Promise} 
+    */
+  addGltfModelAsync(url) {
+    return new Promise((resolve) => {
+      this.addGltfModel(url, '', '', (scene, animations) => {
+        resolve({scene, animations});
+      });
+    });
+  }
+}
+
+export default GlbLayer;

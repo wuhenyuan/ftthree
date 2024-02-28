@@ -1,0 +1,93 @@
+/**
+ * 公共属性方法
+ *
+ * @param Object3DClass
+ */
+export default function NodeMixin(Object3DClass) {
+  return class extends Object3DClass {
+    static disableTransform = false;
+
+    static ignoreRaycast = false;  // 是否不被射线检测
+
+    static IDCounter = 0; // 计数
+
+    constructor(...args) {
+      super(...args);
+      this.isNode = true;  
+      this.constructor.IDCounter++;
+      this._IDCounter = this.constructor.IDCounter; // 计数
+      this._ignoreRaycast = this.constructor.ignoreRaycast; // 是否被射线过滤
+      this._disableTransform = this.constructor.disableTransform;  // 是否禁止矩阵变换
+      this._visible = true;  // 是否可见
+      this._enabled = true;  // 是否启用
+      this.type = this.constructor.type; // 类型
+
+      this._removed = false; // 对象是否已被移除
+    }
+
+    /**
+     * @description 设置/获取对象可见性
+     * @param {boolean} value - 是否可见
+     */
+    set visible(value) {
+      this._visible = value;
+    }
+
+    get visible() {
+      return this.enabled && this._visible;
+    }
+
+    clone(recursive) {
+      return new this.constructor(this.editor).copy(this, recursive);
+    }
+
+    onChange() {}
+
+    onRemove() {}
+
+    onSelect() {}
+
+    onDeselect() {}
+
+    /**
+     *  序列化方法
+     */
+    serialize() {} //
+
+    /**
+     *  反序列化方法
+     */
+    deserialize() {}
+
+    /**
+     * 设置/获取对象是否不被射线检测
+     *
+     * @param {boolean} value - 是否被射线检测
+     */
+    set ignoreRaycast(value) {
+      this._ignoreRaycast = !!value;
+    }
+
+    get ignoreRaycast() {
+      return this._ignoreRaycast;
+    }
+
+    setStyle() {}
+
+    getStyle() {}
+
+    /**
+     * @description 设置/获取对象启用状态
+     * @param {boolean} value - 是否启用
+     */
+    set enabled(value) {
+      this._enabled = !!value;
+    }
+
+    get enabled() {
+      return this._enabled;
+    }
+
+    toJSON() {}
+  };
+}

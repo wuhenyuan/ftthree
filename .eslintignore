@@ -8,3 +8,4 @@ src111/Entity/Line/flowODline.js
 src111/LoadService/EXT_mesh_gpu_instancing.js
 src111/Entity/Plane/MeshReflectorMaterial.js
 src111/skyCloud/index.js
+src/LoadService/EXT_mesh_gpu_instancing.js

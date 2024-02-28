@@ -1,0 +1,189 @@
+import { BaseUtils, MathTool } from '../../utils';
+
+/**
+ * 代理对象基类
+ * */
+class BaseProxy {
+  static type = 'Base';
+
+  constructor(app, params) {
+    this.app = app;
+    this.privateI = new WeakMap(); // 私有化参数
+    this.userData = {};
+
+    // 绑定标识
+    this.name = BaseUtils.parseValue(params.name, '');
+    this.id = BaseUtils.parseValue(params.id, '');
+    this.uuid = params.uuid || MathTool.generateUUID();
+    // this.save2Tree(params.id, this); // 添加树中，后续方便查询
+
+    this.app.objects.parent = null; // 父节点
+    this.children = []; // 子节点
+
+    this._node = null; // o3d载体
+    this._position = null; // 坐标
+    this._scale = null; // 缩放
+    this._rotation = null; // 旋转
+    this._loaderEnd = false; // 加载完成标识
+    this._counter = this.constructor.Counter; // 当前计数
+    this._ignoreRaycast = this.constructor.ignoreRaycast; // 是否被射线过滤
+    this._visible = true; // 默认可见
+    this._enabled = true; // 默认启用
+  }
+
+  get object() {
+    return this.node;
+  }
+
+  get save2Tree() {
+    return this.app.objects.save2Tree;
+  }
+
+  /**
+   * @description 设置/获取对象可见性
+   * @param {boolean} value - 是否可见
+   */
+  set visible(value) {
+    this._visible = !!value;
+    if (this.node) {
+      this.node.visible = this._visible;
+    }
+  }
+
+  get visible() {
+    return this._visible;
+  }
+
+  /**
+   * @description 设置/获取坐标点
+   * @param {Array<number>} value - 设置物体相对位置
+   */
+  set position(value) {
+    if (Array.isArray(value)) {
+      this.object.position.set(...value);
+      this._position = value;
+    }
+  }
+
+  get position() {
+    return this._position;
+  }
+
+  /**
+   * @description 设置/获取物体旋转
+   * @param {Array<number>} value - 设置物体相对旋转（角度）
+   */
+  set rotation(value) {
+    if (Array.isArray(value)) {
+      this.object.rotation.set(...MathTool.anglesToRadians(value));
+      this._rotation = value;
+    }
+  }
+
+  get rotation() {
+    return this._rotation;
+  }
+
+  /**
+   * @description 设置/获取物体缩放
+   * @param {Array<number>} value - 设置物体缩放
+   */
+  set scale(value) {
+    if (Array.isArray(value)) {
+      this.object.scale.set(...value);
+      this._scale = value;
+    }
+  }
+
+  get scale() {
+    return this._scale;
+  }
+
+  /**
+   * @description 设置/获取物体渲染顺序
+   * @param {number} value - 渲染顺序
+   */
+  set renderOrder(value) {
+    this.object.renderOrder = value;
+  }
+
+  get renderOrder() {
+    return this.object?.renderOrder;
+  }
+
+  /**
+   * @description 设置/获取物体是否投射阴影
+   * @param {boolean} value - 是否投射阴影
+   */
+  set castShadow(value) {
+    this.object.castShadow = value;
+  }
+
+  get castShadow() {
+    return this.object?.castShadow;
+  }
+
+  /**
+   * @description 设置/获取物体是否接受阴影
+   * @param {boolean} value - 是否接受阴影
+   */
+  set receiveShadow(value) {
+    this.object.receiveShadow = value;
+  }
+
+  get receiveShadow() {
+    return this.object?.receiveShadow;
+  }
+
+  /**
+   * @description 设置userData信息
+   * @param {object} e
+   * @param {string|number} e.id - 查询id
+   */
+  setupUserData(e) {
+    if (this.object) {
+      if (!this.object.userData) this.object.userData = {};
+      this.object.userData.pId = e.id;
+    }
+  }
+
+  /**
+   * @description 反序列化方法
+   * @param {object} data
+   * @param {Array<number>} data.position - 坐标
+   * @param {Array<number>} data.rotation - 旋转
+   * @param {Array<number>} data.scale - 缩放
+   * @param {string|number} data.visible - 是否可见
+   * @param {boolean} data.renderOrder - 渲染顺序
+   * @param {boolean} data.castShadow - 是否投射阴影
+   * @param {boolean} data.receiveShadow - 是否接受阴影
+   */
+  async deserialize(data) {
+    if (this.node) {
+      this.position = data.position;
+      this.rotation = data.rotation;
+      this.scale = data.scale;
+      this.renderOrder = data.renderOrder;
+      this.visible = data.visible;
+      this.castShadow = data.castShadow;
+      this.receiveShadow = data.receiveShadow;
+      this.setupUserData({ id: this.id });
+    }
+  }
+
+  /**
+   *  序列化方法
+   */
+  serialize() {} //
+
+  getUserData() {
+    const uprivate = this.privateI;
+    const { userData } = uprivate;
+    if (userData) {
+      return userData;
+    }
+    return uprivate.userData;
+  }
+}
+
+export default BaseProxy;

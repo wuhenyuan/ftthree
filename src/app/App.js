@@ -34,7 +34,9 @@ import {
   FogManager,
   ShadowManager,
   EventManager,
-  AnimationManager
+  AnimationManager,
+  LoaderManager,
+  ObjectManager
 } from '../manager';
 import { ToneMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
@@ -88,14 +90,17 @@ class App {
     this.initScene();
     this.initCamera();
     this.initRenderer(environment.renderer);
-    this.initLights(environment.lights);
+    // this.initLights(environment.lights);
+    this.initLoader();
+    this.initObject(params);
+
 
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
 
-    this.initBackground(environment.background);
-    this.initEnvironment(environment.envMap);
-    this.initFog(environment.fog);
+    // this.initBackground(environment.background);
+    // this.initEnvironment(environment.envMap);
+    // this.initFog(environment.fog);
 
     /**
      * @description 设置/获取像素比 默认为1，可设置为0-1之间的数值 数值越大，渲染效果越清晰（帧率降低），
@@ -176,8 +181,8 @@ class App {
   }
 
   initEvents() {
-    const evens = new EventManager(this);
-    this.evensManager = evens;
+    const eventsManger = new EventManager(this);
+    this.eventsManger = eventsManger;
   }
 
   initPicker() {}
@@ -287,6 +292,29 @@ class App {
 
     this.shadowManger = new ShadowManager(this);
     this.shadowManger.setEnabled(params.shadowEnabled);
+  }
+
+  /**
+   * 初始化加载器
+   */
+  initLoader() {
+    this.loaderManger = new LoaderManager(this);
+  }
+
+  get loader() {
+    return this.loaderManger;
+  }
+
+  initObject(params) {
+    this.objectManger = new ObjectManager(this);
+    const { models } = params;
+    models.forEach(el => {
+      this.create(el);
+    });
+  }
+
+  get objects() {
+    return this.objectManger;
   }
 
   initBackground(value) {
@@ -481,6 +509,7 @@ class App {
    */
   create(params) {
     console.log(params);
+return this.objectManger.create(params);
   }
 }
 

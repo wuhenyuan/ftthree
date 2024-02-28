@@ -1,0 +1,39 @@
+import { LoadingManager, FileLoader } from 'three';
+import GlbLayer from '../loadService/GlbLayer';
+import FbxLayer from '../loadService/FbxLayer';
+
+  /**
+   * 加载器
+   */
+class LoaderManager {
+  constructor(app) {
+    this.app = app;
+    this.mainManager = new LoadingManager();
+    this.glbLoader = new GlbLayer(app.renderer, this.mainManager);
+    this.fbxLoader = new FbxLayer(this.mainManager);
+    this.FileLoader = new FileLoader(this.mainManager);
+  }
+
+  loadFile() {}
+
+  loadFiles() {}
+
+  load(url) {
+    const extension = url.split('.').pop().toLowerCase();
+    let result;
+    switch (extension) {
+      case 'glb':
+        result = this.glbLoader.addGltfModelAsync(url);
+        break;
+      case 'fbx':
+        result = this.glbLoader.addGltfModelAsync(url);
+        break;
+      default:
+        break;
+    }
+
+    return result;
+  }
+}
+
+export default LoaderManager;
