@@ -239,6 +239,7 @@
 - **components:** 1、天空背景类，设置无背景后再添加天空盒会有不显示的问题，设置 visible 即可 ([f873f9a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f873f9a))
 - **components:** 1、修复动画配置不生效问题 ([08b1824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08b1824))
 - **components:** 1.修改 BI 初始化模型的路径加载属性 ([6674346](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6674346))
+- **components:** 背景类新增对 hdr 类型的支持 ([03b0779](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/03b0779))
 - **components:** 补充修改打包路径 ([5b4ce9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5b4ce9e))
 - **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
 - **components:** 灯光数据兼容 ([0b88bb2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b88bb2))

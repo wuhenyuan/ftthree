@@ -31,6 +31,7 @@ class FogManager {
     this.app = app;
     this.scene = scene;
     this.animationManager = animationManager;
+    this.fog  = this.app.scene.fog;
   }
 
   /**
@@ -60,7 +61,7 @@ class FogManager {
         this.scene.fog.near = near;
         this.scene.fog.far = far;
       } else {
-        this.scene.fog = new Fog(new Color(color), near, far);
+       this.scene.fog = new Fog(new Color(color), near, far);
       }
       FogHeightProps.disabledHeight = !!disabledHeight;
       FogHeightProps.fogBottom = fogBottom;
@@ -70,7 +71,7 @@ class FogManager {
     }
     this.enabled = enable;
     this.isDefault = isDefault;
-    this.setFogFromSkyBox();
+    // this.setFogFromSkyBox();
   }
 
   /**

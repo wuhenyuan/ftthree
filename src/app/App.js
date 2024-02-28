@@ -26,15 +26,17 @@ import CameraController from '../controlls/CameraController';
 // eslint-disable-next-line import/no-unresolved
 import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
-import AnimationManager from '../manager/AnimationManager';
 import logoPng from '../assets/logo/frontop-02.png';
 import { getLogoPosition } from '../utils/dom';
 // eslint-disable-next-line import/no-unresolved
-import LightManager from '../manager/LightManager';
-import FogManager from '../manager/FogManager';
-import ShadowManager from '../manager/ShadowManager';
+import {
+  LightManager,
+  FogManager,
+  ShadowManager,
+  EventManager,
+  AnimationManager
+} from '../manager';
 import { ToneMappingType } from '../enum';
-import EventManager from '../manager/EventManager';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 
@@ -87,13 +89,20 @@ class App {
     this.initCamera();
     this.initRenderer(environment.renderer);
     this.initLights(environment.lights);
-    this.initFog(environment.fog);
 
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
 
     this.initBackground(environment.background);
     this.initEnvironment(environment.envMap);
+    this.initFog(environment.fog);
+
+    /**
+     * @description 设置/获取像素比 默认为1，可设置为0-1之间的数值 数值越大，渲染效果越清晰（帧率降低），
+     * 数值越小，渲染效果越模糊（帧率提高） 在移动设备上，为了渲染帧率，可将 app.pixelRatio 设置成小于1的值
+     * @type {number}
+     */
+    this.pixelRatio = this.renderer.getPixelRatio();
 
     const logoViews = [
       {
@@ -242,6 +251,12 @@ class App {
      */
     this.fogManager = new FogManager(this);
     this.fogManager.setFogs(params);
+
+    /**
+     * @description 设置雾参数
+     * @type {Obejct}
+     */
+    this.fog = params;
   }
 
   initRenderer(opts) {
@@ -369,6 +384,7 @@ class App {
       this.camera = null;
       this.canvas = null;
       this.css3dRenderer = null;
+      this.size = [0, 0];
       this.renderer.dispose();
       this.renderer.forceContextLoss();
       const gl = this.renderer.domElement.getContext('webgl');
@@ -432,6 +448,24 @@ class App {
 
   get background() {
     return this._background;
+  }
+
+  set pixelRatio(value) {
+    this.renderer.setPixelRatio(value);
+    this._pixelRatio = value;
+  }
+
+  get pixelRatio() {
+    return this.renderer.getPixelRatio();
+  }
+
+  set fog(value) {
+    this.fogManager.setFogs(value);
+    this._fog = value;
+  }
+
+  get fog() {
+    return this._fog;
   }
 
   /**
