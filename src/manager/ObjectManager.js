@@ -21,9 +21,15 @@ export default class ObjectManager {
     registerProxy(this); // 代理注册
     registerNode(this); // 节点注册
 
+    // 模型图层
     this.modelLayer = new Group(); // 3d容器
     this.modelLayer.name = 'modelLayer';
     this.app.scene.add(this.modelLayer);
+
+    // 灯光图层
+    this.lightLayer = new Group();
+    this.lightLayer.name = 'lightLayer';
+    this.app.scene.add(this.lightLayer);
   }
 
   /**

@@ -21,7 +21,7 @@ class SpotLightNode extends SpotLight {
     this.angle = angle;
     this.penumbra = penumbra;
     this.decay = decay; // for physically correct lights, should be 2.
-
+    
     
     /**
      *@description 显示/隐藏 辅助线

@@ -86,10 +86,12 @@ class App {
      * @type {Map}
      */
     this.objectTree = new Map();
-
     this.initScene();
     this.initCamera();
     this.initRenderer(environment.renderer);
+    
+    this.objectManger = new ObjectManager(this);
+
     this.initLights(environment.lights);
     this.initLoader();
     this.initObject(params);
@@ -305,7 +307,6 @@ class App {
   }
 
   initObject(params) {
-    this.objectManger = new ObjectManager(this);
     const { models } = params;
     if (!models) return;
     models.forEach(el => {
@@ -318,10 +319,11 @@ class App {
   }
 
   initBackground(value) {
-    const defaultOpts = new Color('#ffffff');
+    const defaultOpts = { type: 'color', value: new Color('#ffffff') };
     const param = BaseUtils.parseValue(value, defaultOpts);
     /**
      * @description  场景背景
+     * @type {object}
      */
     this.background = param;
   }
@@ -337,6 +339,19 @@ class App {
 
   initController() {}
 
+  setBackground(value) {
+    const extension = BaseUtils.utilsGetFileType(value);
+    if (extension === 'jpg' || extension === 'png' || extension === 'jpeg') {
+      this._extendPmrem.getBackground(value, envmap => {
+        this.scene.background = envmap;
+      });
+    } else if (extension === 'hdr') {
+      this._extendPmrem.getHdrBackground(value, envmap => {
+        this.scene.background = envmap;
+      });
+    }
+  }
+
   resize() {
     this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
     const width = this.size[0];
@@ -349,13 +364,7 @@ class App {
     this.render();
   }
 
-  set size(value) {
-    this._size = value;
-  }
 
-  get size() {
-    return this._size;
-  }
 
   // 右键菜单弹出，阻止冒泡
   onContextMenuEvent(e) {
@@ -459,20 +468,26 @@ class App {
     return this._environment;
   }
 
-  set background(value) {
-    if (BaseUtils.isColorString(value)) {
-      this.scene.background = new Color(value);
-    } else if (BaseUtils.isImage) {
-      const extension = ObjectUtils.utilsGetFileType(value);
-      if (extension === 'jpg' || extension === 'png') {
-        this.scene.background = new TextureLoader().load(value);
-      } else {
-        this._extendPmrem.getBackground(value, envmap => {
-          this.scene.background = envmap;
-        });
-      }
+  set background(opts) {
+    switch (opts.type) {
+      case 'skyBox':
+      this.setBackground(opts.value);
+        break;
+      case 'image':
+        this.scene.background = new TextureLoader().load(opts.value);
+        break;
+      case 'color':
+        if (BaseUtils.isColorString(opts.value)) {
+          this.scene.background = new Color(opts.value);
+        }
+        break;
+      case 'noBackGround':
+        this.scene.background = null;
+        break;
+      default:
+        break;
     }
-    this._background = value;
+    this._background = opts;
   }
 
   get background() {
@@ -497,6 +512,14 @@ class App {
     return this._fog;
   }
 
+  set size(value) {
+    this._size = value;
+  }
+
+  get size() {
+    return this._size;
+  }
+
   /**
    * @description 创建物体
    * @param  {object}params - 参数列表
@@ -509,7 +532,6 @@ class App {
    * @returns {ftthree.BaseObject}
    */
   create(params) {
-    console.log(params);
     return this.objectManger.create(params);
   }
 

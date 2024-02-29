@@ -52,8 +52,6 @@ class HemisphereLightNode extends HemisphereLight {
     return this._id;
   }
 
-
-
   
 }
 

@@ -20,7 +20,10 @@ const config = {
       toneMapping: 'ACESFilmic',
       shadowEnabled: true
     },
-    background: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg', // rgb(255,0,0) || '#FFFFFF' || 0Xffffff
+    background:{
+     type:'image',
+     value:'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg'
+    },
     envMap: {
       type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
       path: 'http://10.0.3.243:60034/version-test/scene/11569/fdc75308-9e5a-4f0a-86d4-b64639bff262.hdr'
@@ -89,6 +92,60 @@ const config = {
       }
     ]
   },
+  models: [
+    {
+      url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/7/SM_car_28.glb',
+      position: [145.43278673711075, 0, 184.54000544282252],
+      rotation: [0, 45, 0],
+      scale: [1, 1, 1],
+      renderOrder: 1,
+      castShadow: false,
+      receiveShadow: false,
+      visible: true,
+      type: 'model',
+      name: '公交车1',
+      id: 0
+    },
+    {
+      url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/22/SM_JZ_13.glb',
+      position: [-96.7950596604753, 1.45519149031062e-13, -306.18875689045785],
+      rotation: [0, 60, 0],
+      scale: [2, 2, 2],
+      renderOrder: 2,
+      castShadow: true,
+      receiveShadow: true,
+      visible: true,
+      type: 'model',
+      name: '企事业单位05',
+      id: 1
+    },
+    {
+      url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/22/SM_JZ_11.glb',
+      position: [-288.0218055177693, 1.45519149031062e-13, 232.91858526049094],
+      rotation: [0, 90, 0],
+      scale: [3, 3, 3],
+      renderOrder: 3,
+      castShadow: true,
+      receiveShadow: false,
+      visible: true,
+      type: 'model',
+      name: '企事业单位03',
+      id: 2
+    },
+    {
+      url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/24/ground.glb',
+      position: [0, 0, 0],
+      rotation: [0, 0, 0],
+      scale: [3, 3, 3],
+      renderOrder: 3,
+      castShadow: true,
+      receiveShadow: false,
+      visible: true,
+      type: 'model',
+      name: '网格地面1',
+      id: 3
+    }
+  ],
   attribution: false
 };
 

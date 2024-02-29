@@ -92,7 +92,13 @@ class ExtendPMREM {
     });
   }
 
-  getBackground(path, callback) {
+  /**
+   * @description 设置hdr背景
+   * @param {*} path
+   * @param {*} callback
+   * @returns
+   */
+  getHdrBackground(path, callback) {
     return new Promise((resolve, reject) => {
       new RGBELoader().setDataType(HalfFloatType).load(
         path,
@@ -105,6 +111,30 @@ class ExtendPMREM {
           resolve({ envMap });
           texture.dispose();
           callback(envMap);
+          this.equirectangularMapCache.set(path, envMap);
+        },
+        undefined,
+        reject
+      );
+    });
+  }
+
+  /**
+   * @description 设置背景
+   * @param {*} path
+   * @param {*} callback
+   */
+  getBackground(path, callback) {
+    return new Promise((resolve, reject) => {
+      new TextureLoader().load(
+        path,
+        rgbmMap => {
+          const texture = rgbmMap;
+          const rt = this.pmremGenerator.fromEquirectangular(texture);
+          const envMap = rt.texture;
+          resolve({ envMap, renderTarget: rt });
+          texture.dispose();
+          callback(envMap, rt);
           this.equirectangularMapCache.set(path, envMap);
         },
         undefined,

@@ -191,6 +191,7 @@
 - **components:** 新增 tween 补间动画方法，以及日夜切换的初始版本 ([317e951](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/317e951))
 - **components:** 新增 vite 配置，解决无法调试问题，基于 test 文件夹内 ([ab7063e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ab7063e))
 - **components:** 新增 vuepress 的 sdk 文档 ([b4050df](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4050df))
+- **components:** 修复点光源的问题 ([44c6a81](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/44c6a81))
 - **components:** 修复景深 ([75c4134](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/75c4134))
 - **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
 - **components:** 修复围墙翻转 bug ([3d73024](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d73024))
