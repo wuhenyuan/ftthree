@@ -48,7 +48,7 @@ class ExtendPMREM {
             resolve({ envMap, renderTarget: rt });
             texture.dispose();
 
-            callback(envMap);
+            callback(envMap, rt);
             this.equirectangularMapCache.set(path, rt);
           },
           undefined,
