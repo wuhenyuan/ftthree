@@ -334,6 +334,7 @@ class App {
       path: ''
     };
     const opts = BaseUtils.parseValue(value, defaultOpts);
+    if (this.background.type === 'noBackGround') opts.type = 'none';
     this.environment = opts;
   }
 
