@@ -27,8 +27,9 @@ class ExtendPMREM {
 
     if (this.equirectangularMapCache.has(path)) {
       return new Promise(resolve => {
-        resolve({ envMap: this.equirectangularMapCache.get(path) });
-        callback(this.equirectangularMapCache.get(path));
+        const rt = this.equirectangularMapCache.get(path);
+        resolve({ envMap: rt.texture, renderTarget: rt });
+        callback(rt.texture, rt);
       });
     }
     // eslint-disable-next-line consistent-return
@@ -41,11 +42,14 @@ class ExtendPMREM {
             // texture.flipY = false;
             texture.mapping = EquirectangularReflectionMapping;
             texture.magFilter = LinearFilter;
-            const envMap = this.pmremGenerator.fromEquirectangular(texture).texture;
-            resolve({ envMap });
+
+            const rt = this.pmremGenerator.fromEquirectangular(texture);
+            const envMap = rt.texture;
+            resolve({ envMap, renderTarget: rt });
             texture.dispose();
+
             callback(envMap);
-            this.equirectangularMapCache.set(path, envMap);
+            this.equirectangularMapCache.set(path, rt);
           },
           undefined,
           reject
@@ -79,7 +83,8 @@ class ExtendPMREM {
           resolve({ envMap, renderTarget: rt });
           texture.dispose();
           callback(envMap, rt);
-          this.equirectangularMapCache.set(path, envMap);
+
+          this.equirectangularMapCache.set(path, rt);
         });
       } else if (type === 'none') {
         return Promise.resolve({ envMap: null });
@@ -106,6 +111,15 @@ class ExtendPMREM {
         reject
       );
     });
+  }
+
+  dispose() {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const rt of this.equirectangularMapCache.values()) {
+      rt.dispose();
+    }
+    this.equirectangularMapCache.clear();
+    this.pmremGenerator.dispose();
   }
 }
 

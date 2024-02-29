@@ -3,19 +3,20 @@
  *
  * @param Object3DClass
  */
+let _IDCounter = 0;
+/**
+ * @param Object3DClass
+ */
 export default function NodeMixin(Object3DClass) {
   return class extends Object3DClass {
     static disableTransform = false;
 
     static ignoreRaycast = false;  // 是否不被射线检测
 
-    static IDCounter = 0; // 计数
-
     constructor(...args) {
       super(...args);
       this.isNode = true;  
-      this.constructor.IDCounter++;
-      this._IDCounter = this.constructor.IDCounter; // 计数
+      this._IDCounter = _IDCounter++; // 计数
       this._ignoreRaycast = this.constructor.ignoreRaycast; // 是否被射线过滤
       this._disableTransform = this.constructor.disableTransform;  // 是否禁止矩阵变换
       this._visible = true;  // 是否可见

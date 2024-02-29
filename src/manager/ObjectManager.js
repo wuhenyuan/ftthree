@@ -160,7 +160,11 @@ export default class ObjectManager {
    */
   addObject(object) {
     // this.save2Tree(object.id, object);
-    this.modelLayer.add(object.node);
+    if (!object.node) return;
+    if (object.node.isModelNode) {
+      this.modelLayer.add(object.node);
+    } 
+    
   }
 
   /**
@@ -169,7 +173,7 @@ export default class ObjectManager {
    */
   removeObject() {}
 
-  // 释放内存
+  // 释放缓存
   dispose() {
     this.objectTree.clear();
     this.proxyTypes.clear();

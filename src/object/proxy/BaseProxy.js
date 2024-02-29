@@ -3,12 +3,11 @@ import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 /**
  * 代理对象基类
  * */
+let _IDCounter = 0;
 class BaseProxy {
   static type = 'Base';
 
   static ignoreRaycast = false;
-
-  static IDCounter = 0;
 
   constructor(app, params) {
     this.app = app;
@@ -21,7 +20,6 @@ class BaseProxy {
     this.uuid = params.uuid || MathTool.generateUUID();
     this.save2Tree(params.id, this); // 添加树中，后续方便查询
 
-    this.constructor.IDCounter++;
     this.isProxy = true;
 
     this.app.objects.parent = null; // 父节点
@@ -31,7 +29,7 @@ class BaseProxy {
     this._position = null; // 坐标
     this._scale = null; // 缩放
     this._rotation = null; // 旋转
-    this._IDCounter = this.constructor.IDCounter; // 当前计数
+    this._IDCounter = _IDCounter++; // 当前计数
     this._ignoreRaycast = this.constructor.ignoreRaycast; // 是否被射线过滤
     this._visible = true; // 默认可见
     this._enabled = true; // 默认启用
@@ -226,5 +224,6 @@ class BaseProxy {
     return uprivate.userData;
   }
 }
+
 
 export default BaseProxy;

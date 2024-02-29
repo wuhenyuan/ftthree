@@ -408,6 +408,7 @@ class App {
         }
       }
       this.disposeEvents();
+      this._extendPmrem.dispose();
       this.scene.clear();
       this.camera = null;
       this.canvas = null;
