@@ -89,7 +89,7 @@ class App {
     this.initScene();
     this.initCamera();
     this.initRenderer(environment.renderer);
-    
+
     this.objectManger = new ObjectManager(this);
 
     this.initLights(environment.lights);
@@ -340,7 +340,7 @@ class App {
   initController() {}
 
   setBackground(value) {
-    const extension = BaseUtils.utilsGetFileType(value);
+    const extension = ObjectUtils.utilsGetFileType(value);
     if (extension === 'jpg' || extension === 'png' || extension === 'jpeg') {
       this._extendPmrem.getBackground(value, envmap => {
         this.scene.background = envmap;
@@ -363,8 +363,6 @@ class App {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.render();
   }
-
-
 
   // 右键菜单弹出，阻止冒泡
   onContextMenuEvent(e) {
@@ -471,7 +469,7 @@ class App {
   set background(opts) {
     switch (opts.type) {
       case 'skyBox':
-      this.setBackground(opts.value);
+        this.setBackground(opts.value);
         break;
       case 'image':
         this.scene.background = new TextureLoader().load(opts.value);
