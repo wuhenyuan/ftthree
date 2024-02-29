@@ -4,6 +4,7 @@
   "description": "three扩展包",
   "main": "./src/index.js",
   "devDependencies": {
+    "@babel/eslint-parser": "^7.23.10",
     "@babel/preset-env": "^7.15.8",
     "@commitlint/cli": "^12.1.1",
     "@commitlint/config-conventional": "^12.1.1",
