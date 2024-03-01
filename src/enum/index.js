@@ -67,7 +67,8 @@ const AnimationType = {
  */
 const ProxyMappingType = {
   base: 'Base',
-  model: 'Model'
+  model: 'Model',
+  light:'Light'
 };
 
 /**
@@ -77,7 +78,8 @@ const ProxyMappingType = {
  * @readonly
  */
 const NodeMappingType = {
-  model: 'ModelNode'
+  model: 'ModelNode',
+  light:'LightNode'
 };
 
 export {

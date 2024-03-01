@@ -6,7 +6,6 @@
  * @FilePath: \ftthree\test\initScene1.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import { BoxGeometry, Mesh, MeshStandardMaterial} from 'three';
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/App/App';
 
@@ -25,12 +24,12 @@ const config = {
      value:'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg'
     },
     envMap: {
-      type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
+      type: 'none', //  neutral || exr || hdr || png ||jpg || jpeg || none
       path: 'http://10.0.3.243:60034/version-test/scene/11569/fdc75308-9e5a-4f0a-86d4-b64639bff262.hdr'
     },
     // background:'rgb(255,255,0)',
     fog: {
-      enable: true,
+      enable: false,
       color: 0xadd8e6,
       near: 1,
       far: 2,
@@ -41,25 +40,28 @@ const config = {
     },
     lights: [
       {
-        type: 'ambientLight',
+        lightType: 'ambientLight',
+        type:'light',
         intensity: 10,
-        show: true,
+        visible: true,
         name: '主光源',
         color: 0xffffff
       },
       {
-        type: 'hemiLight',
+        lightType: 'hemiLight',
+        type:'light',
         name: '灯光1',
         intensity: 1,
-        show: true,
+        visible: true,
         isHelper: true,
         skyColor: 0xffffff,
         groundColor: 0x888888
       },
       {
-        type: 'spotLight',
+        lightType: 'spotLight',
+        type:'light',
         name: '聚光灯',
-        show: true,
+        visible: true,
         intensity: 6,
         color: 0xffff00,
         isCastShadow: true,
@@ -70,14 +72,15 @@ const config = {
         isFllowCamera: false,
         bias: 0.0001,
         mapSize: [2048, 2048],
-        radius: 100,
+        radius: 1,
         focus: 1,
         isHelper: true
       },
       {
-        type: 'pointLight',
+        lightType: 'pointLight',
+        type:'light',
         name: '点光源',
-        show: true,
+        visible: true,
         intensity: 1,
         color: 0xFFB6C1,
         isCastShadow: true,
@@ -86,7 +89,7 @@ const config = {
         isFllowCamera: true,
         bias: 0.0001,
         mapSize: [2048, 2048],
-        radius: 100,
+        radius: 1,
         isHelper: true,
         normalBias:0.001
       }
@@ -155,12 +158,4 @@ console.log(app);
 
 window.ftApp = app;
 
-const mesh = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0x00ff00 }));
-mesh.rotateX(-Math.PI / 2);
-app.scene.add(mesh);
 
-
-// const mesh1 = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0x00ff00 }));
-// mesh1.position.set(2,2,2);
-// mesh1.rotateX(-Math.PI / 2);
-// app.scene.add(mesh1);

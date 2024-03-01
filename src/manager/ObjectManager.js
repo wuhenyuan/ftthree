@@ -169,7 +169,9 @@ export default class ObjectManager {
     if (!object.node) return;
     if (object.node.isModelNode) {
       this.modelLayer.add(object.node);
-    } 
+    } else if(object.node.isLightNode) {
+      this.lightLayer.add(object.node);
+    }
     
   }
 

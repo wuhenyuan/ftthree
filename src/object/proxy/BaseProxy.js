@@ -128,7 +128,7 @@ class BaseProxy {
    * @param {boolean} value - 是否投射阴影
    */
   set castShadow(value) {
-    this.object.castShadow = value;
+    if (this.object) this.object.castShadow = value;
   }
 
   get castShadow() {
@@ -224,6 +224,5 @@ class BaseProxy {
     return uprivate.userData;
   }
 }
-
 
 export default BaseProxy;

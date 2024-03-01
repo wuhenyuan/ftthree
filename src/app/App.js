@@ -94,7 +94,7 @@ class App {
 
     this.initLights(environment.lights);
     this.initLoader();
-    this.initObject(params);
+    this.initObject(params.models);
 
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
@@ -224,20 +224,12 @@ class App {
     ];
     const params = BaseUtils.parseValue(opts, defaultOpts);
 
-    /**
-     * @description 灯光控制器
-     */
-    this.lightManager = new LightManager(this);
-    this.lightManager.initLights(params);
+    this.lightLoader = new LightManager();
 
-    /**
-     * @description 场景灯光数组
-     * @type {Array}
-     */
-    this.lights = this.lightManager.lights;
+    params.forEach(el => {
+      this.create(el);
+    });
   }
-
-  initModel() {}
 
   initFog(opts) {
     const defaultOpts = {
@@ -306,10 +298,9 @@ class App {
     return this.loaderManger;
   }
 
-  initObject(params) {
-    const { models } = params;
-    if (!models) return;
-    models.forEach(el => {
+  initObject(opts) {
+    if (!opts) return;
+    opts.forEach(el => {
       this.create(el);
     });
   }
@@ -340,7 +331,7 @@ class App {
 
   initController() {}
 
-  setBackground(value) {
+  _setBackground(value) {
     const extension = ObjectUtils.utilsGetFileType(value);
     if (extension === 'jpg' || extension === 'png' || extension === 'jpeg') {
       this._extendPmrem.getBackground(value, envmap => {
@@ -470,7 +461,7 @@ class App {
   set background(opts) {
     switch (opts.type) {
       case 'skyBox':
-        this.setBackground(opts.value);
+        this._setBackground(opts.value);
         break;
       case 'image':
         this.scene.background = new TextureLoader().load(opts.value);
@@ -517,6 +508,15 @@ class App {
 
   get size() {
     return this._size;
+  }
+
+  
+  get lightLoader(){
+    return this._lightloader;
+  }
+
+  set lightLoader(value) {
+    this._lightloader = value;
   }
 
   /**
