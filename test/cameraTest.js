@@ -6,22 +6,23 @@ const config = {
   environment: {
     clearColor: 0xcccccc,
     lights: [
-      //   {
-      //     type: 'ambientLight',
-      //     intensity: 1,
-      //     show: true,
-      //     name: '主光源',
-      //     color: '0xffffff'
-      //   },
-      {
-        type: 'hemiLight',
-        name: '灯光1',
-        intensity: 1,
-        show: true,
-        isHelper: true,
-        skyColor: 0xffffff,
-        groundColor: 0x888888
-      }
+        {
+          type: 'ambientLight',
+          intensity: 1,
+          name: '主光源',
+          color: '0xffffff',
+          id: 123123123,
+          visible: true,
+        },
+      // {
+      //   type: 'hemiLight',
+      //   name: '灯光1',
+      //   intensity: 1,
+      //   show: true,
+      //   isHelper: true,
+      //   skyColor: 0xffffff,
+      //   groundColor: 0x888888
+      // }
       // {
       //   type: 'spotLight',
       //   name: '聚光灯',

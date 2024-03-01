@@ -441,14 +441,16 @@ class App {
       (envmap, rt) => {
         this.scene.environment = envmap;
         this._environment = { type, path };
-        this.scene.environment.fogColor = ObjectUtils.utilsReadRenderTargetPixels(
-          this.renderer,
-          rt,
-          10,
-          10,
-          1,
-          1
-        );
+        if (rt) {
+          this.scene.environment.fogColor = ObjectUtils.utilsReadRenderTargetPixels(
+            this.renderer,
+            rt,
+            10,
+            10,
+            1,
+            1
+          );
+        }
       },
       ObjectUtils.utilsGetFileType(path)
     );

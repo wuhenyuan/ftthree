@@ -22,7 +22,7 @@ class BaseProxy {
 
     this.isProxy = true;
 
-    this.app.objects.parent = null; // 父节点
+    this.parent = null; // 父节点
     this.children = []; // 子节点
 
     this._node = null; // o3d载体
@@ -33,6 +33,10 @@ class BaseProxy {
     this._ignoreRaycast = this.constructor.ignoreRaycast; // 是否被射线过滤
     this._visible = true; // 默认可见
     this._enabled = true; // 默认启用
+  }
+
+  get objects() {
+    return this.app?.objects;
   }
 
   set node(value) {
@@ -116,6 +120,7 @@ class BaseProxy {
    * @param {number} value - 渲染顺序
    */
   set renderOrder(value) {
+    if (value === undefined) return;
     this.object.renderOrder = value;
   }
 
@@ -140,6 +145,7 @@ class BaseProxy {
    * @param {boolean} value - 是否接受阴影
    */
   set receiveShadow(value) {
+    if (value === undefined || this.object?.isLightNode) return;
     this.object.receiveShadow = value;
   }
 
@@ -155,7 +161,7 @@ class BaseProxy {
   setupUserData(e) {
     if (this.object) {
       if (!this.object.userData) this.object.userData = {};
-      this.object.userData.pId = e.id;
+      this.object.userData.id = e.id;
     }
   }
 

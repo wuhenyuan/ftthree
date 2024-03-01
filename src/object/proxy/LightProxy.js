@@ -1,11 +1,11 @@
 import BaseProxy from './BaseProxy';
-import { ObjectUtils } from '../../utils';
+
 export default class LightProxy extends BaseProxy {
   static type = 'Light';
 
   constructor(app, params) {
     super(app, params);
-    this._removed = false;
+    // this._removed = false;
     // this.color = params.color || '0xffffff';
     // this.intensity = params.intensity || 1;
     // this.distance = 1;
@@ -21,26 +21,41 @@ export default class LightProxy extends BaseProxy {
     // this.bias = -0.000125;
     // this.radius = 2;
     // this.focus = 1;
+    this.isLightProxy = true; // 标识
+    this._color = '0xffffff';
+    this._intensity = 1.0;
   }
 
-
-
-  load(value) {
-    const light = this.app.lightLoader.load(value);
-    if (this._removed) {
-      // 已被移除
-      console.log('_removed');
-      return;
+  /**
+   * 设置/获取灯光颜色方法
+   *
+   * @param {number|string|Color3} value - 颜色字段
+   */
+  set color(value) {
+    this._color = value;
+    if (this.node) {
+      this.node.color.set(value);
     }
-     if (this.node.light) {
-        ObjectUtils.utilsDisposeMesh(this.node.light);
-      }
-
-    this.node.light = light;
   }
 
-  get objects() {
-    return this.app.objects;
+  get color() {
+    return this._color;
+  }
+
+  /**
+   * 设置/获取灯光强度方法
+   *
+   * @param {number} value - 灯光强度
+   */
+  set intensity(value) {
+    this._intensity = value;
+    if (this.node) {
+      this.node.intensity = value;
+    }
+  }
+
+  get intensity() {
+    return this._intensity;
   }
 
   /**
@@ -54,50 +69,14 @@ export default class LightProxy extends BaseProxy {
    * @param data
    */
   async deserialize(data) {
-    if (data.lightType && !this.node) {
+    if (!this.node) {
       const node = this.objects.createNode(data.type);
       this.node = node;
       if (node) {
-        await this.load(data);
-        if (node.isReady) {
-          let target;
-          this.recursionData(data, e => {
-            if (e === data) {
-              // parent
-              target = node;
-              super.deserialize(e);
-            } else {
-              // child
-              target = this.objects.getObject3dByName(e.name, node); // 子节点初始化时通过名称查询
-              if (!target.hasProxy()) {
-                const params = {
-                  ...e,
-                  type: 'base'
-                };
-                this.objects.createObjectFromNode(params, target);
-              }
-            }
-          });
-        }
+        super.deserialize(data);
+        this.color = data.color;
+        this.intensity = data.intensity;
       }
     }
   }
-
-  /**
-   * 递归数据
-   *
-   * @param root
-   * @param execute
-   */
-  recursionData(root, execute) {
-    let stack = [root];
-    let obj;
-
-    while (stack.length) {
-      obj = stack.pop();
-      if (execute) execute(obj);
-    }
-  }
-
-
 }

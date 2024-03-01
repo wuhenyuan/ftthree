@@ -153,7 +153,7 @@ export default class ObjectManager {
 
     const parent = ObjectUtils.utilsFindParent(node, (el) => { return el.hasProxy() && el !== node });
     if (parent) {
-      const parentProxy = this.getObjectById(parent.userData.pId);
+      const parentProxy = this.getObjectById(parent.userData.id);
       if (parentProxy) parentProxy.add(proxy);
     }
 

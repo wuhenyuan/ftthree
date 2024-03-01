@@ -1,6 +1,6 @@
 import BaseProxy from './BaseProxy';
 import ModelProxy from './ModelProxy';
-import LightProxy from './LightProxy';
+import AmbientLightProxy from './AmbientLightProxy';
 
 /**
  * @param context
@@ -8,5 +8,5 @@ import LightProxy from './LightProxy';
 export default function registerProxy(context) {
   context.registerProxy(BaseProxy);
   context.registerProxy(ModelProxy);
-  context.registerProxy(LightProxy);
+  context.registerProxy(AmbientLightProxy);
 }

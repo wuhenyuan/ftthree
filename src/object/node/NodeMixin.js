@@ -11,16 +11,16 @@ export default function NodeMixin(Object3DClass) {
   return class extends Object3DClass {
     static disableTransform = false;
 
-    static ignoreRaycast = false;  // 是否不被射线检测
+    static ignoreRaycast = false; // 是否不被射线检测
 
     constructor(...args) {
       super(...args);
-      this.isNode = true;  
+      this.isNode = true;
       this._IDCounter = _IDCounter++; // 计数
       this._ignoreRaycast = this.constructor.ignoreRaycast; // 是否被射线过滤
-      this._disableTransform = this.constructor.disableTransform;  // 是否禁止矩阵变换
-      this._visible = true;  // 是否可见
-      this._enabled = true;  // 是否启用
+      this._disableTransform = this.constructor.disableTransform; // 是否禁止矩阵变换
+      this._visible = true; // 是否可见
+      this._enabled = true; // 是否启用
       this.type = this.constructor.type; // 类型
 
       this._removed = false; // 对象是否已被移除

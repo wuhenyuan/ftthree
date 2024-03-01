@@ -6,6 +6,7 @@ export default class ModelProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
+    this.isModelProxy = true;
     this._src = null; // 资源路径
     this._removed = false;
   }
@@ -54,13 +55,14 @@ export default class ModelProxy extends BaseProxy {
 
   loadModel() {}
 
-  get objects() {
-    return this.app.objects;
-  }
-
   shouldDeserialize() {
     // return !!entityJson.components.find((c) => c.name === this.componentName);
   }
+
+  /**
+   *  序列化方法
+   */
+  serialize() {} //
 
   /**
    * 反序列化方法
@@ -96,11 +98,6 @@ export default class ModelProxy extends BaseProxy {
       }
     }
   }
-
-  /**
-   *  序列化方法
-   */
-  serialize() {} //
 
   /**
    * 递归数据

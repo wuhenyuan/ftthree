@@ -5,7 +5,7 @@ import NodeMixin from './NodeMixin';
  * object3d检查是否已经创建代理对象方法
  */
 Object3D.prototype.hasProxy = function () {
-  return this.userData?.pId !== undefined;
+  return this.userData?.id !== undefined;
 };
 
 /**
@@ -18,7 +18,7 @@ class BaseNode extends NodeMixin(Object3D) {
 
   constructor(...args) {
     super(...args);
-    this.isBaseNode = true;
+    // this.isBaseNode = true;
     this.tempData = null; // 临时数据
 
     this._isReady = this.constructor.isReady;

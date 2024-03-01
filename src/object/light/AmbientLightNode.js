@@ -8,9 +8,14 @@
  */
 
 import { AmbientLight } from 'three';
+import NodeMixin from '../node/NodeMixin';
 // import { BaseUtils, MathTool } from '../../utils';
 
-class AmbientLightNode extends AmbientLight {
+class AmbientLightNode extends NodeMixin(AmbientLight) {
+  static ignoreRaycast = true; // 灯光不需要射线检测
+
+  static type = 'AmbientLightNode';
+
   /**
    * @description 环境光
    * @param {number} color -  - 颜色[color=0xffffff]
@@ -19,7 +24,8 @@ class AmbientLightNode extends AmbientLight {
   // eslint-disable-next-line no-useless-constructor
   constructor(color, intensity) {
     super(color, intensity);
-    
+    this.isLightNode = true; // 灯标识
+    this.isAmbientLightNode = true; // 环境光标识
     return this;
   }
 
@@ -27,11 +33,9 @@ class AmbientLightNode extends AmbientLight {
     this._id = value;
   }
 
-  get id(){
+  get id() {
     return this._id;
   }
-
-
 }
 
 export default AmbientLightNode;
