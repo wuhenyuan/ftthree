@@ -39,7 +39,7 @@ class GlbLayer {
     MANAGER.onError = url => {
       console.log(`There was an error loading ${url}`);
     };
-    const DRACO_LOADER = new DRACOLoader(MANAGER).setDecoderPath(`./draco/`);
+    const DRACO_LOADER = new DRACOLoader(MANAGER).setDecoderPath('http://10.0.3.243:60034/version-test/assets/public/draco/');
     DRACO_LOADER.setDecoderConfig({ type: 'js' });
     DRACO_LOADER.preload();
     const KTX2_LOADER = new KTX2Loader(MANAGER).setTranscoderPath(`./basis/`);
