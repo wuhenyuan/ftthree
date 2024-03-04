@@ -73,7 +73,18 @@ const config = {
       visible: true,
       type: 'model',
       name: '公交车1',
-      id: 0
+      id: 0,
+      children: [{
+        position: [0, 15, 0],
+        rotation: [-39, 0, 0],
+        scale: [1, 1, 1],
+        renderOrder: 10,
+        castShadow: false,
+        receiveShadow: false,
+        visible: true,
+        name: 'SM_car_28',
+        id: 4,
+      }]
     },
     {
       url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/22/SM_JZ_13.glb',

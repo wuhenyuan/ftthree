@@ -42,7 +42,7 @@ export default class ObjectManager {
     if (id !== undefined) {
       if (this.objectTree.has(id)) this.objectTree.delete(id); // 移除旧的依赖关系
 
-      this.objectTree.set(id, object);
+      if (object) this.objectTree.set(id, object);
     }
   }
 
@@ -126,7 +126,24 @@ export default class ObjectManager {
       }
     };
 
-    this.createObject(params);
+    return this.createObject(params);
+  }
+
+  /**
+   * @description 对象删除入口
+   * @param  {object|string|number}params - 参数类型,支持ProxyObjecy和id来进行对象删除
+   * @returns {boolean}
+   */
+  remove(params) {
+    if (params !== undefined) {
+      let proxy;
+      if (params.isProxy) {
+        proxy = params;
+      } else {
+        proxy = this.getObjectById(params);
+      }
+      if (proxy) this.removeObject(proxy);
+    }
   }
 
   async createObject(params, node) {
@@ -151,7 +168,9 @@ export default class ObjectManager {
 
     this.save2Tree(proxy.id, proxy);
 
-    const parent = ObjectUtils.utilsFindParent(node, (el) => { return el.hasProxy() && el !== node });
+    const parent = ObjectUtils.utilsFindParent(node, el => {
+      return el.hasProxy() && el !== node;
+    });
     if (parent) {
       const parentProxy = this.getObjectById(parent.userData.id);
       if (parentProxy) parentProxy.add(proxy);
@@ -169,17 +188,18 @@ export default class ObjectManager {
     if (!object.node) return;
     if (object.node.isModelNode) {
       this.modelLayer.add(object.node);
-    } else if(object.node.isLightNode) {
+    } else if (object.node.isLightNode) {
       this.lightLayer.add(object.node);
     }
-    
   }
 
   /**
    * @description 移除对象
    * @param  {object} object - proxyObject
    */
-  removeObject() {}
+  removeObject(object) {
+    if (object && object.isProxy) object.removeFromParent();
+  }
 
   // 释放缓存
   dispose() {

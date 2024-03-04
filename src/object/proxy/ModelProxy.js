@@ -99,6 +99,13 @@ export default class ModelProxy extends BaseProxy {
     }
   }
 
+  removeFromParent() {
+    super.removeFromParent(this);
+    this.recursionData(this, (object) => {
+      if (object !== this) object.removeFromParent();  // remove child
+    });
+  }
+
   /**
    * 递归数据
    *

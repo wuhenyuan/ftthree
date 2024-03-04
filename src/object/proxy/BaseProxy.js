@@ -217,8 +217,24 @@ class BaseProxy {
     if (!object || !object.isProxy) return;
 
     ObjectUtils.utilsArrayRemoveNode(this.children, object);
+    this.removeNode(object.node);
 
     object.parent = null;
+  }
+
+  removeFromParent() {
+    if (this.parent) {
+      this.parent.remove(this);
+    } else if (this.node) {
+      this.removeNode(this.node);
+    }
+    this.objects.save2Tree(this.id);  // 更新对象树
+  }
+
+  removeNode(node) {
+    if (node && node.isObject3D) {
+      node.removeFromParent();
+    }
   }
 
   getUserData() {
