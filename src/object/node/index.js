@@ -1,6 +1,11 @@
 import BaseNode from './BaseNode';
 import ModelNode from './ModelNode';
 import AmbientLightNode from '../light/AmbientLightNode';
+import DirectionalLightNode from '../light/DirectionalLightNode';
+import HemisphereLightNode from '../light/HemisphereLightNode';
+import SpotLightNode from '../light/SpotLightNode';
+import PointLightNode from '../light/PointLightNode';
+
 
 /**
  * @param context
@@ -9,4 +14,8 @@ export default function registerNode(context) {
   context.registerNode(BaseNode);
   context.registerNode(ModelNode);
   context.registerNode(AmbientLightNode);
+  context.registerNode(DirectionalLightNode);
+  context.registerNode(HemisphereLightNode);
+  context.registerNode(SpotLightNode);
+  context.registerNode(PointLightNode);
 }

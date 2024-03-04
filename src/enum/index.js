@@ -68,7 +68,11 @@ const AnimationType = {
 const ProxyMappingType = {
   base: 'Base',
   model: 'Model',
-  ambientLight: 'AmbientLight'
+  ambientLight: 'AmbientLight',
+  spotLight: 'SpotLight',
+  hemiLight: 'HemisphereLight',
+  pointLight: 'PointLight',
+  directionalLight:'DirectionalLight'
 };
 
 /**
@@ -79,7 +83,11 @@ const ProxyMappingType = {
  */
 const NodeMappingType = {
   model: 'ModelNode', // 模型
-  ambientLight: 'AmbientLightNode' // 环境光
+  ambientLight: 'AmbientLight', // 环境光
+  spotLight: 'SpotLight',
+  hemiLight: 'HemisphereLight',
+  pointLight: 'PointLight',
+  directionalLight:'DirectionalLight'
 };
 
 export {

@@ -1,7 +1,12 @@
 import { DirectionalLight, DirectionalLightHelper } from 'three';
-// import { BaseUtils, MathTool } from '../../utils';
+import NodeMixin from '../node/NodeMixin';
 
-class DirectionalLightNode extends DirectionalLight {
+class DirectionalLightNode extends NodeMixin(DirectionalLight) {
+
+  static ignoreRaycast = true; // 灯光不需要射线检测
+
+  static type = 'DirectionalLight';
+
   /**
    * @description 平行光
    * @param {string} color - 颜色
@@ -10,6 +15,8 @@ class DirectionalLightNode extends DirectionalLight {
    */
   constructor(color, intensity) {
     super(color, intensity);
+    this.isLightNode = true; // 灯标识
+    this.isDirectionalLightNode = true; // 环境光标识
 
     /**
      *@description 显示/隐藏 辅助线

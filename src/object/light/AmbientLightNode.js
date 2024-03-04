@@ -9,12 +9,11 @@
 
 import { AmbientLight } from 'three';
 import NodeMixin from '../node/NodeMixin';
-// import { BaseUtils, MathTool } from '../../utils';
 
 class AmbientLightNode extends NodeMixin(AmbientLight) {
   static ignoreRaycast = true; // 灯光不需要射线检测
 
-  static type = 'AmbientLightNode';
+  static type = 'AmbientLight';
 
   /**
    * @description 环境光

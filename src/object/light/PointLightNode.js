@@ -1,9 +1,17 @@
 import { PointLight, PointLightHelper } from 'three';
-// import { BaseUtils, MathTool } from '../../utils';
+import NodeMixin from '../node/NodeMixin';
 
-class PointLightNode extends PointLight {
+class PointLightNode extends NodeMixin(PointLight) {
+  static ignoreRaycast = true; // 灯光不需要射线检测
+
+  static type = 'PointLight';
+
   constructor(color, intensity, distance = 0, decay = 1) {
     super(color, intensity);
+    this.isLightNode = true; // 灯标识
+    this.isPointLightNode = true; // 环境光标识
+
+
     this.distance = distance;
     this.decay = decay; // for physically correct lights, should be 2.
 
@@ -11,7 +19,7 @@ class PointLightNode extends PointLight {
      * @description 显示/隐藏辅助线
      */
     this.isHelper = false;
-   
+
     return this;
   }
 
@@ -33,12 +41,9 @@ class PointLightNode extends PointLight {
     this._id = value;
   }
 
-  get id(){
+  get id() {
     return this._id;
   }
-
-
-  
 }
 
 export default PointLightNode;

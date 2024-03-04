@@ -1,7 +1,11 @@
 import { SpotLight, SpotLightHelper, Object3D} from 'three';
-// import { BaseUtils, MathTool } from '../../utils';
+import NodeMixin from '../node/NodeMixin';
 
-class SpotLightNode extends SpotLight {
+class SpotLightNode extends NodeMixin(SpotLight) {
+  static ignoreRaycast = true; // 灯光不需要射线检测
+
+  static type = 'SpotLight';
+
   constructor(
     color,
     intensity,
@@ -12,7 +16,9 @@ class SpotLightNode extends SpotLight {
     
   ) {
     super(color, intensity);
-    this.isSpotLight = true;
+    this.isLightNode = true; // 灯标识
+    this.isSpotLightNode = true; // 环境光标识
+
     this.type = 'SpotLight';
     this.position.copy(Object3D.DefaultUp);
     this.updateMatrix();

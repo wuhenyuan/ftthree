@@ -5,22 +5,6 @@ export default class LightProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
-    // this._removed = false;
-    // this.color = params.color || '0xffffff';
-    // this.intensity = params.intensity || 1;
-    // this.distance = 1;
-    // this.angle = Math.PI / 3;
-    // this.penumbra = 0;
-    // this.decay = 1;
-    // this.skyColor = null;
-    // this.groundColor = null;
-    // this.castShadow = false;
-    // this.mapSize = [1024, 1024];
-    // this.near = 1;
-    // this.far = 2000;
-    // this.bias = -0.000125;
-    // this.radius = 2;
-    // this.focus = 1;
     this.isLightProxy = true; // 标识
     this._color = '0xffffff';
     this._intensity = 1.0;
@@ -33,9 +17,7 @@ export default class LightProxy extends BaseProxy {
    */
   set color(value) {
     this._color = value;
-    if (this.node) {
-      this.node.color.set(value);
-    }
+    this.node.color.set(value);
   }
 
   get color() {
@@ -49,9 +31,7 @@ export default class LightProxy extends BaseProxy {
    */
   set intensity(value) {
     this._intensity = value;
-    if (this.node) {
-      this.node.intensity = value;
-    }
+    this.node.intensity = value;
   }
 
   get intensity() {
@@ -74,7 +54,7 @@ export default class LightProxy extends BaseProxy {
       this.node = node;
       if (node) {
         super.deserialize(data);
-        this.color = data.color;
+        this.color = data.color || data.skyColor;
         this.intensity = data.intensity;
       }
     }

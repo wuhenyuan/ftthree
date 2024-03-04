@@ -40,26 +40,26 @@ const config = {
     },
     lights: [
       {
-        lightType: 'ambientLight',
-        type:'light',
-        intensity: 10,
-        visible: true,
+        type: 'ambientLight',
+        intensity: 1,
         name: '主光源',
-        color: 0xffffff
+        color: 0xffffff,
+        id: 123123123,
+        visible: true,
       },
       {
-        lightType: 'hemiLight',
-        type:'light',
+        type:'hemiLight',
         name: '灯光1',
         intensity: 1,
         visible: true,
         isHelper: true,
         skyColor: 0xffffff,
+        id: 333333333,
         groundColor: 0x888888
       },
       {
-        lightType: 'spotLight',
-        type:'light',
+        id: 111111,
+        type:'spotLight',
         name: '聚光灯',
         visible: true,
         intensity: 6,
@@ -77,8 +77,8 @@ const config = {
         isHelper: true
       },
       {
-        lightType: 'pointLight',
-        type:'light',
+        id: 222222,
+        type:'pointLight',
         name: '点光源',
         visible: true,
         intensity: 1,

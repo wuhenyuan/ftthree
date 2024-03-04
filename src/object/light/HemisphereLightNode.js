@@ -6,10 +6,14 @@
  * @FilePath: \ftthree\src\Object\Light\HemisphereLightNode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import { Color, HemisphereLight, HemisphereLightHelper} from 'three';
-// import { BaseUtils, MathTool } from '../../utils';
+import { Color, HemisphereLight, HemisphereLightHelper } from 'three';
+import NodeMixin from '../node/NodeMixin';
 
-class HemisphereLightNode extends HemisphereLight {
+class HemisphereLightNode extends NodeMixin(HemisphereLight) {
+  static ignoreRaycast = true; // 灯光不需要射线检测
+
+  static type = 'HemisphereLight';
+
   /**
    * @description 半球光
    * @param {string} skyColor - 天空颜色
@@ -19,14 +23,18 @@ class HemisphereLightNode extends HemisphereLight {
    */
   constructor(skyColor, groundColor, intensity) {
     super(skyColor, intensity);
+    this.isLightNode = true; // 灯标识
+    this.HemisphereLightNode = true; // 环境光标识
+
+
     this.groundColor = new Color(groundColor !== undefined ? groundColor : 0xffffff);
+
     /**
      * @description 是否显示辅助线
      * @param {boolean}
      */
     this.isHelper = false;
-   
-   
+
     return this;
   }
 
@@ -48,11 +56,25 @@ class HemisphereLightNode extends HemisphereLight {
     this._id = value;
   }
 
-  get id(){
+  get id() {
     return this._id;
   }
 
-  
+  set skyColor(value) {
+    this._skyColor = value;
+  }
+
+  get skyColor() {
+    return this._skyColor;
+  }
+
+  set groundColor(value) {
+    this._groundColor = value;
+  }
+
+  get groundColor() {
+    return this._groundColor;
+  }
 }
 
 export default HemisphereLightNode;
