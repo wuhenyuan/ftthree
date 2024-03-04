@@ -17,7 +17,7 @@ export default class LightProxy extends BaseProxy {
    */
   set color(value) {
     this._color = value;
-    this.node.color.set(value);
+    if(value)this.node.color.set(value);
   }
 
   get color() {
@@ -54,7 +54,7 @@ export default class LightProxy extends BaseProxy {
       this.node = node;
       if (node) {
         super.deserialize(data);
-        this.color = data.color || data.skyColor;
+        if (data.color) this.color = data.color;
         this.intensity = data.intensity;
       }
     }

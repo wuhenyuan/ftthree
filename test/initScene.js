@@ -43,20 +43,20 @@ const config = {
         type: 'ambientLight',
         intensity: 1,
         name: '主光源',
-        color: 0xffffff,
+        color: 0xffff00,
         id: 123123123,
         visible: true,
       },
-      {
-        type:'hemiLight',
-        name: '灯光1',
-        intensity: 1,
-        visible: true,
-        isHelper: true,
-        skyColor: 0xffffff,
-        id: 333333333,
-        groundColor: 0x888888
-      },
+      // {
+      //   type:'hemiLight',
+      //   name: '灯光1',
+      //   intensity: 1,
+      //   visible: true,
+      //   isHelper: true,
+      //   skyColor: 0xffffff,
+      //   id: 9999999,
+      //   groundColor: 0x888888
+      // },
       {
         id: 111111,
         type:'spotLight',
