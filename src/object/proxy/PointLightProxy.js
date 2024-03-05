@@ -9,6 +9,7 @@ export default class PointLightProxy extends LightProxy {
     this.isPointLightProxy = true;
   }
 
+
   set isHelper(value) {
     if (value) {
       this.helper = new PointLightHelper(this.node, 5);

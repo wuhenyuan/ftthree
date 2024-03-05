@@ -10,6 +10,8 @@ export default class SpotLightProxy extends LightProxy {
     this.isSpotLightProxy = true;
   }
 
+ 
+
   set isHelper(value) {
     if (value) {
       this.helper = new SpotLightHelper(this.node, 5);

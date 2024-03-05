@@ -25,8 +25,8 @@ class HemisphereLightNode extends NodeMixin(HemisphereLight) {
     super(skyColor, intensity);
     this.isLightNode = true; // 灯标识
     this.HemisphereLightNode = true; // 环境光标识
-
-
+    
+    this.skyColor = new Color(groundColor !== undefined ? groundColor : 0xffffff);
     this.groundColor = new Color(groundColor !== undefined ? groundColor : 0xffffff);
 
     

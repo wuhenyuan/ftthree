@@ -996,7 +996,7 @@ index db3732c..07baf70 100644
  			if ( obj.isMesh === true ) {
  
 diff --git a/node_modules/three/examples/jsm/objects/Water.js b/node_modules/three/examples/jsm/objects/Water.js
-index 4067c60..38dbc31 100644
+index 4067c60..9b31fb3 100644
 --- a/node_modules/three/examples/jsm/objects/Water.js
 +++ b/node_modules/three/examples/jsm/objects/Water.js
 @@ -210,6 +210,7 @@ class Water extends Mesh {
@@ -1004,7 +1004,7 @@ index 4067c60..38dbc31 100644
  
  		scope.onBeforeRender = function ( renderer, scene, camera ) {
 +			if(!scope.shouldRender()) return; 
- 			
+ 
  			mirrorWorldPosition.setFromMatrixPosition( scope.matrixWorld );
  			cameraWorldPosition.setFromMatrixPosition( camera.matrixWorld );
 @@ -322,6 +323,8 @@ class Water extends Mesh {

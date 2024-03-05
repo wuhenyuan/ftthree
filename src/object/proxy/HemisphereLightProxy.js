@@ -9,6 +9,7 @@ export default class HemisphereLightProxy extends LightProxy {
     this.isHemisphereLightProxy = true;
   }
 
+
   set isHelper(value) {
     if (value) {
       this.helper = new HemisphereLightHelper(this.node, 5);
@@ -22,10 +23,19 @@ export default class HemisphereLightProxy extends LightProxy {
   get isHelper() {
     return this._isHelper;
   }
+ 
+  
 
+  set castShadow(value) {
+    this.node.castShadow = value;
+  }
+
+  get castShadow() {
+    return this.node.castShadow;
+  }
 
   set skyColor(value) {
-    this.node.skyColor = value;
+    this.node.skyColor.set(value);
   }
 
   get skyColor() {
@@ -33,7 +43,7 @@ export default class HemisphereLightProxy extends LightProxy {
   }
 
   set groundColor(value) {
-    this.node.groundColor = value;
+    this.node.groundColor.set(value);
   }
 
   get groundColor() {
@@ -58,6 +68,7 @@ export default class HemisphereLightProxy extends LightProxy {
     if (this.node) {
       this.skyColor = data.skyColor;
       this.groundColor = data.groundColor;
+      this.castShadow = false;
       this.isHelper = data.isHelper;
     }
   }

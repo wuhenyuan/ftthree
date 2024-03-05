@@ -6,7 +6,6 @@ export default class LightProxy extends BaseProxy {
   constructor(app, params) {
     super(app, params);
     this.isLightProxy = true; // 标识
-    this._color = '0xffffff';
     this._intensity = 1.0;
   }
 
@@ -17,11 +16,27 @@ export default class LightProxy extends BaseProxy {
    */
   set color(value) {
     this._color = value;
-    if(value)this.node.color.set(value);
+    this.node.color.set(value);
   }
 
   get color() {
     return this._color;
+  }
+
+  set skyColor(value) {
+    this.node.skyColor.set(value);
+  }
+
+  get skyColor() {
+    return this.node.skyColor;
+  }
+
+  set groundColor(value) {
+    this.node.groundColor.set(value);
+  }
+
+  get groundColor() {
+    return this.node.groundColor;
   }
 
   /**
@@ -54,7 +69,9 @@ export default class LightProxy extends BaseProxy {
       this.node = node;
       if (node) {
         super.deserialize(data);
-        if (data.color) this.color = data.color;
+        this.color = data.color;
+        if (data.skyColor) this.skyColor = data.skyColor;
+        if (data.groundColor) this.groundColor = data.groundColor;
         this.intensity = data.intensity;
       }
     }

@@ -8,6 +8,8 @@ export default class AmbientLightProxy extends LightProxy {
     this.isAmbientLightProxy = true;
   }
 
+
+
   /**
    *  序列化方法
    */

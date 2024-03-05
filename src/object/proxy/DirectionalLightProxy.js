@@ -9,6 +9,8 @@ export default class DirectionalLightProxy extends LightProxy {
     this.isDirectionalLightProxy = true;
   }
 
+
+
   set isHelper(value) {
     if (value) {
       this.helper = new DirectionalLightHelper(this.node, 5);
@@ -22,7 +24,6 @@ export default class DirectionalLightProxy extends LightProxy {
   get isHelper() {
     return this._isHelper;
   }
-
 
   set castShadow(value) {
     this.node.castShadow = value;
@@ -98,7 +99,6 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.camera.radius;
   }
 
-
   set focus(value) {
     this.node.shadow.camera.focus = value;
   }
@@ -106,8 +106,6 @@ export default class DirectionalLightProxy extends LightProxy {
   get focus() {
     return this.node.shadow.camera.focus;
   }
-
-
 
   /**
    *  序列化方法
