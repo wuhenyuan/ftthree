@@ -1,4 +1,4 @@
-import { LoadingManager, FileLoader } from 'three';
+import { LoadingManager, FileLoader, TextureLoader } from 'three';
 import GlbLayer from '../loadService/GlbLayer';
 import FbxLayer from '../loadService/FbxLayer';
 import { ObjectUtils } from '../utils';
@@ -13,6 +13,7 @@ class LoaderManager {
     this.glbLoader = new GlbLayer(app.renderer, this.mainManager);
     this.fbxLoader = new FbxLayer(this.mainManager);
     this.FileLoader = new FileLoader(this.mainManager);
+    this.textureLoader = new TextureLoader();
   }
 
   loadFile() {}
@@ -29,10 +30,14 @@ class LoaderManager {
       case 'fbx':
         result = this.glbLoader.addGltfModelAsync(url);
         break;
+      case 'jpeg':
+      case 'jpg':
+      case 'png':
+        result = this.textureLoader.loadAsync(url);
+        break;
       default:
         break;
     }
-
     return result;
   }
 }
