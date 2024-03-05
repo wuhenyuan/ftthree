@@ -6916,10 +6916,10 @@ postcss@^8.1.10, postcss@^8.4.13:
     picocolors "^1.0.0"
     source-map-js "^1.0.2"
 
-postprocessing@^6.29.2:
-  version "6.29.2"
-  resolved "http://10.0.3.242:4837/postprocessing/-/postprocessing-6.29.2.tgz"
-  integrity sha512-L+zyFPkywW4/Zp3A84aZzN3y/UNao9j7+2c4nwnugZyRXnMur6woDG4MrGKpSYlQy5o73NNzgSkx9s5iGpYUfg==
+postprocessing@^6.35.0:
+  version "6.35.0"
+  resolved "https://registry.npmmirror.com/postprocessing/-/postprocessing-6.35.0.tgz#a0c26c9f2866c88b4736d5cf74c9c69ee323b5fa"
+  integrity sha512-a7ozbPX/m6HFmAVfCpu5uzysGcqlefn/Y64Bcrjt/v2t5yrVJyBLj5tHTHSgjemh5QeiMfAFJ0gosysgRDJ9EA==
 
 prelude-ls@^1.2.1:
   version "1.2.1"
@@ -8209,6 +8209,11 @@ texture-compressor@^1.0.2:
     argparse "^1.0.10"
     image-size "^0.7.4"
 
+three-mesh-bvh@^0.5.23:
+  version "0.5.24"
+  resolved "https://registry.npmmirror.com/three-mesh-bvh/-/three-mesh-bvh-0.5.24.tgz#56dd27ad35bfbafacedaba4a4d567723bbdd686c"
+  integrity sha512-VTIgfjz8aFoPKTQoMIQQv9jJD4ybFRZuKKE1/kqy78FQcuHQ0+iIWv7C5cSb2inlvs7bNMVY3yRx3RXGZfrvzQ==
+
 three.meshline@^1.4.0:
   version "1.4.0"
   resolved "http://10.0.3.242:4837/three.meshline/-/three.meshline-1.4.0.tgz"
@@ -8216,7 +8221,7 @@ three.meshline@^1.4.0:
 
 three@^0.144.0:
   version "0.144.0"
-  resolved "https://registry.yarnpkg.com/three/-/three-0.144.0.tgz#2818517169f8ff94eea5f664f6ff1fcdcd436cc8"
+  resolved "https://registry.npmmirror.com/three/-/three-0.144.0.tgz#2818517169f8ff94eea5f664f6ff1fcdcd436cc8"
   integrity sha512-R8AXPuqfjfRJKkYoTQcTK7A6i3AdO9++2n8ubya/GTU+fEHhYKu1ZooRSCPkx69jbnzT7dD/xEo6eROQTt2lJw==
 
 through2@^2.0.0:
