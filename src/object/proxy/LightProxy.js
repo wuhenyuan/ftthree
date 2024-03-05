@@ -23,22 +23,6 @@ export default class LightProxy extends BaseProxy {
     return this._color;
   }
 
-  set skyColor(value) {
-    this.node.skyColor.set(value);
-  }
-
-  get skyColor() {
-    return this.node.skyColor;
-  }
-
-  set groundColor(value) {
-    this.node.groundColor.set(value);
-  }
-
-  get groundColor() {
-    return this.node.groundColor;
-  }
-
   /**
    * 设置/获取灯光强度方法
    *
@@ -70,8 +54,6 @@ export default class LightProxy extends BaseProxy {
       if (node) {
         super.deserialize(data);
         this.color = data.color;
-        if (data.skyColor) this.skyColor = data.skyColor;
-        if (data.groundColor) this.groundColor = data.groundColor;
         this.intensity = data.intensity;
       }
     }
