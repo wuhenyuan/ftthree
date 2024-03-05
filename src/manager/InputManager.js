@@ -1,0 +1,195 @@
+import { Vector2, Vector3 } from 'three';
+/**
+ * 鼠标、键盘输入事件管理器
+ */
+export default class InputManager {
+  static Event = {
+    pointerdown: true,
+    pointermove: true,
+    pointerHover: true,
+    pointerup: true,
+    pointerleave: true,
+    keydown: true,
+    keyup: true
+  };
+
+  constructor(app) {
+    this.app = app;
+    this.domElement = app.domElement;
+    this.enabled = true;
+
+    this.pointers = {
+      dom: new Vector2(), // 画布坐标
+      world: new Vector3(), // 3D世界坐标
+      id: undefined,  // 捕获目标
+    };
+    this.boundingClientRect = this.domElement.getBoundingClientRect(); // rect
+
+    this.controlActivated = false; // 控制器是否处于活跃状态，避免指针事件冲突
+
+    this.boundResizeHandler = this.onResize.bind(this);
+    this.boundPointerDownHandler = this.onPointerDown.bind(this);
+    this.boundPointerHoverHandler = this.onPointerHover.bind(this);
+    this.boundPointerMoveHandler = this.onPointerMove.bind(this);
+    this.boundPointerUpHandler = this.onPointerUp.bind(this);
+    this.boundPointerCancelHandler = this.onPointerCancel.bind(this);
+    this.boundKeyDownHandler = this.onKeyDown.bind(this);
+    this.boundKeyUpHandler = this.onKeyUp.bind(this);
+    this.boundBeforeUnloadHandler = this.onBeforeUnload.bind(this);
+
+    this.on();
+  }
+
+  /**
+   * 标记控制器是否处于活跃状态
+   *
+   * @param {boolean} value - 是否处于活跃状态
+   */
+  signControlState(value) {
+    this.controlActivated = !!value;
+  }
+
+  on() {
+    if (this.constructor.Event.pointerdown)
+      this.domElement.addEventListener('pointerdown', this.boundPointerDownHandler);
+    if (this.constructor.Event.pointerHover)
+      this.domElement.addEventListener('pointermove', this.boundPointerHoverHandler);
+    if (this.constructor.Event.pointermove)
+      this.domElement.addEventListener('pointermove', this.boundPointerMoveHandler);
+    if (this.constructor.Event.pointerup)
+      this.domElement.addEventListener('pointerup', this.boundPointerUpHandler);
+    if (this.constructor.Event.pointerleave)
+      this.domElement.addEventListener('pointerleave', this.boundPointerCancelHandler);
+    if (this.constructor.Event.keydown)
+      window.addEventListener('keydown', this.boundKeyDownHandler);
+    if (this.constructor.Event.keyup) window.addEventListener('keyup', this.boundKeyUpHandler);
+
+    window.addEventListener('beforeunload', this.boundBeforeUnloadHandler);
+  }
+
+  off() {
+    if (this.constructor.Event.pointerdown)
+      this.domElement.removeEventListener('pointerdown', this.boundPointerDownHandler);
+    if (this.constructor.Event.pointerHover)
+      this.domElement.removeEventListener('pointermove', this.boundPointerHoverHandler);
+    if (this.constructor.Event.pointermove)
+      this.domElement.removeEventListener('pointermove', this.boundPointerMoveHandler);
+    if (this.constructor.Event.pointerup)
+      this.domElement.removeEventListener('pointerup', this.boundPointerUpHandler);
+    if (this.constructor.Event.pointerleave)
+      this.domElement.removeEventListener('pointerleave', this.boundPointerCancelHandler);
+    if (this.constructor.Event.keydown)
+      window.removeEventListener('keydown', this.boundKeyDownHandler);
+    if (this.constructor.Event.keyup) window.removeEventListener('keyup', this.boundKeyUpHandler);
+
+    window.removeEventListener('beforeunload', this.boundBeforeUnloadHandler);
+  }
+
+  /**
+   * @description 重置窗口大小事件
+   */
+  onResize() {}
+
+  /**
+   * @param event
+   * @description 指针点击事件
+   */
+  onPointerDown(event) {
+    if (!this.enabled) return;
+    this.signControlState(false);
+    if (this.pointers.length === 0) {
+      this.domElement.setPointerCapture(event.pointerId); // 指定捕获目标
+    }
+
+    this.addPointer(event);
+  }
+
+  /**
+   * @description 指针悬停事件
+   */
+  onPointerHover() {
+    // console.log('onPointerHover: ', event);
+  }
+
+  /**
+   * @param event
+   * @description 指针移动事件
+   */
+  onPointerMove(event) {
+    if (!this.enabled) return;
+    if (this.pointers.id === undefined) return;
+    console.log('onPointerMove: ', event);
+  }
+
+  /**
+   * @param event
+   * @description 指针点击结束事件
+   */
+  onPointerUp(event) {
+    if (!this.enabled) return;
+    if (this.pointers.id === undefined) return;
+    console.log('onPointerUp: ', event);
+    this.removePointer();
+    if (this.pointers.id === undefined) {
+      this.domElement.releasePointerCapture(event.pointerId); // 释放捕获目标
+    }
+
+    this.updatePointer();
+
+  }
+
+  /**
+   * @param event
+   * @description 指针取消事件
+   */
+  onPointerCancel(event) {
+    console.log('onPointerCancel: ', event);
+    this.removePointer(event);
+  }
+
+  addPointer(event) {
+    this.pointers.id = event.pointerId;
+  }
+
+  removePointer() {
+    this.pointers.id = undefined;
+  }
+
+  updatePointer(event) {
+    const rect = this.domElement.getBoundingClientRect();
+    this.boundingClientRect = rect;
+    const mouseDom = this.pointers.dom;
+    mouseDom.x = event.clientX - rect.left;
+    mouseDom.y = event.clientY - rect.top;
+    const mouseWorld = this.pointers.world;
+    mouseWorld.x = (mouseDom.x / rect.width) * 2 - 1;
+    mouseWorld.y = (mouseDom.y / rect.height) * -2 + 1;
+
+    // this.app.raycaster.setFromCamera(mouseWorld);
+  }
+
+  /**
+   * @description 键盘事件
+   */
+  onKeyDown() {}
+
+  onKeyUp() {}
+
+  onBeforeUnload() {
+    this.app.destroy();
+    // 取消当前页面的所有网络请求
+    // const requests = performance.getEntriesByType('resource');
+    // Object.keys(requests).forEach(el => {
+    //   const request = requests[el];
+    //   const controller = new AbortController();
+    //     const xhr = new XMLHttpRequest();
+    //     xhr.open('GET', request.name);
+    //     xhr.signal = controller.signal;
+    //     xhr.abort();
+    // });
+  }
+
+  dispose() {
+    this.off();
+  }
+}

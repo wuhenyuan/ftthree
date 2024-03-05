@@ -36,7 +36,9 @@ import {
   EventManager,
   AnimationManager,
   LoaderManager,
-  ObjectManager
+  ObjectManager,
+  InputManager,
+  RaycasterManager
 } from '../manager';
 import { ToneMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
@@ -95,6 +97,8 @@ class App {
     this.initLights(environment.lights);
     this.initLoader();
     this.initObject(params.models);
+    this.inputManager = new InputManager(this);
+    this.raycasterManager = new RaycasterManager(this);
 
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
@@ -298,6 +302,14 @@ class App {
     return this.loaderManger;
   }
 
+  get input() {
+    return this.inputManager;
+  }
+
+  get raycaster() {
+    return this.raycasterManager;
+  }
+
   initObject(opts) {
     if (!opts) return;
     opts.forEach(el => {
@@ -396,6 +408,12 @@ class App {
     window.removeEventListener('resize', this.resize);
   }
 
+  disposeMgr() {
+    this.objects.dispose();
+    this.input.dispose();
+    this.raycaster.dispose();
+  }
+
   destroy() {
     try {
       if (this.scene.children.length > 0) {
@@ -407,6 +425,7 @@ class App {
         }
       }
       this.disposeEvents();
+      this.disposeMgr();
       this._extendPmrem.dispose();
       this.scene.clear();
       this.camera = null;
@@ -512,8 +531,7 @@ class App {
     return this._size;
   }
 
-  
-  get lightLoader(){
+  get lightLoader() {
     return this._lightloader;
   }
 

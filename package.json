@@ -69,6 +69,7 @@
     "rollup-plugin-uglify": "^6.0.4",
     "three": "^0.144.0",
     "three.meshline": "^1.4.0",
+    "three-mesh-bvh": "^0.5.23",
     "vite": "^2.9.12"
   },
   "config": {

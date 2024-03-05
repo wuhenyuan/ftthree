@@ -1,0 +1,114 @@
+import { BufferGeometry, Mesh, Raycaster } from 'three';
+import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+/**
+ * 射线管理
+ */
+export default class RaycasterManager {
+  constructor(app) {
+    this.app = app;
+    this.initializeMeshBVH();
+    this.mainRaycaster = new Raycaster();
+    this._useBvh = true;
+  }
+
+  /**
+   * 设置/获取是否使用层次包围盒树加速检测
+   *
+   * @param {boolean} value - 是否使用层次包围盒树, 默认启用
+   * */ 
+  set useBvh(value) {
+    this._useBvh = !!value;
+  }
+
+  get useBvh() {
+    return this._useBvh;
+  }
+
+  get scene() {
+    return this.app.scene;
+  }
+
+  get camera() {
+    return this.app.activeCamera;
+  }
+
+  // 通过摄像机和鼠标位置更新射线
+  setFromCamera(pointer) {
+    this.mainRaycaster.setFromCamera(pointer, this.camera);
+  }
+
+  initializeMeshBVH() {
+    this._computeBoundsTree = computeBoundsTree;
+    this._disposeBoundsTree = disposeBoundsTree;
+    this._acceleratedRaycast = acceleratedRaycast;
+    this.setupThreeMeshBVH();
+  }
+
+  setupThreeMeshBVH() {
+    if (!this._computeBoundsTree || !this._disposeBoundsTree || !this._acceleratedRaycast) return;
+    BufferGeometry.prototype.computeBoundsTree = this._computeBoundsTree;
+    BufferGeometry.prototype.disposeBoundsTree = this._disposeBoundsTree;
+    Mesh.prototype.raycast = this._acceleratedRaycast;
+  }
+
+  /**
+   * 射线求交对象
+   *
+   * @param {Object3D|Array<object3d>} target - 检测的目标对象，不传使用scene进行检测
+   */
+  intersectObjects(target = this.scene) {
+    let results;
+    let objects;
+    this.setFromCamera(this.app.input.pointers.world);
+    if (!Array.isArray(target)) objects = [target];
+    else objects = target;
+    if (this.useBvh) {
+      results = this.intersectObjectsByBvh(objects);
+    } else {
+      results = this.mainRaycaster.intersectObjects(objects, true);
+    }
+    return results;
+  }
+
+   /**
+    * @param objects - 射线检测对象
+    * @param isWorker - 是否使用worker computeBoundTree
+    * */
+  intersectObjectsByBvh(objects, isWorker) {
+    if (!objects || !objects.length) return [];
+    objects.forEach((el) => {
+      this.computeBoundsTree(el, this.mainRaycaster, isWorker);
+    });
+    // 求出最接近的三角面，可加速获取结果，根据射线leftToRight可排除另一半子叶
+    this.mainRaycaster .firstHitOnly = true;
+    const inters = this.mainRaycaster.intersectObjects(objects, true);
+    return inters;
+  }
+
+  computeFromWorker() {
+    // if (geometry.running) return;
+    // const worker = new GenerateMeshBVHWorker();
+    // geometry.running = true;
+    // worker.generate(geometry, { onProgress: true }).then((bvh) => {
+    //   geometry.boundsTree = bvh;
+    //   delete geometry.running;
+    // });
+  }
+
+  computeBoundsTree(target, _raycast, isWorker) {
+    target.traverse((o) => {
+      if (o.isMesh && !o.geometry.boundsTree && !o.ignoreRaycast && !o.ignoreBVH && _raycast.layers.test(o.layers) && o.geometry.attributes.position.count) {
+        if (!isWorker) o.geometry.computeBoundsTree();
+        else this.computeFromWorker(o.geometry);
+      }
+    });
+  }
+
+  dispose() {
+    this.app.scene.traverse((o) => {
+      if (o.isMesh) {
+        if (o.geometry.boundsTree) o.geometry.disposeBoundsTree();
+      }
+    });
+  }
+}

@@ -5,6 +5,7 @@ import ShadowManager from './ShadowManager';
 import EventManager from './EventManager';
 import LoaderManager from './LoaderManager';
 import ObjectManager from './ObjectManager';
-// import ObjectManager from './ObjectManager';
+import InputManager from './InputManager';
+import RaycasterManager from './RaycasterManager';
 
-export { AnimationManager, FogManager, LightManager, ShadowManager, EventManager, LoaderManager, ObjectManager };
+export { AnimationManager, FogManager, LightManager, ShadowManager, EventManager, LoaderManager, ObjectManager, InputManager, RaycasterManager };
