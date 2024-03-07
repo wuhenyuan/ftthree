@@ -1,0 +1,115 @@
+import BaseNode from './BaseNode';
+
+export default class LineNode extends BaseNode {
+  static type = 'LineNode';
+
+  static isReady = false; // 加载完成后设置true
+
+  constructor(...args) {
+    super(...args);
+    this.isLineNode = true;
+    this._line = null;
+  }
+
+  /**
+   *  序列化方法
+   */
+  serialize() {} //
+
+  /**
+   * 反序列化方法
+   *
+   * @param data
+   */
+  deserialize(data) {
+    super.deserialize(data);
+  }
+
+  set line(value) {
+    this._line = value;
+    if (value) {
+      this.add(value);
+      this._isReady = true;
+    }
+  }
+
+  get line() {
+    return this._line;
+  }
+
+  /**
+   * 设置/获取线颜色方法
+   * @param {number|string|Color3} value - 颜色字段
+   */
+  set color(value) {
+    this._color = value;
+    if (value) this.node.color.set(value);
+  }
+
+  get color() {
+    return this._color;
+  }
+
+  get speed() {
+    return this._speed;
+  }
+
+  /**
+   *  设置/获取线速度
+   *  @param {number} value - 线强度
+   */
+  set speed(value) {
+    this._speed = value;
+    if (this.line.speed) this.line.speed = value;
+  }
+
+  get map() {
+    return this._map;
+  }
+
+  /**
+   *  设置/获取线贴图
+   *  @param {string} value - 线贴图
+   */
+  set map(value) {
+    this._map = value;
+    if (this.line.map) this.line.map = value;
+  }
+
+  /**
+   *  设置/获取线透明度
+   *  @param {number} value - 线强度
+   */
+  set opacity(value) {
+    this._opacity = value;
+    if (this.line.opacity) this.line.opacity = value;
+  }
+
+  get opacity() {
+    return this._opacity;
+  }
+
+  /**
+   *  设置/获取线贴图重复次数
+   */
+  set repeat(value) {
+    this._repeat = value;
+    if (this.line.repeat) this.line.repeat = value;
+  }
+
+  get repeat() {
+    return this._repeat;
+  }
+
+  /**
+   *  设置/获取线点位信息
+   */
+  set path(value) {
+    this._path = value;
+    if (this.line.path) this.line.path = value;
+  }
+
+  get path() {
+    return this._path;
+  }
+}

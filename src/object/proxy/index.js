@@ -5,7 +5,7 @@ import DirectionalLightProxy from './DirectionalLightProxy';
 import HemisphereLightProxy from './HemisphereLightProxy';
 import PointLightProxy from './PointLightProxy';
 import SpotLightProxy from './SpotLightProxy';
-
+import SpriteLineProxy from './line/SpriteLineProxy';
 
 /**
  * @param context
@@ -18,4 +18,5 @@ export default function registerProxy(context) {
   context.registerProxy(PointLightProxy);
   context.registerProxy(HemisphereLightProxy);
   context.registerProxy(SpotLightProxy);
+  context.registerProxy(SpriteLineProxy);
 }

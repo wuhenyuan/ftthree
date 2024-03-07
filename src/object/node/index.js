@@ -5,7 +5,7 @@ import DirectionalLightNode from '../light/DirectionalLightNode';
 import HemisphereLightNode from '../light/HemisphereLightNode';
 import SpotLightNode from '../light/SpotLightNode';
 import PointLightNode from '../light/PointLightNode';
-
+import SpriteLineNode from '../line/SpriteLineNode';
 
 /**
  * @param context
@@ -18,4 +18,5 @@ export default function registerNode(context) {
   context.registerNode(HemisphereLightNode);
   context.registerNode(SpotLightNode);
   context.registerNode(PointLightNode);
+  context.registerNode(SpriteLineNode);
 }
