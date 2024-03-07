@@ -30,7 +30,6 @@ import logoPng from '../assets/logo/frontop-02.png';
 import { getLogoPosition } from '../utils/dom';
 // eslint-disable-next-line import/no-unresolved
 import {
-  LightManager,
   FogManager,
   ShadowManager,
   EventManager,
@@ -228,7 +227,7 @@ class App {
     ];
     const params = BaseUtils.parseValue(opts, defaultOpts);
 
-    this.lightLoader = new LightManager();
+    // this.lightLoader = new LightManager();
 
     params.forEach(el => {
       this.create(el);
