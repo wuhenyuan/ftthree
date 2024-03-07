@@ -72,7 +72,8 @@ const ProxyMappingType = {
   spotLight: 'SpotLight',
   hemiLight: 'HemisphereLight',
   pointLight: 'PointLight',
-  directionalLight:'DirectionalLight'
+  directionalLight: 'DirectionalLight',
+  spriteLine: 'SpriteLine'
 };
 
 /**
@@ -87,7 +88,8 @@ const NodeMappingType = {
   spotLight: 'SpotLight',
   hemiLight: 'HemisphereLight',
   pointLight: 'PointLight',
-  directionalLight:'DirectionalLight'
+  directionalLight: 'DirectionalLight',
+  spriteLine: 'SpriteLine'
 };
 
 export {

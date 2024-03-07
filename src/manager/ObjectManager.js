@@ -30,6 +30,11 @@ export default class ObjectManager {
     this.lightLayer = new Group();
     this.lightLayer.name = 'lightLayer';
     this.app.scene.add(this.lightLayer);
+
+    // 实体类图层
+    this.entityLayer = new Group();
+    this.entityLayer.name = 'entityLayer';
+    this.app.scene.add(this.entityLayer);
   }
 
   /**
@@ -190,6 +195,8 @@ export default class ObjectManager {
       this.modelLayer.add(object.node);
     } else if (object.node.isLightNode) {
       this.lightLayer.add(object.node);
+    } else if (object.node.isEntityNode) {
+      this.entityLayer.add(object.node);
     }
   }
 
