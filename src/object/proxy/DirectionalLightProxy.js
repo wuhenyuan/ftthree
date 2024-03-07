@@ -9,8 +9,6 @@ export default class DirectionalLightProxy extends LightProxy {
     this.isDirectionalLightProxy = true;
   }
 
-
-
   set isHelper(value) {
     if (value) {
       this.helper = new DirectionalLightHelper(this.node, 5);
@@ -43,7 +41,7 @@ export default class DirectionalLightProxy extends LightProxy {
   }
 
   set camera(value) {
-    this.node.shadow.camera.near = value.near;
+    this.node.shadow.camera.near = value.near || 1;
     this.node.shadow.camera.far = value.far;
   }
 
@@ -99,12 +97,24 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.camera.radius;
   }
 
-  set focus(value) {
-    this.node.shadow.camera.focus = value;
+  // set focus(value) {
+  //   this.node.shadow.camera.focus = value;
+  // }
+
+  // get focus() {
+  //   return this.node.shadow.camera.focus;
+  // }
+
+  set scope(value) {
+    this.node.shadow.camera.scope = value;
+    this.cameraLeft = -value || -2048;
+    this.cameraRight = value || 2048;
+    this.cameraTop = value || 2048;
+    this.cameraBottom = -value || -2048;
   }
 
-  get focus() {
-    return this.node.shadow.camera.focus;
+  get scope() {
+    return this.node.shadow.camera.scope;
   }
 
   /**
@@ -123,13 +133,13 @@ export default class DirectionalLightProxy extends LightProxy {
     if (this.node) {
       this.castShadow = data.isCastShadow;
       this.mapSize = data.mapSize;
-      this.camera = { near: data.near || 1, far: data.far || 2000 };
+      this.camera = data.camera || { near: 1, far: 2000 };
       this.bias = data.bias || -0.000125;
       this.cameraLeft = -data.scope || -2048;
       this.cameraRight = data.scope || 2048;
       this.cameraTop = data.scope || 2048;
       this.cameraBottom = -data.scope || -2048;
-      this.focus = data.focus || 1;
+      // this.focus = data.focus || 1;
       this.radius = data.radius || 2;
       this.isHelper = data.isHelper;
     }
