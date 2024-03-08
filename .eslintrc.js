@@ -72,7 +72,8 @@ module.exports = {
           'params',
           'obj',
           'object',
-          'material'
+          'material',
+          'texture'
         ]
       }
     ],

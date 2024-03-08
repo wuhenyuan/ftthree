@@ -128,13 +128,13 @@ export default class InputManager {
   onPointerUp(event) {
     if (!this.enabled) return;
     if (this.pointers.id === undefined) return;
-    console.log('onPointerUp: ', event);
+    // console.log('onPointerUp: ', event);
     this.removePointer();
     if (this.pointers.id === undefined) {
       this.domElement.releasePointerCapture(event.pointerId); // 释放捕获目标
     }
 
-    this.updatePointer();
+    this.updatePointer(event);
 
   }
 

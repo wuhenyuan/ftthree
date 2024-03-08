@@ -76,8 +76,8 @@ const config = {
       id: 0,
       children: [{
         position: [0, 15, 0],
-        rotation: [-39, 0, 0],
-        scale: [1, 1, 1],
+        rotation: [0, 0, 0],
+        scale: [0.1, 0.1, 0.1],
         renderOrder: 10,
         castShadow: false,
         receiveShadow: false,
@@ -97,7 +97,28 @@ const config = {
       visible: true,
       type: 'model',
       name: '企事业单位05',
-      id: 1
+      id: 1,
+      children: [{
+        position: [0, 0, 0],
+        rotation: [0, 0, 0],
+        scale: [1, 1, 1],
+        renderOrder: 10,
+        castShadow: false,
+        receiveShadow: false,
+        visible: true,
+        name: '4x05_1',
+        id: 11,
+      },{
+        position: [0, 0, 0],
+        rotation: [0, 0, 0],
+        scale: [1, 1, 1],
+        renderOrder: 10,
+        castShadow: false,
+        receiveShadow: false,
+        visible: true,
+        name: '4x05_2',
+        id: 12,
+      }]
     },
     {
       url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/22/SM_JZ_11.glb',

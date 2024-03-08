@@ -73,10 +73,6 @@ export default function NodeMixin(Object3DClass) {
       return this._ignoreRaycast;
     }
 
-    setStyle() {}
-
-    getStyle() {}
-
     /**
      * @description 设置/获取对象启用状态
      * @param {boolean} value - 是否启用

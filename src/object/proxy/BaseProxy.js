@@ -228,7 +228,7 @@ class BaseProxy {
     } else if (this.node) {
       this.removeNode(this.node);
     }
-    this.objects.save2Tree(this.id);  // 更新对象树
+    this.objects.save2Tree(this.id); // 更新对象树
   }
 
   removeNode(node) {
@@ -244,6 +244,28 @@ class BaseProxy {
       return userData;
     }
     return uprivate.userData;
+  }
+
+  /**
+   * 是否存在style设置方式，子节点会往上查询，父节点开启样式设置，子节点同步开启（model）
+   */
+  get hasStyle() {
+    const _hasStyle = this._hasStyle || ObjectUtils.utilsFindParent(this, obj => obj.useStyle);
+    this._hasStyle = !!_hasStyle;
+    return this._hasStyle;
+  }
+
+  get style() {
+    if (this.hasStyle) {
+      return this._getStyle();
+    }
+    return null;
+  }
+
+  _getStyle() {
+    if (this._style) return this._style;
+    this._style = this.app.objects.createStyle(this);
+    return this._style;
   }
 }
 

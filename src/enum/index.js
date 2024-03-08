@@ -7,7 +7,16 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { ACESFilmicToneMapping, LinearToneMapping } from 'three';
+import {
+  ACESFilmicToneMapping,
+  LinearToneMapping,
+  FrontSide,
+  BackSide,
+  DoubleSide,
+  ClampToEdgeWrapping,
+  RepeatWrapping,
+  MirroredRepeatWrapping
+} from 'three';
 /**
  * @description 相机类型
  * @enum {string}
@@ -92,11 +101,48 @@ const NodeMappingType = {
   spriteLine: 'SpriteLine'
 };
 
+/**
+ * 样式对象类型映射
+ *
+ * @enum {string}
+ * @readonly
+ */
+const StyleMappingType = {
+  Model: 'Standard' // 默认样式
+};
+
+/**
+ * 渲染面映射
+ *
+ * @enum {string}
+ * @readonly
+ */
+const SideMapping = {
+  front: FrontSide,
+  back: BackSide,
+  double: DoubleSide
+};
+
+/**
+ * uv包裹方式映射
+ *
+ * @enum {string}
+ * @readonly
+ */
+const WrapMapping = {
+  clamp: ClampToEdgeWrapping,
+  repeat: RepeatWrapping,
+  mirror: MirroredRepeatWrapping
+};
+
 export {
   ProjectionType,
   ViewMode,
   ToneMappingType,
   AnimationType,
   ProxyMappingType,
-  NodeMappingType
+  NodeMappingType,
+  SideMapping,
+  WrapMapping,
+  StyleMappingType
 };

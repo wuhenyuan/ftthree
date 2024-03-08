@@ -37,7 +37,8 @@ import {
   LoaderManager,
   ObjectManager,
   InputManager,
-  RaycasterManager
+  RaycasterManager,
+  PropertiesManager
 } from '../manager';
 import { ToneMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
@@ -82,11 +83,6 @@ class App {
      */
     this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
 
-    /**
-     * @description 场景对象树
-     * @type {Map}
-     */
-    this.objectTree = new Map();
     this.initScene();
     this.initCamera();
     this.initRenderer(environment.renderer);
@@ -98,6 +94,7 @@ class App {
     this.initObject(params.models);
     this.inputManager = new InputManager(this);
     this.raycasterManager = new RaycasterManager(this);
+    this.propertiesManager = new PropertiesManager(this);
 
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
@@ -320,6 +317,10 @@ class App {
     return this.objectManger;
   }
 
+  get properties() {
+    return this.propertiesManager;
+  }
+
   initBackground(value) {
     const defaultOpts = { type: 'color', value: new Color('#ffffff') };
     const param = BaseUtils.parseValue(value, defaultOpts);
@@ -411,6 +412,8 @@ class App {
     this.objects.dispose();
     this.input.dispose();
     this.raycaster.dispose();
+    this.properties.dispose();
+    this.loader.dispose();
   }
 
   destroy() {

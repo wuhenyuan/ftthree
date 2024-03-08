@@ -1,0 +1,676 @@
+import { BaseUtils, MathTool } from '../../utils';
+import { SideMapping, WrapMapping } from '../../enum';
+import BaseStyle from './BaseStyle';
+
+const maps = [
+  'map',
+  'metalnessMap',
+  'bumpMap',
+  'normalMap',
+  'emissiveMap',
+  'roughnessMap',
+  'alphaMap',
+  'envMap'
+];
+/**
+ * 标准样式
+ */
+export default class StandardStyle extends BaseStyle {
+  static type = 'Standard';
+  
+  constructor(object) {
+    super(object);
+    this._metalness = null;
+    this._metalnessMap = null;
+    this._roughness = null;
+    this._roughnessMap = null;
+    this._envMap = null;
+    this._envMapIntensity = null;
+    this._bumpMap = null;
+    this._bumpScale = null;
+    this._normalMap = null;
+    this._normalXScale = null;
+    this._normalYScale = null;
+    this._emissive = null;
+    this._emissiveMap = null;
+    this._emissiveIntensity = null;
+    this._aoMap = null;
+    this._aoMapIntensity = null;
+    this._alphaMap = null;
+    this._side = null;
+    this._fog = null;
+    this._polygonOffsetUnits = null;
+    this._polygonOffsetFactor = null;
+    this._depthTest = null;
+    this._depthWrite = null;
+    this._mapWrapX = null;
+    this._mapWrapY = null;
+    this._mapRepeatX = null;
+    this._mapRepeatY = null;
+    this._mapOffsetX = null;
+    this._mapOffsetY = null;
+    this._mapRotation = null;
+    this._mapFlipY = null;
+  }
+
+  /**
+   * @description 设置/获取金属度
+   * @param {number} value - 金属强度[0, 1]
+   */
+  set metalness(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (!BaseUtils.isValid(_value) || this._metalness === value) return;
+    this._metalness = value;
+
+    this.handleCommonProperty('metalness', _value);
+  }
+
+  get metalness() {
+    return this._metalness;
+  }
+
+  /**
+   * @description 设置/获取金属贴图资源路径, 取消贴图设置null
+   * @param {string|null} value - url
+   */
+  set metalnessMap(value) {
+    if (value === this._metalnessMap && value !== null) return;
+    this._metalnessMap = value;
+    super.handleMapProperty('metalnessMap', value);
+  }
+
+  get metalnessMap() {
+    return this._metalnessMap;
+  }
+
+  /**
+   * @description 设置/获取粗糙度
+   * @param {number} value - 粗糙强度[0, 1]
+   */
+  set roughness(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (!BaseUtils.isValid(_value) || this._roughness === value) return;
+    this._roughness = value;
+
+    this.handleCommonProperty('roughness', _value);
+  }
+
+  get roughness() {
+    return this._roughness;
+  }
+
+  /**
+   * @description 设置/获取粗糙度贴图资源路径, 取消贴图设置null
+   * @param {string|null} value - url
+   */
+  set roughnessMap(value) {
+    if (value === this._roughnessMap && value !== null) return;
+    this._roughnessMap = value;
+    super.handleMapProperty('roughnessMap', value);
+  }
+
+  get roughnessMap() {
+    return this._roughnessMap;
+  }
+
+  /**
+   * @description 设置/获取环境贴图资源路径, 取消贴图设置null
+   * @param {string|Array<string>|null} value - url
+   */
+  set envMap(value) {
+    if (value === this._envMap && value !== null) return;
+    this._envMap = value;
+    super.handleMapProperty('envMap', value);
+  }
+
+  get envMap() {
+    return this._envMap;
+  }
+
+  /**
+   * @description 设置/获取凹凸贴图资源路径, 取消贴图设置null
+   * @param {string|null} value - url
+   */
+  set bumpMap(value) {
+    if (value === this._bumpMap && value !== null) return;
+    this._bumpMap = value;
+    super.handleMapProperty('bumpMap', value);
+  }
+
+  get bumpMap() {
+    return this._bumpMap;
+  }
+
+  /**
+   * @description 设置/获取凹凸贴图效果程度
+   * @param {number} value - 凹凸贴图会产生多大影响
+   */
+  set bumpScale(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._bumpScale === value) return;
+    this._bumpScale = value;
+
+    this.handleCommonProperty('bumpScale', _value);
+  }
+
+  get bumpScale() {
+    return this._bumpScale;
+  }
+
+  /**
+   * @description 设置/获取法线贴图资源路径, 取消贴图设置null
+   * @param {string|null} value - url
+   */
+  set normalMap(value) {
+    if (value === this._normalMap && value !== null) return;
+    this._normalMap = value;
+    super.handleMapProperty('normalMap', value);
+  }
+
+  get normalMap() {
+    return this._normalMap;
+  }
+
+  /**
+   * @description 设置/获取法线贴图x方向影响程度
+   * @param {number} value
+   */
+  set normalXScale(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._normalXScale === value) return;
+    this._normalXScale = value;
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) material.normalScale.x = _value;
+        });
+      }
+    });
+  }
+
+  get normalXScale() {
+    return this._normalXScale;
+  }
+
+  /**
+   * @description 设置/获取法线贴图y方向影响程度
+   * @param {number} value
+   */
+  set normalYScale(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._normalYScale === value) return;
+    this._normalYScale = value;
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) material.normalScale.y = _value;
+        });
+      }
+    });
+  }
+
+  get normalYScale() {
+    return this._normalYScale;
+  }
+
+  /**
+   * @description 设置/获取放射光颜色
+   * @param {number} value - 强度
+   */
+  set emissive(value) {
+    if (value === this._emissive) return;
+    const c = BaseUtils.parseColor(value);
+    this._emissive = value;
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) material.emissive.copy(c);
+        });
+      }
+    });
+  }
+
+  get emissive() {
+    return this._emissive;
+  }
+
+  /**
+   * @description 设置/获取放射光贴图资源路径, 取消贴图设置null
+   * @param {string|null} value - url
+   */
+  set emissiveMap(value) {
+    if (value === this._emissiveMap && value !== null) return;
+    this._emissiveMap = value;
+    super.handleMapProperty('emissiveMap', value);
+  }
+
+  get emissiveMap() {
+    return this._emissiveMap;
+  }
+
+  /**
+   * @description 设置/获取放射光强度
+   * @param {number} value - 强度
+   */
+  set emissiveIntensity(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (!BaseUtils.isValid(_value) || this._emissiveIntensity === value) return;
+    this._emissiveIntensity = value;
+
+    this.handleCommonProperty('emissiveIntensity', _value);
+  }
+
+  get emissiveIntensity() {
+    return this._emissiveIntensity;
+  }
+
+  /**
+   * @description 设置/获取环境遮挡贴图资源路径, 取消贴图设置null
+   * @param {string|null} value - url
+   */
+  set aoMap(value) {
+    if (value === this._aoMap && value !== null) return;
+    this._aoMap = value;
+    super.handleMapProperty('aoMap', value);
+  }
+
+  get aoMap() {
+    return this._aoMap;
+  }
+
+  /**
+   * @description 设置/获取环境遮挡强度
+   * @param {number} value - 强度
+   */
+  set aoMapIntensity(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (!BaseUtils.isValid(_value) || this._aoMapIntensity === value) return;
+    this._aoMapIntensity = value;
+
+    this.handleCommonProperty('aoMapIntensity', _value);
+  }
+
+  get aoMapIntensity() {
+    return this._aoMapIntensity;
+  }
+
+  /**
+   * @description 设置/获取灰度贴图（透明度贴图）资源路径, 黑色：完全透明；白色：完全不透明, 取消贴图设置null
+   * @param {string|null} value - url
+   */
+  set alphaMap(value) {
+    if (value === this._alphaMap && value !== null) return;
+    this._alphaMap = value;
+    super.handleMapProperty('alphaMap', value);
+  }
+
+  get alphaMap() {
+    return this._alphaMap;
+  }
+
+  /**
+   * @description 设置/获取模型渲染面
+   * @param {string} value - front正面 back背面 double双面
+   */
+  set side(value) {
+    const _value = SideMapping[value];
+    if (!BaseUtils.isValid(_value) || this._side === value) return;
+    this._side = value;
+
+    this.handleCommonProperty('side', _value);
+  }
+
+  get side() {
+    return this._side;
+  }
+
+  /**
+   * @description 设置/获取环境贴图强度
+   * @param {number} value - 强度
+   */
+  set envMapIntensity(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (!BaseUtils.isValid(_value) || this._envMapIntensity === value) return;
+    this._envMapIntensity = value;
+
+    this.handleCommonProperty('envMapIntensity', _value);
+  }
+
+  get envMapIntensity() {
+    return this._envMapIntensity;
+  }
+
+  /**
+   * @description 设置/获取是否受材质影响
+   * @param {boolean} value -
+   */
+  set fog(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (this._fog === value) return;
+    this._fog = value;
+
+    this.handleCommonProperty('fog', _value);
+  }
+
+  get fog() {
+    return this._fog;
+  }
+
+  handleCommonProperty(property, value = null) {
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          this.applyCommonProperty(material, property, value);
+        });
+      }
+    });
+  }
+
+  applyCommonProperty(material, property, value) {
+    if (material.isMeshStandardMaterial) {
+      material[property] = value;
+      if (property === 'polygonOffsetUnits' || property === 'polygonOffsetFactor') {
+        // 多边形偏移
+        if (material.polygonOffsetUnits !== 0 || material.polygonOffsetFactor !== 0) {
+          material.polygonOffset = true;
+        } else {
+          material.polygonOffset = false;
+        }
+      }
+    }
+  }
+
+  /**
+   * @description 设置/获取多边形偏移单位。默认值为0。
+   * @param {number} value - 偏移单位
+   */
+  set polygonOffsetUnits(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._polygonOffsetUnits === value) return;
+    this._polygonOffsetUnits = value;
+
+    this.handleCommonProperty('polygonOffsetUnits', _value);
+  }
+
+  get polygonOffsetUnits() {
+    return this._polygonOffsetUnits;
+  }
+
+  /**
+   * @description 设置/获取多边形偏移系数。默认值为0。
+   * @param {number} value - 偏移系数
+   */
+  set polygonOffsetFactor(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._polygonOffsetFactor === value) return;
+    this._polygonOffsetFactor = value;
+
+    this.handleCommonProperty('polygonOffsetFactor', _value);
+  }
+
+  get polygonOffsetFactor() {
+    return this._polygonOffsetFactor;
+  }
+
+  /**
+   * @description 设置/获取是否开启深度测试
+   * @param {boolean} value - 是否开启深度测试
+   */
+  set depthTest(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (this._depthTest === value) return;
+    this._depthTest = value;
+
+    this.handleCommonProperty('depthTest', _value);
+  }
+
+  get depthTest() {
+    return this._depthTest;
+  }
+
+  /**
+   * @description 设置/获取是否开启深度写入
+   * @param {boolean} value - 是否开启深度写入
+   */
+  set depthWrite(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (this._depthWrite === value) return;
+    this._depthWrite = value;
+
+    this.handleCommonProperty('depthWrite', _value);
+  }
+
+  get depthWrite() {
+    return this._depthWrite;
+  }
+
+  /**
+   * @description 设置/获取纹理映射在X方向的包裹方式
+   * @param {string} value - clamp: 纹理在0..1之外不重复uv  repeat: 纹理在0..1之外重复uv  mirror: 纹理是重复和镜像
+   */
+  set mapWrapX(value) {
+    const _value = WrapMapping[value];
+    if (!BaseUtils.isValid(_value) || this._mapWrapX === value) return;
+    this._mapWrapX = value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            this.applyTransformUv(material, 'mapWrapX', _value);
+          }
+        });
+      }
+    });
+  }
+
+  get mapWrapX() {
+    return this._mapWrapX;
+  }
+
+  /**
+   * @description 设置/获取纹理映射在Y方向的包裹方式
+   * @param {string} value - clamp: 纹理在0..1之外不重复uv  repeat: 纹理在0..1之外重复uv  mirror: 纹理是重复和镜像
+   */
+  set mapWrapY(value) {
+    const _value = WrapMapping[value];
+    if (!BaseUtils.isValid(_value) || this._mapWrapY === value) return;
+    this._mapWrapY = value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            this.applyTransformUv(material, 'mapWrapY', _value);
+          }
+        });
+      }
+    });
+  }
+
+  get mapWrapY() {
+    return this._mapWrapY;
+  }
+
+  /**
+   * @description 设置/获取纹理在X方向的重复数量，mapWrapX需要设置为repeat或者mirror
+   * @param {number} value - X方向的重复数量
+   */
+  set mapRepeatX(value) {
+    const _value = BaseUtils.parseFloat[value];
+    if (!BaseUtils.isValid(_value) || this._mapRepeatX === value) return;
+    this._mapRepeatX = value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            this.applyTransformUv(material, 'mapRepeatX', _value);
+          }
+        });
+      }
+    });
+  }
+
+  get mapRepeatX() {
+    return this._mapRepeatX;
+  }
+
+  /**
+   * @description 设置/获取纹理在Y方向的重复数量，mapWrapY需要设置为repeat或者mirror
+   * @param {number} value - Y方向的重复数量
+   */
+  set mapRepeatY(value) {
+    const _value = BaseUtils.parseFloat[value];
+    if (!BaseUtils.isValid(_value) || this._mapRepeatY === value) return;
+    this._mapRepeatY = value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            this.applyTransformUv(material, 'mapRepeatY', _value);
+          }
+        });
+      }
+    });
+  }
+
+  get mapRepeatY() {
+    return this._mapRepeatY;
+  }
+
+  /**
+   * @description 设置/获取纹理在X方向单次重复中的起始偏移量
+   * @param {number} value - X方向的单次重复中的起始偏移量
+   */
+  set mapOffsetX(value) {
+    const _value = BaseUtils.parseFloat[value];
+    if (!BaseUtils.isValid(_value) || this._mapOffsetX === value) return;
+    this._mapOffsetX = value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            this.applyTransformUv(material, 'mapOffsetX', _value);
+          }
+        });
+      }
+    });
+  }
+
+  get mapOffsetX() {
+    return this._mapOffsetX;
+  }
+
+  /**
+   * @description 设置/获取纹理在Y方向单次重复中的起始偏移量
+   * @param {number} value - Y方向的单次重复中的起始偏移量
+   */
+  set mapOffsetY(value) {
+    const _value = BaseUtils.parseFloat[value];
+    if (!BaseUtils.isValid(_value) || this._mapOffsetY === value) return;
+    this._mapOffsetY = value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            this.applyTransformUv(material, 'mapOffsetY', _value);
+          }
+        });
+      }
+    });
+  }
+
+  get mapOffsetY() {
+    return this._mapOffsetY;
+  }
+
+  /**
+   * @description 设置/获取纹理绕中心旋转多少度（角度），正逆时针， 负顺时针
+   * @param {number} value - 角度
+   */
+  set mapRotation(value) {
+    const _value = MathTool.angleToRadian[value];
+    if (this._mapRotation === value) return;
+    this._mapRotation = value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            this.applyTransformUv(material, 'mapRotation', _value);
+          }
+        });
+      }
+    });
+  }
+
+  get mapRotation() {
+    return this._mapRotation;
+  }
+
+  /**
+   * @description 设置/获取纹理是否上下翻转
+   * @param {boolean|number} value - true或者1: 翻转， false或者0：不翻转 
+   */
+  set mapFlipY(value) {
+    const _value = BaseUtils.parseBoolean[value];
+    if (!BaseUtils.isValid(_value) && this._mapFlipY === value) return;
+    this._mapFlipY = value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            this.applyTransformUv(material, 'mapFlipY', _value);
+          }
+        });
+      }
+    });
+  }
+
+  get mapFlipY() {
+    return this._mapFlipY;
+  }
+
+  applyMapTransformUv(material, property, value, handleMaps = maps) {
+    handleMaps.forEach(key => {
+      if (material[key] && material[key].isTexture) {
+        switch (property) {
+          case 'mapWrapX':
+            material[key].wrapS = value;
+            material[key].needsUpdate = true;
+            break;
+          case 'mapWrapY':
+            material[key].wrapT = value;
+            material[key].needsUpdate = true;
+            break;
+          case 'mapRepeatX':
+            material[key].repeat.x = value;
+            break;
+          case 'mapRepeatY':
+            material[key].repeat.y = value;
+            break;
+          case 'mapOffsetX':
+            material[key].offset.x = value;
+            break;
+          case 'mapOffsetY':
+            material[key].offset.y = value;
+            break;
+          case 'mapRotation':
+            material[key].rotation = value;
+            break;
+          case 'mapFlipY':
+            material[key].flipY = value;
+            material[key].needsUpdate = true;
+            break;
+          default:
+            break;
+        }
+      }
+    });
+  }
+}

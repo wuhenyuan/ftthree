@@ -3,7 +3,11 @@ import {
   TextureLoader,
   HalfFloatType,
   EquirectangularReflectionMapping,
-  LinearFilter
+  LinearFilter,
+  CubeTextureLoader,
+  RGBAFormat,
+  CubeReflectionMapping,
+  sRGBEncoding
 } from 'three';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
@@ -136,6 +140,32 @@ class ExtendPMREM {
           texture.dispose();
           callback(envMap, rt);
           this.equirectangularMapCache.set(path, envMap);
+        },
+        undefined,
+        reject
+      );
+    });
+  }
+
+  /**
+   * @description 创建场景盒子环境hdr图
+   * @param {string} path - hdr路径
+   * @returns pmrem cubeTexture
+   */
+  getCubeMapTexture(path) {
+    this.pmremGenerator.compileCubemapShader();
+    if (!path) return Promise.resolve({ envMap: null });
+    return new Promise((resolve, reject) => {
+      new CubeTextureLoader().load(
+        path,
+        rgbmCubeMap => {
+          const texture = rgbmCubeMap;
+          texture.format = RGBAFormat;
+          texture.mapping = CubeReflectionMapping;
+          texture.encoding = sRGBEncoding;
+          const rgbmCubeRenderMap = this.pmremGenerator.fromCubemap(rgbmCubeMap).texture;
+          resolve(rgbmCubeRenderMap);
+          texture.dispose();
         },
         undefined,
         reject

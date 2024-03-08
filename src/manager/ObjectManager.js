@@ -1,6 +1,7 @@
 import { Group } from 'three';
 import registerProxy from '../object/proxy';
 import registerNode from '../object/node';
+import registerStyle from '../object/style';
 import { ProxyMappingType, NodeMappingType } from '../enum';
 import { ObjectUtils } from '../utils';
 
@@ -18,8 +19,11 @@ export default class ObjectManager {
 
     this.proxyTypes = new Map(); // 代理映射
     this.nodeTypes = new Map(); // 节点映射
+    this.styleTypes = new Map(); // 样式映射
+    this.styleCache = new WeakMap(); // 样式缓存，兼容相同材质使用同一份style
     registerProxy(this); // 代理注册
     registerNode(this); // 节点注册
+    registerStyle(this); // 样式注册
 
     // 模型图层
     this.modelLayer = new Group(); // 3d容器
@@ -112,6 +116,29 @@ export default class ObjectManager {
     return null;
   }
 
+  // 样式注册
+  registerStyle(nodeConstructor) {
+    this.styleTypes.set(nodeConstructor.type, nodeConstructor);
+  }
+
+  // 创建样式
+  createStyle(object) {
+    if (object.node?.isMesh && this.styleCache.has(object.node.material)) {
+      const style = this.styleCache.get(object.node.material);
+      style.add(object); // 共享材质
+      return style;
+    }
+    const NodeClass = this.styleTypes.get(object._styleType);
+    if (NodeClass) {
+      const style = new NodeClass(object);
+      if (object.node?.isMesh) {
+        this.styleCache.set(object.node.material, style);
+      }
+      return style;
+    }
+    return null;
+  }
+
   /**
    * @description 所有对象的创建入口
    * @param  {object}params - 参数列表
@@ -174,7 +201,7 @@ export default class ObjectManager {
     this.save2Tree(proxy.id, proxy);
 
     const parent = ObjectUtils.utilsFindParent(node, el => {
-      return el.hasProxy() && el !== node;
+      return el._hasProxy() && el !== node;
     });
     if (parent) {
       const parentProxy = this.getObjectById(parent.userData.id);
@@ -213,5 +240,7 @@ export default class ObjectManager {
     this.objectTree.clear();
     this.proxyTypes.clear();
     this.nodeTypes.clear();
+    this.styleTypes.clear();
+    this.styleCache = new WeakMap();
   }
 }

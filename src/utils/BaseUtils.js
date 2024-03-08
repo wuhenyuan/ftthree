@@ -1,3 +1,4 @@
+import { Color } from "three";
 import ObjectUtils from "./ObjectUtils";
 /**
  * @description base useful function
@@ -142,6 +143,14 @@ class BaseUtils {
       return parseFloat(value);
     }
     return defaultValue;
+  }
+
+  static parseColor(value) {
+    if (!this.isValid(value)) return null;
+    if (Array.isArray(value)) {
+      return new Color().set(...value);
+    }
+    return new Color().set(value);
   }
 
   static getAttribute(object, key, separator) {
