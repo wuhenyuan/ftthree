@@ -76,50 +76,23 @@ export default class SpriteLineNode extends LineNode {
     return geometry;
   }
 
-  updateGeometry(value) {
-    if (!this.lineGeometry) return;
-    const { width, path, faceCamera, radius } = value;
-    this.lineGeometry.lineWidth = width;
-    this.lineGeometry.faceCamera = Number(faceCamera) || 0;
-    this.lineGeometry.radius = radius || [];
-    this.lineGeometry.points = path;
-  }
-
-  updateMaterial(value) {
-    const {
-      width,
-      polygonOffset,
-      polygonOffsetUnits,
-      polygonOffsetFactor,
-      color,
-      opacity,
+  initMaterial(value) {
+    const { width, polygonOffset, polygonOffsetUnits, polygonOffsetFactor, color, opacity, map } =
+      value;
+    this.lineMaterial = new MeshLineMaterial({
       map,
-      repeat,
-      faceCamera
-    } = value;
-    if (this.lineMaterial) {
-      if (color) this.lineMaterial.color.set(this.getColor(color));
-      this.lineMaterial.lineWidth = width;
-      this.lineMaterial.repeat.set(repeat || 1, 1);
-      this.lineMaterial.opacity = opacity;
-      this.lineMaterial.faceCamera = Number(faceCamera) || 0;
-      this.lineMaterial.uniforms.map.value = map;
-      this.lineMaterial.side = DoubleSide;
-    } else {
-      this.lineMaterial = new MeshLineMaterial({
-        map,
-        color: this.getColor(color),
-        opacity,
-        useMap: true,
-        lineWidth: width,
-        sizeAttenuation: false,
-        transparent: true,
-        depthTest: true,
-        polygonOffset: polygonOffset || 0,
-        polygonOffsetUnits: polygonOffsetUnits || 0,
-        polygonOffsetFactor: polygonOffsetFactor || 0
-      });
-    }
+      color: this.getColor(color),
+      opacity,
+      useMap: true,
+      lineWidth: width,
+      sizeAttenuation: false,
+      transparent: true,
+      depthTest: true,
+      side: DoubleSide,
+      polygonOffset: polygonOffset || 0,
+      polygonOffsetUnits: polygonOffsetUnits || 0,
+      polygonOffsetFactor: polygonOffsetFactor || 0
+    });
   }
 
   get style() {
@@ -128,14 +101,13 @@ export default class SpriteLineNode extends LineNode {
 
   set style(value) {
     this._style = value;
-    this.updateGeometry(value);
-    this.updateMaterial(value);
+
     if (!this.line) {
+      this.initMaterial(value);
       const meshLine = new MeshLine();
       meshLine.setGeometry(this.getTemGeometry(value.path));
       this.line = new Mesh(meshLine.geometry, this.lineMaterial);
       this._lineGeometry = this.line.geometry;
-      this.updateGeometry(value);
       this.line.clock = new Clock();
     }
   }
