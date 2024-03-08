@@ -9,11 +9,12 @@ export default class PointLightProxy extends LightProxy {
     this.isPointLightProxy = true;
   }
 
-
   set isHelper(value) {
     if (value) {
-      this.helper = new PointLightHelper(this.node, 5);
-      this.node.add(this.helper);
+      if (!this.helper) {
+        this.helper = new PointLightHelper(this.node, 5);
+        this.node.add(this.helper);
+      }
     } else {
       this.node.remove(this.helper);
     }
@@ -50,13 +51,22 @@ export default class PointLightProxy extends LightProxy {
   }
 
   set camera(value) {
-    this.node.shadow.camera.near = value.near;
+    this.node.shadow.camera.near = Math.max(1, this.node.shadow.camera.far / 100000);
     this.node.shadow.camera.far = value.far;
     this.node.shadow.camera.updateProjectionMatrix();
   }
 
   get camera() {
     return this.node.shadow.camera;
+  }
+
+  set distance(value) {
+    this.node.distance = value;
+    this.camera = { near: 60, far: value || 8192 };
+  }
+
+  get distance() {
+    return this.node.distance;
   }
 
   set bias(value) {
@@ -76,11 +86,11 @@ export default class PointLightProxy extends LightProxy {
   }
 
   set radius(value) {
-    this.node.shadow.camera.radius = value;
+    this.node.shadow.radius = value;
   }
 
   get radius() {
-    return this.node.shadow.camera.radius;
+    return this.node.shadow.radius;
   }
 
   /**
@@ -97,14 +107,15 @@ export default class PointLightProxy extends LightProxy {
     super.deserialize(data);
     // 以下是复原自身特有部分，如果是聚光灯 就类似angle属性的反序列化
     if (this.node) {
-      this.node.castShadow = data.isCastShadow;
-      this.node.mapSize = data.mapSize;
-      this.node.camera = { near: 60, far: data.distance || 8192 };
-      this.node.bias = data.bias || -0.000125;
-      this.node.focus = data.focus || 1;
-      this.node.radius = data.radius || 1;
-      this.node.normalBias = data.normalBias || 0;
-      this.node.isHelper = data.isHelper;
+      this.castShadow = data.isCastShadow;
+      this.mapSize = data.mapSize;
+      // this.camera = { near: 60, far: data.distance || 8192 };
+      this.bias = data.bias || -0.000125;
+      this.focus = data.focus || 1;
+      this.radius = data.radius || 100;
+      this.normalBias = data.normalBias || 0;
+      this.distance = data.distance;
+      this.isHelper = data.isHelper;
     }
   }
 }

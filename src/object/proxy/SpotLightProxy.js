@@ -10,12 +10,12 @@ export default class SpotLightProxy extends LightProxy {
     this.isSpotLightProxy = true;
   }
 
- 
-
   set isHelper(value) {
     if (value) {
-      this.helper = new SpotLightHelper(this.node, 5);
-      this.node.add(this.helper);
+      if (!this.helper) {
+        this.helper = new SpotLightHelper(this.node, 5);
+        this.node.add(this.helper);
+      }
     } else {
       this.node.remove(this.helper);
     }
@@ -32,6 +32,14 @@ export default class SpotLightProxy extends LightProxy {
 
   set helper(value) {
     this._helper = value;
+  }
+
+  get target() {
+    return this.node.target.position;
+  }
+
+  set target(value) {
+    if (Array.isArray(value)) this.node.target.position.set(...value);
   }
 
   set castShadow(value) {
@@ -58,7 +66,7 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   get camera() {
-    return this.shadow.camera;
+    return this.node.shadow.camera;
   }
 
   set radius(value) {
@@ -94,11 +102,13 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   set distance(value) {
-    this._distance = value;
+    // this._distance = value;
+    this.node.distance = value;
+    this.camera = { near: 60, far: value || 8192 };
   }
 
   get distance() {
-    return this._distance;
+    return this.node.distance;
   }
 
   set bias(value) {
@@ -117,6 +127,22 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.shadow.normalBias;
   }
 
+  set focus(value) {
+    this.node.shadow.focus = value;
+  }
+
+  get focus() {
+    return this.node.shadow.focus;
+  }
+
+  set shadowDecay(value) {
+    this.node.shadow.decay = value || 1;
+  }
+
+  get shadowDecay() {
+    return this.node.shadow.decay;
+  }
+
   /**
    *  序列化方法
    */
@@ -131,15 +157,21 @@ export default class SpotLightProxy extends LightProxy {
     super.deserialize(data);
     // 以下是复原自身特有部分，如果是聚光灯 就类似angle属性的反序列化
     if (this.node) {
+      this.node.target.name = 'SpotLightTarget';
+      this.app.objectManger.lightLayer.add(this.node.target);
+      this.target = data.target;
       this.castShadow = data.isCastShadow;
       this.mapSize = data.mapSize;
-      this.camera = { near: 60, far: data.distance || 8192 };
+      // this.camera = { near: 60, far: data.distance || 8192 };
       this.bias = data.bias || 0;
       this.radius = data.radius || 1;
       this.normalBias = data.normalBias || 0;
       this.angle = data.angle;
       this.distance = data.distance;
-      this.decay = data.decay;
+      this.focus = data.focus || 1;
+      this.decay = data.decay || 1;
+      this.penumbra = data.penumbra || 0.62;
+      this.shadowDecay = data.shadowDecay || 1;
       this.isHelper = data.isHelper;
     }
   }

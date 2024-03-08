@@ -11,8 +11,10 @@ export default class DirectionalLightProxy extends LightProxy {
 
   set isHelper(value) {
     if (value) {
-      this.helper = new DirectionalLightHelper(this.node, 5);
-      this.node.add(this.helper);
+      if (!this.helper) {
+        this.helper = new DirectionalLightHelper(this.node, 5);
+        this.node.add(this.helper);
+      }
     } else {
       this.node.remove(this.helper);
     }
@@ -43,6 +45,7 @@ export default class DirectionalLightProxy extends LightProxy {
   set camera(value) {
     this.node.shadow.camera.near = value.near || 1;
     this.node.shadow.camera.far = value.far;
+    this.node.shadow.camera.updateProjectionMatrix();
   }
 
   get camera() {
