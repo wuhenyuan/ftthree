@@ -2,6 +2,7 @@
 
 ### ✨ Features | 新功能
 
+- **components): feat(components): feat(components): feat(components:** 更新光源节点 ([d3e53f3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d3e53f3))
 - **components): feat(components): feat(components:** 调整 lightmanager ([9002414](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9002414))
 - **components): feat(components): feat(components:** 更新灯类属性 ([cb1f63f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cb1f63f))
 - **components): feat(components): feat(components:** 更新光源节点 ([77ad809](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/77ad809))
@@ -157,6 +158,7 @@
 - **components:** 新增示例 ([509f10a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/509f10a))
 - **components:** 新增视频材质 ([3ff3266](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3ff3266))
 - **components:** 新增首页介绍 ([98b225b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/98b225b))
+- **components:** 新增输入管理器、射线管理器类 ([5724b4f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5724b4f))
 - **components:** 新增数学工具以及 object 工具 ([4729cef](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4729cef))
 - **components:** 新增数字人套件 ([459bf39](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/459bf39))
 - **components:** 新增体积光 ([105c52e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/105c52e))
@@ -284,6 +286,7 @@
 - **components:** 海洋新增方向参数，修改速度参数命名 ([c3c34d5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3c34d5))
 - **components:** 合并版本 ([dd41a44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dd41a44))
 - **components:** 合并代码 ([b0d746c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0d746c))
+- **components:** 加载器新增贴图加载 ([1248080](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1248080))
 - **components:** 兼容 BI 阴影 mapsize 数据 ([285e693](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/285e693))
 - **components:** 将案例模型放到模型 ([7ee0010](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ee0010))
 - **components:** 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c4c34))

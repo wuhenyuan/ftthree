@@ -16,7 +16,6 @@ class DirectionalLightNode extends NodeMixin(DirectionalLight) {
     super(color, intensity);
     this.isLightNode = true; // 灯标识
     this.isDirectionalLightNode = true; // 环境光标识
-
     return this;
   }
 

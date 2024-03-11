@@ -18,6 +18,7 @@ class PointLightNode extends NodeMixin(PointLight) {
 
     return this;
   }
+  
 
   
 

@@ -37,6 +37,8 @@ export default class LightProxy extends BaseProxy {
     return this._intensity;
   }
 
+ 
+
   /**
    *  序列化方法
    */
@@ -53,7 +55,7 @@ export default class LightProxy extends BaseProxy {
       this.node = node;
       if (node) {
         super.deserialize(data);
-        this.color = data.color;
+        this.color = data.color || 0xffffff;
         this.intensity = data.intensity;
       }
     }

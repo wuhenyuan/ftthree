@@ -1,4 +1,4 @@
-import {HemisphereLightHelper } from 'three';
+import { HemisphereLightHelper } from 'three';
 import LightProxy from './LightProxy';
 
 export default class HemisphereLightProxy extends LightProxy {
@@ -9,33 +9,9 @@ export default class HemisphereLightProxy extends LightProxy {
     this.isHemisphereLightProxy = true;
   }
 
-
-  set isHelper(value) {
-    if (value) {
-      this.helper = new HemisphereLightHelper(this.node, 5);
-      this.node.add(this.helper);
-    } else {
-      this.node.remove(this.helper);
-    }
-    this._isHelper = value;
-  }
-
-  get isHelper() {
-    return this._isHelper;
-  }
- 
-  
-
-  set castShadow(value) {
-    this.node.castShadow = value;
-  }
-
-  get castShadow() {
-    return this.node.castShadow;
-  }
-
   set skyColor(value) {
     this.node.skyColor.set(value);
+    this.node.color.set(value);
   }
 
   get skyColor() {
@@ -50,7 +26,27 @@ export default class HemisphereLightProxy extends LightProxy {
     return this.node.groundColor;
   }
 
+  set isHelper(value) {
+    if (value) {
+      this.helper = new HemisphereLightHelper(this.node, 5);
+      this.node.add(this.helper);
+    } else {
+      this.node.remove(this.helper);
+    }
+    this._isHelper = value;
+  }
 
+  get isHelper() {
+    return this._isHelper;
+  }
+
+  set castShadow(value) {
+    this.node.castShadow = value;
+  }
+
+  get castShadow() {
+    return this.node.castShadow;
+  }
 
   /**
    *  序列化方法

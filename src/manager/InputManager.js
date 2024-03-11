@@ -143,7 +143,7 @@ export default class InputManager {
    * @description 指针取消事件
    */
   onPointerCancel(event) {
-    console.log('onPointerCancel: ', event);
+   //  console.log('onPointerCancel: ', event);
     this.removePointer(event);
   }
 
