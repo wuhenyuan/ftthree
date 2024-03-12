@@ -21,6 +21,7 @@ export default class ObjectManager {
     this.nodeTypes = new Map(); // 节点映射
     this.styleTypes = new Map(); // 样式映射
     this.styleCache = new WeakMap(); // 样式缓存，兼容相同材质使用同一份style
+    this.styleCount = 0;
     registerProxy(this); // 代理注册
     registerNode(this); // 节点注册
     registerStyle(this); // 样式注册
@@ -130,6 +131,7 @@ export default class ObjectManager {
     }
     const NodeClass = this.styleTypes.get(object._styleType);
     if (NodeClass) {
+      this.styleCount++;
       const style = new NodeClass(object);
       if (object.node?.isMesh) {
         this.styleCache.set(object.node.material, style);

@@ -44,6 +44,10 @@ export default class BaseStyle {
     });
   }
 
+  get properties() {
+    return this.object?.app?.properties;
+  }
+
   reset(data) {
     this.resetProperty('map', data);
     this.resetProperty('color', data);

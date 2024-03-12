@@ -1,4 +1,4 @@
-import { BaseUtils, MathTool } from '../../utils';
+import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 import { SideMapping, WrapMapping } from '../../enum';
 import BaseStyle from './BaseStyle';
 
@@ -51,6 +51,11 @@ export default class StandardStyle extends BaseStyle {
     this._mapOffsetY = null;
     this._mapRotation = null;
     this._mapFlipY = null;
+    this._xMapAnimationFactor = null;
+    this._yMapAnimationFactor = null;
+
+    this.mapAnimationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
+    this.signRegistMapAnimation = false;
   }
 
   saveDefaultMessage(material) {
@@ -732,4 +737,102 @@ export default class StandardStyle extends BaseStyle {
       }
     });
   }
+
+  /**
+   * @description 设置/获取模型贴图X方向动画偏移系数
+   * @param {number} value - 偏移系数
+   */
+  set xMapAnimationFactor(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (_value === this._xMapAnimationFactor) return;
+    this._xMapAnimationFactor = _value;
+    this.applyMapAnimation();
+
+    this.resetAllMaterialMapOffet('xMapAnimationFactor');
+  }
+
+  get xMapAnimationFactor() {
+    return this._xMapAnimationFactor;
+  }
+
+    /**
+     * @description 设置/获取模型贴图Y方向动画偏移系数
+     * @param {number} value - 偏移系数
+     */
+  set yMapAnimationFactor(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (_value === this._yMapAnimationFactor) return;
+    this._yMapAnimationFactor = _value;
+    this.applyMapAnimation();
+
+    this.resetAllMaterialMapOffet('yMapAnimationFactor');
+  }
+
+  get yMapAnimationFactor() {
+    return this._yMapAnimationFactor;
+  }
+
+  get hasMapAnimation() {
+    return this._xMapAnimationFactor || this._yMapAnimationFactor;
+  }
+
+  applyMapAnimation() {
+    if (this.hasMapAnimation && !this.signRegistMapAnimation) {
+      // 注册动画
+      this.signRegistMapAnimation = true;
+      this.object.app.animationManager.regist(this.mapAnimationKey, () => {
+        const materials = this.getAllMaterial();
+        materials.forEach(material => {
+          if (material.map?.isTexture) {
+            if (this._xMapAnimationFactor) {
+              material.map.offset.x += this._xMapAnimationFactor;
+            }
+
+            if (this._yMapAnimationFactor) {
+              material.map.offset.y += this._yMapAnimationFactor;
+            }
+          }
+        });
+      });
+    }
+    if (!this.hasMapAnimation && this.signRegistMapAnimation) {
+      // 移除动画
+      this.object.app.animationManager.unload(this.mapAnimationKey);
+      this.signRegistMapAnimation = false;
+    }
+  }
+
+  getAllMaterial() {
+    const map = this.properties.get(this.mapAnimationKey);
+    if (!map.content) {
+      map.content = [];
+      this.traverse(el => {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            ObjectUtils.utilsArrayAddNode(map.content, material);
+          }
+        });
+      });
+    }
+    return map.content;
+  }
+
+  // 重置贴图原始偏移
+  resetAllMaterialMapOffet(property) {
+    if (!this[property]) {
+      const materials = this.getAllMaterial();
+      let m = 'mapOffsetX';
+      let n = 'x';
+      if (property === 'yMapAnimationFactor') {
+        m = 'mapOffsetY';
+        n = 'y';
+      }
+      materials.forEach(material => {
+        if (material.map) {
+          const original = material._getOriginal();
+          material.map.offset[n] = original.uvs && original.uvs[m] ? original.uvs[m] : 0;
+        }
+      });
+    }
+  } 
 }

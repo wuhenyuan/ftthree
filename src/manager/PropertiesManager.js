@@ -2,10 +2,11 @@
  * @description 全局属性管理
  */
 
+const properties = new Map();
+
 export default class PropertiesManager {
   constructor(app) {
     this.app = app;
-    this.properties = new Map();
   }
 
   /**
@@ -14,10 +15,10 @@ export default class PropertiesManager {
    * @param {object|string|number} 属性值
    */
   get(property) {
-    let content = this.properties.get(property);
+    let content = properties.get(property);
     if (content === undefined) {
       content = {};
-      this.properties.set(property, content);
+      properties.set(property, content);
     }
 
     return content;
@@ -29,7 +30,7 @@ export default class PropertiesManager {
    * @param {object|string|number} 属性值
    */
   remove(property) {
-    this.properties.delete(property);
+    properties.delete(property);
   }
 
   /**
@@ -40,10 +41,10 @@ export default class PropertiesManager {
    * @param {object|string|number} value
    */
   update(property, key, value) {
-    this.properties.get(property)[key] = value;
+    properties.get(property)[key] = value;
   }
 
   dispose() {
-    this.properties.clear();
+    properties.clear();
   }
 }
