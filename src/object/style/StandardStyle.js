@@ -17,7 +17,7 @@ const maps = [
  */
 export default class StandardStyle extends BaseStyle {
   static type = 'Standard';
-  
+
   constructor(object) {
     super(object);
     this._metalness = null;
@@ -53,13 +53,55 @@ export default class StandardStyle extends BaseStyle {
     this._mapFlipY = null;
   }
 
+  saveDefaultMessage(material) {
+    const _maps = maps.concat(['aoMap', 'lightMap']);
+    _maps.forEach(key => {
+      if (material[key] && material[key].isTexture) {
+        this[`_${key}`] = 'default'; // 材质默认贴图，未被更改过标识
+      }
+    });
+  }
+
+  reset(data) {
+    super.reset(data);
+    this.resetProperty('metalnessMap', data);
+    this.resetProperty('roughnessMap', data);
+    this.resetProperty('envMap', data);
+    this.resetProperty('bumpMap', data);
+    this.resetProperty('normalMap', data);
+    this.resetProperty('emissiveMap', data);
+    this.resetProperty('aoMap', data);
+    this.resetProperty('alphaMap', data);
+
+    this.resetProperty('envMapIntensity', data);
+    this.resetProperty('bumpScale', data);
+    this.resetProperty('normalXScale', data);
+    this.resetProperty('normalYScale', data);
+    this.resetProperty('emissive', data);
+    this.resetProperty('emissiveIntensity', data);
+    this.resetProperty('side', data);
+    this.resetProperty('fog', data);
+    this.resetProperty('polygonOffsetUnits', data);
+    this.resetProperty('polygonOffsetFactor', data);
+    this.resetProperty('depthTest', data);
+    this.resetProperty('depthWrite', data);
+    this.resetProperty('mapWrapX', data);
+    this.resetProperty('mapWrapY', data);
+    this.resetProperty('mapRepeatX', data);
+    this.resetProperty('mapRepeatY', data);
+    this.resetProperty('mapOffsetX', data);
+    this.resetProperty('mapOffsetY', data);
+    this.resetProperty('mapRotation', data);
+    this.resetProperty('mapFlipY', data);
+  }
+
   /**
    * @description 设置/获取金属度
    * @param {number} value - 金属强度[0, 1]
    */
   set metalness(value) {
     const _value = BaseUtils.parseFloat(value);
-    if (!BaseUtils.isValid(_value) || this._metalness === value) return;
+    if (this._metalness === value) return;
     this._metalness = value;
 
     this.handleCommonProperty('metalness', _value);
@@ -89,7 +131,7 @@ export default class StandardStyle extends BaseStyle {
    */
   set roughness(value) {
     const _value = BaseUtils.parseFloat(value);
-    if (!BaseUtils.isValid(_value) || this._roughness === value) return;
+    if (this._roughness === value) return;
     this._roughness = value;
 
     this.handleCommonProperty('roughness', _value);
@@ -118,7 +160,15 @@ export default class StandardStyle extends BaseStyle {
    * @param {string|Array<string>|null} value - url
    */
   set envMap(value) {
-    if (value === this._envMap && value !== null) return;
+    if (
+      ((BaseUtils.isString(value) && value === this._envMap) ||
+        (BaseUtils.isArray(value) &&
+          BaseUtils.isArray(this._envMap) &&
+          value.join('`') === this._envMap.join('`')) ||
+        (BaseUtils.isArray(value) && value.length === 0)) &&
+      value !== null
+    )
+      return;
     this._envMap = value;
     super.handleMapProperty('envMap', value);
   }
@@ -182,7 +232,10 @@ export default class StandardStyle extends BaseStyle {
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
-          if (material.isMeshStandardMaterial) material.normalScale.x = _value;
+          if (material.isMeshStandardMaterial)
+            material.normalScale.x = BaseUtils.isValid(_value)
+              ? _value
+              : material._getOriginal().normalScale.x;
         });
       }
     });
@@ -203,7 +256,10 @@ export default class StandardStyle extends BaseStyle {
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
-          if (material.isMeshStandardMaterial) material.normalScale.y = _value;
+          if (material.isMeshStandardMaterial)
+            material.normalScale.y = BaseUtils.isValid(_value)
+              ? _value
+              : material._getOriginal().normalScale.y;
         });
       }
     });
@@ -224,7 +280,8 @@ export default class StandardStyle extends BaseStyle {
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
-          if (material.isMeshStandardMaterial) material.emissive.copy(c);
+          if (material.isMeshStandardMaterial)
+            material.emissive.copy(material._getPropertyValidValue('emissive', c));
         });
       }
     });
@@ -254,7 +311,7 @@ export default class StandardStyle extends BaseStyle {
    */
   set emissiveIntensity(value) {
     const _value = BaseUtils.parseFloat(value);
-    if (!BaseUtils.isValid(_value) || this._emissiveIntensity === value) return;
+    if (this._emissiveIntensity === value) return;
     this._emissiveIntensity = value;
 
     this.handleCommonProperty('emissiveIntensity', _value);
@@ -284,7 +341,7 @@ export default class StandardStyle extends BaseStyle {
    */
   set aoMapIntensity(value) {
     const _value = BaseUtils.parseFloat(value);
-    if (!BaseUtils.isValid(_value) || this._aoMapIntensity === value) return;
+    if (this._aoMapIntensity === value) return;
     this._aoMapIntensity = value;
 
     this.handleCommonProperty('aoMapIntensity', _value);
@@ -314,7 +371,7 @@ export default class StandardStyle extends BaseStyle {
    */
   set side(value) {
     const _value = SideMapping[value];
-    if (!BaseUtils.isValid(_value) || this._side === value) return;
+    if (this._side === value) return;
     this._side = value;
 
     this.handleCommonProperty('side', _value);
@@ -330,7 +387,7 @@ export default class StandardStyle extends BaseStyle {
    */
   set envMapIntensity(value) {
     const _value = BaseUtils.parseFloat(value);
-    if (!BaseUtils.isValid(_value) || this._envMapIntensity === value) return;
+    if (this._envMapIntensity === value) return;
     this._envMapIntensity = value;
 
     this.handleCommonProperty('envMapIntensity', _value);
@@ -367,8 +424,9 @@ export default class StandardStyle extends BaseStyle {
   }
 
   applyCommonProperty(material, property, value) {
+    const _value = material._getPropertyValidValue(property, value);
     if (material.isMeshStandardMaterial) {
-      material[property] = value;
+      material[property] = _value;
       if (property === 'polygonOffsetUnits' || property === 'polygonOffsetFactor') {
         // 多边形偏移
         if (material.polygonOffsetUnits !== 0 || material.polygonOffsetFactor !== 0) {
@@ -457,7 +515,7 @@ export default class StandardStyle extends BaseStyle {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
           if (material.isMeshStandardMaterial) {
-            this.applyTransformUv(material, 'mapWrapX', _value);
+            this.applyMapTransformUv(material, 'mapWrapX', _value);
           }
         });
       }
@@ -481,7 +539,7 @@ export default class StandardStyle extends BaseStyle {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
           if (material.isMeshStandardMaterial) {
-            this.applyTransformUv(material, 'mapWrapY', _value);
+            this.applyMapTransformUv(material, 'mapWrapY', _value);
           }
         });
       }
@@ -497,7 +555,7 @@ export default class StandardStyle extends BaseStyle {
    * @param {number} value - X方向的重复数量
    */
   set mapRepeatX(value) {
-    const _value = BaseUtils.parseFloat[value];
+    const _value = BaseUtils.parseFloat(value);
     if (!BaseUtils.isValid(_value) || this._mapRepeatX === value) return;
     this._mapRepeatX = value;
 
@@ -505,7 +563,7 @@ export default class StandardStyle extends BaseStyle {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
           if (material.isMeshStandardMaterial) {
-            this.applyTransformUv(material, 'mapRepeatX', _value);
+            this.applyMapTransformUv(material, 'mapRepeatX', _value);
           }
         });
       }
@@ -521,7 +579,7 @@ export default class StandardStyle extends BaseStyle {
    * @param {number} value - Y方向的重复数量
    */
   set mapRepeatY(value) {
-    const _value = BaseUtils.parseFloat[value];
+    const _value = BaseUtils.parseFloat(value);
     if (!BaseUtils.isValid(_value) || this._mapRepeatY === value) return;
     this._mapRepeatY = value;
 
@@ -529,7 +587,7 @@ export default class StandardStyle extends BaseStyle {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
           if (material.isMeshStandardMaterial) {
-            this.applyTransformUv(material, 'mapRepeatY', _value);
+            this.applyMapTransformUv(material, 'mapRepeatY', _value);
           }
         });
       }
@@ -545,7 +603,7 @@ export default class StandardStyle extends BaseStyle {
    * @param {number} value - X方向的单次重复中的起始偏移量
    */
   set mapOffsetX(value) {
-    const _value = BaseUtils.parseFloat[value];
+    const _value = BaseUtils.parseFloat(value);
     if (!BaseUtils.isValid(_value) || this._mapOffsetX === value) return;
     this._mapOffsetX = value;
 
@@ -553,7 +611,7 @@ export default class StandardStyle extends BaseStyle {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
           if (material.isMeshStandardMaterial) {
-            this.applyTransformUv(material, 'mapOffsetX', _value);
+            this.applyMapTransformUv(material, 'mapOffsetX', _value);
           }
         });
       }
@@ -569,7 +627,7 @@ export default class StandardStyle extends BaseStyle {
    * @param {number} value - Y方向的单次重复中的起始偏移量
    */
   set mapOffsetY(value) {
-    const _value = BaseUtils.parseFloat[value];
+    const _value = BaseUtils.parseFloat(value);
     if (!BaseUtils.isValid(_value) || this._mapOffsetY === value) return;
     this._mapOffsetY = value;
 
@@ -577,7 +635,7 @@ export default class StandardStyle extends BaseStyle {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
           if (material.isMeshStandardMaterial) {
-            this.applyTransformUv(material, 'mapOffsetY', _value);
+            this.applyMapTransformUv(material, 'mapOffsetY', _value);
           }
         });
       }
@@ -593,7 +651,7 @@ export default class StandardStyle extends BaseStyle {
    * @param {number} value - 角度
    */
   set mapRotation(value) {
-    const _value = MathTool.angleToRadian[value];
+    const _value = MathTool.angleToRadian(value);
     if (this._mapRotation === value) return;
     this._mapRotation = value;
 
@@ -601,7 +659,7 @@ export default class StandardStyle extends BaseStyle {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
           if (material.isMeshStandardMaterial) {
-            this.applyTransformUv(material, 'mapRotation', _value);
+            this.applyMapTransformUv(material, 'mapRotation', _value);
           }
         });
       }
@@ -614,10 +672,10 @@ export default class StandardStyle extends BaseStyle {
 
   /**
    * @description 设置/获取纹理是否上下翻转
-   * @param {boolean|number} value - true或者1: 翻转， false或者0：不翻转 
+   * @param {boolean|number} value - true或者1: 翻转， false或者0：不翻转
    */
   set mapFlipY(value) {
-    const _value = BaseUtils.parseBoolean[value];
+    const _value = BaseUtils.parseBoolean(value);
     if (!BaseUtils.isValid(_value) && this._mapFlipY === value) return;
     this._mapFlipY = value;
 
@@ -625,7 +683,7 @@ export default class StandardStyle extends BaseStyle {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
           if (material.isMeshStandardMaterial) {
-            this.applyTransformUv(material, 'mapFlipY', _value);
+            this.applyMapTransformUv(material, 'mapFlipY', _value);
           }
         });
       }
@@ -637,6 +695,7 @@ export default class StandardStyle extends BaseStyle {
   }
 
   applyMapTransformUv(material, property, value, handleMaps = maps) {
+    material._saveMapTransformUvData(property, value);
     handleMaps.forEach(key => {
       if (material[key] && material[key].isTexture) {
         switch (property) {

@@ -2,15 +2,29 @@ import { Material } from 'three';
 import { BaseUtils, ObjectUtils, MathTool } from '../../utils';
 
 Material.prototype._getOriginal = function () {
-  if (!this._original && this.isMeshStandardMaterial) this._original = this.clone();
+  // if (!this._original && this.isMeshStandardMaterial) this._original = this.clone();
+  if (!this._original) this._original = this.clone();
+  // this._original = this.clone();
   return this._original;
 };
+
+Material.prototype._getPropertyValidValue = function (property, value) {
+  return BaseUtils.isValid(value) ? value : this._getOriginal()[property];
+};
+
+// 存储uv变换信息
+Material.prototype._saveMapTransformUvData = function (property, value) {
+  const _original = this._getOriginal();
+  if (!_original.uvs) _original.uvs = {};
+  _original.uvs[property] = value;
+};
+
 /**
  * @description 基础样式类
  */
 export default class BaseStyle {
   constructor(object) {
-    this.objects = [];  // 兼容共享材质问题，单一style可以对应多个object
+    this.objects = []; // 兼容共享材质问题，单一style可以对应多个object
     this._color = null;
     this._mapIntensity = null;
     this._opacity = null;
@@ -23,12 +37,33 @@ export default class BaseStyle {
     this.traverse(el => {
       this.changeMaterial(el, material => {
         material._getOriginal();
+        if (this.node?.isMesh) {
+          this.saveDefaultMessage(material);
+        }
       });
     });
   }
 
+  reset(data) {
+    this.resetProperty('map', data);
+    this.resetProperty('color', data);
+    this.resetProperty('mapIntensity', data);
+    this.resetProperty('pacity', data);
+    this.resetProperty('wireframe', data);
+  }
+
+  resetProperty(property, data) {
+    if (data[property] !== undefined) this[property] = data[property];
+  }
+
+  saveDefaultMessage() {}
+
   get object() {
     return this.objects[0];
+  }
+
+  get node() {
+    return this.object?.node;
   }
 
   add(obj) {
@@ -39,6 +74,10 @@ export default class BaseStyle {
     ObjectUtils.utilsArrayRemoveNode(this.objects, obj);
   }
 
+  /**
+   * @description 设置/获取物体颜色
+   * @param {string|number|Color} value -物体颜色
+   */
   set color(value) {
     if (value === this._color) return;
     const c = BaseUtils.parseColor(value);
@@ -58,12 +97,14 @@ export default class BaseStyle {
 
   applyColor(material, color) {
     if (!material) return;
-    const _color = color || material._getOriginal()?.color || material._getOriginal().uniforms?.color?.value;
+    const _mapIntensity = BaseUtils.isValid(this._mapIntensity) ? this._mapIntensity : 1.0;
+    const _color =
+      color || material._getOriginal()?.color || material._getOriginal().uniforms?.color?.value;
     if (!_color) return;
     if (material.color && material.color.isColor) {
-      material.color.copy(_color);
+      material.color.copy(_color).multiplyScalar(_mapIntensity);
     } else if (material.uniforms && material.uniforms.color && material.uniforms.color.isColor) {
-      material.uniforms.color.value.copy(_color);
+      material.uniforms.color.value.copy(_color).multiplyScalar(_mapIntensity);
     }
   }
 
@@ -72,12 +113,14 @@ export default class BaseStyle {
    * @param {number} 贴图强度
    */
   set mapIntensity(value) {
+    if (this._mapIntensity === value) return;
     const _value = BaseUtils.parseFloat(value);
-    if (!BaseUtils.isValid(_value) || this._mapIntensity === value) return;
     this._mapIntensity = value;
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
-        this.changeMaterial(el, this.applyMapIntensity);
+        this.changeMaterial(el, material => {
+          this.applyMapIntensity(material, _value);
+        });
       }
     });
   }
@@ -86,12 +129,17 @@ export default class BaseStyle {
     return this._mapIntensity;
   }
 
-  applyMapIntensity(material) {
+  applyMapIntensity(material, mapIntensity) {
     if (!material) return;
+    const _mapIntensity = BaseUtils.isValid(mapIntensity) ? mapIntensity : 1.0;
+    const _color =
+      BaseUtils.parseColor(this._color) ||
+      material._getOriginal()?.color ||
+      material._getOriginal().uniforms?.color?.value;
     if (material.color && material.color.isColor) {
-      material.color.multiplyScalar(this._mapIntensity);
+      material.color.copy(_color).multiplyScalar(_mapIntensity);
     } else if (material.uniforms && material.uniforms.color && material.uniforms.color.isColor) {
-      material.uniforms.color.value.multiplyScalar(this._mapIntensity);
+      material.uniforms.color.value.copy(_color).multiplyScalar(_mapIntensity);
     }
   }
 
@@ -100,12 +148,14 @@ export default class BaseStyle {
    * @param {number} value- - 不透明度
    */
   set opacity(value) {
+    if (this._opacity === value) return;
     const _value = BaseUtils.parseFloat(value);
-    if (!BaseUtils.isValid(_value) || this._opacity === value) return;
     this._opacity = value;
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
-        this.changeMaterial(el, this.applyOpacity);
+        this.changeMaterial(el, material => {
+          this.applyOpacity(material, _value);
+        });
       }
     });
   }
@@ -114,28 +164,31 @@ export default class BaseStyle {
     return this._opacity;
   }
 
-  applyOpacity(material) {
-    if (material.opacity) {
-      material.opacity = this._opacity;
-    } else if (material.uniforms && material.uniforms.opacity) {
-      material.uniforms.opacity.value = this._opacity;
+  applyOpacity(material, value) {
+    const _value = BaseUtils.isValid(value) ? value : material._getOriginal().opacity;
+    if (!BaseUtils.isValid(_value)) return;
+    if (material.opacity !== undefined) {
+      material.opacity = _value;
+    } else if (material.uniforms && material.uniforms.opacity !== undefined) {
+      material.uniforms.opacity.value = _value;
     }
 
-    material.transparent = material._getOriginal()?.transparent || this._opacity < 1.0;
+    material.transparent = material._getOriginal()?.transparent || _value < 1.0;
+    material.needsUpdate = true;
   }
 
   /**
    * @description 设置/获取物体开启/关闭线框模式
-   * @param {boolean} value - true开启/false关闭
+   * @param {boolean|number} value - true开启/false关闭、0关闭/1开启
    */
   set wireframe(value) {
-    if (!BaseUtils.isBoolean(value)) return;
+    // if (!BaseUtils.isBoolean(value)) return;
     if (value === this._wireframe) return;
     this._wireframe = value;
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
-          material.wireframe = value;
+          material.wireframe = BaseUtils.parseBoolean(value);
         });
       }
     });
@@ -158,10 +211,15 @@ export default class BaseStyle {
   handleMapProperty(property, value) {
     if (!this.object) return;
     let _value = value;
-    if (BaseUtils.isArray(value) && value.length === 1) {  // 等距柱状纹理
+    if (BaseUtils.isArray(value) && property !== 'envMap') {
+      // 等距柱状纹理
       [_value] = value;
     }
-    
+
+    if (!BaseUtils.isValid(_value)) {
+      _value = '';
+    }
+
     this.object.app.loader
       .load(_value)
       .then(texture => {
@@ -190,16 +248,32 @@ export default class BaseStyle {
 
   applyMaps(material, property, texture = null) {
     let _texture = texture;
+    const original = material._getOriginal();
     if (material.isMeshStandardMaterial) {
-      if (!this.object?.node?.isMesh && _texture === null) {  // 非mesh节点 设置null 恢复原始状态，mesh节点设置null就清空贴图内容
-        _texture = material._getOriginal()[property];
+      if (!this.node?.isMesh && _texture === null) {
+        // 非mesh节点 设置null 恢复原始状态，mesh节点设置null就清空贴图内容
+        _texture = original[property];
       }
 
       material[property] = _texture;
-      
-      if (property === 'map' && _texture && _texture.encoding !== this.object.app.renderer.outputEncoding) {
-        _texture.encoding = this.object.app.renderer.outputEncoding;
-        _texture.needsUpdate = true;
+
+      if (_texture) {
+        if (original[property]) {
+          this.copyTextureParams(_texture, original[property]);
+        } else {
+          // 无参照贴图情况下
+          if (property === 'map') {
+            // 没有参照参数，使用渲染
+            _texture.encoding = this.object.app.renderer.outputEncoding;
+            _texture.needsUpdate = true;
+          }
+          if (material.isMeshStandardMaterial && original.uvs) {
+            // 同步设置过的uv变换
+            Object.keys(original.uvs).forEach(key => {
+              this.applyMapTransformUv(material, key, original.uvs[key], [property]);
+            });
+          }
+        }
       }
 
       material.needsUpdate = true;
@@ -209,13 +283,53 @@ export default class BaseStyle {
     }
   }
 
+  copyTextureParams(target, source) {
+    if (!target || !source) return;
+    target.name = source.name;
+
+    target.mipmaps = source.mipmaps.slice(0);
+
+    target.mapping = source.mapping;
+
+    target.magFilter = source.magFilter;
+    target.minFilter = source.minFilter;
+
+    target.anisotropy = source.anisotropy;
+
+    target.format = source.format;
+    target.internalFormat = source.internalFormat;
+    target.type = source.type;
+
+    target.wrapS = source.wrapS;
+    target.wrapT = source.wrapT;
+    target.offset.copy(source.offset);
+    target.repeat.copy(source.repeat);
+    target.center.copy(source.center);
+    target.rotation = source.rotation;
+    target.flipY = source.flipY;
+
+    target.matrixAutoUpdate = source.matrixAutoUpdate;
+    target.matrix.copy(source.matrix);
+
+    target.generateMipmaps = source.generateMipmaps;
+    target.premultiplyAlpha = source.premultiplyAlpha;
+    target.unpackAlignment = source.unpackAlignment;
+    target.encoding = source.encoding;
+
+    target.userData = JSON.parse(JSON.stringify(source.userData));
+
+    target.needsUpdate = true;
+  }
+
+  applyMapTransformUv() {}
+
   traverse(apply) {
     // this.objects.forEach(obj => {
     //   if (obj?.node) {
     //     obj.node.traverse(apply);
     //   }
     // });
-    this.object?.node.traverse(apply);
+    this.node.traverse(apply);
   }
 
   changeMaterial(el, apply) {

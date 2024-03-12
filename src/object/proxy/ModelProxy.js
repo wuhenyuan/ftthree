@@ -14,10 +14,6 @@ export default class ModelProxy extends BaseProxy {
     this._styleType = StyleMappingType[this.constructor.type]; // 当前样式类型， 需设置useStyle为true
   }
 
-  get useStyle() {
-    return this._useStyle;
-  }
-
   /**
    * 设置/获取模型资源路径
    */
@@ -95,10 +91,10 @@ export default class ModelProxy extends BaseProxy {
               if (!target._hasProxy()) {
                 const params = {
                   ...e,
-                  type: 'base'
+                  type: 'common'
                 };
-                const childProxy = await this.objects.createObjectFromNode(params, target);
-                childProxy._styleType = StyleMappingType[this.constructor.type]; // 同步材质类型
+                await this.objects.createObjectFromNode(params, target);
+                // childProxy._styleType = StyleMappingType[this.constructor.type]; // 同步材质类型
               }
             }
           });

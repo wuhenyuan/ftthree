@@ -24,42 +24,56 @@ class LoaderManager {
   loadFiles() {}
 
   load(url) {
-    if (this._cache.get(url)) {
-      return this._cache.get(url);
-    }
+    let _url = url;
     let extension;
+    let cacheKey = url;
     if (BaseUtils.isArray(url)) {
-      extension = 'cube';
+      if (url.length === 6) extension = 'cube';
+      else if (url.length === 1) {
+        extension = 'equirect'; // 等距柱状投影贴图
+        [_url] = url;
+      }
+      cacheKey = url.join('`');
     } else {
-      extension = ObjectUtils.utilsGetFileType(url);
+      extension = ObjectUtils.utilsGetFileType(_url);
+    }
+
+    if (this._cache.get(cacheKey)) {
+      return this._cache.get(cacheKey);
     }
 
     let result;
     switch (extension) {
       case 'glb':
-        result = this.glbLoader.addGltfModelAsync(url);
+        result = this.glbLoader.addGltfModelAsync(_url);
         break;
       case 'fbx':
-        result = this.glbLoader.addGltfModelAsync(url);
+        result = this.glbLoader.addGltfModelAsync(_url);
         break;
       case 'jpeg':
       case 'jpg':
       case 'png':
-        result = this.textureLoader.loadAsync(url);
+        result = this.textureLoader.loadAsync(_url);
         break;
       case 'hdr':
       case 'exr':
-        result = this.app._extendPmrem.getEnvironmentMap(url, extension);
-        // this.rgbeLoader.loadAsync(url);
+      case 'equirect':
+        result = this.app._extendPmrem.getEnvironmentMap(
+          _url,
+          extension === 'equirect' ? ObjectUtils.utilsGetFileType(_url) : extension
+        );
+        result = Promise.resolve(result.then(el => el.envMap));
         break;
       case 'cube':
-        result = this.app._extendPmrem.getCubeMapTexture(url);
+        result = this.app._extendPmrem.getCubeMapTexture(_url);
         break;
       default:
+        // eslint-disable-next-line prefer-promise-reject-errors
+        result = Promise.reject(null);
         break;
     }
     if (result) {
-      this._cache.set(url, result);
+      this._cache.set(cacheKey, result);
     }
 
     return result;

@@ -270,7 +270,10 @@ class CameraController extends BaseController {
    *  获取垂直角度（极角）范围，范围大小[-90, 90]
    */
   get phiAngleLimitRange() {
-    return [MathTool.radianToAngle(this.orbit.minPolarAngle), MathTool.radianToAngle(this.orbit.maxPolarAngle)];
+    return [
+      MathTool.radianToAngle(this.orbit.minPolarAngle),
+      MathTool.radianToAngle(this.orbit.maxPolarAngle)
+    ];
   }
 
   /**
@@ -500,6 +503,7 @@ class CameraController extends BaseController {
   set target(value) {
     if (Array.isArray(value)) {
       this.orbit.target.set(...value);
+      this.update(true);
     }
   }
 
@@ -513,6 +517,7 @@ class CameraController extends BaseController {
   set position(value) {
     if (Array.isArray(value)) {
       this.object.position.set(...value);
+      this.update(true);
     }
   }
 

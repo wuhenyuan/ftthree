@@ -6,14 +6,14 @@ const config = {
   environment: {
     clearColor: 0xcccccc,
     lights: [
-        {
-          type: 'ambientLight',
-          intensity: 1,
-          name: '主光源',
-          color: '0xffffff',
-          id: 123123123,
-          visible: true,
-        },
+      {
+        type: 'ambientLight',
+        intensity: 1,
+        name: '主光源',
+        color: '0xffffff',
+        id: 123123123,
+        visible: true
+      }
       // {
       //   type: 'hemiLight',
       //   name: '灯光1',
@@ -74,17 +74,33 @@ const config = {
       type: 'model',
       name: '公交车1',
       id: 0,
-      children: [{
-        position: [0, 15, 0],
-        rotation: [0, 0, 0],
-        scale: [0.1, 0.1, 0.1],
-        renderOrder: 10,
-        castShadow: false,
-        receiveShadow: false,
-        visible: true,
-        name: 'SM_car_28',
-        id: 4,
-      }]
+      children: [
+        {
+          position: [0, 15, 0],
+          rotation: [0, 0, 0],
+          scale: [0.1, 0.1, 0.1],
+          renderOrder: 10,
+          castShadow: false,
+          receiveShadow: false,
+          visible: true,
+          name: 'SM_car_28',
+          id: 4,
+          style: {
+            map: null,
+            envMapIntensity: 1.234,
+            bumpScale: 4.321,
+            normalXScale: 0.2,
+            normalYScale: 0.25,
+            emissive: 'red',
+            emissiveIntensity: '1.11',
+            side: 'back',
+            fog: false,
+            mapRepeatX: '1.2',
+            mapRepeatY: '1.25',
+            mapWrapX: 'mirror'
+          }
+        }
+      ]
     },
     {
       url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/22/SM_JZ_13.glb',
@@ -98,27 +114,30 @@ const config = {
       type: 'model',
       name: '企事业单位05',
       id: 1,
-      children: [{
-        position: [0, 0, 0],
-        rotation: [0, 0, 0],
-        scale: [1, 1, 1],
-        renderOrder: 10,
-        castShadow: false,
-        receiveShadow: false,
-        visible: true,
-        name: '4x05_1',
-        id: 11,
-      },{
-        position: [0, 0, 0],
-        rotation: [0, 0, 0],
-        scale: [1, 1, 1],
-        renderOrder: 10,
-        castShadow: false,
-        receiveShadow: false,
-        visible: true,
-        name: '4x05_2',
-        id: 12,
-      }]
+      children: [
+        {
+          position: [0, 0, 0],
+          rotation: [0, 0, 0],
+          scale: [1, 1, 1],
+          renderOrder: 10,
+          castShadow: false,
+          receiveShadow: false,
+          visible: true,
+          name: '4x05_1',
+          id: 11,
+        },
+        {
+          position: [0, 0, 0],
+          rotation: [0, 0, 0],
+          scale: [1, 1, 1],
+          renderOrder: 10,
+          castShadow: false,
+          receiveShadow: false,
+          visible: true,
+          name: '4x05_2',
+          id: 12
+        }
+      ]
     },
     {
       url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/22/SM_JZ_11.glb',
@@ -157,3 +176,5 @@ app.scene.add(new THREE.AxesHelper(10000));
 app.scene.add(
   new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xff0000 }))
 );
+
+app.camera.position = [385.97713421752456, 165.38775329187808, 605.067697268616];

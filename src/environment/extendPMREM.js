@@ -33,7 +33,7 @@ class ExtendPMREM {
       return new Promise(resolve => {
         const rt = this.equirectangularMapCache.get(path);
         resolve({ envMap: rt.texture, renderTarget: rt });
-        callback(rt.texture, rt);
+        if (callback) callback(rt.texture, rt);
       });
     }
     // eslint-disable-next-line consistent-return
@@ -52,7 +52,7 @@ class ExtendPMREM {
             resolve({ envMap, renderTarget: rt });
             texture.dispose();
 
-            callback(envMap, rt);
+            if (callback) callback(envMap, rt);
             this.equirectangularMapCache.set(path, rt);
           },
           undefined,
@@ -61,7 +61,7 @@ class ExtendPMREM {
       } else if (type === 'neutral') {
         const envMap = this.pmremGenerator.fromScene(new RoomEnvironment()).texture;
         resolve({ envMap });
-        callback(envMap);
+        if (callback) callback(envMap);
       } else if (type === 'exr') {
         new EXRLoader().setDataType(HalfFloatType).load(
           path,
@@ -73,7 +73,7 @@ class ExtendPMREM {
             const envMap = this.pmremGenerator.fromEquirectangular(texture).texture;
             resolve({ envMap });
             texture.dispose();
-            callback(envMap);
+            if (callback) callback(envMap);
           },
           undefined,
           reject
@@ -86,7 +86,7 @@ class ExtendPMREM {
           const envMap = rt.texture;
           resolve({ envMap, renderTarget: rt });
           texture.dispose();
-          callback(envMap, rt);
+          if (callback) callback(envMap, rt);
 
           this.equirectangularMapCache.set(path, rt);
         });

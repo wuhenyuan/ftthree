@@ -82,7 +82,8 @@ class BaseUtils {
    *
    * @param {string} value - The string to check.
    * @returns {boolean}
-   */ isNumberString(value) {
+   */ 
+   static isNumberString(value) {
     const reg = /^(\+|-)?\d+($|\.\d+$)/;
     if (reg.test(value)) {
       return true;

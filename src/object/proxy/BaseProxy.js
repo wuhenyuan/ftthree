@@ -175,6 +175,7 @@ class BaseProxy {
    * @param {boolean} data.renderOrder - 渲染顺序
    * @param {boolean} data.castShadow - 是否投射阴影
    * @param {boolean} data.receiveShadow - 是否接受阴影
+   * @param {boolean} data.style - 节点样式
    */
   async deserialize(data) {
     if (this.node) {
@@ -186,6 +187,7 @@ class BaseProxy {
       this.castShadow = data.castShadow;
       this.receiveShadow = data.receiveShadow;
       this.setupUserData({ id: this.id });
+      this.resetStyle(data.style);
     }
   }
 
@@ -246,13 +248,20 @@ class BaseProxy {
     return uprivate.userData;
   }
 
+  resetStyle(data) {
+    if (this.hasStyle && data) {
+      const { style } = this;
+      style.reset(data);
+    }
+  }
+
   /**
-   * 是否存在style设置方式，子节点会往上查询，父节点开启样式设置，子节点同步开启（model）
+   * 是否存在style设置方式
    */
   get hasStyle() {
-    const _hasStyle = this._hasStyle || ObjectUtils.utilsFindParent(this, obj => obj.useStyle);
-    this._hasStyle = !!_hasStyle;
-    return this._hasStyle;
+    // const _hasStyle = this._hasStyle || ObjectUtils.utilsFindParent(this, obj => obj.useStyle);
+    // this._hasStyle = !!_hasStyle;
+    return this.useStyle;
   }
 
   get style() {
@@ -266,6 +275,10 @@ class BaseProxy {
     if (this._style) return this._style;
     this._style = this.app.objects.createStyle(this);
     return this._style;
+  }
+
+  get useStyle() {
+    return this._useStyle;
   }
 }
 

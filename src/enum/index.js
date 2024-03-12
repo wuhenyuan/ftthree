@@ -77,6 +77,7 @@ const AnimationType = {
 const ProxyMappingType = {
   base: 'Base',
   model: 'Model',
+  common: 'Common',
   ambientLight: 'AmbientLight',
   spotLight: 'SpotLight',
   hemiLight: 'HemisphereLight',
@@ -108,7 +109,8 @@ const NodeMappingType = {
  * @readonly
  */
 const StyleMappingType = {
-  Model: 'Standard' // 默认样式
+  Model: 'Standard', // 默认样式
+  Common: 'Standard',  // 模型子节点默认样式
 };
 
 /**
