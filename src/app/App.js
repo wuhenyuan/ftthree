@@ -283,8 +283,8 @@ class App {
     //  this.renderer.outputEncoding = opts.outputEncoding || 3001;  // 已被停用
     this.domElement.appendChild(this.renderer.domElement);
 
-    this.shadowManger = new ShadowManager(this);
-    this.shadowManger.setEnabled(params.shadowEnabled);
+    this.shadowManager = new ShadowManager(this);
+    this.shadowManager.setEnabled(params.shadowEnabled);
   }
 
   /**

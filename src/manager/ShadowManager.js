@@ -20,12 +20,13 @@ class ShadowManager {
 
   clearShadow() {
     if (!this.enabled) {
-      if (this.app?.lights) {
+      const lights = this.app?.objectManger?.lightLayer?.children;
+      if (lights) {
         const _renderer = this.app.renderer;
         const currentRenderTarget = _renderer.getRenderTarget();
         const activeCubeFace = _renderer.getActiveCubeFace();
         const activeMipmapLevel = _renderer.getActiveMipmapLevel();
-        this.app.lights.forEach(el => {
+        lights.forEach(el => {
           if (el.isLight && el.castShadow && el.shadow) {
             _renderer.setRenderTarget(el.shadow.map);
             _renderer.clear();
