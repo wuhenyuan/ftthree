@@ -211,9 +211,10 @@ export default class BaseStyle {
   handleMapProperty(property, value) {
     if (!this.object) return;
     let _value = value;
-    if (BaseUtils.isArray(value) && property !== 'envMap') {
-      // 等距柱状纹理
-      [_value] = value;
+
+    if (!BaseUtils.isArray(value) && property === 'envMap') {
+      // 等距柱状纹理 使用数组路径区分
+      _value = [value];
     }
 
     if (!BaseUtils.isValid(_value)) {
@@ -287,7 +288,7 @@ export default class BaseStyle {
           }
         }
 
-        if (property === 'alphaMap') { 
+        if (property === 'alphaMap') {
           material.transparent = true;
         }
       }

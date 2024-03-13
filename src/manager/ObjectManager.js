@@ -205,6 +205,7 @@ export default class ObjectManager {
     const parent = ObjectUtils.utilsFindParent(node, el => {
       return el._hasProxy() && el !== node;
     });
+
     if (parent) {
       const parentProxy = this.getObjectById(parent.userData.__pId);
       if (parentProxy) parentProxy.add(proxy);
@@ -219,7 +220,7 @@ export default class ObjectManager {
    */
   addObject(object) {
     // this.save2Tree(object.id, object);
-    if (!object.node) return;
+    if (!object || !object.node) return;
     if (object.node.isModelNode) {
       this.modelLayer.add(object.node);
     } else if (object.node.isLightNode) {
@@ -235,6 +236,19 @@ export default class ObjectManager {
    */
   removeObject(object) {
     if (object && object.isProxy) object.removeFromParent();
+  }
+
+  /**
+   * @description 克隆对象
+   * @param params
+   * @param {number|string} params.id - 要克隆的物体ID
+   */
+  cloneObject(params) {
+    const object = this.getObjectById(params.id);
+    if (object) {
+      const _cloneObject = object.clone();
+      this.addObject(_cloneObject);
+    }
   }
 
   // 释放缓存

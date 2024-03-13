@@ -557,6 +557,15 @@ class App {
   }
 
   /**
+   * @description 克隆对象
+   * @param params
+   * @param {number|string} params.id - 要克隆的物体ID
+   */
+  cloneObject(params) {
+    return this.objectManger.cloneObject(params);
+  }
+
+  /**
    * @description 根据id获取对象方法
    * @param  {string|number} id - 唯一标识
    */

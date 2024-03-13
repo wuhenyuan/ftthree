@@ -1,7 +1,6 @@
 /* eslint-disable no-bitwise */
 import { MathUtils } from 'three';
 
-
 class MathTool {
   /**
    * @description 匹配数字是否一致
@@ -335,6 +334,16 @@ class MathTool {
    */
   static generateUUID() {
     return MathUtils.generateUUID();
+  }
+
+  /**
+   * @description 限制数值在范围内
+   * @param {number}value - 当前值
+   * @param {number}min - 最小值
+   * @param {number}max - 最大值
+   */
+  static clamp(value, min, max) {
+    return MathUtils.clamp(value, min, max);
   }
 }
 

@@ -66,7 +66,6 @@ export default class StandardStyle extends BaseStyle {
         }
       });
     });
-
   }
 
   saveDefaultMessage(material) {
@@ -386,14 +385,14 @@ export default class StandardStyle extends BaseStyle {
 
   /**
    * @description 设置/获取透明通道使用的最小值，如果不透明度低于此值，则不会渲染
-   * @param {number} value - 透明通道使用的最小值
+   * @param {number} value - 透明通道使用的最小值, 范围[0, 1]
    */
   set alphaTest(value) {
     const _value = BaseUtils.parseFloat(value);
     if (this._alphaTest === value) return;
     this._alphaTest = value;
 
-    this.handleCommonProperty('alphaTest', _value);
+    this.handleCommonProperty('alphaTest', MathTool.clamp(_value, 0, 1));
   }
 
   get alphaTest() {
@@ -785,10 +784,10 @@ export default class StandardStyle extends BaseStyle {
     return this._xMapAnimationFactor;
   }
 
-    /**
-     * @description 设置/获取模型贴图Y方向动画偏移系数
-     * @param {number} value - 偏移系数
-     */
+  /**
+   * @description 设置/获取模型贴图Y方向动画偏移系数
+   * @param {number} value - 偏移系数
+   */
   set yMapAnimationFactor(value) {
     const _value = BaseUtils.parseFloat(value);
     if (_value === this._yMapAnimationFactor) return;
@@ -864,5 +863,5 @@ export default class StandardStyle extends BaseStyle {
         }
       });
     }
-  } 
+  }
 }

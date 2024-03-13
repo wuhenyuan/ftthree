@@ -9,7 +9,7 @@ export default class ModelProxy extends BaseProxy {
   constructor(app, params) {
     super(app, params);
     this.isModelProxy = true;
-    this._src = null; // 资源路径
+    this._url = null; // 资源路径
     this._removed = false;
     this._useStyle = true; // 使用样式标识, 只有设置true, getStyle才有效
     this._styleType = StyleMappingType[this.constructor.type]; // 当前样式类型， 需设置useStyle为true
@@ -78,7 +78,7 @@ export default class ModelProxy extends BaseProxy {
       this.node = node;
       if (node) {
         await this.load(data.url);
-        if (node.isReady) {
+        if (node.isReady()) {
           let target;
           this.recursionData(data, async e => {
             if (e === data) {
@@ -89,10 +89,15 @@ export default class ModelProxy extends BaseProxy {
               // child
               target = this.objects.getObject3dByName(e.name, node); // 子节点初始化时通过名称查询
               if (!target._hasProxy()) {
-                const params = {
-                  ...e,
-                  type: 'common'
-                };
+                let params;
+                if (!e.type) {
+                  params = {
+                    ...e,
+                    type: 'common'
+                  };
+                } else {
+                  params = e;
+                }
                 await this.objects.createObjectFromNode(params, target);
                 // childProxy._styleType = StyleMappingType[this.constructor.type]; // 同步材质类型
               }
@@ -131,7 +136,8 @@ export default class ModelProxy extends BaseProxy {
   }
 
   /**
-   * 设置/获取样式类型,模型支持多类型设置
+   * @description 设置/获取样式类型,模型支持多类型设置
+   * @param {string} value - 样式类型 默认类型'Standard'
    */
   set styleType(value) {
     if (this.hasStyle) {
@@ -151,5 +157,20 @@ export default class ModelProxy extends BaseProxy {
       this._style = style;
       this[`${this._styleType.toLowerCase()}Type`] = style;
     }
+  }
+
+  /**
+   * @description 克隆对象
+   * @param source
+   * @param {object} params - 参数
+   * @param {boolean} params.useInstanced -是否转实例化
+   */
+  copy(source, params) {
+    super.copy(source, params);
+    this.deserialize(source);
+
+    // this.objects.addObject(this);
+    // console.log(99966);
+    return this;
   }
 }

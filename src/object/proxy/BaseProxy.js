@@ -16,9 +16,9 @@ class BaseProxy {
 
     // 绑定标识
     this.name = BaseUtils.parseValue(params.name, '');
-    this.id = BaseUtils.parseValue(params.id, '');
     this.uuid = params.uuid || MathTool.generateUUID();
-    this.save2Tree(params.id, this); // 添加树中，后续方便查询
+    this.type = BaseUtils.parseValue(params.type, '');
+    this.bindId(params.isProxy ? MathTool.generateUUID() : params.id); // 克隆状态下不覆盖id，使用默认id
 
     this.isProxy = true;
 
@@ -35,6 +35,12 @@ class BaseProxy {
     this._enabled = true; // 默认启用
   }
 
+  bindId(id) {
+    this.id = BaseUtils.parseValue(id, MathTool.generateUUID());
+    this.save2Tree(this.id, this); // 添加树中，后续方便查询
+    this.setupUserData({ id: this.id });
+  }
+
   get objects() {
     return this.app?.objects;
   }
@@ -47,9 +53,9 @@ class BaseProxy {
     return this._node;
   }
 
-  get object() {
-    return this.node;
-  }
+  // get object() {
+  //   return this.node;
+  // }
 
   get save2Tree() {
     return this.app.objects.save2Tree.bind(this.app.objects);
@@ -76,7 +82,7 @@ class BaseProxy {
    */
   set position(value) {
     if (Array.isArray(value)) {
-      this.object.position.set(...value);
+      this.node.position.set(...value);
       this._position = value;
     }
   }
@@ -91,7 +97,7 @@ class BaseProxy {
    */
   set rotation(value) {
     if (Array.isArray(value)) {
-      this.object.rotation.set(...MathTool.anglesToRadians(value));
+      this.node.rotation.set(...MathTool.anglesToRadians(value));
       this._rotation = value;
     }
   }
@@ -106,7 +112,7 @@ class BaseProxy {
    */
   set scale(value) {
     if (Array.isArray(value)) {
-      this.object.scale.set(...value);
+      this.node.scale.set(...value);
       this._scale = value;
     }
   }
@@ -121,11 +127,11 @@ class BaseProxy {
    */
   set renderOrder(value) {
     if (value === undefined) return;
-    this.object.renderOrder = value;
+    this.node.renderOrder = value;
   }
 
   get renderOrder() {
-    return this.object?.renderOrder;
+    return this.node?.renderOrder;
   }
 
   /**
@@ -133,11 +139,11 @@ class BaseProxy {
    * @param {boolean} value - 是否投射阴影
    */
   set castShadow(value) {
-    if (this.object) this.object.castShadow = value;
+    if (this.node) this.node.castShadow = value;
   }
 
   get castShadow() {
-    return this.object?.castShadow;
+    return this.node?.castShadow;
   }
 
   /**
@@ -145,12 +151,12 @@ class BaseProxy {
    * @param {boolean} value - 是否接受阴影
    */
   set receiveShadow(value) {
-    if (value === undefined || this.object?.isLightNode) return;
-    this.object.receiveShadow = value;
+    if (value === undefined || this.node?.isLightNode) return;
+    this.node.receiveShadow = value;
   }
 
   get receiveShadow() {
-    return this.object?.receiveShadow;
+    return this.node?.receiveShadow;
   }
 
   /**
@@ -159,9 +165,9 @@ class BaseProxy {
    * @param {string|number} e.id - 查询id
    */
   setupUserData(e) {
-    if (this.object) {
-      if (!this.object.userData) this.object.userData = {};
-      this.object.userData.__pId = e.id;
+    if (this.node) {
+      if (!this.node.userData) this.node.userData = {};
+      this.node.userData.__pId = e.id;
     }
   }
 
@@ -279,6 +285,14 @@ class BaseProxy {
 
   get useStyle() {
     return this._useStyle;
+  }
+
+  clone() {
+    return new this.constructor(this.app, {}).copy(this);
+  }
+
+  copy(source) {
+    this.name = source.name;
   }
 }
 

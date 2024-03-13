@@ -39,7 +39,7 @@ export default function NodeMixin(Object3DClass) {
     }
 
     clone(recursive) {
-      return new this.constructor(this.editor).copy(this, recursive);
+      return new this.constructor().copy(this, recursive);
     }
 
     onChange() {}
