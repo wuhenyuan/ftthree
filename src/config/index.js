@@ -1,0 +1,69 @@
+const postprocessingParams = {
+  postEffect: {
+    // If enable post effects.
+    enable: true, // Configuration about bloom post effect
+    bloom: {
+      // If enable bloom
+      enable: false, // Intensity of bloom
+      strength: 0.14,
+      radius: 0.4,
+      threshold: 0.7
+    }, // Configuration about screen space ambient occulusion
+    globalBloom:{
+        enable:false
+    },
+    ssr: {
+      enable: false,
+      position: [1, 1, 1],
+      radius: 10,
+      distance: 0,
+      thickness: 0
+    },
+    ssao: {
+      enable: false,
+      radius: 1,
+      minDistance: 1,
+      maxDistance: 10
+    },
+    dof: {
+      enable: false,
+      focus: 10,
+      aperture: 10,
+      maxBlur: 10
+    },
+    lut: {
+      enable: false,
+      intensity: 10,
+      type: '',
+      url: ''
+    },
+    gamma: {
+      enable: false
+    },
+    distort:{
+        enable:false,
+        intensity:1,
+    },
+    colorCorrect: {
+        enable:false
+    },
+    edgeBlur:{
+        enable:false,
+        intensity:10,
+        radius:10
+    },
+    smaa: {
+        enable: false,
+        samples:4
+      },
+      fxaa: {
+        enable: false
+      },
+      msaa:{
+        enable:false
+      },
+
+  }
+};
+
+export default postprocessingParams;

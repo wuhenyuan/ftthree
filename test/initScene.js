@@ -19,9 +19,9 @@ const config = {
       toneMapping: 'ACESFilmic',
       shadowEnabled: true
     },
-    background:{
-     type:'none',
-     value:'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg'
+    background: {
+      type: 'image',
+      value: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg'
     },
     envMap: {
       type: 'none', //  neutral || exr || hdr || png ||jpg || jpeg || none
@@ -39,16 +39,16 @@ const config = {
       isDefault: true
     },
     lights: [
-      // {
-      //   type: 'ambientLight',
-      //   intensity: 1,
-      //   name: '主光源',
-      //   color: 0xffff00,
-      //   id: 123123123,
-      //   visible: true,
-      // },
       {
-        type:'hemiLight',
+        type: 'ambientLight',
+        intensity: 1,
+        name: '主光源',
+        color: 0xffff00,
+        id: 123123123,
+        visible: true
+      },
+      {
+        type: 'hemiLight',
         name: '灯光1',
         intensity: 1,
         visible: true,
@@ -57,43 +57,109 @@ const config = {
         id: 33333333,
         groundColor: 0x888888
       },
-      // {
-      //   id: 111111,
-      //   type:'spotLight',
-      //   name: '聚光灯',
-      //   visible: true,
-      //   intensity: 6,
-      //   color: 0xffff00,
-      //   isCastShadow: true,
-      //   distance: 60000000,
-      //   angle: 80,
-      //   position: [10, 10, 10],
-      //   target: [5, 5, 5],
-      //   isFllowCamera: false,
-      //   bias: 0.0001,
-      //   mapSize: [2048, 2048],
-      //   radius: 1,
-      //   focus: 1,
-      //   isHelper: true
-      // },
-      // {
-      //   id: 222222,
-      //   type:'pointLight',
-      //   name: '点光源',
-      //   visible: true,
-      //   intensity: 1,
-      //   color: 0xFFB6C1,
-      //   isCastShadow: true,
-      //   distance: 60,
-      //   position: [10, 10, 10],
-      //   isFllowCamera: true,
-      //   bias: 0.0001,
-      //   mapSize: [2048, 2048],
-      //   radius: 1,
-      //   isHelper: true,
-      //   normalBias:0.001
-      // }
-    ]
+      {
+        id: 111111,
+        type: 'spotLight',
+        name: '聚光灯',
+        visible: true,
+        intensity: 6,
+        color: 0xffff00,
+        isCastShadow: true,
+        distance: 60000000,
+        angle: 80,
+        position: [10, 10, 10],
+        target: [5, 5, 5],
+        isFllowCamera: false,
+        bias: 0.0001,
+        mapSize: [2048, 2048],
+        radius: 1,
+        focus: 1,
+        isHelper: true
+      },
+      {
+        id: 222222,
+        type: 'pointLight',
+        name: '点光源',
+        visible: true,
+        intensity: 1,
+        color: 0xffb6c1,
+        isCastShadow: true,
+        distance: 60,
+        position: [10, 10, 10],
+        isFllowCamera: true,
+        bias: 0.0001,
+        mapSize: [2048, 2048],
+        radius: 1,
+        isHelper: true,
+        normalBias: 0.001
+      }
+    ],
+    postprocessing: {
+      postEffect: {
+        // If enable post effects.
+        enable: true, // Configuration about bloom post effect
+        bloom: {
+          // If enable bloom
+          enable: true, // Intensity of bloom
+          strength: 0.14,
+          radius: 0.4,
+          threshold: 0.7
+        }, // Configuration about screen space ambient occulusion
+        globalBloom: {
+          enable: true
+        },
+        ssr: {
+          enable: true,
+          position: [1, 1, 1],
+          radius: 10,
+          distance: 0,
+          thickness: 0
+        },
+        ssao: {
+          enable: true,
+          radius: 1,
+          minDistance: 1,
+          maxDistance: 10
+        },
+        dof: {
+          enable: true,
+          focus: 10,
+          aperture: 10,
+          maxBlur: 10
+        },
+        lut: {
+          enable: true,
+          intensity: 10,
+          type: '',
+          url: ''
+        },
+        gamma: {
+          enable: true
+        },
+        distort: {
+          enable: true,
+          intensity: 1
+        },
+        colorCorrect: {
+          enable: true
+        },
+        edgeBlur: {
+          enable: true,
+          intensity: 10,
+          radius: 10
+        },
+        smaa: {
+          enable: true,
+          samples: 4
+        },
+        fxaa: {
+          enable: true
+        },
+        msaa: {
+          enable: true
+        }
+      }
+    }
   },
   models: [
     {
@@ -157,5 +223,3 @@ const app = new App(container, config);
 console.log(app);
 
 window.ftApp = app;
-
-

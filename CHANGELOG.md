@@ -1,7 +1,8 @@
-## 0.3.5 (2024-03-05)
+## 0.3.5 (2024-03-11)
 
 ### ✨ Features | 新功能
 
+- **components): feat(components): feat(components): feat(components): feat(components:** 更新光源节点 ([b6a8cb5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b6a8cb5))
 - **components): feat(components): feat(components): feat(components:** 更新光源节点 ([d3e53f3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d3e53f3))
 - **components): feat(components): feat(components:** 调整 lightmanager ([9002414](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9002414))
 - **components): feat(components): feat(components:** 更新灯类属性 ([cb1f63f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cb1f63f))
@@ -327,6 +328,7 @@
 - **components:** 新增相机空间移动方式设置 ([31307ae](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/31307ae))
 - **components:** 新增选中效果的颜色选择 ([e3d2810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e3d2810))
 - **components:** 新增颜色校正、全局泛光后处理、优化 gamma 校正、优化选择性泛光穿透问题 ([80fd1f0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80fd1f0))
+- **components:** 新增样式架构，基础材质属性设置 ([ae69e60](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ae69e60))
 - **components:** 新增 polygonOffsetUnits ([b277ab5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b277ab5))
 - **components:** 修复 3dtiles 的封装 ([244c305](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/244c305))
 - **components:** 修复 3dtiles 的问题 ([308f1fa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/308f1fa))

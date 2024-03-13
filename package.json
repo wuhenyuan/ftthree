@@ -61,7 +61,6 @@
     "gltf-pipeline": "^4.1.0",
     "heatmap.js": "^2.0.5",
     "patch-package": "^6.4.7",
-    "postprocessing": "^6.35.0",
     "rollup": "^2.56.3",
     "rollup-plugin-babel": "^4.4.0",
     "rollup-plugin-node-globals": "^1.4.0",

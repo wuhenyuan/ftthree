@@ -38,11 +38,13 @@ import {
   ObjectManager,
   InputManager,
   RaycasterManager,
-  PropertiesManager
+  PropertiesManager,
+  EffectManager
 } from '../manager';
 import { ToneMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
+import { darkenNonBloomed, restoreMaterial, createLayer } from '../effect/unrealBloom';
 
 class App {
   /**
@@ -103,6 +105,17 @@ class App {
     this.initEnvironment(environment.envMap);
     this.initFog(environment.fog);
 
+    this.sceneObjs = {
+      renderer: this.renderer,
+      domElement: this.domElement,
+      camera: this.camera.object,
+      scene: this.scene
+    };
+
+    this.EffectManager = new EffectManager(this.sceneObjs);
+    this.bloomLayer = createLayer(1);
+    this.initEffect(environment.postprocessing);
+
     /**
      * @description 设置/获取像素比 默认为1，可设置为0-1之间的数值 数值越大，渲染效果越清晰（帧率降低），
      * 数值越小，渲染效果越模糊（帧率提高） 在移动设备上，为了渲染帧率，可将 app.pixelRatio 设置成小于1的值
@@ -128,11 +141,18 @@ class App {
 
     // when render
     const sceneRender = () => {
-      this.renderer.render(this.scene, this.activeCamera);
-      // this.css3dRenderer.render(this.scene, this.camera);
       this.camera.update();
-      this.animationManager.excute();
+      if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
+      if (this.EffectManager.enable) {
+        this.renderer.render(this.scene, this.camera.object);
+      } else {
+        if (this.EffectManager.unrealBloomEffect && this.EffectManager.unrealBloomEffect.enabled)
+          this.readyToBloom();
+        this.EffectManager.composer.render();
+      }
+      if (this.onAfterSceneRender) this.onAfterSceneRender();
+      this.animationManager.excute();
     };
 
     this.render = () => {
@@ -270,9 +290,10 @@ class App {
      */
     this.renderer = new WebGLRenderer({
       antialias: true, // three 默认抗锯齿为msaa
-      alpha: !!this.sceneOpts.attribution
-      // logarithmicDepthBuffer: true, // 用来处理图层交叉闪烁问题
-      // preserveDrawingBuffer: true
+      alpha: !!this.sceneOpts.attribution,
+      powerPreference: 'high-performance',
+      stencil: false,
+      depth: false
     });
 
     this.renderer.setSize(this.size[0], this.size[1]);
@@ -280,7 +301,7 @@ class App {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = params.exposure || 1;
-    //  this.renderer.outputEncoding = opts.outputEncoding || 3001;  // 已被停用
+    this.renderer.outputEncoding = params.outputEncoding || 3001;
     this.domElement.appendChild(this.renderer.domElement);
 
     this.shadowManager = new ShadowManager(this);
@@ -343,6 +364,12 @@ class App {
 
   initController() {}
 
+  initEffect(opts) {
+    this.EffectManager.setConfig(opts);
+    this.EffectManager._syncConfig();
+    this.composer = this.EffectManager.composer;
+  }
+
   _setBackground(value) {
     const extension = ObjectUtils.utilsGetFileType(value);
     if (extension === 'jpg' || extension === 'png' || extension === 'jpeg') {
@@ -372,6 +399,22 @@ class App {
   onContextMenuEvent(e) {
     e.preventDefault();
     return false;
+  }
+
+  readyToBloom() {
+    this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
+    // if (this.fogExp.isOpen) {
+    //   this.scene.fog.color.set(0x000000);
+    // }
+    const oldBackground = this.scene.background;
+    this.scene.background = null;
+    this.composer.bloomComposer.render();
+    this.scene.background = oldBackground;
+    this.scene.traverse(restoreMaterial(this.materials));
+    // if (this.fogExp.isOpen) {
+    //   this.scene.fog.color.set(this.fogExp.color);
+    //   this.scene.fog.color.convertSRGBToLinear();
+    // }
   }
 
   disposeMesh(mesh) {

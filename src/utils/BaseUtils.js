@@ -1,5 +1,5 @@
-import { Color } from "three";
-import ObjectUtils from "./ObjectUtils";
+import { Color } from 'three';
+import ObjectUtils from './ObjectUtils';
 /**
  * @description base useful function
  */
@@ -238,10 +238,43 @@ class BaseUtils {
    */
   static isImage(url) {
     const extension = ObjectUtils.utilsGetFileType(url);
-    if (extension === 'png' || extension === 'jpg'|| extension === 'hdr') {
+    if (extension === 'png' || extension === 'jpg' || extension === 'hdr') {
       return true;
     }
     return false;
+  }
+
+  static mergeArray(target = [], source = []) {
+    if (!Array.isArray(source) && !(source instanceof Float32Array)) {
+      return source;
+    }
+    for (let i = 0, l = source.length; i < l; i++) {
+      target[i] = BaseUtils.mergeArray(target[i], source[i]);
+    }
+    return target;
+  }
+
+  static merge(target = {}, source = {}) {
+    if (!BaseUtils.isObject(source)) {
+      return source;
+    }
+    // eslint-disable-next-line no-restricted-syntax
+    for (const key in source) {
+      if (Array.isArray(source[key]) || source[key] instanceof Float32Array) {
+        if (
+          source instanceof Float32Array &&
+          (!target[key] ||
+            !(target[key] instanceof Float32Array) ||
+            target[key].length !== source[key].length)
+        ) {
+          target[key] = new Float32Array(source[key].length);
+        }
+        target[key] = BaseUtils.mergeArray(target[key], source[key]);
+      } else {
+        target[key] = BaseUtils.merge(target[key], source[key]);
+      }
+    }
+    return target;
   }
 }
 
