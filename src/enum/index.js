@@ -134,7 +134,8 @@ const SideMapping = {
 const WrapMapping = {
   clamp: ClampToEdgeWrapping,
   repeat: RepeatWrapping,
-  mirror: MirroredRepeatWrapping
+  mirror: MirroredRepeatWrapping,
+  default: RepeatWrapping
 };
 
 export {

@@ -56,6 +56,16 @@ export default class StandardStyle extends BaseStyle {
 
     this.mapAnimationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
     this.signRegistMapAnimation = false;
+
+    this.traverse(el => {
+      this.changeMaterial(el, material => {
+        material._getOriginal();
+        if (this.node?.isMesh) {
+          this.saveDefaultMessage(material);
+        }
+      });
+    });
+
   }
 
   saveDefaultMessage(material) {

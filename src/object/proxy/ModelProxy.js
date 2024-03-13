@@ -1,6 +1,7 @@
 import BaseProxy from './BaseProxy';
 import { StyleMappingType } from '../../enum';
 import { ObjectUtils } from '../../utils';
+import cloneObject3D from '../../utils/cloneObject3D';
 
 export default class ModelProxy extends BaseProxy {
   static type = 'Model';
@@ -44,16 +45,15 @@ export default class ModelProxy extends BaseProxy {
       return;
     }
 
-    scene.animations = animations;
+    scene.animations = [];
+    const clonedScene = cloneObject3D(scene);
+    clonedScene.animations = animations;
 
     if (this.node.model) {
       ObjectUtils.utilsDisposeMesh(this.node.model);
     }
 
-    this.node.model = scene;
-    // scene.animations = [];
-    // const clonedScene = cloneObject3D(scene, this.editor);
-    // clonedScene.animations = animations;
+    this.node.model = clonedScene;
   }
 
   loadModel() {}

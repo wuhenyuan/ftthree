@@ -255,6 +255,24 @@ class ObjectUtils {
       arr.splice(i, 1);
     }
   }
+
+  /**
+   * 遍历材质节点
+   *
+   * @param {Array|object} material - 材质对象
+   * @param {Function} callback - 回调事件
+   */
+  static utilsTraverseMaterial(material, callback) {
+    if (!callback || !material) return false;
+    if (Array.isArray(material)) {
+      material.forEach((mat, i) => {
+        callback(mat, i);
+      });
+    } else {
+      callback(material);
+    }
+    return true;
+  }
 }
 
 export default ObjectUtils;

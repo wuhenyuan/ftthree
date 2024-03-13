@@ -161,7 +161,7 @@ class BaseProxy {
   setupUserData(e) {
     if (this.object) {
       if (!this.object.userData) this.object.userData = {};
-      this.object.userData.id = e.id;
+      this.object.userData.__pId = e.id;
     }
   }
 

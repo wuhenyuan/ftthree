@@ -206,7 +206,7 @@ export default class ObjectManager {
       return el._hasProxy() && el !== node;
     });
     if (parent) {
-      const parentProxy = this.getObjectById(parent.userData.id);
+      const parentProxy = this.getObjectById(parent.userData.__pId);
       if (parentProxy) parentProxy.add(proxy);
     }
 

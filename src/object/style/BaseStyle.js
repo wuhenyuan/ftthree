@@ -1,5 +1,6 @@
 import { Material } from 'three';
 import { BaseUtils, ObjectUtils, MathTool } from '../../utils';
+import { WrapMapping } from '../../enum';
 
 Material.prototype._getOriginal = function () {
   // if (!this._original && this.isMeshStandardMaterial) this._original = this.clone();
@@ -19,6 +20,7 @@ Material.prototype._saveMapTransformUvData = function (property, value) {
   _original.uvs[property] = value;
 };
 
+let _IDCounter = 0;
 /**
  * @description 基础样式类
  */
@@ -31,17 +33,9 @@ export default class BaseStyle {
     this._wireframe = null;
     this._map = null;
     this.uuid = MathTool.generateUUID();
+    this._IDCounter = _IDCounter++;
 
     this.add(object);
-
-    this.traverse(el => {
-      this.changeMaterial(el, material => {
-        material._getOriginal();
-        if (this.node?.isMesh) {
-          this.saveDefaultMessage(material);
-        }
-      });
-    });
   }
 
   get properties() {
@@ -57,7 +51,8 @@ export default class BaseStyle {
   }
 
   resetProperty(property, data) {
-    if (data[property] !== undefined) this[property] = data[property];
+    if (data[property] !== undefined && data[property] !== this[property])
+      this[property] = data[property];
   }
 
   saveDefaultMessage() {}
@@ -177,7 +172,8 @@ export default class BaseStyle {
       material.uniforms.opacity.value = _value;
     }
 
-    material.transparent = material._getOriginal()?.transparent || _value < 1.0;
+    material.transparent =
+      !!material.alphaMap || material._getOriginal()?.transparent || _value < 1.0;
     material.needsUpdate = true;
   }
 
@@ -271,12 +267,28 @@ export default class BaseStyle {
             _texture.encoding = this.object.app.renderer.outputEncoding;
             _texture.needsUpdate = true;
           }
-          if (material.isMeshStandardMaterial && original.uvs) {
+
+          // 同步旧的uv设置
+          if (material.isMeshStandardMaterial) {
             // 同步设置过的uv变换
-            Object.keys(original.uvs).forEach(key => {
-              this.applyMapTransformUv(material, key, original.uvs[key], [property]);
-            });
+            if (original.uvs) {
+              Object.keys(original.uvs).forEach(key => {
+                this.applyMapTransformUv(material, key, original.uvs[key], [property]);
+              });
+            }
+            if (property !== 'envMap') {
+              if (!original.uvs?._mapWrapX) {
+                _texture.wrapS = WrapMapping.default;
+              }
+              if (!original.uvs?._mapWrapY) {
+                _texture.wrapT = WrapMapping.default;
+              }
+            }
           }
+        }
+
+        if (property === 'alphaMap') { 
+          material.transparent = true;
         }
       }
 
@@ -337,13 +349,6 @@ export default class BaseStyle {
   }
 
   changeMaterial(el, apply) {
-    if (!el.material) return;
-    if (Array.isArray(el.material)) {
-      el.material.forEach((mat, i) => {
-        apply(mat, i);
-      });
-    } else {
-      apply(el.material);
-    }
+    ObjectUtils.utilsTraverseMaterial(el.material, apply);
   }
 }

@@ -115,10 +115,10 @@ export default class InputManager {
    * @param event
    * @description 指针移动事件
    */
-  onPointerMove(event) {
-    if (!this.enabled) return;
-    if (this.pointers.id === undefined) return;
-    console.log('onPointerMove: ', event);
+  onPointerMove() {
+    // if (!this.enabled) return;
+    // if (this.pointers.id === undefined) return;
+    // console.log('onPointerMove: ', event);
   }
 
   /**
