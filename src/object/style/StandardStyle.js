@@ -53,6 +53,7 @@ export default class StandardStyle extends BaseStyle {
     this._mapFlipY = null;
     this._xMapAnimationFactor = null;
     this._yMapAnimationFactor = null;
+    this._alphaTest = null;
 
     this.mapAnimationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
     this.signRegistMapAnimation = false;
@@ -108,6 +109,9 @@ export default class StandardStyle extends BaseStyle {
     this.resetProperty('mapOffsetY', data);
     this.resetProperty('mapRotation', data);
     this.resetProperty('mapFlipY', data);
+    this.resetProperty('xMapAnimationFactor', data);
+    this.resetProperty('yMapAnimationFactor', data);
+    this.resetProperty('alphaTest', data);
   }
 
   /**
@@ -378,6 +382,22 @@ export default class StandardStyle extends BaseStyle {
 
   get alphaMap() {
     return this._alphaMap;
+  }
+
+  /**
+   * @description 设置/获取透明通道使用的最小值，如果不透明度低于此值，则不会渲染
+   * @param {number} value - 透明通道使用的最小值
+   */
+  set alphaTest(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._alphaTest === value) return;
+    this._alphaTest = value;
+
+    this.handleCommonProperty('alphaTest', _value);
+  }
+
+  get alphaTest() {
+    return this._alphaTest;
   }
 
   /**
