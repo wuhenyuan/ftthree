@@ -20,7 +20,6 @@ export default class SpriteLineNode extends LineNode {
   constructor(...args) {
     super(...args);
     this.isSpriteLineNode = true;
-    this.isEntityNode = true;
     this._spriteline = null;
   }
 

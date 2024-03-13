@@ -8,6 +8,7 @@ export default class LineNode extends BaseNode {
   constructor(...args) {
     super(...args);
     this.isLineNode = true;
+    this.isEntityNode = true;
     this._line = null;
   }
 
