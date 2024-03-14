@@ -1,6 +1,7 @@
+import { RepeatWrapping } from 'three';
 import BaseProxy from '../BaseProxy';
 // import { ObjectUtils } from '../../utils';
-import { RepeatWrapping } from 'three';
+
 
 export default class SpriteLineProxy extends BaseProxy {
   static type = 'SpriteLine';
@@ -12,7 +13,7 @@ export default class SpriteLineProxy extends BaseProxy {
   }
 
   get line() {
-    this.node.line;
+    return this.node.line;
   }
 
   /**
@@ -189,7 +190,7 @@ export default class SpriteLineProxy extends BaseProxy {
       this.node = node;
       if (node) {
         await this.load(data.map);
-        if (node.isReady) {
+        if (node.isReady()) {
           super.deserialize(data);
           this.data = data;
           this.createSpriteLine();

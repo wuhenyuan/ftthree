@@ -16,6 +16,7 @@ export default class LineProxy extends BaseProxy {
 
   /**
    * 设置/获取线颜色方法
+   *
    * @param {number|string|Color3} value - 颜色字段
    */
   set color(value) {
@@ -33,6 +34,7 @@ export default class LineProxy extends BaseProxy {
 
   /**
    *  设置/获取线速度
+   *
    *  @param {number} value - 线速度
    */
   set speed(value) {
@@ -46,6 +48,7 @@ export default class LineProxy extends BaseProxy {
 
   /**
    *  设置/获取线贴图
+   *
    *  @param {string} value - 线贴图
    */
   set map(value) {
@@ -55,6 +58,7 @@ export default class LineProxy extends BaseProxy {
 
   /**
    *  设置/获取线透明度
+   *
    *  @param {number} value - 透明度
    */
   set opacity(value) {
@@ -68,6 +72,7 @@ export default class LineProxy extends BaseProxy {
 
   /**
    *  设置/获取线贴图重复次数
+   *
    *  @param {number} value - 贴图重复次数
    */
   set repeat(value) {
@@ -81,7 +86,8 @@ export default class LineProxy extends BaseProxy {
 
   /**
    *  设置/获取线点位信息
-   *  @param {array} value - 点位信息
+   *
+   *  @param {Array} value - 点位信息
    */
   set path(value) {
     this._path = value;
@@ -108,7 +114,7 @@ export default class LineProxy extends BaseProxy {
       this.node = node;
       if (node) {
         await this.load(data.map);
-        if (node.isReady) {
+        if (node.isReady()) {
           super.deserialize(data);
           if (data.color) this.color = data.color;
           this.intensity = data.intensity;
