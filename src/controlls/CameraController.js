@@ -443,8 +443,8 @@ class CameraController extends BaseController {
   /**
    * @description 相机飞行到某位置或物体
    * @param {object} params - 参数列表
-   * @param {object} params.position - 相机位置
-   * @param {object} params.target - 观察的目标点位置（与 object 参数选填其一）
+   * @param {Array} params.position - 相机位置
+   * @param {Array} params.target - 观察的目标点位置
    * @param {number} params.time - 运动时间(秒)
    * @param {number} params.delayTime - 延迟启动时间
    */

@@ -196,6 +196,22 @@ export default class StandardStyle extends BaseStyle {
   }
 
   /**
+   * @description 设置/获取环境贴图强度
+   * @param {number} value - 强度
+   */
+  set envMapIntensity(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._envMapIntensity === value) return;
+    this._envMapIntensity = value;
+
+    this.handleCommonProperty('envMapIntensity', _value);
+  }
+
+  get envMapIntensity() {
+    return this._envMapIntensity;
+  }
+
+  /**
    * @description 设置/获取凹凸贴图资源路径, 取消贴图设置null
    * @param {string|null} value - url
    */
@@ -413,22 +429,6 @@ export default class StandardStyle extends BaseStyle {
 
   get side() {
     return this._side;
-  }
-
-  /**
-   * @description 设置/获取环境贴图强度
-   * @param {number} value - 强度
-   */
-  set envMapIntensity(value) {
-    const _value = BaseUtils.parseFloat(value);
-    if (this._envMapIntensity === value) return;
-    this._envMapIntensity = value;
-
-    this.handleCommonProperty('envMapIntensity', _value);
-  }
-
-  get envMapIntensity() {
-    return this._envMapIntensity;
   }
 
   /**

@@ -8,6 +8,7 @@
  */
 
 import { DataUtils, Matrix3, Vector3 } from 'three';
+import FTBox3 from '../object/FTBox3';
 
 /**
  * @description object工具
@@ -272,6 +273,111 @@ class ObjectUtils {
       callback(material);
     }
     return true;
+  }
+
+  static utilsIncludeTest() {
+    return true
+  }
+
+  static utilsExcludeTest() {
+    return false
+  }
+
+  /**
+   * 设置物体包围盒boxLocal
+   *
+   * @param object - 要计算包围盒的物体
+   * @param excludeTest - 计算包围盒时要排除的物体测试方法，若没有可以不传
+   * @param includeTest - 计算包围盒时要指定物体测试方法，若没有可以不传
+   * @param box3 - 要赋值的box3，可以不传
+   * @param force - 是否强制更新
+   */
+  static utilsSetBoxLocal(object, excludeTest, includeTest, force) {
+    if (object.isIconNode2 || object.isWater) return;
+    if (force) {
+      object.traverse(obj => {
+        delete obj.boxLocal;
+      });
+    }
+    object.traverse((obj) => {
+      if (!obj.boxLocal || obj.boxLocal.isEmpty()) {
+        const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
+        obj.boxLocal = box;
+      }
+    });
+  }
+  
+  /**
+   * 获取物体坐标系下的包围盒，拓展版
+   *
+   * @param object - 要计算包围盒的物体
+   * @param withScale - 是否保留缩放
+   * @param withRotation - 是否保留旋转
+   * @param excludeTest - 计算包围盒时要排除的物体测试方法，若没有可以不传
+   * @param includeTest - 计算包围盒时要指定物体测试方法，若没有可以不传
+   * @param box3 - 要赋值的box3，可以不传
+   */
+  static utilsGetBoxLocalEX(object, withScale, withRotation, excludeTest, includeTest, box3) {
+    const _box3 = box3 || new FTBox3();
+  
+    return _box3.setFromObjectLocal(object, withScale, withRotation, excludeTest, includeTest);
+  }
+
+  static utilsGetBox(object, excludeTest = this.utilsIncludeTest, box3, isDownwardCompatibility) {
+    const _box3 = box3 || new FTBox3();
+    if (isDownwardCompatibility) {
+      object.traverse((obj) => {
+        if (excludeTest(obj)) return;
+        if ((obj.geometry || obj.isIconNode2 || obj.isProxyGroup) && obj.visible && !obj.isWater && !obj.isInstancedMesh && !obj.isFTBoxHelper) {
+          if (!obj.boxLocal || obj.boxLocal.isEmpty()) this.utilsSetBoxLocal(obj);
+          const { matrixWorld } = obj;
+          const b3 = obj.boxLocal.clone().applyMatrix4(matrixWorld);
+          if (obj.isSprite && !obj.material.sizeAttenuation) b3.expandByScalar(20);
+          _box3.union(b3);
+        }
+      });
+      return _box3;
+    }
+    return box3.setFromObjectEX(object, excludeTest);
+  }
+
+  /**
+   * 获取对象的聚焦信息
+   *
+   * @param {Object3d} object - 3d对象
+   * @param {Camera} camera - 相机对象
+   * @param {Vector3|Array} direction - 聚集物体的朝向
+   * @param {number} expand - 拓宽大小
+   */
+  static utilsGetFocusDataByObject(object, camera, direction = new Vector3(1, 1, 1), expand) {
+    object.updateMatrixWorld(true);
+    const box = this.utilsGetBox(object, (o) => o.isContentText, undefined, true);
+
+    if (object.isIconNode2) { // dom图标拓宽100
+      box.expandByScalar(100);
+    }
+  
+    const size = new Vector3();
+    const center = new Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+    const _direction = new Vector3();
+    if (Array.isArray(direction)) _direction.set(...direction);
+    else if (direction.isVector3) _direction.copy(direction);
+    _direction.normalize();
+  
+    const fov = Number((camera.fov || 180) * 0.45);
+  
+    const maxSize = Math.max(size.x, size.y, size.z) * expand;
+  
+    const length = maxSize / 2 / Math.tan((fov * Math.PI) / 180);
+  
+    const position = center.clone().add(_direction.multiplyScalar(size.z / 2 + length * 1.5));
+  
+    return {
+      center,
+      position
+    };
   }
 }
 

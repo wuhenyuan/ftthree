@@ -379,14 +379,11 @@ class BaseProxy {
     if (!BaseUtils.isArray(start) || !BaseUtils.isArray(end)) return;
     createTween({ value: 0 }, { value: 1 }, time * 1000, delayTime || 0)
       .onUpdate(obj => {
-        // console.log(obj.value);
         const curValue = [
           start[0] + (end[0] - start[0]) * obj.value,
           start[1] + (end[1] - start[1]) * obj.value,
           start[2] + (end[2] - start[2]) * obj.value
         ];
-
-        console.log(start);
 
         this[property] = curValue;
       })
@@ -394,6 +391,29 @@ class BaseProxy {
         if (complete) complete();
       })
       .start();
+  }
+
+  /**
+   * 聚焦对象
+   *
+   * @param {number} time - 时间（秒）
+   * @param {Array} direction - 聚焦对象朝向方向
+   * @param {number} expand - 拓宽聚焦的大小
+   */
+  focus(time = 1.5, direction = [1, 1, 1], expand = 1) {
+    if (!this.node) return;
+    const data = ObjectUtils.utilsGetFocusDataByObject(
+      this.node,
+      this.app.activeCamera,
+      direction,
+      expand
+    );
+
+    this.app.camera.flyTo({
+      position: data.position.toArray(),
+      target: data.center.toArray(),
+      time
+    });
   }
 
   clone() {
