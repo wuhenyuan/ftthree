@@ -106,35 +106,35 @@ const config = {
           threshold: 0.7
         }, // Configuration about screen space ambient occulusion
         globalBloom: {
-          enable: true
+          enable: false
         },
         ssr: {
-          enable: true,
+          enable: false,
           position: [1, 1, 1],
           radius: 10,
           distance: 0,
           thickness: 0
         },
         ssao: {
-          enable: true,
+          enable: false,
           radius: 1,
           minDistance: 1,
           maxDistance: 10
         },
         dof: {
-          enable: true,
+          enable: false,
           focus: 10,
           aperture: 10,
           maxBlur: 10
         },
         lut: {
-          enable: true,
+          enable: false,
           intensity: 10,
           type: '',
           url: ''
         },
         gamma: {
-          enable: true
+          enable: false
         },
         distort: {
           enable: true,

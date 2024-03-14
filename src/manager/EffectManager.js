@@ -33,6 +33,7 @@ import ColorCorrectionShader2 from '../effect/ColorCorrectionShader2';
 class EffectManager {
   constructor(sceneObj) {
     this.domElement = sceneObj.domElement;
+    this.size = new Vector2(this.domElement.width,this.domElement.height); 
     this._effectList = [];
     this._config = BaseUtils.merge({}, postprocessingParams);
     this.renderer = sceneObj.renderer;
@@ -40,6 +41,8 @@ class EffectManager {
     this.enable = false;
   }
 
+
+  
   /**
    * @param {string} name
    * @param {*} effect
