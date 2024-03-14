@@ -1,4 +1,4 @@
-## 0.3.5 (2024-03-11)
+## 0.3.5 (2024-03-13)
 
 ### ✨ Features | 新功能
 
@@ -110,6 +110,7 @@
 - **components:** 新增背景类 ([36ffa90](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/36ffa90))
 - **components:** 新增背景类 ([9eddefc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9eddefc))
 - **components:** 新增边角模糊，功能未调试完毕 ([ee0d3b5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ee0d3b5))
+- **components:** 新增材质状态恢复 ([9b13add](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9b13add))
 - **components:** 新增场景配置的 webm，以及调整 webm 参数 ([a2ca477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2ca477))
 - **components:** 新增初始化 indexdDB 回调 ([af6ebda](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af6ebda))
 - **components:** 新增从上到下的建筑渐变渲染 ([5ed9871](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5ed9871))
@@ -129,6 +130,7 @@
 - **components:** 新增高度效果、回退 meshline 修改内容、修复镜面材质程序编码问题 ([86111c1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/86111c1))
 - **components:** 新增海洋材质 ([ff7bea5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ff7bea5))
 - **components:** 新增河流材质 ([713d4f7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/713d4f7))
+- **components:** 新增后处理 ([091f45f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/091f45f))
 - **components:** 新增后处理场景切换参数 ([3429170](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3429170))
 - **components:** 新增后处理的泛光 ([e30a13f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e30a13f))
 - **components:** 新增后处理沟边设置 ([3b9d2fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3b9d2fb))
@@ -166,6 +168,7 @@
 - **components:** 新增体积云 ([0d3da27](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0d3da27))
 - **components:** 新增天空盒类案例 ([1b81e4a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b81e4a))
 - **components:** 新增贴图天空盒案例 ([e3d42d9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e3d42d9))
+- **components:** 新增透明度测试参数设置 ([bac8842](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bac8842))
 - **components:** 新增透视模式 ([b8e1061](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b8e1061))
 - **components:** 新增网格地面扩散特效 ([c1ffae4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c1ffae4))
 - **components:**  新增网格热力文件，BUG 待修复 ([e1b2f99](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e1b2f99))
@@ -250,6 +253,7 @@
 - **components:** 1、修复动画配置不生效问题 ([08b1824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08b1824))
 - **components:** 1.修改 BI 初始化模型的路径加载属性 ([6674346](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6674346))
 - **components:** 背景类新增对 hdr 类型的支持 ([03b0779](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/03b0779))
+- **components:** 补充材质动画参数 ([ed5b254](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed5b254))
 - **components:** 补充修改打包路径 ([5b4ce9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5b4ce9e))
 - **components:** 代理对象兼容层级嵌套 ([8f8517a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8f8517a))
 - **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
@@ -294,6 +298,7 @@
 - **components:** 解决灯光配置报错问题 ([f6edb89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6edb89))
 - **components:** 解决佛山西 0 度线问题 ([603e23e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/603e23e))
 - **components:** 解决无法添加平行光 bug ([f896514](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f896514))
+- **components:** 解决新建模型对象 bug, 对接中关村透贴丢失问题 ([783ff58](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/783ff58))
 - **components:** 扩散地面扫光优化 ([cf49a0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf49a0f))
 - **components:** 模型炸开增加回调函数，以及修复楼层拆分示例 ([e151d04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e151d04))
 - **components:** 删除 132 的 patcj ([f6238b6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6238b6))
@@ -320,6 +325,7 @@
 - **components:** 新增海边水面 ([4d244ea](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4d244ea))
 - **components:** 新增镜面材质支持反射辉光效果 ([9ff430e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9ff430e))
 - **components:** 新增聚光灯灯光衰减参数 ([48dae8e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48dae8e))
+- **components:** 新增克隆对象方法 ([0325fe8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0325fe8))
 - **components:** 新增模型动画 ([627c6ce](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/627c6ce))
 - **components:** 新增模型动画参数 ([cf232d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf232d6))
 - **components:** 新增模型回调 ([71eba0c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/71eba0c))

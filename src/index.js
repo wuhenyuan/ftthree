@@ -17,9 +17,9 @@ export * from './object';
 export * from './controlls';
 export * from './event';
 export * from './layer';
-export * from './postprocessing';
+export * from './effect';
 export * from './utils';
 export * from './manager';
-export * from './animation';
+// export * from './animation';
 
 export * from 'three';
