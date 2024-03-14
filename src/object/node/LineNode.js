@@ -3,8 +3,6 @@ import BaseNode from './BaseNode';
 export default class LineNode extends BaseNode {
   static type = 'LineNode';
 
-  static isReady = false; // 加载完成后设置true
-
   constructor(...args) {
     super(...args);
     this.isLineNode = true;

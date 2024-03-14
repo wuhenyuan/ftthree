@@ -5,7 +5,6 @@ import LineNode from '../node/LineNode';
 export default class SpriteLineNode extends LineNode {
   static type = 'SpriteLine';
 
-  static isReady = false; // 加载完成后设置true
   /**
    * @description 贴图道路流动线
    * @param {string} name - 图层名字
