@@ -205,6 +205,7 @@
 - **components:** 新增 vuepress 的 sdk 文档 ([b4050df](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4050df))
 - **components:** 修复点光源的问题 ([44c6a81](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/44c6a81))
 - **components:** 修复泛光透明问题 ([5d0cf15](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d0cf15))
+- **components:** 修复后处理 Bug ([0c8fa69](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0c8fa69))
 - **components:** 修复景深 ([75c4134](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/75c4134))
 - **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
 - **components:** 修复围墙翻转 bug ([3d73024](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d73024))

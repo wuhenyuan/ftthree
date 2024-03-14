@@ -9,8 +9,8 @@ const postprocessingParams = {
       radius: 0.4,
       threshold: 0.7
     }, // Configuration about screen space ambient occulusion
-    globalBloom:{
-        enable:false
+    globalBloom: {
+      enable: false
     },
     ssr: {
       enable: false,
@@ -40,29 +40,37 @@ const postprocessingParams = {
     gamma: {
       enable: false
     },
-    distort:{
-        enable:false,
-        intensity:1,
+    distort: {
+      enable: false,
+      intensity: 1
     },
     colorCorrect: {
-        enable:false
+      enable: false
     },
-    edgeBlur:{
-        enable:false,
-        intensity:10,
-        radius:10
+    edgeBlur: {
+      enable: false,
+      intensity: 10,
+      radius: 10
     },
     smaa: {
-        enable: false,
-      },
-      fxaa: {
-        enable: false
-      },
-      msaa:{
-        enable:false,
-        samples:4
-      },
-
+      enable: false
+    },
+    fxaa: {
+      enable: false
+    },
+    msaa: {
+      enable: false,
+      samples: 4
+    },
+    outline: {
+      enable: false,
+      strength: 0.3,
+      edgeGlow: 0.1,
+      edgeThickness: 0.2,
+      pulsePeriod: 0,
+      visColor: 0xff9600,
+      hidColor: 0x2b0d00
+    }
   }
 };
 

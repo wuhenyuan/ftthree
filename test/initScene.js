@@ -20,7 +20,7 @@ const config = {
       shadowEnabled: true
     },
     background: {
-      type: 'image',
+      type: 'none',
       value: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg'
     },
     envMap: {
@@ -101,8 +101,8 @@ const config = {
         bloom: {
           // If enable bloom
           enable: true, // Intensity of bloom
-          strength: 0.14,
-          radius: 0.4,
+          strength: 10,
+          radius: 10,
           threshold: 0.7
         }, // Configuration about screen space ambient occulusion
         globalBloom: {
@@ -128,10 +128,11 @@ const config = {
           maxBlur: 10
         },
         lut: {
-          enable: false,
-          intensity: 10,
-          type: '',
-          url: ''
+          enable: true,
+          intensity: 1,
+          lutIntensity: 0.1,
+          type: 'Lenox 340',
+          url: 'http://bi.frontop.cn:60034/bi-system/assets/lut',
         },
         gamma: {
           enable: false
@@ -157,6 +158,15 @@ const config = {
         msaa: {
           enable: true,
           samples: 4
+        },
+        outline:{
+           enable:false,
+           strength:0.3,
+           edgeGlow:0.1,
+           edgeThickness:0.2,
+           pulsePeriod :0,
+           visColor:0xff9600,
+           hidColor:0x2b0d00
         }
       }
     }

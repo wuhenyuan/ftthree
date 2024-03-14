@@ -33,16 +33,14 @@ import ColorCorrectionShader2 from '../effect/ColorCorrectionShader2';
 class EffectManager {
   constructor(sceneObj) {
     this.domElement = sceneObj.domElement;
-    this.size = new Vector2(this.domElement.width,this.domElement.height); 
+    this._size = new Vector2(this.domElement.width, this.domElement.height);
     this._effectList = [];
     this._config = BaseUtils.merge({}, postprocessingParams);
-    this.scene = sceneObj.scene;
-    this.renderer = sceneObj.renderer;
-    this.camera = sceneObj.camera;
+    this._scene = sceneObj.scene;
+    this._renderer = sceneObj.renderer;
+    this._camera = sceneObj.camera;
     this.enable = false;
   }
-
-
 
   /**
    * @param {string} name
@@ -58,7 +56,6 @@ class EffectManager {
     // eslint-disable-next-line no-param-reassign
     effect.name = name;
     this._effectList.push({ name, effect, order });
-    effect.resize(this._size.x, this._size.y);
   }
 
   /**
@@ -100,13 +97,14 @@ class EffectManager {
     this.enablefxaaEffect(_config.postEffect.fxaa);
     this.enableLUTEffect(_config.postEffect.lut);
     this.enableDistortEffect(_config.postEffect.distort);
+    this.enableOutlineEffect(_config.postEffect.outline);
   }
 
   addPostEffect(enable) {
     if (enable && !this.composer) {
       this.enable = enable;
-      this.composer = new EffectComposer(this.renderer);
-      this.renderPass = new RenderPass(this.scene, this.camera);
+      this.composer = new EffectComposer(this._renderer);
+      this.renderPass = new RenderPass(this._scene, this._camera);
       this.composer.addPass(this.renderPass);
     }
   }
@@ -114,7 +112,7 @@ class EffectManager {
   addBloomEffect(opts) {
     const { radius, strength, threshold, enable } = opts;
     if (this.composer && opts.enable && this.bloomEffect) {
-      const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this.sceneObj, {
+      const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this._sceneObj, {
         radius,
         strength,
         threshold
@@ -139,6 +137,7 @@ class EffectManager {
       this.composer.addPass(bloomPass);
       bloomPass.basic.color.set(0xffffff);
       this.globalBloomEffect = bloomPass;
+      this.addEffect('globalBloomEffect', this.globalBloomEffect, 1); // 做全局索引表
     }
 
     if (this.globalBloomEffect) {
@@ -210,8 +209,8 @@ class EffectManager {
   enableSsaoEffect(opts) {
     if (opts.enable && !this.ssaoEffect && this.composer) {
       const ssaoPass = new SSAOPass(
-        this.scene,
-        this.camera,
+        this._scene,
+        this._camera,
         this.domElement.clientWidth,
         this.domElement.clientHeight
       );
@@ -221,10 +220,11 @@ class EffectManager {
       this.composer.addPass(ssaoPass);
       this.ssaoEffect = ssaoPass;
       this.ssaoEffect.beautyRenderTarget.dispose();
-      const size = this.renderer.getDrawingBufferSize(new Vector2());
+      const size = this._renderer.getDrawingBufferSize(new Vector2());
       this.ssaoEffect.beautyRenderTarget = new WebGLRenderTarget(size.width, size.height, {
         samples: this.samples
       });
+      this.addEffect('ssaoEffect', this.ssaoEffect, 10); // 做全局索引表
     }
     if (this.ssaoEffect) {
       this.ssaoEffect.enabled = opts.enable;
@@ -279,7 +279,7 @@ class EffectManager {
    */
   enableMsaa(opts) {
     if (this.composer) {
-      const size = this.renderer.getDrawingBufferSize(new Vector2());
+      const size = this._renderer.getDrawingBufferSize(new Vector2());
       const renderTarget = new WebGLRenderTarget(size.width, size.height, {
         samples: opts.enable ? opts.samples : 0,
         type: HalfFloatType,
@@ -296,13 +296,14 @@ class EffectManager {
       const fxaaEffect = new ShaderPass(FXAAShader);
       // const copyPass = new ShaderPass(CopyShader);
       // this.composer.addPass(copyPass);
-      const pixelRatio = this.renderer.getPixelRatio();
+      const pixelRatio = this._renderer.getPixelRatio();
       fxaaEffect.material.uniforms.resolution.value.x =
         1 / (this.domElement.clientWidth * pixelRatio);
       fxaaEffect.material.uniforms.resolution.value.y =
         1 / (this.domElement.clientHeight * pixelRatio);
       this.composer.addPass(fxaaEffect);
       this.fxaaEffect = fxaaEffect;
+      this.addEffect('fxaaEffect', this.fxaaEffect, 15); // 做全局索引表
     }
     if (this.fxaaEffect) {
       this.fxaaEffect.enabled = opts.enable;
@@ -325,6 +326,7 @@ class EffectManager {
       this.edgeBlurEffect.enabled = opts.enable;
       this.edgeBlurEffect.radius = 1 - opts.radius;
       this.edgeBlurEffect.scale = opts.intensity;
+      this.addEffect('edgeBlurEffect', this.edgeBlurEffect, 20); // 做全局索引表
     }
   }
 
@@ -375,10 +377,11 @@ class EffectManager {
         width: this.domElement.clientWidth,
         height: this.domElement.clientHeight
       };
-      const pass = new BokehPass(this.scene, this.camera, dof);
+      const pass = new BokehPass(this._scene, this._camera, dof);
       pass.needsSwap = true;
       this.composer.addPass(pass);
       this.dofEffect = pass;
+      this.addEffect('dofEffect', this.dofEffect, 25); // 做全局索引表
     }
     if (this.dofEffect) {
       this.dofEffect.enabled = opts.enable;
@@ -459,6 +462,7 @@ class EffectManager {
         this.composer.addPass(this.lutEffect);
         this.lutEffect.intensity = opts.intensity;
         this.lutEffect.lut = this.lutMap[opts.type].texture3D;
+        this.addEffect('lutEffect', this.lutEffect, 30); // 做全局索引表
 
         if (this.lutEffect) {
           this.lutEffect.enabled = opts.enable;
@@ -537,11 +541,11 @@ class EffectManager {
       this.distortEffect.name = 'ChromaticAberrationPass';
       this.distortEffect.distortMaterial = material;
       this.composer.addPass(this.distortEffect);
-
-      if (this.distortEffect) {
-        this.distortEffect.enabled = opts.enable;
-      }
       this.distortEffect.distortMaterial.uniforms.bandOffset.value = 0.005 * opts.intensity;
+      this.addEffect('distortEffect', this.distortEffect, 35);
+    }
+    if (this.distortEffect) {
+      this.distortEffect.enabled = opts.enable;
     }
   }
 
@@ -583,12 +587,12 @@ class EffectManager {
       this.groundReflector.rotation.x = -Math.PI / 2;
       this.groundReflector.name = 'groundReflector';
 
-      this.scene.add(this.groundReflector);
+      this._scene.add(this.groundReflector);
 
       const pass = new SSRPass({
-        renderer: this.renderer,
-        scene: this.scene,
-        camera: this.camera,
+        renderer: this._renderer,
+        scene: this._scene,
+        camera: this._camera,
         width: this.domElement.clientWidth,
         height: this.domElement.clientHeight,
         groundReflector: this.groundReflector,
@@ -599,6 +603,7 @@ class EffectManager {
       pass.maxDistance = 10;
       this.composer.addPass(pass);
       this.ssrEffect = pass;
+      this.addEffect('ssrEffect', this.ssrEffect, 40);
     }
     if (this.ssrEffect) {
       this.ssrEffect.enabled = opts.enable;
@@ -639,12 +644,13 @@ class EffectManager {
   enableSmaaEffect(opts) {
     if (opts.enable && !this.smaaEffect && this.composer) {
       const pass = new SMAAPass(
-        this.domElement.clientWidth * this.renderer.getPixelRatio(),
-        this.domElement.clientHeight * this.renderer.getPixelRatio()
+        this.domElement.clientWidth * this._renderer.getPixelRatio(),
+        this.domElement.clientHeight * this._renderer.getPixelRatio()
       );
       pass.enabled = true;
       this.composer.addPass(pass);
       this.smaaEffect = pass;
+      this.addEffect('smaaEffect', this.smaaEffect, 40);
     }
     if (this.smaaEffect) {
       this.smaaEffect.enabled = opts.enable;
@@ -656,6 +662,7 @@ class EffectManager {
       const pass = new ShaderPass(GammaCorrectionShader);
       this.composer.addPass(pass);
       this.gammaEffect = pass;
+      this.addEffect('gmaaEffect', this.gmaaEffect, 45);
     } // 是否gamma校正
     if (this.gammaEffect) {
       this.gammaEffect.enabled = enable;
@@ -672,6 +679,7 @@ class EffectManager {
       const pass = new ShaderPass(ColorCorrectionShader2);
       this.composer.addPass(pass);
       this.colorCorrectEffect = pass;
+      this.addEffect('colorCorrectEffect', this.colorCorrectEffect, 48);
     } // 是否color校正
     if (this.colorCorrectEffect) {
       this.colorCorrectEffect.enabled = !!opts.enable;
@@ -711,24 +719,25 @@ class EffectManager {
    * @param opts
    * @param {boolean} enable
    */
-  enableOutlinePass(opts) {
-    if (opts.enable && !this.outlinePass && this.composer) {
+  enableOutlineEffect(opts) {
+    if (opts.enable && !this.outlineEffect && this.composer) {
       const pass = new OutlinePass(
         new Vector2(this.domElement.clientWidth, this.domElement.clientHeight),
-        this.scene,
-        this.camera
+        this._scene,
+        this._camera
       );
-      pass.edgeStrength = 3;
-      pass.edgeGlow = 0.1;
-      pass.edgeThickness = 0.2;
-      pass.pulsePeriod = 0; // 0: don't pulse
-      pass.visibleEdgeColor.set(0xff9600);
-      pass.hiddenEdgeColor.set(0x2b0d00);
+      pass.edgeStrength = opts.strength || 0.3;
+      pass.edgeGlow = opts.edgeGlow || 0.1;
+      pass.edgeThickness = opts.edgeThickness || 0.2;
+      pass.pulsePeriod = opts.pulsePeriod || 0; // 0: don't pulse
+      pass.visibleEdgeColor.set(opts.visColor || 0xff9600);
+      pass.hiddenEdgeColor.set(opts.hidColor || 0x2b0d00);
       this.composer.addPass(pass);
-      this.outlinePass = pass;
+      this.outlineEffect = pass;
+      this.addEffect('outlineEffect', this.outlineEffect, 50);
     }
-    if (this.outlinePass) {
-      this.outlinePass.enabled = opts.enable;
+    if (this.outlineEffect) {
+      this.outlineEffect.enabled = opts.enable;
     }
   }
 }
