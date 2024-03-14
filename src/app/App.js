@@ -290,7 +290,7 @@ class App {
      */
     this.renderer = new WebGLRenderer({
       antialias: true, // three 默认抗锯齿为msaa
-      alpha: !!this.sceneOpts.attribution,
+      alpha: !!this.sceneOpts.attribution
       // powerPreference: 'high-performance',
       // stencil: false,
       // depth: false
@@ -304,8 +304,8 @@ class App {
     this.renderer.outputEncoding = params.outputEncoding || 3001;
     this.domElement.appendChild(this.renderer.domElement);
 
-    this.shadowManger = new ShadowManager(this);
-    this.shadowManger.setEnabled(params.shadowEnabled);
+    this.shadowManager = new ShadowManager(this);
+    this.shadowManager.setEnabled(params.shadowEnabled);
   }
 
   /**
@@ -608,8 +608,6 @@ class App {
   cloneObject(params) {
     return this.objectManger.cloneObject(params);
   }
-
-
 
   /**
    * @description 根据id获取对象方法
