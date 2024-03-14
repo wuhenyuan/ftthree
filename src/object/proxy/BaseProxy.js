@@ -1,4 +1,5 @@
 import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
+import createTween from '../../animation/TweenTool';
 
 /**
  * 代理对象基类
@@ -290,6 +291,109 @@ class BaseProxy {
 
   get useStyle() {
     return this._useStyle;
+  }
+
+  /**
+   * @description 一段时间内移动到某个位置
+   * @param {object} params
+   * @param {Array<number>} params.position - 目标位置,与px、py、pz互斥，优先级 position > (px、py、pz)
+   * @param {number} params.px - 目标X位置, 不做变换可以不传
+   * @param {number} params.py - 目标Y位置，不做变换可以不传
+   * @param {number} params.pz - 目标Z位置，不做变换可以不传
+   * @param {number} params.time - 完成移动的时间(单位秒)
+   * @param {number} params.delayTime - 延迟启动时间, 可以不传，默认0
+   * @param {Function} params.complete - 完成时回调
+   */
+  async moveTo(params) {
+    const original = this.position || this.node.position.toArray();
+    let finish = params.position;
+    if (!BaseUtils.isArray(params.position)) {
+      finish = original.slice(0);
+      if (BaseUtils.isValid(params.px)) finish[0] = params.px;
+      if (BaseUtils.isValid(params.py)) finish[1] = params.py;
+      if (BaseUtils.isValid(params.pz)) finish[2] = params.pz;
+    }
+    this.transformTo('position', original, finish, params.time, params.delayTime, params.complete);
+  }
+
+  /**
+   * @description 一段时间内缩放到某比例
+   * @param {object} params
+   * @param {Array<number>} params.scale - 目标缩放比例，与sx、sy、sz互斥，优先级 scale > (sx、sy、sz)
+   * @param {number} params.sx - 目标x轴的缩放比例, 不做变换可以不传
+   * @param {number} params.sy - 目标y轴的缩放比例，不做变换可以不传
+   * @param {number} params.sz - 目标z轴的缩放比例，不做变换可以不传
+   * @param {number} params.time - 完成缩放的时间(单位秒)
+   * @param {number} params.delayTime - 延迟启动时间, 可以不传，默认0
+   * @param {Function} params.complete - 完成时回调
+   */
+  async scaleTo(params) {
+    const original = this.scale || this.node.scale.toArray();
+    let finish = params.scale;
+    if (!BaseUtils.isArray(params.scale)) {
+      finish = original.slice(0);
+      if (BaseUtils.isValid(params.sx)) finish[0] = params.sx;
+      if (BaseUtils.isValid(params.sy)) finish[1] = params.sy;
+      if (BaseUtils.isValid(params.sz)) finish[2] = params.sz;
+    }
+    this.transformTo('scale', original, finish, params.time, params.delayTime, params.complete);
+  }
+
+  /**
+   * @description 一段时间内旋转到某个角度
+   * @param {object} params
+   * @param {Array<number>} params.rotation - 目标旋转角度，与rx、ry、rz互斥，优先级 rotation > (rx、ry、rz)
+   * @param {number} params.rx - 目标x轴的旋转角度, 不做变换可以不传
+   * @param {number} params.ry - 目标y轴的旋转角度，不做变换可以不传
+   * @param {number} params.rz - 目标z轴的旋转角度，不做变换可以不传
+   * @param {number} params.time - 完成旋转的时间(单位秒)
+   * @param {number} params.delayTime - 延迟启动时间, 可以不传，默认0
+   * @param {Function} params.complete - 完成时回调
+   */
+  async rotateTo(params) {
+    const original = this.rotation || MathTool.radiansToAngles(this.node.rotation.toArray());
+    let finish = params.rotation;
+    if (!BaseUtils.isArray(params.rotation)) {
+      finish = original.slice(0);
+      if (BaseUtils.isValid(params.rx)) finish[0] = params.rx;
+      if (BaseUtils.isValid(params.ry)) finish[1] = params.ry;
+      if (BaseUtils.isValid(params.rz)) finish[2] = params.rz;
+    }
+    this.transformTo('rotation', original, finish, params.time, params.delayTime, params.complete);
+  }
+
+  /**
+   * 矩阵变换
+   *
+   * @param {string} property - 变换的属性
+   * @param {Array<number>} start - 开始状态
+   * @param {Array<number>} end - 结束状态
+   * @param {number} params.time - 完成移动的时间(单位秒)， 默认0
+   * @param {number} params.delayTime - 延迟启动时间
+   * @param {Function} params.complete - 完成时回调
+   * @param time
+   * @param delayTime
+   * @param complete
+   */
+  transformTo(property, start, end, time, delayTime, complete) {
+    if (!BaseUtils.isArray(start) || !BaseUtils.isArray(end)) return;
+    createTween({ value: 0 }, { value: 1 }, time * 1000, delayTime || 0)
+      .onUpdate(obj => {
+        // console.log(obj.value);
+        const curValue = [
+          start[0] + (end[0] - start[0]) * obj.value,
+          start[1] + (end[1] - start[1]) * obj.value,
+          start[2] + (end[2] - start[2]) * obj.value
+        ];
+
+        console.log(start);
+
+        this[property] = curValue;
+      })
+      .onComplete(() => {
+        if (complete) complete();
+      })
+      .start();
   }
 
   clone() {
