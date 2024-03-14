@@ -27,7 +27,7 @@ export default class BaseStyle {
     this.resetProperty('map', data);
     this.resetProperty('color', data);
     this.resetProperty('mapIntensity', data);
-    this.resetProperty('pacity', data);
+    this.resetProperty('opacity', data);
     this.resetProperty('wireframe', data);
   }
 

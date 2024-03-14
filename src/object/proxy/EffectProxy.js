@@ -25,4 +25,5 @@ export default class EffectProxy extends BaseProxy {
   get glow() {
     return this._glow;
   }
+  
 }

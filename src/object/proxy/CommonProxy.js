@@ -1,10 +1,10 @@
-import BaseProxy from './BaseProxy';
+import EffectProxy from './EffectProxy';
 import { StyleMappingType } from '../../enum';
 
 /**
  * 公共代理（模型子节点）
  */
-export default class CommonProxy extends BaseProxy {
+export default class CommonProxy extends EffectProxy {
   static type = 'Common';
 
   constructor(app, params) {
