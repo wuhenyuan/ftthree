@@ -1,10 +1,10 @@
-import BaseProxy from './BaseProxy';
+import EffectProxy from './EffectProxy';
 import { StyleMappingType, ProxyMappingType } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import cloneObject3D from '../../utils/cloneObject3D';
 
 
-export default class ModelProxy extends BaseProxy {
+export default class ModelProxy extends EffectProxy {
   static type = 'Model';
 
   constructor(app, params) {

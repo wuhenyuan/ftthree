@@ -10,6 +10,22 @@ Object3D.prototype._hasProxy = function () {
 };
 
 /**
+ * object3d设置泛光方法
+ *
+ * @param enable
+ */
+Object3D.prototype._setGlow = function (enable) {
+  this.traverse(obj => {
+    if (obj.isMesh) {
+      if (enable) {
+        obj.layers.enable(1);
+      } else {
+        obj.layers.disable(1);
+      }
+    }
+  });
+};
+/**
  * 材质获取源材质方法(用于参照)
  */
 Material.prototype._getOriginal = function () {
