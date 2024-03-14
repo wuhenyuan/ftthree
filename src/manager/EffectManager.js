@@ -32,6 +32,7 @@ import ColorCorrectionShader2 from '../effect/ColorCorrectionShader2';
 
 class EffectManager {
   constructor(sceneObj) {
+    this._sceneObj = sceneObj;
     this.domElement = sceneObj.domElement;
     this._size = new Vector2(this.domElement.width, this.domElement.height);
     this._effectList = [];
@@ -90,6 +91,7 @@ class EffectManager {
     const { _config } = this;
     this.addPostEffect(_config.postEffect.enable);
     this.addBloomEffect(_config.postEffect.bloom);
+    this.addGlobalBloom(_config.postEffect.globalBloom);
     this.enableSsaoEffect(_config.postEffect.ssao);
     this.enableEdgeBlurEffect(_config.postEffect.edgeBlur);
     this.enableDofEffect(_config.postEffect.dof);
@@ -110,30 +112,25 @@ class EffectManager {
   }
 
   addBloomEffect(opts) {
-    const { radius, strength, threshold, enable } = opts;
-    if (this.composer && opts.enable && this.bloomEffect) {
-      const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this._sceneObj, {
-        radius,
-        strength,
-        threshold
-      });
+    if (this.composer && opts.enable && !this.bloomEffect) {
+      const { bloomComposer, bloomPass, shaderPass } = createBloomPass(this._sceneObj, opts);
       bloomComposer.addPass(this.renderPass);
       this.composer.addPass(shaderPass);
       bloomComposer.addPass(bloomPass);
       this.bloomEffect = bloomPass;
       this.bloomComposer = bloomComposer;
-      this.outputUnrealBloomEffect = shaderPass;
+      this.outputBloomEffect = shaderPass;
       this.addEffect('bloom', this.bloomEffect, 0); // 做全局索引表
     }
     if (this.bloomEffect) {
-      this.bloomEffect.enabled = enable;
-      this.outputUnrealBloomPass.enabled = enable; // 同时关闭输出泛光通道
+      this.bloomEffect.enabled = opts.enable;
+      this.outputBloomEffect.enabled = opts.enable; // 同时关闭输出泛光通道
     }
   }
 
   addGlobalBloom(opts) {
-    if (opts.enable && this.globalBloomEffect && this.composer) {
-      const bloomPass = createUnrealBloomPass(this.app.domElement);
+    if (opts.enable && !this.globalBloomEffect && this.composer) {
+      const bloomPass = createUnrealBloomPass(this.domElement, opts);
       this.composer.addPass(bloomPass);
       bloomPass.basic.color.set(0xffffff);
       this.globalBloomEffect = bloomPass;
@@ -168,7 +165,7 @@ class EffectManager {
   set BloomPassEnabled(enable) {
     if (this.bloomEffect) {
       this.bloomEffect.enabled = enable;
-      this.outputUnrealBloomPass.enabled = enable; // 同时关闭输出泛光通道
+      this.outputBloomPass.enabled = enable; // 同时关闭输出泛光通道
     }
   }
 

@@ -25,13 +25,13 @@ function createUnrealBloomPass(canvas, options) {
     0.85
   );
   const params = options || {
-    bloomThreshold: 0,
-    bloomStrength: 1, // 辉光强度
-    bloomRadius: 0
+    threshold: 0,
+    strength: 0.3, // 辉光强度
+    radius: 0
   };
-  bloomPass.threshold = params.bloomThreshold || 0;
-  bloomPass.strength = params.bloomStrength;
-  bloomPass.radius = params.bloomRadius;
+  bloomPass.threshold = params.threshold || 0;
+  bloomPass.strength =params.strength || 1;
+  bloomPass.radius = params.radius || 0;
   bloomPass.basic = new MeshBasicMaterial({ color: 0x29ebe2 });
   return bloomPass;
 }

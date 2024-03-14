@@ -20,7 +20,7 @@ const config = {
       shadowEnabled: true
     },
     background: {
-      type: 'none',
+      type: 'image',
       value: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg'
     },
     envMap: {
@@ -100,13 +100,16 @@ const config = {
         enable: true, // Configuration about bloom post effect
         bloom: {
           // If enable bloom
-          enable: true, // Intensity of bloom
-          strength: 10,
-          radius: 10,
-          threshold: 0.7
+          enable: false, // Intensity of bloom
+          strength: 0.5,
+          radius: 0.85,
+          threshold: 0.4
         }, // Configuration about screen space ambient occulusion
         globalBloom: {
-          enable: false
+          enable: true,
+          strength:0.3,
+          radius: 0.85,
+          threshold: 0.4
         },
         ssr: {
           enable: false,
@@ -135,14 +138,14 @@ const config = {
           url: 'http://bi.frontop.cn:60034/bi-system/assets/lut',
         },
         gamma: {
-          enable: false
+          enable: true
         },
         distort: {
           enable: false,
           intensity: 1
         },
         colorCorrect: {
-          enable:false
+          enable:true
         },
         edgeBlur: {
           enable: false,

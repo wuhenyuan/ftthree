@@ -10,8 +10,11 @@ const postprocessingParams = {
       threshold: 0.7
     }, // Configuration about screen space ambient occulusion
     globalBloom: {
-      enable: false
-    },
+        enable: true,
+        strength: 10,
+        radius: 0.85,
+        threshold: 0.4
+      },
     ssr: {
       enable: false,
       position: [1, 1, 1],

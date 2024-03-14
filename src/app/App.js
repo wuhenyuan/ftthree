@@ -113,6 +113,7 @@ class App {
     };
 
     this.EffectManager = new EffectManager(this.sceneObjs);
+    this.materials = {};
     this.bloomLayer = createLayer(1);
     this.initEffect(environment.postprocessing);
 
@@ -147,7 +148,7 @@ class App {
       if (!this.EffectManager.enable) {
         this.renderer.render(this.scene, this.camera.object);
       } else {
-        if (this.EffectManager.unrealBloomEffect && this.EffectManager.unrealBloomEffect.enabled)
+        if (this.EffectManager.bloomEffect && this.EffectManager.bloomEffect.enabled)
           this.readyToBloom();
         this.EffectManager.composer.render();
       }
@@ -408,7 +409,7 @@ class App {
     // }
     const oldBackground = this.scene.background;
     this.scene.background = null;
-    this.composer.bloomComposer.render();
+    this.EffectManager.bloomComposer.render();
     this.scene.background = oldBackground;
     this.scene.traverse(restoreMaterial(this.materials));
     // if (this.fogExp.isOpen) {
