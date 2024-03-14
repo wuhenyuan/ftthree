@@ -602,7 +602,8 @@ class App {
   /**
    * @description 克隆对象
    * @param params
-   * @param {number|string} params.id - 要克隆的物体ID
+   * @param {number|string} params.id - 要被克隆的物体id
+   * @param {number|string} params.newId - 克隆后物体的id
    */
   cloneObject(params) {
     return this.objectManger.cloneObject(params);

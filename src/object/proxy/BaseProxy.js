@@ -35,6 +35,11 @@ class BaseProxy {
     this._enabled = true; // 默认启用
   }
 
+  /**
+   * 绑定物体唯一标识
+   *
+   * @param id
+   */
   bindId(id) {
     this.id = BaseUtils.parseValue(id, MathTool.generateUUID());
     this.save2Tree(this.id, this); // 添加树中，后续方便查询
