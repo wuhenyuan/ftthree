@@ -144,7 +144,7 @@ class App {
       this.camera.update();
       if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
-      if (this.EffectManager.enable) {
+      if (!this.EffectManager.enable) {
         this.renderer.render(this.scene, this.camera.object);
       } else {
         if (this.EffectManager.unrealBloomEffect && this.EffectManager.unrealBloomEffect.enabled)

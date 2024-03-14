@@ -137,22 +137,22 @@ const config = {
           enable: false
         },
         distort: {
-          enable: true,
+          enable: false,
           intensity: 1
         },
         colorCorrect: {
-          enable: true
+          enable:false
         },
         edgeBlur: {
-          enable: true,
+          enable: false,
           intensity: 10,
           radius: 10
         },
         smaa: {
-          enable: true,
+          enable: false
         },
         fxaa: {
-          enable: true
+          enable: false
         },
         msaa: {
           enable: true,
@@ -224,7 +224,7 @@ const config = {
           receiveShadow: false,
           visible: true,
           name: '4x05_1',
-          id: 11,
+          id: 11
         },
         {
           position: [0, 0, 0],

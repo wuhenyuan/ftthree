@@ -36,13 +36,14 @@ class EffectManager {
     this.size = new Vector2(this.domElement.width,this.domElement.height); 
     this._effectList = [];
     this._config = BaseUtils.merge({}, postprocessingParams);
+    this.scene = sceneObj.scene;
     this.renderer = sceneObj.renderer;
     this.camera = sceneObj.camera;
     this.enable = false;
   }
 
 
-  
+
   /**
    * @param {string} name
    * @param {*} effect
