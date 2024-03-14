@@ -1,24 +1,5 @@
-import { Material } from 'three';
 import { BaseUtils, ObjectUtils, MathTool } from '../../utils';
 import { WrapMapping } from '../../enum';
-
-Material.prototype._getOriginal = function () {
-  // if (!this._original && this.isMeshStandardMaterial) this._original = this.clone();
-  if (!this._original) this._original = this.clone();
-  // this._original = this.clone();
-  return this._original;
-};
-
-Material.prototype._getPropertyValidValue = function (property, value) {
-  return BaseUtils.isValid(value) ? value : this._getOriginal()[property];
-};
-
-// 存储uv变换信息
-Material.prototype._saveMapTransformUvData = function (property, value) {
-  const _original = this._getOriginal();
-  if (!_original.uvs) _original.uvs = {};
-  _original.uvs[property] = value;
-};
 
 let _IDCounter = 0;
 /**
@@ -65,6 +46,11 @@ export default class BaseStyle {
     return this.object?.node;
   }
 
+  /**
+   * @description 设置/删除关联对象，单一style可对应多对象
+   * @param obj
+   * @param {object} value -proxy
+   */
   add(obj) {
     ObjectUtils.utilsArrayAddNode(this.objects, obj);
   }

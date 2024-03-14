@@ -1,11 +1,44 @@
-import { Object3D } from 'three';
+import { Object3D, Material } from 'three';
 import NodeMixin from './NodeMixin';
+import { BaseUtils } from '../../utils';
 
 /**
  * object3d检查是否已经创建代理对象方法
  */
 Object3D.prototype._hasProxy = function () {
   return this.userData?.__pId !== undefined;
+};
+
+/**
+ * 材质获取源材质方法(用于参照)
+ */
+Material.prototype._getOriginal = function () {
+  // if (!this._original && this.isMeshStandardMaterial) this._original = this.clone();
+  if (!this._original) this._original = this.clone();
+  // this._original = this.clone();
+  return this._original;
+};
+
+/**
+ * 材质获取属性设置的有效值
+ *
+ * @param property
+ * @param value
+ */
+Material.prototype._getPropertyValidValue = function (property, value) {
+  return BaseUtils.isValid(value) ? value : this._getOriginal()[property];
+};
+
+/**
+ * 存储uv变换信息
+ *
+ * @param property
+ * @param value
+ */
+Material.prototype._saveMapTransformUvData = function (property, value) {
+  const _original = this._getOriginal();
+  if (!_original.uvs) _original.uvs = {};
+  _original.uvs[property] = value;
 };
 
 /**
