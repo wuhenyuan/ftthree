@@ -1,7 +1,8 @@
 import BaseProxy from './BaseProxy';
-import { StyleMappingType } from '../../enum';
+import { StyleMappingType, ProxyMappingType } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import cloneObject3D from '../../utils/cloneObject3D';
+
 
 export default class ModelProxy extends BaseProxy {
   static type = 'Model';
@@ -90,7 +91,7 @@ export default class ModelProxy extends BaseProxy {
               target = this.objects.getObject3dByName(e.name, node); // 子节点初始化时通过名称查询
               if (!target._hasProxy()) {
                 let params;
-                if (!e.type) {
+                if (!e.type || !ProxyMappingType[e.type]) {
                   params = {
                     ...e,
                     type: 'common'
