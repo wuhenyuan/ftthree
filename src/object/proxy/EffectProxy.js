@@ -25,5 +25,12 @@ export default class EffectProxy extends BaseProxy {
   get glow() {
     return this._glow;
   }
-  
+
+  async deserialize(data) {
+    super.deserialize(data);
+    if (this.node) {
+      this.glow = data.glow;
+    }
+  }
+
 }
