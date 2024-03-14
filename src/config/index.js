@@ -54,13 +54,13 @@ const postprocessingParams = {
     },
     smaa: {
         enable: false,
-        samples:4
       },
       fxaa: {
         enable: false
       },
       msaa:{
-        enable:false
+        enable:false,
+        samples:4
       },
 
   }

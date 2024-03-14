@@ -1,4 +1,4 @@
-## 0.3.5 (2024-03-13)
+## 0.3.5 (2024-03-14)
 
 ### ✨ Features | 新功能
 
@@ -16,6 +16,7 @@
 - **components): feat(components:** 更新光源节点 ([9119807](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9119807))
 - **components): feat(components:** 更新 meshline 引用 ([388f43e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/388f43e))
 - **components): feat(components:** 新增反射类案例 ([95bfee3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/95bfee3))
+- **components): feat(components:** 新增后处理 ([7f1bcb1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7f1bcb1))
 - **components): feat(components:** 新增模型加载测试页面 ([5e30b44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5e30b44))
 - **components): feat(components:** 新增扫光 2 ([7fb0acd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7fb0acd))
 - **components): feat(components:** 新增天空盒类案例 ([adb9dc8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/adb9dc8))

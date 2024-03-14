@@ -1,13 +1,13 @@
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import {
-//   Color,
+  //   Color,
   PlaneGeometry,
   Vector2,
   LoadingManager,
   WebGLRenderTarget,
   ShaderMaterial,
-//   Vector3,
+  //   Vector3,
   HalfFloatType,
   LinearFilter,
   MathUtils
@@ -37,9 +37,7 @@ class EffectManager {
     this._config = BaseUtils.merge({}, postprocessingParams);
     this.renderer = sceneObj.renderer;
     this.camera = sceneObj.camera;
-    this.enable =false;
-    
-
+    this.enable = false;
   }
 
   /**
@@ -109,8 +107,6 @@ class EffectManager {
     }
   }
 
-  
-
   addBloomEffect(opts) {
     const { radius, strength, threshold, enable } = opts;
     if (this.composer && opts.enable && this.bloomEffect) {
@@ -125,7 +121,7 @@ class EffectManager {
       this.bloomEffect = bloomPass;
       this.bloomComposer = bloomComposer;
       this.outputUnrealBloomEffect = shaderPass;
-      // this.addEffect('bloom', this.bloomEffect, 0); // 做全局索引表
+      this.addEffect('bloom', this.bloomEffect, 0); // 做全局索引表
     }
     if (this.bloomEffect) {
       this.bloomEffect.enabled = enable;
@@ -279,17 +275,15 @@ class EffectManager {
    */
   enableMsaa(opts) {
     if (this.composer) {
-      if (this.composer.renderTarget1.samples !== this.samples) {
-        const size = this.renderer.getDrawingBufferSize(new Vector2());
-        const renderTarget = new WebGLRenderTarget(size.width, size.height, {
-          samples: opts.enable ? opts.samples : 0,
-          type: HalfFloatType,
-          minFilter: LinearFilter,
-          magFilter: LinearFilter
-        });
-        this.composer.reset(renderTarget);
-        this.samples = opts.samples;
-      }
+      const size = this.renderer.getDrawingBufferSize(new Vector2());
+      const renderTarget = new WebGLRenderTarget(size.width, size.height, {
+        samples: opts.enable ? opts.samples : 0,
+        type: HalfFloatType,
+        minFilter: LinearFilter,
+        magFilter: LinearFilter
+      });
+      this.composer.reset(renderTarget);
+      this.samples = opts.samples;
     }
   }
 
@@ -301,7 +295,8 @@ class EffectManager {
       const pixelRatio = this.renderer.getPixelRatio();
       fxaaEffect.material.uniforms.resolution.value.x =
         1 / (this.domElement.clientWidth * pixelRatio);
-      fxaaEffect.material.uniforms.resolution.value.y = 1 / (this.domElement.clientHeight * pixelRatio);
+      fxaaEffect.material.uniforms.resolution.value.y =
+        1 / (this.domElement.clientHeight * pixelRatio);
       this.composer.addPass(fxaaEffect);
       this.fxaaEffect = fxaaEffect;
     }

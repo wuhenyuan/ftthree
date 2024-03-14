@@ -150,13 +150,13 @@ const config = {
         },
         smaa: {
           enable: true,
-          samples: 4
         },
         fxaa: {
           enable: true
         },
         msaa: {
-          enable: true
+          enable: true,
+          samples: 4
         }
       }
     }
@@ -173,7 +173,34 @@ const config = {
       visible: true,
       type: 'model',
       name: '公交车1',
-      id: 0
+      id: 0,
+      children: [
+        {
+          position: [0, 15, 0],
+          rotation: [0, 0, 0],
+          scale: [0.1, 0.1, 0.1],
+          renderOrder: 10,
+          castShadow: false,
+          receiveShadow: false,
+          visible: true,
+          name: 'SM_car_28',
+          id: 4,
+          style: {
+            map: null,
+            envMapIntensity: 1.234,
+            bumpScale: 4.321,
+            normalXScale: 0.2,
+            normalYScale: 0.25,
+            emissive: 'red',
+            emissiveIntensity: '1.11',
+            side: 'back',
+            fog: false,
+            mapRepeatX: '1.2',
+            mapRepeatY: '1.25',
+            mapWrapX: 'mirror'
+          }
+        }
+      ]
     },
     {
       url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/22/SM_JZ_13.glb',
@@ -186,7 +213,31 @@ const config = {
       visible: true,
       type: 'model',
       name: '企事业单位05',
-      id: 1
+      id: 1,
+      children: [
+        {
+          position: [0, 0, 0],
+          rotation: [0, 0, 0],
+          scale: [1, 1, 1],
+          renderOrder: 10,
+          castShadow: false,
+          receiveShadow: false,
+          visible: true,
+          name: '4x05_1',
+          id: 11,
+        },
+        {
+          position: [0, 0, 0],
+          rotation: [0, 0, 0],
+          scale: [1, 1, 1],
+          renderOrder: 10,
+          castShadow: false,
+          receiveShadow: false,
+          visible: true,
+          name: '4x05_2',
+          id: 12
+        }
+      ]
     },
     {
       url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/22/SM_JZ_11.glb',
