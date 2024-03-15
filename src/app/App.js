@@ -45,6 +45,7 @@ import { ToneMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../effect/unrealBloom';
+import createTween from '../animation/TweenTool';
 
 class App {
   /**
@@ -616,6 +617,20 @@ class App {
    */
   getObjectById(id) {
     return this.objects.getObjectById(id);
+  }
+
+  /**
+   * 创建补间动画
+   *
+   * @param {object} from - 初始化
+   * @param {object} to - 目标
+   * @param {number} duration - 动画持续时间（以毫秒为单位）
+   * @param {number} delayTime -  延迟时间（以毫秒为单位）
+   * @param {string} lerpType -   缓动类型
+   * @returns
+   */
+  createTween(from, to, duration, delayTime = 0) {
+    return createTween(from, to, duration, delayTime);
   }
 }
 
