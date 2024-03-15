@@ -176,7 +176,7 @@ const config = {
   },
   models: [
     {
-      url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/7/SM_car_28.glb',
+      url: 'http://10.0.3.243:60034/version-test/scene/11720/0c1a16ec-7f92-454d-b3bf-3152fab521ec.glb',
       position: [145.43278673711075, 0, 184.54000544282252],
       rotation: [0, 45, 0],
       scale: [1, 1, 1],

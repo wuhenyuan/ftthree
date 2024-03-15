@@ -34,7 +34,6 @@ class EffectManager {
   constructor(sceneObj) {
     this._sceneObj = sceneObj;
     this.domElement = sceneObj.domElement;
-    this._size = new Vector2(this.domElement.width, this.domElement.height);
     this._effectList = [];
     this._config = BaseUtils.merge({}, postprocessingParams);
     this._scene = sceneObj.scene;
@@ -101,6 +100,7 @@ class EffectManager {
     this.enableLUTEffect(_config.postEffect.lut);
     this.enableDistortEffect(_config.postEffect.distort);
     this.enableOutlineEffect(_config.postEffect.outline);
+    this.enableColorCorrect(_config.postEffect.colorCorrect);
   }
 
   addPostEffect(enable) {
@@ -163,41 +163,57 @@ class EffectManager {
    * @description 是否开启泛光
    * @param {boolean} unrealBloomEnabled - 是否开启
    */
-  set BloomPassEnabled(enable) {
+  set bloomEnabled(enable) {
     if (this.bloomEffect) {
       this.bloomEffect.enabled = enable;
-      this.outputBloomPass.enabled = enable; // 同时关闭输出泛光通道
+      this.outputBloomEffect.enabled = enable; // 同时关闭输出泛光通道
     }
+  }
+
+  get bloomEnabled() {
+    return this.bloomEffect.enable;
   }
 
   /**
    * @description 设置泛光半径
    * @param {number} bloomRadius - 泛光半径
    */
-  set BloomPassRadius(radius) {
+  set bloomRadius(radius) {
     if (this.bloomEffect) {
       this.bloomEffect.radius = radius;
     }
+  }
+
+  get bloomRadius() {
+    return this.bloomEffect.radius;
   }
 
   /**
    * @description 设置泛光线性衰减程度
    * @param {number} bloomThreshold - 泛光线性衰减程度
    */
-  set BloomPassThreshold(threshold) {
+  set bloomThreshold(threshold) {
     if (this.bloomEffect) {
       this.bloomEffect.threshold = threshold;
     }
+  }
+
+  get bloomThreshold() {
+    return this.bloomEffect.threshold;
   }
 
   /**
    * @description 设置泛光强度
    * @param {number} bloomStrength - 泛光强度
    */
-  set BloomPassStrength(strength) {
+  set bloomStrength(strength) {
     if (this.bloomEffect) {
       this.bloomEffect.strength = strength;
     }
+  }
+
+  get bloomStrengh() {
+    return this.bloomEffect.strength;
   }
 
   /**
@@ -239,6 +255,10 @@ class EffectManager {
     }
   }
 
+  get SSAOEnabled() {
+    return this.ssaoEffect.enabled;
+  }
+
   /**
    * @Description 设置全局投影半径
    * @param {number} ssaoRadius - 全局阴影半径
@@ -247,6 +267,10 @@ class EffectManager {
     if (this.ssaoEffect) {
       this.ssaoEffect.kernelRadius = radius;
     }
+  }
+
+  get SSAORadius() {
+    return this.ssaoEffect.kernelRadius;
   }
 
   /**
@@ -259,6 +283,10 @@ class EffectManager {
     }
   }
 
+  get SsaoMaxDistance() {
+    return this.ssaoEffect.maxDistance;
+  }
+
   /**
    * @Description 设置全局投影最小距离
    * @param {number} minDistance - 全局投影最小距离
@@ -267,6 +295,10 @@ class EffectManager {
     if (this.ssaoEffect) {
       this.ssaoEffect.minDistance = minDistance;
     }
+  }
+
+  get SsaoMinDistance() {
+    return this.ssaoEffect.minDistance;
   }
 
   /**
@@ -390,30 +422,42 @@ class EffectManager {
    * @description 设置是否开启景深
    * @param {boolean} dofEnabled -  景深开关
    */
-  set DofEnabled(enable) {
+  set dofEnabled(enable) {
     if (this.dofEffect) {
       this.dofEffect.enabled = enable;
     }
+  }
+
+  get dofEnabled() {
+    return this.dofEffect.enabled;
   }
 
   /**
    * @description 设置景深孔径
    * @param {number} dofFocus - 景深孔径
    */
-  set DofFocus(focus) {
+  set dofFocus(focus) {
     if (this.dofEffect) {
       this.dofEffect.uniforms.focus.value = focus;
     }
+  }
+
+  get dofFocus() {
+    return this.dofEffect.uniforms.focus.value;
   }
 
   /**
    * @description 设置景深焦距
    * @param {number} dofAperture - 景深焦距
    */
-  set DofAperture(aperture) {
+  set dofAperture(aperture) {
     if (this.dofEffect) {
       this.dofEffect.uniforms.aperture.value = aperture * 0.00001;
     }
+  }
+
+  get dofAperture() {
+    return this.dofEffect.uniforms.aperture.value;
   }
 
   /**
@@ -421,10 +465,14 @@ class EffectManager {
    * @param maxblur
    * @param {number} dofMaxblur - 景深最大模糊程度
    */
-  setDofMaxblur(maxblur) {
+  setdofMaxblur(maxblur) {
     if (this.dofEffect) {
       this.dofEffect.uniforms.maxblur.value = maxblur;
     }
+  }
+
+  get dofMaxblur() {
+    return this.dofEffect.uniforms.maxblur.value;
   }
 
   /**
@@ -485,24 +533,36 @@ class EffectManager {
     }
   }
 
+  get lutEnabled() {
+    return this.lutEffect.enabled;
+  }
+
   /**
    * @description  设置lut滤镜
    * @param {number} lutIntensity - lut滤镜强度
    */
-  set LutIntensity(intensity) {
+  set lutIntensity(intensity) {
     if (this.lutEffect) {
       this.lutEffect.intensity = intensity;
     }
+  }
+
+  get lutIntensity() {
+    return this.lutEffect.intensity;
   }
 
   /**
    * @description 设置lut滤镜类型
    * @param {string}lutType - lut滤镜类型
    */
-  set LutType(type) {
+  set lutType(type) {
     if (this.lutEffect) {
       this.lutEffect.lut = this.lutMap[type].texture3D;
     }
+  }
+
+  get lutType() {
+    return this.lutEffect.lut;
   }
 
   /**
@@ -552,10 +612,14 @@ class EffectManager {
    * @param enabled
    * @param {boolean} lutEnabled -  是否开启
    */
-  set DistortPassEnabled(enabled) {
+  set distortPassEnabled(enabled) {
     if (this.distortEffect) {
       this.distortEffect.enabled = enabled;
     }
+  }
+
+  get distortPassEnabled() {
+    return this.distortEffect.enabled;
   }
 
   /**
@@ -563,10 +627,14 @@ class EffectManager {
    * @param intensity
    * @param {number} lutIntensity - 强度
    */
-  set DistortPassIntensity(intensity) {
+  set distortIntensity(intensity) {
     if (this.distortEffect) {
       this.distortEffect.distortMaterial.uniforms.bandOffset.value = 0.005 * intensity;
     }
+  }
+
+  get distortIntensity() {
+    return this.distortEffect.distortMaterial.uniforms.bandOffset.value;
   }
 
   enableSsrEffect(opts) {
@@ -612,10 +680,14 @@ class EffectManager {
    * @description 设置全局镜面反射开关
    * @param {boolean} enable -  - 是否开启
    */
-  set SsrEnabled(enable) {
+  set ssrEnabled(enable) {
     if (this.ssrEffect) {
       this.ssrEffect.enabled = enable;
     }
+  }
+
+  get ssrEnabled() {
+    return this.ssrEffect.enabled;
   }
 
   /**
@@ -633,10 +705,14 @@ class EffectManager {
    * @description 镜面反射强度
    * @param {number} thickness -强度
    */
-  set SsrThickness(thickness) {
+  set ssrThickness(thickness) {
     if (this.ssrEffect) {
       this.ssrEffect.thickness = thickness;
     }
+  }
+
+  get ssrThickness() {
+    return this.ssrEffect.thickness;
   }
 
   enableSmaaEffect(opts) {
