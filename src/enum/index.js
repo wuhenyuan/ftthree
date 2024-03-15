@@ -111,8 +111,7 @@ const NodeMappingType = {
  */
 const StyleMappingType = {
   Model: 'Standard', // 默认样式
-  Common: 'Standard',  // 模型子节点默认样式
-  Water: 'Water',  // 水样式
+  Common: 'Standard' // 模型子节点默认样式
 };
 
 /**
@@ -150,7 +149,7 @@ const Layers = {
   visibility: 29, // 物体visible设置，射线相机都不可见
   hidden: 30, // 隐藏物体，射线相机都不可见
   ignoreRaycast: 31 // 射线不做检测物体，相机可见
-}
+};
 
 export {
   ProjectionType,

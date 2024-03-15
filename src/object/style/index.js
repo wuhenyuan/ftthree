@@ -1,5 +1,6 @@
 import StandardStyle from './StandardStyle';
 import WaterStyle from './WaterStyle';
+import MirrorStyle from './MirrorStyle';
 
 /**
  * @param context
@@ -7,4 +8,5 @@ import WaterStyle from './WaterStyle';
 export default function registerStyle(context) {
   context.registerStyle(StandardStyle);
   context.registerStyle(WaterStyle);
+  context.registerStyle(MirrorStyle);
 }

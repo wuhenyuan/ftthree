@@ -15,8 +15,8 @@ export default class WaterStyle extends BaseStyle {
     this._direction = 1;  // 流向 1正向 -1反向
     this._flowSpeed = 60;
 
-    this.signRegistFlow = false;
-    this.animationKey = `${this.constructor.type}_Flow_${this.uuid.toLocaleUpperCase()}`;
+    this.signRegistUpdate = false;
+    this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
 
     this.traverse(el => {
       this.changeMaterial(el, material => {
@@ -24,7 +24,7 @@ export default class WaterStyle extends BaseStyle {
       });
     });
 
-    this.applyFlow();
+    this.applyUpdate();
   }
 
   reset(data) {
@@ -33,7 +33,7 @@ export default class WaterStyle extends BaseStyle {
 
   /**
    * @description 设置/获取水的颜色
-   * @param {number} value - 水颜色
+   * @param {number|string|Color} value - 水颜色
    */
   set waterColor(value) {
     if (value === this._waterColor) return;
@@ -55,7 +55,7 @@ export default class WaterStyle extends BaseStyle {
 
   /**
    * @description 设置/获取太阳光的颜色
-   * @param {number} value - 太阳光颜色
+   * @param {number|string|Color} value - 太阳光颜色
    */
   set sunColor(value) {
     if (value === this._sunColor) return;
@@ -179,20 +179,20 @@ export default class WaterStyle extends BaseStyle {
     return this.object?.water;
   }
 
-  applyFlow() {
-    if (!this.signRegistFlow) {
+  applyUpdate() {
+    if (!this.signRegistUpdate) {
       // 注册动画
-      this.signRegistFlow = true;
+      this.signRegistUpdate = true;
       this.object.app.animationManager.regist(this.animationKey, () => {
         if(this.water) {  
           this.water.material.uniforms.time.value += this.flowSpeed * this.direction * 0.0005;
         }
       });
     }
-    // if (this.signRegistFlow) {
+    // if (this.signRegistUpdate) {
     //   // 移除动画
     //   this.object.app.animationManager.unload(this.animationKey);
-    //   this.signRegistFlow = false;
+    //   this.signRegistUpdate = false;
     // }
   }
 }
