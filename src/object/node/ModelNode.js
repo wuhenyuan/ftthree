@@ -33,6 +33,7 @@ export default class ModelNode extends BaseNode {
       this.castShadow = true;
       this.receiveShadow = true;
       this._isReady = true;
+      this.waterDirection = null; // 水流动方向
     }
   }
 

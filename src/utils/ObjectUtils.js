@@ -391,6 +391,30 @@ class ObjectUtils {
       position
     };
   }
+
+  /**
+   * 显示图层切换
+   *
+   * @param {Object3D} target-目标3d对象
+   * @param {number|undefined} layer-图层, - undefined => 恢复原始图层
+   * @param target
+   * @param layer
+   */
+  static utilsLayerSwitching(target, layer) {
+    target.traverse(function (obj) {
+      if (layer === undefined) {
+        if (obj.layers._originMask !== undefined) {
+          obj.layers.mask = obj.layers._originMask;
+          delete obj.layers._originMask;
+        }
+      } else {
+        if (obj.layers._originMask === undefined) {
+          obj.layers._originMask = obj.layers.mask;
+        }
+        obj.layers.set(layer);
+      }
+    });
+  }
 }
 
 export default ObjectUtils;

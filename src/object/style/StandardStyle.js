@@ -16,7 +16,7 @@ const maps = [
  * 标准样式
  */
 export default class StandardStyle extends BaseStyle {
-  static type = 'Standard';
+  static type = 'Standard';  // 样式类型
 
   constructor(object) {
     super(object);
@@ -55,7 +55,7 @@ export default class StandardStyle extends BaseStyle {
     this._yMapAnimationFactor = null;
     this._alphaTest = null;
 
-    this.mapAnimationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
+    this.animationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
     this.signRegistMapAnimation = false;
 
     this.traverse(el => {
@@ -305,7 +305,7 @@ export default class StandardStyle extends BaseStyle {
 
   /**
    * @description 设置/获取放射光颜色
-   * @param {number} value - 强度
+   * @param {string|number|Color} value - 放射光颜色
    */
   set emissive(value) {
     if (value === this._emissive) return;
@@ -445,16 +445,6 @@ export default class StandardStyle extends BaseStyle {
 
   get fog() {
     return this._fog;
-  }
-
-  handleCommonProperty(property, value = null) {
-    this.traverse(el => {
-      if (!el.userData?.skipStyle) {
-        this.changeMaterial(el, material => {
-          this.applyCommonProperty(material, property, value);
-        });
-      }
-    });
   }
 
   applyCommonProperty(material, property, value) {
@@ -809,7 +799,7 @@ export default class StandardStyle extends BaseStyle {
     if (this.hasMapAnimation && !this.signRegistMapAnimation) {
       // 注册动画
       this.signRegistMapAnimation = true;
-      this.object.app.animationManager.regist(this.mapAnimationKey, () => {
+      this.object.app.animationManager.regist(this.animationKey, () => {
         const materials = this.getAllMaterial();
         materials.forEach(material => {
           if (material.map?.isTexture) {
@@ -826,13 +816,13 @@ export default class StandardStyle extends BaseStyle {
     }
     if (!this.hasMapAnimation && this.signRegistMapAnimation) {
       // 移除动画
-      this.object.app.animationManager.unload(this.mapAnimationKey);
+      this.object.app.animationManager.unload(this.animationKey);
       this.signRegistMapAnimation = false;
     }
   }
 
   getAllMaterial() {
-    const map = this.properties.get(this.mapAnimationKey);
+    const map = this.properties.get(this.animationKey);
     if (!map.content) {
       map.content = [];
       this.traverse(el => {

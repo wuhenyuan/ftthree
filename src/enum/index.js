@@ -99,7 +99,8 @@ const NodeMappingType = {
   hemiLight: 'HemisphereLight',
   pointLight: 'PointLight',
   directionalLight: 'DirectionalLight',
-  spriteLine: 'SpriteLine'
+  spriteLine: 'SpriteLine',
+  ocean: 'OceanNode'
 };
 
 /**
@@ -111,6 +112,7 @@ const NodeMappingType = {
 const StyleMappingType = {
   Model: 'Standard', // 默认样式
   Common: 'Standard',  // 模型子节点默认样式
+  Water: 'Water',  // 水样式
 };
 
 /**
@@ -138,6 +140,18 @@ const WrapMapping = {
   default: RepeatWrapping
 };
 
+/**
+ * 图层分类
+ *
+ * @enum {string}
+ */
+const Layers = {
+  default: 0,
+  visibility: 29, // 物体visible设置，射线相机都不可见
+  hidden: 30, // 隐藏物体，射线相机都不可见
+  ignoreRaycast: 31 // 射线不做检测物体，相机可见
+}
+
 export {
   ProjectionType,
   ViewMode,
@@ -147,5 +161,6 @@ export {
   NodeMappingType,
   SideMapping,
   WrapMapping,
-  StyleMappingType
+  StyleMappingType,
+  Layers
 };

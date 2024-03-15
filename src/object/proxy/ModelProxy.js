@@ -4,6 +4,7 @@ import { ObjectUtils } from '../../utils';
 import cloneObject3D from '../../utils/cloneObject3D';
 
 
+
 export default class ModelProxy extends EffectProxy {
   static type = 'Model';
 
@@ -133,30 +134,6 @@ export default class ModelProxy extends EffectProxy {
       if (obj.children) {
         stack = stack.concat(obj.children);
       }
-    }
-  }
-
-  /**
-   * @description 设置/获取样式类型,模型支持多类型设置
-   * @param {string} value - 样式类型 默认类型'Standard'
-   */
-  set styleType(value) {
-    if (this.hasStyle) {
-      this._styleType = value;
-      this._setStyle(value);
-    }
-  }
-
-  get styleType() {
-    return this._styleType;
-  }
-
-  _setStyle() {
-    const style =
-      this[`${this._styleType.toLowerCase()}Type`] || this.app.styles.create(this._styleType);
-    if (style) {
-      this._style = style;
-      this[`${this._styleType.toLowerCase()}Type`] = style;
     }
   }
 

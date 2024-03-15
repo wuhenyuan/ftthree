@@ -88,7 +88,7 @@ export default class BaseStyle {
     if (!_color) return;
     if (material.color && material.color.isColor) {
       material.color.copy(_color).multiplyScalar(_mapIntensity);
-    } else if (material.uniforms && material.uniforms.color && material.uniforms.color.isColor) {
+    } else if (material.uniforms && material.uniforms.color && material.uniforms.color.value.isColor) {
       material.uniforms.color.value.copy(_color).multiplyScalar(_mapIntensity);
     }
   }
@@ -285,6 +285,18 @@ export default class BaseStyle {
       material.uniforms[property].value = _texture;
     }
   }
+
+  handleCommonProperty(property, value = null) {
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          this.applyCommonProperty(material, property, value);
+        });
+      }
+    });
+  }
+
+  applyCommonProperty() {}
 
   copyTextureParams(target, source) {
     if (!target || !source) return;
