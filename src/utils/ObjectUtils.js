@@ -276,11 +276,11 @@ class ObjectUtils {
   }
 
   static utilsIncludeTest() {
-    return true
+    return true;
   }
 
   static utilsExcludeTest() {
-    return false
+    return false;
   }
 
   /**
@@ -299,14 +299,14 @@ class ObjectUtils {
         delete obj.boxLocal;
       });
     }
-    object.traverse((obj) => {
+    object.traverse(obj => {
       if (!obj.boxLocal || obj.boxLocal.isEmpty()) {
         const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
         obj.boxLocal = box;
       }
     });
   }
-  
+
   /**
    * 获取物体坐标系下的包围盒，拓展版
    *
@@ -319,16 +319,22 @@ class ObjectUtils {
    */
   static utilsGetBoxLocalEX(object, withScale, withRotation, excludeTest, includeTest, box3) {
     const _box3 = box3 || new FTBox3();
-  
+
     return _box3.setFromObjectLocal(object, withScale, withRotation, excludeTest, includeTest);
   }
 
   static utilsGetBox(object, excludeTest = this.utilsIncludeTest, box3, isDownwardCompatibility) {
     const _box3 = box3 || new FTBox3();
     if (isDownwardCompatibility) {
-      object.traverse((obj) => {
+      object.traverse(obj => {
         if (excludeTest(obj)) return;
-        if ((obj.geometry || obj.isIconNode2 || obj.isProxyGroup) && obj.visible && !obj.isWater && !obj.isInstancedMesh && !obj.isFTBoxHelper) {
+        if (
+          (obj.geometry || obj.isIconNode2 || obj.isProxyGroup) &&
+          obj.visible &&
+          !obj.isWater &&
+          !obj.isInstancedMesh &&
+          !obj.isFTBoxHelper
+        ) {
           if (!obj.boxLocal || obj.boxLocal.isEmpty()) this.utilsSetBoxLocal(obj);
           const { matrixWorld } = obj;
           const b3 = obj.boxLocal.clone().applyMatrix4(matrixWorld);
@@ -351,12 +357,18 @@ class ObjectUtils {
    */
   static utilsGetFocusDataByObject(object, camera, direction = new Vector3(1, 1, 1), expand) {
     object.updateMatrixWorld(true);
-    const box = this.utilsGetBox(object, (o) => o.isContentText, undefined, true);
+    const box = this.utilsGetBox(object, o => o.isContentText, undefined, true);
 
-    if (object.isIconNode2) { // dom图标拓宽100
+    if (object.isIconNode2) {
+      // dom图标拓宽100
       box.expandByScalar(100);
     }
-  
+
+    if (box.isEmpty()) {
+      box.min.set(-1, -1, -1);
+      box.min.set(1, 1, 1);
+    }
+
     const size = new Vector3();
     const center = new Vector3();
     box.getSize(size);
@@ -365,15 +377,15 @@ class ObjectUtils {
     if (Array.isArray(direction)) _direction.set(...direction);
     else if (direction.isVector3) _direction.copy(direction);
     _direction.normalize();
-  
+
     const fov = Number((camera.fov || 180) * 0.45);
-  
+
     const maxSize = Math.max(size.x, size.y, size.z) * expand;
-  
+
     const length = maxSize / 2 / Math.tan((fov * Math.PI) / 180);
-  
+
     const position = center.clone().add(_direction.multiplyScalar(size.z / 2 + length * 1.5));
-  
+
     return {
       center,
       position
