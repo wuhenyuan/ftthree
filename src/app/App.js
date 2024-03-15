@@ -144,6 +144,7 @@ class App {
     // when render
     const sceneRender = () => {
       this.camera.update();
+      this.animationManager.excute(); // 镜面材质需渲染前更新
       if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
       if (!this.EffectManager.enable) {
@@ -154,7 +155,6 @@ class App {
         this.EffectManager.composer.render();
       }
       if (this.onAfterSceneRender) this.onAfterSceneRender();
-      this.animationManager.excute();
     };
 
     this.render = () => {
