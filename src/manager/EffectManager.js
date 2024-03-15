@@ -92,6 +92,7 @@ class EffectManager {
     this.addPostEffect(_config.postEffect.enable);
     this.addBloomEffect(_config.postEffect.bloom);
     this.addGlobalBloom(_config.postEffect.globalBloom);
+    this.updateGlobalUnrealBloomPassProps(_config.postEffect.globalBloom);
     this.enableSsaoEffect(_config.postEffect.ssao);
     this.enableEdgeBlurEffect(_config.postEffect.edgeBlur);
     this.enableDofEffect(_config.postEffect.dof);
@@ -130,7 +131,7 @@ class EffectManager {
 
   addGlobalBloom(opts) {
     if (opts.enable && !this.globalBloomEffect && this.composer) {
-      const bloomPass = createUnrealBloomPass(this.domElement, opts);
+      const bloomPass = createUnrealBloomPass(this.domElement);
       this.composer.addPass(bloomPass);
       bloomPass.basic.color.set(0xffffff);
       this.globalBloomEffect = bloomPass;
@@ -145,16 +146,16 @@ class EffectManager {
   /**
    * @description 更新全局泛光
    * @param {boolean} unrealBloomEnabled -是否开启泛光
-   * @param {number} globalBloomRadius - 泛光半径
-   * @param {number} globalBloomStrength - 泛光强度
+   * @param {number} radius - 泛光半径
+   * @param {number} strength - 泛光强度
    * @param options
    * @param {number} globalBloomThreshold - 泛光线性衰减程度
    */
   updateGlobalUnrealBloomPassProps(options) {
     if (this.globalBloomEffect && this.globalBloomEffect.enabled) {
-      this.globalBloomEffect.threshold = options.globalBloomThreshold || 0;
-      this.globalBloomEffect.strength = options.globalBloomStrength || 0;
-      this.globalBloomEffect.radius = options.globalBloomRadius || 0;
+      this.globalBloomEffect.threshold = options.threshold || 0;
+      this.globalBloomEffect.strength = options.strength || 0;
+      this.globalBloomEffect.radius = options.radius || 0;
     }
   }
 

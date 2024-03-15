@@ -80,6 +80,7 @@
 - **components:** 调整 lightmanager ([9d91c83](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9d91c83))
 - **components:** 调整 lut ([a74c7a6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a74c7a6))
 - **components:** 调整 Msaa 参数 ([d0e6ab4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0e6ab4))
+- **components:** 泛光 bug 修复 ([366ddaf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/366ddaf))
 - **components:** 封装基类，完善 entity 类 ([9bfd878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bfd878))
 - **components:** 更改 上升粒子与喷射粒子的速度比例 ([e2b544d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2b544d))
 - **components:** 更改 天空盒无背景从黑色背景更改为全透明背景 ([06ac494](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/06ac494))

@@ -100,16 +100,16 @@ const config = {
         enable: true, // Configuration about bloom post effect
         bloom: {
           // If enable bloom
-          enable: false, // Intensity of bloom
-          strength: 0.5,
-          radius: 0.85,
-          threshold: 0.4
+          enable: true, // Intensity of bloom
+          strength: 1,
+          radius: 0.4,
+          threshold: 0.2
         }, // Configuration about screen space ambient occulusion
         globalBloom: {
           enable: true,
-          strength:0.3,
-          radius: 0.85,
-          threshold: 0.4
+          strength: 0.332,
+          radius: 0.7,
+          threshold: 0.7
         },
         ssr: {
           enable: false,
@@ -135,7 +135,7 @@ const config = {
           intensity: 1,
           lutIntensity: 0.1,
           type: 'Lenox 340',
-          url: 'http://bi.frontop.cn:60034/bi-system/assets/lut',
+          url: 'http://bi.frontop.cn:60034/bi-system/assets/lut'
         },
         gamma: {
           enable: true
@@ -145,7 +145,7 @@ const config = {
           intensity: 1
         },
         colorCorrect: {
-          enable:true
+          enable: true
         },
         edgeBlur: {
           enable: false,
@@ -160,16 +160,16 @@ const config = {
         },
         msaa: {
           enable: true,
-          samples: 4
+          samples: 16
         },
-        outline:{
-           enable:false,
-           strength:0.3,
-           edgeGlow:0.1,
-           edgeThickness:0.2,
-           pulsePeriod :0,
-           visColor:0xff9600,
-           hidColor:0x2b0d00
+        outline: {
+          enable: false,
+          strength: 0.3,
+          edgeGlow: 0.1,
+          edgeThickness: 0.2,
+          pulsePeriod: 0,
+          visColor: 0xff9600,
+          hidColor: 0x2b0d00
         }
       }
     }

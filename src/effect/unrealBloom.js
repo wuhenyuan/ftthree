@@ -26,12 +26,12 @@ function createUnrealBloomPass(canvas, options) {
   );
   const params = options || {
     threshold: 0,
-    strength: 0.3, // 辉光强度
+    strength: 1, // 辉光强度
     radius: 0
   };
   bloomPass.threshold = params.threshold || 0;
-  bloomPass.strength =params.strength || 1;
-  bloomPass.radius = params.radius || 0;
+  bloomPass.strength = params.strength;
+  bloomPass.radius = params.radius;
   bloomPass.basic = new MeshBasicMaterial({ color: 0x29ebe2 });
   return bloomPass;
 }
@@ -140,7 +140,7 @@ function restoreMaterial(materials) {
  * @param options
  */
 function createBloomPass(sceneObj, options) {
-  const { renderer, domElement} = sceneObj;
+  const { renderer, domElement } = sceneObj;
   const bloomComposer = new EffectComposer(renderer);
   bloomComposer.renderToScreen = false; // 不渲染到屏幕上
   const bloomPass = createUnrealBloomPass(domElement, options);
