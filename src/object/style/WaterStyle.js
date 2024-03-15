@@ -43,7 +43,7 @@ export default class WaterStyle extends BaseStyle {
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
-          this.applyColor(material, 'waterColor', c);
+          this.applyColor2(material, 'waterColor', c);
         });
       }
     });
@@ -65,7 +65,7 @@ export default class WaterStyle extends BaseStyle {
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
-          this.applyColor(material, 'sunColor', c);
+          this.applyColor2(material, 'sunColor', c);
         });
       }
     });
@@ -162,7 +162,7 @@ export default class WaterStyle extends BaseStyle {
     }
   }
 
-  applyColor(material, property, color) {
+  applyColor2(material, property, color) {
     if (!material) return;
     const _color = color || material._getOriginal().uniforms[property].value;
     if (!_color) return;

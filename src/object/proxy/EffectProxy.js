@@ -2,8 +2,22 @@ import { TextureLoader, RepeatWrapping, PlaneGeometry, Vector3 } from 'three';
 import { Water } from 'three/examples/jsm/objects/Water';
 import BaseProxy from './BaseProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
-import { StyleMappingType, Layers } from '../../enum';
-import baseMap from '../../assets/texture/waterNormals.jpg';
+import { Layers } from '../../enum';
+import MeshReflectorMaterial from '../../materials/MeshReflectorMaterial';
+import baseMap from '../../assets/texture/waterNormals.jpg';  
+
+
+/**
+ * 样式类型集
+ *
+ * @enum {string}
+ * @readonly
+ */
+const StyleTypes = [
+  'Standard', // 默认样式
+  'Water',  // 水样式
+  'Mirror',  // 镜面样式
+]
 
 /**
  * 基于节点的效果控制
@@ -13,7 +27,6 @@ export default class EffectProxy extends BaseProxy {
   constructor(app, params) {
     super(app, params);
     this._glow = false;
-    this.water = {};
   }
 
   /**
@@ -44,13 +57,13 @@ export default class EffectProxy extends BaseProxy {
 
   /**
    * @description 设置/获取样式类型
-   * @param {string} value - 样式类型 默认类型'Standard'
+   * @param {string} value - 样式类型 默认类型'Standard', 水'Water'，镜面：'Mirror'
    */
   set styleType(value) {
     if (
       this.hasStyle &&
       this._styleType !== value &&
-      Object.keys(StyleMappingType).includes(value)
+      StyleTypes.includes(value)
     ) {
       return this._setStyle(value);
     }
@@ -89,6 +102,9 @@ export default class EffectProxy extends BaseProxy {
               },
               el
             );
+            break;
+          case 'Mirror':
+            this.createMirror(el);
             break;
           default:
             break;
@@ -182,6 +198,47 @@ export default class EffectProxy extends BaseProxy {
     target.material._water = this.water.material;
     target.material = this.water.material;
 
+    this._style = null;
+    // eslint-disable-next-line consistent-return
+    return this.style;
+  }
+
+  createMirror(target) {
+    target.geometry.computeVertexNormals();
+    const normal = new Vector3().fromBufferAttribute(target.geometry.attributes.normal, 0).normalize();
+    const material = new MeshReflectorMaterial(this.app.renderer, this.app.activeCamera, this.app.scene, target, {
+      mixBlur: 0.5, // 混合模糊 [0,1]
+      mixStrength: 2, // 反射强度
+      mixContrast: 1.2, // 反射对比
+      resolution: 512, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
+      blur: [400, 100], // 模糊地面反射(宽度，高度)，0跳过模糊
+      minDepthThreshold: 0.7, // 深度纹理插值的下边缘(默认= 0)
+      maxDepthThreshold: 1.0, // 深度纹理插值的上边缘(默认= 0)
+      depthScale: 1, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
+      planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
+      bufferSamples: 1,
+      depthToBlurRatioBias: 1
+    },
+    // this.editor?.viewer?.composer?.bloomComposer
+    );
+
+    material.parent = target;
+
+    const defines = material.defines;
+    material.setValues(target.material);
+    material.defines = defines;
+    material.metalness = 0.6;
+    material.roughness = 1.0;
+
+    if (material.kawaseBlurPass && !material.kawaseBlurPass.camera.isCamera) {
+      material.kawaseBlurPass.camera = new Camera();
+    }
+
+    target.material._mirror = material;
+    target.material = material;
+
+    this.mirror = { material: material };
+    
     this._style = null;
     // eslint-disable-next-line consistent-return
     return this.style;
