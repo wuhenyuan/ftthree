@@ -3,3 +3,5 @@ docs/*
 build/*
 examples/*
 src/LoadService/EXT_mesh_gpu_instancing.js
+src/materials/MeshReflectorMaterial.js
+
