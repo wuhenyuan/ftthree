@@ -89,6 +89,7 @@ class BaseProxy {
   set position(value) {
     if (Array.isArray(value)) {
       this.node.position.set(...value);
+      console.log(this.node.position);
       this._position = value;
     }
   }

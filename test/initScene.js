@@ -16,16 +16,17 @@ const config = {
     renderer: {
       exposure: 0.8,
       clearColor: 0x000000,
-      toneMapping: 'ACESFilmic',
-      shadowEnabled: true
+      toneMapping: 'Linear',
+      shadowEnabled: true,
+      outputEncoding: 3000
     },
     background: {
       type: 'image',
       value: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg'
     },
     envMap: {
-      type: 'none', //  neutral || exr || hdr || png ||jpg || jpeg || none
-      path: 'http://10.0.3.243:60034/version-test/scene/11569/fdc75308-9e5a-4f0a-86d4-b64639bff262.hdr'
+      type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
+      path: 'http://10.0.3.243:60034/version-test/scene/11797/49971791-5ce5-49db-a4b2-78bac853fe60.hdr'
     },
     // background:'rgb(255,255,0)',
     fog: {
@@ -41,21 +42,21 @@ const config = {
     lights: [
       {
         type: 'ambientLight',
-        intensity: 1,
+        intensity: 0.4,
         name: '主光源',
-        color: 0xffff00,
+        color: 'rgba(255,255,255,1)',
         id: 123123123,
         visible: true
       },
       {
-        type: 'hemiLight',
+        type: 'directionalLight',
         name: '灯光1',
-        intensity: 1,
+        intensity: 1.5,
         visible: true,
         isHelper: true,
-        skyColor: 0x333333,
         id: 33333333,
-        groundColor: 0x888888
+        color: 'rgba(255,255,255,1)',
+        mapSize: [2048, 2048]
       },
       {
         id: 111111,
@@ -101,7 +102,7 @@ const config = {
         bloom: {
           // If enable bloom
           enable: true, // Intensity of bloom
-          strength: 1,
+          strength: 2,
           radius: 0.4,
           threshold: 0.2
         }, // Configuration about screen space ambient occulusion
@@ -131,21 +132,21 @@ const config = {
           maxBlur: 10
         },
         lut: {
-          enable: true,
+          enable: false,
           intensity: 1,
           lutIntensity: 0.1,
           type: 'Lenox 340',
           url: 'http://bi.frontop.cn:60034/bi-system/assets/lut'
         },
         gamma: {
-          enable: true
+          enable: false
         },
         distort: {
           enable: false,
           intensity: 1
         },
         colorCorrect: {
-          enable: true
+          enable: false
         },
         edgeBlur: {
           enable: false,
@@ -160,7 +161,7 @@ const config = {
         },
         msaa: {
           enable: true,
-          samples: 16
+          samples: 5
         },
         outline: {
           enable: false,
@@ -177,40 +178,85 @@ const config = {
   models: [
     {
       url: 'http://10.0.3.243:60034/version-test/scene/11720/0c1a16ec-7f92-454d-b3bf-3152fab521ec.glb',
-      position: [145.43278673711075, 0, 184.54000544282252],
-      rotation: [0, 45, 0],
-      scale: [1, 1, 1],
-      renderOrder: 1,
-      castShadow: false,
+      position: [0, 0, 0],
+      rotation: [0, 0, 0],
+      scale: [3, 3, 3],
+      renderOrder: 3,
+      castShadow: true,
       receiveShadow: false,
       visible: true,
       type: 'model',
-      name: '公交车1',
-      id: 0,
+      name: '山体',
+      id: 3,
       children: [
         {
-          position: [0, 15, 0],
-          rotation: [0, 0, 0],
-          scale: [0.1, 0.1, 0.1],
-          renderOrder: 10,
-          castShadow: false,
-          receiveShadow: false,
+          renderOrder: 0,
           visible: true,
-          name: 'SM_car_28',
-          id: 4,
+          castShadow: true,
+          rotation: [90.00000683018918, 1.9719439025073803e-13, -89.99999316981041],
+          index: '9xq9nLRR-9sx1-4McL-82SX-Lcyy6dRvhrh7',
+          scale: [0.009296466596424646, 0.010639553889632301, 0.012469722889363854],
+          isLoop: false,
+          type: 'Mesh',
+          animation: false,
+          isLock: false,
+          material: 'pasted___ɽ  _1678257073166Material__174.001',
+          children: [],
+          receiveShadow: true,
+          name: 'pasted__Default',
+          isBloom: false,
+          isReset: false,
+          position: [184.84912109375, 4.524921417236328, -15.957662582397461],
+          zIndex: 1,
+          id: '9xq9nLRR-9sx1-4McL-82SX-Lcyy6dRvhrh7',
           style: {
-            map: null,
-            envMapIntensity: 1.234,
-            bumpScale: 4.321,
-            normalXScale: 0.2,
-            normalYScale: 0.25,
-            emissive: 'red',
-            emissiveIntensity: '1.11',
-            side: 'back',
-            fog: false,
-            mapRepeatX: '1.2',
-            mapRepeatY: '1.25',
-            mapWrapX: 'mirror'
+            0: 'd',
+            1: 'e',
+            2: 'p',
+            3: 't',
+            4: 'h',
+            5: 'W',
+            6: 'r',
+            7: 'i',
+            8: 't',
+            9: 'e',
+            depthType: 'depthWrite',
+            emissive: 'rgba(255,255,255,1)',
+            aoMapIntensity: 1,
+            color: 'rgba(255,255,255,1)',
+            polygonOffsetUnits: 0,
+            ScreenSpaceReflection: false,
+            transparent: true,
+            emissiveIntensity: 0.2,
+            roughness: 0.62,
+            mapIntensity: 0.8,
+            alpha: 1,
+            textureType: 'bumpMap',
+            map: 'default',
+            depthWrite: false,
+            side: 'double',
+            polygonOffsetFactor: 0,
+            metalness: 0.2818181812763214,
+            materialType: 'MeshStandardMaterial',
+            repeatType: 'RepeatWrapping',
+            index: 'mwIy9H1Q-j79V-4KrN-8oTx-Vizvv05OKvjQ',
+            depthTest: true,
+            envMapIntensity: 1,
+            envMap: null,
+            reflectType: 'environment',
+            name: 'pasted___ɽ  _1678257073166Material__174.001',
+            emissiveMap: 'default',
+            opacity: 1,
+            fog: true,
+            mapOffsetX: 0,
+            yMapAnimationFactor: 0,
+            xMapAnimationFactor: 0,
+            mapRepeatY: 1,
+            mapRotation: 0,
+            wrapS: 'repeat',
+            wrapT: 'repeat',
+            mapRepeatX: 1,
+            mapOffsetY: 0
           }
         }
       ]
@@ -287,3 +333,5 @@ const app = new App(container, config);
 console.log(app);
 
 window.ftApp = app;
+
+// app.EffectManager.bloomEffect.selection.toggle(app.objectManger.modelLayer);

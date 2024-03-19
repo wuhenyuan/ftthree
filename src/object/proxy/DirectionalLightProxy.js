@@ -1,4 +1,4 @@
-import { DirectionalLightHelper } from 'three';
+import { DirectionalLightHelper, Vector2 } from 'three';
 import LightProxy from './LightProxy';
 
 export default class DirectionalLightProxy extends LightProxy {
@@ -34,8 +34,7 @@ export default class DirectionalLightProxy extends LightProxy {
   }
 
   set mapSize(value) {
-    this.node.shadow.mapSize.width = value[0] || 2048;
-    this.node.shadow.mapSize.height = value[1] || 2048;
+    this.node.shadow.mapSize = new Vector2(value[0] || 2048, value[1] || 2048);
   }
 
   get mapSize() {

@@ -12,7 +12,7 @@ class SpotLightNode extends NodeMixin(SpotLight) {
     this.isSpotLightNode = true; // 环境光标识
 
     this.type = 'SpotLight';
-    this.position.copy(Object3D.DefaultUp);
+    this.position.copy(Object3D.DEFAULT_UP);
     this.updateMatrix();
     this.target = new Object3D();
     this.distance = distance;

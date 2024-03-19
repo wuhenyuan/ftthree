@@ -6916,6 +6916,11 @@ postcss@^8.1.10, postcss@^8.4.13:
     picocolors "^1.0.0"
     source-map-js "^1.0.2"
 
+postprocessing@^6.35.2:
+  version "6.35.2"
+  resolved "https://registry.npmmirror.com/postprocessing/-/postprocessing-6.35.2.tgz#7a7b42f7d3cc21cd2fded2505af645bf62276716"
+  integrity sha512-yGmidrVzA1dSEmExYGgWOGcRvyOVahvurNo9iuzOonRCY6f1hnJe6/HMVSnKV9ppjLtCTqzZOI9iz8CACkmijw==
+
 prelude-ls@^1.2.1:
   version "1.2.1"
   resolved "http://10.0.3.242:4837/prelude-ls/-/prelude-ls-1.2.1.tgz"
@@ -8214,10 +8219,10 @@ three.meshline@^1.4.0:
   resolved "http://10.0.3.242:4837/three.meshline/-/three.meshline-1.4.0.tgz"
   integrity sha512-A8IsiMrWP8zmHisGDAJ76ZD7t/dOF/oCe/FUKNE6Bu01ZYEx8N6IlU/1Plb2aOZtAuWM2A8s8qS3hvY0OFuvOw==
 
-three@^0.144.0:
-  version "0.144.0"
-  resolved "https://registry.npmmirror.com/three/-/three-0.144.0.tgz#2818517169f8ff94eea5f664f6ff1fcdcd436cc8"
-  integrity sha512-R8AXPuqfjfRJKkYoTQcTK7A6i3AdO9++2n8ubya/GTU+fEHhYKu1ZooRSCPkx69jbnzT7dD/xEo6eROQTt2lJw==
+three@^0.158.0:
+  version "0.158.0"
+  resolved "https://registry.npmmirror.com/three/-/three-0.158.0.tgz#03ddd5b60ce9c31be8fb69f27a6d9efd49908ac3"
+  integrity sha512-TALj4EOpdDPF1henk2Q+s17K61uEAAWQ7TJB68nr7FKxqwyDr3msOt5IWdbGm4TaWKjrtWS8DJJWe9JnvsWOhQ==
 
 through2@^2.0.0:
   version "2.0.5"

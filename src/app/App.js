@@ -44,7 +44,7 @@ import {
 import { ToneMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
-import { darkenNonBloomed, restoreMaterial, createLayer } from '../effect/unrealBloom';
+// import { darkenNonBloomed, restoreMaterial, createLayer } from '../effect/unrealBloom';
 import createTween from '../animation/TweenTool';
 
 class App {
@@ -114,8 +114,8 @@ class App {
     };
 
     this.EffectManager = new EffectManager(this.sceneObjs);
-    this.materials = {};
-    this.bloomLayer = createLayer(1);
+    // this.materials = {};
+    // this.bloomLayer = createLayer(1);
     this.initEffect(environment.postprocessing);
 
     /**
@@ -150,8 +150,8 @@ class App {
       if (!this.EffectManager.enable) {
         this.renderer.render(this.scene, this.camera.object);
       } else {
-        if (this.EffectManager.bloomEffect && this.EffectManager.bloomEffect.enabled)
-          this.readyToBloom();
+        // if (this.EffectManager.bloomEffect && this.EffectManager.bloomEffect.enabled)
+        // this.readyToBloom();
         this.EffectManager.composer.render();
       }
       if (this.onAfterSceneRender) this.onAfterSceneRender();
@@ -368,8 +368,6 @@ class App {
 
   initEffect(opts) {
     this.EffectManager.setConfig(opts);
-    this.EffectManager._syncConfig();
-    this.composer = this.EffectManager.composer;
   }
 
   _setBackground(value) {
@@ -403,21 +401,21 @@ class App {
     return false;
   }
 
-  readyToBloom() {
-    this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
-    // if (this.fogExp.isOpen) {
-    //   this.scene.fog.color.set(0x000000);
-    // }
-    const oldBackground = this.scene.background;
-    this.scene.background = null;
-    this.EffectManager.bloomComposer.render();
-    this.scene.background = oldBackground;
-    this.scene.traverse(restoreMaterial(this.materials));
-    // if (this.fogExp.isOpen) {
-    //   this.scene.fog.color.set(this.fogExp.color);
-    //   this.scene.fog.color.convertSRGBToLinear();
-    // }
-  }
+  // readyToBloom() {
+  //   this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
+  //   // if (this.fogExp.isOpen) {
+  //   //   this.scene.fog.color.set(0x000000);
+  //   // }
+  //   const oldBackground = this.scene.background;
+  //   this.scene.background = null;
+  //   this.EffectManager.bloomComposer.render();
+  //   this.scene.background = oldBackground;
+  //   this.scene.traverse(restoreMaterial(this.materials));
+  //   // if (this.fogExp.isOpen) {
+  //   //   this.scene.fog.color.set(this.fogExp.color);
+  //   //   this.scene.fog.color.convertSRGBToLinear();
+  //   // }
+  // }
 
   disposeMesh(mesh) {
     if (mesh.isMesh || mesh instanceof Sprite) {
