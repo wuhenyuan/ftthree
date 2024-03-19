@@ -36,6 +36,22 @@ export default class LineNode extends BaseNode {
     return this._line;
   }
 
+  get lineGeometry() {
+    return this._lineGeometry;
+  }
+
+  set lineGeometry(value) {
+    this._lineGeometry = value;
+  }
+
+  get lineMaterial() {
+    return this._lineMaterial;
+  }
+
+  set lineMaterial(value) {
+    this._lineMaterial = value;
+  }
+
   /**
    * 设置/获取线颜色方法
    * @param {number|string|Color3} value - 颜色字段

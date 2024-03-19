@@ -9,37 +9,33 @@ export default class LineProxy extends BaseProxy {
     this._color = '0x15f0f5';
     this._speed = 0.2;
     this._repeat = 1;
+    this._repeat = 1;
     this._path = [1, 0, 0, -1, 0, 0];
     this._map = null;
     this._opacity = 1;
   }
 
-  /**
-   * 设置/获取线颜色方法
-   *
-   * @param {number|string|Color3} value - 颜色字段
-   */
-  set color(value) {
-    this._color = value;
-    if (value) this.node.color.set(value);
+  get line() {
+    return this.node.line;
   }
 
-  get color() {
-    return this._color;
+  get style() {
+    return this._style;
   }
 
-  get speed() {
-    return this._speed;
+  set style(value) {
+    this._style = value;
+    this.node.style = value;
   }
 
   /**
-   *  设置/获取线速度
-   *
-   *  @param {number} value - 线速度
+   * 设置/获取资源路径
    */
-  set speed(value) {
-    this._speed = value;
-    this.node.speed.set(value);
+  set map(value) {
+    if (!value || !this.node) return;
+    setTimeout(() => {
+      this.load(value);
+    });
   }
 
   get map() {
@@ -47,55 +43,92 @@ export default class LineProxy extends BaseProxy {
   }
 
   /**
-   *  设置/获取线贴图
-   *
-   *  @param {string} value - 线贴图
+   * 设置/获取道路宽度
    */
-  set map(value) {
-    this._map = value;
-    if (value) this.node.map.set(value);
+  set width(value) {
+    this.node.style.width = value;
+    this.node.lineMaterial.lineWidth = value;
+    this.node.lineGeometry.lineWidth = value;
+    this.node.lineGeometry.points = this.node.style.path;
+  }
+
+  get width() {
+    return this.node.style.width;
   }
 
   /**
-   *  设置/获取线透明度
-   *
-   *  @param {number} value - 透明度
+   * 设置/获取速度
    */
-  set opacity(value) {
-    this._opacity = value;
-    this.node.opacity.set(value);
+  set speed(value) {
+    this._speed = value;
+    if (this.node.style) this.node.style.speed = value;
   }
 
-  get opacity() {
-    return this._opacity;
+  get speed() {
+    return this._speed;
   }
 
   /**
-   *  设置/获取线贴图重复次数
-   *
-   *  @param {number} value - 贴图重复次数
+   * 设置/获取弧度数组
    */
-  set repeat(value) {
-    this._repeat = value;
-    this.node.repeat.set(value);
+  set radius(value) {
+    this.node.style.radius = value || [];
+    this.node.lineGeometry.radius = value || [];
+    this.node.lineGeometry.points = this.node.style.path;
   }
 
-  get repeat() {
-    return this._repeat;
+  get radius() {
+    return this.node.style.radius;
   }
 
   /**
-   *  设置/获取线点位信息
-   *
-   *  @param {Array} value - 点位信息
+   * 设置/获取坐标数组
    */
   set path(value) {
-    this._path = value;
-    if (value) this.node.path.set(value);
+    this.node.style.path = value || [];
+    this.node.lineGeometry.points = value || [];
   }
 
   get path() {
-    return this._path;
+    return this.node.style.path;
+  }
+
+  /**
+   * 设置/获取颜色
+   */
+  set color(value) {
+    if (value) {
+      this.node.style.color = value;
+      this.node.lineMaterial.color.set(value);
+    }
+  }
+
+  get color() {
+    return this.node.style.color;
+  }
+
+  /**
+   * 设置/获取平铺数量
+   */
+  set repeat(value) {
+    this.node.style.repeat = value;
+    this.node.lineMaterial.repeat.set(value || 1, 1);
+  }
+
+  get repeat() {
+    return this.node.style.repeat;
+  }
+
+  /**
+   * 设置/获取透明度
+   */
+  set opacity(value) {
+    this.node.style.opacity = value;
+    this.node.lineMaterial.opacity = value;
+  }
+
+  get opacity() {
+    return this.node.style.opacity;
   }
 
   /**

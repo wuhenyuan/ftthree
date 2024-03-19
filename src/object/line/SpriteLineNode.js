@@ -48,26 +48,6 @@ export default class SpriteLineNode extends LineNode {
     return this._line;
   }
 
-  getColor(color) {
-    return (color && color.startsWith('#')) || color.startsWith('rgba') ? color : `#${color}`;
-  }
-
-  get lineGeometry() {
-    return this._lineGeometry;
-  }
-
-  set lineGeometry(value) {
-    this._lineGeometry = value;
-  }
-
-  get lineMaterial() {
-    return this._lineMaterial;
-  }
-
-  set lineMaterial(value) {
-    this._lineMaterial = value;
-  }
-
   getTemGeometry(path) {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(path), 3));
@@ -79,7 +59,7 @@ export default class SpriteLineNode extends LineNode {
       value;
     this.lineMaterial = new MeshLineMaterial({
       map,
-      color: this.getColor(color),
+      color,
       opacity,
       useMap: true,
       lineWidth: width,

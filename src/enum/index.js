@@ -83,7 +83,9 @@ const ProxyMappingType = {
   hemiLight: 'HemisphereLight',
   pointLight: 'PointLight',
   directionalLight: 'DirectionalLight',
-  spriteLine: 'SpriteLine'
+  spriteLine: 'SpriteLine',
+  flowCurve: 'FlowCurve',
+  soildLine: 'SoildLine'
 };
 
 /**
@@ -100,6 +102,8 @@ const NodeMappingType = {
   pointLight: 'PointLight',
   directionalLight: 'DirectionalLight',
   spriteLine: 'SpriteLine',
+  flowCurve: 'FlowCurve',
+  soildLine: 'SoildLine',
   ocean: 'OceanNode'
 };
 
