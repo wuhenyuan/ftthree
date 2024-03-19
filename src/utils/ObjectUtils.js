@@ -7,7 +7,7 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { DataUtils, Matrix3, Vector3 } from 'three';
+import { DataUtils, Matrix3, Matrix4, Vector3 } from 'three';
 import FTBox3 from '../object/FTBox3';
 
 /**
@@ -414,6 +414,17 @@ class ObjectUtils {
         obj.layers.set(layer);
       }
     });
+  }
+
+  static utilsUpdateUvTransform(map) {
+    if (map.matrixAutoUpdate === true) {
+      map.updateMatrix();
+    }
+    const me = map.matrix.elements;
+    const m4 = new Matrix4();
+    m4.set(me[0], me[3], 0, me[6], me[1], me[4], 0, me[7], me[2], me[5], 0, me[8], 0, 0, 0, 1);
+
+    return m4;
   }
 }
 

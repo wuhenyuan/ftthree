@@ -1,0 +1,152 @@
+import MultiAlphaChannelMaterial from '../../materials/MultiAlphaChannelMaterial';
+import BaseStyle from './BaseStyle';
+import { BaseUtils } from '../../utils';
+
+export default class MultiAlphaChannelStyle extends BaseStyle {
+  static type = 'MultiAlphaChannel'; // 样式类型
+
+  constructor(object) {
+    super(object);
+
+    // this.content = [];
+
+    this._color = null; // 颜色
+    this._alphaMap = null; // 透明通道1
+    this._alphaMap1 = null; // 透明通道2
+    this._intensity = null; // 整体强度
+    this._speed = null; // 运动速度
+    this._density = null; // 发光密度
+
+    // this.signRegistUpdate = false;
+    // this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
+
+    // this.applyUpate();
+    this.entering = false; 
+  }
+
+  reset(data) {
+    super.reset(data);
+    this.resetProperties(
+      ['color', 'alphaMap', 'alphaMap1', 'intensity', 'speed', 'density'],
+      data
+    );
+  }
+
+  enter() {
+    if (this.entering) return;
+    this.objects.forEach(object => {
+      object.node.traverse(el => {
+        if (el.isMesh) {
+          this.materialConvert(el);
+        }
+      });
+    });
+
+    this.entering = true; 
+  }
+
+  // 材质转换
+  async materialConvert(target) {
+    if (!target._mac) {
+      target._mac = { material: new MultiAlphaChannelMaterial() };
+    }
+    if (!target._mac) return;
+
+    target._mac.material.visible = true;
+    target.material = target._mac.material;
+  }
+
+  // 材质被切换后处理
+  exit() {
+    this.objects.forEach(object => {
+      object.node.traverse(el => {
+        if (el._mac) el._mac.material.visible = false;
+      });
+    });
+
+    this.entering = false;
+  }
+
+  /**
+   * @description 设置/获取通道1灰度贴图（透明度贴图）资源路径, 黑色：完全透明；白色：完全不透明, 取消贴图设置null
+   * @param {string|null} value - url
+   */
+  set alphaMap(value) {
+    if (value === this._alphaMap && value !== null) return;
+    this._alphaMap = value;
+    super.handleMapProperty('alphaMap', value);
+  }
+
+  get alphaMap() {
+    return this._alphaMap;
+  }
+
+  /**
+   * @description 设置/获取通道2灰度贴图（透明度贴图）资源路径, 黑色：完全透明；白色：完全不透明, 取消贴图设置null
+   * @param {string|null} value - url
+   */
+  set alphaMap1(value) {
+    if (value === this._alphaMap1 && value !== null) return;
+    this._alphaMap1 = value;
+    super.handleMapProperty('alphaMap1', value);
+  }
+
+  get alphaMap1() {
+    return this._alphaMap1;
+  }
+
+  /**
+   * @description 设置/获取整体的贴图强度
+   * @param {number} value - 贴图强度
+   */
+  set intensity(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._intensity === value) return;
+    this._intensity = value;
+
+    this.handleCommonProperty('intensity', _value);
+  }
+
+  get intensity() {
+    return this._intensity;
+  }
+
+  /**
+   * @description 设置/获取动画速度
+   * @param {number} value - 速度
+   */
+  set speed(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._speed === value) return;
+    this._speed = value;
+
+    this.handleCommonProperty('speed', _value);
+  }
+
+  get speed() {
+    return this._speed;
+  }
+
+  /**
+   * @description 设置/获取发光密度
+   * @param {number} value - 发光密度
+   */
+  set density(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._density === value) return;
+    this._density = value;
+
+    this.handleCommonProperty('density', _value);
+  }
+
+  get density() {
+    return this._density;
+  }
+
+  applyCommonProperty(material, property, value) {
+    material[property] = value;
+  }
+
+  applyUpate() {}
+  
+}

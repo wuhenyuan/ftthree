@@ -1,3 +1,5 @@
+import { Camera, Vector3 } from 'three';
+import MeshReflectorMaterial from '../../materials/MeshReflectorMaterial';
 import BaseStyle from './BaseStyle';
 import { BaseUtils, MathTool } from '../../utils';
 
@@ -7,9 +9,11 @@ export default class MirrorStyle extends BaseStyle {
   constructor(object) {
     super(object);
 
+    this.content = [];
+
     this._mixBlur = null; // 模糊强度 [0,1];
     this._mixStrength = null; // 反射强度
-    this._mixContrast = null; //反射对比度
+    this._mixContrast = null; // 反射对比度
     this._resolution = null; // 非缓冲分辨率，低=更快，高=更好的质量，更慢
     this._mirror = null; // 镜像环境，0 = 纹理颜色，1 = 拾取环境颜色
     this._metalness = null; // 金属度
@@ -25,10 +29,90 @@ export default class MirrorStyle extends BaseStyle {
     // });
 
     this.applyUpate();
+    this.entering = false;
   }
 
   reset(data) {
     super.reset(data);
+    this.resetProperties(
+      ['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror', 'metalness', 'color'],
+      data
+    );
+  }
+
+  enter() {
+    if (this.entering) return;
+    this.objects.forEach(object => {
+      object.node.traverse(el => {
+        if (el.isMesh) {
+          this.materialConvert(el);
+        }
+      });
+    });
+
+    this.entering = true;
+  }
+
+  // 材质转换
+  async materialConvert(target) {
+    if (!target._mirror) {
+      target.geometry.computeVertexNormals();
+      const normal = new Vector3()
+        .fromBufferAttribute(target.geometry.attributes.normal, 0)
+        .normalize();
+      const material = new MeshReflectorMaterial(
+        this.object.app.renderer,
+        this.object.app.activeCamera,
+        this.object.app.scene,
+        target,
+        {
+          mixBlur: 0.5, // 混合模糊 [0,1]
+          mixStrength: 2, // 反射强度
+          mixContrast: 1.2, // 反射对比
+          resolution: 512, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
+          blur: [400, 100], // 模糊地面反射(宽度，高度)，0跳过模糊
+          minDepthThreshold: 0.7, // 深度纹理插值的下边缘(默认= 0)
+          maxDepthThreshold: 1.0, // 深度纹理插值的上边缘(默认= 0)
+          depthScale: 1, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
+          planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
+          bufferSamples: 1,
+          depthToBlurRatioBias: 1
+        }
+        // this.editor?.viewer?.composer?.bloomComposer
+      );
+
+      material.parent = target;
+
+      const { defines } = material;
+      material.setValues(target.material);
+      material.defines = defines;
+      material.metalness = 0.6;
+      material.roughness = 1.0;
+
+      if (material.kawaseBlurPass && !material.kawaseBlurPass.camera.isCamera) {
+        material.kawaseBlurPass.camera = new Camera();
+      }
+
+      const mirror = { material };
+      target._mirror = mirror;
+
+      this.content.push(mirror);
+    }
+    if (!target._mirror) return;
+
+    target._mirror.material.visible = true;
+    target.material = target._mirror.material;
+  }
+
+  // 材质被切换后处理
+  exit() {
+    this.objects.forEach(object => {
+      object.node.traverse(el => {
+        if (el._mirror) el._mirror.material.visible = false;
+      });
+    });
+
+    this.entering = false;
   }
 
   /**
@@ -164,10 +248,6 @@ export default class MirrorStyle extends BaseStyle {
     return this._resolution;
   }
 
-  get mirror() {
-    return this.object?.mirror;
-  }
-
   applyColor(material, color) {
     if (!material) return;
     if (!color) return;
@@ -181,9 +261,9 @@ export default class MirrorStyle extends BaseStyle {
       // 注册动画
       this.signRegistUpdate = true;
       this.object.app.animationManager.regist(this.animationKey, () => {
-        if (this.mirror) {
-          this.mirror.material.update();
-        }
+        this.content.forEach(el => {
+          if (el.material.visible) el.material.update();
+        });
       });
     }
   }

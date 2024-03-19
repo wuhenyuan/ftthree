@@ -278,7 +278,9 @@ class BaseProxy {
 
   get style() {
     if (this.hasStyle) {
-      return this._getStyle();
+      const curStyle = this._getStyle();
+      curStyle.enter();
+      return curStyle;
     }
     return null;
   }
@@ -414,6 +416,26 @@ class BaseProxy {
       target: data.center.toArray(),
       time
     });
+  }
+
+  /**
+   * 递归数据
+   *
+   * @param root
+   * @param execute
+   */
+  recursionData(root, execute) {
+    let stack = [root];
+    let obj;
+
+    while (stack.length) {
+      obj = stack.pop();
+      if (execute) execute(obj);
+
+      if (obj.children) {
+        stack = stack.concat(obj.children);
+      }
+    }
   }
 
   clone() {

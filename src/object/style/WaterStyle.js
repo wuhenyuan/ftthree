@@ -1,5 +1,10 @@
+import { PlaneGeometry, Vector3 } from 'three';
+import { Water } from 'three/examples/jsm/objects/Water';
 import BaseStyle from './BaseStyle';
-import { BaseUtils } from '../../utils';
+import { BaseUtils, ObjectUtils } from '../../utils';
+import { WrapMapping, Layers } from '../../enum';
+// eslint-disable-next-line import/no-unresolved
+import baseMap from '../../assets/texture/waterNormals.jpg';
 
 export default class WaterStyle extends BaseStyle {
   static type = 'Water'; // 样式类型
@@ -7,28 +12,190 @@ export default class WaterStyle extends BaseStyle {
   constructor(object) {
     super(object);
 
+    this.content = [];
+
     this._waterColor = null; // 水颜色
-    this._sunColor = null;  // 太阳颜色
-    this._alpha = null;  // 水面透明度
-    this._distortionScale = null;  // 波浪强度
-    this._size = null;  // 波浪密度
-    this._direction = 1;  // 流向 1正向 -1反向
+    this._sunColor = null; // 太阳颜色
+    this._alpha = null; // 水面透明度
+    this._distortionScale = null; // 波浪强度
+    this._size = null; // 波浪密度
+    this._direction = 1; // 流向 1正向 -1反向
     this._flowSpeed = 60;
 
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
 
-    this.traverse(el => {
-      this.changeMaterial(el, material => {
-        material._getOriginal();
+    this.applyUpdate();
+    this.entering = false;
+  }
+
+  // 材质转换
+  async materialConvert(
+    target,
+    params = {
+      texture: 512, // 反射分辨率
+      alpha: 0.9, // 透明度
+      sunColor: 0xfffbf5, // 太阳光颜色
+      waterColor: 0x2294ff, // 水面颜色
+      distortionScale: 20, // 波浪深度
+      size: 1, // 波浪密度
+      sunDirection: [0.8, 0.8, 0.8]
+    }
+  ) {
+    if (!target._water) {
+      const {
+        texture, // 反射分辨率
+        alpha, // 透明度
+        sunColor, // 太阳光颜色
+        waterColor, // 水面颜色
+        distortionScale, // 波浪深度
+        size, // 波浪密度
+        // direction,
+        sunDirection
+      } = params;
+      const t = await this.object.app.loader.load(baseMap);
+      t.wrapS = WrapMapping.repeat;
+      t.wrapT = WrapMapping.repeat;
+      const geometry = new PlaneGeometry(0.001, 0.001);
+      const sundirection = new Vector3(...sunDirection);
+      const water = new Water(geometry, {
+        textureWidth: texture || 1024,
+        textureHeight: texture || 1024,
+        waterNormals: t,
+        sunDirection: sundirection || new Vector3(0.8, 0.8, 0.8),
+        sunColor: sunColor || 0xfffbf5,
+        waterColor: waterColor || 0x0051b6,
+        distortionScale: distortionScale || 2,
+        // side: DoubleSide,
+        fog: true
+      });
+
+      water.shouldRender = () => {
+        if (this.object.app.scene.overrideMaterial) return false;
+        return true;
+      };
+
+      water.rotation.x = -Math.PI / 2;
+      water.name = 'water';
+
+      const { material } = water;
+      material.uniforms.alpha.value = alpha || 0.9;
+      material.transparent = material.uniforms.alpha.value < 1.0;
+      material.uniforms.size.value = size || 0.1;
+      // clipping
+      material.clipping = true;
+      material.onBeforeCompile = shader => {
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <logdepthbuf_pars_vertex>',
+          `
+            #include <logdepthbuf_pars_vertex>
+            #include <clipping_planes_pars_vertex>
+          `
+        );
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <logdepthbuf_vertex>',
+          `
+            #include <logdepthbuf_vertex>
+            #include <clipping_planes_vertex>
+          `
+        );
+
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <logdepthbuf_pars_fragment>',
+          `
+            #include <logdepthbuf_pars_fragment>
+            #include <clipping_planes_pars_fragment>
+          `
+        );
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <logdepthbuf_fragment>',
+          `
+            #include <clipping_planes_fragment>
+            #include <logdepthbuf_fragment>
+          `
+        );
+      };
+      water.geometry.computeBoundingSphere();
+      water.geometry.boundingSphere.radius = Infinity;
+      this.setAttribute2Empty(water.geometry);
+
+      water._target = target; // ==> synchroVisible
+      this.synchroVisible(water);
+
+      water.position.copy(target.position);
+
+      this.content.push(water);
+
+      // target.material._water = this.water.material;
+      target._water = water;
+    }
+    if (!target._water) return;
+
+    target.material = target._water.material;
+
+    if (target._water.parent !== target.parent) target.parent.add(target._water);
+  }
+
+  enter() {
+    if (this.entering) return;
+    this.objects.forEach(object => {
+      object.node.traverse(el => {
+        if (el.isMesh && !el.isWater) {
+          this.materialConvert(el);
+          // this.changeMaterial(el, material => {
+          //   material._getOriginal();
+          // });
+        }
       });
     });
+    this.entering = true;
+  }
 
-    this.applyUpdate();
+  // 材质被切换后处理
+  exit() {
+    this.content.forEach(el => {
+      el.removeFromParent();
+    });
+    this.entering = false;
+  }
+
+  // 避免Framebuffer和活动纹理之间形成反馈循环。
+  synchroVisible(object) {
+    const scope = this;
+    Object.defineProperty(object, 'visible', {
+      get() {
+        return this._visible;
+      },
+      set(value) {
+        this._visible = value;
+        if (this._target && scope.object.app.activeCamera.layers.test(this.layers)) {
+          // this._target.visible = value;
+          // 使用layers避免与visible冲突
+          if (value) {
+            ObjectUtils.utilsLayerSwitching(this._target);
+          } else {
+            ObjectUtils.utilsLayerSwitching(this._target, Layers.hidden);
+          }
+        }
+      }
+    });
+  }
+
+  setAttribute2Empty(geometry) {
+    Object.keys(geometry.attributes).forEach(attr => {
+      geometry.attributes[attr].onUploadCallback = function () {
+        this.array = [];
+      };
+    });
+    geometry.idEmptyGeometry = true;
   }
 
   reset(data) {
     super.reset(data);
+    this.resetProperties(
+      ['waterColor', 'sunColor', 'alpha', 'distortionScale', 'size', 'direction', 'flowSpeed'],
+      data
+    );
   }
 
   /**
@@ -184,9 +351,10 @@ export default class WaterStyle extends BaseStyle {
       // 注册动画
       this.signRegistUpdate = true;
       this.object.app.animationManager.regist(this.animationKey, () => {
-        if(this.water) {  
-          this.water.material.uniforms.time.value += this.flowSpeed * this.direction * 0.0005;
-        }
+        this.content.forEach(el => {
+          if (el.parent)
+            el.material.uniforms.time.value += this.flowSpeed * this.direction * 0.0005;
+        });
       });
     }
     // if (this.signRegistUpdate) {

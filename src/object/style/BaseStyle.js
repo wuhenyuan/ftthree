@@ -24,16 +24,18 @@ export default class BaseStyle {
   }
 
   reset(data) {
-    this.resetProperty('map', data);
-    this.resetProperty('color', data);
-    this.resetProperty('mapIntensity', data);
-    this.resetProperty('opacity', data);
-    this.resetProperty('wireframe', data);
+    this.resetProperties(['map', 'color', 'mapIntensity', 'opacity', 'wireframe'], data);
   }
 
   resetProperty(property, data) {
     if (data[property] !== undefined && data[property] !== this[property])
       this[property] = data[property];
+  }
+
+  resetProperties(properties, data) {
+    properties.forEach(property => {
+      this.resetProperty(property, data);
+    });
   }
 
   saveDefaultMessage() {}
@@ -88,7 +90,11 @@ export default class BaseStyle {
     if (!_color) return;
     if (material.color && material.color.isColor) {
       material.color.copy(_color).multiplyScalar(_mapIntensity);
-    } else if (material.uniforms && material.uniforms.color && material.uniforms.color.value.isColor) {
+    } else if (
+      material.uniforms &&
+      material.uniforms.color &&
+      material.uniforms.color.value.isColor
+    ) {
       material.uniforms.color.value.copy(_color).multiplyScalar(_mapIntensity);
     }
   }
@@ -280,6 +286,11 @@ export default class BaseStyle {
       }
 
       material.needsUpdate = true;
+    } else if (material.isMultiAlphaChannelMaterial) {
+      _texture.wrapS = WrapMapping.repeat;
+      _texture.wrapT = WrapMapping.repeat;
+      material[property] = _texture;
+      material.needsUpdate = true;
     }
     if (material.uniforms && material.uniforms[property]) {
       material.uniforms[property].value = _texture;
@@ -339,15 +350,19 @@ export default class BaseStyle {
   applyMapTransformUv() {}
 
   traverse(apply) {
-    // this.objects.forEach(obj => {
-    //   if (obj?.node) {
-    //     obj.node.traverse(apply);
-    //   }
-    // });
-    this.node.traverse(apply);
+    this.objects.forEach(obj => {
+      if (obj?.node) {
+        obj.node.traverse(apply);
+      }
+    });
+    // this.node.traverse(apply);
   }
 
   changeMaterial(el, apply) {
     ObjectUtils.utilsTraverseMaterial(el.material, apply);
   }
+
+  exit() {}
+
+  enter() {}
 }

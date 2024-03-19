@@ -16,7 +16,7 @@ const maps = [
  * 标准样式
  */
 export default class StandardStyle extends BaseStyle {
-  static type = 'Standard';  // 样式类型
+  static type = 'Standard'; // 样式类型
 
   constructor(object) {
     super(object);
@@ -66,6 +66,8 @@ export default class StandardStyle extends BaseStyle {
         }
       });
     });
+
+    this.entering = false; // 切换的样式进出标识
   }
 
   saveDefaultMessage(material) {
@@ -79,38 +81,67 @@ export default class StandardStyle extends BaseStyle {
 
   reset(data) {
     super.reset(data);
-    this.resetProperty('metalnessMap', data);
-    this.resetProperty('roughnessMap', data);
-    this.resetProperty('envMap', data);
-    this.resetProperty('bumpMap', data);
-    this.resetProperty('normalMap', data);
-    this.resetProperty('emissiveMap', data);
-    this.resetProperty('aoMap', data);
-    this.resetProperty('alphaMap', data);
+    this.resetProperties(
+      [
+        'metalnessMap',
+        'roughnessMap',
+        'envMap',
+        'bumpMap',
+        'normalMap',
+        'emissiveMap',
+        'aoMap',
+        'alphaMap',
+        'envMapIntensity',
+        'bumpScale',
+        'normalXScale',
+        'normalYScale',
+        'emissive',
+        'emissiveIntensity',
+        'side',
+        'fog',
+        'polygonOffsetUnits',
+        'polygonOffsetFactor',
+        'depthTest',
+        'depthWrite',
+        'mapWrapX',
+        'mapWrapY',
+        'mapRepeatX',
+        'mapRepeatY',
+        'mapOffsetX',
+        'mapOffsetY',
+        'mapRotation',
+        'mapFlipY',
+        'xMapAnimationFactor',
+        'yMapAnimationFactor',
+        'alphaTest'
+      ],
+      data
+    );
+  }
 
-    this.resetProperty('envMapIntensity', data);
-    this.resetProperty('bumpScale', data);
-    this.resetProperty('normalXScale', data);
-    this.resetProperty('normalYScale', data);
-    this.resetProperty('emissive', data);
-    this.resetProperty('emissiveIntensity', data);
-    this.resetProperty('side', data);
-    this.resetProperty('fog', data);
-    this.resetProperty('polygonOffsetUnits', data);
-    this.resetProperty('polygonOffsetFactor', data);
-    this.resetProperty('depthTest', data);
-    this.resetProperty('depthWrite', data);
-    this.resetProperty('mapWrapX', data);
-    this.resetProperty('mapWrapY', data);
-    this.resetProperty('mapRepeatX', data);
-    this.resetProperty('mapRepeatY', data);
-    this.resetProperty('mapOffsetX', data);
-    this.resetProperty('mapOffsetY', data);
-    this.resetProperty('mapRotation', data);
-    this.resetProperty('mapFlipY', data);
-    this.resetProperty('xMapAnimationFactor', data);
-    this.resetProperty('yMapAnimationFactor', data);
-    this.resetProperty('alphaTest', data);
+  enter() {
+    if (this.entering) return;
+    this.objects.forEach(object => {
+      object.node.traverse(el => {
+        if (el.isMesh) {
+          if (el._default) {
+            el.material = el._default;
+            el.material.visible = true;
+          }
+        }
+      });
+    });
+    this.entering = true;
+  }
+
+  // 材质被切换后处理
+  exit() {
+    this.objects.forEach(object => {
+      object.node.traverse(el => {
+        if (el._default) el._default.visible = false;
+      });
+    });
+    this.entering = false;
   }
 
   /**

@@ -20,7 +20,8 @@ export default class ObjectManager {
     this.proxyTypes = new Map(); // 代理映射
     this.nodeTypes = new Map(); // 节点映射
     this.styleTypes = new Map(); // 样式映射
-    this.styleCache = new WeakMap(); // 样式缓存，兼容相同材质使用同一份style
+    // this.styleCache = new WeakMap(); // 样式缓存，兼容相同材质使用同一份style
+    this.styleCache = {};
     this.styleCount = 0;
     registerProxy(this); // 代理注册
     registerNode(this); // 节点注册
@@ -124,8 +125,12 @@ export default class ObjectManager {
 
   // 创建样式
   createStyle(object) {
-    if (object.node?.isMesh && this.styleCache.has(object.node.material)) {
-      const style = this.styleCache.get(object.node.material);
+    let key = object._styleType + object.uuid;
+    if (object.node?.isMesh) {
+      key = object._styleType + object.node.material.id;
+    }
+    if (this.styleCache[key]) {
+      const style = this.styleCache[key];
       style.add(object); // 共享材质
       return style;
     }
@@ -133,8 +138,8 @@ export default class ObjectManager {
     if (NodeClass) {
       this.styleCount++;
       const style = new NodeClass(object);
-      if (object.node?.isMesh) {
-        this.styleCache.set(object.node.material, style);
+      if (key) {
+        this.styleCache[key] = style;
       }
       return style;
     }
@@ -259,6 +264,7 @@ export default class ObjectManager {
     this.proxyTypes.clear();
     this.nodeTypes.clear();
     this.styleTypes.clear();
-    this.styleCache = new WeakMap();
+    delete this.styleCache;
+    // this.styleCache = new WeakMap();
   }
 }

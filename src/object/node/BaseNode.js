@@ -1,4 +1,4 @@
-import { Object3D, Material } from 'three';
+import { Object3D, Material, Mesh } from 'three';
 import NodeMixin from './NodeMixin';
 import { BaseUtils } from '../../utils';
 
@@ -55,6 +55,13 @@ Material.prototype._saveMapTransformUvData = function (property, value) {
   const _original = this._getOriginal();
   if (!_original.uvs) _original.uvs = {};
   _original.uvs[property] = value;
+};
+
+/**
+ * mesh 存储默认材质
+ */
+Mesh.prototype._getDefaultMaterial = function () {
+  if (!this._default) this._default = this.material;
 };
 
 /**
