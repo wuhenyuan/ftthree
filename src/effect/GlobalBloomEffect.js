@@ -7,7 +7,7 @@ class GlobalBloomEffect extends BloomEffect {
     this.threshold = opts.threshold;
     this.radius = opts.radius;
     this.name = 'globalBloom';
-    this.inverted = true;
+    this.inverted = false;
     this.enabled = false;
     this.ignoreBackground = true; // 忽略背景的泛光
     this.luminancePass.enabled = true;
