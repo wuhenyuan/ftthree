@@ -193,6 +193,10 @@ export default class ObjectManager {
     }
     await proxy.deserialize(params);
 
+    if (params.complete) {
+      params.complete(proxy);
+    }
+
     this.addObject(proxy);
 
     return proxy;

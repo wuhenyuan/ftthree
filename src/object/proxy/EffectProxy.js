@@ -21,7 +21,7 @@ const StyleTypes = [
 export default class EffectProxy extends BaseProxy {
   constructor(app, params) {
     super(app, params);
-    this._glow = false;
+    this._glow = null;
   }
 
   /**
@@ -32,7 +32,16 @@ export default class EffectProxy extends BaseProxy {
     const _value = BaseUtils.parseBoolean(value);
     if (_value === this._glow || !this.node) return;
     this._glow = value;
-    this.node._setGlow(value);
+    if (_value) {
+      this.node.traverse(el => {
+        this.app.EffectManager.bloomEffect.selection.add(el);
+      });
+    }
+    else  {
+      this.node.traverse(el => {
+        this.app.EffectManager.bloomEffect.selection.delete(el);
+      });
+    }
   }
 
   get glow() {

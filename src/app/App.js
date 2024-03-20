@@ -18,7 +18,8 @@ import {
   RepeatWrapping,
   Group,
   Object3D,
-  Sprite
+  Sprite,
+  REVISION
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 // eslint-disable-next-line import/no-unresolved
@@ -55,6 +56,7 @@ class App {
    */
 
   constructor(dom, params) {
+    console.log('REVISION', REVISION);
     // this.private = new WeakMap(); // 私有化获取
     this.sceneOpts = params;
     const { environment } = this.sceneOpts;
@@ -94,6 +96,7 @@ class App {
 
     this.initLights(environment.lights);
     this.initLoader();
+    this.initEvents();
     this.initObject(params.models);
     this.inputManager = new InputManager(this);
     this.raycasterManager = new RaycasterManager(this);
@@ -186,6 +189,7 @@ class App {
       this.resize();
     });
 
+    this._destroy = false;
     window.app = this;
   }
 
@@ -206,6 +210,10 @@ class App {
   initEvents() {
     const eventsManger = new EventManager(this);
     this.eventsManger = eventsManger;
+  }
+
+  get events() {
+    return this.eventsManger;
   }
 
   initPicker() {}
@@ -330,8 +338,23 @@ class App {
   }
 
   initObject(opts) {
-    if (!opts) return;
+    if (!opts || !opts.length) {
+      this.events.emitSceneLoadingEvent(1, true);
+      return;
+    };
+    this.count = opts.filter((el) => el.type !=='icon').length;
+    this.currentCount = 0;
+
+    const complete = (obj) => {
+      console.log(obj.node.isReady());
+      this.currentCount++;
+      if (this.currentCount === this.count) {
+        this.events.emitSceneLoadingEvent(1, true);
+      }
+    }
+    
     opts.forEach(el => {
+      if (!el.complete) el.complete = complete;
       this.create(el);
     });
   }
@@ -488,6 +511,7 @@ class App {
       this.renderer = null;
       cancelAnimationFrame(this.animationId);
       Cache.clear();
+      this._destroy = true;
     } catch (e) {
       // console.log(e);
     }
@@ -629,6 +653,41 @@ class App {
    */
   createTween(from, to, duration, delayTime = 0) {
     return createTween(from, to, duration, delayTime);
+  }
+
+  /**
+   * 绑定事件
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function} callback - 事件触发的回调事件
+   * @param {string} tag - 事件标签，可用于移除事件绑定
+   * @returns
+   */
+  on(eventType, callback, tag) {
+    this.events.addEventListener(eventType, callback, this, false, tag);
+  }
+
+  /**
+   * 绑定一次性事件（只触发一次）
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function} callback - 事件触发的回调事件
+   * @param {string} tag - 事件标签，可用于移除事件绑定
+   * @returns
+   */
+  one(eventType, callback, tag) {
+    this.events.addEventListener(eventType, callback, this, true, tag);
+  }
+
+  /**
+   * 移除事件绑定
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function|string} callback - 事件触发的回调事件或者事件标签
+   * @returns
+   */
+  off(eventType, callback) {
+    this.events.removeEventListener(eventType, callback, this);
   }
 }
 

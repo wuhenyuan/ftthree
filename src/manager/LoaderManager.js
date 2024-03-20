@@ -12,7 +12,7 @@ class LoaderManager {
     this.mainManager = new LoadingManager();
     this.glbLoader = new GlbLayer(app.renderer, this.mainManager);
     this.fbxLoader = new FbxLayer(this.mainManager);
-    this.FileLoader = new FileLoader(this.mainManager);
+    this.fileLoader = new FileLoader();
     this.textureLoader = new TextureLoader();
     this._cache = new Map();
     // this.rgbeLoader = new RGBELoader();
