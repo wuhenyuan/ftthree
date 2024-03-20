@@ -11,6 +11,7 @@ class UnRealBloomEffect extends SelectiveBloomEffect {
     this.ignoreBackground = true; // 忽略背景的泛光
     this.inverted = true;
     this.enabled = false;
+    this.luminancePass.enabled = true;
   }
 
   set enabled(value) {

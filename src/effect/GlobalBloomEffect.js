@@ -10,6 +10,7 @@ class GlobalBloomEffect extends BloomEffect {
     this.inverted = true;
     this.enabled = false;
     this.ignoreBackground = true; // 忽略背景的泛光
+    this.luminancePass.enabled = true;
   }
 
   set enabled(value) {

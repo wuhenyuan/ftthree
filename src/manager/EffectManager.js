@@ -154,25 +154,23 @@ class EffectManager {
     if (opts.enable) this._effectList.push(effect);
   }
 
-    /**
-     * @description 泛光开启
-     * @param {boolean} unrealBloomEnabled - 是否开启
-     */
-    set enableGlobalBloom(enable) {
-        this.globalBloomEnabled = enable;
-        this.globalBloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
-        if (!enable) {
-          this.removeEffect('globalBloom');
-        } else {
-          this.addEffect(this.globalBloomEffect, 'globalBloom');
-        }
-      }
-    
-      get enableGlobalBloom() {
-        return this.globalBloomEnabled || false;
-      }
+  /**
+   * @description 泛光开启
+   * @param {boolean} unrealBloomEnabled - 是否开启
+   */
+  set enableGlobalBloom(enable) {
+    this.globalBloomEnabled = enable;
+    this.globalBloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
+    if (!enable) {
+      this.removeEffect('globalBloom');
+    } else {
+      this.addEffect(this.globalBloomEffect, 'globalBloom');
+    }
+  }
 
-
+  get enableGlobalBloom() {
+    return this.globalBloomEnabled || false;
+  }
 }
 
 export default EffectManager;
