@@ -11,6 +11,8 @@ class GlobalBloomEffect extends BloomEffect {
     this.enabled = false;
     this.ignoreBackground = true; // 忽略背景的泛光
     this.luminancePass.enabled = true;
+    this.mipmapBlurPass.levels = 0.2;
+    // this.blendMode.opacity.value = 0.4;
   }
 
   set enabled(value) {

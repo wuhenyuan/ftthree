@@ -45,7 +45,6 @@ import {
 import { ToneMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
-// import { darkenNonBloomed, restoreMaterial, createLayer } from '../effect/unrealBloom';
 import createTween from '../animation/TweenTool';
 
 class App {
@@ -117,8 +116,6 @@ class App {
     };
 
     this.EffectManager = new EffectManager(this.sceneObjs);
-    // this.materials = {};
-    // this.bloomLayer = createLayer(1);
     this.initEffect(environment.postprocessing);
 
     /**
@@ -153,7 +150,8 @@ class App {
       if (!this.EffectManager.enable) {
         this.renderer.render(this.scene, this.camera.object);
       } else {
-        // if (this.EffectManager.bloomEffect && this.EffectManager.bloomEffect.enabled)
+        if (this.EffectManager.bloomEffect && this.EffectManager.bloomEffect.enabled)
+          this.EffectManager.bloomEffect.selection.layer.set(1);
         // this.readyToBloom();
         this.EffectManager.composer.render();
       }

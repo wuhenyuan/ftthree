@@ -1,4 +1,4 @@
-## 0.3.5 (2024-03-19)
+## 0.3.5 (2024-03-20)
 
 ### ✨ Features | 新功能
 
@@ -134,6 +134,7 @@
 - **components:** 新增反射类案例 ([5d3b417](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d3b417))
 - **components:** 新增飞线属性 repeat 初始化 ([11babf6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/11babf6))
 - **components:** 新增高度效果、回退 meshline 修改内容、修复镜面材质程序编码问题 ([86111c1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/86111c1))
+- **components:** 新增过滤泛光 ([1f014d2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1f014d2))
 - **components:** 新增海洋材质 ([ff7bea5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ff7bea5))
 - **components:** 新增河流材质 ([713d4f7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/713d4f7))
 - **components:** 新增后处理 ([091f45f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/091f45f))

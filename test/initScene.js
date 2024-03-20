@@ -101,15 +101,15 @@ const config = {
         enable: true, // Configuration about bloom post effect
         bloom: {
           // If enable bloom
-          enable: true, // Intensity of bloom
-          strength: 2,
-          radius: 0.4,
-          threshold: 0.2
+          enable: false, // Intensity of bloom
+          strength: 1,
+          radius: 0.04,
+          threshold: 0.1
         }, // Configuration about screen space ambient occulusion
         globalBloom: {
           enable: true,
           strength: 0.332,
-          radius: 0.7,
+          radius: 0.3,
           threshold: 0.7
         },
         ssr: {

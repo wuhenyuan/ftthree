@@ -103,9 +103,9 @@ class EffectManager {
    */
   addBloomEffect(opts) {
     const effect = new UnRealBloomEffect(this._scene, this._camera, {
-      // blendFunction: BlendFunction.ADD,
+        blendFunction: BlendFunction.ADD,
       luminanceThreshold: opts.threshold || 0.3,
-      luminanceSmoothing: opts.smoothing || 0.2,
+      luminanceSmoothing: opts.smoothing || 0.025,
       mipmapBlur: true,
       intensity: opts.strength || 1
     });
@@ -141,9 +141,9 @@ class EffectManager {
     const effect = new GlobalBloomEffect({
       blendFunction: BlendFunction.ADD,
       luminanceThreshold: opts.threshold,
-      luminanceSmoothing: 0.01,
+      luminanceSmoothing: 0.025,
       resolutionScale: 0.5,
-      intensity: opts.strength || 10,
+      intensity: opts.strength || 1,
       mipmapBlur: true
     });
     effect.strength = opts.strength;
@@ -160,7 +160,7 @@ class EffectManager {
    */
   set enableGlobalBloom(enable) {
     this.globalBloomEnabled = enable;
-    this.globalBloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
+    this.globalBloomEffect.blendMode.opacity.value = enable ? 0.4 : 0; // 非常重要！！
     if (!enable) {
       this.removeEffect('globalBloom');
     } else {
