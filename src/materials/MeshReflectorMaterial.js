@@ -151,14 +151,14 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     const parameters = {
       minFilter: LinearFilter,
       magFilter: LinearFilter,
-      encoding: this.gl.outputEncoding
+      colorSpace: this.gl.outputColorSpace
     };
 
     const fbo1 = new WebGLRenderTarget(resolution, resolution, parameters);
     fbo1.depthBuffer = true;
     fbo1.depthTexture = new DepthTexture(resolution, resolution);
     fbo1.depthTexture.format = DepthFormat;
-    fbo1.depthTexture.type = UnsignedShortType;
+    // fbo1.depthTexture.type = UnsignedShortType;
 
     const fbo2 = new WebGLRenderTarget(resolution, resolution, parameters);
 

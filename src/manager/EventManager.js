@@ -28,7 +28,9 @@ export default class EventManager extends EventEmitter {
     if (progress === 1 && this.app.currentCount !== this.app.count && !force) return;
     this.sceneLoadingProgress = Math.min(Math.max(progress, this.sceneLoadingProgress), 1.0);
 
-    this.emit(_sceneLoadingEvent.type, null, this.sceneLoadingProgress);
+    this.emit(_sceneLoadingEvent.type, null, {
+      progress: this.sceneLoadingProgress
+    });
 
     console.log(`正在加载进度: ${parseInt(this.sceneLoadingProgress * 100, 10)}%`);
   }
@@ -39,33 +41,27 @@ export default class EventManager extends EventEmitter {
    * @param {Array} results - 射线结果
    */
   emitClickEvent(results) {
-    this.emit(_clickSelectedEvent.type, null, results);
-
     if (results && results.length) {
-      // let all = [];
-      // results.forEach(el => {
-      //   if (el.object) {
-      //     const objs = ObjectUtils.utilsFindParents(el.object, (obj) => {
-      //       return this.hasEvent(_clickEvent.type, obj);
-      //     });
-      //     all = all.concat(objs);
-      //   }
-      // });
-      const el = results[0];
-      if (el.object) {
-        const objs = ObjectUtils.utilsFindParents(el.object, (obj) => {
-          return this.hasEvent(_clickEvent.type, obj);
-        });
-        el.type = _clickEvent.type;
-        objs.forEach(obj => {
-          this.emit(_clickEvent.type, obj, {
-            ...el,
-            eventTarget: obj
+      const [result] = results;
+      this.emit(_clickSelectedEvent.type, null, result);
+
+      if (result) {
+        if (result.object) {
+          const objs = ObjectUtils.utilsFindParents(result.object, (obj) => {
+            return this.hasEvent(_clickEvent.type, obj);
           });
-        });
-        
+          if (objs.length) {
+            objs.forEach(obj => {
+              this.emit(_clickEvent.type, obj, {
+                ...result,
+                eventTarget: obj
+              });
+            });
+          }
+        }
       }
     }
+    
   }
 
   /**
@@ -142,6 +138,11 @@ export default class EventManager extends EventEmitter {
   }
 
   emit(event, context, ...args) {
+    console.log(args);
+    if (args.length) {
+      const [ arg0 ] = args;
+      arg0.type = event;
+    }
     super.emit(this.getEventName(event, context), ...args);
   }
 

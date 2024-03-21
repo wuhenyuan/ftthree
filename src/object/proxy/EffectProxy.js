@@ -51,6 +51,8 @@ export default class EffectProxy extends BaseProxy {
   async deserialize(data) {
     if (data.styleType) {
       this._styleType = data.styleType;
+      // eslint-disable-next-line no-param-reassign
+      if (this._styleType !== 'Standard' && !data.style) data.style = {};  // 初始化切换了样式又不带样式数据主动生成样式
     }
     super.deserialize(data);
     if (this.node) {

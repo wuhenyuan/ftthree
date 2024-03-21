@@ -66,17 +66,17 @@ export default class MirrorStyle extends BaseStyle {
         this.object.app.scene,
         target,
         {
-          mixBlur: 0.5, // 混合模糊 [0,1]
-          mixStrength: 2, // 反射强度
-          mixContrast: 1.2, // 反射对比
+          mixBlur: 0.8, // 混合模糊 [0,1]
+          mixStrength: 1.5, // 反射强度
+          mixContrast: 1, // 反射对比
           resolution: 512, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
           blur: [400, 100], // 模糊地面反射(宽度，高度)，0跳过模糊
-          minDepthThreshold: 0.7, // 深度纹理插值的下边缘(默认= 0)
+          minDepthThreshold: 0.9, // 深度纹理插值的下边缘(默认= 0)
           maxDepthThreshold: 1.0, // 深度纹理插值的上边缘(默认= 0)
-          depthScale: 1, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
+          depthScale: 0, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
           planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
-          bufferSamples: 1,
-          depthToBlurRatioBias: 1
+          bufferSamples: 0,
+          depthToBlurRatioBias: 0.25
         }
         // this.editor?.viewer?.composer?.bloomComposer
       );

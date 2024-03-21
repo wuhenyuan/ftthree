@@ -446,19 +446,15 @@ class BaseProxy {
    * @param {Function} callback-回调函数
    * @param callback
    */
-  traverse( callback ) {
+  traverse(callback) {
+    callback(this);
 
-		callback( this );
+    const { children } = this;
 
-		const { children } = this;
-
-		for ( let i = 0, l = children.length; i < l; i ++ ) {
-
-			children[ i ].traverse( callback );
-
-		}
-
-	}
+    for (let i = 0, l = children.length; i < l; i++) {
+      children[i].traverse(callback);
+    }
+  }
 
   clone() {
     return new this.constructor(this.app, {}).copy(this);
@@ -506,7 +502,6 @@ class BaseProxy {
   off(eventType, callback) {
     this.events.removeEventListener(eventType, callback, this);
   }
-
 }
 
 export default BaseProxy;

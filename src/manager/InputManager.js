@@ -137,7 +137,7 @@ export default class InputManager {
     this.updatePointer(event);
 
     const results = this.app.raycaster.intersectObjects(this.app.scene, event);
-    console.log(results);
+    // console.log(results);
     this.app.events.emitClickEvent(results, event);
   }
 

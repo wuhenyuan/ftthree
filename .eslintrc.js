@@ -75,7 +75,8 @@ module.exports = {
           'material',
           'texture',
           'shader',
-          'geometry'
+          'geometry',
+          'data'
         ]
       }
     ],
