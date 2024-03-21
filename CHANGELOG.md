@@ -1,4 +1,4 @@
-## 0.3.5 (2024-03-20)
+## 0.3.5 (2024-03-21)
 
 ### ✨ Features | 新功能
 
@@ -204,6 +204,7 @@
 - **components:** 新增 fxaa 的抗锯齿 ([5c4df56](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c4df56))
 - **components:** 新增 hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08d29bd))
 - **components:** 新增 Lut 滤镜 ([8910ca9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8910ca9))
+- **components:** 新增 msaa,fxaa,smaa,但是后两者未起效 ([df6bf6f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/df6bf6f))
 - **components:**  新增 OD 先  线 边界线 ([2eac598](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2eac598))
 - **components:** 新增 rippleWall baseWall ([45441e2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/45441e2))
 - **components:** 新增 smaa 抗锯齿 ([3a6e2c6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a6e2c6))
@@ -300,6 +301,7 @@
 - **components:** 调整 entity 的 postion、scale 等参数结构以及绑定事件 ([d2884e6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d2884e6))
 - **components:** 调整 ocean 类参数 ([9124e12](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9124e12))
 - **components:** 动态天空切换 bug ([4a45469](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4a45469))
+- **components:** 多通道透贴新增贴图密度参数设置 ([3c68d44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c68d44))
 - **components:** 翻 y 轴后对光墙的修改 ([92ab6ec](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92ab6ec))
 - **components:** 泛光设置不显示 bug 修复 ([6f41022](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6f41022))
 - **components:** 赋予新建 mesh 唯一 uuid ([50b27f8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/50b27f8))

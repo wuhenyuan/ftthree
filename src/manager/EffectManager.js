@@ -81,7 +81,7 @@ class EffectManager {
     const index = this._effectList.findIndex(item => item.name === name);
     if (index > -1) {
       this._effectList.splice(index, 1);
-      this.effectPass.setEffects(this._effectList);
+      this.effectPass.effects.splice(index, 1);
     }
   }
 
@@ -93,7 +93,7 @@ class EffectManager {
   getEffect(name) {
     const target = this._effectList.find(item => item.name === name);
     if (target) {
-      return target.effect;
+      return target;
     }
     return null;
   }
@@ -121,7 +121,7 @@ class EffectManager {
       blendFunction: BlendFunction.SCREEN,
       luminanceThreshold: opts.threshold || 0.4,
       luminanceSmoothing: opts.smoothing || 0.1,
-      mipmapBlur: true,
+      mipmapBlur: false,
       intensity: opts.strength || 1
     });
 
@@ -164,7 +164,7 @@ class EffectManager {
       luminanceSmoothing: opts.smoothing || 0.1,
       resolutionScale: 1,
       intensity: opts.strength || 1,
-      mipmapBlur: true
+      mipmapBlur: false
     });
     effect.strength = opts.strength;
     effect.radius = opts.radius;
@@ -198,7 +198,7 @@ class EffectManager {
    */
   addSmaaEffect(opts) {
     const effect = new SMAAEffect({
-      blendFunction: BlendFunction.NORMAL,
+      blendFunction: BlendFunction.SET,
       preset: SMAAPreset.HIGH,
       edgeDetectionMode: EdgeDetectionMode.COLOR,
       predicationMode: PredicationMode.COLOR
