@@ -270,13 +270,40 @@ const config = {
       visible: true,
       type: 'model',
       name: '网格地面1',
-      id: 3
+      id: 3,
+      children: [
+        {
+          id: 33,
+          name: 'pPlane1',
+          renderOrder: 33,
+        }
+      ]
     }
   ],
-  attribution: false
+  attribution: false,
+  loading(res) {
+    console.log(11111111111111111111, res);
+  }
 };
 const app = new App(container, config);
 console.log(app);
+
+// app.on('sceneLoading', (res) => {
+//   console.log(11111111111111111111, res);
+// });
+
+setTimeout(() => {
+  const car = app.getObjectById(0);
+  const car1 = app.getObjectById(4);
+car.on('click', (obj) => {
+  console.log(111, obj);
+})
+
+car1.on('click', (obj) => {
+  console.log(222, obj);
+})
+}, 3000);
+
 
 app.renderer.setClearColor(0xcccccc);
 app.scene.add(new THREE.AxesHelper(10000));

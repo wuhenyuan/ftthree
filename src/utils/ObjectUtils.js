@@ -48,7 +48,7 @@ class ObjectUtils {
    * 根据条件查找物体父级节点
    *
    * @param obj - THREE.Object3D 从该节点往上找（包括该节点）
-   * @param test - Function 测试方法，例如往上级找柜子 function(object){ return object.isCabinet;} 参见下面的testCabinet方法
+   * @param test - Function 测试方法
    * @param topMost - Boolean 是否找最顶层符合条件的父级
    * @returns {*} 返回找到的节点，未找到返回null
    */
@@ -66,6 +66,29 @@ class ObjectUtils {
     }
 
     return result;
+  }
+
+  /**
+   * 根据条件查找物体所有父级节点
+   *
+   * @param {object} obj - THREE.Object3D 从该节点往上找（包括该节点）
+   * @param {Function} test - Function 测试方法
+   * @param {Array} result -  - 存储载体，可以不传
+   * @returns {Array} 返回找到的节点，未找到返回[]
+   */
+  static utilsFindParents(obj, test, result) {
+    const _result = result || [];
+
+    let obj2 = obj;
+
+    while (obj2) {
+      if (test(obj2)) {
+        _result.push(obj2);
+      }
+      obj2 = obj2.parent;
+    }
+
+    return _result;
   }
 
   /**

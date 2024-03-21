@@ -1,5 +1,8 @@
 import { BufferGeometry, Mesh, Raycaster } from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+import { ObjectUtils } from '../utils';
+
+
 /**
  * 射线管理
  */
@@ -55,8 +58,9 @@ export default class RaycasterManager {
    * 射线求交对象
    *
    * @param {Object3D|Array<object3d>} target - 检测的目标对象，不传使用scene进行检测
+   * @param {PointerEvent} event - 事件对象
    */
-  intersectObjects(target = this.scene) {
+  intersectObjects(target = this.scene, event) {
     let results;
     let objects;
     this.setFromCamera(this.app.input.pointers.world);
@@ -67,7 +71,36 @@ export default class RaycasterManager {
     } else {
       results = this.mainRaycaster.intersectObjects(objects, true);
     }
-    return results;
+    return this.handleRayResults(results, event);
+  }
+
+  handleRayResults(results, event) {
+    let _results = [];
+    if (results && results.length) {
+      _results = results.map(el => this.generateRayResult(el, event));
+    }
+
+    return _results;
+  }
+
+  generateRayResult(result = {}, event) {
+    const position = result?.point.toArray() || [];
+    const normal = result?.face?.normal.toArray() || [];
+    const object = result?.object.userData.__pId ? this.app.getObjectById(result.object.userData.__pId) : null;
+    const id = object ? object.id : null;
+    const topObject = object ? ObjectUtils.utilsFindParent(object, (obj) => !obj.parent) : null;
+    const { distance } = result;
+    return {
+      position,
+      normal,
+      id,
+      object,
+      distance,
+      latlon: [],
+      clientX: event.clientX,
+      clientY: event.clientY,
+      topObject,
+    }
   }
 
    /**
@@ -103,6 +136,9 @@ export default class RaycasterManager {
       }
     });
   }
+
+  // 合并需要检测css3dDOM的情况
+  mergeIntersectDom() {}
 
   dispose() {
     this.app.scene.traverse((o) => {

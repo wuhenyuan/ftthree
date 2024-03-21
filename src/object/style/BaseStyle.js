@@ -287,10 +287,12 @@ export default class BaseStyle {
 
       material.needsUpdate = true;
     } else if (material.isMultiAlphaChannelMaterial) {
-      _texture.wrapS = WrapMapping.repeat;
-      _texture.wrapT = WrapMapping.repeat;
-      material[property] = _texture;
-      material.needsUpdate = true;
+      if (_texture) {
+        _texture.wrapS = WrapMapping.repeat;
+        _texture.wrapT = WrapMapping.repeat;
+        material[property] = _texture;
+        material.needsUpdate = true;
+      }
     }
     if (material.uniforms && material.uniforms[property]) {
       material.uniforms[property].value = _texture;

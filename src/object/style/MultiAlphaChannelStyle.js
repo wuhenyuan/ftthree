@@ -2,6 +2,7 @@ import MultiAlphaChannelMaterial from '../../materials/MultiAlphaChannelMaterial
 import BaseStyle from './BaseStyle';
 import { BaseUtils } from '../../utils';
 
+
 export default class MultiAlphaChannelStyle extends BaseStyle {
   static type = 'MultiAlphaChannel'; // 样式类型
 
@@ -15,7 +16,8 @@ export default class MultiAlphaChannelStyle extends BaseStyle {
     this._alphaMap1 = null; // 透明通道2
     this._intensity = null; // 整体强度
     this._speed = null; // 运动速度
-    this._density = null; // 发光密度
+    this._density = null; // 通道1的密度
+    this._density1 = null; // 通道2的密度
 
     // this.signRegistUpdate = false;
     // this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
@@ -27,7 +29,7 @@ export default class MultiAlphaChannelStyle extends BaseStyle {
   reset(data) {
     super.reset(data);
     this.resetProperties(
-      ['color', 'alphaMap', 'alphaMap1', 'intensity', 'speed', 'density'],
+      ['color', 'alphaMap', 'alphaMap1', 'intensity', 'speed', 'density', 'density1'],
       data
     );
   }
@@ -72,7 +74,7 @@ export default class MultiAlphaChannelStyle extends BaseStyle {
    * @param {string|null} value - url
    */
   set alphaMap(value) {
-    if (value === this._alphaMap && value !== null) return;
+    if (value === this._alphaMap && value !== null || value === 'default') return;
     this._alphaMap = value;
     super.handleMapProperty('alphaMap', value);
   }
@@ -86,7 +88,7 @@ export default class MultiAlphaChannelStyle extends BaseStyle {
    * @param {string|null} value - url
    */
   set alphaMap1(value) {
-    if (value === this._alphaMap1 && value !== null) return;
+    if (value === this._alphaMap1 && value !== null || value === 'default') return;
     this._alphaMap1 = value;
     super.handleMapProperty('alphaMap1', value);
   }
@@ -128,8 +130,8 @@ export default class MultiAlphaChannelStyle extends BaseStyle {
   }
 
   /**
-   * @description 设置/获取发光密度
-   * @param {number} value - 发光密度
+   * @description 设置/获取通道1密度
+   * @param {number} value - 通道1密度
    */
   set density(value) {
     const _value = BaseUtils.parseFloat(value);
@@ -141,6 +143,22 @@ export default class MultiAlphaChannelStyle extends BaseStyle {
 
   get density() {
     return this._density;
+  }
+
+  /**
+   * @description 设置/获取通道2密度
+   * @param {number} value - 通道2密度
+   */
+  set density1(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._density1 === value) return;
+    this._density1 = value;
+
+    this.handleCommonProperty('density1', _value);
+  }
+
+  get density1() {
+    return this._density1;
   }
 
   applyCommonProperty(material, property, value) {

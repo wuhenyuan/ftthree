@@ -32,7 +32,7 @@ class BaseProxy {
     this._rotation = null; // 旋转
     this._IDCounter = _IDCounter++; // 当前计数
     this._ignoreRaycast = this.constructor.ignoreRaycast; // 是否被射线过滤
-    this._visible = true; // 默认可见
+    this._visible = null; // 默认可见
     this._enabled = true; // 默认启用
   }
 
@@ -72,6 +72,7 @@ class BaseProxy {
    * @param {boolean} value - 是否可见
    */
   set visible(value) {
+    if (!BaseUtils.isBoolean(value) || this._visible === value) return;
     this._visible = !!value;
     if (this.node) {
       this.node.visible = this._visible;
@@ -89,7 +90,7 @@ class BaseProxy {
   set position(value) {
     if (Array.isArray(value)) {
       this.node.position.set(...value);
-      console.log(this.node.position);
+      // console.log(this.node.position);
       this._position = value;
     }
   }
@@ -280,7 +281,7 @@ class BaseProxy {
   get style() {
     if (this.hasStyle) {
       const curStyle = this._getStyle();
-      curStyle.enter();
+      if (curStyle) curStyle.enter();
       return curStyle;
     }
     return null;
@@ -439,6 +440,26 @@ class BaseProxy {
     }
   }
 
+  /**
+   * 遍历对象
+   *
+   * @param {Function} callback-回调函数
+   * @param callback
+   */
+  traverse( callback ) {
+
+		callback( this );
+
+		const { children } = this;
+
+		for ( let i = 0, l = children.length; i < l; i ++ ) {
+
+			children[ i ].traverse( callback );
+
+		}
+
+	}
+
   clone() {
     return new this.constructor(this.app, {}).copy(this);
   }
@@ -446,6 +467,46 @@ class BaseProxy {
   copy(source) {
     this.name = source.name;
   }
+
+  get events() {
+    return this.app.events;
+  }
+
+  /**
+   * 绑定事件
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function} callback - 事件触发的回调事件
+   * @param {string} tag - 事件标签，可用于移除事件绑定
+   * @returns
+   */
+  on(eventType, callback, tag) {
+    this.events.addEventListener(eventType, callback, this, false, tag);
+  }
+
+  /**
+   * 绑定一次性事件（只触发一次）
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function} callback - 事件触发的回调事件
+   * @param {string} tag - 事件标签，可用于移除事件绑定
+   * @returns
+   */
+  one(eventType, callback, tag) {
+    this.events.addEventListener(eventType, callback, this, true, tag);
+  }
+
+  /**
+   * 移除事件绑定
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function|string} callback - 事件触发的回调事件或者事件标签
+   * @returns
+   */
+  off(eventType, callback) {
+    this.events.removeEventListener(eventType, callback, this);
+  }
+
 }
 
 export default BaseProxy;

@@ -46,6 +46,7 @@ import { ToneMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
+import { _sceneLoadingEvent } from '../events';
 
 class App {
   /**
@@ -96,7 +97,7 @@ class App {
     this.initLights(environment.lights);
     this.initLoader();
     this.initEvents();
-    this.initObject(params.models);
+    this.initObject(params);
     this.inputManager = new InputManager(this);
     this.raycasterManager = new RaycasterManager(this);
     this.propertiesManager = new PropertiesManager(this);
@@ -335,23 +336,29 @@ class App {
     return this.raycasterManager;
   }
 
-  initObject(opts) {
-    if (!opts || !opts.length) {
+  initObject(params) {
+    const { models } = params;
+    const loading = res => {
+      if (params.loading) params.loading(res);
+    };
+
+    this.on(_sceneLoadingEvent.type, loading, 'sceneLoading');
+    if (!models || !models.length) {
       this.events.emitSceneLoadingEvent(1, true);
       return;
-    };
-    this.count = opts.filter((el) => el.type !=='icon').length;
-    this.currentCount = 0;
+    }
 
-    const complete = (obj) => {
+    this.count = models?.filter(el => el.type !== 'icon').length || 0;
+    this.currentCount = 0;
+    const complete = obj => {
       console.log(obj.node.isReady());
       this.currentCount++;
       if (this.currentCount === this.count) {
         this.events.emitSceneLoadingEvent(1, true);
       }
-    }
-    
-    opts.forEach(el => {
+    };
+
+    models.forEach(el => {
       if (!el.complete) el.complete = complete;
       this.create(el);
     });
@@ -670,7 +677,7 @@ class App {
    *
    * @param {string} eventType - 事件类型名称
    * @param {Function} callback - 事件触发的回调事件
-   * @param {string} tag - 事件标签，可用于移除事件绑定
+   * @param {string} tag - 事件标签，可用于移除事件绑定(唯一标签)
    * @returns
    */
   one(eventType, callback, tag) {

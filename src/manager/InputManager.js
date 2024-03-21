@@ -127,7 +127,7 @@ export default class InputManager {
    */
   onPointerUp(event) {
     if (!this.enabled) return;
-    if (this.pointers.id === undefined) return;
+    if (this.pointers.id === undefined || event.button !== 0) return;
     // console.log('onPointerUp: ', event);
     this.removePointer();
     if (this.pointers.id === undefined) {
@@ -136,6 +136,9 @@ export default class InputManager {
 
     this.updatePointer(event);
 
+    const results = this.app.raycaster.intersectObjects(this.app.scene, event);
+    console.log(results);
+    this.app.events.emitClickEvent(results, event);
   }
 
   /**
