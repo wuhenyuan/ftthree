@@ -107,8 +107,6 @@ class EffectManager {
       effectPass.renderToScreen = true;
       this.effectPass = effectPass;
       this.composer.addPass(effectPass);
-
-    
     }
   }
 
@@ -200,7 +198,7 @@ class EffectManager {
     const effect = new SMAAEffect({
       blendFunction: BlendFunction.SET,
       preset: SMAAPreset.HIGH,
-      edgeDetectionMode: EdgeDetectionMode.COLOR,
+      edgeDetectionMode: EdgeDetectionMode.DEPTH,
       predicationMode: PredicationMode.COLOR
     });
     effect.name = 'smaa';
@@ -243,6 +241,8 @@ class EffectManager {
    * @description
    */
   set samples(samples) {
+    if (samples > this._renderer.capabilities.maxSamples)
+      samples = this._renderer.capabilities.maxSamples;
     this.composer.multisampling = samples;
   }
 
@@ -251,10 +251,10 @@ class EffectManager {
   }
 
   addFxaaEffect(opts) {
-    const effect = new FXAAEffect({ blendFunction: BlendFunction.NORMAL });
-    effect.samples = opts.samples || 4;
+    const effect = new FXAAEffect({ blendFunction: BlendFunction.SET });
+    effect.samples = opts.samples || 16;
     effect.minEdgeThreshold = opts.minEdgeThreshold || 0.01;
-    effect.maxEdgeThreshold = opts.maxEdgeThreshold || 0.01;
+    effect.maxEdgeThreshold = opts.maxEdgeThreshold || 1;
     effect.subpixelQuality = opts.subpixelQuality || 1;
     effect.enabled = opts.enable;
     effect.name = 'fxaa';

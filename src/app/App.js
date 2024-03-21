@@ -20,6 +20,7 @@ import {
   Object3D,
   Sprite,
   REVISION,
+  LinearSRGBColorSpace
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 // eslint-disable-next-line import/no-unresolved
@@ -42,7 +43,7 @@ import {
   PropertiesManager,
   EffectManager
 } from '../manager';
-import { ToneMappingType } from '../enum';
+import { ToneMappingType,OutputColorSpace } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
@@ -103,7 +104,7 @@ class App {
     this.EffectManager = new EffectManager(this.sceneObjs);
     this.initEffect(environment.postprocessing);
 
-    
+
     this.initLights(environment.lights);
     this.initLoader();
     this.initEvents();
@@ -314,7 +315,9 @@ class App {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = params.exposure || 1;
-    this.renderer.outputEncoding = params.outputEncoding || 3001;
+
+    // 
+    this.renderer.outputColorSpace  = OutputColorSpace[params.outputColorSpace] || LinearSRGBColorSpace;
     this.domElement.appendChild(this.renderer.domElement);
 
     this.shadowManager = new ShadowManager(this);

@@ -15,7 +15,12 @@ import {
   DoubleSide,
   ClampToEdgeWrapping,
   RepeatWrapping,
-  MirroredRepeatWrapping
+  MirroredRepeatWrapping,
+  NoColorSpace,
+  SRGBColorSpace,
+  LinearSRGBColorSpace,
+  DisplayP3ColorSpace,
+  LinearDisplayP3ColorSpace
 } from 'three';
 /**
  * @description 相机类型
@@ -155,6 +160,20 @@ const Layers = {
   ignoreRaycast: 31 // 射线不做检测物体，相机可见
 };
 
+
+/**
+ * 输出色彩空间
+ *
+ * @enum {string}
+ */
+const OutputColorSpace = {
+  'none':NoColorSpace,
+  'srgb':SRGBColorSpace,
+ 'srgb-linear' :LinearSRGBColorSpace,
+  'display-p3':DisplayP3ColorSpace,
+  'display-p3-linear':LinearDisplayP3ColorSpace
+};
+
 export {
   ProjectionType,
   ViewMode,
@@ -165,5 +184,6 @@ export {
   SideMapping,
   WrapMapping,
   StyleMappingType,
-  Layers
+  Layers,
+  OutputColorSpace
 };
