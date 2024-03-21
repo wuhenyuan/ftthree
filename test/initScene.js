@@ -101,10 +101,10 @@ const config = {
         enable: true, // Configuration about bloom post effect
         bloom: {
           // If enable bloom
-          enable: false, // Intensity of bloom
+          enable: true, // Intensity of bloom
           strength: 1,
-          radius: 0.04,
-          threshold: 0.1
+          radius: 0.5,
+          threshold:0.3
         }, // Configuration about screen space ambient occulusion
         globalBloom: {
           enable: true,
@@ -154,14 +154,18 @@ const config = {
           radius: 10
         },
         smaa: {
-          enable: false
+          enable:false
         },
         fxaa: {
-          enable: false
+          enable: false,
+          samples: 4,
+          minEdgeThreshold: 0.1,
+          maxEdgeThreshold: 0.1,
+          subpixelQuality: 0.5
         },
         msaa: {
-          enable: true,
-          samples: 5
+          enable:true,
+          samples: 8
         },
         outline: {
           enable: false,
@@ -177,86 +181,42 @@ const config = {
   },
   models: [
     {
-      url: 'http://10.0.3.243:60034/version-test/scene/11720/0c1a16ec-7f92-454d-b3bf-3152fab521ec.glb',
-      position: [0, 0, 0],
-      rotation: [0, 0, 0],
-      scale: [3, 3, 3],
-      renderOrder: 3,
-      castShadow: true,
+      url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/7/SM_car_28.glb',
+      position: [145.43278673711075, 0, 184.54000544282252],
+      rotation: [0, 45, 0],
+      scale: [1, 1, 1],
+      renderOrder: 1,
+      castShadow: false,
       receiveShadow: false,
       visible: true,
       type: 'model',
-      name: '山体',
-      id: 3,
+      name: '公交车1',
+      id: 0,
       children: [
         {
-          renderOrder: 0,
+          position: [0, 15, 0],
+          rotation: [0, 0, 0],
+          scale: [0.1, 0.1, 0.1],
+          renderOrder: 10,
+          castShadow: false,
+          receiveShadow: false,
           visible: true,
-          castShadow: true,
-          rotation: [90.00000683018918, 1.9719439025073803e-13, -89.99999316981041],
-          index: '9xq9nLRR-9sx1-4McL-82SX-Lcyy6dRvhrh7',
-          scale: [0.009296466596424646, 0.010639553889632301, 0.012469722889363854],
-          isLoop: false,
-          type: 'Mesh',
-          animation: false,
-          isLock: false,
-          material: 'pasted___ɽ  _1678257073166Material__174.001',
-          children: [],
-          receiveShadow: true,
-          name: 'pasted__Default',
-          isBloom: false,
-          isReset: false,
-          position: [184.84912109375, 4.524921417236328, -15.957662582397461],
-          zIndex: 1,
-          id: '9xq9nLRR-9sx1-4McL-82SX-Lcyy6dRvhrh7',
+          name: 'SM_car_28',
+          id: 4,
+          glow: false,
           style: {
-            0: 'd',
-            1: 'e',
-            2: 'p',
-            3: 't',
-            4: 'h',
-            5: 'W',
-            6: 'r',
-            7: 'i',
-            8: 't',
-            9: 'e',
-            depthType: 'depthWrite',
-            emissive: 'rgba(255,255,255,1)',
-            aoMapIntensity: 1,
-            color: 'rgba(255,255,255,1)',
-            polygonOffsetUnits: 0,
-            ScreenSpaceReflection: false,
-            transparent: true,
-            emissiveIntensity: 0.2,
-            roughness: 0.62,
-            mapIntensity: 0.8,
-            alpha: 1,
-            textureType: 'bumpMap',
-            map: 'default',
-            depthWrite: false,
-            side: 'double',
-            polygonOffsetFactor: 0,
-            metalness: 0.2818181812763214,
-            materialType: 'MeshStandardMaterial',
-            repeatType: 'RepeatWrapping',
-            index: 'mwIy9H1Q-j79V-4KrN-8oTx-Vizvv05OKvjQ',
-            depthTest: true,
-            envMapIntensity: 1,
-            envMap: null,
-            reflectType: 'environment',
-            name: 'pasted___ɽ  _1678257073166Material__174.001',
-            emissiveMap: 'default',
-            opacity: 1,
-            fog: true,
-            mapOffsetX: 0,
-            yMapAnimationFactor: 0,
-            xMapAnimationFactor: 0,
-            mapRepeatY: 1,
-            mapRotation: 0,
-            wrapS: 'repeat',
-            wrapT: 'repeat',
-            mapRepeatX: 1,
-            mapOffsetY: 0
+            // map: null,
+            // envMapIntensity: 1.234,
+            // bumpScale: 4.321,
+            // normalXScale: 0.2,
+            // normalYScale: 0.25,
+            // emissive: 'red',
+            // emissiveIntensity: '1.11',
+            // side: 'front',
+            // fog: false,
+            // mapRepeatX: '1.2',
+            // mapRepeatY: '1.25',
+            // mapWrapX: 'mirror'
           }
         }
       ]
@@ -272,6 +232,7 @@ const config = {
       visible: true,
       type: 'model',
       name: '企事业单位05',
+      glow: true,
       id: 1,
       children: [
         {
@@ -283,7 +244,7 @@ const config = {
           receiveShadow: false,
           visible: true,
           name: '4x05_1',
-          id: 11
+          id: 11,
         },
         {
           position: [0, 0, 0],
@@ -309,7 +270,8 @@ const config = {
       visible: true,
       type: 'model',
       name: '企事业单位03',
-      id: 2
+      id: 2,
+      glow: true,
     },
     {
       url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/24/ground.glb',
@@ -322,7 +284,15 @@ const config = {
       visible: true,
       type: 'model',
       name: '网格地面1',
-      id: 3
+      id: 3,
+      glow: true,
+      children: [
+        {
+          id: 33,
+          name: 'pPlane1',
+          renderOrder: 33,
+        }
+      ]
     }
   ],
   attribution: false

@@ -19,7 +19,7 @@ import {
   Group,
   Object3D,
   Sprite,
-  REVISION
+  REVISION,
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 // eslint-disable-next-line import/no-unresolved
@@ -94,6 +94,16 @@ class App {
 
     this.objectManger = new ObjectManager(this);
 
+    this.sceneObjs = {
+      renderer: this.renderer,
+      domElement: this.domElement,
+      camera: this.camera.object,
+      scene: this.scene
+    };
+    this.EffectManager = new EffectManager(this.sceneObjs);
+    this.initEffect(environment.postprocessing);
+
+    
     this.initLights(environment.lights);
     this.initLoader();
     this.initEvents();
@@ -102,6 +112,8 @@ class App {
     this.raycasterManager = new RaycasterManager(this);
     this.propertiesManager = new PropertiesManager(this);
 
+   
+
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
 
@@ -109,15 +121,7 @@ class App {
     this.initEnvironment(environment.envMap);
     this.initFog(environment.fog);
 
-    this.sceneObjs = {
-      renderer: this.renderer,
-      domElement: this.domElement,
-      camera: this.camera.object,
-      scene: this.scene
-    };
-
-    this.EffectManager = new EffectManager(this.sceneObjs);
-    this.initEffect(environment.postprocessing);
+   
 
     /**
      * @description 设置/获取像素比 默认为1，可设置为0-1之间的数值 数值越大，渲染效果越清晰（帧率降低），
@@ -151,8 +155,8 @@ class App {
       if (!this.EffectManager.enable) {
         this.renderer.render(this.scene, this.camera.object);
       } else {
-        if (this.EffectManager.bloomEffect && this.EffectManager.bloomEffect.enabled)
-          this.EffectManager.bloomEffect.selection.layer.set(1);
+        // if (this.EffectManager.bloomEffect && this.EffectManager.bloomEffect.enabled)
+        //   this.EffectManager.bloomEffect.selection.layer.set(1);
         // this.readyToBloom();
         this.EffectManager.composer.render();
       }
@@ -299,14 +303,14 @@ class App {
      */
     this.renderer = new WebGLRenderer({
       antialias: true, // three 默认抗锯齿为msaa
-      alpha: !!this.sceneOpts.attribution
+      alpha: !!this.sceneOpts.attribution,
       // powerPreference: 'high-performance',
       // stencil: false,
       // depth: false
     });
 
     this.renderer.setSize(this.size[0], this.size[1]);
-    this.renderer.setClearColor(params.clearColor || '#000000');
+    this.renderer.setClearColor(params.clearColor || '#000000',1);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = params.exposure || 1;

@@ -8,6 +8,7 @@
 - **components): feat(components): feat(components:** 更新灯类属性 ([cb1f63f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cb1f63f))
 - **components): feat(components): feat(components:** 更新光源节点 ([77ad809](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/77ad809))
 - **components): feat(components): feat(components:** 新增反射类案例 ([7312103](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7312103))
+- **components): feat(components): feat(components:** 新增过滤泛光 ([3f647ca](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3f647ca))
 - **components): feat(components): feat(components:** 修复 resize 的问题 ([c5fc824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5fc824))
 - **components): feat(components:** 1.重构 smoke 更新方法 可接收参数更新 geometry 与材质 ([33a57c0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/33a57c0))
 - **components): feat(components:** 调整 fbxloader 对自发光的显示 ([e2a4b14](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2a4b14))
