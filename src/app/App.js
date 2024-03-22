@@ -23,7 +23,7 @@ import {
   LinearSRGBColorSpace
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
-// eslint-disable-next-line import/no-unresolved
+import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
 import CameraController from '../controlls/CameraController';
 // eslint-disable-next-line import/no-unresolved
 import Camera from './Camera';
@@ -43,7 +43,7 @@ import {
   PropertiesManager,
   EffectManager
 } from '../manager';
-import { ToneMappingType,OutputColorSpace } from '../enum';
+import { ToneMappingType, OutputColorSpace } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
@@ -92,6 +92,7 @@ class App {
     this.initScene();
     this.initCamera();
     this.initRenderer(environment.renderer);
+    this.initCss3dRenderer();
 
     this.objectManger = new ObjectManager(this);
 
@@ -104,7 +105,6 @@ class App {
     this.EffectManager = new EffectManager(this.sceneObjs);
     this.initEffect(environment.postprocessing);
 
-
     this.initLights(environment.lights);
     this.initLoader();
     this.initEvents();
@@ -113,16 +113,12 @@ class App {
     this.raycasterManager = new RaycasterManager(this);
     this.propertiesManager = new PropertiesManager(this);
 
-   
-
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
 
     this.initBackground(environment.background);
     this.initEnvironment(environment.envMap);
     this.initFog(environment.fog);
-
-   
 
     /**
      * @description 设置/获取像素比 默认为1，可设置为0-1之间的数值 数值越大，渲染效果越清晰（帧率降低），
@@ -161,6 +157,7 @@ class App {
         // this.readyToBloom();
         this.EffectManager.composer.render();
       }
+      this.CSS3DRenderer.render(this.scene, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
     };
 
@@ -304,24 +301,33 @@ class App {
      */
     this.renderer = new WebGLRenderer({
       antialias: true, // three 默认抗锯齿为msaa
-      alpha: !!this.sceneOpts.attribution,
-      // powerPreference: 'high-performance',
-      // stencil: false,
-      // depth: false
+      alpha: !!this.sceneOpts.attribution
     });
 
     this.renderer.setSize(this.size[0], this.size[1]);
-    this.renderer.setClearColor(params.clearColor || '#000000',1);
+    this.renderer.setClearColor(params.clearColor || '#000000', 1);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = params.exposure || 1;
 
-    // 
-    this.renderer.outputColorSpace  = OutputColorSpace[params.outputColorSpace] || LinearSRGBColorSpace;
+    //
+    this.renderer.outputColorSpace =
+      OutputColorSpace[params.outputColorSpace] || LinearSRGBColorSpace;
     this.domElement.appendChild(this.renderer.domElement);
 
     this.shadowManager = new ShadowManager(this);
     this.shadowManager.setEnabled(params.shadowEnabled);
+  }
+
+  initCss3dRenderer() {
+    const renderer = new CSS3DRenderer();
+    this.CSS3DRenderer = renderer;
+    this.CSS3DRenderer.domElement.style.position = 'absolute';
+    this.CSS3DRenderer.domElement.style.top = 0;
+    this.CSS3DRenderer.domElement.style.pointerEvents = 'none';
+    this.domElement.parentElement.appendChild(this.CSS3DRenderer.domElement);
+    // this.CSS3DRenderer.render(this.scene, this.camera);
+    this.CSS3DRenderer.setSize(this.size[0], this.size[1]);
   }
 
   /**
@@ -427,6 +433,7 @@ class App {
     this.activeCamera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.CSS3DRenderer.setSize(this.domElement.clientWidth, this.domElement.clientHeight);
     this.render();
   }
 
@@ -510,7 +517,7 @@ class App {
       this.scene.clear();
       this.camera = null;
       this.canvas = null;
-      this.css3dRenderer = null;
+      this.CSS3DRenderer = null;
       this.size = [0, 0];
       this.renderer.dispose();
       this.renderer.forceContextLoss();

@@ -196,10 +196,10 @@ class EffectManager {
    */
   addSmaaEffect(opts) {
     const effect = new SMAAEffect({
-      blendFunction: BlendFunction.SET,
-      preset: SMAAPreset.HIGH,
-      edgeDetectionMode: EdgeDetectionMode.DEPTH,
-      predicationMode: PredicationMode.COLOR
+      blendFunction: BlendFunction.NORMAL,
+      preset: SMAAPreset.MEDIUM,
+      edgeDetectionMode: EdgeDetectionMode.COLOR,
+      predicationMode: PredicationMode.DEPTH
     });
     effect.name = 'smaa';
     this.smaaEffect = effect;

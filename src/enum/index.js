@@ -174,6 +174,28 @@ const OutputColorSpace = {
   'display-p3-linear':LinearDisplayP3ColorSpace
 };
 
+const Luts = new Map([
+	["neutral-2", null],
+	["neutral-4", null],
+	["neutral-8", null],
+	["png/bleach-bypass", "png/bleach-bypass.png"],
+	["png/candle-light", "png/candle-light.png"],
+	["png/cool-contrast", "png/cool-contrast.png"],
+	["png/warm-contrast", "png/warm-contrast.png"],
+	["png/desaturated-fog", "png/desaturated-fog.png"],
+	["png/evening", "png/evening.png"],
+	["png/fall", "png/fall.png"],
+	["png/filmic1", "png/filmic1.png"],
+	["png/filmic2", "png/filmic2.png"],
+	["png/matrix-green", "png/matrix-green.png"],
+	["png/strong-amber", "png/strong-amber.png"],
+	["3dl/cinematic", "3dl/presetpro-cinematic.3dl"],
+	["cube/cinematic", "cube/presetpro-cinematic.cube"],
+	["cube/django-25", "cube/django-25.cube"]
+]);
+
+
+
 export {
   ProjectionType,
   ViewMode,
@@ -185,5 +207,6 @@ export {
   WrapMapping,
   StyleMappingType,
   Layers,
-  OutputColorSpace
+  OutputColorSpace,
+  Luts
 };

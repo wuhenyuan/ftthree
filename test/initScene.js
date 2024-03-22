@@ -164,7 +164,7 @@ const config = {
           subpixelQuality:1
         },
         msaa: {
-          enable: true,
+          enable: false,
           samples: 8
         },
         outline: {

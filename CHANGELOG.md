@@ -98,6 +98,7 @@
 - **components:**  兼容第一人称移动端 ([0b99676](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b99676))
 - **components:** 兼容 bi 加载模型需求 ([84b62de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/84b62de))
 - **components:** 将后处理抗锯齿效果暂时效果为 fxaa ([a04b823](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a04b823))
+- **components:** 将 outputencoding 修改为 outputspace.并新增对应方法 ([4bde730](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bde730))
 - **components:** 接入 rayhandle ([6e14e68](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e14e68))
 - **components:** 扩散地面新增蜂窝特效 ([bd6977e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd6977e))
 - **components:** 删除 src111 文件夹。调整 src 文件夹大小写命名 ([1214532](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1214532))
