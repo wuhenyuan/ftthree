@@ -2,7 +2,6 @@ import { BufferGeometry, Mesh, Raycaster } from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { ObjectUtils } from '../utils';
 
-
 /**
  * 射线管理
  */
@@ -18,7 +17,7 @@ export default class RaycasterManager {
    * 设置/获取是否使用层次包围盒树加速检测
    *
    * @param {boolean} value - 是否使用层次包围盒树, 默认启用
-   * */ 
+   * */
   set useBvh(value) {
     this._useBvh = !!value;
   }
@@ -83,13 +82,22 @@ export default class RaycasterManager {
     return _results;
   }
 
-  generateRayResult(result = {}, event) {
-    const position = result?.point.toArray() || [];
-    const normal = result?.face?.normal.toArray() || [];
-    const object = result?.object.userData.__pId ? this.app.getObjectById(result.object.userData.__pId) : null;
-    const id = object ? object.id : null;
-    const topObject = object ? ObjectUtils.utilsFindParent(object, (obj) => !obj.parent) : null;
-    const { distance } = result;
+  generateRayResult(result, event) {
+    let position;
+    let normal;
+    let object;
+    let id;
+    let topObject;
+    let distance;
+    if (result) {
+      position = result?.point.toArray() || [];
+      normal = result?.face?.normal.toArray() || [];
+      object = this.app.getObjectByNode(result.object) || null;
+      id = object ? object.id : null;
+      topObject = object ? ObjectUtils.utilsFindParent(object, obj => !obj.parent) : null;
+      distance = result.distance;
+    }
+
     return {
       position,
       normal,
@@ -99,21 +107,21 @@ export default class RaycasterManager {
       latlon: [],
       clientX: event.clientX,
       clientY: event.clientY,
-      topObject,
-    }
+      topObject
+    };
   }
 
-   /**
-    * @param objects - 射线检测对象
-    * @param isWorker - 是否使用worker computeBoundTree
-    * */
+  /**
+   * @param objects - 射线检测对象
+   * @param isWorker - 是否使用worker computeBoundTree
+   * */
   intersectObjectsByBvh(objects, isWorker) {
     if (!objects || !objects.length) return [];
-    objects.forEach((el) => {
+    objects.forEach(el => {
       this.computeBoundsTree(el, this.mainRaycaster, isWorker);
     });
     // 求出最接近的三角面，可加速获取结果，根据射线leftToRight可排除另一半子叶
-    this.mainRaycaster .firstHitOnly = true;
+    this.mainRaycaster.firstHitOnly = true;
     const inters = this.mainRaycaster.intersectObjects(objects, true);
     return inters;
   }
@@ -129,8 +137,15 @@ export default class RaycasterManager {
   }
 
   computeBoundsTree(target, _raycast, isWorker) {
-    target.traverse((o) => {
-      if (o.isMesh && !o.geometry.boundsTree && !o.ignoreRaycast && !o.ignoreBVH && _raycast.layers.test(o.layers) && o.geometry.attributes.position.count) {
+    target.traverse(o => {
+      if (
+        o.isMesh &&
+        !o.geometry.boundsTree &&
+        !o.ignoreRaycast &&
+        !o.ignoreBVH &&
+        _raycast.layers.test(o.layers) &&
+        o.geometry.attributes.position.count
+      ) {
         if (!isWorker) o.geometry.computeBoundsTree();
         else this.computeFromWorker(o.geometry);
       }
@@ -141,7 +156,7 @@ export default class RaycasterManager {
   mergeIntersectDom() {}
 
   dispose() {
-    this.app.scene.traverse((o) => {
+    this.app.scene.traverse(o => {
       if (o.isMesh) {
         if (o.geometry.boundsTree) o.geometry.disposeBoundsTree();
       }

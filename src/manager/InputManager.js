@@ -1,4 +1,6 @@
 import { Vector2, Vector3 } from 'three';
+import { ObjectUtils } from '../utils';
+
 /**
  * 鼠标、键盘输入事件管理器
  */
@@ -21,11 +23,12 @@ export default class InputManager {
     this.pointers = {
       dom: new Vector2(), // 画布坐标
       world: new Vector3(), // 3D世界坐标
-      id: undefined,  // 捕获目标
+      id: undefined // 捕获目标
     };
     this.boundingClientRect = this.domElement.getBoundingClientRect(); // rect
 
     this.controlActivated = false; // 控制器是否处于活跃状态，避免指针事件冲突
+    this.dragging = false; //
 
     this.boundResizeHandler = this.onResize.bind(this);
     this.boundPointerDownHandler = this.onPointerDown.bind(this);
@@ -95,8 +98,7 @@ export default class InputManager {
    * @description 指针点击事件
    */
   onPointerDown(event) {
-    if (!this.enabled) return;
-    this.signControlState(false);
+    if (!this.enabled || event.button !== 0) return;
     if (this.pointers.length === 0) {
       this.domElement.setPointerCapture(event.pointerId); // 指定捕获目标
     }
@@ -105,10 +107,23 @@ export default class InputManager {
   }
 
   /**
+   * @param event
    * @description 指针悬停事件
    */
-  onPointerHover() {
+  onPointerHover(event) {
     // console.log('onPointerHover: ', event);
+    if (this.controlActivated && this.pointers.id === undefined) {
+      // 鼠标未操作控制器强制将控制器活跃状态设置成false
+      this.signControlState(false);
+      return;
+    }
+    if (!this.enabled || this.controlActivated) return;
+    this.updatePointer(event);
+    const results = this.app.raycaster.intersectObjects(
+      ObjectUtils.utilsGetObject3dByProxy(this.app.events.hovers.in),
+      event
+    );
+    this.app.events.emitHoverEvent(results, event);
   }
 
   /**
@@ -126,15 +141,18 @@ export default class InputManager {
    * @description 指针点击结束事件
    */
   onPointerUp(event) {
-    if (!this.enabled) return;
-    if (this.pointers.id === undefined || event.button !== 0) return;
-    // console.log('onPointerUp: ', event);
+    if (!this.enabled || this.pointers.id === undefined || event.button !== 0) return;
     this.removePointer();
     if (this.pointers.id === undefined) {
       this.domElement.releasePointerCapture(event.pointerId); // 释放捕获目标
     }
 
     this.updatePointer(event);
+
+    if (this.controlActivated) {
+      this.signControlState(false);
+      return;
+    }
 
     const results = this.app.raycaster.intersectObjects(this.app.scene, event);
     // console.log(results);
@@ -146,7 +164,7 @@ export default class InputManager {
    * @description 指针取消事件
    */
   onPointerCancel(event) {
-   //  console.log('onPointerCancel: ', event);
+    //  console.log('onPointerCancel: ', event);
     this.removePointer(event);
   }
 
@@ -181,15 +199,15 @@ export default class InputManager {
   onBeforeUnload() {
     this.app.destroy();
     // 取消当前页面的所有网络请求
-    // const requests = performance.getEntriesByType('resource');
-    // Object.keys(requests).forEach(el => {
-    //   const request = requests[el];
-    //   const controller = new AbortController();
-    //     const xhr = new XMLHttpRequest();
-    //     xhr.open('GET', request.name);
-    //     xhr.signal = controller.signal;
-    //     xhr.abort();
-    // });
+    const requests = performance.getEntriesByType('resource');
+    Object.keys(requests).forEach(el => {
+      const request = requests[el];
+      const controller = new AbortController();
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', request.name);
+      xhr.signal = controller.signal;
+      xhr.abort();
+    });
   }
 
   dispose() {

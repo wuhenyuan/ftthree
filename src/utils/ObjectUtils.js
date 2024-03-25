@@ -10,6 +10,7 @@
 import { DataUtils, Matrix3, Matrix4, Vector3 } from 'three';
 import FTBox3 from '../object/FTBox3';
 
+
 /**
  * @description object工具
  */
@@ -439,6 +440,12 @@ class ObjectUtils {
     });
   }
 
+/**
+ * 更新贴图的变换矩阵
+ *
+ * @param {Texture} map-贴图对象
+ * @param map
+ */
   static utilsUpdateUvTransform(map) {
     if (map.matrixAutoUpdate === true) {
       map.updateMatrix();
@@ -449,6 +456,32 @@ class ObjectUtils {
 
     return m4;
   }
+
+  /**
+   * 根据object3d获取其代理对象
+   *
+   * @param {Array<object3d>|Object3d} objs-3d对象
+   * @param objs
+   */
+  static utilsGetObject3dByProxy(objs) {
+    if (Array.isArray(objs))
+      return objs.map(obj => obj.node);
+    return objs.node;
+  }
+
+   /**
+    * 设置object3d到指定图层
+    *
+    * @param {Object3d} object-3d对象
+    * @param {number} layer-指定图层
+    * @param object
+    * @param layer
+    */
+  static utilsSetLayers(object, layer) {
+    if (!object.isObject3D) return;
+    object.traverse((el) => el.layers.set(layer));
+  }
+
 }
 
 export default ObjectUtils;

@@ -185,12 +185,9 @@ export default class ObjectManager {
     }
   }
 
-  async createObject(params, node) {
+  async createObject(params) {
     const proxy = this.createProxy(params.type, params);
-    // this.save2Tree(params.id, proxy);
-    if (node) {
-      proxy.node = node;
-    }
+    
     await proxy.deserialize(params);
 
     if (params.complete) {
@@ -202,12 +199,13 @@ export default class ObjectManager {
     return proxy;
   }
 
-  async createObjectFromNode(params, node) {
+  createObjectFromNode(params, node) {
     const proxy = this.createProxy(params.type, params);
     if (node) {
       proxy.node = node;
     }
-    await proxy.deserialize(params);
+ 
+    proxy.deserialize(params);
 
     this.save2Tree(proxy.id, proxy);
 
@@ -216,12 +214,14 @@ export default class ObjectManager {
     });
 
     if (parent) {
-      const parentProxy = this.getObjectById(parent.userData.__pId);
+      const parentProxy = this.app.getObjectByNode(parent);
       if (parentProxy) parentProxy.add(proxy);
     }
 
     return proxy;
   }
+
+
 
   /**
    * @description 添加对象

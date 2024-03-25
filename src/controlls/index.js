@@ -1,4 +1,4 @@
 import CameraController from "./CameraController";
+import TransformController from "./TransformController";
 
-// eslint-disable-next-line import/prefer-default-export
-export { CameraController };
+export { CameraController, TransformController };

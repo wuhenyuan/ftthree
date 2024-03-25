@@ -100,7 +100,7 @@ export default class ModelProxy extends EffectProxy {
                 } else {
                   params = e;
                 }
-                await this.objects.createObjectFromNode(params, target);
+                this.objects.createObjectFromNode(params, target);
                 // childProxy._styleType = StyleMappingType[this.constructor.type]; // 同步材质类型
               }
             }

@@ -1,0 +1,196 @@
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
+import BaseController from './BaseController';
+import { ObjectUtils, MathTool } from '../utils';
+import { Layers } from '../enum';
+
+export default class TransformController extends BaseController {
+  constructor(app) {
+    super(app);
+
+    this.mainControls = this.createControls();
+    this.app.scene.add(this.mainControls);
+
+    this.lesserControls = this.createControls();
+    this.lesserControls.isLesserControls = true;
+    this.lesserControls._gizmo.helper.translate.traverse(el => {
+      ObjectUtils.utilsSetLayers(el, Layers.hidden);
+    });
+
+    this.setLesserControlsChildVisibility({
+      // 隐藏XY,YZ,XZ
+      state: {
+        XY: 0,
+        YZ: 0,
+        XZ: 0
+      }
+    });
+
+    this.app.scene.add(this.lesserControls);
+
+    this.modeMap = {
+      translate: 'position',
+      rotate: 'rotation',
+      scale: 'scale'
+    };
+  }
+
+  createControls() {
+    const controls = new TransformControls(this.app.activeCamera, this.app.domElement);
+    controls._plane.geometry.scale(10000, 10000, 1);
+
+    ObjectUtils.utilsSetLayers(controls, Layers.ignoreRaycast);
+    controls.getRaycaster().layers.enable(Layers.ignoreRaycast);
+
+    controls.addEventListener('dragging-changed', event => {
+      this.app.camera.controls.enabled = !event.value;
+    });
+
+    // objectChange change mouseUp
+    controls.addEventListener('objectChange', event => {
+      const { object } = event.target;
+      if (object) {
+        const proxy = this.app.getObjectByNode(object);
+        if (proxy) {
+          this.updateTransForm(event.target.mode, proxy);
+          this.app.events.emitTransformEvent(proxy, event.target.mode);
+        }
+      }
+
+      this.app.input.signControlState(true); // 控制器操作过程中停用input的输入
+    });
+
+    controls.addEventListener('mouseUp', event => {
+      const { object } = event.target;
+      if (object) {
+        const proxy = this.app.getObjectByNode(object);
+        if (proxy) {
+          this.updateTransForm(event.target.mode, proxy);
+          this.app.events.emitTransformEndEvent(proxy, event.target.mode);
+        }
+      }
+
+      this.app.input.signControlState(false);
+    });
+
+    return controls;
+  }
+
+  updateTransForm(mode, object) {
+    if (!object.isProxy) return;
+    const _mode = this.modeMap[mode];
+    let value = object.node[_mode].toArray();
+
+    if (_mode === 'rotation') value = MathTool.radiansToAngles(value.slice(0, 3));
+
+    object[`_${_mode}`] = value;
+  }
+
+  setLesserControlsChildVisibility(event) {
+    const { state } = event;
+    const mode = event.mode || 'translate';
+    const childNames = Object.keys(state);
+    if (mode === 'translate') {
+      // translate
+      this.lesserControls._gizmo.gizmo.translate.traverse(el => {
+        if (childNames.includes(el.name)) {
+          ObjectUtils.utilsSetLayers(el, state[el.name] ? Layers.default : Layers.hidden);
+        }
+      });
+      this.lesserControls._gizmo.picker.translate.traverse(el => {
+        if (childNames.includes(el.name)) {
+          ObjectUtils.utilsSetLayers(el, state[el.name] ? Layers.default : Layers.hidden);
+        }
+      });
+    }
+
+    if (mode === 'rotate') {
+      // rotate
+      this.lesserControls._gizmo.gizmo.rotate.traverse(el => {
+        if (childNames.includes(el.name)) {
+          ObjectUtils.utilsSetLayers(el, state[el.name] ? Layers.default : Layers.hidden);
+        }
+      });
+      this.lesserControls._gizmo.picker.rotate.traverse(el => {
+        if (childNames.includes(el.name)) {
+          ObjectUtils.utilsSetLayers(el, state[el.name] ? Layers.default : Layers.hidden);
+        }
+      });
+    }
+  }
+
+  /**
+   * @description 设置主控制器当前变换的对象, 次控制器变换对象等同当前设置对象，次控制器会丢失当前对象的控制权
+   * @param {object} object - 当前对象
+   */
+  attach(object) {
+    if (!object || !object.isProxy) return null;
+    if (object.node === this.lesserControls.object) this.detachToLesser();
+    this.mainControls.attach(object.node);
+
+    return this.mainControls;
+  }
+
+  /**
+   * @description 移除主控制器当前变换的对象
+   * @param {object} object - 当前对象
+   */
+  detach() {
+    this.mainControls.detach();
+
+    return this.mainControls;
+  }
+
+  /**
+   * @description 设置次控制器当前变换的对象, 主控制器变换对象等同当前设置对象，主控制器会丢失当前对象的控制权
+   * @param {object} object - 当前对象
+   */
+  attachToLesser(object) {
+    if (!object.isProxy) return null;
+    if (object.node === this.mainControls.object) this.detach();
+    this.lesserControls.attach(object.node);
+
+    return this.lesserControls;
+  }
+
+  /**
+   * @description 移除次控制器当前变换的对象
+   * @param {object} object - 当前对象
+   */
+  detachToLesser() {
+    this.lesserControls.detach();
+
+    return this.lesserControls;
+  }
+
+  /**
+   * @description 设置主控制器变换模式
+   * @param {string} mode - 变换模式 translate平移 rotate旋转 scale缩放
+   */
+  setMode(mode) {
+    if (mode !== 'translate' && mode !== 'rotate' && mode !== 'scale') return;
+    this.mainControls.setMode(mode);
+  }
+
+  /**
+   * @description 获取主控制器变换模式
+   */
+  getMode() {
+    return this.mainControls.mode;
+  }
+
+  /**
+   * @description 设置次控制器变换模式
+   * @param {string} mode - 变换模式 translate平移 rotate旋转 scale缩放
+   */
+  setLesserMode(mode) {
+    if (mode !== 'translate' && mode !== 'rotate' && mode !== 'scale') return;
+    this.lesserControls.setMode(mode);
+  }
+
+  /**
+   * @description 获取主控制器变换模式
+   */
+  getLesserMode() {
+    return this.lesserControls.mode;
+  }
+}

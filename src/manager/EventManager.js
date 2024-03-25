@@ -1,13 +1,24 @@
 import EventEmitter from 'eventemitter3';
 import { BaseUtils, ObjectUtils } from '../utils';
-import { _sceneLoadingEvent, _clickSelectedEvent, _clickEvent } from '../events';
-
+import {
+  _sceneLoadingEvent,
+  _clickSelectedEvent,
+  _clickEvent,
+  _hoverInEvent,
+  _hoverOutEvent,
+  _transformEvent,
+  _transformEndEvent
+} from '../events';
 
 export default class EventManager extends EventEmitter {
   constructor(app) {
     super();
     this.app = app;
     this.tags = new Map();
+    this.hovers = {
+      in: [],
+      out: []
+    };
     this.sceneLoadingProgress = 0;
 
     this.app.loader.mainManager.onProgress = (url, itemsLoaded, itemsTotal) => {
@@ -47,21 +58,97 @@ export default class EventManager extends EventEmitter {
 
       if (result) {
         if (result.object) {
-          const objs = ObjectUtils.utilsFindParents(result.object, (obj) => {
+          const objs = ObjectUtils.utilsFindParents(result.object, obj => {
             return this.hasEvent(_clickEvent.type, obj);
           });
           if (objs.length) {
             objs.forEach(obj => {
               this.emit(_clickEvent.type, obj, {
-                ...result,
-                eventTarget: obj
+                ...result
               });
             });
           }
         }
       }
     }
-    
+  }
+
+  /**
+   * 触发悬停事件相关事件
+   *
+   * @param {Array} results - 射线结果
+   */
+  emitHoverEvent(results) {
+    if (!results.length) {
+      this.emitHoverOutEvent(this.hovers.out);
+    } else {
+      const [result] = results;
+      const inHovers = ObjectUtils.utilsFindParents(result.object, obj => {
+        return this.hasEvent(_hoverInEvent.type, obj);
+      });
+      this.emitHoverInEvent(inHovers, result);
+
+      const outHovers = [];
+      this.hovers.out.forEach(el => {
+        if (!inHovers.includes(el)) outHovers.push(el);
+      });
+      this.emitHoverOutEvent(outHovers);
+    }
+  }
+
+  /**
+   * 触发悬停进入事件
+   *
+   * @param {Array} objs - 绑定事件代理对象
+   * @param {object} result - 射线结果
+   */
+  emitHoverInEvent(objs, result) {
+    objs.forEach(obj => {
+      if (!obj._hover && this.hasEvent(_hoverInEvent.type, obj)) {
+        obj._hover = true;
+        this.emit(_hoverInEvent.type, obj, {
+          ...result
+        });
+      }
+    });
+  }
+
+  /**
+   * 触发悬停离开事件
+   *
+   * @param {Array} objs - 绑定事件代理对象
+   */
+  emitHoverOutEvent(objs) {
+    objs.forEach(obj => {
+      if (obj._hover && this.hasEvent(_hoverInEvent.type, obj)) {
+        obj._hover = false;
+        this.emit(_hoverOutEvent.type, obj, {});
+      }
+    });
+  }
+
+  /**
+   * 触发对象矩阵发生变换触发事件
+   *
+   * @param {object} obj - 绑定事件代理对象
+   * @param {string} mode - 变换的方式
+   */
+  emitTransformEvent(obj, mode) {
+    this.emit(_transformEvent.type, obj, {
+      mode
+    });
+  }
+
+  /**
+   * 触发对象矩阵变换结束触发事件
+   *
+   * @param {object} obj - 绑定事件代理对象
+   * @param {string} mode - 变换的方式
+   */
+  emitTransformEndEvent(obj, mode) {
+    this.emit(_transformEndEvent.type, obj, {
+      mode
+    });
   }
 
   /**
@@ -77,6 +164,12 @@ export default class EventManager extends EventEmitter {
   addEventListener(event, fn, context, once, tag) {
     if (BaseUtils.isValid(tag)) this.tags.set(tag, fn);
     const _event = this.getEventName(event, context);
+
+    if (context) {
+      if (event === _hoverInEvent.type) ObjectUtils.utilsArrayAddNode(this.hovers.in, context);
+      if (event === _hoverOutEvent.type) ObjectUtils.utilsArrayAddNode(this.hovers.out, context);
+    }
+
     if (once) {
       this.once(_event, fn, context);
     } else {
@@ -110,14 +203,19 @@ export default class EventManager extends EventEmitter {
       this.removeListener(this.getEventName(event, context), _fn, context, once);
     }
 
+    if (context) {
+      if (event === _hoverInEvent.type) ObjectUtils.utilsArrayRemoveNode(this.hovers.in, context);
+      if (event === _hoverOutEvent.type) ObjectUtils.utilsArrayRemoveNode(this.hovers.out, context);
+    }
+
     if (_fn) this.removeListener(this.getEventName(event, context), _fn, context, once);
   }
 
- /**
-  * 根据事件名称删除所有事件
-  *
-  * @param {(string|symbol)} event -事件名称。
-  */
+  /**
+   * 根据事件名称删除所有事件
+   *
+   * @param {(string|symbol)} event -事件名称。
+   */
   removeAllListeners(event) {
     if (event) super.removeAllListeners(event);
   }
@@ -138,15 +236,17 @@ export default class EventManager extends EventEmitter {
   }
 
   emit(event, context, ...args) {
-    console.log(args);
     if (args.length) {
-      const [ arg0 ] = args;
+      const [arg0] = args;
       arg0.type = event;
+      if (context) arg0.eventTarget = context;
     }
     super.emit(this.getEventName(event, context), ...args);
   }
 
   dispose() {
     super.removeAllListeners();
+    this.tags.clear();
+    delete this.hovers;
   }
 }

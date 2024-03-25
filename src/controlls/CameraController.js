@@ -1,11 +1,8 @@
 import { Vector3, MathUtils, MOUSE } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
-// eslint-disable-next-line import/no-unresolved
-import BaseController from './baseController';
-// eslint-disable-next-line import/no-unresolved
+import BaseController from './BaseController';
 import { MathTool, BaseUtils } from '../utils';
-// eslint-disable-next-line import/no-unresolved
-import FTBox3 from '../Object/FTBox3';
+import FTBox3 from '../object/FTBox3';
 import createTween from '../animation/TweenTool';
 
 /**
@@ -22,7 +19,7 @@ class CameraController extends BaseController {
 
     this.enableRange = false; // 是否约束范围
 
-    this.orbit.addEventListener('change', this.rangeRestraint.bind(this));
+    this.orbit.addEventListener('change', this.orbitChange.bind(this));
     this.orbit.mouseButtons = {
       LEFT: MOUSE.PAN,
       MIDDLE: MOUSE.DOLLY,
@@ -333,6 +330,11 @@ class CameraController extends BaseController {
    */
   get enableRange() {
     return this._enableRange;
+  }
+
+  orbitChange(event) {
+    this.app.input.signControlState(true);
+    this.rangeRestraint(event);
   }
 
   rangeRestraint(event) {

@@ -19,13 +19,11 @@ import {
   Group,
   Object3D,
   Sprite,
-  REVISION,
-  LinearSRGBColorSpace
+    LinearSRGBColorSpace
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
-import CameraController from '../controlls/CameraController';
-// eslint-disable-next-line import/no-unresolved
+import { CameraController, TransformController } from '../controlls';
 import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
 import logoPng from '../assets/logo/frontop-02.png';
@@ -57,8 +55,7 @@ class App {
    */
 
   constructor(dom, params) {
-    console.log('REVISION', REVISION);
-    // this.private = new WeakMap(); // 私有化获取
+        // this.private = new WeakMap(); // 私有化获取
     this.sceneOpts = params;
     const { environment } = this.sceneOpts;
     /**
@@ -90,7 +87,7 @@ class App {
     this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
 
     this.initScene();
-    this.initCamera();
+    this.initController();
     this.initRenderer(environment.renderer);
     this.initCss3dRenderer();
 
@@ -222,13 +219,18 @@ class App {
   /**
    * 初始化相机
    */
-  initCamera() {
+  initController() {
     this.renderCamera = new Camera(45, this.size[0], this.size[1], 0.1, 10000);
     /**
      * @description 相机
      */
     this.camera = new CameraController(this);
     this.scene.add(this.activeCamera);
+
+    /**
+     * @description TransformController
+     */
+    this.transform = new TransformController(this);
   }
 
   get activeCamera() {
@@ -405,8 +407,6 @@ class App {
     this.environment = opts;
   }
 
-  initController() {}
-
   initEffect(opts) {
     this.EffectManager.setConfig(opts);
   }
@@ -499,9 +499,15 @@ class App {
     this.raycaster.dispose();
     this.properties.dispose();
     this.loader.dispose();
+    this.events.dispose();
   }
 
+  // 场景切换需清除的内容
+  clear() {}
+
+  // 场景销毁
   destroy() {
+    console.log('destroy');
     try {
       if (this.scene.children.length > 0) {
         for (let i = 0; i < this.scene.children.length; i++) {
@@ -642,6 +648,23 @@ class App {
     return this.objectManger.create(params);
   }
 
+
+  /**
+   * @description 创建物体
+   * @param {object} params - 参数列表
+   * @param {string} params.type -  参数
+   * @param {number|string} params.id - 物体 ID，可通过 Utils.generateUUID() 生成唯一标识
+   * @param object3d
+   * @param {string} params.name -  名称
+   * @returns {ftthree.BaseObject}
+   */
+  createFromNode(params, object3d) {
+    return  this.objects.createObjectFromNode({
+      ...params,
+      type: 'common'
+    }, object3d);
+  }
+
   /**
    * @description 克隆对象
    * @param params
@@ -658,6 +681,15 @@ class App {
    */
   getObjectById(id) {
     return this.objects.getObjectById(id);
+  }
+
+  /**
+   *  根据node获取对象方法
+   *
+   * @param  {object} node - 节点对象
+   */
+  getObjectByNode(node) {
+    return this.objects.getObjectById(node.userData.__pId);
   }
 
   /**
