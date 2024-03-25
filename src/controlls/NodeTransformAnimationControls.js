@@ -1,0 +1,418 @@
+import { LineCurve3, CurvePath, Vector3, MathUtils, Matrix4 } from 'three';
+import BaseController from './BaseController';
+import { MathTool, ObjectUtils, BaseUtils } from '../utils';
+
+const _position = new Vector3();
+const _nextPosition = new Vector3();
+const _matrix = new Matrix4();
+const _dir = new Vector3();
+
+const Animations = [
+  'translate',
+  'rotate',
+  'follow',
+]
+
+// 节点动画控制器
+export default class NodeTransformAnimationControls extends BaseController {
+  constructor(app) {
+    super(app);
+    this._animationNodes = new Set();
+
+    this.app.animationManager.regist('NodeTransformAnimationControlsRender', this.render.bind(this));
+  }
+
+  get properties() {
+    return this.app.properties;
+  }
+
+  /**
+   * @description 注册动画
+   * @param {Object3D} node - o3d对象
+   * @param {object} state - 状态数据
+   * @param {string} state.animationType- - 动画类型 translate移动动画 rotate旋转动画
+   */
+  register(node, state) {
+    if (!node || !state || !Animations.includes(state.animationType)) return;
+    const { animationType } = state;
+    const props = this.properties.get(node);
+    this.initProps(props, animationType);
+    const animationProps = props[animationType];
+    if (animationProps.node === undefined) {
+      animationProps.node = node;
+      animationProps.t = 0.0;
+    } else {
+      this.reset(node, animationType);
+    }
+    this._animationNodes.add(node);
+    animationProps.state = state;
+    animationProps.type = animationType;
+    this.setEnabled(node, animationType, true);
+
+    if (animationType === 'translate') this.setupTranslate(node, animationType);
+    if (animationType === 'rotate') this.setupRotate(node, animationType);
+    if (animationType === 'follow') this.setupFollow(node, animationType);
+  }
+
+  initProps(data, animationType) {
+    if(!data[animationType]) data[animationType] = {};
+  }
+
+  // 移除动画
+  unregister(node, animationType) {
+    const props = this.properties.get(node);
+    delete props[animationType];
+    if (!Object.keys(props).length) {
+      this.properties.remove(node);
+
+      this._animationNodes.delete(node);
+    }
+  }
+
+  // 设置动画开关
+  setEnabled(node, animationType, value) {
+    const props = this.properties.get(node);
+    const animationProps = props[animationType];
+    animationProps.enabled = !!value;
+    // props[animationType] = animationProps.enabled;
+
+    if (animationProps.state.change) {
+      animationProps.state.change(node, animationProps.enabled, animationProps.state);
+    }
+  }
+
+  // 设置动作状态
+  setActionState(node, animationType, actionState) {
+    const props = this.properties.get(node);
+    const animationProps = props[animationType];
+    animationProps.actionState = actionState;
+    if (animationProps.actionState === 'resume') this.setEnabled(node, animationType, true);
+    if (animationProps.actionState === 'pause') this.setEnabled(node, animationType, false);
+    if (animationProps.actionState === 'stop') {
+      this.reset(node, animationType);
+      this.setEnabled(node, animationType, false);
+    }
+  }
+
+  // 重置
+  reset(node, animationType) {
+    const props = this.properties.get(node);
+    const animationProps = props[animationType];
+    switch (animationProps.type) {
+      case 'translate':
+        this.resetTranslate(animationProps);
+        break;
+      case 'rotate':
+        break;
+      case 'follow':
+        this.resetFollow(animationProps);
+        break;
+      default:
+        break;
+    }
+
+    node.position.set(...node._getOriginalPosition());
+    node.rotation.set(...node._getOriginalRotation());
+
+    if (node.isCamera && animationProps.target) {
+      this.orbit.target.set(...animationProps.target);
+    }
+  }
+
+  get orbit() {
+    return this.app.camera.orbit;
+  }
+
+  render(dt) {
+    // console.log(dt);
+    this._animationNodes.forEach(node => {
+      const props = this.properties.get(node);
+      Animations.forEach(el => {
+        if (props[el] && props[el].enabled) this.execute(node, props, el, dt);
+      });
+    });
+  }
+
+
+  execute(node, props, animationType, dt) {
+    const animationProps = props[animationType];
+    if (animationProps.type === 'translate') {
+      /**
+       * speed 速度
+       * isRotate 是否跟随路径旋转
+       * pitch 向下俯仰角
+       *
+       */
+      const { speed, isRotate, pitch } = animationProps.state;
+      const delta = (dt / 10) * speed;
+      const { curve } = animationProps; // 运动曲线
+
+      const t = this.getT(node, animationType);
+      if (t > 1.0) return;
+
+      node.position.copy(_position);
+      curve.getPoint(t, _position);
+      node.updateMatrixWorld(true);
+      if (!props.rotate || !props.rotate.enabled) {  // 同时配置了旋转通话，移动动画就不再设置旋转
+        if (isRotate) {
+          // 同步旋转
+          const currentT = MathTool.clamp(t + 0.01 * animationProps.direction, 0.0, 1.0);
+          curve.getPoint(currentT, _nextPosition);
+          if (_position.distanceTo(_nextPosition) <= 0.001) return;
+  
+          node.lookAt(_nextPosition);
+          node.updateMatrixWorld(true);
+  
+          if (pitch) {
+            // const dir = _nextPosition.clone().sub(_position).normalize();
+            _matrix.makeRotationX(pitch);
+            const m = ObjectUtils.utilsMultiplies(_matrix, node.matrix);
+            _dir.setFromMatrixColumn(m, 2);
+            _dir.negate(); // camera light
+            _nextPosition.copy(_position).addScaledVector(_dir, 99);
+            node.lookAt(_nextPosition);
+            node.updateMatrixWorld(true);
+          }
+          // this.rotationFromRitch(node, pitch);
+  
+          if (node.isCamera) {
+            this.orbit.target.copy(_nextPosition);
+          }
+        } else {
+          node.rotation.set(...node._getOriginalRotation());
+        }
+      }
+      
+      animationProps.t += delta * animationProps.direction;
+    } else if (animationProps.type === 'rotate') {
+      const { deltaX, deltaY, deltaZ } = animationProps;
+
+      if (deltaX) {
+        this.executeRotate(node, deltaX * dt, animationProps.directionX, 'x');
+      }
+      if (deltaY) {
+        this.executeRotate(node, deltaY * dt, animationProps.directionY, 'y');
+      }
+      if (deltaZ) {
+        this.executeRotate(node, deltaZ * dt, animationProps.directionY, 'z');
+      }
+    } else if (animationProps.type === 'follow') {
+      const { followTarget } = animationProps.state;
+      if (animationProps.__position.distanceTo(followTarget.position) < 0.001) return;
+
+      node.position.add(followTarget.position.clone().sub(animationProps.__position));
+
+      if (node.isCamera) {
+        this.orbit.target.copy(followTarget.position);
+        this.app.camera.update(true);
+      }
+
+      animationProps.__position = followTarget.position.clone();
+    }
+  }
+
+  executeRotate(node, delta, direction, dimensionality) {
+    node.rotation[dimensionality] += delta * direction;
+  }
+
+  // 获取t [0, 1]
+  getT(node, animationType) {
+    const props = this.properties.get(node);
+    const animationProps = props[animationType];
+    const { loopMode } = animationProps.state;
+    let { t } = animationProps;
+    if (loopMode === 'round') {
+      // yoyo
+      if (t > 1.0 || t < 0.0) {
+        animationProps.direction *= -1;
+        if (t < 0.0) {
+          t = 0.0;
+          animationProps.t = 0.0;
+        }
+        if (t > 1.0) {
+          t = 1.0;
+          animationProps.t = 1.0;
+        }
+      }
+    } else if (loopMode === 'repeat') {
+      if (t > 1.0) {
+        t = 0.0;
+        animationProps.t = 0.0;
+      }
+    } else if (t > 1.0) {
+      // none动画到达终点停止
+      this.setEnabled(node, animationType, false);
+    }
+
+    return t;
+  }
+
+  setupTranslate(node, animationType) {
+    const props = this.properties.get(node);
+    const animationProps = props[animationType];
+    if (animationProps.state.points && animationProps.state.points.length) {
+      const _curvePath = new CurvePath();
+      let _v1;
+      let _v2;
+      animationProps.curve = _curvePath;
+      if (BaseUtils.isArray(animationProps.state.points[0])) {  // 数组嵌数组
+        const l = animationProps.state.points.length - 1;
+        for (let i = 0; i < l; i++) {
+          _v1 = new Vector3().fromArray(animationProps.state.points[i]);
+          _v2 = new Vector3().fromArray(animationProps.state.points[i + 1]);
+
+          this.generateCurvePathLine3(_v1, _v2, animationProps.state.height, _curvePath);
+        }
+      } else {
+        const l = animationProps.state.points.length / 3 - 1;
+        for (let i = 0; i < l; i++) {
+          _v1 = new Vector3().fromArray(animationProps.state.points, i * 3);
+          _v2 = new Vector3().fromArray(animationProps.state.points, (i + 1) * 3);
+          this.generateCurvePathLine3(_v1, _v2, animationProps.state.height, _curvePath);
+        }
+      }
+
+      animationProps.length = _curvePath.getLength();
+
+      this.pitchDeg2Rag(animationProps, 0, 89);
+
+      //   animationProps.time = animationProps.length / animationProps.state.speed;
+      //   animationProps.t = animationProps.length / animationProps.state.speed;
+
+      this.resetTranslate(animationProps);
+
+      node._getOriginalRotation();
+      node._getOriginalPosition();
+
+      if (node.isCamera) {
+        animationProps.target = this.orbit.target.toArray();
+      }
+    }
+  }
+
+  generateCurvePathLine3(v1, v2, height, curvePath) {
+    if (height) {
+      // eslint-disable-next-line no-param-reassign
+      v1.y += height;
+      // eslint-disable-next-line no-param-reassign
+      v2.y += height;
+    }
+    const _curve = new LineCurve3(v1, v2);
+
+    curvePath.add(_curve);
+  }
+
+  pitchDeg2Rag(data, min, max) {
+    // 向下的俯仰角
+    if (data.state && data.state.pitch) {
+      // 转弧度
+      data.state.pitch = MathTool.angleToRadian(-MathUtils.clamp(data.state.pitch, min, max));
+    }
+  }
+
+  headingDeg2Rag(data, min, max) {
+    // 偏航角
+    if (data.state && data.state.heading) {
+      // 转弧度
+      data.state.heading = MathTool.angleToRadian(MathUtils.clamp(data.state.heading, min, max));
+    }
+  }
+
+  resetTranslate(data) {
+    data.t = 0.0;
+    data.direction = 1.0; // 1正向 -1反向
+  }
+
+  resetFollow(data) {
+    // animationProps.t = -1;
+    this.orbit.enablePan = data.oldEnablePan;
+    delete data.oldEnablePan;
+  }
+
+  setupRotate(node, animationType) {
+    const props = this.properties.get(node);
+    const animationProps = props[animationType];
+    const { state } = animationProps;
+    animationProps.tx = 0.0;
+    animationProps.ty = 0.0;
+    animationProps.tz = 0.0;
+    if (state.durationX) animationProps.deltaX = (Math.PI * 2.0) / state.durationX;
+    else animationProps.deltaX = 0;
+    if (state.durationY) animationProps.deltaY = (Math.PI * 2.0) / state.durationY;
+    else animationProps.deltaY = 0;
+    if (state.durationZ) animationProps.deltaZ = (Math.PI * 2.0) / state.durationZ;
+    else animationProps.deltaZ = 0;
+
+    if (state.directionX === 'clockwise') animationProps.directionX = -1.0; // 顺时针
+    if (state.directionX === 'counterclockwise') animationProps.directionX = 1.0; // 逆时针
+
+    if (state.directionY === 'clockwise') animationProps.directionY = -1.0;
+    if (state.directionY === 'counterclockwise') animationProps.directionY = 1.0;
+
+    if (state.directionZ === 'clockwise') animationProps.directionZ = -1.0;
+    if (state.directionZ === 'counterclockwise') animationProps.directionZ = 1.0;
+
+    node._getOriginalRotation();
+  }
+
+  setupFollow(node, animationType) {
+    const props = this.properties.get(node);
+    const animationProps = props[animationType];
+    // animationProps.orientation = animationProps.state.followTarget.getWorldDirection(_dir).clone(); // 朝向
+    animationProps.orientation = new Vector3(0, 0, 1); // 朝向
+    this.pitchDeg2Rag(animationProps, 5, 89);
+    this.headingDeg2Rag(animationProps, 0, 365);
+
+    animationProps.oldEnablePan = this.orbit.enablePan;
+    this.orbit.enablePan = false;
+
+    if (node.isCamera) {
+      node.position.copy(
+        animationProps.state.followTarget.position
+          .clone()
+          .addScaledVector(animationProps.orientation, animationProps.state.distance)
+      );
+      this.orbit.target.copy(animationProps.state.followTarget.position);
+      this.app.camera.update(true);
+      // this.orbit.object.updateMatrixWorld(true);
+    }
+
+    animationProps.__position = animationProps.state.followTarget.position.clone();
+
+    const { pitch, heading } = animationProps.state;
+    if (pitch) {
+      _matrix.makeRotationX(pitch);
+      _matrix.premultiply(_matrix.clone().makeRotationY(heading));
+      const m = ObjectUtils.utilsMultiplies(_matrix, node.matrix);
+
+      _dir.setFromMatrixColumn(m, 2);
+      // _dir.negate(); // camera light
+      node.position.copy(
+        animationProps.state.followTarget.position
+          .clone()
+          .addScaledVector(_dir, animationProps.state.distance)
+      );
+      this.app.camera.update(true);
+      // this.orbit.object.updateMatrixWorld(true);
+    }
+  }
+
+  // ../
+  rotationFromRitch(node, pitch) {
+    if (pitch) {
+      // const dir = _nextPosition.clone().sub(_position).normalize();
+      _matrix.makeRotationX(pitch);
+      const m = ObjectUtils.utilsMultiplies(_matrix, node.matrix);
+      _dir.setFromMatrixColumn(m, 2);
+      _dir.negate(); // camera light
+      _nextPosition.copy(_position).addScaledVector(_dir, 99);
+      node.lookAt(_nextPosition);
+      node.updateMatrixWorld(true);
+    }
+  }
+
+  dispose() {
+    this._animationNodes.clear();
+    this.orbit.enablePan = true;
+  }
+}

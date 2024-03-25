@@ -119,11 +119,14 @@ export default class InputManager {
     }
     if (!this.enabled || this.controlActivated) return;
     this.updatePointer(event);
-    const results = this.app.raycaster.intersectObjects(
-      ObjectUtils.utilsGetObject3dByProxy(this.app.events.hovers.in),
-      event
-    );
-    this.app.events.emitHoverEvent(results, event);
+    if (this.app.events.hovers.in && this.app.events.hovers.in.length) {
+      const results = this.app.raycaster.intersectObjects(
+        ObjectUtils.utilsGetObject3dByProxy(this.app.events.hovers.in),
+        event
+      );
+      this.app.events.emitHoverEvent(results, event);
+    }
+
   }
 
   /**
@@ -155,7 +158,7 @@ export default class InputManager {
     }
 
     const results = this.app.raycaster.intersectObjects(this.app.scene, event);
-    // console.log(results);
+    console.log(results);
     this.app.events.emitClickEvent(results, event);
   }
 

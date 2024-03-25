@@ -207,7 +207,7 @@ export default class ObjectManager {
  
     proxy.deserialize(params);
 
-    this.save2Tree(proxy.id, proxy);
+    this.save2Tree(proxy.id, proxy);  
 
     const parent = ObjectUtils.utilsFindParent(node, el => {
       return el._hasProxy() && el !== node;

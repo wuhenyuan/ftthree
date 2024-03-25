@@ -19,11 +19,12 @@ import {
   Group,
   Object3D,
   Sprite,
-    LinearSRGBColorSpace
+  LinearSRGBColorSpace,
+  Clock
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
-import { CameraController, TransformController } from '../controlls';
+import { CameraController, TransformController, NodeTransformAnimationControls } from '../controlls';
 import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
 import logoPng from '../assets/logo/frontop-02.png';
@@ -73,6 +74,8 @@ class App {
 
     // 禁止场景右键菜单弹出
     this.domElement.addEventListener('contextmenu', this.onContextMenuEvent);
+
+    this.clock = new Clock();
 
     /**
      * @description 动画控制器
@@ -142,8 +145,10 @@ class App {
 
     // when render
     const sceneRender = () => {
+      const delta = this.clock.getDelta(); // 帧时间 毫秒
+      const time = this.clock.getElapsedTime(); // 总时间
       this.camera.update();
-      this.animationManager.excute(); // 镜面材质需渲染前更新
+      this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
       if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
       if (!this.EffectManager.enable) {
@@ -231,6 +236,8 @@ class App {
      * @description TransformController
      */
     this.transform = new TransformController(this);
+
+    this.nodeTransformAnimation = new NodeTransformAnimationControls(this);
   }
 
   get activeCamera() {
@@ -520,6 +527,7 @@ class App {
       this.disposeEvents();
       this.disposeMgr();
       this._extendPmrem.dispose();
+      if (this.nodeTransformAnimation) this.nodeTransformAnimation.dispose();
       this.scene.clear();
       this.camera = null;
       this.canvas = null;

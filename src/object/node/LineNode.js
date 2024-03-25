@@ -29,6 +29,10 @@ export default class LineNode extends BaseNode {
     if (value) {
       this.add(value);
       this._isReady = true;
+
+      // eslint-disable-next-line no-proto
+      this._line.raycast = this.line.geometry.__proto__.raycast;
+      this._line.ignoreBVH = true;
     }
   }
 
@@ -54,6 +58,7 @@ export default class LineNode extends BaseNode {
 
   /**
    * 设置/获取线颜色方法
+   *
    * @param {number|string|Color3} value - 颜色字段
    */
   set color(value) {
@@ -71,6 +76,7 @@ export default class LineNode extends BaseNode {
 
   /**
    *  设置/获取线速度
+   *
    *  @param {number} value - 线强度
    */
   set speed(value) {
@@ -84,6 +90,7 @@ export default class LineNode extends BaseNode {
 
   /**
    *  设置/获取线贴图
+   *
    *  @param {string} value - 线贴图
    */
   set map(value) {
@@ -93,6 +100,7 @@ export default class LineNode extends BaseNode {
 
   /**
    *  设置/获取线透明度
+   *
    *  @param {number} value - 线强度
    */
   set opacity(value) {

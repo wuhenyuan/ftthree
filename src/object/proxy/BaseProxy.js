@@ -367,7 +367,7 @@ class BaseProxy {
   }
 
   /**
-   * 矩阵变换
+   * @description 矩阵变换
    *
    * @param {string} property - 变换的属性
    * @param {Array<number>} start - 开始状态
@@ -398,7 +398,7 @@ class BaseProxy {
   }
 
   /**
-   * 聚焦对象
+   * @description 聚焦对象
    *
    * @param {number} time - 时间（秒）
    * @param {Array} direction - 聚焦对象朝向方向
@@ -418,6 +418,88 @@ class BaseProxy {
       target: data.center.toArray(),
       time
     });
+  }
+
+  /**
+   * @description 持续移动动画
+   *
+   * @param {Array<Array|number>} points - 移动的路径点
+   * @param {string} loopMode - 循环模式，none：不循环；round：往返循环；repeat：从头循环
+   * @param {string} isRotate - 是否沿路径旋转模型， true同步 false不同步
+   * @param {number} speed - 移动的速度
+   */
+  moving(points, loopMode, isRotate, speed) {
+    this.app.nodeTransformAnimation.register(this.node, {
+      points,
+      loopMode,
+      isRotate,
+      speed,
+      animationType: 'translate'
+    });
+  }
+
+  /**
+   * @description 暂停移动动画
+   */
+  pauseMoving() {
+    this.app.nodeTransformAnimation.setActionState(this.node, 'translate' , 'pause');
+  }
+
+  /**
+   * @description 恢复移动动画
+   */
+  resumeMoving() {
+    this.app.nodeTransformAnimation.setActionState(this.node, 'translate' , 'resume');
+  }
+
+  /**
+   * @description 停止移动动画
+   */
+  stopMoving() {
+    this.app.nodeTransformAnimation.setActionState(this.node, 'translate' , 'stop');
+  }
+
+  /**
+   * @description 持续旋转动画
+   *
+   * @param {number} durationX - X 轴旋转周期（单位：秒）,默认 0
+   * @param {number} durationY - Y 轴旋转周期（单位：秒）,默认 0
+   * @param {number} durationZ - Z 轴旋转周期（单位：秒）,默认 0
+   * @param {number} directionX - X 轴旋转方向，clockwise：顺时针方向；counterclockwise：逆时针方向, 默认顺时针clockwise
+   * @param {number} directionY - Y 轴旋转方向，clockwise：顺时针方向；counterclockwise：逆时针方向, 默认顺时针clockwise
+   * @param {number} directionZ - Z 轴旋转方向，clockwise：顺时针方向；counterclockwise：逆时针方向, 默认顺时针clockwise
+   */
+  rotating(durationX = 0, durationY = 0, durationZ = 0, directionX = 'clockwise', directionY = 'clockwise', directionZ = 'clockwise') {
+    this.app.nodeTransformAnimation.register(this.node, {
+      durationX,
+      durationY,
+      durationZ,
+      directionX,
+      directionY,
+      directionZ,
+      animationType: 'rotate'
+    });
+  }
+
+  /**
+   * @description 暂停移动动画
+   */
+  pauseRotating() {
+    this.app.nodeTransformAnimation.setActionState(this.node, 'rotate' , 'pause');
+  }
+
+   /**
+    * @description 恢复移动动画
+    */
+   resumeRotating() {
+    this.app.nodeTransformAnimation.setActionState(this.node, 'rotate' , 'resume');
+  }
+
+  /**
+   * @description 停止移动动画
+   */
+  stopRotating() {
+    this.app.nodeTransformAnimation.setActionState(this.node, 'rotate' , 'stop');
   }
 
   /**

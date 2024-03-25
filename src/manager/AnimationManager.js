@@ -10,12 +10,17 @@ class AnimationManager {
     this.raf = null;
   }
 
+  /**
+   * @param {number} dt - 每一帧运行的时间
+   * @param {number} time - 运行的总时间
+   * 
+   */
   // eslint-disable-next-line consistent-return
-  excute() {
+  excute(dt, time) {
     const l = this;
     if (l.isRunning && l.animationHandlers.length > 0) {
       for (let d = 0; d < l.animationHandlers.length; d++) {
-        if (l.animationHandlers[d].executable) l.animationHandlers[d].func();
+        if (l.animationHandlers[d].executable) l.animationHandlers[d].func(dt, time);
       }
     }
   }

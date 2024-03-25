@@ -10,7 +10,6 @@
 import { DataUtils, Matrix3, Matrix4, Vector3 } from 'three';
 import FTBox3 from '../object/FTBox3';
 
-
 /**
  * @description object工具
  */
@@ -440,12 +439,12 @@ class ObjectUtils {
     });
   }
 
-/**
- * 更新贴图的变换矩阵
- *
- * @param {Texture} map-贴图对象
- * @param map
- */
+  /**
+   * 更新贴图的变换矩阵
+   *
+   * @param {Texture} map-贴图对象
+   * @param map
+   */
   static utilsUpdateUvTransform(map) {
     if (map.matrixAutoUpdate === true) {
       map.updateMatrix();
@@ -464,24 +463,88 @@ class ObjectUtils {
    * @param objs
    */
   static utilsGetObject3dByProxy(objs) {
-    if (Array.isArray(objs))
-      return objs.map(obj => obj.node);
+    if (Array.isArray(objs)) return objs.map(obj => obj.node);
     return objs.node;
   }
 
-   /**
-    * 设置object3d到指定图层
-    *
-    * @param {Object3d} object-3d对象
-    * @param {number} layer-指定图层
-    * @param object
-    * @param layer
-    */
+  /**
+   * 设置object3d到指定图层
+   *
+   * @param {Object3d} object-3d对象
+   * @param {number} layer-指定图层
+   * @param object
+   * @param layer
+   */
   static utilsSetLayers(object, layer) {
     if (!object.isObject3D) return;
-    object.traverse((el) => el.layers.set(layer));
+    object.traverse(el => el.layers.set(layer));
   }
 
+  /**
+   * 计算 矩阵1 乘 矩阵2 , 不会改变原矩阵
+   *
+   * @param matrix1 - 矩阵1
+   * @param matrix2 - 矩阵2
+   * @param target - 计算结果，可以不传
+   */
+  static utilsMultiply(matrix1, matrix2, target) {
+    const _target = target || new Matrix4();
+    _target.multiplyMatrices(matrix2, matrix1);
+    return _target;
+  }
+
+  /**
+   * 计算 矩阵连乘 , 不会改变原矩阵
+   * 参数传多个矩阵，会按顺序乘
+   */
+  static utilsMultiplies() {
+    const result = new Matrix4();
+    if (arguments[0] && arguments[0].length) {
+      const count = arguments[0].length;
+      if (count >= 2) {
+        this.utils_multiply(arguments[0][0], arguments[0][1], result);
+
+        for (let i = 2; i < count; i++) result.multiplyMatrices(arguments[0][i], result);
+      }
+    } else {
+      const count = arguments.length;
+
+      if (count >= 2) {
+        this.utils_multiply(arguments[0], arguments[1], result);
+
+        for (let i = 2; i < count; i++) result.multiplyMatrices(arguments[i], result);
+      }
+    }
+
+    return result;
+  }
+
+  /**
+   * 路径由物体转到世界坐标系
+   *
+   * @param {Array} path - 路径
+   * @param {Array} position - 坐标
+   */
+  static utilsPathToWorld(path, position) {
+    for (let i = 0; i < path.length; i += 3) {
+      path[i] = this.utilsToFixed(path[i] + position[0], 2);
+      path[i + 1] = this.utilsToFixed(path[i + 1] + position[1], 2);
+      path[i + 2] = this.utilsToFixed(path[i + 2] + position[2], 2);
+    }
+  }
+
+  /**
+   * n保留k位小数
+   *
+   * @param n
+   * @param k
+   * @returns {number}
+   */
+  static utilsToFixed(n, k) {
+    // eslint-disable-next-line no-restricted-properties
+    const m = Math.pow(10, k);
+    return Math.round(n * m) / m;
+  }
 }
 
 export default ObjectUtils;

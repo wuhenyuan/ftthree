@@ -9,6 +9,21 @@ Object3D.prototype._hasProxy = function () {
   return this.userData?.__pId !== undefined;
 };
 
+Object3D.prototype._getOriginalScale = function() {
+  if (!this.userData.originalScale) this.userData.originalScale = this.scale.toArray();
+  return this.userData.originalScale;
+}
+
+Object3D.prototype._getOriginalRotation = function() {
+  if (!this.userData.originalRotation) this.userData.originalRotation = this.rotation.toArray();
+  return this.userData.originalRotation;
+}
+
+Object3D.prototype._getOriginalPosition = function() {
+  if (!this.userData.originalPosition) this.userData.originalPosition = this.position.toArray();
+  return this.userData.originalPosition;
+}
+
 /**
  * 材质获取源材质方法(用于参照)
  */

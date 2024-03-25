@@ -1,4 +1,5 @@
 import BaseProxy from './BaseProxy';
+import { ObjectUtils } from '../../utils';
 
 export default class LineProxy extends BaseProxy {
   static type = 'Line';
@@ -129,6 +130,24 @@ export default class LineProxy extends BaseProxy {
 
   get opacity() {
     return this.node.style.opacity;
+  }
+
+  /**
+   * 获取线路径点
+   */
+  generatePath() {
+    if (this.line && this.line.geometry &&  this.line.geometry.isMeshLine) {
+      const { positions } = this.line.geometry;
+      const l = positions.length / 6;
+      const path = [];
+      for (let i = 0; i < l; i++) {
+        path.push(positions[i * 6], positions[i * 6 + 1], positions[i * 6 + 2]);
+      }
+      ObjectUtils.utilsPathToWorld(path, this.node.position.toArray());
+
+      return path;
+    }
+    return null;
   }
 
   /**
