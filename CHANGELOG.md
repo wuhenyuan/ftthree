@@ -1,4 +1,4 @@
-## 0.3.5 (2024-03-21)
+## 0.3.5 (2024-03-22)
 
 ### ✨ Features | 新功能
 
@@ -201,6 +201,7 @@
 - **components:** 新增昼夜变换 ([6bb2d2c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6bb2d2c))
 - **components:** 新增柱状图图层 ([acee60f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/acee60f))
 - **components:** 新增 css3d 窗口 ([e298038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e298038))
+- **components:** 新增 css3drenderer ([fb3cd8f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fb3cd8f))
 - **components:** 新增 fbxtest ([f5aad2a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5aad2a))
 - **components:** 新增 fxaa 的抗锯齿 ([5c4df56](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c4df56))
 - **components:** 新增 hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08d29bd))

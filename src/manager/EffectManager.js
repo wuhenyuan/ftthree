@@ -14,13 +14,14 @@ import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
 import { BaseUtils } from '../utils';
+import LUTEffect from '../effect/LUTEffect';
 
 class EffectManager {
   constructor(sceneObj) {
     this._config = BaseUtils.merge({}, postprocessingParams);
     this.domElement = sceneObj.domElement;
     this._effectList = []; // effect数组
-    this._passes = [];
+    this._passes = {};
     this._scene = sceneObj.scene;
     this._renderer = sceneObj.renderer;
     this._camera = sceneObj.camera;
@@ -44,6 +45,7 @@ class EffectManager {
     this.addSmaaEffect(_config.postEffect.smaa);
     this.addMsaaEffect(_config.postEffect.msaa);
     this.addFxaaEffect(_config.postEffect.fxaa);
+    this.addLutEffect(_config.postEffect.lut);
     this.addEffects();
   }
 
@@ -58,19 +60,38 @@ class EffectManager {
   }
 
   /**
+   * @description 设置渲染到屏幕上
+   */
+  setRenderToScreen() {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const e of this.composer.passes) {
+      e.renderToScreen = !1;
+    }
+    this.composer.passes[this.composer.passes.length - 1].renderToScreen = !0;
+  }
+
+  findActivePassPosition(e) {
+    if (!e) return -1;
+    let t = -1;
+    for (let i = 0; i < this.composer.passes.length; i++) {
+      // eslint-disable-next-line no-unused-expressions
+      this.composer.passes[i].name === e && (t = i);
+    }
+
+    return t;
+  }
+
+  /**
    * @param {string} name
    * @param {*} effect
    * @returns
    */
   addEffect(effect, name) {
-    if (this.getEffect(effect.name)) {
-      console.warn('');
-      return;
-    }
     // eslint-disable-next-line no-param-reassign
     effect.name = name;
     this._effectList.push(effect);
-    this.effectPass.effects.push(effect);
+    this.composer.addPass(effect);
+    this.setRenderToScreen();
   }
 
   /**
@@ -80,8 +101,11 @@ class EffectManager {
   removeEffect(name) {
     const index = this._effectList.findIndex(item => item.name === name);
     if (index > -1) {
+      // eslint-disable-next-line no-param-reassign
+      const effect = this.getEffect(name);
+      this.composer.removePass(effect);
       this._effectList.splice(index, 1);
-      this.effectPass.effects.splice(index, 1);
+      this.setRenderToScreen();
     }
   }
 
@@ -102,11 +126,21 @@ class EffectManager {
    * @description  增加所有后处理方法
    */
   addEffects() {
-    if (this._effectList.length > 0) {
-      const effectPass = new EffectPass(this._camera, ...this._effectList);
-      effectPass.renderToScreen = true;
-      this.effectPass = effectPass;
-      this.composer.addPass(effectPass);
+    if (this._effectList.length > 0 && this.enable) {
+      // const effectPass = new EffectPass(this._camera, ...this._effectList);
+      // effectPass.renderToScreen = true;
+      // this.effectPass = effectPass;
+      // this.composer.addPass(effectPass);
+
+      for (let i = 0; i < this._effectList.length; i++) {
+        const pass = this._effectList[i];
+        this.composer.addPass(pass);
+      }
+      this.setRenderToScreen();
+      // eslint-disable-next-line no-unused-expressions
+      this.findActivePassPosition('CacheBufferPass') > -1
+        ? (this.cachedPasses = this.findActivePassPosition('CacheBufferPass'))
+        : (this.cachedPasses = -1);
     }
   }
 
@@ -126,29 +160,16 @@ class EffectManager {
     effect.strength = opts.strength;
     effect.radius = opts.radius;
     effect.threshold = opts.threshold;
-
+    effect.enabled = opts.enable;
     this.bloomEffect = effect; // 泛光后处理pass
-    this.bloomEffect.enabled = opts.enable;
     this.bloomEffect.selection.layer = 1;
-    if (opts.enable) this._effectList.push(effect);
-  }
-
-  /**
-   * @description 泛光开启
-   * @param {boolean} unrealBloomEnabled - 是否开启
-   */
-  set enableBloom(enable) {
-    this.bloomEffect.enabled = enable;
-    this.bloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
-    if (!enable) {
-      this.removeEffect('bloom');
-    } else {
-      this.addEffect(this.bloomEffect, 'bloom');
+    if (opts.enable) {
+      const pass = new EffectPass(this._camera, this.bloomEffect);
+      this._passes.bloomPass = pass;
+      pass.name = 'bloom';
+      pass.enabled = opts.enable;
+      this._effectList.push(pass);
     }
-  }
-
-  get enableBloom() {
-    return this.bloomEffect.enabled || false;
   }
 
   /**
@@ -167,27 +188,15 @@ class EffectManager {
     effect.strength = opts.strength;
     effect.radius = opts.radius;
     effect.threshold = opts.threshold;
+    effect.enabled = opts.enable;
     this.globalBloomEffect = effect;
-    this.globalBloomEffect.enabled = opts.enable;
-    if (opts.enable) this._effectList.push(effect);
-  }
-
-  /**
-   * @description 泛光开启
-   * @param {boolean} unrealBloomEnabled - 是否开启
-   */
-  set enableGlobalBloom(enable) {
-    this.globalBloomEffect.enabled = enable;
-    this.globalBloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
-    if (!enable) {
-      this.removeEffect('globalBloom');
-    } else {
-      this.addEffect(this.globalBloomEffect, 'globalBloom');
+    if (opts.enable) {
+      const pass = new EffectPass(this._camera, this.globalBloomEffect);
+      this._passes.globalBloomPass = pass;
+      pass.name = 'globalBloom';
+      pass.enabled = opts.enable;
+      this._effectList.push(pass);
     }
-  }
-
-  get enableGlobalBloom() {
-    return this.globalBloomEffect.enabled || false;
   }
 
   /**
@@ -201,24 +210,16 @@ class EffectManager {
       edgeDetectionMode: EdgeDetectionMode.COLOR,
       predicationMode: PredicationMode.DEPTH
     });
-    effect.name = 'smaa';
     this.smaaEffect = effect;
-    effect.enabled = opts.enable;
+    this.smaaEffect.enabled = opts.enable;
     // this.enableSmaa = opts.enable;
-    if (opts.enable) this._effectList.push(effect);
-  }
-
-  set enableSmaa(enable) {
-    this.smaaEffect.enabled = enable;
-    if (!enable) {
-      this.removeEffect('smaa');
-    } else {
-      this.addEffect(this.smaaEffect, 'smaa');
+    if (opts.enable) {
+      const pass = new EffectPass(this._camera, this.smaaEffect);
+      pass.name = 'smaa';
+      pass.enabled = opts.enable;
+      this._passes.smaaPass = pass;
+      this._effectList.push(pass);
     }
-  }
-
-  get enableSmaa() {
-    return this.smaaEffect.enabled || false;
   }
 
   addMsaaEffect(opts) {
@@ -228,7 +229,101 @@ class EffectManager {
     }
   }
 
+  addFxaaEffect(opts) {
+    const effect = new FXAAEffect({ blendFunction: BlendFunction.SET });
+    effect.samples = opts.samples || 16;
+    effect.minEdgeThreshold = opts.minEdgeThreshold || 0.01;
+    effect.maxEdgeThreshold = opts.maxEdgeThreshold || 1;
+    effect.subpixelQuality = opts.subpixelQuality || 1;
+    effect.enabled = opts.enable;
+    effect.name = 'fxaa';
+    this.fxaaEffect = effect;
+    if (opts.enable) {
+      const pass = new EffectPass(this._camera, this.fxaaEffect);
+      pass.name = 'fxaa';
+      pass.enabled = opts.enable;
+      this._passes.fxaaPass = pass;
+      this._effectList.push(pass);
+    }
+  }
+
+  addLutEffect(opts) {
+    const lutManager = new LUTEffect(opts, this._renderer);
+    lutManager.loadingManager.onLoad = () => {
+      this.LUTEffect = lutManager.effect;
+      this._lutManager = lutManager;
+      const pass = new EffectPass(this._camera, this.LUTEffect);
+      pass.name = 'lut';
+      pass.enabled = opts.enable;
+      this._passes.lutPass = pass;
+      if (opts.enable) {
+        this.addEffect(this._passes.lutPass, 'lut');
+      }
+    };
+  }
+
+  set enable(value) {
+    this._enable = value;
+  }
+
+  get enable() {
+    return this._enable;
+  }
+
+  /**
+   * @description 泛光开启
+   * @param {boolean} unrealBloomEnabled - 是否开启
+   */
+  set enableBloom(enable) {
+    this._enableBloom = enable;
+    this.bloomEffect.enabled = enable;
+    this.bloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
+    if (!enable) {
+      this.removeEffect('bloom');
+    } else {
+      this.addEffect(this._passes.bloomPass, 'bloom');
+    }
+  }
+
+  get enableBloom() {
+    return this.bloomEffect.enabled || false;
+  }
+
+  /**
+   * @description 泛光开启
+   * @param {boolean} unrealBloomEnabled - 是否开启
+   */
+  set enableGlobalBloom(enable) {
+    this._enableGlobalBloom = enable;
+    this.globalBloomEffect.enabled = enable;
+    this.globalBloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
+    if (!enable) {
+      this.removeEffect('globalBloom');
+    } else {
+      this.addEffect(this._passes.globalBloomPass, 'globalBloom');
+    }
+  }
+
+  get enableGlobalBloom() {
+    return this.globalBloomEffect.enabled || false;
+  }
+
+  set enableFxaa(enable) {
+    this._enableFxaa = enable;
+    this.fxaaEffect.enabled = enable;
+    if (!enable) {
+      this.removeEffect('fxaa');
+    } else {
+      this.addEffect(this._passes.fxaaPass, 'fxaa');
+    }
+  }
+
+  get enableFxaa() {
+    return this.fxaaEffect.enabled || false;
+  }
+
   set enableMsaa(enable) {
+    this._enableMsaa = enable;
     if (this.samples === 0 && enable) this.samples = 4;
     this.composer.multisampling = enable ? this.samples : 0;
   }
@@ -250,30 +345,53 @@ class EffectManager {
     return this.composer.multisampling;
   }
 
-  addFxaaEffect(opts) {
-    const effect = new FXAAEffect({ blendFunction: BlendFunction.SET });
-    effect.samples = opts.samples || 16;
-    effect.minEdgeThreshold = opts.minEdgeThreshold || 0.01;
-    effect.maxEdgeThreshold = opts.maxEdgeThreshold || 1;
-    effect.subpixelQuality = opts.subpixelQuality || 1;
-    effect.enabled = opts.enable;
-    effect.name = 'fxaa';
-    this.fxaaEffect = effect;
-    if (opts.enable) this._effectList.push(this.fxaaEffect);
-  }
-
-  set enableFxaa(enable) {
-    this.fxaaEffect.enabled = enable;
+  set enableSmaa(enable) {
+    this._enableSmaa = enable;
+    this.smaaEffect.enabled = enable;
     if (!enable) {
-      this.removeEffect('fxaa');
+      this.removeEffect('smaa');
     } else {
-      this.addEffect(this.fxaaEffect, 'fxaa');
+      this.addEffect(this._passes.smaaPass, 'smaa');
     }
   }
 
-  get enableFxaa() {
-    return this.fxaaEffect.enabled;
+  get enableSmaa() {
+    return this.smaaEffect.enabled || false;
   }
+
+  set lutType(value) {
+    this._lutType = value;
+    this._lutManager.type = value;
+  }
+
+  get lutType() {
+    return this._lutManager.type;
+  }
+
+  set lutIntensity(value) {
+     this._lutIntensity = value;
+     this._lutManager.intensity = value;
+  }
+
+  get lutIntensity() {
+    return this._lutManager.intensity;
+  }
+
+  set enableLut(enable) {
+    this._enableLut = enable;
+    this.smaaEffect.enabled = enable;
+    if (!enable) {
+      this.removeEffect('lut');
+    } else {
+      this.addEffect(this._passes.lutPass, 'lut');
+    }
+  }
+
+  get enableLut() {
+    return this._passes.lutPass.enabled;
+  }
+
+
 }
 
 export default EffectManager;

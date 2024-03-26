@@ -1,82 +1,49 @@
-import { LoadingManager, TextureLoader, LinearFilter, ClampToEdgeWrapping } from 'three';
+// import { LoadingManager, TextureLoader, LinearFilter, ClampToEdgeWrapping } from 'three';
 import {
-  LUT3dlLoader,
+  // LUT3dlLoader,
   LUTCubeLoader,
   LookupTexture,
   LUT3DEffect,
   BlendFunction
 } from 'postprocessing';
+import { LoadingManager } from 'three';
 import { Luts } from '../enum';
 
 class LUTEffect {
   constructor(opts, renderer) {
     this._renderer = renderer;
     this._assets = new Map();
-    const loadingManager = new LoadingManager();
-    const lut3dlLoader = new LUT3dlLoader(loadingManager);
-    const lutCubeLoader = new LUTCubeLoader(loadingManager);
-    const textureLoader = new TextureLoader(loadingManager);
-
-    const lutNeutral2 = LookupTexture.createNeutral(2);
-    lutNeutral2.name = 'neutral-2';
-    this._assets.set(lutNeutral2.name, lutNeutral2);
-
-    const lutNeutral4 = LookupTexture.createNeutral(4);
-    lutNeutral4.name = 'neutral-4';
-    this._assets.set(lutNeutral4.name, lutNeutral4);
-
-    const lutNeutral8 = LookupTexture.createNeutral(8);
-    lutNeutral8.name = 'neutral-8';
-    this._assets.set(lutNeutral8.name, lutNeutral8);
-    return new Promise((resolve, reject) => {
-      loadingManager.onLoad = () => resolve(this._assets);
-      loadingManager.onError = url => reject(new Error(`Failed to load ${url}`));
-
-      // eslint-disable-next-line no-restricted-syntax
-      for (const entry of Luts) {
-        if (entry[1] === null) {
-          continue;
-        } else if (/.3dl$/im.test(entry[1])) {
-          lut3dlLoader.load(`${opts.baseURI}img/textures/lut/${entry[1]}`, t => {
-            const lut = t;
-            // eslint-disable-next-line prefer-destructuring
-            lut.name = entry[0];
-            this._assets.set(entry[0], t);
-          });
-        } else if (/.cube$/im.test(entry[1])) {
-          lutCubeLoader.load(`${document.baseURI}img/textures/lut/${entry[1]}`, t => {
-            const lut = t;
-            // eslint-disable-next-line prefer-destructuring
-            lut.name = entry[0];
-            this._assets.set(entry[0], t);
-          });
-        } else {
-          // eslint-disable-next-line no-loop-func
-          textureLoader.load(`${document.baseURI}img/textures/lut/${entry[1]}`, t => {
-            const lut = t;
-            // eslint-disable-next-line prefer-destructuring
-            lut.name = entry[0];
-            lut.generateMipmaps = false;
-            lut.minFilter = LinearFilter;
-            lut.magFilter = LinearFilter;
-            lut.wrapS = ClampToEdgeWrapping;
-            lut.wrapT = ClampToEdgeWrapping;
-            lut.flipY = false;
-            this._assets.set(entry[0], t);
-          });
+    this.loadingManager = new LoadingManager();
+    this.loadLuts(opts);
+    this.effect = null;
+    this.loadingManager.onProgress = (url,total) => {
+        if(total=== Object.keys(Luts).length) {
+            this._type = opts.type;
+            this.effect = this._renderer.capabilities.isWebGL2
+              ? new LUT3DEffect(this._assets.get(opts.type))
+              : new LUT3DEffect(this._assets.get(opts.type).convertToUint8().toDataTexture());
+            this.effect.blendMode.blendFunction = BlendFunction.NORMAL;
+            this.effect.name = 'lut';
+            this.effect.enabled= opts.enable;
         }
-      }
-    });
-    this.initLutPass(opts);
+        
+    };
+    return this.effect;
   }
 
-  initLutPass(opts) {
-    const lut = LookupTexture.from(this._assets.get(opts.type));
-    this.effect = this._renderer.capabilities.isWebGL2
-      ? new LUT3DEffect(lut)
-      : new LUT3DEffect(lut.convertToUint8().toDataTexture());
-    this.effect.blendMode.blendFunction = BlendFunction.ADD;
-    return this.effect;
+  loadLuts(opts) {
+    const lutCubeLoader = new LUTCubeLoader(this.loadingManager);
+    return new Promise((resolve, reject) => {
+      // this.loadingManager.onLoad = () => resolve(this._assets);
+      this.loadingManager.onError = url => reject(new Error(`Failed to load ${url}`));
+      Object.keys(Luts).forEach(name => {
+        lutCubeLoader.load(`${opts.url}/${name}.CUBE`, result => {
+          this._assets.set(name, result);
+        });
+      });
+
+     
+    });
   }
 
   set type(value) {
@@ -88,13 +55,11 @@ class LUTEffect {
     promise
       .then(lutMap => {
         this.effect.lut.dispose();
-
         if (this._renderer.capabilities.isWebGL2) {
           if (this._renderer.getContext().getExtension('OES_texture_float_linear') === null) {
             console.log('Linear float filtering not supported, converting to Uint8');
             lut.convertToUint8();
           }
-
           this.effect.lut = lutMap;
         } else {
           this.effect.lut = lut.convertToUint8().toDataTexture();
@@ -103,7 +68,7 @@ class LUTEffect {
       .catch(error => console.error(error));
   }
 
-  get Type() {
+  get type() {
     return this._type;
   }
 

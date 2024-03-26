@@ -32,16 +32,19 @@ export default class EffectProxy extends BaseProxy {
     const _value = BaseUtils.parseBoolean(value);
     if (_value === this._glow || !this.node) return;
     this._glow = value;
-    if (_value) {
-      this.node.traverse(el => {
-        this.app.EffectManager.bloomEffect.selection.add(el);
-      });
+    if(this.app.EffectManager.bloomEffect) {
+      if (_value) {
+        this.node.traverse(el => {
+          this.app.EffectManager.bloomEffect.selection.add(el);
+        });
+      }
+      else  {
+        this.node.traverse(el => {
+          this.app.EffectManager.bloomEffect.selection.delete(el);
+        });
+      }
     }
-    else  {
-      this.node.traverse(el => {
-        this.app.EffectManager.bloomEffect.selection.delete(el);
-      });
-    }
+   
   }
 
   get glow() {

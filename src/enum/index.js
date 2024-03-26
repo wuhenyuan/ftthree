@@ -160,41 +160,36 @@ const Layers = {
   ignoreRaycast: 31 // 射线不做检测物体，相机可见
 };
 
-
 /**
  * 输出色彩空间
  *
  * @enum {string}
  */
 const OutputColorSpace = {
-  'none':NoColorSpace,
-  'srgb':SRGBColorSpace,
- 'srgb-linear' :LinearSRGBColorSpace,
-  'display-p3':DisplayP3ColorSpace,
-  'display-p3-linear':LinearDisplayP3ColorSpace
+  none: NoColorSpace,
+  srgb: SRGBColorSpace,
+  'srgb-linear': LinearSRGBColorSpace,
+  'display-p3': DisplayP3ColorSpace,
+  'display-p3-linear': LinearDisplayP3ColorSpace
 };
 
-const Luts = new Map([
-	["neutral-2", null],
-	["neutral-4", null],
-	["neutral-8", null],
-	["png/bleach-bypass", "png/bleach-bypass.png"],
-	["png/candle-light", "png/candle-light.png"],
-	["png/cool-contrast", "png/cool-contrast.png"],
-	["png/warm-contrast", "png/warm-contrast.png"],
-	["png/desaturated-fog", "png/desaturated-fog.png"],
-	["png/evening", "png/evening.png"],
-	["png/fall", "png/fall.png"],
-	["png/filmic1", "png/filmic1.png"],
-	["png/filmic2", "png/filmic2.png"],
-	["png/matrix-green", "png/matrix-green.png"],
-	["png/strong-amber", "png/strong-amber.png"],
-	["3dl/cinematic", "3dl/presetpro-cinematic.3dl"],
-	["cube/cinematic", "cube/presetpro-cinematic.cube"],
-	["cube/django-25", "cube/django-25.cube"]
-]);
-
-
+const Luts = {
+  'Arabica 12': null, // 暮光
+  'Chemical 168': null, // 青松
+  'Clayton 33': null, // 灰度
+  'Django 25': null, // 老街
+  'Faded 47': null, // 褪色
+  'Fusion 88': null, // 庞贝城
+  'Hyla 68': null, // 粉黛
+  'Lenox 340': null, // 碧波
+  'Lucky 64': null, // 白日梦
+  'Paladin 1875': null, // 沙尘暴
+  'Pasadena 21': null, // 西西里
+  'Pitaya 15': null, // 莫奈
+  'Sprocket 231': null, // 江南
+  'Teigen 28': null, // 糖果
+  'Zeke 39': null // 暗房
+};
 
 export {
   ProjectionType,

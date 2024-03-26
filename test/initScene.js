@@ -51,7 +51,7 @@ const config = {
       {
         type: 'directionalLight',
         name: '灯光1',
-        intensity: 1,
+        intensity: 2,
         visible: true,
         isHelper: true,
         id: 33333333,
@@ -132,10 +132,9 @@ const config = {
           maxBlur: 10
         },
         lut: {
-          enable: false,
+          enable: true,
           intensity: 1,
-          lutIntensity: 0.1,
-          type: 'Lenox 340',
+          type: 'Arabica 12',
           url: 'http://bi.frontop.cn:60034/bi-system/assets/lut'
         },
         gamma: {
