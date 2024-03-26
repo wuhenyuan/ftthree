@@ -423,12 +423,13 @@ class BaseProxy {
   /**
    * @description 持续移动动画
    *
-   * @param {Array<Array|number>} points - 移动的路径点
-   * @param {string} loopMode - 循环模式，none：不循环；round：往返循环；repeat：从头循环
-   * @param {string} isRotate - 是否沿路径旋转模型， true同步 false不同步
-   * @param {number} speed - 移动的速度
+   * @param {object} params - 参数列表
+   * @param {Array<Array|number>} params.points - 移动的路径点
+   * @param {string} params.loopMode - 循环模式，none：不循环；round：往返循环；repeat：从头循环；默认none
+   * @param {string} params.isRotate - 是否沿路径旋转模型， true同步 false不同步;默认true
+   * @param {number} params.speed - 移动的速度; 默认1
    */
-  moving(points, loopMode, isRotate, speed) {
+  moving({points, loopMode = 'none', isRotate = true, speed = 1}) {
     this.app.nodeTransformAnimation.register(this.node, {
       points,
       loopMode,
@@ -462,14 +463,15 @@ class BaseProxy {
   /**
    * @description 持续旋转动画
    *
-   * @param {number} durationX - X 轴旋转周期（单位：秒）,默认 0
-   * @param {number} durationY - Y 轴旋转周期（单位：秒）,默认 0
-   * @param {number} durationZ - Z 轴旋转周期（单位：秒）,默认 0
-   * @param {number} directionX - X 轴旋转方向，clockwise：顺时针方向；counterclockwise：逆时针方向, 默认顺时针clockwise
-   * @param {number} directionY - Y 轴旋转方向，clockwise：顺时针方向；counterclockwise：逆时针方向, 默认顺时针clockwise
-   * @param {number} directionZ - Z 轴旋转方向，clockwise：顺时针方向；counterclockwise：逆时针方向, 默认顺时针clockwise
+   * @param {object} params - 参数列表
+   * @param {number} params.durationX - X 轴旋转周期（单位：秒）,默认 0
+   * @param {number} params.durationY - Y 轴旋转周期（单位：秒）,默认 0
+   * @param {number} params.durationZ - Z 轴旋转周期（单位：秒）,默认 0
+   * @param {number} params.directionX - X 轴旋转方向，clockwise：顺时针方向；counterclockwise：逆时针方向, 默认顺时针clockwise
+   * @param {number} params.directionY - Y 轴旋转方向，clockwise：顺时针方向；counterclockwise：逆时针方向, 默认顺时针clockwise
+   * @param {number} params.directionZ - Z 轴旋转方向，clockwise：顺时针方向；counterclockwise：逆时针方向, 默认顺时针clockwise
    */
-  rotating(durationX = 0, durationY = 0, durationZ = 0, directionX = 'clockwise', directionY = 'clockwise', directionZ = 'clockwise') {
+  rotating({durationX = 0, durationY = 0, durationZ = 0, directionX = 'clockwise', directionY = 'clockwise', directionZ = 'clockwise'}) {
     this.app.nodeTransformAnimation.register(this.node, {
       durationX,
       durationY,

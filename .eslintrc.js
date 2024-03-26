@@ -54,6 +54,7 @@ module.exports = {
     'import/no-unresolved': [2, { ignore: ['^@/'] }],
     'class-methods-use-this': 'off',
     'array-callback-return': 0,
+    'prefer-rest-params': 0,   // 允许使用 arguments
     'no-param-reassign': [
       'error',
       {
@@ -76,7 +77,9 @@ module.exports = {
           'texture',
           'shader',
           'geometry',
-          'data'
+          'data',
+          'node',
+          'path'
         ]
       }
     ],

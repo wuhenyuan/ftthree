@@ -561,7 +561,7 @@ class CameraController extends BaseController {
     const curTime = times[step];
     const curDelay = Array.isArray(delay) ? delay[step] : delay;
     let curStep = step;
-
+    this.roamingCameraState.version++; // 停止旧的漫游链
     const chainEvent = () => {
       // 链事件
       if (chainEvent.__version !== this.roamingCameraState.version) return; // 版本号不一致停止旧漫游指令
@@ -604,6 +604,82 @@ class CameraController extends BaseController {
       chainEvent
     });
   }
+
+  /**
+   * @description 暂停相机漫游
+   */
+  pauseRoaming() {
+    if (this.flyToTween) {
+      this.flyToTween.pause();
+    }
+  }
+
+  /**
+   * @description 恢复相机漫游
+   */
+  resumeRoaming() {
+    if (this.flyToTween) {
+      this.flyToTween.resume();
+    }
+  }
+
+  /**
+   * @description 停止相机漫游
+   */
+  stopRoaming() {
+    if (this.flyToTween) {
+      this.flyToTween.stop();
+      this.roamingCameraState.version++; // 停止旧的漫游链
+    }
+  }
+
+
+  /**
+   * @description 路径移动相机
+   *
+   * @param {object} params - 参数列表
+   * @param {Array<Array|number>} params.points - 移动的路径点
+   * @param {number} params.height - 相对路线偏移高度
+   * @param {number} params.pitch - 镜头俯仰角(0~89)
+   * @param {string} params.loopMode - 循环模式，none：不循环；round：往返循环；repeat：从头循环；默认none
+   * @param {string} params.isRotate - 是否沿路径旋转模型， true同步 false不同步; 默认true
+   * @param {number} params.speed - 移动的速度, 默认1
+   * @param {Function} params.change - 动画切换开关状态时候触发事件
+   */
+  pathingCamera({points, height, pitch, loopMode = 'none', isRotate = true, speed = 1, change}) {
+    this.app.nodeTransformAnimation.register(this.object, {
+      points,
+      height,
+      pitch,
+      loopMode,
+      isRotate,
+      speed,
+      animationType: 'translate',
+      change
+    });
+  }
+
+  /**
+   * @description 暂停路径移动相机
+   */
+  pausePathing() {
+    this.app.nodeTransformAnimation.setActionState(this.object, 'translate' , 'pause');
+  }
+
+   /**
+    * @description 恢复路径移动相机
+    */
+   resumePathing() {
+    this.app.nodeTransformAnimation.setActionState(this.object, 'translate' , 'resume');
+  }
+
+  /**
+   * @description 停止路径移动相机
+   */
+  stopPathing() {
+    this.app.nodeTransformAnimation.setActionState(this.object, 'translate' , 'stop');
+  }
+
 
   /**
    * @description 获取漫游相机当前进程

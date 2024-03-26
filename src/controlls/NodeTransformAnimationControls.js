@@ -30,7 +30,8 @@ export default class NodeTransformAnimationControls extends BaseController {
    * @description 注册动画
    * @param {Object3D} node - o3d对象
    * @param {object} state - 状态数据
-   * @param {string} state.animationType- - 动画类型 translate移动动画 rotate旋转动画
+   * @param {string} state.animationType - 动画类型 translate移动动画 rotate旋转动画
+   * @param {Function} state.change - 动画开关状态发生变化时触发事件
    */
   register(node, state) {
     if (!node || !state || !Animations.includes(state.animationType)) return;
@@ -156,9 +157,12 @@ export default class NodeTransformAnimationControls extends BaseController {
       if (!props.rotate || !props.rotate.enabled) {  // 同时配置了旋转通话，移动动画就不再设置旋转
         if (isRotate) {
           // 同步旋转
-          const currentT = MathTool.clamp(t + 0.01 * animationProps.direction, 0.0, 1.0);
+          const currentT = MathTool.clamp(t + 0.05 * animationProps.direction, 0.0, 1.0);
           curve.getPoint(currentT, _nextPosition);
-          if (_position.distanceTo(_nextPosition) <= 0.001) return;
+          if (_position.distanceTo(_nextPosition) <= 0.001) {
+            animationProps.t += delta * animationProps.direction;
+            return;
+          }
   
           node.lookAt(_nextPosition);
           node.updateMatrixWorld(true);
@@ -167,16 +171,19 @@ export default class NodeTransformAnimationControls extends BaseController {
             // const dir = _nextPosition.clone().sub(_position).normalize();
             _matrix.makeRotationX(pitch);
             const m = ObjectUtils.utilsMultiplies(_matrix, node.matrix);
-            _dir.setFromMatrixColumn(m, 2);
-            _dir.negate(); // camera light
-            _nextPosition.copy(_position).addScaledVector(_dir, 99);
-            node.lookAt(_nextPosition);
+
+            node.quaternion.setFromRotationMatrix(m);
             node.updateMatrixWorld(true);
+            const _dir2 = new Vector3().setFromMatrixColumn(node.matrix, 2);
+            _dir2.negate();
+            _nextPosition.copy(node.position).addScaledVector(_dir2, 100);
+            // console.log(_dir, _dir2);
+            
           }
-          // this.rotationFromRitch(node, pitch);
   
           if (node.isCamera) {
             this.orbit.target.copy(_nextPosition);
+            // this.app.camera.update(true);
           }
         } else {
           node.rotation.set(...node._getOriginalRotation());
@@ -242,6 +249,16 @@ export default class NodeTransformAnimationControls extends BaseController {
     } else if (t > 1.0) {
       // none动画到达终点停止
       this.setEnabled(node, animationType, false);
+      if (animationProps.state.pitchDeg && animationProps.state.pitchDeg > 80) {
+        // this.orbit.target.copy(node.position).addScaledVector(new Vector3(0, -1.0000000000000002, 0), 100);
+        // 解决lookat 万向锁问题
+        const dx = new Vector3().setFromMatrixColumn(this.orbit.object.matrix, 0);  // curX
+        const dz = dx.clone().cross(new Vector3(0,1,0)).normalize();
+        dz.y += 100000;
+        dz.normalize().negate();
+        this.orbit.target.copy(node.position).addScaledVector(dz, 100);
+      }
+      
     }
 
     return t;
@@ -305,8 +322,10 @@ export default class NodeTransformAnimationControls extends BaseController {
   pitchDeg2Rag(data, min, max) {
     // 向下的俯仰角
     if (data.state && data.state.pitch) {
+      if (!data.state.pitchDeg) data.state.pitchDeg = data.state.pitch;
       // 转弧度
       data.state.pitch = MathTool.angleToRadian(-MathUtils.clamp(data.state.pitch, min, max));
+     
     }
   }
 

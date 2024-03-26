@@ -9,6 +9,7 @@
 
 import { DataUtils, Matrix3, Matrix4, Vector3 } from 'three';
 import FTBox3 from '../object/FTBox3';
+import { EPS } from '../constants';
 
 /**
  * @description object工具
@@ -502,7 +503,7 @@ class ObjectUtils {
     if (arguments[0] && arguments[0].length) {
       const count = arguments[0].length;
       if (count >= 2) {
-        this.utils_multiply(arguments[0][0], arguments[0][1], result);
+        this.utilsMultiply(arguments[0][0], arguments[0][1], result);
 
         for (let i = 2; i < count; i++) result.multiplyMatrices(arguments[0][i], result);
       }
@@ -510,7 +511,7 @@ class ObjectUtils {
       const count = arguments.length;
 
       if (count >= 2) {
-        this.utils_multiply(arguments[0], arguments[1], result);
+        this.utilsMultiply(arguments[0], arguments[1], result);
 
         for (let i = 2; i < count; i++) result.multiplyMatrices(arguments[i], result);
       }
@@ -544,6 +545,18 @@ class ObjectUtils {
     // eslint-disable-next-line no-restricted-properties
     const m = Math.pow(10, k);
     return Math.round(n * m) / m;
+  }
+
+  /**
+   * 判断两个float值是否相等，误差在eps内视为相等
+   *
+   * @param a - Float
+   * @param b - Float
+   * @param eps
+   * @returns {boolean} 相等返回true
+   */
+  static utilsFloatEqual(a, b, eps = EPS) {
+    return Math.abs(a - b) < eps;
   }
 }
 
