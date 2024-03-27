@@ -6,6 +6,7 @@ const _position = new Vector3();
 const _nextPosition = new Vector3();
 const _matrix = new Matrix4();
 const _dir = new Vector3();
+const _rotationMatrix = new Matrix4();
 
 const Animations = [
   'translate',
@@ -86,9 +87,20 @@ export default class NodeTransformAnimationControls extends BaseController {
   setActionState(node, animationType, actionState) {
     const props = this.properties.get(node);
     const animationProps = props[animationType];
+    if (!animationProps) {
+      return;
+    }
     animationProps.actionState = actionState;
-    if (animationProps.actionState === 'resume') this.setEnabled(node, animationType, true);
-    if (animationProps.actionState === 'pause') this.setEnabled(node, animationType, false);
+    if (animationProps.actionState === 'resume') {
+      this.setEnabled(node, animationType, true);
+      if (animationType === 'follow') this.setupFollow(node, animationType);
+    }
+    if (animationProps.actionState === 'pause') {
+      this.setEnabled(node, animationType, false);
+      if (animationType === 'follow') {
+        this.orbit.enablePan = animationProps.oldEnablePan;
+      }
+    }
     if (animationProps.actionState === 'stop') {
       this.reset(node, animationType);
       this.setEnabled(node, animationType, false);
@@ -117,6 +129,7 @@ export default class NodeTransformAnimationControls extends BaseController {
 
     if (node.isCamera && animationProps.target) {
       this.orbit.target.set(...animationProps.target);
+      this.app.camera.update(true);
     }
   }
 
@@ -144,7 +157,7 @@ export default class NodeTransformAnimationControls extends BaseController {
        * pitch 向下俯仰角
        *
        */
-      const { speed, isRotate, pitch } = animationProps.state;
+      const { speed, isRotate, pitchRad } = animationProps.state;
       const delta = (dt / 10) * speed;
       const { curve } = animationProps; // 运动曲线
 
@@ -167,9 +180,9 @@ export default class NodeTransformAnimationControls extends BaseController {
           node.lookAt(_nextPosition);
           node.updateMatrixWorld(true);
   
-          if (pitch) {
+          if (pitchRad) {
             // const dir = _nextPosition.clone().sub(_position).normalize();
-            _matrix.makeRotationX(pitch);
+            _matrix.makeRotationX(pitchRad);
             const m = ObjectUtils.utilsMultiplies(_matrix, node.matrix);
 
             node.quaternion.setFromRotationMatrix(m);
@@ -203,7 +216,7 @@ export default class NodeTransformAnimationControls extends BaseController {
       if (deltaZ) {
         this.executeRotate(node, deltaZ * dt, animationProps.directionY, 'z');
       }
-    } else if (animationProps.type === 'follow') {
+    } else if (animationProps.type === 'follow') {  // 跟随
       const { followTarget } = animationProps.state;
       if (animationProps.__position.distanceTo(followTarget.position) < 0.001) return;
 
@@ -249,7 +262,7 @@ export default class NodeTransformAnimationControls extends BaseController {
     } else if (t > 1.0) {
       // none动画到达终点停止
       this.setEnabled(node, animationType, false);
-      if (animationProps.state.pitchDeg && animationProps.state.pitchDeg > 80) {
+      if (animationProps.state.pitch && animationProps.state.pitch > 80) {
         // this.orbit.target.copy(node.position).addScaledVector(new Vector3(0, -1.0000000000000002, 0), 100);
         // 解决lookat 万向锁问题
         const dx = new Vector3().setFromMatrixColumn(this.orbit.object.matrix, 0);  // curX
@@ -291,7 +304,7 @@ export default class NodeTransformAnimationControls extends BaseController {
 
       animationProps.length = _curvePath.getLength();
 
-      this.pitchDeg2Rag(animationProps, 0, 89);
+      this.pitchDeg2Rad(animationProps, 0, 89);
 
       //   animationProps.time = animationProps.length / animationProps.state.speed;
       //   animationProps.t = animationProps.length / animationProps.state.speed;
@@ -319,21 +332,19 @@ export default class NodeTransformAnimationControls extends BaseController {
     curvePath.add(_curve);
   }
 
-  pitchDeg2Rag(data, min, max) {
+  pitchDeg2Rad(data, min, max) {
     // 向下的俯仰角
     if (data.state && data.state.pitch) {
-      if (!data.state.pitchDeg) data.state.pitchDeg = data.state.pitch;
+      if (!data.state.pitchRad) data.state.pitchRad = MathTool.angleToRadian(-MathUtils.clamp(data.state.pitch, min, max));
       // 转弧度
-      data.state.pitch = MathTool.angleToRadian(-MathUtils.clamp(data.state.pitch, min, max));
-     
     }
   }
 
-  headingDeg2Rag(data, min, max) {
+  headingDeg2Rad(data, min, max) {
     // 偏航角
     if (data.state && data.state.heading) {
       // 转弧度
-      data.state.heading = MathTool.angleToRadian(MathUtils.clamp(data.state.heading, min, max));
+      if (!data.state.headingRad) data.state.headingRad = MathTool.angleToRadian(MathUtils.clamp(data.state.heading, min, max));
     }
   }
 
@@ -379,56 +390,43 @@ export default class NodeTransformAnimationControls extends BaseController {
     const animationProps = props[animationType];
     // animationProps.orientation = animationProps.state.followTarget.getWorldDirection(_dir).clone(); // 朝向
     animationProps.orientation = new Vector3(0, 0, 1); // 朝向
-    this.pitchDeg2Rag(animationProps, 5, 89);
-    this.headingDeg2Rag(animationProps, 0, 365);
+    this.pitchDeg2Rad(animationProps, 5, 89);
+    this.headingDeg2Rad(animationProps, 0, 365);
 
     animationProps.oldEnablePan = this.orbit.enablePan;
     this.orbit.enablePan = false;
 
-    if (node.isCamera) {
-      node.position.copy(
-        animationProps.state.followTarget.position
-          .clone()
-          .addScaledVector(animationProps.orientation, animationProps.state.distance)
-      );
-      this.orbit.target.copy(animationProps.state.followTarget.position);
-      this.app.camera.update(true);
-      // this.orbit.object.updateMatrixWorld(true);
-    }
+    animationProps.target = this.orbit.target.toArray();
+  
+    const target = animationProps.state.followTarget.position;
+    const position = animationProps.state.followTarget.position
+    .clone()
+    .addScaledVector(animationProps.orientation, animationProps.state.distance);
 
     animationProps.__position = animationProps.state.followTarget.position.clone();
 
-    const { pitch, heading } = animationProps.state;
-    if (pitch) {
-      _matrix.makeRotationX(pitch);
-      _matrix.premultiply(_matrix.clone().makeRotationY(heading));
-      const m = ObjectUtils.utilsMultiplies(_matrix, node.matrix);
+    const { pitchRad, headingRad } = animationProps.state;
+    if (pitchRad) {
+      _rotationMatrix.lookAt(position, target, node.up);
+      _matrix.makeRotationX(pitchRad);
+      _matrix.premultiply(_matrix.clone().makeRotationY(headingRad));
+      const m = ObjectUtils.utilsMultiplies(_matrix, _rotationMatrix);
 
       _dir.setFromMatrixColumn(m, 2);
-      // _dir.negate(); // camera light
-      node.position.copy(
-        animationProps.state.followTarget.position
-          .clone()
-          .addScaledVector(_dir, animationProps.state.distance)
-      );
-      this.app.camera.update(true);
-      // this.orbit.object.updateMatrixWorld(true);
+      position.copy(animationProps.state.followTarget.position
+        .clone()
+        .addScaledVector(_dir, animationProps.state.distance))
     }
+
+    node._getOriginalPosition();
+
+    this.app.camera.flyTo({
+      position: position.toArray(),
+      target: target.toArray(),
+      time: 1
+    });
   }
 
-  // ../
-  rotationFromRitch(node, pitch) {
-    if (pitch) {
-      // const dir = _nextPosition.clone().sub(_position).normalize();
-      _matrix.makeRotationX(pitch);
-      const m = ObjectUtils.utilsMultiplies(_matrix, node.matrix);
-      _dir.setFromMatrixColumn(m, 2);
-      _dir.negate(); // camera light
-      _nextPosition.copy(_position).addScaledVector(_dir, 99);
-      node.lookAt(_nextPosition);
-      node.updateMatrixWorld(true);
-    }
-  }
 
   dispose() {
     this._animationNodes.clear();

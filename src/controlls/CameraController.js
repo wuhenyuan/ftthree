@@ -633,7 +633,6 @@ class CameraController extends BaseController {
     }
   }
 
-
   /**
    * @description 路径移动相机
    *
@@ -646,7 +645,7 @@ class CameraController extends BaseController {
    * @param {number} params.speed - 移动的速度, 默认1
    * @param {Function} params.change - 动画切换开关状态时候触发事件
    */
-  pathingCamera({points, height, pitch, loopMode = 'none', isRotate = true, speed = 1, change}) {
+  pathingCamera({ points, height, pitch, loopMode = 'none', isRotate = true, speed = 1, change }) {
     this.app.nodeTransformAnimation.register(this.object, {
       points,
       height,
@@ -663,23 +662,68 @@ class CameraController extends BaseController {
    * @description 暂停路径移动相机
    */
   pausePathing() {
-    this.app.nodeTransformAnimation.setActionState(this.object, 'translate' , 'pause');
+    this.app.nodeTransformAnimation.setActionState(this.object, 'translate', 'pause');
   }
 
-   /**
-    * @description 恢复路径移动相机
-    */
-   resumePathing() {
-    this.app.nodeTransformAnimation.setActionState(this.object, 'translate' , 'resume');
+  /**
+   * @description 恢复路径移动相机
+   */
+  resumePathing() {
+    this.app.nodeTransformAnimation.setActionState(this.object, 'translate', 'resume');
   }
 
   /**
    * @description 停止路径移动相机
    */
   stopPathing() {
-    this.app.nodeTransformAnimation.setActionState(this.object, 'translate' , 'stop');
+    this.app.nodeTransformAnimation.setActionState(this.object, 'translate', 'stop');
   }
 
+  /**
+   * @description 相机跟随对象
+   *
+   * @param {object} params - 参数列表
+   * @param {object|string|number} params.object - 跟随的对象或者对象id
+   * @param {number} params.distance - 镜头与被跟踪物体的距离(单位:米)
+   * @param {number} params.pitch - 镜头俯仰角(5~89)
+   * @param {number} params.heading - 镜头偏航角(0正北, 0~359)
+   */
+  followObject({ object, distance, pitch, heading }) {
+    let _object = object;
+    if (!object.isProxy) {
+      _object = this.app.getObjectById(object);
+    }
+    if (_object && _object.node) {
+      this.app.nodeTransformAnimation.register(this.object, {
+        followTarget: _object.node,
+        distance,
+        heading,
+        pitch,
+        animationType: 'follow'
+      });
+    }
+  }
+
+  /**
+   * @description 暂停相机跟随对象
+   */
+  pauseFollow() {
+    this.app.nodeTransformAnimation.setActionState(this.object, 'follow', 'pause');
+  }
+
+  /**
+   * @description 恢复相机跟随对象
+   */
+  resumeFollow() {
+    this.app.nodeTransformAnimation.setActionState(this.object, 'follow', 'resume');
+  }
+
+  /**
+   * @description 停止相机跟随对象
+   */
+  stopFollow() {
+    this.app.nodeTransformAnimation.setActionState(this.object, 'follow', 'stop');
+  }
 
   /**
    * @description 获取漫游相机当前进程
