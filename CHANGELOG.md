@@ -1,4 +1,4 @@
-## 0.3.5 (2024-03-22)
+## 0.3.5 (2024-03-26)
 
 ### ✨ Features | 新功能
 
@@ -148,6 +148,7 @@
 - **components:**  新增加载 FBX ([b23f048](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b23f048))
 - **components:** 新增镜面反射 ([8249416](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8249416))
 - **components:** 新增镜面样式修改 ([d71b357](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d71b357))
+- **components:** 新增矩阵变换控制器、补充事件交互 ([82f02b1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/82f02b1))
 - **components:** 新增快速化配置化场景 ([3052730](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3052730))
 - **components:**  新增拉伸体 ([007e50a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/007e50a))
 - **components:** 新增粒子特效 ([643ffa8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/643ffa8))
@@ -205,6 +206,7 @@
 - **components:** 新增 fbxtest ([f5aad2a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5aad2a))
 - **components:** 新增 fxaa 的抗锯齿 ([5c4df56](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c4df56))
 - **components:** 新增 hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08d29bd))
+- **components:** 新增 lut ([291cf82](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/291cf82))
 - **components:** 新增 Lut 滤镜 ([8910ca9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8910ca9))
 - **components:** 新增 msaa,fxaa,smaa,但是后两者未起效 ([df6bf6f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/df6bf6f))
 - **components:**  新增 OD 先  线 边界线 ([2eac598](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2eac598))
@@ -357,6 +359,7 @@
 - **components:** 新增聚光灯灯光衰减参数 ([48dae8e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48dae8e))
 - **components:** 新增聚焦模型 API ([583a899](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/583a899))
 - **components:** 新增克隆对象方法 ([0325fe8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0325fe8))
+- **components:** 新增模型动画 ([0e97d0c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e97d0c))
 - **components:** 新增模型动画 ([627c6ce](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/627c6ce))
 - **components:** 新增模型动画参数 ([cf232d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf232d6))
 - **components:** 新增模型回调 ([71eba0c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/71eba0c))

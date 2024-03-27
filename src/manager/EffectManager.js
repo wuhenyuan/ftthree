@@ -8,8 +8,10 @@ import {
   SMAAPreset,
   EdgeDetectionMode,
   PredicationMode,
-  FXAAEffect
+  FXAAEffect,
+  OutlineEffect,
 } from 'postprocessing';
+import { Group, Mesh } from 'three';
 import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
@@ -42,10 +44,11 @@ class EffectManager {
     this.addPostEffect(_config.postEffect.enable);
     this.addGlobalBloom(_config.postEffect.globalBloom);
     this.addBloomEffect(_config.postEffect.bloom);
+    this.addLutEffect(_config.postEffect.lut);
+    this.addOutlineEffect(_config.postEffect.outline);
     this.addSmaaEffect(_config.postEffect.smaa);
     this.addMsaaEffect(_config.postEffect.msaa);
     this.addFxaaEffect(_config.postEffect.fxaa);
-    this.addLutEffect(_config.postEffect.lut);
     this.addEffects();
   }
 
@@ -205,13 +208,14 @@ class EffectManager {
    */
   addSmaaEffect(opts) {
     const effect = new SMAAEffect({
-      blendFunction: BlendFunction.NORMAL,
+      // blendFunction: BlendFunction.NORMAL,
       preset: SMAAPreset.MEDIUM,
       edgeDetectionMode: EdgeDetectionMode.COLOR,
       predicationMode: PredicationMode.DEPTH
     });
     this.smaaEffect = effect;
     this.smaaEffect.enabled = opts.enable;
+    this.smaaEffect.edgeDetectionMaterial.setEdgeDetectionThreshold(0.05);
     // this.enableSmaa = opts.enable;
     if (opts.enable) {
       const pass = new EffectPass(this._camera, this.smaaEffect);
@@ -260,6 +264,34 @@ class EffectManager {
         this.addEffect(this._passes.lutPass, 'lut');
       }
     };
+  }
+
+  /**
+   * @param opts
+   * @description
+   */
+  addOutlineEffect(opts) {
+    const multisampling = Math.min(4, this._renderer.capabilities.maxSamples);
+    const effect = new OutlineEffect(this._scene, this._camera, {
+      blendFunction: BlendFunction.SCREEN,
+      patternScale: 40,
+      visibleEdgeColor: opts.visColor || 0xffffff,
+      hiddenEdgeColor: opts.hidColor || 0x22090a,
+      edgeStrength: opts.strength || 32,
+      resolutionScale: 0.5,
+      blur: false,
+      xRay: true,
+      multisampling
+    });
+    effect.enabled = opts.enable;
+    this.outlineEffect = effect;
+    if (opts.enable) {
+      const pass = new EffectPass(this._camera, this.outlineEffect);
+      pass.name = 'outline';
+      pass.enabled = opts.enable;
+      this._passes.outlinePass = pass;
+      this._effectList.push(pass);
+    }
   }
 
   set enable(value) {
@@ -369,8 +401,8 @@ class EffectManager {
   }
 
   set lutIntensity(value) {
-     this._lutIntensity = value;
-     this._lutManager.intensity = value;
+    this._lutIntensity = value;
+    this._lutManager.intensity = value;
   }
 
   get lutIntensity() {
@@ -391,7 +423,39 @@ class EffectManager {
     return this._passes.lutPass.enabled;
   }
 
+  set enableOutline(enable) {
+    this._enableOutline = enable;
+    if (!enable) {
+      this.removeEffect('outline');
+    } else {
+      this.addEffect(this._passes.outlinePass, 'outline');
+    }
+  }
 
+  get enableOutline() {
+    return this._passes.outlinePass.enabled;
+  }
+
+  highLightObject(object) {
+    if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
+    this.outlineEffect.selection.clear();
+    if (object instanceof Group || object instanceof Mesh)
+      this.outlineEffect.selection.add(object);
+  }
+
+  cancelHighLightObject() {
+    if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
+    this.outlineEffect.selection.clear();
+  }
+
+  set outlineStrength(value) {
+    this.outlineEffect.edgeStrength = value;
+  }
+
+  get outlineStrength(){
+    return this.outlineEffect.edgeStrength;
+
+  }
 }
 
 export default EffectManager;

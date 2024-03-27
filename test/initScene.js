@@ -132,7 +132,7 @@ const config = {
           maxBlur: 10
         },
         lut: {
-          enable: true,
+          enable: false,
           intensity: 1,
           type: 'Arabica 12',
           url: 'http://bi.frontop.cn:60034/bi-system/assets/lut'
@@ -163,14 +163,12 @@ const config = {
           subpixelQuality:1
         },
         msaa: {
-          enable: false,
+          enable: true,
           samples: 8
         },
         outline: {
-          enable: false,
-          strength: 0.3,
-          edgeGlow: 0.1,
-          edgeThickness: 0.2,
+          enable: true,
+          strength: 10,
           pulsePeriod: 0,
           visColor: 0xff9600,
           hidColor: 0x2b0d00

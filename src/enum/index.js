@@ -18,9 +18,9 @@ import {
   MirroredRepeatWrapping,
   NoColorSpace,
   SRGBColorSpace,
-  LinearSRGBColorSpace,
-  DisplayP3ColorSpace,
-  LinearDisplayP3ColorSpace
+  LinearSRGBColorSpace
+  // DisplayP3ColorSpace,
+  // LinearDisplayP3ColorSpace
 } from 'three';
 /**
  * @description 相机类型
@@ -168,9 +168,9 @@ const Layers = {
 const OutputColorSpace = {
   none: NoColorSpace,
   srgb: SRGBColorSpace,
-  'srgb-linear': LinearSRGBColorSpace,
-  'display-p3': DisplayP3ColorSpace,
-  'display-p3-linear': LinearDisplayP3ColorSpace
+  'srgb-linear': LinearSRGBColorSpace
+  // 'display-p3': DisplayP3ColorSpace,
+  // 'display-p3-linear': LinearDisplayP3ColorSpace
 };
 
 const Luts = {
