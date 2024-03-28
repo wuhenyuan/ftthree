@@ -154,22 +154,22 @@ const config = {
           radius: 10
         },
         smaa: {
-          enable: false
+          enable: true
         },
         fxaa: {
-          enable: true,
+          enable: false,
           samples: 16,
           minEdgeThreshold: 0.1,
           maxEdgeThreshold: 1,
           subpixelQuality: 1
         },
         msaa: {
-          enable: true,
+          enable: false,
           samples: 8
         },
         outline: {
           enable: true,
-          strength: 10,
+          strength: 100,
           pulsePeriod: 0,
           visColor: 0xff9600,
           hidColor: 0x2b0d00

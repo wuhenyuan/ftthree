@@ -120,7 +120,7 @@ const config = {
           thickness: 0
         },
         ssao: {
-          enable: false,
+          enable: true,
           radius: 1,
           minDistance: 1,
           maxDistance: 10
@@ -163,7 +163,7 @@ const config = {
           subpixelQuality:1
         },
         msaa: {
-          enable: true,
+          enable: false,
           samples: 8
         },
         outline: {

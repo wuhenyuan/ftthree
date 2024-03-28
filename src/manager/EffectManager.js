@@ -10,6 +10,10 @@ import {
   PredicationMode,
   FXAAEffect,
   OutlineEffect,
+  DepthDownsamplingPass,
+  NormalPass,
+  SSAOEffect,
+  TextureEffect
 } from 'postprocessing';
 import { Group, Mesh } from 'three';
 import postprocessingParams from '../config';
@@ -46,6 +50,7 @@ class EffectManager {
     this.addBloomEffect(_config.postEffect.bloom);
     this.addLutEffect(_config.postEffect.lut);
     this.addOutlineEffect(_config.postEffect.outline);
+    this.addSsaoEffect(_config.postEffect.ssao);
     this.addSmaaEffect(_config.postEffect.smaa);
     this.addMsaaEffect(_config.postEffect.msaa);
     this.addFxaaEffect(_config.postEffect.fxaa);
@@ -294,6 +299,56 @@ class EffectManager {
     }
   }
 
+  addSsaoEffect(opts) {
+    const normalPass = new NormalPass(this._scene, this._camera);
+    const depthDownsamplingPass = new DepthDownsamplingPass({
+      normalBuffer: normalPass.texture,
+      resolutionScale: 1
+    });
+    const normalDepthBuffer = this._renderer.capabilities.isWebGL2
+      ? depthDownsamplingPass.texture
+      : null;
+    const ssaoEffect = new SSAOEffect(this._camera, normalPass.texture, {
+      blendFunction: BlendFunction.MULTIPLY,
+      distanceScaling: true,
+      depthAwareUpsampling: true,
+      normalDepthBuffer,
+      samples: 1,
+      rings: 7,
+      distanceThreshold: 0.02, // Render up to a distance of ~20 world units
+      distanceFalloff: 0.0025, // with an additional ~2.5 units of falloff.
+      rangeThreshold: 0.0003, // Occlusion proximity of ~0.3 world units
+      rangeFalloff: 0.0001, // with ~0.1 units of falloff.
+      luminanceInfluence: 0.7,
+      minRadiusScale: 0.33,
+      radius: opts.radius || 0.1,
+      intensity: 100,
+      bias: 0.025,
+      fade: 0.01,
+      color: null,
+      resolutionScale: 0.5
+    });
+    const textureEffect = new TextureEffect({
+      blendFunction: BlendFunction.SKIP,
+      texture: depthDownsamplingPass.texture
+    });
+    this.ssaoEffect = ssaoEffect;
+    if (opts.enable) {
+      if(this._renderer.capabilities.isWebGL2) {
+        this._effectList.push(depthDownsamplingPass);
+      } else {
+        console.log("WebGL 2 not supported, falling back to naive depth downsampling");
+  
+      }
+      const pass = new EffectPass(this._camera, ssaoEffect, textureEffect);
+      pass.name = 'ssao';
+      pass.enabled = opts.enable;
+      this._passes.ssaoPass = pass;
+      this._effectList.push(pass);
+   
+    }
+  }
+
   set enable(value) {
     this._enable = value;
   }
@@ -439,8 +494,7 @@ class EffectManager {
   highLightObject(object) {
     if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
     this.outlineEffect.selection.clear();
-    if (object instanceof Group || object instanceof Mesh)
-      this.outlineEffect.selection.add(object);
+    if (object instanceof Group || object instanceof Mesh) this.outlineEffect.selection.add(object);
   }
 
   cancelHighLightObject() {
@@ -452,9 +506,8 @@ class EffectManager {
     this.outlineEffect.edgeStrength = value;
   }
 
-  get outlineStrength(){
+  get outlineStrength() {
     return this.outlineEffect.edgeStrength;
-
   }
 }
 

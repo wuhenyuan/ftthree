@@ -1,4 +1,4 @@
-## 0.3.5 (2024-03-26)
+## 0.3.5 (2024-03-27)
 
 ### ✨ Features | 新功能
 
@@ -210,6 +210,7 @@
 - **components:** 新增 Lut 滤镜 ([8910ca9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8910ca9))
 - **components:** 新增 msaa,fxaa,smaa,但是后两者未起效 ([df6bf6f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/df6bf6f))
 - **components:**  新增 OD 先  线 边界线 ([2eac598](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2eac598))
+- **components:** 新增 outline ([3244ec7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3244ec7))
 - **components:** 新增 rippleWall baseWall ([45441e2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/45441e2))
 - **components:** 新增 smaa 抗锯齿 ([3a6e2c6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a6e2c6))
 - **components:** 新增 sportLight 的 target 和模型动画的完善 ([6903583](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6903583))
@@ -356,6 +357,7 @@
 - **components:** 新增镜面样式修改 ([5107cac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5107cac))
 - **components:** 新增镜面样式修改 ([48c4c2f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48c4c2f))
 - **components:** 新增镜面样式修改 ([d4aac0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d4aac0f))
+- **components:** 新增镜头跟随对象、暂停镜头跟随对象、继续镜头跟随对象、停止镜头跟随对象 ([04dc0f1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/04dc0f1))
 - **components:** 新增聚光灯灯光衰减参数 ([48dae8e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48dae8e))
 - **components:** 新增聚焦模型 API ([583a899](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/583a899))
 - **components:** 新增克隆对象方法 ([0325fe8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0325fe8))
@@ -364,6 +366,7 @@
 - **components:** 新增模型动画参数 ([cf232d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf232d6))
 - **components:** 新增模型回调 ([71eba0c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/71eba0c))
 - **components:** 新增删除对象方法 ([75ea052](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/75ea052))
+- **components:** 新增设置漫游镜头状态 API、路径移动相机 API ([16ccf97](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/16ccf97))
 - **components:** 新增事件处理器，添加场景 loading 事件,模型泛光设置兼容新版本后处理 ([2bbc38c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2bbc38c))
 - **components:** 新增事件管理器 ([fb7eab6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fb7eab6))
 - **components:** 新增水材质 ([8112573](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8112573))

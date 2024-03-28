@@ -111,7 +111,7 @@ const config = {
           thickness: 0
         },
         ssao: {
-          enable: false,
+          enable: true,
           radius: 1,
           minDistance: 1,
           maxDistance: 10
@@ -147,7 +147,7 @@ const config = {
           enable: false
         },
         fxaa: {
-          enable: true,
+          enable: false,
           samples: 16,
           minEdgeThreshold: 0.1,
           maxEdgeThreshold: 1,

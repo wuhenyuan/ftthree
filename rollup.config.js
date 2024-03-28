@@ -13,6 +13,9 @@ import images from '@rollup/plugin-image';
 // import builtins from 'rollup-plugin-node-builtins';
 // import globals from 'rollup-plugin-node-globals';
 
+
+
+
 export default {
   input: 'src/index.js',
   plugins: [
@@ -36,9 +39,14 @@ export default {
     images({ include: ['**/*.png', '**/*.jpg'] }),
     uglify()
   ],
-  output: {
-    format: 'umd',
+  // output: {
+  //   format: 'umd',
+  //   name: 'ftThree',
+  //   file: 'build/ftthree.js'
+  // }
+    output: {
+    format: 'esm',
     name: 'ftThree',
-    file: 'build/ftthree.js'
+    file: 'build/ftthree.module.js'
   }
 };
