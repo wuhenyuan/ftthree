@@ -322,7 +322,7 @@ class EffectManager {
       luminanceInfluence: 0.7,
       minRadiusScale: 0.33,
       radius: opts.radius || 0.1,
-      intensity: 100,
+      intensity: opts.intensity || 100,
       bias: 0.025,
       fade: 0.01,
       color: null,

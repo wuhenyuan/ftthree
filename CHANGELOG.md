@@ -1,4 +1,4 @@
-## 0.3.5 (2024-03-27)
+## 0.1.1 (2024-03-28)
 
 ### ✨ Features | 新功能
 
@@ -214,6 +214,7 @@
 - **components:** 新增 rippleWall baseWall ([45441e2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/45441e2))
 - **components:** 新增 smaa 抗锯齿 ([3a6e2c6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a6e2c6))
 - **components:** 新增 sportLight 的 target 和模型动画的完善 ([6903583](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6903583))
+- **components:** 新增 ssao ([bf2b3dc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bf2b3dc))
 - **components:** 新增 tween 补间动画方法，以及日夜切换的初始版本 ([317e951](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/317e951))
 - **components:** 新增 vite 配置，解决无法调试问题，基于 test 文件夹内 ([ab7063e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ab7063e))
 - **components:** 新增 vuepress 的 sdk 文档 ([b4050df](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4050df))

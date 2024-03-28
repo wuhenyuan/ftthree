@@ -122,8 +122,8 @@ const config = {
         ssao: {
           enable: true,
           radius: 1,
-          minDistance: 1,
-          maxDistance: 10
+          intensity:100,
+          samples:1
         },
         dof: {
           enable: false,
