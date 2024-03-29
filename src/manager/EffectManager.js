@@ -31,7 +31,7 @@ class EffectManager {
     this._scene = sceneObj.scene;
     this._renderer = sceneObj.renderer;
     this._camera = sceneObj.camera;
-    this.enable = false;
+    this.enable = sceneObj.enable;
   }
 
   setConfig(value) {

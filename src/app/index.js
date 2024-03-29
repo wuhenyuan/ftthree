@@ -8,5 +8,6 @@
  */
 import Camera from './Camera';
 import App from './App';
+import FirstPersonCameraController from '../controlls/FirstPersonCameraController';
 
-export { Camera, App };
+export { Camera, App, FirstPersonCameraController };
