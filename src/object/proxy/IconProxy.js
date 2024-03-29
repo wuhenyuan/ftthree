@@ -38,10 +38,12 @@ export default class IconProxy extends BaseProxy {
       this.node = node;
       if (node) {
         super.deserialize(data);
-        this.heightHalf = this.app.size[1] / 2;
-        this.followCamera = data.followCamera;
-        this.sizeAttenuation = data.sizeAttenuation;
-        this.center = data.center;
+        if (data.style) {
+          this.heightHalf = this.app.size[1] / 2;
+          this.followCamera = data.followCamera;
+          this.sizeAttenuation = data.sizeAttenuation;
+          this.center = data.center;
+        }
       }
     }
   }

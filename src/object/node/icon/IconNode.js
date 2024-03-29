@@ -227,12 +227,12 @@ export default class IconNode extends BaseNode {
     const scope = this;
     const element = document.createElement('div');
     const container = document.createElement('div');
-    container.className = `icon-container ${scope.BIIndex}`;
+    container.className = `icon-container`;
     container.style.display = 'flex';
     container.style.justifyContent = 'center';
     container.style.alignitems = 'center';
     container.style.position = 'relative';
-    container.style.pointerEvents = scope.isHover ? 'auto' : 'none';
+    container.style.pointerEvents = 'none';
     container.innerHTML = `
       <img class='icon-background' src="">
       <div class='icon-content-text' style='position: absolute; padding: 2px; white-space: nowrap'></div>
@@ -241,6 +241,16 @@ export default class IconNode extends BaseNode {
     // 加载完处理
     container.querySelector('.icon-background').onload = function () {
       scope.originalSize = this.naturalHeight;
+
+      const iconBack = container.querySelector('.icon-background');
+      if (iconBack) {
+        const size = scope.overallSize;
+        const aspect = iconBack.naturalWidth / iconBack.naturalHeight || 1.0;
+        scope.setCssStyle(iconBack, {
+          width: `${size * aspect}px`,
+          height: `${size}px`
+        });
+      }
     };
 
     element.appendChild(container);
