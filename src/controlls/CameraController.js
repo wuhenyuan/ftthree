@@ -615,6 +615,9 @@ class CameraController extends BaseController {
   pauseRoaming() {
     if (this.flyToTween) {
       this.flyToTween.pause();
+      // this.orbit.enableRotate = true;
+      // this.orbit.enableZoom = true;
+      // this.orbit.enablePan = true;
     }
   }
 
@@ -624,6 +627,9 @@ class CameraController extends BaseController {
   resumeRoaming() {
     if (this.flyToTween) {
       this.flyToTween.resume();
+      this.orbit.enableRotate = false;
+      this.orbit.enableZoom = false;
+      this.orbit.enablePan = false;
     }
   }
 
@@ -634,6 +640,9 @@ class CameraController extends BaseController {
     if (this.flyToTween) {
       this.flyToTween.stop();
       this.roamingCameraState.version++; // 停止旧的漫游链
+      this.orbit.enableRotate = true;
+      this.orbit.enableZoom = true;
+      this.orbit.enablePan = true;
     }
   }
 
