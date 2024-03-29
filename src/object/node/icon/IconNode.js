@@ -1,0 +1,393 @@
+import { Vector3 } from 'three';
+import { CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer';
+import BaseNode from '../BaseNode';
+import FTBox3 from '../../FTBox3';
+import ComputeZOrder from './ComputeZOrder';
+import { BaseUtils, MathTool } from '../../../utils';
+
+const _v3 = new Vector3();
+const _yAxis = new Vector3();
+
+export default class IconNode extends BaseNode {
+  static type = 'IconNode';
+
+  constructor(...args) {
+    super(...args);
+    this.isIconNode = true;
+
+    this.followCamera = 'all'; // 默认总朝向相机
+    this.sizeAttenuation = false; // 是否随景深缩放
+    this.center = 'center'; // 图标原点
+    this.contentType = 'text'; // 内容默认文本
+
+    this.overallSize = 80; // 整体尺寸
+    this.contentSize = 16; // 内容尺寸
+
+    this.originalSize = null; // 图标原始大小
+
+    this.referenceLength = 0.0; // 参照长度
+
+    this.boxLocal = new FTBox3();
+    const boxSize = 0.00001;
+    this.boxLocal.min.set(-boxSize * 1, -boxSize * 2, -boxSize * 3);
+    this.boxLocal.max.set(boxSize * 3, boxSize * 2, boxSize * 1);
+    this._zOrder = 0;
+
+    ComputeZOrder.add(this);
+
+    this.addEventListener('removed', () => {
+      // if (this.block_removed_event) return; // 频繁删除添加的节点需中断该事件 注：绘制工具使用
+      if (this.domNode) {
+        // 移除css2d dom
+        this.remove(this.domNode);
+      }
+      if (this.css3D) {
+        // 移除css3d dom
+        // css3d remove
+        this.remove(this.css3D);
+      }
+      ComputeZOrder.remove(this);
+    });
+
+    this._visible = true;
+    this._css3d = null;
+    this._url = null;
+    this._heightHalf = 200; // 窗口半高度
+  }
+
+  set visible(val) {
+    this._visible = val;
+    if (this.css3D) {
+      this.css3D.visible = val;
+      if (this.css3D.element) {
+        this.css3D.element.style.display = val === true ? '' : 'none';
+      }
+    }
+  }
+
+  get visible() {
+    return this._visible;
+  }
+
+  /**
+   * @param {string} url - 背景图资源路径
+   */
+  setBackground(url) {
+    if (this._url === url) return;
+    if (url) {
+      this._url = url;
+      if (!this.css3d) {
+        const element = this.createElenemt(url);
+        this.createCss3d(element);
+      }
+
+      const { backgroundElement } = this;
+
+      if (backgroundElement) {
+        backgroundElement.src = url;
+      }
+    }
+  }
+
+  /**
+   * @param {object} params - 参数列表
+   * @param {string} params.contentType - 内容方式 text: 文本 img: 图片
+   */
+  setContent(params) {
+    this.contentType = params.contentType;
+
+    const txtDom = this.css3d.element.querySelector('.icon-content-text');
+    const imgDom = this.css3d.element.querySelector('.icon-content-img');
+
+    txtDom.style.visibility = 'hidden';
+    imgDom.style.visibility = 'hidden';
+
+    if (params.contentType === 'text') {
+      this.setContent2Text(txtDom, params);
+    } else {
+      this.setContent2Svg(imgDom, params);
+    }
+  }
+
+  setContent2Text(el, style) {
+    if (!style.text) {
+      el.style.visibility = 'hidden'; // 无文本内容不显示
+      return;
+    }
+
+    const ratio = this.getScaleRatio(style.size || 6);
+    const fontSize = this.contentSize * ratio;
+
+    this.setCssStyle(el, {
+      background: style.textBackground || 'rgba(210,210,210,0.25)',
+      fontStyle: style.fontStyle || 'normal',
+      fontWeight: style.fontWeight || 'normal',
+      fontFamily: style.fontFamily || 'Source Han Sans CN-Normal, Source Han Sans CN',
+      color: style.color || '#000',
+      fontSize: `${fontSize}px`
+    });
+
+    el.innerHTML = style.text;
+
+    el.style.visibility = 'visible';
+
+    this.setContentEnd(el, style);
+  }
+
+  setContent2Svg(el, style) {
+    if (!style.svg) {
+      el.style.visibility = 'hidden'; // 无文本内容不显示
+      return;
+    }
+
+    const { svg, color = '#000', size = 6 } = style;
+
+    svg.childNodes.forEach(node => {
+      if (node.setAttribute) node.setAttribute('fill', color); // 填充颜色
+      if (node.style?.fill) node.style.fill = color;
+    });
+
+    const svgData = new XMLSerializer().serializeToString(svg);
+
+    el.setAttribute(
+      'src',
+      `data:image/svg+xml;base64,${window.btoa(unescape(encodeURIComponent(svgData)))}`
+    );
+
+    el.onload = () => {
+      const s = el.width / el.height;
+      const ratio = this.getScaleRatio(size);
+      const _size = this.contentSize;
+      let w;
+      let h;
+      if (s > 1.0) {
+        w = _size * s * ratio;
+        h = _size * ratio;
+      } else {
+        w = _size * ratio;
+        h = (_size / s) * ratio;
+      }
+      this.setCssStyle(el, {
+        width: `${w}px`,
+        height: `${h}px`
+      });
+
+      this.setContentEnd(el, style);
+    };
+
+    el.style.visibility = 'visible';
+  }
+
+  setContentEnd(el, style) {
+    setTimeout(() => {
+      this.updateReferenceLength();
+      this.setContentOffset(el, style);
+    }, 200);
+  }
+
+  // 更新移动参照长度
+  updateReferenceLength() {
+    const iconBackground = this.backgroundElement;
+
+    const h = iconBackground.height;
+
+    this.referenceLength = h / 1.65;
+  }
+
+  // 设置文本或图片的偏移，相对屏幕
+  setContentOffset(el, style) {
+    const { size = 6, offsetX = 0, offsetY = 0 } = style;
+    const ratio = this.getScaleRatio(size);
+
+    const iconContainer = this.css3d.element.querySelector('.icon-container');
+
+    const w = iconContainer.clientWidth;
+    const h = iconContainer.clientHeight;
+    const domW = el.clientWidth;
+    const domH = el.clientHeight;
+
+    const _offsetX = offsetX * this.referenceLength * ratio;
+    const _offsetY = offsetY * this.referenceLength * ratio;
+
+    this.setCssStyle(el, {
+      left: `${w / 2 - domW / 2 + _offsetX}px`,
+      bottom: `${h / 2 - domH / 2 + _offsetY}px`
+    });
+  }
+
+  // 缩放比例
+  getScaleRatio(size) {
+    const s = (MathTool.clamp(size, 1.0, 20.0) - 5.0) * 0.15 + 1.0;
+    return s;
+  }
+
+  setTextStyle() {}
+
+  createElenemt() {
+    const scope = this;
+    const element = document.createElement('div');
+    const container = document.createElement('div');
+    container.className = `icon-container ${scope.BIIndex}`;
+    container.style.display = 'flex';
+    container.style.justifyContent = 'center';
+    container.style.alignitems = 'center';
+    container.style.position = 'relative';
+    container.style.pointerEvents = scope.isHover ? 'auto' : 'none';
+    container.innerHTML = `
+      <img class='icon-background' src="">
+      <div class='icon-content-text' style='position: absolute; padding: 2px; white-space: nowrap'></div>
+      <img class='icon-content-img' style='position: absolute'>
+      `;
+    // 加载完处理
+    container.querySelector('.icon-background').onload = function () {
+      scope.originalSize = this.naturalHeight;
+    };
+
+    element.appendChild(container);
+
+    element.style.pointerEvents = 'none';
+
+    return element;
+  }
+
+  createCss3d(element) {
+    const css3d = new CSS3DObject(element);
+
+    if (css3d) {
+      this.css3d = css3d;
+      this.add(css3d);
+
+      this.setFollowCamera('all');
+      css3d.rotation2D = 0;
+
+      this.bindEvent();
+    }
+  }
+
+  bindEvent() {
+    const scope = this;
+
+    this.css3d.onBeforeRender = function () {
+      const camera = arguments[2];
+      if (!camera || !camera.isCamera) return;
+      const cameraDir = camera.getWorldDirection(_v3);
+      cameraDir.x += 0.0001;
+      cameraDir.normalize();
+      const position = scope.getWorldPosition(_v3.clone());
+      const delta = position.clone().sub(camera.position).dot(cameraDir);
+      if (!scope.sizeAttenuation && delta > 0.3) {
+        scope._lastPosition = scope.position.clone();
+        const fov = camera.projectionMatrix.elements[5] * scope.heightHalf + 1.0;
+        const dir = position.clone().sub(camera.position).normalize(); //
+        const delta2 = MathTool.clamp(Math.acos(cameraDir.dot(dir)), 0, 1.0);
+
+        const d = fov / Math.cos(delta2);
+
+        scope.position.copy(camera.position.clone().addScaledVector(dir, d + scope._zOrder * 0.5));
+        if (scope.parent) {
+          scope.position.sub(scope.parent.position);
+        }
+
+        scope.updateMatrixWorld(true);
+      }
+
+      if (scope.followCamera === 'horizontal') {
+        // 水平跟随相机
+        _yAxis.setFromMatrixColumn(camera.matrixWorld, 1);
+        _yAxis.y = 0;
+        _yAxis.normalize();
+
+        scope.lookAt(scope.position.clone().add(_yAxis.multiplyScalar(10)));
+
+        scope.updateMatrixWorld(true);
+      }
+    };
+
+    this.css3d.onAfterRender = function () {
+      if (!scope.sizeAttenuation) {
+        if (scope._lastPosition) {
+          scope.position.copy(scope._lastPosition);
+          delete scope._lastPosition;
+          scope.updateMatrixWorld(true);
+        }
+      }
+    };
+  }
+
+  /**
+   * 设置图标大小是否因相机深度而衰减。默认为false
+   *
+   * @param {boolean} value - 大小是否因相机深度而衰减
+   */
+  setSizeAttenuation(value) {
+    this.sizeAttenuation = !!value;
+  }
+
+  /**
+   * 设置图标朝向相机方式
+   *
+   * @param {string} value - all：完全朝向相机 horizontal: 水平朝向 none: 完全不朝向，默认all
+   */
+  setFollowCamera(value) {
+    this.followCamera = value;
+    if (this.followCamera === 'all') {
+      this.css3d.isCSS3DSprite = true;
+    } else {
+      this.css3d.isCSS3DSprite = false;
+    }
+  }
+
+  /**
+   * 设置图标原点
+   *
+   * @param {string} value - center：中点 bottom: 底部中心
+   */
+  setCenter(value) {
+    const iconContainer = this.css3d.element.querySelector('.icon-container');
+    this.center = value;
+    if (this.center === 'bottom') {
+      this.setCssStyle(iconContainer, {
+        transform: 'translate(0, -50%)'
+      });
+    } else if (this.center === 'center') {
+      this.setCssStyle(iconContainer, {
+        transform: 'translate(0, 0)'
+      });
+    }
+  }
+
+  // 设置css样式
+  setCssStyle(target, opts) {
+    Object.keys(opts).forEach(key => {
+      target.style[key] = opts[key];
+    });
+  }
+
+  set css3d(value) {
+    this._css3d = value;
+  }
+
+  get css3d() {
+    return this._css3d;
+  }
+
+  get backgroundElement() {
+    if (!this.css3d) return null;
+    return this.css3d.element.querySelector('.icon-background');
+  }
+
+  /**
+   * 设置/获取窗口高度一半
+   *
+   * @param {number} value - 窗口高度的一半，默认200
+   */
+  set heightHalf(value) {
+    if (BaseUtils.parseFloat(value)) {
+      this._heightHalf = value;
+    }
+  }
+
+  get heightHalf() {
+    return this._heightHalf;
+  }
+}
