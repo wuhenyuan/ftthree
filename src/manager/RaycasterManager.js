@@ -1,6 +1,7 @@
 import { BufferGeometry, Mesh, Raycaster } from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { ObjectUtils } from '../utils';
+import ComputeZOrder from '../object/node/icon/ComputeZOrder';
 
 /**
  * 射线管理
@@ -11,6 +12,11 @@ export default class RaycasterManager {
     this.initializeMeshBVH();
     this.mainRaycaster = new Raycaster();
     this._useBvh = true;
+
+    // 计算图标z排序
+    this.app.camera.bindChangeEvent(() => {
+      ComputeZOrder.update({ camera: this.app.activeCamera });
+    });
   }
 
   /**
@@ -78,6 +84,8 @@ export default class RaycasterManager {
     if (results && results.length) {
       _results = results.map(el => this.generateRayResult(el, event));
     }
+
+    this.mergeIntersectDom(results, event);
 
     return _results;
   }
@@ -152,8 +160,44 @@ export default class RaycasterManager {
     });
   }
 
-  // 合并需要检测css3dDOM的情况
-  mergeIntersectDom() {}
+  /**
+   * 合并dom相交部分
+   *
+   * @param {object} results - 三角面检测结果
+   * @param {object} event - 事件对象
+   */
+  mergeIntersectDom() {
+    // let result;
+    // ComputeZOrder.icons.sort((a, b) => a._zOrder - b._zOrder);  // 先排序
+    // ComputeZOrder.icons.some((el) => {
+    //   const dom = el.css3d.element.querySelector('.icon-background');
+    //   const boundingClientRect = dom.getBoundingClientRect();
+    //   _v3.setFromMatrixPosition(el.css3d.matrixWorld);
+    //   _v3.applyMatrix4(utils_multiplies(this.editor.camera.matrixWorldInverse, this.editor.camera.projectionMatrix));
+    //   if (_v3.x < -1 || _v3.x > 1 || _v3.y < -1 || _v3.y > 1) return;
+    //   if (
+    //     event.clientX >= boundingClientRect.left &&
+    //     event.clientX <= boundingClientRect.left + boundingClientRect.width
+    //   ) {
+    //     if (
+    //       event.clientY >= boundingClientRect.top &&
+    //       event.clientY <= boundingClientRect.top + boundingClientRect.height
+    //     ) {
+    //       result = {
+    //         distance: 0,
+    //         face: {},
+    //         faceIndex: 0,
+    //         object: el,
+    //         point: el.position.clone(),
+    //         uv: {}
+    //       };
+    //       return true;
+    //     }
+    //   }
+    // });
+
+    // return result;
+  }
 
   dispose() {
     this.app.scene.traverse(o => {

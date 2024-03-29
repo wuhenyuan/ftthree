@@ -19,7 +19,7 @@ class CameraController extends BaseController {
 
     this.enableRange = false; // 是否约束范围
 
-    this.orbit.addEventListener('change', this.orbitChange.bind(this));
+    this.bindChangeEvent(this.orbitChange.bind(this));
     this.orbit.mouseButtons = {
       LEFT: MOUSE.PAN,
       MIDDLE: MOUSE.DOLLY,
@@ -330,6 +330,10 @@ class CameraController extends BaseController {
    */
   get enableRange() {
     return this._enableRange;
+  }
+
+  bindChangeEvent(callback) {
+    this.orbit.addEventListener('change', callback);
   }
 
   orbitChange(event) {

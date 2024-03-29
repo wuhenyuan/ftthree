@@ -79,7 +79,8 @@ module.exports = {
           'geometry',
           'data',
           'node',
-          'path'
+          'path',
+          'element'
         ]
       }
     ],

@@ -1,12 +1,12 @@
 import { PlaneGeometry, Vector3 } from 'three';
 import { Water } from 'three/examples/jsm/objects/Water';
-import BaseStyle from './BaseStyle';
+import MaterialStyle from './MaterialStyle';
 import { BaseUtils, ObjectUtils } from '../../utils';
 import { WrapMapping, Layers } from '../../enum';
 // eslint-disable-next-line import/no-unresolved
 import baseMap from '../../assets/texture/waterNormals.jpg';
 
-export default class WaterStyle extends BaseStyle {
+export default class WaterStyle extends MaterialStyle {
   static type = 'Water'; // 样式类型
 
   constructor(object) {

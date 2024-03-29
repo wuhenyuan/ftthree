@@ -41,6 +41,11 @@ export default class ObjectManager {
     this.entityLayer = new Group();
     this.entityLayer.name = 'entityLayer';
     this.app.scene.add(this.entityLayer);
+
+    // 图标图层
+    this.iconLayer = new Group();
+    this.iconLayer.name = 'iconLayer';
+    this.app.scene.add(this.iconLayer);
   }
 
   /**
@@ -187,7 +192,7 @@ export default class ObjectManager {
 
   async createObject(params) {
     const proxy = this.createProxy(params.type, params);
-    
+
     await proxy.deserialize(params);
 
     if (params.complete) {
@@ -204,10 +209,10 @@ export default class ObjectManager {
     if (node) {
       proxy.node = node;
     }
- 
+
     proxy.deserialize(params);
 
-    this.save2Tree(proxy.id, proxy);  
+    this.save2Tree(proxy.id, proxy);
 
     const parent = ObjectUtils.utilsFindParent(node, el => {
       return el._hasProxy() && el !== node;
@@ -220,8 +225,6 @@ export default class ObjectManager {
 
     return proxy;
   }
-
-
 
   /**
    * @description 添加对象
@@ -236,6 +239,8 @@ export default class ObjectManager {
       this.lightLayer.add(object.node);
     } else if (object.node.isEntityNode) {
       this.entityLayer.add(object.node);
+    } else if (object.isIconProxy) {
+      this.iconLayer.add(object.node);
     }
   }
 

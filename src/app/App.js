@@ -359,7 +359,7 @@ class App {
   }
 
   initObject(params) {
-    const { models } = params;
+    const { models = [], icons = [] } = params;
     const loading = res => {
       if (params.loading) params.loading(res);
     };
@@ -370,7 +370,9 @@ class App {
       return;
     }
 
-    this.count = models?.filter(el => el.type !== 'icon').length || 0;
+    const objects = models.concat(icons);
+
+    this.count = models.length;
     this.currentCount = 0;
     const complete = obj => {
       console.log(obj.node.isReady());
@@ -380,7 +382,7 @@ class App {
       }
     };
 
-    models.forEach(el => {
+    objects.forEach(el => {
       if (!el.complete) el.complete = complete;
       this.create(el);
     });

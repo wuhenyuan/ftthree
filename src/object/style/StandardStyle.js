@@ -1,6 +1,6 @@
 import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 import { SideMapping, WrapMapping } from '../../enum';
-import BaseStyle from './BaseStyle';
+import MaterialStyle from './MaterialStyle';
 
 const maps = [
   'map',
@@ -15,7 +15,7 @@ const maps = [
 /**
  * 标准样式
  */
-export default class StandardStyle extends BaseStyle {
+export default class StandardStyle extends MaterialStyle {
   static type = 'Standard'; // 样式类型
 
   constructor(object) {

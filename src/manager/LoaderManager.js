@@ -67,6 +67,9 @@ class LoaderManager {
       case 'cube':
         result = this.app._extendPmrem.getCubeMapTexture(_url);
         break;
+      case 'svg':
+        result = this.fileLoader.loadAsync(_url);
+        break;
       default:
         // eslint-disable-next-line prefer-promise-reject-errors
         result = Promise.reject(null);

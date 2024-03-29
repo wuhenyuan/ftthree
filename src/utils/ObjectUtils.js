@@ -558,6 +558,14 @@ class ObjectUtils {
   static utilsFloatEqual(a, b, eps = EPS) {
     return Math.abs(a - b) < eps;
   }
+
+  // 获取两物体世界距离的平方
+  static utilsGetDistanceToSquared(object1, object2) {
+    const _a = new Vector3().setFromMatrixPosition(object1.matrixWorld);
+    const _b = new Vector3().setFromMatrixPosition(object2.matrixWorld);
+
+    return _a.distanceToSquared(_b);
+  }
 }
 
 export default ObjectUtils;

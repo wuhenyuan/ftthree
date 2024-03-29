@@ -1,9 +1,9 @@
 import MultiAlphaChannelMaterial from '../../materials/MultiAlphaChannelMaterial';
-import BaseStyle from './BaseStyle';
+import MaterialStyle from './MaterialStyle';
 import { BaseUtils } from '../../utils';
 
 
-export default class MultiAlphaChannelStyle extends BaseStyle {
+export default class MultiAlphaChannelStyle extends MaterialStyle {
   static type = 'MultiAlphaChannel'; // 样式类型
 
   constructor(object) {

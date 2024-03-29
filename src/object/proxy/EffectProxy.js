@@ -32,19 +32,17 @@ export default class EffectProxy extends BaseProxy {
     const _value = BaseUtils.parseBoolean(value);
     if (_value === this._glow || !this.node) return;
     this._glow = value;
-    if(this.app.EffectManager.bloomEffect) {
+    if (this.app.EffectManager.bloomEffect) {
       if (_value) {
         this.node.traverse(el => {
           this.app.EffectManager.bloomEffect.selection.add(el);
         });
-      }
-      else  {
+      } else {
         this.node.traverse(el => {
           this.app.EffectManager.bloomEffect.selection.delete(el);
         });
       }
     }
-   
   }
 
   get glow() {
@@ -55,7 +53,7 @@ export default class EffectProxy extends BaseProxy {
     if (data.styleType) {
       this._styleType = data.styleType;
       // eslint-disable-next-line no-param-reassign
-      if (this._styleType !== 'Standard' && !data.style) data.style = {};  // 初始化切换了样式又不带样式数据主动生成样式
+      if (this._styleType !== 'Standard' && !data.style) data.style = {}; // 初始化切换了样式又不带样式数据主动生成样式
     }
     super.deserialize(data);
     if (this.node) {

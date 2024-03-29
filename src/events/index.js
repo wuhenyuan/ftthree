@@ -13,4 +13,3 @@ export const _hoverOutEvent = { type: 'hoverOut' }; // 鼠标离开物体上触�
 export const _transformEvent = { type: 'transform' }; // 对象矩阵发生变换触发事件
 
 export const _transformEndEvent = { type: 'transformEnd' }; // 对象矩阵变换结束触发事件
-

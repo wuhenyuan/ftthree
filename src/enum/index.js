@@ -91,7 +91,8 @@ const ProxyMappingType = {
   spriteLine: 'SpriteLine',
   flowCurve: 'FlowCurve',
   soildLine: 'SoildLine',
-  repeatWall: 'RepeatWall'
+  repeatWall: 'RepeatWall',
+  icon: 'Icon'
 };
 
 /**
@@ -111,7 +112,7 @@ const NodeMappingType = {
   flowCurve: 'FlowCurve',
   soildLine: 'SoildLine',
   repeatWall: 'RepeatWall',
-  ocean: 'OceanNode'
+  icon: 'IconNode',
 };
 
 /**
@@ -122,7 +123,8 @@ const NodeMappingType = {
  */
 const StyleMappingType = {
   Model: 'Standard', // 默认样式
-  Common: 'Standard' // 模型子节点默认样式
+  Common: 'Standard', // 模型子节点默认样式
+  Icon: 'Icon', // 图标样式
 };
 
 /**

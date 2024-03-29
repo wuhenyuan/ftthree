@@ -1,9 +1,9 @@
 import { Camera, Vector3 } from 'three';
 import MeshReflectorMaterial from '../../materials/MeshReflectorMaterial';
-import BaseStyle from './BaseStyle';
+import MaterialStyle from './MaterialStyle';
 import { BaseUtils, MathTool } from '../../utils';
 
-export default class MirrorStyle extends BaseStyle {
+export default class MirrorStyle extends MaterialStyle {
   static type = 'Mirror'; // 样式类型
 
   constructor(object) {

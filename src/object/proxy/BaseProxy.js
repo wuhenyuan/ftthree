@@ -424,12 +424,12 @@ class BaseProxy {
    * @description 持续移动动画
    *
    * @param {object} params - 参数列表
-   * @param {Array<Array|number>} params.points - 移动的路径点
+   * @param {Array<Array|number>} params.points - 移动的路径点，格式[x,y,z,x1,y1,z1]或者[[x,y,z], [x1,y1,y1]]
    * @param {string} params.loopMode - 循环模式，none：不循环；round：往返循环；repeat：从头循环；默认none
    * @param {string} params.isRotate - 是否沿路径旋转模型， true同步 false不同步;默认true
    * @param {number} params.speed - 移动的速度; 默认1
    */
-  moving({points, loopMode = 'none', isRotate = true, speed = 1}) {
+  moving({ points, loopMode = 'none', isRotate = true, speed = 1 }) {
     this.app.nodeTransformAnimation.register(this.node, {
       points,
       loopMode,
@@ -443,21 +443,21 @@ class BaseProxy {
    * @description 暂停移动动画
    */
   pauseMoving() {
-    this.app.nodeTransformAnimation.setActionState(this.node, 'translate' , 'pause');
+    this.app.nodeTransformAnimation.setActionState(this.node, 'translate', 'pause');
   }
 
   /**
    * @description 恢复移动动画
    */
   resumeMoving() {
-    this.app.nodeTransformAnimation.setActionState(this.node, 'translate' , 'resume');
+    this.app.nodeTransformAnimation.setActionState(this.node, 'translate', 'resume');
   }
 
   /**
    * @description 停止移动动画
    */
   stopMoving() {
-    this.app.nodeTransformAnimation.setActionState(this.node, 'translate' , 'stop');
+    this.app.nodeTransformAnimation.setActionState(this.node, 'translate', 'stop');
   }
 
   /**
@@ -471,7 +471,14 @@ class BaseProxy {
    * @param {number} params.directionY - Y 轴旋转方向，clockwise：顺时针方向；counterclockwise：逆时针方向, 默认顺时针clockwise
    * @param {number} params.directionZ - Z 轴旋转方向，clockwise：顺时针方向；counterclockwise：逆时针方向, 默认顺时针clockwise
    */
-  rotating({durationX = 0, durationY = 0, durationZ = 0, directionX = 'clockwise', directionY = 'clockwise', directionZ = 'clockwise'}) {
+  rotating({
+    durationX = 0,
+    durationY = 0,
+    durationZ = 0,
+    directionX = 'clockwise',
+    directionY = 'clockwise',
+    directionZ = 'clockwise'
+  }) {
     this.app.nodeTransformAnimation.register(this.node, {
       durationX,
       durationY,
@@ -487,21 +494,21 @@ class BaseProxy {
    * @description 暂停移动动画
    */
   pauseRotating() {
-    this.app.nodeTransformAnimation.setActionState(this.node, 'rotate' , 'pause');
+    this.app.nodeTransformAnimation.setActionState(this.node, 'rotate', 'pause');
   }
 
-   /**
-    * @description 恢复移动动画
-    */
-   resumeRotating() {
-    this.app.nodeTransformAnimation.setActionState(this.node, 'rotate' , 'resume');
+  /**
+   * @description 恢复移动动画
+   */
+  resumeRotating() {
+    this.app.nodeTransformAnimation.setActionState(this.node, 'rotate', 'resume');
   }
 
   /**
    * @description 停止移动动画
    */
   stopRotating() {
-    this.app.nodeTransformAnimation.setActionState(this.node, 'rotate' , 'stop');
+    this.app.nodeTransformAnimation.setActionState(this.node, 'rotate', 'stop');
   }
 
   /**
