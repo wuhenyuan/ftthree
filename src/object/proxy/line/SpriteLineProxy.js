@@ -1,4 +1,3 @@
-import { RepeatWrapping } from 'three';
 import LineProxy from '../LineProxy';
 // import { ObjectUtils } from '../../utils';
 
@@ -9,44 +8,6 @@ export default class SpriteLineProxy extends LineProxy {
     super(app, params);
     this.isSpriteLineProxy = true;
     this._removed = false;
-  }
-
-  /**
-   * 加载资源
-   *
-   * @param map
-   */
-  async load(map) {
-    this._map = map;
-
-    this.texture = await this.app.loader.load(map);
-    if (this._removed) {
-      // 已被移除
-      console.log('_removed');
-      return;
-    }
-
-    this.texture.wrapS = RepeatWrapping;
-    this.texture.wrapT = RepeatWrapping;
-    this.texture.anisotropy = 16;
-    if (this.node.line) {
-      this.node.lineMaterial.uniforms.map.value = this.texture;
-      this.style.map = map;
-    }
-  }
-
-  /**
-   * 设置/获取朝向镜头
-   */
-  set faceCamera(value) {
-    this.style.faceCamera = Number(value) || 0;
-    this.node.lineMaterial.faceCamera = Number(value) || 0;
-    this.node.lineGeometry.faceCamera = Number(value) || 0;
-    this.node.lineGeometry.points = this.style.path;
-  }
-
-  get faceCamera() {
-    return this.style.faceCamera;
   }
 
   createSpriteLine() {
@@ -81,7 +42,7 @@ export default class SpriteLineProxy extends LineProxy {
       const node = this.objects.createNode(data.type);
       this.node = node;
       if (node) {
-        await this.load(data.map);
+        await super.load(data.map);
         if (node.isReady()) {
           super.deserialize(data);
           this.data = data;

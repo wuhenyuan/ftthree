@@ -18,7 +18,7 @@ const config = {
       clearColor: 0x000000,
       toneMapping: 'Linear',
       shadowEnabled: true,
-      outputColorSpace: 'srgb-linear' 
+      outputColorSpace: 'srgb-linear'
     },
     background: {
       type: 'image',
@@ -160,7 +160,7 @@ const config = {
           samples: 16,
           minEdgeThreshold: 0.1,
           maxEdgeThreshold: 1,
-          subpixelQuality:1
+          subpixelQuality: 1
         },
         msaa: {
           enable: false,
@@ -177,6 +177,2442 @@ const config = {
     }
   },
   models: [
+    {
+      img: 'version-test/assets/scene/cover/defaultModelCover.png',
+      showSubComponent: false,
+      icon: 'icon-link',
+      index: 'f7019ace-979a-4a29-820e-d9d92eab5107',
+      type: 'model',
+      title: 'f7019ace-979a-4a29-820e-d9d92eab5107',
+      loaded: true,
+      path: 'http://10.0.3.243:60034/version-test/scene/11720/7e6892cb-061b-4766-969f-d46f11984cea.glb',
+      top: 545,
+      left: 1155,
+      name: 'f7019ace-979a-4a29-820e-d9d92eab5107',
+      objId: 44915,
+      id: 'f7019ace-979a-4a29-820e-d9d92eab5107',
+      renderOrder: 0,
+      delayPlayTime: 0,
+      scale: [1, 1, 1],
+      isLoop: true,
+      envmapUrl: [],
+      hoverShow: false,
+      isLock: false,
+      modelCenterType: 'default',
+      floors: [],
+      children: [
+        {
+          renderOrder: 0,
+          visible: true,
+          castShadow: true,
+          rotation: [90.00000769819569, 0, 0],
+          index: 'JPdQSrk3-QUr9-4tTf-8Wco-MkM6z0U7T1c5',
+          scale: [0.009999999776482582, 0.009999999434197191, 0.009999999434197191],
+          isLoop: false,
+          type: 'Object3D',
+          animation: false,
+          isLock: false,
+          children: [
+            {
+              renderOrder: 0,
+              visible: true,
+              castShadow: true,
+              rotation: [179.02564737463143, 3.906502839678984, 10.029000315473674],
+              index: 'GouuVtM8-i505-4jWs-8QRU-cdpgJrJ23hwi',
+              scale: [0.999999941533579, 1.000000128591513, 1.0000000698131248],
+              isLoop: false,
+              type: 'Bone',
+              animation: false,
+              isLock: false,
+              children: [
+                {
+                  renderOrder: 0,
+                  visible: true,
+                  castShadow: true,
+                  rotation: [82.43629013703689, -1.1870477365110115, 2.5958517163600177],
+                  index: 'RoRedXdT-tdrX-488w-8Hn4-tIHIWR2g76yK',
+                  scale: [1.0000000000883398, 1.0000000617810154, 1.000000002234993],
+                  isLoop: false,
+                  type: 'Bone',
+                  animation: false,
+                  isLock: false,
+                  children: [
+                    {
+                      renderOrder: 0,
+                      visible: true,
+                      castShadow: true,
+                      rotation: [1.6483490049966003, -2.392389967196509, 0.429461920716442],
+                      index: 'X6yURtSg-hi0u-4IHP-8Jgr-oKRQdspxNQUQ',
+                      scale: [0.9999997020254727, 0.9999997616048513, 0.9999998808602659],
+                      isLoop: false,
+                      type: 'Bone',
+                      animation: false,
+                      isLock: false,
+                      children: [
+                        {
+                          renderOrder: 0,
+                          visible: true,
+                          castShadow: true,
+                          rotation: [-2.931890733271423, -2.2936498899108466, -0.1562219621579289],
+                          index: 'ml617rmR-tena-49Va-8tQ6-ev2NhoImIome',
+                          scale: [1.000000000047339, 0.9999998808675872, 1.0000001193333352],
+                          isLoop: false,
+                          type: 'Bone',
+                          animation: false,
+                          isLock: false,
+                          children: [
+                            {
+                              renderOrder: 0,
+                              visible: true,
+                              castShadow: true,
+                              rotation: [
+                                6.816873687031836, -1.151466087467995, -0.9839482601852262
+                              ],
+                              index: 'cGITIs4w-ejWf-4uzr-89hh-s7l8jOHoaKj1',
+                              scale: [1.000000000016571, 1.000000000344206, 1.0000001195541188],
+                              isLoop: false,
+                              type: 'Bone',
+                              animation: false,
+                              isLock: false,
+                              children: [
+                                {
+                                  renderOrder: 0,
+                                  visible: true,
+                                  castShadow: true,
+                                  rotation: [
+                                    -1.3493796692819113, -3.84130244861102, 0.3102249100441029
+                                  ],
+                                  index: 'T9TiV93w-T68a-4voz-86ol-3slvfXg4KLSo',
+                                  scale: [
+                                    1.0000001192958912, 1.0000001192207988, 1.0000000000966385
+                                  ],
+                                  isLoop: false,
+                                  type: 'Bone',
+                                  animation: false,
+                                  isLock: false,
+                                  children: [
+                                    {
+                                      renderOrder: 0,
+                                      visible: true,
+                                      castShadow: true,
+                                      rotation: [
+                                        0.00029065538140509844, -0.00035370596139423414,
+                                        -0.00039212304995735306
+                                      ],
+                                      index: 'gRUo4gPl-iz9s-4bQL-8Tss-5PlJhhLRffl7',
+                                      scale: [
+                                        0.9999999403953551, 0.9999999403953551, 0.9999999403953552
+                                      ],
+                                      isLoop: false,
+                                      type: 'Bone',
+                                      animation: false,
+                                      isLock: false,
+                                      children: [],
+                                      receiveShadow: true,
+                                      name: 'mixamorigHeadTop_End',
+                                      id: 'gRUo4gPl-iz9s-4bQL-8Tss-5PlJhhLRffl7',
+                                      isReset: false,
+                                      position: [
+                                        0.0017814604798331857, 675.8707885742188, 172.09402465820312
+                                      ],
+                                      zIndex: 8,
+                                      glow: false
+                                    }
+                                  ],
+                                  receiveShadow: true,
+                                  name: 'mixamorigHead',
+                                  id: 'T9TiV93w-T68a-4voz-86ol-3slvfXg4KLSo',
+                                  isReset: false,
+                                  position: [
+                                    0.0012454988900572062, 338.9173278808594, 86.29669189453125
+                                  ],
+                                  zIndex: 7,
+                                  glow: false
+                                }
+                              ],
+                              receiveShadow: true,
+                              name: 'mixamorigNeck',
+                              id: 'cGITIs4w-ejWf-4uzr-89hh-s7l8jOHoaKj1',
+                              isReset: false,
+                              position: [
+                                0.0005149832577444613, 395.8822021484375, -0.00021218736947048455
+                              ],
+                              zIndex: 6,
+                              glow: false
+                            },
+                            {
+                              renderOrder: 0,
+                              visible: true,
+                              castShadow: true,
+                              rotation: [
+                                99.11935687255716, -5.5252081359275005, -70.07688050477756
+                              ],
+                              index: '331Sb0qJ-Ndes-4NvJ-81od-tgVqHJjMv3Lm',
+                              scale: [0.9999996678982006, 0.9999998057476516, 0.999999985116703],
+                              isLoop: false,
+                              type: 'Bone',
+                              animation: false,
+                              isLock: false,
+                              children: [
+                                {
+                                  renderOrder: 0,
+                                  visible: true,
+                                  castShadow: true,
+                                  rotation: [
+                                    68.80401432973858, 0.5290389285823026, -12.622359855168233
+                                  ],
+                                  index: '2K99pIst-G8vx-4hS4-8PL4-Mu0pUtqo1GVI',
+                                  scale: [
+                                    1.0000000008511116, 0.9999999630810079, 0.9999999032358394
+                                  ],
+                                  isLoop: false,
+                                  type: 'Bone',
+                                  animation: false,
+                                  isLock: false,
+                                  children: [
+                                    {
+                                      renderOrder: 0,
+                                      visible: true,
+                                      castShadow: true,
+                                      rotation: [
+                                        -0.2171775680983036, -0.7921188185724678, 36.25766468902694
+                                      ],
+                                      index: '1zmqaa9n-0bdI-4pdV-aiL8-LjpPL1UxX9c9',
+                                      scale: [
+                                        0.9999998840702906, 0.9999997052556737, 0.9999998807924501
+                                      ],
+                                      isLoop: false,
+                                      type: 'Bone',
+                                      animation: false,
+                                      isLock: false,
+                                      children: [
+                                        {
+                                          renderOrder: 0,
+                                          visible: true,
+                                          castShadow: true,
+                                          rotation: [
+                                            -4.717375619497543, 15.413648755153346,
+                                            19.568156715818628
+                                          ],
+                                          index: 'jQWkok4w-K6dn-4mS5-8Qwv-oIhmdahkMQ9V',
+                                          scale: [
+                                            1.0000000225825145, 1.0000002516327438,
+                                            1.0000001288767584
+                                          ],
+                                          isLoop: false,
+                                          type: 'Bone',
+                                          animation: false,
+                                          isLock: false,
+                                          children: [
+                                            {
+                                              renderOrder: 0,
+                                              visible: true,
+                                              castShadow: true,
+                                              rotation: [
+                                                4.6969790436341246, 38.57994695261551,
+                                                18.773643562518735
+                                              ],
+                                              index: 'dtHz2yHW-RS8q-44Tu-8HSM-R8o8kRKfvQv2',
+                                              scale: [
+                                                0.9999998831192429, 0.999999881443218,
+                                                0.9999998827700756
+                                              ],
+                                              isLoop: false,
+                                              type: 'Bone',
+                                              animation: false,
+                                              isLock: false,
+                                              children: [
+                                                {
+                                                  renderOrder: 0,
+                                                  visible: true,
+                                                  castShadow: true,
+                                                  rotation: [
+                                                    4.514679930232701, -22.100655919117408,
+                                                    -6.6735937762533935
+                                                  ],
+                                                  index: 'b0mjQ7Ie-38N1-426H-82G8-SQUVgUz0rddc',
+                                                  scale: [
+                                                    1.0000000034100527, 0.9999998217547017,
+                                                    0.9999997648459688
+                                                  ],
+                                                  isLoop: false,
+                                                  type: 'Bone',
+                                                  animation: false,
+                                                  isLock: false,
+                                                  children: [
+                                                    {
+                                                      renderOrder: 0,
+                                                      visible: true,
+                                                      castShadow: true,
+                                                      rotation: [
+                                                        3.456422945763386, 11.539889447339657,
+                                                        5.41666878603216
+                                                      ],
+                                                      index: 'RT2yP8nm-qWda-4yXW-8h7Q-Gxqxug8kn5dM',
+                                                      scale: [
+                                                        1.0000001199398934, 0.9999998214063777,
+                                                        1.0000001198628532
+                                                      ],
+                                                      isLoop: false,
+                                                      type: 'Bone',
+                                                      animation: false,
+                                                      isLock: false,
+                                                      children: [
+                                                        {
+                                                          renderOrder: 0,
+                                                          visible: true,
+                                                          castShadow: true,
+                                                          rotation: [
+                                                            -0.00007918748248276682,
+                                                            0.000011259393176205616,
+                                                            -0.00036878351665643126
+                                                          ],
+                                                          index:
+                                                            'wu11nKrc-WKye-4QqQ-8g0Q-IttlTafuo4LH',
+                                                          scale: [
+                                                            0.9999999403953551, 1,
+                                                            1.0000001192092896
+                                                          ],
+                                                          isLoop: false,
+                                                          type: 'Bone',
+                                                          animation: false,
+                                                          isLock: false,
+                                                          children: [],
+                                                          receiveShadow: true,
+                                                          name: 'mixamorigLeftHandThumb4',
+                                                          id: 'wu11nKrc-WKye-4QqQ-8g0Q-IttlTafuo4LH',
+                                                          isReset: false,
+                                                          position: [
+                                                            -0.5906524658203125, 95.31330108642578,
+                                                            0.0018739697989076376
+                                                          ],
+                                                          zIndex: 13,
+                                                          glow: false
+                                                        }
+                                                      ],
+                                                      receiveShadow: true,
+                                                      name: 'mixamorigLeftHandThumb3',
+                                                      id: 'RT2yP8nm-qWda-4yXW-8h7Q-Gxqxug8kn5dM',
+                                                      isReset: false,
+                                                      position: [
+                                                        2.216808319091797, 121.12522888183594,
+                                                        0.001979863503947854
+                                                      ],
+                                                      zIndex: 12,
+                                                      glow: false
+                                                    }
+                                                  ],
+                                                  receiveShadow: true,
+                                                  name: 'mixamorigLeftHandThumb2',
+                                                  id: 'b0mjQ7Ie-38N1-426H-82G8-SQUVgUz0rddc',
+                                                  isReset: false,
+                                                  position: [
+                                                    -1.6418876647949219, 165.51608276367188,
+                                                    -0.00857511255890131
+                                                  ],
+                                                  zIndex: 11,
+                                                  glow: false
+                                                }
+                                              ],
+                                              receiveShadow: true,
+                                              name: 'mixamorigLeftHandThumb1',
+                                              id: 'dtHz2yHW-RS8q-44Tu-8HSM-R8o8kRKfvQv2',
+                                              isReset: false,
+                                              position: [
+                                                -69.30091857910156, 194.01028442382812,
+                                                19.174304962158203
+                                              ],
+                                              zIndex: 10,
+                                              glow: false
+                                            },
+                                            {
+                                              renderOrder: 0,
+                                              visible: true,
+                                              castShadow: true,
+                                              rotation: [
+                                                -4.397027334473439, 0.5072517793434829,
+                                                1.122958350314799
+                                              ],
+                                              index: 'blPvTwSp-Pdjk-4S0n-8uls-iyJhXt4eGecH',
+                                              scale: [
+                                                1.0000000000225868, 1.0000001195141826,
+                                                0.9999999406866594
+                                              ],
+                                              isLoop: false,
+                                              type: 'Bone',
+                                              animation: false,
+                                              isLock: false,
+                                              children: [
+                                                {
+                                                  renderOrder: 0,
+                                                  visible: true,
+                                                  castShadow: true,
+                                                  rotation: [
+                                                    16.767634416624233, -0.7762359629913208,
+                                                    -4.777552818192624
+                                                  ],
+                                                  index: 'nTJLOp6M-fc2h-4V2o-8oUq-q6umTv6ebKMR',
+                                                  scale: [
+                                                    1.0000001201566717, 1.0000001314756004,
+                                                    1.000000249737916
+                                                  ],
+                                                  isLoop: false,
+                                                  type: 'Bone',
+                                                  animation: false,
+                                                  isLock: false,
+                                                  children: [
+                                                    {
+                                                      renderOrder: 0,
+                                                      visible: true,
+                                                      castShadow: true,
+                                                      rotation: [
+                                                        3.8536221135836017, -0.07419419377666302,
+                                                        -0.7947372152049628
+                                                      ],
+                                                      index: 'WRtbs2dq-80hq-41fQ-8xIh-9c1L8tLG38ib',
+                                                      scale: [
+                                                        0.9999999403986072, 0.9999998808697396,
+                                                        1.0000000000758
+                                                      ],
+                                                      isLoop: false,
+                                                      type: 'Bone',
+                                                      animation: false,
+                                                      isLock: false,
+                                                      children: [
+                                                        {
+                                                          renderOrder: 0,
+                                                          visible: true,
+                                                          castShadow: true,
+                                                          rotation: [
+                                                            7.470517514010855e-7,
+                                                            -0.000001173938754377301,
+                                                            0.0000014140633217016594
+                                                          ],
+                                                          index:
+                                                            'R6gqW37y-dOs6-45hH-8dhH-KxXyjhoKsaNx',
+                                                          scale: [
+                                                            0.999999701976776, 0.9999997615814208,
+                                                            0.9999999999999999
+                                                          ],
+                                                          isLoop: false,
+                                                          type: 'Bone',
+                                                          animation: false,
+                                                          isLock: false,
+                                                          children: [],
+                                                          receiveShadow: true,
+                                                          name: 'mixamorigLeftHandIndex4',
+                                                          id: 'R6gqW37y-dOs6-45hH-8dhH-KxXyjhoKsaNx',
+                                                          isReset: false,
+                                                          position: [
+                                                            -1.53204345703125, 70.11465454101562,
+                                                            0.00011444093252066523
+                                                          ],
+                                                          zIndex: 13,
+                                                          glow: false
+                                                        }
+                                                      ],
+                                                      receiveShadow: true,
+                                                      name: 'mixamorigLeftHandIndex3',
+                                                      id: 'WRtbs2dq-80hq-41fQ-8xIh-9c1L8tLG38ib',
+                                                      isReset: false,
+                                                      position: [
+                                                        -0.9211807250976562, 80.43291473388672,
+                                                        0.004471409600228071
+                                                      ],
+                                                      zIndex: 12,
+                                                      glow: false
+                                                    }
+                                                  ],
+                                                  receiveShadow: true,
+                                                  name: 'mixamorigLeftHandIndex2',
+                                                  id: 'nTJLOp6M-fc2h-4V2o-8oUq-q6umTv6ebKMR',
+                                                  isReset: false,
+                                                  position: [
+                                                    2.4531326293945312, 87.11077880859375,
+                                                    -0.0009344995487481356
+                                                  ],
+                                                  zIndex: 11,
+                                                  glow: false
+                                                }
+                                              ],
+                                              receiveShadow: true,
+                                              name: 'mixamorigLeftHandIndex1',
+                                              id: 'blPvTwSp-Pdjk-4S0n-8uls-iyJhXt4eGecH',
+                                              isReset: false,
+                                              position: [
+                                                -84.5685806274414, 506.7520446777344,
+                                                0.5284952521324158
+                                              ],
+                                              zIndex: 10,
+                                              glow: false
+                                            },
+                                            {
+                                              renderOrder: 0,
+                                              visible: true,
+                                              castShadow: true,
+                                              rotation: [
+                                                15.962144261992377, -0.713746979273723,
+                                                -3.8375826915529214
+                                              ],
+                                              index: 'XMOa8kGh-Qph8-42X6-bIfy-rnoxjT32T5tN',
+                                              scale: [
+                                                0.9999995828333798, 0.9999998223490757,
+                                                0.9999998222834438
+                                              ],
+                                              isLoop: false,
+                                              type: 'Bone',
+                                              animation: false,
+                                              isLock: false,
+                                              children: [
+                                                {
+                                                  renderOrder: 0,
+                                                  visible: true,
+                                                  castShadow: true,
+                                                  rotation: [
+                                                    26.9893780734187, -1.4696983288565026,
+                                                    -5.169089547229615
+                                                  ],
+                                                  index: 'w1JlKxX4-NweG-4w9g-8XtO-5njldObkVHRl',
+                                                  scale: [
+                                                    1.000000000271299, 1.0000004838492869,
+                                                    1.0000001259510427
+                                                  ],
+                                                  isLoop: false,
+                                                  type: 'Bone',
+                                                  animation: false,
+                                                  isLock: false,
+                                                  children: [
+                                                    {
+                                                      renderOrder: 0,
+                                                      visible: true,
+                                                      castShadow: true,
+                                                      rotation: [
+                                                        15.959100081008659, -0.09647925426255909,
+                                                        -2.0002745054477558
+                                                      ],
+                                                      index: 'iyiyubXs-Wwlz-4OtJ-8Xlc-18fxxqpdGvUo',
+                                                      scale: [
+                                                        0.9999998809115154, 0.9999997693238795,
+                                                        0.9999998884143637
+                                                      ],
+                                                      isLoop: false,
+                                                      type: 'Bone',
+                                                      animation: false,
+                                                      isLock: false,
+                                                      children: [
+                                                        {
+                                                          renderOrder: 0,
+                                                          visible: true,
+                                                          castShadow: true,
+                                                          rotation: [
+                                                            -0.0000016008258299425573,
+                                                            -0.000007203715040964232,
+                                                            -0.000007106998695018186
+                                                          ],
+                                                          index:
+                                                            'H5s43vv0-8qUz-4mwl-8bge-Q4OUeftGel0k',
+                                                          scale: [
+                                                            1, 1.0000001192092896, 1.000000238418579
+                                                          ],
+                                                          isLoop: false,
+                                                          type: 'Bone',
+                                                          animation: false,
+                                                          isLock: false,
+                                                          children: [],
+                                                          receiveShadow: true,
+                                                          name: 'mixamorigLeftHandMiddle4',
+                                                          id: 'H5s43vv0-8qUz-4mwl-8bge-Q4OUeftGel0k',
+                                                          isReset: false,
+                                                          position: [
+                                                            -0.6953125, 69.15961456298828,
+                                                            0.003753662109375
+                                                          ],
+                                                          zIndex: 13,
+                                                          glow: false
+                                                        }
+                                                      ],
+                                                      receiveShadow: true,
+                                                      name: 'mixamorigLeftHandMiddle3',
+                                                      id: 'iyiyubXs-Wwlz-4OtJ-8Xlc-18fxxqpdGvUo',
+                                                      isReset: false,
+                                                      position: [
+                                                        -0.912384033203125, 85.46934509277344,
+                                                        0.0028791427612304688
+                                                      ],
+                                                      zIndex: 12,
+                                                      glow: false
+                                                    }
+                                                  ],
+                                                  receiveShadow: true,
+                                                  name: 'mixamorigLeftHandMiddle2',
+                                                  id: 'w1JlKxX4-NweG-4w9g-8XtO-5njldObkVHRl',
+                                                  isReset: false,
+                                                  position: [
+                                                    1.6101970672607422, 90.98739624023438,
+                                                    -0.003451685653999448
+                                                  ],
+                                                  zIndex: 11,
+                                                  glow: false
+                                                }
+                                              ],
+                                              receiveShadow: true,
+                                              name: 'mixamorigLeftHandMiddle1',
+                                              id: 'XMOa8kGh-Qph8-42X6-bIfy-rnoxjT32T5tN',
+                                              isReset: false,
+                                              position: [
+                                                -26.427499771118164, 514.4886474609375,
+                                                -3.1794471740722656
+                                              ],
+                                              zIndex: 10,
+                                              glow: false
+                                            },
+                                            {
+                                              renderOrder: 0,
+                                              visible: true,
+                                              castShadow: true,
+                                              rotation: [
+                                                33.70910013761567, -2.9347271698653947,
+                                                -4.926545182704708
+                                              ],
+                                              index: 'vcohcMGe-dglo-48cm-8JNj-iNPW1Rq0S48Q',
+                                              scale: [
+                                                1.0000001196805977, 0.9999997183416768,
+                                                1.000000135157422
+                                              ],
+                                              isLoop: false,
+                                              type: 'Bone',
+                                              animation: false,
+                                              isLock: false,
+                                              children: [
+                                                {
+                                                  renderOrder: 0,
+                                                  visible: true,
+                                                  castShadow: true,
+                                                  rotation: [
+                                                    17.10642129412873, -0.2713862019677699,
+                                                    -2.6270213600741186
+                                                  ],
+                                                  index: 'iH1NaViL-phiV-476J-8zNu-qI4XTPvTGp7v',
+                                                  scale: [
+                                                    0.999999880775489, 0.9999999993506882,
+                                                    0.9999999993658444
+                                                  ],
+                                                  isLoop: false,
+                                                  type: 'Bone',
+                                                  animation: false,
+                                                  isLock: false,
+                                                  children: [
+                                                    {
+                                                      renderOrder: 0,
+                                                      visible: true,
+                                                      castShadow: true,
+                                                      rotation: [
+                                                        12.549998458579495, 0.01524634566412472,
+                                                        -1.5234780087979622
+                                                      ],
+                                                      index: 'tGjqdSJf-fiWH-4T80-8zzh-0PwRXog6mw4J',
+                                                      scale: [
+                                                        0.9999999404088373, 1.0000000009243133,
+                                                        0.9999997028879903
+                                                      ],
+                                                      isLoop: false,
+                                                      type: 'Bone',
+                                                      animation: false,
+                                                      isLock: false,
+                                                      children: [
+                                                        {
+                                                          renderOrder: 0,
+                                                          visible: true,
+                                                          castShadow: true,
+                                                          rotation: [
+                                                            0.0000032016529976406854,
+                                                            -0.000007577241153917458,
+                                                            0.000027587557899323638
+                                                          ],
+                                                          index:
+                                                            'dpSbtN9M-gdLJ-4Nce-8wRy-NL3yhttfJyrR',
+                                                          scale: [
+                                                            1.0000003576278687, 1,
+                                                            0.9999999403953552
+                                                          ],
+                                                          isLoop: false,
+                                                          type: 'Bone',
+                                                          animation: false,
+                                                          isLock: false,
+                                                          children: [],
+                                                          receiveShadow: true,
+                                                          name: 'mixamorigLeftHandRing4',
+                                                          id: 'dpSbtN9M-gdLJ-4Nce-8wRy-NL3yhttfJyrR',
+                                                          isReset: false,
+                                                          position: [
+                                                            -0.07617902755737305, 61.82704162597656,
+                                                            0.002367735141888261
+                                                          ],
+                                                          zIndex: 13,
+                                                          glow: false
+                                                        }
+                                                      ],
+                                                      receiveShadow: true,
+                                                      name: 'mixamorigLeftHandRing3',
+                                                      id: 'tGjqdSJf-fiWH-4T80-8zzh-0PwRXog6mw4J',
+                                                      isReset: false,
+                                                      position: [
+                                                        -0.10231783986091614, 73.26363372802734,
+                                                        0.0019670778419822454
+                                                      ],
+                                                      zIndex: 12,
+                                                      glow: false
+                                                    }
+                                                  ],
+                                                  receiveShadow: true,
+                                                  name: 'mixamorigLeftHandRing2',
+                                                  id: 'iH1NaViL-phiV-476J-8zNu-qI4XTPvTGp7v',
+                                                  isReset: false,
+                                                  position: [
+                                                    0.17746731638908386, 77.80329132080078,
+                                                    -0.0019496071618050337
+                                                  ],
+                                                  zIndex: 11,
+                                                  glow: false
+                                                }
+                                              ],
+                                              receiveShadow: true,
+                                              name: 'mixamorigLeftHandRing1',
+                                              id: 'vcohcMGe-dglo-48cm-8JNj-iNPW1Rq0S48Q',
+                                              isReset: false,
+                                              position: [
+                                                36.0812873840332, 518.8720092773438,
+                                                -4.815737724304199
+                                              ],
+                                              zIndex: 10,
+                                              glow: false
+                                            },
+                                            {
+                                              renderOrder: 0,
+                                              visible: true,
+                                              castShadow: true,
+                                              rotation: [
+                                                29.91657623071955, -3.371654838532148,
+                                                -11.832103509505474
+                                              ],
+                                              index: 'dd8ic0bW-6ykT-47vW-8Kjc-nuGcl2MaPKiV',
+                                              scale: [
+                                                1.0000000050820497, 0.9999999157198541,
+                                                0.9999999702449464
+                                              ],
+                                              isLoop: false,
+                                              type: 'Bone',
+                                              animation: false,
+                                              isLock: false,
+                                              children: [
+                                                {
+                                                  renderOrder: 0,
+                                                  visible: true,
+                                                  castShadow: true,
+                                                  rotation: [
+                                                    28.967294268578037, -0.8280596275991094,
+                                                    -2.3779652539238754
+                                                  ],
+                                                  index: '6W2NV2R4-yOIl-4t4y-8JU0-8l4x1Ueq4ddN',
+                                                  scale: [
+                                                    1.0000000000330636, 0.9999997659014194,
+                                                    0.9999998850780923
+                                                  ],
+                                                  isLoop: false,
+                                                  type: 'Bone',
+                                                  animation: false,
+                                                  isLock: false,
+                                                  children: [
+                                                    {
+                                                      renderOrder: 0,
+                                                      visible: true,
+                                                      castShadow: true,
+                                                      rotation: [
+                                                        6.663299675825522, -0.23119779839191104,
+                                                        -2.272284024547521
+                                                      ],
+                                                      index: 'kbpTWKuy-b0H3-4xiX-8pfs-h5piUJJocRVt',
+                                                      scale: [
+                                                        1.0000003576837475, 1.0000004773685116,
+                                                        1.0000002388942622
+                                                      ],
+                                                      isLoop: false,
+                                                      type: 'Bone',
+                                                      animation: false,
+                                                      isLock: false,
+                                                      children: [
+                                                        {
+                                                          renderOrder: 0,
+                                                          visible: true,
+                                                          castShadow: true,
+                                                          rotation: [
+                                                            -0.000001067217159396563,
+                                                            -4.6690852529787884e-8,
+                                                            4.802475229150544e-7
+                                                          ],
+                                                          index:
+                                                            'N63T6P6b-gvQ5-4ajK-8LIG-txeOe0Msgavi',
+                                                          scale: [
+                                                            1.0000001192092896, 0.9999998807907104,
+                                                            0.9999999999999999
+                                                          ],
+                                                          isLoop: false,
+                                                          type: 'Bone',
+                                                          animation: false,
+                                                          isLock: false,
+                                                          children: [],
+                                                          receiveShadow: true,
+                                                          name: 'mixamorigLeftHandPinky4',
+                                                          id: 'N63T6P6b-gvQ5-4ajK-8LIG-txeOe0Msgavi',
+                                                          isReset: false,
+                                                          position: [
+                                                            0.056732177734375, 47.22117614746094,
+                                                            0.00174713134765625
+                                                          ],
+                                                          zIndex: 13,
+                                                          glow: false
+                                                        }
+                                                      ],
+                                                      receiveShadow: true,
+                                                      name: 'mixamorigLeftHandPinky3',
+                                                      id: 'kbpTWKuy-b0H3-4xiX-8pfs-h5piUJJocRVt',
+                                                      isReset: false,
+                                                      position: [
+                                                        0.601806640625, 57.19578552246094,
+                                                        0.00003590675623854622
+                                                      ],
+                                                      zIndex: 12,
+                                                      glow: false
+                                                    }
+                                                  ],
+                                                  receiveShadow: true,
+                                                  name: 'mixamorigLeftHandPinky2',
+                                                  id: '6W2NV2R4-yOIl-4t4y-8JU0-8l4x1Ueq4ddN',
+                                                  isReset: false,
+                                                  position: [
+                                                    -0.658966064453125, 67.20637512207031,
+                                                    0.0019422774203121662
+                                                  ],
+                                                  zIndex: 11,
+                                                  glow: false
+                                                }
+                                              ],
+                                              receiveShadow: true,
+                                              name: 'mixamorigLeftHandPinky1',
+                                              id: 'dd8ic0bW-6ykT-47vW-8Kjc-nuGcl2MaPKiV',
+                                              isReset: false,
+                                              position: [
+                                                74.9481201171875, 473.983642578125,
+                                                -0.391915500164032
+                                              ],
+                                              zIndex: 10,
+                                              glow: false
+                                            }
+                                          ],
+                                          receiveShadow: true,
+                                          name: 'mixamorigLeftHand',
+                                          id: 'jQWkok4w-K6dn-4mS5-8Qwv-oIhmdahkMQ9V',
+                                          isReset: false,
+                                          position: [
+                                            -0.01763138361275196, 581.30517578125,
+                                            -0.029191510751843452
+                                          ],
+                                          zIndex: 9,
+                                          glow: false
+                                        }
+                                      ],
+                                      receiveShadow: true,
+                                      name: 'mixamorigLeftForeArm',
+                                      id: '1zmqaa9n-0bdI-4pdV-aiL8-LjpPL1UxX9c9',
+                                      isReset: false,
+                                      position: [
+                                        0.0014857571804895997, 628.8418579101562,
+                                        0.07846920192241669
+                                      ],
+                                      zIndex: 8,
+                                      glow: false
+                                    }
+                                  ],
+                                  receiveShadow: true,
+                                  name: 'mixamorigLeftArm',
+                                  id: '2K99pIst-G8vx-4hS4-8PL4-Mu0pUtqo1GVI',
+                                  isReset: false,
+                                  position: [
+                                    -0.004613599274307489, 313.5152893066406, -0.0210639126598835
+                                  ],
+                                  zIndex: 7,
+                                  glow: false
+                                }
+                              ],
+                              receiveShadow: true,
+                              name: 'mixamorigLeftShoulder',
+                              id: '331Sb0qJ-Ndes-4NvJ-81od-tgVqHJjMv3Lm',
+                              isReset: false,
+                              position: [146.51573181152344, 355.0527648925781, -8.370802879333496],
+                              zIndex: 6,
+                              glow: false
+                            },
+                            {
+                              renderOrder: 0,
+                              visible: true,
+                              castShadow: true,
+                              rotation: [89.68047299112618, 11.286857370714445, 86.29796900059058],
+                              index: 'wb8HIcLW-vSgc-48O9-8hzy-zK76O1wO3hkf',
+                              scale: [0.9999999192972446, 0.999999691495956, 0.9999999216754305],
+                              isLoop: false,
+                              type: 'Bone',
+                              animation: false,
+                              isLock: false,
+                              children: [
+                                {
+                                  renderOrder: 0,
+                                  visible: true,
+                                  castShadow: true,
+                                  rotation: [
+                                    68.58665267817149, -10.176010068646226, 31.81060104547428
+                                  ],
+                                  index: 'Ul92fvfO-nyaM-4nfl-9u2h-MXJmcL2zQkSs',
+                                  scale: [
+                                    1.0000000144878576, 0.9999999342035198, 1.000000175952598
+                                  ],
+                                  isLoop: false,
+                                  type: 'Bone',
+                                  animation: false,
+                                  isLock: false,
+                                  children: [
+                                    {
+                                      renderOrder: 0,
+                                      visible: true,
+                                      castShadow: true,
+                                      rotation: [
+                                        -1.2234261776416284, 0.9892611716994807, -32.43777314272892
+                                      ],
+                                      index: 'XQXv3KtH-aQ9c-47wO-80xJ-0Xhj7SaW2ULc',
+                                      scale: [
+                                        1.0000002462674358, 1.0000002462807218, 1.0000000000189486
+                                      ],
+                                      isLoop: false,
+                                      type: 'Bone',
+                                      animation: false,
+                                      isLock: false,
+                                      children: [
+                                        {
+                                          renderOrder: 0,
+                                          visible: true,
+                                          castShadow: true,
+                                          rotation: [
+                                            4.190084555943959, -23.358378281623434,
+                                            -5.375977974135705
+                                          ],
+                                          index: 'JzWvskfs-kfTt-40U9-buaX-H8buHLVgQ40p',
+                                          scale: [
+                                            0.9999997206742293, 1.0000001213343763, 1.00000001835298
+                                          ],
+                                          isLoop: false,
+                                          type: 'Bone',
+                                          animation: false,
+                                          isLock: false,
+                                          children: [
+                                            {
+                                              renderOrder: 0,
+                                              visible: true,
+                                              castShadow: true,
+                                              rotation: [
+                                                8.588885933101839, -21.38930381401513,
+                                                -18.469698613953973
+                                              ],
+                                              index: 'OrVemh80-cMbS-44qa-8eTp-9R1S72bxMV49',
+                                              scale: [
+                                                1.0000000321406122, 1.0000001410515587,
+                                                1.0000002602381943
+                                              ],
+                                              isLoop: false,
+                                              type: 'Bone',
+                                              animation: false,
+                                              isLock: false,
+                                              children: [
+                                                {
+                                                  renderOrder: 0,
+                                                  visible: true,
+                                                  castShadow: true,
+                                                  rotation: [
+                                                    -8.828118582426802, -8.720708549781166,
+                                                    10.811091888162562
+                                                  ],
+                                                  index: 'qi2jcmge-rnWG-4Jbl-8Sdx-Smy5NL1eo7j3',
+                                                  scale: [
+                                                    1.0000000009877836, 1.0000000011454466,
+                                                    0.9999998219758495
+                                                  ],
+                                                  isLoop: false,
+                                                  type: 'Bone',
+                                                  animation: false,
+                                                  isLock: false,
+                                                  children: [
+                                                    {
+                                                      renderOrder: 0,
+                                                      visible: true,
+                                                      castShadow: true,
+                                                      rotation: [
+                                                        3.441709614031644, 9.407038371592915,
+                                                        -27.924038529533433
+                                                      ],
+                                                      index: '2hf77Om5-QlT8-4ax4-8NTJ-ptj2MMIG3sXv',
+                                                      scale: [
+                                                        1.0000000269331155, 0.9999999642043712,
+                                                        0.9999998839869404
+                                                      ],
+                                                      isLoop: false,
+                                                      type: 'Bone',
+                                                      animation: false,
+                                                      isLock: false,
+                                                      children: [
+                                                        {
+                                                          renderOrder: 0,
+                                                          visible: true,
+                                                          castShadow: true,
+                                                          rotation: [
+                                                            1.94610191704777e-13,
+                                                            2.1344336067403213e-7,
+                                                            0.000004802476760165223
+                                                          ],
+                                                          index:
+                                                            'KLt0X2ST-joeV-4oOi-8Gc9-7mdOeHuR8ahH',
+                                                          scale: [
+                                                            0.9999998807907103, 0.9999999999999999,
+                                                            1.0000001192092896
+                                                          ],
+                                                          isLoop: false,
+                                                          type: 'Bone',
+                                                          animation: false,
+                                                          isLock: false,
+                                                          children: [],
+                                                          receiveShadow: true,
+                                                          name: 'mixamorigRightHandThumb4',
+                                                          id: 'KLt0X2ST-joeV-4oOi-8Gc9-7mdOeHuR8ahH',
+                                                          isReset: false,
+                                                          position: [
+                                                            -14.965728759765625, 93.60940551757812,
+                                                            0.0030975341796875
+                                                          ],
+                                                          zIndex: 13,
+                                                          glow: false
+                                                        }
+                                                      ],
+                                                      receiveShadow: true,
+                                                      name: 'mixamorigRightHandThumb3',
+                                                      id: '2hf77Om5-QlT8-4ax4-8NTJ-ptj2MMIG3sXv',
+                                                      isReset: false,
+                                                      position: [
+                                                        9.689862251281738, 121.37713623046875,
+                                                        -0.00436401879414916
+                                                      ],
+                                                      zIndex: 12,
+                                                      glow: false
+                                                    }
+                                                  ],
+                                                  receiveShadow: true,
+                                                  name: 'mixamorigRightHandThumb2',
+                                                  id: 'qi2jcmge-rnWG-4Jbl-8Sdx-Smy5NL1eo7j3',
+                                                  isReset: false,
+                                                  position: [
+                                                    5.27935791015625, 163.8245391845703,
+                                                    -0.002667366061359644
+                                                  ],
+                                                  zIndex: 11,
+                                                  glow: false
+                                                }
+                                              ],
+                                              receiveShadow: true,
+                                              name: 'mixamorigRightHandThumb1',
+                                              id: 'OrVemh80-cMbS-44qa-8eTp-9R1S72bxMV49',
+                                              isReset: false,
+                                              position: [
+                                                64.26969146728516, 193.59506225585938,
+                                                19.211734771728516
+                                              ],
+                                              zIndex: 10,
+                                              glow: false
+                                            },
+                                            {
+                                              renderOrder: 0,
+                                              visible: true,
+                                              castShadow: true,
+                                              rotation: [
+                                                10.600686646503943, 0.43044167635740516,
+                                                -5.0216018754758
+                                              ],
+                                              index: 'WgS9PuOX-7Q7j-4ktp-879q-8wLltMss7V4K',
+                                              scale: [
+                                                1.0000002385259996, 0.9999999409709913,
+                                                0.9999999408703034
+                                              ],
+                                              isLoop: false,
+                                              type: 'Bone',
+                                              animation: false,
+                                              isLock: false,
+                                              children: [
+                                                {
+                                                  renderOrder: 0,
+                                                  visible: true,
+                                                  castShadow: true,
+                                                  rotation: [
+                                                    26.723885007150585, 1.3226118618969054,
+                                                    4.692775844358114
+                                                  ],
+                                                  index: 'aKHMoNR8-jGWa-4e4y-8yoN-9rUqpW2W34vs',
+                                                  scale: [
+                                                    0.9999997020008331, 0.9999997623172577,
+                                                    0.9999998218979278
+                                                  ],
+                                                  isLoop: false,
+                                                  type: 'Bone',
+                                                  animation: false,
+                                                  isLock: false,
+                                                  children: [
+                                                    {
+                                                      renderOrder: 0,
+                                                      visible: true,
+                                                      castShadow: true,
+                                                      rotation: [
+                                                        17.435302996869993, 0.13474207912334388,
+                                                        0.44199638401219027
+                                                      ],
+                                                      index: 'yS51SRcQ-JwI8-4cM3-88t1-gmgunITr6KSR',
+                                                      scale: [
+                                                        0.9999999403972593, 0.999999883482758,
+                                                        0.9999996450623525
+                                                      ],
+                                                      isLoop: false,
+                                                      type: 'Bone',
+                                                      animation: false,
+                                                      isLock: false,
+                                                      children: [
+                                                        {
+                                                          renderOrder: 0,
+                                                          visible: true,
+                                                          castShadow: true,
+                                                          rotation: [
+                                                            -0.000013873822549709139,
+                                                            -0.0000021344293349571216,
+                                                            -0.00004284876512967601
+                                                          ],
+                                                          index:
+                                                            'N3lVK51g-dN92-46Ki-8GRn-fj1UQ2TNqvUb',
+                                                          scale: [1, 1, 0.9999999403953553],
+                                                          isLoop: false,
+                                                          type: 'Bone',
+                                                          animation: false,
+                                                          isLock: false,
+                                                          children: [],
+                                                          receiveShadow: true,
+                                                          name: 'mixamorigRightHandIndex4',
+                                                          id: 'N3lVK51g-dN92-46Ki-8GRn-fj1UQ2TNqvUb',
+                                                          isReset: false,
+                                                          position: [
+                                                            0.899444580078125, 70.99214172363281,
+                                                            0.00341796875
+                                                          ],
+                                                          zIndex: 13,
+                                                          glow: false
+                                                        }
+                                                      ],
+                                                      receiveShadow: true,
+                                                      name: 'mixamorigRightHandIndex3',
+                                                      id: 'yS51SRcQ-JwI8-4cM3-88t1-gmgunITr6KSR',
+                                                      isReset: false,
+                                                      position: [
+                                                        0.8567276000976562, 80.10935974121094,
+                                                        -0.003940444439649582
+                                                      ],
+                                                      zIndex: 12,
+                                                      glow: false
+                                                    }
+                                                  ],
+                                                  receiveShadow: true,
+                                                  name: 'mixamorigRightHandIndex2',
+                                                  id: 'aKHMoNR8-jGWa-4e4y-8yoN-9rUqpW2W34vs',
+                                                  isReset: false,
+                                                  position: [
+                                                    -1.759979248046875, 86.6236343383789,
+                                                    -0.0047288560308516026
+                                                  ],
+                                                  zIndex: 11,
+                                                  glow: false
+                                                }
+                                              ],
+                                              receiveShadow: true,
+                                              name: 'mixamorigRightHandIndex1',
+                                              id: 'WgS9PuOX-7Q7j-4ktp-879q-8wLltMss7V4K',
+                                              isReset: false,
+                                              position: [
+                                                86.22019958496094, 506.6079406738281,
+                                                -1.7540791034698486
+                                              ],
+                                              zIndex: 10,
+                                              glow: false
+                                            },
+                                            {
+                                              renderOrder: 0,
+                                              visible: true,
+                                              castShadow: true,
+                                              rotation: [
+                                                22.869060595313865, 1.2011030983170907,
+                                                3.997779426299454
+                                              ],
+                                              index: 'XaQL03tP-qllp-40np-8xxV-2WOsk5z6g3HU',
+                                              scale: [
+                                                0.9999999404770269, 1.000000002506856,
+                                                1.0000000024265687
+                                              ],
+                                              isLoop: false,
+                                              type: 'Bone',
+                                              animation: false,
+                                              isLock: false,
+                                              children: [
+                                                {
+                                                  renderOrder: 0,
+                                                  visible: true,
+                                                  castShadow: true,
+                                                  rotation: [
+                                                    37.942698101876395, 2.1310175132823126,
+                                                    4.9421430251180185
+                                                  ],
+                                                  index: 'gkOnWhiu-nfbW-4x5O-86pz-fHdwQIe5pi2b',
+                                                  scale: [
+                                                    0.9999997021681143, 0.9999997113671704,
+                                                    0.9999995919687366
+                                                  ],
+                                                  isLoop: false,
+                                                  type: 'Bone',
+                                                  animation: false,
+                                                  isLock: false,
+                                                  children: [
+                                                    {
+                                                      renderOrder: 0,
+                                                      visible: true,
+                                                      castShadow: true,
+                                                      rotation: [
+                                                        31.070244318639705, 0.7619940383235493,
+                                                        3.4601827165277963
+                                                      ],
+                                                      index: 'u31oJtbs-NqVR-4XWH-85wR-LUp8sf76IrrK',
+                                                      scale: [
+                                                        0.9999999408278583, 0.9999999733068579,
+                                                        1.000000032481563
+                                                      ],
+                                                      isLoop: false,
+                                                      type: 'Bone',
+                                                      animation: false,
+                                                      isLock: false,
+                                                      children: [
+                                                        {
+                                                          renderOrder: 0,
+                                                          visible: true,
+                                                          castShadow: true,
+                                                          rotation: [
+                                                            -0.000001067217530524423,
+                                                            -0.000001280660414711594,
+                                                            -0.0000058696930156848055
+                                                          ],
+                                                          index:
+                                                            'zxMp7Pch-Loi7-4suw-864s-4J1qUVbWyzJj',
+                                                          scale: [
+                                                            1.000000238418579, 0.9999999403953552,
+                                                            1.0000001192092896
+                                                          ],
+                                                          isLoop: false,
+                                                          type: 'Bone',
+                                                          animation: false,
+                                                          isLock: false,
+                                                          children: [],
+                                                          receiveShadow: true,
+                                                          name: 'mixamorigRightHandMiddle4',
+                                                          id: 'zxMp7Pch-Loi7-4suw-864s-4J1qUVbWyzJj',
+                                                          isReset: false,
+                                                          position: [
+                                                            1.2246856689453125, 71.15583801269531,
+                                                            -0.00016784666513558477
+                                                          ],
+                                                          zIndex: 13,
+                                                          glow: false
+                                                        }
+                                                      ],
+                                                      receiveShadow: true,
+                                                      name: 'mixamorigRightHandMiddle3',
+                                                      id: 'u31oJtbs-NqVR-4XWH-85wR-LUp8sf76IrrK',
+                                                      isReset: false,
+                                                      position: [
+                                                        0.4613341987133026, 85.56295776367188,
+                                                        0.0006914010737091303
+                                                      ],
+                                                      zIndex: 12,
+                                                      glow: false
+                                                    }
+                                                  ],
+                                                  receiveShadow: true,
+                                                  name: 'mixamorigRightHandMiddle2',
+                                                  id: 'gkOnWhiu-nfbW-4x5O-86pz-fHdwQIe5pi2b',
+                                                  isReset: false,
+                                                  position: [
+                                                    -1.6849365234375, 99.0135498046875,
+                                                    0.0015724062686786056
+                                                  ],
+                                                  zIndex: 11,
+                                                  glow: false
+                                                }
+                                              ],
+                                              receiveShadow: true,
+                                              name: 'mixamorigRightHandMiddle1',
+                                              id: 'XaQL03tP-qllp-40np-8xxV-2WOsk5z6g3HU',
+                                              isReset: false,
+                                              position: [
+                                                25.30780792236328, 508.52777099609375,
+                                                -1.6236460208892822
+                                              ],
+                                              zIndex: 10,
+                                              glow: false
+                                            },
+                                            {
+                                              renderOrder: 0,
+                                              visible: true,
+                                              castShadow: true,
+                                              rotation: [
+                                                40.63401007486989, 2.9025481344473647,
+                                                4.835545558610662
+                                              ],
+                                              index: 'OgIqlS9e-cHjJ-4a5f-8fs8-2M9mOzj8JVP8',
+                                              scale: [
+                                                0.9999998809299023, 1.0000001263046177,
+                                                1.0000000069656394
+                                              ],
+                                              isLoop: false,
+                                              type: 'Bone',
+                                              animation: false,
+                                              isLock: false,
+                                              children: [
+                                                {
+                                                  renderOrder: 0,
+                                                  visible: true,
+                                                  castShadow: true,
+                                                  rotation: [
+                                                    23.792210447545337, 0.3816797256454802,
+                                                    2.5986629228165032
+                                                  ],
+                                                  index: 'l61s0NfK-nqP2-42xr-96kj-tMbqf3ksd49y',
+                                                  scale: [
+                                                    0.9999997615493025, 0.9999999377645646,
+                                                    0.999999937796438
+                                                  ],
+                                                  isLoop: false,
+                                                  type: 'Bone',
+                                                  animation: false,
+                                                  isLock: false,
+                                                  children: [
+                                                    {
+                                                      renderOrder: 0,
+                                                      visible: true,
+                                                      castShadow: true,
+                                                      rotation: [
+                                                        20.21673767355589, 0.1627376151561093,
+                                                        0.036263253790142724
+                                                      ],
+                                                      index: '4Ti6XvWS-nsI5-4TH5-8UUk-1g1pi67pIfet',
+                                                      scale: [
+                                                        1.0000000000001077, 1.0000001207764802,
+                                                        0.9999999419626212
+                                                      ],
+                                                      isLoop: false,
+                                                      type: 'Bone',
+                                                      animation: false,
+                                                      isLock: false,
+                                                      children: [
+                                                        {
+                                                          renderOrder: 0,
+                                                          visible: true,
+                                                          castShadow: true,
+                                                          rotation: [
+                                                            2.1344335917692657e-7,
+                                                            4.0020638390852433e-7,
+                                                            -0.000006856869597203574
+                                                          ],
+                                                          index:
+                                                            '2k0U5Uwc-gMKT-4vwq-8nnK-HpdzMheRQbSG',
+                                                          scale: [
+                                                            0.9999999999999999, 0.9999999999999999,
+                                                            1
+                                                          ],
+                                                          isLoop: false,
+                                                          type: 'Bone',
+                                                          animation: false,
+                                                          isLock: false,
+                                                          children: [],
+                                                          receiveShadow: true,
+                                                          name: 'mixamorigRightHandRing4',
+                                                          id: '2k0U5Uwc-gMKT-4vwq-8nnK-HpdzMheRQbSG',
+                                                          isReset: false,
+                                                          position: [
+                                                            0.0519256591796875, 68.702880859375,
+                                                            0.0032806396484375
+                                                          ],
+                                                          zIndex: 13,
+                                                          glow: false
+                                                        }
+                                                      ],
+                                                      receiveShadow: true,
+                                                      name: 'mixamorigRightHandRing3',
+                                                      id: '4Ti6XvWS-nsI5-4TH5-8UUk-1g1pi67pIfet',
+                                                      isReset: false,
+                                                      position: [
+                                                        0.040649402886629105, 78.85640716552734,
+                                                        0.003969269338995218
+                                                      ],
+                                                      zIndex: 12,
+                                                      glow: false
+                                                    }
+                                                  ],
+                                                  receiveShadow: true,
+                                                  name: 'mixamorigRightHandRing2',
+                                                  id: 'l61s0NfK-nqP2-42xr-96kj-tMbqf3ksd49y',
+                                                  isReset: false,
+                                                  position: [
+                                                    -0.0940399318933487, 83.98790740966797,
+                                                    0.0019974708557128906
+                                                  ],
+                                                  zIndex: 11,
+                                                  glow: false
+                                                }
+                                              ],
+                                              receiveShadow: true,
+                                              name: 'mixamorigRightHandRing1',
+                                              id: 'OgIqlS9e-cHjJ-4a5f-8fs8-2M9mOzj8JVP8',
+                                              isReset: false,
+                                              position: [
+                                                -30.626453399658203, 499.78515625, -2.06610369682312
+                                              ],
+                                              zIndex: 10,
+                                              glow: false
+                                            },
+                                            {
+                                              renderOrder: 0,
+                                              visible: true,
+                                              castShadow: true,
+                                              rotation: [
+                                                44.631220852757224, 3.7665805212608685,
+                                                7.1757160748071
+                                              ],
+                                              index: 'Xob2Huhr-wRm0-4Lsu-8L0k-xbHVkIwqV4qq',
+                                              scale: [
+                                                0.9999997642416689, 0.99999966269052,
+                                                1.0000000773091988
+                                              ],
+                                              isLoop: false,
+                                              type: 'Bone',
+                                              animation: false,
+                                              isLock: false,
+                                              children: [
+                                                {
+                                                  renderOrder: 0,
+                                                  visible: true,
+                                                  castShadow: true,
+                                                  rotation: [
+                                                    48.9593637539542, 1.8268162666513927,
+                                                    3.24402901890887
+                                                  ],
+                                                  index: 'w8UqK0x3-dMTf-4Hej-8ium-J05kcJHfO9bt',
+                                                  scale: [
+                                                    0.9999998808909466, 0.9999997780106856,
+                                                    0.9999996587026214
+                                                  ],
+                                                  isLoop: false,
+                                                  type: 'Bone',
+                                                  animation: false,
+                                                  isLock: false,
+                                                  children: [
+                                                    {
+                                                      renderOrder: 0,
+                                                      visible: true,
+                                                      castShadow: true,
+                                                      rotation: [
+                                                        43.232909984965445, 2.395535839445974,
+                                                        1.7563309080004907
+                                                      ],
+                                                      index: 'O9qaQc92-bxX5-4Xgp-83hz-XLt5aWjVKlx6',
+                                                      scale: [
+                                                        1.0000000000180433, 1.0000001228715103,
+                                                        1.0000003612822586
+                                                      ],
+                                                      isLoop: false,
+                                                      type: 'Bone',
+                                                      animation: false,
+                                                      isLock: false,
+                                                      children: [
+                                                        {
+                                                          renderOrder: 0,
+                                                          visible: true,
+                                                          castShadow: true,
+                                                          rotation: [
+                                                            -1.334022320291388e-7,
+                                                            -0.0000016008255805252469,
+                                                            -0.000005322745077713396
+                                                          ],
+                                                          index:
+                                                            'JN9NUMMt-2xwJ-4XMp-8QjO-8zUJyxg0qMJ1',
+                                                          scale: [
+                                                            1.000000238418579, 1.0000001192092896,
+                                                            0.9999998807907103
+                                                          ],
+                                                          isLoop: false,
+                                                          type: 'Bone',
+                                                          animation: false,
+                                                          isLock: false,
+                                                          children: [],
+                                                          receiveShadow: true,
+                                                          name: 'mixamorigRightHandPinky4',
+                                                          id: 'JN9NUMMt-2xwJ-4XMp-8QjO-8zUJyxg0qMJ1',
+                                                          isReset: false,
+                                                          position: [
+                                                            -0.1607666015625, 49.112083435058594,
+                                                            0.0023365020751953125
+                                                          ],
+                                                          zIndex: 13,
+                                                          glow: false
+                                                        }
+                                                      ],
+                                                      receiveShadow: true,
+                                                      name: 'mixamorigRightHandPinky3',
+                                                      id: 'O9qaQc92-bxX5-4Xgp-83hz-XLt5aWjVKlx6',
+                                                      isReset: false,
+                                                      position: [
+                                                        -0.45624542236328125, 58.67974853515625,
+                                                        0.0014668991789221764
+                                                      ],
+                                                      zIndex: 12,
+                                                      glow: false
+                                                    }
+                                                  ],
+                                                  receiveShadow: true,
+                                                  name: 'mixamorigRightHandPinky2',
+                                                  id: 'w8UqK0x3-dMTf-4Hej-8ium-J05kcJHfO9bt',
+                                                  isReset: false,
+                                                  position: [
+                                                    0.6206588745117188, 69.0281753540039,
+                                                    -0.0041755326092243195
+                                                  ],
+                                                  zIndex: 11,
+                                                  glow: false
+                                                }
+                                              ],
+                                              receiveShadow: true,
+                                              name: 'mixamorigRightHandPinky1',
+                                              id: 'Xob2Huhr-wRm0-4Lsu-8L0k-xbHVkIwqV4qq',
+                                              isReset: false,
+                                              position: [
+                                                -80.9347915649414, 472.7751770019531,
+                                                0.20143432915210724
+                                              ],
+                                              zIndex: 10,
+                                              glow: false
+                                            }
+                                          ],
+                                          receiveShadow: true,
+                                          name: 'mixamorigRightHand',
+                                          id: 'JzWvskfs-kfTt-40U9-buaX-H8buHLVgQ40p',
+                                          isReset: false,
+                                          position: [
+                                            -0.00003370640843058936, 581.0706787109375,
+                                            -0.019305821508169174
+                                          ],
+                                          zIndex: 9,
+                                          glow: false
+                                        }
+                                      ],
+                                      receiveShadow: true,
+                                      name: 'mixamorigRightForeArm',
+                                      id: 'XQXv3KtH-aQ9c-47wO-80xJ-0Xhj7SaW2ULc',
+                                      isReset: false,
+                                      position: [
+                                        -0.0028117503970861435, 628.9039916992188,
+                                        -0.012015728279948235
+                                      ],
+                                      zIndex: 8,
+                                      glow: false
+                                    }
+                                  ],
+                                  receiveShadow: true,
+                                  name: 'mixamorigRightArm',
+                                  id: 'Ul92fvfO-nyaM-4nfl-9u2h-MXJmcL2zQkSs',
+                                  isReset: false,
+                                  position: [
+                                    -0.00830592680722475, 313.514892578125, 0.041758663952350616
+                                  ],
+                                  zIndex: 7,
+                                  glow: false
+                                }
+                              ],
+                              receiveShadow: true,
+                              name: 'mixamorigRightShoulder',
+                              id: 'wb8HIcLW-vSgc-48O9-8hzy-zK76O1wO3hkf',
+                              isReset: false,
+                              position: [
+                                -146.51458740234375, 354.69293212890625, -6.36454439163208
+                              ],
+                              zIndex: 6,
+                              glow: false
+                            }
+                          ],
+                          receiveShadow: true,
+                          name: 'mixamorigSpine2',
+                          id: 'ml617rmR-tena-49Va-8tQ6-ev2NhoImIome',
+                          isReset: false,
+                          position: [
+                            -0.00020599398703780025, 351.89471435546875, -0.0005669594975188375
+                          ],
+                          zIndex: 5,
+                          glow: false
+                        }
+                      ],
+                      receiveShadow: true,
+                      name: 'mixamorigSpine1',
+                      id: 'X6yURtSg-hi0u-4IHP-8Jgr-oKRQdspxNQUQ',
+                      isReset: false,
+                      position: [0.00004005444861832075, 307.9082336425781, 0.00004220059418003075],
+                      zIndex: 4,
+                      glow: false
+                    }
+                  ],
+                  receiveShadow: true,
+                  name: 'mixamorigSpine',
+                  id: 'RoRedXdT-tdrX-488w-8Hn4-tIHIWR2g76yK',
+                  isReset: false,
+                  position: [0.0003883827885147184, 46.65470504760742, 259.7639465332031],
+                  zIndex: 3,
+                  glow: false
+                },
+                {
+                  renderOrder: 0,
+                  visible: true,
+                  castShadow: true,
+                  rotation: [67.35454646684323, -1.4465983251360912, -177.2029321406735],
+                  index: 'yw0GQ8ST-1QxR-4Jan-8bVP-STkp5yWNkKgl',
+                  scale: [0.9999979930056168, 0.9999992617568942, 0.9999971816885075],
+                  isLoop: false,
+                  type: 'Bone',
+                  animation: false,
+                  isLock: false,
+                  children: [
+                    {
+                      renderOrder: 0,
+                      visible: true,
+                      castShadow: true,
+                      rotation: [-64.46707220051516, -2.0367399601367953, 6.298156417759469],
+                      index: 'mXVu6sjc-HJg5-4WIS-8jOw-IOWbctUM6Qy2',
+                      scale: [1.000000001896527, 1.000000044470485, 1.0000001024109144],
+                      isLoop: false,
+                      type: 'Bone',
+                      animation: false,
+                      isLock: false,
+                      children: [
+                        {
+                          renderOrder: 0,
+                          visible: true,
+                          castShadow: true,
+                          rotation: [45.44383684411455, 0.09575542931991672, 4.478201141007071],
+                          index: '2KrGVHTj-3svq-41Sl-8cK7-0TSao1TPJXek',
+                          scale: [1.0000001193813004, 1.0000002553492668, 1.000000016804873],
+                          isLoop: false,
+                          type: 'Bone',
+                          animation: false,
+                          isLock: false,
+                          children: [
+                            {
+                              renderOrder: 0,
+                              visible: true,
+                              castShadow: true,
+                              rotation: [
+                                53.656027302326564, -12.413105340254395, 7.813105183069697
+                              ],
+                              index: 'hxLznfju-vOPT-46W3-8xQ7-rbwonr7fRf0n',
+                              scale: [1.000000126500897, 0.9999999086888268, 1.0000002138793451],
+                              isLoop: false,
+                              type: 'Bone',
+                              animation: false,
+                              isLock: false,
+                              children: [
+                                {
+                                  renderOrder: 0,
+                                  visible: true,
+                                  castShadow: true,
+                                  rotation: [
+                                    0.00001231802000578283, -0.00027600901169597125,
+                                    -0.0000010942596590133727
+                                  ],
+                                  index: 'n1NQdxzH-dty2-4u8o-8GK3-VtM3V3x3PX4U',
+                                  scale: [1.0000001192092896, 1.000000238418579, 1],
+                                  isLoop: false,
+                                  type: 'Bone',
+                                  animation: false,
+                                  isLock: false,
+                                  children: [],
+                                  receiveShadow: true,
+                                  name: 'mixamorigLeftToe_End',
+                                  id: 'n1NQdxzH-dty2-4u8o-8GK3-VtM3V3x3PX4U',
+                                  isReset: false,
+                                  position: [
+                                    -0.0035319325979799032, 246.401611328125,
+                                    -0.00003719285814440809
+                                  ],
+                                  zIndex: 7,
+                                  glow: false
+                                }
+                              ],
+                              receiveShadow: true,
+                              name: 'mixamorigLeftToeBase',
+                              id: 'hxLznfju-vOPT-46W3-8xQ7-rbwonr7fRf0n',
+                              isReset: false,
+                              position: [
+                                0.0030967628117650747, 677.83984375, -0.0001355861168121919
+                              ],
+                              zIndex: 6,
+                              glow: false
+                            }
+                          ],
+                          receiveShadow: true,
+                          name: 'mixamorigLeftFoot',
+                          id: '2KrGVHTj-3svq-41Sl-8cK7-0TSao1TPJXek',
+                          isReset: false,
+                          position: [
+                            0.005907408427447081, 1176.2427978515625, -0.006167622748762369
+                          ],
+                          zIndex: 5,
+                          glow: false
+                        }
+                      ],
+                      receiveShadow: true,
+                      name: 'mixamorigLeftLeg',
+                      id: 'mXVu6sjc-HJg5-4WIS-8jOw-IOWbctUM6Qy2',
+                      isReset: false,
+                      position: [0.00687430752441287, 1299.8248291015625, 0.009428275749087334],
+                      zIndex: 4,
+                      glow: false
+                    }
+                  ],
+                  receiveShadow: true,
+                  name: 'mixamorigLeftUpLeg',
+                  id: 'yw0GQ8ST-1QxR-4Jan-8bVP-STkp5yWNkKgl',
+                  isReset: false,
+                  position: [281.0919494628906, 21.951580047607422, -144.34405517578125],
+                  zIndex: 3,
+                  glow: false
+                },
+                {
+                  renderOrder: 0,
+                  visible: true,
+                  castShadow: true,
+                  rotation: [85.53615151442726, -11.701323941425166, -170.02570083342448],
+                  index: 'H3QgWpWe-QcrH-4Psk-8Gpo-jV1q5NOIplit',
+                  scale: [1.0000096738672513, 1.0000003677658595, 1.0000113333071368],
+                  isLoop: false,
+                  type: 'Bone',
+                  animation: false,
+                  isLock: false,
+                  children: [
+                    {
+                      renderOrder: 0,
+                      visible: true,
+                      castShadow: true,
+                      rotation: [-14.42972713807179, -1.5843917062079327, -1.7468670163733808],
+                      index: '6XebJpzo-9Pox-4P7S-8mcM-vbI95x8x55Gc',
+                      scale: [0.9999998807919196, 0.9999998808360933, 1.0000000000455687],
+                      isLoop: false,
+                      type: 'Bone',
+                      animation: false,
+                      isLock: false,
+                      children: [
+                        {
+                          renderOrder: 0,
+                          visible: true,
+                          castShadow: true,
+                          rotation: [55.547389095695465, -1.8462579817110427, -12.697538972108113],
+                          index: 'afrfWlcg-J2Qg-4r8f-85ie-5oiP8ryKhWMg',
+                          scale: [0.9999999418860716, 0.9999998482952375, 0.9999998471378287],
+                          isLoop: false,
+                          type: 'Bone',
+                          animation: false,
+                          isLock: false,
+                          children: [
+                            {
+                              renderOrder: 0,
+                              visible: true,
+                              castShadow: true,
+                              rotation: [46.08875533822769, 6.682556930476814, -6.386652959015228],
+                              index: 'vj9Mu2y9-lma3-4vTu-80On-Xr6GjcVV1NSV',
+                              scale: [1.000000122171444, 1.0000003073265036, 1.0000001903421716],
+                              isLoop: false,
+                              type: 'Bone',
+                              animation: false,
+                              isLock: false,
+                              children: [
+                                {
+                                  renderOrder: 0,
+                                  visible: true,
+                                  castShadow: true,
+                                  rotation: [
+                                    -0.00010520092811896155, 0.000002818949933248983,
+                                    0.000005327751057975398
+                                  ],
+                                  index: 'yVmuRQOh-gRiG-4Wr9-8wTX-OSao7e2eX3sM',
+                                  scale: [
+                                    0.9999999403953552, 0.9999999403953552, 0.9999999403953552
+                                  ],
+                                  isLoop: false,
+                                  type: 'Bone',
+                                  animation: false,
+                                  isLock: false,
+                                  children: [],
+                                  receiveShadow: true,
+                                  name: 'mixamorigRightToe_End',
+                                  id: 'yVmuRQOh-gRiG-4Wr9-8wTX-OSao7e2eX3sM',
+                                  isReset: false,
+                                  position: [
+                                    0.0036644935607910156, 243.7662353515625, -0.0001583100383868441
+                                  ],
+                                  zIndex: 7,
+                                  glow: false
+                                }
+                              ],
+                              receiveShadow: true,
+                              name: 'mixamorigRightToeBase',
+                              id: 'vj9Mu2y9-lma3-4vTu-80On-Xr6GjcVV1NSV',
+                              isReset: false,
+                              position: [
+                                0.005177104379981756, 680.1199951171875, -0.004465939477086067
+                              ],
+                              zIndex: 6,
+                              glow: false
+                            }
+                          ],
+                          receiveShadow: true,
+                          name: 'mixamorigRightFoot',
+                          id: 'afrfWlcg-J2Qg-4r8f-85ie-5oiP8ryKhWMg',
+                          isReset: false,
+                          position: [
+                            -0.007624666206538677, 1177.0374755859375, 0.0007609300082549453
+                          ],
+                          zIndex: 5,
+                          glow: false
+                        }
+                      ],
+                      receiveShadow: true,
+                      name: 'mixamorigRightLeg',
+                      id: '6XebJpzo-9Pox-4P7S-8mcM-vbI95x8x55Gc',
+                      isReset: false,
+                      position: [-0.014721393585205078, 1299.564208984375, 0.00498199462890625],
+                      zIndex: 4,
+                      glow: false
+                    }
+                  ],
+                  receiveShadow: true,
+                  name: 'mixamorigRightUpLeg',
+                  id: 'H3QgWpWe-QcrH-4Psk-8Gpo-jV1q5NOIplit',
+                  isReset: false,
+                  position: [-281.0928649902344, 22.626176834106445, -144.34263610839844],
+                  zIndex: 3,
+                  glow: false
+                }
+              ],
+              receiveShadow: true,
+              name: 'mixamorigHips',
+              id: 'GouuVtM8-i505-4jWs-8QRU-cdpgJrJ23hwi',
+              isReset: false,
+              position: [-1.2998154163360596, 32.27518081665039, -3044.52490234375],
+              zIndex: 2,
+              glow: false
+            },
+            {
+              renderOrder: 0,
+              visible: true,
+              castShadow: true,
+              rotation: [0, 0, 0],
+              index: 'OGtgRvJz-kcyT-4466-8hQK-8TJ7PTH8R17r',
+              scale: [1, 1, 1],
+              isLoop: false,
+              type: 'Group',
+              animation: false,
+              isLock: false,
+              children: [
+                {
+                  renderOrder: 0,
+                  visible: true,
+                  castShadow: true,
+                  rotation: [0, 0, 0],
+                  index: 'g2c23SWa-tagV-4G25-8Now-sbU72w6izGRn',
+                  scale: [1, 1, 1],
+                  isLoop: false,
+                  type: 'SkinnedMesh',
+                  animation: false,
+                  isLock: false,
+                  material: 'Wolf3D_Body_d7fead96-3e8d-4fd5-b60d-7f3d424e7cf0',
+                  children: [],
+                  receiveShadow: true,
+                  name: 'Object_0',
+                  id: 'g2c23SWa-tagV-4G25-8Now-sbU72w6izGRn',
+                  isReset: false,
+                  position: [0, 0, 0],
+                  zIndex: 3,
+                  style: {
+                    0: 'n',
+                    1: 'o',
+                    2: 'r',
+                    3: 'm',
+                    4: 'a',
+                    5: 'l',
+                    depthType: 'normal',
+                    emissive: '#000000',
+                    aoMapIntensity: 1,
+                    color: '#ffffff',
+                    polygonOffsetUnits: 0,
+                    ScreenSpaceReflection: false,
+                    transparent: false,
+                    emissiveIntensity: 1,
+                    roughness: 1,
+                    mapIntensity: 1,
+                    alpha: 1,
+                    textureType: 'bumpMap',
+                    map: 'default',
+                    depthWrite: true,
+                    side: 'double',
+                    polygonOffsetFactor: 0,
+                    metalness: 0,
+                    materialType: 'MeshStandardMaterial',
+                    repeatType: 'RepeatWrapping',
+                    index: 'Psay6idt-hytm-4Psl-81tW-Sw9PqPXrVjxj',
+                    depthTest: true,
+                    envMapIntensity: 1,
+                    envMap: null,
+                    reflectType: 'environment',
+                    name: 'Wolf3D_Body_d7fead96-3e8d-4fd5-b60d-7f3d424e7cf0',
+                    opacity: 1,
+                    fog: true,
+                    mapOffsetX: 0,
+                    yMapAnimationFactor: 0,
+                    xMapAnimationFactor: 0,
+                    mapRepeatY: 1,
+                    mapRotation: 0,
+                    wrapS: 'repeat',
+                    wrapT: 'repeat',
+                    mapRepeatX: 1,
+                    mapOffsetY: 0
+                  },
+                  styleType: 'Standard',
+                  glow: false
+                },
+                {
+                  renderOrder: 0,
+                  visible: true,
+                  castShadow: true,
+                  rotation: [0, 0, 0],
+                  index: 'tVTJaGGi-UMVh-4kVS-8u2o-qnM5ew8TwsId',
+                  scale: [1, 1, 1],
+                  isLoop: false,
+                  type: 'SkinnedMesh',
+                  animation: false,
+                  isLock: false,
+                  material: 'Wolf3D_Hair_27432ca9-200b-412a-9834-68235393b1b6',
+                  children: [],
+                  receiveShadow: true,
+                  name: 'Object_0_1',
+                  id: 'tVTJaGGi-UMVh-4kVS-8u2o-qnM5ew8TwsId',
+                  isReset: false,
+                  position: [0, 0, 0],
+                  zIndex: 3,
+                  style: {
+                    0: 'n',
+                    1: 'o',
+                    2: 'r',
+                    3: 'm',
+                    4: 'a',
+                    5: 'l',
+                    depthType: 'normal',
+                    emissive: '#000000',
+                    aoMapIntensity: 1,
+                    color: '#ffffff',
+                    polygonOffsetUnits: 0,
+                    ScreenSpaceReflection: false,
+                    transparent: false,
+                    emissiveIntensity: 1,
+                    roughness: 1,
+                    mapIntensity: 1,
+                    alpha: 1,
+                    textureType: 'bumpMap',
+                    map: 'default',
+                    depthWrite: true,
+                    side: 'double',
+                    polygonOffsetFactor: 0,
+                    metalness: 0,
+                    materialType: 'MeshStandardMaterial',
+                    repeatType: 'RepeatWrapping',
+                    index: '6OXNi1g2-tjsm-41zt-8Vju-kWPRcv8pe4VO',
+                    depthTest: true,
+                    envMapIntensity: 1,
+                    envMap: null,
+                    reflectType: 'environment',
+                    name: 'Wolf3D_Hair_27432ca9-200b-412a-9834-68235393b1b6',
+                    opacity: 1,
+                    fog: true,
+                    mapOffsetX: 0,
+                    yMapAnimationFactor: 0,
+                    xMapAnimationFactor: 0,
+                    mapRepeatY: 1,
+                    mapRotation: 0,
+                    wrapS: 'repeat',
+                    wrapT: 'repeat',
+                    mapRepeatX: 1,
+                    mapOffsetY: 0
+                  },
+                  styleType: 'Standard',
+                  glow: false
+                },
+                {
+                  renderOrder: 0,
+                  visible: true,
+                  castShadow: true,
+                  rotation: [0, 0, 0],
+                  index: 'mPfiG0P7-ghI7-4lWu-9Ips-MIg5Pusf91sw',
+                  scale: [1, 1, 1],
+                  isLoop: false,
+                  type: 'SkinnedMesh',
+                  animation: false,
+                  isLock: false,
+                  material: 'Wolf3D_Outfit_Bottom_c92950e4-152d-43f9-a611-e87b7a2f7362',
+                  children: [],
+                  receiveShadow: true,
+                  name: 'Object_0_2',
+                  id: 'mPfiG0P7-ghI7-4lWu-9Ips-MIg5Pusf91sw',
+                  isReset: false,
+                  position: [0, 0, 0],
+                  zIndex: 3,
+                  style: {
+                    0: 'n',
+                    1: 'o',
+                    2: 'r',
+                    3: 'm',
+                    4: 'a',
+                    5: 'l',
+                    depthType: 'normal',
+                    emissive: '#000000',
+                    aoMapIntensity: 1,
+                    color: '#ffffff',
+                    polygonOffsetUnits: 0,
+                    ScreenSpaceReflection: false,
+                    transparent: false,
+                    emissiveIntensity: 1,
+                    roughness: 1,
+                    mapIntensity: 1,
+                    alpha: 1,
+                    textureType: 'bumpMap',
+                    map: 'default',
+                    depthWrite: true,
+                    side: 'double',
+                    polygonOffsetFactor: 0,
+                    metalness: 0,
+                    materialType: 'MeshStandardMaterial',
+                    repeatType: 'RepeatWrapping',
+                    index: 'Vaj5NrLJ-olPs-483i-8JGR-zTn1yjQkK8gb',
+                    depthTest: true,
+                    envMapIntensity: 1,
+                    envMap: null,
+                    reflectType: 'environment',
+                    name: 'Wolf3D_Outfit_Bottom_c92950e4-152d-43f9-a611-e87b7a2f7362',
+                    opacity: 1,
+                    fog: true,
+                    mapOffsetX: 0,
+                    yMapAnimationFactor: 0,
+                    xMapAnimationFactor: 0,
+                    mapRepeatY: 1,
+                    mapRotation: 0,
+                    wrapS: 'repeat',
+                    wrapT: 'repeat',
+                    mapRepeatX: 1,
+                    mapOffsetY: 0
+                  },
+                  styleType: 'Standard',
+                  glow: false
+                },
+                {
+                  renderOrder: 0,
+                  visible: true,
+                  castShadow: true,
+                  rotation: [0, 0, 0],
+                  index: 'lLiiek73-wnRr-4MV2-a0uI-uy9QlNqi9cJf',
+                  scale: [1, 1, 1],
+                  isLoop: false,
+                  type: 'SkinnedMesh',
+                  animation: false,
+                  isLock: false,
+                  material: 'Wolf3D_Outfit_Footwear_de9a4da9-faed-4fb7-bb2a-22181b917755',
+                  children: [],
+                  receiveShadow: true,
+                  name: 'Object_0_3',
+                  id: 'lLiiek73-wnRr-4MV2-a0uI-uy9QlNqi9cJf',
+                  isReset: false,
+                  position: [0, 0, 0],
+                  zIndex: 3,
+                  style: {
+                    0: 'n',
+                    1: 'o',
+                    2: 'r',
+                    3: 'm',
+                    4: 'a',
+                    5: 'l',
+                    depthType: 'normal',
+                    emissive: '#000000',
+                    aoMapIntensity: 1,
+                    color: '#ffffff',
+                    polygonOffsetUnits: 0,
+                    ScreenSpaceReflection: false,
+                    transparent: false,
+                    emissiveIntensity: 1,
+                    roughness: 1,
+                    mapIntensity: 1,
+                    alpha: 1,
+                    textureType: 'bumpMap',
+                    map: 'default',
+                    depthWrite: true,
+                    side: 'double',
+                    polygonOffsetFactor: 0,
+                    metalness: 0,
+                    materialType: 'MeshStandardMaterial',
+                    repeatType: 'RepeatWrapping',
+                    index: 'oc50OdO9-yod0-4KHh-8zJw-lofghxf60yeL',
+                    depthTest: true,
+                    envMapIntensity: 1,
+                    envMap: null,
+                    reflectType: 'environment',
+                    name: 'Wolf3D_Outfit_Footwear_de9a4da9-faed-4fb7-bb2a-22181b917755',
+                    opacity: 1,
+                    fog: true,
+                    mapOffsetX: 0,
+                    yMapAnimationFactor: 0,
+                    xMapAnimationFactor: 0,
+                    mapRepeatY: 1,
+                    mapRotation: 0,
+                    wrapS: 'repeat',
+                    wrapT: 'repeat',
+                    mapRepeatX: 1,
+                    mapOffsetY: 0
+                  },
+                  styleType: 'Standard',
+                  glow: false
+                },
+                {
+                  renderOrder: 0,
+                  visible: true,
+                  castShadow: true,
+                  rotation: [0, 0, 0],
+                  index: 'jIfa7NOX-iNkN-4ybU-8NoW-y3fgMSiSVexJ',
+                  scale: [1, 1, 1],
+                  isLoop: false,
+                  type: 'SkinnedMesh',
+                  animation: false,
+                  isLock: false,
+                  material: 'Wolf3D_Outfit_Top_8e4a01da-2333-4c69-b7ef-0632843c54e8',
+                  children: [],
+                  receiveShadow: true,
+                  name: 'Object_0_4',
+                  id: 'jIfa7NOX-iNkN-4ybU-8NoW-y3fgMSiSVexJ',
+                  isReset: false,
+                  position: [0, 0, 0],
+                  zIndex: 3,
+                  style: {
+                    0: 'n',
+                    1: 'o',
+                    2: 'r',
+                    3: 'm',
+                    4: 'a',
+                    5: 'l',
+                    depthType: 'normal',
+                    emissive: '#000000',
+                    aoMapIntensity: 1,
+                    color: '#ffffff',
+                    polygonOffsetUnits: 0,
+                    ScreenSpaceReflection: false,
+                    transparent: false,
+                    emissiveIntensity: 1,
+                    roughness: 1,
+                    mapIntensity: 1,
+                    alpha: 1,
+                    textureType: 'bumpMap',
+                    map: 'default',
+                    depthWrite: true,
+                    side: 'double',
+                    polygonOffsetFactor: 0,
+                    metalness: 0,
+                    materialType: 'MeshStandardMaterial',
+                    repeatType: 'RepeatWrapping',
+                    index: 'aQGrjO1j-eK48-4wqu-btJf-gjtU02UpxQ72',
+                    depthTest: true,
+                    envMapIntensity: 1,
+                    envMap: null,
+                    reflectType: 'environment',
+                    name: 'Wolf3D_Outfit_Top_8e4a01da-2333-4c69-b7ef-0632843c54e8',
+                    opacity: 1,
+                    fog: true,
+                    mapOffsetX: 0,
+                    yMapAnimationFactor: 0,
+                    xMapAnimationFactor: 0,
+                    mapRepeatY: 1,
+                    mapRotation: 0,
+                    wrapS: 'repeat',
+                    wrapT: 'repeat',
+                    mapRepeatX: 1,
+                    mapOffsetY: 0
+                  },
+                  styleType: 'Standard',
+                  glow: false
+                },
+                {
+                  renderOrder: 0,
+                  visible: true,
+                  castShadow: true,
+                  rotation: [0, 0, 0],
+                  index: 'w7Huhoqk-6H1Q-4aeG-8yWM-vtu8iMiQwkJr',
+                  scale: [1, 1, 1],
+                  isLoop: false,
+                  type: 'SkinnedMesh',
+                  animation: false,
+                  isLock: false,
+                  material: 'Wolf3D_Skin_a9d336bc-6c17-412a-8d55-3df47a094e41',
+                  children: [],
+                  receiveShadow: true,
+                  name: 'Object_0_5',
+                  id: 'w7Huhoqk-6H1Q-4aeG-8yWM-vtu8iMiQwkJr',
+                  isReset: false,
+                  position: [0, 0, 0],
+                  zIndex: 3,
+                  style: {
+                    0: 'n',
+                    1: 'o',
+                    2: 'r',
+                    3: 'm',
+                    4: 'a',
+                    5: 'l',
+                    depthType: 'normal',
+                    emissive: '#000000',
+                    aoMapIntensity: 1,
+                    color: '#ffffff',
+                    polygonOffsetUnits: 0,
+                    ScreenSpaceReflection: false,
+                    transparent: false,
+                    emissiveIntensity: 1,
+                    roughness: 1,
+                    mapIntensity: 1,
+                    alpha: 1,
+                    textureType: 'bumpMap',
+                    map: 'default',
+                    depthWrite: true,
+                    side: 'double',
+                    polygonOffsetFactor: 0,
+                    metalness: 0,
+                    materialType: 'MeshStandardMaterial',
+                    repeatType: 'RepeatWrapping',
+                    index: 'KnnqtfSi-ecI5-4HGh-829y-XMtqco3oIW7P',
+                    depthTest: true,
+                    envMapIntensity: 1,
+                    envMap: null,
+                    reflectType: 'environment',
+                    name: 'Wolf3D_Skin_a9d336bc-6c17-412a-8d55-3df47a094e41',
+                    opacity: 1,
+                    fog: true,
+                    mapOffsetX: 0,
+                    yMapAnimationFactor: 0,
+                    xMapAnimationFactor: 0,
+                    mapRepeatY: 1,
+                    mapRotation: 0,
+                    wrapS: 'repeat',
+                    wrapT: 'repeat',
+                    mapRepeatX: 1,
+                    mapOffsetY: 0
+                  },
+                  styleType: 'Standard',
+                  glow: false
+                },
+                {
+                  renderOrder: 0,
+                  visible: true,
+                  castShadow: true,
+                  rotation: [0, 0, 0],
+                  index: 'tdLbHeyJ-JNnM-4Mc5-bV8P-e3jfknHiJRUP',
+                  scale: [1, 1, 1],
+                  isLoop: false,
+                  type: 'SkinnedMesh',
+                  animation: false,
+                  isLock: false,
+                  material: 'Wolf3D_Teeth_3711d214-8761-4583-8c7e-e1ac75805aa6',
+                  children: [],
+                  receiveShadow: true,
+                  name: 'Object_0_6',
+                  id: 'tdLbHeyJ-JNnM-4Mc5-bV8P-e3jfknHiJRUP',
+                  isReset: false,
+                  position: [0, 0, 0],
+                  zIndex: 3,
+                  style: {
+                    0: 'n',
+                    1: 'o',
+                    2: 'r',
+                    3: 'm',
+                    4: 'a',
+                    5: 'l',
+                    depthType: 'normal',
+                    emissive: '#000000',
+                    aoMapIntensity: 1,
+                    color: '#ffffff',
+                    polygonOffsetUnits: 0,
+                    ScreenSpaceReflection: false,
+                    transparent: false,
+                    emissiveIntensity: 1,
+                    roughness: 1,
+                    mapIntensity: 1,
+                    alpha: 1,
+                    textureType: 'bumpMap',
+                    map: 'default',
+                    depthWrite: true,
+                    side: 'double',
+                    polygonOffsetFactor: 0,
+                    metalness: 0,
+                    materialType: 'MeshStandardMaterial',
+                    repeatType: 'RepeatWrapping',
+                    index: '7XHl9Ngc-rgXk-4POX-87tK-2ewRcLn05V7V',
+                    depthTest: true,
+                    envMapIntensity: 1,
+                    envMap: null,
+                    reflectType: 'environment',
+                    name: 'Wolf3D_Teeth_3711d214-8761-4583-8c7e-e1ac75805aa6',
+                    opacity: 1,
+                    fog: true,
+                    mapOffsetX: 0,
+                    yMapAnimationFactor: 0,
+                    xMapAnimationFactor: 0,
+                    mapRepeatY: 1,
+                    mapRotation: 0,
+                    wrapS: 'repeat',
+                    wrapT: 'repeat',
+                    mapRepeatX: 1,
+                    mapOffsetY: 0
+                  },
+                  styleType: 'Standard',
+                  glow: false
+                },
+                {
+                  renderOrder: 0,
+                  visible: true,
+                  castShadow: true,
+                  rotation: [0, 0, 0],
+                  index: '3PUew0aR-iJ7P-4sOl-8Ic9-rkwJ7t3M9RkV',
+                  scale: [1, 1, 1],
+                  isLoop: false,
+                  type: 'SkinnedMesh',
+                  animation: false,
+                  isLock: false,
+                  material: 'Wolf3D_Eye_db027649-32a9-4028-ad60-ae6350c1995a',
+                  children: [],
+                  receiveShadow: true,
+                  name: 'Object_0_7',
+                  id: '3PUew0aR-iJ7P-4sOl-8Ic9-rkwJ7t3M9RkV',
+                  isReset: false,
+                  position: [0, 0, 0],
+                  zIndex: 3,
+                  style: {
+                    0: 'n',
+                    1: 'o',
+                    2: 'r',
+                    3: 'm',
+                    4: 'a',
+                    5: 'l',
+                    depthType: 'normal',
+                    emissive: '#000000',
+                    aoMapIntensity: 1,
+                    color: '#ffffff',
+                    polygonOffsetUnits: 0,
+                    ScreenSpaceReflection: false,
+                    transparent: false,
+                    emissiveIntensity: 1,
+                    roughness: 1,
+                    mapIntensity: 1,
+                    alpha: 1,
+                    textureType: 'bumpMap',
+                    map: 'default',
+                    depthWrite: true,
+                    side: 'double',
+                    polygonOffsetFactor: 0,
+                    metalness: 0,
+                    materialType: 'MeshStandardMaterial',
+                    repeatType: 'RepeatWrapping',
+                    index: 'crW1T6KN-JiPl-4POM-9TRs-IxvPGcWTV4g3',
+                    depthTest: true,
+                    envMapIntensity: 1,
+                    envMap: null,
+                    reflectType: 'environment',
+                    name: 'Wolf3D_Eye_db027649-32a9-4028-ad60-ae6350c1995a',
+                    opacity: 1,
+                    fog: true,
+                    mapOffsetX: 0,
+                    yMapAnimationFactor: 0,
+                    xMapAnimationFactor: 0,
+                    mapRepeatY: 1,
+                    mapRotation: 0,
+                    wrapS: 'repeat',
+                    wrapT: 'repeat',
+                    mapRepeatX: 1,
+                    mapOffsetY: 0
+                  },
+                  styleType: 'Standard',
+                  glow: false
+                }
+              ],
+              receiveShadow: true,
+              name: 'Object_2',
+              id: 'OGtgRvJz-kcyT-4466-8hQK-8TJ7PTH8R17r',
+              isReset: false,
+              position: [0, 0, 0],
+              zIndex: 2,
+              glow: false
+            }
+          ],
+          receiveShadow: true,
+          name: 'Armature',
+          id: 'JPdQSrk3-QUr9-4tTf-8Wco-MkM6z0U7T1c5',
+          isReset: false,
+          position: [0, 0, 0],
+          zIndex: 1,
+          glow: false
+        }
+      ],
+      scaleLock: false,
+      isReset: false,
+      uvMap: [],
+      isRotate: false,
+      visible: true,
+      isFloorCutting: false,
+      castShadow: true,
+      rotation: [0, 0, 0],
+      pathIndex: '',
+      pathAnimation: false,
+      loopMode: 'round',
+      hoverMode: {
+        outlineColor: 'rgba(255, 255, 255, 1)',
+        outlineShow: true,
+        outlineIntensity: 1
+      },
+      displayMode: 'f7019ace-979a-4a29-820e-d9d92eab5107',
+      url: 'http://10.0.3.243:60034/version-test/scene/11720/7e6892cb-061b-4766-969f-d46f11984cea.glb',
+      animation: true,
+      animationSpeed: 1,
+      receiveShadow: true,
+      isBloom: false,
+      position: [21.004009188998666, 0.010002058193365292, -11.06118171278333],
+      opacity: 1
+    },
     {
       img: 'version-test/assets/scene/cover/defaultModelCover.png',
       showSubComponent: false,
@@ -54245,6 +56681,120 @@ const config = {
       isBloom: false,
       position: [0, 0, 0],
       opacity: 1
+    },
+    {
+      id: '流动路径-1',
+      index: '流动路径-1',
+      name: '流动路径-1',
+      title: '流动路径',
+      loaded: true,
+
+      mapType: 'http://10.0.3.243:60034/version-test/assets/scene/spliteLine/arrow01.jpg',
+      faceCamera: false,
+      repeat: 1,
+      type: 'spriteLine',
+      color: 'rgba(21,240,245,1)',
+      opacity: 1,
+      isBloom: false,
+      isClosure: false,
+      path: [-39.53, 0, 23.47, 9.83, 0, 21.23, 26.93, 1.79, -26.68, 18.67, 0, -36.37],
+      radius: [20, 10, 10, 20],
+      map: 'http://10.0.3.243:60034/version-test/assets/scene/spliteLine/arrow01.jpg',
+      width: 10,
+      speed: 0.2,
+      key: '流动路径',
+      isLock: false,
+      visible: true,
+      paintStatus: true,
+      position: [23.057931605003194, 15.89, 73.50385439877253],
+      objId: 40982,
+      showSubComponent: false
+    },
+    {
+      id: '流动曲线-2',
+      type: 'flowCurve',
+      index: '流动曲线-2',
+      name: '流动曲线-2',
+      title: '流动曲线',
+      img: 'version-test/assets/scene/cover/flowCurve.png',
+      loaded: true,
+
+      mapType: 'http://10.0.3.243:60034/version-test/assets/scene/spliteLine/segment02.jpg',
+      color: 'rgba(20,245,240,1)',
+      opacity: 1,
+      isBloom: false,
+      lineType: 'flowCurve',
+      subdivide: 32,
+      path: [
+        461.98, -7.25, 657.41, 386.71500000000003, 154.05963255663175, 562.69, 311.45, -7.25, 467.97
+      ],
+      map: 'http://10.0.3.243:60034/version-test/assets/scene/spliteLine/segment02.jpg',
+      repeat: 1,
+      width: 20,
+      speed: 0.5,
+      key: '流动曲线',
+      isLock: false,
+      visible: true,
+      paintStatus: true,
+      position: [0, 0, 0],
+      objId: 43774,
+      showSubComponent: false
+    },
+    {
+      id: '道路实线',
+      type: 'soildLine',
+      index: '道路实线',
+      name: '道路实线',
+      title: '道路实线',
+      img: 'version-test/assets/scene/cover/soildLine.png',
+      loaded: true,
+      path: [-27.91, 0, 16.88, 27.91, 0, -16.88],
+      color: 'rgba(255,255,255,1)',
+      width: 10,
+      polygonOffset: 0,
+      key: '道路实线',
+      isLock: false,
+      visible: true,
+      paintStatus: true,
+      position: [-2.6000000000000014, -7.24, 136.145],
+      objId: 43790,
+      showSubComponent: false
+    },
+    {
+      id: '围墙',
+      type: 'repeatWall',
+      index: '围墙',
+      name: '围墙',
+      title: '围墙',
+      img: 'version-test/assets/scene/cover/repeatWall.png',
+      loaded: true,
+
+      height: 20,
+      facePosition: 1,
+      faceColor: 'rgba(255,255,255,1)',
+      faceType: 'version-test/assets/scene/faceArea/gradient01.jpg',
+      faceMap: 'http://10.0.3.243:60034/version-test/assets/scene/fillArea/gradient01.jpg',
+      faceAlphaMap: 'http://10.0.3.243:60034/version-test/assets/scene/fillArea/gradient01.jpg',
+      faceRepeat: 1,
+      isClosure: false,
+      faceOpacity: 0.5,
+      mapType: 'version-test/assets/scene/repeatWall/arrow01.jpg',
+      glow: true,
+      alphaMap: 'http://10.0.3.243:60034/version-test/assets/scene/repeatWall/gradient01.jpg',
+      map: 'http://10.0.3.243:60034/version-test/assets/scene/repeatWall/arrow01.jpg',
+      direction: 2,
+      path: [-78.8, 0, -82.6, 13.04, 0, 112.8, 73.49, 0, 82.15, -1.8, 0, -103.31, -78.8, 0, -82.6],
+      color: 'rgba(20,209,245,1)',
+      speed: 0.5,
+      polygonOffset: 0,
+      key: '围墙',
+      isLock: false,
+      visible: true,
+      paintStatus: true,
+      position: [-176.90512831795326, 0.01, 57.887802282600326],
+
+      objId: 44604,
+      showSubComponent: false
     }
   ],
   attribution: false

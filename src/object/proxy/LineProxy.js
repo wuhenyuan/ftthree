@@ -1,3 +1,4 @@
+import { RepeatWrapping } from 'three';
 import BaseProxy from './BaseProxy';
 import { ObjectUtils } from '../../utils';
 
@@ -27,6 +28,31 @@ export default class LineProxy extends BaseProxy {
   set style(value) {
     this._style = value;
     this.node.style = value;
+  }
+
+  /**
+   * 加载资源
+   *
+   * @param map
+   * @param type
+   */
+  async load(map, type = 'map') {
+    this[`_${type}`] = map;
+
+    this.texture = await this.app.loader.load(map);
+    if (this._removed) {
+      // 已被移除
+      console.log('_removed');
+      return;
+    }
+
+    this.texture.wrapS = RepeatWrapping;
+    this.texture.wrapT = RepeatWrapping;
+    this.texture.anisotropy = 16;
+    if (this.node.line) {
+      this.node.lineMaterial.uniforms.map.value = this.texture;
+      this.style[this[`_${type}`]] = map;
+    }
   }
 
   /**
@@ -133,10 +159,24 @@ export default class LineProxy extends BaseProxy {
   }
 
   /**
+   * 设置/获取朝向镜头
+   */
+  set faceCamera(value) {
+    this.style.faceCamera = Number(value) || 0;
+    this.node.lineMaterial.faceCamera = Number(value) || 0;
+    this.node.lineGeometry.faceCamera = Number(value) || 0;
+    this.node.lineGeometry.points = this.style.path;
+  }
+
+  get faceCamera() {
+    return this.style.faceCamera;
+  }
+
+  /**
    * 获取线路径点
    */
   generatePath() {
-    if (this.line && this.line.geometry &&  this.line.geometry.isMeshLine) {
+    if (this.line && this.line.geometry && this.line.geometry.isMeshLine) {
       const { positions } = this.line.geometry;
       const l = positions.length / 6;
       const path = [];
@@ -160,18 +200,7 @@ export default class LineProxy extends BaseProxy {
    *
    * @param data
    */
-  async deserialize(data) {
-    if (data.map && (data.map !== this.map || !this.node)) {
-      const node = this.objects.createNode(data.type);
-      this.node = node;
-      if (node) {
-        await this.load(data.map);
-        if (node.isReady()) {
-          super.deserialize(data);
-          if (data.color) this.color = data.color;
-          this.intensity = data.intensity;
-        }
-      }
-    }
+  deserialize(data) {
+    super.deserialize(data);
   }
 }

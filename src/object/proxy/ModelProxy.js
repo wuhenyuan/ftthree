@@ -3,8 +3,6 @@ import { StyleMappingType, ProxyMappingType } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import cloneObject3D from '../../utils/cloneObject3D';
 
-
-
 export default class ModelProxy extends EffectProxy {
   static type = 'Model';
 
@@ -15,6 +13,10 @@ export default class ModelProxy extends EffectProxy {
     this._removed = false;
     this._useStyle = true; // 使用样式标识, 只有设置true, getStyle才有效
     this._styleType = StyleMappingType[this.constructor.type]; // 当前样式类型， 需设置useStyle为true
+
+    this.signRegistUpdate = false;
+    this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
+    this.applyUpate();
   }
 
   /**
@@ -29,6 +31,34 @@ export default class ModelProxy extends EffectProxy {
 
   get url() {
     return this._url;
+  }
+
+  set animation(value) {
+    this._animation = value;
+    this.setAnimationState();
+  }
+
+  get animation() {
+    return this._animation;
+  }
+
+  set isLoop(value) {
+    this._isLoop = value;
+    this.setAnimationState();
+  }
+
+  get isLoop() {
+    return this._isLoop;
+  }
+
+  /**
+   * 设置动画
+   */
+  setAnimationState() {
+    this.node.setAnimationState({
+      animation: this.animation,
+      isLoop: this.isLoop
+    });
   }
 
   /**
@@ -130,5 +160,15 @@ export default class ModelProxy extends EffectProxy {
     // this.objects.addObject(this);
     // console.log(99966);
     return this;
+  }
+
+  applyUpate() {
+    if (!this.signRegistUpdate) {
+      // 注册动画
+      this.signRegistUpdate = true;
+      this.app.animationManager.regist(this.animationKey, (delta, time) => {
+        this.node.onUpdate(delta, time);
+      });
+    }
   }
 }

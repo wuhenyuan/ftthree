@@ -1,3 +1,4 @@
+import { BufferGeometry, BufferAttribute } from 'three';
 import BaseNode from './BaseNode';
 
 export default class LineNode extends BaseNode {
@@ -22,6 +23,12 @@ export default class LineNode extends BaseNode {
    */
   deserialize(data) {
     super.deserialize(data);
+  }
+
+  getTemGeometry(path) {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(path), 3));
+    return geometry;
   }
 
   set line(value) {

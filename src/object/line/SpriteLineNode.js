@@ -1,5 +1,5 @@
 import { MeshLine, MeshLineMaterial } from 'three.meshline';
-import { BufferAttribute, BufferGeometry, RepeatWrapping, Mesh, Clock, DoubleSide } from 'three';
+import { Mesh, Clock, DoubleSide } from 'three';
 import LineNode from '../node/LineNode';
 
 export default class SpriteLineNode extends LineNode {
@@ -13,6 +13,7 @@ export default class SpriteLineNode extends LineNode {
    * @param {string} map - 贴图路径
    * @param {Array} path - 道路坐标数组
    * @param {number} opacity - 道路透明度
+   * @param {...any} args
    * @param {number} repeat - 道路贴图重复次数
    * @returns
    */
@@ -25,7 +26,7 @@ export default class SpriteLineNode extends LineNode {
   /**
    *  序列化方法
    */
-  serialize() {} //
+  serialize() { } //
 
   /**
    * 反序列化方法
@@ -34,24 +35,6 @@ export default class SpriteLineNode extends LineNode {
    */
   deserialize(data) {
     super.deserialize(data);
-  }
-
-  set line(value) {
-    this._line = value;
-    if (value) {
-      this.add(value);
-      this._isReady = true;
-    }
-  }
-
-  get line() {
-    return this._line;
-  }
-
-  getTemGeometry(path) {
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(new Float32Array(path), 3));
-    return geometry;
   }
 
   initMaterial(value) {
@@ -83,7 +66,7 @@ export default class SpriteLineNode extends LineNode {
     if (!this.line) {
       this.initMaterial(value);
       const meshLine = new MeshLine();
-      meshLine.setGeometry(this.getTemGeometry(value.path));
+      meshLine.setGeometry(super.getTemGeometry(value.path));
       this.line = new Mesh(meshLine.geometry, this.lineMaterial);
       this._lineGeometry = this.line.geometry;
       this.line.clock = new Clock();

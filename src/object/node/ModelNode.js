@@ -1,4 +1,6 @@
+import { AnimationMixer, LoopRepeat, LoopOnce } from 'three';
 import BaseNode from './BaseNode';
+import { AnimationType } from '../../enum';
 
 export default class ModelNode extends BaseNode {
   static type = 'ModelNode';
@@ -9,6 +11,7 @@ export default class ModelNode extends BaseNode {
     super(...args);
     this.isModelNode = true;
     this._model = null;
+    this.currentActions = [];
   }
 
   /**
@@ -25,20 +28,92 @@ export default class ModelNode extends BaseNode {
     super.deserialize(data);
   }
 
+  onUpdate(dt) {
+    if (this.animationMixer) {
+      this.animationMixer.update(dt);
+    }
+  }
+
+  updateAnimationState() {
+    if (this.model.animations.length === 0) {
+      return;
+    }
+
+    const action = this.animationMixer.clipAction(this.model.animations[0], this.model);
+    action.enabled = true;
+    action.setLoop(LoopRepeat, Infinity).play();
+    // action.play();
+
+    this.currentActions.push(action);
+    this.setAnimationState({ animation: false, isLoop: true });
+  }
+
+  setAnimationType(target) {
+    let type = AnimationType.Joint;
+    target.traverse(el => {
+      if (
+        el.geometry &&
+        el.geometry.morphAttributes &&
+        Object.keys(el.geometry.morphAttributes).length
+      ) {
+        type = AnimationType.Morph;
+        return;
+      }
+
+      if (el.isBone) {
+        type = AnimationType.Skin;
+      }
+    });
+
+    this.animationType = type;
+  }
+
   set model(value) {
     this._model = value;
-    if (value) {
-      this.add(value);
+    const model = value;
+    if (model) {
+      this.add(model);
       // 默认模型都投射阴影和接受阴影
       this.castShadow = true;
       this.receiveShadow = true;
       this._isReady = true;
       this.waterDirection = null; // 水流动方向
+
+      if (model.animations && model.animations.length > 0) {
+        this.setAnimationType(model);
+        this.animationMixer = new AnimationMixer(model);
+        this.updateAnimationState();
+      }
     }
   }
 
   get model() {
     return this._model;
+  }
+
+  setAnimationState(jsonData) {
+    if (jsonData.animation) this.playAnimation(jsonData.isLoop);
+    else this.stopAnimation();
+  }
+
+  stopAnimation() {
+    this.currentActions.forEach(el => {
+      el.stop();
+    });
+  }
+
+  /**
+   * @description 播放模型内置动画
+   * @param {boolean} isLoop - 是否循环
+   */
+  playAnimation(isLoop = true) {
+    const loopMode = isLoop ? LoopRepeat : LoopOnce;
+    const loopNum = isLoop ? Infinity : 1;
+    this.currentActions.forEach(el => {
+      el.reset();
+      el.setLoop(loopMode, loopNum).play();
+      // el.play();
+    });
   }
 
   /**

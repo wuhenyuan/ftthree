@@ -8,6 +8,7 @@ import SpotLightProxy from './SpotLightProxy';
 import SpriteLineProxy from './line/SpriteLineProxy';
 import FlowCurveProxy from './line/FlowCurveProxy';
 import SoildLineProxy from './line/SoildLineProxy';
+import RepeatWallProxy from './wall/RepeatWallProxy';
 import CommonProxy from './CommonProxy';
 
 /**
@@ -24,5 +25,6 @@ export default function registerProxy(context) {
   context.registerProxy(SpriteLineProxy);
   context.registerProxy(FlowCurveProxy);
   context.registerProxy(SoildLineProxy);
+  context.registerProxy(RepeatWallProxy);
   context.registerProxy(CommonProxy);
 }
