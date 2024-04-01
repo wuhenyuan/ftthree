@@ -68,8 +68,10 @@ export default class TransformController extends BaseController {
           this.app.events.emitTransformEndEvent(proxy, event.target.mode);
         }
       }
-
-      this.app.input.signControlState(false);
+      setTimeout(() => {
+        this.app.input.signControlState(false);
+      }, 50);
+      
     });
 
     return controls;

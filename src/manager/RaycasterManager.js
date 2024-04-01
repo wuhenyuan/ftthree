@@ -1,8 +1,9 @@
-import { BufferGeometry, Mesh, Raycaster } from 'three';
+import { BufferGeometry, Mesh, Raycaster, Vector3 } from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { ObjectUtils } from '../utils';
 import ComputeZOrder from '../object/node/icon/ComputeZOrder';
 
+const _v3 = new Vector3();
 /**
  * 射线管理
  */
@@ -66,28 +67,51 @@ export default class RaycasterManager {
    * @param {PointerEvent} event - 事件对象
    */
   intersectObjects(target = this.scene, event) {
-    let results;
     let objects;
     this.setFromCamera(this.app.input.pointers.world);
     if (!Array.isArray(target)) objects = [target];
     else objects = target;
-    if (this.useBvh) {
-      results = this.intersectObjectsByBvh(objects);
-    } else {
-      results = this.mainRaycaster.intersectObjects(objects, true);
+    let validObjects = [];
+    objects.forEach(el => {
+      validObjects = validObjects.concat(this.shouldInterscetObjects(el));
+    })
+    // let results = this.getIntersectDom(event);
+    let results = [];
+    if (!results.length) {
+      if (this.useBvh) {
+        results = this.intersectObjectsByBvh(validObjects);
+      } else {
+        results = this.mainRaycaster.intersectObjects(validObjects, true);
+      }
     }
+
     return this.handleRayResults(results, event);
   }
 
   handleRayResults(results, event) {
+    if (!results?.length) return [];
     let _results = [];
     if (results && results.length) {
       _results = results.map(el => this.generateRayResult(el, event));
     }
 
-    this.mergeIntersectDom(results, event);
-
     return _results;
+  }
+
+  // 获取有效相交
+  shouldInterscetObjects(target) {
+    const objects = [];
+    target.traverse(el => {
+      if (
+        (el.isMesh || el.isLine || el.isSprite || el.isPoints) &&
+        !ObjectUtils.utilsFindParent(el, o => o.ignoreRaycast) &&
+        !ObjectUtils.utilsFindParent(el, o => o.visible === false)
+      ) {
+        objects.push(el);
+      }
+    });
+
+    return objects;
   }
 
   generateRayResult(result, event) {
@@ -161,42 +185,47 @@ export default class RaycasterManager {
   }
 
   /**
-   * 合并dom相交部分
+   * 获取dom的相交信息
    *
-   * @param {object} results - 三角面检测结果
    * @param {object} event - 事件对象
    */
-  mergeIntersectDom() {
-    // let result;
-    // ComputeZOrder.icons.sort((a, b) => a._zOrder - b._zOrder);  // 先排序
-    // ComputeZOrder.icons.some((el) => {
-    //   const dom = el.css3d.element.querySelector('.icon-background');
-    //   const boundingClientRect = dom.getBoundingClientRect();
-    //   _v3.setFromMatrixPosition(el.css3d.matrixWorld);
-    //   _v3.applyMatrix4(utils_multiplies(this.editor.camera.matrixWorldInverse, this.editor.camera.projectionMatrix));
-    //   if (_v3.x < -1 || _v3.x > 1 || _v3.y < -1 || _v3.y > 1) return;
-    //   if (
-    //     event.clientX >= boundingClientRect.left &&
-    //     event.clientX <= boundingClientRect.left + boundingClientRect.width
-    //   ) {
-    //     if (
-    //       event.clientY >= boundingClientRect.top &&
-    //       event.clientY <= boundingClientRect.top + boundingClientRect.height
-    //     ) {
-    //       result = {
-    //         distance: 0,
-    //         face: {},
-    //         faceIndex: 0,
-    //         object: el,
-    //         point: el.position.clone(),
-    //         uv: {}
-    //       };
-    //       return true;
-    //     }
-    //   }
-    // });
+  getIntersectDom(event) {
+    const results = [];
+    ComputeZOrder.icons.sort((a, b) => a._zOrder - b._zOrder); // 先排序
+    // eslint-disable-next-line consistent-return
+    ComputeZOrder.icons.some(el => {
+      const dom = el.css3d.element.querySelector('.icon-background');
+      const boundingClientRect = dom.getBoundingClientRect();
+      _v3.setFromMatrixPosition(el.css3d.matrixWorld);
+      _v3.applyMatrix4(
+        ObjectUtils.utilsMultiplies(
+          this.app.activeCamera.matrixWorldInverse,
+          this.app.activeCamera.projectionMatrix
+        )
+      );
+      if (_v3.x < -1 || _v3.x > 1 || _v3.y < -1 || _v3.y > 1) return false;
+      if (
+        event.clientX >= boundingClientRect.left &&
+        event.clientX <= boundingClientRect.left + boundingClientRect.width
+      ) {
+        if (
+          event.clientY >= boundingClientRect.top &&
+          event.clientY <= boundingClientRect.top + boundingClientRect.height
+        ) {
+          results.push({
+            distance: 0,
+            face: {},
+            faceIndex: 0,
+            object: el,
+            point: el.position.clone(),
+            uv: {}
+          });
+          return true;
+        }
+      }
+    });
 
-    // return result;
+    return results;
   }
 
   dispose() {
