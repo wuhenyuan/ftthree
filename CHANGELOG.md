@@ -214,6 +214,7 @@
 - **components:** 新增 rippleWall baseWall ([45441e2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/45441e2))
 - **components:** 新增 smaa 抗锯齿 ([3a6e2c6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a6e2c6))
 - **components:** 新增 sportLight 的 target 和模型动画的完善 ([6903583](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6903583))
+- **components:** 新增 ssao ([81d8b7f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/81d8b7f))
 - **components:** 新增 ssao ([bf2b3dc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bf2b3dc))
 - **components:** 新增 tween 补间动画方法，以及日夜切换的初始版本 ([317e951](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/317e951))
 - **components:** 新增 vite 配置，解决无法调试问题，基于 test 文件夹内 ([ab7063e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ab7063e))

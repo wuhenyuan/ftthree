@@ -313,20 +313,20 @@ class EffectManager {
       distanceScaling: true,
       depthAwareUpsampling: true,
       normalDepthBuffer,
-      samples: 1,
+      samples: 9,
       rings: 7,
-      distanceThreshold: 0.02, // Render up to a distance of ~20 world units
-      distanceFalloff: 0.0025, // with an additional ~2.5 units of falloff.
-      rangeThreshold: 0.0003, // Occlusion proximity of ~0.3 world units
+      distanceThreshold: 0.97, // Render up to a distance of ~20 world units
+      distanceFalloff: 0.03, // with an additional ~2.5 units of falloff.
+      rangeThreshold: 5e-4, // Occlusion proximity of ~0.3 world units
       rangeFalloff: 0.0001, // with ~0.1 units of falloff.
       luminanceInfluence: 0.7,
       minRadiusScale: 0.33,
-      radius: opts.radius || 0.1,
-      intensity: opts.intensity || 100,
+      radius: opts.radius || .1825,
+      intensity: opts.intensity || 1,
       bias: 0.025,
       fade: 0.01,
       color: null,
-      resolutionScale: 0.5
+      resolutionScale: 1
     });
     const textureEffect = new TextureEffect({
       blendFunction: BlendFunction.SKIP,
@@ -466,7 +466,7 @@ class EffectManager {
 
   set enableLut(enable) {
     this._enableLut = enable;
-    this.smaaEffect.enabled = enable;
+    this._passes.lutPass.enabled = enable;
     if (!enable) {
       this.removeEffect('lut');
     } else {
@@ -480,6 +480,7 @@ class EffectManager {
 
   set enableOutline(enable) {
     this._enableOutline = enable;
+    this._passes.outlinePass.enabled = enable;
     if (!enable) {
       this.removeEffect('outline');
     } else {
@@ -509,6 +510,59 @@ class EffectManager {
   get outlineStrength() {
     return this.outlineEffect.edgeStrength;
   }
+
+  set enableSsao(enable) {
+    this._enableSsao = enable;
+    this._passes.ssaoPass.enabled = enable;
+    if (!enable) {
+      this.removeEffect('ssao');
+    } else {
+      this.addEffect(this._passes.ssaoPass, 'ssao');
+    }
+  }
+
+  get enableSsao() {
+    return this._passes.ssaoPass.enabled;
+  }
+
+  set ssaoRadius(value) {
+     this.ssaoEffect.radius = value;
+  }
+
+  get ssaoRadius() {
+    return this.ssaoEffect.radius;
+  }
+
+  set ssaoIntensity(value) {
+    this.ssaoEffect.intensity = value;
+  }
+
+  get ssaoIntensity() {
+     return this.ssaoEffect.intensity;
+  }
+
+
+  set enableSsaoDistanceScaling(enable){
+    this.ssaoEffect.ssaoDistanceScaling = enable;
+  }
+
+  get enableSsaoDistanceScaling() {
+    return this.ssaoEffect.ssaoDistanceScaling;
+  }
+
+  set  enabledDepthAwareUpsampling(enable) {
+     this.ssaoEffect.depthAwareUpsampling = enable;
+  }
+
+  get enabledDepthAwareUpsampling() {
+    return this.ssaoEffect.depthAwareUpsampling;
+  }
+
+  
+
+  
+
+
 }
 
 export default EffectManager;
