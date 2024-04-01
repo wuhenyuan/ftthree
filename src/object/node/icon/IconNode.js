@@ -79,6 +79,7 @@ export default class IconNode extends BaseNode {
       if (!this.css3d) {
         const element = this.createElenemt(url);
         this.createCss3d(element);
+        element.style.pointerEvents = 'none';
       }
 
       const { backgroundElement } = this;
@@ -255,7 +256,8 @@ export default class IconNode extends BaseNode {
 
     element.appendChild(container);
 
-    element.style.pointerEvents = 'none';
+    // element.style.pointerEvents = 'none';
+    // element.className = 'aaaaa';
 
     return element;
   }

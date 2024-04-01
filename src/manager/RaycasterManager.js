@@ -75,8 +75,8 @@ export default class RaycasterManager {
     objects.forEach(el => {
       validObjects = validObjects.concat(this.shouldInterscetObjects(el));
     })
-    // let results = this.getIntersectDom(event);
-    let results = [];
+    let results = this.getIntersectDom(event);
+    // let results = [];
     if (!results.length) {
       if (this.useBvh) {
         results = this.intersectObjectsByBvh(validObjects);
@@ -123,7 +123,7 @@ export default class RaycasterManager {
     let distance;
     if (result) {
       position = result?.point.toArray() || [];
-      normal = result?.face?.normal.toArray() || [];
+      normal = result?.face?.normal?.toArray() || [];
       object = this.app.getObjectByNode(result.object) || null;
       id = object ? object.id : null;
       topObject = object ? ObjectUtils.utilsFindParent(object, obj => !obj.parent) : null;
@@ -213,7 +213,7 @@ export default class RaycasterManager {
           event.clientY <= boundingClientRect.top + boundingClientRect.height
         ) {
           results.push({
-            distance: 0,
+            distance: el.position.distanceTo(this.app.activeCamera.position),
             face: {},
             faceIndex: 0,
             object: el,

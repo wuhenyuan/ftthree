@@ -280,6 +280,23 @@ const config = {
       ]
     }
   ],
+  icons: [
+    {
+      type: 'icon',
+      id: 'icon',
+      style: {
+        background: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicIcon/3/point01.png'
+      }
+    },
+    {
+      type: 'icon',
+      id: 'icon1',
+      position: [110,0,0],
+      style: {
+        background: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicIcon/3/point01.png'
+      }
+    }
+  ],
   attribution: false,
   loading(res) {
     console.log(11111111111111111111, res);
@@ -304,6 +321,8 @@ car1.on('click', (obj) => {
 })
 }, 3000);
 
+
+// app.app
 
 app.renderer.setClearColor(0xcccccc);
 app.scene.add(new THREE.AxesHelper(10000));
