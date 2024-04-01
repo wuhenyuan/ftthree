@@ -54,7 +54,7 @@ export default class EventManager extends EventEmitter {
   emitClickEvent(results) {
     if (results && results.length) {
       const [result] = results;
-      this.emit(_clickSelectedEvent.type, null, result);
+      this.emitClickSelectedEvent(result);
 
       if (result) {
         if (result.object) {
@@ -70,6 +70,16 @@ export default class EventManager extends EventEmitter {
           }
         }
       }
+    } else {
+      this.emitClickSelectedEvent();
+    }
+  }
+
+  emitClickSelectedEvent(result) {
+    if (!result) {
+      this.emit(_clickSelectedEvent.type, null, {});
+    } else {
+      this.emit(_clickSelectedEvent.type, null, result);
     }
   }
 
