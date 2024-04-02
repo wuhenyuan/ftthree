@@ -1,4 +1,4 @@
-## 0.1.1 (2024-04-01)
+## 0.1.1 (2024-04-02)
 
 ### ✨ Features | 新功能
 
@@ -201,6 +201,7 @@
 - **components:** 新增帧渲染后处理事件 ([30206fc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/30206fc))
 - **components:** 新增昼夜变换 ([6bb2d2c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6bb2d2c))
 - **components:** 新增柱状图图层 ([acee60f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/acee60f))
+- **components:** 新增 blur ([ff9aab5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ff9aab5))
 - **components:** 新增 css3d 窗口 ([e298038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e298038))
 - **components:** 新增 css3drenderer ([fb3cd8f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fb3cd8f))
 - **components:** 新增 fbxtest ([f5aad2a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5aad2a))
@@ -333,6 +334,7 @@
 - **components:** 解决新建模型对象 bug, 对接中关村透贴丢失问题 ([783ff58](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/783ff58))
 - **components:** 扩散地面扫光优化 ([cf49a0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf49a0f))
 - **components:** 模型炸开增加回调函数，以及修复楼层拆分示例 ([e151d04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e151d04))
+- **components:** 全局点击事件优化 ([8c695c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c695c7))
 - **components:** 删除 132 的 patcj ([f6238b6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6238b6))
 - **components:** 删除相机控制器小写 ([ed92265](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed92265))
 - **components:** 设置背景后开启辉光后整体发亮问题 ([322edd5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/322edd5))
@@ -349,6 +351,7 @@
 - **components:** 跳过文件检查 ([9274b76](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9274b76))
 - **components:** 同步 bi 编辑器里的模型动画自动播放 ([88501e3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/88501e3))
 - **components:** 同步 bi 导出的材质和灯光配置 ([383fab9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/383fab9))
+- **components:** 图标添加点击事件 ([27d8bdf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/27d8bdf))
 - **components:** 完善清除模型数组的逻辑 ([3c0bc6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c0bc6e))
 - **components:** 完善移除模型组时释放内存 ([caab3fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caab3fb))
 - **components:** 新版本号 ([29c65af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/29c65af))
@@ -445,6 +448,7 @@
 - **components:** 优化描边锯齿 ([514ea5c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/514ea5c))
 - **components:** 优化模型代理类型判断 ([1ef39f7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1ef39f7))
 - **components:** 优化默认雾兼容色调映射修改 ([b4bffbc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4bffbc))
+- **components:** 优化射线检测 ([f62ae09](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f62ae09))
 - **components:** 优化选择性辉光在选择特定 mesh 曝光问题、优化天空盒切换只在第一次有效问题 ([74ba1c5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74ba1c5))
 - **components:** 优化 box 计算 ([2a9b775](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2a9b775))
 - **components:** 暂时注释掉隐藏体积光 ([f795b67](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f795b67))

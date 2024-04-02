@@ -380,14 +380,18 @@ class EffectManager {
       height: 480
     });
     pass.name = 'blurPass';
-    const textureEffect = new TextureEffect({
+    this.textureEffect = new TextureEffect({
       texture: savePass.renderTarget.texture
     });
-    const texturePass = new EffectPass(this._camera, textureEffect);
+    this.textureEffect.blendMode.opacity.value = opts.opacity || 0.0;
+    const texturePass = new EffectPass(this._camera, this.textureEffect);
     texturePass.name = 'blurTexturePass';
     this._passes.blurPass = pass;
     this._passes.savePass = savePass;
     this._passes.texturePass = texturePass;
+
+    this._passes.blurPass.setScale(Number(opts.scale || 0.01));
+    this._passes.blurPass.resolution.height = opts.resolution || 1024;
 
     if (opts.enable) {
       this._effectList.push(pass);
@@ -618,11 +622,11 @@ class EffectManager {
   }
 
   set blurOpacity(value) {
-    this._passes.blurPass.blendMode.opacity.value = value;
+    this.textureEffect.blendMode.opacity.value = value;
   }
 
   get blurOpacity() {
-    return this._passes.blurPass.blendMode.opacity.value;
+    return this.textureEffect.blendMode.opacity.value;
   }
 
   set blurResolution(value) {
@@ -631,6 +635,14 @@ class EffectManager {
 
   get blurResolution() {
     return this._passes.blurPass.resolution.height;
+  }
+
+  set blurScale(value) {
+    this._passes.blurPass.setScale(Number(value));
+  }
+
+  get blurScale() {
+    return this._passes.blurPass.scale;
   }
 }
 

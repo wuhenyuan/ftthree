@@ -115,7 +115,8 @@ const config = {
         blur:{
           enable:true,
           opacity:1,
-          resolution:1024
+          resolution:1024,
+          scale:0.01
         },
         ssr: {
           enable: false,
@@ -129,12 +130,6 @@ const config = {
           radius: 1,
           intensity:1,
           samples:1
-        },
-        dof: {
-          enable: false,
-          focus: 10,
-          aperture: 10,
-          maxBlur: 10
         },
         lut: {
           enable: false,
@@ -158,7 +153,7 @@ const config = {
           radius: 10
         },
         smaa: {
-          enable: false
+          enable: true
         },
         fxaa: {
           enable: false,
