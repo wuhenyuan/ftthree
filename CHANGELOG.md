@@ -1,4 +1,4 @@
-## 0.1.1 (2024-03-28)
+## 0.1.1 (2024-04-01)
 
 ### ✨ Features | 新功能
 
@@ -243,6 +243,7 @@
 - **components:** hdr 新增 exr 加载类型 ([3fd18af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3fd18af))
 - **components:** he 合并代码 ([4bd18b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bd18b2))
 - **components:** object3d 默认 z 向上 ([80fae80](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80fae80))
+- **components:** ssao 调整 ([ed531c6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed531c6))
 - **components:** three 版本上升到 142 ([11d936c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/11d936c))
 - **components:** three 版本升级。后处理插件升级 ([22806a7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/22806a7))
 - **components:** threejs 版本调整为 133 版本 ([797dd58](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/797dd58))
@@ -278,6 +279,9 @@
 - **components:** 补充材质动画参数 ([ed5b254](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed5b254))
 - **components:** 补充代理的移动、旋转、缩放动画功能 ([fd55ca7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fd55ca7))
 - **components:** 补充泛光状态恢复 ([0f08824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0f08824))
+- **components:** 补充缺失文件 ([0594f99](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0594f99))
+- **components:** 补充图标尺寸问题 ([b1334b3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b1334b3))
+- **components:** 补充新增文件 ([af0c049](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af0c049))
 - **components:** 补充修改打包路径 ([5b4ce9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5b4ce9e))
 - **components:** 补充遗漏改动 ([e21cb27](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e21cb27))
 - **components:** 补充 eslint 文件更改 ([9c629f3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c629f3))
@@ -372,6 +376,7 @@
 - **components:** 新增事件处理器，添加场景 loading 事件,模型泛光设置兼容新版本后处理 ([2bbc38c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2bbc38c))
 - **components:** 新增事件管理器 ([fb7eab6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fb7eab6))
 - **components:** 新增水材质 ([8112573](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8112573))
+- **components:** 新增图标相关内容 ([c973b4a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c973b4a))
 - **components:** 新增物体克隆新 id 对接 ([59ce5c9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/59ce5c9))
 - **components:** 新增相机空间移动方式设置 ([31307ae](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/31307ae))
 - **components:** 新增选中效果的颜色选择 ([e3d2810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e3d2810))
@@ -436,6 +441,7 @@
 - **components:** 优化绘制流动路径两线夹角过小时，导致三角面或者坡面问题 ([e341804](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e341804))
 - **components:** 优化节点 isReady 方法的调用 ([ca28275](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ca28275))
 - **components:** 优化路径不闭合且只有两个点情况下三角面计算 ([7dcacf2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7dcacf2))
+- **components:** 优化漫游状态设置 ([5a32038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5a32038))
 - **components:** 优化描边锯齿 ([514ea5c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/514ea5c))
 - **components:** 优化模型代理类型判断 ([1ef39f7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1ef39f7))
 - **components:** 优化默认雾兼容色调映射修改 ([b4bffbc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4bffbc))

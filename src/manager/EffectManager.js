@@ -13,7 +13,9 @@ import {
   DepthDownsamplingPass,
   NormalPass,
   SSAOEffect,
-  TextureEffect
+  TextureEffect,
+  KawaseBlurPass,
+  SavePass
 } from 'postprocessing';
 import { Group, Mesh } from 'three';
 import postprocessingParams from '../config';
@@ -21,6 +23,7 @@ import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
 import { BaseUtils } from '../utils';
 import LUTEffect from '../effect/LUTEffect';
+import { PostEffectType } from '../enum';
 
 class EffectManager {
   constructor(sceneObj) {
@@ -46,14 +49,15 @@ class EffectManager {
   _syncConfig() {
     const { _config } = this;
     this.addPostEffect(_config.postEffect.enable);
+    this.addSmaaEffect(_config.postEffect.smaa);
+    this.addMsaaEffect(_config.postEffect.msaa);
+    this.addFxaaEffect(_config.postEffect.fxaa);
     this.addGlobalBloom(_config.postEffect.globalBloom);
     this.addBloomEffect(_config.postEffect.bloom);
     this.addLutEffect(_config.postEffect.lut);
     this.addOutlineEffect(_config.postEffect.outline);
     this.addSsaoEffect(_config.postEffect.ssao);
-    this.addSmaaEffect(_config.postEffect.smaa);
-    this.addMsaaEffect(_config.postEffect.msaa);
-    this.addFxaaEffect(_config.postEffect.fxaa);
+    this.addBlurEffect(_config.postEffect.blur);
     this.addEffects();
   }
 
@@ -91,14 +95,22 @@ class EffectManager {
 
   /**
    * @param {string} name
-   * @param {*} effect
    * @returns
    */
-  addEffect(effect, name) {
+  addEffect(name) {
     // eslint-disable-next-line no-param-reassign
-    effect.name = name;
-    this._effectList.push(effect);
-    this.composer.addPass(effect);
+    const list = PostEffectType[name];
+    if (list.length > 0) {
+      for (let i = 0; i < list.length; i++) {
+        const map = list[i];
+        const effect = this.getEffect(map);
+        if (effect) {
+          this.composer.addPass(effect);
+          this._effectList.push(effect);
+        }
+      }
+    }
+
     this.setRenderToScreen();
   }
 
@@ -107,14 +119,22 @@ class EffectManager {
    * @param {*} name
    */
   removeEffect(name) {
-    const index = this._effectList.findIndex(item => item.name === name);
-    if (index > -1) {
-      // eslint-disable-next-line no-param-reassign
-      const effect = this.getEffect(name);
-      this.composer.removePass(effect);
-      this._effectList.splice(index, 1);
-      this.setRenderToScreen();
+    const list = PostEffectType[name];
+    if (list.length > 0) {
+      for (let i = 0; i < list.length; i++) {
+        const index = this._effectList.findIndex(item => item.name === name);
+        if (index > -1) {
+          // eslint-disable-next-line no-param-reassign
+          const effect = this.getEffect(name);
+          this.composer.removePass(effect);
+          this._effectList.splice(index, 1);
+          if (name === 'ssao') {
+            this.removeEffect('depthPass');
+          }
+        }
+      }
     }
+    this.setRenderToScreen();
   }
 
   /**
@@ -123,7 +143,11 @@ class EffectManager {
    * @returns
    */
   getEffect(name) {
-    const target = this._effectList.find(item => item.name === name);
+    // const target = this._effectList.find(item => item.name === name);
+    // if (target) {
+    //   return target;
+    // }
+    const target = this._passes[name];
     if (target) {
       return target;
     }
@@ -171,11 +195,11 @@ class EffectManager {
     effect.enabled = opts.enable;
     this.bloomEffect = effect; // 泛光后处理pass
     this.bloomEffect.selection.layer = 1;
+    const pass = new EffectPass(this._camera, this.bloomEffect);
+    this._passes.bloomPass = pass;
+    pass.name = 'bloom';
+    pass.enabled = opts.enable;
     if (opts.enable) {
-      const pass = new EffectPass(this._camera, this.bloomEffect);
-      this._passes.bloomPass = pass;
-      pass.name = 'bloom';
-      pass.enabled = opts.enable;
       this._effectList.push(pass);
     }
   }
@@ -198,11 +222,11 @@ class EffectManager {
     effect.threshold = opts.threshold;
     effect.enabled = opts.enable;
     this.globalBloomEffect = effect;
+    const pass = new EffectPass(this._camera, this.globalBloomEffect);
+    this._passes.globalBloomPass = pass;
+    pass.name = 'globalBloom';
+    pass.enabled = opts.enable;
     if (opts.enable) {
-      const pass = new EffectPass(this._camera, this.globalBloomEffect);
-      this._passes.globalBloomPass = pass;
-      pass.name = 'globalBloom';
-      pass.enabled = opts.enable;
       this._effectList.push(pass);
     }
   }
@@ -222,11 +246,11 @@ class EffectManager {
     this.smaaEffect.enabled = opts.enable;
     this.smaaEffect.edgeDetectionMaterial.setEdgeDetectionThreshold(0.05);
     // this.enableSmaa = opts.enable;
+    const pass = new EffectPass(this._camera, this.smaaEffect);
+    pass.name = 'smaa';
+    pass.enabled = opts.enable;
+    this._passes.smaaPass = pass;
     if (opts.enable) {
-      const pass = new EffectPass(this._camera, this.smaaEffect);
-      pass.name = 'smaa';
-      pass.enabled = opts.enable;
-      this._passes.smaaPass = pass;
       this._effectList.push(pass);
     }
   }
@@ -247,11 +271,11 @@ class EffectManager {
     effect.enabled = opts.enable;
     effect.name = 'fxaa';
     this.fxaaEffect = effect;
+    const pass = new EffectPass(this._camera, this.fxaaEffect);
+    pass.name = 'fxaa';
+    pass.enabled = opts.enable;
+    this._passes.fxaaPass = pass;
     if (opts.enable) {
-      const pass = new EffectPass(this._camera, this.fxaaEffect);
-      pass.name = 'fxaa';
-      pass.enabled = opts.enable;
-      this._passes.fxaaPass = pass;
       this._effectList.push(pass);
     }
   }
@@ -266,7 +290,7 @@ class EffectManager {
       pass.enabled = opts.enable;
       this._passes.lutPass = pass;
       if (opts.enable) {
-        this.addEffect(this._passes.lutPass, 'lut');
+        this.addEffect('lut');
       }
     };
   }
@@ -290,23 +314,25 @@ class EffectManager {
     });
     effect.enabled = opts.enable;
     this.outlineEffect = effect;
+    const pass = new EffectPass(this._camera, this.outlineEffect);
+    pass.name = 'outline';
+    pass.enabled = opts.enable;
+    this._passes.outlinePass = pass;
     if (opts.enable) {
-      const pass = new EffectPass(this._camera, this.outlineEffect);
-      pass.name = 'outline';
-      pass.enabled = opts.enable;
-      this._passes.outlinePass = pass;
       this._effectList.push(pass);
     }
   }
 
   addSsaoEffect(opts) {
     const normalPass = new NormalPass(this._scene, this._camera);
-    const depthDownsamplingPass = new DepthDownsamplingPass({
+    this.depthDownsamplingPass = new DepthDownsamplingPass({
       normalBuffer: normalPass.texture,
       resolutionScale: 1
     });
+    this.depthDownsamplingPass.name = 'depthPass';
+    this._passes.depthPass = this.depthDownsamplingPass;
     const normalDepthBuffer = this._renderer.capabilities.isWebGL2
-      ? depthDownsamplingPass.texture
+      ? this.depthDownsamplingPass.texture
       : null;
     const ssaoEffect = new SSAOEffect(this._camera, normalPass.texture, {
       blendFunction: BlendFunction.MULTIPLY,
@@ -321,7 +347,7 @@ class EffectManager {
       rangeFalloff: 0.0001, // with ~0.1 units of falloff.
       luminanceInfluence: 0.7,
       minRadiusScale: 0.33,
-      radius: opts.radius || .1825,
+      radius: opts.radius || 0.1825,
       intensity: opts.intensity || 1,
       bias: 0.025,
       fade: 0.01,
@@ -330,22 +356,43 @@ class EffectManager {
     });
     const textureEffect = new TextureEffect({
       blendFunction: BlendFunction.SKIP,
-      texture: depthDownsamplingPass.texture
+      texture: this.depthDownsamplingPass.texture
     });
     this.ssaoEffect = ssaoEffect;
+    const pass = new EffectPass(this._camera, ssaoEffect, textureEffect);
+    pass.name = 'ssao';
+    pass.enabled = opts.enable;
+    this._passes.ssaoPass = pass;
     if (opts.enable) {
-      if(this._renderer.capabilities.isWebGL2) {
-        this._effectList.push(depthDownsamplingPass);
+      if (this._renderer.capabilities.isWebGL2) {
+        this._effectList.push(this.depthDownsamplingPass);
       } else {
-        console.log("WebGL 2 not supported, falling back to naive depth downsampling");
-  
+        console.log('WebGL 2 not supported, falling back to naive depth downsampling');
       }
-      const pass = new EffectPass(this._camera, ssaoEffect, textureEffect);
-      pass.name = 'ssao';
-      pass.enabled = opts.enable;
-      this._passes.ssaoPass = pass;
       this._effectList.push(pass);
-   
+    }
+  }
+
+  addBlurEffect(opts) {
+    const savePass = new SavePass();
+    savePass.name = 'savePass';
+    const pass = new KawaseBlurPass({
+      height: 480
+    });
+    pass.name = 'blurPass';
+    const textureEffect = new TextureEffect({
+      texture: savePass.renderTarget.texture
+    });
+    const texturePass = new EffectPass(this._camera, textureEffect);
+    texturePass.name = 'blurTexturePass';
+    this._passes.blurPass = pass;
+    this._passes.savePass = savePass;
+    this._passes.texturePass = texturePass;
+
+    if (opts.enable) {
+      this._effectList.push(pass);
+      this._effectList.push(savePass);
+      this._effectList.push(texturePass);
     }
   }
 
@@ -368,7 +415,7 @@ class EffectManager {
     if (!enable) {
       this.removeEffect('bloom');
     } else {
-      this.addEffect(this._passes.bloomPass, 'bloom');
+      this.addEffect('bloom');
     }
   }
 
@@ -387,7 +434,7 @@ class EffectManager {
     if (!enable) {
       this.removeEffect('globalBloom');
     } else {
-      this.addEffect(this._passes.globalBloomPass, 'globalBloom');
+      this.addEffect('globalBloom');
     }
   }
 
@@ -401,7 +448,7 @@ class EffectManager {
     if (!enable) {
       this.removeEffect('fxaa');
     } else {
-      this.addEffect(this._passes.fxaaPass, 'fxaa');
+      this.addEffect('fxaa');
     }
   }
 
@@ -438,7 +485,7 @@ class EffectManager {
     if (!enable) {
       this.removeEffect('smaa');
     } else {
-      this.addEffect(this._passes.smaaPass, 'smaa');
+      this.addEffect('smaa');
     }
   }
 
@@ -470,7 +517,7 @@ class EffectManager {
     if (!enable) {
       this.removeEffect('lut');
     } else {
-      this.addEffect(this._passes.lutPass, 'lut');
+      this.addEffect('lut');
     }
   }
 
@@ -484,7 +531,7 @@ class EffectManager {
     if (!enable) {
       this.removeEffect('outline');
     } else {
-      this.addEffect(this._passes.outlinePass, 'outline');
+      this.addEffect('outline');
     }
   }
 
@@ -492,12 +539,19 @@ class EffectManager {
     return this._passes.outlinePass.enabled;
   }
 
+  /**
+   * @description 外轮廓高亮某个对象
+   * @param {Mesh} object
+   */
   highLightObject(object) {
     if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
     this.outlineEffect.selection.clear();
     if (object instanceof Group || object instanceof Mesh) this.outlineEffect.selection.add(object);
   }
 
+  /**
+   * @description 取消外轮廓高亮
+   */
   cancelHighLightObject() {
     if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
     this.outlineEffect.selection.clear();
@@ -517,7 +571,7 @@ class EffectManager {
     if (!enable) {
       this.removeEffect('ssao');
     } else {
-      this.addEffect(this._passes.ssaoPass, 'ssao');
+      this.addEffect('ssao');
     }
   }
 
@@ -526,7 +580,7 @@ class EffectManager {
   }
 
   set ssaoRadius(value) {
-     this.ssaoEffect.radius = value;
+    this.ssaoEffect.radius = value;
   }
 
   get ssaoRadius() {
@@ -538,11 +592,10 @@ class EffectManager {
   }
 
   get ssaoIntensity() {
-     return this.ssaoEffect.intensity;
+    return this.ssaoEffect.intensity;
   }
 
-
-  set enableSsaoDistanceScaling(enable){
+  set enableSsaoDistanceScaling(enable) {
     this.ssaoEffect.ssaoDistanceScaling = enable;
   }
 
@@ -550,19 +603,35 @@ class EffectManager {
     return this.ssaoEffect.ssaoDistanceScaling;
   }
 
-  set  enabledDepthAwareUpsampling(enable) {
-     this.ssaoEffect.depthAwareUpsampling = enable;
+  set enableBlur(enable) {
+    this._enableBlur = enable;
+    this._passes.blurPass.enabled = enable;
+    if (!enable) {
+      this.removeEffect('blur');
+    } else {
+      this.addEffect('blur');
+    }
   }
 
-  get enabledDepthAwareUpsampling() {
-    return this.ssaoEffect.depthAwareUpsampling;
+  get enableBlur() {
+    return this._passes.blurPass.enabled;
   }
 
-  
+  set blurOpacity(value) {
+    this._passes.blurPass.blendMode.opacity.value = value;
+  }
 
-  
+  get blurOpacity() {
+    return this._passes.blurPass.blendMode.opacity.value;
+  }
 
+  set blurResolution(value) {
+     this._passes.blurPass.resolution.height = value;
+  }
 
+  get blurResolution() {
+    return this._passes.blurPass.resolution.height;
+  }
 }
 
 export default EffectManager;

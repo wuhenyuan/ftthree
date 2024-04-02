@@ -51,7 +51,7 @@ const config = {
       {
         type: 'directionalLight',
         name: '灯光1',
-        intensity: 2,
+        intensity: 5,
         visible: true,
         isHelper: true,
         id: 33333333,
@@ -112,6 +112,11 @@ const config = {
           radius: 0.3,
           threshold: 0.2
         },
+        blur:{
+          enable:true,
+          opacity:1,
+          resolution:1024
+        },
         ssr: {
           enable: false,
           position: [1, 1, 1],
@@ -122,7 +127,7 @@ const config = {
         ssao: {
           enable: true,
           radius: 1,
-          intensity:100,
+          intensity:1,
           samples:1
         },
         dof: {
@@ -156,15 +161,15 @@ const config = {
           enable: false
         },
         fxaa: {
-          enable: true,
+          enable: false,
           samples: 16,
           minEdgeThreshold: 0.1,
           maxEdgeThreshold: 1,
           subpixelQuality: 1
         },
         msaa: {
-          enable: false,
-          samples: 8
+          enable: true,
+          samples: 4
         },
         outline: {
           enable: true,

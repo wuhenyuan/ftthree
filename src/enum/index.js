@@ -112,7 +112,7 @@ const NodeMappingType = {
   flowCurve: 'FlowCurve',
   soildLine: 'SoildLine',
   repeatWall: 'RepeatWall',
-  icon: 'IconNode',
+  icon: 'IconNode'
 };
 
 /**
@@ -124,7 +124,7 @@ const NodeMappingType = {
 const StyleMappingType = {
   Model: 'Standard', // 默认样式
   Common: 'Standard', // 模型子节点默认样式
-  Icon: 'Icon', // 图标样式
+  Icon: 'Icon' // 图标样式
 };
 
 /**
@@ -195,6 +195,19 @@ const Luts = {
   'Zeke 39': null // 暗房
 };
 
+const PostEffectType = {
+  'smaa': ['smaaPass'],
+  'msaa' : [],
+  'fxaa':['fxaaPass'],
+  'bloom':['bloomPass'],
+  'globalBloom':['globalBloomPass'],
+  'lut':['lutPass'],
+  'outline':['outlinePass'],
+  'ssao':['ssaoPass','depthPass'],
+  'blur':['savePass','blurPass','blurTexturePass']
+  
+};
+
 export {
   ProjectionType,
   ViewMode,
@@ -207,5 +220,6 @@ export {
   StyleMappingType,
   Layers,
   OutputColorSpace,
-  Luts
+  Luts,
+  PostEffectType
 };
