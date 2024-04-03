@@ -15,7 +15,11 @@ import {
   SSAOEffect,
   TextureEffect,
   KawaseBlurPass,
-  SavePass
+  SavePass,
+  DepthOfFieldEffect,
+  Resolution,
+  DepthEffect,
+  VignetteEffect
 } from 'postprocessing';
 import { Group, Mesh } from 'three';
 import postprocessingParams from '../config';
@@ -57,7 +61,8 @@ class EffectManager {
     this.addLutEffect(_config.postEffect.lut);
     this.addOutlineEffect(_config.postEffect.outline);
     this.addSsaoEffect(_config.postEffect.ssao);
-    this.addBlurEffect(_config.postEffect.blur);
+    this.addBlurEffect(_config.postEffect.edgeBlur);
+    this.addDofEffect(_config.postEffect.dof);
     this.addEffects();
   }
 
@@ -400,6 +405,51 @@ class EffectManager {
     }
   }
 
+  addDofEffect(opts) {
+    const effect = new DepthOfFieldEffect(this._camera, {
+      blendFunction: BlendFunction.NORMAL,
+      worldFocusDistance: 1,
+      worldFocusRange: 40,
+      focusDistance: opts.distance || 0,
+      focalLength: opts.focalLength || 0.1,
+      focusRange: 0.1,
+      bokehScale: 2,
+      resolutionScale: 1,
+      resolutionX: Resolution.AUTO_SIZE,
+      resolutionY: Resolution.AUTO_SIZE,
+      width: Resolution.AUTO_SIZE,
+      height: Resolution.AUTO_SIZE
+    });
+    this.dofEffect = effect;
+    this.dofEffect.bokehScale = 5 * opts.quality;
+
+    const cocTextureEffect = new TextureEffect({
+      blendFunction: BlendFunction.SKIP,
+      texture: effect.renderTargetCoC.texture
+    });
+    const depthEffect = new DepthEffect({
+      blendFunction: BlendFunction.SKIP
+    });
+
+    const vignetteEffect = new VignetteEffect({
+      eskil: false,
+      offset: 0.35,
+      darkness: 0.5
+    });
+    const pass = new EffectPass(
+      this._camera,
+      this.dofEffect,
+      vignetteEffect,
+      depthEffect,
+      cocTextureEffect
+    );
+    pass.enabled = opts.enable;
+    this._passes.dofPass = pass;
+    if (opts.enable) {
+      this._effectList.push(pass);
+    }
+  }
+
   set enable(value) {
     this._enable = value;
   }
@@ -630,7 +680,7 @@ class EffectManager {
   }
 
   set blurResolution(value) {
-     this._passes.blurPass.resolution.height = value;
+    this._passes.blurPass.resolution.height = value;
   }
 
   get blurResolution() {
@@ -643,6 +693,44 @@ class EffectManager {
 
   get blurScale() {
     return this._passes.blurPass.scale;
+  }
+
+  set enableDof(enable) {
+    this._enableDof = enable;
+    this._passes.dofPass.enabled = enable;
+    if (!enable) {
+      this.removeEffect('blur');
+    } else {
+      this.addEffect('blur');
+    }
+  }
+
+  get enableDof() {
+    return this._passes.dofPass.enabled;
+  }
+
+  set dofFocus(value) {
+    this.dofEffect.circleOfConfusionMaterial.uniforms.focusDistance.value = value;
+  }
+
+  get dofFocus() {
+    return this.dofEffect.circleOfConfusionMaterial.uniforms.focusDistance.value;
+  }
+
+  get dofFocalLength() {
+    return this.dofEffect.circleOfConfusionMaterial.uniforms.focalLength.value;
+  }
+
+  set dofFocalLength(value) {
+    this.dofEffect.circleOfConfusionMaterial.uniforms.focalLength.value = value;
+  }
+
+  set dofQuality(value) {
+    this.dofEffect.bokehScale = 5 * value;
+  }
+
+  get dofQuality() {
+    return this.dofEffect.bokehScale / 5;
   }
 }
 

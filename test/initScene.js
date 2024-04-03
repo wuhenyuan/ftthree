@@ -112,11 +112,17 @@ const config = {
           radius: 0.3,
           threshold: 0.2
         },
-        blur:{
+        edgeBlur: {
+          enable: false,
+          opacity: 1,
+          resolution: 1024,
+          scale: 0.01
+        },
+        dof: {
           enable:true,
-          opacity:1,
-          resolution:1024,
-          scale:0.01
+          quality:1,
+          distance:0.3,
+          focalLength:0.3
         },
         ssr: {
           enable: false,
@@ -128,8 +134,8 @@ const config = {
         ssao: {
           enable: true,
           radius: 1,
-          intensity:1,
-          samples:1
+          intensity: 1,
+          samples: 1
         },
         lut: {
           enable: false,
@@ -146,11 +152,6 @@ const config = {
         },
         colorCorrect: {
           enable: false
-        },
-        edgeBlur: {
-          enable: false,
-          intensity: 10,
-          radius: 10
         },
         smaa: {
           enable: true
