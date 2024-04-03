@@ -20,6 +20,7 @@ export default class StandardStyle extends MaterialStyle {
 
   constructor(object) {
     super(object);
+    this.isStandard = true;
     this._metalness = null;
     this._metalnessMap = null;
     this._roughness = null;

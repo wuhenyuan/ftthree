@@ -173,23 +173,30 @@ export default class MaterialStyle extends BaseStyle {
       _value = '';
     }
 
+    let materialProperty;  // 避免修改材质目标错误
+    if (this.isStandard) {
+      materialProperty = '_default';
+    }
+
     this.object.app.loader
       .load(_value)
       .then(texture => {
         this.traverse(el => {
           if (!el.userData?.skipStyle) {
             this.changeMaterial(el, material => {
-              this.applyMaps(material, property, texture);
-            });
+              this.applyMaps(material, property, texture, el);
+            }, materialProperty);
           }
         });
       })
-      .catch(() => {
+      .catch((res) => {
+        console.warn(res);
         this.traverse(el => {
+          
           if (!el.userData?.skipStyle) {
             this.changeMaterial(el, material => {
               this.applyMaps(material, property);
-            });
+            }, materialProperty);
           }
         });
       });
@@ -199,9 +206,9 @@ export default class MaterialStyle extends BaseStyle {
     return this._map;
   }
 
-  applyMaps(material, property, texture = null) {
+  applyMaps(material, property, texture = null, target) {
     let _texture = texture;
-    const original = material._getOriginal();
+    const original = material._getOriginal(target);
     if (material.isMeshStandardMaterial) {
       if (!this.node?.isMesh && _texture === null) {
         // 非mesh节点 设置null 恢复原始状态，mesh节点设置null就清空贴图内容
@@ -209,6 +216,8 @@ export default class MaterialStyle extends BaseStyle {
       }
 
       material[property] = _texture;
+      // eslint-disable-next-line no-param-reassign
+      if (target && target._reflector && target._reflector.material !== material) target._reflector.material[property] = _texture; // 同步镜面材质
 
       if (_texture) {
         if (original[property]) {
@@ -320,8 +329,8 @@ export default class MaterialStyle extends BaseStyle {
     // this.node.traverse(apply);
   }
 
-  changeMaterial(el, apply) {
-    ObjectUtils.utilsTraverseMaterial(el.material, apply);
+  changeMaterial(el, apply, materialProperty = 'material') {
+    ObjectUtils.utilsTraverseMaterial(el[materialProperty], apply);
   }
 
   

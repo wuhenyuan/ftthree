@@ -51,10 +51,16 @@ export default class EffectProxy extends BaseProxy {
 
   async deserialize(data) {
     if (data.styleType) {
+      if (data.styleType === 'Mirror' && data.style) {  // 场景恢复时切换了镜面材质， 需先恢复标准材质状态
+        this._styleType = 'Standard';
+        this.resetStyle(data.style);
+        this._style = null;
+      }
       this._styleType = data.styleType;
       // eslint-disable-next-line no-param-reassign
       if (this._styleType !== 'Standard' && !data.style) data.style = {}; // 初始化切换了样式又不带样式数据主动生成样式
     }
+    // if (data.)
     super.deserialize(data);
     if (this.node) {
       this.glow = data.glow;

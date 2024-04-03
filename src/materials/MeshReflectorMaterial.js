@@ -82,6 +82,8 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     this.scene = scene;
     this.parent = object;
 
+    this.isMeshReflectorMaterial = true;
+
     this.hasBlur = blur[0] + blur[1] > 0;
     this.reflectorPlane = new Plane();
     this.normal = new Vector3();
@@ -461,6 +463,14 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       `
     );
   }
+
+  // clone() {
+  //   return new this.constructor(this.gl, this.camera, this.scene).copy(this);
+  // }
+
+  // copy(source) {
+  //   console.log(source);
+  // }
 }
 
 export default MeshReflectorMaterial;

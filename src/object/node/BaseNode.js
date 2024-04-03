@@ -26,10 +26,13 @@ Object3D.prototype._getOriginalPosition = function() {
 
 /**
  * 材质获取源材质方法(用于参照)
+ *
+ * @param target
  */
-Material.prototype._getOriginal = function () {
+Material.prototype._getOriginal = function (target) {
   // if (!this._original && this.isMeshStandardMaterial) this._original = this.clone();
-  if (!this._original) this._original = this.clone();
+  if (!this._original && !this.isMeshReflectorMaterial) this._original = this.clone();
+  if (target && this.isMeshReflectorMaterial) return target._default._getOriginal();
   // this._original = this.clone();
   return this._original;
 };

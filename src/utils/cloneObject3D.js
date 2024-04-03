@@ -157,7 +157,7 @@ export default function cloneObject3D(source, preserveUUIDs) {
           }
 
           clonedNode._parent = clonedNode.parent;
-          clonedNode._getDefaultMaterial();
+          clonedNode._getDefaultMaterial();  // add default
         }
       });
     }

@@ -49,20 +49,20 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
 
   // 材质转换
   async materialConvert(target) {
-    if (!target._mac) {
-      target._mac = { material: new MultiAlphaChannelMaterial() };
+    if (!target._multiAlpha) {
+      target._multiAlpha = { material: new MultiAlphaChannelMaterial() };
     }
-    if (!target._mac) return;
+    if (!target._multiAlpha) return;
 
-    target._mac.material.visible = true;
-    target.material = target._mac.material;
+    target._multiAlpha.material.visible = true;
+    target.material = target._multiAlpha.material;
   }
 
   // 材质被切换后处理
   exit() {
     this.objects.forEach(object => {
       object.node.traverse(el => {
-        if (el._mac) el._mac.material.visible = false;
+        if (el._multiAlpha) el._multiAlpha.material.visible = false;
       });
     });
 

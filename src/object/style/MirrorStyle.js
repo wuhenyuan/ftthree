@@ -1,7 +1,7 @@
 import { Camera, Vector3 } from 'three';
 import MeshReflectorMaterial from '../../materials/MeshReflectorMaterial';
 import MaterialStyle from './MaterialStyle';
-import { BaseUtils, MathTool } from '../../utils';
+import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 
 export default class MirrorStyle extends MaterialStyle {
   static type = 'Mirror'; // 样式类型
@@ -55,7 +55,7 @@ export default class MirrorStyle extends MaterialStyle {
 
   // 材质转换
   async materialConvert(target) {
-    if (!target._mirror) {
+    if (!target._reflector) {
       target.geometry.computeVertexNormals();
       const normal = new Vector3()
         .fromBufferAttribute(target.geometry.attributes.normal, 0)
@@ -66,14 +66,14 @@ export default class MirrorStyle extends MaterialStyle {
         this.object.app.scene,
         target,
         {
-          mixBlur: 0.8, // 混合模糊 [0,1]
+          mixBlur: 0.5, // 混合模糊 [0,1]
           mixStrength: 1.5, // 反射强度
-          mixContrast: 1, // 反射对比
-          resolution: 512, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
+          mixContrast: 1.0, // 反射对比
+          resolution: 256, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
           blur: [400, 100], // 模糊地面反射(宽度，高度)，0跳过模糊
-          minDepthThreshold: 0.9, // 深度纹理插值的下边缘(默认= 0)
+          minDepthThreshold: 0.7, // 深度纹理插值的下边缘(默认= 0)
           maxDepthThreshold: 1.0, // 深度纹理插值的上边缘(默认= 0)
-          depthScale: 0, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
+          depthScale: 1, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
           planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
           bufferSamples: 0,
           depthToBlurRatioBias: 0.25
@@ -93,22 +93,21 @@ export default class MirrorStyle extends MaterialStyle {
         material.kawaseBlurPass.camera = new Camera();
       }
 
-      const mirror = { material };
-      target._mirror = mirror;
+      target._reflector = { material };
 
-      this.content.push(mirror);
+      this.content.push(target._reflector);
     }
-    if (!target._mirror) return;
+    if (!target._reflector) return;
 
-    target._mirror.material.visible = true;
-    target.material = target._mirror.material;
+    target._reflector.material.visible = true;
+    target.material = target._reflector.material;
   }
 
   // 材质被切换后处理
   exit() {
     this.objects.forEach(object => {
       object.node.traverse(el => {
-        if (el._mirror) el._mirror.material.visible = false;
+        if (el._reflector) el._reflector.material.visible = false;
       });
     });
 
@@ -262,7 +261,11 @@ export default class MirrorStyle extends MaterialStyle {
       this.signRegistUpdate = true;
       this.object.app.animationManager.regist(this.animationKey, () => {
         this.content.forEach(el => {
-          if (el.material.visible) el.material.update();
+          if (!el.material.visible || ObjectUtils.utilsFindParent(el.material.parent.parent, o => o.visible === false)) return;
+          const { matrixWorldAutoUpdate } = this.object.app.scene;
+          this.object.app.scene.matrixWorldAutoUpdate = false;
+          el.material.update();
+          this.object.app.scene.matrixWorldAutoUpdate = matrixWorldAutoUpdate;
         });
       });
     }
