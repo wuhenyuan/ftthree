@@ -422,6 +422,8 @@ class EffectManager {
     });
     this.dofEffect = effect;
     this.dofEffect.bokehScale = 5 * opts.quality;
+    this.dofEffect.cocMaterial.uniforms.focalLength.value = opts.focalLength;
+    this.dofEffect.cocMaterial.uniforms.focusDistance.value = opts.distance;
 
     const cocTextureEffect = new TextureEffect({
       blendFunction: BlendFunction.SKIP,
