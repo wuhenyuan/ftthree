@@ -120,9 +120,9 @@ const config = {
         },
         dof: {
           enable:true,
-          quality:1,
-          distance:0.3,
-          focalLength:0.3
+          quality:0.5,  // 虚化强度
+          focalDistance:0.5, // 景深范围
+          // focusDistance:0  // 孔径
         },
         ssr: {
           enable: false,
