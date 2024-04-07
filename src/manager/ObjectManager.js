@@ -169,7 +169,7 @@ export default class ObjectManager {
         complete(e);
       }
     };
-
+    
     return this.createObject(params);
   }
 

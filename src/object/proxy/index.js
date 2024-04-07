@@ -11,6 +11,7 @@ import SoildLineProxy from './line/SoildLineProxy';
 import RepeatWallProxy from './wall/RepeatWallProxy';
 import CommonProxy from './CommonProxy';
 import IconProxy from './IconProxy';
+import SmokeProxy from './point/SmokeProxy';
 
 /**
  * @param context - 可创建代理
@@ -29,4 +30,5 @@ export default function registerProxy(context) {
   context.registerProxy(RepeatWallProxy);
   context.registerProxy(CommonProxy);
   context.registerProxy(IconProxy);
+  context.registerProxy(SmokeProxy);
 }

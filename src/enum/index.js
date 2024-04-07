@@ -92,7 +92,8 @@ const ProxyMappingType = {
   flowCurve: 'FlowCurve',
   soildLine: 'SoildLine',
   repeatWall: 'RepeatWall',
-  icon: 'Icon'
+  icon: 'Icon',
+  smoke: 'Smoke'
 };
 
 /**
@@ -112,7 +113,8 @@ const NodeMappingType = {
   flowCurve: 'FlowCurve',
   soildLine: 'SoildLine',
   repeatWall: 'RepeatWall',
-  icon: 'IconNode'
+  icon: 'IconNode',
+  smoke:'Smoke',
 };
 
 /**

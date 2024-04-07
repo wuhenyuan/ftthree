@@ -10,6 +10,7 @@ import FlowCurveNode from '../line/FlowCurveNode';
 import SoildLineNode from '../line/SoildLineNode';
 import RepeatWallNode from './wall/RepeatWallNode';
 import IconNode from './icon/IconNode';
+import SmokeNode from './point/smokeNode';
 
 /**
  * @param context
@@ -27,4 +28,5 @@ export default function registerNode(context) {
   context.registerNode(SoildLineNode);
   context.registerNode(RepeatWallNode);
   context.registerNode(IconNode);
+  context.registerNode(SmokeNode);
 }

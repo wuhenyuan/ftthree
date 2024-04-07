@@ -331,3 +331,103 @@ app.scene.add(
 );
 
 app.camera.position = [385.97713421752456, 165.38775329187808, 605.067697268616];
+const jsonData = {
+  index: '<id>',
+  points: [ // 路径点
+    {
+      position: [-811.8534972727944, 0, -307.13929445324635], // 位置
+      radius: 0 // 弧度
+},
+    {
+      position: [-152.6715648928521, 0, -308.93543079290987],
+      radius: 0 
+},
+    {
+      position: [-154.4676549850791, 0, 273.01257061672334],
+      radius: 0 
+},
+    {
+      position: [608.8899417656893, 0, 274.8087058874176],
+      radius: 0 
+},
+    {
+      position: [608.4471736394912, 0, 798.1531076304767],
+      radius: 0 
+},
+    {
+      position: [-173.5115507806425, 0, 807.4070540731177],
+      radius: 0 
+}
+  ],
+  color: '#fff', // 路径颜色
+  opacity: 1, // 透明度
+  width: 10, // 路径宽度
+  speed: 0.2, // 流动速度
+  repeat: 1, // 贴图重复次数
+  faceCamera: false, // 是否面向相机
+  map: 'http://10.0.3.243:60034/version-test/assets/scene/spliteLine/arrow01.jpg', // 路径贴图
+  // map: './assets/img/arrow_colorful.png', // 路径贴图
+  position: [0, 0, 0], // 路径位置
+};
+
+app.create({
+  ...jsonData,
+  type: 'spriteLine',
+  name: jsonData.index,
+  id: jsonData.index,
+  visible: true,
+  path: jsonData.points.map((item) => [...item.position]).flat(1),
+  radius: jsonData.points.map((item) => item.radius),
+  // map: setMinioUrl(jsonData.map, this.baseUrl)
+  map: jsonData.map
+});
+// 粒子
+// 1png - 15png
+// http://10.0.3.243:60034/version-test/assets/scene/spaceEffect/fountain/1.png
+
+
+
+const pointData = 
+{
+  "name": "fountain",
+  "dirUrl": "http://10.0.3.243:60034/version-test/assets/scene/spaceEffect/fountain/",
+  "texture": [
+      "1.png",
+      "2.png",
+      "3.png",
+      "4.png",
+      "5.png",
+      "6.png",
+      "7.png",
+      "8.png",
+      "9.png",
+      "10.png",
+      "11.png",
+      "12.png",
+      "13.png",
+      "14.png",
+      "15.png"
+  ],
+  "position": [
+      0,
+      10,
+      0
+  ],
+  "size": 50,
+  "appearance": 2,
+  "height": 25,
+  "speed": 50,
+  "bloom": true,
+  "id": 624
+}
+app.create({
+  ...pointData,
+  type: 'smoke',
+  name: pointData.name,
+  id: pointData.id,
+  visible: true,
+  // path: jsonData.points.map((item) => [...item.position]).flat(1),
+  // radius: jsonData.points.map((item) => item.radius),
+  // // map: setMinioUrl(jsonData.map, this.baseUrl)
+  // map: jsonData.map
+});
