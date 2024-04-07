@@ -710,19 +710,19 @@ class EffectManager {
   }
 
   set dofFocus(value) {
-    this.dofEffect.circleOfConfusionMaterial.uniforms.focusDistance.value = value;
+    this.dofEffect.cocMaterial.uniforms.focusDistance.value = value;
   }
 
   get dofFocus() {
-    return this.dofEffect.circleOfConfusionMaterial.uniforms.focusDistance.value;
+    return this.dofEffect.cocMaterial.uniforms.focusDistance.value;
   }
 
   get dofFocalLength() {
-    return this.dofEffect.circleOfConfusionMaterial.uniforms.focalLength.value;
+    return this.dofEffect.cocMaterial.uniforms.focalLength.value;
   }
 
   set dofFocalLength(value) {
-    this.dofEffect.circleOfConfusionMaterial.uniforms.focalLength.value = value;
+    this.dofEffect.cocMaterial.uniforms.focalLength.value = value;
   }
 
   set dofQuality(value) {

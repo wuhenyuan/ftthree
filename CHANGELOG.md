@@ -1,4 +1,4 @@
-## 0.1.1 (2024-04-02)
+## 0.1.1 (2024-04-03)
 
 ### ✨ Features | 新功能
 
@@ -119,6 +119,7 @@
 - **components:** 新增背景类 ([36ffa90](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/36ffa90))
 - **components:** 新增背景类 ([9eddefc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9eddefc))
 - **components:** 新增边角模糊，功能未调试完毕 ([ee0d3b5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ee0d3b5))
+- **components:** 新增边角模糊和景深 ([d56f12d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d56f12d))
 - **components:** 新增材质状态恢复 ([9b13add](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9b13add))
 - **components:** 新增场景配置的 webm，以及调整 webm 参数 ([a2ca477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2ca477))
 - **components:** 新增初始化 indexdDB 回调 ([af6ebda](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af6ebda))
@@ -444,6 +445,7 @@
 - **components:** 优化环境贴图缓存问题 ([6a3c229](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6a3c229))
 - **components:** 优化绘制流动路径两线夹角过小时，导致三角面或者坡面问题 ([e341804](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e341804))
 - **components:** 优化节点 isReady 方法的调用 ([ca28275](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ca28275))
+- **components:** 优化镜面材质同步标准材质参数 ([6320663](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6320663))
 - **components:** 优化路径不闭合且只有两个点情况下三角面计算 ([7dcacf2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7dcacf2))
 - **components:** 优化漫游状态设置 ([5a32038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5a32038))
 - **components:** 优化描边锯齿 ([514ea5c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/514ea5c))
