@@ -8,6 +8,7 @@
  */
 import Camera from './Camera';
 import App from './App';
-import FirstPersonCameraController from '../controlls/FirstPersonCameraController';
+import { FirstPersonCameraController } from '../controlls';
+import { PerspectiveMode } from '../animation';
 
-export { Camera, App, FirstPersonCameraController };
+export { Camera, App, FirstPersonCameraController, PerspectiveMode };
