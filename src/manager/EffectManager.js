@@ -17,6 +17,7 @@ import {
   KawaseBlurPass,
   SavePass,
   DepthOfFieldEffect,
+  DepthPass,
   // Resolution,
   DepthEffect
   // VignetteEffect
@@ -29,6 +30,7 @@ import { BaseUtils } from '../utils';
 import LUTEffect from '../effect/LUTEffect';
 import { PostEffectType } from '../enum';
 import ColorCorrectEffect from '../effect/ColorCorrectEffect';
+import SSREffect from '../effect/SsrEffect';
 
 class EffectManager {
   constructor(sceneObj) {
@@ -65,6 +67,7 @@ class EffectManager {
     this.addBlurEffect(_config.postEffect.edgeBlur);
     this.addDofEffect(_config.postEffect.dof);
     this.addColorCorrectEffect(_config.postEffect.colorCorrect);
+    this.addSsrEffect(_config.postEffect.ssr);
     this.addEffects();
   }
 
@@ -470,8 +473,40 @@ class EffectManager {
     }
   }
 
-  addSsrEffect() {
-  
+
+
+  addSsrDepthPass() {
+    const pass = new DepthPass(this._scene,this._camera);
+    pass.name = 'depthSSRPass';
+    this._passes.ssrDepthPass = pass; 
+  }
+
+  addNormalPass() {
+    const pass = new NormalPass(this.scene,this.camera);
+    pass.name = 'normalSsrPass';
+    this._passes.normalPass = pass; 
+  }
+
+  addSsrEffect(opts) {
+    this.addSsrDepthPass();
+    this.addNormalPass();
+    const effect = new SSREffect(this._camera,{
+      depthBuffer: this._passes.ssrDepthPass.texture,
+      normalBuffer: this._passes.normalPass.texture,
+      width: this._canvas,
+      height: window.innerHeight,
+      scene: this._scene,
+      opacity: 1
+    });
+     const pass= new EffectPass(this._camera,effect);
+     pass.name = 'ssrPass';
+     pass.enabled = opts.enable;
+     this._passes.ssrPass = pass;
+     if(opts.enabled) {
+      this._effectList.push(pass);
+      this._effectList.push(this._passes.depthSSRPass);
+      this._effectList.push(this._passes.normalSSRPass);
+     }
   }
 
   set enable(value) {

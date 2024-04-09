@@ -125,11 +125,7 @@ const config = {
           // focusDistance:0  // 孔径
         },
         ssr: {
-          enable: false,
-          position: [1, 1, 1],
-          radius: 10,
-          distance: 0,
-          thickness: 0
+          enable: true,
         },
         ssao: {
           enable: false,

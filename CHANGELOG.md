@@ -104,6 +104,7 @@
 - **components:** 将 outputencoding 修改为 outputspace.并新增对应方法 ([4bde730](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bde730))
 - **components:** 接入 rayhandle ([6e14e68](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e14e68))
 - **components:** 扩散地面新增蜂窝特效 ([bd6977e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd6977e))
+- **components:** 色彩调节 bug 修复 ([b3123d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b3123d6))
 - **components:** 删除 src111 文件夹。调整 src 文件夹大小写命名 ([1214532](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1214532))
 - **components:** 设置所有架构 ([c715170](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c715170))
 - **components:** 添加全局动画管理器 ([bd9c698](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd9c698))

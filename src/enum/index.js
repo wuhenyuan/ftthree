@@ -214,7 +214,8 @@ const PostEffectType = {
   'ssao':['ssaoPass','depthPass'],
   'blur':['savePass','blurPass','blurTexturePass'],
   'dof':['dofPass'],
-  'colorCorrect': ['colorCorrectPass']
+  'colorCorrect': ['colorCorrectPass'],
+  'ssr':['ssrPass', 'ssrDepthPass','ssrNormalPass']
 };
 
 export {
