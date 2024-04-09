@@ -470,6 +470,10 @@ class EffectManager {
     }
   }
 
+  addSsrEffect() {
+  
+  }
+
   set enable(value) {
     this._enable = value;
   }
@@ -765,7 +769,7 @@ class EffectManager {
   }
 
   set enableColorCorrect(enable) {
-    this._enableOutline = enable;
+    this._enableColorCorrect = enable;
     this._passes.colorCorrectPass.enabled = enable;
     if (!enable) {
       this.removeEffect('colorCorrect');

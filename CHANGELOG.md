@@ -1,4 +1,4 @@
-## 0.1.1 (2024-04-07)
+## 0.1.1 (2024-04-09)
 
 ### ✨ Features | 新功能
 
@@ -198,6 +198,7 @@
 - **components:**  新增相机控制区 ([c3fec43](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3fec43))
 - **components:** 新增行走模式 ([830ae1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/830ae1b))
 - **components:** 新增选中效果 ([b0fc0cd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0fc0cd))
+- **components:** 新增颜色调节 ([97d49f3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/97d49f3))
 - **components:** 新增要素类 ([1b9e7cf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b9e7cf))
 - **components:** 新增阴影管理器 ([9f5d466](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9f5d466))
 - **components:** 新增载入 json 配置场景示例，整理 sdk 分类 ([f1581ff](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f1581ff))
