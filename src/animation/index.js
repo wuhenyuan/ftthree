@@ -1,4 +1,4 @@
-
 import createTween from './TweenTool';
+import PerspectiveMode from './perspectiveMode';
 
-export default createTween;
+export { createTween, PerspectiveMode };
