@@ -101,13 +101,13 @@ const config = {
         enable: true, // Configuration about bloom post effect
         bloom: {
           // If enable bloom
-          enable: true, // Intensity of bloom
+          enable: false, // Intensity of bloom
           strength: 10,
           radius: 0.5,
           threshold: 0.3
         }, // Configuration about screen space ambient occulusion
         globalBloom: {
-          enable: true,
+          enable: false,
           strength: 0.332,
           radius: 0.3,
           threshold: 0.2
@@ -119,7 +119,7 @@ const config = {
           scale: 0.01
         },
         dof: {
-          enable:true,
+          enable:false,
           quality:0.5,  // 虚化强度
           focalDistance:0.5, // 景深范围
           // focusDistance:0  // 孔径
@@ -132,7 +132,7 @@ const config = {
           thickness: 0
         },
         ssao: {
-          enable: true,
+          enable: false,
           radius: 1,
           intensity: 1,
           samples: 1
@@ -151,10 +151,17 @@ const config = {
           intensity: 1
         },
         colorCorrect: {
-          enable: false
+          enable: true,
+          exposure:0,
+          brightness: -0.15,
+          contrast:0.2,
+          saturation:0.09,
+          temperature:0,  // 色温
+          tint:0,
+          hue:0
         },
         smaa: {
-          enable: true
+          enable: false
         },
         fxaa: {
           enable: false,
@@ -168,7 +175,7 @@ const config = {
           samples: 4
         },
         outline: {
-          enable: true,
+          enable: false,
           strength: 10,
           pulsePeriod: 0,
           visColor: 0xff9600,

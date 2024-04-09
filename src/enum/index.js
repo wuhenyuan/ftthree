@@ -200,15 +200,17 @@ const Luts = {
 };
 
 const PostEffectType = {
-  smaa: ['smaaPass'],
-  msaa: [],
-  fxaa: ['fxaaPass'],
-  bloom: ['bloomPass'],
-  globalBloom: ['globalBloomPass'],
-  lut: ['lutPass'],
-  outline: ['outlinePass'],
-  ssao: ['ssaoPass', 'depthPass'],
-  blur: ['savePass', 'blurPass', 'blurTexturePass']
+  'smaa': ['smaaPass'],
+  'msaa' : [],
+  'fxaa':['fxaaPass'],
+  'bloom':['bloomPass'],
+  'globalBloom':['globalBloomPass'],
+  'lut':['lutPass'],
+  'outline':['outlinePass'],
+  'ssao':['ssaoPass','depthPass'],
+  'blur':['savePass','blurPass','blurTexturePass'],
+  'dof':['dofPass'],
+  'colorCorrect': ['colorCorrectPass']
 };
 
 export {

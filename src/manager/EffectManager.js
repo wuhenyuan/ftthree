@@ -18,7 +18,7 @@ import {
   SavePass,
   DepthOfFieldEffect,
   // Resolution,
-  DepthEffect,
+  DepthEffect
   // VignetteEffect
 } from 'postprocessing';
 import { Group, Mesh } from 'three';
@@ -28,6 +28,7 @@ import GlobalBloomEffect from '../effect/GlobalBloomEffect';
 import { BaseUtils } from '../utils';
 import LUTEffect from '../effect/LUTEffect';
 import { PostEffectType } from '../enum';
+import ColorCorrectEffect from '../effect/ColorCorrectEffect';
 
 class EffectManager {
   constructor(sceneObj) {
@@ -63,6 +64,7 @@ class EffectManager {
     this.addSsaoEffect(_config.postEffect.ssao);
     this.addBlurEffect(_config.postEffect.edgeBlur);
     this.addDofEffect(_config.postEffect.dof);
+    this.addColorCorrectEffect(_config.postEffect.colorCorrect);
     this.addEffects();
   }
 
@@ -127,15 +129,13 @@ class EffectManager {
     const list = PostEffectType[name];
     if (list.length > 0) {
       for (let i = 0; i < list.length; i++) {
-        const index = this._effectList.findIndex(item => item.name === name);
+        const indexName = list[i];
+        const index = this._effectList.findIndex(item => item.name === indexName);
         if (index > -1) {
           // eslint-disable-next-line no-param-reassign
-          const effect = this.getEffect(name);
+          const effect = this.getEffect(indexName);
           this.composer.removePass(effect);
           this._effectList.splice(index, 1);
-          if (name === 'ssao') {
-            this.removeEffect('depthPass');
-          }
         }
       }
     }
@@ -405,6 +405,13 @@ class EffectManager {
     }
   }
 
+
+  /**
+   * @description 景深
+   * @param {object} opts - 景深参数
+   * @param {number} opts.quality - 虚化强度
+   * @param {number} opts.focalDistance - 景深范围
+   */
   addDofEffect(opts) {
     const effect = new DepthOfFieldEffect(this._camera, {
       // blendFunction: BlendFunction.NORMAL,
@@ -425,11 +432,6 @@ class EffectManager {
     const depthEffect = new DepthEffect({
       blendFunction: BlendFunction.SKIP
     });
-    // const vignetteEffect = new VignetteEffect({
-    //   eskil: false,
-    //   offset: 0.35,
-    //   darkness: 0.5
-    // });
     const pass = new EffectPass(
       this._camera,
       this.dofEffect,
@@ -437,8 +439,32 @@ class EffectManager {
       depthEffect,
       cocTextureEffect
     );
+    pass.name = 'dofPass';
     pass.enabled = opts.enable;
     this._passes.dofPass = pass;
+    if (opts.enable) {
+      this._effectList.push(pass);
+    }
+  }
+
+  /**
+   * @description 更正颜色校正
+   * @param {object} opts - 颜色校正参数
+   * @param {number} opts.exposure - 曝光
+   * @param {number} opts.brightness - 亮度
+   * @param {number} opts.contrast - 对比度
+   * @param {number} opts.saturation - 饱和度
+   * @param {number} opts.temperature - 色温
+   * @param {number} opts.tint - 色偏
+   * @param {number} opts.hue - 色相
+   */
+  addColorCorrectEffect(opts) {
+    const effect = new ColorCorrectEffect(opts);
+    this.colorCorrectEffect = effect;
+    const pass = new EffectPass(this._camera, effect);
+    pass.enabled = opts.enable;
+    pass.name = 'colorCorrectPass';
+    this._passes.colorCorrectPass = pass;
     if (opts.enable) {
       this._effectList.push(pass);
     }
@@ -482,7 +508,7 @@ class EffectManager {
     if (!enable) {
       this.removeEffect('globalBloom');
     } else {
-      this.addEffect('globalBloom');
+      this.addEffect('global');
     }
   }
 
@@ -700,9 +726,9 @@ class EffectManager {
     this._enableDof = enable;
     this._passes.dofPass.enabled = enable;
     if (!enable) {
-      this.removeEffect('blur');
+      this.removeEffect('dof');
     } else {
-      this.addEffect('blur');
+      this.addEffect('dof');
     }
   }
 
@@ -736,6 +762,20 @@ class EffectManager {
 
   get dofDistance() {
     return this.dofEffect.cocMaterial.uniforms.focusDistance.value;
+  }
+
+  set enableColorCorrect(enable) {
+    this._enableOutline = enable;
+    this._passes.colorCorrectPass.enabled = enable;
+    if (!enable) {
+      this.removeEffect('colorCorrect');
+    } else {
+      this.addEffect('colorCorrect');
+    }
+  }
+
+  get enableColorCorrect() {
+    return this._passes.colorCorrectPass.enabled;
   }
 }
 
