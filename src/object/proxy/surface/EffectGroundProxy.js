@@ -403,13 +403,7 @@ export default class EffectGroundProxy extends BaseProxy {
    */
   set configOpts(value) {
     this._configOpts = value;
-    const { color, flowColor, opacity, glowFactor } = this;
-
     const baseImageOpts = paramsKey[value];
-    baseImageOpts[1].color = color;
-    baseImageOpts[1].flowColor = flowColor;
-    baseImageOpts[1].opacity = opacity;
-    baseImageOpts[1].glowFactor = glowFactor;
 
     if (this.effectGround) this.node.effectGround.remove(...this.effectGround);
 
@@ -429,6 +423,12 @@ export default class EffectGroundProxy extends BaseProxy {
   }
 
   initEffectGround(opts) {
+    const baseImageOpts = opts;
+    baseImageOpts[1].color = this.color;
+    baseImageOpts[1].flowColor = this.flowColor;
+    baseImageOpts[1].opacity = this.opacity;
+    baseImageOpts[1].glowFactor = this.glowFactor;
+
     opts.forEach(
       async ({
         url,
