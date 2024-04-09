@@ -9,6 +9,7 @@ import SpriteLineNode from '../line/SpriteLineNode';
 import FlowCurveNode from '../line/FlowCurveNode';
 import SoildLineNode from '../line/SoildLineNode';
 import RepeatWallNode from './wall/RepeatWallNode';
+import EffectGroundNode from './surface/EffectGroundNode';
 import IconNode from './icon/IconNode';
 import SmokeNode from './point/smokeNode';
 
@@ -27,6 +28,7 @@ export default function registerNode(context) {
   context.registerNode(FlowCurveNode);
   context.registerNode(SoildLineNode);
   context.registerNode(RepeatWallNode);
+  context.registerNode(EffectGroundNode);
   context.registerNode(IconNode);
   context.registerNode(SmokeNode);
 }

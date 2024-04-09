@@ -92,6 +92,7 @@ const ProxyMappingType = {
   flowCurve: 'FlowCurve',
   soildLine: 'SoildLine',
   repeatWall: 'RepeatWall',
+  effectGround: 'EffectGround',
   icon: 'Icon',
   smoke: 'Smoke'
 };
@@ -113,8 +114,9 @@ const NodeMappingType = {
   flowCurve: 'FlowCurve',
   soildLine: 'SoildLine',
   repeatWall: 'RepeatWall',
+  effectGround: 'EffectGround',
   icon: 'IconNode',
-  smoke:'Smoke',
+  smoke: 'Smoke'
 };
 
 /**
@@ -198,16 +200,15 @@ const Luts = {
 };
 
 const PostEffectType = {
-  'smaa': ['smaaPass'],
-  'msaa' : [],
-  'fxaa':['fxaaPass'],
-  'bloom':['bloomPass'],
-  'globalBloom':['globalBloomPass'],
-  'lut':['lutPass'],
-  'outline':['outlinePass'],
-  'ssao':['ssaoPass','depthPass'],
-  'blur':['savePass','blurPass','blurTexturePass']
-  
+  smaa: ['smaaPass'],
+  msaa: [],
+  fxaa: ['fxaaPass'],
+  bloom: ['bloomPass'],
+  globalBloom: ['globalBloomPass'],
+  lut: ['lutPass'],
+  outline: ['outlinePass'],
+  ssao: ['ssaoPass', 'depthPass'],
+  blur: ['savePass', 'blurPass', 'blurTexturePass']
 };
 
 export {

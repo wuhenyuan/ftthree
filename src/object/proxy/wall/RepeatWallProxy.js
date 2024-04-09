@@ -46,10 +46,11 @@ export default class RepeatWallProxy extends WallProxy {
       color,
       direction,
       faceOpacity,
-      repeat,
+      faceRepeat,
       callback,
       height,
-      path
+      path,
+      faceColor
     } = this.data;
     const { position, scale } = this;
     this.height = height;
@@ -66,11 +67,11 @@ export default class RepeatWallProxy extends WallProxy {
     if (facePosition === 1 || facePosition === -1) {
       this.node.createFace({
         facePosition,
-        color,
+        color: faceColor,
         faceOpacity,
         faceMap: this.faceMapTexture,
         faceAlphaMap: this.faceAlphaMapTexture,
-        repeat,
+        repeat: faceRepeat,
         callback,
         position,
         scale,
@@ -80,6 +81,9 @@ export default class RepeatWallProxy extends WallProxy {
     if (this.wall) {
       this.speed = data.speed;
       this.glow = data.glow;
+      // this.faceColor = data.faceColor;
+      // this.faceOpacity = data.faceOpacity;
+      // this.faceRepeat = data.faceRepeat;
       const image = new Image();
       image.src = this.map;
       image.onload = () => {

@@ -117,6 +117,8 @@ export default class ModelProxy extends EffectProxy {
               // parent
               target = node;
               super.deserialize(e);
+              this.animation = data.animation;
+              this.isLoop = data.isLoop;
             } else {
               // child
               target = this.objects.getObject3dByName(e.name, node); // 子节点初始化时通过名称查询

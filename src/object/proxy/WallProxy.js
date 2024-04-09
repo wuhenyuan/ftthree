@@ -210,15 +210,41 @@ export default class WallProxy extends BaseProxy {
   }
 
   /**
+   * 设置/获取填充面颜色
+   */
+  set faceColor(value) {
+    if (value) {
+      this._faceColor = value;
+      this.face.material.color.set(new Color(value));
+    }
+  }
+
+  get faceColor() {
+    return this._faceColor;
+  }
+
+  /**
    * 设置/获取平铺数量
    */
-  set repeat(value) {
-    this._repeat = value;
+  set faceRepeat(value) {
+    this._faceRepeat = value;
     this.face.material.map.repeat.set(value || 1, 1);
   }
 
-  get repeat() {
-    return this._repeat;
+  get faceRepeat() {
+    return this._faceRepeat;
+  }
+
+  /**
+   * 设置/获取填充面透明度
+   */
+  set faceOpacity(value) {
+    this._faceOpacity = value;
+    this.face.material.opacity = value;
+  }
+
+  get faceOpacity() {
+    return this._faceOpacity;
   }
 
   /**

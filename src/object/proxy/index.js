@@ -9,6 +9,7 @@ import SpriteLineProxy from './line/SpriteLineProxy';
 import FlowCurveProxy from './line/FlowCurveProxy';
 import SoildLineProxy from './line/SoildLineProxy';
 import RepeatWallProxy from './wall/RepeatWallProxy';
+import EffectGroundProxy from './surface/EffectGroundProxy';
 import CommonProxy from './CommonProxy';
 import IconProxy from './IconProxy';
 import SmokeProxy from './point/SmokeProxy';
@@ -28,6 +29,7 @@ export default function registerProxy(context) {
   context.registerProxy(FlowCurveProxy);
   context.registerProxy(SoildLineProxy);
   context.registerProxy(RepeatWallProxy);
+  context.registerProxy(EffectGroundProxy);
   context.registerProxy(CommonProxy);
   context.registerProxy(IconProxy);
   context.registerProxy(SmokeProxy);
