@@ -81,6 +81,19 @@ export default class EffectGroundNode extends BaseNode {
     return material;
   }
 
+  updateGeometry(path) {
+    this.effectGround.traverse(el => {
+      if (el.isMesh) {
+        _tempBox3.setFromPoints([
+          new Vector3().fromArray(path, 0),
+          new Vector3().fromArray(path, 3)
+        ]);
+        _tempBox3.getSize(_tempSize);
+        el.scale.set(_tempSize.x, _tempSize.z, 1);
+      }
+    });
+  }
+
   /**
    *  序列化方法
    */

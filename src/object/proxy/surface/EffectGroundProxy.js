@@ -355,6 +355,7 @@ export default class EffectGroundProxy extends BaseProxy {
    */
   set path(value) {
     this._path = value || [];
+    if (this.effectGround) this.node.updateGeometry(value);
   }
 
   get path() {
