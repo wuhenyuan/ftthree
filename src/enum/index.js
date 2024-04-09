@@ -94,7 +94,9 @@ const ProxyMappingType = {
   repeatWall: 'RepeatWall',
   effectGround: 'EffectGround',
   icon: 'Icon',
-  smoke: 'Smoke'
+  smoke: 'Smoke',
+  skyFlyLine: 'SkyFlyLine',
+  riseCloud: 'RiseCloud'
 };
 
 /**
@@ -116,7 +118,9 @@ const NodeMappingType = {
   repeatWall: 'RepeatWall',
   effectGround: 'EffectGround',
   icon: 'IconNode',
-  smoke: 'Smoke'
+  smoke:'Smoke',
+  skyFlyLine: 'SkyFlyLine',
+  riseCloud: 'RiseCloud'
 };
 
 /**

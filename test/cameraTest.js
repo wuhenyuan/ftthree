@@ -431,3 +431,40 @@ app.create({
   // // map: setMinioUrl(jsonData.map, this.baseUrl)
   // map: jsonData.map
 });
+
+// 处理上升粒子
+const riseCloudData = 
+{
+  "index": "riseCloud",
+  "position": [
+      0,
+      0,
+      0
+  ],
+  "count": 400,
+  "bounds": [
+      -200,
+      -200,
+      200,
+      200
+  ],
+  "maxHeight": 100,
+  "minHeight": 0,
+  "scale": 10,
+  "speed": 10,
+  "color": {
+      "0.3": "rgba(0, 200, 255, 1)",
+      "0.7": "rgba(200, 0, 255, 1)"
+  },
+  "height": 0
+}
+app.create({
+  ...riseCloudData,
+  type: 'riseCloud',
+  name: riseCloudData.index,
+  id: riseCloudData.index,
+  visible: true,
+});
+
+// 信息雨图片的默认路径
+// version-test/assets/scene/textures/line.png

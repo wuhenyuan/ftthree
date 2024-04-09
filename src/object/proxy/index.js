@@ -13,7 +13,10 @@ import EffectGroundProxy from './surface/EffectGroundProxy';
 import CommonProxy from './CommonProxy';
 import IconProxy from './IconProxy';
 import SmokeProxy from './point/SmokeProxy';
+import SkyFlyLineProxy from './line/SkyFlyLineProxy';
+import RiseCloudProxy from './point/RiseCloudProxy';
 
+// eslint-disable-next-line jsdoc/require-description
 /**
  * @param context - 可创建代理
  */
@@ -33,4 +36,6 @@ export default function registerProxy(context) {
   context.registerProxy(CommonProxy);
   context.registerProxy(IconProxy);
   context.registerProxy(SmokeProxy);
+  context.registerProxy(SkyFlyLineProxy);
+  context.registerProxy(RiseCloudProxy);
 }

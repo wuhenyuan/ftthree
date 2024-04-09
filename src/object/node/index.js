@@ -12,7 +12,10 @@ import RepeatWallNode from './wall/RepeatWallNode';
 import EffectGroundNode from './surface/EffectGroundNode';
 import IconNode from './icon/IconNode';
 import SmokeNode from './point/smokeNode';
+import SkyFlyLineNode from '../line/SkyFlyLineNode';
+import RiseCloudNode from './point/RiseCloudNode';
 
+// eslint-disable-next-line jsdoc/require-description
 /**
  * @param context
  */
@@ -31,4 +34,6 @@ export default function registerNode(context) {
   context.registerNode(EffectGroundNode);
   context.registerNode(IconNode);
   context.registerNode(SmokeNode);
+  context.registerNode(SkyFlyLineNode);
+  context.registerNode(RiseCloudNode);
 }
