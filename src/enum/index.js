@@ -96,7 +96,8 @@ const ProxyMappingType = {
   icon: 'Icon',
   smoke: 'Smoke',
   skyFlyLine: 'SkyFlyLine',
-  riseCloud: 'RiseCloud'
+  riseCloud: 'RiseCloud',
+  weather: 'Weather'
 };
 
 /**
@@ -118,9 +119,10 @@ const NodeMappingType = {
   repeatWall: 'RepeatWall',
   effectGround: 'EffectGround',
   icon: 'IconNode',
-  smoke:'Smoke',
+  smoke: 'Smoke',
   skyFlyLine: 'SkyFlyLine',
-  riseCloud: 'RiseCloud'
+  riseCloud: 'RiseCloud',
+  weather: 'Weather'
 };
 
 /**
@@ -204,18 +206,18 @@ const Luts = {
 };
 
 const PostEffectType = {
-  'smaa': ['smaaPass'],
-  'msaa' : [],
-  'fxaa':['fxaaPass'],
-  'bloom':['bloomPass'],
-  'globalBloom':['globalBloomPass'],
-  'lut':['lutPass'],
-  'outline':['outlinePass'],
-  'ssao':['ssaoPass','depthPass'],
-  'blur':['savePass','blurPass','blurTexturePass'],
-  'dof':['dofPass'],
-  'colorCorrect': ['colorCorrectPass'],
-  'ssr':['ssrPass', 'ssrDepthPass','ssrNormalPass']
+  smaa: ['smaaPass'],
+  msaa: [],
+  fxaa: ['fxaaPass'],
+  bloom: ['bloomPass'],
+  globalBloom: ['globalBloomPass'],
+  lut: ['lutPass'],
+  outline: ['outlinePass'],
+  ssao: ['ssaoPass', 'depthPass'],
+  blur: ['savePass', 'blurPass', 'blurTexturePass'],
+  dof: ['dofPass'],
+  colorCorrect: ['colorCorrectPass'],
+  ssr: ['ssrPass', 'ssrDepthPass', 'ssrNormalPass']
 };
 
 export {
