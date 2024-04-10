@@ -1,4 +1,5 @@
 import {
+  Group,
   SpriteMaterial,
   Sprite,
   Color,
@@ -44,153 +45,7 @@ export default class RiseCloudNode extends BaseNode {
     super(curOpt);
     this.isEntityNode = true; // 标识
     this.url = curOpt.url;
-  }
-
-  get activeCamera() {
-    return this._activeCamera;
-  }
-
-  set activeCamera(value) {
-    this._activeCamera = value;
-  }
-
-  get dirUrl() {
-    return this._dirUrl;
-  }
-
-  set dirUrl(value) {
-    this._dirUrl = value;
-  }
-
-  get texture() {
-    return this._texture;
-  }
-
-  set texture(value) {
-    this._texture = value;
-  }
-
-  get size() {
-    return this._size;
-  }
-
-  set size(value) {
-    this._size = value;
-  }
-
-  get appearance() {
-    return this._appearance;
-  }
-
-  set appearance(value) {
-    this._appearance = value;
-  }
-
-  get speed() {
-    return this._speed;
-  }
-
-  set speed(value) {
-    this._speed = value;
-  }
-
-  get bloom() {
-    return this._bloom;
-  }
-
-  set bloom(value) {
-    this._bloom = value;
-  }
-
-  get isBloom() {
-    return this._isBloom;
-  }
-
-  set isBloom(value) {
-    this._isBloom = value;
-  }
-
-  get style() {
-    return this._style;
-  }
-
-  set style(value) {
-    this._style = value;
-    if(value) {
-      this.size = value.size;
-      this.appearance =  value.appearance;
-      this.speed =  value.speed;
-      this.bloom =  value.bloom;
-      this.isBloom =  value.isBloom;
-    }
-  }
-
-  get focus() {
-    return this._focus;
-  }
-
-  set focus(value) {
-    this._focus = value;
-  }
-
-  get material() {
-    return this._material;
-  }
-
-  set material(value) {
-    this._material = value;
-  }
-
-  get geometry() {
-    return this._geometry;
-  }
-
-  set geometry(value) {
-    this._geometry = value;
-  }
-
-  get basicPoint() {
-    return this._basicPoint;
-  }
-
-  set basicPoint(value) {
-    this._basicPoint = value;
-  }
-
-  get coord() {
-    return this._coord;
-  }
-
-  set coord(value) {
-    this._coord = value;
-  }
-
-  get list() {
-    return this._list;
-  }
-
-  set list(value) {
-    this._list = value;
-  }
-
-  get count() {
-    return this._count;
-  }
-
-  set count(value) {
-    this._count = value;
-  }
-
-  set basic(value) {
-    this._basic = value;
-    if(value) {
-      this.add(value);
-      this._isReady = true;
-    }
-  }
-
-  get basic() {
-    return this._basic;
+    this._entities = [];
   }
 
   // 上升粒子
@@ -201,7 +56,7 @@ export default class RiseCloudNode extends BaseNode {
   set entities(value) {
     this._entities = value;
   }
-
+  
   get lineGroup() {
     return this._lineGroup;
   }
@@ -240,6 +95,14 @@ export default class RiseCloudNode extends BaseNode {
     }
   }
 
+  get app() {
+    return this._app;
+  }
+
+  set app(value) {
+    this._app = value;
+  }
+
   get bounds() {
     return this._bounds;
   }
@@ -254,6 +117,38 @@ export default class RiseCloudNode extends BaseNode {
 
   set height(value) {
     this._height = value;
+  }
+
+  get count() {
+    return this._count;
+  }
+
+  set count(value) {
+    this._count = value;
+  }
+
+  get maxHeight() {
+    return this._maxHeight;
+  }
+
+  set maxHeight(value) {
+    this._maxHeight = value;
+  }
+
+  get spriteScale() {
+    return this._spriteScale;
+  }
+
+  set spriteScale(value) {
+    this._spriteScale = value;
+  }
+
+  get speed() {
+    return this._speed;
+  }
+
+  set speed(value) {
+    this._speed = value;
   }
 
   /**
@@ -282,6 +177,25 @@ export default class RiseCloudNode extends BaseNode {
       color: this.setColorByTime(0),
       fog: false
     });
+  }
+
+  creatSpriteGroup() {
+    const lineGroup = new Group();
+    // lineGroup.renderOrder = this.node.renderOrder;
+    lineGroup.position.set(...this.position);
+    const materialC = this.getSpriteMaterial();
+    for (let i = 0; i < this.count; i += 1) {
+      const [x1, y1, x2, y2] = this.bounds;
+      const positionx = this.randomNum(x1, x2, 6);
+      const positiony = this.randomNum(y1, y2, 6);
+      const sprite = new Sprite(materialC.clone());
+      const currentHeight = Math.random() * (this.maxHeight - this.height) + this.height;
+      sprite.position.set(positionx, currentHeight, positiony);
+      sprite.maxheight = this.maxHeight;
+      sprite.scale.set(this.spriteScale, this.spriteScale, this.spriteScale);
+      lineGroup.add(sprite);
+    }
+    return lineGroup;
   }
 
   resetPosition(sprite) {
@@ -346,20 +260,26 @@ export default class RiseCloudNode extends BaseNode {
     return backupcolor;
   }
 
-  update() {
-    this.entities[0].traverse(item => {
-      if (item instanceof Sprite) {
-        const curitem = item;
-        if (curitem.position.y > curitem.maxheight) {
-          this.resetPosition(curitem);
-          curitem.material.color = this.setColorByTime(0);
-        } else {
-          curitem.translateY(27 * (this.speed / 1000)); // 速度
-          curitem.material.color = this.setColorByTime(
-            (curitem.position.y - this.height) / (curitem.maxheight - this.height)
-          );
-        }
-      }
-    });
+  update(data) {
+    // dispose
+    this.entities.pop();
+    this.app.disposeMesh(this.lineGroup);
+    this.remove(this.lineGroup);
+    this.lineGroup = null;
+    // create
+    if(data) {
+      const { count, position, color, bounds, maxHeight, height, scale, speed } = data;
+      this.count = count;
+      this.position.set(...position);
+      this.color = color;
+      this.bounds = bounds;
+      this.maxHeight = maxHeight;
+      this.height = height;
+      this.spriteScale = scale;
+      this.speed = speed;
+      const lineGroup = this.creatSpriteGroup();
+      this.entities.push(lineGroup);
+      this.lineGroup = lineGroup;      
+    }
   }
 }

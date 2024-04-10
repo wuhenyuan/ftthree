@@ -1,5 +1,4 @@
 import {
-  Group,
   Sprite,
 } from 'three';
 import BaseProxy from '../BaseProxy';
@@ -28,42 +27,71 @@ export default class RiseCloudProxy extends BaseProxy {
     this.isRiseCloudProxy = true; // 标识
     this._removed = false;
     this._entities = [];
+    this._app = app;
   }
 
   get entities() {
-    return this._entities;
+    return this.node.entities;
   }
 
   set entities(value) {
-    this._entities = value;
     this.node.entities = value;
   }
 
   get color() {
-    return this._color;
+    return this.node.color;
   }
 
   set color(value) {
-    this._color = value;
     this.node.color = value;
   }
 
   get bounds() {
-    return this._bounds;
+    return this.node.bounds;
   }
 
   set bounds(value) {
-    this._bounds = value;
     this.node.bounds = value;
   }
 
   get height() {
-    return this._height;
+    return this.node.height;
   }
 
   set height(value) {
-    this._height = value;
     this.node.height = value;
+  }
+
+  get count() {
+    return this.node.count;
+  }
+
+  set count(value) {
+    this.node.count = value;
+  }
+
+  get maxHeight() {
+    return this.node.maxHeight;
+  }
+
+  set maxHeight(value) {
+    this.node.maxHeight = value;
+  }
+  
+  get spriteScale() {
+    return this.node.spriteScale;
+  }
+
+  set spriteScale(value) {
+    this.node.spriteScale = value;
+  }
+
+  get speed() {
+    return this.node.speed;
+  }
+
+  set speed(value) {
+    this.node.speed = value;
   }
 
   /**
@@ -85,6 +113,7 @@ export default class RiseCloudProxy extends BaseProxy {
         if (node.isReady()) {
           super.deserialize(data);
           this.data = data;
+          this.node.app = this._app;
           this.addRiseCloud();
         }
       }
@@ -101,22 +130,7 @@ export default class RiseCloudProxy extends BaseProxy {
     this.height = height;
     this.spriteScale = scale;
     this.speed = speed;
-    const lineGroup = new Group();
-    // toCheck: renderOrder
-    lineGroup.renderOrder = this.node.renderOrder;
-    lineGroup.position.set(...this.position);
-    const materialC = this.node.getSpriteMaterial();
-    for (let i = 0; i < this.count; i += 1) {
-      const [x1, y1, x2, y2] = this.bounds;
-      const positionx = this.node.randomNum(x1, x2, 6);
-      const positiony = this.node.randomNum(y1, y2, 6);
-      const sprite = new Sprite(materialC.clone());
-      const currentHeight = Math.random() * (this.maxHeight - this.height) + this.height;
-      sprite.position.set(positionx, currentHeight, positiony);
-      sprite.maxheight = this.maxHeight;
-      sprite.scale.set(this.spriteScale, this.spriteScale, this.spriteScale);
-      lineGroup.add(sprite);
-    }
+    const lineGroup = this.node.creatSpriteGroup();
     this.entities.push(lineGroup);
     this.node.lineGroup = lineGroup;
     // 注册动画
@@ -124,6 +138,7 @@ export default class RiseCloudProxy extends BaseProxy {
   }
 
   update() {
+    if(!this.entities[0]) return;
     this.entities[0].traverse(item => {
       if (item instanceof Sprite) {
         const curitem = item;
@@ -137,6 +152,6 @@ export default class RiseCloudProxy extends BaseProxy {
           );
         }
       }
-    });
+    });      
   }
 }
