@@ -19,7 +19,7 @@ export default class RiseCloudNode extends BaseNode {
    * @param {number} options.count - 粒子数量
    * @param {Array} options.bounds - 粒子范围
    * @param {number} options.maxHeight - 粒子上升的最高高度
-   * @param {number} options.height - 粒子最初高度
+   * @param {number} options.minHeight - 粒子的最小高度
    * @param {number} options.scale - 粒子比例大小
    * @param {number} options.speed - 粒子上升速度
    * @param {string} options.url - 粒子图片路径
@@ -33,7 +33,7 @@ export default class RiseCloudNode extends BaseNode {
       count: 400,
       bounds: [-200, -200, 200, 200],
       maxHeight: 100,
-      height: 0,
+      minHeight: 0,
       scale: 0.5,
       speed: 10,
       // 默认的图片路径
@@ -111,12 +111,12 @@ export default class RiseCloudNode extends BaseNode {
     this._bounds = value;
   }
 
-  get height() {
-    return this._height;
+  get minHeight() {
+    return this._minHeight;
   }
 
-  set height(value) {
-    this._height = value;
+  set minHeight(value) {
+    this._minHeight = value;
   }
 
   get count() {
@@ -179,7 +179,17 @@ export default class RiseCloudNode extends BaseNode {
     });
   }
 
-  creatSpriteGroup() {
+  creatSpriteGroup(data) {
+    const { count, position, color, bounds, maxHeight, minHeight, scale, speed } = data;
+    this.count = count;
+    this.position.set(...position);
+    this.color = color;
+    this.bounds = bounds;
+    this.maxHeight = maxHeight;
+    this.minHeight = minHeight;
+    this.spriteScale = scale;
+    this.speed = speed;
+
     const lineGroup = new Group();
     // lineGroup.renderOrder = this.node.renderOrder;
     lineGroup.position.set(...this.position);
@@ -189,7 +199,7 @@ export default class RiseCloudNode extends BaseNode {
       const positionx = this.randomNum(x1, x2, 6);
       const positiony = this.randomNum(y1, y2, 6);
       const sprite = new Sprite(materialC.clone());
-      const currentHeight = Math.random() * (this.maxHeight - this.height) + this.height;
+      const currentHeight = Math.random() * (this.maxHeight - this.minHeight) + this.minHeight;
       sprite.position.set(positionx, currentHeight, positiony);
       sprite.maxheight = this.maxHeight;
       sprite.scale.set(this.spriteScale, this.spriteScale, this.spriteScale);
@@ -202,7 +212,7 @@ export default class RiseCloudNode extends BaseNode {
     const [x1, y1, x2, y2] = this.bounds;
     const positionx = this.randomNum(x1, x2, 6);
     const positiony = this.randomNum(y1, y2, 6);
-    sprite.position.set(positionx, this.height, positiony);
+    sprite.position.set(positionx, this.minHeight, positiony);
   }
 
   randomNum(minNum, maxNum, decimalNum) {
@@ -268,16 +278,7 @@ export default class RiseCloudNode extends BaseNode {
     this.lineGroup = null;
     // create
     if(data) {
-      const { count, position, color, bounds, maxHeight, height, scale, speed } = data;
-      this.count = count;
-      this.position.set(...position);
-      this.color = color;
-      this.bounds = bounds;
-      this.maxHeight = maxHeight;
-      this.height = height;
-      this.spriteScale = scale;
-      this.speed = speed;
-      const lineGroup = this.creatSpriteGroup();
+      const lineGroup = this.creatSpriteGroup(data);
       this.entities.push(lineGroup);
       this.lineGroup = lineGroup;      
     }

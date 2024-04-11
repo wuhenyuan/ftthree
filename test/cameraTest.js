@@ -456,7 +456,6 @@ const riseCloudData =
       "0.3": "rgba(0, 200, 255, 1)",
       "0.7": "rgba(200, 0, 255, 1)"
   },
-  "height": 0
 }
 app.create({
   ...riseCloudData,

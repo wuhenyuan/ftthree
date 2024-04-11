@@ -54,12 +54,12 @@ export default class RiseCloudProxy extends BaseProxy {
     this.node.bounds = value;
   }
 
-  get height() {
-    return this.node.height;
+  get minHeight() {
+    return this.node.minHeight;
   }
 
-  set height(value) {
-    this.node.height = value;
+  set minHeight(value) {
+    this.node.minHeight = value;
   }
 
   get count() {
@@ -121,23 +121,16 @@ export default class RiseCloudProxy extends BaseProxy {
   }
 
   addRiseCloud() {
-    const { name, id, count, position, color, bounds, maxHeight, height, scale, speed } = this.data;
-    this.count = count;
+    const { name, id, position } = this.data;
     this.position = position;
-    this.color = color;
-    this.bounds = bounds;
-    this.maxHeight = maxHeight;
-    this.height = height;
-    this.spriteScale = scale;
-    this.speed = speed;
-    const lineGroup = this.node.creatSpriteGroup();
+    const lineGroup = this.node.creatSpriteGroup(this.data);
     this.entities.push(lineGroup);
     this.node.lineGroup = lineGroup;
     // 注册动画
-    this.app.animationManager.regist(`${name}Update_${id}`, this.update.bind(this));
+    this.app.animationManager.regist(`${name}Update_${id}`, this.updateAnimate.bind(this));
   }
 
-  update() {
+  updateAnimate() {
     if(!this.entities[0]) return;
     this.entities[0].traverse(item => {
       if (item instanceof Sprite) {
@@ -148,10 +141,14 @@ export default class RiseCloudProxy extends BaseProxy {
         } else {
           curitem.translateY(27 * (this.speed / 1000)); // 速度
           curitem.material.color = this.node.setColorByTime(
-            (curitem.position.y - this.height) / (curitem.maxheight - this.height)
+            (curitem.position.y - this.minHeight) / (curitem.maxheight - this.minHeight)
           );
         }
       }
     });      
+  }
+
+  update(data) {
+    this.node.update(data);
   }
 }
