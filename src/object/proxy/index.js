@@ -15,6 +15,7 @@ import IconProxy from './IconProxy';
 import SmokeProxy from './point/SmokeProxy';
 import SkyFlyLineProxy from './line/SkyFlyLineProxy';
 import RiseCloudProxy from './point/RiseCloudProxy';
+import WeatherProxy from './point/WeatherProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -38,4 +39,5 @@ export default function registerProxy(context) {
   context.registerProxy(SmokeProxy);
   context.registerProxy(SkyFlyLineProxy);
   context.registerProxy(RiseCloudProxy);
+  context.registerProxy(WeatherProxy);
 }

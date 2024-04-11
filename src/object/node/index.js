@@ -14,6 +14,7 @@ import IconNode from './icon/IconNode';
 import SmokeNode from './point/smokeNode';
 import SkyFlyLineNode from '../line/SkyFlyLineNode';
 import RiseCloudNode from './point/RiseCloudNode';
+import WeatherNode from './point/weatherNode';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -36,4 +37,5 @@ export default function registerNode(context) {
   context.registerNode(SmokeNode);
   context.registerNode(SkyFlyLineNode);
   context.registerNode(RiseCloudNode);
+  context.registerNode(WeatherNode);
 }

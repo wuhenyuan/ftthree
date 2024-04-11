@@ -119,13 +119,13 @@ const config = {
           scale: 0.01
         },
         dof: {
-          enable:false,
-          quality:0.5,  // 虚化强度
-          focalDistance:0.5, // 景深范围
+          enable: false,
+          quality: 0.5, // 虚化强度
+          focalDistance: 0.5 // 景深范围
           // focusDistance:0  // 孔径
         },
         ssr: {
-          enable: true,
+          enable: true
         },
         ssao: {
           enable: false,
@@ -148,13 +148,13 @@ const config = {
         },
         colorCorrect: {
           enable: true,
-          exposure:0,
+          exposure: 0,
           brightness: -0.15,
-          contrast:0.2,
-          saturation:0.09,
-          temperature:0,  // 色温
-          tint:0,
-          hue:0
+          contrast: 0.2,
+          saturation: 0.09,
+          temperature: 0, // 色温
+          tint: 0,
+          hue: 0
         },
         smaa: {
           enable: false
