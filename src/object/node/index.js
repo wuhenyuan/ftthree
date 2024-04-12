@@ -11,6 +11,7 @@ import SoildLineNode from '../line/SoildLineNode';
 import RepeatWallNode from './wall/RepeatWallNode';
 import EffectGroundNode from './surface/EffectGroundNode';
 import BasicHeatMapNode from './surface/BasicHeatMapNode';
+import CubeHeatMapNode from './surface/CubeHeatMapNode';
 import IconNode from './icon/IconNode';
 import SmokeNode from './point/smokeNode';
 import SkyFlyLineNode from '../line/SkyFlyLineNode';
@@ -35,6 +36,7 @@ export default function registerNode(context) {
   context.registerNode(RepeatWallNode);
   context.registerNode(EffectGroundNode);
   context.registerNode(BasicHeatMapNode);
+  context.registerNode(CubeHeatMapNode);
   context.registerNode(IconNode);
   context.registerNode(SmokeNode);
   context.registerNode(SkyFlyLineNode);

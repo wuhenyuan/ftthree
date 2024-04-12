@@ -11,6 +11,7 @@ import SoildLineProxy from './line/SoildLineProxy';
 import RepeatWallProxy from './wall/RepeatWallProxy';
 import EffectGroundProxy from './surface/EffectGroundProxy';
 import BasicHeatMapProxy from './surface/BasicHeatMapProxy';
+import CubeHeatMapProxy from './surface/CubeHeatMapProxy';
 import CommonProxy from './CommonProxy';
 import IconProxy from './IconProxy';
 import SmokeProxy from './point/SmokeProxy';
@@ -36,6 +37,7 @@ export default function registerProxy(context) {
   context.registerProxy(RepeatWallProxy);
   context.registerProxy(EffectGroundProxy);
   context.registerProxy(BasicHeatMapProxy);
+  context.registerProxy(CubeHeatMapProxy);
   context.registerProxy(CommonProxy);
   context.registerProxy(IconProxy);
   context.registerProxy(SmokeProxy);
