@@ -45,15 +45,6 @@ export default class WeatherProxy extends BaseProxy {
     this.node.activeCamera = value;
   }
 
-  // get type() {
-  //   return this._type;
-  // }
-
-  // set type(value) {
-  //   this._type = value;
-  //   this.node.type = value;
-  // }
-
   get count() {
     return this._count;
   }
@@ -99,15 +90,6 @@ export default class WeatherProxy extends BaseProxy {
     this.node.isCloud = value;
   }
 
-  // get position() {
-  //   return this._position;
-  // }
-
-  // set position(value) {
-  //   this._position = value;
-  //   this.node.position = value;
-  // }
-
   get size() {
     return this._size;
   }
@@ -126,8 +108,17 @@ export default class WeatherProxy extends BaseProxy {
     this.node.sizeAttenuation = value;
   }
 
-  get style() {
-    return this._style;
+  get sizeAttenuation() {
+    return this._sizeAttenuation;
+  }
+
+  set weatherType(value) {
+    this._weatherType = value;
+    this.node.type = value;
+  }
+
+  get weatherType() {
+    return this._weatherType;
   }
 
   set style(value) {
@@ -141,25 +132,8 @@ export default class WeatherProxy extends BaseProxy {
       this.isCloud = value.isCloud;
       this.size = value.size;
       this.sizeAttenuation = value.sizeAttenuation;
+      this.weatherType = value.weatherType;
     }
-  }
-
-  get basic() {
-    return this._basic;
-  }
-
-  set basic(value) {
-    this._basic = value;
-    this.node.basic = value;
-  }
-
-  get focus() {
-    return this._focus;
-  }
-
-  set focus(value) {
-    this._focus = value;
-    this.node.focus = value;
   }
 
   get material() {
@@ -178,33 +152,6 @@ export default class WeatherProxy extends BaseProxy {
   set geometry(value) {
     this._geometry = value;
     this.node.geometry = value;
-  }
-
-  get basicPoint() {
-    return this._basicPoint;
-  }
-
-  set basicPoint(value) {
-    this._basicPoint = value;
-    this.node.basicPoint = value;
-  }
-
-  get coord() {
-    return this._coord;
-  }
-
-  set coord(value) {
-    this._coord = value;
-    this.node.coord = value;
-  }
-
-  get list() {
-    return this._list;
-  }
-
-  set list(value) {
-    this._list = value;
-    this.node.list = value;
   }
 
   get count() {
@@ -229,57 +176,40 @@ export default class WeatherProxy extends BaseProxy {
   async deserialize(data) {
     // 执行添加的操作
     if (!this.node) {
-      const node = this.objects.createNode('weather');
+      const node = this.objects.createNode('weather', data);
       this.node = node;
       if (node) {
         if (node.isReady()) {
           super.deserialize(data);
-          this.data = data;
-          this.addWeather();
+          this.addWeather(data);
         }
       }
     }
+    // else this.updateWeather(data);
   }
 
-  addWeather() {
-    // 初始化数值
-    // this.data = {
-    //   id: '111111111111111111122',
-    //   name: '111111111111111111122',
-    //   type: 'rain',
-    //   count: 5000, // 数量
-    //   area: 3000, // 范围
-    //   speed: 0.2, // 粒子速度
-    //   isThunder: true, // 是否打雷
-    //   isCloud: true, // 是否多云
-    //   size: 30, // 粒子大小
-    //   position: [0, 1500, 0], // 粒子位置
-    //   sizeAttenuation: true // 粒子是否随景深变换大小
-    // };
+  addWeather(data) {
     const {
       id,
       name,
       weatherType = 'rain',
-      count,
-      area,
-      speed,
-      isThunder,
-      isCloud,
-      size,
-      sizeAttenuation
-    } = this.data;
-    const style = { count, area, speed, isThunder, isCloud, size, sizeAttenuation };
-    this.type = weatherType;
-    this.node.type = weatherType;
+      count = 0,
+      area = 0,
+      speed = 0,
+      isThunder = false,
+      isCloud = false,
+      size = 0,
+      sizeAttenuation = false
+    } = data;
+    const style = { weatherType, count, area, speed, isThunder, isCloud, size, sizeAttenuation };
+    // this.node.type = weatherType;
     this.style = style;
 
-    // 创建smoke
     this.activeCamera = this.app.activeCamera;
-    this.focus = [];
     this.material = [];
     this.app.animationManager.regist(`${name}Update_${id}`, this.update.bind(this));
-    const texturePath = this.texturePath[this.type];
-    switch (this.type) {
+    const texturePath = this.texturePath[weatherType];
+    switch (weatherType) {
       case 'rain':
         if (this.isCloud) this.node.addCloud();
         if (this.isThunder) this.node.addThunder();
@@ -291,6 +221,19 @@ export default class WeatherProxy extends BaseProxy {
       default:
         break;
     }
+  }
+
+  updateWeather(jsonData) {
+    // this.node.remove(...this.node.children);
+    // this.node.cloudParticles = []; // 清空云
+    // this.data = jsonData;
+    // this.node._position = jsonData.position;
+    // this.addWeather();
+    this.removeNode(this.node);
+    this.node = null;
+    this.app.animationManager.unload(`${jsonData.name}Update_${jsonData.id}`);
+    this.deserialize(jsonData);
+    this.app.objects.addObject(this); // 重新绑定node于该proxy
   }
 
   // 修改
