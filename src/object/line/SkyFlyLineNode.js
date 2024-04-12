@@ -173,13 +173,14 @@ export default class SkyFlyLineNode extends BaseNode {
   }
 
   createLineGroup(data) {
-    const { bounds, count, lineNum, scale, height, imgurl } = data;
+    const { bounds, count, lineNum, scale, height, imgurl, center } = data;
     this.bounds = bounds;
     this.count = count;
     this.lineNum = lineNum;
     this.lineScale = scale;
     this.lineHeight = height;
     this.imgUrl = imgurl;
+    this.center = center;
     this.numMap = new Array(this.lineNum);
     const lineGroup = new Group();
     for (let i = 0; i < this.lineNum; i++) {
@@ -196,6 +197,7 @@ export default class SkyFlyLineNode extends BaseNode {
       mesh.layers.enable(1);
       lineGroup.add(mesh);
     }
+    lineGroup.position.set(...this.center);
     return lineGroup;
   }
 

@@ -81,10 +81,8 @@ export default class SkyFlyLineProxy extends BaseProxy {
   }
 
   addSkyFlyLine() {
-    const { name, id, center } = this.data;
-    this.center = center;
+    const { name, id } = this.data;
     const lineGroup = this.node.createLineGroup(this.data);
-    lineGroup.position.set(...this.center);
     this.entities.push(lineGroup);
     this.node.lineGroup = lineGroup;
     this.app.animationManager.regist(`${name}Update_${id}`, this.updateAnimate.bind(this));
