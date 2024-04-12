@@ -465,5 +465,29 @@ app.create({
   visible: true,
 });
 
-// 信息雨图片的默认路径
-// version-test/assets/scene/textures/line.png
+// 处理信息雨
+const skyFlyLineData = {
+  "bounds": [
+      0,
+      0,
+      2000,
+      2000
+  ],
+  "count": 2,
+  "lineNum": 100,
+  "scale": 2,
+  "height": 0,
+  "center": [
+      -800,
+      0,
+      -800
+  ],
+  "index": "jtp4elQX-oi95-4KNP-8Oj5-dJXlKf94IOn4"
+}
+app.create({
+  ...skyFlyLineData,
+  type: 'skyFlyLine',
+  name: skyFlyLineData.index,
+  id: skyFlyLineData.index,
+  visible: true,
+});
