@@ -94,8 +94,9 @@ export default class InputManager {
   onResize() {}
 
   /**
-   * @param event
+   *
    * @description 指针点击事件
+   * @param event
    */
   onPointerDown(event) {
     if (!this.enabled || event.button !== 0) return;
@@ -104,11 +105,14 @@ export default class InputManager {
     }
 
     this.addPointer(event);
+
+    this.app.events.emitPointerEvent(event); // 触发指针事件
   }
 
   /**
-   * @param event
+   *
    * @description 指针悬停事件
+   * @param event
    */
   onPointerHover(event) {
     // console.log('onPointerHover: ', event);
@@ -121,27 +125,39 @@ export default class InputManager {
     this.updatePointer(event);
     if (this.app.events.hovers.in && this.app.events.hovers.in.length) {
       const results = this.app.raycaster.intersectObjects(
-        ObjectUtils.utilsGetObject3dByProxy(this.app.events.hovers.in),
-        event
+        event,
+        ObjectUtils.utilsGetObject3dByProxy(this.app.events.hovers.in)
       );
       this.app.events.emitHoverEvent(results, event);
     }
 
+    if (this.app.helpers.enabledMouseHelper || this.app.events.hasEvent('pointerhover')) {
+      const results = this.app.raycaster.intersectObjects(event, this.app.objects.modelLayer, true);
+      // console.log(results);
+      if (results.length) {
+        this.app.helpers.updateMouseHelper(results[0]);
+      }
+
+      this.app.events.emitPointerEvent(event, 'pointerhover', results); // 触发指针事件
+    }
   }
 
   /**
-   * @param event
+   *
    * @description 指针移动事件
+   * @param event
    */
-  onPointerMove() {
-    // if (!this.enabled) return;
-    // if (this.pointers.id === undefined) return;
+  onPointerMove(event) {
+    if (!this.enabled) return;
+    if (this.pointers.id === undefined) return;
     // console.log('onPointerMove: ', event);
+    this.app.events.emitPointerEvent(event); // 触发指针事件
   }
 
   /**
-   * @param event
+   *
    * @description 指针点击结束事件
+   * @param event
    */
   onPointerUp(event) {
     if (!this.enabled || this.pointers.id === undefined || event.button !== 0) return;
@@ -157,14 +173,16 @@ export default class InputManager {
       return;
     }
 
-    const results = this.app.raycaster.intersectObjects(this.app.scene, event);
+    const results = this.app.raycaster.intersectObjects(event, this.app.scene);
     console.log(results);
-    this.app.events.emitClickEvent(results, event);
+    this.app.events.emitClickEvent(results);
+    this.app.events.emitPointerEvent(event); // 触发指针事件
   }
 
   /**
-   * @param event
+   *
    * @description 指针取消事件
+   * @param event
    */
   onPointerCancel(event) {
     //  console.log('onPointerCancel: ', event);
@@ -193,11 +211,16 @@ export default class InputManager {
   }
 
   /**
+   * @param event
    * @description 键盘事件
    */
-  onKeyDown() {}
+  onKeyDown(event) {
+    this.app.events.emitKeyEvent(event);
+  }
 
-  onKeyUp() {}
+  onKeyUp(event) {
+    this.app.events.emitKeyEvent(event);
+  }
 
   onBeforeUnload() {
     this.app.destroy();

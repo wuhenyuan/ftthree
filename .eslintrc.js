@@ -80,7 +80,8 @@ module.exports = {
           'data',
           'node',
           'path',
-          'element'
+          'element',
+          'canvas'
         ]
       }
     ],

@@ -123,14 +123,20 @@ export default class StandardStyle extends MaterialStyle {
   enter() {
     if (this.entering) return;
     this.objects.forEach(object => {
-      object.node.traverse(el => {
-        if (el.isMesh) {
-          if (el._default) {
-            el.material = el._default;
-            el.material.visible = true;
-          }
+      ObjectUtils.utilsTraverseData(object, el => {
+        if (el._styleType === this.constructor.type && el.node && el.node.isMesh && el.node._default) {
+          el.node.material = el.node._default;
+          el.node.material.visible = true;
         }
       });
+      // object.node.traverse(el => {
+      //   if (el.isMesh) {
+      //     if (el._default) {
+      //       el.material = el._default;
+      //       el.material.visible = true;
+      //     }
+      //   }
+      // });
     });
     this.entering = true;
   }

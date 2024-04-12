@@ -12,7 +12,7 @@ import {
   ShaderMaterial
 } from 'three';
 import Heatmap from 'heatmap.js';
-import FTBox3 from '../../FTBox3';
+import FTBox3 from '../../box/FTBox3';
 import BaseNode from '../BaseNode';
 
 const vertexShader = `

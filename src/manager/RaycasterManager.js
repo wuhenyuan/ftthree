@@ -2,6 +2,7 @@ import { BufferGeometry, Mesh, Raycaster, Vector3 } from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { ObjectUtils } from '../utils';
 import ComputeZOrder from '../object/node/icon/ComputeZOrder';
+import { NodeMappingType } from '../enum';
 
 const _v3 = new Vector3();
 /**
@@ -18,6 +19,31 @@ export default class RaycasterManager {
     this.app.camera.bindChangeEvent(() => {
       ComputeZOrder.update({ camera: this.app.activeCamera });
     });
+
+    // 射线检测过程中剔除掉的物体类型, 提升检测效率
+    Object.defineProperty(this, 'excludes', {
+      value: []
+    });
+
+    this.swapNodeMappingType = ObjectUtils.utilsKeyValueSwap(NodeMappingType); // key value对调
+  }
+
+  /**
+   * @description 添加射线检测过程中排除的物体
+   *
+   * @param {string} ex - 排除的物体类型
+   */
+  addExclude(ex) {
+    ObjectUtils.utilsArrayAddNode(this.excludes, ex);
+  }
+
+  /**
+   * @description 移除射线检测过程中排除的物体
+   *
+   * @param {string} ex - 排除的物体类型
+   */
+  removeExclude(ex) {
+    ObjectUtils.utilsArrayRemoveNode(this.excludes, ex);
   }
 
   /**
@@ -63,10 +89,12 @@ export default class RaycasterManager {
   /**
    * 射线求交对象
    *
-   * @param {Object3D|Array<object3d>} target - 检测的目标对象，不传使用scene进行检测
    * @param {PointerEvent} event - 事件对象
+   * @param {Object3D|Array<object3d>} target - 检测的目标对象，不传使用scene进行检测
+   * @param  {boolean} ignoreDom - 是否忽略dom的检测
+   *
    */
-  intersectObjects(target = this.scene, event) {
+  intersectObjects(event, target = this.scene, ignoreDom) {
     let objects;
     this.setFromCamera(this.app.input.pointers.world);
     if (!Array.isArray(target)) objects = [target];
@@ -74,9 +102,9 @@ export default class RaycasterManager {
     let validObjects = [];
     objects.forEach(el => {
       validObjects = validObjects.concat(this.shouldInterscetObjects(el));
-    })
-    let results = this.getIntersectDom(event);
-    // let results = [];
+    });
+    let results = [];
+    if (!ignoreDom) results = this.getIntersectDom(event);
     if (!results.length) {
       if (this.useBvh) {
         results = this.intersectObjectsByBvh(validObjects);
@@ -85,10 +113,10 @@ export default class RaycasterManager {
       }
     }
 
-    return this.handleRayResults(results, event);
+    return this.handleRayResults(event, results);
   }
 
-  handleRayResults(results, event) {
+  handleRayResults(event, results) {
     if (!results?.length) return [];
     let _results = [];
     if (results && results.length) {
@@ -103,9 +131,13 @@ export default class RaycasterManager {
     const objects = [];
     target.traverse(el => {
       if (
-        (el.isMesh || el.isLine || el.isSprite || el.isPoints) &&
+        // eslint-disable-next-line spaced-comment
+        (el.isMesh /**|| el.isLine */ || el.isSprite || el.isPoints) &&
         !ObjectUtils.utilsFindParent(el, o => o.ignoreRaycast) &&
-        !ObjectUtils.utilsFindParent(el, o => o.visible === false)
+        !ObjectUtils.utilsFindParent(el, o => o.visible === false) &&
+        !ObjectUtils.utilsFindParent(el, o =>
+          this.excludes.includes(this.swapNodeMappingType[o.constructor.type])
+        ) // 射线检测过程中需剔除掉的物体
       ) {
         objects.push(el);
       }
@@ -157,6 +189,13 @@ export default class RaycasterManager {
     const inters = this.mainRaycaster.intersectObjects(objects, true);
     return inters;
   }
+
+  /**
+   * @description 根据类型获取对象
+   * @param {string|Array<string>} type - 对象类型或者对象类型组
+   * @returns {Array}
+   */
+  intersectObjectsByType() {}
 
   computeFromWorker() {
     // if (geometry.running) return;

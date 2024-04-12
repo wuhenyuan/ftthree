@@ -1,6 +1,6 @@
 import { Vector3, Mesh, PlaneGeometry, Texture, ShaderMaterial, Color } from 'three';
 import Heatmap from 'heatmap.js';
-import FTBox3 from '../../FTBox3';
+import FTBox3 from '../../box/FTBox3';
 import BaseNode from '../BaseNode';
 
 // 参数配置
@@ -182,7 +182,7 @@ export default class CubeHeatMapNode extends BaseNode {
     return colorStep;
   }
 
-  updateHeatMap(height) {}
+  updateHeatMap() {}
 
   updateGeometry(segments) {
     if (this.cubeHeatMap.geometry._segments !== segments) {

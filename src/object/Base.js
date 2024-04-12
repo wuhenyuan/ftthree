@@ -1,0 +1,172 @@
+import { BaseUtils, MathTool, ObjectUtils } from '../utils';
+import { _transformEvent } from '../events';
+
+/**
+ * @param ObjectClass
+ */
+export default class Base {
+  constructor() {
+    this._visible = null; //
+    this._position = null; // 坐标
+    this._scale = null; // 缩放
+    this._rotation = null; // 旋转
+  }
+
+  deserialize(data) {
+    this.position = data.position;
+    this.rotation = data.rotation;
+    this.scale = data.scale;
+    this.visible = data.visible;
+  }
+
+  /**
+   * @description 设置/获取对象可见性
+   * @param {boolean} value - 是否可见
+   */
+  set visible(value) {
+    if (!BaseUtils.isBoolean(value) || this._visible === value) return;
+    this._visible = !!value;
+    let target = this.node;
+      if (this.isInstanced && this.node.proxyGroup) {
+        // 
+        target = this.node.proxyGroup;
+      }
+    if (target) {
+      target.visible = this._visible;
+    }
+  }
+
+  get visible() {
+    return this._visible;
+  }
+
+  /**
+   * @description 设置/获取坐标点
+   * @param {Array<number>} value - 设置物体相对位置
+   */
+  set position(value) {
+    if (Array.isArray(value)) {
+      let target = this.node;
+      if (this.isInstanced && this.node.proxyGroup) {
+        // 
+        target = this.node.proxyGroup;
+      }
+
+      target.position.set(...value);
+      this._position = value;
+
+      if (target._hasEvent(_transformEvent)) target.updateMatrix();
+      target.dispatchEvent(_transformEvent);
+    }
+  }
+
+  get position() {
+    return this._position;
+  }
+
+  // set px(value) {
+  //   if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+  //     const pos = this.position;
+  //     if (BaseUtils.isArray(pos)) 
+  //       pos[0] = value;
+  //     this.node.position.x = Number(value);
+  //   }
+  // }
+
+  // get px() {
+  //   if (this.position && this.position.length)
+  //     return this.position[0];
+  //   return null;
+  // }
+
+  /**
+   * @description 设置/获取物体旋转
+   * @param {Array<number>} value - 设置物体相对旋转（角度）
+   */
+  set rotation(value) {
+    if (Array.isArray(value)) {
+      let target = this.node;
+      if (this.isInstanced && this.node.proxyGroup) {
+        // 
+        target = this.node.proxyGroup;
+      }
+      target.rotation.set(...MathTool.anglesToRadians(value));
+      this._rotation = value;
+
+      if (target._hasEvent(_transformEvent)) target.updateMatrix();
+      target.dispatchEvent(_transformEvent);
+    }
+  }
+
+  get rotation() {
+    return this._rotation;
+  }
+
+  /**
+   * @description 设置/获取物体缩放
+   * @param {Array<number>} value - 设置物体缩放
+   */
+  set scale(value) {
+    if (Array.isArray(value)) {
+      let target = this.node;
+      if (this.isInstanced && this.node.proxyGroup) {
+        // 
+        target = this.node.proxyGroup;
+      }
+      target.scale.set(...value);
+      this._scale = value;
+
+      if (target._hasEvent(_transformEvent)) target.updateMatrix();
+      target.dispatchEvent(_transformEvent);
+    }
+  }
+
+  get scale() {
+    return this._scale;
+  }
+
+  /**
+   * 添加对象
+   *
+   * @param object
+   */
+  add(object) {
+    if (!object || !object.isProxy) return;
+    if (object.parent) {  // 存在父级
+      ObjectUtils.utilsArrayRemoveNode(object.parent.children, object);
+    }
+    ObjectUtils.utilsArrayAddNode(this.children, object);
+    object.parent = this;
+
+    // object.dispatchEvent( _addedEvent );
+  }
+
+  /**
+   * 移除对象
+   *
+   * @param object
+   */
+  remove(object) {
+    if (!object || !object.isProxy) return;
+
+    ObjectUtils.utilsArrayRemoveNode(this.children, object);
+    this.removeNode(object.node);
+
+    object.parent = null;
+  }
+
+  removeFromParent() {
+    if (this.parent) {
+      this.parent.remove(this);
+    } else if (this.node) {
+      this.removeNode(this.node);
+    }
+    this.objects.save2Tree(this.id); // 更新对象树
+  }
+
+  removeNode(node) {
+    if (node && node.isObject3D) {
+      node.removeFromParent();
+    }
+  }
+}

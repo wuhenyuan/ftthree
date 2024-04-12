@@ -1,5 +1,5 @@
 import { Box3, Matrix4, Vector3 } from 'three';
-import { EPS } from '../constants';
+import { EPS } from '../../constants';
 
 export default class FTBox3 extends Box3 {
   constructor(min, max) {

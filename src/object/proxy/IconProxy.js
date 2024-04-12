@@ -2,8 +2,6 @@ import BaseProxy from './BaseProxy';
 import { StyleMappingType } from '../../enum';
 import { BaseUtils } from '../../utils';
 
-
-
 export default class IconProxy extends BaseProxy {
   static type = 'Icon';
 
@@ -38,7 +36,7 @@ export default class IconProxy extends BaseProxy {
       this.node = node;
       if (node) {
         super.deserialize(data);
-        if (data.style) {
+        if (this.isReady && data.style) {
           this.heightHalf = this.app.size[1] / 2;
           this.followCamera = data.followCamera;
           this.sizeAttenuation = data.sizeAttenuation;
@@ -47,7 +45,6 @@ export default class IconProxy extends BaseProxy {
       }
     }
   }
-  
 
   /**
    * @description 设置/获取图标朝向相机方式
@@ -97,12 +94,12 @@ export default class IconProxy extends BaseProxy {
     return this._center;
   }
 
-   /**
-    * 设置/获取窗口半高度
-    *
-    * @param {number} value - 窗口半高度
-    */
-   set heightHalf(value) {
+  /**
+   * 设置/获取窗口半高度
+   *
+   * @param {number} value - 窗口半高度
+   */
+  set heightHalf(value) {
     if (this.node) {
       this.node.heightHalf = value;
     }
@@ -112,15 +109,13 @@ export default class IconProxy extends BaseProxy {
     return this.node.heightHalf;
   }
 
-
   /**
    * @description 克隆对象
    * @param source
    * @param {object} params - 参数
-   * @param {boolean} params.useInstanced -是否转实例化
    */
-  copy(source, params) {
-    super.copy(source, params);
+  copy(source) {
+    super.copy(source);
     this.deserialize(source);
 
     return this;

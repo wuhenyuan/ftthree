@@ -7,9 +7,19 @@ import {
   _hoverInEvent,
   _hoverOutEvent,
   _transformEvent,
-  _transformEndEvent
+  _transformEndEvent,
+  _keyDownEvent,
+  _keyUpEvent,
+  _pointerDownEvent,
+  _pointerUpEvent,
+  _pointerMoveEvent,
+  _pointerHoverEvent
 } from '../events';
 
+/**
+ *
+ * @description 事件管理
+ */
 export default class EventManager extends EventEmitter {
   constructor(app) {
     super();
@@ -162,6 +172,70 @@ export default class EventManager extends EventEmitter {
   }
 
   /**
+   * 触发键盘事件
+   *
+   * @param {object} event - 事件对象
+   */
+  emitKeyEvent(event) {
+    this.emitInputEvent(event);
+  }
+
+  /**
+   * 触发指针
+   *
+   * @param {object} event - 事件对象
+   * @param {string} tag - 事件名标签
+   * @param {Array} results - 射线检测结果
+   */
+  emitPointerEvent(event, tag, results) {
+    this.emitInputEvent(event, tag, results);
+  }
+
+  /**
+   * 触发键盘、指针输入事件
+   *
+   * @param {object} event - 事件对象
+   * @param {string} tag - 事件名标签，不传事件event.type作为事件类型判断依据
+   * @param {Array} results - 射线检测结果
+   */
+  emitInputEvent(event, tag, results) {
+    // console.log(event);
+    let emitEvent;
+    const eventType = tag || event.type;
+    switch (eventType) {
+      case 'keydown':
+        emitEvent = _keyDownEvent;
+        break;
+      case 'keyup':
+        emitEvent = _keyUpEvent;
+        break;
+      case 'pointerdown':
+        emitEvent = _pointerDownEvent;
+        break;
+      case 'pointerup':
+        emitEvent = _pointerUpEvent;
+        break;
+      case 'pointermove':
+        emitEvent = _pointerMoveEvent;
+        break;
+      case 'pointerhover':
+        emitEvent = _pointerHoverEvent;
+        break;
+      default:
+        break;
+    }
+    if (!emitEvent) return;
+    let data = { event };
+    if (results && results.length) {
+      data = {
+        ...data,
+        ...results[0]
+      };
+    }
+    this.emit(emitEvent.type, null, data);
+  }
+
+  /**
    * 事件监听
    *
    * @param {(string|symbol)} event -事件名称。
@@ -250,6 +324,7 @@ export default class EventManager extends EventEmitter {
       const [arg0] = args;
       arg0.type = event;
       if (context) arg0.eventTarget = context;
+      if (this.hasEvent(event, context)) console.log(arg0);
     }
     super.emit(this.getEventName(event, context), ...args);
   }

@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer';
 import BaseNode from '../BaseNode';
-import FTBox3 from '../../FTBox3';
+import FTBox3 from '../../box/FTBox3';
 import ComputeZOrder from './ComputeZOrder';
 import { BaseUtils, MathTool } from '../../../utils';
 
@@ -9,7 +9,7 @@ const _v3 = new Vector3();
 const _yAxis = new Vector3();
 
 export default class IconNode extends BaseNode {
-  static type = 'IconNode';
+  static type = 'Icon';
 
   constructor(...args) {
     super(...args);

@@ -1,7 +1,22 @@
 /* ------------------App---------------------*/
 export const _sceneLoadingEvent = { type: 'sceneLoading' }; // 场景加载触发事件
 
-export const _clickSelectedEvent = { type: 'clickSelected' }; // 全局点击选择物体触发事件
+export const _clickSelectedEvent = { type: 'clickSelected' }; // 全局点击选择物体触发事件(左键)
+
+export const _keyDownEvent = { type: 'keyDown' }; // 键盘按下事件
+
+export const _keyUpEvent = { type: 'keyUp' }; // 键盘松开事件
+
+export const _pointerDownEvent = { type: 'pointerDown' }; // 指针进入活跃状态，比如触摸了屏幕或者鼠标按下(左键)
+
+export const _pointerUpEvent = { type: 'pointerUp' }; // 指针取消活动状态，比如手指离开了屏幕或者鼠标松开(左键)
+
+export const _pointerHoverEvent = { type: 'pointerHover' }; // 指针悬停事件，指针不需要进入活跃状态亦可触发
+
+export const _pointerMoveEvent = { type: 'pointerMove' }; // 指针移动事件，指针需进入活跃状态后才会触发
+
+/* ------------------Proxy Object | Object3d---------------------*/
+export const _transformEvent = { type: 'transform' }; // 对象矩阵发生变换触发事件
 
 /* ------------------Proxy Object---------------------*/
 export const _clickEvent = { type: 'click' }; // 鼠标点击物体触发事件
@@ -9,7 +24,5 @@ export const _clickEvent = { type: 'click' }; // 鼠标点击物体触发事件
 export const _hoverInEvent = { type: 'hoverIn' }; // 鼠标悬停到物体上触发事件
 
 export const _hoverOutEvent = { type: 'hoverOut' }; // 鼠标离开物体上触发事件
-
-export const _transformEvent = { type: 'transform' }; // 对象矩阵发生变换触发事件
 
 export const _transformEndEvent = { type: 'transformEnd' }; // 对象矩阵变换结束触发事件

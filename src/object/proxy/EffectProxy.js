@@ -1,5 +1,5 @@
 import BaseProxy from './BaseProxy';
-import { BaseUtils } from '../../utils';
+import { BaseUtils, ObjectUtils } from '../../utils';
 
 /**
  * 样式类型集
@@ -51,7 +51,8 @@ export default class EffectProxy extends BaseProxy {
 
   async deserialize(data) {
     if (data.styleType) {
-      if (data.styleType === 'Mirror' && data.style) {  // 场景恢复时切换了镜面材质， 需先恢复标准材质状态
+      if (data.styleType === 'Mirror' && data.style) {
+        // 场景恢复时切换了镜面材质， 需先恢复标准材质状态
         this._styleType = 'Standard';
         this.resetStyle(data.style);
         this._style = null;
@@ -72,7 +73,7 @@ export default class EffectProxy extends BaseProxy {
    * @param {string} value - 样式类型 默认类型'Standard', 水'Water'，镜面：'Mirror'
    */
   set styleType(value) {
-    if (this.hasStyle && this._styleType !== value && StyleTypes.includes(value)) {
+    if (this.hasStyle && StyleTypes.includes(value)) {
       return this._setStyle(value);
     }
     return this._style;
@@ -88,11 +89,13 @@ export default class EffectProxy extends BaseProxy {
     if (!objects.length) return;
     const [object] = objects;
     objects.forEach(obj => {
-      this.recursionData(obj, el => {
-        el._styleType = type;
-        if (el._style) {
-          el._style.exit();
-          el._style = null;
+      ObjectUtils.utilsTraverseData(obj, el => {
+        if (el._styleType !== type) {
+          el._styleType = type;
+          if (el._style) {
+            el._style.exit();
+            el._style = null;
+          }
         }
       });
     });

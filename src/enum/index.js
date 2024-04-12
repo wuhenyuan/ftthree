@@ -99,7 +99,8 @@ const ProxyMappingType = {
   smoke: 'Smoke',
   skyFlyLine: 'SkyFlyLine',
   riseCloud: 'RiseCloud',
-  weather: 'Weather'
+  weather: 'Weather',
+  layer: 'Layer'
 };
 
 /**
@@ -109,7 +110,7 @@ const ProxyMappingType = {
  * @readonly
  */
 const NodeMappingType = {
-  model: 'ModelNode', // 模型
+  model: 'Model', // 模型
   ambientLight: 'AmbientLight', // 环境光
   spotLight: 'SpotLight',
   hemiLight: 'HemisphereLight',
@@ -122,11 +123,12 @@ const NodeMappingType = {
   effectGround: 'EffectGround',
   ftHeatMap: 'BasicHeatMap',
   cubeHeatMap: 'CubeHeatMap',
-  icon: 'IconNode',
+  icon: 'Icon',
   smoke: 'Smoke',
   skyFlyLine: 'SkyFlyLine',
   riseCloud: 'RiseCloud',
-  weather: 'Weather'
+  weather: 'Weather',
+  layer: 'Layer'
 };
 
 /**
@@ -224,6 +226,16 @@ const PostEffectType = {
   ssr: ['ssrPass', 'ssrDepthPass', 'ssrNormalPass']
 };
 
+const MOUSE = {
+  LEFT: 0,
+  MIDDLE: 1,
+  RIGHT: 2,
+  ROTATE: 0,
+  DOLLY: 1,
+  PAN: 2,
+  NONE: -1,
+}
+
 export {
   ProjectionType,
   ViewMode,
@@ -237,5 +249,6 @@ export {
   Layers,
   OutputColorSpace,
   Luts,
-  PostEffectType
+  PostEffectType,
+  MOUSE
 };

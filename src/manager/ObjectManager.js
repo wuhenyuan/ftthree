@@ -3,7 +3,7 @@ import registerProxy from '../object/proxy';
 import registerNode from '../object/node';
 import registerStyle from '../object/style';
 import { ProxyMappingType, NodeMappingType } from '../enum';
-import { ObjectUtils } from '../utils';
+import { BaseUtils, ObjectUtils } from '../utils';
 
 /**
  * 对象管理
@@ -46,6 +46,19 @@ export default class ObjectManager {
     this.iconLayer = new Group();
     this.iconLayer.name = 'iconLayer';
     this.app.scene.add(this.iconLayer);
+
+    // 辅助工具图层
+    this.helperLayer = new Group();
+    this.helperLayer.name = 'helperLayer';
+    this.app.scene.add(this.helperLayer);
+
+    // 普通图层
+    this.layer = new Group();
+    this.layer.name = 'layer';
+    this.app.scene.add(this.layer);
+
+    this.intsanceLayer = new Group();
+    this.app.scene.add(this.intsanceLayer);
   }
 
   /**
@@ -83,7 +96,6 @@ export default class ObjectManager {
    * @description 根据id获取对象
    * @param {string} name - 对象名称
    * @param id
-   * @param {object} root - 根对象
    * @returns {object}
    */
   getObjectById(id) {
@@ -93,6 +105,24 @@ export default class ObjectManager {
       }
     }
     return null;
+  }
+
+  /**
+   * @description 根据类型获取对象
+   * @param {string|Array<string>} type - 对象类型或者对象类型组
+   * @returns {Array}
+   */
+  getObjectByType(type) {
+    let _type = type;
+    if (!BaseUtils.isArray(type)) _type = [type];
+
+    const types = _type.map(el => ProxyMappingType[el]);
+    const results = [];
+    this.objectTree.forEach(value => {
+      if (types.includes(value.constructor.type)) results.push(value);
+    });
+
+    return results;
   }
 
   // 注册代理
@@ -190,12 +220,14 @@ export default class ObjectManager {
     }
   }
 
-  async createObject(params) {
+  createObject(params) {
     const proxy = this.createProxy(params.type, params);
 
-    await proxy.deserialize(params);
+    if(!proxy) return null;
 
-    if (params.complete) {
+    proxy.deserialize(params);
+
+    if (proxy.isReady) {
       params.complete(proxy);
     }
 
@@ -233,7 +265,7 @@ export default class ObjectManager {
   addObject(object) {
     // this.save2Tree(object.id, object);
     if (!object || !object.node) return;
-    if (object.node.isModelNode) {
+    if (object.isModelProxy) {
       this.modelLayer.add(object.node);
     } else if (object.node.isLightNode) {
       this.lightLayer.add(object.node);
@@ -241,6 +273,10 @@ export default class ObjectManager {
       this.entityLayer.add(object.node);
     } else if (object.isIconProxy) {
       this.iconLayer.add(object.node);
+    } else if (object.isHelper) {
+      this.helperLayer.add(object.node);
+    } else if (object.isLayerProxy) {
+      this.layer.add(object.node);
     }
   }
 

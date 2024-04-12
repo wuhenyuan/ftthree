@@ -1,16 +1,17 @@
+import { Vector3 } from 'three';
 import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 import createTween from '../../animation/TweenTool';
+import Base from '../Base';
 
 /**
  * 代理对象基类
  * */
 let _IDCounter = 0;
-class BaseProxy {
+class BaseProxy extends Base {
   static type = 'Base';
 
-  static ignoreRaycast = false;
-
   constructor(app, params) {
+    super();
     this.app = app;
     this.privateI = new WeakMap(); // 私有化参数
     this.userData = {};
@@ -27,13 +28,19 @@ class BaseProxy {
     this.children = []; // 子节点
 
     this._node = null; // o3d载体
-    this._position = null; // 坐标
-    this._scale = null; // 缩放
-    this._rotation = null; // 旋转
     this._IDCounter = _IDCounter++; // 当前计数
-    this._ignoreRaycast = this.constructor.ignoreRaycast; // 是否被射线过滤
-    this._visible = null; // 默认可见
     this._enabled = true; // 默认启用
+    this._followMouse = false; // 是否跟随鼠标移动
+  }
+
+  /**
+   * 对象是否完全准备好
+   *
+   */
+  get isReady() {
+    if (!this.node) return false;
+    if (!this.node.isReady) return true;
+    return this.node.isReady();
   }
 
   /**
@@ -68,65 +75,35 @@ class BaseProxy {
   }
 
   /**
-   * @description 设置/获取对象可见性
-   * @param {boolean} value - 是否可见
+   * @description 跟随鼠标
+   *
+   * @param {boolean} value - 是否跟随鼠标移动
    */
-  set visible(value) {
-    if (!BaseUtils.isBoolean(value) || this._visible === value) return;
-    this._visible = !!value;
-    if (this.node) {
-      this.node.visible = this._visible;
+  set followMouse(value) {
+    if (!BaseUtils.isBoolean(value) || this._followMouse === value) return;
+    this._followMouse = value;
+    if (this._followMouse) {
+      this.app.helpers.addMouseHelper(this);
+      this.node.ignoreRaycast = true;
+    } else {
+      this.app.helpers.removeMouseHelper(this);
+      this.node.ignoreRaycast = false;
     }
   }
 
-  get visible() {
-    return this._visible;
+  get followMouse() {
+    return this._followMouse;
   }
 
   /**
-   * @description 设置/获取坐标点
-   * @param {Array<number>} value - 设置物体相对位置
+   * @description 对象贴合点，默认底部中心贴图
+   *
+   * @param {boolean} point - 要贴和的点
    */
-  set position(value) {
-    if (Array.isArray(value)) {
-      this.node.position.set(...value);
-      // console.log(this.node.position);
-      this._position = value;
-    }
-  }
-
-  get position() {
-    return this._position;
-  }
-
-  /**
-   * @description 设置/获取物体旋转
-   * @param {Array<number>} value - 设置物体相对旋转（角度）
-   */
-  set rotation(value) {
-    if (Array.isArray(value)) {
-      this.node.rotation.set(...MathTool.anglesToRadians(value));
-      this._rotation = value;
-    }
-  }
-
-  get rotation() {
-    return this._rotation;
-  }
-
-  /**
-   * @description 设置/获取物体缩放
-   * @param {Array<number>} value - 设置物体缩放
-   */
-  set scale(value) {
-    if (Array.isArray(value)) {
-      this.node.scale.set(...value);
-      this._scale = value;
-    }
-  }
-
-  get scale() {
-    return this._scale;
+  fitToPoint(point) {
+    const position = new Vector3().fromArray(point);
+    const newPosition = ObjectUtils.utilsObjectFitToPoint(this.node, position);
+    this.position = newPosition.toArray();
   }
 
   /**
@@ -193,13 +170,10 @@ class BaseProxy {
    */
   async deserialize(data) {
     if (this.node) {
-      this.position = data.position;
-      this.rotation = data.rotation;
-      this.scale = data.scale;
+      super.deserialize(data);
       this.renderOrder = data.renderOrder;
-      this.visible = data.visible;
-      this.castShadow = data.castShadow;
-      this.receiveShadow = data.receiveShadow;
+      this.castShadow = !!data.castShadow;
+      this.receiveShadow = !!data.receiveShadow;
       this.setupUserData({ id: this.id });
       this.resetStyle(data.style);
     }
@@ -209,49 +183,6 @@ class BaseProxy {
    *  序列化方法
    */
   serialize() {} //
-
-  /**
-   * 添加对象
-   *
-   * @param object
-   */
-  add(object) {
-    if (!object || !object.isProxy) return;
-
-    ObjectUtils.utilsArrayAddNode(this.children, object);
-    object.parent = this;
-
-    // object.dispatchEvent( _addedEvent );
-  }
-
-  /**
-   * 移除对象
-   *
-   * @param object
-   */
-  remove(object) {
-    if (!object || !object.isProxy) return;
-
-    ObjectUtils.utilsArrayRemoveNode(this.children, object);
-    this.removeNode(object.node);
-
-    object.parent = null;
-  }
-
-  removeFromParent() {
-    if (this.parent) {
-      this.parent.remove(this);
-    } else if (this.node) {
-      this.removeNode(this.node);
-    }
-    this.objects.save2Tree(this.id); // 更新对象树
-  }
-
-  removeNode(node) {
-    if (node && node.isObject3D) {
-      node.removeFromParent();
-    }
-  }
 
   getUserData() {
     const uprivate = this.privateI;
@@ -512,26 +443,6 @@ class BaseProxy {
   }
 
   /**
-   * 递归数据
-   *
-   * @param root
-   * @param execute
-   */
-  recursionData(root, execute) {
-    let stack = [root];
-    let obj;
-
-    while (stack.length) {
-      obj = stack.pop();
-      if (execute) execute(obj);
-
-      if (obj.children) {
-        stack = stack.concat(obj.children);
-      }
-    }
-  }
-
-  /**
    * 遍历对象
    *
    * @param {Function} callback-回调函数
@@ -551,8 +462,8 @@ class BaseProxy {
     return new this.constructor(this.app, {}).copy(this);
   }
 
-  copy(source) {
-    this.name = source.name;
+  copy() {
+    // this.name = source.name;
   }
 
   get events() {

@@ -20,11 +20,16 @@ import {
   Object3D,
   Sprite,
   LinearSRGBColorSpace,
-  Clock
+  Clock,
+  Cache
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
-import { CameraController, TransformController, NodeTransformAnimationControls } from '../controlls';
+import {
+  CameraController,
+  TransformController,
+  NodeTransformAnimationControls
+} from '../controlls';
 import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
 import logoPng from '../assets/logo/frontop-02.png';
@@ -40,7 +45,8 @@ import {
   InputManager,
   RaycasterManager,
   PropertiesManager,
-  EffectManager
+  EffectManager,
+  HelperManager
 } from '../manager';
 import { ToneMappingType, OutputColorSpace } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
@@ -56,7 +62,7 @@ class App {
    */
 
   constructor(dom, params) {
-        // this.private = new WeakMap(); // 私有化获取
+    // this.private = new WeakMap(); // 私有化获取
     this.sceneOpts = params;
     const { environment } = this.sceneOpts;
     /**
@@ -104,6 +110,7 @@ class App {
     };
     this.EffectManager = new EffectManager(this.sceneObjs);
     this.initEffect(environment.postprocessing);
+    this.propertiesManager = new PropertiesManager(this);
 
     this.initLights(environment.lights);
     this.initLoader();
@@ -111,7 +118,8 @@ class App {
     this.initObject(params);
     this.inputManager = new InputManager(this);
     this.raycasterManager = new RaycasterManager(this);
-    this.propertiesManager = new PropertiesManager(this);
+
+    this.helperManager = new HelperManager(this);
 
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
@@ -359,7 +367,7 @@ class App {
   }
 
   initObject(params) {
-    const { models = [], icons = [] } = params;
+    const { models = [], icons = [], layers = [] } = params;
     const loading = res => {
       if (params.loading) params.loading(res);
     };
@@ -367,15 +375,15 @@ class App {
     this.on(_sceneLoadingEvent.type, loading, 'sceneLoading');
     if (!models || !models.length) {
       this.events.emitSceneLoadingEvent(1, true);
-      return;
+      // return;
     }
 
-    const objects = models.concat(icons);
+    const objects = models.concat(icons).concat(layers);
 
-    this.count = models.length;
+    this.count = objects.length;
     this.currentCount = 0;
-    const complete = obj => {
-      console.log(obj.node.isReady());
+    const complete = () => {
+      // console.log(obj.node.isReady);
       this.currentCount++;
       if (this.currentCount === this.count) {
         this.events.emitSceneLoadingEvent(1, true);
@@ -394,6 +402,10 @@ class App {
 
   get properties() {
     return this.propertiesManager;
+  }
+
+  get helpers() {
+    return this.helperManager;
   }
 
   initBackground(value) {
@@ -516,16 +528,17 @@ class App {
 
   // 场景销毁
   destroy() {
-    console.log('destroy');
     try {
-      if (this.scene.children.length > 0) {
-        for (let i = 0; i < this.scene.children.length; i++) {
-          const mesh = this.scene.children[i];
-          this.disposeMesh(mesh);
-          mesh.clear();
-          this.scene.remove(mesh);
-        }
-      }
+      // if (this.scene.children.length > 0) {
+      //   for (let i = 0; i < this.scene.children.length; i++) {
+      //     const mesh = this.scene.children[i];
+      //     this.disposeMesh(mesh);
+      //     mesh.clear();
+      //     this.scene.remove(mesh);
+      //   }
+      // }
+      ObjectUtils.utilsDisposeMesh(this.scene);
+      this.camera.dispose();
       this.disposeEvents();
       this.disposeMgr();
       this._extendPmrem.dispose();
@@ -547,8 +560,9 @@ class App {
       cancelAnimationFrame(this.animationId);
       Cache.clear();
       this._destroy = true;
+      console.log('destroy');
     } catch (e) {
-      // console.log(e);
+      console.log(e);
     }
   }
 
@@ -658,7 +672,6 @@ class App {
     return this.objectManger.create(params);
   }
 
-
   /**
    * @description 创建物体
    * @param {object} params - 参数列表
@@ -669,10 +682,13 @@ class App {
    * @returns {ftthree.BaseObject}
    */
   createFromNode(params, object3d) {
-    return  this.objects.createObjectFromNode({
-      ...params,
-      type: 'common'
-    }, object3d);
+    return this.objects.createObjectFromNode(
+      {
+        ...params,
+        type: 'common'
+      },
+      object3d
+    );
   }
 
   /**

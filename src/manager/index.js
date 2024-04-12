@@ -8,6 +8,7 @@ import InputManager from './InputManager';
 import RaycasterManager from './RaycasterManager';
 import PropertiesManager from './PropertiesManager';
 import EffectManager from './EffectManager';
+import HelperManager from './HelperManager';
 
 export {
   AnimationManager,
@@ -19,5 +20,6 @@ export {
   InputManager,
   RaycasterManager,
   PropertiesManager,
-  EffectManager
+  EffectManager,
+  HelperManager
 };

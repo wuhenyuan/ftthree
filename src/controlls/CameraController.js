@@ -1,9 +1,10 @@
-import { Vector3, MathUtils, MOUSE } from 'three';
+import { Vector3, MathUtils } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import BaseController from './BaseController';
 import { MathTool, BaseUtils } from '../utils';
-import FTBox3 from '../object/FTBox3';
+import FTBox3 from '../object/box/FTBox3';
 import createTween from '../animation/TweenTool';
+import { MOUSE } from '../enum';
 
 /**
  * @description 基础相机控制器
@@ -739,6 +740,24 @@ class CameraController extends BaseController {
   }
 
   /**
+   * @param root0
+   * @param {object}
+   * @param {string} left: - 左键操作的内容 rotate dolly: 滚动， pan: 平移, 默认左键平移
+   * @param {string} middle: - 中键操作的内容 rotate dolly: 滚动， pan: 平移，默认中键滚动缩放
+   * @param {string} right: - 右键操作的内容 rotate dolly: 滚动， pan: 平移，默认右键旋转
+   * @param root0.left
+   * @param root0.middle
+   * @param root0.right
+   */
+  setMouseButtons({ left = 'pan', middle = 'dolly', right = 'rotate' } = {}) {
+    this.orbit.mouseButtons = {
+      LEFT: MOUSE[left.toLocaleUpperCase()],
+      MIDDLE: MOUSE[middle.toLocaleUpperCase()],
+      RIGHT: MOUSE[right.toLocaleUpperCase()]
+    };
+  }
+
+  /**
    * @description 获取漫游相机当前进程
    */
   get roamingCameraStep() {
@@ -755,6 +774,10 @@ class CameraController extends BaseController {
 
   get screenSpacePanning() {
     return this.orbit.screenSpacePanning;
+  }
+
+  dispose() {
+    this.orbit.dispose();
   }
 }
 export default CameraController;

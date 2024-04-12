@@ -7,7 +7,7 @@ import {
   UniformsLib,
   UniformsUtils
 } from 'three';
-import FTBox3 from '../../FTBox3';
+import FTBox3 from '../../box/FTBox3';
 import BaseNode from '../BaseNode';
 
 const vertexShaderObj = {

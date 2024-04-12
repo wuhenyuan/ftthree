@@ -6,10 +6,15 @@ import cloneObject3D from '../../utils/cloneObject3D';
 export default class ModelProxy extends EffectProxy {
   static type = 'Model';
 
+  static _cacheNode = new Map();
+
   constructor(app, params) {
     super(app, params);
     this.isModelProxy = true;
     this._url = null; // 资源路径
+    this._isLoop = null; // 动画循环状态】
+    this._animation = null;
+
     this._removed = false;
     this._useStyle = true; // 使用样式标识, 只有设置true, getStyle才有效
     this._styleType = StyleMappingType[this.constructor.type]; // 当前样式类型， 需设置useStyle为true
@@ -64,7 +69,8 @@ export default class ModelProxy extends EffectProxy {
   /**
    * 加载资源
    *
-   * @param url
+   * @param {string} url - 资源路径
+   * @param {boolean} useInstance - 是否创建实例化版本
    */
   async load(url) {
     this._url = url;
@@ -77,15 +83,21 @@ export default class ModelProxy extends EffectProxy {
       return;
     }
 
-    scene.animations = [];
-    const clonedScene = cloneObject3D(scene);
-    clonedScene.animations = animations;
-
     if (this.node.model) {
       ObjectUtils.utilsDisposeMesh(this.node.model);
     }
 
-    this.node.model = clonedScene;
+    if (this.useStyle) {
+      // 不可修改材质
+      scene.animations = [];
+      const clonedScene = cloneObject3D(scene);
+      clonedScene.animations = animations;
+
+      this.node.model = clonedScene;
+    } else {
+      // 不可修改材质
+      this.node.model = scene.clone();
+    }
   }
 
   loadModel() {}
@@ -103,40 +115,52 @@ export default class ModelProxy extends EffectProxy {
    * 反序列化方法
    *
    * @param data
+   * @param {boolean} data.useInstance - 是否使用实例化版
    */
   async deserialize(data) {
     if (data.url && (data.url !== this.url || !this.node)) {
       const node = this.objects.createNode(data.type);
       this.node = node;
+      if (data.useStyle !== undefined) this._useStyle = data.useStyle; // 对象是否允许修改材质样式
       if (node) {
         await this.load(data.url);
-        if (node.isReady()) {
-          let target;
-          this.recursionData(data, async e => {
-            if (e === data) {
-              // parent
-              target = node;
-              super.deserialize(e);
-              this.animation = data.animation;
-              this.isLoop = data.isLoop;
-            } else {
-              // child
-              target = this.objects.getObject3dByName(e.name, node); // 子节点初始化时通过名称查询
-              if (!target._hasProxy()) {
-                let params;
-                if (!e.type || !ProxyMappingType[e.type]) {
-                  params = {
-                    ...e,
-                    type: 'common'
-                  };
-                } else {
-                  params = e;
+
+        if (this.isReady) {
+          if (data.useInstance) {
+            // 实例化不兼容子节点修改
+            data.children = [];
+            this.createInstance(this);
+            await super.deserialize(data);
+          } else {
+            let target;
+            ObjectUtils.utilsTraverseData(data, async el => {
+              if (el === data) {
+                // parent
+                target = node;
+                await super.deserialize(el);
+                this.animation = data.animation;
+                this.isLoop = data.isLoop;
+              } else {
+                // child
+                target = this.objects.getObject3dByName(el.name, node); // 子节点初始化时通过名称查询
+                if (!target._hasProxy()) {
+                  let params;
+                  if (!el.type || !ProxyMappingType[el.type]) {
+                    params = {
+                      ...el,
+                      type: 'common'
+                    };
+                  } else {
+                    params = el;
+                  }
+                  this.objects.createObjectFromNode(params, target);
+                  // childProxy._styleType = StyleMappingType[this.constructor.type]; // 同步材质类型
                 }
-                this.objects.createObjectFromNode(params, target);
-                // childProxy._styleType = StyleMappingType[this.constructor.type]; // 同步材质类型
               }
-            }
-          });
+            });
+          }
+
+          if (data.complete) data.complete(this);
         }
       }
     }
@@ -144,24 +168,59 @@ export default class ModelProxy extends EffectProxy {
 
   removeFromParent() {
     super.removeFromParent(this);
-    this.recursionData(this, object => {
+    ObjectUtils.utilsTraverseData(this, object => {
       if (object !== this) object.removeFromParent(); // remove child
     });
   }
 
   /**
    * @description 克隆对象
-   * @param source
-   * @param {object} params - 参数
-   * @param {boolean} params.useInstanced -是否转实例化
+   * @param {object} source - 源对象
    */
-  copy(source, params) {
-    super.copy(source, params);
+  copy(source) {
+    super.copy(source);
     this.deserialize(source);
 
-    // this.objects.addObject(this);
-    // console.log(99966);
+    if (source.node.parent) this.objects.addObject(this); // 同步加入场景中
+
     return this;
+  }
+
+  /**
+   * @description 创建实例对象
+   * @param {object} object - 代理对象，如果不传会新建一个
+   * @returns instance
+   */
+  createInstance(object) {
+    const source = this;
+    const obj = object || new this.constructor(source.app, {});
+
+    if (!object) {
+      const node = source.objects.createNode(source.type);
+      obj.node = node;
+      obj._url = source.url;
+    }
+    let nodeInstance = this.node;
+    if (ModelProxy._cacheNode.has(obj._url)) {
+      nodeInstance = ModelProxy._cacheNode.get(obj._url);
+    } else {
+      ModelProxy._cacheNode.set(obj._url, this.node);
+    }
+
+    if (source.node.parent && !source.parent) source.objects.addObject(obj); // add scene
+    obj.isInstanced = true;
+
+    obj.node.addInstance(
+      nodeInstance,
+      {
+        position: source.node.position,
+        scale: source.node.scale,
+        rotation: source.node.rotation
+      },
+      this.app.objects.intsanceLayer
+    );
+
+    return obj;
   }
 
   applyUpate() {

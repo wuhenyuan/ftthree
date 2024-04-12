@@ -1,9 +1,11 @@
-import { AnimationMixer, LoopRepeat, LoopOnce } from 'three';
+import { AnimationMixer, LoopRepeat, LoopOnce, Group, InstancedMesh, Matrix4, InstancedBufferAttribute } from 'three';
 import BaseNode from './BaseNode';
 import { AnimationType } from '../../enum';
+import { ObjectUtils } from '../../utils';
+import { _transformEvent } from '../../events';
 
 export default class ModelNode extends BaseNode {
-  static type = 'ModelNode';
+  static type = 'Model';
 
   static isReady = false; // 加载完成后设置true
 
@@ -66,6 +68,125 @@ export default class ModelNode extends BaseNode {
     });
 
     this.animationType = type;
+  }
+
+  getInstance() {
+    const {model} = this;
+    if (this.instance) return this.instance;
+    const instancedGroup = new Group()
+    instancedGroup.isInstancedGroup = true;
+
+    const isJointAnimation = this.animationType === AnimationType.Joint;
+
+    const wMatrix = this.matrix.clone();
+    new Matrix4().decompose(this.position, this.quaternion, this.scale);
+    this.updateMatrixWorld(true);
+    let g;
+    model.traverse(el => {
+      if (el.isMesh) {
+
+        if (el.isMesh) {
+          if (isJointAnimation) {
+            if (!el.originGeometry) el.originGeometry = el.geometry.clone();
+            g = el.originGeometry;
+          } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+          const instancedMesh = new InstancedMesh(g, el.material, 0);
+          if (isJointAnimation) instancedMesh.from = el;
+          instancedMesh.castShadow = true;
+          instancedMesh.receiveShadow = true;
+          instancedGroup.add(instancedMesh);
+          instancedGroup.add(instancedMesh);
+        }
+      }
+    })
+
+    wMatrix.decompose(this.position, this.quaternion, this.scale);
+
+    this.instance = instancedGroup;
+    instancedGroup.instancCount = 0;
+    instancedGroup.instanceMatrix = [];
+
+    return this.instance;
+  }
+
+  /**
+   * 添加实例
+   *
+   * @param sourceNode
+   * @param data
+   * @param instanceParent
+   */
+  addInstance(sourceNode, data, instanceParent) {
+    if (!sourceNode || !data) return;
+    const instance = sourceNode.getInstance();
+    this.instance = instance;
+    instance.instancCount++;
+    const matrix = ObjectUtils.utilsGetMatrix4ByTransform(data.position, data.rotation, data.scale);
+    ObjectUtils.utilsArrayAddNode(instance.instanceMatrix, matrix);
+    this.proxyGroup = this.createProxyGroup(matrix);
+
+    if (this.model) this.model.removeFromParent();  // 删除非实例化内容
+    this.model = this.proxyGroup;
+
+    this.updateInstance();
+
+    if (instanceParent) instanceParent.add(instance); 
+    
+  }
+
+  /**
+   *  更新实例内容
+   */
+  updateInstance() {
+    const { instance } = this;
+    const validMatrix = instance.instanceMatrix.filter((el) => {
+      return el._visible;
+    });
+    const validLength = validMatrix.length;
+
+    instance.traverse(el => {
+      if (!el.isInstancedMesh) return;
+      el.instanceMatrix = new InstancedBufferAttribute(new Float32Array(validLength * 16), 16);
+      el.count = validLength;
+      for (let i = 0; i < validLength; i++) {
+        el.setMatrixAt(i, validMatrix[i]);
+      }
+    });
+  }
+
+  /**
+   * 创建代理组
+   *
+   * @param matrix
+   */
+  createProxyGroup(matrix) {
+    if (!matrix) return null;
+    const proxyGroup = new Group();
+    proxyGroup.isProxyGroup = true;
+    proxyGroup.matrix = matrix;
+    proxyGroup.matrix._visible = true;
+    matrix.decompose(proxyGroup.position, proxyGroup.quaternion, proxyGroup.scale);
+    // this.bindEvent(proxyGroup);
+
+    // event
+    proxyGroup.addEventListener(_transformEvent.type, () => {
+      this.updateInstance();
+    });
+    const scope = this;
+    Object.defineProperty(proxyGroup, 'visible', {
+      set(value) {
+        this._visible = value;
+        this.matrix._visible = value;
+        scope.updateInstance();
+      },
+      get() {
+        return this._visible;
+      }
+    });
+
+    proxyGroup.visible = true;
+
+    return proxyGroup;
   }
 
   set model(value) {

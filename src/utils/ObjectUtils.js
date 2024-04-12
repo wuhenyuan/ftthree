@@ -7,9 +7,11 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { DataUtils, Matrix3, Matrix4, Vector3 } from 'three';
-import FTBox3 from '../object/FTBox3';
+import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion } from 'three';
+import FTBox3 from '../object/box/FTBox3';
 import { EPS } from '../constants';
+
+const _v3 = new Vector3();
 
 /**
  * @description object工具
@@ -183,7 +185,7 @@ class ObjectUtils {
     obj._isDisposed = true;
     if (obj.geometry && !obj.isSprite) {
       // Sprite共用几何体，在非刷新浏览器情况下需保留Sprite Geometry
-      const { geometry } = obj.geometry;
+      const { geometry } = obj;
       geometry._isDisposed = true;
       geometry.dispose();
 
@@ -196,7 +198,6 @@ class ObjectUtils {
       });
 
       if (!obj.isPolygonMesh) {
-        obj.geometry.attributes = null;
         obj.geometry = null;
       }
     }
@@ -207,6 +208,7 @@ class ObjectUtils {
 
           this.utilsDisposeTexture(obj.material);
           obj.material.userData = {};
+          obj.material._isDisposed = true;
           obj.material.dispose();
           obj.material = null;
         } else {
@@ -215,6 +217,7 @@ class ObjectUtils {
 
             this.utilsDisposeTexture(obj.material[j]);
             obj.material[j].userData = {};
+            obj.material[j]._isDisposed = true;
             obj.material[j].dispose();
             obj.material[j] = null;
           }
@@ -238,8 +241,10 @@ class ObjectUtils {
   static utilsDisposeTexture(material) {
     Object.keys(material).forEach(el => {
       if (material[el] && material[el].isTexture) {
-        if (material[el].source.data && material[el].source.data.close) {
-          material[el].source.data.close();
+        if (material[el].source.data) {
+          if (material[el].source.data.close)
+            material[el].source.data.close();
+          material[el].source.data = null;
         }
         material[el].dispose();
         material[el]._isDisposed = true;
@@ -357,7 +362,7 @@ class ObjectUtils {
           obj.visible &&
           !obj.isWater &&
           !obj.isInstancedMesh &&
-          !obj.isFTBoxHelper
+          !obj.isBoxHelper
         ) {
           if (!obj.boxLocal || obj.boxLocal.isEmpty()) this.utilsSetBoxLocal(obj);
           const { matrixWorld } = obj;
@@ -566,6 +571,92 @@ class ObjectUtils {
 
     return _a.distanceToSquared(_b);
   }
+
+  /**
+   * 判断json数据
+   *
+   * @param {object} data -需遍历的数据
+   * @param {Function} callback - 回调参数
+   */
+  static utilsTraverseData(data, callback) {
+    let stack = [data];
+    let obj;
+
+    while (stack.length) {
+      obj = stack.pop();
+      if (callback) callback(obj);
+
+      if (obj.children) {
+        stack = stack.concat(obj.children);
+      }
+    }
+  }
+
+  /**
+   * 对象key value对调
+   *
+   * @param {object} obj
+   */
+  static utilsKeyValueSwap(obj) {
+    return Object.keys(obj).reduce((object, key) => {
+      object[obj[key]] = key;
+      return object;
+    }, {});
+  }
+
+  /**
+   * 获取物体坐标系下的包围盒，精简版
+   *
+   * @param object - 要计算包围盒的物体
+   * @param excludeTest - 计算包围盒时要排除的物体，若没有可以不传
+   * @param includeTest - 计算包围盒时要指定的物体，若没有可以不传
+   * @param box3 - 要赋值的box3，可以不传
+   */
+  static utilsGetBoxLocal(object, excludeTest, includeTest, box3) {
+    return this.utilsGetBoxLocalEX(object, false, false, excludeTest, includeTest, box3);
+  }
+
+  /**
+   * 对象的某个点贴合到目标点，默认是底部中心贴合
+   *
+   * @param {Object3D} object-o3d
+   * @param {Vector} target-需贴合的点 - world
+   * @param {Vector} point-使用对象物体坐标系下哪个位置去贴合，local - 不传即是底部中心
+   * @param object
+   * @param point
+   * @param orientation
+   */
+  static utilsObjectFitToPoint(object, point, orientation = 'bottomCenter') {
+    let vLocal;
+    if (orientation === 'bottomCenter') {
+      const boxLocal = this.utilsGetBoxLocal(object);
+      vLocal = boxLocal.getCenter(_v3);
+      vLocal.y = boxLocal.min.y;
+    }
+
+    const delta = object.localToWorld(new Vector3().sub(vLocal)).sub(object.position);
+
+    return point.clone().add(delta);
+  }
+
+  /**
+   * 根据position rotation scale 生成矩阵
+   *
+   * @param position
+   * @param rotation
+   * @param scale
+   * @param matrix4
+   */
+  static utilsGetMatrix4ByTransform(position, rotation, scale, matrix4) {
+    const _matrix4 = matrix4 || new Matrix4();
+    const _quaternion = new Quaternion();
+    _quaternion.setFromEuler(rotation);
+    _matrix4.compose(position, _quaternion, scale);
+  
+    return _matrix4;
+  }
 }
+
+// window.ObjectUtils = ObjectUtils;
 
 export default ObjectUtils;
