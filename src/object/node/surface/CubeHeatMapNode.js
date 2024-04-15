@@ -1,6 +1,6 @@
 import { Vector3, Mesh, PlaneGeometry, Texture, ShaderMaterial, Color } from 'three';
 import Heatmap from 'heatmap.js';
-import FTBox3 from '../../box/FTBox3';
+import Box3Mixin from '../../box/Box3Mixin';
 import BaseNode from '../BaseNode';
 
 // 参数配置
@@ -81,7 +81,7 @@ const ColorMapKeywords = {
   ]
 };
 
-const _tempBox3 = new FTBox3();
+const _tempBox3 = new Box3Mixin();
 const _tempSize = new Vector3();
 const _tempCenter = new Vector3();
 const _tempV3 = new Vector3();

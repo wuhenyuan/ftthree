@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer';
 import BaseNode from '../BaseNode';
-import FTBox3 from '../../box/FTBox3';
+import Box3Mixin from '../../box/Box3Mixin';
 import ComputeZOrder from './ComputeZOrder';
 import { BaseUtils, MathTool } from '../../../utils';
 
@@ -27,7 +27,7 @@ export default class IconNode extends BaseNode {
 
     this.referenceLength = 0.0; // 参照长度
 
-    this.boxLocal = new FTBox3();
+    this.boxLocal = new Box3Mixin();
     const boxSize = 0.00001;
     this.boxLocal.min.set(-boxSize * 1, -boxSize * 2, -boxSize * 3);
     this.boxLocal.max.set(boxSize * 3, boxSize * 2, boxSize * 1);

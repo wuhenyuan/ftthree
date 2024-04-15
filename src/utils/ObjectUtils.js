@@ -8,7 +8,7 @@
  */
 
 import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion } from 'three';
-import FTBox3 from '../object/box/FTBox3';
+import Box3Mixin from '../object/box/Box3Mixin';
 import { EPS } from '../constants';
 
 const _v3 = new Vector3();
@@ -347,13 +347,13 @@ class ObjectUtils {
    * @param box3 - 要赋值的box3，可以不传
    */
   static utilsGetBoxLocalEX(object, withScale, withRotation, excludeTest, includeTest, box3) {
-    const _box3 = box3 || new FTBox3();
+    const _box3 = box3 || new Box3Mixin();
 
     return _box3.setFromObjectLocal(object, withScale, withRotation, excludeTest, includeTest);
   }
 
   static utilsGetBox(object, excludeTest = this.utilsIncludeTest, box3, isDownwardCompatibility) {
-    const _box3 = box3 || new FTBox3();
+    const _box3 = box3 || new Box3Mixin();
     if (isDownwardCompatibility) {
       object.traverse(obj => {
         if (excludeTest(obj)) return;

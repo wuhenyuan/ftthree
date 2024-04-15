@@ -7,7 +7,7 @@ import {
   UniformsLib,
   UniformsUtils
 } from 'three';
-import FTBox3 from '../../box/FTBox3';
+import Box3Mixin from '../../box/Box3Mixin';
 import BaseNode from '../BaseNode';
 
 const vertexShaderObj = {
@@ -26,7 +26,7 @@ const fragmentShaderObj = {
     '\n\t\t#include <logdepthbuf_pars_fragment>\t\n\t\tvoid main() {\t\n\t\t\tgl_FragColor= vec4(1.,1.,1.,0.); \n\t\t\t#include <logdepthbuf_fragment>\t                   \n\t\t}\n\t    '
 };
 
-const _tempBox3 = new FTBox3();
+const _tempBox3 = new Box3Mixin();
 const _tempSize = new Vector3();
 
 export default class EffectGroundNode extends BaseNode {

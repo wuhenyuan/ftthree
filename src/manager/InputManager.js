@@ -29,6 +29,7 @@ export default class InputManager {
 
     this.controlActivated = false; // 控制器是否处于活跃状态，避免指针事件冲突
     this.dragging = false; //
+    this.keydowning = false;
 
     this.boundResizeHandler = this.onResize.bind(this);
     this.boundPointerDownHandler = this.onPointerDown.bind(this);
@@ -215,10 +216,14 @@ export default class InputManager {
    * @description 键盘事件
    */
   onKeyDown(event) {
+    if (this.keydowning) return;
+    console.log('keydown');
+    this.keydowning = true;
     this.app.events.emitKeyEvent(event);
   }
 
   onKeyUp(event) {
+    this.keydowning = false;
     this.app.events.emitKeyEvent(event);
   }
 

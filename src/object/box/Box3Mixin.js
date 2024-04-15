@@ -1,10 +1,11 @@
 import { Box3, Matrix4, Vector3 } from 'three';
 import { EPS } from '../../constants';
 
-export default class FTBox3 extends Box3 {
+
+export default class Box3Mixin extends Box3 {
   constructor(min, max) {
     super(min, max);
-    this.isFTBox3 = true;
+    this.isBox3Mixin = true;
   }
 
   /**
@@ -136,3 +137,5 @@ export default class FTBox3 extends Box3 {
     return this.isEmpty() ? target.set(0, 0, 0) : target.subVectors(this.max, this.min);
   }
 }
+
+Window.Box3Mixin = Box3Mixin;

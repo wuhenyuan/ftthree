@@ -2,7 +2,7 @@ import { Vector3, MathUtils } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import BaseController from './BaseController';
 import { MathTool, BaseUtils } from '../utils';
-import FTBox3 from '../object/box/FTBox3';
+import Box3Mixin from '../object/box/Box3Mixin';
 import createTween from '../animation/TweenTool';
 import { MOUSE } from '../enum';
 
@@ -30,7 +30,7 @@ class CameraController extends BaseController {
     this.enableThetaAngle = false;
     this.thetaAngleLimitRange = [-Infinity, Infinity];
 
-    this.box3 = new FTBox3();
+    this.box3 = new Box3Mixin();
 
     this.rangeCenter = 0;
     this.rangeMin = -100;

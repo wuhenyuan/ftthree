@@ -231,7 +231,7 @@ export default class ObjectManager {
       params.complete(proxy);
     }
 
-    this.addObject(proxy);
+    this.addObject(proxy);  // 加入场景辨识，默认都添加
 
     return proxy;
   }

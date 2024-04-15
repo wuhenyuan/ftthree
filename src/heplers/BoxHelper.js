@@ -1,10 +1,10 @@
-import { BoxHelper } from "three";
+import { BoxHelper as BoxHelper2 } from "three";
 import BaseHelper from "./BaseHelper";
 
-export default class FTBoxHelper extends BaseHelper {
+export default class BoxHelper extends BaseHelper {
   constructor() {
     super();
-    this.node = new BoxHelper();
+    this.node = new BoxHelper2();
     this.node.isBoxHelper = true;
   }
 

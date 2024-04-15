@@ -1,5 +1,6 @@
 import HalfSphereHelper from "../heplers/HalfSphereHelper";
 import CrossCurveHelper from "../heplers/CrossCurveHelper";
+import AxesHelper from "../heplers/AxesHelper";
 import { ObjectUtils } from "../utils";
 
 /**
@@ -20,10 +21,16 @@ export default class HelperManager {
       value: new CrossCurveHelper()
     });
 
+    // 跟随鼠标的十字线辅助
+    Object.defineProperty(this, 'axes', {
+      value: new AxesHelper()
+    });
+
     this.app.objects.addObject(this.halfSphere);
     this.app.objects.addObject(this.crossCurve);
+    this.app.objects.addObject(this.axes);
 
-    this.helpers = [this.halfSphere, this.crossCurve];
+    this.helpers = [this.halfSphere, this.crossCurve, this.axes];
     
     this.mouseHelpers = [];
     this.addMouseHelper(this.halfSphere);
