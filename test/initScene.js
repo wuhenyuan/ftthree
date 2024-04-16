@@ -125,7 +125,9 @@ const config = {
           // focusDistance:0  // 孔径
         },
         ssr: {
-          enable: true
+          enable: true,
+          opacity:0.3,
+          thickness:0.1
         },
         ssao: {
           enable: false,

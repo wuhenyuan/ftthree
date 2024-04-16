@@ -106,7 +106,8 @@ class App {
       renderer: this.renderer,
       domElement: this.domElement,
       camera: this.camera.object,
-      scene: this.scene
+      scene: this.scene,
+      objectManager: this.objectManger
     };
     this.EffectManager = new EffectManager(this.sceneObjs);
     this.initEffect(environment.postprocessing);

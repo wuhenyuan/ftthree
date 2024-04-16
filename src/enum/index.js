@@ -223,7 +223,7 @@ const PostEffectType = {
   blur: ['savePass', 'blurPass', 'blurTexturePass'],
   dof: ['dofPass'],
   colorCorrect: ['colorCorrectPass'],
-  ssr: ['ssrPass', 'ssrDepthPass', 'ssrNormalPass']
+  ssr: ['depthSSRPass', 'normalSsrPass','ssrPass']
 };
 
 const MOUSE = {

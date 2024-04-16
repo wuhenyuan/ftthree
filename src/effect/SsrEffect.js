@@ -1,19 +1,24 @@
-import { Effect, BlendFunction, Resizer,EffectAttribute } from 'postprocessing';
-import { Color, NearestFilter, Uniform, WebGLRenderTarget, RGBAFormat } from 'three';
+/* eslint-disable no-undef */
+/* eslint-disable guard-for-in */
+
+/* eslint-disable no-param-reassign */
+import { Effect, BlendFunction, Resizer, EffectAttribute } from 'postprocessing';
+import { Color, NearestFilter, Uniform, WebGLRenderTarget, RGBAFormat, InstancedMesh, MeshBasicMaterial } from 'three';
 
 export default class SSREffect extends Effect {
   /**
    * @description 屏幕空间反射
    * @param {PerspectiveCamera} camera - 相机
-   * @param opts.blendFunction
+   * @param opts.blendFunction - 混合模式
    * @param opts.normalBuffer
    * @param opts.depthBuffer
-   * @param opts.selects
+   * @param opts.selects - 反射数组
    * @param opts.width
    * @param opts.height
-   * @param opts.scene
-   * @param opts.opacity
-   * @param opts.groundReflector
+   * @param opts.scene - 需要反射的模型图层
+   * @param opts.opacity -  -透明度
+   * @param opts.groundReflector -  - 反射地面
+   * @param opts.enable
    * @param {object} opts
    */
   constructor(
@@ -27,7 +32,8 @@ export default class SSREffect extends Effect {
       height = Resizer.AUTO_SIZE,
       scene = null,
       opacity = 0.5,
-      groundReflector = null
+      groundReflector = null,
+      enable = true
     }
   ) {
     super(
@@ -56,10 +62,12 @@ export default class SSREffect extends Effect {
       }
     );
 
+
     this.groundReflector = groundReflector;
     this.scene3D = scene;
     this._selects = selects;
     this.selective = Array.isArray(this._selects);
+    this.enabled = enable;
     Object.defineProperty(this, 'selects', {
       get() {
         return this._selects;
@@ -80,16 +88,16 @@ export default class SSREffect extends Effect {
     });
     this.camera = camera;
     this.originalClearColor = new Color();
-    this.metalnessOnMaterial = new Color({
+    this.metalnessOnMaterial = new MeshBasicMaterial({
       color: 'white'
     });
-    this.metalnessOnInstancedMaterial = new Color({
+    this.metalnessOnInstancedMaterial = new MeshBasicMaterial({
       color: 'white'
     });
-    this.metalnessOffMaterial = new Color({
+    this.metalnessOffMaterial = new MeshBasicMaterial({
       color: 'black'
     });
-    this.metalnessOffInstancedMaterial = new Color({
+    this.metalnessOffInstancedMaterial = new MeshBasicMaterial({
       color: 'black'
     });
     this.metalnessRenderTarget = new WebGLRenderTarget(width, height, {
@@ -100,19 +108,29 @@ export default class SSREffect extends Effect {
     this.uniforms.get('tMetalness').value = this.metalnessRenderTarget.texture;
   }
 
+  dispose() {
+    this.metalnessOffInstancedMaterial.dispose();
+    this.metalnessOnMaterial.dispose();
+    this.metalnessOffMaterial.dispose();
+    this.metalnessRenderTarget.dispose();
+  }
+
+  // initialize(e, t, i) {}
+
   update(e, t) {
     this.uniforms.get('tDiffuse').value = t.texture;
     if (this.selective)
-      this.renderMetalness(e, this.metalnessOnMaterial, this.metalnessRenderTarget, 0, 0);
+    this.renderMetalness(e, this.metalnessOnMaterial, this.metalnessRenderTarget, 0, 0);
   }
 
   renderMetalness(renderer, overrideMaterial, renderTarget, clearColor, clearAlpha) {
-    this.originalClearColor.copy(renderer.getClearColor(this.tempColor));
-    const originalClearAlpha = renderer.getClearAlpha(this.tempColor);
+    renderer.getClearColor(this.originalClearColor);
+    const originalClearAlpha = renderer.getClearAlpha();
     const originalAutoClear = renderer.autoClear;
 
-    this._renderer.setRenderTarget(renderTarget);
-    this._renderer.autoClear = false;
+    renderer.setRenderTarget(renderTarget);
+    // eslint-disable-next-line no-param-reassign
+    renderer.autoClear = false;
 
     // eslint-disable-next-line no-param-reassign
     clearColor = overrideMaterial.clearColor || clearColor;
@@ -125,28 +143,115 @@ export default class SSREffect extends Effect {
       renderer.clear();
     }
 
-    this.scene.traverseVisible(child => {
-      // eslint-disable-next-line no-param-reassign
-      child._SSRPassBackupMaterial = child.material;
-      if (this._selects.includes(child)) {
-        // eslint-disable-next-line no-param-reassign
-        child.material = this.metalnessOnMaterial;
-      } else {
-        // eslint-disable-next-line no-param-reassign
-        child.material = this.metalnessOffMaterial;
+    this.scene3D.traverseVisible(child => {
+      if (child.isMesh) {
+        if (child.material instanceof Array) {
+          child._SSRPassBackupMaterial = [];
+          child._SSRPassBackupMaterial.push(...child.material);
+        } else {
+          child._SSRPassBackupMaterial = child.material;
+        }
+        this._selects.includes(child);
+        if (child.material instanceof Array) {
+          // eslint-disable-next-line no-restricted-syntax
+          for (const t in child.material) {
+            // eslint-disable-next-line no-unused-expressions
+            child.material.disableSSR
+              ? (child.material[t] =
+                  e instanceof InstancedMesh
+                    ? this.metalnessOffInstancedMaterial
+                    : this.metalnessOffMaterial)
+              : (child.material[t] =
+                  child instanceof InstancedMesh
+                    ? this.metalnessOnInstancedMaterial
+                    : this.metalnessOnMaterial);
+          }
+        } else {
+          // eslint-disable-next-line no-unused-expressions
+          child.material.disableSSR
+            ? (child.material =
+                child instanceof InstancedMesh
+                  ? this.metalnessOffInstancedMaterial
+                  : this.metalnessOffMaterial)
+            : (child.material =
+                child instanceof InstancedMesh
+                  ? this.metalnessOnInstancedMaterial
+                  : this.metalnessOnMaterial);
+        }
       }
     });
-    renderer.render(this.scene, this.camera);
-    this.scene.traverseVisible(child => {
-      // eslint-disable-next-line no-param-reassign
-      child.material = child._SSRPassBackupMaterial;
+    renderer.render(this.scene3D, this.camera);
+    this.scene3D.traverseVisible(child => {
+      if (child.isMesh && child._SSRPassBackupMaterial instanceof Array) {
+        child.material = []; 
+        child.material.push(...child._SSRPassBackupMaterial);
+      } else {
+        child.material = child._SSRPassBackupMaterial;
+      }
     });
 
     // restore original state
-
-    // eslint-disable-next-line no-param-reassign
     renderer.autoClear = originalAutoClear;
     renderer.setClearColor(this.originalClearColor);
     renderer.setClearAlpha(originalClearAlpha);
   }
+
+  recoverMaterial() {
+    this.scene3D.traverseVisible(child => {
+      if (child.isMesh) {
+        if (child.material instanceof Array) {
+          // eslint-disable-next-line no-restricted-syntax
+          for (const t in child.material) {
+            child.material[t] = child._SSRPassBackupMaterial[t];
+          }
+          child._SSRPassBackupMaterial.push(...child.material);
+        } else {
+          child.material = child._SSRPassBackupMaterial;
+        }
+        this._selects=[];
+      }
+    });
+  }
+
+  set opacity(value) {
+    this.uniforms.get('opacity').value = value;
+  }
+
+  get opacity() {
+    return this.uniforms.get('opacity').value;
+  }
+
+  set thickness(value) {
+    this.uniforms.get('thickness').value = value;
+  }
+
+  get thickness() {
+    return this.uniforms.get('thickness').value;
+  }
+
+  set intensity(value) {
+    this.uniforms.get('opacity').value = value;
+  }
+
+  get intensity() {
+    return this.uniforms.get('opacity').value;
+  }
+
+  set quality(value) {
+    this.uniforms.get('maxDistance').value = value;
+  }
+
+  get quality() {
+    return this.uniforms.get('maxDistance').value;
+  }
+
+  set enabled(value) {
+    this._enabled = value;
+  }
+
+  get enabled() {
+    return this._enabled;
+  }
+
+
 }

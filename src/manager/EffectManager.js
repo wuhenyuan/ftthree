@@ -41,6 +41,7 @@ class EffectManager {
     this._scene = sceneObj.scene;
     this._renderer = sceneObj.renderer;
     this._camera = sceneObj.camera;
+    this._objectManager = sceneObj.objectManager;
     this.enable = sceneObj.enable;
   }
 
@@ -136,7 +137,7 @@ class EffectManager {
         const index = this._effectList.findIndex(item => item.name === indexName);
         if (index > -1) {
           // eslint-disable-next-line no-param-reassign
-          const effect = this.getEffect(indexName);
+          const effect = this._effectList[index];
           this.composer.removePass(effect);
           this._effectList.splice(index, 1);
         }
@@ -408,7 +409,6 @@ class EffectManager {
     }
   }
 
-
   /**
    * @description 景深
    * @param {object} opts - 景深参数
@@ -473,40 +473,43 @@ class EffectManager {
     }
   }
 
-
-
   addSsrDepthPass() {
-    const pass = new DepthPass(this._scene,this._camera);
+    const pass = new DepthPass(this._scene, this._camera);
     pass.name = 'depthSSRPass';
-    this._passes.ssrDepthPass = pass; 
+    this._passes.depthSSRPass = pass;
   }
 
   addNormalPass() {
-    const pass = new NormalPass(this.scene,this.camera);
+    const pass = new NormalPass(this._scene, this._camera);
     pass.name = 'normalSsrPass';
-    this._passes.normalPass = pass; 
+    this._passes.normalSsrPass = pass;
   }
 
   addSsrEffect(opts) {
     this.addSsrDepthPass();
     this.addNormalPass();
-    const effect = new SSREffect(this._camera,{
-      depthBuffer: this._passes.ssrDepthPass.texture,
-      normalBuffer: this._passes.normalPass.texture,
-      width: this._canvas,
-      height: window.innerHeight,
-      scene: this._scene,
-      opacity: 1
+    const effect = new SSREffect(this._camera, {
+      depthBuffer: this._passes.depthSSRPass.texture,
+      normalBuffer: this._passes.normalSsrPass.texture,
+      width: this.domElement.clientWidth,
+      height: this.domElement.clientHeight,
+      scene: this._objectManager.modelLayer,
+      opacity: 1,
+      selects: [...this._objectManager.modelLayer.children],
+      enable:true
     });
-     const pass= new EffectPass(this._camera,effect);
-     pass.name = 'ssrPass';
-     pass.enabled = opts.enable;
-     this._passes.ssrPass = pass;
-     if(opts.enabled) {
-      this._effectList.push(pass);
+    this.ssrEffect = effect;
+    const pass = new EffectPass(this._camera, effect);
+    pass.name = 'ssrPass';
+    pass.enabled = opts.enable;
+    this._passes.ssrPass = pass;
+    this.ssrOpacity = opts.opacity;
+    this.ssrThickness = opts.thickness;
+    if (opts.enable) {
       this._effectList.push(this._passes.depthSSRPass);
-      this._effectList.push(this._passes.normalSSRPass);
-     }
+      this._effectList.push(this._passes.normalSsrPass);
+      this._effectList.push(pass);
+    }
   }
 
   set enable(value) {
@@ -840,9 +843,54 @@ class EffectManager {
     }
   }
 
+  set enableSsr(enable) {
+    this._enableSsr = enable;
+    this._passes.ssrPass.enabled = enable;
+    this.ssrEffect.recoverMaterial();
+    if (!enable) {
+      this.removeEffect('ssr');
+    } else {
+      this.addEffect('ssr');
+    }
+  }
+
+  get enableSsr() {
+    return this._passes.ssrPass.enabled;
+
+  }
+
   get enableColorCorrect() {
     return this._passes.colorCorrectPass.enabled;
   }
+
+  set ssrOpacity(value) {
+    this.ssrEffect.opacity = value;
+  }
+
+  get ssrOpacity() {
+    return this.ssrEffect.opacity;
+  }
+
+  set ssrThickness(value) {
+    this.ssrEffect.thickness = value;
+  }
+
+  get ssrThickness() {
+    return this.ssrEffect.thickness;
+  }
+
+  set ssrIntensity(value) {
+    this.ssrEffect.intensity = value;
+  }
+
+  get ssrIntensity() {
+    return this.ssrEffect.intensity;
+  }
+
+
+
+
+
 }
 
 export default EffectManager;

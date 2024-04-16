@@ -26,6 +26,7 @@ export default class EffectProxy extends BaseProxy {
     this._glow = null;
     this._clippingModel = null;
     this.app.renderer.localClippingEnabled = true;
+    this._disableSSR = false;
   }
 
   /**
@@ -51,6 +52,27 @@ export default class EffectProxy extends BaseProxy {
 
   get glow() {
     return this._glow;
+  }
+  
+  set disableSSR(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (_value === this._disableSSR || !this.node) return;
+    this._disableSSR = value;
+    if (this.app.EffectManager.ssrEffect) {
+      if (_value) {
+        this.node.traverse(el => {
+          this.app.EffectManager.ssrEffect.selects.add(el);
+        });
+      } else {
+        this.node.traverse(el => {
+          this.app.EffectManager.ssrEffect.selects.delete(el);
+        });
+      }
+    }
+  }
+
+  get disableSSR() {
+    return this._disableSSR || true;
   }
 
   _updateClippingPlane() {

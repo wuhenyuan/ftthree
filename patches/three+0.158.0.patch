@@ -1,0 +1,13 @@
+diff --git a/node_modules/three/src/materials/MeshStandardMaterial.js b/node_modules/three/src/materials/MeshStandardMaterial.js
+index 1821cf2..3175aaf 100644
+--- a/node_modules/three/src/materials/MeshStandardMaterial.js
++++ b/node_modules/three/src/materials/MeshStandardMaterial.js
+@@ -56,6 +56,8 @@ class MeshStandardMaterial extends Material {
+ 		this.wireframeLinecap = 'round';
+ 		this.wireframeLinejoin = 'round';
+ 
++		this.disableSSR = true;  // 增加是否反射选项
++
+ 		this.flatShading = false;
+ 
+ 		this.fog = true;
