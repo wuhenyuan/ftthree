@@ -6,7 +6,7 @@ export default class HemisphereLightProxy extends LightProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isHemisphereLightProxy = true;
+    this.isHemisphereLight = true;
   }
 
   set skyColor(value) {

@@ -133,7 +133,7 @@ export default class InputManager {
     }
 
     if (this.app.helpers.enabledMouseHelper || this.app.events.hasEvent('pointerhover')) {
-      const results = this.app.raycaster.intersectObjects(event, this.app.objects.modelLayer, true);
+      const results = this.app.raycaster.intersectObjects(event, [this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer], true);
       // console.log(results);
       if (results.length) {
         this.app.helpers.updateMouseHelper(results[0]);
@@ -141,6 +141,10 @@ export default class InputManager {
 
       this.app.events.emitPointerEvent(event, 'pointerhover', results); // 触发指针事件
     }
+  }
+
+  get objects() {
+    return this.app.objects;
   }
 
   /**

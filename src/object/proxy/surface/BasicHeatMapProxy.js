@@ -5,7 +5,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isBasicHeatMapProxy = true; // 标识
+    this.isBasicHeatMap = true; // 标识
     this._dimension = null;
     this._height = null;
     this._size = null;

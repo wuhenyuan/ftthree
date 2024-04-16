@@ -16,7 +16,7 @@ export default class SkyFlyLineProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isSkyFlyLineProxy = true; // 标识
+    this.isSkyFlyLine = true; // 标识
     this._removed = false;
     this._entities = [];
     this._numMap = [];

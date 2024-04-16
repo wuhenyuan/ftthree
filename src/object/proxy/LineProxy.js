@@ -7,7 +7,7 @@ export default class LineProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isLineProxy = true; // 标识
+    this.isLine = true; // 标识
     this._color = '0x15f0f5';
     this._speed = 0.2;
     this._repeat = 1;

@@ -6,7 +6,7 @@ export default class LayerProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isLayerProxy = true;
+    this.isLayer = true;
     this._removed = false;
   }
 

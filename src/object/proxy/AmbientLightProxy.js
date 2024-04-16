@@ -5,7 +5,7 @@ export default class AmbientLightProxy extends LightProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isAmbientLightProxy = true;
+    this.isAmbientLight = true;
   }
 
 

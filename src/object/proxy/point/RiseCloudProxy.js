@@ -24,7 +24,7 @@ export default class RiseCloudProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isRiseCloudProxy = true; // 标识
+    this.isRiseCloud = true; // 标识
     this._removed = false;
     this._entities = [];
     this._app = app;

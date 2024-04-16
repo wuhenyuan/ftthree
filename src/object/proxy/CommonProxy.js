@@ -10,7 +10,7 @@ export default class CommonProxy extends EffectProxy {
   constructor(app, params) {
     super(app, params);
 
-    this.isCommonProxy = true;
+    this.isCommon = true;
     this._useStyle = true;
     this._styleType = StyleMappingType[this.constructor.type]; // 当前样式类型， 需设置useStyle为true
   }

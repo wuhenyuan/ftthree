@@ -325,7 +325,7 @@ export default class EffectGroundProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isEffectGroundProxy = true; // 标识
+    this.isEffectGround = true; // 标识
     this._color = '0x15f0f5';
     this._speed = 0.2;
     this._flowColor = null;

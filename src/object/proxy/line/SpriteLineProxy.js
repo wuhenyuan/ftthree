@@ -6,7 +6,7 @@ export default class SpriteLineProxy extends LineProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isSpriteLineProxy = true;
+    this.isSpriteLine = true;
     this._removed = false;
   }
 

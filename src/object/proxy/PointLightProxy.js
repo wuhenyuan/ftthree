@@ -6,7 +6,7 @@ export default class PointLightProxy extends LightProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isPointLightProxy = true;
+    this.isPointLight = true;
   }
 
   set isHelper(value) {

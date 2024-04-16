@@ -19,6 +19,7 @@ export default class AxesHelper extends BaseHelper {
   set size(value) {
     if (BaseUtils.isNumber(value)) {
       this.scale = [value, value, value];
+      this._size = value;
     }
   }
 

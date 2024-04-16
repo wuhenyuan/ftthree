@@ -710,6 +710,15 @@ class App {
   }
 
   /**
+   * @description 查询是否已经存在的id
+   * @param {string|number} id - 查询的id
+   * @returns {boolean}
+   */
+  hasId(id) {
+    return !!this.objects.objectTree.has(id);
+  }
+
+  /**
    *  根据node获取对象方法
    *
    * @param  {object} node - 节点对象

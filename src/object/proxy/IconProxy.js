@@ -7,7 +7,7 @@ export default class IconProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isIconProxy = true;
+    this.isIcon = true;
     this._removed = false;
     this._useStyle = true; // 使用样式标识, 只有设置true, getStyle才有效
     this._styleType = StyleMappingType[this.constructor.type]; // 当前样式类型， 需设置useStyle为true

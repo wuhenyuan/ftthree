@@ -10,7 +10,7 @@ export default class ModelProxy extends EffectProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isModelProxy = true;
+    this.isModel = true;
     this._url = null; // 资源路径
     this._isLoop = null; // 动画循环状态】
     this._animation = null;

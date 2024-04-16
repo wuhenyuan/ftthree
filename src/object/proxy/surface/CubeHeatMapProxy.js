@@ -5,7 +5,7 @@ export default class CubeHeatMapProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isCubeHeatMapProxy = true; // 标识
+    this.isCubeHeatMap = true; // 标识
     this.dataMin = null;
     this.dataMax = null;
     this.points = null;

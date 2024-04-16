@@ -120,7 +120,22 @@ export default class RaycasterManager {
     if (!results?.length) return [];
     let _results = [];
     if (results && results.length) {
-      _results = results.map(el => this.generateRayResult(el, event));
+      _results = results.filter(el => {
+        // instance
+        if (el.instanceId !== undefined) {
+          
+          const object = el.object.parent.instanceMatrix[el.instanceId].proxyGroup;
+          if (!ObjectUtils.utilsFindParent(object, o =>
+            this.excludes.includes(this.swapNodeMappingType[o.constructor.type])
+          )) {
+            el.object = object;
+            return true;
+          } 
+          return false;
+        }
+        return true;
+      });
+      _results = _results.map(el => this.generateRayResult(el, event));
     }
 
     return _results;

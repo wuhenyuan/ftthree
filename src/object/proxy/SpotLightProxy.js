@@ -7,7 +7,7 @@ export default class SpotLightProxy extends LightProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isSpotLightProxy = true;
+    this.isSpotLight = true;
   }
 
   set isHelper(value) {

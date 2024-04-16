@@ -6,7 +6,7 @@ export default class DirectionalLightProxy extends LightProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isDirectionalLightProxy = true;
+    this.isDirectionalLight = true;
   }
 
   set isHelper(value) {

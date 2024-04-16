@@ -124,6 +124,7 @@ export default class ModelNode extends BaseNode {
     const matrix = ObjectUtils.utilsGetMatrix4ByTransform(data.position, data.rotation, data.scale);
     ObjectUtils.utilsArrayAddNode(instance.instanceMatrix, matrix);
     this.proxyGroup = this.createProxyGroup(matrix);
+    matrix.proxyGroup = this.proxyGroup;
 
     if (this.model) this.model.removeFromParent();  // 删除非实例化内容
     this.model = this.proxyGroup;
@@ -149,6 +150,7 @@ export default class ModelNode extends BaseNode {
       el.instanceMatrix = new InstancedBufferAttribute(new Float32Array(validLength * 16), 16);
       el.count = validLength;
       for (let i = 0; i < validLength; i++) {
+        validMatrix[i]._instanceId = i;
         el.setMatrixAt(i, validMatrix[i]);
       }
     });
@@ -172,6 +174,8 @@ export default class ModelNode extends BaseNode {
     proxyGroup.addEventListener(_transformEvent.type, () => {
       this.updateInstance();
     });
+    proxyGroup.userData = this.userData;
+
     const scope = this;
     Object.defineProperty(proxyGroup, 'visible', {
       set(value) {

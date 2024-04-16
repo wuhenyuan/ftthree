@@ -6,7 +6,7 @@ export default class SoildLineProxy extends LineProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isSoildLineProxy = true;
+    this.isSoildLine = true;
     this._removed = false;
   }
 

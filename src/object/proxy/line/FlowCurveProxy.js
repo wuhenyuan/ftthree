@@ -7,7 +7,7 @@ export default class FlowCurveProxy extends LineProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isFlowCurveProxy = true;
+    this.isFlowCurve = true;
     this._removed = false;
   }
 

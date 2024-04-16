@@ -1,6 +1,4 @@
-import { TextureLoader, Mesh } from 'three';
 import BaseProxy from '../BaseProxy';
-import { MathTool } from '../../../utils';
 import snow1 from '../../../assets/texture/snowflake1.png';
 import snow2 from '../../../assets/texture/snowflake2.png';
 import snow3 from '../../../assets/texture/snowflake3.png';
@@ -27,7 +25,7 @@ export default class WeatherProxy extends BaseProxy {
    */
   constructor(app, params) {
     super(app, params);
-    this.isWeatherProxy = true; // 标识
+    this.isWeather = true; // 标识
     this._removed = false;
     // 纹理对应路径
     this.texturePath = {
@@ -108,10 +106,6 @@ export default class WeatherProxy extends BaseProxy {
     this.node.sizeAttenuation = value;
   }
 
-  get sizeAttenuation() {
-    return this._sizeAttenuation;
-  }
-
   set weatherType(value) {
     this._weatherType = value;
     this.node.type = value;
@@ -154,14 +148,6 @@ export default class WeatherProxy extends BaseProxy {
     this.node.geometry = value;
   }
 
-  get count() {
-    return this._count;
-  }
-
-  set count(value) {
-    this._count = value;
-    this.node.count = value;
-  }
 
   /**
    *  序列化方法

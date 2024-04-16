@@ -23,7 +23,7 @@ export default class SmokeProxy extends BaseProxy {
    */
   constructor(app, params) {
     super(app, params);
-    this.isSmokeProxy = true; // 标识
+    this.isSmoke = true; // 标识
     this._removed = false;
   }
 

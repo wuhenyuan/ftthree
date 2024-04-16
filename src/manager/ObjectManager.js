@@ -95,7 +95,7 @@ export default class ObjectManager {
   /**
    * @description 根据id获取对象
    * @param {string} name - 对象名称
-   * @param id
+   * @param {string|number} id - 查询的id
    * @returns {object}
    */
   getObjectById(id) {
@@ -265,17 +265,17 @@ export default class ObjectManager {
   addObject(object) {
     // this.save2Tree(object.id, object);
     if (!object || !object.node) return;
-    if (object.isModelProxy) {
+    if (object.isModel) {
       this.modelLayer.add(object.node);
     } else if (object.node.isLightNode) {
       this.lightLayer.add(object.node);
     } else if (object.node.isEntityNode) {
       this.entityLayer.add(object.node);
-    } else if (object.isIconProxy) {
+    } else if (object.isIcon) {
       this.iconLayer.add(object.node);
     } else if (object.isHelper) {
       this.helperLayer.add(object.node);
-    } else if (object.isLayerProxy) {
+    } else if (object.isLayer) {
       this.layer.add(object.node);
     }
   }

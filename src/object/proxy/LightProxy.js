@@ -5,7 +5,7 @@ export default class LightProxy extends BaseProxy {
 
   constructor(app, params) {
     super(app, params);
-    this.isLightProxy = true; // 标识
+    this.isLight = true; // 标识
     this._intensity = 1.0;
   }
 

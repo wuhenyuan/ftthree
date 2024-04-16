@@ -23,7 +23,7 @@ export default class RepeatWallProxy extends WallProxy {
    */
   constructor(app, params) {
     super(app, params);
-    this.isRepeatWallProxy = true; // 标识
+    this.isRepeatWall = true; // 标识
   }
 
   /**
