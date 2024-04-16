@@ -22,7 +22,7 @@ import {
   DepthEffect
   // VignetteEffect
 } from 'postprocessing';
-import { Group, Mesh } from 'three';
+import { Mesh, Object3D } from 'three';
 import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
@@ -657,9 +657,19 @@ class EffectManager {
    * @param {Mesh} object
    */
   highLightObject(object) {
+    const selectObj = object.isProxy ? object.node : object;
     if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
+    if(!this.enableOutline) {
+      this.enableOutline = true;
+    }
     this.outlineEffect.selection.clear();
-    if (object instanceof Group || object instanceof Mesh) this.outlineEffect.selection.add(object);
+    if(selectObj instanceof Object3D) {
+      selectObj.traverse((obj) =>{
+        if(obj instanceof Mesh) {
+          this.outlineEffect.selection.add(obj);
+        }
+      })
+    }
   }
 
   /**
@@ -670,6 +680,12 @@ class EffectManager {
     this.outlineEffect.selection.clear();
   }
 
+  setOutlineStyle(style) {
+    this.outlineStrength = style.outlineIntensity;
+    this.outlineColor = style.outlineColor;
+  }
+
+  // 描边强度
   set outlineStrength(value) {
     this._outlineStrength = value;
     this.outlineEffect.edgeStrength = value;
@@ -677,6 +693,17 @@ class EffectManager {
 
   get outlineStrength() {
     return this.outlineEffect.edgeStrength;
+  }
+
+  // 描边颜色
+  set outlineColor(value) {
+    this._outlineColor = value;
+    this.outlineEffect.visibleEdgeColor.set(value);
+    this.outlineEffect.hiddenEdgeColor.set(value);
+  }
+
+  get outlineColor() {
+    return this.outlineEffect.visibleEdgeColor;
   }
 
   set enableSsao(enable) {
