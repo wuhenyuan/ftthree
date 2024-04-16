@@ -113,6 +113,17 @@ export default class CubeHeatMapNode extends BaseNode {
   }
 
   /**
+   * 设置/获取坐标数组  经度 维度 权重比 半径
+   */
+  set path(value) {
+    this._path = value || [];
+  }
+
+  get path() {
+    return this._path;
+  }
+
+  /**
    * 设置/获取高度
    */
   set height(value) {
@@ -150,14 +161,14 @@ export default class CubeHeatMapNode extends BaseNode {
 
     this._position = [_tempCenter.x, _tempCenter.y + 0.1, _tempCenter.z];
     this._range = _tempSize.x > _tempSize.z ? _tempSize.x : _tempSize.z;
+
+    this.getRange();
   }
 
-  getRange(height) {
+  getRange() {
     const range = this._range;
     const xRange = Math.floor(range);
     const zRange = Math.floor(range);
-
-    this.height = height;
 
     this.size = [xRange, this.height, zRange];
   }
@@ -231,9 +242,13 @@ export default class CubeHeatMapNode extends BaseNode {
     };
 
     this.heatmapInstance.setData(data2);
+
+    if (this.cubeHeatMap) this.cubeHeatMap.material.uniforms.heightMap.value.needsUpdate = true;
   }
 
   setMapInstance(config, canvas) {
+    this.getPoints(config?.path || this.path);
+
     if (!this.heatmapInstance) {
       this.heatmapInstance = Heatmap.create({
         container: canvas,
@@ -247,10 +262,12 @@ export default class CubeHeatMapNode extends BaseNode {
       this.dataMin = 0x0;
     }
 
-    if (this.dataMax !== config.height) {
-      this.heatmapInstance.setDataMax(config.height || 0x64);
-      this.dataMax = config.height;
+    if (this.dataMax !== this.height) {
+      this.heatmapInstance.setDataMax(this.height || 0x64);
+      this.dataMax = this.height;
     }
+
+    this.updatePositionData();
   }
 
   creatHeatMap(config) {
@@ -264,8 +281,6 @@ export default class CubeHeatMapNode extends BaseNode {
     // _config.blur = opts.blur;
 
     // this.heatmapInstance._renderer.updateConfig(_config);
-
-    this.updatePositionData();
 
     const heatMap = new Texture(this.heatmapInstance._renderer.canvas);
 

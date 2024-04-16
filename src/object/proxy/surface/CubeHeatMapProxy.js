@@ -40,7 +40,8 @@ export default class CubeHeatMapProxy extends BaseProxy {
    */
   set path(value) {
     this._path = value || [];
-    this.node.getPoints(value);
+    this.node.path = value;
+    if (this.cubeHeatMap) this.node.setMapInstance();
   }
 
   get path() {
@@ -52,7 +53,11 @@ export default class CubeHeatMapProxy extends BaseProxy {
    */
   set height(value) {
     this._height = value;
-    this.node.getRange(value);
+    this.node.height = value;
+    if (this.cubeHeatMap) {
+      this.cubeHeatMap.material.uniforms.maxValue.value = value;
+      this.node.setMapInstance();
+    }
   }
 
   get height() {
