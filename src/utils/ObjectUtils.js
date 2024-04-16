@@ -242,8 +242,7 @@ class ObjectUtils {
     Object.keys(material).forEach(el => {
       if (material[el] && material[el].isTexture) {
         if (material[el].source.data) {
-          if (material[el].source.data.close)
-            material[el].source.data.close();
+          if (material[el].source.data.close) material[el].source.data.close();
           material[el].source.data = null;
         }
         material[el].dispose();
@@ -352,7 +351,7 @@ class ObjectUtils {
     return _box3.setFromObjectLocal(object, withScale, withRotation, excludeTest, includeTest);
   }
 
-  static utilsGetBox(object, excludeTest = this.utilsIncludeTest, box3, isDownwardCompatibility) {
+  static utilsGetBox(object, excludeTest = this.utilsExcludeTest, box3, isDownwardCompatibility) {
     const _box3 = box3 || new Box3Mixin();
     if (isDownwardCompatibility) {
       object.traverse(obj => {
@@ -373,7 +372,7 @@ class ObjectUtils {
       });
       return _box3;
     }
-    return box3.setFromObjectEX(object, excludeTest);
+    return _box3.setFromObjectEX(object, excludeTest);
   }
 
   /**
@@ -652,7 +651,7 @@ class ObjectUtils {
     const _quaternion = new Quaternion();
     _quaternion.setFromEuler(rotation);
     _matrix4.compose(position, _quaternion, scale);
-  
+
     return _matrix4;
   }
 }

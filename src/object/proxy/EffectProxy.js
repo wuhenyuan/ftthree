@@ -1,3 +1,5 @@
+import { Plane } from 'three';
+import { ContraryY } from '../../constants';
 import BaseProxy from './BaseProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
 
@@ -22,6 +24,8 @@ export default class EffectProxy extends BaseProxy {
   constructor(app, params) {
     super(app, params);
     this._glow = null;
+    this._clippingModel = null;
+    this.app.renderer.localClippingEnabled = true;
   }
 
   /**
@@ -49,6 +53,78 @@ export default class EffectProxy extends BaseProxy {
     return this._glow;
   }
 
+  _updateClippingPlane() {
+    this.node.traverse(el => {
+      if (el.isMesh) {
+        el.node = this.node;
+        ObjectUtils.utilsTraverseMaterial(el.material, material => {
+          // 无关联node或者node已经被移除或者node被隐藏的不做裁剪处理
+          if (!this.node || !this.node.parent || !this.node.visible) {
+            material.clippingPlanes = null;
+            return;
+          }
+          const srcProps = this.app.propertiesManager.get(this.id);
+          if (srcProps.dsts && srcProps.dsts.length) {
+            const planes = [];
+            for (let i = 0, l = srcProps.dsts.length; i < l; i++) {
+              const plane = srcProps.dstPlanes[i];
+              const dstsNode = srcProps.dsts[i].node;
+              if (
+                !srcProps.dstsMatrixWorld[i] ||
+                !dstsNode.matrixWorld.equals(srcProps.dstsMatrixWorld[i])
+                // || !srcProps.dsts[i].boxLocal ||
+                // srcProps.dsts[i].boxLocal.isEmpty()
+              ) {
+                // 必要时更新
+                const box = ObjectUtils.utilsGetBox(dstsNode);
+                plane.setFromNormalAndCoplanarPoint(ContraryY, box.max);
+                srcProps.dstsMatrixWorld[i] = dstsNode.matrixWorld.clone();
+              }
+              planes.push(plane);
+            }
+            material.clippingPlanes = planes;
+          } else material.clippingPlanes = null;
+
+          material.clipShadows = true;
+        });
+      }
+    });
+  }
+
+  /**
+   * @description 设置/获取对象是否被剖切
+   * @param {string} value - 剖切面模型
+   */
+  set clippingModel(value) {
+    const dst = this.app.getObjectById(value);
+    if (dst) {
+      this._clippingModel = value;
+      const srcProps = this.app.propertiesManager.get(this.id);
+      // 一个模型只能被一个模型所剖析
+      srcProps.dstPlanes = [];
+      srcProps.dsts = [];
+      srcProps.dstsMatrixWorld = [];
+      if (this.id !== dst.id) {
+        if (srcProps.dsts.indexOf(dst) === -1) {
+          srcProps.dsts.push(dst);
+          srcProps.dstPlanes.push(new Plane());
+          dst.isDstPlane = true;
+        }
+      }
+
+      this.app.animationManager.regist(
+        `clippingModel_Update_${this.id}`,
+        this._updateClippingPlane.bind(this)
+      );
+    } else {
+      this._clippingModel = null;
+    }
+  }
+
+  get clippingModel() {
+    return this._clippingModel;
+  }
+
   async deserialize(data) {
     if (data.styleType) {
       if (data.styleType === 'Mirror' && data.style) {
@@ -65,6 +141,7 @@ export default class EffectProxy extends BaseProxy {
     super.deserialize(data);
     if (this.node) {
       this.glow = data.glow;
+      // this.clippingModel = data.displayMode;
     }
   }
 

@@ -97,6 +97,7 @@ export default class CubeHeatMapNode extends BaseNode {
     this._path = [
       // 经度 维度 权重比 半径
     ];
+    this._height = null;
   }
 
   get cubeHeatMap() {
@@ -109,6 +110,17 @@ export default class CubeHeatMapNode extends BaseNode {
       this.add(value);
       this._isReady = true;
     }
+  }
+
+  /**
+   * 设置/获取高度
+   */
+  set height(value) {
+    this._height = value;
+  }
+
+  get height() {
+    return this._height;
   }
 
   getPoints(path) {
@@ -140,24 +152,25 @@ export default class CubeHeatMapNode extends BaseNode {
     this._range = _tempSize.x > _tempSize.z ? _tempSize.x : _tempSize.z;
   }
 
-  getSize(height) {
+  getRange(height) {
     const range = this._range;
     const xRange = Math.floor(range);
     const zRange = Math.floor(range);
 
-    const yRange = height;
+    this.height = height;
 
-    this.size = [xRange, yRange, zRange];
+    this.size = [xRange, this.height, zRange];
   }
 
   // 获取颜色阶数
-  getColorStep(colormap, count = 32) {
+  getColorStep(type, customColorMap, count = 32) {
+    const colormap = type === 'custom' ? customColorMap : ColorMapKeywords[type];
     if (!colormap || !colormap.length) return undefined;
     const step = 1 / count;
     const minColor = new Color();
     const maxColor = new Color();
 
-    const colorStep = [];
+    const colorStep = {};
 
     colorStep[0] = `#${new Color(colormap[0][1]).getHexString()}`;
     for (let i = 1; i < count; i += 1) {
@@ -182,8 +195,6 @@ export default class CubeHeatMapNode extends BaseNode {
     return colorStep;
   }
 
-  updateHeatMap() {}
-
   updateGeometry(segments) {
     if (this.cubeHeatMap.geometry._segments !== segments) {
       this.cubeHeatMap.geometry.dispose();
@@ -192,61 +203,69 @@ export default class CubeHeatMapNode extends BaseNode {
     }
   }
 
-  creatHeatMap(config, canvas) {
-    const opts = { ...Config, ...config };
-
-    if (!this.heatmapInstance) {
-      this.heatmapInstance = Heatmap.create({
-        container: canvas,
-        minOpacity: 0,
-        maxOpacity: opts.maxOpacity
-      });
-    }
-    if (this.dataMin !== 0x0) {
-      this.heatmapInstance.setDataMin(0x0);
-      this.dataMin = 0x0;
-    }
-    if (this.dataMax !== opts.heigh) {
-      this.heatmapInstance.setDataMax(opts.height || 0x64);
-      this.dataMax = opts.height;
-    }
-    const _config = {};
-    // 是否自定义颜色类型，自定义类型使用opts.colorStep
-    _config.gradient =
-      opts.colorType === 'custom'
-        ? this.getColorStep(opts.colorStep)
-        : this.getColorStep(ColorMapKeywords[opts.colorType]);
-
-    _config.minOpacity = 0;
-    _config.maxOpacity = opts.maxOpacity;
-    _config.blur = opts.blur;
-
-    this.heatmapInstance._renderer.updateConfig(_config);
+  updatePositionData() {
+    const { points, size, height, _center } = this;
+    const center = points.length === 1 ? [points[0].x, points[0].z] : _center || [0, 0];
     const result = [];
-    const { points, size } = this;
-    let center = this._center || [0, 0];
-    if (points.length === 1) center = [points[0].x, points[0].z];
     const xValue = [];
     const yValue = [];
+
     points.forEach(pos => {
       let r = (pos.r / size[0x0]) * 400;
       if (r < 1) r = 1;
       const data = {
         x: Math.floor(((pos.x - center[0x0] + size[0x0] / 2) / size[0x0]) * 400),
         y: Math.floor(((pos.z - center[0x1] + size[0x2] / 2) / size[0x2]) * 400),
-        value: (pos.h / 100) * opts.height,
+        value: (pos.h / 100) * height,
         radius: (pos.r / size[0x0]) * 400
       };
       xValue.push(data.x);
       yValue.push(data.y);
       result.push(data);
     });
+
     const data2 = {
       data: result,
       min: 0,
-      max: opts.height
+      max: height
     };
+
     this.heatmapInstance.setData(data2);
+  }
+
+  setMapInstance(config, canvas) {
+    if (!this.heatmapInstance) {
+      this.heatmapInstance = Heatmap.create({
+        container: canvas,
+        minOpacity: 0,
+        maxOpacity: config.maxOpacity
+      });
+    }
+
+    if (this.dataMin !== 0x0) {
+      this.heatmapInstance.setDataMin(0x0);
+      this.dataMin = 0x0;
+    }
+
+    if (this.dataMax !== config.height) {
+      this.heatmapInstance.setDataMax(config.height || 0x64);
+      this.dataMax = config.height;
+    }
+  }
+
+  creatHeatMap(config) {
+    const opts = { ...Config, ...config };
+
+    // const _config = {};
+    // // 是否自定义颜色类型，自定义类型使用opts.colorStep
+    // _config.gradient = this.getColorStep(opts.colorType, opts.colorStep);
+    // _config.minOpacity = 0;
+    // _config.maxOpacity = opts.maxOpacity;
+    // _config.blur = opts.blur;
+
+    // this.heatmapInstance._renderer.updateConfig(_config);
+
+    this.updatePositionData();
 
     const heatMap = new Texture(this.heatmapInstance._renderer.canvas);
 
@@ -273,11 +292,9 @@ export default class CubeHeatMapNode extends BaseNode {
     this.cubeHeatMap.rotateX(-Math.PI / 2);
     const range = Math.floor(this._range);
     this.cubeHeatMap.scale.set(range, range, 1);
-    this.cubeHeatMap.material.wireframe = opts.wireframe;
-    this.cubeHeatMap.material.uniforms.opacity.value = opts.opacity;
-    this.cubeHeatMap.material.uniforms.maxValue.value = opts.height;
     this.cubeHeatMap.material.uniforms.heightMap.value.needsUpdate = true;
-    canvas.style.display = 'none';
+    // eslint-disable-next-line no-param-reassign
+    // canvas.style.display = 'none';
   }
 
   /**

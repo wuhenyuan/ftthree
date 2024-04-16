@@ -31,6 +31,10 @@ export default class CubeHeatMapProxy extends BaseProxy {
     return this.node?.cubeHeatMap;
   }
 
+  get heatMapInstance() {
+    return this.node?.heatmapInstance;
+  }
+
   /**
    * 设置/获取坐标数组
    */
@@ -48,7 +52,7 @@ export default class CubeHeatMapProxy extends BaseProxy {
    */
   set height(value) {
     this._height = value;
-    this.node.getSize(value);
+    this.node.getRange(value);
   }
 
   get height() {
@@ -65,6 +69,98 @@ export default class CubeHeatMapProxy extends BaseProxy {
 
   get precision() {
     return this._precision;
+  }
+
+  /**
+   * 设置/获取线框模式
+   */
+  set wireframe(value) {
+    this._wireframe = value;
+    if (this.cubeHeatMap) this.cubeHeatMap.material.wireframe = value;
+  }
+
+  get wireframe() {
+    return this._wireframe;
+  }
+
+  /**
+   * 设置/获取透明度
+   */
+  set opacity(value) {
+    this._opacity = value;
+    if (this.cubeHeatMap) this.cubeHeatMap.material.uniforms.opacity.value = value;
+  }
+
+  get opacity() {
+    return this._opacity;
+  }
+
+  /**
+   * 设置/获取最大透明度
+   */
+  set maxOpacity(value) {
+    this._maxOpacity = value;
+    if (this.heatMapInstance)
+      this.heatMapInstance.configure({
+        maxOpacity: value
+      });
+    if (this.cubeHeatMap) {
+      this.cubeHeatMap.material.uniforms.maxOpacity.value = value;
+      this.cubeHeatMap.material.uniforms.heightMap.value.needsUpdate = true;
+    }
+  }
+
+  get maxOpacity() {
+    return this._maxOpacity;
+  }
+
+  /**
+   * 设置/获取模糊程度
+   */
+  set blur(value) {
+    this._blur = value;
+    if (this.heatMapInstance)
+      this.heatMapInstance.configure({
+        blur: value
+      });
+    if (this.cubeHeatMap) this.cubeHeatMap.material.uniforms.heightMap.value.needsUpdate = true;
+  }
+
+  get blur() {
+    return this._blur;
+  }
+
+  /**
+   * 设置/获取颜色类型
+   */
+  set colorType(value) {
+    this._colorType = value;
+    if (this.heatMapInstance)
+      this.heatMapInstance.configure({
+        gradient: this.node.getColorStep(value, this.colorStep)
+      });
+    if (this.cubeHeatMap) this.cubeHeatMap.material.uniforms.heightMap.value.needsUpdate = true;
+  }
+
+  get colorType() {
+    return this._colorType;
+  }
+
+  /**
+   * 设置/获取自定义颜色
+   */
+  set colorStep(value) {
+    this._colorStep = value;
+    if (this.heatMapInstance && this.colorType === 'custom') {
+      this.heatMapInstance.configure({
+        gradient: this.node.getColorStep(this.colorType, value)
+      });
+      if (this.cubeHeatMap) this.cubeHeatMap.material.uniforms.heightMap.value.needsUpdate = true;
+    }
+  }
+
+  get colorStep() {
+    return this._colorStep;
   }
 
   /**
@@ -104,12 +200,32 @@ export default class CubeHeatMapProxy extends BaseProxy {
 
         canvas.width = this.canvasSize;
         canvas.height = this.canvasSize;
-        const { height, path, density } = data;
+        const {
+          height,
+          path,
+          density,
+          precision,
+          wireframe,
+          colorType,
+          colorStep,
+          maxOpacity,
+          blur,
+          opacity
+        } = data;
         this.path = path;
 
         this.height = height;
         this.density = density;
+        this.precision = precision;
+        this.node.setMapInstance(data, canvas);
+        this.blur = blur;
+        this.colorType = colorType;
+        this.colorStep = colorStep;
+        this.maxOpacity = maxOpacity;
+        this.opacity = opacity;
         this.node.creatHeatMap(data, canvas);
+        this.wireframe = wireframe;
+        this.position = this.node._position;
       }
     }
   }

@@ -12,7 +12,7 @@ export default class ModelProxy extends EffectProxy {
     super(app, params);
     this.isModel = true;
     this._url = null; // 资源路径
-    this._isLoop = null; // 动画循环状态】
+    this._isLoop = null; // 动画循环状态
     this._animation = null;
 
     this._removed = false;
