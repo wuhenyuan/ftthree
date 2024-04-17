@@ -80,10 +80,10 @@ class BaseProxy extends Base {
     this._followMouse = value;
     if (this._followMouse) {
       this.app.helpers.addMouseHelper(this);
-      this.node.ignoreRaycast = true;
+      this.ignoreRaycast = true;
     } else {
       this.app.helpers.removeMouseHelper(this);
-      this.node.ignoreRaycast = false;
+      this.ignoreRaycast = false;
     }
   }
 
@@ -100,6 +100,7 @@ class BaseProxy extends Base {
     const position = new Vector3().fromArray(point);
     const newPosition = ObjectUtils.utilsObjectFitToPoint(this.node, position);
     this.position = newPosition.toArray();
+    this.node.updateMatrixWorld(true);
   }
 
   /**
@@ -404,8 +405,25 @@ class BaseProxy extends Base {
    * @param {object} obj - 跟自身检测的对象 
    */
   intersectObject(obj) {
-    if (obj.isProxy) return false;
+    if (!obj.isProxy || !obj.node) return false;
     return this.node._intersectObject(obj.node);
+  }
+
+  /**
+   * @description 根据类型与当前物体做碰撞检测
+   * @param {string} type - 类型 
+   */
+  intersectObjectByType(type) {
+    const objects = this.app.objects.getObjectByType(type);
+    let intersect = false;
+    if (objects && objects.length) {
+      objects.forEach(el => {
+        if(!intersect && el.intersectObject(this)) {
+          intersect = true;
+        }
+      });
+    }
+    return intersect;
   }
 
   clone() {

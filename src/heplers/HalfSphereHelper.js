@@ -22,11 +22,10 @@ export default class HalfSphereHelper extends BaseHelper {
     this.node = new Mesh(geometry, material);
     
     this.node.renderOrder = 99;
-    this.node.ignoreRaycast = true;
-
     this.visible = false;
     this.opacity = 0.5; // 透明度
     this._position = [0, 0, 0];
+    this.ignoreRaycast = true;
   }
 
   /**

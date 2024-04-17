@@ -10,6 +10,7 @@ export default class Base {
     this._position = null; // 坐标
     this._scale = null; // 缩放
     this._rotation = null; // 旋转
+    this._ignoreRaycast = false;  // 是否不被射线检测
   }
 
   deserialize(data) {
@@ -121,6 +122,19 @@ export default class Base {
   }
 
   /**
+   * @description 设置/获取物体是否不被射线检测
+   * @param {boolean} value - 是否不被射线检测
+   */
+  set ignoreRaycast(value) {
+    this._ignoreRaycast = !!value;
+    this.node.ignoreRaycast = !!value;
+  }
+
+  get ignoreRaycast() {
+    return this._ignoreRaycast;
+  }
+
+  /**
    * 遍历对象
    *
    * @param {Function} callback-回调函数
@@ -227,4 +241,5 @@ export default class Base {
       node.removeFromParent();
     }
   }
+
 }

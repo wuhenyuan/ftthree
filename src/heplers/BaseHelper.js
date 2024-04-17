@@ -10,7 +10,6 @@ export default class BaseHelper extends Base {
     this.isHelper = true;
     this.offsetY = 0.01; 
     this.rendererOrder = 99;
-    this.ignoreRaycast = true;
   }
 
   /**

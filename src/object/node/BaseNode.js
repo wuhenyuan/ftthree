@@ -10,7 +10,6 @@ Object3D.prototype._hasProxy = function () {
   return this.userData?.__pId !== undefined;
 };
 
-
 /**
  * 获取o3d原始缩放
  */
@@ -46,7 +45,6 @@ Object3D.prototype._hasEvent = function (event) {
   return false;
 };
 
-
 /**
  * 创建obb
  */
@@ -58,7 +56,7 @@ Object3D.prototype._createOBB = function () {
     obb.halfSize.copy(size).multiplyScalar(0.5);
     this.userData.obb = obb;
   }
-}
+};
 
 /**
  * 物体间碰撞检测

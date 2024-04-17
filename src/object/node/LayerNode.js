@@ -21,4 +21,16 @@ export default class LayerNode extends BaseNode {
     return isReady;
   }
 
+  // layer碰撞检测检测内部
+  _intersectObject(obj) {
+    let intersect = false; 
+    this.children.forEach(el => {
+      if (!intersect && obj._intersectObject(el)) {
+        intersect = true;
+      }
+    });
+    
+    return intersect;
+  }
+
 }
