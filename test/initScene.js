@@ -127,7 +127,8 @@ const config = {
         ssr: {
           enable: true,
           opacity:0.3,
-          thickness:0.1
+          thickness:0.1,
+          maxDistance:10
         },
         ssao: {
           enable: false,

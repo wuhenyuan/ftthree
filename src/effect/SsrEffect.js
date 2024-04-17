@@ -237,11 +237,11 @@ export default class SSREffect extends Effect {
     return this.uniforms.get('opacity').value;
   }
 
-  set quality(value) {
+  set maxDistance(value) {
     this.uniforms.get('maxDistance').value = value;
   }
 
-  get quality() {
+  get maxDistance() {
     return this.uniforms.get('maxDistance').value;
   }
 
@@ -253,5 +253,6 @@ export default class SSREffect extends Effect {
     return this._enabled;
   }
 
+ 
 
 }

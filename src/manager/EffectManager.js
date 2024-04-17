@@ -505,6 +505,7 @@ class EffectManager {
     this._passes.ssrPass = pass;
     this.ssrOpacity = opts.opacity;
     this.ssrThickness = opts.thickness;
+    this.ssrMaxDistance = opts.maxDistance;
     if (opts.enable) {
       this._effectList.push(this._passes.depthSSRPass);
       this._effectList.push(this._passes.normalSsrPass);
@@ -887,6 +888,13 @@ class EffectManager {
     return this.ssrEffect.intensity;
   }
 
+  set ssrMaxDistance(value) {
+     this.ssrEffect.maxDistance = value;
+  }
+
+  get ssrMaxDistance() {
+    return this.ssrEffect.maxDistance;
+  }
 
 
 
