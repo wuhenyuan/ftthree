@@ -9,7 +9,7 @@
 
 import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion } from 'three';
 import Box3Mixin from '../object/box/Box3Mixin';
-import { EPS } from '../constants';
+import { EPS, DirectY } from '../constants';
 
 const _v3 = new Vector3();
 
@@ -321,7 +321,7 @@ class ObjectUtils {
    * @param force - 是否强制更新
    */
   static utilsSetBoxLocal(object, excludeTest, includeTest, force) {
-    if (object.isIconNode2 || object.isWater) return;
+    if (object.isIconNode || object.isWater) return;
     if (force) {
       object.traverse(obj => {
         delete obj.boxLocal;
@@ -357,7 +357,7 @@ class ObjectUtils {
       object.traverse(obj => {
         if (excludeTest(obj)) return;
         if (
-          (obj.geometry || obj.isIconNode2 || obj.isProxyGroup) &&
+          (obj.geometry || obj.isIconNode || obj.isProxyGroup) &&
           obj.visible &&
           !obj.isWater &&
           !obj.isInstancedMesh &&
@@ -387,7 +387,7 @@ class ObjectUtils {
     object.updateMatrixWorld(true);
     const box = this.utilsGetBox(object, o => o.isContentText, undefined, true);
 
-    if (object.isIconNode2) {
+    if (object.isIconNode) {
       // dom图标拓宽100
       box.expandByScalar(100);
     }
@@ -445,23 +445,6 @@ class ObjectUtils {
   }
 
   /**
-   * 更新贴图的变换矩阵
-   *
-   * @param {Texture} map-贴图对象
-   * @param map
-   */
-  static utilsUpdateUvTransform(map) {
-    if (map.matrixAutoUpdate === true) {
-      map.updateMatrix();
-    }
-    const me = map.matrix.elements;
-    const m4 = new Matrix4();
-    m4.set(me[0], me[3], 0, me[6], me[1], me[4], 0, me[7], me[2], me[5], 0, me[8], 0, 0, 0, 1);
-
-    return m4;
-  }
-
-  /**
    * 根据object3d获取其代理对象
    *
    * @param {Array<object3d>|Object3d} objs-3d对象
@@ -483,6 +466,67 @@ class ObjectUtils {
   static utilsSetLayers(object, layer) {
     if (!object.isObject3D) return;
     object.traverse(el => el.layers.set(layer));
+  }
+
+  /**
+   * 判断json数据
+   *
+   * @param {object} data -需遍历的数据
+   * @param {Function} callback - 回调参数
+   */
+  static utilsTraverseData(data, callback) {
+    let stack = [data];
+    let obj;
+
+    while (stack.length) {
+      obj = stack.pop();
+      if (callback) callback(obj);
+
+      if (obj.children) {
+        stack = stack.concat(obj.children);
+      }
+    }
+  }
+
+  /**
+   * 对象key value对调
+   *
+   * @param {object} obj
+   */
+  static utilsKeyValueSwap(obj) {
+    return Object.keys(obj).reduce((object, key) => {
+      object[obj[key]] = key;
+      return object;
+    }, {});
+  }
+
+  /**
+   * 获取物体坐标系下的包围盒，精简版
+   *
+   * @param object - 要计算包围盒的物体
+   * @param excludeTest - 计算包围盒时要排除的物体，若没有可以不传
+   * @param includeTest - 计算包围盒时要指定的物体，若没有可以不传
+   * @param box3 - 要赋值的box3，可以不传
+   */
+  static utilsGetBoxLocal(object, excludeTest, includeTest, box3) {
+    return this.utilsGetBoxLocalEX(object, false, false, excludeTest, includeTest, box3);
+  }
+
+  /**
+   * 更新贴图的变换矩阵
+   *
+   * @param {Texture} map-贴图对象
+   * @param map
+   */
+  static utilsUpdateUvTransform(map) {
+    if (map.matrixAutoUpdate === true) {
+      map.updateMatrix();
+    }
+    const me = map.matrix.elements;
+    const m4 = new Matrix4();
+    m4.set(me[0], me[3], 0, me[6], me[1], me[4], 0, me[7], me[2], me[5], 0, me[8], 0, 0, 0, 1);
+
+    return m4;
   }
 
   /**
@@ -572,50 +616,6 @@ class ObjectUtils {
   }
 
   /**
-   * 判断json数据
-   *
-   * @param {object} data -需遍历的数据
-   * @param {Function} callback - 回调参数
-   */
-  static utilsTraverseData(data, callback) {
-    let stack = [data];
-    let obj;
-
-    while (stack.length) {
-      obj = stack.pop();
-      if (callback) callback(obj);
-
-      if (obj.children) {
-        stack = stack.concat(obj.children);
-      }
-    }
-  }
-
-  /**
-   * 对象key value对调
-   *
-   * @param {object} obj
-   */
-  static utilsKeyValueSwap(obj) {
-    return Object.keys(obj).reduce((object, key) => {
-      object[obj[key]] = key;
-      return object;
-    }, {});
-  }
-
-  /**
-   * 获取物体坐标系下的包围盒，精简版
-   *
-   * @param object - 要计算包围盒的物体
-   * @param excludeTest - 计算包围盒时要排除的物体，若没有可以不传
-   * @param includeTest - 计算包围盒时要指定的物体，若没有可以不传
-   * @param box3 - 要赋值的box3，可以不传
-   */
-  static utilsGetBoxLocal(object, excludeTest, includeTest, box3) {
-    return this.utilsGetBoxLocalEX(object, false, false, excludeTest, includeTest, box3);
-  }
-
-  /**
    * 对象的某个点贴合到目标点，默认是底部中心贴合
    *
    * @param {Object3D} object-o3d
@@ -628,7 +628,10 @@ class ObjectUtils {
   static utilsObjectFitToPoint(object, point, orientation = 'bottomCenter') {
     let vLocal;
     if (orientation === 'bottomCenter') {
-      const boxLocal = this.utilsGetBoxLocal(object);
+      const boxLocal =
+        object.boxLocal && !object.boxLocal.isEmpty()
+          ? object.boxLocal
+          : this.utilsGetBoxLocal(object);
       vLocal = boxLocal.getCenter(_v3);
       vLocal.y = boxLocal.min.y;
     }
@@ -653,6 +656,60 @@ class ObjectUtils {
     _matrix4.compose(position, _quaternion, scale);
 
     return _matrix4;
+  }
+
+  /**
+   * 根据Z轴求XY轴
+   *
+   * @param axisZ - 方向轴
+   * @returns [axisX, axisY]
+   */
+  static utilsGetAxisXYFromAxisZ(axisZ) {
+    const _x = new Vector3();
+    const _y = new Vector3();
+    const _z = axisZ;
+    _z.normalize();
+
+    _x.crossVectors(DirectY, _z);
+
+    if (_x.lengthSq() === 0) {
+      if (Math.abs(DirectY.z) === 1) {
+        _z.x += EPS;
+      } else {
+        _z.z += EPS;
+      }
+
+      _z.normalize();
+      _x.crossVectors(DirectY, _z);
+    }
+
+    _x.normalize();
+    _y.crossVectors(_z, _x);
+
+    return [_x, _y];
+  }
+
+  /**
+   * 获取平面上的随机点
+   *
+   * @param {Array|Vector3} point - 平面的基准点
+   * @param {Array|Vector3} planeNormal - 平面法线
+   * @param {number} radius - 随机范围半径, 默认1米内
+   * @returns {Array|Vector3}
+   */
+  static utilsGetPlaneRandomPoint(point, planeNormal, radius = 1) {
+    let pV3 = point;
+    let pNV3 = planeNormal;
+    if (Array.isArray(point)) {  // 数组格式
+      pV3 = new Vector3().fromArray(point);
+      pNV3 = new Vector3().fromArray(planeNormal);
+    }
+
+    const axis = this.utilsGetAxisXYFromAxisZ(pNV3)[0];
+    axis.applyAxisAngle(pNV3, Math.PI * 2 * Math.random()); // [0, 360]
+    pV3.addScaledVector(axis, radius * Math.random());
+
+    return Array.isArray(point) ? pV3.toArray() : pV3;
   }
 }
 

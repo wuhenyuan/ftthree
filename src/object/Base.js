@@ -17,6 +17,9 @@ export default class Base {
     this.rotation = data.rotation;
     this.scale = data.scale;
     this.visible = data.visible;
+    this.renderOrder = data.renderOrder;
+    this.castShadow = !!data.castShadow;
+    this.receiveShadow = !!data.receiveShadow;
   }
 
   /**
@@ -27,10 +30,10 @@ export default class Base {
     if (!BaseUtils.isBoolean(value) || this._visible === value) return;
     this._visible = !!value;
     let target = this.node;
-      if (this.isInstanced && this.node.proxyGroup) {
-        // 
-        target = this.node.proxyGroup;
-      }
+    if (this.isInstanced && this.node.proxyGroup) {
+      //
+      target = this.node.proxyGroup;
+    }
     if (target) {
       target.visible = this._visible;
     }
@@ -48,7 +51,7 @@ export default class Base {
     if (Array.isArray(value)) {
       let target = this.node;
       if (this.isInstanced && this.node.proxyGroup) {
-        // 
+        //
         target = this.node.proxyGroup;
       }
 
@@ -67,7 +70,7 @@ export default class Base {
   // set px(value) {
   //   if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
   //     const pos = this.position;
-  //     if (BaseUtils.isArray(pos)) 
+  //     if (BaseUtils.isArray(pos))
   //       pos[0] = value;
   //     this.node.position.x = Number(value);
   //   }
@@ -80,6 +83,60 @@ export default class Base {
   // }
 
   /**
+   * @description 设置/获取物体渲染顺序
+   * @param {number} value - 渲染顺序
+   */
+  set renderOrder(value) {
+    if (value === undefined) return;
+    this.node.renderOrder = value;
+  }
+
+  get renderOrder() {
+    return this.node?.renderOrder;
+  }
+
+  /**
+   * @description 设置/获取物体是否投射阴影
+   * @param {boolean} value - 是否投射阴影
+   */
+  set castShadow(value) {
+    if (this.node) this.node.castShadow = value;
+  }
+
+  get castShadow() {
+    return this.node?.castShadow;
+  }
+
+  /**
+   * @description 设置/获取物体是否接受阴影
+   * @param {boolean} value - 是否接受阴影
+   */
+  set receiveShadow(value) {
+    if (value === undefined || this.node?.isLightNode) return;
+    this.node.receiveShadow = value;
+  }
+
+  get receiveShadow() {
+    return this.node?.receiveShadow;
+  }
+
+  /**
+   * 遍历对象
+   *
+   * @param {Function} callback-回调函数
+   * @param callback
+   */
+  traverse(callback) {
+    callback(this);
+
+    const { children } = this;
+
+    for (let i = 0, l = children.length; i < l; i++) {
+      children[i].traverse(callback);
+    }
+  }
+
+  /**
    * @description 设置/获取物体旋转
    * @param {Array<number>} value - 设置物体相对旋转（角度）
    */
@@ -87,7 +144,7 @@ export default class Base {
     if (Array.isArray(value)) {
       let target = this.node;
       if (this.isInstanced && this.node.proxyGroup) {
-        // 
+        //
         target = this.node.proxyGroup;
       }
       target.rotation.set(...MathTool.anglesToRadians(value));
@@ -110,7 +167,7 @@ export default class Base {
     if (Array.isArray(value)) {
       let target = this.node;
       if (this.isInstanced && this.node.proxyGroup) {
-        // 
+        //
         target = this.node.proxyGroup;
       }
       target.scale.set(...value);
@@ -132,7 +189,8 @@ export default class Base {
    */
   add(object) {
     if (!object || !object.isProxy) return;
-    if (object.parent) {  // 存在父级
+    if (object.parent) {
+      // 存在父级
       ObjectUtils.utilsArrayRemoveNode(object.parent.children, object);
     }
     ObjectUtils.utilsArrayAddNode(this.children, object);

@@ -81,7 +81,8 @@ module.exports = {
           'node',
           'path',
           'element',
-          'canvas'
+          'canvas',
+          'model'
         ]
       }
     ],

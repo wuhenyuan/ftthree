@@ -14,6 +14,7 @@ export default class ModelProxy extends EffectProxy {
     this._url = null; // 资源路径
     this._isLoop = null; // 动画循环状态
     this._animation = null;
+    this.isInstanced = false; // 是否实例化版本
 
     this._removed = false;
     this._useStyle = true; // 使用样式标识, 只有设置true, getStyle才有效
@@ -87,16 +88,20 @@ export default class ModelProxy extends EffectProxy {
       ObjectUtils.utilsDisposeMesh(this.node.model);
     }
 
+    this.attachModel(scene, animations);
+  }
+
+  attachModel(model, animations) {
     if (this.useStyle) {
       // 不可修改材质
-      scene.animations = [];
-      const clonedScene = cloneObject3D(scene);
+      model.animations = [];
+      const clonedScene = cloneObject3D(model);
       clonedScene.animations = animations;
 
       this.node.model = clonedScene;
     } else {
       // 不可修改材质
-      this.node.model = scene.clone();
+      this.node.model = model.clone();
     }
   }
 
@@ -116,54 +121,79 @@ export default class ModelProxy extends EffectProxy {
    *
    * @param data
    * @param {boolean} data.useInstance - 是否使用实例化版
+   * @param {Function} data.complete - 完成后触发回调事件
    */
   async deserialize(data) {
     if (data.url && (data.url !== this.url || !this.node)) {
-      const node = this.objects.createNode(data.type);
-      this.node = node;
-      if (data.useStyle !== undefined) this._useStyle = data.useStyle; // 对象是否允许修改材质样式
-      if (node) {
+      this.createNode(data);
+
+      if (data.useStyle !== undefined) this.useStyle = data.useStyle; // 对象是否允许修改材质样式
+
+      if (this.node) {
         await this.load(data.url);
 
         if (this.isReady) {
-          if (data.useInstance) {
-            // 实例化不兼容子节点修改
-            data.children = [];
-            this.createInstance(this);
-            await super.deserialize(data);
-          } else {
-            let target;
-            ObjectUtils.utilsTraverseData(data, async el => {
-              if (el === data) {
-                // parent
-                target = node;
-                await super.deserialize(el);
-                this.animation = data.animation;
-                this.isLoop = data.isLoop;
-              } else {
-                // child
-                target = this.objects.getObject3dByName(el.name, node); // 子节点初始化时通过名称查询
-                if (!target._hasProxy()) {
-                  let params;
-                  if (!el.type || !ProxyMappingType[el.type]) {
-                    params = {
-                      ...el,
-                      type: 'common'
-                    };
-                  } else {
-                    params = el;
-                  }
-                  this.objects.createObjectFromNode(params, target);
-                  // childProxy._styleType = StyleMappingType[this.constructor.type]; // 同步材质类型
-                }
-              }
-            });
-          }
-
-          if (data.complete) data.complete(this);
+          this.deserializeAfterReady(data);
         }
       }
     }
+  }
+
+  /**
+   * 创建node
+   *
+   * @param data
+   * @param {string} data.type - node类型
+   */
+  createNode(data) {
+    const node = this.objects.createNode(data.type);
+    this.node = node;
+  }
+
+  /**
+   * 模型准备就绪后反序列化
+   *
+   * @param data
+   * @param {boolean} data.useInstance - 是否使用实例化版
+   * @param {Function} data.complete - 完成后触发回调事件
+   * @param {boolean} force - 是否强制创建children代理
+   */
+  deserializeAfterReady(data, force) {
+    const { node } = this;
+    if (data.useInstance) {
+      // 实例化不兼容子节点修改
+      data.children = [];
+      this.createInstance(this);
+      super.deserialize(data);
+    } else {
+      let target;
+      ObjectUtils.utilsTraverseData(data, el => {
+        if (el === data) {
+          // parent
+          target = node;
+          super.deserialize(el);
+          this.animation = data.animation;
+          this.isLoop = data.isLoop;
+        } else {
+          // child
+          target = this.objects.getObject3dByName(el.name, node); // 子节点初始化时通过名称查询
+          if (!target._hasProxy() || force) {
+            let params;
+            if (!el.type || !ProxyMappingType[el.type]) {
+              params = {
+                ...el,
+                type: 'common'
+              };
+            } else {
+              params = el;
+            }
+            this.objects.createObjectFromNode(params, target);
+          }
+        }
+      });
+    }
+
+    if (data.complete) data.complete(this);
   }
 
   removeFromParent() {
@@ -179,9 +209,12 @@ export default class ModelProxy extends EffectProxy {
    */
   copy(source) {
     super.copy(source);
-    this.deserialize(source);
-
+    this.createNode(source);
+    if (source.useStyle !== undefined) this.useStyle = source.useStyle; // 对象是否允许修改材质样式
     if (source.node.parent) this.objects.addObject(this); // 同步加入场景中
+
+    this.attachModel(source.node.model, source.node.model.animations);
+    this.deserializeAfterReady(source, true);
 
     return this;
   }
@@ -196,8 +229,7 @@ export default class ModelProxy extends EffectProxy {
     const obj = object || new this.constructor(source.app, {});
 
     if (!object) {
-      const node = source.objects.createNode(source.type);
-      obj.node = node;
+      obj.createNode(source);
       obj._url = source.url;
     }
     let nodeInstance = this.node;

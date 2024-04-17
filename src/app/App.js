@@ -725,7 +725,12 @@ class App {
    * @param  {object} node - 节点对象
    */
   getObjectByNode(node) {
-    return this.objects.getObjectById(node.userData.__pId);
+    if (!node) return null;
+    const _node = ObjectUtils.utilsFindParent(node, obj => {
+      return obj._hasProxy();
+    });
+    if (!_node) return null;
+    return this.objects.getObjectById(_node.userData.__pId);
   }
 
   /**

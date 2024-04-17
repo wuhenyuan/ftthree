@@ -1,4 +1,12 @@
-import { AnimationMixer, LoopRepeat, LoopOnce, Group, InstancedMesh, Matrix4, InstancedBufferAttribute } from 'three';
+import {
+  AnimationMixer,
+  LoopRepeat,
+  LoopOnce,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  InstancedBufferAttribute
+} from 'three';
 import BaseNode from './BaseNode';
 import { AnimationType } from '../../enum';
 import { ObjectUtils } from '../../utils';
@@ -71,9 +79,9 @@ export default class ModelNode extends BaseNode {
   }
 
   getInstance() {
-    const {model} = this;
+    const { model } = this;
     if (this.instance) return this.instance;
-    const instancedGroup = new Group()
+    const instancedGroup = new Group();
     instancedGroup.isInstancedGroup = true;
 
     const isJointAnimation = this.animationType === AnimationType.Joint;
@@ -84,7 +92,6 @@ export default class ModelNode extends BaseNode {
     let g;
     model.traverse(el => {
       if (el.isMesh) {
-
         if (el.isMesh) {
           if (isJointAnimation) {
             if (!el.originGeometry) el.originGeometry = el.geometry.clone();
@@ -98,7 +105,7 @@ export default class ModelNode extends BaseNode {
           instancedGroup.add(instancedMesh);
         }
       }
-    })
+    });
 
     wMatrix.decompose(this.position, this.quaternion, this.scale);
 
@@ -126,13 +133,15 @@ export default class ModelNode extends BaseNode {
     this.proxyGroup = this.createProxyGroup(matrix);
     matrix.proxyGroup = this.proxyGroup;
 
-    if (this.model) this.model.removeFromParent();  // 删除非实例化内容
+    this.proxyGroup.boxLocal = sourceNode.model.boxLocal;
+    this.boxLocal = sourceNode.boxLocal;
+
+    if (this.model) this.model.removeFromParent(); // 删除非实例化内容
     this.model = this.proxyGroup;
 
     this.updateInstance();
 
-    if (instanceParent) instanceParent.add(instance); 
-    
+    if (instanceParent) instanceParent.add(instance);
   }
 
   /**
@@ -140,7 +149,7 @@ export default class ModelNode extends BaseNode {
    */
   updateInstance() {
     const { instance } = this;
-    const validMatrix = instance.instanceMatrix.filter((el) => {
+    const validMatrix = instance.instanceMatrix.filter(el => {
       return el._visible;
     });
     const validLength = validMatrix.length;
@@ -209,6 +218,8 @@ export default class ModelNode extends BaseNode {
         this.animationMixer = new AnimationMixer(model);
         this.updateAnimationState();
       }
+
+      ObjectUtils.utilsSetBoxLocal(this);
     }
   }
 

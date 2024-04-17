@@ -1,6 +1,7 @@
-import { Object3D, Material, Mesh } from 'three';
+import { Object3D, Material, Mesh, Vector3 } from 'three';
+import { OBB } from 'three/examples/jsm/math/OBB';
 import NodeMixin from './NodeMixin';
-import { BaseUtils } from '../../utils';
+import { BaseUtils, ObjectUtils } from '../../utils';
 
 /**
  * object3d检查是否已经创建代理对象方法
@@ -9,24 +10,72 @@ Object3D.prototype._hasProxy = function () {
   return this.userData?.__pId !== undefined;
 };
 
+
+/**
+ * 获取o3d原始缩放
+ */
 Object3D.prototype._getOriginalScale = function () {
   if (!this.userData.originalScale) this.userData.originalScale = this.scale.toArray();
   return this.userData.originalScale;
 };
 
+/**
+ * 获取o3d原始旋转
+ */
 Object3D.prototype._getOriginalRotation = function () {
   if (!this.userData.originalRotation) this.userData.originalRotation = this.rotation.toArray();
   return this.userData.originalRotation;
 };
 
+/**
+ * 获取o3d原始坐标
+ */
 Object3D.prototype._getOriginalPosition = function () {
   if (!this.userData.originalPosition) this.userData.originalPosition = this.position.toArray();
   return this.userData.originalPosition;
 };
 
+/**
+ * 查询o3d是否存在事件
+ *
+ * @param event
+ */
 Object3D.prototype._hasEvent = function (event) {
   if (this._listeners === undefined) return false;
   if (this._listeners[event.type]) return true;
+  return false;
+};
+
+
+/**
+ * 创建obb
+ */
+Object3D.prototype._createOBB = function () {
+  if (!this.userData.obb) {
+    const obb = new OBB();
+    ObjectUtils.utilsSetBoxLocal(this);
+    const size = this.boxLocal.getSize(new Vector3());
+    obb.halfSize.copy(size).multiplyScalar(0.5);
+    this.userData.obb = obb;
+  }
+}
+
+/**
+ * 物体间碰撞检测
+ *
+ * @param obj
+ */
+Object3D.prototype._intersectObject = function (obj) {
+  if (!obj) return false;
+  this._createOBB();
+  obj._createOBB();
+  const obb1 = this.userData.obb.clone();
+  const obb2 = obj.userData.obb.clone();
+  obb1.applyMatrix4(this.matrixWorld);
+  obb2.applyMatrix4(obj.matrixWorld);
+  if (obb1.intersectsOBB(obb2) === true) {
+    return true;
+  }
   return false;
 };
 

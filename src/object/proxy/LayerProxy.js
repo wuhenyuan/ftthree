@@ -1,4 +1,4 @@
-import { ObjectUtils } from '../../utils';
+import { ObjectUtils, BaseUtils } from '../../utils';
 import BaseProxy from './BaseProxy';
 
 export default class LayerProxy extends BaseProxy {
@@ -8,6 +8,7 @@ export default class LayerProxy extends BaseProxy {
     super(app, params);
     this.isLayer = true;
     this._removed = false;
+    this._visible = null;
   }
 
   add(object) {
@@ -15,7 +16,18 @@ export default class LayerProxy extends BaseProxy {
     if (object.node) this.node.add(object.node);
   }
 
-  shouldDeserialize() {}
+
+  set visible(value) {
+    if (!BaseUtils.isBoolean(value) || this._visible === value) return;
+    super.visible = !!value;
+    this.children.forEach(el => {
+      el.visible = !!value;
+    });
+  }
+
+  get visible() {
+    return this._visible;
+  }
 
   /**
    *  序列化方法

@@ -78,7 +78,7 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   set angle(value) {
-    this.node.angle = MathTool.utilsDegToRad(value) || 0.68;
+    this.node.angle = MathTool.angleToRadian(value) || 0.68;
   }
 
   get angle() {

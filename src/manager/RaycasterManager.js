@@ -168,6 +168,7 @@ export default class RaycasterManager {
     let id;
     let topObject;
     let distance;
+    let normalWorld = [];
     if (result) {
       position = result?.point.toArray() || [];
       normal = result?.face?.normal?.toArray() || [];
@@ -175,11 +176,15 @@ export default class RaycasterManager {
       id = object ? object.id : null;
       topObject = object ? ObjectUtils.utilsFindParent(object, obj => !obj.parent) : null;
       distance = result.distance;
+      if (result?.face?.normal) {
+        normalWorld = result.face.normal.clone().applyMatrix4(result.object.matrixWorld).sub(new Vector3().applyMatrix4(result.object.matrixWorld)).normalize().toArray();
+      }
     }
 
     return {
       position,
       normal,
+      normalWorld,
       id,
       object,
       distance,

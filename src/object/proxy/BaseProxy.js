@@ -66,10 +66,6 @@ class BaseProxy extends Base {
     return this._node;
   }
 
-  // get object() {
-  //   return this.node;
-  // }
-
   get save2Tree() {
     return this.app.objects.save2Tree.bind(this.app.objects);
   }
@@ -107,44 +103,6 @@ class BaseProxy extends Base {
   }
 
   /**
-   * @description 设置/获取物体渲染顺序
-   * @param {number} value - 渲染顺序
-   */
-  set renderOrder(value) {
-    if (value === undefined) return;
-    this.node.renderOrder = value;
-  }
-
-  get renderOrder() {
-    return this.node?.renderOrder;
-  }
-
-  /**
-   * @description 设置/获取物体是否投射阴影
-   * @param {boolean} value - 是否投射阴影
-   */
-  set castShadow(value) {
-    if (this.node) this.node.castShadow = value;
-  }
-
-  get castShadow() {
-    return this.node?.castShadow;
-  }
-
-  /**
-   * @description 设置/获取物体是否接受阴影
-   * @param {boolean} value - 是否接受阴影
-   */
-  set receiveShadow(value) {
-    if (value === undefined || this.node?.isLightNode) return;
-    this.node.receiveShadow = value;
-  }
-
-  get receiveShadow() {
-    return this.node?.receiveShadow;
-  }
-
-  /**
    * @description 设置userData信息
    * @param {object} e
    * @param {string|number} e.id - 查询id
@@ -171,9 +129,6 @@ class BaseProxy extends Base {
   async deserialize(data) {
     if (this.node) {
       super.deserialize(data);
-      this.renderOrder = data.renderOrder;
-      this.castShadow = !!data.castShadow;
-      this.receiveShadow = !!data.receiveShadow;
       this.setupUserData({ id: this.id });
       this.resetStyle(data.style);
     }
@@ -204,8 +159,6 @@ class BaseProxy extends Base {
    * 是否存在style设置方式
    */
   get hasStyle() {
-    // const _hasStyle = this._hasStyle || ObjectUtils.utilsFindParent(this, obj => obj.useStyle);
-    // this._hasStyle = !!_hasStyle;
     return this.useStyle;
   }
 
@@ -226,6 +179,10 @@ class BaseProxy extends Base {
 
   get useStyle() {
     return this._useStyle;
+  }
+
+  set useStyle(value) {
+    this._useStyle = !!value;
   }
 
   /**
@@ -443,19 +400,12 @@ class BaseProxy extends Base {
   }
 
   /**
-   * 遍历对象
-   *
-   * @param {Function} callback-回调函数
-   * @param callback
+   * @description 物体间的碰撞检测
+   * @param {object} obj - 跟自身检测的对象 
    */
-  traverse(callback) {
-    callback(this);
-
-    const { children } = this;
-
-    for (let i = 0, l = children.length; i < l; i++) {
-      children[i].traverse(callback);
-    }
+  intersectObject(obj) {
+    if (obj.isProxy) return false;
+    return this.node._intersectObject(obj.node);
   }
 
   clone() {

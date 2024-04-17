@@ -7,6 +7,8 @@ export default class TransformController extends BaseController {
   constructor(app) {
     super(app);
 
+    this.uuid = MathTool.generateUUID();
+
     this.mainControls = this.createControls();
     this.app.scene.add(this.mainControls);
 
@@ -52,7 +54,7 @@ export default class TransformController extends BaseController {
         const proxy = this.app.getObjectByNode(object);
         if (proxy) {
           this.updateTransForm(event.target.mode, proxy);
-          this.app.events.emitTransformEvent(proxy, event.target.mode);
+          this.app.events.emitTransformEvent(this, proxy, event.target.mode);
         }
       }
 
@@ -65,7 +67,7 @@ export default class TransformController extends BaseController {
         const proxy = this.app.getObjectByNode(object);
         if (proxy) {
           this.updateTransForm(event.target.mode, proxy);
-          this.app.events.emitTransformEndEvent(proxy, event.target.mode);
+          this.app.events.emitTransformEndEvent(this, proxy, event.target.mode);
         }
       }
       setTimeout(() => {
@@ -194,5 +196,44 @@ export default class TransformController extends BaseController {
    */
   getLesserMode() {
     return this.lesserControls.mode;
+  }
+
+  get events() {
+    return this.app.events;
+  }
+
+   /**
+    * 绑定事件
+    *
+    * @param {string} eventType - 事件类型名称
+    * @param {Function} callback - 事件触发的回调事件
+    * @param {string} tag - 事件标签，可用于移除事件绑定
+    * @returns
+    */
+   on(eventType, callback, tag) {
+    this.events.addEventListener(eventType, callback, this, false, tag);
+  }
+
+  /**
+   * 绑定一次性事件（只触发一次）
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function} callback - 事件触发的回调事件
+   * @param {string} tag - 事件标签，可用于移除事件绑定
+   * @returns
+   */
+  one(eventType, callback, tag) {
+    this.events.addEventListener(eventType, callback, this, true, tag);
+  }
+
+  /**
+   * 移除事件绑定
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function|string} callback - 事件触发的回调事件或者事件标签
+   * @returns
+   */
+  off(eventType, callback) {
+    this.events.removeEventListener(eventType, callback, this);
   }
 }

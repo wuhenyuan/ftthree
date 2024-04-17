@@ -1,5 +1,6 @@
 import { Vector2, Vector3 } from 'three';
 import { ObjectUtils } from '../utils';
+import { _pointerHoverEvent, _pointerMoveEvent } from '../events';
 
 /**
  * 鼠标、键盘输入事件管理器
@@ -28,8 +29,8 @@ export default class InputManager {
     this.boundingClientRect = this.domElement.getBoundingClientRect(); // rect
 
     this.controlActivated = false; // 控制器是否处于活跃状态，避免指针事件冲突
-    this.dragging = false; //
     this.keydowning = false;
+    this.curRaycastResults = null;  // 记录当前射线结果
 
     this.boundResizeHandler = this.onResize.bind(this);
     this.boundPointerDownHandler = this.onPointerDown.bind(this);
@@ -132,12 +133,16 @@ export default class InputManager {
       this.app.events.emitHoverEvent(results, event);
     }
 
-    if (this.app.helpers.enabledMouseHelper || this.app.events.hasEvent('pointerhover')) {
+    this.curRaycastResults = null;  // 清空历史记录
+
+    if (this.app.helpers.enabledMouseHelper || this.app.events.hasEvent(_pointerHoverEvent.type)) {
       const results = this.app.raycaster.intersectObjects(event, [this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer], true);
       // console.log(results);
       if (results.length) {
         this.app.helpers.updateMouseHelper(results[0]);
       }
+
+      this.curRaycastResults = results;
 
       this.app.events.emitPointerEvent(event, 'pointerhover', results); // 触发指针事件
     }
@@ -156,7 +161,12 @@ export default class InputManager {
     if (!this.enabled) return;
     if (this.pointers.id === undefined) return;
     // console.log('onPointerMove: ', event);
-    this.app.events.emitPointerEvent(event); // 触发指针事件
+
+    if (this.app.events.hasEvent(_pointerMoveEvent.type)) {
+      const results = this.curRaycastResults || this.app.raycaster.intersectObjects(event, [this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer], true);
+
+      this.app.events.emitPointerEvent(event, undefined, results); // 触发指针事件
+    }
   }
 
   /**
@@ -181,7 +191,7 @@ export default class InputManager {
     const results = this.app.raycaster.intersectObjects(event, this.app.scene);
     console.log(results);
     this.app.events.emitClickEvent(results);
-    this.app.events.emitPointerEvent(event); // 触发指针事件
+    this.app.events.emitPointerEvent(event, undefined, results); // 触发指针事件
   }
 
   /**

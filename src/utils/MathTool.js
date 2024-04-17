@@ -178,7 +178,8 @@ class MathTool {
    * @param {number} value - 数字.
    * @param {string} [pattern="00000000"] - The pattern, default is 32 bits mode.
    * @returns {string}
-   */ static toHexNumberString(value, pattern) {
+   */
+  static toHexNumberString(value, pattern) {
     let sPattern = null;
     let sValue = null;
     if (pattern === undefined) {
@@ -312,21 +313,6 @@ class MathTool {
     return MathUtils.normalizeVector(dir);
   }
 
-  /**
-   * @description 角度转弧度
-   * @param {number} deg - 角度
-   */
-  static utilsDegToRad(deg) {
-    return MathUtils.degToRad(deg);
-  }
-
-  /**
-   * @description 弧度转角度
-   * @param {number}rad - 弧度
-   */
-  static utilsRadToDeg(rad) {
-    return MathUtils.radToDeg(rad);
-  }
 
   /**
    * @description 生成随机uuid

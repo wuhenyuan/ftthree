@@ -150,12 +150,15 @@ export default class EventManager extends EventEmitter {
   /**
    * 触发对象矩阵发生变换触发事件
    *
+   * @param context -事件上下文
    * @param {object} obj - 绑定事件代理对象
+   * @param object
    * @param {string} mode - 变换的方式
    */
-  emitTransformEvent(obj, mode) {
-    this.emit(_transformEvent.type, obj, {
-      mode
+  emitTransformEvent(context, object, mode) {
+    this.emit(_transformEvent.type, context, {
+      mode,
+      object
     });
   }
 
@@ -163,11 +166,14 @@ export default class EventManager extends EventEmitter {
    * 触发对象矩阵变换结束触发事件
    *
    * @param {object} obj - 绑定事件代理对象
+   * @param context
+   * @param object
    * @param {string} mode - 变换的方式
    */
-  emitTransformEndEvent(obj, mode) {
-    this.emit(_transformEndEvent.type, obj, {
-      mode
+  emitTransformEndEvent(context, object, mode) {
+    this.emit(_transformEndEvent.type, context, {
+      mode,
+      object
     });
   }
 
@@ -262,7 +268,7 @@ export default class EventManager extends EventEmitter {
   }
 
   getEventName(event, context) {
-    if (context && context.constructor.type) return `${event}${context.uuid}`;
+    if (context && context.uuid) return `${event}${context.uuid}`;
     return event;
   }
 
@@ -324,7 +330,7 @@ export default class EventManager extends EventEmitter {
       const [arg0] = args;
       arg0.type = event;
       if (context) arg0.eventTarget = context;
-      if (this.hasEvent(event, context)) console.log(arg0);
+      // if (this.hasEvent(event, context)) console.log(arg0);
     }
     super.emit(this.getEventName(event, context), ...args);
   }
