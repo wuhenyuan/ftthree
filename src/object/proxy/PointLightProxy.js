@@ -60,6 +60,15 @@ export default class PointLightProxy extends LightProxy {
     return this.node.shadow.camera;
   }
 
+  set decay(value) {
+    this._decay = value || 2;
+    this.node.decay = this._decay;
+  }
+
+  get decay() {
+    return this._decay;
+  }
+
   set distance(value) {
     this.node.distance = value;
     this.camera = { near: 60, far: value || 8192 };

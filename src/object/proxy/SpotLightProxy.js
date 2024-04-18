@@ -95,6 +95,7 @@ export default class SpotLightProxy extends LightProxy {
 
   set decay(value) {
     this._decay = value || 2;
+    this.node.decay = this._decay;
   }
 
   get decay() {

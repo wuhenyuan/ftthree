@@ -6,7 +6,7 @@ class SpotLightNode extends NodeMixin(SpotLight) {
 
   static type = 'SpotLight';
 
-  constructor(color, intensity, distance = 0, angle = Math.PI / 3, penumbra = 0, decay = 1) {
+  constructor(color, intensity, distance = 0, angle = Math.PI / 3, penumbra = 0, decay = 2) {
     super(color, intensity);
     this.isLightNode = true; // 灯标识
     this.isSpotLightNode = true; // 环境光标识
@@ -20,12 +20,8 @@ class SpotLightNode extends NodeMixin(SpotLight) {
     this.penumbra = penumbra;
     this.decay = decay; // for physically correct lights, should be 2.
 
-  
     return this;
   }
-
- 
-
 }
 
 export default SpotLightNode;
