@@ -529,6 +529,37 @@ class ObjectUtils {
     return m4;
   }
 
+   /**
+    * hsv转rgb
+    *
+    * @param {Texture} map-贴图对象
+    * @param map
+    * @param h
+    * @param s
+    * @param v
+    * @param color
+    */
+  static utilsHSVtoRGB(h, s, v, color) {
+    let r;
+    let g;
+    let b;
+    const i = Math.floor(h * 6);
+    const f = h * 6 - i;
+    const p = v * (1 - s);
+    const q = v * (1 - f * s);
+    const t = v * (1 - (1 - f) * s);
+    switch (i % 6) {
+        case 0: r = v; g = t; b = p; break;
+        case 1: r = q; g = v; b = p; break;
+        case 2: r = p; g = v; b = t; break;
+        case 3: r = p; g = q; b = v; break;
+        case 4: r = t; g = p; b = v; break;
+        case 5: r = v; g = p; b = q; break;
+        default: break;
+    }
+    color.setRGB(r, g, b);
+  }
+
   /**
    * 计算 矩阵1 乘 矩阵2 , 不会改变原矩阵
    *

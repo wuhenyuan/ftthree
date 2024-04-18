@@ -18,6 +18,7 @@ import SkyFlyLineNode from '../line/SkyFlyLineNode';
 import RiseCloudNode from './point/RiseCloudNode';
 import WeatherNode from './point/weatherNode';
 import LayerNode from './LayerNode';
+import VolumeLightNode from '../light/volumeLight/VolumeLightNode';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -44,4 +45,5 @@ export default function registerNode(context) {
   context.registerNode(RiseCloudNode);
   context.registerNode(WeatherNode);
   context.registerNode(LayerNode);
+  context.registerNode(VolumeLightNode);
 }

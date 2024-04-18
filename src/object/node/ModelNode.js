@@ -162,6 +162,10 @@ export default class ModelNode extends BaseNode {
         validMatrix[i]._instanceId = i;
         el.setMatrixAt(i, validMatrix[i]);
       }
+
+      // 更新bounding
+      el.computeBoundingBox();
+      el.computeBoundingSphere();
     });
   }
 

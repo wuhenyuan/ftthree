@@ -160,6 +160,12 @@ export default class EventManager extends EventEmitter {
       mode,
       object
     });
+
+    let target = object.node;
+    if (object.isInstanced) target = object.node.proxyGroup;
+
+    target.dispatchEvent(_transformEvent);
+
   }
 
   /**

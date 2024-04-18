@@ -9,6 +9,7 @@ import RaycasterManager from './RaycasterManager';
 import PropertiesManager from './PropertiesManager';
 import EffectManager from './EffectManager';
 import HelperManager from './HelperManager';
+import SkyManager from './SkyManager';
 
 export {
   AnimationManager,
@@ -21,5 +22,6 @@ export {
   RaycasterManager,
   PropertiesManager,
   EffectManager,
-  HelperManager
+  HelperManager,
+  SkyManager
 };

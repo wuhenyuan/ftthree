@@ -53,8 +53,9 @@ module.exports = {
     'no-continue': 0, // 禁止使用continue
     'import/no-unresolved': [2, { ignore: ['^@/'] }],
     'class-methods-use-this': 'off',
-    'array-callback-return': 0,
+    'array-callback-return': 0,  // 允许使用位运算符
     'prefer-rest-params': 0,   // 允许使用 arguments
+    "no-bitwise": 0,
     'no-param-reassign': [
       'error',
       {
@@ -82,7 +83,8 @@ module.exports = {
           'path',
           'element',
           'canvas',
-          'model'
+          'model',
+          'uniforms'
         ]
       }
     ],

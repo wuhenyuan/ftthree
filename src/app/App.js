@@ -46,13 +46,15 @@ import {
   RaycasterManager,
   PropertiesManager,
   EffectManager,
-  HelperManager
+  HelperManager,
+  SkyManager
 } from '../manager';
 import { ToneMappingType, OutputColorSpace } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
 import { _sceneLoadingEvent } from '../events';
+import VolumeLightRenderer from '../object/light/volumeLight/VolumeLightRenderer';
 
 class App {
   /**
@@ -99,6 +101,7 @@ class App {
     this.initController();
     this.initRenderer(environment.renderer);
     this.initCss3dRenderer();
+    this.initVolumeLightRenderer();
 
     this.objectManger = new ObjectManager(this);
 
@@ -121,6 +124,7 @@ class App {
     this.raycasterManager = new RaycasterManager(this);
 
     this.helperManager = new HelperManager(this);
+    this.skyManager = new SkyManager(this, params.environment.sky);
 
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
@@ -158,6 +162,7 @@ class App {
       const time = this.clock.getElapsedTime(); // 总时间
       this.camera.update();
       this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
+      this.volumeLightRenderer.render();
       if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
       if (!this.EffectManager.enable) {
@@ -328,6 +333,8 @@ class App {
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = params.exposure || 1;
 
+    // this.renderer._useLegacyLights = true;
+
     //
     this.renderer.outputColorSpace =
       OutputColorSpace[params.outputColorSpace] || LinearSRGBColorSpace;
@@ -335,6 +342,7 @@ class App {
 
     this.shadowManager = new ShadowManager(this);
     this.shadowManager.setEnabled(params.shadowEnabled);
+
   }
 
   initCss3dRenderer() {
@@ -346,6 +354,10 @@ class App {
     this.domElement.parentElement.appendChild(this.CSS3DRenderer.domElement);
     // this.CSS3DRenderer.render(this.scene, this.camera);
     this.CSS3DRenderer.setSize(this.size[0], this.size[1]);
+  }
+
+  initVolumeLightRenderer() {
+    this.volumeLightRenderer = new VolumeLightRenderer(this.renderer, this.activeCamera);
   }
 
   /**
@@ -409,6 +421,10 @@ class App {
     return this.helperManager;
   }
 
+  get sky() {
+    return this.skyManager;
+  }
+
   initBackground(value) {
     const defaultOpts = { type: 'color', value: new Color('#ffffff') };
     const param = BaseUtils.parseValue(value, defaultOpts);
@@ -456,6 +472,8 @@ class App {
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.CSS3DRenderer.setSize(this.domElement.clientWidth, this.domElement.clientHeight);
+    this.volumeLightRenderer.resize(width, height);
+    this.skyManager.resize(width, height);
     this.render();
   }
 
@@ -549,6 +567,7 @@ class App {
       this.canvas = null;
       this.CSS3DRenderer = null;
       this.size = [0, 0];
+      this.volumeLightRenderer.dispose();
       this.renderer.dispose();
       this.renderer.forceContextLoss();
       const gl = this.renderer.domElement.getContext('webgl');

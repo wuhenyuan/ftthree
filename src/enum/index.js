@@ -100,7 +100,8 @@ const ProxyMappingType = {
   skyFlyLine: 'SkyFlyLine',
   riseCloud: 'RiseCloud',
   weather: 'Weather',
-  layer: 'Layer'
+  layer: 'Layer',
+  volumeLight: 'VolumeLight'
 };
 
 /**
@@ -128,7 +129,8 @@ const NodeMappingType = {
   skyFlyLine: 'SkyFlyLine',
   riseCloud: 'RiseCloud',
   weather: 'Weather',
-  layer: 'Layer'
+  layer: 'Layer',
+  volumeLight: 'VolumeLight'
 };
 
 /**

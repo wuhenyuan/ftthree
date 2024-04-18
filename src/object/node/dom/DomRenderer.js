@@ -11,7 +11,7 @@ let _heightHalf;
 
 let _result = [];
 
-export default class RenderDOM {
+export default class DomRenderer {
     static _cache = {
       objects: new WeakMap()
     };

@@ -55,6 +55,7 @@ export default class TransformController extends BaseController {
         if (proxy) {
           this.updateTransForm(event.target.mode, proxy);
           this.app.events.emitTransformEvent(this, proxy, event.target.mode);
+          
         }
       }
 
@@ -82,7 +83,9 @@ export default class TransformController extends BaseController {
   updateTransForm(mode, object) {
     if (!object.isProxy) return;
     const _mode = this.modeMap[mode];
-    let value = object.node[_mode].toArray();
+    let target = object.node;
+    if (object.isInstanced) target = object.node.proxyGroup;
+    let value = target[_mode].toArray();
 
     if (_mode === 'rotation') value = MathTool.radiansToAngles(value.slice(0, 3));
 
@@ -129,7 +132,10 @@ export default class TransformController extends BaseController {
   attach(object) {
     if (!object || !object.isProxy) return null;
     if (object.node === this.lesserControls.object) this.detachToLesser();
-    this.mainControls.attach(object.node);
+    if (object.node.proxyGroup)
+      this.mainControls.attach(object.node.proxyGroup);
+    else 
+      this.mainControls.attach(object.node);
 
     return this.mainControls;
   }

@@ -103,6 +103,8 @@ export default class ModelProxy extends EffectProxy {
       // 不可修改材质
       this.node.model = model.clone();
     }
+
+    this.app.volumeLightRenderer.registerObject3d(this.node.model);
   }
 
   loadModel() {}

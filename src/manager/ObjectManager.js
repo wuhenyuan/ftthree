@@ -59,6 +59,9 @@ export default class ObjectManager {
 
     this.intsanceLayer = new Group();
     this.app.scene.add(this.intsanceLayer);
+
+    this.skyLayer = new Group();
+    this.app.scene.add(this.skyLayer);
   }
 
   /**
@@ -277,6 +280,8 @@ export default class ObjectManager {
       this.helperLayer.add(object.node);
     } else if (object.isLayer) {
       this.layer.add(object.node);
+    } else if(object.node.isSkyGroup) {
+      this.skyLayer.add(object.node);
     }
   }
 
