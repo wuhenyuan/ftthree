@@ -223,9 +223,9 @@ export default class ModelProxy extends EffectProxy {
    * @description 编辑模型
    */
   displayOnly() {
-    const { modelLayer, entityLayer, iconLayer, Layer } = this.app.objects;
-    const allChildren = [modelLayer, entityLayer, iconLayer, Layer]
-      .map(layer => layer.children)
+    const { modelLayer, entityLayer, iconLayer, layer } = this.app.objects;
+    const allChildren = [modelLayer, entityLayer, iconLayer, layer]
+      .map(layers => layers.children)
       .flat();
     allChildren.forEach(el => {
       if (el.isNode && this.node.id !== el.id) ObjectUtils.utilsLayerSwitching(el, Layers.hidden);
