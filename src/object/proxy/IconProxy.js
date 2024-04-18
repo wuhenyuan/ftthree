@@ -35,17 +35,11 @@ export default class IconProxy extends BaseProxy {
       const node = this.objects.createNode(data.type);
       this.node = node;
       if (node) {
-        super.deserialize(data);
-        if (this.isReady && data.style) {
-          this.heightHalf = this.app.size[1] / 2;
-          this.followCamera = data.followCamera;
-          this.sizeAttenuation = data.sizeAttenuation;
-          this.center = data.center;
-        }
+        this.setContent(data);
       }
     }
   }
-
+  
   /**
    * @description 设置/获取图标朝向相机方式
    * @param {string} value - all：完全朝向相机 horizontal: 水平朝向 none: 完全不朝向，默认all
@@ -109,6 +103,16 @@ export default class IconProxy extends BaseProxy {
     return this.node.heightHalf;
   }
 
+  get userContentType() {
+    return this.node.userContentType;
+  }
+
+  set userContentType(value) {
+    if(value) {
+      this.node.userContentType = value;
+    }
+  }
+
   /**
    * @description 克隆对象
    * @param source
@@ -119,5 +123,36 @@ export default class IconProxy extends BaseProxy {
     this.deserialize(source);
 
     return this;
+  }
+
+  /**
+   * @description 设置图标
+   * @param param
+   * @param {object} params - 参数列表
+   */
+  setContent(param) {
+    this.userContentType = param.contentType;
+    super.deserialize(param);
+    if (this.isReady && param.style) {
+      this.heightHalf = this.app.size[1] / 2;
+      this.followCamera = param.followCamera;
+      this.sizeAttenuation = param.sizeAttenuation;
+      this.center = param.center;
+    }
+    // 处理内容为空的情况
+    if(this.node.imgDom && !param.style.svg) {
+      this.node.imgDom.style.visibility = 'hidden';
+    }
+    if(this.node.txtDom && !param.style.text) {
+      this.node.txtDom.style.visibility = 'hidden';
+    }
+  }
+  
+  /**
+   * @description 单独设置图标的图片
+   * @param {string} url - 图标的路径
+   */
+  setBackground(url) {
+    this.node.setBackground(url);
   }
 }

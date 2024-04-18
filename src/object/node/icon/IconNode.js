@@ -19,6 +19,7 @@ export default class IconNode extends BaseNode {
     this.sizeAttenuation = false; // 是否随景深缩放
     this.center = 'center'; // 图标原点
     this.contentType = 'text'; // 内容默认文本
+    this._userContentType = 'text';
 
     this.overallSize = 80; // 整体尺寸
     this.contentSize = 16; // 内容尺寸
@@ -53,6 +54,9 @@ export default class IconNode extends BaseNode {
     this._css3d = null;
     this._url = null;
     this._heightHalf = 200; // 窗口半高度
+
+    this._txtDom = null;
+    this._imgDom = null;
   }
 
   set visible(val) {
@@ -67,6 +71,31 @@ export default class IconNode extends BaseNode {
 
   get visible() {
     return this._visible;
+  }
+
+  get userContentType() {
+    return this._userContentType;
+  }
+
+  set userContentType(value) {
+    this._userContentType = value;
+  }
+
+
+  get txtDom() {
+    return this._txtDom;
+  }
+
+  set txtDom(value) {
+    this._txtDom = value;
+  }
+
+  get imgDom() {
+    return this._imgDom;
+  }
+
+  set imgDom(value) {
+    this._imgDom = value;
   }
 
   /**
@@ -96,17 +125,14 @@ export default class IconNode extends BaseNode {
    */
   setContent(params) {
     this.contentType = params.contentType;
-
-    const txtDom = this.css3d.element.querySelector('.icon-content-text');
-    const imgDom = this.css3d.element.querySelector('.icon-content-img');
-
-    txtDom.style.visibility = 'hidden';
-    imgDom.style.visibility = 'hidden';
-
+    this.txtDom = this.css3d.element.querySelector('.icon-content-text');
+    this.imgDom = this.css3d.element.querySelector('.icon-content-img');
+    this.txtDom.style.visibility = 'hidden';
+    this.imgDom.style.visibility = 'hidden';
     if (params.contentType === 'text') {
-      this.setContent2Text(txtDom, params);
+      this.setContent2Text(this.txtDom, params);
     } else {
-      this.setContent2Svg(imgDom, params);
+      this.setContent2Svg(this.imgDom, params);
     }
   }
 
@@ -115,7 +141,7 @@ export default class IconNode extends BaseNode {
       el.style.visibility = 'hidden'; // 无文本内容不显示
       return;
     }
-
+    
     const ratio = this.getScaleRatio(style.size || 6);
     const fontSize = this.contentSize * ratio;
 
@@ -130,7 +156,13 @@ export default class IconNode extends BaseNode {
 
     el.innerHTML = style.text;
 
-    el.style.visibility = 'visible';
+    if(this.userContentType === 'icon') {
+      this.imgDom.style.visibility = 'visible'; 
+      this.txtDom.style.visibility = 'hidden'; 
+    } else {
+      this.imgDom.style.visibility = 'hidden'; 
+      this.txtDom.style.visibility = 'visible'; 
+    }
 
     this.setContentEnd(el, style);
   }
@@ -175,8 +207,14 @@ export default class IconNode extends BaseNode {
 
       this.setContentEnd(el, style);
     };
-
-    el.style.visibility = 'visible';
+ 
+    if(this.userContentType === 'icon') {
+      this.imgDom.style.visibility = 'visible'; 
+      this.txtDom.style.visibility = 'hidden'; 
+    } else {
+      this.imgDom.style.visibility = 'hidden'; 
+      this.txtDom.style.visibility = 'visible'; 
+    }
   }
 
   setContentEnd(el, style) {
