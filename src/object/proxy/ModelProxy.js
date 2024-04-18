@@ -1,5 +1,5 @@
 import EffectProxy from './EffectProxy';
-import { StyleMappingType, ProxyMappingType } from '../../enum';
+import { StyleMappingType, ProxyMappingType, Layers } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import cloneObject3D from '../../utils/cloneObject3D';
 
@@ -217,6 +217,19 @@ export default class ModelProxy extends EffectProxy {
     this.deserializeAfterReady(source, true);
 
     return this;
+  }
+
+  /**
+   * @description 编辑模型
+   */
+  displayOnly() {
+    const { modelLayer, entityLayer, iconLayer, Layer } = this.app.objects;
+    const allChildren = [modelLayer, entityLayer, iconLayer, Layer]
+      .map(layer => layer.children)
+      .flat();
+    allChildren.forEach(el => {
+      if (el.isNode && this.node.id !== el.id) ObjectUtils.utilsLayerSwitching(el, Layers.hidden);
+    });
   }
 
   /**
