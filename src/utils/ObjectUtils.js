@@ -7,7 +7,7 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion } from 'three';
+import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion, Euler } from 'three';
 import Box3Mixin from '../object/box/Box3Mixin';
 import { EPS, DirectY } from '../constants';
 
@@ -673,6 +673,27 @@ class ObjectUtils {
   }
 
   /**
+   * 导出 position rotation scale
+   *
+   * @param matrix4
+   */
+  static utilsGetTransformByMatrix4(matrix4) {
+    const _position = new Vector3();
+    const _quaternion = new Quaternion();
+    const _scale = new Vector3();
+    const _euler = new Euler();
+    matrix4.decompose(_position, _quaternion, _scale);
+
+    _euler.setFromQuaternion(_quaternion);
+
+    return {
+      position: _position.toArray(),
+      rotation: _euler.toArray(),
+      scale: _scale.toArray()
+    };
+  }
+
+  /**
    * 根据position rotation scale 生成矩阵
    *
    * @param position
@@ -731,7 +752,8 @@ class ObjectUtils {
   static utilsGetPlaneRandomPoint(point, planeNormal, radius = 1) {
     let pV3 = point;
     let pNV3 = planeNormal;
-    if (Array.isArray(point)) {  // 数组格式
+    if (Array.isArray(point)) {
+      // 数组格式
       pV3 = new Vector3().fromArray(point);
       pNV3 = new Vector3().fromArray(planeNormal);
     }
