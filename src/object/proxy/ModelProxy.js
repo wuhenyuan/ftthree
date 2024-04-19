@@ -242,7 +242,8 @@ export default class ModelProxy extends EffectProxy {
   createInstance(object) {
     const source = this;
     const obj = object || new this.constructor(source.app, {});
-
+    obj.name = source.name;
+    obj.type = source.type;
     if (!object) {
       obj.createNode(source);
       obj._url = source.url;

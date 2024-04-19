@@ -430,8 +430,9 @@ class BaseProxy extends Base {
     return new this.constructor(this.app, {}).copy(this);
   }
 
-  copy() {
-    // this.name = source.name;
+  copy(source) {
+    this.name = source.name;
+    this.type = source.type;
   }
 
   get events() {
