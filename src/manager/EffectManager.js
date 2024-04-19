@@ -115,6 +115,8 @@ class EffectManager {
       for (let i = 0; i < list.length; i++) {
         const map = list[i];
         const effect = this.getEffect(map);
+        if (this.findActivePassPosition(effect.name) > -1)
+        return;
         if (effect) {
           this.composer.addPass(effect);
           this._effectList.push(effect);
@@ -152,10 +154,6 @@ class EffectManager {
    * @returns
    */
   getEffect(name) {
-    // const target = this._effectList.find(item => item.name === name);
-    // if (target) {
-    //   return target;
-    // }
     const target = this._passes[name];
     if (target) {
       return target;
@@ -206,7 +204,7 @@ class EffectManager {
     this.bloomEffect.selection.layer = 1;
     const pass = new EffectPass(this._camera, this.bloomEffect);
     this._passes.bloomPass = pass;
-    pass.name = 'bloom';
+    pass.name = 'bloomPass';
     pass.enabled = opts.enable;
     if (opts.enable) {
       this._effectList.push(pass);
@@ -233,7 +231,7 @@ class EffectManager {
     this.globalBloomEffect = effect;
     const pass = new EffectPass(this._camera, this.globalBloomEffect);
     this._passes.globalBloomPass = pass;
-    pass.name = 'globalBloom';
+    pass.name = 'globalBloomPass';
     pass.enabled = opts.enable;
     if (opts.enable) {
       this._effectList.push(pass);
@@ -256,7 +254,7 @@ class EffectManager {
     this.smaaEffect.edgeDetectionMaterial.setEdgeDetectionThreshold(0.05);
     // this.enableSmaa = opts.enable;
     const pass = new EffectPass(this._camera, this.smaaEffect);
-    pass.name = 'smaa';
+    pass.name = 'smaaPass';
     pass.enabled = opts.enable;
     this._passes.smaaPass = pass;
     if (opts.enable) {
@@ -281,7 +279,7 @@ class EffectManager {
     effect.name = 'fxaa';
     this.fxaaEffect = effect;
     const pass = new EffectPass(this._camera, this.fxaaEffect);
-    pass.name = 'fxaa';
+    pass.name = 'fxaaPass';
     pass.enabled = opts.enable;
     this._passes.fxaaPass = pass;
     if (opts.enable) {
@@ -295,7 +293,7 @@ class EffectManager {
       this.LUTEffect = lutManager.effect;
       this._lutManager = lutManager;
       const pass = new EffectPass(this._camera, this.LUTEffect);
-      pass.name = 'lut';
+      pass.name = 'lutPass';
       pass.enabled = opts.enable;
       this._passes.lutPass = pass;
       if (opts.enable) {
@@ -324,7 +322,7 @@ class EffectManager {
     effect.enabled = opts.enable;
     this.outlineEffect = effect;
     const pass = new EffectPass(this._camera, this.outlineEffect);
-    pass.name = 'outline';
+    pass.name = 'outlinePass';
     pass.enabled = opts.enable;
     this._passes.outlinePass = pass;
     if (opts.enable) {

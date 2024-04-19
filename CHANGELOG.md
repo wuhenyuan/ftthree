@@ -1,4 +1,4 @@
-## 0.1.1 (2024-04-16)
+## 0.1.1 (2024-04-19)
 
 ### ✨ Features | 新功能
 
@@ -229,6 +229,7 @@
 - **components:** 新增 sportLight 的 target 和模型动画的完善 ([6903583](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6903583))
 - **components:** 新增 ssao ([81d8b7f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/81d8b7f))
 - **components:** 新增 ssao ([bf2b3dc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bf2b3dc))
+- **components:** 新增 ssr 的 maxdistance 属性 ([ec2fb3c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ec2fb3c))
 - **components:** 新增 tween 补间动画方法，以及日夜切换的初始版本 ([317e951](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/317e951))
 - **components:** 新增 vite 配置，解决无法调试问题，基于 test 文件夹内 ([ab7063e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ab7063e))
 - **components:** 新增 vuepress 的 sdk 文档 ([b4050df](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4050df))
@@ -241,6 +242,7 @@
 - **components:** 修复 effect composer enable 是否开启重复添加 effect 的 bug ([c17d993](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c17d993))
 - **components:** 修复 resize 的问题 ([16df6ca](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/16df6ca))
 - **components:** 修复 resize 的问题 ([bac0a47](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bac0a47))
+- **components:** 修复 ssr 初始化为 false 不需要还原 ssr backup 材质的 bug ([92c3514](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92c3514))
 - **components:** 修复 ssr 功能 ([4233b20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4233b20))
 - **components:** 修改反射以及外轮廓逻辑 ([d76e18b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d76e18b))
 - **components:** 修改流动飞线、曲线材质，处理黑色背景贴图透明问题 ([22ebbbb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/22ebbbb))
@@ -273,6 +275,8 @@
 
 - 完善墙体效果，以及新增示例 ([ea063b8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ea063b8))
 - **components:** 调整上升粒子 ([40a719d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/40a719d))
+- **components:** 完善图标，修复 update 可能出现的显示/隐藏错误问题 ([53b4f58](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/53b4f58))
+- **components:** 新增图标 ([d85f477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d85f477))
 - **components): docs(components:** 调整文档内容 ([d4c3c36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d4c3c36))
 - **components): docs(components:** 透视模式恢复后使用原材质 ([b660b40](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b660b40))
 - **components): docs(components:** 透视模式恢复后使用原材质 ([8abedab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8abedab))
@@ -331,6 +335,7 @@
 - **components:** 多通道透贴新增贴图密度参数设置 ([3c68d44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c68d44))
 - **components:** 翻 y 轴后对光墙的修改 ([92ab6ec](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92ab6ec))
 - **components:** 泛光设置不显示 bug 修复 ([6f41022](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6f41022))
+- **components:** 复制、实例化补充名称和类型的同步 ([41ec326](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/41ec326))
 - **components:** 赋予新建 mesh 唯一 uuid ([50b27f8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/50b27f8))
 - **components:** 更改 smaa 通道队列顺序 ([41c9192](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/41c9192))
 - **components:** 更新天空盒纹理 ([025418e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/025418e))
@@ -398,6 +403,7 @@
 - **components:** 新增水材质 ([8112573](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8112573))
 - **components:** 新增图标相关内容 ([c973b4a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c973b4a))
 - **components:** 新增物体克隆新 id 对接 ([59ce5c9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/59ce5c9))
+- **components:** 新增物体碰撞检测方法 ([6236a71](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6236a71))
 - **components:** 新增相机空间移动方式设置 ([31307ae](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/31307ae))
 - **components:** 新增选中效果的颜色选择 ([e3d2810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e3d2810))
 - **components:** 新增颜色校正、全局泛光后处理、优化 gamma 校正、优化选择性泛光穿透问题 ([80fd1f0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80fd1f0))
@@ -469,6 +475,7 @@
 - **components:** 优化模型代理类型判断 ([1ef39f7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1ef39f7))
 - **components:** 优化默认雾兼容色调映射修改 ([b4bffbc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4bffbc))
 - **components:** 优化射线检测 ([f62ae09](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f62ae09))
+- **components:** 优化事件管理 ([5d75d55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d75d55))
 - **components:** 优化选择性辉光在选择特定 mesh 曝光问题、优化天空盒切换只在第一次有效问题 ([74ba1c5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74ba1c5))
 - **components:** 优化 box 计算 ([2a9b775](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2a9b775))
 - **components:** 暂时注释掉隐藏体积光 ([f795b67](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f795b67))
@@ -483,5 +490,6 @@
 - **components:** d 修复网格热力 BUG ([c11c038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c11c038))
 - **components:** renderer 引入多渲染目标，对后处理逻辑进行优化 ([bb75208](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bb75208))
 - **components:** sdk 兼容 BI 编辑器的导出配置 ([d1d667e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1d667e))
+- **components:** sdk 新增体积光 体积云 ([4d17e36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4d17e36))
 - **components:** ssao 增加采样次数 ([ab1b298](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ab1b298))
 - **components:** xi 新增灯光 focus 参数 ([633ec14](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/633ec14))
