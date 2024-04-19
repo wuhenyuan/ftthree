@@ -42,10 +42,10 @@ export default class IconNode extends BaseNode {
         // 移除css2d dom
         this.remove(this.domNode);
       }
-      if (this.css3D) {
+      if (this.css3d) {
         // 移除css3d dom
         // css3d remove
-        this.remove(this.css3D);
+        this.remove(this.css3d);
       }
       ComputeZOrder.remove(this);
     });
@@ -63,10 +63,10 @@ export default class IconNode extends BaseNode {
 
   set visible(val) {
     this._visible = val;
-    if (this.css3D) {
-      this.css3D.visible = val;
-      if (this.css3D.element) {
-        this.css3D.element.style.display = val === true ? '' : 'none';
+    if (this.css3d) {
+      this.css3d.visible = val;
+      if (this.css3d.element) {
+        this.css3d.element.style.display = val === true ? '' : 'none';
       }
     }
   }
