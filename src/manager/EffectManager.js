@@ -367,7 +367,7 @@ class EffectManager {
     });
     this.ssaoEffect = ssaoEffect;
     const pass = new EffectPass(this._camera, ssaoEffect, textureEffect);
-    pass.name = 'ssao';
+    pass.name = 'ssaoPass';
     pass.enabled = opts.enable;
     this._passes.ssaoPass = pass;
     if (opts.enable) {
@@ -549,7 +549,7 @@ class EffectManager {
     if (!enable) {
       this.removeEffect('globalBloom');
     } else {
-      this.addEffect('global');
+      this.addEffect('globalBloom');
     }
   }
 
