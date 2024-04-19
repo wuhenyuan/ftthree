@@ -140,7 +140,7 @@ const config = {
           enable: false,
           intensity: 1,
           type: 'Arabica 12',
-          url: 'http://bi.frontop.cn:60034/bi-system/assets/lut'
+          url: 'http://10.0.3.243:60034/version-test/assets/scene/lut'
         },
         gamma: {
           enable: false
@@ -170,7 +170,7 @@ const config = {
           subpixelQuality: 1
         },
         msaa: {
-          enable: true,
+          enable: false,
           samples: 4
         },
         outline: {

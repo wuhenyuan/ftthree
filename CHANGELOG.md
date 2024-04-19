@@ -243,6 +243,7 @@
 - **components:** 修复 effect composer enable 是否开启重复添加 effect 的 bug ([c17d993](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c17d993))
 - **components:** 修复 resize 的问题 ([16df6ca](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/16df6ca))
 - **components:** 修复 resize 的问题 ([bac0a47](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bac0a47))
+- **components:** 修复 ssao 和 ssr 的 normalpass 的冲突 ([abadca6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/abadca6))
 - **components:** 修复 ssr 初始化为 false 不需要还原 ssr backup 材质的 bug ([92c3514](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92c3514))
 - **components:** 修复 ssr 功能 ([4233b20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4233b20))
 - **components:** 修改反射以及外轮廓逻辑 ([d76e18b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d76e18b))

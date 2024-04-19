@@ -64,7 +64,7 @@ class EffectManager {
     this.addBloomEffect(_config.postEffect.bloom);
     this.addLutEffect(_config.postEffect.lut);
     this.addOutlineEffect(_config.postEffect.outline);
-    this.addNormalPass(_config.postEffect.ssao.enable,_config.postEffect.ssr.enable);
+    this.addNormalPass(_config.postEffect.ssao.enable, _config.postEffect.ssr.enable);
     this.addSsrDepthPass();
     this.addBlurEffect(_config.postEffect.edgeBlur);
     this.addDofEffect(_config.postEffect.dof);
@@ -117,8 +117,7 @@ class EffectManager {
       for (let i = 0; i < list.length; i++) {
         const map = list[i];
         const effect = this.getEffect(map);
-        if (this.findActivePassPosition(effect.name) > -1)
-        return;
+        if (this.findActivePassPosition(effect.name) > -1) return;
         if (effect) {
           this.composer.addPass(effect);
           this._effectList.push(effect);
@@ -246,7 +245,7 @@ class EffectManager {
    */
   addSmaaEffect(opts) {
     const effect = new SMAAEffect({
-      // blendFunction: BlendFunction.NORMAL,
+      // blendFunction: BlendFunction.SCREEN,
       preset: SMAAPreset.MEDIUM,
       edgeDetectionMode: EdgeDetectionMode.COLOR,
       predicationMode: PredicationMode.DEPTH
@@ -265,10 +264,9 @@ class EffectManager {
   }
 
   addMsaaEffect(opts) {
-    if (opts.enable) {
-      this.composer.multisampling = opts.enable ? opts.samples || 4 : 0;
-      this.maxSamples = opts.samples;
-    }
+    this.enableMsaa = opts.enable;
+    this.composer.multisampling = opts.enable ? opts.samples || 4 : 0;
+    this.maxSamples = opts.samples;
   }
 
   addFxaaEffect(opts) {
@@ -339,7 +337,7 @@ class EffectManager {
       resolutionScale: 1
     });
     this.depthDownsamplingPass.name = 'depthPass';
-    this._passes.depthPass = this.depthDownsamplingPass;  // ssao专属
+    this._passes.depthPass = this.depthDownsamplingPass; // ssao专属
     const normalDepthBuffer = this._renderer.capabilities.isWebGL2
       ? this.depthDownsamplingPass.texture
       : null;
@@ -479,11 +477,11 @@ class EffectManager {
     this._passes.depthSSRPass = pass;
   }
 
-  addNormalPass(enable1,enable2) {
+  addNormalPass(enable1, enable2) {
     const pass = new NormalPass(this._scene, this._camera);
     pass.name = 'normalSsrPass';
     this._passes.normalSsrPass = pass;
-    if(enable1 || enable2) {
+    if (enable1 || enable2) {
       this._effectList.push(this._passes.normalSsrPass);
     }
   }
@@ -497,7 +495,7 @@ class EffectManager {
       scene: this._objectManager.modelLayer,
       opacity: 1,
       selects: [...this._objectManager.modelLayer.children],
-      enable:true
+      enable: true
     });
     this.ssrEffect = effect;
     const pass = new EffectPass(this._camera, effect);
@@ -562,7 +560,7 @@ class EffectManager {
 
   set enableFxaa(enable) {
     this._enableFxaa = enable;
-    this.fxaaEffect.enabled = enable;
+    this._passes.fxaaPass.enabled = enable;
     if (!enable) {
       this.removeEffect('fxaa');
     } else {
@@ -571,7 +569,7 @@ class EffectManager {
   }
 
   get enableFxaa() {
-    return this.fxaaEffect.enabled || false;
+    return this._passes.fxaaPass.enabled || false;
   }
 
   set enableMsaa(enable) {
@@ -581,7 +579,7 @@ class EffectManager {
   }
 
   get enableMsaa() {
-    return this._enableSmaa;
+    return this._enableMsaa;
   }
 
   /**
@@ -599,7 +597,7 @@ class EffectManager {
 
   set enableSmaa(enable) {
     this._enableSmaa = enable;
-    this.smaaEffect.enabled = enable;
+    this._passes.smaaPass.enabled = enable;
     if (!enable) {
       this.removeEffect('smaa');
     } else {
@@ -608,7 +606,7 @@ class EffectManager {
   }
 
   get enableSmaa() {
-    return this.smaaEffect.enabled || false;
+    return this._passes.smaaPass.enabled || false;
   }
 
   set lutType(value) {
@@ -664,16 +662,16 @@ class EffectManager {
   highLightObject(object) {
     const selectObj = object.isProxy ? object.node : object;
     if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
-    if(!this.enableOutline) {
+    if (!this.enableOutline) {
       this.enableOutline = true;
     }
     this.outlineEffect.selection.clear();
-    if(selectObj instanceof Object3D) {
-      selectObj.traverse((obj) =>{
-        if(obj instanceof Mesh) {
+    if (selectObj instanceof Object3D) {
+      selectObj.traverse(obj => {
+        if (obj instanceof Mesh) {
           this.outlineEffect.selection.add(obj);
         }
-      })
+      });
     }
   }
 
@@ -715,7 +713,9 @@ class EffectManager {
     this._enableSsao = enable;
     this._passes.ssaoPass.enabled = enable;
     // eslint-disable-next-line no-unused-expressions
-    this._passes.ssaoPass.enabled || this._passes.ssrPass.enabled ? this.addEffect('normal') :this.removeEffect('normal');
+    this._passes.ssaoPass.enabled || this._passes.ssrPass.enabled
+      ? this.addEffect('normal')
+      : this.removeEffect('normal');
     if (!enable) {
       this.removeEffect('ssao');
     } else {
@@ -849,10 +849,12 @@ class EffectManager {
 
   set enableSsr(enable) {
     this._enableSsr = enable;
-    if(!enable)this.ssrEffect.recoverMaterial();
+    if (!enable) this.ssrEffect.recoverMaterial();
     this._passes.ssrPass.enabled = enable;
     // eslint-disable-next-line no-unused-expressions
-    this._passes.ssaoPass.enabled || this._passes.ssrPass.enabled ? this.addEffect('normal') :this.removeEffect('normal');
+    this._passes.ssaoPass.enabled || this._passes.ssrPass.enabled
+      ? this.addEffect('normal')
+      : this.removeEffect('normal');
     if (!enable) {
       this.removeEffect('ssr');
     } else {
@@ -862,7 +864,6 @@ class EffectManager {
 
   get enableSsr() {
     return this._passes.ssrPass.enabled;
-
   }
 
   get enableColorCorrect() {
@@ -894,16 +895,12 @@ class EffectManager {
   }
 
   set ssrMaxDistance(value) {
-     this.ssrEffect.maxDistance = value;
+    this.ssrEffect.maxDistance = value;
   }
 
   get ssrMaxDistance() {
     return this.ssrEffect.maxDistance;
   }
-
-
-
-
 }
 
 export default EffectManager;
