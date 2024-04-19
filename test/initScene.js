@@ -125,7 +125,7 @@ const config = {
           // focusDistance:0  // 孔径
         },
         ssr: {
-          enable: true,
+          enable: false,
           opacity:0.3,
           thickness:0.1,
           maxDistance:10
@@ -150,7 +150,7 @@ const config = {
           intensity: 1
         },
         colorCorrect: {
-          enable: true,
+          enable: false,
           exposure: 0,
           brightness: -0.15,
           contrast: 0.2,

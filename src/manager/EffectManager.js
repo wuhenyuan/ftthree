@@ -846,8 +846,8 @@ class EffectManager {
 
   set enableSsr(enable) {
     this._enableSsr = enable;
+    if(!enable)this.ssrEffect.recoverMaterial();
     this._passes.ssrPass.enabled = enable;
-    this.ssrEffect.recoverMaterial();
     if (!enable) {
       this.removeEffect('ssr');
     } else {
