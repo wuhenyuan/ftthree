@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import App from '../src/app/App';
+import testSvg from './assets/testSvg.svg'
 
 const container = document.querySelector('#app');
 const config = {
@@ -489,5 +490,45 @@ app.create({
   type: 'skyFlyLine',
   name: skyFlyLineData.index,
   id: skyFlyLineData.index,
+  visible: true,
+});
+
+const iconData = {
+  index: '点1', // 新建时调用者自己传入的唯一标识，用于各种操作的对象识别
+  iconSize: 'fix', // 固定大小 fix固定大小(不被相机深度衰减) real真实大小(会被相机深度衰减)
+  coordType: 0, // XY 轴坐标类别，0：X 米，Y米; 1: X 经度，Y 纬度
+  position: [80, 10, 0], // 定位点
+  scale: [1, 1, 1],
+  url: 'http://10.0.3.243:60034/bi-system/assets/7e7ab49c-341c-4c67-a97c-725b2092b99d.png', // 地标图路径
+  originPoint: 'bottom', // 地标原点 center: 中点 bottom: 底部中点
+  // iconContentType: 'icon', // 内容类型 text文本 icon矢量图
+  iconContentType: 'text', // 内容类型 text文本 icon矢量图
+  offsetX: 0, // 文本或者矢量图X方向偏移值
+  offsetY: 0.5, // 文本或者矢量图Y方向偏移值
+  fontFamily: 'Source Han Sans CN-Normal, Source Han Sans CN', // 文本字体
+  fontSize: 5, // 字体大小
+  color: '#ffffff', // 字体颜色
+  content: '标牌01', // 文本内容
+  fontStyle: "normal", // 斜体样式 normal / italic
+  fontWeight: "normal", // 加粗样式 normal/ bolder 
+  textBackground: 'rgba(255,255,255,0)',
+  followCamera: "all", // all：完全朝向相机 horizontal: 水平朝向 none: 完全不朝向，默认all
+  iconImg: testSvg, // 内嵌图标路径
+  innerIconSize: 4.3, // 内嵌图标大小
+  // tocheck: 下面的属性貌似没有作用
+  isOriginalSize: false, // tocheck: 是否保持图片原始大小
+  basePattern: 'none', // tocheck: 图标背景类型 none 无 circle圆 square方 diamond菱形 hexagon六边
+  iconBackground: 'rgba(255, 141, 38, 1)', // tocheck: 背景颜色，只在basePattern不为none的时候有效
+  innerIconColor: "rgba(255,255,255,1.00)", // tocheck
+};
+app.create({
+  ...iconData,
+  center: iconData.originPoint,
+  followCamera: iconData.followCamera,
+  sizeAttenuation: iconData.iconSize === 'real',
+  contentType: iconData.iconContentType, // 内容类型 text文本 icon矢量图
+  type: 'icon',
+  name: iconData.index,
+  id: iconData.index,
   visible: true,
 });

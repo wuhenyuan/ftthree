@@ -25,8 +25,16 @@ export default class IconStyle extends BaseStyle {
   reset(data) {
     super.reset(data);
     this.resetProperties(['background'], data);
-    if (data.svg) this.setSvgContent(data);
-    if (data.text) this.setTextContent(data);
+    if (data.svg) {
+      this.setSvgContent(data);
+    } else if(this.node.imgDom){
+      this.node.imgDom.style.visibility = 'hidden';
+    }
+    if (data.text) {
+      this.setTextContent(data);
+    } else if(this.node.txtDom){
+      this.node.txtDom.style.visibility = 'hidden';
+    }
   }
 
   /**

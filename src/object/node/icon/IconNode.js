@@ -57,6 +57,8 @@ export default class IconNode extends BaseNode {
 
     this._txtDom = null;
     this._imgDom = null;
+    this._svg = null;
+    this._text = null;
   }
 
   set visible(val) {
@@ -96,6 +98,22 @@ export default class IconNode extends BaseNode {
 
   set imgDom(value) {
     this._imgDom = value;
+  }
+
+  get svg() {
+    return this._svg;
+  }
+
+  set svg(value) {
+    this._svg = value;
+  }
+
+  get text() {
+    return this._text;
+  }
+
+  set text(value) {
+    this._text = value;
   }
 
   /**
@@ -157,11 +175,11 @@ export default class IconNode extends BaseNode {
     el.innerHTML = style.text;
 
     if(this.userContentType === 'icon') {
-      this.imgDom.style.visibility = 'visible'; 
+      this.imgDom.style.visibility = this.svg? 'visible': 'hidden'; 
       this.txtDom.style.visibility = 'hidden'; 
     } else {
       this.imgDom.style.visibility = 'hidden'; 
-      this.txtDom.style.visibility = 'visible'; 
+      this.txtDom.style.visibility = this.text? 'visible': 'hidden'; 
     }
 
     this.setContentEnd(el, style);
@@ -207,13 +225,12 @@ export default class IconNode extends BaseNode {
 
       this.setContentEnd(el, style);
     };
- 
     if(this.userContentType === 'icon') {
-      this.imgDom.style.visibility = 'visible'; 
+      this.imgDom.style.visibility = this.svg? 'visible': 'hidden'; 
       this.txtDom.style.visibility = 'hidden'; 
     } else {
       this.imgDom.style.visibility = 'hidden'; 
-      this.txtDom.style.visibility = 'visible'; 
+      this.txtDom.style.visibility = this.text? 'visible': 'hidden'; 
     }
   }
 

@@ -113,6 +113,22 @@ export default class IconProxy extends BaseProxy {
     }
   }
 
+  get svg() {
+    return this.node.svg;
+  }
+
+  set svg(value) {
+    this.node.svg = value;
+  }
+
+  get text() {
+    return this.node.text;
+  }
+
+  set text(value) {
+    this.node.text = value;
+  }
+
   /**
    * @description 克隆对象
    * @param source
@@ -131,20 +147,16 @@ export default class IconProxy extends BaseProxy {
    * @param {object} params - 参数列表
    */
   setContent(param) {
-    this.userContentType = param.contentType;
-    super.deserialize(param);
-    if (this.isReady && param.style) {
+    const convertData = this.convertData(param);
+    this.userContentType = convertData.contentType;
+    this.svg = convertData.style.svg;
+    this.text = convertData.style.text;
+    super.deserialize(convertData);
+    if (this.isReady) {
       this.heightHalf = this.app.size[1] / 2;
-      this.followCamera = param.followCamera;
-      this.sizeAttenuation = param.sizeAttenuation;
-      this.center = param.center;
-    }
-    // 处理内容为空的情况
-    if(this.node.imgDom && !param.style.svg) {
-      this.node.imgDom.style.visibility = 'hidden';
-    }
-    if(this.node.txtDom && !param.style.text) {
-      this.node.txtDom.style.visibility = 'hidden';
+      this.followCamera = convertData.followCamera;
+      this.sizeAttenuation = convertData.sizeAttenuation;
+      this.center = convertData.center;
     }
   }
   
@@ -154,5 +166,29 @@ export default class IconProxy extends BaseProxy {
    */
   setBackground(url) {
     this.node.setBackground(url);
+  }
+
+  /**
+   * @description 转换数据
+   * @param {object} data - 图标的参数
+   */
+  convertData(data) {
+    let style = {
+      background: data.url, // 图标路径
+      size: data.iconContentType === 'icon' ? (data.innerIconSize) : (data.fontSize), // 内容类型 text文本 icon矢量图
+      offsetX: data.offsetX, // 文本或者矢量图X方向偏移值
+      offsetY: data.offsetY, // 文本或者矢量图Y方向偏移值
+      fontStyle: data.fontStyle, // 斜体样式 normal / italic
+      fontWeight: data.fontWeight, // 加粗样式 normal/ bolder 
+      color: data.color,// 字体颜色
+      textBackground: data.textBackground, // 文本背景颜色
+      text: data.content, // 文本内容
+      fontFamily: data.fontFamily, // 文本字体
+      svg: data.iconImg, // svg路径
+    };
+    if(data.style) {
+      style = {...style, ...data.style};
+    }
+    return {...data, style};
   }
 }
