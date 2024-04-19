@@ -64,10 +64,12 @@ class EffectManager {
     this.addBloomEffect(_config.postEffect.bloom);
     this.addLutEffect(_config.postEffect.lut);
     this.addOutlineEffect(_config.postEffect.outline);
-    this.addSsaoEffect(_config.postEffect.ssao);
+    this.addNormalPass(_config.postEffect.ssao.enable,_config.postEffect.ssr.enable);
+    this.addSsrDepthPass();
     this.addBlurEffect(_config.postEffect.edgeBlur);
     this.addDofEffect(_config.postEffect.dof);
     this.addColorCorrectEffect(_config.postEffect.colorCorrect);
+    this.addSsaoEffect(_config.postEffect.ssao);
     this.addSsrEffect(_config.postEffect.ssr);
     this.addEffects();
   }
@@ -293,9 +295,9 @@ class EffectManager {
       this.LUTEffect = lutManager.effect;
       this._lutManager = lutManager;
       const pass = new EffectPass(this._camera, this.LUTEffect);
-      pass.name = 'lutPass';
-      pass.enabled = opts.enable;
       this._passes.lutPass = pass;
+      this._passes.lutPass.name = 'lutPass';
+      this._passes.lutPass.enabled = opts.enable;
       if (opts.enable) {
         this.addEffect('lut');
       }
@@ -331,17 +333,17 @@ class EffectManager {
   }
 
   addSsaoEffect(opts) {
-    const normalPass = new NormalPass(this._scene, this._camera);
+    // const normalPass = new NormalPass(this._scene, this._camera);
     this.depthDownsamplingPass = new DepthDownsamplingPass({
-      normalBuffer: normalPass.texture,
+      normalBuffer: this._passes.normalSsrPass.texture,
       resolutionScale: 1
     });
     this.depthDownsamplingPass.name = 'depthPass';
-    this._passes.depthPass = this.depthDownsamplingPass;
+    this._passes.depthPass = this.depthDownsamplingPass;  // ssao专属
     const normalDepthBuffer = this._renderer.capabilities.isWebGL2
       ? this.depthDownsamplingPass.texture
       : null;
-    const ssaoEffect = new SSAOEffect(this._camera, normalPass.texture, {
+    const ssaoEffect = new SSAOEffect(this._camera, this._passes.normalSsrPass.texture, {
       blendFunction: BlendFunction.MULTIPLY,
       distanceScaling: true,
       depthAwareUpsampling: true,
@@ -477,15 +479,16 @@ class EffectManager {
     this._passes.depthSSRPass = pass;
   }
 
-  addNormalPass() {
+  addNormalPass(enable1,enable2) {
     const pass = new NormalPass(this._scene, this._camera);
     pass.name = 'normalSsrPass';
     this._passes.normalSsrPass = pass;
+    if(enable1 || enable2) {
+      this._effectList.push(this._passes.normalSsrPass);
+    }
   }
 
   addSsrEffect(opts) {
-    this.addSsrDepthPass();
-    this.addNormalPass();
     const effect = new SSREffect(this._camera, {
       depthBuffer: this._passes.depthSSRPass.texture,
       normalBuffer: this._passes.normalSsrPass.texture,
@@ -506,7 +509,7 @@ class EffectManager {
     this.ssrMaxDistance = opts.maxDistance;
     if (opts.enable) {
       this._effectList.push(this._passes.depthSSRPass);
-      this._effectList.push(this._passes.normalSsrPass);
+      // this._effectList.push(this._passes.normalSsrPass);
       this._effectList.push(pass);
     }
   }
@@ -711,6 +714,8 @@ class EffectManager {
   set enableSsao(enable) {
     this._enableSsao = enable;
     this._passes.ssaoPass.enabled = enable;
+    // eslint-disable-next-line no-unused-expressions
+    this._passes.ssaoPass.enabled || this._passes.ssrPass.enabled ? this.addEffect('normal') :this.removeEffect('normal');
     if (!enable) {
       this.removeEffect('ssao');
     } else {
@@ -846,6 +851,8 @@ class EffectManager {
     this._enableSsr = enable;
     if(!enable)this.ssrEffect.recoverMaterial();
     this._passes.ssrPass.enabled = enable;
+    // eslint-disable-next-line no-unused-expressions
+    this._passes.ssaoPass.enabled || this._passes.ssrPass.enabled ? this.addEffect('normal') :this.removeEffect('normal');
     if (!enable) {
       this.removeEffect('ssr');
     } else {

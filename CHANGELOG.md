@@ -440,6 +440,7 @@
 - **components:**  修复相机旋转不正常 ([28c7c19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/28c7c19))
 - **components:** 修复移除对象数组内存泄露 bug ([a0e0f4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a0e0f4e))
 - **components:** 修复整数速度光墙停止问题 ([20ae111](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/20ae111))
+- **components:** 修复 globalbloom 的 bug ([264eeba](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/264eeba))
 - **components:** 修复 hdr 切换以及增加切换模型的优化 ([dc69bf3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dc69bf3))
 - **components:** 修复 hdr 切换 bug ([a176c64](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a176c64))
 - **components:** 修复 loadconfig ([ec5ee1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ec5ee1b))

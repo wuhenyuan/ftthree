@@ -221,11 +221,12 @@ const PostEffectType = {
   globalBloom: ['globalBloomPass'],
   lut: ['lutPass'],
   outline: ['outlinePass'],
-  ssao: ['ssaoPass', 'depthPass'],
-  blur: ['savePass', 'blurPass', 'blurTexturePass'],
+  ssao: [ 'depthPass','ssaoPass'],
+  blur: ['savePass', 'blurTexturePass','blurPass' ],
   dof: ['dofPass'],
   colorCorrect: ['colorCorrectPass'],
-  ssr: ['depthSSRPass', 'normalSsrPass','ssrPass']
+  ssr: ['depthSSRPass', 'ssrPass'],
+  normal:['normalSsrPass']
 };
 
 const MOUSE = {
