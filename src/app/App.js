@@ -252,6 +252,10 @@ class App {
     this.transform = new TransformController(this);
 
     this.nodeTransformAnimation = new NodeTransformAnimationControls(this);
+
+    // setTimeout(() => {
+    //   this.camera.position = [300, 300, 300];
+    // }, 5000);
   }
 
   get activeCamera() {
@@ -342,7 +346,6 @@ class App {
 
     this.shadowManager = new ShadowManager(this);
     this.shadowManager.setEnabled(params.shadowEnabled);
-
   }
 
   initCss3dRenderer() {
@@ -608,6 +611,7 @@ class App {
             1,
             1
           );
+          this.fogManager.setFogFromSkyBox();
         }
       },
       ObjectUtils.utilsGetFileType(path)
