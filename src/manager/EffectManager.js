@@ -74,6 +74,52 @@ class EffectManager {
     this.addEffects();
   }
 
+  /**
+   *
+   * @description 更新后处理
+   * @param {*} config
+   */
+  updatePostEffect(config) {
+    this.enable = config.enable;
+    this.enableSsr = config.ssr.enable;
+    this.ssrMaxDistance = config.ssr.maxDistance;
+    this.ssrThickness = config.ssr.thickness;
+    this.ssrOpacity = config.ssr.opacity;
+    this.enableSsao = config.ssao.enable;
+    this.ssaoRadius = config.ssao.radius;
+    this.ssaoIntensity = config.ssao.intensity;
+    this.enableDof = config.dof.enable;
+    this.dofQuality = config.dof.quality;
+    this.dofFocalDistance = config.dof.focalDistance;
+    this.enableBlur = config.edgeBlur.enable;
+    this.blurOpacity = config.edgeBlur.opacity;
+    this.blurResolution = config.edgeBlur.resolution;
+    this.blurScale = config.edgeBlur.scale;
+    this.enableBloom = config.bloom.enable;
+    this.bloomStrength = config.bloom.strength;
+    this.bloomRadius = config.bloom.radius;
+    this.bloomThreshold = config.bloom.threshold;
+    this.enableGlobalBloom = config.globalBloom.enable;
+    this.globalbloomRadius = config.globalBloom.radius;
+    this.globalbloomStrength = config.globalBloom.strength;
+    this.globalbloomThreshold = config.globalBloom.threshold;
+    this.enableColorCorrect = config.colorCorrect.enable;
+    this.colorCorrectBrightness = config.colorCorrect.brightness;
+    this.colorCorrectContrast = config.colorCorrect.contrast;
+    this.colorCorrectHue =config.colorCorrect.hue;
+    this.colorCorrectSaturation = config.colorCorrect.saturation;
+    this.colorCorrectExposure = config.colorCorrect.exposure;
+    this.colorCorrectTemperature = config.colorCorrect.temperature;
+    this.colorCorrectTint = config.colorCorrect.tint;
+    this.enableLut = config.lut.enable;
+    this.lutIntensity = config.lut.intensity;
+    this.lutType = config.lut.type;
+    this.enableOutline = config.outline.enable;
+    this.enableSmaa = config.smaa.enable;
+    this.enableFxaa = config.fxaa.enable;
+    this.enableMsaa = config.msaa.enable;
+  }
+
   addPostEffect(enable) {
     if (enable && !this.composer) {
       this.composer = new EffectComposer(this._renderer, {
@@ -167,11 +213,6 @@ class EffectManager {
    */
   addEffects() {
     if (this._effectList.length > 0 && this.enable) {
-      // const effectPass = new EffectPass(this._camera, ...this._effectList);
-      // effectPass.renderToScreen = true;
-      // this.effectPass = effectPass;
-      // this.composer.addPass(effectPass);
-
       for (let i = 0; i < this._effectList.length; i++) {
         const pass = this._effectList[i];
         this.composer.addPass(pass);
@@ -528,6 +569,7 @@ class EffectManager {
     this._enableBloom = enable;
     this.bloomEffect.enabled = enable;
     this.bloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
+    this._passes.bloomPass.enabled = enable;
     if (!enable) {
       this.removeEffect('bloom');
     } else {
@@ -536,7 +578,7 @@ class EffectManager {
   }
 
   get enableBloom() {
-    return this.bloomEffect.enabled || false;
+    return this._passes.bloomPass.enabled || false;
   }
 
   set bloomRadius(value) {
@@ -571,6 +613,7 @@ class EffectManager {
     this._enableGlobalBloom = enable;
     this.globalBloomEffect.enabled = enable;
     this.globalBloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
+    this._passes.globalBloomPass.enabled = enable;
     if (!enable) {
       this.removeEffect('globalBloom');
     } else {
@@ -579,7 +622,7 @@ class EffectManager {
   }
 
   get enableGlobalBloom() {
-    return this.globalBloomEffect.enabled || false;
+    return this._passes.globalBloomPass.enabled;
   }
 
   set globalbloomRadius(value) {
@@ -899,7 +942,61 @@ class EffectManager {
     return this._passes.colorCorrectPass.enabled;
   }
 
-  
+  set colorCorrectExposure(value) {
+    this.colorCorrectEffect.exposure = value;
+  }
+
+  get colorCorrectExposure() {
+    return this.colorCorrectEffect.exposure;
+  }
+
+  set colorCorrectBrightness(value) {
+    this.colorCorrectEffect.brightness = value;
+  }
+
+  get colorCorrectBrightness() {
+    return this.colorCorrectEffect.brightness;
+  }
+
+  set colorCorrectContrast(value) {
+    this.colorCorrectEffect.contrast = value;
+  }
+
+  get colorCorrectContrast() {
+    return this.colorCorrectEffect.contrast;
+  }
+
+  set colorCorrectSaturation(value) {
+    this.colorCorrectEffect.saturation = value;
+  }
+
+  get colorCorrectSaturation() {
+    return this.colorCorrectEffect.saturation;
+  }
+
+  set colorCorrectTemperature(value) {
+    this.colorCorrectEffect.temperature = value;
+  }
+
+  get colorCorrectTemperature() {
+    return this.colorCorrectEffect.temperature;
+  }
+
+  set colorCorrectTint(value) {
+    this.colorCorrectEffect.tint = value;
+  }
+
+  get colorCorrectTint() {
+    return this.colorCorrectEffect.tint;
+  }
+
+  set colorCorrectHue(value) {
+    this.colorCorrectEffect.hue = value;
+  }
+
+  get colorCorrectHue() {
+    return this.colorCorrectEffect.hue;
+  }
 
   set enableSsr(enable) {
     this._enableSsr = enable;
@@ -919,7 +1016,6 @@ class EffectManager {
   get enableSsr() {
     return this._passes.ssrPass.enabled;
   }
-
 
   set ssrOpacity(value) {
     this.ssrEffect.opacity = value;

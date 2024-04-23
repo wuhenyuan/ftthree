@@ -199,6 +199,7 @@ export default class SSREffect extends Effect {
   recoverMaterial() {
     this.scene3D.traverseVisible(child => {
       if (child.isMesh) {
+        if(!child._SSRPassBackupMaterial) return;
         if (child.material instanceof Array) {
           // eslint-disable-next-line no-restricted-syntax
           for (const t in child.material) {

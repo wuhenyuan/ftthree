@@ -1,4 +1,4 @@
-## 0.1.1 (2024-04-19)
+## 0.1.1 (2024-04-23)
 
 ### ✨ Features | 新功能
 
@@ -130,6 +130,7 @@
 - **components:** 新增场景配置的 webm，以及调整 webm 参数 ([a2ca477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2ca477))
 - **components:** 新增初始化 indexdDB 回调 ([af6ebda](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af6ebda))
 - **components:** 新增从上到下的建筑渐变渲染 ([5ed9871](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5ed9871))
+- **components:** 新增打组节点 ([6cf121a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6cf121a))
 - **components:** 新增大气层内，大气层，科技感云 ([7d049b5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7d049b5))
 - **components:** 新增代码混淆 ([c5af61b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5af61b))
 - **components:** 新增道路实线和道路流动线 1，昼夜变换天空盒封装 ([08cf6cb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08cf6cb))
@@ -256,6 +257,7 @@
 - **components:** fbxloader 新增 dds 以及 tga 支持 ([ada69e6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ada69e6))
 - **components:** feat: 优化取消动画的注册 unlaod 逻辑 ([cd63531](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cd63531))
 - **components:** fte 重构，框架搭建 ([d5f8db1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d5f8db1))
+- **components:** fxaa。smaa,msaa 的 bug 修复 ([23ef77b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/23ef77b))
 - **components:** hdr 类以及背景类调整 ([274ea3e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/274ea3e))
 - **components:** hdr 新增 exr 加载类型 ([3fd18af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3fd18af))
 - **components:** he 合并代码 ([4bd18b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bd18b2))
@@ -352,6 +354,7 @@
 - **components:** 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c4c34))
 - **components:** 解决灯光配置报错问题 ([f6edb89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6edb89))
 - **components:** 解决佛山西 0 度线问题 ([603e23e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/603e23e))
+- **components:** 解决图标无法隐藏问题 ([f022a90](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f022a90))
 - **components:** 解决无法添加平行光 bug ([f896514](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f896514))
 - **components:** 解决新建模型对象 bug, 对接中关村透贴丢失问题 ([783ff58](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/783ff58))
 - **components:** 扩散地面扫光优化 ([cf49a0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf49a0f))
