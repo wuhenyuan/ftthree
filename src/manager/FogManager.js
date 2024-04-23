@@ -31,7 +31,7 @@ class FogManager {
     this.app = app;
     this.scene = scene;
     this.animationManager = animationManager;
-    this.fog  = this.app.scene.fog;
+    this.fog = this.app.scene.fog;
   }
 
   /**
@@ -61,7 +61,7 @@ class FogManager {
         this.scene.fog.near = near;
         this.scene.fog.far = far;
       } else {
-       this.scene.fog = new Fog(new Color(color), near, far);
+        this.scene.fog = new Fog(new Color(color), near, far);
       }
       FogHeightProps.disabledHeight = !!disabledHeight;
       FogHeightProps.fogBottom = fogBottom;
@@ -71,7 +71,7 @@ class FogManager {
     }
     this.enabled = enable;
     this.isDefault = isDefault;
-    // this.setFogFromSkyBox();
+    this.setFogFromSkyBox();
   }
 
   /**
@@ -86,11 +86,11 @@ class FogManager {
     ) {
       this.scene.fog.color.setRGB(...this.scene.environment.fogColor);
       if (this.app.renderer.toneMapping === 1) {
-        this.scene.fog.color.multiplyScalar(this.viewer.renderer.toneMappingExposure);
+        this.scene.fog.color.multiplyScalar(this.app.renderer.toneMappingExposure);
       } else if (this.app.renderer.toneMapping === 4) {
         ObjectUtils.utilsAcesFilmicToneMapping(
           this.scene.fog.color,
-          this.viewer.renderer.toneMappingExposure
+          this.app.renderer.toneMappingExposure
         );
       }
     }
