@@ -454,6 +454,10 @@ class App {
   }
 
   _setBackground(value) {
+    if (value === null || value === '') {
+      this.scene.background = null;
+      return;
+    }
     const extension = ObjectUtils.utilsGetFileType(value);
     if (extension === 'jpg' || extension === 'png' || extension === 'jpeg') {
       this._extendPmrem.getBackground(value, envmap => {
@@ -627,6 +631,7 @@ class App {
   set background(opts) {
     switch (opts.type) {
       case 'skyBox':
+      case 'skybox':
         this._setBackground(opts.value);
         break;
       case 'image':
