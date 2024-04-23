@@ -471,11 +471,11 @@ class ObjectUtils {
   /**
    * 判断json数据
    *
-   * @param {object} data -需遍历的数据
+   * @param {object|Array} data -需遍历的数据
    * @param {Function} callback - 回调参数
    */
   static utilsTraverseData(data, callback) {
-    let stack = [data];
+    let stack = Array.isArray(data) ? data.slice(0) : [data];
     let obj;
 
     while (stack.length) {

@@ -49,6 +49,7 @@ class BaseProxy extends Base {
    * @param id
    */
   bindId(id) {
+    this.save2Tree(this.id);
     this.id = BaseUtils.parseValue(id, MathTool.generateUUID());
     this.save2Tree(this.id, this); // 添加树中，后续方便查询
     this.setupUserData({ id: this.id });

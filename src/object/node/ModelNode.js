@@ -170,7 +170,7 @@ export default class ModelNode extends BaseNode {
   }
 
   /**
-   * 创建代理组
+   * 创建实例化物体的代理组
    *
    * @param matrix
    */

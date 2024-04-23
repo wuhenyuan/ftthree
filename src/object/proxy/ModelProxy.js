@@ -161,41 +161,62 @@ export default class ModelProxy extends EffectProxy {
    * @param {boolean} force - 是否强制创建children代理
    */
   deserializeAfterReady(data, force) {
-    const { node } = this;
     if (data.useInstance) {
       // 实例化不兼容子节点修改
       data.children = [];
       this.createInstance(this);
       super.deserialize(data);
     } else {
-      let target;
-      ObjectUtils.utilsTraverseData(data, el => {
-        if (el === data) {
-          // parent
-          target = node;
-          super.deserialize(el);
-          this.animation = data.animation;
-          this.isLoop = data.isLoop;
-        } else {
-          // child
-          target = this.objects.getObject3dByName(el.name, node); // 子节点初始化时通过名称查询
-          if (!target._hasProxy() || force) {
-            let params;
-            if (!el.type || !ProxyMappingType[el.type]) {
-              params = {
-                ...el,
-                type: 'common'
-              };
-            } else {
-              params = el;
-            }
-            this.objects.createObjectFromNode(params, target);
-          }
-        }
-      });
+      // parent
+      super.deserialize(data);
+      this.animation = data.animation;
+      this.isLoop = data.isLoop;
+      // children
+      this.deserializeChildren(data.children, force);
     }
 
     if (data.complete) data.complete(this);
+  }
+
+  /**
+   * 反序列化子对象
+   *
+   * @param children - 子节点数据，无数据会根据模型的子节点初始化数据
+   * @param force - 是否强制更新子代理，复制的对象强制更新userdata数据
+   */
+  deserializeChildren(children, force) {
+    const { node } = this;
+    let target;
+    if (!children || !children.length) {
+      // 根据node的层级关系创建数据
+      ObjectUtils.utilsTraverseData(node.model.children, el => {
+        target = el;
+        if (!target._hasProxy() || force) {
+          const params = {
+            name: el.name,
+            type: 'common'
+          };
+
+          this.objects.createObjectFromNode(params, target);
+        }
+      });
+    } else {
+      ObjectUtils.utilsTraverseData(children, el => {
+        target = this.objects.getObject3dByName(el.name, node); // 子节点初始化时通过名称查询
+        if (!target._hasProxy() || force) {
+          let params;
+          if (!el.type || !ProxyMappingType[el.type]) {
+            params = {
+              ...el,
+              type: 'common'
+            };
+          } else {
+            params = el;
+          }
+          this.objects.createObjectFromNode(params, target);
+        }
+      });
+    }
   }
 
   removeFromParent() {

@@ -72,8 +72,8 @@ export default class ObjectManager {
    */
   save2Tree(id, object) {
     if (id !== undefined) {
-      if (this.objectTree.has(id)) this.objectTree.delete(id); // 移除旧的依赖关系
-
+      // 移除旧的依赖关系
+      if (this.objectTree.has(id)) this.objectTree.delete(id); 
       if (object) this.objectTree.set(id, object);
     }
   }
