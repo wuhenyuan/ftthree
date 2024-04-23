@@ -106,13 +106,6 @@ const config = {
           type: 'Arabica 12',
           url: 'http://10.0.3.243:60034/version-test/assets/scene/lut'
         },
-        gamma: {
-          enable: false
-        },
-        distort: {
-          enable: false,
-          intensity: 1
-        },
         colorCorrect: {
           enable: false,
           exposure: 0,

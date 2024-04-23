@@ -107,6 +107,7 @@
 - **components:** 色彩调节 bug 修复 ([b3123d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b3123d6))
 - **components:** 删除 src111 文件夹。调整 src 文件夹大小写命名 ([1214532](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1214532))
 - **components:** 设置所有架构 ([c715170](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c715170))
+- **components:** 天空盒设置为空的时候背景无 ([dd78380](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dd78380))
 - **components:** 添加全局动画管理器 ([bd9c698](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd9c698))
 - **components:** 通过场景配置传入 bloom 对象 ([7ac1819](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ac1819))
 - **components:** 同步兼容 BI 导出的场景 json ([c3c2e0e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3c2e0e))
