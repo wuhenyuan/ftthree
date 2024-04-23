@@ -764,6 +764,27 @@ class ObjectUtils {
 
     return Array.isArray(point) ? pV3.toArray() : pV3;
   }
+
+  static utilsToLocal(object) {
+    const matrix = new Matrix4().compose(
+      object.position,
+      object.quaternion,
+      object.scale
+    );
+  
+    new Matrix4().decompose(object.position, object.quaternion, object.scale);
+    object.updateMatrixWorld(true);
+    object.__matrix = matrix;
+  
+  }
+
+  static utilsToWorld(object) {
+    if (!object.__matrix) return;
+    object.__matrix.decompose(object.position, object.quaternion, object.scale);
+    object.updateMatrixWorld(true);
+    delete object.__matrix;
+  }
+  
 }
 
 // window.ObjectUtils = ObjectUtils;

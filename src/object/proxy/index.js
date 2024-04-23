@@ -20,6 +20,7 @@ import RiseCloudProxy from './point/RiseCloudProxy';
 import WeatherProxy from './point/WeatherProxy';
 import LayerProxy from './LayerProxy';
 import VolumeLightProxy from './VolumeLightProxy';
+import GroupProxy from './GroupProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -48,4 +49,5 @@ export default function registerProxy(context) {
   context.registerProxy(WeatherProxy);
   context.registerProxy(LayerProxy);
   context.registerProxy(VolumeLightProxy);
+  context.registerProxy(GroupProxy);
 }

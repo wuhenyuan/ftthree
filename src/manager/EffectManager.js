@@ -539,6 +539,30 @@ class EffectManager {
     return this.bloomEffect.enabled || false;
   }
 
+  set bloomRadius(value) {
+    this.bloomEffect.radius = value;
+  }
+
+  get bloomRadius() {
+    return this.bloomEffect.radius;
+  }
+
+  set bloomThreshold(value) {
+    this.bloomEffect.threshold = value;
+  }
+
+  get bloomThreshold() {
+    return this.bloomEffect.threshold;
+  }
+
+  set bloomStrength(value) {
+    this.bloomEffect.strength = value;
+  }
+
+  get bloomStrength() {
+    return this.bloomEffect.strength;
+  }
+
   /**
    * @description 泛光开启
    * @param {boolean} unrealBloomEnabled - 是否开启
@@ -556,6 +580,30 @@ class EffectManager {
 
   get enableGlobalBloom() {
     return this.globalBloomEffect.enabled || false;
+  }
+
+  set globalbloomRadius(value) {
+    this.globalBloomEffect.radius = value;
+  }
+
+  get globalbloomRadius() {
+    return this.globalBloomEffect.radius;
+  }
+
+  set globalbloomThreshold(value) {
+    this.globalBloomEffect.threshold = value;
+  }
+
+  get globalbloomThreshold() {
+    return this.globalBloomEffect.threshold;
+  }
+
+  set globalbloomStrength(value) {
+    this.globalBloomEffect.strength = value;
+  }
+
+  get globalbloomStrength() {
+    return this.globalBloomEffect.strength;
   }
 
   set enableFxaa(enable) {
@@ -847,6 +895,12 @@ class EffectManager {
     }
   }
 
+  get enableColorCorrect() {
+    return this._passes.colorCorrectPass.enabled;
+  }
+
+  
+
   set enableSsr(enable) {
     this._enableSsr = enable;
     if (!enable) this.ssrEffect.recoverMaterial();
@@ -866,9 +920,6 @@ class EffectManager {
     return this._passes.ssrPass.enabled;
   }
 
-  get enableColorCorrect() {
-    return this._passes.colorCorrectPass.enabled;
-  }
 
   set ssrOpacity(value) {
     this.ssrEffect.opacity = value;

@@ -86,12 +86,10 @@ export default class ObjectManager {
    */
   getObject3dByName(name, root = this.app.scene) {
     const obj = root.getObjectByName(name);
-
     if (!obj || (obj && obj.isScene)) {
       // console.warn('未查询到对象！');
       return null;
     }
-
     return obj;
   }
 

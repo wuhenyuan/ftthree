@@ -101,7 +101,8 @@ const ProxyMappingType = {
   riseCloud: 'RiseCloud',
   weather: 'Weather',
   layer: 'Layer',
-  volumeLight: 'VolumeLight'
+  volumeLight: 'VolumeLight',
+  group:'Group'
 };
 
 /**
@@ -130,7 +131,8 @@ const NodeMappingType = {
   riseCloud: 'RiseCloud',
   weather: 'Weather',
   layer: 'Layer',
-  volumeLight: 'VolumeLight'
+  volumeLight: 'VolumeLight',
+  group: 'Group'
 };
 
 /**
