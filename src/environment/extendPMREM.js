@@ -115,11 +115,12 @@ class ExtendPMREM {
           // texture.flipY = false;
           texture.mapping = EquirectangularReflectionMapping;
           texture.magFilter = LinearFilter;
-          const envMap = this.pmremGenerator.fromEquirectangular(texture).texture;
+          const rt = this.pmremGenerator.fromEquirectangular(texture);
+          const envMap = rt.texture;
           resolve({ envMap });
           texture.dispose();
           callback(envMap);
-          this.equirectangularMapCache.set(path, envMap);
+          this.equirectangularMapCache.set(path, rt);
         },
         undefined,
         reject
@@ -143,7 +144,7 @@ class ExtendPMREM {
           resolve({ envMap, renderTarget: rt });
           texture.dispose();
           callback(envMap, rt);
-          this.equirectangularMapCache.set(path, envMap);
+          this.equirectangularMapCache.set(path, rt);
         },
         undefined,
         reject
