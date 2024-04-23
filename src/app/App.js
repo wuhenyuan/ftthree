@@ -578,6 +578,8 @@ class App {
       // eslint-disable-next-line no-unused-expressions
       gl && gl.getExtension('WEBGL_lose_context').loseContext();
       // console.log(this.renderer.info);
+      this.domElement.removeChild(this.renderer.domElement);
+      this.domElement = null;
       this.renderer.domElement = null;
       this.renderer.content = null;
       this.renderer = null;

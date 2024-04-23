@@ -88,7 +88,10 @@ class LoaderManager {
         if (result.isTexture) result.dispose();
       });
     });
+
+    this._cache.clear();
   }
 }
 
 export default LoaderManager;
+ 
