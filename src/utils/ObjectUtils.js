@@ -13,6 +13,8 @@ import { EPS, DirectY } from '../constants';
 
 const _v3 = new Vector3();
 
+let _canvas;
+
 /**
  * @description object工具
  */
@@ -529,16 +531,16 @@ class ObjectUtils {
     return m4;
   }
 
-   /**
-    * hsv转rgb
-    *
-    * @param {Texture} map-贴图对象
-    * @param map
-    * @param h
-    * @param s
-    * @param v
-    * @param color
-    */
+  /**
+   * hsv转rgb
+   *
+   * @param {Texture} map-贴图对象
+   * @param map
+   * @param h
+   * @param s
+   * @param v
+   * @param color
+   */
   static utilsHSVtoRGB(h, s, v, color) {
     let r;
     let g;
@@ -549,13 +551,38 @@ class ObjectUtils {
     const q = v * (1 - f * s);
     const t = v * (1 - (1 - f) * s);
     switch (i % 6) {
-        case 0: r = v; g = t; b = p; break;
-        case 1: r = q; g = v; b = p; break;
-        case 2: r = p; g = v; b = t; break;
-        case 3: r = p; g = q; b = v; break;
-        case 4: r = t; g = p; b = v; break;
-        case 5: r = v; g = p; b = q; break;
-        default: break;
+      case 0:
+        r = v;
+        g = t;
+        b = p;
+        break;
+      case 1:
+        r = q;
+        g = v;
+        b = p;
+        break;
+      case 2:
+        r = p;
+        g = v;
+        b = t;
+        break;
+      case 3:
+        r = p;
+        g = q;
+        b = v;
+        break;
+      case 4:
+        r = t;
+        g = p;
+        b = v;
+        break;
+      case 5:
+        r = v;
+        g = p;
+        b = q;
+        break;
+      default:
+        break;
     }
     color.setRGB(r, g, b);
   }
@@ -766,16 +793,11 @@ class ObjectUtils {
   }
 
   static utilsToLocal(object) {
-    const matrix = new Matrix4().compose(
-      object.position,
-      object.quaternion,
-      object.scale
-    );
-  
+    const matrix = new Matrix4().compose(object.position, object.quaternion, object.scale);
+
     new Matrix4().decompose(object.position, object.quaternion, object.scale);
     object.updateMatrixWorld(true);
     object.__matrix = matrix;
-  
   }
 
   static utilsToWorld(object) {
@@ -784,7 +806,53 @@ class ObjectUtils {
     object.updateMatrixWorld(true);
     delete object.__matrix;
   }
-  
+
+  /**
+   * 将texture转URL
+   *
+   * @param {Texture} texture - 贴图对象
+   * @returns {string}
+   */
+  static utilsTexture2DataURL(texture) {
+    // return ImageUtils.getDataURL(texture.source.data);
+    return this.getDataURL(texture.source.data);
+  }
+
+  static createElementNS(name) {
+    return document.createElementNS('http://www.w3.org/1999/xhtml', name);
+  }
+
+  static getDataURL(image) {
+    if (/^data:/i.test(image.src)) {
+      return image.src;
+    }
+
+    if (typeof HTMLCanvasElement === 'undefined') {
+      return image.src;
+    }
+
+    let canvas;
+
+    if (image instanceof HTMLCanvasElement) {
+      canvas = image;
+    } else {
+      if (_canvas === undefined) _canvas = this.createElementNS('canvas');
+
+      _canvas.width = image.width;
+      _canvas.height = image.height;
+
+      const context = _canvas.getContext('2d');
+
+      if (image instanceof ImageData) {
+        context.putImageData(image, 0, 0);
+      } else {
+        context.drawImage(image, 0, 0, image.width, image.height);
+      }
+
+      canvas = _canvas;
+    }
+    return canvas.toDataURL('image/png');
+  }
 }
 
 // window.ObjectUtils = ObjectUtils;

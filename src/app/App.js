@@ -353,6 +353,7 @@ class App {
     this.CSS3DRenderer = renderer;
     this.CSS3DRenderer.domElement.style.position = 'absolute';
     this.CSS3DRenderer.domElement.style.top = 0;
+    this.CSS3DRenderer.domElement.style.zIndex = 1;
     this.CSS3DRenderer.domElement.style.pointerEvents = 'none';
     this.CSS3DRenderer.domElement.style.zIndex = '1';
     this.domElement.parentElement.appendChild(this.CSS3DRenderer.domElement);
@@ -384,7 +385,7 @@ class App {
   }
 
   initObject(params) {
-    const { models = [], icons = [], layers = [] } = params;
+    const { models = [], icons = [], layers = [], effects = [] } = params;
     const loading = res => {
       if (params.loading) params.loading(res);
     };
@@ -395,7 +396,7 @@ class App {
       // return;
     }
 
-    const objects = models.concat(icons).concat(layers);
+    const objects = models.concat(icons).concat(layers).concat(effects);
 
     this.count = objects.length;
     this.currentCount = 0;
