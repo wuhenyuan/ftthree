@@ -201,7 +201,7 @@ export default class VolumeLightRenderer {
       this.setupUniforms(uniforms);
     });
 
-    const scaleFactor = this.useLegacyLights === true ? 1 : Math.PI * 3183.098861837907;
+    const scaleFactor = this.useLegacyLights === true ? Math.PI : 1.0;
     lights.forEach((light, index) => {
       if (!light.visible) return;
       camera.updateMatrixWorld(true);
