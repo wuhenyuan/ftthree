@@ -6,21 +6,30 @@ import { _transformEvent } from '../events';
  */
 export default class Base {
   constructor() {
-    this._visible = null; //
+    
     this._position = null; // 坐标
-    this._scale = null; // 缩放
     this._rotation = null; // 旋转
+    this._scale = null; // 缩放
+    this._visible = null; // 是否可见
+    // this._renderOrder = null;  // 渲染顺序
+    // this._castShadow = null; // 是否投射阴影
+    // this._receiveShadow = null; // 是否接受阴影
     this._ignoreRaycast = false;  // 是否不被射线检测
   }
 
+  resetProperty(property, data) {
+    if (data[property] !== undefined && data[property] !== this[property])
+      this[property] = data[property];
+  }
+
   deserialize(data) {
-    this.position = data.position;
-    this.rotation = data.rotation;
-    this.scale = data.scale;
-    this.visible = data.visible;
-    this.renderOrder = data.renderOrder;
-    this.castShadow = !!data.castShadow;
-    this.receiveShadow = !!data.receiveShadow;
+    this.resetProperty('position', data);
+    this.resetProperty('rotation', data);
+    this.resetProperty('scale', data);
+    this.resetProperty('visible', data);
+    this.resetProperty('renderOrder', data);
+    this.resetProperty('castShadow', data);
+    this.resetProperty('receiveShadow', data);
   }
 
   /**
@@ -41,7 +50,7 @@ export default class Base {
   }
 
   get visible() {
-    return this._visible;
+    return this._visible || this.node.visible;
   }
 
   /**
@@ -65,7 +74,7 @@ export default class Base {
   }
 
   get position() {
-    return this._position;
+    return this._position || this.node.position.toArray();
   }
 
   // set px(value) {
@@ -170,7 +179,7 @@ export default class Base {
   }
 
   get rotation() {
-    return this._rotation;
+    return this._rotation || MathTool.radiansToAngles(this.node.rotation.toArray().slice(0,3));
   }
 
   /**
@@ -193,7 +202,7 @@ export default class Base {
   }
 
   get scale() {
-    return this._scale;
+    return this._scale || this.node.scale.toArray();
   }
 
   /**
