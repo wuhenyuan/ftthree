@@ -1,4 +1,4 @@
-## 0.1.1 (2024-04-23)
+## 0.1.1 (2024-04-24)
 
 ### ✨ Features | 新功能
 
@@ -89,6 +89,7 @@
 - **components:** 调整 Msaa 参数 ([d0e6ab4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0e6ab4))
 - **components:** 泛光 bug 修复 ([366ddaf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/366ddaf))
 - **components:** 封装基类，完善 entity 类 ([9bfd878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bfd878))
+- **components:** 高度雾源码修改，调试修复 ([7cce2d1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7cce2d1))
 - **components:** 更改 上升粒子与喷射粒子的速度比例 ([e2b544d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2b544d))
 - **components:** 更改 天空盒无背景从黑色背景更改为全透明背景 ([06ac494](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/06ac494))
 - **components:** 更换轴为 threejs 默认轴 ([0e2f810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e2f810))

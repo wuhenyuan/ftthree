@@ -130,7 +130,7 @@ export default class GroupProxy extends BaseProxy {
   }
 
   reset(children = this.children, toLocal = true, updateData = true) {
-    this.updateMatrixWorld(true);
+    this.node.updateMatrixWorld(true);
     children.forEach(el => {
       if (el.isNode) {
         el.applyMatrix4(_matrix.copy(this.matrix));

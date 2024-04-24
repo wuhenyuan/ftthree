@@ -720,11 +720,13 @@ class EffectManager {
 
   set enableLut(enable) {
     this._enableLut = enable;
-    if(this._passes.lutPass)this._passes.lutPass.enabled = enable;
-    if (!enable) {
-      this.removeEffect('lut');
-    } else {
-      this.addEffect('lut');
+    if(this._passes.lutPass){
+      this._passes.lutPass.enabled = enable;
+      if (!enable) {
+        this.removeEffect('lut');
+      } else {
+        this.addEffect('lut');
+      }
     }
   }
 
