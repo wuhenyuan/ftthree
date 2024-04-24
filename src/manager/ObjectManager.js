@@ -200,7 +200,7 @@ export default class ObjectManager {
         complete(e);
       }
     };
-    
+
     return this.createObject(params);
   }
 
@@ -210,21 +210,20 @@ export default class ObjectManager {
    * @returns {boolean}
    */
   remove(params) {
-    if (params !== undefined) {
-      let proxy;
-      if (params.isProxy) {
-        proxy = params;
-      } else {
-        proxy = this.getObjectById(params);
-      }
-      if (proxy) this.removeObject(proxy);
+    if (!params) return;
+    let proxy;
+    if (params.isProxy) {
+      proxy = params;
+    } else {
+      proxy = this.getObjectById(params);
     }
+    if (proxy) this.removeObject(proxy);
   }
 
   createObject(params) {
     const proxy = this.createProxy(params.type, params);
 
-    if(!proxy) return null;
+    if (!proxy) return null;
 
     proxy.deserialize(params);
 
@@ -232,7 +231,7 @@ export default class ObjectManager {
       params.complete(proxy);
     }
 
-    this.addObject(proxy);  // 加入场景辨识，默认都添加
+    this.addObject(proxy); // 加入场景辨识，默认都添加
 
     return proxy;
   }
@@ -278,7 +277,7 @@ export default class ObjectManager {
       this.helperLayer.add(object.node);
     } else if (object.isLayer) {
       this.layer.add(object.node);
-    } else if(object.node.isSkyGroup) {
+    } else if (object.node.isSkyGroup) {
       this.skyLayer.add(object.node);
     }
   }
