@@ -15,7 +15,6 @@ Material.prototype.onBuild = (object, parameters) => {
   Object.keys(FogHeightProps).forEach(prop => {
     uniforms[prop] = {
       get value() {
-        console.log('雾化材质修改', props[prop]);
         return props[prop];
       }
     };
