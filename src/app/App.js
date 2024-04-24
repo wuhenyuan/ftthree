@@ -354,7 +354,7 @@ class App {
     this.CSS3DRenderer.domElement.style.position = 'absolute';
     this.CSS3DRenderer.domElement.style.top = 0;
     this.CSS3DRenderer.domElement.style.pointerEvents = 'none';
-    this.CSS3DRenderer.domElement.style.zIndex = '99999999999999999999999999';
+    this.CSS3DRenderer.domElement.style.zIndex = '1';
     this.domElement.parentElement.appendChild(this.CSS3DRenderer.domElement);
     // this.CSS3DRenderer.render(this.scene, this.camera);
     this.CSS3DRenderer.setSize(this.size[0], this.size[1]);
