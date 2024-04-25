@@ -222,7 +222,11 @@ export default class ObjectManager {
     } else {
       proxy = this.getObjectById(params);
     }
-    if (proxy) this.removeObject(proxy);
+    if (proxy) {
+      this.removeObject(proxy);
+      // 移出相关动画
+      this.app.animationManager.unload(`${proxy.name}Update_${proxy.id}`);
+    }
   }
 
   createObject(params) {
