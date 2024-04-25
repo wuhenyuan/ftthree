@@ -5,9 +5,6 @@ import { MathTool, ObjectUtils } from '../../utils';
 const _position = new Vector3();
 const _matrix = new Matrix4();
 
-// eslint-disable-next-line no-unused-vars
-const _boxLocal = new Box3();
-
 // 打组
 class GroupNode extends NodeMixin(Group) {
   static type = 'Group';
@@ -156,86 +153,7 @@ class GroupNode extends NodeMixin(Group) {
     this.objectManager.addObject(object);
   }
 
-  // 更新包围盒
-  updateBoxHelper(objects) {
-    if (!Array.isArray(objects)) {
-      // eslint-disable-next-line no-param-reassign
-      objects = [objects];
-    }
-    let target;
-    if (objects.length === 1) {
-      // eslint-disable-next-line prefer-destructuring
-      target = objects[0];
-      // eslint-disable-next-line no-useless-return
-      if (!target || (target.isModelNode && !target._loadEnd)) return;
-      if (target.isLayerNode) {
-        // 实例化内容需额外计算包围盒
-        if (!target.isGraphElement) {
-          _boxLocal.makeEmpty();
-          ObjectUtils.utilsToLocal(target);
-          target.traverse(el => {
-            if (el.isModelNode || el.isProxyGroup || el.isIconNode) {
-              if (el.boxLocal) {
-                _boxLocal.union(el.boxLocal.clone().applyMatrix4(el.matrixWorld));
-              }
-            }
-          });
-          ObjectUtils.utilsToWorld(target);
-        } else {
-          this.setBoxLocal(target, true);
-          _boxLocal.copy(target.boxLocal);
-        }
-      } else {
-        target.traverse(el => {
-          if (!el.isMesh && !el.isIconNode && !el.isProxyGroup) {
-            delete el.boxLocal;
-          }
-        }); // 兼容内部发生改变后强制更新
-
-        if ((!target.boxLocal || target.boxLocal.isEmpty()) && !target.isProxyGroup) {
-          // 引用模型没有实体不需重新计算
-          this.setBoxLocal(target);
-        }
-
-        _boxLocal.copy(target.boxLocal);
-
-        if (
-          (target.isGroupNode && !target.children.find(el => !el.isIconNode)) ||
-          target.isIconNode
-        ) {
-          // 只有图标的组
-          this.generateMultipleSelectBoxLocal(
-            target.isGroupNode ? target.children : [target],
-            _boxLocal
-          );
-        }
-      }
-
-      this._boxHelper.setFromBox3(_boxLocal);
-      // if (target.isModelNode) target.model.add(this._boxHelper); // 兼容设置过原点的模型
-      // else {
-      target.add(this._boxHelper);
-      // }
-    } else {
-      this.generateMultipleSelectBoxLocal(objects, _boxLocal);
-      this._boxHelper.setFromBox3(_boxLocal);
-
-      // scenehelper/
-    }
-  }
-
-  // 生成多选集的boxlocal
-  generateMultipleSelectBoxLocal(objects, boxlocal) {
-    boxlocal.makeEmpty();
-    objects.forEach(el => {
-      if (!el.boxLocal || el.boxLocal.isEmpty()) {
-        this.setBoxLocal(el);
-      }
-      // eslint-disable-next-line camelcase
-      const el_box_local = el.boxLocal.clone();
-      boxlocal.union(el_box_local.applyMatrix4(el.matrix));
-    });
-  }
+  
 }
 
 export default GroupNode;

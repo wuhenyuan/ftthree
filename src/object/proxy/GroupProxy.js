@@ -16,7 +16,7 @@ export default class GroupProxy extends BaseProxy {
     this.isGroup = true;
     this._removed = false;
 
-    this.rootData = params.rootData;
+    this.rootBIData = params.rootBIData;
   }
 
   shouldDeserialize() {}

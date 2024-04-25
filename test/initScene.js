@@ -8,6 +8,7 @@
  */
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/App/App';
+import BoxHelper from '../src/helpers/BoxHelper';
 
 const container = document.querySelector('#app');
 
@@ -110904,3 +110905,4 @@ app.create({
 });
 
 // app.EffectManager.bloomEffect.selection.toggle(app.objectManger.modelLayer);
+app.scene.add(new BoxHelper(app.objectManger.groupLayer.children[0]));

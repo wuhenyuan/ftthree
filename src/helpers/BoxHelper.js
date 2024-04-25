@@ -1,5 +1,5 @@
-import { BoxHelper as BoxHelper2 } from "three";
-import BaseHelper from "./BaseHelper";
+import { BoxHelper as BoxHelper2 } from 'three';
+import BaseHelper from './BaseHelper';
 
 export default class BoxHelper extends BaseHelper {
   constructor() {
@@ -11,14 +11,13 @@ export default class BoxHelper extends BaseHelper {
 
   /**
    * 根据包围盒更新线框
-   *
    * @param box3 -  THREE.Box3对象
    * @returns {THREE.BoxHelper}
    */
   setFromBox3(box3) {
     if (box3.isEmpty()) return this;
-    const {node} = this;
-    const {min, max} = box3;
+    const { node } = this;
+    const { min, max } = box3;
 
     /*
        5____4

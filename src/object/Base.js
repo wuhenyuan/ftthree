@@ -242,7 +242,7 @@ export default class Base {
     } else if (this.node) {
       this.removeNode(this.node);
     }
-    this.objects.save2Tree(this.id); // 更新对象树
+    if(this.objects)this.objects.save2Tree(this.id); // 更新对象树
   }
 
   removeNode(node) {
