@@ -80,17 +80,21 @@ export default class RiseCloudNode extends BaseNode {
       JSON.stringify(this._color).includes('{')
     ) {
         const keys = Object.keys(this._color);
+        keys.sort((a, b) => a - b); // 升序
         this.colorobjs = {};
         keys.forEach(key => {
           this.colorobjs[`${key}`] = new Color(this._color[key]);
         });
+        // 补齐首尾节点
         if (!this.colorobjs['0']) {
-          this.colorobjs['0'] = new Color('rgba(0, 0, 255, 1)');
-          this._color['0'] = 'rgba(0, 0, 255, 1)';
+          const head = keys[0];
+          this.colorobjs['0'] = new Color(this._color[head]);
+          this._color['0'] = this._color[head];
         }
         if (!this.colorobjs['1']) {
-          this.colorobjs['1'] = new Color('rgba(255, 0, 0, 1)');
-          this._color['1'] = 'rgba(255, 0, 0, 1)';
+          const end = keys[keys.length - 1];
+          this.colorobjs['1'] = new Color(this._color[end]);
+          this._color['1'] = this._color[end];
         }
     }
   }
