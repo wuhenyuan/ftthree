@@ -16,6 +16,8 @@ export default class ModelProxy extends EffectProxy {
     this._animation = null;
     this.isInstanced = false; // 是否实例化版本
 
+    this.saveParent = null;
+
     this._removed = false;
     this._useStyle = true; // 使用样式标识, 只有设置true, getStyle才有效
     this._styleType = StyleMappingType[this.constructor.type]; // 当前样式类型， 需设置useStyle为true
@@ -56,6 +58,10 @@ export default class ModelProxy extends EffectProxy {
   get isLoop() {
     return this._isLoop;
   }
+
+
+ 
+  
 
   /**
    * 设置动画
@@ -130,7 +136,7 @@ export default class ModelProxy extends EffectProxy {
       this.createNode(data);
 
       if (data.useStyle !== undefined) this.useStyle = data.useStyle; // 对象是否允许修改材质样式
-
+      if(data.parent) this.parent = data.parent;
       if (this.node) {
         await this.load(data.url);
 

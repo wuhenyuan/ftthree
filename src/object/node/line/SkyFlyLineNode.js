@@ -8,8 +8,8 @@ import {
   Group,
   TextureLoader,
 } from 'three';
-import BaseNode from '../node/BaseNode';
-import skyFlyLine from '../../assets/texture/skyFlyLine.png'
+import BaseNode from '../BaseNode';
+import skyFlyLine from '../../../assets/texture/skyFlyLine.png'
 
 export default class SkyFlyLineNode extends BaseNode {
   static type = 'SkyFlyLine';

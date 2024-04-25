@@ -1,5 +1,5 @@
 import { SpotLight, Object3D } from 'three';
-import NodeMixin from '../node/NodeMixin';
+import NodeMixin from '../NodeMixin';
 
 class SpotLightNode extends NodeMixin(SpotLight) {
   static ignoreRaycast = true; // 灯光不需要射线检测

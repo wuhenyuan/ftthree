@@ -1,5 +1,5 @@
 import { PointLight } from 'three';
-import NodeMixin from '../node/NodeMixin';
+import NodeMixin from '../NodeMixin';
 
 class PointLightNode extends NodeMixin(PointLight) {
   static ignoreRaycast = true; // 灯光不需要射线检测

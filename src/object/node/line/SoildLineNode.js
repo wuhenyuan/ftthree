@@ -1,6 +1,6 @@
 import { MeshLine, MeshLineMaterial } from 'three.meshline';
-import { Mesh, Vector2, Clock, Color, DoubleSide, BufferGeometry, BufferAttribute } from 'three';
-import LineNode from '../node/LineNode';
+import { Mesh, Vector2, Clock, DoubleSide, BufferGeometry, BufferAttribute } from 'three';
+import LineNode from '../LineNode';
 
 export default class SoildLineNode extends LineNode {
   static type = 'SoildLine';

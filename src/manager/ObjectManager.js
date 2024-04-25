@@ -57,6 +57,11 @@ export default class ObjectManager {
     this.layer.name = 'layer';
     this.app.scene.add(this.layer);
 
+    // 打组图层
+    this.groupLayer = new Group();
+    this.groupLayer.name = 'groupLayer';
+    this.app.scene.add(this.groupLayer);
+
     this.intsanceLayer = new Group();
     this.app.scene.add(this.intsanceLayer);
 
@@ -73,7 +78,7 @@ export default class ObjectManager {
   save2Tree(id, object) {
     if (id !== undefined) {
       // 移除旧的依赖关系
-      if (this.objectTree.has(id)) this.objectTree.delete(id); 
+      if (this.objectTree.has(id)) this.objectTree.delete(id);
       if (object) this.objectTree.set(id, object);
     }
   }
@@ -231,7 +236,7 @@ export default class ObjectManager {
       params.complete(proxy);
     }
 
-    this.addObject(proxy); // 加入场景辨识，默认都添加
+    this.addObject(proxy, params.parent); // 加入场景辨识，默认都添加
 
     return proxy;
   }
@@ -262,10 +267,12 @@ export default class ObjectManager {
    * @description 添加对象
    * @param  {object} object - proxyObject
    */
-  addObject(object) {
+  addObject(object, parent = undefined) {
     // this.save2Tree(object.id, object);
     if (!object || !object.node) return;
-    if (object.isModel) {
+    if (parent) {
+      parent.add(object.node);
+    } else if (object.isModel) {
       this.modelLayer.add(object.node);
     } else if (object.node.isLightNode) {
       this.lightLayer.add(object.node);
@@ -279,6 +286,8 @@ export default class ObjectManager {
       this.layer.add(object.node);
     } else if (object.node.isSkyGroup) {
       this.skyLayer.add(object.node);
+    } else if (object.isGroup) {
+      this.groupLayer.add(object.node);
     }
   }
 

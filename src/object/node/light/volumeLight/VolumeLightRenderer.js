@@ -8,7 +8,7 @@ import {
   Vector4,
   Color
 } from 'three';
-import { ObjectUtils } from '../../../utils';
+import { ObjectUtils } from '../../../../utils/index';
 
 const shaderIDs = {
   MeshLambertMaterial: 'lambert',

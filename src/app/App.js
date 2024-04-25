@@ -54,7 +54,7 @@ import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
 import { _sceneLoadingEvent } from '../events';
-import VolumeLightRenderer from '../object/light/volumeLight/VolumeLightRenderer';
+import VolumeLightRenderer from '../object/node/light/volumeLight/VolumeLightRenderer';
 
 class App {
   /**
@@ -355,7 +355,7 @@ class App {
     this.CSS3DRenderer.domElement.style.top = 0;
     this.CSS3DRenderer.domElement.style.zIndex = 1;
     this.CSS3DRenderer.domElement.style.pointerEvents = 'none';
-    this.CSS3DRenderer.domElement.style.zIndex = '1';
+    this.CSS3DRenderer.domElement.style.zIndex = '9999';
     this.domElement.parentElement.appendChild(this.CSS3DRenderer.domElement);
     // this.CSS3DRenderer.render(this.scene, this.camera);
     this.CSS3DRenderer.setSize(this.size[0], this.size[1]);

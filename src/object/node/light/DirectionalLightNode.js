@@ -1,5 +1,5 @@
 import { DirectionalLight } from 'three';
-import NodeMixin from '../node/NodeMixin';
+import NodeMixin from '../NodeMixin';
 
 class DirectionalLightNode extends NodeMixin(DirectionalLight) {
   static ignoreRaycast = true; // 灯光不需要射线检测

@@ -129,6 +129,7 @@ export default class IconProxy extends BaseProxy {
     this.node.text = value;
   }
 
+
   /**
    * @description 克隆对象
    * @param source

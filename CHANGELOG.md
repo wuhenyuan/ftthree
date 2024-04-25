@@ -246,6 +246,7 @@
 - **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
 - **components:** 修复围墙翻转 bug ([3d73024](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d73024))
 - **components:** 修复 effect composer enable 是否开启重复添加 effect 的 bug ([c17d993](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c17d993))
+- **components:** 修复 lut ([dbeff77](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dbeff77))
 - **components:** 修复 resize 的问题 ([16df6ca](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/16df6ca))
 - **components:** 修复 resize 的问题 ([bac0a47](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bac0a47))
 - **components:** 修复 ssao 和 ssr 的 normalpass 的冲突 ([abadca6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/abadca6))

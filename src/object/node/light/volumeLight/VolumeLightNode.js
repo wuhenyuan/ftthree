@@ -2,7 +2,7 @@ import {
   ShaderChunk,
   Color,
 } from 'three';
-import BaseNode from '../../node/BaseNode';
+import BaseNode from '../../BaseNode';
 
 if (!ShaderChunk.VOLUME_LIGHT_SIGN) {
   ShaderChunk.lights_pars_begin += `

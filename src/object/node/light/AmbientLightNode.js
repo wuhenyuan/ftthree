@@ -8,7 +8,7 @@
  */
 
 import { AmbientLight } from 'three';
-import NodeMixin from '../node/NodeMixin';
+import NodeMixin from '../NodeMixin';
 
 class AmbientLightNode extends NodeMixin(AmbientLight) {
   static ignoreRaycast = true; // 灯光不需要射线检测

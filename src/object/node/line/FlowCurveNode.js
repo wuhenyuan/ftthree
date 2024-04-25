@@ -1,9 +1,20 @@
 import { MeshLine, MeshLineMaterial } from 'three.meshline';
-import { Mesh, Clock, DoubleSide } from 'three';
-import LineNode from '../node/LineNode';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  QuadraticBezierCurve3,
+  CatmullRomCurve3,
+  Mesh,
+  Clock,
+  DoubleSide
+} from 'three';
+import LineNode from '../LineNode';
 
-export default class SpriteLineNode extends LineNode {
-  static type = 'SpriteLine';
+const _curve = new QuadraticBezierCurve3();
+const _curve2 = new CatmullRomCurve3();
+
+export default class FlowCurveNode extends LineNode {
+  static type = 'FlowCurve';
 
   /**
    * @description 贴图道路流动线
@@ -13,20 +24,19 @@ export default class SpriteLineNode extends LineNode {
    * @param {string} map - 贴图路径
    * @param {Array} path - 道路坐标数组
    * @param {number} opacity - 道路透明度
-   * @param {...any} args
    * @param {number} repeat - 道路贴图重复次数
    * @returns
    */
   constructor(...args) {
     super(...args);
-    this.isSpriteLineNode = true;
+    this.isFlowCurveNode = true;
     this._spriteline = null;
   }
 
   /**
    *  序列化方法
    */
-  serialize() { } //
+  serialize() {} //
 
   /**
    * 反序列化方法
@@ -35,6 +45,12 @@ export default class SpriteLineNode extends LineNode {
    */
   deserialize(data) {
     super.deserialize(data);
+  }
+
+  getTemGeometry(path) {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(path), 3));
+    return geometry;
   }
 
   initMaterial(value) {
@@ -56,6 +72,23 @@ export default class SpriteLineNode extends LineNode {
     });
   }
 
+  getPoints(path, subdivide) {
+    if (path.length <= 6) return path;
+    _curve.v0.fromArray(path, 0);
+    _curve.v1.fromArray(path, 3);
+    _curve.v2.fromArray(path, 6);
+    if (subdivide < 2) subdivide = 2;
+    let points = _curve.getPoints(subdivide);
+    const result = [];
+    for (let i = 0; i < points.length; i++) {
+      points[i].toArray(result, i * 3);
+    }
+    this.points = points;
+    this._curve = _curve2;
+    this._subdivide = subdivide;
+    return result;
+  }
+
   get style() {
     return this._style;
   }
@@ -66,7 +99,7 @@ export default class SpriteLineNode extends LineNode {
     if (!this.line) {
       this.initMaterial(value);
       const meshLine = new MeshLine();
-      meshLine.setGeometry(super.getTemGeometry(value.path));
+      meshLine.setGeometry(this.getTemGeometry(value.path));
       this.line = new Mesh(meshLine.geometry, this.lineMaterial);
       this._lineGeometry = this.line.geometry;
       this.line.clock = new Clock();
