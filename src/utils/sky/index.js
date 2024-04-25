@@ -270,9 +270,10 @@ export default class Sky extends EventDispatcher {
   }
 
   resize(width, height) {
-    this._depthRenderer && this._depthRenderer.resize(width, height);
+    this._pixelRatio = this.renderer.getPixelRatio();
+    this._depthRenderer && this._depthRenderer.resize(width * this._pixelRatio, height * this._pixelRatio);
 
-    this._skyResolution.set(width, height);
+    this._skyResolution.set(width * this._pixelRatio, height * this._pixelRatio);
     this.cloud && this.cloud.resize();
   }
 
