@@ -24,6 +24,7 @@ export default class FlowCurveNode extends LineNode {
    * @param {string} map - 贴图路径
    * @param {Array} path - 道路坐标数组
    * @param {number} opacity - 道路透明度
+   * @param {...any} args
    * @param {number} repeat - 道路贴图重复次数
    * @returns
    */
@@ -78,7 +79,7 @@ export default class FlowCurveNode extends LineNode {
     _curve.v1.fromArray(path, 3);
     _curve.v2.fromArray(path, 6);
     if (subdivide < 2) subdivide = 2;
-    let points = _curve.getPoints(subdivide);
+    const points = _curve.getPoints(subdivide);
     const result = [];
     for (let i = 0; i < points.length; i++) {
       points[i].toArray(result, i * 3);

@@ -265,7 +265,8 @@ export default class ObjectManager {
 
   /**
    * @description 添加对象
-   * @param  {object} object - proxyObject
+   * @param parent
+   * @param {object} object - proxyObject
    */
   addObject(object, parent = undefined) {
     // this.save2Tree(object.id, object);

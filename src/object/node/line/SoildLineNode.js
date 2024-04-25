@@ -8,6 +8,7 @@ export default class SoildLineNode extends LineNode {
   /**
    * @description 贴图道路流动线
    * @param {string} name - 图层名字
+   * @param {...any} args
    * @param {number} width - 线宽度
    * @returns
    */

@@ -58,6 +58,7 @@ export default class GroupProxy extends BaseProxy {
 
   /**
    * @description 创建组节点
+   * @param data
    * @param {*} type
    */
   createNode(data) {

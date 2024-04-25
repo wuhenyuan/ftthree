@@ -48,8 +48,8 @@ class GroupNode extends NodeMixin(Group) {
   /**
    * @description 重置矩阵
    * @param {Array} children
-   * @param {Boolean} toLocal
-   * @param {Boolean} updateData
+   * @param {boolean} toLocal
+   * @param {boolean} updateData
    */
   reset(children = this.children, toLocal = true, updateData = true) {
     this.updateMatrixWorld(true);
@@ -103,6 +103,7 @@ class GroupNode extends NodeMixin(Group) {
 
   /**
    * 移除对象拓展版
+   *
    * @param {Object3D|Array} object-移除3d对象
    * @param {boolean} force- - true：强制移除（移出场景） false: 仅移除组
    * @param object
