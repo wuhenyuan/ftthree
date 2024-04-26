@@ -74,12 +74,20 @@ export default class RiseCloudNode extends BaseNode {
   }
 
   set color(value) {
-    this._color = value;
+    if (value && Array.isArray(value?.colors)) {
+      const colorNode = {};
+      value.colors.forEach((item) => {
+        colorNode[item.per / 100] = item.color;
+      });
+      this._color = colorNode;
+    } else {
+      this._color = value;
+    }
     if(value &&
       typeof this._color !== 'string' &&
       JSON.stringify(this._color).includes('{')
     ) {
-        const keys = Object.keys(this._color);
+        const keys = Object.keys(this._color).map(Number);
         keys.sort((a, b) => a - b); // 升序
         this.colorobjs = {};
         keys.forEach(key => {

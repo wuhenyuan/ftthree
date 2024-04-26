@@ -453,9 +453,11 @@ const riseCloudData =
   "minHeight": 0,
   "scale": 10,
   "speed": 10,
-  "color": {
-      "0.3": "rgba(0, 200, 255, 1)",
-      "0.7": "rgba(200, 0, 255, 1)"
+  "color": {// 颜色
+    colors:[
+      {color: "rgba(200, 0, 255, 1)", per: 70},
+      {color: "rgba(0, 200, 255, 1)", per: 30},
+    ]
   },
 }
 app.create({
