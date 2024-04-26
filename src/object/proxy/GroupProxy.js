@@ -56,6 +56,7 @@ export default class GroupProxy extends BaseProxy {
         currentCount++;
         nodes.push(node);
         if (currentCount === count) {
+          this.children = this.node.children;
           this.node.reset(nodes, false); // 恢复世界矩阵
         }
       });
@@ -73,8 +74,6 @@ export default class GroupProxy extends BaseProxy {
     this.name = data.name;
     this.index = data.index;
   }
-
-
 
   set name(value) {
     if (this.node) this.node.name = value;
@@ -98,5 +97,21 @@ export default class GroupProxy extends BaseProxy {
 
   get visible() {
     return this.node.visible;
+  }
+
+  set node(value) {
+    this._node = value;
+  }
+
+  get node() {
+    return this._node;
+  }
+
+  set children(value) {
+    if (this.node) this.node.children = value;
+  }
+
+  get children() {
+    return this.node.children;
   }
 }
