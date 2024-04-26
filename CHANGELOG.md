@@ -126,6 +126,7 @@
 * **components:** 新增 模型高亮、取消高亮、修改高亮样式 ([91295c5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/91295c5))
 * **components:** 新增 上升粒子-配置-position ([d1ed57e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1ed57e))
 * **components:** 新增：2个方法，指定缓存加载专题模型，传入专题名称移除该专题模型组,以及定版本号。 ([8db5479](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8db5479))
+* **components:** 新增包围盒 ([23ba9bc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/23ba9bc))
 * **components:** 新增爆炸光特效，以及去掉viewer的tween执行默认函数 ([eb8324c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eb8324c))
 * **components:** 新增背景类 ([36ffa90](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/36ffa90))
 * **components:** 新增背景类 ([9eddefc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9eddefc))

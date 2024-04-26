@@ -1,4 +1,4 @@
-import {  Box3 } from 'three';
+import { Box3 } from 'three';
 // import { ObjectUtils, MathTool } from '../../utils';
 import BaseProxy from './BaseProxy';
 
@@ -15,8 +15,6 @@ export default class GroupProxy extends BaseProxy {
     super(app, params);
     this.isGroup = true;
     this._removed = false;
-
-    this.rootBIData = params.rootBIData;
   }
 
   shouldDeserialize() {}
@@ -32,21 +30,29 @@ export default class GroupProxy extends BaseProxy {
    * @param data
    */
   async deserialize(data) {
-    const _childrens = data.rootBIData.children;
+    const _childrens = data.children;
     if (_childrens && _childrens.length) {
       const count = _childrens.length;
       this.createNode(data); // 创建组节点
       let currentCount = 0;
       const nodes = [];
       _childrens.forEach(el => {
-        const node = this.app.create({
-          ...el,
-          type: el.type,
-          name: el.name,
-          id: el.id,
-          visible: el.visible,
-          parent:this.node
-        });
+        let node;
+        const proxy = this.app.getObjectById(el.id);
+        if (proxy) {
+          proxy.node.removeFromParent();
+          this.node.add(proxy.node);
+          node = proxy.node;
+        } else {
+          node = this.app.create({
+            ...el,
+            type: el.type,
+            name: el.name,
+            id: el.id,
+            visible: el.visible,
+            parent: this.node
+          });
+        }
         currentCount++;
         nodes.push(node);
         if (currentCount === count) {
@@ -62,16 +68,16 @@ export default class GroupProxy extends BaseProxy {
    * @param {*} type
    */
   createNode(data) {
-    const node = this.objects.createNode(data.type,data);
+    const node = this.objects.createNode(data.type, data);
     this.node = node;
     this.name = data.name;
-    this.index = data.index; 
+    this.index = data.index;
   }
 
-  
+
 
   set name(value) {
-    if(this.node)this.node.name = value;
+    if (this.node) this.node.name = value;
   }
 
   get name() {
@@ -79,23 +85,15 @@ export default class GroupProxy extends BaseProxy {
   }
 
   set index(value) {
-    if(this.node)this.node.index = value;
+    if (this.node) this.node.index = value;
   }
 
   get index() {
     return this.node.index;
   }
 
-
   set visible(val) {
     this.node.visible = val;
-    this.traverse(el => {
-      if (el.isCSS3DObject) {
-        el.visible = val;
-        // eslint-disable-next-line no-unused-expressions
-        el.element && (el.element.style.display = val === true ? '' : 'none');
-      }
-    });
   }
 
   get visible() {

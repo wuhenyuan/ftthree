@@ -130,6 +130,7 @@ class BaseNode extends NodeMixin(Object3D) {
   constructor(...args) {
     super(...args);
     // this.isBaseNode = true;
+    this.isNode = true;
     this.tempData = null; // 临时数据
 
     this._isReady = this.constructor.isReady;
