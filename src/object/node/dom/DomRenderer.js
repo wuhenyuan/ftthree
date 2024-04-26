@@ -1,5 +1,6 @@
 import { Vector3, Matrix4 } from 'three';
 import { ObjectUtils } from '../../../utils';
+// import { CSS3DRendererZindex } from '../../../constants';
 
 const _vector = new Vector3();
 const _viewMatrix = new Matrix4();
@@ -98,6 +99,8 @@ export default class DomRenderer {
         return distanceA - distanceB;
       });
 
+      // 保持弹窗在CSS3D的上层
+      // const zMax = Number(CSS3DRendererZindex) + sorted.length;
       const zMax = sorted.length;
 
       for (let i = 0, l = sorted.length; i < l; i++) {

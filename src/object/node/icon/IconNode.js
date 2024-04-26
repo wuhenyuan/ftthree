@@ -4,6 +4,7 @@ import BaseNode from '../BaseNode';
 import Box3Mixin from '../../box/Box3Mixin';
 import ComputeZOrder from './ComputeZOrder';
 import { BaseUtils, MathTool } from '../../../utils';
+import DomNode from '../dom/DomNode';
 
 const _v3 = new Vector3();
 const _yAxis = new Vector3();
@@ -114,6 +115,22 @@ export default class IconNode extends BaseNode {
 
   set text(value) {
     this._text = value;
+  }
+
+  set renderer(value) {
+    this._renderer = value;
+  }
+
+  get renderer() {
+    return this._renderer;
+  }
+  
+  set referenceLength(value) {
+    this._referenceLength = value;
+  }
+
+  get referenceLength() {
+    return this._referenceLength;
   }
 
   /**
@@ -456,5 +473,66 @@ export default class IconNode extends BaseNode {
 
   get heightHalf() {
     return this._heightHalf;
+  }
+
+  /**
+   * @param {HTMLElement} options.element - dom
+   * @param {HTMLElement} options.boxOffsetX - x坐标偏移
+   * @param {HTMLElement} options.boxOffsetY - y坐标偏移
+   *
+   */
+  mountDom(options) {
+    let domNode;
+    if (this.domNode) {
+      domNode = this.domNode;
+    } else {
+      domNode = new DomNode(
+        options.element,
+        this.renderer.domElement.parentNode.parentNode
+      );
+    }
+    // eslint-disable-next-line no-unused-expressions
+    domNode.parent !== this && this.add(domNode);
+    domNode.updateMatrixWorld(true);
+    domNode.visible = true;
+    this.domNode = domNode;
+    this.updateDom(options);
+  }
+  
+  // 解除绑定
+  unMountDom() {
+    if (!this.domNode) return;
+    this.domNode.visible = false;
+  }
+  
+  updateDom(options) {
+    if(!this.referenceLength) {
+      this.updateReferenceLength();
+    }
+    const scale = this.referenceLength; // 遵循图标文字的尺寸参照
+    if (options.element.boxManager) {
+      // toCheck: 检查下面的for循环是否有问题
+      // eslint-disable-next-line no-restricted-syntax
+      for (const key in options.element.boxManager) {
+        if (key !== this.BIIndex) {
+          // eslint-disable-next-line no-param-reassign
+          options.element.boxManager[key] = false;
+          const target = this.editor.getObjectByProperty(key, undefined, this.editor.modelGroup);
+          if (target) {
+            target.unMountDom(); // 解除共享绑定
+            target.domNode.element = null;
+          }
+        }
+      }
+    }
+    this.domNode.update({
+      element: options.element,
+      domElement: this.renderer.domElement.parentNode.parentNode,
+      offsetX: scale * options.boxOffsetX,
+      offsetY: scale * options.boxOffsetY
+    });
+
+    this.domNode._boxOffsetX = options.boxOffsetX;
+    this.domNode._boxOffsetY = options.boxOffsetY;
   }
 }

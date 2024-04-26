@@ -16,3 +16,5 @@ export const ContraryX = new Vector3(-1, 0, 0);
 export const ContraryY = new Vector3(0, -1, 0);
 
 export const ContraryZ = new Vector3(0, 0, -1);
+
+export const CSS3DRendererZindex = '999999';

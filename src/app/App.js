@@ -8,6 +8,7 @@
  */
 
 import {
+  Vector2,
   Scene,
   WebGLRenderer,
   Color,
@@ -55,6 +56,8 @@ import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
 import { _sceneLoadingEvent } from '../events';
 import VolumeLightRenderer from '../object/node/light/volumeLight/VolumeLightRenderer';
+import DomRenderer from '../object/node/dom/DomRenderer';
+// import { CSS3DRendererZindex } from '../constants';
 
 class App {
   /**
@@ -175,6 +178,13 @@ class App {
       }
       this.CSS3DRenderer.render(this.scene, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
+      DomRenderer.update(
+        {
+          scene: this.scene, // 场景
+          camera: this.camera.object, // 相机
+          size: this.renderer.getSize(new Vector2())
+        }        
+      );
     };
 
     this.render = () => {
@@ -355,7 +365,8 @@ class App {
     this.CSS3DRenderer.domElement.style.top = 0;
     this.CSS3DRenderer.domElement.style.zIndex = 1;
     this.CSS3DRenderer.domElement.style.pointerEvents = 'none';
-    this.CSS3DRenderer.domElement.style.zIndex = '9999';
+    // this.CSS3DRenderer.domElement.style.zIndex = CSS3DRendererZindex;
+    this.CSS3DRenderer.domElement.style.zIndex = '1';
     this.domElement.parentElement.appendChild(this.CSS3DRenderer.domElement);
     // this.CSS3DRenderer.render(this.scene, this.camera);
     this.CSS3DRenderer.setSize(this.size[0], this.size[1]);

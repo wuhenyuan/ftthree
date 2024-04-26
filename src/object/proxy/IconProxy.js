@@ -129,6 +129,13 @@ export default class IconProxy extends BaseProxy {
     this.node.text = value;
   }
 
+  set renderer(value) {
+    this.node.renderer = value;
+  }
+
+  get renderer() {
+    return this.node.renderer;
+  }
 
   /**
    * @description 克隆对象
@@ -148,6 +155,7 @@ export default class IconProxy extends BaseProxy {
    * @param {object} params - 参数列表
    */
   setContent(param) {
+    this.renderer = this.app.renderer;
     const convertData = this.convertData(param);
     this.userContentType = convertData.contentType;
     this.svg = convertData.style.svg;
@@ -191,5 +199,20 @@ export default class IconProxy extends BaseProxy {
       style = {...style, ...data.style};
     }
     return {...data, style};
+  }
+
+  /**
+   * @description 设置弹窗面板
+   * @param {boolean} data.visible - 弹窗显隐
+   * @param {number} data.boxOffsetX - 横向偏移
+   * @param {number} data.boxOffsetY - 纵向偏移
+   * @param {HTMLElement} data.element - 弹窗内容
+   */
+  setDomState(data) {
+    if(!data.visible) {
+      this.node.unMountDom();
+    } else {
+      this.node.mountDom(data);
+    }
   }
 }
