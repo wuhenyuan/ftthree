@@ -218,7 +218,7 @@ export default class Base {
     }
     ObjectUtils.utilsArrayAddNode(this.children, object);
     object.parent = this;
-
+    
     // object.dispatchEvent( _addedEvent );
   }
 

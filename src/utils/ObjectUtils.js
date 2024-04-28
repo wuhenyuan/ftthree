@@ -314,6 +314,34 @@ class ObjectUtils {
   }
 
   /**
+ * 得到物体坐标系下模型变换
+ * @param {Object3D} object 3d对象
+*/
+static utilsToLocal(object) {
+  const matrix = new Matrix4().compose(
+    object.position,
+    object.quaternion,
+    object.scale
+  );
+
+  new Matrix4().decompose(object.position, object.quaternion, object.scale);
+  object.updateMatrixWorld(true);
+  object.__matrix = matrix;
+
+}
+
+/**
+ * 恢复世界坐标系啊的模型变换
+ * @param {Object3D} object 3d对象
+*/
+static utilsToWorld(object) {
+  if (!object.__matrix) return;
+  object.__matrix.decompose(object.position, object.quaternion, object.scale);
+  object.updateMatrixWorld(true);
+  delete object.__matrix;
+}
+
+  /**
    * 设置物体包围盒boxLocal
    *
    * @param object - 要计算包围盒的物体

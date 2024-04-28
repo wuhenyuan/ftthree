@@ -1,4 +1,4 @@
-## 0.1.1 (2024-04-25)
+## 0.1.1 (2024-04-26)
 
 
 ### ✨ Features | 新功能
@@ -57,6 +57,7 @@
 * **components:** 测试大小写问题 ([886ce04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/886ce04))
 * **components:** 场景配置新增切换模型动画 ([0d99524](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0d99524))
 * **components:** 场景配置增加meshs ([f769aa2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f769aa2))
+* **components:** 打组bug修复 ([9c3bdc7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c3bdc7))
 * **components:** 第一人称按shift与其他键加速 ([c5025b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5025b4))
 * **components:** 第一人称漫游新增自定义出生点 ([a601e65](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a601e65))
 * **components:** 第一人称增加是否碰撞等 ([cb56d0d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cb56d0d))
@@ -140,6 +141,7 @@
 * **components:** 新增大气层内，大气层，科技感云 ([7d049b5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7d049b5))
 * **components:** 新增代码混淆 ([c5af61b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5af61b))
 * **components:** 新增道路实线和道路流动线1，昼夜变换天空盒封装 ([08cf6cb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08cf6cb))
+* **components:** 新增地标点弹窗 ([23db111](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/23db111))
 * **components:** 新增地震扩散 ([3f776d1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3f776d1))
 * **components:** 新增第一人称相机控制 ([866287d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/866287d))
 * **components:** 新增点光源光晕 ([7102ec5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7102ec5))
@@ -376,6 +378,7 @@
 * **components:** 删除132的patcj ([f6238b6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6238b6))
 * **components:** 删除相机控制器小写 ([ed92265](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed92265))
 * **components:** 上升飞线update漏处理center入参 ([f94b109](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f94b109))
+* **components:** 上升粒子对color进行处理 ([6047f9f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6047f9f))
 * **components:** 设置背景后开启辉光后整体发亮问题 ([322edd5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/322edd5))
 * **components:** 设置天空盒同步设置环境贴图+雾颜色 ([5f7f199](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f7f199))
 * **components:** 设置gamma不起效 ([66bd7e1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/66bd7e1))

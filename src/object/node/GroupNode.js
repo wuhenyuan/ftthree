@@ -31,7 +31,6 @@ class GroupNode extends NodeMixin(Group) {
    * @returns
    */
     add(object) {
-
       if (object.parent && object.parent.isGroupNode) return; // 已经成组的限制再次成组
       if (object.isNode) {
         // object.parent = this; // 修改父节点指向

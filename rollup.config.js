@@ -39,14 +39,14 @@ export default {
     images({ include: ['**/*.png', '**/*.jpg'] }),
     uglify()
   ],
-  // output: {
-  //   format: 'umd',
-  //   name: 'ftThree',
-  //   file: 'build/ftthree.js'
-  // }
-    output: {
-    format: 'esm',
+  output: {
+    format: 'umd',
     name: 'ftThree',
-    file: 'build/ftthree.module.js'
+    file: 'build/ftthree.js'
   }
+  //   output: {
+  //   format: 'esm',
+  //   name: 'ftThree',
+  //   file: 'build/ftthree.module.js'
+  // }
 };

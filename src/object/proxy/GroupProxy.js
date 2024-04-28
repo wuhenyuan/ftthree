@@ -37,14 +37,11 @@ export default class GroupProxy extends BaseProxy {
       let currentCount = 0;
       const nodes = [];
       _childrens.forEach(el => {
-        let node;
-        const proxy = this.app.getObjectById(el.id);
+        let proxy = this.app.getObjectById(el.id);
         if (proxy) {
-          proxy.node.removeFromParent();
-          this.node.add(proxy.node);
-          node = proxy.node;
+          proxy.removeFromParent();
         } else {
-          node = this.app.create({
+          proxy = this.app.create({
             ...el,
             type: el.type,
             name: el.name,
@@ -54,9 +51,13 @@ export default class GroupProxy extends BaseProxy {
           });
         }
         currentCount++;
-        nodes.push(node);
+        this.add(proxy);
+        this.node.add(proxy.node);
+        nodes.push(proxy.node);
+        // this.children.push(proxy);
         if (currentCount === count) {
           this.node.reset(nodes, false); // 恢复世界矩阵
+          this.save2Tree(this.id, this);
         }
       });
     }
@@ -74,29 +75,12 @@ export default class GroupProxy extends BaseProxy {
     this.index = data.index;
   }
 
-
-
-  set name(value) {
-    if (this.node) this.node.name = value;
-  }
-
-  get name() {
-    return this.node.name;
-  }
-
-  set index(value) {
-    if (this.node) this.node.index = value;
-  }
-
-  get index() {
-    return this.node.index;
-  }
-
   set visible(val) {
-    this.node.visible = val;
+    if(this.node)this.node.visible = val;
   }
 
   get visible() {
     return this.node.visible;
   }
+
 }

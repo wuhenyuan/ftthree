@@ -281,7 +281,6 @@ const groupData = {
     type:'model',
     visible:true
    }
-    
   ]
   
 };
