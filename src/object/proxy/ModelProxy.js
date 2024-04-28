@@ -171,10 +171,10 @@ export default class ModelProxy extends EffectProxy {
       // 实例化不兼容子节点修改
       data.children = [];
       this.createInstance(this);
-      super.deserialize(data);
+      this.superDeserialize(data);
     } else {
       // parent
-      super.deserialize(data);
+      this.superDeserialize(data);
       this.animation = data.animation;
       this.isLoop = data.isLoop;
       // children
@@ -182,6 +182,10 @@ export default class ModelProxy extends EffectProxy {
     }
 
     if (data.complete) data.complete(this);
+  }
+
+  superDeserialize(data) {
+    super.deserialize(data);
   }
 
   /**
@@ -294,6 +298,8 @@ export default class ModelProxy extends EffectProxy {
       },
       this.app.objects.intsanceLayer
     );
+
+    obj.superDeserialize(source);
 
     return obj;
   }
