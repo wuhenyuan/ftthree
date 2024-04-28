@@ -274,8 +274,8 @@ export default class ObjectManager {
    */
   addObject(object, parent = undefined) {
     // this.save2Tree(object.id, object);
-   if (!object || !object.node) return;
-   if(!object) return;
+    if (!object || !object.node) return;
+    if (!object) return;
     if (parent) {
       parent.add(object.node);
     } else if (object.isModel) {
@@ -295,7 +295,7 @@ export default class ObjectManager {
     } else if (object.isGroup) {
       object.node.objectManager = this;
       this.groupLayer.add(object.node);
-    }  
+    }
   }
 
   /**

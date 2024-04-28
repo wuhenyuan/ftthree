@@ -56,6 +56,7 @@ export default class GroupProxy extends BaseProxy {
         nodes.push(proxy.node);
         // this.children.push(proxy);
         if (currentCount === count) {
+          this.children = this.node.children;
           this.node.reset(nodes, false); // 恢复世界矩阵
           this.save2Tree(this.id, this);
         }
