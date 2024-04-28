@@ -6,8 +6,8 @@ import BaseHelper from './BaseHelper';
  * @description 坐标轴对象辅助
  */
 export default class AxesHelper extends BaseHelper {
-  constructor() {
-    super();
+  constructor(app) {
+    super(app);
     this._size = 1;
     this.node = new Axes(this._size);
     this.node.renderOrder = this.rendererOrder;

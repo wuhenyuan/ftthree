@@ -6,8 +6,8 @@ import BaseHelper from './BaseHelper';
  * @description 半球体辅助工具
  */
 export default class HalfSphereHelper extends BaseHelper {
-  constructor() {
-    super();
+  constructor(app) {
+    super(app);
     this._color = 0xa0ffe1; // 颜色
     this._radius = 1; // 半径
 
@@ -33,7 +33,7 @@ export default class HalfSphereHelper extends BaseHelper {
    * @param {number} value - 半径
    */
   set radius(value) {
-    if (BaseUtils.isNumber(value)) {
+    if (BaseUtils.isNumber(value) && value !== this._radius) {
       this.node.scale.setScalar(value);
       this._radius = value;
     }

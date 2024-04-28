@@ -5,7 +5,8 @@ import { _transformEvent } from '../events';
  * @param ObjectClass
  */
 export default class Base {
-  constructor() {
+  constructor(app) {
+    this.app = app;
     this._position = null; // 坐标
     this._rotation = null; // 旋转
     this._scale = null; // 缩放

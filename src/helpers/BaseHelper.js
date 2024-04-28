@@ -5,8 +5,8 @@ import Base from '../object/Base';
  * @description 十字线辅助工具
  */
 export default class BaseHelper extends Base {
-  constructor() {
-    super();
+  constructor(app) {
+    super(app);
     this.isHelper = true;
     this.offsetY = 0.01;
     this.rendererOrder = 99;

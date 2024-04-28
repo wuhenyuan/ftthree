@@ -16,22 +16,22 @@ export default class HelperManager {
 
     // 跟随鼠标的半球辅助
     Object.defineProperty(this, 'halfSphere', {
-      value: new HalfSphereHelper()
+      value: new HalfSphereHelper(app)
     });
 
     // 跟随鼠标的十字线辅助
     Object.defineProperty(this, 'crossCurve', {
-      value: new CrossCurveHelper()
+      value: new CrossCurveHelper(app)
     });
 
     // 跟随鼠标的十字线辅助
     Object.defineProperty(this, 'axes', {
-      value: new AxesHelper()
+      value: new AxesHelper(app)
     });
 
     // 跟随鼠标的包围盒辅助
     Object.defineProperty(this, 'box', {
-      value: new BoxHelper()
+      value: new BoxHelper(app)
     });
 
     this.app.objects.addObject(this.halfSphere);

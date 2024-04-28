@@ -11,8 +11,7 @@ class BaseProxy extends Base {
   static type = 'Base';
 
   constructor(app, params) {
-    super();
-    this.app = app;
+    super(app);
     this.privateI = new WeakMap(); // 私有化参数
     this.userData = {};
 
