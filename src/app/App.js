@@ -560,6 +560,7 @@ class App {
     this.properties.dispose();
     this.loader.dispose();
     this.events.dispose();
+    this.helpers.dispose();
   }
 
   // 场景切换需清除的内容
@@ -770,9 +771,11 @@ class App {
   getObjectByNode(node) {
     if (!node) return null;
     const _node = ObjectUtils.utilsFindParent(node, obj => {
-      return obj._hasProxy();
+      return obj._hasProxy() || obj._helper;
     });
     if (!_node) return null;
+    if (_node._helper) 
+      return _node._helper;
     return this.objects.getObjectById(_node.userData.__pId);
   }
 

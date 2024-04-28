@@ -119,7 +119,7 @@ export default class EventManager extends EventEmitter {
   /**
    * 触发悬停进入事件
    *
-   * @param {Array} objs - 绑定事件代理对象
+   * @param {Array} objs - 绑定事件的对象
    * @param {object} result - 射线结果
    */
   emitHoverInEvent(objs, result) {
@@ -136,7 +136,7 @@ export default class EventManager extends EventEmitter {
   /**
    * 触发悬停离开事件
    *
-   * @param {Array} objs - 绑定事件代理对象
+   * @param {Array} objs - 绑定事件的对象
    */
   emitHoverOutEvent(objs) {
     objs.forEach(obj => {
@@ -151,7 +151,7 @@ export default class EventManager extends EventEmitter {
    * 触发对象矩阵发生变换触发事件
    *
    * @param context -事件上下文
-   * @param {object} obj - 绑定事件代理对象
+   * @param {object} obj - 绑定事件的对象
    * @param object
    * @param {string} mode - 变换的方式
    */
@@ -171,7 +171,7 @@ export default class EventManager extends EventEmitter {
   /**
    * 触发对象矩阵变换结束触发事件
    *
-   * @param {object} obj - 绑定事件代理对象
+   * @param {object} obj - 绑定事件的对象
    * @param context
    * @param object
    * @param {string} mode - 变换的方式

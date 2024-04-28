@@ -6,7 +6,6 @@ import { _transformEvent } from '../events';
  */
 export default class Base {
   constructor() {
-    
     this._position = null; // 坐标
     this._rotation = null; // 旋转
     this._scale = null; // 缩放
@@ -14,7 +13,7 @@ export default class Base {
     // this._renderOrder = null;  // 渲染顺序
     // this._castShadow = null; // 是否投射阴影
     // this._receiveShadow = null; // 是否接受阴影
-    this._ignoreRaycast = false;  // 是否不被射线检测
+    this._ignoreRaycast = false; // 是否不被射线检测
   }
 
   resetProperty(property, data) {
@@ -179,7 +178,7 @@ export default class Base {
   }
 
   get rotation() {
-    return this._rotation || MathTool.radiansToAngles(this.node.rotation.toArray().slice(0,3));
+    return this._rotation || MathTool.radiansToAngles(this.node.rotation.toArray().slice(0, 3));
   }
 
   /**
@@ -218,7 +217,7 @@ export default class Base {
     }
     ObjectUtils.utilsArrayAddNode(this.children, object);
     object.parent = this;
-    
+
     // object.dispatchEvent( _addedEvent );
   }
 
@@ -242,7 +241,7 @@ export default class Base {
     } else if (this.node) {
       this.removeNode(this.node);
     }
-    if(this.objects)this.objects.save2Tree(this.id); // 更新对象树
+    if (this.objects) this.objects.save2Tree(this.id); // 更新对象树
   }
 
   removeNode(node) {
@@ -251,4 +250,42 @@ export default class Base {
     }
   }
 
+  get events() {
+    return this.app.events;
+  }
+
+  /**
+   * 绑定事件
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function} callback - 事件触发的回调事件
+   * @param {string} tag - 事件标签，可用于移除事件绑定
+   * @returns
+   */
+  on(eventType, callback, tag) {
+    this.events.addEventListener(eventType, callback, this, false, tag);
+  }
+
+  /**
+   * 绑定一次性事件（只触发一次）
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function} callback - 事件触发的回调事件
+   * @param {string} tag - 事件标签，可用于移除事件绑定
+   * @returns
+   */
+  one(eventType, callback, tag) {
+    this.events.addEventListener(eventType, callback, this, true, tag);
+  }
+
+  /**
+   * 移除事件绑定
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function|string} callback - 事件触发的回调事件或者事件标签
+   * @returns
+   */
+  off(eventType, callback) {
+    this.events.removeEventListener(eventType, callback, this);
+  }
 }

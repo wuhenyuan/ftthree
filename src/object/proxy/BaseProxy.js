@@ -436,44 +436,6 @@ class BaseProxy extends Base {
     this.type = source.type;
   }
 
-  get events() {
-    return this.app.events;
   }
-
-  /**
-   * 绑定事件
-   *
-   * @param {string} eventType - 事件类型名称
-   * @param {Function} callback - 事件触发的回调事件
-   * @param {string} tag - 事件标签，可用于移除事件绑定
-   * @returns
-   */
-  on(eventType, callback, tag) {
-    this.events.addEventListener(eventType, callback, this, false, tag);
-  }
-
-  /**
-   * 绑定一次性事件（只触发一次）
-   *
-   * @param {string} eventType - 事件类型名称
-   * @param {Function} callback - 事件触发的回调事件
-   * @param {string} tag - 事件标签，可用于移除事件绑定
-   * @returns
-   */
-  one(eventType, callback, tag) {
-    this.events.addEventListener(eventType, callback, this, true, tag);
-  }
-
-  /**
-   * 移除事件绑定
-   *
-   * @param {string} eventType - 事件类型名称
-   * @param {Function|string} callback - 事件触发的回调事件或者事件标签
-   * @returns
-   */
-  off(eventType, callback) {
-    this.events.removeEventListener(eventType, callback, this);
-  }
-}
 
 export default BaseProxy;

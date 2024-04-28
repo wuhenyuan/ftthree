@@ -1,4 +1,4 @@
-import { BaseUtils } from '../utils';
+import { BaseUtils, ObjectUtils } from '../utils';
 import Base from '../object/Base';
 
 /**
@@ -8,8 +8,20 @@ export default class BaseHelper extends Base {
   constructor() {
     super();
     this.isHelper = true;
-    this.offsetY = 0.01; 
+    this.offsetY = 0.01;
     this.rendererOrder = 99;
+    this._node = null;
+  }
+
+  set node(value) {
+    if (value && value.isObject3D) {
+      this._node = value;
+      this._node._helper = this;
+    }
+  }
+
+  get node() {
+    return this._node;
   }
 
   /**
@@ -41,5 +53,9 @@ export default class BaseHelper extends Base {
 
   get opacity() {
     return this._opacity;
+  }
+
+  dispose() {
+    if (this.node) ObjectUtils.utilsDisposeMesh(this.node);
   }
 }

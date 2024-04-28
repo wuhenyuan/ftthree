@@ -51,12 +51,11 @@ export default class TransformController extends BaseController {
     controls.addEventListener('objectChange', event => {
       const { object } = event.target;
       if (object) {
-        const proxy = this.app.getObjectByNode(object);
-        if (proxy) {
-          this.updateTransForm(event.target.mode, proxy);
-          this.app.events.emitTransformEvent(this, proxy, event.target.mode);
-          
-        }
+        const target = this.app.getObjectByNode(object);
+        if (target) {
+          this.updateTransForm(event.target.mode, target);
+          this.app.events.emitTransformEvent(this, target, event.target.mode);
+                  }
       }
 
       this.app.input.signControlState(true); // 控制器操作过程中停用input的输入
@@ -65,10 +64,10 @@ export default class TransformController extends BaseController {
     controls.addEventListener('mouseUp', event => {
       const { object } = event.target;
       if (object) {
-        const proxy = this.app.getObjectByNode(object);
-        if (proxy) {
-          this.updateTransForm(event.target.mode, proxy);
-          this.app.events.emitTransformEndEvent(this, proxy, event.target.mode);
+        const target = this.app.getObjectByNode(object);
+        if (target) {
+          this.updateTransForm(event.target.mode, target);
+          this.app.events.emitTransformEndEvent(this, target, event.target.mode);
         }
       }
       setTimeout(() => {
@@ -81,7 +80,7 @@ export default class TransformController extends BaseController {
   }
 
   updateTransForm(mode, object) {
-    if (!object.isProxy) return;
+    if (!object || !object.node) return;
     const _mode = this.modeMap[mode];
     let target = object.node;
     if (object.isInstanced) target = object.node.proxyGroup;
@@ -130,7 +129,7 @@ export default class TransformController extends BaseController {
    * @param {object} object - 当前对象
    */
   attach(object) {
-    if (!object || !object.isProxy) return null;
+    if (!object || !object.node) return null;
     if (object.node === this.lesserControls.object) this.detachToLesser();
     if (object.node.proxyGroup)
       this.mainControls.attach(object.node.proxyGroup);
@@ -155,7 +154,7 @@ export default class TransformController extends BaseController {
    * @param {object} object - 当前对象
    */
   attachToLesser(object) {
-    if (!object.isProxy) return null;
+    if (!object || !object.node) return null;
     if (object.node === this.mainControls.object) this.detach();
     this.lesserControls.attach(object.node);
 
