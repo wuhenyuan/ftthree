@@ -53,12 +53,11 @@ export default class GroupProxy extends BaseProxy {
         this.add(proxy);
         this.node.add(proxy.node);
         currentCount++;
-        this.add(proxy);
-        this.node.add(proxy.node);
         nodes.push(proxy.node);
         // this.children.push(proxy);
         if (currentCount === count) {
           // this.children = this.node.children;
+          this.bindId(this.id);  // 需要重新绑定一次id,刷新userdata
           this.node.reset(nodes, false); // 恢复世界矩阵
           this.save2Tree(this.id, this);
         }

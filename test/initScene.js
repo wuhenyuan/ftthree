@@ -25,10 +25,10 @@ const config = {
       value: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg'
     },
     envMap: {
-      type: 'hdr',  // neutral || exr || hdr || png ||jpg || jpeg || none
+      type: 'hdr', // neutral || exr || hdr || png ||jpg || jpeg || none
       path: 'http://10.0.3.243:60034/version-test/scene/11797/49971791-5ce5-49db-a4b2-78bac853fe60.hdr'
     },
-    background:'rgb(255,255,0)',
+    background: 'rgb(255,255,0)',
     fog: {
       enable: false,
       color: 0xadd8e6,
@@ -86,13 +86,13 @@ const config = {
           enable: false,
           quality: 0.5, // 虚化强度
           focalDistance: 0.5, // 景深范围
-          focusDistance:0  // 孔径
+          focusDistance: 0 // 孔径
         },
         ssr: {
           enable: false,
-          opacity:0.3,
-          thickness:0.1,
-          maxDistance:10
+          opacity: 0.3,
+          thickness: 0.1,
+          maxDistance: 10
         },
         ssao: {
           enable: false,
@@ -205,7 +205,7 @@ const config = {
           receiveShadow: false,
           visible: true,
           name: '4x05_1',
-          id: 11,
+          id: 11
         },
         {
           position: [0, 0, 0],
@@ -249,7 +249,7 @@ const config = {
         {
           id: 33,
           name: 'pPlane1',
-          renderOrder: 33,
+          renderOrder: 33
         }
       ]
     }
@@ -263,33 +263,30 @@ console.log(app);
 
 window.ftApp = app;
 
-
 const groupData = {
- type:'group',
- id:'分组',
- name:'分组',
- children:  [
-   {
-    name:'企事业单位03',
-    id:0,
-    type:'model',
-    visible:true
-   },
-   {
-    name:'公交车1',
-    id:1,
-    type:'model',
-    visible:true
-   }
+  type: 'group',
+  id:99999,
+  name: '分组',
+  children: [
+    {
+      name: '企事业单位03',
+      id: 0,
+      type: 'model',
+      visible: true
+    },
+    {
+      name: '公交车1',
+      id: 1,
+      type: 'model',
+      visible: true
+    }
   ]
-  
 };
-
 
 app.create({
   ...groupData,
   type: 'group',
   name: groupData.name,
   id: groupData.id,
-  visible: true,
+  visible: true
 });
