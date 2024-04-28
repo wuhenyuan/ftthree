@@ -26,7 +26,7 @@ class ExtendPMREM {
    * @param {Function} callback - 回调函数
    * @returns
    */
-  getEnvironmentMap(path, type, callback) {
+  getEnvironmentMap(path, type, callback, flleType, renderer) {
     this.pmremGenerator.compileEquirectangularShader();
 
     if (this.equirectangularMapCache.has(path)) {
@@ -61,7 +61,7 @@ class ExtendPMREM {
           reject
         );
       } else if (type === 'neutral') {
-        const envMap = this.pmremGenerator.fromScene(new RoomEnvironment()).texture;
+        const envMap = this.pmremGenerator.fromScene(new RoomEnvironment(renderer)).texture;
         resolve({ envMap });
         if (callback) callback(envMap);
       } else if (type === 'exr') {

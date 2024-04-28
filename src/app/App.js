@@ -633,7 +633,8 @@ class App {
           this.fogManager.setFogFromSkyBox();
         }
       },
-      ObjectUtils.utilsGetFileType(path)
+      ObjectUtils.utilsGetFileType(path),
+      this.renderer
     );
   }
 
