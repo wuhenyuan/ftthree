@@ -1,4 +1,3 @@
-import { RepeatWrapping } from 'three';
 import LineProxy from '../LineProxy';
 // import { ObjectUtils } from '../../utils';
 
@@ -9,30 +8,6 @@ export default class FlowCurveProxy extends LineProxy {
     super(app, params);
     this.isFlowCurve = true;
     this._removed = false;
-  }
-
-  /**
-   * 加载资源
-   *
-   * @param map
-   */
-  async load(map) {
-    this._map = map;
-
-    this.texture = await this.app.loader.load(map);
-    if (this._removed) {
-      // 已被移除
-      console.log('_removed');
-      return;
-    }
-
-    this.texture.wrapS = RepeatWrapping;
-    this.texture.wrapT = RepeatWrapping;
-    this.texture.anisotropy = 16;
-    if (this.node.line) {
-      this.node.lineMaterial.uniforms.map.value = this.texture;
-      this.style.map = map;
-    }
   }
 
   /**
@@ -106,7 +81,7 @@ export default class FlowCurveProxy extends LineProxy {
       const node = this.objects.createNode(data.type);
       this.node = node;
       if (node) {
-        await this.load(data.map);
+        super.load(data.map);
         if (node.isReady()) {
           super.deserialize(data);
           this.data = data;

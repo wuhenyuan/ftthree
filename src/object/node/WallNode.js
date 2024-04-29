@@ -59,10 +59,7 @@ export default class WallNode extends BaseNode {
     for (let i = 0; i < value.length / 3; i++) {
       this._path.push(new Vector3(value[i * 3], value[i * 3 + 1], value[i * 3 + 2]));
     }
-    if (this.wall) {
-      this.wallGeometry = this.createGeometry();
-      this.faceGeometry = this.createFaceGeometry();
-    }
+    this.updateGeometry();
   }
 
   /**
@@ -70,10 +67,7 @@ export default class WallNode extends BaseNode {
    */
   set height(value) {
     this._height = value;
-    if (this.wall) {
-      this.wallGeometry = this.createGeometry();
-      this.faceGeometry = this.createFaceGeometry();
-    }
+    this.updateGeometry();
   }
 
   get height() {
@@ -104,6 +98,16 @@ export default class WallNode extends BaseNode {
 
   set wallMaterial(value) {
     this._wallMaterial = value;
+  }
+
+  updateGeometry() {
+    if (this.wall) {
+      this.wallGeometry = this.createGeometry();
+      const { image } = this.wall.material.uniforms.map.value;
+      this.wall.material.uniforms.repeatX.value =
+        this.trailLength / ((this.height / image.height) * image.width);
+      if (this.facePosition) this.faceGeometry = this.createFaceGeometry();
+    }
   }
 
   /**
@@ -151,8 +155,7 @@ export default class WallNode extends BaseNode {
       }
     }
 
-    const m = distances[distances.length - 1];
-    this.trailLength = m;
+    this.trailLength = distances[distances.length - 1] || 0;
 
     const pos = [];
     const uvs = [];

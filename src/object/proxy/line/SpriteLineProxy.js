@@ -10,7 +10,7 @@ export default class SpriteLineProxy extends LineProxy {
     this._removed = false;
   }
 
-   createSpriteLine() {
+  createSpriteLine() {
     const { name, id, speed, width, faceCamera, radius, path, ...style } = this.data;
     this.speed = speed;
     this.style = { ...style, map: this.texture, path, width };
@@ -42,7 +42,7 @@ export default class SpriteLineProxy extends LineProxy {
       const node = this.objects.createNode(data.type);
       this.node = node;
       if (node) {
-        await super.load(data.map);
+        super.load(data.map);
         if (node.isReady()) {
           super.deserialize(data);
           this.data = data;
