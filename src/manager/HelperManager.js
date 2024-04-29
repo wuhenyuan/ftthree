@@ -155,7 +155,7 @@ export default class HelperManager {
     ObjectUtils.utilsSetBoxLocal(
       target,
       o => {
-        return o.isSprite || o.isFTBoxHelper; // 排除计算的内容
+        return o.isSprite || o.isBoxHelper; // 排除计算的内容
       },
       undefined,
       force

@@ -1,12 +1,9 @@
-import { Box3 } from 'three';
-// import { ObjectUtils, MathTool } from '../../utils';
+
+import { ObjectUtils } from '../../utils';
 import BaseProxy from './BaseProxy';
 
-// const _position = new Vector3();
-// const _matrix = new Matrix4();
-
 // eslint-disable-next-line no-unused-vars
-const _boxLocal = new Box3();
+
 
 export default class GroupProxy extends BaseProxy {
   static type = 'Group';
@@ -14,7 +11,6 @@ export default class GroupProxy extends BaseProxy {
   constructor(app, params) {
     super(app, params);
     this.isGroup = true;
-    this._removed = false;
   }
 
   shouldDeserialize() {}
@@ -39,7 +35,7 @@ export default class GroupProxy extends BaseProxy {
       _childrens.forEach(el => {
         let proxy = this.app.getObjectById(el.id);
         if (proxy) {
-          proxy.removeFromParent();
+          proxy.node.removeFromParent();
         } else {
           proxy = this.app.create({
             ...el,
@@ -57,9 +53,10 @@ export default class GroupProxy extends BaseProxy {
         // this.children.push(proxy);
         if (currentCount === count) {
           // this.children = this.node.children;
-          this.bindId(this.id);  // 需要重新绑定一次id,刷新userdata
+          this._position = this.position;
+          this._rotation = this.rotation;
           this.node.reset(nodes, false); // 恢复世界矩阵
-          this.save2Tree(this.id, this);
+          this.bindId(this.id);
         }
       });
     }
@@ -77,11 +74,20 @@ export default class GroupProxy extends BaseProxy {
     this.index = data.index;
   }
 
+  removeFromParent() {
+    super.removeFromParent(this);
+    ObjectUtils.utilsTraverseData(this, object => {
+      if (object !== this) object.removeFromParent(); // remove child
+    });
+  }
+
   set visible(val) {
+    this._visible = val;
     if (this.node) this.node.visible = val;
   }
 
   get visible() {
     return this.node.visible;
   }
+
 }

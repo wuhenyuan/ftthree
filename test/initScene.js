@@ -64,7 +64,7 @@ const config = {
         // If enable post effects.
         enable: true, // Configuration about bloom post effect
         bloom: {
-          //If enable bloom
+          // If enable bloom
           enable: false, // Intensity of bloom
           strength: 10,
           radius: 0.5,
@@ -290,3 +290,7 @@ app.create({
   id: groupData.id,
   visible: true
 });
+
+app.transform.attach(app.getObjectById('分组'));
+
+// app.helperManager.setupBoxHelpers(app.getObjectById('分组').node);
