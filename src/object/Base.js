@@ -228,6 +228,7 @@ export default class Base {
    * @param object
    */
   remove(object) {
+    console.log('进来这里了?');
     if (!object || !object.isProxy) return;
 
     ObjectUtils.utilsArrayRemoveNode(this.children, object);

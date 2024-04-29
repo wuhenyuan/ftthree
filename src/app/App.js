@@ -337,7 +337,7 @@ class App {
      * @description  渲染器
      */
     this.renderer = new WebGLRenderer({
-      antialias: false, // three 默认抗锯齿为msaa
+      antialias: true, // three 默认抗锯齿为msaa
       alpha: !!this.sceneOpts.attribution
     });
 

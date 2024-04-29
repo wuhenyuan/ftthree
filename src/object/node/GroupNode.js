@@ -1,5 +1,4 @@
 import { Group, Vector3, Matrix4 } from 'three';
-import { OBB } from 'three/examples/jsm/math/OBB';
 import NodeMixin from './NodeMixin';
 import { MathTool, ObjectUtils } from '../../utils';
 
@@ -44,8 +43,7 @@ class GroupNode extends NodeMixin(Group) {
   add(object) {
     if (object.parent && object.parent.isGroupNode) return; // 已经成组的限制再次成组
     if (object.isNode) {
-      object.parent = this; // 修改父节点指向
-      this.children.push(object);
+      super.add(object);
       object.block_removed_event = true; // 中断删除事件标志
       ObjectUtils.utilsSetBoxLocal(object);
       this.updatePosition();
@@ -60,34 +58,31 @@ class GroupNode extends NodeMixin(Group) {
    * @param object
    * @param force
    */
-  // eslint-disable-next-line no-dupe-class-members
-  remove(object, force = true) {
+  remove(object) {
     if (!object) return;
-    // if (object.isNode || Array.isArray(object)) this.reset();
-    let objects = [];
-    if (!Array.isArray(object)) {
-      objects = [object];
-    } else {
-      objects = object.slice(0);
-    }
+    // // if (object.isNode || Array.isArray(object)) this.reset();
+    // let objects = [];
+    // if (!Array.isArray(object)) {
+    //   objects = [object];
+    // } else {
+    //   objects = object.slice(0);
+    // }
 
-    // let hasNode = false;
+    // // let hasNode = false;
 
-    objects.forEach(el => {
-      if (force) delete el.block_removed_event;
-      if (!el.isNode) return;
-      // if (!hasNode) hasNode = true;
-      const index = this.children.findIndex(node => node.uuid === object.uuid);
-      this.children.splice(index, 1);
-      if (!force) {
-        this.addFromLastParent(el);
-        delete el.block_removed_event; // 移动到组外 需要删除标识
-      }
-    });
-
-    // if (!hasNode) return;
-    // this.updatePosition();
+    // objects.forEach(el => {
+    //   if (!el.isNode) return;
+    //   const index = this.children.findIndex(node => node.uuid === object.uuid);
+    //   this.children.splice(index, 1);
+    // });
+    // if (!this.children.length) return;
+    super.remove(object);
+    this.updatePosition();
   }
+
+
+
+
 
   /**
    * @description 对象移除组，加入其它对象中

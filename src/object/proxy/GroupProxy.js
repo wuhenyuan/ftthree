@@ -47,7 +47,7 @@ export default class GroupProxy extends BaseProxy {
           });
         }
         this.add(proxy);
-        this.node.add(proxy.node);
+        // this.node.add(proxy.node);
         currentCount++;
         nodes.push(proxy.node);
         // this.children.push(proxy);
@@ -80,6 +80,44 @@ export default class GroupProxy extends BaseProxy {
       if (object !== this) object.removeFromParent(); // remove child
     });
   }
+
+
+  /**
+   * @description 新增组节点
+   * @param {proxy} object 
+   */
+  add(object) {
+     super.add(object);
+     this.node.add(object.node);
+  }
+
+   /**
+   * @description 移除组节点
+   * @param {node} object 
+   * @param {boolean} force -  true：强制移除（移出场景） false: 仅移除组
+   */
+  remove(object,force) {
+    super.remove(object);
+    if(!force){
+      this.addFromLastParent(object.node);
+    }
+    delete object.node.block_removed_event;
+   
+  }
+
+    /**
+   * @description 对象移除组，加入其它对象中
+   * @param {object} object
+   */
+    addFromLastParent(object) {
+      if (object.isModelNode) {
+        this.objects.modelLayer.add(object);
+      } else if (object.isEntityNode) {
+        this.objects.entityLayer.add(object);
+      } else if (object.isIconNode) {
+        this.objects.iconLayer.add(object);
+      }
+    }
 
   set visible(val) {
     this._visible = val;

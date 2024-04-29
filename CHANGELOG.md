@@ -57,6 +57,7 @@
 * **components:** 测试大小写问题 ([886ce04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/886ce04))
 * **components:** 场景配置新增切换模型动画 ([0d99524](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0d99524))
 * **components:** 场景配置增加meshs ([f769aa2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f769aa2))
+* **components:** 初始化新增参数读取 ([027d65f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/027d65f))
 * **components:** 打组bug修复 ([9c3bdc7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c3bdc7))
 * **components:** 第一人称按shift与其他键加速 ([c5025b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5025b4))
 * **components:** 第一人称漫游新增自定义出生点 ([a601e65](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a601e65))
