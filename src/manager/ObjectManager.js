@@ -276,7 +276,7 @@ export default class ObjectManager {
     // this.save2Tree(object.id, object);
     if (!object || !object.node) return;
     if (!object) return;
-    if (parent) {
+    if (parent && parent.add) {
       parent.add(object.node);
     } else if (object.isModel) {
       this.modelLayer.add(object.node);
