@@ -1,4 +1,4 @@
-## 0.1.1 (2024-04-28)
+## 0.1.1 (2024-04-29)
 
 
 ### ✨ Features | 新功能
@@ -463,6 +463,7 @@
 * **components:** 修复移除对象数组内存泄露bug ([a0e0f4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a0e0f4e))
 * **components:** 修复整数速度光墙停止问题 ([20ae111](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/20ae111))
 * **components:** 修复globalbloom的bug ([264eeba](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/264eeba))
+* **components:** 修复groupproxy的代理无法挂载位置信息 ([56df48a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/56df48a))
 * **components:** 修复hdr切换以及增加切换模型的优化 ([dc69bf3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dc69bf3))
 * **components:** 修复hdr切换bug ([a176c64](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a176c64))
 * **components:** 修复loadconfig ([ec5ee1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ec5ee1b))
@@ -491,6 +492,8 @@
 * **components:** 优化材质透明设置、泛光设置 ([189ceed](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/189ceed))
 * **components:** 优化反序列化子节点 ([e4b9a0b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e4b9a0b))
 * **components:** 优化泛光抖动问题和背景贴图色彩空间问题 ([2262139](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2262139))
+* **components:** 优化辅助工具 ([81267cd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/81267cd))
+* **components:** 优化辅助工具事件绑定问题 ([fa81193](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fa81193))
 * **components:** 优化环境贴图缓存问题 ([6a3c229](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6a3c229))
 * **components:** 优化绘制流动路径两线夹角过小时，导致三角面或者坡面问题 ([e341804](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e341804))
 * **components:** 优化节点isReady方法的调用 ([ca28275](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ca28275))
@@ -501,6 +504,7 @@
 * **components:** 优化模型代理类型判断 ([1ef39f7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1ef39f7))
 * **components:** 优化默认雾兼容色调映射修改 ([b4bffbc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4bffbc))
 * **components:** 优化射线检测 ([f62ae09](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f62ae09))
+* **components:** 优化实例化默认射线无法被选中问题 ([7ed8c92](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ed8c92))
 * **components:** 优化事件管理 ([5d75d55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d75d55))
 * **components:** 优化销毁问题 ([621c99c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/621c99c))
 * **components:** 优化选择性辉光在选择特定mesh曝光问题、优化天空盒切换只在第一次有效问题 ([74ba1c5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74ba1c5))
@@ -510,6 +514,7 @@
 * **components:** 增加雨滴更新方法 ([3e1e0f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3e1e0f5))
 * **components:** 增加重采样以及修复loadconfig部分不显示问题 ([9f5f3b1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9f5f3b1))
 * **components:** 增加gltfloader扩展以及hdr的室内扩展 ([125a697](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/125a697))
+* **components:** 重刷group的userdata ([c939396](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c939396))
 * **components:** 昼夜切换新增子节点替换 ([15772d4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/15772d4))
 * **components:** app抛出创建补间方法 ([62baf44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/62baf44))
 * **components:** baseobject基类 ([267311a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/267311a))
