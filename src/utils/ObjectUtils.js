@@ -314,34 +314,6 @@ class ObjectUtils {
   }
 
   /**
- * 得到物体坐标系下模型变换
- * @param {Object3D} object 3d对象
-*/
-static utilsToLocal(object) {
-  const matrix = new Matrix4().compose(
-    object.position,
-    object.quaternion,
-    object.scale
-  );
-
-  new Matrix4().decompose(object.position, object.quaternion, object.scale);
-  object.updateMatrixWorld(true);
-  object.__matrix = matrix;
-
-}
-
-/**
- * 恢复世界坐标系啊的模型变换
- * @param {Object3D} object 3d对象
-*/
-static utilsToWorld(object) {
-  if (!object.__matrix) return;
-  object.__matrix.decompose(object.position, object.quaternion, object.scale);
-  object.updateMatrixWorld(true);
-  delete object.__matrix;
-}
-
-  /**
    * 设置物体包围盒boxLocal
    *
    * @param object - 要计算包围盒的物体
@@ -655,6 +627,20 @@ static utilsToWorld(object) {
   }
 
   /**
+   * 路径由世界转到物体坐标系
+   *
+   * @param {Array} path - 路径
+   * @param {Array} position - 坐标
+   */
+  static utilsPathToLocal(path, position) {
+    for (let i = 0; i < path.length; i += 3) {
+      path[i] = this.utilsToFixed(path[i] - position[0], 2);
+      path[i + 1] = this.utilsToFixed(path[i + 1] - position[1], 2);
+      path[i + 2] = this.utilsToFixed(path[i + 2] - position[2], 2);
+    }
+  }
+
+  /**
    * 路径由物体转到世界坐标系
    *
    * @param {Array} path - 路径
@@ -666,6 +652,50 @@ static utilsToWorld(object) {
       path[i + 1] = this.utilsToFixed(path[i + 1] + position[1], 2);
       path[i + 2] = this.utilsToFixed(path[i + 2] + position[2], 2);
     }
+  }
+
+  /**
+   * 世界坐标转换为屏幕坐标
+   *
+   * @param v - 要转换的世界坐标点
+   * @param w - 返回的屏幕坐标点（可以不传）
+   * @param camera - 相机
+   * @param rect - 画布信息 默认 input.domRect
+   * @returns {*|Vector3}
+   */
+  static utilsWorldToScreenPos(camera, rect, v, w) {
+    const world = w || new Vector3();
+    camera.updateMatrixWorld(true);
+    world.copy(v).project(camera);
+
+    // w.x = rect.left + ((w.x + 1) * rect.width) / 2;
+    // w.y = rect.top + ((1 - w.y) * rect.height) / 2;
+    world.x = ((world.x + 1) * rect.width) / 2;
+    world.y = ((1 - world.y) * rect.height) / 2;
+    world.z = 0;
+    return world;
+  }
+
+  /**
+   * 屏幕坐标转世界的坐标
+   *
+   * @param camera
+   * @param rect
+   * @param v - 要转换的屏幕坐标点
+   * @param w
+   */
+  static utilsScreenToWorldPos(camera, rect, v, w) {
+    const world = w || new Vector3();
+    camera.updateMatrixWorld(true);
+    // w.x = (2 * (v.x - rect.left)) / rect.width - 1;
+    // w.y = (-2 * (v.y - rect.top)) / rect.height + 1;
+    world.x = (2 * v.x) / rect.width - 1;
+    world.y = (-2 * v.y) / rect.height + 1;
+    // w.z = ( camera.near + camera.far ) / ( camera.near - camera.far );
+    world.z = 0.1;
+    world.unproject(camera);
+
+    return world;
   }
 
   /**
@@ -820,6 +850,11 @@ static utilsToWorld(object) {
     return Array.isArray(point) ? pV3.toArray() : pV3;
   }
 
+  /**
+   * 得到物体坐标系下模型变换
+   *
+   * @param {Object3D} object - 3d对象
+   */
   static utilsToLocal(object) {
     const matrix = new Matrix4().compose(object.position, object.quaternion, object.scale);
 
@@ -828,6 +863,11 @@ static utilsToWorld(object) {
     object.__matrix = matrix;
   }
 
+  /**
+   * 恢复世界坐标系啊的模型变换
+   *
+   * @param {Object3D} object - 3d对象
+   */
   static utilsToWorld(object) {
     if (!object.__matrix) return;
     object.__matrix.decompose(object.position, object.quaternion, object.scale);
@@ -880,6 +920,61 @@ static utilsToWorld(object) {
       canvas = _canvas;
     }
     return canvas.toDataURL('image/png');
+  }
+
+  // 获取流动曲线支点
+  static utilsGenerateFlowCurvePivot(array) {
+    if (array.length <= 3) return array; // 只有单个点不生成支撑点
+    const points = array.slice(0);
+    const v0 = new Vector3().fromArray(array, 0);
+    const v2 = new Vector3().fromArray(array, 3);
+    const d = v0.distanceTo(v2);
+    const v1 = v0
+      .clone()
+      .add(v2)
+      .multiplyScalar(0.5)
+      .setY(d / 1.5 + (v0.y + v2.y) / 2)
+      .toArray();
+
+    points.splice(3, 0, ...v1); // 插入支点
+
+    return points;
+  }
+
+  /**
+   * 计算多边形重心坐标
+   *
+   * @param points
+   */
+  static utilsGetPolygonAreaCenter(points) {
+    const areaFun = (p0, p1, p2) => {
+      const area =
+        p0[0] * p1[1] +
+          p1[0] * p2[1] +
+          p2[0] * p0[1] -
+          p1[0] * p0[1] -
+          p2[0] * p1[1] -
+          p0[0] * p2[1] || 0.0;
+      return area / 2;
+    };
+
+    let sumX = 0;
+    let sumY = 0;
+    let sumArea = 0;
+    let p1 = points[1];
+    let p2;
+    let area;
+    for (let i = 2; i < points.length; i++) {
+      p2 = points[i];
+      area = areaFun(points[0], p1, p2);
+      sumArea += area;
+      sumX += ((points[0][0] + p1[0] + p2[0]) * area) / 3;
+      sumY += ((points[0][1] + p1[1] + p2[1]) * area) / 3;
+      p1 = p2;
+    }
+    const xx = sumX / sumArea;
+    const yy = sumY / sumArea;
+    return new Vector3(xx, yy, 0);
   }
 }
 

@@ -1,6 +1,7 @@
 import { Box3 } from 'three';
 import HalfSphereHelper from '../helpers/HalfSphereHelper';
 import CrossCurveHelper from '../helpers/CrossCurveHelper';
+import PointHelper from '../helpers/PointHelper';
 import AxesHelper from '../helpers/AxesHelper';
 import { ObjectUtils } from '../utils';
 import BoxHelper from '../helpers/BoxHelper';
@@ -34,12 +35,17 @@ export default class HelperManager {
       value: new BoxHelper(app)
     });
 
+    Object.defineProperty(this, 'pointGroup', {
+      value: new PointHelper(this.app)
+    });
+
     this.app.objects.addObject(this.halfSphere);
     this.app.objects.addObject(this.crossCurve);
     this.app.objects.addObject(this.axes);
     this.app.objects.addObject(this.box);
+    this.app.objects.addObject(this.pointGroup);
 
-    this.helpers = [this.halfSphere, this.crossCurve, this.axes, this.box];
+    this.helpers = [this.halfSphere, this.crossCurve, this.axes, this.pointGroup];
 
     this.mouseHelpers = [];
     this.addMouseHelper(this.halfSphere);
@@ -81,7 +87,9 @@ export default class HelperManager {
 
   /**
    * 更新包围盒线框
-   * @param {Object3D} target 3d对象
+   *
+   * @param {Object3D} target - 3d对象
+   * @param objects
    */
   updateBoxHelper(objects) {
     if (!Array.isArray(objects)) {
