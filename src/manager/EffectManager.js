@@ -106,7 +106,7 @@ class EffectManager {
     this.enableColorCorrect = config.colorCorrect.enable;
     this.colorCorrectBrightness = config.colorCorrect.brightness;
     this.colorCorrectContrast = config.colorCorrect.contrast;
-    this.colorCorrectHue =config.colorCorrect.hue;
+    this.colorCorrectHue = config.colorCorrect.hue;
     this.colorCorrectSaturation = config.colorCorrect.saturation;
     this.colorCorrectExposure = config.colorCorrect.exposure;
     this.colorCorrectTemperature = config.colorCorrect.temperature;
@@ -720,7 +720,7 @@ class EffectManager {
 
   set enableLut(enable) {
     this._enableLut = enable;
-    if(this._passes.lutPass){
+    if (this._passes.lutPass) {
       this._passes.lutPass.enabled = enable;
       if (!enable) {
         this.removeEffect('lut');
@@ -731,7 +731,7 @@ class EffectManager {
   }
 
   get enableLut() {
-    return this._passes.lutPass.enabled;
+    return this._passes.lutPass?.enabled;
   }
 
   set enableOutline(enable) {
