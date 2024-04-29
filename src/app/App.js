@@ -20,7 +20,7 @@ import {
   Group,
   Object3D,
   Sprite,
-  LinearSRGBColorSpace,
+  SRGBColorSpace,
   Clock,
   Cache
 } from 'three';
@@ -349,9 +349,9 @@ class App {
 
     // this.renderer._useLegacyLights = true;
 
-    //
+    // outputColorSpace的默认值应该为srgb空间,确保没有入参的时候，对齐diffuse效果与贴图颜色
     this.renderer.outputColorSpace =
-      OutputColorSpace[params.outputColorSpace] || LinearSRGBColorSpace;
+      OutputColorSpace[params.outputColorSpace] || SRGBColorSpace;
     this.domElement.appendChild(this.renderer.domElement);
 
     this.shadowManager = new ShadowManager(this);
