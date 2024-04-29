@@ -57,8 +57,8 @@ export default class PointHelper extends BaseHelper {
     point.node.scale.setScalar(this.pointSize);
     point.node.renderOrder = 3;
     this.pointItems[this.pointItemsAllIndex] = point;
-    point._isPoint = true;
-    point.name = name;
+    point.node._isPoint = true;
+    point.node.name = name;
     return point;
   }
 
@@ -76,12 +76,13 @@ export default class PointHelper extends BaseHelper {
 
     if (material) {
       if (material.id === this.pointMaterial.id) {
-        point._pointIndex = this.pointItemsIndex; // 标记
+        point.node._pointIndex = this.pointItemsIndex; // 标记
         this.pointItemsIndex++;
       } else if (material.id === this.delPointMaterial.id)
-        point._pointIndex = this.pointItemsIndex - 1;
+        point.node._pointIndex = this.pointItemsIndex - 1;
       // 标记
-      else if (material.id === this.addPointMaterial.id) point._pointIndex = this.pointItemsIndex; // 标记
+      else if (material.id === this.addPointMaterial.id)
+        point.node._pointIndex = this.pointItemsIndex; // 标记
     }
     this.pointItemsAllIndex++;
 
