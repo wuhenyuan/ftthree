@@ -136,7 +136,7 @@ export default class InputManager {
     this.curRaycastResults = null;  // 清空历史记录
 
     if (this.app.helpers.enabledMouseHelper || this.app.events.hasEvent(_pointerHoverEvent.type)) {
-      const results = this.app.raycaster.intersectObjects(event, [this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer], true);
+      const results = this.app.raycaster.intersectObjects(event, [this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer, this.objects.helperLayer], true);
       // console.log(results);
       if (results.length) {
         this.app.helpers.updateMouseHelper(results[0]);

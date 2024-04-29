@@ -120,6 +120,11 @@ export default class RaycasterManager {
     if (!results?.length) return [];
     let _results = [];
     if (results && results.length) {
+
+      results.sort((a, b) => {
+        return b.object.rayLevel - a.object.rayLevel;
+      });
+
       _results = results.filter(el => {
         // instance
         if (el.instanceId !== undefined) {
@@ -130,7 +135,7 @@ export default class RaycasterManager {
           )) {
             el.object = object;
             return true;
-          } 
+          }
           return false;
         }
         return true;
@@ -169,6 +174,7 @@ export default class RaycasterManager {
     let topObject;
     let distance;
     let normalWorld = [];
+    const helper = {};
     if (result) {
       position = result?.point.toArray() || [];
       normal = result?.face?.normal?.toArray() || [];
@@ -178,6 +184,11 @@ export default class RaycasterManager {
       distance = result.distance;
       if (result?.face?.normal) {
         normalWorld = result.face.normal.clone().applyMatrix4(result.object.matrixWorld).sub(new Vector3().applyMatrix4(result.object.matrixWorld)).normalize().toArray();
+      }
+
+      if (object && object.isHelper && result.object) {
+        helper.name = result.object.name;
+        helper.pointIndex = result.object._pointIndex;
       }
     }
 
@@ -191,7 +202,8 @@ export default class RaycasterManager {
       latlon: [],
       clientX: event.clientX,
       clientY: event.clientY,
-      topObject
+      topObject,
+      helper
     };
   }
 

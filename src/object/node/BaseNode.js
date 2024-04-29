@@ -11,6 +11,11 @@ Object3D.prototype._hasProxy = function () {
 };
 
 /**
+ * 射线求交默认等级
+ */
+Object3D.prototype.rayLevel = 0;
+
+/**
  * 获取o3d原始缩放
  */
 Object3D.prototype._getOriginalScale = function () {
@@ -83,10 +88,8 @@ Object3D.prototype._intersectObject = function (obj) {
  * @param target
  */
 Material.prototype._getOriginal = function (target) {
-  // if (!this._original && this.isMeshStandardMaterial) this._original = this.clone();
-  if (!this._original && !this.isMeshReflectorMaterial) this._original = this.clone();
-  if (target && this.isMeshReflectorMaterial) return target._default._getOriginal();
-  // this._original = this.clone();
+  if (!this._original && !this.isMeshReflectorMaterial && !this.isMeshGlossMaterial) this._original = this.clone();
+  if (target && (this.isMeshReflectorMaterial || this.isMeshGlossMaterial)) return target._default._getOriginal();  // 默认材质为standrd
   return this._original;
 };
 
