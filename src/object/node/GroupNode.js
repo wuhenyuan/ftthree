@@ -44,7 +44,7 @@ class GroupNode extends NodeMixin(Group) {
     // 将包围盒也加进来
     if (object.isNode) {
       object.block_removed_event = true; // 中断删除事件标志
-    } 
+    }
     super.add(object);
     if (!object.isNode) return;
     ObjectUtils.utilsSetBoxLocal(object);
@@ -78,7 +78,7 @@ class GroupNode extends NodeMixin(Group) {
     // });
     // if (!this.children.length) return;
     super.remove(object);
-    if(!object.isNode)return;
+    if (!object.isNode) return;
     this.updatePosition();
   }
 
@@ -161,7 +161,6 @@ class GroupNode extends NodeMixin(Group) {
   get visible() {
     return this._visible;
   }
- 
 }
 
 export default GroupNode;
