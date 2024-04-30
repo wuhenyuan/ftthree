@@ -1,4 +1,4 @@
-## 0.1.1 (2024-04-29)
+## 0.1.1 (2024-04-30)
 
 
 ### ✨ Features | 新功能
@@ -51,6 +51,7 @@
 * **components:** 1.优化烟雾类 可实现场景恢复 ([c8b30ec](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c8b30ec))
 * **components:** 1.在effect初始化新增BI图标的创建2.新增isLoadedIcon控制默认不加载图标3.优化biIcon类 ([bb06ca4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bb06ca4))
 * **components:** 1.重构smoke更新方法 可接收参数更新geometry与材质 ([52aad18](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/52aad18))
+* **components:** 包围盒跟随 ([1fa45ce](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1fa45ce))
 * **components:** 补充提交vuepress的文档 ([aa43535](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aa43535))
 * **components:** 补充vuepress的提交 ([9a9cf55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9a9cf55))
 * **components:** 补充vuepress相关文件的提交 ([b95db4c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b95db4c))
@@ -165,6 +166,7 @@
 * **components:** 新增加载FBX ([b23f048](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b23f048))
 * **components:** 新增镜面反射 ([8249416](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8249416))
 * **components:** 新增镜面样式修改 ([d71b357](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d71b357))
+* **components:** 新增居中模型（资产预览） ([1d857bb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1d857bb))
 * **components:** 新增矩阵变换控制器、补充事件交互 ([82f02b1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/82f02b1))
 * **components:** 新增快速化配置化场景 ([3052730](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3052730))
 * **components:** 新增拉伸体 ([007e50a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/007e50a))
