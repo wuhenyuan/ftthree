@@ -385,7 +385,7 @@ class ObjectUtils {
    * @param {Vector3|Array} direction - 聚集物体的朝向
    * @param {number} expand - 拓宽大小
    */
-  static utilsGetFocusDataByObject(object, camera, direction = new Vector3(1, 1, 1), expand) {
+  static utilsGetFocusDataByObject(object, camera, direction = new Vector3(1, 1, 1), expand = 1) {
     object.updateMatrixWorld(true);
     const box = this.utilsGetBox(object, o => o.isContentText, undefined, true);
 

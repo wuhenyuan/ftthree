@@ -1,4 +1,5 @@
 import {
+  Vector3,
   AnimationMixer,
   LoopRepeat,
   LoopOnce,
@@ -288,5 +289,11 @@ export default class ModelNode extends BaseNode {
         el.receiveShadow = value;
       });
     }
+  }
+
+  get boxLocalSize() {
+    const size = new Vector3();
+    this.boxLocal.getSize(size);
+    return size;
   }
 }

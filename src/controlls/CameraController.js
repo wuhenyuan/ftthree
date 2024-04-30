@@ -255,7 +255,7 @@ class CameraController extends BaseController {
    * @param {Array<number>} value- - 垂直角度范围
    */
   set phiAngleLimitRange(value) {
-    if (Array.isArray) {
+    if (Array.isArray(value)) {
       const [min, max] = value;
       const n = 90 - min;
       const m = 90 - max;

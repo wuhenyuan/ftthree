@@ -10,6 +10,8 @@ export default class ModelProxy extends EffectProxy {
 
   constructor(app, params) {
     super(app, params);
+    this.activeCamera = app.activeCamera;
+    this.cameraController = app.camera;
     this.isModel = true;
     this._url = null; // 资源路径
     this._isLoop = null; // 动画循环状态
@@ -312,5 +314,17 @@ export default class ModelProxy extends EffectProxy {
         this.node.onUpdate(delta, time);
       });
     }
+  }
+
+  // 根据模型的包围盒来调整相机和模型(资产预览功能)
+  adjustCameraByBoundingBox() {
+    const size = this.node.boxLocalSize;
+    const scale = Math.max(size.x, size.y, size.z);
+    this.node.scale.multiplyScalar(100 / scale);
+    const data = ObjectUtils.utilsGetFocusDataByObject(this.node, this.activeCamera);
+    this.activeCamera.position.copy(data.position);
+    this.cameraController.controls.target.copy(data.center);
+    this.cameraController.phiAngleLimitRange = [0, 90];
+    this.cameraController.update(true);
   }
 }
