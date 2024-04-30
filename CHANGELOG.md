@@ -253,6 +253,7 @@
 * **components:** 修复景深 ([75c4134](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/75c4134))
 * **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
 * **components:** 修复围墙翻转bug ([3d73024](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d73024))
+* **components:** 修复boxhelper移除的时候updatepostion的问题 ([60de989](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/60de989))
 * **components:** 修复effect composer enable是否开启重复添加effect的bug ([c17d993](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c17d993))
 * **components:** 修复lut ([dbeff77](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dbeff77))
 * **components:** 修复resize的问题 ([16df6ca](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/16df6ca))
