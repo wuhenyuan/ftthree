@@ -80,8 +80,18 @@ export default class HelperManager {
       this.removeMouseHelper(this.box);
       this.box.removeFromParent();
     } else {
-      this.app.objects.addObject(this.box);
+      // this.app.objects.addObject(this.box);
       this.updateBoxHelper(curObj);
+    }
+  }
+
+  /**
+   * @description 移除包围盒
+   */
+  removBoxHelper() {
+    if (this.box) {
+      this.removeMouseHelper(this.box);
+      this.box.removeFromParent();
     }
   }
 
@@ -146,10 +156,7 @@ export default class HelperManager {
       }
 
       this.box.setFromBox3(_boxLocal);
-      // if (target.isModelNode) target.model.add(this._boxHelper); // 兼容设置过原点的模型
-      // else {
       target.add(this.box.node);
-      // }
     } else {
       this.generateMultipleSelectBoxLocal(objects, _boxLocal);
 

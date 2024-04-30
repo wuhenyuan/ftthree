@@ -24,14 +24,13 @@ class GroupNode extends NodeMixin(Group) {
 
     this.children = [];
 
-    this.boxLocal = null;   // 包围盒
-    
+    this.boxLocal = null; // 包围盒
+
     ObjectUtils.utilsGetBoxLocal(this);
   }
 
   copy(source, recursive) {
     super.copy(source, recursive);
-
     this._isReady = source._isReady;
   }
 
@@ -42,12 +41,14 @@ class GroupNode extends NodeMixin(Group) {
    */
   add(object) {
     if (object.parent && object.parent.isGroupNode) return; // 已经成组的限制再次成组
+    // 将包围盒也加进来
     if (object.isNode) {
-      super.add(object);
       object.block_removed_event = true; // 中断删除事件标志
-      ObjectUtils.utilsSetBoxLocal(object);
+    } 
+    super.add(object);
+    if (!object.isNode) return;
+    ObjectUtils.utilsSetBoxLocal(object);
       this.updatePosition();
-    }
   }
 
   /**
@@ -80,24 +81,6 @@ class GroupNode extends NodeMixin(Group) {
     this.updatePosition();
   }
 
-
-
-
-
-  /**
-   * @description 对象移除组，加入其它对象中
-   * @param {object} object
-   */
-  addFromLastParent(object) {
-    if (object.isModelNode) {
-      this.objectManager.modelLayer.add(object);
-    } else if (object.isEntityNode) {
-      this.objectManager.entityLayer.add(object);
-    } else if (object.isIconNode) {
-      this.objectManager.iconLayer.add(object);
-    }
-  }
-
   /**
    * @description 重置矩阵
    * @param {Array} children
@@ -113,7 +96,6 @@ class GroupNode extends NodeMixin(Group) {
         if (updateData) this.updateChildData(el);
       }
     });
-
     if (toLocal) ObjectUtils.utilsToLocal(this);
   }
 
@@ -132,6 +114,7 @@ class GroupNode extends NodeMixin(Group) {
       undefined,
       true
     );
+    console.log('世界包围盒', boxWorld);
     if (boxWorld.isEmpty()) {
       // 图标组 如果子节点只有一个图标并且图标属于隐藏，包围盒就会为Empty
       _position.set(0, 0, 0);
@@ -160,7 +143,7 @@ class GroupNode extends NodeMixin(Group) {
     options.rotation[1] = MathTool.radianToAngle(options.rotation[1]);
     options.rotation[2] = MathTool.radianToAngle(options.rotation[2]);
 
-    if(callback)callback(node, options);
+    if (callback) callback(node, options);
   }
 
   set visible(val) {
