@@ -275,7 +275,48 @@ const config = {
             "outlineColor": "rgba(255, 255, 255, 1)"
         },
         "url": "http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/24/ground.glb"
-    }
+    },
+    {
+      url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/7/SM_car_28.glb',
+      position: [145.43278673711075, 0, 184.54000544282252],
+      rotation: [0, 45, 0],
+      scale: [1, 1, 1],
+      renderOrder: 1,
+      castShadow: false,
+      receiveShadow: false,
+      visible: true,
+      type: 'model',
+      name: '公交车1',
+      id: 0,
+      children: [
+        {
+          position: [0, 15, 0],
+          rotation: [0, 0, 0],
+          scale: [0.1, 0.1, 0.1],
+          renderOrder: 10,
+          castShadow: false,
+          receiveShadow: false,
+          visible: true,
+          name: 'SM_car_28',
+          id: 4,
+          glow: true,
+          style: {
+            // map: null,
+            // envMapIntensity: 1.234,
+            // bumpScale: 4.321,
+            // normalXScale: 0.2,
+            // normalYScale: 0.25,
+            // emissive: 'red',
+            // emissiveIntensity: '1.11',
+            // side: 'front',
+            // fog: false,
+            // mapRepeatX: '1.2',
+            // mapRepeatY: '1.25',
+            // mapWrapX: 'mirror'
+          }
+        }
+      ]
+    },
 ],
 icons: [
     {

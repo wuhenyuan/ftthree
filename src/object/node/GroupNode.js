@@ -48,7 +48,7 @@ class GroupNode extends NodeMixin(Group) {
     super.add(object);
     if (!object.isNode) return;
     ObjectUtils.utilsSetBoxLocal(object);
-      this.updatePosition();
+    this.updatePosition();
   }
 
   /**
@@ -78,6 +78,7 @@ class GroupNode extends NodeMixin(Group) {
     // });
     // if (!this.children.length) return;
     super.remove(object);
+    if(!object.isNode)return;
     this.updatePosition();
   }
 
@@ -160,14 +161,7 @@ class GroupNode extends NodeMixin(Group) {
   get visible() {
     return this._visible;
   }
-
-  set position(value) {
-    this._position = value;
-  }
-
-  get position() {
-    return this._position;
-  }
+ 
 }
 
 export default GroupNode;
