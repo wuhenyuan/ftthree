@@ -59,7 +59,7 @@ export default class GroupProxy extends BaseProxy {
           // this.children = this.node.children;
           this._position = this.position;
           this._rotation = this.rotation;
-          this.node.reset(nodes, false); // 恢复世界矩阵
+          // this.node.reset(nodes, false); // 恢复世界矩阵
           this.bindId(this.id);
         }
       });

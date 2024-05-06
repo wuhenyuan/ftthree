@@ -21,6 +21,7 @@
 * **components): feat(components:** 更新meshline引用 ([388f43e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/388f43e))
 * **components): feat(components:** 新增边角模糊和景深 ([021345b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/021345b))
 * **components): feat(components:** 新增反射类案例 ([95bfee3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/95bfee3))
+* **components): feat(components:** 新增更新组，解组功能 ([fba1f04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fba1f04))
 * **components): feat(components:** 新增过滤泛光 ([c3d243a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3d243a))
 * **components): feat(components:** 新增后处理 ([7f1bcb1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7f1bcb1))
 * **components): feat(components:** 新增模型加载测试页面 ([5e30b44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5e30b44))
