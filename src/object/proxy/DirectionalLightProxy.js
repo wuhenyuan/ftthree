@@ -17,6 +17,7 @@ export default class DirectionalLightProxy extends LightProxy {
       }
     } else {
       this.node.remove(this.helper);
+      this.helper = null;
     }
     this._isHelper = value;
   }

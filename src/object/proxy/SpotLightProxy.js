@@ -18,6 +18,7 @@ export default class SpotLightProxy extends LightProxy {
       }
     } else {
       this.node.remove(this.helper);
+      this.helper = null;
     }
     this._isHelper = value;
   }
