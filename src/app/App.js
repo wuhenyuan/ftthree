@@ -178,13 +178,11 @@ class App {
       }
       this.CSS3DRenderer.render(this.scene, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
-      DomRenderer.update(
-        {
-          scene: this.scene, // 场景
-          camera: this.camera.object, // 相机
-          size: this.renderer.getSize(new Vector2())
-        }        
-      );
+      DomRenderer.update({
+        scene: this.scene, // 场景
+        camera: this.camera.object, // 相机
+        size: this.renderer.getSize(new Vector2())
+      });
     };
 
     this.render = () => {
@@ -350,8 +348,7 @@ class App {
     // this.renderer._useLegacyLights = true;
 
     // outputColorSpace的默认值应该为srgb空间,确保没有入参的时候，对齐diffuse效果与贴图颜色
-    this.renderer.outputColorSpace =
-      OutputColorSpace[params.outputColorSpace] || SRGBColorSpace;
+    this.renderer.outputColorSpace = OutputColorSpace[params.outputColorSpace] || SRGBColorSpace;
     this.domElement.appendChild(this.renderer.domElement);
 
     this.shadowManager = new ShadowManager(this);
@@ -396,14 +393,14 @@ class App {
   }
 
   initObject(params) {
-    const { models = [], icons = [], layers = [], effects = [],group = [] } = params;
+    const { models = [], icons = [], layers = [], effects = [], group = [] } = params;
     const loading = res => {
       if (params.loading) params.loading(res);
     };
 
     this.on(_sceneLoadingEvent.type, loading, 'sceneLoading');
     if (!models || !models.length) {
-      this.events.emitSceneLoadingEvent(1, true);
+      setTimeout(() => this.events.emitSceneLoadingEvent(1, true), 200);
       // return;
     }
 
@@ -775,8 +772,7 @@ class App {
       return obj._hasProxy() || obj._helper;
     });
     if (!_node) return null;
-    if (_node._helper) 
-      return _node._helper;
+    if (_node._helper) return _node._helper;
     return this.objects.getObjectById(_node.userData.__pId);
   }
 
