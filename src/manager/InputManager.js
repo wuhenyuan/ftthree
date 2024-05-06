@@ -136,6 +136,7 @@ export default class InputManager {
     this.curRaycastResults = null;  // 清空历史记录
 
     if (this.app.helpers.enabledMouseHelper || this.app.events.hasEvent(_pointerHoverEvent.type)) {
+      // todo: 过滤掉没有设置hover状态的物体（modelLayer跟iconlayer?????）
       const results = this.app.raycaster.intersectObjects(event, [this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer, this.objects.helperLayer], true);
       // console.log(results);
       if (results.length) {
