@@ -3,6 +3,7 @@ import WaterStyle from './WaterStyle';
 import MirrorStyle from './MirrorStyle';
 import MultiAlphaChannelStyle from './MultiAlphaChannelStyle';
 import IconStyle from './IconStyle';
+import LightIconStyle from './LightIconStyle';
 
 /**
  * @param context - 可创建样式
@@ -13,4 +14,5 @@ export default function registerStyle(context) {
   context.registerStyle(MirrorStyle);
   context.registerStyle(MultiAlphaChannelStyle);
   context.registerStyle(IconStyle);
+  context.registerStyle(LightIconStyle);
 }

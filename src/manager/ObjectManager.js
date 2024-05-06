@@ -67,6 +67,11 @@ export default class ObjectManager {
 
     this.skyLayer = new Group();
     this.app.scene.add(this.skyLayer);
+
+    // 灯光图标图层
+    this.lightIconLayer = new Group();
+    this.lightIconLayer.name = 'lightIconLayer';
+    this.app.scene.add(this.lightIconLayer);
   }
 
   /**
@@ -286,6 +291,8 @@ export default class ObjectManager {
       this.entityLayer.add(object.node);
     } else if (object.isIcon) {
       this.iconLayer.add(object.node);
+    } else if (object.isLightIcon) {
+      this.lightIconLayer.add(object.node);
     } else if (object.isHelper) {
       this.helperLayer.add(object.node);
     } else if (object.isLayer) {

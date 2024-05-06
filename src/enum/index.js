@@ -102,7 +102,8 @@ const ProxyMappingType = {
   weather: 'Weather',
   layer: 'Layer',
   volumeLight: 'VolumeLight',
-  group:'Group'
+  group: 'Group',
+  lightIcon: 'LightIcon'
 };
 
 /**
@@ -144,7 +145,8 @@ const NodeMappingType = {
 const StyleMappingType = {
   Model: 'Standard', // 默认样式
   Common: 'Standard', // 模型子节点默认样式
-  Icon: 'Icon' // 图标样式
+  Icon: 'Icon', // 图标样式
+  LightIcon: 'LightIcon' // 灯光图标样式
 };
 
 /**
@@ -223,12 +225,12 @@ const PostEffectType = {
   globalBloom: ['globalBloomPass'],
   lut: ['lutPass'],
   outline: ['outlinePass'],
-  ssao: [ 'depthPass','ssaoPass'],
-  blur: ['savePass', 'blurTexturePass','blurPass' ],
+  ssao: ['depthPass', 'ssaoPass'],
+  blur: ['savePass', 'blurTexturePass', 'blurPass'],
   dof: ['dofPass'],
   colorCorrect: ['colorCorrectPass'],
   ssr: ['depthSSRPass', 'ssrPass'],
-  normal:['normalSsrPass']
+  normal: ['normalSsrPass']
 };
 
 const MOUSE = {
@@ -238,8 +240,8 @@ const MOUSE = {
   ROTATE: 0,
   DOLLY: 1,
   PAN: 2,
-  NONE: -1,
-}
+  NONE: -1
+};
 
 export {
   ProjectionType,

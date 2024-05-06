@@ -1,0 +1,218 @@
+import BaseProxy from './BaseProxy';
+import { StyleMappingType } from '../../enum';
+import { BaseUtils } from '../../utils';
+
+export default class LightIconProxy extends BaseProxy {
+  static type = 'LightIcon';
+
+  constructor(app, params) {
+    super(app, params);
+    this.isLightIcon = true;
+    this._removed = false;
+    this._useStyle = true; // 使用样式标识, 只有设置true, getStyle才有效
+    this._styleType = StyleMappingType[this.constructor.type]; // 当前样式类型， 需设置useStyle为true
+    this._followCamera = null;
+    this._sizeAttenuation = null;
+    this._center = null;
+  }
+
+  shouldDeserialize() {
+    // return !!entityJson.components.find((c) => c.name === this.componentName);
+  }
+
+  /**
+   *  序列化方法
+   */
+  serialize() {}
+
+  /**
+   * 反序列化方法
+   *
+   * @param data
+   */
+  async deserialize(data) {
+    if (!this.node) {
+      const node = this.objects.createNode('icon');
+      this.node = node;
+      if (node) {
+        this.setContent(data);
+      }
+    }
+  }
+
+  /**
+   * @description 设置/获取图标朝向相机方式
+   * @param {string} value - all：完全朝向相机 horizontal: 水平朝向 none: 完全不朝向，默认all
+   */
+  set followCamera(value) {
+    if (value === this._followCamera || !BaseUtils.isString(value)) return;
+    if (this.node) {
+      this._followCamera = value;
+      this.node.setFollowCamera(value);
+    }
+  }
+
+  get followCamera() {
+    return this._followCamera;
+  }
+
+  /**
+   * @description 设置/获取图标大小是否因相机深度而衰减。默认为false
+   * @param {boolean} value - 大小是否因相机深度而衰减
+   */
+  set sizeAttenuation(value) {
+    if (value === this._sizeAttenuation || !BaseUtils.isBoolean(value)) return;
+    if (this.node) {
+      this._sizeAttenuation = value;
+      this.node.setSizeAttenuation(value);
+    }
+  }
+
+  get sizeAttenuation() {
+    return this._sizeAttenuation;
+  }
+
+  /**
+   * @description 设置/获取图标原点
+   * @param {string} value - center：中点 bottom: 底部中心
+   */
+  set center(value) {
+    if (value === this._center || !BaseUtils.isString(value)) return;
+    if (this.node) {
+      this._center = value;
+      this.node.setCenter(value);
+    }
+  }
+
+  get center() {
+    return this._center;
+  }
+
+  /**
+   * 设置/获取窗口半高度
+   *
+   * @param {number} value - 窗口半高度
+   */
+  set heightHalf(value) {
+    if (this.node) {
+      this.node.heightHalf = value;
+    }
+  }
+
+  get heightHalf() {
+    return this.node.heightHalf;
+  }
+
+  get userContentType() {
+    return this.node.userContentType;
+  }
+
+  set userContentType(value) {
+    if (value) {
+      this.node.userContentType = value;
+    }
+  }
+
+  get svg() {
+    return this.node.svg;
+  }
+
+  set svg(value) {
+    this.node.svg = value;
+  }
+
+  get text() {
+    return this.node.text;
+  }
+
+  set text(value) {
+    this.node.text = value;
+  }
+
+  set renderer(value) {
+    this.node.renderer = value;
+  }
+
+  get renderer() {
+    return this.node.renderer;
+  }
+
+  /**
+   * @description 克隆对象
+   * @param source
+   * @param {object} params - 参数
+   */
+  copy(source) {
+    super.copy(source);
+    this.deserialize(source);
+
+    return this;
+  }
+
+  /**
+   * @description 设置图标
+   * @param param
+   * @param {object} params - 参数列表
+   */
+  setContent(param) {
+    this.renderer = this.app.renderer;
+    const convertData = this.convertData(param);
+    this.userContentType = convertData.contentType;
+    this.svg = convertData.style.svg;
+    this.text = convertData.style.text;
+    super.deserialize(convertData);
+    if (this.isReady) {
+      this.heightHalf = this.app.size[1] / 2;
+      this.followCamera = convertData.followCamera;
+      this.sizeAttenuation = convertData.sizeAttenuation;
+      this.center = convertData.center;
+    }
+  }
+
+  /**
+   * @description 单独设置图标的图片
+   * @param {string} url - 图标的路径
+   */
+  setBackground(url) {
+    this.node.setBackground(url);
+  }
+
+  /**
+   * @description 转换数据
+   * @param {object} data - 图标的参数
+   */
+  convertData(data) {
+    let style = {
+      background: data.url, // 图标路径
+      size: data.iconContentType === 'icon' ? data.innerIconSize : data.fontSize, // 内容类型 text文本 icon矢量图
+      offsetX: data.offsetX, // 文本或者矢量图X方向偏移值
+      offsetY: data.offsetY, // 文本或者矢量图Y方向偏移值
+      fontStyle: data.fontStyle, // 斜体样式 normal / italic
+      fontWeight: data.fontWeight, // 加粗样式 normal/ bolder
+      color: data.color, // 字体颜色
+      textBackground: data.textBackground, // 文本背景颜色
+      text: data.content, // 文本内容
+      fontFamily: data.fontFamily, // 文本字体
+      svg: data.iconImg // svg路径
+    };
+    if (data.style) {
+      style = { ...style, ...data.style };
+    }
+    return { ...data, style };
+  }
+
+  /**
+   * @description 设置弹窗面板
+   * @param {boolean} data.visible - 弹窗显隐
+   * @param {number} data.boxOffsetX - 横向偏移
+   * @param {number} data.boxOffsetY - 纵向偏移
+   * @param {HTMLElement} data.element - 弹窗内容
+   */
+  setDomState(data) {
+    if (!data.visible) {
+      this.node.unMountDom();
+    } else {
+      this.node.mountDom(data);
+    }
+  }
+}
