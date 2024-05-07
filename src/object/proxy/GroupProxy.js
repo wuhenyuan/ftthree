@@ -51,14 +51,11 @@ export default class GroupProxy extends BaseProxy {
           });
         }
         this.add(proxy);
-        // this.node.add(proxy.node);
         currentCount++;
         nodes.push(proxy.node);
-        // this.children.push(proxy);
         if (currentCount === count) {
-          // this.children = this.node.children;
-          this._position = this.position;
-          this._rotation = this.rotation;
+          // this._position = this.position;
+          // this._rotation = this.rotation;
           // this.node.reset(nodes, false); // 恢复世界矩阵
           this.bindId(this.id);
         }
@@ -103,10 +100,11 @@ export default class GroupProxy extends BaseProxy {
     if (Array.isArray(object)) {
       const child = object;
       for (let i = child.length - 1; i >= 0; i--) {
+        console.log(object[i]);
         this.removeSingleObject(object[i], force);
       }
     } else {
-      this.remove(object, force);
+      this.removeSingleObject(object, force);
     }
   }
 
@@ -166,4 +164,9 @@ export default class GroupProxy extends BaseProxy {
   get visible() {
     return this.node.visible;
   }
+
+
+
+  
+
 }

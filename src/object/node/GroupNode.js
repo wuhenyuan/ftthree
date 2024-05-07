@@ -27,6 +27,16 @@ class GroupNode extends NodeMixin(Group) {
     this.boxLocal = null; // 包围盒
 
     ObjectUtils.utilsGetBoxLocal(this);
+
+    // this.addEventListener(_transformEvent.type, () => {
+    //   this.children.forEach(el => {
+    //     if (el.isNode) {
+    //       el.applyMatrix4(_matrix.copy(this.matrix));
+    //       this.updateChildData(el);
+    //     }
+    //   });
+    // });
+
   }
 
   copy(source, recursive) {
@@ -48,7 +58,7 @@ class GroupNode extends NodeMixin(Group) {
     super.add(object);
     if (!object.isNode) return;
     ObjectUtils.utilsSetBoxLocal(object);
-    this.updatePosition();
+    //  this.updatePosition();
   }
 
   /**
@@ -61,25 +71,10 @@ class GroupNode extends NodeMixin(Group) {
    */
   remove(object) {
     if (!object) return;
-    // // if (object.isNode || Array.isArray(object)) this.reset();
-    // let objects = [];
-    // if (!Array.isArray(object)) {
-    //   objects = [object];
-    // } else {
-    //   objects = object.slice(0);
-    // }
-
-    // // let hasNode = false;
-
-    // objects.forEach(el => {
-    //   if (!el.isNode) return;
-    //   const index = this.children.findIndex(node => node.uuid === object.uuid);
-    //   this.children.splice(index, 1);
-    // });
-    // if (!this.children.length) return;
     super.remove(object);
     if (!object.isNode) return;
-    this.updatePosition();
+    ObjectUtils.utilsSetBoxLocal(object);
+    // this.updatePosition();
   }
 
   /**
@@ -135,6 +130,7 @@ class GroupNode extends NodeMixin(Group) {
       }
     });
     this.updateMatrixWorld(true);
+
   }
 
   updateChildData(node, callback) {
@@ -161,6 +157,8 @@ class GroupNode extends NodeMixin(Group) {
   get visible() {
     return this._visible;
   }
+
+ 
 }
 
 export default GroupNode;
