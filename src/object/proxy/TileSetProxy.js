@@ -1,0 +1,139 @@
+/*
+ * @Author: xiejiahao john@frontop.cn
+ * @Date: 2024-05-07 15:54:39
+ * @LastEditors: xiejiahao john@frontop.cn
+ * @LastEditTime: 2024-05-07 16:51:32
+ * @FilePath: \ftthree\src\object\proxy\TileSetProxy.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+import { Vector3, Box3 } from 'three';
+import EffectProxy from './EffectProxy';
+import { ProxyMappingType } from '../../enum';
+
+export default class TileSetProxy extends EffectProxy {
+  static type = ProxyMappingType.tileSet;
+
+  constructor(app, params) {
+    super(app, params);
+    this.is3dTiles = true;
+    this.box = new Box3();
+    this._url = null; // 服务路径
+    this._errorTarget = null;
+    this._removed = false;
+    this.signRegistUpdate = false;
+    this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
+  }
+
+  /**
+   * 加载资源
+   *
+   * @param {string} url - 资源路径
+   */
+  load(url) {
+    this._url = url;
+    const {offsetParent, tilesRenderer} = this.app.loader.load(url);
+    tilesRenderer.addEventListener('load-model', () => {
+      const upAxis = new Vector3(0,1,0);
+      const { transform } = tilesRenderer.root;
+      offsetParent.quaternion.setFromUnitVectors(
+        new Vector3().fromArray(transform, 2 * 4),
+        upAxis)
+    });
+    this.node.add(offsetParent);
+    this.tilesRenderer = tilesRenderer;
+    this.render();
+  }
+
+  /**
+   * 渲染图层
+   *
+   * @param {string} url - 资源路径
+   */
+  render(){
+    if (!this.signRegistUpdate) {
+       // 注册动画
+       this.signRegistUpdate = true;
+       this.app.animationManager.regist(this.animationKey, () => {
+        this.onUpdate();
+      });
+    }
+  }
+
+  /**
+   * 更新矩阵及位置
+   *
+   * @param {string} url - 资源路径
+   */
+  onUpdate(){
+    if (this.tilesRenderer.getBoundingBox(this.box)) {
+      this.box.getCenter(this.tilesRenderer.group.position);
+      this.tilesRenderer.group.position.multiplyScalar(-1);
+    }
+    this.tilesRenderer.group.parent.updateMatrixWorld(true);
+    this.tilesRenderer.update();
+  }
+
+  /**
+   *  序列化方法
+   */
+  serialize() {} //
+
+  /**
+   * 反序列化方法
+   *
+   * @param data
+   */
+  deserialize(data) {
+    if (data.url && (data.url !== this.url || !this.node)) {
+      this.createNode(data);
+
+      if (this.node) {
+        this.load(data.url);
+        const params = {
+          type: 'tileSet'
+        }
+        this.objects.createObjectFromNode(params, this.node)
+      }
+    }
+  }
+
+  /**
+   * 创建node
+   *
+   * @param data
+   * @param {string} data.type - node类型
+   */
+  createNode(data) {
+    const node = this.objects.createNode(data.type);
+    this.node = node;
+  }
+
+  /**
+   * @description 设置/获取3dtiles资源路径
+   * @param {string}  value - 资源路径
+   */
+  set url(value) {
+    if (!value || !this.node) return;
+    setTimeout(() => {
+      this.load(value);
+    });
+  }
+
+  get url() {
+    return this._url;
+  }
+
+  /**
+   * @description 误差检测目标数
+   * @param {Number}  value - 资源路径
+   */
+    set errorTarget(value) {
+      this.tilesRenderer.errorTarget = value;
+      this.tilesRenderer.update();
+    }
+
+    get errorTarget() {
+      return this._errorTarget;
+    }
+
+}

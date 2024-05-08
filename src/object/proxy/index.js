@@ -1,3 +1,11 @@
+/*
+ * @Author: xiejiahao john@frontop.cn
+ * @Date: 2024-05-08 11:23:58
+ * @LastEditors: xiejiahao john@frontop.cn
+ * @LastEditTime: 2024-05-08 11:30:25
+ * @FilePath: \ftthree\src\object\proxy\index.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import BaseProxy from './BaseProxy';
 import ModelProxy from './ModelProxy';
 import AmbientLightProxy from './AmbientLightProxy';
@@ -22,6 +30,7 @@ import LayerProxy from './LayerProxy';
 import VolumeLightProxy from './VolumeLightProxy';
 import GroupProxy from './GroupProxy';
 import LightIconProxy from './LightIconProxy';
+import TileSetProxy from './TileSetProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -52,4 +61,5 @@ export default function registerProxy(context) {
   context.registerProxy(VolumeLightProxy);
   context.registerProxy(GroupProxy);
   context.registerProxy(LightIconProxy);
+  context.registerProxy(TileSetProxy);
 }

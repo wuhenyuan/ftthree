@@ -1,6 +1,8 @@
 import { LoadingManager, FileLoader, TextureLoader } from 'three';
+
 import GlbLayer from '../loadService/GlbLayer';
 import FbxLayer from '../loadService/FbxLayer';
+import TileSetLayer from '../loadService/TileSetLayer';
 import { ObjectUtils, BaseUtils } from '../utils';
 
 /**
@@ -12,6 +14,7 @@ class LoaderManager {
     this.mainManager = new LoadingManager();
     this.glbLoader = new GlbLayer(app.renderer, this.mainManager);
     this.fbxLoader = new FbxLayer(this.mainManager);
+    this.tilesetLayer = new TileSetLayer(app.camera.object, app.renderer);
     this.fileLoader = new FileLoader();
     this.textureLoader = new TextureLoader();
     this._cache = new Map();
@@ -69,6 +72,9 @@ class LoaderManager {
         break;
       case 'svg':
         result = this.fileLoader.loadAsync(_url);
+        break;
+      case 'json':
+        result = this.tilesetLayer.addTileset(_url);
         break;
       default:
         // eslint-disable-next-line prefer-promise-reject-errors

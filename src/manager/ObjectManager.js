@@ -32,6 +32,11 @@ export default class ObjectManager {
     this.modelLayer.name = 'modelLayer';
     this.app.scene.add(this.modelLayer);
 
+    // 3dTiles图层
+    this.tileSetLayer = new Group();
+    this.tileSetLayer.name = '3dtilesLayer';
+    this.app.scene.add(this.tileSetLayer);
+
     // 灯光图层
     this.lightLayer = new Group();
     this.lightLayer.name = 'lightLayer';
@@ -302,7 +307,11 @@ export default class ObjectManager {
       this.groupLayer.add(object.node);
     } else if (object.isLayer) {
       this.layer.add(object.node);
-    } 
+    } else if (object.node.isSkyGroup) {
+      this.skyLayer.add(object.node);
+    } else if (object.is3dTiles) {
+      this.tileSetLayer.add(object.node);
+    }
   }
 
   /**

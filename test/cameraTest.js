@@ -341,23 +341,23 @@ const jsonData = {
 },
     {
       position: [-152.6715648928521, 0, -308.93543079290987],
-      radius: 0 
+      radius: 0
 },
     {
       position: [-154.4676549850791, 0, 273.01257061672334],
-      radius: 0 
+      radius: 0
 },
     {
       position: [608.8899417656893, 0, 274.8087058874176],
-      radius: 0 
+      radius: 0
 },
     {
       position: [608.4471736394912, 0, 798.1531076304767],
-      radius: 0 
+      radius: 0
 },
     {
       position: [-173.5115507806425, 0, 807.4070540731177],
-      radius: 0 
+      radius: 0
 }
   ],
   color: '#fff', // 路径颜色
@@ -371,24 +371,24 @@ const jsonData = {
   position: [0, 0, 0], // 路径位置
 };
 
-app.create({
-  ...jsonData,
-  type: 'spriteLine',
-  name: jsonData.index,
-  id: jsonData.index,
-  visible: true,
-  path: jsonData.points.map((item) => [...item.position]).flat(1),
-  radius: jsonData.points.map((item) => item.radius),
-  // map: setMinioUrl(jsonData.map, this.baseUrl)
-  map: jsonData.map
-});
+// app.create({
+//   ...jsonData,
+//   type: 'spriteLine',
+//   name: jsonData.index,
+//   id: jsonData.index,
+//   visible: true,
+//   path: jsonData.points.map((item) => [...item.position]).flat(1),
+//   radius: jsonData.points.map((item) => item.radius),
+//   // map: setMinioUrl(jsonData.map, this.baseUrl)
+//   map: jsonData.map
+// });
 // 粒子
 // 1png - 15png
 // http://10.0.3.243:60034/version-test/assets/scene/spaceEffect/fountain/1.png
 
 
 
-const pointData = 
+const pointData =
 {
   "name": "fountain",
   "dirUrl": "http://10.0.3.243:60034/version-test/assets/scene/spaceEffect/fountain/",
@@ -434,7 +434,7 @@ app.create({
 });
 
 // 处理上升粒子
-const riseCloudData = 
+const riseCloudData =
 {
   "index": "riseCloud",
   "position": [
@@ -487,13 +487,13 @@ const skyFlyLineData = {
   ],
   "index": "jtp4elQX-oi95-4KNP-8Oj5-dJXlKf94IOn4"
 }
-app.create({
-  ...skyFlyLineData,
-  type: 'skyFlyLine',
-  name: skyFlyLineData.index,
-  id: skyFlyLineData.index,
-  visible: true,
-});
+// app.create({
+//   ...skyFlyLineData,
+//   type: 'skyFlyLine',
+//   name: skyFlyLineData.index,
+//   id: skyFlyLineData.index,
+//   visible: true,
+// });
 
 const iconData = {
   index: '点1', // 新建时调用者自己传入的唯一标识，用于各种操作的对象识别
@@ -512,7 +512,7 @@ const iconData = {
   color: '#ffffff', // 字体颜色
   content: '标牌01', // 文本内容
   fontStyle: "normal", // 斜体样式 normal / italic
-  fontWeight: "normal", // 加粗样式 normal/ bolder 
+  fontWeight: "normal", // 加粗样式 normal/ bolder
   textBackground: 'rgba(255,255,255,0)',
   followCamera: "all", // all：完全朝向相机 horizontal: 水平朝向 none: 完全不朝向，默认all
   iconImg: testSvg, // 内嵌图标路径
@@ -534,3 +534,16 @@ app.create({
   id: iconData.index,
   visible: true,
 });
+
+const tileSetData = {
+  index: 'tileset1',
+  url: 'http://10.0.3.10/gisdata/3dtiles/dayanta_3dtiles/tileset.json'
+}
+
+app.create({
+  ...tileSetData,
+  type: 'tileSet',
+  id: tileSetData.index,
+  name: tileSetData.index,
+  visible: true
+})

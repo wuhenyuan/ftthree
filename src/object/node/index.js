@@ -20,6 +20,7 @@ import WeatherNode from './point/weatherNode';
 import LayerNode from './LayerNode';
 import VolumeLightNode from './light/volumeLight/VolumeLightNode';
 import GroupNode from './GroupNode';
+import TileSetNode from './TileSetNode';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -48,4 +49,5 @@ export default function registerNode(context) {
   context.registerNode(LayerNode);
   context.registerNode(VolumeLightNode);
   context.registerNode(GroupNode);
+  context.registerNode(TileSetNode);
 }
