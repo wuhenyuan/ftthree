@@ -85,6 +85,10 @@ export default function NodeMixin(Object3DClass) {
       return this._enabled;
     }
 
+    removeFromParent() {
+      this._listeners = {};
+    }
+
     toJSON() {}
   };
 }

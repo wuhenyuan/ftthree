@@ -30,11 +30,17 @@ class GroupNode extends NodeMixin(Group) {
 
     ObjectUtils.utilsGetBoxLocal(this);
 
-    this.addEventListener(_transformEvent.type, () => {
-      this.change();
-    });
+    this.boundChaneHandler = this.change.bind(this);
+    this.boundUpdatePositionHandler = this.updatePosition.bind(this);
+
+    this.addEventListener(_transformEvent.type, this.boundChaneHandler);
 
   }
+
+  // removeFromParent() {
+  //   super.removeFromParent();
+  //   this.removeEventListener(_transformEvent.type, this.boundChaneHandler);
+  // }
 
   change() {
     this.updateMatrix();
@@ -74,6 +80,8 @@ class GroupNode extends NodeMixin(Group) {
     if (!object.isNode) return;
     ObjectUtils.utilsSetBoxLocal(object);
     this.updatePosition();
+
+    object.addEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
   }
 
   /**
@@ -90,6 +98,8 @@ class GroupNode extends NodeMixin(Group) {
     ObjectUtils.utilsSetBoxLocal(object);
 
     this.updatePosition();
+
+    object.removeEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
   }
 
   /**

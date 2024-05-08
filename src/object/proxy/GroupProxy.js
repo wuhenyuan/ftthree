@@ -96,6 +96,7 @@ export default class GroupProxy extends LayerProxy {
   removeNode(node) {
     if (node === this.node) {
       super.removeNode(node);
+      // this.node.removeEventListener(`change`, this.boundUpdateTransFormHandler);
     } else if (node && node.isObject3D) {
         this.node.remove(node);
       }
