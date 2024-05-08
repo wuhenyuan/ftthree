@@ -2,7 +2,7 @@
  * @Author: xiejiahao john@frontop.cn
  * @Date: 2024-05-07 15:54:39
  * @LastEditors: xiejiahao john@frontop.cn
- * @LastEditTime: 2024-05-07 16:51:32
+ * @LastEditTime: 2024-05-08 11:45:33
  * @FilePath: \ftthree\src\object\proxy\TileSetProxy.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -27,17 +27,18 @@ export default class TileSetProxy extends EffectProxy {
   /**
    * 加载资源
    *
-   * @param {string} url - 资源路径
+   * @param {Object} data - 数据
    */
-  load(url) {
+  load(data) {
+    const { url, errorTarget } = data;
     this._url = url;
-    const {offsetParent, tilesRenderer} = this.app.loader.load(url);
+    this._errorTarget = errorTarget;
+    const { offsetParent, tilesRenderer } = this.app.loader.load(url);
+    tilesRenderer.errorTarget = errorTarget;
     tilesRenderer.addEventListener('load-model', () => {
-      const upAxis = new Vector3(0,1,0);
+      const upAxis = new Vector3(0, 1, 0);
       const { transform } = tilesRenderer.root;
-      offsetParent.quaternion.setFromUnitVectors(
-        new Vector3().fromArray(transform, 2 * 4),
-        upAxis)
+      offsetParent.quaternion.setFromUnitVectors(new Vector3().fromArray(transform, 2 * 4), upAxis);
     });
     this.node.add(offsetParent);
     this.tilesRenderer = tilesRenderer;
@@ -49,11 +50,11 @@ export default class TileSetProxy extends EffectProxy {
    *
    * @param {string} url - 资源路径
    */
-  render(){
+  render() {
     if (!this.signRegistUpdate) {
-       // 注册动画
-       this.signRegistUpdate = true;
-       this.app.animationManager.regist(this.animationKey, () => {
+      // 注册动画
+      this.signRegistUpdate = true;
+      this.app.animationManager.regist(this.animationKey, () => {
         this.onUpdate();
       });
     }
@@ -64,7 +65,7 @@ export default class TileSetProxy extends EffectProxy {
    *
    * @param {string} url - 资源路径
    */
-  onUpdate(){
+  onUpdate() {
     if (this.tilesRenderer.getBoundingBox(this.box)) {
       this.box.getCenter(this.tilesRenderer.group.position);
       this.tilesRenderer.group.position.multiplyScalar(-1);
@@ -88,11 +89,7 @@ export default class TileSetProxy extends EffectProxy {
       this.createNode(data);
 
       if (this.node) {
-        this.load(data.url);
-        const params = {
-          type: 'tileSet'
-        }
-        this.objects.createObjectFromNode(params, this.node)
+        this.load(data);
       }
     }
   }
@@ -127,13 +124,25 @@ export default class TileSetProxy extends EffectProxy {
    * @description 误差检测目标数
    * @param {Number}  value - 资源路径
    */
-    set errorTarget(value) {
-      this.tilesRenderer.errorTarget = value;
-      this.tilesRenderer.update();
-    }
+  set errorTarget(value) {
+    this.tilesRenderer.errorTarget = value;
+    this.tilesRenderer.update();
+  }
 
-    get errorTarget() {
-      return this._errorTarget;
-    }
+  get errorTarget() {
+    return this._errorTarget;
+  }
 
+  /**
+   * @description 设置比例大小
+   * @param {Number}  value - 比例大小
+   */
+  set size(value){
+    this._size = value;
+    this.tilesRenderer.group.parent.scale.set(value, value, value);
+  }
+
+  get size(){
+    return this._size
+  }
 }

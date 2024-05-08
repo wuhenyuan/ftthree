@@ -1,4 +1,4 @@
-## 0.1.1 (2024-04-30)
+## 0.1.1 (2024-05-08)
 
 
 ### ✨ Features | 新功能
@@ -130,6 +130,7 @@
 * **components:** 新增 模型高亮、取消高亮、修改高亮样式 ([91295c5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/91295c5))
 * **components:** 新增 上升粒子-配置-position ([d1ed57e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1ed57e))
 * **components:** 新增：2个方法，指定缓存加载专题模型，传入专题名称移除该专题模型组,以及定版本号。 ([8db5479](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8db5479))
+* **components:** 新增3dtiles代理和节点 ([abee059](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/abee059))
 * **components:** 新增包围盒 ([23ba9bc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/23ba9bc))
 * **components:** 新增爆炸光特效，以及去掉viewer的tween执行默认函数 ([eb8324c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eb8324c))
 * **components:** 新增背景类 ([36ffa90](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/36ffa90))
@@ -226,6 +227,7 @@
 * **components:** 新增帧渲染后处理事件 ([30206fc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/30206fc))
 * **components:** 新增昼夜变换 ([6bb2d2c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6bb2d2c))
 * **components:** 新增柱状图图层 ([acee60f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/acee60f))
+* **components:** 新增组解组 ([5d3b10a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d3b10a))
 * **components:** 新增blur ([fa7e01a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fa7e01a))
 * **components:** 新增blur ([ff9aab5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ff9aab5))
 * **components:** 新增css3d窗口 ([e298038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e298038))
@@ -279,6 +281,7 @@
 * **components:** hdr类以及背景类调整 ([274ea3e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/274ea3e))
 * **components:** hdr新增exr加载类型 ([3fd18af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3fd18af))
 * **components:** he合并代码 ([4bd18b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bd18b2))
+* **components:** ModelProxy添加hover状态描述字段 ([1c361e8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1c361e8))
 * **components:** object3d默认z向上 ([80fae80](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80fae80))
 * **components:** ssao调整 ([ed531c6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed531c6))
 * **components:** three版本上升到142 ([11d936c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/11d936c))
@@ -391,6 +394,7 @@
 * **components:** 设置天空盒同步设置环境贴图+雾颜色 ([5f7f199](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f7f199))
 * **components:** 设置gamma不起效 ([66bd7e1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/66bd7e1))
 * **components:** 射线求交兼容对辅助工具内容的检测 ([688c147](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/688c147))
+* **components:** 提交成组功能 ([1b3a65d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b3a65d))
 * **components:** 提交环境光代理对象 ([9fd7399](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9fd7399))
 * **components:** 提交缺失代码 ([6881f14](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6881f14))
 * **components:** 提交缺失片段 ([3b257a6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3b257a6))
@@ -409,6 +413,7 @@
 * **components:** 新版本解决反射材质、水材质失效问题 ([6eb5e49](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6eb5e49))
 * **components:** 新增查询对象方法 ([21706fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/21706fb))
 * **components:** 新增大写相机控制器文件 ([ba9c146](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba9c146))
+* **components:** 新增单体对象的transform事件触发 ([5f0e2a7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f0e2a7))
 * **components:** 新增第一人称碰撞是否开启八叉树检测参数 ([57d39b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57d39b2))
 * **components:** 新增多透明通道材质，兼容现有任意四种材质的材质切换 ([648a36b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/648a36b))
 * **components:** 新增泛光设置 ([5c4ec76](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c4ec76))
@@ -498,6 +503,7 @@
 * **components:** 修改ocean类为海洋材质 ([9c14ee8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c14ee8))
 * **components:** 修改three版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))
 * **components:** 移除注释代码 ([8963878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8963878))
+* **components:** 移除组员的死循环修复 ([3c61107](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c61107))
 * **components:** 优化材质透明设置、泛光设置 ([189ceed](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/189ceed))
 * **components:** 优化反序列化子节点 ([e4b9a0b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e4b9a0b))
 * **components:** 优化泛光抖动问题和背景贴图色彩空间问题 ([2262139](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2262139))
