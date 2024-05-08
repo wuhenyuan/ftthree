@@ -20,5 +20,9 @@ export default class CommonProxy extends EffectProxy {
     if (this.node?.isMesh) {
       // 待补充
     }
+    // 灯光目标点
+    if (data.isLightTarget) {
+      this.isLightTarget = true;
+    }
   }
 }
