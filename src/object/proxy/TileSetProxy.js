@@ -2,15 +2,15 @@
  * @Author: xiejiahao john@frontop.cn
  * @Date: 2024-05-07 15:54:39
  * @LastEditors: xiejiahao john@frontop.cn
- * @LastEditTime: 2024-05-08 11:45:33
+ * @LastEditTime: 2024-05-08 16:04:02
  * @FilePath: \ftthree\src\object\proxy\TileSetProxy.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { Vector3, Box3 } from 'three';
-import EffectProxy from './EffectProxy';
+import BaseProxy from './BaseProxy';
 import { ProxyMappingType } from '../../enum';
 
-export default class TileSetProxy extends EffectProxy {
+export default class TileSetProxy extends BaseProxy {
   static type = ProxyMappingType.tileSet;
 
   constructor(app, params) {
@@ -18,7 +18,8 @@ export default class TileSetProxy extends EffectProxy {
     this.is3dTiles = true;
     this.box = new Box3();
     this._url = null; // 服务路径
-    this._errorTarget = null;
+    this._errorTarget = 6; // 屏幕误差检测
+    this._size = null; // 比例
     this._removed = false;
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
@@ -30,11 +31,13 @@ export default class TileSetProxy extends EffectProxy {
    * @param {Object} data - 数据
    */
   load(data) {
-    const { url, errorTarget } = data;
+    const { url, errorTarget, size } = data;
     this._url = url;
     this._errorTarget = errorTarget;
+    this._size = size;
     const { offsetParent, tilesRenderer } = this.app.loader.load(url);
     tilesRenderer.errorTarget = errorTarget;
+    offsetParent.scale.set(size, size, size);
     tilesRenderer.addEventListener('load-model', () => {
       const upAxis = new Vector3(0, 1, 0);
       const { transform } = tilesRenderer.root;
@@ -66,12 +69,15 @@ export default class TileSetProxy extends EffectProxy {
    * @param {string} url - 资源路径
    */
   onUpdate() {
+    this.tilesRenderer.errorTarget = this._errorTarget;
     if (this.tilesRenderer.getBoundingBox(this.box)) {
       this.box.getCenter(this.tilesRenderer.group.position);
       this.tilesRenderer.group.position.multiplyScalar(-1);
     }
     this.tilesRenderer.group.parent.updateMatrixWorld(true);
+    this.app.camera.object.updateMatrixWorld();
     this.tilesRenderer.update();
+    this.app.renderer.render(this.app.scene, this.app.camera.object);
   }
 
   /**
@@ -87,9 +93,9 @@ export default class TileSetProxy extends EffectProxy {
   deserialize(data) {
     if (data.url && (data.url !== this.url || !this.node)) {
       this.createNode(data);
-
       if (this.node) {
-        this.load(data);
+        this.load({errorTarget:this.errorTarget,...data});
+        super.deserialize(data);
       }
     }
   }
@@ -125,8 +131,8 @@ export default class TileSetProxy extends EffectProxy {
    * @param {Number}  value - 资源路径
    */
   set errorTarget(value) {
+    this._errorTarget = value;
     this.tilesRenderer.errorTarget = value;
-    this.tilesRenderer.update();
   }
 
   get errorTarget() {

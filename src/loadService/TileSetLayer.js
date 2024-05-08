@@ -2,7 +2,7 @@
  * @Author: xiejiahao john@frontop.cn
  * @Date: 2024-04-25 18:20:49
  * @LastEditors: xiejiahao john@frontop.cn
- * @LastEditTime: 2024-04-25 18:44:23
+ * @LastEditTime: 2024-05-08 15:01:07
  * @FilePath: \ftthree\src\loadService\TileSetLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -31,8 +31,8 @@ class TileSetLayer{
     this.tilesRenderer = new TilesRenderer(url);
     this.tilesRenderer.fetchOptions.mode = "cors";
     this.initLoader(this.tilesRenderer.manager);
-    this.tilesRenderer.setCamera( this.camera);
-    this.tilesRenderer.setResolutionFromRenderer( this.camera,  this.renderer);
+    this.tilesRenderer.setCamera(this.camera);
+    this.tilesRenderer.setResolutionFromRenderer(this.camera, this.renderer);
     offsetParent.add(this.tilesRenderer.group);
     return { offsetParent, tilesRenderer: this.tilesRenderer};
   }

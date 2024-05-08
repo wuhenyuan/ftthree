@@ -537,7 +537,10 @@ app.create({
 
 const tileSetData = {
   index: 'tileset1',
-  url: 'http://10.0.3.10/gisdata/3dtiles/dayanta_3dtiles/tileset.json'
+  url: 'http://10.0.3.10/gisdata/3dtiles/dayanta_3dtiles/tileset.json',
+  size: 1,
+  position: [0, 30, 0],
+  errorTarget: 10
 }
 
 app.create({

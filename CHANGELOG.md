@@ -411,6 +411,7 @@
 * **components:** 完善移除模型组时释放内存 ([caab3fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caab3fb))
 * **components:** 新版本号 ([29c65af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/29c65af))
 * **components:** 新版本解决反射材质、水材质失效问题 ([6eb5e49](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6eb5e49))
+* **components:** 新增3dtiles图层的属性、size、errorerrorTarget ([6d76872](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6d76872))
 * **components:** 新增查询对象方法 ([21706fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/21706fb))
 * **components:** 新增大写相机控制器文件 ([ba9c146](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba9c146))
 * **components:** 新增单体对象的transform事件触发 ([5f0e2a7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f0e2a7))
