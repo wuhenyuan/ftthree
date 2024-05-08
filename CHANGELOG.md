@@ -407,6 +407,7 @@
 * **components:** 同步bi编辑器里的模型动画自动播放 ([88501e3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/88501e3))
 * **components:** 同步bi导出的材质和灯光配置 ([383fab9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/383fab9))
 * **components:** 图标添加点击事件 ([27d8bdf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/27d8bdf))
+* **components:** 完善3dtileLayer的基础属性初始化 ([99591b1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/99591b1))
 * **components:** 完善清除模型数组的逻辑 ([3c0bc6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c0bc6e))
 * **components:** 完善移除模型组时释放内存 ([caab3fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caab3fb))
 * **components:** 新版本号 ([29c65af](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/29c65af))
