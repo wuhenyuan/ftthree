@@ -160,7 +160,16 @@ export default class SpotLightProxy extends LightProxy {
     // 以下是复原自身特有部分，如果是聚光灯 就类似angle属性的反序列化
     if (this.node) {
       this.node.target.name = 'SpotLightTarget';
-      this.app.objectManger.lightLayer.add(this.node.target);
+      const target = this.node.target;
+      const params = {
+        id: `lightTarget-${data.id}`,
+        name: target.name,
+        type: 'common',
+        isLightTarget: true
+      };
+      const targetProxy = this.objects.createObjectFromNode(params, target);
+
+      this.app.objectManger.lightLayer.add(targetProxy.node);
       this.target = data.target;
       this.castShadow = data.isCastShadow;
       this.mapSize = data.mapSize;
