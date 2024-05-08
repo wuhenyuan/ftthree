@@ -487,13 +487,13 @@ const skyFlyLineData = {
   ],
   "index": "jtp4elQX-oi95-4KNP-8Oj5-dJXlKf94IOn4"
 }
-// app.create({
-//   ...skyFlyLineData,
-//   type: 'skyFlyLine',
-//   name: skyFlyLineData.index,
-//   id: skyFlyLineData.index,
-//   visible: true,
-// });
+app.create({
+  ...skyFlyLineData,
+  type: 'skyFlyLine',
+  name: skyFlyLineData.index,
+  id: skyFlyLineData.index,
+  visible: true,
+});
 
 const iconData = {
   index: '点1', // 新建时调用者自己传入的唯一标识，用于各种操作的对象识别
@@ -537,10 +537,10 @@ app.create({
 
 const tileSetData = {
   index: 'tileset1',
-  url: 'http://10.0.3.10/gisdata/3dtiles/dayanta_3dtiles/tileset.json',
-  size: 1,
-  position: [0, 30, 0],
-  errorTarget: 10
+  url: 'http://10.0.3.10/gisdata/3dtiles/dayanta_3dtiles/tileset.json', // 3dtiles服务地址，必须以json结尾
+  size: 1, // 比例大小
+  position: [0, 30, 0], // 定位点
+  errorTarget: 10 // 屏幕误差 影响清晰度 值越小越清晰 值越大越模糊
 }
 
 app.create({
