@@ -1,15 +1,46 @@
-import { ObjectUtils } from '../../utils';
-import BaseProxy from './BaseProxy';
+import { _transformEvent } from '../../events';
+import { BaseUtils } from '../../utils';
+import LayerProxy from './LayerProxy';
 
 // eslint-disable-next-line no-unused-vars
 
-export default class GroupProxy extends BaseProxy {
+export default class GroupProxy extends LayerProxy {
   static type = 'Group';
 
   constructor(app, params) {
     super(app, params);
     this.isGroup = true;
     this.data = null;
+
+    this._children = [];
+
+    this.boundUpdateTransFormHandler = this.updateTransForm.bind(this);
+  }
+
+  createNode(data) {
+    super.createNode(data);
+    
+    this.node.addEventListener(`change`, this.boundUpdateTransFormHandler);
+  }
+
+  updateTransForm(obj) {
+    if (BaseUtils.isObject(obj)) {
+      const { target } = obj;
+      if (!target || !target.parent) return;
+      super.updateTransForm('translate');
+      super.updateTransForm('rotate');
+      super.updateTransForm('scale');
+
+      this.children.forEach(el => {
+        el.updateTransForm('translate');
+        el.updateTransForm('rotate');
+        el.updateTransForm('scale');
+      });
+      
+    } else {
+      super.updateTransForm(obj);
+    }
+    
   }
 
   shouldDeserialize() {}
@@ -19,76 +50,30 @@ export default class GroupProxy extends BaseProxy {
    */
   serialize() {} //
 
-  /**
-   * 反序列化方法
+   /**
+   * 反序列化子对象
    *
-   * @param data
+   * @param children - 子节点内容
+   * @param complete - 完成触发事件
    */
-  async deserialize(data) {
-    this.createNode(data); // 创建组节点
-    this.restore(data);
-  }
-
-  restore(data) {
-    const _childrens = data.children;
-    this.data = data;
-    if (_childrens && _childrens.length) {
-      const count = _childrens.length;
-      let currentCount = 0;
-      const nodes = [];
-      _childrens.forEach(el => {
-        let proxy = this.app.getObjectById(el.id);
-        if (proxy) {
-          proxy.node.removeFromParent();
-        } else {
-          proxy = this.app.create({
-            ...el,
-            type: el.type,
-            name: el.name,
-            id: el.id,
-            visible: el.visible,
-            parent: this.node
-          });
-        }
-        this.add(proxy);
-        currentCount++;
-        nodes.push(proxy.node);
-        if (currentCount === count) {
-          // this._position = this.position;
-          // this._rotation = this.rotation;
-          // this.node.reset(nodes, false); // 恢复世界矩阵
-          this.bindId(this.id);
-        }
-      });
+   deserializeChildren(children, complete) {
+    if (!children || !children.length) return;
+    const _complete = (obj) => {
+      if (complete) complete(obj);
     }
-  }
-
-  /**
-   * @description 创建组节点
-   * @param data
-   * @param {*} type
-   */
-  createNode(data) {
-    const node = this.objects.createNode(data.type, data);
-    this.node = node;
-    this.name = data.name;
-    this.index = data.index;
-  }
-
-  removeFromParent() {
-    super.removeFromParent(this);
-    ObjectUtils.utilsTraverseData(this, object => {
-      if (object !== this) object.removeFromParent(); // remove child
+    const _child0 = [];  // 需重建子节点
+    const _child1 = [];  // 已建子节点
+    children.forEach(el => {
+      if(!this.app.getObjectById(el.id)) _child0.push(el);
+      else _child1.push(el);
     });
-  }
+    if (_child0.length) super.deserializeChildren(_child0, _complete);
 
-  /**
-   * @description 新增组节点
-   * @param {proxy} object
-   */
-  add(object) {
-    super.add(object);
-    this.node.add(object.node);
+    // 已建子节点
+    _child1.forEach(el => {
+      const obj = this.app.getObjectById(el.id);
+      this.add(obj);
+    });
   }
 
   /**
@@ -106,6 +91,15 @@ export default class GroupProxy extends BaseProxy {
     } else {
       this.removeSingleObject(object, force);
     }
+  }
+
+  removeNode(node) {
+    if (node === this.node) {
+      super.removeNode(node);
+    } else if (node && node.isObject3D) {
+        this.node.remove(node);
+      }
+    
   }
 
   removeSingleObject(object, force) {
@@ -140,7 +134,7 @@ export default class GroupProxy extends BaseProxy {
     const { children } = _data;
     if (children && children.length) {
       this.remove(this.children, false);
-      this.restore(_data);
+      this.deserializeChildren(data.children);
     }
   }
 
@@ -152,21 +146,6 @@ export default class GroupProxy extends BaseProxy {
     if (!this.children.length) return;
     this.remove(this.children, false);
     this.objects.remove(this);
-    // eslint-disable-next-line no-unused-expressions
-    this.objects.save2Tree(this.id, undefined); // 刷新组
   }
-
-  set visible(val) {
-    this._visible = val;
-    if (this.node) this.node.visible = val;
-  }
-
-  get visible() {
-    return this.node.visible;
-  }
-
-
-
-  
 
 }

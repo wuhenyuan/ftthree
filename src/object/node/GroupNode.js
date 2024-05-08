@@ -1,6 +1,8 @@
 import { Group, Vector3, Matrix4 } from 'three';
 import NodeMixin from './NodeMixin';
-import { MathTool, ObjectUtils } from '../../utils';
+import { ObjectUtils } from '../../utils';
+import { _transformEvent } from '../../events';
+import Box3Mixin from '../box/Box3Mixin';
 
 const _position = new Vector3();
 const _matrix = new Matrix4();
@@ -22,21 +24,33 @@ class GroupNode extends NodeMixin(Group) {
 
     this.params = args; // 全局参数变化
 
-    this.children = [];
+    this.__children = [];
 
     this.boxLocal = null; // 包围盒
 
     ObjectUtils.utilsGetBoxLocal(this);
 
-    // this.addEventListener(_transformEvent.type, () => {
-    //   this.children.forEach(el => {
-    //     if (el.isNode) {
-    //       el.applyMatrix4(_matrix.copy(this.matrix));
-    //       this.updateChildData(el);
-    //     }
-    //   });
-    // });
+    this.addEventListener(_transformEvent.type, () => {
+      this.change();
+    });
 
+  }
+
+  change() {
+    this.updateMatrix();
+    this.__children.forEach(el => {
+      if (el.isNode && el.__groupLocalMatrix) {
+        _matrix.copy(el.__groupLocalMatrix);
+        _matrix.decompose(el.position, el.quaternion, el.scale);
+        el.applyMatrix4(this.matrix);
+      }
+    });
+
+    this.dispatchEvent({type: 'change'});
+  }
+
+  dispatchChane() {
+    this.dispatchEvent();
   }
 
   copy(source, recursive) {
@@ -55,44 +69,27 @@ class GroupNode extends NodeMixin(Group) {
     if (object.isNode) {
       object.block_removed_event = true; // 中断删除事件标志
     }
-    super.add(object);
+    object.isGroupChildren = true;  // 组员辨识
+    ObjectUtils.utilsArrayAddNode(this.__children, object);
     if (!object.isNode) return;
     ObjectUtils.utilsSetBoxLocal(object);
-    //  this.updatePosition();
+    this.updatePosition();
   }
 
   /**
    * 移除对象拓展版
    *
    * @param {Object3D|Array} object-移除3d对象
-   * @param {boolean} force- - true：强制移除（移出场景） false: 仅移除组
-   * @param object
-   * @param force
    */
   remove(object) {
     if (!object) return;
-    super.remove(object);
+    ObjectUtils.utilsArrayRemoveNode(this.__children, object);
     if (!object.isNode) return;
+    delete object.isGroupChildren;
+    delete object.__groupLocalMatrix;
     ObjectUtils.utilsSetBoxLocal(object);
-    // this.updatePosition();
-  }
 
-  /**
-   * @description 重置矩阵
-   * @param {Array} children
-   * @param {boolean} toLocal
-   * @param {boolean} updateData
-   */
-  reset(children = this.children, toLocal = true, updateData = true) {
-    this.updateMatrixWorld(true);
-    if (!children.length) return;
-    children.forEach(el => {
-      if (el.isNode) {
-        el.applyMatrix4(_matrix.copy(this.matrix));
-        if (updateData) this.updateChildData(el);
-      }
-    });
-    if (toLocal) ObjectUtils.utilsToLocal(this);
+    this.updatePosition();
   }
 
   /**
@@ -100,65 +97,46 @@ class GroupNode extends NodeMixin(Group) {
    * @param updateData
    * @description 更新组原点
    */
-  updatePosition(reset = false, updateData = true) {
-    if (reset) this.reset(undefined, undefined, updateData);
-    const boxWorld = ObjectUtils.utilsGetBox(
-      this,
-      o => {
-        return o.isBoxHelper; // 排除包围盒线框
-      },
-      undefined,
-      true
-    );
-    console.log('世界包围盒', boxWorld);
-    if (boxWorld.isEmpty()) {
+  updatePosition() {
+    const children = this.__children;
+    const box = new Box3Mixin();
+    
+    children.forEach(el => {
+      el.updateMatrixWorld(true);
+      box.union(ObjectUtils.utilsGetBox(
+        el,
+        o => {
+          return o.isBoxHelper; // 排除包围盒线框
+        },
+        undefined,
+        true
+      ))
+    });
+
+    console.log('世界包围盒', box);
+    if (box.isEmpty()) {
       // 图标组 如果子节点只有一个图标并且图标属于隐藏，包围盒就会为Empty
       _position.set(0, 0, 0);
     } else {
-      boxWorld.getCenter(_position);
-      _position.y = boxWorld.min.y;
+      box.getCenter(_position);
+      _position.y = box.min.y;
     }
 
     this.position.copy(_position);
     this.updateMatrixWorld(true);
 
-    if (!this.children.length) return;
-    this.children.forEach(el => {
+    if (!this.__children.length) return;
+    this.__children.forEach(el => {
       if (el.isNode) {
-        el.applyMatrix4(_matrix.copy(this.matrix).invert());
-        if (updateData) this.updateChildData(el);
+        el.updateMatrix();
+        el.__groupLocalMatrix = el.matrix.clone().premultiply(_matrix.copy(this.matrix).invert());
       }
     });
-    this.updateMatrixWorld(true);
+
+    this.change();
 
   }
 
-  updateChildData(node, callback) {
-    node.updateMatrixWorld(true);
-    const options = ObjectUtils.utilsGetTransformByMatrix4(node.matrix);
-    options.rotation[0] = MathTool.radianToAngle(options.rotation[0]);
-    options.rotation[1] = MathTool.radianToAngle(options.rotation[1]);
-    options.rotation[2] = MathTool.radianToAngle(options.rotation[2]);
-
-    if (callback) callback(node, options);
-  }
-
-  set visible(val) {
-    this._visible = val;
-    this.traverse(el => {
-      if (el.isCSS3DObject) {
-        el.visible = val;
-        // eslint-disable-next-line no-unused-expressions
-        el.element && (el.element.style.display = val === true ? '' : 'none');
-      }
-    });
-  }
-
-  get visible() {
-    return this._visible;
-  }
-
- 
 }
 
 export default GroupNode;

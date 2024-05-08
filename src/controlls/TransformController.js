@@ -29,11 +29,6 @@ export default class TransformController extends BaseController {
 
     this.app.scene.add(this.lesserControls);
 
-    this.modeMap = {
-      translate: 'position',
-      rotate: 'rotation',
-      scale: 'scale'
-    };
   }
 
   createControls() {
@@ -53,7 +48,7 @@ export default class TransformController extends BaseController {
       if (object) {
         const target = this.app.getObjectByNode(object);
         if (target) {
-          this.updateTransForm(event.target.mode, target);
+          target.updateTransForm(event.target.mode);
           this.app.events.emitTransformEvent(this, target, event.target.mode);
                   }
       }
@@ -66,7 +61,7 @@ export default class TransformController extends BaseController {
       if (object) {
         const target = this.app.getObjectByNode(object);
         if (target) {
-          this.updateTransForm(event.target.mode, target);
+          target.updateTransForm(event.target.mode);
           this.app.events.emitTransformEndEvent(this, target, event.target.mode);
         }
       }
@@ -77,18 +72,6 @@ export default class TransformController extends BaseController {
     });
 
     return controls;
-  }
-
-  updateTransForm(mode, object) {
-    if (!object || !object.node) return;
-    const _mode = this.modeMap[mode];
-    let target = object.node;
-    if (object.isInstanced) target = object.node.proxyGroup;
-    let value = target[_mode].toArray();
-
-    if (_mode === 'rotation') value = MathTool.radiansToAngles(value.slice(0, 3));
-
-    object[`_${_mode}`] = value;
   }
 
   setLesserControlsChildVisibility(event) {
@@ -122,6 +105,12 @@ export default class TransformController extends BaseController {
         }
       });
     }
+  }
+
+  clear(object) {
+    if (!object || !object.node) return;
+    if (object.node === this.lesserControls.object || object.node?.proxyGroup === this.lesserControls.object) this.detachToLesser();
+    if (object.node === this.mainControls.object || object.node?.proxyGroup === this.mainControls.object) this.detach();
   }
 
   /**

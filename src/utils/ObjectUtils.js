@@ -515,6 +515,44 @@ class ObjectUtils {
   }
 
   /**
+   * 根据条件获取物体列表
+   * @param root THREE.Object3D 根节点，从该节点(startChildren为false的时候包括自己)往下找
+   * @param test Function 测试方法，例如往下找板件 function(object){ return object.isBoard;} 参见下面的testBoard方法
+   * @param deep 节点通过测试是否继续查找子节点
+   * @param excludeTest Function 排除方法 返回true的节点将不会继续往下查找
+   * @param ignoreVisible 是否忽略物体的visible属性（即不管是否可见都查找它）
+   * @param startChildren 是否从children开始找（即不包括自己）
+   * @returns {Array} 返回所有找到的物体节点列表
+   */
+  static utilsGetObjects(root, test, deep, excludeTest = this.utilsExcludeTest, ignoreVisible) {
+    if (!root) return [];
+
+    const list = [];
+    let obj;
+    const stack = [root];
+    let passTest = false;
+
+    while (stack.length) {
+      obj = stack.shift();
+      if (!obj) continue;
+      if (!ignoreVisible) {
+        if (!obj.visible) continue;
+      }
+      passTest = test(obj);
+      if (passTest) list.push(obj);
+      if (!passTest || deep) {
+        for (let i = 0; i < obj.children.length; i++) {
+          if (!excludeTest(obj.children[i])) {
+            stack.push(obj.children[i]);
+          }
+        }
+      }
+    }
+
+    return list;
+  }
+
+  /**
    * 更新贴图的变换矩阵
    *
    * @param {Texture} map-贴图对象

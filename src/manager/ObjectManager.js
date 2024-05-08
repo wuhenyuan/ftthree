@@ -295,14 +295,14 @@ export default class ObjectManager {
       this.lightIconLayer.add(object.node);
     } else if (object.isHelper) {
       this.helperLayer.add(object.node);
-    } else if (object.isLayer) {
-      this.layer.add(object.node);
     } else if (object.node.isSkyGroup) {
       this.skyLayer.add(object.node);
     } else if (object.isGroup) {
-      object.node.objectManager = this;
+      // object.node.objectManager = this;
       this.groupLayer.add(object.node);
-    }
+    } else if (object.isLayer) {
+      this.layer.add(object.node);
+    } 
   }
 
   /**
@@ -310,7 +310,10 @@ export default class ObjectManager {
    * @param  {object} object - proxyObject
    */
   removeObject(object) {
-    if (object && object.isProxy) object.removeFromParent();
+    if (object && object.isProxy) {
+      object.removeFromParent();
+      this.app.transform.clear(object);
+    }
   }
 
   /**

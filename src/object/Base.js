@@ -4,6 +4,12 @@ import { _transformEvent } from '../events';
 /**
  * @param ObjectClass
  */
+
+const modeMap = {
+  translate: 'position',
+  rotate: 'rotation',
+  scale: 'scale'
+};
 export default class Base {
   constructor(app) {
     this.app = app;
@@ -249,6 +255,18 @@ export default class Base {
     if (node && node.isObject3D) {
       node.removeFromParent();
     }
+  }
+
+  updateTransForm(mode) {
+    if (!this.node) return;
+    const _mode = modeMap[mode];
+    let target = this.node;
+    if (this.isInstanced) target = this.node.proxyGroup;
+    let value = target[_mode].toArray();
+
+    if (_mode === 'rotation') value = MathTool.radiansToAngles(value.slice(0, 3));
+
+    this[`_${_mode}`] = value;
   }
 
   get events() {

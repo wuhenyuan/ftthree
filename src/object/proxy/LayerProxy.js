@@ -13,7 +13,7 @@ export default class LayerProxy extends BaseProxy {
 
   add(object) {
     super.add(object);
-    if (object.node) this.node.add(object.node);
+    if (object.node && this.node) this.node.add(object.node);
   }
 
 
@@ -40,8 +40,7 @@ export default class LayerProxy extends BaseProxy {
    * @param data
    */
   async deserialize(data) {
-    const node = this.objects.createNode(data.type);
-    this.node = node;
+    this.createNode(data);
     super.deserialize(data);
     this.deserializeChildren(data.children, data.complete);
   }
@@ -49,25 +48,26 @@ export default class LayerProxy extends BaseProxy {
   /**
    * 反序列化子对象
    *
-   * @param children
-   * @param complete
+   * @param children - 子节点内容
+   * @param complete - 完成触发事件
    */
   deserializeChildren(children, complete) {
     if (!children || !children.length) return;
     const count = children.length;
     let currentCount = 0;
-    const _complete = () => {
+    const _complete = (obj) => {
       currentCount++;
+      if (obj) this.add(obj);
       if (currentCount === count) {
         if (complete) complete(this);
       }
     };
     children.forEach(el => {
-      const obj = this.app.objects.create({
+      this.app.objects.create({
         ...el,
         complete: _complete
       });
-      this.add(obj);
+      // this.add(obj);
     });
   }
 
