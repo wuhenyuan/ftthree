@@ -43,6 +43,7 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   set position(value) {
+    this._position = value;
     if (this.node) {
       this.node.position.set(...value);
       this.node.updateMatrixWorld(true);
@@ -51,7 +52,7 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   get position() {
-    return this.node.position;
+    return this._position;
   }
 
   get target() {

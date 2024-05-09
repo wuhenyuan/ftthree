@@ -23,23 +23,21 @@ export default class DirectionalLightProxy extends LightProxy {
     this._isHelper = value;
   }
 
-  
-
   get isHelper() {
     return this._isHelper;
   }
 
   set position(value) {
+    this._position = value;
     if (this.node) {
       this.node.position.set(...value);
-      if(this.helper)this.helper.update();
+      if (this.helper) this.helper.update();
     }
   }
 
   get position() {
-    return this.node.position;
+    return this._position;
   }
-
 
   set castShadow(value) {
     this.node.castShadow = value;
