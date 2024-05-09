@@ -34,7 +34,6 @@ class GroupNode extends NodeMixin(Group) {
     this.boundUpdatePositionHandler = this.updatePosition.bind(this);
 
     this.addEventListener(_transformEvent.type, this.boundChaneHandler);
-
   }
 
   // removeFromParent() {
@@ -52,7 +51,7 @@ class GroupNode extends NodeMixin(Group) {
       }
     });
 
-    this.dispatchEvent({type: 'change'});
+    this.dispatchEvent({ type: 'change' });
   }
 
   dispatchChane() {
@@ -64,6 +63,7 @@ class GroupNode extends NodeMixin(Group) {
     this._isReady = source._isReady;
   }
 
+  
   /**
    * @description 添加子节点
    * @param {*} object
@@ -75,7 +75,7 @@ class GroupNode extends NodeMixin(Group) {
     if (object.isNode) {
       object.block_removed_event = true; // 中断删除事件标志
     }
-    object.isGroupChildren = true;  // 组员辨识
+    object.isGroupChildren = true; // 组员辨识
     ObjectUtils.utilsArrayAddNode(this.__children, object);
     if (!object.isNode) return;
     ObjectUtils.utilsSetBoxLocal(object);
@@ -110,17 +110,19 @@ class GroupNode extends NodeMixin(Group) {
   updatePosition() {
     const children = this.__children;
     const box = new Box3Mixin();
-    
+
     children.forEach(el => {
       el.updateMatrixWorld(true);
-      box.union(ObjectUtils.utilsGetBox(
-        el,
-        o => {
-          return o.isBoxHelper; // 排除包围盒线框
-        },
-        undefined,
-        true
-      ))
+      box.union(
+        ObjectUtils.utilsGetBox(
+          el,
+          o => {
+            return o.isBoxHelper; // 排除包围盒线框
+          },
+          undefined,
+          true
+        )
+      );
     });
 
     console.log('世界包围盒', box);
@@ -131,6 +133,7 @@ class GroupNode extends NodeMixin(Group) {
       box.getCenter(_position);
       _position.y = box.min.y;
     }
+
 
     this.position.copy(_position);
     this.updateMatrixWorld(true);
@@ -144,9 +147,7 @@ class GroupNode extends NodeMixin(Group) {
     });
 
     this.change();
-
   }
-
 }
 
 export default GroupNode;

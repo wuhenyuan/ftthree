@@ -108,6 +108,7 @@
 * **components:** 后处理 ([fbc022d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fbc022d))
 * **components:** 后处理泛光优化 ([4c582bb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c582bb))
 * **components:** 兼容第一人称移动端 ([0b99676](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b99676))
+* **components:** 兼容后处理的tonemapping ([2e5260b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2e5260b))
 * **components:** 兼容bi加载模型需求 ([84b62de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/84b62de))
 * **components:** 将后处理抗锯齿效果暂时效果为fxaa ([a04b823](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a04b823))
 * **components:** 将outputencoding修改为outputspace.并新增对应方法 ([4bde730](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bde730))

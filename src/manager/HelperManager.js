@@ -76,6 +76,7 @@ export default class HelperManager {
   setupBoxHelpers(objects) {
     let curObj = objects;
     if (!Array.isArray(curObj)) curObj = [curObj];
+    if(objects.isGroupNode) curObj = objects.__children;
     if (!curObj[0] && this.box) {
       this.removeMouseHelper(this.box);
       this.box.removeFromParent();
@@ -102,14 +103,15 @@ export default class HelperManager {
    * @param objects
    */
   updateBoxHelper(objects) {
+    let curObj = objects;
     if (!Array.isArray(objects)) {
       // eslint-disable-next-line no-param-reassign
-      objects = [objects];
+      curObj = [objects];
     }
     let target;
-    if (objects.length === 1) {
+    if (curObj.length === 1) {
       // eslint-disable-next-line prefer-destructuring
-      target = objects[0];
+      target = curObj[0];
       // if (!target || (target.isModelNode && !target._loadEnd)) return;
       if (!target) return;
       if (target.isLayerNode) {

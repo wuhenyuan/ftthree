@@ -228,15 +228,29 @@ class EffectManager {
     }
   }
 
-  // 兼容tonemapping
+  /**
+   * 兼容renderer的tonemapping
+   * Constructs a new tone mapping effect.
+   * The additional parameters only affect the Reinhard2 operator.
+   * @param {Object} [options] - The options.
+   * @param {BlendFunction} [options.blendFunction=BlendFunction.SRC] - The blend function of this effect.
+   * @param {Boolean} [options.adaptive=false] - Deprecated. Use mode instead.
+   * @param {ToneMappingMode} [options.mode=ToneMappingMode.AGX] - The tone mapping mode.
+   * @param {Number} [options.resolution=256] - The resolution of the luminance texture. Must be a power of two.
+   * @param {Number} [options.maxLuminance=4.0] - Deprecated. Same as whitePoint.
+   * @param {Number} [options.whitePoint=4.0] - The white point.
+   * @param {Number} [options.middleGrey=0.6] - The middle grey factor.
+   * @param {Number} [options.minLuminance=0.01] - The minimum luminance. Prevents very high exposure in dark scenes.
+   * @param {Number} [options.averageLuminance=1.0] - The average luminance. Used for the non-adaptive Reinhard operator.
+   * @param {Number} [options.adaptationRate=1.0] - The luminance adaptation rate.
+   */
   addToneEffect() {
     let toneType = null;
-    if(this._renderer.toneMapping===1)  {
+    if (this._renderer.toneMapping === 1) {
       toneType = ToneMappingMode.LINEAR;
-    } else if(this._renderer.toneMapping===4) {
-      toneType =ToneMappingMode.ACES_FILMIC; 
+    } else if (this._renderer.toneMapping === 4) {
+      toneType = ToneMappingMode.ACES_FILMIC;
     }
-    console.log(toneType);
     const effect = new ToneMappingEffect({
       mode: toneType,
       resolution: 256,
