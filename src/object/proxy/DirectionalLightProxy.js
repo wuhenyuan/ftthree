@@ -147,6 +147,18 @@ export default class DirectionalLightProxy extends LightProxy {
     super.deserialize(data);
     // 以下是复原自身特有部分，如果是聚光灯 就类似angle属性的反序列化
     if (this.node) {
+      this.node.target.name = 'DirectionalLightTarget';
+      const { target } = this.node;
+      const params = {
+        id: `lightTarget-${data.id}`,
+        name: target.name,
+        type: 'common',
+        isLightTarget: true
+      };
+      const targetProxy = this.objects.createObjectFromNode(params, target);
+
+      this.objects.lightLayer.add(targetProxy.node);
+
       this.castShadow = data.isCastShadow;
       this.mapSize = data.mapSize;
       this.camera = data.camera || { near: 1, far: 2000 };
