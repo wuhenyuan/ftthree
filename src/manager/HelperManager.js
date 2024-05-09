@@ -3,6 +3,7 @@ import HalfSphereHelper from '../helpers/HalfSphereHelper';
 import CrossCurveHelper from '../helpers/CrossCurveHelper';
 import PointHelper from '../helpers/PointHelper';
 import AxesHelper from '../helpers/AxesHelper';
+import PlaneHelper from '../helpers/PlaneHelper';
 import { ObjectUtils } from '../utils';
 import BoxHelper from '../helpers/BoxHelper';
 
@@ -39,13 +40,18 @@ export default class HelperManager {
       value: new PointHelper(this.app)
     });
 
+    Object.defineProperty(this, 'plane', {
+      value: new PlaneHelper(this.app)
+    });
+
     this.app.objects.addObject(this.halfSphere);
     this.app.objects.addObject(this.crossCurve);
     this.app.objects.addObject(this.axes);
     this.app.objects.addObject(this.box);
     this.app.objects.addObject(this.pointGroup);
+    this.app.objects.addObject(this.plane);
 
-    this.helpers = [this.halfSphere, this.crossCurve, this.axes, this.pointGroup];
+    this.helpers = [this.halfSphere, this.crossCurve, this.axes, this.pointGroup, this.plane];
 
     this.mouseHelpers = [];
     this.addMouseHelper(this.halfSphere);

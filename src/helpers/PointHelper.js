@@ -51,43 +51,45 @@ export default class PointHelper extends BaseHelper {
   }
 
   createPonit(name, material) {
-    const point = new Object3D();
-    point.node = new Sprite(material);
-    point.add(point.node);
-    point.node.scale.setScalar(this.pointSize);
-    point.node.renderOrder = 3;
+    const obj = new Object3D();
+    const point = new Sprite(material);
+    obj.node = point;
+    obj.add(point);
+    point.rayLevel = 10;
+    point.scale.setScalar(this.pointSize);
+    point.renderOrder = 3;
     this.pointItems[this.pointItemsAllIndex] = point;
-    point.node._isPoint = true;
-    point.node.name = name;
-    return point;
+    point._isPoint = true;
+    point.name = name;
+    return obj;
   }
 
-  setNextPoint(type, position) {
+  setNextPoint(type, position, complete) {
     let point = this.pointItems[this.pointItemsAllIndex];
     const material = this[`${type}Material`];
-    if (point === undefined) point = this.createPonit(type, material);
-    else if (point.node.material !== this.highlightMaterial) {
+    if (point === undefined) point = this.createPonit(type, material).node;
+    else if (point.material !== this.highlightMaterial) {
       // 保留高亮选中点材质
-      point.node.material = material;
+      point.material = material;
       point.visible = true;
+      point.name = type;
     }
-
-    // this.bindEvent(point);
 
     if (material) {
       if (material.id === this.pointMaterial.id) {
-        point.node._pointIndex = this.pointItemsIndex; // 标记
+        point._pointIndex = this.pointItemsIndex; // 标记
         this.pointItemsIndex++;
       } else if (material.id === this.delPointMaterial.id)
-        point.node._pointIndex = this.pointItemsIndex - 1;
+        point._pointIndex = this.pointItemsIndex - 1;
       // 标记
-      else if (material.id === this.addPointMaterial.id)
-        point.node._pointIndex = this.pointItemsIndex; // 标记
+      else if (material.id === this.addPointMaterial.id) point._pointIndex = this.pointItemsIndex; // 标记
     }
     this.pointItemsAllIndex++;
 
     point.position.set(position[0], position[1], position[2]);
-    this.node.add(point);
+    this.node.add(point.parent);
+
+    if (complete) complete(point);
   }
 
   handleDelPoint(path, layer) {
@@ -97,7 +99,7 @@ export default class PointHelper extends BaseHelper {
     const isWall = layer.target.isRepeatWall || false;
     this.node.traverse(el => {
       if (el.material && el.material.id === this.delPointMaterial.id) {
-        const i = el.parent._pointIndex;
+        const i = el._pointIndex;
         if (i !== undefined) {
           const vecLocal = new Vector3(path[i * 3], path[i * 3 + 1], path[i * 3 + 2]);
           if (isWall)
@@ -198,7 +200,7 @@ export default class PointHelper extends BaseHelper {
 
           if (el.parent.parent.id === layer.id) position.sub(layerPosition);
 
-          el.parent.position.copy(position);
+          el.position.copy(position);
         }
       }
     });

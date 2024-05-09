@@ -81,6 +81,7 @@ export default class RepeatWallProxy extends WallProxy {
     if (this.wall) {
       this.speed = data.speed;
       this.glow = data.glow;
+      this.direction = direction;
       // this.faceColor = data.faceColor;
       // this.faceOpacity = data.faceOpacity;
       // this.faceRepeat = data.faceRepeat;
