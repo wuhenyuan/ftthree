@@ -14,6 +14,7 @@ export default class LightIconProxy extends BaseProxy {
     this._followCamera = null;
     this._sizeAttenuation = null;
     this._center = null;
+    this.lightType = params.lightType;
   }
 
   shouldDeserialize() {
