@@ -1,4 +1,4 @@
-import { SpotLightHelper, Vector3 } from 'three';
+import { SpotLightHelper } from 'three';
 import { MathTool } from '../../utils';
 import LightProxy from './LightProxy';
 
@@ -14,10 +14,10 @@ export default class SpotLightProxy extends LightProxy {
     if (value) {
       if (!this.helper) {
         this.helper = new SpotLightHelper(this.node);
-        this.node.add(this.helper);
+        this.objects.lightLayer.add(this.helper);
       }
     } else {
-      this.node.remove(this.helper);
+      this.objects.lightLayer.remove(this.helper);
       this.helper = null;
     }
     this._isHelper = value;
@@ -35,10 +35,18 @@ export default class SpotLightProxy extends LightProxy {
     return this._helper;
   }
 
+  updateHelper() {
+    if (this.helper) {
+      if (this.node.target) this.node.target.updateMatrixWorld(true);
+      this.helper.update();
+    }
+  }
+
   set position(value) {
     if (this.node) {
       this.node.position.set(...value);
-      if(this.helper)this.helper.update();
+      this.node.updateMatrixWorld(true);
+      this.updateHelper();
     }
   }
 
@@ -51,7 +59,10 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   set target(value) {
-    if (Array.isArray(value)) this.node.target.position.set(...value);
+    if (Array.isArray(value)) {
+      this.node.target.position.set(...value);
+      this.node.updateMatrixWorld(true);
+    }
   }
 
   set castShadow(value) {

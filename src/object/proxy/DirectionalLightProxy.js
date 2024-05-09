@@ -13,14 +13,17 @@ export default class DirectionalLightProxy extends LightProxy {
     if (value) {
       if (!this.helper) {
         this.helper = new DirectionalLightHelper(this.node, 5);
-        this.node.add(this.helper);
+        // this.node.add(this.helper);
+        this.objects.lightLayer.add(this.helper);
       }
     } else {
-      this.node.remove(this.helper);
+      this.objects.lightLayer.remove(this.helper);
       this.helper = null;
     }
     this._isHelper = value;
   }
+
+  
 
   get isHelper() {
     return this._isHelper;

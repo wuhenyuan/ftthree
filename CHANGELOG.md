@@ -1,4 +1,4 @@
-## 0.1.1 (2024-05-08)
+## 0.1.1 (2024-05-09)
 
 
 ### ✨ Features | 新功能
@@ -259,6 +259,7 @@
 * **components:** 修复围墙翻转bug ([3d73024](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d73024))
 * **components:** 修复boxhelper移除的时候updatepostion的问题 ([60de989](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/60de989))
 * **components:** 修复effect composer enable是否开启重复添加effect的bug ([c17d993](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c17d993))
+* **components:** 修复helper位置变更问题 ([1204089](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1204089))
 * **components:** 修复lut ([dbeff77](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dbeff77))
 * **components:** 修复resize的问题 ([16df6ca](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/16df6ca))
 * **components:** 修复resize的问题 ([bac0a47](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bac0a47))
@@ -272,6 +273,7 @@
 * **components:** 修改background ([e77b0b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e77b0b4))
 * **components:** 修正box类 ([24e30c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/24e30c2))
 * **components:** 优化泛光 ([7ffd045](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ffd045))
+* **components:** 指针悬停事件，射线检测物体加入iconLayer ([d8dcc3f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d8dcc3f))
 * **components:** 组节点 ([97b32ac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/97b32ac))
 * **components:** app总体结构框架拟定 ([9bc4d15](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bc4d15))
 * **components:** fbxloader新增dds以及tga支持 ([ada69e6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ada69e6))
@@ -321,6 +323,7 @@
 * **components:** 1、修复动画配置不生效问题 ([08b1824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08b1824))
 * **components:** 1.修改BI初始化模型的路径加载属性 ([6674346](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6674346))
 * **components:** 背景类新增对hdr类型的支持 ([03b0779](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/03b0779))
+* **components:** 补充3dTiles对外app接口描述 ([9bf477d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bf477d))
 * **components:** 补充材质动画参数 ([ed5b254](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed5b254))
 * **components:** 补充代理必要信息 ([9c00342](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c00342))
 * **components:** 补充代理的移动、旋转、缩放动画功能 ([fd55ca7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fd55ca7))
@@ -507,6 +510,7 @@
 * **components:** 移除注释代码 ([8963878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8963878))
 * **components:** 移除组员的死循环修复 ([3c61107](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c61107))
 * **components:** 优化材质透明设置、泛光设置 ([189ceed](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/189ceed))
+* **components:** 优化成组原点计算 ([03d259f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/03d259f))
 * **components:** 优化反序列化子节点 ([e4b9a0b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e4b9a0b))
 * **components:** 优化泛光抖动问题和背景贴图色彩空间问题 ([2262139](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2262139))
 * **components:** 优化辅助工具 ([81267cd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/81267cd))

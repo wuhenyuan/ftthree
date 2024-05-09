@@ -29,9 +29,9 @@ export default class HemisphereLightProxy extends LightProxy {
   set isHelper(value) {
     if (value) {
       this.helper = new HemisphereLightHelper(this.node, 5);
-      this.node.add(this.helper);
+      this.objects.lightLayer.add(this.helper);
     } else {
-      this.node.remove(this.helper);
+      this.objects.lightLayer.remove(this.helper);
     }
     this._isHelper = value;
   }
@@ -50,6 +50,7 @@ export default class HemisphereLightProxy extends LightProxy {
   get position() {
     return this.node.position;
   }
+
 
 
   set castShadow(value) {

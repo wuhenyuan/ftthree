@@ -37,6 +37,89 @@ index 6a6e12a..817cac1 100644
  			customDefines,
  
  			parameters.useFog && parameters.fog ? '#define USE_FOG' : '',
+diff --git a/node_modules/three/src/helpers/SpotLightHelper.js b/node_modules/three/src/helpers/SpotLightHelper.js
+index da9431c..e224d45 100644
+--- a/node_modules/three/src/helpers/SpotLightHelper.js
++++ b/node_modules/three/src/helpers/SpotLightHelper.js
+@@ -48,8 +48,13 @@ class SpotLightHelper extends Object3D {
+ 
+ 		const material = new LineBasicMaterial( { fog: false, toneMapped: false } );
+ 
+-		this.cone = new LineSegments( geometry, material );
+-		this.add( this.cone );
++		this.outerCone = new LineSegments(geometry, material);
++		this.outerCone.layers.set(1);
++		this.add(this.outerCone);
++
++		this.innerCone = new LineSegments(geometry, material);
++		this.innerCone.layers.set(1);
++		this.add(this.innerCone);
+ 
+ 		this.update();
+ 
+@@ -57,8 +62,8 @@ class SpotLightHelper extends Object3D {
+ 
+ 	dispose() {
+ 
+-		this.cone.geometry.dispose();
+-		this.cone.material.dispose();
++		this.outerCone.geometry.dispose();
++		this.outerCone.material.dispose();
+ 
+ 	}
+ 
+@@ -67,24 +72,43 @@ class SpotLightHelper extends Object3D {
+ 		this.light.updateWorldMatrix( true, false );
+ 		this.light.target.updateWorldMatrix( true, false );
+ 
++		// const coneLength = this.light.distance ? this.light.distance : 1000;
++		// const coneWidth = coneLength * Math.tan( this.light.angle );
++
+ 		const coneLength = this.light.distance ? this.light.distance : 1000;
+-		const coneWidth = coneLength * Math.tan( this.light.angle );
++		const outerConeWidth = coneLength * Math.tan(this.light.angle);
++		const innerConeAngle = (1 - this.light.penumbra) * this.light.angle;
++		const innerConeWidth = coneLength * Math.tan(innerConeAngle);
++
++		
++		this.outerCone.scale.set(outerConeWidth, outerConeWidth, coneLength);
++		this.innerCone.scale.set(innerConeWidth, innerConeWidth, coneLength);
+ 	
+-		this.cone.scale.set( coneWidth, coneWidth, coneLength );
++
++		// this.cone.scale.set( coneWidth, coneWidth, coneLength );
+ 
+ 		_vector.setFromMatrixPosition( this.light.target.matrixWorld );
+ 
+-		this.cone.lookAt( _vector );
++		// this.cone.lookAt( _vector );
+ 
+-		if ( this.color !== undefined ) {
++		// if ( this.color !== undefined ) {
+ 
+-			this.cone.material.color.set( this.color );
++		// 	this.cone.material.color.set( this.color );
+ 
+-		} else {
++		// } else {
+ 
+-			this.cone.material.color.copy( this.light.color );
++		// 	this.cone.material.color.copy( this.light.color );
+ 
+-		}
++		// }
++
++		if (this.color !== undefined) {
++			this.outerCone.material.color.set(this.color);
++			this.innerCone.material.color.set(this.color);
++		  } else {
++			this.outerCone.material.color.copy(this.light.color);
++			this.innerCone.material.color.copy(this.light.color);
++		  }
++		};
+ 
+ 	}
+ 
 diff --git a/node_modules/three/src/materials/MeshStandardMaterial.js b/node_modules/three/src/materials/MeshStandardMaterial.js
 index 1821cf2..3175aaf 100644
 --- a/node_modules/three/src/materials/MeshStandardMaterial.js
@@ -89,7 +172,7 @@ index 2b4f282..1b40ac8 100644
 +   #endif
 +   `;
 diff --git a/node_modules/three/src/renderers/shaders/ShaderChunk/fog_pars_fragment.glsl.js b/node_modules/three/src/renderers/shaders/ShaderChunk/fog_pars_fragment.glsl.js
-index faade1f..e92137e 100644
+index faade1f..b701edc 100644
 --- a/node_modules/three/src/renderers/shaders/ShaderChunk/fog_pars_fragment.glsl.js
 +++ b/node_modules/three/src/renderers/shaders/ShaderChunk/fog_pars_fragment.glsl.js
 @@ -1,19 +1,27 @@
@@ -99,14 +182,14 @@ index faade1f..e92137e 100644
 -	uniform vec3 fogColor;
 +    uniform vec3 fogColor;
  	varying float vFogDepth;
- 	
+ 
  	#ifdef FOG_EXP2
- 	
+ 
 -		uniform float fogDensity;
 +	uniform float fogDensity;
- 	
+ 
  	#else
- 	
+ 
 -		uniform float fogNear;
 -		uniform float fogFar;
 +	uniform float fogNear;
@@ -120,9 +203,9 @@ index faade1f..e92137e 100644
 +	uniform bool disabledHeight;
 +	uniform float fogTop;
 +	uniform float fogBottom;
- 	
+ 
  	#endif
- 	
+ 
 -#endif
 -`;
 +	#endif
@@ -144,7 +227,7 @@ index 3a7a192..05fd4db 100644
  #endif
  `;
 diff --git a/node_modules/three/src/renderers/shaders/ShaderChunk/fog_vertex.glsl.js b/node_modules/three/src/renderers/shaders/ShaderChunk/fog_vertex.glsl.js
-index a329811..99366ca 100644
+index a329811..b8a2446 100644
 --- a/node_modules/three/src/renderers/shaders/ShaderChunk/fog_vertex.glsl.js
 +++ b/node_modules/three/src/renderers/shaders/ShaderChunk/fog_vertex.glsl.js
 @@ -3,5 +3,10 @@ export default /* glsl */`
@@ -156,7 +239,7 @@ index a329811..99366ca 100644
 +	vFogWorldPosition = vec3(modelMatrix * vec4(position.xyz, 1.0));
 +
 +    #endif
- #endif  
+ #endif
  `;
 diff --git a/node_modules/three/src/renderers/webgl/WebGLProgram.js b/node_modules/three/src/renderers/webgl/WebGLProgram.js
 index 4200354..6d758ff 100644

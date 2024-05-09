@@ -13,10 +13,10 @@ export default class PointLightProxy extends LightProxy {
     if (value) {
       if (!this.helper) {
         this.helper = new PointLightHelper(this.node, 5);
-        this.node.add(this.helper);
+        this.objects.lightLayer.add(this.helper);
       }
     } else {
-      this.node.remove(this.helper);
+      this.objects.lightLayer.remove(this.helper);
       this.helper = null;
     }
     this._isHelper = value;

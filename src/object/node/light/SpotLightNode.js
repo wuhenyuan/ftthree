@@ -28,7 +28,7 @@ class SpotLightNode extends NodeMixin(SpotLight) {
   }
   
   get position() {
-    return this.position;
+    return this._position;
   }
 
   set rotation(value) {
