@@ -29,6 +29,7 @@
 * **components): feat(components:** 新增天空盒类案例 ([adb9dc8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/adb9dc8))
 * **components): feat(components:** 新增贴图天空盒案例 ([41a34e9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/41a34e9))
 * **components): feat(components:** 新增纹理飞线 ([06830e3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/06830e3))
+* **components): feat(components:** 修复helper位置变更问题 ([9b94c6a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9b94c6a))
 * **components): feat(components:** 修复resize的问题 ([321d919](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/321d919))
 * **components): feat(components:** hdr类以及背景类调整 ([4fd4e73](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4fd4e73))
 * **components): fix(components:** 修复相机旋转不正常 ([fe016a7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fe016a7))

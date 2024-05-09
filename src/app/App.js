@@ -392,6 +392,8 @@ class App {
     return this.raycasterManager;
   }
 
+
+
   initObject(params) {
     const { models = [], icons = [], layers = [], effects = [], group = [] } = params;
     const loading = res => {

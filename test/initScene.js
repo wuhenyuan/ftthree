@@ -71,7 +71,7 @@ const config = {
           threshold: 0.3
         }, // Configuration about screen space ambient occulusion
         globalBloom: {
-          enable: false,
+          enable: true,
           strength: 0.332,
           radius: 0.3,
           threshold: 0.2
@@ -117,7 +117,7 @@ const config = {
           hue: 0
         },
         smaa: {
-          enable: false
+          enable:true
         },
         fxaa: {
           enable: false,

@@ -19,8 +19,10 @@ import {
   DepthOfFieldEffect,
   DepthPass,
   // Resolution,
-  DepthEffect
-  // VignetteEffect
+  DepthEffect,
+  // VignetteEffect，
+  ToneMappingMode,
+  ToneMappingEffect
 } from 'postprocessing';
 import { Mesh, Object3D } from 'three';
 import postprocessingParams from '../config';
@@ -37,12 +39,12 @@ class EffectManager {
     this._config = BaseUtils.merge({}, postprocessingParams);
     this.domElement = sceneObj.domElement;
     this._effectList = []; // effect数组
+    const { scene, renderer, camera, objectManager } = sceneObj;
     this._passes = {};
-    this._scene = sceneObj.scene;
-    this._renderer = sceneObj.renderer;
-    this._camera = sceneObj.camera;
-    this._objectManager = sceneObj.objectManager;
-    this.enable = sceneObj.enable;
+    this._scene = scene;
+    this._renderer = renderer;
+    this._camera = camera;
+    this._objectManager = objectManager;
   }
 
   setConfig(value) {
@@ -57,6 +59,7 @@ class EffectManager {
   _syncConfig() {
     const { _config } = this;
     this.addPostEffect(_config.postEffect.enable);
+    this.addToneEffect();
     this.addSmaaEffect(_config.postEffect.smaa);
     this.addMsaaEffect(_config.postEffect.msaa);
     this.addFxaaEffect(_config.postEffect.fxaa);
@@ -223,6 +226,30 @@ class EffectManager {
         ? (this.cachedPasses = this.findActivePassPosition('CacheBufferPass'))
         : (this.cachedPasses = -1);
     }
+  }
+
+  // 兼容tonemapping
+  addToneEffect() {
+    let toneType = null;
+    if(this._renderer.toneMapping===1)  {
+      toneType = ToneMappingMode.LINEAR;
+    } else if(this._renderer.toneMapping===4) {
+      toneType =ToneMappingMode.ACES_FILMIC; 
+    }
+    console.log(toneType);
+    const effect = new ToneMappingEffect({
+      mode: toneType,
+      resolution: 256,
+      whitePoint: 16.0,
+      middleGrey: 1,
+      minLuminance: 0.01,
+      averageLuminance: 0.01,
+      adaptationRate: 1.0
+    });
+
+    this.toneMappingEffect = effect;
+    this.tonemappingPass = new EffectPass(this._camera, this.toneMappingEffect);
+    this._effectList.push(this.tonemappingPass);
   }
 
   /**
