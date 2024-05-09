@@ -48,14 +48,15 @@ const config = {
         visible: true
       },
       {
-        type: 'directionalLight',
+        type: 'spotLight',
         name: '灯光1',
         intensity: 5,
         visible: true,
         isHelper: true,
         id: 33333333,
         color: 'rgba(255,255,255,1)',
-        mapSize: [2048, 2048]
+        mapSize: [2048, 2048],
+        position:[0,10,0]
       }
     ],
     postprocessing: {

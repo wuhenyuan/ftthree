@@ -34,6 +34,18 @@ export default class PointLightProxy extends LightProxy {
     this._helper = value;
   }
 
+  set position(value) {
+    if (this.node) {
+      this.node.position.set(...value);
+      if(this.helper)this.helper.update();
+    }
+  }
+
+  get position() {
+    return this.node.position;
+  }
+
+
   set castShadow(value) {
     this.node.castShadow = value;
   }

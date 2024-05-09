@@ -2,6 +2,11 @@
 # yarn lockfile v1
 
 
+"3d-tiles-renderer@0.3.31":
+  version "0.3.31"
+  resolved "https://registry.npmmirror.com/3d-tiles-renderer/-/3d-tiles-renderer-0.3.31.tgz#ab1382b9aef467bbc9f1413b74994ed2697db2aa"
+  integrity sha512-RM8nn3EHQu6slhNjW380KflSeih0tAVN5zRpQVvGA9zhJ/7Kaavjcbp80rCHjwxNiTFRp6ThI2+zOvSzAFnRmA==
+
 "@babel/code-frame@7.12.11":
   version "7.12.11"
   resolved "http://10.0.3.242:4837/@babel%2fcode-frame/-/code-frame-7.12.11.tgz"

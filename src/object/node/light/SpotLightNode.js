@@ -13,14 +13,27 @@ class SpotLightNode extends NodeMixin(SpotLight) {
 
     this.type = 'SpotLight';
     this.position.copy(Object3D.DEFAULT_UP);
-    this.updateMatrix();
+    this.updateMatrixWorld();
     this.target = new Object3D();
     this.distance = distance;
     this.angle = angle;
     this.penumbra = penumbra;
     this.decay = decay; // for physically correct lights, should be 2.
-
     return this;
+  }
+
+  set position(value) {
+   this._position = value;
+   this.updateMatrixWorld();
+  }
+  
+  get position() {
+    return this.position;
+  }
+
+  set rotation(value) {
+    this._rotation = value;
+    this.updateMatrixWorld();
   }
 }
 

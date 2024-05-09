@@ -1,4 +1,4 @@
-import { SpotLightHelper } from 'three';
+import { SpotLightHelper, Vector3 } from 'three';
 import { MathTool } from '../../utils';
 import LightProxy from './LightProxy';
 
@@ -13,7 +13,7 @@ export default class SpotLightProxy extends LightProxy {
   set isHelper(value) {
     if (value) {
       if (!this.helper) {
-        this.helper = new SpotLightHelper(this.node, 5);
+        this.helper = new SpotLightHelper(this.node);
         this.node.add(this.helper);
       }
     } else {
@@ -27,12 +27,23 @@ export default class SpotLightProxy extends LightProxy {
     return this._isHelper;
   }
 
+  set helper(value) {
+    this._helper = value;
+  }
+
   get helper() {
     return this._helper;
   }
 
-  set helper(value) {
-    this._helper = value;
+  set position(value) {
+    if (this.node) {
+      this.node.position.set(...value);
+      if(this.helper)this.helper.update();
+    }
+  }
+
+  get position() {
+    return this.node.position;
   }
 
   get target() {
@@ -160,7 +171,7 @@ export default class SpotLightProxy extends LightProxy {
     // 以下是复原自身特有部分，如果是聚光灯 就类似angle属性的反序列化
     if (this.node) {
       this.node.target.name = 'SpotLightTarget';
-      const target = this.node.target;
+      const { target } = this.node;
       const params = {
         id: `lightTarget-${data.id}`,
         name: target.name,
@@ -169,7 +180,9 @@ export default class SpotLightProxy extends LightProxy {
       };
       const targetProxy = this.objects.createObjectFromNode(params, target);
 
-      this.app.objectManger.lightLayer.add(targetProxy.node);
+      // this.app.objectManger.lightLayer.add(targetProxy.node);
+      this.objects.lightLayer.add(targetProxy.node);
+      this.isHelper = data.isHelper;
       this.target = data.target;
       this.castShadow = data.isCastShadow;
       this.mapSize = data.mapSize;
@@ -183,7 +196,6 @@ export default class SpotLightProxy extends LightProxy {
       this.decay = data.decay || 1;
       this.penumbra = data.penumbra || 0.62;
       this.shadowDecay = data.shadowDecay || 1;
-      this.isHelper = data.isHelper;
     }
   }
 }
