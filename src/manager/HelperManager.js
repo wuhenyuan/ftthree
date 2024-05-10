@@ -82,7 +82,12 @@ export default class HelperManager {
   setupBoxHelpers(objects) {
     let curObj = objects;
     if (!Array.isArray(curObj)) curObj = [curObj];
-    if(objects.isGroupNode) curObj = objects.__children;
+    curObj = curObj
+      .map(item => {
+        if (item?.isGroupNode) return item.__children;
+        return item;
+      })
+      .flat();
     if (!curObj[0] && this.box) {
       this.removeMouseHelper(this.box);
       this.box.removeFromParent();
