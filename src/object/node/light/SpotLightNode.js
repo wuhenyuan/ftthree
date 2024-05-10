@@ -1,4 +1,4 @@
-import { SpotLight, Object3D } from 'three';
+import { SpotLight, Object3D, Color } from 'three';
 import NodeMixin from '../NodeMixin';
 
 class SpotLightNode extends NodeMixin(SpotLight) {
@@ -19,6 +19,9 @@ class SpotLightNode extends NodeMixin(SpotLight) {
     this.angle = angle;
     this.penumbra = penumbra;
     this.decay = decay; // for physically correct lights, should be 2.
+
+    this.specular = new Color(1, 1, 1);
+
     return this;
   }
 

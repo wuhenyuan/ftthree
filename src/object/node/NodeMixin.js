@@ -86,6 +86,7 @@ export default function NodeMixin(Object3DClass) {
     }
 
     removeFromParent() {
+      super.removeFromParent();
       this._listeners = {};
     }
 

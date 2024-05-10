@@ -42,14 +42,11 @@ export default class MirrorStyle extends MaterialStyle {
 
   enter() {
     if (this.entering) return;
-    this.objects.forEach(object => {
-      object.node.traverse(el => {
-        if (el.isMesh) {
-          this.materialConvert(el);
-        }
-      });
+    this.traverse(el => {
+      if (el.isMesh) {
+        this.materialConvert(el);
+      }
     });
-
     this.entering = true;
   }
 
@@ -75,7 +72,7 @@ export default class MirrorStyle extends MaterialStyle {
           maxDepthThreshold: 1.0, // 深度纹理插值的上边缘(默认= 0)
           depthScale: 1, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
           planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
-          bufferSamples: 0,
+          bufferSamples: 8,
           depthToBlurRatioBias: 0.25
         }
         // this.editor?.viewer?.composer?.bloomComposer
@@ -105,10 +102,8 @@ export default class MirrorStyle extends MaterialStyle {
 
   // 材质被切换后处理
   exit() {
-    this.objects.forEach(object => {
-      object.node.traverse(el => {
-        if (el._reflector) el._reflector.material.visible = false;
-      });
+    this.traverse(el => {
+      if (el._reflector) el._reflector.material.visible = false;
     });
 
     this.entering = false;
@@ -261,7 +256,11 @@ export default class MirrorStyle extends MaterialStyle {
       this.signRegistUpdate = true;
       this.object.app.animationManager.regist(this.animationKey, () => {
         this.content.forEach(el => {
-          if (!el.material.visible || ObjectUtils.utilsFindParent(el.material.parent.parent, o => o.visible === false)) return;
+          if (
+            !el.material.visible ||
+            ObjectUtils.utilsFindParent(el.material.parent.parent, o => o.visible === false)
+          )
+            return;
           const { matrixWorldAutoUpdate } = this.object.app.scene;
           this.object.app.scene.matrixWorldAutoUpdate = false;
           el.material.update();

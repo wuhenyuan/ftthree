@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..817cac1 100644
+index 6a6e12a..81908ad 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -13797,13 +13797,13 @@ var envmap_pars_vertex = "#ifdef USE_ENVMAP\n\t#if defined( USE_BUMPMAP ) || def
@@ -37,89 +37,74 @@ index 6a6e12a..817cac1 100644
  			customDefines,
  
  			parameters.useFog && parameters.fog ? '#define USE_FOG' : '',
-diff --git a/node_modules/three/src/helpers/SpotLightHelper.js b/node_modules/three/src/helpers/SpotLightHelper.js
-index da9431c..e224d45 100644
---- a/node_modules/three/src/helpers/SpotLightHelper.js
-+++ b/node_modules/three/src/helpers/SpotLightHelper.js
-@@ -48,8 +48,13 @@ class SpotLightHelper extends Object3D {
+@@ -19927,6 +19928,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+ 			'uniform mat4 viewMatrix;',
+ 			'uniform vec3 cameraPosition;',
+ 			'uniform bool isOrthographic;',
++			'uniform vec4 glossColor;',
  
- 		const material = new LineBasicMaterial( { fog: false, toneMapped: false } );
+ 			( parameters.toneMapping !== NoToneMapping ) ? '#define TONE_MAPPING' : '',
+ 			( parameters.toneMapping !== NoToneMapping ) ? ShaderChunk[ 'tonemapping_pars_fragment' ] : '', // this code is required here because it is used by the toneMapping() function defined below
+@@ -21247,7 +21249,8 @@ function UniformsCache() {
+ 				case 'DirectionalLight':
+ 					uniforms = {
+ 						direction: new Vector3(),
+-						color: new Color()
++						color: new Color(),
++						specular: new Color()
+ 					};
+ 					break;
  
--		this.cone = new LineSegments( geometry, material );
--		this.add( this.cone );
-+		this.outerCone = new LineSegments(geometry, material);
-+		this.outerCone.layers.set(1);
-+		this.add(this.outerCone);
+@@ -21256,6 +21259,7 @@ function UniformsCache() {
+ 						position: new Vector3(),
+ 						direction: new Vector3(),
+ 						color: new Color(),
++						specular: new Color(),
+ 						distance: 0,
+ 						coneCos: 0,
+ 						penumbraCos: 0,
+@@ -21267,6 +21271,7 @@ function UniformsCache() {
+ 					uniforms = {
+ 						position: new Vector3(),
+ 						color: new Color(),
++						specular: new Color(),
+ 						distance: 0,
+ 						decay: 0
+ 					};
+@@ -21504,6 +21509,10 @@ function WebGLLights( extensions, capabilities ) {
+ 
+ 				}
+ 
++				if (light.specular && uniforms.specular) {
++					uniforms.specular.copy( light.specular ).multiplyScalar( intensity * scaleFactor );
++				}
 +
-+		this.innerCone = new LineSegments(geometry, material);
-+		this.innerCone.layers.set(1);
-+		this.add(this.innerCone);
+ 				state.directional[ directionalLength ] = uniforms;
  
- 		this.update();
+ 				directionalLength ++;
+@@ -21556,6 +21565,11 @@ function WebGLLights( extensions, capabilities ) {
  
-@@ -57,8 +62,8 @@ class SpotLightHelper extends Object3D {
+ 				}
  
- 	dispose() {
- 
--		this.cone.geometry.dispose();
--		this.cone.material.dispose();
-+		this.outerCone.geometry.dispose();
-+		this.outerCone.material.dispose();
- 
- 	}
- 
-@@ -67,24 +72,43 @@ class SpotLightHelper extends Object3D {
- 		this.light.updateWorldMatrix( true, false );
- 		this.light.target.updateWorldMatrix( true, false );
- 
-+		// const coneLength = this.light.distance ? this.light.distance : 1000;
-+		// const coneWidth = coneLength * Math.tan( this.light.angle );
++				if (light.specular && uniforms.specular) {
++					uniforms.specular.copy( light.specular ).multiplyScalar( intensity * scaleFactor );
++				}
 +
- 		const coneLength = this.light.distance ? this.light.distance : 1000;
--		const coneWidth = coneLength * Math.tan( this.light.angle );
-+		const outerConeWidth = coneLength * Math.tan(this.light.angle);
-+		const innerConeAngle = (1 - this.light.penumbra) * this.light.angle;
-+		const innerConeWidth = coneLength * Math.tan(innerConeAngle);
 +
-+		
-+		this.outerCone.scale.set(outerConeWidth, outerConeWidth, coneLength);
-+		this.innerCone.scale.set(innerConeWidth, innerConeWidth, coneLength);
- 	
--		this.cone.scale.set( coneWidth, coneWidth, coneLength );
+ 				spotLength ++;
+ 
+ 			} else if ( light.isRectAreaLight ) {
+@@ -21600,6 +21614,10 @@ function WebGLLights( extensions, capabilities ) {
+ 
+ 				}
+ 
++				if (light.specular && uniforms.specular) {
++					uniforms.specular.copy( light.specular ).multiplyScalar( intensity * scaleFactor );
++				}
 +
-+		// this.cone.scale.set( coneWidth, coneWidth, coneLength );
+ 				state.point[ pointLength ] = uniforms;
  
- 		_vector.setFromMatrixPosition( this.light.target.matrixWorld );
- 
--		this.cone.lookAt( _vector );
-+		// this.cone.lookAt( _vector );
- 
--		if ( this.color !== undefined ) {
-+		// if ( this.color !== undefined ) {
- 
--			this.cone.material.color.set( this.color );
-+		// 	this.cone.material.color.set( this.color );
- 
--		} else {
-+		// } else {
- 
--			this.cone.material.color.copy( this.light.color );
-+		// 	this.cone.material.color.copy( this.light.color );
- 
--		}
-+		// }
-+
-+		if (this.color !== undefined) {
-+			this.outerCone.material.color.set(this.color);
-+			this.innerCone.material.color.set(this.color);
-+		  } else {
-+			this.outerCone.material.color.copy(this.light.color);
-+			this.innerCone.material.color.copy(this.light.color);
-+		  }
-+		};
- 
- 	}
- 
+ 				pointLength ++;
 diff --git a/node_modules/three/src/materials/MeshStandardMaterial.js b/node_modules/three/src/materials/MeshStandardMaterial.js
 index 1821cf2..3175aaf 100644
 --- a/node_modules/three/src/materials/MeshStandardMaterial.js

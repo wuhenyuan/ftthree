@@ -2,7 +2,6 @@ import MultiAlphaChannelMaterial from '../../materials/MultiAlphaChannelMaterial
 import MaterialStyle from './MaterialStyle';
 import { BaseUtils } from '../../utils';
 
-
 export default class MultiAlphaChannelStyle extends MaterialStyle {
   static type = 'MultiAlphaChannel'; // 样式类型
 
@@ -23,7 +22,7 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
     // this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
 
     // this.applyUpate();
-    this.entering = false; 
+    this.entering = false;
   }
 
   reset(data) {
@@ -36,15 +35,13 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
 
   enter() {
     if (this.entering) return;
-    this.objects.forEach(object => {
-      object.node.traverse(el => {
-        if (el.isMesh) {
-          this.materialConvert(el);
-        }
-      });
+    this.traverse(el => {
+      if (el.isMesh) {
+        this.materialConvert(el);
+      }
     });
 
-    this.entering = true; 
+    this.entering = true;
   }
 
   // 材质转换
@@ -60,10 +57,8 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
 
   // 材质被切换后处理
   exit() {
-    this.objects.forEach(object => {
-      object.node.traverse(el => {
-        if (el._multiAlpha) el._multiAlpha.material.visible = false;
-      });
+    this.traverse(el => {
+      if (el._multiAlpha) el._multiAlpha.material.visible = false;
     });
 
     this.entering = false;
@@ -74,7 +69,7 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
    * @param {string|null} value - url
    */
   set alphaMap(value) {
-    if (value === this._alphaMap && value !== null || value === 'default') return;
+    if ((value === this._alphaMap && value !== null) || value === 'default') return;
     this._alphaMap = value;
     super.handleMapProperty('alphaMap', value);
   }
@@ -88,7 +83,7 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
    * @param {string|null} value - url
    */
   set alphaMap1(value) {
-    if (value === this._alphaMap1 && value !== null || value === 'default') return;
+    if ((value === this._alphaMap1 && value !== null) || value === 'default') return;
     this._alphaMap1 = value;
     super.handleMapProperty('alphaMap1', value);
   }
@@ -166,5 +161,4 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   }
 
   applyUpate() {}
-  
 }

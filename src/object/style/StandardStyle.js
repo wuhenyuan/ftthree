@@ -1,6 +1,7 @@
 import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 import { SideMapping, WrapMapping } from '../../enum';
 import MaterialStyle from './MaterialStyle';
+import EdgesWireframe from '../../utils/EdgesWireframe';
 
 const maps = [
   'map',
@@ -56,6 +57,10 @@ export default class StandardStyle extends MaterialStyle {
     this._yMapAnimationFactor = null;
     this._alphaTest = null;
 
+    this._wireframe = null; // 是否启用线框
+    this._wireframeColor = null; // 线框颜色，需线框处于启用状态
+    this._wireframeOpacity = null; // 线框透明度，需线框处于启用状态
+
     this.animationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
     this.signRegistMapAnimation = false;
 
@@ -84,13 +89,17 @@ export default class StandardStyle extends MaterialStyle {
     super.reset(data);
     this.resetProperties(
       [
+        'roughness',
+        'metalness',
         'metalnessMap',
         'roughnessMap',
         'envMap',
         'bumpMap',
+        'bumpScale',
         'normalMap',
         'emissiveMap',
         'aoMap',
+        'aoMapIntensity',
         'alphaMap',
         'envMapIntensity',
         'bumpScale',
@@ -114,7 +123,10 @@ export default class StandardStyle extends MaterialStyle {
         'mapFlipY',
         'xMapAnimationFactor',
         'yMapAnimationFactor',
-        'alphaTest'
+        'alphaTest',
+        'wireframe',
+        'wireframeColor',
+        'wireframeOpacity'
       ],
       data
     );
@@ -122,31 +134,28 @@ export default class StandardStyle extends MaterialStyle {
 
   enter() {
     if (this.entering) return;
+
     this.objects.forEach(object => {
       ObjectUtils.utilsTraverseData(object, el => {
-        if (el._styleType === this.constructor.type && el.node && el.node.isMesh && el.node._default) {
+        if (
+          el._styleType === this.constructor.type &&
+          el.node &&
+          el.node.isMesh &&
+          el.node._default &&
+          !el.node.ignoreTraverse
+        ) {
           el.node.material = el.node._default;
           el.node.material.visible = true;
         }
       });
-      // object.node.traverse(el => {
-      //   if (el.isMesh) {
-      //     if (el._default) {
-      //       el.material = el._default;
-      //       el.material.visible = true;
-      //     }
-      //   }
-      // });
     });
     this.entering = true;
   }
 
   // 材质被切换后处理
   exit() {
-    this.objects.forEach(object => {
-      object.node.traverse(el => {
-        if (el._default) el._default.visible = false;
-      });
+    this.traverse(el => {
+      if (el._default) el._default.visible = false;
     });
     this.entering = false;
   }
@@ -347,7 +356,7 @@ export default class StandardStyle extends MaterialStyle {
    */
   set emissive(value) {
     if (value === this._emissive) return;
-    const c = BaseUtils.parseColor(value);
+    const c = BaseUtils.parseColor(value, this.object.app.renderer.outputColorSpace);
     this._emissive = value;
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
@@ -891,5 +900,72 @@ export default class StandardStyle extends MaterialStyle {
         }
       });
     }
+  }
+
+  /**
+   * @description 设置/获取物体开启/关闭线框模式
+   * @param {boolean|number} value - true开启/false关闭、0关闭/1开启
+   */
+  set wireframe(value) {
+    // if (!BaseUtils.isBoolean(value)) return;
+    if (value === this._wireframe) return;
+    this._wireframe = value;
+    // if (value) {
+    this.traverse(el => {
+      EdgesWireframe.create(el, {
+        visible: !!value,
+        color: this.wireframeColor,
+        opacity: this.wireframeOpacity
+      });
+    });
+    // }
+  }
+
+  get wireframe() {
+    return this._wireframe;
+  }
+
+  /**
+   * @description 设置/获取物体线框颜色
+   * @param {string|number|Color} value - 线框颜色
+   */
+  set wireframeColor(value) {
+    if (value === this._wireframeColor) return;
+    const c = BaseUtils.parseColor(value, this.object.app.renderer.outputColorSpace);
+    this._wireframeColor = value;
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        EdgesWireframe.update(el, {
+          color: c,
+          visible: !!this.wireframe
+        });
+      }
+    });
+  }
+
+  get wireframeColor() {
+    return this._wireframeColor;
+  }
+
+  /**
+   * @description 设置/获取物体线框不透明度，0 为全透明，1为不透明
+   * @param {number} value- - 线框不透明度
+   */
+  set wireframeOpacity(value) {
+    if (this._wireframeOpacity === value) return;
+    const _value = BaseUtils.parseFloat(value);
+    this._wireframeOpacity = value;
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        EdgesWireframe.update(el, {
+          opacity: _value,
+          visible: !!this.wireframe
+        });
+      }
+    });
+  }
+
+  get wireframeOpacity() {
+    return this._wireframeOpacity;
   }
 }

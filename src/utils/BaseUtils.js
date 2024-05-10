@@ -1,4 +1,4 @@
-import { Color } from 'three';
+import { Color, ColorManagement, SRGBColorSpace, LinearSRGBColorSpace } from 'three';
 import ObjectUtils from './ObjectUtils';
 /**
  * @description base useful function
@@ -82,8 +82,8 @@ class BaseUtils {
    *
    * @param {string} value - The string to check.
    * @returns {boolean}
-   */ 
-   static isNumberString(value) {
+   */
+  static isNumberString(value) {
     const reg = /^(\+|-)?\d+($|\.\d+$)/;
     if (reg.test(value)) {
       return true;
@@ -146,12 +146,16 @@ class BaseUtils {
     return defaultValue;
   }
 
-  static parseColor(value) {
+  static parseColor(value, colorSpace = SRGBColorSpace) {
     if (!this.isValid(value)) return null;
+    if (colorSpace === LinearSRGBColorSpace) ColorManagement.enabled = false;
+    const c = new Color();
     if (Array.isArray(value)) {
-      return new Color().set(...value);
+      c.set(...value);
     }
-    return new Color().set(value);
+    c.set(value);
+    if (colorSpace === LinearSRGBColorSpace) ColorManagement.enabled = true;
+    return c;
   }
 
   static getAttribute(object, key, separator) {

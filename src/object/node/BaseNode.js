@@ -88,8 +88,8 @@ Object3D.prototype._intersectObject = function (obj) {
  * @param target
  */
 Material.prototype._getOriginal = function (target) {
-  if (!this._original && !this.isMeshReflectorMaterial && !this.isMeshGlossMaterial) this._original = this.clone();
-  if (target && (this.isMeshReflectorMaterial || this.isMeshGlossMaterial)) return target._default._getOriginal();  // 默认材质为standrd
+  if (!this._original && !this.isMeshReflectorMaterial) this._original = this.clone();
+  if (target && (this.isMeshReflectorMaterial)) return target._default._getOriginal();  // 默认材质为standrd
   return this._original;
 };
 

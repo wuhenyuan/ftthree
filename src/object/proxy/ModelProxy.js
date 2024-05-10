@@ -29,7 +29,7 @@ export default class ModelProxy extends EffectProxy {
     this.hoverShow = params.hoverShow || false;
     this.outlineShow = params.hoverMode?.outlineShow || false;
     this.outlineIntensity = params.hoverMode?.outlineIntensity || 1;
-    this.outlineColor = params.hoverMode?.outlineColor || "rgba(255, 255, 255, 1)";
+    this.outlineColor = params.hoverMode?.outlineColor || 'rgba(255, 255, 255, 1)';
     this.applyUpate();
   }
 
@@ -72,8 +72,6 @@ export default class ModelProxy extends EffectProxy {
   get renderer() {
     return this.node.renderer;
   }
- 
-  
 
   /**
    * 设置动画
@@ -148,7 +146,7 @@ export default class ModelProxy extends EffectProxy {
       this.createNode(data);
 
       if (data.useStyle !== undefined) this.useStyle = data.useStyle; // 对象是否允许修改材质样式
-      if(data.parent) this.parent = data.parent;
+      if (data.parent) this.parent = data.parent;
       if (this.node) {
         await this.load(data.url);
 
@@ -157,17 +155,6 @@ export default class ModelProxy extends EffectProxy {
         }
       }
     }
-  }
-
-  /**
-   * 创建node
-   *
-   * @param data
-   * @param {string} data.type - node类型
-   */
-  createNode(data) {
-    const node = this.objects.createNode(data.type);
-    this.node = node;
   }
 
   /**
@@ -212,6 +199,7 @@ export default class ModelProxy extends EffectProxy {
     if (!children || !children.length) {
       // 根据node的层级关系创建数据
       ObjectUtils.utilsTraverseData(node.model.children, el => {
+        if (el.ignoreTraverse) return;
         target = el;
         if (!target._hasProxy() || force) {
           const params = {
@@ -225,6 +213,7 @@ export default class ModelProxy extends EffectProxy {
     } else {
       ObjectUtils.utilsTraverseData(children, el => {
         target = this.objects.getObject3dByName(el.name, node); // 子节点初始化时通过名称查询
+        if (!target) return;
         if (!target._hasProxy() || force) {
           let params;
           if (!el.type || !ProxyMappingType[el.type]) {
@@ -346,10 +335,10 @@ export default class ModelProxy extends EffectProxy {
    * @param {HTMLElement} data.element - 弹窗内容
    */
   setDomState(data) {
-    if(!this.renderer) {
+    if (!this.renderer) {
       this.renderer = this.app.renderer;
     }
-    if(!data.visible) {
+    if (!data.visible) {
       this.node.unMountDom();
     } else {
       this.node.mountDom(data);

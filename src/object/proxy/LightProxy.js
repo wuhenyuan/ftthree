@@ -1,3 +1,4 @@
+import { BaseUtils } from '../../utils';
 import BaseProxy from './BaseProxy';
 
 export default class LightProxy extends BaseProxy {
@@ -7,6 +8,7 @@ export default class LightProxy extends BaseProxy {
     super(app, params);
     this.isLight = true; // 标识
     this._intensity = 1.0;
+    this._specular = null; // 高光顔色
   }
 
   /**
@@ -37,7 +39,20 @@ export default class LightProxy extends BaseProxy {
     return this._intensity;
   }
 
- 
+  /**
+   * 设置/获取灯光高光顔色
+   *
+   *  @param {number|string|Color3} value - 颜色字段
+   */
+  set specular(value) {
+    if (value === this._specular || !this.node.specular || !BaseUtils.isColorString(value)) return;
+    this._specular = value;
+    this.node.specular.set(value);
+  }
+
+  get specular() {
+    return this._specular;
+  }
 
   /**
    *  序列化方法
@@ -57,6 +72,7 @@ export default class LightProxy extends BaseProxy {
         super.deserialize(data);
         this.color = data.color || 0xffffff;
         this.intensity = data.intensity;
+        this.specular = data.specular;
       }
     }
   }

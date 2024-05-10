@@ -11,15 +11,12 @@ export default class MaterialStyle extends BaseStyle {
     this._color = null;
     this._mapIntensity = null;
     this._opacity = null;
-    this._wireframe = null;
     this._map = null;
   }
 
-
   reset(data) {
-    this.resetProperties(['map', 'color', 'mapIntensity', 'opacity', 'wireframe'], data);
+    this.resetProperties(['map', 'color', 'mapIntensity', 'opacity'], data);
   }
-
 
   /**
    * @description 设置/获取物体颜色
@@ -27,7 +24,7 @@ export default class MaterialStyle extends BaseStyle {
    */
   set color(value) {
     if (value === this._color) return;
-    const c = BaseUtils.parseColor(value);
+    const c = BaseUtils.parseColor(value, this.object.app.renderer.outputColorSpace);
     this._color = value;
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
@@ -84,7 +81,7 @@ export default class MaterialStyle extends BaseStyle {
     if (!material) return;
     const _mapIntensity = BaseUtils.isValid(mapIntensity) ? mapIntensity : 1.0;
     const _color =
-      BaseUtils.parseColor(this._color) ||
+      BaseUtils.parseColor(this._color, this.object.app.renderer.outputColorSpace) ||
       material._getOriginal()?.color ||
       material._getOriginal().uniforms?.color?.value;
     if (material.color && material.color.isColor) {
@@ -130,27 +127,6 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   /**
-   * @description 设置/获取物体开启/关闭线框模式
-   * @param {boolean|number} value - true开启/false关闭、0关闭/1开启
-   */
-  set wireframe(value) {
-    // if (!BaseUtils.isBoolean(value)) return;
-    if (value === this._wireframe) return;
-    this._wireframe = value;
-    this.traverse(el => {
-      if (!el.userData?.skipStyle) {
-        this.changeMaterial(el, material => {
-          material.wireframe = BaseUtils.parseBoolean(value);
-        });
-      }
-    });
-  }
-
-  get wireframe() {
-    return this._wireframe;
-  }
-
-  /**
    * @description 设置/获取贴图资源路径, 取消贴图设置null
    * @param {string|null} value - url
    */
@@ -173,7 +149,7 @@ export default class MaterialStyle extends BaseStyle {
       _value = '';
     }
 
-    let materialProperty;  // 避免修改材质目标错误
+    let materialProperty; // 避免修改材质目标错误
     if (this.isStandard) {
       materialProperty = '_default';
     }
@@ -183,20 +159,27 @@ export default class MaterialStyle extends BaseStyle {
       .then(texture => {
         this.traverse(el => {
           if (!el.userData?.skipStyle) {
-            this.changeMaterial(el, material => {
-              this.applyMaps(material, property, texture, el);
-            }, materialProperty);
+            this.changeMaterial(
+              el,
+              material => {
+                this.applyMaps(material, property, texture, el);
+              },
+              materialProperty
+            );
           }
         });
       })
-      .catch((res) => {
+      .catch(res => {
         console.warn(res);
         this.traverse(el => {
-          
           if (!el.userData?.skipStyle) {
-            this.changeMaterial(el, material => {
-              this.applyMaps(material, property);
-            }, materialProperty);
+            this.changeMaterial(
+              el,
+              material => {
+                this.applyMaps(material, property);
+              },
+              materialProperty
+            );
           }
         });
       });
@@ -217,7 +200,8 @@ export default class MaterialStyle extends BaseStyle {
 
       material[property] = _texture;
       // eslint-disable-next-line no-param-reassign
-      if (target && target._reflector && target._reflector.material !== material) target._reflector.material[property] = _texture; // 同步镜面材质
+      if (target && target._reflector && target._reflector.material !== material)
+        target._reflector.material[property] = _texture; // 同步镜面材质
 
       if (_texture) {
         if (original[property]) {
@@ -323,7 +307,9 @@ export default class MaterialStyle extends BaseStyle {
   traverse(apply) {
     this.objects.forEach(obj => {
       if (obj?.node) {
-        obj.node.traverse(apply);
+        obj.node.traverse(el => {
+          if (!el.ignoreTraverse) apply(el);
+        });
       }
     });
     // this.node.traverse(apply);
@@ -332,6 +318,4 @@ export default class MaterialStyle extends BaseStyle {
   changeMaterial(el, apply, materialProperty = 'material') {
     ObjectUtils.utilsTraverseMaterial(el[materialProperty], apply);
   }
-
-  
 }

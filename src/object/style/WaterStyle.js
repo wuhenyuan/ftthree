@@ -138,16 +138,12 @@ export default class WaterStyle extends MaterialStyle {
 
   enter() {
     if (this.entering) return;
-    this.objects.forEach(object => {
-      object.node.traverse(el => {
-        if (el.isMesh && !el.isWater) {
-          this.materialConvert(el);
-          // this.changeMaterial(el, material => {
-          //   material._getOriginal();
-          // });
-        }
-      });
+    this.traverse(el => {
+      if (el.isMesh && !el.isWater) {
+        this.materialConvert(el);
+      }
     });
+
     this.entering = true;
   }
 
@@ -204,7 +200,7 @@ export default class WaterStyle extends MaterialStyle {
    */
   set waterColor(value) {
     if (value === this._waterColor) return;
-    const c = BaseUtils.parseColor(value);
+    const c = BaseUtils.parseColor(value, this.object.app.renderer.outputColorSpace);
     this._waterColor = value;
 
     this.traverse(el => {
@@ -226,7 +222,7 @@ export default class WaterStyle extends MaterialStyle {
    */
   set sunColor(value) {
     if (value === this._sunColor) return;
-    const c = BaseUtils.parseColor(value);
+    const c = BaseUtils.parseColor(value, this.object.app.renderer.outputColorSpace);
     this._sunColor = value;
 
     this.traverse(el => {

@@ -3,17 +3,19 @@ import { ContraryY } from '../../constants';
 import BaseProxy from './BaseProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
 
+
 /**
  * 样式类型集
  *
  * @enum {string}
  * @readonly
  */
-const StyleTypes = [
+export const StyleTypes = [
   'Standard', // 默认样式
   'Water', // 水样式
   'Mirror', // 镜面样式
-  'MultiAlphaChannel' // 多透明通道样式
+  'MultiAlphaChannel', // 多透明通道样式
+  'Gloss' // 光泽样式
 ];
 
 /**
@@ -162,7 +164,8 @@ export default class EffectProxy extends BaseProxy {
     // if (data.)
     super.deserialize(data);
     if (this.node) {
-      this.glow = data.glow;
+      this.resetProperty('glow', data);
+      // this.glow = data.glow;
       // this.clippingModel = data.displayMode;
     }
   }

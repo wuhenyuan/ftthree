@@ -1,4 +1,4 @@
-import { DirectionalLight } from 'three';
+import { DirectionalLight, Color } from 'three';
 import NodeMixin from '../NodeMixin';
 
 class DirectionalLightNode extends NodeMixin(DirectionalLight) {
@@ -16,12 +16,9 @@ class DirectionalLightNode extends NodeMixin(DirectionalLight) {
     super(color, intensity);
     this.isLightNode = true; // 灯标识
     this.isDirectionalLightNode = true; // 环境光标识
+    this.specular = new Color(1, 1, 1);
     return this;
   }
-
- 
-
-
 }
 
 export default DirectionalLightNode;

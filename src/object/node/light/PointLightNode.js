@@ -1,4 +1,4 @@
-import { PointLight } from 'three';
+import { PointLight, Color } from 'three';
 import NodeMixin from '../NodeMixin';
 
 class PointLightNode extends NodeMixin(PointLight) {
@@ -13,6 +13,8 @@ class PointLightNode extends NodeMixin(PointLight) {
 
     this.distance = distance;
     this.decay = decay; // for physically correct lights, should be 2.
+
+    this.specular = new Color(1, 1, 1);
 
     return this;
   }

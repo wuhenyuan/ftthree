@@ -100,12 +100,15 @@ class App {
      */
     this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
 
+    this.inputManager = new InputManager(this);
+
     this.initScene();
-    this.initController();
+    this.initController(params.environment.camera);
     this.initRenderer(environment.renderer);
     this.initCss3dRenderer();
     this.initVolumeLightRenderer();
 
+    this.raycasterManager = new RaycasterManager(this);
     this.objectManger = new ObjectManager(this);
 
     this.sceneObjs = {
@@ -123,8 +126,6 @@ class App {
     this.initLoader();
     this.initEvents();
     this.initObject(params);
-    this.inputManager = new InputManager(this);
-    this.raycasterManager = new RaycasterManager(this);
 
     this.helperManager = new HelperManager(this);
     this.skyManager = new SkyManager(this, params.environment.sky);
@@ -246,12 +247,18 @@ class App {
   /**
    * 初始化相机
    */
-  initController() {
+  initController(params = {}) {
     this.renderCamera = new Camera(45, this.size[0], this.size[1], 0.1, 10000);
     /**
      * @description 相机
      */
     this.camera = new CameraController(this);
+
+    if (params.far !== undefined) this.camera.far = params.far;
+    if (params.near !== undefined) this.camera.near = params.near;
+    this.camera.position = params.position;
+    this.camera.target = params.target;
+
     this.scene.add(this.activeCamera);
 
     /**
@@ -391,8 +398,6 @@ class App {
   get raycaster() {
     return this.raycasterManager;
   }
-
-
 
   initObject(params) {
     const { models = [], icons = [], layers = [], effects = [], group = [] } = params;
@@ -715,6 +720,15 @@ class App {
    */
   create(params) {
     return this.objectManger.create(params);
+  }
+
+   /**
+   * @description 对象删除入口
+   * @param  {object|string|number}params - 参数类型,支持ProxyObjecy和id来进行对象删除
+   * @returns {boolean}
+   */
+  remove(params) {
+    return this.objectManger.remove(params);
   }
 
   /**

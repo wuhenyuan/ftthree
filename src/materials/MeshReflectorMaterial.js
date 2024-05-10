@@ -97,6 +97,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     this.q = new Vector4();
     this.textureMatrix = new Matrix4();
     this.virtualCamera = new PerspectiveCamera();
+    this.virtualCamera.layers = this.camera.layers;
     this.reflectorOffset = reflectorOffset;
     this.planeNormal = planeNormal;
 
