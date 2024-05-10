@@ -65,7 +65,13 @@ export default class ModelProxy extends EffectProxy {
     return this._isLoop;
   }
 
+  set renderer(value) {
+    this.node.renderer = value;
+  }
 
+  get renderer() {
+    return this.node.renderer;
+  }
  
   
 
@@ -330,5 +336,23 @@ export default class ModelProxy extends EffectProxy {
     this.cameraController.controls.target.copy(data.center);
     this.cameraController.phiAngleLimitRange = [0, 90];
     this.cameraController.update(true);
+  }
+
+  /**
+   * @description 设置弹窗面板
+   * @param {boolean} data.visible - 弹窗显隐
+   * @param {number} data.boxOffsetX - 横向偏移
+   * @param {number} data.boxOffsetY - 纵向偏移
+   * @param {HTMLElement} data.element - 弹窗内容
+   */
+  setDomState(data) {
+    if(!this.renderer) {
+      this.renderer = this.app.renderer;
+    }
+    if(!data.visible) {
+      this.node.unMountDom();
+    } else {
+      this.node.mountDom(data);
+    }
   }
 }

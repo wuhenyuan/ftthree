@@ -12,6 +12,7 @@ import BaseNode from './BaseNode';
 import { AnimationType } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import { _transformEvent } from '../../events';
+import DomNode from "./dom/DomNode"; 
 
 export default class ModelNode extends BaseNode {
   static type = 'Model';
@@ -23,6 +24,20 @@ export default class ModelNode extends BaseNode {
     this.isModelNode = true;
     this._model = null;
     this.currentActions = [];
+    this.addEventListener('removed', () => {
+      if (this.domNode) {
+        // 移除css2d dom
+        this.remove(this.domNode);
+      }
+    });
+  }
+
+  set renderer(value) {
+    this._renderer = value;
+  }
+
+  get renderer() {
+    return this._renderer;
   }
 
   /**
@@ -295,5 +310,64 @@ export default class ModelNode extends BaseNode {
     const size = new Vector3();
     this.boxLocal.getSize(size);
     return size;
+  }
+
+  
+  set referenceLength(value) {
+    this._referenceLength = value;
+  }
+
+  get referenceLength() {
+    return this._referenceLength;
+  }
+
+  // 更新移动参照长度
+  updateReferenceLength() {
+    const size = this.boxLocalSize;
+    const scale = Math.max(size.x, size.y, size.z) < 165 ? Math.max(size.x, size.y, size.z) : 165;
+    this.referenceLength = scale / 1.65;
+  }
+
+  /**
+   * @param {HTMLElement} options.element - dom
+   * @param {HTMLElement} options.boxOffsetX - x坐标偏移
+   * @param {HTMLElement} options.boxOffsetY - y坐标偏移
+   *
+   */
+  mountDom(options) {
+    let domNode;
+    if (this.domNode) {
+      domNode = this.domNode;
+    } else {
+      domNode = new DomNode(
+        options.element,
+        this.renderer.domElement.parentNode.parentNode
+      );
+    }
+    // eslint-disable-next-line no-unused-expressions
+    domNode.parent !== this && this.add(domNode);
+    domNode.updateMatrixWorld(true);
+    domNode.visible = true;
+    this.domNode = domNode;
+    this.updateDom(options);
+  }
+  
+  // 解除绑定
+  unMountDom() {
+    if (!this.domNode) return;
+    this.domNode.visible = false;
+  }
+  
+  updateDom(options) {
+    if(!this.referenceLength) {
+      this.updateReferenceLength();
+    }
+    const scale = this.referenceLength; // 遵循图标文字的尺寸参照
+    this.domNode.update({
+      element: options.element,
+      domElement: this.renderer.domElement.parentNode.parentNode,
+      offsetX: scale * options.boxOffsetX,
+      offsetY: scale * options.boxOffsetY
+    });
   }
 }
