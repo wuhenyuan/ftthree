@@ -1,4 +1,3 @@
-import { _transformEvent } from '../../events';
 import { BaseUtils } from '../../utils';
 import LayerProxy from './LayerProxy';
 

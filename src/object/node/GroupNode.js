@@ -1,4 +1,4 @@
-import { Group, Vector3, Matrix4 } from 'three';
+import { Group, Vector3, Matrix4, Box3 } from 'three';
 import NodeMixin from './NodeMixin';
 import { ObjectUtils } from '../../utils';
 import { _transformEvent } from '../../events';
@@ -7,7 +7,8 @@ import Box3Mixin from '../box/Box3Mixin';
 const _position = new Vector3();
 const _matrix = new Matrix4();
 
-// const _boxLocal = new Box3();
+// eslint-disable-next-line prefer-const
+let _boxLocalI = new Box3();
 
 // 打组
 class GroupNode extends NodeMixin(Group) {
@@ -48,10 +49,36 @@ class GroupNode extends NodeMixin(Group) {
         _matrix.copy(el.__groupLocalMatrix);
         _matrix.decompose(el.position, el.quaternion, el.scale);
         el.applyMatrix4(this.matrix);
+      } else if (el.isBoxHelper) {
+        // 只有图标的组
+        this.generateMultipleSelectBoxLocal(this.isGroupNode ? this.__children : [this], _boxLocalI);
+        el._helper.setFromBox3(_boxLocalI);
       }
     });
 
     this.dispatchEvent({ type: 'change' });
+  }
+
+  setBoxLocal(target, force) {
+    ObjectUtils.utilsSetBoxLocal(
+      target,
+      o => {
+        return o.isSprite || o.isBoxHelper; // 排除计算的内容
+      },
+      undefined,
+      force
+    );
+  }
+
+  generateMultipleSelectBoxLocal(objects, boxlocal) {
+    boxlocal.makeEmpty();
+    objects.forEach(el => {
+      if (!el.boxLocal || el.boxLocal.isEmpty()) {
+        this.setBoxLocal(el);
+      }
+      const elBoxLocal = el.boxLocal.clone();
+      boxlocal.union(elBoxLocal.applyMatrix4(el.matrix));
+    });
   }
 
   dispatchChane() {
@@ -63,7 +90,6 @@ class GroupNode extends NodeMixin(Group) {
     this._isReady = source._isReady;
   }
 
-  
   /**
    * @description 添加子节点
    * @param {*} object
@@ -71,16 +97,16 @@ class GroupNode extends NodeMixin(Group) {
    */
   add(object) {
     if (object.parent && object.parent.isGroupNode) return; // 已经成组的限制再次成组
-    // 将包围盒也加进来
     if (object.isNode) {
       object.block_removed_event = true; // 中断删除事件标志
     }
     object.isGroupChildren = true; // 组员辨识
+    object.groupParent = this;
     ObjectUtils.utilsArrayAddNode(this.__children, object);
-    if (!object.isNode) return;
-    ObjectUtils.utilsSetBoxLocal(object);
-    this.updatePosition();
-
+    if (object.isNode) {
+      ObjectUtils.utilsSetBoxLocal(object);
+      this.updatePosition();
+    }
     object.addEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
   }
 
@@ -88,17 +114,21 @@ class GroupNode extends NodeMixin(Group) {
    * 移除对象拓展版
    *
    * @param {Object3D|Array} object-移除3d对象
+   * @param object
    */
   remove(object) {
     if (!object) return;
     ObjectUtils.utilsArrayRemoveNode(this.__children, object);
-    if (!object.isNode) return;
+    // if (!object.isNode || !object.isBoxHelper) return;
     delete object.isGroupChildren;
-    delete object.__groupLocalMatrix;
-    ObjectUtils.utilsSetBoxLocal(object);
-
-    this.updatePosition();
-
+    if (object.isNode) {
+      delete object.__groupLocalMatrix;
+      ObjectUtils.utilsSetBoxLocal(object);
+      this.updatePosition();
+    }
+    if (object.isBoxHelper) {
+      delete object.groupParent;
+    }
     object.removeEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
   }
 
@@ -125,7 +155,6 @@ class GroupNode extends NodeMixin(Group) {
       );
     });
 
-    console.log('世界包围盒', box);
     if (box.isEmpty()) {
       // 图标组 如果子节点只有一个图标并且图标属于隐藏，包围盒就会为Empty
       _position.set(0, 0, 0);
@@ -133,7 +162,6 @@ class GroupNode extends NodeMixin(Group) {
       box.getCenter(_position);
       _position.y = box.min.y;
     }
-
 
     this.position.copy(_position);
     this.updateMatrixWorld(true);
@@ -147,6 +175,14 @@ class GroupNode extends NodeMixin(Group) {
     });
 
     this.change();
+  }
+
+  set boxLocal(value) {
+   this._boxLocal = value;
+  }
+
+  get boxLocal() {
+    return this._boxLocal;
   }
 }
 

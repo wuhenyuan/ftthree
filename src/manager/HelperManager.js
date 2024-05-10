@@ -31,10 +31,10 @@ export default class HelperManager {
       value: new AxesHelper(app)
     });
 
-    // 跟随鼠标的包围盒辅助
-    Object.defineProperty(this, 'box', {
-      value: new BoxHelper(app)
-    });
+    // // 跟随鼠标的包围盒辅助
+    // Object.defineProperty(this, 'box', {
+    //   value: new BoxHelper(app)
+    // });
 
     Object.defineProperty(this, 'pointGroup', {
       value: new PointHelper(this.app)
@@ -47,7 +47,7 @@ export default class HelperManager {
     this.app.objects.addObject(this.halfSphere);
     this.app.objects.addObject(this.crossCurve);
     this.app.objects.addObject(this.axes);
-    this.app.objects.addObject(this.box);
+    // this.app.objects.addObject(this.box);
     this.app.objects.addObject(this.pointGroup);
     this.app.objects.addObject(this.plane);
 
@@ -82,25 +82,27 @@ export default class HelperManager {
   setupBoxHelpers(objects) {
     let curObj = objects;
     if (!Array.isArray(curObj)) curObj = [curObj];
-    curObj = curObj
-      .map(item => {
-        if (item?.isGroupNode) return item.__children;
-        return item;
-      })
-      .flat();
-    if (!curObj[0] && this.box) {
-      this.removeMouseHelper(this.box);
-      this.box.removeFromParent();
+    if (!this.box) {
+      this.createBoxHelper();
     } else {
-      // this.app.objects.addObject(this.box);
-      this.updateBoxHelper(curObj);
-    }
+        this.removeBoxHelper();
+        if (this.box.node.isGroupChildren) {
+          this.box.node.groupParent.remove(this.box.node);
+        }
+        this.createBoxHelper();
+      }
+    this.updateBoxHelper(curObj);
+  }
+
+  createBoxHelper() {
+    this.box = new BoxHelper();
+    this.app.objects.addObject(this.box);
   }
 
   /**
    * @description 移除包围盒
    */
-  removBoxHelper() {
+  removeBoxHelper() {
     if (this.box) {
       this.removeMouseHelper(this.box);
       this.box.removeFromParent();
@@ -116,7 +118,6 @@ export default class HelperManager {
   updateBoxHelper(objects) {
     let curObj = objects;
     if (!Array.isArray(objects)) {
-      // eslint-disable-next-line no-param-reassign
       curObj = [objects];
     }
     let target;
@@ -151,7 +152,7 @@ export default class HelperManager {
 
         if ((!target.boxLocal || target.boxLocal.isEmpty()) && !target.isProxyGroup) {
           // 引用模型没有实体不需重新计算
-          this.setBoxLocal(target);
+          this.setBoxLocal(target, true);
         }
 
         _boxLocal.copy(target.boxLocal);
@@ -162,7 +163,7 @@ export default class HelperManager {
         ) {
           // 只有图标的组
           this.generateMultipleSelectBoxLocal(
-            target.isGroupNode ? target.children : [target],
+            target.isGroupNode ? target.__children : [target],
             _boxLocal
           );
         }

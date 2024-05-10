@@ -331,6 +331,7 @@ class MathTool {
   static clamp(value, min, max) {
     return MathUtils.clamp(value, min, max);
   }
+
 }
 
 export default MathTool;
