@@ -1767,35 +1767,4 @@ console.log(app);
 
 window.ftApp = app;
 
-// const groupData = {
-//   type: 'group',
-//   id:99999,
-//   name: '分组',
-//   children: [
-//     {
-//       name: '企事业单位03',
-//       id: 0,
-//       type: 'model',
-//       visible: true
-//     },
-//     {
-//       name: '公交车1',
-//       id: 1,
-//       type: 'model',
-//       visible: true
-//     }
-//   ]
-// };
-
-// app.create({
-//   ...groupData,
-//   type: 'group',
-//   name: groupData.name,
-//   id: groupData.id,
-//   visible: true
-// });
-
-// app.transform.attach(app.getObjectById('分组'));
-
-// app.helperManager.setupBoxHelpers(app.getObjectById('分组').node);
 
