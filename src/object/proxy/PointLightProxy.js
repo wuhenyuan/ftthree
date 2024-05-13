@@ -36,6 +36,7 @@ export default class PointLightProxy extends LightProxy {
   }
 
   set position(value) {
+    this._position = value;
     if (this.node) {
       this.node.position.set(...value);
       if (this.helper) this.helper.update();
@@ -43,7 +44,7 @@ export default class PointLightProxy extends LightProxy {
   }
 
   get position() {
-    return this.node.position;
+    return this._position;
   }
 
   set castShadow(value) {
@@ -86,7 +87,9 @@ export default class PointLightProxy extends LightProxy {
     this.node.distance = value;
     this.camera = { near: 60, far: value || 8192 };
     if (this.helper) {
-      this.helper.geometry = new SphereGeometry(value, 4, 2);  // 手动更新
+      const lastHelperGeometry = this.helper.geometryl;
+      this.helper.geometry = new SphereGeometry(value, 4, 2); // 手动更新
+      lastHelperGeometry.dispose(); // 销毁原geometry
     }
   }
 
