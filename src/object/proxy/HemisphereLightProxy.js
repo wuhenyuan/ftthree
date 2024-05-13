@@ -26,32 +26,30 @@ export default class HemisphereLightProxy extends LightProxy {
     return this.node.groundColor;
   }
 
-  set isHelper(value) {
-    if (value) {
-      this.helper = new HemisphereLightHelper(this.node, 5);
-      this.objects.lightLayer.add(this.helper);
-    } else {
-      this.objects.lightLayer.remove(this.helper);
-    }
-    this._isHelper = value;
-  }
+  // set isHelper(value) {
+  //   if (value) {
+  //     this.helper = new HemisphereLightHelper(this.node, 5);
+  //     this.objects.lightLayer.add(this.helper);
+  //   } else {
+  //     this.objects.lightLayer.remove(this.helper);
+  //   }
+  //   this._isHelper = value;
+  // }
 
-  get isHelper() {
-    return this._isHelper;
-  }
+  // get isHelper() {
+  //   return this._isHelper;
+  // }
 
   set position(value) {
     if (this.node) {
       this.node.position.set(...value);
-      if(this.helper)this.helper.update();
+      if (this.helper) this.helper.update();
     }
   }
 
   get position() {
     return this.node.position;
   }
-
-
 
   set castShadow(value) {
     this.node.castShadow = value;
@@ -78,7 +76,7 @@ export default class HemisphereLightProxy extends LightProxy {
       this.skyColor = data.skyColor;
       this.groundColor = data.groundColor;
       this.castShadow = false;
-      this.isHelper = data.isHelper;
+      // this.isHelper = data.isHelper;
     }
   }
 }
