@@ -1,4 +1,4 @@
-## 0.1.1 (2024-05-11)
+## 0.1.1 (2024-05-13)
 
 
 ### ✨ Features | 新功能
@@ -347,6 +347,7 @@
 * **components:** 第一人称碰撞检测修改为八叉树碰撞检测 ([072543d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/072543d))
 * **components:** 第一人称新增碰撞距离 ([3a8f9de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a8f9de))
 * **components:** 第一人称新增转向速度 ([92a5a8a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92a5a8a))
+* **components:** 点光源 ([ba38481](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba38481))
 * **components:** 调整部分案例 ([d6c0124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d6c0124))
 * **components:** 调整部分示例 ([4e1331d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e1331d))
 * **components:** 调整部分文档功能注释2）所有向量修改为数组传入配置  3）将marker类修改为精灵图类 ([091618d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/091618d))
@@ -393,6 +394,7 @@
 * **components:** 解决新建模型对象bug, 对接中关村透贴丢失问题 ([783ff58](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/783ff58))
 * **components:** 扩散地面扫光优化 ([cf49a0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf49a0f))
 * **components:** 模型炸开增加回调函数，以及修复楼层拆分示例 ([e151d04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e151d04))
+* **components:** 去除ModelProxy里面与描边相关的无用字段 ([5cb776e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5cb776e))
 * **components:** 全局点击事件优化 ([8c695c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c695c7))
 * **components:** 删除132的patcj ([f6238b6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6238b6))
 * **components:** 删除相机控制器小写 ([ed92265](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed92265))

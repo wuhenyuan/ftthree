@@ -1,5 +1,6 @@
 import { PointLightHelper } from 'three';
 import LightProxy from './LightProxy';
+import { SphereGeometry } from 'three';
 
 export default class PointLightProxy extends LightProxy {
   static type = 'PointLight';
@@ -12,7 +13,7 @@ export default class PointLightProxy extends LightProxy {
   set isHelper(value) {
     if (value) {
       if (!this.helper) {
-        this.helper = new PointLightHelper(this.node, 5);
+        this.helper = new PointLightHelper(this.node);
         this.objects.lightLayer.add(this.helper);
       }
     } else {
@@ -37,14 +38,13 @@ export default class PointLightProxy extends LightProxy {
   set position(value) {
     if (this.node) {
       this.node.position.set(...value);
-      if(this.helper)this.helper.update();
+      if (this.helper) this.helper.update();
     }
   }
 
   get position() {
     return this.node.position;
   }
-
 
   set castShadow(value) {
     this.node.castShadow = value;
@@ -75,7 +75,7 @@ export default class PointLightProxy extends LightProxy {
 
   set decay(value) {
     this._decay = value || 2;
-    this.node.decay = this._decay;
+    this.node.decay = value;
   }
 
   get decay() {
@@ -85,6 +85,9 @@ export default class PointLightProxy extends LightProxy {
   set distance(value) {
     this.node.distance = value;
     this.camera = { near: 60, far: value || 8192 };
+    if (this.helper) {
+      this.helper.geometry = new SphereGeometry(value, 4, 2);  // 手动更新
+    }
   }
 
   get distance() {
@@ -109,6 +112,7 @@ export default class PointLightProxy extends LightProxy {
 
   set radius(value) {
     this.node.shadow.radius = value;
+    if (this.helper) this.helper.update();
   }
 
   get radius() {

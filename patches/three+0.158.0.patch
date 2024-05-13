@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..81908ad 100644
+index 6a6e12a..fc2d9bd 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -13797,13 +13797,13 @@ var envmap_pars_vertex = "#ifdef USE_ENVMAP\n\t#if defined( USE_BUMPMAP ) || def
@@ -105,6 +105,86 @@ index 6a6e12a..81908ad 100644
  				state.point[ pointLength ] = uniforms;
  
  				pointLength ++;
+@@ -50400,31 +50418,33 @@ class PointLightHelper extends Mesh {
+ 		this.matrix = this.light.matrixWorld;
+ 		this.matrixAutoUpdate = false;
+ 
++		this.lightSphere = new Mesh( geometry, material );
++	
++
+ 		this.update();
+ 
+ 
+-		/*
++		
+ 	// TODO: delete this comment?
+-	const distanceGeometry = new THREE.IcosahedronGeometry( 1, 2 );
+-	const distanceMaterial = new THREE.MeshBasicMaterial( { color: hexColor, fog: false, wireframe: true, opacity: 0.1, transparent: true } );
++	// 	const distanceGeometry = new IcosahedronGeometry( 1, 2 );
++	//     const distanceMaterial = new MeshBasicMaterial( { color: this.color, fog: false, wireframe: true, opacity: 0.1, transparent: true } );
+ 
+-	this.lightSphere = new THREE.Mesh( bulbGeometry, bulbMaterial );
+-	this.lightDistance = new THREE.Mesh( distanceGeometry, distanceMaterial );
++	//     this.lightSphere = new Mesh( geometry, material );
++	//     this.lightDistance = new Mesh( distanceGeometry, distanceMaterial );
+ 
+-	const d = light.distance;
++	//     const d = light.distance;
+ 
+-	if ( d === 0.0 ) {
++	// if ( d === 0.0 ) {
+ 
+-		this.lightDistance.visible = false;
++	// 	this.lightDistance.visible = false;
+ 
+-	} else {
++	// } else {
+ 
+-		this.lightDistance.scale.set( d, d, d );
++	// 	this.lightDistance.scale.set( d, d, d );
+ 
+-	}
++	// }
+ 
+-	this.add( this.lightDistance );
+-	*/
++	//     this.add( this.lightDistance );
+ 
+ 	}
+ 
+@@ -50432,6 +50452,10 @@ class PointLightHelper extends Mesh {
+ 
+ 		this.geometry.dispose();
+ 		this.material.dispose();
++		// this.lightDistance.geometry.dispose();
++		// this.lightDistance.material.dispose();
++		// this.lightSphere.geometry.dispose();
++		// this.lightSphere.material.dispose();
+ 
+ 	}
+ 
+@@ -50449,21 +50473,6 @@ class PointLightHelper extends Mesh {
+ 
+ 		}
+ 
+-		/*
+-		const d = this.light.distance;
+-
+-		if ( d === 0.0 ) {
+-
+-			this.lightDistance.visible = false;
+-
+-		} else {
+-
+-			this.lightDistance.visible = true;
+-			this.lightDistance.scale.set( d, d, d );
+-
+-		}
+-		*/
+-
+ 	}
+ 
+ }
 diff --git a/node_modules/three/src/materials/MeshStandardMaterial.js b/node_modules/three/src/materials/MeshStandardMaterial.js
 index 1821cf2..3175aaf 100644
 --- a/node_modules/three/src/materials/MeshStandardMaterial.js
