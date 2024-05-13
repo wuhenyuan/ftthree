@@ -138,6 +138,7 @@ export default class PointLightProxy extends LightProxy {
       this.normalBias = data.normalBias || 0;
       this.distance = data.distance;
       this.isHelper = data.isHelper;
+      this.decay = data.decay;
     }
   }
 }

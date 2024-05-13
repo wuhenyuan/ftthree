@@ -25,7 +25,7 @@ const config = {
       value: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg'
     },
     envMap: {
-      type: 'hdr', // neutral || exr || hdr || png ||jpg || jpeg || none
+      type: 'none', // neutral || exr || hdr || png ||jpg || jpeg || none
       path: 'http://10.0.3.243:60034/version-test/scene/11797/49971791-5ce5-49db-a4b2-78bac853fe60.hdr'
     },
     fog: {
@@ -47,16 +47,33 @@ const config = {
         id: 123123123,
         visible: true
       },
+    //   {
+    //     type: 'spotLight',
+    //     name: '灯光1',
+    //     intensity: 5,
+    //     visible: true,
+    //     isHelper: true,
+    //     id: 33333333,
+    //     color: 'rgba(255,255,255,1)',
+    //     mapSize: [2048, 2048],
+    //     position:[0,10,0]
+    //   },
       {
-        type: 'spotLight',
+        type: 'pointLight',
         name: '灯光1',
-        intensity: 5,
+        intensity: 100,
         visible: true,
         isHelper: true,
         id: 33333333,
-        color: 'rgba(255,255,255,1)',
+        color: 'rgba(255,255,0,1)',
         mapSize: [2048, 2048],
-        position:[0,10,0]
+        position:[145.43278673711075, 50, 184.54000544282252],
+        distance:10,
+        bias:-0.000125,
+        focus:1,
+        normalbias:0,
+        isCastShadow:true,
+        decay:1
       }
     ],
     postprocessing: {

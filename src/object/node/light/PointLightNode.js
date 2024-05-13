@@ -7,7 +7,7 @@ class PointLightNode extends NodeMixin(PointLight) {
   static type = 'PointLight';
 
   constructor(color, intensity, distance = 0, decay = 2) {
-    super(color, intensity);
+    super(color, intensity, distance, decay);
     this.isLightNode = true; // 灯标识
     this.isPointLightNode = true; // 环境光标识
 
@@ -18,6 +18,16 @@ class PointLightNode extends NodeMixin(PointLight) {
 
     return this;
   }
+
+  set distance(value) {
+    this._distance =value;
+  }
+
+  get distance() {
+    return this._distance;
+  }
+
+  
 }
 
 export default PointLightNode;

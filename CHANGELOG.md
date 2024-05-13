@@ -1,4 +1,4 @@
-## 0.1.1 (2024-05-10)
+## 0.1.1 (2024-05-11)
 
 
 ### ✨ Features | 新功能
@@ -193,6 +193,7 @@
 * **components:** 新增热力图 ([4cc2748](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4cc2748))
 * **components:** 新增溶解效果 ([7214342](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7214342))
 * **components:** 新增扫光2 ([d831330](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d831330))
+* **components:** 新增扫光材质基于标准材质实现 ([1b61344](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b61344))
 * **components:** 新增色差后处理 ([0987196](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0987196))
 * **components:** 新增上升飞线 ([82e9ae9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/82e9ae9))
 * **components:** 新增上升飞线 ([fdc289e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fdc289e))
@@ -426,6 +427,7 @@
 * **components:** 新增第一人称碰撞是否开启八叉树检测参数 ([57d39b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57d39b2))
 * **components:** 新增多透明通道材质，兼容现有任意四种材质的材质切换 ([648a36b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/648a36b))
 * **components:** 新增泛光设置 ([5c4ec76](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c4ec76))
+* **components:** 新增光泽材质、优化移除功能 ([1d1416d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1d1416d))
 * **components:** 新增海边水面 ([4d244ea](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4d244ea))
 * **components:** 新增绘制工具内容 ([cb490d2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cb490d2))
 * **components:** 新增镜面材质支持反射辉光效果 ([9ff430e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9ff430e))
