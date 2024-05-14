@@ -16,6 +16,7 @@ export default class PointLightProxy extends LightProxy {
         this.helper = new PointLightHelper(this.node);
         this.objects.lightLayer.add(this.helper);
       }
+      this.resetHelper();
     } else {
       this.objects.lightLayer.remove(this.helper);
       this.helper = null;
@@ -83,14 +84,18 @@ export default class PointLightProxy extends LightProxy {
     return this._decay;
   }
 
+  resetHelper() {
+    if (this.helper) {
+      const lastHelperGeometry = this.helper.geometry;
+      this.helper.geometry = new SphereGeometry(this.node.distance, 4, 2); // 手动更新
+      lastHelperGeometry.dispose(); // 销毁原geometry
+    }
+  }
+
   set distance(value) {
     this.node.distance = value;
     this.camera = { near: 60, far: value || 8192 };
-    if (this.helper) {
-      const lastHelperGeometry = this.helper.geometryl;
-      this.helper.geometry = new SphereGeometry(value, 4, 2); // 手动更新
-      lastHelperGeometry.dispose(); // 销毁原geometry
-    }
+    this.resetHelper();
   }
 
   get distance() {
