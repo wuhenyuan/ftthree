@@ -811,10 +811,22 @@ class EffectManager {
 
   /**
    * @description 取消外轮廓高亮
+   * @param {Mesh} deselectObj 取消高亮的物体(可选参数，不传则清空所有高亮)
    */
-  cancelHighLightObject() {
+  cancelHighLightObject(deselectObj) {
     if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
-    this.outlineEffect.selection.clear();
+    if(!deselectObj) {
+      this.outlineEffect.selection.clear();
+    } else {
+      const cancelObj = deselectObj.isProxy ? deselectObj.node : deselectObj;
+      if (cancelObj instanceof Object3D) {
+        cancelObj.traverse(obj => {
+          if (obj instanceof Mesh) {
+            this.outlineEffect.selection.delete(obj);
+          }
+        });
+      }
+    }
   }
 
   setOutlineStyle(style) {

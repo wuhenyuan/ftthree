@@ -29,6 +29,7 @@ export default class EffectProxy extends BaseProxy {
     this._clippingModel = null;
     this.app.renderer.localClippingEnabled = true;
     this._disableSSR = false;
+    this._outLine = false;
   }
 
   /**
@@ -54,6 +55,31 @@ export default class EffectProxy extends BaseProxy {
 
   get glow() {
     return this._glow;
+  }
+
+  /**
+   * @description 设置/获取对象是否描边
+   * @param {boolean} value - 是否描边
+   */
+  set outLine(value) {
+    this._outLine = value;
+    if(value) {
+      // 设置描边样式
+      const style = {
+        outlineIntensity: this.outlineIntensity,
+        outlineColor: this.outlineColor
+      }
+      this.app.EffectManager.setOutlineStyle(style);
+      // 模型描边
+      this.app.EffectManager.highLightObject(this);
+    } else {
+      // 取消模型描边
+      this.app.EffectManager.cancelHighLightObject(this);
+    }
+  }
+
+  get outLine() {
+    return this._outLine;
   }
   
   set disableSSR(value) {
@@ -165,6 +191,7 @@ export default class EffectProxy extends BaseProxy {
     super.deserialize(data);
     if (this.node) {
       this.resetProperty('glow', data);
+      this.resetProperty('outLine', data);
       // this.glow = data.glow;
       // this.clippingModel = data.displayMode;
     }

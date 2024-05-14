@@ -26,6 +26,11 @@ export default class ModelProxy extends EffectProxy {
 
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
+    // 描边相关参数(hover)
+    this.hoverShow = params.hoverShow || false;
+    this.outlineShow = params.hoverMode?.outlineShow || false;
+    this.outlineIntensity = params.hoverMode?.outlineIntensity || 0;
+    this.outlineColor = params.hoverMode?.outlineColor || 'rgba(255, 255, 255, 1)';
     this.applyUpate();
   }
 
