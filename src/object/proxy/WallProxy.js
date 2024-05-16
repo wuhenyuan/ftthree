@@ -26,7 +26,9 @@ export default class WallProxy extends BaseProxy {
    */
   constructor(app, params) {
     super(app, params);
-    this.isWall = true; // 标识
+    this.isLine = true; // 标识
+    this.isGraphElement = true;
+
     this._color = '0x15f0f5';
     this._speed = 0.2;
     this._repeat = 1;

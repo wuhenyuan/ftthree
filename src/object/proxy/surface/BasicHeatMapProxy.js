@@ -6,6 +6,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
   constructor(app, params) {
     super(app, params);
     this.isBasicHeatMap = true; // 标识
+    this.isGraphElement = true;
     this._dimension = null;
     this._height = null;
     this._size = null;
@@ -37,7 +38,15 @@ export default class BasicHeatMapProxy extends BaseProxy {
    */
   set path(value) {
     this._path = value || [];
+    if (!this.points && value.length > 3) this.initBasicHeatMap();
     if (this.basicHeatMap) {
+      // this.node.remove(this.basicHeatMap);
+      // this.initBasicHeatMap();
+      // this.basicHeatMap = null;
+      // this.removeNode(this.node);
+      // this.node = null;
+      // this.deserialize({ ...this.data, path: value });
+
       this.updateSize();
       this.basicHeatMap.scale.x = this._tempSize.x / this._size.x;
       this.basicHeatMap.scale.y = this._tempSize.z / this._size.z;
@@ -67,7 +76,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
    */
   set density(value) {
     this._density = value;
-    this.getPoints();
+    if (this.path.length > 3) this.getPoints();
   }
 
   get density() {
@@ -75,13 +84,12 @@ export default class BasicHeatMapProxy extends BaseProxy {
   }
 
   updateSize() {
-    const { origin, clone } = this.node.getSize(this.path);
-    this._tempSize = origin;
-    this._size = clone;
+    this._tempSize = this.node.getSize(this.path);
   }
 
   getPoints() {
     this.updateSize();
+    this._size = this._tempSize.clone();
     const points = [];
     for (let i = 0; i < this.density; i += 1) {
       points.push({
@@ -95,6 +103,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
   }
 
   initBasicHeatMap() {
+    if (!this.points) this.getPoints();
     const canvasWidth = this.app.size[0];
     const canvasHeight = this.app.size[1];
     const heatmapCanvans = document.createElement('div');
@@ -183,6 +192,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
   async deserialize(data) {
     const node = this.objects.createNode(data.type);
     this.node = node;
+    this.data = data;
     if (node) {
       if (node.isReady()) {
         super.deserialize(data);
@@ -192,7 +202,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
         this.path = path;
         this.density = density || 1500;
         this.heatmapOption = heatmapOption;
-        this.initBasicHeatMap();
+        if (this.path.length > 3) this.initBasicHeatMap();
       }
     }
   }

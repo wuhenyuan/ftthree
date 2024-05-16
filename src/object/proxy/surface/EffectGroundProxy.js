@@ -1,4 +1,4 @@
-import { Color, RepeatWrapping } from 'three';
+import { Color, RepeatWrapping, TextureLoader } from 'three';
 import BaseProxy from '../BaseProxy';
 import blackGoldImage from '../../../assets/texture/ground/blackGold/icon_20210625174703331_294105.png';
 import blackGold1Image from '../../../assets/texture/ground/blackGold/icon_20210625174822322_937383.png';
@@ -326,6 +326,8 @@ export default class EffectGroundProxy extends BaseProxy {
   constructor(app, params) {
     super(app, params);
     this.isEffectGround = true; // 标识
+    this.isGraphElement = true;
+
     this._color = '0x15f0f5';
     this._speed = 0.2;
     this._flowColor = null;
@@ -333,6 +335,7 @@ export default class EffectGroundProxy extends BaseProxy {
     this._path = [1, 0, 0, -1, 0, 0];
     this._glowFactor = null;
     this._configOpts = null;
+    this.textureLoader = new TextureLoader();
   }
 
   get effectGround() {
@@ -442,11 +445,11 @@ export default class EffectGroundProxy extends BaseProxy {
         repeatFactor,
         repeatFactorY
       }) => {
-        const map = await this.app.loader.load(url);
+        const map = await this.textureLoader.loadAsync(url);
         map.wrapS = RepeatWrapping;
         map.wrapT = RepeatWrapping;
 
-        const maskMap = await this.app.loader.load(maskUrl);
+        const maskMap = await this.textureLoader.loadAsync(maskUrl);
         maskMap.wrapS = RepeatWrapping;
         maskMap.wrapT = RepeatWrapping;
 
@@ -479,7 +482,7 @@ export default class EffectGroundProxy extends BaseProxy {
    *
    * @param data
    */
-  async deserialize(data) {
+  deserialize(data) {
     const node = this.objects.createNode(data.type);
     this.node = node;
     if (node) {

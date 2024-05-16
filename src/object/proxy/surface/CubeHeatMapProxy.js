@@ -6,6 +6,8 @@ export default class CubeHeatMapProxy extends BaseProxy {
   constructor(app, params) {
     super(app, params);
     this.isCubeHeatMap = true; // 标识
+    this.isGraphElement = true;
+
     this.dataMin = null;
     this.dataMax = null;
     this.points = null;
@@ -41,7 +43,10 @@ export default class CubeHeatMapProxy extends BaseProxy {
   set path(value) {
     this._path = value || [];
     this.node.path = value;
-    if (this.cubeHeatMap) this.node.setMapInstance();
+    if (this.cubeHeatMap) {
+      this.node.setMapInstance();
+      // this.position = this.node._position;
+    }
   }
 
   get path() {
@@ -57,6 +62,7 @@ export default class CubeHeatMapProxy extends BaseProxy {
     if (this.cubeHeatMap) {
       this.cubeHeatMap.material.uniforms.maxValue.value = value;
       this.node.setMapInstance();
+      // this.position = this.node._position;
     }
   }
 

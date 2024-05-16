@@ -96,7 +96,7 @@ export default class PointHelper extends BaseHelper {
     const delta = 30.0; // 偏移值
     const count = path.length / 3;
     const layerPosition = new Vector3(...layer.position);
-    const isWall = layer.target.isRepeatWall || false;
+    const isWall = layer?.isRepeatWall || false;
     this.node.traverse(el => {
       if (el.material && el.material.id === this.delPointMaterial.id) {
         const i = el._pointIndex;

@@ -77,10 +77,7 @@ export default class BasicHeatMapNode extends BaseNode {
   getSize(path) {
     _tempBox3.setFromPoints([new Vector3().fromArray(path, 0), new Vector3().fromArray(path, 3)]);
     _tempBox3.getSize(_tempSize);
-    return {
-      origin: _tempSize,
-      clone: _tempSize.clone()
-    };
+    return _tempSize;
   }
 
   get2DMesh(texture, width, height) {

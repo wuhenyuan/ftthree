@@ -160,6 +160,13 @@ export default class CubeHeatMapNode extends BaseNode {
     this._center = [_tempCenter.x, _tempCenter.z];
 
     this._position = [_tempCenter.x, _tempCenter.y + 0.1, _tempCenter.z];
+    // if (this.cubeHeatMap)
+    // this._position = [
+    //   this.position.x + _tempCenter.x,
+    //   _tempCenter.y + 0.1,
+    //   this.position.z + _tempCenter.z
+    // ];
+
     this._range = _tempSize.x > _tempSize.z ? _tempSize.x : _tempSize.z;
 
     this.getRange();
@@ -216,19 +223,19 @@ export default class CubeHeatMapNode extends BaseNode {
 
   updatePositionData() {
     const { points, size, height, _center } = this;
-    const center = points.length === 1 ? [points[0].x, points[0].z] : _center || [0, 0];
+    const center = (points.length === 1 ? [points[0].x, points[0].z] : _center) || [0, 0];
     const result = [];
     const xValue = [];
     const yValue = [];
 
     points.forEach(pos => {
-      let r = (pos.r / size[0x0]) * 400;
+      let r = (pos.r / size[0]) * 400;
       if (r < 1) r = 1;
       const data = {
-        x: Math.floor(((pos.x - center[0x0] + size[0x0] / 2) / size[0x0]) * 400),
-        y: Math.floor(((pos.z - center[0x1] + size[0x2] / 2) / size[0x2]) * 400),
+        x: Math.floor(((pos.x - center[0] + size[0] / 2) / size[0]) * 400),
+        y: Math.floor(((pos.z - center[1] + size[2] / 2) / size[2]) * 400),
         value: (pos.h / 100) * height,
-        radius: (pos.r / size[0x0]) * 400
+        radius: (pos.r / size[0]) * 400
       };
       xValue.push(data.x);
       yValue.push(data.y);
@@ -242,8 +249,7 @@ export default class CubeHeatMapNode extends BaseNode {
     };
 
     this.heatmapInstance.setData(data2);
-
-    if (this.cubeHeatMap) this.cubeHeatMap.material.uniforms.heightMap.value.needsUpdate = true;
+    this.updateScale();
   }
 
   setMapInstance(config, canvas) {
@@ -257,9 +263,9 @@ export default class CubeHeatMapNode extends BaseNode {
       });
     }
 
-    if (this.dataMin !== 0x0) {
-      this.heatmapInstance.setDataMin(0x0);
-      this.dataMin = 0x0;
+    if (this.dataMin !== 0) {
+      this.heatmapInstance.setDataMin(0);
+      this.dataMin = 0;
     }
 
     if (this.dataMax !== this.height) {
@@ -268,6 +274,17 @@ export default class CubeHeatMapNode extends BaseNode {
     }
 
     this.updatePositionData();
+  }
+
+  updateScale() {
+    if (this.cubeHeatMap) {
+      const range = Math.floor(this._range);
+      this.cubeHeatMap.scale.set(range, range, 1);
+      this.cubeHeatMap.material.uniforms.heightMap.value.needsUpdate = true;
+      this.cubeHeatMap.material.uniforms.maxValue.value = this.height;
+      this.cubeHeatMap.position.set(...this._position);
+      // this.cubeHeatMap.material.uniforms.opacity.value = this.opacity;
+    }
   }
 
   creatHeatMap(config) {
@@ -305,9 +322,7 @@ export default class CubeHeatMapNode extends BaseNode {
     geometry._segments = segments;
     this.cubeHeatMap = new Mesh(geometry, material);
     this.cubeHeatMap.rotateX(-Math.PI / 2);
-    const range = Math.floor(this._range);
-    this.cubeHeatMap.scale.set(range, range, 1);
-    this.cubeHeatMap.material.uniforms.heightMap.value.needsUpdate = true;
+    this.updateScale();
     // eslint-disable-next-line no-param-reassign
     // canvas.style.display = 'none';
   }
