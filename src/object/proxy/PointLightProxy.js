@@ -1,6 +1,6 @@
-import { PointLightHelper } from 'three';
+import { PointLightHelper , SphereGeometry } from 'three';
 import LightProxy from './LightProxy';
-import { SphereGeometry } from 'three';
+
 
 export default class PointLightProxy extends LightProxy {
   static type = 'PointLight';
@@ -144,13 +144,13 @@ export default class PointLightProxy extends LightProxy {
       this.castShadow = data.isCastShadow;
       this.mapSize = data.mapSize;
       // this.camera = { near: 60, far: data.distance || 8192 };
-      this.bias = data.bias || -0.000125;
-      this.focus = data.focus || 1;
-      this.radius = data.radius || 100;
-      this.normalBias = data.normalBias || 0;
-      this.distance = data.distance;
-      this.isHelper = data.isHelper;
-      this.decay = data.decay;
+      this.resetProperty('bias', data);
+      this.resetProperty('focus', data);
+      this.resetProperty('radius', data);
+      this.resetProperty('normalBias', data);
+      this.resetProperty('distance', data);
+      this.resetProperty('isHelper', data);
+      this.resetProperty('decay', data);
     }
   }
 }

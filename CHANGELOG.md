@@ -427,6 +427,7 @@
 * **components:** 新增大写相机控制器文件 ([ba9c146](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba9c146))
 * **components:** 新增单体对象的transform事件触发 ([5f0e2a7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f0e2a7))
 * **components:** 新增第一人称碰撞是否开启八叉树检测参数 ([57d39b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57d39b2))
+* **components:** 新增点光源跟随距离变化的方法 ([d8af5c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d8af5c4))
 * **components:** 新增多透明通道材质，兼容现有任意四种材质的材质切换 ([648a36b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/648a36b))
 * **components:** 新增泛光设置 ([5c4ec76](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c4ec76))
 * **components:** 新增光泽材质、优化移除功能 ([1d1416d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1d1416d))

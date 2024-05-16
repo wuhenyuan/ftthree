@@ -24,7 +24,7 @@ import {
   ToneMappingMode,
   ToneMappingEffect
 } from 'postprocessing';
-import { Mesh, Object3D } from 'three';
+import { Mesh, Object3D,Vector4 } from 'three';
 import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
@@ -33,6 +33,7 @@ import LUTEffect from '../effect/LUTEffect';
 import { PostEffectType } from '../enum';
 import ColorCorrectEffect from '../effect/ColorCorrectEffect';
 import SSREffect from '../effect/SsrEffect';
+import FlowEffect from '../effect/FlowEffect';
 
 class EffectManager {
   constructor(sceneObj) {
@@ -74,6 +75,7 @@ class EffectManager {
     this.addColorCorrectEffect(_config.postEffect.colorCorrect);
     this.addSsaoEffect(_config.postEffect.ssao);
     this.addSsrEffect(_config.postEffect.ssr);
+    // this.addFlowEffect(_config.postEffect.flow);
     this.addEffects();
   }
 
@@ -590,7 +592,26 @@ class EffectManager {
     if (opts.enable) {
       this._effectList.push(this._passes.depthSSRPass);
       // this._effectList.push(this._passes.normalSsrPass);
-      this._effectList.push(pass);
+      this._effectList.push(this._passes.ssrPass);
+    }
+  }
+
+  /**
+   * @description 后处理扫光
+   * @param {*} opts 
+   */
+  addFlowEffect(opts) {
+    const lightColor = BaseUtils.hexToRgb(opts.color);
+    const effect = new FlowEffect(this._renderer, this._scene, this.camera, {
+      intensity:1,
+      speed:1,
+      color:new Vector4(lightColor[0],lightColor[1],lightColor[2],1.0)
+    });
+    this.flowEffect = effect;
+    const pass = new EffectPass(this._camera, effect);
+    this._passes.flowPass = pass;
+    if (opts.enable) {
+      this._effectList.push(this._passes.flowPass);
     }
   }
 
@@ -1102,6 +1123,94 @@ class EffectManager {
 
   get ssrMaxDistance() {
     return this.ssrEffect.maxDistance;
+  }
+
+  /**
+   * @description 设置扫光对象数组
+   * @param  {Array}
+   */
+  set flowSelectObject(value) {
+    if (Array.isArray(value)) {
+      this.flowEffect.selectedObjects = value;
+    }
+  }
+
+  get flowSelectObject() {
+    return this.flowEffect.selectedObjects;
+  }
+
+  /**
+   * @description 设置是否开启扫光
+   * @param  {boolean}
+   */
+  set enableFlow(enable) {
+    this._enableFlow = enable;
+    this._passes.flowPass.enabled = enable;
+    if (!enable) {
+      this.removeEffect('flow');
+    } else {
+      this.addEffect('flow');
+    }
+  }
+
+  get enableFlow() {
+    return this._passes.flowPass.enabled;
+  }
+
+  /**
+   * @description 设置扫光速度
+   * @param {number} value
+   */
+  set flowSpeed(value) {
+    this.flowEffect.speed = value;
+  }
+
+  get flowSpeed() {
+    return this.flowEffect.speed;
+  }
+
+  /**
+   * @description 设置扫光颜色
+   * @param {string} value
+   */
+  set flowColor(value) {
+    if(BaseUtils.isColorString(value)) {
+      const color  = BaseUtils.hexToRgb(value);
+      // eslint-disable-next-line prefer-destructuring
+      this.flowEffect.lightColor.x = color[0];
+      // eslint-disable-next-line prefer-destructuring
+      this.flowEffect.lightColor.y = color[1];
+      // eslint-disable-next-line prefer-destructuring
+      this.flowEffect.lightColor.z = color[2];
+    }
+  }
+
+  get flowColor() {
+    return this._flowColor;
+  }
+
+  /**
+   * @description 设置扫光出生点
+   * @param {string} value
+   */
+  set flowPosition(value) {
+    this.flowEffect.position = value;
+  }
+
+  get flowPosition() {
+    return this.flowEffect.position;
+  }
+
+  /**
+   * @description 设置扫光强度
+   * @param {number} value
+   */
+  set flowIntensity(value) {
+    this.flowEffect.intensity = value;
+  }
+
+  get flowIntensity() {
+    return this.flowEffect.intensity;
   }
 }
 

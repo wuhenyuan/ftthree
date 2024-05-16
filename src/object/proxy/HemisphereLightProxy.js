@@ -73,9 +73,11 @@ export default class HemisphereLightProxy extends LightProxy {
     super.deserialize(data);
     // 以下是复原自身特有部分，如果是聚光灯 就类似angle属性的反序列化
     if (this.node) {
-      this.skyColor = data.skyColor;
-      this.groundColor = data.groundColor;
+      // this.skyColor = data.skyColor;
+      // this.groundColor = data.groundColor;
       this.castShadow = false;
+      this.resetProperty('skyColor', data);
+      this.resetProperty('groundColor', data);
       // this.isHelper = data.isHelper;
     }
   }

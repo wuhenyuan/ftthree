@@ -43,15 +43,17 @@ class MeshStandardWithFlowMaterial extends MeshStandardMaterial {
     /** 光的颜色 */
     this.lightColor = new Vector4(0.27843139, 0.98823529, 0.90588236, 1.0);
     /** 光强 */
-    this.lightIntensity = 0.9;
+    this.lightIntensity = 1.0;
 
-    this.__flowMapPatternTexture =null;
+    this._flowMapPatternTexture =null;
+
+    this.speed = 1;
     new TextureLoader().load(ringOrigin,(texture)=>{
-        this.flowMapPatternTexture = texture;
-        this.flowMapPatternTexture.wrapS = RepeatWrapping;
-        this.flowMapPatternTexture.wrapT = RepeatWrapping;
-        this.flowMapPatternTexture.magFilter = LinearFilter;
-        this.flowMapPatternTexture.minFilter = LinearFilter;
+        this._flowMapPatternTexture = texture;
+        this._flowMapPatternTexture.wrapS = RepeatWrapping;
+        this._flowMapPatternTexture.wrapT = RepeatWrapping;
+        this._flowMapPatternTexture.magFilter = LinearFilter;
+        this._flowMapPatternTexture.minFilter = LinearFilter;
     }); // 扫光纹理
 
     this.addEventListener('dispose', event => {
@@ -227,7 +229,6 @@ class MeshStandardWithFlowMaterial extends MeshStandardMaterial {
    * @private
    */
   onBeforeRender(renderer) {
-    debugger;
     if (this._flowTextureRTNeedUpdate) {
       this.updateFlowTextureRT(
         renderer,
@@ -242,7 +243,7 @@ class MeshStandardWithFlowMaterial extends MeshStandardMaterial {
 
     const uniforms = this._uniforms;
     if (uniforms) {
-      const animationElapseSeconds = (performance.now() - this._animationStartTime) / 1000.0;
+      const animationElapseSeconds = (performance.now() - this._animationStartTime) / 40000.0;
       const x = Math.min(1.0, animationElapseSeconds);
       const y = this.animateTimingFunc(x);
       const size = 1000.0;
@@ -263,6 +264,7 @@ class MeshStandardWithFlowMaterial extends MeshStandardMaterial {
    * 触发扫光动画
    */
   dropLight() {
+    console.log('启动扫光啦');
     this._animationStartTime = performance.now();
   }
 

@@ -182,7 +182,7 @@ class BaseUtils {
 
   /**
    * @description 判断是否是颜色字符串
-   * @param {string} value -  - 颜色字符串
+   * @param {string} value - 颜色字符串
    * @returns
    */
   static isColorString(value) {
@@ -206,6 +206,19 @@ class BaseUtils {
       }
     }
     return false;
+  }
+
+  static hexToRgb(hex) {
+    // 通过位操作符提取 RGB 值
+    // eslint-disable-next-line no-param-reassign
+    hex = Math.floor( hex );
+
+		const r = ( hex >> 16 & 255 ) / 255;
+		const g = ( hex >> 8 & 255 ) / 255;
+		const b = ( hex & 255 ) / 255;
+   
+    // 返回 RGB 颜色值
+    return [r,g,b];
   }
 
   /**
@@ -237,7 +250,7 @@ class BaseUtils {
   }
 
   /**
-   * @param {string}url -  -路径
+   * @param {string}url -路径
    * @description 判断是否图片格式
    */
   static isImage(url) {

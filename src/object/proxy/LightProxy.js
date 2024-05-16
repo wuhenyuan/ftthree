@@ -70,9 +70,9 @@ export default class LightProxy extends BaseProxy {
       this.node = node;
       if (node) {
         super.deserialize(data);
-        this.color = data.color || 0xffffff;
-        this.intensity = data.intensity;
-        this.specular = data.specular;
+        this.resetProperty('intensity', data);
+        this.resetProperty('color', data);
+        this.resetProperty('specular', data);
       }
     }
   }

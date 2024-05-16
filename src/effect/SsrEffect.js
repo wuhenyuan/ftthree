@@ -17,7 +17,7 @@ export default class SSREffect extends Effect {
    * @param opts.height
    * @param opts.scene - 需要反射的模型图层
    * @param opts.opacity -  -透明度
-   * @param opts.groundReflector -  - 反射地面
+   * @param opts.groundReflector  - 反射地面
    * @param opts.enable
    * @param {object} opts
    */

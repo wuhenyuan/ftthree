@@ -200,15 +200,17 @@ export default class SpotLightProxy extends LightProxy {
       this.castShadow = data.isCastShadow;
       this.mapSize = data.mapSize;
       // this.camera = { near: 60, far: data.distance || 8192 };
-      this.bias = data.bias || 0;
-      this.radius = data.radius || 1;
-      this.normalBias = data.normalBias || 0;
-      this.angle = data.angle;
-      this.distance = data.distance;
-      this.focus = data.focus || 1;
-      this.decay = data.decay || 1;
-      this.penumbra = data.penumbra || 0.62;
-      this.shadowDecay = data.shadowDecay || 1;
+
+      this.resetProperty('bias', data);
+      this.resetProperty('focus', data);
+      this.resetProperty('radius', data);
+      this.resetProperty('normalBias', data);
+      this.resetProperty('distance', data);
+      this.resetProperty('isHelper', data);
+      this.resetProperty('decay', data);
+      this.resetProperty('penumbra', data);
+      this.resetProperty('angle', data);
+      this.resetProperty('shadowDecay', data);
     }
   }
 }

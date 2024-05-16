@@ -153,6 +153,12 @@ const config = {
           pulsePeriod: 0,
           visColor: 0xff9600,
           hidColor: 0x2b0d00
+        },
+        flow:{
+            enable: true,
+            intensity: 1,
+            color: 0x3e706a,
+            position: [0, 0, 0]
         }
       }
     }
@@ -1783,5 +1789,7 @@ const app = new App(container, config);
 console.log(app);
 
 window.ftApp = app;
+
+
 
 

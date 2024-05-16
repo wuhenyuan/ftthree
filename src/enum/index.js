@@ -236,7 +236,8 @@ const PostEffectType = {
   dof: ['dofPass'],
   colorCorrect: ['colorCorrectPass'],
   ssr: ['depthSSRPass', 'ssrPass'],
-  normal: ['normalSsrPass']
+  normal: ['normalSsrPass'],
+  flow:['flowPass']
 };
 
 const MOUSE = {

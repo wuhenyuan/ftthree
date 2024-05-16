@@ -159,17 +159,16 @@ export default class DirectionalLightProxy extends LightProxy {
 
       this.objects.lightLayer.add(targetProxy.node);
 
-      this.castShadow = data.isCastShadow;
-      this.mapSize = data.mapSize;
-      this.camera = data.camera || { near: 1, far: 2000 };
-      this.bias = data.bias || -0.000125;
-      this.cameraLeft = -data.scope || -2048;
-      this.cameraRight = data.scope || 2048;
-      this.cameraTop = data.scope || 2048;
-      this.cameraBottom = -data.scope || -2048;
-      // this.focus = data.focus || 1;
-      this.radius = data.radius || 2;
-      this.isHelper = data.isHelper;
+      this.resetProperty('castShadow', data);
+      this.resetProperty('mapSize', data);
+      this.resetProperty('camera', data);
+      this.resetProperty('bias', data);
+      this.resetProperty('cameraLeft', data);
+      this.resetProperty('cameraRight', data);
+      this.resetProperty('cameraTop', data);
+      this.resetProperty('cameraBottom', data);
+      this.resetProperty('radius', data);
+      this.resetProperty('isHelper', data);
     }
   }
 }
