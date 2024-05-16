@@ -3,6 +3,27 @@ import {
   Mesh,
 } from 'three';
 import BaseProxy from '../BaseProxy';
+import fire1 from '../../../assets/texture/fire/1.png';
+import fire2 from '../../../assets/texture/fire/2.png';
+import fire3 from '../../../assets/texture/fire/3.png';
+import fire4 from '../../../assets/texture/fire/4.png';
+import fire5 from '../../../assets/texture/fire/5.png';
+import fire6 from '../../../assets/texture/fire/6.png';
+import fire7 from '../../../assets/texture/fire/7.png';
+import fire8 from '../../../assets/texture/fire/8.png';
+import fire9 from '../../../assets/texture/fire/9.png';
+import fire10 from '../../../assets/texture/fire/10.png';
+
+import fountain1 from '../../../assets/texture/fountain/1.png';
+import fountain2 from '../../../assets/texture/fountain/2.png';
+import fountain3 from '../../../assets/texture/fountain/3.png';
+import fountain4 from '../../../assets/texture/fountain/4.png';
+import fountain5 from '../../../assets/texture/fountain/5.png';
+import fountain6 from '../../../assets/texture/fountain/6.png';
+import fountain7 from '../../../assets/texture/fountain/7.png';
+import fountain8 from '../../../assets/texture/fountain/8.png';
+import fountain9 from '../../../assets/texture/fountain/9.png';
+import fountain10 from '../../../assets/texture/fountain/10.png';
 
 export default class SmokeProxy extends BaseProxy {
   static type = 'Smoke';
@@ -215,10 +236,8 @@ export default class SmokeProxy extends BaseProxy {
 
   addSmoke() {
     // 初始化数值
-    const { appearance, bloom, dirUrl, height, id, name, size, speed, texture, isBloom } = this.data;
+    const { appearance, bloom, dirUrl, height, id, name, size, speed, texture, isBloom, type } = this.data;
     const style = { size, speed, appearance, isBloom, bloom};
-    this.dirUrl = dirUrl;
-    this.texture =texture;
     this.height = height;
     this.style = style;
 
@@ -227,6 +246,16 @@ export default class SmokeProxy extends BaseProxy {
     this.focus = [];
     this.material = [];
     let num = 0;
+    if(type === 'fire') {
+      this.dirUrl = '';
+      this.texture = [fire1, fire2, fire3, fire4, fire5, fire6, fire7, fire8, fire9, fire10];
+    } else if(type === 'fountain') {
+      this.dirUrl = '';
+      this.texture = [fountain1, fountain2, fountain3, fountain4, fountain5, fountain6, fountain7, fountain8, fountain9, fountain10];
+    } else {
+      this.dirUrl = dirUrl;
+      this.texture =texture;
+    }
     for (let i = 0; i < this.texture.length; i++) {
       // todo: resolve eslint
       // eslint-disable-next-line no-loop-func
