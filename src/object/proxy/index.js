@@ -31,6 +31,7 @@ import VolumeLightProxy from './VolumeLightProxy';
 import GroupProxy from './GroupProxy';
 import LightIconProxy from './LightIconProxy';
 import TileSetProxy from './TileSetProxy';
+import SmogProxy from './point/SmogProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -62,4 +63,5 @@ export default function registerProxy(context) {
   context.registerProxy(GroupProxy);
   context.registerProxy(LightIconProxy);
   context.registerProxy(TileSetProxy);
+context.registerProxy(SmogProxy);
 }

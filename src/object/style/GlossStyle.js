@@ -8,7 +8,7 @@ export default class GlossStyle extends StandardStyle {
   constructor(object) {
     super(object);
     this._glossColor = null; // 高光颜色
-    this._glossPower = null; // 高光锐利程度
+    this._glossPower = null; // 高光锐利程度 光泽度
     this.entering = false;
   }
 

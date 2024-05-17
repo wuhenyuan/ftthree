@@ -106,7 +106,8 @@ const ProxyMappingType = {
   volumeLight: 'VolumeLight',
   group: 'Group',
   lightIcon: 'LightIcon',
-  tileSet: 'TileSet'
+  tileSet: 'TileSet',
+  smog: 'Smog'
 };
 
 /**
@@ -139,7 +140,8 @@ const NodeMappingType = {
   layer: 'Layer',
   volumeLight: 'VolumeLight',
   group: 'Group',
-  tileSet: 'TileSet'
+  tileSet: 'TileSet',
+  smog: 'Smog'
 };
 
 /**

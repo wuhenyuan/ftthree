@@ -311,6 +311,7 @@ export default class ModelProxy extends EffectProxy {
       // 注册动画
       this.signRegistUpdate = true;
       this.app.animationManager.regist(this.animationKey, (delta, time) => {
+        if (!this.node || !this.node.parent || !this.node.visible) return;
         this.node.onUpdate(delta, time);
       });
     }
