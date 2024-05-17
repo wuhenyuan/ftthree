@@ -1,7 +1,4 @@
-import {
-  ShaderChunk,
-  Color,
-} from 'three';
+import { ShaderChunk, Color } from 'three';
 import BaseNode from '../../BaseNode';
 
 if (!ShaderChunk.VOLUME_LIGHT_SIGN) {
@@ -83,7 +80,7 @@ export default class VolumeLightNode extends BaseNode {
     super();
 
     this.isLightNode = true;
-    this.iVolumeLightNode = true;
+    this.isVolumeLightNode = true;
 
     this.type = 'VolumeLight';
 

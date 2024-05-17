@@ -90,7 +90,12 @@ export default class VolumeLightRenderer {
   // 注册材质
   registerMaterial(material) {
     if (!material || material._isRegister || !this.materials) return;
-    if (!material.isMeshLambertMaterial && !material.isMeshPhongMaterial && !material.isMeshStandardMaterial) return;
+    if (
+      !material.isMeshLambertMaterial &&
+      !material.isMeshPhongMaterial &&
+      !material.isMeshStandardMaterial
+    )
+      return;
     material._isRegister = true;
     material.defines = {
       ...material.defines,
@@ -106,14 +111,14 @@ export default class VolumeLightRenderer {
       if (el.material) {
         ObjectUtils.utilsTraverseMaterial(el.material, mtl => {
           this.registerMaterial(mtl);
-        })
+        });
       }
     });
   }
 
   // 注册光
   registerLight(object) {
-    if (!object || object._isRegister || !object.iVolumeLightNode) return null;
+    if (!object || object._isRegister || !object.isVolumeLightNode) return null;
     object._isRegister = true;
     this.lights.push(object);
 
@@ -195,8 +200,8 @@ export default class VolumeLightRenderer {
 
     const vector = new Vector3();
     const color = new Color();
-    
-    materials.forEach((material) => {
+
+    materials.forEach(material => {
       const { uniforms } = renderer.properties.get(material);
       this.setupUniforms(uniforms);
     });
