@@ -36,7 +36,7 @@ export default {
       externalHelpers: true,
       plugins: [['@babel/plugin-transform-runtime']]
     }),
-    images({ include: ['**/*.png', '**/*.jpg'] }),
+    images({ include: ['**/*.png', '**/*.jpg', '**/*.jpeg'] }),
     uglify()
   ],
   output: {
