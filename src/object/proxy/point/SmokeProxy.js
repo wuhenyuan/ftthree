@@ -208,6 +208,15 @@ export default class SmokeProxy extends BaseProxy {
     this.node.count = value;
   }
 
+  set path(value) {
+    this._path = value;
+    this.node.path = value;
+  }
+
+  get path() {
+    return this._path;
+  }
+
 
   /**
    *  序列化方法
@@ -236,7 +245,7 @@ export default class SmokeProxy extends BaseProxy {
 
   addSmoke() {
     // 初始化数值
-    const { appearance, bloom, dirUrl, height, id, name, size, speed, texture, isBloom, type } = this.data;
+    const { appearance, bloom, dirUrl, height, id, name, size, speed, texture, isBloom, type, path } = this.data;
     const style = { size, speed, appearance, isBloom, bloom};
     this.height = height;
     this.style = style;
@@ -276,9 +285,13 @@ export default class SmokeProxy extends BaseProxy {
     this.coord = [];
     this.list = 0;
     this.count = [];
-    this.node.addParticle(this.position);
+    this.path = path;
     // 注册动画
-    this.app.animationManager.regist(`${name}Update_${id}`, this.update.bind(this, undefined, undefined));
+    this.app.animationManager.regist(`${name}Update_${id}`, this.updateMapAppearance.bind(this, undefined, undefined));
+  }
+
+  updateMapAppearance(){
+    this.node.updateMapAppearance();
   }
 
   // 修改

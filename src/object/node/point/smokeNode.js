@@ -189,6 +189,42 @@ export default class SmokeNode extends BaseNode {
     return this._basic;
   }
 
+  set path(value) {
+    if(value && value.length > 0) {
+      if(!this.path) {
+        for(let i = 0; i < (value.length / 3); i++) {
+          this.addParticle([value[i * 3], value[i * 3 + 1], value[i * 3 + 2]]);
+        }
+      } else if(this.path.length < value.length) {
+        const addPath = value.slice(this.path.length, value.length);
+        for(let i = 0; i < (this.path.length / 3); i ++) {// 更新pos
+          this.upPosData(i,[value[i * 3], value[i * 3 + 1], value[i * 3 + 2]]);
+        }
+        for(let i = 0; i < (addPath.length / 3); i++) {// add---push 添加操作
+          this.addParticle([addPath[i * 3], addPath[i * 3 + 1], addPath[i * 3 + 2]]);
+        }
+      } else if(this.path.length > value.length) {
+        for(let i = 0; i < (value.length / 3); i ++) {// 更新pos
+          this.upPosData(i,[value[i * 3], value[i * 3 + 1], value[i * 3 + 2]]);
+        }
+        const subNum = this.path.length - value.length;
+        for(let i = 0; i < subNum / 3; i++){// remove
+          const num = (this.path.length) / 3 - i - 1;
+          this.removePartical(num);
+        }
+      } else if(this.path.length === value.length) {
+        for(let i = 0; i < (value.length / 3); i ++) {// 更新pos
+          this.upPosData(i,[value[i * 3], value[i * 3 + 1], value[i * 3 + 2]]);
+        }
+      }
+      this._path = value;
+    }
+  }
+
+  get path() {
+    return this._path;
+  }
+
   /**
    *  序列化方法
    */
@@ -246,10 +282,21 @@ export default class SmokeNode extends BaseNode {
     }
     this.basicPoint[this.list].add(this.coord[this.list]);
     this.count[this.list] = Math.random() * this.texture.length;
-    this.list++;
+    this.list++;      
+  }
+
+  removePartical(num) {
+    this.coord.splice(num, 1);
+    this.basic.remove(this.basicPoint[num]);
+    this.basicPoint.splice(num, 1);
+    this.list--;
   }
 
   update(path, style) {
+    if(style && style.position) {
+      const { position } = style;
+      this.position.set(position[0], position[1], position[2]);      
+    }
     this.updateGeometry(path, style);
     this.updateMaterial(style);
     this.updateMapAppearance();
