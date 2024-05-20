@@ -138,4 +138,3 @@ export default class Box3Mixin extends Box3 {
   }
 }
 
-Window.Box3Mixin = Box3Mixin;

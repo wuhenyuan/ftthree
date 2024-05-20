@@ -118,7 +118,11 @@ export default class SmogProxy extends EffectProxy {
 
     const { scene } = await this.app.loader.load('http://10.0.3.243:60034/version-test/assets/scene/tempModel/烟雾.glb');
     this.node.setGeometry(scene.children[0].geometry);
-    scene.children[0].geometry.scale(0.02, 0.02, 0.02);
+    if (!scene.children[0].geometry._signScale) {
+      scene.children[0].geometry.scale(0.02, 0.02, 0.02);
+      scene.children[0].geometry._signScale = true;
+    }
+    
     if (data.path && data.path.length) {
       this.node.setPath(data.path);
     }
