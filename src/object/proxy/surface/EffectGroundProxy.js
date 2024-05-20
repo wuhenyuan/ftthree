@@ -370,7 +370,8 @@ export default class EffectGroundProxy extends BaseProxy {
    */
   set glowFactor(value) {
     this._glowFactor = value;
-    if (this.effectGround) this.effectGround[1].material.uniforms.glowFactor.value = value;
+    if (this.effectGround && this.effectGround?.length > 0)
+      this.effectGround[1].material.uniforms.glowFactor.value = value;
   }
 
   get glowFactor() {
@@ -382,7 +383,7 @@ export default class EffectGroundProxy extends BaseProxy {
    */
   set flowColor(value) {
     this._flowColor = value;
-    if (this.effectGround)
+    if (this.effectGround && this.effectGround?.length > 0)
       this.effectGround[1].material.uniforms.flowColor.value = new Color(value);
   }
 
@@ -395,7 +396,8 @@ export default class EffectGroundProxy extends BaseProxy {
    */
   set opacity(value) {
     this._opacity = value;
-    if (this.effectGround) this.effectGround[1].material.uniforms.opacity.value = value;
+    if (this.effectGround && this.effectGround?.length > 0)
+      this.effectGround[1].material.uniforms.opacity.value = value;
   }
 
   get opacity() {
