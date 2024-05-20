@@ -164,7 +164,7 @@ void main() {
 
 	ReflectedLight reflectedLight = ReflectedLight( vec3( 0.0 ), vec3( 0.0 ), vec3( 0.0 ), vec3( 0.0 ) );
 
-    reflectedLight.indirectDiffuse += vec3( 1.0 );
+  reflectedLight.indirectDiffuse += vec3( 1.0 );
 
 	reflectedLight.indirectDiffuse *= diffuseColor.rgb;
 
@@ -282,21 +282,21 @@ export default class SmogNode extends BaseNode {
   }
 
   setPath(path, size, rotationY) {
-    this.remove( ...this.children.filter(el => el._isSmogMesh) )
-    for(let i = 0; i < path.length; i += 3) {
+    this.remove(...this.children.filter(el => el._isSmogMesh));
+    for (let i = 0; i < path.length; i += 3) {
       const target = new Mesh(this.geometry, material);
       target._isSmogMesh = true;
       target.position.fromArray(path, i);
-      this.add(target)
+      this.add(target);
     }
 
     if (size !== undefined) {
       this.setSize(size);
-    } 
+    }
 
     if (rotationY !== undefined) {
       this.setRotationY(rotationY);
-    } 
+    }
   }
 
   setSize(size) {
@@ -331,7 +331,7 @@ export default class SmogNode extends BaseNode {
 
   setGeometry(geo) {
     if (geo.isBufferGeometry) {
-     if (this.geometry) this.geometry.dispose();
+      if (this.geometry) this.geometry.dispose();
       this.geometry = geo;
     }
   }
@@ -379,7 +379,7 @@ export default class SmogNode extends BaseNode {
   }
 
   // onBeforeRender() {
-  //   if (material._signUpdate) return; 
+  //   if (material._signUpdate) return;
   //   this.onUpdate();
   //   material._signUpdate = true;
   // }
