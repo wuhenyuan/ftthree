@@ -256,8 +256,8 @@ class App {
 
     if (params.far !== undefined) this.camera.far = params.far;
     if (params.near !== undefined) this.camera.near = params.near;
-    this.camera.position = params.position;
-    this.camera.target = params.target;
+    if (Array.isArray(this.camera.position) && !Array.isArray(this.camera.position[0])) this.camera.position = params.position;
+    if (Array.isArray(this.camera.target) && !Array.isArray(this.camera.target[0])) this.camera.target = params.target;
 
     this.scene.add(this.activeCamera);
 
