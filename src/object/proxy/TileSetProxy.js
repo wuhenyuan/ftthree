@@ -151,4 +151,11 @@ export default class TileSetProxy extends BaseProxy {
   get size(){
     return this._size
   }
+
+  update(param) {
+    this.errorTarget = param.errorTarget || this.errorTarget;
+    this.size = param.size || this.size;
+    this.rotation = param.rotation || this.rotation;
+    this.position = param.position || this.position;
+  }
 }
