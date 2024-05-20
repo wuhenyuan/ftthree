@@ -9,7 +9,7 @@ import {
   TextureLoader,
   RepeatWrapping
 } from 'three';
-import { ObjectUtils, MathTool } from '../../../utils';
+import { ObjectUtils, MathTool, BaseUtils } from '../../../utils';
 import BaseNode from '../BaseNode';
 import sampler0 from '../../../assets/texture/smog/VysuLJxkIb0sbtTe9NAFt.png';
 import sampler1 from '../../../assets/texture/smog/HwPVFfTmM4zUOLDc0gtK1.jpeg';
@@ -290,11 +290,11 @@ export default class SmogNode extends BaseNode {
       this.add(target);
     }
 
-    if (size !== undefined) {
+    if (BaseUtils.isValid(size)) {
       this.setSize(size);
     }
 
-    if (rotationY !== undefined) {
+    if (BaseUtils.isValid(rotationY)) {
       this.setRotationY(rotationY);
     }
   }
