@@ -42,20 +42,21 @@ export default class RepeatWallProxy extends WallProxy {
     const {
       id,
       name,
-      facePosition,
+      // facePosition,
       color,
       direction,
-      faceOpacity,
-      faceRepeat,
-      callback,
+      // faceOpacity,
+      // faceRepeat,
+      // callback,
       height,
       path,
-      faceColor
+      // faceColor,
+      speed,
+      glow
     } = this.data;
-    const { position, scale } = this;
+    // const { position, scale } = this;
     this.height = height;
     this.path = path;
-    const { data } = this;
 
     this.node.createWall({
       color,
@@ -64,23 +65,25 @@ export default class RepeatWallProxy extends WallProxy {
       direction
     });
 
-    if (facePosition === 1 || facePosition === -1) {
-      this.node.createFace({
-        facePosition,
-        color: faceColor,
-        faceOpacity,
-        faceMap: this.faceMapTexture,
-        faceAlphaMap: this.faceAlphaMapTexture,
-        repeat: faceRepeat,
-        callback,
-        position,
-        scale,
-        path
-      });
-    }
+    this.createWallFace();
+
+    // if (facePosition === 1 || facePosition === -1) {
+    //   this.node.createFace({
+    //     facePosition,
+    //     color: faceColor,
+    //     faceOpacity,
+    //     faceMap: this.faceMapTexture,
+    //     faceAlphaMap: this.faceAlphaMapTexture,
+    //     repeat: faceRepeat,
+    //     callback,
+    //     position,
+    //     scale,
+    //     path
+    //   });
+    // }
     if (this.wall) {
-      this.speed = data.speed;
-      this.glow = data.glow;
+      this.speed = speed;
+      this.glow = glow;
       this.direction = direction;
       // this.faceColor = data.faceColor;
       // this.faceOpacity = data.faceOpacity;

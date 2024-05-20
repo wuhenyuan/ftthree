@@ -1,6 +1,6 @@
 import { RepeatWrapping } from 'three';
 import BaseProxy from './BaseProxy';
-import { ObjectUtils } from '../../utils';
+import { ObjectUtils, BaseUtils } from '../../utils';
 
 export default class LineProxy extends BaseProxy {
   static type = 'Line';
@@ -156,6 +156,29 @@ export default class LineProxy extends BaseProxy {
 
   get opacity() {
     return this.node.style.opacity;
+  }
+
+  get glow() {
+    return this._glow;
+  }
+
+  /**
+   * @description 设置/获取对象是否泛光
+   * @param {boolean} value - 是否泛光
+   */
+  set glow(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (_value === this._glow || !this.node) return;
+    this._glow = value;
+    if (_value) {
+      this.node.traverse(el => {
+        this.app.EffectManager.bloomEffect.selection.add(el);
+      });
+    } else {
+      this.node.traverse(el => {
+        this.app.EffectManager.bloomEffect.selection.delete(el);
+      });
+    }
   }
 
   /**

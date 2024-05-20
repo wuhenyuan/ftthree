@@ -45,7 +45,6 @@ export default class CubeHeatMapProxy extends BaseProxy {
     this.node.path = value;
     if (this.cubeHeatMap) {
       this.node.setMapInstance();
-      // this.position = this.node._position;
     }
   }
 
@@ -62,7 +61,6 @@ export default class CubeHeatMapProxy extends BaseProxy {
     if (this.cubeHeatMap) {
       this.cubeHeatMap.material.uniforms.maxValue.value = value;
       this.node.setMapInstance();
-      // this.position = this.node._position;
     }
   }
 
@@ -236,7 +234,6 @@ export default class CubeHeatMapProxy extends BaseProxy {
         this.opacity = opacity;
         this.node.creatHeatMap(data, canvas);
         this.wireframe = wireframe;
-        this.position = this.node._position;
       }
     }
   }

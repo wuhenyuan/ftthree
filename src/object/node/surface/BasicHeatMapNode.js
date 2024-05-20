@@ -129,6 +129,7 @@ export default class BasicHeatMapNode extends BaseNode {
     });
     heatmapInstance.setData(heatMapData);
     heatmapInstance.repaint();
+    this.heatmapInstance = heatmapInstance;
     const texture = new Texture(heatmapInstance._renderer.canvas);
     texture.minFilter = LinearFilter;
     texture.magFilter = LinearFilter;

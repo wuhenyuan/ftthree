@@ -217,7 +217,7 @@ export default class WallProxy extends BaseProxy {
   set faceColor(value) {
     if (value) {
       this._faceColor = value;
-      this.face.material.color.set(new Color(value));
+      if (this.face) this.face.material.color.set(new Color(value));
     }
   }
 
@@ -230,7 +230,7 @@ export default class WallProxy extends BaseProxy {
    */
   set faceRepeat(value) {
     this._faceRepeat = value;
-    this.face.material.map.repeat.set(value || 1, 1);
+    if (this.face) this.face.material.map.repeat.set(value || 1, 1);
   }
 
   get faceRepeat() {
@@ -242,7 +242,7 @@ export default class WallProxy extends BaseProxy {
    */
   set faceOpacity(value) {
     this._faceOpacity = value;
-    this.face.material.opacity = value;
+    if (this.face) this.face.material.opacity = value;
   }
 
   get faceOpacity() {
@@ -253,13 +253,18 @@ export default class WallProxy extends BaseProxy {
    * 设置/获取顶面位置
    */
   set facePosition(value) {
+    if (this._facePosition === value) return;
     this._facePosition = value;
     if (value)
-      this.face.position.set(
-        0,
-        value === 1 ? (this.position[1] + this.height) * (this.scale?.[1] || 1) : this.position[1],
-        0
-      );
+      if (this.face)
+        this.face.position.set(
+          0,
+          value === 1
+            ? (this.position[1] + this.height) * (this.scale?.[1] || 1)
+            : this.position[1],
+          0
+        );
+      else this.createWallFace();
     else if (this.face) {
       this.wall.remove(this.face);
       this.face = null;
@@ -268,6 +273,10 @@ export default class WallProxy extends BaseProxy {
 
   get facePosition() {
     return this._facePosition;
+  }
+
+  get glow() {
+    return this._glow;
   }
 
   /**
@@ -303,6 +312,24 @@ export default class WallProxy extends BaseProxy {
       .start();
   }
 
+  createWallFace() {
+    const { facePosition, faceOpacity, faceRepeat, callback, path, faceColor } = this;
+    if (facePosition === 1 || facePosition === -1) {
+      this.node.createFace({
+        facePosition,
+        color: faceColor,
+        faceOpacity,
+        faceMap: this.faceMapTexture,
+        faceAlphaMap: this.faceAlphaMapTexture,
+        repeat: faceRepeat,
+        callback,
+        position: this.position,
+        scale: this.scale,
+        path
+      });
+    }
+  }
+
   /**
    *  序列化方法
    */
@@ -315,5 +342,12 @@ export default class WallProxy extends BaseProxy {
    */
   async deserialize(data) {
     super.deserialize(data);
+    const { facePosition, faceOpacity, faceRepeat, callback, path, faceColor } = this.data;
+    this.facePosition = facePosition;
+    this.faceOpacity = faceOpacity;
+    this.faceRepeat = faceRepeat;
+    this.callback = callback;
+    this.path = path;
+    this.faceColor = faceColor;
   }
 }

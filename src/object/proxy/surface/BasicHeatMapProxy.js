@@ -7,11 +7,11 @@ export default class BasicHeatMapProxy extends BaseProxy {
     super(app, params);
     this.isBasicHeatMap = true; // 标识
     this.isGraphElement = true;
-    this._dimension = null;
-    this._height = null;
+    this._dimension = '2d';
+    this._height = 100;
     this._size = null;
     this._tempSize = null;
-    this._path = [1, 0, 0, -1, 0, 0];
+    this._path = [];
   }
 
   get basicHeatMap() {
@@ -22,9 +22,11 @@ export default class BasicHeatMapProxy extends BaseProxy {
    * 设置/获取速度
    */
   set dimension(value) {
+    if (!value && value === this._dimension) return;
     this._dimension = value;
     if (this.basicHeatMap) {
       this.node.remove(this.basicHeatMap);
+      document.body.removeChild(this.heatmapCanvans);
       this.initBasicHeatMap();
     }
   }
@@ -40,14 +42,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this._path = value || [];
     if (!this.points && value.length > 3) this.initBasicHeatMap();
     if (this.basicHeatMap) {
-      // this.node.remove(this.basicHeatMap);
-      // this.initBasicHeatMap();
-      // this.basicHeatMap = null;
-      // this.removeNode(this.node);
-      // this.node = null;
-      // this.deserialize({ ...this.data, path: value });
-
-      this.updateSize();
+      this._tempSize = this.node.getSize(value);
       this.basicHeatMap.scale.x = this._tempSize.x / this._size.x;
       this.basicHeatMap.scale.y = this._tempSize.z / this._size.z;
       this.basicHeatMap.updateMatrixWorld(true);
@@ -62,6 +57,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
    * 设置/获取高度
    */
   set height(value) {
+    if (!value && value === this._height) return;
     this._height = value;
     if (this.dimension === '3d' && this.basicHeatMap)
       this.basicHeatMap.material.uniforms.heightRatio.value = value;
@@ -83,12 +79,8 @@ export default class BasicHeatMapProxy extends BaseProxy {
     return this._density;
   }
 
-  updateSize() {
-    this._tempSize = this.node.getSize(this.path);
-  }
-
   getPoints() {
-    this.updateSize();
+    this._tempSize = this.node.getSize(this.path);
     this._size = this._tempSize.clone();
     const points = [];
     for (let i = 0; i < this.density; i += 1) {
@@ -115,6 +107,8 @@ export default class BasicHeatMapProxy extends BaseProxy {
     heatmapCanvans.style.left = '0';
     const app = document.querySelector(`body`);
     app.appendChild(heatmapCanvans);
+
+    this.heatmapCanvans = heatmapCanvans;
 
     const points = [];
 
