@@ -281,7 +281,7 @@ export default class SmogNode extends BaseNode {
     this.loadTexture();
   }
 
-  setPath(path) {
+  setPath(path, size, rotationY) {
     this.remove( ...this.children.filter(el => el._isSmogMesh) )
     for(let i = 0; i < path.length; i += 3) {
       const target = new Mesh(this.geometry, material);
@@ -289,6 +289,14 @@ export default class SmogNode extends BaseNode {
       target.position.fromArray(path, i);
       this.add(target)
     }
+
+    if (size !== undefined) {
+      this.setSize(size);
+    } 
+
+    if (rotationY !== undefined) {
+      this.setRotationY(rotationY);
+    } 
   }
 
   setSize(size) {

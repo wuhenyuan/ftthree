@@ -16,6 +16,7 @@ export default class SmogProxy extends EffectProxy {
     this._size = null; // 尺寸
     this._rotationY = null; // y旋转角度
     this._speed = null; // 速度
+    this._path = null; // 生成的轨迹点
 
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
@@ -80,6 +81,20 @@ export default class SmogProxy extends EffectProxy {
     return this._size;
   }
 
+   /**
+   * @description 设置/获取尺寸百分比
+   * @param {number} value -尺寸
+   */
+   set path(value) {
+    if (value === this._path || !(BaseUtils.isArray(value))) return;
+    this._path = value;
+    this.node.setPath(value, this.size, this.rotationY);
+  }
+
+  get path() {
+    return this._path;
+  }
+
   /**
    * @description 设置/获取y轴旋转
    * @param {number} value -y轴旋转角度
@@ -123,11 +138,12 @@ export default class SmogProxy extends EffectProxy {
       scene.children[0].geometry._signScale = true;
     }
     
-    if (data.path && data.path.length) {
-      this.node.setPath(data.path);
-    }
+    // if (data.path && data.path.length) {
+    //   this.node.setPath(data.path);
+    // }
     super.deserialize(data);
     if (this.node) {
+      this.resetProperty('path', data);
       this.resetProperty('color', data);
       this.resetProperty('luminance', data);
       this.resetProperty('opacity', data);
@@ -136,6 +152,8 @@ export default class SmogProxy extends EffectProxy {
       this.resetProperty('speed', data);
     }
   }
+
+
 
   applyUpate() {
     if (!this.signRegistUpdate) {
