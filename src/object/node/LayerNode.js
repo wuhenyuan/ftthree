@@ -1,4 +1,6 @@
 import BaseNode from './BaseNode';
+import { ObjectUtils } from '../../utils';
+import { _transformEvent } from '../../events';
 
 export default class LayerNode extends BaseNode {
   static type = 'Layer';
@@ -8,6 +10,17 @@ export default class LayerNode extends BaseNode {
   constructor(...args) {
     super(...args);
     this.isLayerNode = true;
+
+    this.addEventListener(_transformEvent.type, () => {
+      const instances = [];
+      this.children.forEach(el => {
+        if (el.instance) ObjectUtils.utilsArrayAddNode(instances, el.instance);
+      });
+      instances.forEach(el => {
+        this.matrix.decompose(el.position, el.quaternion, el.scale);
+        el.updateMatrixWorld(true);
+      });
+    });
   }
 
   // 内部全部准备就绪=true，否则false
