@@ -4,6 +4,18 @@ import testSvg from './assets/testSvg.svg'
 
 const container = document.querySelector('#app');
 const config = {
+  tileSets:[
+    {
+      id: "tileSet",
+      name: 'tileSet',
+      url: 'https://pre.frontop.cloud/public/huanong_university/3dtile/final/01/tileset.json',
+      size: 1,
+      position:[450, 0, 0],
+      rotation:[0, 90, 0],
+      errorTarget: 10,
+      type: 'tileSet',
+    }
+  ],
   environment: {
     renderer: {
       exposure: 0.8,

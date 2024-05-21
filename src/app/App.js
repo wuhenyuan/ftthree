@@ -400,7 +400,7 @@ class App {
   }
 
   initObject(params) {
-    const { models = [], icons = [], layers = [], effects = [], group = [] } = params;
+    const { models = [], icons = [], layers = [], effects = [], group = [], tileSets = [] } = params;
     const loading = res => {
       if (params.loading) params.loading(res);
     };
@@ -411,7 +411,7 @@ class App {
       // return;
     }
 
-    const objects = models.concat(group).concat(icons).concat(layers).concat(effects);
+    const objects = models.concat(tileSets).concat(group).concat(icons).concat(layers).concat(effects);
 
     this.count = objects.length;
     this.currentCount = 0;
