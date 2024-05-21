@@ -215,16 +215,6 @@ const SmogLib = {
   fragmentShader: fragment
 };
 
-const material = new ShaderMaterial({
-  uniforms: UniformsUtils.clone(SmogLib.uniforms),
-  vertexShader: SmogLib.vertexShader,
-  fragmentShader: SmogLib.fragmentShader,
-  transparent: true,
-  depthWrite: false,
-  premultipliedAlpha: true,
-  side: 2
-});
-
 /**
  * 烟雾
  *
@@ -240,6 +230,16 @@ export default class SmogNode extends BaseNode {
     this.isEntityNode = true; // 标识
     this.speed = 1.0;
     this.geometry = null;
+
+    this.material = new ShaderMaterial({
+      uniforms: UniformsUtils.clone(SmogLib.uniforms),
+      vertexShader: SmogLib.vertexShader,
+      fragmentShader: SmogLib.fragmentShader,
+      transparent: true,
+      depthWrite: false,
+      premultipliedAlpha: true,
+      side: 2
+    });
 
     this.createGradientsData(
       [
@@ -284,7 +284,7 @@ export default class SmogNode extends BaseNode {
   setPath(path, size, rotationY) {
     this.remove(...this.children.filter(el => el._isSmogMesh));
     for (let i = 0; i < path.length; i += 3) {
-      const target = new Mesh(this.geometry, material);
+      const target = new Mesh(this.geometry, this.material);
       target._isSmogMesh = true;
       target.position.fromArray(path, i);
       this.add(target);
@@ -337,7 +337,7 @@ export default class SmogNode extends BaseNode {
   }
 
   loadTexture() {
-    if (material._signLoadTexture) return;
+    if (this.material._signLoadTexture) return;
     this.uniforms.sampler_0.value = this.textureLoader.load(sampler0);
     this.uniforms.sampler_1.value = this.textureLoader.load(sampler1);
     this.uniforms.sampler_2.value = this.textureLoader.load(sampler2);
@@ -375,7 +375,7 @@ export default class SmogNode extends BaseNode {
     this.updateUvTransform('sampler_1', 'm_1');
     this.updateUvTransform('sampler_3', 'm_3');
 
-    material._signLoadTexture = true;
+    this.material._signLoadTexture = true;
   }
 
   // onBeforeRender() {
@@ -424,6 +424,6 @@ export default class SmogNode extends BaseNode {
   }
 
   get uniforms() {
-    return material.uniforms;
+    return this.material.uniforms;
   }
 }
