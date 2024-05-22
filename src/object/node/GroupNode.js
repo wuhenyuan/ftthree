@@ -59,7 +59,7 @@ class GroupNode extends NodeMixin(Group) {
     this.dispatchEvent({ type: 'change' });
   }
 
-  setBoxLocal(target, force) {
+  setBoxLocal(target, force=true) {
     ObjectUtils.utilsSetBoxLocal(
       target,
       o => {

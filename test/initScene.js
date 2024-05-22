@@ -25,7 +25,7 @@ const config = {
       value: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg'
     },
     envMap: {
-      type: 'none', // neutral || exr || hdr || png ||jpg || jpeg || none
+      type: 'hdr', // neutral || exr || hdr || png ||jpg || jpeg || none
       path: 'http://10.0.3.243:60034/version-test/scene/11797/49971791-5ce5-49db-a4b2-78bac853fe60.hdr'
     },
     fog: {

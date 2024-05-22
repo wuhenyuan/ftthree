@@ -31,7 +31,7 @@ import {
 import FullScreenQuad from './fullScreenQuad';
 import ringOrigin from '../assets/texture/ring_origin.png';
 
-const fragmentShader = /* glsl */ `
+const fragmentShader =  `
 #include <packing>
 
 uniform sampler2D uDepthTexture;
@@ -46,7 +46,7 @@ uniform float uLightIntensity;
 
 varying vec2 vUv;
 
-void main() {
+void mainImage() {
 
     float depth = unpackRGBAToDepth(texture2D( uDepthTexture, vUv ));
 // #ifdef USE_LOGDEPTHBUF
@@ -75,6 +75,8 @@ void main() {
 }
 `;
 
+
+
 /**
  * @description 后处理扫光
  */
@@ -91,19 +93,19 @@ class FlowEffect extends Effect {
       position = [0, 0, 0]
     }
   ) {
-    super('FlowEffect', fragmentShader, {
+    super('FlowEffect',fragmentShader, {
       blendFunction,
-      uniforms: new Map(
-        ['uDepthTexture', new Uniform(null)],
-        ['uInvViewProjection', new Uniform(new Matrix4())],
-        ['uFlowMatrix', new Uniform(new Matrix4().makeScale(0.0, 0.0, 0.0))],
-        ['uLightOrigin', new Uniform(new Vector3(0, 0, 0))],
+      // uniforms: new Map(
+      //   ['uDepthTexture', new Uniform(null)],
+      //   ['uInvViewProjection', new Uniform(new Matrix4())],
+      //   ['uFlowMatrix', new Uniform(new Matrix4().makeScale(0.0, 0.0, 0.0))],
+      //   ['uLightOrigin', new Uniform(new Vector3(0, 0, 0))],
 
-        ['uFlowTexturevalue', new Uniform(null)],
-        ['uFlowEnabled', new Uniform(false)],
-        ['uLightColor', new Uniform(new Vector4(...color))],
-        ['uLightIntensity', new Uniform(intensity)]
-      ),
+      //   ['uFlowTexturevalue', new Uniform(null)],
+      //   ['uFlowEnabled', new Uniform(false)],
+      //   ['uLightColor', new Uniform(new Vector4(...color))],
+      //   ['uLightIntensity', new Uniform(intensity)]
+      // ),
       vertexShader: /* glsl */ `
 
       varying vec2 vUv;
@@ -567,8 +569,8 @@ class FlowEffect extends Effect {
   }
 
   update() {
-    this.render();
     if (this.enabled && this.selectedObjects.length > 0) {
+      this.render();
       this.dropLight();
     }
   }

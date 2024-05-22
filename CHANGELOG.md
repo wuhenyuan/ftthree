@@ -1,4 +1,4 @@
-## 0.1.1 (2024-05-13)
+## 0.1.1 (2024-05-16)
 
 
 ### ✨ Features | 新功能
@@ -229,6 +229,7 @@
 * **components:** 新增载入json配置场景示例，整理sdk分类 ([f1581ff](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f1581ff))
 * **components:** 新增正射测量 ([82a6c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/82a6c6d))
 * **components:** 新增帧渲染后处理事件 ([30206fc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/30206fc))
+* **components:** 新增指向smoke节点的type——fire 和 fountain ([26b217c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/26b217c))
 * **components:** 新增昼夜变换 ([6bb2d2c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6bb2d2c))
 * **components:** 新增柱状图图层 ([acee60f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/acee60f))
 * **components:** 新增组解组 ([5d3b10a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d3b10a))
@@ -256,6 +257,7 @@
 * **components:** 修复点光源的问题 ([44c6a81](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/44c6a81))
 * **components:** 修复反复设置后处理的问题 ([12fba6b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/12fba6b))
 * **components:** 修复泛光透明问题 ([5d0cf15](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d0cf15))
+* **components:** 修复光源定义属性的方法，新增扫光后处理（未修改完毕） ([2c5d912](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2c5d912))
 * **components:** 修复后处理全部参数更新的出现的bug ([713b168](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/713b168))
 * **components:** 修复后处理Bug ([0c8fa69](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0c8fa69))
 * **components:** 修复景深 ([75c4134](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/75c4134))
@@ -281,6 +283,7 @@
 * **components:** 指针悬停事件，射线检测物体加入iconLayer ([d8dcc3f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d8dcc3f))
 * **components:** 组节点 ([97b32ac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/97b32ac))
 * **components:** app总体结构框架拟定 ([9bc4d15](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bc4d15))
+* **components:** EffectProxy处理描边 ([c806bc1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c806bc1))
 * **components:** fbxloader新增dds以及tga支持 ([ada69e6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ada69e6))
 * **components:** feat: 优化取消动画的注册unlaod逻辑 ([cd63531](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cd63531))
 * **components:** fte重构，框架搭建 ([d5f8db1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d5f8db1))

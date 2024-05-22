@@ -167,7 +167,7 @@ const config = {
           hidColor: 0x2b0d00
         },
         flow: {
-          enable: false,
+          enable: true,
           intensity: 1,
           color: 0x3e706a,
           position: [0, 0, 0]

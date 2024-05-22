@@ -85,13 +85,12 @@ export default class HelperManager {
     if (!this.box) {
       this.createBoxHelper();
     } else {
-        this.removeBoxHelper();
-        if (this.box.node.isGroupChildren) {
-          this.box.node.groupParent.remove(this.box.node);
-        }
-        this.createBoxHelper();
-      }
+       this.removeBoxHelper();
+      if (this.box.node.isGroupChildren)  this.box.node.groupParent.remove(this.box.node);
+      this.createBoxHelper();
+    }
     this.updateBoxHelper(curObj);
+  
   }
 
   createBoxHelper() {
@@ -106,6 +105,7 @@ export default class HelperManager {
     if (this.box) {
       this.removeMouseHelper(this.box);
       this.box.removeFromParent();
+      this.box.dispose();
     }
   }
 
@@ -152,7 +152,7 @@ export default class HelperManager {
 
         if ((!target.boxLocal || target.boxLocal.isEmpty()) && !target.isProxyGroup) {
           // 引用模型没有实体不需重新计算
-          this.setBoxLocal(target, true);
+          this.setBoxLocal(target);
         }
 
         _boxLocal.copy(target.boxLocal);

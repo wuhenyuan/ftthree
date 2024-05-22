@@ -33,7 +33,6 @@ import LUTEffect from '../effect/LUTEffect';
 import { PostEffectType } from '../enum';
 import ColorCorrectEffect from '../effect/ColorCorrectEffect';
 import SSREffect from '../effect/SsrEffect';
-import FlowEffect from '../effect/FlowEffect';
 
 class EffectManager {
   constructor(sceneObj) {
