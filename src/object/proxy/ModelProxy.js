@@ -6,8 +6,6 @@ import cloneObject3D from '../../utils/cloneObject3D';
 export default class ModelProxy extends EffectProxy {
   static type = 'Model';
 
-  static _cacheNode = new Map();
-
   constructor(app, params) {
     super(app, params);
     this.activeCamera = app.activeCamera;
@@ -282,10 +280,11 @@ export default class ModelProxy extends EffectProxy {
       obj._url = source.url;
     }
     let nodeInstance = this.node;
-    if (ModelProxy._cacheNode.has(obj._url)) {
-      nodeInstance = ModelProxy._cacheNode.get(obj._url);
+    const cacheNode = this.app.properties.get('cacheNode');
+    if (cacheNode[obj._url]) {
+      nodeInstance = cacheNode[obj._url];
     } else {
-      ModelProxy._cacheNode.set(obj._url, this.node);
+      cacheNode[obj._url] = this.node;
     }
 
     if (source.node.parent && !source.parent) source.objects.addObject(obj); // add scene

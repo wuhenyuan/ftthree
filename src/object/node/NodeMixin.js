@@ -1,3 +1,4 @@
+import { ObjectUtils } from '../../utils';
 /**
  * 公共属性方法
  *
@@ -88,6 +89,19 @@ export default function NodeMixin(Object3DClass) {
     removeFromParent() {
       super.removeFromParent();
       this._listeners = {};
+
+      // 实验性功能
+      if (this._signDisposed) return;
+      this.traverse(el => {
+        if (el._signDisposed) return;
+        if (el?.geometry?.dispose) el.geometry.dispose();
+        if (el.material) {
+          ObjectUtils.utilsTraverseMaterial(el.material, mtl => {
+            mtl.dispose();
+          });
+        }
+        el._signDisposed = true;
+      });
     }
 
     toJSON() {}
