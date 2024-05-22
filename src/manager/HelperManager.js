@@ -126,13 +126,14 @@ export default class HelperManager {
       target = curObj[0];
       // if (!target || (target.isModelNode && !target._loadEnd)) return;
       if (!target) return;
+if (target.proxyGroup) target = target.proxyGroup;  // 引用物体实际操作的对象
       if (target.isLayerNode) {
         // 实例化内容需额外计算包围盒
         if (!target.isGraphElement) {
           _boxLocal.makeEmpty();
           ObjectUtils.utilsToLocal(target);
           target.traverse(el => {
-            if (el.isModelNode || el.isProxyGroup || el.isIconNode) {
+            if ((el.isModelNode && !el.proxyGroup) || el.isProxyGroup || el.isIconNode) {
               if (el.boxLocal) {
                 _boxLocal.union(el.boxLocal.clone().applyMatrix4(el.matrixWorld));
               }

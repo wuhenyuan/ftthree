@@ -69,13 +69,13 @@ Object3D.prototype._createOBB = function () {
  * @param obj
  */
 Object3D.prototype._intersectObject = function (obj) {
-  if (!obj) return false;
+  if (!obj || this.ignoreOBB || obj.ignoreOBB) return false;
   this._createOBB();
   obj._createOBB();
   const obb1 = this.userData.obb.clone();
   const obb2 = obj.userData.obb.clone();
-  obb1.applyMatrix4(this.matrixWorld);
-  obb2.applyMatrix4(obj.matrixWorld);
+  obb1.applyMatrix4(this.proxyGroup ? this.proxyGroup.matrixWorld : this.matrixWorld);
+  obb2.applyMatrix4(obj.proxyGroup ? obj.proxyGroup.matrixWorld : obj.matrixWorld);
   if (obb1.intersectsOBB(obb2) === true) {
     return true;
   }
