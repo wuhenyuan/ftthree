@@ -1,130 +1,62 @@
-import { Effect, BlendFunction } from 'postprocessing';
-import { CopyShader } from 'three/examples/jsm/shaders/CopyShader';
+import { Pass } from 'postprocessing';
 import {
-  Vector3,
   Vector4,
+  Vector3,
   MeshDepthMaterial,
   AlwaysStencilFunc,
   KeepStencilOp,
   ReplaceStencilOp,
   RGBADepthPacking,
   NoBlending,
-  Vector2,
   WebGLRenderTarget,
+  Vector2,
   NearestFilter,
   DepthTexture,
   DepthStencilFormat,
-  UnsignedInt248Type,
-  ShaderMaterial,
-  EqualStencilFunc,
-  Matrix4,
-  Matrix3,
   TextureLoader,
   RepeatWrapping,
   LinearFilter,
+  ShaderMaterial,
+  Matrix3,
+  Scene,
   OrthographicCamera,
   PlaneGeometry,
   Mesh,
-  Scene,
-  Uniform
+  Clock
 } from 'three';
-import FullScreenQuad from './fullScreenQuad';
+import FullScreenQuad from '../effect/fullScreenQuad';
+import MeshFlowMaterial from '../materials/MeshFlowMaterial';
+import MeshCompositeMaterial from '../materials/MeshCompositeMaterial';
 import ringOrigin from '../assets/texture/ring_origin.png';
 
-const fragmentShader =  `
-#include <packing>
-
-uniform sampler2D uDepthTexture;
-uniform mat4 uInvViewProjection;
-uniform mat4 uFlowMatrix;
-uniform vec3 uLightOrigin;
-
-uniform sampler2D uFlowTexture;
-uniform bool uFlowEnabled;
-uniform vec4 uLightColor;
-uniform float uLightIntensity;
-
-varying vec2 vUv;
-
-void mainImage() {
-
-    float depth = unpackRGBAToDepth(texture2D( uDepthTexture, vUv ));
-// #ifdef USE_LOGDEPTHBUF
-//     #ifdef USE_LOGDEPTHBUF_EXT
-//         gl_FragColor = vec4(0, 1, 0, 1);return;
-//     #endif
-// #endif
-
-    vec4 NDC = vec4(vec3(vUv, depth) * 2.0 - 1.0, 1.0);
-    vec4 worldPos = uInvViewProjection * NDC;
-    worldPos /= worldPos.w;
-
-    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-
-    vec4 flowUVLocal = uFlowMatrix * (worldPos - vec4(uLightOrigin, 1));
-    vec2 vFlowUV = vec2(flowUVLocal.x, -flowUVLocal.y + flowUVLocal.z) + 0.5;
-    bool needBlendFlowTexture =
-        uFlowEnabled &&
-        all(greaterThan(vFlowUV, vec2(0.0))) &&
-        all(lessThan(vFlowUV, vec2(1.0)));
-    vec4 flowTexel = texture2D(uFlowTexture, vFlowUV);
-    if (needBlendFlowTexture) {
-        gl_FragColor.rgb += flowTexel.rgb * uLightColor.rgb * uLightIntensity;
-    }
-
-}
-`;
-
-
-
 /**
- * @description 后处理扫光
+ * 支持选择的物体类型
+ *
+ * @param {Object3D} object
+ * @returns
  */
-class FlowEffect extends Effect {
-  constructor(
-    renderer,
-    scene,
-    camera,
-    {
-      blendFunction = BlendFunction.SCREEN,
-      intensity = 1,
-      speed = 1,
-      color = [0.27843139, 0.98823529, 0.90588236, 1.0],
-      position = [0, 0, 0]
-    }
-  ) {
-    super('FlowEffect',fragmentShader, {
-      blendFunction,
-      // uniforms: new Map(
-      //   ['uDepthTexture', new Uniform(null)],
-      //   ['uInvViewProjection', new Uniform(new Matrix4())],
-      //   ['uFlowMatrix', new Uniform(new Matrix4().makeScale(0.0, 0.0, 0.0))],
-      //   ['uLightOrigin', new Uniform(new Vector3(0, 0, 0))],
+function isSupportedObject(object) {
+  return (
+    object.isMesh ||
+    object.isSprite ||
+    object.isPoints ||
+    object.isLine ||
+    object.isLineSegments ||
+    object.isLineLoop
+  );
+}
 
-      //   ['uFlowTexturevalue', new Uniform(null)],
-      //   ['uFlowEnabled', new Uniform(false)],
-      //   ['uLightColor', new Uniform(new Vector4(...color))],
-      //   ['uLightIntensity', new Uniform(intensity)]
-      // ),
-      vertexShader: /* glsl */ `
-
-      varying vec2 vUv;
-
-      void main() {
-
-          vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
-
-      }
-  `
-    });
+export default class FlowPass extends Pass {
+  constructor(scene, camera, renderer, opts) {
+    super('FlowPass');
 
     /** @type {Vector3} 光的原点，世界坐标系下 */
-    this.lightOrigin = new Vector3(...position);
+    this.lightOrigin = opts.position || new Vector3(0.0, 0.0, 0.0);
     /** @type {Vector4} 光的颜色 */
-    this.lightColor = new Vector4(0.27843139, 0.98823529, 0.90588236, 1.0);
+    this.lightColor = opts.color || new Vector4(0.27843139, 0.98823529, 0.90588236, 1.0);
     /** @type {number} 光强 */
-    this.lightIntensity = 0.9;
+    this.lightIntensity = opts.intensity || 0.9;
+
     /** @type {Object3D[]} 要添加扫光效果的物体 */
     this.selectedObjects = [];
 
@@ -133,13 +65,13 @@ class FlowEffect extends Effect {
     /** @private @type {Camera} */
     this._camera = camera;
 
+    this._speed = opts.speed || 1;
+
     /** @private @type {FullScreenQuad} */
     this._fsQuad = new FullScreenQuad();
 
     /** @private @type {Map<Object3D, Material>} */
     this._objectMaterials = new Map();
-
-    this.enabled = false;
 
     this._flowMapPatternTexture = null;
     new TextureLoader().load(ringOrigin, texture => {
@@ -150,9 +82,8 @@ class FlowEffect extends Effect {
       this._flowMapPatternTexture.minFilter = LinearFilter;
     });
 
-    /** @private @type {MeshDepthMaterial} */
+    /** @private @type {THREE.MeshDepthMaterial} */
     this._selectedObjectsMaterial = new MeshDepthMaterial();
-
     this._selectedObjectsMaterial.name = 'FlowPass.selectedObjectsMaterial';
     this._selectedObjectsMaterial.stencilWrite = true;
     this._selectedObjectsMaterial.stencilFuncMask = 0xff;
@@ -204,7 +135,7 @@ class FlowEffect extends Effect {
     );
     this._maskRenderTarget.depthTexture.name = 'FlowPass._maskRenderTarget.depthTexture';
     this._maskRenderTarget.depthTexture.format = DepthStencilFormat;
-    this._maskRenderTarget.depthTexture.type = UnsignedInt248Type;
+    this._maskRenderTarget.depthTexture.type = DepthStencilFormat;
 
     /** @private @type {WebGLRenderTarget} */
     this._flowRenderTarget = new WebGLRenderTarget(rtWidth, rtHeight, {
@@ -217,185 +148,34 @@ class FlowEffect extends Effect {
     this._flowRenderTarget.texture.generateMipmaps = false;
 
     /** @private @type {number} */
-    this._animationStartTime = -1.0;
+    this._animationStartTime = -1;
     /** @private @type {WebGLRenderTarget} */
     this._flowTextureRT = new WebGLRenderTarget(4096, 4096);
     /** @private @type {boolean} */
     this._flowTextureRTNeedUpdate = true;
 
-    /** @private @type {ShaderMaterial} */
-    this._flowMaterial = new ShaderMaterial({
-      depthTest: false,
-      stencilWrite: true,
-      stencilFuncMask: 0xff,
-      stencilWriteMask: 0xff,
-      stencilRef: this._selectedObjectsMaterial.stencilRef,
-      stencilFunc: EqualStencilFunc,
-      stencilFail: KeepStencilOp,
-      stencilZFail: KeepStencilOp,
-      stencilZPass: KeepStencilOp,
-
-      uniforms: {
-        uDepthTexture: { value: null },
-        uInvViewProjection: { value: new Matrix4() },
-        uFlowMatrix: { value: new Matrix4().makeScale(0.0, 0.0, 0.0) },
-        uLightOrigin: { value: this.lightOrigin },
-
-        uFlowTexture: { value: null },
-        uFlowEnabled: { value: false },
-        uLightColor: { value: this.lightColor },
-        uLightIntensity: { value: this.lightIntensity }
-      },
-      vertexShader: /* glsl */ `
-
-                varying vec2 vUv;
-
-                void main() {
-
-                    vUv = uv;
-                    gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
-
-                }
-            `,
-      fragmentShader
+    // 等会补充其他参数
+    this._flowMaterial = new MeshFlowMaterial({
+      stencilRef: this._selectedObjectsMaterial.stencilRef
     });
 
-    /** @private @type {ShaderMaterial} */
-    this._compositeMaterial = new ShaderMaterial({
-      uniforms: {
-        sceneColor: { value: null },
-        flowColor: { value: null }
-      },
-      vertexShader: CopyShader.vertexShader,
-      fragmentShader: /* glsl */ `
+    this._compositeMaterial = new MeshCompositeMaterial();
 
-                uniform sampler2D sceneColor;
-                uniform sampler2D flowColor;
-
-                varying vec2 vUv;
-
-                void main() {
-
-                    gl_FragColor = texture2D( sceneColor, vUv );
-                    gl_FragColor.rgb += texture2D( flowColor, vUv ).rgb;
-
-                }
-            `,
-      blending: NoBlending,
-      depthTest: false,
-      depthWrite: false
-      // transparent: true
-    });
-  }
-
-  /**
-   * 支持选择的物体类型
-   *
-   * @param {Object3D} object
-   * @returns
-   */
-  _isSupportedObject(object) {
-    // return object.material && object.geometry;
-    return (
-      object.isMesh ||
-      object.isSprite ||
-      object.isPoints ||
-      object.isLine ||
-      object.isLineSegments ||
-      object.isLineLoop
-    );
-  }
-
-  /**
-   * @param inMaterial
-   * @private
-   */
-  _updateMaterialOfSelectedObjects(inMaterial) {
-    const materials = this._objectMaterials;
-
-    /**
-     * @param object
-     */
-    function materialChangeCallBack(object) {
-      if (this._isSupportedObject(object)) {
-        if (!materials.get(object)) {
-          materials.set(object, object.material);
-        }
-
-        object.material = inMaterial || materials.get(object);
-      }
-    }
-
-    for (let i = 0; i < this.selectedObjects.length; i++) {
-      const selectedObject = this.selectedObjects[i];
-      selectedObject.traverse(materialChangeCallBack);
-    }
-  }
-
-  /**
-   * @param inMaterial
-   * @private
-   */
-  _updateMaterialOfNonSelectedObjects(inMaterial) {
-    const materials = this._objectMaterials;
-    const supportedObjects = [];
-
-    /**
-     * @param object
-     */
-    function gatherSupportedObjects(object) {
-      if (this._isSupportedObject(object)) supportedObjects.push(object);
-    }
-
-    for (let i = 0; i < this.selectedObjects.length; i++) {
-      const selectedObject = this.selectedObjects[i];
-      selectedObject.traverse(gatherSupportedObjects);
-    }
-
-    /**
-     * @param object
-     */
-    function materialChangeCallBack(object) {
-      if (this._isSupportedObject(object)) {
-        let bNotFoundInSupportedObjects = true;
-
-        for (let i = 0; i < supportedObjects.length; i++) {
-          const supportedObjectId = supportedObjects[i].id;
-
-          if (supportedObjectId === object.id) {
-            bNotFoundInSupportedObjects = false;
-            break;
-          }
-        }
-
-        if (bNotFoundInSupportedObjects) {
-          // This object is non selected
-
-          if (!materials.get(object)) {
-            materials.set(object, object.material);
-          }
-
-          const originalMaterial = materials.get(object);
-
-          object.material = inMaterial || originalMaterial;
-        }
-      }
-    }
-
-    this._scene.traverse(materialChangeCallBack);
+    this.enabled = opts.enabled;
   }
 
   /**
    *
-   * @param {WebGLRenderer} renderer
-   * @param {WebGLRenderTarget} renderTarget
-   * @param {Texture} patternTexture
-   * @param {Matrix3} uvMatrix
-   * @param {Vector4} blendColor
+   * @param {THREE.WebGLRenderer} renderer
+   * @param {THREE.WebGLRenderTarget} renderTarget
+   * @param {THREE.Texture} patternTexture
+   * @param {THREE.Matrix3} uvMatrix
+   * @param {THREE.Vector4} blendColor
    * @param {number} intensity
    * @returns
    */
-  _updateFlowTextureRT(renderer, renderTarget, patternTexture, uvMatrix, blendColor, intensity) {
+
+  updateFlowTextureRT(renderer, renderTarget, patternTexture, uvMatrix, blendColor, intensity) {
     const widthRTT = renderTarget.width;
     const heightRTT = renderTarget.height;
     const cameraRTT = new OrthographicCamera(
@@ -471,12 +251,89 @@ class FlowEffect extends Effect {
   }
 
   /**
+   * @param inMaterial
    * @private
-   * @param {WebGLRenderer} renderer
-   * @param {WebGLRenderTarget} writeBuffer
-   * @param scene
-   * @param maskActive
-   * @param {WebGLRenderTarget} readBuffer
+   */
+  _updateMaterialOfSelectedObjects(inMaterial) {
+    const materials = this._objectMaterials;
+
+    /**
+     * @param object
+     */
+    function materialChangeCallBack(object) {
+      if (isSupportedObject(object)) {
+        if (!materials.get(object)) {
+          materials.set(object, object.material);
+        }
+
+        object.material = inMaterial || materials.get(object);
+      }
+    }
+
+    for (let i = 0; i < this.selectedObjects.length; i++) {
+      const selectedObject = this.selectedObjects[i];
+      selectedObject.traverse(materialChangeCallBack);
+    }
+  }
+
+  /**
+   * @param inMaterial
+   * @private
+   */
+  _updateMaterialOfNonSelectedObjects(inMaterial) {
+    const materials = this._objectMaterials;
+    const supportedObjects = [];
+
+    /**
+     * @param object
+     */
+    function gatherSupportedObjects(object) {
+      if (isSupportedObject(object)) supportedObjects.push(object);
+    }
+
+    for (let i = 0; i < this.selectedObjects.length; i++) {
+      const selectedObject = this.selectedObjects[i];
+      selectedObject.traverse(gatherSupportedObjects);
+    }
+
+    /**
+     * @param object
+     */
+    function materialChangeCallBack(object) {
+      if (isSupportedObject(object)) {
+        let bNotFoundInSupportedObjects = true;
+
+        for (let i = 0; i < supportedObjects.length; i++) {
+          const supportedObjectId = supportedObjects[i].id;
+
+          if (supportedObjectId === object.id) {
+            bNotFoundInSupportedObjects = false;
+            break;
+          }
+        }
+
+        if (bNotFoundInSupportedObjects) {
+          // This object is non selected
+
+          if (!materials.get(object)) {
+            materials.set(object, object.material);
+          }
+
+          const originalMaterial = materials.get(object);
+
+          object.material = inMaterial || originalMaterial;
+        }
+      }
+    }
+
+    this._scene.traverse(materialChangeCallBack);
+  }
+
+  /**
+   * @private
+   * @param {THREE.WebGLRenderer} renderer
+   * @param {THREE.WebGLRenderTarget} writeBuffer
+   * @param {THREE.WebGLRenderTarget} readBuffer
    */
   render(renderer, writeBuffer, readBuffer) {
     // Save state
@@ -496,9 +353,11 @@ class FlowEffect extends Effect {
     // scale 应该从大变小，
     const scale = y / size;
 
+    if (scale === 0 && this.enabled) this._animationStartTime = performance.now(); // 重新扫
+
     if (this.selectedObjects.length > 0 && scale > 0.0) {
       if (this._flowTextureRTNeedUpdate && this._flowMapPatternTexture) {
-        this._updateFlowTextureRT(
+        this.updateFlowTextureRT(
           renderer,
           this._flowTextureRT,
           this._flowMapPatternTexture,
@@ -506,7 +365,7 @@ class FlowEffect extends Effect {
           this.lightColor,
           this.lightIntensity
         );
-        this._flowTextureRTNeedUpdate = false;
+        // this._flowTextureRTNeedUpdate = false;
       }
 
       // 1. pack depth to color buffer and render object mask to stencil buffer
@@ -520,21 +379,19 @@ class FlowEffect extends Effect {
 
       // 2. only render pixels which match object mask as "flow RT"
       this._flowMaterial.uniforms.uFlowMatrix.value.makeScale(scale, 0.0, scale);
-      // this.uniforms.get('uFlowMatrix').value.makeScale(scale, 0.0, scale);
 
       this._flowMaterial.uniforms.uFlowTexture.value = this._flowTextureRT.texture;
-      // this.uniforms.get('uFlowTexture').value = this._flowTextureRT.texture;
 
-      this._flowMaterial.uniforms.uFlowEnabled.value = this.enabled;
+      this._flowMaterial.uniforms.uFlowEnabled.value = this._animationStartTime > 0.0;
 
- 
+      this._flowMaterial.uniforms.uLightIntensity.value = this.lightIntensity;
+      this._flowMaterial.uniforms.uLightColor.value = this.lightColor;
       this._flowMaterial.uniforms.uInvViewProjection.value.multiplyMatrices(
         this._camera.matrixWorld,
         this._camera.projectionMatrixInverse
       );
 
       this._flowMaterial.uniforms.uDepthTexture.value = this._maskRenderTarget.texture;
-      this.uniforms.get('uDepthTexture').value = this._maskRenderTarget.texture;
       renderer.setRenderTarget(this._flowRenderTarget);
       renderer.setClearColor(0x000000, 1);
       renderer.clearColor();
@@ -568,13 +425,6 @@ class FlowEffect extends Effect {
     this._animationStartTime = performance.now();
   }
 
-  update() {
-    if (this.enabled && this.selectedObjects.length > 0) {
-      this.render();
-      this.dropLight();
-    }
-  }
-
   /**
    * 如果想要自定义动画速度，则可以重置该函数
    *
@@ -583,7 +433,7 @@ class FlowEffect extends Effect {
    */
   animateTimingFunc(x) {
     // eslint-disable-next-line no-restricted-properties
-    return -Math.pow(x, 0.1) + 1;
+    return -Math.pow(x, 0.1) + 1*this._speed;
   }
 
   /**
@@ -612,57 +462,17 @@ class FlowEffect extends Effect {
 
   set enabled(value) {
     this._enabled = value;
-    // this.uniforms.get('uFlowEnabled').value = value;
+    if (value) {
+      this.clock = new Clock();
+      this._flowTextureRTNeedUpdate = true;
+      this._animationStartTime = performance.now();
+    } else {
+      this._animationStartTime = -1;
+      this._flowTextureRTNeedUpdate = false;
+    }
   }
 
   get enabled() {
     return this._enabled;
   }
-
-  /**
-   * @description 设置扫光颜色
-   */
-  set speed(value) {
-    this._speed = value;
-  }
-
-  get speed() {
-    return this._speed;
-  }
-
-  /**
-   * @description 设置扫光颜色
-   */
-  set color(value) {
-    this._lightColor = value;
-    this._flowMaterial.uniforms.uLightColor.value = value;
-    this.uniforms.get('uLightColor').value = value;
-  }
-
-  get color() {
-    return this._lightColor;
-  }
-
-  /**
-   * @description 设置出生点
-   */
-  set position(value) {
-    this._position = value;
-  }
-
-  get position() {
-    return this._position;
-  }
-
-  set intensity(value) {
-    this._intensity = value;
-    this._flowMaterial.uniforms.uLightIntensity.value = value;
-    this.uniforms.get('uLightIntensity').value = value;
-  }
-
-  get intensity() {
-    return this._intensity;
-  }
 }
-
-export default FlowEffect;

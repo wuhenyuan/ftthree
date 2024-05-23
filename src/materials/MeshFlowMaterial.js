@@ -1,6 +1,7 @@
-import { Vector3, Vector4, ShaderMaterial, Matrix4, KeepStencilOp, EqualStencilFunc } from 'three';
+import { Vector3, Vector4, ShaderMaterial, Matrix4, KeepStencilOp, EqualStencilFunc , Uniform } from 'three';
 import { BaseUtils } from '../utils';
-import { Uniform } from 'three';
+import MeshCompositeMaterial from './MeshCompositeMaterial';
+
 
 export default class MeshFlowMaterial extends ShaderMaterial {
   constructor({ stencilRef }) {

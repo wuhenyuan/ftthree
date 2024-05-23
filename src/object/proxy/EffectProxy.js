@@ -103,6 +103,31 @@ export default class EffectProxy extends BaseProxy {
     return this._disableSSR || true;
   }
 
+  /**
+   * @description  设置是否扫光 （半透明没有深度值，不参与扫光）
+   * @param {boolean} value - 是否开启
+   */
+  set flow(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (_value === this._flow || !this.node) return;
+    this._flow = value;
+    if (this.app.EffectManager._passes.flowPass) {
+      if (_value) {
+        this.node.traverse(el => {
+          this.app.EffectManager._passes.flowPass.selectedObjects.push(el);
+        });
+      } else {
+        this.node.traverse(el => {
+          BaseUtils.utilsArrayRemoveNode(this.app.EffectManager._passes.flowPass.selectedObjects,el);
+        });
+      }
+    }
+  }
+
+  get flow() {
+    return this._flow;
+  }
+
   _updateClippingPlane() {
     this.node.traverse(el => {
       if (el.isMesh) {
@@ -192,6 +217,7 @@ export default class EffectProxy extends BaseProxy {
     if (this.node) {
       this.resetProperty('glow', data);
       this.resetProperty('outLine', data);
+      this.resetProperty('flow', data);
       // this.glow = data.glow;
       // this.clippingModel = data.displayMode;
     }

@@ -33,6 +33,7 @@ import LUTEffect from '../effect/LUTEffect';
 import { PostEffectType } from '../enum';
 import ColorCorrectEffect from '../effect/ColorCorrectEffect';
 import SSREffect from '../effect/SsrEffect';
+import FlowPass from '../pass/FlowPass';
 
 class EffectManager {
   constructor(sceneObj) {
@@ -74,7 +75,7 @@ class EffectManager {
     this.addColorCorrectEffect(_config.postEffect.colorCorrect);
     this.addSsaoEffect(_config.postEffect.ssao);
     this.addSsrEffect(_config.postEffect.ssr);
-    // this.addFlowEffect(_config.postEffect.flow);
+    this.addFlowEffect(_config.postEffect.flow);
     this.addEffects();
   }
 
@@ -601,13 +602,15 @@ class EffectManager {
    */
   addFlowEffect(opts) {
     const lightColor = BaseUtils.hexToRgb(opts.color);
-    const effect = new FlowEffect(this._renderer, this._scene, this.camera, {
-      intensity:1,
+    const pass = new FlowPass(this._scene, this._camera,this._renderer, {
+      intensity:opts.intensity,
       speed:1,
-      color:new Vector4(lightColor[0],lightColor[1],lightColor[2],1.0)
+      color:new Vector4(lightColor[0],lightColor[1],lightColor[2],1.0),
+      enabled: opts.enable,
+      position:opts.position
     });
-    this.flowEffect = effect;
-    const pass = new EffectPass(this._camera, effect);
+    // this.flowEffect = effect;
+    // const pass = new EffectPass(this._camera, effect);
     this._passes.flowPass = pass;
     if (opts.enable) {
       this._effectList.push(this._passes.flowPass);
