@@ -12,7 +12,7 @@ import BaseNode from './BaseNode';
 import { AnimationType } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import { _transformEvent } from '../../events';
-import DomNode from "./dom/DomNode"; 
+import DomNode from './dom/DomNode';
 
 export default class ModelNode extends BaseNode {
   static type = 'Model';
@@ -132,6 +132,16 @@ export default class ModelNode extends BaseNode {
     return this.instance;
   }
 
+  removeFromParent() {
+    super.removeFromParent();
+    // 实例移除
+    if (this.instance && this.proxyGroup) {
+      this.instance.instancCount--;
+      ObjectUtils.utilsArrayRemoveNode(this.instance.instanceMatrix, this.proxyGroup.matrix);
+      this.updateInstance();
+    }
+  }
+
   /**
    * 添加实例
    *
@@ -165,10 +175,15 @@ export default class ModelNode extends BaseNode {
    */
   updateInstance() {
     const { instance } = this;
+    if (!instance) return;
     const validMatrix = instance.instanceMatrix.filter(el => {
       return el._visible;
     });
     const validLength = validMatrix.length;
+
+    // if (validLength === instance._length) return;
+
+    // instance._length = validLength;
 
     instance.traverse(el => {
       if (!el.isInstancedMesh) return;
@@ -180,8 +195,8 @@ export default class ModelNode extends BaseNode {
       }
 
       // 更新bounding
-      el.computeBoundingBox();
-      el.computeBoundingSphere();
+      // el.computeBoundingBox();
+      // el.computeBoundingSphere();
     });
   }
 
@@ -312,7 +327,6 @@ export default class ModelNode extends BaseNode {
     return size;
   }
 
-  
   set referenceLength(value) {
     this._referenceLength = value;
   }
@@ -339,10 +353,7 @@ export default class ModelNode extends BaseNode {
     if (this.domNode) {
       domNode = this.domNode;
     } else {
-      domNode = new DomNode(
-        options.element,
-        this.renderer.domElement.parentNode.parentNode
-      );
+      domNode = new DomNode(options.element, this.renderer.domElement.parentNode.parentNode);
     }
     // eslint-disable-next-line no-unused-expressions
     domNode.parent !== this && this.add(domNode);
@@ -351,15 +362,15 @@ export default class ModelNode extends BaseNode {
     this.domNode = domNode;
     this.updateDom(options);
   }
-  
+
   // 解除绑定
   unMountDom() {
     if (!this.domNode) return;
     this.domNode.visible = false;
   }
-  
+
   updateDom(options) {
-    if(!this.referenceLength) {
+    if (!this.referenceLength) {
       this.updateReferenceLength();
     }
     const scale = this.referenceLength; // 遵循图标文字的尺寸参照

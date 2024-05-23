@@ -177,7 +177,9 @@ class App {
         // this.readyToBloom();
         this.EffectManager.composer.render();
       }
+      this.scene.matrixWorldAutoUpdate = false;
       this.CSS3DRenderer.render(this.scene, this.camera.object);
+      this.scene.matrixWorldAutoUpdate = true;
       if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
         scene: this.scene, // 场景
@@ -256,8 +258,10 @@ class App {
 
     if (params.far !== undefined) this.camera.far = params.far;
     if (params.near !== undefined) this.camera.near = params.near;
-    if (Array.isArray(params.position) && !Array.isArray(params.position[0])) this.camera.position = params.position;
-    if (Array.isArray(params.target) && !Array.isArray(params.target[0])) this.camera.target = params.target;
+    if (Array.isArray(params.position) && !Array.isArray(params.position[0]))
+      this.camera.position = params.position;
+    if (Array.isArray(params.target) && !Array.isArray(params.target[0]))
+      this.camera.target = params.target;
 
     this.scene.add(this.activeCamera);
 
@@ -400,7 +404,14 @@ class App {
   }
 
   initObject(params) {
-    const { models = [], icons = [], layers = [], effects = [], group = [], tileSets = [] } = params;
+    const {
+      models = [],
+      icons = [],
+      layers = [],
+      effects = [],
+      group = [],
+      tileSets = []
+    } = params;
     const loading = res => {
       if (params.loading) params.loading(res);
     };
@@ -411,7 +422,12 @@ class App {
       // return;
     }
 
-    const objects = models.concat(tileSets).concat(group).concat(icons).concat(layers).concat(effects);
+    const objects = models
+      .concat(tileSets)
+      .concat(group)
+      .concat(icons)
+      .concat(layers)
+      .concat(effects);
 
     this.count = objects.length;
     this.currentCount = 0;
@@ -722,7 +738,7 @@ class App {
     return this.objectManger.create(params);
   }
 
-   /**
+  /**
    * @description 对象删除入口
    * @param  {object|string|number}params - 参数类型,支持ProxyObjecy和id来进行对象删除
    * @returns {boolean}

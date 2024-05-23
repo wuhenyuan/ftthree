@@ -176,7 +176,7 @@ export default class Base {
         //
         target = this.node.proxyGroup;
       }
-      target.rotation.set(...MathTool.anglesToRadians(value));
+      target.rotation.set(...MathTool.anglesToRadians(value.slice(0, 3)));
       this._rotation = value;
 
       if (target._hasEvent(_transformEvent)) target.updateMatrix();

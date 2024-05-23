@@ -7,6 +7,7 @@ export default class BoxHelper extends BaseHelper {
     this.node = new BoxHelper2();
     this.node.isBoxHelper = true;
     this.ignoreRaycast = true;
+    this.node.ignoreOBB = true;
   }
 
   /**
