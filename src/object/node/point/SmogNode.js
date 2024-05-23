@@ -229,7 +229,7 @@ export default class SmogNode extends BaseNode {
     super();
     this.isEntityNode = true; // 标识
     this.speed = 1.0;
-    this.geometry = null;
+    this.geometry = undefined;
 
     this.material = new ShaderMaterial({
       uniforms: UniformsUtils.clone(SmogLib.uniforms),
@@ -282,6 +282,11 @@ export default class SmogNode extends BaseNode {
   }
 
   setPath(path, size, rotationY) {
+    if (!this.geometry) {
+      this._cacheParams = [path, size, rotationY];
+      return;
+    }
+    delete this._cacheParams;
     this.remove(...this.children.filter(el => el._isSmogMesh));
     for (let i = 0; i < path.length; i += 3) {
       const target = new Mesh(this.geometry, this.material);
@@ -333,6 +338,10 @@ export default class SmogNode extends BaseNode {
     if (geo.isBufferGeometry) {
       if (this.geometry) this.geometry.dispose();
       this.geometry = geo;
+
+      if (this._cacheParams) {  // 兼容没加载完就设置path问题
+        this.setPath(...this._cacheParams);
+      }
     }
   }
 
