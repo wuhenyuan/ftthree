@@ -163,10 +163,7 @@ export default class DirectionalLightProxy extends LightProxy {
       this.resetProperty('mapSize', data);
       this.resetProperty('camera', data);
       this.resetProperty('bias', data);
-      this.resetProperty('cameraLeft', data);
-      this.resetProperty('cameraRight', data);
-      this.resetProperty('cameraTop', data);
-      this.resetProperty('cameraBottom', data);
+      this.resetProperty('scope', data);
       this.resetProperty('radius', data);
       this.resetProperty('isHelper', data);
     }
