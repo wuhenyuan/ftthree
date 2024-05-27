@@ -82,6 +82,16 @@ export default class SmokeProxy extends BaseProxy {
   set size(value) {
     this._size = value;
     this.node.size = value;
+    this.node.updateGeometry(this.path, {size: value});
+  }
+
+  get planeSize() {
+    return this._size;
+  }
+
+  set planeSize(value) {
+    this._size = value;
+    this.node.size = value;
   }
 
   get appearance() {
@@ -128,7 +138,7 @@ export default class SmokeProxy extends BaseProxy {
     this._style = value;
     this.node.style = value;
     if(value) {
-      this.size = value.size;
+      this.planeSize = value.size;
       this.appearance =  value.appearance;
       this.speed =  value.speed;
       this.bloom =  value.bloom;
@@ -278,7 +288,7 @@ export default class SmokeProxy extends BaseProxy {
         }
       });
     }
-    this.geometry = this.node.getPlaneGeometry(this.size, this.size);
+    this.geometry = this.node.getPlaneGeometry(this.planeSize, this.planeSize);
     this.basic = new Mesh(this.node.getPlaneGeometry());
 
     this.basicPoint = [];
