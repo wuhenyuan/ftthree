@@ -1,6 +1,22 @@
 /* eslint-disable no-bitwise */
 import { MathUtils } from 'three';
 
+const EquatorialRadius = 6378137.0; // 赤道半径
+const EquatorialPerimeterHalf = 20037508.3427892; // 赤道一半周长
+const mercator =  { 
+  center: {  // 场景原点处经纬度和墨卡托信息
+    lon: 116.40969,
+    lat: 39.89945,
+    alt: 0,
+    x: 12958667.41420283,
+    y: 4851341.367759771,
+    z: 0
+  },
+  scale: [1, 1, 1],
+  YScale: 1.0, // 高度系数
+  rotationY: 0, // 旋转
+  opacity: 0.6,
+}
 class MathTool {
   /**
    * @description 匹配数字是否一致
@@ -332,6 +348,55 @@ class MathTool {
     return MathUtils.clamp(value, min, max);
   }
 
+   static lonlatToMercator(lon, lat, alt = 0) {
+    let x = (lon * EquatorialPerimeterHalf) / 180;
+    let y = Math.log(Math.tan(((90 + lat) * Math.PI) / 360)) / (Math.PI / 180);
+    y = (y * EquatorialPerimeterHalf) / 180;
+
+    const {center} = mercator;
+    let z = alt;
+    x -= center.x;
+    y -= center.y;
+    z -= center.z;
+
+    const {scale} = mercator;
+    x *= scale[0];
+    y *= scale[1];
+    z *= scale[2];
+
+    return [x, z, -y];
+  }
+
+  // 经纬度转化为平面坐标
+  // 避免极点处投影异常问题
+  static lngLatToXY(lng, lat) {
+    let _lng = MathTool.demarcationLng(lng); // 经度
+    let _lat = MathTool.demarcationLat(lat); // 纬度
+    const _toRad = Math.PI / 180;
+    _lng *= _toRad;
+    _lat *= _toRad;
+
+    const x = _lng * EquatorialRadius;
+    const y = EquatorialRadius * Math.log(Math.tan(Math.PI / 4 + 0.5 * _lat));
+
+    return { x, y };
+  }
+
+  // 限制经度
+  static demarcationLng(lng) {
+    return Math.abs(lng) <= 180 ? lng : lng - (lng < 0 ? -1 : 1) * 360;
+  }
+
+  // 限制维度
+  static demarcationLat(lat) {
+    let _lat = lat;
+    if (lat > 89.999999) {
+      _lat = 89.999999;
+    } else if (lat < -89.999999) {
+      _lat = -89.999999;
+    }
+    return _lat;
+  }
 }
 
 export default MathTool;
