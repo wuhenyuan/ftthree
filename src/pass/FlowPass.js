@@ -1,3 +1,5 @@
+/* eslint-disable no-param-reassign */
+
 import { Pass } from 'postprocessing';
 import {
   Vector4,
@@ -22,12 +24,115 @@ import {
   OrthographicCamera,
   PlaneGeometry,
   Mesh,
-  Clock
+  EqualStencilFunc,
+  Matrix4,
+  UnsignedInt248Type
 } from 'three';
-import FullScreenQuad from '../effect/fullScreenQuad';
-import MeshFlowMaterial from '../materials/MeshFlowMaterial';
-import MeshCompositeMaterial from '../materials/MeshCompositeMaterial';
+import { CopyShader } from 'three/examples/jsm/shaders/CopyShader';
+import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
+// import MeshFlowMaterial from '../materials/MeshFlowMaterial';
+// import MeshCompositeMaterial from '../materials/MeshCompositeMaterial';
 import ringOrigin from '../assets/texture/ring_origin.png';
+
+let flowMapPatternTexture;
+new TextureLoader().load(ringOrigin, texture => {
+  flowMapPatternTexture = texture;
+  flowMapPatternTexture.wrapS = RepeatWrapping;
+  flowMapPatternTexture.wrapT = RepeatWrapping;
+  flowMapPatternTexture.magFilter = LinearFilter;
+  flowMapPatternTexture.minFilter = LinearFilter;
+});
+/**
+ *
+ * @param {WebGLRenderer} renderer
+ * @param {WebGLRenderTarget} renderTarget
+ * @param {Texture} patternTexture
+ * @param {Matrix3} uvMatrix
+ * @param {Vector4} blendColor
+ * @param {number} intensity
+ * @returns
+ */
+function updateFlowTextureRT(
+  renderer,
+  renderTarget,
+  patternTexture,
+  uvMatrix,
+  blendColor,
+  intensity
+) {
+  const widthRTT = renderTarget.width;
+  const heightRTT = renderTarget.height;
+  const cameraRTT = new OrthographicCamera(
+    -widthRTT / 2,
+    widthRTT / 2,
+    heightRTT / 2,
+    -heightRTT / 2,
+    -10000,
+    10000
+  );
+  cameraRTT.position.z = 100;
+
+  const materialRTT = new ShaderMaterial({
+    uniforms: {
+      image: { value: patternTexture },
+      uvMatrix: { value: uvMatrix },
+      shape: { value: 1 },
+      blend: { value: blendColor },
+      intensity: { value: intensity }
+    },
+    vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+        gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+        vUv = gl_Position.xy / gl_Position.w / 2.0;
+        }
+    `,
+    fragmentShader: /* glsl */ `
+        precision highp float;
+        precision highp int;
+        const float pi2 = 6.2831853;
+        uniform sampler2D image;
+        uniform mat3 uvMatrix; // (0.8, 3.0, 1.0)
+        uniform int shape; // 1
+        uniform vec4 blend; // 0.27843139, 0.98823529, 0.90588236, 1.00000000
+        uniform float intensity; // 0.9
+        varying vec2 vUv;
+        void main() {
+        vec2 uv;
+        float angle = atan(vUv.y, vUv.x) / pi2 + 0.5;
+        if (shape == 0) {
+            uv = vUv + 0.5;
+        } else if (shape == 1) {
+            uv = vec2(length(vUv) * 2.0, angle);
+        } else {
+            float step = 1.0 / float(shape + 1);
+            float modAngle = mod(angle, step) - step * 0.5;
+            uv = vec2(length(vUv) * 2.0 * cos(modAngle * pi2) , angle);
+        }
+        vec4 color = texture2D(image, vec2((uvMatrix * vec3(uv, 1.0)).xy));// * blend;
+        gl_FragColor = color * color.a;// * intensity;
+        }
+    `
+  });
+
+  const planeRTT = new PlaneGeometry(widthRTT, heightRTT);
+  const quadRTT = new Mesh(planeRTT, materialRTT);
+  quadRTT.position.z = -100;
+
+  const sceneRTT = new Scene();
+  sceneRTT.add(quadRTT);
+
+  const originalRT = renderer.getRenderTarget();
+  renderer.setRenderTarget(renderTarget);
+  renderer.clear();
+  renderer.render(sceneRTT, cameraRTT);
+  renderer.setRenderTarget(originalRT);
+
+  materialRTT.dispose();
+  planeRTT.dispose();
+
+  return renderTarget;
+}
 
 /**
  * 支持选择的物体类型
@@ -36,6 +141,7 @@ import ringOrigin from '../assets/texture/ring_origin.png';
  * @returns
  */
 function isSupportedObject(object) {
+  // return object.material && object.geometry;
   return (
     object.isMesh ||
     object.isSprite ||
@@ -46,9 +152,9 @@ function isSupportedObject(object) {
   );
 }
 
-export default class FlowPass extends Pass {
-  constructor(scene, camera, renderer, opts) {
-    super('FlowPass');
+class FlowPass extends Pass {
+  constructor(renderer, scene, camera, opts) {
+    super();
 
     /** @type {Vector3} 光的原点，世界坐标系下 */
     this.lightOrigin = opts.position || new Vector3(0.0, 0.0, 0.0);
@@ -56,7 +162,6 @@ export default class FlowPass extends Pass {
     this.lightColor = opts.color || new Vector4(0.27843139, 0.98823529, 0.90588236, 1.0);
     /** @type {number} 光强 */
     this.lightIntensity = opts.intensity || 0.9;
-
     /** @type {Object3D[]} 要添加扫光效果的物体 */
     this.selectedObjects = [];
 
@@ -65,24 +170,16 @@ export default class FlowPass extends Pass {
     /** @private @type {Camera} */
     this._camera = camera;
 
-    this._speed = opts.speed || 1;
-
     /** @private @type {FullScreenQuad} */
     this._fsQuad = new FullScreenQuad();
 
     /** @private @type {Map<Object3D, Material>} */
     this._objectMaterials = new Map();
 
-    this._flowMapPatternTexture = null;
-    new TextureLoader().load(ringOrigin, texture => {
-      this._flowMapPatternTexture = texture;
-      this._flowMapPatternTexture.wrapS = RepeatWrapping;
-      this._flowMapPatternTexture.wrapT = RepeatWrapping;
-      this._flowMapPatternTexture.magFilter = LinearFilter;
-      this._flowMapPatternTexture.minFilter = LinearFilter;
-    });
+    // 设置速度
+    this.speed = opts.speed || 1;
 
-    /** @private @type {THREE.MeshDepthMaterial} */
+    /** @private @type {MeshDepthMaterial} */
     this._selectedObjectsMaterial = new MeshDepthMaterial();
     this._selectedObjectsMaterial.name = 'FlowPass.selectedObjectsMaterial';
     this._selectedObjectsMaterial.stencilWrite = true;
@@ -135,7 +232,7 @@ export default class FlowPass extends Pass {
     );
     this._maskRenderTarget.depthTexture.name = 'FlowPass._maskRenderTarget.depthTexture';
     this._maskRenderTarget.depthTexture.format = DepthStencilFormat;
-    this._maskRenderTarget.depthTexture.type = DepthStencilFormat;
+    this._maskRenderTarget.depthTexture.type = UnsignedInt248Type;
 
     /** @private @type {WebGLRenderTarget} */
     this._flowRenderTarget = new WebGLRenderTarget(rtWidth, rtHeight, {
@@ -148,106 +245,122 @@ export default class FlowPass extends Pass {
     this._flowRenderTarget.texture.generateMipmaps = false;
 
     /** @private @type {number} */
-    this._animationStartTime = -1;
+    this._animationStartTime = -1.0;
     /** @private @type {WebGLRenderTarget} */
     this._flowTextureRT = new WebGLRenderTarget(4096, 4096);
     /** @private @type {boolean} */
     this._flowTextureRTNeedUpdate = true;
 
-    // 等会补充其他参数
-    this._flowMaterial = new MeshFlowMaterial({
-      stencilRef: this._selectedObjectsMaterial.stencilRef
-    });
+    /** @private @type {ShaderMaterial} */
+    this._flowMaterial = new ShaderMaterial({
+      depthTest: false,
 
-    this._compositeMaterial = new MeshCompositeMaterial();
+      stencilWrite: true,
+      stencilFuncMask: 0xff,
+      stencilWriteMask: 0xff,
+      stencilRef: this._selectedObjectsMaterial.stencilRef,
+      stencilFunc: EqualStencilFunc,
+      stencilFail: KeepStencilOp,
+      stencilZFail: KeepStencilOp,
+      stencilZPass: KeepStencilOp,
 
-    this.enabled = opts.enabled;
-  }
-
-  /**
-   *
-   * @param {THREE.WebGLRenderer} renderer
-   * @param {THREE.WebGLRenderTarget} renderTarget
-   * @param {THREE.Texture} patternTexture
-   * @param {THREE.Matrix3} uvMatrix
-   * @param {THREE.Vector4} blendColor
-   * @param {number} intensity
-   * @returns
-   */
-
-  updateFlowTextureRT(renderer, renderTarget, patternTexture, uvMatrix, blendColor, intensity) {
-    const widthRTT = renderTarget.width;
-    const heightRTT = renderTarget.height;
-    const cameraRTT = new OrthographicCamera(
-      -widthRTT / 2,
-      widthRTT / 2,
-      heightRTT / 2,
-      -heightRTT / 2,
-      -10000,
-      10000
-    );
-    cameraRTT.position.z = 100;
-
-    const materialRTT = new ShaderMaterial({
       uniforms: {
-        image: { value: patternTexture },
-        uvMatrix: { value: uvMatrix },
-        shape: { value: 1 },
-        blend: { value: blendColor },
-        intensity: { value: intensity }
+        uDepthTexture: { value: null },
+        uInvViewProjection: { value: new Matrix4() },
+        uFlowMatrix: { value: new Matrix4().makeScale(0.0, 0.0, 0.0) },
+        uLightOrigin: { value: this.lightOrigin },
+
+        uFlowTexture: { value: null },
+        uFlowEnabled: { value: false },
+        uLightColor: { value: this.lightColor },
+        uLightIntensity: { value: this.lightIntensity }
       },
       vertexShader: /* glsl */ `
-        varying vec2 vUv;
-        void main() {
-        gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
-        vUv = gl_Position.xy / gl_Position.w / 2.0;
-        }
-    `,
+
+                varying vec2 vUv;
+
+                void main() {
+
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+                }
+            `,
       fragmentShader: /* glsl */ `
-        precision highp float;
-        precision highp int;
-        const float pi2 = 6.2831853;
-        uniform sampler2D image;
-        uniform mat3 uvMatrix; // (0.8, 3.0, 1.0)
-        uniform int shape; // 1
-        uniform vec4 blend; // 0.27843139, 0.98823529, 0.90588236, 1.00000000
-        uniform float intensity; // 0.9
-        varying vec2 vUv;
-        void main() {
-        vec2 uv;
-        float angle = atan(vUv.y, vUv.x) / pi2 + 0.5;
-        if (shape == 0) {
-            uv = vUv + 0.5;
-        } else if (shape == 1) {
-            uv = vec2(length(vUv) * 2.0, angle);
-        } else {
-            float step = 1.0 / float(shape + 1);
-            float modAngle = mod(angle, step) - step * 0.5;
-            uv = vec2(length(vUv) * 2.0 * cos(modAngle * pi2) , angle);
-        }
-        vec4 color = texture2D(image, vec2((uvMatrix * vec3(uv, 1.0)).xy));// * blend;
-        gl_FragColor = color * color.a;// * intensity;
-        }
-    `
+                #include <packing>
+
+                uniform sampler2D uDepthTexture;
+                uniform mat4 uInvViewProjection;
+                uniform mat4 uFlowMatrix;
+                uniform vec3 uLightOrigin;
+
+                uniform sampler2D uFlowTexture;
+                uniform bool uFlowEnabled;
+                uniform vec4 uLightColor;
+                uniform float uLightIntensity;
+
+                varying vec2 vUv;
+
+                void main() {
+
+                    float depth = unpackRGBAToDepth(texture2D( uDepthTexture, vUv ));
+            // #ifdef USE_LOGDEPTHBUF
+            //     #ifdef USE_LOGDEPTHBUF_EXT
+            //         gl_FragColor = vec4(0, 1, 0, 1);return;
+            //     #endif
+            // #endif
+            // depthTexture 的才可能是 log depth，packed colorTexture 的不是 log depth，打包的是 gl_Position.zw 的值
+            // 所以这里解包出来的深度总是 non-log 的，见 MeshDepthMaterial, depth.glsl.js, logdepthbuf_fragment.glsl.js
+
+                    vec4 NDC = vec4(vec3(vUv, depth) * 2.0 - 1.0, 1.0);
+                    vec4 worldPos = uInvViewProjection * NDC;
+                    worldPos /= worldPos.w;
+
+                    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+
+                    vec4 flowUVLocal = uFlowMatrix * (worldPos - vec4(uLightOrigin, 1));
+                    vec2 vFlowUV = vec2(flowUVLocal.x, -flowUVLocal.y + flowUVLocal.z) + 0.5;
+                    bool needBlendFlowTexture =
+                        uFlowEnabled &&
+                        all(greaterThan(vFlowUV, vec2(0.0))) &&
+                        all(lessThan(vFlowUV, vec2(1.0)));
+                    vec4 flowTexel = texture2D(uFlowTexture, vFlowUV);
+                    if (needBlendFlowTexture) {
+                        gl_FragColor.rgb += flowTexel.rgb * uLightColor.rgb * uLightIntensity;
+                    }
+
+                }
+            `
     });
 
-    const planeRTT = new PlaneGeometry(widthRTT, heightRTT);
-    const quadRTT = new Mesh(planeRTT, materialRTT);
-    quadRTT.position.z = -100;
+    /** @private @type {ShaderMaterial} */
+    this._compositeMaterial = new ShaderMaterial({
+      uniforms: {
+        sceneColor: { value: null },
+        flowColor: { value: null }
+      },
+      vertexShader: CopyShader.vertexShader,
+      fragmentShader: /* glsl */ `
 
-    const sceneRTT = new Scene();
-    sceneRTT.add(quadRTT);
+                uniform sampler2D sceneColor;
+                uniform sampler2D flowColor;
 
-    const originalRT = renderer.getRenderTarget();
-    renderer.setRenderTarget(renderTarget);
-    renderer.clear();
-    renderer.render(sceneRTT, cameraRTT);
-    renderer.setRenderTarget(originalRT);
+                varying vec2 vUv;
 
-    materialRTT.dispose();
-    planeRTT.dispose();
+                void main() {
 
-    return renderTarget;
+                    gl_FragColor = texture2D( sceneColor, vUv );
+                    gl_FragColor.rgb += texture2D( flowColor, vUv ).rgb;
+
+                }
+            `,
+      blending: NoBlending,
+      depthTest: false,
+      depthWrite: false
+      // transparent: true
+    });
+
+    this.enabled = opts.enabled;
   }
 
   /**
@@ -326,46 +439,51 @@ export default class FlowPass extends Pass {
       }
     }
 
-    this._scene.traverse(materialChangeCallBack);
+    // this._scene.traverse(materialChangeCallBack);
+    for (let i = 0; i < this._scene.children.length; i++) {
+      const child  = this._scene.children[i];
+      if(!child.isTransformControls) {
+        child.traverse(materialChangeCallBack);
+      }
+    }
   }
 
   /**
    * @private
-   * @param {THREE.WebGLRenderer} renderer
-   * @param {THREE.WebGLRenderTarget} writeBuffer
-   * @param {THREE.WebGLRenderTarget} readBuffer
+   * @param {WebGLRenderer} renderer
+   * @param {WebGLRenderTarget} readBuffer
+   * @param {WebGLRenderTarget} writeBuffer
    */
-  render(renderer, writeBuffer, readBuffer) {
+  render(renderer, readBuffer, writeBuffer) {
     // Save state
     const originalAutoClear = renderer.autoClear;
     const originalBackground = this._scene.background;
     const originalShadowMapEnabled = renderer.shadowMap.enabled;
-    // eslint-disable-next-line no-param-reassign
     renderer.autoClear = false;
     this._scene.background = undefined;
-    // eslint-disable-next-line no-param-reassign
     renderer.shadowMap.enabled = false;
 
-    const animationElapseSeconds = (performance.now() - this._animationStartTime) / 1000.0;
+    const animationElapseSeconds =
+      ((performance.now() - this._animationStartTime) / 1000.0) * this.speed;
     const x = Math.min(1.0, animationElapseSeconds);
     const y = this.animateTimingFunc(x);
     const size = 1000.0;
     // scale 应该从大变小，
     const scale = y / size;
 
-    if (scale === 0 && this.enabled) this._animationStartTime = performance.now(); // 重新扫
+    if (this.enabled && scale === 0) this._animationStartTime = performance.now();
 
     if (this.selectedObjects.length > 0 && scale > 0.0) {
-      if (this._flowTextureRTNeedUpdate && this._flowMapPatternTexture) {
-        this.updateFlowTextureRT(
+      if (this._flowTextureRTNeedUpdate && flowMapPatternTexture) {
+        updateFlowTextureRT(
           renderer,
           this._flowTextureRT,
-          this._flowMapPatternTexture,
+          flowMapPatternTexture,
           new Matrix3().fromArray([0.8, 0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0, 1.0]),
           this.lightColor,
           this.lightIntensity
         );
-        // this._flowTextureRTNeedUpdate = false;
+        this._flowTextureRTNeedUpdate = false;
       }
 
       // 1. pack depth to color buffer and render object mask to stencil buffer
@@ -411,18 +529,27 @@ export default class FlowPass extends Pass {
     this._fsQuad.render(renderer);
 
     // Restore state
-    // eslint-disable-next-line no-param-reassign
     renderer.autoClear = originalAutoClear;
     this._scene.background = originalBackground;
-    // eslint-disable-next-line no-param-reassign
     renderer.shadowMap.enabled = originalShadowMapEnabled;
   }
 
   /**
    * 触发扫光动画
    */
-  dropLight() {
-    this._animationStartTime = performance.now();
+  set enabled(value) {
+    this._enabled = value;
+    if (value) {
+      this._animationStartTime = performance.now();
+      this._flowTextureRTNeedUpdate = true;
+    } else {
+      this._animationStartTime = -1;
+      this._flowTextureRTNeedUpdate = false;
+    }
+  }
+
+  get enabled() {
+    return this._enabled;
   }
 
   /**
@@ -433,7 +560,7 @@ export default class FlowPass extends Pass {
    */
   animateTimingFunc(x) {
     // eslint-disable-next-line no-restricted-properties
-    return -Math.pow(x, 0.1) + 1*this._speed;
+    return -Math.pow(x, 0.1) + 1;
   }
 
   /**
@@ -459,20 +586,6 @@ export default class FlowPass extends Pass {
 
     this._objectMaterials.clear();
   }
-
-  set enabled(value) {
-    this._enabled = value;
-    if (value) {
-      this.clock = new Clock();
-      this._flowTextureRTNeedUpdate = true;
-      this._animationStartTime = performance.now();
-    } else {
-      this._animationStartTime = -1;
-      this._flowTextureRTNeedUpdate = false;
-    }
-  }
-
-  get enabled() {
-    return this._enabled;
-  }
 }
+
+export default FlowPass;

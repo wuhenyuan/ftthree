@@ -155,9 +155,9 @@ const config = {
           hidColor: 0x2b0d00
         },
         flow: {
-          enable: true,
-          intensity: 10,
-          color: 0x3e706a,
+          enable: false,
+          intensity: 1,
+          color: 0x47fbe7,
           position: [0, 0, 0]
         }
       }
@@ -256,7 +256,8 @@ const config = {
             mapRotation: 0
           },
           styleType: 'Standard',
-          glow: false
+          glow: false,
+          flow:true,
         }
       ],
       position: [0, 0, 0],

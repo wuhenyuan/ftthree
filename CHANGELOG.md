@@ -1,4 +1,4 @@
-## 0.1.1 (2024-05-22)
+## 0.1.1 (2024-05-23)
 
 
 ### ✨ Features | 新功能
@@ -276,6 +276,7 @@
 * **components:** 修复ssr功能 ([4233b20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4233b20))
 * **components:** 修改包围盒逻辑 ([36c4630](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/36c4630))
 * **components:** 修改反射以及外轮廓逻辑 ([d76e18b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d76e18b))
+* **components:** 修改后处理扫光逻辑，兼容Postprocessing逻辑 ([2e4f8c5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2e4f8c5))
 * **components:** 修改流动飞线、曲线材质，处理黑色背景贴图透明问题 ([22ebbbb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/22ebbbb))
 * **components:** 修改切换专题参数，增加是否渐隐渐现 ([1096c6d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1096c6d))
 * **components:** 修改专题切换逻辑 ([e8411c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8411c4))

@@ -1,10 +1,9 @@
-import { Vector3, Vector4, ShaderMaterial, Matrix4, KeepStencilOp, EqualStencilFunc , Uniform } from 'three';
+import { Vector3, Vector4, ShaderMaterial, Matrix4, KeepStencilOp, EqualStencilFunc,lightIntensity } from 'three';
 import { BaseUtils } from '../utils';
-import MeshCompositeMaterial from './MeshCompositeMaterial';
 
 
 export default class MeshFlowMaterial extends ShaderMaterial {
-  constructor({ stencilRef }) {
+  constructor({ stencilRef,lightOrigin,lightColor }) {
     super({
       name: 'MeshFlowMaterial',
       defines: {},
@@ -18,14 +17,15 @@ export default class MeshFlowMaterial extends ShaderMaterial {
       stencilZFail: KeepStencilOp,
       stencilZPass: KeepStencilOp,
       uniforms: {
-        uDepthTexture: new Uniform(null),
-        uInvViewProjection: new Uniform(new Matrix4()),
-        uFlowMatrix: new Uniform(new Matrix4().makeScale(0.0, 0.0, 0.0)),
-        uLightOrigin:  new Uniform(new Vector3()),
-        uFlowTexture: new Uniform(null),
-        uFlowEnabled: new Uniform(false),
-        uLightColor: new Uniform(new Vector4()),
-        uLightIntensity:new Uniform(1.0)
+        uDepthTexture: { value: null },
+        uInvViewProjection: { value: new Matrix4() },
+        uFlowMatrix: { value: new Matrix4().makeScale(0.0, 0.0, 0.0) },
+        uLightOrigin: { value: lightOrigin },
+
+        uFlowTexture: { value: null },
+        uFlowEnabled: { value: false },
+        uLightColor: { value: lightColor },
+        uLightIntensity: { value: lightIntensity },
       },
       vertexShader: /* glsl */ `
 

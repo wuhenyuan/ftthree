@@ -4489,9 +4489,7 @@ const config = {
             4: 'a',
             5: 'l',
             name: 'xk',
-            isFlow: true,
-            flowIntensity: 1,
-            flowColor: '#47fbe7',
+         
             polygonOffsetFactor: 0,
             polygonOffsetUnits: 0,
             metalness: 0,
@@ -4800,9 +4798,7 @@ const config = {
             4: 'a',
             5: 'l',
             name: '山',
-            isFlow: true,
-            flowIntensity: 1,
-            flowColor: '#47fbe7',
+         
             polygonOffsetFactor: 0,
             polygonOffsetUnits: 0,
             metalness: 0.1,
@@ -4988,9 +4984,6 @@ const config = {
             3: 'm',
             4: 'a',
             5: 'l',
-            isFlow: true,
-            flowIntensity: 1,
-            flowColor: '#47fbe7',
             name: '切面',
             polygonOffsetFactor: 0,
             polygonOffsetUnits: 0,
@@ -6601,3 +6594,7 @@ console.log(app);
 // }, 10000);
 
 // app.EffectManager._passes.flowPass.selectObjects  = app.objectManger.modelLayer.children;
+
+setTimeout(()=>{
+  app.objectManger.modelLayer.traverse((child)=>{app.EffectManager._passes.flowPass.selectedObjects.push(child)});
+},5000);

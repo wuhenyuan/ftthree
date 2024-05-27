@@ -24,7 +24,7 @@ import {
   ToneMappingMode,
   ToneMappingEffect
 } from 'postprocessing';
-import { Mesh, Object3D,Vector4 } from 'three';
+import { Mesh, Object3D,Vector4,Vector3 } from 'three';
 import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
@@ -602,13 +602,14 @@ class EffectManager {
    */
   addFlowEffect(opts) {
     const lightColor = BaseUtils.hexToRgb(opts.color);
-    const pass = new FlowPass(this._scene, this._camera,this._renderer, {
+    const pass = new FlowPass(this._renderer, this._scene, this._camera, {
       intensity:opts.intensity,
       speed:1,
       color:new Vector4(lightColor[0],lightColor[1],lightColor[2],1.0),
       enabled: opts.enable,
       position:opts.position
     });
+    pass.name = 'flowPass';
     // this.flowEffect = effect;
     // const pass = new EffectPass(this._camera, effect);
     this._passes.flowPass = pass;
@@ -1164,11 +1165,11 @@ class EffectManager {
    * @param {number} value
    */
   set flowSpeed(value) {
-    this.flowEffect.speed = value;
+    this._passes.flowPass.speed = value;
   }
 
   get flowSpeed() {
-    return this.flowEffect.speed;
+    return this._passes.flowPass.speed;
   }
 
   /**
@@ -1176,14 +1177,15 @@ class EffectManager {
    * @param {string} value
    */
   set flowColor(value) {
+    this._flowColor = value;
     if(BaseUtils.isColorString(value)) {
       const color  = BaseUtils.hexToRgb(value);
       // eslint-disable-next-line prefer-destructuring
-      this.flowEffect.lightColor.x = color[0];
+      this._passes.flowPass.lightColor.x = color[0];
       // eslint-disable-next-line prefer-destructuring
-      this.flowEffect.lightColor.y = color[1];
+      this._passes.flowPass.lightColor.y = color[1];
       // eslint-disable-next-line prefer-destructuring
-      this.flowEffect.lightColor.z = color[2];
+      this._passes.flowPass.lightColor.z = color[2];
     }
   }
 
@@ -1196,11 +1198,12 @@ class EffectManager {
    * @param {string} value
    */
   set flowPosition(value) {
-    this.flowEffect.position = value;
+    this._flowPosition = value || [0,0,0];
+    this._passes.flowPass.lightOrigin = new Vector3(...value);
   }
 
   get flowPosition() {
-    return this.flowEffect.position;
+    return this._passes.flowPass.lightOrigin;
   }
 
   /**
@@ -1208,12 +1211,14 @@ class EffectManager {
    * @param {number} value
    */
   set flowIntensity(value) {
-    this.flowEffect.intensity = value;
+    this._passes.flowPass.lightIntensity= value;
   }
 
   get flowIntensity() {
-    return this.flowEffect.intensity;
+    return this._passes.flowPass.lightIntensity;
   }
+
+
 }
 
 export default EffectManager;

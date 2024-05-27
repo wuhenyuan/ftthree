@@ -268,7 +268,7 @@ class App {
     /**
      * @description TransformController
      */
-    // this.transform = new TransformController(this);
+    this.transform = new TransformController(this);
 
     this.nodeTransformAnimation = new NodeTransformAnimationControls(this);
 
