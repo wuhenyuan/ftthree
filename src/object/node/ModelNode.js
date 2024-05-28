@@ -196,6 +196,7 @@ export default class ModelNode extends BaseNode {
 
       // 更新bounding
       // el.computeBoundingBox();
+      el.boundingSphere = null;
       // el.computeBoundingSphere();
     });
   }

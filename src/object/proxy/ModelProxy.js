@@ -261,7 +261,10 @@ export default class ModelProxy extends EffectProxy {
       .map(layers => layers.children)
       .flat();
     allChildren.forEach(el => {
-      if (el.isNode && this.node.id !== el.id) ObjectUtils.utilsLayerSwitching(el, Layers.hidden);
+      if (el.isNode && this.node.id !== el.id) {
+        ObjectUtils.utilsLayerSwitching(el, Layers.hidden);
+        if (el.instance) ObjectUtils.utilsLayerSwitching(el.instance, Layers.hidden);
+      }
     });
   }
 
