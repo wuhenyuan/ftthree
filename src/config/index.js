@@ -77,7 +77,7 @@ const postprocessingParams = {
       hidColor: 0x2b0d00
     },
     flow:{
-      enable: true,
+      enable: false,
       intensity: 1,
       color: 0x3e706a,
       position: [0, 0, 0]

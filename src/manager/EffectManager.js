@@ -601,7 +601,15 @@ class EffectManager {
    * @param {*} opts 
    */
   addFlowEffect(opts) {
-    const lightColor = BaseUtils.hexToRgb(opts.color);
+    if(opts===undefined)  {
+      opts =  {
+        enable: false,
+        intensity: 1,
+        color: 0x3e706a,
+        position: [0, 0, 0]
+      };
+    }
+    const lightColor = opts.color? BaseUtils.hexToRgb(opts.color):BaseUtils.hexToRgb('0x47fbe7');
     const pass = new FlowPass(this._renderer, this._scene, this._camera, {
       intensity:opts.intensity,
       speed:1,

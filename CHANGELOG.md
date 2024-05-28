@@ -1,4 +1,4 @@
-## 0.1.1 (2024-05-23)
+## 0.1.1 (2024-05-27)
 
 
 ### ✨ Features | 新功能
@@ -111,6 +111,7 @@
 * **components:** 兼容第一人称移动端 ([0b99676](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b99676))
 * **components:** 兼容后处理的tonemapping ([2e5260b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2e5260b))
 * **components:** 兼容bi加载模型需求 ([84b62de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/84b62de))
+* **components:** 兼容tranformcontrol的逻辑，调整后处理扫光 ([e843d5c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e843d5c))
 * **components:** 将后处理抗锯齿效果暂时效果为fxaa ([a04b823](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a04b823))
 * **components:** 将outputencoding修改为outputspace.并新增对应方法 ([4bde730](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bde730))
 * **components:** 接入rayhandle ([6e14e68](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e14e68))
@@ -389,6 +390,7 @@
 * **components:** 合并代码 ([b0d746c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0d746c))
 * **components:** 合并序列帧动画 ([f27cacc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f27cacc))
 * **components:** 加载器新增贴图加载 ([1248080](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1248080))
+* **components:** 兼容没加载完就设置path问题 ([714dcea](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/714dcea))
 * **components:** 兼容BI 阴影mapsize数据 ([285e693](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/285e693))
 * **components:** 将案例模型放到模型 ([7ee0010](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ee0010))
 * **components:** 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c4c34))
@@ -420,6 +422,7 @@
 * **components:** 提交缺失package ([6e8e531](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e8e531))
 * **components:** 提交遗漏文件 ([5083f0d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5083f0d))
 * **components:** 提交遗漏文件 ([caafb72](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caafb72))
+* **components:** 添加实验性功能 ([48bb65f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48bb65f))
 * **components:** 添加渲染帧之前处理事件 ([12fb7a4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/12fb7a4))
 * **components:** 添加要素图层方法增加回调方法 ([74d9e89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74d9e89))
 * **components:** 跳过文件检查 ([9274b76](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9274b76))
@@ -529,6 +532,7 @@
 * **components:** 修改three版本变更导致的问题 ([9e7364b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e7364b))
 * **components:** 移除注释代码 ([8963878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8963878))
 * **components:** 移除组员的死循环修复 ([3c61107](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c61107))
+* **components:** 优化笔刷绘制性能 ([c4bfe17](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c4bfe17))
 * **components:** 优化材质透明设置、泛光设置 ([189ceed](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/189ceed))
 * **components:** 优化成组原点计算 ([03d259f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/03d259f))
 * **components:** 优化反序列化子节点 ([e4b9a0b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e4b9a0b))
