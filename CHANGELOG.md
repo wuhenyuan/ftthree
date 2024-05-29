@@ -1,4 +1,4 @@
-## 0.1.1 (2024-05-28)
+## 0.1.1 (2024-05-29)
 
 
 ### ✨ Features | 新功能
@@ -141,6 +141,7 @@
 * **components:** 新增背景类 ([9eddefc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9eddefc))
 * **components:** 新增边角模糊，功能未调试完毕 ([ee0d3b5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ee0d3b5))
 * **components:** 新增边角模糊和景深 ([d56f12d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d56f12d))
+* **components:** 新增材质球代理 ([f39c673](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f39c673))
 * **components:** 新增材质状态恢复 ([9b13add](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9b13add))
 * **components:** 新增场景配置的webm，以及调整webm参数 ([a2ca477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2ca477))
 * **components:** 新增初始化场景处理3dTile ([5dfdab0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5dfdab0))
@@ -536,6 +537,7 @@
 * **components:** 移除注释代码 ([8963878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8963878))
 * **components:** 移除组员的死循环修复 ([3c61107](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c61107))
 * **components:** 优化笔刷绘制性能 ([c4bfe17](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c4bfe17))
+* **components:** 优化编辑模式下实例化模型不被隐藏bug ([e1a4d9b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e1a4d9b))
 * **components:** 优化材质透明设置、泛光设置 ([189ceed](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/189ceed))
 * **components:** 优化成组原点计算 ([03d259f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/03d259f))
 * **components:** 优化反序列化子节点 ([e4b9a0b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e4b9a0b))

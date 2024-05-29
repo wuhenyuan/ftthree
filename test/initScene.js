@@ -1641,8 +1641,7 @@ console.log(app);
 window.ftApp = app;
 
 
-
-// 处理上升粒子
+// 材质库
 const materialData =
 {
   "index": "瓷砖地板",
