@@ -16,6 +16,7 @@ const maps = [
 /**
  * 标准样式
  */
+
 export default class StandardStyle extends MaterialStyle {
   static type = 'Standard'; // 样式类型
 
@@ -56,6 +57,10 @@ export default class StandardStyle extends MaterialStyle {
     this._xMapAnimationFactor = null;
     this._yMapAnimationFactor = null;
     this._alphaTest = null;
+    
+    // 补充
+    this._color = null;
+    this._map = null;
 
     this._wireframe = null; // 是否启用线框
     this._wireframeColor = null; // 线框颜色，需线框处于启用状态
@@ -126,7 +131,9 @@ export default class StandardStyle extends MaterialStyle {
         'alphaTest',
         'wireframe',
         'wireframeColor',
-        'wireframeOpacity'
+        'wireframeOpacity',
+        'color',
+        'map'
       ],
       data
     );

@@ -311,6 +311,9 @@ export default class ObjectManager {
       this.skyLayer.add(object.node);
     } else if (object.is3dTiles) {
       this.tileSetLayer.add(object.node);
+    } else if (object.isMaterial) {
+      this.styleCache['material_'+ object._styleType + object.uuid] = object.style;
+      console.log('样式缓存', this.styleCache);
     }
   }
 

@@ -351,7 +351,6 @@ export default class Sky extends EventDispatcher {
 
     // this._dynamicSkyMaterial.onBeforeCompile = (shader) => {
     //   console.log(shader);
-    //   debugger;
     // }
 
     this._staticSkyMaterial = new ShaderMaterial({

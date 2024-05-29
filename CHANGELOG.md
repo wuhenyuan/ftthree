@@ -1,4 +1,4 @@
-## 0.1.1 (2024-05-27)
+## 0.1.1 (2024-05-28)
 
 
 ### ✨ Features | 新功能
@@ -172,6 +172,7 @@
 * **components:** 新增后处理沟边设置 ([3b9d2fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3b9d2fb))
 * **components:** 新增环境光遮蔽以及景深模糊 ([af96c09](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af96c09))
 * **components:** 新增加载FBX ([b23f048](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b23f048))
+* **components:** 新增经纬度转换为XY/mercator坐标 ([aedbaf4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aedbaf4))
 * **components:** 新增镜面反射 ([8249416](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8249416))
 * **components:** 新增镜面样式修改 ([d71b357](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d71b357))
 * **components:** 新增居中模型（资产预览） ([1d857bb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1d857bb))
@@ -268,6 +269,7 @@
 * **components:** 修复boxhelper对groupnode无效的问题 ([930d64b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/930d64b))
 * **components:** 修复boxhelper移除的时候updatepostion的问题 ([60de989](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/60de989))
 * **components:** 修复effect composer enable是否开启重复添加effect的bug ([c17d993](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c17d993))
+* **components:** 修复floweffect不存在的问题 ([fc3080a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fc3080a))
 * **components:** 修复helper位置变更问题 ([1204089](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1204089))
 * **components:** 修复lut ([dbeff77](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dbeff77))
 * **components:** 修复resize的问题 ([16df6ca](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/16df6ca))
@@ -347,6 +349,7 @@
 * **components:** 补充遗漏改动 ([e21cb27](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e21cb27))
 * **components:** 补充eslint文件更改 ([9c629f3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c629f3))
 * **components:** 补充postprocessing依赖 ([94e8d98](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/94e8d98))
+* **components:** 处理smoke设置size不生效问题 ([a730124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a730124))
 * **components:** 代理对象兼容层级嵌套 ([8f8517a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8f8517a))
 * **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
 * **components:** 灯光数据兼容 ([0b88bb2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b88bb2))

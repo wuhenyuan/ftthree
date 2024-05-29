@@ -107,7 +107,8 @@ const ProxyMappingType = {
   group: 'Group',
   lightIcon: 'LightIcon',
   tileSet: 'TileSet',
-  smog: 'Smog'
+  smog: 'Smog',
+  material:'Material'
 };
 
 /**
@@ -141,7 +142,8 @@ const NodeMappingType = {
   volumeLight: 'VolumeLight',
   group: 'Group',
   tileSet: 'TileSet',
-  smog: 'Smog'
+  smog: 'Smog',
+  material:'Material'
 };
 
 /**
@@ -154,7 +156,8 @@ const StyleMappingType = {
   Model: 'Standard', // 默认样式
   Common: 'Standard', // 模型子节点默认样式
   Icon: 'Icon', // 图标样式
-  LightIcon: 'LightIcon' // 灯光图标样式
+  LightIcon: 'LightIcon', // 灯光图标样式
+  Material:'Standard'
 };
 
 /**

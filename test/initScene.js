@@ -1639,3 +1639,19 @@ const app = new App(container, config);
 console.log(app);
 
 window.ftApp = app;
+
+
+
+// 处理上升粒子
+const materialData =
+{
+  "index": "瓷砖地板",
+  "url":"http://10.0.3.243:60034/version-test/scene/12641/676758ba-7389-48be-8685-33f1e440d10d.glb"
+}
+app.create({
+  ...materialData,
+  type: 'material',
+  name: materialData.index,
+  id: materialData.index,
+  visible: true,
+});
