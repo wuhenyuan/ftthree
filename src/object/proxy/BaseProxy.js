@@ -413,7 +413,7 @@ class BaseProxy extends Base {
 
   /**
    * @description 物体间的碰撞检测
-   * @param {object} obj - 跟自身检测的对象 
+   * @param {object} obj - 跟自身检测的对象
    */
   intersectObject(obj) {
     if (!obj.isProxy || !obj.node) return false;
@@ -422,14 +422,14 @@ class BaseProxy extends Base {
 
   /**
    * @description 根据类型与当前物体做碰撞检测
-   * @param {string} type - 类型 
+   * @param {string} type - 类型
    */
   intersectObjectByType(type) {
     const objects = this.app.objects.getObjectByType(type);
     let intersect = false;
     if (objects && objects.length) {
       objects.forEach(el => {
-        if(!intersect && el.intersectObject(this)) {
+        if (!intersect && el.intersectObject(this)) {
           intersect = true;
         }
       });
@@ -445,7 +445,6 @@ class BaseProxy extends Base {
     this.name = source.name;
     this.type = source.type;
   }
-
-  }
+}
 
 export default BaseProxy;

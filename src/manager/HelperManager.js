@@ -85,12 +85,11 @@ export default class HelperManager {
     if (!this.box) {
       this.createBoxHelper();
     } else {
-       this.removeBoxHelper();
-      if (this.box.node.isGroupChildren)  this.box.node.groupParent.remove(this.box.node);
+      this.removeBoxHelper();
+      if (this.box.node.isGroupChildren) this.box.node.groupParent.remove(this.box.node);
       this.createBoxHelper();
     }
     this.updateBoxHelper(curObj);
-  
   }
 
   createBoxHelper() {
@@ -126,24 +125,23 @@ export default class HelperManager {
       target = curObj[0];
       // if (!target || (target.isModelNode && !target._loadEnd)) return;
       if (!target) return;
-if (target.proxyGroup) target = target.proxyGroup;  // 引用物体实际操作的对象
+      if (target.proxyGroup) target = target.proxyGroup; // 引用物体实际操作的对象
       if (target.isLayerNode) {
         // 实例化内容需额外计算包围盒
-        if (!target.isGraphElement) {
-          _boxLocal.makeEmpty();
-          ObjectUtils.utilsToLocal(target);
-          target.traverse(el => {
-            if ((el.isModelNode && !el.proxyGroup) || el.isProxyGroup || el.isIconNode) {
-              if (el.boxLocal) {
-                _boxLocal.union(el.boxLocal.clone().applyMatrix4(el.matrixWorld));
-              }
+
+        _boxLocal.makeEmpty();
+        ObjectUtils.utilsToLocal(target);
+        target.traverse(el => {
+          if ((el.isModelNode && !el.proxyGroup) || el.isProxyGroup || el.isIconNode) {
+            if (el.boxLocal) {
+              _boxLocal.union(el.boxLocal.clone().applyMatrix4(el.matrixWorld));
             }
-          });
-          ObjectUtils.utilsToWorld(target);
-        } else {
-          this.setBoxLocal(target, true);
-          _boxLocal.copy(target.boxLocal);
-        }
+          }
+        });
+        ObjectUtils.utilsToWorld(target);
+      } else if (target.isLineNode) {
+        this.setBoxLocal(target, true);
+        _boxLocal.copy(target.boxLocal);
       } else {
         target.traverse(el => {
           if (!el.isMesh && !el.isIconNode && !el.isProxyGroup) {
