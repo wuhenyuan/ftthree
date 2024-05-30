@@ -20,6 +20,7 @@
 * **components): feat(components:** 更新光源节点 ([9119807](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9119807))
 * **components): feat(components:** 更新meshline引用 ([388f43e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/388f43e))
 * **components): feat(components:** 新增边角模糊和景深 ([021345b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/021345b))
+* **components): feat(components:** 新增材质球代理 ([5c58349](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c58349))
 * **components): feat(components:** 新增反射类案例 ([95bfee3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/95bfee3))
 * **components): feat(components:** 新增更新组，解组功能 ([fba1f04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fba1f04))
 * **components): feat(components:** 新增过滤泛光 ([c3d243a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3d243a))

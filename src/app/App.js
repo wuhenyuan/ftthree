@@ -58,6 +58,7 @@ import { _sceneLoadingEvent } from '../events';
 import VolumeLightRenderer from '../object/node/light/volumeLight/VolumeLightRenderer';
 import DomRenderer from '../object/node/dom/DomRenderer';
 // import { CSS3DRendererZindex } from '../constants';
+import Storage from './indexdb/Storage';
 
 class App {
   /**
@@ -101,6 +102,17 @@ class App {
     this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
 
     this.inputManager = new InputManager(this);
+
+    // 是否使用浏览器储存
+    this.IDBStorageEnabled = true;
+
+    /**
+     * @description indexdb缓存
+     */
+    this.sceneStorage = new Storage(['modelStates', 'textureStates']);
+
+
+
 
     this.initScene();
     this.initController(params.environment.camera);
@@ -623,6 +635,7 @@ class App {
       cancelAnimationFrame(this.animationId);
       Cache.clear();
       this._destroy = true;
+      this.sceneStorage = undefined;
       console.log('destroy');
     } catch (e) {
       console.log(e);
