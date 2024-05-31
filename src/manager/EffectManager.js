@@ -1142,12 +1142,12 @@ class EffectManager {
    */
   set flowSelectObject(value) {
     if (Array.isArray(value)) {
-      this.flowEffect.selectedObjects = value;
+      this._passes.flowPass.selectedObjects = value;
     }
   }
 
   get flowSelectObject() {
-    return this.flowEffect.selectedObjects;
+    return this._passes.flowPass.selectedObjects;
   }
 
   /**

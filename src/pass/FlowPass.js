@@ -471,7 +471,7 @@ class FlowPass extends Pass {
     // scale 应该从大变小，
     const scale = y / size;
 
-    if (this.enabled && scale === 0) this._animationStartTime = performance.now();
+    if (this.enabled && scale === 0) {this._animationStartTime = performance.now();}
 
     if (this.selectedObjects.length > 0 && scale > 0.0) {
       if (this._flowTextureRTNeedUpdate && flowMapPatternTexture) {
@@ -483,7 +483,6 @@ class FlowPass extends Pass {
           this.lightColor,
           this.lightIntensity
         );
-        this._flowTextureRTNeedUpdate = false;
       }
 
       // 1. pack depth to color buffer and render object mask to stencil buffer

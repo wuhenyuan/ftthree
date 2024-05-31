@@ -1,4 +1,4 @@
-## 0.1.1 (2024-05-30)
+## 0.1.1 (2024-05-31)
 
 
 ### ✨ Features | 新功能
@@ -245,6 +245,7 @@
 * **components:** 新增fbxtest ([f5aad2a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5aad2a))
 * **components:** 新增fxaa的抗锯齿 ([5c4df56](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c4df56))
 * **components:** 新增hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08d29bd))
+* **components:** 新增indexdb ([f7155e4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7155e4))
 * **components:** 新增lut ([291cf82](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/291cf82))
 * **components:** 新增Lut滤镜 ([8910ca9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8910ca9))
 * **components:** 新增msaa,fxaa,smaa,但是后两者未起效 ([df6bf6f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/df6bf6f))
