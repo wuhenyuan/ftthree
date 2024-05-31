@@ -57,7 +57,7 @@ export default class StandardStyle extends MaterialStyle {
     this._xMapAnimationFactor = null;
     this._yMapAnimationFactor = null;
     this._alphaTest = null;
-    
+
     // 补充
     this._color = null;
     this._map = null;
@@ -918,14 +918,19 @@ export default class StandardStyle extends MaterialStyle {
     if (value === this._wireframe) return;
     this._wireframe = value;
     // if (value) {
+    this.createWireframe();
+    // }
+  }
+
+  createWireframe() {
+    if (!this.wireframe) return;
     this.traverse(el => {
       EdgesWireframe.create(el, {
-        visible: !!value,
+        visible: this.wireframe,
         color: this.wireframeColor,
         opacity: this.wireframeOpacity
       });
     });
-    // }
   }
 
   get wireframe() {

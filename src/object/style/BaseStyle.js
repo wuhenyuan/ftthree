@@ -46,6 +46,11 @@ export default class BaseStyle {
    * @param {object} value -proxy
    */
   add(obj) {
+    if (!this.objects.includes(obj) && this.objects.length) {
+      // 材质线框基于节点的，这些需额外处理
+      this.createWireframe();
+    }
+
     ObjectUtils.utilsArrayAddNode(this.objects, obj);
   }
 
