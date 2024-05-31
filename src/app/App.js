@@ -59,6 +59,7 @@ import VolumeLightRenderer from '../object/node/light/volumeLight/VolumeLightRen
 import DomRenderer from '../object/node/dom/DomRenderer';
 // import { CSS3DRendererZindex } from '../constants';
 import Storage from './indexdb/Storage';
+import Indexdb from './indexdb/Indexdb';
 
 class App {
   /**
@@ -110,9 +111,7 @@ class App {
      * @description indexdb缓存
      */
     this.sceneStorage = new Storage(['modelStates', 'textureStates']);
-
-
-
+    this.indexdb = new Indexdb({app:this});
 
     this.initScene();
     this.initController(params.environment.camera);
