@@ -646,13 +646,14 @@ class App {
    * @param {string} type - 类型
    * @param {string} path - 贴图路径
    */
-  set environment({ type, path }) {
+  set environment({ type, path, environmentIntensity }) {
     this._extendPmrem.getEnvironmentMap(
       path,
       type,
       (envmap, rt) => {
         this.scene.environment = envmap;
-        this._environment = { type, path };
+        this.scene.environmentIntensity = environmentIntensity !== undefined ?  environmentIntensity: 1;
+        this._environment = { type, path, environmentIntensity };
         if (rt) {
           this.scene.environment.fogColor = ObjectUtils.utilsReadRenderTargetPixels(
             this.renderer,
@@ -672,6 +673,19 @@ class App {
 
   get environment() {
     return this._environment;
+  }
+
+  /**
+   * @description 设置环境贴图强度
+   * @param {Number} val - 强度 0-1
+   */
+  set environmentIntensity(val) {
+    this.scene.environmentIntensity = val !== undefined ?  val: 1;
+    this._environment.environmentIntensity = this.scene.environmentIntensity;
+  }
+
+  get environmentIntensity() {
+    return this._environment.environmentIntensity;
   }
 
   set background(opts) {
