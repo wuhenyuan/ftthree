@@ -178,7 +178,9 @@ export default class ObjectManager {
   createStyle(object) {
     let key = object._styleType + object.uuid;
     if (object.node?.isMesh) {
-      key = object._styleType + object.node.material.id;
+      if (object.node._default) key = object._styleType + object.node._default.id;
+      // 以原始的材质作为缓存目标
+      else key = object._styleType + object.node.material.id;
     }
     if (this.styleCache[key]) {
       const style = this.styleCache[key];
@@ -189,6 +191,9 @@ export default class ObjectManager {
     if (NodeClass) {
       this.styleCount++;
       const style = new NodeClass(object);
+      if (object.node?.isMesh) {
+        style.name = object.node._default ? object.node._default.name : object.node.material.name;
+      }
       if (key) {
         this.styleCache[key] = style;
       }
@@ -312,7 +317,7 @@ export default class ObjectManager {
     } else if (object.is3dTiles) {
       this.tileSetLayer.add(object.node);
     } else if (object.isMaterial) {
-      this.styleCache[`material_${ object._styleType  }${object.uuid}`] = object.style;
+      this.styleCache[`material_${object._styleType}${object.uuid}`] = object.style;
       console.log('样式缓存', this.styleCache);
     }
   }
