@@ -59,6 +59,7 @@ import VolumeLightRenderer from '../object/node/light/volumeLight/VolumeLightRen
 import DomRenderer from '../object/node/dom/DomRenderer';
 // import { CSS3DRendererZindex } from '../constants';
 import Storage from './indexdb/Storage';
+import Indexdb from './indexdb/Indexdb';
 
 class App {
   /**
@@ -110,9 +111,7 @@ class App {
      * @description indexdb缓存
      */
     this.sceneStorage = new Storage(['modelStates', 'textureStates']);
-
-
-
+    this.indexdb = new Indexdb({app:this});
 
     this.initScene();
     this.initController(params.environment.camera);
@@ -647,13 +646,14 @@ class App {
    * @param {string} type - 类型
    * @param {string} path - 贴图路径
    */
-  set environment({ type, path }) {
+  set environment({ type, path, environmentIntensity }) {
     this._extendPmrem.getEnvironmentMap(
       path,
       type,
       (envmap, rt) => {
         this.scene.environment = envmap;
-        this._environment = { type, path };
+        this.scene.environmentIntensity = environmentIntensity !== undefined ?  environmentIntensity: 1;
+        this._environment = { type, path, environmentIntensity };
         if (rt) {
           this.scene.environment.fogColor = ObjectUtils.utilsReadRenderTargetPixels(
             this.renderer,
@@ -673,6 +673,19 @@ class App {
 
   get environment() {
     return this._environment;
+  }
+
+  /**
+   * @description 设置环境贴图强度
+   * @param {Number} val - 强度 0-1
+   */
+  set environmentIntensity(val) {
+    this.scene.environmentIntensity = val !== undefined ?  val: 1;
+    this._environment.environmentIntensity = this.scene.environmentIntensity;
+  }
+
+  get environmentIntensity() {
+    return this._environment.environmentIntensity;
   }
 
   set background(opts) {

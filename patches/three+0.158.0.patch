@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..fc2d9bd 100644
+index 6a6e12a..2affacf 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -13797,13 +13797,13 @@ var envmap_pars_vertex = "#ifdef USE_ENVMAP\n\t#if defined( USE_BUMPMAP ) || def
@@ -105,7 +105,98 @@ index 6a6e12a..fc2d9bd 100644
  				state.point[ pointLength ] = uniforms;
  
  				pointLength ++;
-@@ -50400,31 +50418,33 @@ class PointLightHelper extends Mesh {
+@@ -27276,7 +27294,7 @@ function WebGLMaterials( renderer, properties ) {
+ 
+ 	}
+ 
+-	function refreshMaterialUniforms( uniforms, material, pixelRatio, height, transmissionRenderTarget ) {
++	function refreshMaterialUniforms( uniforms, material, pixelRatio, height, transmissionRenderTarget, scene ) {
+ 
+ 		if ( material.isMeshBasicMaterial ) {
+ 
+@@ -27299,7 +27317,7 @@ function WebGLMaterials( renderer, properties ) {
+ 		} else if ( material.isMeshStandardMaterial ) {
+ 
+ 			refreshUniformsCommon( uniforms, material );
+-			refreshUniformsStandard( uniforms, material );
++			refreshUniformsStandard( uniforms, material, scene );
+ 
+ 			if ( material.isMeshPhysicalMaterial ) {
+ 
+@@ -27592,7 +27610,7 @@ function WebGLMaterials( renderer, properties ) {
+ 
+ 	}
+ 
+-	function refreshUniformsStandard( uniforms, material ) {
++	function refreshUniformsStandard( uniforms, material, scene ) {
+ 
+ 		uniforms.metalness.value = material.metalness;
+ 
+@@ -27619,7 +27637,12 @@ function WebGLMaterials( renderer, properties ) {
+ 		if ( envMap ) {
+ 
+ 			//uniforms.envMap.value = material.envMap; // part of uniforms common
+-			uniforms.envMapIntensity.value = material.envMapIntensity;
++			// uniforms.envMapIntensity.value = material.envMapIntensity;
++			if( material.isMeshStandardMaterial && material.envMap === null && scene.environment !== null ) {
++				uniforms.envMapIntensity.value = scene.environmentIntensity;
++			} else {
++				uniforms.envMapIntensity.value = material.envMapIntensity;
++			}
+ 
+ 		}
+ 
+@@ -30164,6 +30187,13 @@ class WebGLRenderer {
+ 
+ 			}
+ 
++			// add envIntensity
++			if ( material.isMeshStandardMaterial && material.envMap === null && scene.environment !== null ) {
++
++				m_uniforms.envMapIntensity.value = scene.environmentIntensity;
++
++			}
++
+ 			if ( refreshMaterial ) {
+ 
+ 				p_uniforms.setValue( _gl, 'toneMappingExposure', _this.toneMappingExposure );
+@@ -30191,7 +30221,7 @@ class WebGLRenderer {
+ 
+ 				}
+ 
+-				materials.refreshMaterialUniforms( m_uniforms, material, _pixelRatio, _height, _transmissionRenderTarget );
++				materials.refreshMaterialUniforms( m_uniforms, material, _pixelRatio, _height, _transmissionRenderTarget, scene );
+ 
+ 				WebGLUniforms.upload( _gl, getUniformList( materialProperties ), m_uniforms, textures );
+ 
+@@ -30840,6 +30870,8 @@ class Scene extends Object3D {
+ 
+ 		this.backgroundBlurriness = 0;
+ 		this.backgroundIntensity = 1;
++		// add
++		this.environmentIntensity = 1;
+ 
+ 		this.overrideMaterial = null;
+ 
+@@ -30861,6 +30893,8 @@ class Scene extends Object3D {
+ 
+ 		this.backgroundBlurriness = source.backgroundBlurriness;
+ 		this.backgroundIntensity = source.backgroundIntensity;
++		// add
++		this.environmentIntensity = source.environmentIntensity;
+ 
+ 		if ( source.overrideMaterial !== null ) this.overrideMaterial = source.overrideMaterial.clone();
+ 
+@@ -30877,6 +30911,8 @@ class Scene extends Object3D {
+ 		if ( this.fog !== null ) data.object.fog = this.fog.toJSON();
+ 		if ( this.backgroundBlurriness > 0 ) data.object.backgroundBlurriness = this.backgroundBlurriness;
+ 		if ( this.backgroundIntensity !== 1 ) data.object.backgroundIntensity = this.backgroundIntensity;
++		// add
++		if ( this.environmentIntensity !== 1 ) data.object.environmentIntensity = this.environmentIntensity;
+ 
+ 		return data;
+ 
+@@ -50400,31 +50436,33 @@ class PointLightHelper extends Mesh {
  		this.matrix = this.light.matrixWorld;
  		this.matrixAutoUpdate = false;
  
@@ -152,7 +243,7 @@ index 6a6e12a..fc2d9bd 100644
  
  	}
  
-@@ -50432,6 +50452,10 @@ class PointLightHelper extends Mesh {
+@@ -50432,6 +50470,10 @@ class PointLightHelper extends Mesh {
  
  		this.geometry.dispose();
  		this.material.dispose();
@@ -163,7 +254,7 @@ index 6a6e12a..fc2d9bd 100644
  
  	}
  
-@@ -50449,21 +50473,6 @@ class PointLightHelper extends Mesh {
+@@ -50449,21 +50491,6 @@ class PointLightHelper extends Mesh {
  
  		}
  

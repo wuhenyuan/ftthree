@@ -94,13 +94,13 @@ const config = {
         enable: true, // Configuration about bloom post effect
         bloom: {
           // If enable bloom
-          enable: true, // Intensity of bloom
-          strength: 10,
+          enable: false, // Intensity of bloom
+          strength: 1,
           radius: 0.5,
           threshold: 0.3
         }, // Configuration about screen space ambient occulusion
         globalBloom: {
-          enable: true,
+          enable: false,
           strength: 0.332,
           radius: 0.3,
           threshold: 0.2
@@ -146,7 +146,7 @@ const config = {
           hue: 0
         },
         smaa: {
-          enable: true
+          enable: false
         },
         fxaa: {
           enable: false,
@@ -156,7 +156,7 @@ const config = {
           subpixelQuality: 1
         },
         msaa: {
-          enable: true,
+          enable: false,
           samples: 4
         },
         outline: {
@@ -170,7 +170,8 @@ const config = {
           enable: true,
           intensity: 1,
           color: 0x3e706a,
-          position: [0, 0, 0]
+          position: [0, 0, 0],
+          speed:1,
         }
       }
     }
@@ -6439,7 +6440,7 @@ const config = {
         outlineIntensity: 1,
         outlineColor: 'rgba(255, 255, 255, 1)'
       },
-      url: 'http://10.0.3.243:60034/version-test/scene/12455/5b5480ea-b6c6-4305-8b9e-02cb9043eabc.glb'
+      url: 'http://10.0.3.243:60034/version-test/scene/12597/93575e34-51e2-43e3-bf5c-a16507e9064b.glb'
     },
     {
       icon: 'icon-link',

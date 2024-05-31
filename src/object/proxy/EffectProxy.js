@@ -118,7 +118,7 @@ export default class EffectProxy extends BaseProxy {
         });
       } else {
         this.node.traverse(el => {
-          BaseUtils.utilsArrayRemoveNode(this.app.EffectManager._passes.flowPass.selectedObjects,el);
+          ObjectUtils.utilsArrayRemoveNode(this.app.EffectManager._passes.flowPass.selectedObjects,el);
         });
       }
     }

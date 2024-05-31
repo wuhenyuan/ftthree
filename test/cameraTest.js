@@ -30,7 +30,8 @@ const config = {
     },
     envMap: {
       type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
-      path: 'http://10.0.3.243:60034/version-test/scene/11797/49971791-5ce5-49db-a4b2-78bac853fe60.hdr'
+      path: 'http://10.0.3.243:60034/version-test/scene/11797/49971791-5ce5-49db-a4b2-78bac853fe60.hdr',
+      environmentIntensity: 0.1
     },
     // background:'rgb(255,255,0)',
     fog: {

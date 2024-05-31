@@ -1,0 +1,156 @@
+// import FileLoaderWorker from './worker/FileLoader.worker';
+import { getStoreName } from './Storage';
+
+const resolveMediaCache = new Map();
+
+export const CommonKnownContentTypes = {
+  gltf: 'model/gltf',
+  glb: 'model/gltf-binary',
+  fbx: 'model/fbx',
+  FBX: 'model/FBX',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  svg: 'image/svg',
+  pdf: 'application/pdf',
+  mp4: 'video/mp4',
+  mp3: 'audio/mpeg'
+};
+
+/**
+ * @param url
+ */
+export function guessContentType(url) {
+  const extension = url.split('.').pop();
+  // const extension = url.substring(url.lastIndexOf(".") + 1);
+  return CommonKnownContentTypes[extension];
+}
+
+export default class Indexdb {
+  constructor(opts) {
+    this.app = opts.app;
+  }
+
+  async resolveMedia(url, index, name) {
+    // const absoluteUrl = new URL(url, window.location).href;
+
+    // const absoluteUrl = this.getAccessibleUrl(url);
+
+    const cacheKey = `${url}|${index}`;
+
+    if (resolveMediaCache.has(cacheKey)) return resolveMediaCache.get(cacheKey);
+
+    const request = (async () => {
+      const accessibleUrl = url;
+
+      const contentType = guessContentType(accessibleUrl);
+
+      if (
+        contentType === CommonKnownContentTypes.gltf ||
+        contentType === CommonKnownContentTypes.glb ||
+        contentType === CommonKnownContentTypes.fbx ||
+        contentType === CommonKnownContentTypes.FBX
+      ) {
+        const dbCache = await this.app.sceneStorage.get(accessibleUrl, 'modelStates');
+        // console.log(dbCache);
+        if (dbCache && dbCache.body) {
+          const url1 = URL.createObjectURL(dbCache.body);
+          return { accessibleUrl: url1, contentType, size: dbCache.size };
+        }
+        const files = await this.getFilesFromWorker(
+          accessibleUrl,
+          this.app.IDBStorageEnabled,
+          name,
+          contentType
+        );
+        // console.log(accessibleUrl);
+        // console.log(files.data.url);
+        return { accessibleUrl: files.data.url, contentType, size: files.data.size };
+      }
+
+      return { accessibleUrl, contentType };
+    })();
+
+    resolveMediaCache.set(cacheKey, request);
+
+    return request;
+    // if (url.startsWith('http')) return { accessibleUrl: url };
+    // return { accessibleUrl: this.publicPath + url };
+  }
+
+  getAccessibleUrl(url) {
+    if (!url) return;
+    // eslint-disable-next-line consistent-return
+    if (url.startsWith('http')) return url;
+    // return this.publicPath + url;
+    // return setMinioUrl(url);
+    // return url;
+  }
+
+  getFilesFromWorker(src, IDBStorageEnabled, name, contentType) {
+    return new Promise(resolve => {
+      resolve(this.fetchFileAndGetBlobs([src, IDBStorageEnabled, contentType]));
+    });
+  }
+
+  async fetchFileAndGetBlobs(data) {
+    // console.log('-worker-');
+    if (!data) return;
+    const fileMap = {};
+    const [src, IDBStorageEnabled, contentType] = data;
+    let status = 200;
+    const blob = await fetch(src)
+      .then(r => {
+        status = r.status;
+        return r.blob();
+      })
+      // eslint-disable-next-line no-unused-vars
+      .catch(function (e) {
+        status = 404;
+        console.log('Oops, error');
+      });
+
+    let url;
+    if (status !== 200) {
+      console.log(`status:${status}`, src);
+      fileMap.data = {
+        url: src,
+        size: 0,
+        type: blob.type
+      };
+    } else {
+      url = URL.createObjectURL(blob);
+      fileMap.data = {
+        url,
+        size: blob.size,
+        type: blob.type
+      };
+    }
+
+    if (IDBStorageEnabled && status === 200) {
+      // 是否启动本地浏览器存储
+      const storeName = getStoreName(contentType);
+
+      // console.log('storeName', storeName);
+      console.log(src, url);
+      this.app.sceneStorage.set(
+        src,
+        {
+          body: blob,
+          size: blob.size,
+          date: new Date()
+          // title: name
+        },
+        storeName
+      );
+    }
+
+    // eslint-disable-next-line consistent-return
+    return fileMap;
+  }
+
+  clear() {
+    // resolveUrlCache.clear();
+    resolveMediaCache.clear();
+  }
+}

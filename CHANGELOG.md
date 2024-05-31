@@ -1,4 +1,4 @@
-## 0.1.1 (2024-05-29)
+## 0.1.1 (2024-05-31)
 
 
 ### ✨ Features | 新功能
@@ -245,6 +245,7 @@
 * **components:** 新增fbxtest ([f5aad2a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5aad2a))
 * **components:** 新增fxaa的抗锯齿 ([5c4df56](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c4df56))
 * **components:** 新增hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08d29bd))
+* **components:** 新增indexdb ([f7155e4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7155e4))
 * **components:** 新增lut ([291cf82](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/291cf82))
 * **components:** 新增Lut滤镜 ([8910ca9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8910ca9))
 * **components:** 新增msaa,fxaa,smaa,但是后两者未起效 ([df6bf6f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/df6bf6f))
@@ -268,6 +269,7 @@
 * **components:** 修复景深 ([75c4134](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/75c4134))
 * **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
 * **components:** 修复围墙翻转bug ([3d73024](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d73024))
+* **components:** 修复销毁boxhelper的时候无material得问题 ([bfb91e2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bfb91e2))
 * **components:** 修复boxhelper对groupnode无效的问题 ([930d64b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/930d64b))
 * **components:** 修复boxhelper移除的时候updatepostion的问题 ([60de989](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/60de989))
 * **components:** 修复effect composer enable是否开启重复添加effect的bug ([c17d993](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c17d993))
@@ -396,6 +398,7 @@
 * **components:** 合并序列帧动画 ([f27cacc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f27cacc))
 * **components:** 加载器新增贴图加载 ([1248080](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1248080))
 * **components:** 兼容没加载完就设置path问题 ([714dcea](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/714dcea))
+* **components:** 兼容线动态计算包围盒 ([cc9f351](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cc9f351))
 * **components:** 兼容BI 阴影mapsize数据 ([285e693](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/285e693))
 * **components:** 将案例模型放到模型 ([7ee0010](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ee0010))
 * **components:** 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c4c34))
