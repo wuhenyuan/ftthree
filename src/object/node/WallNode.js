@@ -106,9 +106,19 @@ export default class WallNode extends BaseNode {
       const { image } = this.wall.material.uniforms.map.value;
       this.wall.material.uniforms.repeatX.value =
         this.trailLength / ((this.height / image.height) * image.width);
-      if (this.facePosition) this.faceGeometry = this.createFaceGeometry();
+      if (this.face) this.faceGeometry = this.createFaceGeometry();
     }
   }
+
+  // updateFaceGeometry() {
+  //   if (this.face) {
+  //     this.wallGeometry = this.createGeometry();
+  //     const { image } = this.wall.material.uniforms.map.value;
+  //     this.wall.material.uniforms.repeatX.value =
+  //       this.trailLength / ((this.height / image.height) * image.width);
+  //     if (this.facePosition) this.faceGeometry = this.createFaceGeometry();
+  //   }
+  // }
 
   /**
    *  序列化方法
