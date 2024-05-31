@@ -260,8 +260,8 @@ export default class ModelProxy extends EffectProxy {
    * @description 编辑模型
    */
   displayOnly() {
-    const { modelLayer, entityLayer, iconLayer, layer } = this.app.objects;
-    const allChildren = [modelLayer, entityLayer, iconLayer, layer]
+    const { modelLayer, entityLayer, iconLayer, layer, tileSetLayer } = this.app.objects;
+    const allChildren = [modelLayer, entityLayer, iconLayer, layer, tileSetLayer]
       .map(layers => layers.children)
       .flat();
     allChildren.forEach(el => {
@@ -340,6 +340,7 @@ export default class ModelProxy extends EffectProxy {
    * @param {boolean} data.visible - 弹窗显隐
    * @param {number} data.boxOffsetX - 横向偏移
    * @param {number} data.boxOffsetY - 纵向偏移
+   * @param data
    * @param {HTMLElement} data.element - 弹窗内容
    */
   setDomState(data) {
