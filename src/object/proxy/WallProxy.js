@@ -343,9 +343,11 @@ export default class WallProxy extends BaseProxy {
   async deserialize(data) {
     super.deserialize(data);
     const { facePosition, faceOpacity, faceRepeat, callback, path, faceColor } = this.data;
-    this.facePosition = facePosition;
-    this.faceOpacity = faceOpacity;
-    this.faceRepeat = faceRepeat;
+    if (facePosition) {
+      this.facePosition = facePosition;
+      this.faceOpacity = faceOpacity || 1;
+      this.faceRepeat = faceRepeat || 1;
+    }
     this.callback = callback;
     this.path = path;
     this.faceColor = faceColor;
