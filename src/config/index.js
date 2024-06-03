@@ -56,7 +56,7 @@ const postprocessingParams = {
       hue: 0
     },
     smaa: {
-      enable:true
+      enable: true
     },
     fxaa: {
       enable: false,
@@ -76,11 +76,13 @@ const postprocessingParams = {
       visColor: 0xff9600,
       hidColor: 0x2b0d00
     },
-    flow:{
+    flow: {
       enable: false,
       intensity: 1,
       color: 0x3e706a,
-      position: [0, 0, 0]
+      position: [0, 0, 0],
+      speed: 0.5,
+      radius: 5000
     }
   }
 };

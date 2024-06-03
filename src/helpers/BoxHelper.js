@@ -73,6 +73,6 @@ export default class BoxHelper extends BaseHelper {
 
   dispose() {
     this.node.geometry.dispose();
-    // this.node.material.dispose();
+    if (this.node.material) this.node.material.dispose();
   }
 }
