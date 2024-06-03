@@ -923,7 +923,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   createWireframe() {
-    if (!this.wireframe) return;
+    // if (!this.wireframe) return;
     this.traverse(el => {
       EdgesWireframe.create(el, {
         visible: this.wireframe,
