@@ -62,7 +62,7 @@ export default class StandardStyle extends MaterialStyle {
     this._color = null;
     this._map = null;
 
-    this._wireframe = null; // 是否启用线框
+    this._wireframe = false; // 是否启用线框
     this._wireframeColor = null; // 线框颜色，需线框处于启用状态
     this._wireframeOpacity = null; // 线框透明度，需线框处于启用状态
 
@@ -916,9 +916,10 @@ export default class StandardStyle extends MaterialStyle {
   set wireframe(value) {
     // if (!BaseUtils.isBoolean(value)) return;
     if (value === this._wireframe) return;
-    this._wireframe = value;
+    
     // if (value) {
-    this.createWireframe();
+      this._wireframe = value;
+      this.createWireframe();
     // }
   }
 
