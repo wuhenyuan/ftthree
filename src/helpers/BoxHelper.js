@@ -1,10 +1,13 @@
-import { BoxHelper as BoxHelper2 } from 'three';
+import { BoxHelper as BoxHelper2,MeshBasicMaterial} from 'three';
 import BaseHelper from './BaseHelper';
 
 export default class BoxHelper extends BaseHelper {
   constructor() {
     super();
-    this.node = new BoxHelper2();
+    this.node = new BoxHelper2(undefined,0xffa600);
+    this.node.material = new MeshBasicMaterial({
+      color: 0xffa600
+    });
     this.node.isBoxHelper = true;
     this.ignoreRaycast = true;
     this.node.ignoreOBB = true;
@@ -73,6 +76,6 @@ export default class BoxHelper extends BaseHelper {
 
   dispose() {
     this.node.geometry.dispose();
-    // this.node.material.dispose();
+    this.node.material.dispose();
   }
 }

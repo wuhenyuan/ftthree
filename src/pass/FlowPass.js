@@ -177,9 +177,14 @@ class FlowPass extends Pass {
     this._objectMaterials = new Map();
 
     // 设置速度
-    this.speed = opts.speed || 1;
+    this.speed = opts.speed || 0.2;
+
+    this.maxRadius = opts.radius || 5000;
+
+    this.duration = 10 /this.speed || 1;
 
     /** @private @type {MeshDepthMaterial} */
+    // eslint-disable-next-line no-multi-assign
     this._selectedObjectsMaterial = new MeshDepthMaterial();
     this._selectedObjectsMaterial.name = 'FlowPass.selectedObjectsMaterial';
     this._selectedObjectsMaterial.stencilWrite = true;
@@ -441,8 +446,8 @@ class FlowPass extends Pass {
 
     // this._scene.traverse(materialChangeCallBack);
     for (let i = 0; i < this._scene.children.length; i++) {
-      const child  = this._scene.children[i];
-      if(!child.isTransformControls) {
+      const child = this._scene.children[i];
+      if (!child.isTransformControls && !child.isHelper) {
         child.traverse(materialChangeCallBack);
       }
     }
@@ -463,17 +468,22 @@ class FlowPass extends Pass {
     this._scene.background = undefined;
     renderer.shadowMap.enabled = false;
 
-    const animationElapseSeconds =
-      ((performance.now() - this._animationStartTime) / 1000.0) * this.speed;
-    const x = Math.min(1.0, animationElapseSeconds);
-    const y = this.animateTimingFunc(x);
-    const size = 1000.0;
-    // scale 应该从大变小，
-    const scale = y / size;
+    // const animationElapseSeconds =
+    //   ((performance.now() - this._animationStartTime) / 1000.0);
+    // const x = Math.min(1.0, animationElapseSeconds);
+    // const y = this.animateTimingFunc(x);
+    // const size = 1000.0;
+    // // scale 应该从大变小，
+    // const scale = y / size;
+    // console.log(scale);
 
-    if (this.enabled && scale === 0) {this._animationStartTime = performance.now();}
+    // if (this.enabled && scale === 0) {this._animationStartTime = performance.now();}
+    const animationElapseSeconds = (performance.now() - this._animationStartTime) / 1000.0;
+    const t = animationElapseSeconds;
+    const radius = this.animateTimingFunc(t);
+    if(radius===-1 && this.enabled) this.startAnimation();
 
-    if (this.selectedObjects.length > 0 && scale > 0.0) {
+    if (this.selectedObjects.length > 0 && radius > 0.0) {
       if (this._flowTextureRTNeedUpdate && flowMapPatternTexture) {
         updateFlowTextureRT(
           renderer,
@@ -493,9 +503,13 @@ class FlowPass extends Pass {
       renderer.setClearColor(0xffffff, 1);
       renderer.clear(true, true, true);
       renderer.render(this._scene, this._camera);
-
+      const flowMatrixScale = 1.0 / radius / 4.0;
       // 2. only render pixels which match object mask as "flow RT"
-      this._flowMaterial.uniforms.uFlowMatrix.value.makeScale(scale, 0.0, scale);
+      this._flowMaterial.uniforms.uFlowMatrix.value.makeScale(
+        flowMatrixScale,
+        0.0,
+        flowMatrixScale
+      );
 
       this._flowMaterial.uniforms.uFlowTexture.value = this._flowTextureRT.texture;
 
@@ -539,7 +553,8 @@ class FlowPass extends Pass {
   set enabled(value) {
     this._enabled = value;
     if (value) {
-      this._animationStartTime = performance.now();
+      this.dropLight();
+      // this._animationStartTime = performance.now();
       this._flowTextureRTNeedUpdate = true;
     } else {
       this._animationStartTime = -1;
@@ -552,15 +567,45 @@ class FlowPass extends Pass {
   }
 
   /**
-   * 如果想要自定义动画速度，则可以重置该函数
+   * 触发扫光动画
    *
-   * @param {number} x
-   * @returns {number}
+   * @param {number} maxRadius - 扫光最大半径
+   * @param {number} duration - 动画持续时间
    */
-  animateTimingFunc(x) {
-    // eslint-disable-next-line no-restricted-properties
-    return -Math.pow(x, 0.1) + 1;
+  dropLight() {
+    this.animateTimingFunc = t => {
+      if (t > this.duration) {
+        return -1;
+      }
+
+      t /= this.duration;
+    
+      // eslint-disable-next-line no-restricted-properties
+      const x = Math.pow(t, 3.5);
+
+      return this.maxRadius * x;
+    };
+
+    this.startAnimation();
   }
+
+  /**
+   * 启动动画。如果想要完全自定义动画，则可以仿照 `dropLight` 方法：修改 `animateTimingFunc` 方法，然后调用 `startAnimation` 方法
+   */
+  startAnimation() {
+    this._animationStartTime = performance.now();
+  }
+
+  set speed(value) {
+    this._speed = value;
+    this.duration = 10 / this.speed;
+  }
+
+  get speed() {
+    return this._speed;
+  }
+
+
 
   /**
    * @param width
@@ -571,6 +616,7 @@ class FlowPass extends Pass {
     this._maskRenderTarget.setSize(width, height);
     this._flowRenderTarget.setSize(width, height);
   }
+
 
   dispose() {
     this._maskRenderTarget.dispose();

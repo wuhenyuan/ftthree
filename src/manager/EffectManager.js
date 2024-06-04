@@ -123,6 +123,12 @@ class EffectManager {
     this.enableSmaa = config.smaa.enable;
     this.enableFxaa = config.fxaa.enable;
     this.enableMsaa = config.msaa.enable;
+    this.enableFlow = config.flow.enable;
+    this.flowColor = config.flow.color;
+    this.flowSpeed = config.flow.speed;
+    this.flowIntensity = config.flow.intensity;
+    this.flow
+
   }
 
   addPostEffect(enable) {
@@ -1224,6 +1230,14 @@ class EffectManager {
 
   get flowIntensity() {
     return this._passes.flowPass.lightIntensity;
+  }
+
+  set flowMaxRadius(value) {
+    this._passes.flowPass.maxRadius = value;
+  }
+
+  get flowMaxRadius()  {
+    return this._passes.flowPass.maxRadius;
   }
 
 

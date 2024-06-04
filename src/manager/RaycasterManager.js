@@ -1,4 +1,4 @@
-import { BufferGeometry, Mesh, Raycaster, Vector3 } from 'three';
+import { BufferGeometry, Mesh, Raycaster, Vector3, SkinnedMesh } from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { ObjectUtils } from '../utils';
 import ComputeZOrder from '../object/node/icon/ComputeZOrder';
@@ -84,6 +84,7 @@ export default class RaycasterManager {
     BufferGeometry.prototype.computeBoundsTree = this._computeBoundsTree;
     BufferGeometry.prototype.disposeBoundsTree = this._disposeBoundsTree;
     Mesh.prototype.raycast = this._acceleratedRaycast;
+    SkinnedMesh.prototype.raycast = this._acceleratedRaycast;
   }
 
   /**

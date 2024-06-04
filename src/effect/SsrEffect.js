@@ -3,7 +3,15 @@
 
 /* eslint-disable no-param-reassign */
 import { Effect, BlendFunction, Resizer, EffectAttribute } from 'postprocessing';
-import { Color, NearestFilter, Uniform, WebGLRenderTarget, RGBAFormat, InstancedMesh, MeshBasicMaterial } from 'three';
+import {
+  Color,
+  NearestFilter,
+  Uniform,
+  WebGLRenderTarget,
+  RGBAFormat,
+  InstancedMesh,
+  MeshBasicMaterial
+} from 'three';
 
 export default class SSREffect extends Effect {
   /**
@@ -62,7 +70,6 @@ export default class SSREffect extends Effect {
       }
     );
 
-
     this.groundReflector = groundReflector;
     this.scene3D = scene;
     this._selects = selects;
@@ -120,7 +127,7 @@ export default class SSREffect extends Effect {
   update(e, t) {
     this.uniforms.get('tDiffuse').value = t.texture;
     if (this.selective)
-    this.renderMetalness(e, this.metalnessOnMaterial, this.metalnessRenderTarget, 0, 0);
+      this.renderMetalness(e, this.metalnessOnMaterial, this.metalnessRenderTarget, 0, 0);
   }
 
   renderMetalness(renderer, overrideMaterial, renderTarget, clearColor, clearAlpha) {
@@ -142,9 +149,8 @@ export default class SSREffect extends Effect {
       renderer.setClearAlpha(clearAlpha || 0.0);
       renderer.clear();
     }
-
     this.scene3D.traverseVisible(child => {
-      if (child.isMesh) {
+      if (!child.isBoxHelper && !child.isTransformControls && child.isMesh) {
         if (child.material instanceof Array) {
           child._SSRPassBackupMaterial = [];
           child._SSRPassBackupMaterial.push(...child.material);
@@ -182,15 +188,17 @@ export default class SSREffect extends Effect {
     });
     renderer.render(this.scene3D, this.camera);
     this.scene3D.traverseVisible(child => {
-      if (child.isMesh && child._SSRPassBackupMaterial instanceof Array) {
-        child.material = []; 
-        child.material.push(...child._SSRPassBackupMaterial);
-      } else {
-        child.material = child._SSRPassBackupMaterial;
+      if(!child.isBoxHelper)  {
+        if (child.isMesh && child._SSRPassBackupMaterial instanceof Array) {
+          child.material = [];
+          child.material.push(...child._SSRPassBackupMaterial);
+        } else {
+          child.material = child._SSRPassBackupMaterial;
+        }
       }
     });
 
-    // restore original state
+    // restore original state`
     renderer.autoClear = originalAutoClear;
     renderer.setClearColor(this.originalClearColor);
     renderer.setClearAlpha(originalClearAlpha);
@@ -199,7 +207,7 @@ export default class SSREffect extends Effect {
   recoverMaterial() {
     this.scene3D.traverseVisible(child => {
       if (child.isMesh) {
-        if(!child._SSRPassBackupMaterial) return;
+        if (!child._SSRPassBackupMaterial) return;
         if (child.material instanceof Array) {
           // eslint-disable-next-line no-restricted-syntax
           for (const t in child.material) {
@@ -209,7 +217,7 @@ export default class SSREffect extends Effect {
         } else {
           child.material = child._SSRPassBackupMaterial;
         }
-        this._selects=[];
+        this._selects = [];
       }
     });
   }
@@ -253,7 +261,4 @@ export default class SSREffect extends Effect {
   get enabled() {
     return this._enabled;
   }
-
- 
-
 }
