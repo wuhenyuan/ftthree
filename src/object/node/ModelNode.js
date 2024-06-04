@@ -64,14 +64,21 @@ export default class ModelNode extends BaseNode {
     if (this.model.animations.length === 0) {
       return;
     }
+    // 假设animationMixer是你的动画混合器，animationClip是你要控制的动画剪辑
+    // const action = this.animationMixer.clipAction(this.model.animations[0], this.model);
+    this.model.animations.forEach(i => {
+      const action = this.animationMixer.clipAction(i, this.model);
+      action.enabled = true;
+      action.setLoop(LoopRepeat, Infinity).play();
+      // action.play();
 
-    const action = this.animationMixer.clipAction(this.model.animations[0], this.model);
-    action.enabled = true;
-    action.setLoop(LoopRepeat, Infinity).play();
-    // action.play();
-
-    this.currentActions.push(action);
-    this.setAnimationState({ animation: false, isLoop: true });
+      this.currentActions.push(action);
+      this.currentActions.forEach(el => {
+        el.stop();
+      });
+      // this.stopAllAnimation();
+      // this.setAnimationState({ animation: false, isLoop: true });
+    });
   }
 
   setAnimationType(target) {
@@ -263,29 +270,20 @@ export default class ModelNode extends BaseNode {
     return this._model;
   }
 
-  setAnimationState(jsonData) {
-    if (jsonData.animation) this.playAnimation(jsonData.isLoop);
-    else this.stopAnimation();
-  }
-
-  stopAnimation() {
-    this.currentActions.forEach(el => {
-      el.stop();
-    });
+  stopAnimation(action) {
+    action.stop();
   }
 
   /**
    * @description 播放模型内置动画
+   * @param {string} action - 动画
    * @param {boolean} isLoop - 是否循环
    */
-  playAnimation(isLoop = true) {
+  playAnimation(action, isLoop = true) {
     const loopMode = isLoop ? LoopRepeat : LoopOnce;
     const loopNum = isLoop ? Infinity : 1;
-    this.currentActions.forEach(el => {
-      el.reset();
-      el.setLoop(loopMode, loopNum).play();
-      // el.play();
-    });
+    action.reset();
+    action.setLoop(loopMode, loopNum).play();
   }
 
   /**
@@ -347,7 +345,7 @@ export default class ModelNode extends BaseNode {
    * @param {HTMLElement} options.element - dom
    * @param {HTMLElement} options.boxOffsetX - x坐标偏移
    * @param {HTMLElement} options.boxOffsetY - y坐标偏移
-   *
+   * @param options
    */
   mountDom(options) {
     let domNode;

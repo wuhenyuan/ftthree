@@ -46,9 +46,15 @@ export default class ModelProxy extends EffectProxy {
     return this._url;
   }
 
+  /**
+   * 设置动画
+   */
   set animation(value) {
     this._animation = value;
-    this.setAnimationState();
+    // this.node.setAnimationState({
+    //   animation: value,
+    //   isLoop: this.isLoop
+    // });
   }
 
   get animation() {
@@ -57,7 +63,10 @@ export default class ModelProxy extends EffectProxy {
 
   set isLoop(value) {
     this._isLoop = value;
-    this.setAnimationState();
+    // this.node.setAnimationState({
+    //   animation: this.animation,
+    //   isLoop: value
+    // });
   }
 
   get isLoop() {
@@ -70,16 +79,6 @@ export default class ModelProxy extends EffectProxy {
 
   get renderer() {
     return this.node.renderer;
-  }
-
-  /**
-   * 设置动画
-   */
-  setAnimationState() {
-    this.node.setAnimationState({
-      animation: this.animation,
-      isLoop: this.isLoop
-    });
   }
 
   /**
@@ -269,6 +268,36 @@ export default class ModelProxy extends EffectProxy {
         ObjectUtils.utilsLayerSwitching(el, Layers.hidden);
         if (el.instance) ObjectUtils.utilsLayerSwitching(el.instance, Layers.hidden);
       }
+    });
+  }
+
+  /**
+   * 设置模型动画状态
+   *
+   * @param jsonData
+   */
+  setAnimationState(jsonData) {
+    const { index, name, state, isAll, isLoop } = jsonData;
+    const list = this.node.currentActions;
+    const fun = (action, state) => {
+      if (state) this.node.playAnimation(action, isLoop);
+      else this.node.stopAnimation(action);
+    };
+    if (isAll)
+      list.forEach(i => {
+        fun(i, state);
+      });
+    else fun(index ? list[index] : list.find(i => i._clip.name === name), state);
+  }
+
+  /**
+   * 设置动画速度
+   *
+   * @param {*} speed
+   */
+  setAnimationSpeed(speed) {
+    this.node.currentActions.forEach(el => {
+      el.setEffectiveTimeScale(speed);
     });
   }
 
