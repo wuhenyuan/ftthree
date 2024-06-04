@@ -24,7 +24,7 @@ import {
   ToneMappingMode,
   ToneMappingEffect
 } from 'postprocessing';
-import { Mesh, Object3D,Vector4,Vector3 } from 'three';
+import { Mesh, Object3D, Vector4, Vector3 } from 'three';
 import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
@@ -127,8 +127,6 @@ class EffectManager {
     this.flowColor = config.flow.color;
     this.flowSpeed = config.flow.speed;
     this.flowIntensity = config.flow.intensity;
-    this.flow
-
   }
 
   addPostEffect(enable) {
@@ -309,7 +307,7 @@ class EffectManager {
   addGlobalBloom(opts) {
     const effect = new GlobalBloomEffect({
       blendFunction: BlendFunction.SCREEN,
-      luminanceThreshold: opts.threshold ||  0.01,
+      luminanceThreshold: opts.threshold || 0.01,
       luminanceSmoothing: opts.smoothing || 0.025,
       resolutionScale: 1,
       intensity: opts.strength || 1,
@@ -436,17 +434,17 @@ class EffectManager {
       distanceScaling: true,
       depthAwareUpsampling: true,
       normalDepthBuffer,
-      samples: 9,
-      rings: 7,
-      distanceThreshold: 0.97, // Render up to a distance of ~20 world units
-      distanceFalloff: 0.03, // with an additional ~2.5 units of falloff.
-      rangeThreshold: 5e-4, // Occlusion proximity of ~0.3 world units
+      samples:16,
+      rings: 2,
+      distanceThreshold: 0.02, // Render up to a distance of ~20 world units
+      distanceFalloff: 0.0025, // with an additional ~2.5 units of falloff.
+      rangeThreshold: 0.0003, // Occlusion proximity of ~0.3 world units
       rangeFalloff: 0.0001, // with ~0.1 units of falloff.
       luminanceInfluence: 0.7,
       minRadiusScale: 0.33,
-      radius: opts.radius || 0.1825,
-      intensity: opts.intensity || 1,
-      bias: 0.025,
+      radius: opts.radius || 0.1,
+      intensity: opts.intensity || 5,
+      bias: 0.096,
       fade: 0.01,
       color: null,
       resolutionScale: 1
@@ -604,24 +602,24 @@ class EffectManager {
 
   /**
    * @description 后处理扫光
-   * @param {*} opts 
+   * @param {*} opts
    */
   addFlowEffect(opts) {
-    if(opts===undefined)  {
-      opts =  {
+    if (opts === undefined) {
+      opts = {
         enable: false,
         intensity: 1,
         color: 0x3e706a,
         position: [0, 0, 0]
       };
     }
-    const lightColor = opts.color? BaseUtils.hexToRgb(opts.color):BaseUtils.hexToRgb('0x47fbe7');
+    const lightColor = opts.color ? BaseUtils.hexToRgb(opts.color) : BaseUtils.hexToRgb('0x47fbe7');
     const pass = new FlowPass(this._renderer, this._scene, this._camera, {
-      intensity:opts.intensity,
-      speed:1,
-      color:new Vector4(lightColor[0],lightColor[1],lightColor[2],1.0),
+      intensity: opts.intensity,
+      speed: 1,
+      color: new Vector4(lightColor[0], lightColor[1], lightColor[2], 1.0),
       enabled: opts.enable,
-      position:opts.position
+      position: opts.position
     });
     pass.name = 'flowPass';
     // this.flowEffect = effect;
@@ -853,7 +851,7 @@ class EffectManager {
    */
   cancelHighLightObject(deselectObj) {
     if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
-    if(!deselectObj) {
+    if (!deselectObj) {
       this.outlineEffect.selection.clear();
     } else {
       const cancelObj = deselectObj.isProxy ? deselectObj.node : deselectObj;
@@ -1192,8 +1190,8 @@ class EffectManager {
    */
   set flowColor(value) {
     this._flowColor = value;
-    if(BaseUtils.isColorString(value)) {
-      const color  = BaseUtils.hexToRgb(value);
+    if (BaseUtils.isColorString(value)) {
+      const color = BaseUtils.hexToRgb(value);
       // eslint-disable-next-line prefer-destructuring
       this._passes.flowPass.lightColor.x = color[0];
       // eslint-disable-next-line prefer-destructuring
@@ -1212,7 +1210,7 @@ class EffectManager {
    * @param {string} value
    */
   set flowPosition(value) {
-    this._flowPosition = value || [0,0,0];
+    this._flowPosition = value || [0, 0, 0];
     this._passes.flowPass.lightOrigin = new Vector3(...value);
   }
 
@@ -1225,7 +1223,7 @@ class EffectManager {
    * @param {number} value
    */
   set flowIntensity(value) {
-    this._passes.flowPass.lightIntensity= value;
+    this._passes.flowPass.lightIntensity = value;
   }
 
   get flowIntensity() {
@@ -1236,11 +1234,9 @@ class EffectManager {
     this._passes.flowPass.maxRadius = value;
   }
 
-  get flowMaxRadius()  {
+  get flowMaxRadius() {
     return this._passes.flowPass.maxRadius;
   }
-
-
 }
 
 export default EffectManager;

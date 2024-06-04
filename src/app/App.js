@@ -26,6 +26,7 @@ import {
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
+import { ToneMappingMode } from 'postprocessing';
 import {
   CameraController,
   TransformController,
@@ -259,6 +260,8 @@ class App {
 
   /**
    * 初始化相机
+   *
+   * @param params
    */
   initController(params = {}) {
     this.renderCamera = new Camera(45, this.size[0], this.size[1], 0.1, 10000);
@@ -366,7 +369,7 @@ class App {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = params.exposure || 1;
-
+    
     // this.renderer._useLegacyLights = true;
 
     // outputColorSpace的默认值应该为srgb空间,确保没有入参的时候，对齐diffuse效果与贴图颜色
@@ -677,7 +680,7 @@ class App {
 
   /**
    * @description 设置环境贴图强度
-   * @param {Number} val - 强度 0-1
+   * @param {number} val - 强度 0-1
    */
   set environmentIntensity(val) {
     this.scene.environmentIntensity = val !== undefined ?  val: 1;
@@ -686,6 +689,22 @@ class App {
 
   get environmentIntensity() {
     return this._environment.environmentIntensity;
+  }
+
+  set toneMapping(value) {
+    this.renderer.toneMapping = ToneMappingType[value];
+    let toneType = null;
+    if (this.renderer.toneMapping === 1) {
+      toneType = ToneMappingMode.LINEAR;
+    } else if (this.renderer.toneMapping === 4) {
+      toneType = ToneMappingMode.ACES_FILMIC;
+    }
+    this.EffectManager.toneMappingEffect.mode = toneType;
+    this._toneMapping = value;
+  }
+
+  get toneMapping() {
+    return this._toneMapping;
   }
 
   set background(opts) {

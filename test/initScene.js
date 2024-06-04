@@ -112,7 +112,7 @@ const config = {
           maxDistance: 10
         },
         ssao: {
-          enable: false,
+          enable: true,
           radius: 1,
           intensity: 1,
           samples: 1
@@ -1655,6 +1655,6 @@ app.create({
   visible: true,
 });
 
-setTimeout(()=>{
-  app.helperManager.setupBoxHelpers(app.getObjectById('企事业单位01').node);
-},5000)
+// setTimeout(()=>{
+//   app.helperManager.setupBoxHelpers(app.getObjectById('企事业单位01').node);
+// },5000)

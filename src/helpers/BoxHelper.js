@@ -4,13 +4,14 @@ import BaseHelper from './BaseHelper';
 export default class BoxHelper extends BaseHelper {
   constructor() {
     super();
-    this.node = new BoxHelper2(undefined,0xffa600);
+    this.node = new BoxHelper2(undefined,0xffff00);
     this.node.material = new MeshBasicMaterial({
-      color: 0xffa600
+      color:0xffff00
     });
     this.node.isBoxHelper = true;
     this.ignoreRaycast = true;
     this.node.ignoreOBB = true;
+    this.enableSSR = false;
   }
 
   /**
