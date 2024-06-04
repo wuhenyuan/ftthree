@@ -312,8 +312,6 @@ export default class ObjectManager {
       this.groupLayer.add(object.node);
     } else if (object.isLayer) {
       this.layer.add(object.node);
-    } else if (object.node.isSkyGroup) {
-      this.skyLayer.add(object.node);
     } else if (object.is3dTiles) {
       this.tileSetLayer.add(object.node);
     } else if (object.isMaterial) {

@@ -3,7 +3,7 @@ import { SideMapping, WrapMapping } from '../../enum';
 import MaterialStyle from './MaterialStyle';
 import EdgesWireframe from '../../utils/EdgesWireframe';
 
-const maps = [
+const Maps = [
   'map',
   'metalnessMap',
   'bumpMap',
@@ -11,7 +11,7 @@ const maps = [
   'emissiveMap',
   'roughnessMap',
   'alphaMap',
-  'envMap'
+  // 'envMap'
 ];
 /**
  * 标准样式
@@ -56,6 +56,8 @@ export default class StandardStyle extends MaterialStyle {
     this._mapFlipY = null;
     this._xMapAnimationFactor = null;
     this._yMapAnimationFactor = null;
+    this.xTotal = 0;
+    this.yTotal = 0;
     this._alphaTest = null;
 
     // 补充
@@ -82,7 +84,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   saveDefaultMessage(material) {
-    const _maps = maps.concat(['aoMap', 'lightMap']);
+    const _maps = Maps.concat(['aoMap', 'lightMap']);
     _maps.forEach(key => {
       if (material[key] && material[key].isTexture) {
         this[`_${key}`] = 'default'; // 材质默认贴图，未被更改过标识
@@ -772,7 +774,7 @@ export default class StandardStyle extends MaterialStyle {
     return this._mapFlipY;
   }
 
-  applyMapTransformUv(material, property, value, handleMaps = maps) {
+  applyMapTransformUv(material, property, value, handleMaps = Maps) {
     material._saveMapTransformUvData(property, value);
     handleMaps.forEach(key => {
       if (material[key] && material[key].isTexture) {
@@ -856,15 +858,17 @@ export default class StandardStyle extends MaterialStyle {
       this.object.app.animationManager.regist(this.animationKey, () => {
         const materials = this.getAllMaterial();
         materials.forEach(material => {
-          if (material.map?.isTexture) {
-            if (this._xMapAnimationFactor) {
-              material.map.offset.x += this._xMapAnimationFactor;
+          let _sign = false;
+          Maps.forEach(key => {
+            if (material[key] && material[key].isTexture) {
+              if (!_sign) {
+                _sign = true;
+                this.xTotal += this._xMapAnimationFactor;
+                this.yTotal += this._yMapAnimationFactor;
+              }
+              material[key].offset.set(this.xTotal, this.yTotal);
             }
-
-            if (this._yMapAnimationFactor) {
-              material.map.offset.y += this._yMapAnimationFactor;
-            }
-          }
+          });
         });
       });
     }

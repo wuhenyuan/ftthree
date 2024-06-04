@@ -26,8 +26,9 @@ export default class SkyManager {
 
     this.node = new Group();
     this.node.isSkyGroup = true;
+    this.node.ignoreRaycast = true;
 
-    this.sky = new Sky(this.app.renderer, this.app.scene, this.app.activeCamera, `http://10.0.3.243:60034/version-test/assets/scene/skyTextures/`);
+    this.sky = new Sky(this.app.renderer, this.app.scene, this.app.activeCamera, params.publicPath || `http://10.0.3.243:60034/version-test/assets/scene/skyTextures/`);
     this.node.add(this.skyMesh);
     this.node.add(this.cloudMesh);
     this.node.add(this.sky.sunLight);
