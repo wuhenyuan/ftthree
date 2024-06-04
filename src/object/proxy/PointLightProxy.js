@@ -1,6 +1,5 @@
-import { PointLightHelper , SphereGeometry } from 'three';
+import { PointLightHelper, SphereGeometry } from 'three';
 import LightProxy from './LightProxy';
-
 
 export default class PointLightProxy extends LightProxy {
   static type = 'PointLight';
@@ -59,6 +58,10 @@ export default class PointLightProxy extends LightProxy {
   set mapSize(value) {
     this.node.shadow.mapSize.width = value[0] || 2048;
     this.node.shadow.mapSize.height = value[1] || 2048;
+    if (this.node.shadow.map) {
+      this.node.shadow.map.dispose();
+      this.node.shadow.map = null;
+    }
   }
 
   get mapSize() {

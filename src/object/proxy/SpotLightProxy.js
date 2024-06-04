@@ -77,6 +77,10 @@ export default class SpotLightProxy extends LightProxy {
   set mapSize(value) {
     this.node.shadow.mapSize.width = value[0] || 2048;
     this.node.shadow.mapSize.height = value[1] || 2048;
+    if (this.node.shadow.map) {
+      this.node.shadow.map.dispose();
+      this.node.shadow.map = null;
+    }
   }
 
   get mapSize() {
@@ -130,7 +134,7 @@ export default class SpotLightProxy extends LightProxy {
     // this._distance = value;
     this.node.distance = value;
     this.camera = { near: 60, far: value || 8192 };
-    if(this.helper) this.helper.update();
+    if (this.helper) this.helper.update();
   }
 
   get distance() {

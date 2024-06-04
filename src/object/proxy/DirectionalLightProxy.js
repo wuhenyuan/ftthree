@@ -49,6 +49,10 @@ export default class DirectionalLightProxy extends LightProxy {
 
   set mapSize(value) {
     this.node.shadow.mapSize = new Vector2(value[0] || 2048, value[1] || 2048);
+    if (this.node.shadow.map) {
+      this.node.shadow.map.dispose();
+      this.node.shadow.map = null;
+    }
   }
 
   get mapSize() {
