@@ -1,4 +1,4 @@
-## 0.1.1 (2024-06-03)
+## 0.1.1 (2024-06-04)
 
 
 ### ✨ Features | 新功能
@@ -356,6 +356,7 @@
 * **components:** 补充遗漏改动 ([e21cb27](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e21cb27))
 * **components:** 补充eslint文件更改 ([9c629f3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c629f3))
 * **components:** 补充postprocessing依赖 ([94e8d98](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/94e8d98))
+* **components:** 材质的环境光强度设置逻辑修改为场景的环境光强度乘以材质的环境光强度 ([7196665](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7196665))
 * **components:** 处理smoke设置size不生效问题 ([a730124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a730124))
 * **components:** 代理对象兼容层级嵌套 ([8f8517a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8f8517a))
 * **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
@@ -433,6 +434,7 @@
 * **components:** 提交缺失package ([6e8e531](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e8e531))
 * **components:** 提交遗漏文件 ([5083f0d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5083f0d))
 * **components:** 提交遗漏文件 ([caafb72](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caafb72))
+* **components:** 体积光兼容镜面、光泽材质 ([7e53c96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7e53c96))
 * **components:** 添加实验性功能 ([48bb65f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48bb65f))
 * **components:** 添加渲染帧之前处理事件 ([12fb7a4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/12fb7a4))
 * **components:** 添加要素图层方法增加回调方法 ([74d9e89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74d9e89))
@@ -522,6 +524,7 @@
 * **components:** 修复loadconfig ([ec5ee1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ec5ee1b))
 * **components:** 修复Lut滤镜参数 ([ef31e36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ef31e36))
 * **components:** 修复soildLine的深度测试 ([3192ca7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3192ca7))
+* **components:** 修复ssr以及boxhelper的冲突 ([a1112f4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a1112f4))
 * **components:** 修改代理辨识 ([d7f8b62](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d7f8b62))
 * **components:** 修改灯光参数兼容BI编辑器数据 ([e73c8a6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e73c8a6))
 * **components:** 修改动画注册器的唯一id为uuid ([d0c7f97](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c7f97))
