@@ -1654,3 +1654,7 @@ app.create({
   id: materialData.index,
   visible: true,
 });
+
+setTimeout(()=>{
+  app.helperManager.setupBoxHelpers(app.getObjectById('企事业单位01').node);
+},5000)

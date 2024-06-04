@@ -94,9 +94,9 @@ export default class ModelProxy extends EffectProxy {
     const { scene, animations } = await this.app.loader.load(url);
 
     // index存储
-    const { accessibleUrl, size, contentType } = await this.app.indexdb.resolveMedia(url, undefined, this.name);
-    console.log(accessibleUrl, size, contentType);
-    
+    await this.app.indexdb.resolveMedia(url, undefined, this.name);
+    // console.log(accessibleUrl, size, contentType);
+
     if (this._removed) {
       // 已被移除
       console.log('_removed');

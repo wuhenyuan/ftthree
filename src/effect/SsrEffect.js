@@ -188,11 +188,13 @@ export default class SSREffect extends Effect {
     });
     renderer.render(this.scene3D, this.camera);
     this.scene3D.traverseVisible(child => {
-      if (!child.isBoxHelper && child.isMesh && child._SSRPassBackupMaterial instanceof Array) {
-        child.material = [];
-        child.material.push(...child._SSRPassBackupMaterial);
-      } else {
-        child.material = child._SSRPassBackupMaterial;
+      if(!child.isBoxHelper)  {
+        if (child.isMesh && child._SSRPassBackupMaterial instanceof Array) {
+          child.material = [];
+          child.material.push(...child._SSRPassBackupMaterial);
+        } else {
+          child.material = child._SSRPassBackupMaterial;
+        }
       }
     });
 

@@ -1,4 +1,4 @@
-## 0.1.1 (2024-05-31)
+## 0.1.1 (2024-06-03)
 
 
 ### ✨ Features | 新功能
@@ -117,6 +117,7 @@
 * **components:** 将outputencoding修改为outputspace.并新增对应方法 ([4bde730](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bde730))
 * **components:** 接入rayhandle ([6e14e68](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e14e68))
 * **components:** 扩散地面新增蜂窝特效 ([bd6977e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd6977e))
+* **components:** 扫光新增最大半径 ([6e4d4b3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e4d4b3))
 * **components:** 色彩调节bug修复 ([b3123d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b3123d6))
 * **components:** 删除src111文件夹。调整src文件夹大小写命名 ([1214532](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1214532))
 * **components:** 设置所有架构 ([c715170](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c715170))
@@ -242,6 +243,7 @@
 * **components:** 新增blur ([ff9aab5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ff9aab5))
 * **components:** 新增css3d窗口 ([e298038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e298038))
 * **components:** 新增css3drenderer ([fb3cd8f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fb3cd8f))
+* **components:** 新增environmentIntensity环境光强度 ([350863d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/350863d))
 * **components:** 新增fbxtest ([f5aad2a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5aad2a))
 * **components:** 新增fxaa的抗锯齿 ([5c4df56](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c4df56))
 * **components:** 新增hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08d29bd))
@@ -557,12 +559,15 @@
 * **components:** 优化镜面材质同步标准材质参数 ([6320663](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6320663))
 * **components:** 优化路径不闭合且只有两个点情况下三角面计算 ([7dcacf2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7dcacf2))
 * **components:** 优化漫游状态设置 ([5a32038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5a32038))
+* **components:** 优化蒙皮网格射线拾取速率 ([15205a4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/15205a4))
 * **components:** 优化描边锯齿 ([514ea5c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/514ea5c))
 * **components:** 优化模型代理类型判断 ([1ef39f7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1ef39f7))
 * **components:** 优化默认雾兼容色调映射修改 ([b4bffbc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4bffbc))
 * **components:** 优化射线检测 ([f62ae09](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f62ae09))
 * **components:** 优化实例化默认射线无法被选中问题 ([7ed8c92](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ed8c92))
 * **components:** 优化事件管理 ([5d75d55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d75d55))
+* **components:** 优化体积云与粒子的深度问题 ([4577329](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4577329))
+* **components:** 优化线框问题 ([bba3b87](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bba3b87))
 * **components:** 优化相机初始化与fte初始化的冲突问题 ([f5a660f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5a660f))
 * **components:** 优化相机初始化bug ([41c3765](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/41c3765))
 * **components:** 优化销毁问题 ([621c99c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/621c99c))
