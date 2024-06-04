@@ -280,10 +280,10 @@ class EffectManager {
    */
   addBloomEffect(opts) {
     const effect = new UnRealBloomEffect(this._scene, this._camera, {
-      blendFunction: BlendFunction.SCREEN,
-      luminanceThreshold: opts.threshold || 0.4,
-      luminanceSmoothing: opts.smoothing || 0.1,
-      mipmapBlur: false,
+      blendFunction: BlendFunction.ADD,
+      luminanceThreshold: opts.threshold || 0.01,
+      luminanceSmoothing: opts.smoothing || 0.025,
+      mipmapBlur: true,
       intensity: opts.strength || 1
     });
 
@@ -309,11 +309,11 @@ class EffectManager {
   addGlobalBloom(opts) {
     const effect = new GlobalBloomEffect({
       blendFunction: BlendFunction.SCREEN,
-      luminanceThreshold: opts.threshold || 0.4,
-      luminanceSmoothing: opts.smoothing || 0.1,
+      luminanceThreshold: opts.threshold ||  0.01,
+      luminanceSmoothing: opts.smoothing || 0.025,
       resolutionScale: 1,
       intensity: opts.strength || 1,
-      mipmapBlur: false
+      mipmapBlur: true
     });
     effect.strength = opts.strength;
     effect.radius = opts.radius;

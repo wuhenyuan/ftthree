@@ -82,16 +82,16 @@ const config = {
         enable: true, // Configuration about bloom post effect
         bloom: {
           // If enable bloom
-          enable: false, // Intensity of bloom
-          strength: 10,
+          enable: true, // Intensity of bloom
+          strength: 1,
           radius: 0.5,
-          threshold: 0.3
+          threshold: 0.0
         }, // Configuration about screen space ambient occulusion
         globalBloom: {
           enable: false,
-          strength: 0.332,
-          radius: 0.3,
-          threshold: 0.2
+          strength: 1,
+          radius: 1,
+          threshold: 0.1
         },
         edgeBlur: {
           enable: false,
@@ -145,7 +145,7 @@ const config = {
         },
         msaa: {
           enable: true,
-          samples: 4
+          samples: 8
         },
         outline: {
           enable: false,
@@ -256,7 +256,7 @@ const config = {
             mapRotation: 0
           },
           styleType: 'Standard',
-          glow: false,
+          glow: true,
           flow:true,
         }
       ],
@@ -369,7 +369,7 @@ const config = {
     //         mapRotation: 0
     //       },
     //       styleType: 'Standard',
-    //       glow: false,
+    //       glow: true,
     //       flow:true,
     //     }
     //   ],
@@ -792,7 +792,7 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 },
                 {
                   name: '4x22_2',
@@ -858,7 +858,7 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 },
                 {
                   name: '4x22_3',
@@ -927,7 +927,7 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 },
                 {
                   name: '4x22_4',
@@ -992,7 +992,7 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 },
                 {
                   name: '4x22_5',
@@ -1057,7 +1057,7 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 },
                 {
                   name: '4x22_6',
@@ -1123,10 +1123,10 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 }
               ],
-              glow: false
+              glow: true
             }
           ],
           position: [56.63549689102856, 0, -54.817158653120565],
@@ -1260,7 +1260,7 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 },
                 {
                   name: '4x10_2',
@@ -1325,7 +1325,7 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 },
                 {
                   name: '4x10_3',
@@ -1394,7 +1394,7 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 },
                 {
                   name: '4x10_4',
@@ -1460,7 +1460,7 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 },
                 {
                   name: '4x10_5',
@@ -1526,7 +1526,7 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 },
                 {
                   name: '4x10_6',
@@ -1592,10 +1592,10 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: false
+                  glow: true
                 }
               ],
-              glow: false
+              glow: true
             }
           ],
           position: [-23.914656448448262, -1.818989362888275e-14, 37.309669825051365],
