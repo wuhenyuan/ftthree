@@ -92,6 +92,8 @@ export default class MirrorStyle extends MaterialStyle {
 
       target._reflector = { material };
 
+      this.object.app.volumeLightRenderer.registerMaterial(target._reflector.material);
+
       this.content.push(target._reflector);
     }
     if (!target._reflector) return;
