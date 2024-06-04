@@ -21,7 +21,7 @@ const Config = {
 };
 
 export default class SkyManager {
-  constructor(app, params) {
+  constructor(app, params = {}) {
     this.app = app;
 
     this.node = new Group();
