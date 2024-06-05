@@ -275,6 +275,7 @@
 * **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
 * **components:** 修复围墙翻转bug ([3d73024](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d73024))
 * **components:** 修复销毁boxhelper的时候无material得问题 ([bfb91e2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bfb91e2))
+* **components:** 修复颜色传入问题 ([04d40a6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/04d40a6))
 * **components:** 修复bloom的半径以及线性衰减不起效的问题 ([ca55b8c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ca55b8c))
 * **components:** 修复boxhelper对groupnode无效的问题 ([930d64b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/930d64b))
 * **components:** 修复boxhelper移除的时候updatepostion的问题 ([60de989](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/60de989))

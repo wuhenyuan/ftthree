@@ -327,15 +327,15 @@ const config = {
             },
             "flow": {
                 "enable": true,
-                "intensity": 1.9,
+                "intensity": 0.5,
                 "color": "rgba(26,233,36,1.00)",
                 "position": [
                     0,
                     0,
                     0
                 ],
-                "speed": 0.61,
-                "maxRadius": 10
+                "speed": 1,
+                "maxRadius": 1000
             },
             "gamma": {
                 "enable": false

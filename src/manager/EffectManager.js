@@ -440,7 +440,7 @@ class EffectManager {
       distanceScaling: true,
       depthAwareUpsampling: true,
       normalDepthBuffer,
-      samples:16,
+      samples: 16,
       rings: 2,
       distanceThreshold: 0.02, // Render up to a distance of ~20 world units
       distanceFalloff: 0.0025, // with an additional ~2.5 units of falloff.
@@ -614,21 +614,22 @@ class EffectManager {
     if (opts === undefined) {
       opts = {
         enable: false,
-        intensity: 1,
+        intensity: 0.5,
         color: 0x47fbe7,
         position: [0, 0, 0],
-        radius:10,
-        speed:0.5
+        maxRadius: 10,
+        speed: 0.5
       };
     }
     // const lightColor = opts.color ? BaseUtils.hexToRgb(opts.color) : BaseUtils.hexToRgb('0x47fbe7');
     const lightColor = opts.color ? new Color(opts.color) : new Color('0x47fbe7');
     const pass = new FlowPass(this._renderer, this._scene, this._camera, {
       intensity: opts.intensity,
-      speed: 1,
+      speed: opts.speed || 1,
       color: new Vector4(lightColor.r, lightColor.g, lightColor.b, 1.0),
       enabled: opts.enable,
-      position: opts.position
+      position: opts.position,
+      maxRadius: opts.maxRadius || 10
     });
     pass.name = 'flowPass';
     // this.flowEffect = effect;
@@ -640,7 +641,7 @@ class EffectManager {
   }
 
   addGtaoEffect(opts) {
-    const param = {intensity: 1, radius: 0.25, ...opts};
+    const param = { intensity: 1, radius: 0.25, ...opts };
     const pass = new GTAOPass(
       this._scene,
       this._camera,
@@ -929,9 +930,7 @@ class EffectManager {
     this._enableSsao = enable;
     this._passes.ssaoPass.enabled = enable;
     // eslint-disable-next-line no-unused-expressions
-    this._passes.ssrPass.enabled
-      ? this.addEffect('normal')
-      : this.removeEffect('normal');
+    this._passes.ssrPass.enabled ? this.addEffect('normal') : this.removeEffect('normal');
     if (!enable) {
       this.removeEffect('ssao');
     } else {
@@ -977,7 +976,7 @@ class EffectManager {
 
   set gtaoRadius(value) {
     this._gtaoRadius = value;
-    this._passes.gtaoPass.updateGtaoMaterial({radius: value});
+    this._passes.gtaoPass.updateGtaoMaterial({ radius: value });
   }
 
   get gtaoRadius() {
@@ -1160,9 +1159,7 @@ class EffectManager {
     if (!enable) this.ssrEffect.recoverMaterial();
     this._passes.ssrPass.enabled = enable;
     // eslint-disable-next-line no-unused-expressions
-    this._passes.ssrPass.enabled
-      ? this.addEffect('normal')
-      : this.removeEffect('normal');
+    this._passes.ssrPass.enabled ? this.addEffect('normal') : this.removeEffect('normal');
     if (!enable) {
       this.removeEffect('ssr');
     } else {

@@ -179,9 +179,9 @@ class FlowPass extends Pass {
     // 设置速度
     this.speed = opts.speed || 0.2;
 
-    this.maxRadius = opts.radius || 5000;
+    this.maxRadius = opts.maxRadius || 10;
 
-    this.duration = 10 /this.speed || 1;
+    this.duration = 10 / this.speed || 1;
 
     /** @private @type {MeshDepthMaterial} */
     // eslint-disable-next-line no-multi-assign
@@ -481,7 +481,7 @@ class FlowPass extends Pass {
     const animationElapseSeconds = (performance.now() - this._animationStartTime) / 1000.0;
     const t = animationElapseSeconds;
     const radius = this.animateTimingFunc(t);
-    if(radius===-1 && this.enabled) this.startAnimation();
+    if (radius === -1 && this.enabled) this.startAnimation();
 
     if (this.selectedObjects.length > 0 && radius > 0.0) {
       if (this._flowTextureRTNeedUpdate && flowMapPatternTexture) {
@@ -579,7 +579,7 @@ class FlowPass extends Pass {
       }
 
       t /= this.duration;
-    
+
       // eslint-disable-next-line no-restricted-properties
       const x = Math.pow(t, 3.5);
 
@@ -598,14 +598,12 @@ class FlowPass extends Pass {
 
   set speed(value) {
     this._speed = value;
-    this.duration = 10 / this.speed;
+    this.duration = 5 / this.speed;
   }
 
   get speed() {
     return this._speed;
   }
-
-
 
   /**
    * @param width
@@ -616,7 +614,6 @@ class FlowPass extends Pass {
     this._maskRenderTarget.setSize(width, height);
     this._flowRenderTarget.setSize(width, height);
   }
-
 
   dispose() {
     this._maskRenderTarget.dispose();
