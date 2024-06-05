@@ -217,7 +217,10 @@ export default class WallProxy extends BaseProxy {
   set faceColor(value) {
     if (value) {
       this._faceColor = value;
-      if (this.face) this.face.material.color.set(new Color(value));
+      if (this.face) {
+        this.face.material.color.set(new Color(value));
+        this.face.material.needsUpdate = true;
+      }
     }
   }
 
@@ -230,7 +233,10 @@ export default class WallProxy extends BaseProxy {
    */
   set faceRepeat(value) {
     this._faceRepeat = value;
-    if (this.face) this.face.material.map.repeat.set(value || 1, 1);
+    if (this.face) {
+      this.face.material.map.repeat.set(value || 1, 1);
+      this.face.material.needsUpdate = true;
+    }
   }
 
   get faceRepeat() {
@@ -256,7 +262,8 @@ export default class WallProxy extends BaseProxy {
     if (this._facePosition === value) return;
     this._facePosition = value;
     if (value)
-      if (this.face)
+      if (this.face) {
+        this.face.visible = true;
         this.face.position.set(
           0,
           value === 1
@@ -264,10 +271,11 @@ export default class WallProxy extends BaseProxy {
             : this.position[1],
           0
         );
-      else this.createWallFace();
+      } else this.createWallFace();
     else if (this.face) {
-      this.wall.remove(this.face);
-      this.face = null;
+      this.face.visible = false;
+      // this.wall.remove(this.face);
+      // this.face = null;
     }
   }
 
@@ -314,20 +322,18 @@ export default class WallProxy extends BaseProxy {
 
   createWallFace() {
     const { facePosition, faceOpacity, faceRepeat, callback, path, faceColor } = this;
-    if (facePosition === 1 || facePosition === -1) {
-      this.node.createFace({
-        facePosition,
-        color: faceColor,
-        faceOpacity,
-        faceMap: this.faceMapTexture,
-        faceAlphaMap: this.faceAlphaMapTexture,
-        repeat: faceRepeat,
-        callback,
-        position: this.position,
-        scale: this.scale,
-        path
-      });
-    }
+    this.node.createFace({
+      facePosition,
+      color: faceColor,
+      faceOpacity,
+      faceMap: this.faceMapTexture,
+      faceAlphaMap: this.faceAlphaMapTexture,
+      repeat: faceRepeat,
+      callback,
+      position: this.position,
+      scale: this.scale,
+      path
+    });
   }
 
   /**
