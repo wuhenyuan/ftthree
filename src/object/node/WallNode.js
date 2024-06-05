@@ -12,7 +12,8 @@ import {
   ShapeGeometry,
   MeshPhongMaterial,
   Vector2,
-  Float32BufferAttribute
+  Float32BufferAttribute,
+  Color
 } from 'three';
 import BaseNode from './BaseNode';
 
@@ -45,7 +46,7 @@ export default class WallNode extends BaseNode {
   set face(value) {
     this._face = value;
     if (value) {
-      this.wall.add(value);
+      this.add(value);
       this._isReady = true;
     }
   }
@@ -272,15 +273,15 @@ export default class WallNode extends BaseNode {
       name: 'fillMaterial',
       transparent: true,
       fog: true,
-      color,
-      emissive: color,
+      color: new Color(color),
+      // emissive: color,
       opacity: faceOpacity,
       side: DoubleSide,
       depthWrite: false,
       depthTest: false,
       map: faceMap,
-      alphaMap: faceAlphaMap,
-      emissiveIntensity: 1
+      alphaMap: faceAlphaMap
+      // emissiveIntensity: 1
     });
     material.needsUpdate = true;
     const geometry = this.createFaceGeometry();
