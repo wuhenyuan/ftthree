@@ -42,7 +42,7 @@ export default class RepeatWallProxy extends WallProxy {
     const {
       id,
       name,
-      // facePosition,
+      facePosition,
       color,
       direction,
       // faceOpacity,
@@ -65,7 +65,7 @@ export default class RepeatWallProxy extends WallProxy {
       direction
     });
 
-    this.createWallFace();
+    if (facePosition === 1 || facePosition === -1) this.createWallFace();
 
     // if (facePosition === 1 || facePosition === -1) {
     //   this.node.createFace({
@@ -119,8 +119,8 @@ export default class RepeatWallProxy extends WallProxy {
         await super.load(data.faceAlphaMap, 'faceAlphaMap');
         await super.load(data.faceMap, 'faceMap');
         if (node.isReady()) {
-          super.deserialize(data);
           this.data = data;
+          super.deserialize(data);
           this.createRepeatWall();
         }
       }

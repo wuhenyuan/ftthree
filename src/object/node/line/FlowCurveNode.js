@@ -78,6 +78,7 @@ export default class FlowCurveNode extends LineNode {
     _curve.v0.fromArray(path, 0);
     _curve.v1.fromArray(path, 3);
     _curve.v2.fromArray(path, 6);
+    // eslint-disable-next-line no-param-reassign
     if (subdivide < 2) subdivide = 2;
     const points = _curve.getPoints(subdivide);
     const result = [];
