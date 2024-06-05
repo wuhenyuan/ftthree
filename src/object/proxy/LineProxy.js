@@ -76,7 +76,10 @@ export default class LineProxy extends BaseProxy {
     this.node.style.width = value;
     this.node.lineMaterial.lineWidth = value;
     this.node.lineGeometry.lineWidth = value;
-    this.node.lineGeometry.points = this.node.style.path;
+
+    this.node.lineGeometry.points = this.isFlowCurve
+      ? this.node.getPoints(this.path, this.subdivide)
+      : this.node.style.path;
   }
 
   get width() {
