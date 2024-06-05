@@ -52,7 +52,7 @@ const config = {
         name: '灯光2',
         intensity: 10,
         visible: true,
-        isHelper: false,
+        isHelper: true,
         id: 1111111,
         distance: 10,
         penumbra: 0.1,

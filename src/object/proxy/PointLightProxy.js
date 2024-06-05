@@ -18,7 +18,7 @@ export default class PointLightProxy extends LightProxy {
       this.updateHelper();
     } else {
       this.objects.lightLayer.remove(this.helper);
-      this.helper.dispose();
+      if(this.helper)this.helper.dispose();
       this.helper = null;
     }
     this._isHelper = value;

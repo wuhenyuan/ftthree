@@ -1,4 +1,4 @@
-## 0.1.1 (2024-06-04)
+## 0.1.1 (2024-06-05)
 
 
 ### ✨ Features | 新功能
@@ -246,6 +246,7 @@
 * **components:** 新增environmentIntensity环境光强度 ([350863d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/350863d))
 * **components:** 新增fbxtest ([f5aad2a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5aad2a))
 * **components:** 新增fxaa的抗锯齿 ([5c4df56](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5c4df56))
+* **components:** 新增gtao(替换ssao) ([17a4a2f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/17a4a2f))
 * **components:** 新增hdr ([08d29bd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08d29bd))
 * **components:** 新增indexdb ([f7155e4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f7155e4))
 * **components:** 新增lut ([291cf82](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/291cf82))
@@ -269,6 +270,7 @@
 * **components:** 修复后处理全部参数更新的出现的bug ([713b168](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/713b168))
 * **components:** 修复后处理Bug ([0c8fa69](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0c8fa69))
 * **components:** 修复景深 ([75c4134](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/75c4134))
+* **components:** 修复聚光灯helper问题 ([9530de3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9530de3))
 * **components:** 修复扫光bug ([c54bc30](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c54bc30))
 * **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
 * **components:** 修复围墙翻转bug ([3d73024](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d73024))

@@ -23,7 +23,7 @@ export default class SpotLightProxy extends LightProxy {
       }
     } else {
       this.objects.lightLayer.remove(this.helper);
-      this.helper.dispose();
+      if(this.helper)this.helper.dispose();
       this._animationManager.unload(''.concat('spotLight', 'update').concat(123123));
       this.helper = null;
     }
