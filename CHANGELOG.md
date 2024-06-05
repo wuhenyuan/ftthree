@@ -521,6 +521,7 @@
 * **components:** 修复线性文字显示以及反射的出现的断线问题 ([067c3ad](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/067c3ad))
 * **components:** 修复相机极角获取参数 ([f447984](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f447984))
 * **components:** 修复相机旋转不正常 ([28c7c19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/28c7c19))
+* **components:** 修复颜色传入转换问题（扫光pass） ([5f0cc96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f0cc96))
 * **components:** 修复移除对象数组内存泄露bug ([a0e0f4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a0e0f4e))
 * **components:** 修复整数速度光墙停止问题 ([20ae111](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/20ae111))
 * **components:** 修复globalbloom的bug ([264eeba](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/264eeba))
