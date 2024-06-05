@@ -1,4 +1,4 @@
-import { HemisphereLightHelper } from 'three';
+// import { HemisphereLightHelper } from 'three';
 import LightProxy from './LightProxy';
 
 export default class HemisphereLightProxy extends LightProxy {

@@ -157,38 +157,42 @@ export default class SSREffect extends Effect {
         } else {
           child._SSRPassBackupMaterial = child.material;
         }
-        this._selects.includes(child);
-        if (child.material instanceof Array) {
-          // eslint-disable-next-line no-restricted-syntax
-          for (const t in child.material) {
+        // if (this._selects.includes(child)) {
+          if (child.material instanceof Array) {
+            // eslint-disable-next-line no-restricted-syntax
+            for (const t in child.material) {
+              // eslint-disable-next-line no-unused-expressions
+              child.material.disableSSR
+                ? (child.material[t] =
+                    e instanceof InstancedMesh
+                      ? this.metalnessOffInstancedMaterial
+                      : this.metalnessOffMaterial)
+                : (child.material[t] =
+                    child instanceof InstancedMesh
+                      ? this.metalnessOnInstancedMaterial
+                      : this.metalnessOnMaterial);
+            }
+          } else {
             // eslint-disable-next-line no-unused-expressions
             child.material.disableSSR
-              ? (child.material[t] =
-                  e instanceof InstancedMesh
+              ? (child.material =
+                  child instanceof InstancedMesh
                     ? this.metalnessOffInstancedMaterial
                     : this.metalnessOffMaterial)
-              : (child.material[t] =
+              : (child.material =
                   child instanceof InstancedMesh
                     ? this.metalnessOnInstancedMaterial
                     : this.metalnessOnMaterial);
           }
-        } else {
-          // eslint-disable-next-line no-unused-expressions
-          child.material.disableSSR
-            ? (child.material =
-                child instanceof InstancedMesh
-                  ? this.metalnessOffInstancedMaterial
-                  : this.metalnessOffMaterial)
-            : (child.material =
-                child instanceof InstancedMesh
-                  ? this.metalnessOnInstancedMaterial
-                  : this.metalnessOnMaterial);
         }
-      }
+      // } 
+      // else {
+      //   child.material = child instanceof  InstancedMesh ? this.metalnessOffInstancedMaterial : this.metalnessOffMaterial;
+      // }
     });
     renderer.render(this.scene3D, this.camera);
     this.scene3D.traverseVisible(child => {
-      if(!child.isBoxHelper)  {
+      if (!child.isBoxHelper) {
         if (child.isMesh && child._SSRPassBackupMaterial instanceof Array) {
           child.material = [];
           child.material.push(...child._SSRPassBackupMaterial);

@@ -118,7 +118,7 @@ const config = {
           threshold: 0.2
         },
         ssr: {
-          enable: false,
+          enable: true,
           position: [1, 1, 1],
           radius: 10,
           distance: 0,
@@ -205,6 +205,7 @@ const config = {
           name: 'SM_car_28',
           id: 4,
           glow: true,
+          disableSSR:true,
           style: {
             // map: null,
             // envMapIntensity: 1.234,
@@ -234,6 +235,7 @@ const config = {
       type: 'model',
       name: '企事业单位05',
       glow: true,
+      disableSSR:true,
       id: 1,
       children: [
         {

@@ -18,6 +18,7 @@ export default class DirectionalLightProxy extends LightProxy {
       }
     } else {
       this.objects.lightLayer.remove(this.helper);
+      this.helper.dispose();
       this.helper = null;
     }
     this._isHelper = value;
@@ -25,6 +26,15 @@ export default class DirectionalLightProxy extends LightProxy {
 
   get isHelper() {
     return this._isHelper;
+  }
+
+  updateHelper() {
+    if (this.helper) {
+      this.node.updateMatrixWorld(true);
+      if (!this.castShadow) this.node.shadow.updateMatrices(this.node);
+      if (this.node.target) this.node.target.updateMatrixWorld(true);
+      this.helper.update();
+    }
   }
 
   set position(value) {

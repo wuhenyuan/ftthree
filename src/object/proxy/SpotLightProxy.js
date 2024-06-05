@@ -1,4 +1,5 @@
 import { SpotLightHelper } from 'three';
+// import FTSpotLightHelper from '../../helpers/spotLightHelper';
 import { MathTool } from '../../utils';
 import LightProxy from './LightProxy';
 
@@ -15,12 +16,22 @@ export default class SpotLightProxy extends LightProxy {
       if (!this.helper) {
         this.helper = new SpotLightHelper(this.node);
         this.objects.lightLayer.add(this.helper);
+        this._animationManager.regist(
+          ''.concat('spotLight', 'update').concat(123123),
+          this.update.bind(this)
+        );
       }
     } else {
       this.objects.lightLayer.remove(this.helper);
+      this.helper.dispose();
+      this._animationManager.unload(''.concat('spotLight', 'update').concat(123123));
       this.helper = null;
     }
     this._isHelper = value;
+  }
+
+  update() {
+    this.helper.update();
   }
 
   get isHelper() {
@@ -37,6 +48,7 @@ export default class SpotLightProxy extends LightProxy {
 
   updateHelper() {
     if (this.helper) {
+      this.node.updateMatrixWorld(true);
       if (this.node.target) this.node.target.updateMatrixWorld(true);
       this.helper.update();
     }
@@ -63,6 +75,7 @@ export default class SpotLightProxy extends LightProxy {
     if (Array.isArray(value)) {
       this.node.target.position.set(...value);
       this.node.updateMatrixWorld(true);
+      this.updateHelper();
     }
   }
 
@@ -99,6 +112,7 @@ export default class SpotLightProxy extends LightProxy {
 
   set radius(value) {
     this.node.shadow.camera.radius = value;
+    if(this.helper) this.helper.update();
   }
 
   get radius() {
@@ -134,7 +148,7 @@ export default class SpotLightProxy extends LightProxy {
     // this._distance = value;
     this.node.distance = value;
     this.camera = { near: 60, far: value || 8192 };
-    if (this.helper) this.helper.update();
+    if(this.helper) this.helper.update();
   }
 
   get distance() {

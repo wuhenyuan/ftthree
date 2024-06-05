@@ -47,17 +47,24 @@ const config = {
         id: 123123123,
         visible: true
       },
-      //   {
-      //     type: 'spotLight',
-      //     name: '灯光1',
-      //     intensity: 5,
-      //     visible: true,
-      //     isHelper: true,
-      //     id: 33333333,
-      //     color: 'rgba(255,255,255,1)',
-      //     mapSize: [2048, 2048],
-      //     position:[0,10,0]
-      //   },
+      {
+        type: 'spotLight',
+        name: '灯光2',
+        intensity: 10,
+        visible: true,
+        isHelper: false,
+        id: 1111111,
+        distance: 10,
+        penumbra: 0.1,
+        decay: 2,
+        bias: -0.000125,
+        focus: 1,
+        normalbias: 0,
+        color: 'rgba(255,255,255,1)',
+        mapSize: [2048, 2048],
+        position: [0, 10, 0],
+        isCastShadow: true,
+      },
       {
         type: 'pointLight',
         name: '灯光1',
@@ -257,7 +264,8 @@ const config = {
           },
           styleType: 'Standard',
           glow: true,
-          flow:true,
+          disableSSR: true,
+          flow: true
         }
       ],
       position: [0, 0, 0],
@@ -276,7 +284,7 @@ const config = {
         outlineColor: 'rgba(255, 255, 255, 1)'
       },
       url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/24/ground.glb'
-    },
+    }
     // {
     //   icon: 'icon-link',
     //   img: 'version-test/assets/publicResource/publicModel/modelImage/24/ground.png',
@@ -792,7 +800,8 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: true
+                  glow: true,
+                  disableSSR: true
                 },
                 {
                   name: '4x22_2',
@@ -858,7 +867,8 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: true
+                  glow: true,
+                  disableSSR: true
                 },
                 {
                   name: '4x22_3',
@@ -927,7 +937,8 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: true
+                  glow: true,
+                  disableSSR: true
                 },
                 {
                   name: '4x22_4',
@@ -992,7 +1003,8 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: true
+                  glow: true,
+                  disableSSR: true
                 },
                 {
                   name: '4x22_5',
@@ -1057,7 +1069,8 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: true
+                  glow: true,
+                  disableSSR: true
                 },
                 {
                   name: '4x22_6',
@@ -1123,7 +1136,8 @@ const config = {
                     mapRotation: 0
                   },
                   styleType: 'Standard',
-                  glow: true
+                  glow: true,
+                  disableSSR: true
                 }
               ],
               glow: true
@@ -1640,19 +1654,17 @@ console.log(app);
 
 window.ftApp = app;
 
-
 // 材质库
-const materialData =
-{
-  "index": "瓷砖地板",
-  "url":"http://10.0.3.243:60034/version-test/scene/12641/676758ba-7389-48be-8685-33f1e440d10d.glb"
-}
+const materialData = {
+  index: '瓷砖地板',
+  url: 'http://10.0.3.243:60034/version-test/scene/12641/676758ba-7389-48be-8685-33f1e440d10d.glb'
+};
 app.create({
   ...materialData,
   type: 'material',
   name: materialData.index,
   id: materialData.index,
-  visible: true,
+  visible: true
 });
 
 // setTimeout(()=>{

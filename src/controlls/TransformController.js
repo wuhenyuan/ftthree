@@ -28,7 +28,6 @@ export default class TransformController extends BaseController {
     });
 
     this.app.scene.add(this.lesserControls);
-
   }
 
   createControls() {
@@ -49,8 +48,11 @@ export default class TransformController extends BaseController {
         const target = this.app.getObjectByNode(object);
         if (target) {
           target.updateTransForm(event.target.mode);
+          if (target.helper) {
+            target.updateHelper();
+          }
           this.app.events.emitTransformEvent(this, target, event.target.mode);
-                  }
+        }
       }
 
       this.app.input.signControlState(true); // 控制器操作过程中停用input的输入
@@ -68,7 +70,6 @@ export default class TransformController extends BaseController {
       setTimeout(() => {
         this.app.input.signControlState(false);
       }, 50);
-      
     });
 
     return controls;
@@ -109,8 +110,16 @@ export default class TransformController extends BaseController {
 
   clear(object) {
     if (!object || !object.node) return;
-    if (object.node === this.lesserControls.object || object.node?.proxyGroup === this.lesserControls.object) this.detachToLesser();
-    if (object.node === this.mainControls.object || object.node?.proxyGroup === this.mainControls.object) this.detach();
+    if (
+      object.node === this.lesserControls.object ||
+      object.node?.proxyGroup === this.lesserControls.object
+    )
+      this.detachToLesser();
+    if (
+      object.node === this.mainControls.object ||
+      object.node?.proxyGroup === this.mainControls.object
+    )
+      this.detach();
   }
 
   /**
@@ -120,10 +129,8 @@ export default class TransformController extends BaseController {
   attach(object) {
     if (!object || !object.node) return null;
     if (object.node === this.lesserControls.object) this.detachToLesser();
-    if (object.node.proxyGroup)
-      this.mainControls.attach(object.node.proxyGroup);
-    else 
-      this.mainControls.attach(object.node);
+    if (object.node.proxyGroup) this.mainControls.attach(object.node.proxyGroup);
+    else this.mainControls.attach(object.node);
 
     return this.mainControls;
   }
@@ -196,15 +203,15 @@ export default class TransformController extends BaseController {
     return this.app.events;
   }
 
-   /**
-    * 绑定事件
-    *
-    * @param {string} eventType - 事件类型名称
-    * @param {Function} callback - 事件触发的回调事件
-    * @param {string} tag - 事件标签，可用于移除事件绑定
-    * @returns
-    */
-   on(eventType, callback, tag) {
+  /**
+   * 绑定事件
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function} callback - 事件触发的回调事件
+   * @param {string} tag - 事件标签，可用于移除事件绑定
+   * @returns
+   */
+  on(eventType, callback, tag) {
     this.events.addEventListener(eventType, callback, this, false, tag);
   }
 

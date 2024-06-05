@@ -3,7 +3,6 @@ import { ContraryY } from '../../constants';
 import BaseProxy from './BaseProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
 
-
 /**
  * 样式类型集
  *
@@ -63,12 +62,12 @@ export default class EffectProxy extends BaseProxy {
    */
   set outLine(value) {
     this._outLine = value;
-    if(value) {
+    if (value) {
       // 设置描边样式
       const style = {
         outlineIntensity: this.outlineIntensity,
         outlineColor: this.outlineColor
-      }
+      };
       this.app.EffectManager.setOutlineStyle(style);
       // 模型描边
       this.app.EffectManager.highLightObject(this);
@@ -81,7 +80,7 @@ export default class EffectProxy extends BaseProxy {
   get outLine() {
     return this._outLine;
   }
-  
+
   set disableSSR(value) {
     const _value = BaseUtils.parseBoolean(value);
     if (_value === this._disableSSR || !this.node) return;
@@ -89,11 +88,14 @@ export default class EffectProxy extends BaseProxy {
     if (this.app.EffectManager.ssrEffect) {
       if (_value) {
         this.node.traverse(el => {
-          this.app.EffectManager.ssrEffect.selects.add(el);
+          this.app.EffectManager.ssrEffect.selects.push(el);
         });
       } else {
         this.node.traverse(el => {
-          this.app.EffectManager.ssrEffect.selects.delete(el);
+          ObjectUtils.utilsArrayRemoveNode(
+            this.app.EffectManager._passes.flowPass.selectedObjects,
+            el
+          );
         });
       }
     }
@@ -118,7 +120,10 @@ export default class EffectProxy extends BaseProxy {
         });
       } else {
         this.node.traverse(el => {
-          ObjectUtils.utilsArrayRemoveNode(this.app.EffectManager._passes.flowPass.selectedObjects,el);
+          ObjectUtils.utilsArrayRemoveNode(
+            this.app.EffectManager._passes.flowPass.selectedObjects,
+            el
+          );
         });
       }
     }
@@ -218,6 +223,7 @@ export default class EffectProxy extends BaseProxy {
       this.resetProperty('glow', data);
       this.resetProperty('outLine', data);
       this.resetProperty('flow', data);
+      this.resetProperty('disableSSR', data);
       // this.glow = data.glow;
       // this.clippingModel = data.displayMode;
     }

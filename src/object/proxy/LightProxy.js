@@ -9,6 +9,7 @@ export default class LightProxy extends BaseProxy {
     this.isLight = true; // 标识
     this._intensity = 1.0;
     this._specular = null; // 高光顔色
+    this._animationManager = app.animationManager;
   }
 
   /**
