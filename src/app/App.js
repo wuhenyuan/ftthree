@@ -112,7 +112,7 @@ class App {
      * @description indexdb缓存
      */
     this.sceneStorage = new Storage(['modelStates', 'textureStates']);
-    this.indexdb = new Indexdb({app:this});
+    this.indexdb = new Indexdb({ app: this });
 
     this.initScene();
     this.initController(params.environment.camera);
@@ -140,7 +140,7 @@ class App {
     this.initObject(params);
 
     this.helperManager = new HelperManager(this);
-    this.skyManager = new SkyManager(this, params.environment.sky);
+    this.skyManager = new SkyManager(this, params.environment.skyCloud, params.publicPath);
 
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
@@ -655,7 +655,8 @@ class App {
       type,
       (envmap, rt) => {
         this.scene.environment = envmap;
-        this.scene.environmentIntensity = environmentIntensity !== undefined ?  environmentIntensity: 1;
+        this.scene.environmentIntensity =
+          environmentIntensity !== undefined ? environmentIntensity : 1;
         this._environment = { type, path, environmentIntensity };
         if (rt) {
           this.scene.environment.fogColor = ObjectUtils.utilsReadRenderTargetPixels(
@@ -683,7 +684,7 @@ class App {
    * @param {number} val - 强度 0-1
    */
   set environmentIntensity(val) {
-    this.scene.environmentIntensity = val !== undefined ?  val: 1;
+    this.scene.environmentIntensity = val !== undefined ? val : 1;
     this._environment.environmentIntensity = this.scene.environmentIntensity;
   }
 
