@@ -34,6 +34,8 @@ import { PostEffectType } from '../enum';
 import ColorCorrectEffect from '../effect/ColorCorrectEffect';
 import SSREffect from '../effect/SsrEffect';
 import FlowPass from '../pass/FlowPass';
+import GTAOPass from '../pass/GTAOPass';
+import OutputPass from '../pass/OutputPass';
 
 class EffectManager {
   constructor(sceneObj) {
@@ -68,14 +70,15 @@ class EffectManager {
     this.addBloomEffect(_config.postEffect.bloom);
     this.addLutEffect(_config.postEffect.lut);
     this.addOutlineEffect(_config.postEffect.outline);
-    this.addNormalPass(_config.postEffect.ssao.enable, _config.postEffect.ssr.enable);
+    this.addNormalPass(false, _config.postEffect.ssr.enable);
     this.addSsrDepthPass();
     this.addBlurEffect(_config.postEffect.edgeBlur);
     this.addDofEffect(_config.postEffect.dof);
     this.addColorCorrectEffect(_config.postEffect.colorCorrect);
-    this.addSsaoEffect(_config.postEffect.ssao);
+    // this.addSsaoEffect(_config.postEffect.ssao);
     this.addSsrEffect(_config.postEffect.ssr);
     this.addFlowEffect(_config.postEffect.flow);
+    this.addGtaoEffect(_config.postEffect.ssao);
     this.addEffects();
   }
 
@@ -90,9 +93,9 @@ class EffectManager {
     this.ssrMaxDistance = config.ssr.maxDistance;
     this.ssrThickness = config.ssr.thickness;
     this.ssrOpacity = config.ssr.opacity;
-    this.enableSsao = config.ssao.enable;
-    this.ssaoRadius = config.ssao.radius;
-    this.ssaoIntensity = config.ssao.intensity;
+    // this.enableSsao = config.ssao.enable;
+    // this.ssaoRadius = config.ssao.radius;
+    // this.ssaoIntensity = config.ssao.intensity;
     this.enableDof = config.dof.enable;
     this.dofQuality = config.dof.quality;
     this.dofFocalDistance = config.dof.focalDistance;
@@ -127,6 +130,9 @@ class EffectManager {
     this.flowColor = config.flow.color;
     this.flowSpeed = config.flow.speed;
     this.flowIntensity = config.flow.intensity;
+    this.enableGtao = config.ssao.enable;
+    this.gtaoIntensity = config.ssao.intensity;
+    this.gtaoRadius = config.ssao.radius;
   }
 
   addPostEffect(enable) {
@@ -630,6 +636,31 @@ class EffectManager {
     }
   }
 
+  addGtaoEffect(opts) {
+    const param = {intensity: 1, radius: 0.25, ...opts};
+    const pass = new GTAOPass(
+      this._scene,
+      this._camera,
+      this.domElement.clientWidth,
+      this.domElement.clientHeight
+    );
+    pass.name = 'gtaoPass';
+    this._passes.gtaoPass = pass;
+    this.gtaoIntensity = param.intensity;
+    this.gtaoRadius = param.radius;
+    if (param.enable) {
+      this._effectList.push(this._passes.gtaoPass);
+      this.addOutputEffect();
+    }
+  }
+
+  addOutputEffect() {
+    const pass = new OutputPass();
+    pass.name = 'outputPass';
+    this._passes.outputPass = pass;
+    this._effectList.push(this._passes.outputPass);
+  }
+
   set enable(value) {
     this._enable = value;
   }
@@ -925,6 +956,38 @@ class EffectManager {
 
   get ssaoIntensity() {
     return this.ssaoEffect.intensity;
+  }
+
+  set enableGtao(enable) {
+    this._enableGtao = enable;
+    this._passes.gtaoPass.enabled = enable;
+    if (!enable) {
+      this.removeEffect('gtao');
+    } else {
+      this.addEffect('gtao');
+    }
+  }
+
+  get enableGtao() {
+    return this._passes.gtaoPass.enabled;
+  }
+
+  set gtaoRadius(value) {
+    this._gtaoRadius = value;
+    this._passes.gtaoPass.updateGtaoMaterial({radius: value});
+  }
+
+  get gtaoRadius() {
+    return this._gtaoRadius;
+  }
+
+  set gtaoIntensity(value) {
+    this._gtaoIntensity = value;
+    this._passes.gtaoPass.blendIntensity = value;
+  }
+
+  get gtaoIntensity() {
+    return this._gtaoIntensity;
   }
 
   set enableSsaoDistanceScaling(enable) {

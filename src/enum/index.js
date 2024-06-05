@@ -242,7 +242,8 @@ const PostEffectType = {
   colorCorrect: ['colorCorrectPass'],
   ssr: ['depthSSRPass', 'ssrPass'],
   normal: ['normalSsrPass'],
-  flow:['flowPass']
+  flow:['flowPass'],
+  gtao:['gtaoPass', 'outputPass'],
 };
 
 const MOUSE = {
