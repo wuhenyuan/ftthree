@@ -37,6 +37,8 @@ class LoaderManager {
         [_url] = url;
       }
       cacheKey = url.join('`');
+    } else if (_url.indexOf(`base64`) !== -1) {
+      extension = 'base64';
     } else {
       extension = ObjectUtils.utilsGetFileType(_url);
     }
@@ -56,6 +58,7 @@ class LoaderManager {
       case 'jpeg':
       case 'jpg':
       case 'png':
+      case 'base64':
         result = this.textureLoader.loadAsync(_url);
         break;
       case 'hdr':
