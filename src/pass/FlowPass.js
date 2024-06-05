@@ -157,7 +157,7 @@ class FlowPass extends Pass {
     super();
 
     /** @type {Vector3} 光的原点，世界坐标系下 */
-    this.lightOrigin = opts.position || new Vector3(0.0, 0.0, 0.0);
+    this.lightOrigin = new Vector3(...opts.position) || new Vector3(0.0, 0.0, 0.0);
     /** @type {Vector4} 光的颜色 */
     this.lightColor = opts.color || new Vector4(0.27843139, 0.98823529, 0.90588236, 1.0);
     /** @type {number} 光强 */
@@ -603,6 +603,17 @@ class FlowPass extends Pass {
 
   get speed() {
     return this._speed;
+  }
+
+  set lightOrigin(value) {
+    if(Array.isArray) {
+      this._lightOrign = new Vector3(...value);
+      if(this._flowMaterial)this._flowMaterial.uniforms.uLightOrigin.value = this._lightOrign;
+    }
+  }
+
+  get lightOrigin() {
+    return this._lightOrign;
   }
 
   /**

@@ -1274,11 +1274,11 @@ class EffectManager {
    */
   set flowPosition(value) {
     this._flowPosition = value || [0, 0, 0];
-    this._passes.flowPass.lightOrigin = new Vector3(...value);
+    this._passes.flowPass.lightOrigin = value;
   }
 
   get flowPosition() {
-    return this._passes.flowPass.lightOrigin;
+    return this._flowPosition;
   }
 
   /**
