@@ -1257,13 +1257,13 @@ class EffectManager {
   set flowColor(value) {
     this._flowColor = value;
     if (BaseUtils.isColorString(value)) {
-      const color = BaseUtils.hexToRgb(value);
+      const color = new Color(value);
       // eslint-disable-next-line prefer-destructuring
-      this._passes.flowPass.lightColor.x = color[0];
+      this._passes.flowPass.lightColor.x = color.r;
       // eslint-disable-next-line prefer-destructuring
-      this._passes.flowPass.lightColor.y = color[1];
+      this._passes.flowPass.lightColor.y = color.g;
       // eslint-disable-next-line prefer-destructuring
-      this._passes.flowPass.lightColor.z = color[2];
+      this._passes.flowPass.lightColor.z = color.b;
     }
   }
 
