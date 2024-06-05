@@ -1,7 +1,4 @@
-import {
-  TextureLoader,
-  Mesh,
-} from 'three';
+import { TextureLoader, Mesh } from 'three';
 import BaseProxy from '../BaseProxy';
 import fire1 from '../../../assets/texture/fire/1.png';
 import fire2 from '../../../assets/texture/fire/2.png';
@@ -45,6 +42,7 @@ export default class SmokeProxy extends BaseProxy {
   constructor(app, params) {
     super(app, params);
     this.isSmoke = true; // 标识
+    this.isPoint = true;
     this._removed = false;
   }
 
@@ -82,7 +80,7 @@ export default class SmokeProxy extends BaseProxy {
   set size(value) {
     this._size = value;
     this.node.size = value;
-    this.node.updateGeometry(this.path, {size: value});
+    this.node.updateGeometry(this.path, { size: value });
   }
 
   get planeSize() {
@@ -137,12 +135,12 @@ export default class SmokeProxy extends BaseProxy {
   set style(value) {
     this._style = value;
     this.node.style = value;
-    if(value) {
+    if (value) {
       this.planeSize = value.size;
-      this.appearance =  value.appearance;
-      this.speed =  value.speed;
-      this.bloom =  value.bloom;
-      this.isBloom =  value.isBloom;
+      this.appearance = value.appearance;
+      this.speed = value.speed;
+      this.bloom = value.bloom;
+      this.isBloom = value.isBloom;
     }
   }
 
@@ -227,7 +225,6 @@ export default class SmokeProxy extends BaseProxy {
     return this._path;
   }
 
-
   /**
    *  序列化方法
    */
@@ -255,8 +252,21 @@ export default class SmokeProxy extends BaseProxy {
 
   addSmoke() {
     // 初始化数值
-    const { appearance, bloom, dirUrl, height, id, name, size, speed, texture, isBloom, type, path } = this.data;
-    const style = { size, speed, appearance, isBloom, bloom};
+    const {
+      appearance,
+      bloom,
+      dirUrl,
+      height,
+      id,
+      name,
+      size,
+      speed,
+      texture,
+      isBloom,
+      type,
+      path
+    } = this.data;
+    const style = { size, speed, appearance, isBloom, bloom };
     this.height = height;
     this.style = style;
 
@@ -265,15 +275,26 @@ export default class SmokeProxy extends BaseProxy {
     this.focus = [];
     this.material = [];
     let num = 0;
-    if(type === 'fire') {
+    if (type === 'fire') {
       this.dirUrl = '';
       this.texture = [fire1, fire2, fire3, fire4, fire5, fire6, fire7, fire8, fire9, fire10];
-    } else if(type === 'fountain') {
+    } else if (type === 'fountain') {
       this.dirUrl = '';
-      this.texture = [fountain1, fountain2, fountain3, fountain4, fountain5, fountain6, fountain7, fountain8, fountain9, fountain10];
+      this.texture = [
+        fountain1,
+        fountain2,
+        fountain3,
+        fountain4,
+        fountain5,
+        fountain6,
+        fountain7,
+        fountain8,
+        fountain9,
+        fountain10
+      ];
     } else {
       this.dirUrl = dirUrl;
-      this.texture =texture;
+      this.texture = texture;
     }
     for (let i = 0; i < this.texture.length; i++) {
       // todo: resolve eslint
@@ -297,10 +318,13 @@ export default class SmokeProxy extends BaseProxy {
     this.count = [];
     this.path = path;
     // 注册动画
-    this.app.animationManager.regist(`${name}Update_${id}`, this.updateMapAppearance.bind(this, undefined, undefined));
+    this.app.animationManager.regist(
+      `${name}Update_${id}`,
+      this.updateMapAppearance.bind(this, undefined, undefined)
+    );
   }
 
-  updateMapAppearance(){
+  updateMapAppearance() {
     this.node.updateMapAppearance();
   }
 

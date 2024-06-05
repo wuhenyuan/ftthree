@@ -1,13 +1,13 @@
 import { BaseUtils } from '../../../utils';
 import EffectProxy from '../EffectProxy';
 
-
 export default class SmogProxy extends EffectProxy {
   static type = 'Smog';
 
   constructor(app, params) {
     super(app, params);
     this.isSmog = true; // 标识
+    this.isPoint = true;
     this._removed = false;
 
     this._color = null; // 设置颜色
@@ -21,7 +21,6 @@ export default class SmogProxy extends EffectProxy {
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
     this.applyUpate();
-
   }
 
   /**
@@ -44,7 +43,11 @@ export default class SmogProxy extends EffectProxy {
    * @param {number} value -亮度
    */
   set luminance(value) {
-    if (value === this._luminance || !(BaseUtils.isNumber(value) || BaseUtils.isNumberString(value))) return;
+    if (
+      value === this._luminance ||
+      !(BaseUtils.isNumber(value) || BaseUtils.isNumberString(value))
+    )
+      return;
     this._luminance = value;
     this.node.setLuminance(value);
   }
@@ -58,7 +61,8 @@ export default class SmogProxy extends EffectProxy {
    * @param {number} value -不透明度
    */
   set opacity(value) {
-    if (value === this._opacity || !(BaseUtils.isNumber(value) || BaseUtils.isNumberString(value))) return;
+    if (value === this._opacity || !(BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)))
+      return;
     this._opacity = value;
     this.node.setOpacity(value);
   }
@@ -72,7 +76,8 @@ export default class SmogProxy extends EffectProxy {
    * @param {number} value -尺寸
    */
   set size(value) {
-    if (value === this._size || !(BaseUtils.isNumber(value) || BaseUtils.isNumberString(value))) return;
+    if (value === this._size || !(BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)))
+      return;
     this._size = value;
     this.node.setSize(value);
   }
@@ -81,12 +86,12 @@ export default class SmogProxy extends EffectProxy {
     return this._size;
   }
 
-   /**
+  /**
    * @description 设置/获取尺寸百分比
    * @param {number} value -尺寸
    */
-   set path(value) {
-    if (value === this._path || !(BaseUtils.isArray(value))) return;
+  set path(value) {
+    if (value === this._path || !BaseUtils.isArray(value)) return;
     this._path = value;
     this.node.setPath(value, this.size, this.rotationY);
   }
@@ -100,7 +105,11 @@ export default class SmogProxy extends EffectProxy {
    * @param {number} value -y轴旋转角度
    */
   set rotationY(value) {
-    if (value === this._rotationY || !(BaseUtils.isNumber(value) || BaseUtils.isNumberString(value))) return;
+    if (
+      value === this._rotationY ||
+      !(BaseUtils.isNumber(value) || BaseUtils.isNumberString(value))
+    )
+      return;
     this._rotationY = value;
     this.node.setRotationY(value);
   }
@@ -114,7 +123,8 @@ export default class SmogProxy extends EffectProxy {
    * @param {number} value -y轴旋转角度
    */
   set speed(value) {
-    if (value === this._speed || !(BaseUtils.isNumber(value) || BaseUtils.isNumberString(value))) return;
+    if (value === this._speed || !(BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)))
+      return;
     this._speed = value;
     this.node.setSpeed(value);
   }
@@ -131,13 +141,15 @@ export default class SmogProxy extends EffectProxy {
   async deserialize(data) {
     this.createNode(data);
 
-    const { scene } = await this.app.loader.load('http://10.0.3.243:60034/version-test/assets/scene/tempModel/烟雾.glb');
+    const { scene } = await this.app.loader.load(
+      'http://10.0.3.243:60034/version-test/assets/scene/tempModel/烟雾.glb'
+    );
     this.node.setGeometry(scene.children[0].geometry);
     if (!scene.children[0].geometry._signScale) {
       scene.children[0].geometry.scale(0.02, 0.02, 0.02);
       scene.children[0].geometry._signScale = true;
     }
-    
+
     // if (data.path && data.path.length) {
     //   this.node.setPath(data.path);
     // }
@@ -152,8 +164,6 @@ export default class SmogProxy extends EffectProxy {
       this.resetProperty('speed', data);
     }
   }
-
-
 
   applyUpate() {
     if (!this.signRegistUpdate) {
