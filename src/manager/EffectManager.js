@@ -24,7 +24,7 @@ import {
   ToneMappingMode,
   ToneMappingEffect
 } from 'postprocessing';
-import { Mesh, Object3D, Vector4, Vector3 } from 'three';
+import { Mesh, Object3D, Vector4, Vector3, Color } from 'three';
 import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
@@ -615,15 +615,18 @@ class EffectManager {
       opts = {
         enable: false,
         intensity: 1,
-        color: 0x3e706a,
-        position: [0, 0, 0]
+        color: 0x47fbe7,
+        position: [0, 0, 0],
+        radius:10,
+        speed:0.5
       };
     }
-    const lightColor = opts.color ? BaseUtils.hexToRgb(opts.color) : BaseUtils.hexToRgb('0x47fbe7');
+    // const lightColor = opts.color ? BaseUtils.hexToRgb(opts.color) : BaseUtils.hexToRgb('0x47fbe7');
+    const lightColor = opts.color ? new Color(opts.color) : new Color('0x47fbe7');
     const pass = new FlowPass(this._renderer, this._scene, this._camera, {
       intensity: opts.intensity,
       speed: 1,
-      color: new Vector4(lightColor[0], lightColor[1], lightColor[2], 1.0),
+      color: new Vector4(lightColor.r, lightColor.g, lightColor.b, 1.0),
       enabled: opts.enable,
       position: opts.position
     });
@@ -926,7 +929,7 @@ class EffectManager {
     this._enableSsao = enable;
     this._passes.ssaoPass.enabled = enable;
     // eslint-disable-next-line no-unused-expressions
-    this._passes.ssaoPass.enabled || this._passes.ssrPass.enabled
+    this._passes.ssrPass.enabled
       ? this.addEffect('normal')
       : this.removeEffect('normal');
     if (!enable) {
@@ -1157,7 +1160,7 @@ class EffectManager {
     if (!enable) this.ssrEffect.recoverMaterial();
     this._passes.ssrPass.enabled = enable;
     // eslint-disable-next-line no-unused-expressions
-    this._passes.ssaoPass.enabled || this._passes.ssrPass.enabled
+    this._passes.ssrPass.enabled
       ? this.addEffect('normal')
       : this.removeEffect('normal');
     if (!enable) {
