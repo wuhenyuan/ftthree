@@ -56,7 +56,9 @@ export default class EdgesWireframe {
     if (object._edges) {
       if (BaseUtils.isValid(params.color)) object._edges.material.color.set(params.color);
       if (BaseUtils.isValid(params.opacity)) object._edges.material.opacity = params.opacity;
+      const needsUpdate = !object._edges.material.transparent;
       object._edges.material.transparent = object._edges.material.opacity < 1.0;
+      if (object._edges.material.transparent && needsUpdate) object._edges.material.needsUpdate = true;
       object._edges.visible = !!params.visible;
     }
   }
