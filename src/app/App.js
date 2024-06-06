@@ -369,7 +369,7 @@ class App {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = params.exposure || 1;
-    
+
     // this.renderer._useLegacyLights = true;
 
     // outputColorSpace的默认值应该为srgb空间,确保没有入参的时候，对齐diffuse效果与贴图颜色
@@ -491,7 +491,6 @@ class App {
       path: ''
     };
     const opts = BaseUtils.parseValue(value, defaultOpts);
-    if (this.background.type === 'noBackGround') opts.type = 'none';
     this.environment = opts;
   }
 
