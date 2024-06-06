@@ -203,7 +203,7 @@ export default class RiseCloudNode extends BaseNode {
     this.speed = speed;
 
     const lineGroup = new Group();
-    // lineGroup.renderOrder = this.node.renderOrder;
+    lineGroup.renderOrder = 1;
     lineGroup.position.set(...this.position);
     const materialC = this.getSpriteMaterial();
     for (let i = 0; i < this.count; i += 1) {
