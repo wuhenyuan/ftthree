@@ -271,6 +271,7 @@
 * **components:** 修复后处理Bug ([0c8fa69](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0c8fa69))
 * **components:** 修复景深 ([75c4134](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/75c4134))
 * **components:** 修复聚光灯helper问题 ([9530de3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9530de3))
+* **components:** 修复扫光起始点更新不起效问题 ([b70a577](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b70a577))
 * **components:** 修复扫光速度和最大半径问题 ([5d0ba15](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d0ba15))
 * **components:** 修复扫光bug ([c54bc30](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c54bc30))
 * **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
