@@ -68,6 +68,24 @@ void main() {
       this.uniforms = shader.uniforms;
     };
     this._oldClearColor = new Color();
+
+
+    this.depthMaterial.onBeforeRender = (renderer, scene, camera, geometry, object, group) => {
+      const material = object.material;
+      this.depthMaterial.alphaMap = material.alphaMap;
+      this.depthMaterial.alphaTest = material.alphaTest;
+      this.depthMaterial.map = material.map;
+
+      this.depthMaterial.side = material.side;
+
+      this.depthMaterial.clipShadows = material.clipShadows;
+      this.depthMaterial.clippingPlanes = material.clippingPlanes;
+      this.depthMaterial.clipIntersection = material.clipIntersection;
+
+      this.depthMaterial.displacementMap = material.displacementMap;
+      this.depthMaterial.displacementScale = material.displacementScale;
+      this.depthMaterial.displacementBias = material.displacementBias;
+    }
   }
 
   render() {
