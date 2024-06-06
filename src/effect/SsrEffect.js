@@ -192,7 +192,7 @@ export default class SSREffect extends Effect {
     });
     renderer.render(this.scene3D, this.camera);
     this.scene3D.traverseVisible(child => {
-      if (!child.isBoxHelper) {
+      if (!child.isBoxHelper && !child.isTransformControls && child.isMesh) {
         if (child.isMesh && child._SSRPassBackupMaterial instanceof Array) {
           child.material = [];
           child.material.push(...child._SSRPassBackupMaterial);
@@ -210,7 +210,7 @@ export default class SSREffect extends Effect {
 
   recoverMaterial() {
     this.scene3D.traverseVisible(child => {
-      if (child.isMesh) {
+      if (child.isMesh && !child.isBoxHelper) {
         if (!child._SSRPassBackupMaterial) return;
         if (child.material instanceof Array) {
           // eslint-disable-next-line no-restricted-syntax
