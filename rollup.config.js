@@ -10,7 +10,6 @@ import babel from 'rollup-plugin-babel';
 import { uglify } from 'rollup-plugin-uglify';
 import commonjs from '@rollup/plugin-commonjs';
 import images from '@rollup/plugin-image';
-import { terser } from 'rollup-plugin-terser';
 // import builtins from 'rollup-plugin-node-builtins';
 // import globals from 'rollup-plugin-node-globals';
 
@@ -35,23 +34,12 @@ export default {
       plugins: [['@babel/plugin-transform-runtime']]
     }),
     images({ include: ['**/*.png', '**/*.jpg', '**/*.jpeg'] }),
-    terser({
-      format: {
-        // 确保只是换行而不混淆代码
-        beautify: true,
-        // 保留所有的注释
-        comments: true
-      },
-      // 不要启用混淆
-      mangle: false
-    })
-    // uglify()
+    uglify()
   ],
   output: {
     format: 'umd',
     name: 'ftThree',
-    file: 'build/ftthree-test.js',
-    sourcemap: true // 是否生成源映射文件
+    file: 'build/ftthree.js'
   }
   //   output: {
   //   format: 'esm',
