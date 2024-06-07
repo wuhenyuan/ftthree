@@ -40,10 +40,10 @@ export default class EdgesWireframe {
           el._edges = line;
           el.add(line);
           el.material.polygonOffset = true;
-          el.material.polygonOffsetFactor = 1;
+          el.material.polygonOffsetFactor = 0.01;
           if (el._default && el._default !== el.material) {
             el._default.polygonOffset = true;
-            el._default.polygonOffsetFactor = 1;
+            el._default.polygonOffsetFactor = 0.01;
           }
         }
 
