@@ -17,6 +17,7 @@ const config = {
     }
   ],
   environment: {
+    spaceEffect:[],
     renderer: {
       exposure: 0.8,
       clearColor: 0x000000,
@@ -292,6 +293,9 @@ const config = {
           id: 33,
           name: 'pPlane1',
           renderOrder: 33,
+          style: {
+            // map: null,
+          }
         }
       ]
     }

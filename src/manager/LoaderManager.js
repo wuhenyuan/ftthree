@@ -1,4 +1,4 @@
-import { LoadingManager, FileLoader, TextureLoader } from 'three';
+import { LoadingManager, FileLoader, TextureLoader, VideoTexture } from 'three';
 
 import GlbLayer from '../loadService/GlbLayer';
 import FbxLayer from '../loadService/FbxLayer';
@@ -18,6 +18,10 @@ class LoaderManager {
     this.fileLoader = new FileLoader();
     this.textureLoader = new TextureLoader();
     this._cache = new Map();
+    this._video = document.createElement('video');
+    this._video.loop = true;
+    this._video.muted = true;
+    this._video.play();
     // this.rgbeLoader = new RGBELoader();
     // this.rgbeLoader.setDataType(HalfFloatType)
   }
@@ -78,6 +82,10 @@ class LoaderManager {
         break;
       case 'json':
         result = this.tilesetLayer.addTileset(_url);
+        break;
+      case 'mp4':
+        this._video.setAttribute('src', _url);
+        result = Promise.resolve(new VideoTexture(this._video));
         break;
       default:
         // eslint-disable-next-line prefer-promise-reject-errors
