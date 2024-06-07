@@ -12,7 +12,7 @@ import {
   OutlineEffect,
   DepthDownsamplingPass,
   NormalPass,
-  SSAOEffect,
+  // SSAOEffect,
   TextureEffect,
   KawaseBlurPass,
   SavePass,
@@ -244,17 +244,18 @@ class EffectManager {
    * 兼容renderer的tonemapping
    * Constructs a new tone mapping effect.
    * The additional parameters only affect the Reinhard2 operator.
-   * @param {Object} [options] - The options.
+   *
+   * @param {object} [options] - The options.
    * @param {BlendFunction} [options.blendFunction=BlendFunction.SRC] - The blend function of this effect.
-   * @param {Boolean} [options.adaptive=false] - Deprecated. Use mode instead.
+   * @param {boolean} [options.adaptive=false] - Deprecated. Use mode instead.
    * @param {ToneMappingMode} [options.mode=ToneMappingMode.AGX] - The tone mapping mode.
-   * @param {Number} [options.resolution=256] - The resolution of the luminance texture. Must be a power of two.
-   * @param {Number} [options.maxLuminance=4.0] - Deprecated. Same as whitePoint.
-   * @param {Number} [options.whitePoint=4.0] - The white point.
-   * @param {Number} [options.middleGrey=0.6] - The middle grey factor.
-   * @param {Number} [options.minLuminance=0.01] - The minimum luminance. Prevents very high exposure in dark scenes.
-   * @param {Number} [options.averageLuminance=1.0] - The average luminance. Used for the non-adaptive Reinhard operator.
-   * @param {Number} [options.adaptationRate=1.0] - The luminance adaptation rate.
+   * @param {number} [options.resolution=256] - The resolution of the luminance texture. Must be a power of two.
+   * @param {number} [options.maxLuminance=4.0] - Deprecated. Same as whitePoint.
+   * @param {number} [options.whitePoint=4.0] - The white point.
+   * @param {number} [options.middleGrey=0.6] - The middle grey factor.
+   * @param {number} [options.minLuminance=0.01] - The minimum luminance. Prevents very high exposure in dark scenes.
+   * @param {number} [options.averageLuminance=1.0] - The average luminance. Used for the non-adaptive Reinhard operator.
+   * @param {number} [options.adaptationRate=1.0] - The luminance adaptation rate.
    */
   addToneEffect() {
     let toneType = null;
@@ -424,55 +425,55 @@ class EffectManager {
     }
   }
 
-  addSsaoEffect(opts) {
-    // const normalPass = new NormalPass(this._scene, this._camera);
-    this.depthDownsamplingPass = new DepthDownsamplingPass({
-      normalBuffer: this._passes.normalSsrPass.texture,
-      resolutionScale: 1
-    });
-    this.depthDownsamplingPass.name = 'depthPass';
-    this._passes.depthPass = this.depthDownsamplingPass; // ssao专属
-    const normalDepthBuffer = this._renderer.capabilities.isWebGL2
-      ? this.depthDownsamplingPass.texture
-      : null;
-    const ssaoEffect = new SSAOEffect(this._camera, this._passes.normalSsrPass.texture, {
-      blendFunction: BlendFunction.MULTIPLY,
-      distanceScaling: true,
-      depthAwareUpsampling: true,
-      normalDepthBuffer,
-      samples: 16,
-      rings: 2,
-      distanceThreshold: 0.02, // Render up to a distance of ~20 world units
-      distanceFalloff: 0.0025, // with an additional ~2.5 units of falloff.
-      rangeThreshold: 0.0003, // Occlusion proximity of ~0.3 world units
-      rangeFalloff: 0.0001, // with ~0.1 units of falloff.
-      luminanceInfluence: 0.7,
-      minRadiusScale: 0.33,
-      radius: opts.radius || 0.1,
-      intensity: opts.intensity || 5,
-      bias: 0.096,
-      fade: 0.01,
-      color: null,
-      resolutionScale: 1
-    });
-    const textureEffect = new TextureEffect({
-      blendFunction: BlendFunction.SKIP,
-      texture: this.depthDownsamplingPass.texture
-    });
-    this.ssaoEffect = ssaoEffect;
-    const pass = new EffectPass(this._camera, ssaoEffect, textureEffect);
-    pass.name = 'ssaoPass';
-    pass.enabled = opts.enable;
-    this._passes.ssaoPass = pass;
-    if (opts.enable) {
-      if (this._renderer.capabilities.isWebGL2) {
-        this._effectList.push(this.depthDownsamplingPass);
-      } else {
-        console.log('WebGL 2 not supported, falling back to naive depth downsampling');
-      }
-      this._effectList.push(pass);
-    }
-  }
+  // addSsaoEffect(opts) {
+  //   // const normalPass = new NormalPass(this._scene, this._camera);
+  //   this.depthDownsamplingPass = new DepthDownsamplingPass({
+  //     normalBuffer: this._passes.normalSsrPass.texture,
+  //     resolutionScale: 1
+  //   });
+  //   this.depthDownsamplingPass.name = 'depthPass';
+  //   this._passes.depthPass = this.depthDownsamplingPass; // ssao专属
+  //   const normalDepthBuffer = this._renderer.capabilities.isWebGL2
+  //     ? this.depthDownsamplingPass.texture
+  //     : null;
+  //   const ssaoEffect = new SSAOEffect(this._camera, this._passes.normalSsrPass.texture, {
+  //     blendFunction: BlendFunction.MULTIPLY,
+  //     distanceScaling: true,
+  //     depthAwareUpsampling: true,
+  //     normalDepthBuffer,
+  //     samples: 16,
+  //     rings: 2,
+  //     distanceThreshold: 0.02, // Render up to a distance of ~20 world units
+  //     distanceFalloff: 0.0025, // with an additional ~2.5 units of falloff.
+  //     rangeThreshold: 0.0003, // Occlusion proximity of ~0.3 world units
+  //     rangeFalloff: 0.0001, // with ~0.1 units of falloff.
+  //     luminanceInfluence: 0.7,
+  //     minRadiusScale: 0.33,
+  //     radius: opts.radius || 0.1,
+  //     intensity: opts.intensity || 5,
+  //     bias: 0.096,
+  //     fade: 0.01,
+  //     color: null,
+  //     resolutionScale: 1
+  //   });
+  //   const textureEffect = new TextureEffect({
+  //     blendFunction: BlendFunction.SKIP,
+  //     texture: this.depthDownsamplingPass.texture
+  //   });
+  //   this.ssaoEffect = ssaoEffect;
+  //   const pass = new EffectPass(this._camera, ssaoEffect, textureEffect);
+  //   pass.name = 'ssaoPass';
+  //   pass.enabled = opts.enable;
+  //   this._passes.ssaoPass = pass;
+  //   if (opts.enable) {
+  //     if (this._renderer.capabilities.isWebGL2) {
+  //       this._effectList.push(this.depthDownsamplingPass);
+  //     } else {
+  //       console.log('WebGL 2 not supported, falling back to naive depth downsampling');
+  //     }
+  //     this._effectList.push(pass);
+  //   }
+  // }
 
   addBlurEffect(opts) {
     const savePass = new SavePass();
@@ -882,7 +883,7 @@ class EffectManager {
 
   /**
    * @description 取消外轮廓高亮
-   * @param {Mesh} deselectObj 取消高亮的物体(可选参数，不传则清空所有高亮)
+   * @param {Mesh} deselectObj - 取消高亮的物体(可选参数，不传则清空所有高亮)
    */
   cancelHighLightObject(deselectObj) {
     if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
@@ -926,39 +927,39 @@ class EffectManager {
     return this.outlineEffect.visibleEdgeColor;
   }
 
-  set enableSsao(enable) {
-    this._enableSsao = enable;
-    this._passes.ssaoPass.enabled = enable;
-    // eslint-disable-next-line no-unused-expressions
-    this._passes.ssrPass.enabled ? this.addEffect('normal') : this.removeEffect('normal');
-    if (!enable) {
-      this.removeEffect('ssao');
-    } else {
-      this.addEffect('ssao');
-    }
-  }
+  // set enableSsao(enable) {
+  //   this._enableSsao = enable;
+  //   this._passes.ssaoPass.enabled = enable;
+  //   // eslint-disable-next-line no-unused-expressions
+  //   this._passes.ssrPass.enabled ? this.addEffect('normal') : this.removeEffect('normal');
+  //   if (!enable) {
+  //     this.removeEffect('ssao');
+  //   } else {
+  //     this.addEffect('ssao');
+  //   }
+  // }
 
-  get enableSsao() {
-    return this._passes.ssaoPass.enabled;
-  }
+  // get enableSsao() {
+  //   return this._passes.ssaoPass.enabled;
+  // }
 
-  set ssaoRadius(value) {
-    this._ssaoRadius = value;
-    this.ssaoEffect.radius = value;
-  }
+  // set ssaoRadius(value) {
+  //   this._ssaoRadius = value;
+  //   this.ssaoEffect.radius = value;
+  // }
 
-  get ssaoRadius() {
-    return this.ssaoEffect.radius;
-  }
+  // get ssaoRadius() {
+  //   return this.ssaoEffect.radius;
+  // }
 
-  set ssaoIntensity(value) {
-    this._ssaoIntensity = value;
-    this.ssaoEffect.intensity = value;
-  }
+  // set ssaoIntensity(value) {
+  //   this._ssaoIntensity = value;
+  //   this.ssaoEffect.intensity = value;
+  // }
 
-  get ssaoIntensity() {
-    return this.ssaoEffect.intensity;
-  }
+  // get ssaoIntensity() {
+  //   return this.ssaoEffect.intensity;
+  // }
 
   set enableGtao(enable) {
     this._enableGtao = enable;
@@ -992,14 +993,14 @@ class EffectManager {
     return this._gtaoIntensity;
   }
 
-  set enableSsaoDistanceScaling(enable) {
-    this._enableSsaoDistanceScaling = enable;
-    this.ssaoEffect.ssaoDistanceScaling = enable;
-  }
+  // set enableSsaoDistanceScaling(enable) {
+  //   this._enableSsaoDistanceScaling = enable;
+  //   this.ssaoEffect.ssaoDistanceScaling = enable;
+  // }
 
-  get enableSsaoDistanceScaling() {
-    return this.ssaoEffect.ssaoDistanceScaling;
-  }
+  // get enableSsaoDistanceScaling() {
+  //   return this.ssaoEffect.ssaoDistanceScaling;
+  // }
 
   set enableBlur(enable) {
     this._enableBlur = enable;
