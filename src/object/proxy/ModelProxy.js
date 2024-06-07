@@ -287,7 +287,7 @@ export default class ModelProxy extends EffectProxy {
       list.forEach(i => {
         fun(i, state);
       });
-    else fun(index ? list[index] : list.find(i => i._clip.name === name), state);
+    else fun(index !== undefined ? list[index] : list.find(i => i._clip.name === name), state);
   }
 
   /**
