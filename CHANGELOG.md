@@ -1,4 +1,4 @@
-## 0.1.1 (2024-06-06)
+## 1.0.1 (2024-06-07)
 
 
 ### ✨ Features | 新功能
@@ -114,6 +114,7 @@
 * **components:** 兼容bi加载模型需求 ([84b62de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/84b62de))
 * **components:** 兼容tranformcontrol的逻辑，调整后处理扫光 ([e843d5c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e843d5c))
 * **components:** 将后处理抗锯齿效果暂时效果为fxaa ([a04b823](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a04b823))
+* **components:** 将空间特效包含到初始化场景 ([3770dc6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3770dc6))
 * **components:** 将outputencoding修改为outputspace.并新增对应方法 ([4bde730](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bde730))
 * **components:** 接入rayhandle ([6e14e68](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e14e68))
 * **components:** 扩散地面新增蜂窝特效 ([bd6977e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd6977e))
@@ -330,6 +331,7 @@
 ### 🐛 Bug Fixes | Bug 修复
 
 * 完善墙体效果，以及新增示例 ([ea063b8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ea063b8))
+* 修复上升粒子由于渲染顺序不正确导致的效果问题 ([d71e0b5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d71e0b5))
 * **components:**  调整上升粒子 ([40a719d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/40a719d))
 * **components:**  完善图标，修复update可能出现的显示/隐藏错误问题 ([53b4f58](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/53b4f58))
 * **components:**  新增图标 ([d85f477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d85f477))
@@ -413,6 +415,7 @@
 * **components:** 兼容BI 阴影mapsize数据 ([285e693](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/285e693))
 * **components:** 将案例模型放到模型 ([7ee0010](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ee0010))
 * **components:** 将环境贴图修改为在模型加载前加载完毕 ([d0c4c34](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c4c34))
+* **components:** 解决带透明贴图模型深度与体积云深度计算问题 ([f8f71c0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f8f71c0))
 * **components:** 解决灯光配置报错问题 ([f6edb89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6edb89))
 * **components:** 解决佛山西0度线问题 ([603e23e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/603e23e))
 * **components:** 解决体积云在四k屏大小有问题的情况 ([be2dd77](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/be2dd77))
@@ -428,6 +431,7 @@
 * **components:** 全局点击事件优化 ([8c695c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c695c7))
 * **components:** 删除132的patcj ([f6238b6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6238b6))
 * **components:** 删除相机控制器小写 ([ed92265](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed92265))
+* **components:** 删除ssao ([561cbed](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/561cbed))
 * **components:** 上升飞线update漏处理center入参 ([f94b109](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f94b109))
 * **components:** 上升粒子对color进行处理 ([6047f9f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6047f9f))
 * **components:** 设置背景后开启辉光后整体发亮问题 ([322edd5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/322edd5))

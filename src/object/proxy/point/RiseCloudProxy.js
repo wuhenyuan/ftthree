@@ -114,6 +114,7 @@ export default class RiseCloudProxy extends BaseProxy {
           super.deserialize(data);
           this.data = data;
           this.node.app = this._app;
+          if (data.complete) data.complete(this);
           this.addRiseCloud();
         }
       }
@@ -148,7 +149,31 @@ export default class RiseCloudProxy extends BaseProxy {
     });      
   }
 
-  update(data) {
-    this.node.update(data);
+  update() {
+    this.geometrys.forEach(points => {
+      const postBufferAttr = points.getAttribute('position');
+      const velBufferAttr = points.getAttribute('velocity');
+      for (let i = 0; i < postBufferAttr.count; i++) {
+        let posX = postBufferAttr.getX(i);
+        let posY = postBufferAttr.getY(i);
+
+        let velX = velBufferAttr.getX(i);
+        const velY = velBufferAttr.getY(i);
+
+        posX -= velX;
+        posY -= velY;
+
+        if (posX <= -20 || posX >= 20) velX *= -1;
+        if (posY <= 0) posY = this.area;
+
+        postBufferAttr.setX(i, posX);
+        postBufferAttr.setY(i, posY);
+        velBufferAttr.setX(i, velX);
+      }
+      postBufferAttr.needsUpdate = true;
+      velBufferAttr.needsUpdate = true;
+    });
   }
+
+
 }

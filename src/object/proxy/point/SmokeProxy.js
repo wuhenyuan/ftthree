@@ -244,6 +244,7 @@ export default class SmokeProxy extends BaseProxy {
         if (node.isReady()) {
           super.deserialize(data);
           this.data = data;
+          if (data.complete) data.complete(this);
           this.addSmoke();
         }
       }
