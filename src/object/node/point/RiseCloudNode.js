@@ -1,12 +1,6 @@
-import {
-  Group,
-  SpriteMaterial,
-  Sprite,
-  Color,
-  TextureLoader,
-} from 'three';
+import { Group, SpriteMaterial, Sprite, Color, TextureLoader } from 'three';
 import BaseNode from '../BaseNode';
-import lightSpot from '../../../assets/texture/lightSpot.png'
+import lightSpot from '../../../assets/texture/lightSpot1.png';
 
 export default class RiseCloudNode extends BaseNode {
   static type = 'RiseCloud';
@@ -25,7 +19,7 @@ export default class RiseCloudNode extends BaseNode {
    * @param {string} options.url - 粒子图片路径
    * @param {string} options.color - 粒子颜色
    */
-  
+
   constructor(options) {
     const baseOpt = {
       name: 'riseCloud',
@@ -41,7 +35,7 @@ export default class RiseCloudNode extends BaseNode {
       renderOrder: 1,
       color: 'rgba(43, 76, 145, 1)'
     };
-    const curOpt = {...baseOpt, ...options};
+    const curOpt = { ...baseOpt, ...options };
     super(curOpt);
     this.isEntityNode = true; // 标识
     this.url = curOpt.url;
@@ -56,14 +50,14 @@ export default class RiseCloudNode extends BaseNode {
   set entities(value) {
     this._entities = value;
   }
-  
+
   get lineGroup() {
     return this._lineGroup;
   }
 
   set lineGroup(value) {
     this._lineGroup = value;
-    if(value) {
+    if (value) {
       this.add(value);
       this._isReady = true;
     }
@@ -76,34 +70,31 @@ export default class RiseCloudNode extends BaseNode {
   set color(value) {
     if (value && Array.isArray(value?.colors)) {
       const colorNode = {};
-      value.colors.forEach((item) => {
+      value.colors.forEach(item => {
         colorNode[item.per / 100] = item.color;
       });
       this._color = colorNode;
     } else {
       this._color = value;
     }
-    if(value &&
-      typeof this._color !== 'string' &&
-      JSON.stringify(this._color).includes('{')
-    ) {
-        const keys = Object.keys(this._color).map(Number);
-        keys.sort((a, b) => a - b); // 升序
-        this.colorobjs = {};
-        keys.forEach(key => {
-          this.colorobjs[`${key}`] = new Color(this._color[key]);
-        });
-        // 补齐首尾节点
-        if (!this.colorobjs['0']) {
-          const head = keys[0];
-          this.colorobjs['0'] = new Color(this._color[head]);
-          this._color['0'] = this._color[head];
-        }
-        if (!this.colorobjs['1']) {
-          const end = keys[keys.length - 1];
-          this.colorobjs['1'] = new Color(this._color[end]);
-          this._color['1'] = this._color[end];
-        }
+    if (value && typeof this._color !== 'string' && JSON.stringify(this._color).includes('{')) {
+      const keys = Object.keys(this._color).map(Number);
+      keys.sort((a, b) => a - b); // 升序
+      this.colorobjs = {};
+      keys.forEach(key => {
+        this.colorobjs[`${key}`] = new Color(this._color[key]);
+      });
+      // 补齐首尾节点
+      if (!this.colorobjs['0']) {
+        const head = keys[0];
+        this.colorobjs['0'] = new Color(this._color[head]);
+        this._color['0'] = this._color[head];
+      }
+      if (!this.colorobjs['1']) {
+        const end = keys[keys.length - 1];
+        this.colorobjs['1'] = new Color(this._color[end]);
+        this._color['1'] = this._color[end];
+      }
     }
   }
 
@@ -177,17 +168,16 @@ export default class RiseCloudNode extends BaseNode {
     super.deserialize(data);
   }
 
+  handleColor() {}
 
-  handleColor(){
-
-  }
-  
   getSpriteMaterial() {
     const texture = new TextureLoader().load(this.url);
     return new SpriteMaterial({
       map: texture,
       color: this.setColorByTime(0),
-      fog: false
+      fog: false,
+      transparent:true,
+      depthTest: false,
     });
   }
 
@@ -289,10 +279,10 @@ export default class RiseCloudNode extends BaseNode {
     this.remove(this.lineGroup);
     this.lineGroup = null;
     // create
-    if(data) {
+    if (data) {
       const lineGroup = this.creatSpriteGroup(data);
       this.entities.push(lineGroup);
-      this.lineGroup = lineGroup;      
+      this.lineGroup = lineGroup;
     }
   }
 }

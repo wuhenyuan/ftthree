@@ -424,7 +424,7 @@ class App {
       layers = [],
       effects = [],
       group = [],
-      tileSets = []
+      tileSets = [],
     } = params;
     const loading = res => {
       if (params.loading) params.loading(res);
@@ -436,12 +436,15 @@ class App {
       // return;
     }
 
+    const {spaceEffect} = params.environment;
+    
     const objects = models
       .concat(tileSets)
       .concat(group)
       .concat(icons)
       .concat(layers)
-      .concat(effects);
+      .concat(effects)
+      .concat(spaceEffect);
 
     this.count = objects.length;
     this.currentCount = 0;

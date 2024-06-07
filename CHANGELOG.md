@@ -1,4 +1,4 @@
-## 0.1.1 (2024-06-05)
+## 0.1.1 (2024-06-06)
 
 
 ### ✨ Features | 新功能
@@ -576,10 +576,12 @@
 * **components:** 优化描边锯齿 ([514ea5c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/514ea5c))
 * **components:** 优化模型代理类型判断 ([1ef39f7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1ef39f7))
 * **components:** 优化默认雾兼容色调映射修改 ([b4bffbc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4bffbc))
+* **components:** 优化扫光 ([7abc02b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7abc02b))
 * **components:** 优化射线检测 ([f62ae09](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f62ae09))
 * **components:** 优化实例化默认射线无法被选中问题 ([7ed8c92](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ed8c92))
 * **components:** 优化事件管理 ([5d75d55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d75d55))
 * **components:** 优化体积云与粒子的深度问题 ([4577329](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4577329))
+* **components:** 优化线框透明度设置无效问题 ([3935068](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3935068))
 * **components:** 优化线框问题 ([bba3b87](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bba3b87))
 * **components:** 优化相机初始化与fte初始化的冲突问题 ([f5a660f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5a660f))
 * **components:** 优化相机初始化bug ([41c3765](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/41c3765))
@@ -595,6 +597,7 @@
 * **components:** 增加雨滴更新方法 ([3e1e0f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3e1e0f5))
 * **components:** 增加重采样以及修复loadconfig部分不显示问题 ([9f5f3b1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9f5f3b1))
 * **components:** 增加gltfloader扩展以及hdr的室内扩展 ([125a697](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/125a697))
+* **components:** 支持base64贴图加载 ([012aded](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/012aded))
 * **components:** 重刷group的userdata ([c939396](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c939396))
 * **components:** 昼夜切换新增子节点替换 ([15772d4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/15772d4))
 * **components:** app抛出创建补间方法 ([62baf44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/62baf44))
