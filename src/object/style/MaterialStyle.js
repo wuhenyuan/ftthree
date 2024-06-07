@@ -150,7 +150,7 @@ export default class MaterialStyle extends BaseStyle {
     }
 
     let materialProperty; // 避免修改材质目标错误
-    if (this.isStandard) {
+    if (this.isStandard && !this.isGloss) {
       materialProperty = '_default';
     }
 
@@ -200,7 +200,7 @@ export default class MaterialStyle extends BaseStyle {
 
       material[property] = _texture;
       // eslint-disable-next-line no-param-reassign
-      if (target && target._reflector && target._reflector.material !== material)
+      if (target && target._reflector && target._reflector.material !== material && !material.isMeshGlossMaterial)
         target._reflector.material[property] = _texture; // 同步镜面材质
 
       if (_texture) {

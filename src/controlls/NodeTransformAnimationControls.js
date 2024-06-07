@@ -164,8 +164,9 @@ export default class NodeTransformAnimationControls extends BaseController {
       const t = this.getT(node, animationType);
       if (t > 1.0) return;
 
-      node.position.copy(_position);
+      
       curve.getPoint(t, _position);
+      node.position.copy(_position);
       node.updateMatrixWorld(true);
       if (!props.rotate || !props.rotate.enabled) {  // 同时配置了旋转通话，移动动画就不再设置旋转
         if (isRotate) {
