@@ -81,6 +81,7 @@ class LoaderManager {
         result = this.tilesetLayer.addTileset(_url);
         break;
       case 'mp4':
+      case 'webm':
         video = document.createElement('video');
         video.setAttribute('src', _url);
         video.loop = true;
