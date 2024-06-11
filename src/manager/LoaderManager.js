@@ -18,10 +18,6 @@ class LoaderManager {
     this.fileLoader = new FileLoader();
     this.textureLoader = new TextureLoader();
     this._cache = new Map();
-    this._video = document.createElement('video');
-    this._video.loop = true;
-    this._video.muted = true;
-    this._video.play();
     // this.rgbeLoader = new RGBELoader();
     // this.rgbeLoader.setDataType(HalfFloatType)
   }
@@ -52,6 +48,7 @@ class LoaderManager {
     }
 
     let result;
+    let video;
     switch (extension) {
       case 'glb':
         result = this.glbLoader.addGltfModelAsync(_url);
@@ -84,8 +81,12 @@ class LoaderManager {
         result = this.tilesetLayer.addTileset(_url);
         break;
       case 'mp4':
-        this._video.setAttribute('src', _url);
-        result = Promise.resolve(new VideoTexture(this._video));
+        video = document.createElement('video');
+        video.setAttribute('src', _url);
+        video.loop = true;
+        video.muted = true;
+        video.play();
+        result = Promise.resolve(new VideoTexture(video));
         break;
       default:
         // eslint-disable-next-line prefer-promise-reject-errors
