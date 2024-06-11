@@ -12,6 +12,7 @@ export default class BoxHelper extends BaseHelper {
     this.ignoreRaycast = true;
     this.node.ignoreOBB = true;
     this.enableSSR = false;
+    this.node.ignoreTraverse = true;
   }
 
   /**
