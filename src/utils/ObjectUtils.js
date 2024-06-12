@@ -919,9 +919,10 @@ class ObjectUtils {
    * @param {Texture} texture - 贴图对象
    * @returns {string}
    */
+  // eslint-disable-next-line consistent-return
   static utilsTexture2DataURL(texture) {
     // return ImageUtils.getDataURL(texture.source.data);
-    return this.getDataURL(texture.source.data);
+   if(texture)return this.getDataURL(texture.source.data);
   }
 
   static createElementNS(name) {

@@ -22,6 +22,7 @@ export default class ObjectManager {
     this.styleTypes = new Map(); // 样式映射
     // this.styleCache = new WeakMap(); // 样式缓存，兼容相同材质使用同一份style
     this.styleCache = {};
+    this.materialCache = {}; //  材质球缓存
     this.styleCount = 0;
     registerProxy(this); // 代理注册
     registerNode(this); // 节点注册
@@ -315,10 +316,11 @@ export default class ObjectManager {
     } else if (object.is3dTiles) {
       this.tileSetLayer.add(object.node);
     } else if (object.isMaterial) {
-      this.styleCache[`material_${object._styleType}${object.uuid}`] = object.style;
-      console.log('样式缓存', this.styleCache);
+      this.materialCache[`${object.id}`] = object.style;
     }
   }
+
+  
 
   /**
    * @description 移除对象
@@ -353,6 +355,7 @@ export default class ObjectManager {
     this.nodeTypes.clear();
     this.styleTypes.clear();
     delete this.styleCache;
+    delete this.materialCache;
     // this.styleCache = new WeakMap();
   }
 }

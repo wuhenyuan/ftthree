@@ -168,6 +168,7 @@ export default class WeatherProxy extends BaseProxy {
         if (node.isReady()) {
           super.deserialize(data);
           this.addWeather(data);
+          if (data.complete) data.complete(this);
         }
       }
     }

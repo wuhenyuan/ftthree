@@ -1,6 +1,7 @@
 import EffectProxy from './EffectProxy';
 import { StyleMappingType } from '../../enum';
-import StandardStyle from '../style/StandardStyle';
+// import StandardStyle from '../style/StandardStyle';
+import { ObjectUtils } from '../../utils';
 
 /**
  * @description 材质代理
@@ -45,50 +46,54 @@ export default class MaterialProxy extends EffectProxy {
 
     const { scene } = await this.app.loader.load(url);
     console.log(scene);
-
-    const {material} = scene.children[3];
-    const data = {
-        'color':material.color,
-        'map':material.map,
-        'roughness':material.roughness,
-        'metalness':material.metalness,
-        'metalnessMap':material.metalnessMap,
-        'roughnessMap':material.roughnessMap,
-        'envMap':material.envMap,
-        'bumpMap':material.bumpMap,
-        'bumpScale':material.bumpScale,
-        'normalMap':material.normalMap,
-        'emissiveMap':material.emissiveMap,
-        'aoMap':material.aoMap,
-        'aoMapIntensity':material.aoMapIntensity,
-        'alphaMap':material.alphaMap,
-        'envMapIntensity':material.envMapIntensity,
-        'normalXScale':material.normalXScale,
-        'normalYScale':material.normalYScale,
-        'emissive':material.emissive,
-        'emissiveIntensity':material.emissiveIntensity,
-        'side':material.side,
-        'fog':material.fog,
-        'polygonOffsetUnits':material.polygonOffsetUnits,
-        'polygonOffsetFactor':material.polygonOffsetFactor,
-        'depthTest':material.depthTest,
-        'depthWrite':material.depthWrite,
-        'mapWrapX':material.mapWrapX,
-        'mapWrapY':material.mapWrapY,
-        'mapRepeatX':material.mapRepeatX,
-        'mapRepeatY':material.mapRepeatY,
-        'mapOffsetX':material.mapOffsetX,
-        'mapOffsetY':material.mapOffsetY,
-        'mapRotation':material.mapRotation,
-        'mapFlipY':material.mapFlipY,
-        'xMapAnimationFactor':null,
-        'yMapAnimationFactor':null,
-        'alphaTest':material.alphaTest,
-        'wireframe':material.wireframe,
-        'wireframeColor':material.wireframeColor,
-        'wireframeOpacity':1,
-    };
-    this.style.reset(data);
+    scene.traverse(children => {
+      if (children.isMesh) {
+        const { material } = children;
+        console.log(material);
+        const data = {
+          color: material.color,
+          map: ObjectUtils.utilsTexture2DataURL(material.map),
+          roughness: material.roughness,
+          metalness: material.metalness,
+          metalnessMap: ObjectUtils.utilsTexture2DataURL(material.metalnessMap),
+          roughnessMap: ObjectUtils.utilsTexture2DataURL(material.roughnessMap),
+          envMap: ObjectUtils.utilsTexture2DataURL(material.envMap),
+          bumpMap: ObjectUtils.utilsTexture2DataURL(material.bumpMap),
+          bumpScale: material.bumpScale,
+          normalMap: ObjectUtils.utilsTexture2DataURL(material.normalMap),
+          emissiveMap:ObjectUtils.utilsTexture2DataURL(material.emissiveMap),
+          aoMap: ObjectUtils.utilsTexture2DataURL(material.aoMap),
+          aoMapIntensity: material.aoMapIntensity,
+          alphaMap:ObjectUtils.utilsTexture2DataURL(material.alphaMap),
+          envMapIntensity: material.envMapIntensity,
+          normalXScale: material.normalXScale,
+          normalYScale: material.normalYScale,
+          emissive: material.emissive,
+          emissiveIntensity: material.emissiveIntensity,
+          side: material.side,
+          fog: material.fog,
+          polygonOffsetUnits: material.polygonOffsetUnits,
+          polygonOffsetFactor: material.polygonOffsetFactor,
+          depthTest: material.depthTest,
+          depthWrite: material.depthWrite,
+          mapWrapX: material.mapWrapX,
+          mapWrapY: material.mapWrapY,
+          mapRepeatX: material.mapRepeatX,
+          mapRepeatY: material.mapRepeatY,
+          mapOffsetX: material.mapOffsetX,
+          mapOffsetY: material.mapOffsetY,
+          mapRotation: material.mapRotation,
+          mapFlipY: material.mapFlipY,
+          xMapAnimationFactor: null,
+          yMapAnimationFactor: null,
+          alphaTest: material.alphaTest,
+          wireframe: material.wireframe,
+          wireframeColor: material.wireframeColor,
+          wireframeOpacity: 1
+        };
+        this.style.reset(data);
+      }
+    });
   }
 
   shouldDeserialize() {
@@ -112,7 +117,6 @@ export default class MaterialProxy extends EffectProxy {
       this.createNode(data);
 
       if (data.useStyle !== undefined) this.useStyle = data.useStyle; // 对象是否允许修改材质样式
-      if (data.parent) this.parent = data.parent;
       if (this.node) {
         await this.load(data.url);
 
@@ -132,7 +136,6 @@ export default class MaterialProxy extends EffectProxy {
   deserializeAfterReady(data) {
     this.superDeserialize(data);
     if (data.complete) data.complete(this);
-
   }
 
   superDeserialize(data) {

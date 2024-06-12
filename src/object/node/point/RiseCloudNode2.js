@@ -45,8 +45,16 @@ export default class RiseCloudNode extends BaseNode {
     this._entities = [];
   }
 
-  createPoint() {
-    
+  createPoint(typeNum) {
+    this.geometrys = this.createGeometry(0xcccccc, typeNum);
+    const materials = this.createMaterial(lightSpot, typeNum);
+    // 点云
+    const clouds = [];
+    for (let i = 0; i < typeNum; i++) {
+      const points = new Points(this.geometrys[i], materials[i]);
+      clouds.push(points);
+      this.add(points);
+    }
   }
 
   createGeometry(colorAttr, typeNum) {
