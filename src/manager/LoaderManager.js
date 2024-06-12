@@ -83,6 +83,7 @@ class LoaderManager {
       case 'mp4':
       case 'webm':
         video = document.createElement('video');
+        video.crossOrigin = "anonymous";
         video.setAttribute('src', _url);
         video.loop = true;
         video.muted = true;
