@@ -8,6 +8,7 @@
  */
 
 import {
+  VideoTexture,
   Vector2,
   Scene,
   WebGLRenderer,
@@ -711,7 +712,16 @@ class App {
   }
 
   set background(opts) {
+    let videoDom;
     switch (opts.type) {
+      case 'video':
+        videoDom = document.createElement('video');
+        videoDom.setAttribute('src', opts.value);
+        videoDom.loop = true;
+        videoDom.muted = true;
+        videoDom.play();
+        this.scene.background = new VideoTexture(videoDom);
+        break;
       case 'skyBox':
       case 'skybox':
         this._setBackground(opts.value);
