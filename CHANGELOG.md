@@ -1,4 +1,4 @@
-## 1.0.1 (2024-06-12)
+## 1.0.1 (2024-06-13)
 
 
 ### ✨ Features | 新功能
@@ -34,6 +34,7 @@
 * **components): feat(components:** 修复helper位置变更问题 ([9b94c6a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9b94c6a))
 * **components): feat(components:** 修复resize的问题 ([321d919](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/321d919))
 * **components): feat(components:** hdr类以及背景类调整 ([4fd4e73](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4fd4e73))
+* **components): fix(components:** 修复材质库texture转base63 ([b068c46](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b068c46))
 * **components): fix(components:** 修复相机旋转不正常 ([fe016a7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fe016a7))
 * **components:** 1、抽出resize方法供外部调用 ([8c18abc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c18abc))
 * **components:** 1、禁止场景弹出右键菜单 ([f51dfe8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f51dfe8))
@@ -521,6 +522,7 @@
 * **components:** 修复色调映射的问题 ([1410c9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1410c9e))
 * **components:** 修复上升粒子渐变色缺少首尾节点时效果不正确问题 ([69012a0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/69012a0))
 * **components:** 修复示例不出现问题 ([6aa40de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6aa40de))
+* **components:** 修复视频背景跨域问题 ([418def3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/418def3))
 * **components:** 修复视频材质跨域问题 ([5665e40](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5665e40))
 * **components:** 修复水面问题 ([6d681c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6d681c7))
 * **components:** 修复特效地面的repeat参数不起效bug ([8af965e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8af965e))

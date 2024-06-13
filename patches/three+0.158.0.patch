@@ -276,6 +276,27 @@ index 6a6e12a..de9e667 100644
  	}
  
  }
+diff --git a/node_modules/three/examples/jsm/objects/Water.js b/node_modules/three/examples/jsm/objects/Water.js
+index f59cccb..68aa79d 100644
+--- a/node_modules/three/examples/jsm/objects/Water.js
++++ b/node_modules/three/examples/jsm/objects/Water.js
+@@ -214,6 +214,7 @@ class Water extends Mesh {
+ 		scope.material = material;
+ 
+ 		scope.onBeforeRender = function ( renderer, scene, camera ) {
++			if(!scope.shouldRender()) return; 
+ 
+ 			mirrorWorldPosition.setFromMatrixPosition( scope.matrixWorld );
+ 			cameraWorldPosition.setFromMatrixPosition( camera.matrixWorld );
+@@ -326,6 +327,8 @@ class Water extends Mesh {
+ 
+ 		};
+ 
++		scope.shouldRender = function() { return true; };
++
+ 	}
+ 
+ }
 diff --git a/node_modules/three/src/materials/MeshStandardMaterial.js b/node_modules/three/src/materials/MeshStandardMaterial.js
 index 1821cf2..3175aaf 100644
 --- a/node_modules/three/src/materials/MeshStandardMaterial.js
