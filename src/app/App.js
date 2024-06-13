@@ -716,6 +716,7 @@ class App {
     switch (opts.type) {
       case 'video':
         videoDom = document.createElement('video');
+        videoDom.crossOrigin = "anonymous";
         videoDom.setAttribute('src', opts.value);
         videoDom.loop = true;
         videoDom.muted = true;
