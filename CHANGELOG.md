@@ -1,4 +1,4 @@
-## 1.0.1 (2024-06-07)
+## 1.0.1 (2024-06-12)
 
 
 ### ✨ Features | 新功能
@@ -420,6 +420,7 @@
 * **components:** 解决灯光配置报错问题 ([f6edb89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6edb89))
 * **components:** 解决佛山西0度线问题 ([603e23e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/603e23e))
 * **components:** 解决光泽材质无法更改透明贴图问题 ([bbd216b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bbd216b))
+* **components:** 解决模型节点设置辉光后，节点包围盒同时开启泛光问题 ([e0cce8e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e0cce8e))
 * **components:** 解决体积云在四k屏大小有问题的情况 ([be2dd77](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/be2dd77))
 * **components:** 解决图标无法隐藏问题 ([f022a90](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f022a90))
 * **components:** 解决图标由于zindex影响无法正常显示问题 ([6990713](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6990713))
@@ -503,6 +504,7 @@
 * **components:** 修复3dtiles的问题 ([308f1fa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/308f1fa))
 * **components:** 修复案例碰撞问题 ([59b632f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/59b632f))
 * **components:** 修复背景类的bug ([80a2609](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80a2609))
+* **components:** 修复材质库texture转base63 ([ba09e96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba09e96))
 * **components:** 修复场景配置每次遍历材质修改d的Bug，修复实例化树加载的性能问题 ([53f7e4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/53f7e4e))
 * **components:** 修复场景切换天空盒纹理的bug ([891dca5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/891dca5))
 * **components:** 修复打组的移除问题 ([f3f8c6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f3f8c6e))
@@ -519,6 +521,7 @@
 * **components:** 修复色调映射的问题 ([1410c9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1410c9e))
 * **components:** 修复上升粒子渐变色缺少首尾节点时效果不正确问题 ([69012a0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/69012a0))
 * **components:** 修复示例不出现问题 ([6aa40de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6aa40de))
+* **components:** 修复视频材质跨域问题 ([5665e40](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5665e40))
 * **components:** 修复水面问题 ([6d681c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6d681c7))
 * **components:** 修复特效地面的repeat参数不起效bug ([8af965e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8af965e))
 * **components:** 修复提交忽略vuepress的本地文件 ([6b828c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6b828c2))
@@ -532,6 +535,7 @@
 * **components:** 修复相机旋转不正常 ([28c7c19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/28c7c19))
 * **components:** 修复颜色传入转换问题（扫光pass） ([5f0cc96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f0cc96))
 * **components:** 修复移除对象数组内存泄露bug ([a0e0f4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a0e0f4e))
+* **components:** 修复由于videoTexture引用同一个dom导致的场景中所有的videoTexture被同步更新的问题 ([2f8b94f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2f8b94f))
 * **components:** 修复整数速度光墙停止问题 ([20ae111](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/20ae111))
 * **components:** 修复globalbloom的bug ([264eeba](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/264eeba))
 * **components:** 修复groupproxy的代理无法挂载位置信息 ([56df48a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/56df48a))

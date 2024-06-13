@@ -221,8 +221,14 @@ export default class StandardStyle extends MaterialStyle {
    */
   set roughnessMap(value) {
     if (value === this._roughnessMap && value !== null) return;
-    this._roughnessMap = value;
-    super.handleMapProperty('roughnessMap', value);
+    let _value = null;
+    if(value.isTexture) {
+      _value = ObjectUtils.utilsTexture2DataURL(value);
+    } else {
+      _value = value;
+    }
+    this._roughnessMap = _value;
+    super.handleMapProperty('roughnessMap', _value);
   }
 
   get roughnessMap() {
@@ -273,8 +279,14 @@ export default class StandardStyle extends MaterialStyle {
    */
   set bumpMap(value) {
     if (value === this._bumpMap && value !== null) return;
-    this._bumpMap = value;
-    super.handleMapProperty('bumpMap', value);
+    let _value = null;
+    if(value.isTexture) {
+      _value = ObjectUtils.utilsTexture2DataURL(value);
+    } else {
+      _value = value;
+    }
+    this._bumpMap = _value;
+    super.handleMapProperty('bumpMap', _value);
   }
 
   get bumpMap() {
@@ -303,8 +315,14 @@ export default class StandardStyle extends MaterialStyle {
    */
   set normalMap(value) {
     if (value === this._normalMap && value !== null) return;
-    this._normalMap = value;
-    super.handleMapProperty('normalMap', value);
+    let _value = null;
+    if(value.isTexture) {
+      _value = ObjectUtils.utilsTexture2DataURL(value);
+    } else {
+      _value = value;
+    }
+    this._normalMap = _value;
+    super.handleMapProperty('normalMap', _value);
   }
 
   get normalMap() {
@@ -387,8 +405,14 @@ export default class StandardStyle extends MaterialStyle {
    */
   set emissiveMap(value) {
     if (value === this._emissiveMap && value !== null) return;
-    this._emissiveMap = value;
-    super.handleMapProperty('emissiveMap', value);
+    let _value = null;
+    if(value.isTexture) {
+      _value = ObjectUtils.utilsTexture2DataURL(value);
+    } else {
+      _value = value;
+    }
+    this._emissiveMap = _value;
+    super.handleMapProperty('emissiveMap', _value);
   }
 
   get emissiveMap() {
@@ -417,8 +441,14 @@ export default class StandardStyle extends MaterialStyle {
    */
   set aoMap(value) {
     if (value === this._aoMap && value !== null) return;
-    this._aoMap = value;
-    super.handleMapProperty('aoMap', value);
+    let _value = null;
+    if(value.isTexture) {
+      _value = ObjectUtils.utilsTexture2DataURL(value);
+    } else {
+      _value = value;
+    }
+    this._aoMap = _value;
+    super.handleMapProperty('aoMap', _value);
   }
 
   get aoMap() {
@@ -447,8 +477,14 @@ export default class StandardStyle extends MaterialStyle {
    */
   set alphaMap(value) {
     if (value === this._alphaMap && value !== null) return;
-    this._alphaMap = value;
-    super.handleMapProperty('alphaMap', value);
+    let _value = null;
+    if(value.isTexture) {
+      _value = ObjectUtils.utilsTexture2DataURL(value);
+    } else {
+      _value = value;
+    }
+    this._alphaMap = _value;
+    super.handleMapProperty('alphaMap', _value);
   }
 
   get alphaMap() {

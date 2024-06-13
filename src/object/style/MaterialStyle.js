@@ -132,8 +132,14 @@ export default class MaterialStyle extends BaseStyle {
    */
   set map(value) {
     if (value === this._map && value !== null) return;
-    this._map = value;
-    this.handleMapProperty('map', value);
+    let _value = null;
+    if(value.isTexture) {
+      _value = ObjectUtils.utilsTexture2DataURL(value);
+    } else {
+      _value = value;
+    }
+    this._map =_value;
+    this.handleMapProperty('map', _value);
   }
 
   handleMapProperty(property, value) {
@@ -148,6 +154,8 @@ export default class MaterialStyle extends BaseStyle {
     if (!BaseUtils.isValid(_value)) {
       _value = '';
     }
+
+  
 
     let materialProperty; // 避免修改材质目标错误
     if (this.isStandard && !this.isGloss) {

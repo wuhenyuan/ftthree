@@ -13,7 +13,7 @@ export default class MaterialProxy extends EffectProxy {
     super(app, params);
     this.isMaterial = true;
     this._url = null; // 资源路径
-
+    this._miniData = {}; // 材质库小场景
     this._removed = false;
     this._useStyle = true; // 使用样式标识, 只有设置true, getStyle才有效
     this._styleType = StyleMappingType[this.constructor.type]; // 当前样式类型， 需设置useStyle为true
@@ -45,29 +45,27 @@ export default class MaterialProxy extends EffectProxy {
     this._url = url;
 
     const { scene } = await this.app.loader.load(url);
-    console.log(scene);
     scene.traverse(children => {
       if (children.isMesh) {
         const { material } = children;
-        console.log(material);
         const data = {
           color: material.color,
-          map: ObjectUtils.utilsTexture2DataURL(material.map),
+          map: material.map,
           roughness: material.roughness,
           metalness: material.metalness,
-          metalnessMap: ObjectUtils.utilsTexture2DataURL(material.metalnessMap),
-          roughnessMap: ObjectUtils.utilsTexture2DataURL(material.roughnessMap),
-          envMap: ObjectUtils.utilsTexture2DataURL(material.envMap),
-          bumpMap: ObjectUtils.utilsTexture2DataURL(material.bumpMap),
+          metalnessMap: material.metalnessMap,
+          roughnessMap: material.roughnessMap,
+          envMap: material.envMap,
+          bumpMap: material.bumpMap,
           bumpScale: material.bumpScale,
-          normalMap: ObjectUtils.utilsTexture2DataURL(material.normalMap),
-          emissiveMap:ObjectUtils.utilsTexture2DataURL(material.emissiveMap),
-          aoMap: ObjectUtils.utilsTexture2DataURL(material.aoMap),
+          normalMap: material.normalMap,
+          emissiveMap: material.emissiveMap,
+          aoMap: material.aoMap,
           aoMapIntensity: material.aoMapIntensity,
-          alphaMap:ObjectUtils.utilsTexture2DataURL(material.alphaMap),
+          alphaMap: material.alphaMap,
           envMapIntensity: material.envMapIntensity,
-          normalXScale: material.normalXScale,
-          normalYScale: material.normalYScale,
+          normalXScale: material.normalScale.x,
+          normalYScale: material.normalScale.y,
           emissive: material.emissive,
           emissiveIntensity: material.emissiveIntensity,
           side: material.side,
@@ -76,22 +74,26 @@ export default class MaterialProxy extends EffectProxy {
           polygonOffsetFactor: material.polygonOffsetFactor,
           depthTest: material.depthTest,
           depthWrite: material.depthWrite,
-          mapWrapX: material.mapWrapX,
-          mapWrapY: material.mapWrapY,
-          mapRepeatX: material.mapRepeatX,
-          mapRepeatY: material.mapRepeatY,
-          mapOffsetX: material.mapOffsetX,
-          mapOffsetY: material.mapOffsetY,
+          mapWrapX: material.map.WrapS,
+          mapWrapY: material.map.wrapT,
+          mapRepeatX: material.map.repeat.x,
+          mapRepeatY: material.map.repeat.y,
+          mapOffsetX: material.map.offset.x,
+          mapOffsetY: material.map.offset.y,
           mapRotation: material.mapRotation,
-          mapFlipY: material.mapFlipY,
+          mapFlipY: material.map.FlipY,
           xMapAnimationFactor: null,
           yMapAnimationFactor: null,
           alphaTest: material.alphaTest,
           wireframe: material.wireframe,
           wireframeColor: material.wireframeColor,
-          wireframeOpacity: 1
+          wireframeOpacity: 1,
+          opacity:material.opacity,
+          transparent:material.transparent
         };
+        this._miniData = data;
         this.style.reset(data);
+        console.log(this._miniData);
       }
     });
   }
