@@ -133,12 +133,12 @@ export default class MaterialStyle extends BaseStyle {
   set map(value) {
     if (value === this._map && value !== null) return;
     let _value = null;
-    if(value.isTexture) {
+    if (value?.isTexture) {
       _value = ObjectUtils.utilsTexture2DataURL(value);
     } else {
       _value = value;
     }
-    this._map =_value;
+    this._map = _value;
     this.handleMapProperty('map', _value);
   }
 
@@ -154,8 +154,6 @@ export default class MaterialStyle extends BaseStyle {
     if (!BaseUtils.isValid(_value)) {
       _value = '';
     }
-
-  
 
     let materialProperty; // 避免修改材质目标错误
     if (this.isStandard && !this.isGloss) {
@@ -208,7 +206,12 @@ export default class MaterialStyle extends BaseStyle {
 
       material[property] = _texture;
       // eslint-disable-next-line no-param-reassign
-      if (target && target._reflector && target._reflector.material !== material && !material.isMeshGlossMaterial)
+      if (
+        target &&
+        target._reflector &&
+        target._reflector.material !== material &&
+        !material.isMeshGlossMaterial
+      )
         target._reflector.material[property] = _texture; // 同步镜面材质
 
       if (_texture) {

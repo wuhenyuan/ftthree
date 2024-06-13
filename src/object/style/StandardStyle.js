@@ -10,7 +10,7 @@ const Maps = [
   'normalMap',
   'emissiveMap',
   'roughnessMap',
-  'alphaMap',
+  'alphaMap'
   // 'envMap'
 ];
 /**
@@ -222,7 +222,7 @@ export default class StandardStyle extends MaterialStyle {
   set roughnessMap(value) {
     if (value === this._roughnessMap && value !== null) return;
     let _value = null;
-    if(value.isTexture) {
+    if (value?.isTexture) {
       _value = ObjectUtils.utilsTexture2DataURL(value);
     } else {
       _value = value;
@@ -280,7 +280,7 @@ export default class StandardStyle extends MaterialStyle {
   set bumpMap(value) {
     if (value === this._bumpMap && value !== null) return;
     let _value = null;
-    if(value.isTexture) {
+    if (value?.isTexture) {
       _value = ObjectUtils.utilsTexture2DataURL(value);
     } else {
       _value = value;
@@ -316,7 +316,7 @@ export default class StandardStyle extends MaterialStyle {
   set normalMap(value) {
     if (value === this._normalMap && value !== null) return;
     let _value = null;
-    if(value.isTexture) {
+    if (value?.isTexture) {
       _value = ObjectUtils.utilsTexture2DataURL(value);
     } else {
       _value = value;
@@ -406,7 +406,7 @@ export default class StandardStyle extends MaterialStyle {
   set emissiveMap(value) {
     if (value === this._emissiveMap && value !== null) return;
     let _value = null;
-    if(value.isTexture) {
+    if (value?.isTexture) {
       _value = ObjectUtils.utilsTexture2DataURL(value);
     } else {
       _value = value;
@@ -442,7 +442,7 @@ export default class StandardStyle extends MaterialStyle {
   set aoMap(value) {
     if (value === this._aoMap && value !== null) return;
     let _value = null;
-    if(value.isTexture) {
+    if (value?.isTexture) {
       _value = ObjectUtils.utilsTexture2DataURL(value);
     } else {
       _value = value;
@@ -478,7 +478,7 @@ export default class StandardStyle extends MaterialStyle {
   set alphaMap(value) {
     if (value === this._alphaMap && value !== null) return;
     let _value = null;
-    if(value.isTexture) {
+    if (value?.isTexture) {
       _value = ObjectUtils.utilsTexture2DataURL(value);
     } else {
       _value = value;
@@ -956,10 +956,10 @@ export default class StandardStyle extends MaterialStyle {
   set wireframe(value) {
     // if (!BaseUtils.isBoolean(value)) return;
     if (value === this._wireframe) return;
-    
+
     // if (value) {
-      this._wireframe = value;
-      this.createWireframe();
+    this._wireframe = value;
+    this.createWireframe();
     // }
   }
 
