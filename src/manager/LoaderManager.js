@@ -51,6 +51,7 @@ class LoaderManager {
     let video;
     switch (extension) {
       case 'glb':
+      case 'gltf':
         result = this.glbLoader.addGltfModelAsync(_url);
         break;
       case 'fbx':
@@ -83,7 +84,7 @@ class LoaderManager {
       case 'mp4':
       case 'webm':
         video = document.createElement('video');
-        video.crossOrigin = "anonymous";
+        video.crossOrigin = 'anonymous';
         video.setAttribute('src', _url);
         video.loop = true;
         video.muted = true;
@@ -114,4 +115,3 @@ class LoaderManager {
 }
 
 export default LoaderManager;
- 
