@@ -31,19 +31,21 @@ export default class RaycasterManager {
   /**
    * @description 添加射线检测过程中排除的物体
    *
-   * @param {string} ex - 排除的物体类型
+   * @param {string|Arrray<proxyObject|nodeObject>} ex - 排除的物体类型
    */
   addExclude(ex) {
-    ObjectUtils.utilsArrayAddNode(this.excludes, ex);
+    if (ex.isProxy) ObjectUtils.utilsArrayAddNode(this.excludes, ex.node);
+    else ObjectUtils.utilsArrayAddNode(this.excludes, ex);
   }
 
   /**
    * @description 移除射线检测过程中排除的物体
    *
-   * @param {string} ex - 排除的物体类型
+   * @param {string|Arrray<proxyObject|nodeObject>} ex - 排除的物体类型
    */
   removeExclude(ex) {
-    ObjectUtils.utilsArrayRemoveNode(this.excludes, ex);
+    if (ex.isProxy) ObjectUtils.utilsArrayRemoveNode(this.excludes, ex.node);
+    else ObjectUtils.utilsArrayRemoveNode(this.excludes, ex);
   }
 
   /**
@@ -121,7 +123,6 @@ export default class RaycasterManager {
     if (!results?.length) return [];
     let _results = [];
     if (results && results.length) {
-
       results.sort((a, b) => {
         return b.object.rayLevel - a.object.rayLevel;
       });
@@ -129,11 +130,15 @@ export default class RaycasterManager {
       _results = results.filter(el => {
         // instance
         if (el.instanceId !== undefined) {
-          
           const object = el.object.parent.instanceMatrix[el.instanceId].proxyGroup;
-          if (!ObjectUtils.utilsFindParent(object, o =>
-            this.excludes.includes(this.swapNodeMappingType[o.constructor.type])
-          )) {
+          if (
+            !ObjectUtils.utilsFindParent(
+              object,
+              o =>
+                this.excludes.includes(this.swapNodeMappingType[o.constructor.type]) ||
+                this.excludes.includes(o)
+            )
+          ) {
             el.object = object;
             return true;
           }
@@ -156,8 +161,11 @@ export default class RaycasterManager {
         (el.isMesh /**|| el.isLine */ || el.isSprite || el.isPoints) &&
         !ObjectUtils.utilsFindParent(el, o => o.ignoreRaycast) &&
         !ObjectUtils.utilsFindParent(el, o => o.visible === false) &&
-        !ObjectUtils.utilsFindParent(el, o =>
-          this.excludes.includes(this.swapNodeMappingType[o.constructor.type])
+        !ObjectUtils.utilsFindParent(
+          el,
+          o =>
+            this.excludes.includes(this.swapNodeMappingType[o.constructor.type]) ||
+            this.excludes.includes(o)
         ) // 射线检测过程中需剔除掉的物体
       ) {
         objects.push(el);
@@ -184,7 +192,12 @@ export default class RaycasterManager {
       topObject = object ? ObjectUtils.utilsFindParent(object, obj => !obj.parent) : null;
       distance = result.distance;
       if (result?.face?.normal) {
-        normalWorld = result.face.normal.clone().applyMatrix4(result.object.matrixWorld).sub(new Vector3().applyMatrix4(result.object.matrixWorld)).normalize().toArray();
+        normalWorld = result.face.normal
+          .clone()
+          .applyMatrix4(result.object.matrixWorld)
+          .sub(new Vector3().applyMatrix4(result.object.matrixWorld))
+          .normalize()
+          .toArray();
       }
 
       if (object && object.isHelper && result.object) {

@@ -359,7 +359,7 @@ export default class IconNode extends BaseNode {
       cameraDir.normalize();
       const position = scope.getWorldPosition(_v3.clone());
       const delta = position.clone().sub(camera.position).dot(cameraDir);
-      if (!scope.sizeAttenuation && delta > 0.3) {
+      if (!scope.sizeAttenuation && delta > 0.001) {
         scope._lastPosition = scope.position.clone();
         const fov = camera.projectionMatrix.elements[5] * scope.heightHalf + 1.0;
         const dir = position.clone().sub(camera.position).normalize(); //
