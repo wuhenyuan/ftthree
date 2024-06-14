@@ -82,6 +82,17 @@ export default class ModelProxy extends EffectProxy {
   }
 
   /**
+   * 设置扫光
+   */
+  set flow(value) {
+    this._flow = value;
+  }
+
+  get flow() {
+    return this._flow;
+  }
+
+  /**
    * 加载资源
    *
    * @param {string} url - 资源路径
