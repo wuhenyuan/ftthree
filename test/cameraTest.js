@@ -128,7 +128,7 @@ const config = {
         ssao: {
           enable: true,
           radius: 1,
-         intensity:100
+         intensity: 1
         },
         dof: {
           enable: false,
