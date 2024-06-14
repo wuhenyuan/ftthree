@@ -39,6 +39,8 @@ export default class StandardStyle extends MaterialStyle {
     this._emissiveIntensity = null;
     this._aoMap = null;
     this._aoMapIntensity = null;
+    this._lightMap = null;
+    this._lightMapIntensity = null;
     this._alphaMap = null;
     this._side = null;
     this._fog = null;
@@ -107,6 +109,8 @@ export default class StandardStyle extends MaterialStyle {
         'emissiveMap',
         'aoMap',
         'aoMapIntensity',
+        'lightMap',
+        'lightMapIntensity',
         'alphaMap',
         'envMapIntensity',
         'bumpScale',
@@ -469,6 +473,42 @@ export default class StandardStyle extends MaterialStyle {
 
   get aoMapIntensity() {
     return this._aoMapIntensity;
+  }
+
+  /**
+   * @description 设置/获取灯光贴图资源路径, 取消贴图设置null
+   * @param {string|null} value - url
+   */
+  set lightMap(value) {
+    if (value === this._lightMap && value !== null) return;
+    let _value = null;
+    if (value?.isTexture) {
+      _value = ObjectUtils.utilsTexture2DataURL(value);
+    } else {
+      _value = value;
+    }
+    this._lightMap = _value;
+    super.handleMapProperty('lightMap', _value);
+  }
+
+  get lightMap() {
+    return this._lightMap;
+  }
+
+  /**
+   * @description 设置/获取灯光贴图强度
+   * @param {number} value - 强度
+   */
+  set lightMapIntensity(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._lightMapIntensity === value) return;
+    this._lightMapIntensity = value;
+
+    this.handleCommonProperty('lightMapIntensity', _value);
+  }
+
+  get lightMapIntensity() {
+    return this._lightMapIntensity;
   }
 
   /**
