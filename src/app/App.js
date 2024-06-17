@@ -425,7 +425,7 @@ class App {
       layers = [],
       effects = [],
       group = [],
-      tileSets = [],
+      tileSets = []
     } = params;
     const loading = res => {
       if (params.loading) params.loading(res);
@@ -437,8 +437,8 @@ class App {
       // return;
     }
 
-    const {spaceEffect} = params.environment;
-    
+    const { spaceEffect } = params.environment;
+
     const objects = models
       .concat(tileSets)
       .concat(group)
@@ -606,6 +606,8 @@ class App {
   // 场景销毁
   destroy() {
     try {
+      if (this._destroy) return;
+      console.log('editor destroy');
       // if (this.scene.children.length > 0) {
       //   for (let i = 0; i < this.scene.children.length; i++) {
       //     const mesh = this.scene.children[i];
@@ -716,7 +718,7 @@ class App {
     switch (opts.type) {
       case 'video':
         videoDom = document.createElement('video');
-        videoDom.crossOrigin = "anonymous";
+        videoDom.crossOrigin = 'anonymous';
         videoDom.setAttribute('src', opts.value);
         videoDom.loop = true;
         videoDom.muted = true;
