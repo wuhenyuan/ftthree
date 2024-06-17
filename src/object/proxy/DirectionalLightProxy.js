@@ -1,4 +1,4 @@
-import { DirectionalLightHelper, Vector2,CameraHelper } from 'three';
+import { DirectionalLightHelper, Vector2, CameraHelper } from 'three';
 import LightProxy from './LightProxy';
 
 export default class DirectionalLightProxy extends LightProxy {
@@ -21,8 +21,8 @@ export default class DirectionalLightProxy extends LightProxy {
     } else {
       this.objects.lightLayer.remove(this.helper);
       this.objects.lightLayer.remove(this.shadowHelper);
-      if(this.helper)this.helper.dispose();
-      if(this.shadowHelper) this.shadowHelper.dispose();
+      if (this.helper) this.helper.dispose();
+      if (this.shadowHelper) this.shadowHelper.dispose();
       this.helper = null;
       this.shadowHelper = null;
     }
@@ -53,6 +53,18 @@ export default class DirectionalLightProxy extends LightProxy {
 
   get position() {
     return this._position;
+  }
+
+  get target() {
+    return this.node.target.position;
+  }
+
+  set target(value) {
+    if (Array.isArray(value)) {
+      this.node.target.position.set(...value);
+      this.node.updateMatrixWorld(true);
+      this.updateHelper();
+    }
   }
 
   set castShadow(value) {
@@ -179,6 +191,7 @@ export default class DirectionalLightProxy extends LightProxy {
 
       this.objects.lightLayer.add(targetProxy.node);
 
+      this.resetProperty('target', data);
       this.resetProperty('castShadow', data);
       this.resetProperty('mapSize', data);
       this.resetProperty('camera', data);
