@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import App from '../src/app/App';
-import testSvg from './assets/testSvg.svg'
+import testSvg from './assets/testSvg.svg';
+import mp4 from './assets/pano.mp4';
+import video from './assets/kinect.mp4'
 
 const container = document.querySelector('#app');
 const config = {
@@ -26,8 +28,8 @@ const config = {
       outputEncoding: 3000
     },
     background: {
-      type: 'image',
-      value: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg'
+      type: 'video',
+      value: video
     },
     envMap: {
       type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
@@ -208,7 +210,7 @@ const config = {
           glow: true,
           disableSSR:true,
           style: {
-            // map: null,
+            map: mp4,
             // envMapIntensity: 1.234,
             // bumpScale: 4.321,
             // normalXScale: 0.2,
@@ -569,3 +571,9 @@ app.create({
   name: tileSetData.index,
   visible: true
 })
+
+// 修改视频纹理
+// setTimeout(() => {
+//   const test = app.getObjectById(33);
+//   test.style.map = mp4;
+// }, 3000);
