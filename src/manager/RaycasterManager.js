@@ -25,6 +25,11 @@ export default class RaycasterManager {
       value: []
     });
 
+    // 射线检测过程中包含物体类型, 提升检测效率
+    Object.defineProperty(this, 'includes', {
+      value: []
+    });
+
     this.swapNodeMappingType = ObjectUtils.utilsKeyValueSwap(NodeMappingType); // key value对调
   }
 
@@ -41,13 +46,33 @@ export default class RaycasterManager {
   /**
    * @description 移除射线检测过程中排除的物体
    *
-   * @param {string|Arrray<proxyObject|nodeObject>} ex - 排除的物体类型
+   * @param {string|Arrray<proxyObject|nodeObject>} exc - 排除的物体类型
    */
-  removeExclude(ex) {
-    if (ex.isProxy) ObjectUtils.utilsArrayRemoveNode(this.excludes, ex.node);
-    else ObjectUtils.utilsArrayRemoveNode(this.excludes, ex);
+  removeExclude(exc) {
+    if (exc.isProxy) ObjectUtils.utilsArrayRemoveNode(this.excludes, exc.node);
+    else ObjectUtils.utilsArrayRemoveNode(this.excludes, exc);
+  }
+  
+  /**
+   * @description 添加射线检测过程中需包含的物体
+   *
+   * @param {string|Arrray<proxyObject|nodeObject>} inc - 排除的物体类型
+   */
+  addInclude(inc) {
+    if (inc.isProxy) ObjectUtils.utilsArrayAddNode(this.includes, inc.node);
+    else ObjectUtils.utilsArrayAddNode(this.includes, inc);
   }
 
+  /**
+   * @description 移除射线检测过程中需包含的物体
+   *
+   * @param {string|Arrray<proxyObject|nodeObject>} ex - 排除的物体类型
+   */
+  removeInclude(inc) {
+    if (inc.isProxy) ObjectUtils.utilsArrayRemoveNode(this.includes, inc.node);
+    else ObjectUtils.utilsArrayRemoveNode(this.includes, inc);
+  }
+  
   /**
    * 设置/获取是否使用层次包围盒树加速检测
    *
@@ -137,6 +162,11 @@ export default class RaycasterManager {
               o =>
                 this.excludes.includes(this.swapNodeMappingType[o.constructor.type]) ||
                 this.excludes.includes(o)
+            ) && ObjectUtils.utilsFindParent(
+              object,
+              o =>
+                this.includes.includes(this.swapNodeMappingType[o.constructor.type]) ||
+                this.includes.includes(o) || !this.includes.length
             )
           ) {
             el.object = object;
@@ -157,8 +187,15 @@ export default class RaycasterManager {
     const objects = [];
     target.traverse(el => {
       if (
-        // eslint-disable-next-line spaced-comment
         (el.isMesh /**|| el.isLine */ || el.isSprite || el.isPoints) &&
+        // includes
+        ObjectUtils.utilsFindParent(
+          el,
+          o =>
+            this.includes.includes(this.swapNodeMappingType[o.constructor.type]) ||
+            this.includes.includes(o) || !this.includes.length
+        ) && 
+        // excludes
         !ObjectUtils.utilsFindParent(el, o => o.ignoreRaycast) &&
         !ObjectUtils.utilsFindParent(el, o => o.visible === false) &&
         !ObjectUtils.utilsFindParent(
