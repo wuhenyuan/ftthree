@@ -225,21 +225,6 @@ export default class SmokeNode extends BaseNode {
     return this._path;
   }
 
-  /**
-   *  序列化方法
-   */
-  serialize() {} //
-
-  /**
-   * 反序列化方法
-   *
-   * @param data
-   */
-  deserialize(data) {
-    super.deserialize(data);
-  }
-  
-
   getMaterial(texture) {
     return new MeshBasicMaterial({
       map: texture,

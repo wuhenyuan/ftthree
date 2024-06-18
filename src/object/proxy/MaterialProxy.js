@@ -2,6 +2,8 @@ import EffectProxy from './EffectProxy';
 import { StyleMappingType } from '../../enum';
 // import StandardStyle from '../style/StandardStyle';
 import { ObjectUtils } from '../../utils';
+import { ClampToEdgeWrapping } from 'three';
+import { Vector3 } from 'three';
 
 /**
  * @description 材质代理
@@ -50,19 +52,19 @@ export default class MaterialProxy extends EffectProxy {
         const { material } = children;
         const data = {
           color: material.color,
-          map: material.map,
+          map: material.map || null,
           roughness: material.roughness,
           metalness: material.metalness,
-          metalnessMap: material.metalnessMap,
-          roughnessMap: material.roughnessMap,
-          envMap: material.envMap,
-          bumpMap: material.bumpMap,
+          metalnessMap: material.metalnessMap || null,
+          roughnessMap: material.roughnessMap || null,
+          envMap: material.envMap || null,
+          bumpMap: material.bumpMap || null,
           bumpScale: material.bumpScale,
-          normalMap: material.normalMap,
-          emissiveMap: material.emissiveMap,
-          aoMap: material.aoMap,
-          aoMapIntensity: material.aoMapIntensity,
-          alphaMap: material.alphaMap,
+          normalMap: material.normalMap || null,
+          emissiveMap: material.emissiveMap || null,
+          aoMap: material.aoMap || null,
+          aoMapIntensity: material.aoMapIntensity || null,
+          alphaMap: material.alphaMap || null,
           envMapIntensity: material.envMapIntensity,
           normalXScale: material.normalScale.x,
           normalYScale: material.normalScale.y,
@@ -74,22 +76,22 @@ export default class MaterialProxy extends EffectProxy {
           polygonOffsetFactor: material.polygonOffsetFactor,
           depthTest: material.depthTest,
           depthWrite: material.depthWrite,
-          mapWrapX: material.map.WrapS,
-          mapWrapY: material.map.wrapT,
-          mapRepeatX: material.map.repeat.x,
-          mapRepeatY: material.map.repeat.y,
-          mapOffsetX: material.map.offset.x,
-          mapOffsetY: material.map.offset.y,
-          mapRotation: material.mapRotation,
-          mapFlipY: material.map.FlipY,
+          mapWrapX: material.map ? material.map.WrapS : ClampToEdgeWrapping,
+          mapWrapY: material.map ? material.map.wrap : ClampToEdgeWrapping,
+          mapRepeatX: material.map ? material.map.repeat.x : 1,
+          mapRepeatY: material.map ? material.map.repeat.y : 1,
+          mapOffsetX: material.map ? material.map.offset.x : 0,
+          mapOffsetY: material.map ? material.map.offset.y : 0,
+          mapRotation: material.map ? material.map.rotation : new Vector3(0, 0, 0),
+          mapFlipY: material.map ? material.map.flipY : true,
           xMapAnimationFactor: null,
           yMapAnimationFactor: null,
-          alphaTest: material.alphaTest,
-          wireframe: material.wireframe,
-          wireframeColor: material.wireframeColor,
+          alphaTest: material.alphaTest || 0,
+          wireframe: material.wireframe || false,
+          wireframeColor: material.wireframeColor || '0xffff00',
           wireframeOpacity: 1,
-          opacity:material.opacity,
-          transparent:material.transparent
+          opacity: material.opacity || 1,
+          transparent: material.transparent || false
         };
         this._miniData = data;
         this.style.reset(data);

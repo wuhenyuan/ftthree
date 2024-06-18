@@ -1,6 +1,4 @@
-import {
-  Sprite,
-} from 'three';
+import { Sprite } from 'three';
 import BaseProxy from '../BaseProxy';
 
 export default class RiseCloudProxy extends BaseProxy {
@@ -77,7 +75,7 @@ export default class RiseCloudProxy extends BaseProxy {
   set maxHeight(value) {
     this.node.maxHeight = value;
   }
-  
+
   get spriteScale() {
     return this.node.spriteScale;
   }
@@ -115,6 +113,13 @@ export default class RiseCloudProxy extends BaseProxy {
           this.data = data;
           this.node.app = this._app;
           if (data.complete) data.complete(this);
+          this.resetProperty('count', data);
+          this.resetProperty('speed', data);
+          this.resetProperty('maxHeight', data);
+          this.resetProperty('minHeight', data);
+          this.resetProperty('bounds', data);
+          this.resetProperty('spriteScale', data);
+          this.resetProperty('color', data);
           this.addRiseCloud();
         }
       }
@@ -124,15 +129,17 @@ export default class RiseCloudProxy extends BaseProxy {
   addRiseCloud() {
     const { name, id, position } = this.data;
     this.position = position;
-    const lineGroup = this.node.creatSpriteGroup(this.data);
-    this.entities.push(lineGroup);
-    this.node.lineGroup = lineGroup;
+    this.node.createPoint(this.data);
     // 注册动画
-    this.app.animationManager.regist(`${name}Update_${id}`, this.updateAnimate.bind(this));
+    this.app.animationManager.regist(`${name}Update_${id}`, this.update.bind(this));
+  }
+
+  update() {
+    this.node.update();
   }
 
   updateAnimate() {
-    if(!this.entities[0]) return;
+    if (!this.entities[0]) return;
     this.entities[0].traverse(item => {
       if (item instanceof Sprite) {
         const curitem = item;
@@ -146,7 +153,7 @@ export default class RiseCloudProxy extends BaseProxy {
           );
         }
       }
-    });      
+    });
   }
 
   update() {
@@ -174,6 +181,4 @@ export default class RiseCloudProxy extends BaseProxy {
       velBufferAttr.needsUpdate = true;
     });
   }
-
-
 }

@@ -292,6 +292,7 @@
 * **components:** 修复ssao和ssr的normalpass的冲突 ([abadca6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/abadca6))
 * **components:** 修复ssr初始化为false不需要还原ssr backup材质的bug ([92c3514](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92c3514))
 * **components:** 修复ssr功能 ([4233b20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4233b20))
+* **components:** 修复water ([ec097c9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ec097c9))
 * **components:** 修改包围盒逻辑 ([36c4630](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/36c4630))
 * **components:** 修改反射以及外轮廓逻辑 ([d76e18b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d76e18b))
 * **components:** 修改后处理扫光逻辑，兼容Postprocessing逻辑 ([2e4f8c5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2e4f8c5))

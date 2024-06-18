@@ -397,6 +397,30 @@ class MathTool {
     }
     return _lat;
   }
+
+  static randomNum(minNum, maxNum, decimalNum) {
+    // 获取指定范围内的随机数, decimalNum指小数保留多少位
+    let max = 0;
+    let min = 0;
+    if (minNum <= maxNum) {
+      min = minNum;
+      max = maxNum;
+    } else {
+      min = maxNum;
+      max = minNum;
+    }
+    switch (arguments.length) {
+      case 1:
+        return Math.floor(Math.random() * (max + 1));
+      case 2:
+        return Math.floor(Math.random() * (max - min + 1) + min);
+      case 3:
+        return Number((Math.random() * (max - min) + min).toFixed(decimalNum));
+      default:
+        return Math.random();
+    }
+  }
+
 }
 
 export default MathTool;

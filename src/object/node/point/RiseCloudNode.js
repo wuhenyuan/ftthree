@@ -1,66 +1,34 @@
-import { Group, SpriteMaterial, Sprite, Color, TextureLoader } from 'three';
+import {
+  Mesh,
+  Vector3,
+  Clock,
+  PlaneGeometry,
+  MeshBasicMaterial,
+  AdditiveBlending,
+  TextureLoader,
+  MeshLambertMaterial,
+  PointLight,
+  BufferGeometry,
+  Color,
+  Float32BufferAttribute,
+  PointsMaterial,
+  Points,
+  Box3,
+  BufferAttribute,
+  RGBAFormat,
+  Group
+} from 'three';
 import BaseNode from '../BaseNode';
 import lightSpot from '../../../assets/texture/lightSpot1.png';
+import { MathTool } from '../../../utils';
 
 export default class RiseCloudNode extends BaseNode {
   static type = 'RiseCloud';
 
-  /**
-   * @description 上升粒子
-   * @param {object} options - 参数
-   * @param {string} options.name - 图层名称
-   * @param {Array} options.position - 粒子组坐标
-   * @param {number} options.count - 粒子数量
-   * @param {Array} options.bounds - 粒子范围
-   * @param {number} options.maxHeight - 粒子上升的最高高度
-   * @param {number} options.minHeight - 粒子的最小高度
-   * @param {number} options.scale - 粒子比例大小
-   * @param {number} options.speed - 粒子上升速度
-   * @param {string} options.url - 粒子图片路径
-   * @param {string} options.color - 粒子颜色
-   */
-
-  constructor(options) {
-    const baseOpt = {
-      name: 'riseCloud',
-      position: [0, 0, 0],
-      count: 400,
-      bounds: [-200, -200, 200, 200],
-      maxHeight: 100,
-      minHeight: 0,
-      scale: 0.5,
-      speed: 10,
-      // 默认的图片路径
-      url: lightSpot,
-      renderOrder: 1,
-      color: 'rgba(43, 76, 145, 1)'
-    };
-    const curOpt = { ...baseOpt, ...options };
-    super(curOpt);
+  constructor() {
+    super();
     this.isEntityNode = true; // 标识
-    this.url = curOpt.url;
-    this._entities = [];
-  }
-
-  // 上升粒子
-  get entities() {
-    return this._entities;
-  }
-
-  set entities(value) {
-    this._entities = value;
-  }
-
-  get lineGroup() {
-    return this._lineGroup;
-  }
-
-  set lineGroup(value) {
-    this._lineGroup = value;
-    if (value) {
-      this.add(value);
-      this._isReady = true;
-    }
+    this.geometry = undefined; 
   }
 
   get color() {
@@ -98,14 +66,6 @@ export default class RiseCloudNode extends BaseNode {
     }
   }
 
-  get app() {
-    return this._app;
-  }
-
-  set app(value) {
-    this._app = value;
-  }
-
   get bounds() {
     return this._bounds;
   }
@@ -139,11 +99,11 @@ export default class RiseCloudNode extends BaseNode {
   }
 
   get spriteScale() {
-    return this._spriteScale;
+    return this._size;
   }
 
   set spriteScale(value) {
-    this._spriteScale = value;
+    this._size = value;
   }
 
   get speed() {
@@ -154,90 +114,66 @@ export default class RiseCloudNode extends BaseNode {
     this._speed = value;
   }
 
-  /**
-   *  序列化方法
-   */
-  serialize() {} //
-
-  /**
-   * 反序列化方法
-   *
-   * @param data
-   */
-  deserialize(data) {
-    super.deserialize(data);
+  createPoint() {
+    this.geometry = this.createGeometry(0xcccccc, this.count);
+    const materials = this.createMaterial(lightSpot, this.count);
+    const points = new Points(this.geometry, materials);
+    this.add(points);
   }
 
-  handleColor() {}
-
-  getSpriteMaterial() {
-    const texture = new TextureLoader().load(this.url);
-    return new SpriteMaterial({
-      map: texture,
-      color: this.setColorByTime(0),
-      fog: false,
-      transparent:true,
-      depthTest: false,
-    });
-  }
-
-  creatSpriteGroup(data) {
-    const { count, position, color, bounds, maxHeight, minHeight, scale, speed } = data;
-    this.count = count;
-    this.position.set(...position);
-    this.color = color;
-    this.bounds = bounds;
-    this.maxHeight = maxHeight;
-    this.minHeight = minHeight;
-    this.spriteScale = scale;
-    this.speed = speed;
-
-    const lineGroup = new Group();
-    lineGroup.renderOrder = 1;
-    lineGroup.position.set(...this.position);
-    const materialC = this.getSpriteMaterial();
-    for (let i = 0; i < this.count; i += 1) {
-      const [x1, y1, x2, y2] = this.bounds;
-      const positionx = this.randomNum(x1, x2, 6);
-      const positiony = this.randomNum(y1, y2, 6);
-      const sprite = new Sprite(materialC.clone());
-      const currentHeight = Math.random() * (this.maxHeight - this.minHeight) + this.minHeight;
-      sprite.position.set(positionx, currentHeight, positiony);
-      sprite.maxheight = this.maxHeight;
-      sprite.scale.set(this.spriteScale, this.spriteScale, this.spriteScale);
-      lineGroup.add(sprite);
-    }
-    return lineGroup;
-  }
-
-  resetPosition(sprite) {
+  createGeometry() {
+    // 通过自定义几何体设置粒子位置
+    const geometry = new BufferGeometry();
+    const vertices = [];
+    this.positions = [];
+    const colors = [];
+    const velocities = [];
     const [x1, y1, x2, y2] = this.bounds;
-    const positionx = this.randomNum(x1, x2, 6);
-    const positiony = this.randomNum(y1, y2, 6);
-    sprite.position.set(positionx, this.minHeight, positiony);
+
+    for (let i = 0; i < this.count; i++) {
+      const positionx = MathTool.randomNum(x1, x2, 6);
+      const positiony = MathTool.randomNum(y1, y2, 6);
+      vertices.push(
+        positionx,
+        Math.random() * (this.maxHeight - this.minHeight) + this.minHeight,
+        positiony
+      );
+      velocities.push(Math.random() - 0.5 / 3, this.speed + Math.random() / 5);
+
+      // // 颜色随机明暗度
+      const color = this.setColorByTime(0);
+      const asHSL = {};
+      color.getHSL(asHSL);
+      color.setHSL(asHSL.h, asHSL.s, asHSL.l * Math.random());
+      colors.push(color.r, color.g, color.b);
+    }
+    this.positions = vertices;
+    geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
+    geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+    geometry.needsUpdate = true;
+    // geometry.setAttribute('velocity', new Float32BufferAttribute(velocities, 2)); // xy两个方向上的偏移量
+
+    return geometry;
   }
 
-  randomNum(minNum, maxNum, decimalNum) {
-    // 获取指定范围内的随机数, decimalNum指小数保留多少位
-    let max = 0;
-    let min = 0;
-    if (minNum <= maxNum) {
-      min = minNum;
-      max = maxNum;
-    } else {
-      min = maxNum;
-      max = minNum;
-    }
-    switch (arguments.length) {
-      case 1:
-        return Math.floor(Math.random() * (max + 1));
-      case 2:
-        return Math.floor(Math.random() * (max - min + 1) + min);
-      case 3:
-        return Number((Math.random() * (max - min) + min).toFixed(decimalNum));
-      default:
-        return Math.random();
-    }
+  createMaterial() {
+    // 使用图片纹理材质
+    const texture = new TextureLoader().load(lightSpot);
+    // for (let i = 0; i < typeNum; i++) {
+    const material = new PointsMaterial({
+      size: this.size || 50,
+      map: texture, // 纹理
+      transparent: true, // 透明
+      opacity: 0.6, // 透明度
+      depthTest: false, // 可以去掉texture的黑色背景
+      blending: AdditiveBlending, // 融合模式
+      sizeAttenuation: false, // 粒子远小近大
+      // color: '#008000',
+      fog: false
+    });
+    //   materials.push(material);
+    // }
+    return material;
   }
 
   setColorByTime(value) {
@@ -272,17 +208,23 @@ export default class RiseCloudNode extends BaseNode {
     return backupcolor;
   }
 
-  update(data) {
-    // dispose
-    this.entities.pop();
-    this.app.disposeMesh(this.lineGroup);
-    this.remove(this.lineGroup);
-    this.lineGroup = null;
-    // create
-    if (data) {
-      const lineGroup = this.creatSpriteGroup(data);
-      this.entities.push(lineGroup);
-      this.lineGroup = lineGroup;
+  // 动画更新
+  update() {
+      this.geometrys.forEach(points => {
+        const postBufferAttr = points.getAttribute('position');
+        for (let i = 0; i < postBufferAttr.count; i++) {
+          let posY = postBufferAttr.getY(i);
+          if (posY <= 0) posY = this.area;
+          postBufferAttr.setY(i, posY);
+        }
+        postBufferAttr.needsUpdate = true;
+      });
     }
-  }
+  
+
+  // 销毁
+
+
+
+   
 }
