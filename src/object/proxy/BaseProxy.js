@@ -66,6 +66,7 @@ class BaseProxy extends Base {
    */
   createNode(data) {
     const node = this.objects.createNode(data.type);
+    node.name = data.name;
     this.node = node;
   }
 

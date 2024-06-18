@@ -82,6 +82,95 @@ Object3D.prototype._intersectObject = function (obj) {
   return false;
 };
 
+
+/**
+ * 保证节点名称、材质名称唯一性
+ *
+ * @param obj
+ */
+Object3D.prototype._createUniqueName = function () {
+  if (this.userData._sanitizedName) return; 
+  this.userData._sanitizedName = [];
+  let nodes = {};
+  let mtls = {};
+  this.traverse(el => {
+    if (typeof(el.name) !== "string") el.name += '';
+    if (!nodes[el.name]) { nodes[el.name] = [] }
+    ObjectUtils.utilsArrayAddNode(nodes[el.name], el);
+    if (el.isMesh && !Array.isArray(el.material)) {
+      if (typeof(el.material.name) !== "string") el.material.name += '';
+      if (!el.material.name) el.material.name = 'TEMP';
+      if (!mtls[el.material.name]) {
+        mtls[el.material.name] = {};
+      }
+      if (!mtls[el.material.name][el.material.id]) mtls[el.material.name][el.material.id] = [];
+      ObjectUtils.utilsArrayAddNode(mtls[el.material.name][el.material.id], el);
+    }
+  });
+
+  const t = new TextEncoder();
+
+  // 节点
+  Object.keys(nodes).forEach(el => {
+    if (nodes[el].length > 1) {
+      for (let i = 0; i < nodes[el].length; i++) {
+        if (nodes[el][i] !== this) {
+          const pName = nodes[el][i].parent.name || 'TEMP';
+          const uint8 = t.encode(pName);
+          nodes[el][i].name = nodes[el][i].name + `_$|$` + uint8.join('');
+          this.userData._sanitizedName.push(nodes[el][i].name);
+        }
+      }
+    } else {
+      if (nodes[el][0] !== this)
+        this.userData._sanitizedName.push(nodes[el][0].name);
+    }
+  });
+
+  // 不同材质命名相同情况下(兼容共享材质)
+  Object.keys(mtls).forEach(el => {
+    if (Object.keys(mtls[el]).length > 1) {
+      Object.keys(mtls[el]).forEach(el2 => {
+        const nodes2 = mtls[el][el2];
+        let names = ``;
+        for (let i = 0; i < nodes2.length; i++) {
+          names += nodes2[i].name;
+        }
+        const uint8 = t.encode(names);
+        if (nodes2.length > 3)
+          nodes2[0].material.name = nodes2[0].material.name + `_$|$` + eval(uint8.join('+'));
+        else 
+          nodes2[0].material.name = nodes2[0].material.name + `_$|$` + uint8.join('');
+      });
+      
+      // const id = mtls[el][0].id;
+      // for (let i = 1; i < mtls[el].length; i++) {
+      //   if (mtls[el][i].material.id !== id) {
+      //     const nodeName = mtls[el][i].name;
+      //     const uint8 = t.encode(nodeName);
+      //     mtls[el][i].material.name = mtls[el][i].material.name + `_$|$` + uint8.join('');
+      //   }
+      // }
+
+    }
+  });
+
+  nodes = undefined;
+  mtls = undefined;
+
+};
+
+/**
+ * 保证节点名称、材质名称唯一性
+ *
+ * @param obj
+ */
+Object3D.prototype._hasName = function (name) {
+  if (!this.userData._sanitizedName) return false;
+  return this.userData._sanitizedName.includes(name);
+};
+
+
 /**
  * 材质获取源材质方法(用于参照)
  *
@@ -121,6 +210,7 @@ Material.prototype._saveMapTransformUvData = function (property, value) {
 Mesh.prototype._getDefaultMaterial = function () {
   if (!this._default) this._default = this.material;
 };
+
 
 /**
  * 节点基类

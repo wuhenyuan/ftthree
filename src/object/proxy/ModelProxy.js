@@ -103,6 +103,11 @@ export default class ModelProxy extends EffectProxy {
 
     const { scene, animations } = await this.app.loader.load(url);
 
+    const sceneName = scene.name;
+    scene.name = this.id;
+    scene._createUniqueName();
+    scene.name = sceneName;
+
     // index存储
     await this.app.indexdb.resolveMedia(url, undefined, this.name);
     // console.log(accessibleUrl, size, contentType);
@@ -134,6 +139,7 @@ export default class ModelProxy extends EffectProxy {
     }
 
     this.app.volumeLightRenderer.registerObject3d(this.node.model);
+    
   }
 
   loadModel() {}
@@ -392,5 +398,14 @@ export default class ModelProxy extends EffectProxy {
     } else {
       this.node.mountDom(data);
     }
+  }
+
+
+   /**
+   * @description 查询模型是否已经存在该节点名称
+   * @param {string} name - 名称
+   */
+  hasName(name) {
+    return !!this.node?.model?._hasName(name);
   }
 }
