@@ -49,6 +49,7 @@ import {
 import DepthRenderer from './DepthRenderer';
 import EffectRenderer from './EffectRenderer';
 import { ObjectUtils } from '../../utils';
+import { DirectY } from '../../constants';
 
 
 
@@ -504,6 +505,12 @@ Object.defineProperties(Sky.prototype, {
       if (this.dayTime > this.sunriseTime && this.dayTime < this.sunsetTime)
         this.sunLight._direction = this.sunLight.position.clone().sub(this.sunLight.target.position).normalize();
       else this.sunLight._direction = this.sunLight.target.position.clone().sub(this.sunLight.position).normalize();
+
+      if (ObjectUtils.utilsPointEqual(this.sunLight._direction, DirectY)) {
+        this.sunLight._direction.x += 0.001; 
+        this.sunLight._direction.normalize();
+      }
+
       this._sunDirection.copy(this.sunLight._direction);
 
       let s = getSunColorScale(this._sunDirection);

@@ -769,6 +769,27 @@ class ObjectUtils {
     return Math.abs(a - b) < eps;
   }
 
+  /**
+ * 判断两个点坐标是否相等
+ * @param point1 THREE.Vector3
+ * @param point2 THREE.Vector3
+ * @returns {*|boolean} 相等返回true
+ */
+ static utilsPointEqual(point1, point2, EPS = EPS) {
+  if (Array.isArray(point1) && Array.isArray(point2)) {
+    return (
+      this.utilsFloatEqual(point1[0], point2[0], EPS) &&
+      this.utilsFloatEqual(point1[1], point2[1], EPS) &&
+      this.utilsFloatEqual(point1[2], point2[2], EPS)
+    );
+  }
+  return (
+    this.utilsFloatEqual(point1.x, point2.x, EPS) &&
+    this.utilsFloatEqual(point1.y, point2.y, EPS) &&
+    this.utilsFloatEqual(point1.z, point2.z, EPS)
+  );
+}
+
   // 获取两物体世界距离的平方
   static utilsGetDistanceToSquared(object1, object2) {
     const _a = new Vector3().setFromMatrixPosition(object1.matrixWorld);
