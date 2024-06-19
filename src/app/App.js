@@ -432,10 +432,6 @@ class App {
     };
 
     this.on(_sceneLoadingEvent.type, loading, 'sceneLoading');
-    if (!models || !models.length) {
-      setTimeout(() => this.events.emitSceneLoadingEvent(1, true), 200);
-      // return;
-    }
 
     const { spaceEffect } = params.environment;
 
@@ -453,7 +449,7 @@ class App {
       // console.log(obj.node.isReady);
       this.currentCount++;
       if (this.currentCount === this.count) {
-        this.events.emitSceneLoadingEvent(1, true);
+        setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);
       }
     };
 
