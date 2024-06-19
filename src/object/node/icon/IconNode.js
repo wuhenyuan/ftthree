@@ -68,6 +68,11 @@ export default class IconNode extends BaseNode {
       this.css3d.visible = val;
       if (this.css3d.element) {
         this.css3d.element.style.display = val === true ? '' : 'none';
+
+        // 解决隐藏图标后无法获取正确的宽高，导致计算误差问题
+        if (this._params) {
+          this.setContent(this._params);
+        }
       }
     }
   }
@@ -144,6 +149,7 @@ export default class IconNode extends BaseNode {
         const element = this.createElenemt(url);
         this.createCss3d(element);
         element.style.pointerEvents = 'none';
+        this.visible = this._visible; // 同步显隐的状态
       }
 
       const { backgroundElement } = this;
@@ -159,6 +165,11 @@ export default class IconNode extends BaseNode {
    * @param {string} params.contentType - 内容方式 text: 文本 img: 图片
    */
   setContent(params) {
+    if (!this.visible) {
+      this._params = params;
+      return;
+    }
+    delete this._params;
     this.contentType = params.contentType;
     this.txtDom = this.css3d.element.querySelector('.icon-content-text');
     this.imgDom = this.css3d.element.querySelector('.icon-content-img');
@@ -252,6 +263,7 @@ export default class IconNode extends BaseNode {
   }
 
   setContentEnd(el, style) {
+    // if (!this.visible) return;
     setTimeout(() => {
       this.updateReferenceLength();
       this.setContentOffset(el, style);
@@ -262,7 +274,7 @@ export default class IconNode extends BaseNode {
   updateReferenceLength() {
     const iconBackground = this.backgroundElement;
 
-    const h = iconBackground.height;
+    const h = iconBackground.style.height.split(`px`)[0];
 
     this.referenceLength = h / 1.65;
   }
@@ -319,6 +331,7 @@ export default class IconNode extends BaseNode {
       if (iconBack) {
         const size = scope.overallSize;
         const aspect = iconBack.naturalWidth / iconBack.naturalHeight || 1.0;
+
         scope.setCssStyle(iconBack, {
           width: `${size * aspect}px`,
           height: `${size}px`
