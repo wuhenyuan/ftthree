@@ -59,7 +59,7 @@ export default class RiseCloudNode extends BaseNode {
       opacity: 0.8, // 透明度
       depthTest: false, // 可以去掉texture的黑色背景
       blending: AdditiveBlending, // 融合模式
-      sizeAttenuation: false, // 粒子远小近大
+      sizeAttenuation: true, // 粒子远小近大
       fog: false,
       vertexColors: true // 矢量随机颜色关键
     });

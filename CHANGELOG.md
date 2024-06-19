@@ -1,4 +1,4 @@
-## 1.0.1 (2024-06-18)
+## 1.0.1 (2024-06-19)
 
 
 ### ✨ Features | 新功能
@@ -431,6 +431,7 @@
 * **components:** 解决烟雾材质共享问题 ([4c3b912](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c3b912))
 * **components:** 解决sdk jpeg无法打包问题 ([be0db5e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/be0db5e))
 * **components:** 扩散地面扫光优化 ([cf49a0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf49a0f))
+* **components:** 模型节点、材质节点重命名问题 ([4e3ae96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e3ae96))
 * **components:** 模型炸开增加回调函数，以及修复楼层拆分示例 ([e151d04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e151d04))
 * **components:** 去除ModelProxy里面与描边相关的无用字段 ([5cb776e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5cb776e))
 * **components:** 全局点击事件优化 ([8c695c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c695c7))
@@ -490,6 +491,7 @@
 * **components:** 新增模型回调 ([71eba0c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/71eba0c))
 * **components:** 新增删除对象方法 ([75ea052](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/75ea052))
 * **components:** 新增设置漫游镜头状态API、路径移动相机API ([16ccf97](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/16ccf97))
+* **components:** 新增射线包含内容，优化射线拾取性能 ([60f7698](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/60f7698))
 * **components:** 新增事件处理器，添加场景loading事件,模型泛光设置兼容新版本后处理 ([2bbc38c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2bbc38c))
 * **components:** 新增事件管理器 ([fb7eab6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fb7eab6))
 * **components:** 新增水材质 ([8112573](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8112573))
@@ -524,6 +526,7 @@
 * **components:** 修复平行光的阴影偏移 ([aca4ad2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aca4ad2))
 * **components:** 修复热力图特效地面的问题 ([dfc51a8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dfc51a8))
 * **components:** 修复色调映射的问题 ([1410c9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1410c9e))
+* **components:** 修复上升粒子 ([bc45e27](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bc45e27))
 * **components:** 修复上升粒子渐变色缺少首尾节点时效果不正确问题 ([69012a0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/69012a0))
 * **components:** 修复示例不出现问题 ([6aa40de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6aa40de))
 * **components:** 修复视频背景跨域问题 ([418def3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/418def3))
