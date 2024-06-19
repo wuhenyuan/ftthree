@@ -1,4 +1,4 @@
-## 1.0.1 (2024-06-13)
+## 1.0.1 (2024-06-18)
 
 
 ### ✨ Features | 新功能
@@ -468,6 +468,7 @@
 * **components:** 新增查询对象方法 ([21706fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/21706fb))
 * **components:** 新增大写相机控制器文件 ([ba9c146](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba9c146))
 * **components:** 新增单体对象的transform事件触发 ([5f0e2a7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f0e2a7))
+* **components:** 新增灯光贴图灯光强度 ([720fb33](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/720fb33))
 * **components:** 新增第一人称碰撞是否开启八叉树检测参数 ([57d39b2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/57d39b2))
 * **components:** 新增点光源跟随距离变化的方法 ([d8af5c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d8af5c4))
 * **components:** 新增多透明通道材质，兼容现有任意四种材质的材质切换 ([648a36b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/648a36b))
@@ -496,6 +497,7 @@
 * **components:** 新增物体克隆新id对接 ([59ce5c9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/59ce5c9))
 * **components:** 新增物体碰撞检测方法 ([6236a71](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6236a71))
 * **components:** 新增相机空间移动方式设置 ([31307ae](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/31307ae))
+* **components:** 新增销毁标识 ([b6da1cc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b6da1cc))
 * **components:** 新增选中效果的颜色选择 ([e3d2810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e3d2810))
 * **components:** 新增烟雾功能 ([8eaf6e7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8eaf6e7))
 * **components:** 新增颜色校正、全局泛光后处理、优化gamma校正、优化选择性泛光穿透问题 ([80fd1f0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80fd1f0))
@@ -506,6 +508,7 @@
 * **components:** 修复3dtiles的问题 ([308f1fa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/308f1fa))
 * **components:** 修复案例碰撞问题 ([59b632f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/59b632f))
 * **components:** 修复背景类的bug ([80a2609](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80a2609))
+* **components:** 修复材质库的判断 ([c4a6b2e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c4a6b2e))
 * **components:** 修复材质库texture转base63 ([ba09e96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba09e96))
 * **components:** 修复场景配置每次遍历材质修改d的Bug，修复实例化树加载的性能问题 ([53f7e4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/53f7e4e))
 * **components:** 修复场景切换天空盒纹理的bug ([891dca5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/891dca5))
@@ -548,6 +551,7 @@
 * **components:** 修复Lut滤镜参数 ([ef31e36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ef31e36))
 * **components:** 修复soildLine的深度测试 ([3192ca7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3192ca7))
 * **components:** 修复ssr以及boxhelper的冲突 ([a1112f4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a1112f4))
+* **components:** 修改测试用例参数 ([388f223](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/388f223))
 * **components:** 修改代理辨识 ([d7f8b62](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d7f8b62))
 * **components:** 修改灯光参数兼容BI编辑器数据 ([e73c8a6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e73c8a6))
 * **components:** 修改动画注册器的唯一id为uuid ([d0c7f97](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0c7f97))
@@ -592,6 +596,7 @@
 * **components:** 优化默认雾兼容色调映射修改 ([b4bffbc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4bffbc))
 * **components:** 优化扫光 ([7abc02b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7abc02b))
 * **components:** 优化射线检测 ([f62ae09](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f62ae09))
+* **components:** 优化射线排除内容兼容代理对象和节点对象 ([8497bef](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8497bef))
 * **components:** 优化实例化默认射线无法被选中问题 ([7ed8c92](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ed8c92))
 * **components:** 优化事件管理 ([5d75d55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d75d55))
 * **components:** 优化体积云与粒子的深度问题 ([4577329](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4577329))

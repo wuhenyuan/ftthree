@@ -50,6 +50,7 @@ export default class MaterialProxy extends EffectProxy {
     scene.traverse(children => {
       if (children.isMesh) {
         const { material } = children;
+        console.log(material);
         const data = {
           color: material.color,
           map: material.map || null,
@@ -83,7 +84,7 @@ export default class MaterialProxy extends EffectProxy {
           mapOffsetX: material.map ? material.map.offset.x : 0,
           mapOffsetY: material.map ? material.map.offset.y : 0,
           mapRotation: material.map ? material.map.rotation : new Vector3(0, 0, 0),
-          mapFlipY: material.map ? material.map.flipY : true,
+          mapFlipY: material.map ? material.map.flipY : false,
           xMapAnimationFactor: null,
           yMapAnimationFactor: null,
           alphaTest: material.alphaTest || 0,

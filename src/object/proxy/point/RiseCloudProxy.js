@@ -24,7 +24,6 @@ export default class RiseCloudProxy extends BaseProxy {
     super(app, params);
     this.isRiseCloud = true; // 标识
     this._removed = false;
-    this._entities = [];
     this._app = app;
   }
 
@@ -76,12 +75,12 @@ export default class RiseCloudProxy extends BaseProxy {
     this.node.maxHeight = value;
   }
 
-  get spriteScale() {
-    return this.node.spriteScale;
+  get size() {
+    return this.node.size;
   }
 
-  set spriteScale(value) {
-    this.node.spriteScale = value;
+  set size(value) {
+    this.node.size = value;
   }
 
   get speed() {
@@ -111,16 +110,15 @@ export default class RiseCloudProxy extends BaseProxy {
         if (node.isReady()) {
           super.deserialize(data);
           this.data = data;
-          this.node.app = this._app;
           if (data.complete) data.complete(this);
+          this.addRiseCloud();
           this.resetProperty('count', data);
           this.resetProperty('speed', data);
           this.resetProperty('maxHeight', data);
           this.resetProperty('minHeight', data);
           this.resetProperty('bounds', data);
-          this.resetProperty('spriteScale', data);
+          this.resetProperty('size', data);
           this.resetProperty('color', data);
-          this.addRiseCloud();
         }
       }
     }
@@ -137,48 +135,6 @@ export default class RiseCloudProxy extends BaseProxy {
   update() {
     this.node.update();
   }
+  
 
-  updateAnimate() {
-    if (!this.entities[0]) return;
-    this.entities[0].traverse(item => {
-      if (item instanceof Sprite) {
-        const curitem = item;
-        if (curitem.position.y > curitem.maxheight) {
-          this.node.resetPosition(curitem);
-          curitem.material.color = this.node.setColorByTime(0);
-        } else {
-          curitem.translateY(27 * (this.speed / 1000)); // 速度
-          curitem.material.color = this.node.setColorByTime(
-            (curitem.position.y - this.minHeight) / (curitem.maxheight - this.minHeight)
-          );
-        }
-      }
-    });
-  }
-
-  update() {
-    this.geometrys.forEach(points => {
-      const postBufferAttr = points.getAttribute('position');
-      const velBufferAttr = points.getAttribute('velocity');
-      for (let i = 0; i < postBufferAttr.count; i++) {
-        let posX = postBufferAttr.getX(i);
-        let posY = postBufferAttr.getY(i);
-
-        let velX = velBufferAttr.getX(i);
-        const velY = velBufferAttr.getY(i);
-
-        posX -= velX;
-        posY -= velY;
-
-        if (posX <= -20 || posX >= 20) velX *= -1;
-        if (posY <= 0) posY = this.area;
-
-        postBufferAttr.setX(i, posX);
-        postBufferAttr.setY(i, posY);
-        velBufferAttr.setX(i, velX);
-      }
-      postBufferAttr.needsUpdate = true;
-      velBufferAttr.needsUpdate = true;
-    });
-  }
 }

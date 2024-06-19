@@ -264,8 +264,8 @@ const config = {
                 2000
             ],
             "maxHeight": 200,
-            "minHeight": 0,
-            "scale": 20,
+            "minHeight": -100,
+            "size": 200,
             "speed": 10,
             "color": {
                 "type": "linear-gradient",
@@ -281,7 +281,7 @@ const config = {
                     }
                 ]
             },
-            "opacity": 100,
+            "opacity": 0.6,
             "imgurl": "version-test/assets/scene/textures/line.png",
             "height": 0,
             "lineNum": 600,
@@ -14141,7 +14141,7 @@ window.ftApp = app;
 // 材质库
 const materialData = {
   index: '瓷砖地板',
-  url: 'http://10.0.3.10/材质库/moss03.glb'
+  url: 'http://10.0.3.243:60034/version-test/assets/Material-library/%E6%9D%90%E8%B4%A8%E6%A8%A1%E5%9E%8B/%E9%87%91%E5%B1%9E/%E9%87%91%E5%B1%9E/%E9%87%91%E5%B1%9E03.glb'
 };
 app.create({
   ...materialData,
