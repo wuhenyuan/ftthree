@@ -26,7 +26,7 @@ export default class SpriteLineNode extends LineNode {
   /**
    *  序列化方法
    */
-  serialize() { } //
+  serialize() {} //
 
   /**
    * 反序列化方法
@@ -69,6 +69,7 @@ export default class SpriteLineNode extends LineNode {
       meshLine.setGeometry(super.getTemGeometry(value.path));
       this.line = new Mesh(meshLine.geometry, this.lineMaterial);
       this._lineGeometry = this.line.geometry;
+      this.lineMaterial.repeat.set(value.repeat, 1);
       this.line.clock = new Clock();
     }
   }

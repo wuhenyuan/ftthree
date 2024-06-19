@@ -139,7 +139,6 @@ export default class ModelProxy extends EffectProxy {
     }
 
     this.app.volumeLightRenderer.registerObject3d(this.node.model);
-    
   }
 
   loadModel() {}
@@ -210,12 +209,13 @@ export default class ModelProxy extends EffectProxy {
    * 反序列化子对象
    *
    * @param children - 子节点数据，无数据会根据模型的子节点初始化数据
+   * @param data
    * @param force - 是否强制更新子代理，复制的对象强制更新userdata数据
    */
   deserializeChildren(data, force) {
     const { node } = this;
     let target;
-    let _children = data.children;
+    const _children = data.children;
     console.log(data.children);
     if (!_children || !_children.length) {
       // 根据node的层级关系创建数据
@@ -232,32 +232,36 @@ export default class ModelProxy extends EffectProxy {
         }
       });
     } else {
-      ObjectUtils.utilsTraverseData(_children, el => {
-        target = this.objects.getObject3dByName(el.name, node.model); // 子节点初始化时通过名称查询
-        if (!target && el.parent) {
-          console.log('reset name');
-          const pName = el.parent.name || 'TEMP';
-          const uint8 = new TextEncoder().encode(pName);
-          el.name = el.name + `_$|$` + uint8.join('');
-          target = this.objects.getObject3dByName(el.name, node.model); // 兼容旧场景已经存在重命名的模型
-        }
-        if (!target) {
-          console.log(`存在丢失节点，请检查${el}`);
-          return;
-        };
-        if (!target._hasProxy() || force) {
-          let params;
-          if (!el.type || !ProxyMappingType[el.type]) {
-            params = {
-              ...el,
-              type: 'common'
-            };
-          } else {
-            params = el;
+      ObjectUtils.utilsTraverseData(
+        _children,
+        el => {
+          target = this.objects.getObject3dByName(el.name, node.model); // 子节点初始化时通过名称查询
+          if (!target && el.parent) {
+            console.log('reset name');
+            const pName = el.parent.name || 'TEMP';
+            const uint8 = new TextEncoder().encode(pName);
+            el.name = `${el.name}_$|$${uint8.join('')}`;
+            target = this.objects.getObject3dByName(el.name, node.model); // 兼容旧场景已经存在重命名的模型
           }
-          this.objects.createObjectFromNode(params, target);
-        }
-      }, true);
+          if (!target) {
+            console.log(`存在丢失节点，请检查${el}`);
+            return;
+          }
+          if (!target._hasProxy() || force) {
+            let params;
+            if (!el.type || !ProxyMappingType[el.type]) {
+              params = {
+                ...el,
+                type: 'common'
+              };
+            } else {
+              params = el;
+            }
+            this.objects.createObjectFromNode(params, target);
+          }
+        },
+        true
+      );
     }
   }
 
@@ -309,6 +313,7 @@ export default class ModelProxy extends EffectProxy {
     const { index, name, state, isAll, isLoop } = jsonData;
     const list = this.node.currentActions;
     const fun = (action, isPlay) => {
+      if (!action) return;
       if (isPlay) this.node.playAnimation(action, isLoop);
       else this.node.stopAnimation(action);
     };
@@ -412,8 +417,7 @@ export default class ModelProxy extends EffectProxy {
     }
   }
 
-
-   /**
+  /**
    * @description 查询模型是否已经存在该节点名称
    * @param {string} name - 名称
    */

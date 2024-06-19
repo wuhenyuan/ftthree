@@ -11,7 +11,6 @@ export default class LineProxy extends BaseProxy {
     this._color = '0x15f0f5';
     this._speed = 0.2;
     this._repeat = 1;
-    this._repeat = 1;
     this._path = [1, 0, 0, -1, 0, 0];
     this._map = null;
     this._opacity = 1;
