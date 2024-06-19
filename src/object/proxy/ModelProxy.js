@@ -103,10 +103,10 @@ export default class ModelProxy extends EffectProxy {
 
     const { scene, animations } = await this.app.loader.load(url);
 
-    const sceneName = scene.name;
-    scene.name = this.id;
+    // const sceneName = scene.name;
+    // scene.name = this.id;
     scene._createUniqueName();
-    scene.name = sceneName;
+    // scene.name = sceneName;
 
     // index存储
     await this.app.indexdb.resolveMedia(url, undefined, this.name);
@@ -231,7 +231,7 @@ export default class ModelProxy extends EffectProxy {
       });
     } else {
       ObjectUtils.utilsTraverseData(children, el => {
-        target = this.objects.getObject3dByName(el.name, node); // 子节点初始化时通过名称查询
+        target = this.objects.getObject3dByName(el.name, node.model); // 子节点初始化时通过名称查询
         if (!target) return;
         if (!target._hasProxy() || force) {
           let params;
