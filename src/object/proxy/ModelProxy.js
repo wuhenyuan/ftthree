@@ -196,7 +196,7 @@ export default class ModelProxy extends EffectProxy {
       this.animation = data.animation;
       this.isLoop = data.isLoop;
       // children
-      this.deserializeChildren(data.children, force);
+      this.deserializeChildren(data, force);
     }
 
     if (data.complete) data.complete(this);
@@ -212,10 +212,12 @@ export default class ModelProxy extends EffectProxy {
    * @param children - 子节点数据，无数据会根据模型的子节点初始化数据
    * @param force - 是否强制更新子代理，复制的对象强制更新userdata数据
    */
-  deserializeChildren(children, force) {
+  deserializeChildren(data, force) {
     const { node } = this;
     let target;
-    if (!children || !children.length) {
+    let _children = data.children;
+    console.log(data.children);
+    if (!_children || !_children.length) {
       // 根据node的层级关系创建数据
       ObjectUtils.utilsTraverseData(node.model.children, el => {
         if (el.ignoreTraverse) return;
@@ -230,9 +232,19 @@ export default class ModelProxy extends EffectProxy {
         }
       });
     } else {
-      ObjectUtils.utilsTraverseData(children, el => {
+      ObjectUtils.utilsTraverseData(_children, el => {
         target = this.objects.getObject3dByName(el.name, node.model); // 子节点初始化时通过名称查询
-        if (!target) return;
+        if (!target && el.parent) {
+          console.log('reset name');
+          const pName = el.parent.name || 'TEMP';
+          const uint8 = new TextEncoder().encode(pName);
+          el.name = el.name + `_$|$` + uint8.join('');
+          target = this.objects.getObject3dByName(el.name, node.model); // 兼容旧场景已经存在重命名的模型
+        }
+        if (!target) {
+          console.log(`存在丢失节点，请检查${el}`);
+          return;
+        };
         if (!target._hasProxy() || force) {
           let params;
           if (!el.type || !ProxyMappingType[el.type]) {
@@ -245,7 +257,7 @@ export default class ModelProxy extends EffectProxy {
           }
           this.objects.createObjectFromNode(params, target);
         }
-      });
+      }, true);
     }
   }
 
