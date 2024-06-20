@@ -409,10 +409,10 @@ const config = {
                 "enable": false
             },
             "fxaa": {
-                "enable": false
+                "enable": true
             },
             "msaa": {
-                "enable": true,
+                "enable": false,
                 "samples": 4
             },
             "flow": {

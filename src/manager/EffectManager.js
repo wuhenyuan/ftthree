@@ -365,11 +365,11 @@ class EffectManager {
   }
 
   addFxaaEffect(opts) {
-    const effect = new FXAAEffect({ blendFunction: BlendFunction.SET });
-    effect.samples = opts.samples || 16;
-    effect.minEdgeThreshold = opts.minEdgeThreshold || 0.01;
-    effect.maxEdgeThreshold = opts.maxEdgeThreshold || 1;
-    effect.subpixelQuality = opts.subpixelQuality || 1;
+    const effect = new FXAAEffect({ blendFunction: BlendFunction.NORMAL });
+    effect.samples =  16;
+    effect.minEdgeThreshold = 0.1;
+    effect.maxEdgeThreshold = 0.1;
+    effect.subpixelQuality = 1;
     effect.enabled = opts.enable;
     effect.name = 'fxaa';
     this.fxaaEffect = effect;
