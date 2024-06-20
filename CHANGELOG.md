@@ -1,4 +1,4 @@
-## 1.0.1 (2024-06-19)
+## 1.0.1 (2024-06-20)
 
 
 ### ✨ Features | 新功能
@@ -335,6 +335,7 @@
 * 完善墙体效果，以及新增示例 ([ea063b8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ea063b8))
 * 修复上升粒子由于渲染顺序不正确导致的效果问题 ([d71e0b5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d71e0b5))
 * **components:**  调整上升粒子 ([40a719d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/40a719d))
+* **components:**  解决隐藏图标恢复后未被隐藏与图标文字坐标错乱问题 ([9e6a667](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e6a667))
 * **components:**  完善图标，修复update可能出现的显示/隐藏错误问题 ([53b4f58](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/53b4f58))
 * **components:**  新增图标 ([d85f477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d85f477))
 * **components): docs(components:** 调整文档内容 ([d4c3c36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d4c3c36))
@@ -413,6 +414,7 @@
 * **components:** 合并代码 ([b0d746c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0d746c))
 * **components:** 合并序列帧动画 ([f27cacc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f27cacc))
 * **components:** 加载器新增贴图加载 ([1248080](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1248080))
+* **components:** 兼容旧场景配置存在重命名问题模型的恢复问题 ([fe7d4d4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fe7d4d4))
 * **components:** 兼容没加载完就设置path问题 ([714dcea](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/714dcea))
 * **components:** 兼容任意模型外部名称修改 ([2e0f1ee](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2e0f1ee))
 * **components:** 兼容线动态计算包围盒 ([cc9f351](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cc9f351))
@@ -604,6 +606,7 @@
 * **components:** 优化射线排除内容兼容代理对象和节点对象 ([8497bef](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8497bef))
 * **components:** 优化实例化默认射线无法被选中问题 ([7ed8c92](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ed8c92))
 * **components:** 优化事件管理 ([5d75d55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d75d55))
+* **components:** 优化体积云12点正时闪硕问题 ([55dfca8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/55dfca8))
 * **components:** 优化体积云与粒子的深度问题 ([4577329](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4577329))
 * **components:** 优化线框透明度设置无效问题 ([3935068](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3935068))
 * **components:** 优化线框问题 ([bba3b87](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bba3b87))
@@ -628,6 +631,7 @@
 * **components:** baseobject基类 ([267311a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/267311a))
 * **components:** css3dresize失效问题修复 ([dff722a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dff722a))
 * **components:** d修复网格热力BUG ([c11c038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c11c038))
+* **components:** fxaa效果调整 ([90dbb2b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/90dbb2b))
 * **components:** renderer引入多渲染目标，对后处理逻辑进行优化 ([bb75208](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bb75208))
 * **components:** sdk兼容BI编辑器的导出配置 ([d1d667e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d1d667e))
 * **components:** sdk新增体积光 体积云 ([4d17e36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4d17e36))

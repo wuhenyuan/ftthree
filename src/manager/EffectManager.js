@@ -365,7 +365,7 @@ class EffectManager {
   }
 
   addFxaaEffect(opts) {
-    const effect = new FXAAEffect({ blendFunction: BlendFunction.NORMAL });
+    const effect = new FXAAEffect({ blendFunction: BlendFunction.SCREEN });
     effect.samples =  16;
     effect.minEdgeThreshold = 0.1;
     effect.maxEdgeThreshold = 0.1;
