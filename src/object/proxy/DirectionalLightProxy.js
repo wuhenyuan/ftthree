@@ -165,6 +165,30 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.camera.scope;
   }
 
+  set distance(value) {
+    this._distance = value;
+  }
+
+  get distance() {
+    return this._distance;
+  }
+
+  set rotateY(value) {
+    this._rotateY = value;
+  }
+
+  get rotateY() {
+    return this._rotateY;
+  }
+
+  set rotateX(value) {
+    this._rotateX = value;
+  }
+
+  get rotateX() {
+    return this._rotateX;
+  }
+
   /**
    *  序列化方法
    */
@@ -199,6 +223,9 @@ export default class DirectionalLightProxy extends LightProxy {
       this.resetProperty('scope', data);
       this.resetProperty('radius', data);
       this.resetProperty('isHelper', data);
+      this.resetProperty('distance', data);
+      this.resetProperty('rotateX', data);
+      this.resetProperty('rotateY', data);
     }
   }
 }
