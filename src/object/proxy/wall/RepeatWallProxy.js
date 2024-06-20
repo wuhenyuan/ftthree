@@ -67,20 +67,6 @@ export default class RepeatWallProxy extends WallProxy {
 
     if (facePosition === 1 || facePosition === -1) this.createWallFace();
 
-    // if (facePosition === 1 || facePosition === -1) {
-    //   this.node.createFace({
-    //     facePosition,
-    //     color: faceColor,
-    //     faceOpacity,
-    //     faceMap: this.faceMapTexture,
-    //     faceAlphaMap: this.faceAlphaMapTexture,
-    //     repeat: faceRepeat,
-    //     callback,
-    //     position,
-    //     scale,
-    //     path
-    //   });
-    // }
     if (this.wall) {
       this.speed = speed;
       this.glow = glow;

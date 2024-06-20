@@ -49,13 +49,15 @@ export default class FlowCurveProxy extends LineProxy {
   }
 
   createFlowCurve() {
-    const { name, id, speed, width, faceCamera, radius, path, subdivide, ...style } = this.data;
+    const { name, id, speed, width, faceCamera, radius, path, subdivide, glow, ...style } =
+      this.data;
     this.speed = speed;
     this.style = { ...style, map: this.texture, path, width };
     this.width = width;
     this.faceCamera = Number(faceCamera) || 0;
     this.radius = radius || [];
     this.path = path;
+    this.glow = glow;
     this.subdivide = subdivide;
     this.node.lineMaterial.uniforms.resolution.value.set(this.app.size[0], this.app.size[1]);
     this.node.lineGeometry.points = this.node.getPoints(path, subdivide);

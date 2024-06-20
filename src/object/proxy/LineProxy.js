@@ -174,11 +174,11 @@ export default class LineProxy extends BaseProxy {
     this._glow = value;
     if (_value) {
       this.node.traverse(el => {
-        this.app.EffectManager.bloomEffect.selection.add(el);
+        if (!el.ignoreTraverse) this.app.EffectManager.bloomEffect.selection.add(el);
       });
     } else {
       this.node.traverse(el => {
-        this.app.EffectManager.bloomEffect.selection.delete(el);
+        if (!el.ignoreTraverse) this.app.EffectManager.bloomEffect.selection.delete(el);
       });
     }
   }

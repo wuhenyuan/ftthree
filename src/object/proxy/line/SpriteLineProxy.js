@@ -11,7 +11,7 @@ export default class SpriteLineProxy extends LineProxy {
   }
 
   createSpriteLine() {
-    const { name, id, speed, width, faceCamera, radius, path, ...style } = this.data;
+    const { name, id, speed, width, faceCamera, radius, path, glow, ...style } = this.data;
     this.speed = speed;
     this.style = { ...style, map: this.texture, path, width };
 
@@ -19,6 +19,7 @@ export default class SpriteLineProxy extends LineProxy {
     this.faceCamera = Number(faceCamera) || 0;
     this.radius = radius || [];
     this.path = path;
+    this.glow = glow;
     this.node.lineMaterial.uniforms.resolution.value.set(this.app.size[0], this.app.size[1]);
     this.app.animationManager.regist(`${name}Update_${id}`, this.update.bind(this));
   }
