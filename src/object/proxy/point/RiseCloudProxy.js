@@ -14,7 +14,7 @@ export default class RiseCloudProxy extends BaseProxy {
    * @param {number} params.maxHeight - 粒子上升的最高高度
    * @param {number} params.minHeight - 粒子上升的最小高度
    * @param {number} params.height - 粒子最初高度
-   * @param {number} params.scale - 粒子比例大小
+   * @param {number} params.size - 粒子比例大小
    * @param {number} params.speed - 粒子上升速度
    * @param {string} params.url - 粒子图片路径
    * @param {string} params.color - 粒子颜色
@@ -129,12 +129,20 @@ export default class RiseCloudProxy extends BaseProxy {
     this.position = position;
     this.node.createPoint(this.data);
     // 注册动画
-    this.app.animationManager.regist(`${name}Update_${id}`, this.update.bind(this));
+    this.app.animationManager.regist(`${name}Update_${id}`, this.updateAnimation.bind(this));
   }
 
-  update() {
+  updateAnimation() {
     this.node.update();
   }
-  
 
+  update(data) {
+    this.resetProperty('count', data);
+    this.resetProperty('speed', data);
+    this.resetProperty('maxHeight', data);
+    this.resetProperty('minHeight', data);
+    this.resetProperty('bounds', data);
+    this.resetProperty('size', data);
+    this.resetProperty('color', data);
+  }
 }
