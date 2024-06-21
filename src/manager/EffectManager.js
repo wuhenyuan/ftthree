@@ -340,14 +340,14 @@ class EffectManager {
    */
   addSmaaEffect(opts) {
     const effect = new SMAAEffect({
-      // blendFunction: BlendFunction.SCREEN,
+      blendFunction: BlendFunction.MULTIPLY,
       preset: SMAAPreset.MEDIUM,
       edgeDetectionMode: EdgeDetectionMode.COLOR,
       predicationMode: PredicationMode.DEPTH
     });
     this.smaaEffect = effect;
     this.smaaEffect.enabled = opts.enable;
-    this.smaaEffect.edgeDetectionMaterial.setEdgeDetectionThreshold(0.05);
+    // this.smaaEffect.edgeDetectionMaterial.setEdgeDetectionThreshold(0.05);
     // this.enableSmaa = opts.enable;
     const pass = new EffectPass(this._camera, this.smaaEffect);
     pass.name = 'smaaPass';
@@ -365,10 +365,10 @@ class EffectManager {
   }
 
   addFxaaEffect(opts) {
-    const effect = new FXAAEffect({ blendFunction: BlendFunction.SCREEN });
+    const effect = new FXAAEffect({ blendFunction: BlendFunction.MULTIPLY });
     effect.samples =  16;
-    effect.minEdgeThreshold = 0.1;
-    effect.maxEdgeThreshold = 0.1;
+    effect.minEdgeThreshold = 0.03;
+    effect.maxEdgeThreshold = 0.3;
     effect.subpixelQuality = 1;
     effect.enabled = opts.enable;
     effect.name = 'fxaa';
