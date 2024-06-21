@@ -1,15 +1,11 @@
 import { BaseUtils, MathTool, ObjectUtils } from '../utils';
 import { _transformEvent } from '../events';
+import { TransformModeMap } from '../enum';
 
 /**
  * @param ObjectClass
  */
 
-const modeMap = {
-  translate: 'position',
-  rotate: 'rotation',
-  scale: 'scale'
-};
 export default class Base {
   constructor(app) {
     this.app = app;
@@ -259,7 +255,7 @@ export default class Base {
 
   updateTransForm(mode) {
     if (!this.node) return;
-    const _mode = modeMap[mode];
+    const _mode = TransformModeMap[mode];
     let target = this.node;
     if (this.isInstanced) target = this.node.proxyGroup;
     let value = target[_mode].toArray();

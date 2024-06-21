@@ -8,6 +8,7 @@ import {
   _hoverOutEvent,
   _transformEvent,
   _transformEndEvent,
+  _transformStartEvent,
   _keyDownEvent,
   _keyUpEvent,
   _pointerDownEvent,
@@ -176,6 +177,36 @@ export default class EventManager extends EventEmitter {
   }
 
   /**
+   * 触发对象矩阵变换开始触发事件
+   *
+   * @param {object} obj - 绑定事件的对象
+   * @param context
+   * @param object
+   * @param {string} mode - 变换的方式
+   */
+  emitTransformStartEvent(context, object, mode) {
+    // TransformController
+    this.emit(_transformStartEvent.type, context, {
+      mode,
+      object
+    });
+
+    let target = object.node;
+    if (object.isInstanced) target = object.node.proxyGroup;
+
+    // Node
+    target.dispatchEvent(_transformStartEvent);
+
+    // Proxy
+    if (object) {
+      this.emit(_transformStartEvent.type, object, {
+        mode,
+        object
+      });
+    }
+  }
+
+  /**
    * 触发对象矩阵变换结束触发事件
    *
    * @param {object} obj - 绑定事件的对象
@@ -264,6 +295,10 @@ export default class EventManager extends EventEmitter {
       };
     }
     this.emit(emitEvent.type, null, data);
+  }
+
+  emitHistoryChanged(cmd, ...args) {
+
   }
 
   /**

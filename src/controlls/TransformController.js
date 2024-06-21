@@ -58,6 +58,19 @@ export default class TransformController extends BaseController {
       this.app.input.signControlState(true); // 控制器操作过程中停用input的输入
     });
 
+    controls.addEventListener( 'mouseDown', event => {
+      const { object } = event.target;
+      if (object) {
+        const target = this.app.getObjectByNode(object);
+
+        if (target) {
+          this.app.events.emitTransformStartEvent(this, target, event.target.mode);
+        }
+  
+      }
+      
+    } );
+
     controls.addEventListener('mouseUp', event => {
       const { object } = event.target;
       if (object) {
@@ -70,6 +83,7 @@ export default class TransformController extends BaseController {
       setTimeout(() => {
         this.app.input.signControlState(false);
       }, 50);
+
     });
 
     return controls;

@@ -256,6 +256,13 @@ const MOUSE = {
   NONE: -1
 };
 
+
+const TransformModeMap = {
+  translate: 'position',
+  rotate: 'rotation',
+  scale: 'scale'
+};
+
 export {
   ProjectionType,
   ViewMode,
@@ -270,5 +277,6 @@ export {
   OutputColorSpace,
   Luts,
   PostEffectType,
-  MOUSE
+  MOUSE,
+  TransformModeMap
 };
