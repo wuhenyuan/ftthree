@@ -267,14 +267,14 @@ export default class IconNode extends BaseNode {
     setTimeout(() => {
       this.updateReferenceLength();
       this.setContentOffset(el, style);
-    }, 200);
+    }, 500);
   }
 
   // 更新移动参照长度
   updateReferenceLength() {
     const iconBackground = this.backgroundElement;
 
-    const h = iconBackground.style.height.split(`px`)[0];
+    const h = this.backgroundElement.style.height ? iconBackground.style.height.split(`px`)[0] : 80;
 
     this.referenceLength = h / 1.65;
   }
