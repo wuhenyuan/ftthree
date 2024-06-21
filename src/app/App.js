@@ -441,7 +441,7 @@ class App {
       .concat(icons)
       .concat(layers)
       .concat(effects)
-      .concat(spaceEffect);
+      .concat(spaceEffect || []);
 
     this.count = objects.length;
     this.currentCount = 0;
