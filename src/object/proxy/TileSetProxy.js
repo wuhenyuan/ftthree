@@ -28,7 +28,7 @@ export default class TileSetProxy extends BaseProxy {
   /**
    * 加载资源
    *
-   * @param {Object} data - 数据
+   * @param {object} data - 数据
    */
   load(data) {
     const { url, errorTarget, size } = data;
@@ -77,7 +77,8 @@ export default class TileSetProxy extends BaseProxy {
     this.tilesRenderer.group.parent.updateMatrixWorld(true);
     this.app.camera.object.updateMatrixWorld();
     this.tilesRenderer.update();
-    this.app.renderer.render(this.app.scene, this.app.camera.object);
+    // 避免重复渲染 场景卡顿
+    // this.app.renderer.render(this.app.scene, this.app.camera.object);
   }
 
   /**
@@ -94,7 +95,7 @@ export default class TileSetProxy extends BaseProxy {
     if (data.url && (data.url !== this.url || !this.node)) {
       this.createNode(data);
       if (this.node) {
-        this.load({errorTarget:this.errorTarget,...data});
+        this.load({ errorTarget: this.errorTarget, ...data });
         super.deserialize(data);
       }
     }
@@ -128,7 +129,7 @@ export default class TileSetProxy extends BaseProxy {
 
   /**
    * @description 误差检测目标数
-   * @param {Number}  value - 资源路径
+   * @param {number}  value - 资源路径
    */
   set errorTarget(value) {
     this._errorTarget = value;
@@ -141,15 +142,15 @@ export default class TileSetProxy extends BaseProxy {
 
   /**
    * @description 设置比例大小
-   * @param {Number}  value - 比例大小
+   * @param {number}  value - 比例大小
    */
-  set size(value){
+  set size(value) {
     this._size = value;
     this.tilesRenderer.group.parent.scale.set(value, value, value);
   }
 
-  get size(){
-    return this._size
+  get size() {
+    return this._size;
   }
 
   update(param) {
