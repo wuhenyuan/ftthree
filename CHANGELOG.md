@@ -1,4 +1,4 @@
-## 1.0.1 (2024-06-20)
+## 1.0.1 (2024-06-21)
 
 
 ### ✨ Features | 新功能
@@ -348,6 +348,7 @@
 * **components): fix(components): fix(components:** 调整水流密度等方法 ([2355c69](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2355c69))
 * **components): fix(components:** 调整水流密度等方法 ([ba4a8f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba4a8f5))
 * **components): fix(components:** 调整透明河流 ([cbc89bb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cbc89bb))
+* **components): fix(components:** 调整fxaa效果的显示 ([462e386](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/462e386))
 * **components): fix(components:** 添加要素图层方法增加回调方法 ([67b405a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67b405a))
 * **components): fix(components:** 修复环境光强度不起效设置bug ([7cefc20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7cefc20))
 * **components): fix(components:** 修复hdr切换bug ([4c6a86c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c6a86c))
@@ -472,6 +473,7 @@
 * **components:** 新版本解决反射材质、水材质失效问题 ([6eb5e49](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6eb5e49))
 * **components:** 新增3dtiles图层的属性、size、errorerrorTarget ([6d76872](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6d76872))
 * **components:** 新增查询对象方法 ([21706fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/21706fb))
+* **components:** 新增撤销恢复功能 ([b7f2472](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b7f2472))
 * **components:** 新增大写相机控制器文件 ([ba9c146](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba9c146))
 * **components:** 新增单体对象的transform事件触发 ([5f0e2a7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f0e2a7))
 * **components:** 新增灯光贴图灯光强度 ([720fb33](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/720fb33))
@@ -609,6 +611,7 @@
 * **components:** 优化事件管理 ([5d75d55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d75d55))
 * **components:** 优化体积云12点正时闪硕问题 ([55dfca8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/55dfca8))
 * **components:** 优化体积云与粒子的深度问题 ([4577329](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4577329))
+* **components:** 优化图标文字坐标计算 ([54fc782](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/54fc782))
 * **components:** 优化线框透明度设置无效问题 ([3935068](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3935068))
 * **components:** 优化线框问题 ([bba3b87](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bba3b87))
 * **components:** 优化相机初始化与fte初始化的冲突问题 ([f5a660f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5a660f))

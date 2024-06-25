@@ -244,6 +244,7 @@ const PostEffectType = {
   normal: ['normalSsrPass'],
   flow:['flowPass'],
   gtao:['gtaoPass', 'outputPass'],
+  sweepTop:['sweepLightFromTopBPass']
 };
 
 const MOUSE = {

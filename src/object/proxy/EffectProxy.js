@@ -135,6 +135,34 @@ export default class EffectProxy extends BaseProxy {
     return this._flow;
   }
 
+  /**
+   * @description  设置是否上下扫光 （半透明没有深度值，不参与扫光）
+   * @param {boolean} value - 是否开启
+   */
+  set sweepTop(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (_value === this._sweepTop || !this.node) return;
+    this._sweepTop = value;
+    if (this.app.EffectManager._passes.sweepTopPass) {
+      if (_value) {
+        this.node.traverse(el => {
+          this.app.EffectManager._passes.sweepTopPass.selectedObjects.push(el);
+        });
+      } else {
+        this.node.traverse(el => {
+          ObjectUtils.utilsArrayRemoveNode(
+            this.app.EffectManager._passes.sweepTopPass.selectedObjects,
+            el
+          );
+        });
+      }
+    }
+  }
+
+  get sweepTop() {
+    return this._sweepTop;
+  }
+
   _updateClippingPlane() {
     this.node.traverse(el => {
       if (el.isMesh) {

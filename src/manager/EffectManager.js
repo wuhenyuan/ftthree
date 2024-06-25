@@ -33,9 +33,10 @@ import LUTEffect from '../effect/LUTEffect';
 import { PostEffectType } from '../enum';
 import ColorCorrectEffect from '../effect/ColorCorrectEffect';
 import SSREffect from '../effect/SsrEffect';
-import FlowPass from '../pass/FlowPass';
-import GTAOPass from '../pass/GTAOPass';
-import OutputPass from '../pass/OutputPass';
+import FlowPass from '../pass/FlowPass';   //  从左到右扫光
+import GTAOPass from '../pass/GTAOPass';   // ssao优化版本
+import OutputPass from '../pass/OutputPass';  
+import SweepLightTopBPass  from '../pass/sweepLightTopBPass';  //  从下到上扫光 
 
 class EffectManager {
   constructor(sceneObj) {
@@ -79,6 +80,7 @@ class EffectManager {
     this.addSsrEffect(_config.postEffect.ssr);
     this.addFlowEffect(_config.postEffect.flow);
     this.addGtaoEffect(_config.postEffect.ssao);
+    this.addSweepLightFromTopB(_config.postEffect.sweepTop);
     this.addEffects();
   }
 
@@ -664,6 +666,29 @@ class EffectManager {
     pass.name = 'outputPass';
     this._passes.outputPass = pass;
     this._effectList.push(this._passes.outputPass);
+  }
+
+  addSweepLightFromTopB(opts) {
+    if (opts === undefined) {
+      opts = {
+        enable: false,
+        color: 0x47fbe7,
+        width: 3,
+        speed: 100
+      };
+    }
+    const lightColor = opts.color ? new Color(opts.color) : new Color('0x47fbe7');
+    const pass = new SweepLightTopBPass(this._renderer, this._scene, this._camera, {
+      speed: opts.speed || 100,
+      color: new Vector4(lightColor.r, lightColor.g, lightColor.b, 1.0),
+      enabled: opts.enable,
+      width: opts.width || 10
+    });
+    pass.name = 'sweepLightFromTopBPass';
+    this._passes.sweepLightFromTopBPass = pass;
+    if (opts.enable) {
+      this._effectList.push(this._passes.sweepLightFromTopBPass);
+    }
   }
 
   set enable(value) {
@@ -1301,6 +1326,86 @@ class EffectManager {
   get flowMaxRadius() {
     return this._passes.flowPass.maxRadius;
   }
+
+
+   /**
+   * @description 设置扫光对象数组
+   * @param  {Array}
+   */
+   set sweepSelectObject(value) {
+    if (Array.isArray(value)) {
+      this._passes.flowPass.selectedObjects = value;
+    }
+  }
+
+  get flowSelectObject() {
+    return this._passes.flowPass.selectedObjects;
+  }
+
+  /**
+   * @description 设置是否开启上下扫光
+   * @param  {boolean}
+   */
+  set enableSweepTop(enable) {
+    this._enableSweepTop = enable;
+    this._passes.sweepLightFromTopBPass.enabled = enable;
+    if (!enable) {
+      this.removeEffect('sweepTop');
+    } else {
+      this.addEffect('sweepTop');
+    }
+  }
+
+  get enableSweepTop() {
+    return this._passes.sweepLightFromTopBPass.enabled;
+  }
+
+  /**
+   * @description 设置上下扫光速度
+   * @param {number} value
+   */
+  set sweepTopSpeed(value) {
+    this._passes.sweepLightFromTopBPass.speed = value;
+  }
+
+  get sweepTopSpeed() {
+    return this._passes.sweepLightFromTopBPass.speed;
+  }
+
+  /**
+   * @description 设置上下扫光颜色
+   * @param {string} value
+   */
+  set sweepTopColor(value) {
+    this._flowColor = value;
+    if (BaseUtils.isColorString(value)) {
+      const color = new Color(value);
+      // eslint-disable-next-line prefer-destructuring
+      this._passes.sweepLightFromTopBPass.lightColor.x = color.r;
+      // eslint-disable-next-line prefer-destructuring
+      this._passes.sweepLightFromTopBPass.lightColor.y = color.g;
+      // eslint-disable-next-line prefer-destructuring
+      this._passes.sweepLightFromTopBPass.lightColor.z = color.b;
+    }
+  }
+
+  get sweepTopColor() {
+    return this._sweepTopColor;
+  }
+
+
+  /**
+   * @description 设置上下扫光宽度
+   */
+  set flowWidth(value) {
+    this._passes.sweepLightFromTopBPass.flowWidth = value;
+  }
+
+  get flowMaxRadius() {
+    return this._passes.sweepLightFromTopBPass.flowWidth;
+  }
+
+
 }
 
 export default EffectManager;

@@ -83,6 +83,12 @@ const postprocessingParams = {
       position: [0, 0, 0],
       speed: 0.5,
       radius: 5000
+    },
+    sweepTop: {
+      enable:false,
+      color: 0x3e706a,
+      speed:100,
+      width:20
     }
   }
 };

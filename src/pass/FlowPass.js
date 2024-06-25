@@ -34,6 +34,8 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 // import MeshCompositeMaterial from '../materials/MeshCompositeMaterial';
 import ringOrigin from '../assets/texture/ring_origin.png';
 
+
+// 扫光通道修正为可传入贴图
 let flowMapPatternTexture;
 new TextureLoader().load(ringOrigin, texture => {
   flowMapPatternTexture = texture;
@@ -500,7 +502,7 @@ class FlowPass extends Pass {
       this._updateMaterialOfNonSelectedObjects(this._nonSelectedObjectsMaterial);
 
       renderer.setRenderTarget(this._maskRenderTarget);
-      renderer.setClearColor(0xffffff, 1);
+      // renderer.setClearColor(0xffffff, 1);
       renderer.clear(true, true, true);
       renderer.render(this._scene, this._camera);
       const flowMatrixScale = 1.0 / radius / 4.0;
@@ -559,6 +561,7 @@ class FlowPass extends Pass {
     } else {
       this._animationStartTime = -1;
       this._flowTextureRTNeedUpdate = false;
+      this.dispose();
     }
   }
 
