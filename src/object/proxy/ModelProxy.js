@@ -310,11 +310,11 @@ export default class ModelProxy extends EffectProxy {
    * @param jsonData
    */
   setAnimationState(jsonData) {
-    const { index, name, state, isAll, isLoop } = jsonData;
+    const { index, name, state, isAll, isLoop, saveLastFrame } = jsonData;
     const list = this.node.currentActions;
     const fun = (action, isPlay) => {
       if (!action) return;
-      if (isPlay) this.node.playAnimation(action, isLoop);
+      if (isPlay) this.node.playAnimation(action, isLoop, saveLastFrame);
       else this.node.stopAnimation(action);
     };
     if (isAll)

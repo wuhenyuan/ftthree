@@ -278,12 +278,15 @@ export default class ModelNode extends BaseNode {
    * @description 播放模型内置动画
    * @param {string} action - 动画
    * @param {boolean} isLoop - 是否循环
+   * @param {boolean} saveLastFrame - 是否停止动画播放到最后一帧
    */
-  playAnimation(action, isLoop = true) {
+  playAnimation(action, isLoop = true, saveLastFrame = false) {
     const loopMode = isLoop ? LoopRepeat : LoopOnce;
     const loopNum = isLoop ? Infinity : 1;
     action.reset();
     action.setLoop(loopMode, loopNum).play();
+    // eslint-disable-next-line no-param-reassign
+    if (!isLoop) action.clampWhenFinished = Boolean(saveLastFrame);
   }
 
   /**
