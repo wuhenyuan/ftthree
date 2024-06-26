@@ -286,7 +286,7 @@ export default class ModelNode extends BaseNode {
     action.reset();
     action.setLoop(loopMode, loopNum).play();
     // eslint-disable-next-line no-param-reassign
-    if (!isLoop) action.clampWhenFinished = Boolean(saveLastFrame);
+    if (!isLoop && saveLastFrame) action.clampWhenFinished = Boolean(saveLastFrame);
   }
 
   /**

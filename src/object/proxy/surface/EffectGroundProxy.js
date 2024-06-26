@@ -16,6 +16,70 @@ import honeycombImage from '../../../assets/texture/ground/honeycomb/111.png';
 import maskImage from '../../../assets/texture/ground/systemIcons/光1.png';
 import mask1Image from '../../../assets/texture/ground/systemIcons/地板面02.png';
 
+import blueGoldImage from '../../../assets/texture/ground/blueGold/geometry1.png';
+import blueGold1Image from '../../../assets/texture/ground/blueGold/geometry7.png';
+import mask2Image from '../../../assets/texture/ground/blueGold/scan.png';
+
+// 科技扫光1
+const blueGold = [
+  {
+    code: 'g1648710934744',
+    name: '特效地面1620697703762',
+    url: blueGoldImage,
+    color: '#6C9EFF',
+    opacity: 0.5,
+    maskUrl: maskImage,
+    flowColor: '#6FAEFF',
+    glowFactor: 15,
+    animationSpeed: 1,
+    groundClearance: -1,
+    repeatFactorX: 10,
+    repeatFactorY: 10
+  },
+  {
+    code: 'g1648710934744',
+    name: '特效地面1620697703762',
+    url: blueGold1Image,
+    color: '#4A90E2',
+    opacity: 0.79,
+    maskUrl: mask2Image,
+    flowColor: '#5A8BF0',
+    glowFactor: 10,
+    animationSpeed: 2,
+    groundClearance: -1,
+    repeatFactorX: 10,
+    repeatFactorY: 10
+  }
+  // {
+  //   code: 'g1648710934744',
+  //   name: '特效地面1624614479485',
+  //   url: blueGold1Image,
+  //   color: 'rgba(255,255,255,1)',
+  //   opacity: 0,
+  //   maskUrl: maskImage,
+  //   flowColor: 'rgba(133,255,255,1)',
+  //   glowFactor: 3.9,
+  //   animationSpeed: 0.1,
+  //   groundClearance: 0,
+  //   repeatFactorX: 10,
+  //   repeatFactorY: 10
+  // },
+  // {
+  //   code: 'g1648710934744',
+  //   name: '特效地面1642834096513',
+  //   url: mask2Image,
+  //   color: 'rgba(8,13,22,1)',
+  //   opacity: 0.6,
+  //   repeatFactorX: 10,
+  //   repeatFactorY: 10,
+  //   maskUrl: maskImage,
+  //   flowColor: '#ffffff',
+  //   glowFactor: 0,
+  //   animationSpeed: 1,
+  //   groundClearance: -3
+  // }
+];
+
 // 科技扫光1
 const blackGold = [
   {
@@ -317,7 +381,8 @@ const paramsKey = {
   blackGold,
   lightBlue,
   blue,
-  honeyCumb
+  honeyCumb,
+  blueGold
 };
 
 export default class EffectGroundProxy extends BaseProxy {
