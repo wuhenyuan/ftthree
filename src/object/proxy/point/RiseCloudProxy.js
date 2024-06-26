@@ -110,7 +110,7 @@ export default class RiseCloudProxy extends BaseProxy {
         if (node.isReady()) {
           super.deserialize(data);
           this.data = data;
-          if (data.complete) data.complete(this);
+          // if (data.complete) data.complete(this);
           this.addRiseCloud();
           this.resetProperty('count', data);
           this.resetProperty('speed', data);
