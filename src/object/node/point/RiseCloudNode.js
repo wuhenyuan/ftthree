@@ -107,8 +107,10 @@ export default class RiseCloudNode extends BaseNode {
   }
 
   set bounds(value) {
-    if (this._bounds !== value) this.updateGeometry();
-    this._bounds = value;
+    if (this._bounds !== value) {
+      this._bounds = value;
+      this.updateGeometry();
+    }
   }
 
   get minHeight() {
@@ -116,8 +118,10 @@ export default class RiseCloudNode extends BaseNode {
   }
 
   set minHeight(value) {
-    if (this._minHeight !== value) this.updateGeometry();
-    this._minHeight = value;
+    if (this._minHeight !== value) {
+      this._minHeight = value;
+      this.updateGeometry();
+    }
   }
 
   get count() {
@@ -125,8 +129,10 @@ export default class RiseCloudNode extends BaseNode {
   }
 
   set count(value) {
-    if (this._count !== value) this.updateGeometry();
-    this._count = value;
+    if (this._count !== value) {
+      this._count = value;
+      this.updateGeometry();
+    }
   }
 
   get maxHeight() {
@@ -145,6 +151,7 @@ export default class RiseCloudNode extends BaseNode {
   set size(value) {
     this._size = value;
     this.material.size = value;
+    this.material.needsUpdate = true;
   }
 
   get speed() {
@@ -257,7 +264,7 @@ export default class RiseCloudNode extends BaseNode {
       } else {
         posY += 27 * (this.speed / 1000);
       }
-       postBufferAttr.setY(i, posY);
+      postBufferAttr.setY(i, posY);
     }
     postBufferAttr.needsUpdate = true;
   }
