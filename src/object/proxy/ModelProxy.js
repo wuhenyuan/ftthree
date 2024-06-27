@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import EffectProxy from './EffectProxy';
 import { StyleMappingType, ProxyMappingType, Layers } from '../../enum';
 import { ObjectUtils } from '../../utils';
@@ -93,6 +94,18 @@ export default class ModelProxy extends EffectProxy {
   }
 
   /**
+   * 设置模型原点
+   */
+  set centerType(value) {
+    this._centerType = value;
+    this.setModelCenterType(value);
+  }
+
+  get centerType() {
+    return this._centerType;
+  }
+
+  /**
    * 加载资源
    *
    * @param {string} url - 资源路径
@@ -139,6 +152,40 @@ export default class ModelProxy extends EffectProxy {
     }
 
     this.app.volumeLightRenderer.registerObject3d(this.node.model);
+  }
+
+  // 设置模型原点
+  setModelCenterType(type) {
+    if (!this.node || !this.node.model) return;
+    const { model } = this.node;
+    if ((!model.boxLocal || model.boxLocal.isEmpty()) && !model.isProxyGroup)
+      // 引用模型没有实体不需重新计算
+      this.setBoxLocal(model);
+
+    const box3 = model.boxLocal;
+    const origin = new Vector3();
+    const size = new Vector3();
+    const center = new Vector3();
+    box3.getCenter(center);
+    box3.getSize(size);
+    origin.copy(center);
+
+    switch (type) {
+      case 'center':
+        break;
+      case 'top':
+        origin.y += size.y / 2;
+        break;
+      case 'bottom':
+        origin.y -= size.y / 2;
+        break;
+      default:
+        origin.set(0, 0, 0);
+    }
+    origin.multiplyScalar(-1);
+    model.position.copy(origin);
+    // this.position = origin.toArray();
+    this.app.helpers.updateBoxHelper(model);
   }
 
   loadModel() {}
