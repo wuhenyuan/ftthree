@@ -185,7 +185,7 @@ export default class ModelProxy extends EffectProxy {
     origin.multiplyScalar(-1);
     model.position.copy(origin);
     // this.position = origin.toArray();
-    this.app.helpers.updateBoxHelper(model);
+    // this.app.helpers.updateBoxHelper(model);
   }
 
   loadModel() {}
