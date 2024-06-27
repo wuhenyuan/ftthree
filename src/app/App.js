@@ -117,7 +117,7 @@ class App {
 
     this.initScene();
     this.initController(params.environment.camera);
-    this.initRenderer(environment.renderer);
+    this.initRenderer(environment);
     this.initCss3dRenderer();
     this.initVolumeLightRenderer();
 
@@ -349,24 +349,34 @@ class App {
     this.fog = params;
   }
 
-  initRenderer(opts) {
+  initRenderer(environment) {
+    const { renderer, background } = environment;
     const defaultOpts = {
       exposure: 0.8,
       clearColor: '#000000',
       toneMapping: 'Linear',
       shadowEnabled: false
     };
-    const params = BaseUtils.parseValue(opts, defaultOpts);
+    const params = BaseUtils.parseValue(renderer, defaultOpts);
+
+    // 是否为无背景
+    const isNoBackgroud = background?.type === 'noBackGround';
     /**
      * @description  渲染器
      */
     this.renderer = new WebGLRenderer({
       antialias: true, // three 默认抗锯齿为msaa
-      alpha: !!this.sceneOpts.attribution
+      // attribution为true时会报错 待修复 先暂时判断其是否为undefined
+      alpha:
+        this.sceneOpts.attribution === undefined
+          ? isNoBackgroud
+            ? true
+            : false
+          : !!this.sceneOpts.attribution
     });
 
     this.renderer.setSize(this.size[0], this.size[1]);
-    this.renderer.setClearColor(params.clearColor || '#000000', 1);
+    this.renderer.setClearColor(params.clearColor || '#000000', isNoBackgroud ? 0 : 1);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = params.exposure || 1;
