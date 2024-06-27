@@ -95,7 +95,8 @@ class ExtendPMREM {
           this.equirectangularMapCache.set(path, rt);
         });
       } else if (type === 'none') {
-        return Promise.resolve({ envMap: null });
+        resolve({ envMap: null });
+        if (callback) callback(null);
       }
     });
   }
