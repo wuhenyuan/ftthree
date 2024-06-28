@@ -355,21 +355,22 @@ class EffectManager {
    * @param {object} opts
    */
   addBloomEffect(opts) {
-    const effect = new UnRealBloomEffect(this._scene, this._camera, {
+    const bloomEffect = new UnRealBloomEffect(this._scene, this._camera, {
       blendFunction: BlendFunction.ADD,
       luminanceThreshold: opts.threshold || 0.01,
-      luminanceSmoothing: opts.smoothing || 0.025,
+      luminanceSmoothing: 0.025,
       mipmapBlur: true,
-      intensity: opts.strength || 10
+      intensity: opts.strength || 1
     });
 
-    effect.strength = opts.strength;
-    effect.radius = opts.radius;
-    effect.threshold = opts.threshold;
-    effect.enabled = opts.enable;
-    this.bloomEffect = effect; // 泛光后处理pass
-    this.bloomEffect.selection.layer = 1;
-    const pass = new EffectPass(this._camera, this.bloomEffect);
+    bloomEffect.strength = opts.strength * 2;
+    bloomEffect.radius = opts.radius;
+    bloomEffect.threshold = opts.threshold;
+    bloomEffect.enabled = opts.enable;
+    // this.bloomEffect = effect; // 泛光后处理pass
+    bloomEffect.selection.layer = 1;
+    const pass = new EffectPass(this._camera, bloomEffect);
+    pass.bloomEffect = bloomEffect;
     this._passes.bloomPass = pass;
     pass.name = 'bloomPass';
     pass.enabled = opts.enable;
@@ -386,7 +387,7 @@ class EffectManager {
     const effect = new GlobalBloomEffect({
       blendFunction: BlendFunction.SCREEN,
       luminanceThreshold: opts.threshold || 0.01,
-      luminanceSmoothing: opts.smoothing || 0.025,
+      luminanceSmoothing: 0.1,
       resolutionScale: 1,
       intensity: opts.strength || 1,
       mipmapBlur: true
@@ -395,8 +396,9 @@ class EffectManager {
     effect.radius = opts.radius;
     effect.threshold = opts.threshold;
     effect.enabled = opts.enable;
-    this.globalBloomEffect = effect;
-    const pass = new EffectPass(this._camera, this.globalBloomEffect);
+    // this.globalBloomEffect = effect;
+    const pass = new EffectPass(this._camera, effect);
+    pass.globalBloomEffect = effect;
     this._passes.globalBloomPass = pass;
     pass.name = 'globalBloomPass';
     pass.enabled = opts.enable;
@@ -630,8 +632,9 @@ class EffectManager {
    */
   addColorCorrectEffect(opts) {
     const effect = new ColorCorrectEffect(opts);
-    this.colorCorrectEffect = effect;
+    // this.colorCorrectEffect = effect;
     const pass = new EffectPass(this._camera, effect);
+    pass.colorCorrectEffect = effect;
     pass.enabled = opts.enable;
     pass.name = 'colorCorrectPass';
     this._passes.colorCorrectPass = pass;
@@ -777,8 +780,8 @@ class EffectManager {
    */
   set enableBloom(enable) {
     this._enableBloom = enable;
-    this.bloomEffect.enabled = enable;
-    this.bloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
+    this._passes.bloomPass.bloomEffect.enabled = enable;
+    this._passes.bloomPass.bloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
     this._passes.bloomPass.enabled = enable;
     if (!enable) {
       this.removeEffect('bloom');
@@ -792,27 +795,27 @@ class EffectManager {
   }
 
   set bloomRadius(value) {
-    this.bloomEffect.radius = value;
+    this._passes.bloomPass.bloomEffect.radius = value;
   }
 
   get bloomRadius() {
-    return this.bloomEffect.radius;
+    return this._passes.bloomPass.bloomEffect.radius;
   }
 
   set bloomThreshold(value) {
-    this.bloomEffect.threshold = value;
+    this._passes.bloomPass.bloomEffect.threshold = value;
   }
 
   get bloomThreshold() {
-    return this.bloomEffect.threshold;
+    return this._passes.bloomPass.bloomEffect.threshold;
   }
 
   set bloomStrength(value) {
-    this.bloomEffect.strength = value;
+    this._passes.bloomPass.bloomEffect.strength = value * 2;
   }
 
   get bloomStrength() {
-    return this.bloomEffect.strength;
+    return this._passes.bloomPass.bloomEffect.strength / 2;
   }
 
   /**
@@ -821,8 +824,8 @@ class EffectManager {
    */
   set enableGlobalBloom(enable) {
     this._enableGlobalBloom = enable;
-    this.globalBloomEffect.enabled = enable;
-    this.globalBloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
+    this._passes.globalBloomPass.globalBloomEffect.enabled = enable;
+    this._passes.globalBloomPass.globalBloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
     this._passes.globalBloomPass.enabled = enable;
     if (!enable) {
       this.removeEffect('globalBloom');
@@ -836,27 +839,27 @@ class EffectManager {
   }
 
   set globalbloomRadius(value) {
-    this.globalBloomEffect.radius = value;
+    this._passes.globalBloomPass.globalBloomEffect.radius = value;
   }
 
   get globalbloomRadius() {
-    return this.globalBloomEffect.radius;
+    return this._passes.globalBloomPass.globalBloomEffect.radius;
   }
 
   set globalbloomThreshold(value) {
-    this.globalBloomEffect.threshold = value;
+    this._passes.globalBloomPass.globalBloomEffect.threshold = value;
   }
 
   get globalbloomThreshold() {
-    return this.globalBloomEffect.threshold;
+    return this._passes.globalBloomPass.globalBloomEffect.threshold;
   }
 
   set globalbloomStrength(value) {
-    this.globalBloomEffect.strength = value;
+    this._passes.globalBloomPass.globalBloomEffect.strength = value;
   }
 
   get globalbloomStrength() {
-    return this.globalBloomEffect.strength;
+    return this._passes.globalBloomPass.globalBloomEffect.strength;
   }
 
   set enableFxaa(enable) {
@@ -1171,59 +1174,59 @@ class EffectManager {
   }
 
   set colorCorrectExposure(value) {
-    this.colorCorrectEffect.exposure = value;
+    this._passes.colorCorrectPass.colorCorrectEffect.exposure = value;
   }
 
   get colorCorrectExposure() {
-    return this.colorCorrectEffect.exposure;
+    return this._passes.colorCorrectPass.colorCorrectEffect.exposure;
   }
 
   set colorCorrectBrightness(value) {
-    this.colorCorrectEffect.brightness = value;
+    this._passes.colorCorrectPass.colorCorrectEffect.brightness = value;
   }
 
   get colorCorrectBrightness() {
-    return this.colorCorrectEffect.brightness;
+    return this._passes.colorCorrectPass.colorCorrectEffect.brightness;
   }
 
   set colorCorrectContrast(value) {
-    this.colorCorrectEffect.contrast = value;
+    this._passes.colorCorrectPass.colorCorrectEffect.contrast = value;
   }
 
   get colorCorrectContrast() {
-    return this.colorCorrectEffect.contrast;
+    return this._passes.colorCorrectPass.colorCorrectEffect.contrast;
   }
 
   set colorCorrectSaturation(value) {
-    this.colorCorrectEffect.saturation = value;
+    this._passes.colorCorrectPass.colorCorrectEffect.saturation = value;
   }
 
   get colorCorrectSaturation() {
-    return this.colorCorrectEffect.saturation;
+    return this._passes.colorCorrectPass.colorCorrectEffect.saturation;
   }
 
   set colorCorrectTemperature(value) {
-    this.colorCorrectEffect.temperature = value;
+    this._passes.colorCorrectPass.colorCorrectEffect.temperature = value;
   }
 
   get colorCorrectTemperature() {
-    return this.colorCorrectEffect.temperature;
+    return this._passes.colorCorrectPass.colorCorrectEffect.temperature;
   }
 
   set colorCorrectTint(value) {
-    this.colorCorrectEffect.tint = value;
+    this._passes.colorCorrectPass.colorCorrectEffect.tint = value;
   }
 
   get colorCorrectTint() {
-    return this.colorCorrectEffect.tint;
+    return this._passes.colorCorrectPass.colorCorrectEffect.tint;
   }
 
   set colorCorrectHue(value) {
-    this.colorCorrectEffect.hue = value;
+    this._passes.colorCorrectPass.colorCorrectEffect.hue = value;
   }
 
   get colorCorrectHue() {
-    return this.colorCorrectEffect.hue;
+    return this._passes.colorCorrectPass.colorCorrectEffect.hue;
   }
 
   set enableSsr(enable) {
