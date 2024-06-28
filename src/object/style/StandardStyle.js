@@ -195,8 +195,14 @@ export default class StandardStyle extends MaterialStyle {
    */
   set metalnessMap(value) {
     if (value === this._metalnessMap && value !== null) return;
-    this._metalnessMap = value;
-    super.handleMapProperty('metalnessMap', value);
+    let _value = null;
+    if (value?.isTexture) {
+      _value = ObjectUtils.utilsTexture2DataURL(value);
+    } else {
+      _value = value;
+    }
+    this._metalnessMap = _value;
+    super.handleMapProperty('metalnessMap', _value);
   }
 
   get metalnessMap() {
