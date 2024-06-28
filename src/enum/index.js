@@ -108,7 +108,7 @@ const ProxyMappingType = {
   lightIcon: 'LightIcon',
   tileSet: 'TileSet',
   smog: 'Smog',
-  material:'Material'
+  material: 'Material'
 };
 
 /**
@@ -143,7 +143,7 @@ const NodeMappingType = {
   group: 'Group',
   tileSet: 'TileSet',
   smog: 'Smog',
-  material:'Material'
+  material: 'Material'
 };
 
 /**
@@ -157,7 +157,7 @@ const StyleMappingType = {
   Common: 'Standard', // 模型子节点默认样式
   Icon: 'Icon', // 图标样式
   LightIcon: 'LightIcon', // 灯光图标样式
-  Material:'Standard'
+  Material: 'Standard'
 };
 
 /**
@@ -242,9 +242,13 @@ const PostEffectType = {
   colorCorrect: ['colorCorrectPass'],
   ssr: ['depthSSRPass', 'ssrPass'],
   normal: ['normalSsrPass'],
-  flow:['flowPass'],
-  gtao:['gtaoPass', 'outputPass'],
-  sweepTop:['sweepLightFromTopBPass']
+  flow: ['flowPass'],
+  // gtao: ['gtaoPass', 'outputPass'],
+  gtao:['gtaoPass'],
+  sweepTop: ['sweepLightFromTopBPass'],
+  renderPass: ['renderPass'],
+  toneMapping: ['toneMappingPass'],
+  cacheBuffer: ['cacheBufferPass']
 };
 
 const MOUSE = {
@@ -256,7 +260,6 @@ const MOUSE = {
   PAN: 2,
   NONE: -1
 };
-
 
 const TransformModeMap = {
   translate: 'position',

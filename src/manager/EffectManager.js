@@ -33,10 +33,11 @@ import LUTEffect from '../effect/LUTEffect';
 import { PostEffectType } from '../enum';
 import ColorCorrectEffect from '../effect/ColorCorrectEffect';
 import SSREffect from '../effect/SsrEffect';
-import FlowPass from '../pass/FlowPass';   //  从左到右扫光
-import GTAOPass from '../pass/GTAOPass';   // ssao优化版本
-import OutputPass from '../pass/OutputPass';  
-import SweepLightTopBPass  from '../pass/sweepLightTopBPass';  //  从下到上扫光 
+import FlowPass from '../pass/FlowPass'; //  从左到右扫光
+import GTAOPass from '../pass/GTAOPass'; // ssao优化版本
+import OutputPass from '../pass/OutputPass';
+import SweepLightTopBPass from '../pass/sweepLightTopBPass'; //  从下到上扫光
+import CacheBufferPass from '../pass/cacheBufferPass';
 
 class EffectManager {
   constructor(sceneObj) {
@@ -49,6 +50,30 @@ class EffectManager {
     this._renderer = renderer;
     this._camera = camera;
     this._objectManager = objectManager;
+    this.cachedPasses = -1;
+    this._passOrder = [
+      'renderPass',
+      'toneMappingPass',
+      'gtaoPass',
+      // 'outputPass',
+      'globalBloomPass',
+      'bloomPass',
+      'normalSsrPass',
+      'depthSSRPass',
+      'ssrPass',
+      'dofPass',
+      'lutPass',
+      'colorCorrectPass',
+      'outlinePass',
+      'savePass',
+      'blurTexturePass',
+      'blurPass',
+      'flowPass',
+      'sweepLightFromTopBPass',
+      // 'cacheBufferPass', // 缓存缓冲区
+      'smaaPass',
+      'fxaaPass'
+    ]; // 后处理排序,目前最优解排序
   }
 
   setConfig(value) {
@@ -64,23 +89,25 @@ class EffectManager {
     const { _config } = this;
     this.addPostEffect(_config.postEffect.enable);
     this.addToneEffect();
+    this.addGtaoEffect(_config.postEffect.ssao);
+    this.addGlobalBloom(_config.postEffect.globalBloom);
+    this.addBloomEffect(_config.postEffect.bloom);
+    this.addNormalPass(_config.postEffect.ssr.enable);
+    this.addSsrDepthPass();
+    this.addSsrEffect(_config.postEffect.ssr);
+    this.addDofEffect(_config.postEffect.dof);
+    this.addLutEffect(_config.postEffect.lut);
+    this.addColorCorrectEffect(_config.postEffect.colorCorrect);
+    this.addOutlineEffect(_config.postEffect.outline);
+    this.addBlurEffect(_config.postEffect.edgeBlur);
+    // this.addSsaoEffect(_config.postEffect.ssao);
+    this.addFlowEffect(_config.postEffect.flow);
+    this.addSweepLightFromTopB(_config.postEffect.sweepTop);
+    // 缓存缓冲区
+    // this.addCacheBufferEffect();
     this.addSmaaEffect(_config.postEffect.smaa);
     this.addMsaaEffect(_config.postEffect.msaa);
     this.addFxaaEffect(_config.postEffect.fxaa);
-    this.addGlobalBloom(_config.postEffect.globalBloom);
-    this.addBloomEffect(_config.postEffect.bloom);
-    this.addLutEffect(_config.postEffect.lut);
-    this.addOutlineEffect(_config.postEffect.outline);
-    this.addNormalPass(false, _config.postEffect.ssr.enable);
-    this.addSsrDepthPass();
-    this.addBlurEffect(_config.postEffect.edgeBlur);
-    this.addDofEffect(_config.postEffect.dof);
-    this.addColorCorrectEffect(_config.postEffect.colorCorrect);
-    // this.addSsaoEffect(_config.postEffect.ssao);
-    this.addSsrEffect(_config.postEffect.ssr);
-    this.addFlowEffect(_config.postEffect.flow);
-    this.addGtaoEffect(_config.postEffect.ssao);
-    this.addSweepLightFromTopB(_config.postEffect.sweepTop);
     this.addEffects();
   }
 
@@ -135,20 +162,11 @@ class EffectManager {
     this.enableGtao = config.ssao.enable;
     this.gtaoIntensity = config.ssao.intensity;
     this.gtaoRadius = config.ssao.radius;
-  }
-
-  addPostEffect(enable) {
-    if (enable && !this.composer) {
-      this.composer = new EffectComposer(this._renderer, {
-        // multisampling: Math.min(4, this._renderer.capabilities.maxSamples)
-      });
-      this.composer.addPass(new RenderPass(this._scene, this._camera));
-      this.enable = enable;
-    }
+    // 补充从下到上扫光后处理
   }
 
   /**
-   * @description 设置渲染到屏幕上
+   * @description 设置最后一个pass渲染到屏幕上
    */
   setRenderToScreen() {
     // eslint-disable-next-line no-restricted-syntax
@@ -162,10 +180,26 @@ class EffectManager {
     if (!e) return -1;
     let t = -1;
     for (let i = 0; i < this.composer.passes.length; i++) {
-      // eslint-disable-next-line no-unused-expressions
-      this.composer.passes[i].name === e && (t = i);
+      if (this.composer.passes[i].name === e) {
+        t = i;
+      }
     }
 
+    return t;
+  }
+
+  /**
+   * @description
+   * @param {number} index
+   * @returns
+   */
+  findPassPosition(name) {
+    if (!name) return -1;
+    let t = -1;
+    for (let i = 0; i < this._passOrder.length; i++)
+      if (this._passOrder[i] === name) {
+        t = i;
+      }
     return t;
   }
 
@@ -180,15 +214,27 @@ class EffectManager {
       for (let i = 0; i < list.length; i++) {
         const map = list[i];
         const effect = this.getEffect(map);
-        if (this.findActivePassPosition(effect.name) > -1) return;
         if (effect) {
-          this.composer.addPass(effect);
+          if (this.findActivePassPosition(effect.name) > -1) return;
+          let t = this.findPassPosition(effect.name);
+          if (t < 1) return;
+          let m = 0;
+          for (let e = t - 1; e > 0; e--) {
+            let t = this.findActivePassPosition(this._passOrder[e]);
+            if (-1 !== t) {
+              m = t;
+              break;
+            }
+          }
+          this.composer.addPass(effect, m + 1);
           this._effectList.push(effect);
         }
       }
+      this.setRenderToScreen();
+      this.findActivePassPosition('cacheBufferPass') > -1
+        ? (this.cachedPasses = this.findActivePassPosition('cacheBufferPass'))
+        : (this.cachedPasses = -1);
     }
-
-    this.setRenderToScreen();
   }
 
   /**
@@ -206,10 +252,13 @@ class EffectManager {
           const effect = this._effectList[index];
           this.composer.removePass(effect);
           this._effectList.splice(index, 1);
+          this.setRenderToScreen();
+          this.findActivePassPosition('cacheBufferPass') > -1
+            ? (this.cachedPasses = this.findActivePassPosition('cacheBufferPass'))
+            : (this.cachedPasses = -1);
         }
       }
     }
-    this.setRenderToScreen();
   }
 
   /**
@@ -236,9 +285,21 @@ class EffectManager {
       }
       this.setRenderToScreen();
       // eslint-disable-next-line no-unused-expressions
-      this.findActivePassPosition('CacheBufferPass') > -1
-        ? (this.cachedPasses = this.findActivePassPosition('CacheBufferPass'))
+      this.findActivePassPosition('cacheBufferPass') > -1
+        ? (this.cachedPasses = this.findActivePassPosition('cacheBufferPass'))
         : (this.cachedPasses = -1);
+    }
+  }
+
+  addPostEffect(enable, opts) {
+    if (enable && !this.composer) {
+      this.composer = new EffectComposer(this._renderer, {
+        multisampling: 0
+      });
+      this._passes.renderPass = new RenderPass(this._scene, this._camera);
+      this._passes.renderPass.name = 'renderPass';
+      this.composer.addPass(this._passes.renderPass);
+      this.enable = enable;
     }
   }
 
@@ -277,8 +338,16 @@ class EffectManager {
     });
 
     this.toneMappingEffect = effect;
-    this.tonemappingPass = new EffectPass(this._camera, this.toneMappingEffect);
-    this._effectList.push(this.tonemappingPass);
+    this._passes.tonemappingPass = new EffectPass(this._camera, this.toneMappingEffect);
+    this._passes.tonemappingPass.name = 'toneMappingPass';
+    this._effectList.push(this._passes.tonemappingPass);
+  }
+
+  addCacheBufferEffect() {
+    const pass = new CacheBufferPass();
+    pass.name = 'cacheBufferPass';
+    this._passes.cacheBufferPass = pass;
+    this._effectList.push(this._passes.cacheBufferPass);
   }
 
   /**
@@ -291,7 +360,7 @@ class EffectManager {
       luminanceThreshold: opts.threshold || 0.01,
       luminanceSmoothing: opts.smoothing || 0.025,
       mipmapBlur: true,
-      intensity: opts.strength || 1
+      intensity: opts.strength || 10
     });
 
     effect.strength = opts.strength;
@@ -342,16 +411,17 @@ class EffectManager {
    */
   addSmaaEffect(opts) {
     const effect = new SMAAEffect({
-      blendFunction: BlendFunction.MULTIPLY,
+      blendFunction: BlendFunction.NORMAL,
       preset: SMAAPreset.MEDIUM,
-      edgeDetectionMode: EdgeDetectionMode.COLOR,
-      predicationMode: PredicationMode.DEPTH
+      // edgeDetectionMode: EdgeDetectionMode.COLOR,
+      // predicationMode: PredicationMode.DEPTH
+      edgeDetectionMode: EdgeDetectionMode.ULTRA,
+      predicationMode: PredicationMode.COLOR
     });
     this.smaaEffect = effect;
     this.smaaEffect.enabled = opts.enable;
-    // this.smaaEffect.edgeDetectionMaterial.setEdgeDetectionThreshold(0.05);
-    // this.enableSmaa = opts.enable;
     const pass = new EffectPass(this._camera, this.smaaEffect);
+    pass.encodeOutput = true;
     pass.name = 'smaaPass';
     pass.enabled = opts.enable;
     this._passes.smaaPass = pass;
@@ -367,14 +437,15 @@ class EffectManager {
   }
 
   addFxaaEffect(opts) {
-    const effect = new FXAAEffect({ blendFunction: BlendFunction.MULTIPLY });
-    effect.samples =  16;
+    const effect = new FXAAEffect({ blendFunction: BlendFunction.NORMAL });
+    effect.samples = 16;
     effect.minEdgeThreshold = 0.03;
     effect.maxEdgeThreshold = 0.3;
     effect.subpixelQuality = 1;
     effect.enabled = opts.enable;
     effect.name = 'fxaa';
     this.fxaaEffect = effect;
+    // this.fxaaEffect.blendMode.opacity.value= 0;
     const pass = new EffectPass(this._camera, this.fxaaEffect);
     pass.name = 'fxaaPass';
     pass.enabled = opts.enable;
@@ -511,35 +582,36 @@ class EffectManager {
    * @param {number} opts.focalDistance - 景深范围
    */
   addDofEffect(opts) {
-    const effect = new DepthOfFieldEffect(this._camera, {
-      // blendFunction: BlendFunction.NORMAL,
+    const depthOfFieldEffect = new DepthOfFieldEffect(this._camera, {
+      blendFunction: BlendFunction.NORMAL,
       focusDistance: 0,
       focalLength: 0.048,
-      bokehScale: 2,
+      bokehScale: 5 * opts.quality || 2,
       height: 720
     });
-    this.dofEffect = effect;
-    this.dofEffect.bokehScale = 5 * opts.quality;
-    this.dofFocalDistance = opts.focalDistance;
-    this.dofFocusDistance = opts.focusDistance || 0;
-    this.dofEffect.blurPass.kernelSize = 5;
+    depthOfFieldEffect.blurPass.kernelSize = 5;
     const cocTextureEffect = new TextureEffect({
       blendFunction: BlendFunction.SKIP,
-      texture: effect.renderTargetCoC.texture
+      texture: depthOfFieldEffect.renderTargetCoC.texture
     });
     const depthEffect = new DepthEffect({
       blendFunction: BlendFunction.SKIP
     });
     const pass = new EffectPass(
       this._camera,
-      this.dofEffect,
+      depthOfFieldEffect,
       // vignetteEffect,
       depthEffect,
       cocTextureEffect
     );
     pass.name = 'dofPass';
+    pass.depthOfFieldEffect = depthOfFieldEffect;
+    pass.cocTextureEffect = cocTextureEffect;
+    pass.depthEffect = depthEffect;
+
     pass.enabled = opts.enable;
     this._passes.dofPass = pass;
+    this.dofFocalDistance = opts.focalDistance;
     if (opts.enable) {
       this._effectList.push(pass);
     }
@@ -574,11 +646,11 @@ class EffectManager {
     this._passes.depthSSRPass = pass;
   }
 
-  addNormalPass(enable1, enable2) {
+  addNormalPass(enable) {
     const pass = new NormalPass(this._scene, this._camera);
     pass.name = 'normalSsrPass';
     this._passes.normalSsrPass = pass;
-    if (enable1 || enable2) {
+    if (enable) {
       this._effectList.push(this._passes.normalSsrPass);
     }
   }
@@ -657,7 +729,7 @@ class EffectManager {
     this.gtaoRadius = param.radius;
     if (param.enable) {
       this._effectList.push(this._passes.gtaoPass);
-      this.addOutputEffect();
+      // this.addOutputEffect();
     }
   }
 
@@ -952,40 +1024,6 @@ class EffectManager {
     return this.outlineEffect.visibleEdgeColor;
   }
 
-  // set enableSsao(enable) {
-  //   this._enableSsao = enable;
-  //   this._passes.ssaoPass.enabled = enable;
-  //   // eslint-disable-next-line no-unused-expressions
-  //   this._passes.ssrPass.enabled ? this.addEffect('normal') : this.removeEffect('normal');
-  //   if (!enable) {
-  //     this.removeEffect('ssao');
-  //   } else {
-  //     this.addEffect('ssao');
-  //   }
-  // }
-
-  // get enableSsao() {
-  //   return this._passes.ssaoPass.enabled;
-  // }
-
-  // set ssaoRadius(value) {
-  //   this._ssaoRadius = value;
-  //   this.ssaoEffect.radius = value;
-  // }
-
-  // get ssaoRadius() {
-  //   return this.ssaoEffect.radius;
-  // }
-
-  // set ssaoIntensity(value) {
-  //   this._ssaoIntensity = value;
-  //   this.ssaoEffect.intensity = value;
-  // }
-
-  // get ssaoIntensity() {
-  //   return this.ssaoEffect.intensity;
-  // }
-
   set enableGtao(enable) {
     this._enableGtao = enable;
     this._passes.gtaoPass.enabled = enable;
@@ -1018,15 +1056,6 @@ class EffectManager {
     return this._gtaoIntensity;
   }
 
-  // set enableSsaoDistanceScaling(enable) {
-  //   this._enableSsaoDistanceScaling = enable;
-  //   this.ssaoEffect.ssaoDistanceScaling = enable;
-  // }
-
-  // get enableSsaoDistanceScaling() {
-  //   return this.ssaoEffect.ssaoDistanceScaling;
-  // }
-
   set enableBlur(enable) {
     this._enableBlur = enable;
     this._passes.blurPass.enabled = enable;
@@ -1047,7 +1076,7 @@ class EffectManager {
   }
 
   get blurOpacity() {
-    return this._blurOpacity;
+    return this.textureEffect.blendMode.opacity.value;
   }
 
   set blurResolution(value) {
@@ -1056,7 +1085,7 @@ class EffectManager {
   }
 
   get blurResolution() {
-    return this._blurResolution;
+    return this._passes.blurPass.resolution.height;
   }
 
   set blurScale(value) {
@@ -1065,12 +1094,15 @@ class EffectManager {
   }
 
   get blurScale() {
-    return this._blurScale;
+    return this._passes.blurPass.scale;
   }
 
   set enableDof(enable) {
     this._enableDof = enable;
     this._passes.dofPass.enabled = enable;
+    this._passes.dofPass.depthOfFieldEffect.blendMode.setBlendFunction(
+      enable ? BlendFunction.NORMAL : BlendFunction.SKIP
+    );
     if (!enable) {
       this.removeEffect('dof');
     } else {
@@ -1082,33 +1114,47 @@ class EffectManager {
     return this._passes.dofPass.enabled;
   }
 
+  /**
+   * @description 景深距离
+   */
   get dofFocalDistance() {
-    return this._dofFocalDistance;
+    return this._passes.dofPass.depthOfFieldEffect.cocMaterial.uniforms.focalLength.value;
   }
 
+  /**
+   * @description 景深范围
+   * @param {number} value - 范围
+   */
   set dofFocalDistance(value) {
     this._dofFocalDistance = value;
-    this.dofEffect.cocMaterial.uniforms.focalLength.value =
+    this._passes.dofPass.depthOfFieldEffect.cocMaterial.uniforms.focalLength.value =
       // eslint-disable-next-line no-restricted-properties
       Math.pow(Math.E, 10 * value) / (this._camera.far - this._camera.near);
   }
 
+  /**
+   * @description 虚化强度
+   *  @param {number} value - 虚化强度
+   */
   set dofQuality(value) {
-    this._dofQuality = value;
-    this.dofEffect.bokehScale = 5 * value;
+    this._dofQuality = value || 0.5;
+    this._passes.dofPass.depthOfFieldEffect.bokehScale = 5 * value;
   }
 
   get dofQuality() {
-    return this._dofQuality;
+    return this._passes.dofPass.depthOfFieldEffect.bokehScale / 5;
   }
 
-  set dofDistance(value) {
-    this.dofEffect.cocMaterial.uniforms.focusDistance.value = value;
-  }
+  // /**
+  //  * @description 目前暂时没用上  景深距离
+  //  */
+  // set dofDistance(value) {
+  //   this._passes.dofPass.depthOfFieldEffect.circleOfConfusionMaterial.uniforms.focusDistance.value = value;
+  // }
 
-  get dofDistance() {
-    return this.dofEffect.cocMaterial.uniforms.focusDistance.value;
-  }
+  // get dofDistance() {
+  //   return this._passes.dofPass.depthOfFieldEffect.circleOfConfusionMaterial.uniforms.focusDistance.value;
+  // }
 
   set enableColorCorrect(enable) {
     this._enableColorCorrect = enable;
@@ -1327,12 +1373,11 @@ class EffectManager {
     return this._passes.flowPass.maxRadius;
   }
 
-
-   /**
+  /**
    * @description 设置扫光对象数组
    * @param  {Array}
    */
-   set sweepSelectObject(value) {
+  set sweepSelectObject(value) {
     if (Array.isArray(value)) {
       this._passes.flowPass.selectedObjects = value;
     }
@@ -1393,7 +1438,6 @@ class EffectManager {
     return this._sweepTopColor;
   }
 
-
   /**
    * @description 设置上下扫光宽度
    */
@@ -1404,8 +1448,6 @@ class EffectManager {
   get flowMaxRadius() {
     return this._passes.sweepLightFromTopBPass.flowWidth;
   }
-
-
 }
 
 export default EffectManager;

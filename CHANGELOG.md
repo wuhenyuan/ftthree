@@ -1,4 +1,4 @@
-## 1.0.1 (2024-06-21)
+## 1.0.1 (2024-06-25)
 
 
 ### ✨ Features | 新功能
@@ -151,6 +151,7 @@
 * **components:** 新增初始化场景处理3dTile ([5dfdab0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5dfdab0))
 * **components:** 新增初始化indexdDB回调 ([af6ebda](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af6ebda))
 * **components:** 新增从上到下的建筑渐变渲染 ([5ed9871](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5ed9871))
+* **components:** 新增从下到上的扫光效果 ([14d79d4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/14d79d4))
 * **components:** 新增打组节点 ([6cf121a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6cf121a))
 * **components:** 新增大气层内，大气层，科技感云 ([7d049b5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7d049b5))
 * **components:** 新增代码混淆 ([c5af61b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5af61b))
