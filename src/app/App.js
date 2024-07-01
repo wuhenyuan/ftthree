@@ -109,7 +109,7 @@ class App {
     // 是否使用浏览器储存
     this.IDBStorageEnabled = true;
     Cache.enabled = true;
-    this.cache = Cache;  // 启用three的缓存
+    this.cache = Cache; // 启用three的缓存
 
     /**
      * @description indexdb缓存
@@ -175,29 +175,40 @@ class App {
       }
     ];
 
+    const FPS = 30;
+    const renderT = 1 / FPS; //单位秒  间隔多长时间渲染渲染一次
+    // 声明一个变量表示render()函数被多次调用累积时间
+    // 如果执行一次renderer.render，timeS重新置0
+    let timeS = 0;
+
     // when render
     const sceneRender = () => {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
-      this.camera.update(true, delta);
-      this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
-      this.volumeLightRenderer.render(delta);
-     //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
-      TWEEN.update();
-      if (this.EffectManager.enable) {
-        this.EffectManager.composer.render(delta);
-      } else {
-        this.renderer.render(this.scene, this.camera.object);
+      timeS = timeS + T;
+      // requestAnimationFrame默认调用render函数60次，通过时间判断，降低renderer.render执行频率
+      if (timeS > renderT) {
+        this.camera.update(true, delta);
+        this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
+        this.volumeLightRenderer.render(delta);
+        //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
+        TWEEN.update();
+        if (this.EffectManager.enable) {
+          this.EffectManager.composer.render(delta);
+        } else {
+          this.renderer.render(this.scene, this.camera.object);
+        }
+        this.scene.matrixWorldAutoUpdate = false;
+        this.CSS3DRenderer.render(this.scene, this.camera.object);
+        this.scene.matrixWorldAutoUpdate = true;
+        // if (this.onAfterSceneRender) this.onAfterSceneRender();
+        DomRenderer.update({
+          scene: this.scene, // 场景
+          camera: this.camera.object, // 相机
+          size: this.renderer.getSize(new Vector2())
+        });
+        timeS = 0;
       }
-      this.scene.matrixWorldAutoUpdate = false;
-      this.CSS3DRenderer.render(this.scene, this.camera.object);
-      this.scene.matrixWorldAutoUpdate = true;
-      // if (this.onAfterSceneRender) this.onAfterSceneRender();
-      DomRenderer.update({
-        scene: this.scene, // 场景
-        camera: this.camera.object, // 相机
-        size: this.renderer.getSize(new Vector2())
-      });
     };
 
     this.render = () => {

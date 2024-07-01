@@ -34,7 +34,7 @@ export default {
       plugins: [['@babel/plugin-transform-runtime']]
     }),
     images({ include: ['**/*.png', '**/*.jpg', '**/*.jpeg'] }),
-    uglify()
+    // uglify()
   ],
   output: {
     format: 'umd',

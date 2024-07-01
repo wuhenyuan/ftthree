@@ -1,4 +1,4 @@
-## 1.0.1 (2024-06-28)
+## 1.0.1 (2024-07-01)
 
 
 ### ✨ Features | 新功能
@@ -553,6 +553,7 @@
 * **components:** 修复相机极角获取参数 ([f447984](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f447984))
 * **components:** 修复相机旋转不正常 ([28c7c19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/28c7c19))
 * **components:** 修复颜色传入转换问题（扫光pass） ([5f0cc96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f0cc96))
+* **components:** 修复颜色转换问题  0x转# ([83368fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/83368fb))
 * **components:** 修复移除对象数组内存泄露bug ([a0e0f4e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a0e0f4e))
 * **components:** 修复由于videoTexture引用同一个dom导致的场景中所有的videoTexture被同步更新的问题 ([2f8b94f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2f8b94f))
 * **components:** 修复整数速度光墙停止问题 ([20ae111](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/20ae111))
@@ -625,6 +626,7 @@
 * **components:** 优化烟雾修改缩放后再次更新path，缩放丢失问题 ([261b8c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/261b8c2))
 * **components:** 优化烟雾有效果值判断 ([ed3b8e5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed3b8e5))
 * **components:** 优化box计算 ([2a9b775](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2a9b775))
+* **components:** 优化renderer ([a6f47d3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a6f47d3))
 * **components:** 优化uv动画、新增相机缓动距离、新增体积云资源路径适配 ([4974069](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4974069))
 * **components:** 暂时注释掉隐藏体积光 ([f795b67](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f795b67))
 * **components:** 增加雪花粒子 ([5172fac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5172fac))

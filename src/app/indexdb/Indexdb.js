@@ -1,5 +1,4 @@
 // import FileLoaderWorker from './worker/FileLoader.worker';
-import { Cache } from 'three';
 import { getStoreName } from './Storage';
 
 const resolveMediaCache = new Map();
@@ -72,8 +71,7 @@ export default class Indexdb {
       return { accessibleUrl, contentType };
     })();
 
-    Cache.enabled = true;//开启缓存
-    Cache.add(cacheKey, request);
+
     resolveMediaCache.set(cacheKey, request);
 
     return request;
