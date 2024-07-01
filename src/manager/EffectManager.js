@@ -490,10 +490,11 @@ class EffectManager {
       multisampling
     });
     effect.enabled = opts.enable;
-    this.outlineEffect = effect;
-    const pass = new EffectPass(this._camera, this.outlineEffect);
+    // this.outlineEffect = effect;
+    const pass = new EffectPass(this._camera, effect);
     pass.name = 'outlinePass';
     pass.enabled = opts.enable;
+    pass.outlineEffect = effect;
     this._passes.outlinePass = pass;
     if (opts.enable) {
       this._effectList.push(pass);
@@ -971,11 +972,11 @@ class EffectManager {
     if (!this.enableOutline) {
       this.enableOutline = true;
     }
-    this.outlineEffect.selection.clear();
+    this._passes.outlinePass.outlineEffect.selection.clear();
     if (selectObj instanceof Object3D) {
       selectObj.traverse(obj => {
         if (obj instanceof Mesh) {
-          this.outlineEffect.selection.add(obj);
+          this._passes.outlinePass.outlineEffect.selection.add(obj);
         }
       });
     }
@@ -988,13 +989,13 @@ class EffectManager {
   cancelHighLightObject(deselectObj) {
     if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
     if (!deselectObj) {
-      this.outlineEffect.selection.clear();
+      this._passes.outlinePass.outlineEffect.selection.clear();
     } else {
       const cancelObj = deselectObj.isProxy ? deselectObj.node : deselectObj;
       if (cancelObj instanceof Object3D) {
         cancelObj.traverse(obj => {
           if (obj instanceof Mesh) {
-            this.outlineEffect.selection.delete(obj);
+            this._passes.outlinePass.outlineEffect.selection.delete(obj);
           }
         });
       }
@@ -1009,22 +1010,22 @@ class EffectManager {
   // 描边强度
   set outlineStrength(value) {
     this._outlineStrength = value;
-    this.outlineEffect.edgeStrength = value;
+    this._passes.outlinePass.outlineEffect.edgeStrength = value;
   }
 
   get outlineStrength() {
-    return this.outlineEffect.edgeStrength;
+    return this._passes.outlinePass.outlineEffect.edgeStrength;
   }
 
   // 描边颜色
   set outlineColor(value) {
     this._outlineColor = value;
-    this.outlineEffect.visibleEdgeColor.set(value);
-    this.outlineEffect.hiddenEdgeColor.set(value);
+    this._passes.outlinePass.outlineEffect.visibleEdgeColor.set(value);
+    this._passes.outlinePass.outlineEffect.hiddenEdgeColor.set(value);
   }
 
   get outlineColor() {
-    return this.outlineEffect.visibleEdgeColor;
+    return this._passes.outlinePass.outlineEffect.visibleEdgeColor;
   }
 
   set enableGtao(enable) {
@@ -1450,6 +1451,14 @@ class EffectManager {
 
   get flowMaxRadius() {
     return this._passes.sweepLightFromTopBPass.flowWidth;
+  }
+
+  // 补充后处理的销毁方法
+  dispose() {
+    this._passes = [];
+    this.composer.dispose();
+    this._effectList = []; // effect数组
+    this._passes = {};
   }
 }
 

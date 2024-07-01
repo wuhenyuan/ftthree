@@ -110,6 +110,7 @@
 * **components:** 更新meshline引用 ([4659baf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4659baf))
 * **components:** 后处理 ([fbc022d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fbc022d))
 * **components:** 后处理泛光优化 ([4c582bb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c582bb))
+* **components:** 后处理逻辑优化 ([496cee1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/496cee1))
 * **components:** 后处理顺序逻辑优化 ([74cc910](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74cc910))
 * **components:** 兼容第一人称移动端 ([0b99676](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b99676))
 * **components:** 兼容后处理的tonemapping ([2e5260b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2e5260b))
