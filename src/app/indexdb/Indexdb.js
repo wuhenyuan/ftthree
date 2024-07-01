@@ -1,4 +1,5 @@
 // import FileLoaderWorker from './worker/FileLoader.worker';
+import { Cache } from 'three';
 import { getStoreName } from './Storage';
 
 const resolveMediaCache = new Map();
@@ -36,7 +37,8 @@ export default class Indexdb {
 
     // const absoluteUrl = this.getAccessibleUrl(url);
 
-    const cacheKey = `${url}|${index}`;
+    // const cacheKey = `${url}|${index}`;
+    const cacheKey = index;
 
     if (resolveMediaCache.has(cacheKey)) return resolveMediaCache.get(cacheKey);
 
@@ -52,7 +54,6 @@ export default class Indexdb {
         contentType === CommonKnownContentTypes.FBX
       ) {
         const dbCache = await this.app.sceneStorage.get(accessibleUrl, 'modelStates');
-        // console.log(dbCache);
         if (dbCache && dbCache.body) {
           const url1 = URL.createObjectURL(dbCache.body);
           return { accessibleUrl: url1, contentType, size: dbCache.size };
@@ -71,6 +72,8 @@ export default class Indexdb {
       return { accessibleUrl, contentType };
     })();
 
+    Cache.enabled = true;//开启缓存
+    Cache.add(cacheKey, request);
     resolveMediaCache.set(cacheKey, request);
 
     return request;
@@ -130,9 +133,6 @@ export default class Indexdb {
     if (IDBStorageEnabled && status === 200) {
       // 是否启动本地浏览器存储
       const storeName = getStoreName(contentType);
-
-      // console.log('storeName', storeName);
-      console.log(src, url);
       this.app.sceneStorage.set(
         src,
         {
@@ -152,5 +152,6 @@ export default class Indexdb {
   clear() {
     // resolveUrlCache.clear();
     resolveMediaCache.clear();
+    Cache.clear();
   }
 }

@@ -108,6 +108,8 @@ class App {
 
     // 是否使用浏览器储存
     this.IDBStorageEnabled = true;
+    Cache.enabled = true;
+    this.cache = Cache;  // 启用three的缓存
 
     /**
      * @description indexdb缓存
@@ -177,23 +179,20 @@ class App {
     const sceneRender = () => {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
-      this.camera.update();
+      this.camera.update(true, delta);
       this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
-      this.volumeLightRenderer.render();
-      if (this.onBeforeSceneRender) this.onBeforeSceneRender();
+      this.volumeLightRenderer.render(delta);
+     //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
-      if (!this.EffectManager.enable) {
-        this.renderer.render(this.scene, this.camera.object);
+      if (this.EffectManager.enable) {
+        this.EffectManager.composer.render(delta);
       } else {
-        // if (this.EffectManager.bloomEffect && this.EffectManager.bloomEffect.enabled)
-        //   this.EffectManager.bloomEffect.selection.layer.set(1);
-        // this.readyToBloom();
-        this.EffectManager.composer.render();
+        this.renderer.render(this.scene, this.camera.object);
       }
       this.scene.matrixWorldAutoUpdate = false;
       this.CSS3DRenderer.render(this.scene, this.camera.object);
       this.scene.matrixWorldAutoUpdate = true;
-      if (this.onAfterSceneRender) this.onAfterSceneRender();
+      // if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
         scene: this.scene, // 场景
         camera: this.camera.object, // 相机
@@ -645,8 +644,8 @@ class App {
       this.renderer.domElement = null;
       this.renderer.content = null;
       this.renderer = null;
+      this.cache.clear();
       cancelAnimationFrame(this.animationId);
-      Cache.clear();
       this._destroy = true;
       this.sceneStorage = undefined;
       console.log('destroy');
