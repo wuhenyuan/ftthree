@@ -440,7 +440,8 @@ export default class Sky extends EventDispatcher {
     const starts = cubeTextureLoader.load(starsUrls);
     const moon = cubeTextureLoader.load(moonUrls);
 
-    starts.encoding = this.renderer.outputEncoding;
+    // starts.encoding = this.renderer.outputEncoding;
+    starts.colorSpace = this.object.app.renderer.outputColorSpace;
 
     return [starts, moon];
   }

@@ -1023,9 +1023,7 @@ const config = {
   ],
   attribution: false,
   loading(res) {
-    console.log(11111111111111111111, res);
   }
 };
 const app = new App(container, config);
-console.log(app);
 

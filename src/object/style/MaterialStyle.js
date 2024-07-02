@@ -224,7 +224,8 @@ export default class MaterialStyle extends BaseStyle {
           // 无参照贴图情况下
           if (property === 'map') {
             // 没有参照参数，使用渲染
-            _texture.encoding = this.object.app.renderer.outputEncoding;
+            // _texture.encoding = this.object.app.renderer.outputEncoding;
+            _texture.colorSpace = this.object.app.renderer.outputColorSpace;
             _texture.needsUpdate = true;
           }
 

@@ -264,7 +264,6 @@ class MeshStandardWithFlowMaterial extends MeshStandardMaterial {
    * 触发扫光动画
    */
   dropLight() {
-    console.log('启动扫光啦');
     this._animationStartTime = performance.now();
   }
 

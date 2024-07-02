@@ -36,7 +36,8 @@ export default class PointHelper extends BaseHelper {
     if (texture.isTexture) map = texture;
     else map = await this.textureLoader.loadAsync(texture);
 
-    map.encoding = this.app.renderer.outputEncoding;
+    // map.encoding = this.app.renderer.outputEncoding;
+    map.colorSpace = this.object.app.renderer.outputColorSpace;
 
     const newMaterial = new SpriteMaterial({
       map,
@@ -210,7 +211,8 @@ export default class PointHelper extends BaseHelper {
     this.node = new Group();
 
     const map = await this.textureLoader.loadAsync(pointPath);
-    map.encoding = this.app.renderer.outputEncoding;
+    // map.encoding = this.app.renderer.outputEncoding;
+    map.colorSpace = this.object.app.renderer.outputColorSpace;
 
     this.loadPointTexture(map, 'point');
     this.loadPointTexture(addPointPath, 'addPoint');

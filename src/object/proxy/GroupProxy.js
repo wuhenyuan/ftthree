@@ -84,7 +84,6 @@ export default class GroupProxy extends LayerProxy {
     if (Array.isArray(object)) {
       const child = object;
       for (let i = child.length - 1; i >= 0; i--) {
-        console.log(object[i]);
         this.removeSingleObject(object[i], force);
       }
     } else {
@@ -129,7 +128,6 @@ export default class GroupProxy extends LayerProxy {
    * @param {json} data
    */
   update(data) {
-    console.log('更新数据', data);
     const _data = data || this.data;
     const { children } = _data;
     if (children && children.length) {
