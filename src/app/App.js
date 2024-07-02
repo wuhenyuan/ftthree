@@ -185,7 +185,7 @@ class App {
     const sceneRender = () => {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
-      timeS = timeS + T;
+      timeS = timeS + delta;
       // requestAnimationFrame默认调用render函数60次，通过时间判断，降低renderer.render执行频率
       if (timeS > renderT) {
         this.camera.update(true, delta);

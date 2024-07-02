@@ -626,6 +626,7 @@
 * **components:** 优化烟雾修改缩放后再次更新path，缩放丢失问题 ([261b8c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/261b8c2))
 * **components:** 优化烟雾有效果值判断 ([ed3b8e5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed3b8e5))
 * **components:** 优化box计算 ([2a9b775](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2a9b775))
+* **components:** 优化fps。控制帧率 ([3a23bb4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a23bb4))
 * **components:** 优化renderer ([a6f47d3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a6f47d3))
 * **components:** 优化uv动画、新增相机缓动距离、新增体积云资源路径适配 ([4974069](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4974069))
 * **components:** 暂时注释掉隐藏体积光 ([f795b67](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f795b67))

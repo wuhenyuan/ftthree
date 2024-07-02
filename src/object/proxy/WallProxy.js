@@ -86,11 +86,11 @@ export default class WallProxy extends BaseProxy {
       switch (type) {
         case 'faceMap':
           this.face.material.map = texture;
-          this.face.material.needUpdate = true;
+          this.face.material.needsUpdate = true;
           break;
         case 'faceAlphaMap':
           this.face.material.alphaMap = texture;
-          this.face.material.needUpdate = true;
+          this.face.material.needsUpdate = true;
           break;
         case 'map':
           this.wall.material.uniforms.map.value = texture;
