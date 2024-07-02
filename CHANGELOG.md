@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-01)
+## 1.0.1 (2024-07-02)
 
 
 ### ✨ Features | 新功能
@@ -565,6 +565,7 @@
 * **components:** 修复Lut滤镜参数 ([ef31e36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ef31e36))
 * **components:** 修复soildLine的深度测试 ([3192ca7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3192ca7))
 * **components:** 修复ssr以及boxhelper的冲突 ([a1112f4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a1112f4))
+* **components:** 修复wallproxy的属性错误 ([99cd736](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/99cd736))
 * **components:** 修改测试用例参数 ([388f223](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/388f223))
 * **components:** 修改代理辨识 ([d7f8b62](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d7f8b62))
 * **components:** 修改灯光参数兼容BI编辑器数据 ([e73c8a6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e73c8a6))
