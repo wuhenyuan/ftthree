@@ -639,6 +639,7 @@ class App {
       this._extendPmrem.dispose();
       if (this.nodeTransformAnimation) this.nodeTransformAnimation.dispose();
       this.scene.clear();
+      this.animationManager.destroy();
       this.camera = null;
       this.canvas = null;
       this.CSS3DRenderer = null;
