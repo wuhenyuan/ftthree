@@ -266,7 +266,8 @@ export default class WallNode extends BaseNode {
     repeat,
     callback,
     position,
-    scale
+    scale,
+    path
   }) {
     faceMap.repeat.set(repeat || 1, repeat || 1);
     const material = new MeshPhongMaterial({
@@ -283,6 +284,7 @@ export default class WallNode extends BaseNode {
       alphaMap: faceAlphaMap
       // emissiveIntensity: 1
     });
+    this.path = path;
     material.needsUpdate = true;
     const geometry = this.createFaceGeometry();
     const face = new Mesh(geometry, material);
