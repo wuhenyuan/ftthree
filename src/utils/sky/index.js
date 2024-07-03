@@ -51,10 +51,6 @@ import EffectRenderer from './EffectRenderer';
 import { ObjectUtils } from '../../utils';
 import { DirectY } from '../../constants';
 
-
-
-
-
 const EarthBottomRadiusKm = 6360;
 
 const EarthTopRadiusKm = 6420;
@@ -62,54 +58,71 @@ const EarthTopRadiusKm = 6420;
 const OzoneAbsorptionScale = new Vector3(0.00065, 0.001881, 0.000085);
 
 function getSunColorScale(dir) {
-   let getOffset = function (raduis, dir, origin, earthRadiusKm) {
-        let _raduis = raduis.clone().sub(origin), _raduisSq = _raduis.dot(_raduis), h = new Vector3();
-        h.x = dir.dot(dir);
-        h.y = 2 * dir.dot(_raduis);
-        h.z = _raduisSq - earthRadiusKm * earthRadiusKm;
-        let f = h.y * h.y - 4 * h.x * h.z, g = new Vector2(-1, -1);
-        if (f >= 0) {
-            let x = Math.sqrt(f);
-            g.x = (-h.y - 1 * x) / (2 * h.x);
-            g.y = (-h.y + 1 * x) / (2 * h.x);
-        }
-        return g
-    };
-    // 是否在半球内
-    let inclusionRelation = function (raduis, dir, origin, earthRadiusKm) {
-        let offset = getOffset(raduis, dir, origin, earthRadiusKm), x = offset.x, y = offset.y;
-        return (
-            x < 0 && y < 0 ? -1 : (
-                x < 0 ? Math.max(0, y) :
-                    (y < 0 ? Math.max(0, x) : Math.max(0, Math.min(x, y)))
-            )
-        );
-    };
-    let C = function (raduis, dir) {
-        let value = inclusionRelation(raduis, dir, new Vector3(), EarthTopRadiusKm)
-            , d = new Vector3()
-            , origin = new Vector3();
-        if (value > 0) {
-            let h = .06666666666666667, f = h * value;
-            for (let i = 0; i < 1; i += h) {
-                let x = raduis.clone().add(dir.clone().multiplyScalar(value * i)),
-                    v = x.distanceTo(origin) - EarthBottomRadiusKm,
-                    V = Math.max(0, Math.exp(__mieExponentialDistribution * v)),
-                    B = Math.max(0, Math.exp(__rayleighExponentialDistribution * v)),
-                    b = MathUtils.clamp(v < 25 ? 0.06666666666666667 * v + -0.6666666666666667 : -0.06666666666666667 * v + 2.666666666666667, 0, 1),
-                    q = __gMieScatteringScale.clone().multiplyScalar(V).add(__gRayleighScatteringScale.clone().multiplyScalar(B)).add(OzoneAbsorptionScale.clone().multiplyScalar(b));
-                d = d.clone().add(q.clone().multiplyScalar(f))
-            }
-        }
-        return d
-    };
-
-    let raduis = new Vector3(0, EarthBottomRadiusKm + .5, 0);
-    if (inclusionRelation(raduis, dir, new Vector3(), EarthBottomRadiusKm) > 0) {
-        return new Color(0x000);
+  let getOffset = function (raduis, dir, origin, earthRadiusKm) {
+    let _raduis = raduis.clone().sub(origin),
+      _raduisSq = _raduis.dot(_raduis),
+      h = new Vector3();
+    h.x = dir.dot(dir);
+    h.y = 2 * dir.dot(_raduis);
+    h.z = _raduisSq - earthRadiusKm * earthRadiusKm;
+    let f = h.y * h.y - 4 * h.x * h.z,
+      g = new Vector2(-1, -1);
+    if (f >= 0) {
+      let x = Math.sqrt(f);
+      g.x = (-h.y - 1 * x) / (2 * h.x);
+      g.y = (-h.y + 1 * x) / (2 * h.x);
     }
-    let n = C(raduis, dir);
-    return new Color(Math.exp(-n.x), Math.exp(-n.y), Math.exp(-n.z))
+    return g;
+  };
+  // 是否在半球内
+  let inclusionRelation = function (raduis, dir, origin, earthRadiusKm) {
+    let offset = getOffset(raduis, dir, origin, earthRadiusKm),
+      x = offset.x,
+      y = offset.y;
+    return x < 0 && y < 0
+      ? -1
+      : x < 0
+      ? Math.max(0, y)
+      : y < 0
+      ? Math.max(0, x)
+      : Math.max(0, Math.min(x, y));
+  };
+  let C = function (raduis, dir) {
+    let value = inclusionRelation(raduis, dir, new Vector3(), EarthTopRadiusKm),
+      d = new Vector3(),
+      origin = new Vector3();
+    if (value > 0) {
+      let h = 0.06666666666666667,
+        f = h * value;
+      for (let i = 0; i < 1; i += h) {
+        let x = raduis.clone().add(dir.clone().multiplyScalar(value * i)),
+          v = x.distanceTo(origin) - EarthBottomRadiusKm,
+          V = Math.max(0, Math.exp(__mieExponentialDistribution * v)),
+          B = Math.max(0, Math.exp(__rayleighExponentialDistribution * v)),
+          b = MathUtils.clamp(
+            v < 25
+              ? 0.06666666666666667 * v + -0.6666666666666667
+              : -0.06666666666666667 * v + 2.666666666666667,
+            0,
+            1
+          ),
+          q = __gMieScatteringScale
+            .clone()
+            .multiplyScalar(V)
+            .add(__gRayleighScatteringScale.clone().multiplyScalar(B))
+            .add(OzoneAbsorptionScale.clone().multiplyScalar(b));
+        d = d.clone().add(q.clone().multiplyScalar(f));
+      }
+    }
+    return d;
+  };
+
+  let raduis = new Vector3(0, EarthBottomRadiusKm + 0.5, 0);
+  if (inclusionRelation(raduis, dir, new Vector3(), EarthBottomRadiusKm) > 0) {
+    return new Color(0x000);
+  }
+  let n = C(raduis, dir);
+  return new Color(Math.exp(-n.x), Math.exp(-n.y), Math.exp(-n.z));
 }
 
 const fsGeometry = new BufferGeometry();
@@ -259,7 +272,8 @@ export default class Sky extends EventDispatcher {
     return this._type === Sky.SKY_STATIC
       ? this.skyTexture
       : (!this._realtimeCaptureEnabled &&
-          ((this._realtimeCaptureEnabled = true), this.scene.customRenderTargets.push(this._capturedCubeTexture)),
+          ((this._realtimeCaptureEnabled = true),
+          this.scene.customRenderTargets.push(this._capturedCubeTexture)),
         this._capturedCubeTexture);
   }
   _renderForCapture = false;
@@ -272,7 +286,8 @@ export default class Sky extends EventDispatcher {
 
   resize(width, height) {
     this._pixelRatio = this.renderer.getPixelRatio();
-    this._depthRenderer && this._depthRenderer.resize(width * this._pixelRatio, height * this._pixelRatio);
+    this._depthRenderer &&
+      this._depthRenderer.resize(width * this._pixelRatio, height * this._pixelRatio);
 
     this._skyResolution.set(width * this._pixelRatio, height * this._pixelRatio);
     this.cloud && this.cloud.resize();
@@ -295,7 +310,9 @@ export default class Sky extends EventDispatcher {
     this._sunLight.name = '__skyLight';
     this._sunLight.position.set(-21213, 0, 21213);
     scene.add(this._sunLight);
-    this.spherical.setFromVector3(this._sunLight.position.clone().sub(this._sunLight.target.position));
+    this.spherical.setFromVector3(
+      this._sunLight.position.clone().sub(this._sunLight.target.position)
+    );
 
     this._skyMesh = new Mesh(fsGeometry);
     this._skyMesh.name = '__sky';
@@ -326,9 +343,15 @@ export default class Sky extends EventDispatcher {
 
     this._dynamicSkyMaterial.onBeforeRender = () => {
       dynamicSky.uniforms.iTime.value = this._frameTime;
-      dynamicSky.uniforms.iResolution.value = this._renderForCapture ? this._captureResolution : this.skyResolution;
-      dynamicSky.uniforms.cameraPos.value = this._renderForCapture ? this.captureCameraPosition : camera.position;
-      dynamicSky.uniforms.cameraTarget.value = this._renderForCapture ? this.captureCameraTarget : this.cameraTarget;
+      dynamicSky.uniforms.iResolution.value = this._renderForCapture
+        ? this._captureResolution
+        : this.skyResolution;
+      dynamicSky.uniforms.cameraPos.value = this._renderForCapture
+        ? this.captureCameraPosition
+        : camera.position;
+      dynamicSky.uniforms.cameraTarget.value = this._renderForCapture
+        ? this.captureCameraTarget
+        : this.cameraTarget;
       dynamicSky.uniforms.cameraFov.value = MathUtils.degToRad(
         this._renderForCapture ? this.captureCamerafov : camera.fov
       );
@@ -386,7 +409,7 @@ export default class Sky extends EventDispatcher {
     // this._capturedCubeTexture.renderParticles = false;
     // this._capturedCubeTexture.renderList.push(this._skyMesh);
     // if (this.cloud && this.cloud.captureToTexture) this.cloud.captureToTexture(this._capturedCubeTexture);
-  
+
     // this._capturedCubeTexture.onBeforeRenderObservable.add(r => {
     //     switch (this._renderForCapture = true,
     //         this.captureCameraTarget.copyFrom(this.captureCameraPosition),
@@ -441,7 +464,7 @@ export default class Sky extends EventDispatcher {
     const moon = cubeTextureLoader.load(moonUrls);
 
     // starts.encoding = this.renderer.outputEncoding;
-    starts.colorSpace = this.object.app.renderer.outputColorSpace;
+    starts.colorSpace = this.renderer.outputColorSpace;
 
     return [starts, moon];
   }
@@ -457,7 +480,7 @@ export default class Sky extends EventDispatcher {
       a = Math.sin(o);
     const { colorRange, lightRange, sunriseTime, sunsetTime } = this;
     const sunLight = this.sunLight;
-    ObjectUtils.utilsHSVtoRGB(25.17, 1 - a, 1, sunLight.color)
+    ObjectUtils.utilsHSVtoRGB(25.17, 1 - a, 1, sunLight.color);
     const l = sunLight.color.r * 0.2126 + sunLight.color.g * 0.7152 + sunLight.color.b * 0.0722;
     const ll = (l - colorRange[0]) / (colorRange[1] - colorRange[0]);
     let t = (this.dayTime - sunriseTime) / (sunsetTime - sunriseTime);
@@ -478,7 +501,8 @@ export default class Sky extends EventDispatcher {
     spherical.phi = phi;
     offset.setFromSpherical(spherical);
     const t = sunLight.target.position;
-    if (this.dayTime > this.sunriseTime && this.dayTime < this.sunsetTime) sunLight.position.copy(t).add(offset);
+    if (this.dayTime > this.sunriseTime && this.dayTime < this.sunsetTime)
+      sunLight.position.copy(t).add(offset);
     else sunLight.position.copy(t).sub(offset);
   }
 }
@@ -504,11 +528,18 @@ Object.defineProperties(Sky.prototype, {
       this._frameTime += this.clock.getDelta() * 5;
       this._frameCount++;
       if (this.dayTime > this.sunriseTime && this.dayTime < this.sunsetTime)
-        this.sunLight._direction = this.sunLight.position.clone().sub(this.sunLight.target.position).normalize();
-      else this.sunLight._direction = this.sunLight.target.position.clone().sub(this.sunLight.position).normalize();
+        this.sunLight._direction = this.sunLight.position
+          .clone()
+          .sub(this.sunLight.target.position)
+          .normalize();
+      else
+        this.sunLight._direction = this.sunLight.target.position
+          .clone()
+          .sub(this.sunLight.position)
+          .normalize();
 
       if (ObjectUtils.utilsPointEqual(this.sunLight._direction, DirectY)) {
-        this.sunLight._direction.x += 0.001; 
+        this.sunLight._direction.x += 0.001;
         this.sunLight._direction.normalize();
       }
 
@@ -516,13 +547,17 @@ Object.defineProperties(Sky.prototype, {
 
       let s = getSunColorScale(this._sunDirection);
       this._sunLight.color = this.sunColor.clone().multiply(s);
-      
+
       this._nightExposure = 0.35 + 0.25 * (1 - Math.abs(this.lunarPhase) / Math.PI) * this.exposure;
       this._skyExposure = 4.5 * this.exposure;
       this.sunDirection.y < -0.05
         ? (this._skyExposure = this._nightExposure)
         : this.sunDirection.y < 0.05 &&
-          (this._skyExposure = MathUtils.lerp(this._nightExposure, this._skyExposure, (this.sunDirection.y + 0.05) * 10));
+          (this._skyExposure = MathUtils.lerp(
+            this._nightExposure,
+            this._skyExposure,
+            (this.sunDirection.y + 0.05) * 10
+          ));
       this._cameraClip.x = this.camera.near;
       this._cameraClip.y = this.camera.far;
       this.updateUniforms?.();
@@ -538,43 +573,52 @@ Object.defineProperties(Sky.prototype, {
   }
 });
 
-
 let __rayleighExponentialDistribution = -0.125,
-    __mieExponentialDistribution = -0.8333333333333334,
-    __gRayleighScatteringScale = new Vector3(0.005802, 0.013558, 0.0331),
-    __rayleighScatteringScale = new Vector3(0.005802, 0.013558, 0.0331),
-    __gMieScatteringScale = new Vector3(0.008436, 0.008436, 0.008436),
-    atmosphereColor = new Vector3(1, 1, 1),
-    atmosphereColor2 = new Vector3(1, 1, 1),
-    __mieAbsorptionScale = 0.00444,
-    __mieScatteringScale = 0.003996,
-    globalScalar = 1,
-    __mieAnisotropy = 0.8,
-    __multiScatteringFactor = 1;
+  __mieExponentialDistribution = -0.8333333333333334,
+  __gRayleighScatteringScale = new Vector3(0.005802, 0.013558, 0.0331),
+  __rayleighScatteringScale = new Vector3(0.005802, 0.013558, 0.0331),
+  __gMieScatteringScale = new Vector3(0.008436, 0.008436, 0.008436),
+  atmosphereColor = new Vector3(1, 1, 1),
+  atmosphereColor2 = new Vector3(1, 1, 1),
+  __mieAbsorptionScale = 0.00444,
+  __mieScatteringScale = 0.003996,
+  globalScalar = 1,
+  __mieAnisotropy = 0.8,
+  __multiScatteringFactor = 1;
 let setAtmosphereProperty = {
-    updateRayleighExponentialDistribution(e) {  // 瑞利指数分布
-        __rayleighExponentialDistribution = -1 / e;
-    },
-    updateMieExponentialDistribution(e) {
-        __mieExponentialDistribution = -1 / e;
-    },
-    updateRayleighScatteringScale(e) { // 米氏散射系数
-        __gRayleighScatteringScale = __rayleighScatteringScale.clone().multiplyScalar(e / .0331);
-    },
-    updateMieScatteringScale(e) {  // 米氏散射系数
-        __mieScatteringScale = e;
-        __gMieScatteringScale = atmosphereColor.clone().multiplyScalar(__mieScatteringScale).add(atmosphereColor2.clone().multiplyScalar(globalScalar * __mieAbsorptionScale));
-    },
-    updateMieAbsorptionScale(e) {  // 米氏吸收系数
-        __mieAbsorptionScale = e;
-        __gMieScatteringScale = atmosphereColor.clone().multiplyScalar(__mieScatteringScale).add(atmosphereColor2.clone().multiplyScalar(globalScalar * __mieAbsorptionScale));
-    },
-    updateMieAnisotropy(e) {
-        __mieAnisotropy = e;
-    },
-    updateMultiScatteringFactor(e) {
-        __multiScatteringFactor = e;
-    }
+  updateRayleighExponentialDistribution(e) {
+    // 瑞利指数分布
+    __rayleighExponentialDistribution = -1 / e;
+  },
+  updateMieExponentialDistribution(e) {
+    __mieExponentialDistribution = -1 / e;
+  },
+  updateRayleighScatteringScale(e) {
+    // 米氏散射系数
+    __gRayleighScatteringScale = __rayleighScatteringScale.clone().multiplyScalar(e / 0.0331);
+  },
+  updateMieScatteringScale(e) {
+    // 米氏散射系数
+    __mieScatteringScale = e;
+    __gMieScatteringScale = atmosphereColor
+      .clone()
+      .multiplyScalar(__mieScatteringScale)
+      .add(atmosphereColor2.clone().multiplyScalar(globalScalar * __mieAbsorptionScale));
+  },
+  updateMieAbsorptionScale(e) {
+    // 米氏吸收系数
+    __mieAbsorptionScale = e;
+    __gMieScatteringScale = atmosphereColor
+      .clone()
+      .multiplyScalar(__mieScatteringScale)
+      .add(atmosphereColor2.clone().multiplyScalar(globalScalar * __mieAbsorptionScale));
+  },
+  updateMieAnisotropy(e) {
+    __mieAnisotropy = e;
+  },
+  updateMultiScatteringFactor(e) {
+    __multiScatteringFactor = e;
+  }
 };
 
 class Atmosphere extends EventDispatcher {
@@ -750,7 +794,9 @@ class Atmosphere extends EventDispatcher {
       skyView.uniforms.tSampler.value = this.transmittanceLUT.texture;
       skyView.uniforms.msSampler.value = this.multiScatteringLUT.texture;
       skyView.uniforms.sunDirection.value = this._sky.sunDirection;
-      skyView.uniforms.GroundTint.value = this.groundTint.clone().multiplyScalar(1 / this._sky.skyExposure); // 地面色彩顏色 下半球
+      skyView.uniforms.GroundTint.value = this.groundTint
+        .clone()
+        .multiplyScalar(1 / this._sky.skyExposure); // 地面色彩顏色 下半球
       this.updateScatteringUniforms(skyView.uniforms);
     };
 
@@ -828,7 +874,8 @@ Object.defineProperties(Atmosphere.prototype, {
         this._dirty = false;
       }
 
-      this._sky.isDynamic() && this._sky.effectRenderer.render(this._skyViewWrapper, this._skyViewLUT);
+      this._sky.isDynamic() &&
+        this._sky.effectRenderer.render(this._skyViewWrapper, this._skyViewLUT);
 
       // this._sky._fsQuad.material.map = this._transmittanceLUT.texture;
 
@@ -836,7 +883,10 @@ Object.defineProperties(Atmosphere.prototype, {
 
       for (let i = 0; i < Atmosphere.APPassNum; i++) {
         this._aerialLayerOffset = i;
-        this._sky.effectRenderer.render(this._aerialPerspectiveWrapper, this._aerialPerspectiveLUTs[i]);
+        this._sky.effectRenderer.render(
+          this._aerialPerspectiveWrapper,
+          this._aerialPerspectiveLUTs[i]
+        );
       }
     },
     writable: false
@@ -848,7 +898,7 @@ var CloudState = {
   shapeFactor: 1 - Math.pow(0.5, 2.5) * 0.6,
   shapeScale: 3,
   shapeOffset: new Vector3(),
-  erosionFactor: 0.56,  // 0.9
+  erosionFactor: 0.56, // 0.9
   erosionScale: 75
 };
 
@@ -1016,7 +1066,8 @@ class Cloud extends EventDispatcher {
       cloudTrace.uniforms._DistantSkyLut.value = this._sky.atmosphere.distantSkyLUT.texture;
       cloudTrace.uniforms.tSampler.value = this._sky.atmosphere.transmittanceLUT.texture;
       cloudTrace.uniforms.msSampler.value = this._sky.atmosphere.multiScatteringLUT.texture;
-      cloudTrace.uniforms.aerialPerspectiveEnabled.value = this._sky.atmosphere.aerialPerspectiveEnabled;
+      cloudTrace.uniforms.aerialPerspectiveEnabled.value =
+        this._sky.atmosphere.aerialPerspectiveEnabled;
       cloudTrace.uniforms.useRightHandedSystem.value = this._sky.useRightHandedSystem ? -1 : 1;
 
       this.updateCloudOptionUniforms(cloudTrace.uniforms);
@@ -1025,11 +1076,15 @@ class Cloud extends EventDispatcher {
     };
     // this._cloudTraceWrapper.material.__id = 123;
     // shadow
-    this._cloudShadowTexture = new WebGLRenderTarget(this.cloudShadowResolution.x, this.cloudShadowResolution.y, {
-      type: FloatType, // UnsignedShortType FloatType
-      depthBuffer: false,
-      generateMipmaps: true
-    });
+    this._cloudShadowTexture = new WebGLRenderTarget(
+      this.cloudShadowResolution.x,
+      this.cloudShadowResolution.y,
+      {
+        type: FloatType, // UnsignedShortType FloatType
+        depthBuffer: false,
+        generateMipmaps: true
+      }
+    );
     this._cloudShadowWrapper = new FullScreenQuad(
       new ShaderMaterial({
         uniforms: cloudShadow.uniforms,
@@ -1091,7 +1146,9 @@ class Cloud extends EventDispatcher {
       cloudReprojection.uniforms.previousViewProjection.value = this._previousViewProjection;
       cloudReprojection.uniforms.cameraClip.value = this._sky.cameraClip;
       cloudReprojection.uniforms.shouldReproject.value = this._traceQuality < Cloud.TRACE_FULL;
-      cloudReprojection.uniforms.useRightHandedSystem.value = this._sky.useRightHandedSystem ? -1 : 1;
+      cloudReprojection.uniforms.useRightHandedSystem.value = this._sky.useRightHandedSystem
+        ? -1
+        : 1;
 
       cloudReprojection.uniforms._CloudsLightingTexture.value = this._cloudTraceMRT.texture[0];
       cloudReprojection.uniforms._CloudsDepthTexture.value = this._cloudTraceMRT.texture[1];
@@ -1199,8 +1256,14 @@ class Cloud extends EventDispatcher {
 
     this._cloudTraceMRT.setSize(this.traceResolution.x, this.traceResolution.y);
 
-    this._cloudReprojectionMRTA.setSize(this.cloudReprojectionResolution.x, this.cloudReprojectionResolution.y);
-    this._cloudReprojectionMRTB.setSize(this.cloudReprojectionResolution.x, this.cloudReprojectionResolution.y);
+    this._cloudReprojectionMRTA.setSize(
+      this.cloudReprojectionResolution.x,
+      this.cloudReprojectionResolution.y
+    );
+    this._cloudReprojectionMRTB.setSize(
+      this.cloudReprojectionResolution.x,
+      this.cloudReprojectionResolution.y
+    );
 
     this._cloudFinalMRT.setSize(this.fullResolution.x, this.fullResolution.y);
   }
@@ -1216,7 +1279,7 @@ class Cloud extends EventDispatcher {
 
     const path = this._sky.publicPath;
 
-    loader.load(path + 'perlinNoise.icon', (t) => {
+    loader.load(path + 'perlinNoise.icon', t => {
       let texture = new Uint8Array(t.image.data);
 
       this._perlinNoise = new Data3DTexture(texture, 32, 32, 32, {
@@ -1230,7 +1293,7 @@ class Cloud extends EventDispatcher {
       this._perlinNoise.needsUpdate = true;
     });
 
-    loader.load(path + 'worleyNoise.icon', (t) => {
+    loader.load(path + 'worleyNoise.icon', t => {
       let texture = new Uint8Array(t.image.data);
       this._worleyNoise = new Data3DTexture(texture, 128, 128, 128, {
         type: UnsignedIntType
@@ -1291,12 +1354,20 @@ class Cloud extends EventDispatcher {
   _subPixelIndex;
   updateUniforms() {}
   updateCloudOptionUniforms(u) {
-    u.densityMultiplier.value = this.useAdvancedProperties ? this.densityMultiplier : CloudState.densityMultiplier;
-    u._ShapeFactor.value = this.useAdvancedProperties ? this.shapeFactor : 1 - Math.pow(this.cloudy, 2.5) * 0.6;
+    u.densityMultiplier.value = this.useAdvancedProperties
+      ? this.densityMultiplier
+      : CloudState.densityMultiplier;
+    u._ShapeFactor.value = this.useAdvancedProperties
+      ? this.shapeFactor
+      : 1 - Math.pow(this.cloudy, 2.5) * 0.6;
     u._ShapeScale.value = this.useAdvancedProperties ? this.shapeScale : CloudState.shapeScale;
     u._ShapeOffset.value = this.useAdvancedProperties ? this.shapeOffset : CloudState.shapeOffset;
-    u._ErosionFactor.value = this.useAdvancedProperties ? this.erosionFactor : CloudState.erosionFactor;
-    u._ErosionScale.value = this.useAdvancedProperties ? this.erosionScale : CloudState.erosionScale;
+    u._ErosionFactor.value = this.useAdvancedProperties
+      ? this.erosionFactor
+      : CloudState.erosionFactor;
+    u._ErosionScale.value = this.useAdvancedProperties
+      ? this.erosionScale
+      : CloudState.erosionScale;
     u._LowestCloudAltitude.value = this.lowestCloudAltitude; // 云的高度
     u._CloudThickness.value = this.cloudThickness; // 云层厚度
     u.globalWindSpeed.value = this.globalWindSpeed; // 整体速度
@@ -1337,7 +1408,8 @@ Object.defineProperties(Cloud.prototype, {
         let mrt = this._pingpong ? this._cloudReprojectionMRTB : this._cloudReprojectionMRTA;
         this._sky.effectRenderer.render(this._cloudReprojectionWrapper, mrt);
         this._sky.effectRenderer.render(this._cloudUpscaleWrapper, this._cloudFinalMRT);
-        this._cloudCastShadow && this._sky.effectRenderer.render(this._cloudShadowWrapper, this._cloudShadowTexture);
+        this._cloudCastShadow &&
+          this._sky.effectRenderer.render(this._cloudShadowWrapper, this._cloudShadowTexture);
 
         // this._sky._fsQuad.material.map = this._sky.depthRenderer.getDepthMap().texture;
         // this._sky._fsQuad.material.map = this._cloudTraceMRT.texture[1];
