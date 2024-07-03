@@ -52,7 +52,7 @@ export default class MaterialProxy extends EffectProxy {
         const { material } = children;
         console.log(material);
         const data = {
-          color: material.color,
+          color: '#' +  material.color.getHex(),
           map: material.map || null,
           roughness: material.roughness,
           metalness: material.metalness,

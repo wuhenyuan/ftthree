@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-02)
+## 1.0.1 (2024-07-03)
 
 
 ### ✨ Features | 新功能
@@ -447,6 +447,7 @@
 * **components:** 全局点击事件优化 ([8c695c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c695c7))
 * **components:** 删除132的patcj ([f6238b6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6238b6))
 * **components:** 删除相机控制器小写 ([ed92265](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed92265))
+* **components:** 删除renderer次数限制 ([5ec5acc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5ec5acc))
 * **components:** 删除ssao ([561cbed](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/561cbed))
 * **components:** 上升飞线update漏处理center入参 ([f94b109](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f94b109))
 * **components:** 上升粒子对color进行处理 ([6047f9f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6047f9f))
@@ -594,6 +595,7 @@
 * **components:** 优化编辑模式下实例化模型不被隐藏bug ([e1a4d9b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e1a4d9b))
 * **components:** 优化材质透明设置、泛光设置 ([189ceed](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/189ceed))
 * **components:** 优化成组原点计算 ([03d259f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/03d259f))
+* **components:** 优化带动画模型绘制完之后保存恢复模型错乱问题 ([aed9181](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aed9181))
 * **components:** 优化反序列化子节点 ([e4b9a0b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e4b9a0b))
 * **components:** 优化泛光抖动问题和背景贴图色彩空间问题 ([2262139](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2262139))
 * **components:** 优化辅助工具 ([81267cd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/81267cd))
