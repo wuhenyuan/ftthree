@@ -52,7 +52,7 @@ export default class MaterialProxy extends EffectProxy {
         const { material } = children;
         console.log(material);
         const data = {
-          color: '#' +  material.color.getHex(),
+          color: material.color,
           map: material.map || null,
           roughness: material.roughness,
           metalness: material.metalness,
@@ -69,7 +69,7 @@ export default class MaterialProxy extends EffectProxy {
           envMapIntensity: material.envMapIntensity,
           normalXScale: material.normalScale.x,
           normalYScale: material.normalScale.y,
-          emissive: '#' +  material.emissive.getHex(),
+          emissive: material.emissive,
           emissiveIntensity: material.emissiveIntensity,
           side: material.side,
           fog: material.fog,

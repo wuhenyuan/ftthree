@@ -393,6 +393,7 @@ export default class StandardStyle extends MaterialStyle {
    */
   set emissive(value) {
     if (value === this._emissive) return;
+    if(value.isColor) value = '#' + value.getHexString();
     const c = BaseUtils.parseColor(value, this.object.app.renderer.outputColorSpace);
     this._emissive = value;
     this.traverse(el => {

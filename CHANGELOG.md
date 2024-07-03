@@ -305,6 +305,7 @@
 * **components:** 修改专题切换逻辑 ([e8411c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8411c4))
 * **components:** 修改background ([e77b0b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e77b0b4))
 * **components:** 修正box类 ([24e30c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/24e30c2))
+* **components:** 优化材质库发光颜色转换问题 ([1d9bc6a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1d9bc6a))
 * **components:** 优化材质库颜色转换问题 ([1c9a61a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1c9a61a))
 * **components:** 优化泛光 ([7ffd045](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ffd045))
 * **components:** 增加helper判断 ([f49b95b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f49b95b))
@@ -654,6 +655,11 @@
 * **components:** sdk新增体积光 体积云 ([4d17e36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4d17e36))
 * **components:** ssao增加采样次数 ([ab1b298](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ab1b298))
 * **components:** xi新增灯光focus参数 ([633ec14](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/633ec14))
+
+
+### BREAKING CHANGES
+
+* **components:** 】
 
 
 
