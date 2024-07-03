@@ -69,7 +69,7 @@ export default class MaterialProxy extends EffectProxy {
           envMapIntensity: material.envMapIntensity,
           normalXScale: material.normalScale.x,
           normalYScale: material.normalScale.y,
-          emissive: material.emissive,
+          emissive: '#' +  material.emissive.getHex(),
           emissiveIntensity: material.emissiveIntensity,
           side: material.side,
           fog: material.fog,

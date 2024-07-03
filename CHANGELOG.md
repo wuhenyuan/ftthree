@@ -305,6 +305,7 @@
 * **components:** 修改专题切换逻辑 ([e8411c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e8411c4))
 * **components:** 修改background ([e77b0b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e77b0b4))
 * **components:** 修正box类 ([24e30c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/24e30c2))
+* **components:** 优化材质库颜色转换问题 ([1c9a61a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1c9a61a))
 * **components:** 优化泛光 ([7ffd045](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ffd045))
 * **components:** 增加helper判断 ([f49b95b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f49b95b))
 * **components:** 指针悬停事件，射线检测物体加入iconLayer ([d8dcc3f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d8dcc3f))
