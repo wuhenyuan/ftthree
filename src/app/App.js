@@ -185,25 +185,25 @@ class App {
     const sceneRender = () => {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
-        this.camera.update(true, delta);
-        this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
-        this.volumeLightRenderer.render(delta);
-        //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
-        TWEEN.update();
-        if (this.EffectManager.enable) {
-          this.EffectManager.composer.render(delta);
-        } else {
-          this.renderer.render(this.scene, this.camera.object);
-        }
-        this.scene.matrixWorldAutoUpdate = false;
-        this.CSS3DRenderer.render(this.scene, this.camera.object);
-        this.scene.matrixWorldAutoUpdate = true;
-        // if (this.onAfterSceneRender) this.onAfterSceneRender();
-        DomRenderer.update({
-          scene: this.scene, // 场景
-          camera: this.camera.object, // 相机
-          size: this.renderer.getSize(new Vector2())
-        });
+      this.camera.update(true, delta);
+      this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
+      this.volumeLightRenderer.render(delta);
+      //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
+      TWEEN.update();
+      if (this.EffectManager.enable) {
+        this.EffectManager.composer.render(delta);
+      } else {
+        this.renderer.render(this.scene, this.camera.object);
+      }
+      this.scene.matrixWorldAutoUpdate = false;
+      this.CSS3DRenderer.render(this.scene, this.camera.object);
+      this.scene.matrixWorldAutoUpdate = true;
+      if (this.onAfterSceneRender) this.onAfterSceneRender();
+      DomRenderer.update({
+        scene: this.scene, // 场景
+        camera: this.camera.object, // 相机
+        size: this.renderer.getSize(new Vector2())
+      });
     };
 
     this.render = () => {
