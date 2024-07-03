@@ -107,7 +107,8 @@ export default class ModelNode extends BaseNode {
     const instancedGroup = new Group();
     instancedGroup.isInstancedGroup = true;
 
-    const isJointAnimation = this.animationType === AnimationType.Joint;
+    // const isJointAnimation = this.animationType === AnimationType.Joint;
+    const isJointAnimation = false;  // 引用模型都按飞动画处理
 
     const wMatrix = this.matrix.clone();
     new Matrix4().decompose(this.position, this.quaternion, this.scale);
