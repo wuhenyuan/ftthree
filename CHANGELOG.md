@@ -313,6 +313,7 @@
 * **components:** EffectProxy处理描边 ([c806bc1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c806bc1))
 * **components:** fbxloader新增dds以及tga支持 ([ada69e6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ada69e6))
 * **components:** feat: 优化取消动画的注册unlaod逻辑 ([cd63531](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cd63531))
+* **components:** fix  后处理泛光影响 ([47b353c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/47b353c))
 * **components:** fte重构，框架搭建 ([d5f8db1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d5f8db1))
 * **components:** fxaa。smaa,msaa 的bug修复 ([23ef77b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/23ef77b))
 * **components:** hdr类以及背景类调整 ([274ea3e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/274ea3e))

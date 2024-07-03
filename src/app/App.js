@@ -185,9 +185,7 @@ class App {
     const sceneRender = () => {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
-      timeS = timeS + delta;
       // requestAnimationFrame默认调用render函数60次，通过时间判断，降低renderer.render执行频率
-      if (timeS > renderT) {
         this.camera.update(true, delta);
         this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
         this.volumeLightRenderer.render(delta);
@@ -207,8 +205,6 @@ class App {
           camera: this.camera.object, // 相机
           size: this.renderer.getSize(new Vector2())
         });
-        timeS = 0;
-      }
     };
 
     this.render = () => {
