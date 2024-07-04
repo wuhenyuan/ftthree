@@ -244,7 +244,7 @@ const PostEffectType = {
   normal: ['normalSsrPass'],
   flow: ['flowPass'],
   // gtao: ['gtaoPass', 'outputPass'],
-  gtao:['gtaoPass'],
+  gtao: ['gtaoPass'],
   sweepTop: ['sweepLightFromTopBPass'],
   renderPass: ['renderPass'],
   toneMapping: ['toneMappingPass'],
@@ -267,6 +267,20 @@ const TransformModeMap = {
   scale: 'scale'
 };
 
+// 设备像素比
+const PixelRatioQuality = {
+  high: 1.0,
+  medium: 0.75,
+  low: 0.5
+};
+
+const ShadowMapQuality = {
+  original:[8192,8192],
+  high: [4196,4196],
+  medium: [2048,2048],
+  low:  [1024,1024],
+};
+
 export {
   ProjectionType,
   ViewMode,
@@ -282,5 +296,7 @@ export {
   Luts,
   PostEffectType,
   MOUSE,
-  TransformModeMap
+  TransformModeMap,
+  PixelRatioQuality,
+  ShadowMapQuality
 };

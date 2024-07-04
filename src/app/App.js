@@ -52,7 +52,7 @@ import {
   HelperManager,
   SkyManager
 } from '../manager';
-import { ToneMappingType, OutputColorSpace } from '../enum';
+import { ToneMappingType, OutputColorSpace, PixelRatioQuality } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
@@ -175,35 +175,29 @@ class App {
       }
     ];
 
-    const FPS = 30;
-    const renderT = 1 / FPS; //单位秒  间隔多长时间渲染渲染一次
-    // 声明一个变量表示render()函数被多次调用累积时间
-    // 如果执行一次renderer.render，timeS重新置0
-    let timeS = 0;
-
     // when render
     const sceneRender = () => {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
-        this.camera.update(true, delta);
-        this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
-        this.volumeLightRenderer.render(delta);
-        //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
-        TWEEN.update();
-        if (this.EffectManager.enable) {
-          this.EffectManager.composer.render(delta);
-        } else {
-          this.renderer.render(this.scene, this.camera.object);
-        }
-        this.scene.matrixWorldAutoUpdate = false;
-        this.CSS3DRenderer.render(this.scene, this.camera.object);
-        this.scene.matrixWorldAutoUpdate = true;
-        // if (this.onAfterSceneRender) this.onAfterSceneRender();
-        DomRenderer.update({
-          scene: this.scene, // 场景
-          camera: this.camera.object, // 相机
-          size: this.renderer.getSize(new Vector2())
-        });
+      this.camera.update(true, delta);
+      this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
+      this.volumeLightRenderer.render(delta);
+      //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
+      TWEEN.update();
+      if (this.EffectManager.enable) {
+        this.EffectManager.composer.render(delta);
+      } else {
+        this.renderer.render(this.scene, this.camera.object);
+      }
+      this.scene.matrixWorldAutoUpdate = false;
+      this.CSS3DRenderer.render(this.scene, this.camera.object);
+      this.scene.matrixWorldAutoUpdate = true;
+      // if (this.onAfterSceneRender) this.onAfterSceneRender();
+      DomRenderer.update({
+        scene: this.scene, // 场景
+        camera: this.camera.object, // 相机
+        size: this.renderer.getSize(new Vector2())
+      });
     };
 
     this.render = () => {
@@ -237,6 +231,8 @@ class App {
 
     this._destroy = false;
     window.app = this;
+    this.quality = environment.quality || 'high'; // 针对高中低端设备的适配策略
+    // 等级：[orignal,high,medium,low]  需要设置的类型 resolution,shadowmap,effect
   }
 
   initLogo() {
@@ -261,8 +257,6 @@ class App {
   get events() {
     return this.eventsManger;
   }
-
-  initPicker() {}
 
   /**
    * 初始化相机
@@ -383,6 +377,7 @@ class App {
     this.renderer.setSize(this.size[0], this.size[1]);
     this.renderer.setClearColor(params.clearColor || '#000000', isNoBackgroud ? 0 : 1);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // this.renderer.setPixelRatio(window.devicePixelRatio * PixelRatioQuality[this._quality]);
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = params.exposure || 1;
 
@@ -530,6 +525,33 @@ class App {
     }
   }
 
+  // 增加高中低端适配策略
+  set quality(value) {
+    this._quality = value;
+    switch (value) {
+      case 'original':
+      case 'high':
+        this.renderer.setPixelRatio(1.0 * window.devicePixelRatio); // resolution
+        // 尚未补充阴影贴图的设置  
+        this.resize();
+        break;
+      case 'medium':
+        this.renderer.setPixelRatio(0.75 * window.devicePixelRatio);
+        this.resize();
+        break;
+      case 'low':
+        this.renderer.setPixelRatio(0.5 * window.devicePixelRatio);
+        this.resize();
+        break;
+      default:
+        break;
+    }
+  }
+
+  get quality() {
+    return this._quality || 'high';
+  }
+
   resize() {
     this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
     const width = this.size[0];
@@ -538,8 +560,8 @@ class App {
     this.activeCamera.aspect = width / height;
     this.activeCamera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.CSS3DRenderer.setSize(this.domElement.clientWidth, this.domElement.clientHeight);
+    this.renderer.setPixelRatio(PixelRatioQuality[this._quality] * window.devicePixelRatio);
+    this.CSS3DRenderer.setSize(width, height);
     this.volumeLightRenderer.resize(width, height);
     this.skyManager.resize(width, height);
     this.render();
@@ -550,22 +572,6 @@ class App {
     e.preventDefault();
     return false;
   }
-
-  // readyToBloom() {
-  //   this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
-  //   // if (this.fogExp.isOpen) {
-  //   //   this.scene.fog.color.set(0x000000);
-  //   // }
-  //   const oldBackground = this.scene.background;
-  //   this.scene.background = null;
-  //   this.EffectManager.bloomComposer.render();
-  //   this.scene.background = oldBackground;
-  //   this.scene.traverse(restoreMaterial(this.materials));
-  //   // if (this.fogExp.isOpen) {
-  //   //   this.scene.fog.color.set(this.fogExp.color);
-  //   //   this.scene.fog.color.convertSRGBToLinear();
-  //   // }
-  // }
 
   disposeMesh(mesh) {
     if (mesh.isMesh || mesh instanceof Sprite) {
@@ -655,6 +661,7 @@ class App {
       cancelAnimationFrame(this.animationId);
       this._destroy = true;
       this.sceneStorage = undefined;
+      this.quality = undefined;
       console.log('destroy');
     } catch (e) {
       console.log(e);

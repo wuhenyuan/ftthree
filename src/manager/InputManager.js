@@ -133,18 +133,21 @@ export default class InputManager {
     }
 
     this.curRaycastResults = null;  // 清空历史记录
-
-    if (this.app.helpers.enabledMouseHelper || this.app.events.hasEvent(_pointerHoverEvent.type)) {
-      const results = this.app.raycaster.intersectObjects(event, [this.objects.iconLayer, this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer, this.objects.helperLayer]);
-      // console.log(results);
-      if (results.length) {
-        this.app.helpers.updateMouseHelper(results[0]);
+    if(this.app.helpers) {
+      if (this.app.helpers.enabledMouseHelper || this.app.events.hasEvent(_pointerHoverEvent.type)) {
+        const results = this.app.raycaster.intersectObjects(event, [this.objects.iconLayer, this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer, this.objects.helperLayer]);
+        // console.log(results);
+        if (results.length) {
+          this.app.helpers.updateMouseHelper(results[0]);
+        }
+  
+        this.curRaycastResults = results;
+  
+        this.app.events.emitPointerEvent(event, 'pointerhover', results); // 触发指针事件
       }
-
-      this.curRaycastResults = results;
-
-      this.app.events.emitPointerEvent(event, 'pointerhover', results); // 触发指针事件
     }
+
+    
   }
 
   get objects() {

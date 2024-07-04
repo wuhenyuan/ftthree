@@ -17,6 +17,8 @@ export default class ModelProxy extends EffectProxy {
     this._animation = null;
     this.isInstanced = false; // 是否实例化版本
 
+    this._isMerge = false; // 是否合并模型 
+    
     this.saveParent = null;
 
     this._removed = false;

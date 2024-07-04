@@ -150,7 +150,6 @@ class BaseUtils {
     if (!this.isValid(value)) return null;
     if (value.startsWith('0x')) {
       value = this.convert0xToHexColor(value);
-      
     }
     if (colorSpace === LinearSRGBColorSpace) ColorManagement.enabled = false;
     const c = new Color();

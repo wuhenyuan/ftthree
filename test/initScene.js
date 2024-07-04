@@ -13,6 +13,7 @@ const container = document.querySelector('#app');
 
 const config = {
   "environment": {
+     "quality": "medium", 
       "lightIconVisible": false,
       "skyBox": {
           "skyType": "sphere",
