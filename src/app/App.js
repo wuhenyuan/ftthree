@@ -192,7 +192,7 @@ class App {
       this.scene.matrixWorldAutoUpdate = false;
       this.CSS3DRenderer.render(this.scene, this.camera.object);
       this.scene.matrixWorldAutoUpdate = true;
-      // if (this.onAfterSceneRender) this.onAfterSceneRender();
+      if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
         scene: this.scene, // 场景
         camera: this.camera.object, // 相机

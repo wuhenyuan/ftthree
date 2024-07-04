@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-03)
+## 1.0.1 (2024-07-04)
 
 
 ### ✨ Features | 新功能
@@ -260,6 +260,7 @@
 * **components:** 新增msaa,fxaa,smaa,但是后两者未起效 ([df6bf6f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/df6bf6f))
 * **components:** 新增OD先线  边界线 ([2eac598](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2eac598))
 * **components:** 新增outline ([3244ec7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3244ec7))
+* **components:** 新增resolution ([540bf45](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/540bf45))
 * **components:** 新增rippleWall baseWall ([45441e2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/45441e2))
 * **components:** 新增smaa抗锯齿 ([3a6e2c6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a6e2c6))
 * **components:** 新增sportLight的target和模型动画的完善 ([6903583](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6903583))
