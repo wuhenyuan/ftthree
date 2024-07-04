@@ -531,16 +531,16 @@ class App {
     switch (value) {
       case 'original':
       case 'high':
-        this.renderer.setPixelRatio(1.0 * window.devicePixelRatio); // resolution
-        // 尚未补充阴影贴图的设置  
+        this.renderer.setPixelRatio(Math.min(1.0 * window.devicePixelRatio, 2)); // resolution
+        // 尚未补充阴影贴图的设置
         this.resize();
         break;
       case 'medium':
-        this.renderer.setPixelRatio(0.75 * window.devicePixelRatio);
+        this.renderer.setPixelRatio(Math.min(0.75 * window.devicePixelRatio, 2));
         this.resize();
         break;
       case 'low':
-        this.renderer.setPixelRatio(0.5 * window.devicePixelRatio);
+        this.renderer.setPixelRatio(Math.min(0.5 * window.devicePixelRatio, 2));
         this.resize();
         break;
       default:
