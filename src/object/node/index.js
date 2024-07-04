@@ -9,6 +9,7 @@ import SpriteLineNode from './line/SpriteLineNode';
 import FlowCurveNode from './line/FlowCurveNode';
 import SoildLineNode from './line/SoildLineNode';
 import RiverLineNode from './line/RiverLineNode';
+import SimpleRiverLineNode from './line/SimpleRiverLineNode';
 import RepeatWallNode from './wall/RepeatWallNode';
 import EffectGroundNode from './surface/EffectGroundNode';
 import BasicHeatMapNode from './surface/BasicHeatMapNode';
@@ -41,6 +42,7 @@ export default function registerNode(context) {
   context.registerNode(FlowCurveNode);
   context.registerNode(SoildLineNode);
   context.registerNode(RiverLineNode);
+  context.registerNode(SimpleRiverLineNode);
   context.registerNode(RepeatWallNode);
   context.registerNode(EffectGroundNode);
   context.registerNode(BasicHeatMapNode);

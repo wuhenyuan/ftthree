@@ -17,6 +17,7 @@ import SpriteLineProxy from './line/SpriteLineProxy';
 import FlowCurveProxy from './line/FlowCurveProxy';
 import SoildLineProxy from './line/SoildLineProxy';
 import RiverLineProxy from './line/RiverLineProxy';
+import SimpleRiverLineProxy from './line/SimpleRiverLineProxy';
 import RepeatWallProxy from './wall/RepeatWallProxy';
 import EffectGroundProxy from './surface/EffectGroundProxy';
 import BasicHeatMapProxy from './surface/BasicHeatMapProxy';
@@ -51,6 +52,7 @@ export default function registerProxy(context) {
   context.registerProxy(FlowCurveProxy);
   context.registerProxy(SoildLineProxy);
   context.registerProxy(RiverLineProxy);
+  context.registerProxy(SimpleRiverLineProxy);
   context.registerProxy(RepeatWallProxy);
   context.registerProxy(EffectGroundProxy);
   context.registerProxy(BasicHeatMapProxy);
