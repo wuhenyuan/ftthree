@@ -77,7 +77,7 @@ export default class SimpleRiverLineProxy extends BaseProxy {
       this.node.lineMaterial.lineWidth = value;
       this.node.lineGeometry.lineWidth = value;
       this.node.lineGeometry.points = this.node.style.path;
-      this.line.geometry.computeVertexNormals();
+      this.updateNormal();
     }
   }
 
@@ -93,7 +93,7 @@ export default class SimpleRiverLineProxy extends BaseProxy {
     if (this.line) {
       this.node.lineGeometry.radius = value || [];
       this.node.lineGeometry.points = this.node.style.path;
-      this.line.geometry.computeVertexNormals();
+      this.updateNormal();
     }
   }
 
@@ -108,7 +108,7 @@ export default class SimpleRiverLineProxy extends BaseProxy {
     this.node.style.path = value || [];
     if (this.line) {
       this.node.lineGeometry.points = value || [];
-      this.line.geometry.computeVertexNormals();
+      this.updateNormal();
     }
   }
 
@@ -206,6 +206,7 @@ export default class SimpleRiverLineProxy extends BaseProxy {
     this.path = path;
     this.size = size;
     this.direction = direction;
+    // 防止计算法线后无法更新
     // this.line.geometry.computeVertexNormals();
 
     // this.node.water.shouldRender = () => {
@@ -276,9 +277,15 @@ export default class SimpleRiverLineProxy extends BaseProxy {
     }
   }
 
+  updateNormal() {
+    const geometry = this.line?.geometry;
+    if (geometry.hasAttribute('normal')) geometry?.deleteAttribute('normal');
+    geometry.computeVertexNormals();
+  }
+
   update() {
     if (!this.node?.line) return;
-    const { material, geometry } = this.line;
+    const { material } = this.line;
     // let _sign = false;
     Maps.forEach(key => {
       if (material[key] && material[key].isTexture) {
@@ -290,6 +297,5 @@ export default class SimpleRiverLineProxy extends BaseProxy {
         material[key].offset.set(this.xTotal, this.yTotal);
       }
     });
-    // geometry.computeVertexNormals();
   }
 }
