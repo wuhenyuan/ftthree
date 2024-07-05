@@ -55,7 +55,7 @@ class LoaderManager {
         result = this.glbLoader.addGltfModelAsync(_url);
         break;
       case 'fbx':
-        result = this.glbLoader.addGltfModelAsync(_url);
+        result = this.fbxLoader.addFBXModelAsync(_url);
         break;
       case 'jpeg':
       case 'jpg':
