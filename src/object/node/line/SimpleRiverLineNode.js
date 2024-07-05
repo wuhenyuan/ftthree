@@ -1,5 +1,13 @@
 import { MeshLine } from 'three.meshline';
-import { Mesh, Clock, TextureLoader, Color, MeshStandardMaterial, Vector2 } from 'three';
+import {
+  Mesh,
+  Clock,
+  TextureLoader,
+  Color,
+  MeshStandardMaterial,
+  Vector2
+  // PlaneGeometry
+} from 'three';
 import LineNode from '../LineNode';
 
 export default class SimpleRiverLineNode extends LineNode {
@@ -41,18 +49,22 @@ export default class SimpleRiverLineNode extends LineNode {
 
   initMaterial(value) {
     const { width, map, metalnessMap, roughnessMap, normalMap, color, opacity } = value;
-    this.lineMaterial = new MeshStandardMaterial({
+    // const geometry = new PlaneGeometry(0.001, 0.001);
+    const material = new MeshStandardMaterial({
       map,
       metalnessMap,
       metalness: 1,
       roughnessMap,
-      roughness: 0.5,
+      roughness: 1,
       normalMap,
       normalScale: new Vector2(1, 1),
       color: new Color(color || '#ffffff'),
       transparent: true,
       opacity
     });
+    // const tempMesh = new Mesh(geometry, material);
+    // this.add(tempMesh);
+    this.lineMaterial = material;
     this.lineMaterial.lineWidth = width;
   }
 

@@ -27,6 +27,7 @@ export default class SimpleRiverLineProxy extends BaseProxy {
     this.signRegistUpdate = false;
     this.xTotal = 0;
     this.yTotal = 0;
+    this._size = 1;
     this.textureLoader = new TextureLoader();
   }
 
@@ -48,7 +49,7 @@ export default class SimpleRiverLineProxy extends BaseProxy {
    */
   set waterColor(value) {
     this.node.style.waterColor = value;
-    if (this.line) this.node.lineMaterial.color.value = new Color(value);
+    if (this.line) this.node.lineMaterial.color = new Color(value);
   }
 
   get waterColor() {
@@ -76,6 +77,7 @@ export default class SimpleRiverLineProxy extends BaseProxy {
       this.node.lineMaterial.lineWidth = value;
       this.node.lineGeometry.lineWidth = value;
       this.node.lineGeometry.points = this.node.style.path;
+      this.line.geometry.computeVertexNormals();
     }
   }
 
@@ -91,6 +93,7 @@ export default class SimpleRiverLineProxy extends BaseProxy {
     if (this.line) {
       this.node.lineGeometry.radius = value || [];
       this.node.lineGeometry.points = this.node.style.path;
+      this.line.geometry.computeVertexNormals();
     }
   }
 
@@ -103,7 +106,10 @@ export default class SimpleRiverLineProxy extends BaseProxy {
    */
   set path(value) {
     this.node.style.path = value || [];
-    if (this.line) this.node.lineGeometry.points = value || [];
+    if (this.line) {
+      this.node.lineGeometry.points = value || [];
+      this.line.geometry.computeVertexNormals();
+    }
   }
 
   get path() {
@@ -151,9 +157,37 @@ export default class SimpleRiverLineProxy extends BaseProxy {
     return this._flowSpeed;
   }
 
+  /**
+   * @description 设置/获取水流密度
+   * @param {number} value -密度
+   */
+  set size(value) {
+    this._size = value;
+    if (this.line)
+      Maps.forEach(key => {
+        this.line.material[key].repeat.set(value || 1, value || 1);
+      });
+  }
+
+  get size() {
+    return this._size;
+  }
+
   async createSimpleRiverLine() {
-    const { name, id, width, faceCamera, radius, path, direction, flowSpeed, opacity, color } =
-      this.data;
+    const {
+      name,
+      id,
+      width,
+      faceCamera,
+      radius,
+      path,
+      direction,
+      flowSpeed,
+      opacity,
+      color,
+      size
+    } = this.data;
+    this.flowSpeed = flowSpeed;
 
     this.style = {
       color,
@@ -170,8 +204,10 @@ export default class SimpleRiverLineProxy extends BaseProxy {
     this.faceCamera = Number(faceCamera) || 0;
     this.radius = radius || [];
     this.path = path;
+    this.size = size;
     this.direction = direction;
-    this.flowSpeed = flowSpeed;
+    // this.line.geometry.computeVertexNormals();
+
     // this.node.water.shouldRender = () => {
     //   if (this.app.scene.overrideMaterial) return false;
     //   return true;
@@ -242,17 +278,18 @@ export default class SimpleRiverLineProxy extends BaseProxy {
 
   update() {
     if (!this.node?.line) return;
-    const { material } = this.line;
-    let _sign = false;
+    const { material, geometry } = this.line;
+    // let _sign = false;
     Maps.forEach(key => {
       if (material[key] && material[key].isTexture) {
-        if (!_sign) {
-          _sign = true;
-          this.xTotal += (this.flowSpeed / 100) * this.direction;
-          // this.yTotal += this._yMapAnimationFactor;
-        }
+        // if (!_sign) {
+        //   _sign = true;
+        this.xTotal += (this.flowSpeed / 500) * this.direction;
+        // this.yTotal += this._yMapAnimationFactor;
+        // }
         material[key].offset.set(this.xTotal, this.yTotal);
       }
     });
+    // geometry.computeVertexNormals();
   }
 }
