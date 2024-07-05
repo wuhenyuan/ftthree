@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-04)
+## 1.0.1 (2024-07-05)
 
 
 ### ✨ Features | 新功能
@@ -108,6 +108,7 @@
 * **components:** 更新灯基类节点属性 ([f43ca85](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f43ca85))
 * **components:** 更新灯类属性 ([08dcc55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08dcc55))
 * **components:** 更新光源节点 ([c3cd051](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3cd051))
+* **components:** 更新composer后处理逻辑 ([3cdab99](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3cdab99))
 * **components:** 更新export ([3a2ced1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a2ced1))
 * **components:** 更新meshline引用 ([4659baf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4659baf))
 * **components:** 后处理 ([fbc022d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fbc022d))
@@ -379,6 +380,7 @@
 * **components:** 补充修改打包路径 ([5b4ce9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5b4ce9e))
 * **components:** 补充遗漏改动 ([e21cb27](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e21cb27))
 * **components:** 补充eslint文件更改 ([9c629f3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c629f3))
+* **components:** 补充fbx加载 ([ac24919](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ac24919))
 * **components:** 补充postprocessing依赖 ([94e8d98](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/94e8d98))
 * **components:** 材质的环境光强度设置逻辑修改为场景的环境光强度乘以材质的环境光强度 ([7196665](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7196665))
 * **components:** 处理smoke设置size不生效问题 ([a730124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a730124))

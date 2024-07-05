@@ -62,6 +62,7 @@ import DomRenderer from '../object/node/dom/DomRenderer';
 // import { CSS3DRendererZindex } from '../constants';
 import Storage from './indexdb/Storage';
 import Indexdb from './indexdb/Indexdb';
+import Performance from './Performance';
 
 class App {
   /**
@@ -152,6 +153,10 @@ class App {
     this.initEnvironment(environment.envMap);
     this.initFog(environment.fog);
 
+    this.performance = new Performance({ renderer: this.renderer });
+    this.performance.start();
+    this.isFps = false;
+
     /**
      * @description 设置/获取像素比 默认为1，可设置为0-1之间的数值 数值越大，渲染效果越清晰（帧率降低），
      * 数值越小，渲染效果越模糊（帧率提高） 在移动设备上，为了渲染帧率，可将 app.pixelRatio 设置成小于1的值
@@ -189,6 +194,10 @@ class App {
       } else {
         this.renderer.render(this.scene, this.camera.object);
       }
+      // if (this.isFps) {
+      //   this.performance.update();
+      //   this.performance.getRendereInfo();
+      // }
       this.scene.matrixWorldAutoUpdate = false;
       this.CSS3DRenderer.render(this.scene, this.camera.object);
       this.scene.matrixWorldAutoUpdate = true;
@@ -529,7 +538,7 @@ class App {
   set quality(value) {
     this._quality = value;
     switch (value) {
-      case 'original':   // 原始质量
+      case 'original': // 原始质量
       case 'high':
         this.renderer.setPixelRatio(Math.min(1.0 * window.devicePixelRatio, 2)); // resolution
         this.resize();
@@ -800,6 +809,18 @@ class App {
 
   set lightLoader(value) {
     this._lightloader = value;
+  }
+
+  set isFps(value) {
+    this._isFps = value;
+    if(value) {
+      this.performance.update();
+      this.performance.getRendereInfo();
+    }
+  }
+
+  get isFps(){
+   return this._isFps;
   }
 
   /**
