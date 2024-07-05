@@ -88,27 +88,29 @@ class EffectManager {
   _syncConfig() {
     const { _config } = this;
     this.addPostEffect(_config.postEffect.enable);
-    this.addToneEffect();
-    this.addGtaoEffect(_config.postEffect.ssao);
-    this.addGlobalBloom(_config.postEffect.globalBloom);
-    this.addBloomEffect(_config.postEffect.bloom);
-    this.addNormalPass(_config.postEffect.ssr.enable);
-    this.addSsrDepthPass();
-    this.addSsrEffect(_config.postEffect.ssr);
-    this.addDofEffect(_config.postEffect.dof);
-    this.addLutEffect(_config.postEffect.lut);
-    this.addColorCorrectEffect(_config.postEffect.colorCorrect);
-    this.addOutlineEffect(_config.postEffect.outline);
-    this.addBlurEffect(_config.postEffect.edgeBlur);
-    // this.addSsaoEffect(_config.postEffect.ssao);
-    this.addFlowEffect(_config.postEffect.flow);
-    this.addSweepLightFromTopB(_config.postEffect.sweepTop);
-    // 缓存缓冲区
-    // this.addCacheBufferEffect();
-    this.addSmaaEffect(_config.postEffect.smaa);
-    this.addMsaaEffect(_config.postEffect.msaa);
-    this.addFxaaEffect(_config.postEffect.fxaa);
-    this.addEffects();
+    if (_config.postEffect.enable) {
+      this.addToneEffect();
+      this.addGtaoEffect(_config.postEffect.ssao);
+      this.addGlobalBloom(_config.postEffect.globalBloom);
+      this.addBloomEffect(_config.postEffect.bloom);
+      this.addNormalPass(_config.postEffect.ssr.enable);
+      this.addSsrDepthPass();
+      this.addSsrEffect(_config.postEffect.ssr);
+      this.addDofEffect(_config.postEffect.dof);
+      this.addLutEffect(_config.postEffect.lut);
+      this.addColorCorrectEffect(_config.postEffect.colorCorrect);
+      this.addOutlineEffect(_config.postEffect.outline);
+      this.addBlurEffect(_config.postEffect.edgeBlur);
+      // this.addSsaoEffect(_config.postEffect.ssao);
+      this.addFlowEffect(_config.postEffect.flow);
+      this.addSweepLightFromTopB(_config.postEffect.sweepTop);
+      // 缓存缓冲区
+      // this.addCacheBufferEffect();
+      this.addSmaaEffect(_config.postEffect.smaa);
+      this.addMsaaEffect(_config.postEffect.msaa);
+      this.addFxaaEffect(_config.postEffect.fxaa);
+      this.addEffects();
+    }
   }
 
   /**
@@ -118,51 +120,52 @@ class EffectManager {
    */
   updatePostEffect(config) {
     this.enable = config.enable;
-    this.enableSsr = config.ssr.enable;
-    this.ssrMaxDistance = config.ssr.maxDistance;
-    this.ssrThickness = config.ssr.thickness;
-    this.ssrOpacity = config.ssr.opacity;
-    // this.enableSsao = config.ssao.enable;
-    // this.ssaoRadius = config.ssao.radius;
-    // this.ssaoIntensity = config.ssao.intensity;
-    this.enableDof = config.dof.enable;
-    this.dofQuality = config.dof.quality;
-    this.dofFocalDistance = config.dof.focalDistance;
-    this.enableBlur = config.edgeBlur.enable;
-    this.blurOpacity = config.edgeBlur.opacity;
-    this.blurResolution = config.edgeBlur.resolution;
-    this.blurScale = config.edgeBlur.scale;
-    this.enableBloom = config.bloom.enable;
-    this.bloomStrength = config.bloom.strength;
-    this.bloomRadius = config.bloom.radius;
-    this.bloomThreshold = config.bloom.threshold;
-    this.enableGlobalBloom = config.globalBloom.enable;
-    this.globalbloomRadius = config.globalBloom.radius;
-    this.globalbloomStrength = config.globalBloom.strength;
-    this.globalbloomThreshold = config.globalBloom.threshold;
-    this.enableColorCorrect = config.colorCorrect.enable;
-    this.colorCorrectBrightness = config.colorCorrect.brightness;
-    this.colorCorrectContrast = config.colorCorrect.contrast;
-    this.colorCorrectHue = config.colorCorrect.hue;
-    this.colorCorrectSaturation = config.colorCorrect.saturation;
-    this.colorCorrectExposure = config.colorCorrect.exposure;
-    this.colorCorrectTemperature = config.colorCorrect.temperature;
-    this.colorCorrectTint = config.colorCorrect.tint;
-    this.enableLut = config.lut.enable;
-    this.lutIntensity = config.lut.intensity;
-    this.lutType = config.lut.type;
-    this.enableOutline = config.outline.enable;
-    this.enableSmaa = config.smaa.enable;
-    this.enableFxaa = config.fxaa.enable;
-    this.enableMsaa = config.msaa.enable;
-    this.enableFlow = config.flow.enable;
-    this.flowColor = config.flow.color;
-    this.flowSpeed = config.flow.speed;
-    this.flowIntensity = config.flow.intensity;
-    this.enableGtao = config.ssao.enable;
-    this.gtaoIntensity = config.ssao.intensity;
-    this.gtaoRadius = config.ssao.radius;
-    // 补充从下到上扫光后处理
+    if (!this.composer) {
+      this.setConfig(config);
+    } else {
+      this.enableSsr = config.ssr.enable;
+      this.ssrMaxDistance = config.ssr.maxDistance;
+      this.ssrThickness = config.ssr.thickness;
+      this.ssrOpacity = config.ssr.opacity;
+      this.enableDof = config.dof.enable;
+      this.dofQuality = config.dof.quality;
+      this.dofFocalDistance = config.dof.focalDistance;
+      this.enableBlur = config.edgeBlur.enable;
+      this.blurOpacity = config.edgeBlur.opacity;
+      this.blurResolution = config.edgeBlur.resolution;
+      this.blurScale = config.edgeBlur.scale;
+      this.enableBloom = config.bloom.enable;
+      this.bloomStrength = config.bloom.strength;
+      this.bloomRadius = config.bloom.radius;
+      this.bloomThreshold = config.bloom.threshold;
+      this.enableGlobalBloom = config.globalBloom.enable;
+      this.globalbloomRadius = config.globalBloom.radius;
+      this.globalbloomStrength = config.globalBloom.strength;
+      this.globalbloomThreshold = config.globalBloom.threshold;
+      this.enableColorCorrect = config.colorCorrect.enable;
+      this.colorCorrectBrightness = config.colorCorrect.brightness;
+      this.colorCorrectContrast = config.colorCorrect.contrast;
+      this.colorCorrectHue = config.colorCorrect.hue;
+      this.colorCorrectSaturation = config.colorCorrect.saturation;
+      this.colorCorrectExposure = config.colorCorrect.exposure;
+      this.colorCorrectTemperature = config.colorCorrect.temperature;
+      this.colorCorrectTint = config.colorCorrect.tint;
+      this.enableLut = config.lut.enable;
+      this.lutIntensity = config.lut.intensity;
+      this.lutType = config.lut.type;
+      this.enableOutline = config.outline.enable;
+      this.enableSmaa = config.smaa.enable;
+      this.enableFxaa = config.fxaa.enable;
+      this.enableMsaa = config.msaa.enable;
+      this.enableFlow = config.flow.enable;
+      this.flowColor = config.flow.color;
+      this.flowSpeed = config.flow.speed;
+      this.flowIntensity = config.flow.intensity;
+      this.enableGtao = config.ssao.enable;
+      this.gtaoIntensity = config.ssao.intensity;
+      this.gtaoRadius = config.ssao.radius;
+      // 补充从下到上扫光后处理
+    }
   }
 
   /**

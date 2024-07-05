@@ -525,14 +525,13 @@ class App {
     }
   }
 
-  // 增加高中低端适配策略
+  // 增加高中低端适配策略  阴影贴图，设备分辨率，effect, 贴图质量
   set quality(value) {
     this._quality = value;
     switch (value) {
-      case 'original':
+      case 'original':   // 原始质量
       case 'high':
         this.renderer.setPixelRatio(Math.min(1.0 * window.devicePixelRatio, 2)); // resolution
-        // 尚未补充阴影贴图的设置
         this.resize();
         break;
       case 'medium':
