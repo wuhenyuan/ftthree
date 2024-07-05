@@ -87,6 +87,7 @@
 * **components:** 调整通过配置创建viewer，新增聚光灯的bias以及normalsBias的调整 ([8bbcf74](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8bbcf74))
 * **components:** 调整文件 ([1b62bac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b62bac))
 * **components:** 调整雾化 ([dc846f9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dc846f9))
+* **components:** 调整像素比最大限制为2 ([804352c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/804352c))
 * **components:** 调整序列帧和河流 ([d0b57a9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0b57a9))
 * **components:** 调整选中效果 ([3d8d2c8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d8d2c8))
 * **components:** 调整选中效果的更新 ([5b5b7b4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5b5b7b4))
