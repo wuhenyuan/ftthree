@@ -153,6 +153,7 @@
 * **components:** 新增材质球代理 ([f39c673](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f39c673))
 * **components:** 新增材质状态恢复 ([9b13add](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9b13add))
 * **components:** 新增场景配置的webm，以及调整webm参数 ([a2ca477](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2ca477))
+* **components:** 新增场景信息 ([6ed66f8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6ed66f8))
 * **components:** 新增初始化场景处理3dTile ([5dfdab0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5dfdab0))
 * **components:** 新增初始化indexdDB回调 ([af6ebda](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af6ebda))
 * **components:** 新增从上到下的建筑渐变渲染 ([5ed9871](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5ed9871))

@@ -1448,11 +1448,11 @@ class EffectManager {
   /**
    * @description 设置上下扫光宽度
    */
-  set flowWidth(value) {
+  set flowTopBWidth(value) {
     this._passes.sweepLightFromTopBPass.flowWidth = value;
   }
 
-  get flowMaxRadius() {
+  get flowTopBMaxRadius() {
     return this._passes.sweepLightFromTopBPass.flowWidth;
   }
 

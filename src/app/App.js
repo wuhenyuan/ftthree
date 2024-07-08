@@ -109,8 +109,8 @@ class App {
 
     // 是否使用浏览器储存
     this.IDBStorageEnabled = true;
-    Cache.enabled = true;
-    this.cache = Cache; // 启用three的缓存
+    // Cache.enabled = true;
+    // this.cache = Cache; // 启用three的缓存
 
     /**
      * @description indexdb缓存
@@ -534,7 +534,7 @@ class App {
     }
   }
 
-  // 增加高中低端适配策略  阴影贴图，设备分辨率，effect, 贴图质量
+  // 增加高中低端适配策略  阴影贴图，设备分辨率，effect(后处理), 贴图质量
   set quality(value) {
     this._quality = value;
     switch (value) {
