@@ -121,7 +121,7 @@ class EffectManager {
   updatePostEffect(config) {
     this.enable = config.enable;
     if (!this.composer) {
-      this.setConfig(config);
+      this.setConfig({ postEffect: config });
     } else {
       this.enableSsr = config.ssr.enable;
       this.ssrMaxDistance = config.ssr.maxDistance;
@@ -1235,7 +1235,7 @@ class EffectManager {
 
   set enableSsr(enable) {
     this._enableSsr = enable;
-    if (!enable) this.ssrEffect.recoverMaterial();
+    if (!enable) this.ssrEffect?.recoverMaterial();
     this._passes.ssrPass.enabled = enable;
     // eslint-disable-next-line no-unused-expressions
     this._passes.ssrPass.enabled ? this.addEffect('normal') : this.removeEffect('normal');
