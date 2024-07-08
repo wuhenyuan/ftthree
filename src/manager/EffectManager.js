@@ -51,7 +51,7 @@ class EffectManager {
     this._camera = camera;
     this._objectManager = objectManager;
     this.cachedPasses = -1;
-    this.maxSamples = 16;  // 16按道理够用了
+    this.maxSamples = 16; // 16按道理够用了
     this._passOrder = [
       'renderPass',
       'toneMappingPass',
@@ -158,13 +158,16 @@ class EffectManager {
       this.enableSmaa = config.smaa.enable;
       this.enableFxaa = config.fxaa.enable;
       this.enableMsaa = config.msaa.enable;
+      this.samples = config.msaa.samples;
       this.enableFlow = config.flow.enable;
       this.flowColor = config.flow.color;
       this.flowSpeed = config.flow.speed;
       this.flowIntensity = config.flow.intensity;
-      this.enableGtao = config.ssao.enable;
-      this.gtaoIntensity = config.ssao.intensity;
-      this.gtaoRadius = config.ssao.radius;
+      this.flowPosition = config.flow.position;
+      this.flowMaxRadius = config.flow.maxRadius;
+      this.enableGtao = config.gtao.enable;
+      this.gtaoIntensity = config.gtao.intensity;
+      this.gtaoRadius = config.gtao.radius;
       // 补充从下到上扫光后处理
     }
   }
@@ -895,8 +898,7 @@ class EffectManager {
    * @description
    */
   set samples(value) {
-    if (value > this.maxSamples)
-      value = this.maxSamples;
+    if (value > this.maxSamples) value = this.maxSamples;
     this.composer.multisampling = value;
     this._samples = value;
   }
