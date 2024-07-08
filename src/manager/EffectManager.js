@@ -51,6 +51,7 @@ class EffectManager {
     this._camera = camera;
     this._objectManager = objectManager;
     this.cachedPasses = -1;
+    this.maxSamples = 16;  // 16按道理够用了
     this._passOrder = [
       'renderPass',
       'toneMappingPass',
@@ -438,7 +439,7 @@ class EffectManager {
   addMsaaEffect(opts) {
     this.enableMsaa = opts.enable;
     this.composer.multisampling = opts.enable ? opts.samples || 4 : 0;
-    this.maxSamples = opts.samples;
+    this._samples = opts.samples;
   }
 
   addFxaaEffect(opts) {
@@ -893,10 +894,11 @@ class EffectManager {
   /**
    * @description
    */
-  set samples(samples) {
-    if (samples > this._renderer.capabilities.maxSamples)
-      samples = this._renderer.capabilities.maxSamples;
-    this.composer.multisampling = samples;
+  set samples(value) {
+    if (value > this.maxSamples)
+      value = this.maxSamples;
+    this.composer.multisampling = value;
+    this._samples = value;
   }
 
   get samples() {

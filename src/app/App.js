@@ -109,8 +109,8 @@ class App {
 
     // 是否使用浏览器储存
     this.IDBStorageEnabled = true;
-    // Cache.enabled = true;
-    // this.cache = Cache; // 启用three的缓存
+    Cache.enabled = true;
+    this.cache = Cache; // 启用three的缓存
 
     /**
      * @description indexdb缓存
@@ -373,7 +373,7 @@ class App {
      * @description  渲染器
      */
     this.renderer = new WebGLRenderer({
-      antialias: true, // three 默认抗锯齿为msaa
+      antialias: false, // three 默认抗锯齿为msaa
       // attribution为true时会报错 待修复 先暂时判断其是否为undefined
       alpha:
         this.sceneOpts.attribution === undefined
