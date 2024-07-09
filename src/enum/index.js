@@ -273,13 +273,16 @@ const TransformModeMap = {
 
 // 设备像素比
 const PixelRatioQuality = {
+  original:1.0,
   high: 1.0,
   medium: 0.75,
   low: 0.5
 };
 
+
+// 阴影贴图质量
 const ShadowMapQuality = {
-  original:[8192,8192],
+  original:[8192,8192],  // 原始质量
   high: [4196,4196],
   medium: [2048,2048],
   low:  [1024,1024],

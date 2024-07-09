@@ -310,6 +310,7 @@ class App {
      * @type {Scene}
      */
     this.scene = new Scene();
+
   }
 
   initLights(opts) {
@@ -352,7 +353,7 @@ class App {
 
     /**
      * @description 设置雾参数
-     * @type {Obejct}
+     * @type {Object}
      */
     this.fog = params;
   }
@@ -541,6 +542,7 @@ class App {
       case 'original': // 原始质量
       case 'high':
         this.renderer.setPixelRatio(Math.min(1.0 * window.devicePixelRatio, 2)); // resolution
+        
         this.resize();
         break;
       case 'medium':

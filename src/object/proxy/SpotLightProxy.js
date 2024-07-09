@@ -187,6 +187,7 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.shadow.decay;
   }
 
+
   /**
    *  序列化方法
    */
