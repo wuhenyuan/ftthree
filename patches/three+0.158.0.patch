@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..de9e667 100644
+index 6a6e12a..1baebb9 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -13797,13 +13797,13 @@ var envmap_pars_vertex = "#ifdef USE_ENVMAP\n\t#if defined( USE_BUMPMAP ) || def
@@ -20,7 +20,60 @@ index 6a6e12a..de9e667 100644
  
  var gradientmap_pars_fragment = "#ifdef USE_GRADIENTMAP\n\tuniform sampler2D gradientMap;\n#endif\nvec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {\n\tfloat dotNL = dot( normal, lightDirection );\n\tvec2 coord = vec2( dotNL * 0.5 + 0.5, 0.0 );\n\t#ifdef USE_GRADIENTMAP\n\t\treturn vec3( texture2D( gradientMap, coord ).r );\n\t#else\n\t\tvec2 fw = fwidth( coord ) * 0.5;\n\t\treturn mix( vec3( 0.7 ), vec3( 1.0 ), smoothstep( 0.7 - fw.x, 0.7 + fw.x, coord.x ) );\n\t#endif\n}";
  
-@@ -19622,6 +19622,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+@@ -13943,7 +13943,7 @@ const fragment$h = "uniform sampler2D t2D;\nuniform float backgroundIntensity;\n
+ 
+ const vertex$g = "varying vec3 vWorldDirection;\n#include <common>\nvoid main() {\n\tvWorldDirection = transformDirection( position, modelMatrix );\n\t#include <begin_vertex>\n\t#include <project_vertex>\n\tgl_Position.z = gl_Position.w;\n}";
+ 
+-const fragment$g = "#ifdef ENVMAP_TYPE_CUBE\n\tuniform samplerCube envMap;\n#elif defined( ENVMAP_TYPE_CUBE_UV )\n\tuniform sampler2D envMap;\n#endif\nuniform float flipEnvMap;\nuniform float backgroundBlurriness;\nuniform float backgroundIntensity;\nvarying vec3 vWorldDirection;\n#include <cube_uv_reflection_fragment>\nvoid main() {\n\t#ifdef ENVMAP_TYPE_CUBE\n\t\tvec4 texColor = textureCube( envMap, vec3( flipEnvMap * vWorldDirection.x, vWorldDirection.yz ) );\n\t#elif defined( ENVMAP_TYPE_CUBE_UV )\n\t\tvec4 texColor = textureCubeUV( envMap, vWorldDirection, backgroundBlurriness );\n\t#else\n\t\tvec4 texColor = vec4( 0.0, 0.0, 0.0, 1.0 );\n\t#endif\n\ttexColor.rgb *= backgroundIntensity;\n\tgl_FragColor = texColor;\n\t#include <tonemapping_fragment>\n\t#include <colorspace_fragment>\n}";
++const fragment$g = "#ifdef ENVMAP_TYPE_CUBE\n\tuniform samplerCube envMap;\n#elif defined( ENVMAP_TYPE_CUBE_UV )\n\tuniform sampler2D envMap;\n#endif\nuniform float flipEnvMap;\nuniform float backgroundBlurriness;\nuniform float backgroundIntensity;\nuniform mat3 backgroundRotation;\nvarying vec3 vWorldDirection;\n#include <cube_uv_reflection_fragment>\nvoid main() {\n\t#ifdef ENVMAP_TYPE_CUBE\n\t\tvec4 texColor = textureCube( envMap, backgroundRotation * vec3( flipEnvMap * vWorldDirection.x, vWorldDirection.yz ) );\n\t#elif defined( ENVMAP_TYPE_CUBE_UV )\n\t\tvec4 texColor = textureCubeUV( envMap, backgroundRotation * vWorldDirection, backgroundBlurriness );\n\t#else\n\t\tvec4 texColor = vec4( 0.0, 0.0, 0.0, 1.0 );\n\t#endif\n\ttexColor.rgb *= backgroundIntensity;\n\tgl_FragColor = texColor;\n\t#include <tonemapping_fragment>\n\t#include <colorspace_fragment>\n}";
+ 
+ const vertex$f = "varying vec3 vWorldDirection;\n#include <common>\nvoid main() {\n\tvWorldDirection = transformDirection( position, modelMatrix );\n\t#include <begin_vertex>\n\t#include <project_vertex>\n\tgl_Position.z = gl_Position.w;\n}";
+ 
+@@ -14599,7 +14599,8 @@ const ShaderLib = {
+ 			envMap: { value: null },
+ 			flipEnvMap: { value: - 1 },
+ 			backgroundBlurriness: { value: 0 },
+-			backgroundIntensity: { value: 1 }
++			backgroundIntensity: { value: 1 },
++      backgroundRotation: { value: /*@__PURE__*/ new Matrix3() },
+ 		},
+ 
+ 		vertexShader: ShaderChunk.backgroundCube_vert,
+@@ -14723,6 +14724,7 @@ ShaderLib.physical = {
+ };
+ 
+ const _rgb = { r: 0, b: 0, g: 0 };
++const _e1 = /*@__PURE__*/ new Euler();
+ 
+ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha, premultipliedAlpha ) {
+ 
+@@ -14817,12 +14819,25 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
+ 
+ 				objects.update( boxMesh );
+ 
++
++			}
++      _e1.copy( scene.backgroundRotation );
++
++			// cube maps created from equirectangular maps and cubeUV maps (PMREM) need to reverse Y and Z rotation
++			// since both are cube render targets (which have a different conventions than normal cube textures, see flipEnvMap)
++
++			if ( ( background.isCubeTexture && background.isRenderTargetTexture === true ) || background.mapping === CubeUVReflectionMapping ) {
++
++				_e1.y *= - 1;
++				_e1.z *= - 1;
++
+ 			}
+ 
+ 			boxMesh.material.uniforms.envMap.value = background;
+ 			boxMesh.material.uniforms.flipEnvMap.value = ( background.isCubeTexture && background.isRenderTargetTexture === false ) ? - 1 : 1;
+ 			boxMesh.material.uniforms.backgroundBlurriness.value = scene.backgroundBlurriness;
+ 			boxMesh.material.uniforms.backgroundIntensity.value = scene.backgroundIntensity;
++      boxMesh.material.uniforms.backgroundRotation.value.setFromMatrix4( _m1.makeRotationFromEuler( _e1 ) );
+ 			boxMesh.material.toneMapped = ColorManagement.getTransfer( background.colorSpace ) !== SRGBTransfer;
+ 
+ 			if ( currentBackground !== background ||
+@@ -19622,6 +19637,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
  
  			'#define SHADER_TYPE ' + parameters.shaderType,
  			'#define SHADER_NAME ' + parameters.shaderName,
@@ -28,7 +81,7 @@ index 6a6e12a..de9e667 100644
  
  			customDefines,
  
-@@ -19840,7 +19841,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+@@ -19840,7 +19856,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
  
  			'#define SHADER_TYPE ' + parameters.shaderType,
  			'#define SHADER_NAME ' + parameters.shaderName,
@@ -37,7 +90,7 @@ index 6a6e12a..de9e667 100644
  			customDefines,
  
  			parameters.useFog && parameters.fog ? '#define USE_FOG' : '',
-@@ -19927,6 +19928,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+@@ -19927,6 +19943,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
  			'uniform mat4 viewMatrix;',
  			'uniform vec3 cameraPosition;',
  			'uniform bool isOrthographic;',
@@ -45,7 +98,7 @@ index 6a6e12a..de9e667 100644
  
  			( parameters.toneMapping !== NoToneMapping ) ? '#define TONE_MAPPING' : '',
  			( parameters.toneMapping !== NoToneMapping ) ? ShaderChunk[ 'tonemapping_pars_fragment' ] : '', // this code is required here because it is used by the toneMapping() function defined below
-@@ -21247,7 +21249,8 @@ function UniformsCache() {
+@@ -21247,7 +21264,8 @@ function UniformsCache() {
  				case 'DirectionalLight':
  					uniforms = {
  						direction: new Vector3(),
@@ -55,7 +108,7 @@ index 6a6e12a..de9e667 100644
  					};
  					break;
  
-@@ -21256,6 +21259,7 @@ function UniformsCache() {
+@@ -21256,6 +21274,7 @@ function UniformsCache() {
  						position: new Vector3(),
  						direction: new Vector3(),
  						color: new Color(),
@@ -63,7 +116,7 @@ index 6a6e12a..de9e667 100644
  						distance: 0,
  						coneCos: 0,
  						penumbraCos: 0,
-@@ -21267,6 +21271,7 @@ function UniformsCache() {
+@@ -21267,6 +21286,7 @@ function UniformsCache() {
  					uniforms = {
  						position: new Vector3(),
  						color: new Color(),
@@ -71,7 +124,7 @@ index 6a6e12a..de9e667 100644
  						distance: 0,
  						decay: 0
  					};
-@@ -21504,6 +21509,10 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21504,6 +21524,10 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -82,7 +135,7 @@ index 6a6e12a..de9e667 100644
  				state.directional[ directionalLength ] = uniforms;
  
  				directionalLength ++;
-@@ -21556,6 +21565,11 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21556,6 +21580,11 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -94,7 +147,7 @@ index 6a6e12a..de9e667 100644
  				spotLength ++;
  
  			} else if ( light.isRectAreaLight ) {
-@@ -21600,6 +21614,10 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21600,6 +21629,10 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -105,7 +158,7 @@ index 6a6e12a..de9e667 100644
  				state.point[ pointLength ] = uniforms;
  
  				pointLength ++;
-@@ -27276,7 +27294,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27276,7 +27309,7 @@ function WebGLMaterials( renderer, properties ) {
  
  	}
  
@@ -114,7 +167,7 @@ index 6a6e12a..de9e667 100644
  
  		if ( material.isMeshBasicMaterial ) {
  
-@@ -27299,7 +27317,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27299,7 +27332,7 @@ function WebGLMaterials( renderer, properties ) {
  		} else if ( material.isMeshStandardMaterial ) {
  
  			refreshUniformsCommon( uniforms, material );
@@ -123,7 +176,7 @@ index 6a6e12a..de9e667 100644
  
  			if ( material.isMeshPhysicalMaterial ) {
  
-@@ -27592,7 +27610,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27592,7 +27625,7 @@ function WebGLMaterials( renderer, properties ) {
  
  	}
  
@@ -132,7 +185,7 @@ index 6a6e12a..de9e667 100644
  
  		uniforms.metalness.value = material.metalness;
  
-@@ -27619,7 +27637,12 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27619,7 +27652,12 @@ function WebGLMaterials( renderer, properties ) {
  		if ( envMap ) {
  
  			//uniforms.envMap.value = material.envMap; // part of uniforms common
@@ -146,7 +199,18 @@ index 6a6e12a..de9e667 100644
  
  		}
  
-@@ -30164,6 +30187,13 @@ class WebGLRenderer {
+@@ -29762,8 +29800,9 @@ class WebGLRenderer {
+ 			materialProperties.environment = material.isMeshStandardMaterial ? scene.environment : null;
+ 			materialProperties.fog = scene.fog;
+ 			materialProperties.envMap = ( material.isMeshStandardMaterial ? cubeuvmaps : cubemaps ).get( material.envMap || materialProperties.environment );
++      materialProperties.envMapRotation = ( materialProperties.environment !== null && material.envMap === null ) ? scene.environmentRotation : material.envMapRotation;
+ 
+-			if ( programs === undefined ) {
++      if ( programs === undefined ) {
+ 
+ 				// new material
+ 
+@@ -30164,6 +30203,13 @@ class WebGLRenderer {
  
  			}
  
@@ -160,7 +224,7 @@ index 6a6e12a..de9e667 100644
  			if ( refreshMaterial ) {
  
  				p_uniforms.setValue( _gl, 'toneMappingExposure', _this.toneMappingExposure );
-@@ -30191,7 +30221,7 @@ class WebGLRenderer {
+@@ -30191,7 +30237,7 @@ class WebGLRenderer {
  
  				}
  
@@ -169,45 +233,60 @@ index 6a6e12a..de9e667 100644
  
  				WebGLUniforms.upload( _gl, getUniformList( materialProperties ), m_uniforms, textures );
  
-@@ -30840,6 +30870,8 @@ class Scene extends Object3D {
+@@ -30840,6 +30886,10 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = 0;
  		this.backgroundIntensity = 1;
 +		// add
 +		this.environmentIntensity = 1;
++    this.backgroundRotation = new Euler();
++    this.environmentRotation = new Euler();
  
  		this.overrideMaterial = null;
  
-@@ -30861,6 +30893,8 @@ class Scene extends Object3D {
+@@ -30861,6 +30911,9 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = source.backgroundBlurriness;
  		this.backgroundIntensity = source.backgroundIntensity;
 +		// add
 +		this.environmentIntensity = source.environmentIntensity;
++    this.environmentRotation.copy( source.environmentRotation );
  
  		if ( source.overrideMaterial !== null ) this.overrideMaterial = source.overrideMaterial.clone();
  
-@@ -30877,6 +30911,8 @@ class Scene extends Object3D {
+@@ -30877,6 +30930,9 @@ class Scene extends Object3D {
  		if ( this.fog !== null ) data.object.fog = this.fog.toJSON();
  		if ( this.backgroundBlurriness > 0 ) data.object.backgroundBlurriness = this.backgroundBlurriness;
  		if ( this.backgroundIntensity !== 1 ) data.object.backgroundIntensity = this.backgroundIntensity;
 +		// add
 +		if ( this.environmentIntensity !== 1 ) data.object.environmentIntensity = this.environmentIntensity;
++    data.object.environmentRotation = this.environmentRotation.toArray();
  
  		return data;
  
-@@ -50400,31 +50436,33 @@ class PointLightHelper extends Mesh {
+@@ -45184,6 +45240,10 @@ class ObjectLoader extends Loader {
+ 				if ( data.backgroundBlurriness !== undefined ) object.backgroundBlurriness = data.backgroundBlurriness;
+ 				if ( data.backgroundIntensity !== undefined ) object.backgroundIntensity = data.backgroundIntensity;
+ 
++        if ( data.backgroundRotation !== undefined ) object.backgroundRotation.fromArray( data.backgroundRotation );
++
++				if ( data.environmentIntensity !== undefined ) object.environmentIntensity = data.environmentIntensity;
++				if ( data.environmentRotation !== undefined ) object.environmentRotation.fromArray( data.environmentRotation );
+ 				break;
+ 
+ 			case 'PerspectiveCamera':
+@@ -50400,31 +50460,33 @@ class PointLightHelper extends Mesh {
  		this.matrix = this.light.matrixWorld;
  		this.matrixAutoUpdate = false;
  
 +		this.lightSphere = new Mesh( geometry, material );
-+	
++
 +
  		this.update();
  
  
 -		/*
-+		
++
  	// TODO: delete this comment?
 -	const distanceGeometry = new THREE.IcosahedronGeometry( 1, 2 );
 -	const distanceMaterial = new THREE.MeshBasicMaterial( { color: hexColor, fog: false, wireframe: true, opacity: 0.1, transparent: true } );
@@ -243,7 +322,7 @@ index 6a6e12a..de9e667 100644
  
  	}
  
-@@ -50432,6 +50470,10 @@ class PointLightHelper extends Mesh {
+@@ -50432,6 +50494,10 @@ class PointLightHelper extends Mesh {
  
  		this.geometry.dispose();
  		this.material.dispose();
@@ -254,7 +333,7 @@ index 6a6e12a..de9e667 100644
  
  	}
  
-@@ -50449,21 +50491,6 @@ class PointLightHelper extends Mesh {
+@@ -50449,21 +50515,6 @@ class PointLightHelper extends Mesh {
  
  		}
  

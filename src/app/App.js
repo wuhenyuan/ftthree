@@ -198,15 +198,17 @@ class App {
       //   this.performance.update();
       //   this.performance.getRendereInfo();
       // }
+
       this.scene.matrixWorldAutoUpdate = false;
       this.CSS3DRenderer.render(this.scene, this.camera.object);
-      this.scene.matrixWorldAutoUpdate = true;
       if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
         scene: this.scene, // 场景
         camera: this.camera.object, // 相机
         size: this.renderer.getSize(new Vector2())
       });
+
+      // this.scene.backgroundRotation.y +=0.02
     };
 
     this.render = () => {
@@ -229,6 +231,7 @@ class App {
 
     const animate = () => {
       this.render();
+
       this.animationId = window.requestAnimationFrame(animate);
     };
     animate();
@@ -498,10 +501,7 @@ class App {
   initBackground(value) {
     const defaultOpts = { type: 'color', value: new Color('#ffffff') };
     const param = BaseUtils.parseValue(value, defaultOpts);
-    /**
-     * @description  场景背景
-     * @type {object}
-     */
+
     this.background = param;
   }
 
@@ -526,6 +526,9 @@ class App {
     const extension = ObjectUtils.utilsGetFileType(value);
     if (extension === 'jpg' || extension === 'png' || extension === 'jpeg') {
       this._extendPmrem.getBackground(value, envmap => {
+        // envmap.wrapS = RepeatWrapping;
+        // envmap.repeat.y = 50;
+        console.log(envmap);
         this.scene.background = envmap;
       });
     } else if (extension === 'hdr') {
@@ -542,7 +545,7 @@ class App {
       case 'original': // 原始质量
       case 'high':
         this.renderer.setPixelRatio(Math.min(1.0 * window.devicePixelRatio, 2)); // resolution
-        
+
         this.resize();
         break;
       case 'medium':
@@ -815,14 +818,14 @@ class App {
 
   set isFps(value) {
     this._isFps = value;
-    if(value) {
+    if (value) {
       this.performance.update();
       this.performance.getRendereInfo();
     }
   }
 
-  get isFps(){
-   return this._isFps;
+  get isFps() {
+    return this._isFps;
   }
 
   /**
