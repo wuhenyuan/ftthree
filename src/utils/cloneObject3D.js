@@ -92,6 +92,8 @@ function setCloneMaterialLookup(cloneMaterialLookup, material) {
     // console.log('所需材质已被克隆');
     return;
   }
+
+  material.forceSinglePass = true;
   cloneMaterialLookup.set(material, cloneMaterial(material));
 }
 
