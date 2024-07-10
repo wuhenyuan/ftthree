@@ -208,12 +208,12 @@ class App {
         camera: this.camera.object, // 相机
         size: this.renderer.getSize(new Vector2())
       });
-      if (this._backgroundAutoRotationle) {
-        this.scene.backgroundRotation.y += 0.002;
-      }
-      if (this._environmentAutoRotationle) {
-        this.scene.environmentRotation.y += 0.002;
-      }
+      // if (this._backgroundAutoRotationle) {
+      //   this.scene.backgroundRotation.y += 0.002;
+      // }
+      // if (this._environmentAutoRotationle) {
+      //   this.scene.environmentRotation.y += 0.002;
+      // }
     };
 
     this.render = () => {

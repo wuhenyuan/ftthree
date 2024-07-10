@@ -475,6 +475,7 @@
 * **components:** 体积光兼容镜面、光泽材质 ([7e53c96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7e53c96))
 * **components:** 体积云参数优化 ([2f3168c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2f3168c))
 * **components:** 替换掉initscene的配置项 ([859cdd7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/859cdd7))
+* **components:** 天空盒环境映射旋转弧度值转角度 ([737997d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/737997d))
 * **components:** 添加实验性功能 ([48bb65f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48bb65f))
 * **components:** 添加渲染帧之前处理事件 ([12fb7a4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/12fb7a4))
 * **components:** 添加要素图层方法增加回调方法 ([74d9e89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74d9e89))
