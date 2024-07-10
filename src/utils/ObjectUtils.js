@@ -7,9 +7,10 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion, Euler } from 'three';
+import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion, Euler, Material } from 'three';
 import Box3Mixin from '../object/box/Box3Mixin';
 import { EPS, DirectY } from '../constants';
+import BaseUtils from './BaseUtils';
 
 const _v3 = new Vector3();
 
@@ -196,7 +197,7 @@ class ObjectUtils {
       }
 
       Object.keys(geometry.attributes).forEach(el => {
-        delete geometry.attributes[el].array;
+        geometry.attributes[el].array = undefined;
       });
 
       if (!obj.isPolygonMesh) {
@@ -326,7 +327,7 @@ class ObjectUtils {
     if (object.isIconNode || object.isWater) return;
     if (force) {
       object.traverse(obj => {
-        delete obj.boxLocal;
+        if (obj.boxLocal) obj.boxLocal.makeEmpty();
       });
     }
     object.traverse(obj => {
@@ -435,7 +436,7 @@ class ObjectUtils {
       if (layer === undefined) {
         if (obj.layers._originMask !== undefined) {
           obj.layers.mask = obj.layers._originMask;
-          delete obj.layers._originMask;
+          obj.layers._originMask = undefined;
         }
       } else {
         if (obj.layers._originMask === undefined) {
@@ -493,7 +494,6 @@ class ObjectUtils {
         } else {
           stack = stack.concat(obj.children);
         }
-        
       }
     }
   }
@@ -770,25 +770,25 @@ class ObjectUtils {
   }
 
   /**
- * 判断两个点坐标是否相等
- * @param point1 THREE.Vector3
- * @param point2 THREE.Vector3
- * @returns {*|boolean} 相等返回true
- */
- static utilsPointEqual(point1, point2, EPS = EPS) {
-  if (Array.isArray(point1) && Array.isArray(point2)) {
+   * 判断两个点坐标是否相等
+   * @param point1 THREE.Vector3
+   * @param point2 THREE.Vector3
+   * @returns {*|boolean} 相等返回true
+   */
+  static utilsPointEqual(point1, point2, EPS = EPS) {
+    if (Array.isArray(point1) && Array.isArray(point2)) {
+      return (
+        this.utilsFloatEqual(point1[0], point2[0], EPS) &&
+        this.utilsFloatEqual(point1[1], point2[1], EPS) &&
+        this.utilsFloatEqual(point1[2], point2[2], EPS)
+      );
+    }
     return (
-      this.utilsFloatEqual(point1[0], point2[0], EPS) &&
-      this.utilsFloatEqual(point1[1], point2[1], EPS) &&
-      this.utilsFloatEqual(point1[2], point2[2], EPS)
+      this.utilsFloatEqual(point1.x, point2.x, EPS) &&
+      this.utilsFloatEqual(point1.y, point2.y, EPS) &&
+      this.utilsFloatEqual(point1.z, point2.z, EPS)
     );
   }
-  return (
-    this.utilsFloatEqual(point1.x, point2.x, EPS) &&
-    this.utilsFloatEqual(point1.y, point2.y, EPS) &&
-    this.utilsFloatEqual(point1.z, point2.z, EPS)
-  );
-}
 
   // 获取两物体世界距离的平方
   static utilsGetDistanceToSquared(object1, object2) {
@@ -939,7 +939,7 @@ class ObjectUtils {
     if (!object.__matrix) return;
     object.__matrix.decompose(object.position, object.quaternion, object.scale);
     object.updateMatrixWorld(true);
-    delete object.__matrix;
+    object.__matrix = undefined;
   }
 
   /**
@@ -951,7 +951,7 @@ class ObjectUtils {
   // eslint-disable-next-line consistent-return
   static utilsTexture2DataURL(texture) {
     // return ImageUtils.getDataURL(texture.source.data);
-   if(texture)return this.getDataURL(texture.source.data);
+    if (texture) return this.getDataURL(texture.source.data);
   }
 
   static createElementNS(name) {
@@ -1043,6 +1043,28 @@ class ObjectUtils {
     const xx = sumX / sumArea;
     const yy = sumY / sumArea;
     return new Vector3(xx, yy, 0);
+  }
+
+  /**
+   * 绑定全局材质的构建事件
+   *
+   * @param {Function} listener - 监听事件
+   */
+  static utilsMaterialGlobalOnBuilds(listener) {
+    if (!BaseUtils.isFunction(listener)) return;
+    if (!Material._signGlobalOnBuilds) {
+      Material.prototype.onBuild = function (object, parameters) {
+        for (let i = 0, l = Material._listeners.length; i < l; i++) {
+          Material._listeners[i](object, parameters);
+        }
+      };
+
+      Material._signGlobalOnBuilds = true;
+
+      Material._listeners = [];
+    }
+
+    this.utilsArrayAddNode(Material._listeners, listener);
   }
 }
 

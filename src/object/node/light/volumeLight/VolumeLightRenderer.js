@@ -156,8 +156,8 @@ export default class VolumeLightRenderer {
   }
 
   dispose() {
-    delete this.lights;
-    delete this.materials;
+    this.lights = undefined;
+    this.materials = undefined;
 
     if (Config.resolutionTexture.value) {
       Config.resolutionTexture.value.dispose();

@@ -1,4 +1,4 @@
-import { Fog, Group, Object3D, Color, Material } from 'three';
+import { Fog, Group, Object3D, Color } from 'three';
 import ObjectUtils from '../utils/ObjectUtils';
 
 // 全局高度雾参数控制
@@ -8,7 +8,8 @@ const FogHeightProps = {
   fogBottom: 0 // 起始高度
 };
 
-Material.prototype.onBuild = (object, parameters) => {
+
+ObjectUtils.utilsMaterialGlobalOnBuilds((object, parameters) => {
   const props = FogHeightProps;
   const { uniforms } = parameters;
 
@@ -19,7 +20,8 @@ Material.prototype.onBuild = (object, parameters) => {
       }
     };
   });
-};
+});
+
 
 class FogManager {
   /**

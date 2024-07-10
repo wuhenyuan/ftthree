@@ -169,7 +169,7 @@ export default class IconNode extends BaseNode {
       this._params = params;
       return;
     }
-    delete this._params;
+    this._params = undefined;
     this.contentType = params.contentType;
     this.txtDom = this.css3d.element.querySelector('.icon-content-text');
     this.imgDom = this.css3d.element.querySelector('.icon-content-img');
@@ -404,7 +404,7 @@ export default class IconNode extends BaseNode {
       if (!scope.sizeAttenuation) {
         if (scope._lastPosition) {
           scope.position.copy(scope._lastPosition);
-          delete scope._lastPosition;
+          scope._lastPosition = undefined;
           scope.updateMatrixWorld(true);
         }
       }

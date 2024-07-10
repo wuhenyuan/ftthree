@@ -291,7 +291,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
 
       this.bloomLights.forEach(el => {
         el.layers.mask = el.layers._preMask;
-        delete el.layers._preMask;
+        el.layers._preMask = undefined;
       });
 
       this.bloomLights = [];

@@ -286,7 +286,8 @@ export default class SmogNode extends BaseNode {
       this._cacheParams = [path, size, rotationY];
       return;
     }
-    delete this._cacheParams;
+    // delete this._cacheParams;
+    this._cacheParams = undefined;
     this.remove(...this.children.filter(el => el._isSmogMesh));
     for (let i = 0; i < path.length; i += 3) {
       const target = new Mesh(this.geometry, this.material);

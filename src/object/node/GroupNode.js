@@ -120,14 +120,17 @@ class GroupNode extends NodeMixin(Group) {
     if (!object) return;
     ObjectUtils.utilsArrayRemoveNode(this.__children, object);
     // if (!object.isNode || !object.isBoxHelper) return;
-    delete object.isGroupChildren;
+    // delete object.isGroupChildren;
+    object.isGroupChildren = undefined;
     if (object.isNode) {
-      delete object.__groupLocalMatrix;
+      // delete object.__groupLocalMatrix;
+      object.__groupLocalMatrix = undefined;
       ObjectUtils.utilsSetBoxLocal(object);
       this.updatePosition();
     }
     if (object.isBoxHelper) {
-      delete object.groupParent;
+      // delete object.groupParent;
+      object.groupParent = undefined;
     }
     object.removeEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
   }

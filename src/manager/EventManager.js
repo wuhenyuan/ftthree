@@ -398,6 +398,6 @@ export default class EventManager extends EventEmitter {
   dispose() {
     super.removeAllListeners();
     this.tags.clear();
-    delete this.hovers;
+    this.hovers = undefined;
   }
 }

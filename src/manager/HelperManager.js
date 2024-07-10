@@ -145,7 +145,7 @@ export default class HelperManager {
       } else {
         target.traverse(el => {
           if (!el.isMesh && !el.isIconNode && !el.isProxyGroup) {
-            delete el.boxLocal;
+            if (el.boxLocal) el.boxLocal.makeEmpty();
           }
         }); // 兼容内部发生改变后强制更新
 

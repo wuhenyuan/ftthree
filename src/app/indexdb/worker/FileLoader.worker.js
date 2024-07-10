@@ -73,5 +73,6 @@ self.onmessage = async (e) => {
     self.postMessage([false, e.message]);
   }
   self.storage = undefined;
-  delete self.onmessage;
+
+  self.onmessage = undefined;
 };

@@ -63,7 +63,8 @@ export default class NodeTransformAnimationControls extends BaseController {
   // 移除动画
   unregister(node, animationType) {
     const props = this.properties.get(node);
-    delete props[animationType];
+    // delete props[animationType];
+    props[animationType] = undefined;
     if (!Object.keys(props).length) {
       this.properties.remove(node);
 
@@ -357,7 +358,7 @@ export default class NodeTransformAnimationControls extends BaseController {
   resetFollow(data) {
     // animationProps.t = -1;
     this.orbit.enablePan = data.oldEnablePan;
-    delete data.oldEnablePan;
+    data.oldEnablePan = undefined;
   }
 
   setupRotate(node, animationType) {

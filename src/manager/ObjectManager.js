@@ -354,8 +354,7 @@ export default class ObjectManager {
     this.proxyTypes.clear();
     this.nodeTypes.clear();
     this.styleTypes.clear();
-    delete this.styleCache;
-    delete this.materialCache;
-    // this.styleCache = new WeakMap();
+    this.styleCache = undefined;
+    this.materialCache = undefined;
   }
 }

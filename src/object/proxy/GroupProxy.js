@@ -106,7 +106,10 @@ export default class GroupProxy extends LayerProxy {
     if (!force) {
       this.addFromLastParent(object.node);
     }
-    if (object.node.block_removed_event) delete object.node.block_removed_event;
+    if (object.node.block_removed_event) {
+      // delete object.node.block_removed_event;
+      object.node.block_removed_event = undefined;
+    }
   }
 
   /**
