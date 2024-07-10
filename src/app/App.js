@@ -23,7 +23,8 @@ import {
   Sprite,
   SRGBColorSpace,
   Clock,
-  Cache
+  Cache,
+  MathUtils
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
@@ -207,13 +208,12 @@ class App {
         camera: this.camera.object, // 相机
         size: this.renderer.getSize(new Vector2())
       });
-      if(this._backgroundAutoRotationle){
+      if (this._backgroundAutoRotationle) {
         this.scene.backgroundRotation.y += 0.002;
       }
-      if(this._environmentAutoRotationle){
-        this.scene.environmentRotation.y +=0.002;
+      if (this._environmentAutoRotationle) {
+        this.scene.environmentRotation.y += 0.002;
       }
-
     };
 
     this.render = () => {
@@ -787,9 +787,11 @@ class App {
   }
 
   set backgroundRotationY(opt) {
-    this.scene.backgroundRotation.y = opt;
+    const red = MathUtils.degToRad(opt);
+    console.log(red);
+    this.scene.backgroundRotation.y = red;
 
-    this._backgroundRotationY = opt;
+    this._backgroundRotationY = red;
   }
 
   get backgroundRotationY() {
@@ -797,8 +799,9 @@ class App {
   }
 
   set environmentRotationY(opt) {
-    this.scene.environmentRotation.y = opt;
-    this._environmentRotationY = opt;
+    const red = MathUtils.degToRad(opt);
+    this.scene.environmentRotation.y = red;
+    this._environmentRotationY = red;
   }
 
   get environmentRotationY() {

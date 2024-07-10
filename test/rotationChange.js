@@ -9,6 +9,7 @@
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/App/App';
 import config from './config';
+import { MathUtils } from 'three';
 
 const container = document.querySelector('#app');
 
@@ -28,13 +29,13 @@ const guiConfig = {
   environmentAutoRotationle: false,
   defaultEnviroment: 1
 };
-gui.add(guiConfig, 'backgroundRotation', -4, 4, 0.001).onChange(function (value) {
+gui.add(guiConfig, 'backgroundRotation', 0, 360, 1).onChange(function (value) {
   app.backgroundRotationY = value;
 });
 gui.add(guiConfig, 'environmentIntensity', 0, 1, 0.01).onChange(function (value) {
   app.environmentIntensity = value;
 });
-gui.add(guiConfig, 'environmentRotation', -4, 4, 0.001).onChange(function (value) {
+gui.add(guiConfig, 'environmentRotation', 0, 360, 1).onChange(function (value) {
   app.environmentRotationY = value;
 });
 gui.add(guiConfig, 'backgroundAutoRotationle').onChange(function (value) {

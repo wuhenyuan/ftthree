@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-08)
+## 1.0.1 (2024-07-10)
 
 
 ### ✨ Features | 新功能
@@ -340,6 +340,7 @@
 * **components:** xi新增飞线，拉伸体 ([58ac790](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/58ac790))
 * **components:** xiugai修改一些问题 ([798d9d1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/798d9d1))
 * **deps:** 剔除不必要的包 ([8488372](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8488372))
+* **styles:** 环境映射旋转 ([41df34f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/41df34f))
 
 
 ### 🐛 Bug Fixes | Bug 修复
@@ -473,12 +474,14 @@
 * **components:** 提交遗漏文件 ([caafb72](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caafb72))
 * **components:** 体积光兼容镜面、光泽材质 ([7e53c96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7e53c96))
 * **components:** 体积云参数优化 ([2f3168c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2f3168c))
+* **components:** 替换掉initscene的配置项 ([859cdd7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/859cdd7))
 * **components:** 添加实验性功能 ([48bb65f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48bb65f))
 * **components:** 添加渲染帧之前处理事件 ([12fb7a4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/12fb7a4))
 * **components:** 添加要素图层方法增加回调方法 ([74d9e89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74d9e89))
 * **components:** 跳过文件检查 ([9274b76](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9274b76))
 * **components:** 同步bi编辑器里的模型动画自动播放 ([88501e3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/88501e3))
 * **components:** 同步bi导出的材质和灯光配置 ([383fab9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/383fab9))
+* **components:** 透明双面渲染物体默认改为单通道渲染 ([17fbf19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/17fbf19))
 * **components:** 图标添加点击事件 ([27d8bdf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/27d8bdf))
 * **components:** 完善3dtileLayer的基础属性初始化 ([99591b1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/99591b1))
 * **components:** 完善清除模型数组的逻辑 ([3c0bc6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3c0bc6e))
