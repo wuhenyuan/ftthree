@@ -207,8 +207,13 @@ class App {
         camera: this.camera.object, // 相机
         size: this.renderer.getSize(new Vector2())
       });
+      if(this._backgroundAutoRotationle){
+        this.scene.backgroundRotation.y += 0.002;
+      }
+      if(this._environmentAutoRotationle){
+        this.scene.environmentRotation.y +=0.002;
+      }
 
-      // this.scene.backgroundRotation.y +=0.02
     };
 
     this.render = () => {
@@ -313,7 +318,6 @@ class App {
      * @type {Scene}
      */
     this.scene = new Scene();
-
   }
 
   initLights(opts) {
@@ -780,6 +784,41 @@ class App {
 
   get background() {
     return this._background;
+  }
+
+  set backgroundRotationY(opt) {
+    this.scene.backgroundRotation.y = opt;
+
+    this._backgroundRotationY = opt;
+  }
+
+  get backgroundRotationY() {
+    return this._backgroundRotationY;
+  }
+
+  set environmentRotationY(opt) {
+    this.scene.environmentRotation.y = opt;
+    this._environmentRotationY = opt;
+  }
+
+  get environmentRotationY() {
+    return this._environmentRotationY;
+  }
+
+  set backgroundAutoRotationle(opt) {
+    this._backgroundAutoRotationle = opt;
+  }
+
+  get backgroundAutoRotationle() {
+    return this._backgroundAutoRotationle;
+  }
+
+  set environmentAutoRotationle(opt) {
+    this._environmentAutoRotationle = opt;
+  }
+
+  get environmentAutoRotationle() {
+    return this._environmentAutoRotationle;
   }
 
   set pixelRatio(value) {

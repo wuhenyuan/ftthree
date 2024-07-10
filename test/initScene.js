@@ -63,7 +63,7 @@ const config = {
         color: 'rgba(255,255,255,1)',
         mapSize: [2048, 2048],
         position: [0, 10, 0],
-        isCastShadow: true,
+        isCastShadow: true
       },
       {
         type: 'pointLight',
@@ -170,10 +170,10 @@ const config = {
           radius: 5000
         },
         sweepTop: {
-          enable:false,
+          enable: false,
           color: 0x3e706a,
-          speed:100,
-          width:20
+          speed: 100,
+          width: 20
         }
       }
     }

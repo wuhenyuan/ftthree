@@ -67,6 +67,7 @@ export default class MaterialProxy extends EffectProxy {
           aoMapIntensity: material.aoMapIntensity || null,
           alphaMap: material.alphaMap || null,
           envMapIntensity: material.envMapIntensity,
+          envMapRotation: material.envMapRotation,
           normalXScale: material.normalScale.x,
           normalYScale: material.normalScale.y,
           emissive: material.emissive,

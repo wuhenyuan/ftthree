@@ -72,6 +72,7 @@ export default class GlossStyle extends StandardStyle {
       'metalness',
       'side',
       'envMapIntensity',
+      'envMapRotation',
       'transparent',
       'opacity',
       'emissiveIntensity',

@@ -29,6 +29,7 @@ export default class StandardStyle extends MaterialStyle {
     this._roughnessMap = null;
     this._envMap = null;
     this._envMapIntensity = null;
+    this._envMapRotation = null;
     this._bumpMap = null;
     this._bumpScale = null;
     this._normalMap = null;
@@ -113,6 +114,7 @@ export default class StandardStyle extends MaterialStyle {
         'lightMapIntensity',
         'alphaMap',
         'envMapIntensity',
+        'envMapRotation',
         'bumpScale',
         'normalXScale',
         'normalYScale',
@@ -193,7 +195,7 @@ export default class StandardStyle extends MaterialStyle {
    * @description 设置/获取金属贴图资源路径, 取消贴图设置null
    * @param {string|null} value - url
    */
-  set metalnessMap(value) {
+  set metalluenessMap(value) {
     if (value === this._metalnessMap && value !== null) return;
     let _value = null;
     if (value?.isTexture) {
@@ -281,6 +283,21 @@ export default class StandardStyle extends MaterialStyle {
 
   get envMapIntensity() {
     return this._envMapIntensity;
+  }
+
+  /**
+   * @description 设置/获取环境贴图强度
+   * @param {number} value - 强度
+   */
+  set envMapRotation(value) {
+    const _value = BaseUtils.parseFloat(value);
+    this._envMapRotation.y = value;
+
+    this.handleCommonProperty('envMapRotation', _value);
+  }
+
+  get envMapRotation() {
+    return this._envMapRotation;
   }
 
   /**
@@ -393,7 +410,7 @@ export default class StandardStyle extends MaterialStyle {
    */
   set emissive(value) {
     if (value === this._emissive) return;
-    if(value.isColor) value = '#' + value.getHexString();
+    if (value.isColor) value = '#' + value.getHexString();
     const c = BaseUtils.parseColor(value, this.object.app.renderer.outputColorSpace);
     this._emissive = value;
     this.traverse(el => {
