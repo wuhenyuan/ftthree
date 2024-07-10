@@ -8,16 +8,26 @@
  */
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/App/App';
-import SceneConfig from './config';
+import config from './config';
+import MergeHelper from '../src/simplify/MergeHelper';
 
 const container = document.querySelector('#app');
 
-const config =SceneConfig;
 const app = new App(container, config);
 
 console.log(app);
 
+// setTimeout(()=>{
+//   app.objectManger.modelLayer.traverse((child)=>{
+//     if(child.isGroup)  {
+//       new MergeHelper(child).merge();
+//     }
+//   });
+
+  
+// },8000);
 window.ftApp = app;
+window.MergeHelper = new MergeHelper(app.objectManger.modelLayer);
 
 // // 材质库
 // const materialData = {

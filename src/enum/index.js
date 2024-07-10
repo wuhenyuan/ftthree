@@ -288,6 +288,8 @@ const ShadowMapQuality = {
   low:  [1024,1024],
 };
 
+ const MatrixAutoUpdate = false;
+
 export {
   ProjectionType,
   ViewMode,
@@ -305,5 +307,6 @@ export {
   MOUSE,
   TransformModeMap,
   PixelRatioQuality,
-  ShadowMapQuality
+  ShadowMapQuality,
+  MatrixAutoUpdate
 };

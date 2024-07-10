@@ -3,7 +3,7 @@ export default  {
     publishQuality: {
       // 发布质量
       resolution: 'orignal',
-      effect: 'none', // 'medium'  'low' 'none'
+      effect: 'none', // 'orignal', 'medium'  'low' 'none'
       shadow: 'medium',
       texture: 'medium'
     },

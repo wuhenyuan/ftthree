@@ -27,7 +27,7 @@ export default class Performance {
         faces:
           Math.floor((this.renderer.info.render.triangles - 18) / 3) < 0
             ? 0
-            : Math.floor((e.info.render.triangles - 18) / 3),
+            : Math.floor((this.renderer.info.render.triangles - 18) / 3),
         vertices:
           this.renderer.info.render.triangles - 18 < 0
             ? 0

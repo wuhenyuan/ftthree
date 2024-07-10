@@ -197,11 +197,10 @@ class App {
       } else {
         this.renderer.render(this.scene, this.camera.object);
       }
-      // if (this.isFps) {
-      //   this.performance.update();
-      //   this.performance.getRendereInfo();
-      // }
-
+      if (this.isFps) {
+        this.performance.update();
+        this.performance.getRendereInfo();
+      }
       this.scene.matrixWorldAutoUpdate = false;
       this.CSS3DRenderer.render(this.scene, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();

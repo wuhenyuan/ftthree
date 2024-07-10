@@ -171,6 +171,7 @@
 * **components:** 新增动画控制器 ([eaed7da](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eaed7da))
 * **components:** 新增动态天空 ([7f412fa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7f412fa))
 * **components:** 新增多点距离测量，鼠标单击双击，鼠标移入移出事件 ([e2e99ac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2e99ac))
+* **components:** 新增发布场景质量选项 ([ffd8d36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ffd8d36))
 * **components:** 新增反射类案例 ([5d3b417](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d3b417))
 * **components:** 新增飞线属性repeat初始化 ([11babf6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/11babf6))
 * **components:** 新增高度效果、回退meshline修改内容、修复镜面材质程序编码问题 ([86111c1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/86111c1))
