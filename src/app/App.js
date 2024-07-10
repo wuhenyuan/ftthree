@@ -106,6 +106,8 @@ class App {
      */
     this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
 
+    this.publishQuality = environment.publishQuality || undefined; // 设置发布场景的质量
+
     this.inputManager = new InputManager(this);
 
     // 是否使用浏览器储存
@@ -135,7 +137,7 @@ class App {
       scene: this.scene,
       objectManager: this.objectManger
     };
-    this.EffectManager = new EffectManager(this.sceneObjs);
+    this.EffectManager = new EffectManager(this.sceneObjs, this.publishQuality);
     this.initEffect(environment.postprocessing);
     this.propertiesManager = new PropertiesManager(this);
 
@@ -236,11 +238,9 @@ class App {
 
     const animate = () => {
       this.render();
-
       this.animationId = window.requestAnimationFrame(animate);
     };
     animate();
-
     // when resize
     window.addEventListener('resize', () => {
       this.resize();
@@ -248,8 +248,6 @@ class App {
 
     this._destroy = false;
     window.app = this;
-    this.quality = environment.quality || 'high'; // 针对高中低端设备的适配策略
-    // 等级：[orignal,high,medium,low]  需要设置的类型 resolution,shadowmap,effect
   }
 
   initLogo() {
@@ -391,13 +389,29 @@ class App {
           : !!this.sceneOpts.attribution
     });
 
-    this.renderer.setSize(this.size[0], this.size[1]);
+    // this.renderer.setSize(this.size[0], this.size[1]);
     this.renderer.setClearColor(params.clearColor || '#000000', isNoBackgroud ? 0 : 1);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    // this.renderer.setPixelRatio(window.devicePixelRatio * PixelRatioQuality[this._quality]);
+    if (this.publishQuality && this.publishQuality.resolution) {
+      switch (this.publishQuality.resolution.toLowerCase()) {
+        case 'original':
+        case 'high':
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          break;
+        case 'medium':
+          this.renderer.setPixelRatio(0.75 * window.devicePixelRatio);
+          break;
+        case 'low':
+          this.renderer.setPixelRatio(0.5 * window.devicePixelRatio);
+          break;
+          default:
+            break;
+      }
+    } else {
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    }
+    this.renderer.setSize(this.size[0], this.size[1]);
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = params.exposure || 1;
-
     // this.renderer._useLegacyLights = true;
 
     // outputColorSpace的默认值应该为srgb空间,确保没有入参的时候，对齐diffuse效果与贴图颜色
@@ -545,7 +559,7 @@ class App {
   // 增加高中低端适配策略  阴影贴图，设备分辨率，effect(后处理), 贴图质量
   set quality(value) {
     this._quality = value;
-    switch (value) {
+    switch (value.quality) {
       case 'original': // 原始质量
       case 'high':
         this.renderer.setPixelRatio(Math.min(1.0 * window.devicePixelRatio, 2)); // resolution

@@ -40,7 +40,7 @@ import SweepLightTopBPass from '../pass/sweepLightTopBPass'; //  从下到上扫
 import CacheBufferPass from '../pass/cacheBufferPass';
 
 class EffectManager {
-  constructor(sceneObj) {
+  constructor(sceneObj, _publishQuality) {
     this._config = BaseUtils.merge({}, postprocessingParams);
     this.domElement = sceneObj.domElement;
     this._effectList = []; // effect数组
@@ -52,6 +52,7 @@ class EffectManager {
     this._objectManager = objectManager;
     this.cachedPasses = -1;
     this.maxSamples = 16; // 16按道理够用了
+    this._publishQuality = _publishQuality;
     this._passOrder = [
       'renderPass',
       'toneMappingPass',
@@ -88,6 +89,17 @@ class EffectManager {
 
   _syncConfig() {
     const { _config } = this;
+    if (this._publishQuality && this._publishQuality.effect) {
+      switch (this._publishQuality.effect.toLowerCase()) {
+        case 'medium':
+        case 'low':
+        case 'none':
+          _config.postEffect.enable = false;
+          break;
+        default:
+          break;
+      }
+    }
     this.addPostEffect(_config.postEffect.enable);
     if (_config.postEffect.enable) {
       this.addToneEffect();

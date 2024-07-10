@@ -23,7 +23,7 @@ export default class SpotLightProxy extends LightProxy {
       }
     } else {
       this.objects.lightLayer.remove(this.helper);
-      if(this.helper)this.helper.dispose();
+      if (this.helper) this.helper.dispose();
       this._animationManager.unload(''.concat('spotLight', 'update').concat(123123));
       this.helper = null;
     }
@@ -88,8 +88,14 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   set mapSize(value) {
-    this.node.shadow.mapSize.width = value[0] || 2048;
-    this.node.shadow.mapSize.height = value[1] || 2048;
+    if (this._publishQuality && this._publishQuality.shadow) {
+      const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
+      this.node.shadow.mapSize.width = size[0];
+      this.node.shadow.mapSize.width = size[1];
+    } else {
+      this.node.shadow.mapSize.width = value[0] || 2048;
+      this.node.shadow.mapSize.height = value[1] || 2048;
+    }
     if (this.node.shadow.map) {
       this.node.shadow.map.dispose();
       this.node.shadow.map = null;
@@ -112,7 +118,7 @@ export default class SpotLightProxy extends LightProxy {
 
   set radius(value) {
     this.node.shadow.camera.radius = value;
-    if(this.helper) this.helper.update();
+    if (this.helper) this.helper.update();
   }
 
   get radius() {
@@ -148,7 +154,7 @@ export default class SpotLightProxy extends LightProxy {
     // this._distance = value;
     this.node.distance = value;
     this.camera = { near: 60, far: value || 8192 };
-    if(this.helper) this.helper.update();
+    if (this.helper) this.helper.update();
   }
 
   get distance() {
@@ -187,7 +193,6 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.shadow.decay;
   }
 
-
   /**
    *  序列化方法
    */
@@ -219,7 +224,6 @@ export default class SpotLightProxy extends LightProxy {
       this.castShadow = data.isCastShadow;
       this.mapSize = data.mapSize;
       // this.camera = { near: 60, far: data.distance || 8192 };
-
       this.resetProperty('bias', data);
       this.resetProperty('focus', data);
       this.resetProperty('radius', data);

@@ -1,7 +1,13 @@
-export default {
+export default  {
   environment: {
+    publishQuality: {
+      // 发布质量
+      resolution: 'orignal',
+      effect: 'none', // 'medium'  'low' 'none'
+      shadow: 'medium',
+      texture: 'medium'
+    },
     lightIconVisible: true,
-
     background: {
       type: 'skyBox',
       value:

@@ -64,7 +64,6 @@ export default class SkyManager {
     if (!this.sky || !this.enabled) return;
     this.app.objects.entityLayer.visible = false;
     this.sky.cameraTarget.copy(this.app.camera.orbit.target);
-
     this.sky.render();
     this.app.objects.entityLayer.visible = true;
   }

@@ -18,7 +18,7 @@ export default class PointLightProxy extends LightProxy {
       this.updateHelper();
     } else {
       this.objects.lightLayer.remove(this.helper);
-      if(this.helper)this.helper.dispose();
+      if (this.helper) this.helper.dispose();
       this.helper = null;
     }
     this._isHelper = value;
@@ -57,8 +57,14 @@ export default class PointLightProxy extends LightProxy {
   }
 
   set mapSize(value) {
-    this.node.shadow.mapSize.width = value[0] || 2048;
-    this.node.shadow.mapSize.height = value[1] || 2048;
+    if (this._publishQuality && this._publishQuality.shadow) {
+      const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
+      this.node.shadow.mapSize.width = size[0];
+      this.node.shadow.mapSize.width = size[1];
+    } else {
+      this.node.shadow.mapSize.width = value[0] || 2048;
+      this.node.shadow.mapSize.height = value[1] || 2048;
+    }
     if (this.node.shadow.map) {
       this.node.shadow.map.dispose();
       this.node.shadow.map = null;
