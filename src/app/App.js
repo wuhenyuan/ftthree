@@ -544,9 +544,6 @@ class App {
     const extension = ObjectUtils.utilsGetFileType(value);
     if (extension === 'jpg' || extension === 'png' || extension === 'jpeg') {
       this._extendPmrem.getBackground(value, envmap => {
-        // envmap.wrapS = RepeatWrapping;
-        // envmap.repeat.y = 50;
-        console.log(envmap);
         this.scene.background = envmap;
       });
     } else if (extension === 'hdr') {
@@ -704,7 +701,7 @@ class App {
    * @param {string} type - 类型
    * @param {string} path - 贴图路径
    */
-  set environment({ type, path, environmentIntensity }) {
+  set environment({ type, path, environmentIntensity, environmentRotationY }) {
     this._extendPmrem.getEnvironmentMap(
       path,
       type,
@@ -712,7 +709,8 @@ class App {
         this.scene.environment = envmap;
         this.scene.environmentIntensity =
           environmentIntensity !== undefined ? environmentIntensity : 1;
-        this._environment = { type, path, environmentIntensity };
+        this._environment = { type, path, environmentIntensity, environmentRotationY };
+        this.environmentRotationY = environmentRotationY;
         if (rt) {
           this.scene.environment.fogColor = ObjectUtils.utilsReadRenderTargetPixels(
             this.renderer,
@@ -794,6 +792,8 @@ class App {
         break;
     }
     this._background = opts;
+    this.backgroundRotationY = opts.backgroundRotationY;
+    // this.scene.backgroundRotationY =opts.backgroundRotationY !== undefined ? opts.backgroundRotationY : 0;
   }
 
   get background() {
@@ -802,24 +802,22 @@ class App {
 
   set backgroundRotationY(opt) {
     const red = MathUtils.degToRad(opt);
-    console.log(red);
     this.scene.backgroundRotation.y = red;
-
-    this._backgroundRotationY = red;
+    this._background.backgroundRotationY = red;
   }
 
   get backgroundRotationY() {
-    return this._backgroundRotationY;
+    return this._background.backgroundRotationY;
   }
 
   set environmentRotationY(opt) {
     const red = MathUtils.degToRad(opt);
     this.scene.environmentRotation.y = red;
-    this._environmentRotationY = red;
+    this._environment.environmentRotationY = red;
   }
 
   get environmentRotationY() {
-    return this._environmentRotationY;
+    return this._environment.environmentRotationY;
   }
 
   set backgroundAutoRotationle(opt) {
