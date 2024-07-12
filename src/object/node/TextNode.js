@@ -9,7 +9,7 @@ export default class TextNode extends BaseNode {
   constructor(...args) {
     super(...args);
     this.isTextNode = true;
-    this.isEntityNode = true;
+    // this.isEntityNode = true;
   }
 
   set text(value) {

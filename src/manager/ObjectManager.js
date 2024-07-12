@@ -38,6 +38,11 @@ export default class ObjectManager {
     this.tileSetLayer.name = '3dtilesLayer';
     this.app.scene.add(this.tileSetLayer);
 
+    // 文字图层
+    this.textLayer = new Group();
+    this.textLayer.name = 'textLayer';
+    this.app.scene.add(this.textLayer);
+
     // 灯光图层
     this.lightLayer = new Group();
     this.lightLayer.name = 'lightLayer';
@@ -315,12 +320,12 @@ export default class ObjectManager {
       this.layer.add(object.node);
     } else if (object.is3dTiles) {
       this.tileSetLayer.add(object.node);
+    } else if (object.isText) {
+      this.textLayer.add(object.node);
     } else if (object.isMaterial) {
       this.materialCache[`${object.id}`] = object.style;
     }
   }
-
-  
 
   /**
    * @description 移除对象

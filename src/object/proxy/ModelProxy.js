@@ -17,8 +17,8 @@ export default class ModelProxy extends EffectProxy {
     this._animation = null;
     this.isInstanced = false; // 是否实例化版本
 
-    this._isMerge = false; // 是否合并模型 
-    
+    this._isMerge = false; // 是否合并模型
+
     this.saveParent = null;
 
     this._removed = false;
@@ -341,8 +341,8 @@ export default class ModelProxy extends EffectProxy {
    * @description 编辑模型
    */
   displayOnly() {
-    const { modelLayer, entityLayer, iconLayer, layer, tileSetLayer } = this.app.objects;
-    const allChildren = [modelLayer, entityLayer, iconLayer, layer, tileSetLayer]
+    const { modelLayer, entityLayer, iconLayer, layer, tileSetLayer, textLayer } = this.app.objects;
+    const allChildren = [modelLayer, entityLayer, iconLayer, layer, tileSetLayer, textLayer]
       .map(layers => layers.children)
       .flat();
     allChildren.forEach(el => {
