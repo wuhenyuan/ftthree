@@ -281,6 +281,38 @@ const PixelRatioQuality = {
   low: 0.5
 };
 
+const PublishQuality = {
+  medium: {
+    resolution: 'medium', // 'original', 'high', 'medium' 'low'
+    effect: 'original', // 'original', 'none'
+    shadow: 'medium', // 'original', 'high','medium'  'low' 'none'
+    texture: 'medium' // 'original','high', 'medium'  'low'
+  },
+  high: {
+    resolution: 'high', // 'original', 'high', 'medium' 'low'
+    effect: 'high', // 'original', 'none'
+    shadow: 'high', // 'original', 'high','medium'  'low' 'none'
+    texture: 'high' // 'original','high', 'medium'  'low'
+  },
+  low: {
+    resolution: 'low', // 'original', 'high', 'medium' 'low'
+    effect: 'low', // 'original', 'none'
+    shadow: 'low', // 'original', 'high','medium'  'low' 'none'
+    texture: 'low' // 'original','high', 'medium'  'low'
+  },
+  original: {
+    resolution: 'original', // 'original', 'high', 'medium' 'low'
+    effect: 'original', // 'original', 'none'
+    shadow: 'original', // 'original', 'high','medium'  'low' 'none'
+    texture: 'original' // 'original','high', 'medium'  'low'
+  }
+};
+
+const Performance = {
+  type: 'merge', // none,instance,merge
+  num: 10 // 合并数量判断
+};
+
 // 阴影贴图质量
 const ShadowMapQuality = {
   original: [8192, 8192], // 原始质量
@@ -309,5 +341,7 @@ export {
   TransformModeMap,
   PixelRatioQuality,
   ShadowMapQuality,
-  MatrixAutoUpdate
+  MatrixAutoUpdate,
+  PublishQuality,
+  Performance
 };

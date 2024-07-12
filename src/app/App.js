@@ -53,7 +53,7 @@ import {
   HelperManager,
   SkyManager
 } from '../manager';
-import { ToneMappingType, OutputColorSpace, PixelRatioQuality } from '../enum';
+import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
@@ -107,6 +107,11 @@ class App {
     this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
 
     this.publishQuality = environment.publishQuality || undefined; // 设置发布场景的质量
+    if (this.publishQuality && this.publishQuality.type !== 'custom') {
+      this.publishQuality = PublishQuality[this.publishQuality.type];
+    }
+
+    this.performance = environment.performance || undefined;  // 是否合并或者实例化
 
     this.inputManager = new InputManager(this);
 
@@ -403,8 +408,8 @@ class App {
         case 'low':
           this.renderer.setPixelRatio(0.5 * window.devicePixelRatio);
           break;
-          default:
-            break;
+        default:
+          break;
       }
     } else {
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));

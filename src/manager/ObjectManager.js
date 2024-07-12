@@ -11,6 +11,7 @@ import { BaseUtils, ObjectUtils } from '../utils';
 export default class ObjectManager {
   constructor(app) {
     this.app = app;
+    this.publishQuality = app.publishQuality;  // 发布质量选择
     /**
      * @description 场景对象树
      * @type {Map}

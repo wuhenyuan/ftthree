@@ -3,6 +3,8 @@ import EffectProxy from './EffectProxy';
 import { StyleMappingType, ProxyMappingType, Layers } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import cloneObject3D from '../../utils/cloneObject3D';
+// import MergeHelper from '../../simplify/MergeHelper';
+// import InstantiateHelper from '../../simplify/InstantiateHelper';
 
 export default class ModelProxy extends EffectProxy {
   static type = 'Model';
@@ -11,13 +13,17 @@ export default class ModelProxy extends EffectProxy {
     super(app, params);
     this.activeCamera = app.activeCamera;
     this.cameraController = app.camera;
+    this._performance = app.performance;      // 仅限于预览或者是发布质量
+
     this.isModel = true;
     this._url = null; // 资源路径
     this._isLoop = null; // 动画循环状态
     this._animation = null;
-    this.isInstanced = false; // 是否实例化版本
 
-    this._isMerge = false; // 是否合并模型
+    this.mergeHelper = null;
+    this.instanceHelper = null;
+
+    this.isInstanced = false; // 是否实例化版本
 
     this.saveParent = null;
 
@@ -117,6 +123,7 @@ export default class ModelProxy extends EffectProxy {
     this._url = url;
 
     const { scene, animations } = await this.app.loader.load(url);
+   
 
     // const sceneName = scene.name;
     // scene.name = this.id;
@@ -146,7 +153,6 @@ export default class ModelProxy extends EffectProxy {
       model.animations = [];
       const clonedScene = cloneObject3D(model);
       clonedScene.animations = animations;
-
       this.node.model = clonedScene;
     } else {
       // 不可修改材质

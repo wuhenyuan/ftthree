@@ -2,10 +2,15 @@ export default  {
   environment: {
     publishQuality: {
       // 发布质量
-      resolution: 'orignal',
-      effect: 'none', // 'orignal', 'medium'  'low' 'none'
-      shadow: 'medium',
-      texture: 'medium'
+      type: 'medium', // custom,medium,high,low,original
+      resolution: 'original', // 'original', 'high', 'medium' 'low'
+      effect: 'none', // 'original', 'none'
+      shadow: 'medium', // 'original', 'high','medium'  'low' 'none'
+      texture: 'medium', // 'original','high', 'medium'  'low'
+    },
+    performance: {
+      type: 'merge',
+      num: 10
     },
     lightIconVisible: true,
     background: {

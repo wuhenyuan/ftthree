@@ -2,10 +2,15 @@ const sceneConfig = {
   environment: {
     publishQuality: {
       // 发布质量
-      resolution: 'orignal',
-      effect: 'none', // 'medium'  'low' 'none'
-      shadow: 'medium',
-      texture: 'medium'
+      type: 'custom', // custom,medium,high,low,original
+      resolution: 'original', // 'original', 'high', 'medium' 'low'
+      effect: 'none', // 'original', 'none'
+      shadow: 'medium', // 'original', 'high','medium'  'low' 'none'
+      texture: 'medium', // 'original','high', 'medium'  'low'
+    },
+    performance: {
+      type: 'merge',
+      num: 10
     },
     renderer: {
       exposure: 0.8,
@@ -23,7 +28,7 @@ const sceneConfig = {
       type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
       path: 'http://10.0.3.243:60034/version-test/scene/13325/baae6855-9fb0-4fc8-b420-ac15d818e6f4.hdr',
       environmentIntensity: 0.5,
-      environmentRotationY:0
+      environmentRotationY: 0
     },
     fog: {
       enable: false,

@@ -121,7 +121,7 @@ export default class GeometryUtils {
     Object.keys(geometry.attributes).forEach(key => {
       const val = geometry.attributes[key];
       if (val instanceof InterleavedBufferAttribute) {
-        const bufferAttr = val.clone(); // returns THREE.BufferAttribute
+        const bufferAttr = val.clone(); // returns BufferAttribute
         geometry.attributes[key] = bufferAttr;
       }
     });

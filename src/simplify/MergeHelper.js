@@ -102,7 +102,7 @@ export default class MergeHelper {
         geometries.forEach(geom => geom.dispose()); // 释放几何
         geometries = [];
         const mergedMesh = new Mesh(mergedBufferGeometry, firstObj.material);
-        mergedMesh.name = `[Merged] ${firstObj.name}`; // 使用第一个对象的名称
+        mergedMesh.name = `${firstObj.name}`; // 使用第一个对象的名称
         mergedMesh.userData.selectable = false; //将 selectable 设置为 false，因为选择合并对象没有意义
         mergedMesh.matrixAutoUpdate = MatrixAutoUpdate;
         if (!MatrixAutoUpdate) {
@@ -232,7 +232,7 @@ export default class MergeHelper {
       geometries = [];
       if (geom) {
         const mergedMesh = new Mesh(geom, value.material);
-        mergedMesh.name = `[Merged] ${value.material.name}`; // 使用第一个对象的名称
+        mergedMesh.name = `${value.material.name}`; // 使用第一个对象的名称
         mergedMesh.userData.selectable = false; // 将 selectable 设置为 false，选择合并对象没有意义
         mergedMesh.matrixAutoUpdate = MatrixAutoUpdate;
         if (!MatrixAutoUpdate) {

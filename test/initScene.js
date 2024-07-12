@@ -10,13 +10,34 @@
 import App from '../src/App/App';
 import config from './config';
 import MergeHelper from '../src/simplify/MergeHelper';
+import InstantiateHelper from '../src/simplify/InstantiateHelper';
+import SimplifyUtils from '../src/utils/SimplifyUtils';
+
+import Stats from 'three/addons/libs/stats.module';
+
 
 const container = document.querySelector('#app');
+const stats = new Stats();
+stats.domElement.style.position = 'absolute';
+stats.domElement.style.top = '0px';
+container.appendChild( stats.domElement );
+
+
 
 const app = new App(container, config);
 
+const update= () => {
+  stats.update();
+}
+app.animationManager.regist(`111stats`, update);
+
 console.log(app);
 
+
+window.ftApp = app;
+window.MergeHelper = new MergeHelper(app.objectManger.modelLayer);
+window.InstantiateHelper = new InstantiateHelper(app.objectManger.modelLayer);
+window.SimplifyUtils = SimplifyUtils;
 // setTimeout(()=>{
 //   app.objectManger.modelLayer.traverse((child)=>{
 //     if(child.isGroup)  {
@@ -26,8 +47,6 @@ console.log(app);
 
   
 // },8000);
-window.ftApp = app;
-window.MergeHelper = new MergeHelper(app.objectManger.modelLayer);
 
 // // 材质库
 // const materialData = {

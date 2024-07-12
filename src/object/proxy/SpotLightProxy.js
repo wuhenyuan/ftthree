@@ -88,7 +88,7 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   set mapSize(value) {
-    if (this._publishQuality && this._publishQuality.shadow) {
+    if (this._publishQuality && this._publishQuality.shadow!=='original') {
       const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
       this.node.shadow.mapSize.width = size[0];
       this.node.shadow.mapSize.width = size[1];
