@@ -48,8 +48,12 @@ export default class SimpleRiverLineNode extends LineNode {
   }
 
   initMaterial(value) {
-    const { width, map, metalnessMap, roughnessMap, normalMap, color, opacity } = value;
+    const { width, map, metalnessMap, roughnessMap, normalMap, waterColor, opacity } = value;
     // const geometry = new PlaneGeometry(0.001, 0.001);
+    map.rotation = -Math.PI / 2;
+    metalnessMap.rotation = -Math.PI / 2;
+    roughnessMap.rotation = -Math.PI / 2;
+    normalMap.rotation = -Math.PI / 2;
     const material = new MeshStandardMaterial({
       map,
       metalnessMap,
@@ -58,7 +62,7 @@ export default class SimpleRiverLineNode extends LineNode {
       roughness: 1,
       normalMap,
       normalScale: new Vector2(1, 1),
-      color: new Color(color || '#ffffff'),
+      color: new Color(waterColor || '#ffffff'),
       transparent: true,
       opacity
     });

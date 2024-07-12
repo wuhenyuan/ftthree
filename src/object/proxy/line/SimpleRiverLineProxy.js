@@ -184,13 +184,13 @@ export default class SimpleRiverLineProxy extends BaseProxy {
       direction,
       flowSpeed,
       opacity,
-      color,
+      waterColor,
       size
     } = this.data;
     this.flowSpeed = flowSpeed;
 
     this.style = {
-      color,
+      waterColor,
       path,
       width,
       opacity,
@@ -206,6 +206,7 @@ export default class SimpleRiverLineProxy extends BaseProxy {
     this.path = path;
     this.size = size;
     this.direction = direction;
+    this.waterColor = waterColor;
     // 防止计算法线后无法更新
     // this.line.geometry.computeVertexNormals();
 
@@ -294,7 +295,7 @@ export default class SimpleRiverLineProxy extends BaseProxy {
         this.xTotal += (this.flowSpeed / 500) * this.direction;
         // this.yTotal += this._yMapAnimationFactor;
         // }
-        material[key].offset.set(this.xTotal, this.yTotal);
+        material[key].offset.set(this.yTotal, this.xTotal);
       }
     });
   }
