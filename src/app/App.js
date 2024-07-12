@@ -111,7 +111,7 @@ class App {
       this.publishQuality = PublishQuality[this.publishQuality.type];
     }
 
-    this.performance = environment.performance || undefined;  // 是否合并或者实例化
+    this.performance = environment.performance || undefined; // 是否合并或者实例化
 
     this.inputManager = new InputManager(this);
 
@@ -363,7 +363,7 @@ class App {
 
     /**
      * @description 设置雾参数
-     * @type {Object}
+     * @type {object}
      */
     this.fog = params;
   }
@@ -387,11 +387,7 @@ class App {
       antialias: false, // three 默认抗锯齿为msaa
       // attribution为true时会报错 待修复 先暂时判断其是否为undefined
       alpha:
-        this.sceneOpts.attribution === undefined
-          ? isNoBackgroud
-            ? true
-            : false
-          : !!this.sceneOpts.attribution
+        this.sceneOpts.attribution === undefined ? !!isNoBackgroud : !!this.sceneOpts.attribution
     });
 
     // this.renderer.setSize(this.size[0], this.size[1]);
@@ -471,6 +467,7 @@ class App {
       layers = [],
       effects = [],
       group = [],
+      texts = [],
       tileSets = []
     } = params;
     const loading = res => {
@@ -487,6 +484,7 @@ class App {
       .concat(icons)
       .concat(layers)
       .concat(effects)
+      .concat(texts)
       .concat(spaceEffect || []);
 
     this.count = objects.length;
