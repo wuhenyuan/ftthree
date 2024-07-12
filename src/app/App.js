@@ -802,7 +802,7 @@ class App {
 
   set backgroundRotationY(opt) {
     const red = MathUtils.degToRad(opt);
-    this.scene.backgroundRotation.y = red;
+    this.scene.backgroundRotation.y = red !== undefined ? red : 0;
     this._background.backgroundRotationY = red;
   }
 
@@ -812,7 +812,7 @@ class App {
 
   set environmentRotationY(opt) {
     const red = MathUtils.degToRad(opt);
-    this.scene.environmentRotation.y = red;
+    this.scene.environmentRotation.y = red !== undefined ? red : 0;
     this._environment.environmentRotationY = red;
   }
 

@@ -9,7 +9,6 @@
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/App/App';
 import config from './config';
-import { MathUtils } from 'three';
 
 const container = document.querySelector('#app');
 

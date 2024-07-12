@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-10)
+## 1.0.1 (2024-07-11)
 
 
 ### ✨ Features | 新功能
@@ -238,6 +238,7 @@
 * **components:** 新增相机基类 ([8ffdf57](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8ffdf57))
 * **components:** 新增相机控制区 ([c3fec43](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3fec43))
 * **components:** 新增行走模式 ([830ae1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/830ae1b))
+* **components:** 新增性能优化工具的合并工具 ([fb11143](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fb11143))
 * **components:** 新增选中效果 ([b0fc0cd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0fc0cd))
 * **components:** 新增颜色调节 ([97d49f3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/97d49f3))
 * **components:** 新增要素类 ([1b9e7cf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b9e7cf))
@@ -379,6 +380,7 @@
 * **components:** 补充空间特效的loading ([6c79861](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6c79861))
 * **components:** 补充缺失文件 ([0594f99](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0594f99))
 * **components:** 补充图标尺寸问题 ([b1334b3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b1334b3))
+* **components:** 补充误删代码 ([8f1c883](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8f1c883))
 * **components:** 补充新增文件 ([af0c049](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af0c049))
 * **components:** 补充修改打包路径 ([5b4ce9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5b4ce9e))
 * **components:** 补充遗漏改动 ([e21cb27](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e21cb27))
@@ -477,6 +479,7 @@
 * **components:** 体积云参数优化 ([2f3168c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2f3168c))
 * **components:** 替换掉initscene的配置项 ([859cdd7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/859cdd7))
 * **components:** 天空盒环境映射旋转弧度值转角度 ([737997d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/737997d))
+* **components:** 天空盒旋转、环境映射旋转分类入app.skybox/environment以供fe、bi调用updateSkybox更新 ([6519a52](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6519a52))
 * **components:** 添加实验性功能 ([48bb65f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/48bb65f))
 * **components:** 添加渲染帧之前处理事件 ([12fb7a4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/12fb7a4))
 * **components:** 添加要素图层方法增加回调方法 ([74d9e89](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74d9e89))
@@ -641,6 +644,7 @@
 * **components:** 优化相机初始化bug ([41c3765](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/41c3765))
 * **components:** 优化销毁问题 ([621c99c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/621c99c))
 * **components:** 优化选择性辉光在选择特定mesh曝光问题、优化天空盒切换只在第一次有效问题 ([74ba1c5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74ba1c5))
+* **components:** 优化选中模型后丢失帧问题 ([b940ea4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b940ea4))
 * **components:** 优化烟雾缩放问题 ([4228850](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4228850))
 * **components:** 优化烟雾修改缩放后再次更新path，缩放丢失问题 ([261b8c2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/261b8c2))
 * **components:** 优化烟雾有效果值判断 ([ed3b8e5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed3b8e5))
