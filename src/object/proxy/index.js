@@ -33,6 +33,7 @@ import VolumeLightProxy from './VolumeLightProxy';
 import GroupProxy from './GroupProxy';
 import LightIconProxy from './LightIconProxy';
 import TileSetProxy from './TileSetProxy';
+import TextProxy from './TextProxy';
 import SmogProxy from './point/SmogProxy';
 import MaterialProxy from './MaterialProxy';
 
@@ -68,6 +69,7 @@ export default function registerProxy(context) {
   context.registerProxy(GroupProxy);
   context.registerProxy(LightIconProxy);
   context.registerProxy(TileSetProxy);
+  context.registerProxy(TextProxy);
   context.registerProxy(SmogProxy);
   context.registerProxy(MaterialProxy);
 }
