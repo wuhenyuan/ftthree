@@ -120,6 +120,8 @@ class App {
     Cache.enabled = true;
     this.cache = Cache; // 启用three的缓存
 
+    this.fontCache = new Map();
+
     /**
      * @description indexdb缓存
      */
@@ -459,6 +461,13 @@ class App {
   get raycaster() {
     return this.raycasterManager;
   }
+
+  // initTempFont() {
+  //   const fontLoader = new FontLoader();
+  //   this.publicFont = fontLoader.loadAsync(
+  //     `http://10.0.3.243:60034/version-test/assets/fonts/Alibaba PuHuiTi_Regular.json`
+  //   );
+  // }
 
   initObject(params) {
     const {

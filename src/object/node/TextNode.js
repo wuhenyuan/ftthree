@@ -45,14 +45,18 @@ export default class TextNode extends BaseNode {
   }
 
   createGeometry() {
-    const { content, size, height, font } = this.options;
-    const geometry = new TextGeometry(content, {
-      font,
-      size,
-      height,
-      curveSegments: 12,
-      bevelEnabled: false
-    });
+    const { content, size, height, font, isWrap } = this.options;
+    // 新增兼容换行设置 默认实现换行
+    const geometry = new TextGeometry(
+      isWrap ? content?.split('').join('\n') : content.replace(/\\n/g, '\n'),
+      {
+        font,
+        size,
+        height,
+        curveSegments: 12,
+        bevelEnabled: false
+      }
+    );
     // 修正字体中心
     geometry.center();
     return geometry;
