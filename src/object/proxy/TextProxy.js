@@ -105,13 +105,13 @@ export default class TextProxy extends BaseProxy {
     if (this.app.fontCache.get('Alibaba')) {
       this.font = this.app.fontCache.get('Alibaba');
     } else {
-      // this.font = await this.fontLoader.loadAsync(
-      //   `http://10.0.3.243:60034/version-test/assets/fonts/Alibaba PuHuiTi_Regular.json`
-      // );
+      this.font = await this.fontLoader.loadAsync(
+        `http://10.0.3.243:60034/version-test/assets/fonts/Alibaba PuHuiTi_Regular.json`
+      );
       // this.font = await this.fontLoader.loadAsync(
       //   `https://www.frontop.cloud/version-test/assets/fonts/Alibaba%20PuHuiTi_Regular.json`
       // );
-      this.font = await this.fontLoader.loadAsync(`fonts/Alibaba PuHuiTi_Regular.json`);
+      // this.font = await this.fontLoader.loadAsync(`fonts/Alibaba PuHuiTi_Regular.json`);
       // await this.getFontFile();
       // this.font = await this.getFongFile(`fonts/Alibaba PuHuiTi_Regular.json`);
       // this.app.fontCache.set('Alibaba', this.font);
