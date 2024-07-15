@@ -591,7 +591,7 @@ class App {
     this.activeCamera.aspect = width / height;
     this.activeCamera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(PixelRatioQuality[this._quality] * window.devicePixelRatio);
+    this.renderer.setPixelRatio(PixelRatioQuality[this.quality] * window.devicePixelRatio);
     this.CSS3DRenderer.setSize(width, height);
     this.volumeLightRenderer.resize(width, height);
     this.skyManager.resize(width, height);
