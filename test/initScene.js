@@ -9,6 +9,7 @@
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/App/App';
 import config from './config';
+import bloomConfig from './bloomConfig';
 import MergeHelper from '../src/simplify/MergeHelper';
 import InstantiateHelper from '../src/simplify/InstantiateHelper';
 import SimplifyUtils from '../src/utils/SimplifyUtils';
@@ -24,7 +25,7 @@ container.appendChild( stats.domElement );
 
 
 
-const app = new App(container, config);
+const app = new App(container, bloomConfig);
 
 const update= () => {
   stats.update();

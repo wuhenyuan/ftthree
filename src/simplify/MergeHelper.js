@@ -179,7 +179,7 @@ export default class MergeHelper {
     // 这里我们存储Object3D而不是id，因为当对象很多时它更快。
     const dict = {};
     // 首先遍历所有对象找到可合并的对象
-    let totalCount = 0;
+    let totalCount = 0
     object.traverse(obj => {
       if (!(obj instanceof Mesh) || !obj.geometry || !obj.material) {
         return;
@@ -286,6 +286,11 @@ export default class MergeHelper {
     console.log(
       `[Merge] ${removedCount}(out of ${totalCount}) objects merged to ${group.children.length} Meshes during deepMerge`
     );
+  }
+
+    
+  dispose()  {
+    
   }
 
   /**

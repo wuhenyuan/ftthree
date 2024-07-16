@@ -142,6 +142,11 @@ export default class InstantiateHelper {
 
   }
 
+  
+  dispose()  {
+
+  }
+
   /**
    * Removes a number from array
    */

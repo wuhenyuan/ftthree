@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-12)
+## 1.0.1 (2024-07-16)
 
 
 ### ✨ Features | 新功能
@@ -98,6 +98,7 @@
 * **components:** 调整lut ([a74c7a6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a74c7a6))
 * **components:** 调整Msaa参数 ([d0e6ab4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0e6ab4))
 * **components:** 调整tesygltf的功能 ([6aead37](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6aead37))
+* **components:** 发布质量新增实例化以及合并实例 ([d0b31bf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d0b31bf))
 * **components:** 泛光bug修复 ([366ddaf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/366ddaf))
 * **components:** 封装基类，完善entity类 ([9bfd878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bfd878))
 * **components:** 高度雾源码修改，调试修复 ([7cce2d1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7cce2d1))

@@ -377,7 +377,7 @@ class EffectManager {
     const bloomEffect = new UnRealBloomEffect(this._scene, this._camera, {
       blendFunction: BlendFunction.ADD,
       luminanceThreshold: opts.threshold || 0.01,
-      luminanceSmoothing: 0.025,
+      luminanceSmoothing: 0.2,
       mipmapBlur: true,
       intensity: opts.strength || 1
     });
@@ -404,10 +404,10 @@ class EffectManager {
    */
   addGlobalBloom(opts) {
     const effect = new GlobalBloomEffect({
-      blendFunction: BlendFunction.SCREEN,
+      blendFunction: BlendFunction.ADD,
       luminanceThreshold: opts.threshold || 0.01,
-      luminanceSmoothing: 0.1,
-      resolutionScale: 1,
+  		luminanceSmoothing: 0.01,
+			resolutionScale: 0.5,
       intensity: opts.strength || 1,
       mipmapBlur: true
     });

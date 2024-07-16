@@ -6815,7 +6815,7 @@ postcss@^8.4.27, postcss@^8.4.38:
     picocolors "^1.0.1"
     source-map-js "^1.2.0"
 
-postprocessing@^6.35.2:
+postprocessing@^6.35.6:
   version "6.35.6"
   resolved "https://registry.npmmirror.com/postprocessing/-/postprocessing-6.35.6.tgz#2289dbd7757279436a34a686da72dcbc66e53b68"
   integrity sha512-df0K1zofbBCYcHDFmJtAw9TgyPJu6eITBG0iJeUBcNLagi0EwLBVl1tib+ypYYjChojhiNaib16mRwvu9ZoJIA==
