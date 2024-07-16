@@ -37,7 +37,7 @@ export default class RiseCloudNode extends BaseNode {
     };
     const curOpt = { ...baseOpt, ...options };
     super(curOpt);
-    this.isEntityNode = true; // 标识
+    this.isSpaceEffectNode = true; // 标识
     this.url = curOpt.url;
     this._entities = [];
   }
@@ -176,8 +176,8 @@ export default class RiseCloudNode extends BaseNode {
       map: texture,
       color: this.setColorByTime(0),
       fog: false,
-      transparent:true,
-      depthTest: false,
+      transparent: true,
+      depthTest: false
     });
   }
 

@@ -5,7 +5,6 @@ import registerStyle from '../object/style';
 import { ProxyMappingType, NodeMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 
-
 /**
  * 对象管理
  */
@@ -55,6 +54,11 @@ export default class ObjectManager {
     this.entityLayer = new Group();
     this.entityLayer.name = 'entityLayer';
     this.app.scene.add(this.entityLayer);
+
+    // 空间特效图层
+    this.spaceEffectLayer = new Group();
+    this.spaceEffectLayer.name = 'spaceEffectLayer';
+    this.app.scene.add(this.spaceEffectLayer);
 
     // 图标图层
     this.iconLayer = new Group();
@@ -307,6 +311,8 @@ export default class ObjectManager {
       this.lightLayer.add(object.node);
     } else if (object.node.isEntityNode) {
       this.entityLayer.add(object.node);
+    } else if (object.node.isSpaceEffectNode) {
+      this.spaceEffectLayer.add(object.node);
     } else if (object.isIcon) {
       this.iconLayer.add(object.node);
     } else if (object.isLightIcon) {
@@ -329,7 +335,6 @@ export default class ObjectManager {
     }
   }
 
- 
   /**
    * @description 移除对象
    * @param  {object} object - proxyObject

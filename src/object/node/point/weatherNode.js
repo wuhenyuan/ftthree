@@ -82,7 +82,7 @@ export default class WeatherNode extends BaseNode {
     this.time = 0;
     this.clock = new Clock();
     this.isUpdate = false;
-    this.isEntityNode = true; // 标识
+    this.isSpaceEffectNode = true; // 标识
   }
 
   addCloud() {

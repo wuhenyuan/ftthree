@@ -6,10 +6,10 @@ import {
   MeshBasicMaterial,
   RepeatWrapping,
   Group,
-  TextureLoader,
+  TextureLoader
 } from 'three';
 import BaseNode from '../BaseNode';
-import skyFlyLine from '../../../assets/texture/skyFlyLine.png'
+import skyFlyLine from '../../../assets/texture/skyFlyLine.png';
 
 export default class SkyFlyLineNode extends BaseNode {
   static type = 'SkyFlyLine';
@@ -25,7 +25,7 @@ export default class SkyFlyLineNode extends BaseNode {
    * @param {Array} options.center - 整个飞线数组的中心坐标
    * @param {string} options.imgurl - 贴图相对路径
    */
-  
+
   constructor(options) {
     const baseOpt = {
       type: 'skyFlyLine',
@@ -37,9 +37,9 @@ export default class SkyFlyLineNode extends BaseNode {
       height: 0,
       center: [0, 0, 0]
     };
-    const curOpt = {...baseOpt, ...options};
+    const curOpt = { ...baseOpt, ...options };
     super(curOpt);
-    this.isEntityNode = true; // 标识
+    this.isSpaceEffectNode = true; // 标识
     this._imgUrl = curOpt.imgurl;
     this._entities = [];
     this._numMap = [];
@@ -52,14 +52,14 @@ export default class SkyFlyLineNode extends BaseNode {
   set entities(value) {
     this._entities = value;
   }
-  
+
   get lineGroup() {
     return this._lineGroup;
   }
 
   set lineGroup(value) {
     this._lineGroup = value;
-    if(value) {
+    if (value) {
       this.add(value);
       this._isReady = true;
     }
@@ -134,7 +134,7 @@ export default class SkyFlyLineNode extends BaseNode {
   }
 
   set imgUrl(value) {
-    if(value) {
+    if (value) {
       this._imgUrl = value;
     }
   }
@@ -142,7 +142,7 @@ export default class SkyFlyLineNode extends BaseNode {
   /**
    *  序列化方法
    */
-  serialize() { } //
+  serialize() {} //
 
   /**
    * 反序列化方法
@@ -232,10 +232,10 @@ export default class SkyFlyLineNode extends BaseNode {
     this.lineGroup = null;
     this.numMap = null;
     // create
-    if(data) {
+    if (data) {
       const lineGroup = this.createLineGroup(data);
       this.entities.push(lineGroup);
-      this.lineGroup = lineGroup;      
+      this.lineGroup = lineGroup;
     }
   }
 }

@@ -28,7 +28,7 @@ export default class RiseCloudNode extends BaseNode {
 
   constructor() {
     super();
-    this.isEntityNode = true; // 标识
+    this.isSpaceEffectNode = true; // 标识
     this.geometry = undefined;
     this._bounds = [-2000, -2000, 2000, 2000];
     this._speed = 10;
