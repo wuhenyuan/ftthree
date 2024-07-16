@@ -3,8 +3,8 @@ import EffectProxy from './EffectProxy';
 import { StyleMappingType, ProxyMappingType, Layers } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import cloneObject3D from '../../utils/cloneObject3D';
-// import MergeHelper from '../../simplify/MergeHelper';
-// import InstantiateHelper from '../../simplify/InstantiateHelper';
+import MergeHelper from '../../simplify/MergeHelper';
+import InstantiateHelper from '../../simplify/InstantiateHelper';
 
 export default class ModelProxy extends EffectProxy {
   static type = 'Model';
@@ -13,17 +13,15 @@ export default class ModelProxy extends EffectProxy {
     super(app, params);
     this.activeCamera = app.activeCamera;
     this.cameraController = app.camera;
-    this._performance = app.performance;      // 仅限于预览或者是发布质量
 
     this.isModel = true;
     this._url = null; // 资源路径
     this._isLoop = null; // 动画循环状态
     this._animation = null;
 
-    this.mergeHelper = null;
-    this.instanceHelper = null;
-
     this.isInstanced = false; // 是否实例化版本
+
+    this._performance = app.performance; // 性能合并选项
 
     this.saveParent = null;
 
@@ -123,7 +121,6 @@ export default class ModelProxy extends EffectProxy {
     this._url = url;
 
     const { scene, animations } = await this.app.loader.load(url);
-   
 
     // const sceneName = scene.name;
     // scene.name = this.id;
@@ -158,7 +155,6 @@ export default class ModelProxy extends EffectProxy {
       // 不可修改材质
       this.node.model = model.clone();
     }
-
     this.app.volumeLightRenderer.registerObject3d(this.node.model);
   }
 
@@ -253,7 +249,10 @@ export default class ModelProxy extends EffectProxy {
       this.deserializeChildren(data, force);
     }
 
-    if (data.complete) data.complete(this);
+    if (data.complete) {
+      this.doMerge(this.node);
+      data.complete(this);
+    }
   }
 
   superDeserialize(data) {
@@ -317,6 +316,17 @@ export default class ModelProxy extends EffectProxy {
         },
         true
       );
+    }
+  }
+
+  doMerge(model) {
+    // 有动画的不做合并以及实例化
+    if (this._performance && model.animations.length===0) {
+      if (this._performance.type === 'merge') {
+        new MergeHelper(model, this._performance.num).merge();
+      } else if (this._performance.type === 'instance') {
+        new InstantiateHelper(model).instantiate();
+      }
     }
   }
 

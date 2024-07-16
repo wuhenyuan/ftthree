@@ -17,7 +17,7 @@ export default class InstantiateHelper {
   instantiate() {
     const startTime = Date.now();
     this.instantiateInner(this.object);
-    console.log(`[Inst] instantiate() costed ${(Date.now() - startTime) / 1000}s`);
+    console.log(this.object.name + `[Inst] instantiate() costed ${(Date.now() - startTime) / 1000}s`);
   }
 
   /**
@@ -136,6 +136,10 @@ export default class InstantiateHelper {
     console.log(
       `[Inst] ${indexesToBeRemoved.length}(out of ${childCount}) objects instanced to ${instances.length} InstancedMesh`
     );
+  }
+
+  deepInstance(object)  {
+
   }
 
   /**

@@ -12,20 +12,23 @@ export default class MaterialUtils {
       return true;
     }
     if (m1 instanceof Material && m2 instanceof Material) {
-      const result =
-        m1.type === m2.type &&
-        m1.alphaTest === m2.alphaTest &&
-        m1.opacity === m2.opacity &&
-        m1.side === m2.side &&
-        m1.visible === m2.visible &&
-        m1.name === m2.name &&
-        m1.transparent === m2.transparent &&
-        this.colorEquals(m1.color, m2.color) &&
-        this.colorEquals(m1.emissive, m2.emissive) &&
-        m1.roughness === m2.roughness &&
-        m1.metalness === m2.metalness &&
-        m1.alphaMap === m2.alphaMap;
-      return result;
+      if (m1.name === m2.name && m1.name && m2.name) {return true;}
+      else {
+        const result =
+          m1.type === m2.type &&
+          m1.alphaTest === m2.alphaTest &&
+          m1.opacity === m2.opacity &&
+          m1.side === m2.side &&
+          m1.visible === m2.visible &&
+          m1.name === m2.name &&
+          m1.transparent === m2.transparent &&
+          this.colorEquals(m1.color, m2.color) &&
+          this.colorEquals(m1.emissive, m2.emissive) &&
+          m1.roughness === m2.roughness &&
+          m1.metalness === m2.metalness &&
+          m1.alphaMap === m2.alphaMap;
+        return result;
+      }
     }
     return false;
   }
@@ -52,7 +55,7 @@ export default class MaterialUtils {
   /**
    * Compares two colors
    */
-  static  colorEquals(c1, c2) {
+  static colorEquals(c1, c2) {
     if (c1 === c2) {
       return true;
     }

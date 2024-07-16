@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-11)
+## 1.0.1 (2024-07-12)
 
 
 ### ✨ Features | 新功能
@@ -400,6 +400,7 @@
 * **components:** 调整部分案例 ([d6c0124](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d6c0124))
 * **components:** 调整部分示例 ([4e1331d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e1331d))
 * **components:** 调整部分文档功能注释2）所有向量修改为数组传入配置  3）将marker类修改为精灵图类 ([091618d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/091618d))
+* **components:** 调整发布质量逻辑 ([83362e7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/83362e7))
 * **components:** 调整景深后处理配置 ([c920214](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c920214))
 * **components:** 调整镜面反射的配置 ([f263e1a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f263e1a))
 * **components:** 调整配置参数（mindistance） ([07e0a60](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/07e0a60))
@@ -452,6 +453,7 @@
 * **components:** 解决新建模型对象bug, 对接中关村透贴丢失问题 ([783ff58](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/783ff58))
 * **components:** 解决烟雾材质共享问题 ([4c3b912](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c3b912))
 * **components:** 解决sdk jpeg无法打包问题 ([be0db5e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/be0db5e))
+* **components:** 空值报错问题 ([29270c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/29270c4))
 * **components:** 扩散地面扫光优化 ([cf49a0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf49a0f))
 * **components:** 模型节点、材质节点重命名问题 ([4e3ae96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e3ae96))
 * **components:** 模型炸开增加回调函数，以及修复楼层拆分示例 ([e151d04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e151d04))

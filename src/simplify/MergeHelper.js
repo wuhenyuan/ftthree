@@ -1,4 +1,4 @@
-import { Mesh, Group } from 'three';
+import { Mesh, Group, Object3D } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import GeometryUtils from '../utils/GeometryUtils';
 import MaterialUtils from '../utils/MaterialUtils';
@@ -10,8 +10,9 @@ import { MatrixAutoUpdate } from '../enum';
 export default class MergeHelper {
   counter = 0; // used to avoid printing too many logs
 
-  constructor(object) {
+  constructor(object, num) {
     this.object = object;
+    this.mergeNum = num;
   }
 
   /**
@@ -26,7 +27,7 @@ export default class MergeHelper {
     if (deepMerge) {
       this.deepMerge(this.object);
     }
-    console.log(`[Merge] merge() costed ${(Date.now() - startTime) / 1000}s`);
+    console.log(this.object.name, `[Merge] merge() costed ${(Date.now() - startTime) / 1000}s`);
   }
 
   /**
@@ -43,7 +44,7 @@ export default class MergeHelper {
     // 表示0、3、4具有相同材质可以合并
     const dict = {};
     // 存储能够但尚未找到相同材料的对象的索引。
-    // 使用nonInstIndexes是为了提高性能（空间换时间），这样可以检查更少的对象。
+    // 使用 nonMergeIndexes是为了提高性能（空间换时间），这样可以检查更少的对象。
     const nonMergeIndexes = [];
     for (let i = 0; i < childCount; ++i) {
       const oi = object.children[i]; // object i
@@ -58,6 +59,8 @@ export default class MergeHelper {
       const values = Object.values(dict);
       for (let j = values.length - 1; j >= 0; --j) {
         const k = values[j].indexes[0];
+
+        if (values[j].indexs < this.mergeNum) return;
         foundMergeableObject = this.tryHandleMergeableObjects(object, i, k, dict, nonMergeIndexes);
         if (foundMergeableObject) {
           break;
@@ -102,7 +105,7 @@ export default class MergeHelper {
         geometries.forEach(geom => geom.dispose()); // 释放几何
         geometries = [];
         const mergedMesh = new Mesh(mergedBufferGeometry, firstObj.material);
-        mergedMesh.name = `${firstObj.name}`; // 使用第一个对象的名称
+        mergedMesh.name = 'mergeMesh' + `${firstObj.name}`; // 使用第一个对象的名称
         mergedMesh.userData.selectable = false; //将 selectable 设置为 false，因为选择合并对象没有意义
         mergedMesh.matrixAutoUpdate = MatrixAutoUpdate;
         if (!MatrixAutoUpdate) {
@@ -119,7 +122,8 @@ export default class MergeHelper {
     indexesToBeRemoved.forEach(i => {
       const o = object.children[i];
       object.remove(o);
-      if (o instanceof Mesh) {
+      if (o instanceof Mesh || o instanceof Object3D) {
+        o.material.dispose();
         o.geometry.dispose();
       }
     });
@@ -131,7 +135,7 @@ export default class MergeHelper {
       object.children.push(mesh);
     });
     object.updateMatrix(); // 需要调用它，因为 object.matrixAutoUpdate 为 false
-    if (this.counter++ < 2) {
+    if (this.counter++ < this.mergeNum) {
       console.log(
         `[Merge] ${indexesToBeRemoved.length}(out of ${childCount}) objects merged to ${mergedMeshes.length} Meshes`
       );
@@ -200,7 +204,7 @@ export default class MergeHelper {
       totalCount++;
     });
 
-  // 由于我们将把几何体移动到组下的另一个合并网格，因此结构如下：
+    // 由于我们将把几何体移动到组下的另一个合并网格，因此结构如下：
     // - 根对象
     // - 合并对象组
     // - 合并对象 1
@@ -216,8 +220,9 @@ export default class MergeHelper {
 
     // create merged meshes
     const group = new Group();
-    const values = Object.values(dict).filter(value => value.objects.length > 1); // 仅当材质被超过 1 个对象使用时才合并
-    group.name = `Merged objects (${values.length})`;
+    const values = Object.values(dict).filter(value => value.objects.length > this.mergeNum); // 仅当材质被超过 mergenum 个对象使用时才合并
+    // group.name = `Merged objects (${values.length})`;
+    group.name = 'mergeObjects';
     for (let i = values.length - 1; i >= 0; --i) {
       // 从后往前搜索，命中率更高
       const value = values[i];
@@ -232,7 +237,7 @@ export default class MergeHelper {
       geometries = [];
       if (geom) {
         const mergedMesh = new Mesh(geom, value.material);
-        mergedMesh.name = `${value.material.name}`; // 使用第一个对象的名称
+        mergedMesh.name = `merge${object.name}`; // 使用第一个对象的名称
         mergedMesh.userData.selectable = false; // 将 selectable 设置为 false，选择合并对象没有意义
         mergedMesh.matrixAutoUpdate = MatrixAutoUpdate;
         if (!MatrixAutoUpdate) {
@@ -253,13 +258,21 @@ export default class MergeHelper {
       // 从后往前搜索，命中率更高
       values[i].objects.forEach(obj => {
         if (obj instanceof Mesh) {
-          obj.removeFromParent(); 
+          const parent = obj.parent;
+          if(obj.parent instanceof Object3D && obj.parent.children.length===1){
+            obj.parent.removeFromParent();
+          }
+          obj.removeFromParent();
+          obj.material.dispose();
           obj.geometry.dispose();
           removedCount++;
         }
       });
       values[i].objects = [];
     }
+
+
+   
 
     if (group.children.length) {
       group.matrixAutoUpdate = MatrixAutoUpdate;
@@ -269,6 +282,7 @@ export default class MergeHelper {
       group.parent = object;
       object.children.push(group);
     }
+
     console.log(
       `[Merge] ${removedCount}(out of ${totalCount}) objects merged to ${group.children.length} Meshes during deepMerge`
     );

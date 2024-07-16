@@ -5,13 +5,15 @@ import registerStyle from '../object/style';
 import { ProxyMappingType, NodeMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 
+
 /**
  * 对象管理
  */
 export default class ObjectManager {
   constructor(app) {
     this.app = app;
-    this.publishQuality = app.publishQuality;  // 发布质量选择
+    this._publishQuality = app.publishQuality; // 发布质量选择
+    this._performance = app.performance; // 性能合并选项
     /**
      * @description 场景对象树
      * @type {Map}
@@ -295,7 +297,6 @@ export default class ObjectManager {
    * @param {object} object - proxyObject
    */
   addObject(object, parent = undefined) {
-    // this.save2Tree(object.id, object);
     if (!object || !object.node) return;
     if (!object) return;
     if (parent && parent.add) {
@@ -328,6 +329,7 @@ export default class ObjectManager {
     }
   }
 
+ 
   /**
    * @description 移除对象
    * @param  {object} object - proxyObject

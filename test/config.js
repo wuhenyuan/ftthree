@@ -9,8 +9,8 @@ export default  {
       texture: 'medium', // 'original','high', 'medium'  'low'
     },
     performance: {
-      type: 'merge',
-      num: 10
+      type: 'instance',
+      num: 5
     },
     lightIconVisible: true,
     background: {
