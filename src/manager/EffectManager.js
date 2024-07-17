@@ -406,8 +406,8 @@ class EffectManager {
     const effect = new GlobalBloomEffect({
       blendFunction: BlendFunction.ADD,
       luminanceThreshold: opts.threshold || 0.01,
-  		luminanceSmoothing: 0.01,
-			resolutionScale: 0.5,
+      luminanceSmoothing: 0.01,
+      resolutionScale: 0.5,
       intensity: opts.strength || 1,
       mipmapBlur: true
     });
@@ -823,6 +823,11 @@ class EffectManager {
   }
 
   set bloomThreshold(value) {
+    if (value > 0) {
+      this._passes.bloomPass.bloomEffect.luminancePass.enabled = true;
+    } else {
+      this._passes.bloomPass.bloomEffect.luminancePass.enabled = false;
+    }
     this._passes.bloomPass.bloomEffect.threshold = value;
   }
 
@@ -867,6 +872,11 @@ class EffectManager {
   }
 
   set globalbloomThreshold(value) {
+    if (value > 0) {
+      this._passes.globalBloomPass.globalBloomEffect.luminancePass.enabled = true;
+    } else {
+      this._passes.globalBloomPass.globalBloomEffect.luminancePass.enabled = false;
+    }
     this._passes.globalBloomPass.globalBloomEffect.threshold = value;
   }
 

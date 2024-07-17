@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-16)
+## 1.0.1 (2024-07-17)
 
 
 ### ✨ Features | 新功能
@@ -386,6 +386,7 @@
 * **components:** 补充新增文件 ([af0c049](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/af0c049))
 * **components:** 补充修改打包路径 ([5b4ce9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5b4ce9e))
 * **components:** 补充遗漏改动 ([e21cb27](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e21cb27))
+* **components:** 补充阴影的范围 ([a28d3e7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a28d3e7))
 * **components:** 补充eslint文件更改 ([9c629f3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c629f3))
 * **components:** 补充fbx加载 ([ac24919](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ac24919))
 * **components:** 补充postprocessing依赖 ([94e8d98](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/94e8d98))
