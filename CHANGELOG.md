@@ -129,6 +129,7 @@
 * **components:** 色彩调节bug修复 ([b3123d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b3123d6))
 * **components:** 删除src111文件夹。调整src文件夹大小写命名 ([1214532](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1214532))
 * **components:** 设置所有架构 ([c715170](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c715170))
+* **components:** 升级第三方后处理插件版本。调整bloom ([26143ca](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/26143ca))
 * **components:** 天空盒设置为空的时候背景无 ([dd78380](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dd78380))
 * **components:** 添加全局动画管理器 ([bd9c698](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd9c698))
 * **components:** 通过场景配置传入bloom对象 ([7ac1819](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ac1819))

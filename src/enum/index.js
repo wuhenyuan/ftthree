@@ -318,7 +318,8 @@ const ShadowMapQuality = {
   original: [8192, 8192], // 原始质量
   high: [4196, 4196],
   medium: [2048, 2048],
-  low: [1024, 1024]
+  low: [1024, 1024],
+  none: [0, 0]
 };
 
 const MatrixAutoUpdate = false;

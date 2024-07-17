@@ -422,7 +422,11 @@ class App {
     this.domElement.appendChild(this.renderer.domElement);
 
     this.shadowManager = new ShadowManager(this);
-    this.shadowManager.setEnabled(params.shadowEnabled);
+    if (this.publishQuality && this.publishQuality.shadow === 'none') {
+      this.shadowManager.setEnabled(false);
+    } else {
+      this.shadowManager.setEnabled(params.shadowEnabled);
+    }
   }
 
   initCss3dRenderer() {
@@ -572,7 +576,6 @@ class App {
       case 'original': // 原始质量
       case 'high':
         this.renderer.setPixelRatio(Math.min(1.0 * window.devicePixelRatio, 2)); // resolution
-
         this.resize();
         break;
       case 'medium':
