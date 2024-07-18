@@ -42,7 +42,7 @@ export default class GlossStyle extends StandardStyle {
   }
 
   // 材质转换
-  async materialConvert(target) {
+  materialConvert(target) {
     if (!target._gloss) {
       target._gloss = {
         material: new MeshGlossMaterial(this.getValues(target.material))

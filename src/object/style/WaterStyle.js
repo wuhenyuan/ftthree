@@ -34,7 +34,7 @@ export default class WaterStyle extends MaterialStyle {
     target,
     params = {
       texture: 512, // 反射分辨率
-      alpha: 0.9, // 透明度
+      alpha: 1.0, // 透明度
       sunColor: 0xfffbf5, // 太阳光颜色
       waterColor: 0x2294ff, // 水面颜色
       distortionScale: 20, // 波浪深度
@@ -187,11 +187,14 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   reset(data) {
+    setTimeout(() => {
     super.reset(data);
     this.resetProperties(
       ['waterColor', 'sunColor', 'alpha', 'distortionScale', 'size', 'direction', 'flowSpeed'],
       data
     );
+    }, 2000);
+    
   }
 
   /**
@@ -313,8 +316,8 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   applyCommonProperty(material, property, value) {
-    const _value = value || material._getOriginal().uniforms[property].value;
-    if (!_value) return;
+    const _value = value;
+    if (_value === undefined) return;
     if (material.uniforms && material.uniforms[property]) {
       material.uniforms[property].value = _value;
 
@@ -327,7 +330,7 @@ export default class WaterStyle extends MaterialStyle {
 
   applyColor2(material, property, color) {
     if (!material) return;
-    const _color = color || material._getOriginal().uniforms[property].value;
+    const _color = color;
     if (!_color) return;
     if (
       material.uniforms &&

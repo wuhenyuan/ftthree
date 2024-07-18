@@ -111,7 +111,8 @@ const ProxyMappingType = {
   tileSet: 'TileSet',
   text: 'TextProxy',
   smog: 'Smog',
-  material: 'Material'
+  material: 'Material',
+  projectVideo: 'ProjectVideo'
 };
 
 /**

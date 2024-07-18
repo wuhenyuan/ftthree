@@ -204,6 +204,7 @@ Material.prototype._saveMapTransformUvData = function (property, value) {
   _original.uvs[property] = value;
 };
 
+
 /**
  * mesh 存储默认材质
  */

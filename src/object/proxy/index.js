@@ -36,6 +36,7 @@ import TileSetProxy from './TileSetProxy';
 import TextProxy from './TextProxy';
 import SmogProxy from './point/SmogProxy';
 import MaterialProxy from './MaterialProxy';
+import ProjectVideoProxy from './ProjectVideoProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -72,4 +73,5 @@ export default function registerProxy(context) {
   context.registerProxy(TextProxy);
   context.registerProxy(SmogProxy);
   context.registerProxy(MaterialProxy);
+  context.registerProxy(ProjectVideoProxy);
 }

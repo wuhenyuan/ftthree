@@ -10,6 +10,7 @@ import PropertiesManager from './PropertiesManager';
 import EffectManager from './EffectManager';
 import HelperManager from './HelperManager';
 import SkyManager from './SkyManager';
+import ProjectVideoManager from './ProjectVideoManager';
 
 export {
   AnimationManager,
@@ -23,5 +24,6 @@ export {
   PropertiesManager,
   EffectManager,
   HelperManager,
-  SkyManager
+  SkyManager,
+  ProjectVideoManager
 };

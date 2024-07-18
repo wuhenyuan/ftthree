@@ -90,6 +90,10 @@ export default class ObjectManager {
     this.lightIconLayer = new Group();
     this.lightIconLayer.name = 'lightIconLayer';
     this.app.scene.add(this.lightIconLayer);
+
+    this.projectLayer = new Group();
+    this.projectLayer.name = 'projectLayer';
+    this.app.scene.add(this.projectLayer);
   }
 
   /**
@@ -332,6 +336,8 @@ export default class ObjectManager {
       this.textLayer.add(object.node);
     } else if (object.isMaterial) {
       this.materialCache[`${object.id}`] = object.style;
+    } else if (object.isProjectVideo) {
+      this.projectLayer.add(object.node.parent);
     }
   }
 

@@ -1066,6 +1066,68 @@ class ObjectUtils {
 
     this.utilsArrayAddNode(Material._listeners, listener);
   }
+
+  /**
+   * 自定义透明物体渲染排序
+   *
+   */
+  static utilsCustomTransparentSort(a, b) {
+    if (a.groupOrder !== b.groupOrder) {
+      return a.groupOrder - b.groupOrder;
+    } else if (a.renderOrder !== b.renderOrder) {
+      return a.renderOrder - b.renderOrder;
+    } else if (
+      a.object &&
+      b.object &&
+      a.object.parent === b.object.parent &&
+      a.object.renderOrder2 != undefined &&
+      b.object.renderOrder2 != undefined
+    ) {
+      return a.object.renderOrder2 - b.object.renderOrder2;
+    } else if (
+      (a.material.depthTest || b.material.depthTest) &&
+      a.material.depthTest !== b.material.depthTest
+    ) {
+      if (a.material.depthTest && !b.material.depthTest) return -1;
+      else if (!a.material.depthTest && b.material.depthTest) return 1;
+    } else if (a.z !== b.z) {
+      return b.z - a.z;
+    } else {
+      return a.id - b.id;
+    }
+  }
+
+  /**
+   * 自定义非透明物体渲染排序
+   *
+   */
+  static utilsCustomOpaqueSort(a, b) {
+    if (a.groupOrder !== b.groupOrder) {
+      return a.groupOrder - b.groupOrder;
+    } else if (a.renderOrder !== b.renderOrder) {
+      return a.renderOrder - b.renderOrder;
+    } else if (
+      a.object &&
+      b.object &&
+      a.object.parent === b.object.parent &&
+      a.object.renderOrder2 != undefined &&
+      b.object.renderOrder2 != undefined
+    ) {
+      return a.object.renderOrder2 - b.object.renderOrder2;
+    } else if (
+      (a.material.depthTest || b.material.depthTest) &&
+      a.material.depthTest !== b.material.depthTest
+    ) {
+      if (a.material.depthTest && !b.material.depthTest) return -1;
+      else if (!a.material.depthTest && b.material.depthTest) return 1;
+    } else if (a.material.id !== b.material.id) {
+      return a.material.id - b.material.id;
+    } else if (a.z !== b.z) {
+      return a.z - b.z;
+    } else {
+      return a.id - b.id;
+    }
+  }
 }
 
 // window.ObjectUtils = ObjectUtils;

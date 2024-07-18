@@ -51,7 +51,7 @@ export default class MirrorStyle extends MaterialStyle {
   }
 
   // 材质转换
-  async materialConvert(target) {
+  materialConvert(target) {
     if (!target._reflector) {
       target.geometry.computeVertexNormals();
       const normal = new Vector3()

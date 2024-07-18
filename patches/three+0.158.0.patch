@@ -1,44 +1,40 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..f710434 100644
+index 6a6e12a..e7667f4 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
-@@ -9358,6 +9358,7 @@ class Material extends EventDispatcher {
+@@ -7185,6 +7185,9 @@ const _zAxis = /*@__PURE__*/ new Vector3( 0, 0, 1 );
+ const _addedEvent = { type: 'added' };
+ const _removedEvent = { type: 'removed' };
  
++const _childaddedEvent = { type: 'childadded', child: null };
++const _childremovedEvent = { type: 'childremoved', child: null };
++
+ class Object3D extends EventDispatcher {
+ 
+ 	constructor() {
+@@ -7497,6 +7500,10 @@ class Object3D extends EventDispatcher {
+ 
+ 			object.dispatchEvent( _addedEvent );
+ 
++			_childaddedEvent.child = object;
++			this.dispatchEvent( _childaddedEvent );
++			_childaddedEvent.child = null;
++
+ 		} else {
+ 
+ 			console.error( 'THREE.Object3D.add: object not an instance of THREE.Object3D.', object );
+@@ -7530,6 +7537,10 @@ class Object3D extends EventDispatcher {
+ 
+ 			object.dispatchEvent( _removedEvent );
+ 
++			_childremovedEvent.child = object;
++			this.dispatchEvent( _childremovedEvent );
++			_childremovedEvent.child = null;
++
  		}
  
-+    if ( this.envMapRotation !== undefined ) data.envMapRotation = this.envMapRotation.toArray();
- 		if ( this.envMapIntensity !== undefined ) data.envMapIntensity = this.envMapIntensity;
- 		if ( this.reflectivity !== undefined ) data.reflectivity = this.reflectivity;
- 		if ( this.refractionRatio !== undefined ) data.refractionRatio = this.refractionRatio;
-@@ -9602,6 +9603,7 @@ class MeshBasicMaterial extends Material {
- 		this.alphaMap = null;
- 
- 		this.envMap = null;
-+    this.envMapRotation = new Euler();
- 		this.combine = MultiplyOperation;
- 		this.reflectivity = 1;
- 		this.refractionRatio = 0.98;
-@@ -9636,6 +9638,7 @@ class MeshBasicMaterial extends Material {
- 		this.alphaMap = source.alphaMap;
- 
- 		this.envMap = source.envMap;
-+    this.envMapRotation.copy( source.envMapRotation );
- 		this.combine = source.combine;
- 		this.reflectivity = source.reflectivity;
- 		this.refractionRatio = source.refractionRatio;
-@@ -13787,9 +13790,9 @@ var colorspace_fragment = "gl_FragColor = linearToOutputTexel( gl_FragColor );";
- 
- var colorspace_pars_fragment = "\nconst mat3 LINEAR_SRGB_TO_LINEAR_DISPLAY_P3 = mat3(\n\tvec3( 0.8224621, 0.177538, 0.0 ),\n\tvec3( 0.0331941, 0.9668058, 0.0 ),\n\tvec3( 0.0170827, 0.0723974, 0.9105199 )\n);\nconst mat3 LINEAR_DISPLAY_P3_TO_LINEAR_SRGB = mat3(\n\tvec3( 1.2249401, - 0.2249404, 0.0 ),\n\tvec3( - 0.0420569, 1.0420571, 0.0 ),\n\tvec3( - 0.0196376, - 0.0786361, 1.0982735 )\n);\nvec4 LinearSRGBToLinearDisplayP3( in vec4 value ) {\n\treturn vec4( value.rgb * LINEAR_SRGB_TO_LINEAR_DISPLAY_P3, value.a );\n}\nvec4 LinearDisplayP3ToLinearSRGB( in vec4 value ) {\n\treturn vec4( value.rgb * LINEAR_DISPLAY_P3_TO_LINEAR_SRGB, value.a );\n}\nvec4 LinearTransferOETF( in vec4 value ) {\n\treturn value;\n}\nvec4 sRGBTransferOETF( in vec4 value ) {\n\treturn vec4( mix( pow( value.rgb, vec3( 0.41666 ) ) * 1.055 - vec3( 0.055 ), value.rgb * 12.92, vec3( lessThanEqual( value.rgb, vec3( 0.0031308 ) ) ) ), value.a );\n}\nvec4 LinearToLinear( in vec4 value ) {\n\treturn value;\n}\nvec4 LinearTosRGB( in vec4 value ) {\n\treturn sRGBTransferOETF( value );\n}";
- 
--var envmap_fragment = "#ifdef USE_ENVMAP\n\t#ifdef ENV_WORLDPOS\n\t\tvec3 cameraToFrag;\n\t\tif ( isOrthographic ) {\n\t\t\tcameraToFrag = normalize( vec3( - viewMatrix[ 0 ][ 2 ], - viewMatrix[ 1 ][ 2 ], - viewMatrix[ 2 ][ 2 ] ) );\n\t\t} else {\n\t\t\tcameraToFrag = normalize( vWorldPosition - cameraPosition );\n\t\t}\n\t\tvec3 worldNormal = inverseTransformDirection( normal, viewMatrix );\n\t\t#ifdef ENVMAP_MODE_REFLECTION\n\t\t\tvec3 reflectVec = reflect( cameraToFrag, worldNormal );\n\t\t#else\n\t\t\tvec3 reflectVec = refract( cameraToFrag, worldNormal, refractionRatio );\n\t\t#endif\n\t#else\n\t\tvec3 reflectVec = vReflect;\n\t#endif\n\t#ifdef ENVMAP_TYPE_CUBE\n\t\tvec4 envColor = textureCube( envMap, vec3( flipEnvMap * reflectVec.x, reflectVec.yz ) );\n\t#else\n\t\tvec4 envColor = vec4( 0.0 );\n\t#endif\n\t#ifdef ENVMAP_BLENDING_MULTIPLY\n\t\toutgoingLight = mix( outgoingLight, outgoingLight * envColor.xyz, specularStrength * reflectivity );\n\t#elif defined( ENVMAP_BLENDING_MIX )\n\t\toutgoingLight = mix( outgoingLight, envColor.xyz, specularStrength * reflectivity );\n\t#elif defined( ENVMAP_BLENDING_ADD )\n\t\toutgoingLight += envColor.xyz * specularStrength * reflectivity;\n\t#endif\n#endif";
-+var envmap_fragment = "#ifdef USE_ENVMAP\n\t#ifdef ENV_WORLDPOS\n\t\tvec3 cameraToFrag;\n\t\tif ( isOrthographic ) {\n\t\t\tcameraToFrag = normalize( vec3( - viewMatrix[ 0 ][ 2 ], - viewMatrix[ 1 ][ 2 ], - viewMatrix[ 2 ][ 2 ] ) );\n\t\t} else {\n\t\t\tcameraToFrag = normalize( vWorldPosition - cameraPosition );\n\t\t}\n\t\tvec3 worldNormal = inverseTransformDirection( normal, viewMatrix );\n\t\t#ifdef ENVMAP_MODE_REFLECTION\n\t\t\tvec3 reflectVec = reflect( cameraToFrag, worldNormal );\n\t\t#else\n\t\t\tvec3 reflectVec = refract( cameraToFrag, worldNormal, refractionRatio );\n\t\t#endif\n\t#else\n\t\tvec3 reflectVec = vReflect;\n\t#endif\n\t#ifdef ENVMAP_TYPE_CUBE\n\t\tvec4 envColor = textureCube( envMap, envMapRotation * vec3( flipEnvMap * reflectVec.x, reflectVec.yz ) );\n\t#else\n\t\tvec4 envColor = vec4( 0.0 );\n\t#endif\n\t#ifdef ENVMAP_BLENDING_MULTIPLY\n\t\toutgoingLight = mix( outgoingLight, outgoingLight * envColor.xyz, specularStrength * reflectivity );\n\t#elif defined( ENVMAP_BLENDING_MIX )\n\t\toutgoingLight = mix( outgoingLight, envColor.xyz, specularStrength * reflectivity );\n\t#elif defined( ENVMAP_BLENDING_ADD )\n\t\toutgoingLight += envColor.xyz * specularStrength * reflectivity;\n\t#endif\n#endif";
- 
--var envmap_common_pars_fragment = "#ifdef USE_ENVMAP\n\tuniform float envMapIntensity;\n\tuniform float flipEnvMap;\n\t#ifdef ENVMAP_TYPE_CUBE\n\t\tuniform samplerCube envMap;\n\t#else\n\t\tuniform sampler2D envMap;\n\t#endif\n\t\n#endif";
-+var envmap_common_pars_fragment = "#ifdef USE_ENVMAP\n\tuniform float envMapIntensity;\n\tuniform float flipEnvMap;\n\tuniform mat3 envMapRotation;\n\t#ifdef ENVMAP_TYPE_CUBE\n\t\tuniform samplerCube envMap;\n\t#else\n\t\tuniform sampler2D envMap;\n\t#endif\n\t\n#endif";
- 
- var envmap_pars_fragment = "#ifdef USE_ENVMAP\n\tuniform float reflectivity;\n\t#if defined( USE_BUMPMAP ) || defined( USE_NORMALMAP ) || defined( PHONG ) || defined( LAMBERT )\n\t\t#define ENV_WORLDPOS\n\t#endif\n\t#ifdef ENV_WORLDPOS\n\t\tvarying vec3 vWorldPosition;\n\t\tuniform float refractionRatio;\n\t#else\n\t\tvarying vec3 vReflect;\n\t#endif\n#endif";
- 
-@@ -13797,13 +13800,13 @@ var envmap_pars_vertex = "#ifdef USE_ENVMAP\n\t#if defined( USE_BUMPMAP ) || def
+ 		return this;
+@@ -13797,13 +13808,13 @@ var envmap_pars_vertex = "#ifdef USE_ENVMAP\n\t#if defined( USE_BUMPMAP ) || def
  
  var envmap_vertex = "#ifdef USE_ENVMAP\n\t#ifdef ENV_WORLDPOS\n\t\tvWorldPosition = worldPosition.xyz;\n\t#else\n\t\tvec3 cameraToVertex;\n\t\tif ( isOrthographic ) {\n\t\t\tcameraToVertex = normalize( vec3( - viewMatrix[ 0 ][ 2 ], - viewMatrix[ 1 ][ 2 ], - viewMatrix[ 2 ][ 2 ] ) );\n\t\t} else {\n\t\t\tcameraToVertex = normalize( worldPosition.xyz - cameraPosition );\n\t\t}\n\t\tvec3 worldNormal = inverseTransformDirection( transformedNormal, viewMatrix );\n\t\t#ifdef ENVMAP_MODE_REFLECTION\n\t\t\tvReflect = reflect( cameraToVertex, worldNormal );\n\t\t#else\n\t\t\tvReflect = refract( cameraToVertex, worldNormal, refractionRatio );\n\t\t#endif\n\t#endif\n#endif";
  
@@ -56,77 +52,7 @@ index 6a6e12a..f710434 100644
  
  var gradientmap_pars_fragment = "#ifdef USE_GRADIENTMAP\n\tuniform sampler2D gradientMap;\n#endif\nvec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {\n\tfloat dotNL = dot( normal, lightDirection );\n\tvec2 coord = vec2( dotNL * 0.5 + 0.5, 0.0 );\n\t#ifdef USE_GRADIENTMAP\n\t\treturn vec3( texture2D( gradientMap, coord ).r );\n\t#else\n\t\tvec2 fw = fwidth( coord ) * 0.5;\n\t\treturn mix( vec3( 0.7 ), vec3( 1.0 ), smoothstep( 0.7 - fw.x, 0.7 + fw.x, coord.x ) );\n\t#endif\n}";
  
-@@ -13817,7 +13820,7 @@ var lights_lambert_pars_fragment = "varying vec3 vViewPosition;\nstruct LambertM
- 
- var lights_pars_begin = "uniform bool receiveShadow;\nuniform vec3 ambientLightColor;\n#if defined( USE_LIGHT_PROBES )\n\tuniform vec3 lightProbe[ 9 ];\n#endif\nvec3 shGetIrradianceAt( in vec3 normal, in vec3 shCoefficients[ 9 ] ) {\n\tfloat x = normal.x, y = normal.y, z = normal.z;\n\tvec3 result = shCoefficients[ 0 ] * 0.886227;\n\tresult += shCoefficients[ 1 ] * 2.0 * 0.511664 * y;\n\tresult += shCoefficients[ 2 ] * 2.0 * 0.511664 * z;\n\tresult += shCoefficients[ 3 ] * 2.0 * 0.511664 * x;\n\tresult += shCoefficients[ 4 ] * 2.0 * 0.429043 * x * y;\n\tresult += shCoefficients[ 5 ] * 2.0 * 0.429043 * y * z;\n\tresult += shCoefficients[ 6 ] * ( 0.743125 * z * z - 0.247708 );\n\tresult += shCoefficients[ 7 ] * 2.0 * 0.429043 * x * z;\n\tresult += shCoefficients[ 8 ] * 0.429043 * ( x * x - y * y );\n\treturn result;\n}\nvec3 getLightProbeIrradiance( const in vec3 lightProbe[ 9 ], const in vec3 normal ) {\n\tvec3 worldNormal = inverseTransformDirection( normal, viewMatrix );\n\tvec3 irradiance = shGetIrradianceAt( worldNormal, lightProbe );\n\treturn irradiance;\n}\nvec3 getAmbientLightIrradiance( const in vec3 ambientLightColor ) {\n\tvec3 irradiance = ambientLightColor;\n\treturn irradiance;\n}\nfloat getDistanceAttenuation( const in float lightDistance, const in float cutoffDistance, const in float decayExponent ) {\n\t#if defined ( LEGACY_LIGHTS )\n\t\tif ( cutoffDistance > 0.0 && decayExponent > 0.0 ) {\n\t\t\treturn pow( saturate( - lightDistance / cutoffDistance + 1.0 ), decayExponent );\n\t\t}\n\t\treturn 1.0;\n\t#else\n\t\tfloat distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );\n\t\tif ( cutoffDistance > 0.0 ) {\n\t\t\tdistanceFalloff *= pow2( saturate( 1.0 - pow4( lightDistance / cutoffDistance ) ) );\n\t\t}\n\t\treturn distanceFalloff;\n\t#endif\n}\nfloat getSpotAttenuation( const in float coneCosine, const in float penumbraCosine, const in float angleCosine ) {\n\treturn smoothstep( coneCosine, penumbraCosine, angleCosine );\n}\n#if NUM_DIR_LIGHTS > 0\n\tstruct DirectionalLight {\n\t\tvec3 direction;\n\t\tvec3 color;\n\t};\n\tuniform DirectionalLight directionalLights[ NUM_DIR_LIGHTS ];\n\tvoid getDirectionalLightInfo( const in DirectionalLight directionalLight, out IncidentLight light ) {\n\t\tlight.color = directionalLight.color;\n\t\tlight.direction = directionalLight.direction;\n\t\tlight.visible = true;\n\t}\n#endif\n#if NUM_POINT_LIGHTS > 0\n\tstruct PointLight {\n\t\tvec3 position;\n\t\tvec3 color;\n\t\tfloat distance;\n\t\tfloat decay;\n\t};\n\tuniform PointLight pointLights[ NUM_POINT_LIGHTS ];\n\tvoid getPointLightInfo( const in PointLight pointLight, const in vec3 geometryPosition, out IncidentLight light ) {\n\t\tvec3 lVector = pointLight.position - geometryPosition;\n\t\tlight.direction = normalize( lVector );\n\t\tfloat lightDistance = length( lVector );\n\t\tlight.color = pointLight.color;\n\t\tlight.color *= getDistanceAttenuation( lightDistance, pointLight.distance, pointLight.decay );\n\t\tlight.visible = ( light.color != vec3( 0.0 ) );\n\t}\n#endif\n#if NUM_SPOT_LIGHTS > 0\n\tstruct SpotLight {\n\t\tvec3 position;\n\t\tvec3 direction;\n\t\tvec3 color;\n\t\tfloat distance;\n\t\tfloat decay;\n\t\tfloat coneCos;\n\t\tfloat penumbraCos;\n\t};\n\tuniform SpotLight spotLights[ NUM_SPOT_LIGHTS ];\n\tvoid getSpotLightInfo( const in SpotLight spotLight, const in vec3 geometryPosition, out IncidentLight light ) {\n\t\tvec3 lVector = spotLight.position - geometryPosition;\n\t\tlight.direction = normalize( lVector );\n\t\tfloat angleCos = dot( light.direction, spotLight.direction );\n\t\tfloat spotAttenuation = getSpotAttenuation( spotLight.coneCos, spotLight.penumbraCos, angleCos );\n\t\tif ( spotAttenuation > 0.0 ) {\n\t\t\tfloat lightDistance = length( lVector );\n\t\t\tlight.color = spotLight.color * spotAttenuation;\n\t\t\tlight.color *= getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay );\n\t\t\tlight.visible = ( light.color != vec3( 0.0 ) );\n\t\t} else {\n\t\t\tlight.color = vec3( 0.0 );\n\t\t\tlight.visible = false;\n\t\t}\n\t}\n#endif\n#if NUM_RECT_AREA_LIGHTS > 0\n\tstruct RectAreaLight {\n\t\tvec3 color;\n\t\tvec3 position;\n\t\tvec3 halfWidth;\n\t\tvec3 halfHeight;\n\t};\n\tuniform sampler2D ltc_1;\tuniform sampler2D ltc_2;\n\tuniform RectAreaLight rectAreaLights[ NUM_RECT_AREA_LIGHTS ];\n#endif\n#if NUM_HEMI_LIGHTS > 0\n\tstruct HemisphereLight {\n\t\tvec3 direction;\n\t\tvec3 skyColor;\n\t\tvec3 groundColor;\n\t};\n\tuniform HemisphereLight hemisphereLights[ NUM_HEMI_LIGHTS ];\n\tvec3 getHemisphereLightIrradiance( const in HemisphereLight hemiLight, const in vec3 normal ) {\n\t\tfloat dotNL = dot( normal, hemiLight.direction );\n\t\tfloat hemiDiffuseWeight = 0.5 * dotNL + 0.5;\n\t\tvec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );\n\t\treturn irradiance;\n\t}\n#endif";
- 
--var envmap_physical_pars_fragment = "#ifdef USE_ENVMAP\n\tvec3 getIBLIrradiance( const in vec3 normal ) {\n\t\t#ifdef ENVMAP_TYPE_CUBE_UV\n\t\t\tvec3 worldNormal = inverseTransformDirection( normal, viewMatrix );\n\t\t\tvec4 envMapColor = textureCubeUV( envMap, worldNormal, 1.0 );\n\t\t\treturn PI * envMapColor.rgb * envMapIntensity;\n\t\t#else\n\t\t\treturn vec3( 0.0 );\n\t\t#endif\n\t}\n\tvec3 getIBLRadiance( const in vec3 viewDir, const in vec3 normal, const in float roughness ) {\n\t\t#ifdef ENVMAP_TYPE_CUBE_UV\n\t\t\tvec3 reflectVec = reflect( - viewDir, normal );\n\t\t\treflectVec = normalize( mix( reflectVec, normal, roughness * roughness) );\n\t\t\treflectVec = inverseTransformDirection( reflectVec, viewMatrix );\n\t\t\tvec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );\n\t\t\treturn envMapColor.rgb * envMapIntensity;\n\t\t#else\n\t\t\treturn vec3( 0.0 );\n\t\t#endif\n\t}\n\t#ifdef USE_ANISOTROPY\n\t\tvec3 getIBLAnisotropyRadiance( const in vec3 viewDir, const in vec3 normal, const in float roughness, const in vec3 bitangent, const in float anisotropy ) {\n\t\t\t#ifdef ENVMAP_TYPE_CUBE_UV\n\t\t\t\tvec3 bentNormal = cross( bitangent, viewDir );\n\t\t\t\tbentNormal = normalize( cross( bentNormal, bitangent ) );\n\t\t\t\tbentNormal = normalize( mix( bentNormal, normal, pow2( pow2( 1.0 - anisotropy * ( 1.0 - roughness ) ) ) ) );\n\t\t\t\treturn getIBLRadiance( viewDir, bentNormal, roughness );\n\t\t\t#else\n\t\t\t\treturn vec3( 0.0 );\n\t\t\t#endif\n\t\t}\n\t#endif\n#endif";
-+var envmap_physical_pars_fragment = "#ifdef USE_ENVMAP\n\tvec3 getIBLIrradiance( const in vec3 normal ) {\n\t\t#ifdef ENVMAP_TYPE_CUBE_UV\n\t\t\tvec3 worldNormal = inverseTransformDirection( normal, viewMatrix );\n\t\t\tvec4 envMapColor = textureCubeUV( envMap, envMapRotation * worldNormal, 1.0 );\n\t\t\treturn PI * envMapColor.rgb * envMapIntensity;\n\t\t#else\n\t\t\treturn vec3( 0.0 );\n\t\t#endif\n\t}\n\tvec3 getIBLRadiance( const in vec3 viewDir, const in vec3 normal, const in float roughness ) {\n\t\t#ifdef ENVMAP_TYPE_CUBE_UV\n\t\t\tvec3 reflectVec = reflect( - viewDir, normal );\n\t\t\treflectVec = normalize( mix( reflectVec, normal, roughness * roughness) );\n\t\t\treflectVec = inverseTransformDirection( reflectVec, viewMatrix );\n\t\t\tvec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );\n\t\t\treturn envMapColor.rgb * envMapIntensity;\n\t\t#else\n\t\t\treturn vec3( 0.0 );\n\t\t#endif\n\t}\n\t#ifdef USE_ANISOTROPY\n\t\tvec3 getIBLAnisotropyRadiance( const in vec3 viewDir, const in vec3 normal, const in float roughness, const in vec3 bitangent, const in float anisotropy ) {\n\t\t\t#ifdef ENVMAP_TYPE_CUBE_UV\n\t\t\t\tvec3 bentNormal = cross( bitangent, viewDir );\n\t\t\t\tbentNormal = normalize( cross( bentNormal, bitangent ) );\n\t\t\t\tbentNormal = normalize( mix( bentNormal, normal, pow2( pow2( 1.0 - anisotropy * ( 1.0 - roughness ) ) ) ) );\n\t\t\t\treturn getIBLRadiance( viewDir, bentNormal, roughness );\n\t\t\t#else\n\t\t\t\treturn vec3( 0.0 );\n\t\t\t#endif\n\t\t}\n\t#endif\n#endif";
- 
- var lights_toon_fragment = "ToonMaterial material;\nmaterial.diffuseColor = diffuseColor.rgb;";
- 
-@@ -13943,7 +13946,7 @@ const fragment$h = "uniform sampler2D t2D;\nuniform float backgroundIntensity;\n
- 
- const vertex$g = "varying vec3 vWorldDirection;\n#include <common>\nvoid main() {\n\tvWorldDirection = transformDirection( position, modelMatrix );\n\t#include <begin_vertex>\n\t#include <project_vertex>\n\tgl_Position.z = gl_Position.w;\n}";
- 
--const fragment$g = "#ifdef ENVMAP_TYPE_CUBE\n\tuniform samplerCube envMap;\n#elif defined( ENVMAP_TYPE_CUBE_UV )\n\tuniform sampler2D envMap;\n#endif\nuniform float flipEnvMap;\nuniform float backgroundBlurriness;\nuniform float backgroundIntensity;\nvarying vec3 vWorldDirection;\n#include <cube_uv_reflection_fragment>\nvoid main() {\n\t#ifdef ENVMAP_TYPE_CUBE\n\t\tvec4 texColor = textureCube( envMap, vec3( flipEnvMap * vWorldDirection.x, vWorldDirection.yz ) );\n\t#elif defined( ENVMAP_TYPE_CUBE_UV )\n\t\tvec4 texColor = textureCubeUV( envMap, vWorldDirection, backgroundBlurriness );\n\t#else\n\t\tvec4 texColor = vec4( 0.0, 0.0, 0.0, 1.0 );\n\t#endif\n\ttexColor.rgb *= backgroundIntensity;\n\tgl_FragColor = texColor;\n\t#include <tonemapping_fragment>\n\t#include <colorspace_fragment>\n}";
-+const fragment$g = "#ifdef ENVMAP_TYPE_CUBE\n\tuniform samplerCube envMap;\n#elif defined( ENVMAP_TYPE_CUBE_UV )\n\tuniform sampler2D envMap;\n#endif\nuniform float flipEnvMap;\nuniform float backgroundBlurriness;\nuniform float backgroundIntensity;\nuniform mat3 backgroundRotation;\nvarying vec3 vWorldDirection;\n#include <cube_uv_reflection_fragment>\nvoid main() {\n\t#ifdef ENVMAP_TYPE_CUBE\n\t\tvec4 texColor = textureCube( envMap, backgroundRotation * vec3( flipEnvMap * vWorldDirection.x, vWorldDirection.yz ) );\n\t#elif defined( ENVMAP_TYPE_CUBE_UV )\n\t\tvec4 texColor = textureCubeUV( envMap, backgroundRotation * vWorldDirection, backgroundBlurriness );\n\t#else\n\t\tvec4 texColor = vec4( 0.0, 0.0, 0.0, 1.0 );\n\t#endif\n\ttexColor.rgb *= backgroundIntensity;\n\tgl_FragColor = texColor;\n\t#include <tonemapping_fragment>\n\t#include <colorspace_fragment>\n}";
- 
- const vertex$f = "varying vec3 vWorldDirection;\n#include <common>\nvoid main() {\n\tvWorldDirection = transformDirection( position, modelMatrix );\n\t#include <begin_vertex>\n\t#include <project_vertex>\n\tgl_Position.z = gl_Position.w;\n}";
- 
-@@ -14179,6 +14182,7 @@ const UniformsLib = {
- 	envmap: {
- 
- 		envMap: { value: null },
-+    envMapRotation: { value: /*@__PURE__*/ new Matrix3() },
- 		flipEnvMap: { value: - 1 },
- 		reflectivity: { value: 1.0 }, // basic, lambert, phong
- 		ior: { value: 1.5 }, // physical
-@@ -14599,7 +14603,8 @@ const ShaderLib = {
- 			envMap: { value: null },
- 			flipEnvMap: { value: - 1 },
- 			backgroundBlurriness: { value: 0 },
--			backgroundIntensity: { value: 1 }
-+			backgroundIntensity: { value: 1 },
-+      backgroundRotation: { value: /*@__PURE__*/ new Matrix3() },
- 		},
- 
- 		vertexShader: ShaderChunk.backgroundCube_vert,
-@@ -14723,6 +14728,7 @@ ShaderLib.physical = {
- };
- 
- const _rgb = { r: 0, b: 0, g: 0 };
-+const _e1 = /*@__PURE__*/ new Euler();
- 
- function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha, premultipliedAlpha ) {
- 
-@@ -14817,12 +14823,25 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
- 
- 				objects.update( boxMesh );
- 
-+
-+			}
-+      _e1.copy( scene.backgroundRotation );
-+
-+			// cube maps created from equirectangular maps and cubeUV maps (PMREM) need to reverse Y and Z rotation
-+			// since both are cube render targets (which have a different conventions than normal cube textures, see flipEnvMap)
-+
-+			if ( ( background.isCubeTexture && background.isRenderTargetTexture === true ) || background.mapping === CubeUVReflectionMapping ) {
-+
-+				_e1.y *= - 1;
-+				_e1.z *= - 1;
-+
- 			}
- 
- 			boxMesh.material.uniforms.envMap.value = background;
- 			boxMesh.material.uniforms.flipEnvMap.value = ( background.isCubeTexture && background.isRenderTargetTexture === false ) ? - 1 : 1;
- 			boxMesh.material.uniforms.backgroundBlurriness.value = scene.backgroundBlurriness;
- 			boxMesh.material.uniforms.backgroundIntensity.value = scene.backgroundIntensity;
-+      boxMesh.material.uniforms.backgroundRotation.value.setFromMatrix4( _m1.makeRotationFromEuler( _e1 ) );
- 			boxMesh.material.toneMapped = ColorManagement.getTransfer( background.colorSpace ) !== SRGBTransfer;
- 
- 			if ( currentBackground !== background ||
-@@ -19622,6 +19641,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+@@ -19622,6 +19633,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
  
  			'#define SHADER_TYPE ' + parameters.shaderType,
  			'#define SHADER_NAME ' + parameters.shaderName,
@@ -134,7 +60,7 @@ index 6a6e12a..f710434 100644
  
  			customDefines,
  
-@@ -19840,7 +19860,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+@@ -19840,7 +19852,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
  
  			'#define SHADER_TYPE ' + parameters.shaderType,
  			'#define SHADER_NAME ' + parameters.shaderName,
@@ -143,7 +69,7 @@ index 6a6e12a..f710434 100644
  			customDefines,
  
  			parameters.useFog && parameters.fog ? '#define USE_FOG' : '',
-@@ -19927,6 +19947,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+@@ -19927,6 +19939,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
  			'uniform mat4 viewMatrix;',
  			'uniform vec3 cameraPosition;',
  			'uniform bool isOrthographic;',
@@ -151,7 +77,7 @@ index 6a6e12a..f710434 100644
  
  			( parameters.toneMapping !== NoToneMapping ) ? '#define TONE_MAPPING' : '',
  			( parameters.toneMapping !== NoToneMapping ) ? ShaderChunk[ 'tonemapping_pars_fragment' ] : '', // this code is required here because it is used by the toneMapping() function defined below
-@@ -21247,7 +21268,8 @@ function UniformsCache() {
+@@ -21247,7 +21260,8 @@ function UniformsCache() {
  				case 'DirectionalLight':
  					uniforms = {
  						direction: new Vector3(),
@@ -161,7 +87,7 @@ index 6a6e12a..f710434 100644
  					};
  					break;
  
-@@ -21256,6 +21278,7 @@ function UniformsCache() {
+@@ -21256,6 +21270,7 @@ function UniformsCache() {
  						position: new Vector3(),
  						direction: new Vector3(),
  						color: new Color(),
@@ -169,7 +95,7 @@ index 6a6e12a..f710434 100644
  						distance: 0,
  						coneCos: 0,
  						penumbraCos: 0,
-@@ -21267,6 +21290,7 @@ function UniformsCache() {
+@@ -21267,6 +21282,7 @@ function UniformsCache() {
  					uniforms = {
  						position: new Vector3(),
  						color: new Color(),
@@ -177,7 +103,7 @@ index 6a6e12a..f710434 100644
  						distance: 0,
  						decay: 0
  					};
-@@ -21504,6 +21528,10 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21504,6 +21520,10 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -188,7 +114,7 @@ index 6a6e12a..f710434 100644
  				state.directional[ directionalLength ] = uniforms;
  
  				directionalLength ++;
-@@ -21556,6 +21584,11 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21556,6 +21576,11 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -200,7 +126,7 @@ index 6a6e12a..f710434 100644
  				spotLength ++;
  
  			} else if ( light.isRectAreaLight ) {
-@@ -21600,6 +21633,10 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21600,6 +21625,10 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -211,7 +137,7 @@ index 6a6e12a..f710434 100644
  				state.point[ pointLength ] = uniforms;
  
  				pointLength ++;
-@@ -27276,7 +27313,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27276,7 +27305,7 @@ function WebGLMaterials( renderer, properties ) {
  
  	}
  
@@ -220,7 +146,7 @@ index 6a6e12a..f710434 100644
  
  		if ( material.isMeshBasicMaterial ) {
  
-@@ -27299,7 +27336,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27299,7 +27328,7 @@ function WebGLMaterials( renderer, properties ) {
  		} else if ( material.isMeshStandardMaterial ) {
  
  			refreshUniformsCommon( uniforms, material );
@@ -229,39 +155,7 @@ index 6a6e12a..f710434 100644
  
  			if ( material.isMeshPhysicalMaterial ) {
  
-@@ -27453,12 +27490,30 @@ function WebGLMaterials( renderer, properties ) {
- 
- 		}
- 
--		const envMap = properties.get( material ).envMap;
-+		const materialProperties = properties.get( material );
-+
-+		const envMap = materialProperties.envMap;
-+		const envMapRotation = materialProperties.envMapRotation;
- 
- 		if ( envMap ) {
- 
- 			uniforms.envMap.value = envMap;
- 
-+			_e1.copy( envMapRotation );
-+
-+			// accommodate left-handed frame
-+			_e1.x *= - 1; _e1.y *= - 1; _e1.z *= - 1;
-+
-+			if ( envMap.isCubeTexture && envMap.isRenderTargetTexture === false ) {
-+
-+				// environment maps which are not cube render targets or PMREMs follow a different convention
-+				_e1.y *= - 1;
-+				_e1.z *= - 1;
-+
-+			}
-+
-+			uniforms.envMapRotation.value.setFromMatrix4( _m1.makeRotationFromEuler( _e1 ) );
-+
- 			uniforms.flipEnvMap.value = ( envMap.isCubeTexture && envMap.isRenderTargetTexture === false ) ? - 1 : 1;
- 
- 			uniforms.reflectivity.value = material.reflectivity;
-@@ -27592,7 +27647,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27592,7 +27621,7 @@ function WebGLMaterials( renderer, properties ) {
  
  	}
  
@@ -270,7 +164,7 @@ index 6a6e12a..f710434 100644
  
  		uniforms.metalness.value = material.metalness;
  
-@@ -27619,7 +27674,12 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27619,7 +27648,12 @@ function WebGLMaterials( renderer, properties ) {
  		if ( envMap ) {
  
  			//uniforms.envMap.value = material.envMap; // part of uniforms common
@@ -284,18 +178,7 @@ index 6a6e12a..f710434 100644
  
  		}
  
-@@ -29762,8 +29822,9 @@ class WebGLRenderer {
- 			materialProperties.environment = material.isMeshStandardMaterial ? scene.environment : null;
- 			materialProperties.fog = scene.fog;
- 			materialProperties.envMap = ( material.isMeshStandardMaterial ? cubeuvmaps : cubemaps ).get( material.envMap || materialProperties.environment );
-+      materialProperties.envMapRotation = ( materialProperties.environment !== null && material.envMap === null ) ? scene.environmentRotation : material.envMapRotation;
- 
--			if ( programs === undefined ) {
-+      if ( programs === undefined ) {
- 
- 				// new material
- 
-@@ -30164,6 +30225,13 @@ class WebGLRenderer {
+@@ -30164,6 +30198,13 @@ class WebGLRenderer {
  
  			}
  
@@ -309,7 +192,7 @@ index 6a6e12a..f710434 100644
  			if ( refreshMaterial ) {
  
  				p_uniforms.setValue( _gl, 'toneMappingExposure', _this.toneMappingExposure );
-@@ -30191,7 +30259,7 @@ class WebGLRenderer {
+@@ -30191,7 +30232,7 @@ class WebGLRenderer {
  
  				}
  
@@ -318,116 +201,45 @@ index 6a6e12a..f710434 100644
  
  				WebGLUniforms.upload( _gl, getUniformList( materialProperties ), m_uniforms, textures );
  
-@@ -30840,6 +30908,10 @@ class Scene extends Object3D {
+@@ -30840,6 +30881,8 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = 0;
  		this.backgroundIntensity = 1;
 +		// add
 +		this.environmentIntensity = 1;
-+    this.backgroundRotation = new Euler();
-+    this.environmentRotation = new Euler();
  
  		this.overrideMaterial = null;
  
-@@ -30861,6 +30933,9 @@ class Scene extends Object3D {
+@@ -30861,6 +30904,8 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = source.backgroundBlurriness;
  		this.backgroundIntensity = source.backgroundIntensity;
 +		// add
 +		this.environmentIntensity = source.environmentIntensity;
-+    this.environmentRotation.copy( source.environmentRotation );
  
  		if ( source.overrideMaterial !== null ) this.overrideMaterial = source.overrideMaterial.clone();
  
-@@ -30877,6 +30952,9 @@ class Scene extends Object3D {
+@@ -30877,6 +30922,8 @@ class Scene extends Object3D {
  		if ( this.fog !== null ) data.object.fog = this.fog.toJSON();
  		if ( this.backgroundBlurriness > 0 ) data.object.backgroundBlurriness = this.backgroundBlurriness;
  		if ( this.backgroundIntensity !== 1 ) data.object.backgroundIntensity = this.backgroundIntensity;
 +		// add
 +		if ( this.environmentIntensity !== 1 ) data.object.environmentIntensity = this.environmentIntensity;
-+    data.object.environmentRotation = this.environmentRotation.toArray();
  
  		return data;
  
-@@ -39329,6 +39407,7 @@ class MeshStandardMaterial extends Material {
- 		this.alphaMap = null;
- 
- 		this.envMap = null;
-+    this.envMapRotation = new Euler();
- 		this.envMapIntensity = 1.0;
- 
- 		this.wireframe = false;
-@@ -39384,6 +39463,7 @@ class MeshStandardMaterial extends Material {
- 		this.alphaMap = source.alphaMap;
- 
- 		this.envMap = source.envMap;
-+    this.envMapRotation.copy( source.envMapRotation );
- 		this.envMapIntensity = source.envMapIntensity;
- 
- 		this.wireframe = source.wireframe;
-@@ -39661,6 +39741,7 @@ class MeshPhongMaterial extends Material {
- 		this.alphaMap = null;
- 
- 		this.envMap = null;
-+    this.envMapRotation = new Euler();
- 		this.combine = MultiplyOperation;
- 		this.reflectivity = 1;
- 		this.refractionRatio = 0.98;
-@@ -39714,6 +39795,7 @@ class MeshPhongMaterial extends Material {
- 		this.alphaMap = source.alphaMap;
- 
- 		this.envMap = source.envMap;
-+    this.envMapRotation.copy( source.envMapRotation );
- 		this.combine = source.combine;
- 		this.reflectivity = source.reflectivity;
- 		this.refractionRatio = source.refractionRatio;
-@@ -39925,6 +40007,7 @@ class MeshLambertMaterial extends Material {
- 		this.alphaMap = null;
- 
- 		this.envMap = null;
-+    this.envMapRotation = new Euler();
- 		this.combine = MultiplyOperation;
- 		this.reflectivity = 1;
- 		this.refractionRatio = 0.98;
-@@ -39976,6 +40059,7 @@ class MeshLambertMaterial extends Material {
- 		this.alphaMap = source.alphaMap;
- 
- 		this.envMap = source.envMap;
-+    this.envMapRotation.copy( source.envMapRotation );
- 		this.combine = source.combine;
- 		this.reflectivity = source.reflectivity;
- 		this.refractionRatio = source.refractionRatio;
-@@ -44057,6 +44141,7 @@ class MaterialLoader extends Loader {
- 		if ( json.specularColorMap !== undefined ) material.specularColorMap = getTexture( json.specularColorMap );
- 
- 		if ( json.envMap !== undefined ) material.envMap = getTexture( json.envMap );
-+    if ( json.envMapRotation !== undefined ) material.envMapRotation.fromArray( json.envMapRotation );
- 		if ( json.envMapIntensity !== undefined ) material.envMapIntensity = json.envMapIntensity;
- 
- 		if ( json.reflectivity !== undefined ) material.reflectivity = json.reflectivity;
-@@ -45184,6 +45269,10 @@ class ObjectLoader extends Loader {
- 				if ( data.backgroundBlurriness !== undefined ) object.backgroundBlurriness = data.backgroundBlurriness;
- 				if ( data.backgroundIntensity !== undefined ) object.backgroundIntensity = data.backgroundIntensity;
- 
-+        if ( data.backgroundRotation !== undefined ) object.backgroundRotation.fromArray( data.backgroundRotation );
-+
-+				if ( data.environmentIntensity !== undefined ) object.environmentIntensity = data.environmentIntensity;
-+				if ( data.environmentRotation !== undefined ) object.environmentRotation.fromArray( data.environmentRotation );
- 				break;
- 
- 			case 'PerspectiveCamera':
-@@ -50400,31 +50489,33 @@ class PointLightHelper extends Mesh {
+@@ -50400,31 +50447,33 @@ class PointLightHelper extends Mesh {
  		this.matrix = this.light.matrixWorld;
  		this.matrixAutoUpdate = false;
  
 +		this.lightSphere = new Mesh( geometry, material );
-+
++	
 +
  		this.update();
  
  
 -		/*
-+
++		
  	// TODO: delete this comment?
 -	const distanceGeometry = new THREE.IcosahedronGeometry( 1, 2 );
 -	const distanceMaterial = new THREE.MeshBasicMaterial( { color: hexColor, fog: false, wireframe: true, opacity: 0.1, transparent: true } );
@@ -463,7 +275,7 @@ index 6a6e12a..f710434 100644
  
  	}
  
-@@ -50432,6 +50523,10 @@ class PointLightHelper extends Mesh {
+@@ -50432,6 +50481,10 @@ class PointLightHelper extends Mesh {
  
  		this.geometry.dispose();
  		this.material.dispose();
@@ -474,7 +286,7 @@ index 6a6e12a..f710434 100644
  
  	}
  
-@@ -50449,21 +50544,6 @@ class PointLightHelper extends Mesh {
+@@ -50449,21 +50502,6 @@ class PointLightHelper extends Mesh {
  
  		}
  
@@ -496,6 +308,34 @@ index 6a6e12a..f710434 100644
  	}
  
  }
+diff --git a/node_modules/three/examples/jsm/loaders/GLTFLoader.js b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
+index 8436a3d..6f8d46e 100644
+--- a/node_modules/three/examples/jsm/loaders/GLTFLoader.js
++++ b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
+@@ -3526,13 +3526,20 @@ class GLTFParser {
+ 
+ 		if ( sanitizedName in this.nodeNamesUsed ) {
+ 
+-			return sanitizedName + '_' + ( ++ this.nodeNamesUsed[ sanitizedName ] );
++				let newSanitizedName = sanitizedName + '_' + ( ++ this.nodeNamesUsed[ sanitizedName ] );
++				if (!(newSanitizedName in this.nodeNamesUsed)) {
++						this.nodeNamesUsed[ newSanitizedName ] = 0; // 避免_+数字后跟文件中原有节点名称重复
++				} else {
++						newSanitizedName = this.createUniqueName(newSanitizedName);
++				}
++
++				return newSanitizedName;
+ 
+ 		} else {
+ 
+-			this.nodeNamesUsed[ sanitizedName ] = 0;
++				this.nodeNamesUsed[ sanitizedName ] = 0;
+ 
+-			return sanitizedName;
++				return sanitizedName;
+ 
+ 		}
+ 
 diff --git a/node_modules/three/examples/jsm/objects/Water.js b/node_modules/three/examples/jsm/objects/Water.js
 index f59cccb..68aa79d 100644
 --- a/node_modules/three/examples/jsm/objects/Water.js

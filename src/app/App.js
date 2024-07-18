@@ -51,7 +51,8 @@ import {
   PropertiesManager,
   EffectManager,
   HelperManager,
-  SkyManager
+  SkyManager,
+  ProjectVideoManager
 } from '../manager';
 import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
@@ -155,6 +156,7 @@ class App {
 
     this.helperManager = new HelperManager(this);
     this.skyManager = new SkyManager(this, params.environment.skyCloud, params.publicPath);
+    this.projectVideoManager = new ProjectVideoManager(this);
 
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
@@ -391,6 +393,8 @@ class App {
       alpha:
         this.sceneOpts.attribution === undefined ? !!isNoBackgroud : !!this.sceneOpts.attribution
     });
+    this.renderer.setTransparentSort(ObjectUtils.utilsCustomTransparentSort);
+    this.renderer.setOpaqueSort(ObjectUtils.utilsCustomOpaqueSort);
 
     // this.renderer.setSize(this.size[0], this.size[1]);
     this.renderer.setClearColor(params.clearColor || '#000000', isNoBackgroud ? 0 : 1);

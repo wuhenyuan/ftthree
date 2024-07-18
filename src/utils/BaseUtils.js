@@ -148,7 +148,7 @@ class BaseUtils {
 
   static parseColor(value, colorSpace = SRGBColorSpace) {
     if (!this.isValid(value)) return null;
-    if (value.startsWith('0x')) {
+    if (value.startsWith && value.startsWith('0x')) {
       value = this.convert0xToHexColor(value);
     }
     if (colorSpace === LinearSRGBColorSpace) ColorManagement.enabled = false;

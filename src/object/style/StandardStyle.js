@@ -3,7 +3,7 @@ import { SideMapping, WrapMapping } from '../../enum';
 import MaterialStyle from './MaterialStyle';
 import EdgesWireframe from '../../utils/EdgesWireframe';
 
-const Maps = [
+export const Maps = [
   'map',
   'metalnessMap',
   'bumpMap',
@@ -63,6 +63,8 @@ export default class StandardStyle extends MaterialStyle {
     this.yTotal = 0;
     this._alphaTest = null;
 
+    this._defaultFlipY = null;
+
     // 补充
     this._color = null;
     this._map = null;
@@ -91,6 +93,9 @@ export default class StandardStyle extends MaterialStyle {
     _maps.forEach(key => {
       if (material[key] && material[key].isTexture) {
         this[`_${key}`] = 'default'; // 材质默认贴图，未被更改过标识
+        if (this._defaultFlipY === null) {  // 记录默认的贴图翻转
+          this._defaultFlipY = material[key].flipY;
+        }
       }
     });
   }
