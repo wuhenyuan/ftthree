@@ -81,6 +81,8 @@ class Camera {
         this.app.transform.mainControls.camera = this._activeCamera;
         this.app.transform.lesserControls.camera = this._activeCamera;
       }
+
+      if (this.app?.camera?.orbit) this.app.camera.orbit.object = this._activeCamera;
     }
   }
 
