@@ -207,8 +207,8 @@ export default class MaterialStyle extends BaseStyle {
         _texture = original[property];
       }
 
-      if (_texture && BaseUtils.isBoolean(this._defaultFlipY)) {
-        _texture.flipY = this._defaultFlipY;
+      if (_texture && property !== 'envMap') {
+          _texture.flipY = !!this._defaultFlipY;
       }
 
       material[property] = _texture;
