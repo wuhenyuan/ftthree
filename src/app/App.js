@@ -288,7 +288,7 @@ class App {
    * @param params
    */
   initController(params = {}) {
-    this.renderCamera = new Camera(45, this.size[0], this.size[1], 0.1, 10000);
+    this.renderCamera = new Camera(this, 45, this.size[0], this.size[1], 0.1, 10000);
     /**
      * @description 相机
      */

@@ -14,13 +14,15 @@ import { ProjectionType, Layers } from '../enum';
 class Camera {
   /**
    * @description 相机基类
+   * @param {object} app - 主体应用程序
    * @param {number} fov - 视野角度
    * @param {number} width - 视野宽度
    * @param {number}height - 高度 
    * @param {number} near - 近裁剪面
    * @param {number} far - 远裁剪面
    */
-  constructor(fov, width, height, near, far) {
+  constructor(app, fov, width, height, near, far) {
+    this.app = app;
     this.zoom = 1;
     this._near = near;
     this._far = far;
@@ -66,6 +68,20 @@ class Camera {
     } else {
       this._activeCamera = value;
     }
+
+    if (this.app.EffectManager && this.app.EffectManager.enable && this.app.EffectManager._passes) {
+      Object.keys(this.app.EffectManager._passes).forEach(el => {
+        if (app.EffectManager._passes[el].camera) {
+          app.EffectManager._passes[el].camera = this._activeCamera;
+        }
+      });
+
+      if (this.app.volumeLightRenderer) this.app.volumeLightRenderer.camera = this._activeCamera;
+      if (this.app.transform) {
+        this.app.transform.mainControls.camera = this._activeCamera;
+        this.app.transform.lesserControls.camera = this._activeCamera;
+      }
+    }
   }
 
   /**
@@ -98,6 +114,28 @@ class Camera {
     this.cameraP.aspect = width / height;
 
     this.updateProjectionMatrix();
+  }
+
+  /**
+   * @description 更新正交相机投影视野尺寸
+   * @param {number} left - 视野左侧
+   * @param {number} right - 视野右侧
+   * @param {number} top - 视野上侧
+   * @param {number} bottom - 视野下侧
+   * @param {number} near - 近裁面
+   * @param {number} far - 远裁面
+   * @param {number} zoom - 缩放倍数
+   */
+  updateOrthographicSize(left, right, top, bottom, near, far, zoom = 1.0) {
+    if (left !== undefined) this.cameraO.left = left;
+    if (right !== undefined) this.cameraO.right = right;
+    if (top !== undefined) this.cameraO.top = top;
+    if (bottom !== undefined) this.cameraO.bottom = bottom;
+    if (near !== undefined) this.cameraO.near = near;
+    if (far !== undefined) this.cameraO.far = far;
+    if (zoom !== undefined) this.cameraO.zoom = zoom;
+
+    this.cameraO.updateProjectionMatrix();
   }
 
   /**
