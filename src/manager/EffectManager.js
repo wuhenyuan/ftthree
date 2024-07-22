@@ -881,12 +881,12 @@ class EffectManager {
   }
 
   get enableBloom() {
-    return this._passes.bloomPass.enabled || false;
+    return this._passes.baseBloomPass.enabled || false;
   }
 
   set bloomRadius(value) {
     // this._passes.bloomPass.bloomEffect.radius = value;
-    this._passes.bloomPass.radius = value;
+    this._passes.baseBloomPass.radius = value;
   }
 
   get bloomRadius() {
@@ -901,22 +901,22 @@ class EffectManager {
     //   this._passes.bloomPass.bloomEffect.luminancePass.enabled = false;
     // }
     // this._passes.bloomPass.bloomEffect.threshold = value;
-    this._passes.bloomPass.threshold = value;
+    this._passes.baseBloomPass.threshold = value;
   }
 
   get bloomThreshold() {
     // return this._passes.bloomPass.bloomEffect.threshold;
-    return this._passes.bloomPass.threshold;
+    return this._passes.baseBloomPass.threshold;
   }
 
   set bloomStrength(value) {
     //  this._passes.bloomPass.bloomEffect.strength = value * 2;
-    this._passes.bloomPass.strength = value;
+    this._passes.baseBloomPass.strength = value;
   }
 
   get bloomStrength() {
     // return this._passes.bloomPass.bloomEffect.strength / 2;
-    return this._passes.bloomPass.strength;
+    return this._passes.baseBloomPass.strength;
   }
 
   /**
