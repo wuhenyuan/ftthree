@@ -415,6 +415,7 @@ class EffectManager {
     this._passes.baseBloomPass = pass;
     this._passes.baseBloomPass.enabled = opts.enable;
     this.bloomComposer = new EffectComposer(this._renderer);
+    this.bloomComposer.autoRenderToScreen = false;
     this.bloomComposer.addPass(renderPass);
     this.bloomComposer.addPass(this._passes.baseBloomPass);
     this.bloomComposer.renderToScreen = false;
@@ -422,7 +423,7 @@ class EffectManager {
       new ShaderMaterial({
         uniforms: {
           baseTexture: { value: null },
-          bloomTexture: { value: this.bloomComposer.outputBuffer.texture }
+          bloomTexture: { value: this.bloomComposer.inputBuffer.texture }
         },
         vertexShader: `varying vec2 vUv;
         void main() {
