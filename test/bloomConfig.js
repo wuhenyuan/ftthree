@@ -258,7 +258,7 @@ export default {
                 },
                 "bloom": {
                     "enable": true,
-                    "strength":1,
+                    "strength":10,
                     "radius": 0.12,
                     "threshold": 0.7
                 },

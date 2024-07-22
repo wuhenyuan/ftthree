@@ -203,13 +203,14 @@ class App {
     const sceneRender = () => {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
-      this.camera.update(true, delta);
+      this.camera.update();
       this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
-      this.volumeLightRenderer.render(delta);
+      this.volumeLightRenderer.render();
       //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
       if (this.EffectManager.enable) {
-        this.EffectManager.composer.render(delta);
+        if(this.EffectManager.enableBloom)this.readyToBloom();
+        this.EffectManager.composer.render();
       } else {
         this.renderer.render(this.scene, this.camera.object);
       }
