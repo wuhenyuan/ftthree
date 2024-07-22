@@ -46,15 +46,15 @@ class CameraController extends BaseController {
     };
 
     this.bindChangeEvent(() => {
-      const offset = this.orbit.target.clone().sub(this.object.position);
-      const delta = 50;
-      if (offset.length() > 0 && offset.length() <= delta) {
-        // this.cameraControl.controls.target.copy((offset.normalize().multiplyScalar(2)).add(this.cameraControl.controls.target.clone()));
-        this.orbit.target.copy(
-          this.object.position.clone().addScaledVector(offset.normalize(), delta)
-        );
-        this.object.lookAt(this.orbit.target);
-      }
+      // const offset = this.orbit.target.clone().sub(this.object.position);
+      // const delta = 50;
+      // if (offset.length() > 0 && offset.length() <= delta) {
+      //   // this.cameraControl.controls.target.copy((offset.normalize().multiplyScalar(2)).add(this.cameraControl.controls.target.clone()));
+      //   this.orbit.target.copy(
+      //     this.object.position.clone().addScaledVector(offset.normalize(), delta)
+      //   );
+      //   this.object.lookAt(this.orbit.target);
+      // }
     });
   }
 
