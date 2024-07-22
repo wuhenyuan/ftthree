@@ -240,6 +240,7 @@ export default class EffectProxy extends BaseProxy {
         // 场景恢复时切换了镜面材质， 需先恢复标准材质状态
         this._styleType = 'Standard';
         this.resetStyle(data.style);
+        this._style.exit();
         this._style = null;
       }
       this._styleType = data.styleType;
