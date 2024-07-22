@@ -25,9 +25,9 @@ import {
   ToneMappingEffect,
   ShaderPass
 } from 'postprocessing';
-import { Mesh, Object3D, Vector4,  Color, Vector2, ShaderMaterial } from 'three';
+import { Mesh, Object3D, Vector4, Color, Vector2, ShaderMaterial } from 'three';
 import postprocessingParams from '../config';
-// import UnRealBloomEffect from '../effect/UnRealBloomEffect';
+import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
 import { BaseUtils } from '../utils';
 import LUTEffect from '../effect/LUTEffect';
@@ -39,7 +39,7 @@ import GTAOPass from '../pass/GTAOPass'; // ssao优化版本
 import OutputPass from '../pass/OutputPass';
 import SweepLightTopBPass from '../pass/sweepLightTopBPass'; //  从下到上扫光
 // import CacheBufferPass from '../pass/cacheBufferPass';
-import UnrealBloomPass  from '../pass/UnrealBloomPass';
+import UnrealBloomPass from '../pass/UnrealBloomPass';
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
@@ -109,7 +109,8 @@ class EffectManager {
       this.addToneEffect();
       this.addGtaoEffect(_config.postEffect.ssao);
       this.addGlobalBloom(_config.postEffect.globalBloom);
-      this.addBloomEffect(_config.postEffect.bloom);
+      this.addSelectBloomEffect(_config.postEffect.bloom);
+      // this.addBloomEffect(_config.postEffect.bloom);
       this.addNormalPass(_config.postEffect.ssr.enable);
       this.addSsrDepthPass();
       this.addSsrEffect(_config.postEffect.ssr);
@@ -126,7 +127,7 @@ class EffectManager {
       this.addSmaaEffect(_config.postEffect.smaa);
       this.addMsaaEffect(_config.postEffect.msaa);
       this.addFxaaEffect(_config.postEffect.fxaa);
-     /// this.addOutputEffect();
+      // this.addOutputEffect();
       this.addEffects();
     }
   }
@@ -378,39 +379,39 @@ class EffectManager {
    * @description 增加泛光通道
    * @param {object} opts
    */
-  // addBloomEffect(opts) {
-  //   const bloomEffect = new UnRealBloomEffect(this._scene, this._camera, {
-  //     blendFunction: BlendFunction.ADD,
-  //     luminanceThreshold: opts.threshold || 0.01,
-  //     luminanceSmoothing: 0.01,
-  //     mipmapBlur: true,
-  //     resolutionScale: 0.5,
-  //     intensity: opts.strength || 1
-  //   });
-
-  //   bloomEffect.strength = opts.strength * 2;
-  //   bloomEffect.radius = opts.radius;
-  //   bloomEffect.threshold = opts.threshold;
-  //   bloomEffect.enabled = opts.enable;
-  //   // this.bloomEffect = effect; // 泛光后处理pass
-  //   bloomEffect.selection.layer = 1;
-  //   const pass = new EffectPass(this._camera, bloomEffect);
-  //   pass.bloomEffect = bloomEffect;
-  //   this._passes.bloomPass = pass;
-  //   pass.name = 'bloomPass';
-  //   pass.enabled = opts.enable;
-  //   if (opts.enable) {
-  //     this._effectList.push(pass);
-  //   }
-  // }
-
   addBloomEffect(opts) {
-    const pass = new UnrealBloomPass(
-      new Vector2(this.domElement.clientWidth, this.domElement.clientHeight),
-      opts.strength,
-      opts.radius,
-      opts.threshold
-    );
+    const bloomEffect = new UnRealBloomEffect(this._scene, this._camera, {
+      blendFunction: BlendFunction.ADD,
+      luminanceThreshold: opts.threshold || 0.01,
+      luminanceSmoothing: 0.01,
+      mipmapBlur: true,
+      resolutionScale: 0.5,
+      intensity: opts.strength || 1
+    });
+
+    bloomEffect.strength = opts.strength * 2;
+    bloomEffect.radius = opts.radius;
+    bloomEffect.threshold = opts.threshold;
+    bloomEffect.enabled = opts.enable;
+    // this.bloomEffect = effect; // 泛光后处理pass
+    bloomEffect.selection.layer = 1;
+    const pass = new EffectPass(this._camera, bloomEffect);
+    pass.bloomEffect = bloomEffect;
+    this._passes.bloomPass = pass;
+    pass.name = 'bloomPass';
+    pass.enabled = opts.enable;
+    if (opts.enable) {
+      this._effectList.push(pass);
+    }
+  }
+
+  addSelectBloomEffect(opts) {
+    const pass = new UnrealBloomPass(this._scene, this._camera, {
+      resolution: new Vector2(this.domElement.clientWidth, this.domElement.clientHeight),
+      strength: opts.strength,
+      radius: opts.radius,
+      threshold: opts.threshold
+    });
     const renderPass = new RenderPass(this._scene, this._camera);
     this._passes.baseBloomPass = pass;
     this._passes.baseBloomPass.enabled = opts.enable;

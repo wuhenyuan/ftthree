@@ -27,7 +27,7 @@ function darkenNonBloomed(bloomLayer, materials) {
           if (isTransformControls) {
             tObj.material[i].colorWrite = false;
           } else {
-            tObj.material[i] = darkMaterial; // 2024.1.23 解决设置辉光后导致穿透问题
+           tObj.material[i] = darkMaterial; // 2024.1.23 解决设置辉光后导致穿透问题
           }
         }
       } else if (isTransformControls) {
@@ -51,6 +51,7 @@ function restoreMaterial(materials) {
       // 2024.1.23 解决设置辉光后导致穿透问题
       tObj.material = materials[obj.uuid];
       tObj.material.colorWrite = true;
+      // tObj.material.needsUpdate = true;
       delete tMaterials[obj.uuid];
     }
   };
