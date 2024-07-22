@@ -32,7 +32,8 @@ import { ToneMappingMode } from 'postprocessing';
 import {
   CameraController,
   TransformController,
-  NodeTransformAnimationControls
+  NodeTransformAnimationControls,
+  MapCoordControls
 } from '../controlls';
 import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
@@ -96,10 +97,8 @@ class App {
 
     this.clock = new Clock();
 
-
     this.materials = {};
     this.bloomLayer = createLayer(1);
-
 
     /**
      * @description 动画控制器
@@ -136,9 +135,10 @@ class App {
     this.indexdb = new Indexdb({ app: this });
 
     this.initScene();
-    this.initController(params.environment.camera);
     this.initRenderer(environment);
     this.initCss3dRenderer();
+    this.initController(params.environment.camera);
+
     this.initVolumeLightRenderer();
 
     this.raycasterManager = new RaycasterManager(this);
@@ -182,7 +182,6 @@ class App {
      */
     this.pixelRatio = this.renderer.getPixelRatio();
 
-
     const logoViews = [
       {
         position: 'bottom-left',
@@ -209,7 +208,7 @@ class App {
       //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
       if (this.EffectManager.enable) {
-        if(this.EffectManager.enableBloom)this.readyToBloom();
+        if (this.EffectManager.enableBloom) this.readyToBloom();
         this.EffectManager.composer.render();
       } else {
         this.renderer.render(this.scene, this.camera.object);
@@ -271,7 +270,6 @@ class App {
     window.app = this;
   }
 
-  
   readyToBloom() {
     this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
     const oldBackground = this.scene.background;
@@ -280,8 +278,6 @@ class App {
     this.scene.background = oldBackground;
     this.scene.traverse(restoreMaterial(this.materials));
   }
-
-
 
   initLogo() {
     this.logoScene = new Scene();
@@ -331,6 +327,8 @@ class App {
      * @description TransformController
      */
     this.transform = new TransformController(this);
+
+    this.mapCoordControls = new MapCoordControls(this);
 
     this.nodeTransformAnimation = new NodeTransformAnimationControls(this);
 
@@ -462,10 +460,10 @@ class App {
     this.CSS3DRenderer = renderer;
     this.CSS3DRenderer.domElement.style.position = 'absolute';
     this.CSS3DRenderer.domElement.style.top = 0;
-    this.CSS3DRenderer.domElement.style.zIndex = 1;
+    this.CSS3DRenderer.domElement.style.zIndex = 0;
     this.CSS3DRenderer.domElement.style.pointerEvents = 'none';
     // this.CSS3DRenderer.domElement.style.zIndex = CSS3DRendererZindex;
-    this.CSS3DRenderer.domElement.style.zIndex = '1';
+    // this.CSS3DRenderer.domElement.style.zIndex = '1';
     this.domElement.parentElement.appendChild(this.CSS3DRenderer.domElement);
     // this.CSS3DRenderer.render(this.scene, this.camera);
     this.CSS3DRenderer.setSize(this.size[0], this.size[1]);

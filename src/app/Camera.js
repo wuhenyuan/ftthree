@@ -17,7 +17,7 @@ class Camera {
    * @param {object} app - 主体应用程序
    * @param {number} fov - 视野角度
    * @param {number} width - 视野宽度
-   * @param {number}height - 高度 
+   * @param {number}height - 高度
    * @param {number} near - 近裁剪面
    * @param {number} far - 远裁剪面
    */
@@ -71,8 +71,8 @@ class Camera {
 
     if (this.app.EffectManager && this.app.EffectManager.enable && this.app.EffectManager._passes) {
       Object.keys(this.app.EffectManager._passes).forEach(el => {
-        if (app.EffectManager._passes[el].camera) {
-          app.EffectManager._passes[el].camera = this._activeCamera;
+        if (this.app.EffectManager._passes[el].camera) {
+          this.app.EffectManager._passes[el].camera = this._activeCamera;
         }
       });
 
