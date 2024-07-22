@@ -22,14 +22,29 @@ export default class MirrorStyle extends MaterialStyle {
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
 
-    // this.traverse(el => {
-    //   this.changeMaterial(el, material => {
-    //     material._getOriginal();
-    //   });
-    // });
+    this.traverse(el => {
+      this.changeMaterial(el, material => {
+        material._getOriginal();
+        if (this.node?.isMesh) {
+          this.saveDefaultMessage(material);
+        }
+      });
+    });
 
     this.applyUpate();
     this.entering = false;
+  }
+
+  saveDefaultMessage(material) {
+    const _maps = [`map`];
+    _maps.forEach(key => {
+      if (material[key] && material[key].isTexture) {
+        this[`_${key}`] = 'default'; // 材质默认贴图，未被更改过标识
+        if (this._defaultFlipY === null) {  // 记录默认的贴图翻转
+          this._defaultFlipY = material[key].flipY;
+        }
+      }
+    });
   }
 
   reset(data) {
