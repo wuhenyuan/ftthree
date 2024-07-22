@@ -31,6 +31,7 @@ import {
 import { CopyShader } from 'three/examples/jsm/shaders/CopyShader';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 
+
 /**
  * 支持选择的物体类型
  * @param {Object3D} object

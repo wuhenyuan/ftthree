@@ -299,12 +299,14 @@ export default class WallProxy extends BaseProxy {
     if (_value) {
       this.node.traverse(el => {
         if (!el.ignoreTraverse)
-          this.app.EffectManager._passes.bloomPass.bloomEffect.selection.add(el);
+          // this.app.EffectManager._passes.bloomPass.bloomEffect.selection.add(el);
+        el.layers.enable(1);
       });
     } else {
       this.node.traverse(el => {
         if (!el.ignoreTraverse)
-          this.app.EffectManager._passes.bloomPass.bloomEffect.selection.delete(el);
+          el.layers.set(0);
+          // this.app.EffectManager._passes.bloomPass.bloomEffect.selection.delete(el);
       });
     }
   }

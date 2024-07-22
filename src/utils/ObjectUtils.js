@@ -8,8 +8,8 @@
  */
 
 import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion, Euler, Material } from 'three';
-import Box3Mixin from '../object/box/Box3Mixin';
 import { EPS, DirectY } from '../constants';
+import Box3Mixin from '../object/box/Box3Mixin';
 import BaseUtils from './BaseUtils';
 
 const _v3 = new Vector3();
@@ -765,7 +765,7 @@ class ObjectUtils {
    * @param eps
    * @returns {boolean} 相等返回true
    */
-  static utilsFloatEqual(a, b, eps = EPS) {
+  static utilsFloatEqual(a, b, eps = 0.000001) {
     return Math.abs(a - b) < eps;
   }
 
@@ -775,7 +775,7 @@ class ObjectUtils {
    * @param point2 THREE.Vector3
    * @returns {*|boolean} 相等返回true
    */
-  static utilsPointEqual(point1, point2, EPS = EPS) {
+  static utilsPointEqual(point1, point2, EPS = 0.000001) {
     if (Array.isArray(point1) && Array.isArray(point2)) {
       return (
         this.utilsFloatEqual(point1[0], point2[0], EPS) &&

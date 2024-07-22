@@ -65,6 +65,7 @@ import DomRenderer from '../object/node/dom/DomRenderer';
 import Storage from './indexdb/Storage';
 import Indexdb from './indexdb/Indexdb';
 import Performance from './Performance';
+import { darkenNonBloomed, restoreMaterial, createLayer } from '../pass/bloom/unrealBloom';
 
 class App {
   /**
@@ -94,6 +95,11 @@ class App {
     this.domElement.addEventListener('contextmenu', this.onContextMenuEvent);
 
     this.clock = new Clock();
+
+
+    this.materials = {};
+    this.bloomLayer = createLayer(1);
+
 
     /**
      * @description 动画控制器
@@ -176,6 +182,7 @@ class App {
      */
     this.pixelRatio = this.renderer.getPixelRatio();
 
+
     const logoViews = [
       {
         position: 'bottom-left',
@@ -197,7 +204,7 @@ class App {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
       this.camera.update(true, delta);
-      this.animationManager.excute(delta, time); //镜面材质需渲染前更新
+      this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
       this.volumeLightRenderer.render(delta);
       //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
@@ -210,6 +217,10 @@ class App {
         this.performance.update();
         this.performance.getRendereInfo();
       }
+      this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
+      this.volumeLightRenderer.render();
+      //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
+      TWEEN.update();
       this.scene.matrixWorldAutoUpdate = false;
       this.CSS3DRenderer.render(this.scene, this.camera.object);
       this.scene.matrixWorldAutoUpdate = true;
@@ -258,6 +269,18 @@ class App {
     this._destroy = false;
     window.app = this;
   }
+
+  
+  readyToBloom() {
+    this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
+    const oldBackground = this.scene.background;
+    this.scene.background = null;
+    this.EffectManager.bloomComposer.render();
+    this.scene.background = oldBackground;
+    this.scene.traverse(restoreMaterial(this.materials));
+  }
+
+
 
   initLogo() {
     this.logoScene = new Scene();
@@ -672,14 +695,6 @@ class App {
     try {
       if (this._destroy) return;
       console.log('editor destroy');
-      // if (this.scene.children.length > 0) {
-      //   for (let i = 0; i < this.scene.children.length; i++) {
-      //     const mesh = this.scene.children[i];
-      //     this.disposeMesh(mesh);
-      //     mesh.clear();
-      //     this.scene.remove(mesh);
-      //   }
-      // }
       ObjectUtils.utilsDisposeMesh(this.scene);
       this.camera.dispose();
       this.disposeEvents();

@@ -11,7 +11,6 @@ import BaseController from './BaseController';
 import { MathTool, ObjectUtils } from '../utils';
 
 const EquatorialPerimeterHalf = 20037508.3427892; // 赤道一半周长
-
 const EquatorialRadius = 6378137.0; // 赤道半径
 
 const _v2 = new Vector2();

@@ -7,12 +7,12 @@ class UnRealBloomEffect extends SelectiveBloomEffect {
     this.strength = opts.strength || 1;
     this.radius = opts.radius || 0;
     this.threshold = opts.threshold || 0.2;
-    this.mipmapBlurPass.levels = 8;
+    this.mipmapBlurPass.levels = 1;
     this.ignoreBackground = true; // 忽略背景的泛光
     this.inverted = false;
     this.enabled = false;
     this.luminancePass.enabled = true;
-    // this.blendMode.opacity.value = 0.4;
+   // this.blendMode.opacity.value = 0.4;
   }
 
   set enabled(value) {

@@ -10,7 +10,7 @@ import {
   PredicationMode,
   FXAAEffect,
   OutlineEffect,
-  DepthDownsamplingPass,
+  // DepthDownsamplingPass,
   NormalPass,
   // SSAOEffect,
   TextureEffect,
@@ -22,11 +22,12 @@ import {
   DepthEffect,
   // VignetteEffect，
   ToneMappingMode,
-  ToneMappingEffect
+  ToneMappingEffect,
+  ShaderPass
 } from 'postprocessing';
-import { Mesh, Object3D, Vector4, Vector3, Color } from 'three';
+import { Mesh, Object3D, Vector4,  Color, Vector2, ShaderMaterial } from 'three';
 import postprocessingParams from '../config';
-import UnRealBloomEffect from '../effect/UnRealBloomEffect';
+// import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
 import { BaseUtils } from '../utils';
 import LUTEffect from '../effect/LUTEffect';
@@ -37,7 +38,8 @@ import FlowPass from '../pass/FlowPass'; //  从左到右扫光
 import GTAOPass from '../pass/GTAOPass'; // ssao优化版本
 import OutputPass from '../pass/OutputPass';
 import SweepLightTopBPass from '../pass/sweepLightTopBPass'; //  从下到上扫光
-import CacheBufferPass from '../pass/cacheBufferPass';
+// import CacheBufferPass from '../pass/cacheBufferPass';
+import UnrealBloomPass  from '../pass/UnrealBloomPass';
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
@@ -60,6 +62,7 @@ class EffectManager {
       // 'outputPass',
       'globalBloomPass',
       'bloomPass',
+      // 'mixPass',
       'normalSsrPass',
       'depthSSRPass',
       'ssrPass',
@@ -74,7 +77,8 @@ class EffectManager {
       'sweepLightFromTopBPass',
       // 'cacheBufferPass', // 缓存缓冲区
       'smaaPass',
-      'fxaaPass'
+      'fxaaPass',
+      // 'outputPass'
     ]; // 后处理排序,目前最优解排序
   }
 
@@ -122,6 +126,7 @@ class EffectManager {
       this.addSmaaEffect(_config.postEffect.smaa);
       this.addMsaaEffect(_config.postEffect.msaa);
       this.addFxaaEffect(_config.postEffect.fxaa);
+     /// this.addOutputEffect();
       this.addEffects();
     }
   }
@@ -362,39 +367,91 @@ class EffectManager {
     this._effectList.push(this._passes.tonemappingPass);
   }
 
-  addCacheBufferEffect() {
-    const pass = new CacheBufferPass();
-    pass.name = 'cacheBufferPass';
-    this._passes.cacheBufferPass = pass;
-    this._effectList.push(this._passes.cacheBufferPass);
-  }
+  // addCacheBufferEffect() {
+  //   const pass = new CacheBufferPass();
+  //   pass.name = 'cacheBufferPass';
+  //   this._passes.cacheBufferPass = pass;
+  //   this._effectList.push(this._passes.cacheBufferPass);
+  // }
 
   /**
    * @description 增加泛光通道
    * @param {object} opts
    */
-  addBloomEffect(opts) {
-    const bloomEffect = new UnRealBloomEffect(this._scene, this._camera, {
-      blendFunction: BlendFunction.ADD,
-      luminanceThreshold: opts.threshold || 0.01,
-      luminanceSmoothing: 0.2,
-      mipmapBlur: true,
-      intensity: opts.strength || 1
-    });
+  // addBloomEffect(opts) {
+  //   const bloomEffect = new UnRealBloomEffect(this._scene, this._camera, {
+  //     blendFunction: BlendFunction.ADD,
+  //     luminanceThreshold: opts.threshold || 0.01,
+  //     luminanceSmoothing: 0.01,
+  //     mipmapBlur: true,
+  //     resolutionScale: 0.5,
+  //     intensity: opts.strength || 1
+  //   });
 
-    bloomEffect.strength = opts.strength * 2;
-    bloomEffect.radius = opts.radius;
-    bloomEffect.threshold = opts.threshold;
-    bloomEffect.enabled = opts.enable;
-    // this.bloomEffect = effect; // 泛光后处理pass
-    bloomEffect.selection.layer = 1;
-    const pass = new EffectPass(this._camera, bloomEffect);
-    pass.bloomEffect = bloomEffect;
-    this._passes.bloomPass = pass;
-    pass.name = 'bloomPass';
-    pass.enabled = opts.enable;
+  //   bloomEffect.strength = opts.strength * 2;
+  //   bloomEffect.radius = opts.radius;
+  //   bloomEffect.threshold = opts.threshold;
+  //   bloomEffect.enabled = opts.enable;
+  //   // this.bloomEffect = effect; // 泛光后处理pass
+  //   bloomEffect.selection.layer = 1;
+  //   const pass = new EffectPass(this._camera, bloomEffect);
+  //   pass.bloomEffect = bloomEffect;
+  //   this._passes.bloomPass = pass;
+  //   pass.name = 'bloomPass';
+  //   pass.enabled = opts.enable;
+  //   if (opts.enable) {
+  //     this._effectList.push(pass);
+  //   }
+  // }
+
+  addBloomEffect(opts) {
+    const pass = new UnrealBloomPass(
+      new Vector2(this.domElement.clientWidth, this.domElement.clientHeight),
+      opts.strength,
+      opts.radius,
+      opts.threshold
+    );
+    const renderPass = new RenderPass(this._scene, this._camera);
+    this._passes.baseBloomPass = pass;
+    this._passes.baseBloomPass.enabled = opts.enable;
+    this.bloomComposer = new EffectComposer(this._renderer);
+    this.bloomComposer.addPass(renderPass);
+    this.bloomComposer.addPass(this._passes.baseBloomPass);
+    this.bloomComposer.renderToScreen = false;
+    const bloomPass = new ShaderPass(
+      new ShaderMaterial({
+        uniforms: {
+          baseTexture: { value: null },
+          bloomTexture: { value: this.bloomComposer.outputBuffer.texture }
+        },
+        vertexShader: `varying vec2 vUv;
+        void main() {
+  
+          vUv = uv;
+  
+          gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+  
+        }`,
+        fragmentShader: `uniform sampler2D baseTexture;
+        uniform sampler2D bloomTexture;
+  
+        varying vec2 vUv;
+  
+        void main() {
+  
+          gl_FragColor = ( texture2D( baseTexture, vUv ) + vec4( 1.0 ) * texture2D( bloomTexture, vUv ) );
+  
+        }`,
+        defines: {}
+      }),
+      'baseTexture'
+    );
+    bloomPass.needsSwap = true;
+    bloomPass.name = 'bloomPass';
+    this._passes.bloomPass = bloomPass;
+    this._passes.bloomPass.enabled = opts.enable;
     if (opts.enable) {
-      this._effectList.push(pass);
+      this._effectList.push(this._passes.bloomPass);
     }
   }
 
@@ -800,8 +857,19 @@ class EffectManager {
    */
   set enableBloom(enable) {
     this._enableBloom = enable;
-    this._passes.bloomPass.bloomEffect.enabled = enable;
-    this._passes.bloomPass.bloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
+    // this._passes.bloomPass.bloomEffect.enabled = enable;
+    // this._passes.bloomPass.bloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
+    // this._passes.bloomPass.enabled = enable;
+    // if (!enable) {
+    //   this.removeEffect('bloom');
+    // } else {
+    //   this.addEffect('bloom');
+    // }   // if (!enable) {
+    //   this.removeEffect('bloom');
+    // } else {
+    //   this.addEffect('bloom');
+    // }
+    this._passes.baseBloomPass.enabled = enable;
     this._passes.bloomPass.enabled = enable;
     if (!enable) {
       this.removeEffect('bloom');
@@ -815,32 +883,38 @@ class EffectManager {
   }
 
   set bloomRadius(value) {
-    this._passes.bloomPass.bloomEffect.radius = value;
+    // this._passes.bloomPass.bloomEffect.radius = value;
+    this._passes.bloomPass.radius = value;
   }
 
   get bloomRadius() {
-    return this._passes.bloomPass.bloomEffect.radius;
+    // return this._passes.bloomPass.bloomEffect.radius;
+    return this._passes.bloomPass.radius;
   }
 
   set bloomThreshold(value) {
-    if (value > 0) {
-      this._passes.bloomPass.bloomEffect.luminancePass.enabled = true;
-    } else {
-      this._passes.bloomPass.bloomEffect.luminancePass.enabled = false;
-    }
-    this._passes.bloomPass.bloomEffect.threshold = value;
+    // if (value > 0) {
+    //   this._passes.bloomPass.bloomEffect.luminancePass.enabled = true;
+    // } else {
+    //   this._passes.bloomPass.bloomEffect.luminancePass.enabled = false;
+    // }
+    // this._passes.bloomPass.bloomEffect.threshold = value;
+    this._passes.bloomPass.threshold = value;
   }
 
   get bloomThreshold() {
-    return this._passes.bloomPass.bloomEffect.threshold;
+    // return this._passes.bloomPass.bloomEffect.threshold;
+    return this._passes.bloomPass.threshold;
   }
 
   set bloomStrength(value) {
-    this._passes.bloomPass.bloomEffect.strength = value * 2;
+    //  this._passes.bloomPass.bloomEffect.strength = value * 2;
+    this._passes.bloomPass.strength = value;
   }
 
   get bloomStrength() {
-    return this._passes.bloomPass.bloomEffect.strength / 2;
+    // return this._passes.bloomPass.bloomEffect.strength / 2;
+    return this._passes.bloomPass.strength;
   }
 
   /**
@@ -1414,10 +1488,6 @@ class EffectManager {
     if (Array.isArray(value)) {
       this._passes.flowPass.selectedObjects = value;
     }
-  }
-
-  get flowSelectObject() {
-    return this._passes.flowPass.selectedObjects;
   }
 
   /**
