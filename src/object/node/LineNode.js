@@ -38,9 +38,11 @@ export default class LineNode extends BaseNode {
       this._isReady = true;
 
       // eslint-disable-next-line no-proto
+      console.log('line', this._line);
       this._line.raycast = this.line.geometry.__proto__.raycast;
       this._line.ignoreBVH = true;
     }
+
   }
 
   get line() {

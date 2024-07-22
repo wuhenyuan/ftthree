@@ -8,6 +8,7 @@ import PointLightNode from './light/PointLightNode';
 import SpriteLineNode from './line/SpriteLineNode';
 import FlowCurveNode from './line/FlowCurveNode';
 import SoildLineNode from './line/SoildLineNode';
+import FlowLineNode from './line/FlowLineNode';
 import RiverLineNode from './line/RiverLineNode';
 import SimpleRiverLineNode from './line/SimpleRiverLineNode';
 import RepeatWallNode from './wall/RepeatWallNode';
@@ -42,6 +43,7 @@ export default function registerNode(context) {
   context.registerNode(SpriteLineNode);
   context.registerNode(FlowCurveNode);
   context.registerNode(SoildLineNode);
+  context.registerNode(FlowLineNode);
   context.registerNode(RiverLineNode);
   context.registerNode(SimpleRiverLineNode);
   context.registerNode(RepeatWallNode);

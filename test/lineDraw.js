@@ -1,0 +1,121 @@
+/*
+ * @Author: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
+ * @Date: 2024-02-18 10:51:41
+ * @LastEditors: janez 2920356983@qq.com
+ * @LastEditTime: 2024-02-20 15:49:53
+ * @FilePath: \ftthree\test\initScene1.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
+// eslint-disable-next-line import/no-unresolved
+import App from '../src/App/App';
+import config from './config';
+
+const container = document.querySelector('#app');
+
+const app = new App(container, config);
+
+console.log(app);
+
+window.ftApp = app;
+
+const gui = new dat.GUI({});
+gui.width = 380;
+const guiConfig = {
+  backgroundRotation: 0,
+  environmentIntensity: 0,
+  environmentRotation: 0,
+  backgroundAutoRotationle: false,
+  environmentAutoRotationle: false,
+  defaultEnviroment: 1
+};
+gui.add(guiConfig, 'backgroundRotation', 0, 360, 1).onChange(function (value) {
+  app.backgroundRotationY = value;
+});
+gui.add(guiConfig, 'environmentIntensity', 0, 1, 0.01).onChange(function (value) {
+  app.environmentIntensity = value;
+});
+gui.add(guiConfig, 'environmentRotation', 0, 360, 1).onChange(function (value) {
+  app.environmentRotationY = value;
+});
+gui.add(guiConfig, 'backgroundAutoRotationle').onChange(function (value) {
+  // app.objectManger.styleTypes.get("Standard").envMapRotation = value;
+  app.backgroundAutoRotationle = value;
+});
+gui.add(guiConfig, 'environmentAutoRotationle').onChange(function (value) {
+  app.environmentAutoRotationle = value;
+});
+
+gui
+  .add(guiConfig, 'defaultEnviroment', { 默认环境映射1: 1, 默认环境映射2: 2 })
+  .onChange(function (value) {
+    console.log(value);
+    if (value === '1') {
+      app.environment = {
+        type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
+        path: 'http://10.0.3.243:60034/version-test/scene/13325/baae6855-9fb0-4fc8-b420-ac15d818e6f4.hdr',
+        environmentIntensity: guiConfig.environmentIntensity
+      };
+    } else if (value === '2') {
+      app.environment = {
+        type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
+        path: 'http://10.0.3.243:60034/version-test/scene/13276/1fa0950f-6317-4620-b272-c70053e5eda3.hdr',
+        environmentIntensity: guiConfig.environmentIntensity
+      };
+    }
+    // else if (value === '3') {
+    //   console.log('默认环境映射3');
+    //   app.environment = {
+    //     type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
+    //     path: 'http://www.mms3d.cn/AES/B034yuanqu/mms3D/textures/evMap/1.hdr',
+    //     environmentIntensity: guiConfig.environmentIntensity
+    //   };
+    // }
+  });
+
+// let node = app.create({
+//   name: '道路实线',
+//   id: '道路实线',
+//   faceCamera: false,
+//   lineType: 'soildLine',
+//   path: [-16.8, 0.03, -1.15, 16.8, -0.02, 1.15],
+//   color: 'rgba(255, 255, 255, 1)',
+//   width: 100,
+//   polygonOffset: 0,
+//   type: 'soildLine',
+//   key: '道路实线',
+//   index: '道路实线',
+//   isLock: false,
+//   visible: true,
+//   paintStatus: true,
+//   position: [0, 0, 0]
+// });
+const node = app.create({
+  faceCamera: true,
+  lineType: 'flowLine',
+  //[-16.8, 0.03, -1.15, 16.8, -0.02, 1.15],
+  path: [15.7, 0, -20.29, -15.69, 0, 20.29],
+  color: 'rgba(42, 245, 59,0.5)',
+  textureColor: 0xffffff,
+  soildColor: 0x051df5,
+  width: 0.5,
+  polygonOffset: 0,
+  // mapType: 'version-test/assets/scene/spliteLine/segment01.jpg',
+  repeat: 1,
+  opacity: 1,
+  isClosure: false,
+  radius: [],
+  map: 'http://10.0.3.243:60034/version-test/assets/scene/spliteLine/segment01.jpg',
+  speed: 0.8,
+  type: 'flowLine',
+  key: '流动线',
+  arrowMap: 'http://10.0.3.243:60034/version-test/assets/scene/spliteLine/arrow05.jpg',
+  index: '流动线',
+  id: '流动线',
+  isLock: false,
+  visible: true,
+  paintStatus: true,
+  position: [0, 0, 0],
+  glow: true
+});
+
+console.log('node', node);

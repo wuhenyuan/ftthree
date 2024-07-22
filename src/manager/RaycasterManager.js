@@ -52,7 +52,7 @@ export default class RaycasterManager {
     if (exc.isProxy) ObjectUtils.utilsArrayRemoveNode(this.excludes, exc.node);
     else ObjectUtils.utilsArrayRemoveNode(this.excludes, exc);
   }
-  
+
   /**
    * @description 添加射线检测过程中需包含的物体
    *
@@ -72,7 +72,7 @@ export default class RaycasterManager {
     if (inc.isProxy) ObjectUtils.utilsArrayRemoveNode(this.includes, inc.node);
     else ObjectUtils.utilsArrayRemoveNode(this.includes, inc);
   }
-  
+
   /**
    * 设置/获取是否使用层次包围盒树加速检测
    *
@@ -162,11 +162,13 @@ export default class RaycasterManager {
               o =>
                 this.excludes.includes(this.swapNodeMappingType[o.constructor.type]) ||
                 this.excludes.includes(o)
-            ) && ObjectUtils.utilsFindParent(
+            ) &&
+            ObjectUtils.utilsFindParent(
               object,
               o =>
                 this.includes.includes(this.swapNodeMappingType[o.constructor.type]) ||
-                this.includes.includes(o) || !this.includes.length
+                this.includes.includes(o) ||
+                !this.includes.length
             )
           ) {
             el.object = object;
@@ -193,8 +195,9 @@ export default class RaycasterManager {
           el,
           o =>
             this.includes.includes(this.swapNodeMappingType[o.constructor.type]) ||
-            this.includes.includes(o) || !this.includes.length
-        ) && 
+            this.includes.includes(o) ||
+            !this.includes.length
+        ) &&
         // excludes
         !ObjectUtils.utilsFindParent(el, o => o.ignoreRaycast) &&
         !ObjectUtils.utilsFindParent(el, o => o.visible === false) &&
@@ -284,7 +287,7 @@ export default class RaycasterManager {
     // if (geometry.running) return;
     // const worker = new GenerateMeshBVHWorker();
     // geometry.running = true;
-    // worker.generate(geometry, { onProgress: true }).then((bvh) => {
+    // worker.generate(geometry, { onProgress: true }).then(bvh => {
     //   geometry.boundsTree = bvh;
     //   delete geometry.running;
     // });

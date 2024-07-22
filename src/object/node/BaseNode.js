@@ -2,6 +2,7 @@ import { Object3D, Material, Mesh, Vector3 } from 'three';
 import { OBB } from 'three/examples/jsm/math/OBB';
 import NodeMixin from './NodeMixin';
 import { BaseUtils, ObjectUtils } from '../../utils';
+import { computeBoundsTree } from 'three-mesh-bvh';
 
 /**
  * object3d检查是否已经创建代理对象方法
@@ -82,6 +83,9 @@ Object3D.prototype._intersectObject = function (obj) {
   return false;
 };
 
+Object3D.prototype.computeBoundsTree = function () {
+  computeBoundsTree();
+};
 
 /**
  * 保证节点名称、材质名称唯一性
@@ -89,16 +93,18 @@ Object3D.prototype._intersectObject = function (obj) {
  * @param obj
  */
 Object3D.prototype._createUniqueName = function () {
-  if (this.userData._sanitizedName) return; 
+  if (this.userData._sanitizedName) return;
   this.userData._sanitizedName = [];
   let nodes = {};
   let mtls = {};
   this.traverse(el => {
-    if (typeof(el.name) !== "string") el.name += '';
-    if (!nodes[el.name]) { nodes[el.name] = [] }
+    if (typeof el.name !== 'string') el.name += '';
+    if (!nodes[el.name]) {
+      nodes[el.name] = [];
+    }
     ObjectUtils.utilsArrayAddNode(nodes[el.name], el);
     if (el.isMesh && !Array.isArray(el.material)) {
-      if (typeof(el.material.name) !== "string") el.material.name += '';
+      if (typeof el.material.name !== 'string') el.material.name += '';
       if (!el.material.name) el.material.name = 'TEMP';
       if (!mtls[el.material.name]) {
         mtls[el.material.name] = {};
@@ -122,8 +128,7 @@ Object3D.prototype._createUniqueName = function () {
         }
       }
     } else {
-      if (nodes[el][0] !== this)
-        this.userData._sanitizedName.push(nodes[el][0].name);
+      if (nodes[el][0] !== this) this.userData._sanitizedName.push(nodes[el][0].name);
     }
   });
 
@@ -139,10 +144,9 @@ Object3D.prototype._createUniqueName = function () {
         const uint8 = t.encode(names);
         if (nodes2.length > 3)
           nodes2[0].material.name = nodes2[0].material.name + `_$|$` + eval(uint8.join('+'));
-        else 
-          nodes2[0].material.name = nodes2[0].material.name + `_$|$` + uint8.join('');
+        else nodes2[0].material.name = nodes2[0].material.name + `_$|$` + uint8.join('');
       });
-      
+
       // const id = mtls[el][0].id;
       // for (let i = 1; i < mtls[el].length; i++) {
       //   if (mtls[el][i].material.id !== id) {
@@ -151,13 +155,11 @@ Object3D.prototype._createUniqueName = function () {
       //     mtls[el][i].material.name = mtls[el][i].material.name + `_$|$` + uint8.join('');
       //   }
       // }
-
     }
   });
 
   nodes = undefined;
   mtls = undefined;
-
 };
 
 /**
@@ -169,6 +171,9 @@ Object3D.prototype._hasName = function (name) {
   if (!this.userData._sanitizedName) return false;
   return this.userData._sanitizedName.includes(name);
 };
+
+
+
 
 
 /**

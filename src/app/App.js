@@ -197,7 +197,7 @@ class App {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
       this.camera.update(true, delta);
-      this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
+      this.animationManager.excute(delta, time); //镜面材质需渲染前更新
       this.volumeLightRenderer.render(delta);
       //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
