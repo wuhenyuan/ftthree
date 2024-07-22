@@ -73,27 +73,28 @@ gui
   });
 
 // let node = app.create({
-//   name: '道路实线',
-//   id: '道路实线',
+//   name: '流动路径',
+//   path:[15.7, 0, -20.29, -15.69, 0, 20.29],
+//   title: '流动路径',
+//   mapType: 'version-test/assets/scene/spliteLine/arrow01.jpg',
 //   faceCamera: false,
-//   lineType: 'soildLine',
-//   path: [-16.8, 0.03, -1.15, 16.8, -0.02, 1.15],
-//   color: 'rgba(255, 255, 255, 1)',
-//   width: 100,
-//   polygonOffset: 0,
-//   type: 'soildLine',
-//   key: '道路实线',
-//   index: '道路实线',
-//   isLock: false,
-//   visible: true,
-//   paintStatus: true,
-//   position: [0, 0, 0]
+//   repeat: 1, // 平铺数量
+//   lineType: 'spriteLine',
+//   color: 'rgba(21, 240, 245, 1)', // 颜色
+//   opacity: 1, //透明度
+//   isBloom: false,
+//   isClosure: false, //是否闭合
+//   radius: [], //弧度数组
+//   map: null, //特效贴图
+//   width: 10, // 道路宽度
+//   speed: 0.2 // 速度
 // });
 const node = app.create({
   faceCamera: true,
   lineType: 'flowLine',
   //[-16.8, 0.03, -1.15, 16.8, -0.02, 1.15],
   path: [15.7, 0, -20.29, -15.69, 0, 20.29],
+  // path: [],
   color: 'rgba(42, 245, 59,0.5)',
   textureColor: 0xffffff,
   soildColor: 0x051df5,

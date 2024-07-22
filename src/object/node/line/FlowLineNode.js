@@ -282,8 +282,8 @@ export default class FlowLineNode extends OverlayLineNode {
       const meshLineTop = new MeshLine();
       const geometry = this.getTemGeometry(value.path);
 
-      meshLineBottom.setGeometry(geometry);
-      meshLineTop.setGeometry(geometry);
+      meshLineBottom.setGeometry(super.getTemGeometry(value.path));
+      meshLineTop.setGeometry(super.getTemGeometry(value.path));
 
       const lineBottom = new Mesh(meshLineBottom.geometry, this.lineMaterialBottom);
       const lineTop = new Mesh(meshLineTop.geometry, this.lineMaterialTop);
