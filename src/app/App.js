@@ -271,7 +271,7 @@ class App {
   }
 
   readyToBloom() {
-    this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
+   this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
     const oldBackground = this.scene.background;
     this.scene.background = null;
     this.EffectManager.bloomComposer.render();

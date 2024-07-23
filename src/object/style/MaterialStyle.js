@@ -26,7 +26,8 @@ export default class MaterialStyle extends BaseStyle {
   set color(value) {
     if (value === this._color) return;
     if (value.isColor) {
-      value = '#' + value.getHexString();
+      // eslint-disable-next-line no-param-reassign
+      value = `#${value.getHexString()}`;
     }
     const c = BaseUtils.parseColor(value, this.object.app.renderer.outputColorSpace);
     this._color = value;

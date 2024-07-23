@@ -295,7 +295,7 @@ export default class WallProxy extends BaseProxy {
     const _value = BaseUtils.parseBoolean(value);
     if (_value === this._glow || !this.node) return;
     this._glow = value;
-    if (!this.app.EffectManager._passes.bloomPass?.bloomEffect) return;
+    if (!this.app.EffectManager._passes.bloomPass) return;
     if (_value) {
       this.node.traverse(el => {
         if (!el.ignoreTraverse)
