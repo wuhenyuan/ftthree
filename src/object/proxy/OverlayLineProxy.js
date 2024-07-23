@@ -1,5 +1,6 @@
-import { RepeatWrapping } from 'three';
+import { RepeatWrapping, Vector3, Vector2, BufferGeometry, BufferAttribute } from 'three';
 import BaseProxy from './BaseProxy';
+import { MeshLine } from 'three.meshline';
 import { ObjectUtils, BaseUtils } from '../../utils';
 
 export default class OverlayLineProxy extends BaseProxy {
@@ -56,7 +57,7 @@ export default class OverlayLineProxy extends BaseProxy {
     }
     this.arrowTexture.wrapS = RepeatWrapping;
     this.arrowTexture.wrapT = RepeatWrapping;
-    this.arrowTexture.anisotropy = 16;
+    this.arrowTexture.anisotropy = 10;
     if (this.node.line) {
       this.node.arrowMaterial.uniforms.map.value = this.arrowTexture;
       this.style[this[`_${arrowType}`]] = arrowMap;
@@ -141,12 +142,35 @@ export default class OverlayLineProxy extends BaseProxy {
    * 设置/获取坐标数组
    */
   set path(value) {
-    console.log('value', value);
     this.node.style.path = value || [];
     this.node.lineGeometryBottom.points = value || [];
     this.node.lineGeometryTop.points = value || [];
-    this.node.arrowGeometry.points = value || [];
+
+    this.node.arrowGeometry.points = this.computePointA(value, this.node.style.width) || [];
+    // this.node.arrowGeometry.points = this.node.style.width || [];
+    // console.log('node', this.node);
+    // console.log('value', value);
+
+    // console.log(
+    //   'new potion',
+    //   new BufferAttribute(this.computePointA(value, this.node.style.width), 3)
+    // );
+
+    // this.node.line.children[2].geometry.setAttribute(
+    //   'position',
+    //   new BufferAttribute(this.computePointA(value, this.node.style.width), 3)
+    // );
+    // console.log('几何体变化', this.node.arrowGeometry);
+    // console.log('this.node.style.width', this.node.style.width);
+
+    this.computeArrowGeometry(value, this.node.style.width);
+    // this.node.arrowGeometry.attributes.needsUpdate = true;
+    // this.node.arrowGeometry.computeBoundingSphere();
   }
+
+  // this.node.arrowGeometry.points = this.computePointA(value, this.node.style.width) || [];
+  // this.computeArrowGeometry(value, this.node.style.width);
+  // this.computePointA(value, this.node.style.width);
 
   get path() {
     return this.node.style.path;
@@ -223,10 +247,16 @@ export default class OverlayLineProxy extends BaseProxy {
   set faceCamera(value) {
     this.style.faceCamera = Number(value) || 0;
     this.node.lineMaterialBottom.faceCamera = Number(value) || 0;
-    this.node.arrowMaterial.faceCamera = Number(value) || 0;
-    this.node.lineMaterialTop.faceCamera = Number(value) || 0;
     this.node.lineGeometryBottom.faceCamera = Number(value) || 0;
+    this.node.lineGeometryBottom.points = this.style.path;
+
+    this.node.lineMaterialTop.faceCamera = Number(value) || 0;
+    this.node.lineGeometryTop.faceCamera = Number(value) || 0;
     this.node.lineGeometryTop.points = this.style.path;
+
+    this.node.arrowMaterial.faceCamera = Number(value) || 0;
+    this.node.arrowGeometry.faceCamera = Number(value) || 0;
+    this.node.arrowGeometry.points = this.style.path;
   }
 
   get faceCamera() {
@@ -249,6 +279,102 @@ export default class OverlayLineProxy extends BaseProxy {
       return path;
     }
     return null;
+  }
+
+  /**
+   * 重新计算箭头几何
+   */
+  computeArrowGeometry(points, width) {
+    // const points = lineGeometry.attributes.position.array;
+    const lastPoint = new Vector3(
+      points[points.length - 3],
+      points[points.length - 2],
+      points[points.length - 1]
+    );
+    const secondLastPoint = new Vector3(
+      points[points.length - 6],
+      points[points.length - 5],
+      points[points.length - 4]
+    );
+
+    // 计算延伸线条的方向和长度
+    const direction = new Vector3().subVectors(lastPoint, secondLastPoint).normalize();
+    const length = width * 0.001; // 延伸线条的长度，稍长于线条宽度
+
+    // 创建延伸线条几何体
+    const segmentGeometry = new BufferGeometry();
+    const segmentVertices = new Float32Array([
+      lastPoint.x,
+      lastPoint.y,
+      lastPoint.z, // 延伸线条的起点
+      lastPoint.x + direction.x * length,
+      lastPoint.y + direction.y * length,
+      lastPoint.z + direction.z * length // 延伸线条的终点
+    ]);
+    segmentGeometry.setAttribute('position', new BufferAttribute(segmentVertices, 3));
+
+    segmentGeometry.setIndex([0, 1]);
+    this.arrowGeometry = segmentGeometry;
+
+    // if (!this.node.line.children[1]) {
+    //   const meshSegment = new MeshLine();
+    //   meshSegment.setGeometry(segmentGeometry);
+    //   this.node.line.children[1] = new Mesh(meshSegment.geometry, this.arrowMaterial);
+    // } else {
+    //   this.node.line.children[1].removeFromParent();
+    //   this.node.line.children[1].geometry.dispose();
+    //   this.node.line.children[1].material.dispose();
+    //   const meshSegment = new MeshLine();
+    //   meshSegment.setGeometry(segmentGeometry);
+    //   this.node.line.children[1] = new Mesh(meshSegment.geometry, this.arrowMaterial);
+    // }
+  }
+
+  computePointA(points, width) {
+    const lastPoint = new Vector3(
+      points[points.length - 3],
+      points[points.length - 2],
+      points[points.length - 1]
+    );
+    const secondLastPoint = new Vector3(
+      points[points.length - 6],
+      points[points.length - 5],
+      points[points.length - 4]
+    );
+
+    // 计算延伸线条的方向和长度
+    const direction = new Vector3().subVectors(lastPoint, secondLastPoint).normalize();
+    const length = width * 4; // 延伸线条的长度，稍长于线条宽度
+
+    // 创建延伸线条几何体
+    // const segmentGeometry = new BufferGeometry();
+    const segmentVertices = new Float32Array([
+      lastPoint.x,
+      lastPoint.y,
+      lastPoint.z,
+      lastPoint.x + direction.x * length,
+      lastPoint.y + direction.y * length,
+      lastPoint.z + direction.z * length // 延伸线条的终点
+    ]);
+
+    // segmentGeometry.setAttribute('position', new BufferAttribute(segmentVertices, 3));
+    // segmentGeometry.setIndex([0, 1]);
+
+    // if (!this.arrowMesh) {
+    //   const meshSegment = new MeshLine();
+    //   meshSegment.setGeometry(segmentGeometry);
+    //   this.arrowMesh = new Mesh(meshSegment.geometry, this.arrowMaterial);
+    // } else {
+    //   this.arrowMesh.removeFromParent();
+    //   this.arrowMesh.geometry.dispose();
+    //   this.arrowMesh.material.dispose();
+    //   const meshSegment = new MeshLine();
+    //   meshSegment.setGeometry(segmentGeometry);
+    //   this.arrowMesh = new Mesh(meshSegment.geometry, this.arrowMaterial);
+    //   // this.arrowMesh.geometry = segmentGeometry;
+    // }
+    return segmentVertices;
+    // segmentGeometry.setAttribute('position', new BufferAttribute(segmentVertices, 3));
   }
 
   /**

@@ -743,7 +743,7 @@ class App {
         this.scene.environmentIntensity =
           environmentIntensity !== undefined ? environmentIntensity : 1;
         this._environment = { type, path, environmentIntensity, environmentRotationY };
-        this.environmentRotationY = environmentRotationY;
+        this.environmentRotationY = environmentRotationY || 0;
         if (rt) {
           this.scene.environment.fogColor = ObjectUtils.utilsReadRenderTargetPixels(
             this.renderer,

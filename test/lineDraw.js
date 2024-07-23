@@ -90,11 +90,11 @@ gui
 //   speed: 0.2 // 速度
 // });
 const node = app.create({
-  faceCamera: true,
+  faceCamera: false,
   lineType: 'flowLine',
   //[-16.8, 0.03, -1.15, 16.8, -0.02, 1.15],
   path: [15.7, 0, -20.29, -15.69, 0, 20.29],
-  // path: [],
+  // path: [115.9, 0, -40.46, -115.9, 0, 40.46],
   color: 'rgba(42, 245, 59,0.5)',
   textureColor: 0xffffff,
   soildColor: 0x051df5,

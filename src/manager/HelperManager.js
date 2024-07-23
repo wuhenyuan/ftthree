@@ -8,6 +8,7 @@ import { ObjectUtils } from '../utils';
 import BoxHelper from '../helpers/BoxHelper';
 
 const _boxLocal = new Box3();
+
 /**
  *
  * @description 辅助工具
@@ -193,6 +194,7 @@ export default class HelperManager {
   // 生成多选集的boxlocal
   generateMultipleSelectBoxLocal(objects, boxlocal) {
     boxlocal.makeEmpty();
+    console.log('objects', objects);
     objects.forEach(el => {
       if (!el.boxLocal || el.boxLocal.isEmpty()) {
         this.setBoxLocal(el);

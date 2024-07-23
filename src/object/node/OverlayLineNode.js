@@ -1,5 +1,6 @@
 import { BufferGeometry, BufferAttribute } from 'three';
 import BaseNode from './BaseNode';
+// import GroupNode  from './GroupNode';
 
 export default class OverlayLineNode extends BaseNode {
   static type = 'OverlayLineNode';
@@ -32,42 +33,42 @@ export default class OverlayLineNode extends BaseNode {
   }
 
   set line(value) {
+    this._line = value;
+    if (value) {
+      this.add(value);
+      console.log('lineline', this._line);
+      this._isReady = true;
+      if (this._line.isGroup) {
+        this._line.children.forEach(child => {
+          if (child.geometry) {
+            // eslint-disable-next-line no-param-reassign, no-proto
+            child.raycast = child.geometry.__proto__.raycast;
+            child.ignoreBVH = true;
+          }
+        });
+        this._line.ignoreBVH = true;
+      } else {
+        if (
+          !this.line.geometry.attributes.position ||
+          !this.line.geometry.attributes.position.count
+        ) {
+          console.error('Invalid line geometry:', this.line.geometry);
+          return;
+        }
+        // eslint-disable-next-line no-proto
+        this._line.raycast = this.line.geometry.__proto__.raycast;
+        this._line.ignoreBVH = true;
+      }
+    }
+
     // this._line = value;
     // if (value) {
     //   this.add(value);
     //   this._isReady = true;
-    //   if (this._line.isObject3D) {
-    //     this._line.children.forEach(child => {
-    //       if (child.geometry) {
-    //         // eslint-disable-next-line no-param-reassign, no-proto
-    //         child.raycast = child.geometry.__proto__.raycast;
-    //       }
-    //     });
-    //     this._line.ignoreBVH = true;
-    //   } else {
-    //     if (
-    //       !this.line.geometry.attributes.position ||
-    //       !this.line.geometry.attributes.position.count
-    //     ) {
-    //       console.error('Invalid line geometry:', this.line.geometry);
-    //       return;
-    //     }
-    //     // eslint-disable-next-line no-proto
-    //     this._line.raycast = this.line.geometry.__proto__.raycast;
-    //     this._line.ignoreBVH = true;
-    //   }
+    //   this._line.childrenraycast = this.line.children[0].geometry.__proto__.raycast;
+    //   // this._line.childrenraycast = this.line.geometry.__proto__.raycast;
+    //   this._line.ignoreBVH = true;
     // }
-
-    this._line = value;
-    if (value) {
-      this.add(value);
-      this._isReady = true;
-
-      // eslint-disable-next-line no-proto
-      console.log('line', this._line);
-      this._line.childrenraycast = this.line.geometry.__proto__.raycast;
-      this._line.ignoreBVH = true;
-    }
   }
 
   get line() {

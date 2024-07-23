@@ -9,27 +9,6 @@ export default class FlowLineProxy extends OverlayLineProxy {
     this._removed = false;
   }
 
-  /**
-   * 设置/获取朝向镜头
-   */
-  set faceCamera(value) {
-    this.style.faceCamera = Number(value) || 0;
-    if (!this.node.line) return;
-    this.node.lineMaterialBottom.faceCamera = Number(value) || 0;
-    this.node.lineMaterialTop.faceCamera = Number(value) || 0;
-    this.node.arrowMaterial.faceCamera = Number(value) || 0;
-    this.node.lineGeometryBottom.faceCamera = Number(value) || 0;
-    this.node.lineGeometryTop.faceCamera = Number(value) || 0;
-    this.node.arrowMaterial.faceCamera = Number(value) || 0;
-    this.node.lineGeometryBottom.points = this.style.path;
-    this.node.lineGeometryTop.points = this.style.path;
-    this.node.arrowMaterial.points = this.style.path;
-  }
-
-  get faceCamera() {
-    return this.style.faceCamera;
-  }
-
   createFlowLine() {
     const { name, id, width, path, radius, speed, faceCamera, glow, ...style } = this.data;
     this.speed = speed;
@@ -80,5 +59,7 @@ export default class FlowLineProxy extends OverlayLineProxy {
     if (!this.node?.line) return;
     this.node.lineMaterialTop.uniforms.offset.value.x -=
       this.speed * this.node.line.clock.getDelta();
+
+    this.node.arrowMaterial.uniforms.offset.value.x -= this.speed * this.node.line.clock.getDelta();
   }
 }
