@@ -125,8 +125,8 @@ export default class MaterialStyle extends BaseStyle {
       material.uniforms.opacity.value = _value;
     }
 
-    material.transparent = (!!material.alphaMap || material._getOriginal()?.transparent || _value < 1.0) && this.transparent;
-    material.needsUpdate = true;
+    // material.transparent = (!!material.alphaMap || material._getOriginal()?.transparent || _value < 1.0) && this.transparent;
+    // material.needsUpdate = true;
   }
 
   set transparent(value) {
@@ -142,7 +142,8 @@ export default class MaterialStyle extends BaseStyle {
   } 
 
   applyTransparent(material, value) {
-    material.transparent = material.opacity < 1.0 && value;
+    material.transparent = value;
+    material.needsUpdate = true;
   }
 
   get transparent() {
