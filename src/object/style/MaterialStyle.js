@@ -12,10 +12,11 @@ export default class MaterialStyle extends BaseStyle {
     this._mapIntensity = null;
     this._opacity = null;
     this._map = null;
+    this._transparent = null;
   }
 
   reset(data) {
-    this.resetProperties(['map', 'color', 'mapIntensity', 'opacity'], data);
+    this.resetProperties(['map', 'color', 'mapIntensity', 'opacity', 'transparent'], data);
   }
 
   /**
@@ -124,9 +125,28 @@ export default class MaterialStyle extends BaseStyle {
       material.uniforms.opacity.value = _value;
     }
 
-    material.transparent =
-      !!material.alphaMap || material._getOriginal()?.transparent || _value < 1.0;
+    material.transparent = (!!material.alphaMap || material._getOriginal()?.transparent || _value < 1.0) && this.transparent;
     material.needsUpdate = true;
+  }
+
+  set transparent(value) {
+    const _value = BaseUtils.isValid(value) ? value : material._getOriginal().transparent;
+    this._transparent = _value;
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          this.applyTransparent(material, _value);
+        });
+      }
+    });
+  } 
+
+  applyTransparent(material, value) {
+    material.transparent = material.opacity < 1.0 && value;
+  }
+
+  get transparent() {
+    return this._transparent;
   }
 
   /**
