@@ -18,6 +18,7 @@ console.log(app);
 
 window.ftApp = app;
 
+// eslint-disable-next-line no-undef
 const gui = new dat.GUI({});
 gui.width = 380;
 const guiConfig = {
@@ -93,20 +94,20 @@ const node = app.create({
   faceCamera: false,
   lineType: 'flowLine',
   //[-16.8, 0.03, -1.15, 16.8, -0.02, 1.15],
-  path: [15.7, 0, -20.29, -15.69, 0, 20.29],
-  // path: [115.9, 0, -40.46, -115.9, 0, 40.46],
+  // path: [15.7, 0, -20.29, -15.69, 0, 20.29],
+  path: [115.9, 0, -40.46, -115.9, 0, 40.46],
   color: 'rgba(42, 245, 59,0.5)',
   textureColor: 0xffffff,
   soildColor: 0x051df5,
-  width: 0.5,
+  width: 3,
   polygonOffset: 0,
   // mapType: 'version-test/assets/scene/spliteLine/segment01.jpg',
-  repeat: 1,
-  opacity: 1,
+  repeat: 0.05,
+  opacity: 0.5,
   isClosure: false,
   radius: [],
   map: 'http://10.0.3.243:60034/version-test/assets/scene/spliteLine/segment01.jpg',
-  speed: 0.8,
+  speed: 10,
   type: 'flowLine',
   key: '流动线',
   arrowMap: 'http://10.0.3.243:60034/version-test/assets/scene/spliteLine/arrow05.jpg',
@@ -114,7 +115,7 @@ const node = app.create({
   id: '流动线',
   isLock: false,
   visible: true,
-  paintStatus: true,
+  paintStatus: false,
   position: [0, 0, 0],
   glow: true
 });

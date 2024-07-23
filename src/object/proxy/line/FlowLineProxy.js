@@ -59,7 +59,5 @@ export default class FlowLineProxy extends OverlayLineProxy {
     if (!this.node?.line) return;
     this.node.lineMaterialTop.uniforms.offset.value.x -=
       this.speed * this.node.line.clock.getDelta();
-
-    this.node.arrowMaterial.uniforms.offset.value.x -= this.speed * this.node.line.clock.getDelta();
   }
 }

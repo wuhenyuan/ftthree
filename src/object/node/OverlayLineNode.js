@@ -36,7 +36,6 @@ export default class OverlayLineNode extends BaseNode {
     this._line = value;
     if (value) {
       this.add(value);
-      console.log('lineline', this._line);
       this._isReady = true;
       if (this._line.isGroup) {
         this._line.children.forEach(child => {
@@ -116,6 +115,7 @@ export default class OverlayLineNode extends BaseNode {
    */
   set speed(value) {
     this._speed = value;
+
     if (this.line.speed) this.line.speed = value;
   }
 
@@ -152,6 +152,7 @@ export default class OverlayLineNode extends BaseNode {
    */
   set repeat(value) {
     this._repeat = value;
+    console.log('this.line', this.line);
     if (this.line.repeat) this.line.repeat = value;
   }
 
