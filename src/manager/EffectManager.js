@@ -57,11 +57,11 @@ class EffectManager {
     this._publishQuality = _publishQuality;
     this._passOrder = [
       'renderPass',
-      'toneMappingPass',
       'gtaoPass',
       // 'outputPass',
       'globalBloomPass',
       'bloomPass',
+      'toneMappingPass',
       // 'mixPass',
       'normalSsrPass',
       'depthSSRPass',

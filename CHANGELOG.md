@@ -5,6 +5,7 @@
 
 * **components): feat(components): feat(components): feat(components): feat(components:** 更新光源节点 ([b6a8cb5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b6a8cb5))
 * **components): feat(components): feat(components): feat(components:** 更新光源节点 ([d3e53f3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d3e53f3))
+* **components): feat(components): feat(components): feat(components:** 修改后处理bug ([f651d50](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f651d50))
 * **components): feat(components): feat(components:** 调整lightmanager ([9002414](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9002414))
 * **components): feat(components): feat(components:** 更新灯类属性 ([cb1f63f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cb1f63f))
 * **components): feat(components): feat(components:** 更新光源节点 ([77ad809](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/77ad809))
