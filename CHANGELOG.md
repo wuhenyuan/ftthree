@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-22)
+## 1.0.1 (2024-07-23)
 
 
 ### ✨ Features | 新功能
@@ -292,6 +292,7 @@
 * **components:** 修复扫光起始点更新不起效问题 ([b70a577](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b70a577))
 * **components:** 修复扫光速度和最大半径问题 ([5d0ba15](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d0ba15))
 * **components:** 修复扫光bug ([c54bc30](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c54bc30))
+* **components:** 修复色调映射和泛光冲突问题 ([9e528c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9e528c4))
 * **components:** 修复天空盒子颜色解析不清晰问题 ([18fb69e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18fb69e))
 * **components:** 修复围墙翻转bug ([3d73024](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3d73024))
 * **components:** 修复销毁boxhelper的时候无material得问题 ([bfb91e2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bfb91e2))
@@ -654,6 +655,7 @@
 * **components:** 优化事件管理 ([5d75d55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d75d55))
 * **components:** 优化体积云12点正时闪硕问题 ([55dfca8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/55dfca8))
 * **components:** 优化体积云与粒子的深度问题 ([4577329](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4577329))
+* **components:** 优化透明设置 ([a80bafe](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a80bafe))
 * **components:** 优化图标文字坐标计算 ([54fc782](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/54fc782))
 * **components:** 优化纹理翻转功能 ([c8db268](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c8db268))
 * **components:** 优化线框透明度设置无效问题 ([3935068](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3935068))

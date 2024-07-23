@@ -61,8 +61,8 @@ class EffectManager {
       // 'outputPass',
       'globalBloomPass',
       'bloomPass',
-      'toneMappingPass',
       // 'mixPass',
+      'toneMappingPass',
       'normalSsrPass',
       'depthSSRPass',
       'ssrPass',
@@ -78,7 +78,7 @@ class EffectManager {
       // 'cacheBufferPass', // 缓存缓冲区
       'smaaPass',
       'fxaaPass',
-      // 'outputPass'
+      'outputPass'
     ]; // 后处理排序,目前最优解排序
   }
 
@@ -106,10 +106,10 @@ class EffectManager {
     }
     this.addPostEffect(_config.postEffect.enable);
     if (_config.postEffect.enable) {
-      this.addToneEffect();
       this.addGtaoEffect(_config.postEffect.ssao);
       this.addGlobalBloom(_config.postEffect.globalBloom);
       this.addSelectBloomEffect(_config.postEffect.bloom);
+      this.addToneEffect();
       // this.addBloomEffect(_config.postEffect.bloom);
       this.addNormalPass(_config.postEffect.ssr.enable);
       this.addSsrDepthPass();
@@ -127,7 +127,7 @@ class EffectManager {
       this.addSmaaEffect(_config.postEffect.smaa);
       this.addMsaaEffect(_config.postEffect.msaa);
       this.addFxaaEffect(_config.postEffect.fxaa);
-      // this.addOutputEffect();
+      this.addOutputEffect();
       this.addEffects();
     }
   }
