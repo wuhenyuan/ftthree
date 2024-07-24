@@ -65,7 +65,7 @@ export default class RaycasterManager {
 
   /**
    * @description 移除射线检测过程中需包含的物体
-   *
+   * @param inc
    * @param {string|Arrray<proxyObject|nodeObject>} ex - 排除的物体类型
    */
   removeInclude(inc) {
@@ -189,7 +189,7 @@ export default class RaycasterManager {
     const objects = [];
     target.traverse(el => {
       if (
-        (el.isMesh /**|| el.isLine */ || el.isSprite || el.isPoints) &&
+        (el.isMesh /** || el.isLine */ || el.isSprite || el.isPoints) &&
         // includes
         ObjectUtils.utilsFindParent(
           el,
@@ -222,11 +222,17 @@ export default class RaycasterManager {
     let id;
     let topObject;
     let distance;
+    let latlon = {};
     let normalWorld = [];
     const helper = {};
     if (result) {
       position = result?.point.toArray() || [];
       normal = result?.face?.normal?.toArray() || [];
+      latlon = this.app.mapCoordControls.mercatorTolonlat(result?.point) || {
+        lon: 0,
+        lat: 0,
+        alt: 0
+      };
       object = this.app.getObjectByNode(result.object) || null;
       id = object ? object.id : null;
       topObject = object ? ObjectUtils.utilsFindParent(object, obj => !obj.parent) : null;
@@ -253,7 +259,7 @@ export default class RaycasterManager {
       id,
       object,
       distance,
-      latlon: [],
+      latlon,
       clientX: event.clientX,
       clientY: event.clientY,
       topObject,
