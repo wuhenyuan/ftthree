@@ -10,6 +10,7 @@
 import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion, Euler, Material } from 'three';
 import { EPS, DirectY } from '../constants';
 import Box3Mixin from '../object/box/Box3Mixin';
+// eslint-disable-next-line import/no-cycle
 import BaseUtils from './BaseUtils';
 
 const _v3 = new Vector3();

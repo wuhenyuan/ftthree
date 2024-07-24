@@ -788,7 +788,7 @@ class App {
     } else if (this.renderer.toneMapping === 4) {
       toneType = ToneMappingMode.ACES_FILMIC;
     }
-    this.EffectManager.toneMappingEffect.mode = toneType;
+    if(this.EffectManager.toneMappingEffect)this.EffectManager.toneMappingEffect.mode = toneType;
     this._toneMapping = value;
   }
 
