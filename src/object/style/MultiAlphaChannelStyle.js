@@ -46,10 +46,12 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
 
   // 材质转换
   materialConvert(target) {
-    if (!target._multiAlpha) {
+    const _multiAlpha = target._multiAlpha || this.node._multiAlpha;
+    if (!_multiAlpha) {
       target._multiAlpha = { material: new MultiAlphaChannelMaterial() };
     }
-    if (!target._multiAlpha) return;
+    if (!target._multiAlpha) target._multiAlpha = _multiAlpha;
+    
 
     target._multiAlpha.material.visible = true;
     target.material = target._multiAlpha.material;

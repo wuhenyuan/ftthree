@@ -30,7 +30,7 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   // 材质转换
-  async materialConvert(
+  materialConvert(
     target,
     params = {
       texture: 512, // 反射分辨率
@@ -42,7 +42,8 @@ export default class WaterStyle extends MaterialStyle {
       sunDirection: [0.8, 0.8, 0.8]
     }
   ) {
-    if (!target._water) {
+    const _water = target._water || this.node._water;
+    if (!_water) {
       const {
         texture, // 反射分辨率
         alpha, // 透明度
@@ -53,21 +54,25 @@ export default class WaterStyle extends MaterialStyle {
         // direction,
         sunDirection
       } = params;
-      const t = await this.object.app.loader.load(baseMap);
-      t.wrapS = WrapMapping.repeat;
-      t.wrapT = WrapMapping.repeat;
+  
       const geometry = new PlaneGeometry(0.001, 0.001);
       const sundirection = new Vector3(...sunDirection);
       const water = new Water(geometry, {
         textureWidth: texture || 1024,
         textureHeight: texture || 1024,
-        waterNormals: t,
+        waterNormals: null,
         sunDirection: sundirection || new Vector3(0.8, 0.8, 0.8),
         sunColor: sunColor || 0xfffbf5,
         waterColor: waterColor || 0x0051b6,
         distortionScale: distortionScale || 2,
         // side: DoubleSide,
         fog: true
+      });
+
+      this.object.app.loader.load(baseMap).then(t => {
+        t.wrapS = WrapMapping.repeat;
+        t.wrapT = WrapMapping.repeat;
+        water.material.uniforms[ 'normalSampler' ].value = t;
       });
 
       water.shouldRender = () => {
@@ -129,7 +134,9 @@ export default class WaterStyle extends MaterialStyle {
       // target.material._water = this.water.material;
       target._water = water;
     }
-    if (!target._water) return;
+
+    if (!target._water) target._water = _water;
+    
 
     target.material = target._water.material;
 
@@ -188,12 +195,12 @@ export default class WaterStyle extends MaterialStyle {
 
   reset(data) {
     setTimeout(() => {
-    super.reset(data);
-    this.resetProperties(
-      ['waterColor', 'sunColor', 'alpha', 'distortionScale', 'size', 'direction', 'flowSpeed'],
-      data
-    );
-    }, 2000);
+      super.reset(data);
+      this.resetProperties(
+        ['waterColor', 'sunColor', 'alpha', 'distortionScale', 'size', 'direction', 'flowSpeed'],
+        data
+      );
+    }, 300);
     
   }
 
@@ -351,7 +358,7 @@ export default class WaterStyle extends MaterialStyle {
       this.signRegistUpdate = true;
       this.object.app.animationManager.regist(this.animationKey, () => {
         this.content.forEach(el => {
-          if (el.parent)
+          if (el.parent && el.material.visible)
             el.material.uniforms.time.value += this.flowSpeed * this.direction * 0.0005;
         });
       });

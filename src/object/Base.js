@@ -48,6 +48,15 @@ export default class Base {
     }
     if (target) {
       target.visible = this._visible;
+
+      // 共享材质隐藏问题
+      if (target.material && this.hasStyle && this.style?.objects?.length ) {
+        let hide = true;
+        this.style.objects.forEach(el => {
+          if (el.node.visible) hide = false;
+        });
+        target.material.visible = !hide;
+      }
     }
   }
 

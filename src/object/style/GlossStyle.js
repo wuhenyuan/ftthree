@@ -43,14 +43,18 @@ export default class GlossStyle extends StandardStyle {
 
   // 材质转换
   materialConvert(target) {
-    if (!target._gloss) {
+    if (!target._default) return;
+    const _gloss = target._gloss || this.node._gloss;
+    if (!_gloss) {
       target._gloss = {
-        material: new MeshGlossMaterial(this.getValues(target.material))
+        material: new MeshGlossMaterial(this.getValues(target._default))
       };
 
       this.object.app.volumeLightRenderer.registerMaterial(target._gloss.material);
     }
-    if (!target._gloss) return;
+    if (!target) return;
+    if (!target._gloss) target._gloss = _gloss;
+    
 
     target._gloss.material.visible = true;
     target.material = target._gloss.material;

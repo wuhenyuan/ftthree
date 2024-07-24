@@ -67,7 +67,9 @@ export default class MirrorStyle extends MaterialStyle {
 
   // 材质转换
   materialConvert(target) {
-    if (!target._reflector) {
+    const _reflector = target._reflector || this.node._reflector;
+    if (!target._default) return;
+    if (!_reflector) {
       target.geometry.computeVertexNormals();
       const normal = new Vector3()
         .fromBufferAttribute(target.geometry.attributes.normal, 0)
@@ -96,7 +98,7 @@ export default class MirrorStyle extends MaterialStyle {
       material.parent = target;
 
       const { defines } = material;
-      material.setValues(target.material);
+      material.setValues(target._default);
       material.defines = defines;
       material.metalness = 0.6;
       material.roughness = 1.0;
@@ -111,7 +113,7 @@ export default class MirrorStyle extends MaterialStyle {
 
       this.content.push(target._reflector);
     }
-    if (!target._reflector) return;
+    if (!target._reflector) target._reflector = _reflector; // 共享材质处理
 
     target._reflector.material.visible = true;
     target.material = target._reflector.material;
@@ -280,6 +282,7 @@ export default class MirrorStyle extends MaterialStyle {
             return;
           const { matrixWorldAutoUpdate } = this.object.app.scene;
           this.object.app.scene.matrixWorldAutoUpdate = false;
+          this.object.app.rend
           el.material.update();
           this.object.app.scene.matrixWorldAutoUpdate = matrixWorldAutoUpdate;
         });

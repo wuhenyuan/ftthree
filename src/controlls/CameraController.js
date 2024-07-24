@@ -1,7 +1,7 @@
 import { Vector3, MathUtils } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import BaseController from './BaseController';
-import { MathTool, BaseUtils } from '../utils';
+import { MathTool, BaseUtils, ObjectUtils } from '../utils';
 import Box3Mixin from '../object/box/Box3Mixin';
 import createTween from '../animation/TweenTool';
 import { MOUSE } from '../enum';
@@ -178,8 +178,13 @@ class CameraController extends BaseController {
   set distanceLimited(value) {
     if (Array.isArray(value)) {
       const [min, max] = value;
-      this.orbit.minDistance = Math.min(min, max);
-      this.orbit.maxDistance = Math.max(min, max);
+      const _min = Math.min(min, max);
+      const _max = Math.max(min, max);
+      const lastMin = this.orbit.minDistance;
+      const lastMax = this.orbit.maxDistance;
+      this.orbit.minDistance = _min;
+      this.orbit.maxDistance = _max;
+      if (ObjectUtils.utilsFloatEqual(_min, lastMin, 10) && ObjectUtils.utilsFloatEqual(_max, lastMax, 10)) return;
       this.updateDistance();
     }
   }

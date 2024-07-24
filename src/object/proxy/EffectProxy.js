@@ -292,6 +292,15 @@ export default class EffectProxy extends BaseProxy {
       });
     });
     // eslint-disable-next-line consistent-return
-    return object.style;
+    const curStyle = object._getStyle();
+    // 处理共享材质
+    if (objects.length && objects.length > 1) {
+      for (let i = 1; i < objects.length; i++) {
+        curStyle.add(objects[i]); 
+      }
+    }
+    curStyle.enter();
+
+    return curStyle;
   }
 }
