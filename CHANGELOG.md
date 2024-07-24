@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-23)
+## 1.0.1 (2024-07-24)
 
 
 ### ✨ Features | 新功能
@@ -325,6 +325,7 @@
 * **components:** 优化材质库发光颜色转换问题 ([1d9bc6a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1d9bc6a))
 * **components:** 优化材质库颜色转换问题 ([1c9a61a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1c9a61a))
 * **components:** 优化泛光 ([7ffd045](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ffd045))
+* **components:** 暂时注释掉outputpass ([ee9b5e7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ee9b5e7))
 * **components:** 增加helper判断 ([f49b95b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f49b95b))
 * **components:** 指针悬停事件，射线检测物体加入iconLayer ([d8dcc3f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d8dcc3f))
 * **components:** 组节点 ([97b32ac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/97b32ac))
