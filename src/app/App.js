@@ -199,7 +199,7 @@ class App {
     ];
 
     // when render
-    const sceneRender = () => {
+    this.sceneRender = () => {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
       this.camera.update();
@@ -240,7 +240,7 @@ class App {
 
     this.render = () => {
       if (this.sceneOpts.attribution !== true) {
-        sceneRender();
+        this.sceneRender();
       } else {
         logoViews.map((view, index) => {
           const [width, height, left, bottom] = getLogoPosition(view);
@@ -248,7 +248,7 @@ class App {
           this.renderer.setScissor(left, bottom, width, height);
           this.renderer.setScissorTest(true);
           if (index === 0) {
-            sceneRender();
+            this.sceneRender();
           } else {
             this.renderer.render(this.logoScene, this.logoCamera);
           }
@@ -271,7 +271,7 @@ class App {
   }
 
   readyToBloom() {
-   this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
+    this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
     const oldBackground = this.scene.background;
     this.scene.background = null;
     this.EffectManager.bloomComposer.render();
@@ -410,9 +410,9 @@ class App {
     /**
      * @description  渲染器
      */
-    const antialiasValue = !!(this.publishQuality && this.publishQuality.resolution==='low');
+    const antialiasValue = !!(this.publishQuality && this.publishQuality.resolution === 'low');
     this.renderer = new WebGLRenderer({
-      antialias: antialiasValue  || false, // three 默认抗锯齿为msaa
+      antialias: antialiasValue || false, // three 默认抗锯齿为msaa
       // attribution为true时会报错 待修复 先暂时判断其是否为undefined
       alpha:
         this.sceneOpts.attribution === undefined ? !!isNoBackgroud : !!this.sceneOpts.attribution
@@ -788,7 +788,7 @@ class App {
     } else if (this.renderer.toneMapping === 4) {
       toneType = ToneMappingMode.ACES_FILMIC;
     }
-    if(this.EffectManager.toneMappingEffect)this.EffectManager.toneMappingEffect.mode = toneType;
+    if (this.EffectManager.toneMappingEffect) this.EffectManager.toneMappingEffect.mode = toneType;
     this._toneMapping = value;
   }
 
