@@ -164,7 +164,7 @@ export default class ModelProxy extends EffectProxy {
     const { model } = this.node;
     if ((!model.boxLocal || model.boxLocal.isEmpty()) && !model.isProxyGroup)
       // 引用模型没有实体不需重新计算
-      this.setBoxLocal(model);
+      this.app.helpers.setBoxLocal(model);
 
     const box3 = model.boxLocal;
     const origin = new Vector3();
@@ -321,7 +321,7 @@ export default class ModelProxy extends EffectProxy {
 
   doMerge(model) {
     // 有动画的不做合并以及实例化
-    if (this._performance && model.animations.length===0) {
+    if (this._performance && model.animations.length === 0) {
       if (this._performance.type === 'merge') {
         new MergeHelper(model, this._performance.num).merge();
       } else if (this._performance.type === 'instance') {
