@@ -187,6 +187,15 @@ class GroupNode extends NodeMixin(Group) {
   get boxLocal() {
     return this._boxLocal;
   }
+
+  set visible(value) {
+    super.visible = !!value;
+    if (this.__children) {
+      const bh = this.__children.find(o => o.isBoxHelper);
+      if(bh) bh.visible = !!value;
+    }
+    
+  }
 }
 
 export default GroupNode;

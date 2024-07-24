@@ -101,11 +101,15 @@ void main() {
     const oldClearAlpha = renderer.getClearAlpha();
     const oldAutoClear = renderer.autoClear;
     const oldBackground = this.scene.background;
+    const oldMatrixWorldAutoUpdate = this.scene.matrixWorldAutoUpdate;
+    const oldShadowMapEnabled = renderer.shadowMap.enabled;
 
+    renderer.shadowMap.enabled = false;
     renderer.autoClear = false;
     renderer.setClearColor(0xff0000);
     renderer.setClearAlpha(1.0);
     this.scene.background = null;
+    this.scene.matrixWorldAutoUpdate = false;
 
     renderer.setRenderTarget(this.renderTargetDepth);
     renderer.clear();
@@ -116,6 +120,8 @@ void main() {
     renderer.setClearAlpha(oldClearAlpha);
     renderer.autoClear = oldAutoClear;
     this.scene.background = oldBackground;
+    this.scene.matrixWorldAutoUpdate = oldMatrixWorldAutoUpdate;
+    renderer.shadowMap.enabled = oldShadowMapEnabled;
 
     renderer.setRenderTarget(null);
 
