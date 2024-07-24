@@ -78,7 +78,7 @@ class EffectManager {
       // 'cacheBufferPass', // 缓存缓冲区
       'smaaPass',
       'fxaaPass',
-      'outputPass'
+      // 'outputPass'
     ]; // 后处理排序,目前最优解排序
   }
 
@@ -127,7 +127,7 @@ class EffectManager {
       this.addSmaaEffect(_config.postEffect.smaa);
       this.addMsaaEffect(_config.postEffect.msaa);
       this.addFxaaEffect(_config.postEffect.fxaa);
-      this.addOutputEffect();
+      // this.addOutputEffect();
       this.addEffects();
     }
   }
