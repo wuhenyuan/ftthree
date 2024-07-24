@@ -4,6 +4,7 @@ import CrossCurveHelper from '../helpers/CrossCurveHelper';
 import PointHelper from '../helpers/PointHelper';
 import AxesHelper from '../helpers/AxesHelper';
 import PlaneHelper from '../helpers/PlaneHelper';
+import Cross3DHelper from '../helpers/Cross3DHelper';
 import { ObjectUtils } from '../utils';
 import BoxHelper from '../helpers/BoxHelper';
 
@@ -27,6 +28,10 @@ export default class HelperManager {
       value: new CrossCurveHelper(app)
     });
 
+    Object.defineProperty(this, 'cross3D', {
+      value: new Cross3DHelper(app)
+    });
+
     // 跟随鼠标的十字线辅助
     Object.defineProperty(this, 'axes', {
       value: new AxesHelper(app)
@@ -46,17 +51,26 @@ export default class HelperManager {
     });
 
     this.app.objects.addObject(this.halfSphere);
-    this.app.objects.addObject(this.crossCurve);
+    this.app.objects.addObject(this.crossCurve); // 二维
+    this.app.objects.addObject(this.cross3D); // 三维
     this.app.objects.addObject(this.axes);
     // this.app.objects.addObject(this.box);
     this.app.objects.addObject(this.pointGroup);
     this.app.objects.addObject(this.plane);
 
-    this.helpers = [this.halfSphere, this.crossCurve, this.axes, this.pointGroup, this.plane];
+    this.helpers = [
+      this.halfSphere,
+      this.crossCurve,
+      this.cross3D,
+      this.axes,
+      this.pointGroup,
+      this.plane
+    ];
 
     this.mouseHelpers = [];
     this.addMouseHelper(this.halfSphere);
     this.addMouseHelper(this.crossCurve);
+    this.addMouseHelper(this.cross3D);
   }
 
   addMouseHelper(helper) {

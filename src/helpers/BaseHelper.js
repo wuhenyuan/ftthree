@@ -8,7 +8,7 @@ export default class BaseHelper extends Base {
   constructor(app) {
     super(app);
     this.isHelper = true;
-    this.offsetY = 0.01;
+    this.offsetY = 0.001;
     this.rendererOrder = 99;
     this._node = null;
   }

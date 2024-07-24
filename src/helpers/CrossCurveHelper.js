@@ -14,7 +14,9 @@ export default class CrossCurveHelper extends BaseHelper {
       new Vector3(-length, 0.01 + this.offsetY, 0),
       new Vector3(length, 0.01 + this.offsetY, 0),
       new Vector3(0, 0.01 + this.offsetY, -length),
-      new Vector3(0, 0.01 + this.offsetY, length)
+      new Vector3(0, 0.01 + this.offsetY, length),
+      new Vector3(0, -length + this.offsetY, 0),
+      new Vector3(0, length + this.offsetY, 0)
     ];
     geometry.setFromPoints(points);
     this.node = new LineSegments(

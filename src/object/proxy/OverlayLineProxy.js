@@ -231,7 +231,7 @@ export default class OverlayLineProxy extends BaseProxy {
 
     this.node.arrowMaterial.faceCamera = Number(value) || 0;
     this.node.arrowGeometry.faceCamera = Number(value) || 0;
-    this.node.arrowGeometry.points = this.computePointA(value, this.style.width) || [];
+    this.node.arrowGeometry.points = this.computePointA(this.path, this.style.width) || [];
   }
 
   get faceCamera() {
@@ -257,7 +257,7 @@ export default class OverlayLineProxy extends BaseProxy {
   }
 
   /**
-   * 重新计算箭头几何
+   * @description 重新计算箭头几何
    */
   computeArrowGeometry(points, width) {
     // const points = lineGeometry.attributes.position.array;
@@ -315,14 +315,14 @@ export default class OverlayLineProxy extends BaseProxy {
       lastPoint.z - direction.z * adjustmentFactor
     );
 
-      const segmentVertices = new Float32Array([
-        adjustedStartPoint.x,
-        adjustedStartPoint.y,
-        adjustedStartPoint.z, // 调整后的延伸线条起点
-        lastPoint.x + direction.x * length,
-        lastPoint.y + direction.y * length,
-        lastPoint.z + direction.z * length // 延伸线条的终点
-      ]);
+    const segmentVertices = new Float32Array([
+      adjustedStartPoint.x,
+      adjustedStartPoint.y,
+      adjustedStartPoint.z, // 调整后的延伸线条起点
+      lastPoint.x + direction.x * length,
+      lastPoint.y + direction.y * length,
+      lastPoint.z + direction.z * length // 延伸线条的终点
+    ]);
 
     return segmentVertices;
   }
