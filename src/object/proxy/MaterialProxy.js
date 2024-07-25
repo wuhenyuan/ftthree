@@ -2,8 +2,7 @@ import EffectProxy from './EffectProxy';
 import { StyleMappingType } from '../../enum';
 // import StandardStyle from '../style/StandardStyle';
 import { ObjectUtils } from '../../utils';
-import { ClampToEdgeWrapping } from 'three';
-import { Vector3 } from 'three';
+import { ClampToEdgeWrapping, Euler } from 'three';
 
 /**
  * @description 材质代理
@@ -67,7 +66,7 @@ export default class MaterialProxy extends EffectProxy {
           aoMapIntensity: material.aoMapIntensity || null,
           alphaMap: material.alphaMap || null,
           envMapIntensity: material.envMapIntensity,
-          envMapRotation: material.envMapRotation || new Vector3(0, 0, 0),
+          envMapRotation: material.envMapRotation || new Euler(0, 0, 0),
           normalXScale: material.normalScale.x,
           normalYScale: material.normalScale.y,
           emissive: material.emissive,
