@@ -205,6 +205,19 @@ export default class RiverLineProxy extends BaseProxy {
   }
 
   /**
+   * @description 设置/获取河流质量
+   * @param {number} value
+   */
+  set quality(value) {
+    if (this._quality === value) return;
+    this._quality = value;
+  }
+
+  get quality() {
+    return this._quality;
+  }
+
+  /**
    * @description 设置/获取水流向
    * @param {number} value - 1 正向 -1 反向
    */
@@ -277,8 +290,7 @@ export default class RiverLineProxy extends BaseProxy {
 
   update() {
     if (!this.node?.line) return;
-    this.line.material.uniforms.time.value +=
-      (this.flowSpeed || 60) * (this.direction || 1) * 0.0005;
+    this.line.material.uniforms.time.value += this.flowSpeed * (this.direction || 1) * 0.005;
     // this.node.lineMaterial.uniforms.offset.value.x -= this.speed * this.node.line.clock.getDelta();
     // if (!this.signRegistUpdate) {
     //   // 注册动画

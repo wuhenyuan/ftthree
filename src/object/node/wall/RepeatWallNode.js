@@ -81,7 +81,7 @@ export default class RepeatWallNode extends WallNode {
 
   createWall(style) {
     if (!this.wall) {
-      const { color, opacity, map, transparent, alphaMap, direction } = style;
+      const { color, opacity, map, alphaMap, direction } = style;
       const uniforms = {
         time: { type: 'f', value: 0 },
         color: {
@@ -93,7 +93,7 @@ export default class RepeatWallNode extends WallNode {
         repeatX: { type: 'f', value: 1 },
         direction: { type: 'f', value: direction },
         alphaMap: { type: 't', value: alphaMap },
-        transparent: { type: 'b', value: transparent || true }
+        transparent: { type: 'b', value: !!alphaMap }
       };
 
       const material = this.initMaterial({

@@ -489,7 +489,8 @@ export default class EffectGroundProxy extends BaseProxy {
     if (!this.node?.effectGround) return;
     this.effectGround.forEach(item => {
       const mesh = item;
-      if (mesh.material.type === 'ShaderMaterial') mesh.material.uniforms.time.value += this.speed;
+      if (mesh.material.type === 'ShaderMaterial')
+        mesh.material.uniforms.time.value += this.speed * 0.01;
     });
   }
 

@@ -185,12 +185,14 @@ export default class SimpleRiverLineProxy extends BaseProxy {
       flowSpeed,
       opacity,
       waterColor,
-      size
+      size,
+      alpha
     } = this.data;
     this.flowSpeed = flowSpeed;
 
     this.style = {
       waterColor,
+      alpha,
       path,
       width,
       opacity,
@@ -206,6 +208,7 @@ export default class SimpleRiverLineProxy extends BaseProxy {
     this.path = path;
     this.size = size;
     this.direction = direction;
+    this.alpha = alpha;
     this.waterColor = waterColor;
     // 防止计算法线后无法更新
     // this.line.geometry.computeVertexNormals();
