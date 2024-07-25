@@ -52,6 +52,8 @@ export default class BaseStyle {
     } 
     ObjectUtils.utilsArrayAddNode(this.objects, obj);
 
+    this.entering = false;  // 共享材质恢复时避免后续加入的没有正确切换材质
+
     // 材质线框基于节点的，这些需额外处理
     if (needsCreateWireframe && this.wireframe) this.createWireframe();
   }
