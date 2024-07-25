@@ -27,7 +27,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
     if (this.basicHeatMap) {
       this.node.remove(this.basicHeatMap);
       document.body.removeChild(this.heatmapCanvans);
-      this.initBasicHeatMap();
+      this.initBasicHeatMap(true);
     }
   }
 
@@ -41,12 +41,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
   set path(value) {
     this._path = value || [];
     if (!this.points && value.length > 3) this.initBasicHeatMap();
-    if (this.basicHeatMap) {
-      this._tempSize = this.node.getSize(value);
-      this.basicHeatMap.scale.x = this._tempSize.x / this._size.x;
-      this.basicHeatMap.scale.y = this._tempSize.z / this._size.z;
-      this.basicHeatMap.updateMatrixWorld(true);
-    }
+    if (this.basicHeatMap) this.updateSize();
   }
 
   get path() {
@@ -79,6 +74,13 @@ export default class BasicHeatMapProxy extends BaseProxy {
     return this._density;
   }
 
+  updateSize() {
+    this._tempSize = this.node.getSize(this.path);
+    this.basicHeatMap.scale.x = this._tempSize.x / this._size.x;
+    this.basicHeatMap.scale.y = this._tempSize.z / this._size.z;
+    this.basicHeatMap.updateMatrixWorld(true);
+  }
+
   getPoints() {
     this._tempSize = this.node.getSize(this.path);
     this._size = this._tempSize.clone();
@@ -94,7 +96,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this.points = points;
   }
 
-  initBasicHeatMap() {
+  initBasicHeatMap(isUpdate = false) {
     if (!this.points) this.getPoints();
     const canvasWidth = this.app.size[0];
     const canvasHeight = this.app.size[1];
@@ -110,49 +112,58 @@ export default class BasicHeatMapProxy extends BaseProxy {
 
     this.heatmapCanvans = heatmapCanvans;
 
-    const points = [];
+    if (!isUpdate) {
+      const points = [];
 
-    // 求最大最小经纬度
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    let max = 0;
+      // 求最大最小经纬度
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      let max = 0;
 
-    this.points.forEach(pos => {
-      const lon = pos.coordinates[0];
-      const lat = pos.coordinates[1];
-      const { value } = pos.properties;
-      minX = Math.min(minX, lon);
-      minY = Math.min(minY, lat);
-      maxX = Math.max(maxX, lon);
-      maxY = Math.max(maxY, lat);
-      max = Math.max(max, value);
-    });
+      this.points.forEach(pos => {
+        const lon = pos.coordinates[0];
+        const lat = pos.coordinates[1];
+        const { value } = pos.properties;
+        minX = Math.min(minX, lon);
+        minY = Math.min(minY, lat);
+        maxX = Math.max(maxX, lon);
+        maxY = Math.max(maxY, lat);
+        max = Math.max(max, value);
+      });
 
-    // 计算 width ,heigh
-    const boundaryWidth = Math.floor(Math.abs(maxX - minX));
-    const boundaryHeight = Math.floor(Math.abs(maxY - minY));
+      // 计算 width ,heigh
+      const boundaryWidth = Math.floor(Math.abs(maxX - minX));
+      const boundaryHeight = Math.floor(Math.abs(maxY - minY));
 
-    this.points.forEach(pos => {
-      const lon = pos.coordinates[0];
-      const lat = pos.coordinates[1];
-      const { value } = pos.properties;
+      this.points.forEach(pos => {
+        const lon = pos.coordinates[0];
+        const lat = pos.coordinates[1];
+        const { value } = pos.properties;
 
-      const point = {
-        x: (Math.floor(lon - minX) / boundaryWidth) * canvasWidth,
-        y: ((boundaryHeight - Math.floor(lat - minY)) / boundaryHeight) * canvasHeight,
-        value
+        const point = {
+          x: (Math.floor(lon - minX) / boundaryWidth) * canvasWidth,
+          y: ((boundaryHeight - Math.floor(lat - minY)) / boundaryHeight) * canvasHeight,
+          value
+        };
+        points.push(point);
+      });
+
+      this.heatMapInfo = {
+        points,
+        boundaryWidth,
+        boundaryHeight,
+        max
       };
-      points.push(point);
-    });
+    }
 
     this.node.creatHeatMap({
-      points,
+      points: this.heatMapInfo.points,
       heatmapCanvans,
-      boundaryWidth,
-      boundaryHeight,
-      max,
+      boundaryWidth: this.heatMapInfo.boundaryWidth,
+      boundaryHeight: this.heatMapInfo.boundaryHeight,
+      max: this.heatMapInfo.max,
       heatmapOption: this.heatmapOption,
       height: this.height,
       dimension: this.dimension
@@ -164,6 +175,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this.basicHeatMap.renderOrder = 1;
 
     // 同步点集尺寸，方便后续修改mesh尺寸
+
     this.basicHeatMap.geometry.computeBoundingBox();
     this.basicHeatMap.geometry.boundingBox.getSize(this._tempSize);
     this.basicHeatMap.geometry.scale(
@@ -171,6 +183,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
       this._size.z / this._tempSize.y,
       this._tempSize.z
     );
+    if (isUpdate) this.updateSize();
   }
 
   /**
