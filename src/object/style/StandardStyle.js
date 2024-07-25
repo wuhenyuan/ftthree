@@ -1,3 +1,4 @@
+import { Euler } from 'three';
 import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 import { SideMapping, WrapMapping } from '../../enum';
 import MaterialStyle from './MaterialStyle';
@@ -93,7 +94,8 @@ export default class StandardStyle extends MaterialStyle {
     _maps.forEach(key => {
       if (material[key] && material[key].isTexture) {
         this[`_${key}`] = 'default'; // 材质默认贴图，未被更改过标识
-        if (this._defaultFlipY === null) {  // 记录默认的贴图翻转
+        if (this._defaultFlipY === null) {
+          // 记录默认的贴图翻转
           this._defaultFlipY = material[key].flipY;
         }
       }
@@ -295,10 +297,10 @@ export default class StandardStyle extends MaterialStyle {
    * @param {number} value - 强度
    */
   set envMapRotation(value) {
-    const _value = BaseUtils.parseFloat(value);
-    this._envMapRotation.y = value;
+    // const _value = BaseUtils.parseFloat(value);
+    this._envMapRotation = value || new Euler(0, 0, 0);
 
-    this.handleCommonProperty('envMapRotation', _value);
+    this.handleCommonProperty('envMapRotation', value);
   }
 
   get envMapRotation() {
