@@ -63,6 +63,8 @@ class PerspectiveMode {
         const model = list[i];
         model.traverse(child => {
           if (child.isMesh) {
+            // 水材质需要移除节点 否则动画会报错
+            if (child.isWater) child.parent.remove(child);
             const curMesh = child;
             if (!display) {
               if (!that.savedMaterial[curMesh.uuid])
