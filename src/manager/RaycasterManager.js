@@ -155,7 +155,7 @@ export default class RaycasterManager {
 
       _results = results.filter(el => {
         // instance
-        if (el.instanceId !== undefined) {
+        if (el.instanceId !== undefined && el.object.parent && el.object.parent.instanceMatrix) {
           const object = el.object.parent.instanceMatrix[el.instanceId].proxyGroup;
           if (
             !ObjectUtils.utilsFindParent(
