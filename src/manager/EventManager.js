@@ -349,8 +349,12 @@ export default class EventManager extends EventEmitter {
     if (BaseUtils.isString(fn) && this.tags.has(fn)) {
       _fn = this.tags.get(fn);
     }
-    if (BaseUtils.isFunction(fn)) {
-      this.removeListener(this.getEventName(event, context), _fn, context, once);
+    // 根据标签删除
+    if (_fn) this.removeListener(this.getEventName(event, context), _fn, context, once);
+
+    // 根据绑定函数删除
+    if (BaseUtils.isFunction(fn) && !_fn) {
+      this.removeListener(this.getEventName(event, context), fn, context, once);
     }
 
     if (context) {
@@ -358,7 +362,7 @@ export default class EventManager extends EventEmitter {
       if (event === _hoverOutEvent.type) ObjectUtils.utilsArrayRemoveNode(this.hovers.out, context);
     }
 
-    if (_fn) this.removeListener(this.getEventName(event, context), _fn, context, once);
+    
   }
 
   /**
