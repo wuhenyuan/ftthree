@@ -67,15 +67,7 @@ export default class MaterialProxy extends EffectProxy {
           aoMapIntensity: material.aoMapIntensity || null,
           alphaMap: material.alphaMap || null,
           envMapIntensity: material.envMapIntensity,
-          envMapRotation:
-            // eslint-disable-next-line no-nested-ternary, no-restricted-globals
-            typeof material.envMapRotation === 'number' && !isNaN(material.envMapRotation)
-              ? material.envMapRotation
-              : // eslint-disable-next-line no-restricted-globals
-              isNaN(Number(material.envMapRotation))
-              ? 0
-              : Number(material.envMapRotation),
-
+          envMapRotation: material.envMapRotation || new Vector3(0, 0, 0),
           normalXScale: material.normalScale.x,
           normalYScale: material.normalScale.y,
           emissive: material.emissive,
