@@ -127,6 +127,7 @@ export default class RaycasterManager {
     this.setFromCamera(this.app.input.pointers.world);
     if (!Array.isArray(target)) objects = [target];
     else objects = target;
+    this.app.helperManager.box.node.visible = false;
     let validObjects = [];
     objects.forEach(el => {
       validObjects = validObjects.concat(this.shouldInterscetObjects(el));

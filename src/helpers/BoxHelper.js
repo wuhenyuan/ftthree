@@ -1,10 +1,13 @@
 import { BoxHelper as BoxHelper2,MeshBasicMaterial} from 'three';
 import BaseHelper from './BaseHelper';
+import { ObjectUtils } from '../utils';
+import { Layers } from '../enum';
 
 export default class BoxHelper extends BaseHelper {
   constructor() {
     super();
     this.node = new BoxHelper2(undefined,0xffff00);
+    ObjectUtils.utilsSetLayers(this.node, Layers.ignoreRaycast);
     this.node.material = new MeshBasicMaterial({
       color:0xffff00
     });
