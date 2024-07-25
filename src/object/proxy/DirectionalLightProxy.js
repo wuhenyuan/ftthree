@@ -76,7 +76,7 @@ export default class DirectionalLightProxy extends LightProxy {
   }
 
   set mapSize(value) {
-    if (this._publishQuality && this._publishQuality.shadow!=='original') {
+    if (this._publishQuality && this._publishQuality.shadow !== 'original') {
       const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
       this.node.shadow.mapSize.width = size[0];
       this.node.shadow.mapSize.width = size[1];
@@ -166,6 +166,9 @@ export default class DirectionalLightProxy extends LightProxy {
     this.cameraRight = value || 2048;
     this.cameraTop = value || 2048;
     this.cameraBottom = -value || -2048;
+    // this.updateHelper();
+    this.isHelper = false;
+    this.isHelper = true;
   }
 
   get scope() {
