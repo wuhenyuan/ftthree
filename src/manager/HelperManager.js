@@ -231,7 +231,7 @@ export default class HelperManager {
   }
 
   get activeMouseHelpers() {
-    return this.mouseHelpers.filter(el => el.visible || el.node.visible);
+    return this.mouseHelpers.filter(el => el.visible || (el.node && el.node.visible));
   }
 
   dispose() {
