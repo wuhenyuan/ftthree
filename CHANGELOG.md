@@ -442,6 +442,7 @@
 * **components:** 格式化文件 ([a044ece](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a044ece))
 * **components:** 更改smaa通道队列顺序 ([41c9192](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/41c9192))
 * **components:** 更新天空盒纹理 ([025418e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/025418e))
+* **components:** 关闭后处理色调映射报错问题修复 ([93cbd98](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/93cbd98))
 * **components:** 光墙修复不受雾化效果影响bug ([5e792a4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5e792a4))
 * **components:** 海洋新增方向参数，修改速度参数命名 ([c3c34d5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c3c34d5))
 * **components:** 合并版本 ([dd41a44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dd41a44))
