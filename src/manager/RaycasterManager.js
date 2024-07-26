@@ -127,7 +127,12 @@ export default class RaycasterManager {
     this.setFromCamera(this.app.input.pointers.world);
     if (!Array.isArray(target)) objects = [target];
     else objects = target;
-    this.app.helperManager.box.node.visible = false;
+    let boxHelperVisible = false;
+    if (this.app.helperManager.box.node.visible) {
+      boxHelperVisible = true;
+      this.app.helperManager.box.node.visible = false;
+    }
+      
     let validObjects = [];
     objects.forEach(el => {
       validObjects = validObjects.concat(this.shouldInterscetObjects(el));
@@ -140,6 +145,10 @@ export default class RaycasterManager {
       } else {
         results = this.mainRaycaster.intersectObjects(validObjects, true);
       }
+    }
+
+    if (boxHelperVisible) {
+      this.app.helperManager.box.node.visible = boxHelperVisible;
     }
 
     return this.handleRayResults(event, results);
