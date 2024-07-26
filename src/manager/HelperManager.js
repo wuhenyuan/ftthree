@@ -190,7 +190,6 @@ export default class HelperManager {
 
       this.box.setFromBox3(_boxLocal);
 
-      // this.addMouseHelper(this.box.node);
     }
   }
 

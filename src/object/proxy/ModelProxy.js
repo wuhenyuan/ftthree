@@ -215,7 +215,7 @@ export default class ModelProxy extends EffectProxy {
       this.createNode(data);
 
       if (data.useStyle !== undefined) this.useStyle = data.useStyle; // 对象是否允许修改材质样式
-      if (data.parent) this.parent = data.parent;
+      if (data.parent?.isProxy) this.parent = data.parent;
       if (this.node) {
         await this.load(data.url);
 
