@@ -77,7 +77,7 @@ class EffectManager {
       'sweepLightFromTopBPass',
       // 'cacheBufferPass', // 缓存缓冲区
       'smaaPass',
-      'fxaaPass',
+      'fxaaPass'
       // 'outputPass'
     ]; // 后处理排序,目前最优解排序
   }
@@ -544,6 +544,7 @@ class EffectManager {
       this._passes.lutPass = pass;
       this._passes.lutPass.name = 'lutPass';
       this._passes.lutPass.enabled = opts.enable;
+      this.lutIntensity = opts.intensity;
       if (opts.enable) {
         this.addEffect('lut');
       }
