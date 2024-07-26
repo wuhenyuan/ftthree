@@ -389,7 +389,12 @@ class ObjectUtils {
    */
   static utilsGetFocusDataByObject(object, camera, direction = new Vector3(1, 1, 1), expand = 1) {
     object.updateMatrixWorld(true);
-    const box = this.utilsGetBox(object, o => o.isContentText, undefined, true);
+    let  box = this.utilsGetBox(object, o => o.isContentText, undefined, true);
+
+    if(object.isGroupNode) {
+      object.generateMultipleSelectBoxLocal(object.__children,object.boxLocal);
+      box = object.boxLocal;
+    }
 
     if (object.isIconNode) {
       // dom图标拓宽100

@@ -27,7 +27,7 @@ class GroupNode extends NodeMixin(Group) {
 
     this.__children = [];
 
-    this.boxLocal = null; // 包围盒
+    this.boxLocal = new Box3(); // 包围盒
 
     ObjectUtils.utilsGetBoxLocal(this);
 

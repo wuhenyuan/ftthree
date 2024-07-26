@@ -75,6 +75,8 @@ export default class GroupProxy extends LayerProxy {
     });
   }
 
+ 
+
   /**
    * @description 移除组节点
    * @param {proxy} object
