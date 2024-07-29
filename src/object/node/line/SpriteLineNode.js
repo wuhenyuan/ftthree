@@ -1,5 +1,5 @@
 import { MeshLine, MeshLineMaterial } from 'three.meshline';
-import { Mesh, Clock, DoubleSide } from 'three';
+import { Mesh, Clock, DoubleSide, AdditiveBlending } from 'three';
 import LineNode from '../LineNode';
 
 export default class SpriteLineNode extends LineNode {
@@ -49,6 +49,8 @@ export default class SpriteLineNode extends LineNode {
       sizeAttenuation: false,
       transparent: true,
       depthTest: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
       side: DoubleSide,
       polygonOffset: polygonOffset || 0,
       polygonOffsetUnits: polygonOffsetUnits || 0,
