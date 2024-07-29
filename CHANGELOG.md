@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-26)
+## 1.0.1 (2024-07-29)
 
 
 ### ✨ Features | 新功能
@@ -172,6 +172,7 @@
 * **components:** 新增地标点弹窗 ([23db111](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/23db111))
 * **components:** 新增地震扩散 ([3f776d1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3f776d1))
 * **components:** 新增第一人称相机控制 ([866287d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/866287d))
+* **components:** 新增点光源跟随相机 ([02b0aa2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/02b0aa2))
 * **components:** 新增点光源光晕 ([7102ec5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7102ec5))
 * **components:** 新增点光源光晕（后期需要调整） ([bcfd64e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bcfd64e))
 * **components:** 新增电流发光罩，修改镜面的反射传入几何，修改为shape ([effec0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/effec0f))

@@ -152,7 +152,7 @@ export default class PointLightProxy extends LightProxy {
   }
 
   get isFollowCamra() {
-    return this._isFollowCamera;
+    return this._isFollowCamera || false;
   }
 
   updatePosition() {
