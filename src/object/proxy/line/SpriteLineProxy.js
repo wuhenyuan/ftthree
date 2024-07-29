@@ -55,6 +55,7 @@ export default class SpriteLineProxy extends LineProxy {
 
   update() {
     if (!this.node?.line) return;
-    this.node.lineMaterial.uniforms.offset.value.x -= this.speed * this.node.line.clock.getDelta();
+    this.node.lineMaterial.uniforms.offset.value.x -=
+      (this.speed / 10) * this.node.line.clock.getDelta();
   }
 }
