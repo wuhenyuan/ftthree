@@ -57,8 +57,6 @@ class EffectManager {
     this._publishQuality = _publishQuality;
     this._passOrder = [
       'renderPass',
-      'gtaoPass',
-      // 'outputPass',
       'globalBloomPass',
       'bloomPass',
       // 'mixPass',
@@ -66,6 +64,8 @@ class EffectManager {
       'normalSsrPass',
       'depthSSRPass',
       'ssrPass',
+      'gtaoPass',
+      'outputPass',
       'dofPass',
       'lutPass',
       'colorCorrectPass',
@@ -812,7 +812,7 @@ class EffectManager {
     this.gtaoRadius = param.radius;
     if (param.enable) {
       this._effectList.push(this._passes.gtaoPass);
-      // this.addOutputEffect();
+      this.addOutputEffect();
     }
   }
 
