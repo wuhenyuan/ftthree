@@ -255,6 +255,7 @@ export default class ObjectManager {
       proxy = this.getObjectById(params);
     }
     if (proxy) {
+      if(proxy.remove)proxy.remove();
       this.removeObject(proxy);
       // 移出相关动画
       this.app.animationManager.unload(`${proxy.name}Update_${proxy.id}`);

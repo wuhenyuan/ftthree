@@ -140,16 +140,13 @@ export default class PointLightProxy extends LightProxy {
   }
 
   set isFollowCamera(value) {
-    if (value) {
+    if(value) {
       this.app.animationManager.regist(
-        ''.concat('pointLight', 'Update_').concat(this.id),
+        ''.concat('pointLight', 'Update_').concat(this.node.uuid),
         this.updatePosition.bind(this)
       );
-    } else {
-      this.app.animationManager.unload(
-        'pointLight'.concat('Update_', this.id),
-        this.updatePosition.bind(this)
-      );
+    } else  {
+      this.app.animationManager.unload('pointLight'.concat('Update_', this.node.uuid), this.updatePosition.bind(this));
     }
   }
 
@@ -159,6 +156,10 @@ export default class PointLightProxy extends LightProxy {
 
   updatePosition() {
     this.node.position.copy(this.app.activeCamera.position);
+  }
+
+  remove() {
+    this.app.animationManager.unload('pointLight'.concat('Update_', this.node.uuid), this.updatePosition.bind(this));
   }
 
   /**

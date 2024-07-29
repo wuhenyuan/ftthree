@@ -58,20 +58,7 @@ export default class LightProxy extends BaseProxy {
     return this._specular;
   }
 
-  // set mapQuality(value) {
-  //   this._mapQuality = value;
-  //   if (!this.node.castShadow ) return;
-  //   this.node.shadow.mapSize = ShadowMapQuality[value];
-  //   if (this.node.shadow.map) {
-  //     this.node.shadow.map.dispose();
-  //     this.node.shadow.map = null;
-  //   }
-  // }
-
-  // get mapQuality() {
-  //   return this._mapQuality;
-  // }
-
+  
   /**
    *  序列化方法
    */
