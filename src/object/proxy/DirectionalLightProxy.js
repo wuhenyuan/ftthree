@@ -173,8 +173,10 @@ export default class DirectionalLightProxy extends LightProxy {
     this.cameraTop = value || 2048;
     this.cameraBottom = -value || -2048;
     // this.updateHelper();
-    this.isHelper = false;
-    this.isHelper = true;
+    if (this.helper) {
+      this.isHelper = false;
+      this.isHelper = true;
+    }
   }
 
   get scope() {
