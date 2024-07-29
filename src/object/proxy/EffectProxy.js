@@ -207,7 +207,7 @@ export default class EffectProxy extends BaseProxy {
    */
   set clippingModel(value) {
     const dst = this.app.getObjectById(value);
-    if (dst) {
+    if (dst && value !== this.id) {
       this._clippingModel = value;
       const srcProps = this.app.propertiesManager.get(this.id);
       // 一个模型只能被一个模型所剖析
@@ -296,7 +296,7 @@ export default class EffectProxy extends BaseProxy {
     // 处理共享材质
     if (objects.length && objects.length > 1) {
       for (let i = 1; i < objects.length; i++) {
-        curStyle.add(objects[i]); 
+        curStyle.add(objects[i]);
       }
     }
     curStyle.enter();
