@@ -139,19 +139,21 @@ export default class PointLightProxy extends LightProxy {
     return this.node.shadow.radius;
   }
 
-  set isFollowCamra(value) {
-    if(value) {
+  set isFollowCamera(value) {
+    if (value) {
       this.app.animationManager.regist(
         ''.concat('pointLight', 'Update_').concat(this.id),
         this.updatePosition.bind(this)
       );
-    } else  {
-      this.app.animationManager.unload('pointLight'.concat('Update_', this.id), this.updatePosition.bind(this));
+    } else {
+      this.app.animationManager.unload(
+        'pointLight'.concat('Update_', this.id),
+        this.updatePosition.bind(this)
+      );
     }
-     
   }
 
-  get isFollowCamra() {
+  get isFollowCamera() {
     return this._isFollowCamera || false;
   }
 
