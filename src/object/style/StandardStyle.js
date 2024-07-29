@@ -206,7 +206,7 @@ export default class StandardStyle extends MaterialStyle {
     if (value === this._metalnessMap && value !== null) return;
     let _value = null;
     if (value?.isTexture) {
-      _value = ObjectUtils.utilsTexture2DataURL(value);
+      _value = ObjectUtils.utilsTexture2DataURL(value); 
     } else {
       _value = value;
     }

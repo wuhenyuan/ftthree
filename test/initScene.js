@@ -7,13 +7,14 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 // eslint-disable-next-line import/no-unresolved
+import Stats from 'three/addons/libs/stats.module';
+// eslint-disable-next-line import/no-unresolved
 import App from '../src/App/App';
-import config from './config';
+// import config from './config';
 import bloomConfig from './bloomConfig';
 import MergeHelper from '../src/simplify/MergeHelper';
 import InstantiateHelper from '../src/simplify/InstantiateHelper';
 import SimplifyUtils from '../src/utils/SimplifyUtils';
-import Stats from 'three/addons/libs/stats.module';
 
 
 const container = document.querySelector('#app');

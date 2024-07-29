@@ -282,6 +282,7 @@
 * **components:** 新增tween补间动画方法，以及日夜切换的初始版本 ([317e951](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/317e951))
 * **components:** 新增vite配置，解决无法调试问题，基于test文件夹内 ([ab7063e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ab7063e))
 * **components:** 新增vuepress的sdk文档 ([b4050df](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4050df))
+* **components:** 修复打组后定位聚焦问题 ([7e47c50](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7e47c50))
 * **components:** 修复低质量抗锯齿问题 ([f2627be](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f2627be))
 * **components:** 修复点光源的问题 ([44c6a81](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/44c6a81))
 * **components:** 修复反复设置后处理的问题 ([12fba6b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/12fba6b))

@@ -57,9 +57,11 @@ export default class PointLightProxy extends LightProxy {
   }
 
   set mapSize(value) {
-    if (this._publishQuality && this._publishQuality.shadow!=='original') {
+    if (this._publishQuality && this._publishQuality.shadow !== 'original') {
       const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
+      // eslint-disable-next-line prefer-destructuring
       this.node.shadow.mapSize.width = size[0];
+      // eslint-disable-next-line prefer-destructuring
       this.node.shadow.mapSize.width = size[1];
     } else {
       this.node.shadow.mapSize.width = value[0] || 2048;
@@ -137,6 +139,26 @@ export default class PointLightProxy extends LightProxy {
     return this.node.shadow.radius;
   }
 
+  set isFollowCamra(value) {
+    if(value) {
+      this.app.animationManager.regist(
+        ''.concat('pointLight', 'Update_').concat(this.id),
+        this.updatePosition.bind(this)
+      );
+    } else  {
+      this.app.animationManager.unload('pointLight'.concat('Update_', this.id), this.updatePosition.bind(this));
+    }
+     
+  }
+
+  get isFollowCamra() {
+    return this._isFollowCamera;
+  }
+
+  updatePosition() {
+    this.node.position.copy(this.app.activeCamera.position);
+  }
+
   /**
    *  序列化方法
    */
@@ -161,6 +183,7 @@ export default class PointLightProxy extends LightProxy {
       this.resetProperty('distance', data);
       this.resetProperty('isHelper', data);
       this.resetProperty('decay', data);
+      this.resetProperty('isFollowCamera', data);
     }
   }
 }

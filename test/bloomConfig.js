@@ -1,4 +1,4 @@
-export default  {
+export default{
     "environment": {
         "lightIconVisible": true,
         "skyBox": {
@@ -49,7 +49,7 @@ export default  {
                     2121.320343559643,
                     1500
                 ],
-                "shadowArea": 300,
+                "shadowArea": 100,
                 "target": [
                     0,
                     0,
@@ -68,7 +68,7 @@ export default  {
                 "specular": "rgba(255,255,255,1.00)",
                 "id": "4dd07431-99e4-4dd8-9393-073c52705685",
                 "visible": true,
-                "scope": 300,
+                "scope": 100,
                 "castShadow": true,
                 "camera": {
                     "near": 1,
@@ -80,7 +80,47 @@ export default  {
                 "type": "ambientLight",
                 "visible": true,
                 "intensity": 0.1,
-                "color": "rgba(255,255,255,1)"
+                "color": "rgba(255,255,255,1.00)"
+            },
+            {
+                "index": "Ni7hLrWT-Mlpl-4Vw2-8RLN-NRSVfdbk1fl6",
+                "tabsName": "灯光3",
+                "show": true,
+                "type": "pointLight",
+                "intensity": 50000,
+                "color": "rgba(231,9,9,1.00)",
+                "skyColor": "rgba(255,255,255,1)",
+                "groundColor": "rgba(255,255,255,1)",
+                "distance": 1000,
+                "rotateY": -45,
+                "rotateX": -45,
+                "angle": 60,
+                "position": [
+                    48.62980364028497,
+                    45.645306886889315,
+                    82.94108400960403
+                ],
+                "shadowArea": 300,
+                "target": [
+                    0,
+                    0,
+                    0
+                ],
+                "isFllowCamera": false,
+                "isCastShadow": false,
+                "bias": -0.0001,
+                "mapSize": [
+                    4096,
+                    4096
+                ],
+                "radius": 100,
+                "focus": 1,
+                "isHelper": false,
+                "specular": "rgba(229,151,34,1.00)",
+                "id": "Ni7hLrWT-Mlpl-4Vw2-8RLN-NRSVfdbk1fl6",
+                "visible": true,
+                "scope": 300,
+                "castShadow": false
             }
         ],
         "fog": {
@@ -8856,7 +8896,7 @@ export default  {
                                 "wireframeColor": "#ffffff",
                                 "wireframeOpacity": 1,
                                 "envMap": [],
-                                "index": "7N3qmcxb-kmf7-4UI0-8wRK-jg2j4QiaUcnr",
+                                "index": "cPd6vLjN-5URH-4XUQ-8W6w-j89hyj2pJy6y",
                                 "normalXScale": 1,
                                 "normalYScale": 1,
                                 "xMapAnimationFactor": 0,
@@ -8939,7 +8979,7 @@ export default  {
                                 "wireframeColor": "#ffffff",
                                 "wireframeOpacity": 1,
                                 "envMap": [],
-                                "index": "cbg7G93X-dqLi-4ieV-8lfU-ayTR2SV3HTW1",
+                                "index": "bNtilH7f-oHb2-405p-8q6e-SO1yvwH6O87f",
                                 "normalXScale": 1,
                                 "normalYScale": 1,
                                 "xMapAnimationFactor": 0,
@@ -9023,7 +9063,7 @@ export default  {
                                 "wireframeColor": "#ffffff",
                                 "wireframeOpacity": 1,
                                 "envMap": [],
-                                "index": "KJPQLauN-RNg1-4unS-8tPw-4rNpeWQqM9a3",
+                                "index": "TgJOhr2n-mn0V-4oQs-8xH6-W6p1doIyh1xz",
                                 "normalXScale": 1,
                                 "normalYScale": 1,
                                 "xMapAnimationFactor": 0,
@@ -9070,7 +9110,8 @@ export default  {
                 "outlineIntensity": 10,
                 "outlineColor": "rgba(18, 114, 249, 1)"
             },
-            "url": "http://10.0.3.243:60034/version-test/scene/14164/59e05818-bdbd-40fc-80d6-469f82fb4975.glb"
+            "url": "http://10.0.3.243:60034/version-test/scene/14164/59e05818-bdbd-40fc-80d6-469f82fb4975.glb",
+            "pathAnimationSpeed": 0
         },
         {
             "icon": "icon-link",

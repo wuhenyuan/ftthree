@@ -143,7 +143,6 @@ export default class HelperManager {
       if (target.proxyGroup) target = target.proxyGroup; // 引用物体实际操作的对象
       if (target.isLayerNode) {
         // 实例化内容需额外计算包围盒
-
         _boxLocal.makeEmpty();
         ObjectUtils.utilsToLocal(target);
         target.traverse(el => {
@@ -163,7 +162,6 @@ export default class HelperManager {
             if (el.boxLocal) el.boxLocal.makeEmpty();
           }
         }); // 兼容内部发生改变后强制更新
-
         if ((!target.boxLocal || target.boxLocal.isEmpty()) && !target.isProxyGroup) {
           // 引用模型没有实体不需重新计算
           this.setBoxLocal(target);
@@ -216,6 +214,7 @@ export default class HelperManager {
       boxlocal.union(elBoxLocal.applyMatrix4(el.matrix));
     });
   }
+
 
   get enabled() {
     return !!this.activeHelpers.length;

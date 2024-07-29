@@ -1,4 +1,4 @@
-import { DirectionalLightHelper, Vector2, CameraHelper } from 'three';
+import { DirectionalLightHelper, CameraHelper } from 'three';
 import LightProxy from './LightProxy';
 
 export default class DirectionalLightProxy extends LightProxy {
@@ -36,9 +36,11 @@ export default class DirectionalLightProxy extends LightProxy {
   updateHelper() {
     if (this.helper) {
       this.node.updateMatrixWorld(true);
-      if (!this.castShadow) this.node.shadow.updateMatrices(this.node);
+      if (this.castShadow) this.node.shadow.updateMatrices(this.node);
       if (this.node.target) this.node.target.updateMatrixWorld(true);
       this.helper.update();
+      this.shadowHelper.camera.updateProjectionMatrix();
+      this.shadowHelper.updateMatrixWorld();
       this.shadowHelper.update();
     }
   }
@@ -63,6 +65,7 @@ export default class DirectionalLightProxy extends LightProxy {
     if (Array.isArray(value)) {
       this.node.target.position.set(...value);
       this.node.updateMatrixWorld(true);
+      this.node.target.updateMatrixWorld(true);
       this.updateHelper();
     }
   }
@@ -78,7 +81,9 @@ export default class DirectionalLightProxy extends LightProxy {
   set mapSize(value) {
     if (this._publishQuality && this._publishQuality.shadow !== 'original') {
       const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
+      // eslint-disable-next-line prefer-destructuring
       this.node.shadow.mapSize.width = size[0];
+      // eslint-disable-next-line prefer-destructuring
       this.node.shadow.mapSize.width = size[1];
     } else {
       this.node.shadow.mapSize.width = value[0] || 2048;
@@ -146,6 +151,7 @@ export default class DirectionalLightProxy extends LightProxy {
 
   set radius(value) {
     this.node.shadow.camera.radius = value;
+    this.updateHelper();
   }
 
   get radius() {
