@@ -77,7 +77,7 @@ export default class LoadingProgressManager {
         for (const [, value] of this.sizeMap) {
             totalSize += value;
         }
-        if (initCount != totalCount) {
+        if (initCount < totalCount) {
             const scaleRatio = (totalCount - initCount) / totalCount * Math.E + 1;
             // 取平均大小并且按照加载个数进行一定的缩放
             totalSize = Math.floor(totalSize / initCount * totalCount * scaleRatio);
@@ -129,6 +129,9 @@ export default class LoadingProgressManager {
         let relativeOnTexP = 0;
         if (this.fileNumberStack.length) {
             const texProgress = (this.itemLoaded - this.calFileCount) / ( this.fileNumberStack[this.fileNumberStack.length - 1]  - this.calFileCount);
+            if (texProgress < 0) {
+                console.warn('progress error', texProgress)
+            }
             let onTexP = 0;
             for (let i = 0; i < this.fileNumberStack.length; i++) {
                 const url = this.onParser[i];
@@ -146,10 +149,8 @@ export default class LoadingProgressManager {
         }
 
         let newProgress = loadingProgress * 0.7 + relativeOnTexP + this.loadedProgress;
-
         this.newProgress = newProgress;
         this.progress =  Math.max(newProgress, this.progress);
-
         this.app.events.emitSceneLoadingEvent(this.progress);
     }
 
