@@ -55,7 +55,6 @@ class LoaderManager {
       case 'glb':
       case 'gltf':{
         const onProgress = (xhr) => {
-          console.log('xhr', xhr.loaded, xhr.total)
           // 此模型的下载进度
           this.progressManager.onLoadModelProgress(url, xhr.loaded, xhr.total);
         }
