@@ -165,7 +165,7 @@ export default class IconNode extends BaseNode {
    * @param {string} params.contentType - 内容方式 text: 文本 img: 图片
    */
   setContent(params) {
-    if (!this.visible) {
+    if (!this.visible || !this._backgroundLoadEnd) {
       this._params = params;
       return;
     }
@@ -323,8 +323,10 @@ export default class IconNode extends BaseNode {
       <div class='icon-content-text' style='position: absolute; padding: 2px; white-space: nowrap'></div>
       <img class='icon-content-img' style='position: absolute'>
       `;
+    this._backgroundLoadEnd = false;
     // 加载完处理
     container.querySelector('.icon-background').onload = function () {
+      scope._backgroundLoadEnd = true;
       scope.originalSize = this.naturalHeight;
 
       const iconBack = container.querySelector('.icon-background');
@@ -336,6 +338,10 @@ export default class IconNode extends BaseNode {
           width: `${size * aspect}px`,
           height: `${size}px`
         });
+
+        if (scope._params) {
+          scope.setContent(scope._params);
+        }
       }
     };
 
