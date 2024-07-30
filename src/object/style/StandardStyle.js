@@ -202,7 +202,7 @@ export default class StandardStyle extends MaterialStyle {
    * @description 设置/获取金属贴图资源路径, 取消贴图设置null
    * @param {string|null} value - url
    */
-  set metalluenessMap(value) {
+  set metalnessMap(value) {
     if (value === this._metalnessMap && value !== null) return;
     let _value = null;
     if (value?.isTexture) {
