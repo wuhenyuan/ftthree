@@ -92,6 +92,9 @@ class App {
      */
     this.domElement = isDOM ? dom : document.getElementById(this.sceneOpts.dom);
 
+    // 公共资源前缀
+    this.publicPath = params.publicPath;
+
     // 禁止场景右键菜单弹出
     this.domElement.addEventListener('contextmenu', this.onContextMenuEvent);
 
@@ -161,7 +164,7 @@ class App {
     this.initObject(params);
 
     this.helperManager = new HelperManager(this);
-    this.skyManager = new SkyManager(this, params.environment.skyCloud, params.publicPath);
+    this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath);
     this.projectVideoManager = new ProjectVideoManager(this);
 
     //

@@ -13,7 +13,7 @@ class LoaderManager {
   constructor(app) {
     this.app = app;
     this.mainManager = new LoadingManager();
-    this.glbLoader = new GlbLayer(app.renderer, this.mainManager);
+    this.glbLoader = new GlbLayer(app.renderer, this.mainManager, app.publicPath);
     this.fbxLoader = new FbxLayer(this.mainManager);
     this.tilesetLayer = new TileSetLayer(app.camera.object, app.renderer);
     this.fileLoader = new FileLoader();

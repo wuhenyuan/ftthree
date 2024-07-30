@@ -13,15 +13,16 @@ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { LoadingManager } from 'three';
 import GLTFInstancingExtension from './EXT_mesh_gpu_instancing';
-import {decryptUrlToBlob} from '../utils/decryptModel';
+import { decryptUrlToBlob } from '../utils/decryptModel';
 
 /**
  * @description glb模型图层
  * @param {ftthree.renderer} renderer - 渲染器
  */
 class GlbLayer {
-  constructor(renderer, manager) {
+  constructor(renderer, manager, publicPath = 'http://10.0.3.243:60034/') {
     this.renderer = renderer;
+    this.publicPath = publicPath;
     this.initLoader(manager);
   }
 
@@ -39,7 +40,9 @@ class GlbLayer {
     MANAGER.onError = url => {
       console.log(`There was an error loading ${url}`);
     };
-    const DRACO_LOADER = new DRACOLoader(MANAGER).setDecoderPath('http://10.0.3.243:60034/version-test/assets/public/draco/');
+    const DRACO_LOADER = new DRACOLoader(MANAGER).setDecoderPath(
+      `${this.publicPath}version-test/assets/public/draco/`
+    );
     DRACO_LOADER.setDecoderConfig({ type: 'js' });
     DRACO_LOADER.preload();
     const KTX2_LOADER = new KTX2Loader(MANAGER).setTranscoderPath(`./basis/`);
@@ -63,7 +66,7 @@ class GlbLayer {
   addGltfModel(url, key, config, callback, onProgress, onDecrypted) {
     decryptUrlToBlob(url).then(blob => {
       onDecrypted?.(blob);
-      const newUrl = URL.createObjectURL(blob)
+      const newUrl = URL.createObjectURL(blob);
       this.gltfLoader.load(
         newUrl,
         obj => {
@@ -80,22 +83,27 @@ class GlbLayer {
     });
   }
 
-   /**
-    * @description 加载glb或者是gltf格式的模型
-    * @param {string} url - glb地址
-    * @param {Function} params.onLoad 模型加载完成回调
-    * @param {Function} params.onProgress 模型加载进程回调
-    * @param {Function} params.onDecrypted 模型解密成功回调
-    * @returns {Promise} 
-    */
+  /**
+   * @description 加载glb或者是gltf格式的模型
+   * @param {string} url - glb地址
+   * @param {Function} params.onLoad 模型加载完成回调
+   * @param {Function} params.onProgress 模型加载进程回调
+   * @param {Function} params.onDecrypted 模型解密成功回调
+   * @returns {Promise}
+   */
   addGltfModelAsync(url, params) {
-    return new Promise((resolve) => {
-      this.addGltfModel(url, '', '',  (scene, animations) => {
-        params.onLoad?.({scene, animations});
-        resolve({scene, animations});
-      },
-      params.onProgress,
-      params.onDecrypted);
+    return new Promise(resolve => {
+      this.addGltfModel(
+        url,
+        '',
+        '',
+        (scene, animations) => {
+          params.onLoad?.({ scene, animations });
+          resolve({ scene, animations });
+        },
+        params.onProgress,
+        params.onDecrypted
+      );
     });
   }
 }
