@@ -4,6 +4,7 @@ import GlbLayer from '../loadService/GlbLayer';
 import FbxLayer from '../loadService/FbxLayer';
 import TileSetLayer from '../loadService/TileSetLayer';
 import { ObjectUtils, BaseUtils } from '../utils';
+import  LoadingProgressManager from './LoadingProgressManager';
 
 /**
  * 加载器
@@ -17,6 +18,7 @@ class LoaderManager {
     this.tilesetLayer = new TileSetLayer(app.camera.object, app.renderer);
     this.fileLoader = new FileLoader();
     this.textureLoader = new TextureLoader();
+    this.progressManager = new LoadingProgressManager(app, this.mainManager);
     this._cache = new Map();
     // this.rgbeLoader = new RGBELoader();
     // this.rgbeLoader.setDataType(HalfFloatType)
@@ -51,9 +53,31 @@ class LoaderManager {
     let video;
     switch (extension) {
       case 'glb':
-      case 'gltf':
-        result = this.glbLoader.addGltfModelAsync(_url);
+      case 'gltf':{
+        const onProgress = (xhr) => {
+          console.log('xhr', xhr.loaded, xhr.total)
+          // 此模型的下载进度
+          this.progressManager.onLoadModelProgress(url, xhr.loaded, xhr.total);
+        }
+
+        // 需要用每一个url 记录对应的
+        let onLoad = () => {
+          // 模型加载完成
+          this.progressManager.onModelLoaded(url)
+        }
+
+        const onDecrypted = (blob) => {
+          // 记录模型大小
+          this.progressManager.setModelSize(url, blob.size);
+        }
+        result = this.glbLoader.addGltfModelAsync(_url, 
+          {
+            onProgress, 
+            onLoad, 
+            onDecrypted
+          });
         break;
+      }
       case 'fbx':
         result = this.fbxLoader.addFBXModelAsync(_url);
         break;

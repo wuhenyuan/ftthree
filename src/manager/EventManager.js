@@ -33,7 +33,7 @@ export default class EventManager extends EventEmitter {
     this.sceneLoadingProgress = 0;
 
     this.app.loader.mainManager.onProgress = (url, itemsLoaded, itemsTotal) => {
-      this.emitSceneLoadingEvent(itemsLoaded / itemsTotal);
+      this.app.loader.progressManager.handleLoaditem(url,itemsLoaded, itemsTotal);
     };
   }
 

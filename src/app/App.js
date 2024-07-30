@@ -528,6 +528,11 @@ class App {
       .concat(texts)
       .concat(spaceEffect || []);
 
+    // 需要知道准确的架子啊
+    let set = new Set();
+    models.forEach(model => set.add(model.url))
+    this.modelCount = set.size;
+
     this.count = objects.length;
     this.currentCount = 0;
     const complete = () => {

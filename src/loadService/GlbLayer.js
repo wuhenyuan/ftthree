@@ -13,7 +13,7 @@ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { LoadingManager } from 'three';
 import GLTFInstancingExtension from './EXT_mesh_gpu_instancing';
-import decryptUrl from '../utils/decryptModel';
+import {decryptUrlToBlob} from '../utils/decryptModel';
 
 /**
  * @description glb模型图层
@@ -57,10 +57,13 @@ class GlbLayer {
    * @param {object} config - 需要存储在glb的要素信息
    * @param isInstance
    * @param {Function} callback - 回调函数（返回模型以及模型动画）
-   * @param {Function} progress - 加载进程回调
+   * @param {Function} onProgress - 加载进程回调
+   * @param {Function} onDecrypted - 解密成功回调，传入解密的blob
    */
-  addGltfModel(url, key, config, callback, progress) {
-    decryptUrl(url).then(newUrl => {
+  addGltfModel(url, key, config, callback, onProgress, onDecrypted) {
+    decryptUrlToBlob(url).then(blob => {
+      onDecrypted?.(blob);
+      const newUrl = URL.createObjectURL(blob)
       this.gltfLoader.load(
         newUrl,
         obj => {
@@ -69,7 +72,7 @@ class GlbLayer {
           scene.userData.config = config;
           callback(scene, animations);
         },
-        progress,
+        onProgress,
         error => {
           console.error(error);
         }
@@ -80,13 +83,19 @@ class GlbLayer {
    /**
     * @description 加载glb或者是gltf格式的模型
     * @param {string} url - glb地址
+    * @param {Function} params.onLoad 模型加载完成回调
+    * @param {Function} params.onProgress 模型加载进程回调
+    * @param {Function} params.onDecrypted 模型解密成功回调
     * @returns {Promise} 
     */
-  addGltfModelAsync(url) {
+  addGltfModelAsync(url, params) {
     return new Promise((resolve) => {
-      this.addGltfModel(url, '', '', (scene, animations) => {
+      this.addGltfModel(url, '', '',  (scene, animations) => {
+        params.onLoad?.({scene, animations});
         resolve({scene, animations});
-      });
+      },
+      params.onProgress,
+      params.onDecrypted);
     });
   }
 }
