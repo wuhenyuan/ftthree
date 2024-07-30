@@ -861,9 +861,27 @@ class ObjectUtils {
    */
   static utilsGetMatrix4ByTransform(position, rotation, scale, matrix4) {
     const _matrix4 = matrix4 || new Matrix4();
+    const _position = new Vector3();
     const _quaternion = new Quaternion();
-    _quaternion.setFromEuler(rotation);
-    _matrix4.compose(position, _quaternion, scale);
+    const _scale = new Vector3();
+    const _euler = new Euler();
+    if (BaseUtils.isArray(position)) {
+      _position.set(...position);
+    } else {
+      _position.copy(position);
+    }
+    if (BaseUtils.isArray(scale)) {
+      _scale.set(...scale);
+    } else {
+      _scale.copy(scale);
+    }
+    if (BaseUtils.isArray(rotation)) {
+      _euler.set(...rotation);
+    } else {
+      _euler.copy(rotation);
+    }
+    _quaternion.setFromEuler(_euler);
+    _matrix4.compose(_position, _quaternion, _scale);
 
     return _matrix4;
   }

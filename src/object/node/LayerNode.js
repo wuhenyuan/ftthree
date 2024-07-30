@@ -14,11 +14,18 @@ export default class LayerNode extends BaseNode {
     this.addEventListener(_transformEvent.type, () => {
       const instances = [];
       this.children.forEach(el => {
-        if (el.instance) ObjectUtils.utilsArrayAddNode(instances, el.instance);
+        if (el.instance)  {
+        ObjectUtils.utilsArrayAddNode(instances, el.instance);
+          el.instance.___target = el;
+        }
       });
       instances.forEach(el => {
-        this.matrix.decompose(el.position, el.quaternion, el.scale);
-        el.updateMatrixWorld(true);
+        if (el.___target) {
+          el.___target.updateInstance();
+          el.___target = undefined;
+        }
+        // this.matrix.decompose(el.position, el.quaternion, el.scale);
+        // el.updateMatrixWorld(true);
       });
     });
   }

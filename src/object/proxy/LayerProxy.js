@@ -13,7 +13,13 @@ export default class LayerProxy extends BaseProxy {
 
   add(object) {
     super.add(object);
-    if (object.node && this.node) this.node.add(object.node);
+    if (object.node && this.node) {
+      this.node.add(object.node);
+      if (object.node.isInstanced) {
+        object.node.updateMatrixWorld(true);
+        object.node.updateInstance();
+      }
+    }
   }
 
 
@@ -41,8 +47,11 @@ export default class LayerProxy extends BaseProxy {
    */
   async deserialize(data) {
     this.createNode(data);
-    super.deserialize(data);
-    this.deserializeChildren(data.children, data.complete);
+    const complete = () => {
+      super.deserialize(data);
+      if (data.complete) data.complete();
+    }
+    this.deserializeChildren(data.children, complete);
   }
 
   /**

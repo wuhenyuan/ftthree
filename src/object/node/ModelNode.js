@@ -165,7 +165,7 @@ export default class ModelNode extends BaseNode {
     const matrix = ObjectUtils.utilsGetMatrix4ByTransform(data.position, data.rotation, data.scale);
     ObjectUtils.utilsArrayAddNode(instance.instanceMatrix, matrix);
     this.proxyGroup = this.createProxyGroup(matrix);
-    matrix.proxyGroup = this.proxyGroup;
+    // matrix.proxyGroup = this.proxyGroup;
 
     this.proxyGroup.boxLocal = sourceNode.model.boxLocal;
     this.boxLocal = sourceNode.boxLocal;
@@ -199,7 +199,12 @@ export default class ModelNode extends BaseNode {
       el.count = validLength;
       for (let i = 0; i < validLength; i++) {
         validMatrix[i]._instanceId = i;
-        el.setMatrixAt(i, validMatrix[i]);
+        if (validMatrix[i].proxyGroup) {
+          el.setMatrixAt(i, validMatrix[i].proxyGroup.matrixWorld);
+        } else {
+          el.setMatrixAt(i, validMatrix[i]);
+        }
+        
       }
 
       // 更新bounding
@@ -219,6 +224,7 @@ export default class ModelNode extends BaseNode {
     const proxyGroup = new Group();
     proxyGroup.isProxyGroup = true;
     proxyGroup.matrix = matrix;
+    matrix.proxyGroup = proxyGroup;
     proxyGroup.matrix._visible = true;
     matrix.decompose(proxyGroup.position, proxyGroup.quaternion, proxyGroup.scale);
     // this.bindEvent(proxyGroup);

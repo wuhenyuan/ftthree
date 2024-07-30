@@ -79,7 +79,7 @@ export default class Base {
       target.position.set(...value);
       this._position = value;
 
-      if (target._hasEvent(_transformEvent)) target.updateMatrix();
+      if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
       target.dispatchEvent(_transformEvent);
     }
   }
@@ -184,7 +184,7 @@ export default class Base {
       target.rotation.set(...MathTool.anglesToRadians(value.slice(0, 3)));
       this._rotation = value;
 
-      if (target._hasEvent(_transformEvent)) target.updateMatrix();
+      if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
       target.dispatchEvent(_transformEvent);
     }
   }
@@ -207,7 +207,7 @@ export default class Base {
       target.scale.set(...value);
       this._scale = value;
 
-      if (target._hasEvent(_transformEvent)) target.updateMatrix();
+      if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
       target.dispatchEvent(_transformEvent);
     }
   }
