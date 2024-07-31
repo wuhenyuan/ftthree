@@ -101,8 +101,7 @@ export default class EventManager extends EventEmitter {
           }
         })
       }
-    }
-    if (!result) {
+    } else {
       this.emitClickSelectedEvent();
     }
   }
