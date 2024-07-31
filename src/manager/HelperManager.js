@@ -146,14 +146,14 @@ export default class HelperManager {
         _boxLocal.makeEmpty();
         ObjectUtils.utilsToLocal(target);
         target.traverse(el => {
-          if ((el.isModelNode && !el.proxyGroup) || el.isProxyGroup || el.isIconNode) {
+          if ((el.isModelNode && !el.proxsyGroup) || el.isProxyGroup || el.isIconNode) {
             if (el.boxLocal) {
               _boxLocal.union(el.boxLocal.clone().applyMatrix4(el.matrixWorld));
             }
           }
         });
         ObjectUtils.utilsToWorld(target);
-      } else if (target.isLineNode) {
+      } else if (target.isLineNode || target.isRepeatWallNode) {
         this.setBoxLocal(target, true);
         _boxLocal.copy(target.boxLocal);
       } else {
