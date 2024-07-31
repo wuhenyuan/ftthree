@@ -33,7 +33,7 @@ export default class EventManager extends EventEmitter {
     this.sceneLoadingProgress = 0;
 
     this.app.loader.mainManager.onProgress = (url, itemsLoaded, itemsTotal) => {
-      this.app.loader.progressManager.handleLoaditem(url,itemsLoaded, itemsTotal);
+      this.app.loader.progressManager.handleLoaditem(url, itemsLoaded, itemsTotal);
     };
   }
 
@@ -67,21 +67,42 @@ export default class EventManager extends EventEmitter {
       const [result] = results;
       this.emitClickSelectedEvent(result);
 
-      if (result) {
-        if (result.object) {
-          const objs = ObjectUtils.utilsFindParents(result.object, obj => {
-            return this.hasEvent(_clickEvent.type, obj);
-          });
-          if (objs.length) {
-            objs.forEach(obj => {
-              this.emit(_clickEvent.type, obj, {
-                ...result
-              });
+      // 触发内置绑定事件
+      if (results.length) {  
+        for (let i = 0; i < results.length; i++) {
+          const res = results[i];
+          if (res.object) {
+            const objs = ObjectUtils.utilsFindParents(res.object, obj => {
+              return this.hasEvent(_clickEvent.type, obj);
             });
+            if (objs.length) {
+              objs.forEach(obj => {
+                this.emit(_clickEvent.type, obj, {
+                  ...res
+                });
+              });
+              break;
+            }
           }
         }
+        
+        results.forEach(el => {
+          if (el.object) {
+            const objs = ObjectUtils.utilsFindParents(result.object, obj => {
+              return this.hasEvent(_clickEvent.type, obj);
+            });
+            if (objs.length) {
+              objs.forEach(obj => {
+                this.emit(_clickEvent.type, obj, {
+                  ...result
+                });
+              });
+            }
+          }
+        })
       }
-    } else {
+    }
+    if (!result) {
       this.emitClickSelectedEvent();
     }
   }
@@ -173,7 +194,6 @@ export default class EventManager extends EventEmitter {
         object
       });
     }
-
   }
 
   /**
@@ -297,9 +317,7 @@ export default class EventManager extends EventEmitter {
     this.emit(emitEvent.type, null, data);
   }
 
-  emitHistoryChanged(cmd, ...args) {
-
-  }
+  emitHistoryChanged(cmd, ...args) {}
 
   /**
    * 事件监听
@@ -361,8 +379,6 @@ export default class EventManager extends EventEmitter {
       if (event === _hoverInEvent.type) ObjectUtils.utilsArrayRemoveNode(this.hovers.in, context);
       if (event === _hoverOutEvent.type) ObjectUtils.utilsArrayRemoveNode(this.hovers.out, context);
     }
-
-    
   }
 
   /**
