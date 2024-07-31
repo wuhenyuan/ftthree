@@ -215,6 +215,7 @@ class EffectManager {
 
   /**
    * @description
+   * @param name
    * @param {number} index
    * @returns
    */
@@ -241,12 +242,13 @@ class EffectManager {
         const effect = this.getEffect(map);
         if (effect) {
           if (this.findActivePassPosition(effect.name) > -1) return;
-          let t = this.findPassPosition(effect.name);
+          const t = this.findPassPosition(effect.name);
           if (t < 1) return;
           let m = 0;
           for (let e = t - 1; e > 0; e--) {
-            let t = this.findActivePassPosition(this._passOrder[e]);
-            if (-1 !== t) {
+            // eslint-disable-next-line no-shadow
+            const t = this.findActivePassPosition(this._passOrder[e]);
+            if (t !== -1) {
               m = t;
               break;
             }
@@ -256,6 +258,7 @@ class EffectManager {
         }
       }
       this.setRenderToScreen();
+      // eslint-disable-next-line no-unused-expressions
       this.findActivePassPosition('cacheBufferPass') > -1
         ? (this.cachedPasses = this.findActivePassPosition('cacheBufferPass'))
         : (this.cachedPasses = -1);
@@ -278,6 +281,7 @@ class EffectManager {
           this.composer.removePass(effect);
           this._effectList.splice(index, 1);
           this.setRenderToScreen();
+          // eslint-disable-next-line no-unused-expressions
           this.findActivePassPosition('cacheBufferPass') > -1
             ? (this.cachedPasses = this.findActivePassPosition('cacheBufferPass'))
             : (this.cachedPasses = -1);
@@ -749,11 +753,12 @@ class EffectManager {
       selects: [...this._objectManager.modelLayer.children],
       enable: true
     });
-    this.ssrEffect = effect;
+    // this.ssrEffect = effect;
     const pass = new EffectPass(this._camera, effect);
     pass.name = 'ssrPass';
     pass.enabled = opts.enable;
     this._passes.ssrPass = pass;
+    this._passes.ssrPass.ssrEffect = effect;
     this.ssrOpacity = opts.opacity;
     this.ssrThickness = opts.thickness;
     this.ssrMaxDistance = opts.maxDistance;
@@ -799,7 +804,7 @@ class EffectManager {
   }
 
   addGtaoEffect(opts) {
-    const param = { intensity: 1, radius: 0.25, ...opts };
+    // const param = { intensity: 1, radius: 0.25, ...opts };
     const pass = new GTAOPass(
       this._scene,
       this._camera,
@@ -808,9 +813,9 @@ class EffectManager {
     );
     pass.name = 'gtaoPass';
     this._passes.gtaoPass = pass;
-    this.gtaoIntensity = param.intensity;
-    this.gtaoRadius = param.radius;
-    if (param.enable) {
+    this.gtaoIntensity = opts.intensity;
+    this.gtaoRadius = opts.radius;
+    if (opts.enable) {
       this._effectList.push(this._passes.gtaoPass);
       this.addOutputEffect();
     }
@@ -1338,7 +1343,7 @@ class EffectManager {
 
   set enableSsr(enable) {
     this._enableSsr = enable;
-    if (!enable) this.ssrEffect?.recoverMaterial();
+    if (!enable) this._passes.ssrPass.ssrEffect?.recoverMaterial();
     this._passes.ssrPass.enabled = enable;
     // eslint-disable-next-line no-unused-expressions
     this._passes.ssrPass.enabled ? this.addEffect('normal') : this.removeEffect('normal');
@@ -1354,35 +1359,35 @@ class EffectManager {
   }
 
   set ssrOpacity(value) {
-    this.ssrEffect.opacity = value;
+    this._passes.ssrPass.ssrEffect.opacity = value;
   }
 
   get ssrOpacity() {
-    return this.ssrEffect.opacity;
+    return this._passes.ssrPass.ssrEffect.opacity;
   }
 
   set ssrThickness(value) {
-    this.ssrEffect.thickness = value;
+    this._passes.ssrPass.ssrEffect.thickness = value;
   }
 
   get ssrThickness() {
-    return this.ssrEffect.thickness;
+    return this._passes.ssrPass.ssrEffect.thickness;
   }
 
   set ssrIntensity(value) {
-    this.ssrEffect.intensity = value;
+    this._passes.ssrPass.ssrEffect.intensity = value;
   }
 
   get ssrIntensity() {
-    return this.ssrEffect.intensity;
+    return this._passes.ssrPass.ssrEffect.intensity;
   }
 
   set ssrMaxDistance(value) {
-    this.ssrEffect.maxDistance = value;
+    this._passes.ssrPass.ssrEffect.maxDistance = value;
   }
 
   get ssrMaxDistance() {
-    return this.ssrEffect.maxDistance;
+    return this._passes.ssrPass.ssrEffect.maxDistance;
   }
 
   /**

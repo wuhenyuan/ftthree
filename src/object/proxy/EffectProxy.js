@@ -87,15 +87,15 @@ export default class EffectProxy extends BaseProxy {
     const _value = BaseUtils.parseBoolean(value);
     if (_value === this._disableSSR || !this.node) return;
     this._disableSSR = value;
-    if (this.app.EffectManager.ssrEffect) {
+    if (this.app.EffectManager._passes.ssrPass.ssrEffect) {
       if (_value) {
         this.node.traverse(el => {
-          this.app.EffectManager.ssrEffect.selects.push(el);
+          this.app.EffectManager._passes.ssrPass.ssrEffect.selects.push(el);
         });
       } else {
         this.node.traverse(el => {
           ObjectUtils.utilsArrayRemoveNode(
-            this.app.EffectManager._passes.flowPass.selectedObjects,
+            this.app.EffectManager._passes.ssrPass.ssrEffect.selects,
             el
           );
         });
@@ -199,6 +199,7 @@ export default class EffectProxy extends BaseProxy {
         });
       }
     });
+    this.app._clippingModel = true;
   }
 
   /**
@@ -228,6 +229,7 @@ export default class EffectProxy extends BaseProxy {
       );
     } else {
       this._clippingModel = null;
+      this.app._clippingModel = false;
     }
   }
 

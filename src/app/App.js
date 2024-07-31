@@ -137,6 +137,9 @@ class App {
     this.sceneStorage = new Storage(['modelStates', 'textureStates']);
     this.indexdb = new Indexdb({ app: this });
 
+    // 是否启动剖切渲染
+    this._clippingModel = false;
+
     this.initScene();
     this.initRenderer(environment);
     this.initCss3dRenderer();
@@ -211,8 +214,16 @@ class App {
       //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
       if (this.EffectManager.enable) {
-        if (this.EffectManager.enableBloom) this.readyToBloom();
-        this.EffectManager.composer.render();
+        if (!this._clippingModel) {
+          if (this.EffectManager.enableBloom) this.readyToBloom();
+          this.EffectManager.composer.render();
+        } else {
+          // 单独渲染场景
+          this.renderer.setRenderTarget(null);
+          this.renderer.render(this.scene, this.camera);
+          if (this.EffectManager.enableBloom) this.readyToBloom();
+          this.EffectManager.composer.render();
+        }
       } else {
         this.renderer.render(this.scene, this.camera.object);
       }
@@ -533,7 +544,7 @@ class App {
 
     // 需要知道准确的架子啊
     let set = new Set();
-    models.forEach(model => set.add(model.url))
+    models.forEach(model => set.add(model.url));
     this.modelCount = set.size;
 
     this.count = objects.length;
