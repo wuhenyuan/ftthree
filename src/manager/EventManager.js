@@ -85,21 +85,6 @@ export default class EventManager extends EventEmitter {
             }
           }
         }
-        
-        results.forEach(el => {
-          if (el.object) {
-            const objs = ObjectUtils.utilsFindParents(result.object, obj => {
-              return this.hasEvent(_clickEvent.type, obj);
-            });
-            if (objs.length) {
-              objs.forEach(obj => {
-                this.emit(_clickEvent.type, obj, {
-                  ...result
-                });
-              });
-            }
-          }
-        })
       }
     } else {
       this.emitClickSelectedEvent();
