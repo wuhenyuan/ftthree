@@ -1,4 +1,4 @@
-## 1.0.1 (2024-07-30)
+## 1.0.1 (2024-07-31)
 
 
 ### ✨ Features | 新功能
@@ -497,6 +497,7 @@
 * **components:** 设置天空盒同步设置环境贴图+雾颜色 ([5f7f199](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5f7f199))
 * **components:** 设置gamma不起效 ([66bd7e1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/66bd7e1))
 * **components:** 射线求交兼容对辅助工具内容的检测 ([688c147](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/688c147))
+* **components:** 使用多次渲染和合成，确保泛光和剖切的效果 ([f98e125](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f98e125))
 * **components:** 提交成组功能 ([1b3a65d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1b3a65d))
 * **components:** 提交环境光代理对象 ([9fd7399](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9fd7399))
 * **components:** 提交缺失代码 ([6881f14](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6881f14))
@@ -648,6 +649,7 @@
 * **components:** 优化成组图标、包围盒显隐问题、优化体积云深度计算性能 ([68a5ea3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/68a5ea3))
 * **components:** 优化成组原点计算 ([03d259f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/03d259f))
 * **components:** 优化带动画模型绘制完之后保存恢复模型错乱问题 ([aed9181](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aed9181))
+* **components:** 优化点击报错问题 ([c9fd2fb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c9fd2fb))
 * **components:** 优化多次切换镜面与标准状态丢失问题 ([ea6c117](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ea6c117))
 * **components:** 优化多选包围盒报错问题 ([4262d77](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4262d77))
 * **components:** 优化反序列化子节点 ([e4b9a0b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e4b9a0b))
@@ -666,11 +668,13 @@
 * **components:** 优化镜面反射保存恢复后丢失贴图bug ([81a466f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/81a466f))
 * **components:** 优化开启了线框的场景，模型间面过于重叠时出现断层闪面问题 ([98e1e75](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/98e1e75))
 * **components:** 优化路径不闭合且只有两个点情况下三角面计算 ([7dcacf2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7dcacf2))
+* **components:** 优化路网材质移除贴图无效bug ([0e6ed4b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e6ed4b))
 * **components:** 优化漫游状态设置 ([5a32038](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5a32038))
 * **components:** 优化蒙皮网格射线拾取速率 ([15205a4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/15205a4))
 * **components:** 优化描边锯齿 ([514ea5c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/514ea5c))
 * **components:** 优化模型代理类型判断 ([1ef39f7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1ef39f7))
 * **components:** 优化默认雾兼容色调映射修改 ([b4bffbc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b4bffbc))
+* **components:** 优化内部事件触发 ([a5d9283](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a5d9283))
 * **components:** 优化扫光 ([7abc02b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7abc02b))
 * **components:** 优化射线检测 ([f62ae09](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f62ae09))
 * **components:** 优化射线排除内容兼容代理对象和节点对象 ([8497bef](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8497bef))

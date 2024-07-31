@@ -220,7 +220,7 @@ class App {
         } else {
           // 单独渲染场景
           this.renderer.setRenderTarget(null);
-          this.renderer.render(this.scene, this.camera);
+          this.renderer.render(this.scene, this.camera.object);
           if (this.EffectManager.enableBloom) this.readyToBloom();
           this.EffectManager.composer.render();
         }
