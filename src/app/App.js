@@ -811,8 +811,18 @@ class App {
     this._toneMapping = value;
   }
 
+
   get toneMapping() {
     return this._toneMapping;
+  }
+
+  
+  set toneMappingExposure(value) {
+    this.renderer.toneMappingExposure = value;
+  }
+
+  get toneMappingExposure() {
+    return this.renderer.toneMappingExposure
   }
 
   set background(opts) {

@@ -320,7 +320,7 @@ class EffectManager {
     }
   }
 
-  addPostEffect(enable, opts) {
+  addPostEffect(enable) {
     if (enable && !this.composer) {
       this.composer = new EffectComposer(this._renderer, {
         multisampling: 0
@@ -393,7 +393,7 @@ class EffectManager {
       intensity: opts.strength || 1
     });
 
-    bloomEffect.strength = opts.strength * 2;
+    bloomEffect.strength = opts.strength;
     bloomEffect.radius = opts.radius;
     bloomEffect.threshold = opts.threshold;
     bloomEffect.enabled = opts.enable;
@@ -803,6 +803,10 @@ class EffectManager {
     }
   }
 
+  /**
+   * @description 全局投影后处理
+   * @param {*} opts 
+   */
   addGtaoEffect(opts) {
     // const param = { intensity: 1, radius: 0.25, ...opts };
     const pass = new GTAOPass(
@@ -815,16 +819,18 @@ class EffectManager {
     this._passes.gtaoPass = pass;
     this.gtaoIntensity = opts.intensity;
     this.gtaoRadius = opts.radius;
+
+    const outpass = new OutputPass();
+    outpass.name = 'outputPass';
+    this._passes.outputPass = outpass;
     if (opts.enable) {
       this._effectList.push(this._passes.gtaoPass);
-      this.addOutputEffect();
+      this._effectList.push(this._passes.outputPass);
     }
   }
 
   addOutputEffect() {
-    const pass = new OutputPass();
-    pass.name = 'outputPass';
-    this._passes.outputPass = pass;
+  
     this._effectList.push(this._passes.outputPass);
   }
 
@@ -916,12 +922,10 @@ class EffectManager {
   }
 
   set bloomStrength(value) {
-    //  this._passes.bloomPass.bloomEffect.strength = value * 2;
     this._passes.baseBloomPass.strength = value;
   }
 
   get bloomStrength() {
-    // return this._passes.bloomPass.bloomEffect.strength / 2;
     return this._passes.baseBloomPass.strength;
   }
 
@@ -954,11 +958,6 @@ class EffectManager {
   }
 
   set globalbloomThreshold(value) {
-    if (value > 0) {
-      this._passes.globalBloomPass.globalBloomEffect.luminancePass.enabled = true;
-    } else {
-      this._passes.globalBloomPass.globalBloomEffect.luminancePass.enabled = false;
-    }
     this._passes.globalBloomPass.globalBloomEffect.threshold = value;
   }
 

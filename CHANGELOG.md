@@ -38,6 +38,7 @@
 * **components): feat(components:** 修复resize的问题 ([321d919](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/321d919))
 * **components): feat(components:** 修改后处理bug ([68efde9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/68efde9))
 * **components): feat(components:** hdr类以及背景类调整 ([4fd4e73](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4fd4e73))
+* **components): fix(components:** 使用多次渲染和合成，确保泛光和剖切的效果 ([9c31304](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9c31304))
 * **components): fix(components:** 修复材质库texture转base63 ([b068c46](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b068c46))
 * **components): fix(components:** 修复相机旋转不正常 ([fe016a7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fe016a7))
 * **components:** 1、抽出resize方法供外部调用 ([8c18abc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c18abc))

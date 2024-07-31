@@ -128,7 +128,7 @@ export default class RaycasterManager {
     if (!Array.isArray(target)) objects = [target];
     else objects = target;
     let boxHelperVisible = false;
-    if (this.app.helperManager.box.node.visible) {
+    if (this.app.helperManager.box && this.app.helperManager.box.node.visible) {
       boxHelperVisible = true;
       this.app.helperManager.box.node.visible = false;
     }
