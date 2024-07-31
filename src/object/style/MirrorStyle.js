@@ -134,7 +134,7 @@ export default class MirrorStyle extends MaterialStyle {
    */
   set mixBlur(value) {
     if (this._mixBlur === value) return;
-    const _value = MathTool.clamp(BaseUtils.parseFloat(value), 0, 1);
+    const _value = BaseUtils.parseFloat(value);
     this._mixBlur = value;
 
     this.handleCommonProperty('mixBlur', _value);
