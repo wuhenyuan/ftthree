@@ -284,9 +284,9 @@ export default class MaterialStyle extends BaseStyle {
       if (_texture) {
         _texture.wrapS = WrapMapping.repeat;
         _texture.wrapT = WrapMapping.repeat;
-        material[property] = _texture;
-        material.needsUpdate = true;
-      }
+      } 
+      material[property] = _texture;
+      material.needsUpdate = true;
     }
     if (material.uniforms && material.uniforms[property]) {
       material.uniforms[property].value = _texture;

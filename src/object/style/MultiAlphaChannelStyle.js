@@ -11,8 +11,8 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
     // this.content = [];
 
     this._color = null; // 颜色
-    this._alphaMap = null; // 透明通道1
-    this._alphaMap1 = null; // 透明通道2
+    this._alphaMap = `default`; // 透明通道1
+    this._alphaMap1 = `default`; // 透明通道2
     this._intensity = null; // 整体强度
     this._speed = null; // 运动速度
     this._density = null; // 通道1的密度
