@@ -41,7 +41,7 @@ export default class DirectionalLightProxy extends LightProxy {
       this.helper.update();
       this.shadowHelper.camera.updateProjectionMatrix();
       this.shadowHelper.updateMatrixWorld();
-      this._syncDirectionalLight();
+      // this._syncDirectionalLight();
       this.shadowHelper.update();
     }
   }
@@ -180,11 +180,11 @@ export default class DirectionalLightProxy extends LightProxy {
     this.cameraRight = value || 2048;
     this.cameraTop = value || 2048;
     this.cameraBottom = -value || -2048;
-    this.updateHelper();
-    // if (this.helper) {
-    //   this.isHelper = false;
-    //   this.isHelper = true;
-    // }
+    // this.updateHelper();
+    if (this.helper) {
+      this.isHelper = false;
+      this.isHelper = true;
+    }
   }
 
   get scope() {
