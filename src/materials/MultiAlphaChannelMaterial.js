@@ -120,6 +120,7 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     const t = await this.textureLoader.loadAsync(alphaUrl);
     t.wrapS = WrapMapping.repeat;
     t.wrapT = WrapMapping.repeat;
+    t.anisotropy = 16;
     // t.needsUpdate = true;
     this.alphaMap = t;
     
@@ -128,6 +129,7 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     t1.wrapS = WrapMapping.repeat;
     t1.wrapT = WrapMapping.repeat;
     this.alphaMap1 = t1;
+    t1.anisotropy = 16;
     // t1.needsUpdate = true;
 
     this.needsUpdate = true;
