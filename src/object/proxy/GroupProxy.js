@@ -18,10 +18,6 @@ export default class GroupProxy extends LayerProxy {
 
   createNode(data) {
     super.createNode(data);
-    // 流程问题，如果node没有proxy应该设置
-    if (!this.node?.hasProxy?.()) {
-      this.setupUserData({id: this.id})
-    }
     this.node.addEventListener(`change`, this.boundUpdateTransFormHandler);
   }
 

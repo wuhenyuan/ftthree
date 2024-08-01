@@ -68,6 +68,10 @@ class BaseProxy extends Base {
     const node = this.objects.createNode(data.type);
     node.name = data.name;
     this.node = node;
+    // 创建完成先添加pid
+    if (data.id) {
+      this.setupUserData({id:data.id})
+    }
   }
 
   set node(value) {
