@@ -39,7 +39,47 @@ export default class IconProxy extends BaseProxy {
       }
     }
   }
-  
+
+  /**
+   * @description 创建实例对象
+   * @param {object} object - 代理对象，如果不传会新建一个
+   * @returns instance
+   */
+  createInstance(object) {
+    const source = this;
+    const obj = object || new this.constructor(source.app, {});
+    obj.name = source.name;
+    obj.type = source.type;
+    if (!object) {
+      obj.createNode(source);
+      obj._url = source.url;
+    }
+    let nodeInstance = this.node;
+    const cacheNode = this.app.properties.get('cacheNode');
+    if (cacheNode[obj._url]) {
+      nodeInstance = cacheNode[obj._url];
+    } else {
+      cacheNode[obj._url] = this.node;
+    }
+
+    if (source.node.parent && !source.parent) source.objects.addObject(obj); // add scene
+    obj.isInstanced = true;
+
+    obj.node.addInstance(
+      nodeInstance,
+      {
+        position: source.node.position,
+        scale: source.node.scale,
+        rotation: source.node.rotation
+      },
+      this.app.objects.instanceLayer
+    );
+
+    obj.superDeserialize(source);
+
+    return obj;
+  }
+
   /**
    * @description 设置/获取图标朝向相机方式
    * @param {string} value - all：完全朝向相机 horizontal: 水平朝向 none: 完全不朝向，默认all
@@ -108,7 +148,7 @@ export default class IconProxy extends BaseProxy {
   }
 
   set userContentType(value) {
-    if(value) {
+    if (value) {
       this.node.userContentType = value;
     }
   }
@@ -168,7 +208,7 @@ export default class IconProxy extends BaseProxy {
       this.center = convertData.center;
     }
   }
-  
+
   /**
    * @description 单独设置图标的图片
    * @param {string} url - 图标的路径
@@ -184,21 +224,21 @@ export default class IconProxy extends BaseProxy {
   convertData(data) {
     let style = {
       background: data.url, // 图标路径
-      size: data.iconContentType === 'icon' ? (data.innerIconSize) : (data.fontSize), // 内容类型 text文本 icon矢量图
+      size: data.iconContentType === 'icon' ? data.innerIconSize : data.fontSize, // 内容类型 text文本 icon矢量图
       offsetX: data.offsetX, // 文本或者矢量图X方向偏移值
       offsetY: data.offsetY, // 文本或者矢量图Y方向偏移值
       fontStyle: data.fontStyle, // 斜体样式 normal / italic
-      fontWeight: data.fontWeight, // 加粗样式 normal/ bolder 
-      color: data.color,// 字体颜色
+      fontWeight: data.fontWeight, // 加粗样式 normal/ bolder
+      color: data.color, // 字体颜色
       textBackground: data.textBackground, // 文本背景颜色
       text: data.content, // 文本内容
       fontFamily: data.fontFamily, // 文本字体
-      svg: data.iconImg, // svg路径
+      svg: data.iconImg // svg路径
     };
-    if(data.style) {
-      style = {...style, ...data.style};
+    if (data.style) {
+      style = { ...style, ...data.style };
     }
-    return {...data, style};
+    return { ...data, style };
   }
 
   /**
@@ -209,7 +249,7 @@ export default class IconProxy extends BaseProxy {
    * @param {HTMLElement} data.element - 弹窗内容
    */
   setDomState(data) {
-    if(!data.visible) {
+    if (!data.visible) {
       this.node.unMountDom();
     } else {
       this.node.mountDom(data);

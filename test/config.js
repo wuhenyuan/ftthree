@@ -14,9 +14,9 @@ export default  {
     },
     lightIconVisible: true,
     background: {
-      type: 'skyBox',
-      value:
-        'http://10.0.3.243:60034/version-test/scene/13325/2e72a2ab-df9b-4dd6-98af-5230b5549c30.png',
+      type: 'color',
+      // value:
+      //   'http://10.0.3.243:60034/version-test/scene/13325/2e72a2ab-df9b-4dd6-98af-5230b5549c30.png',
       backgroundRotationY:0
     },
     lights: [

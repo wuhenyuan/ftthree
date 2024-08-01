@@ -1,4 +1,6 @@
 import OverlayLineProxy from '../OverlayLineProxy';
+import lineFlowArrow from '../../../assets/texture/lineFlowArrow2.png';
+import lineFlow from '../../../assets/texture/lineFlow.jpg';
 
 export default class FlowLineProxy extends OverlayLineProxy {
   static type = 'FlowLine';
@@ -41,6 +43,8 @@ export default class FlowLineProxy extends OverlayLineProxy {
    * @param data
    */
   async deserialize(data) {
+    data.arrowMap = lineFlowArrow;
+    data.map = lineFlow;
     if (data.map && (data.map !== this.map || !this.node)) {
       const node = this.objects.createNode(data.type);
       this.node = node;

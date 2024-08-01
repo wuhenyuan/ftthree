@@ -7,10 +7,12 @@ import {
   BufferGeometry,
   BufferAttribute,
   Vector3,
-  Group
+  Group,
+  // PlaneGeometry,
+  ArrowHelper
+  // MeshBasicMaterial
 } from 'three';
 import OverlayLineNode from '../OverlayLineNode';
-// import * as BufferGeometryUtils from 'three/example/jsm/utils/BufferGeometryUtils.js';
 
 export default class FlowLineNode extends OverlayLineNode {
   static type = 'FlowLine';
@@ -56,7 +58,6 @@ export default class FlowLineNode extends OverlayLineNode {
   }
 
   initMaterial(value) {
-    console.log('=============value============', value);
     const {
       width,
       polygonOffset,
@@ -71,6 +72,7 @@ export default class FlowLineNode extends OverlayLineNode {
       map
     } = value;
 
+    this.soildColor = soildColor;
     // const arrowTexture = new TextureLoader().load(arrowMap);
     this.lineMaterialBottom = new MeshLineMaterial({
       useMap: false,
@@ -118,11 +120,21 @@ export default class FlowLineNode extends OverlayLineNode {
       sizeAttenuation: 1,
       depthTest: true,
       resolution: this.resolution,
-      side: DoubleSide,
-      polygonOffset: polygonOffset || 0,
-      polygonOffsetUnits: polygonOffsetUnits || 0,
-      polygonOffsetFactor: polygonOffsetFactor || 0
+      side: DoubleSide
+      // polygonOffset: polygonOffset || 0,
+      // polygonOffsetUnits: polygonOffsetUnits || 0,
+      // polygonOffsetFactor: polygonOffsetFactor || 0
     });
+    // this.arrowMaterial.uniforms.offset.value.x = 0.2;
+    // this.arrowMaterial.repeat.set(1, 1);
+
+    // this.planeMaterial = new MeshBasicMaterial({
+    //   map: arrowMap,
+    //   // color: soildColor,
+    //   transparent: true,
+    //   opacity,
+    //   side: DoubleSide
+    // });
   }
 
   get resolution() {
@@ -176,18 +188,11 @@ export default class FlowLineNode extends OverlayLineNode {
       const direction = new Vector3().subVectors(lastPoint, secondLastPoint).normalize();
       const length = value.width * 3;
 
-      const adjustmentFactor = 0.01;
-      const adjustedStartPoint = new Vector3(
-        lastPoint.x - direction.x * adjustmentFactor,
-        lastPoint.y - direction.y * adjustmentFactor,
-        lastPoint.z - direction.z * adjustmentFactor
-      );
-
       const segmentGeometry = new BufferGeometry();
       const segmentVertices = new Float32Array([
-        adjustedStartPoint.x,
-        adjustedStartPoint.y,
-        adjustedStartPoint.z, // 调整后的延伸线条起点
+        lastPoint.x,
+        lastPoint.y,
+        lastPoint.z, // 延伸线条起点
         lastPoint.x + direction.x * length,
         lastPoint.y + direction.y * length,
         lastPoint.z + direction.z * length // 延伸线条的终点
@@ -198,16 +203,26 @@ export default class FlowLineNode extends OverlayLineNode {
       // 创建 MeshLine 对象
       const meshSegment = new MeshLine();
       meshSegment.setGeometry(segmentGeometry);
-      const segmentMesh = new Mesh(meshSegment.geometry, this.arrowMaterial);
+      const segmentMesh = new Mesh(meshSegment, this.arrowMaterial);
       segmentMesh.name = 'arrowMesh';
       this.arrowGeometry = meshSegment.geometry;
+      console.log('this.arrowMaterial', this.arrowMaterial);
 
+      this.arrowHelper = new ArrowHelper(
+        direction,
+        lastPoint,
+        length,
+        this.soildColor,
+        length,
+        length
+      );
+      console.log('lastPoint', lastPoint);
       const lineGroup = new Group();
       lineGroup.add(lineBottom);
       lineGroup.add(lineTop);
-      lineGroup.add(segmentMesh);
+      // lineGroup.add(segmentMesh);
+      lineGroup.add(this.arrowHelper);
 
-      console.log('lineGroup', lineGroup);
       this.line = lineGroup; // 赋值给 this.line
       this._lineGeometry = null; // 不再需要单一的几何体
       this.lineMaterial = null; // 不再需要单一的材质

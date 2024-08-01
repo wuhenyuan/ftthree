@@ -1,9 +1,9 @@
-import { Vector3 } from 'three';
+import { Vector3, Group, Matrix4, InstancedMesh, InstancedBufferAttribute } from 'three';
 import { CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer';
 import BaseNode from '../BaseNode';
 import Box3Mixin from '../../box/Box3Mixin';
 import ComputeZOrder from './ComputeZOrder';
-import { BaseUtils, MathTool } from '../../../utils';
+import { BaseUtils, MathTool, ObjectUtils } from '../../../utils';
 import DomNode from '../dom/DomNode';
 
 const _v3 = new Vector3();
@@ -62,6 +62,83 @@ export default class IconNode extends BaseNode {
     this._text = null;
   }
 
+  /**
+   * @description 添加实例
+   * @param sourceNode
+   * @param data
+   * @param instanceParent
+   */
+  addInstance(sourceNode, data, instanceParent) {
+    if (!sourceNode || !data) return;
+    const instance = sourceNode.getInstance();
+    this.instance = instance;
+    instance.instancCount++;
+    const matrix = ObjectUtils.utilsGetMatrix4ByTransform(data.position, data.rotation, data.scale);
+    ObjectUtils.utilsArrayAddNode(instance.instanceMatrix, matrix);
+    this.proxyGroup = this.createProxyGroup(matrix);
+    matrix.proxyGroup = this.proxyGroup;
+
+    this.proxyGroup.boxLocal = sourceNode.model.boxLocal;
+    this.boxLocal = sourceNode.boxLocal;
+
+    if (this.model) this.model.removeFromParent(); // 删除非实例化内容
+    this.model = this.proxyGroup;
+
+    this.updateInstance();
+
+    if (instanceParent) instanceParent.add(instance);
+  }
+
+  getInstance() {
+    const { model } = this;
+    if (this.instance) return this.instance;
+
+    const instancedGroup = new Group();
+    instancedGroup.isInstancedGroup = true;
+
+    const wMatrix = this.matrix.clone();
+    new Matrix4().decompose(this.position, this.quaternion, this.scale);
+    this.updateMatrixWorld(true);
+
+    let g;
+    model.traverse(el => {
+      if (el.isMesh) {
+        g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+        const instancedMesh = new InstancedMesh(g, el.material, 0);
+        instancedMesh.castShadow = true;
+        instancedMesh.receiveShadow = true;
+        instancedGroup.add(instancedMesh);
+      }
+    });
+
+    wMatrix.decompose(this.position, this.quaternion, this.scale);
+
+    this.instance = instancedGroup;
+    instancedGroup.instancCount = 0;
+    instancedGroup.instanceMatrix = [];
+
+    return this.instance;
+  }
+
+  updateInstance() {
+    const { instance } = this;
+    if (!instance) return;
+    const validMatrix = instance.instanceMatrix.filter(el => el._visible);
+    const validLength = validMatrix.length;
+
+    instance.traverse(el => {
+      if (!el.isInstancedMesh) return;
+      el.instanceMatrix = new InstancedBufferAttribute(new Float32Array(validLength * 16), 16);
+      el.count = validLength;
+      for (let i = 0; i < validLength; i++) {
+        validMatrix[i]._instanceId = i;
+        el.setMatrixAt(i, validMatrix[i]);
+      }
+
+      el.boundingSphere = null;
+    });
+  }
+
   set visible(val) {
     this._visible = val;
     if (this.css3d) {
@@ -88,7 +165,6 @@ export default class IconNode extends BaseNode {
   set userContentType(value) {
     this._userContentType = value;
   }
-
 
   get txtDom() {
     return this._txtDom;
@@ -129,7 +205,7 @@ export default class IconNode extends BaseNode {
   get renderer() {
     return this._renderer;
   }
-  
+
   set referenceLength(value) {
     this._referenceLength = value;
   }
@@ -187,7 +263,7 @@ export default class IconNode extends BaseNode {
       el.style.visibility = 'hidden'; // 无文本内容不显示
       return;
     }
-    
+
     const ratio = this.getScaleRatio(style.size || 6);
     const fontSize = this.contentSize * ratio;
 
@@ -202,12 +278,12 @@ export default class IconNode extends BaseNode {
 
     el.innerHTML = style.text;
 
-    if(this.userContentType === 'icon') {
-      this.imgDom.style.visibility = this.svg? 'visible': 'hidden'; 
-      this.txtDom.style.visibility = 'hidden'; 
+    if (this.userContentType === 'icon') {
+      this.imgDom.style.visibility = this.svg ? 'visible' : 'hidden';
+      this.txtDom.style.visibility = 'hidden';
     } else {
-      this.imgDom.style.visibility = 'hidden'; 
-      this.txtDom.style.visibility = this.text? 'visible': 'hidden'; 
+      this.imgDom.style.visibility = 'hidden';
+      this.txtDom.style.visibility = this.text ? 'visible' : 'hidden';
     }
 
     this.setContentEnd(el, style);
@@ -253,12 +329,12 @@ export default class IconNode extends BaseNode {
 
       this.setContentEnd(el, style);
     };
-    if(this.userContentType === 'icon') {
-      this.imgDom.style.visibility = this.svg? 'visible': 'hidden'; 
-      this.txtDom.style.visibility = 'hidden'; 
+    if (this.userContentType === 'icon') {
+      this.imgDom.style.visibility = this.svg ? 'visible' : 'hidden';
+      this.txtDom.style.visibility = 'hidden';
     } else {
-      this.imgDom.style.visibility = 'hidden'; 
-      this.txtDom.style.visibility = this.text? 'visible': 'hidden'; 
+      this.imgDom.style.visibility = 'hidden';
+      this.txtDom.style.visibility = this.text ? 'visible' : 'hidden';
     }
   }
 
@@ -505,10 +581,7 @@ export default class IconNode extends BaseNode {
     if (this.domNode) {
       domNode = this.domNode;
     } else {
-      domNode = new DomNode(
-        options.element,
-        this.renderer.domElement.parentNode.parentNode
-      );
+      domNode = new DomNode(options.element, this.renderer.domElement.parentNode.parentNode);
     }
     // eslint-disable-next-line no-unused-expressions
     domNode.parent !== this && this.add(domNode);
@@ -517,15 +590,15 @@ export default class IconNode extends BaseNode {
     this.domNode = domNode;
     this.updateDom(options);
   }
-  
+
   // 解除绑定
   unMountDom() {
     if (!this.domNode) return;
     this.domNode.visible = false;
   }
-  
+
   updateDom(options) {
-    if(!this.referenceLength) {
+    if (!this.referenceLength) {
       this.updateReferenceLength();
     }
     const scale = this.referenceLength; // 遵循图标文字的尺寸参照

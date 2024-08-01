@@ -1,4 +1,4 @@
-import { RepeatWrapping, Vector3, BufferGeometry, BufferAttribute } from 'three';
+import { RepeatWrapping, Vector3, ArrowHelper } from 'three';
 import BaseProxy from './BaseProxy';
 import { ObjectUtils, BaseUtils } from '../../utils';
 
@@ -54,13 +54,19 @@ export default class OverlayLineProxy extends BaseProxy {
       this.node.lineMaterialTop.uniforms.map.value = this.texture;
       this.style[this[`_${type}`]] = map;
     }
+    console.log('Arrow Texture:', this.arrowTexture);
     this.arrowTexture.wrapS = RepeatWrapping;
     this.arrowTexture.wrapT = RepeatWrapping;
-    this.arrowTexture.anisotropy = 19;
+
     if (this.node.line) {
       this.node.arrowMaterial.uniforms.map.value = this.arrowTexture;
       this.style[this[`_${arrowType}`]] = arrowMap;
     }
+
+    // if (this.node.line) {
+    //   this.node.planeMaterial.uniforms.map.value = this.arrowTexture;
+    //   this.style[this[`_${arrowType}`]] = arrowMap;
+    // }
   }
 
   /**
@@ -85,25 +91,26 @@ export default class OverlayLineProxy extends BaseProxy {
     this.node.lineMaterialBottom.lineWidth = value;
     this.node.lineGeometryBottom.lineWidth = value;
 
-    this.node.lineGeometryBottom.points = this.isFlowCurve
-      ? this.node.getPoints(this.path, this.subdivide)
-      : this.node.style.path;
+    this.node.lineGeometryBottom.points = this.node.style.path;
 
-    this.node.style.width = value;
     this.node.lineGeometryTop.lineWidth = value;
     this.node.lineMaterialTop.lineWidth = value;
 
-    this.node.lineGeometryTop.points = this.isFlowCurve
-      ? this.node.getPoints(this.path, this.subdivide)
-      : this.node.style.path;
+    this.node.lineGeometryTop.points = this.node.style.path;
 
-    this.node.style.width = value;
-    this.node.arrowGeometry.lineWidth = value * 2.65;
-    this.node.arrowMaterial.lineWidth = value * 2.65;
+    this.node.arrowGeometry.lineWidth = value * 5;
+    this.node.arrowMaterial.lineWidth = value * 5;
 
-    this.node.arrowGeometry.points = this.isFlowCurve
-      ? this.node.getPoints(this.path, this.subdivide)
-      : this.node.style.path;
+    console.log('this.arrowGeometry', this.node.arrowGeometry);
+    console.log('Arrow Texture:', this.arrowTexture);
+
+    const arrowPoints = this.computePointArrowPos(this.node.style.path, value);
+    this.node.arrowGeometry.points = arrowPoints || [];
+
+    this.node.arrowMaterial.repeat.set(1, 1);
+    console.log('this.arrowHelper', this.node.arrowHelper);
+
+    this.node.arrowHelper.setLength(value * 3, value * 3, value * 3);
   }
 
   get width() {
@@ -145,8 +152,11 @@ export default class OverlayLineProxy extends BaseProxy {
     this.node.lineGeometryBottom.points = value || [];
     this.node.lineGeometryTop.points = value || [];
 
-    this.node.arrowGeometry.points = this.computePointA(value, this.node.style.width) || [];
-    // this.computeArrowGeometry(value, this.node.style.width);
+    const arrowPoints = this.computePointArrowPos(value, this.node.style.width);
+    console.log('Arrow Points:', arrowPoints);
+    this.node.arrowGeometry.points = arrowPoints || [];
+
+    this.updateArrowPath(value);
   }
 
   get path() {
@@ -159,6 +169,7 @@ export default class OverlayLineProxy extends BaseProxy {
   set color(value) {
     if (!this.node.line) return;
     if (value) {
+      this.node.arrowHelper.setColor(value);
       this.node.style.color = value;
       this.node.lineMaterialBottom.color.set(value);
     }
@@ -231,7 +242,7 @@ export default class OverlayLineProxy extends BaseProxy {
 
     this.node.arrowMaterial.faceCamera = Number(value) || 0;
     this.node.arrowGeometry.faceCamera = Number(value) || 0;
-    this.node.arrowGeometry.points = this.computePointA(this.path, this.style.width) || [];
+    this.node.arrowGeometry.points = this.computePointArrowPos(this.path, this.style.width) || [];
   }
 
   get faceCamera() {
@@ -256,11 +267,12 @@ export default class OverlayLineProxy extends BaseProxy {
     return null;
   }
 
-  /**
-   * @description 重新计算箭头几何
-   */
-  computeArrowGeometry(points, width) {
-    // const points = lineGeometry.attributes.position.array;
+  computePointArrowPos(points, width) {
+    if (points.length < 6) {
+      console.error('Points array is too short to compute the arrow.');
+      return [];
+    }
+
     const lastPoint = new Vector3(
       points[points.length - 3],
       points[points.length - 2],
@@ -272,27 +284,21 @@ export default class OverlayLineProxy extends BaseProxy {
       points[points.length - 4]
     );
 
-    // 计算延伸线条的方向和长度
     const direction = new Vector3().subVectors(lastPoint, secondLastPoint).normalize();
-    const length = width * 0.001; // 延伸线条的长度，稍长于线条宽度
-
-    // 创建延伸线条几何体
-    const segmentGeometry = new BufferGeometry();
+    const length = width * 1.249;
     const segmentVertices = new Float32Array([
       lastPoint.x,
       lastPoint.y,
-      lastPoint.z, // 延伸线条的起点
+      lastPoint.z,
       lastPoint.x + direction.x * length,
       lastPoint.y + direction.y * length,
-      lastPoint.z + direction.z * length // 延伸线条的终点
+      lastPoint.z + direction.z * length
     ]);
-    segmentGeometry.setAttribute('position', new BufferAttribute(segmentVertices, 3));
 
-    segmentGeometry.setIndex([0, 1]);
-    this.arrowGeometry = segmentGeometry;
+    return segmentVertices;
   }
 
-  computePointA(points, width) {
+  updateArrowPath(points) {
     const lastPoint = new Vector3(
       points[points.length - 3],
       points[points.length - 2],
@@ -304,27 +310,21 @@ export default class OverlayLineProxy extends BaseProxy {
       points[points.length - 4]
     );
 
-    // 计算延伸线条的方向和长度
     const direction = new Vector3().subVectors(lastPoint, secondLastPoint).normalize();
-    const length = width * 3; // 延伸线条的长度，稍长于线条宽度
+    const length = this.width * 3;
 
-    const adjustmentFactor = 0.01;
-    const adjustedStartPoint = new Vector3(
-      lastPoint.x - direction.x * adjustmentFactor,
-      lastPoint.y - direction.y * adjustmentFactor,
-      lastPoint.z - direction.z * adjustmentFactor
-    );
-
-    const segmentVertices = new Float32Array([
-      adjustedStartPoint.x,
-      adjustedStartPoint.y,
-      adjustedStartPoint.z, // 调整后的延伸线条起点
-      lastPoint.x + direction.x * length,
-      lastPoint.y + direction.y * length,
-      lastPoint.z + direction.z * length // 延伸线条的终点
-    ]);
-
-    return segmentVertices;
+    // this.node.arrowHelper.dispose();
+    // this.node.arrowHelper = new ArrowHelper(
+    //   direction,
+    //   lastPoint,
+    //   length,
+    //   this.color,
+    //   length,
+    //   length
+    // );
+    this.node.arrowHelper.setDirection(direction);
+    this.node.arrowHelper.setLength(length, length, length);
+    this.node.arrowHelper.position.set(lastPoint.x, lastPoint.y, lastPoint.z);
   }
 
   /**
