@@ -582,6 +582,7 @@
 * **components:** 修复打组的移除问题 ([f3f8c6e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f3f8c6e))
 * **components:** 修复第一人称落地的镜头歪问题 ([42c8adc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/42c8adc))
 * **components:** 修复第一人称碰撞失效的bug ([60bf95a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/60bf95a))
+* **components:** 修复点光源以及聚光灯helper删不掉的问题 ([6e4eb1e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e4eb1e))
 * **components:** 修复反射出现的断线问题 ([a7fb1e0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a7fb1e0))
 * **components:** 修复后处理统一设置参数不起效问题 ([eff231d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eff231d))
 * **components:** 修复环境光强度不起效设置bug ([a2c39f1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2c39f1))
