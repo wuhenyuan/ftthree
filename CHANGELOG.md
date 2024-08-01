@@ -189,6 +189,7 @@
 * **components:** 新增反射类案例 ([5d3b417](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d3b417))
 * **components:** 新增飞线属性repeat初始化 ([11babf6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/11babf6))
 * **components:** 新增高度效果、回退meshline修改内容、修复镜面材质程序编码问题 ([86111c1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/86111c1))
+* **components:** 新增高斯溅射模型兼容 ([eb2216d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eb2216d))
 * **components:** 新增更新组，解组功能 ([6b41a57](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6b41a57))
 * **components:** 新增过滤泛光 ([1f014d2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1f014d2))
 * **components:** 新增海洋材质 ([ff7bea5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ff7bea5))
@@ -691,10 +692,7 @@
 * **components:** 优化射线排除内容兼容代理对象和节点对象 ([8497bef](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8497bef))
 * **components:** 优化射线拾取精度问题，过滤包围盒的射线拾取 ([e3ec514](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e3ec514))
 * **components:** 优化实例化默认射线无法被选中问题 ([7ed8c92](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ed8c92))
-<<<<<<< Updated upstream
 * **components:** 优化事件标签 ([3a4860e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a4860e))
-=======
->>>>>>> Stashed changes
 * **components:** 优化事件标签 ([4a0958e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4a0958e))
 * **components:** 优化事件管理 ([5d75d55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d75d55))
 * **components:** 优化事件管理器事件移除单一事件会将同类型全部事件移除bug ([4c8f94a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c8f94a))

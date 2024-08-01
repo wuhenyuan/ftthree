@@ -34,6 +34,13 @@ export default class SpotLightProxy extends LightProxy {
     this.helper.update();
   }
 
+  remove() {
+    this.objects.lightLayer.remove(this.helper);
+    if (this.helper) this.helper.dispose();
+    this._animationManager.unload(''.concat('spotLight', 'update').concat(123123));
+    this.helper = null;
+  }
+
   get isHelper() {
     return this._isHelper;
   }
@@ -90,7 +97,9 @@ export default class SpotLightProxy extends LightProxy {
   set mapSize(value) {
     if (this._publishQuality && this._publishQuality.shadow!=='original') {
       const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
+      // eslint-disable-next-line prefer-destructuring
       this.node.shadow.mapSize.width = size[0];
+      // eslint-disable-next-line prefer-destructuring
       this.node.shadow.mapSize.width = size[1];
     } else {
       this.node.shadow.mapSize.width = value[0] || 2048;

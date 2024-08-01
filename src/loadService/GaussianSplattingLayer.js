@@ -58,7 +58,8 @@ class GuassianSplattingLayer {
         splatAlphaRemovalThreshold: 5,
         rotation: rotation || [0, 0, 0, 0],
         scale: scale || [10, 10, 10],
-        position: position || [0, 100, -1.2]
+        position: position || [0, 100, -1.2],
+        showLoadingUI: false
       }
     ]);
     return this.model;

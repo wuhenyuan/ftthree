@@ -19,6 +19,7 @@ export default class PointLightProxy extends LightProxy {
     } else {
       this.objects.lightLayer.remove(this.helper);
       if (this.helper) this.helper.dispose();
+      this.app.animationManager.unload('pointLight'.concat('Update_', this.node.uuid), this.updatePosition.bind(this));
       this.helper = null;
     }
     this._isHelper = value;
@@ -160,6 +161,9 @@ export default class PointLightProxy extends LightProxy {
 
   remove() {
     this.app.animationManager.unload('pointLight'.concat('Update_', this.node.uuid), this.updatePosition.bind(this));
+    this.objects.lightLayer.remove(this.helper);
+    if (this.helper) this.helper.dispose();
+    this.helper = null;
   }
 
   /**
