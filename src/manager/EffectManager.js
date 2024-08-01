@@ -25,7 +25,7 @@ import {
   ToneMappingEffect,
   ShaderPass
 } from 'postprocessing';
-import { Mesh, Object3D, Vector4, Color, Vector2, ShaderMaterial } from 'three';
+import { Mesh, Object3D, Vector4, Color, Vector2, ShaderMaterial, HalfFloatType } from 'three';
 import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
@@ -323,7 +323,8 @@ class EffectManager {
   addPostEffect(enable) {
     if (enable && !this.composer) {
       this.composer = new EffectComposer(this._renderer, {
-        multisampling: 0
+        multisampling: 0,
+        frameBufferType: HalfFloatType // 贴图自发光跟泛光修复
       });
       this._passes.renderPass = new RenderPass(this._scene, this._camera);
       this._passes.renderPass.name = 'renderPass';
@@ -466,7 +467,7 @@ class EffectManager {
    * @param {*} opts
    */
   addGlobalBloom(opts) {
-    const effect = new GlobalBloomEffect({
+    const effect = new GlobalBloomEffect(this._scene, this._camera, {
       blendFunction: BlendFunction.ADD,
       luminanceThreshold: opts.threshold || 0.01,
       luminanceSmoothing: 0.01,
@@ -805,7 +806,7 @@ class EffectManager {
 
   /**
    * @description 全局投影后处理
-   * @param {*} opts 
+   * @param {*} opts
    */
   addGtaoEffect(opts) {
     // const param = { intensity: 1, radius: 0.25, ...opts };
@@ -830,7 +831,6 @@ class EffectManager {
   }
 
   addOutputEffect() {
-  
     this._effectList.push(this._passes.outputPass);
   }
 

@@ -153,7 +153,7 @@ export default {
             "envHdr": "",
             "shadowEnabled": true,
             "toneMapping": "Linear",
-            "exposure": 9.5,
+            "exposure":1,
             "outputEncoding": 3001,
             "outputColorSpace": "srgb"
         },
@@ -317,7 +317,7 @@ export default {
                 },
                 "globalBloom": {
                     "enable": true,
-                    "strength": 0.3,
+                    "strength": 5,
                     "radius": 0.7,
                     "threshold": 0.7
                 },

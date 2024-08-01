@@ -46,12 +46,12 @@ export default class DirectionalLightProxy extends LightProxy {
     }
   }
 
-  _syncDirectionalLight() {
-    const i = this.node.position.clone();
-    i.sub(this.node.target.position);
-    if (this.node.target)this.node.target.position.copy(i);
-    this.node.position.addVectors(this.node.target.position, i);
-  }
+  // _syncDirectionalLight() {
+  //   const i = this.node.position.clone();
+  //   i.sub(this.node.target.position);
+  //   if (this.node.target)this.node.target.position.copy(i);
+  //   this.node.position.addVectors(this.node.target.position, i);
+  // }
 
   set position(value) {
     this._position = value;

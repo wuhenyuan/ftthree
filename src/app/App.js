@@ -216,7 +216,10 @@ class App {
       if (this.EffectManager.enable) {
         if (!this._clippingModel) {
           if (this.EffectManager.enableBloom) this.readyToBloom();
+          // const oldBackground = this.scene.background;
+          // this.scene.background = null;
           this.EffectManager.composer.render();
+          // this.scene.background = oldBackground;
         } else {
           // 单独渲染场景
           this.renderer.setRenderTarget(null);
@@ -811,18 +814,16 @@ class App {
     this._toneMapping = value;
   }
 
-
   get toneMapping() {
     return this._toneMapping;
   }
 
-  
   set toneMappingExposure(value) {
     this.renderer.toneMappingExposure = value;
   }
 
   get toneMappingExposure() {
-    return this.renderer.toneMappingExposure
+    return this.renderer.toneMappingExposure;
   }
 
   set background(opts) {
