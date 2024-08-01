@@ -54,7 +54,6 @@ export default class OverlayLineProxy extends BaseProxy {
       this.node.lineMaterialTop.uniforms.map.value = this.texture;
       this.style[this[`_${type}`]] = map;
     }
-    console.log('Arrow Texture:', this.arrowTexture);
     this.arrowTexture.wrapS = RepeatWrapping;
     this.arrowTexture.wrapT = RepeatWrapping;
 
@@ -101,14 +100,10 @@ export default class OverlayLineProxy extends BaseProxy {
     this.node.arrowGeometry.lineWidth = value * 5;
     this.node.arrowMaterial.lineWidth = value * 5;
 
-    console.log('this.arrowGeometry', this.node.arrowGeometry);
-    console.log('Arrow Texture:', this.arrowTexture);
-
     const arrowPoints = this.computePointArrowPos(this.node.style.path, value);
     this.node.arrowGeometry.points = arrowPoints || [];
 
     this.node.arrowMaterial.repeat.set(1, 1);
-    console.log('this.arrowHelper', this.node.arrowHelper);
 
     this.node.arrowHelper.setLength(value * 3, value * 3, value * 3);
   }
@@ -153,7 +148,6 @@ export default class OverlayLineProxy extends BaseProxy {
     this.node.lineGeometryTop.points = value || [];
 
     const arrowPoints = this.computePointArrowPos(value, this.node.style.width);
-    console.log('Arrow Points:', arrowPoints);
     this.node.arrowGeometry.points = arrowPoints || [];
 
     this.updateArrowPath(value);
@@ -161,6 +155,31 @@ export default class OverlayLineProxy extends BaseProxy {
 
   get path() {
     return this.node.style.path;
+  }
+
+  set soildColor(value) {
+    if (!this.node.line) return;
+    if (value) {
+      this.node.arrowHelper.setColor(value);
+      this.node.style.soildColor = value;
+      this.node.lineMaterialBottom.color.set(value);
+    }
+  }
+
+  get soildColor() {
+    return this.node.style.soildColor;
+  }
+
+  set textureColor(value) {
+    if (!this.node.line) return;
+    if (value) {
+      this.node.style.textureColor = value;
+      this.node.lineMaterialTop.color.set(value);
+    }
+  }
+
+  get textureColor() {
+    return this.node.style.textureColor;
   }
 
   /**

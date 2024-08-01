@@ -206,7 +206,6 @@ export default class FlowLineNode extends OverlayLineNode {
       const segmentMesh = new Mesh(meshSegment, this.arrowMaterial);
       segmentMesh.name = 'arrowMesh';
       this.arrowGeometry = meshSegment.geometry;
-      console.log('this.arrowMaterial', this.arrowMaterial);
 
       this.arrowHelper = new ArrowHelper(
         direction,
@@ -216,7 +215,6 @@ export default class FlowLineNode extends OverlayLineNode {
         length,
         length
       );
-      console.log('lastPoint', lastPoint);
       const lineGroup = new Group();
       lineGroup.add(lineBottom);
       lineGroup.add(lineTop);

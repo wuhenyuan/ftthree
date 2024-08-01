@@ -211,6 +211,9 @@ class App {
       this.camera.update();
       this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
       this.volumeLightRenderer.render();
+      this.camera.update(true, delta);
+      this.animationManager.excute(delta, time); //镜面材质需渲染前更新
+      this.volumeLightRenderer.render(delta);
       //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
       if (this.EffectManager.enable) {

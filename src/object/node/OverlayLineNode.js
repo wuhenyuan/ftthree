@@ -152,7 +152,6 @@ export default class OverlayLineNode extends BaseNode {
    */
   set repeat(value) {
     this._repeat = value;
-    console.log('this.line', this.line);
     if (this.line.repeat) this.line.repeat = value;
   }
 
