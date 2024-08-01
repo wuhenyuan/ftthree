@@ -355,8 +355,12 @@ export default class EventManager extends EventEmitter {
    */
   removeEventListener(event, fn, context, once) {
     let _fn;
-    if (BaseUtils.isString(fn) && this.tags.has(fn)) {
-      _fn = this.tags.get(fn);
+    if (BaseUtils.isString(fn) && (this.tags.has(fn) || this.tags.has(`${fn}${context?.uuid}`))) {
+      if (context) {
+        _fn = this.tags.get(`${fn}${context.uuid}`);
+      } else {
+        _fn = this.tags.get(fn);
+      }
     }
     // 根据标签删除
     if (_fn) this.removeListener(this.getEventName(event, context), _fn, context, once);
