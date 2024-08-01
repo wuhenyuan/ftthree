@@ -63,6 +63,7 @@ class BaseProxy extends Base {
    *
    * @param data
    * @param {string} data.type - node类型
+   * @param {string} data.id - node id
    */
   createNode(data) {
     const node = this.objects.createNode(data.type);
