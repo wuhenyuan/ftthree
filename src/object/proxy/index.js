@@ -38,6 +38,7 @@ import SmogProxy from './point/SmogProxy';
 import MaterialProxy from './MaterialProxy';
 import ProjectVideoProxy from './ProjectVideoProxy';
 import FlowLineProxy from './line/FlowLineProxy';
+import GuassianProxy from './GuassianProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -76,4 +77,5 @@ export default function registerProxy(context) {
   context.registerProxy(SmogProxy);
   context.registerProxy(MaterialProxy);
   context.registerProxy(ProjectVideoProxy);
+  context.registerProxy(GuassianProxy);
 }

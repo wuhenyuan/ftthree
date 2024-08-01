@@ -94,6 +94,11 @@ export default class ObjectManager {
     this.projectLayer = new Group();
     this.projectLayer.name = 'projectLayer';
     this.app.scene.add(this.projectLayer);
+
+    // 高斯溅射模型图层
+    this.guassianLayer = new Group();
+    this.guassianLayer.name = 'guassianLayer';
+    this.app.scene.add(this.guassianLayer);
   }
 
   /**
@@ -255,7 +260,7 @@ export default class ObjectManager {
       proxy = this.getObjectById(params);
     }
     if (proxy) {
-      if(proxy.remove)proxy.remove();
+      if (proxy.remove) proxy.remove();
       this.removeObject(proxy);
       // 移出相关动画
       this.app.animationManager.unload(`${proxy.name}Update_${proxy.id}`);
@@ -314,7 +319,7 @@ export default class ObjectManager {
       this.modelLayer.add(object.node);
     } else if (object.node.isLightNode) {
       this.lightLayer.add(object.node);
-    }else if (object.node.isEntityNode) {
+    } else if (object.node.isEntityNode) {
       this.entityLayer.add(object.node);
     } else if (object.node.isSpaceEffectNode) {
       this.spaceEffectLayer.add(object.node);
@@ -324,7 +329,7 @@ export default class ObjectManager {
       this.lightIconLayer.add(object.node);
     } else if (object.isHelper) {
       this.helperLayer.add(object.node);
-    }else if (object.node.isSkyGroup) {
+    } else if (object.node.isSkyGroup) {
       this.skyLayer.add(object.node);
     } else if (object.isGroup) {
       // object.node.objectManager = this;
@@ -339,6 +344,8 @@ export default class ObjectManager {
       this.materialCache[`${object.id}`] = object.style;
     } else if (object.isProjectVideo) {
       this.projectLayer.add(object.node.parent);
+    } else if(object.isGuassianSplat) {
+      this.guassianLayer.add(object.node);
     }
   }
 

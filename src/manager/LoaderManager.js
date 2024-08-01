@@ -3,8 +3,9 @@ import { LoadingManager, FileLoader, TextureLoader, VideoTexture } from 'three';
 import GlbLayer from '../loadService/GlbLayer';
 import FbxLayer from '../loadService/FbxLayer';
 import TileSetLayer from '../loadService/TileSetLayer';
+import GuassianSplattingLayer from '../loadService/GaussianSplattingLayer';
 import { ObjectUtils, BaseUtils } from '../utils';
-import  LoadingProgressManager from './LoadingProgressManager';
+import LoadingProgressManager from './LoadingProgressManager';
 
 /**
  * 加载器
@@ -16,6 +17,11 @@ class LoaderManager {
     this.glbLoader = new GlbLayer(app.renderer, this.mainManager, app.publicPath);
     this.fbxLoader = new FbxLayer(this.mainManager);
     this.tilesetLayer = new TileSetLayer(app.camera.object, app.renderer);
+    this.guassianSplattingLoader = new GuassianSplattingLayer(
+      app.renderer,
+      app.camera.object,
+      this.mainManager
+    );
     this.fileLoader = new FileLoader();
     this.textureLoader = new TextureLoader();
     this.progressManager = new LoadingProgressManager(app, this.mainManager);
@@ -53,28 +59,27 @@ class LoaderManager {
     let video;
     switch (extension) {
       case 'glb':
-      case 'gltf':{
-        const onProgress = (xhr) => {
+      case 'gltf': {
+        const onProgress = xhr => {
           // 此模型的下载进度
           this.progressManager.onLoadModelProgress(url, xhr.loaded, xhr.total);
-        }
+        };
 
         // 需要用每一个url 记录对应的
         let onLoad = () => {
           // 模型加载完成
-          this.progressManager.onModelLoaded(url)
-        }
+          this.progressManager.onModelLoaded(url);
+        };
 
-        const onDecrypted = (blob) => {
+        const onDecrypted = blob => {
           // 记录模型大小
           this.progressManager.setModelSize(url, blob.size);
-        }
-        result = this.glbLoader.addGltfModelAsync(_url, 
-          {
-            onProgress, 
-            onLoad, 
-            onDecrypted
-          });
+        };
+        result = this.glbLoader.addGltfModelAsync(_url, {
+          onProgress,
+          onLoad,
+          onDecrypted
+        });
         break;
       }
       case 'fbx':
@@ -113,6 +118,10 @@ class LoaderManager {
         video.muted = true;
         video.play();
         result = Promise.resolve(new VideoTexture(video));
+        break;
+      case 'splat':
+      case 'ply':
+        result = this.guassianSplattingLoader.addGuassianLayer(_url);
         break;
       default:
         // eslint-disable-next-line prefer-promise-reject-errors

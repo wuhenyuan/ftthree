@@ -58,7 +58,15 @@ export default class LightProxy extends BaseProxy {
     return this._specular;
   }
 
-  
+  remove() {
+    this.objects.lightLayer.remove(this.helper);
+    this.objects.lightLayer.remove(this.shadowHelper);
+    if (this.helper) this.helper.dispose();
+    if (this.shadowHelper) this.shadowHelper.dispose();
+    this.helper = null;
+    this.shadowHelper = null;
+  }
+
   /**
    *  序列化方法
    */

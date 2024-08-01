@@ -503,13 +503,13 @@ class EffectManager {
       edgeDetectionMode: EdgeDetectionMode.ULTRA,
       predicationMode: PredicationMode.COLOR
     });
-    this.smaaEffect = effect;
-    this.smaaEffect.enabled = opts.enable;
-    const pass = new EffectPass(this._camera, this.smaaEffect);
+    const pass = new EffectPass(this._camera, effect);
     pass.encodeOutput = true;
     pass.name = 'smaaPass';
     pass.enabled = opts.enable;
     this._passes.smaaPass = pass;
+    this._passes.smaaPass.smaaEffect = effect;
+    this._passes.smaaPass.smaaEffect.enabled = opts.enable;
     if (opts.enable) {
       this._effectList.push(pass);
     }

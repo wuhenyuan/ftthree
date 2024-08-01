@@ -317,8 +317,8 @@ export default {
                 },
                 "globalBloom": {
                     "enable": true,
-                    "strength": 5,
-                    "radius": 0.7,
+                    "strength": 0.3,
+                    "radius": 0.1,
                     "threshold": 0.7
                 },
                 "colorCorrect": {

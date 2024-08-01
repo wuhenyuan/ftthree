@@ -12,9 +12,9 @@ import Stats from 'three/addons/libs/stats.module';
 import App from '../src/App/App';
 // import config from './config';
 import bloomConfig from './bloomConfig';
-import MergeHelper from '../src/simplify/MergeHelper';
-import InstantiateHelper from '../src/simplify/InstantiateHelper';
-import SimplifyUtils from '../src/utils/SimplifyUtils';
+// import MergeHelper from '../src/simplify/MergeHelper';
+// import InstantiateHelper from '../src/simplify/InstantiateHelper';
+// import SimplifyUtils from '../src/utils/SimplifyUtils';
 
 
 const container = document.querySelector('#app');
@@ -36,32 +36,24 @@ console.log(app);
 
 
 window.ftApp = app;
-window.MergeHelper = new MergeHelper(app.objectManger.modelLayer);
-window.InstantiateHelper = new InstantiateHelper(app.objectManger.modelLayer);
-window.SimplifyUtils = SimplifyUtils;
-// setTimeout(()=>{
-//   app.objectManger.modelLayer.traverse((child)=>{
-//     if(child.isGroup)  {
-//       new MergeHelper(child).merge();
-//     }
-//   });
 
-  
-// },8000);
+const data = {
+  index:'虎丘-高斯溅射模型',
+  name:'虎丘-高斯溅射模型',
+  position:[0,0,0],
+  rotation:[0, -0.857, -0.514495, 6.123233995736766e-17],
+  scale: [1,1,1],
 
-// // 材质库
-// const materialData = {
-//   index: '瓷砖地板',
-//   url: 'http://10.0.3.243:60034/version-test/scene/12641/676758ba-7389-48be-8685-33f1e440d10d.glb'
-// };
-// app.create({
-//   ...materialData,
-//   type: 'material',
-//   name: materialData.index,
-//   id: materialData.index,
-//   visible: true
-// });
+}
 
-// // setTimeout(()=>{
-// //   app.helperManager.setupBoxHelpers(app.getObjectById('企事业单位01').node);
-// // },5000)
+app.create({
+  ...data,
+  type: 'guassianSplat',
+  name: data.index,
+  id: data.index,
+  visible: true,
+  url:'http://10.0.3.10/guassianModel/huqiu.splat'
+});
+
+
+

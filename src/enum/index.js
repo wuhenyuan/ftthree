@@ -113,7 +113,8 @@ const ProxyMappingType = {
   text: 'TextProxy',
   smog: 'Smog',
   material: 'Material',
-  projectVideo: 'ProjectVideo'
+  projectVideo: 'ProjectVideo',
+  guassianSplat:'GuassianSplat'
 };
 
 /**
@@ -152,7 +153,8 @@ const NodeMappingType = {
   tileSet: 'TileSet',
   text: 'Text',
   smog: 'Smog',
-  material: 'Material'
+  material: 'Material',
+  guassianSplat:'GuassianSplat'
 };
 
 /**

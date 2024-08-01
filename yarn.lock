@@ -1570,6 +1570,11 @@
     "@babel/runtime" "^7.12.0"
     gl-matrix "^3.4.0"
 
+"@mkkellogg/gaussian-splats-3d@^0.4.3":
+  version "0.4.3"
+  resolved "https://registry.npmmirror.com/@mkkellogg/gaussian-splats-3d/-/gaussian-splats-3d-0.4.3.tgz#aae175e5b5fd579eba60f845231c8302d54e2d2a"
+  integrity sha512-Vzxkicure41APdsfagCheexm6Ybr219SXTdJkgdmP9u8/poHTL1sHFG3fLjn+ljehNSlkW1ttDqQ4POqbpYy4g==
+
 "@nicolo-ribaudo/eslint-scope-5-internals@5.1.1-v1":
   version "5.1.1-v1"
   resolved "https://registry.npmmirror.com/@nicolo-ribaudo/eslint-scope-5-internals/-/eslint-scope-5-internals-5.1.1-v1.tgz#dbf733a965ca47b1973177dc0bb6c889edcfb129"
