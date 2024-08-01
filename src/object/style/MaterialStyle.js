@@ -274,9 +274,9 @@ export default class MaterialStyle extends BaseStyle {
           }
         }
 
-        if (property === 'alphaMap') {
-          material.transparent = true;
-        }
+        // if (property === 'alphaMap') {
+        //   material.transparent = true;
+        // }
       }
 
       material.needsUpdate = true;

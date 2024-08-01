@@ -282,7 +282,6 @@ export default class MirrorStyle extends MaterialStyle {
             return;
           const { matrixWorldAutoUpdate } = this.object.app.scene;
           this.object.app.scene.matrixWorldAutoUpdate = false;
-          this.object.app.rend
           el.material.update();
           this.object.app.scene.matrixWorldAutoUpdate = matrixWorldAutoUpdate;
         });
