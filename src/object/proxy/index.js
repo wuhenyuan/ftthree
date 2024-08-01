@@ -36,10 +36,7 @@ import TileSetProxy from './TileSetProxy';
 import TextProxy from './TextProxy';
 import SmogProxy from './point/SmogProxy';
 import MaterialProxy from './MaterialProxy';
-<<<<<<< Updated upstream
 import ProjectVideoProxy from './ProjectVideoProxy';
-=======
->>>>>>> Stashed changes
 import FlowLineProxy from './line/FlowLineProxy';
 
 // eslint-disable-next-line jsdoc/require-description
