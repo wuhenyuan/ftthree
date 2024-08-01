@@ -2,7 +2,7 @@ import EffectProxy from './EffectProxy';
 import { StyleMappingType } from '../../enum';
 // import StandardStyle from '../style/StandardStyle';
 import { ObjectUtils } from '../../utils';
-import { ClampToEdgeWrapping, Euler } from 'three';
+import { ClampToEdgeWrapping, Euler, Vector3 } from 'three';
 
 /**
  * @description 材质代理
