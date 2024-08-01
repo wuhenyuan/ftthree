@@ -288,7 +288,6 @@ export default class OverlayLineProxy extends BaseProxy {
 
   computePointArrowPos(points, width) {
     if (points.length < 6) {
-      console.error('Points array is too short to compute the arrow.');
       return [];
     }
 
