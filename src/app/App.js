@@ -211,10 +211,7 @@ class App {
       this.camera.update();
       this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
       this.volumeLightRenderer.render();
-      this.camera.update(true, delta);
-      this.animationManager.excute(delta, time); //镜面材质需渲染前更新
-      this.volumeLightRenderer.render(delta);
-      //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
+      // if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
       if (this.EffectManager.enable) {
         if (!this._clippingModel) {
@@ -237,10 +234,6 @@ class App {
         this.performance.update();
         this.performance.getRendereInfo();
       }
-      this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
-      this.volumeLightRenderer.render();
-      //  if (this.onBeforeSceneRender) this.onBeforeSceneRender();
-      TWEEN.update();
       this.scene.matrixWorldAutoUpdate = false;
       this.CSS3DRenderer.render(this.scene, this.camera.object);
       this.scene.matrixWorldAutoUpdate = true;
@@ -250,12 +243,6 @@ class App {
         camera: this.camera.object, // 相机
         size: this.renderer.getSize(new Vector2())
       });
-      // if (this._backgroundAutoRotationle) {
-      //   this.scene.backgroundRotation.y += 0.002;
-      // }
-      // if (this._environmentAutoRotationle) {
-      //   this.scene.environmentRotation.y += 0.002;
-      // }
     };
 
     this.render = () => {

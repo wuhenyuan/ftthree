@@ -135,6 +135,7 @@
 * **components:** 将outputencoding修改为outputspace.并新增对应方法 ([4bde730](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4bde730))
 * **components:** 接入rayhandle ([6e14e68](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e14e68))
 * **components:** 扩散地面新增蜂窝特效 ([bd6977e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd6977e))
+* **components:** 平行光更新位置 ([578c370](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/578c370))
 * **components:** 全局泛光部分参数调整 ([1113001](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1113001))
 * **components:** 扫光新增最大半径 ([6e4d4b3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e4d4b3))
 * **components:** 色彩调节bug修复 ([b3123d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b3123d6))
