@@ -314,7 +314,14 @@ export default class EventManager extends EventEmitter {
    * @param tag
    */
   addEventListener(event, fn, context, once, tag) {
-    if (BaseUtils.isValid(tag)) this.tags.set(tag, fn);
+    if (BaseUtils.isValid(tag)) {
+      if (context) {
+        this.tags.set(`${tag}${context.uuid}`, fn);
+      } else {
+        this.tags.set(tag, fn);
+      }
+      
+    }
     const _event = this.getEventName(event, context);
 
     if (context) {
