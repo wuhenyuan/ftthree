@@ -153,7 +153,7 @@ export default {
             "envHdr": "",
             "shadowEnabled": true,
             "toneMapping": "Linear",
-            "exposure":1,
+            "exposure":0,
             "outputEncoding": 3001,
             "outputColorSpace": "srgb"
         },

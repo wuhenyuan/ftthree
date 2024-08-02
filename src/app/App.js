@@ -410,6 +410,7 @@ class App {
       shadowEnabled: false
     };
     const params = BaseUtils.parseValue(renderer, defaultOpts);
+    debugger;
 
     // 是否为无背景
     const isNoBackgroud = background?.type === 'noBackGround';
@@ -449,7 +450,7 @@ class App {
     }
     this.renderer.setSize(this.size[0], this.size[1]);
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = params.exposure || 1;
+    this.renderer.toneMappingExposure = params.exposure;
     // this.renderer._useLegacyLights = true;
 
     // outputColorSpace的默认值应该为srgb空间,确保没有入参的时候，对齐diffuse效果与贴图颜色

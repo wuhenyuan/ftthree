@@ -52,16 +52,19 @@ class GuassianSplattingLayer {
   }
 
   addGuassianLayer(url, rotation, scale, position) {
-    this.model.addSplatScenes([
-      {
-        path: url,
-        splatAlphaRemovalThreshold: 5,
-        rotation: rotation || [0, 0, 0, 0],
-        scale: scale || [10, 10, 10],
-        position: position || [0, 100, -1.2],
-        showLoadingUI: false
-      }
-    ]);
+    const showLoadingUI = false; // 不显示Loading
+    this.model.addSplatScenes(
+      [
+        {
+          path: url,
+          splatAlphaRemovalThreshold: 5,
+          rotation: rotation || [0, 0, 0, 0],
+          scale: scale || [10, 10, 10],
+          position: position || [0, 100, 0]
+        }
+      ],
+      showLoadingUI
+    );
     return this.model;
   }
 }

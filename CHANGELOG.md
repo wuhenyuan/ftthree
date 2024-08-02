@@ -624,6 +624,7 @@
 * **components:** 修复loadconfig ([ec5ee1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ec5ee1b))
 * **components:** 修复Lut滤镜参数 ([ef31e36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ef31e36))
 * **components:** 修复msaa采样问题 ([b55e31d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b55e31d))
+* **components:** 修复renderer重复渲染 ([d698c17](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d698c17))
 * **components:** 修复soildLine的深度测试 ([3192ca7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3192ca7))
 * **components:** 修复ssr以及boxhelper的冲突 ([a1112f4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a1112f4))
 * **components:** 修复wallproxy的属性错误 ([99cd736](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/99cd736))
