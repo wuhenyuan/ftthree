@@ -263,11 +263,16 @@ export default class StandardStyle extends MaterialStyle {
       ((BaseUtils.isString(value) && value === this._envMap) ||
         (BaseUtils.isArray(value) &&
           BaseUtils.isArray(this._envMap) &&
-          value.join('`') === this._envMap.join('`')) ||
-        (BaseUtils.isArray(value) && value.length === 0)) &&
+          value.join('`') === this._envMap.join('`'))
+     ) &&
       value !== null
-    )
+    ) {
       return;
+    }
+    // 传入空数组手动置空清除纹理
+    if (BaseUtils.isArray(value) && value.length == 0) {
+      value = null;
+    }
     this._envMap = value;
     super.handleMapProperty('envMap', value);
   }

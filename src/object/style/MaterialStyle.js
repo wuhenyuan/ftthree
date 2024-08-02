@@ -171,7 +171,7 @@ export default class MaterialStyle extends BaseStyle {
     if (!this.object) return;
     let _value = value;
 
-    if (!BaseUtils.isArray(value) && property === 'envMap') {
+    if (BaseUtils.isValid(_value) && !BaseUtils.isArray(value) && property === 'envMap') {
       // 等距柱状纹理 使用数组路径区分
       _value = [value];
     }
