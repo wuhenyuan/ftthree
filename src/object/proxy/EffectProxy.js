@@ -163,6 +163,20 @@ export default class EffectProxy extends BaseProxy {
     return this._sweepTop;
   }
 
+
+  _clearClipping() {
+    this.node.traverse(el => {
+      if (el.isMesh) {
+        ObjectUtils.utilsTraverseMaterial(el.material, material => {
+          material.clippingPlanes = null;
+          material.clipShadows = false;
+        });
+      }
+    })
+    this._clippingModel = null;
+    this.app._clippingModel = false;
+  }
+
   _updateClippingPlane() {
     this.node.traverse(el => {
       if (el.isMesh) {
@@ -208,6 +222,7 @@ export default class EffectProxy extends BaseProxy {
    */
   set clippingModel(value) {
     const dst = this.app.getObjectById(value);
+    const animationName = `clippingModel_Update_${this.id}`;
     if (dst && value !== this.id) {
       this._clippingModel = value;
       const srcProps = this.app.propertiesManager.get(this.id);
@@ -224,12 +239,12 @@ export default class EffectProxy extends BaseProxy {
       }
 
       this.app.animationManager.regist(
-        `clippingModel_Update_${this.id}`,
+        animationName,
         this._updateClippingPlane.bind(this)
       );
     } else {
-      this._clippingModel = null;
-      this.app._clippingModel = false;
+      this._clearClipping.call(this);
+      this.app.animationManager.unload(animationName);
     }
   }
 
