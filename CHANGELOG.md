@@ -1,4 +1,4 @@
-## 1.0.1 (2024-08-01)
+## 1.0.1 (2024-08-02)
 
 
 ### ✨ Features | 新功能
@@ -490,6 +490,7 @@
 * **components:** 扩散地面扫光优化 ([cf49a0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf49a0f))
 * **components:** 模型节点、材质节点重命名问题 ([4e3ae96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e3ae96))
 * **components:** 模型炸开增加回调函数，以及修复楼层拆分示例 ([e151d04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e151d04))
+* **components:** 清理控制台 ([d790140](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d790140))
 * **components:** 去除ModelProxy里面与描边相关的无用字段 ([5cb776e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5cb776e))
 * **components:** 全局点击事件优化 ([8c695c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c695c7))
 * **components:** 删除132的patcj ([f6238b6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6238b6))
@@ -594,6 +595,7 @@
 * **components:** 修复平行光的阴影偏移 ([aca4ad2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aca4ad2))
 * **components:** 修复热力图特效地面的问题 ([dfc51a8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dfc51a8))
 * **components:** 修复色调映射的问题 ([1410c9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1410c9e))
+* **components:** 修复色调映射设置不起效的问题 ([2971289](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2971289))
 * **components:** 修复上升粒子 ([bc45e27](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bc45e27))
 * **components:** 修复上升粒子渐变色缺少首尾节点时效果不正确问题 ([69012a0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/69012a0))
 * **components:** 修复示例不出现问题 ([6aa40de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6aa40de))
@@ -703,6 +705,7 @@
 * **components:** 优化体积云与粒子的深度问题 ([4577329](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4577329))
 * **components:** 优化透明设置 ([709c5a1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/709c5a1))
 * **components:** 优化透明设置 ([a80bafe](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a80bafe))
+* **components:** 优化透明贴图设置 ([db161a4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/db161a4))
 * **components:** 优化图标文字坐标计算 ([54fc782](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/54fc782))
 * **components:** 优化纹理翻转功能 ([c8db268](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c8db268))
 * **components:** 优化线框透明度设置无效问题 ([3935068](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3935068))

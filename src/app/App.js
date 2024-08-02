@@ -410,7 +410,6 @@ class App {
       shadowEnabled: false
     };
     const params = BaseUtils.parseValue(renderer, defaultOpts);
-    debugger;
 
     // 是否为无背景
     const isNoBackgroud = background?.type === 'noBackGround';

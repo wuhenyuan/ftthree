@@ -106,14 +106,13 @@ class EffectManager {
     }
     this.addPostEffect(_config.postEffect.enable);
     if (_config.postEffect.enable) {
-      this.addGtaoEffect(_config.postEffect.ssao);
       this.addGlobalBloom(_config.postEffect.globalBloom);
       this.addSelectBloomEffect(_config.postEffect.bloom);
       this.addToneEffect();
-      // this.addBloomEffect(_config.postEffect.bloom);
       this.addNormalPass(_config.postEffect.ssr.enable);
       this.addSsrDepthPass();
       this.addSsrEffect(_config.postEffect.ssr);
+      this.addGtaoEffect(_config.postEffect.gtao);
       this.addDofEffect(_config.postEffect.dof);
       this.addLutEffect(_config.postEffect.lut);
       this.addColorCorrectEffect(_config.postEffect.colorCorrect);
@@ -324,7 +323,7 @@ class EffectManager {
     if (enable && !this.composer) {
       this.composer = new EffectComposer(this._renderer, {
         multisampling: 0,
-        frameBufferType: HalfFloatType // 贴图自发光跟泛光修复
+        frameBufferType: HalfFloatType // 贴图自发光跟泛光修复  
       });
       this._passes.renderPass = new RenderPass(this._scene, this._camera);
       this._passes.renderPass.name = 'renderPass';

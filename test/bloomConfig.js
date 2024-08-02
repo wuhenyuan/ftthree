@@ -153,7 +153,7 @@ export default {
             "envHdr": "",
             "shadowEnabled": true,
             "toneMapping": "Linear",
-            "exposure":0,
+            "exposure":1,
             "outputEncoding": 3001,
             "outputColorSpace": "srgb"
         },
@@ -301,7 +301,7 @@ export default {
                 },
                 "gtao": {
                     "enable": true,
-                    "radius": 0.5,
+                    "radius": 1,
                     "intensity": 0.57
                 },
                 "dof": {
