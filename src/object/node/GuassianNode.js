@@ -6,6 +6,7 @@
  * @FilePath: \ftthree\src\object\node\TileSetNode.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
+import { Box3 } from 'three';
 import BaseNode from './BaseNode';
 import { ObjectUtils } from '../../utils';
 
@@ -16,6 +17,8 @@ export default class GuassianNode extends BaseNode {
     super();
     this.isGuassianNode = true;
     this._model = null;
+    this.boxLocal = new Box3(); // 包围盒
+    ObjectUtils.utilsGetBoxLocal(this);
   }
 
   /**
@@ -49,16 +52,43 @@ export default class GuassianNode extends BaseNode {
     return this._model;
   }
 
+  set position(value) {
+   this._rotation = [];
+  }
 
-  /**
-   *  设置/获取对象是否接受阴影
-   */
-    get receiveShadow() {
-      return this._receiveShadow;
-    }
+  get position() {
+    return this.model;
+  }
 
-    set receiveShadow(value) {
-      this._receiveShadow = value;
-    }
+  set rotation(value) {
+    this._rotation = [];
+  }
+
+  get rotation() {
+    return this.model;
+  }
+
+  set scale(value) {
+    this._scale = value;
+
+  }
+
+  get scale() {
+    return this.model;
+  }
+
+  set boxLocal(value) {
+    this._boxLocal = value;
+   }
+ 
+   get boxLocal() {
+     return this._boxLocal;
+   }
+
+   removeFromParent() {
+    super.removeFromParent();
+    this._model = null;
+  }
+  
 }
 

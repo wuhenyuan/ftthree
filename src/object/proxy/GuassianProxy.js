@@ -18,7 +18,6 @@ export default class GuassianProxy extends BaseProxy {
     this.isGuassianSplat = true;
     this.box = new Box3();
     this._url = null; // 服务路径
-    this._size = null; // 比例
     this._removed = false;
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
@@ -77,6 +76,9 @@ export default class GuassianProxy extends BaseProxy {
       if (this.node) {
         this.load({ ...data });
         super.deserialize(data);
+        this.resetProperty('position', data);
+        this.resetProperty('rotation', data);
+        this.resetProperty('scale',data);
       }
     }
   }

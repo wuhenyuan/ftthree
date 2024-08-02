@@ -16,44 +16,37 @@ import bloomConfig from './bloomConfig';
 // import InstantiateHelper from '../src/simplify/InstantiateHelper';
 // import SimplifyUtils from '../src/utils/SimplifyUtils';
 
-
 const container = document.querySelector('#app');
 const stats = new Stats();
 stats.domElement.style.position = 'absolute';
 stats.domElement.style.top = '0px';
-container.appendChild( stats.domElement );
-
-
+container.appendChild(stats.domElement);
 
 const app = new App(container, bloomConfig);
 
-const update= () => {
+const update = () => {
   stats.update();
-}
+};
 app.animationManager.regist(`111stats`, update);
 
 console.log(app);
 
-
 window.ftApp = app;
 
 const data = {
-  index:'虎丘-高斯溅射模型',
-  name:'虎丘-高斯溅射模型',
-  position:[0,0,0],
-  rotation:[0, -0.857, -0.514495, 6.123233995736766e-17],
-  scale: [1,1,1],
-
-}
+  index: '虎丘-高斯溅射模型',
+  name: '虎丘-高斯溅射模型',
+  position: [0, 100, 0],
+  rotation: [0, 0, 0],
+  scale: [1, 1, 1]
+};
 
 app.create({
   ...data,
   type: 'guassianSplat',
+  // type: 'model',
   name: data.index,
   id: data.index,
   visible: true,
-  url:'http://10.0.3.10/guassianModel/huqiu.splat'
+  url: 'http://10.0.3.10/guassianModel/huqiu.splat'
 });
-
-
-
