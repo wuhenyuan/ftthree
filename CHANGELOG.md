@@ -493,6 +493,7 @@
 * **components:** 清理控制台 ([d790140](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d790140))
 * **components:** 去除ModelProxy里面与描边相关的无用字段 ([5cb776e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5cb776e))
 * **components:** 全局点击事件优化 ([8c695c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c695c7))
+* **components:** 全局投影初始化不生效的问题 ([539195d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/539195d))
 * **components:** 删除132的patcj ([f6238b6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f6238b6))
 * **components:** 删除相机控制器小写 ([ed92265](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ed92265))
 * **components:** 删除renderer次数限制 ([5ec5acc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5ec5acc))

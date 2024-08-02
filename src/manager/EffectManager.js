@@ -270,6 +270,7 @@ class EffectManager {
    */
   removeEffect(name) {
     const list = PostEffectType[name];
+
     if (list.length > 0) {
       for (let i = 0; i < list.length; i++) {
         const indexName = list[i];
@@ -323,7 +324,7 @@ class EffectManager {
     if (enable && !this.composer) {
       this.composer = new EffectComposer(this._renderer, {
         multisampling: 0,
-        frameBufferType: HalfFloatType // 贴图自发光跟泛光修复  
+        // frameBufferType: HalfFloatType // 贴图自发光跟泛光修复  
       });
       this._passes.renderPass = new RenderPass(this._scene, this._camera);
       this._passes.renderPass.name = 'renderPass';
