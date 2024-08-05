@@ -57,8 +57,7 @@ export default class DirectionalLightProxy extends LightProxy {
     this._position = value;
     if (this.node) {
       this.node.position.set(...value);
-      if (this.helper) this.helper.update();
-      if (this.shadowHelper) {
+      if (this.helper) {
         this.isHelper = false;
         this.isHelper = true;
       }

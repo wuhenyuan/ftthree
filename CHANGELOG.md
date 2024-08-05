@@ -1,4 +1,4 @@
-## 1.0.1 (2024-08-02)
+## 1.0.1 (2024-08-05)
 
 
 ### ✨ Features | 新功能
@@ -321,6 +321,7 @@
 * **components:** 修复floweffect不存在的问题 ([fc3080a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fc3080a))
 * **components:** 修复gtaopass开启关闭对色调映射的影响 ([cdb549d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cdb549d))
 * **components:** 修复helper位置变更问题 ([1204089](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1204089))
+* **components:** 修复helper问题 ([dcbcd19](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dcbcd19))
 * **components:** 修复lut ([dbeff77](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dbeff77))
 * **components:** 修复resize的问题 ([16df6ca](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/16df6ca))
 * **components:** 修复resize的问题 ([bac0a47](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bac0a47))
@@ -344,6 +345,7 @@
 * **components:** 优化泛光 ([7ffd045](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ffd045))
 * **components:** 优化图标文字显示 ([1988d5b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1988d5b))
 * **components:** 暂时注释掉outputpass ([ee9b5e7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ee9b5e7))
+* **components:** 增加清除剖切函数 ([27de344](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/27de344))
 * **components:** 增加helper判断 ([f49b95b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f49b95b))
 * **components:** 指针悬停事件，射线检测物体加入iconLayer ([d8dcc3f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d8dcc3f))
 * **components:** 组节点 ([97b32ac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/97b32ac))
