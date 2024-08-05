@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Vector3, LoopRepeat, LoopOnce } from 'three';
 import EffectProxy from './EffectProxy';
 import { StyleMappingType, ProxyMappingType, Layers } from '../../enum';
 import { ObjectUtils } from '../../utils';
@@ -356,8 +356,17 @@ export default class ModelProxy extends EffectProxy {
    * @description 编辑模型
    */
   displayOnly() {
-    const { modelLayer, entityLayer, iconLayer, layer, tileSetLayer, textLayer } = this.app.objects;
-    const allChildren = [modelLayer, entityLayer, iconLayer, layer, tileSetLayer, textLayer]
+    const { modelLayer, entityLayer, iconLayer, layer, tileSetLayer, textLayer, guassianLayer } =
+      this.app.objects;
+    const allChildren = [
+      modelLayer,
+      entityLayer,
+      iconLayer,
+      layer,
+      tileSetLayer,
+      textLayer,
+      guassianLayer
+    ]
       .map(layers => layers.children)
       .flat();
     allChildren.forEach(el => {
@@ -369,17 +378,36 @@ export default class ModelProxy extends EffectProxy {
   }
 
   /**
+   * @description 播放模型内置动画
+   * @param {string} action - 动画
+   * @param {boolean} isLoop - 是否循环
+   * @param direaction
+   * @param {boolean} saveLastFrame - 是否停止动画播放到最后一帧
+   */
+  playAnimation(action, isLoop = true, saveLastFrame = false, direaction = 1) {
+    const loopMode = isLoop ? LoopRepeat : LoopOnce;
+    const loopNum = isLoop ? Infinity : 1;
+
+    action.reset();
+    // eslint-disable-next-line no-param-reassign
+    action.timeScale = direaction;
+    action.setLoop(loopMode, loopNum).play();
+    // eslint-disable-next-line no-param-reassign
+    if (!isLoop && saveLastFrame) action.clampWhenFinished = Boolean(saveLastFrame);
+  }
+
+  /**
    * 设置模型动画状态
    *
    * @param jsonData
    */
   setAnimationState(jsonData) {
-    const { index, name, state, isAll, isLoop, saveLastFrame } = jsonData;
+    const { index, name, state, isAll, isLoop, saveLastFrame, direaction } = jsonData;
     const list = this.node.currentActions;
     const fun = (action, isPlay) => {
       if (!action) return;
-      if (isPlay) this.node.playAnimation(action, isLoop, saveLastFrame);
-      else this.node.stopAnimation(action);
+      if (isPlay) this.playAnimation(action, isLoop, saveLastFrame, direaction);
+      else action.stop();
     };
     if (isAll)
       list.forEach(i => {

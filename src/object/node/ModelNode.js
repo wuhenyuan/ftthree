@@ -2,7 +2,6 @@ import {
   Vector3,
   AnimationMixer,
   LoopRepeat,
-  LoopOnce,
   Group,
   InstancedMesh,
   Matrix4,
@@ -108,7 +107,7 @@ export default class ModelNode extends BaseNode {
     instancedGroup.isInstancedGroup = true;
 
     // const isJointAnimation = this.animationType === AnimationType.Joint;
-    const isJointAnimation = false;  // 引用模型都按飞动画处理
+    const isJointAnimation = false; // 引用模型都按飞动画处理
 
     const wMatrix = this.matrix.clone();
     new Matrix4().decompose(this.position, this.quaternion, this.scale);
@@ -204,7 +203,6 @@ export default class ModelNode extends BaseNode {
         } else {
           el.setMatrixAt(i, validMatrix[i]);
         }
-        
       }
 
       // 更新bounding
@@ -275,25 +273,6 @@ export default class ModelNode extends BaseNode {
 
   get model() {
     return this._model;
-  }
-
-  stopAnimation(action) {
-    action.stop();
-  }
-
-  /**
-   * @description 播放模型内置动画
-   * @param {string} action - 动画
-   * @param {boolean} isLoop - 是否循环
-   * @param {boolean} saveLastFrame - 是否停止动画播放到最后一帧
-   */
-  playAnimation(action, isLoop = true, saveLastFrame = false) {
-    const loopMode = isLoop ? LoopRepeat : LoopOnce;
-    const loopNum = isLoop ? Infinity : 1;
-    action.reset();
-    action.setLoop(loopMode, loopNum).play();
-    // eslint-disable-next-line no-param-reassign
-    if (!isLoop && saveLastFrame) action.clampWhenFinished = Boolean(saveLastFrame);
   }
 
   /**
