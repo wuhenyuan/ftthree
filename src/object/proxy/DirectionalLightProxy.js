@@ -31,8 +31,6 @@ export default class DirectionalLightProxy extends LightProxy {
         this.shadowHelper.dispose();
         this.shadowHelper = null;
       }
-      this.helper = null;
-      this.shadowHelper = null;
     }
     this._isHelper = value;
   }

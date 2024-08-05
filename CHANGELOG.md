@@ -397,6 +397,7 @@
 * **components): fix(components:** 调整水流密度等方法 ([ba4a8f5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ba4a8f5))
 * **components): fix(components:** 调整透明河流 ([cbc89bb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cbc89bb))
 * **components): fix(components:** 调整fxaa效果的显示 ([462e386](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/462e386))
+* **components): fix(components:** 区分阴影Helpr和灯光Helper ([7b0becb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7b0becb))
 * **components): fix(components:** 添加要素图层方法增加回调方法 ([67b405a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/67b405a))
 * **components): fix(components:** 修复环境光强度不起效设置bug ([7cefc20](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7cefc20))
 * **components): fix(components:** 修复hdr切换bug ([4c6a86c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c6a86c))
