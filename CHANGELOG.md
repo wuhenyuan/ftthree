@@ -110,6 +110,7 @@
 * **components:** 泛光bug修复 ([366ddaf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/366ddaf))
 * **components:** 封装基类，完善entity类 ([9bfd878](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9bfd878))
 * **components:** 高度雾源码修改，调试修复 ([7cce2d1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7cce2d1))
+* **components:** 高斯泼溅的节点部分参数补充 ([8db61a9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8db61a9))
 * **components:** 更改 上升粒子与喷射粒子的速度比例 ([e2b544d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2b544d))
 * **components:** 更改 天空盒无背景从黑色背景更改为全透明背景 ([06ac494](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/06ac494))
 * **components:** 更换轴为threejs默认轴 ([0e2f810](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0e2f810))

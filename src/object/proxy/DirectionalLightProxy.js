@@ -59,8 +59,8 @@ export default class DirectionalLightProxy extends LightProxy {
       this.node.position.set(...value);
       if (this.helper) this.helper.update();
       if (this.shadowHelper) {
-        this.helper = false;
-        this.helper = true;
+        this.isHelper = false;
+        this.isHelper = true;
       }
     }
   }
@@ -108,6 +108,7 @@ export default class DirectionalLightProxy extends LightProxy {
   }
 
   get mapSize() {
+
     return this.node.shadow.mapSize;
   }
 
@@ -188,6 +189,7 @@ export default class DirectionalLightProxy extends LightProxy {
     if (this.helper) {
       this.isHelper = false;
       this.isHelper = true;
+
     }
   }
 
