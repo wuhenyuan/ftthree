@@ -33,20 +33,20 @@ console.log(app);
 
 window.ftApp = app;
 
-const data = {
-  index: '虎丘-高斯溅射模型',
-  name: '虎丘-高斯溅射模型',
-  position: [0, 100, 0],
-  rotation: [0, 0, 0],
-  scale: [1, 1, 1]
-};
+// const data = {
+//   index: '虎丘-高斯溅射模型',
+//   name: '虎丘-高斯溅射模型',
+//   position: [0, 100, 0],
+//   rotation: [0, 0, 0],
+//   scale: [1, 1, 1]
+// };
 
-app.create({
-  ...data,
-  type: 'guassianSplat',
-  // type: 'model',
-  name: data.index,
-  id: data.index,
-  visible: true,
-  url: 'http://10.0.3.10/guassianModel/huqiu.splat'
-});
+// app.create({
+//   ...data,
+//   type: 'guassianSplat',
+//   // type: 'model',
+//   name: data.index,
+//   id: data.index,
+//   visible: true,
+//   url: 'http://10.0.3.10/guassianModel/huqiu.splat'
+// });

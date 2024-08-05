@@ -13,17 +13,17 @@ class GuassianSplattingLayer {
   }
 
   initLoader(manager) {
-    const MANAGER = manager || new LoadingManager();
+   this.MANAGER = manager || new LoadingManager();
     // MANAGER.onStart = (url, itemsLoaded, itemsTotal) => {
     //   console.log(`Started loading file: ${url}\nLoaded ${itemsLoaded} of ${itemsTotal} files.`);
     // };
-    MANAGER.onLoad = () => {
+    this.MANAGER.onLoad = () => {
       console.log('Loading complete!');
     };
     // MANAGER.onProgress = (url, itemsLoaded, itemsTotal) => {
     //   console.log(`Loading file: ${url}\nLoaded ${itemsLoaded} of ${itemsTotal} files.`);
     // };
-    MANAGER.onError = url => {
+    this.MANAGER.onError = url => {
       console.log(`There was an error loading ${url}`);
     };
     this.model = new GaussianSplats3D.DropInViewer({
@@ -45,7 +45,7 @@ class GuassianSplattingLayer {
       focalAdjustment: 1.0,
       logLevel: GaussianSplats3D.LogLevel.None,
       sphericalHarmonicsDegree: 0,
-      enableOptionalEffects: false,
+      enableOptionalEffects: true,// 允许修改不透明度调整
       plyInMemoryCompressionLevel: 2,
       freeIntermediateSplatData: false
     });
@@ -63,7 +63,8 @@ class GuassianSplattingLayer {
           position: position || [0, 100, 0]
         }
       ],
-      showLoadingUI
+      showLoadingUI,
+      this.MANAGER.onLoad  // 配合loading
     );
     return this.model;
   }

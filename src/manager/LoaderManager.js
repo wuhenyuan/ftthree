@@ -66,7 +66,7 @@ class LoaderManager {
         };
 
         // 需要用每一个url 记录对应的
-        let onLoad = () => {
+        const onLoad = () => {
           // 模型加载完成
           this.progressManager.onModelLoaded(url);
         };

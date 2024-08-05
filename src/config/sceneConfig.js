@@ -1655,6 +1655,7 @@ const sceneConfig = {
       rotation: [0, 0, 0]
     }
   ],
+  guassians:[],
   attribution: false
 };
 

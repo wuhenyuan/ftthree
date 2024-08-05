@@ -12,6 +12,8 @@ import { ObjectUtils } from '../../utils';
 
 export default class GuassianNode extends BaseNode {
   static type = 'GuassianSplat';
+  
+  static isReady = false; // 加载完成后设置true
 
   constructor() {
     super();
@@ -51,31 +53,7 @@ export default class GuassianNode extends BaseNode {
   get model() {
     return this._model;
   }
-
-  set position(value) {
-   this._rotation = [];
-  }
-
-  get position() {
-    return this.model;
-  }
-
-  set rotation(value) {
-    this._rotation = [];
-  }
-
-  get rotation() {
-    return this.model;
-  }
-
-  set scale(value) {
-    this._scale = value;
-
-  }
-
-  get scale() {
-    return this.model;
-  }
+  
 
   set boxLocal(value) {
     this._boxLocal = value;

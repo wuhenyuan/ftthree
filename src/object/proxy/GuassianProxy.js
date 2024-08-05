@@ -20,7 +20,6 @@ export default class GuassianProxy extends BaseProxy {
     this._url = null; // 服务路径
     this._removed = false;
     this.signRegistUpdate = false;
-    this.isReady = true;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
   }
 
@@ -95,20 +94,6 @@ export default class GuassianProxy extends BaseProxy {
     this.node = node;
   }
 
-  /**
-   * @description 设置/获取3dtiles资源路径
-   * @param {string}  value - 资源路径
-   */
-  set url(value) {
-    if (!value || !this.node) return;
-    setTimeout(() => {
-      this.load(value);
-    });
-  }
-
-  get url() {
-    return this._url;
-  }
 
   update() {
   }

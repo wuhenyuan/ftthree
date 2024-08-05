@@ -213,7 +213,6 @@ export default class ModelProxy extends EffectProxy {
   async deserialize(data) {
     if (data.url && (data.url !== this.url || !this.node)) {
       this.createNode(data);
-
       if (data.useStyle !== undefined) this.useStyle = data.useStyle; // 对象是否允许修改材质样式
       if (data.parent?.isProxy) this.parent = data.parent;
       if (this.node) {
