@@ -344,6 +344,7 @@
 * **components:** 优化材质库颜色转换问题 ([1c9a61a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1c9a61a))
 * **components:** 优化点光源跟随相机逻辑 ([b6a1c43](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b6a1c43))
 * **components:** 优化泛光 ([7ffd045](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7ffd045))
+* **components:** 优化高斯模型无法初始化的问题 ([78f8204](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/78f8204))
 * **components:** 优化图标文字显示 ([1988d5b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1988d5b))
 * **components:** 暂时注释掉outputpass ([ee9b5e7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ee9b5e7))
 * **components:** 增加清除剖切函数 ([27de344](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/27de344))

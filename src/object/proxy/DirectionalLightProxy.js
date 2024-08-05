@@ -90,6 +90,7 @@ export default class DirectionalLightProxy extends LightProxy {
   }
 
   set castShadow(value) {
+    this._castShadow = value;
     this.node.castShadow = value;
     this.isHelper = value;
   }
