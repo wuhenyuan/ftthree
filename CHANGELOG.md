@@ -496,6 +496,7 @@
 * **components:** 模型节点、材质节点重命名问题 ([4e3ae96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e3ae96))
 * **components:** 模型炸开增加回调函数，以及修复楼层拆分示例 ([e151d04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e151d04))
 * **components:** 清理控制台 ([d790140](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d790140))
+* **components:** 区分阴影Helpr和灯光Helper ([645de7d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/645de7d))
 * **components:** 去除ModelProxy里面与描边相关的无用字段 ([5cb776e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5cb776e))
 * **components:** 全局点击事件优化 ([8c695c7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8c695c7))
 * **components:** 全局投影初始化不生效的问题 ([539195d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/539195d))

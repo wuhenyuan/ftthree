@@ -44,15 +44,15 @@ export default class DirectionalLightProxy extends LightProxy {
   updateHelper() {
     if (this.helper) {
       this.node.updateMatrixWorld(true);
-      if (this.castShadow) {
-        this.node.shadow.updateMatrices(this.node);
-        this.shadowHelper.camera.updateProjectionMatrix();
-        this.shadowHelper.updateMatrixWorld();
-        // this._syncDirectionalLight();
-        this.shadowHelper.update();
-      }
       if (this.node.target) this.node.target.updateMatrixWorld(true);
       this.helper.update();
+    }
+    if (this.castShadow && this.shadowHelper) {
+      this.node.shadow.updateMatrices(this.node);
+      this.shadowHelper.camera.updateProjectionMatrix();
+      this.shadowHelper.updateMatrixWorld();
+      // this._syncDirectionalLight();
+      this.shadowHelper.update();
     }
   }
 
@@ -93,6 +93,7 @@ export default class DirectionalLightProxy extends LightProxy {
 
   set castShadow(value) {
     this.node.castShadow = value;
+    this.isHelper = value;
   }
 
   get castShadow() {
