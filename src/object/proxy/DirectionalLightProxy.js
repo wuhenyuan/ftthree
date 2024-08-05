@@ -95,7 +95,7 @@ export default class DirectionalLightProxy extends LightProxy {
   }
 
   get castShadow() {
-    return this._castShadow;
+    return this.node.castShadow;
   }
 
   set mapSize(value) {
