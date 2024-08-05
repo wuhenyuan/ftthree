@@ -615,7 +615,7 @@ class App {
   // 增加高中低端适配策略  阴影贴图，设备分辨率，effect(后处理), 贴图质量
   set quality(value) {
     this._quality = value;
-    switch (value.quality) {
+    switch (value?.quality) {
       case 'original': // 原始质量
       case 'high':
         this.renderer.setPixelRatio(Math.min(1.0 * window.devicePixelRatio, 2)); // resolution
