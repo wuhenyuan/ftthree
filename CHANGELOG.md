@@ -35,6 +35,7 @@
 * **components): feat(components:** 新增纹理飞线 ([06830e3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/06830e3))
 * **components): feat(components:** 修复boxhelper对groupnode无效的问题 ([2c959a9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2c959a9))
 * **components): feat(components:** 修复helper位置变更问题 ([9b94c6a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9b94c6a))
+* **components): feat(components:** 修复helper问题 ([89aa2aa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/89aa2aa))
 * **components): feat(components:** 修复resize的问题 ([321d919](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/321d919))
 * **components): feat(components:** 修改后处理bug ([68efde9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/68efde9))
 * **components): feat(components:** hdr类以及背景类调整 ([4fd4e73](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4fd4e73))

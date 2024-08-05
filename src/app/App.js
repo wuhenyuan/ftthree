@@ -516,7 +516,8 @@ class App {
       effects = [],
       group = [],
       texts = [],
-      tileSets = []
+      tileSets = [],
+      guassians = []
     } = params;
     const loading = res => {
       if (params.loading) params.loading(res);
@@ -528,6 +529,7 @@ class App {
 
     const objects = models
       .concat(tileSets)
+      .concat(guassians)
       .concat(group)
       .concat(icons)
       .concat(layers)

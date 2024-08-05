@@ -13,16 +13,24 @@ export default class DirectionalLightProxy extends LightProxy {
     if (value) {
       if (!this.helper) {
         this.helper = new DirectionalLightHelper(this.node, 5);
-        this.shadowHelper = new CameraHelper(this.node.shadow.camera);
         // this.node.add(this.helper);
         this.objects.lightLayer.add(this.helper);
+      }
+      if (this.castShadow && !this.shadowHelper) {
+        this.shadowHelper = new CameraHelper(this.node.shadow.camera);
         this.objects.lightLayer.add(this.shadowHelper);
       }
     } else {
-      this.objects.lightLayer.remove(this.helper);
-      this.objects.lightLayer.remove(this.shadowHelper);
-      if (this.helper) this.helper.dispose();
-      if (this.shadowHelper) this.shadowHelper.dispose();
+      if (this.helper) {
+        this.objects.lightLayer.remove(this.helper);
+        this.helper.dispose();
+        this.helper = null;
+      }
+      if (this.shadowHelper) {
+        this.objects.lightLayer.remove(this.shadowHelper);
+        this.shadowHelper.dispose();
+        this.shadowHelper = null;
+      }
       this.helper = null;
       this.shadowHelper = null;
     }
@@ -36,13 +44,15 @@ export default class DirectionalLightProxy extends LightProxy {
   updateHelper() {
     if (this.helper) {
       this.node.updateMatrixWorld(true);
-      if (this.castShadow) this.node.shadow.updateMatrices(this.node);
+      if (this.castShadow) {
+        this.node.shadow.updateMatrices(this.node);
+        this.shadowHelper.camera.updateProjectionMatrix();
+        this.shadowHelper.updateMatrixWorld();
+        // this._syncDirectionalLight();
+        this.shadowHelper.update();
+      }
       if (this.node.target) this.node.target.updateMatrixWorld(true);
       this.helper.update();
-      this.shadowHelper.camera.updateProjectionMatrix();
-      this.shadowHelper.updateMatrixWorld();
-      // this._syncDirectionalLight();
-      this.shadowHelper.update();
     }
   }
 
@@ -107,7 +117,6 @@ export default class DirectionalLightProxy extends LightProxy {
   }
 
   get mapSize() {
-
     return this.node.shadow.mapSize;
   }
 
@@ -188,7 +197,6 @@ export default class DirectionalLightProxy extends LightProxy {
     if (this.helper) {
       this.isHelper = false;
       this.isHelper = true;
-
     }
   }
 

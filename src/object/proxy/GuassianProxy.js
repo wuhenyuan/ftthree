@@ -20,6 +20,7 @@ export default class GuassianProxy extends BaseProxy {
     this._url = null; // 服务路径
     this._removed = false;
     this.signRegistUpdate = false;
+    this.isReady = true;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
   }
 
