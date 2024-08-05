@@ -535,10 +535,11 @@ class App {
       .concat(layers)
       .concat(effects)
       .concat(texts)
+      .concat(guassians)
       .concat(spaceEffect || []);
 
     // 需要知道准确的架子啊
-    let set = new Set();
+    const set = new Set();
     models.forEach(model => set.add(model.url));
     this.modelCount = set.size;
 
