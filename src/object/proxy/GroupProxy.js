@@ -34,11 +34,9 @@ export default class GroupProxy extends LayerProxy {
         el.updateTransForm('rotate');
         el.updateTransForm('scale');
       });
-      
     } else {
       super.updateTransForm(obj);
     }
-    
   }
 
   shouldDeserialize() {}
@@ -48,21 +46,21 @@ export default class GroupProxy extends LayerProxy {
    */
   serialize() {} //
 
-   /**
+  /**
    * 反序列化子对象
    *
    * @param children - 子节点内容
    * @param complete - 完成触发事件
    */
-   deserializeChildren(children, complete) {
+  deserializeChildren(children, complete) {
     if (!children || !children.length) return;
-    const _complete = (obj) => {
+    const _complete = obj => {
       if (complete) complete(obj);
-    }
-    const _child0 = [];  // 需重建子节点
-    const _child1 = [];  // 已建子节点
+    };
+    const _child0 = []; // 需重建子节点
+    const _child1 = []; // 已建子节点
     children.forEach(el => {
-      if(!this.app.getObjectById(el.id)) _child0.push(el);
+      if (!this.app.getObjectById(el.id)) _child0.push(el);
       else _child1.push(el);
     });
     if (_child0.length) super.deserializeChildren(_child0, _complete);
@@ -73,8 +71,6 @@ export default class GroupProxy extends LayerProxy {
       this.add(obj);
     });
   }
-
- 
 
   /**
    * @description 移除组节点
@@ -97,9 +93,8 @@ export default class GroupProxy extends LayerProxy {
       super.removeNode(node);
       // this.node.removeEventListener(`change`, this.boundUpdateTransFormHandler);
     } else if (node && node.isObject3D) {
-        this.node.remove(node);
-      }
-    
+      this.node.remove(node);
+    }
   }
 
   removeSingleObject(object, force) {
@@ -107,7 +102,7 @@ export default class GroupProxy extends LayerProxy {
     if (!force) {
       this.addFromLastParent(object.node);
     }
-    if (object.node.block_removed_event) {
+    if (object?.node.block_removed_event) {
       // delete object.node.block_removed_event;
       object.node.block_removed_event = undefined;
     }
@@ -149,5 +144,4 @@ export default class GroupProxy extends LayerProxy {
     this.remove(this.children, false);
     this.objects.remove(this);
   }
-
 }
