@@ -15,7 +15,7 @@ export default class LayerProxy extends BaseProxy {
     super.add(object);
     if (object.node && this.node) {
       this.node.add(object.node);
-      if (object.node.isInstanced) {
+      if (object.isInstanced) {
         object.node.updateMatrixWorld(true);
         object.node.updateInstance();
       }
