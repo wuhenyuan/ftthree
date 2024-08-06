@@ -1,4 +1,4 @@
-## 1.0.1 (2024-08-05)
+## 1.0.1 (2024-08-06)
 
 
 ### ✨ Features | 新功能
@@ -497,6 +497,7 @@
 * **components:** 解决sdk jpeg无法打包问题 ([be0db5e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/be0db5e))
 * **components:** 空值报错问题 ([29270c4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/29270c4))
 * **components:** 扩散地面扫光优化 ([cf49a0f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf49a0f))
+* **components:** 路网材质丢弃继承属性的恢复 ([595a8dd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/595a8dd))
 * **components:** 模型节点、材质节点重命名问题 ([4e3ae96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4e3ae96))
 * **components:** 模型炸开增加回调函数，以及修复楼层拆分示例 ([e151d04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e151d04))
 * **components:** 清理控制台 ([d790140](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d790140))
@@ -598,6 +599,7 @@
 * **components:** 修复第一人称碰撞失效的bug ([60bf95a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/60bf95a))
 * **components:** 修复点光源以及聚光灯helper删不掉的问题 ([6e4eb1e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e4eb1e))
 * **components:** 修复反射出现的断线问题 ([a7fb1e0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a7fb1e0))
+* **components:** 修复高斯位置 ([bebe149](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bebe149))
 * **components:** 修复后处理统一设置参数不起效问题 ([eff231d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eff231d))
 * **components:** 修复环境光强度不起效设置bug ([a2c39f1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2c39f1))
 * **components:** 修复绘制工具移动图层，引用模型不跟随移动问题 ([da66aea](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/da66aea))
