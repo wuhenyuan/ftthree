@@ -83,7 +83,12 @@ export default class LayerProxy extends BaseProxy {
   removeFromParent() {
     super.removeFromParent(this);
     ObjectUtils.utilsTraverseData(this, object => {
-      if (object !== this) object.removeFromParent(); // remove child
+      if (object !== this) {
+        // remove child proxy
+        object.removeFromParent(); 
+        // proxy的node的层级关系不一定和proxy对应额外处理
+        object.node?.removeFromParent(); 
+      }
     });
   }
 }
