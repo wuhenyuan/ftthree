@@ -69,8 +69,8 @@ class GuassianSplattingLayer {
           path: url,
           splatAlphaRemovalThreshold: 5,
           rotation: rotation || [0, 0, 0, 0],
-          scale: scale || [10, 10, 10],
-          position: position || [0, 100, 0]
+          scale: scale || [1, 1, 1],
+          position: position || [0, 0, 0]
         }
       ],
       showLoadingUI,

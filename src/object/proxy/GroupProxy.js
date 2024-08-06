@@ -77,7 +77,7 @@ export default class GroupProxy extends LayerProxy {
    * @param {proxy} object
    * @param {boolean} force -  true：强制移除（移出场景） false: 仅移除组
    */
-  remove(object, force = true) {
+  remove(object, force = false) {
     if (Array.isArray(object)) {
       const child = object;
       for (let i = child.length - 1; i >= 0; i--) {
