@@ -26,7 +26,7 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   }
 
   reset(data) {
-    super.reset(data);
+    // super.reset(data);
     this.resetProperties(
       ['color', 'alphaMap', 'alphaMap1', 'intensity', 'speed', 'density', 'density1'],
       data
