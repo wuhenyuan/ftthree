@@ -101,9 +101,9 @@ export default class VolumeLightProxy extends BaseProxy {
    * @param source
    * @param {object} params - 参数
    */
-  copy() {
-    // super.copy(source);
-    // this.deserialize(source);
-    // return this;
+  copy(source) {
+    super.copy(source);
+    this.deserialize(source);
+    return this;
   }
 }
