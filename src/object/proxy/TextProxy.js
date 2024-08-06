@@ -152,4 +152,15 @@ export default class TextProxy extends BaseProxy {
       }
     }
   }
+
+  /**
+   * @description 克隆对象
+   * @param source
+   * @param {object} params - 参数
+   */
+  copy(source) {
+    super.copy(source);
+    this.deserialize(source);
+    return this;
+  }
 }
