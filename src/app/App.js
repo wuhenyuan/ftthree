@@ -538,7 +538,7 @@ class App {
       .concat(guassians)
       .concat(spaceEffect || []);
 
-    // 需要知道准确的架子啊
+    // 知道下载模型数量会更准确
     const set = new Set();
     models.forEach(model => set.add(model.url));
     this.modelCount = set.size;
