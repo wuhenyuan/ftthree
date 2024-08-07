@@ -47,8 +47,8 @@ export default class LayerProxy extends BaseProxy {
    */
   async deserialize(data) {
     this.createNode(data);
+    super.deserialize(data);
     const complete = () => {
-      super.deserialize(data);
       if (data.complete) data.complete();
     }
     this.deserializeChildren(data.children, complete);
