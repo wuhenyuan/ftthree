@@ -81,14 +81,31 @@ export default class HelperManager {
     ObjectUtils.utilsArrayRemoveNode(this.mouseHelpers, helper);
   }
 
+  // updateMouseHelper(result) {
+  //   this.mouseHelpers.forEach(el => {
+  //     if (el.visible || el.node.visible) {
+  //         if (el.isHelper) el.position = result.position;
+  //         if (el.isProxy) el.fitToPoint(result.position);
+  //     }
+  //   });
+  // }
+
   updateMouseHelper(result) {
     this.mouseHelpers.forEach(el => {
       if (el.visible || el.node.visible) {
-        if (el.isHelper) el.position = result.position;
-        if (el.isProxy) el.fitToPoint(result.position);
+        if (el === this.crossCurve) {
+          if (el.follwMouse) {
+            if (el.isHelper) el.position = result.position;
+            if (el.isProxy) el.fitToPoint(result.position);
+          }
+        } else {
+          if (el.isHelper) el.position = result.position;
+          if (el.isProxy) el.fitToPoint(result.position);
+        }
       }
     });
   }
+
 
   /**
    * @description 选中高亮对象
