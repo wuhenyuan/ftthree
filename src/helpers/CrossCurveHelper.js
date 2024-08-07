@@ -28,7 +28,7 @@ export default class CrossCurveHelper extends BaseHelper {
 
     this.node.renderOrder = this.rendererOrder;
     this.visible = false;
-    this.fllowMouse = true;
+    this.followMouse = true;
     this._position = [0, 0, 0];
     this.ignoreRaycast = true;
   }

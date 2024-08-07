@@ -94,7 +94,7 @@ export default class HelperManager {
     this.mouseHelpers.forEach(el => {
       if (el.visible || el.node.visible) {
         if (el === this.crossCurve) {
-          if (el.follwMouse) {
+          if (el.followMouse) {
             if (el.isHelper) el.position = result.position;
             if (el.isProxy) el.fitToPoint(result.position);
           }
