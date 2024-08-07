@@ -235,7 +235,6 @@ export default class RiverLineProxy extends BaseProxy {
    * @param {number} value -流速
    */
   set flowSpeed(value) {
-    if (this._direction === value) return;
     this._flowSpeed = value;
   }
 
