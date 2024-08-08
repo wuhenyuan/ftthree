@@ -821,6 +821,16 @@ class App {
 
   set background(opts) {
     let videoDom;
+    // 不是无背景类型且类型与url都不变时 不再重新给background赋值
+    if (
+      opts.type !== 'noBackGround' &&
+      opts.type === this._background?.type &&
+      opts.value === this._background.value
+    ) {
+      this._background = opts;
+      this.backgroundRotationY = opts.backgroundRotationY;
+      return;
+    }
     switch (opts.type) {
       case 'video':
         videoDom = document.createElement('video');
