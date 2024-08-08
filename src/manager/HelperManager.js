@@ -99,6 +99,7 @@ export default class HelperManager {
             if (el.isProxy) el.fitToPoint(result.position);
           }
         } else {
+          // eslint-disable-next-line no-lonely-if
           if (el.isHelper) el.position = result.position;
           if (el.isProxy) el.fitToPoint(result.position);
         }

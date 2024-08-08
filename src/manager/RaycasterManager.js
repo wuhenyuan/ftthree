@@ -1,3 +1,4 @@
+/* eslint-disable jsdoc/require-description */
 import { BufferGeometry, Mesh, Raycaster, Vector3, SkinnedMesh } from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { ObjectUtils } from '../utils';
@@ -132,7 +133,7 @@ export default class RaycasterManager {
       boxHelperVisible = true;
       this.app.helperManager.box.node.visible = false;
     }
-      
+
     let validObjects = [];
     objects.forEach(el => {
       validObjects = validObjects.concat(this.shouldInterscetObjects(el));

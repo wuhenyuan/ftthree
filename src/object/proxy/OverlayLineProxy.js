@@ -148,6 +148,7 @@ export default class OverlayLineProxy extends BaseProxy {
     this.node.lineGeometryTop.points = value || [];
 
     const arrowPoints = this.computePointArrowPos(value, this.node.style.width);
+
     this.node.arrowGeometry.points = arrowPoints || [];
 
     this.updateArrowPath(value);
@@ -288,7 +289,7 @@ export default class OverlayLineProxy extends BaseProxy {
 
   computePointArrowPos(points, width) {
     if (points.length < 6) {
-      return [];
+      return null;
     }
 
     const lastPoint = new Vector3(
@@ -317,6 +318,11 @@ export default class OverlayLineProxy extends BaseProxy {
   }
 
   updateArrowPath(points) {
+    if (points.length < 6) {
+      this.node.arrowHelper.visible = false;
+      return;
+    }
+    this.node.arrowHelper.visible = true;
     const lastPoint = new Vector3(
       points[points.length - 3],
       points[points.length - 2],

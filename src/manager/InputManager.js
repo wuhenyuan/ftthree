@@ -29,7 +29,7 @@ export default class InputManager {
     this.boundingClientRect = this.domElement.getBoundingClientRect(); // rect
 
     this.controlActivated = false; // 控制器是否处于活跃状态，避免指针事件冲突
-    this.curRaycastResults = null;  // 记录当前射线结果
+    this.curRaycastResults = null; // 记录当前射线结果
 
     this.boundResizeHandler = this.onResize.bind(this);
     this.boundPointerDownHandler = this.onPointerDown.bind(this);
@@ -116,7 +116,6 @@ export default class InputManager {
    * @param event
    */
   onPointerHover(event) {
-    // console.log('onPointerHover: ', event);
     if (this.controlActivated && this.pointers.id === undefined) {
       // 鼠标未操作控制器强制将控制器活跃状态设置成false
       this.signControlState(false);
@@ -132,22 +131,28 @@ export default class InputManager {
       this.app.events.emitHoverEvent(results, event);
     }
 
-    this.curRaycastResults = null;  // 清空历史记录
-    if(this.app.helpers) {
-      if (this.app.helpers.enabledMouseHelper || this.app.events.hasEvent(_pointerHoverEvent.type)) {
-        const results = this.app.raycaster.intersectObjects(event, [this.objects.iconLayer, this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer, this.objects.helperLayer]);
-        // console.log(results);
+    this.curRaycastResults = null; // 清空历史记录
+    if (this.app.helpers) {
+      if (
+        this.app.helpers.enabledMouseHelper ||
+        this.app.events.hasEvent(_pointerHoverEvent.type)
+      ) {
+        const results = this.app.raycaster.intersectObjects(event, [
+          this.objects.iconLayer,
+          this.objects.modelLayer,
+          this.objects.layer,
+          this.objects.intsanceLayer,
+          this.objects.helperLayer
+        ]);
         if (results.length) {
           this.app.helpers.updateMouseHelper(results[0]);
         }
-  
+
         this.curRaycastResults = results;
-  
+
         this.app.events.emitPointerEvent(event, 'pointerhover', results); // 触发指针事件
       }
     }
-
-    
   }
 
   get objects() {
@@ -165,7 +170,13 @@ export default class InputManager {
     // console.log('onPointerMove: ', event);
 
     if (this.app.events.hasEvent(_pointerMoveEvent.type)) {
-      const results = this.curRaycastResults || this.app.raycaster.intersectObjects(event, [this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer], true);
+      const results =
+        this.curRaycastResults ||
+        this.app.raycaster.intersectObjects(
+          event,
+          [this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer],
+          true
+        );
 
       this.app.events.emitPointerEvent(event, undefined, results); // 触发指针事件
     }

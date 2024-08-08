@@ -173,6 +173,10 @@ export default class FlowLineNode extends OverlayLineNode {
 
       // 获取线条的最后一个点和倒数第二个点
       // const points = this.lineGeometryBottom.geometry.attributes.position.array;
+
+      // if (value.path.length < 6) {
+      //   return [];
+      // }
       const points = value.path;
       const lastPoint = new Vector3(
         points[points.length - 3],
