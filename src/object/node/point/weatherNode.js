@@ -462,8 +462,10 @@ export default class WeatherNode extends BaseNode {
           let velX = velBufferAttr.getX(i);
           const velY = velBufferAttr.getY(i);
 
-          posX -= velX;
-          posY -= velY;
+          if (this.speed !== 0) {
+            posX -= velX;
+            posY -= velY;
+          }
 
           if (posX <= -20 || posX >= 20) velX *= -1;
           if (posY <= 0) posY = this.area;
