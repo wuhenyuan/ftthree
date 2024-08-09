@@ -169,20 +169,38 @@ export default class MaterialStyle extends BaseStyle {
 
   handleMapProperty(property, value) {
     if (!this.object) return;
+    
+    // 避免修改材质目标错误
+    let materialProperty; 
+    if (this.isStandard && !this.isGloss) {
+      materialProperty = '_default';
+    }
+
+    // 如果纹理值是null或undefined
+    if (!BaseUtils.isValid(value)) {
+      this.traverse(el => {
+        if (!el.userData?.skipStyle) {
+          this.changeMaterial(
+            el,
+            material => {
+              this.applyMaps(material, property);
+            },
+            materialProperty
+          );
+        }
+      });
+      return;
+    }
+
     let _value = value;
 
-    if (BaseUtils.isValid(_value) && !BaseUtils.isArray(value) && property === 'envMap') {
+    if (!BaseUtils.isArray(value) && property === 'envMap') {
       // 等距柱状纹理 使用数组路径区分
       _value = [value];
     }
 
     if (!BaseUtils.isValid(_value)) {
       _value = '';
-    }
-
-    let materialProperty; // 避免修改材质目标错误
-    if (this.isStandard && !this.isGloss) {
-      materialProperty = '_default';
     }
 
     this.object.app.loader
