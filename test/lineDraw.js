@@ -93,8 +93,8 @@ gui
 const node = app.create({
   faceCamera: false,
   lineType: 'flowLine',
-  // path: [15.7, 0, -20.29, -15.69, 0, 20.29],
-  path: [15.7, 0, -20.29],
+  path: [15.7, 0, -20.29, -15.69, 0, 20.29],
+  // path: [15.7, 0, -20.29],
   // color: 'rgba(42, 245, 59,0.5)',
   textureColor: 0xf4f4ed,
   soildColor: 0xe29709,

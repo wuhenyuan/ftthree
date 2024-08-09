@@ -60,14 +60,6 @@ export default class OverlayLineNode extends BaseNode {
       }
     }
 
-    // this._line = value;
-    // if (value) {
-    //   this.add(value);
-    //   this._isReady = true;
-    //   this._line.childrenraycast = this.line.children[0].geometry.__proto__.raycast;
-    //   // this._line.childrenraycast = this.line.geometry.__proto__.raycast;
-    //   this._line.ignoreBVH = true;
-    // }
   }
 
   get line() {

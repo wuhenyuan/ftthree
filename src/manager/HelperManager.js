@@ -223,7 +223,6 @@ export default class HelperManager {
   // 生成多选集的boxlocal
   generateMultipleSelectBoxLocal(objects, boxlocal) {
     boxlocal.makeEmpty();
-    console.log('objects', objects);
     objects.forEach(el => {
       if (!el.boxLocal || el.boxLocal.isEmpty()) {
         this.setBoxLocal(el);
