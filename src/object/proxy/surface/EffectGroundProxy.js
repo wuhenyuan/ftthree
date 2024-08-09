@@ -394,7 +394,6 @@ export default class EffectGroundProxy extends BaseProxy {
     this.isGraphElement = true;
 
     this._color = '0x15f0f5';
-    this._speed = 0.2;
     this._flowColor = null;
     this._opacity = 1;
     this._path = [1, 0, 0, -1, 0, 0];
@@ -412,6 +411,11 @@ export default class EffectGroundProxy extends BaseProxy {
    */
   set speed(value) {
     this._speed = value;
+    if (this.effectGround) {
+      this.effectGround.forEach(el => {
+        el.material.uniforms.speed.value = value;
+      });
+    }
   }
 
   get speed() {
@@ -422,6 +426,11 @@ export default class EffectGroundProxy extends BaseProxy {
    * 设置/获取坐标数组
    */
   set path(value) {
+    if (this._path.length < 3 && value.length > 3) {
+      this._path = value || [];
+      this.initEffectGround();
+      return;
+    }
     this._path = value || [];
     if (this.effectGround) this.node.updateGeometry(value);
   }
@@ -470,15 +479,14 @@ export default class EffectGroundProxy extends BaseProxy {
   }
 
   /**
-   * 设置/获取亮度
+   * 设置/获取扫光类型
    */
   set configOpts(value) {
     this._configOpts = value;
-    const baseImageOpts = paramsKey[value];
-
-    if (this.effectGround) this.node.effectGround.remove(...this.effectGround);
-
-    this.initEffectGround(baseImageOpts);
+    if (this.effectGround) {
+      this.node.effectGround.clear();
+      this.initEffectGround();
+    }
   }
 
   get configOpts() {
@@ -494,14 +502,14 @@ export default class EffectGroundProxy extends BaseProxy {
     });
   }
 
-  initEffectGround(opts) {
-    const baseImageOpts = opts;
+  initEffectGround() {
+    const baseImageOpts = paramsKey[this.configOpts];
     baseImageOpts[1].color = this.color;
     baseImageOpts[1].flowColor = this.flowColor;
     baseImageOpts[1].opacity = this.opacity;
     baseImageOpts[1].glowFactor = this.glowFactor;
 
-    opts.forEach(
+    baseImageOpts.forEach(
       async ({
         url,
         maskUrl,
@@ -564,6 +572,7 @@ export default class EffectGroundProxy extends BaseProxy {
         this.path = path;
         this.flowColor = flowColor;
         this.configOpts = configOpts;
+        if (this.path.length > 3) this.initEffectGround();
         this.app.animationManager.regist(`${this.name}Update_${this.id}`, this.update.bind(this));
       }
     }
