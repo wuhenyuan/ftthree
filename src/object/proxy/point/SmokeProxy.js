@@ -153,12 +153,12 @@ export default class SmokeProxy extends BaseProxy {
     this.node.basic = value;
   }
 
-  get focus() {
-    return this._focus;
+  get textureList() {
+    return this._textureList;
   }
 
-  set focus(value) {
-    this._focus = value;
+  set textureList(value) {
+    this._textureList = value;
     this.node.focus = value;
   }
 
@@ -273,7 +273,7 @@ export default class SmokeProxy extends BaseProxy {
 
     // 创建smoke
     this.activeCamera = this.app.activeCamera;
-    this.focus = [];
+    this.textureList = [];
     this.material = [];
     let num = 0;
     if (type === 'fire') {
@@ -300,7 +300,7 @@ export default class SmokeProxy extends BaseProxy {
     for (let i = 0; i < this.texture.length; i++) {
       // todo: resolve eslint
       // eslint-disable-next-line no-loop-func
-      this.focus[i] = new TextureLoader().load(this.dirUrl + this.texture[i], () => {
+      this.textureList[i] = new TextureLoader().load(this.dirUrl + this.texture[i], () => {
         if (num === this.texture.length - 1) {
           if (this.callback) {
             this.callback();
