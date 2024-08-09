@@ -538,11 +538,6 @@ class App {
       .concat(guassians)
       .concat(spaceEffect || []);
 
-    // 知道下载模型数量会更准确
-    const set = new Set();
-    models.forEach(model => set.add(model.url));
-    this.modelCount = set.size;
-
     this.count = objects.length;
     this.currentCount = 0;
     const complete = () => {

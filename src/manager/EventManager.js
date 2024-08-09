@@ -53,7 +53,10 @@ export default class EventManager extends EventEmitter {
     this.emit(_sceneLoadingEvent.type, null, {
       progress: this.sceneLoadingProgress
     });
-
+    if (this.sceneLoadingProgress == 1.0){
+      this.app.loader.progressManager.reset();
+    }
+ 
     console.log(`正在加载进度: ${parseInt(this.sceneLoadingProgress * 100, 10)}%`);
   }
 

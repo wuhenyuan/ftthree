@@ -60,6 +60,7 @@ class LoaderManager {
     switch (extension) {
       case 'glb':
       case 'gltf': {
+        this.progressManager.recordModelUrl(url);
         const onProgress = xhr => {
           // 此模型的下载进度
           this.progressManager.onLoadModelProgress(url, xhr.loaded, xhr.total);

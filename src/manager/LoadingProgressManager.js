@@ -41,6 +41,7 @@ export default class LoadingProgressManager {
         this.lastItemTotal = 0;
         // 已经计算过的纹理数量
         this.calFileCount = 0;
+        this.urlSet = new Set();
     }
 
     handleLoaditem(url, itemLoaded, itemTotal) {
@@ -70,7 +71,7 @@ export default class LoadingProgressManager {
     setModelSize(url, size) {
         this.sizeMap.set(url,size);
 
-        const totalCount = this.app.modelCount;
+        const totalCount = this.urlSet.size;
         const initCount = this.sizeMap.size;
         // 估算totalSize
         let totalSize = 0;
@@ -150,7 +151,7 @@ export default class LoadingProgressManager {
 
         let newProgress = loadingProgress * 0.7 + relativeOnTexP + this.loadedProgress;
         this.newProgress = newProgress;
-        this.progress =  Math.max(newProgress, this.progress);
+        this.progress = Math.min( Math.max(newProgress, this.progress) * 0.99, 0.99);
         this.app.events.emitSceneLoadingEvent(this.progress);
     }
 
@@ -169,5 +170,22 @@ export default class LoadingProgressManager {
         // 当前已经加载文件是已经完成加载文件的纹理和模型
         this.calFileCount = this.itemLoaded;
         this.calApproximateProgress();
+    }
+
+    // 记录模型的url
+    recordModelUrl(url) {
+        this.urlSet.add(url);
+    }
+
+    reset() {
+        console.log('reset')
+        this.progressMap.clear();
+        this.sizeMap.clear();
+        this.loadedSizeMap.clear();
+        this.loadingSet.clear();
+        this.onLoadSet.clear();
+        this.onParser.length;
+        this.fileNumberStack.length = 0;
+        this.urlSet.clear();
     }
 }
