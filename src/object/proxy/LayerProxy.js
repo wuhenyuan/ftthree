@@ -49,7 +49,7 @@ export default class LayerProxy extends BaseProxy {
     this.createNode(data);
     super.deserialize(data);
     const complete = () => {
-      if (data.complete) data.complete();
+      if (data.complete) data.complete(this);
     }
     this.deserializeChildren(data.children, complete);
   }
@@ -68,7 +68,7 @@ export default class LayerProxy extends BaseProxy {
       currentCount++;
       if (obj) this.add(obj);
       if (currentCount === count) {
-        if (complete) complete(this);
+        if (complete) complete();
       }
     };
     children.forEach(el => {

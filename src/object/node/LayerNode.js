@@ -38,6 +38,7 @@ export default class LayerNode extends BaseNode {
         isReady = false;
       }
     });
+    if (!this.children.length) isReady = false;
     return isReady;
   }
 
