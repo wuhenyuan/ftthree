@@ -85,6 +85,7 @@ void main() {
       this.depthMaterial.displacementMap = material.displacementMap;
       this.depthMaterial.displacementScale = material.displacementScale;
       this.depthMaterial.displacementBias = material.displacementBias;
+      this.depthMaterial.wireframe = material.wireframe;
     }
   }
 
