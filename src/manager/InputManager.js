@@ -142,8 +142,10 @@ export default class InputManager {
           this.objects.modelLayer,
           this.objects.layer,
           this.objects.intsanceLayer,
-          this.objects.helperLayer
+          this.objects.helperLayer,
+          // this.objects.guassianLayer  
         ]);
+        // console.log(results);
         if (results.length) {
           this.app.helpers.updateMouseHelper(results[0]);
         }

@@ -95,7 +95,7 @@ export default class ObjectManager {
     this.projectLayer.name = 'projectLayer';
     this.app.scene.add(this.projectLayer);
 
-    // 高斯溅射模型图层
+    // 高斯泼溅模型图层
     this.guassianLayer = new Group();
     this.guassianLayer.name = 'guassianLayer';
     this.app.scene.add(this.guassianLayer);

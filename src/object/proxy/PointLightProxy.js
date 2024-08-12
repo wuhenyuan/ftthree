@@ -13,13 +13,18 @@ export default class PointLightProxy extends LightProxy {
     if (value) {
       if (!this.helper) {
         this.helper = new PointLightHelper(this.node);
+        this.helper.material.transparent = true;
+        this.helper.material.depthTest = false;
         this.objects.lightLayer.add(this.helper);
       }
       this.updateHelper();
     } else {
       this.objects.lightLayer.remove(this.helper);
       if (this.helper) this.helper.dispose();
-      this.app.animationManager.unload('pointLight'.concat('Update_', this.node.uuid), this.updatePosition.bind(this));
+      this.app.animationManager.unload(
+        'pointLight'.concat('Update_', this.node.uuid),
+        this.updatePosition.bind(this)
+      );
       this.helper = null;
     }
     this._isHelper = value;
@@ -141,13 +146,16 @@ export default class PointLightProxy extends LightProxy {
   }
 
   set isFollowCamera(value) {
-    if(value) {
+    if (value) {
       this.app.animationManager.regist(
         ''.concat('pointLight', 'Update_').concat(this.node.uuid),
         this.updatePosition.bind(this)
       );
-    } else  {
-      this.app.animationManager.unload('pointLight'.concat('Update_', this.node.uuid), this.updatePosition.bind(this));
+    } else {
+      this.app.animationManager.unload(
+        'pointLight'.concat('Update_', this.node.uuid),
+        this.updatePosition.bind(this)
+      );
     }
   }
 
@@ -160,7 +168,10 @@ export default class PointLightProxy extends LightProxy {
   }
 
   remove() {
-    this.app.animationManager.unload('pointLight'.concat('Update_', this.node.uuid), this.updatePosition.bind(this));
+    this.app.animationManager.unload(
+      'pointLight'.concat('Update_', this.node.uuid),
+      this.updatePosition.bind(this)
+    );
     this.objects.lightLayer.remove(this.helper);
     if (this.helper) this.helper.dispose();
     this.helper = null;

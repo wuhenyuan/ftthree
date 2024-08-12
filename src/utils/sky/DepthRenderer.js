@@ -9,7 +9,6 @@ import {
   EventDispatcher
 } from 'three';
 
-
 import { _onAfterRender } from './index';
 
 const depthShader = {
@@ -37,7 +36,7 @@ export default class DepthRenderer extends EventDispatcher {
     this.depthMaterial = new MeshDepthMaterial();
     this.depthMaterial.depthPacking = RGBADepthPacking;
     this.depthMaterial.blending = NoBlending;
-    this.depthMaterial.onBeforeCompile = (shader) => {
+    this.depthMaterial.onBeforeCompile = shader => {
       // console.log(shader);
       shader.uniforms = UniformsUtils.merge([shader.uniforms, depthShader.uniforms]);
       shader.fragmentShader = /* glsl */ `
@@ -69,7 +68,6 @@ void main() {
     };
     this._oldClearColor = new Color();
 
-
     this.depthMaterial.onBeforeRender = (renderer, scene, camera, geometry, object, group) => {
       const material = object.material;
       this.depthMaterial.alphaMap = material.alphaMap;
@@ -86,7 +84,7 @@ void main() {
       this.depthMaterial.displacementScale = material.displacementScale;
       this.depthMaterial.displacementBias = material.displacementBias;
       this.depthMaterial.wireframe = material.wireframe;
-    }
+    };
   }
 
   render() {

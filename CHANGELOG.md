@@ -298,6 +298,7 @@
 * **components:** 修复点光源的问题 ([44c6a81](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/44c6a81))
 * **components:** 修复反复设置后处理的问题 ([12fba6b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/12fba6b))
 * **components:** 修复泛光透明问题 ([5d0cf15](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d0cf15))
+* **components:** 修复高斯线性透明度 ([22cd036](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/22cd036))
 * **components:** 修复跟随错误 ([ce833de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ce833de))
 * **components:** 修复光源定义属性的方法，新增扫光后处理（未修改完毕） ([2c5d912](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2c5d912))
 * **components:** 修复后处理全部参数更新的出现的bug ([713b168](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/713b168))

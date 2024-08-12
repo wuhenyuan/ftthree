@@ -122,6 +122,7 @@ class LoaderManager {
         break;
       case 'splat':
       case 'ply':
+      case'ksplat':
         result = this.guassianSplattingLoader.addGuassianLayer(_url);
         break;
       default:
