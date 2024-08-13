@@ -60,7 +60,8 @@ export default class GroupProxy extends LayerProxy {
     const _child0 = []; // 需重建子节点
     const _child1 = []; // 已建子节点
     children.forEach(el => {
-      if (!this.app.getObjectById(el.id)) _child0.push({ ...el, visible: this.visible });
+      if (!this.app.getObjectById(el.id))
+        _child0.push({ ...el, visible: this.visible && el.visible });
       else _child1.push(el);
     });
     if (_child0.length) super.deserializeChildren(_child0, _complete);
