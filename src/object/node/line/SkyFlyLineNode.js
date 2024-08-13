@@ -134,9 +134,7 @@ export default class SkyFlyLineNode extends BaseNode {
   }
 
   set imgUrl(value) {
-    if (value) {
-      this._imgUrl = value;
-    }
+    this._imgUrl = value || '';
   }
 
   /**
