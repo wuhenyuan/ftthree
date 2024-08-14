@@ -21,6 +21,7 @@ import fountain7 from '../../../assets/texture/fountain/7.png';
 import fountain8 from '../../../assets/texture/fountain/8.png';
 import fountain9 from '../../../assets/texture/fountain/9.png';
 import fountain10 from '../../../assets/texture/fountain/10.png';
+import { BaseUtils } from '../../../utils';
 
 export default class SmokeProxy extends BaseProxy {
   static type = 'Smoke';
@@ -85,6 +86,30 @@ export default class SmokeProxy extends BaseProxy {
 
   get planeSize() {
     return this._size;
+  }
+
+  get glow() {
+    return this._glow;
+  }
+
+  /**
+   * @description 设置/获取对象是否泛光
+   * @param {boolean} value - 是否泛光
+   */
+  set glow(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (_value === this._glow || !this.node) return;
+    this._glow = value;
+    if (!this.app.EffectManager._passes.bloomPass) return;
+    if (_value) {
+      this.node.traverse(el => {
+        if (!el.ignoreTraverse) el.layers.enable(1);
+      });
+    } else {
+      this.node.traverse(el => {
+        if (!el.ignoreTraverse) el.layers.set(0);
+      });
+    }
   }
 
   set planeSize(value) {
@@ -262,6 +287,7 @@ export default class SmokeProxy extends BaseProxy {
       name,
       size,
       speed,
+      glow,
       texture,
       isBloom,
       type,
@@ -270,6 +296,7 @@ export default class SmokeProxy extends BaseProxy {
     const style = { size, speed, appearance, isBloom, bloom };
     this.height = height;
     this.style = style;
+    this.glow = glow;
 
     // 创建smoke
     this.activeCamera = this.app.activeCamera;

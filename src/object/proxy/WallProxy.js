@@ -303,7 +303,6 @@ export default class WallProxy extends BaseProxy {
       this.node.traverse(el => {
         if (!el.ignoreTraverse) {
           el.layers.enable(1);
-          console.log(1111,el.layers,el);
         }
       });
     } else {
