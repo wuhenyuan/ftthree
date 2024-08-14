@@ -1,4 +1,4 @@
-import { RepeatWrapping, Vector3, ArrowHelper } from 'three';
+import { RepeatWrapping, Vector3 } from 'three';
 import BaseProxy from './BaseProxy';
 import { ObjectUtils, BaseUtils } from '../../utils';
 
@@ -87,24 +87,21 @@ export default class OverlayLineProxy extends BaseProxy {
    */
   set width(value) {
     this.node.style.width = value;
+
     this.node.lineMaterialBottom.lineWidth = value;
     this.node.lineGeometryBottom.lineWidth = value;
-
     this.node.lineGeometryBottom.points = this.node.style.path;
 
     this.node.lineGeometryTop.lineWidth = value;
     this.node.lineMaterialTop.lineWidth = value;
-
     this.node.lineGeometryTop.points = this.node.style.path;
 
     this.node.arrowGeometry.lineWidth = value * 5;
     this.node.arrowMaterial.lineWidth = value * 5;
-
     const arrowPoints = this.computePointArrowPos(this.node.style.path, value);
     this.node.arrowGeometry.points = arrowPoints || [];
 
     this.node.arrowMaterial.repeat.set(1, 1);
-
     this.node.arrowHelper.setLength(value * 3, value * 3, value * 3);
   }
 

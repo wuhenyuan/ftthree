@@ -222,12 +222,13 @@ export default class FlowLineNode extends OverlayLineNode {
       const lineGroup = new Group();
       lineGroup.add(lineBottom);
       lineGroup.add(lineTop);
-      // lineGroup.add(segmentMesh);
       lineGroup.add(this.arrowHelper);
 
-      this.line = lineGroup; // 赋值给 this.line
-      this._lineGeometry = null; // 不再需要单一的几何体
-      this.lineMaterial = null; // 不再需要单一的材质
+      this.line = lineGroup;
+      this._lineGeometry = null;
+      this.lineMaterial = null;
+
+      // this.line = lineTop;
 
       this.line.clock = new Clock();
     }

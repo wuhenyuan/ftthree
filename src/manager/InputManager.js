@@ -1,3 +1,4 @@
+/* eslint-disable jsdoc/require-description */
 import { Vector2, Vector3 } from 'three';
 import { ObjectUtils } from '../utils';
 import { _pointerHoverEvent, _pointerMoveEvent } from '../events';
@@ -31,6 +32,8 @@ export default class InputManager {
     this.controlActivated = false; // 控制器是否处于活跃状态，避免指针事件冲突
     this.curRaycastResults = null; // 记录当前射线结果
 
+    this.changeActived = false;
+
     this.boundResizeHandler = this.onResize.bind(this);
     this.boundPointerDownHandler = this.onPointerDown.bind(this);
     this.boundPointerHoverHandler = this.onPointerHover.bind(this);
@@ -42,6 +45,15 @@ export default class InputManager {
     this.boundBeforeUnloadHandler = this.onBeforeUnload.bind(this);
 
     this.on();
+  }
+
+  /**
+   * 是否为按住TranSfromControl中心进行拖拽吸附调整模型
+   *
+   * @param {boolean} value - 是否拖拽中
+   */
+  signTransformState(value) {
+    this.changeActived = !!value;
   }
 
   /**
@@ -122,6 +134,7 @@ export default class InputManager {
       return;
     }
     if (!this.enabled || this.controlActivated) return;
+
     this.updatePointer(event);
     if (this.app.events.hovers.in && this.app.events.hovers.in.length) {
       const results = this.app.raycaster.intersectObjects(
@@ -143,7 +156,7 @@ export default class InputManager {
           this.objects.layer,
           this.objects.intsanceLayer,
           this.objects.helperLayer,
-          // this.objects.guassianLayer  
+          this.objects.entityLayer
         ]);
         // console.log(results);
         if (results.length) {
@@ -191,6 +204,17 @@ export default class InputManager {
    */
   onPointerUp(event) {
     if (!this.enabled || this.pointers.id === undefined || event.button !== 0) return;
+
+    if (this.changeActived) {
+      const target = this.app.getObjectByNode(this.app.transform.mainControls.object);
+      this.app.helpers.crossCurve.visible = false;
+      target.followMouse = false;
+      this.app.helpers.removeMouseHelper(target);
+      this.app.transform.mainControls.enabled = true;
+      this.app.input.signTransformState(false);
+      return;
+    }
+
     this.removePointer();
     if (this.pointers.id === undefined) {
       this.domElement.releasePointerCapture(event.pointerId); // 释放捕获目标
@@ -204,7 +228,6 @@ export default class InputManager {
     }
 
     const results = this.app.raycaster.intersectObjects(event, this.app.scene);
-    console.log(results);
     this.app.events.emitClickEvent(results);
     this.app.events.emitPointerEvent(event, undefined, results); // 触发指针事件
   }
@@ -215,7 +238,6 @@ export default class InputManager {
    * @param event
    */
   onPointerCancel(event) {
-    //  console.log('onPointerCancel: ', event);
     this.removePointer(event);
   }
 

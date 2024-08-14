@@ -93,7 +93,8 @@ gui
 const node = app.create({
   faceCamera: false,
   lineType: 'flowLine',
-  path: [15.7, 0, -20.29, -15.69, 0, 20.29],
+  // path: [15.7, 0, -20.29, -15.69, 0, 20.29],
+  path: [-426.29, 0, 20.75, -140.99, 47.32, -0.34, 146.61, 0, 67.73, 279.68, 0, -88.47],
   // path: [15.7, 0, -20.29],
   // color: 'rgba(42, 245, 59,0.5)',
   textureColor: 0xf4f4ed,
@@ -120,6 +121,26 @@ const node = app.create({
   position: [0, 0, 0],
   glow: true
 });
+
+// const node2 = app.create({
+//   name: '流动路径',
+//   title: '流动路径',
+//   id: '流动路径',
+//   mapType: 'http://10.0.3.243:60034/version-test/assets/scene/spliteLine/arrow01.jpg',
+//   faceCamera: false,
+//   repeat: 1, // 平铺数量
+//   lineType: 'spriteLine',
+//   type: 'spriteLine',
+//   color: 'rgba(21, 240, 245, 1)', // 颜色
+//   opacity: 1, //透明度
+//   isBloom: false,
+//   isClosure: false, //是否闭合
+//   path: [-426.29, 0, 20.75, -140.99, 47.32, -0.34, 146.61, 0, 67.73, 279.68, 0, -88.47], //坐标数组
+//   radius: [], //弧度数组
+//   map: 'http://10.0.3.243:60034/version-test/assets/scene/spliteLine/arrow01.jpg', //特效贴图
+//   width: 10, // 道路宽度
+//   speed: 2 // 速度
+// });
 
 // setTimeout(() => {
 //   const node = app.create({

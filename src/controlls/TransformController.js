@@ -54,22 +54,30 @@ export default class TransformController extends BaseController {
           this.app.events.emitTransformEvent(this, target, event.target.mode);
         }
       }
-
       this.app.input.signControlState(true); // 控制器操作过程中停用input的输入
     });
 
-    controls.addEventListener( 'mouseDown', event => {
+    controls.addEventListener('mouseDown', event => {
       const { object } = event.target;
       if (object) {
         const target = this.app.getObjectByNode(object);
-
         if (target) {
           this.app.events.emitTransformStartEvent(this, target, event.target.mode);
         }
-  
+
+        if (
+          this.mainControls.axis.length &&
+          this.mainControls.axis.length === 3 &&
+          this.mainControls.mode === 'translate'
+        ) {
+          this.app.input.signTransformState(true);
+          // this.app.helpers.addMouseHelper(target);
+          this.app.helpers.crossCurve.visible = true;
+          target.followMouse = true;
+          this.mainControls.enabled = false;
+        }
       }
-      
-    } );
+    });
 
     controls.addEventListener('mouseUp', event => {
       const { object } = event.target;
@@ -79,11 +87,18 @@ export default class TransformController extends BaseController {
           target.updateTransForm(event.target.mode);
           this.app.events.emitTransformEndEvent(this, target, event.target.mode);
         }
+
+        // if (!(this.mainControls.axis.length && this.mainControls.axis.length === 3)) {
+        //   this.app.helpers.crossCurve.visible = false;
+        //   this.app.helpers.removeMouseHelper(target);
+
+        // this.mainControls.enabled = true;
+        // this.app.input.signControlState(false);
+        // }
       }
       setTimeout(() => {
         this.app.input.signControlState(false);
       }, 50);
-
     });
 
     return controls;

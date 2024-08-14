@@ -1,4 +1,4 @@
-import { Box3 } from 'three';
+import { Box3, Object3D } from 'three';
 import HalfSphereHelper from '../helpers/HalfSphereHelper';
 import CrossCurveHelper from '../helpers/CrossCurveHelper';
 import PointHelper from '../helpers/PointHelper';
@@ -81,32 +81,47 @@ export default class HelperManager {
     ObjectUtils.utilsArrayRemoveNode(this.mouseHelpers, helper);
   }
 
-  // updateMouseHelper(result) {
-  //   this.mouseHelpers.forEach(el => {
-  //     if (el.visible || el.node.visible) {
-  //         if (el.isHelper) el.position = result.position;
-  //         if (el.isProxy) el.fitToPoint(result.position);
-  //     }
-  //   });
-  // }
-
   updateMouseHelper(result) {
     this.mouseHelpers.forEach(el => {
       if (el.visible || el.node.visible) {
-        if (el === this.crossCurve) {
-          if (el.followMouse) {
-            if (el.isHelper) el.position = result.position;
-            if (el.isProxy) el.fitToPoint(result.position);
-          }
-        } else {
-          // eslint-disable-next-line no-lonely-if
-          if (el.isHelper) el.position = result.position;
-          if (el.isProxy) el.fitToPoint(result.position);
+        if (el.isHelper) el.position = result.position;
+        if (el.isProxy) {
+          // el.position = result.position;
+          // console.log('el', el);
+          // console.log('result', result);
+          el.fitToPoint(result.position);
+          // const resultPos = new Vector3().fromArray(result.position);
+          // const elPos = new Vector3().fromArray(el.position);
+
+          // // 计算偏移量
+          // const offset = new Vector3();
+          // offset.copy(resultPos).sub(elPos);
+          // const threshold = 0.01; // 设置一个阈值
+          // if (offset.length() > threshold) {
+          //   el.node.position.add(offset);
+          // }
         }
       }
     });
   }
 
+  // updateMouseHelper(result) {
+  //   debugger;
+  //   this.mouseHelpers.forEach(el => {
+  //     if (el.visible || el.node.visible) {
+  //       if (el === this.crossCurve) {
+  //         if (el.followMouse) {
+  //           if (el.isHelper) el.position = result.position;
+  //           if (el.isProxy) el.fitToPoint(result.position);
+  //         }
+  //       } else {
+  //         // eslint-disable-next-line no-lonely-if
+  //         if (el.isHelper) el.position = result.position;
+  //         if (el.isProxy) el.fitToPoint(result.position);
+  //       }
+  //     }
+  //   });
+  // }
 
   /**
    * @description 选中高亮对象
@@ -171,7 +186,7 @@ export default class HelperManager {
           }
         });
         ObjectUtils.utilsToWorld(target);
-      } else if (target.isLineNode || target.isRepeatWallNode) {
+      } else if (target.isOverlayLineNode || target.isLineNode || target.isRepeatWallNode) {
         this.setBoxLocal(target, true);
         _boxLocal.copy(target.boxLocal);
       } else {
@@ -205,7 +220,6 @@ export default class HelperManager {
       this.generateMultipleSelectBoxLocal(objects, _boxLocal);
 
       this.box.setFromBox3(_boxLocal);
-
     }
   }
 
@@ -231,7 +245,6 @@ export default class HelperManager {
       boxlocal.union(elBoxLocal.applyMatrix4(el.matrix));
     });
   }
-
 
   get enabled() {
     return !!this.activeHelpers.length;
