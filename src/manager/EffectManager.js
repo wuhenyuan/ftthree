@@ -174,7 +174,11 @@ class EffectManager {
       this.enableOutline = config.outline.enable;
       this.enableSmaa = config.smaa.enable;
       this.enableFxaa = config.fxaa.enable;
-      this.enableMsaa = config.msaa.enable;
+      // 如果开启fxaa或者smaa 关闭msaa的采样值
+      if (!config.fxaa.enable && !config.smaa.enable) this.enableMsaa = config.msaa.enable;
+      else if (!config.fxaa.enable || !config.smaa.enable) {
+        this.enableMsaa = false;
+      }
       this.samples = config.msaa.samples;
       this.enableFlow = config.flow.enable;
       this.flowColor = config.flow.color;
@@ -323,8 +327,8 @@ class EffectManager {
   addPostEffect(enable) {
     if (enable && !this.composer) {
       this.composer = new EffectComposer(this._renderer, {
-        multisampling: 0,
-        // frameBufferType: HalfFloatType // 贴图自发光跟泛光修复  
+        multisampling: 0
+        // frameBufferType: HalfFloatType // 贴图自发光跟泛光修复
       });
       this._passes.renderPass = new RenderPass(this._scene, this._camera);
       this._passes.renderPass.name = 'renderPass';
@@ -1002,7 +1006,7 @@ class EffectManager {
    */
   set samples(value) {
     if (value > this.maxSamples) value = this.maxSamples;
-    this.composer.multisampling = value;
+    this.composer.multisampling = this._enableMsaa ? value : 0; // 如果msaa为false,采样值应为0
     this._samples = value;
   }
 

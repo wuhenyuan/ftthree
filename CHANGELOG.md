@@ -1,4 +1,4 @@
-## 1.0.1 (2024-08-12)
+## 1.0.1 (2024-08-13)
 
 
 ### ✨ Features | 新功能
@@ -648,6 +648,7 @@
 * **components:** 修复groupproxy的代理无法挂载位置信息 ([56df48a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/56df48a))
 * **components:** 修复hdr切换以及增加切换模型的优化 ([dc69bf3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dc69bf3))
 * **components:** 修复hdr切换bug ([a176c64](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a176c64))
+* **components:** 修复helper ([837e430](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/837e430))
 * **components:** 修复loadconfig ([ec5ee1b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ec5ee1b))
 * **components:** 修复Lut滤镜参数 ([ef31e36](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ef31e36))
 * **components:** 修复msaa采样问题 ([b55e31d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b55e31d))
