@@ -2,10 +2,10 @@
 # yarn lockfile v1
 
 
-"3d-tiles-renderer@0.3.36":
-  version "0.3.36"
-  resolved "https://registry.yarnpkg.com/3d-tiles-renderer/-/3d-tiles-renderer-0.3.36.tgz#004e587d250120a2547a114bd2ff72422931d18d"
-  integrity sha512-CnSOvJW4g5oBtqk9sZuSYFFd9JiKwSKcCOojGTrThsxfyy1sSw+UU+FbQyLyLqyfHGf+oMxPKLXCluY89/lebw==
+"3d-tiles-renderer@0.3.31":
+  version "0.3.31"
+  resolved "https://registry.yarnpkg.com/3d-tiles-renderer/-/3d-tiles-renderer-0.3.31.tgz#ab1382b9aef467bbc9f1413b74994ed2697db2aa"
+  integrity sha512-RM8nn3EHQu6slhNjW380KflSeih0tAVN5zRpQVvGA9zhJ/7Kaavjcbp80rCHjwxNiTFRp6ThI2+zOvSzAFnRmA==
 
 "@ampproject/remapping@^2.2.0":
   version "2.3.0"

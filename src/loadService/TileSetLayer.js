@@ -18,23 +18,41 @@ import { TilesRenderer, GLTFCesiumRTCExtension } from "3d-tiles-renderer";
  * @param {ftthree.renderer} renderer - 渲染器
  */
 
-class TileSetLayer{
+class TileSetLayer {
   constructor(camera, renderer) {
     this.camera = camera;
     this.renderer = renderer;
     this.tilesRenderer = null;
   }
 
+  // addTileset(url, key) {
+  //   const offsetParent = new Group();
+  //   if(key) offsetParent.name = key;
+  //   this.tilesRenderer = new TilesRenderer(url);
+  //   this.tilesRenderer.fetchOptions.mode = "cors";
+  //   this.initLoader(this.tilesRenderer.manager);
+  //   this.tilesRenderer.setCamera(this.camera);
+  //   this.tilesRenderer.setResolutionFromRenderer(this.camera, this.renderer);
+  //   offsetParent.add(this.tilesRenderer.group);
+  //   return { offsetParent, tilesRenderer: this.tilesRenderer};
+  // }
   addTileset(url, key) {
     const offsetParent = new Group();
-    if(key) offsetParent.name = key;
+    if (key) offsetParent.name = key;
+
     this.tilesRenderer = new TilesRenderer(url);
-    this.tilesRenderer.fetchOptions.mode = "cors";
+    this.tilesRenderer.fetchOptions.mode = 'cors';
+
+    // 初始化加载器
     this.initLoader(this.tilesRenderer.manager);
     this.tilesRenderer.setCamera(this.camera);
     this.tilesRenderer.setResolutionFromRenderer(this.camera, this.renderer);
+
+    // 将 `tilesRenderer.group` 添加到 `offsetParent`
     offsetParent.add(this.tilesRenderer.group);
-    return { offsetParent, tilesRenderer: this.tilesRenderer};
+
+    // 返回对象而不是 Promise
+    return { offsetParent, tilesRenderer: this.tilesRenderer };
   }
 
   initLoader(manager) {
@@ -47,12 +65,12 @@ class TileSetLayer{
       console.log(`There was an error loading ${url}`);
     };
     const DRACO_LOADER = new DRACOLoader();
-    DRACO_LOADER.setDecoderPath("http://10.0.3.243:60034/version-test/assets/public/draco/");
+    DRACO_LOADER.setDecoderPath('http://10.0.3.243:60034/version-test/assets/public/draco/');
     DRACO_LOADER.setDecoderConfig({ type: 'js' });
     DRACO_LOADER.preload();
 
     const KTX2_LOADER = new KTX2Loader();
-    KTX2_LOADER.setTranscoderPath("./basis/");
+    KTX2_LOADER.setTranscoderPath('./basis/');
     KTX2_LOADER.detectSupport(this.renderer);
 
     this.loader = new GLTFLoader(manager);

@@ -108,7 +108,8 @@ class LoaderManager {
         result = this.fileLoader.loadAsync(_url);
         break;
       case 'json':
-        result = this.tilesetLayer.addTileset(_url);
+        // result = this.tilesetLayer.addTileset(_url);
+        result = Promise.resolve(this.tilesetLayer.addTileset(_url));
         break;
       case 'mp4':
       case 'webm':
@@ -122,7 +123,7 @@ class LoaderManager {
         break;
       case 'splat':
       case 'ply':
-      case'ksplat':
+      case 'ksplat':
         result = this.guassianSplattingLoader.addGuassianLayer(_url);
         break;
       default:

@@ -30,12 +30,12 @@ export default class TileSetProxy extends BaseProxy {
    *
    * @param {object} data - 数据
    */
-  load(data) {
+  async load(data) {
     const { url, errorTarget, size } = data;
     this._url = url;
     this._errorTarget = errorTarget;
     this._size = size;
-    const { offsetParent, tilesRenderer } = this.app.loader.load(url);
+    const { offsetParent, tilesRenderer } = await this.app.loader.load(url);
     tilesRenderer.errorTarget = errorTarget;
     offsetParent.scale.set(size, size, size);
     tilesRenderer.addEventListener('load-model', () => {
