@@ -1,4 +1,4 @@
-## 1.0.1 (2024-08-13)
+## 1.0.1 (2024-08-15)
 
 
 ### ✨ Features | 新功能
@@ -644,6 +644,7 @@
 * **components:** 修复由于videoTexture引用同一个dom导致的场景中所有的videoTexture被同步更新的问题 ([2f8b94f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2f8b94f))
 * **components:** 修复整数速度光墙停止问题 ([20ae111](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/20ae111))
 * **components:** 修复组初始化子节点显隐问题 ([2eeb450](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2eeb450))
+* **components:** 修复fxaa和smaa开启的时候msaa采样数未曾关闭的问题 ([800250a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/800250a))
 * **components:** 修复globalbloom的bug ([264eeba](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/264eeba))
 * **components:** 修复groupproxy的代理无法挂载位置信息 ([56df48a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/56df48a))
 * **components:** 修复hdr切换以及增加切换模型的优化 ([dc69bf3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dc69bf3))

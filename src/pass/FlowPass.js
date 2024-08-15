@@ -183,7 +183,7 @@ class FlowPass extends Pass {
 
     this.maxRadius = opts.maxRadius || 10;
 
-    this.duration = 10 / this.speed || 1;
+    this.duration = 5 / this.speed || 1;
 
     /** @private @type {MeshDepthMaterial} */
     // eslint-disable-next-line no-multi-assign
