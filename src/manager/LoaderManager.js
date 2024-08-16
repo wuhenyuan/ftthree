@@ -161,7 +161,7 @@ class LoaderManager {
   }
 
   disposeGlbLoader() {
-    this.glbLoader.dispose();
+    this.glbLoader?.dispose();
     this.glbLoader = undefined;
   }
 

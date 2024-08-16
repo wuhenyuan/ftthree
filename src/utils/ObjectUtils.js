@@ -1059,6 +1059,10 @@ class ObjectUtils {
     for (let i = 2; i < points.length; i++) {
       p2 = points[i];
       area = areaFun(points[0], p1, p2);
+      // 直线转换成计算平均值
+      if (area == 0) {
+        area = 1;
+      }
       sumArea += area;
       sumX += ((points[0][0] + p1[0] + p2[0]) * area) / 3;
       sumY += ((points[0][1] + p1[1] + p2[1]) * area) / 3;
