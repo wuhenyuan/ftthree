@@ -153,13 +153,15 @@ export default class NodeTransformAnimationControls extends BaseController {
     const animationProps = props[animationType];
     if (animationProps.type === 'translate') {
       /**
-       * speed 速度
+       * speed 速度 m/s
        * isRotate 是否跟随路径旋转
        * pitch 向下俯仰角
        *
        */
       const { speed, isRotate, pitchRad } = animationProps.state;
-      const delta = (dt / 10) * speed;
+      const length = animationProps.length;
+      // const delta = (dt / 10) * speed;
+      const delta = (dt * speed) / length;
       const { curve } = animationProps; // 运动曲线
 
       const t = this.getT(node, animationType);
@@ -248,18 +250,18 @@ export default class NodeTransformAnimationControls extends BaseController {
       if (t > 1.0 || t < 0.0) {
         animationProps.direction *= -1;
         if (t < 0.0) {
-          t = 0.0;
-          animationProps.t = 0.0;
+          t = Math.abs(t % 1.0);
+          animationProps.t = t;
         }
         if (t > 1.0) {
-          t = 1.0;
-          animationProps.t = 1.0;
+          t = 1.0 - (t % 1.0);
+          animationProps.t = t;
         }
       }
     } else if (loopMode === 'repeat') {
       if (t > 1.0) {
-        t = 0.0;
-        animationProps.t = 0.0;
+        t = t % 1.0;
+        animationProps.t = t;
       }
     } else if (t > 1.0) {
       // none动画到达终点停止
