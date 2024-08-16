@@ -2,6 +2,8 @@ import { TransformControls } from 'three/examples/jsm/controls/TransformControls
 import BaseController from './BaseController';
 import { ObjectUtils, MathTool } from '../utils';
 import { Layers } from '../enum';
+import IconNode from '../object/node/icon/IconNode';
+import ModelNode from '../object/node/ModelNode';
 
 export default class TransformController extends BaseController {
   constructor(app) {
@@ -58,6 +60,7 @@ export default class TransformController extends BaseController {
     });
 
     controls.addEventListener('mouseDown', event => {
+      // debugger;
       const { object } = event.target;
       if (object) {
         const target = this.app.getObjectByNode(object);
@@ -66,9 +69,10 @@ export default class TransformController extends BaseController {
         }
 
         if (
-          this.mainControls.axis.length &&
+          this.mainControls.axis?.length &&
           this.mainControls.axis.length === 3 &&
-          this.mainControls.mode === 'translate'
+          this.mainControls.mode === 'translate' &&
+          (object instanceof IconNode || object instanceof ModelNode)
         ) {
           this.app.input.signTransformState(true);
           // this.app.helpers.addMouseHelper(target);

@@ -34,11 +34,9 @@ export default class SmokeProxy extends BaseProxy {
    * @param {number} options.size - 贴图大小
    * @param {number} options.appearance - 1整个面向镜头，2垂直面向镜头，3水平放置
    * //  *  @param {number} options.height - 相对坐标点高度
-   * @param {number} options.speed - 速度0~100
-   * @param {boolean} options.bloom - 是否发光，true发辉光，false不发光
+  //  * @param {number} options.speed - 速度0~100
    * @param app
    * @param params
-   * @param {boolean} options.isBloom - 是否发光，true发辉光，false不发光
    */
   constructor(app, params) {
     super(app, params);
@@ -135,24 +133,6 @@ export default class SmokeProxy extends BaseProxy {
     this.node.speed = value;
   }
 
-  get bloom() {
-    return this._bloom;
-  }
-
-  set bloom(value) {
-    this._bloom = value;
-    this.node.bloom = value;
-  }
-
-  get isBloom() {
-    return this._isBloom;
-  }
-
-  set isBloom(value) {
-    this._isBloom = value;
-    this.node.isBloom = value;
-  }
-
   get style() {
     return this._style;
   }
@@ -164,8 +144,6 @@ export default class SmokeProxy extends BaseProxy {
       this.planeSize = value.size;
       this.appearance = value.appearance;
       this.speed = value.speed;
-      this.bloom = value.bloom;
-      this.isBloom = value.isBloom;
     }
   }
 
@@ -263,6 +241,7 @@ export default class SmokeProxy extends BaseProxy {
   async deserialize(data) {
     // 执行添加的操作
     if (!this.node) {
+      // debugger;
       const node = this.objects.createNode(data.type);
       this.node = node;
       if (node) {
@@ -278,25 +257,11 @@ export default class SmokeProxy extends BaseProxy {
 
   addSmoke() {
     // 初始化数值
-    const {
-      appearance,
-      bloom,
-      dirUrl,
-      height,
-      id,
-      name,
-      size,
-      speed,
-      glow,
-      texture,
-      isBloom,
-      type,
-      path
-    } = this.data;
-    const style = { size, speed, appearance, isBloom, bloom };
+    const { appearance, dirUrl, height, id, name, size, speed, glow, texture, type, path } =
+      this.data;
+    const style = { size, speed, appearance };
     this.height = height;
     this.style = style;
-    this.glow = glow;
 
     // 创建smoke
     this.activeCamera = this.app.activeCamera;
@@ -345,6 +310,8 @@ export default class SmokeProxy extends BaseProxy {
     this.list = 0;
     this.count = [];
     this.path = path;
+
+    this.glow = glow;
     // 注册动画
     this.app.animationManager.regist(
       `${name}Update_${id}`,

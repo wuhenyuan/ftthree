@@ -21,8 +21,6 @@ export default class SmokeNode extends BaseNode {
    *  @param {number} options.appearance - 1整个面向镜头，2垂直面向镜头，3水平放置
   //  *  @param {number} options.height - 相对坐标点高度
    *  @param {number} options.speed - 速度0~100
-   * @param {boolean} options.bloom - 是否发光，true发辉光，false不发光
-   * @param {boolean} options.isBloom - 是否发光，true发辉光，false不发光
    */
   constructor(options) {
     const baseOpt = {
@@ -35,7 +33,7 @@ export default class SmokeNode extends BaseNode {
       // height: 25,
       speed: 50
     };
-    const curOpt = {...baseOpt, ...options};
+    const curOpt = { ...baseOpt, ...options };
     super(curOpt);
     this.particleEngine = null;
     this.clockForParticleEngine = new Clock();
@@ -90,34 +88,16 @@ export default class SmokeNode extends BaseNode {
     this._speed = value;
   }
 
-  get bloom() {
-    return this._bloom;
-  }
-
-  set bloom(value) {
-    this._bloom = value;
-  }
-
-  get isBloom() {
-    return this._isBloom;
-  }
-
-  set isBloom(value) {
-    this._isBloom = value;
-  }
-
   get style() {
     return this._style;
   }
 
   set style(value) {
     this._style = value;
-    if(value) {
+    if (value) {
       this.size = value.size;
-      this.appearance =  value.appearance;
-      this.speed =  value.speed;
-      this.bloom =  value.bloom;
-      this.isBloom =  value.isBloom;
+      this.appearance = value.appearance;
+      this.speed = value.speed;
     }
   }
 
@@ -179,7 +159,7 @@ export default class SmokeNode extends BaseNode {
 
   set basic(value) {
     this._basic = value;
-    if(value) {
+    if (value) {
       this.add(value);
       this._isReady = true;
     }
@@ -190,31 +170,36 @@ export default class SmokeNode extends BaseNode {
   }
 
   set path(value) {
-    if(value && value.length > 0) {
-      if(!this.path) {
-        for(let i = 0; i < (value.length / 3); i++) {
+    if (value && value.length > 0) {
+      if (!this.path) {
+        for (let i = 0; i < value.length / 3; i++) {
           this.addParticle([value[i * 3], value[i * 3 + 1], value[i * 3 + 2]]);
         }
-      } else if(this.path.length < value.length) {
+      } else if (this.path.length < value.length) {
         const addPath = value.slice(this.path.length, value.length);
-        for(let i = 0; i < (this.path.length / 3); i ++) {// 更新pos
-          this.upPosData(i,[value[i * 3], value[i * 3 + 1], value[i * 3 + 2]]);
+        for (let i = 0; i < this.path.length / 3; i++) {
+          // 更新pos
+          this.upPosData(i, [value[i * 3], value[i * 3 + 1], value[i * 3 + 2]]);
         }
-        for(let i = 0; i < (addPath.length / 3); i++) {// add---push 添加操作
+        for (let i = 0; i < addPath.length / 3; i++) {
+          // add---push 添加操作
           this.addParticle([addPath[i * 3], addPath[i * 3 + 1], addPath[i * 3 + 2]]);
         }
-      } else if(this.path.length > value.length) {
-        for(let i = 0; i < (value.length / 3); i ++) {// 更新pos
-          this.upPosData(i,[value[i * 3], value[i * 3 + 1], value[i * 3 + 2]]);
+      } else if (this.path.length > value.length) {
+        for (let i = 0; i < value.length / 3; i++) {
+          // 更新pos
+          this.upPosData(i, [value[i * 3], value[i * 3 + 1], value[i * 3 + 2]]);
         }
         const subNum = this.path.length - value.length;
-        for(let i = 0; i < subNum / 3; i++){// remove
-          const num = (this.path.length) / 3 - i - 1;
+        for (let i = 0; i < subNum / 3; i++) {
+          // remove
+          const num = this.path.length / 3 - i - 1;
           this.removePartical(num);
         }
-      } else if(this.path.length === value.length) {
-        for(let i = 0; i < (value.length / 3); i ++) {// 更新pos
-          this.upPosData(i,[value[i * 3], value[i * 3 + 1], value[i * 3 + 2]]);
+      } else if (this.path.length === value.length) {
+        for (let i = 0; i < value.length / 3; i++) {
+          // 更新pos
+          this.upPosData(i, [value[i * 3], value[i * 3 + 1], value[i * 3 + 2]]);
         }
       }
       this._path = value;
@@ -236,10 +221,10 @@ export default class SmokeNode extends BaseNode {
   }
 
   getPlaneGeometry(width, height) {
-    if(width && height) {
+    if (width && height) {
       return new PlaneGeometry(width, height);
     }
-    return new PlaneGeometry(0.01, 0.01)
+    return new PlaneGeometry(0.01, 0.01);
   }
 
   addParticle(pos) {
@@ -262,12 +247,12 @@ export default class SmokeNode extends BaseNode {
     } else if (this.appearance === 7) {
       this.basicPoint[this.list].rotation.set(0, 0, Math.PI * 0.5);
     }
-    if (this.bloom || this.isBloom) {
-      this.coord[this.list].layers.enable(1);
-    }
+    // if (this.bloom || this.isBloom) {
+    //   this.coord[this.list].layers.enable(1);
+    // }
     this.basicPoint[this.list].add(this.coord[this.list]);
     this.count[this.list] = Math.random() * this.texture.length;
-    this.list++;      
+    this.list++;
   }
 
   removePartical(num) {
@@ -278,9 +263,9 @@ export default class SmokeNode extends BaseNode {
   }
 
   update(path, style) {
-    if(style && style.position) {
+    if (style && style.position) {
       const { position } = style;
-      this.position.set(position[0], position[1], position[2]);      
+      this.position.set(position[0], position[1], position[2]);
     }
     this.updateGeometry(path, style);
     this.updateMaterial(style);
@@ -298,15 +283,15 @@ export default class SmokeNode extends BaseNode {
   }
 
   updateGeometry(path, style) {
-    if (!path) return
+    if (!path) return;
     if (path.length === this.coord.length * 3) {
       for (let i = 0; i < this.coord.length; i++) {
-        if (style) this.updateSize(i, style.size)
-        this.upPosData(i, [path[i * 3], path[i * 3 + 1], path[i * 3 + 2]])
+        if (style) this.updateSize(i, style.size);
+        this.upPosData(i, [path[i * 3], path[i * 3 + 1], path[i * 3 + 2]]);
       }
     } else {
       this.addParticle([path[this.list * 3], path[this.list * 3 + 1], path[this.list * 3 + 2]]);
-      if (this.list < path.length / 3) this.updateGeometry(path, style)
+      if (this.list < path.length / 3) this.updateGeometry(path, style);
     }
   }
 
@@ -314,11 +299,11 @@ export default class SmokeNode extends BaseNode {
     if (!style) return;
     this.speed = style.speed;
     this.appearance = style.appearance;
-    this.coord.forEach(coord => {
-      // tocheck: 检查辉光是否有生效
-      if (style?.isBloom || style?.bloom) coord.layers.enable(1);
-      else coord.layers.set(0);
-    })
+    // this.coord.forEach(coord => {
+    //   // tocheck: 检查辉光是否有生效
+    //   if (style?.isBloom || style?.bloom) coord.layers.enable(1);
+    //   else coord.layers.set(0);
+    // })
   }
 
   updateMapAppearance() {
@@ -334,28 +319,26 @@ export default class SmokeNode extends BaseNode {
         case 1:
           this.coord[i].lookAt(this.activeCamera.position);
           break;
-        case 2:
-          {
-            const target = new Vector3(
-              this.activeCamera.position.x,
-              this.coord[i].position.y,
-              this.activeCamera.position.z
-            );
-            this.coord[i].lookAt(target);
-            break;
-          }
+        case 2: {
+          const target = new Vector3(
+            this.activeCamera.position.x,
+            this.coord[i].position.y,
+            this.activeCamera.position.z
+          );
+          this.coord[i].lookAt(target);
+          break;
+        }
         case 4:
         case 5:
         case 6:
-        case 7:
-          {
-            const tempRot = new Vector3();
-            tempRot.copy(this.coord[i].rotation);
-            this.coord[i].lookAt(this.activeCamera.position);
-            this.coord[i].rotation.x = tempRot.x;
-            this.coord[i].rotation.z = tempRot.z;
-            break;
-          }
+        case 7: {
+          const tempRot = new Vector3();
+          tempRot.copy(this.coord[i].rotation);
+          this.coord[i].lookAt(this.activeCamera.position);
+          this.coord[i].rotation.x = tempRot.x;
+          this.coord[i].rotation.z = tempRot.z;
+          break;
+        }
         default:
           break;
       }
