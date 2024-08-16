@@ -1,5 +1,5 @@
 import { LoadingManager, FileLoader, TextureLoader, VideoTexture } from 'three';
-
+import { _sceneLoadingEvent } from '../events';
 import GlbLayer from '../loadService/GlbLayer';
 import FbxLayer from '../loadService/FbxLayer';
 import TileSetLayer from '../loadService/TileSetLayer';
@@ -14,7 +14,7 @@ class LoaderManager {
   constructor(app) {
     this.app = app;
     this.mainManager = new LoadingManager();
-    this.glbLoader = new GlbLayer(app.renderer, this.mainManager, app.publicPath);
+    this.createGlbLoader();
     this.fbxLoader = new FbxLayer(this.mainManager);
     this.tilesetLayer = new TileSetLayer(app.camera.object, app.renderer);
     this.guassianSplattingLoader = new GuassianSplattingLayer(
@@ -26,6 +26,19 @@ class LoaderManager {
     this.textureLoader = new TextureLoader();
     this.progressManager = new LoadingProgressManager(app, this.mainManager);
     this._cache = new Map();
+
+    // 场景是否初始化中标识
+    this.sceneInitializing = true;
+    setTimeout(() => {
+      this.app.on(_sceneLoadingEvent.type, (res) => {
+        if (res.progress === 1.0 && this.sceneInitializing) {
+          this.disposeGlbLoader();  // 初始化结束释放
+          this.sceneInitializing = false;
+          this.app.off(_sceneLoadingEvent.type, `sceneLoading2`);  // 移除事件绑定
+        }
+      }, 'sceneLoading2');
+    });
+
     // this.rgbeLoader = new RGBELoader();
     // this.rgbeLoader.setDataType(HalfFloatType)
   }
@@ -70,12 +83,17 @@ class LoaderManager {
         const onLoad = () => {
           // 模型加载完成
           this.progressManager.onModelLoaded(url);
+
+          if (!this.sceneInitializing) this.disposeGlbLoader();  // 使用结束释放
         };
 
         const onDecrypted = blob => {
           // 记录模型大小
           this.progressManager.setModelSize(url, blob.size);
         };
+
+        if (!this.glbLoader) this.createGlbLoader();
+
         result = this.glbLoader.addGltfModelAsync(_url, {
           onProgress,
           onLoad,
@@ -138,10 +156,22 @@ class LoaderManager {
     return result;
   }
 
+  createGlbLoader() {
+    this.glbLoader = new GlbLayer(this.app.renderer, this.mainManager, this.app.publicPath);
+  }
+
+  disposeGlbLoader() {
+    this.glbLoader.dispose();
+    this.glbLoader = undefined;
+  }
+
   dispose() {
     this._cache.forEach(promise => {
       promise.then(result => {
-        if (result.isTexture) result.dispose();
+        if (result.isTexture) { 
+          result.dispose(); 
+          if (result.image?.close) result.image.close();
+        }
       });
     });
 

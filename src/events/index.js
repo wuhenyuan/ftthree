@@ -34,4 +34,13 @@ export const _hoverOutEvent = { type: 'hoverOut' }; // 鼠标离开物体上触�
 /* ------------------Material---------------------*/
 export const _onBuildsEvent = { type: 'onBuilds' };  // 材质构建事件
 
+/* ------------------Object3d---------------------*/
+export const _onAfterRenderEvent = { type: 'onAfterRender' };  // 材质构建事件
+
+export const _onBeforeRenderEvent = { type: 'onBeforeRender' };  // 材质构建事件
+/**
+ * onBeforeRenderObservable
+ * 
+*/
+
 

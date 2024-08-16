@@ -1,4 +1,5 @@
 import { ObjectUtils } from '../../utils';
+import { Maps } from '../style/StandardStyle';
 /**
  * 公共属性方法
  *
@@ -98,8 +99,20 @@ export default function NodeMixin(Object3DClass) {
         if (el.material) {
           ObjectUtils.utilsTraverseMaterial(el.material, mtl => {
             mtl.dispose();
+
+            Maps.forEach(el2 => {
+              if (mtl[el2] && mtl[el2].isTexture) {
+                mtl[el2].dispose();
+              }
+            }); 
           });
         }
+
+        if (el.isLight && el.shadow?.map) {
+          el.shadow.map.dispose();
+          el.shadow.map = null;
+        }
+
         el._signDisposed = true;
       });
     }

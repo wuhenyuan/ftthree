@@ -529,9 +529,29 @@ index 6a6e12a..63eaa03 100644
  
  }
 diff --git a/node_modules/three/examples/jsm/loaders/GLTFLoader.js b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
-index 8436a3d..6f8d46e 100644
+index 8436a3d..f5e753b 100644
 --- a/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 +++ b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
+@@ -2470,15 +2470,15 @@ class GLTFParser {
+ 
+ 		}
+ 
+-		if ( typeof createImageBitmap === 'undefined' || isSafari || ( isFirefox && firefoxVersion < 98 ) ) {
++		// if ( typeof createImageBitmap === 'undefined' || isSafari || ( isFirefox && firefoxVersion < 98 ) ) {
+ 
+ 			this.textureLoader = new TextureLoader( this.options.manager );
+ 
+-		} else {
++		// } else {
+ 
+-			this.textureLoader = new ImageBitmapLoader( this.options.manager );
++		// 	this.textureLoader = new ImageBitmapLoader( this.options.manager );
+ 
+-		}
++		// }
+ 
+ 		this.textureLoader.setCrossOrigin( this.options.crossOrigin );
+ 		this.textureLoader.setRequestHeader( this.options.requestHeader );
 @@ -3526,13 +3526,20 @@ class GLTFParser {
  
  		if ( sanitizedName in this.nodeNamesUsed ) {
