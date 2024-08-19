@@ -166,17 +166,17 @@ export default class NodeTransformAnimationControls extends BaseController {
 
       const t = this.getT(node, animationType);
       if (t > 1.0) return;
-
       
       curve.getPoint(t, _position);
       node.position.copy(_position);
       node.updateMatrixWorld(true);
       if (!props.rotate || !props.rotate.enabled) {  // 同时配置了旋转通话，移动动画就不再设置旋转
-        if (isRotate) {
-          // 同步旋转
-          const currentT = MathTool.clamp(t + 0.05 * animationProps.direction, 0.0, 1.0);
+        // 同步旋转
+        if (isRotate) { 
+          // const currentT = MathTool.clamp(t + 0.001 * animationProps.direction, 0.0, 1.0);
+          const currentT = this.getT(node, animationType, t + 0.0001 * animationProps.direction);
           curve.getPoint(currentT, _nextPosition);
-          if (_position.distanceTo(_nextPosition) <= 0.001) {
+          if (_position.distanceTo(_nextPosition) <= 0.0001) {
             animationProps.t += delta * animationProps.direction;
             return;
           }
@@ -195,7 +195,6 @@ export default class NodeTransformAnimationControls extends BaseController {
             _dir2.negate();
             _nextPosition.copy(node.position).addScaledVector(_dir2, 100);
             // console.log(_dir, _dir2);
-            
           }
   
           if (node.isCamera) {
@@ -240,11 +239,11 @@ export default class NodeTransformAnimationControls extends BaseController {
   }
 
   // 获取t [0, 1]
-  getT(node, animationType) {
+  getT(node, animationType, curT) {
     const props = this.properties.get(node);
     const animationProps = props[animationType];
     const { loopMode } = animationProps.state;
-    let { t } = animationProps;
+    let t = curT !== undefined ? curT : animationProps.t;
     if (loopMode === 'round') {
       // yoyo
       if (t > 1.0 || t < 0.0) {
