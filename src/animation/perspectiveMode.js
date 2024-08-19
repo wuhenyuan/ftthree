@@ -72,6 +72,8 @@ class PerspectiveMode {
               curMesh.material = material;
             } else if (this.savedMaterial[curMesh.uuid]) {
               curMesh.material = this.savedMaterial[curMesh.uuid];
+              // 退出透视模式 恢复材质后清除暂存的材质
+              delete this.savedMaterial[curMesh.uuid];
             }
             curMesh.material.needsUpdate = true;
           }
@@ -83,7 +85,7 @@ class PerspectiveMode {
       if (callback1 && typeof callback1 === 'function') {
         callback();
         // if (!display1) this.option = null; // 如果恢复则置空参数
-        if (display) that.savedMaterial = {}; // 关闭透视模式后清空暂存的材质
+        // if (display) that.savedMaterial = {}; // 关闭透视模式后清空暂存的材质
       }
     };
     // 向下压缩模型后切换材质，再向上展开模型
