@@ -87,7 +87,7 @@ export default class WallProxy extends BaseProxy {
         case 'faceMap':
           this.face.material.map = texture;
           if (this._faceRepeat !== 1) {
-            this.face.material.map.repeat.set(this._faceRepeat || 1,this._faceRepeat || 1);
+            this.face.material.map.repeat.set(this._faceRepeat || 1, Math.abs(this._faceRepeat) || 1);
           }
           this.face.material.needsUpdate = true;
           break;
@@ -237,7 +237,7 @@ export default class WallProxy extends BaseProxy {
   set faceRepeat(value) {
     this._faceRepeat = value;
     if (this.face) {
-      this.face.material.map.repeat.set(value || 1, value || 1);
+      this.face.material.map.repeat.set(value || 1, Math.abs(value) || 1);
       this.face.material.needsUpdate = true;
     }
   }
