@@ -269,7 +269,7 @@ export default class WallNode extends BaseNode {
     scale,
     path
   }) {
-    faceMap.repeat.set(repeat || 1, Math.abs || 1);
+    faceMap.repeat.set(repeat || 1, Math.abs(repeat) || 1);
     const material = new MeshPhongMaterial({
       name: 'fillMaterial',
       transparent: true,
