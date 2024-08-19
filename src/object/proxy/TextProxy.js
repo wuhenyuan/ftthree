@@ -15,6 +15,8 @@ export default class TextProxy extends BaseProxy {
     this.fontLoader = new FontLoader();
   }
 
+  static isReady = false;
+
   get text() {
     return this.node.text;
   }
@@ -108,6 +110,7 @@ export default class TextProxy extends BaseProxy {
       this.font = await this.fontLoader.loadAsync(
         `${this.app.publicPath}version-test/assets/fonts/Alibaba PuHuiTi_Regular.json`
       );
+      this.isReady = true;
       // this.font = await this.fontLoader.loadAsync(
       //   `https://www.frontop.cloud/version-test/assets/fonts/Alibaba%20PuHuiTi_Regular.json`
       // );
