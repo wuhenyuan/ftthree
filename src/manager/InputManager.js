@@ -155,8 +155,8 @@ export default class InputManager {
           this.objects.modelLayer,
           this.objects.layer,
           this.objects.intsanceLayer,
-          this.objects.helperLayer
-          // this.objects.entityLayer
+          this.objects.helperLayer,
+          this.objects.entityLayer
         ]);
         // console.log(results);
         if (results.length) {
@@ -227,7 +227,6 @@ export default class InputManager {
       return;
     }
     const results = this.app.raycaster.intersectObjects(event, this.app.scene);
-    console.log(results);
     this.app.events.emitClickEvent(results);
     this.app.events.emitPointerEvent(event, undefined, results); // 触发指针事件
   }

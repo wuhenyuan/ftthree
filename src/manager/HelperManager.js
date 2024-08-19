@@ -85,22 +85,7 @@ export default class HelperManager {
     this.mouseHelpers.forEach(el => {
       if (el.visible || el.node.visible) {
         if (el.isHelper) el.position = result.position;
-        if (el.isProxy) {
-          // el.position = result.position;
-          // console.log('el', el);
-          // console.log('result', result);
-          el.fitToPoint(result.position);
-          // const resultPos = new Vector3().fromArray(result.position);
-          // const elPos = new Vector3().fromArray(el.position);
-
-          // // 计算偏移量
-          // const offset = new Vector3();
-          // offset.copy(resultPos).sub(elPos);
-          // const threshold = 0.01; // 设置一个阈值
-          // if (offset.length() > threshold) {
-          //   el.node.position.add(offset);
-          // }
-        }
+        if (el.isProxy) el.fitToPoint(result.position);
       }
     });
   }
