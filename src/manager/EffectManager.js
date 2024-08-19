@@ -1030,7 +1030,7 @@ class EffectManager {
 
   set lutType(value) {
     this._lutType = value;
-    this._lutManager.type = value;
+    if (this._lutManager) this._lutManager.type = value;
   }
 
   get lutType() {
@@ -1039,7 +1039,7 @@ class EffectManager {
 
   set lutIntensity(value) {
     this._lutIntensity = value;
-    this._lutManager.intensity = value;
+    if (this._lutManager) this._lutManager.intensity = value;
   }
 
   get lutIntensity() {
@@ -1048,7 +1048,7 @@ class EffectManager {
 
   set enableLut(enable) {
     this._enableLut = enable;
-    if (this._passes.lutPass) {
+    if (this._passes.lutPass && this._lutManager) {
       this._passes.lutPass.enabled = enable;
       if (!enable) {
         this.removeEffect('lut');

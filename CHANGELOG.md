@@ -616,6 +616,7 @@
 * **components:** 修复没有Pid导致不能拖动组问题 ([2d4a70e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2d4a70e))
 * **components:** 修复平行光的阴影偏移 ([aca4ad2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aca4ad2))
 * **components:** 修复热力图特效地面的问题 ([dfc51a8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dfc51a8))
+* **components:** 修复扫光速度不一致的问题 ([27ca111](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/27ca111))
 * **components:** 修复色调映射的问题 ([1410c9e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1410c9e))
 * **components:** 修复色调映射设置不起效的问题 ([2971289](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2971289))
 * **components:** 修复删除图层报错问题 ([507ce56](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/507ce56))
