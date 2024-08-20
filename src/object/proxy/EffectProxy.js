@@ -14,7 +14,8 @@ export const StyleTypes = [
   'Water', // 水样式
   'Mirror', // 镜面样式
   'MultiAlphaChannel', // 多透明通道样式
-  'Gloss' // 光泽样式
+  'Gloss', // 光泽样式
+  'Water2', // 水2样式
 ];
 
 /**

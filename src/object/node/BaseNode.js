@@ -1,8 +1,9 @@
-import { Object3D, Material, Mesh, Vector3 } from 'three';
+import { Object3D, Material, Mesh, Vector3, Scene } from 'three';
 import { OBB } from 'three/examples/jsm/math/OBB';
 import NodeMixin from './NodeMixin';
 import { BaseUtils, ObjectUtils } from '../../utils';
 import { computeBoundsTree } from 'three-mesh-bvh';
+import { _onAfterRenderEvent, _onBeforeRenderEvent } from '../../events';
 
 /**
  * object3d检查是否已经创建代理对象方法
@@ -209,6 +210,21 @@ Material.prototype._saveMapTransformUvData = function (property, value) {
   _original.uvs[property] = value;
 };
 
+/**
+ * 材质注册插件
+ *
+ * @param property
+ * @param value
+ */
+Material.prototype.getPlugin = function(name) {
+  if (!this._pluginManager) return null;
+  for (let i = 0; i < this._pluginManager._plugins.length; ++i) {
+    if (this._pluginManager._plugins[i].name === name) {
+      return this._pluginManager._plugins[i];
+    }
+  }
+  return null;
+}
 
 /**
  * mesh 存储默认材质
@@ -216,6 +232,21 @@ Material.prototype._saveMapTransformUvData = function (property, value) {
 Mesh.prototype._getDefaultMaterial = function () {
   if (!this._default) this._default = this.material;
 };
+
+/**
+ * scene onAfterRender事件
+ */
+Scene.prototype.onAfterRender = function() {
+  this.dispatchEvent(_onAfterRenderEvent);
+}
+
+
+/**
+ * scene onAfterRender事件
+ */
+Scene.prototype.onBeforeRender = function() {
+  this.dispatchEvent(_onBeforeRenderEvent);
+}
 
 
 /**

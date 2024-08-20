@@ -11,6 +11,7 @@ import EffectManager from './EffectManager';
 import HelperManager from './HelperManager';
 import SkyManager from './SkyManager';
 import ProjectVideoManager from './ProjectVideoManager';
+import MaterialPluginManager from './MaterialPluginManager';
 
 export {
   AnimationManager,
@@ -25,5 +26,6 @@ export {
   EffectManager,
   HelperManager,
   SkyManager,
-  ProjectVideoManager
+  ProjectVideoManager,
+  MaterialPluginManager
 };

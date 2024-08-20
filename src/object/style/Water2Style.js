@@ -1,0 +1,140 @@
+import StandardStyle from './StandardStyle';
+import { MathTool } from '../../utils';
+import MeshWaterMaterial from '../../materials/MeshWaterMaterial';
+
+export default class Water2Style extends StandardStyle {
+  static type = 'Water2'; // 样式类型
+
+  constructor(object) {
+    super(object);
+
+    this._roughness = 0;
+    this._direction = 0; // -180,180
+    this._flowSpeed = 60;
+
+    this.signRegistUpdate = false;
+    this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
+
+    this.applyUpdate();
+    this.entering = false;
+  }
+
+  // 材质转换
+  materialConvert(target) {
+    const _water2 = target._water2 || this.node._water2;
+    if (!_water2) {
+      target._water2 = {
+        material: new MeshWaterMaterial(target._default, this.object.app)
+      };
+    }
+
+    if (!target) return;
+    if (!target._water2) target._water2 = _water2;
+
+    target._water2.material.visible = true;
+    target.material = target._water2.material;
+  }
+
+  enter() {
+    if (this.entering && this.objects.length > 1) {
+      // 共享材质
+      const obj = this.objects[0];
+      for (let i = 1; i < this.objects.length; i++) {
+        this.objects[i].node._water2 = obj.node._water2;
+      }
+
+      this.traverse(el => {
+        if (el.isMesh) {
+          this.materialConvert(el);
+        }
+      });
+    } else {
+      this.traverse(el => {
+        if (el.isMesh) {
+          this.materialConvert(el);
+        }
+      });
+    }
+    this.entering = true;
+  }
+
+  // 材质被切换后处理
+  exit() {
+    this.objects.forEach(object => {
+      object.node.traverse(el => {
+        if (el._water2) el._water2.material.visible = false;
+      });
+    });
+
+    this.entering = false;
+  }
+
+  reset(data) {
+    setTimeout(() => {
+      super.reset(data);
+      this.resetProperties(['direction', 'flowSpeed'], data);
+    }, 300);
+  }
+
+  /**
+   * @description 设置/获取水流向
+   * @param {number} value -180,180
+   */
+  set direction(value) {
+    if (this._direction === value) return;
+    this._direction = value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (!material.isMeshWaterMaterial || !material.normalMap) return;
+          const _value = MathTool.angleToRadian(value);
+          material.normalMap.rotation = _value;
+        });
+      }
+    });
+  }
+
+  get direction() {
+    return this._direction;
+  }
+
+  /**
+   * @description 设置/获取水流速度
+   * @param {number} value -流速
+   */
+  set flowSpeed(value) {
+    if (this._direction === value) return;
+    this._flowSpeed = value;
+
+    this.traverse(el => {
+        if (!el.userData?.skipStyle) {
+          this.changeMaterial(el, material => {
+            if (!material.isMeshWaterMaterial) return;
+            const plugin = material.getPlugin(`WaterFlowPlugin`);
+            if (plugin) {
+                plugin._speed = value * 0.015;
+            }
+          });
+        }
+      });
+  }
+
+  get flowSpeed() {
+    return this._flowSpeed;
+  }
+
+  applyColor(material, color) {
+    if (!material || !color) return;
+    material.setRampColor(color);
+  }
+
+  applyUpdate() {
+    if (!this.signRegistUpdate) {
+      // 注册动画
+    //   this.signRegistUpdate = true;
+    //   this.object.app.animationManager.regist(this.animationKey, () => {
+    //   });
+    }
+  }
+}

@@ -5,6 +5,7 @@ import MultiAlphaChannelStyle from './MultiAlphaChannelStyle';
 import IconStyle from './IconStyle';
 import LightIconStyle from './LightIconStyle';
 import GlossStyle from './GlossStyle';
+import Water2Style from './Water2Style';
 
 /**
  * @param context - 可创建样式
@@ -17,4 +18,5 @@ export default function registerStyle(context) {
   context.registerStyle(IconStyle);
   context.registerStyle(LightIconStyle);
   context.registerStyle(GlossStyle);
+  context.registerStyle(Water2Style);
 }

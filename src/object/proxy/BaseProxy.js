@@ -111,9 +111,10 @@ class BaseProxy extends Base {
   /**
    * @description 对象贴合点，默认底部中心贴图
    *
-   * @param {boolean} point - 要贴和的点
+   * @param {Array} point - 要贴和的点
    */
   fitToPoint(point) {
+    if (!point || !point.length) return; 
     const position = new Vector3().fromArray(point);
     const newPosition = ObjectUtils.utilsObjectFitToPoint(this.node, position);
     this.position = newPosition.toArray();
