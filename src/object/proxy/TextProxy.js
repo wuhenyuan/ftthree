@@ -143,7 +143,7 @@ export default class TextProxy extends BaseProxy {
    *
    * @param data
    */
-  async deserialize(data) {
+async deserialize(data) {
     if (!this.node) {
       const node = this.objects.createNode(data.type);
       this.node = node;
@@ -153,6 +153,9 @@ export default class TextProxy extends BaseProxy {
           // 兼容BI 实现先归零再设置属性
           await this.load(data.fontFamily);
           this.data = data;
+          if (this.isReady) {
+            data?.complete(this);
+          }
           this.initText();
         }
       }
