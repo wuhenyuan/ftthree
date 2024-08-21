@@ -13,9 +13,9 @@ export default class TextProxy extends BaseProxy {
 
     // 加载字体文件
     this.fontLoader = new FontLoader();
+    this.isReady = false;
   }
 
-  static isReady = false;
 
   get text() {
     return this.node.text;

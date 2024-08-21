@@ -248,11 +248,8 @@ export default class Base {
   }
 
   removeFromParent() {
-    if (this.parent) {
-      this.parent.remove(this);
-    } else if (this.node) {
-      this.removeNode(this.node);
-    }
+    if (this.parent)  this.parent.remove(this);
+    if (this.node)  this.removeNode(this.node);
     if (this.objects) this.objects.save2Tree(this.id); // 更新对象树
   }
 
