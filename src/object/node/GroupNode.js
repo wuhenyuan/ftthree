@@ -3,6 +3,7 @@ import NodeMixin from './NodeMixin';
 import { ObjectUtils } from '../../utils';
 import { _transformEvent } from '../../events';
 import Box3Mixin from '../box/Box3Mixin';
+import BaseNode from './BaseNode';
 
 const _position = new Vector3();
 const _matrix = new Matrix4();
@@ -11,10 +12,10 @@ const _matrix = new Matrix4();
 let _boxLocalI = new Box3();
 
 // 打组
-class GroupNode extends NodeMixin(Group) {
+class GroupNode extends BaseNode {
   static type = 'Group';
 
-  static isReady = true; // 加载完成后设置true
+  static isReady = false; // 加载完成后设置true
 
   constructor(args) {
     super(args);
@@ -35,6 +36,18 @@ class GroupNode extends NodeMixin(Group) {
     this.boundUpdatePositionHandler = this.updatePosition.bind(this);
 
     this.addEventListener(_transformEvent.type, this.boundChaneHandler);
+  }
+
+   // 内部全部准备就绪=true，否则false
+   _isReadyInternal() {
+    let isReady = true;
+    this.__children.forEach(el => {
+      if (!el.isReady()) {
+        isReady = false;
+      }
+    });
+    if (!this.__children.length) isReady = false;
+    return isReady;
   }
 
   // removeFromParent() {

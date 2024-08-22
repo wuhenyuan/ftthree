@@ -111,6 +111,7 @@ class GlbLayer {
    * @description 是否加载器内存
    */
   dispose() {
+    this.__isDisposed = true;
     this.gltfLoader.dracoLoader.dispose();
     this.gltfLoader.ktx2Loader.dispose();
   }

@@ -1,10 +1,14 @@
-import { PlaneGeometry, Vector3 } from 'three';
+import { PlaneGeometry, Vector3, Sphere, Matrix4 } from 'three';
 import { Water } from 'three/examples/jsm/objects/Water';
 import MaterialStyle from './MaterialStyle';
 import { BaseUtils, ObjectUtils } from '../../utils';
 import { WrapMapping, Layers } from '../../enum';
 // eslint-disable-next-line import/no-unresolved
 import baseMap from '../../assets/texture/waterNormals.jpg';
+
+
+const _sphere = new Sphere();
+const _matrix4 = new Matrix4();
 
 export default class WaterStyle extends MaterialStyle {
   static type = 'Water'; // 样式类型
@@ -121,7 +125,8 @@ export default class WaterStyle extends MaterialStyle {
         );
       };
       water.geometry.computeBoundingSphere();
-      water.geometry.boundingSphere.radius = Infinity;
+      water.renderOrder  = -1;  // 避免闪烁
+      // water.geometry.boundingSphere.radius = Infinity;
       this.setAttribute2Empty(water.geometry);
 
       water._target = target; // ==> synchroVisible
@@ -136,11 +141,28 @@ export default class WaterStyle extends MaterialStyle {
     }
 
     if (!target._water) target._water = _water;
-    
 
     target.material = target._water.material;
 
     if (target._water.parent !== target.parent) target.parent.add(target._water);
+
+    this.computeBoundingSphere(target || this.node);
+  }
+
+  computeBoundingSphere() {
+    this.content.forEach(water => {
+      this.traverse(el => {
+        if (el.isMesh && !el.isWater) {
+          if (el.material?.id === water.material?.id) {
+            const sphere = el.geometry.boundingSphere.clone().applyMatrix4(el.matrixWorld);
+            _sphere.union(sphere);
+          }
+        }
+      });
+      water.updateMatrixWorld(true);
+      _sphere.applyMatrix4(_matrix4.copy(water.matrixWorld).invert());
+      water.geometry.boundingSphere.radius = _sphere.radius;
+    });
   }
 
   enter() {

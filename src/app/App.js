@@ -462,6 +462,11 @@ class App {
     } else {
       this.shadowManager.setEnabled(params.shadowEnabled);
     }
+
+    // if (params.shadowRefreshRate !== undefined) {
+    //   this.shadowManager.refreshRate = params.shadowRefreshRate;
+    // }
+   
   }
 
   initCss3dRenderer() {
@@ -540,8 +545,11 @@ class App {
 
     this.count = objects.length;
     this.currentCount = 0;
-    const complete = () => {
-      // console.log(obj.node.isReady);
+    const complete = (obj) => {
+      // console.log(obj);
+      if (obj && obj.__loadEnd) return;
+      // 加载完成的添加标识 避免同个对象多次触发complete
+      obj.__loadEnd = true;  
       this.currentCount++;
       if (this.currentCount === this.count) {
         setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);

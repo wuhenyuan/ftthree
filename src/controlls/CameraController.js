@@ -79,7 +79,7 @@ class CameraController extends BaseController {
    * @param {boolean} force - 是否强制更新
    */
   update(force, delta) {
-    if ((!this.enabled && (this.autoRotate || this.enableDamping)) || force) {
+    if ((this.enabled && (this.autoRotate || this.enableDamping)) || force) {
       this.orbit.update(delta);
     }
   }
