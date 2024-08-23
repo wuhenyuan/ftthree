@@ -111,7 +111,9 @@ export default class TextProxy extends BaseProxy {
       this.font = this.app.fontCache.get('Alibaba');
     } else {
       this.font = await this.fontLoader.loadAsync(
-        `${this.app.publicPath}version-test/assets/fonts/Alibaba PuHuiTi_Regular.json`
+        `${
+          this.app.publicPath ? `${this.app.publicPath}version-test/assets` : 'public'
+        }/fonts/Alibaba PuHuiTi_Regular.json`
       );
       this._isReady = true;
       // this.font = await this.fontLoader.loadAsync(
@@ -143,7 +145,7 @@ export default class TextProxy extends BaseProxy {
    *
    * @param data
    */
-async deserialize(data) {
+  async deserialize(data) {
     if (!this.node) {
       const node = this.objects.createNode(data.type);
       this.node = node;
