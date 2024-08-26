@@ -172,7 +172,7 @@ export default class MaterialStyle extends BaseStyle {
     
     // 避免修改材质目标错误
     let materialProperty; 
-    if (this.isStandard && !this.isGloss) {
+    if (this.isStandard && !this.isGloss && !this.isWater2) {
       materialProperty = '_default';
     }
 

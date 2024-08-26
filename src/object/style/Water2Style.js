@@ -7,6 +7,7 @@ export default class Water2Style extends StandardStyle {
 
   constructor(object) {
     super(object);
+    this.isWater2 = true;
 
     this._roughness = 0;
     this._direction = 0; // -180,180
