@@ -1,5 +1,6 @@
 import { Color } from 'three';
 import { ObjectUtils } from '../utils';
+import { generateUniformsType } from './MaterialPluginManager';
 
 const _color = new Color().set(0xff00ec);
 
@@ -374,12 +375,12 @@ export default class ProjectVideoManager {
     // uniform
     let content = '\n';
     Object.keys(projectProps_n).forEach(prop => {
-      content += `\tuniform ${getUniformsType(projectProps_n[prop].type)} ${prop};\n`;
+      content += `\tuniform ${generateUniformsType(projectProps_n[prop].type)} ${prop};\n`;
     });
 
     // varying
     Object.keys(projectProps_v).forEach(prop => {
-      content += `\tvarying ${getUniformsType(projectProps_v[prop].type)} ${prop};\n`;
+      content += `\tvarying ${generateUniformsType(projectProps_v[prop].type)} ${prop};\n`;
     });
 
     // end
@@ -415,12 +416,12 @@ export default class ProjectVideoManager {
     // uniform
     let content = '\n';
     Object.keys(projectProps_n).forEach(prop => {
-      content += `\tuniform ${getUniformsType(projectProps_n[prop].type)} ${prop};\n`;
+      content += `\tuniform ${generateUniformsType(projectProps_n[prop].type)} ${prop};\n`;
     });
 
     // varying
     Object.keys(projectProps_v).forEach(prop => {
-      content += `\tvarying ${getUniformsType(projectProps_v[prop].type)} ${prop};\n`;
+      content += `\tvarying ${generateUniformsType(projectProps_v[prop].type)} ${prop};\n`;
     });
 
     content += `
@@ -499,34 +500,4 @@ export default class ProjectVideoManager {
   }
 
   dispose() {}
-}
-
-// 转着色类型
-function getUniformsType(type) {
-  let t;
-  switch (Number(type)) {
-    case 0:
-      t = 'float';
-      break;
-    case 3:
-      t = 'vec3';
-      break;
-    case 4:
-      t = 'vec4';
-      break;
-    case 16:
-      t = 'mat4';
-      break;
-    case 428: // bool
-      t = 'bool';
-      break;
-    case 455: // tex2d
-      t = 'sampler2D';
-      break;
-    case 720: // texcube
-      t = 'samplerCube';
-      break;
-  }
-
-  return t || 'float';
 }

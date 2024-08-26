@@ -182,9 +182,9 @@ Object3D.prototype._hasName = function (name) {
  *
  * @param target
  */
-Material.prototype._getOriginal = function (target) {
+Material.prototype._getOriginal = function () {
   if (!this._original && !this.isMeshReflectorMaterial) this._original = this.clone();
-  if (target && (this.isMeshReflectorMaterial)) return target._default._getOriginal();  // 默认材质为standrd
+  // if (target && (this.isMeshReflectorMaterial)) return target._default._getOriginal();  // 默认材质为standrd
   return this._original;
 };
 

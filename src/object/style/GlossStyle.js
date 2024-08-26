@@ -50,6 +50,8 @@ export default class GlossStyle extends StandardStyle {
         material: new MeshGlossMaterial(this.getValues(target._default))
       };
 
+      target._gloss.material._original = target._default?._getOriginal();
+
       this.object.app.volumeLightRenderer.registerMaterial(target._gloss.material);
     }
     if (!target) return;

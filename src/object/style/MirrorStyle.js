@@ -98,6 +98,7 @@ export default class MirrorStyle extends MaterialStyle {
       material.parent = target;
 
       const { defines } = material;
+      material._original = target._default?._getOriginal();
       material.setValues(target._default);
       material.defines = defines;
       material.metalness = 0.6;

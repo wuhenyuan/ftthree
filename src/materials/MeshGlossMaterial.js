@@ -108,7 +108,7 @@ export default class MeshGlossMaterial extends MeshStandardMaterial {
 
     this.setValues(parameters);
 
-    this.metalness *= 0.25;
+    // this.metalness = 0.25;
 
     this.defines.USE_GLOSS = ``;
 

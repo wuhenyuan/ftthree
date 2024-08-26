@@ -26,6 +26,8 @@ export default class Water2Style extends StandardStyle {
       target._water2 = {
         material: new MeshWaterMaterial(target._default, this.object.app)
       };
+      target._water2.material._original = target._default?._getOriginal();
+
     }
 
     if (!target) return;
@@ -104,7 +106,7 @@ export default class Water2Style extends StandardStyle {
    * @param {number} value -流速
    */
   set flowSpeed(value) {
-    if (this._direction === value) return;
+    if (this._flowSpeed === value) return;
     this._flowSpeed = value;
 
     this.traverse(el => {
@@ -113,7 +115,7 @@ export default class Water2Style extends StandardStyle {
             if (!material.isMeshWaterMaterial) return;
             const plugin = material.getPlugin(`WaterFlowPlugin`);
             if (plugin) {
-                plugin._speed = value * 0.015;
+                plugin._speed = value * 0.00005;
             }
           });
         }
