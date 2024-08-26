@@ -4,7 +4,6 @@ import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 import { _transformEvent } from '../../events';
 
 export default class ProjectVideoProxy extends BaseProxy {
-
   static type = 'ProjectVideo';
 
   constructor(app, params) {
@@ -100,13 +99,16 @@ export default class ProjectVideoProxy extends BaseProxy {
 
   /**
    * 设置投影的目标
-   * @param {Array<object3d|proxy>|object3d|Proxy} object- 需要投影的3d对象
+   * @param {Array<object3d|proxy>|object3d|Proxy|string} object- 需要投影的3d对象
    * */
   setTargets(object) {
-    if (object) {
-      this.manager.clear(this);
-      let _obj = object;
-      if (!Array.isArray(object)) _obj = [object];
+    this.manager.clear(this);
+    let _obj = object;
+    if (typeof object === 'string') {
+      _obj = this.app.getObjectById(object);
+    }
+    if (_obj) {
+      if (!Array.isArray(object)) _obj = [_obj];
       const targets = [];
       _obj.forEach(el => {
         if (el.isProxy && el.node) {
@@ -130,7 +132,7 @@ export default class ProjectVideoProxy extends BaseProxy {
   }
 
   set targets(value) {
-    return this._targets = value;
+    return (this._targets = value);
   }
 
   get targets() {
@@ -199,9 +201,24 @@ export default class ProjectVideoProxy extends BaseProxy {
     return this._helperVisible || this.node.helper.visible;
   }
 
+  update(data) {
+    if (data) {
+      this.resetProperty('position', data);
+      this.resetProperty('distance', data);
+      this.resetProperty('focalLength', data);
+      this.resetProperty('rotation', data);
+
+      if (data.targets) {
+        this.setTargets(data.targets);
+      }
+      if (data.url) {
+        this.url = data.url;
+      }
+    }
+  }
+
   dispose() {
     if (this.videoTexture) this.videoTexture.dispose();
     this.targets = undefined;
   }
-
 }

@@ -38,8 +38,8 @@ export default class ProjectVideoManager {
       this.updateUsedTimes(projectVideo, 0);
       this.update();
     // });
-    
-    
+
+
   }
 
   /**
@@ -106,7 +106,7 @@ export default class ProjectVideoManager {
     this.updateUsedTimes(projectVideo, 0); // 删除引用
 
     this.clearProjectVideo(projectVideo);
-    
+
   }
 
   clearProjectVideo(projectVideo) {
@@ -140,7 +140,7 @@ export default class ProjectVideoManager {
                 if (el2.material.defines.USE_PROJECTVIDEO !== undefined) {
                   el2.material.dispose();
                   this.clearDefines(el2.material);
-                } 
+                }
                 el2.material.needsUpdate = true;
               }
             }
@@ -301,7 +301,7 @@ export default class ProjectVideoManager {
     // 向上找父节点，存在其中一层的父节点有投影标识的材质都开启投影
 
     const projectVideoObject3d = ObjectUtils.utilsFindParent(object, o => o.isProjectVideoObject3d);
-  
+
     if (!projectVideoObject3d) return;
     const properties = this.properties.get(`projectTarget${projectVideoObject3d.id}`);
     if (!properties.projects || !properties.projects.length) return;
@@ -342,7 +342,7 @@ export default class ProjectVideoManager {
     if (projectVideoObject3d) {
       properties = this.properties.get(`projectTarget${projectVideoObject3d.id}`);
     }
-    
+
     object.traverse(el => {
       if (el.material && !Array.isArray(el.material)) {
         if (!el.material.defines) el.material.defines = {};
@@ -356,7 +356,7 @@ export default class ProjectVideoManager {
               el.material.defines[`USE_PROJECTVIDEO_c${el2.node.id}`] = '';
             });
           }
-          
+
         }
 
         if (isRemoved) {
@@ -364,7 +364,7 @@ export default class ProjectVideoManager {
         }
       }
     });
-    
+
   }
 
   // 顶点片段
@@ -479,7 +479,7 @@ export default class ProjectVideoManager {
               outputColor *= textureColor;
           }
         }
-        
+
     `;
       content += channel;
     });

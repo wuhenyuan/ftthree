@@ -158,7 +158,6 @@ export default class InputManager {
           this.objects.helperLayer,
           this.objects.entityLayer
         ]);
-        // console.log(results);
         if (results.length) {
           this.app.helpers.updateMouseHelper(results[0]);
         }
