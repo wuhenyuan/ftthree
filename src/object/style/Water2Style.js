@@ -9,9 +9,11 @@ export default class Water2Style extends StandardStyle {
     super(object);
     this.isWater2 = true;
 
-    this._roughness = 0;
+    // 默认参数
     this._direction = 0; // -180,180
     this._flowSpeed = 60;
+    this._roughness = 0;
+    this._color = '#262627';
 
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
@@ -127,9 +129,15 @@ export default class Water2Style extends StandardStyle {
     return this._flowSpeed;
   }
 
-  applyColor(material, color) {
-    if (!material || !color) return;
-    material.setRampColor(color);
+  setColor(material, ) {
+
+  }
+
+  /**
+   * @description 重写设置颜色方法
+   */
+  setColor(material, _color, _mapIntensity) {
+    material.setRampColor(_color.multiplyScalar(_mapIntensity));
   }
 
   applyUpdate() {

@@ -50,6 +50,10 @@ export default class MaterialStyle extends BaseStyle {
     const _color =
       color || material._getOriginal()?.color || material._getOriginal().uniforms?.color?.value;
     if (!_color) return;
+    this.setColor(material, _color, _mapIntensity);
+  }
+
+  setColor(material, _color, _mapIntensity) {
     if (material.color && material.color.isColor) {
       material.color.copy(_color).multiplyScalar(_mapIntensity);
     } else if (
@@ -89,11 +93,7 @@ export default class MaterialStyle extends BaseStyle {
       BaseUtils.parseColor(this._color, this.object.app.renderer.outputColorSpace) ||
       material._getOriginal()?.color ||
       material._getOriginal().uniforms?.color?.value;
-    if (material.color && material.color.isColor) {
-      material.color.copy(_color).multiplyScalar(_mapIntensity);
-    } else if (material.uniforms && material.uniforms.color && material.uniforms.color.isColor) {
-      material.uniforms.color.value.copy(_color).multiplyScalar(_mapIntensity);
-    }
+    this.setColor(material, _color, _mapIntensity);
   }
 
   /**

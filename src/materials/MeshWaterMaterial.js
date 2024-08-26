@@ -1,5 +1,5 @@
 import { MeshStandardMaterial, RepeatWrapping, CanvasTexture, Color, TextureLoader } from 'three';
-import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
+// import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
 import RegisterMaterialPlugin from '../materialPlugin';
 
 import defaultFlowMap from '../assets/texture/defaultFlowMap.png';
@@ -15,7 +15,7 @@ export default class MeshWaterMaterial extends MeshStandardMaterial {
     this.isMeshWaterMaterial = true;
 
     const textureLoader = new TextureLoader();
-    const tagLoader = new TGALoader();
+    // const tagLoader = new TGALoader();
 
     this.defaultFlowMap = textureLoader.load(defaultFlowMap);
     this.level0FoamTexture = textureLoader.load(level0FoamTexture);
