@@ -297,7 +297,7 @@ export default class ModelProxy extends EffectProxy {
             target = this.objects.getObject3dByName(el.name, node.model); // 兼容旧场景已经存在重命名的模型
           }
           if (!target) {
-            console.log(`存在丢失节点，请检查${el}`);
+            console.log(`存在丢失节点，请检查: `, el);
             return;
           }
           if (!target._hasProxy() || force) {
