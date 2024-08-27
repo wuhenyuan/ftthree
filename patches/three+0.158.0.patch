@@ -529,7 +529,7 @@ index 6a6e12a..63eaa03 100644
  
  }
 diff --git a/node_modules/three/examples/jsm/loaders/GLTFLoader.js b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
-index 8436a3d..f5e753b 100644
+index 8436a3d..b9806f9 100644
 --- a/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 +++ b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 @@ -2470,15 +2470,15 @@ class GLTFParser {
@@ -552,30 +552,6 @@ index 8436a3d..f5e753b 100644
  
  		this.textureLoader.setCrossOrigin( this.options.crossOrigin );
  		this.textureLoader.setRequestHeader( this.options.requestHeader );
-@@ -3526,13 +3526,20 @@ class GLTFParser {
- 
- 		if ( sanitizedName in this.nodeNamesUsed ) {
- 
--			return sanitizedName + '_' + ( ++ this.nodeNamesUsed[ sanitizedName ] );
-+				let newSanitizedName = sanitizedName + '_' + ( ++ this.nodeNamesUsed[ sanitizedName ] );
-+				if (!(newSanitizedName in this.nodeNamesUsed)) {
-+						this.nodeNamesUsed[ newSanitizedName ] = 0; // 避免_+数字后跟文件中原有节点名称重复
-+				} else {
-+						newSanitizedName = this.createUniqueName(newSanitizedName);
-+				}
-+
-+				return newSanitizedName;
- 
- 		} else {
- 
--			this.nodeNamesUsed[ sanitizedName ] = 0;
-+				this.nodeNamesUsed[ sanitizedName ] = 0;
- 
--			return sanitizedName;
-+				return sanitizedName;
- 
- 		}
- 
 diff --git a/node_modules/three/examples/jsm/objects/Water.js b/node_modules/three/examples/jsm/objects/Water.js
 index f59cccb..68aa79d 100644
 --- a/node_modules/three/examples/jsm/objects/Water.js

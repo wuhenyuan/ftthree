@@ -95,6 +95,7 @@ Object3D.prototype.computeBoundsTree = function () {
  */
 Object3D.prototype._createUniqueName = function () {
   if (this.userData._sanitizedName) return;
+  // 解决不同层相同名称情况
   this.userData._sanitizedName = [];
   let nodes = {};
   let mtls = {};
@@ -120,11 +121,18 @@ Object3D.prototype._createUniqueName = function () {
   // 节点
   Object.keys(nodes).forEach(el => {
     if (nodes[el].length > 1) {
+      const flag = nodes[el].every(el2 => el2.parent === nodes[el][0].parent);
       for (let i = 0; i < nodes[el].length; i++) {
         if (nodes[el][i] !== this) {
           const pName = nodes[el][i].parent.name || 'TEMP';
           const uint8 = t.encode(pName);
-          nodes[el][i].name = nodes[el][i].name + `_$|$` + uint8.join('');
+          if (flag) {
+              // 同一层名称一致情况
+            nodes[el][i].name = nodes[el][i].name + `_$|$_${i}` + uint8.join('');
+          } else {
+            nodes[el][i].name = nodes[el][i].name + `_$|$` + uint8.join('');
+          }
+          
           this.userData._sanitizedName.push(nodes[el][i].name);
         }
       }
@@ -173,10 +181,6 @@ Object3D.prototype._hasName = function (name) {
   return this.userData._sanitizedName.includes(name);
 };
 
-
-
-
-
 /**
  * 材质获取源材质方法(用于参照)
  *
@@ -216,7 +220,7 @@ Material.prototype._saveMapTransformUvData = function (property, value) {
  * @param property
  * @param value
  */
-Material.prototype.getPlugin = function(name) {
+Material.prototype.getPlugin = function (name) {
   if (!this._pluginManager) return null;
   for (let i = 0; i < this._pluginManager._plugins.length; ++i) {
     if (this._pluginManager._plugins[i].name === name) {
@@ -224,7 +228,7 @@ Material.prototype.getPlugin = function(name) {
     }
   }
   return null;
-}
+};
 
 /**
  * mesh 存储默认材质
@@ -236,18 +240,16 @@ Mesh.prototype._getDefaultMaterial = function () {
 /**
  * scene onAfterRender事件
  */
-Scene.prototype.onAfterRender = function() {
+Scene.prototype.onAfterRender = function () {
   this.dispatchEvent(_onAfterRenderEvent);
-}
-
+};
 
 /**
  * scene onAfterRender事件
  */
-Scene.prototype.onBeforeRender = function() {
+Scene.prototype.onBeforeRender = function () {
   this.dispatchEvent(_onBeforeRenderEvent);
-}
-
+};
 
 /**
  * 节点基类
