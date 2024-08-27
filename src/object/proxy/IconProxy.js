@@ -222,23 +222,7 @@ export default class IconProxy extends BaseProxy {
    * @param {object} data - 图标的参数
    */
   convertData(data) {
-    let style = {
-      background: data.url, // 图标路径
-      size: data.iconContentType === 'icon' ? data.innerIconSize : data.fontSize, // 内容类型 text文本 icon矢量图
-      offsetX: data.offsetX, // 文本或者矢量图X方向偏移值
-      offsetY: data.offsetY, // 文本或者矢量图Y方向偏移值
-      fontStyle: data.fontStyle, // 斜体样式 normal / italic
-      fontWeight: data.fontWeight, // 加粗样式 normal/ bolder
-      color: data.color, // 字体颜色
-      textBackground: data.textBackground, // 文本背景颜色
-      text: data.content, // 文本内容
-      fontFamily: data.fontFamily, // 文本字体
-      svg: data.iconImg // svg路径
-    };
-    if (data.style) {
-      style = { ...style, ...data.style };
-    }
-    return { ...data, style };
+    return { ...data, style: data.style };
   }
 
   /**
@@ -246,6 +230,7 @@ export default class IconProxy extends BaseProxy {
    * @param {boolean} data.visible - 弹窗显隐
    * @param {number} data.boxOffsetX - 横向偏移
    * @param {number} data.boxOffsetY - 纵向偏移
+   * @param data
    * @param {HTMLElement} data.element - 弹窗内容
    */
   setDomState(data) {
