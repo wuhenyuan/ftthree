@@ -37,7 +37,7 @@ export default class RaycasterManager {
   /**
    * @description 添加射线检测过程中排除的物体
    *
-   * @param {string|Arrray<proxyObject|nodeObject>} ex - 排除的物体类型
+   * @param {string|Array<proxyObject|nodeObject>} ex - 排除的物体类型
    */
   addExclude(ex) {
     if (ex.isProxy) ObjectUtils.utilsArrayAddNode(this.excludes, ex.node);
@@ -47,7 +47,7 @@ export default class RaycasterManager {
   /**
    * @description 移除射线检测过程中排除的物体
    *
-   * @param {string|Arrray<proxyObject|nodeObject>} exc - 排除的物体类型
+   * @param {string|Array<proxyObject|nodeObject>} exc - 排除的物体类型
    */
   removeExclude(exc) {
     if (exc.isProxy) ObjectUtils.utilsArrayRemoveNode(this.excludes, exc.node);
@@ -57,7 +57,7 @@ export default class RaycasterManager {
   /**
    * @description 添加射线检测过程中需包含的物体
    *
-   * @param {string|Arrray<proxyObject|nodeObject>} inc - 排除的物体类型
+   * @param {string|Array<proxyObject|nodeObject>} inc - 排除的物体类型
    */
   addInclude(inc) {
     if (inc.isProxy) ObjectUtils.utilsArrayAddNode(this.includes, inc.node);
@@ -67,7 +67,7 @@ export default class RaycasterManager {
   /**
    * @description 移除射线检测过程中需包含的物体
    * @param inc
-   * @param {string|Arrray<proxyObject|nodeObject>} ex - 排除的物体类型
+   * @param {string|Array<proxyObject|nodeObject>} ex - 排除的物体类型
    */
   removeInclude(inc) {
     if (inc.isProxy) ObjectUtils.utilsArrayRemoveNode(this.includes, inc.node);
@@ -136,7 +136,7 @@ export default class RaycasterManager {
 
     let validObjects = [];
     objects.forEach(el => {
-      validObjects = validObjects.concat(this.shouldInterscetObjects(el));
+      validObjects = validObjects.concat(this.shouldIntersectObjects(el));
     });
     let results = [];
     if (!ignoreDom) results = this.getIntersectDom(event);
@@ -196,7 +196,7 @@ export default class RaycasterManager {
   }
 
   // 获取有效相交
-  shouldInterscetObjects(target) {
+  shouldIntersectObjects(target) {
     const objects = [];
     target.traverse(el => {
       if (
