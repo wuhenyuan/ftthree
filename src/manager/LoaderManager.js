@@ -136,6 +136,7 @@ class LoaderManager {
         video.setAttribute('src', _url);
         video.loop = true;
         video.muted = true;
+        video.autoplay = false;
         video.play();
         result = Promise.resolve(new VideoTexture(video));
         break;
@@ -168,8 +169,8 @@ class LoaderManager {
   dispose() {
     this._cache.forEach(promise => {
       promise.then(result => {
-        if (result.isTexture) { 
-          result.dispose(); 
+        if (result.isTexture) {
+          result.dispose();
           if (result.image?.close) result.image.close();
         }
       });

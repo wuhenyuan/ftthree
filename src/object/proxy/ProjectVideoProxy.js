@@ -57,6 +57,7 @@ export default class ProjectVideoProxy extends BaseProxy {
     this._url = value;
     try {
       this.videoTexture = await this.app.loader.load(value);
+      this.manager.update();
     } catch (error) {
       console.error('视频加载失败:', error);
     }
