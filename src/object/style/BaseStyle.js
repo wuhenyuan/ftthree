@@ -20,6 +20,7 @@ export default class BaseStyle {
   }
 
   resetProperty(property, data) {
+    if (property === `mapRotation` && this.isWater2) return;  // water2不支持更改mapRotation
     if (data[property] !== undefined && data[property] !== this[property])
       this[property] = data[property];
   }
