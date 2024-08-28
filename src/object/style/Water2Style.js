@@ -129,7 +129,7 @@ export default class Water2Style extends StandardStyle {
     return this._flowSpeed;
   }
 
-  setColor(material, ) {
+  setColor(material) {
 
   }
 

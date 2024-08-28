@@ -140,7 +140,7 @@ export default class MaterialStyle extends BaseStyle {
         });
       }
     });
-  } 
+  }
 
   applyTransparent(material, value) {
     material.transparent = value;
@@ -169,9 +169,9 @@ export default class MaterialStyle extends BaseStyle {
 
   handleMapProperty(property, value) {
     if (!this.object) return;
-    
+
     // 避免修改材质目标错误
-    let materialProperty; 
+    let materialProperty;
     if (this.isStandard && !this.isGloss && !this.isWater2) {
       materialProperty = '_default';
     }
@@ -248,7 +248,7 @@ export default class MaterialStyle extends BaseStyle {
       }
 
       if (_texture && property !== 'envMap') {
-          _texture.flipY = !!this._defaultFlipY;
+        _texture.flipY = !!this._defaultFlipY;
       }
 
       material[property] = _texture;
@@ -264,30 +264,29 @@ export default class MaterialStyle extends BaseStyle {
       if (_texture) {
         if (original[property]) {
           this.copyTextureParams(_texture, original[property]);
-        } else {
-          // 无参照贴图情况下
-          if (property === 'map') {
-            // 没有参照参数，使用渲染
-            // _texture.encoding = this.object.app.renderer.outputEncoding;
-            _texture.colorSpace = this.object.app.renderer.outputColorSpace;
-            _texture.needsUpdate = true;
-          }
+        }
+        // 无参照贴图情况下
+        if (property === 'map') {
+          // 没有参照参数，使用渲染
+          // _texture.encoding = this.object.app.renderer.outputEncoding;
+          _texture.colorSpace = this.object.app.renderer.outputColorSpace;
+          _texture.needsUpdate = true;
+        }
 
-          // 同步旧的uv设置
-          if (material.isMeshStandardMaterial) {
-            // 同步设置过的uv变换
-            if (original.uvs) {
-              Object.keys(original.uvs).forEach(key => {
-                this.applyMapTransformUv(material, key, original.uvs[key], [property]);
-              });
+        // 同步旧的uv设置
+        if (material.isMeshStandardMaterial) {
+          // 同步设置过的uv变换
+          if (original.uvs && property !== 'envMap') {
+            Object.keys(original.uvs).forEach(key => {
+              this.applyMapTransformUv(material, key, original.uvs[key], [property]);
+            });
+          }
+          if (property !== 'envMap') {
+            if (!original.uvs?._mapWrapX) {
+              _texture.wrapS = WrapMapping.default;
             }
-            if (property !== 'envMap') {
-              if (!original.uvs?._mapWrapX) {
-                _texture.wrapS = WrapMapping.default;
-              }
-              if (!original.uvs?._mapWrapY) {
-                _texture.wrapT = WrapMapping.default;
-              }
+            if (!original.uvs?._mapWrapY) {
+              _texture.wrapT = WrapMapping.default;
             }
           }
         }
@@ -302,7 +301,7 @@ export default class MaterialStyle extends BaseStyle {
       if (_texture) {
         _texture.wrapS = WrapMapping.repeat;
         _texture.wrapT = WrapMapping.repeat;
-      } 
+      }
       material[property] = _texture;
       material.needsUpdate = true;
     }
