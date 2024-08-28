@@ -160,6 +160,7 @@ class App {
     this.EffectManager = new EffectManager(this.sceneObjs, this.publishQuality);
     this.initEffect(environment.postprocessing);
     this.propertiesManager = new PropertiesManager(this);
+    this.projectVideoManager = new ProjectVideoManager(this);
 
     this.initLights(environment.lights);
     this.initLoader();
@@ -168,8 +169,6 @@ class App {
 
     this.helperManager = new HelperManager(this);
     this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath);
-    this.projectVideoManager = new ProjectVideoManager(this);
-
     //
     this._extendPmrem = new ExtendPMREM(this.renderer);
 
@@ -466,7 +465,7 @@ class App {
     // if (params.shadowRefreshRate !== undefined) {
     //   this.shadowManager.refreshRate = params.shadowRefreshRate;
     // }
-   
+
   }
 
   initCss3dRenderer() {
@@ -522,7 +521,8 @@ class App {
       group = [],
       texts = [],
       tileSets = [],
-      guassians = []
+      guassians = [],
+      projectVideo = []
     } = params;
     const loading = res => {
       if (params.loading) params.loading(res);
@@ -541,6 +541,7 @@ class App {
       .concat(effects)
       .concat(texts)
       .concat(guassians)
+      .concat(projectVideo)
       .concat(spaceEffect || []);
 
     this.count = objects.length;
@@ -549,7 +550,7 @@ class App {
       // console.log(obj);
       if (obj && obj.__loadEnd) return;
       // 加载完成的添加标识 避免同个对象多次触发complete
-      obj.__loadEnd = true;  
+      obj.__loadEnd = true;
       this.currentCount++;
       if (this.currentCount === this.count) {
         setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);

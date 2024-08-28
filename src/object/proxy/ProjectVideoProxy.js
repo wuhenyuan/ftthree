@@ -27,23 +27,40 @@ export default class ProjectVideoProxy extends BaseProxy {
   /**
    * 设置/获取模型资源路径
    */
+  // set url(value) {
+  //   if (!value || !this.node) return;
+  //   setTimeout(() => {
+  //     this.load(value);
+  //   });
+  // }
   set url(value) {
     if (!value || !this.node) return;
-    setTimeout(() => {
-      this.load(value);
-    });
+    this._loadUrlAsync(value);
+  }
+
+  async _loadUrlAsync(value) {
+    await this.load(value);
   }
 
   get url() {
     return this._url;
   }
 
-  load(value) {
+  // load(value) {
+  //   this._url = value;
+  //   this.app.loader.load(value).then(t => {
+  //     this.videoTexture = t;
+  //   });
+  // }
+
+  load = async value => {
     this._url = value;
-    this.app.loader.load(value).then(t => {
-      this.videoTexture = t;
-    });
-  }
+    try {
+      this.videoTexture = await this.app.loader.load(value);
+    } catch (error) {
+      console.error('视频加载失败:', error);
+    }
+  };
 
   /**
    * 投影数据
@@ -62,6 +79,10 @@ export default class ProjectVideoProxy extends BaseProxy {
       super.deserialize(data);
       this.resetProperty('distance', data);
       this.resetProperty('focalLength', data);
+
+      if (data.url) {
+        this.url = data.url;
+      }
 
       if (data.targets) {
         this.setTargets(data.targets);
@@ -208,6 +229,7 @@ export default class ProjectVideoProxy extends BaseProxy {
       this.resetProperty('focalLength', data);
       this.resetProperty('rotation', data);
 
+      this.helperVisible = data.helperVisible;
       if (data.targets) {
         this.setTargets(data.targets);
       }
