@@ -10,8 +10,9 @@
 import Stats from 'three/addons/libs/stats.module';
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/App/App';
+import config from './biconfig';
 // import config from './config';
-import bloomConfig from './bloomConfig';
+// import bloomConfig from './bloomConfig';
 // import MergeHelper from '../src/simplify/MergeHelper';
 // import InstantiateHelper from '../src/simplify/InstantiateHelper';
 // import SimplifyUtils from '../src/utils/SimplifyUtils';
@@ -22,7 +23,7 @@ stats.domElement.style.position = 'absolute';
 stats.domElement.style.top = '0px';
 container.appendChild(stats.domElement);
 
-const app = new App(container, bloomConfig);
+const app = new App(container, config);
 
 const update = () => {
   stats.update();

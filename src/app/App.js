@@ -540,14 +540,12 @@ class App {
       .concat(layers)
       .concat(effects)
       .concat(texts)
-      .concat(guassians)
       .concat(projectVideo)
       .concat(spaceEffect || []);
 
     this.count = objects.length;
     this.currentCount = 0;
     const complete = (obj) => {
-      // console.log(obj);
       if (obj && obj.__loadEnd) return;
       // 加载完成的添加标识 避免同个对象多次触发complete
       obj.__loadEnd = true;
