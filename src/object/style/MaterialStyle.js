@@ -131,7 +131,8 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   set transparent(value) {
-    const _value = BaseUtils.isValid(value) ? value : material._getOriginal().transparent;
+    if (!BaseUtils.isValid(value)) return;
+    const _value = value;
     this._transparent = _value;
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
