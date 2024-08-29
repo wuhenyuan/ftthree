@@ -3,7 +3,6 @@ import { Water } from 'three/examples/jsm/objects/Water';
 import MaterialStyle from './MaterialStyle';
 import { BaseUtils, ObjectUtils } from '../../utils';
 import { WrapMapping, Layers } from '../../enum';
-// eslint-disable-next-line import/no-unresolved
 import baseMap from '../../assets/texture/waterNormals.jpg';
 
 
@@ -74,9 +73,11 @@ export default class WaterStyle extends MaterialStyle {
       });
 
       this.object.app.loader.load(baseMap).then(t => {
+        // eslint-disable-next-line no-param-reassign
         t.wrapS = WrapMapping.repeat;
+        // eslint-disable-next-line no-param-reassign
         t.wrapT = WrapMapping.repeat;
-        water.material.uniforms[ 'normalSampler' ].value = t;
+        water.material.uniforms.normalSampler.value = t;
       });
 
       water.shouldRender = () => {
@@ -161,6 +162,7 @@ export default class WaterStyle extends MaterialStyle {
       });
       water.updateMatrixWorld(true);
       _sphere.applyMatrix4(_matrix4.copy(water.matrixWorld).invert());
+      // eslint-disable-next-line no-param-reassign
       water.geometry.boundingSphere.radius = _sphere.radius;
     });
   }

@@ -1,5 +1,6 @@
 import StandardStyle from './StandardStyle';
 import { MathTool } from '../../utils';
+// eslint-disable-next-line import/no-cycle
 import MeshWaterMaterial from '../../materials/MeshWaterMaterial';
 
 export default class Water2Style extends StandardStyle {
@@ -127,10 +128,6 @@ export default class Water2Style extends StandardStyle {
 
   get flowSpeed() {
     return this._flowSpeed;
-  }
-
-  setColor(material, ) {
-
   }
 
   /**

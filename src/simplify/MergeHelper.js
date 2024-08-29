@@ -17,7 +17,7 @@ export default class MergeHelper {
 
   /**
    * @description 合并给定对象的子对象。
-   * @param {boolean }deepMerge 将 deepMerge 设置为 false，它会尝试合并同一级别且具有相同父级的对象；
+   * @param {boolean }deepMerge - 将 deepMerge 设置为 false，它会尝试合并同一级别且具有相同父级的对象；
    * 当 deepMerge 为 true 时，它​​会尝试合并整个根对象中的所有级别
    */
   merge(deepMerge = true) {
@@ -31,8 +31,8 @@ export default class MergeHelper {
   }
 
   /**
+   * @param object
    * @description 合并给定对象的子对象。如果物体材质相同，可以合并。
-   *
    */
   mergeInner(object) {
     if (!object.children || object.children.length === 0) {
@@ -87,7 +87,7 @@ export default class MergeHelper {
     const mergedMeshes = [];
     const indexesToBeRemoved = []; // 存储稍后要删除的所有索引
     Object.values(dict).forEach(value => {
-      const indexes = value.indexes;
+      const {indexes} = value;
       const firstObj = object.children[indexes[0]];
       let geometries = [];
       indexes.forEach(index => {
@@ -105,8 +105,8 @@ export default class MergeHelper {
         geometries.forEach(geom => geom.dispose()); // 释放几何
         geometries = [];
         const mergedMesh = new Mesh(mergedBufferGeometry, firstObj.material);
-        mergedMesh.name = 'mergeMesh' + `${firstObj.name}`; // 使用第一个对象的名称
-        mergedMesh.userData.selectable = false; //将 selectable 设置为 false，因为选择合并对象没有意义
+        mergedMesh.name = `mergeMesh${firstObj.name}`; // 使用第一个对象的名称
+        mergedMesh.userData.selectable = false; // 将 selectable 设置为 false，因为选择合并对象没有意义
         mergedMesh.matrixAutoUpdate = MatrixAutoUpdate;
         if (!MatrixAutoUpdate) {
           mergedMesh.updateMatrix();
@@ -131,6 +131,7 @@ export default class MergeHelper {
     // add new meshes
     mergedMeshes.forEach(mesh => {
       // object.children.push() 比 object.add() 具有更好的性能，因为前者没有调度事件等
+      // eslint-disable-next-line no-param-reassign
       mesh.parent = object;
       object.children.push(mesh);
     });
@@ -145,7 +146,7 @@ export default class MergeHelper {
   }
 
   /**
-   * @param object 父节点
+   * @param object - 父节点
    * @param i object.children[] 的索引
    * @param k object.children[] 的索引
    * @param dict 存储可合并对象
@@ -159,6 +160,7 @@ export default class MergeHelper {
     if (MaterialUtils.materialsEquals(oi.material, ok.material)) {
       // 仅为深度合并调用 MaterialUtils.materialsEquals()
       if (!dict[k]) {
+        // eslint-disable-next-line no-param-reassign
         dict[k] = { indexes: [k] };
         this.removeFromArray(nonMergeIndexes, k);
       }
@@ -169,12 +171,13 @@ export default class MergeHelper {
   }
 
   /**
-   * @description 合并给定对象的所有对象，不仅是直接子对象，还包括后代（跨所有级别）。
+   * @param object
+   * @description 合并给定对象的所有对象，不仅是直接子对象，还包括后代（跨所有级别）。 
    * 对象的材质是一致的将会被合并
    * 先调用 mergeInner 然后调用 deepMerge 以获得更好的性能
    */
   deepMerge(object) {
-    //对可以合并的对象进行分组。例如{objectId0: { 对象: [object0, object2, object8]}}
+    // 对可以合并的对象进行分组。例如{objectId0: { 对象: [object0, object2, object8]}}
     // 表示object0、object2、object8具有相同的材质可以合并。
     // 这里我们存储Object3D而不是id，因为当对象很多时它更快。
     const dict = {};
@@ -233,7 +236,7 @@ export default class MergeHelper {
         geometries.push(geom);
       }
       const geom = mergeGeometries(geometries);
-      geometries.forEach(geom => geom.dispose()); // 尽可能释放掉
+      geometries.forEach(_geom => _geom.dispose()); // 尽可能释放掉
       geometries = [];
       if (geom) {
         const mergedMesh = new Mesh(geom, value.material);
@@ -256,9 +259,9 @@ export default class MergeHelper {
     let removedCount = 0;
     for (let i = values.length - 1; i >= 0; --i) {
       // 从后往前搜索，命中率更高
+      // eslint-disable-next-line no-loop-func
       values[i].objects.forEach(obj => {
         if (obj instanceof Mesh) {
-          const parent = obj.parent;
           if(obj.parent instanceof Object3D && obj.parent.children.length===1){
             obj.parent.removeFromParent();
           }
@@ -270,9 +273,6 @@ export default class MergeHelper {
       });
       values[i].objects = [];
     }
-
-
-   
 
     if (group.children.length) {
       group.matrixAutoUpdate = MatrixAutoUpdate;

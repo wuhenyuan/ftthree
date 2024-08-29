@@ -304,6 +304,7 @@ export default class EventManager extends EventEmitter {
     this.emit(emitEvent.type, null, data);
   }
 
+  // eslint-disable-next-line no-unused-vars
   emitHistoryChanged(cmd, ...args) {}
 
   /**

@@ -36,6 +36,8 @@ class CameraController extends BaseController {
     this.rangeMin = -100;
     this.rangeMax = 100;
 
+    this._enabled = true;
+
     this.roamingCameraState = {
       // 漫游镜头数据
       direction: 1, // 相机漫游循环方向

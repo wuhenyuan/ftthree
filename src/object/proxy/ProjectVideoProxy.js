@@ -154,6 +154,7 @@ export default class ProjectVideoProxy extends BaseProxy {
   }
 
   set targets(value) {
+    // eslint-disable-next-line no-return-assign
     return (this._targets = value);
   }
 

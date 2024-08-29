@@ -264,17 +264,18 @@ export default class StandardStyle extends MaterialStyle {
         (BaseUtils.isArray(value) &&
           BaseUtils.isArray(this._envMap) &&
           value.join('`') === this._envMap.join('`'))
-     ) &&
+      ) &&
       value !== null
     ) {
       return;
     }
+    let _value = value;
     // 传入空数组手动置空清除纹理
-    if (BaseUtils.isArray(value) && value.length == 0) {
-      value = null;
+    if (BaseUtils.isArray(value) && value.length === 0) {
+      _value = null;
     }
-    this._envMap = value;
-    super.handleMapProperty('envMap', value);
+    this._envMap = _value;
+    super.handleMapProperty('envMap', _value);
   }
 
   get envMap() {
@@ -422,7 +423,8 @@ export default class StandardStyle extends MaterialStyle {
    */
   set emissive(value) {
     if (value === this._emissive) return;
-    if (value.isColor) value = '#' + value.getHexString();
+    // eslint-disable-next-line no-param-reassign
+    if (value.isColor) value = `#${  value.getHexString()}`;
     const c = BaseUtils.parseColor(value, this.object.app.renderer.outputColorSpace);
     this._emissive = value;
     this.traverse(el => {

@@ -17,12 +17,13 @@ export default class InstantiateHelper {
   instantiate() {
     const startTime = Date.now();
     this.instantiateInner(this.object);
-    console.log(this.object.name + `[Inst] instantiate() costed ${(Date.now() - startTime) / 1000}s`);
+    console.log(`${this.object.name  }[Inst] instantiate() costed ${(Date.now() - startTime) / 1000}s`);
   }
 
   /**
    * Instatiates child objects of given object.
    * If objects' geometry and material are the same, they can be instanced.
+   * @param object
    */
   instantiateInner(object) {
     if (!object.children || object.children.length === 0) {
@@ -41,7 +42,7 @@ export default class InstantiateHelper {
       // 递归调用，深度优先，先处理后代
       this.instantiateInner(oi);
 
-      if (oi.children && oi.children.length > 0) continue; //只实例化叶子节点，跳过父节点
+      if (oi.children && oi.children.length > 0) continue; // 只实例化叶子节点，跳过父节点
       if (!oi.geometry) continue; // 跳过没有几何的
 
       let foundInstantableObject = false;
@@ -80,7 +81,7 @@ export default class InstantiateHelper {
           }
           dict[k].indexes.push(i);
           foundInstantableObject = true;
-          break; //中断，因为已经找到相同的实例
+          break; // 中断，因为已经找到相同的实例
         }
       }
       if (!foundInstantableObject) {
@@ -96,7 +97,7 @@ export default class InstantiateHelper {
     const instances = [];
     const indexesToBeRemoved = []; // store all indexes to be removed later
     Object.values(dict).forEach(value => {
-      const indexes = value.indexes;
+      const {indexes} = value;
       indexesToBeRemoved.push(...indexes);
       const firstObj = object.children[indexes[0]];
       let mat = firstObj.material;
@@ -129,6 +130,7 @@ export default class InstantiateHelper {
     // 增加新实例
     instances.forEach(instance => {
       // object.children.push() 比 object.add() 具有更好的性能，因为前者没有调度事件等。
+      // eslint-disable-next-line no-param-reassign
       instance.parent = object;
       object.children.push(instance);
     });
@@ -138,6 +140,7 @@ export default class InstantiateHelper {
     );
   }
 
+  // eslint-disable-next-line no-unused-vars
   deepInstance(object)  {
 
   }

@@ -267,6 +267,7 @@ class UnrealBloomPass extends Pass {
     // Restore renderer settings
 
     renderer.setClearColor(this._oldClearColor, this.oldClearAlpha);
+    // eslint-disable-next-line no-param-reassign
     renderer.autoClear = oldAutoClear;
   }
 
