@@ -126,9 +126,6 @@ class AnimationManager {
 
   // eslint-disable-next-line consistent-return
   destroy() {
-    for (let t = 0; t < this.animationHandlers.length; t++) {
-        this.animationHandlers.splice(t, 1);
-    }
     this.animationHandlers = [];
     this.isRunning = true;
     this.raf = null;
