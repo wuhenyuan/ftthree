@@ -319,6 +319,7 @@ export default class EffectProxy extends BaseProxy {
     }
     curStyle.enter();
 
+    // eslint-disable-next-line consistent-return
     return curStyle;
   }
 }

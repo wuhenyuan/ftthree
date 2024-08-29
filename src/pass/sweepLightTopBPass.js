@@ -3,7 +3,6 @@
 import { Pass } from 'postprocessing';
 import {
   Vector4,
-  Vector3,
   MeshDepthMaterial,
   AlwaysStencilFunc,
   KeepStencilOp,
@@ -15,15 +14,8 @@ import {
   NearestFilter,
   DepthTexture,
   DepthStencilFormat,
-  TextureLoader,
-  RepeatWrapping,
-  LinearFilter,
   ShaderMaterial,
-  Matrix3,
   Scene,
-  OrthographicCamera,
-  PlaneGeometry,
-  Mesh,
   EqualStencilFunc,
   Matrix4,
   UnsignedInt248Type
@@ -116,8 +108,7 @@ class SweepLightTopBPass extends Pass {
     const size = renderer.getSize(new Vector2());
     /** @private @type {number} */
     const pixelRatio = renderer.getPixelRatio();
-    const width = size.width;
-    const height = size.height;
+    const {width,height} = size;
     const rtWidth = width * pixelRatio;
     const rtHeight = height * pixelRatio;
 
@@ -265,7 +256,7 @@ class SweepLightTopBPass extends Pass {
         if (!materials.get(object)) {
           materials.set(object, object.material);
         }
-        object.material = inMaterial ? inMaterial : materials.get(object);
+        object.material = inMaterial || materials.get(object);
       }
     }
     for (let i = 0; i < this.selectedObjects.length; i++) {
@@ -308,7 +299,7 @@ class SweepLightTopBPass extends Pass {
             materials.set(object, object.material);
           }
           const originalMaterial = materials.get(object);
-          object.material = inMaterial ? inMaterial : originalMaterial;
+          object.material = inMaterial || originalMaterial;
         }
       }
     }
@@ -329,7 +320,7 @@ class SweepLightTopBPass extends Pass {
    */
   render(renderer, readBuffer, writeBuffer) {
     renderer.setRenderTarget(this._flowRenderTarget);
-   //renderer.setClearColor(0x000000, 1);
+   // renderer.setClearColor(0x000000, 1);
     renderer.clearColor();
     // Save state
     const originalAutoClear = renderer.autoClear;
@@ -389,6 +380,7 @@ class SweepLightTopBPass extends Pass {
    * 触发扫光动画
    * @param {number} duration 动画持续时间
    */
+  // eslint-disable-next-line no-unused-vars
   dropLight(duration = 30.0) {
     this._duration = 30;
     this._animationStartTime = performance.now();

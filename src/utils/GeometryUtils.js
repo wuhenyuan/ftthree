@@ -30,14 +30,16 @@ export default class GeometryUtils {
   static equals(t1, t2) {
     if (t1 === t2) {
       return true;
-    } else if (!t1 && !t2) {
+    } 
+    if (!t1 && !t2) {
       return true;
-    } else if (t1 && t2) {
+    } 
+    if (t1 && t2) {
       return t1.equals(t2);
-    } else {
-      // in case, one of b1 or b2 is null or undefined
-      return false;
-    }
+    } 
+    // in case, one of b1 or b2 is null or undefined
+    return false;
+    
   }
 
   static attributesEqual(a1, a2) {
@@ -113,6 +115,8 @@ export default class GeometryUtils {
 
   /**
    * 将 InterleavedBufferAttribute 转换为 BufferAttribute，因为 mergeGeometries 不支持 InterleavedBufferAttribute。
+   *
+   * @param geometry
    */
   static tryConvertInterleavedBufferAttributes(geometry) {
     if (!geometry || !geometry.attributes) {

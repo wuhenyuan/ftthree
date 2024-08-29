@@ -69,7 +69,7 @@ const decrypt = array => {
  * @param {*} url - 资源的url
  * @param {*} blob - 资源的blob
  */
- export async function decryptModel(url, blob) {
+export async function decryptModel(url, blob) {
   // 获取文件后缀
   const index = url.lastIndexOf('.');
   const fileType = url.substr(index + 1);
@@ -94,6 +94,25 @@ const decrypt = array => {
 
 }
 
+
+/**
+ * 模型解密
+ *
+ * @param {*} url - 资源的url
+ */
+export  async function decryptUrlToBlob(url) {
+  const data = await fetch(url)
+    .then((response) => response.arrayBuffer())
+    .then((res) => {
+      return res;
+    });
+  const byteList = new Uint8Array(data);
+  const isFtb = byteList.subarray(0,3).join('') === CONTENTPREFIX;
+  // 为ftb内容前缀则解密，否则直接返回
+  const blob = new Blob(isFtb ? decrypt(byteList.slice(3)) : [byteList]);
+  return blob;
+}
+
 /**
  * 模型解密
  *
@@ -106,21 +125,3 @@ export default async function decryptUrl(url) {
   // 测试
   // handleDownloadBlob(blob, fileType);
 };
-
-/**
- * 模型解密
- *
- * @param {*} url - 资源的url
- */
-export  async function decryptUrlToBlob(url) {
-  const data = await fetch(url)
-  .then((response) => response.arrayBuffer())
-  .then((res) => {
-    return res;
-    });
-  const byteList = new Uint8Array(data);
-  const isFtb = byteList.subarray(0,3).join('') === CONTENTPREFIX;
-  // 为ftb内容前缀则解密，否则直接返回
-  const blob = new Blob(isFtb ? decrypt(byteList.slice(3)) : [byteList]);
-  return blob;
-}
