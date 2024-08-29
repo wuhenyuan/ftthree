@@ -10,7 +10,6 @@
 import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion, Euler, Material } from 'three';
 import { EPS, DirectY } from '../constants';
 import Box3Mixin from '../object/box/Box3Mixin';
-// eslint-disable-next-line import/no-cycle
 import BaseUtils from './BaseUtils';
 
 const _v3 = new Vector3();
@@ -389,10 +388,10 @@ class ObjectUtils {
    */
   static utilsGetFocusDataByObject(object, camera, direction = new Vector3(1, 1, 1), expand = 1) {
     object.updateMatrixWorld(true);
-    let  box = this.utilsGetBox(object, o => o.isContentText, undefined, true);
+    let box = this.utilsGetBox(object, o => o.isContentText, undefined, true);
 
-    if(object.isGroupNode) {
-      object.generateMultipleSelectBoxLocal(object.__children,object.boxLocal);
+    if (object.isGroupNode) {
+      object.generateMultipleSelectBoxLocal(object.__children, object.boxLocal);
       box = object.boxLocal;
     }
 
@@ -482,7 +481,7 @@ class ObjectUtils {
    *
    * @param {object|Array} data -需遍历的数据
    * @param {Function} callback - 回调参数
-   * @param {Boolean} signParent - 是否给每条数据标志parent属性
+   * @param {boolean} signParent - 是否给每条数据标志parent属性
    */
   static utilsTraverseData(data, callback, signParent) {
     let stack = Array.isArray(data) ? data.slice(0) : [data];
@@ -491,8 +490,9 @@ class ObjectUtils {
       obj = stack.pop();
       if (callback) callback(obj);
 
-      if (obj.children) {
+      if (obj.children && Array.isArray(obj.children)) {
         if (signParent) {
+          // eslint-disable-next-line no-loop-func
           obj.children.forEach(el => {
             el.parent = obj;
             stack.push(el);
@@ -530,12 +530,13 @@ class ObjectUtils {
 
   /**
    * 根据条件获取物体列表
-   * @param root THREE.Object3D 根节点，从该节点(startChildren为false的时候包括自己)往下找
-   * @param test Function 测试方法，例如往下找板件 function(object){ return object.isBoard;} 参见下面的testBoard方法
-   * @param deep 节点通过测试是否继续查找子节点
-   * @param excludeTest Function 排除方法 返回true的节点将不会继续往下查找
-   * @param ignoreVisible 是否忽略物体的visible属性（即不管是否可见都查找它）
-   * @param startChildren 是否从children开始找（即不包括自己）
+   *
+   * @param root - THREE.Object3D 根节点，从该节点(startChildren为false的时候包括自己)往下找
+   * @param test - Function 测试方法，例如往下找板件 function(object){ return object.isBoard;} 参见下面的testBoard方法
+   * @param deep - 节点通过测试是否继续查找子节点
+   * @param excludeTest - Function 排除方法 返回true的节点将不会继续往下查找
+   * @param ignoreVisible - 是否忽略物体的visible属性（即不管是否可见都查找它）
+   * @param startChildren - 是否从children开始找（即不包括自己）
    * @returns {Array} 返回所有找到的物体节点列表
    */
   static utilsGetObjects(root, test, deep, excludeTest = this.utilsExcludeTest, ignoreVisible) {
@@ -777,22 +778,24 @@ class ObjectUtils {
 
   /**
    * 判断两个点坐标是否相等
-   * @param point1 THREE.Vector3
-   * @param point2 THREE.Vector3
+   *
+   * @param point1 - THREE.Vector3
+   * @param point2 - THREE.Vector3
+   * @param eps
    * @returns {*|boolean} 相等返回true
    */
-  static utilsPointEqual(point1, point2, EPS = 0.000001) {
+  static utilsPointEqual(point1, point2, eps = 0.000001) {
     if (Array.isArray(point1) && Array.isArray(point2)) {
       return (
-        this.utilsFloatEqual(point1[0], point2[0], EPS) &&
-        this.utilsFloatEqual(point1[1], point2[1], EPS) &&
-        this.utilsFloatEqual(point1[2], point2[2], EPS)
+        this.utilsFloatEqual(point1[0], point2[0], eps) &&
+        this.utilsFloatEqual(point1[1], point2[1], eps) &&
+        this.utilsFloatEqual(point1[2], point2[2], eps)
       );
     }
     return (
-      this.utilsFloatEqual(point1.x, point2.x, EPS) &&
-      this.utilsFloatEqual(point1.y, point2.y, EPS) &&
-      this.utilsFloatEqual(point1.z, point2.z, EPS)
+      this.utilsFloatEqual(point1.x, point2.x, eps) &&
+      this.utilsFloatEqual(point1.y, point2.y, eps) &&
+      this.utilsFloatEqual(point1.z, point2.z, eps)
     );
   }
 
@@ -1060,7 +1063,7 @@ class ObjectUtils {
       p2 = points[i];
       area = areaFun(points[0], p1, p2);
       // 直线转换成计算平均值
-      if (area == 0) {
+      if (area === 0) {
         area = 1;
       }
       sumArea += area;
@@ -1098,26 +1101,32 @@ class ObjectUtils {
   /**
    * 自定义透明物体渲染排序
    *
+   * @param a
+   * @param b
    */
+  // eslint-disable-next-line consistent-return
   static utilsCustomTransparentSort(a, b) {
     if (a.groupOrder !== b.groupOrder) {
       return a.groupOrder - b.groupOrder;
-    } else if (a.renderOrder !== b.renderOrder) {
+    }
+    if (a.renderOrder !== b.renderOrder) {
       return a.renderOrder - b.renderOrder;
-    } else if (
+    }
+    if (
       a.object &&
       b.object &&
       a.object.parent === b.object.parent &&
-      a.object.renderOrder2 != undefined &&
-      b.object.renderOrder2 != undefined
+      a.object.renderOrder2 !== undefined &&
+      b.object.renderOrder2 !== undefined
     ) {
       return a.object.renderOrder2 - b.object.renderOrder2;
-    } else if (
+    }
+    if (
       (a.material.depthTest || b.material.depthTest) &&
       a.material.depthTest !== b.material.depthTest
     ) {
       if (a.material.depthTest && !b.material.depthTest) return -1;
-      else if (!a.material.depthTest && b.material.depthTest) return 1;
+      if (!a.material.depthTest && b.material.depthTest) return 1;
     } else if (a.z !== b.z) {
       return b.z - a.z;
     } else {
@@ -1128,26 +1137,32 @@ class ObjectUtils {
   /**
    * 自定义非透明物体渲染排序
    *
+   * @param a
+   * @param b
    */
+  // eslint-disable-next-line consistent-return
   static utilsCustomOpaqueSort(a, b) {
     if (a.groupOrder !== b.groupOrder) {
       return a.groupOrder - b.groupOrder;
-    } else if (a.renderOrder !== b.renderOrder) {
+    }
+    if (a.renderOrder !== b.renderOrder) {
       return a.renderOrder - b.renderOrder;
-    } else if (
+    }
+    if (
       a.object &&
       b.object &&
       a.object.parent === b.object.parent &&
-      a.object.renderOrder2 != undefined &&
-      b.object.renderOrder2 != undefined
+      a.object.renderOrder2 !== undefined &&
+      b.object.renderOrder2 !== undefined
     ) {
       return a.object.renderOrder2 - b.object.renderOrder2;
-    } else if (
+    }
+    if (
       (a.material.depthTest || b.material.depthTest) &&
       a.material.depthTest !== b.material.depthTest
     ) {
       if (a.material.depthTest && !b.material.depthTest) return -1;
-      else if (!a.material.depthTest && b.material.depthTest) return 1;
+      if (!a.material.depthTest && b.material.depthTest) return 1;
     } else if (a.material.id !== b.material.id) {
       return a.material.id - b.material.id;
     } else if (a.z !== b.z) {

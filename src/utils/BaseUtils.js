@@ -1,5 +1,4 @@
 import { Color, ColorManagement, SRGBColorSpace, LinearSRGBColorSpace } from 'three';
-import ObjectUtils from './ObjectUtils';
 /**
  * @description base useful function
  */
@@ -147,17 +146,17 @@ class BaseUtils {
   }
 
   static parseColor(value, colorSpace = SRGBColorSpace) {
-    
-    if (!this.isValid(value)) return null;
-    if (value.startsWith && value.startsWith('0x')) {
-      value = this.convert0xToHexColor(value);
+    let _value = value;
+    if (!this.isValid(_value)) return null;
+    if (_value.startsWith && _value.startsWith('0x')) {
+      _value = this.convert0xToHexColor(_value);
     }
     if (colorSpace === LinearSRGBColorSpace) ColorManagement.enabled = false;
     const c = new Color();
-    if (Array.isArray(value)) {
-      c.set(...value);
+    if (Array.isArray(_value)) {
+      c.set(..._value);
     }
-    c.set(value);
+    c.set(_value);
     if (colorSpace === LinearSRGBColorSpace) ColorManagement.enabled = true;
     return c;
   }
@@ -190,7 +189,7 @@ class BaseUtils {
    * @returns 
    */
   static convert0xToHexColor(color) {
-    return '#' + color.toString(16).slice(2);
+    return `#${  color.toString(16).slice(2)}`;
   }
    
 
@@ -268,7 +267,8 @@ class BaseUtils {
    * @description 判断是否图片格式
    */
   static isImage(url) {
-    const extension = ObjectUtils.utilsGetFileType(url);
+    if (!url) return false;
+    const extension = url.split('.').pop().toLowerCase();
     if (extension === 'png' || extension === 'jpg' || extension === 'hdr') {
       return true;
     }
