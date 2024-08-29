@@ -9,7 +9,7 @@ const FogHeightProps = {
 };
 
 
-ObjectUtils.utilsMaterialGlobalOnBuilds((object, parameters) => {
+ObjectUtils.utilsRegisterMaterialOnBuild((object, parameters) => {
   const props = FogHeightProps;
   const { uniforms } = parameters;
 

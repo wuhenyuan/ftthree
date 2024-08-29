@@ -71,6 +71,7 @@ module.exports = {
           'entity',
           'target',
           'el',
+          'el2',
           'params',
           'obj',
           'object',
@@ -84,7 +85,9 @@ module.exports = {
           'element',
           'canvas',
           'model',
-          'uniforms'
+          'uniforms',
+          'parameters',
+          't'
         ]
       }
     ],

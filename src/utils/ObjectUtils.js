@@ -1081,7 +1081,7 @@ class ObjectUtils {
    *
    * @param {Function} listener - 监听事件
    */
-  static utilsMaterialGlobalOnBuilds(listener) {
+  static utilsRegisterMaterialOnBuild(listener) {
     if (!BaseUtils.isFunction(listener)) return;
     if (!Material._signGlobalOnBuilds) {
       Material.prototype.onBuild = function (object, parameters) {
@@ -1096,6 +1096,11 @@ class ObjectUtils {
     }
 
     this.utilsArrayAddNode(Material._listeners, listener);
+  }
+
+  static utilsUnregisterMaterialOnBuild(listener) {
+    if (!BaseUtils.isFunction(listener)) return;
+    this.utilsArrayRemoveNode(Material._listeners, listener);
   }
 
   /**

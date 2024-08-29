@@ -3,6 +3,7 @@ import FogManager from './FogManager';
 import ShadowManager from './ShadowManager';
 import EventManager from './EventManager';
 import LoaderManager from './LoaderManager';
+// eslint-disable-next-line import/no-cycle
 import ObjectManager from './ObjectManager';
 import InputManager from './InputManager';
 import RaycasterManager from './RaycasterManager';

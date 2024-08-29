@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-cycle
 import MaterialPluginBase from './MaterialPluginBase';
 
 export default class Core extends MaterialPluginBase {
@@ -19,5 +20,7 @@ export default class Core extends MaterialPluginBase {
           #endif
         `
       };
+
+      return null
   }
 }

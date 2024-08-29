@@ -159,7 +159,7 @@ export default class NodeTransformAnimationControls extends BaseController {
        *
        */
       const { speed, isRotate, pitchRad } = animationProps.state;
-      const length = animationProps.length;
+      const {length} = animationProps;
       // const delta = (dt / 10) * speed;
       const delta = (dt * speed) / length;
       const { curve } = animationProps; // 运动曲线
@@ -259,7 +259,7 @@ export default class NodeTransformAnimationControls extends BaseController {
       }
     } else if (loopMode === 'repeat') {
       if (t > 1.0) {
-        t = t % 1.0;
+        t %= 1.0;
         animationProps.t = t;
       }
     } else if (t > 1.0) {

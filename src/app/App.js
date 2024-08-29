@@ -703,6 +703,7 @@ class App {
     this.loader.dispose();
     this.events.dispose();
     this.helpers.dispose();
+    this.projectVideoManager.dispose();
   }
 
   // 场景切换需清除的内容
@@ -731,6 +732,9 @@ class App {
       const gl = this.renderer.domElement.getContext('webgl');
       // eslint-disable-next-line no-unused-expressions
       gl && gl.getExtension('WEBGL_lose_context').loseContext();
+      if (this.renderer?.info?.programs?.length) {
+        this.renderer.info.programs.forEach(el => {el.destroy()});
+      }
       // console.log(this.renderer.info);
       this.domElement.removeChild(this.renderer.domElement);
       this.domElement = null;
