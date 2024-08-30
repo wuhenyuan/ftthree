@@ -465,7 +465,6 @@ class App {
     // if (params.shadowRefreshRate !== undefined) {
     //   this.shadowManager.refreshRate = params.shadowRefreshRate;
     // }
-
   }
 
   initCss3dRenderer() {
@@ -532,7 +531,19 @@ class App {
 
     const { spaceEffect } = params.environment;
 
-    const objects = models
+    // const objects = models
+    //   .concat(tileSets)
+    //   .concat(guassians)
+    //   .concat(group)
+    //   .concat(icons)
+    //   .concat(layers)
+    //   .concat(effects)
+    //   .concat(texts)
+    //   .concat(guassians)
+    //   .concat(projectVideo)
+    //   .concat(spaceEffect || []);
+
+    const nonProjectVideoObjects = models
       .concat(tileSets)
       .concat(guassians)
       .concat(group)
@@ -543,26 +554,66 @@ class App {
       .concat(projectVideo)
       .concat(spaceEffect || []);
 
-    this.count = objects.length;
+    const allObjects = nonProjectVideoObjects.concat(projectVideo);
+
+    this.count = allObjects.length;
     this.currentCount = 0;
     const complete = (obj) => {
       if (obj && obj.__loadEnd) return;
-      // 加载完成的添加标识 避免同个对象多次触发complete
       obj.__loadEnd = true;
       this.currentCount++;
+
+      console.log(
+        `Object completed: ${obj.name || 'unnamed'}. Current count: ${this.currentCount}/${
+          this.count
+        }`
+      );
+
+      if (this.currentCount === nonProjectVideoObjects.length) {
+        console.log('All non-projectVideo objects loaded. Creating projectVideo objects.');
+        projectVideo.forEach(el => {
+          if (!el.complete) el.complete = complete;
+          this.create(el);
+        });
+      }
+
       if (this.currentCount === this.count) {
-        setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);
+        console.log('All objects loaded. Emitting scene loading event.');
+        // setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);
+        this.events.emitSceneLoadingEvent(1, true);
       }
     };
 
-    objects.forEach(el => {
+    nonProjectVideoObjects.forEach(el => {
       if (!el.complete) el.complete = complete;
       this.create(el);
     });
+
+    // this.count = objects.length;
+    // this.currentCount = 0;
+    // const complete = (obj) => {
+    //   // console.log(obj);
+    //   if (obj && obj.__loadEnd) return;
+    //   // 加载完成的添加标识 避免同个对象多次触发complete
+    //   obj.__loadEnd = true;
+    //   this.currentCount++;
+    //   if (this.currentCount === this.count) {
+    //     setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);
+    //   }
+    // };
+
+    // objects.forEach(el => {
+    //   if (!el.complete) el.complete = complete;
+    //   this.create(el);
+    // });
   }
 
   get objects() {
     return this.objectManger;
+  }
+
+  get projectVideos() {
+    return this.projectVideoManager;
   }
 
   get properties() {
@@ -697,6 +748,7 @@ class App {
 
   disposeMgr() {
     this.objects.dispose();
+    // this.projectVideos.dispose();
     this.input.dispose();
     this.raycaster.dispose();
     this.properties.dispose();
@@ -729,6 +781,7 @@ class App {
       this.volumeLightRenderer.dispose();
       this.renderer.dispose();
       this.renderer.forceContextLoss();
+      this.projectVideos.dispose();
       const gl = this.renderer.domElement.getContext('webgl');
       // eslint-disable-next-line no-unused-expressions
       gl && gl.getExtension('WEBGL_lose_context').loseContext();

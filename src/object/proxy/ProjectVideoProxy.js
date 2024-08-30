@@ -57,7 +57,6 @@ export default class ProjectVideoProxy extends BaseProxy {
     this._url = value;
     try {
       this.videoTexture = await this.app.loader.load(value);
-      this.manager.update();
     } catch (error) {
       console.error('视频加载失败:', error);
     }
@@ -88,6 +87,7 @@ export default class ProjectVideoProxy extends BaseProxy {
       if (data.targets) {
         this.setTargets(data.targets);
       }
+
     }
   }
 
@@ -124,6 +124,10 @@ export default class ProjectVideoProxy extends BaseProxy {
    * @param {Array<object3d|proxy>|object3d|Proxy|string} object- 需要投影的3d对象
    * */
   setTargets(object) {
+    if (!this.node || !Array.isArray(this.targets)) {
+      console.error('ProjectVideoProxy is not properly initialized.');
+      return;
+    }
     this.manager.clear(this);
     let _obj = object;
     if (typeof object === 'string') {
@@ -243,6 +247,13 @@ export default class ProjectVideoProxy extends BaseProxy {
 
   dispose() {
     if (this.videoTexture) this.videoTexture.dispose();
-    this.targets = undefined;
+    this.videoTexture = null;
+    this.targets = [];
+    this.manager.removeProject(this);
+    this.manager.clear(this);
+    if (this.node) {
+      this.node.removeEventListener(_transformEvent.type);
+      this.node = null;
+    }
   }
 }

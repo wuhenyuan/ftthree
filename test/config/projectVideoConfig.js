@@ -68,16 +68,16 @@ export default {
         color: 'rgba(235,248,255,1.00)'
       }
     ],
-    fog: {
-      enable: true,
-      color: 'rgba(168,190,200,1)',
-      near: 200,
-      far: 1000,
-      disabledHeight: false,
-      fogBottom: 100,
-      fogTop: 3000,
-      isDefault: false
-    },
+    // fog: {
+    //   enable: true,
+    //   color: 'rgba(168,190,200,1)',
+    //   near: 200,
+    //   far: 1000,
+    //   disabledHeight: false,
+    //   fogBottom: 100,
+    //   fogTop: 3000,
+    //   isDefault: false
+    // },
     skyCloud: {
       type: 'sky',
       skyType: 'dynamic',
@@ -489,7 +489,32 @@ export default {
       },
       url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/24/ground.glb',
       pathAnimationSpeed: 0
-    },
+    }
+    // {
+    //   index: '视频融合对象-1',
+    //   title: '视频融合对象-1',
+    //   id: '视频融合对象-1',
+    //   name: '视频融合对象-1',
+    //   img: 'version-test/assets/scene/3Dtiles/3DtilesCover.png',
+    //   type: 'projectVideo',
+    //   loaded: true,
+    //   objId: 123495,
+    //   showSubComponent: false,
+    //   visible: true,
+    //   targets: ['网格地面1'],
+    //   url: 'http://10.0.3.243:60034/version-test/5246fb48-1ab9-40df-929b-479aac16044c.mp4',
+    //   distance: 200,
+    //   helperVisible: true,
+    //   focalLength: 30,
+    //   position: [60.06927915428675, 127.90864344775892, 46.53089013681779],
+    //   rotation: [-88.62325326751873, 0, -1.327116043075719],
+    //   isLock: false,
+    //   paintStatus: true,
+    //   scale: [1, 0.9999999999999999, 0.9999999999999999],
+    //   displayMode: '视频融合对象'
+    // }
+  ],
+  projectVideo: [
     {
       index: '视频融合对象-1',
       title: '视频融合对象-1',
@@ -518,34 +543,34 @@ export default {
   texts: [],
   icons: [],
   layers: [],
-  effects: [
-    {
-      id: '扩散特效地面',
-      type: 'effectGround',
-      index: '扩散特效地面',
-      name: '扩散特效地面',
-      title: '扩散特效地面',
-      img: 'version-test/assets/scene/cover/effectGround.png',
-      loaded: true,
-      showSubComponent: false,
-      objId: 109471,
-      surfaceType: 'effectGround',
-      position: [0, 0.10000000000000889, 0],
-      path: [250.91, 0, 225.69, -250.9, 0, -225.7],
-      color: '#ffffff',
-      flowColor: 'rgba(142,255,255,1)',
-      opacity: 0.2,
-      glowFactor: 9.6,
-      speed: 0.29,
-      configOpts: 'lightBlue',
-      key: '扩散特效地面',
-      isLock: false,
-      visible: true,
-      paintStatus: true,
-      rotation: [0, 0, 0],
-      scale: [1, 1, 1]
-    }
-  ],
+  // effects: [
+  //   {
+  //     id: '扩散特效地面',
+  //     type: 'effectGround',
+  //     index: '扩散特效地面',
+  //     name: '扩散特效地面',
+  //     title: '扩散特效地面',
+  //     img: 'version-test/assets/scene/cover/effectGround.png',
+  //     loaded: true,
+  //     showSubComponent: false,
+  //     objId: 109471,
+  //     surfaceType: 'effectGround',
+  //     position: [0, 0.10000000000000889, 0],
+  //     path: [250.91, 0, 225.69, -250.9, 0, -225.7],
+  //     color: '#ffffff',
+  //     flowColor: 'rgba(142,255,255,1)',
+  //     opacity: 0.2,
+  //     glowFactor: 9.6,
+  //     speed: 0.29,
+  //     configOpts: 'lightBlue',
+  //     key: '扩散特效地面',
+  //     isLock: false,
+  //     visible: true,
+  //     paintStatus: true,
+  //     rotation: [0, 0, 0],
+  //     scale: [1, 1, 1]
+  //   }
+  // ],
   guassians: [],
   group: [],
   publicPath: 'http://10.0.3.243:60034/',

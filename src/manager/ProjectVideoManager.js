@@ -34,12 +34,10 @@ export default class ProjectVideoManager {
    * */
   removeProject(projectVideo) {
     // setTimeout(() => {
-      ObjectUtils.utilsArrayRemoveNode(this.projects, projectVideo);
-      this.updateUsedTimes(projectVideo, 0);
-      this.update();
+    ObjectUtils.utilsArrayRemoveNode(this.projects, projectVideo);
+    this.updateUsedTimes(projectVideo, 0);
+    this.update();
     // });
-
-
   }
 
   /**
@@ -103,7 +101,7 @@ export default class ProjectVideoManager {
       // eslint-disable-next-line no-param-reassign
       projectTargetProperties.projects = [];
     }
-    
+
   }
 
   clear(projectVideo) {
@@ -111,7 +109,6 @@ export default class ProjectVideoManager {
     this.updateUsedTimes(projectVideo, 0); // 删除引用
 
     this.clearProjectVideo(projectVideo);
-
   }
 
   clearProjectVideo(projectVideo) {
@@ -160,7 +157,7 @@ export default class ProjectVideoManager {
       const defines = {};
       Object.keys(material.defines).forEach(el => {
         if (!el.includes('USE_PROJECTVIDEO')) defines[el] = material.defines[el];
-      })
+      });
 
       material.defines = defines;
     }
@@ -172,7 +169,10 @@ export default class ProjectVideoManager {
 
     if (child) {
       // 添加宏
-      const projectVideoObject3d = ObjectUtils.utilsFindParent(event.target, o => o.isProjectVideoObject3d);
+      const projectVideoObject3d = ObjectUtils.utilsFindParent(
+        event.target,
+        o => o.isProjectVideoObject3d
+      );
       this.addDefines(child, undefined, undefined, projectVideoObject3d);
     }
   }
@@ -182,7 +182,10 @@ export default class ProjectVideoManager {
     const {child} = event;
     if (child) {
       // 添加宏
-      const projectVideoObject3d = ObjectUtils.utilsFindParent(event.target, o => o.isProjectVideoObject3d);
+      const projectVideoObject3d = ObjectUtils.utilsFindParent(
+        event.target,
+        o => o.isProjectVideoObject3d
+      );
       this.addDefines(child, true, true, projectVideoObject3d); // 移除强制释放，避免添加投影相机时缓存影响材质效果
     }
   }
@@ -205,7 +208,7 @@ export default class ProjectVideoManager {
     });
 
     // targets.forEach(el => {
-      // el._signUpdated = undefined;
+    // el._signUpdated = undefined;
     // })
   }
 
@@ -361,7 +364,6 @@ export default class ProjectVideoManager {
               el.material.defines[`USE_PROJECTVIDEO_c${el2.node.id}`] = '';
             });
           }
-
         }
 
         if (isRemoved) {
@@ -369,7 +371,6 @@ export default class ProjectVideoManager {
         }
       }
     });
-
   }
 
   // 顶点片段

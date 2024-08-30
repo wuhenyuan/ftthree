@@ -136,7 +136,6 @@ class LoaderManager {
         video.setAttribute('src', _url);
         video.loop = true;
         video.muted = true;
-        video.autoplay = false;
         video.play();
         result = Promise.resolve(new VideoTexture(video));
         break;
