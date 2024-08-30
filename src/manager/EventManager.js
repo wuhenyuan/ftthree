@@ -53,7 +53,7 @@ export default class EventManager extends EventEmitter {
     this.emit(_sceneLoadingEvent.type, null, {
       progress: this.sceneLoadingProgress
     });
-    if (this.sceneLoadingProgress == 1.0){
+    if (this.sceneLoadingProgress === 1.0){
       this.app.loader.progressManager.reset();
     }
  

@@ -1,8 +1,8 @@
 import { Object3D, Material, Mesh, Vector3, Scene } from 'three';
 import { OBB } from 'three/examples/jsm/math/OBB';
+import { computeBoundsTree } from 'three-mesh-bvh';
 import NodeMixin from './NodeMixin';
 import { BaseUtils, ObjectUtils } from '../../utils';
-import { computeBoundsTree } from 'three-mesh-bvh';
 import { _onAfterRenderEvent, _onBeforeRenderEvent } from '../../events';
 
 /**
@@ -128,17 +128,15 @@ Object3D.prototype._createUniqueName = function () {
           const uint8 = t.encode(pName);
           if (flag) {
               // 同一层名称一致情况
-            nodes[el][i].name = nodes[el][i].name + `_$|$_${i}` + uint8.join('');
+            nodes[el][i].name = `${nodes[el][i].name  }_$|$_${i}${  uint8.join('')}`;
           } else {
-            nodes[el][i].name = nodes[el][i].name + `_$|$` + uint8.join('');
+            nodes[el][i].name = `${nodes[el][i].name  }_$|$${  uint8.join('')}`;
           }
           
           this.userData._sanitizedName.push(nodes[el][i].name);
         }
       }
-    } else {
-      if (nodes[el][0] !== this) this.userData._sanitizedName.push(nodes[el][0].name);
-    }
+    } else if (nodes[el][0] !== this) this.userData._sanitizedName.push(nodes[el][0].name);
   });
 
   // 不同材质命名相同情况下(兼容共享材质)
@@ -152,8 +150,9 @@ Object3D.prototype._createUniqueName = function () {
         }
         const uint8 = t.encode(names);
         if (nodes2.length > 3)
-          nodes2[0].material.name = nodes2[0].material.name + `_$|$` + eval(uint8.join('+'));
-        else nodes2[0].material.name = nodes2[0].material.name + `_$|$` + uint8.join('');
+          // eslint-disable-next-line no-eval
+          nodes2[0].material.name = `${nodes2[0].material.name  }_$|$${  eval(uint8.join('+'))}`;
+        else nodes2[0].material.name = `${nodes2[0].material.name  }_$|$${  uint8.join('')}`;
       });
 
       // const id = mtls[el][0].id;
@@ -229,6 +228,7 @@ Material.prototype.getPlugin = function (name) {
   }
   return null;
 };
+
 
 /**
  * mesh 存储默认材质

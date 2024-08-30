@@ -124,7 +124,12 @@ class AnimationManager {
     return true;
   }
 
-  destroy() {}
+  // eslint-disable-next-line consistent-return
+  destroy() {
+    this.animationHandlers = [];
+    this.isRunning = true;
+    this.raf = null;
+  }
 }
 
 export default AnimationManager;

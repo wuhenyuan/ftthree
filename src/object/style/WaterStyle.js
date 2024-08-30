@@ -3,6 +3,7 @@ import { Water } from 'three/examples/jsm/objects/Water';
 import MaterialStyle from './MaterialStyle';
 import { BaseUtils, ObjectUtils } from '../../utils';
 import { WrapMapping, Layers } from '../../enum';
+// eslint-disable-next-line import/no-unresolved
 import baseMap from '../../assets/texture/waterNormals.jpg';
 
 
@@ -151,19 +152,18 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   computeBoundingSphere() {
-    this.content.forEach(water => {
+    this.content.forEach(obj => {
       this.traverse(el => {
         if (el.isMesh && !el.isWater) {
-          if (el.material?.id === water.material?.id) {
+          if (el.material?.id === obj.material?.id) {
             const sphere = el.geometry.boundingSphere.clone().applyMatrix4(el.matrixWorld);
             _sphere.union(sphere);
           }
         }
       });
-      water.updateMatrixWorld(true);
-      _sphere.applyMatrix4(_matrix4.copy(water.matrixWorld).invert());
-      // eslint-disable-next-line no-param-reassign
-      water.geometry.boundingSphere.radius = _sphere.radius;
+      obj.updateMatrixWorld(true);
+      _sphere.applyMatrix4(_matrix4.copy(obj.matrixWorld).invert());
+      obj.geometry.boundingSphere.radius = _sphere.radius;
     });
   }
 

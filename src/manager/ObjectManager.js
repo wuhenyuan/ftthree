@@ -1,6 +1,7 @@
 import { Group } from 'three';
 import registerProxy from '../object/proxy';
 import registerNode from '../object/node';
+// eslint-disable-next-line import/no-cycle
 import registerStyle from '../object/style';
 import { ProxyMappingType, NodeMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';

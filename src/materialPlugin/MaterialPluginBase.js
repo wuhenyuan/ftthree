@@ -1,19 +1,29 @@
+// eslint-disable-next-line import/no-cycle
 import { MaterialPluginManager } from '../manager';
 import { MathTool } from '../utils';
 
 export default class MaterialPluginBase {
   static type = 'MaterialPlugin';
+
   /**
-   *创建一个新的材质插件
+   * 创建一个新的材质插件
+   *
    * @param app程序
    * @param material插件的父材质
    * @param name插件的名称
    * @param priority插件的优先级
    * @param 定义插件使用的定义列表。属性的值是此属性的默认值
    * @param addToPluginList为true，将插件添加到由材质的材质插件管理器管理的插件列表中(默认为true)
-   * @param enable true启用插件(这是方便的，如果插件不处理属性切换其当前激活)
+   * @param app
+   * @param material
+   * @param name
+   * @param priority
+   * @param defines
+   * @param addToPluginList
+   * @param enable - true启用插件(这是方便的，如果插件不处理属性切换其当前激活)
    * @param resolveIncludes表示插件代码中的任何#include指令都必须被相应的代码替换(默认值:false)
-   * */
+   * @param resolveIncludes
+   */
   constructor(
     app,
     material,
@@ -34,14 +44,19 @@ export default class MaterialPluginBase {
     this.boundDisposeHandler = this.dispose.bind(this);
 
     if (!material._pluginManager) {
-      material._pluginManager = new MaterialPluginManager(material, app.renderer, app.scene, app.activeCamera);
+      material._pluginManager = new MaterialPluginManager(
+        material,
+        app.renderer,
+        app.scene,
+        app.activeCamera
+      );
       material.addEventListener(`dispose`, this.boundDisposeHandler);
     }
 
     this._defines = {
       ...defines
     };
-    const _pluginManager = material._pluginManager;
+    const { _pluginManager } = material;
     if (addToPluginList) {
       _pluginManager._addPlugin(this);
     }
@@ -50,11 +65,13 @@ export default class MaterialPluginBase {
     }
 
     this._counter = MaterialPluginManager._MaterialPluginCounter++;
-    this._number = Math.floor(Math.random() * Math.pow(2, 4));
+    this._number = Math.floor(Math.random() * 2 ** 4);
 
     this._isEnabled = false;
-    let _isEnabled = this._isEnabled;
-    this.animationKey = `${this.constructor.type}_Update_${MathTool.generateUUID().toLocaleUpperCase()}`;
+    let { _isEnabled } = this;
+    this.animationKey = `${
+      this.constructor.type
+    }_Update_${MathTool.generateUUID().toLocaleUpperCase()}`;
     app.animationManager.regist(this.animationKey, () => {
       this.animationLoop();
       if (this.isEnabled !== _isEnabled) {
@@ -107,7 +124,9 @@ export default class MaterialPluginBase {
   }
 
   /**
-   *收集所有定义。
+   * 收集所有定义。
+   *
+   * @param defines
    * @param定义要追加的对象。
    */
   collectDefines(defines) {

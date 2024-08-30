@@ -1,4 +1,5 @@
 import { BaseUtils } from '../utils';
+// eslint-disable-next-line import/no-cycle
 import Core from './Core';
 import ChannelColorStrength from './ChannelColorStrength';
 import WaterFlow from './WaterFlow';
@@ -14,6 +15,7 @@ export default class RegisterMaterialPlugin {
 
     _pluginTypes.forEach(type => {
       const Constructor = this.Plugins[type];
+      // eslint-disable-next-line no-unused-expressions
       Constructor && new Constructor(app, material);
     });
   }

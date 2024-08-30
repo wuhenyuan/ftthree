@@ -5,6 +5,7 @@ import MultiAlphaChannelStyle from './MultiAlphaChannelStyle';
 import IconStyle from './IconStyle';
 import LightIconStyle from './LightIconStyle';
 import GlossStyle from './GlossStyle';
+// eslint-disable-next-line import/no-cycle
 import Water2Style from './Water2Style';
 
 /**

@@ -1,5 +1,4 @@
-import { Group, Vector3, Matrix4, Box3 } from 'three';
-import NodeMixin from './NodeMixin';
+import { Vector3, Matrix4, Box3 } from 'three';
 import { ObjectUtils } from '../../utils';
 import { _transformEvent } from '../../events';
 import Box3Mixin from '../box/Box3Mixin';

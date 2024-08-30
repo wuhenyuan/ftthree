@@ -78,7 +78,7 @@ export default class ProjectVideoManager {
    * @param {boolean} isAdd -是否累加引用
    * */
   updateUsedTimes(projectVideo, isAdd) {
-    const targets = projectVideo.targets;
+    const {targets} = projectVideo;
     if (!targets || !targets.length) return;
     targets.forEach(el => {
       const projectTargetProperties = this.properties.get(`projectTarget${el.id}`);
@@ -97,8 +97,13 @@ export default class ProjectVideoManager {
   }
 
   resetUsedTimes(projectTargetProperties) {
-    projectTargetProperties.usedTimes = 0;
-    projectTargetProperties.projects = [];
+    if (projectTargetProperties) {
+      // eslint-disable-next-line no-param-reassign
+      projectTargetProperties.usedTimes = 0;
+      // eslint-disable-next-line no-param-reassign
+      projectTargetProperties.projects = [];
+    }
+    
   }
 
   clear(projectVideo) {
@@ -110,7 +115,7 @@ export default class ProjectVideoManager {
   }
 
   clearProjectVideo(projectVideo) {
-    const targets = projectVideo.targets;
+    const {targets} = projectVideo;
     // 旧投影目标清除defines
     if (projectVideo.targets.length && this.projects.length) {
       targets.forEach(el => {
@@ -163,7 +168,7 @@ export default class ProjectVideoManager {
 
   // 3dtiles 添加瓦片触发事件
   tilesGroupsChildaddedEvent(event) {
-    const child = event.child;
+    const {child} = event;
 
     if (child) {
       // 添加宏
@@ -174,7 +179,7 @@ export default class ProjectVideoManager {
 
   // 3dtiles 移除瓦片触发事件
   tilesGroupsChildremovedEvent(event) {
-    const child = event.child;
+    const {child} = event;
     if (child) {
       // 添加宏
       const projectVideoObject3d = ObjectUtils.utilsFindParent(event.target, o => o.isProjectVideoObject3d);
@@ -208,10 +213,10 @@ export default class ProjectVideoManager {
     const projectTargetProperties = this.properties.get(`projectTarget${object.id}`);
     // 存在引用
     if (projectTargetProperties.usedTimes) {
-      const projectProps_n = {};
+      const projectPropsN = {};
       // 声明映射
       const statementMapping = {};
-      const projectProps_v = {
+      const projectPropsV = {
         vyWorldPosition: {
           type: 4,
           value: `modelMatrix * vec4( position, 1.0 );`
@@ -223,22 +228,22 @@ export default class ProjectVideoManager {
       };
       projectTargetProperties.projects.forEach((el, i) => {
         // 相机世界坐标
-        projectProps_n[`c${el.node.id}_cameraPositiont${i}`] = {
+        projectPropsN[`c${el.node.id}_cameraPositiont${i}`] = {
           type: 3,
           value: el.node.position
         };
         // 相机视图矩阵
-        projectProps_n[`c${el.node.id}_viewMatrixt${i}`] = {
+        projectPropsN[`c${el.node.id}_viewMatrixt${i}`] = {
           type: 16,
           value: el.node.matrixWorldInverse
         };
         // 投影矩阵
-        projectProps_n[`c${el.node.id}_projectionMatrixt${i}`] = {
+        projectPropsN[`c${el.node.id}_projectionMatrixt${i}`] = {
           type: 16,
           value: el.node.projectionMatrix
         };
 
-        projectProps_n[`c${el.node.id}_visible${i}`] = {
+        projectPropsN[`c${el.node.id}_visible${i}`] = {
           type: 428,
           value: () => {
             return el.visible;
@@ -246,7 +251,7 @@ export default class ProjectVideoManager {
         };
 
         // 视频贴图
-        projectProps_n[`tex${el.node.id}prj_i${i}`] = {
+        projectPropsN[`tex${el.node.id}prj_i${i}`] = {
           type: 455,
           value: () => {
             return el.videoTexture;
@@ -254,21 +259,21 @@ export default class ProjectVideoManager {
         };
 
         // 是否使用贴图
-        projectProps_n[`USE_PRJECTTEXTURE${el.node.id}_i${i}`] = {
+        projectPropsN[`USE_PRJECTTEXTURE${el.node.id}_i${i}`] = {
           type: 428,
           value: () => {
-            return !!projectProps_n[`tex${el.node.id}prj_i${i}`].value();
+            return !!projectPropsN[`tex${el.node.id}prj_i${i}`].value();
           }
         };
 
         // 投影颜色
-        projectProps_n[`col${el.node.id}prj_i${i}`] = {
+        projectPropsN[`col${el.node.id}prj_i${i}`] = {
           type: 3,
           value: _color
         };
 
         // 投影uv
-        projectProps_v[`vy${el.node.id}prjUv_i${i}`] = {
+        projectPropsV[`vy${el.node.id}prjUv_i${i}`] = {
           type: 4,
           value: `c${el.node.id}_projectionMatrixt${i} * c${el.node.id}_viewMatrixt${i} * modelMatrix * vec4(position, 1.0);`
         };
@@ -285,12 +290,12 @@ export default class ProjectVideoManager {
       });
 
       // reset
-      projectTargetProperties.projectProps_n = projectProps_n;
-      projectTargetProperties.projectProps_v = projectProps_v;
+      projectTargetProperties.projectPropsN = projectPropsN;
+      projectTargetProperties.projectPropsV = projectPropsV;
       projectTargetProperties.statementMapping = statementMapping;
     }
 
-    ObjectUtils.utilsMaterialGlobalOnBuilds(this.boundOnBuildEventHandler);
+    ObjectUtils.utilsRegisterMaterialOnBuild(this.boundOnBuildEventHandler);
 
     // 手动更新材质 触发构建方法
     this.addDefines(object, true, undefined, object);
@@ -305,22 +310,22 @@ export default class ProjectVideoManager {
     if (!projectVideoObject3d) return;
     const properties = this.properties.get(`projectTarget${projectVideoObject3d.id}`);
     if (!properties.projects || !properties.projects.length) return;
-    Object.keys(properties.projectProps_n).forEach(prop => {
+    Object.keys(properties.projectPropsN).forEach(prop => {
       uniforms[prop] = {
         get value() {
-          return typeof properties.projectProps_n[prop].value === 'function'
-            ? properties.projectProps_n[prop].value()
-            : properties.projectProps_n[prop].value;
+          return typeof properties.projectPropsN[prop].value === 'function'
+            ? properties.projectPropsN[prop].value()
+            : properties.projectPropsN[prop].value;
         }
       };
     });
 
     // vertex
-    this.generateVertex(properties.projectProps_n, properties.projectProps_v, parameters);
+    this.generateVertex(properties.projectPropsN, properties.projectPropsV, parameters);
     // fragment
     this.generateFragment(
-      properties.projectProps_n,
-      properties.projectProps_v,
+      properties.projectPropsN,
+      properties.projectPropsV,
       parameters,
       properties.statementMapping,
       properties
@@ -368,60 +373,60 @@ export default class ProjectVideoManager {
   }
 
   // 顶点片段
-  generateVertex(projectProps_n, projectProps_v, parameters) {
+  generateVertex(projectPropsN, projectPropsV, parameters) {
     // begin
-    let begin_v = `#include <uv_pars_vertex>\n#ifdef USE_PROJECTVIDEO`;
+    let beginV = `#include <uv_pars_vertex>\n#ifdef USE_PROJECTVIDEO`;
 
     // uniform
     let content = '\n';
-    Object.keys(projectProps_n).forEach(prop => {
-      content += `\tuniform ${generateUniformsType(projectProps_n[prop].type)} ${prop};\n`;
+    Object.keys(projectPropsN).forEach(prop => {
+      content += `\tuniform ${generateUniformsType(projectPropsN[prop].type)} ${prop};\n`;
     });
 
     // varying
-    Object.keys(projectProps_v).forEach(prop => {
-      content += `\tvarying ${generateUniformsType(projectProps_v[prop].type)} ${prop};\n`;
+    Object.keys(projectPropsV).forEach(prop => {
+      content += `\tvarying ${generateUniformsType(projectPropsV[prop].type)} ${prop};\n`;
     });
 
     // end
-    let end_v = '#endif';
+    let endV = '#endif';
 
-    let vertex = begin_v + content + end_v;
+    let vertex = beginV + content + endV;
     parameters.vertexShader = parameters.vertexShader.replace(`#include <uv_pars_vertex>`, vertex);
 
     // begin
-    begin_v = `
+    beginV = `
     #include <uv_vertex>
     #ifdef USE_PROJECTVIDEO`;
     content = '\n';
 
     // varying
-    Object.keys(projectProps_v).forEach(prop => {
-      content += `\t\t${prop} = ${projectProps_v[prop].value}\n`;
+    Object.keys(projectPropsV).forEach(prop => {
+      content += `\t\t${prop} = ${projectPropsV[prop].value}\n`;
     });
 
     // end
-    end_v = '\t#endif';
+    endV = '\t#endif';
 
-    vertex = begin_v + content + end_v;
+    vertex = beginV + content + endV;
 
     parameters.vertexShader = parameters.vertexShader.replace(`#include <uv_vertex>`, vertex);
   }
 
   // 片源片段
-  generateFragment(projectProps_n, projectProps_v, parameters, statementMapping, properties) {
+  generateFragment(projectPropsN, projectPropsV, parameters, statementMapping, properties) {
     // begin
-    let begin_f = `#include <map_pars_fragment>\n#ifdef USE_PROJECTVIDEO`;
+    let beginF = `#include <map_pars_fragment>\n#ifdef USE_PROJECTVIDEO`;
 
     // uniform
     let content = '\n';
-    Object.keys(projectProps_n).forEach(prop => {
-      content += `\tuniform ${generateUniformsType(projectProps_n[prop].type)} ${prop};\n`;
+    Object.keys(projectPropsN).forEach(prop => {
+      content += `\tuniform ${generateUniformsType(projectPropsN[prop].type)} ${prop};\n`;
     });
 
     // varying
-    Object.keys(projectProps_v).forEach(prop => {
-      content += `\tvarying ${generateUniformsType(projectProps_v[prop].type)} ${prop};\n`;
+    Object.keys(projectPropsV).forEach(prop => {
+      content += `\tvarying ${generateUniformsType(projectPropsV[prop].type)} ${prop};\n`;
     });
 
     content += `
@@ -430,9 +435,9 @@ export default class ProjectVideoManager {
     }`;
 
     // end
-    let end_f = '\n#endif';
+    let endF = '\n#endif';
 
-    let fragment = begin_f + content + end_f;
+    let fragment = beginF + content + endF;
 
     parameters.fragmentShader = parameters.fragmentShader.replace(
       `#include <map_pars_fragment>`,
@@ -440,7 +445,7 @@ export default class ProjectVideoManager {
     );
 
     // begin
-    begin_f = `#include <map_fragment>\n\t#ifdef USE_PROJECTVIDEO`;
+    beginF = `#include <map_fragment>\n\t#ifdef USE_PROJECTVIDEO`;
 
     content = `\n\t\tvec4 outputColor = vec4(1.0);\n`;
     content += `\t\tfloat x;\n\t\tfloat y;\n\t\tfloat z;\n\t\tfloat w;\n\t\tvec2 uv;\n\t\tfloat xDivW;\n\t\tfloat yDivW;\n\t\tfloat zDivW;
@@ -489,9 +494,9 @@ export default class ProjectVideoManager {
     content += `\n\t\tif(equal4.x || equal4.y || equal4.z || equal4.w)diffuseColor = outputColor;\n`;
 
     // end
-    end_f = '\t#endif\n';
+    endF = '\t#endif\n';
 
-    fragment = begin_f + content + end_f;
+    fragment = beginF + content + endF;
 
     parameters.fragmentShader = parameters.fragmentShader.replace(
       `#include <map_fragment>`,
@@ -499,5 +504,7 @@ export default class ProjectVideoManager {
     );
   }
 
-  dispose() {}
+  dispose() {
+    ObjectUtils.utilsUnregisterMaterialOnBuild(this.boundOnBuildEventHandler);
+  }
 }

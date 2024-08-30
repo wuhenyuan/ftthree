@@ -1,7 +1,7 @@
 import { MeshStandardMaterial, RepeatWrapping, CanvasTexture, Color, TextureLoader } from 'three';
 // import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
+// eslint-disable-next-line import/no-cycle
 import RegisterMaterialPlugin from '../materialPlugin';
-
 import defaultFlowMap from '../assets/texture/defaultFlowMap.png';
 import level0FoamTexture from '../assets/texture/level0FoamTexture.jpg';
 import level1FoamTexture from '../assets/texture/level1FoamTexture.png';
@@ -21,16 +21,22 @@ export default class MeshWaterMaterial extends MeshStandardMaterial {
     this.level0FoamTexture = textureLoader.load(level0FoamTexture);
     this.level1FoamTexture = textureLoader.load(level1FoamTexture);
     // this.noiseSampler = tagLoader.load(snowCoverNoise);
-    this.defaultFlowMap.wrapS = this.defaultFlowMap.wrapT = RepeatWrapping;
-    this.level0FoamTexture.wrapS = this.level0FoamTexture.wrapT = RepeatWrapping;
-    this.level1FoamTexture.wrapS = this.level1FoamTexture.wrapT = RepeatWrapping;
+    // eslint-disable-next-line no-multi-assign
+    this.defaultFlowMap.wrapS = RepeatWrapping;
+    this.defaultFlowMap.wrapT = RepeatWrapping;
+    this.level0FoamTexture.wrapS = RepeatWrapping;
+    this.level0FoamTexture.wrapT = RepeatWrapping;
+    this.level1FoamTexture.wrapS = RepeatWrapping;
+    this.level1FoamTexture.wrapT = RepeatWrapping;
     // this.noiseSampler.wrapS = this.noiseSampler.wrapT = RepeatWrapping;
     this.rainStrength = 0;
    
     this.map = textureLoader.load(waterMap);
     this.normalMap = textureLoader.load(waterNormal);
-    this.normalMap.wrapS = this.normalMap.wrapT = RepeatWrapping;
-    this.map.wrapS = this.map.wrapT = RepeatWrapping;
+    this.normalMap.wrapS = RepeatWrapping;
+    this.normalMap.wrapT = RepeatWrapping;
+    this.map.wrapS = RepeatWrapping;
+    this.map.wrapT = RepeatWrapping;
 
     const canvas = document.createElement(`canvas`);
     canvas.width = 32;
@@ -72,8 +78,10 @@ export default class MeshWaterMaterial extends MeshStandardMaterial {
       ]
     };
 
-    for (let b of gradient.colors)
+    Object.keys(gradient.colors).forEach(el => {
+      const b = gradient.colors[el];
       canvasGradient.addColorStop(b.position / 100, b.color.getStyle());
+    });
     this.ctx.fillStyle = canvasGradient;
     this.ctx.fillRect(0, 0, 32, 32);
 
