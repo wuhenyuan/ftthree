@@ -248,12 +248,12 @@ export default class ProjectVideoProxy extends BaseProxy {
   dispose() {
     if (this.videoTexture) this.videoTexture.dispose();
     this.videoTexture = null;
-    this.targets = [];
-    this.manager.removeProject(this);
-    this.manager.clear(this);
-    if (this.node) {
-      this.node.removeEventListener(_transformEvent.type);
-      this.node = null;
-    }
+    // this.targets = [];
+    // this.manager.removeProject(this);
+    // this.manager.clear(this);
+    // if (this.node) {
+    //   this.node.removeEventListener(_transformEvent.type);
+    //   this.node = null;
+    // }
   }
 }

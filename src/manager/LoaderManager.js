@@ -6,6 +6,7 @@ import TileSetLayer from '../loadService/TileSetLayer';
 import GuassianSplattingLayer from '../loadService/GaussianSplattingLayer';
 import { ObjectUtils, BaseUtils } from '../utils';
 import LoadingProgressManager from './LoadingProgressManager';
+import Hls from 'hls.js';
 
 /**
  * 加载器
@@ -26,17 +27,22 @@ class LoaderManager {
     this.textureLoader = new TextureLoader();
     this.progressManager = new LoadingProgressManager(app, this.mainManager);
     this._cache = new Map();
+    this.hls = new Hls();
 
     // 场景是否初始化中标识
     this.sceneInitializing = true;
     setTimeout(() => {
-      this.app.on(_sceneLoadingEvent.type, (res) => {
-        if (res.progress === 1.0 && this.sceneInitializing) {
-          this.disposeGlbLoader();  // 初始化结束释放
-          this.sceneInitializing = false;
-          this.app.off(_sceneLoadingEvent.type, `sceneLoading2`);  // 移除事件绑定
-        }
-      }, 'sceneLoading2');
+      this.app.on(
+        _sceneLoadingEvent.type,
+        res => {
+          if (res.progress === 1.0 && this.sceneInitializing) {
+            this.disposeGlbLoader(); // 初始化结束释放
+            this.sceneInitializing = false;
+            this.app.off(_sceneLoadingEvent.type, `sceneLoading2`); // 移除事件绑定
+          }
+        },
+        'sceneLoading2'
+      );
     });
 
     // this.rgbeLoader = new RGBELoader();
@@ -48,6 +54,7 @@ class LoaderManager {
   loadFiles() {}
 
   load(url) {
+    // debugger;
     let _url = url;
     let extension;
     let cacheKey = url;
@@ -84,7 +91,7 @@ class LoaderManager {
           // 模型加载完成
           this.progressManager.onModelLoaded(url);
 
-          if (!this.sceneInitializing) this.disposeGlbLoader();  // 使用结束释放
+          if (!this.sceneInitializing) this.disposeGlbLoader(); // 使用结束释放
         };
 
         const onDecrypted = blob => {
@@ -140,6 +147,17 @@ class LoaderManager {
         result = Promise.resolve(new VideoTexture(video));
         break;
       case 'splat':
+      case 'm3u8':
+        video = document.createElement('video');
+        video.crossOrigin = 'anonymous';
+        // video.setAttribute('src', _url);
+        video.loop = true;
+        video.muted = true;
+        this.hls.loadSource(url);
+        this.hls.attachMedia(video);
+        video.play();
+        result = Promise.resolve(new VideoTexture(video));
+        break;
       case 'ply':
       case 'ksplat':
         result = this.guassianSplattingLoader.addGuassianLayer(_url);
