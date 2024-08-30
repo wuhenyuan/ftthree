@@ -74,7 +74,15 @@ export default class RiseCloudNode extends BaseNode {
     if (value && Array.isArray(value?.colors)) {
       const colorNode = {};
       value.colors.forEach(item => {
-        colorNode[item.per / 100] = item.color;
+        const per = item.per / 100;
+        // 已存在该值则将后来的值作为最终值 确保最终对象至少存在两个key
+        if (colorNode[per]) {
+          if (per === 0) colorNode[per + 0.001] = item.color;
+          else {
+            colorNode[per - 0.001] = colorNode[per];
+            colorNode[per] = item.color;
+          }
+        } else colorNode[per] = item.color;
       });
       this._color = colorNode;
     } else {
