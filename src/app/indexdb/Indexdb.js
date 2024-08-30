@@ -36,8 +36,8 @@ export default class Indexdb {
 
     // const absoluteUrl = this.getAccessibleUrl(url);
 
-    // const cacheKey = `${url}|${index}`;
-    const cacheKey = index;
+    const cacheKey = `${url}|${index}`;
+    // const cacheKey = index;
 
     if (resolveMediaCache.has(cacheKey)) return resolveMediaCache.get(cacheKey);
 
@@ -63,14 +63,13 @@ export default class Indexdb {
           name,
           contentType
         );
-        // console.log(accessibleUrl);
-        // console.log(files.data.url);
+        console.log(accessibleUrl, 11111111);
+        console.log(files.data.url, 2222222222);
         return { accessibleUrl: files.data.url, contentType, size: files.data.size };
       }
 
       return { accessibleUrl, contentType };
     })();
-
 
     resolveMediaCache.set(cacheKey, request);
 

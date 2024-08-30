@@ -1,4 +1,5 @@
 import { LoadingManager, FileLoader, TextureLoader, VideoTexture } from 'three';
+import Hls from 'hls.js';
 import { _sceneLoadingEvent } from '../events';
 import GlbLayer from '../loadService/GlbLayer';
 import FbxLayer from '../loadService/FbxLayer';
@@ -6,7 +7,6 @@ import TileSetLayer from '../loadService/TileSetLayer';
 import GuassianSplattingLayer from '../loadService/GaussianSplattingLayer';
 import { ObjectUtils, BaseUtils } from '../utils';
 import LoadingProgressManager from './LoadingProgressManager';
-import Hls from 'hls.js';
 
 /**
  * 加载器
@@ -53,7 +53,7 @@ class LoaderManager {
 
   loadFiles() {}
 
-  load(url) {
+  async load(url, uuid = '') {
     // debugger;
     let _url = url;
     let extension;
@@ -80,23 +80,29 @@ class LoaderManager {
     switch (extension) {
       case 'glb':
       case 'gltf': {
-        this.progressManager.recordModelUrl(url);
+        // index存储
+        const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(url, undefined, uuid);
+        if (size === 0) console.error('Model Size: 0');
+
+        _url = accessibleUrl;
+
+        this.progressManager.recordModelUrl(_url);
         const onProgress = xhr => {
           // 此模型的下载进度
-          this.progressManager.onLoadModelProgress(url, xhr.loaded, xhr.total);
+          this.progressManager.onLoadModelProgress(_url, xhr.loaded, xhr.total);
         };
 
         // 需要用每一个url 记录对应的
         const onLoad = () => {
           // 模型加载完成
-          this.progressManager.onModelLoaded(url);
+          this.progressManager.onModelLoaded(_url);
 
           if (!this.sceneInitializing) this.disposeGlbLoader(); // 使用结束释放
         };
 
         const onDecrypted = blob => {
           // 记录模型大小
-          this.progressManager.setModelSize(url, blob.size);
+          this.progressManager.setModelSize(_url, blob.size);
         };
 
         if (!this.glbLoader) this.createGlbLoader();
