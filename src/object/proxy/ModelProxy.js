@@ -118,17 +118,26 @@ export default class ModelProxy extends EffectProxy {
    * @param {boolean} useInstance - 是否创建实例化版本
    */
   async load(url) {
+    if (this._url === url && url !== '') return;
+
     this._url = url;
 
-    const { scene, animations } = await this.app.loader.load(url);
+    // index存储
+    const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(url, undefined, this.name);
+
+    if (size === 0) {
+      console.error('Model Size: 0');
+      this.removeFromParent();
+      return;
+    }
+
+    const { scene, animations } = await this.app.loader.load(accessibleUrl);
 
     // const sceneName = scene.name;
     // scene.name = this.id;
     scene._createUniqueName();
     // scene.name = sceneName;
 
-    // index存储
-    await this.app.indexdb.resolveMedia(url, undefined, this.name);
     // console.log(accessibleUrl, size, contentType);
 
     if (this._removed) {
