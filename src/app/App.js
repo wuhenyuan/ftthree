@@ -531,17 +531,6 @@ class App {
 
     const { spaceEffect } = params.environment;
 
-    // const objects = models
-    //   .concat(tileSets)
-    //   .concat(guassians)
-    //   .concat(group)
-    //   .concat(icons)
-    //   .concat(layers)
-    //   .concat(effects)
-    //   .concat(texts)
-    //   .concat(guassians)
-    //   .concat(projectVideo)
-    //   .concat(spaceEffect || []);
 
     const nonProjectVideoObjects = models
       .concat(tileSets)
@@ -551,14 +540,13 @@ class App {
       .concat(layers)
       .concat(effects)
       .concat(texts)
-      .concat(projectVideo)
       .concat(spaceEffect || []);
 
     const allObjects = nonProjectVideoObjects.concat(projectVideo);
 
     this.count = allObjects.length;
     this.currentCount = 0;
-    const complete = (obj) => {
+    const complete = obj => {
       if (obj && obj.__loadEnd) return;
       obj.__loadEnd = true;
       this.currentCount++;
@@ -579,8 +567,8 @@ class App {
 
       if (this.currentCount === this.count) {
         console.log('All objects loaded. Emitting scene loading event.');
-        // setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);
-        this.events.emitSceneLoadingEvent(1, true);
+        setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);
+        // this.events.emitSceneLoadingEvent(1, true);
       }
     };
 

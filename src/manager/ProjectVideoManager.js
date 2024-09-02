@@ -109,6 +109,7 @@ export default class ProjectVideoManager {
     this.updateUsedTimes(projectVideo, 0); // 删除引用
 
     this.clearProjectVideo(projectVideo);
+    this.dispose();
   }
 
   clearProjectVideo(projectVideo) {

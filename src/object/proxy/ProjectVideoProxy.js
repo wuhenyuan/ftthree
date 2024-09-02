@@ -85,16 +85,17 @@ export default class ProjectVideoProxy extends BaseProxy {
       }
 
       if (data.targets) {
+        console.log('================setTargets==================');
         this.setTargets(data.targets);
       }
-
     }
   }
 
   removeFromParent() {
+    // this.remove();
     super.removeFromParent();
-    this.manager.removeProject(this);
-    this.dispose();
+    // this.manager.removeProject(this);
+
   }
 
   createNode() {
@@ -245,15 +246,20 @@ export default class ProjectVideoProxy extends BaseProxy {
     }
   }
 
-  dispose() {
+  remove() {
     if (this.videoTexture) this.videoTexture.dispose();
     this.videoTexture = null;
-    // this.targets = [];
-    // this.manager.removeProject(this);
-    // this.manager.clear(this);
-    // if (this.node) {
-    //   this.node.removeEventListener(_transformEvent.type);
-    //   this.node = null;
-    // }
+
+    if (this.node) {
+      if (this.node.helper.parent) {
+        this.node.helper.geometry.dispose();
+        this.node.helper.material.dispose();
+        this.node.parent.remove(this.node.helper);
+        this.node.helper = null;
+      }
+    }
+    this.targets = [];
+    this.manager.clear(this);
+    this.manager.removeProject(this);
   }
 }

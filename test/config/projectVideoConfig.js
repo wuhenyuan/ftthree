@@ -103,7 +103,7 @@ export default {
       outputColorSpace: 'srgb'
     },
     postProcessing: {
-      enabled: true,
+      enabled: false,
       ssrEnabled: false,
       ssrOpacity: 0.8,
       ssrDistance: 20,
@@ -245,7 +245,7 @@ export default {
     },
     postprocessing: {
       postEffect: {
-        enable: true,
+        enable: false,
         ssr: {
           enable: false,
           opacity: 0.8,
