@@ -531,6 +531,16 @@ class App {
 
     const { spaceEffect } = params.environment;
 
+    // const objects = models
+    //   .concat(tileSets)
+    //   .concat(guassians)
+    //   .concat(group)
+    //   .concat(icons)
+    //   .concat(layers)
+    //   .concat(effects)
+    //   .concat(texts)
+    //   .concat(spaceEffect || [])
+    //   .concat(projectVideo);
 
     const nonProjectVideoObjects = models
       .concat(tileSets)
@@ -579,7 +589,7 @@ class App {
 
     // this.count = objects.length;
     // this.currentCount = 0;
-    // const complete = (obj) => {
+    // const complete = obj => {
     //   // console.log(obj);
     //   if (obj && obj.__loadEnd) return;
     //   // 加载完成的添加标识 避免同个对象多次触发complete

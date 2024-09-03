@@ -6,6 +6,8 @@ import { _transformEvent } from '../../events';
 export default class ProjectVideoProxy extends BaseProxy {
   static type = 'ProjectVideo';
 
+  // static isReady = false; // 加载完成后设置true
+
   constructor(app, params) {
     super(app, params);
     this.isProjectVideo = true;
@@ -88,6 +90,8 @@ export default class ProjectVideoProxy extends BaseProxy {
         console.log('================setTargets==================');
         this.setTargets(data.targets);
       }
+
+      // this.isReady = true;
     }
   }
 
@@ -95,7 +99,6 @@ export default class ProjectVideoProxy extends BaseProxy {
     // this.remove();
     super.removeFromParent();
     // this.manager.removeProject(this);
-
   }
 
   createNode() {
@@ -258,7 +261,6 @@ export default class ProjectVideoProxy extends BaseProxy {
         this.node.helper = null;
       }
     }
-    this.targets = [];
     this.manager.clear(this);
     this.manager.removeProject(this);
   }

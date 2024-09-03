@@ -152,7 +152,6 @@ class LoaderManager {
         video.play();
         result = Promise.resolve(new VideoTexture(video));
         break;
-      case 'splat':
       case 'm3u8':
         video = document.createElement('video');
         video.crossOrigin = 'anonymous';
@@ -164,6 +163,7 @@ class LoaderManager {
         video.play();
         result = Promise.resolve(new VideoTexture(video));
         break;
+      case 'splat':
       case 'ply':
       case 'ksplat':
         result = this.guassianSplattingLoader.addGuassianLayer(_url);

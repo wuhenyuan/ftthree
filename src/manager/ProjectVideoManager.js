@@ -76,7 +76,7 @@ export default class ProjectVideoManager {
    * @param {boolean} isAdd -是否累加引用
    * */
   updateUsedTimes(projectVideo, isAdd) {
-    const {targets} = projectVideo;
+    const { targets } = projectVideo;
     if (!targets || !targets.length) return;
     targets.forEach(el => {
       const projectTargetProperties = this.properties.get(`projectTarget${el.id}`);
@@ -101,7 +101,6 @@ export default class ProjectVideoManager {
       // eslint-disable-next-line no-param-reassign
       projectTargetProperties.projects = [];
     }
-
   }
 
   clear(projectVideo) {
@@ -113,7 +112,7 @@ export default class ProjectVideoManager {
   }
 
   clearProjectVideo(projectVideo) {
-    const {targets} = projectVideo;
+    const { targets } = projectVideo;
     // 旧投影目标清除defines
     if (projectVideo.targets.length && this.projects.length) {
       targets.forEach(el => {
@@ -166,7 +165,7 @@ export default class ProjectVideoManager {
 
   // 3dtiles 添加瓦片触发事件
   tilesGroupsChildaddedEvent(event) {
-    const {child} = event;
+    const { child } = event;
 
     if (child) {
       // 添加宏
@@ -180,7 +179,7 @@ export default class ProjectVideoManager {
 
   // 3dtiles 移除瓦片触发事件
   tilesGroupsChildremovedEvent(event) {
-    const {child} = event;
+    const { child } = event;
     if (child) {
       // 添加宏
       const projectVideoObject3d = ObjectUtils.utilsFindParent(
@@ -338,11 +337,12 @@ export default class ProjectVideoManager {
 
   /**
    * 给对象添加自定义属性
+   *
    * @param {object3d} object - o3d对象
    * @param {Boolean} force - 是否强制更新（投影数量发生改变时候需强制更新）
    * @param {Boolean} isRemoved - 是否移除状态
    * @param {object} projectVideoObject3d- 投影3d对象
-   *
+   * @param projectVideoObject3d
    */
   addDefines(object, force, isRemoved, projectVideoObject3d) {
     if (!this.projects.length) return;
@@ -358,7 +358,6 @@ export default class ProjectVideoManager {
         if (el.material.defines.USE_PROJECTVIDEO === undefined || force) {
           el.material.dispose();
           this.clearDefines(el.material);
-          // add custom
           el.material.defines.USE_PROJECTVIDEO = '';
           if (properties && properties.projects) {
             properties.projects.forEach(el2 => {
