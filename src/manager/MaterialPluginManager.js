@@ -8,6 +8,44 @@ const InjectDefineMapping = {
   CUSTOM_FRAGMENT_AFTER_UPDATE_MAP: '#inject#include <map_fragment>'
 };
 
+// 转着色类型
+/**
+ * @param type
+ */
+export function generateUniformsType(type) {
+  let t;
+  // eslint-disable-next-line default-case
+  switch (Number(type)) {
+    case 1:
+    case 0:
+      t = 'float';
+      break;
+    case 3:
+      t = 'vec3';
+      break;
+    case 4:
+      t = 'vec4';
+      break;
+    case 9:
+      t = 'mat3';
+      break;
+    case 16:
+      t = 'mat4';
+      break;
+    case 428: // bool
+      t = 'bool';
+      break;
+    case 455: // tex2d
+      t = 'sampler2D';
+      break;
+    case 720: // texcube
+      t = 'samplerCube';
+      break;
+  }
+
+  return t || 'float';
+}
+
 /**
  * 材质插件管理器
  */
@@ -45,7 +83,7 @@ export default class MaterialPluginManager {
 
   // 添加插件
   _addPlugin(plugin) {
-    for (var i = 0; i < this._plugins.length; ++i) {
+    for (let i = 0; i < this._plugins.length; ++i) {
       if (this._plugins[i].name === plugin.name) {
         return false;
       }
@@ -57,11 +95,17 @@ export default class MaterialPluginManager {
     this._codeInjectionPoints = {};
 
     this._defines = {};
-    for (const plugin of this._plugins) {
-      plugin.collectDefines(this._defines);
-      this._collectPointNames('vertex', plugin.getCustomCode('vertex'));
-      this._collectPointNames('fragment', plugin.getCustomCode('fragment'));
-    }
+
+    // for (const plugin of this._plugins) {
+    //   plugin.collectDefines(this._defines);
+    //   this._collectPointNames('vertex', plugin.getCustomCode('vertex'));
+    //   this._collectPointNames('fragment', plugin.getCustomCode('fragment'));
+    // }
+    this._plugins.forEach(el => {
+      el.collectDefines(this._defines);
+      this._collectPointNames('vertex', el.getCustomCode('vertex'));
+      this._collectPointNames('fragment', el.getCustomCode('fragment'));
+    });
 
 
     return true;
@@ -72,12 +116,19 @@ export default class MaterialPluginManager {
     if (!customCode) {
       return;
     }
-    for (let pointName in customCode) {
+    Object.keys(customCode).forEach(pointName => {
       if (!this._codeInjectionPoints[shaderType]) {
         this._codeInjectionPoints[shaderType] = {};
       }
       this._codeInjectionPoints[shaderType][pointName] = true;
-    }
+    });
+
+    // for (const pointName in customCode) {
+    //   if (!this._codeInjectionPoints[shaderType]) {
+    //     this._codeInjectionPoints[shaderType] = {};
+    //   }
+    //   this._codeInjectionPoints[shaderType][pointName] = true;
+    // }
   }
 
   // 活动插件
@@ -167,20 +218,19 @@ export default class MaterialPluginManager {
   }
 
   _injectCustomCode(shaderType, code) {
+    let _code = code;
     if (this._vertexDeclaration && shaderType === 'vertex') {
-      code = code.replace('#define ADDITIONAL_VERTEX_DECLARATION', this._vertexDeclaration);
+      _code = _code.replace('#define ADDITIONAL_VERTEX_DECLARATION', this._vertexDeclaration);
     }
 
     if (this._fragmentDeclaration && shaderType === 'fragment') {
-      code = code.replace('#define ADDITIONAL_VERTEX_DECLARATION', this._fragmentDeclaration);
+      _code = _code.replace('#define ADDITIONAL_VERTEX_DECLARATION', this._fragmentDeclaration);
     }
 
     const points = this._codeInjectionPoints[shaderType];
 
-    if (!points) return code;
+    if (!points) return _code;
 
-    let processorOptions = null,
-      _b;
     const pointsName = Object.keys(points);
     pointsName.forEach((pointName, ii) => {
       let injectedCode = '';
@@ -192,31 +242,36 @@ export default class MaterialPluginManager {
           continue;
         }
 
-        injectedCode += customCode[pointName] + '\n';
+        injectedCode += `${customCode[pointName]  }\n`;
       }
       if (injectedCode.length > 0) {
+        // eslint-disable-next-line no-empty
         if (pointName.charAt(0) === '!') {
         } else {
-          const fullPointName = '#define ' + pointName;
+          const fullPointName = `#define ${  pointName}`;
           if (pointsName.length - 1 === ii) {
-            code = code.replace(fullPointName, '\n' + injectedCode);
+            _code = _code.replace(fullPointName, `\n${  injectedCode}`);
           } else {
-            code = code.replace(fullPointName, '\n' + injectedCode + '\n' + fullPointName);
+            _code = _code.replace(fullPointName, `\n${  injectedCode  }\n${  fullPointName}`);
           }
         }
       }
     });
 
-    return code;
+    return _code;
   }
 
   _getCustomCode(plugin, shaderType, pointName, injectedCode) {
-    var customCode = plugin.getCustomCode(shaderType);
+    const customCode = plugin.getCustomCode(shaderType);
     if (!customCode || !customCode[pointName]) {
       return;
     }
 
-    injectedCode += customCode + '\n';
+    // eslint-disable-next-line no-param-reassign
+    injectedCode += `${customCode  }\n`;
+
+    // eslint-disable-next-line consistent-return
+    return injectedCode;
   }
 
   _injectCustomDefine(parameters) {
@@ -247,10 +302,10 @@ export default class MaterialPluginManager {
     const shader = shaderType === 'vertex' ? 'vertexShader' : 'fragmentShader';
     Object.keys(this._codeInjectionPoints[shaderType]).forEach(el => {
       if (InjectDefineMapping[el]) {
-        let inject,
-          content = `\n`;
+        let inject;
+        let content = `\n`;
         if (InjectDefineMapping[el].charAt(0) === '!') {
-          let pointName = InjectDefineMapping[el].substring(1);
+          const pointName = InjectDefineMapping[el].substring(1);
           inject = pointName.split(`#inject`);
 
           const rx = new RegExp(inject[0] || inject[1]);
@@ -295,36 +350,4 @@ export default class MaterialPluginManager {
 MaterialPluginManager.regexShaderInclude = /#include\s*<(.+)>(\((.*)\))*(\[(.*)\])*/g;
 MaterialPluginManager.generateCus = function () {};
 
-// 转着色类型
-export function generateUniformsType(type) {
-  let t;
-  switch (Number(type)) {
-    case 1:
-    case 0:
-      t = 'float';
-      break;
-    case 3:
-      t = 'vec3';
-      break;
-    case 4:
-      t = 'vec4';
-      break;
-    case 9:
-      t = 'mat3';
-      break;
-    case 16:
-      t = 'mat4';
-      break;
-    case 428: // bool
-      t = 'bool';
-      break;
-    case 455: // tex2d
-      t = 'sampler2D';
-      break;
-    case 720: // texcube
-      t = 'samplerCube';
-      break;
-  }
 
-  return t || 'float';
-}

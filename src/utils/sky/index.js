@@ -125,9 +125,19 @@ function getSunColorScale(dir) {
   return new Color(Math.exp(-n.x), Math.exp(-n.y), Math.exp(-n.z));
 }
 
-const fsGeometry = new BufferGeometry();
-fsGeometry.setAttribute('position', new Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3));
-fsGeometry.setAttribute('uv', new Float32BufferAttribute([0, 2, 0, 0, 2, 0], 2));
+let fsGeometry;
+
+function getFSGeometry() {
+  if (fsGeometry && !fsGeometry._isDisposed) return fsGeometry;
+  fsGeometry = new BufferGeometry();
+  fsGeometry.__name = 'fsGeometry';
+  fsGeometry.setAttribute('position', new Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3));
+  fsGeometry.setAttribute('uv', new Float32BufferAttribute([0, 2, 0, 0, 2, 0], 2));
+
+  return fsGeometry;
+}
+
+
 
 const _skyTypeChanged = {
   type: 'skyTypeChanged'
@@ -314,7 +324,7 @@ export default class Sky extends EventDispatcher {
       this._sunLight.position.clone().sub(this._sunLight.target.position)
     );
 
-    this._skyMesh = new Mesh(fsGeometry);
+    this._skyMesh = new Mesh(getFSGeometry());
     this._skyMesh.name = '__sky';
     this._skyMesh.frustumCulled = false; // alwaysSelectAsActiveMesh
     scene.add(this._skyMesh);
@@ -1269,7 +1279,7 @@ class Cloud extends EventDispatcher {
   }
   loadTextures() {
     let scene = this._sky.scene;
-    this._cloudMesh = new Mesh(fsGeometry);
+    this._cloudMesh = new Mesh(getFSGeometry());
     scene.add(this._cloudMesh);
     let loader = new TGALoader();
     // let loader2 = new FileLoader();
