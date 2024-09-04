@@ -72,15 +72,19 @@ export default class GuassianProxy extends BaseProxy {
    *
    * @param data
    */
-  deserialize(data) {
+  async deserialize(data) {
     if (data.url && (data.url !== this.url || !this.node)) {
       this.createNode(data);
       if (this.node) {
-        this.load({ ...data });
+        await this.load({ ...data });
         super.deserialize(data);
         this.resetProperty('position', data);
         this.resetProperty('rotation', data);
         this.resetProperty('scale',data);
+
+        if (this.node.isReady) {
+          data.complete?.(this);
+        }
       }
     }
   }
