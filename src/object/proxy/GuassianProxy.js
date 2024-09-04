@@ -31,9 +31,11 @@ export default class GuassianProxy extends BaseProxy {
   load(data) {
     const { url } = data;
     this._url = url;
-    const model = this.app.loader.load(url);
-    this.node.model = model;
-    this.node.add(model);
+    const result = this.app.loader.load(url);
+    result.then((model)=>{
+      this.node.model = model;
+      this.node.add(model);
+    });
     // this.render();
   }
 

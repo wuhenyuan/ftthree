@@ -40,6 +40,7 @@ export default class GuassianNode extends BaseNode {
   set model(value) {
     this._model = value;
     const model = value;
+    
     if (model) {
       this.add(model);
       // 默认模型都投射阴影和接受阴影

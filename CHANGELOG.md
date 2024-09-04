@@ -15,6 +15,7 @@
 * **components): feat(components): feat(components:** 修复resize的问题 ([c5fc824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c5fc824))
 * **components): feat(components): feat(components:** 修改后处理bug ([31f17d3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/31f17d3))
 * **components): feat(components:** 1.重构smoke更新方法 可接收参数更新geometry与材质 ([33a57c0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/33a57c0))
+* **components): feat(components:** 补充动画管理器的销毁 ([2c5715d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2c5715d))
 * **components): feat(components:** 调整fbxloader对自发光的显示 ([e2a4b14](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e2a4b14))
 * **components): feat(components:** 调整lightmanager ([921e93e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/921e93e))
 * **components): feat(components:** 泛光bug修复 ([5991fce](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5991fce))
