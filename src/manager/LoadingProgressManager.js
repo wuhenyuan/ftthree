@@ -75,9 +75,10 @@ export default class LoadingProgressManager {
     const initCount = this.sizeMap.size;
     // 估算totalSize
     let totalSize = 0;
-    this.sizeMap.values().forEach(value => {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const [, value] of this.sizeMap) {
       totalSize += value;
-    })
+    }
     if (initCount < totalCount) {
       const scaleRatio = (totalCount - initCount) / totalCount * Math.E + 1;
       // 取平均大小并且按照加载个数进行一定的缩放
@@ -87,16 +88,18 @@ export default class LoadingProgressManager {
 
         
     // 更新当前的progress;
-    this.progressMap.keys().forEach(_url => {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const [_url] of this.progressMap) {
       const loaded = this.loadedSizeMap.get(_url);
       this.progressMap.set(_url, loaded / totalSize);
-    })
+    }
 
     // 更新已经加载完成模型进度
     let loadedProgress = 0;
-    this.onLoadSet.keys().forEach(_url => {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const _url of this.onLoadSet) {
       loadedProgress += this.progressMap.get(_url);
-    })
+    }
     this.loadedProgress = loadedProgress;
   }
 
@@ -123,9 +126,10 @@ export default class LoadingProgressManager {
     }
         
     let loadingProgress = 0;
-    this.loadingSet.keys().forEach(url => {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const url of this.loadingSet) {
       loadingProgress += this.progressMap.get(url);
-    })
+    }
 
     let relativeOnTexP = 0;
     if (this.fileNumberStack.length) {
