@@ -1,33 +1,23 @@
-import { GodRaysEffect, BlendFunction } from "postprocessing";
-import { SphereGeometry, MeshBasicMaterial,Mesh,Group } from "three";
+import { GodRaysEffect } from "postprocessing";
+import { SphereGeometry, MeshBasicMaterial,Mesh } from "three";
 
 export default class GlobalGodRayEffect extends GodRaysEffect{
   constructor(scene, camera, opts) {
     // Sun
-
     const sunMaterial = new MeshBasicMaterial({
       color: opts.color ?? 0xffddaa,
       transparent: true,
       fog: false
     });
 
-    const radius = opts.radius ?? 10;
-    const sunGeometry = new SphereGeometry(radius, 32, 32);
+    const radius = opts.radius ?? 0.75;
+    const sunGeometry = new SphereGeometry(radius, 32, 32 );
     const sun = new Mesh(sunGeometry, sunMaterial);
     sun.frustumCulled = false;
     sun.matrixAutoUpdate = false;
-    const group = new Group();
-    // group.position.copy(opts.light.position);
-    // group.add(sun);
-    sun.position.copy(opts.position);
-    // sun.matrixAutoUpdate = true;
+    sun.position.set(...opts.position);
     sun.updateMatrix();
     super(camera, sun, opts);
-    // this.blendMode.opacity.value = opts.opacity ?? 0.2;
-    this.blendFunction = BlendFunction.SCREEN;
-    this.kernelSize = 0;
-  
-  	this.lightSourceGroup = group;
     this.sun = sun;
   }
 

@@ -418,26 +418,26 @@ class EffectManager {
       return;
     }
 
-    const mainLight = new PointLight(0xffefd5, 3000);
-    mainLight.position.set(...opts.position);
-    mainLight.castShadow = true;
-    mainLight.shadow.bias = 0.0000125;
-    mainLight.shadow.mapSize.width = 2048;
-    mainLight.shadow.mapSize.height = 2048;
-    if(window.innerWidth < 720) {
+    // const mainLight = new PointLight(0xffefd5, 1);
+    // mainLight.position.set(...opts.position);
+    // mainLight.castShadow = true;
+    // mainLight.shadow.bias = 0.0000125;
+    // mainLight.shadow.mapSize.width = 2048;
+    // mainLight.shadow.mapSize.height = 2048;
+    // if(window.innerWidth < 720) {
 
-      mainLight.shadow.mapSize.width = 512;
-      mainLight.shadow.mapSize.height = 512;
+    //   mainLight.shadow.mapSize.width = 512;
+    //   mainLight.shadow.mapSize.height = 512;
 
-    } else if(window.innerWidth < 1280) {
+    // } else if(window.innerWidth < 1280) {
 
-      mainLight.shadow.mapSize.width = 1024;
-      mainLight.shadow.mapSize.height = 1024;
+    //   mainLight.shadow.mapSize.width = 1024;
+    //   mainLight.shadow.mapSize.height = 1024;
 
-    }
+    // }
 
 
-    this._scene.add(mainLight);
+    // this._scene.add(mainLight);
 
 
     const godRayEffect = new GlobalGodRayEffect(this._scene, this._camera, {
@@ -450,7 +450,7 @@ class EffectManager {
       clampMax : opts.clampMax || 1.0,
       // 012345
       kernelSize: opts.blurriness || 1,
-      light: mainLight
+      // light: mainLight
     });
 
     const pass = new EffectPass(this._camera, godRayEffect);
