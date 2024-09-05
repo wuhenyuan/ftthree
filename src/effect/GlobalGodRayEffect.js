@@ -1,19 +1,20 @@
 import { GodRaysEffect } from "postprocessing";
-import { SphereGeometry, MeshBasicMaterial,Mesh } from "three";
+import { MeshBasicMaterial,Mesh, IcosahedronGeometry } from "three";
 
 export default class GlobalGodRayEffect extends GodRaysEffect{
   constructor(scene, camera, opts) {
     // Sun
-    const sunMaterial = new MeshBasicMaterial({
-      color: opts.color ?? 0xffddaa,
-      transparent: true,
-      fog: false
-    });
-
-    const radius = opts.radius ?? 0.75;
-    const sunGeometry = new SphereGeometry(radius, 32, 32 );
-    const sun = new Mesh(sunGeometry, sunMaterial);
+    const sun = new Mesh(
+      new IcosahedronGeometry(1, 3),
+      new MeshBasicMaterial({
+        color: opts.color ?? 0xffddaa,
+        transparent: true,
+        fog: false
+      })
+    );
     sun.frustumCulled = false;
+    const radius = opts.radius ?? 40;
+    sun.scale.setScalar(radius);
     sun.matrixAutoUpdate = false;
     sun.position.set(...opts.position);
     sun.updateMatrix();
@@ -25,56 +26,55 @@ export default class GlobalGodRayEffect extends GodRaysEffect{
     this.blurPass.kernelSize = value;
   }
 
-  set height(val) {
-    this.resolution.height = val;
+  set resolutionScale(val) {
+    this.resolution.scale = val;
   }
 
   set radius(val) {
-    if (this.sun.geometry.radius === val) return;
-    // this.sun.radius = val;
-    this.sun.removeFromParent();
-    this.lightSourceGroup.remove(this.sun);
-    this.lightScene.remove(this.sun)
-    // this.sun.dispose();
-    const sunMaterial = this.sun.material;
-
-    this.sun.geometry.dispose();
-    const sunGeometry = new SphereGeometry(val, 32, 32);
-    this.sun = new Mesh(sunGeometry, sunMaterial);
-    this.lightSourceGroup.add(this.sun);
-    this.lightSource = this.sun;
+    if (this.sun.scale.x === val) return;
+    this.sun.scale.setScalar(val);
   }
 
   set density(val) {
-    this.godRaysMaterial.uniforms.density.value = val;
+    this.godRaysMaterial.density = val;
   }
 
   set decay(val) {
-    this.godRaysMaterial.uniforms.decay.value = val;
+    this.godRaysMaterial.decay = val;
   }
 
   set weight(val) {
-    this.godRaysMaterial.uniforms.weight.value = val;
+    this.godRaysMaterial.weigh = val;
   }
 
   set exposure(val) {
-    this.godRaysMaterial.uniforms.exposure.value = val;
+    this.godRaysMaterial.exposure = val;
   }
 
   set clampMax(val) {
-    this.godRaysMaterial.uniforms.clampMax.value = val;
+    this.godRaysMaterial.maxIntensity = val;
   }
 
   set opacity(val) {
     this.blendMode.opacity.value = val;
   }
 
+  // set samples GodRayEffect已经实现
+  // set samples(value) {
+  //   this.godRaysMaterial.samples = value;
+  // }
+
+  // set blur GodRayEffect已经实现
+  // set blur(value) {
+  //   this.blurPass.enabled = value;
+  // }
+
   set blendFunction(value) {
     this.blendMode.blendFunction = value;
   }
 
   set color(value) {
-    this.lightSource.material.color.set(value);
+    this.lightSource.material.color.set(value).convertSRGBToLinear();
   }
 
   update(renderer, inputBuffer, deltaTime) {

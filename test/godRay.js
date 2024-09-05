@@ -254,14 +254,17 @@ export default {
           "thickness": 0
         },
         "godRay": {
-          position: [1000, 100, 1000],
-          density: 1,
-          enable: true,
-          decay: 1,
-          weight:1,
-          exposure: 1,
-          samples: 200,
-          clampMax: 1
+          "enable": true,
+          "position": [1000, 100, 1000],
+          "radius": 40,
+          "density": 0.96,
+          "decay": 0.98,
+          "weight": 0.3,
+          "exposure": 0.54,
+          "clampMax": 1,
+          "samples": 32,
+          "blurriness": 1,
+          "resolutionScale": 0.5
         },
         "ssao": {
           "enable": false,

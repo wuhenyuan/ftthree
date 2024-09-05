@@ -25,7 +25,7 @@ import {
   ToneMappingEffect,
   ShaderPass
 } from 'postprocessing';
-import { Mesh, Object3D, Vector4, Color, Vector2, ShaderMaterial, PointLight } from 'three';
+import { Mesh, Object3D, Vector4, Color, Vector2, ShaderMaterial } from 'three';
 import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
@@ -196,11 +196,11 @@ class EffectManager {
       this.enableGtao = config.gtao.enable;
       this.gtaoIntensity = config.gtao.intensity;
       this.gtaoRadius = config.gtao.radius;
+
       this.enableGodRay = config.godRay.enable;
-      this.godRayResolution = config.godRay.resolution;
+      this.godRayResolutionScale = config.godRay.resolutionScale;
       this.godRayBlurriness = config.godRay.blurriness;
       this.godRayDensity = config.godRay.density;
-
       this.godRayDecay = config.godRay.decay;
       this.godRayWeight = config.godRay.weight;
       this.godRayExposure = config.godRay.exposure;
@@ -441,16 +441,19 @@ class EffectManager {
 
 
     const godRayEffect = new GlobalGodRayEffect(this._scene, this._camera, {
-      ...opts,
-      samples: opts.samples || 60.0,
+      position: opts.position || [1500, 150, 1500],
+      radius: opts.radius || 40,
+      samples: opts.samples || 32,
       density: opts.density || 0.96,
-      decay: opts.decay || 0.9,
-      weight: opts.weight || 0.4,
-      exposure: opts.exposure || 0.6,
+      decay: opts.decay || 0.98,
+      weight: opts.weight || 0.3,
+      exposure: opts.exposure || 0.53,
       clampMax : opts.clampMax || 1.0,
       // 012345
       kernelSize: opts.blurriness || 1,
-      // light: mainLight
+      // 是否开启blur
+      blur: true,
+      resolutionScale: 0.5
     });
 
     const pass = new EffectPass(this._camera, godRayEffect);
@@ -1647,10 +1650,7 @@ class EffectManager {
    */
   set enableGodRay(enable) {
     this._enableGodRay = enable;
-    if (!enable) this._passes.godRayPass.godRayEffect?.recoverMaterial();
     this._passes.godRayPass.enabled = enable;
-    // eslint-disable-next-line no-unused-expressions
-    // this._passes.godRayPass.enabled ? this.addEffect('normal') : this.removeEffect('normal');
     if (!enable) {
       this.removeEffect('godRay');
     } else {
@@ -1662,12 +1662,12 @@ class EffectManager {
     return this._passes.godRayPass.enabled;
   }
 
-  set godRayResolution(val) {
-    this._passes.godRayPass.godRayEffect.height = val;
+  set godRayResolutionScale(val) {
+    this._passes.godRayPass.godRayEffect.resolutionScale = val;
   }
 
-  get godRayResolution() {
-    return  this._passes.godRayPass.godRayEffect.height;
+  get godRayResolutionScale() {
+    return  this._passes.godRayPass.godRayEffect.resolutionScale;
 
   }
 
