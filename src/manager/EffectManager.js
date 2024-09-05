@@ -25,7 +25,7 @@ import {
   ToneMappingEffect,
   ShaderPass
 } from 'postprocessing';
-import { Mesh, Object3D, Vector4, Color, Vector2, ShaderMaterial, HalfFloatType } from 'three';
+import { Mesh, Object3D, Vector4, Color, Vector2, ShaderMaterial, PointLight } from 'three';
 import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
@@ -40,6 +40,7 @@ import OutputPass from '../pass/OutputPass';
 import SweepLightTopBPass from '../pass/sweepLightTopBPass'; //  从下到上扫光
 // import CacheBufferPass from '../pass/cacheBufferPass';
 import UnrealBloomPass from '../pass/UnrealBloomPass';
+import GlobalGodRayEffect from '../effect/GlobalGodRayEffect';
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
@@ -60,6 +61,8 @@ class EffectManager {
       'globalBloomPass',
       'bloomPass',
       // 'mixPass',
+      // test order
+      'godRayPass',
       'toneMappingPass',
       'normalSsrPass',
       'depthSSRPass',
@@ -108,6 +111,8 @@ class EffectManager {
     if (_config.postEffect.enable) {
       this.addGlobalBloom(_config.postEffect.globalBloom);
       this.addSelectBloomEffect(_config.postEffect.bloom);
+      // test godRay
+      this.addGodRayEffect(_config.postEffect.godRay)
       this.addToneEffect();
       this.addNormalPass(_config.postEffect.ssr.enable);
       this.addSsrDepthPass();
@@ -191,6 +196,22 @@ class EffectManager {
       this.enableGtao = config.gtao.enable;
       this.gtaoIntensity = config.gtao.intensity;
       this.gtaoRadius = config.gtao.radius;
+      this.enableGodRay = config.godRay.enable;
+      this.godRayResolution = config.godRay.resolution;
+      this.godRayBlurriness = config.godRay.blurriness;
+      this.godRayDensity = config.godRay.density;
+
+      this.godRayDecay = config.godRay.decay;
+      this.godRayWeight = config.godRay.weight;
+      this.godRayExposure = config.godRay.exposure;
+      this.godRayClampMax = config.godRay.clampMax;
+      this.godRaySamples = config.godRay.samples;
+      this.godRayColor = config.godRay.color;
+      this.godRayOpacity =  config.godRay.opacity;
+      this.godRayRadius =  config.godRay.radius;
+      this.godRayPosition =  config.godRay.position;
+
+
       // 补充从下到上扫光后处理
     }
   }
@@ -385,6 +406,62 @@ class EffectManager {
   //   this._passes.cacheBufferPass = pass;
   //   this._effectList.push(this._passes.cacheBufferPass);
   // }
+
+  /**
+   * 增加gadRay通道
+   * 
+   * @param {object} opts 
+   * @description godRay属性
+   */
+  addGodRayEffect(opts) {
+    if (!opts) {
+      return;
+    }
+
+    const mainLight = new PointLight(0xffefd5, 3000);
+    mainLight.position.set(...opts.position);
+    mainLight.castShadow = true;
+    mainLight.shadow.bias = 0.0000125;
+    mainLight.shadow.mapSize.width = 2048;
+    mainLight.shadow.mapSize.height = 2048;
+    if(window.innerWidth < 720) {
+
+      mainLight.shadow.mapSize.width = 512;
+      mainLight.shadow.mapSize.height = 512;
+
+    } else if(window.innerWidth < 1280) {
+
+      mainLight.shadow.mapSize.width = 1024;
+      mainLight.shadow.mapSize.height = 1024;
+
+    }
+
+
+    this._scene.add(mainLight);
+
+
+    const godRayEffect = new GlobalGodRayEffect(this._scene, this._camera, {
+      ...opts,
+      samples: opts.samples || 60.0,
+      density: opts.density || 0.96,
+      decay: opts.decay || 0.9,
+      weight: opts.weight || 0.4,
+      exposure: opts.exposure || 0.6,
+      clampMax : opts.clampMax || 1.0,
+      // 012345
+      kernelSize: opts.blurriness || 1,
+      light: mainLight
+    });
+
+    const pass = new EffectPass(this._camera, godRayEffect);
+    pass.name = 'godRayPass';
+    pass.enabled = opts.enable;
+    this._passes.godRayPass = pass;
+    this._passes.godRayPass.godRayEffect = godRayEffect;
+    if (opts.enable) {
+      this._effectList.push(pass);
+    }
+  }
 
   /**
    * @description 增加泛光通道
@@ -1564,6 +1641,125 @@ class EffectManager {
   get flowTopBMaxRadius() {
     return this._passes.sweepLightFromTopBPass.flowWidth;
   }
+
+  /**
+   * @description 设置耶稣光
+   */
+  set enableGodRay(enable) {
+    this._enableGodRay = enable;
+    if (!enable) this._passes.godRayPass.godRayEffect?.recoverMaterial();
+    this._passes.godRayPass.enabled = enable;
+    // eslint-disable-next-line no-unused-expressions
+    // this._passes.godRayPass.enabled ? this.addEffect('normal') : this.removeEffect('normal');
+    if (!enable) {
+      this.removeEffect('godRay');
+    } else {
+      this.addEffect('godRay');
+    }
+  }
+
+  get enableGodRay() {
+    return this._passes.godRayPass.enabled;
+  }
+
+  set godRayResolution(val) {
+    this._passes.godRayPass.godRayEffect.height = val;
+  }
+
+  get godRayResolution() {
+    return  this._passes.godRayPass.godRayEffect.height;
+
+  }
+
+  set godRayDensity(value) {
+    this._passes.godRayPass.godRayEffect.density = value;
+  }
+
+  get godRayDensity() {
+    return  this._passes.godRayPass.godRayEffect.density;
+  }
+
+  set godRayDecay(value) {
+    this._passes.godRayPass.godRayEffect.decay = value;
+  }
+
+  get godRayDecay() {
+    return  this._passes.godRayPass.godRayEffect.decay;
+  }
+
+
+  set godRayBlurriness(value) {
+    this._passes.godRayPass.godRayEffect.blurriness = value;
+  }
+
+  get godRayBlurriness() {
+    return  this._passes.godRayPass.godRayEffect.blurriness;
+  }
+
+  set godRayWeight(value) {
+    this._passes.godRayPass.godRayEffect.weight = value;
+  }
+
+  get godRayWeight() {
+    return  this._passes.godRayPass.godRayEffect.weight;
+  }
+
+  set godRayExposure(value) {
+    this._passes.godRayPass.godRayEffect.exposure = value;
+  }
+
+  get godRayExposure() {
+    return  this._passes.godRayPass.godRayEffect.exposure;
+  }
+
+  set godRayClampMax(value) {
+    this._passes.godRayPass.godRayEffect.clampMax = value;
+  }
+
+  get godRayClampMax() {
+    return  this._passes.godRayPass.godRayEffect.clampMax;
+  }
+
+  set godRaySamples(value) {
+    this._passes.godRayPass.godRayEffect.samples = value;
+  }
+
+  get godRaySamples() {
+    return  this._passes.godRayPass.godRayEffect.samples;
+  }
+
+  set godRayColor(value) {
+    this._passes.godRayPass.godRayEffect.color = value;
+  }
+
+  get godRayColor() {
+    return  this._passes.godRayPass.godRayEffect.color;
+  }
+
+  set godRayOpacity(value) {
+    this._passes.godRayPass.godRayEffect.opacity = value;
+  }
+
+  get godRayOpacity() {
+    return  this._passes.godRayPass.godRayEffect.opacity;
+  }
+
+  set godRayRadius(value) {
+    this._passes.godRayPass.godRayEffect.radius = value;
+  }
+
+  get godRayRadius() {
+    return  this._passes.godRayPass.godRayEffect.radius;
+  }
+
+  set godRayPosition(value) {
+    this._passes.godRayPass.godRayEffect.sunPosition = value;
+  }
+
+  get godRayPosition() {
+    return  this._passes.godRayPass.godRayEffect.sunPosition;
+  }
+
 
   // 补充后处理的销毁方法
   dispose() {

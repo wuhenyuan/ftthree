@@ -246,6 +246,7 @@ const PostEffectType = {
   // bloom: ['bloomPass'],
   bloom:['bloomPass'], 
   globalBloom: ['globalBloomPass'],
+  godRay: ['godRayPass'],
   lut: ['lutPass'],
   outline: ['outlinePass'],
   ssao: ['depthPass', 'ssaoPass'],

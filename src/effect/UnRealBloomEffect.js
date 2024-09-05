@@ -12,7 +12,7 @@ class UnRealBloomEffect extends SelectiveBloomEffect {
     this.inverted = false;
     this.enabled = false;
     this.luminancePass.enabled = true;
-   // this.blendMode.opacity.value = 0.4;
+    // this.blendMode.opacity.value = 0.4;
   }
 
   set enabled(value) {
