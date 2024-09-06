@@ -137,6 +137,17 @@ export default class Water2Style extends StandardStyle {
     material.setRampColor(_color.multiplyScalar(_mapIntensity));
   }
 
+  applyMaps(material, property, texture, target) {
+    super.applyMaps(material, property, texture, target);
+
+    // 解决异步加载到贴图同步更新水流方向
+    if (property === 'normalMap') {
+      const tmpDirection = this._direction; 
+      this._direction = 0;
+      this.direction = tmpDirection;
+    }
+  }
+
   applyUpdate() {
     if (!this.signRegistUpdate) {
       // 注册动画

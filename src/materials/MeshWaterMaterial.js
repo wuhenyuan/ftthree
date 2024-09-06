@@ -7,7 +7,7 @@ import level0FoamTexture from '../assets/texture/level0FoamTexture.jpg';
 import level1FoamTexture from '../assets/texture/level1FoamTexture.png';
 // import snowCoverNoise from '../assets/texture/snowCoverNoise.tga';
 // import waterMap from '../assets/texture/waterMap.png';
-import waterNormal from '../assets/texture/waterNormal.jpg';
+// import waterNormal from '../assets/texture/waterNormal.jpg';
 
 export default class MeshWaterMaterial extends MeshStandardMaterial {
   constructor(parameters, app) {
@@ -32,9 +32,9 @@ export default class MeshWaterMaterial extends MeshStandardMaterial {
     this.rainStrength = 0;
    
     // this.map = textureLoader.load(waterMap);
-    this.normalMap = textureLoader.load(waterNormal);
-    this.normalMap.wrapS = RepeatWrapping;
-    this.normalMap.wrapT = RepeatWrapping;
+    // this.normalMap = textureLoader.load(waterNormal);
+    // this.normalMap.wrapS = RepeatWrapping;
+    // this.normalMap.wrapT = RepeatWrapping;
     // this.map.wrapS = RepeatWrapping;
     // this.map.wrapT = RepeatWrapping;
 
