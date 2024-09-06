@@ -20,6 +20,8 @@ export default class BaseStyle {
   }
 
   resetProperty(property, data) {
+    // 兼容环境反射
+    if ( property === 'envMap' && data.reflectType === 'environment') return;
     if (property === `mapRotation` && this.isWater2) return;  // water2不支持更改mapRotation
     if (data[property] !== undefined && data[property] !== this[property])
       this[property] = data[property];
