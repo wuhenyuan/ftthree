@@ -1,6 +1,6 @@
 import { LoadingManager, FileLoader, TextureLoader, VideoTexture } from 'three';
 import Hls from 'hls.js';
-import { _sceneLoadingEvent } from '../events';
+import { _loadingError, _sceneLoadingEvent } from '../events';
 import GlbLayer from '../loadService/GlbLayer';
 import FbxLayer from '../loadService/FbxLayer';
 import TileSetLayer from '../loadService/TileSetLayer';
@@ -105,12 +105,18 @@ class LoaderManager {
           this.progressManager.setModelSize(_url, blob.size);
         };
 
+        const onError = () => {
+          this.progressManager.removeModelUrl(_url);
+          this.app.events.emit(_loadingError.type,null, {type: extension, url});
+        }
+
         if (!this.glbLoader) this.createGlbLoader();
 
         result = this.glbLoader.addGltfModelAsync(_url, {
           onProgress,
           onLoad,
-          onDecrypted
+          onDecrypted,
+          onError
         });
         break;
       }

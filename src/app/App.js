@@ -582,8 +582,19 @@ class App {
       }
     };
 
+
+    const onLoadingError = obj => {
+      console.log(`Object loading error: objectName: ${obj.name}, objectId: ${obj.id}, objectUrl: ${obj.url}`);
+      // 加载失败不影响场景加载
+      this.currentCount++;
+      if (this.currentCount === this.count) {
+        console.log('All objects loaded. Emitting scene loading event.');
+        setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);
+      }
+    }
     nonProjectVideoObjects.forEach(el => {
       if (!el.complete) el.complete = complete;
+      if (!el.error) el.error = onLoadingError;
       this.create(el);
     });
 

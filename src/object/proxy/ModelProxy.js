@@ -5,6 +5,7 @@ import { ObjectUtils } from '../../utils';
 import cloneObject3D from '../../utils/cloneObject3D';
 import MergeHelper from '../../simplify/MergeHelper';
 import InstantiateHelper from '../../simplify/InstantiateHelper';
+import { _loadingError } from '../../events';
 
 export default class ModelProxy extends EffectProxy {
   static type = 'Model';
@@ -122,26 +123,36 @@ export default class ModelProxy extends EffectProxy {
 
     this._url = url;
 
-    const { scene, animations } = await this.app.loader.load(url, this.name);
+    try {
+      this.app.on(_loadingError.type, this._logLoadingError, this);
+      const { scene, animations } = await this.app.loader.load(url, this.name);
+      // const sceneName = scene.name;
+      // scene.name = this.id;
+      scene._createUniqueName();
+      // scene.name = sceneName;
 
-    // const sceneName = scene.name;
-    // scene.name = this.id;
-    scene._createUniqueName();
-    // scene.name = sceneName;
+      // console.log(accessibleUrl, size, contentType);
 
-    // console.log(accessibleUrl, size, contentType);
-
-    if (this._removed) {
+      if (this._removed) {
       // 已被移除
-      console.log('_removed');
-      return;
-    }
+        console.log('_removed');
+        return;
+      }
 
-    if (this.node.model) {
-      ObjectUtils.utilsDisposeMesh(this.node.model);
-    }
+      if (this.node.model) {
+        ObjectUtils.utilsDisposeMesh(this.node.model);
+      }
 
-    this.attachModel(scene, animations);
+      this.attachModel(scene, animations);
+    } catch (e) {
+      console.log(e);
+    } finally {
+      this.app.off(_loadingError.type, this._logLoadingError, this);
+      delete this._logLoadingError;
+    }
+    
+
+
   }
 
   attachModel(model, animations) {
@@ -216,7 +227,16 @@ export default class ModelProxy extends EffectProxy {
       if (data.useStyle !== undefined) this.useStyle = data.useStyle; // 对象是否允许修改材质样式
       if (data.parent?.isProxy) this.parent = data.parent;
       if (this.node) {
+        this._logLoadingError = (res) => {
+          if (res.url === data.url) {
+            data.error?.();
+            this.app.off(_loadingError.type, this._logLoadingError, this)
+          }
+        }
         await this.load(data.url);
+
+        
+
 
         if (this.isReady) {
           this.deserializeAfterReady(data);

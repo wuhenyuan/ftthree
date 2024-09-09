@@ -70,7 +70,10 @@ export default class LoadingProgressManager {
 
   setModelSize(url, size) {
     this.sizeMap.set(url,size);
+    this._updateTotalSize();
+  }
 
+  _updateTotalSize() {
     const totalCount = this.urlSet.size;
     const initCount = this.sizeMap.size;
     // 估算totalSize
@@ -179,6 +182,11 @@ export default class LoadingProgressManager {
   // 记录模型的url
   recordModelUrl(url) {
     this.urlSet.add(url);
+  }
+
+  removeModelUrl(url) {
+    this.urlSet.delete(url);
+    this._updateTotalSize();
   }
 
   reset() {

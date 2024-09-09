@@ -62,8 +62,9 @@ class GlbLayer {
    * @param {Function} callback - 回调函数（返回模型以及模型动画）
    * @param {Function} onProgress - 加载进程回调
    * @param {Function} onDecrypted - 解密成功回调，传入解密的blob
+   * @param {Function} onError - 加载失败回调
    */
-  addGltfModel(url, key, config, callback, onProgress, onDecrypted) {
+  addGltfModel(url, key, config, callback, onProgress, onDecrypted, onError) {
     decryptUrlToBlob(url).then(blob => {
       onDecrypted?.(blob);
       const newUrl = URL.createObjectURL(blob);
@@ -80,6 +81,12 @@ class GlbLayer {
           console.error(error);
         }
       );
+    }).catch(e => {
+      if (e.message === '404') {
+        onError?.();
+      } else { 
+        console.log(e);
+      }
     });
   }
 
@@ -102,12 +109,17 @@ class GlbLayer {
           resolve({ scene, animations });
         },
         params.onProgress,
-        params.onDecrypted
+        params.onDecrypted,
+        () => {
+          params.onError();
+          // 加载失败不阻塞其他模型加载
+          // resolve({});
+        }
       );
     });
   }
 
-   /**
+  /**
    * @description 是否加载器内存
    */
   dispose() {

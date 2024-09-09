@@ -43,4 +43,5 @@ export const _onBeforeRenderEvent = { type: 'onBeforeRender' };  // 材质构建
  * 
 */
 
-
+/* ------------------Error---------------------*/
+export const _loadingError = {type: 'loadingError'}; // 模型加载失败事件

@@ -102,7 +102,12 @@ export async function decryptModel(url, blob) {
  */
 export  async function decryptUrlToBlob(url) {
   const data = await fetch(url)
-    .then((response) => response.arrayBuffer())
+    .then((response) => {
+      if (response.status === 404) {
+        throw Error('404');
+      }
+      return response.arrayBuffer();
+    })
     .then((res) => {
       return res;
     });
@@ -119,8 +124,15 @@ export  async function decryptUrlToBlob(url) {
  * @param {*} url - 资源的url
  */
 export default async function decryptUrl(url) {
-  const blob = await decryptUrlToBlob(url)
-  return URL.createObjectURL(blob);
+  try{
+    const blob = await decryptUrlToBlob(url);
+    return URL.createObjectURL(blob);
+  } catch (e) {
+    if (e.message !== '404') {
+      console.error(e);
+    }
+    throw Error(e.message);
+  }
 
   // 测试
   // handleDownloadBlob(blob, fileType);

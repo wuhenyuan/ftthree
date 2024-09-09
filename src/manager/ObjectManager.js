@@ -237,12 +237,20 @@ export default class ObjectManager {
    * @returns {ftthree.ProxyObjecy}
    */
   create(params) {
-    const { complete } = params;
+    const { complete, error } = params;
     params.complete = e => {
       if (complete) {
         complete(e);
       }
     };
+
+    params.error = () => {
+      if (error) {
+        error(params);
+      }
+    }
+
+
 
     return this.createObject(params);
   }
