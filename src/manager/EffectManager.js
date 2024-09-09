@@ -60,8 +60,6 @@ class EffectManager {
       'renderPass',
       'globalBloomPass',
       'bloomPass',
-      // 'mixPass',
-      // test order
       'godRayPass',
       'toneMappingPass',
       'normalSsrPass',
@@ -112,7 +110,7 @@ class EffectManager {
       this.addGlobalBloom(_config.postEffect.globalBloom);
       this.addSelectBloomEffect(_config.postEffect.bloom);
       // test godRay
-      this.addGodRayEffect(_config.postEffect.godRay)
+      this.addGodRayEffect(_config.postEffect.godRay);
       this.addToneEffect();
       this.addNormalPass(_config.postEffect.ssr.enable);
       this.addSsrDepthPass();
@@ -196,7 +194,6 @@ class EffectManager {
       this.enableGtao = config.gtao.enable;
       this.gtaoIntensity = config.gtao.intensity;
       this.gtaoRadius = config.gtao.radius;
-
       this.enableGodRay = config.godRay.enable;
       this.godRayResolutionScale = config.godRay.resolutionScale;
       this.godRayBlurriness = config.godRay.blurriness;
@@ -907,12 +904,12 @@ class EffectManager {
     this.gtaoIntensity = opts.intensity;
     this.gtaoRadius = opts.radius;
 
-    const outpass = new OutputPass();
-    outpass.name = 'outputPass';
-    this._passes.outputPass = outpass;
+    // const outpass = new OutputPass();
+    // outpass.name = 'outputPass';
+    // this._passes.outputPass = outpass;
     if (opts.enable) {
       this._effectList.push(this._passes.gtaoPass);
-      this._effectList.push(this._passes.outputPass);
+      // this._effectList.push(this._passes.outputPass);
     }
   }
 

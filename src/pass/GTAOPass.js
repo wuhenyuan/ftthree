@@ -338,7 +338,7 @@ class GTAOPass extends Pass {
 
 	}
 
-	render( renderer, writeBuffer, readBuffer /* , deltaTime, maskActive */ ) {
+	render( renderer, readBuffer,writeBuffer,  /* , deltaTime, maskActive */ ) {
 
 		// render normals and depth (honor only meshes, points and lines do not contribute to AO)
 

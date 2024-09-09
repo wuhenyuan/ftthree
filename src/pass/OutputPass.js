@@ -40,7 +40,7 @@ class OutputPass extends Pass {
 
 	}
 
-	render( renderer, writeBuffer, readBuffer/* , deltaTime, maskActive */ ) {
+	render( renderer, readBuffer, writeBuffer, /* , deltaTime, maskActive */ ) {
 
 		this.uniforms.tDiffuse.value = readBuffer.texture;
 		this.uniforms.toneMappingExposure.value = renderer.toneMappingExposure;

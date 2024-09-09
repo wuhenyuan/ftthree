@@ -1,4 +1,4 @@
-## 1.0.1 (2024-08-29)
+## 1.0.1 (2024-09-04)
 
 
 ### ✨ Features | 新功能
@@ -604,6 +604,7 @@
 * **components:** 新增移除对象材质贴图、阴影贴图的释放、glb加载完成后释放draco、glb贴图加载使用传统加载方式 ([cd717d8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cd717d8))
 * **components:** 新增注释 ([82de47d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/82de47d))
 * **components:** 新增polygonOffsetUnits ([b277ab5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b277ab5))
+* **components:** 修复 上升粒子线性颜色两个色值的百分比相同时颜色异常问题 ([6727363](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6727363))
 * **components:** 修复3dtiles的封装 ([244c305](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/244c305))
 * **components:** 修复3dtiles的问题 ([308f1fa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/308f1fa))
 * **components:** 修复案例碰撞问题 ([59b632f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/59b632f))
@@ -618,11 +619,13 @@
 * **components:** 修复第一人称碰撞失效的bug ([60bf95a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/60bf95a))
 * **components:** 修复点光源以及聚光灯helper删不掉的问题 ([6e4eb1e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e4eb1e))
 * **components:** 修复反射出现的断线问题 ([a7fb1e0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a7fb1e0))
+* **components:** 修复高斯加载的问题 ([86ae775](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/86ae775))
 * **components:** 修复高斯位置 ([bebe149](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bebe149))
 * **components:** 修复后处理统一设置参数不起效问题 ([eff231d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eff231d))
 * **components:** 修复环境光强度不起效设置bug ([a2c39f1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2c39f1))
 * **components:** 修复绘制工具移动图层，引用模型不跟随移动问题 ([da66aea](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/da66aea))
 * **components:** 修复加载空纹理一直报警告问题 ([99189d5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/99189d5))
+* **components:** 修复加载时报错问题 ([e709e1e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/e709e1e))
 * **components:** 修复拉伸体无法正常运行的问题 ([0549be7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0549be7))
 * **components:** 修复路径重复点导致三角化异常问题 ([5584deb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5584deb))
 * **components:** 修复没有Pid导致不能拖动组问题 ([2d4a70e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2d4a70e))
@@ -750,6 +753,7 @@
 * **components:** 优化事件标签 ([4a0958e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4a0958e))
 * **components:** 优化事件管理 ([5d75d55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5d75d55))
 * **components:** 优化事件管理器事件移除单一事件会将同类型全部事件移除bug ([4c8f94a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c8f94a))
+* **components:** 优化视频投影第一次销毁后，重新进入场景着色器报错bug ([7c20594](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7c20594))
 * **components:** 优化水材质无法设置贴图强度问题 ([0d3263a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0d3263a))
 * **components:** 优化水材质uv转换设置后保存恢复后丢失bug ([17b0932](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/17b0932))
 * **components:** 优化水快速挪动镜头时反射跳动不够丝滑问题、组添加异步加载兼容进度条的百分比计算 ([09a0d2a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/09a0d2a))
