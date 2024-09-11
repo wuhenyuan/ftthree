@@ -5,6 +5,7 @@ import Box3Mixin from '../../box/Box3Mixin';
 import ComputeZOrder from './ComputeZOrder';
 import { BaseUtils, MathTool, ObjectUtils } from '../../../utils';
 import DomNode from '../dom/DomNode';
+import { _transformEvent } from '../../../events/index';
 
 const _v3 = new Vector3();
 const _yAxis = new Vector3();
@@ -37,19 +38,19 @@ export default class IconNode extends BaseNode {
 
     ComputeZOrder.add(this);
 
-    this.addEventListener('removed', () => {
-      // if (this.block_removed_event) return; // 频繁删除添加的节点需中断该事件 注：绘制工具使用
-      if (this.domNode) {
-        // 移除css2d dom
-        this.remove(this.domNode);
-      }
-      if (this.css3d) {
-        // 移除css3d dom
-        // css3d remove
-        this.remove(this.css3d);
-      }
-      ComputeZOrder.remove(this);
-    });
+    // this.addEventListener('removed', () => {
+    //   // if (this.block_removed_event) return; // 频繁删除添加的节点需中断该事件 注：绘制工具使用
+    //   if (this.domNode) {
+    //     // 移除css2d dom
+    //     this.remove(this.domNode);
+    //   }
+    //   if (this.css3d) {
+    //     // 移除css3d dom
+    //     // css3d remove
+    //     this.remove(this.css3d);
+    //   }
+    //   ComputeZOrder.remove(this);
+    // });
 
     this._visible = true;
     this._css3d = null;
@@ -78,11 +79,11 @@ export default class IconNode extends BaseNode {
     this.proxyGroup = this.createProxyGroup(matrix);
     matrix.proxyGroup = this.proxyGroup;
 
-    this.proxyGroup.boxLocal = sourceNode.model.boxLocal;
+    // this.proxyGroup.boxLocal = sourceNode.model.boxLocal;
     this.boxLocal = sourceNode.boxLocal;
 
-    if (this.model) this.model.removeFromParent(); // 删除非实例化内容
-    this.model = this.proxyGroup;
+    if (this.css3d) this.model.removeFromParent(); // 删除非实例化内容
+    this.css3d = this.proxyGroup;
 
     this.updateInstance();
 
@@ -90,7 +91,7 @@ export default class IconNode extends BaseNode {
   }
 
   getInstance() {
-    const { model } = this;
+    const { css3d } = this;
     if (this.instance) return this.instance;
 
     const instancedGroup = new Group();
@@ -101,7 +102,7 @@ export default class IconNode extends BaseNode {
     this.updateMatrixWorld(true);
 
     let g;
-    model.traverse(el => {
+    css3d.traverse(el => {
       if (el.isMesh) {
         g = el.geometry.clone().applyMatrix4(el.matrixWorld);
         const instancedMesh = new InstancedMesh(g, el.material, 0);
@@ -137,6 +138,46 @@ export default class IconNode extends BaseNode {
 
       el.boundingSphere = null;
     });
+  }
+
+  /**
+   * 创建实例化物体的代理组
+   *
+   * @param matrix
+   */
+  createProxyGroup(matrix) {
+    if (!matrix) return null;
+    const proxyGroup = new Group();
+    proxyGroup.isProxyGroup = true;
+    proxyGroup.matrix = matrix;
+    // eslint-disable-next-line no-param-reassign
+    matrix.proxyGroup = proxyGroup;
+    proxyGroup.matrix._visible = true;
+    matrix.decompose(proxyGroup.position, proxyGroup.quaternion, proxyGroup.scale);
+    // this.bindEvent(proxyGroup);
+
+    // event
+    // eslint-disable-next-line no-undef
+    proxyGroup.addEventListener(_transformEvent.type, () => {
+      this.updateInstance();
+    });
+    proxyGroup.userData = this.userData;
+
+    const scope = this;
+    Object.defineProperty(proxyGroup, 'visible', {
+      set(value) {
+        this._visible = value;
+        this.matrix._visible = value;
+        scope.updateInstance();
+      },
+      get() {
+        return this._visible;
+      }
+    });
+
+    proxyGroup.visible = true;
+
+    return proxyGroup;
   }
 
   set visible(val) {
@@ -221,7 +262,7 @@ export default class IconNode extends BaseNode {
     if (this._url === url) return;
     if (url) {
       this._url = url;
-      if (!this.css3d) {
+      if (!this.css3d || !this.backgroundElement) {
         const element = this.createElenemt(url);
         this.createCss3d(element);
         element.style.pointerEvents = 'none';
