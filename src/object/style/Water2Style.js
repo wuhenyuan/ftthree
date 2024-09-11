@@ -37,6 +37,10 @@ export default class Water2Style extends StandardStyle {
     if (!target) return;
     if (!target._water2) target._water2 = _water2;
 
+    if (target.geometry && !target.geometry.hasAttribute(`tangent`)) {
+      target.geometry.computeTangents();
+    }
+
     target._water2.material.visible = true;
     target.material = target._water2.material;
   }
