@@ -482,7 +482,8 @@ export default class Sky extends EventDispatcher {
   updateUniforms() {}
 
   lightRange = [0.2, 1.8];
-  colorRange = [0.8470959999999956, 1.0];
+  // colorRange = [0.8470959999999956, 1.0];
+  colorRange = [-0.020549278475453334, 0.8433287555268842];
   autoSun = true;
   speed = 0.5;
   update2SkyTime() {
@@ -490,7 +491,7 @@ export default class Sky extends EventDispatcher {
       a = Math.sin(o);
     const { colorRange, lightRange, sunriseTime, sunsetTime } = this;
     const sunLight = this.sunLight;
-    ObjectUtils.utilsHSVtoRGB(25.17, 1 - a, 1, sunLight.color);
+    // ObjectUtils.utilsHSVtoRGB(25.17, 1 - a, 1, sunLight.color);
     const l = sunLight.color.r * 0.2126 + sunLight.color.g * 0.7152 + sunLight.color.b * 0.0722;
     const ll = (l - colorRange[0]) / (colorRange[1] - colorRange[0]);
     let t = (this.dayTime - sunriseTime) / (sunsetTime - sunriseTime);
