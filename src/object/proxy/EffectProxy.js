@@ -269,7 +269,7 @@ export default class EffectProxy extends BaseProxy {
     // if (data.)
     super.deserialize(data);
     if (this.node) {
-      this.resetProperty('glow', data);
+      this.resetProperty('glow', {glow: data.glow || data.isBloom});
       this.resetProperty('outLine', data);
       this.resetProperty('flow', data);
       this.resetProperty('disableSSR', data);
