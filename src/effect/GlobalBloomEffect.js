@@ -1,13 +1,6 @@
 import {
   BloomEffect,
-  DepthTestStrategy,
-  ShaderPass,
-  DepthMaskMaterial,
-  DepthPass,
-  ClearPass
 } from 'postprocessing';
-import { RGBADepthPacking, EqualDepth, Color,WebGLRenderTarget } from 'three';
-
 class GlobalBloomEffect extends BloomEffect {
   constructor(scene, camera, opts) {
     super(opts);

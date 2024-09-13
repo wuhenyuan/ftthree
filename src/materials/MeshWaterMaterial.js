@@ -30,6 +30,7 @@ export default class MeshWaterMaterial extends MeshStandardMaterial {
     this.level1FoamTexture.wrapT = RepeatWrapping;
     // this.noiseSampler.wrapS = this.noiseSampler.wrapT = RepeatWrapping;
     this.rainStrength = 0;
+    this.secondsSinceCreated = 0;
    
     // this.map = textureLoader.load(waterMap);
     // this.normalMap = textureLoader.load(waterNormal);

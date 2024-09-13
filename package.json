@@ -65,7 +65,7 @@
     "hls.js": "^1.5.15",
     "idb": "^7.1.1",
     "patch-package": "^6.4.7",
-    "postprocessing": "^6.35.6",
+    "postprocessing": "^6.36.1",
     "rollup": "^2.56.3",
     "rollup-plugin-babel": "^4.4.0",
     "rollup-plugin-node-globals": "^1.4.0",

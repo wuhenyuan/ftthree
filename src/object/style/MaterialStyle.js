@@ -295,6 +295,10 @@ export default class MaterialStyle extends BaseStyle {
         // if (property === 'alphaMap') {
         //   material.transparent = true;
         // }
+
+        if (property === 'normalMap') {
+          _texture.anisotropy = 16;
+        }
       }
 
       material.needsUpdate = true;

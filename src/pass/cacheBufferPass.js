@@ -16,8 +16,8 @@ class CacheBufferPass extends Pass {
             fragmentShader: "#ifdef FRAMEBUFFER_PRECISION_HIGH\n\n        uniform mediump sampler2D inputBuffer;\n    \n    #else\n    \n        uniform lowp sampler2D inputBuffer;\n    \n    #endif\n    \n    uniform float opacity;\n    \n    varying vec2 vUv;\n    \n    void main() {\n    \n        vec4 texel = texture2D(inputBuffer, vUv);\n        gl_FragColor = opacity * texel;\n    \n        #include <encodings_fragment>\n    \n    }",
             vertexShader: "varying vec2 vUv;\n\n        void main() {\n        \n            vUv = position.xy * 0.5 + 0.5;\n            gl_Position = vec4(position.xy, 1.0, 1.0);\n        \n        }",
             blending: 0,
-            depthWrite: !1,
-            depthTest: !1
+            depthWrite: false,
+            depthTest: false
         });
         this.setFullscreenMaterial(material);
         this.needsSwap = !0;
@@ -32,10 +32,13 @@ class CacheBufferPass extends Pass {
         this.resize = enable;
     }
 
-    render(renderer, writeBuffer, readBuffer/* , deltaTime, maskActive */) {
+    // eslint-disable-next-line consistent-return
+    render(renderer, readBuffer, writeBuffer, /* , deltaTime, maskActive */) {
+        // eslint-disable-next-line no-return-assign
         if (!this.cacheEnabled) return this.cacheExpired = !0;
         this.getFullscreenMaterial().uniforms.inputBuffer.value = writeBuffer.texture;
         renderer.setRenderTarget(this.renderToScreen ? null : readBuffer);
+        // eslint-disable-next-line no-void
         void renderer.render(this.scene, this.camera);
         if (this.cacheExpired)
             this.getFullscreenMaterial().uniforms.inputBuffer.value = writeBuffer.texture;
@@ -44,8 +47,9 @@ class CacheBufferPass extends Pass {
         this.cacheExpired = !1;
         this.getFullscreenMaterial().uniforms.inputBuffer.value = this.cacheBuffer.texture;
         renderer.setRenderTarget(this.renderToScreen ? null : readBuffer);
-        renderer.render(this.scene, this.camera)
+        renderer.render(this.scene, this.camera);
     }
+
     setSize(width, height) {
         if (this.resize) {
             const i = Math.max(width, 1);

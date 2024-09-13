@@ -225,6 +225,10 @@ export default class IconProxy extends BaseProxy {
     return { ...data, style: data.style };
   }
 
+  superDeserialize(data) {
+    super.deserialize(data);
+  }
+
   /**
    * @description 设置弹窗面板
    * @param {boolean} data.visible - 弹窗显隐
