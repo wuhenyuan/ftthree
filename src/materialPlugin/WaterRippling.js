@@ -4,17 +4,25 @@ import MaterialPluginBase from './MaterialPluginBase.js';
 const _m3 = new Matrix3();
 
 export default class WaterRippling extends MaterialPluginBase {
-  static type = 'WaterRippling'
+  static type = 'WaterRippling';
 
   constructor(app, material) {
     super(app, material, `WaterRipplingPlugin`, 998, {
       WATERRIPPLING: !1
     });
     this.isEnabled = true;
+
+    this.speed = 0.003;
   }
+  
   prepareDefines(defines) {
     defines.WATERRIPPLING = this.isEnabled;
   }
+
+  animationLoop() {
+    this._material.secondsSinceCreated += 1/20 * this.speed;
+  }
+
   getUniforms() {
     return {
       ubo: [
@@ -22,7 +30,7 @@ export default class WaterRippling extends MaterialPluginBase {
           name: 'iTime_WaterRippling',
           size: 1,
           value: () => {
-            return this.scene.secondsSinceCreated;
+            return this._material.secondsSinceCreated;
           }
         },
         {
