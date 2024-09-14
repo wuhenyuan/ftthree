@@ -64,17 +64,23 @@ export default class Base {
     return this._visible || this.node.visible;
   }
 
+  getTarget() {
+    let target = this.node;
+    if (this.isInstanced && this.node.proxyGroup) {
+      //
+      target = this.node.proxyGroup;
+    }
+
+    return target;
+  }
+
   /**
    * @description 设置/获取坐标点
    * @param {Array<number>} value - 设置物体相对位置
    */
   set position(value) {
     if (Array.isArray(value)) {
-      let target = this.node;
-      if (this.isInstanced && this.node.proxyGroup) {
-        //
-        target = this.node.proxyGroup;
-      }
+      const target = this.getTarget();
 
       target.position.set(...value);
       this._position = [...value];
@@ -88,20 +94,65 @@ export default class Base {
     return this._position || this.node.position.toArray();
   }
 
-  // set px(value) {
-  //   if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
-  //     const pos = this.position;
-  //     if (BaseUtils.isArray(pos))
-  //       pos[0] = value;
-  //     this.node.position.x = Number(value);
-  //   }
-  // }
+  /**
+   * @description 设置/获取坐标点x的值
+   * @param {number} value - poxition.x
+   */
+  set px(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      const target = this.getTarget();
+      const pos = this.position;
+      if (BaseUtils.isArray(pos)) pos[0] = value;
+      target.position.x = Number(value);
+    }
+  }
 
-  // get px() {
-  //   if (this.position && this.position.length)
-  //     return this.position[0];
-  //   return null;
-  // }
+  get px() {
+    if (this.position && this.position.length) return this.position[0];
+
+    if (this.node.position) return this.node.position.x;
+    return null;
+  }
+
+  /**
+   * @description 设置/获取坐标点y的值
+   * @param {number} value - poxition.y
+   */
+  set py(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      const target = this.getTarget();
+      const pos = this.position;
+      if (BaseUtils.isArray(pos)) pos[1] = value;
+      target.position.y = Number(value);
+    }
+  }
+
+  get py() {
+    if (this.position && this.position.length) return this.position[1];
+
+    if (this.node.position) return this.node.position.y;
+    return null;
+  }
+
+  /**
+   * @description 设置/获取坐标点z的值
+   * @param {number} value - poxition.z
+   */
+  set pz(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      const target = this.getTarget();
+      const pos = this.position;
+      if (BaseUtils.isArray(pos)) pos[2] = value;
+      target.position.z = Number(value);
+    }
+  }
+
+  get pz() {
+    if (this.position && this.position.length) return this.position[2];
+
+    if (this.node.position) return this.node.position.z;
+    return null;
+  }
 
   /**
    * @description 设置/获取物体渲染顺序
@@ -176,11 +227,7 @@ export default class Base {
    */
   set rotation(value) {
     if (Array.isArray(value)) {
-      let target = this.node;
-      if (this.isInstanced && this.node.proxyGroup) {
-        //
-        target = this.node.proxyGroup;
-      }
+      const target = this.getTarget();
       target.rotation.set(...MathTool.anglesToRadians(value.slice(0, 3)));
       this._rotation = [...value];
 
@@ -190,7 +237,68 @@ export default class Base {
   }
 
   get rotation() {
-    return this._rotation || MathTool.radiansToAngles(this.node.rotation.toArray().slice(0, 3));
+    const target = this.getTarget();
+    return this._rotation || MathTool.radiansToAngles(target.rotation.toArray().slice(0, 3));
+  }
+
+  /**
+   * @description 设置/获取rotation.x的值
+   * @param {number} value - rotation.x
+   */
+  set rx(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      const target = this.getTarget();
+      const { rotation } = this;
+      if (BaseUtils.isArray(rotation)) rotation[0] = value;
+      target.rotation.x = MathTool.angleToRadian(value);
+    }
+  }
+
+  get rx() {
+    if (this.rotation && this.rotation.length) return this.rotation[0];
+    const target = this.getTarget();
+    if (target?.rotation) return MathTool.radianToAngle(target.rotation.x);
+    return null;
+  }
+
+  /**
+   * @description 设置/获取rotation.y的值
+   * @param {number} value - rotation.y
+   */
+  set ry(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      const target = this.getTarget();
+      const { rotation } = this;
+      if (BaseUtils.isArray(rotation)) rotation[1] = value;
+      target.rotation.y = MathTool.angleToRadian(value);
+    }
+  }
+
+  get ry() {
+    if (this.rotation && this.rotation.length) return this.rotation[1];
+    const target = this.getTarget();
+    if (target?.rotation) return MathTool.radianToAngle(target.rotation.y);
+    return null;
+  }
+
+  /**
+   * @description 设置/获取rotation.z的值
+   * @param {number} value - rotation.z
+   */
+  set rz(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      const target = this.getTarget();
+      const { rotation } = this;
+      if (BaseUtils.isArray(rotation)) rotation[2] = value;
+      target.rotation.z = MathTool.angleToRadian(value);
+    }
+  }
+
+  get rz() {
+    if (this.rotation && this.rotation.length) return this.rotation[2];
+    const target = this.getTarget();
+    if (target?.rotation) return MathTool.radianToAngle(target.rotation.z);
+    return null;
   }
 
   /**
@@ -199,11 +307,7 @@ export default class Base {
    */
   set scale(value) {
     if (Array.isArray(value)) {
-      let target = this.node;
-      if (this.isInstanced && this.node.proxyGroup) {
-        //
-        target = this.node.proxyGroup;
-      }
+      const target = this.getTarget();
       target.scale.set(...value);
       this._scale = [...value];
 
@@ -213,7 +317,67 @@ export default class Base {
   }
 
   get scale() {
-    return this._scale || this.node.scale.toArray();
+    return this._scale || this.getTarget().scale.toArray();
+  }
+
+  /**
+   * @description 设置/获取scale.x的值
+   * @param {number} value - scale.x
+   */
+  set sx(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      const target = this.getTarget();
+      const { scale } = this;
+      if (BaseUtils.isArray(scale)) scale[0] = value;
+      target.scale.x = Number(value);
+    }
+  }
+
+  get sx() {
+    if (this.scale && this.scale.length) return this.scale[0];
+    const target = this.getTarget();
+    if (target?.scale) return target.scale.x;
+    return null;
+  }
+
+  /**
+   * @description 设置/获取scale.y的值
+   * @param {number} value - scale.y
+   */
+  set sy(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      const target = this.getTarget();
+      const { scale } = this;
+      if (BaseUtils.isArray(scale)) scale[1] = value;
+      target.scale.y = Number(value);
+    }
+  }
+
+  get sy() {
+    if (this.scale && this.scale.length) return this.scale[1];
+    const target = this.getTarget();
+    if (target?.scale) return target.scale.y;
+    return null;
+  }
+
+  /**
+   * @description 设置/获取scale.z的值
+   * @param {number} value - scale.z
+   */
+  set sz(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      const target = this.getTarget();
+      const { scale } = this;
+      if (BaseUtils.isArray(scale)) scale[2] = value;
+      target.scale.z = Number(value);
+    }
+  }
+
+  get sz() {
+    if (this.scale && this.scale.length) return this.scale[2];
+    const target = this.getTarget();
+    if (target?.scale) return target.scale.z;
+    return null;
   }
 
   /**

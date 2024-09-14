@@ -1,4 +1,5 @@
 import { Matrix4 } from 'three';
+// eslint-disable-next-line import/no-cycle
 import MaterialPluginBase from './MaterialPluginBase';
 
 export default class WaterFlow extends MaterialPluginBase {
@@ -47,15 +48,18 @@ export default class WaterFlow extends MaterialPluginBase {
   get speed() {
     return this._speed;
   }
+
   set speed(value) {
     this._speed = value;
-    if (this.isEnabled) {
-      this._animatable && (this._animatable.speedRatio = value);
+    if (this.isEnabled && this._animatable) {
+      this._animatable.speedRatio = value;
     }
   }
+
   get useFlowMap() {
     return this._useFlowMap;
   }
+
   set useFlowMap(value) {
     this._useFlowMap = value;
     if (this.isEnabled) {
@@ -71,6 +75,7 @@ export default class WaterFlow extends MaterialPluginBase {
   get normalMixLevel() {
     return this._normalMixLevel;
   }
+
   set normalMixLevel(value) {
     this._normalMixLevel = Math.min(Math.max(value, 0.5), 1);
   }
@@ -85,18 +90,19 @@ export default class WaterFlow extends MaterialPluginBase {
   _beginAnimation() {
     this.enableAnimation = true;
   }
-  _stopAnimation(D) {
+
+  _stopAnimation() {
     this.enableAnimation = false;
   }
 
-  prepareDefines(defines, _scene, _mesh) {
-    let r = this.isEnabled;
+  prepareDefines(defines) {
+    const r = this.isEnabled;
     defines.WATERFLOW = r;
     defines.USEFLOWMAP = r && this.useFlowMap;
   }
 
   getValues(props) {
-    return this[props] != undefined ? this[props] : 1;
+    return this[props] !== undefined ? this[props] : 1;
   }
 
   getUniforms() {
@@ -208,5 +214,7 @@ export default class WaterFlow extends MaterialPluginBase {
           #endif
         `
       };
+
+    return null;
   }
 }

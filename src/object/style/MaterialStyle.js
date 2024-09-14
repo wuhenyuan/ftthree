@@ -41,7 +41,7 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   get color() {
-    return this._color;
+    return this._color || (this.object.node?.material?.color ? `#${  this.object.node.material.color.getHexString()}` : null);
   }
 
   applyColor(material, color) {

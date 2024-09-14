@@ -1176,6 +1176,35 @@ class ObjectUtils {
       return a.id - b.id;
     }
   }
+
+  /**
+   * 安全获取对象的属性值，不存在返回null或者创建
+   *
+   * @param object - 对象
+   * @param attr - 属性索引，可多级 例如 meta.subtype
+   * @param create - 没有属性要创建的属性
+   */
+  static utilsSafeGetObjectProperty(object, property, create ) {
+    if (!object) return null;
+
+    let pre;
+    let temp = object;
+    const propertyLink = property.split('.');
+
+    for (let i = 0, l = propertyLink.length; i < l; i++) {
+      if (!propertyLink[i]) continue;
+      pre = temp;
+      temp = pre[propertyLink[i]];
+      if (temp === undefined) {
+        if (create === undefined) return null;
+
+        // eslint-disable-next-line no-multi-assign
+        temp = pre[propertyLink[i]] = i === l - 1 ? create : {};
+      }
+    }
+
+    return temp;
+  }
 }
 
 // window.ObjectUtils = ObjectUtils;

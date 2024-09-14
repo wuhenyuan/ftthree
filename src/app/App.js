@@ -53,7 +53,8 @@ import {
   EffectManager,
   HelperManager,
   SkyManager,
-  ProjectVideoManager
+  ProjectVideoManager,
+  KeyframeManager
 } from '../manager';
 import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
@@ -161,6 +162,7 @@ class App {
     this.initEffect(environment.postprocessing);
     this.propertiesManager = new PropertiesManager(this);
     this.projectVideoManager = new ProjectVideoManager(this);
+    this.keyframeManager = new KeyframeManager(this);
 
     this.initLights(environment.lights);
     this.initLoader();
@@ -765,6 +767,7 @@ class App {
     this.events.dispose();
     this.helpers.dispose();
     this.projectVideoManager.dispose();
+    this.keyframeManager.dispose();
   }
 
   // 场景切换需清除的内容

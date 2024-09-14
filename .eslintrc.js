@@ -87,7 +87,9 @@ module.exports = {
           'model',
           'uniforms',
           'parameters',
-          't'
+          't',
+          'result',
+          'defines'
         ]
       }
     ],

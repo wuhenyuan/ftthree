@@ -13,6 +13,7 @@ import HelperManager from './HelperManager';
 import SkyManager from './SkyManager';
 import ProjectVideoManager from './ProjectVideoManager';
 import MaterialPluginManager from './MaterialPluginManager';
+import KeyframeManager from './KeyframeManager';
 
 export {
   AnimationManager,
@@ -28,5 +29,6 @@ export {
   HelperManager,
   SkyManager,
   ProjectVideoManager,
-  MaterialPluginManager
+  MaterialPluginManager,
+  KeyframeManager
 };

@@ -1,8 +1,9 @@
-import MaterialPluginBase from "../materialPlugin/MaterialPluginBase.js";
+// eslint-disable-next-line import/no-cycle
+import MaterialPluginBase from "./MaterialPluginBase";
 
 /**
  * 通道颜色设置
-*/
+ */
 export default class ChannelColorStrength extends MaterialPluginBase {
     static type = 'ChannelColorStrength';
 
@@ -20,13 +21,13 @@ export default class ChannelColorStrength extends MaterialPluginBase {
         return super.isEnabled
     }
     
-    prepareDefines(defines, _scene, _mesh) {
+    prepareDefines(defines) {
         defines.CHANNELCOLORSTRENGTH = this.isEnabledForDefines()
     }
 
 
     getValues(props) {
-        return this[props] != undefined ? this[props] : 1;
+        return this[props] !== undefined ? this[props] : 1;
     }
 
     getUniforms() {
@@ -61,5 +62,7 @@ export default class ChannelColorStrength extends MaterialPluginBase {
         `,
 
             }
+
+        return null;
     }
 }

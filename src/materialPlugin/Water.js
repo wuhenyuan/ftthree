@@ -1,4 +1,5 @@
 import { Vector2 } from 'three';
+// eslint-disable-next-line import/no-cycle
 import MaterialPluginBase from './MaterialPluginBase';
 
 const _v2 = new Vector2();
@@ -17,7 +18,7 @@ export default class Water extends MaterialPluginBase {
     this.isEnabled = true;
   }
 
-  prepareDefines(defines, _scene, _mesh) {
+  prepareDefines(defines) {
     defines.WATER = this.isEnabled;
   }
 
@@ -133,5 +134,7 @@ export default class Water extends MaterialPluginBase {
           #endif
         `
       };
+
+      return null;
   }
 }

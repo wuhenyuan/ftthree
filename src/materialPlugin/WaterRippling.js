@@ -1,5 +1,6 @@
 import { Matrix3 } from 'three';
-import MaterialPluginBase from './MaterialPluginBase.js';
+// eslint-disable-next-line import/no-cycle
+import MaterialPluginBase from './MaterialPluginBase';
 
 const _m3 = new Matrix3();
 
@@ -128,5 +129,7 @@ export default class WaterRippling extends MaterialPluginBase {
           #endif
         `
       };
+
+    return null;
   }
 }
