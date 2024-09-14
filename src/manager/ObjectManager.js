@@ -322,7 +322,7 @@ export default class ObjectManager {
   addObject(object, parent = undefined) {
     if (!object || !object.node) return;
     if (!object) return;
-    if (parent && parent.add) {
+    if (parent && parent.add && object.node?.parent !== parent) {
       parent.add(object.node);
     } else if (object.isModel) {
       this.modelLayer.add(object.node);

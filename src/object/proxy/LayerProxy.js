@@ -74,7 +74,8 @@ export default class LayerProxy extends BaseProxy {
     children.forEach(el => {
       this.app.objects.create({
         ...el,
-        complete: _complete
+        complete: _complete,
+        parent: this
       });
       // this.add(obj);
     });
