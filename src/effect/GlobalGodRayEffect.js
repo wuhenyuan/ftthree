@@ -78,7 +78,7 @@ export default class GlobalGodRayEffect extends GodRaysEffect{
   }
 
   update(renderer, inputBuffer, deltaTime) {
-    super.update(renderer, inputBuffer, deltaTime)
+    super.update(renderer, inputBuffer, deltaTime);
   }
 
   set sunPosition(position) {
