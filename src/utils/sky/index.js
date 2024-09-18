@@ -1208,8 +1208,8 @@ class Cloud extends EventDispatcher {
       vertexShader: clouds.vertexShader,
       fragmentShader: clouds.fragmentShader,
       transparent: true,
-      premultipliedAlpha: true,
-      depthFunc: AlwaysDepth
+      premultipliedAlpha: true
+      // depthFunc: AlwaysDepth
     });
     cloudsMaterial.onBeforeRender = () => {
       clouds.uniforms.cameraPos.value = camera.position;
