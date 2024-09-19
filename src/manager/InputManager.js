@@ -123,7 +123,6 @@ export default class InputManager {
   }
 
   /**
-   *
    * @description 指针悬停事件
    * @param event
    */
@@ -156,7 +155,8 @@ export default class InputManager {
           this.objects.layer,
           this.objects.intsanceLayer,
           this.objects.helperLayer,
-          this.objects.entityLayer
+          this.objects.entityLayer,
+          this.objects.guassianLayer
         ]);
         if (results.length) {
           this.app.helpers.updateMouseHelper(results[0]);
@@ -188,7 +188,12 @@ export default class InputManager {
         this.curRaycastResults ||
         this.app.raycaster.intersectObjects(
           event,
-          [this.objects.modelLayer, this.objects.layer, this.objects.intsanceLayer],
+          [
+            this.objects.modelLayer,
+            this.objects.layer,
+            this.objects.intsanceLayer,
+            this.objects.guassianLayer
+          ],
           true
         );
 

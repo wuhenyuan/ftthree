@@ -1,0 +1,60 @@
+diff --git a/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js b/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
+index b485f48..39fbbd4 100644
+--- a/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
++++ b/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
+@@ -6393,7 +6393,7 @@ const SplatRenderMode = {
+     TwoD: 1
+ };
+ 
+-class Raycaster {
++class SplatRaycaster {
+ 
+     constructor(origin, direction, raycastAgainstTrueSplatEllipsoid = false) {
+         this.ray = new Ray(origin, direction);
+@@ -6417,7 +6417,7 @@ class Raycaster {
+                 this.ray.direction.set(0, 0, -1).transformDirection(camera.matrixWorld);
+                 this.camera = camera;
+             } else {
+-                throw new Error('Raycaster::setFromCameraAndScreenPosition() -> Unsupported camera type');
++                throw new Error('SplatRaycaster::setFromCameraAndScreenPosition() -> Unsupported camera type');
+             }
+         };
+ 
+@@ -11358,7 +11358,7 @@ class Viewer {
+         this.selfDrivenModeRunning = false;
+         this.splatRenderReady = false;
+ 
+-        this.raycaster = new Raycaster();
++        this.SplatRaycaster = new SplatRaycaster();
+ 
+         this.infoPanel = null;
+ 
+@@ -11675,8 +11675,8 @@ class Viewer {
+             if (!this.transitioningCameraTarget) {
+                 this.getRenderDimensions(renderDimensions);
+                 outHits.length = 0;
+-                this.raycaster.setFromCameraAndScreenPosition(this.camera, this.mousePosition, renderDimensions);
+-                this.raycaster.intersectSplatMesh(this.splatMesh, outHits);
++                this.SplatRaycaster.setFromCameraAndScreenPosition(this.camera, this.mousePosition, renderDimensions);
++                this.SplatRaycaster.intersectSplatMesh(this.splatMesh, outHits);
+                 if (outHits.length > 0) {
+                     const hit = outHits[0];
+                     const intersectionPoint = hit.origin;
+@@ -12869,8 +12869,8 @@ class Viewer {
+                 this.forceRenderNextFrame();
+                 this.getRenderDimensions(renderDimensions);
+                 outHits.length = 0;
+-                this.raycaster.setFromCameraAndScreenPosition(this.camera, this.mousePosition, renderDimensions);
+-                this.raycaster.intersectSplatMesh(this.splatMesh, outHits);
++                this.SplatRaycaster.setFromCameraAndScreenPosition(this.camera, this.mousePosition, renderDimensions);
++                this.SplatRaycaster.intersectSplatMesh(this.splatMesh, outHits);
+                 if (outHits.length > 0) {
+                     this.sceneHelper.setMeshCursorVisibility(true);
+                     this.sceneHelper.positionAndOrientMeshCursor(outHits[0].origin, this.camera);
+@@ -13289,5 +13289,5 @@ class DropInViewer extends THREE.Group {
+ 
+ }
+ 
+-export { AbortablePromise, DropInViewer, KSplatLoader, Utils as LoaderUtils, LogLevel, OrbitControls, PlayCanvasCompressedPlyParser, PlyLoader, PlyParser, RenderMode, SceneFormat, SceneRevealMode, SplatBuffer, SplatBufferGenerator, SplatLoader, SplatParser, SplatPartitioner, SplatRenderMode, Viewer, WebXRMode };
++export { AbortablePromise, DropInViewer, KSplatLoader, Utils as LoaderUtils, LogLevel, OrbitControls, PlayCanvasCompressedPlyParser, PlyLoader, PlyParser, RenderMode, SceneFormat, SceneRevealMode, SplatBuffer, SplatBufferGenerator, SplatLoader, SplatParser, SplatPartitioner, SplatRenderMode, Viewer, WebXRMode,SplatRaycaster,SplatMesh };
+ //# sourceMappingURL=gaussian-splats-3d.module.js.map

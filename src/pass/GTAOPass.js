@@ -338,7 +338,7 @@ class GTAOPass extends Pass {
 
 	}
 
-	render( renderer, readBuffer,writeBuffer,  /* , deltaTime, maskActive */ ) {
+	render( renderer, readBuffer, writeBuffer, /* , deltaTime, maskActive */ ) {
 
 		// render normals and depth (honor only meshes, points and lines do not contribute to AO)
 
@@ -357,7 +357,22 @@ class GTAOPass extends Pass {
 		this.gtaoMaterial.uniforms.cameraProjectionMatrix.value.copy( this.camera.projectionMatrix );
 		this.gtaoMaterial.uniforms.cameraProjectionMatrixInverse.value.copy( this.camera.projectionMatrixInverse );
 		this.gtaoMaterial.uniforms.cameraWorldMatrix.value.copy( this.camera.matrixWorld );
+
+		// 隐藏雨滴对象
+		this.scene.traverse(object => {
+			if (object.isRainDrop) {
+				object.visible = false;
+			}
+		});
+
 		this.renderPass( renderer, this.gtaoMaterial, this.gtaoRenderTarget, 0xffffff, 1.0 );
+
+		// 恢复雨滴对象可见性
+		this.scene.traverse(object => {
+			if (object.isRainDrop) {
+				object.visible = true;
+			}
+		});
 
 		// render poisson denoise
 

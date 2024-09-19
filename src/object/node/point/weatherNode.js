@@ -12,7 +12,8 @@ import {
   Vector3,
   Clock,
   PlaneGeometry,
-  MeshBasicMaterial,
+  // MeshBasicMaterial,
+  ShaderMaterial,
   AdditiveBlending,
   TextureLoader,
   MeshLambertMaterial,
@@ -23,8 +24,8 @@ import {
   PointsMaterial,
   Points,
   Box3,
-  BufferAttribute,
-  RGBAFormat
+  BufferAttribute
+  // RGBAFormat
 } from 'three';
 import BaseNode from '../BaseNode';
 import cloud from '../../../assets/texture/cloud.png';
@@ -73,6 +74,20 @@ export default class WeatherNode extends BaseNode {
     const curOpt = { ...baseOpt, ...options };
     super(curOpt);
 
+    this._position = curOpt.position;
+
+    this.count = curOpt.count;
+    this.area = curOpt.area;
+    this.speed = curOpt.speed;
+    this.size = curOpt.size;
+    this.sizeAttenuation = curOpt.sizeAttenuation;
+    this.isThunder = curOpt.isThunder;
+    this.isCloud = curOpt.isCloud;
+
+    // Initialize wind direction and strength
+    this.windX = options.windX || 0.1; // 默认X方向的风强度
+    this.windZ = options.windZ || 0.05; // 默认Z方向的风强度
+    this.windSpeed = options.windSpeed || 1; // 默认风速
     // 纹理对应路径
     this.texturePath = {
       // rain,
@@ -191,163 +206,76 @@ export default class WeatherNode extends BaseNode {
   }
 
   createRainGeometry() {
-    // 创建包围盒设置范围
-    const box = new Box3(
-      new Vector3(this._position[0] - this.area, -this._position[1], this._position[2] - this.area),
-      new Vector3(this._position[0] + this.area, this._position[1], this._position[2] + this.area)
-    );
     const geometry = new BufferGeometry();
     const vertices = [];
-    const normals = [];
-    const uvs = [];
-    const indices = [];
-
+    const sizes = [];
+    const velocities = [];
+    const colors = [];
     for (let i = 0; i < this.count; i++) {
-      const pos = new Vector3();
-      pos.x = Math.random() * (box.max.x - box.min.x) + box.min.x;
-      pos.y = Math.random() * (box.max.y - box.min.y) + box.min.y;
-      pos.z = Math.random() * (box.max.z - box.min.z) + box.min.z;
-      //  const height = (box.max.y - box.min.y) / this.size;
-      const height = this.size;
-      const width = height / 50;
-
-      vertices.push(
-        pos.x + width,
-        pos.y + height / 2,
-        pos.z,
-        pos.x - width,
-        pos.y + height / 2,
-        pos.z,
-        pos.x - width,
-        pos.y - height / 2,
-        pos.z,
-        pos.x + width,
-        pos.y - height / 2,
-        pos.z
-      );
-
-      normals.push(
-        pos.x,
-        pos.y,
-        pos.z,
-        pos.x,
-        pos.y,
-        pos.z,
-        pos.x,
-        pos.y,
-        pos.z,
-        pos.x,
-        pos.y,
-        pos.z
-      );
-
-      uvs.push(1, 1, 0, 1, 0, 0, 1, 0);
-
-      indices.push(i * 4 + 0, i * 4 + 1, i * 4 + 2, i * 4 + 0, i * 4 + 2, i * 4 + 3);
+      const x = this._position[0] + Math.random() * this.area - this.area / 2;
+      const y = this._position[1] + Math.random() * 500;
+      const z = this._position[2] + Math.random() * this.area - this.area / 2;
+      vertices.push(x, y, z);
+      sizes.push(this.size * 0.5); // Make raindrops thinner
+      velocities.push(0, -this.speed * (2 + Math.random()), 0); // Increase speed
+      // Add random color for each raindrop
+      const color = new Color(0xaaaaaa);
+      colors.push(color.r, color.g, color.b);
     }
 
-    geometry.setAttribute('position', new BufferAttribute(new Float32Array(vertices), 3));
-    geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normals), 3));
-    geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uvs), 2));
-    geometry.setIndex(new BufferAttribute(new Uint32Array(indices), 1));
+    geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
+    geometry.setAttribute('size', new Float32BufferAttribute(sizes, 1));
+    geometry.setAttribute('customColor', new Float32BufferAttribute(colors, 3));
+    geometry.setAttribute('velocity', new Float32BufferAttribute(velocities, 3));
 
     return geometry;
   }
 
-  createRainMaterial() {
-    const material = new MeshBasicMaterial({
-      transparent: true,
-      opacity: 0.8,
-      map: new TextureLoader().load(rain),
-      depthWrite: false,
+  createRainMaterial(opacity) {
+    const texture = new TextureLoader().load(rain);
+    const material = new ShaderMaterial({
+      uniforms: {
+        pointTexture: { value: texture },
+        opacity: { value: opacity } // Add opacity uniform
+      },
+      vertexShader: `
+      attribute float size;
+      attribute vec3 customColor;
+      varying vec3 vColor;
+      void main() {
+        vColor = customColor;
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = size * (300.0 / -mvPosition.z) * 2.0; // Adjust size to make raindrops visible and longer
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+      fragmentShader: `
+      uniform sampler2D pointTexture;
+      uniform float opacity; // Add opacity uniform
+      varying vec3 vColor;
+      void main() {
+        vec4 textureColor = texture2D(pointTexture, gl_PointCoord);
+        gl_FragColor = vec4(vColor, opacity) * textureColor; // Use uniform opacity
+        gl_FragColor.rgb *= gl_FragColor.a; // Pre-multiply alpha for better blending
+      }
+    `,
+      blending: AdditiveBlending,
       depthTest: false,
-      blending: AdditiveBlending
+      transparent: true
     });
-    material.format = RGBAFormat;
 
-    material.onBeforeCompile = shader => {
-      const getFoot = `
-          uniform float top;
-          uniform float bottom;
-          uniform float time;
-          #include <common>
-          float angle(float x, float y){
-            return atan(y, x);
-          }
-          vec2 getFoot(vec2 camera,vec2 normal,vec2 pos){
-              vec2 position;
-
-              float distanceLen = distance(pos, normal);
-
-              float a = angle(camera.x - normal.x, camera.y - normal.y);
-
-              if(pos.x > normal.x){
-                a -= 0.785; 
-              }
-              else{
-                a += 0.785; 
-              }
-
-              position.x = cos(a) * distanceLen;
-              position.y = sin(a) * distanceLen;
-              
-              return position + normal;
-          }
-          `;
-      const beginVertex = `
-          vec2 foot = getFoot(vec2(cameraPosition.x, cameraPosition.z),  vec2(normal.x, normal.z), vec2(position.x, position.z));
-          float height = top-bottom;
-          float y = normal.y - bottom - height*time;
-          if(y < 0.0) y += height;
-          float ratio = (1.0 - y /height) * (1.0 - y /height);
-          y = height * (1.0 - ratio);
-          y += bottom;
-          y += position.y - normal.y;
-          vec3 transformed = vec3( foot.x, y, foot.y );
-          // vec3 transformed = vec3( position );
-          `;
-      // eslint-disable-next-line no-param-reassign
-      shader.vertexShader = shader.vertexShader.replace('#include <common>', getFoot);
-      // eslint-disable-next-line no-param-reassign
-      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', beginVertex);
-
-      // eslint-disable-next-line no-param-reassign
-      shader.uniforms.cameraPosition = {
-        value: new Vector3(0, 200, 0)
-      };
-      // eslint-disable-next-line no-param-reassign
-      shader.uniforms.top = {
-        value: this._position[1]
-      };
-      // eslint-disable-next-line no-param-reassign
-      shader.uniforms.bottom = {
-        value: -this._position[1]
-      };
-      // eslint-disable-next-line no-param-reassign
-      shader.uniforms.time = {
-        value: 0
-      };
-      material.uniforms = shader.uniforms;
-    };
     return material;
   }
 
   addRain() {
-    this.rainGeometry = this.createRainGeometry();
-    this.material = this.createRainMaterial();
-    const mesh = new Mesh(this.rainGeometry, this.material);
-    this.add(mesh);
+    const geometry = this.createRainGeometry();
+    const material = this.createRainMaterial(0.5); // Pass the desired opacity value
+    this.rain = new Points(geometry, material);
+    this.rain.isRainDrop = true; // 添加 isRainDrop 属性
+    this.add(this.rain);
     // this.entities.push(mesh);
     // this.group.add(mesh);
   }
-
-  // remove() {
-  //   for (let i = 0; i < this.entities.length; i++) {
-  //     this.disposeHierarchy(this.entities[i], this.dispose);
-  //     // this.group.remove(this.entities[i]);
-  //   }
-  //   this.app.animationManager.unload(''.concat(this.name, 'Update_').concat(this.id));
-  // }
 
   updateGeometry(geometry) {
     // 创建包围盒设置范围
@@ -420,12 +348,48 @@ export default class WeatherNode extends BaseNode {
 
   update() {
     if (this.type === 'rain') {
+      const delta = this.clock.getDelta();
+      const positions = this.rain.geometry.attributes.position;
+      const velocities = this.rain.geometry.attributes.velocity;
+
+      for (let i = 0; i < positions.count; i++) {
+        let x = positions.getX(i);
+        let y = positions.getY(i);
+        let z = positions.getZ(i);
+
+        let velocityY = velocities.getY(i);
+
+        y += velocityY * delta;
+
+        // Apply wind effect with direction and speed
+        x += (this.windX + (Math.random() - 0.5) * 0.1) * delta * this.windSpeed;
+        z += (this.windZ + (Math.random() - 0.5) * 0.1) * delta * this.windSpeed;
+
+        if (y < -10) {
+          // Reset y to initial position if it goes below 0
+          y = this._position[1] + Math.random() * 500; // Add randomness to y position within a fixed range
+          // Add more randomness to the x and z positions when resetting
+          x = this._position[0] + Math.random() * this.area - this.area / 2;
+          z = this._position[2] + Math.random() * this.area - this.area / 2;
+          velocityY = -Math.random() * 10 - 5; // Reset
+        }
+
+        positions.setX(i, x);
+        positions.setY(i, y);
+        positions.setZ(i, z);
+        velocities.setY(i, velocityY);
+      }
+
+      positions.needsUpdate = true;
+      velocities.needsUpdate = true;
+
       if (this.isCloud) {
         this.cloudParticles.forEach(i => {
           const j = i;
           j.rotation.z -= 0.002;
         });
       }
+
       if (this.isThunder) {
         if (Math.random() > 0.93 || this.point.power > 100) {
           if (this.point.power < 100)
@@ -436,19 +400,6 @@ export default class WeatherNode extends BaseNode {
             );
           this.point.power = 50 + Math.random() * 500;
         }
-      }
-
-      if (this.isUpdate) {
-        this.updateGeometry(this.rainGeometry);
-      }
-
-      this.time = (this.time + this.clock.getDelta() * this.speed) % 1;
-
-      this.material.cameraPosition = this.activeCamera.position;
-
-      if (this.material.uniforms) {
-        this.material.uniforms.cameraPosition.value = this.activeCamera.position;
-        this.material.uniforms.time.value = this.time;
       }
     }
     if (this.type === 'snow') {
