@@ -331,7 +331,7 @@ export default class Sky extends EventDispatcher {
 
     this.publicPath = publicPath;
 
-    this._depthRenderer = new DepthRenderer(scene, camera, renderer);
+    this._depthRenderer = new DepthRenderer(scene, camera, renderer, this);
     this._effectRenderer = new EffectRenderer(renderer);
 
     this._fsQuad = new FullScreenQuad(

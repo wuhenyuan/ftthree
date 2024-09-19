@@ -22,11 +22,12 @@ const depthShader = {
 };
 
 export default class DepthRenderer extends EventDispatcher {
-  constructor(scene, camera, renderer) {
+  constructor(scene, camera, renderer, sky) {
     super();
     this.scene = scene;
     this.camera = camera;
     this.renderer = renderer;
+    this.sky = sky;
 
     this.renderTargetDepth = new WebGLRenderTarget(1, 1, {
       minFilter: NearestFilter,
@@ -102,6 +103,15 @@ void main() {
     const oldBackground = this.scene.background;
     const oldMatrixWorldAutoUpdate = this.scene.matrixWorldAutoUpdate;
     const oldShadowMapEnabled = renderer.shadowMap.enabled;
+    let cloudMeshVisible;
+    let skyMeshVisible;
+    if (this.sky) {
+      cloudMeshVisible = this.sky.cloud._cloudMesh.visible;
+      skyMeshVisible = this.sky._skyMesh.visible;
+
+      this.sky.cloud._cloudMesh.visible = false;
+      this.sky._skyMesh.visible = false;
+    }
 
     renderer.shadowMap.enabled = false;
     renderer.autoClear = false;
@@ -121,6 +131,10 @@ void main() {
     this.scene.background = oldBackground;
     this.scene.matrixWorldAutoUpdate = oldMatrixWorldAutoUpdate;
     renderer.shadowMap.enabled = oldShadowMapEnabled;
+    if (this.sky) {
+      this.sky.cloud._cloudMesh.visible = !!cloudMeshVisible;
+      this.sky._skyMesh.visible = !!skyMeshVisible;
+    }
 
     renderer.setRenderTarget(null);
 

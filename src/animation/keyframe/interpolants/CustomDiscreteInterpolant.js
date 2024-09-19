@@ -11,7 +11,7 @@ export default class CustomDiscreteInterpolant extends DiscreteInterpolant {
 
     interpolate_(i1, t0, t, t1) {
         let ii = i1 - 1;
-        if (ObjectUtils.utilsFloatEqual(t, t1 ,0.016)) {
+        if (ObjectUtils.utilsFloatEqual(t, t1 , 0.016)) {
             ii = i1;
         }
         return this.copySampleValue_(ii);
