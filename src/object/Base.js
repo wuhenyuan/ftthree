@@ -90,8 +90,9 @@ export default class Base {
     }
   }
 
+  // 避免暴露后被直接修改
   get position() {
-    return this._position || this.node.position.toArray();
+    return (this._position || this.node.position.toArray()).slice();
   }
 
   /**
@@ -236,9 +237,10 @@ export default class Base {
     }
   }
 
+  // 避免暴露后被直接修改
   get rotation() {
     const target = this.getTarget();
-    return this._rotation || MathTool.radiansToAngles(target.rotation.toArray().slice(0, 3));
+    return (this._rotation || MathTool.radiansToAngles(target.rotation.toArray()).slice(0, 3));
   }
 
   /**
@@ -316,8 +318,9 @@ export default class Base {
     }
   }
 
+  // 避免暴露后被直接修改
   get scale() {
-    return this._scale || this.getTarget().scale.toArray();
+    return (this._scale || this.getTarget().scale.toArray()).slice();
   }
 
   /**
