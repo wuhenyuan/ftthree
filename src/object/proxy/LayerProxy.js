@@ -75,7 +75,7 @@ export default class LayerProxy extends BaseProxy {
       this.app.objects.create({
         ...el,
         complete: _complete,
-        parent: this
+        parent: this.isGroup ? null : this
       });
       // this.add(obj);
     });

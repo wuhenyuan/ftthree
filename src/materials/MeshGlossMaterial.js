@@ -76,7 +76,8 @@ void RE_Direct_Gloss( const in IncidentLight directLight, const in vec3 geometry
   ShaderChunk.lights_fragment_end = ShaderChunk.lights_fragment_end.replace(
     `RE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );`,
     // `#ifdef USE_GLOSS\n\t\treflectedLight.indirectSpecular += radiance;\n\t\treflectedLight.indirectDiffuse += iblIrradiance * RECIPROCAL_PI;\n\t#else\n\t\tRE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t#endif`
-    `#ifdef USE_GLOSS\n\t\treflectedLight.indirectSpecular += radiance;\n\t\treflectedLight.indirectDiffuse += iblIrradiance * RECIPROCAL_PI;\n\t#else\n\t\tRE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t#endif`
+    // `#ifdef USE_GLOSS\n\t\treflectedLight.indirectSpecular += radiance;\n\t\treflectedLight.indirectDiffuse += iblIrradiance * RECIPROCAL_PI;\n\t#else\n\t\tRE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t#endif`
+    `#ifdef USE_GLOSS\n\t\treflectedLight.indirectSpecular += radiance * RECIPROCAL_PI2;\n\t\treflectedLight.indirectDiffuse += iblIrradiance * RECIPROCAL_PI2;\n\t#else\n\t\tRE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t#endif`
   );
 
   ShaderChunk.envmap_physical_pars_fragment = ShaderChunk.envmap_physical_pars_fragment.replace(
