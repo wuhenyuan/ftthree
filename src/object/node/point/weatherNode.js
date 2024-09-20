@@ -236,37 +236,46 @@ export default class WeatherNode extends BaseNode {
     const material = new ShaderMaterial({
       uniforms: {
         pointTexture: { value: texture },
-        opacity: { value: opacity } // Add opacity uniform
+        opacity: { value: opacity },
+        time: { value: 0 } // Add time uniform for animation
       },
       vertexShader: `
+      uniform float time;
+      uniform float opacity; // Add opacity uniform
       attribute float size;
       attribute vec3 customColor;
       varying vec3 vColor;
+      varying float vOpacity;
       void main() {
         vColor = customColor;
         vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = size * (300.0 / -mvPosition.z) * 2.0; // Adjust size to make raindrops visible and longer
+        gl_PointSize = size * (300.0 / -mvPosition.z) * 2.0;
         gl_Position = projectionMatrix * mvPosition;
+        vOpacity = opacity;
       }
     `,
       fragmentShader: `
       uniform sampler2D pointTexture;
-      uniform float opacity; // Add opacity uniform
+      uniform float opacity;
+      uniform float time;
       varying vec3 vColor;
+      varying float vOpacity;
       void main() {
-        vec4 textureColor = texture2D(pointTexture, gl_PointCoord);
-        gl_FragColor = vec4(vColor, opacity) * textureColor; // Use uniform opacity
-        gl_FragColor.rgb *= gl_FragColor.a; // Pre-multiply alpha for better blending
+        vec2 uv = gl_PointCoord;
+        uv.y += time * 0.1; // Animate the texture coordinates
+        vec4 textureColor = texture2D(pointTexture, uv);
+        gl_FragColor = vec4(vColor, vOpacity) * textureColor;
+        gl_FragColor.rgb *= gl_FragColor.a;
       }
     `,
       blending: AdditiveBlending,
       depthTest: false,
       transparent: true
     });
-
+  
     return material;
   }
-
+  
   addRain() {
     const geometry = this.createRainGeometry();
     const material = this.createRainMaterial(0.5); // Pass the desired opacity value
@@ -349,47 +358,47 @@ export default class WeatherNode extends BaseNode {
   update() {
     if (this.type === 'rain') {
       const delta = this.clock.getDelta();
-      const positions = this.rain.geometry.attributes.position;
-      const velocities = this.rain.geometry.attributes.velocity;
-
-      for (let i = 0; i < positions.count; i++) {
-        let x = positions.getX(i);
-        let y = positions.getY(i);
-        let z = positions.getZ(i);
-
-        let velocityY = velocities.getY(i);
-
+      this.rain.material.uniforms.time.value += delta; // Update time uniform
+  
+      const positions = this.rain.geometry.attributes.position.array;
+      const velocities = this.rain.geometry.attributes.velocity.array;
+      const { count } = this.rain.geometry.attributes.position;
+  
+      for (let i = 0; i < count; i++) {
+        const index = i * 3;
+        let x = positions[index];
+        let y = positions[index + 1];
+        let z = positions[index + 2];
+  
+        let velocityY = velocities[i * 2 + 1];
+  
         y += velocityY * delta;
-
-        // Apply wind effect with direction and speed
-        x += (this.windX + (Math.random() - 0.5) * 0.1) * delta * this.windSpeed;
-        z += (this.windZ + (Math.random() - 0.5) * 0.1) * delta * this.windSpeed;
-
-        if (y < -10) {
-          // Reset y to initial position if it goes below 0
-          y = this._position[1] + Math.random() * 500; // Add randomness to y position within a fixed range
-          // Add more randomness to the x and z positions when resetting
+        x += (this.windX + (Math.random() - 0.5) * 0.5) * delta * this.windSpeed;
+        z += (this.windZ + (Math.random() - 0.5) * 0.5) * delta * this.windSpeed;
+  
+        if (y < 0) {
+          y = this._position[1] + Math.random() * 100;
           x = this._position[0] + Math.random() * this.area - this.area / 2;
           z = this._position[2] + Math.random() * this.area - this.area / 2;
-          velocityY = -Math.random() * 10 - 5; // Reset
+          velocityY = -Math.random() * 10 - 5;
         }
-
-        positions.setX(i, x);
-        positions.setY(i, y);
-        positions.setZ(i, z);
-        velocities.setY(i, velocityY);
+  
+        positions[index] = x;
+        positions[index + 1] = y;
+        positions[index + 2] = z;
+        velocities[i * 2 + 1] = velocityY;
       }
-
-      positions.needsUpdate = true;
-      velocities.needsUpdate = true;
-
+  
+      this.rain.geometry.attributes.position.needsUpdate = true;
+      this.rain.geometry.attributes.velocity.needsUpdate = true;
+  
       if (this.isCloud) {
         this.cloudParticles.forEach(i => {
           const j = i;
           j.rotation.z -= 0.002;
         });
       }
-
+  
       if (this.isThunder) {
         if (Math.random() > 0.93 || this.point.power > 100) {
           if (this.point.power < 100)
