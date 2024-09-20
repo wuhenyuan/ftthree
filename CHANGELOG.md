@@ -612,6 +612,7 @@
 * **components:** 新增颜色校正、全局泛光后处理、优化gamma校正、优化选择性泛光穿透问题 ([80fd1f0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/80fd1f0))
 * **components:** 新增样式架构，基础材质属性设置 ([ae69e60](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ae69e60))
 * **components:** 新增移除对象材质贴图、阴影贴图的释放、glb加载完成后释放draco、glb贴图加载使用传统加载方式 ([cd717d8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cd717d8))
+* **components:** 新增雨滴的噪声 ([ff74afa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ff74afa))
 * **components:** 新增注释 ([82de47d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/82de47d))
 * **components:** 新增polygonOffsetUnits ([b277ab5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b277ab5))
 * **components:** 修复 上升粒子线性颜色两个色值的百分比相同时颜色异常问题 ([6727363](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6727363))

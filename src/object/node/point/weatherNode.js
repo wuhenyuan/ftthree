@@ -329,11 +329,10 @@ export default class WeatherNode extends BaseNode {
       depthTest: false,
       transparent: true
     });
-  
+
     return material;
   }
 
-  
   addRain() {
     const geometry = this.createRainGeometry();
     const material = this.createRainMaterial(0.7); // Pass the desired opacity value
@@ -345,118 +344,81 @@ export default class WeatherNode extends BaseNode {
   }
 
   updateGeometry(geometry) {
-    // 创建包围盒设置范围
-    const box = new Box3(
-      new Vector3(this._position[0] - this.area, -this._position[1], this._position[2] - this.area),
-      new Vector3(
-        this._position[0] + this.area,
-        this._position[1] + this.area,
-        this._position[2] + this.area
-      )
-    );
-    const vertices = [];
-    const normals = [];
-    const uvs = [];
-    const indices = [];
+    const positions = geometry.attributes.position.array;
+    const velocities = geometry.attributes.velocity.array;
+    const { count } = geometry.attributes.position;
 
-    for (let i = 0; i < this.count; i++) {
-      const pos = new Vector3();
-      pos.x = Math.random() * (box.max.x - box.min.x) + box.min.x;
-      pos.y = Math.random() * (box.max.y - box.min.y) + box.min.y;
-      pos.z = Math.random() * (box.max.z - box.min.z) + box.min.z;
-      //  const height = (box.max.y - box.min.y) / this.size;
-      const height = this.size;
-      const width = height / 50;
+    for (let i = 0; i < count; i++) {
+      const index = i * 3;
+      let x = positions[index];
+      let y = positions[index + 1];
+      let z = positions[index + 2];
 
-      vertices.push(
-        pos.x + width,
-        pos.y + height / 2,
-        pos.z,
-        pos.x - width,
-        pos.y + height / 2,
-        pos.z,
-        pos.x - width,
-        pos.y - height / 2,
-        pos.z,
-        pos.x + width,
-        pos.y - height / 2,
-        pos.z
-      );
+      let velocityY = velocities[index + 1];
 
-      normals.push(
-        pos.x,
-        pos.y,
-        pos.z,
-        pos.x,
-        pos.y,
-        pos.z,
-        pos.x,
-        pos.y,
-        pos.z,
-        pos.x,
-        pos.y,
-        pos.z
-      );
+      y += velocityY;
 
-      uvs.push(1, 1, 0, 1, 0, 0, 1, 0);
+      if (y < 0) {
+        y = this._position[1] + Math.random() * 500;
+        x = this._position[0] + Math.random() * this.area - this.area / 2;
+        z = this._position[2] + Math.random() * this.area - this.area / 2;
+        velocityY = -this.speed * (2 + Math.random());
+      }
 
-      indices.push(i * 4 + 0, i * 4 + 1, i * 4 + 2, i * 4 + 0, i * 4 + 2, i * 4 + 3);
+      positions[index] = x;
+      positions[index + 1] = y;
+      positions[index + 2] = z;
+      velocities[index + 1] = velocityY;
     }
 
-    // eslint-disable-next-line no-param-reassign
-    geometry.setAttribute('position', new BufferAttribute(new Float32Array(vertices), 3));
-    geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normals), 3));
-    geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uvs), 2));
-    geometry.setIndex(new BufferAttribute(new Uint32Array(indices), 1));
-    // eslint-disable-next-line no-param-reassign
-    geometry.needsUpdate = true;
-    this.isUpdate = !this.isUpdate;
+    geometry.attributes.position.needsUpdate = true;
+    geometry.attributes.velocity.needsUpdate = true;
   }
 
   update() {
     if (this.type === 'rain') {
       const delta = this.clock.getDelta();
       this.rain.material.uniforms.time.value += delta;
-  
+
       const positions = this.rain.geometry.attributes.position.array;
       const velocities = this.rain.geometry.attributes.velocity.array;
       const { count } = this.rain.geometry.attributes.position;
-  
+
       for (let i = 0; i < count; i++) {
         const index = i * 3;
         let x = positions[index];
         let y = positions[index + 1];
         let z = positions[index + 2];
-  
+
         let velocityY = velocities[i * 2 + 1];
-  
+
         y += velocityY * delta;
         x += (this.windX + (Math.random() - 0.5) * 0.5) * delta * this.windSpeed;
         z += (this.windZ + (Math.random() - 0.5) * 0.5) * delta * this.windSpeed;
-  
+
         if (y < 0) {
           y = this._position[1] + Math.random() * 100;
           x = this._position[0] + Math.random() * this.area - this.area / 2;
           z = this._position[2] + Math.random() * this.area - this.area / 2;
           velocityY = -Math.random() * 10 - 5;
         }
-  
+
         positions[index] = x;
         positions[index + 1] = y;
         positions[index + 2] = z;
         velocities[i * 2 + 1] = velocityY;
       }
-  
+
       this.rain.geometry.attributes.position.needsUpdate = true;
       this.rain.geometry.attributes.velocity.needsUpdate = true;
-  
+
       if (this.isCloud) {
         this.cloudParticles.forEach(i => {
           const j = i;
           j.rotation.z -= 0.002;
         });
       }
-  
+
       if (this.isThunder) {
         if (Math.random() > 0.93 || this.point.power > 100) {
           if (this.point.power < 100)
