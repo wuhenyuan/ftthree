@@ -30,7 +30,7 @@ export default class StandardStyle extends MaterialStyle {
     this._roughnessMap = null;
     this._envMap = null;
     this._envMapIntensity = null;
-    this._envMapRotation = null;
+    this._envMapRotation = new Euler(0, 0, 0);
     this._bumpMap = null;
     this._bumpScale = null;
     this._normalMap = null;
@@ -303,10 +303,9 @@ export default class StandardStyle extends MaterialStyle {
    * @param {number} value - 强度
    */
   set envMapRotation(value) {
-    // const _value = BaseUtils.parseFloat(value);
-    this._envMapRotation = value || new Euler(0, 0, 0);
-
-    this.handleCommonProperty('envMapRotation', value);
+    const _value = BaseUtils.parseFloat(value);
+    this._envMapRotation.y = _value;
+    this.handleCommonProperty('envMapRotation', this._envMapRotation);
   }
 
   get envMapRotation() {
@@ -630,6 +629,7 @@ export default class StandardStyle extends MaterialStyle {
         }
       }
     }
+   material.needsUpdate = true;
   }
 
   /**
