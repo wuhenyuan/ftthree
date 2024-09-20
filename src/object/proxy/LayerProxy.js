@@ -62,34 +62,34 @@ export default class LayerProxy extends BaseProxy {
    */
   deserializeChildren(children, complete) {
     if (!children || !children.length) return;
-    // if 假如是instance 就直接调用其根的createInstance
-    children.forEach(el => {
-      const { position, rotation, scale } = el;
-      const obj = this.app.getObjectById(el.displayMode).createInstance();
-      obj.position = position;
-      obj.scale = scale;
-      obj.rotation = rotation;
-      this.add(obj);
-    });
-    if (complete) complete();
-
-    // const count = children.length;
-    // let currentCount = 0;
-    // const _complete = obj => {
-    //   currentCount++;
-    //   if (obj) this.add(obj);
-    //   if (currentCount === count) {
-    //     if (complete) complete();
-    //   }
-    // };
+    // // if 假如是instance 就直接调用其根的createInstance
     // children.forEach(el => {
-    //   this.app.objects.create({
-    //     ...el,
-    //     complete: _complete,
-    //     parent: this.isGroup ? null : this
-    //   });
-    //   // this.add(obj);
+    //   const { position, rotation, scale } = el;
+    //   const obj = this.app.getObjectById(el.displayMode).createInstance();
+    //   obj.position = position;
+    //   obj.scale = scale;
+    //   obj.rotation = rotation;
+    //   this.add(obj);
     // });
+    // if (complete) complete();
+
+    const count = children.length;
+    let currentCount = 0;
+    const _complete = obj => {
+      currentCount++;
+      if (obj) this.add(obj);
+      if (currentCount === count) {
+        if (complete) complete();
+      }
+    };
+    children.forEach(el => {
+      this.app.objects.create({
+        ...el,
+        complete: _complete,
+        parent: this.isGroup ? null : this
+      });
+      // this.add(obj);
+    });
   }
 
   removeFromParent() {
