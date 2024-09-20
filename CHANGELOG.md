@@ -695,6 +695,7 @@
 * **components:** 修复ssr以及boxhelper的冲突 ([a1112f4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a1112f4))
 * **components:** 修复text加载报错 ([71bcfdb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/71bcfdb))
 * **components:** 修复text异步报错，修复删除组子组件未从场景中移除 ([cbb7216](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cbb7216))
+* **components:** 修复Updategeometry-雨滴 ([19d2cb9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/19d2cb9))
 * **components:** 修复wallproxy的属性错误 ([99cd736](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/99cd736))
 * **components:** 修改测试用例参数 ([388f223](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/388f223))
 * **components:** 修改代理辨识 ([d7f8b62](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d7f8b62))

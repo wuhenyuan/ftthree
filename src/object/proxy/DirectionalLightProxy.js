@@ -9,6 +9,19 @@ export default class DirectionalLightProxy extends LightProxy {
     this.isDirectionalLight = true;
   }
 
+  handleShadowHelper(type) {
+    if (type === 'add' && !this.shadowHelper) {
+      this.shadowHelper = new CameraHelper(this.node.shadow.camera);
+      this.objects.lightLayer.add(this.shadowHelper);
+      return;
+    }
+    if (type === 'remove' && this.shadowHelper) {
+      this.objects.lightLayer.remove(this.shadowHelper);
+      this.shadowHelper.dispose();
+      this.shadowHelper = null;
+      return;
+    }
+  }
   set isHelper(value) {
     if (value) {
       if (!this.helper) {
@@ -16,21 +29,14 @@ export default class DirectionalLightProxy extends LightProxy {
         // this.node.add(this.helper);
         this.objects.lightLayer.add(this.helper);
       }
-      if (this.castShadow && !this.shadowHelper) {
-        this.shadowHelper = new CameraHelper(this.node.shadow.camera);
-        this.objects.lightLayer.add(this.shadowHelper);
-      }
+      if (this.castShadow) this.handleShadowHelper('add');
     } else {
       if (this.helper) {
         this.objects.lightLayer.remove(this.helper);
         this.helper.dispose();
         this.helper = null;
       }
-      if (this.shadowHelper) {
-        this.objects.lightLayer.remove(this.shadowHelper);
-        this.shadowHelper.dispose();
-        this.shadowHelper = null;
-      }
+      this.handleShadowHelper('remove');
     }
     this._isHelper = value;
   }
@@ -92,7 +98,7 @@ export default class DirectionalLightProxy extends LightProxy {
   set castShadow(value) {
     this._castShadow = value;
     this.node.castShadow = value;
-    if (this.isHelper) this.isHelper = value;
+    this.handleShadowHelper(value ? 'add' : 'remove');
   }
 
   get castShadow() {
