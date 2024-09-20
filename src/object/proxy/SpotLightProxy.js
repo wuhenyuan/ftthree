@@ -95,7 +95,7 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   set mapSize(value) {
-    if (this._publishQuality && this._publishQuality.shadow!=='original') {
+    if (this._publishQuality && this._publishQuality.shadow !== 'original') {
       const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
       // eslint-disable-next-line prefer-destructuring
       this.node.shadow.mapSize.width = size[0];
@@ -143,7 +143,7 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   set penumbra(value) {
-    this.node.penumbra = value || 0.62;
+    this.node.penumbra = value ?? 0.62;
   }
 
   get penumbra() {
