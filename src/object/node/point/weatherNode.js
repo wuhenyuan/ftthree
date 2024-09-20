@@ -237,35 +237,92 @@ export default class WeatherNode extends BaseNode {
       uniforms: {
         pointTexture: { value: texture },
         opacity: { value: opacity },
-        time: { value: 0 } // Add time uniform for animation
+        time: { value: 0 }
       },
       vertexShader: `
       uniform float time;
-      uniform float opacity; // Add opacity uniform
+      uniform float opacity;
       attribute float size;
       attribute vec3 customColor;
       varying vec3 vColor;
       varying float vOpacity;
+      varying vec2 vUv;
+  
+      // Simplex noise function
+      vec3 mod289(vec3 x) {
+        return x - floor(x * (1.0 / 289.0)) * 289.0;
+      }
+  
+      vec4 mod289(vec4 x) {
+        return x - floor(x * (1.0 / 289.0)) * 289.0;
+      }
+  
+      vec4 permute(vec4 x) {
+        return mod289(((x*34.0)+1.0)*x);
+      }
+  
+      vec4 taylorInvSqrt(vec4 r) {
+        return 1.79284291400159 - 0.85373472095314 * r;
+      }
+  
+      vec3 fade(vec3 t) {
+        return t*t*t*(t*(t*6.0-15.0)+10.0);
+      }
+  
+      float noise(vec3 P) {
+        vec3 i0 = mod289(floor(P)), i1 = mod289(i0 + vec3(1.0));
+        vec3 f0 = fract(P), f1 = f0 - vec3(1.0);
+        vec4 v = vec4(i0.xy, i1.xy);
+        vec4 ixy = permute(permute(v.xyxy) + v.zwzw);
+        vec4 gx0 = ixy * (1.0 / 7.0);
+        vec4 gy0 = fract(floor(gx0) * (1.0 / 7.0)) - 0.5;
+        gx0 = fract(gx0);
+        vec4 gz0 = vec4(0.5) - abs(gx0) - abs(gy0);
+        vec4 sz0 = step(gz0, vec4(0.0));
+        gx0 -= sz0 * (step(0.0, gx0) - 0.5);
+        gy0 -= sz0 * (step(0.0, gy0) - 0.5);
+        vec3 g0 = vec3(gx0.x, gy0.x, gz0.x);
+        vec3 g1 = vec3(gx0.y, gy0.y, gz0.y);
+        vec3 g2 = vec3(gx0.z, gy0.z, gz0.z);
+        vec3 g3 = vec3(gx0.w, gy0.w, gz0.w);
+        vec4 norm = taylorInvSqrt(vec4(dot(g0, g0), dot(g1, g1), dot(g2, g2), dot(g3, g3)));
+        g0 *= norm.x;
+        g1 *= norm.y;
+        g2 *= norm.z;
+        g3 *= norm.w;
+        vec4 m = max(0.6 - vec4(dot(f0, f0), dot(f1, f1), dot(f0, f0), dot(f1, f1)), 0.0);
+        m = m * m;
+        return 42.0 * dot(m*m, vec4(dot(g0, f0), dot(g1, f1), dot(g2, f0), dot(g3, f1)));
+      }
+  
       void main() {
         vColor = customColor;
-        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vOpacity = opacity;
+        vec3 pos = position;
+  
+        // Apply noise to the horizontal position only
+        pos.x += noise(vec3(position.x * 0.1, position.y * 0.1, time * 0.1)) * 0.5;
+        pos.z += noise(vec3(position.z * 0.1, position.x * 0.1, time * 0.1)) * 0.5;
+  
+        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
         gl_PointSize = size * (300.0 / -mvPosition.z) * 2.0;
         gl_Position = projectionMatrix * mvPosition;
-        vOpacity = opacity;
+        vUv = uv;
       }
     `,
       fragmentShader: `
       uniform sampler2D pointTexture;
-      uniform float opacity;
       uniform float time;
       varying vec3 vColor;
       varying float vOpacity;
+      varying vec2 vUv;
       void main() {
         vec2 uv = gl_PointCoord;
-        uv.y += time * 0.1; // Animate the texture coordinates
+        uv.y += time * 0.1;
         vec4 textureColor = texture2D(pointTexture, uv);
-        gl_FragColor = vec4(vColor, vOpacity) * textureColor;
-        gl_FragColor.rgb *= gl_FragColor.a;
+        vec4 color = vec4(vColor, vOpacity) * textureColor;
+        color.rgb *= color.a;
+        gl_FragColor = color;
       }
     `,
       blending: AdditiveBlending,
@@ -275,10 +332,11 @@ export default class WeatherNode extends BaseNode {
   
     return material;
   }
+
   
   addRain() {
     const geometry = this.createRainGeometry();
-    const material = this.createRainMaterial(0.5); // Pass the desired opacity value
+    const material = this.createRainMaterial(0.7); // Pass the desired opacity value
     this.rain = new Points(geometry, material);
     this.rain.isRainDrop = true; // 添加 isRainDrop 属性
     this.add(this.rain);
@@ -358,7 +416,7 @@ export default class WeatherNode extends BaseNode {
   update() {
     if (this.type === 'rain') {
       const delta = this.clock.getDelta();
-      this.rain.material.uniforms.time.value += delta; // Update time uniform
+      this.rain.material.uniforms.time.value += delta;
   
       const positions = this.rain.geometry.attributes.position.array;
       const velocities = this.rain.geometry.attributes.velocity.array;

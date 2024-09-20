@@ -1,4 +1,4 @@
-## 1.0.1 (2024-09-19)
+## 1.0.1 (2024-09-20)
 
 
 ### ✨ Features | 新功能
@@ -351,6 +351,7 @@
 * **components:** 优化高斯模型扇面问题 ([238d88c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/238d88c))
 * **components:** 优化高斯模型无法初始化的问题 ([78f8204](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/78f8204))
 * **components:** 优化图标文字显示 ([1988d5b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1988d5b))
+* **components:** 优化雨滴的着色器 ([9db2629](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9db2629))
 * **components:** 暂时注释掉outputpass ([ee9b5e7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ee9b5e7))
 * **components:** 增加清除剖切函数 ([27de344](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/27de344))
 * **components:** 增加helper判断 ([f49b95b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f49b95b))
