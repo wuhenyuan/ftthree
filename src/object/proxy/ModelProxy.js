@@ -150,7 +150,7 @@ export default class ModelProxy extends EffectProxy {
       this.app.off(_loadingError.type, this._logLoadingError, this);
       delete this._logLoadingError;
     }
-    
+
 
 
   }
@@ -235,7 +235,7 @@ export default class ModelProxy extends EffectProxy {
         }
         await this.load(data.url);
 
-        
+
 
 
         if (this.isReady) {
