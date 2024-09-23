@@ -448,6 +448,8 @@ class EffectManager {
       clampMax : opts.clampMax || 1.0,
       // 012345
       kernelSize: opts.blurriness || 1,
+      opacity: opts.opacity,
+      color: opts.color,
       // 是否开启blur
       blur: true,
       resolutionScale: 0.5

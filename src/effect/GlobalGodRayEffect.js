@@ -20,6 +20,8 @@ export default class GlobalGodRayEffect extends GodRaysEffect{
     sun.updateMatrix();
     super(camera, sun, opts);
     this.sun = sun;
+    this.opacity = opts.opacity;
+    this.color = opts.color;
   }
 
   set blurriness(value) {
