@@ -116,7 +116,7 @@ export default class WeatherNode extends BaseNode {
         const cloud = new Mesh(cloudGeometry, cloudMaterial);
         cloud.position.set(
           this._position[0] + Math.random() * this.area - this.area / 2,
-          this._position[1],
+          this._position[1] + 1500,
           this._position[2] + Math.random() * this.area - 450
         );
         cloud.rotation.x = 1.57;
@@ -222,7 +222,6 @@ export default class WeatherNode extends BaseNode {
       const color = new Color(0xaaaaaa);
       colors.push(color.r, color.g, color.b);
     }
-
     geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
     geometry.setAttribute('size', new Float32BufferAttribute(sizes, 1));
     geometry.setAttribute('customColor', new Float32BufferAttribute(colors, 3));
@@ -390,9 +389,9 @@ export default class WeatherNode extends BaseNode {
         let y = positions[index + 1];
         let z = positions[index + 2];
 
-        let velocityY = velocities[i * 2 + 1];
+        let velocityY = velocities[index + 1];
 
-        y += velocityY * delta;
+        y += velocityY * 200 * delta;
         x += (this.windX + (Math.random() - 0.5) * 0.5) * delta * this.windSpeed;
         z += (this.windZ + (Math.random() - 0.5) * 0.5) * delta * this.windSpeed;
 
