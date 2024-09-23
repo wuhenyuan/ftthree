@@ -13,10 +13,12 @@ export default class MaterialStyle extends BaseStyle {
     this._opacity = null;
     this._map = null;
     this._transparent = null;
+    // 双面透明物体是否强制单通道渲染，默认true
+    this._forceSinglePass = true;
   }
 
   reset(data) {
-    this.resetProperties(['map', 'color', 'mapIntensity', 'opacity', 'transparent'], data);
+    this.resetProperties(['map', 'color', 'mapIntensity', 'opacity', 'transparent', 'forceSinglePass'], data);
   }
 
   /**
@@ -132,7 +134,7 @@ export default class MaterialStyle extends BaseStyle {
 
   set transparent(value) {
     if (!BaseUtils.isValid(value)) return;
-    const _value = value;
+    const _value = !!value;
     this._transparent = _value;
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
@@ -150,6 +152,27 @@ export default class MaterialStyle extends BaseStyle {
 
   get transparent() {
     return this._transparent;
+  }
+
+  /**
+   * @description 设置/获取物体是否强制为单通道渲染
+   * @param {number} value- 是否单通道
+   */
+  set forceSinglePass(value) {
+    if (!BaseUtils.isValid(value)) return;
+    const _value = !!value;
+    this._forceSinglePass = _value;
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          material.forceSinglePass = _value;
+        });
+      }
+    });
+  }
+
+  get forceSinglePass() {
+    return this._forceSinglePass;
   }
 
   /**
