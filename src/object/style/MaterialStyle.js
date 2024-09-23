@@ -201,13 +201,15 @@ export default class MaterialStyle extends BaseStyle {
     }
 
     // 如果纹理值是null或undefined
-    if (!BaseUtils.isValid(value)) {
+    if (!BaseUtils.isValid(value) || value === 'default') {
       this.traverse(el => {
         if (!el.userData?.skipStyle) {
           this.changeMaterial(
             el,
             material => {
-              this.applyMaps(material, property);
+              let _texture = null;
+              if (value === 'default') _texture = material._getOriginal()[property];
+              this.applyMaps(material, property, _texture);
             },
             materialProperty
           );
