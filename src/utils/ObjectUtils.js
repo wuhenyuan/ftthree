@@ -360,7 +360,7 @@ class ObjectUtils {
       object.traverse(obj => {
         if (excludeTest(obj)) return;
         if (
-          (obj.geometry || obj.isIconNode || obj.isProxyGroup) &&
+          (obj.geometry || obj.isIconNode || obj.isProxyGroup || obj.isVolumeLightNode) &&
           obj.visible &&
           !obj.isWater &&
           !obj.isInstancedMesh &&
@@ -370,6 +370,7 @@ class ObjectUtils {
           const { matrixWorld } = obj;
           const b3 = obj.boxLocal.clone().applyMatrix4(matrixWorld);
           if (obj.isSprite && !obj.material.sizeAttenuation) b3.expandByScalar(20);
+          if (obj.isVolumeLightNode) b3.expandByScalar(obj.distance);
           _box3.union(b3);
         }
       });

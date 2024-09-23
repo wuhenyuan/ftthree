@@ -9,7 +9,9 @@ export default class BoxHelper extends BaseHelper {
     this.node = new BoxHelper2(undefined,0xffff00);
     ObjectUtils.utilsSetLayers(this.node, Layers.ignoreRaycast);
     this.node.material = new MeshBasicMaterial({
-      color:0xffff00
+      color:0xffff00,
+      depthTest: false,
+      depthWrite: false
     });
     this.node.isBoxHelper = true;
     this.ignoreRaycast = true;

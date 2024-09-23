@@ -1,5 +1,6 @@
 import { ShaderChunk, Color } from 'three';
 import BaseNode from '../../BaseNode';
+import Box3Mixin from '../../../box/Box3Mixin';
 
 if (!ShaderChunk.VOLUME_LIGHT_SIGN) {
   ShaderChunk.lights_pars_begin += `
@@ -89,6 +90,11 @@ export default class VolumeLightNode extends BaseNode {
     this.distance = distance;
 
     this.decay = decay;
+
+    this.boxLocal = new Box3Mixin();
+    const boxSize = 1;
+    this.boxLocal.min.set(-boxSize, -boxSize, -boxSize);
+    this.boxLocal.max.set(boxSize, boxSize, boxSize);
   }
 
   copy(source, recursive) {
