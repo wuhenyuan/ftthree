@@ -33,6 +33,7 @@ export default class KeyframeManager {
   /**
    * @description 删除关键帧动画
    * @param {String} id - 关键帧动画id
+   * @param {Boolean} deactivate - 是否退出激活状态，默认true
    */
   delete(id, deactivate = true) {
     const animation = this.animations.get(id);
