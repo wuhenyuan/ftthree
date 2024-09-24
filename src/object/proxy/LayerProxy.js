@@ -22,7 +22,6 @@ export default class LayerProxy extends BaseProxy {
     }
   }
 
-
   set visible(value) {
     if (!BaseUtils.isBoolean(value) || this._visible === value) return;
     super.visible = !!value;
@@ -50,7 +49,7 @@ export default class LayerProxy extends BaseProxy {
     super.deserialize(data);
     const complete = () => {
       if (data.complete) data.complete(this);
-    }
+    };
     this.deserializeChildren(data.children, complete);
   }
 
@@ -60,18 +59,8 @@ export default class LayerProxy extends BaseProxy {
    * @param children - 子节点内容
    * @param complete - 完成触发事件
    */
-  deserializeChildren(children, complete) {
+  async deserializeChildren(children, complete) {
     if (!children || !children.length) return;
-    // // if 假如是instance 就直接调用其根的createInstance
-    // children.forEach(el => {
-    //   const { position, rotation, scale } = el;
-    //   const obj = this.app.getObjectById(el.displayMode).createInstance();
-    //   obj.position = position;
-    //   obj.scale = scale;
-    //   obj.rotation = rotation;
-    //   this.add(obj);
-    // });
-    // if (complete) complete();
 
     const count = children.length;
     let currentCount = 0;
@@ -82,14 +71,37 @@ export default class LayerProxy extends BaseProxy {
         if (complete) complete();
       }
     };
-    children.forEach(el => {
-      this.app.objects.create({
-        ...el,
-        complete: _complete,
-        parent: this.isGroup ? null : this
-      });
-      // this.add(obj);
-    });
+
+    // eslint-disable-next-line no-restricted-syntax
+    for (const el of children) {
+      if (el.isRefMaterial) {
+        const { position, rotation, scale } = el;
+        const root = this.app.getObjectById(el.refId);
+        // eslint-disable-next-line no-await-in-loop
+        await new Promise(resolve => {
+          const checkReady = () => {
+            if (root.isReady) {
+              resolve();
+            } else {
+              setTimeout(checkReady, 50);
+            }
+          };
+          checkReady();
+        });
+        const obj = root.createInstance();
+        obj.position = position;
+        obj.scale = scale;
+        obj.rotation = rotation;
+        // this.add(obj);
+        _complete(obj);
+      } else {
+        this.app.objects.create({
+          ...el,
+          complete: _complete,
+          parent: this.isGroup ? null : this
+        });
+      }
+    }
   }
 
   removeFromParent() {

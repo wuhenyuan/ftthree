@@ -404,6 +404,7 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   changeMaterial(el, apply, materialProperty = 'material') {
+    // target.needsUpdate = true;
     ObjectUtils.utilsTraverseMaterial(el[materialProperty], apply);
   }
 }

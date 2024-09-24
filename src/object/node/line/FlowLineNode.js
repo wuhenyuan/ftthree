@@ -121,20 +121,8 @@ export default class FlowLineNode extends OverlayLineNode {
       depthTest: true,
       resolution: this.resolution,
       side: DoubleSide
-      // polygonOffset: polygonOffset || 0,
-      // polygonOffsetUnits: polygonOffsetUnits || 0,
-      // polygonOffsetFactor: polygonOffsetFactor || 0
     });
-    // this.arrowMaterial.uniforms.offset.value.x = 0.2;
-    // this.arrowMaterial.repeat.set(1, 1);
 
-    // this.planeMaterial = new MeshBasicMaterial({
-    //   map: arrowMap,
-    //   // color: soildColor,
-    //   transparent: true,
-    //   opacity,
-    //   side: DoubleSide
-    // });
   }
 
   get resolution() {
@@ -171,12 +159,6 @@ export default class FlowLineNode extends OverlayLineNode {
 
       this.lineMaterialTop.repeat.set(value.repeat, 1);
 
-      // 获取线条的最后一个点和倒数第二个点
-      // const points = this.lineGeometryBottom.geometry.attributes.position.array;
-
-      // if (value.path.length < 6) {
-      //   return [];
-      // }
       const points = value.path;
       const lastPoint = new Vector3(
         points[points.length - 3],

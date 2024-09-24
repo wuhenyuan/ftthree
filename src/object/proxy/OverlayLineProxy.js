@@ -61,11 +61,6 @@ export default class OverlayLineProxy extends BaseProxy {
       this.node.arrowMaterial.uniforms.map.value = this.arrowTexture;
       this.style[this[`_${arrowType}`]] = arrowMap;
     }
-
-    // if (this.node.line) {
-    //   this.node.planeMaterial.uniforms.map.value = this.arrowTexture;
-    //   this.style[this[`_${arrowType}`]] = arrowMap;
-    // }
   }
 
   /**
@@ -284,6 +279,12 @@ export default class OverlayLineProxy extends BaseProxy {
     return null;
   }
 
+  /**
+   * 根据线的路径动态计算
+   * @param {Array} points - 路径点数组
+   * @param {number} width - 线条宽度
+   * @returns {Float32Array} - 箭头路径
+   */
   computePointArrowPos(points, width) {
     if (points.length < 6) {
       return null;
@@ -314,6 +315,10 @@ export default class OverlayLineProxy extends BaseProxy {
     return segmentVertices;
   }
 
+  /**
+   * 更新箭头路径
+   * @param {Array} points - 路径点数组
+   */
   updateArrowPath(points) {
     if (points.length < 6) {
       this.node.arrowHelper.visible = false;
@@ -334,15 +339,6 @@ export default class OverlayLineProxy extends BaseProxy {
     const direction = new Vector3().subVectors(lastPoint, secondLastPoint).normalize();
     const length = this.width * 3;
 
-    // this.node.arrowHelper.dispose();
-    // this.node.arrowHelper = new ArrowHelper(
-    //   direction,
-    //   lastPoint,
-    //   length,
-    //   this.color,
-    //   length,
-    //   length
-    // );
     this.node.arrowHelper.setDirection(direction);
     this.node.arrowHelper.setLength(length, length, length);
     this.node.arrowHelper.position.set(lastPoint.x, lastPoint.y, lastPoint.z);
