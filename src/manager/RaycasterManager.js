@@ -346,6 +346,7 @@ export default class RaycasterManager {
         )
       );
       if (_v3.x < -1 || _v3.x > 1 || _v3.y < -1 || _v3.y > 1) return false;
+      if ((boundingClientRect.left < 0 && Math.abs(boundingClientRect.left ) > this.app.size[0]) || (boundingClientRect.top < 0 && Math.abs(boundingClientRect.top ) > this.app.size[1])) return false;
       if (
         event.clientX >= boundingClientRect.left &&
         event.clientX <= boundingClientRect.left + boundingClientRect.width
