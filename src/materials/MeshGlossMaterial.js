@@ -77,7 +77,10 @@ void RE_Direct_Gloss( const in IncidentLight directLight, const in vec3 geometry
     `RE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );`,
     // `#ifdef USE_GLOSS\n\t\treflectedLight.indirectSpecular += radiance;\n\t\treflectedLight.indirectDiffuse += iblIrradiance * RECIPROCAL_PI;\n\t#else\n\t\tRE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t#endif`
     // `#ifdef USE_GLOSS\n\t\treflectedLight.indirectSpecular += radiance;\n\t\treflectedLight.indirectDiffuse += iblIrradiance * RECIPROCAL_PI;\n\t#else\n\t\tRE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t#endif`
-    `#ifdef USE_GLOSS\n\t\treflectedLight.indirectSpecular += radiance * RECIPROCAL_PI2;\n\t\treflectedLight.indirectDiffuse += iblIrradiance * RECIPROCAL_PI2;\n\t#else\n\t\tRE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t#endif`
+    // `#ifdef USE_GLOSS\n\t\treflectedLight.indirectSpecular += radiance * RECIPROCAL_PI;\n\t\treflectedLight.indirectDiffuse += (irradiance + iblIrradiance) * RECIPROCAL_PI;\n\t#else\n\t\tRE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t#endif`
+    // `#ifdef USE_GLOSS\n\t\treflectedLight.indirectSpecular += radiance * RECIPROCAL_PI;\n\t\treflectedLight.indirectDiffuse += (irradiance * RECIPROCAL_PI2 + iblIrradiance * RECIPROCAL_PI);\n\t#else\n\t\tRE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t#endif`
+    // `#ifdef USE_GLOSS\n\t\treflectedLight.indirectSpecular += radiance * RECIPROCAL_PI;\n\t\treflectedLight.indirectDiffuse += iblIrradiance * RECIPROCAL_PI2;\n\t#else\n\t\tRE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t#endif`
+    `#ifdef USE_GLOSS\n\t\treflectedLight.indirectSpecular += radiance * RECIPROCAL_PI2;\n\t\treflectedLight.indirectDiffuse += material.diffuseColor * iblIrradiance * RECIPROCAL_PI;\n\t#else\n\t\tRE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t#endif`
   );
 
   ShaderChunk.envmap_physical_pars_fragment = ShaderChunk.envmap_physical_pars_fragment.replace(
@@ -98,7 +101,7 @@ export default class MeshGlossMaterial extends MeshStandardMaterial {
     /**
      * 定义材质中光线的颜色
      */
-    this.glossColor = new Color(1, 1, 1);
+    this.glossColor = new Color(0.25614, 0.25614, 0.25614);  // 8a8a8a
     /**
      * 定义材质中高光的锐利程度。
      * 值越大越锐利，给结果带来更有光泽的感觉。
@@ -125,12 +128,17 @@ export default class MeshGlossMaterial extends MeshStandardMaterial {
 
     shader.fragmentShader = shader.fragmentShader.replace(
       `vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular`,
-      `vec3 totalSpecular = material.glossColor * (reflectedLight.directSpecular + reflectedLight.indirectSpecular)`
+      // `vec3 totalSpecular = material.glossColor * (reflectedLight.directSpecular * RECIPROCAL_PI + reflectedLight.indirectSpecular)`
+      `vec3 totalSpecular = material.glossColor * (reflectedLight.directSpecular) + (reflectedLight.indirectSpecular)`
     );
 
     shader.fragmentShader = shader.fragmentShader.replace(
       `vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse`,
-      `vec3 totalDiffuse = material.diffuseColor * (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse)`
+      // `vec3 totalDiffuse =  material.diffuseColor * (reflectedLight.directDiffuse * RECIPROCAL_PI + reflectedLight.indirectDiffuse)`
+      `vec3 totalDiffuse =  material.diffuseColor * (reflectedLight.directDiffuse * RECIPROCAL_PI) + reflectedLight.indirectDiffuse`
+      // `vec3 totalDiffuse =  material.diffuseColor`
+      // `vec3 totalDiffuse = iblIrradiance * RECIPROCAL_PI2`
+      // `vec3 totalDiffuse = (RECIPROCAL_PI * material.diffuseColor * reflectedLight.directDiffuse) + reflectedLight.indirectDiffuse`
     );
 
     const scope = this;
