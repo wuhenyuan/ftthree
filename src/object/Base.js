@@ -102,7 +102,7 @@ export default class Base {
   set px(value) {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
-      const pos = this.position;
+      const pos = this._position;
       if (BaseUtils.isArray(pos)) pos[0] = value;
       target.position.x = Number(value);
     }
@@ -123,7 +123,7 @@ export default class Base {
   set py(value) {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
-      const pos = this.position;
+      const pos = this._position;
       if (BaseUtils.isArray(pos)) pos[1] = value;
       target.position.y = Number(value);
     }
@@ -144,7 +144,7 @@ export default class Base {
   set pz(value) {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
-      const pos = this.position;
+      const pos = this._position;
       if (BaseUtils.isArray(pos)) pos[2] = value;
       target.position.z = Number(value);
     }
@@ -253,7 +253,7 @@ export default class Base {
   set rx(value) {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
-      const { rotation } = this;
+      const rotation = this._rotation;
       if (BaseUtils.isArray(rotation)) rotation[0] = value;
       target.rotation.x = MathTool.angleToRadian(value);
     }
@@ -273,7 +273,7 @@ export default class Base {
   set ry(value) {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
-      const { rotation } = this;
+      const rotation = this._rotation;
       if (BaseUtils.isArray(rotation)) rotation[1] = value;
       target.rotation.y = MathTool.angleToRadian(value);
     }
@@ -293,7 +293,7 @@ export default class Base {
   set rz(value) {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
-      const { rotation } = this;
+      const rotation = this._rotation;
       if (BaseUtils.isArray(rotation)) rotation[2] = value;
       target.rotation.z = MathTool.angleToRadian(value);
     }
@@ -333,7 +333,7 @@ export default class Base {
   set sx(value) {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
-      const { scale } = this;
+      const scale = this._scale;
       if (BaseUtils.isArray(scale)) scale[0] = value;
       target.scale.x = Number(value);
     }
@@ -353,7 +353,7 @@ export default class Base {
   set sy(value) {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
-      const { scale } = this;
+      const scale = this._scale;
       if (BaseUtils.isArray(scale)) scale[1] = value;
       target.scale.y = Number(value);
     }
@@ -373,7 +373,7 @@ export default class Base {
   set sz(value) {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
-      const { scale } = this;
+      const scale = this._scale;
       if (BaseUtils.isArray(scale)) scale[2] = value;
       target.scale.z = Number(value);
     }
