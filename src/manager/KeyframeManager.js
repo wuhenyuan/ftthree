@@ -21,7 +21,7 @@ export default class KeyframeManager {
    */
   create(name, id, tracks) {
     if (this.animations.has(id)) {
-      this.delete(id);
+      this.delete(id, false);
       console.warn('存在该id的关键帧动画，移除旧的关键帧动画！');
     }
     const animation = new KeyframeAnimation(name, id, tracks, this);
@@ -34,11 +34,14 @@ export default class KeyframeManager {
    * @description 删除关键帧动画
    * @param {String} id - 关键帧动画id
    */
-  delete(id) {
+  delete(id, deactivate = true) {
     const animation = this.animations.get(id);
-    animation.stop();
+
+    animation.stop(!deactivate);
+    
     animation.dispose();
     this.animations.delete(id);
+  
   }
 
   /**
