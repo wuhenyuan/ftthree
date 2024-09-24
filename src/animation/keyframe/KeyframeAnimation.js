@@ -190,6 +190,7 @@ export default class KeyframeAnimation {
     if (!id || !this.list[id]) return;
     const track = this.list[id];
     ObjectUtils.utilsArrayRemoveNode(this.tracks, track);
+    track.dispose();
     this.list[id] = null;
   }
 

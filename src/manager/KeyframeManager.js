@@ -21,15 +21,24 @@ export default class KeyframeManager {
    */
   create(name, id, tracks) {
     if (this.animations.has(id)) {
-      const animation = this.animations.get(id);
-      animation.stop();
-      this.animations.delete(id);
+      this.delete(id);
       console.warn('存在该id的关键帧动画，移除旧的关键帧动画！');
     }
     const animation = new KeyframeAnimation(name, id, tracks, this);
     this.animations.set(id, animation);
 
     return animation;
+  }
+
+  /**
+   * @description 删除关键帧动画
+   * @param {String} id - 关键帧动画id
+   */
+  delete(id) {
+    const animation = this.animations.get(id);
+    animation.stop();
+    animation.dispose();
+    this.animations.delete(id);
   }
 
   /**
