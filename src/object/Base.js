@@ -92,7 +92,7 @@ export default class Base {
 
   // 避免暴露后被直接修改
   get position() {
-    return (this._position || this.node.position.toArray()).slice();
+    return (this._position || this.getTarget().position.toArray()).slice();
   }
 
   /**
@@ -111,7 +111,8 @@ export default class Base {
   get px() {
     if (this.position && this.position.length) return this.position[0];
 
-    if (this.node.position) return this.node.position.x;
+    const target = this.getTarget();
+    if (target?.position) return target.position.x;
     return null;
   }
 
@@ -131,7 +132,8 @@ export default class Base {
   get py() {
     if (this.position && this.position.length) return this.position[1];
 
-    if (this.node.position) return this.node.position.y;
+    const target = this.getTarget();
+    if (target?.position) return target.position.y;
     return null;
   }
 
@@ -151,7 +153,8 @@ export default class Base {
   get pz() {
     if (this.position && this.position.length) return this.position[2];
 
-    if (this.node.position) return this.node.position.z;
+    const target = this.getTarget();
+    if (target?.position) return target.position.z;
     return null;
   }
 
