@@ -190,22 +190,20 @@ export default {
               "show": true,
               "type": "weather",
               "tabsName": "特效1",
-              "index": "Uw6LPvqs-Wehh-405v-8qVz-cXHysddK6Uix",
-              "size": 30,
-              "count": 30000,
-              "speed": 10,
-              "area": 1000,
-              "isThunder": false,
-              "isCloud": false,
+              "index": "x82jneqT-4Omm-4zd0-bL8c-e6vPStPupIfu",
+              "size": 10,
+              "count": 5000,
+              "speed": 0.2,
+              "area": 3000,
               "position": [
                   0,
                   0,
                   0
               ],
               "sizeAttenuation": true,
-              "weatherType": "rain",
-              "name": "Uw6LPvqs-Wehh-405v-8qVz-cXHysddK6Uix",
-              "id": "Uw6LPvqs-Wehh-405v-8qVz-cXHysddK6Uix",
+              "weatherType": "snow",
+              "name": "x82jneqT-4Omm-4zd0-bL8c-e6vPStPupIfu",
+              "id": "x82jneqT-4Omm-4zd0-bL8c-e6vPStPupIfu",
               "visible": true
           }
       ],
@@ -320,25 +318,6 @@ export default {
                   "strength": 0.1,
                   "radius": 5,
                   "threshold": 0
-              },
-              "godRay": {
-                  "enable": false,
-                  "blurriness": 1,
-                  "resolutionScale": 0.5,
-                  "radius": 40,
-                  "density": 0.96,
-                  "decay": 0.98,
-                  "weight": 0.3,
-                  "exposure": 0.54,
-                  "clampMax": 1,
-                  "opacity": 1,
-                  "samples": 32,
-                  "color": "rgba(255,221,170,1)",
-                  "position": [
-                      1500,
-                      150,
-                      1500
-                  ]
               },
               "colorCorrect": {
                   "enable": true,
@@ -12219,13 +12198,7 @@ export default {
                       "direction": 0,
                       "flowSpeed": 300,
                       "normalMap": "http://10.0.3.243:60034/version-test/scene/16082/009a2aef-39c2-44fe-a7b2-488374358825.jpg",
-                      "envMapRotation": {
-                          "isEuler": true,
-                          "_x": 0,
-                          "_y": 0.10471975511965978,
-                          "_z": 0,
-                          "_order": "XYZ"
-                      },
+                      "envMapRotation": 6,
                       "normalXScale": 1,
                       "normalYScale": 1,
                       "xMapAnimationFactor": 0,
@@ -12516,13 +12489,7 @@ export default {
                                       "wireframeOpacity": 1,
                                       "envMap": [],
                                       "index": "8n6IsoG0-iWcu-49Xi-8hJd-KMMHg2G8tHlM",
-                                      "envMapRotation": {
-                                          "isEuler": true,
-                                          "_x": 0,
-                                          "_y": 0,
-                                          "_z": 0,
-                                          "_order": "XYZ"
-                                      },
+                                      "envMapRotation": 0,
                                       "normalXScale": 1,
                                       "normalYScale": 1,
                                       "xMapAnimationFactor": 0,
@@ -12795,13 +12762,7 @@ export default {
                                       "wireframeOpacity": 1,
                                       "envMap": [],
                                       "index": "1O6tlMry-PbHy-4Qa2-875X-X9Nmv7qOsisx",
-                                      "envMapRotation": {
-                                          "isEuler": true,
-                                          "_x": 0,
-                                          "_y": 0,
-                                          "_z": 0,
-                                          "_order": "XYZ"
-                                      },
+                                      "envMapRotation": 0,
                                       "normalXScale": 1,
                                       "normalYScale": 1,
                                       "xMapAnimationFactor": 0,
@@ -13074,13 +13035,7 @@ export default {
                                       "wireframeOpacity": 1,
                                       "envMap": [],
                                       "index": "vPtgabdP-bcdW-4h6j-8SRr-3UJ1nm9Gdp7m",
-                                      "envMapRotation": {
-                                          "isEuler": true,
-                                          "_x": 0,
-                                          "_y": 0,
-                                          "_z": 0,
-                                          "_order": "XYZ"
-                                      },
+                                      "envMapRotation": 0,
                                       "normalXScale": 1,
                                       "normalYScale": 1,
                                       "xMapAnimationFactor": 0,
@@ -13353,13 +13308,7 @@ export default {
                                       "wireframeOpacity": 1,
                                       "envMap": [],
                                       "index": "s17ejNxy-h9IK-4W1J-8deb-a8HmoreTPxW7",
-                                      "envMapRotation": {
-                                          "isEuler": true,
-                                          "_x": 0,
-                                          "_y": 0,
-                                          "_z": 0,
-                                          "_order": "XYZ"
-                                      },
+                                      "envMapRotation": 0,
                                       "normalXScale": 1,
                                       "normalYScale": 1,
                                       "xMapAnimationFactor": 0,
@@ -13632,13 +13581,7 @@ export default {
                                       "wireframeOpacity": 1,
                                       "envMap": [],
                                       "index": "mPLwK8HM-amhz-4NNp-8t6s-ziK0IhIyq0eg",
-                                      "envMapRotation": {
-                                          "isEuler": true,
-                                          "_x": 0,
-                                          "_y": 0,
-                                          "_z": 0,
-                                          "_order": "XYZ"
-                                      },
+                                      "envMapRotation": 0,
                                       "normalXScale": 1,
                                       "normalYScale": 1,
                                       "xMapAnimationFactor": 0,
@@ -13911,13 +13854,7 @@ export default {
                                       "wireframeOpacity": 1,
                                       "envMap": [],
                                       "index": "Ig0QcRwV-pnP8-4lc6-9Pij-b4GTzedw7rRK",
-                                      "envMapRotation": {
-                                          "isEuler": true,
-                                          "_x": 0,
-                                          "_y": 0,
-                                          "_z": 0,
-                                          "_order": "XYZ"
-                                      },
+                                      "envMapRotation": 0,
                                       "normalXScale": 1,
                                       "normalYScale": 1,
                                       "xMapAnimationFactor": 0,
@@ -14190,13 +14127,7 @@ export default {
                                       "wireframeOpacity": 1,
                                       "envMap": [],
                                       "index": "dheGl2j4-evgT-4Mn4-8Xga-7pomp1anfz7O",
-                                      "envMapRotation": {
-                                          "isEuler": true,
-                                          "_x": 0,
-                                          "_y": 0,
-                                          "_z": 0,
-                                          "_order": "XYZ"
-                                      },
+                                      "envMapRotation": 0,
                                       "normalXScale": 1,
                                       "normalYScale": 1,
                                       "xMapAnimationFactor": 0,
@@ -14469,13 +14400,7 @@ export default {
                                       "wireframeOpacity": 1,
                                       "envMap": [],
                                       "index": "cSl1fIXk-Q0In-4xt4-83Lg-nPSQcj0fdaHV",
-                                      "envMapRotation": {
-                                          "isEuler": true,
-                                          "_x": 0,
-                                          "_y": 0,
-                                          "_z": 0,
-                                          "_order": "XYZ"
-                                      },
+                                      "envMapRotation": 0,
                                       "normalXScale": 1,
                                       "normalYScale": 1,
                                       "xMapAnimationFactor": 0,
@@ -14748,13 +14673,7 @@ export default {
                                       "wireframeOpacity": 1,
                                       "envMap": [],
                                       "index": "Mor86sGP-h1k1-49ax-8sNR-0qQ1ROffpMir",
-                                      "envMapRotation": {
-                                          "isEuler": true,
-                                          "_x": 0,
-                                          "_y": 0,
-                                          "_z": 0,
-                                          "_order": "XYZ"
-                                      },
+                                      "envMapRotation": 0,
                                       "normalXScale": 1,
                                       "normalYScale": 1,
                                       "xMapAnimationFactor": 0,
@@ -15027,13 +14946,7 @@ export default {
                                       "wireframeOpacity": 1,
                                       "envMap": [],
                                       "index": "3v8yjaI5-j791-4Uuu-9n88-vlygPbxRssu5",
-                                      "envMapRotation": {
-                                          "isEuler": true,
-                                          "_x": 0,
-                                          "_y": 0,
-                                          "_z": 0,
-                                          "_order": "XYZ"
-                                      },
+                                      "envMapRotation": 0,
                                       "normalXScale": 1,
                                       "normalYScale": 1,
                                       "xMapAnimationFactor": 0,
@@ -15306,13 +15219,7 @@ export default {
                                       "wireframeOpacity": 1,
                                       "envMap": [],
                                       "index": "zVfPJ1y2-XurT-4qwX-8R31-G5J01P3Vt2Ty",
-                                      "envMapRotation": {
-                                          "isEuler": true,
-                                          "_x": 0,
-                                          "_y": 0,
-                                          "_z": 0,
-                                          "_order": "XYZ"
-                                      },
+                                      "envMapRotation": 0,
                                       "normalXScale": 1,
                                       "normalYScale": 1,
                                       "xMapAnimationFactor": 0,

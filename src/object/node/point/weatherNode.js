@@ -9,7 +9,7 @@
 
 import {
   Mesh,
-  Vector3,
+  // Vector3,
   Clock,
   PlaneGeometry,
   // MeshBasicMaterial,
@@ -23,8 +23,8 @@ import {
   Float32BufferAttribute,
   PointsMaterial,
   Points,
-  Box3,
-  BufferAttribute
+  // Box3,
+  // BufferAttribute
   // RGBAFormat
 } from 'three';
 import BaseNode from '../BaseNode';
@@ -140,13 +140,12 @@ export default class WeatherNode extends BaseNode {
   }
 
   createGeometry(colorAttr, typeNum) {
-    // 通过自定义几何体设置粒子位置
     const geoms = [];
     for (let k = 0; k < typeNum; k++) {
       const geometry = new BufferGeometry();
       const vertices = [];
-      this.positions = [];
       const colors = [];
+      const sizes = [];
       const velocities = [];
       for (let i = 0; i < this.count; i++) {
         vertices.push(
@@ -154,44 +153,67 @@ export default class WeatherNode extends BaseNode {
           this._position[1] + Math.random() * this.area,
           this._position[2] + Math.random() * this.area - this.area / 2
         );
-        velocities.push(Math.random() - 0.5 / 3, this.speed + Math.random() / 5);
-
-        // 颜色随机明暗度
+        sizes.push(this.size); // 为每个粒子设置尺寸
+        velocities.push((Math.random() - 0.5) / 3, -(this.speed + Math.random() / 5), (Math.random() - 0.5) / 3); // 确保速度向下
+  
         const color = new Color(colorAttr);
         const asHSL = {};
         color.getHSL(asHSL);
         color.setHSL(asHSL.h, asHSL.s, asHSL.l * Math.random());
         colors.push(color.r, color.g, color.b);
       }
-      this.positions = vertices;
       geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
       geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
-      geometry.setAttribute('velocity', new Float32BufferAttribute(velocities, 2)); // xy两个方向上的偏移量
+      geometry.setAttribute('size', new Float32BufferAttribute(sizes, 1)); // 添加尺寸属性
+      geometry.setAttribute('velocity', new Float32BufferAttribute(velocities, 3)); // 确保速度有三个分量
       geoms.push(geometry);
     }
-
     return geoms;
   }
 
   createMaterial(texturePath, typeNum) {
-    // 使用图片纹理材质
     const materials = [];
     for (let i = 0; i < typeNum; i++) {
       const texture = new TextureLoader().load(texturePath[i]);
-      const material = new PointsMaterial({
-        size: this.size,
-        map: texture, // 纹理
-        transparent: true, // 透明
-        opacity: 0.6, // 透明度
-        depthTest: false, // 可以去掉texture的黑色背景
-        blending: AdditiveBlending, // 融合模式
-        sizeAttenuation: this.sizeAttenuation // 粒子远小近大
+      const material = new ShaderMaterial({
+        uniforms: {
+          pointTexture: { value: texture },
+          opacity: { value: 0.8 },
+          size: {value: 10}
+        },
+        vertexShader: `
+          uniform float opacity;
+          attribute float size;
+          attribute vec3 color;
+          varying vec3 vColor;
+          varying float vOpacity;
+          void main() {
+            vColor = color;
+            vOpacity = opacity;
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = size * (500.0 / -mvPosition.z); // Increase size
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D pointTexture;
+          varying vec3 vColor;
+          varying float vOpacity;
+          void main() {
+            vec4 textureColor = texture2D(pointTexture, gl_PointCoord);
+            if (textureColor.a < 0.5) discard; // Discard pixels with low alpha
+            gl_FragColor = vec4(vColor, vOpacity) * textureColor;
+          }
+        `,
+        blending: AdditiveBlending,
+        depthTest: false,
+        transparent: true
       });
       materials.push(material);
     }
     return materials;
   }
-
+  
   addParticle(texturePath, typeNum) {
     this.geometrys = this.createGeometry(0xcccccc, typeNum);
     const materials = this.createMaterial(texturePath, typeNum);
@@ -431,30 +453,35 @@ export default class WeatherNode extends BaseNode {
       }
     }
     if (this.type === 'snow') {
+      console.log('Updating snow particles');
       this.geometrys.forEach(points => {
         const postBufferAttr = points.getAttribute('position');
         const velBufferAttr = points.getAttribute('velocity');
         for (let i = 0; i < postBufferAttr.count; i++) {
           let posX = postBufferAttr.getX(i);
           let posY = postBufferAttr.getY(i);
-
-          let velX = velBufferAttr.getX(i);
+          let posZ = postBufferAttr.getZ(i);
+  
+          const velX = velBufferAttr.getX(i);
           const velY = velBufferAttr.getY(i);
-
-          if (this.speed !== 0) {
-            posX -= velX;
-            posY -= velY;
+          const velZ = velBufferAttr.getZ(i);
+  
+          // 根据速度更新位置
+          posX += velX;
+          posY += velY;
+          posZ += velZ;
+  
+          // 如果粒子超出边界，重置位置
+          if (posY < 0) {
+            posY = this._position[1] + Math.random() * this.area;
+            posX = this._position[0] + Math.random() * this.area - this.area / 2;
+            posZ = this._position[2] + Math.random() * this.area - this.area / 2;
           }
-
-          if (posX <= -20 || posX >= 20) velX *= -1;
-          if (posY <= 0) posY = this.area;
-
-          postBufferAttr.setX(i, posX);
-          postBufferAttr.setY(i, posY);
-          velBufferAttr.setX(i, velX);
+  
+          // 更新属性
+          postBufferAttr.setXYZ(i, posX, posY, posZ);
         }
         postBufferAttr.needsUpdate = true;
-        velBufferAttr.needsUpdate = true;
       });
     }
   }
