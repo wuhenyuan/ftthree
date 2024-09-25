@@ -453,7 +453,6 @@ export default class WeatherNode extends BaseNode {
       }
     }
     if (this.type === 'snow') {
-      console.log('Updating snow particles');
       this.geometrys.forEach(points => {
         const postBufferAttr = points.getAttribute('position');
         const velBufferAttr = points.getAttribute('velocity');
