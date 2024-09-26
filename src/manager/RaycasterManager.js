@@ -334,11 +334,14 @@ export default class RaycasterManager {
   getIntersectDom(event) {
     const results = [];
     ComputeZOrder.icons.sort((a, b) => a._zOrder - b._zOrder); // 先排序
+    const cameraDir = this.app.camera.object.getWorldDirection(_v3).clone();
     // eslint-disable-next-line consistent-return
     ComputeZOrder.icons.some(el => {
       const dom = el.css3d.element.querySelector('.icon-background');
       const boundingClientRect = dom.getBoundingClientRect();
       _v3.setFromMatrixPosition(el.css3d.matrixWorld);
+      const dotV = _v3.clone().sub(this.app.camera.object.position).normalize().dot(cameraDir);
+      if (dotV < -0.5) return false;
       _v3.applyMatrix4(
         ObjectUtils.utilsMultiplies(
           this.app.activeCamera.matrixWorldInverse,

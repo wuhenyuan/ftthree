@@ -16,6 +16,10 @@ class CameraController extends BaseController {
    */
   constructor(app) {
     super(app);
+
+    this.isCameraController = true;
+    this.isKeyframePermit = true;
+
     this.orbit = new OrbitControls(this.object, this.app.domElement);
 
     this.enableRange = false; // 是否约束范围
@@ -186,7 +190,11 @@ class CameraController extends BaseController {
       const lastMax = this.orbit.maxDistance;
       this.orbit.minDistance = _min;
       this.orbit.maxDistance = _max;
-      if (ObjectUtils.utilsFloatEqual(_min, lastMin, 10) && ObjectUtils.utilsFloatEqual(_max, lastMax, 10)) return;
+      if (
+        ObjectUtils.utilsFloatEqual(_min, lastMin, 10) &&
+        ObjectUtils.utilsFloatEqual(_max, lastMax, 10)
+      )
+        return;
       this.updateDistance();
     }
   }
@@ -537,6 +545,51 @@ class CameraController extends BaseController {
     return this.orbit.target.toArray();
   }
 
+   /**
+   * @description 设置/获取目标点x的值
+   * @param {number} value - target.x
+   */
+   set tx(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      this.orbit.target.x = Number(value);
+      this.update(true);
+    }
+  }
+
+  get tx() {
+    return this.orbit.target.x;
+  }
+
+  /**
+   * @description 设置/获取目标点y的值
+   * @param {number} value - target.y
+   */
+  set ty(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      this.orbit.target.y = Number(value);
+      this.update(true);
+    }
+  }
+
+  get ty() {
+    return this.orbit.target.y;
+  }
+
+  /**
+   * @description 设置/获取目标点z的值
+   * @param {number} value - target.z
+   */
+  set tz(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      this.orbit.target.z = Number(value);
+      this.update(true);
+    }
+  }
+
+  get tz() {
+    return this.orbit.target.z;
+  }
+
   /**
    * @description 设置/获取摄像机坐标点
    */
@@ -549,6 +602,51 @@ class CameraController extends BaseController {
 
   get position() {
     return this.object.position.toArray();
+  }
+
+  /**
+   * @description 设置/获取坐标点x的值
+   * @param {number} value - poxition.x
+   */
+  set px(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      this.object.position.x = Number(value);
+      this.update(true);
+    }
+  }
+
+  get px() {
+    return this.object.position.x;
+  }
+
+  /**
+   * @description 设置/获取坐标点y的值
+   * @param {number} value - poxition.y
+   */
+  set py(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      this.object.position.y = Number(value);
+      this.update(true);
+    }
+  }
+
+  get py() {
+    return this.object.position.y;
+  }
+
+  /**
+   * @description 设置/获取坐标点z的值
+   * @param {number} value - poxition.z
+   */
+  set pz(value) {
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      this.object.position.z = Number(value);
+      this.update(true);
+    }
+  }
+
+  get pz() {
+    return this.object.position.z;
   }
 
   /**

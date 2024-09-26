@@ -100,6 +100,9 @@ export default class ObjectManager {
     this.guassianLayer = new Group();
     this.guassianLayer.name = 'guassianLayer';
     this.app.scene.add(this.guassianLayer);
+
+
+    this.save2Tree('CameraController', this.app.camera);
   }
 
   /**

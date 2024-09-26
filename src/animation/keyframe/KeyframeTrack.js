@@ -12,7 +12,10 @@ const PropertyMapping = {
   'rotation.z': 'rz',
   'scale.x': 'sx',
   'scale.y': 'sy',
-  'scale.z': 'sz'
+  'scale.z': 'sz',
+  'target.x': 'tx',
+  'target.y': 'ty',
+  'target.z': 'tz',
 };
 
 // 关键帧轨迹
@@ -76,10 +79,9 @@ export default class KeyframeTrack {
     return (
       !!(
         this._enabled &&
-        this.target.isProxy &&
         this.propertyObject &&
         this.propertyObject[this.propertyName] !== undefined
-      ) && this.values.length > 1 && this.target.node && !this.target.node._signDisposed
+      ) && this.values.length > 1 && (this.target.node && !this.target.node._signDisposed || !this.target.node)
     );
   }
 

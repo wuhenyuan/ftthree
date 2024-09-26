@@ -161,7 +161,7 @@ export default class KeyframeAnimation {
     if (!property) return null;
     if (!this.list[trackId]) {
       const key = new KeyframeTrack(targetId, trackId, property, values, type, this);
-      if (!key.target.isProxy) {
+      if (!key.target.isKeyframePermit) {
         console.warn('添加失败：无效目标id!', targetId);
         key.dispose();
         return null;
