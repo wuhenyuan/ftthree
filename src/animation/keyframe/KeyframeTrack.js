@@ -317,6 +317,7 @@ export default class KeyframeTrack {
     _interpolant.sampleValues = sampleValues;
     _interpolant.valueSize = this.valueSize;
     _interpolant.resultBuffer = this.buffer;
+    _interpolant.colors = {};
   }
 
   _accumulate(accuIndex) {
