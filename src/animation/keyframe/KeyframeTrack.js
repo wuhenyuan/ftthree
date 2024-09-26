@@ -79,7 +79,7 @@ export default class KeyframeTrack {
         this.target.isProxy &&
         this.propertyObject &&
         this.propertyObject[this.propertyName] !== undefined
-      ) && this.values.length > 1
+      ) && this.values.length > 1 && this.target.node && !this.target.node._signDisposed
     );
   }
 

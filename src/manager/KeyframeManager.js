@@ -27,6 +27,9 @@ export default class KeyframeManager {
     const animation = new KeyframeAnimation(name, id, tracks, this);
     this.animations.set(id, animation);
 
+    this._activateAnimation(animation);
+    animation.pause();
+
     return animation;
   }
 
