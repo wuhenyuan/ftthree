@@ -75,7 +75,7 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   get target() {
-    return this.node.target.position;
+    return [...this.node.target.position];
   }
 
   set target(value) {
