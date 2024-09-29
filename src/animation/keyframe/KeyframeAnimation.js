@@ -60,6 +60,8 @@ export default class KeyframeAnimation {
     this.clampWhenFinished = true;
     // 倒退到初始位置
     this.backToBegin = false; 
+    // 是否强制更新
+    this.forceUpdate = false;
   }
 
   /**
@@ -87,6 +89,7 @@ export default class KeyframeAnimation {
   set currTime(value) {
     if (this.enabled) {
       this._currTime = Math.min(Math.max(value, 0), this.duration);
+      this.forceUpdate = true;
       this.pause();
     }
   }
@@ -284,9 +287,11 @@ export default class KeyframeAnimation {
         if (this.tracks[j].enabled) {
           this.tracks[j]._interpolant.evaluate(clipTime);
           this.tracks[j]._accumulate(accuIndex, weight);
-          this.tracks[j].apply(accuIndex);
+          this.tracks[j].apply(accuIndex, this.forceUpdate);
         }
       }
+
+      this.forceUpdate = false;
     }
   }
 

@@ -232,13 +232,13 @@ export default class KeyframeTrack {
     this.owner._resetDuration(this.values[this.values.length - 1].time);
   }
 
-  apply(accuIndex) {
+  apply(accuIndex, forceUpdate) {
     const stride = this.valueSize;
     const { buffer } = this;
     const offset = accuIndex * stride + stride;
 
     for (let i = stride, e = stride + stride; i !== e; ++i) {
-      if (buffer[i] !== buffer[i + stride]) {
+      if (buffer[i] !== buffer[i + stride] || forceUpdate) {
         // 更新代理信息
         this.setCurrValue(buffer, offset);
         break;
