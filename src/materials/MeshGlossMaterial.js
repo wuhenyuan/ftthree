@@ -13,7 +13,33 @@ void RE_Direct_Gloss( const in IncidentLight directLight, const in vec3 geometry
     float specComp=max(0.,dot(gNormal,angleW));  // dotNH
     float glossiness = material.glossiness;
     specComp=pow(specComp,max(1.,glossiness));
-    reflectedLight.directSpecular += specComp * directLight.specular;
+    reflectedLight.directSpecular += specComp * directLight.specular * irradiance;
+
+
+    // vec3 gNormal = normalize(geometryNormal);
+    // vec3 lDirection = normalize(directLight.direction);
+    // vec3 gViewDir = normalize(geometryViewDir);
+    
+    // float ndl = saturate(dot(gNormal, lDirection));
+    // vec3 irradiance = ndl * directLight.color;
+    // reflectedLight.directDiffuse += irradiance;
+
+    // // 计算半向量
+    // vec3 halfDir = normalize(gViewDir + lDirection);
+    
+    // // 使用 GGX 或者 Blinn-Phong 来平滑高光部分
+    // float dotNH = saturate(dot(gNormal, halfDir));
+    // float dotVH = saturate(dot(gViewDir, halfDir));
+
+    // float glossiness = material.glossiness;
+    
+    // vec3 F = F_Schlick(directLight.specular, 1.0, dotVH);  // Fresnel
+    // float G = 0.25;  // 几何遮蔽
+    // // float D = D_BlinnPhong( glossiness dotNH);  // 微观法线分布
+    // float D = RECIPROCAL_PI * ( glossiness * 0.5 + 1.0 ) * pow( dotNH, glossiness );  // 微观法线分布
+    
+    // vec3 specular = F * (G * D);
+    // reflectedLight.directSpecular += specular * directLight.specular * irradiance;
 }
 \n#define RE_Direct2\t\t\tRE_Direct_Gloss
 `;
