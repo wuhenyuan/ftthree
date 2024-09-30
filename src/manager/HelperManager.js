@@ -175,11 +175,14 @@ export default class HelperManager {
         this.setBoxLocal(target, true);
         _boxLocal.copy(target.boxLocal);
       } else {
-        target.traverse(el => {
-          if (!el.isMesh && !el.isIconNode && !el.isProxyGroup && !el.isVolumeLightNode) {
-            if (el.boxLocal) el.boxLocal.makeEmpty();
-          }
-        }); // 兼容内部发生改变后强制更新
+        if (!target.refMaterialRoot) {
+          target.traverse(el => {
+            if (!el.isMesh && !el.isIconNode && !el.isProxyGroup && !el.isVolumeLightNode) {
+              if (el.boxLocal) el.boxLocal.makeEmpty();
+            }
+          }); // 兼容内部发生改变后强制更新
+        }
+
         if ((!target.boxLocal || target.boxLocal.isEmpty()) && !target.isProxyGroup) {
           // 引用模型没有实体不需重新计算
           this.setBoxLocal(target);

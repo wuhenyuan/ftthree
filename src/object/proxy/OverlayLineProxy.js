@@ -316,7 +316,7 @@ export default class OverlayLineProxy extends BaseProxy {
   }
 
   /**
-   * 更新箭头路径
+   *  更新
    * @param {Array} points - 路径点数组
    */
   updateArrowPath(points) {

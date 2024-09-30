@@ -37,7 +37,7 @@ export default class LayerProxy extends BaseProxy {
   /**
    *  序列化方法
    */
-  serialize() {} //
+  serialize() {}
 
   /**
    * 反序列化方法
@@ -88,10 +88,13 @@ export default class LayerProxy extends BaseProxy {
           };
           checkReady();
         });
-        const obj = root.createInstance();
+        root.node.refMaterialRoot = true;
+        const obj = root.createInstance(undefined, el.id);
         obj.position = position;
         obj.scale = scale;
         obj.rotation = rotation;
+        // obj.node.proxyGroup.isRefMaterial = true;
+        // obj.node.proxyGroup.refMaterial = el.refId;
         // this.add(obj);
         _complete(obj);
       } else {

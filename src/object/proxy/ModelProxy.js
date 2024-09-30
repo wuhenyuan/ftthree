@@ -134,7 +134,7 @@ export default class ModelProxy extends EffectProxy {
       // console.log(accessibleUrl, size, contentType);
 
       if (this._removed) {
-      // 已被移除
+        // 已被移除
         console.log('_removed');
         return;
       }
@@ -150,9 +150,6 @@ export default class ModelProxy extends EffectProxy {
       this.app.off(_loadingError.type, this._logLoadingError, this);
       delete this._logLoadingError;
     }
-
-
-
   }
 
   attachModel(model, animations) {
@@ -227,16 +224,13 @@ export default class ModelProxy extends EffectProxy {
       if (data.useStyle !== undefined) this.useStyle = data.useStyle; // 对象是否允许修改材质样式
       if (data.parent?.isProxy) this.parent = data.parent;
       if (this.node) {
-        this._logLoadingError = (res) => {
+        this._logLoadingError = res => {
           if (res.url === data.url) {
             data.error?.();
-            this.app.off(_loadingError.type, this._logLoadingError, this)
+            this.app.off(_loadingError.type, this._logLoadingError, this);
           }
-        }
+        };
         await this.load(data.url);
-
-
-
 
         if (this.isReady) {
           this.deserializeAfterReady(data);
@@ -452,9 +446,9 @@ export default class ModelProxy extends EffectProxy {
    * @param {object} object - 代理对象，如果不传会新建一个
    * @returns instance
    */
-  createInstance(object) {
+  createInstance(object, id) {
     const source = this;
-    const obj = object || new this.constructor(source.app, {});
+    const obj = object || new this.constructor(source.app, { id });
     obj.name = source.name;
     obj.type = source.type;
     if (!object) {
