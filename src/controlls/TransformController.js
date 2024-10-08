@@ -205,8 +205,19 @@ export default class TransformController extends BaseController {
    * @param {string} mode - 变换模式 translate平移 rotate旋转 scale缩放
    */
   setMode(mode) {
-    if (mode !== 'translate' && mode !== 'rotate' && mode !== 'scale') return;
-    this.mainControls.setMode(mode);
+    if (mode !== 'translate' && mode !== 'rotate' && mode !== 'scale' && mode !== 'selectOnly')
+      return;
+    if (mode === 'selectOnly') {
+      this.mainControls.showX = false;
+      this.mainControls.showY = false;
+      this.mainControls.showZ = false;
+    } else {
+      this.mainControls.showX = true;
+      this.mainControls.showY = true;
+      this.mainControls.showZ = true;
+      this.mainControls.setMode(mode);
+    }
+
   }
 
   /**
