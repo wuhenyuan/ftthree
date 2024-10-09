@@ -231,9 +231,13 @@ class App {
       } else {
         this.renderer.render(this.scene, this.camera.object);
       }
+
       if (this.isFps) {
+        this.renderer.info.autoReset = false;
         this.performance.update();
-        this.performance.getRendereInfo();
+        // this.performance.getRendereInfo();
+      } else {
+        this.renderer.info.autoReset = true;
       }
       this.scene.matrixWorldAutoUpdate = false;
       this.CSS3DRenderer.render(this.scene, this.camera.object);

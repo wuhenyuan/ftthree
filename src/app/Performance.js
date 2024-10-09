@@ -33,7 +33,8 @@ export default class Performance {
             ? 0
             : this.renderer.info.render.triangles - 18
       };
-      console.log('场景信息', info);
+      // console.log('场景信息', info);
+      this.renderer.info.reset();
       return info;
     };
   }
