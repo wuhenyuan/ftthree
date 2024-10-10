@@ -80,7 +80,7 @@ export default class PointLightProxy extends LightProxy {
   }
 
   get mapSize() {
-    return this.shadow.mapSize;
+    return this.node.shadow.mapSize;
   }
 
   set camera(value) {
