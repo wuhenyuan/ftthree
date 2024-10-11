@@ -553,10 +553,19 @@ index 8436a3d..b9806f9 100644
  		this.textureLoader.setCrossOrigin( this.options.crossOrigin );
  		this.textureLoader.setRequestHeader( this.options.requestHeader );
 diff --git a/node_modules/three/examples/jsm/objects/Water.js b/node_modules/three/examples/jsm/objects/Water.js
-index f59cccb..68aa79d 100644
+index f59cccb..6cc5fa6 100644
 --- a/node_modules/three/examples/jsm/objects/Water.js
 +++ b/node_modules/three/examples/jsm/objects/Water.js
-@@ -214,6 +214,7 @@ class Water extends Mesh {
+@@ -65,6 +65,8 @@ class Water extends Mesh {
+ 
+ 		const renderTarget = new WebGLRenderTarget( textureWidth, textureHeight );
+ 
++		this.mirrorRenderTarget = renderTarget;
++
+ 		const mirrorShader = {
+ 
+ 			name: 'MirrorShader',
+@@ -214,6 +216,7 @@ class Water extends Mesh {
  		scope.material = material;
  
  		scope.onBeforeRender = function ( renderer, scene, camera ) {
@@ -564,7 +573,7 @@ index f59cccb..68aa79d 100644
  
  			mirrorWorldPosition.setFromMatrixPosition( scope.matrixWorld );
  			cameraWorldPosition.setFromMatrixPosition( camera.matrixWorld );
-@@ -326,6 +327,8 @@ class Water extends Mesh {
+@@ -326,6 +329,8 @@ class Water extends Mesh {
  
  		};
  

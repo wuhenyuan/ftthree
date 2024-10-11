@@ -6,7 +6,6 @@ import { WrapMapping, Layers } from '../../enum';
 // eslint-disable-next-line import/no-unresolved
 import baseMap from '../../assets/texture/waterNormals.jpg';
 
-
 const _sphere = new Sphere();
 const _matrix4 = new Matrix4();
 
@@ -58,7 +57,7 @@ export default class WaterStyle extends MaterialStyle {
         // direction,
         sunDirection
       } = params;
-  
+
       const geometry = new PlaneGeometry(0.001, 0.001);
       const sundirection = new Vector3(...sunDirection);
       const water = new Water(geometry, {
@@ -82,8 +81,7 @@ export default class WaterStyle extends MaterialStyle {
       });
 
       water.shouldRender = () => {
-        if (this.object.app.scene.overrideMaterial) return false;
-        return true;
+        return this.shouldRenderMirror(water);
       };
 
       water.rotation.x = -Math.PI / 2;
@@ -127,7 +125,7 @@ export default class WaterStyle extends MaterialStyle {
         );
       };
       water.geometry.computeBoundingSphere();
-      water.renderOrder  = -1;  // 避免闪烁
+      water.renderOrder = -1; // 避免闪烁
       // water.geometry.boundingSphere.radius = Infinity;
       this.setAttribute2Empty(water.geometry);
 
@@ -140,6 +138,8 @@ export default class WaterStyle extends MaterialStyle {
 
       // target.material._water = this.water.material;
       target._water = water;
+
+      WaterStyle.sharedReflection(water);
     }
 
     if (!target._water) target._water = _water;
@@ -151,7 +151,58 @@ export default class WaterStyle extends MaterialStyle {
     this.computeBoundingSphere(target || this.node);
   }
 
+  shouldRenderMirror(water) {
+    if (this.object.app.scene.overrideMaterial || !water.isMainWater) return false;
+    return true;
+  }
+
+  static sharedWaters = [];
+
+  static mainIndex = 0;
+
+  static sharedReflection(water) {
+    ObjectUtils.utilsArrayAddNode(this.sharedWaters, water);
+    if (this.sharedWaters.length < 2) return; 
+
+    let max = -Infinity;
+    let i = 0;
+    _sphere.makeEmpty();
+    this.sharedWaters.forEach((el, index) => {
+      const sphere = el._target.geometry.boundingSphere.clone().applyMatrix4(el._target.matrixWorld);
+      _sphere.union(sphere);
+      if (sphere.radius > max) {
+        max = sphere.radius;
+        i = index;
+      }
+    });
+
+    this.mainIndex = i;
+    const mainWater = this.sharedWaters[this.mainIndex];
+    mainWater.isMainWater = true;
+
+    this.sharedWaters.forEach(el => {
+      if (el.material.uniforms.mirrorSampler) {
+        el.material.uniforms.mirrorSampler.value = mainWater.mirrorRenderTarget.texture;
+        el.material.uniforms.eye.value = mainWater.material.uniforms.eye.value;
+        el.material.uniforms.textureMatrix.value = mainWater.material.uniforms.textureMatrix.value;
+      }
+    });
+
+    mainWater.updateMatrixWorld(true);
+    _sphere.applyMatrix4(_matrix4.copy(mainWater.matrixWorld).invert());
+    mainWater.geometry.boundingSphere.radius = _sphere.radius;
+  }
+
+  // 材质复用
+  setupGlobalWater(water) {
+    // if (_globalWater) {
+    //   _globalWater = water;
+    //   _globalWater.isGlobalWater = true;
+    // }
+  }
+
   computeBoundingSphere() {
+    _sphere.makeEmpty();
     this.content.forEach(obj => {
       this.traverse(el => {
         if (el.isMesh && !el.isWater) {
@@ -225,7 +276,6 @@ export default class WaterStyle extends MaterialStyle {
         data
       );
     }, 300);
-    
   }
 
   /**
