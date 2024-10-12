@@ -17,7 +17,7 @@ class LoaderManager {
     this.mainManager = new LoadingManager();
     this.createGlbLoader();
     this.fbxLoader = new FbxLayer(this.mainManager);
-    this.tilesetLayer = new TileSetLayer(app.camera.object, app.renderer);
+    this.tilesetLayer = new TileSetLayer(app);
     this.guassianSplattingLoader = new GuassianSplattingLayer(
       app.renderer,
       app.camera.object,
@@ -107,8 +107,8 @@ class LoaderManager {
 
         const onError = () => {
           this.progressManager.removeModelUrl(_url);
-          this.app.events.emit(_loadingError.type,null, {type: extension, url});
-        }
+          this.app.events.emit(_loadingError.type, null, { type: extension, url });
+        };
 
         if (!this.glbLoader) this.createGlbLoader();
 

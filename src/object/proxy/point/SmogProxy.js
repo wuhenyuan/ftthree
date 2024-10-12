@@ -142,7 +142,9 @@ export default class SmogProxy extends EffectProxy {
     this.createNode(data);
 
     const { scene } = await this.app.loader.load(
-      'http://10.0.3.243:60034/version-test/assets/scene/tempModel/烟雾.glb'
+      `${
+        this.app.publicPath || 'http://10.0.3.243:60034/'
+      }version-test/assets/scene/tempModel/烟雾.glb`
     );
     this.node.setGeometry(scene.children[0].geometry);
     if (!scene.children[0].geometry._signScale) {

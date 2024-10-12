@@ -11,7 +11,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
 import { LoadingManager, Group } from 'three';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { TilesRenderer, GLTFCesiumRTCExtension } from "3d-tiles-renderer";
+import { TilesRenderer, GLTFCesiumRTCExtension } from '3d-tiles-renderer';
 
 /**
  * @description 3dtiles瓦片图层
@@ -19,9 +19,10 @@ import { TilesRenderer, GLTFCesiumRTCExtension } from "3d-tiles-renderer";
  */
 
 class TileSetLayer {
-  constructor(camera, renderer) {
-    this.camera = camera;
-    this.renderer = renderer;
+  constructor(app) {
+    this.app = app;
+    this.camera = app.camera.object;
+    this.renderer = app.renderer;
     this.tilesRenderer = null;
   }
 
@@ -65,7 +66,9 @@ class TileSetLayer {
       console.log(`There was an error loading ${url}`);
     };
     const DRACO_LOADER = new DRACOLoader();
-    DRACO_LOADER.setDecoderPath('http://10.0.3.243:60034/version-test/assets/public/draco/');
+    DRACO_LOADER.setDecoderPath(
+      `${this.app.publicPath || 'http://10.0.3.243:60034/'}version-test/assets/public/draco/`
+    );
     DRACO_LOADER.setDecoderConfig({ type: 'js' });
     DRACO_LOADER.preload();
 
