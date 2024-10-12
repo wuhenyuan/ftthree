@@ -1,5 +1,7 @@
-import { DirectionalLightHelper, CameraHelper } from 'three';
+import { DirectionalLightHelper, CameraHelper, Vector3, Quaternion } from 'three';
 import LightProxy from './LightProxy';
+
+import { MathTool } from '../../utils';
 
 export default class DirectionalLightProxy extends LightProxy {
   static type = 'DirectionalLight';
@@ -19,9 +21,9 @@ export default class DirectionalLightProxy extends LightProxy {
       this.objects.lightLayer.remove(this.shadowHelper);
       this.shadowHelper.dispose();
       this.shadowHelper = null;
-      return;
     }
   }
+
   set isHelper(value) {
     if (value) {
       if (!this.helper) {
@@ -212,6 +214,7 @@ export default class DirectionalLightProxy extends LightProxy {
 
   set distance(value) {
     this._distance = value;
+    this.position = this.getLightPosition();
   }
 
   get distance() {
@@ -220,6 +223,7 @@ export default class DirectionalLightProxy extends LightProxy {
 
   set rotateY(value) {
     this._rotateY = value;
+    this.position = this.getLightPosition();
   }
 
   get rotateY() {
@@ -228,6 +232,7 @@ export default class DirectionalLightProxy extends LightProxy {
 
   set rotateX(value) {
     this._rotateX = value;
+    this.position = this.getLightPosition();
   }
 
   get rotateX() {
@@ -238,6 +243,23 @@ export default class DirectionalLightProxy extends LightProxy {
    *  序列化方法
    */
   serialize() {} //
+
+  getLightPosition() {
+    const { rotateY, rotateX, distance, target } = this;
+    const rRad = MathTool.angleToRadian(rotateY);
+    const aRad = MathTool.angleToRadian(rotateX);
+    const v = new Vector3(0, 0, 1);
+    const tempQua = new Quaternion();
+    const targetQua = new Quaternion();
+    tempQua.setFromAxisAngle(new Vector3(0, 1, 0), rRad);
+    targetQua.multiply(tempQua);
+    tempQua.setFromAxisAngle(new Vector3(1, 0, 0), aRad);
+    targetQua.multiply(tempQua);
+    v.applyQuaternion(targetQua);
+    v.normalize();
+    const t = new Vector3().set(...target);
+    return [...t.add(v.multiplyScalar(distance))];
+  }
 
   /**
    * 反序列化方法
