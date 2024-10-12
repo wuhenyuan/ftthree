@@ -398,11 +398,11 @@ export default class ModelProxy extends EffectProxy {
    * @param direaction
    * @param {boolean} saveLastFrame - 是否停止动画播放到最后一帧
    */
-  playAnimation(action, isLoop = true, saveLastFrame = false, direaction = 1) {
+  playAnimation({ action, isLoop = true, saveLastFrame = false, direaction = 1, isReset = true }) {
     const loopMode = isLoop ? LoopRepeat : LoopOnce;
     const loopNum = isLoop ? Infinity : 1;
 
-    action.reset();
+    if (isReset) action.reset();
     // eslint-disable-next-line no-param-reassign
     action.timeScale = direaction;
     action.setLoop(loopMode, loopNum).play();
@@ -416,11 +416,11 @@ export default class ModelProxy extends EffectProxy {
    * @param jsonData
    */
   setAnimationState(jsonData) {
-    const { index, name, state, isAll, isLoop, saveLastFrame, direaction } = jsonData;
+    const { index, name, state, isAll, isLoop, saveLastFrame, direaction, isReset } = jsonData;
     const list = this.node.currentActions;
     const fun = (action, isPlay) => {
       if (!action) return;
-      if (isPlay) this.playAnimation(action, isLoop, saveLastFrame, direaction);
+      if (isPlay) this.playAnimation({ action, isLoop, saveLastFrame, direaction, isReset });
       else action.stop();
     };
     if (isAll)
@@ -443,6 +443,7 @@ export default class ModelProxy extends EffectProxy {
 
   /**
    * @description 创建实例对象
+   * @param id
    * @param {object} object - 代理对象，如果不传会新建一个
    * @returns instance
    */
