@@ -236,6 +236,8 @@ export default class ModelProxy extends EffectProxy {
           this.deserializeAfterReady(data);
         }
       }
+    } else {
+      data.error?.(this);
     }
   }
 
