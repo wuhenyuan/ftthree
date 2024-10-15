@@ -138,6 +138,7 @@ export default class WaterStyle extends MaterialStyle {
 
       // target.material._water = this.water.material;
       target._water = water;
+      water.isMainWater = true;
 
       WaterStyle.sharedReflection(water);
     }
@@ -168,6 +169,7 @@ export default class WaterStyle extends MaterialStyle {
     let i = 0;
     _sphere.makeEmpty();
     this.sharedWaters.forEach((el, index) => {
+      el.isMainWater = false;
       const sphere = el._target.geometry.boundingSphere.clone().applyMatrix4(el._target.matrixWorld);
       _sphere.union(sphere);
       if (sphere.radius > max) {
