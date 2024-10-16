@@ -372,8 +372,16 @@ export default class ModelProxy extends EffectProxy {
    * @description 编辑模型
    */
   displayOnly() {
-    const { modelLayer, entityLayer, iconLayer, layer, tileSetLayer, textLayer, guassianLayer } =
-      this.app.objects;
+    const {
+      modelLayer,
+      entityLayer,
+      iconLayer,
+      layer,
+      tileSetLayer,
+      textLayer,
+      guassianLayer,
+      intsanceLayer
+    } = this.app.objects;
     const allChildren = [
       modelLayer,
       entityLayer,
@@ -381,7 +389,8 @@ export default class ModelProxy extends EffectProxy {
       layer,
       tileSetLayer,
       textLayer,
-      guassianLayer
+      guassianLayer,
+      intsanceLayer
     ]
       .map(layers => layers.children)
       .flat();
@@ -389,7 +398,7 @@ export default class ModelProxy extends EffectProxy {
       if (el.isNode && this.node.id !== el.id) {
         ObjectUtils.utilsLayerSwitching(el, Layers.hidden);
         if (el.instance) ObjectUtils.utilsLayerSwitching(el.instance, Layers.hidden);
-      }
+      } else if (el.isInstancedGroup) ObjectUtils.utilsLayerSwitching(el, Layers.hidden);
     });
   }
 
