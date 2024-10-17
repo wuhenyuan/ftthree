@@ -38,7 +38,10 @@ export default class ColorLinearInterpolant extends LinearInterpolant {
       resultArray[i] = color0[i] * weight0 + color1[i] * weight1;
     }
 
-    result[0] = `rgb(${ Math.round( resultArray[0] * 255 ) },${ Math.round( resultArray[1] * 255 ) },${ Math.round( resultArray[2] * 255 ) })`
+    _color.set(...resultArray);
+  
+    result[0] = _color.getStyle();
+    // console.log(result[0]);
 
     return result;
   }

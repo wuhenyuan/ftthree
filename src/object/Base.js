@@ -85,14 +85,18 @@ export default class Base {
       target.position.set(...value);
       this._position = [...value];
 
-      if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
-      target.dispatchEvent(_transformEvent);
+      this._dispatcTransformhEvent(target);
     }
   }
 
   // 避免暴露后被直接修改
   get position() {
     return (this._position || this.getTarget().position.toArray()).slice();
+  }
+
+  _dispatcTransformhEvent(target) {
+    if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
+    target.dispatchEvent(_transformEvent);
   }
 
   /**
@@ -105,6 +109,8 @@ export default class Base {
       const pos = this._position;
       if (BaseUtils.isArray(pos)) pos[0] = value;
       target.position.x = Number(value);
+
+      this._dispatcTransformhEvent(target);
     }
   }
 
@@ -126,6 +132,8 @@ export default class Base {
       const pos = this._position;
       if (BaseUtils.isArray(pos)) pos[1] = value;
       target.position.y = Number(value);
+
+      this._dispatcTransformhEvent(target);
     }
   }
 
@@ -147,6 +155,8 @@ export default class Base {
       const pos = this._position;
       if (BaseUtils.isArray(pos)) pos[2] = value;
       target.position.z = Number(value);
+
+      this._dispatcTransformhEvent(target);
     }
   }
 
@@ -235,8 +245,7 @@ export default class Base {
       target.rotation.set(...MathTool.anglesToRadians(value.slice(0, 3)));
       this._rotation = [...value];
 
-      if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
-      target.dispatchEvent(_transformEvent);
+      this._dispatcTransformhEvent(target);
     }
   }
 
@@ -256,6 +265,8 @@ export default class Base {
       const rotation = this._rotation;
       if (BaseUtils.isArray(rotation)) rotation[0] = value;
       target.rotation.x = MathTool.angleToRadian(value);
+
+      this._dispatcTransformhEvent(target);
     }
   }
 
@@ -276,6 +287,8 @@ export default class Base {
       const rotation = this._rotation;
       if (BaseUtils.isArray(rotation)) rotation[1] = value;
       target.rotation.y = MathTool.angleToRadian(value);
+
+      this._dispatcTransformhEvent(target);
     }
   }
 
@@ -296,6 +309,8 @@ export default class Base {
       const rotation = this._rotation;
       if (BaseUtils.isArray(rotation)) rotation[2] = value;
       target.rotation.z = MathTool.angleToRadian(value);
+
+      this._dispatcTransformhEvent(target);
     }
   }
 
@@ -316,8 +331,7 @@ export default class Base {
       target.scale.set(...value);
       this._scale = [...value];
 
-      if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
-      target.dispatchEvent(_transformEvent);
+      this._dispatcTransformhEvent(target);
     }
   }
 
@@ -336,6 +350,8 @@ export default class Base {
       const scale = this._scale;
       if (BaseUtils.isArray(scale)) scale[0] = value;
       target.scale.x = Number(value);
+
+      this._dispatcTransformhEvent(target);
     }
   }
 
@@ -356,6 +372,8 @@ export default class Base {
       const scale = this._scale;
       if (BaseUtils.isArray(scale)) scale[1] = value;
       target.scale.y = Number(value);
+
+      this._dispatcTransformhEvent(target);
     }
   }
 
@@ -376,6 +394,8 @@ export default class Base {
       const scale = this._scale;
       if (BaseUtils.isArray(scale)) scale[2] = value;
       target.scale.z = Number(value);
+
+      this._dispatcTransformhEvent(target);
     }
   }
 
