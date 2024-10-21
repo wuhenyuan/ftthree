@@ -50,7 +50,10 @@ export default class LayerProxy extends BaseProxy {
     const complete = () => {
       if (data.complete) data.complete(this);
     };
-    this.deserializeChildren(data.children, complete);
+    const error = () => {
+      if (data.error) data.error(this);
+    }
+    this.deserializeChildren(data.children, complete, error);
   }
 
   /**
@@ -59,8 +62,12 @@ export default class LayerProxy extends BaseProxy {
    * @param children - 子节点内容
    * @param complete - 完成触发事件
    */
-  async deserializeChildren(children, complete) {
-    if (!children || !children.length) return;
+  async deserializeChildren(children, complete, error) {
+    if (!children || !children.length) {
+      if (error) {
+        error();
+      }
+    };
 
     const count = children.length;
     let currentCount = 0;
