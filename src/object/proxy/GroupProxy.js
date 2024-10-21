@@ -51,9 +51,13 @@ export default class GroupProxy extends LayerProxy {
    *
    * @param children - 子节点内容
    * @param complete - 完成触发事件
+   * @param error -流程错误触发事件
    */
-  deserializeChildren(children, complete) {
-    if (!children || !children.length) return;
+  deserializeChildren(children, complete, error) {
+    if (!children || !children.length) {
+      error(this);
+      return;
+    };
     const _complete = obj => {
       if (complete) complete(obj);
     };

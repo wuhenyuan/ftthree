@@ -86,6 +86,8 @@ export default class GuassianProxy extends BaseProxy {
           data.complete?.(this);
         }
       }
+    } else {
+      data.error?.(this);
     }
   }
 

@@ -98,6 +98,8 @@ export default class TileSetProxy extends BaseProxy {
         this.load({ errorTarget: this.errorTarget, ...data });
         super.deserialize(data);
       }
+    } else {
+      data.error?.(this);
     }
   }
 
