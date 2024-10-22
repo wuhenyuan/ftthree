@@ -14,6 +14,7 @@ class DirectionalLightNode extends NodeMixin(DirectionalLight) {
    */
   constructor(color, intensity) {
     super(color, intensity);
+    console.log('shadow', this.shadow);
     this.isLightNode = true; // 灯标识
     this.isDirectionalLightNode = true; // 环境光标识
     this.specular = new Color(1, 1, 1);

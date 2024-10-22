@@ -72,7 +72,7 @@ class BaseProxy extends Base {
     this.node = node;
     // 创建完成先添加pid
     if (data.id) {
-      this.setupUserData({id:data.id})
+      this.setupUserData({ id: data.id });
     }
   }
 
@@ -115,7 +115,7 @@ class BaseProxy extends Base {
    * @param {Array} point - 要贴和的点
    */
   fitToPoint(point) {
-    if (!point || !point.length) return; 
+    if (!point || !point.length) return;
     const position = new Vector3().fromArray(point);
     const newPosition = ObjectUtils.utilsObjectFitToPoint(this.node, position);
     this.position = newPosition.toArray();
@@ -314,8 +314,10 @@ class BaseProxy extends Base {
    */
   focus(time = 1.5, direction = [1, 1, 1], expand = 1) {
     if (!this.node) return;
+    const focusNode = this.isProjectVideo ? this.node.helper : this.node;
+
     const data = ObjectUtils.utilsGetFocusDataByObject(
-      this.node,
+      focusNode,
       this.app.activeCamera,
       direction,
       expand

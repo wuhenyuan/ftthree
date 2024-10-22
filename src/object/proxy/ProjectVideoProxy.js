@@ -81,6 +81,8 @@ export default class ProjectVideoProxy extends BaseProxy {
       super.deserialize(data);
       this.resetProperty('distance', data);
       this.resetProperty('focalLength', data);
+      // eslint-disable-next-line no-prototype-builtins
+      if (data.hasOwnProperty('helperVisible')) this.helperVisible = data.helperVisible;
 
       if (data.url) {
         this.url = data.url;

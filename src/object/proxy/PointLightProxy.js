@@ -9,6 +9,14 @@ export default class PointLightProxy extends LightProxy {
     this.isPointLight = true;
   }
 
+  set shadowIntensity(value) {
+    this.node.shadow.intensity = value;
+  }
+
+  get shadowIntensity() {
+    return this.node.shadow.intensity;
+  }
+
   set isHelper(value) {
     if (value) {
       if (!this.helper) {
@@ -202,6 +210,7 @@ export default class PointLightProxy extends LightProxy {
       this.resetProperty('isHelper', data);
       this.resetProperty('decay', data);
       this.resetProperty('isFollowCamera', data);
+      this.resetProperty('shadowIntensity', data);
     }
   }
 }

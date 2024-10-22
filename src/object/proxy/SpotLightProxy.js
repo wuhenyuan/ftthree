@@ -41,6 +41,14 @@ export default class SpotLightProxy extends LightProxy {
     this.helper = null;
   }
 
+  set shadowIntensity(value) {
+    this.node.shadow.intensity = value;
+  }
+
+  get shadowIntensity() {
+    return this.node.shadow.intensity;
+  }
+
   get isHelper() {
     return this._isHelper;
   }
@@ -243,6 +251,7 @@ export default class SpotLightProxy extends LightProxy {
       this.resetProperty('penumbra', data);
       this.resetProperty('angle', data);
       this.resetProperty('shadowDecay', data);
+      this.resetProperty('shadowIntensity', data);
     }
   }
 }

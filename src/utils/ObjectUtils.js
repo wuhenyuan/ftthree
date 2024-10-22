@@ -360,7 +360,11 @@ class ObjectUtils {
       object.traverse(obj => {
         if (excludeTest(obj)) return;
         if (
-          (obj.geometry || obj.isIconNode || obj.isProxyGroup || obj.isVolumeLightNode) &&
+          (obj.geometry ||
+            obj.isIconNode ||
+            obj.isProxyGroup ||
+            obj.isVolumeLightNode ||
+            obj.isVideoCamera) &&
           obj.visible &&
           !obj.isWater &&
           !obj.isInstancedMesh &&

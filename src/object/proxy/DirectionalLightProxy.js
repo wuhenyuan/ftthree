@@ -138,6 +138,14 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.camera;
   }
 
+  set shadowIntensity(value) {
+    this.node.shadow.intensity = value;
+  }
+
+  get shadowIntensity() {
+    return this.node.shadow.intensity;
+  }
+
   set bias(value) {
     this.node.shadow.bias = value;
   }
@@ -293,6 +301,7 @@ export default class DirectionalLightProxy extends LightProxy {
       this.resetProperty('distance', data);
       this.resetProperty('rotateX', data);
       this.resetProperty('rotateY', data);
+      this.resetProperty('shadowIntensity', data);
     }
   }
 }
