@@ -1,10 +1,11 @@
 /* eslint-disable no-bitwise */
-import { MathUtils } from 'three';
+import { MathUtils, Vector3 } from 'three';
 
 const EquatorialRadius = 6378137.0; // 赤道半径
 const EquatorialPerimeterHalf = 20037508.3427892; // 赤道一半周长
-const mercator =  { 
-  center: {  // 场景原点处经纬度和墨卡托信息
+const mercator = {
+  center: {
+    // 场景原点处经纬度和墨卡托信息
     lon: 116.40969,
     lat: 39.89945,
     alt: 0,
@@ -15,8 +16,8 @@ const mercator =  {
   scale: [1, 1, 1],
   YScale: 1.0, // 高度系数
   rotationY: 0, // 旋转
-  opacity: 0.6,
-}
+  opacity: 0.6
+};
 class MathTool {
   /**
    * @description 匹配数字是否一致
@@ -329,7 +330,6 @@ class MathTool {
     return MathUtils.normalizeVector(dir);
   }
 
-
   /**
    * @description 生成随机uuid
    *  @returns {string}
@@ -353,13 +353,13 @@ class MathTool {
     let y = Math.log(Math.tan(((90 + lat) * Math.PI) / 360)) / (Math.PI / 180);
     y = (y * EquatorialPerimeterHalf) / 180;
 
-    const {center} = mercator;
+    const { center } = mercator;
     let z = alt;
     x -= center.x;
     y -= center.y;
     z -= center.z;
 
-    const {scale} = mercator;
+    const { scale } = mercator;
     x *= scale[0];
     y *= scale[1];
     z *= scale[2];
@@ -421,6 +421,35 @@ class MathTool {
     }
   }
 
+  /**
+   * @description 计算方向向量
+   * @param {*} e
+   * @returns
+   */
+  static calculateDirectionVector(e) {
+    return new Vector3(
+      MathTool.getRandomOffsetValue(e.direction.x),
+      MathTool.getRandomOffsetValue(e.direction.y),
+      MathTool.getRandomOffsetValue(e.direction.z)
+    )
+      .normalize()
+      .multiplyScalar(MathTool.getRandomOffsetValue(e.value)); // 直接在创建向量后进行归一化并乘以标量
+  }
+
+  /**
+   * @description 从偏移值范围中获取一个随机值
+   * @param {*} e
+   * @param {*} enforceNonNegative
+   * @returns
+   */
+  static getRandomOffsetValue(e, enforceNonNegative = false) {
+    if (e.offset === 0) return e.value;
+
+    const minValue = enforceNonNegative ? Math.max(e.value - e.offset, 0) : e.value - e.offset;
+    const maxValue = e.value + e.offset;
+
+    return Math.random() * (maxValue - minValue) + minValue;
+  }
 }
 
 export default MathTool;

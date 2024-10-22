@@ -39,6 +39,7 @@ import MaterialProxy from './MaterialProxy';
 import ProjectVideoProxy from './ProjectVideoProxy';
 import FlowLineProxy from './line/FlowLineProxy';
 import GuassianProxy from './GuassianProxy';
+import ParticleProxy from './ParticleProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -78,4 +79,5 @@ export default function registerProxy(context) {
   context.registerProxy(MaterialProxy);
   context.registerProxy(ProjectVideoProxy);
   context.registerProxy(GuassianProxy);
+  context.registerProxy(ParticleProxy);
 }

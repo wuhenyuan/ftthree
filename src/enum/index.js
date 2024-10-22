@@ -114,7 +114,8 @@ const ProxyMappingType = {
   smog: 'Smog',
   material: 'Material',
   projectVideo: 'ProjectVideo',
-  guassianSplat:'GuassianSplat'
+  guassianSplat:'GuassianSplat',
+  particle:'Particle',
 };
 
 /**
@@ -154,7 +155,8 @@ const NodeMappingType = {
   text: 'Text',
   smog: 'Smog',
   material: 'Material',
-  guassianSplat:'GuassianSplat'
+  guassianSplat:'GuassianSplat',
+  particle:'Particle'
 };
 
 /**
