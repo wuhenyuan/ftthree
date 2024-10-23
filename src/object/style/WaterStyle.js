@@ -445,4 +445,9 @@ export default class WaterStyle extends MaterialStyle {
     //   this.signRegistUpdate = false;
     // }
   }
+
+  dispose() {
+    this.constructor.sharedWaters = [];
+    this.constructor.mainIndex = 0;
+  }
 }

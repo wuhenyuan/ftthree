@@ -389,6 +389,9 @@ export default class ObjectManager {
 
   // 释放缓存
   dispose() {
+    Object.keys(this.styleCache).forEach(el => {
+      if (this.styleCache[el].dispose) this.styleCache[el].dispose();
+    });
     this.objectTree.clear();
     this.proxyTypes.clear();
     this.nodeTypes.clear();
