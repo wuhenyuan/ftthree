@@ -47,6 +47,15 @@ export default class DirectionalLightProxy extends LightProxy {
     return this._isHelper;
   }
 
+
+  // 刷新helper
+  refreshHelper() {
+    if (this.helper) {
+      this.isHelper = false;
+      this.isHelper = true;
+    }
+  }
+
   updateHelper() {
     if (this.helper) {
       this.node.updateMatrixWorld(true);
@@ -73,10 +82,7 @@ export default class DirectionalLightProxy extends LightProxy {
     this._position = value;
     if (this.node) {
       this.node.position.set(...value);
-      if (this.helper) {
-        this.isHelper = false;
-        this.isHelper = true;
-      }
+      this.refreshHelper()
     }
   }
 
@@ -136,14 +142,6 @@ export default class DirectionalLightProxy extends LightProxy {
 
   get camera() {
     return this.node.shadow.camera;
-  }
-
-  set shadowIntensity(value) {
-    this.node.shadow.intensity = value;
-  }
-
-  get shadowIntensity() {
-    return this.node.shadow.intensity;
   }
 
   set bias(value) {
@@ -210,10 +208,7 @@ export default class DirectionalLightProxy extends LightProxy {
     this.cameraTop = value || 2048;
     this.cameraBottom = -value || -2048;
     // this.updateHelper();
-    if (this.helper) {
-      this.isHelper = false;
-      this.isHelper = true;
-    }
+    this.refreshHelper();
   }
 
   get scope() {
@@ -301,7 +296,6 @@ export default class DirectionalLightProxy extends LightProxy {
       this.resetProperty('distance', data);
       this.resetProperty('rotateX', data);
       this.resetProperty('rotateY', data);
-      this.resetProperty('shadowIntensity', data);
     }
   }
 }

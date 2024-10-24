@@ -86,7 +86,7 @@ export default class WallProxy extends BaseProxy {
       switch (type) {
         case 'faceMap':
           this.face.material.map = texture;
-          if (this._faceRepeat !== 1) {
+          if (this._faceRepeat !== 1 && texture) {
             this.face.material.map.repeat.set(this._faceRepeat || 1, Math.abs(this._faceRepeat) || 1);
           }
           this.face.material.needsUpdate = true;
