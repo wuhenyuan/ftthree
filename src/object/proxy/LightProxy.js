@@ -68,6 +68,60 @@ export default class LightProxy extends BaseProxy {
   }
 
   /**
+   * @description 设置/获取目标点x的值
+   * @param {number} value - target.x
+   */
+  set tx(value) {
+    if (!this.node.target) return;
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      this.node.target.position.x = value;
+      // this.node.updateMatrixWorld(true);
+      this.node.target.updateMatrixWorld(true);
+      // this.updateHelper();
+    }
+  }
+
+  get tx() {
+    return this.node?.target?.position.x;
+  }
+
+  /**
+   * @description 设置/获取目标点y的值
+   * @param {number} value - target.y
+   */
+  set ty(value) {
+    if (!this.node.target) return;
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      this.node.target.position.y = value;
+      // this.node.updateMatrixWorld(true);
+      this.node.target.updateMatrixWorld(true);
+      // this.updateHelper();
+    }
+  }
+
+  get ty() {
+    return this.node?.target?.position.y;
+  }
+
+  /**
+   * @description 设置/获取目标点z的值
+   * @param {number} value - target.z
+   */
+  set tz(value) {
+    if (!this.node.target) return;
+    if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
+      this.node.target.position.z = value;
+      // this.node.updateMatrixWorld(true);
+      this.node.target.updateMatrixWorld(true);
+      // this.updateHelper();
+    }
+  }
+
+  get tz() {
+    return this.node?.target?.position.z;
+  }
+
+  /**
    *  序列化方法
    */
   serialize() {} //
