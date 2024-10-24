@@ -39,7 +39,8 @@ export default {
   output: {
     format: 'umd',
     name: 'ftThree',
-    file: 'build/ftthree.js'
+    file: 'build/ftthree.js',
+    // sourcemap: true
   }
   //   output: {
   //   format: 'esm',
