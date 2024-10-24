@@ -42,7 +42,7 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   set shadowIntensity(value) {
-    this.node.shadow.intensity = value;
+    this.node.shadow.intensity = value ?? 1;
   }
 
   get shadowIntensity() {

@@ -10,7 +10,7 @@ export default class PointLightProxy extends LightProxy {
   }
 
   set shadowIntensity(value) {
-    this.node.shadow.intensity = value;
+    this.node.shadow.intensity = value ?? 1;
   }
 
   get shadowIntensity() {
