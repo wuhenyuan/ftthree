@@ -138,6 +138,8 @@ export default class GroupProxy extends LayerProxy {
     if (children && children.length) {
       this.remove(this.children, false);
       this.deserializeChildren(data.children);
+    } else {
+      this.remove(this.children, false);
     }
   }
 
