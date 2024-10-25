@@ -2,6 +2,8 @@ import { BaseUtils } from '../../utils';
 import BaseProxy from './BaseProxy';
 import { ShadowMapQuality } from '../../enum';
 
+const lightIntensityScale = 500; // 聚光灯、点光源、体积光灯光强度倍率
+
 export default class LightProxy extends BaseProxy {
   static type = 'Light';
 
@@ -36,7 +38,18 @@ export default class LightProxy extends BaseProxy {
    */
   set intensity(value) {
     this._intensity = value;
-    this.node.intensity = value;
+    switch (this.type) {
+      case 'pointLight':
+      case 'spotLight':
+        this.node.intensity = value * lightIntensityScale * this.distance;
+        break;
+      case 'volumeLight':
+        this.node.intensity = value * lightIntensityScale;
+        break;
+      default:
+        this.node.intensity = value;
+        break;
+    }
   }
 
   get intensity() {

@@ -1,6 +1,8 @@
 import BaseProxy from './BaseProxy';
 import { BaseUtils } from '../../utils';
 
+const lightIntensityScale = 500; // 聚光灯、点光源、体积光灯光强度倍率
+
 export default class VolumeLightProxy extends BaseProxy {
   static type = 'VolumeLight';
 
@@ -39,13 +41,13 @@ export default class VolumeLightProxy extends BaseProxy {
     return this._color;
   }
 
-   /**
-    * @description 设置/获取光强度
-    * @param {number} value - 强度
-    */
-   set intensity(value) {
+  /**
+   * @description 设置/获取光强度
+   * @param {number} value - 强度
+   */
+  set intensity(value) {
     if (BaseUtils.isValid(value)) {
-      this.node.intensity = value;
+      this.node.intensity = value * lightIntensityScale;
       this._intensity = value;
     }
   }

@@ -29,7 +29,7 @@ export default class WallProxy extends BaseProxy {
     this.isLine = true; // 标识
     this.isGraphElement = true;
 
-    this._color = '0x15f0f5';
+    this._color = '#15f0f5';
     this._speed = 0.2;
     this._repeat = 1;
     this._height = 10;
@@ -87,7 +87,10 @@ export default class WallProxy extends BaseProxy {
         case 'faceMap':
           this.face.material.map = texture;
           if (this._faceRepeat !== 1 && texture) {
-            this.face.material.map.repeat.set(this._faceRepeat || 1, Math.abs(this._faceRepeat) || 1);
+            this.face.material.map.repeat.set(
+              this._faceRepeat || 1,
+              Math.abs(this._faceRepeat) || 1
+            );
           }
           this.face.material.needsUpdate = true;
           break;
