@@ -2,7 +2,7 @@
 /** loading progress manager
  * @description
  * @设计思路
- * 模型下载和纹理下载进度7:3
+ * 模型下载进度、纹理下载进度、模型下载个数进度4:3:3
  * 记录当前正在parse的文件，并且进行加载纹理的模型
  * 计算当前纹理相对下载进度，并计算纹理在这些模型在整个下载进程中的进度的占比
  * 把模型下载进度和纹理相对下载进度进行相加
@@ -115,6 +115,7 @@ export default class LoadingProgressManager {
     // 下载完成，进入加载纹理阶段
     if (loaded === size) {
       this.loadingSet.delete(url);
+      if (this.onParser.includes(url)) return;
       this.onParser.push(url);
     }
 
@@ -156,15 +157,19 @@ export default class LoadingProgressManager {
       loadingProgress += p;
     }
 
-    const newProgress = loadingProgress * 0.7 + relativeOnTexP + this.loadedProgress;
-    this.newProgress = newProgress;
+    const {count, currentCount} = this.app;
+    const newProgress = loadingProgress * 0.4 + relativeOnTexP + this.loadedProgress * 0.7 +  currentCount /  count * 0.3 ;
     this.progress = Math.min( Math.max(newProgress, this.progress) * 0.99, 0.99);
     this.app.events.emitSceneLoadingEvent(this.progress);
   }
 
   // 模型加载完毕回调,在onload执行
   onModelLoaded(url) {
-    this.loadedProgress += this.progressMap.get(url);
+    this.loadedProgress = 0;
+    // eslint-disable-next-line no-restricted-syntax
+    for (const _url of this.onLoadSet) {
+      this.loadedProgress += this.progressMap.get(_url);
+    }
     this.onLoadSet.add(url);
     // 数量相等，表示每个文件解析都加载纹理导致文件总数改变，表明文件数量对应某个文件
     if (this.fileNumberStack.length === this.onParser.length) {
