@@ -67,6 +67,7 @@ export default class LayerProxy extends BaseProxy {
       if (error) {
         error();
       }
+      return;
     };
 
     const count = children.length;
