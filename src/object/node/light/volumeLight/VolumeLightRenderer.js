@@ -42,7 +42,8 @@ export default class VolumeLightRenderer {
 
     this.expansion();
 
-    this.resize(renderer.domElement.width, renderer.domElement.height);
+    const size = renderer.getSize(new Vector3());
+    this.resize(size.x, size.y);
 
     this.setupPixelRatio();
 

@@ -1764,6 +1764,14 @@ class EffectManager {
     this.composer.dispose();
     this._effectList = []; // effect数组
     this._passes = {};
+
+    if (this._lutManager && this._lutManager._assets) {
+      this._lutManager._assets.forEach(el => {
+        el.dispose();
+        if (el?.image?.data) el.image.data = null;
+      });
+      this._lutManager._assets.clear();
+    }
   }
 }
 

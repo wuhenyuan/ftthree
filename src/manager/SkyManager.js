@@ -116,7 +116,16 @@ export default class SkyManager {
     if (this.sky) this.sky.resize(w, h);
   }
 
-  dispose() {}
+  dispose() {
+    if (this.sky.cloud._worleyNoise) {
+      this.sky.cloud._worleyNoise.dispose();
+      if (this.sky.cloud._worleyNoise.source) {
+        this.sky.cloud._worleyNoise.source.data.data = null;
+        this.sky.cloud._worleyNoise.source.data = null;
+      }
+    }
+   
+  }
 
   get skyMesh() {
     return this.sky._skyMesh;
