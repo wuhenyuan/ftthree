@@ -36,7 +36,13 @@ export default class ProjectVideoProxy extends BaseProxy {
   //   });
   // }
   set url(value) {
-    if (!value || !this.node) return;
+    if (!value || !this.node) {
+      this.videoTexture.dispose();
+      this.videoTexture = null;
+      this._url = '';
+      this.manager.update();
+      return;
+    }
     this._loadUrlAsync(value);
   }
 
@@ -245,9 +251,7 @@ export default class ProjectVideoProxy extends BaseProxy {
       if (data.targets) {
         this.setTargets(data.targets);
       }
-      if (data.url) {
-        this.url = data.url;
-      }
+      this.url = data.url;
     }
   }
 

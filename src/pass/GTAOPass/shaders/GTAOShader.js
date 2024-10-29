@@ -37,39 +37,38 @@ import {
  */
 
 const GTAOShader = {
+  name: 'GTAOShader',
 
-	name: 'GTAOShader',
+  defines: {
+    PERSPECTIVE_CAMERA: 1,
+    SAMPLES: 16,
+    NORMAL_VECTOR_TYPE: 1,
+    DEPTH_SWIZZLING: 'x',
+    SCREEN_SPACE_RADIUS: 0,
+    SCREEN_SPACE_RADIUS_SCALE: 100.0,
+    SCENE_CLIP_BOX: 0
+  },
 
-	defines: {
-		PERSPECTIVE_CAMERA: 1,
-		SAMPLES: 16,
-		NORMAL_VECTOR_TYPE: 1,
-		DEPTH_SWIZZLING: 'x',
-		SCREEN_SPACE_RADIUS: 0,
-		SCREEN_SPACE_RADIUS_SCALE: 100.0,
-		SCENE_CLIP_BOX: 0,
-	},
+  uniforms: {
+    tNormal: { value: null },
+    tDepth: { value: null },
+    tNoise: { value: null },
+    resolution: { value: new Vector2() },
+    cameraNear: { value: null },
+    cameraFar: { value: null },
+    cameraProjectionMatrix: { value: new Matrix4() },
+    cameraProjectionMatrixInverse: { value: new Matrix4() },
+    cameraWorldMatrix: { value: new Matrix4() },
+    radius: { value: 0.25 },
+    distanceExponent: { value: 1 },
+    thickness: { value: 1 },
+    distanceFallOff: { value: 1 },
+    scale: { value: 1 },
+    sceneBoxMin: { value: new Vector3(-1, -1, -1) },
+    sceneBoxMax: { value: new Vector3(1, 1, 1) }
+  },
 
-	uniforms: {
-		tNormal: { value: null },
-		tDepth: { value: null },
-		tNoise: { value: null },
-		resolution: { value: new Vector2() },
-		cameraNear: { value: null },
-		cameraFar: { value: null },
-		cameraProjectionMatrix: { value: new Matrix4() },
-		cameraProjectionMatrixInverse: { value: new Matrix4() },
-		cameraWorldMatrix: { value: new Matrix4() },
-		radius: { value: 0.25 },
-		distanceExponent: { value: 1. },
-		thickness: { value: 1. },
-		distanceFallOff: { value: 1. },
-		scale: { value: 1. },
-		sceneBoxMin: { value: new Vector3( - 1, - 1, - 1 ) },
-		sceneBoxMax: { value: new Vector3( 1, 1, 1 ) },
-	},
-
-	vertexShader: /* glsl */`
+  vertexShader: /* glsl */ `
 
 		varying vec2 vUv;
 
@@ -78,7 +77,7 @@ const GTAOShader = {
 			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
 		}`,
 
-	fragmentShader: /* glsl */`
+  fragmentShader: /* glsl */ `
 		varying vec2 vUv;
 		uniform highp sampler2D tNormal;
 		uniform highp sampler2D tDepth;
@@ -87,7 +86,7 @@ const GTAOShader = {
 		uniform float cameraNear;
 		uniform float cameraFar;
 		uniform mat4 cameraProjectionMatrix;
-		uniform mat4 cameraProjectionMatrixInverse;		
+		uniform mat4 cameraProjectionMatrixInverse;
 		uniform mat4 cameraWorldMatrix;
 		uniform float radius;
 		uniform float distanceExponent;
@@ -98,7 +97,7 @@ const GTAOShader = {
 			uniform vec3 sceneBoxMin;
 			uniform vec3 sceneBoxMax;
 		#endif
-		
+
 		#include <common>
 		#include <packing>
 
@@ -112,11 +111,11 @@ const GTAOShader = {
 			return viewSpacePosition.xyz / viewSpacePosition.w;
 		}
 
-		float getDepth(const vec2 uv) {  
+		float getDepth(const vec2 uv) {
 			return textureLod(tDepth, uv.xy, 0.0).DEPTH_SWIZZLING;
 		}
 
-		float fetchDepth(const ivec2 uv) {   
+		float fetchDepth(const ivec2 uv) {
 			return texelFetch(tDepth, uv.xy, 0).DEPTH_SWIZZLING;
 		}
 
@@ -166,7 +165,7 @@ const GTAOShader = {
 			float sampleSceneDepth = getDepth(sampleUv);
 			return vec3(sampleUv, sampleSceneDepth);
 		}
-		
+
 		void main() {
 			float depth = getDepth(vUv.xy);
 			if (depth >= 1.0) {
@@ -192,7 +191,7 @@ const GTAOShader = {
 					return;
 				}
 			#endif
-			
+
 			vec2 noiseResolution = vec2(textureSize(tNoise, 0));
 			vec2 noiseUv = vUv * resolution / noiseResolution;
 			vec4 noiseTexel = textureLod(tNoise, noiseUv, 0.0);
@@ -205,21 +204,21 @@ const GTAOShader = {
 			const int STEPS = (SAMPLES + DIRECTIONS - 1) / DIRECTIONS;
 			float ao = 0.0, totalWeight = 0.0;
 			for (int i = 0; i < DIRECTIONS; ++i) {
-				
+
 				float angle = float(i) / float(DIRECTIONS) * PI;
-				vec4 sampleDir = vec4(cos(angle), sin(angle), 0., 0.5 + 0.5 * noiseTexel.w); 
+				vec4 sampleDir = vec4(cos(angle), sin(angle), 0., 0.5 + 0.5 * noiseTexel.w);
 				sampleDir.xyz = normalize(kernelMatrix * sampleDir.xyz);
 
 				vec3 viewDir = normalize(-viewPos.xyz);
 				vec3 sliceBitangent = normalize(cross(sampleDir.xyz, viewDir));
 				vec3 sliceTangent = cross(sliceBitangent, viewDir);
 				vec3 normalInSlice = normalize(viewNormal - sliceBitangent * dot(viewNormal, sliceBitangent));
-				
+
 				vec3 tangentToNormalInSlice = cross(normalInSlice, sliceBitangent);
 				vec2 cosHorizons = vec2(dot(viewDir, tangentToNormalInSlice), dot(viewDir, -tangentToNormalInSlice));
-				
+
 				for (int j = 0; j < STEPS; ++j) {
-					vec3 sampleViewOffset = sampleDir.xyz * radiusToUse * sampleDir.w * pow(float(j + 1) / float(STEPS), distanceExponent);	
+					vec3 sampleViewOffset = sampleDir.xyz * radiusToUse * sampleDir.w * pow(float(j + 1) / float(STEPS), distanceExponent);
 
 					vec3 sampleSceneUvDepth = getSceneUvAndDepth(viewPos + sampleViewOffset);
 					vec3 sampleSceneViewPos = getViewPosition(sampleSceneUvDepth.xy, sampleSceneUvDepth.z);
@@ -227,7 +226,7 @@ const GTAOShader = {
 					if (abs(viewDelta.z) < thickness) {
 						float sampleCosHorizon = dot(viewDir, normalize(viewDelta));
 						cosHorizons.x += max(0., (sampleCosHorizon - cosHorizons.x) * mix(1., 2. / float(j + 2), distanceFallOff));
-					}		
+					}
 
 					sampleSceneUvDepth = getSceneUvAndDepth(viewPos - sampleViewOffset);
 					sampleSceneViewPos = getViewPosition(sampleSceneUvDepth.xy, sampleSceneUvDepth.z);
@@ -247,7 +246,7 @@ const GTAOShader = {
 				ao += occlusion;
 			}
 
-			ao = clamp(ao / float(DIRECTIONS), 0., 1.);		
+			ao = clamp(ao / float(DIRECTIONS), 0., 1.);
 		#if SCENE_CLIP_BOX == 1
 			ao = mix(ao, 1., smoothstep(0., radiusToUse, boxDistance));
 		#endif
@@ -255,7 +254,6 @@ const GTAOShader = {
 
 			gl_FragColor = FRAGMENT_OUTPUT;
 		}`
-
 };
 
 const GTAODepthShader = {
@@ -331,8 +329,8 @@ const GTAOBlendShader = {
 		void main() {
 			vec4 texel = texture2D( tDiffuse, vUv );
 			if(texel.r == 0.0 && texel.g == 0.0 && texel.b == 0.0) {
-				// hack: handle geometry without normal 
-				// TODO: remove geometry without normal 
+				// hack: handle geometry without normal
+				// TODO: remove geometry without normal
 				texel.r = 1.0;
 				texel.g = 1.0;
 				texel.b = 1.0;

@@ -91,6 +91,7 @@ const ProxyMappingType = {
   spriteLine: 'SpriteLine',
   flowCurve: 'FlowCurve',
   soildLine: 'SoildLine',
+  curveLine: 'CurveLine',
   flowLine: 'FlowLine',
   repeatWall: 'RepeatWall',
   riverLine: 'RiverLine',
@@ -114,8 +115,8 @@ const ProxyMappingType = {
   smog: 'Smog',
   material: 'Material',
   projectVideo: 'ProjectVideo',
-  guassianSplat:'GuassianSplat',
-  particle:'Particle',
+  guassianSplat: 'GuassianSplat',
+  particle: 'Particle'
 };
 
 /**
@@ -134,6 +135,7 @@ const NodeMappingType = {
   spriteLine: 'SpriteLine',
   flowCurve: 'FlowCurve',
   soildLine: 'SoildLine',
+  curveLine: 'CurveLine',
   flowLine: 'FlowLine',
   repeatWall: 'RepeatWall',
   riverLine: 'RiverLine',
@@ -155,8 +157,8 @@ const NodeMappingType = {
   text: 'Text',
   smog: 'Smog',
   material: 'Material',
-  guassianSplat:'GuassianSplat',
-  particle:'Particle'
+  guassianSplat: 'GuassianSplat',
+  particle: 'Particle'
 };
 
 /**
@@ -246,7 +248,7 @@ const PostEffectType = {
   msaa: [],
   fxaa: ['fxaaPass'],
   // bloom: ['bloomPass'],
-  bloom:['bloomPass'], 
+  bloom: ['bloomPass'],
   globalBloom: ['globalBloomPass'],
   godRay: ['godRayPass'],
   lut: ['lutPass'],

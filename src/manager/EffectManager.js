@@ -41,6 +41,7 @@ import SweepLightTopBPass from '../pass/sweepLightTopBPass'; //  从下到上扫
 // import CacheBufferPass from '../pass/cacheBufferPass';
 import UnrealBloomPass from '../pass/UnrealBloomPass';
 import GlobalGodRayEffect from '../effect/GlobalGodRayEffect';
+import { ShaderPass as ThreeShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
@@ -204,10 +205,9 @@ class EffectManager {
       this.godRayClampMax = config.godRay.clampMax;
       this.godRaySamples = config.godRay.samples;
       this.godRayColor = config.godRay.color;
-      this.godRayOpacity =  config.godRay.opacity;
-      this.godRayRadius =  config.godRay.radius;
-      this.godRayPosition =  config.godRay.position;
-
+      this.godRayOpacity = config.godRay.opacity;
+      this.godRayRadius = config.godRay.radius;
+      this.godRayPosition = config.godRay.position;
 
       // 补充从下到上扫光后处理
     }
@@ -350,9 +350,12 @@ class EffectManager {
         multisampling: 0
         // frameBufferType: HalfFloatType // 贴图自发光跟泛光修复
       });
+
       this._passes.renderPass = new RenderPass(this._scene, this._camera);
+
       this._passes.renderPass.name = 'renderPass';
       this.composer.addPass(this._passes.renderPass);
+
       this.enable = enable;
     }
   }
@@ -406,8 +409,8 @@ class EffectManager {
 
   /**
    * 增加gadRay通道
-   * 
-   * @param {object} opts 
+   *
+   * @param {object} opts
    * @description godRay属性
    */
   addGodRayEffect(opts) {
@@ -433,9 +436,7 @@ class EffectManager {
 
     // }
 
-
     // this._scene.add(mainLight);
-
 
     const godRayEffect = new GlobalGodRayEffect(this._scene, this._camera, {
       position: opts.position || [1500, 150, 1500],
@@ -445,7 +446,7 @@ class EffectManager {
       decay: opts.decay || 0.98,
       weight: opts.weight || 0.3,
       exposure: opts.exposure || 0.53,
-      clampMax : opts.clampMax || 1.0,
+      clampMax: opts.clampMax || 1.0,
       // 012345
       kernelSize: opts.blurriness || 1,
       opacity: opts.opacity,
@@ -1666,8 +1667,7 @@ class EffectManager {
   }
 
   get godRayResolutionScale() {
-    return  this._passes.godRayPass.godRayEffect.resolutionScale;
-
+    return this._passes.godRayPass.godRayEffect.resolutionScale;
   }
 
   set godRayDensity(value) {
@@ -1675,7 +1675,7 @@ class EffectManager {
   }
 
   get godRayDensity() {
-    return  this._passes.godRayPass.godRayEffect.density;
+    return this._passes.godRayPass.godRayEffect.density;
   }
 
   set godRayDecay(value) {
@@ -1683,16 +1683,15 @@ class EffectManager {
   }
 
   get godRayDecay() {
-    return  this._passes.godRayPass.godRayEffect.decay;
+    return this._passes.godRayPass.godRayEffect.decay;
   }
-
 
   set godRayBlurriness(value) {
     this._passes.godRayPass.godRayEffect.blurriness = value;
   }
 
   get godRayBlurriness() {
-    return  this._passes.godRayPass.godRayEffect.blurriness;
+    return this._passes.godRayPass.godRayEffect.blurriness;
   }
 
   set godRayWeight(value) {
@@ -1700,7 +1699,7 @@ class EffectManager {
   }
 
   get godRayWeight() {
-    return  this._passes.godRayPass.godRayEffect.weight;
+    return this._passes.godRayPass.godRayEffect.weight;
   }
 
   set godRayExposure(value) {
@@ -1708,7 +1707,7 @@ class EffectManager {
   }
 
   get godRayExposure() {
-    return  this._passes.godRayPass.godRayEffect.exposure;
+    return this._passes.godRayPass.godRayEffect.exposure;
   }
 
   set godRayClampMax(value) {
@@ -1716,7 +1715,7 @@ class EffectManager {
   }
 
   get godRayClampMax() {
-    return  this._passes.godRayPass.godRayEffect.clampMax;
+    return this._passes.godRayPass.godRayEffect.clampMax;
   }
 
   set godRaySamples(value) {
@@ -1724,7 +1723,7 @@ class EffectManager {
   }
 
   get godRaySamples() {
-    return  this._passes.godRayPass.godRayEffect.samples;
+    return this._passes.godRayPass.godRayEffect.samples;
   }
 
   set godRayColor(value) {
@@ -1732,7 +1731,7 @@ class EffectManager {
   }
 
   get godRayColor() {
-    return  this._passes.godRayPass.godRayEffect.color;
+    return this._passes.godRayPass.godRayEffect.color;
   }
 
   set godRayOpacity(value) {
@@ -1740,7 +1739,7 @@ class EffectManager {
   }
 
   get godRayOpacity() {
-    return  this._passes.godRayPass.godRayEffect.opacity;
+    return this._passes.godRayPass.godRayEffect.opacity;
   }
 
   set godRayRadius(value) {
@@ -1748,7 +1747,7 @@ class EffectManager {
   }
 
   get godRayRadius() {
-    return  this._passes.godRayPass.godRayEffect.radius;
+    return this._passes.godRayPass.godRayEffect.radius;
   }
 
   set godRayPosition(value) {
@@ -1756,9 +1755,8 @@ class EffectManager {
   }
 
   get godRayPosition() {
-    return  this._passes.godRayPass.godRayEffect.sunPosition;
+    return this._passes.godRayPass.godRayEffect.sunPosition;
   }
-
 
   // 补充后处理的销毁方法
   dispose() {

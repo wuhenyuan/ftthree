@@ -8,7 +8,7 @@
  */
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/app/App';
-import config from './config/shadowConfig';
+import config from './config/gtaoTestConfig';
 
 const container = document.querySelector('#app');
 
