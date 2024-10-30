@@ -593,8 +593,8 @@ class EffectManager {
     // pass.encodeOutput = true;
     pass.name = 'smaaPass';
     pass.enabled = opts.enable;
-    // pass.encodeOutput = !this._passes.gtaoPass.enabled;
     this._passes.smaaPass = pass;
+    this._passes.smaaPass.encodeOutput = !this._passes.gtaoPass.enabled;
     this._passes.smaaPass.smaaEffect = effect;
     this._passes.smaaPass.smaaEffect.enabled = opts.enable;
     if (opts.enable) {
@@ -620,10 +620,10 @@ class EffectManager {
 
     // this.fxaaEffect.blendMode.opacity.value= 0;
     const pass = new EffectPass(this._camera, this.fxaaEffect);
-    // pass.encodeOutput = !this._passes.gtaoPass.enabled;
     pass.name = 'fxaaPass';
     pass.enabled = opts.enable;
     this._passes.fxaaPass = pass;
+    this._passes.fxaaPass.encodeOutput = !this._passes.gtaoPass.enabled;
     if (opts.enable) {
       this._effectList.push(pass);
     }
@@ -636,6 +636,7 @@ class EffectManager {
       this._lutManager = lutManager;
       const pass = new EffectPass(this._camera, this.LUTEffect);
       this._passes.lutPass = pass;
+      this._passes.colorCorrectPass.encodeOutput = !this._passes.gtaoPass.enabled;
       this._passes.lutPass.name = 'lutPass';
       this._passes.lutPass.enabled = opts.enable;
       this.lutIntensity = opts.intensity;
@@ -787,6 +788,7 @@ class EffectManager {
 
     pass.enabled = opts.enable;
     this._passes.dofPass = pass;
+    this._passes.dofPass.encodeOutput = !this._passes.gtaoPass.enabled;
     this.dofFocalDistance = opts.focalDistance;
     if (opts.enable) {
       this._effectList.push(pass);
@@ -812,6 +814,7 @@ class EffectManager {
     pass.enabled = opts.enable;
     pass.name = 'colorCorrectPass';
     this._passes.colorCorrectPass = pass;
+    // this._passes.colorCorrectPass.encodeOutput = !this._passes.gtaoPass.enabled;
     if (opts.enable) {
       this._effectList.push(pass);
     }
