@@ -41,7 +41,7 @@ import SweepLightTopBPass from '../pass/sweepLightTopBPass'; //  从下到上扫
 // import CacheBufferPass from '../pass/cacheBufferPass';
 import UnrealBloomPass from '../pass/UnrealBloomPass';
 import GlobalGodRayEffect from '../effect/GlobalGodRayEffect';
-import { ShaderPass as ThreeShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+// import { ShaderPass as ThreeShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
@@ -590,9 +590,10 @@ class EffectManager {
       predicationMode: PredicationMode.COLOR
     });
     const pass = new EffectPass(this._camera, effect);
-    pass.encodeOutput = true;
+    // pass.encodeOutput = true;
     pass.name = 'smaaPass';
     pass.enabled = opts.enable;
+    // pass.encodeOutput = !this._passes.gtaoPass.enabled;
     this._passes.smaaPass = pass;
     this._passes.smaaPass.smaaEffect = effect;
     this._passes.smaaPass.smaaEffect.enabled = opts.enable;
@@ -616,8 +617,10 @@ class EffectManager {
     effect.enabled = opts.enable;
     effect.name = 'fxaa';
     this.fxaaEffect = effect;
+
     // this.fxaaEffect.blendMode.opacity.value= 0;
     const pass = new EffectPass(this._camera, this.fxaaEffect);
+    // pass.encodeOutput = !this._passes.gtaoPass.enabled;
     pass.name = 'fxaaPass';
     pass.enabled = opts.enable;
     this._passes.fxaaPass = pass;
@@ -1229,8 +1232,18 @@ class EffectManager {
     this._passes.gtaoPass.enabled = enable;
     if (!enable) {
       this.removeEffect('gtao');
+      this._passes.fxaaPass.encodeOutput = true;
+      this._passes.smaaPass.encodeOutput = true;
+      this._passes.dofPass.encodeOutput = true;
+      this._passes.colorCorrectPass.encodeOutput  = true;
+      this._passes.lutPass.encodeOutput = true;
     } else {
       this.addEffect('gtao');
+      this._passes.fxaaPass.encodeOutput = false;
+      this._passes.smaaPass.encodeOutput = false;
+      this._passes.dofPass.encodeOutput = false;
+      this._passes.colorCorrectPass.encodeOutput  = false;
+      this._passes.lutPass.encodeOutput = false;
     }
   }
 

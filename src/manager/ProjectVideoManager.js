@@ -415,6 +415,96 @@ export default class ProjectVideoManager {
   }
 
   // 片源片段
+  // generateFragment(projectPropsN, projectPropsV, parameters, statementMapping, properties) {
+  //   // begin
+  //   let beginF = `#include <map_pars_fragment>\n#ifdef USE_PROJECTVIDEO`;
+
+  //   // uniform
+  //   let content = '\n';
+  //   Object.keys(projectPropsN).forEach(prop => {
+  //     content += `\tuniform ${generateUniformsType(projectPropsN[prop].type)} ${prop};\n`;
+  //   });
+
+  //   // varying
+  //   Object.keys(projectPropsV).forEach(prop => {
+  //     content += `\tvarying ${generateUniformsType(projectPropsV[prop].type)} ${prop};\n`;
+  //   });
+
+  //   content += `
+  //   bool equalFloat(float a, float b, float epsilon) {
+  //     return abs(a - b) < epsilon;
+  //   }`;
+
+  //   // end
+  //   let endF = '\n#endif';
+
+  //   let fragment = beginF + content + endF;
+
+  //   parameters.fragmentShader = parameters.fragmentShader.replace(
+  //     `#include <map_pars_fragment>`,
+  //     fragment
+  //   );
+
+  //   // begin
+  //   beginF = `#include <map_fragment>\n\t#ifdef USE_PROJECTVIDEO`;
+
+  //   content = `\n\t\tvec4 outputColor = vec4(1.0);\n`;
+  //   content += `\t\tfloat x;\n\t\tfloat y;\n\t\tfloat z;\n\t\tfloat w;\n\t\tvec2 uv;\n\t\tfloat xDivW;\n\t\tfloat yDivW;\n\t\tfloat zDivW;
+  //   \n\t\tfloat compareMinValue;\n\t\tfloat compareMaxValue;\n\t\tbool isInFrustum;\n\t\tvec3 projectorViewDirection;
+  //   \n\t\tfloat dotProduct;\n\t\tbool isFacingProjector;\n\t\tvec4 textureColor;bool isInTexture;\n`;
+  //   properties.projects.forEach((el, i) => {
+  //     // 通道处理
+  //     const channel = `
+  //       if(${statementMapping[`visible${i}`]}) {
+  //         x = ${statementMapping[`uv${i}`]}.x;
+  //         y = ${statementMapping[`uv${i}`]}.y;
+  //         z = ${statementMapping[`uv${i}`]}.z;
+  //         w = max(${statementMapping[`uv${i}`]}.w, 0.0);
+  //         // 屏幕[-1, 1] => UV[0, 1]
+  //         uv = (${statementMapping[`uv${i}`]}.xy / w) * 0.5 + 0.5;
+  //         // 是否在纹理坐标区域
+  //         isInTexture = (max(uv.x, uv.y) <= 1.0 && min(uv.x, uv.y) >= 0.0);
+  //         xDivW = x / w;
+  //         yDivW = y / w;
+  //         zDivW = z / w;
+  //         compareMinValue = -1.0;
+  //         compareMaxValue = 1.0;
+  //         // 是否在视锥体内
+  //         isInFrustum = (xDivW >= compareMinValue) && (xDivW <= compareMaxValue)
+  //               && (yDivW >= compareMinValue) && (yDivW <= compareMaxValue)
+  //               && (zDivW >= compareMinValue) && (zDivW <= compareMaxValue);
+  //         projectorViewDirection = normalize(${statementMapping[`wcp${i}`]} - vyWorldPosition.xyz);
+  //         dotProduct = dot(vyWorldNormal, projectorViewDirection);
+  //         // 法线朝向相机的像素投影
+  //         isFacingProjector = dotProduct > -0.001;
+  //         if (isFacingProjector && isInTexture && isInFrustum) {
+  //             textureColor = ${statementMapping[`useTex${i}`]} ? texture2D(${
+  //       statementMapping[`tex${i}`]
+  //     }, uv) : vec4(${statementMapping[`col${i}`]}, 1.0);
+  //             textureColor.a *= opacity;
+  //             outputColor *= textureColor;
+  //         }
+  //       }
+
+  //   `;
+  //     content += channel;
+  //   });
+
+  //   // content += `\n\t\tif(!equalFloat(outputColor.x, 1.0, 0.000001) || !equalFloat(outputColor.y, 1.0, 0.000001) || !equalFloat(outputColor.z, 1.0, 0.000001))diffuseColor = outputColor;\n`;
+  //   content += `\n\t\tbvec4 equal4 = notEqual(outputColor, vec4(1.0));\n`;
+  //   content += `\n\t\tif(equal4.x || equal4.y || equal4.z || equal4.w)diffuseColor = outputColor;\n`;
+
+  //   // end
+  //   endF = '\t#endif\n';
+
+  //   fragment = beginF + content + endF;
+
+  //   parameters.fragmentShader = parameters.fragmentShader.replace(
+  //     `#include <map_fragment>`,
+  //     fragment
+  //   );
+  // }
+
   generateFragment(projectPropsN, projectPropsV, parameters, statementMapping, properties) {
     // begin
     let beginF = `#include <map_pars_fragment>\n#ifdef USE_PROJECTVIDEO`;
@@ -451,46 +541,40 @@ export default class ProjectVideoManager {
     content = `\n\t\tvec4 outputColor = vec4(1.0);\n`;
     content += `\t\tfloat x;\n\t\tfloat y;\n\t\tfloat z;\n\t\tfloat w;\n\t\tvec2 uv;\n\t\tfloat xDivW;\n\t\tfloat yDivW;\n\t\tfloat zDivW;
     \n\t\tfloat compareMinValue;\n\t\tfloat compareMaxValue;\n\t\tbool isInFrustum;\n\t\tvec3 projectorViewDirection;
-    \n\t\tfloat dotProduct;\n\t\tbool isFacingProjector;\n\t\tvec4 textureColor;bool isInTexture;\n`;
+    \n\t\tfloat dotProduct;\n\t\tbool isFacingProjector;\n\t\tvec4 textureColor;\n\t\tbool isInTexture;\n`;
+
     properties.projects.forEach((el, i) => {
-      // 通道处理
       const channel = `
         if(${statementMapping[`visible${i}`]}) {
           x = ${statementMapping[`uv${i}`]}.x;
           y = ${statementMapping[`uv${i}`]}.y;
           z = ${statementMapping[`uv${i}`]}.z;
           w = max(${statementMapping[`uv${i}`]}.w, 0.0);
-          // 屏幕[-1, 1] => UV[0, 1]
           uv = (${statementMapping[`uv${i}`]}.xy / w) * 0.5 + 0.5;
-          // 是否在纹理坐标区域
           isInTexture = (max(uv.x, uv.y) <= 1.0 && min(uv.x, uv.y) >= 0.0);
           xDivW = x / w;
           yDivW = y / w;
           zDivW = z / w;
           compareMinValue = -1.0;
           compareMaxValue = 1.0;
-          // 是否在视锥体内
           isInFrustum = (xDivW >= compareMinValue) && (xDivW <= compareMaxValue)
                 && (yDivW >= compareMinValue) && (yDivW <= compareMaxValue)
                 && (zDivW >= compareMinValue) && (zDivW <= compareMaxValue);
           projectorViewDirection = normalize(${statementMapping[`wcp${i}`]} - vyWorldPosition.xyz);
           dotProduct = dot(vyWorldNormal, projectorViewDirection);
-          // 法线朝向相机的像素投影
           isFacingProjector = dotProduct > -0.001;
           if (isFacingProjector && isInTexture && isInFrustum) {
               textureColor = ${statementMapping[`useTex${i}`]} ? texture2D(${
         statementMapping[`tex${i}`]
       }, uv) : vec4(${statementMapping[`col${i}`]}, 1.0);
-              textureColor.a *= opacity;
-              outputColor *= textureColor;
+              outputColor = textureColor;
           }
         }
-
-    `;
+      `;
       content += channel;
     });
 
-    // content += `\n\t\tif(!equalFloat(outputColor.x, 1.0, 0.000001) || !equalFloat(outputColor.y, 1.0, 0.000001) || !equalFloat(outputColor.z, 1.0, 0.000001))diffuseColor = outputColor;\n`;
+    // content += `\n\t\tdiffuseColor = outputColor;\n`;
     content += `\n\t\tbvec4 equal4 = notEqual(outputColor, vec4(1.0));\n`;
     content += `\n\t\tif(equal4.x || equal4.y || equal4.z || equal4.w)diffuseColor = outputColor;\n`;
 

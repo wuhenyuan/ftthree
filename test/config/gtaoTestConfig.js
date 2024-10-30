@@ -234,7 +234,7 @@ export default {
           samples: 0
         },
         gtao: {
-          enable: true,
+          enable: false,
           radius: 0.5,
           intensity: 0.8
         },
@@ -271,7 +271,7 @@ export default {
           position: [1500, 150, 1500]
         },
         colorCorrect: {
-          enable: true,
+          enable: false,
           exposure: 0.03,
           brightness: -0.6,
           contrast: -0.9,
@@ -287,7 +287,7 @@ export default {
           url: 'http://10.0.3.243:60034/version-test/assets/scene/lut'
         },
         smaa: {
-          enable: false
+          enable: true
         },
         fxaa: {
           enable: false

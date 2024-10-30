@@ -19,8 +19,7 @@ import {
   UnsignedByteType,
   UnsignedInt248Type,
   WebGLRenderTarget,
-  ZeroFactor,
-  SRGBColorSpace
+  ZeroFactor
 } from 'three';
 import { Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
@@ -105,10 +104,39 @@ class GTAOPass extends Pass {
     this.depthRenderMaterial.uniforms.cameraNear.value = this.camera.near;
     this.depthRenderMaterial.uniforms.cameraFar.value = this.camera.far;
 
-    this.copyMaterial = new ShaderMaterial({
+    // 颜色空间转换：注，如果需要用到其他类型的output也对其shader进行下面颜色输出转换
+    this.modifiedCopyShader = {
       uniforms: UniformsUtils.clone(CopyShader.uniforms),
       vertexShader: CopyShader.vertexShader,
-      fragmentShader: CopyShader.fragmentShader,
+      fragmentShader: `
+          vec4 LinearTosRGB_(in vec4 value) {
+              return vec4(
+                  mix(
+                      pow(value.rgb, vec3(0.41666)) * 1.055 - vec3(0.055),
+                      value.rgb * 12.92,
+                      vec3(lessThanEqual(value.rgb, vec3(0.0031308)))
+                  ),
+                  value.a
+              );
+          }
+
+          uniform sampler2D tDiffuse;
+          varying vec2 vUv;
+
+          void main() {
+              // 采样 tDiffuse 纹理
+              vec4 color = texture2D(tDiffuse, vUv);
+
+              // 使用 LinearTosRGB_ 转换颜色空间
+              gl_FragColor = LinearTosRGB_(color);
+          }
+      `
+    };
+
+    this.copyMaterial = new ShaderMaterial({
+      uniforms: this.modifiedCopyShader.uniforms,
+      vertexShader: this.modifiedCopyShader.vertexShader,
+      fragmentShader: this.modifiedCopyShader.fragmentShader,
       transparent: true,
       depthTest: false,
       depthWrite: false,
@@ -119,6 +147,21 @@ class GTAOPass extends Pass {
       blendDstAlpha: ZeroFactor,
       blendEquationAlpha: AddEquation
     });
+
+    // this.copyMaterial = new ShaderMaterial({
+    //   uniforms: UniformsUtils.clone(CopyShader.uniforms),
+    //   vertexShader: CopyShader.vertexShader,
+    //   fragmentShader: CopyShader.fragmentShader,
+    //   transparent: true,
+    //   depthTest: false,
+    //   depthWrite: false,
+    //   blendSrc: DstColorFactor,
+    //   blendDst: ZeroFactor,
+    //   blendEquation: AddEquation,
+    //   blendSrcAlpha: DstAlphaFactor,
+    //   blendDstAlpha: ZeroFactor,
+    //   blendEquationAlpha: AddEquation
+    // });
 
     this.blendMaterial = new ShaderMaterial({
       uniforms: UniformsUtils.clone(GTAOBlendShader.uniforms),
@@ -349,7 +392,7 @@ class GTAOPass extends Pass {
     this.renderPass(renderer, this.pdMaterial, this.pdRenderTarget, 0xffffff, 1.0);
 
     // output result to screen
-
+    // console.log('GTAOPASS', this.output);
     switch (this.output) {
       case GTAOPass.OUTPUT.Off:
         break;

@@ -166,6 +166,9 @@ const GTAOShader = {
 			return vec3(sampleUv, sampleSceneDepth);
 		}
 
+
+
+
 		void main() {
 			float depth = getDepth(vUv.xy);
 			if (depth >= 1.0) {
@@ -253,24 +256,24 @@ const GTAOShader = {
 			ao = pow(ao, scale);
 
 			gl_FragColor = FRAGMENT_OUTPUT;
+
 		}`
 };
 
 const GTAODepthShader = {
+  name: 'GTAODepthShader',
 
-	name: 'GTAODepthShader',
+  defines: {
+    PERSPECTIVE_CAMERA: 1
+  },
 
-	defines: {
-		PERSPECTIVE_CAMERA: 1
-	},
+  uniforms: {
+    tDepth: { value: null },
+    cameraNear: { value: null },
+    cameraFar: { value: null }
+  },
 
-	uniforms: {
-		tDepth: { value: null },
-		cameraNear: { value: null },
-		cameraFar: { value: null },
-	},
-
-	vertexShader: /* glsl */`
+  vertexShader: /* glsl */ `
 		varying vec2 vUv;
 
 		void main() {
@@ -278,7 +281,7 @@ const GTAODepthShader = {
 			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
 		}`,
 
-	fragmentShader: /* glsl */`
+  fragmentShader: /* glsl */ `
 		uniform sampler2D tDepth;
 		uniform float cameraNear;
 		uniform float cameraFar;
@@ -300,8 +303,8 @@ const GTAODepthShader = {
 			float depth = getLinearDepth( vUv );
 			gl_FragColor = vec4( vec3( 1.0 - depth ), 1.0 );
 
-		}`
 
+		}`
 };
 
 const GTAOBlendShader = {
