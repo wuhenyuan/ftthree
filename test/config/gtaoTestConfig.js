@@ -287,10 +287,10 @@ export default {
           url: 'http://10.0.3.243:60034/version-test/assets/scene/lut'
         },
         smaa: {
-          enable: true
+          enable: false
         },
         fxaa: {
-          enable: false
+          enable: true
         },
         msaa: {
           enable: false,

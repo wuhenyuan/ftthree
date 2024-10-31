@@ -909,6 +909,7 @@ class EffectManager {
       this.domElement.clientHeight
     );
     pass.name = 'gtaoPass';
+    pass.enabled = opts.enable;
     this._passes.gtaoPass = pass;
     this.gtaoIntensity = opts.intensity;
     this.gtaoRadius = opts.radius;
