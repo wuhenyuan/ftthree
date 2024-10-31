@@ -155,8 +155,8 @@ export default class TextProxy extends BaseProxy {
           // 兼容BI 实现先归零再设置属性
           await this.load(data.fontFamily);
           this.data = data;
-          if (this.isReady) {
-            data?.complete(this);
+          if (this.isReady && data.complete) {
+            data.complete(this);
           }
           this.initText();
         }
