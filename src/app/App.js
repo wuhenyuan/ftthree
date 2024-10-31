@@ -588,16 +588,17 @@ class App {
       }
     };
 
-
     const onLoadingError = obj => {
-      console.log(`Object loading error: objectName: ${obj.name}, objectId: ${obj.id}, objectUrl: ${obj.url}`);
+      console.log(
+        `Object loading error: objectName: ${obj.name}, objectId: ${obj.id}, objectUrl: ${obj.url}`
+      );
       // 加载失败不影响场景加载
       this.currentCount++;
       if (this.currentCount === this.count) {
         console.log('All objects loaded. Emitting scene loading event.');
         setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);
       }
-    }
+    };
     nonProjectVideoObjects.forEach(el => {
       if (!el.complete) el.complete = complete;
       if (!el.error) el.error = onLoadingError;
@@ -802,7 +803,9 @@ class App {
       // eslint-disable-next-line no-unused-expressions
       gl && gl.getExtension('WEBGL_lose_context').loseContext();
       if (this.renderer?.info?.programs?.length) {
-        this.renderer.info.programs.forEach(el => {el.destroy()});
+        this.renderer.info.programs.forEach(el => {
+          el.destroy();
+        });
       }
       // console.log(this.renderer.info);
       this.domElement.removeChild(this.renderer.domElement);
@@ -908,20 +911,25 @@ class App {
     }
     switch (opts.type) {
       case 'video':
-        videoDom = document.createElement('video');
-        videoDom.crossOrigin = 'anonymous';
-        videoDom.setAttribute('src', opts.value);
-        videoDom.loop = true;
-        videoDom.muted = true;
-        videoDom.play();
-        this.scene.background = new VideoTexture(videoDom);
+        if (opts.value) {
+          videoDom = document.createElement('video');
+          videoDom.crossOrigin = 'anonymous';
+          videoDom.setAttribute('src', opts.value);
+          videoDom.loop = true;
+          videoDom.muted = true;
+          videoDom.play();
+          this.scene.background = new VideoTexture(videoDom);
+        } else {
+          this.scene.background = null;
+        }
         break;
       case 'skyBox':
       case 'skybox':
         this._setBackground(opts.value);
         break;
       case 'image':
-        this.scene.background = new TextureLoader().load(opts.value);
+        if (opts.value) this.scene.background = new TextureLoader().load(opts.value);
+        else this.scene.background = null;
         break;
       case 'color':
         if (BaseUtils.isColorString(opts.value)) {
