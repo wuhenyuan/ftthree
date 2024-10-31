@@ -67,7 +67,9 @@ class TileSetLayer {
     };
     const DRACO_LOADER = new DRACOLoader();
     DRACO_LOADER.setDecoderPath(
-      `${this.app.publicPath || 'http://10.0.3.243:60034/'}version-test/assets/public/draco/`
+      `${
+        this.app.publicPath ? `${this.app.publicPath}version-test/assets/public` : './public'
+      }/draco/`
     );
     DRACO_LOADER.setDecoderConfig({ type: 'js' });
     DRACO_LOADER.preload();

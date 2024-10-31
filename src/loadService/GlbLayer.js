@@ -20,7 +20,7 @@ import { decryptUrlToBlob } from '../utils/decryptModel';
  * @param {ftthree.renderer} renderer - 渲染器
  */
 class GlbLayer {
-  constructor(renderer, manager, publicPath = 'http://10.0.3.243:60034/') {
+  constructor(renderer, manager, publicPath) {
     this.renderer = renderer;
     this.publicPath = publicPath;
     this.initLoader(manager);
@@ -41,7 +41,7 @@ class GlbLayer {
       console.log(`There was an error loading ${url}`);
     };
     const DRACO_LOADER = new DRACOLoader(MANAGER).setDecoderPath(
-      `${this.publicPath}version-test/assets/public/draco/`
+      `${this.publicPath ? `${this.publicPath}version-test/assets/public` : './public'}/draco/`
     );
     DRACO_LOADER.setDecoderConfig({ type: 'js' });
     DRACO_LOADER.preload();
@@ -65,37 +65,40 @@ class GlbLayer {
    * @param {Function} onError - 加载失败回调
    */
   addGltfModel(url, key, config, callback, onProgress, onDecrypted, onError) {
-    decryptUrlToBlob(url).then(blob => {
-      onDecrypted?.(blob);
-      const newUrl = URL.createObjectURL(blob);
-      this.gltfLoader.load(
-        newUrl,
-        obj => {
-          const { scene, animations } = obj;
-          scene.name = key;
-          scene.userData.config = config;
-          callback(scene, animations);
-        },
-        onProgress,
-        error => {
-          console.error(error);
+    decryptUrlToBlob(url)
+      .then(blob => {
+        onDecrypted?.(blob);
+        const newUrl = URL.createObjectURL(blob);
+        this.gltfLoader.load(
+          newUrl,
+          obj => {
+            const { scene, animations } = obj;
+            scene.name = key;
+            scene.userData.config = config;
+            callback(scene, animations);
+          },
+          onProgress,
+          error => {
+            console.error(error);
+          }
+        );
+      })
+      .catch(e => {
+        if (e.message === '404') {
+          onError?.();
+        } else {
+          console.log(e);
         }
-      );
-    }).catch(e => {
-      if (e.message === '404') {
-        onError?.();
-      } else { 
-        console.log(e);
-      }
-    });
+      });
   }
 
   /**
    * @description 加载glb或者是gltf格式的模型
    * @param {string} url - glb地址
-   * @param {Function} params.onLoad 模型加载完成回调
-   * @param {Function} params.onProgress 模型加载进程回调
-   * @param {Function} params.onDecrypted 模型解密成功回调
+   * @param {Function} params.onLoad - 模型加载完成回调
+   * @param {Function} params.onProgress - 模型加载进程回调
+   * @param params
+   * @param {Function} params.onDecrypted - 模型解密成功回调
    * @returns {Promise}
    */
   addGltfModelAsync(url, params) {

@@ -32,8 +32,9 @@ export default class SkyManager {
       this.app.renderer,
       this.app.scene,
       this.app.activeCamera,
-      publicPath ? `${publicPath}version-test/assets/scene/skyTextures/` :
-        `http://10.0.3.243:60034/version-test/assets/scene/skyTextures/`
+      publicPath
+        ? `${publicPath}version-test/assets/scene/skyTextures/`
+        : `./assets/assets/scene/skyTextures/`
     );
     this.node.add(this.skyMesh);
     this.node.add(this.cloudMesh);
@@ -124,7 +125,6 @@ export default class SkyManager {
         this.sky.cloud._worleyNoise.source.data = null;
       }
     }
-   
   }
 
   get skyMesh() {
