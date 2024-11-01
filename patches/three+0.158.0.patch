@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..705c75d 100644
+index 6a6e12a..8e449ff 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -7185,6 +7185,9 @@ const _zAxis = /*@__PURE__*/ new Vector3( 0, 0, 1 );
@@ -652,6 +652,14 @@ index 6a6e12a..705c75d 100644
  	}
  
  }
+@@ -51248,6 +51351,7 @@ class ArrowHelper extends Object3D {
+ 
+ 		this.type = 'ArrowHelper';
+ 
++		if(_lineGeometry&&!_lineGeometry?.attributes?.position?.array)_lineGeometry = undefined;
+ 		if ( _lineGeometry === undefined ) {
+ 
+ 			_lineGeometry = new BufferGeometry();
 diff --git a/node_modules/three/examples/jsm/loaders/GLTFLoader.js b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 index 8436a3d..b9806f9 100644
 --- a/node_modules/three/examples/jsm/loaders/GLTFLoader.js
