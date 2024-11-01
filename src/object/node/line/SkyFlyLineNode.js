@@ -178,7 +178,7 @@ export default class SkyFlyLineNode extends BaseNode {
     this.lineScale = scale;
     this.lineHeight = height;
     this.imgUrl = imgurl;
-    this.center = center;
+    this.center = center ?? [-800, 0, -800];
     this.numMap = new Array(this.lineNum);
     const lineGroup = new Group();
     for (let i = 0; i < this.lineNum; i++) {
