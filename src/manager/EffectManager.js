@@ -788,7 +788,8 @@ class EffectManager {
 
     pass.enabled = opts.enable;
     this._passes.dofPass = pass;
-    this._passes.dofPass.encodeOutput = !this._passes.gtaoPass.enabled;
+    // to fix 验证后删除注释
+    this._passes.dofPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
     this.dofFocalDistance = opts.focalDistance;
     if (opts.enable) {
       this._effectList.push(pass);
@@ -1239,14 +1240,14 @@ class EffectManager {
       this._passes.fxaaPass.encodeOutput = true;
       this._passes.smaaPass.encodeOutput = true;
       this._passes.dofPass.encodeOutput = true;
-      this._passes.colorCorrectPass.encodeOutput  = true;
+      this._passes.colorCorrectPass.encodeOutput = true;
       this._passes.lutPass.encodeOutput = true;
     } else {
       this.addEffect('gtao');
       this._passes.fxaaPass.encodeOutput = false;
       this._passes.smaaPass.encodeOutput = false;
       this._passes.dofPass.encodeOutput = false;
-      this._passes.colorCorrectPass.encodeOutput  = false;
+      this._passes.colorCorrectPass.encodeOutput = false;
       this._passes.lutPass.encodeOutput = false;
     }
   }
