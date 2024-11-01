@@ -37,7 +37,7 @@ export default class ProjectVideoProxy extends BaseProxy {
   // }
   set url(value) {
     if (!value || !this.node) {
-      this.videoTexture.dispose();
+      this.videoTexture?.dispose();
       this.videoTexture = null;
       this._url = '';
       this.manager.update();
