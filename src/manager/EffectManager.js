@@ -594,7 +594,8 @@ class EffectManager {
     pass.name = 'smaaPass';
     pass.enabled = opts.enable;
     this._passes.smaaPass = pass;
-    this._passes.smaaPass.encodeOutput = !this._passes.gtaoPass.enabled;
+    // tofix 验证后删除注释
+    this._passes.smaaPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
     this._passes.smaaPass.smaaEffect = effect;
     this._passes.smaaPass.smaaEffect.enabled = opts.enable;
     if (opts.enable) {
@@ -623,7 +624,8 @@ class EffectManager {
     pass.name = 'fxaaPass';
     pass.enabled = opts.enable;
     this._passes.fxaaPass = pass;
-    this._passes.fxaaPass.encodeOutput = !this._passes.gtaoPass.enabled;
+    // tofix 验证后删除注释
+    this._passes.fxaaPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
     if (opts.enable) {
       this._effectList.push(pass);
     }
@@ -636,7 +638,7 @@ class EffectManager {
       this._lutManager = lutManager;
       const pass = new EffectPass(this._camera, this.LUTEffect);
       this._passes.lutPass = pass;
-      this._passes.colorCorrectPass.encodeOutput = !this._passes.gtaoPass.enabled;
+      this._passes.colorCorrectPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
       this._passes.lutPass.name = 'lutPass';
       this._passes.lutPass.enabled = opts.enable;
       this.lutIntensity = opts.intensity;
@@ -815,7 +817,7 @@ class EffectManager {
     pass.enabled = opts.enable;
     pass.name = 'colorCorrectPass';
     this._passes.colorCorrectPass = pass;
-    // this._passes.colorCorrectPass.encodeOutput = !this._passes.gtaoPass.enabled;
+    // this._passes.colorCorrectPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;;
     if (opts.enable) {
       this._effectList.push(pass);
     }
