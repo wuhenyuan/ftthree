@@ -692,6 +692,7 @@ class EffectManager {
     pass.enabled = opts.enable;
     pass.outlineEffect = effect;
     this._passes.outlinePass = pass;
+    this._passes.outlinePass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
     if (opts.enable) {
       this._effectList.push(pass);
     }
@@ -1265,6 +1266,7 @@ class EffectManager {
       this._passes.colorCorrectPass.encodeOutput = true;
       this._passes.lutPass.encodeOutput = true;
       this._passes.sharpenPass.encodeOutput = true;
+      this._passes.outlinePass.encodeOutput = true;
     } else {
       this.addEffect('gtao');
       this._passes.fxaaPass.encodeOutput = false;
@@ -1273,6 +1275,7 @@ class EffectManager {
       this._passes.colorCorrectPass.encodeOutput = false;
       this._passes.lutPass.encodeOutput = false;
       this._passes.sharpenPass.encodeOutput = false;
+      this._passes.outlinePass.encodeOutput = false;
     }
   }
 
