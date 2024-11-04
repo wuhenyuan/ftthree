@@ -22,7 +22,7 @@ import {
   Color,
   Float32BufferAttribute,
   PointsMaterial,
-  Points,
+  Points
   // Box3,
   // BufferAttribute
   // RGBAFormat
@@ -154,8 +154,12 @@ export default class WeatherNode extends BaseNode {
           this._position[2] + Math.random() * this.area - this.area / 2
         );
         sizes.push(this.size); // 为每个粒子设置尺寸
-        velocities.push((Math.random() - 0.5) / 3, -(this.speed + Math.random() / 5), (Math.random() - 0.5) / 3); // 确保速度向下
-  
+        velocities.push(
+          (Math.random() - 0.5) / 3,
+          -(this.speed + Math.random() / 5),
+          (Math.random() - 0.5) / 3
+        ); // 确保速度向下
+
         const color = new Color(colorAttr);
         const asHSL = {};
         color.getHSL(asHSL);
@@ -179,7 +183,7 @@ export default class WeatherNode extends BaseNode {
         uniforms: {
           pointTexture: { value: texture },
           opacity: { value: 0.8 },
-          size: {value: 10}
+          size: { value: 10 }
         },
         vertexShader: `
           uniform float opacity;
@@ -213,7 +217,7 @@ export default class WeatherNode extends BaseNode {
     }
     return materials;
   }
-  
+
   addParticle(texturePath, typeNum) {
     this.geometrys = this.createGeometry(0xcccccc, typeNum);
     const materials = this.createMaterial(texturePath, typeNum);
@@ -445,7 +449,7 @@ export default class WeatherNode extends BaseNode {
           if (this.point.power < 100)
             this.point.position.set(
               this._position[0] + Math.random() * 400,
-              this._position[1] - 300 + Math.random() * 200,
+              this._position[1] + 200 + Math.random() * 200,
               this._position[2] + 100
             );
           this.point.power = 50 + Math.random() * 500;
@@ -460,23 +464,23 @@ export default class WeatherNode extends BaseNode {
           let posX = postBufferAttr.getX(i);
           let posY = postBufferAttr.getY(i);
           let posZ = postBufferAttr.getZ(i);
-  
+
           const velX = velBufferAttr.getX(i);
           const velY = velBufferAttr.getY(i);
           const velZ = velBufferAttr.getZ(i);
-  
+
           // 根据速度更新位置
           posX += velX;
           posY += velY;
           posZ += velZ;
-  
+
           // 如果粒子超出边界，重置位置
           if (posY < 0) {
             posY = this._position[1] + Math.random() * this.area;
             posX = this._position[0] + Math.random() * this.area - this.area / 2;
             posZ = this._position[2] + Math.random() * this.area - this.area / 2;
           }
-  
+
           // 更新属性
           postBufferAttr.setXYZ(i, posX, posY, posZ);
         }
