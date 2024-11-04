@@ -265,7 +265,8 @@ const PostEffectType = {
   sweepTop: ['sweepLightFromTopBPass'],
   renderPass: ['renderPass'],
   toneMapping: ['toneMappingPass'],
-  cacheBuffer: ['cacheBufferPass']
+  cacheBuffer: ['cacheBufferPass'],
+  sharpen: ['sharpenPass']
 };
 
 const MOUSE = {

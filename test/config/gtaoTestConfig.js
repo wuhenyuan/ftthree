@@ -325,6 +325,10 @@ export default {
           pulsePeriod: 0,
           visColor: 16750080,
           hidColor: 2821376
+        },
+        sharpen: {
+          enable: false,
+          sharpness: 3
         }
       }
     }

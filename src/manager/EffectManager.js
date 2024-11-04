@@ -41,7 +41,7 @@ import SweepLightTopBPass from '../pass/sweepLightTopBPass'; //  从下到上扫
 // import CacheBufferPass from '../pass/cacheBufferPass';
 import UnrealBloomPass from '../pass/UnrealBloomPass';
 import GlobalGodRayEffect from '../effect/GlobalGodRayEffect';
-// import { ShaderPass as ThreeShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import SharpEffect from '../effect/SharpEffect';
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
@@ -68,6 +68,7 @@ class EffectManager {
       'ssrPass',
       'gtaoPass',
       'outputPass',
+      'sharpenPass',
       'dofPass',
       'lutPass',
       'colorCorrectPass',
@@ -80,6 +81,7 @@ class EffectManager {
       // 'cacheBufferPass', // 缓存缓冲区
       'smaaPass',
       'fxaaPass'
+
       // 'outputPass'
     ]; // 后处理排序,目前最优解排序
   }
@@ -132,6 +134,7 @@ class EffectManager {
       this.addSmaaEffect(_config.postEffect.smaa);
       this.addMsaaEffect(_config.postEffect.msaa);
       this.addFxaaEffect(_config.postEffect.fxaa);
+      this.addSharpenPass(_config.postEffect.sharpen);
       // this.addOutputEffect();
       this.addEffects();
     }
@@ -208,6 +211,8 @@ class EffectManager {
       this.godRayOpacity = config.godRay.opacity;
       this.godRayRadius = config.godRay.radius;
       this.godRayPosition = config.godRay.position;
+      this.enableSharpen = config.sharpen.enable;
+      this.sharpness = config.sharpen.sharpness;
 
       // 补充从下到上扫光后处理
     }
@@ -461,6 +466,21 @@ class EffectManager {
     pass.enabled = opts.enable;
     this._passes.godRayPass = pass;
     this._passes.godRayPass.godRayEffect = godRayEffect;
+    if (opts.enable) {
+      this._effectList.push(pass);
+    }
+  }
+
+  addSharpenPass(opts) {
+    const effect = new SharpEffect(opts.sharpness);
+    effect.enabled = opts.enable;
+    const pass = new EffectPass(this._camera, effect);
+    this._passes.sharpenPass = pass;
+    this._passes.sharpenPass.sharpenEffect = effect;
+    pass.name = 'sharpenPass';
+    pass.enabled = opts.enable;
+    this._passes.sharpenPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
+    // this._passes.sharpenPass.encodeOutput = !this._passes.gtaoPass.enabled;
     if (opts.enable) {
       this._effectList.push(pass);
     }
@@ -1244,6 +1264,7 @@ class EffectManager {
       this._passes.dofPass.encodeOutput = true;
       this._passes.colorCorrectPass.encodeOutput = true;
       this._passes.lutPass.encodeOutput = true;
+      this._passes.sharpenPass.encodeOutput = true;
     } else {
       this.addEffect('gtao');
       this._passes.fxaaPass.encodeOutput = false;
@@ -1251,6 +1272,7 @@ class EffectManager {
       this._passes.dofPass.encodeOutput = false;
       this._passes.colorCorrectPass.encodeOutput = false;
       this._passes.lutPass.encodeOutput = false;
+      this._passes.sharpenPass.encodeOutput = false;
     }
   }
 
@@ -1444,6 +1466,28 @@ class EffectManager {
 
   get colorCorrectHue() {
     return this._passes.colorCorrectPass.colorCorrectEffect.hue;
+  }
+
+  set sharpness(value) {
+    this._passes.sharpenPass.sharpenEffect.sharpness = value;
+  }
+
+  get sharpness() {
+    return this._passes.sharpenPass.sharpenEffect.sharpness;
+  }
+
+  set enableSharpen(enable) {
+    this._enableSharpen = enable;
+    this._passes.sharpenPass.enabled = enable;
+    if (!enable) {
+      this.removeEffect('sharpen');
+    } else {
+      this.addEffect('sharpen');
+    }
+  }
+
+  get enableSharpen() {
+    return this._passes.sharpenPass.enabled;
   }
 
   set enableSsr(enable) {
