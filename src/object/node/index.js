@@ -30,6 +30,7 @@ import SmogNode from './point/SmogNode';
 import MaterialNode from './MaterialNode';
 import GuassianNode from './GuassianNode';
 import ParticleNode from './point/ParticleNode';
+import RectAreaLightNode from './light/rectAreaLight/rectAreaLightNode';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -68,4 +69,5 @@ export default function registerNode(context) {
   context.registerNode(MaterialNode);
   context.registerNode(GuassianNode);
   context.registerNode(ParticleNode);
+  context.registerNode(RectAreaLightNode);
 }
