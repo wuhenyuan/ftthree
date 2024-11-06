@@ -1,12 +1,9 @@
-import KeyframeAnimation from '../animation/keyframe/KeyframeAnimation';
-import { ObjectUtils } from '../utils';
+import AnimationMixin from './AnimationMixin';
 
-export default class KeyframeManager {
+export default class KeyframeManager extends AnimationMixin {
   constructor(app) {
-    this.app = app;
-    this.animations = new Map();
-
-    this._activeAnimations = [];
+    super(app)
+    this.isKeyframeManager = true;
 
     this.app.animationManager.regist('Keyframe_Update', (delta, time) => {
       this.update(delta, time);
@@ -18,77 +15,22 @@ export default class KeyframeManager {
    * @param {String} name - 关键帧动画名称
    * @param {String} id - 关键帧动画id
    * @param {Array<object>} tracks - 设置动画关键帧
+   * @param {Array<object>} tracks - 设置关键帧动画状态信息
    */
-  create(name, id, tracks) {
-    if (this.animations.has(id)) {
-      this.delete(id, false);
-      console.warn('存在该id的关键帧动画，移除旧的关键帧动画！');
+  create(name, id, tracks, states) {
+    const animation = super.create(name, id, tracks, states);
+    if (animation) {
+      animation.pause();
+      // 避免第一0帧时间的跳动
+      // animation.enabled = false;
     }
-    const animation = new KeyframeAnimation(name, id, tracks, this);
-    this.animations.set(id, animation);
-
-    this._activateAnimation(animation);
-    animation.pause();
-
     return animation;
-  }
-
-  /**
-   * @description 删除关键帧动画
-   * @param {String} id - 关键帧动画id
-   * @param {Boolean} deactivate - 是否退出激活状态，默认true
-   */
-  delete(id, deactivate = true) {
-    const animation = this.animations.get(id);
-
-    animation.stop(!deactivate);
-    
-    animation.dispose();
-    this.animations.delete(id);
-  
-  }
-
-  /**
-   * @description 激活动画
-   */
-  _activateAnimation(animation) {
-    if (!this._activeAnimations.includes(animation)) {
-      ObjectUtils.utilsArrayAddNode(this._activeAnimations, animation);
-      for (let i = 0, n = animation.tracks.length; i !== n; ++i) {
-        const track = animation.tracks[i];
-
-        this._activateTracks(track);
-      }
-    }
-  }
-
-  _activateTracks(track) {
-    // eslint-disable-next-line no-param-reassign
-    if (track.useCount++ === 0) {
-      track.saveOriginalState();
-    }
-  }
-
-  /**
-   * @description 退出激活状态
-   */
-  _deactivateAnimation(animation) {
-    if (this._activeAnimations.includes(animation)) { 
-      ObjectUtils.utilsArrayRemoveNode(this._activeAnimations, animation);
-  
-      for (let i = 0, n = animation.tracks.length; i !== n; ++i) {
-        const track = animation.tracks[i];
-        track.useCount --;
-      }
-     }
-    
   }
 
   update(deltaTime) {
     if (this._activeAnimations && this._activeAnimations.length) {
       for (let i = 0; i < this._activeAnimations.length; i++) {
         const animation = this._activeAnimations[i];
-  
         animation._update(deltaTime); 
       }
     }
@@ -98,16 +40,9 @@ export default class KeyframeManager {
   /**
    * @description 查询关键帧id
    */
-  getKeyframeById(id) {
-    if (this.animations.has(id)) return this.animations.get(id);
-    return null;
-  }
+  // getKeyframeById(id) {
+  //   if (this.animations.has(id)) return this.animations.get(id);
+  //   return null;
+  // }
 
-  dispose() {
-    this.animations.forEach(el => {
-      el.dispose();
-    })
-    this.animations.clear();
-    this._activeAnimations = undefined;
-  }
 }

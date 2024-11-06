@@ -18,7 +18,14 @@ export default class EdgesWireframe {
 
       objs.forEach(el => {
         if (!el._edges) {
-          const edges = new EdgesGeometry(el.geometry);
+          let edgesGeometry;
+          if (!el.geometry._edgesGeometry) {
+            edgesGeometry = new EdgesGeometry(el.geometry);
+            el.geometry._edgesGeometry = edgesGeometry;
+          } else {
+            edgesGeometry =  el.geometry._edgesGeometry;
+          }
+
           let lineMaterial;
           if (!el.material._lineMaterial) {
             lineMaterial = new MeshBasicMaterial({
@@ -31,7 +38,7 @@ export default class EdgesWireframe {
             lineMaterial = el.material._lineMaterial;
           }
           
-          const line = new LineSegments(edges, lineMaterial);
+          const line = new LineSegments(edgesGeometry, lineMaterial);
 
           ObjectUtils.utilsSetLayers(line, Layers.ignoreRaycast);
           line.isEdges = true;

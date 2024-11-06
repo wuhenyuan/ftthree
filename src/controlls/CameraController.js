@@ -18,7 +18,7 @@ class CameraController extends BaseController {
     super(app);
 
     this.isCameraController = true;
-    this.isKeyframePermit = true;
+    this.isAnimationPermit = true;
 
     this.orbit = new OrbitControls(this.object, this.app.domElement);
 

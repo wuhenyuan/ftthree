@@ -1021,7 +1021,10 @@ export default class StandardStyle extends MaterialStyle {
       materials.forEach(material => {
         if (material.map) {
           const original = material._getOriginal();
-          material.map.offset[n] = original.uvs && original.uvs[m] ? original.uvs[m] : 0;
+          let uvs;
+          if (this.isWater2) uvs = original.water2Uvs;
+          else uvs = original.uvs;
+          material.map.offset[n] = uvs && uvs[m] ? uvs[m] : 0;
         }
       });
     }

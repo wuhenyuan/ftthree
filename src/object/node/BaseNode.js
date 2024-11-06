@@ -99,11 +99,24 @@ Object3D.prototype._createUniqueName = function () {
   this.userData._sanitizedName = [];
   let nodes = {};
   let mtls = {};
+
+  let nodeIndex = 0;
   this.traverse(el => {
     if (typeof el.name !== 'string') el.name += '';
     if (!nodes[el.name]) {
       nodes[el.name] = [];
     }
+
+    // 父子级名称相同
+		if (el.name === '' && el.parent && el.name === el.parent.name) {
+			el.name = `node._._${  nodeIndex++}`;
+		}
+	  
+		// 兄弟级名称相同
+		if (el.name === '' && el.parent && el.parent.children.filter(el2 => el2.name === '').length > 1) {
+			el.name = `node._._${  nodeIndex++}`;
+		}
+
     ObjectUtils.utilsArrayAddNode(nodes[el.name], el);
     if (el.isMesh && !Array.isArray(el.material)) {
       if (typeof el.material.name !== 'string') el.material.name += '';
@@ -210,7 +223,14 @@ Material.prototype._getPropertyValidValue = function (property, value) {
 Material.prototype._saveMapTransformUvData = function (property, value) {
   const _original = this._getOriginal();
   if (!_original.uvs) _original.uvs = {};
-  _original.uvs[property] = value;
+  if (!_original.water2Uvs) _original.water2Uvs = {};
+  // 区分水材质和标准材质的uv变换信息
+  if (this.isMeshWaterMaterial) {
+    _original.water2Uvs[property] = value;
+  } else {
+    _original.uvs[property] = value;
+  }
+  
 };
 
 /**

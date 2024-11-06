@@ -306,17 +306,20 @@ export default class MaterialStyle extends BaseStyle {
 
         // 同步旧的uv设置
         if (material.isMeshStandardMaterial) {
+          let uvs;
+          if (this.isWater2) uvs = original.water2Uvs;
+          else uvs = original.uvs;
           // 同步设置过的uv变换
           if (original.uvs && property !== 'envMap') {
-            Object.keys(original.uvs).forEach(key => {
-              this.applyMapTransformUv(material, key, original.uvs[key], [property]);
+            Object.keys(uvs).forEach(key => {
+              this.applyMapTransformUv(material, key, uvs[key], [property]);
             });
           }
           if (property !== 'envMap') {
-            if (!original.uvs?._mapWrapX) {
+            if (!uvs?._mapWrapX) {
               _texture.wrapS = WrapMapping.default;
             }
-            if (!original.uvs?._mapWrapY) {
+            if (!uvs?._mapWrapY) {
               _texture.wrapT = WrapMapping.default;
             }
           }

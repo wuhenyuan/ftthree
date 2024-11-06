@@ -1187,9 +1187,10 @@ class ObjectUtils {
    *
    * @param object - 对象
    * @param attr - 属性索引，可多级 例如 meta.subtype
+   * @param property
    * @param create - 没有属性要创建的属性
    */
-  static utilsSafeGetObjectProperty(object, property, create ) {
+  static utilsSafeGetObjectProperty(object, property, create) {
     if (!object) return null;
 
     let pre;
@@ -1209,6 +1210,58 @@ class ObjectUtils {
     }
 
     return temp;
+  }
+
+  static utilsCreateHash(hashLength) {
+    if (!hashLength || typeof Number(hashLength) !== 'number') {
+      return null;
+    }
+    const ar = [
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '0',
+      'a',
+      'b',
+      'c',
+      'd',
+      'e',
+      'f',
+      'g',
+      'h',
+      'i',
+      'j',
+      'k',
+      'l',
+      'm',
+      'n',
+      'o',
+      'p',
+      'q',
+      'r',
+      's',
+      't',
+      'u',
+      'v',
+      'w',
+      'x',
+      'y',
+      'z'
+    ];
+    const hs = [];
+    const hl = Number(hashLength);
+    const al = ar.length;
+    for (let i = 0; i < hl; i++) {
+      hs.push(ar[Math.floor(Math.random() * al)]);
+    }
+
+    return hs.join('');
   }
 }
 

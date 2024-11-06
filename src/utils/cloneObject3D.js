@@ -109,11 +109,18 @@ export default function cloneObject3D(source, preserveUUIDs) {
 
   const clone = source.clone();
 
+  let dels = [];
+
   parallelTraverse(source, clone, (sourceNode, clonedNode) => {
+    if (sourceNode.ignoreTraverse) {
+      if (sourceNode.isEdges) dels.push(clonedNode);
+      return;
+    }
     cloneLookup.set(sourceNode, clonedNode);
   });
 
   source.traverse(sourceNode => {
+    if (sourceNode.ignoreTraverse) return;
     const clonedNode = cloneLookup.get(sourceNode);
 
     if (!clonedNode) {
@@ -182,9 +189,15 @@ export default function cloneObject3D(source, preserveUUIDs) {
     clonedNode.bind(clonedNode.skeleton, sourceNode.bindMatrix);
   });
 
+  dels.forEach(el => {
+    if (el.removeFromParent) el.removeFromParent();
+  });
+
+
   cloneLookup.clear();
   cloneUUIDLookup.clear();
   cloneMaterialLookup.clear();
+  dels = null;
 
   return clone;
 }

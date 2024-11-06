@@ -14,6 +14,7 @@ import SkyManager from './SkyManager';
 import ProjectVideoManager from './ProjectVideoManager';
 import MaterialPluginManager from './MaterialPluginManager';
 import KeyframeManager from './KeyframeManager';
+import StateManager from './StateManager';
 
 export {
   AnimationManager,
@@ -30,5 +31,6 @@ export {
   SkyManager,
   ProjectVideoManager,
   MaterialPluginManager,
-  KeyframeManager
+  KeyframeManager,
+  StateManager
 };

@@ -14,7 +14,8 @@ import {
   _pointerDownEvent,
   _pointerUpEvent,
   _pointerMoveEvent,
-  _pointerHoverEvent
+  _pointerHoverEvent,
+  _removeFromParentEvent
 } from '../events';
 
 /**
@@ -109,7 +110,7 @@ export default class EventManager extends EventEmitter {
    */
   emitHoverEvent(results) {
     if (!results.length) {
-      this.emitHoverOutEvent(this.hovers.out);
+      this.emitHoverOutEvent(new Set([...this.hovers.out, ...this.hovers.in])); 
     } else {
       const [result] = results;
       const inHovers = ObjectUtils.utilsFindParents(result.object, obj => {
@@ -118,7 +119,8 @@ export default class EventManager extends EventEmitter {
       this.emitHoverInEvent(inHovers, result);
 
       const outHovers = [];
-      this.hovers.out.forEach(el => {
+      const outsContext = [...this.hovers.out, ...this.hovers.in];
+      outsContext.forEach(el => {
         if (!inHovers.includes(el)) outHovers.push(el);
       });
       this.emitHoverOutEvent(outHovers);
@@ -149,8 +151,11 @@ export default class EventManager extends EventEmitter {
    */
   emitHoverOutEvent(objs) {
     objs.forEach(obj => {
-      if (obj._hover && this.hasEvent(_hoverInEvent.type, obj)) {
+      if (obj._hover) {
         obj._hover = false;
+      }
+
+      if (this.hasEvent(_hoverInEvent.type, obj)) {
         this.emit(_hoverOutEvent.type, obj, {});
       }
     });
@@ -182,6 +187,17 @@ export default class EventManager extends EventEmitter {
       });
     }
   }
+
+    /**
+   * 触发物体被父级移除触发事件
+   *
+   * @param {proxy} context - 绑定事件的对象
+   */
+    emitRemoveFromParentEvent(context) {
+      if (this.hasEvent(_removeFromParentEvent.type, context)) {
+        this.emit(_removeFromParentEvent.type, context);
+      }
+    }
 
   /**
    * 触发对象矩阵变换开始触发事件
@@ -375,8 +391,19 @@ export default class EventManager extends EventEmitter {
     }
 
     if (context) {
-      if (event === _hoverInEvent.type) ObjectUtils.utilsArrayRemoveNode(this.hovers.in, context);
-      if (event === _hoverOutEvent.type) ObjectUtils.utilsArrayRemoveNode(this.hovers.out, context);
+      if (event === _hoverInEvent.type) {
+        if (context._hover) {
+          context._hover = false;
+        }
+        ObjectUtils.utilsArrayRemoveNode(this.hovers.in, context);
+      }
+      if (event === _hoverOutEvent.type) {
+
+        if (context._hover) {
+          context._hover = false;
+        }
+        ObjectUtils.utilsArrayRemoveNode(this.hovers.out, context);
+      }
     }
   }
 

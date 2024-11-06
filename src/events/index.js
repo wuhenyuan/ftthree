@@ -31,6 +31,8 @@ export const _hoverInEvent = { type: 'hoverIn' }; // 鼠标悬停到物体上触
 
 export const _hoverOutEvent = { type: 'hoverOut' }; // 鼠标离开物体上触发事件
 
+export const _removeFromParentEvent = { type: 'removeFromParent' }; // 物体被父级移除触发事件
+
 /* ------------------Material---------------------*/
 export const _onBuildsEvent = { type: 'onBuilds' };  // 材质构建事件
 

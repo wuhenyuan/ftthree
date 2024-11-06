@@ -2,6 +2,8 @@ import { LinearInterpolant, Color } from 'three';
 
 const _color = new Color();
 
+const _pattern = /rgb\(\s*(-?\d{1,3})\s*,\s*(-?\d{1,3})\s*,\s*(-?\d{1,3})\s*\)/;
+
 export default class ColorLinearInterpolant extends LinearInterpolant {
   // eslint-disable-next-line no-useless-constructor
   constructor(parameterPositions, sampleValues, sampleSize, resultBuffer) {
@@ -26,23 +28,47 @@ export default class ColorLinearInterpolant extends LinearInterpolant {
     }
 
     if (!this.colors[offset1]) {
-        const c = values[offset1];
-        this.colors[offset1] = _color.set(c).toArray();
-      }
-    
+      const c = values[offset1];
+      this.colors[offset1] = _color.set(c).toArray();
+    }
+
     const color0 = this.colors[offset0];
     const color1 = this.colors[offset1];
 
-    const resultArray = [];
+    const colorArray = [];
+    const c = ['r', 'g', 'b'];
+    let flag = false;
     for (let i = 0; i < 3; i++) {
-      resultArray[i] = color0[i] * weight0 + color1[i] * weight1;
+      colorArray[i] = color0[i] * weight0 + color1[i] * weight1;
+      if (colorArray[i] < 0) {
+        colorArray[c[i]] = true;
+        colorArray[i] = Math.abs(colorArray[i]);
+        flag = true;
+      }
+      // if (colorArray[i] > 1) {
+      //   colorArray[i] = 1;
+      // }
     }
 
-    _color.set(...resultArray);
-  
+    _color.set(...colorArray);
+
     result[0] = _color.getStyle();
+
+    if (flag) {
+      this._transform(colorArray, result);
+    }
     // console.log(result[0]);
 
     return result;
+  }
+
+  _transform(colorArray, result) {
+    const newColorString = result[0].replace(
+      /rgb\(\s*(-?\d{1,3})\s*,\s*(-?\d{1,3})\s*,\s*(-?\d{1,3})\s*\)/,
+      // (match, r, g, b) => `rgb(${colorArray.r ? -colorArray[0] * 255 : r}, ${colorArray.g ? -colorArray[1] * 255 : g}, ${colorArray.b ? -colorArray[2] * 255 : b})`
+      (match, r, g, b) => `rgb(${colorArray.r ? -r : r}, ${colorArray.g ? -g : g}, ${colorArray.b ? -b : b})`
+    );
+
+    result[0] = newColorString;
   }
 }

@@ -1,11 +1,12 @@
-import { MathTool, ObjectUtils, BaseUtils } from '../../utils';
-import KeyframeTrack from './KeyframeTrack';
+/* eslint-disable prefer-destructuring */
+import BaseAnimation from '../BaseAnimation';
+import { MathTool, BaseUtils } from '../../utils';
 
 /**
  *
  * 关键帧动画
  */
-export default class KeyframeAnimation {
+export default class KeyframeAnimation extends BaseAnimation {
   static Counter = 0;
 
   /**
@@ -13,84 +14,78 @@ export default class KeyframeAnimation {
    * @param {string} name - 关键帧动画名称
    * @param {string} id - 关键帧动画id
    * @param {Array<object>} tracks - 设置动画关键帧
+   * @param {Array<object>} tracks - 设置关键帧状态
    * @param {object} owner - KeyframeManager
    */
   constructor(
     name = `关键帧动画${KeyframeAnimation.Counter}`,
     id = MathTool.generateUUID(),
     tracks = [],
+    states = [],
     owner
   ) {
-    this.owner = owner;
-    this.name = name;
-    this.id = id;
-    KeyframeAnimation.Counter++;
+    super(name, id, owner);
 
-    // 设置关键帧
-    this.tracks = [];
-    this.setTracks(tracks);
+    this.isKeyframeAnimation = true;
 
-    // 动画是否处于激活状态
-    this._enabled = true;
-    this.duration = 0;
-    // 动画持续时间
-    this._resetDuration(0);
     // 时间(time)的比例因子, 可控制动画速度
     this.timeScale = 1;
     // 是否正向播放
-    this._forward = true;  
+    this._forward = true;
     // 动画重复数量
     this.repetitions = Infinity;
-    // 动画播放模式
-    this.mode = 0;
+    // 重复次数
     this._loopCount = -1;
-    // 动画开始时间
-    this._startTime = 0;
     // 当前动画时间
     this._currTime = 0;
     // 动画是否处于暂停状态
     this.paused = false;
     // 权重
     this.weight = 1;
-
     this._accuIndex = 0;
-
-    this.list = {};
-
     this.clampWhenFinished = true;
     // 倒退到初始位置
-    this.backToBegin = false; 
+    this.backToBegin = false;
     // 是否强制更新
     this.forceUpdate = false;
+    // 到达某个时间
+    this._toTime = null;
+    this._tempTimes = null;
+
+    this.setTracks(tracks);
+    this.setStates(states);
   }
 
-  /**
-   * @description 设置/获取关键帧名称
-   */
-  set name(newName) {
-    this._name = newName;
+  addState(...args) {
+    super.addState(...args);
+    this._signCurrState(this._currTime);
   }
 
-  get name() {
-    return this._name;
+  updateState(...args) {
+    super.updateState(...args);
+    this._signCurrState(this._currTime);
   }
 
-  /**
-   * @description 设置/获取关键帧激活状态
-   */
-  set enabled(value) {
-    this._enabled = !!value;
-  }
-
-  get enabled() {
-    return this._enabled;
+  removeState(...args) {
+    super.removeState(...args);
+    this._signCurrState(this._currTime);
   }
 
   set currTime(value) {
     if (this.enabled) {
-      this._currTime = Math.min(Math.max(value, 0), this.duration);
-      this.forceUpdate = true;
+      // this._currTime = Math.min(Math.max(value, 0), this.duration);
+      this._currTime = value;
+      if (value) this.forceUpdate = true;
       this.pause();
+    }
+  }
+
+  // 标志当前状态的变化
+  _signCurrState(value) {
+    this._currState = -1;
+    if (this.states.length && value !== undefined) {
+      const ii = this.states.findIndex(el => el.time === value);
+      if (ii !== -1) this._currState = ii;
     }
   }
 
@@ -113,11 +108,7 @@ export default class KeyframeAnimation {
 
   // 播放模式
   set mode(value) {
-    if (BaseUtils.isString(value) && KeyframeAnimation.AnimationMode[value]) {
-      this._mode = KeyframeAnimation.AnimationMode[value];
-    } else {
-      this._mode = value;
-    }
+    super.mode = value;
 
     this._forward = true;
     // eslint-disable-next-line default-case
@@ -148,12 +139,12 @@ export default class KeyframeAnimation {
   }
 
   get mode() {
-    return this._mode;
+    return super.mode;
   }
 
   /**
    * @description 添加关键帧
-   * @param {string} targetId - 目标id
+   * @param {string|number} targetId - 目标id
    * @param {string} trackId  - 关键帧动作id
    * @param {string} property - 关键帧操作属性
    * @param {Array} values - 关键帧信息
@@ -161,49 +152,8 @@ export default class KeyframeAnimation {
    * @param {object} owner - owner
    */
   add(targetId, trackId, property, values, type) {
-    if (!property) return null;
-    if (!this.list[trackId]) {
-      const key = new KeyframeTrack(targetId, trackId, property, values, type, this);
-      if (!key.target.isKeyframePermit) {
-        console.warn('添加失败：无效目标id!', targetId);
-        key.dispose();
-        return null;
-      } 
-
-      if (!key.propertyObject) {
-        console.warn('添加失败：无效的动画属性!', key.property);
-        key.dispose();
-        return null;
-      }
-      this.tracks.push(key);
-      this.list[key.id] = key;
-
-      if (this.owner._activeAnimations.includes(this)) {
-        this.owner._activateTracks(key);
-      }
-
-      return key;
-    } 
-    console.warn('添加失败：该关键帧动作id已被占用，请使用别的id标识！', trackId);
-
-    return null;
-  }
-
-  remove(id) {
-    if (!id || !this.list[id]) return;
-    const track = this.list[id];
-    ObjectUtils.utilsArrayRemoveNode(this.tracks, track);
-    track.dispose();
-    this.list[id] = null;
-  }
-
-  setTracks(tracks) {
-    if (BaseUtils.isArray(tracks)) {
-      this.tracks = [];
-      tracks.forEach(track => {
-        this.add(track.id, track.property, track.values, track.type);
-      });
-    }
+    const track = super.add(targetId, trackId, property, values, type);
+    return track;
   }
 
   /**
@@ -214,11 +164,15 @@ export default class KeyframeAnimation {
     this.enabled = true;
     this.paused = false;
     this.backToBegin = false;
+    // 播放过程中时间线不在状态线上
+    this._signCurrState();
+    // 重新播放设置当前时间为有效时间内
+    this._currTime = Math.min(Math.max(this._currTime, 0), this.duration);
     this.owner._activateAnimation(this);
 
-    // // 一次、一次往返重新播放
+    // 一次、一次往返重新播放
     // if ((this.mode === 0 || this.mode === 1) && (this.currTime >= this.duration || this.currTime < 0)) {
-      if ((this.mode === 0) && (this.currTime >= this.duration || this.currTime < 0)) {
+    if (this.mode === 0 && (this.currTime >= this.duration || this.currTime < 0)) {
       this._currTime = 0;
     }
 
@@ -235,16 +189,8 @@ export default class KeyframeAnimation {
     } else {
       this._deactivateAnimation();
     }
-     
-    return this;
-  }
 
-    /**
-   * @description 退出激活状态
-   */
-  _deactivateAnimation() {
-    this.owner._deactivateAnimation(this);
-    this.enabled = false;
+    return this;
   }
 
   /**
@@ -252,13 +198,15 @@ export default class KeyframeAnimation {
    */
   pause() {
     this.paused = true;
+    // 结束记录是否时间线处于状态线上
+    this._signCurrState(this._currTime);
   }
 
   /**
    * @description 动画处于运动过程中
    */
   isRunning() {
-    return this.enabled && !this.paused && this.timeScale !== 0;
+    return super.isRunning() && !this.paused && this.timeScale !== 0;
   }
 
   _update(deltaTime) {
@@ -277,8 +225,6 @@ export default class KeyframeAnimation {
 
     const clipTime = this._updateTime(_deltaTime);
 
-    // console.log(this.currTime);
-
     const weight = this._updateWeight(deltaTime);
 
     if (weight > 0) {
@@ -286,7 +232,7 @@ export default class KeyframeAnimation {
       for (let j = 0, m = this.tracks.length; j !== m; ++j) {
         if (this.tracks[j].enabled) {
           this.tracks[j]._interpolant.evaluate(clipTime);
-          this.tracks[j]._accumulate(accuIndex, weight);
+          this.tracks[j]._accumulate(accuIndex);
           this.tracks[j].apply(accuIndex, this.forceUpdate);
         }
       }
@@ -296,6 +242,10 @@ export default class KeyframeAnimation {
   }
 
   _updateTime(deltaTime) {
+    if (BaseUtils.isNumber(this.toTime)) {
+      return this._updateToTime(deltaTime);
+    }
+
     const { duration, loop, backToBegin } = this;
 
     let loopCount = this._loopCount;
@@ -305,7 +255,8 @@ export default class KeyframeAnimation {
 
     let currTime = this._currTime + deltaTime;
 
-    if ((pingPong && !this._forward) || reverseRepeat || backToBegin) currTime = this._currTime - deltaTime;
+    if ((pingPong && !this._forward) || reverseRepeat || backToBegin)
+      currTime = this._currTime - deltaTime;
 
     if (loop === KeyframeAnimation.AnimationLoop.LoopOnce) {
       if (loopCount === -1) {
@@ -320,14 +271,12 @@ export default class KeyframeAnimation {
           currTime = 0;
         }
 
-        // this.enabled = false;
         this.pause();
         this._currTime = currTime;
         if (backToBegin) {
           this.backToBegin = false;
           this._deactivateAnimation();
         }
-        
       } else {
         this._currTime = currTime;
       }
@@ -354,14 +303,12 @@ export default class KeyframeAnimation {
           currTime = loopDelta > 0 ? duration : 0;
           this.pause();
           this._loopCount = 0;
-          // currTime = 0;
           this._currTime = currTime;
           if (backToBegin) {
             this.backToBegin = false;
             if (!this._forward) this._forward = true;
-              this._deactivateAnimation();
+            this._deactivateAnimation();
           }
-          
         } else {
           this._loopCount = loopCount;
 
@@ -381,9 +328,27 @@ export default class KeyframeAnimation {
     return currTime;
   }
 
+  _updateToTime(deltaTime) {
+    this._tempTimes.deltaTime += deltaTime;
+    const t =
+      this._tempTimes[0] +
+      (this._tempTimes[1] - this._tempTimes[0]) *
+        (this._tempTimes.deltaTime / Math.abs(this._tempTimes[1] - this._tempTimes[0]));
+    this.currTime = t;
+    if (
+      (this._tempTimes.forward && t > this._tempTimes[1]) ||
+      (!this._tempTimes.forward && t < this._tempTimes[1])
+    ) {
+      this.currTime = this._tempTimes[1];
+      this.toTime = null;
+    }
+    // console.log(this.currTime);
+    return this.currTime;
+  }
+
   _updateTimeScale() {
     let timeScale = 0;
-    if (!this.paused || this.backToBegin) {
+    if (!this.paused || this.backToBegin || BaseUtils.isValid(this.toTime)) {
       timeScale = this.timeScale;
     }
     return timeScale;
@@ -397,16 +362,50 @@ export default class KeyframeAnimation {
     this.duration = Math.max(duration, this.duration || 0);
   }
 
-  dispose() {
-    if (this.tracks && this.tracks.length) {
-      this.tracks.forEach(el => {
-        el.dispose();
-      });
-    }
+  /**
+   * @description 设置动画进度(0~1);
+   */
+  set progress(value) {
+    const _progress = MathTool.clamp(value, 0, 1.0);
+    this.currTime = this.duration * _progress;
+  }
 
-    this.owner = undefined;
-    this.tracks = undefined;
-    this.list = undefined;
+  get progress() {
+    return MathTool.clamp(this.currTime / this.duration, 0, 1.0);
+  }
+
+  /**
+   * @description 强制当前时间过渡到指定时间，脱离关键帧时间线范围，时间可设置关键帧时间线之外的值
+   * @param {number} value-时间
+   */
+  set toTime(value) {
+    if (value === this.currTime) return;
+    this._toTime = value;
+    if (BaseUtils.isNumber(value)) {
+      this._tempTimes = [this.currTime, value];
+      // this._tempTimes.sort((a, b)=> a-b);
+      this._tempTimes.forward = value > this.currTime;
+      this._tempTimes.deltaTime = 0;
+    }
+  }
+
+  get toTime() {
+    return this._toTime;
+  }
+
+  /**
+   * @description 切换状态
+   */
+  _toState() {
+    const state = this.states[this.currState];
+    this.toTime = state.time;
+
+    return this;
+  }
+
+  dispose() {
+    super.dispose();
+    this.states = undefined;
   }
 }
 

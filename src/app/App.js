@@ -54,7 +54,8 @@ import {
   HelperManager,
   SkyManager,
   ProjectVideoManager,
-  KeyframeManager
+  KeyframeManager,
+  StateManager
 } from '../manager';
 import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
@@ -163,6 +164,7 @@ class App {
     this.propertiesManager = new PropertiesManager(this);
     this.projectVideoManager = new ProjectVideoManager(this);
     this.keyframeManager = new KeyframeManager(this);
+    this.stateManager = new StateManager(this);
 
     this.initLights(environment.lights);
     this.initLoader();
@@ -773,6 +775,9 @@ class App {
     this.helpers.dispose();
     this.projectVideoManager.dispose();
     this.keyframeManager.dispose();
+    this.stateManager.dispose();
+    this.skyManager.dispose();
+    this.EffectManager.dispose();
   }
 
   // 场景切换需清除的内容
@@ -1128,8 +1133,8 @@ class App {
    * @param {string} lerpType -   缓动类型
    * @returns
    */
-  createTween(from, to, duration, delayTime = 0) {
-    return createTween(from, to, duration, delayTime);
+  createTween(from, to, duration, delayTime = 0, lerpType) {
+    return createTween(from, to, duration, delayTime, lerpType);
   }
 
   /**

@@ -156,7 +156,19 @@ class BaseUtils {
     if (Array.isArray(_value)) {
       c.set(..._value);
     }
-    c.set(_value);
+    if (typeof value === 'string') {
+      // eslint-disable-next-line no-useless-escape
+      const m = /^(\w+)\(([^\)]*)\)/.exec(_value);
+      if (m && !/^\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*(\d*\.?\d+)\s*)?$/.exec(m[2])) {
+        c.set(...m[2].split(','));
+      } else {
+        c.set(_value);
+      }
+    } else {
+      c.set(_value);
+    }
+    
+    
     if (colorSpace === LinearSRGBColorSpace) ColorManagement.enabled = true;
     return c;
   }
@@ -185,13 +197,12 @@ class BaseUtils {
 
   /**
    * @description 0x开头转换16进制
-   * @param {} color 
-   * @returns 
+   * @param {} color
+   * @returns
    */
   static convert0xToHexColor(color) {
-    return `#${  color.toString(16).slice(2)}`;
+    return `#${color.toString(16).slice(2)}`;
   }
-   
 
   /**
    * @description 判断是否是颜色字符串
@@ -224,14 +235,14 @@ class BaseUtils {
   static hexToRgb(hex) {
     // 通过位操作符提取 RGB 值
     // eslint-disable-next-line no-param-reassign
-    hex = Math.floor( hex );
+    hex = Math.floor(hex);
 
-		const r = ( hex >> 16 & 255 ) / 255;
-		const g = ( hex >> 8 & 255 ) / 255;
-		const b = ( hex & 255 ) / 255;
-   
+    const r = ((hex >> 16) & 255) / 255;
+    const g = ((hex >> 8) & 255) / 255;
+    const b = (hex & 255) / 255;
+
     // 返回 RGB 颜色值
-    return [r,g,b];
+    return [r, g, b];
   }
 
   /**

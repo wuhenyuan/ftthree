@@ -154,7 +154,7 @@ export default class ModelProxy extends EffectProxy {
 
   attachModel(model, animations) {
     if (this.useStyle) {
-      // 不可修改材质
+      // 可修改材质
       model.animations = [];
       const clonedScene = cloneObject3D(model);
       clonedScene.animations = animations;

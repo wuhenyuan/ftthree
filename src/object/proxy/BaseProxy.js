@@ -22,7 +22,7 @@ class BaseProxy extends Base {
     this.bindId(params.isProxy ? MathTool.generateUUID() : params.id); // 克隆状态下不覆盖id，使用默认id
 
     this.isProxy = true;
-    this.isKeyframePermit = true;
+    this.isAnimationPermit = true;
 
     this.parent = null; // 父节点
     this.children = []; // 子节点

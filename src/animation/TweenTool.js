@@ -7,7 +7,6 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-
 import TWEEN from '@tweenjs/tween.js';
 
 /**
@@ -20,7 +19,8 @@ import TWEEN from '@tweenjs/tween.js';
  * @returns
  */
 function createTween(from, to, duration, delayTime = 0, lerpType = TWEEN.Easing.Linear.None) {
-    return new TWEEN.Tween(from).to(to, duration).delay(delayTime).easing(lerpType);
+  return new TWEEN.Tween(from).to(to, duration).delay(delayTime).easing(lerpType);
 }
+
 
 export default createTween;
