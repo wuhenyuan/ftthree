@@ -9,6 +9,5 @@
 import BaseUtils from './BaseUtils';
 import MathTool from './MathTool';
 import ObjectUtils from './ObjectUtils';
-import Physics from './physics';
 
-export { BaseUtils, MathTool, ObjectUtils, Physics };
+export { BaseUtils, MathTool, ObjectUtils };

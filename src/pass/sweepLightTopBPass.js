@@ -15,7 +15,6 @@ import {
   DepthTexture,
   DepthStencilFormat,
   ShaderMaterial,
-  Scene,
   EqualStencilFunc,
   Matrix4,
   UnsignedInt248Type

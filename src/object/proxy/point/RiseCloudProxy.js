@@ -1,4 +1,3 @@
-import { Sprite } from 'three';
 import BaseProxy from '../BaseProxy';
 
 export default class RiseCloudProxy extends BaseProxy {

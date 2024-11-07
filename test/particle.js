@@ -11,6 +11,7 @@ import Stats from 'three/addons/libs/stats.module';
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/App/App';
 import config from './biconfig';
+import pointPng from '../src/assets/texture/point.png';
 
 const container = document.querySelector('#app');
 const stats = new Stats();
@@ -29,3 +30,195 @@ console.log(app);
 
 window.ftApp = app;
 
+const data = {
+  common: {
+    useDepth: true,
+    layer: 0
+  },
+  basic: {
+    texture: pointPng,
+    maxCount: 2000,
+    lifeTime: {
+      value: 100,
+      offset: 0
+    },
+    start: {
+      size: {
+        width: {
+          value: 2,
+          offset: 0
+        },
+        height: {
+          value: 2,
+          offset: 0
+        }
+      },
+      color: {
+        type: 'linear',
+        pure: '#f7a01e',
+        linear: {
+          stops: [
+            {
+              offset: 100,
+              color: '#ff8200'
+            },
+            {
+              color: '#f5d15c',
+              offset: 0
+            }
+          ],
+          angle: 0,
+          opacity: 1
+        }
+      },
+      rotate: {
+        value: 0,
+        offset: 0
+      },
+      opacity: {
+        value: 0.5,
+        offset: 0.25
+      }
+    },
+    end: {
+      size: {
+        width: {
+          value: 0.4,
+          offset: 0
+        },
+        height: {
+          value: 0.4,
+          offset: 0
+        }
+      },
+      color: {
+        type: 'pure',
+        pure: '#f7a01e',
+        linear: {
+          stops: [
+            {
+              offset: 0,
+              color: '#f7a01e'
+            },
+            {
+              offset: 100,
+              color: '#ffdfc9'
+            }
+          ],
+          angle: 0,
+          opacity: 1
+        }
+      },
+      rotate: {
+        value: 0,
+        offset: 0
+      },
+      opacity: {
+        value: 0,
+        offset: 0.1
+      }
+    },
+    transform: {
+      translate: {
+        x: 200,
+        y: 0,
+        z: 0
+      },
+      rotation: {
+        x: 0,
+        y: 0,
+        z: 0
+      },
+      scale: {
+        x: 1,
+        y: 1,
+        z: 1
+      }
+    }
+  },
+  emit: {
+    rate: 20,
+    area: {
+      shape: '球形',
+      x: {
+        value: 10,
+        offset: 0
+      },
+      y: {
+        value: 10,
+        offset: 0
+      },
+      z: {
+        value: 10,
+        offset: 0
+      },
+      rotate: {
+        x: 0,
+        y: 0,
+        z: 0
+      }
+    },
+    initVelocity: {
+      value: {
+        value: 20,
+        offset: 3
+      },
+      direction: {
+        x: {
+          value: -1,
+          offset: 0
+        },
+        y: {
+          value: 0,
+          offset: 0
+        },
+        z: {
+          value: 0,
+          offset: 0
+        }
+      }
+    },
+    constantAcceleration: {
+      value: {
+        value: 0,
+        offset: 0
+      },
+      direction: {
+        x: {
+          value: 0,
+          offset: 0
+        },
+        y: {
+          value: 0,
+          offset: 0
+        },
+        z: {
+          value: 0,
+          offset: 0
+        }
+      },
+      show: false
+    },
+    centripetalAcceleration: {
+      position: {
+        x: 0,
+        y: 80,
+        z: 0
+      },
+      value: {
+        value: 100,
+        offset: 0
+      },
+      show: false
+    }
+  }
+};
+
+app.create({
+  ...data,
+  type: 'particle',
+  // type: 'model',
+  name: data.index,
+  id: data.index,
+  visible: true,
+});

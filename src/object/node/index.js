@@ -29,8 +29,10 @@ import TextNode from './TextNode';
 import SmogNode from './point/SmogNode';
 import MaterialNode from './MaterialNode';
 import GuassianNode from './GuassianNode';
-import ParticleNode from './point/ParticleNode';
 import RectAreaLightNode from './light/rectAreaLight/rectAreaLightNode';
+import ParticleEmitterNode from './point/ParticleEmitterNode';
+import DirectionParticleEmitterNode from './point/DirectionPartocleEmitterNode';
+import BoxParticleEmitterNode from './point/BoxParticleEmitterNode';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -68,6 +70,9 @@ export default function registerNode(context) {
   context.registerNode(SmogNode);
   context.registerNode(MaterialNode);
   context.registerNode(GuassianNode);
-  context.registerNode(ParticleNode);
   context.registerNode(RectAreaLightNode);
+  context.registerNode(ParticleEmitterNode);
+  context.registerNode(DirectionParticleEmitterNode);
+  context.registerNode(BoxParticleEmitterNode);
+  
 }

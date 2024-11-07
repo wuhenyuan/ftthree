@@ -4,6 +4,7 @@ import LightProxy from './LightProxy';
 export default class PointLightProxy extends LightProxy {
   static type = 'PointLight';
 
+
   constructor(app, params) {
     super(app, params);
     this.isPointLight = true;

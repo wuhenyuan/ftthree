@@ -421,35 +421,7 @@ class MathTool {
     }
   }
 
-  /**
-   * @description 计算方向向量
-   * @param {*} e
-   * @returns
-   */
-  static calculateDirectionVector(e) {
-    return new Vector3(
-      MathTool.getRandomOffsetValue(e.direction.x),
-      MathTool.getRandomOffsetValue(e.direction.y),
-      MathTool.getRandomOffsetValue(e.direction.z)
-    )
-      .normalize()
-      .multiplyScalar(MathTool.getRandomOffsetValue(e.value)); // 直接在创建向量后进行归一化并乘以标量
-  }
 
-  /**
-   * @description 从偏移值范围中获取一个随机值
-   * @param {*} e
-   * @param {*} enforceNonNegative
-   * @returns
-   */
-  static getRandomOffsetValue(e, enforceNonNegative = false) {
-    if (e.offset === 0) return e.value;
-
-    const minValue = enforceNonNegative ? Math.max(e.value - e.offset, 0) : e.value - e.offset;
-    const maxValue = e.value + e.offset;
-
-    return Math.random() * (maxValue - minValue) + minValue;
-  }
 }
 
 export default MathTool;
