@@ -39,7 +39,7 @@ export default class IconNode extends BaseNode {
     ComputeZOrder.add(this);
 
     this.addEventListener('removed', () => {
-      // if (this.block_removed_event) return; // 频繁删除添加的节点需中断该事件 注：绘制工具使用
+      if (this.block_removed_event) return; // 频繁删除添加的节点需中断该事件 注：绘制工具使用
       if (this.domNode) {
         // 移除css2d dom
         this.remove(this.domNode);
