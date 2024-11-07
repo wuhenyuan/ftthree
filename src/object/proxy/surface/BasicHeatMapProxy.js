@@ -12,6 +12,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this._size = null;
     this._tempSize = null;
     this._path = [];
+    this._density = 1500;
   }
 
   get basicHeatMap() {
@@ -204,10 +205,10 @@ export default class BasicHeatMapProxy extends BaseProxy {
       if (node.isReady()) {
         super.deserialize(data);
         const { dimension, height, path, density, heatmapOption } = data;
+        this.density = density || 1500;
         this.dimension = dimension;
         this.height = height;
         this.path = path;
-        this.density = density || 1500;
         this.heatmapOption = heatmapOption;
         if (this.path.length > 3) this.initBasicHeatMap();
       }
