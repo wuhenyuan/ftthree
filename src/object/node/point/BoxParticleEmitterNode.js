@@ -5,6 +5,7 @@ const scratchVector3 = new Vector3();
 
 
 export default class BoxParticleEmitter extends DirectionParticleEmitterNode {
+  
   /**
    * @param {ParticleEmitterOptions | { dimensions: Vector3 }} options 
    * @see {ParticleEmitter}

@@ -1,4 +1,4 @@
-import { BufferGeometry, Float32BufferAttribute } from 'three';
+import { BufferGeometry, Float32BufferAttribute,Matrix4,InstancedBufferAttribute,InstancedMesh } from 'three';
 import Particle from '../../point/Particle';
 import BaseNode from '../BaseNode';
 
@@ -189,7 +189,7 @@ function updateInstanceAttributes(particleEmitter) {
  * @property {number} [itemSize] 属性的分量数，只能是 1、2、3 或 4
  */
 
-class ParticleEmitter extends BaseNode {
+export default class ParticleEmitterNode extends BaseNode {
   /**
    * 一个抽象类，所有的 emitter 都应该继承自该类，见 {@link DirectionParticleEmitter} 和 {@link BoxParticleEmitter}
    *
@@ -376,22 +376,24 @@ class ParticleEmitter extends BaseNode {
   _recreateInstancedMesh(geometry, material, maxCount) {
     this._maxCount = maxCount;
 
-    const instancedMesh = new THREE.InstancedMesh(
+    const instancedMesh = new InstancedMesh(
       geometry ?? spriteGeometry,
       material,
       this._maxCount
     );
-    instancedMesh.instanceColor = new THREE.InstancedBufferAttribute(
+    instancedMesh.instanceColor = new InstancedBufferAttribute(
       new Float32Array(instancedMesh.instanceMatrix.count * 3),
       3
     );
 
+    // eslint-disable-next-line no-restricted-syntax
     for (const propertyName in this.customParticleProperties) {
+      // eslint-disable-next-line no-prototype-builtins
       if (this.customParticleProperties.hasOwnProperty(propertyName)) {
         const propertyInfo = this.customParticleProperties[propertyName];
         instancedMesh.geometry.setAttribute(
           propertyName,
-          new THREE.InstancedBufferAttribute(
+          new InstancedBufferAttribute(
             new Float32Array(instancedMesh.instanceMatrix.count * propertyInfo.itemSize),
             propertyInfo.itemSize
           )
@@ -409,6 +411,4 @@ class ParticleEmitter extends BaseNode {
   }
 }
 
-const scratchTransform = new THREE.Matrix4();
-
-export { ParticleEmitter };
+const scratchTransform = new Matrix4();
