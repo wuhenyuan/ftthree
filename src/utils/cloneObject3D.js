@@ -113,7 +113,7 @@ export default function cloneObject3D(source, preserveUUIDs) {
 
   parallelTraverse(source, clone, (sourceNode, clonedNode) => {
     if (sourceNode.ignoreTraverse) {
-      if (sourceNode.isEdges) dels.push(clonedNode);
+      dels.push(clonedNode);
       return;
     }
     cloneLookup.set(sourceNode, clonedNode);

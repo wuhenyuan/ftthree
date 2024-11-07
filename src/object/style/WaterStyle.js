@@ -147,7 +147,13 @@ export default class WaterStyle extends MaterialStyle {
 
     target.material = target._water.material;
 
-    if (target._water.parent !== target.parent) target.parent.add(target._water);
+    if (target._water.parent !== target.parent) {
+      target.parent.attach(target._water);
+      target._water.scale.set(1, 1, 1);
+      target._water.updateMatrixWorld(true);
+      const dir = new Vector3().setFromMatrixColumn(target._water.matrix, 2);
+      target._water.position.add(dir.multiplyScalar(0.005));
+    }
 
     this.computeBoundingSphere(target || this.node);
   }
@@ -191,7 +197,7 @@ export default class WaterStyle extends MaterialStyle {
     });
 
     mainWater.updateMatrixWorld(true);
-    _sphere.applyMatrix4(_matrix4.copy(mainWater.matrixWorld).invert());
+    _sphere.applyMatrix4(_matrix4.copy(mainWater._target.matrixWorld).invert());
     mainWater.geometry.boundingSphere.radius = _sphere.radius;
   }
 
@@ -242,6 +248,7 @@ export default class WaterStyle extends MaterialStyle {
   // 避免Framebuffer和活动纹理之间形成反馈循环。
   synchroVisible(object) {
     const scope = this;
+    object._visible = true;
     Object.defineProperty(object, 'visible', {
       get() {
         return this._visible;
@@ -256,6 +263,13 @@ export default class WaterStyle extends MaterialStyle {
           } else {
             ObjectUtils.utilsLayerSwitching(this._target, Layers.hidden);
           }
+
+          if (this.isMainWater && scope.constructor.sharedWaters?.length > 1) {
+            scope.constructor.sharedWaters.forEach(el => {
+              el.material.visible = value;
+            });
+          }
+          
         }
       }
     });
