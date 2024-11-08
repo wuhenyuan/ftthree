@@ -220,5 +220,5 @@ app.create({
   // type: 'model',
   name: data.index,
   id: data.index,
-  visible: true,
+  visible: true
 });
