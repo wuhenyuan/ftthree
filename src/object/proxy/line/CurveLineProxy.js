@@ -155,21 +155,24 @@ export default class CurveLineProxy extends LineProxy {
    * 获取线路径点
    */
   generatePath() {
+    let pos;
     if (
-      this.node.curveLine &&
-      this.node.curveLine.geometry &&
-      this.node.curveLine.geometry.isMeshLine
+      !this.node.curveLine.geometry.positions.length > 0 &&
+      this.node.line.geometry.positions.length > 0
     ) {
+      const { positions } = this.node.line.geometry;
+      pos = positions;
+    } else {
       const { positions } = this.node.curveLine.geometry;
-      const l = positions.length / 6;
-      const path = [];
-      for (let i = 0; i < l; i++) {
-        path.push(positions[i * 6], positions[i * 6 + 1], positions[i * 6 + 2]);
-      }
-      ObjectUtils.utilsPathToWorld(path, this.node.position.toArray());
-
-      return path;
+      pos = positions;
     }
-    return null;
+    const l = pos.length / 6;
+    const path = [];
+    for (let i = 0; i < l; i++) {
+      path.push(pos[i * 6], pos[i * 6 + 1], pos[i * 6 + 2]);
+    }
+    ObjectUtils.utilsPathToWorld(path, this.node.position.toArray());
+
+    return path;
   }
 }

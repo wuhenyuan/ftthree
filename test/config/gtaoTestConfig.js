@@ -239,9 +239,9 @@ export default {
           intensity: 0.8
         },
         dof: {
-          enable: false,
-          focalDistance: 0.5,
-          quality: 1
+          enable: true,
+          focalDistance: 61,
+          quality: 0.01
         },
         bloom: {
           enable: false,

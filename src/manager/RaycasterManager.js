@@ -139,7 +139,7 @@ export default class RaycasterManager {
       validObjects = validObjects.concat(this.shouldIntersectObjects(el));
     });
     let results = [];
-    if (!ignoreDom) results = this.getIntersectDom(event);
+    if (!ignoreDom && !this.app.ignoreDom) results = this.getIntersectDom(event);
     if (!results.length) {
       if (this.useBvh) {
         results = this.intersectObjectsByBvh(validObjects);
