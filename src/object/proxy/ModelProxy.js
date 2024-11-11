@@ -153,6 +153,7 @@ export default class ModelProxy extends EffectProxy {
   }
 
   attachModel(model, animations) {
+    this.specificationCheck(model);
     if (this.useStyle) {
       // 可修改材质
       model.animations = [];
@@ -164,6 +165,37 @@ export default class ModelProxy extends EffectProxy {
       this.node.model = model.clone();
     }
     this.app.volumeLightRenderer.registerObject3d(this.node.model);
+  }
+
+  specificationCheck(model) {
+    if (model) {
+      model.traverse(el => {
+        if (el.isMesh && (el.material.aoMap || el.material.lightMap)) {
+          if (el.material.aoMap && !el.geometry.hasAttribute(`uv${el.material.aoMap.channel}`)) {
+            if (el.material.aoMap.channel === 1 && el.geometry.hasAttribute('uv2')) {
+              el.material.aoMap.channel = 2;
+            } else if(el.material.aoMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
+              el.material.aoMap.channel = 1;
+            } else {
+              el.material.aoMap = null;
+              console.warn(`${el}AO贴图uv异常`);
+            }
+            
+          }
+
+          if (el.material.lightMap && !el.geometry.hasAttribute(`uv${el.material.lightMap.channel}`)) {
+            if (el.material.lightMap.channel === 1 && el.geometry.hasAttribute('uv2')) {
+              el.material.lightMap.channel = 2;
+            } else if(el.material.lightMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
+              el.material.lightMap.channel = 1;
+            } else {
+              el.material.lightMap = null;
+              console.warn(`${el}lightMap贴图uv异常`);
+            }
+          }
+        }
+      });
+    }
   }
 
   // 设置模型原点

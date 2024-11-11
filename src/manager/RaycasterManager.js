@@ -32,6 +32,8 @@ export default class RaycasterManager {
     });
 
     this.swapNodeMappingType = ObjectUtils.utilsKeyValueSwap(NodeMappingType); // key value对调
+
+    this._currResults = [];
   }
 
   /**
@@ -156,7 +158,10 @@ export default class RaycasterManager {
   }
 
   handleRayResults(event, results) {
-    if (!results?.length) return [];
+    if (!results?.length) {
+      this._currResults = [];
+      return [];
+    };
     let _results = [];
     if (results && results.length) {
       results.sort((a, b) => {
@@ -191,6 +196,8 @@ export default class RaycasterManager {
       });
       _results = _results.map(el => this.generateRayResult(el, event));
     }
+
+    this._currResults = _results;
 
     return _results;
   }
@@ -246,7 +253,9 @@ export default class RaycasterManager {
       };
       object = this.app.getObjectByNode(result.object) || null;
       id = object ? object.id : null;
-      topObject = object ? ObjectUtils.utilsFindParent(object, obj => !obj.parent) : null;
+      topObject = object ? ObjectUtils.utilsFindParent(object, o => { 
+        return !o.parent || (o.parent.isGroup && (this._currResults.length && this._currResults[0].topObject !== o || !this._currResults.length));
+      }) : null;
       distance = result.distance;
       if (result?.face?.normal) {
         normalWorld = result.face.normal
@@ -375,6 +384,7 @@ export default class RaycasterManager {
   }
 
   dispose() {
+    this._currResults = null;
     this.app.scene.traverse(o => {
       if (o.isMesh) {
         if (o.geometry.boundsTree) o.geometry.disposeBoundsTree();
