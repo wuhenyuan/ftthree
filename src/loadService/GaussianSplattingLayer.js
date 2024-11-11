@@ -31,12 +31,10 @@ class GuassianSplattingLayer {
       renderer: this.renderer,
       camera: this.camera,
       useBuiltInControls: false,
-      ignoreDevicePixelRatio: false,
-      gpuAcceleratedSort: false,
-      halfPrecisionCovariancesOnGPU: true,
       sharedMemoryForWorkers: false,
-      integerBasedSort: false,
-      Gradual: 1
+      gpuAcceleratedSort: false,
+      sceneRevealMode: GaussianSplats3D.SceneRevealMode.Instant,
+      integerBasedSort: false
     });
   }
 
@@ -53,7 +51,7 @@ class GuassianSplattingLayer {
         }
       ],
       showLoadingUI,
-      ()=>{
+      () => {
         console.log('splat complete');
       }
     );
