@@ -30,7 +30,7 @@ export default class InputManager {
     this.boundingClientRect = this.domElement.getBoundingClientRect(); // rect
 
     this.controlActivated = false; // 控制器是否处于活跃状态，避免指针事件冲突
-    this.curRaycastResults = null; // 记录当前射线结果
+    this._currHoverResults = null; // 记录当前hover射线结果
 
     this.changeActived = false;
 
@@ -143,7 +143,7 @@ export default class InputManager {
       this.app.events.emitHoverEvent(results, event);
     }
 
-    this.curRaycastResults = null; // 清空历史记录
+    this._currHoverResults = null; // 清空历史记录
     if (this.app.helpers) {
       if (
         this.app.helpers.enabledMouseHelper ||
@@ -162,7 +162,7 @@ export default class InputManager {
           this.app.helpers.updateMouseHelper(results[0]);
         }
 
-        this.curRaycastResults = results;
+        this._currHoverResults = results;
 
         this.app.events.emitPointerEvent(event, 'pointerhover', results); // 触发指针事件
       }
@@ -185,7 +185,7 @@ export default class InputManager {
 
     if (this.app.events.hasEvent(_pointerMoveEvent.type)) {
       const results =
-        this.curRaycastResults ||
+        this._currHoverResults ||
         this.app.raycaster.intersectObjects(
           event,
           [
