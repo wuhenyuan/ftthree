@@ -1,5 +1,5 @@
 diff --git a/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js b/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
-index b485f48..39fbbd4 100644
+index b485f48..a8a0de9 100644
 --- a/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
 +++ b/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
 @@ -6393,7 +6393,7 @@ const SplatRenderMode = {
@@ -40,7 +40,96 @@ index b485f48..39fbbd4 100644
                  if (outHits.length > 0) {
                      const hit = outHits[0];
                      const intersectionPoint = hit.origin;
-@@ -12869,8 +12869,8 @@ class Viewer {
+@@ -11866,7 +11866,7 @@ class Viewer {
+         let loadingUITaskId = null;
+         if (showLoadingUI) {
+             this.loadingSpinner.removeAllTasks();
+-            loadingUITaskId = this.loadingSpinner.addTask('Downloading...');
++            // loadingUITaskId = this.loadingSpinner.addTask('Downloading...');
+         }
+         const hideLoadingUI = () => {
+             this.loadingProgressBar.hide();
+@@ -11877,17 +11877,17 @@ class Viewer {
+             if (showLoadingUI) {
+                 if (loaderStatus === LoaderStatus.Downloading) {
+                     if (percentComplete == 100) {
+-                        this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Download complete!');
++                        // this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Download complete!');
+                     } else {
+                         if (progressiveLoad) {
+-                            this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Downloading splats...');
++                            // this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Downloading splats...');
+                         } else {
+                             const suffix = percentCompleteLabel ? `: ${percentCompleteLabel}` : `...`;
+-                            this.loadingSpinner.setMessageForTask(loadingUITaskId, `Downloading${suffix}`);
++                            // this.loadingSpinner.setMessageForTask(loadingUITaskId, `Downloading${suffix}`);
+                         }
+                     }
+                 } else if (loaderStatus === LoaderStatus.Processing) {
+-                    this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Processing splats...');
++                    // this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Processing splats...');
+                 }
+             }
+         };
+@@ -11898,14 +11898,18 @@ class Viewer {
+             if (showLoadingUI) {
+                 if (firstBuild && progressiveLoad || finalBuild && !progressiveLoad) {
+                     this.loadingSpinner.removeTask(loadingUITaskId);
+-                    if (!finalBuild && !downloadDone) this.loadingProgressBar.show();
++                    if (!finalBuild && !downloadDone) {
++                      // this.loadingProgressBar.show();
++                      this.splatMesh.setPointCloudModeEnabled(true)
++                    }
+                 }
+                 if (progressiveLoad) {
+                     if (finalBuild) {
+                         downloadDone = true;
+                         this.loadingProgressBar.hide();
++                        this.splatMesh.setPointCloudModeEnabled(false)
+                     } else {
+-                        this.loadingProgressBar.setProgress(downloadedPercentage);
++                        // this.loadingProgressBar.setProgress(downloadedPercentage);
+                     }
+                 }
+             }
+@@ -12094,7 +12098,7 @@ class Viewer {
+         let loadingUITaskId;
+         if (showLoadingUI) {
+             this.loadingSpinner.removeAllTasks();
+-            loadingUITaskId = this.loadingSpinner.addTask('Downloading...');
++            // loadingUITaskId = this.loadingSpinner.addTask('Downloading...');
+         }
+ 
+         const onLoadProgress = (fileIndex, percent, percentLabel, loaderStatus) => {
+@@ -12251,7 +12255,7 @@ class Viewer {
+ 
+             return new Promise((resolve) => {
+                 if (showLoadingUI) {
+-                    splatProcessingTaskId = this.loadingSpinner.addTask('Processing splats...');
++                    // splatProcessingTaskId = this.loadingSpinner.addTask('场景渲染中...');
+                 }
+                 delayedExecute(() => {
+                     if (this.isDisposingOrDisposed()) {
+@@ -12316,7 +12320,8 @@ class Viewer {
+                 if (showLoadingUIForSplatTreeBuild && splatCount >= MIN_SPLAT_COUNT_TO_SHOW_SPLAT_TREE_LOADING_SPINNER) {
+                     if (!finished && !splatOptimizingTaskId) {
+                         this.loadingSpinner.setMinimized(true, true);
+-                        splatOptimizingTaskId = this.loadingSpinner.addTask('Optimizing splats...');
++                        // splatOptimizingTaskId = this.loadingSpinner.addTask('Optimizing splats...');
++                        // splatOptimizingTaskId = this.loadingSpinner.addTask('渲染中Optimizing splats...');
+                     }
+                 }
+             };
+@@ -12436,7 +12441,7 @@ class Viewer {
+             if (showLoadingUI) {
+                 this.loadingSpinner.removeAllTasks();
+                 this.loadingSpinner.show();
+-                revmovalTaskId = this.loadingSpinner.addTask('Removing splat scene...');
++                // revmovalTaskId = this.loadingSpinner.addTask('Removing splat scene...');
+             }
+ 
+             const checkAndHideLoadingUI = () => {
+@@ -12869,8 +12874,8 @@ class Viewer {
                  this.forceRenderNextFrame();
                  this.getRenderDimensions(renderDimensions);
                  outHits.length = 0;
@@ -51,7 +140,7 @@ index b485f48..39fbbd4 100644
                  if (outHits.length > 0) {
                      this.sceneHelper.setMeshCursorVisibility(true);
                      this.sceneHelper.positionAndOrientMeshCursor(outHits[0].origin, this.camera);
-@@ -13289,5 +13289,5 @@ class DropInViewer extends THREE.Group {
+@@ -13289,5 +13294,5 @@ class DropInViewer extends THREE.Group {
  
  }
  

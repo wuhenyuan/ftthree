@@ -39,22 +39,37 @@ class GuassianSplattingLayer {
   }
 
   addGuassianLayer(url, rotation, scale, position) {
-    const showLoadingUI = false; // 不显示Loading
-    this.model.addSplatScenes(
-      [
-        {
-          path: url,
-          // splatAlphaRemovalThreshold: 5,
-          rotation: rotation || [0, 0, 0, 0],
-          scale: scale || [1, 1, 1],
-          position: position || [0, 0, 0]
-        }
-      ],
-      showLoadingUI,
-      () => {
-        console.log('splat complete');
-      }
-    );
+    // const showLoadingUI = true; // 不显示Loading
+    // this.model.viwer.addSplatScenes(
+    //   [
+    //     {
+    //       path: url,
+    //       // splatAlphaRemovalThreshold: 5,
+    //       rotation: rotation || [0, 0, 0, 0],
+    //       scale: scale || [1, 1, 1],
+    //       position: position || [0, 0, 0],
+    //       progressiveLoad: true
+    //     }
+    //   ],
+    //   showLoadingUI,
+    //   progress => {
+    //     // if (progress === 1) {
+
+    //     // }
+    //     console.log('splat complete', progress);
+    //   }
+    // );
+    // return this.model;
+    this.model
+      .addSplatScene(url, {
+        // showLoadingUI: false,
+        progressiveLoad: true
+      })
+      .then(e => {
+        console.log('e', e);
+        // console.log('this.model', this.model);
+        // this.model.start();
+      });
     return this.model;
   }
 }
