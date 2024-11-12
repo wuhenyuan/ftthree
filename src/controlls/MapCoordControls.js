@@ -50,10 +50,10 @@ export default class MapCoordControls extends BaseController {
     if (state) {
       this.lesserControls._gizmo.picker.rotate.children[2]._geometry =
         this.lesserControls._gizmo.picker.rotate.children[2].geometry;
-      //   this.lesserControls._gizmo.picker.rotate.children[2].geometry = this.rotatePickerGeometry;
+      // this.lesserControls._gizmo.picker.rotate.children[2].geometry = this.rotatePickerGeometry;
       this.lesserControls._gizmo.gizmo.rotate.children[2]._geometry =
         this.lesserControls._gizmo.gizmo.rotate.children[2].geometry;
-      //   this.lesserControls._gizmo.gizmo.rotate.children[2].geometry = this.rotatePickerGeometry;
+      // this.lesserControls._gizmo.gizmo.rotate.children[2].geometry = this.rotatePickerGeometry;
       this.lesserControls._gizmo.gizmo.rotate.children[2].material._color = new Color('#FF7000');
     } else {
       // 还原辅助轴几何体
@@ -75,7 +75,7 @@ export default class MapCoordControls extends BaseController {
     const arrowGeometryRight = arrowGeometryLeft.clone();
     arrowGeometryLeft.translate(-0.5, 0, 0);
     arrowGeometryRight.translate(0.5, 0, 0);
-    this.rotateGizmoGeometry = BufferGeometryUtils.mergeBufferGeometries([
+    this.rotateGizmoGeometry = BufferGeometryUtils.mergeGeometries([
       torusGeometry,
       arrowGeometryLeft,
       arrowGeometryRight
@@ -224,6 +224,8 @@ export default class MapCoordControls extends BaseController {
     return {
       lat: centerLngLat.lat,
       lon: centerLngLat.lng,
+      x: center.x,
+      y: center.y,
       rotation: mapData.rotationY,
       opacity: this.mercator.opacity,
       scale
