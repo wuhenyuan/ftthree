@@ -1,15 +1,15 @@
-import {Vector3,Quaternion,Color } from 'three';
+import { Vector3, Quaternion, Color } from 'three';
 
-export default  class Particle {
+export default class Particle {
   /**
-   * 
-   * @param {object} options 
-   * @param {Vector3} [options.position=new Vector3(0.0, 0.0, 0.0)] 
-   * @param {Quaternion} [options.rotation=new Quaternion()] 
-   * @param {Vector3} [options.scale=new Vector3(1.0, 1.0, 1.0)] 
-   * @param {Color} [options.color=new Color()] 
-   * @param {Vector3} [options.velocity=new Vector3(0.0, 0.0, 0.0)] 
-   * @param {number} [options.life=Number.MAX_VALUE] 
+   *
+   * @param {object} options
+   * @param {Vector3} [options.position=new Vector3(0.0, 0.0, 0.0)]
+   * @param {Quaternion} [options.rotation=new Quaternion()]
+   * @param {Vector3} [options.scale=new Vector3(1.0, 1.0, 1.0)]
+   * @param {Color} [options.color=new Color()]
+   * @param {Vector3} [options.velocity=new Vector3(0.0, 0.0, 0.0)]
+   * @param {number} [options.life=Number.MAX_VALUE]
    */
   constructor(options) {
     /** @type {Vector3} */
@@ -20,6 +20,7 @@ export default  class Particle {
 
     /** @type {Vector3} */
     this.scale = options?.scale ?? new Vector3(1.0, 1.0, 1.0);
+    // this.scale = options?.scale ?? new Vector3(100.0, 100.0, 100.0);
 
     /** @type {Color} */
     this.color = options?.color ?? new Color();
@@ -44,8 +45,8 @@ export default  class Particle {
 
   /**
    * @private
-   * @param {number} dt 
-   * @param {(particle: Particle, dt: number) => void} particleUpdateCallback 
+   * @param {number} dt
+   * @param {(particle: Particle, dt: number) => void} particleUpdateCallback
    * @returns {boolean} if die return false
    */
   _update(dt, particleUpdateCallback) {

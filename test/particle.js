@@ -10,7 +10,7 @@
 import Stats from 'three/addons/libs/stats.module';
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/App/App';
-import config from './biconfig';
+import config from './baseConfig';
 import pointPng from '../src/assets/texture/point.png';
 
 const container = document.querySelector('#app');
@@ -31,6 +31,7 @@ console.log(app);
 window.ftApp = app;
 
 const data = {
+  index: '粒子系统1',
   common: {
     useDepth: true,
     layer: 0
@@ -217,6 +218,7 @@ const data = {
 app.create({
   ...data,
   type: 'particle',
+  // type: 'DirectionParticleEmitter',
   // type: 'model',
   name: data.index,
   id: data.index,

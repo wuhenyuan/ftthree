@@ -116,9 +116,10 @@ const ProxyMappingType = {
   material: 'Material',
   projectVideo: 'ProjectVideo',
   guassianSplat: 'GuassianSplat',
-  particle: 'Particle',
   rectAreaLight: 'RectAreaLight',
-  twinIcon: 'TwinIcon'
+  twinIcon: 'TwinIcon',
+  // particle: 'Particle',
+  particle: 'DirectionParticleEmitter'
 };
 
 /**
@@ -160,9 +161,10 @@ const NodeMappingType = {
   smog: 'Smog',
   material: 'Material',
   guassianSplat: 'GuassianSplat',
-  particle: 'Particle',
+  // particle: 'Particle',
   rectAreaLight: 'RectAreaLight',
-  twinIcon: 'TwinIcon'
+  twinIcon: 'TwinIcon',
+  particle: 'DirectionParticleEmitter'
 };
 
 /**

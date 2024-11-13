@@ -6,7 +6,7 @@ export default class ParticleSystemNode extends BaseNode {
    * const particleSystem = new ParticleSystem();
    * particleSystem.addEmitter(new XXXParticleEmitter());
    * scene.add( particleSystem );
-   * 
+   *
    * @see {ParticleEmitter}
    * @see {Particle}
    * @see {DirectionParticleEmitter}
@@ -29,18 +29,18 @@ export default class ParticleSystemNode extends BaseNode {
 
   /**
    * 添加一个 emitter 到该粒子系统
-   * @param {ParticleEmitter} emitter 
+   * @param {ParticleEmitter} emitter
    */
-  addEmitter( emitter ) {
-    this.add( emitter );
+  addEmitter(emitter) {
+    this.add(emitter);
   }
 
   /**
    * 从该粒子系统移除一个 emitter
-   * @param {ParticleEmitter} emitter 
+   * @param {ParticleEmitter} emitter
    */
-  removeEmitter( emitter ) {
-    this.remove( emitter );
+  removeEmitter(emitter) {
+    this.remove(emitter);
   }
 
   onBeforeRender(renderer, scene, camera, geometry, material, group) {
@@ -60,7 +60,5 @@ export default class ParticleSystemNode extends BaseNode {
     for (const emitter of this.emitters) {
       emitter.update(dt);
     }
-
   }
-
 }

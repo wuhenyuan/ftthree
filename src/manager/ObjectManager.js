@@ -5,6 +5,7 @@ import registerNode from '../object/node';
 import registerStyle from '../object/style';
 import { ProxyMappingType, NodeMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
+import ParticleSystemGroup from '../object/group/ParticleSystemGroup';
 
 /**
  * 对象管理
@@ -105,6 +106,10 @@ export default class ObjectManager {
     this.twinIconLayer = new Group();
     this.twinIconLayer.name = 'twinIconLayer';
     this.app.scene.add(this.twinIconLayer);
+    // 粒子系统图层
+    this.particleSystemLayer = new ParticleSystemGroup();
+    this.particleSystemLayer.name = 'particleSystemLayer';
+    this.app.scene.add(this.particleSystemLayer);
 
     this.save2Tree('CameraController', this.app.camera);
   }
@@ -362,6 +367,8 @@ export default class ObjectManager {
       this.projectLayer.add(object.node.parent);
     } else if (object.isGuassianSplat) {
       this.guassianLayer.add(object.node);
+    } else if (object.isParticleEmitter) {
+      this.particleSystemLayer.add(object.node);
     }
   }
 

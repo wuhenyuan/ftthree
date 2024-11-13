@@ -10,8 +10,6 @@ export default class BoxParticleEmitterProxy extends BaseProxy {
     this._app = app;
   }
 
-  
-
   /**
    *  序列化方法
    */
@@ -33,16 +31,14 @@ export default class BoxParticleEmitterProxy extends BaseProxy {
           this.data = data;
           // if (data.complete) data.complete(this);
           this.resetProperty('', data);
-          
         }
       }
     }
   }
-  
+
   updateAnimation() {
     this.node.update();
   }
 
-  update() {
-  }
+  update() {}
 }

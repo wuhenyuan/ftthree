@@ -1,6 +1,7 @@
-import BaseProxy from '../BaseProxy';
+import { Clock } from 'three';
+import ParticleEmitterProxy from './ParticleEmitterProxy';
 
-export default class DirectionParticleEmitterProxy extends BaseProxy {
+export default class DirectionParticleEmitterProxy extends ParticleEmitterProxy {
   static type = 'DirectionParticleEmitter';
 
   constructor(app, params) {
@@ -8,9 +9,21 @@ export default class DirectionParticleEmitterProxy extends BaseProxy {
     this.isDirectionParticleEmitter = true; // 标识
     this._removed = false;
     this._app = app;
+    this.clock = new Clock();
+    this.init(params);
   }
 
-  
+  init(data) {
+    const { name, id } = data;
+    this._position = [0, 0, 0];
+    this.app.animationManager.regist(`${name}Update_${id}`, this.update.bind(this));
+    // const transformControls = new TransformControls(this.app.camera, this.app.renderer.domElement);
+    // const transform = new TransformController(this.app);
+    // transform.attach(this);
+    setTimeout(() => {
+      this.app.transform.attach(this);
+    }, 2000);
+  }
 
   /**
    *  序列化方法
@@ -33,16 +46,18 @@ export default class DirectionParticleEmitterProxy extends BaseProxy {
           this.data = data;
           // if (data.complete) data.complete(this);
           this.resetProperty('', data);
-          
         }
       }
     }
   }
-  
+
   updateAnimation() {
     this.node.update();
   }
 
   update() {
+    const dt = this.clock.getDelta();
+    // console.log('update');
+    this.node.update(dt);
   }
 }

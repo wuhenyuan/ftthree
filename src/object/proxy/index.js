@@ -42,6 +42,8 @@ import FlowLineProxy from './line/FlowLineProxy';
 import GuassianProxy from './GuassianProxy';
 import RectAreaLightProxy from './RectAreaLightProxy';
 import TwinIconProxy from './TwinIconProxy';
+import ParticleSystemProxy from './point/ParticleSystemProxy';
+import DirectionParticleEmitterProxy from './point/DirectionParticleEmitterproxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -84,4 +86,6 @@ export default function registerProxy(context) {
   context.registerProxy(GuassianProxy);
   context.registerProxy(RectAreaLightProxy);
   context.registerProxy(TwinIconProxy);
+  context.registerProxy(ParticleSystemProxy);
+  context.registerProxy(DirectionParticleEmitterProxy);
 }

@@ -1,16 +1,22 @@
- import { Vector3 } from "three";
-import DirectionParticleEmitterNode from "./DirectionPartocleEmitterNode";
+import { Vector2, Vector3 } from 'three';
+import DirectionParticleEmitterNode from './DirectionPartocleEmitterNode';
 
 const scratchVector3 = new Vector3();
 
+const getDefaultOptions = () => {
+  return {
+    dimensions: new Vector2(1.0, 1.0),
+    direction: new Vector3(1.0, 0.0, 0.0)
+  };
+};
 
 export default class BoxParticleEmitter extends DirectionParticleEmitterNode {
-  
+  static type = 'BoxParticleEmitter';
   /**
-   * @param {ParticleEmitterOptions | { dimensions: Vector3 }} options 
+   * @param {ParticleEmitterOptions | { dimensions: Vector3 }} options
    * @see {ParticleEmitter}
    */
-  constructor(options) {
+  constructor(options = getDefaultOptions()) {
     super(options);
 
     /** @type {Vector3} */
@@ -18,8 +24,8 @@ export default class BoxParticleEmitter extends DirectionParticleEmitterNode {
   }
 
   /**
-   * 
-   * @param {Particle} particle 
+   *
+   * @param {Particle} particle
    */
   initParticle(particle) {
     scratchVector3.copy(this.dimensions);
@@ -33,4 +39,3 @@ export default class BoxParticleEmitter extends DirectionParticleEmitterNode {
     particle.velocity.copy(particle.position).normalize();
   }
 }
-
