@@ -253,9 +253,16 @@ export default class RaycasterManager {
       };
       object = this.app.getObjectByNode(result.object) || null;
       id = object ? object.id : null;
-      topObject = object ? ObjectUtils.utilsFindParent(object, o => { 
-        return !o.parent || (o.parent.isGroup && (this._currResults.length && this._currResults[0].topObject !== o || !this._currResults.length));
-      }) : null;
+      topObject = object
+        ? ObjectUtils.utilsFindParent(object, o => {
+            return (
+              !o.parent ||
+              (o.parent.isGroup &&
+                ((this._currResults.length && this._currResults[0].topObject !== o) ||
+                  !this._currResults.length))
+            );
+          })
+        : null;
       distance = result.distance;
       if (result?.face?.normal) {
         normalWorld = result.face.normal

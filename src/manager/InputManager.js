@@ -149,15 +149,20 @@ export default class InputManager {
         this.app.helpers.enabledMouseHelper ||
         this.app.events.hasEvent(_pointerHoverEvent.type)
       ) {
-        const results = this.app.raycaster.intersectObjects(event, [
-          this.objects.iconLayer,
-          this.objects.modelLayer,
-          this.objects.layer,
-          this.objects.intsanceLayer,
-          this.objects.helperLayer,
-          this.objects.entityLayer,
-          this.objects.guassianLayer
-        ]);
+        const ignoreDom = this.app.helperManager.activeMouseHelpers.some(item => item.isIcon);
+        const results = this.app.raycaster.intersectObjects(
+          event,
+          [
+            this.objects.iconLayer,
+            this.objects.modelLayer,
+            this.objects.layer,
+            this.objects.intsanceLayer,
+            this.objects.helperLayer,
+            this.objects.entityLayer,
+            this.objects.guassianLayer
+          ],
+          ignoreDom
+        );
         if (results.length) {
           this.app.helpers.updateMouseHelper(results[0]);
         }

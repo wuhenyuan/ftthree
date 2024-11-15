@@ -90,7 +90,7 @@
     "patch": "patch-package",
     "build": "rollup -c",
     "build2": "rollup -c && yarn run output",
-    "output": "javascript-obfuscator build/ftthree.js --output build --compact true --self-defending true --debug-protection true --disable-console-output true --string-array true",
+    "output": "javascript-obfuscator build/ftthree.js --output build --compact true --self-defending true --debug-protection true --disable-console-output true --string-array false",
     "prepare": "husky install",
     "lint": "eslint --ext .js,.vue src",
     "changelog": "conventional-changelog -p custom-config -i CHANGELOG.md -s -r 0  -n ./changelog-option.js",
