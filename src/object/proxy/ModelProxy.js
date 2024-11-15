@@ -176,8 +176,10 @@ export default class ModelProxy extends EffectProxy {
               el.material.aoMap.channel = 2;
             } else if(el.material.aoMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
               el.material.aoMap.channel = 1;
-            } else {
-              el.material.aoMap = null;
+            } 
+            else {
+              // el.material.aoMap = null;
+              el.geometry.setAttribute(`uv${el.material.aoMap.channel}`, el.geometry.getAttribute(`uv`));
               console.warn(`${el}AO贴图uv异常`);
             }
             
@@ -188,8 +190,9 @@ export default class ModelProxy extends EffectProxy {
               el.material.lightMap.channel = 2;
             } else if(el.material.lightMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
               el.material.lightMap.channel = 1;
-            } else {
-              el.material.lightMap = null;
+            } 
+            else {
+              el.geometry.setAttribute(`uv${el.material.lightMap.channel}`, el.geometry.getAttribute(`uv`));
               console.warn(`${el}lightMap贴图uv异常`);
             }
           }
