@@ -1484,6 +1484,11 @@ class EffectManager {
     this._passes.sharpenPass.enabled = enable;
     if (!enable) {
       this.removeEffect('sharpen');
+      if (this.enableDof) {
+        // 手动更新
+        this.removeEffect('dof');
+        this.addEffect('dof');
+      }
     } else {
       this.addEffect('sharpen');
     }
