@@ -142,7 +142,7 @@ export default class BasicHeatMapNode extends BaseNode {
     } else {
       const uniforms = {
         heightMap: { value: texture },
-        heightRatio: { value: meshHeight || 1000 }
+        heightRatio: { value: meshHeight }
       };
       const { material, geometry } = this.get3DMesh(uniforms, width, height);
       texture.needsUpdate = true;

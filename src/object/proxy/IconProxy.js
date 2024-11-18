@@ -198,8 +198,8 @@ export default class IconProxy extends BaseProxy {
     this.renderer = this.app.renderer;
     const convertData = this.convertData(param);
     this.userContentType = convertData.contentType;
-    this.svg = convertData.style.svg;
-    this.text = convertData.style.text;
+    this.svg = convertData?.style?.svg || '';
+    this.text = convertData?.style?.text || '';
     super.deserialize(convertData);
     if (this.isReady) {
       this.heightHalf = this.app.size[1] / 2;

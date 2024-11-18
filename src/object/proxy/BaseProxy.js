@@ -332,19 +332,20 @@ class BaseProxy extends Base {
 
   /**
    * @description 持续移动动画
-   *
    * @param {object} params - 参数列表
    * @param {Array<Array|number>} params.points - 移动的路径点，格式[x,y,z,x1,y1,z1]或者[[x,y,z], [x1,y1,y1]]
    * @param {string} params.loopMode - 循环模式，none：不循环；round：往返循环；repeat：从头循环；默认none
    * @param {string} params.isRotate - 是否沿路径旋转模型， true同步 false不同步;默认true
+   * @param params.change
    * @param {number} params.speed - 移动的速度; 默认1
    */
-  moving({ points, loopMode = 'none', isRotate = true, speed = 1 }) {
+  moving({ points, loopMode = 'none', isRotate = true, speed = 1, change }) {
     this.app.nodeTransformAnimation.register(this.node, {
       points,
       loopMode,
       isRotate,
       speed,
+      change,
       animationType: 'translate'
     });
   }

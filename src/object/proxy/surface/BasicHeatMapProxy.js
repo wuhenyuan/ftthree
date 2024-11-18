@@ -53,8 +53,8 @@ export default class BasicHeatMapProxy extends BaseProxy {
    * 设置/获取高度
    */
   set height(value) {
-    if (!value && value === this._height) return;
-    this._height = value;
+    if (value === this._height) return;
+    this._height = value || 0;
     if (this.dimension === '3d' && this.basicHeatMap)
       this.basicHeatMap.material.uniforms.heightRatio.value = value;
   }
