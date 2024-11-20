@@ -33,6 +33,7 @@ import RectAreaLightNode from './light/rectAreaLight/rectAreaLightNode';
 import ParticleEmitterNode from './point/ParticleEmitterNode';
 import DirectionParticleEmitterNode from './point/DirectionPartocleEmitterNode';
 import BoxParticleEmitterNode from './point/BoxParticleEmitterNode';
+import TwinIconNode from './TwinIconNode';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -74,5 +75,5 @@ export default function registerNode(context) {
   context.registerNode(ParticleEmitterNode);
   context.registerNode(DirectionParticleEmitterNode);
   context.registerNode(BoxParticleEmitterNode);
-  
+  context.registerNode(TwinIconNode);
 }

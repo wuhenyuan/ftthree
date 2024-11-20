@@ -174,7 +174,7 @@ export default class ModelProxy extends EffectProxy {
           if (el.material.aoMap && !el.geometry.hasAttribute(`uv${el.material.aoMap.channel}`)) {
             if (el.material.aoMap.channel === 1 && el.geometry.hasAttribute('uv2')) {
               el.material.aoMap.channel = 2;
-            } else if(el.material.aoMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
+            } else if (el.material.aoMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
               el.material.aoMap.channel = 1;
             } 
             else {
@@ -182,13 +182,15 @@ export default class ModelProxy extends EffectProxy {
               el.geometry.setAttribute(`uv${el.material.aoMap.channel}`, el.geometry.getAttribute(`uv`));
               console.warn(`${el}AO贴图uv异常`);
             }
-            
           }
 
-          if (el.material.lightMap && !el.geometry.hasAttribute(`uv${el.material.lightMap.channel}`)) {
+          if (
+            el.material.lightMap &&
+            !el.geometry.hasAttribute(`uv${el.material.lightMap.channel}`)
+          ) {
             if (el.material.lightMap.channel === 1 && el.geometry.hasAttribute('uv2')) {
               el.material.lightMap.channel = 2;
-            } else if(el.material.lightMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
+            } else if (el.material.lightMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
               el.material.lightMap.channel = 1;
             } 
             else {
@@ -415,7 +417,8 @@ export default class ModelProxy extends EffectProxy {
       tileSetLayer,
       textLayer,
       guassianLayer,
-      intsanceLayer
+      intsanceLayer,
+      twinIconLayer
     } = this.app.objects;
     const allChildren = [
       modelLayer,
@@ -425,7 +428,8 @@ export default class ModelProxy extends EffectProxy {
       tileSetLayer,
       textLayer,
       guassianLayer,
-      intsanceLayer
+      intsanceLayer,
+      twinIconLayer
     ]
       .map(layers => layers.children)
       .flat();

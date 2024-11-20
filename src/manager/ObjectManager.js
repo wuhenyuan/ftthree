@@ -101,6 +101,10 @@ export default class ObjectManager {
     this.guassianLayer.name = 'guassianLayer';
     this.app.scene.add(this.guassianLayer);
 
+    // 孪生图标图层
+    this.twinIconLayer = new Group();
+    this.twinIconLayer.name = 'twinIconLayer';
+    this.app.scene.add(this.twinIconLayer);
 
     this.save2Tree('CameraController', this.app.camera);
   }
@@ -251,9 +255,7 @@ export default class ObjectManager {
       if (error) {
         error(params);
       }
-    }
-
-
+    };
 
     return this.createObject(params);
   }
@@ -339,6 +341,8 @@ export default class ObjectManager {
       this.iconLayer.add(object.node);
     } else if (object.isLightIcon) {
       this.lightIconLayer.add(object.node);
+    } else if (object.isTwinIcon) {
+      this.twinIconLayer.add(object.node);
     } else if (object.isHelper) {
       this.helperLayer.add(object.node);
     } else if (object.node.isSkyGroup) {
@@ -356,7 +360,7 @@ export default class ObjectManager {
       this.materialCache[`${object.id}`] = object.style;
     } else if (object.isProjectVideo) {
       this.projectLayer.add(object.node.parent);
-    } else if(object.isGuassianSplat) {
+    } else if (object.isGuassianSplat) {
       this.guassianLayer.add(object.node);
     }
   }

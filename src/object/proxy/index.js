@@ -41,6 +41,7 @@ import ProjectVideoProxy from './ProjectVideoProxy';
 import FlowLineProxy from './line/FlowLineProxy';
 import GuassianProxy from './GuassianProxy';
 import RectAreaLightProxy from './RectAreaLightProxy';
+import TwinIconProxy from './TwinIconProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -82,4 +83,5 @@ export default function registerProxy(context) {
   context.registerProxy(ProjectVideoProxy);
   context.registerProxy(GuassianProxy);
   context.registerProxy(RectAreaLightProxy);
+  context.registerProxy(TwinIconProxy);
 }

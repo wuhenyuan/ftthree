@@ -57,7 +57,7 @@ export default class GroupProxy extends LayerProxy {
     if (!children || !children.length) {
       error(this);
       return;
-    };
+    }
     const _complete = obj => {
       if (complete) complete(obj);
     };
@@ -123,6 +123,8 @@ export default class GroupProxy extends LayerProxy {
       this.objects.modelLayer.add(object);
     } else if (object.isEntityNode) {
       this.objects.entityLayer.add(object);
+    } else if (object.isTwinIconNode) {
+      this.objects.twinIconLayer.add(object);
     } else if (object.isIconNode) {
       this.objects.iconLayer.add(object);
     }

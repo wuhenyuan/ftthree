@@ -117,7 +117,8 @@ const ProxyMappingType = {
   projectVideo: 'ProjectVideo',
   guassianSplat: 'GuassianSplat',
   particle: 'Particle',
-  rectAreaLight: 'RectAreaLight'
+  rectAreaLight: 'RectAreaLight',
+  twinIcon: 'TwinIcon'
 };
 
 /**
@@ -160,7 +161,8 @@ const NodeMappingType = {
   material: 'Material',
   guassianSplat: 'GuassianSplat',
   particle: 'Particle',
-  rectAreaLight: 'RectAreaLight'
+  rectAreaLight: 'RectAreaLight',
+  twinIcon: 'TwinIcon'
 };
 
 /**
@@ -174,7 +176,8 @@ const StyleMappingType = {
   Common: 'Standard', // 模型子节点默认样式
   Icon: 'Icon', // 图标样式
   LightIcon: 'LightIcon', // 灯光图标样式
-  Material: 'Standard'
+  Material: 'Standard',
+  TwinIcon: 'TwinIcon' // 孪生图标样式
 };
 
 /**
