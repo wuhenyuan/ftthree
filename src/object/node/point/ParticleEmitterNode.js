@@ -1,3 +1,4 @@
+// eslint-disable-next-line max-classes-per-file
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -6,27 +7,31 @@ import {
   InstancedMesh,
   ShaderMaterial,
   DoubleSide,
-  TextureLoader
+  TextureLoader,
+  Vector3
 } from 'three';
 import Particle from '../../point/Particle';
 import BaseNode from '../BaseNode';
 // import pointPng from '../../src/assets/texture/point.png';
 import pointPng from '../../../assets/texture/point.png';
 
-const spriteGeometry = new BufferGeometry();
-spriteGeometry.setAttribute(
-  'position',
-  new Float32BufferAttribute(
-    new Float32Array([-0.5, 0.5, 0.0, 0.5, 0.5, 0.0, -0.5, -0.5, 0.0, 0.5, -0.5, 0.0]),
-    3,
-    false
-  )
-);
-spriteGeometry.setAttribute(
-  'uv',
-  new Float32BufferAttribute(new Float32Array([0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0]), 2, false)
-);
-spriteGeometry.setIndex([0, 2, 1, 2, 3, 1]);
+const getSpriteGeometry = () => {
+  const spriteGeometry = new BufferGeometry();
+  spriteGeometry.setAttribute(
+    'position',
+    new Float32BufferAttribute(
+      new Float32Array([-0.5, 0.5, 0.0, 0.5, 0.5, 0.0, -0.5, -0.5, 0.0, 0.5, -0.5, 0.0]),
+      3,
+      false
+    )
+  );
+  spriteGeometry.setAttribute(
+    'uv',
+    new Float32BufferAttribute(new Float32Array([0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0]), 2, false)
+  );
+  spriteGeometry.setIndex([0, 2, 1, 2, 3, 1]);
+  return spriteGeometry;
+};
 
 /**
  * @private
@@ -102,11 +107,9 @@ function getOrCreateParticle(emitter) {
 function addNewParticle(emitter, points) {
   // 更新一些会自动随着时间更新的属性
   const particle = points;
-  particle.life =
-    emitter.minimumParticleLifetime +
-    Math.random() * (emitter.maximumParticleLifetime - emitter.minimumParticleLifetime);
-  particle._age = 0.0;
-  particle._normalizedAge = 0.0;
+  // particle.life =
+  //   emitter.minimumParticleLifetime +
+  //   Math.random() * (emitter.maximumParticleLifetime - emitter.minimumParticleLifetime);
 
   emitter._particles.push(particle);
 }
@@ -151,7 +154,6 @@ function updateInstanceAttributes(particleEmitter) {
       if (customInstanceAttributes.hasOwnProperty(attributeName)) {
         const instanceAttribute = customInstanceAttributes[attributeName];
         const particleCustomProperty = particleCustomProperties[attributeName];
-
         if (particleCustomProperty === undefined || particleCustomProperty === null) {
           continue;
         }
@@ -250,16 +252,71 @@ const getDefaultMaterial = () => {
   return material;
 };
 
-/**
- * @typedef {object} ParticleEmitterOptions
- * @property {THREE.Material} material 粒子的材质
- * @property {THREE.BufferGeometry} [geometry] 缺省则使用一个范围在 [-0.5, 0.5] 的平面作为几何
- * @property {number} [lifetime=Number.MAX_VALUE] emitter 的生命周期
- * @property {number} [emissionRate=5] emitter 每秒发射的粒子数
- * @property {number} [minimumParticleLifetime=5] 粒子的最小生命周期
- * @property {number} [maximumParticleLifetime=5] 粒子的最大生命周期
- * @property {boolean} [loop=true] emitter 到了生命周期后是否循环
- */
+class OffsetProperty {
+  constructor(val, offset, prop = 'value') {
+    this.val = val;
+    this.prop = prop;
+    this.offset = offset;
+  }
+
+  get value() {
+    if (this.offset === 0) return this.val;
+    // let num = Math.abs(this.offset);
+    const num = Math.floor(Math.random() * (2 * this.offset + 1)) - this.offset;
+    return this.val + num;
+  }
+
+  set value(obj) {
+    this.val = obj[this.prop];
+    this.offset = obj.offset;
+  }
+}
+
+class OffsetVector3 {
+  constructor(offsetX, offsetY, offsetZ) {
+    this._x = offsetX;
+    this._y = offsetY;
+    this._z = offsetZ;
+  }
+
+  get value() {
+    const { x, y, z } = this;
+    return { x, y, z };
+  }
+
+  /**
+   * @param {x: {value, offset}}} - val 值格式适配OffsetProperty的值
+   */
+  set value(val) {
+    this.x = val.x;
+    this.y = val.y;
+    this.z = val.z;
+  }
+
+  get x() {
+    return this._x.value;
+  }
+
+  set x(val) {
+    this._x.value = val;
+  }
+
+  get y() {
+    return this._y.value;
+  }
+
+  set y(val) {
+    this._y.value = val;
+  }
+
+  get z() {
+    return this._z.value;
+  }
+
+  set z(val) {
+    this._z.value = val;
+  }
+}
 
 /**
  * 支持浮点数，对应着色器的 <code>float</code>、<code>vec2</code>、<code>vec3</code>、<code>vec4</code>
@@ -272,20 +329,13 @@ export default class ParticleEmitterNode extends BaseNode {
   /**
    * 一个抽象类，所有的 emitter 都应该继承自该类，见 {@link DirectionParticleEmitter} 和 {@link BoxParticleEmitter}
    *
-   * @param {ParticleEmitterOptions} parameters
    */
-  constructor(parameters = {}) {
-    super();
-    this.geometry = parameters.geometry;
-    this.material = parameters.material ?? getDefaultMaterial();
-
-    this.lifetime = parameters.lifetime ?? Number.MAX_VALUE;
-    this.loop = parameters.loop ?? true;
-    this._emissionRate = parameters.emissionRate ?? 5;
-    this._minimumParticleLifetime = parameters.minimumParticleLifetime ?? 5;
-    this._maximumParticleLifetime = parameters.maximumParticleLifetime ?? 100;
-    // this._maxCount = Math.ceil(this.emissionRate * this.maximumParticleLifetime);
-    this._maxCount = 200;
+  constructor(...args) {
+    super(...args);
+    this.geometry = getSpriteGeometry();
+    this.material = getDefaultMaterial();
+    this.loop = true;
+    this._emissionRate = 5;
 
     /**
      * 手动设置粒子属性
@@ -317,36 +367,178 @@ export default class ParticleEmitterNode extends BaseNode {
     this._carryOver = 0.0;
 
     this.textureLoader = new TextureLoader();
+    // 基本配置
     this.map = pointPng;
+    this._maxCount = 200;
+    // this.lifetime = 100;
+    this._lifetime = new OffsetProperty(100, 0);
+    // this._minimumParticleLifetime = this.lifetime + this.lifeTimeOffset;
+    // this._maximumParticleLifetime = this.lifetime - this.lifeTimeOffset;
+    // 初始样式
+    this._width = new OffsetProperty(1, 0);
+    this._height = new OffsetProperty(1, 0);
+    this._color = null;
+    this._rotate = new OffsetProperty(0, 0);
+    this._opacity = new OffsetProperty(0, 0);
+    // 结束样式
+    this._endHeight = new OffsetProperty(1, 0);
+    this._endWidth = new OffsetProperty(1, 0);
+    this._endColor = null;
+    this._endRotate = new OffsetProperty(0, 0);
+    this._endOpacity = new OffsetProperty(1, 0);
+
+    this._rotate = new OffsetProperty(0, 0);
+    this._rate = 20;
+    // this.areaType = 'spherical';
+    this._areaBox = new OffsetVector3(
+      new OffsetProperty(10, 0),
+      new OffsetProperty(10, 0),
+      new OffsetProperty(10, 0)
+    );
+    this._velocitySpeed = new OffsetProperty(0, 0);
+    this._velocityDir = new OffsetVector3(
+      new OffsetProperty(-1, 0),
+      new OffsetProperty(0, 0),
+      new OffsetProperty(0, 0)
+    );
+
+    this._accelerationSpeed = new OffsetProperty(0, 0);
+    this._accelerationDir = new OffsetVector3(
+      new OffsetProperty(0, 0),
+      new OffsetProperty(0, 0),
+      new OffsetProperty(0, 0)
+    );
+
+    this._centripetalAcceleration = new OffsetProperty(0, 0);
+    this.centripetalAccelerationPosition = new Vector3(0, 0, 0);
+
+    this.centripetalAccelerationShow = false;
+
+    // this.start = null;
+    // this.end = null;
+    // this._area = null;
+    // this._iniVelocity = null;
+    /** 加速度 */
+    // this._constantAcceleration = null;
+    /** 向心加速度 */
     // this._recreateInstancedMesh(this.geometry, this.material, this._maxCount);
   }
 
-  /**
-   * 粒子的最小生命周期
-   *
-   * @type {number}
-   */
-  get minimumParticleLifetime() {
-    return this._minimumParticleLifetime;
+  // 设置粒子贴图
+  set map(value) {
+    this.textureLoader.load(value, texture => {
+      texture.generateMipmaps = true;
+      texture.flipY = false;
+      this.material.uniforms.map.value = texture;
+    });
   }
 
-  set minimumParticleLifetime(value) {
-    this._minimumParticleLifetime = value;
+  set maxCount(val) {
+    this._maxCount = val;
+    this._recreateInstancedMesh(this.geometry, this.material, val);
   }
 
-  /**
-   * 粒子的最大生命周期
-   *
-   * @type {number}
-   */
-  get maximumParticleLifetime() {
-    return this._maximumParticleLifetime;
+  get maxCount() {
+    return this._maxCount;
   }
 
-  set maximumParticleLifetime(value) {
-    this._maximumParticleLifetime = value;
-    this._particlePoolNeedsUpdate = true;
+  set lifetime(val) {
+    // this.maximumParticleLifetime = val;
+    this._lifetime.value = val;
   }
+
+  /** 生命周期 */
+  get lifetime() {
+    return this._lifetime.value;
+  }
+
+  /** ------- 初始样式 ------------*/
+
+  set width(val) {
+    this._width.value = val;
+  }
+
+  get width() {
+    return this._width.value;
+  }
+
+  set height(val) {
+    this._height.value = val;
+  }
+
+  get height() {
+    return this._height.value;
+  }
+
+  set color(val) {
+    this._color = val;
+  }
+
+  get color() {
+    return this._color;
+  }
+
+  // 粒子绕z轴旋转
+  set rotate(val) {
+    this._rotate.value = val;
+  }
+
+  get rotate() {
+    return this._rotate.value;
+  }
+
+  set opacity(val) {
+    this._opacity.value = val;
+  }
+
+  get opacity() {
+    return this._opacity.value;
+  }
+
+  /** ------- 结束样式 ------------*/
+
+  set endWidth(val) {
+    this._endWidth.value = val;
+  }
+
+  get endWidth() {
+    return this._endWidth.value;
+  }
+
+  set endHeight(val) {
+    this._endHeight.value = val;
+  }
+
+  get endHeight() {
+    return this._endHeight.value;
+  }
+
+  set endColor(val) {
+    this._endColor = val;
+  }
+
+  get endColor() {
+    return this._endColor;
+  }
+
+  // 粒子绕z轴旋转
+  set endRotate(val) {
+    this._endRotate.value = val;
+  }
+
+  get endRotate() {
+    return this._endRotate.value;
+  }
+
+  set endOpacity(val) {
+    this._endOpacity.value = val;
+  }
+
+  get endOpacity() {
+    return this._endOpacity.value;
+  }
+
+  /** ------- 动画配置 ------------*/
 
   /**
    * 每秒新增的粒子数
@@ -362,22 +554,125 @@ export default class ParticleEmitterNode extends BaseNode {
     this._particlePoolNeedsUpdate = true;
   }
 
-  // 设置粒子贴图
-  set map(value) {
-    this.textureLoader.load(value, texture => {
-      texture.generateMipmaps = true;
-      texture.flipY = false;
-      this.material.uniforms.map.value = texture;
-    });
+  set rate(val) {
+    this.emissionRate = val;
   }
 
-  set lifetime(val) {
-    this.maximumParticleLifetime = val;
+  set velocity(val) {
+    // this._velocity.value = val;
+    this.velocitySpeed = val.value;
+    this.velocityDir = val.direction;
   }
 
-  set maxCount(val) {
-    this._maxCount = val;
-    this._recreateInstancedMesh(this.geometry, this.material, val);
+  // get velocity() {
+  //   return this._velocity.value;
+  // }
+
+  set velocitySpeed(val) {
+    this._velocitySpeed.value = val;
+  }
+
+  get velocitySpeed() {
+    return this._velocitySpeed.value;
+  }
+
+  set velocityDir(val) {
+    this._velocityDir.value = val;
+  }
+
+  get velocityDir() {
+    return this._velocityDir.value;
+  }
+
+  set area(val) {
+    this._areaType = val.shape;
+    this.areaBox = val;
+    this._areaRotate = val.rotate;
+  }
+
+  set areaType(val) {
+    this._areaType = val;
+  }
+
+  get areaType() {
+    return this._areaType;
+  }
+
+  set areaBox(val) {
+    this._areaBox.value = val;
+  }
+
+  get areaBox() {
+    return this._areaBox.value;
+  }
+
+  set areaRotate(val) {
+    this._areaRotate = val;
+  }
+
+  get areaRotate() {
+    return this._areaRotate;
+  }
+
+  /**
+   * @typedef {Object} OffsetObject
+   * @property {number} value - 街道
+   * @property {number} offset - 城市
+   */
+
+  /**
+   * @typedef {Object} OffsetVector3
+   * @property {OffsetObject} x
+   * @property {OffsetObject} y
+   * @property {OffsetObject} z
+   */
+
+  /**
+   * @typedef {Object} Acceleration
+   * @property {OffsetObject} value
+   * @property {OffsetVector3} direction
+   * @property {boolean} show
+   */
+
+  /**
+   *  @param {Acceleration} obj
+   */
+  set acceleration(obj) {
+    this.accelerationSpeed = obj.value;
+    this.accelerationDir = obj.direction;
+    this.accelerationShow = obj.show;
+  }
+
+  set accelerationSpeed(val) {
+    this._accelerationSpeed.value = val;
+  }
+
+  get accelerationSpeed() {
+    return this._accelerationSpeed.value;
+  }
+
+  set accelerationDir(val) {
+    this._accelerationDir.value = val;
+  }
+
+  get accelerationDir() {
+    return this._accelerationDir.value;
+  }
+
+  set accelerationShow(val) {
+    this._accelerationShow = val;
+  }
+
+  get accelerationShow() {
+    return this._accelerationShow;
+  }
+
+  set centripetalAcceleration(val) {
+    this._centripetalAcceleration.value = val;
+  }
+
+  get centripetalAcceleration() {
+    return this._centripetalAcceleration.value;
   }
 
   /**
@@ -400,7 +695,7 @@ export default class ParticleEmitterNode extends BaseNode {
     // console.log(dt);
     if (!this._instancedMesh) {
       this._instancedMesh = this._recreateInstancedMesh(
-        this.geometry ?? spriteGeometry,
+        this.geometry,
         this.material,
         this._maxCount
       );
@@ -482,9 +777,10 @@ export default class ParticleEmitterNode extends BaseNode {
    * @private
    */
   _recreateInstancedMesh(geometry, material, maxCount) {
+    const instanceGeom = geometry;
     this._maxCount = maxCount;
 
-    const instancedMesh = new InstancedMesh(geometry ?? spriteGeometry, material, this._maxCount);
+    const instancedMesh = new InstancedMesh(instanceGeom, material, this._maxCount);
     instancedMesh.instanceColor = new InstancedBufferAttribute(
       new Float32Array(instancedMesh.instanceMatrix.count * 3),
       3
@@ -503,7 +799,7 @@ export default class ParticleEmitterNode extends BaseNode {
           )
         );
 
-        const customAttribute = geometry.getAttribute(propertyName);
+        const customAttribute = instanceGeom.getAttribute(propertyName);
         if (customAttribute) {
           instancedMesh.geometry.getAttribute(propertyName).array.set(customAttribute.array);
         }

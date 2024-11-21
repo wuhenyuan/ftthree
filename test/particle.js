@@ -30,197 +30,347 @@ console.log(app);
 
 window.ftApp = app;
 
-const data = {
+// const data = {
+//   index: '粒子系统1',
+//   common: {
+//     useDepth: true,
+//     layer: 0
+//   },
+//   basic: {
+//     texture: pointPng,
+//     maxCount: 2000,
+//     lifetime: {
+//       value: 100,
+//       offset: 0
+//     },
+//     start: {
+//       size: {
+//         width: {
+//           value: 2,
+//           offset: 0
+//         },
+//         height: {
+//           value: 2,
+//           offset: 0
+//         }
+//       },
+//       color: {
+//         type: 'linear',
+//         pure: '#f7a01e',
+//         linear: {
+//           // stops: [
+//           // {
+//           //   offset: 100,
+//           //   color: '#ff8200'
+//           // },
+//           // {
+//           //   color: '#f5d15c',
+//           //   offset: 0
+//           // }
+//           // ],
+//           colors: ['#ff8200', '#f5d15c'],
+//           angle: 0,
+//           opacity: 1
+//         }
+//       },
+//       rotate: {
+//         value: 0,
+//         offset: 0
+//       },
+//       opacity: {
+//         value: 0.5,
+//         offset: 0.25
+//       }
+//     },
+//     end: {
+//       size: {
+//         width: {
+//           value: 0.4,
+//           offset: 0
+//         },
+//         height: {
+//           value: 0.4,
+//           offset: 0
+//         }
+//       },
+//       color: {
+//         type: 'pure',
+//         pure: '#f7a01e',
+//         linear: {
+//           stops: [
+//             {
+//               offset: 0,
+//               color: '#f7a01e'
+//             },
+//             {
+//               offset: 100,
+//               color: '#ffdfc9'
+//             }
+//           ],
+//           angle: 0,
+//           opacity: 1
+//         }
+//       },
+//       rotate: {
+//         value: 0,
+//         offset: 0
+//       },
+//       opacity: {
+//         value: 0,
+//         offset: 0.1
+//       }
+//     },
+//     transform: {
+//       translate: {
+//         x: 200,
+//         y: 0,
+//         z: 0
+//       },
+//       rotation: {
+//         x: 0,
+//         y: 0,
+//         z: 0
+//       },
+//       scale: {
+//         x: 1,
+//         y: 1,
+//         z: 1
+//       }
+//     }
+//   },
+//   emit: {
+//     rate: 20,
+//     area: {
+//       shape: '球形',
+//       x: {
+//         value: 10,
+//         offset: 0
+//       },
+//       y: {
+//         value: 10,
+//         offset: 0
+//       },
+//       z: {
+//         value: 10,
+//         offset: 0
+//       },
+//       rotate: {
+//         x: 0,
+//         y: 0,
+//         z: 0
+//       }
+//     },
+//     // 初始速度
+//     initVelocity: {
+//       value: {
+//         value: 20,
+//         offset: 3
+//       },
+//       direction: {
+//         x: {
+//           value: -1,
+//           offset: 0
+//         },
+//         y: {
+//           value: 0,
+//           offset: 0
+//         },
+//         z: {
+//           value: 0,
+//           offset: 0
+//         }
+//       }
+//     },
+//     // 加速度
+//     constantAcceleration: {
+//       value: {
+//         value: 0,
+//         offset: 0
+//       },
+//       direction: {
+//         x: {
+//           value: 0,
+//           offset: 0
+//         },
+//         y: {
+//           value: 0,
+//           offset: 0
+//         },
+//         z: {
+//           value: 0,
+//           offset: 0
+//         }
+//       },
+//       show: false
+//     },
+//     // 向心加速度
+//     centripetalAcceleration: {
+//       position: {
+//         x: 0,
+//         y: 80,
+//         z: 0
+//       },
+//       value: {
+//         value: 100,
+//         offset: 0
+//       },
+//       show: false
+//     }
+//   }
+// };
+
+const data2 = {
   index: '粒子系统1',
-  common: {
-    useDepth: true,
-    layer: 0
+  useDepth: true,
+  layer: 0,
+  texture: pointPng,
+  maxCount: 2000,
+  lifetime: {
+    value: 10,
+    offset: 0
   },
-  basic: {
-    texture: pointPng,
-    maxCount: 2000,
-    lifeTime: {
-      value: 100,
+  width: {
+    value: 2,
+    offset: 0
+  },
+  height: {
+    value: 2,
+    offset: 0
+  },
+  color: {
+    type: 'linear-gradient',
+    angle: '0',
+
+    colors: [
+      {
+        color: '#ff8200',
+        per: 30
+      },
+      {
+        color: '#f5d15c',
+        per: 70
+      }
+    ]
+  },
+  rotate: {
+    value: 0,
+    offset: 0
+  },
+  opacity: {
+    value: 0.75,
+    offset: 0.25
+  },
+  endWidth: {
+    value: 2,
+    offset: 0
+  },
+  endHeight: {
+    value: 2,
+    offset: 0
+  },
+  endColor: '#f7a01e',
+
+  endOpacity: {
+    value: 0.25,
+    offset: 0.05
+  },
+  endRotate: {
+    value: 0,
+    offset: 0
+  },
+
+  translate: [200, 0, 0],
+  rotation: [0, 0, 0],
+  scale: [10, 10, 10],
+
+  // emit
+  rate: 200,
+  area: {
+    shape: 'rectangle',
+    x: {
+      value: 30,
+      offset: 10
+    },
+    y: {
+      value: 30,
+      offset: 10
+    },
+    z: {
+      value: 10,
       offset: 0
     },
-    start: {
-      size: {
-        width: {
-          value: 2,
-          offset: 0
-        },
-        height: {
-          value: 2,
-          offset: 0
-        }
-      },
-      color: {
-        type: 'linear',
-        pure: '#f7a01e',
-        linear: {
-          stops: [
-            {
-              offset: 100,
-              color: '#ff8200'
-            },
-            {
-              color: '#f5d15c',
-              offset: 0
-            }
-          ],
-          angle: 0,
-          opacity: 1
-        }
-      },
-      rotate: {
-        value: 0,
-        offset: 0
-      },
-      opacity: {
-        value: 0.5,
-        offset: 0.25
-      }
-    },
-    end: {
-      size: {
-        width: {
-          value: 0.4,
-          offset: 0
-        },
-        height: {
-          value: 0.4,
-          offset: 0
-        }
-      },
-      color: {
-        type: 'pure',
-        pure: '#f7a01e',
-        linear: {
-          stops: [
-            {
-              offset: 0,
-              color: '#f7a01e'
-            },
-            {
-              offset: 100,
-              color: '#ffdfc9'
-            }
-          ],
-          angle: 0,
-          opacity: 1
-        }
-      },
-      rotate: {
-        value: 0,
-        offset: 0
-      },
-      opacity: {
-        value: 0,
-        offset: 0.1
-      }
-    },
-    transform: {
-      translate: {
-        x: 200,
-        y: 0,
-        z: 0
-      },
-      rotation: {
-        x: 0,
-        y: 0,
-        z: 0
-      },
-      scale: {
-        x: 1,
-        y: 1,
-        z: 1
-      }
+    rotate: {
+      x: 60,
+      y: 60,
+      z: 0
     }
   },
-  emit: {
-    rate: 20,
-    area: {
-      shape: '球形',
+  // 初始速度
+  velocity: {
+    value: {
+      value: 0,
+      offset: 0
+    },
+    direction: {
       x: {
-        value: 10,
+        value: -1,
         offset: 0
       },
       y: {
-        value: 10,
-        offset: 0
-      },
-      z: {
-        value: 10,
-        offset: 0
-      },
-      rotate: {
-        x: 0,
-        y: 0,
-        z: 0
-      }
-    },
-    initVelocity: {
-      value: {
-        value: 20,
-        offset: 3
-      },
-      direction: {
-        x: {
-          value: -1,
-          offset: 0
-        },
-        y: {
-          value: 0,
-          offset: 0
-        },
-        z: {
-          value: 0,
-          offset: 0
-        }
-      }
-    },
-    constantAcceleration: {
-      value: {
         value: 0,
         offset: 0
       },
-      direction: {
-        x: {
-          value: 0,
-          offset: 0
-        },
-        y: {
-          value: 0,
-          offset: 0
-        },
-        z: {
-          value: 0,
-          offset: 0
-        }
-      },
-      show: false
+      z: {
+        value: 0,
+        offset: 0
+      }
+    }
+  },
+  // 加速度
+  acceleration: {
+    value: {
+      value: 0,
+      offset: 0
     },
-    centripetalAcceleration: {
-      position: {
-        x: 0,
-        y: 80,
-        z: 0
-      },
-      value: {
-        value: 100,
+    direction: {
+      x: {
+        value: 0,
         offset: 0
       },
-      show: false
-    }
+      y: {
+        value: 0,
+        offset: 0
+      },
+      z: {
+        value: 1,
+        offset: 0
+      }
+    },
+    show: true
+  },
+  // 向心加速度
+  centripetalAcceleration: {
+    position: {
+      x: 0,
+      y: 80,
+      z: 0
+    },
+    value: {
+      value: 100,
+      offset: 0
+    },
+    show: false
   }
 };
 
-app.create({
-  ...data,
-  type: 'particle',
-  // type: 'DirectionParticleEmitter',
-  // type: 'model',
-  name: data.index,
-  id: data.index,
-  visible: true
-});
+setTimeout(() => {
+  app.create({
+    ...data2,
+    type: 'particle',
+    // type: 'DirectionParticleEmitter',
+    // type: 'model',
+    name: data2.index,
+    id: data2.index,
+    visible: true
+  });
+}, 1000);

@@ -11,6 +11,7 @@ export default class DirectionParticleEmitterProxy extends ParticleEmitterProxy 
     this._app = app;
     this.clock = new Clock();
     this.init(params);
+    window.particle = this;
   }
 
   init(data) {
@@ -45,7 +46,25 @@ export default class DirectionParticleEmitterProxy extends ParticleEmitterProxy 
           super.deserialize(data);
           this.data = data;
           // if (data.complete) data.complete(this);
-          this.resetProperty('', data);
+          // this.resetProperty('', data);
+          this.resetProperty('texture', data);
+          this.resetProperty('maxCount', data);
+          this.resetProperty('lifetime', data);
+          this.resetProperty('width', data);
+          this.resetProperty('height', data);
+          this.resetProperty('color', data);
+          this.resetProperty('rotate', data);
+          this.resetProperty('opacity', data);
+          this.resetProperty('endWidth', data);
+          this.resetProperty('endHeight', data);
+          this.resetProperty('endColor', data);
+          this.resetProperty('endRotate', data);
+          this.resetProperty('endOpacity', data);
+          this.resetProperty('rate', data);
+          this.resetProperty('area', data);
+          this.resetProperty('velocity', data);
+          this.resetProperty('acceleration', data);
+          this.resetProperty('centripetalAcceleration', data);
         }
       }
     }
