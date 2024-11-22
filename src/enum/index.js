@@ -168,6 +168,29 @@ const NodeMappingType = {
 };
 
 /**
+ * layer对象映射
+ *
+ * @enum {string}
+ * @readonly
+ */
+const layerMappingType = {
+  modelLayer: 'isModel',
+  lightLayer: 'isLight',
+  entityLayer: 'isEntityNode',
+  spaceEffectLayer: 'isSpaceEffectNode',
+  iconLayer: 'isIcon',
+  lightIconLayer: 'isLightIcon',
+  helperLayer: 'isHelper',
+  skyLayer: 'isSkyGroup',
+  groupLayer: 'isGroup',
+  layer: 'isLayer',
+  tileSetLayer: 'is3dTiles',
+  textLayer: 'isText',
+  projectLayer: 'isProjectVideo',
+  guassianLayer: 'isGuassianSplat'
+};
+
+/**
  * 样式对象类型映射
  *
  * @enum {string}
@@ -349,6 +372,7 @@ export {
   ToneMappingType,
   AnimationType,
   ProxyMappingType,
+  layerMappingType,
   NodeMappingType,
   SideMapping,
   WrapMapping,

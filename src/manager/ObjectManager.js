@@ -3,7 +3,7 @@ import registerProxy from '../object/proxy';
 import registerNode from '../object/node';
 // eslint-disable-next-line import/no-cycle
 import registerStyle from '../object/style';
-import { ProxyMappingType, NodeMappingType } from '../enum';
+import { ProxyMappingType, NodeMappingType, layerMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import ParticleSystemGroup from '../object/group/ParticleSystemGroup';
 
@@ -171,6 +171,30 @@ export default class ObjectManager {
     const results = [];
     this.objectTree.forEach(value => {
       if (types.includes(value.constructor.type)) results.push(value);
+    });
+
+    return results;
+  }
+
+  /**
+   * @description 根据层类型获取对象
+   * @param {string|Array<string>} layerType - 层类型或层类型组
+   * @returns {Array} - 所有属于指定层类型的对象
+   */
+  getObjectByLayerType(layerType) {
+    let _layerType = layerType;
+    if (!Array.isArray(layerType)) _layerType = [layerType];
+
+    const results = [];
+
+    // 遍历对象树，动态判断是否属于指定的层
+    this.objectTree.forEach(value => {
+      _layerType.forEach(layerTypeKey => {
+        const typeCheckProperty = layerMappingType[layerTypeKey];
+        if (typeCheckProperty && value[typeCheckProperty]) {
+          results.push(value);
+        }
+      });
     });
 
     return results;
