@@ -204,8 +204,6 @@ export default class DirectionParticleEmitterNode extends ParticleEmitterNode {
     particle._normalizedAge = 0.0;
     const {
       lifetime,
-      width,
-      height,
       // rotate,
       opacity,
       velocitySpeed,

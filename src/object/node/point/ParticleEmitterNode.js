@@ -6,14 +6,15 @@ import {
   InstancedBufferAttribute,
   InstancedMesh,
   ShaderMaterial,
-  DoubleSide,
   TextureLoader,
-  Vector3
+  Vector3,
+  FrontSide,
+  AdditiveBlending
 } from 'three';
 import Particle from '../../point/Particle';
 import BaseNode from '../BaseNode';
 // import pointPng from '../../src/assets/texture/point.png';
-import pointPng from '../../../assets/texture/point.png';
+import pointPng from '../../../assets/texture/particle/point.png';
 
 const getSpriteGeometry = () => {
   const spriteGeometry = new BufferGeometry();
@@ -243,10 +244,14 @@ const getDefaultMaterial = () => {
       // gl_FragColor = vec4(vUv, 0, 1);
     }
   `,
-    side: DoubleSide,
+    // side: DoubleSide,
+    side: FrontSide,
     transparent: true,
+    blending: AdditiveBlending,
     depthTest: false,
     depthWrite: false
+    // depthWrite: true,
+    // depthMask: true
   });
 
   return material;
@@ -371,7 +376,7 @@ export default class ParticleEmitterNode extends BaseNode {
     this.map = pointPng;
     this._maxCount = 200;
     // this.lifetime = 100;
-    this._lifetime = new OffsetProperty(100, 0);
+    this._lifetime = new OffsetProperty(1, 0);
     // this._minimumParticleLifetime = this.lifetime + this.lifeTimeOffset;
     // this._maximumParticleLifetime = this.lifetime - this.lifeTimeOffset;
     // 初始样式
@@ -420,22 +425,50 @@ export default class ParticleEmitterNode extends BaseNode {
     // this._iniVelocity = null;
     /** 加速度 */
     // this._constantAcceleration = null;
-    /** 向心加速度 */
-    // this._recreateInstancedMesh(this.geometry, this.material, this._maxCount);
+    // test
+    // setInterval(() => {
+    //   console.log(this._currentTime);
+    //   console.log(this._particles.length);
+    // }, 1000);
   }
 
   // 设置粒子贴图
   set map(value) {
-    this.textureLoader.load(value, texture => {
-      texture.generateMipmaps = true;
-      texture.flipY = false;
-      this.material.uniforms.map.value = texture;
-    });
+    if (value) {
+      this.textureLoader.load(value, texture => {
+        texture.generateMipmaps = true;
+        texture.flipY = false;
+        this.material.uniforms.map.value = texture;
+      });
+    } else {
+      this.material.uniforms.map.value = null;
+    }
   }
 
   set maxCount(val) {
+    if (this._maxCount === val) return;
     this._maxCount = val;
-    this._recreateInstancedMesh(this.geometry, this.material, val);
+    if (!this._instancedMesh) return;
+    const instanceMesh = this._recreateInstancedMesh(this.geometry, this.material, val);
+    this.updateInstanceMesh(instanceMesh);
+  }
+
+  updateInstanceMesh(instancedMesh) {
+    const oldInstancedMesh = this._instancedMesh;
+
+    this._instancedMesh = instancedMesh;
+
+    this._instancedMesh.instanceColor.array.set(
+      oldInstancedMesh.instanceColor.array.slice(0, this._instancedMesh.instanceColor.array.length)
+    );
+
+    this._instancedMesh.position.copy(oldInstancedMesh.position);
+    this._instancedMesh.quaternion.copy(oldInstancedMesh.quaternion);
+    this._instancedMesh.scale.copy(oldInstancedMesh.scale);
+
+    this.remove(oldInstancedMesh);
+    this.add(this._instancedMesh);
+    oldInstancedMesh.dispose();
   }
 
   get maxCount() {
@@ -616,8 +649,8 @@ export default class ParticleEmitterNode extends BaseNode {
 
   /**
    * @typedef {Object} OffsetObject
-   * @property {number} value - 街道
-   * @property {number} offset - 城市
+   * @property {number} value - 值
+   * @property {number} offset - 浮动
    */
 
   /**
@@ -734,33 +767,13 @@ export default class ParticleEmitterNode extends BaseNode {
     }
 
     // todo, 如果场景存在已经达到最大粒子数，则停止发射，直到粒子回收，才继续发射
-    // if (particles.length > this._maxCount) {
-    //   const oldInstancedMesh = this._instancedMesh;
-    //   const maxCount = particles.length * 2; // 如果超出最大个数，则最大个数翻倍
-
-    //   this._instancedMesh = this._recreateInstancedMesh(
-    //     oldInstancedMesh.geometry,
-    //     oldInstancedMesh.material,
-    //     maxCount
-    //   );
-
-    //   this._instancedMesh.instanceColor.array.set(oldInstancedMesh.instanceColor.array);
-
-    //   this._instancedMesh.position.copy(oldInstancedMesh.position);
-    //   this._instancedMesh.quaternion.copy(oldInstancedMesh.quaternion);
-    //   this._instancedMesh.scale.copy(oldInstancedMesh.scale);
-
-    //   this.remove(oldInstancedMesh);
-    //   this.add(this._instancedMesh);
-    //   oldInstancedMesh.dispose();
-    // }
-    // this._instancedMesh.count = particles.length;
+    this._instancedMesh.count = particles.length;
 
     updateInstanceAttributes(this);
 
     this._currentTime += dt;
 
-    if (this.lifetime !== Number.MAX_VALUE && this._currentTime > this.lifetime) {
+    if (this._lifetime !== Number.MAX_VALUE && this._currentTime > this._lifetime) {
       if (this.loop) {
         this._currentTime %= this.lifetime;
       } else {
@@ -773,12 +786,10 @@ export default class ParticleEmitterNode extends BaseNode {
   /**
    * @param geometry
    * @param material
-   * @param maxCount
    * @private
    */
-  _recreateInstancedMesh(geometry, material, maxCount) {
+  _recreateInstancedMesh(geometry, material) {
     const instanceGeom = geometry;
-    this._maxCount = maxCount;
 
     const instancedMesh = new InstancedMesh(instanceGeom, material, this._maxCount);
     instancedMesh.instanceColor = new InstancedBufferAttribute(

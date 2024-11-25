@@ -221,37 +221,23 @@ window.ftApp = app;
 
 const data2 = {
   index: '粒子系统1',
-  useDepth: true,
-  layer: 0,
+  // useDepth: true,
+  // layer: 0,
   texture: pointPng,
   maxCount: 2000,
   lifetime: {
-    value: 10,
+    value: 30,
     offset: 0
   },
   width: {
-    value: 2,
+    value: 20,
     offset: 0
   },
   height: {
-    value: 2,
+    value: 20,
     offset: 0
   },
-  color: {
-    type: 'linear-gradient',
-    angle: '0',
-
-    colors: [
-      {
-        color: '#ff8200',
-        per: 30
-      },
-      {
-        color: '#f5d15c',
-        per: 70
-      }
-    ]
-  },
+  color: '#ff8200',
   rotate: {
     value: 0,
     offset: 0
@@ -261,15 +247,14 @@ const data2 = {
     offset: 0.25
   },
   endWidth: {
-    value: 2,
+    value: 20,
     offset: 0
   },
   endHeight: {
-    value: 2,
+    value: 20,
     offset: 0
   },
   endColor: '#f7a01e',
-
   endOpacity: {
     value: 0.25,
     offset: 0.05
@@ -279,12 +264,12 @@ const data2 = {
     offset: 0
   },
 
-  translate: [200, 0, 0],
+  position: [0, 0, 0],
   rotation: [0, 0, 0],
-  scale: [10, 10, 10],
+  scale: [2, 2, 2],
 
   // emit
-  rate: 200,
+  rate: 1,
   area: {
     shape: 'rectangle',
     x: {
@@ -347,20 +332,20 @@ const data2 = {
       }
     },
     show: true
-  },
-  // 向心加速度
-  centripetalAcceleration: {
-    position: {
-      x: 0,
-      y: 80,
-      z: 0
-    },
-    value: {
-      value: 100,
-      offset: 0
-    },
-    show: false
   }
+  // 向心加速度
+  // centripetalAcceleration: {
+  //   position: {
+  //     x: 0,
+  //     y: 80,
+  //     z: 0
+  //   },
+  //   value: {
+  //     value: 100,
+  //     offset: 0
+  //   },
+  //   show: false
+  // }
 };
 
 setTimeout(() => {

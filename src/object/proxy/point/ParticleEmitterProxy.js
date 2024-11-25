@@ -131,5 +131,10 @@ export default class ParticleEmitterProxy extends BaseProxy {
     this.node.update();
   }
 
-  update() {}
+  updateEmitter(jsonData) {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const key in jsonData) {
+      if (Object.prototype.hasOwnProperty.call(jsonData, key)) this[key] = jsonData[key];
+    }
+  }
 }
