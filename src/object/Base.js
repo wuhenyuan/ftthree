@@ -173,12 +173,29 @@ export default class Base {
    * @param {number} value - 渲染顺序
    */
   set renderOrder(value) {
-    if (value === undefined) return;
-    this.node.renderOrder = value;
+    if (BaseUtils.isNumber(value) || (BaseUtils.isNumberString(value) && this._renderOrder !== value)) {
+      this._renderOrder = value;
+      if (this.node.isMesh || this.node.isLine) {
+        let order = this._renderOrder;
+        ObjectUtils.utilsFindParent(this.node, o => {
+          if (o !== this.node && o.parent && o.parent.renderOrder) order += o.parent.renderOrder;
+          return o !== this.node && o.parent && o.parent.renderOrder;
+        }, true);
+        this.node.renderOrder = order;
+      } else {
+        const order = value - this.node.renderOrder;
+        this.node.traverse(el => {
+          if (el.isMesh || el.isLine) {
+            el.renderOrder += order;
+          }
+        })
+        this.node.renderOrder = value;
+      }
+    }
   }
 
   get renderOrder() {
-    return this.node?.renderOrder;
+    return this._renderOrder ||this.node?.renderOrder;
   }
 
   /**
