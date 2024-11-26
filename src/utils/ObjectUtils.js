@@ -386,7 +386,7 @@ class ObjectUtils {
           const { matrixWorld } = obj;
           const b3 = obj.boxLocal.clone().applyMatrix4(matrixWorld);
           if (obj.isSprite && !obj.material.sizeAttenuation) b3.expandByScalar(20);
-          if (obj.isVolumeLightNode) b3.expandByScalar(obj.distance);
+          // if (obj.isVolumeLightNode) b3.expandByScalar(obj.distance);
           _box3.union(b3);
         }
       });
