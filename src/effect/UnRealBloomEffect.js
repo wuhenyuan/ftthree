@@ -20,7 +20,7 @@ class UnRealBloomEffect extends SelectiveBloomEffect {
   }
 
   get enabled() {
-    return  this._enabld;
+    return this._enabld;
   }
 
   set strength(value) {
