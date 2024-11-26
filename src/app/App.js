@@ -61,7 +61,7 @@ import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } 
 import { BaseUtils, ObjectUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
-import { _sceneLoadingEvent } from '../events';
+import { _onBeforeRenderEvent, _sceneLoadingEvent } from '../events';
 import VolumeLightRenderer from '../object/node/light/volumeLight/VolumeLightRenderer';
 import DomRenderer from '../object/node/dom/DomRenderer';
 // import { CSS3DRendererZindex } from '../constants';
@@ -288,7 +288,19 @@ class App {
     this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
     const oldBackground = this.scene.background;
     this.scene.background = null;
+
+    const { renderer } = this.EffectManager.bloomComposer;
+    const oldShadowMapEnabled = this.EffectManager.bloomComposer.renderer.shadowMap.enabled;
+    // 重置bloom纹理颜色
+    const _beforeRender = () => {
+      renderer.clear();
+    };
+    this.scene.addEventListener(_onBeforeRenderEvent, _beforeRender);
+    // 避免重新绘制阴影贴图
+    renderer.shadowMap.enabled = false;
     this.EffectManager.bloomComposer.render();
+    this.scene.removeEventListener(_onBeforeRenderEvent);
+    renderer.shadowMap.enabled = oldShadowMapEnabled;
     this.scene.background = oldBackground;
     this.scene.traverse(restoreMaterial(this.materials));
   }
