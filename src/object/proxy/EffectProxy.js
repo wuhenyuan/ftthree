@@ -1,6 +1,7 @@
 import { Plane } from 'three';
 import { ContraryY } from '../../constants';
-import BaseProxy from './BaseProxy';
+// eslint-disable-next-line import/no-cycle
+import RevealProxy from './RevealProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
 
 /**
@@ -22,7 +23,8 @@ export const StyleTypes = [
  * 基于节点的效果控制
  *
  */
-export default class EffectProxy extends BaseProxy {
+export default class EffectProxy extends RevealProxy {
+
   constructor(app, params) {
     super(app, params);
     this._glow = null;

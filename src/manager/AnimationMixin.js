@@ -20,7 +20,7 @@ export default class AnimationMixin {
   }
 
   /**
-   * @description 查询关键帧id
+   * @description 查询动画id
    */
   getAnimationById(id) {
     if (_animations.has(id)) return _animations.get(id);
@@ -50,8 +50,8 @@ export default class AnimationMixin {
   }
 
   /**
-   * @description 删除关键帧动画
-   * @param {String} id - 关键帧动画id
+   * @description 删除动画
+   * @param {String} id - 动画id
    * @param {Boolean} deactivate - 是否退出激活状态，默认true
    */
   delete(id, deactivate = true) {

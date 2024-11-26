@@ -91,7 +91,7 @@ export default class StateTrack extends BaseTrack {
    * @description 添加状态内容
    * @param {object|Array<object>} values - 状态内容
    * @param values.id - 状态id
-    @param values.value - 关键帧当前时间点对应数值
+    @param values.value - 当前状态对应数值
    */
   add(values) {
     const needsUpdate = super.add(values);
@@ -112,7 +112,7 @@ export default class StateTrack extends BaseTrack {
   }
 
   /**
-   * @description 移除关键帧状态内容
+   * @description 移除状态内容
    * @param {object} values - 需要更新的状态内容
    */
   update(values) {

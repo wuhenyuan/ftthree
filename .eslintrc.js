@@ -89,7 +89,9 @@ module.exports = {
           'parameters',
           't',
           'result',
-          'defines'
+          'defines',
+          'context',
+          'plugin'
         ]
       }
     ],

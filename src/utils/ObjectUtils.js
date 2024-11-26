@@ -11,6 +11,7 @@ import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion, Euler, Material } fro
 import { EPS, DirectY } from '../constants';
 import Box3Mixin from '../object/box/Box3Mixin';
 import BaseUtils from './BaseUtils';
+import { _onBeforeRenderEvent } from '../events';
 
 const _v3 = new Vector3();
 
@@ -28,12 +29,14 @@ class ObjectUtils {
   static utilsMaterialMapOffsetAnimation(mtl) {
     if (mtl.onBeforeRenderSign) return;
     const material = mtl;
-    material.onBeforeRender = () => {
-      if (mtl.map) {
+
+  
+    this.utilsMaterialOnBeforeRender2(material, () => {
+      if (material.map) {
         material.map.offset.x += material._offsetS || 0;
         material.map.offset.y += material._offsetT || 0;
       }
-    };
+    });
     // eslint-disable-next-line no-param-reassign
     material.onBeforeRenderSign = true;
   }
@@ -354,8 +357,17 @@ class ObjectUtils {
     return _box3.setFromObjectLocal(object, withScale, withRotation, excludeTest, includeTest);
   }
 
+  /**
+   * 获取世界坐标系下的包围盒
+   *
+   * @param object - 要计算包围盒的物体
+   * @param excludeTest - 计算包围盒时要排除的物体测试方法，若没有可以不传
+   * @param box3 - 要赋值的box3，可以不传
+   * @param isDownwardCompatibility - 是否兼容内部的变换
+   */
   static utilsGetBox(object, excludeTest = this.utilsExcludeTest, box3, isDownwardCompatibility) {
     const _box3 = box3 || new Box3Mixin();
+    // 是否兼容内部的变换
     if (isDownwardCompatibility) {
       object.traverse(obj => {
         if (excludeTest(obj)) return;
@@ -381,6 +393,36 @@ class ObjectUtils {
       return _box3;
     }
     return _box3.setFromObjectEX(object, excludeTest);
+  }
+
+  /**
+   * 获取世界坐标系下的包围盒，拓展版
+   *
+   * @param object - 要计算包围盒的物体
+   * @param withPosition - 是否排除平移
+   * @param withRotation - 是否排除旋转  
+   * @param withScale - 是否排除缩放
+   */
+  static utilsGetBoxEX(object, withPosition = true, withRotation = true, withScale = true) {
+    this.utilsSetBoxLocal(object);
+
+    let position = new Vector3();
+    let quaternion = new Quaternion(); 
+    let scale = new Vector3(1, 1, 1);
+    object.matrixWorld.decompose(position, quaternion, scale); 
+    if (!withPosition) {
+      position = new Vector3();
+    }
+
+    if (!withRotation) {
+      quaternion = new Quaternion(); 
+    }
+
+    if (!withScale) {
+      scale = new Vector3(1, 1, 1);
+    }
+
+    return object.boxLocal.clone().applyMatrix4(new Matrix4().compose(position, quaternion, scale));
   }
 
   /**
@@ -1263,6 +1305,32 @@ class ObjectUtils {
 
     return hs.join('');
   }
+
+  
+  /**
+   * 物体方向转换为世界方向
+   *
+   */
+  static utilsDirLocalToWorld(dir, object) {
+    return object.localToWorld(dir).sub(
+      object.localToWorld(new Vector3(0, 0, 0))
+    ).normalize();
+  }
+
+  /**
+   * 材质绑定OnBeforeRender2
+   *
+   */
+  static utilsMaterialOnBeforeRender2(material, callback) {
+    if (!material.onBeforeRender2) {
+      material.onBeforeRender2 = function(...args) {
+        material.dispatchEvent({..._onBeforeRenderEvent, ...args});
+      }
+    }
+
+    material.addEventListener(_onBeforeRenderEvent.type, callback);
+  }
+
 }
 
 // window.ObjectUtils = ObjectUtils;

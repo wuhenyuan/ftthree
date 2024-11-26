@@ -1,4 +1,5 @@
 import { Vector3, LoopRepeat, LoopOnce } from 'three';
+// eslint-disable-next-line import/no-cycle
 import EffectProxy from './EffectProxy';
 import { StyleMappingType, ProxyMappingType, Layers } from '../../enum';
 import { ObjectUtils } from '../../utils';

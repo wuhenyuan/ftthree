@@ -70,6 +70,9 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     this._uniforms = null;
     this.textureLoader = new TextureLoader();
     this.setup(parameters);
+
+
+    ObjectUtils.utilsMaterialOnBeforeRender2(this, this._onBeforeRender.bind(this));
   }
 
   onBeforeCompile(shader) {
@@ -86,7 +89,7 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     this._uniforms = shader.uniforms;
   }
 
-  onBeforeRender() {
+  _onBeforeRender() {
     if (this._uniforms) {
       if (this.alphaMap1 !== undefined) this._uniforms.alphaMap1.value = this.alphaMap1;
       if (this.intensity !== undefined) this._uniforms.intensity.value = this.intensity;

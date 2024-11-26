@@ -5,18 +5,19 @@ import ChannelColorStrength from './ChannelColorStrength';
 import WaterFlow from './WaterFlow';
 import WaterRippling from './WaterRippling';
 import Water from './Water';
+import Dissolve from './Dissolve';
 
 export default class RegisterMaterialPlugin {
   static Plugins = {};
 
-  static register(material, pluginTypes, app) {
+  static register(material, pluginTypes, app, object) {
     let _pluginTypes = pluginTypes;
     if (!BaseUtils.isArray(pluginTypes)) _pluginTypes = [pluginTypes];
 
     _pluginTypes.forEach(type => {
       const Constructor = this.Plugins[type];
       // eslint-disable-next-line no-unused-expressions
-      Constructor && new Constructor(app, material);
+      Constructor && new Constructor(app, material, object);
     });
   }
 
@@ -31,3 +32,4 @@ RegisterMaterialPlugin.addPlugin(ChannelColorStrength);
 RegisterMaterialPlugin.addPlugin(WaterFlow);
 RegisterMaterialPlugin.addPlugin(WaterRippling);
 RegisterMaterialPlugin.addPlugin(Water);
+RegisterMaterialPlugin.addPlugin(Dissolve);

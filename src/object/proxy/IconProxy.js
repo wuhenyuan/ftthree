@@ -1,8 +1,9 @@
-import BaseProxy from './BaseProxy';
+// eslint-disable-next-line import/no-cycle
+import RevealProxy from './RevealProxy';
 import { StyleMappingType } from '../../enum';
 import { BaseUtils } from '../../utils';
 
-export default class IconProxy extends BaseProxy {
+export default class IconProxy extends RevealProxy {
   static type = 'Icon';
 
   constructor(app, params) {

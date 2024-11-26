@@ -1,11 +1,15 @@
+
 const InjectDefineMapping = {
   CUSTOM_MAIN_BEGIN: `void main() {#inject`,
   CUSTOM_DEFINITIONS: `#injectvoid main() {`,
   CUSTOM_MAIN_END: '!#inject}{1}$',
-  CUSTOM_FRAGMENT_UPDATE_ALPHA: '#include <alphahash_fragment>#inject',
-  CUSTOM_FRAGMENT_UPDATE_NORMALMAP_END: '#include <normal_fragment_maps>#inject',
-  CUSTOM_FRAGMENT_BEFORE_OPAQUE: '#inject#include <opaque_fragment>',
-  CUSTOM_FRAGMENT_AFTER_UPDATE_MAP: '#inject#include <map_fragment>'
+  CUSTOM_FRAGMENT_ALPHAHASH_AFTER: '#include <alphahash_fragment>#inject',
+  CUSTOM_FRAGMENT_NORMALMAP_AFTER: '#include <normal_fragment_maps>#inject',
+  CUSTOM_FRAGMENT_OPAQUE_BEFORE: '#inject#include <opaque_fragment>',
+  CUSTOM_FRAGMENT_MAP_AFTER: '#inject#include <map_fragment>',
+  CUSETOM_FRAGMENT_CLIPPING_BEFORE: '#inject#include <clipping_planes_fragment>',
+  CUSETOM_FRAGMENT_LOGDEPTHBUF_BEFORE: '#inject#include <logdepthbuf_fragment>',
+  CUSETOM_FRAGMENT_TONEMAPPING_AFTER: '#include <tonemapping_fragment>#inject',
 };
 
 // 转着色类型
@@ -159,6 +163,8 @@ export default class MaterialPluginManager {
       const plugin = a[i];
       const uniforms = plugin.getUniforms();
 
+      const hash = plugin._needAddHash ? plugin._hash : '';
+
       if (!uniforms) continue;
 
       if (uniforms.vertex?.begin) {
@@ -171,8 +177,10 @@ export default class MaterialPluginManager {
 
       if (uniforms.ubo) {
         for (let j = 0, b = uniforms.ubo; j < b.length; j++) {
+          // eslint-disable-next-line no-shadow
           const uniform = b[j];
-          parameters.uniforms[uniform.name] = {
+        
+          parameters.uniforms[uniform.name + hash] = {
             get value() {
               return typeof uniform.value === 'function' ? uniform.value() : uniform.value;
             }
@@ -181,13 +189,13 @@ export default class MaterialPluginManager {
           if (uniforms.vertex) {
             this._vertexDeclaration += `uniform ${generateUniformsType(
               uniform.type || uniform.size
-            )} ${uniform.name};\n`;
+            )} ${uniform.name}${hash};\n`;
           }
 
           if (uniforms.fragment) {
             this._fragmentDeclaration += `uniform ${generateUniformsType(
               uniform.type || uniform.size
-            )} ${uniform.name};\n`;
+            )} ${uniform.name}${hash};\n`;
           }
         }
       }
@@ -243,7 +251,19 @@ export default class MaterialPluginManager {
         }
 
         injectedCode += `${customCode[pointName]  }\n`;
+
+        if (_c[_i]._needAddHash) {
+          const uniforms = _c[_i].getUniforms();
+          if (uniforms && uniforms.ubo) {
+            // eslint-disable-next-line no-loop-func
+            uniforms.ubo.forEach(el => {
+              const {name} = el;
+              injectedCode = injectedCode.replaceAll(new RegExp(`\\b${name}\\b`, 'g'), `${name}${_c[_i]._hash}`);
+            })
+          }
+        }
       }
+
       if (injectedCode.length > 0) {
         // eslint-disable-next-line no-empty
         if (pointName.charAt(0) === '!') {

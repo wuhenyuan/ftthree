@@ -170,7 +170,7 @@ export default class BaseTrack {
   }
 
   /**
-   * @description 设置/获取关键帧激活状态
+   * @description 设置/获取属性的激活状态
    */
   set enabled(value) {
     this._enabled = !!value;
@@ -189,12 +189,12 @@ export default class BaseTrack {
   }
 
   /**
-   * @description 添加关键帧时间点内容
+   * @description 添加属性内容
    * @param {object|Array<object>} values - 时间点内容
-   * @param values.id - 关键帧时间点id
-    @param values.type - 关键帧时间点类型
-    @param values.time - 关键帧时间点 单位秒
-    @param values.value - 关键帧当前时间点对应数值
+   * @param values.id - 属性id
+    @param values.type - 属性类型
+    @param values.time - 属性时间点 单位秒
+    @param values.value - 属性对应数值
    */
   add(values) {
     const _values = this.valuesToArray(values);
@@ -223,7 +223,7 @@ export default class BaseTrack {
   }
 
    /**
-   * @description 移除关键帧时间点内容
+   * @description 移除属性内容
    * @param {object|Array<object>|string} values - 时间点内容
    */
   remove(values) {

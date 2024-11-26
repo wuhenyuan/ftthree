@@ -30,11 +30,11 @@ export default class IconNode extends BaseNode {
 
     this.referenceLength = 0.0; // 参照长度
 
+    this._zOrder = 0;
     this.boxLocal = new Box3Mixin();
     const boxSize = 0.00001;
     this.boxLocal.min.set(-boxSize * 1, -boxSize * 2, -boxSize * 3);
     this.boxLocal.max.set(boxSize * 3, boxSize * 2, boxSize * 1);
-    this._zOrder = 0;
 
     ComputeZOrder.add(this);
 

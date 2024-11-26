@@ -44,6 +44,8 @@ import RectAreaLightProxy from './RectAreaLightProxy';
 import TwinIconProxy from './TwinIconProxy';
 import ParticleSystemProxy from './point/ParticleSystemProxy';
 import DirectionParticleEmitterProxy from './point/DirectionParticleEmitterproxy';
+import RevealProxy from './RevealProxy';
+
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -88,4 +90,5 @@ export default function registerProxy(context) {
   context.registerProxy(TwinIconProxy);
   context.registerProxy(ParticleSystemProxy);
   context.registerProxy(DirectionParticleEmitterProxy);
+  context.registerProxy(RevealProxy);
 }

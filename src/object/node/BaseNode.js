@@ -249,6 +249,13 @@ Material.prototype.getPlugin = function (name) {
   return null;
 };
 
+/**
+//  * Material onAfterRender事件 避免无法使用多个事件
+//  */
+// Material.prototype.onBeforeRender2 = function (...args) {
+//   this.dispatchEvent({..._onBeforeRenderEvent, ...args});
+// };
+
 
 /**
  * mesh 存储默认材质
@@ -258,17 +265,17 @@ Mesh.prototype._getDefaultMaterial = function () {
 };
 
 /**
- * scene onAfterRender事件
+ * Object3D onAfterRender事件 避免无法使用多个事件     
  */
-Scene.prototype.onAfterRender = function () {
-  this.dispatchEvent(_onAfterRenderEvent);
+Scene.prototype.onAfterRender = function (...args) {
+  this.dispatchEvent({..._onAfterRenderEvent, ...args});
 };
 
 /**
- * scene onAfterRender事件
+ * Object3D onAfterRender事件 避免无法使用多个事件
  */
-Scene.prototype.onBeforeRender = function () {
-  this.dispatchEvent(_onBeforeRenderEvent);
+Scene.prototype.onBeforeRender = function (...args) {
+  this.dispatchEvent({..._onBeforeRenderEvent, ...args});
 };
 
 /**

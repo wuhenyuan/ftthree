@@ -49,12 +49,16 @@ export default class BaseAnimation {
   }
 
   /**
-   * @description 添加关键帧状态
+   * @description 添加状态
    * @param {string|number} optins.id - 状态id
    * @param {string} optins.name -  - 状态名称
    * @param {number} optins.time - 状态时间
    */
   addState({ id = ObjectUtils.utilsCreateHash(8), name, time } = {}) {
+    if (BaseUtils.isNumber(id) || BaseUtils.isNumberString(id)) {
+      console.warn('id不能为纯数字');
+      return null;
+    }
     if (!this.states[id]) {
       const _name = this._generateStateName(name);
       this.states[id] = { id };

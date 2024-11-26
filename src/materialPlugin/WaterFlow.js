@@ -196,7 +196,7 @@ export default class WaterFlow extends MaterialPluginBase {
             #endif
           #endif
         `,
-        CUSTOM_FRAGMENT_UPDATE_NORMALMAP_END: `  
+        CUSTOM_FRAGMENT_NORMALMAP_AFTER: `  
           #if defined(USE_NORMALMAP_TANGENTSPACE) && defined(WATERFLOW)
             #ifdef USEFLOWMAP
               vec3 bumpColor = mix( texture( normalMap, vUV1_WaterFlow ), texture( normalMap, vUV0_WaterFlow ), 1.0 - abs( 1.0 - 2.0 * factor0_WaterFlow ) ).xyz;

@@ -1,6 +1,6 @@
 // eslint-disable-next-line import/no-cycle
 import { MaterialPluginManager } from '../manager';
-import { MathTool } from '../utils';
+import { MathTool, ObjectUtils } from '../utils';
 
 export default class MaterialPluginBase {
   static type = 'MaterialPlugin';
@@ -66,6 +66,9 @@ export default class MaterialPluginBase {
 
     this._counter = MaterialPluginManager._MaterialPluginCounter++;
     this._number = Math.floor(Math.random() * 2 ** 4);
+    this._hash = ObjectUtils.utilsCreateHash(4);
+    // 是否申明添加hash
+    this._needAddHash = false;
 
     this._isEnabled = false;
     let { _isEnabled } = this;

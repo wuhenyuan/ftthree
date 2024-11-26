@@ -58,7 +58,7 @@ export default class StateAnimation extends BaseAnimation {
   }
 
   /**
-   * @description 添加关键帧状态
+   * @description 添加状态
    * @param {string|number} optins.id - 状态id
    * @param state
    * @param {string} optins.name -  - 状态名称
@@ -78,7 +78,7 @@ export default class StateAnimation extends BaseAnimation {
   }
 
   /**
-   * @description 删除关键帧状态
+   * @description 删除状态
    * @param {string|number} id - 状态id
    */
   removeState(id) {

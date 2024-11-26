@@ -70,8 +70,7 @@ export default class Box3Mixin extends Box3 {
     let stack = [];
     const v1 = new Vector3();
     if (object) {
-      object.updateMatrix();
-      object.updateMatrixWorld();
+      object.updateMatrixWorld(true);
       stack.push(object);
     }
 
