@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..8e449ff 100644
+index 6a6e12a..fa724ca 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -7185,6 +7185,9 @@ const _zAxis = /*@__PURE__*/ new Vector3( 0, 0, 1 );
@@ -414,7 +414,15 @@ index 6a6e12a..8e449ff 100644
  
  		}
  
-@@ -29762,8 +29842,9 @@ class WebGLRenderer {
+@@ -29718,6 +29798,7 @@ class WebGLRenderer {
+ 			object.normalMatrix.getNormalMatrix( object.modelViewMatrix );
+ 
+ 			material.onBeforeRender( _this, scene, camera, geometry, object, group );
++			if (material.onBeforeRender2) material.onBeforeRender2( _this, scene, camera, geometry, object, group );
+ 
+ 			if ( material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false ) {
+ 
+@@ -29762,8 +29843,9 @@ class WebGLRenderer {
  			materialProperties.environment = material.isMeshStandardMaterial ? scene.environment : null;
  			materialProperties.fog = scene.fog;
  			materialProperties.envMap = ( material.isMeshStandardMaterial ? cubeuvmaps : cubemaps ).get( material.envMap || materialProperties.environment );
@@ -425,7 +433,24 @@ index 6a6e12a..8e449ff 100644
  
  				// new material
  
-@@ -30164,6 +30245,13 @@ class WebGLRenderer {
+@@ -29883,6 +29965,7 @@ class WebGLRenderer {
+ 			materialProperties.vertexAlphas = parameters.vertexAlphas;
+ 			materialProperties.vertexTangents = parameters.vertexTangents;
+ 			materialProperties.toneMapping = parameters.toneMapping;
++			if (material.defines) materialProperties.defineDissolve = material.defines.DISSOLVE;
+ 
+ 		}
+ 
+@@ -30017,6 +30100,8 @@ class WebGLRenderer {
+ 
+ 					needsProgramChange = true;
+ 
++				} else if (material.defines && material.defines.DISSOLVE !== undefined && materialProperties.defineDissolve !== undefined && material.defines.DISSOLVE !== materialProperties.defineDissolve) {
++					needsProgramChange = true;
+ 				}
+ 
+ 			} else {
+@@ -30164,6 +30249,13 @@ class WebGLRenderer {
  
  			}
  
@@ -439,7 +464,7 @@ index 6a6e12a..8e449ff 100644
  			if ( refreshMaterial ) {
  
  				p_uniforms.setValue( _gl, 'toneMappingExposure', _this.toneMappingExposure );
-@@ -30191,7 +30279,7 @@ class WebGLRenderer {
+@@ -30191,7 +30283,7 @@ class WebGLRenderer {
  
  				}
  
@@ -448,7 +473,7 @@ index 6a6e12a..8e449ff 100644
  
  				WebGLUniforms.upload( _gl, getUniformList( materialProperties ), m_uniforms, textures );
  
-@@ -30840,6 +30928,10 @@ class Scene extends Object3D {
+@@ -30840,6 +30932,10 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = 0;
  		this.backgroundIntensity = 1;
@@ -459,7 +484,7 @@ index 6a6e12a..8e449ff 100644
  
  		this.overrideMaterial = null;
  
-@@ -30861,6 +30953,9 @@ class Scene extends Object3D {
+@@ -30861,6 +30957,9 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = source.backgroundBlurriness;
  		this.backgroundIntensity = source.backgroundIntensity;
@@ -469,7 +494,7 @@ index 6a6e12a..8e449ff 100644
  
  		if ( source.overrideMaterial !== null ) this.overrideMaterial = source.overrideMaterial.clone();
  
-@@ -30877,6 +30972,9 @@ class Scene extends Object3D {
+@@ -30877,6 +30976,9 @@ class Scene extends Object3D {
  		if ( this.fog !== null ) data.object.fog = this.fog.toJSON();
  		if ( this.backgroundBlurriness > 0 ) data.object.backgroundBlurriness = this.backgroundBlurriness;
  		if ( this.backgroundIntensity !== 1 ) data.object.backgroundIntensity = this.backgroundIntensity;
@@ -479,7 +504,7 @@ index 6a6e12a..8e449ff 100644
  
  		return data;
  
-@@ -39329,6 +39427,7 @@ class MeshStandardMaterial extends Material {
+@@ -39329,6 +39431,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -487,7 +512,7 @@ index 6a6e12a..8e449ff 100644
  		this.envMapIntensity = 1.0;
  
  		this.wireframe = false;
-@@ -39384,6 +39483,7 @@ class MeshStandardMaterial extends Material {
+@@ -39384,6 +39487,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -495,7 +520,7 @@ index 6a6e12a..8e449ff 100644
  		this.envMapIntensity = source.envMapIntensity;
  
  		this.wireframe = source.wireframe;
-@@ -39661,6 +39761,7 @@ class MeshPhongMaterial extends Material {
+@@ -39661,6 +39765,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -503,7 +528,7 @@ index 6a6e12a..8e449ff 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -39714,6 +39815,7 @@ class MeshPhongMaterial extends Material {
+@@ -39714,6 +39819,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -511,7 +536,7 @@ index 6a6e12a..8e449ff 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -39925,6 +40027,7 @@ class MeshLambertMaterial extends Material {
+@@ -39925,6 +40031,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -519,7 +544,7 @@ index 6a6e12a..8e449ff 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -39976,6 +40079,7 @@ class MeshLambertMaterial extends Material {
+@@ -39976,6 +40083,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -527,7 +552,7 @@ index 6a6e12a..8e449ff 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -43002,6 +43106,8 @@ class LightShadow {
+@@ -43002,6 +43110,8 @@ class LightShadow {
  
  		this.camera = camera;
  
@@ -536,7 +561,7 @@ index 6a6e12a..8e449ff 100644
  		this.bias = 0;
  		this.normalBias = 0;
  		this.radius = 1;
-@@ -43098,6 +43204,7 @@ class LightShadow {
+@@ -43098,6 +43208,7 @@ class LightShadow {
  	copy( source ) {
  
  		this.camera = source.camera.clone();
@@ -544,7 +569,7 @@ index 6a6e12a..8e449ff 100644
  
  		this.bias = source.bias;
  		this.radius = source.radius;
-@@ -43117,7 +43224,7 @@ class LightShadow {
+@@ -43117,7 +43228,7 @@ class LightShadow {
  	toJSON() {
  
  		const object = {};
@@ -553,7 +578,7 @@ index 6a6e12a..8e449ff 100644
  		if ( this.bias !== 0 ) object.bias = this.bias;
  		if ( this.normalBias !== 0 ) object.normalBias = this.normalBias;
  		if ( this.radius !== 1 ) object.radius = this.radius;
-@@ -44057,6 +44164,7 @@ class MaterialLoader extends Loader {
+@@ -44057,6 +44168,7 @@ class MaterialLoader extends Loader {
  		if ( json.specularColorMap !== undefined ) material.specularColorMap = getTexture( json.specularColorMap );
  
  		if ( json.envMap !== undefined ) material.envMap = getTexture( json.envMap );
@@ -561,7 +586,7 @@ index 6a6e12a..8e449ff 100644
  		if ( json.envMapIntensity !== undefined ) material.envMapIntensity = json.envMapIntensity;
  
  		if ( json.reflectivity !== undefined ) material.reflectivity = json.reflectivity;
-@@ -45184,6 +45292,10 @@ class ObjectLoader extends Loader {
+@@ -45184,6 +45296,10 @@ class ObjectLoader extends Loader {
  				if ( data.backgroundBlurriness !== undefined ) object.backgroundBlurriness = data.backgroundBlurriness;
  				if ( data.backgroundIntensity !== undefined ) object.backgroundIntensity = data.backgroundIntensity;
  
@@ -572,7 +597,7 @@ index 6a6e12a..8e449ff 100644
  				break;
  
  			case 'PerspectiveCamera':
-@@ -50400,31 +50512,33 @@ class PointLightHelper extends Mesh {
+@@ -50400,31 +50516,33 @@ class PointLightHelper extends Mesh {
  		this.matrix = this.light.matrixWorld;
  		this.matrixAutoUpdate = false;
  
@@ -619,7 +644,7 @@ index 6a6e12a..8e449ff 100644
  
  	}
  
-@@ -50432,6 +50546,10 @@ class PointLightHelper extends Mesh {
+@@ -50432,6 +50550,10 @@ class PointLightHelper extends Mesh {
  
  		this.geometry.dispose();
  		this.material.dispose();
@@ -630,7 +655,7 @@ index 6a6e12a..8e449ff 100644
  
  	}
  
-@@ -50449,21 +50567,6 @@ class PointLightHelper extends Mesh {
+@@ -50449,21 +50571,6 @@ class PointLightHelper extends Mesh {
  
  		}
  
@@ -652,7 +677,7 @@ index 6a6e12a..8e449ff 100644
  	}
  
  }
-@@ -51248,6 +51351,7 @@ class ArrowHelper extends Object3D {
+@@ -51248,6 +51355,7 @@ class ArrowHelper extends Object3D {
  
  		this.type = 'ArrowHelper';
  
