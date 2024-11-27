@@ -171,6 +171,7 @@ export default class SpotLightProxy extends LightProxy {
     // this._distance = value;
     this.node.distance = value;
     this.camera = { near: 60, far: value || 8192 };
+    this.intensity = this.intensity; // 距离更新时走一次intensity更新方法
     if (this.helper) this.helper.update();
   }
 
