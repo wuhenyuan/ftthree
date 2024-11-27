@@ -661,6 +661,7 @@ class EffectManager {
       this._passes.colorCorrectPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
       this._passes.lutPass.name = 'lutPass';
       this._passes.lutPass.enabled = opts.enable;
+      this._passes.lutPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
       this.lutIntensity = opts.intensity;
       if (opts.enable) {
         this.addEffect('lut');
