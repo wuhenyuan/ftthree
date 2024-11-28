@@ -237,7 +237,7 @@ export default class BaseAnimation {
    */
   set currState(value) {
     if (BaseUtils.isNumber(value)) {
-      if (this.currState === value || !this.tracks.length || !this.tracks[0].values[value]) {
+      if (this.currState === value || !this.tracks.length || (!this.tracks[0].values[value] && this.isStateAnimation)) {
       // if (!this.tracks.length || !this.tracks[0].values[value]) {
         // console.warn(`状态设置异常！${value}`);
         return;
