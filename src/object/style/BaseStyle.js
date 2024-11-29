@@ -21,8 +21,8 @@ export default class BaseStyle {
 
   resetProperty(property, data) {
     // 兼容环境反射
-    if ( property === 'envMap' && data.reflectType === 'environment') return;
-    if (property === `mapRotation` && this.isWater2) return;  // water2不支持更改mapRotation
+    if (property === 'envMap' && data.reflectType === 'environment') return;
+    if (property === `mapRotation` && this.isWater2) return; // water2不支持更改mapRotation
     if (data[property] !== undefined && data[property] !== this[property])
       this[property] = data[property];
   }
@@ -52,10 +52,10 @@ export default class BaseStyle {
     let needsCreateWireframe = false;
     if (!this.objects.includes(obj) && this.objects.length) {
       needsCreateWireframe = true;
-    } 
+    }
     ObjectUtils.utilsArrayAddNode(this.objects, obj);
 
-    this.entering = false;  // 共享材质恢复时避免后续加入的没有正确切换材质
+    this.entering = false; // 共享材质恢复时避免后续加入的没有正确切换材质
 
     // 材质线框基于节点的，这些需额外处理
     if (needsCreateWireframe && this.wireframe) this.createWireframe();

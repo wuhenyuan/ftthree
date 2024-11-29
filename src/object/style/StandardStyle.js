@@ -152,6 +152,24 @@ export default class StandardStyle extends MaterialStyle {
       ],
       data
     );
+    // 单独处理UVs数据
+    Maps.forEach(mapName => {
+      // 存在对应map的uv数据, 没有则使用全局的数据
+      if (this[mapName] && data[`${mapName}repeatType`]) {
+        [
+          'repeatType',
+          'UScale',
+          'VScale',
+          'uvRotate',
+          'UOffset',
+          'VOffset',
+          'VFlip',
+          'anisotropy'
+        ].forEach(propName => {
+          this.setMapUv(mapName, propName, data[`${mapName}${propName}`]);
+        });
+      }
+    });
   }
 
   enter() {
@@ -263,8 +281,7 @@ export default class StandardStyle extends MaterialStyle {
       ((BaseUtils.isString(value) && value === this._envMap) ||
         (BaseUtils.isArray(value) &&
           BaseUtils.isArray(this._envMap) &&
-          value.join('`') === this._envMap.join('`'))
-      ) &&
+          value.join('`') === this._envMap.join('`'))) &&
       value !== null
     ) {
       return;
@@ -423,7 +440,7 @@ export default class StandardStyle extends MaterialStyle {
   set emissive(value) {
     if (value === this._emissive) return;
     // eslint-disable-next-line no-param-reassign
-    if (value.isColor) value = `#${  value.getHexString()}`;
+    if (value.isColor) value = `#${value.getHexString()}`;
     const c = BaseUtils.parseColor(value, this.object.app.renderer.outputColorSpace);
     this._emissive = value;
     this.traverse(el => {
@@ -629,7 +646,7 @@ export default class StandardStyle extends MaterialStyle {
         }
       }
     }
-   material.needsUpdate = true;
+    material.needsUpdate = true;
   }
 
   /**
@@ -888,6 +905,21 @@ export default class StandardStyle extends MaterialStyle {
     return this._mapFlipY;
   }
 
+  // 给对应的map设置对应的uv
+  setMapUv(map, prop, value) {
+    if (!this[map]) return;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            this.applyMapTransformUv(material, prop, value, [map]);
+          }
+        });
+      }
+    });
+  }
+
   applyMapTransformUv(material, property, value, handleMaps = Maps) {
     material._saveMapTransformUvData(property, value);
     handleMaps.forEach(key => {
@@ -919,6 +951,9 @@ export default class StandardStyle extends MaterialStyle {
           case 'mapFlipY':
             material[key].flipY = value;
             material[key].needsUpdate = true;
+            break;
+          case 'mapAnisotropy':
+            material[key].anisotropy = value;
             break;
           default:
             break;
