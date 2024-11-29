@@ -151,6 +151,8 @@ export default class EventManager extends EventEmitter {
    */
   emitHoverOutEvent(objs) {
     objs.forEach(obj => {
+      if (!obj._hover && this.hovers.in.includes(obj)) return;
+
       if (obj._hover) {
         obj._hover = false;
       }
