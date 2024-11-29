@@ -45,7 +45,7 @@ export default class TransformController extends BaseController {
 
     // objectChange change mouseUp
     controls.addEventListener('objectChange', event => {
-      console.log('change');
+      // console.log('change');
       const { object } = event.target;
       if (object) {
         const target = this.app.getObjectByNode(object);

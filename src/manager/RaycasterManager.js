@@ -1,9 +1,26 @@
+/* eslint-disable prefer-const */
 /* eslint-disable jsdoc/require-description */
-import { BufferGeometry, Mesh, Raycaster, Vector3, SkinnedMesh } from 'three';
-import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+import {
+  BufferGeometry,
+  Mesh,
+  Raycaster,
+  Vector3,
+  SkinnedMesh,
+  Matrix4,
+  Ray,
+  Quaternion,
+  Vector4
+} from 'three';
+import {
+  computeBoundsTree,
+  disposeBoundsTree,
+  acceleratedRaycast
+  // MeshBVHHelper
+} from 'three-mesh-bvh';
 import { ObjectUtils } from '../utils';
 import ComputeZOrder from '../object/node/icon/ComputeZOrder';
 import { NodeMappingType } from '../enum';
+import Hit from '../utils/Hit';
 
 const _v3 = new Vector3();
 /**
@@ -34,6 +51,13 @@ export default class RaycasterManager {
     this.swapNodeMappingType = ObjectUtils.utilsKeyValueSwap(NodeMappingType); // key value对调
 
     this._currResults = [];
+
+    // 高斯射线检测
+    this.toLocal = new Matrix4();
+    this.fromLocal = new Matrix4();
+    this.sceneTransform = new Matrix4();
+    this.localRay = new Ray();
+    this.tempPoint = new Vector3();
   }
 
   /**
@@ -161,7 +185,7 @@ export default class RaycasterManager {
     if (!results?.length) {
       this._currResults = [];
       return [];
-    };
+    }
     let _results = [];
     if (results && results.length) {
       results.sort((a, b) => {
@@ -243,7 +267,35 @@ export default class RaycasterManager {
     let latlon = {};
     let normalWorld = [];
     const helper = {};
-    if (result) {
+
+    // 兼容高斯类型
+    if (result && result.splatIndex) {
+      position = [result?.origin.x, result?.origin.y, result?.origin.z];
+      normal = [result?.normal.x, result?.normal.y, result?.normal.z];
+      latlon = this.app.mapCoordControls.mercatorTolonlat(
+        result?.origin.x,
+        result?.origin.y,
+        result?.origin.z
+      ) || {
+        lon: 0,
+        lat: 0,
+        alt: 0
+      };
+      object = this.app.getObjectByNode(result.object);
+      topObject = object
+        ? ObjectUtils.utilsFindParent(object, o => {
+            return (
+              !o.parent ||
+              (o.parent.isGroup &&
+                ((this._currResults.length && this._currResults[0].topObject !== o) ||
+                  !this._currResults.length))
+            );
+          })
+        : null;
+      distance = result?.distance;
+      normalWorld = [result?.normal.x, result?.normal.y, result?.normal.z];
+      id = object ? object.id : null;
+    } else if (result) {
       position = result?.point.toArray() || [];
       normal = result?.face?.normal?.toArray() || [];
       latlon = this.app.mapCoordControls.mercatorTolonlat(result?.point) || {
@@ -300,13 +352,32 @@ export default class RaycasterManager {
    * */
   intersectObjectsByBvh(objects, isWorker) {
     if (!objects || !objects.length) return [];
-    objects.forEach(el => {
-      this.computeBoundsTree(el, this.mainRaycaster, isWorker);
+
+    const splats = [];
+
+    // eslint-disable-next-line no-param-reassign
+    objects = objects.filter(el => {
+      if (el.splatTree) {
+        splats.push(el);
+        return false;
+        // eslint-disable-next-line no-else-return
+      } else {
+        this.computeBoundsTree(el, this.mainRaycaster, isWorker);
+        return true;
+      }
     });
-    // 求出最接近的三角面，可加速获取结果，根据射线leftToRight可排除另一半子叶
+
+    // 设置射线检测为只获取第一个命中的对象
     this.mainRaycaster.firstHitOnly = true;
+
     const inters = this.mainRaycaster.intersectObjects(objects, true);
-    return inters;
+
+    // 当前场景中只能添加一个splats，当前插件的集成方式也只能添加一个
+    const intersSplats = splats.length > 0 ? this.intersectSplatMesh(splats[0]) : [];
+
+    const combinedResults = [...inters, ...intersSplats].sort((a, b) => a.distance - b.distance);
+
+    return combinedResults;
   }
 
   /**
@@ -365,7 +436,11 @@ export default class RaycasterManager {
         )
       );
       if (_v3.x < -1 || _v3.x > 1 || _v3.y < -1 || _v3.y > 1) return false;
-      if ((boundingClientRect.left < 0 && Math.abs(boundingClientRect.left ) > this.app.size[0]) || (boundingClientRect.top < 0 && Math.abs(boundingClientRect.top ) > this.app.size[1])) return false;
+      if (
+        (boundingClientRect.left < 0 && Math.abs(boundingClientRect.left) > this.app.size[0]) ||
+        (boundingClientRect.top < 0 && Math.abs(boundingClientRect.top) > this.app.size[1])
+      )
+        return false;
       if (
         event.clientX >= boundingClientRect.left &&
         event.clientX <= boundingClientRect.left + boundingClientRect.width
@@ -388,6 +463,147 @@ export default class RaycasterManager {
     });
 
     return results;
+  }
+
+  intersectSplatMesh(splatMesh, outHits = []) {
+    const splatTree = splatMesh.getSplatTree();
+
+    if (!splatTree) return;
+
+    // 循环处理每个子树
+    for (let s = 0; s < splatTree.subTrees.length; s++) {
+      const subTree = splatTree.subTrees[s];
+
+      // 从局部到世界的矩阵
+      this.fromLocal.copy(splatMesh.matrixWorld);
+      if (splatMesh.dynamicMode) {
+        splatMesh.getSceneTransform(s, this.sceneTransform);
+        this.fromLocal.multiply(this.sceneTransform);
+      }
+      this.toLocal.copy(this.fromLocal).invert();
+
+      // 射线转换到局部空间
+      this.localRay.origin.copy(this.mainRaycaster.ray.origin).applyMatrix4(this.toLocal);
+      this.localRay.direction
+        .copy(this.mainRaycaster.ray.origin)
+        .add(this.mainRaycaster.ray.direction);
+      this.localRay.direction.applyMatrix4(this.toLocal).sub(this.localRay.origin).normalize();
+
+      const outHitsForSubTree = [];
+
+      // 如果子树有根节点，开始射线检测
+      if (subTree.rootNode) {
+        this.castRayAtSplatTreeNode(this.localRay, splatTree, subTree.rootNode, outHitsForSubTree);
+      }
+
+      // 处理结果：将所有命中的点转换回世界空间
+      outHitsForSubTree.forEach(hit => {
+        if (!hit.object) {
+          // eslint-disable-next-line no-param-reassign
+          hit.object = splatMesh;
+        }
+
+        hit.origin.applyMatrix4(this.fromLocal);
+        hit.normal.applyMatrix4(this.fromLocal).normalize();
+        // eslint-disable-next-line no-param-reassign
+        hit.distance = this.tempPoint.copy(hit.origin).sub(this.mainRaycaster.ray.origin).length();
+        // eslint-disable-next-line no-param-reassign
+        hit.object.rayLevel = 0; // 添加 rayLevel 属性
+
+        outHits.push(hit);
+      });
+    }
+
+    // eslint-disable-next-line consistent-return
+    return outHits;
+  }
+
+  castRayAtSplatTreeNode(ray, splatTree, node, outHits = []) {
+    const tempColor = new Vector4();
+    const tempCenter = new Vector3();
+    const tempScale = new Vector3();
+    const tempRotation = new Quaternion();
+    const tempHit = new Hit();
+    const scaleEpsilon = 0.0000001;
+
+    const origin = new Vector3(0, 0, 0);
+    const uniformScaleMatrix = new Matrix4();
+    const scaleMatrix = new Matrix4();
+    const rotationMatrix = new Matrix4();
+    const toSphereSpace = new Matrix4();
+    const fromSphereSpace = new Matrix4();
+    const tempRay = new Ray();
+
+    // intersectSplastBox为在源码中插入的自定义方法
+    if (!ray.intersectSplastBox(node.boundingBox)) {
+      return;
+    }
+
+    if (node.data && node.data.indexes && node.data.indexes.length > 0) {
+      for (let i = 0; i < node.data.indexes.length; i++) {
+        const splatGlobalIndex = node.data.indexes[i];
+        const splatSceneIndex = splatTree.splatMesh.getSceneIndexForSplat(splatGlobalIndex);
+        const splatScene = splatTree.splatMesh.getScene(splatSceneIndex);
+        if (!splatScene.visible) continue;
+
+        splatTree.splatMesh.getSplatColor(splatGlobalIndex, tempColor);
+        splatTree.splatMesh.getSplatCenter(splatGlobalIndex, tempCenter);
+        splatTree.splatMesh.getSplatScaleAndRotation(splatGlobalIndex, tempScale, tempRotation);
+
+        if (
+          tempScale.x <= scaleEpsilon ||
+          tempScale.y <= scaleEpsilon
+          // 后续如果要用到这种渲染方式，需要在这里加上
+          // ||
+          // (splatTree.splatMesh.splatRenderMode === SplatRenderMode.ThreeD &&
+          //   tempScale.z <= scaleEpsilon)
+        ) {
+          continue;
+        }
+
+        if (!this.raycastAgainstTrueSplatEllipsoid) {
+          let radius = tempScale.x + tempScale.y;
+          const componentCount = 2;
+          // if (splatTree.splatMesh.splatRenderMode === SplatRenderMode.ThreeD) {
+          //   radius += tempScale.z;
+          //   componentCount = 3;
+          // }
+          radius /= componentCount;
+          // 插入源码自定义方法intersectSplatSphere
+          if (ray.intersectSplatSphere(tempCenter, radius, tempHit)) {
+            const hitClone = tempHit.clone();
+            hitClone.splatIndex = splatGlobalIndex;
+            outHits.push(hitClone);
+          }
+        } else {
+          scaleMatrix.makeScale(tempScale.x, tempScale.y, tempScale.z);
+          rotationMatrix.makeRotationFromQuaternion(tempRotation);
+          const uniformScale = Math.log10(tempColor.w) * 2.0;
+          uniformScaleMatrix.makeScale(uniformScale, uniformScale, uniformScale);
+          fromSphereSpace.copy(uniformScaleMatrix).multiply(rotationMatrix).multiply(scaleMatrix);
+          toSphereSpace.copy(fromSphereSpace).invert();
+          tempRay.origin.copy(ray.origin).sub(tempCenter).applyMatrix4(toSphereSpace);
+          tempRay.direction.copy(ray.origin).add(ray.direction).sub(tempCenter);
+          tempRay.direction.applyMatrix4(toSphereSpace).sub(tempRay.origin).normalize();
+          if (tempRay.intersectSphere(origin, 1.0, tempHit)) {
+            const hitClone = tempHit.clone();
+            hitClone.splatIndex = splatGlobalIndex;
+            hitClone.origin.applyMatrix4(fromSphereSpace).add(tempCenter);
+            outHits.push(hitClone);
+          }
+        }
+      }
+    }
+
+    if (node.children && node.children.length > 0) {
+      // eslint-disable-next-line no-restricted-syntax
+      for (let child of node.children) {
+        this.castRayAtSplatTreeNode(ray, splatTree, child, outHits);
+      }
+    }
+
+    // eslint-disable-next-line consistent-return
+    return outHits;
   }
 
   dispose() {

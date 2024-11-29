@@ -163,6 +163,7 @@ export default class InputManager {
           ],
           ignoreDom
         );
+        // console.log('results', results);
         if (results.length) {
           this.app.helpers.updateMouseHelper(results[0]);
         }

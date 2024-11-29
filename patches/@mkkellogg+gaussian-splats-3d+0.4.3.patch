@@ -1,5 +1,5 @@
 diff --git a/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js b/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
-index b485f48..a8a0de9 100644
+index b485f48..1fc83e2 100644
 --- a/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
 +++ b/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
 @@ -6393,7 +6393,7 @@ const SplatRenderMode = {
@@ -71,7 +71,7 @@ index b485f48..a8a0de9 100644
                  }
              }
          };
-@@ -11898,14 +11898,18 @@ class Viewer {
+@@ -11898,14 +11898,20 @@ class Viewer {
              if (showLoadingUI) {
                  if (firstBuild && progressiveLoad || finalBuild && !progressiveLoad) {
                      this.loadingSpinner.removeTask(loadingUITaskId);
@@ -86,13 +86,15 @@ index b485f48..a8a0de9 100644
                          downloadDone = true;
                          this.loadingProgressBar.hide();
 +                        this.splatMesh.setPointCloudModeEnabled(false)
++
++
                      } else {
 -                        this.loadingProgressBar.setProgress(downloadedPercentage);
 +                        // this.loadingProgressBar.setProgress(downloadedPercentage);
                      }
                  }
              }
-@@ -12094,7 +12098,7 @@ class Viewer {
+@@ -12094,7 +12100,7 @@ class Viewer {
          let loadingUITaskId;
          if (showLoadingUI) {
              this.loadingSpinner.removeAllTasks();
@@ -101,7 +103,7 @@ index b485f48..a8a0de9 100644
          }
  
          const onLoadProgress = (fileIndex, percent, percentLabel, loaderStatus) => {
-@@ -12251,7 +12255,7 @@ class Viewer {
+@@ -12251,7 +12257,7 @@ class Viewer {
  
              return new Promise((resolve) => {
                  if (showLoadingUI) {
@@ -110,7 +112,7 @@ index b485f48..a8a0de9 100644
                  }
                  delayedExecute(() => {
                      if (this.isDisposingOrDisposed()) {
-@@ -12316,7 +12320,8 @@ class Viewer {
+@@ -12316,7 +12322,8 @@ class Viewer {
                  if (showLoadingUIForSplatTreeBuild && splatCount >= MIN_SPLAT_COUNT_TO_SHOW_SPLAT_TREE_LOADING_SPINNER) {
                      if (!finished && !splatOptimizingTaskId) {
                          this.loadingSpinner.setMinimized(true, true);
@@ -120,7 +122,7 @@ index b485f48..a8a0de9 100644
                      }
                  }
              };
-@@ -12436,7 +12441,7 @@ class Viewer {
+@@ -12436,7 +12443,7 @@ class Viewer {
              if (showLoadingUI) {
                  this.loadingSpinner.removeAllTasks();
                  this.loadingSpinner.show();
@@ -129,7 +131,12 @@ index b485f48..a8a0de9 100644
              }
  
              const checkAndHideLoadingUI = () => {
-@@ -12869,8 +12874,8 @@ class Viewer {
+@@ -12865,15 +12872,17 @@ class Viewer {
+         const renderDimensions = new THREE.Vector2();
+ 
+         return function() {
++          // console.log("outHits",outHits)
+             if (this.showMeshCursor) {
                  this.forceRenderNextFrame();
                  this.getRenderDimensions(renderDimensions);
                  outHits.length = 0;
@@ -140,7 +147,11 @@ index b485f48..a8a0de9 100644
                  if (outHits.length > 0) {
                      this.sceneHelper.setMeshCursorVisibility(true);
                      this.sceneHelper.positionAndOrientMeshCursor(outHits[0].origin, this.camera);
-@@ -13289,5 +13294,5 @@ class DropInViewer extends THREE.Group {
++                    // console.log("outhit",outHits);
+                 } else {
+                     this.sceneHelper.setMeshCursorVisibility(false);
+                 }
+@@ -13289,5 +13298,5 @@ class DropInViewer extends THREE.Group {
  
  }
  

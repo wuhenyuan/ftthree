@@ -8,11 +8,7 @@ const _matrix = new Matrix4();
 const _dir = new Vector3();
 const _rotationMatrix = new Matrix4();
 
-const Animations = [
-  'translate',
-  'rotate',
-  'follow',
-]
+const Animations = ['translate', 'rotate', 'follow'];
 
 // 节点动画控制器
 export default class NodeTransformAnimationControls extends BaseController {
@@ -20,7 +16,10 @@ export default class NodeTransformAnimationControls extends BaseController {
     super(app);
     this._animationNodes = new Set();
 
-    this.app.animationManager.regist('NodeTransformAnimationControlsRender', this.render.bind(this));
+    this.app.animationManager.regist(
+      'NodeTransformAnimationControlsRender',
+      this.render.bind(this)
+    );
   }
 
   get properties() {
@@ -33,6 +32,8 @@ export default class NodeTransformAnimationControls extends BaseController {
    * @param {object} state - 状态数据
    * @param {string} state.animationType - 动画类型 translate移动动画 rotate旋转动画
    * @param {Function} state.change - 动画开关状态发生变化时触发事件
+   * @param {Function} state.onStart - 动画开启时触发事件
+   * @param {Function} state.onEnd - 动画结束时触发事件
    */
   register(node, state) {
     if (!node || !state || !Animations.includes(state.animationType)) return;
@@ -57,7 +58,7 @@ export default class NodeTransformAnimationControls extends BaseController {
   }
 
   initProps(data, animationType) {
-    if(!data[animationType]) data[animationType] = {};
+    if (!data[animationType]) data[animationType] = {};
   }
 
   // 移除动画
@@ -81,6 +82,11 @@ export default class NodeTransformAnimationControls extends BaseController {
 
     if (animationProps.state.change) {
       animationProps.state.change(node, animationProps.enabled, animationProps.state);
+    }
+
+    const callback = value ? animationProps.state.onStart : animationProps.state.onEnd;
+    if (typeof callback === 'function') {
+      callback({ animationProps });
     }
   }
 
@@ -148,7 +154,6 @@ export default class NodeTransformAnimationControls extends BaseController {
     });
   }
 
-
   execute(node, props, animationType, dt) {
     const animationProps = props[animationType];
     if (animationProps.type === 'translate') {
@@ -159,20 +164,21 @@ export default class NodeTransformAnimationControls extends BaseController {
        *
        */
       const { speed, isRotate, pitchRad } = animationProps.state;
-      const {length} = animationProps;
+      const { length } = animationProps;
       // const delta = (dt / 10) * speed;
       const delta = (dt * speed) / length;
       const { curve } = animationProps; // 运动曲线
 
       const t = this.getT(node, animationType);
       if (t > 1.0) return;
-      
+
       curve.getPoint(t, _position);
       node.position.copy(_position);
       node.updateMatrixWorld(true);
-      if (!props.rotate || !props.rotate.enabled) {  // 同时配置了旋转通话，移动动画就不再设置旋转
+      if (!props.rotate || !props.rotate.enabled) {
+        // 同时配置了旋转通话，移动动画就不再设置旋转
         // 同步旋转
-        if (isRotate) { 
+        if (isRotate) {
           // const currentT = MathTool.clamp(t + 0.001 * animationProps.direction, 0.0, 1.0);
           const currentT = this.getT(node, animationType, t + 0.0001 * animationProps.direction);
           curve.getPoint(currentT, _nextPosition);
@@ -180,10 +186,10 @@ export default class NodeTransformAnimationControls extends BaseController {
             animationProps.t += delta * animationProps.direction;
             return;
           }
-  
+
           node.lookAt(_nextPosition);
           node.updateMatrixWorld(true);
-  
+
           if (pitchRad) {
             // const dir = _nextPosition.clone().sub(_position).normalize();
             _matrix.makeRotationX(pitchRad);
@@ -196,7 +202,7 @@ export default class NodeTransformAnimationControls extends BaseController {
             _nextPosition.copy(node.position).addScaledVector(_dir2, 100);
             // console.log(_dir, _dir2);
           }
-  
+
           if (node.isCamera) {
             this.orbit.target.copy(_nextPosition);
             // this.app.camera.update(true);
@@ -205,7 +211,7 @@ export default class NodeTransformAnimationControls extends BaseController {
           node.rotation.set(...node._getOriginalRotation());
         }
       }
-      
+
       animationProps.t += delta * animationProps.direction;
     } else if (animationProps.type === 'rotate') {
       const { deltaX, deltaY, deltaZ } = animationProps;
@@ -219,7 +225,8 @@ export default class NodeTransformAnimationControls extends BaseController {
       if (deltaZ) {
         this.executeRotate(node, deltaZ * dt, animationProps.directionY, 'z');
       }
-    } else if (animationProps.type === 'follow') {  // 跟随
+    } else if (animationProps.type === 'follow') {
+      // 跟随
       const { followTarget } = animationProps.state;
       if (animationProps.__position.distanceTo(followTarget.position) < 0.001) return;
 
@@ -268,13 +275,12 @@ export default class NodeTransformAnimationControls extends BaseController {
       if (animationProps.state.pitch && animationProps.state.pitch > 80) {
         // this.orbit.target.copy(node.position).addScaledVector(new Vector3(0, -1.0000000000000002, 0), 100);
         // 解决lookat 万向锁问题
-        const dx = new Vector3().setFromMatrixColumn(this.orbit.object.matrix, 0);  // curX
-        const dz = dx.clone().cross(new Vector3(0,1,0)).normalize();
+        const dx = new Vector3().setFromMatrixColumn(this.orbit.object.matrix, 0); // curX
+        const dz = dx.clone().cross(new Vector3(0, 1, 0)).normalize();
         dz.y += 100000;
         dz.normalize().negate();
         this.orbit.target.copy(node.position).addScaledVector(dz, 100);
       }
-      
     }
 
     return t;
@@ -288,7 +294,8 @@ export default class NodeTransformAnimationControls extends BaseController {
       let _v1;
       let _v2;
       animationProps.curve = _curvePath;
-      if (BaseUtils.isArray(animationProps.state.points[0])) {  // 数组嵌数组
+      if (BaseUtils.isArray(animationProps.state.points[0])) {
+        // 数组嵌数组
         const l = animationProps.state.points.length - 1;
         for (let i = 0; i < l; i++) {
           _v1 = new Vector3().fromArray(animationProps.state.points[i]);
@@ -338,7 +345,8 @@ export default class NodeTransformAnimationControls extends BaseController {
   pitchDeg2Rad(data, min, max) {
     // 向下的俯仰角
     if (data.state && data.state.pitch) {
-      if (!data.state.pitchRad) data.state.pitchRad = MathTool.angleToRadian(-MathUtils.clamp(data.state.pitch, min, max));
+      if (!data.state.pitchRad)
+        data.state.pitchRad = MathTool.angleToRadian(-MathUtils.clamp(data.state.pitch, min, max));
       // 转弧度
     }
   }
@@ -347,7 +355,10 @@ export default class NodeTransformAnimationControls extends BaseController {
     // 偏航角
     if (data.state && data.state.heading) {
       // 转弧度
-      if (!data.state.headingRad) data.state.headingRad = MathTool.angleToRadian(MathUtils.clamp(data.state.heading, min, max));
+      if (!data.state.headingRad)
+        data.state.headingRad = MathTool.angleToRadian(
+          MathUtils.clamp(data.state.heading, min, max)
+        );
     }
   }
 
@@ -400,11 +411,11 @@ export default class NodeTransformAnimationControls extends BaseController {
     this.orbit.enablePan = false;
 
     animationProps.target = this.orbit.target.toArray();
-  
+
     const target = animationProps.state.followTarget.position;
     const position = animationProps.state.followTarget.position
-    .clone()
-    .addScaledVector(animationProps.orientation, animationProps.state.distance);
+      .clone()
+      .addScaledVector(animationProps.orientation, animationProps.state.distance);
 
     animationProps.__position = animationProps.state.followTarget.position.clone();
 
@@ -416,9 +427,11 @@ export default class NodeTransformAnimationControls extends BaseController {
       const m = ObjectUtils.utilsMultiplies(_matrix, _rotationMatrix);
 
       _dir.setFromMatrixColumn(m, 2);
-      position.copy(animationProps.state.followTarget.position
-        .clone()
-        .addScaledVector(_dir, animationProps.state.distance))
+      position.copy(
+        animationProps.state.followTarget.position
+          .clone()
+          .addScaledVector(_dir, animationProps.state.distance)
+      );
     }
 
     node._getOriginalPosition();
@@ -429,7 +442,6 @@ export default class NodeTransformAnimationControls extends BaseController {
       time: 1
     });
   }
-
 
   dispose() {
     this._animationNodes.clear();
