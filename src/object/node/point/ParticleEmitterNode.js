@@ -267,13 +267,19 @@ class OffsetProperty {
   get value() {
     if (this.offset === 0) return this.val;
     // let num = Math.abs(this.offset);
-    const num = Math.floor(Math.random() * (2 * this.offset + 1)) - this.offset;
-    return this.val + num;
+    // const num = Math.floor(Math.random() * (2 * this.offset + 1)) - this.offset;
+    const range = this.offset;
+    const randomValue = Math.random() * (range * 2) - range;
+    return this.val + randomValue;
   }
 
   set value(obj) {
     this.val = obj[this.prop];
     this.offset = obj.offset;
+  }
+
+  get accurateValue() {
+    return this.val;
   }
 }
 
@@ -434,23 +440,34 @@ export default class ParticleEmitterNode extends BaseNode {
 
   // 设置粒子贴图
   set map(value) {
-    if (value) {
-      this.textureLoader.load(value, texture => {
-        texture.generateMipmaps = true;
-        texture.flipY = false;
-        this.material.uniforms.map.value = texture;
-      });
-    } else {
-      this.material.uniforms.map.value = null;
+    if (this._map === value) return;
+    this._map = value;
+    let map = value;
+    if (!value) {
+      map = pointPng;
     }
+    this.textureLoader.load(map, texture => {
+      texture.generateMipmaps = true;
+      texture.flipY = false;
+      this.material.uniforms.map.value = texture;
+    });
   }
 
   set maxCount(val) {
     if (this._maxCount === val) return;
     this._maxCount = val;
     if (!this._instancedMesh) return;
+    this.reInit();
     const instanceMesh = this._recreateInstancedMesh(this.geometry, this.material, val);
     this.updateInstanceMesh(instanceMesh);
+  }
+
+  reInit() {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const particle of this._particles) {
+      addParticleToPool(this, particle);
+    }
+    this._particles.length = 0;
   }
 
   updateInstanceMesh(instancedMesh) {
@@ -477,6 +494,9 @@ export default class ParticleEmitterNode extends BaseNode {
 
   set lifetime(val) {
     // this.maximumParticleLifetime = val;
+    if (this._lifetime.accurateValue !== val.value) {
+      this.reInit();
+    }
     this._lifetime.value = val;
   }
 
@@ -602,6 +622,9 @@ export default class ParticleEmitterNode extends BaseNode {
   // }
 
   set velocitySpeed(val) {
+    if (this._velocitySpeed.accurateValue !== val.value) {
+      this.reInit();
+    }
     this._velocitySpeed.value = val;
   }
 
@@ -677,6 +700,9 @@ export default class ParticleEmitterNode extends BaseNode {
   }
 
   set accelerationSpeed(val) {
+    if (this._accelerationSpeed.accurateValue !== val.value) {
+      this.reInit();
+    }
     this._accelerationSpeed.value = val;
   }
 
