@@ -116,14 +116,19 @@ export default class EventManager extends EventEmitter {
       const inHovers = ObjectUtils.utilsFindParents(result.object, obj => {
         return this.hasEvent(_hoverInEvent.type, obj);
       });
-      this.emitHoverInEvent(inHovers, result);
 
+      // out优先级>in
       const outHovers = [];
       const outsContext = [...this.hovers.out, ...this.hovers.in];
       outsContext.forEach(el => {
         if (!inHovers.includes(el)) outHovers.push(el);
       });
       this.emitHoverOutEvent(outHovers);
+
+
+      this.emitHoverInEvent(inHovers, result);
+
+     
     }
   }
 
