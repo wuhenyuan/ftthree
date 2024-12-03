@@ -338,15 +338,21 @@ class BaseProxy extends Base {
    * @param {string} params.isRotate - 是否沿路径旋转模型， true同步 false不同步;默认true
    * @param params.change
    * @param {number} params.speed - 移动的速度; 默认1
+   * @param {String} params.pathIndex - 路径标识
    */
-  moving({ points, loopMode = 'none', isRotate = true, speed = 1, change }) {
+  moving({ points, loopMode = 'none', isRotate = true, speed = 1, change, pathIndex }) {
+    let line;
+    if (pathIndex) {
+      line = this.app.getObjectById(pathIndex);
+    }
     this.app.nodeTransformAnimation.register(this.node, {
       points,
       loopMode,
       isRotate,
       speed,
       change,
-      animationType: 'translate'
+      animationType: 'translate',
+      line
     });
   }
 

@@ -1,4 +1,4 @@
-import { LineCurve3, CurvePath, Vector3, MathUtils, Matrix4 } from 'three';
+import { LineCurve3, CurvePath, Vector3, MathUtils, Matrix4, CatmullRomCurve3 } from 'three';
 import BaseController from './BaseController';
 import { MathTool, ObjectUtils, BaseUtils } from '../utils';
 
@@ -10,6 +10,7 @@ const _rotationMatrix = new Matrix4();
 
 const Animations = ['translate', 'rotate', 'follow'];
 
+const _v3 = new Vector3();
 // 节点动画控制器
 export default class NodeTransformAnimationControls extends BaseController {
   constructor(app) {
@@ -20,6 +21,8 @@ export default class NodeTransformAnimationControls extends BaseController {
       'NodeTransformAnimationControlsRender',
       this.render.bind(this)
     );
+
+    this._accuIndex = 0;
   }
 
   get properties() {
@@ -172,16 +175,17 @@ export default class NodeTransformAnimationControls extends BaseController {
       const t = this.getT(node, animationType);
       if (t > 1.0) return;
 
-      curve.getPoint(t, _position);
+      curve.getPointAt(t, _position);
       node.position.copy(_position);
       node.updateMatrixWorld(true);
       if (!props.rotate || !props.rotate.enabled) {
         // 同时配置了旋转通话，移动动画就不再设置旋转
         // 同步旋转
         if (isRotate) {
-          // const currentT = MathTool.clamp(t + 0.001 * animationProps.direction, 0.0, 1.0);
           const currentT = this.getT(node, animationType, t + 0.0001 * animationProps.direction);
-          curve.getPoint(currentT, _nextPosition);
+
+          curve.getPointAt(currentT, _nextPosition);
+
           if (_position.distanceTo(_nextPosition) <= 0.0001) {
             animationProps.t += delta * animationProps.direction;
             return;
@@ -211,7 +215,6 @@ export default class NodeTransformAnimationControls extends BaseController {
           node.rotation.set(...node._getOriginalRotation());
         }
       }
-
       animationProps.t += delta * animationProps.direction;
     } else if (animationProps.type === 'rotate') {
       const { deltaX, deltaY, deltaZ } = animationProps;
@@ -273,7 +276,6 @@ export default class NodeTransformAnimationControls extends BaseController {
       // none动画到达终点停止
       this.setEnabled(node, animationType, false);
       if (animationProps.state.pitch && animationProps.state.pitch > 80) {
-        // this.orbit.target.copy(node.position).addScaledVector(new Vector3(0, -1.0000000000000002, 0), 100);
         // 解决lookat 万向锁问题
         const dx = new Vector3().setFromMatrixColumn(this.orbit.object.matrix, 0); // curX
         const dz = dx.clone().cross(new Vector3(0, 1, 0)).normalize();
@@ -290,10 +292,11 @@ export default class NodeTransformAnimationControls extends BaseController {
     const props = this.properties.get(node);
     const animationProps = props[animationType];
     if (animationProps.state.points && animationProps.state.points.length) {
-      const _curvePath = new CurvePath();
+      let _curve = new CurvePath();
+      const points = [];
       let _v1;
       let _v2;
-      animationProps.curve = _curvePath;
+      animationProps.curve = _curve;
       if (BaseUtils.isArray(animationProps.state.points[0])) {
         // 数组嵌数组
         const l = animationProps.state.points.length - 1;
@@ -301,18 +304,55 @@ export default class NodeTransformAnimationControls extends BaseController {
           _v1 = new Vector3().fromArray(animationProps.state.points[i]);
           _v2 = new Vector3().fromArray(animationProps.state.points[i + 1]);
 
-          this.generateCurvePathLine3(_v1, _v2, animationProps.state.height, _curvePath);
+          points.push(_v1);
+          if (i === l - 1) points.push(_v2);
+          this.generateCurvePathLine3(_v1, _v2, animationProps.state.height, _curve);
         }
       } else {
         const l = animationProps.state.points.length / 3 - 1;
         for (let i = 0; i < l; i++) {
           _v1 = new Vector3().fromArray(animationProps.state.points, i * 3);
           _v2 = new Vector3().fromArray(animationProps.state.points, (i + 1) * 3);
-          this.generateCurvePathLine3(_v1, _v2, animationProps.state.height, _curvePath);
+
+          points.push(_v1);
+          if (i === l - 1) points.push(_v2);
+          this.generateCurvePathLine3(_v1, _v2, animationProps.state.height, _curve);
         }
       }
 
-      animationProps.length = _curvePath.getLength();
+      if (
+        (animationProps.state.line && animationProps.state.line.isCurveLine) ||
+        animationProps.state.line?.node?.lineGeometry.hasRadius
+      ) {
+        animationProps.curvePath = _curve;
+        if (animationProps.state.line.isCurveLine) {
+          _curve = new CatmullRomCurve3(points);
+        } else {
+          const { lineGeometry } = animationProps.state.line.node;
+          const newPoints = [];
+          const divisions = 30; // 40
+          for (let i = 0; i < points.length; i++) {
+            const j = i === points.length - 1 ? 0 : i + 1;
+            const isRrcI = lineGeometry.isArcRange(i);
+            const isRrcj = lineGeometry.isArcRange(j);
+
+            if (((!isRrcI && !isRrcj) || (isRrcI && !isRrcj) || (!isRrcI && isRrcj)) && j !== 0) {
+              for (let d = 0; d < divisions; d++) {
+                newPoints.push(_v3.clone().lerpVectors(points[i], points[j], d / divisions));
+              }
+            } else {
+              newPoints.push(points[i]);
+            }
+          }
+          _curve = new CatmullRomCurve3(newPoints);
+        }
+
+        animationProps.curve = _curve;
+      }
+
+      animationProps.state.line = null;
+
+      animationProps.length = _curve.getLength();
 
       this.pitchDeg2Rad(animationProps, 0, 89);
 

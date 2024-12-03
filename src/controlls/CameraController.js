@@ -875,7 +875,23 @@ class CameraController extends BaseController {
    * @param {Function} params.onStart - 开始路径移动相机事件
    * @param {Function} params.onEnd - 结束路径移动相机事件
    */
-  pathingCamera({ points, height, pitch, loopMode = 'none', isRotate = true, speed = 1, change,onStart=null,onEnd=null}) {
+  pathingCamera({
+    points,
+    height,
+    pitch,
+    loopMode = 'none',
+    isRotate = true,
+    speed = 1,
+    pathIndex,
+    change,
+    onStart = null,
+    onEnd = null
+  }) {
+    let line;
+    if (pathIndex) {
+      line = this.app.getObjectById(pathIndex);
+    }
+
     this.app.nodeTransformAnimation.register(this.object, {
       points,
       height,
@@ -884,6 +900,7 @@ class CameraController extends BaseController {
       isRotate,
       speed,
       animationType: 'translate',
+      line,
       change,
       onStart,
       onEnd
