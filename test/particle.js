@@ -237,13 +237,30 @@ const data2 = {
     value: 20,
     offset: 0
   },
-  color: '#ff8200',
+  // color: '#ff8200',
+
+  color: {
+    type: 'linear-gradient',
+    angle: '0',
+    colors: [
+      {
+        // color: '#ff8200',
+        color: '#ffff00',
+        per: 30.6
+      },
+      {
+        // color: '#f5d15c',
+        color: '#ffffff',
+        per: 70
+      }
+    ]
+  },
   rotate: {
     value: 0,
     offset: 0
   },
   opacity: {
-    value: 0.75,
+    value: 0.2,
     offset: 0.25
   },
   endWidth: {
@@ -269,19 +286,19 @@ const data2 = {
   scale: [2, 2, 2],
 
   // emit
-  rate: 1,
+  rate: 10,
   area: {
-    shape: 'rectangle',
+    shape: 'spherical',
     x: {
       value: 30,
-      offset: 10
+      offset: 0
     },
     y: {
       value: 30,
-      offset: 10
+      offset: 0
     },
     z: {
-      value: 10,
+      value: 30,
       offset: 0
     },
     rotate: {
@@ -293,7 +310,7 @@ const data2 = {
   // 初始速度
   velocity: {
     value: {
-      value: 0,
+      value: 10,
       offset: 0
     },
     direction: {

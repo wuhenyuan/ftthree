@@ -438,6 +438,17 @@ export default class ParticleEmitterNode extends BaseNode {
     // }, 1000);
   }
 
+  set visible(val) {
+    this._visible = val;
+    if (this._instancedMesh) {
+      this._instancedMesh.visible = val;
+    }
+  }
+
+  get visible() {
+    return this._visible;
+  }
+
   // 设置粒子贴图
   set map(value) {
     if (this._map === value) return;

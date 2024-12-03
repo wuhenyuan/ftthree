@@ -101,7 +101,8 @@ export default class Particle {
    * @returns {boolean} if die return false
    */
   _update(dt, particleUpdateCallback) {
-    // 更新加速度
+    // TODO, dir normalizer
+    // 更新加速度,
     this.velocity.addScaledVector(this.acceleration, dt);
     // 更新当前位置
     this.position.addScaledVector(this.velocity, dt);
