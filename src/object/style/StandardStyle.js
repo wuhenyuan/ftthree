@@ -152,22 +152,41 @@ export default class StandardStyle extends MaterialStyle {
       ],
       data
     );
+    this.resetUv(data);
+  }
+
+  resetUv(data) {
+    const newProp = {
+      UScale: 'mapRepeatX',
+      VScale: 'mapRepeatY',
+      UOffset: 'mapOffsetX',
+      VOffset: 'mapOffsetY',
+      uvRotate: 'mapRotation',
+      wrapS: 'xMapAnimationFactor',
+      wrapT: 'yMapAnimationFactor',
+      VFlip: 'mapFlipY',
+      anisotropy: 'mapAnisotropy'
+    };
+    const repeatType = {
+      ClampToEdgeWrapping: 'clamp',
+      RepeatWrapping: 'repeat',
+      MirroredRepeatWrapping: 'mirror'
+    };
     // 单独处理UVs数据
     Maps.forEach(mapName => {
       // 存在对应map的uv数据, 没有则使用全局的数据
       if (this[mapName] && data[`${mapName}repeatType`]) {
-        [
-          'repeatType',
-          'UScale',
-          'VScale',
-          'uvRotate',
-          'UOffset',
-          'VOffset',
-          'VFlip',
-          'anisotropy'
-        ].forEach(propName => {
-          this.setMapUv(mapName, propName, data[`${mapName}${propName}`]);
-        });
+        console.log(data[`${mapName}repeatType`]);
+        console.log(repeatType[data[`${mapName}repeatType`]]);
+        this.setMapUv(mapName, 'mapWrapX', repeatType[data[`${mapName}repeatType`]]);
+        this.setMapUv(mapName, 'mapWrapY', repeatType[data[`${mapName}repeatType`]]);
+        // this.mapWrapX = repeatType[data[`${mapName}repeatType`]];
+        // this.mapWrapY = repeatType[data[`${mapName}repeatType`]];
+        ['UScale', 'VScale', 'uvRotate', 'UOffset', 'VOffset', 'VFlip', 'anisotropy'].forEach(
+          propName => {
+            this.setMapUv(mapName, newProp[propName], data[`${mapName}${propName}`]);
+          }
+        );
       }
     });
   }
@@ -909,6 +928,10 @@ export default class StandardStyle extends MaterialStyle {
   setMapUv(map, prop, value) {
     if (!this[map]) return;
 
+    if (prop === 'mapWrapX' || prop === 'mapWrapY') {
+      // eslint-disable-next-line no-param-reassign
+      value = WrapMapping[value];
+    }
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
