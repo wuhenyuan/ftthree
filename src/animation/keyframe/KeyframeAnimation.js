@@ -15,6 +15,7 @@ export default class KeyframeAnimation extends BaseAnimation {
    * @param {string} id - 关键帧动画id
    * @param {Array<object>} tracks - 设置动画关键帧
    * @param {Array<object>} tracks - 设置关键帧状态
+   * @param states
    * @param {object} owner - KeyframeManager
    */
   constructor(
@@ -51,6 +52,8 @@ export default class KeyframeAnimation extends BaseAnimation {
     // 到达某个时间
     this._toTime = null;
     this._tempTimes = null;
+
+    this.mode = 0;
 
     this.setTracks(tracks);
     this.setStates(states);
@@ -145,7 +148,7 @@ export default class KeyframeAnimation extends BaseAnimation {
   /**
    * @description 添加关键帧
    * @param {string|number} targetId - 目标id
-   * @param {string} trackId  - 关键帧动作id
+   * @param {string} trackId -  - 关键帧动作id
    * @param {string} property - 关键帧操作属性
    * @param {Array} values - 关键帧信息
    * @param {string} type - 时间线类型
@@ -181,7 +184,7 @@ export default class KeyframeAnimation extends BaseAnimation {
 
   /**
    * @description 停止动画，回退到初始位置
-   * @param backToBegin true 停止动画并回到初始状态 false 直接停止保持当前状态
+   * @param backToBegin - true 停止动画并回到初始状态 false 直接停止保持当前状态
    */
   stop(backToBegin = true) {
     if (backToBegin) {
@@ -234,6 +237,9 @@ export default class KeyframeAnimation extends BaseAnimation {
           this.tracks[j]._interpolant.evaluate(clipTime);
           this.tracks[j]._accumulate(accuIndex);
           this.tracks[j].apply(accuIndex, this.forceUpdate);
+        } else if (this.tracks[j].values.length === 1 && clipTime === this.tracks[j].values[0].time) {
+          // 只有一个点的情况仍然更改状态
+          this.tracks[j].propertyObject[this.tracks[j].propertyName] = this.tracks[j].values[0].value;
         }
       }
 
