@@ -23,8 +23,8 @@ export default class StateAnimation extends BaseAnimation {
     this.duration = 1;
 
     // 状态动画默认为0状态，关键帧默认为-1
-    this._currState = 0;
-    this._previousState = 0;
+    this._currState = -1;
+    this._previousState = -1;
 
     this._toStateDuration = null;
     this.setStates(states);
