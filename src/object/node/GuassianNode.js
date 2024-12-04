@@ -12,7 +12,7 @@ import { ObjectUtils } from '../../utils';
 
 export default class GuassianNode extends BaseNode {
   static type = 'GuassianSplat';
-  
+
   static isReady = false; // 加载完成后设置true
 
   constructor() {
@@ -20,7 +20,7 @@ export default class GuassianNode extends BaseNode {
     this.isGuassianNode = true;
     this._model = null;
     this.boxLocal = new Box3(); // 包围盒
-    ObjectUtils.utilsGetBoxLocal(this);
+    // ObjectUtils.utilsGetBoxLocal(this);
   }
 
   /**
@@ -40,7 +40,7 @@ export default class GuassianNode extends BaseNode {
   set model(value) {
     this._model = value;
     const model = value;
-    
+
     if (model) {
       this.add(model);
       // 默认模型都投射阴影和接受阴影
@@ -51,23 +51,33 @@ export default class GuassianNode extends BaseNode {
     }
   }
 
+  async setSplatTreeToBoxLocal() {
+    if (!this.model.splatMesh.getSplatTree()) await this.model.splatMesh.buildSplatTree();
+    const sceneMin = this.model.splatMesh.getSplatTree().subTrees[0].sceneMin.clone();
+    const sceneMax = this.model.splatMesh.getSplatTree().subTrees[0].sceneMax.clone();
+
+    const scaledMin = sceneMin.multiply(this.scale);
+    const scaledMax = sceneMax.multiply(this.scale);
+
+    this.boxLocal.min = scaledMin;
+    this.boxLocal.max = scaledMax;
+  }
+
   get model() {
     return this._model;
   }
-  
 
   set boxLocal(value) {
     this._boxLocal = value;
-   }
- 
-   get boxLocal() {
-     return this._boxLocal;
-   }
+  }
 
-   removeFromParent() {
+  get boxLocal() {
+    return this._boxLocal;
+  }
+
+  removeFromParent() {
     super.removeFromParent();
     this._model = null;
   }
-  
 }
 

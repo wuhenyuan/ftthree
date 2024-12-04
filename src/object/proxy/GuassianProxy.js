@@ -35,6 +35,8 @@ export default class GuassianProxy extends BaseProxy {
     result.then((model)=>{
       this.node.model = model;
       this.node.add(model);
+      this.node.setSplatTreeToBoxLocal();
+
     });
     // this.render();
   }
@@ -80,7 +82,7 @@ export default class GuassianProxy extends BaseProxy {
         super.deserialize(data);
         this.resetProperty('position', data);
         this.resetProperty('rotation', data);
-        this.resetProperty('scale',data);
+        this.resetProperty('scale', data);
 
         if (this.node.isReady) {
           data.complete?.(this);

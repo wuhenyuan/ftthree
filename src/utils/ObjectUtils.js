@@ -30,7 +30,6 @@ class ObjectUtils {
     if (mtl.onBeforeRenderSign) return;
     const material = mtl;
 
-  
     this.utilsMaterialOnBeforeRender2(material, () => {
       if (material.map) {
         material.map.offset.x += material._offsetS || 0;
@@ -333,6 +332,12 @@ class ObjectUtils {
         if (obj.boxLocal) obj.boxLocal.makeEmpty();
       });
     }
+    // if(object.isGuassianNode){
+    //   if (!obj.boxLocal || obj.boxLocal.isEmpty()) {
+    //     const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
+    //     obj.boxLocal = box;
+    //   }
+    // }
     object.traverse(obj => {
       if (!obj.boxLocal || obj.boxLocal.isEmpty()) {
         const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
@@ -400,22 +405,22 @@ class ObjectUtils {
    *
    * @param object - 要计算包围盒的物体
    * @param withPosition - 是否排除平移
-   * @param withRotation - 是否排除旋转  
+   * @param withRotation - 是否排除旋转
    * @param withScale - 是否排除缩放
    */
   static utilsGetBoxEX(object, withPosition = true, withRotation = true, withScale = true) {
     this.utilsSetBoxLocal(object);
 
     let position = new Vector3();
-    let quaternion = new Quaternion(); 
+    let quaternion = new Quaternion();
     let scale = new Vector3(1, 1, 1);
-    object.matrixWorld.decompose(position, quaternion, scale); 
+    object.matrixWorld.decompose(position, quaternion, scale);
     if (!withPosition) {
       position = new Vector3();
     }
 
     if (!withRotation) {
-      quaternion = new Quaternion(); 
+      quaternion = new Quaternion();
     }
 
     if (!withScale) {
@@ -1306,15 +1311,15 @@ class ObjectUtils {
     return hs.join('');
   }
 
-  
   /**
    * 物体方向转换为世界方向
    *
    */
   static utilsDirLocalToWorld(dir, object) {
-    return object.localToWorld(dir).sub(
-      object.localToWorld(new Vector3(0, 0, 0))
-    ).normalize();
+    return object
+      .localToWorld(dir)
+      .sub(object.localToWorld(new Vector3(0, 0, 0)))
+      .normalize();
   }
 
   /**
@@ -1323,14 +1328,13 @@ class ObjectUtils {
    */
   static utilsMaterialOnBeforeRender2(material, callback) {
     if (!material.onBeforeRender2) {
-      material.onBeforeRender2 = function(...args) {
-        material.dispatchEvent({..._onBeforeRenderEvent, ...args});
-      }
+      material.onBeforeRender2 = function (...args) {
+        material.dispatchEvent({ ..._onBeforeRenderEvent, ...args });
+      };
     }
 
     material.addEventListener(_onBeforeRenderEvent.type, callback);
   }
-
 }
 
 // window.ObjectUtils = ObjectUtils;

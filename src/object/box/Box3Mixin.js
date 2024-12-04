@@ -1,6 +1,5 @@
-import { Box3, Matrix4, Vector3 } from 'three';
+import { Box3, Matrix4, Vector3, Quaternion } from 'three';
 import { EPS } from '../../constants';
-
 
 export default class Box3Mixin extends Box3 {
   constructor(min, max) {
@@ -89,6 +88,14 @@ export default class Box3Mixin extends Box3 {
         continue;
       }
 
+      if (obj.isGuassianNode && typeof obj.model.splatMesh.computeBoundingBox === 'function') {
+        const gaussianBox = obj.model.splatMesh.computeBoundingBox(true); // 默认启用场景变换
+        if (gaussianBox) {
+          this.union(gaussianBox);
+        }
+        continue;
+      }
+
       if (obj.geometry && obj.type.indexOf('Line') === -1) geometry = obj.geometry;
       else geometry = undefined;
 
@@ -136,4 +143,3 @@ export default class Box3Mixin extends Box3 {
     return this.isEmpty() ? target.set(0, 0, 0) : target.subVectors(this.max, this.min);
   }
 }
-

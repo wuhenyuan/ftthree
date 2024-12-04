@@ -246,6 +246,7 @@ export default class ProjectVideoProxy extends BaseProxy {
       this.resetProperty('distance', data);
       this.resetProperty('focalLength', data);
       this.resetProperty('rotation', data);
+      this.resetProperty('scale', data);
 
       this.helperVisible = data.helperVisible;
       if (data.targets) {
