@@ -473,7 +473,6 @@ export default class RaycasterManager {
     // 循环处理每个子树
     for (let s = 0; s < splatTree.subTrees.length; s++) {
       const subTree = splatTree.subTrees[s];
-      console.log('subTree', subTree);
 
       // 从局部到世界的矩阵
       this.fromLocal.copy(splatMesh.matrixWorld);
