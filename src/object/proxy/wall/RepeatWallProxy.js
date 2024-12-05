@@ -107,6 +107,7 @@ export default class RepeatWallProxy extends WallProxy {
         if (node.isReady()) {
           this.data = data;
           super.deserialize(data);
+
           this.createRepeatWall();
         }
       }

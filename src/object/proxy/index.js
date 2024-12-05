@@ -20,6 +20,7 @@ import CurveLineProxy from './line/CurveLineProxy';
 import RiverLineProxy from './line/RiverLineProxy';
 import SimpleRiverLineProxy from './line/SimpleRiverLineProxy';
 import RepeatWallProxy from './wall/RepeatWallProxy';
+import CircularRepeatWallProxy from './wall/CircularRepeatWallProxy';
 import EffectGroundProxy from './surface/EffectGroundProxy';
 import BasicHeatMapProxy from './surface/BasicHeatMapProxy';
 import CubeHeatMapProxy from './surface/CubeHeatMapProxy';
@@ -46,7 +47,6 @@ import ParticleSystemProxy from './point/ParticleSystemProxy';
 import DirectionParticleEmitterProxy from './point/DirectionParticleEmitterproxy';
 import RevealProxy from './RevealProxy';
 
-
 // eslint-disable-next-line jsdoc/require-description
 /**
  * @param context - 可创建代理
@@ -67,6 +67,7 @@ export default function registerProxy(context) {
   context.registerProxy(RiverLineProxy);
   context.registerProxy(SimpleRiverLineProxy);
   context.registerProxy(RepeatWallProxy);
+  context.registerProxy(CircularRepeatWallProxy);
   context.registerProxy(EffectGroundProxy);
   context.registerProxy(BasicHeatMapProxy);
   context.registerProxy(CubeHeatMapProxy);

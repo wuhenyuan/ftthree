@@ -246,6 +246,12 @@ export default class WallNode extends BaseNode {
     uvs.push(0, 0);
     geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(uvs), 2));
     geometry.getAttribute('uv').needsUpdate = true;
+
+    // const p1 = list[0];
+    // const p2 = list[16];
+    // const radius = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+    // return new CircleGeometry(radius, 32);
+
     return geometry;
   }
 
