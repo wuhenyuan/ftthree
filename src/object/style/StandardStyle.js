@@ -977,6 +977,7 @@ export default class StandardStyle extends MaterialStyle {
             break;
           case 'mapAnisotropy':
             material[key].anisotropy = value;
+            material[key].needsUpdate = true;
             break;
           default:
             break;
