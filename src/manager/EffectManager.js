@@ -1834,7 +1834,7 @@ class EffectManager {
   // 补充后处理的销毁方法
   dispose() {
     this._passes = [];
-    this.composer.dispose();
+    this.composer?.dispose();
     this._effectList = []; // effect数组
     this._passes = {};
 
