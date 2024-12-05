@@ -36,8 +36,8 @@ export default class ModelProxy extends EffectProxy {
     // 描边相关参数(hover)
     this.hoverShow = params.hoverShow || false;
     this.outlineShow = params.hoverMode?.outlineShow || false;
-    this.outlineIntensity = params.hoverMode?.outlineIntensity || 0;
-    this.outlineColor = params.hoverMode?.outlineColor || 'rgba(255, 255, 255, 1)';
+    this.outlineIntensity = params.hoverMode?.outlineIntensity || 10;
+    this.outlineColor = params.hoverMode?.outlineColor || '#3b70f6';
     this.applyUpate();
   }
 
@@ -177,10 +177,12 @@ export default class ModelProxy extends EffectProxy {
               el.material.aoMap.channel = 2;
             } else if (el.material.aoMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
               el.material.aoMap.channel = 1;
-            } 
-            else {
+            } else {
               // el.material.aoMap = null;
-              el.geometry.setAttribute(`uv${el.material.aoMap.channel}`, el.geometry.getAttribute(`uv`));
+              el.geometry.setAttribute(
+                `uv${el.material.aoMap.channel}`,
+                el.geometry.getAttribute(`uv`)
+              );
               console.warn(`${el}AO贴图uv异常`);
             }
           }
@@ -193,9 +195,11 @@ export default class ModelProxy extends EffectProxy {
               el.material.lightMap.channel = 2;
             } else if (el.material.lightMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
               el.material.lightMap.channel = 1;
-            } 
-            else {
-              el.geometry.setAttribute(`uv${el.material.lightMap.channel}`, el.geometry.getAttribute(`uv`));
+            } else {
+              el.geometry.setAttribute(
+                `uv${el.material.lightMap.channel}`,
+                el.geometry.getAttribute(`uv`)
+              );
               console.warn(`${el}lightMap贴图uv异常`);
             }
           }
