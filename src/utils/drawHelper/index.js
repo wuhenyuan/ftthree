@@ -12,6 +12,5 @@
 
 import SurveyLengthTool from './surveyLengthTool';
 import SurveyAreaTool from './surveyAreaTool';
-import SelectHelper from './selectHelper';
 
-export { SurveyLengthTool, SurveyAreaTool, SelectHelper };
+export { SurveyLengthTool, SurveyAreaTool };
