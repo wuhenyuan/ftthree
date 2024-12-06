@@ -35,6 +35,9 @@ export default class IconStyle extends BaseStyle {
     } else if(this.node.txtDom){
       this.node.txtDom.style.visibility = 'hidden';
     }
+
+
+    this.object.app?.camera?.update(true);
   }
 
   /**
@@ -268,6 +271,7 @@ export default class IconStyle extends BaseStyle {
       this.setContentProps('size', params.size);
       this.setContentProps('offsetX', params.offsetX);
       this.setContentProps('offsetY', params.offsetY);
+    
       if (this.text) this._svg = null;
       this.node.setContent({
         contentType: 'text',

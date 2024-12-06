@@ -513,9 +513,13 @@ export default class IconNode extends BaseNode {
 
       if (scope.followCamera === 'horizontal') {
         // 水平跟随相机
-        _yAxis.setFromMatrixColumn(camera.matrixWorld, 1);
+        camera.getWorldDirection(_yAxis);
+        // _yAxis.setFromMatrixColumn(camera.matrixWorld, 1);
         _yAxis.y = 0;
+        _yAxis.negate();
         _yAxis.normalize();
+
+        scope.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), _yAxis);
 
         scope.lookAt(scope.position.clone().add(_yAxis.multiplyScalar(10)));
 
