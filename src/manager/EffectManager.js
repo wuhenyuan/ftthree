@@ -140,6 +140,116 @@ class EffectManager {
     }
   }
 
+  set srr(ssr) {
+    if (!ssr) return;
+    this.enableSsr = ssr.enable;
+    if (!ssr.enable) return;
+    this.ssrMaxDistance = ssr.maxDistance;
+    this.ssrThickness = ssr.thickness;
+    this.ssrOpacity = ssr.opacity;
+  }
+
+  set dof(dof) {
+    if (!dof) return;
+    this.enableDof = dof.enable;
+    if (!dof.enable) return;
+    this.dofQuality = dof.quality;
+    this.dofFocalDistance = dof.focalDistance;
+  }
+
+  set edgeBlur(edgeBlur) {
+    if (!edgeBlur) return;
+    this.enableBlur = edgeBlur.enable;
+    if (!edgeBlur.enable) return;
+    this.blurOpacity = edgeBlur.opacity;
+    this.blurResolution = edgeBlur.resolution;
+    this.blurScale = edgeBlur.scale;
+  }
+
+  set bloom(bloom) {
+    if (!bloom) return;
+    this.enableBloom = bloom.enable;
+    if (!bloom.enable) return;
+    this.bloomStrength = bloom.strength;
+    this.bloomRadius = bloom.radius;
+    this.bloomThreshold = bloom.threshold;
+  }
+
+  set globalBloom(globalBloom) {
+    if (!globalBloom) return;
+    this.enableGlobalBloom = globalBloom.enable;
+    if (!globalBloom.enable) return;
+    this.globalbloomRadius = globalBloom.radius;
+    this.globalbloomStrength = globalBloom.strength;
+    this.globalbloomThreshold = globalBloom.threshold;
+  }
+
+  set colorCorrect(colorCorrect) {
+    if (!colorCorrect) return;
+    this.enableColorCorrect = colorCorrect.enable;
+    if (!colorCorrect.enable) return;
+    this.colorCorrectBrightness = colorCorrect.brightness;
+    this.colorCorrectContrast = colorCorrect.contrast;
+    this.colorCorrectHue = colorCorrect.hue;
+    this.colorCorrectSaturation = colorCorrect.saturation;
+    this.colorCorrectExposure = colorCorrect.exposure;
+    this.colorCorrectTemperature = colorCorrect.temperature;
+    this.colorCorrectTint = colorCorrect.tint;
+  }
+
+  set lut(lut) {
+    if (!lut) return;
+    this.enableLut = lut.enable;
+    if (!lut.enable) return;
+    this.lutIntensity = lut.intensity;
+    this.lutType = lut.type;
+  }
+
+  set flow(flow) {
+    if (!flow) return;
+    this.enableFlow = flow.enable;
+    if (!flow.enable) return;
+    this.flowColor = flow.color;
+    this.flowSpeed = flow.speed;
+    this.flowIntensity = flow.intensity;
+    this.flowPosition = flow.position;
+    this.flowMaxRadius = flow.maxRadius;
+  }
+
+  set gtao(gtao) {
+    if (!gtao) return;
+    this.enableGtao = gtao.enable;
+    if (!gtao.enable) return;
+    this.gtaoIntensity = gtao.intensity;
+    this.gtaoRadius = gtao.radius;
+  }
+
+  set godRay(godRay) {
+    if (!godRay) return;
+    this.enableGodRay = godRay.enable;
+    if (!godRay.enable) return;
+    this.godRayResolutionScale = godRay.resolutionScale;
+    this.godRayBlurriness = godRay.blurriness;
+    this.godRayDensity = godRay.density;
+    this.godRayDecay = godRay.decay;
+    this.godRayWeight = godRay.weight;
+    this.godRayExposure = godRay.exposure;
+    this.godRayClampMax = godRay.clampMax;
+    this.godRaySamples = godRay.samples;
+    this.godRayColor = godRay.color;
+    this.godRayOpacity = godRay.opacity;
+    this.godRayRadius = godRay.radius;
+    this.godRayPosition = godRay.position;
+  }
+
+  set sharpen(sharpen) {
+    if (!sharpen) return;
+
+    this.enableSharpen = sharpen.enable;
+    if (!sharpen.enable) return;
+    this.sharpness = sharpen.sharpness;
+  }
+
   /**
    *
    * @description 更新后处理
@@ -150,69 +260,39 @@ class EffectManager {
     if (!this.composer) {
       this.setConfig({ postEffect: config });
     } else {
-      this.enableSsr = config.ssr.enable;
-      this.ssrMaxDistance = config.ssr.maxDistance;
-      this.ssrThickness = config.ssr.thickness;
-      this.ssrOpacity = config.ssr.opacity;
-      this.enableDof = config.dof.enable;
-      this.dofQuality = config.dof.quality;
-      this.dofFocalDistance = config.dof.focalDistance;
-      this.enableBlur = config.edgeBlur.enable;
-      this.blurOpacity = config.edgeBlur.opacity;
-      this.blurResolution = config.edgeBlur.resolution;
-      this.blurScale = config.edgeBlur.scale;
-      this.enableBloom = config.bloom.enable;
-      this.bloomStrength = config.bloom.strength;
-      this.bloomRadius = config.bloom.radius;
-      this.bloomThreshold = config.bloom.threshold;
-      this.enableGlobalBloom = config.globalBloom.enable;
-      this.globalbloomRadius = config.globalBloom.radius;
-      this.globalbloomStrength = config.globalBloom.strength;
-      this.globalbloomThreshold = config.globalBloom.threshold;
-      this.enableColorCorrect = config.colorCorrect.enable;
-      this.colorCorrectBrightness = config.colorCorrect.brightness;
-      this.colorCorrectContrast = config.colorCorrect.contrast;
-      this.colorCorrectHue = config.colorCorrect.hue;
-      this.colorCorrectSaturation = config.colorCorrect.saturation;
-      this.colorCorrectExposure = config.colorCorrect.exposure;
-      this.colorCorrectTemperature = config.colorCorrect.temperature;
-      this.colorCorrectTint = config.colorCorrect.tint;
-      this.enableLut = config.lut.enable;
-      this.lutIntensity = config.lut.intensity;
-      this.lutType = config.lut.type;
-      this.enableOutline = config.outline.enable;
-      this.enableSmaa = config.smaa.enable;
-      this.enableFxaa = config.fxaa.enable;
-      // 如果开启fxaa或者smaa 关闭msaa的采样值
-      if (!config.fxaa.enable && !config.smaa.enable) this.enableMsaa = config.msaa.enable;
-      else if (!config.fxaa.enable || !config.smaa.enable) {
-        this.enableMsaa = false;
+      this.srr = config.srr;
+      this.dof = config.dof;
+      this.edgeBlur = config.edgeBlur;
+      this.bloom = config.bloom;
+      this.globalBloom = config.globalBloom;
+      this.colorCorrect = config.colorCorrect;
+      this.lut = config.lut;
+
+      // this.enableBloom = config.bloom.enable;
+      // this.enableLut = config.lut.enable;
+      this.enableOutline = config.outline?.enable ?? this.enableOutline;
+      if (config.smaa && config.fxaa && config.msaa) {
+        this.enableSmaa = config.smaa.enable;
+        this.enableFxaa = config.fxaa.enable;
+        // 如果开启fxaa或者smaa 关闭msaa的采样值
+        if (!config.fxaa.enable && !config.smaa.enable) this.enableMsaa = config.msaa.enable;
+        else if (!config.fxaa.enable || !config.smaa.enable) {
+          this.enableMsaa = false;
+        }
+        this.samples = config.msaa.samples;
       }
-      this.samples = config.msaa.samples;
-      this.enableFlow = config.flow.enable;
-      this.flowColor = config.flow.color;
-      this.flowSpeed = config.flow.speed;
-      this.flowIntensity = config.flow.intensity;
-      this.flowPosition = config.flow.position;
-      this.flowMaxRadius = config.flow.maxRadius;
-      this.enableGtao = config.gtao.enable;
-      this.gtaoIntensity = config.gtao.intensity;
-      this.gtaoRadius = config.gtao.radius;
-      this.enableGodRay = config.godRay.enable;
-      this.godRayResolutionScale = config.godRay.resolutionScale;
-      this.godRayBlurriness = config.godRay.blurriness;
-      this.godRayDensity = config.godRay.density;
-      this.godRayDecay = config.godRay.decay;
-      this.godRayWeight = config.godRay.weight;
-      this.godRayExposure = config.godRay.exposure;
-      this.godRayClampMax = config.godRay.clampMax;
-      this.godRaySamples = config.godRay.samples;
-      this.godRayColor = config.godRay.color;
-      this.godRayOpacity = config.godRay.opacity;
-      this.godRayRadius = config.godRay.radius;
-      this.godRayPosition = config.godRay.position;
-      this.enableSharpen = config.sharpen.enable;
-      this.sharpness = config.sharpen.sharpness;
+
+      this.flow = config.flow;
+      this.gtao = config.gtao;
+      this.godRay = config.godRay;
+      this.sharpen = config.sharpen;
+
+      // this.enableFlow = config.flow.enable;
+      // this.enableGtao = config.gtao.enable;
+
+      // this.enableGodRay = config.godRay.enable;
+      // this.enableSharpen = config.sharpen.enable;
+      // this.sharpness = config.sharpen.sharpness;
 
       // 补充从下到上扫光后处理
     }

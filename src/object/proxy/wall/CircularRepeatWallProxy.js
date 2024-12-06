@@ -99,11 +99,9 @@ export default class CircularRepeatWallProxy extends WallProxy {
   }
 
   set path(val) {
-    if (!val || val.length === 0) {
-      this.node.path = [];
-      return;
-    }
+    if (!val) return;
     this._path = val;
+    if (val.length === 0) this.node.path = [];
     if (val.length === 3) {
       this._center = [...val];
       this.node.path = [];
