@@ -40,28 +40,31 @@ class SurveyLengthTool {
   set enable(value) {
     this._enable = value;
 
-    if (value === false) {
-      this.points = [];
-      for (let i = 0; i < this.objs.length; i++) {
-        this.app.scene.remove(this.objs[i]);
-      }
-      this.objs = [];
-      if (this.lines != null) {
-        this.lines.remove();
-      }
-      //删掉信息标注框
-      for (let i = 0; i < this.divInfo.length; i++) {
-        this.divInfo[i].parentNode.removeChild(this.divInfo[i]);
-        console.log('移除成功了吗', this.divInfo[i].parentNode);
-      }
-      this.divInfo = [];
-      this.jsonData = [];
-
-      this.removeEvents();
-    } else {
+    this.clear();
+    if (value) {
       this.createStyle(); // 创建测量结果弹窗样式
       this.addEvents();
     }
+  }
+
+  // 清空点、线、弹窗
+  clear() {
+    this.points = [];
+    for (let i = 0; i < this.objs.length; i++) {
+      this.app.scene.remove(this.objs[i]);
+    }
+    this.objs = [];
+    if (this.lines != null) {
+      this.lines.remove();
+    }
+    //删掉信息标注框
+    for (let i = 0; i < this.divInfo.length; i++) {
+      this.divInfo[i].parentNode.removeChild(this.divInfo[i]);
+    }
+    this.divInfo = [];
+    this.jsonData = [];
+
+    this.removeEvents();
   }
   /**
    * @description 返回长度和对应线段的中心点坐标
@@ -129,14 +132,19 @@ class SurveyLengthTool {
 
   handleKeyDown(e) {
     if (e.event.key === 'Escape' || e.event.keyCode === 27) {
-      this.jsonData = this.result(); // 双击鼠标左键结束，输出计算结果
-      for (let i = 0; i < this.jsonData.length; i++) {
-        // 创建标注信息框
-        this.divInfo[i] = document.createElement('div');
-        this.divInfo[i].className = 'infoBox';
-        this.divInfo[i].innerHTML = '线段' + i + this.jsonData[i].distance.toFixed(2); // 标注信息
-        document.body.appendChild(this.divInfo[i]);
-      }
+      this.getResult();
+    }
+  }
+
+  // 获取测量结果
+  getResult() {
+    this.jsonData = this.result(); // 输出计算结果
+    for (let i = 0; i < this.jsonData.length; i++) {
+      // 创建标注信息框
+      this.divInfo[i] = document.createElement('div');
+      this.divInfo[i].className = 'infoBox';
+      this.divInfo[i].innerHTML = '线段' + i + this.jsonData[i].distance.toFixed(2); // 标注信息
+      document.body.appendChild(this.divInfo[i]);
     }
   }
 
