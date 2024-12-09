@@ -207,10 +207,27 @@ class App {
       }
     ];
 
-    // when render
+    this.interval = 1 / 30; // 计算每帧之间的时间间隔（秒）
+    this.lastRenderTime = null; // 上次渲染时间
+    this.isOpenFrameLimited = false; // 是否开启帧率限制
+
     this.sceneRender = () => {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
+
+      // 是否开启帧率限制
+      if (this.isOpenFrameLimited) {
+        if (this.lastRenderTime !== null) {
+          const elapsed = time - this.lastRenderTime;
+          if (elapsed < this.interval) {
+            // 如果时间间隔未到，则请求下一帧渲染
+            setTimeout(this.sceneRender, this.interval - elapsed);
+            return;
+          }
+        }
+        this.lastRenderTime = time;
+      }
+
       this.camera.update();
       this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
       this.volumeLightRenderer.render();
@@ -699,7 +716,7 @@ class App {
   // 增加高中低端适配策略  阴影贴图，设备分辨率，effect(后处理), 贴图质量
   set quality(value) {
     this._quality = value;
-    switch (value?.quality) {
+    switch (value) {
       case 'original': // 原始质量
       case 'high':
         this.renderer.setPixelRatio(Math.min(1.0 * window.devicePixelRatio, 2)); // resolution
