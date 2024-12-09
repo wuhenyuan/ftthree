@@ -105,6 +105,9 @@ class LoaderManager {
           this.progressManager.setModelSize(_url, blob.size);
         };
 
+        onDecrypted({size})
+
+
         const onError = () => {
           this.progressManager.removeModelUrl(_url);
           this.app.events.emit(_loadingError.type, null, { type: extension, url });
@@ -194,6 +197,7 @@ class LoaderManager {
   disposeGlbLoader() {
     this.glbLoader?.dispose();
     this.glbLoader = undefined;
+    this.app.indexdb.clear();
   }
 
   dispose() {

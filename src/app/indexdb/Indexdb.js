@@ -29,6 +29,11 @@ export function guessContentType(url) {
 export default class Indexdb {
   constructor(opts) {
     this.app = opts.app;
+
+    // // 示例使用
+    // const blob = new Blob(['Hello, world!'], { type: 'text/plain' });
+    // const url = URL.createObjectURL(blob);
+    // console.log('Generated URL:', url);
   }
 
   async resolveMedia(url, index, name) {
@@ -63,12 +68,14 @@ export default class Indexdb {
           name,
           contentType
         );
-        console.log(accessibleUrl, 11111111);
-        console.log(files.data.url, 2222222222);
+        // console.log(accessibleUrl, 11111111);
+        // console.log(files.data.url, 2222222222);
         return { accessibleUrl: files.data.url, contentType, size: files.data.size };
+      // eslint-disable-next-line no-else-return
+      } else {
+        return { accessibleUrl, contentType };
       }
-
-      return { accessibleUrl, contentType };
+      
     })();
 
     resolveMediaCache.set(cacheKey, request);
@@ -148,7 +155,14 @@ export default class Indexdb {
 
   clear() {
     // resolveUrlCache.clear();
+    resolveMediaCache.forEach(el => {
+      el.then((result) => {
+        setTimeout(() => {
+          URL.revokeObjectURL(result.accessibleUrl)
+        }, 3000);
+      })
+
+    })
     resolveMediaCache.clear();
-    Cache.clear();
   }
 }

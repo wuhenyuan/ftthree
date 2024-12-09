@@ -65,12 +65,12 @@ class GlbLayer {
    * @param {Function} onError - 加载失败回调
    */
   addGltfModel(url, key, config, callback, onProgress, onDecrypted, onError) {
-    decryptUrlToBlob(url)
-      .then(blob => {
-        onDecrypted?.(blob);
-        const newUrl = URL.createObjectURL(blob);
+    // decryptUrlToBlob(url)
+    //   .then(blob => {
+        // onDecrypted?.(blob);
+        // const newUrl = URL.createObjectURL(blob);
         this.gltfLoader.load(
-          newUrl,
+          url,
           obj => {
             const { scene, animations } = obj;
             scene.name = key;
@@ -82,14 +82,14 @@ class GlbLayer {
             console.error(error);
           }
         );
-      })
-      .catch(e => {
-        if (e.message === '404') {
-          onError?.();
-        } else {
-          console.log(e);
-        }
-      });
+      // })
+      // .catch(e => {
+      //   if (e.message === '404') {
+      //     onError?.();
+      //   } else {
+      //     console.log(e);
+      //   }
+      // });
   }
 
   /**

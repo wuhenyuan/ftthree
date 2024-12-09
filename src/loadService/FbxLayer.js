@@ -56,9 +56,9 @@ class FbxLayer {
    * @param {Function} progress - 加载进程回调
    */
   addFBXModel(url, key, config, callback, progress) {
-    decryptUrl(url).then(newUrl => {
+    // decryptUrl(url).then(newUrl => {
       this.fbxLoader.load(
-        newUrl,
+        url,
         obj => {
           const curModel = obj;
           const { animations } = obj;
@@ -72,7 +72,7 @@ class FbxLayer {
           console.error(error);
         }
       );
-    });
+    // });
   }
 
   ChangeMaterialEmissive(parent) {
