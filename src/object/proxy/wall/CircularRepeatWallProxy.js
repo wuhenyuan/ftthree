@@ -25,7 +25,7 @@ export default class CircularRepeatWallProxy extends WallProxy {
     super(app, params);
     this.isCircularRepeatWall = true; // 标识
     // radius center path 互相关联
-    this._radius = 1;
+    this._radius = 0;
     this._center = [0, 0, 0];
     this._path = [0, 0, 0, 1, 0, 0];
   }
@@ -128,6 +128,7 @@ export default class CircularRepeatWallProxy extends WallProxy {
     const path = [];
     // const radius = 10;
     const { _radius: radius } = this;
+    if (radius === 0) return [];
     const numPoints = 32;
     const [cx, , cy] = this._center;
 
@@ -184,6 +185,9 @@ export default class CircularRepeatWallProxy extends WallProxy {
     // const { position, scale } = this;
     this.height = height;
     // this.path = path;
+    if (!this.node.path) {
+      this.updateWallPath();
+    }
 
     this.node.createWall({
       color,
