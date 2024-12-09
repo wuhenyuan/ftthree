@@ -58,7 +58,7 @@ import {
   StateManager
 } from '../manager';
 import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
-import { BaseUtils, ObjectUtils } from '../utils';
+import { BaseUtils, ObjectUtils, SurveyLengthTool } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
 import { _onBeforeRenderEvent, _sceneLoadingEvent } from '../events';
@@ -275,10 +275,10 @@ class App {
       this.animationId = window.requestAnimationFrame(animate);
     };
     animate();
+
+    this.resizeFuncTion = this.resize.bind(this);
     // when resize
-    window.addEventListener('resize', () => {
-      this.resize();
-    });
+    window.addEventListener('resize', this.resizeFuncTion);
 
     this._destroy = false;
     window.app = this;
@@ -774,7 +774,7 @@ class App {
     if (this.domElement) {
       this.domElement.removeEventListener('contextmenu', this.onContextMenuEvent);
     }
-    window.removeEventListener('resize', this.resize);
+    window.removeEventListener('resize', this.resizeFuncTion);
   }
 
   disposeMgr() {
@@ -1134,6 +1134,15 @@ class App {
     if (!_node) return null;
     if (_node._helper) return _node._helper;
     return this.objects.getObjectById(_node.userData.__pId);
+  }
+
+  /**
+   * 测量工具
+   * @returns {SurveyLengthTool}
+   */
+  getSurveyLengthTool() {
+    this.surveyLengthTool = this.surveyLengthTool || new SurveyLengthTool(this);
+    return this.surveyLengthTool;
   }
 
   /**

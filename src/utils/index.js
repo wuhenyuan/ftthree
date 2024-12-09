@@ -9,5 +9,6 @@
 import BaseUtils from './BaseUtils';
 import MathTool from './MathTool';
 import ObjectUtils from './ObjectUtils';
+import { SurveyLengthTool } from './drawHelper';
 
-export { BaseUtils, MathTool, ObjectUtils };
+export { BaseUtils, MathTool, ObjectUtils, SurveyLengthTool };

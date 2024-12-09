@@ -199,8 +199,17 @@ export default class IconProxy extends RevealProxy {
     this.renderer = this.app.renderer;
     const convertData = this.convertData(param);
     this.userContentType = convertData.contentType;
-    this.svg = convertData?.style?.svg || '';
-    this.text = convertData?.style?.text || '';
+    if (BaseUtils.isValid(convertData?.style?.svg)) {
+      this.svg = convertData.style.svg;
+    }
+
+    if (BaseUtils.isValid(convertData?.style?.text)) {
+      this.text = convertData?.style?.text;
+    }
+
+    if (BaseUtils.isValid(this.text) && convertData.style && !BaseUtils.isValid(convertData.style.text))  convertData.style.text = this.text;
+    if (BaseUtils.isValid(this.svg) && convertData.style && !BaseUtils.isValid(convertData.style.svg))  convertData.style.svg = this.svg;
+    
     super.deserialize(convertData);
     if (this.isReady) {
       this.heightHalf = this.app.size[1] / 2;

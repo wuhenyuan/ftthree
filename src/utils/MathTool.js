@@ -1,5 +1,5 @@
 /* eslint-disable no-bitwise */
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils, Vector3, Vector2 } from 'three';
 
 const EquatorialRadius = 6378137.0; // 赤道半径
 const EquatorialPerimeterHalf = 20037508.3427892; // 赤道一半周长
@@ -421,7 +421,34 @@ class MathTool {
     }
   }
 
+  /**
+   * @description 三维坐标映射二维坐标，使二维div浮于指定三维目标上
+   * @param {App} app - app
+   * @param {Array} array -当前坐标数组，[x,y,z]。
+   * @returns   实时返回二维坐标，x对应left，y对应bottom，'null'在视野外了
+   */
+  static mapped3to2(app, array) {
+    const halfWidth = app.domElement.clientWidth / 2;
+    const halfHeight = app.domElement.clientHeight / 2;
+    const objects = new Vector3(array[0], array[1], array[2]);
 
+    const vector = objects.clone().project(app.activeCamera);
+    let newObj;
+
+    const vector2 = new Vector3(0, 0, 0);
+    vector2.copy(objects);
+    const tempV = vector2
+      .applyMatrix4(app.activeCamera.matrixWorldInverse)
+      .applyMatrix4(app.activeCamera.projectionMatrix);
+
+    if (Math.abs(tempV.x) > 1 || Math.abs(tempV.y) > 1 || Math.abs(tempV.z) > 1) {
+      newObj = 'null';
+    } else {
+      newObj = new Vector2(vector.x * halfWidth + halfWidth, vector.y * halfHeight + halfHeight);
+    }
+
+    return newObj;
+  }
 }
 
 export default MathTool;
