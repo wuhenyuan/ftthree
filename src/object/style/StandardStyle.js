@@ -176,8 +176,6 @@ export default class StandardStyle extends MaterialStyle {
     Maps.forEach(mapName => {
       // 存在对应map的uv数据, 没有则使用全局的数据
       if (this[mapName] && data[`${mapName}repeatType`]) {
-        console.log(data[`${mapName}repeatType`]);
-        console.log(repeatType[data[`${mapName}repeatType`]]);
         this.setMapUv(mapName, 'mapWrapX', repeatType[data[`${mapName}repeatType`]]);
         this.setMapUv(mapName, 'mapWrapY', repeatType[data[`${mapName}repeatType`]]);
         // this.mapWrapX = repeatType[data[`${mapName}repeatType`]];
