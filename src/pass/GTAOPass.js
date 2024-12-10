@@ -352,6 +352,9 @@ class GTAOPass extends Pass {
     // render normals and depth (honor only meshes, points and lines do not contribute to AO)
     // renderer.outputColorSpace = SRGBColorSpace;
 
+    const oldShadowMapEnabled = renderer.shadowMap.enabled;
+    renderer.shadowMap.enabled = false;
+
     if (this._renderGBuffer) {
       this.overrideVisibility();
       this.renderOverride(renderer, this.normalMaterial, this.normalRenderTarget, 0x7777ff, 1.0);
@@ -450,6 +453,8 @@ class GTAOPass extends Pass {
       default:
         console.warn('THREE.GTAOPass: Unknown output type.');
     }
+
+    renderer.shadowMap.enabled = oldShadowMapEnabled;
   }
 
   renderPass(renderer, passMaterial, renderTarget, clearColor, clearAlpha) {
@@ -574,13 +579,13 @@ class GTAOPass extends Pass {
 }
 
 GTAOPass.OUTPUT = {
-	'Off': - 1,
-	'Default': 0,
-	'Diffuse': 1,
-	'Depth': 2,
-	'Normal': 3,
-	'AO': 4,
-	'Denoise': 5,
+  Off: -1,
+  Default: 0,
+  Diffuse: 1,
+  Depth: 2,
+  Normal: 3,
+  AO: 4,
+  Denoise: 5
 };
 
 export default GTAOPass;
