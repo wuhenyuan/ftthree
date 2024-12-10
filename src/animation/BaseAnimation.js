@@ -259,7 +259,7 @@ export default class BaseAnimation {
   }
 
   get previousState() {
-  return this._previousState;
+    return this._previousState;
   }
 
   dispose() {

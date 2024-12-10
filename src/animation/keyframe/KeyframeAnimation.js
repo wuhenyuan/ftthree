@@ -78,7 +78,7 @@ export default class KeyframeAnimation extends BaseAnimation {
     if (this.enabled) {
       // this._currTime = Math.min(Math.max(value, 0), this.duration);
       this._currTime = value;
-      if (value) this.forceUpdate = true;
+      if (BaseUtils.isValid(value)) this.forceUpdate = true;
       this.pause();
     }
   }
@@ -221,6 +221,9 @@ export default class KeyframeAnimation extends BaseAnimation {
     // const timeDirection = Math.sign(_deltaTime);
     // const startTime = this._startTime;
 
+    const currTime = this.currTime;
+    const paused = this.paused;
+
     this._accuIndex ^= 1;
     const accuIndex = this._accuIndex;
 
@@ -237,7 +240,10 @@ export default class KeyframeAnimation extends BaseAnimation {
           this.tracks[j]._interpolant.evaluate(clipTime);
           this.tracks[j]._accumulate(accuIndex);
           this.tracks[j].apply(accuIndex, this.forceUpdate);
-        } else if (this.tracks[j].values.length === 1 && clipTime === this.tracks[j].values[0].time) {
+        } else if (
+          this.tracks[j].values.length === 1
+          && ((this.paused && this.forceUpdate && currTime === this.tracks[j].values[0].time) || (!paused && clipTime === this.tracks[j].values[0].time))
+        ) {
           // 只有一个点的情况仍然更改状态
           this.tracks[j].propertyObject[this.tracks[j].propertyName] = this.tracks[j].values[0].value;
         }

@@ -144,17 +144,22 @@ export default class StateTrack extends BaseTrack {
 
   _updateInterpolant() {
     super._updateInterpolant();
+    // eslint-disable-next-line no-unused-vars
     const { currState, previousState } = this.owner;
+    // eslint-disable-next-line no-unused-vars
     const isPlaying = this._isPlaying();
     let s;
     let e;
-    if (!isPlaying) {
-      s = this.values[previousState]?.value;
-      e = this.values[currState]?.value;
-    } else {
-      s = this.currValue;
-      e = this.values[currState]?.value;
-    }
+    // if (!isPlaying) {
+    //   s = this.values[previousState]?.value;
+    //   e = this.values[currState]?.value;
+    // } else {
+    //   s = this.currValue;
+    //   e = this.values[currState]?.value;
+    // }
+
+    s = this.currValue;
+    e = this.values[currState]?.value;
 
     if (s !== e && (s === undefined || e === undefined)) {
       if (s === undefined) s = e;
