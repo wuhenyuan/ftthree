@@ -34,6 +34,7 @@ import ParticleEmitterNode from './point/ParticleEmitterNode';
 import DirectionParticleEmitterNode from './point/DirectionPartocleEmitterNode';
 import BoxParticleEmitterNode from './point/BoxParticleEmitterNode';
 import TwinIconNode from './TwinIconNode';
+import BarHeatMapNode from './BarheatMapNode';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -76,4 +77,5 @@ export default function registerNode(context) {
   context.registerNode(DirectionParticleEmitterNode);
   context.registerNode(BoxParticleEmitterNode);
   context.registerNode(TwinIconNode);
+  context.registerNode(BarHeatMapNode);
 }

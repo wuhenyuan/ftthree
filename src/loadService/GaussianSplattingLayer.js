@@ -60,17 +60,29 @@ class GuassianSplattingLayer {
     //   }
     // );
     // return this.model;
-    this.model
+    // this.model
+    // .addSplatScene(url, {
+    // showLoadingUI: false,
+    // progressiveLoad: true
+    // })
+    // .then(e => {
+    // console.log('e', e);
+    // console.log('this.model', this.model);
+    // this.model.start();
+    // })
+    // return this.model;
+    return this.model
       .addSplatScene(url, {
-        // showLoadingUI: false,
         progressiveLoad: true
       })
       .then(e => {
         console.log('e', e);
-        // console.log('this.model', this.model);
-        // this.model.start();
+        return e;
+      })
+      .catch(error => {
+        console.error('Error loading splat scene:', error);
+        throw error;
       });
-    return this.model;
   }
 }
 export default GuassianSplattingLayer;

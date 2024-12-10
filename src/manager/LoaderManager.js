@@ -175,8 +175,7 @@ class LoaderManager {
       case 'splat':
       case 'ply':
       case 'ksplat':
-        result = this.guassianSplattingLoader.addGuassianLayer(_url);
-        console.log('addGuassianLayer', result);
+        result = Promise.resolve(this.guassianSplattingLoader.addGuassianLayer(_url));
         break;
       default:
         // eslint-disable-next-line prefer-promise-reject-errors

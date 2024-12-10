@@ -120,7 +120,8 @@ const ProxyMappingType = {
   twinIcon: 'TwinIcon',
   // particle: 'Particle',
   particle: 'DirectionParticleEmitter',
-  circularRepeatWall: 'CircularRepeatWall'
+  circularRepeatWall: 'CircularRepeatWall',
+  barHeatMap: 'BarHeatMap'
 };
 
 /**
@@ -166,7 +167,8 @@ const NodeMappingType = {
   rectAreaLight: 'RectAreaLight',
   twinIcon: 'TwinIcon',
   particle: 'DirectionParticleEmitter',
-  circularRepeatWall: 'RepeatWall'
+  circularRepeatWall: 'RepeatWall',
+  barHeatMap: 'BarHeatMap'
 };
 
 /**

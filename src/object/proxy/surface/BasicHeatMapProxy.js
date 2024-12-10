@@ -8,15 +8,31 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this.isBasicHeatMap = true; // 标识
     this.isGraphElement = true;
     this._dimension = '2d';
-    this._height = 100;
+    this._height = 1;
     this._size = null;
     this._tempSize = null;
     this._path = [];
     this._density = 1500;
+    this._valueMax = 60;
+    this._valueMin = 20;
+    this._colorMax = '#FF6000';
+    this._colorMin = '#009acf';
+    this._alpha = 1;
   }
 
   get basicHeatMap() {
     return this.node?.basicHeatMap;
+  }
+
+  set points(data) {
+    this._points = data;
+    if (this.node.heatmapInstance) {
+      this.node.updateHeatMap();
+    }
+  }
+
+  get points() {
+    return this._points;
   }
 
   /**
@@ -75,6 +91,46 @@ export default class BasicHeatMapProxy extends BaseProxy {
     return this._density;
   }
 
+  set alpha(value) {
+    this._alpha = value;
+  }
+
+  get alpha() {
+    return this._alpha;
+  }
+
+  set valueMax(value) {
+    this._valueMax = value;
+  }
+
+  get valueMax() {
+    return this._valueMax;
+  }
+
+  set valueMin(value) {
+    this._valueMin = value;
+  }
+
+  get valueMin() {
+    return this._valueMin;
+  }
+
+  set colorMax(value) {
+    this._colorMax = value;
+  }
+
+  get colorMax() {
+    return this._colorMax;
+  }
+
+  set colorMin(value) {
+    this._colorMin = value;
+  }
+
+  get colorMin() {
+    return this.colorMin;
+  }
+
   updateSize() {
     this._tempSize = this.node.getSize(this.path);
     this.basicHeatMap.scale.x = this._tempSize.x / this._size.x;
@@ -98,7 +154,6 @@ export default class BasicHeatMapProxy extends BaseProxy {
   }
 
   initBasicHeatMap(isUpdate = false) {
-    if (!this.points) this.getPoints();
     const canvasWidth = this.app.size[0];
     const canvasHeight = this.app.size[1];
     const heatmapCanvans = document.createElement('div');
@@ -113,53 +168,84 @@ export default class BasicHeatMapProxy extends BaseProxy {
 
     this.heatmapCanvans = heatmapCanvans;
 
-    if (!isUpdate) {
-      const points = [];
+    if (!this.points) {
+      this.getPoints();
 
-      // 求最大最小经纬度
+      if (!isUpdate) {
+        const points = [];
+
+        // 求最大最小经纬度
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        let max = 0;
+
+        this.points.forEach(pos => {
+          const lon = pos.coordinates[0];
+          const lat = pos.coordinates[1];
+          const { value } = pos.properties;
+          minX = Math.min(minX, lon);
+          minY = Math.min(minY, lat);
+          maxX = Math.max(maxX, lon);
+          maxY = Math.max(maxY, lat);
+          max = Math.max(max, value);
+        });
+
+        // 计算 width ,heigh
+        const boundaryWidth = Math.floor(Math.abs(maxX - minX));
+        const boundaryHeight = Math.floor(Math.abs(maxY - minY));
+
+        this.points.forEach(pos => {
+          const lon = pos.coordinates[0];
+          const lat = pos.coordinates[1];
+          const { value } = pos.properties;
+
+          const point = {
+            x: (Math.floor(lon - minX) / boundaryWidth) * canvasWidth,
+            y: ((boundaryHeight - Math.floor(lat - minY)) / boundaryHeight) * canvasHeight,
+            value
+          };
+          points.push(point);
+        });
+
+        this.heatMapInfo = {
+          points,
+          boundaryWidth,
+          boundaryHeight,
+          max
+        };
+      }
+    } else {
       let minX = Infinity;
       let minY = Infinity;
       let maxX = -Infinity;
       let maxY = -Infinity;
-      let max = 0;
+      let max = -Infinity;
 
-      this.points.forEach(pos => {
-        const lon = pos.coordinates[0];
-        const lat = pos.coordinates[1];
-        const { value } = pos.properties;
-        minX = Math.min(minX, lon);
-        minY = Math.min(minY, lat);
-        maxX = Math.max(maxX, lon);
-        maxY = Math.max(maxY, lat);
+      this.points.forEach(({ x, y, value }) => {
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
         max = Math.max(max, value);
       });
 
-      // 计算 width ,heigh
-      const boundaryWidth = Math.floor(Math.abs(maxX - minX));
-      const boundaryHeight = Math.floor(Math.abs(maxY - minY));
+      const boundaryWidth = maxX - minX;
+      const boundaryHeight = maxY - minY;
 
-      this.points.forEach(pos => {
-        const lon = pos.coordinates[0];
-        const lat = pos.coordinates[1];
-        const { value } = pos.properties;
-
-        const point = {
-          x: (Math.floor(lon - minX) / boundaryWidth) * canvasWidth,
-          y: ((boundaryHeight - Math.floor(lat - minY)) / boundaryHeight) * canvasHeight,
-          value
-        };
-        points.push(point);
-      });
-
+      console.log('boundaryWidth:', boundaryWidth);
+      console.log('boundaryHeight:', boundaryHeight);
+      console.log('max:', max);
       this.heatMapInfo = {
-        points,
-        boundaryWidth,
+        points: this.points,
         boundaryHeight,
+        boundaryWidth,
         max
       };
     }
 
-    this.node.creatHeatMap({
+    this.node.createHeatMap({
       points: this.heatMapInfo.points,
       heatmapCanvans,
       boundaryWidth: this.heatMapInfo.boundaryWidth,
@@ -204,13 +290,31 @@ export default class BasicHeatMapProxy extends BaseProxy {
     if (node) {
       if (node.isReady()) {
         super.deserialize(data);
-        const { dimension, height, path, density, heatmapOption } = data;
+        const {
+          alpha,
+          // _valueMax,
+          // _valueMin,
+          // _colorMax,
+          // _colorMin,
+          dimension,
+          height,
+          path,
+          density,
+          heatmapOption,
+          points
+        } = data;
         this.density = density || 1500;
         this.dimension = dimension;
-        this.height = height;
-        this.path = path;
+        this.height = height || 0;
+        this.path = path || [];
+        this.points = points || [];
         this.heatmapOption = heatmapOption;
-        if (this.path.length > 3) this.initBasicHeatMap();
+        this.alpha = alpha;
+        // this.valueMax = _valueMax;
+        // this.valueMin =this.valueMax;
+        // if (this.path.length > 3) this.initBasicHeatMap();
+
+        this.initBasicHeatMap(true);
       }
     }
   }

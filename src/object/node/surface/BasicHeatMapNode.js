@@ -9,7 +9,8 @@ import {
   DoubleSide,
   UniformsUtils,
   UniformsLib,
-  ShaderMaterial
+  ShaderMaterial,
+  Color
 } from 'three';
 import Heatmap from 'heatmap.js';
 import Box3Mixin from '../../box/Box3Mixin';
@@ -83,8 +84,8 @@ export default class BasicHeatMapNode extends BaseNode {
   get2DMesh(texture, width, height) {
     const material = new MeshBasicMaterial({
       map: texture,
-      side: DoubleSide,
-      // color: new THREE.Color('#00ff00'),
+      // side: DoubleSide,
+      // color: new Color('#00ff00'),
       transparent: true,
       opacity: 1
     });
@@ -105,7 +106,7 @@ export default class BasicHeatMapNode extends BaseNode {
     return { material, geometry };
   }
 
-  creatHeatMap({
+  createHeatMap({
     points,
     heatmapCanvans,
     boundaryHeight: width,
@@ -113,7 +114,12 @@ export default class BasicHeatMapNode extends BaseNode {
     max,
     heatmapOption,
     height: meshHeight,
-    dimension
+    dimension,
+    // valueMax,
+    // valueMin,
+    // colorMax,
+    // colorMin,
+    // alpha
   }) {
     const heatMapData = {
       max,
@@ -148,6 +154,28 @@ export default class BasicHeatMapNode extends BaseNode {
       texture.needsUpdate = true;
       texture.dispose();
       this.basicHeatMap = new Mesh(geometry, material);
+    }
+  }
+
+  updateHeatMap() {
+    const heatMapData = {
+      max: this.valueMax,
+      min: this.valueMin,
+      data: this.points
+    };
+    this.heatmapInstance.setData(heatMapData);
+    this.heatmapInstance.repaint();
+    this.updateTexture();
+  }
+
+  updateTexture() {
+    if (this._basicHeatMap) {
+      const texture = new Texture(this.heatmapInstance._renderer.canvas);
+      texture.minFilter = LinearFilter;
+      texture.magFilter = LinearFilter;
+      texture.encoding = sRGBEncoding;
+      texture.needsUpdate = true;
+      this._basicHeatMap.material.uniforms.heightMap.value = texture;
     }
   }
 
