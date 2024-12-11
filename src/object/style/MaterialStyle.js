@@ -18,7 +18,10 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   reset(data) {
-    this.resetProperties(['map', 'color', 'mapIntensity', 'opacity', 'transparent', 'forceSinglePass'], data);
+    this.resetProperties(
+      ['map', 'color', 'mapIntensity', 'opacity', 'transparent', 'forceSinglePass'],
+      data
+    );
   }
 
   /**
@@ -43,7 +46,12 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   get color() {
-    return this._color || (this.object.node?.material?.color ? `#${  this.object.node.material.color.getHexString()}` : null);
+    return (
+      this._color ||
+      (this.object.node?.material?.color
+        ? `#${this.object.node.material.color.getHexString()}`
+        : null)
+    );
   }
 
   applyColor(material, color) {
@@ -348,8 +356,7 @@ export default class MaterialStyle extends BaseStyle {
     }
   }
 
-
-    /**
+  /**
    * @description 链接uv通道
    * @param {string} property - 贴图属性
    * @param {THREE.Texture} texture - 贴图对象
@@ -358,7 +365,6 @@ export default class MaterialStyle extends BaseStyle {
   linkUvChannel(property, texture, mesh) {
     if (!mesh || !texture) return;
     if (property === 'aoMap' || property === 'lightMap') {
-      
       if (mesh.geometry.getAttribute(`uv1`)) texture.channel = 1;
       else if (mesh.geometry.getAttribute(`uv2`)) texture.channel = 2;
     }
@@ -414,7 +420,6 @@ export default class MaterialStyle extends BaseStyle {
     target.channel = source.channel;
 
     target.needsUpdate = true;
-
   }
 
   applyMapTransformUv() {}
