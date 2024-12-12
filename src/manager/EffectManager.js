@@ -140,7 +140,7 @@ class EffectManager {
     }
   }
 
-  set srr(ssr) {
+  set ssr(ssr) {
     if (!ssr) return;
     this.enableSsr = ssr.enable;
     if (!ssr.enable) return;
@@ -260,7 +260,7 @@ class EffectManager {
     if (!this.composer) {
       this.setConfig({ postEffect: config });
     } else {
-      this.srr = config.srr;
+      this.ssr = config.ssr;
       this.dof = config.dof;
       this.edgeBlur = config.edgeBlur;
       this.bloom = config.bloom;
