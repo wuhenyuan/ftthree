@@ -53,7 +53,7 @@ class LoaderManager {
 
   loadFiles() {}
 
-  load(url, size) {
+  load(url, source, size) {
     // debugger;
     let _url = url;
     let extension;
@@ -68,7 +68,7 @@ class LoaderManager {
     } else if (_url.indexOf(`base64`) !== -1) {
       extension = 'base64';
     } else {
-      extension = ObjectUtils.utilsGetFileType(_url);
+      extension = ObjectUtils.utilsGetFileType(source || _url);
     }
 
     if (this._cache.get(cacheKey)) {

@@ -139,7 +139,7 @@ export default class ModelProxy extends EffectProxy {
         return;
       }
 
-      const { scene, animations } = await this.app.loader.load(accessibleUrl, size);
+      const { scene, animations } = await this.app.loader.load(accessibleUrl, url, size);
 
       // const { scene, animations } = await this.app.loader.load(url, this.name);
       // const sceneName = scene.name;
