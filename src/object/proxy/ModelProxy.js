@@ -126,7 +126,22 @@ export default class ModelProxy extends EffectProxy {
 
     try {
       this.app.on(_loadingError.type, this._logLoadingError, this);
-      const { scene, animations } = await this.app.loader.load(url, this.name);
+      // index存储
+      const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(
+        url,
+        undefined,
+        this.name
+      );
+
+      if (size === 0) {
+        console.error('Model Size: 0');
+        this.removeFromParent();
+        return;
+      }
+
+      const { scene, animations } = await this.app.loader.load(accessibleUrl, size);
+
+      // const { scene, animations } = await this.app.loader.load(url, this.name);
       // const sceneName = scene.name;
       // scene.name = this.id;
       scene._createUniqueName();
