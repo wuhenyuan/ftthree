@@ -53,7 +53,7 @@ class LoaderManager {
 
   loadFiles() {}
 
-  load(url, source, size) {
+  load(url, source = '', size) {
     // debugger;
     let _url = url;
     let extension;
