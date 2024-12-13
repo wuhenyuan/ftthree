@@ -22,6 +22,7 @@ import {
   // DisplayP3ColorSpace,
   // LinearDisplayP3ColorSpace
 } from 'three';
+import PathPointHeatMapNode from '../object/node/line/PathPointHeatMapNode';
 /**
  * @description 相机类型
  * @enum {string}
@@ -91,6 +92,7 @@ const ProxyMappingType = {
   spriteLine: 'SpriteLine',
   flowCurve: 'FlowCurve',
   soildLine: 'SoildLine',
+  pathPointHeatMap: 'PathPointHeatMap',
   curveLine: 'CurveLine',
   flowLine: 'FlowLine',
   repeatWall: 'RepeatWall',
@@ -140,6 +142,7 @@ const NodeMappingType = {
   spriteLine: 'SpriteLine',
   flowCurve: 'FlowCurve',
   soildLine: 'SoildLine',
+  pathPointHeatMap: 'PathPointHeatMap',
   curveLine: 'CurveLine',
   flowLine: 'FlowLine',
   repeatWall: 'RepeatWall',

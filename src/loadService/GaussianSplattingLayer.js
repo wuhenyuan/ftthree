@@ -61,28 +61,31 @@ class GuassianSplattingLayer {
     // );
     // return this.model;
     // this.model
-    // .addSplatScene(url, {
-    // showLoadingUI: false,
-    // progressiveLoad: true
-    // })
-    // .then(e => {
-    // console.log('e', e);
-    // console.log('this.model', this.model);
-    // this.model.start();
-    // })
+    //   .addSplatScene(url, {
+    //     showLoadingUI: false,
+    //     progressiveLoad: true
+    //   })
+    //   .then(e => {
+    //     console.log('e', e);
+    //     console.log('this.model', this.model);
+    //     this.model.start();
+    //   });
     // return this.model;
-    return this.model
-      .addSplatScene(url, {
-        progressiveLoad: true
-      })
-      .then(e => {
-        console.log('e', e);
-        return e;
-      })
-      .catch(error => {
-        console.error('Error loading splat scene:', error);
-        throw error;
-      });
+    return new Promise((resolve, reject) => {
+      this.model
+        .addSplatScene(url, {
+          showLoadingUI: false,
+          progressiveLoad: true
+        })
+        .then(() => {
+          // this.model.start();
+          resolve(this.model);
+        })
+        .catch(error => {
+          console.error('Error loading splat scene:', error);
+          reject(error);
+        });
+    });
   }
 }
 export default GuassianSplattingLayer;

@@ -105,8 +105,7 @@ class LoaderManager {
           this.progressManager.setModelSize(_url, blob.size);
         };
 
-        onDecrypted({size})
-
+        onDecrypted({ size });
 
         const onError = () => {
           this.progressManager.removeModelUrl(_url);
@@ -175,7 +174,10 @@ class LoaderManager {
       case 'splat':
       case 'ply':
       case 'ksplat':
-        result = Promise.resolve(this.guassianSplattingLoader.addGuassianLayer(_url));
+        // result = Promise.resolve(this.guassianSplattingLoader.addGuassianLayer(_url));
+        result = this.guassianSplattingLoader.addGuassianLayer(url);
+        // result = await this.guassianSplattingLoader.addGuassianLayer(url);
+        console.log('Loaded result:', result);
         break;
       default:
         // eslint-disable-next-line prefer-promise-reject-errors

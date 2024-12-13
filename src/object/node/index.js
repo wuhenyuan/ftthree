@@ -8,6 +8,7 @@ import PointLightNode from './light/PointLightNode';
 import SpriteLineNode from './line/SpriteLineNode';
 import FlowCurveNode from './line/FlowCurveNode';
 import SoildLineNode from './line/SoildLineNode';
+import PathPointHeatMapNode from './line/PathPointHeatMapNode';
 import CurveLineNode from './line/CurveLineNode';
 import FlowLineNode from './line/FlowLineNode';
 import RiverLineNode from './line/RiverLineNode';
@@ -51,6 +52,7 @@ export default function registerNode(context) {
   context.registerNode(SpriteLineNode);
   context.registerNode(FlowCurveNode);
   context.registerNode(SoildLineNode);
+  context.registerNode(PathPointHeatMapNode);
   context.registerNode(CurveLineNode);
   context.registerNode(FlowLineNode);
   context.registerNode(RiverLineNode);

@@ -28,17 +28,43 @@ export default class GuassianProxy extends BaseProxy {
    *
    * @param {object} data - 数据
    */
+  // load(data) {
+  //   const { url } = data;
+  //   this._url = url;
+  //   const result = this.app.loader.load(url);
+  //   result.then((model)=>{
+  //     this.node.model = model;
+  //     this.node.add(model);
+  //   });
+  // }
+
   load(data) {
     const { url } = data;
     this._url = url;
-    const result = this.app.loader.load(url);
-    result.then((model)=>{
-      this.node.model = model;
-      this.node.add(model);
-      this.node.setSplatTreeToBoxLocal();
 
-    });
-    // this.render();
+    // 调用 loader 加载模型
+    const result = this.app.loader.load(url);
+
+    result
+      .then(model => {
+        // 检查模型是否加载成功
+        if (!model) {
+          throw new Error('Model loading failed.');
+        }
+
+        // 绑定模型到节点
+        this.node.model = model;
+        this.node.add(model);
+
+        if (typeof model.start === 'function') {
+          model.start();
+        }
+
+        console.log('Model loaded and added to the node:', model);
+      })
+      .catch(error => {
+        console.error('Error loading model:', error);
+      });
   }
 
   /**
@@ -104,7 +130,5 @@ export default class GuassianProxy extends BaseProxy {
     this.node = node;
   }
 
-
-  update() {
-  }
+  update() {}
 }

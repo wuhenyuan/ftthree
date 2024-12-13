@@ -10,7 +10,8 @@ import {
   UniformsUtils,
   UniformsLib,
   ShaderMaterial,
-  Color
+  Color,
+  Box3
 } from 'three';
 import Heatmap from 'heatmap.js';
 import Box3Mixin from '../../box/Box3Mixin';
@@ -81,10 +82,23 @@ export default class BasicHeatMapNode extends BaseNode {
     return _tempSize;
   }
 
+  getPointsSize(points) {
+    const box = new Box3();
+
+    points.forEach(({ x, y }) => {
+      const point = new Vector3(x, 0, y);
+      box.expandByPoint(point);
+    });
+
+    const size = new Vector3();
+    box.getSize(size);
+
+    return size;
+  }
+
   get2DMesh(texture, width, height) {
     const material = new MeshBasicMaterial({
       map: texture,
-      // side: DoubleSide,
       // color: new Color('#00ff00'),
       transparent: true,
       opacity: 1
@@ -109,39 +123,74 @@ export default class BasicHeatMapNode extends BaseNode {
   createHeatMap({
     points,
     heatmapCanvans,
-    boundaryHeight: width,
+    boundaryWidth: width,
     boundaryHeight: height,
     max,
     heatmapOption,
     height: meshHeight,
     dimension,
-    // valueMax,
-    // valueMin,
-    // colorMax,
-    // colorMin,
-    // alpha
+    valueMax,
+    valueMin,
+    colorMax,
+    colorMin
   }) {
-    const heatMapData = {
-      max,
-      min: 0,
-      data: points
+    // const gradientColors = {
+    //   '.1': colorMin || '#009acf',
+    //   '.5': '#FFFF33',
+    //   '.8': colorMax || '#FF6000'
+    // };
+    const gradientColors = {
+      '.1': colorMin || '#009acf',
+      '.3': '#00FF00',
+      '.5': '#FFFF33',
+      '.7': '#FF6600',
+      '.9': colorMax || '#FF3333'
     };
     const heatmapInstance = Heatmap.create({
       container: heatmapCanvans,
       blur: heatmapOption ? heatmapOption.blur : '.8',
-      radius: heatmapOption ? heatmapOption.radius : 28,
+      radius: heatmapOption ? heatmapOption.radius : 38,
       valueField: heatmapOption ? heatmapOption.valueField : 'value',
-      gradient: heatmapOption ? heatmapOption.gradient : colorSpace
+      gradient: heatmapOption && heatmapOption.gradient ? heatmapOption.gradient : gradientColors
     });
-    heatmapInstance.setData(heatMapData);
+    // heatmapInstance.setData(heatMapData);
+    heatmapInstance.setData({
+      max: max || valueMax,
+      min: max ? 0 : valueMin,
+      data: points.map(p => ({
+        x: p.x + 200, // 手动偏移点的坐标
+        y: p.y + 150,
+        value: p.value
+      }))
+    });
     heatmapInstance.repaint();
     this.heatmapInstance = heatmapInstance;
-    const texture = new Texture(heatmapInstance._renderer.canvas);
+
+    const { canvas } = heatmapInstance._renderer;
+
+    const textureWidth = canvas.width;
+    const textureHeight = canvas.height;
+
+    const texture = new Texture(canvas);
     texture.minFilter = LinearFilter;
     texture.magFilter = LinearFilter;
     texture.encoding = sRGBEncoding;
+
+    const textureAspectRatio = textureWidth / textureHeight;
+    const geometryAspectRatio = width / height;
+
+    let adjustedWidth = width;
+    let adjustedHeight = height;
+
+    if (textureAspectRatio > geometryAspectRatio) {
+      adjustedHeight = width / textureAspectRatio;
+    } else {
+      adjustedWidth = height * textureAspectRatio;
+    }
+
     if (dimension === '2d') {
-      const { material, geometry } = this.get2DMesh(texture, width, height);
+      const { material, geometry } = this.get2DMesh(texture, adjustedWidth, adjustedHeight);
+
       texture.needsUpdate = true;
       texture.dispose();
       this.basicHeatMap = new Mesh(geometry, material);
@@ -150,32 +199,62 @@ export default class BasicHeatMapNode extends BaseNode {
         heightMap: { value: texture },
         heightRatio: { value: meshHeight }
       };
-      const { material, geometry } = this.get3DMesh(uniforms, width, height);
+      const { material, geometry } = this.get3DMesh(uniforms, adjustedWidth, adjustedHeight);
       texture.needsUpdate = true;
       texture.dispose();
       this.basicHeatMap = new Mesh(geometry, material);
     }
   }
 
-  updateHeatMap() {
+  updateHeatMap({ valueMax, valueMin, colorMax, colorMin, radius, blur, points }) {
+    // 更新实例属性
+    if (valueMax !== undefined) this.valueMax = valueMax;
+    if (valueMin !== undefined) this.valueMin = valueMin;
+    if (colorMax !== undefined) this.colorMax = colorMax;
+    if (colorMin !== undefined) this.colorMin = colorMin;
+    if (points !== undefined) this.points = points;
+
     const heatMapData = {
       max: this.valueMax,
       min: this.valueMin,
-      data: this.points
+      data: this.points.map(p => ({
+        x: p.x + 200, // 偏移点
+        y: p.y + 150,
+        value: p.value
+      }))
     };
+
     this.heatmapInstance.setData(heatMapData);
+
+    // const gradientColors = {
+    //   0: this.colorMin || 'blue',
+    //   1: this.colorMax || 'red'
+    // };
+    const gradientColors = {
+      '.1': this.colorMin || '#009acf',
+      '.3': '#00FF00',
+      '.5': '#FFFF33',
+      '.7': '#FF6600',
+      '.9': this.colorMax || '#FF3333'
+    };
+    const updatedConfig = { gradient: gradientColors };
+    if (radius !== undefined) updatedConfig.radius = radius;
+    if (blur !== undefined) updatedConfig.blur = blur;
+
+    this.heatmapInstance.configure(updatedConfig);
     this.heatmapInstance.repaint();
+
     this.updateTexture();
   }
 
   updateTexture() {
-    if (this._basicHeatMap) {
+    if (this.basicHeatMap) {
       const texture = new Texture(this.heatmapInstance._renderer.canvas);
       texture.minFilter = LinearFilter;
       texture.magFilter = LinearFilter;
       texture.encoding = sRGBEncoding;
       texture.needsUpdate = true;
-      this._basicHeatMap.material.uniforms.heightMap.value = texture;
+      this.basicHeatMap.material.map = texture;
     }
   }
 

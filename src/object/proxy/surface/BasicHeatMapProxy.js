@@ -13,8 +13,8 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this._tempSize = null;
     this._path = [];
     this._density = 1500;
-    this._valueMax = 60;
-    this._valueMin = 20;
+    this._valueMax = 100;
+    this._valueMin = 10;
     this._colorMax = '#FF6000';
     this._colorMin = '#009acf';
     this._alpha = 1;
@@ -57,7 +57,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
    */
   set path(value) {
     this._path = value || [];
-    if (!this.points && value.length > 3) this.initBasicHeatMap();
+    if (this.points.length === 0 && value.length > 3) this.initBasicHeatMap();
     if (this.basicHeatMap) this.updateSize();
   }
 
@@ -128,11 +128,15 @@ export default class BasicHeatMapProxy extends BaseProxy {
   }
 
   get colorMin() {
-    return this.colorMin;
+    return this._colorMin;
   }
 
   updateSize() {
-    this._tempSize = this.node.getSize(this.path);
+    if(this.path.length>0){
+      this._tempSize = this.node.getSize(this.path);
+    }else{
+      this._tempSize = this.node.getPointsSize(this.points);
+    }
     this.basicHeatMap.scale.x = this._tempSize.x / this._size.x;
     this.basicHeatMap.scale.y = this._tempSize.z / this._size.z;
     this.basicHeatMap.updateMatrixWorld(true);
@@ -153,6 +157,11 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this.points = points;
   }
 
+  updateHeatMap({ valueMax, valueMin, colorMax, colorMin, radius,blur,points}) {
+
+    this.node.updateHeatMap({ valueMax, valueMin, colorMax, colorMin,radius,blur, points:points || this.points });
+  }
+
   initBasicHeatMap(isUpdate = false) {
     const canvasWidth = this.app.size[0];
     const canvasHeight = this.app.size[1];
@@ -168,7 +177,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
 
     this.heatmapCanvans = heatmapCanvans;
 
-    if (!this.points) {
+    if (!this.points.length) {
       this.getPoints();
 
       if (!isUpdate) {
@@ -234,9 +243,6 @@ export default class BasicHeatMapProxy extends BaseProxy {
       const boundaryWidth = maxX - minX;
       const boundaryHeight = maxY - minY;
 
-      console.log('boundaryWidth:', boundaryWidth);
-      console.log('boundaryHeight:', boundaryHeight);
-      console.log('max:', max);
       this.heatMapInfo = {
         points: this.points,
         boundaryHeight,
@@ -250,10 +256,14 @@ export default class BasicHeatMapProxy extends BaseProxy {
       heatmapCanvans,
       boundaryWidth: this.heatMapInfo.boundaryWidth,
       boundaryHeight: this.heatMapInfo.boundaryHeight,
-      max: this.heatMapInfo.max,
+      max: null,
       heatmapOption: this.heatmapOption,
       height: this.height,
-      dimension: this.dimension
+      dimension: this.dimension,
+      valueMax: this.valueMax,
+      valueMin: this.valueMin,
+      colorMax: this.colorMax,
+      colorMin: this.colorMin
     });
     // this.basicHeatMap.rotateX(Math.PI / 2);
     this.basicHeatMap.rotateX(-Math.PI / 2);
@@ -262,14 +272,16 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this.basicHeatMap.renderOrder = 1;
 
     // 同步点集尺寸，方便后续修改mesh尺寸
-
     this.basicHeatMap.geometry.computeBoundingBox();
-    this.basicHeatMap.geometry.boundingBox.getSize(this._tempSize);
-    this.basicHeatMap.geometry.scale(
-      this._size.x / this._tempSize.x,
-      this._size.z / this._tempSize.y,
-      this._tempSize.z
-    );
+    this._tempSize = this.node.getPointsSize(this.points);
+    // this._size = this._tempSize;
+    this._size = this._tempSize.clone();
+    // this.basicHeatMap.geometry.boundingBox.getSize(this._tempSize);
+    // this.basicHeatMap.geometry.scale(
+    //   this._size.x / this._tempSize.x,
+    //   this._size.z / this._tempSize.y,
+    //   this._tempSize.z
+    // );
     if (isUpdate) this.updateSize();
   }
 
@@ -292,10 +304,10 @@ export default class BasicHeatMapProxy extends BaseProxy {
         super.deserialize(data);
         const {
           alpha,
-          // _valueMax,
-          // _valueMin,
-          // _colorMax,
-          // _colorMin,
+          valueMax,
+          valueMin,
+          colorMax,
+          colorMin,
           dimension,
           height,
           path,
@@ -303,18 +315,19 @@ export default class BasicHeatMapProxy extends BaseProxy {
           heatmapOption,
           points
         } = data;
+        this.valueMax = valueMax;
+        this.valueMin = valueMin;
+        this.colorMax = colorMax;
+        this.colorMin = colorMin;
         this.density = density || 1500;
         this.dimension = dimension;
-        this.height = height || 0;
-        this.path = path || [];
         this.points = points || [];
         this.heatmapOption = heatmapOption;
+        if (this.points.length > 0 && !this.basicHeatMap) this.initBasicHeatMap();
+        this.height = height || 0;
+        this.path = path || [];
         this.alpha = alpha;
-        // this.valueMax = _valueMax;
-        // this.valueMin =this.valueMax;
-        // if (this.path.length > 3) this.initBasicHeatMap();
-
-        this.initBasicHeatMap(true);
+        if (this.path.length > 3 && !this.basicHeatMap) this.initBasicHeatMap();
       }
     }
   }

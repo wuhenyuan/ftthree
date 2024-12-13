@@ -51,18 +51,6 @@ export default class GuassianNode extends BaseNode {
     }
   }
 
-  async setSplatTreeToBoxLocal() {
-    if (!this.model.splatMesh.getSplatTree()) await this.model.splatMesh.buildSplatTree();
-    const sceneMin = this.model.splatMesh.getSplatTree().subTrees[0].sceneMin.clone();
-    const sceneMax = this.model.splatMesh.getSplatTree().subTrees[0].sceneMax.clone();
-
-    const scaledMin = sceneMin.multiply(this.scale);
-    const scaledMax = sceneMax.multiply(this.scale);
-
-    this.boxLocal.min = scaledMin;
-    this.boxLocal.max = scaledMax;
-  }
-
   get model() {
     return this._model;
   }

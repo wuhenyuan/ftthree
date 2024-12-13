@@ -135,9 +135,13 @@ export default class BarHeatMapProxy extends BaseProxy {
    * @param {Object} newParams - 包含需要更新的属性的对象
    */
   updateProperties(newParams) {
-    // 更新实例属性
     Object.keys(newParams).forEach(key => {
-      if (key in this) {
+      if (
+        key in this &&
+        newParams[key] !== undefined &&
+        newParams[key] !== null &&
+        newParams[key] !== ''
+      ) {
         this[key] = newParams[key];
       }
     });

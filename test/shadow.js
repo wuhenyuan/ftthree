@@ -14,8 +14,38 @@ const container = document.querySelector('#app');
 
 const app = new App(container, config);
 
+// const pathPointHeatMap = app.create({
+//   id: '路径点热力图',
+//   type: 'pathPointHeatMap',
+//   index: '路径点热力图',
+//   name: '路径点热力图',
+//   faceCamera: false,
+//   colorMax: '#FF0000', // 最大值上限颜色（HEX 颜色值）
+//   colorMin: '#0000ff', // 最小值下限颜色（HEX 颜色值）
+//   valueMax: 1000, // 最大值上限
+//   valueMin: 200, // 最小值下限
+//   width: 40, // 路径宽度
+//   path: [
+//     { posittion: [-45.85, 0, 58.63], value: Math.floor(Math.random() * 1000) },
+//     { posittion: [39.95, 0, 62.23], value: Math.floor(Math.random() * 1000) },
+//     { posittion: [56.13, 0, -56.5], value: Math.floor(Math.random() * 1000) },
+//     { posittion: [-47.72, 0, -64.33], value: Math.floor(Math.random() * 1000) },
+//     { posittion: [-54.56, 0, 37.56], value: Math.floor(Math.random() * 1000) },
+//     { posittion: [31.85, 0, 48.03], value: Math.floor(Math.random() * 1000) },
+//     { posittion: [41.54, 0, -34.69], value: Math.floor(Math.random() * 1000) },
+//     { posittion: [-28.26, 0, -37.55], value: Math.floor(Math.random() * 1000) },
+//     { posittion: [-32.55, 0, 15.82], value: Math.floor(Math.random() * 1000) },
+//     { posittion: [5.31, 0, 21.75], value: Math.floor(Math.random() * 1000) },
+//     { posittion: [11.25, 0, -10.45], value: Math.floor(Math.random() * 1000) },
+//     { posittion: [-15.65, 0, -11.24], value: Math.floor(Math.random() * 1000) }
+//   ],
+//   visible: true,
+//   alpha: 1 // 透明度，0：完全透明；1：完全不透明
+// });
 
+// pathPointHeatMap.focus();
 
+// path: [-24.36, 0, 27.8, 24.6, 0, 37.32, 32.59, 0, -9.33, 22.83, 0, -30.66, -35.68, 0, -30.21],
 // app.create({
 //   id: '柱状热力图',
 //   type: 'barHeatMap',
@@ -67,5 +97,73 @@ const app = new App(container, config);
 //   ],
 //   visible: true
 // });
+
+const basicHeatMap = app.create({
+  index: '基础热力图',
+  name: '基础热力图',
+  radius: 125,
+  height: 10,
+  blur: 0.7,
+  visible: true,
+  dimension: '2d',
+  colorMax: '#FF3333', // // 最大值颜色（HEX 颜色值）
+  colorMin: '#00008B', // 最小值颜色（HEX 颜色值）
+  valueMax: 80, // 数据最大值上限
+  valueMin: 10, // 数据最小值下限
+  points: [ // 定义图层可视化数据
+    { x: 0, y: 0, value: 40 },
+    { x: 200, y: 0, value: 50 },
+    { x: 400, y: 0, value: 60 },
+    { x: 600, y: 0, value: 70 },
+    { x: 800, y: 0, value: 80 },
+    { x: 1000, y: 0, value: 90 },
+    { x: 0, y: 200, value: 60 },
+    { x: 200, y: 200, value: 70 },
+    { x: 400, y: 200, value: 80 },
+    { x: 600, y: 200, value: 90 },
+    { x: 800, y: 200, value: 100 },
+    { x: 1000, y: 200, value: 110 },
+    { x: 0, y: 400, value: 70 },
+    { x: 200, y: 400, value: 80 },
+    { x: 400, y: 400, value: 90 },
+    { x: 600, y: 400, value: 100 },
+    { x: 800, y: 400, value: 110 },
+    { x: 1000, y: 400, value: 120 },
+    { x: 0, y: 600, value: 80 },
+    { x: 200, y: 600, value: 90 },
+    { x: 400, y: 600, value: 100 },
+    { x: 600, y: 600, value: 110 },
+    { x: 800, y: 600, value: 120 },
+    { x: 1000, y: 600, value: 130 },
+  ],
+  type: 'ftHeatMap',
+  id: '基础热力图',
+  heatmapOption: {
+    radius: 125,
+    blur: 0.7
+  }
+});
+basicHeatMap.focus();
+
+// const basicHeatMap = app.create({
+//   id: '基础热力图-1',
+//   type: 'ftHeatMap',
+//   index: '基础热力图-1',
+//   name: '基础热力图-1',
+//   title: '基础热力图',
+//   img: 'version-test/assets/scene/cover/ftHeatMap.png',
+//   loaded: true,
+//   objId: 174354,
+//   showSubComponent: false,
+//   surfaceType: 'ftHeatMap',
+//   path: [-146.51, 0, -165.21, 146.51, 0, 165.21],
+//   dimension: '2d',
+//   height: 100,
+//   isLock: false,
+//   visible: true,
+//   paintStatus: true,
+//   position: [-68.48956359804545, 0.01, 178.07872915477077]
+// });
+// basicHeatMap.focus();
 
 window.ftApp = app;

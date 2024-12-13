@@ -16,6 +16,7 @@ import SpotLightProxy from './SpotLightProxy';
 import SpriteLineProxy from './line/SpriteLineProxy';
 import FlowCurveProxy from './line/FlowCurveProxy';
 import SoildLineProxy from './line/SoildLineProxy';
+import PathPointHeatMapProxy from './line/PathPointHeatMapProxy';
 import CurveLineProxy from './line/CurveLineProxy';
 import RiverLineProxy from './line/RiverLineProxy';
 import SimpleRiverLineProxy from './line/SimpleRiverLineProxy';
@@ -63,6 +64,7 @@ export default function registerProxy(context) {
   context.registerProxy(SpriteLineProxy);
   context.registerProxy(FlowCurveProxy);
   context.registerProxy(SoildLineProxy);
+  context.registerProxy(PathPointHeatMapProxy);
   context.registerProxy(CurveLineProxy);
   context.registerProxy(FlowLineProxy);
   context.registerProxy(RiverLineProxy);
