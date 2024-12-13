@@ -126,7 +126,7 @@ export async function decryptDataToBlob(data) {
   if (typeof data === 'object') {
     result = await data.arrayBuffer().then(res => res);
   } else {
-    result = await fetch(url)
+    result = await fetch(data)
       .then(response => {
         if (response.status === 404) {
           throw Error('404');

@@ -127,11 +127,7 @@ export default class ModelProxy extends EffectProxy {
     try {
       this.app.on(_loadingError.type, this._logLoadingError, this);
       // index存储
-      const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(
-        url,
-        undefined,
-        this.name
-      );
+      const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(url, this.name);
 
       if (size === 0) {
         console.error('Model Size: 0');
