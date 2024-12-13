@@ -77,6 +77,14 @@ export default class StandardStyle extends MaterialStyle {
     this.animationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
     this.signRegistMapAnimation = false;
 
+    this.mapUvs = null;
+    this.metalnessMapUvs = null;
+    this.bumpMapUvs = null;
+    this.normalMapUvs = null;
+    this.emissiveMapUvs = null;
+    this.roughnessMapUvs = null;
+    this.alphaMapUvs = null;
+
     this.traverse(el => {
       this.changeMaterial(el, material => {
         material._getOriginal();
@@ -156,38 +164,60 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   resetUv(data) {
-    const newProp = {
-      UScale: 'mapRepeatX',
-      VScale: 'mapRepeatY',
-      UOffset: 'mapOffsetX',
-      VOffset: 'mapOffsetY',
-      uvRotate: 'mapRotation',
-      wrapS: 'xMapAnimationFactor',
-      wrapT: 'yMapAnimationFactor',
-      VFlip: 'mapFlipY',
-      anisotropy: 'mapAnisotropy'
-    };
-    const repeatType = {
-      ClampToEdgeWrapping: 'clamp',
-      RepeatWrapping: 'repeat',
-      MirroredRepeatWrapping: 'mirror'
-    };
-    // 单独处理UVs数据
     Maps.forEach(mapName => {
-      // 存在对应map的uv数据, 没有则使用全局的数据
-      if (this[mapName] && data[`${mapName}repeatType`]) {
-        this.setMapUv(mapName, 'mapWrapX', repeatType[data[`${mapName}repeatType`]]);
-        this.setMapUv(mapName, 'mapWrapY', repeatType[data[`${mapName}repeatType`]]);
-        // this.mapWrapX = repeatType[data[`${mapName}repeatType`]];
-        // this.mapWrapY = repeatType[data[`${mapName}repeatType`]];
-        ['UScale', 'VScale', 'uvRotate', 'UOffset', 'VOffset', 'VFlip', 'anisotropy'].forEach(
-          propName => {
-            this.setMapUv(mapName, newProp[propName], data[`${mapName}${propName}`]);
-          }
-        );
+      const uvObjName = `${mapName}Uvs`;
+      const uvPropObj = data[uvObjName];
+      if (uvPropObj) {
+        // this.setMapUv(mapName, 'mapWrapX', uvPropObj.repeatType);
+        // this.setMapUv(mapName, 'mapWrapY', uvPropObj.repeatType);
+        [
+          'mapWrapX',
+          'mapWrapY',
+          'mapRepeatX',
+          'mapRepeatY',
+          'mapRotation',
+          'mapOffsetX',
+          'mapOffsetY',
+          'mapFlipY',
+          'mapAnisotropy'
+        ].forEach(propName => this.setMapUv(mapName, propName, uvPropObj[propName]));
       }
     });
   }
+
+  // resetUv(data) {
+  //   const newProp = {
+  //     UScale: 'mapRepeatX',
+  //     VScale: 'mapRepeatY',
+  //     UOffset: 'mapOffsetX',
+  //     VOffset: 'mapOffsetY',
+  //     uvRotate: 'mapRotation',
+  //     wrapS: 'xMapAnimationFactor',
+  //     wrapT: 'yMapAnimationFactor',
+  //     VFlip: 'mapFlipY',
+  //     anisotropy: 'mapAnisotropy'
+  //   };
+  //   const repeatType = {
+  //     ClampToEdgeWrapping: 'clamp',
+  //     RepeatWrapping: 'repeat',
+  //     MirroredRepeatWrapping: 'mirror'
+  //   };
+  //   // 单独处理UVs数据
+  //   Maps.forEach(mapName => {
+  //     // 存在对应map的uv数据, 没有则使用全局的数据
+  //     if (this[mapName] && data[`${mapName}repeatType`]) {
+  //       this.setMapUv(mapName, 'mapWrapX', repeatType[data[`${mapName}repeatType`]]);
+  //       this.setMapUv(mapName, 'mapWrapY', repeatType[data[`${mapName}repeatType`]]);
+  //       // this.mapWrapX = repeatType[data[`${mapName}repeatType`]];
+  //       // this.mapWrapY = repeatType[data[`${mapName}repeatType`]];
+  //       ['UScale', 'VScale', 'uvRotate', 'UOffset', 'VOffset', 'VFlip', 'anisotropy'].forEach(
+  //         propName => {
+  //           this.setMapUv(mapName, newProp[propName], data[`${mapName}${propName}`]);
+  //         }
+  //       );
+  //     }
+  //   });
+  // }
 
   enter() {
     if (this.entering) return;
@@ -925,6 +955,11 @@ export default class StandardStyle extends MaterialStyle {
   // 给对应的map设置对应的uv
   setMapUv(map, prop, value) {
     if (!this[map]) return;
+    const uvObjName = `${map}Uvs`;
+    if (!this[uvObjName]) {
+      this[uvObjName] = {};
+    }
+    this[uvObjName][prop] = value;
 
     if (prop === 'mapWrapX' || prop === 'mapWrapY') {
       // eslint-disable-next-line no-param-reassign

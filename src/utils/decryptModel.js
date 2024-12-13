@@ -39,7 +39,7 @@ const handleArrayDivideEqually = (array, partNum) => {
  * @param {*} array - 数组
  * @returns
  */
-const handleOverturnArray = (array) => {
+const handleOverturnArray = array => {
   const res = array;
   const len = array.length - 1;
   for (let index = 0; index < len / 2; index++) {
@@ -87,32 +87,58 @@ export async function decryptModel(url, blob) {
       // 测试
       // handleDownloadBlob(blob, fileType);
     };
-    reader.onerror = (e) => {
-      reject(e)
+    reader.onerror = e => {
+      reject(e);
     };
   });
-
 }
-
 
 /**
  * 模型解密
  *
  * @param {*} url - 资源的url
  */
-export  async function decryptUrlToBlob(url) {
+export async function decryptUrlToBlob(url) {
   const data = await fetch(url)
-    .then((response) => {
+    .then(response => {
       if (response.status === 404) {
         throw Error('404');
       }
       return response.arrayBuffer();
     })
-    .then((res) => {
+    .then(res => {
       return res;
     });
   const byteList = new Uint8Array(data);
-  const isFtb = byteList.subarray(0,3).join('') === CONTENTPREFIX;
+  const isFtb = byteList.subarray(0, 3).join('') === CONTENTPREFIX;
+  // 为ftb内容前缀则解密，否则直接返回
+  const blob = new Blob(isFtb ? decrypt(byteList.slice(3)) : [byteList]);
+  return blob;
+}
+
+/**
+ * 模型解密
+ *
+ * @param {*} data - 资源的url或者blob
+ */
+export async function decryptDataToBlob(data) {
+  let result;
+  if (typeof data === 'object') {
+    result = await data.arrayBuffer().then(res => res);
+  } else {
+    result = await fetch(data)
+      .then(response => {
+        if (response.status === 404) {
+          throw Error('404');
+        }
+        return response.arrayBuffer();
+      })
+      .then(res => {
+        return res;
+      });
+  }
+  const byteList = new Uint8Array(result);
+  const isFtb = byteList.subarray(0, 3).join('') === CONTENTPREFIX;
   // 为ftb内容前缀则解密，否则直接返回
   const blob = new Blob(isFtb ? decrypt(byteList.slice(3)) : [byteList]);
   return blob;
@@ -124,7 +150,7 @@ export  async function decryptUrlToBlob(url) {
  * @param {*} url - 资源的url
  */
 export default async function decryptUrl(url) {
-  try{
+  try {
     const blob = await decryptUrlToBlob(url);
     return URL.createObjectURL(blob);
   } catch (e) {
@@ -136,4 +162,4 @@ export default async function decryptUrl(url) {
 
   // 测试
   // handleDownloadBlob(blob, fileType);
-};
+}

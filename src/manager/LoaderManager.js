@@ -53,7 +53,7 @@ class LoaderManager {
 
   loadFiles() {}
 
-  async load(url, uuid = '') {
+  load(url, source = '', size) {
     // debugger;
     let _url = url;
     let extension;
@@ -68,7 +68,7 @@ class LoaderManager {
     } else if (_url.indexOf(`base64`) !== -1) {
       extension = 'base64';
     } else {
-      extension = ObjectUtils.utilsGetFileType(_url);
+      extension = ObjectUtils.utilsGetFileType(source || _url);
     }
 
     if (this._cache.get(cacheKey)) {
@@ -81,10 +81,10 @@ class LoaderManager {
       case 'glb':
       case 'gltf': {
         // index存储
-        const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(url, undefined, uuid);
-        if (size === 0) console.error('Model Size: 0');
+        // const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(url, undefined, uuid);
+        // if (size === 0) console.error('Model Size: 0');
 
-        _url = accessibleUrl;
+        // _url = accessibleUrl;
 
         this.progressManager.recordModelUrl(_url);
         const onProgress = xhr => {

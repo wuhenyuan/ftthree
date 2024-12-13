@@ -11,7 +11,8 @@ export default class BoxHelper extends BaseHelper {
     this.node.material = new MeshBasicMaterial({
       color:0xffff00,
       depthTest: false,
-      depthWrite: false
+      depthWrite: false,
+      fog: false
     });
     this.node.isBoxHelper = true;
     this.ignoreRaycast = true;

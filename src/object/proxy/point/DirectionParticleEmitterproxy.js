@@ -21,9 +21,9 @@ export default class DirectionParticleEmitterProxy extends ParticleEmitterProxy 
     // const transformControls = new TransformControls(this.app.camera, this.app.renderer.domElement);
     // const transform = new TransformController(this.app);
     // transform.attach(this);
-    setTimeout(() => {
-      this.app.transform.attach(this);
-    }, 2000);
+    // setTimeout(() => {
+    //   this.app.transform.attach(this);
+    // }, 2000);
   }
 
   /**

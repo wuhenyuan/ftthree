@@ -36,12 +36,12 @@ export default class Indexdb {
     // console.log('Generated URL:', url);
   }
 
-  async resolveMedia(url, index, name) {
+  async resolveMedia(url, name) {
     // const absoluteUrl = new URL(url, window.location).href;
 
     // const absoluteUrl = this.getAccessibleUrl(url);
 
-    const cacheKey = `${url}|${index}`;
+    const cacheKey = `${url}`;
     // const cacheKey = index;
 
     if (resolveMediaCache.has(cacheKey)) return resolveMediaCache.get(cacheKey);
@@ -71,11 +71,10 @@ export default class Indexdb {
         // console.log(accessibleUrl, 11111111);
         // console.log(files.data.url, 2222222222);
         return { accessibleUrl: files.data.url, contentType, size: files.data.size };
-      // eslint-disable-next-line no-else-return
+        // eslint-disable-next-line no-else-return
       } else {
         return { accessibleUrl, contentType };
       }
-      
     })();
 
     resolveMediaCache.set(cacheKey, request);
@@ -156,13 +155,12 @@ export default class Indexdb {
   clear() {
     // resolveUrlCache.clear();
     resolveMediaCache.forEach(el => {
-      el.then((result) => {
+      el.then(result => {
         setTimeout(() => {
-          URL.revokeObjectURL(result.accessibleUrl)
+          URL.revokeObjectURL(result.accessibleUrl);
         }, 3000);
-      })
-
-    })
+      });
+    });
     resolveMediaCache.clear();
   }
 }

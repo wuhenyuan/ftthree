@@ -13,7 +13,7 @@ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { LoadingManager } from 'three';
 import GLTFInstancingExtension from './EXT_mesh_gpu_instancing';
-import { decryptUrlToBlob } from '../utils/decryptModel';
+// import { decryptUrlToBlob } from '../utils/decryptModel';
 
 /**
  * @description glb模型图层
@@ -67,29 +67,29 @@ class GlbLayer {
   addGltfModel(url, key, config, callback, onProgress, onDecrypted, onError) {
     // decryptUrlToBlob(url)
     //   .then(blob => {
-        // onDecrypted?.(blob);
-        // const newUrl = URL.createObjectURL(blob);
-        this.gltfLoader.load(
-          url,
-          obj => {
-            const { scene, animations } = obj;
-            scene.name = key;
-            scene.userData.config = config;
-            callback(scene, animations);
-          },
-          onProgress,
-          error => {
-            console.error(error);
-          }
-        );
-      // })
-      // .catch(e => {
-      //   if (e.message === '404') {
-      //     onError?.();
-      //   } else {
-      //     console.log(e);
-      //   }
-      // });
+    // onDecrypted?.(blob);
+    // const newUrl = URL.createObjectURL(blob);
+    this.gltfLoader.load(
+      url,
+      obj => {
+        const { scene, animations } = obj;
+        scene.name = key;
+        scene.userData.config = config;
+        callback(scene, animations);
+      },
+      onProgress,
+      error => {
+        console.error(error);
+      }
+    );
+    // })
+    // .catch(e => {
+    //   if (e.message === '404') {
+    //     onError?.();
+    //   } else {
+    //     console.log(e);
+    //   }
+    // });
   }
 
   /**

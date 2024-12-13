@@ -309,8 +309,12 @@ class App {
     const { renderer } = this.EffectManager.bloomComposer;
     const oldShadowMapEnabled = this.EffectManager.bloomComposer.renderer.shadowMap.enabled;
     // 重置bloom纹理颜色
+
     const _beforeRender = () => {
-      renderer.setClearColor(0, 0, 0, 1);
+      // 非剖切不需要重新设置
+      if (!this._clippingModel) return;
+      // renderer.setClearColor(0, 0, 0, 1);
+      renderer.setClearColor('#000000');
       renderer.clear();
     };
     this.scene.addEventListener(_onBeforeRenderEvent.type, _beforeRender);
@@ -559,7 +563,8 @@ class App {
       texts = [],
       tileSets = [],
       guassians = [],
-      projectVideo = []
+      projectVideo = [],
+      particle = []
     } = params;
     const loading = res => {
       if (params.loading) params.loading(res);
@@ -588,7 +593,8 @@ class App {
       .concat(layers)
       .concat(effects)
       .concat(texts)
-      .concat(spaceEffect || []);
+      .concat(spaceEffect || [])
+      .concat(particle);
 
     const allObjects = nonProjectVideoObjects.concat(projectVideo);
 
