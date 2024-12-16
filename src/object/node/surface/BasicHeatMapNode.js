@@ -62,6 +62,15 @@ export default class BasicHeatMapNode extends BaseNode {
     this.isBasicHeatMapNode = true;
     this.isEntityNode = true;
     this._basicHeatMap = null;
+    this._points = [];
+  }
+
+  get points() {
+    return this._points;
+  }
+
+  set points(value) {
+    this._points = value;
   }
 
   get basicHeatMap() {
@@ -206,6 +215,43 @@ export default class BasicHeatMapNode extends BaseNode {
     }
   }
 
+  // updateHeatMap({ valueMax, valueMin, colorMax, colorMin, radius, blur, points }) {
+  //   // 更新实例属性
+  //   if (valueMax !== undefined) this.valueMax = valueMax;
+  //   if (valueMin !== undefined) this.valueMin = valueMin;
+  //   if (colorMax !== undefined) this.colorMax = colorMax;
+  //   if (colorMin !== undefined) this.colorMin = colorMin;
+  //   if (points !== undefined) this.points = points;
+
+  //   const heatMapData = {
+  //     max: this.valueMax,
+  //     min: this.valueMin,
+  //     data: this.points.map(p => ({
+  //       x: p.x + 200, // 偏移点
+  //       y: p.y + 150,
+  //       value: p.value
+  //     }))
+  //   };
+
+  //   this.heatmapInstance.setData(heatMapData);
+
+  //   const gradientColors = {
+  //     '.1': this.colorMin || '#009acf',
+  //     '.3': '#00FF00',
+  //     '.5': '#FFFF33',
+  //     '.7': '#FF6600',
+  //     '.9': this.colorMax || '#FF3333'
+  //   };
+
+  //   const updatedConfig = { gradient: gradientColors };
+  //   if (radius !== undefined) updatedConfig.radius = radius;
+  //   if (blur !== undefined) updatedConfig.blur = blur;
+
+  //   this.heatmapInstance.configure(updatedConfig);
+  //   this.heatmapInstance.repaint();
+
+  //   this.updateTexture();
+  // }
   updateHeatMap({ valueMax, valueMin, colorMax, colorMin, radius, blur, points }) {
     // 更新实例属性
     if (valueMax !== undefined) this.valueMax = valueMax;
@@ -214,6 +260,29 @@ export default class BasicHeatMapNode extends BaseNode {
     if (colorMin !== undefined) this.colorMin = colorMin;
     if (points !== undefined) this.points = points;
 
+    // 如果需要更新 radius 或 blur，重建 heatmapInstance
+    if (radius !== undefined || blur !== undefined) {
+      const gradientColors = {
+        '.1': this.colorMin || '#009acf',
+        '.3': '#00FF00',
+        '.5': '#FFFF33',
+        '.7': '#FF6600',
+        '.9': this.colorMax || '#FF3333'
+      };
+
+      const newConfig = {
+        container: this.heatmapInstance._renderer.canvas.parentElement,
+        radius: radius || this.heatmapInstance._config.radius,
+        blur: blur || this.heatmapInstance._config.blur,
+        gradient: gradientColors
+      };
+
+      // 销毁旧实例
+      this.heatmapInstance._renderer.canvas.parentElement.innerHTML = ''; // 清空旧容器
+      this.heatmapInstance = Heatmap.create(newConfig); // 创建新实例
+    }
+
+    // 更新数据
     const heatMapData = {
       max: this.valueMax,
       min: this.valueMin,
@@ -225,36 +294,31 @@ export default class BasicHeatMapNode extends BaseNode {
     };
 
     this.heatmapInstance.setData(heatMapData);
-
-    // const gradientColors = {
-    //   0: this.colorMin || 'blue',
-    //   1: this.colorMax || 'red'
-    // };
-    const gradientColors = {
-      '.1': this.colorMin || '#009acf',
-      '.3': '#00FF00',
-      '.5': '#FFFF33',
-      '.7': '#FF6600',
-      '.9': this.colorMax || '#FF3333'
-    };
-    const updatedConfig = { gradient: gradientColors };
-    if (radius !== undefined) updatedConfig.radius = radius;
-    if (blur !== undefined) updatedConfig.blur = blur;
-
-    this.heatmapInstance.configure(updatedConfig);
     this.heatmapInstance.repaint();
 
+    // 更新纹理
     this.updateTexture();
   }
 
   updateTexture() {
     if (this.basicHeatMap) {
+      // 销毁旧的纹理
+      if (this.basicHeatMap.material.map) {
+        this.basicHeatMap.material.map.dispose();
+      }
+
+      // 创建新的纹理并赋值
       const texture = new Texture(this.heatmapInstance._renderer.canvas);
       texture.minFilter = LinearFilter;
       texture.magFilter = LinearFilter;
       texture.encoding = sRGBEncoding;
       texture.needsUpdate = true;
+
+      // 替换材质的 map 属性
       this.basicHeatMap.material.map = texture;
+
+      // 确保材质更新
+      this.basicHeatMap.material.needsUpdate = true;
     }
   }
 

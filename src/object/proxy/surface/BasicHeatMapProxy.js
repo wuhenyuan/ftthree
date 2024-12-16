@@ -25,14 +25,14 @@ export default class BasicHeatMapProxy extends BaseProxy {
   }
 
   set points(data) {
-    this._points = data;
+    this.node.points = data;
     if (this.node.heatmapInstance) {
       this.node.updateHeatMap();
     }
   }
 
   get points() {
-    return this._points;
+    return this.node.points;
   }
 
   /**
@@ -132,9 +132,9 @@ export default class BasicHeatMapProxy extends BaseProxy {
   }
 
   updateSize() {
-    if(this.path.length>0){
+    if (this.path.length > 0) {
       this._tempSize = this.node.getSize(this.path);
-    }else{
+    } else {
       this._tempSize = this.node.getPointsSize(this.points);
     }
     this.basicHeatMap.scale.x = this._tempSize.x / this._size.x;
@@ -157,9 +157,18 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this.points = points;
   }
 
-  updateHeatMap({ valueMax, valueMin, colorMax, colorMin, radius,blur,points}) {
+  updateHeatMap({ valueMax, valueMin, colorMax, colorMin, radius, blur, points }) {
+    const params = {
+      valueMax: valueMax ?? this.valueMax,
+      valueMin: valueMin ?? this.valueMin,
+      colorMax: colorMax ?? this.colorMax,
+      colorMin: colorMin ?? this.colorMin,
+      radius: radius ?? this.radius,
+      blur: blur ?? this.blur,
+      points: points ?? this.points
+    };
 
-    this.node.updateHeatMap({ valueMax, valueMin, colorMax, colorMin,radius,blur, points:points || this.points });
+    this.node.updateHeatMap(params);
   }
 
   initBasicHeatMap(isUpdate = false) {
