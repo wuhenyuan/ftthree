@@ -17,7 +17,6 @@ import { LuminosityHighPassShader } from 'three/examples/jsm/shaders/LuminosityH
 class UnrealBloomPass extends Pass {
   constructor(scene, camera, opts) {
     super();
-
     this.strength = opts.strength !== undefined ? opts.strength : 1;
     this.radius = opts.radius;
     this.threshold = opts.threshold;
@@ -28,6 +27,7 @@ class UnrealBloomPass extends Pass {
 
     // create color only once here, reuse it later inside the render function
     this.clearColor = new Color(0, 0, 0);
+    // this.enableAlpha = opts.enableAlpha;
 
     // render targets
     this.renderTargetsHorizontal = [];
@@ -129,7 +129,101 @@ class UnrealBloomPass extends Pass {
       transparent: true
     });
 
-    this.enabled = true;
+    // 创建一个新的中间渲染目标
+    // this.intermediateRenderTarget = new WebGLRenderTarget(resx, resy, {
+    //   format: RGBAFormat,
+    //   type: FloatType
+    // });
+
+    // // 最后一步处理黑色区域的透明度
+    // this.alphaOutBlackMaterial = new ShaderMaterial({
+    //   uniforms: {
+    //     tDiffuse: { value: null },
+    //     threshold: { value: 0.01 } // 定义一个阈值
+    //   },
+    //   vertexShader: `
+    //     varying vec2 vUv;
+    //     void main() {
+    //         vUv = uv;
+    //         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    //     }
+    // `,
+    //   fragmentShader: `
+    //     uniform sampler2D tDiffuse;
+    //     float threshold = 0.1;
+    //     float smoothness = 0.1;
+    //     varying vec2 vUv;
+    //     void main() {
+    //         vec4 color = texture2D(tDiffuse, vUv);
+    //         // 使用阈值判断颜色是否接近黑色
+    //         // if (color.r < threshold && color.g < threshold && color.b < threshold) {
+    //         //     color.a = 0.0;
+    //         // }
+    //         // gl_FragColor = color;
+
+    //         // 计算颜色与黑色的距离
+    //         float dist = length(color.rgb);
+    //         // 根据距离计算透明度，使用平滑的过渡
+    //         float alpha = smoothstep(threshold, threshold + smoothness, dist);
+    //         color.a *= alpha;
+    //         gl_FragColor = color;
+    //     }
+    // `,
+    //   transparent: true
+    // });
+
+    // // 创建一个新的 ShaderMaterial 来复制纹理
+    // this.copyMaterial = new ShaderMaterial({
+    //   uniforms: {
+    //     tDiffuse: { value: null }
+    //   },
+    //   vertexShader: `
+    //     varying vec2 vUv;
+    //     void main() {
+    //         vUv = uv;
+    //         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    //     }
+    // `,
+    //   fragmentShader: `
+    //     uniform sampler2D tDiffuse;
+    //     varying vec2 vUv;
+    //     void main() {
+    //         vec4 color = texture2D(tDiffuse, vUv);
+    //         gl_FragColor = color;
+    //     }
+    // `,
+    //   transparent: true // 确保材质是透明的
+    // });
+
+    // this.alphaSmoothMaterial = new ShaderMaterial({
+    //   uniforms: {
+    //     tDiffuse: { value: null }
+    //   },
+    //   vertexShader: `
+    //     varying vec2 vUv;
+    //     void main() {
+    //         vUv = uv;
+    //         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    //     }
+    // `,
+    //   fragmentShader: `
+
+    //       varying vec2 vUv;
+    // uniform sampler2D tDiffuse;
+    // float alphaThreshold = 0.01;
+    // float alphaSmoothness = 0.05;
+
+    // void main() {
+    //     float alpha = texture2D(tDiffuse, vUv).a;
+
+    //     // 平滑过渡处理透明度
+    //     alpha = smoothstep(alphaThreshold, alphaThreshold + alphaSmoothness, alpha);
+
+    //     gl_FragColor = vec4(0.0, 0.0, 0.0, alpha); // 只处理 alpha 通道
+    // }
+    //   `
+    // });
+
     this.needsSwap = false;
 
     this._oldClearColor = new Color();
@@ -238,6 +332,16 @@ class UnrealBloomPass extends Pass {
       inputRenderTarget = this.renderTargetsVertical[i];
     }
 
+    // 处理透明度，进行过渡处理
+    // const alphaOutBlackMaterial = this.alphaSmoothMaterial;
+    // alphaOutBlackMaterial.uniforms.alphaTexture.value = readBuffer.texture;
+    // alphaOutBlackMaterial.uniforms.alphaThreshold.value = 0.01;
+    // alphaOutBlackMaterial.uniforms.alphaSmoothness.value = 0.05;
+    // renderer.setRenderTarget(this.intermediateAlphaTarget);
+    // renderer.clear();
+    // this.fsQuad.material = alphaOutBlackMaterial;
+    // this.fsQuad.render(renderer);
+
     // Composite All the mips
 
     this.fsQuad.material = this.compositeMaterial;
@@ -264,12 +368,53 @@ class UnrealBloomPass extends Pass {
       this.fsQuad.render(renderer);
     }
 
+    // 把贴图黑色区域转换成透明
+
+    // this.alphaOutBlackMaterial.uniforms.tDiffuse.value = readBuffer.texture;
+    // renderer.setRenderTarget(this.intermediateRenderTarget);
+    // this.fsQuad.material = this.alphaOutBlackMaterial;
+    // renderer.clear();
+    // this.fsQuad.render(renderer);
+
+    // // 使用 copyMaterial 将中间渲染目标内容复制回 readBuffer
+    // this.copyMaterial.uniforms.tDiffuse.value = this.intermediateRenderTarget.texture;
+    // renderer.setRenderTarget(readBuffer);
+    // renderer.clear();
+    // this.fsQuad.material = this.copyMaterial;
+    // this.fsQuad.render(renderer);
+
     // Restore renderer settings
 
     renderer.setClearColor(this._oldClearColor, this.oldClearAlpha);
     // eslint-disable-next-line no-param-reassign
     renderer.autoClear = oldAutoClear;
   }
+
+  // enableBloomAlpha(enableAlpha) {
+  //   if (!!this.enableAlpha === enableAlpha) return;
+  //   this.enableAlpha = enableAlpha;
+
+  //   // dispose
+  //   for (let i = 0; i < this.separableBlurMaterials.length; i++) {
+  //     this.separableBlurMaterials[i].dispose();
+  //   }
+
+  //   // gaussian blur materials
+  //   this.separableBlurMaterials = [];
+  //   const kernelSizeArray = [3, 5, 7, 9, 11];
+  //   let resx = Math.round(this.resolution.x / 2);
+  //   let resy = Math.round(this.resolution.y / 2);
+
+  //   for (let i = 0; i < this.nMips; i++) {
+  //     this.separableBlurMaterials.push(this.getSeperableBlurMaterial(kernelSizeArray[i]));
+
+  //     this.separableBlurMaterials[i].uniforms.invSize.value = new Vector2(1 / resx, 1 / resy);
+
+  //     resx = Math.round(resx / 2);
+
+  //     resy = Math.round(resy / 2);
+  //   }
+  // }
 
   getSeperableBlurMaterial(kernelRadius) {
     const coefficients = [];
@@ -279,6 +424,31 @@ class UnrealBloomPass extends Pass {
         (0.39894 * Math.exp((-0.5 * i * i) / (kernelRadius * kernelRadius))) / kernelRadius
       );
     }
+
+    // const alphaFragShader = `#include <common>
+    // 		varying vec2 vUv;
+    // 		uniform sampler2D colorTexture;
+    // 		uniform vec2 invSize;
+    // 		uniform vec2 direction;
+    // 		uniform float gaussianCoefficients[KERNEL_RADIUS];
+
+    //     void main() {
+    // 			float weightSum = gaussianCoefficients[0];
+    // 			vec3 diffuseSum = texture2D( colorTexture, vUv ).rgb * weightSum;
+    //       float alphaSum = 0.0;
+    // 			for( int i = 1; i < KERNEL_RADIUS; i ++ ) {
+    // 				float x = float(i);
+    // 				float w = gaussianCoefficients[i];
+    // 				vec2 uvOffset = direction * invSize * x;
+    // 				vec4 sample1 = texture2D( colorTexture, vUv + uvOffset );
+    // 				vec4 sample2 = texture2D( colorTexture, vUv - uvOffset );
+    // 				diffuseSum += (sample1.rbg + sample2.rgb) * w;
+    //         alphaSum += (sample1.a + sample2.a) * w;
+    // 				weightSum += 2.0 * w;
+    // 			}
+    //       gl_FragColor = vec4(diffuseSum/weightSum, alphaSum/weightSum);
+    // 			gl_FragColor = vec4(diffuseSum/weightSum, 1.0);
+    //     }`;
 
     return new ShaderMaterial({
       defines: {

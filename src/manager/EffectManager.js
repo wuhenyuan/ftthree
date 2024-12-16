@@ -596,6 +596,64 @@ class EffectManager {
     }
   }
 
+  getBloomBloomPassMaterial() {
+    const fragmentShader = this.isAlpha
+      ? `uniform sampler2D baseTexture;
+        uniform sampler2D bloomTexture;
+
+        varying vec2 vUv;
+
+        void main() {
+
+          vec4 baseColor = texture2D( baseTexture, vUv );
+          vec3 bloom = texture2D( bloomTexture, vUv ).rgb;
+          //approximate alpha for bloom pixel when baseColor.a is 0 (transparent)
+          //you can adjust it to make it more intense or softer
+          float bloomAlpha = sqrt((bloom.r + bloom.g + bloom.b) / 3.0);
+          //only use bloomAlpha when baseColor.a is 0
+          float alpha = mix(bloomAlpha, baseColor.a, sign(baseColor.a));
+          gl_FragColor = vec4(baseColor.rgb + bloom, alpha);
+
+
+          // gl_FragColor = ( texture2D( baseTexture, vUv ) + vec4( 1.0 ) * texture2D( bloomTexture, vUv ) );
+
+        }`
+      : `uniform sampler2D baseTexture;
+        uniform sampler2D bloomTexture;
+
+        varying vec2 vUv;
+
+        void main() {
+          gl_FragColor = ( texture2D( baseTexture, vUv ) + vec4( 1.0 ) * texture2D( bloomTexture, vUv ) );
+        }`;
+
+    return new ShaderMaterial({
+      uniforms: {
+        baseTexture: { value: null },
+        bloomTexture: { value: this.bloomComposer.inputBuffer.texture }
+      },
+      vertexShader: `varying vec2 vUv;
+        void main() {
+
+          vUv = uv;
+
+          gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+        }`,
+      fragmentShader,
+      defines: {}
+    });
+  }
+
+  enableBloomAlpha(isAlpha) {
+    if (!this.enableBloom) return;
+    if (!!this.isAlpha === isAlpha) return;
+    this.isAlpha = isAlpha;
+    // this._passes.baseBloomPass.enableBloomAlpha(isAlpha);
+    const { bloomPass } = this._passes;
+    bloomPass.fullScreenMaterial = this.getBloomBloomPassMaterial();
+  }
+
   addSelectBloomEffect(opts) {
     const pass = new UnrealBloomPass(this._scene, this._camera, {
       resolution: new Vector2(this.domElement.clientWidth, this.domElement.clientHeight),
@@ -611,34 +669,9 @@ class EffectManager {
     this.bloomComposer.addPass(renderPass);
     this.bloomComposer.addPass(this._passes.baseBloomPass);
     this.bloomComposer.renderToScreen = false;
-    const bloomPass = new ShaderPass(
-      new ShaderMaterial({
-        uniforms: {
-          baseTexture: { value: null },
-          bloomTexture: { value: this.bloomComposer.inputBuffer.texture }
-        },
-        vertexShader: `varying vec2 vUv;
-        void main() {
-
-          vUv = uv;
-
-          gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
-
-        }`,
-        fragmentShader: `uniform sampler2D baseTexture;
-        uniform sampler2D bloomTexture;
-
-        varying vec2 vUv;
-
-        void main() {
-
-          gl_FragColor = ( texture2D( baseTexture, vUv ) + vec4( 1.0 ) * texture2D( bloomTexture, vUv ) );
-
-        }`,
-        defines: {}
-      }),
-      'baseTexture'
-    );
+    this.isAlpha = this._renderer.getClearAlpha() === 0.0;
+    // this.isAlpha = false;
+    const bloomPass = new ShaderPass(this.getBloomBloomPassMaterial(), 'baseTexture');
     bloomPass.needsSwap = true;
     bloomPass.name = 'bloomPass';
     this._passes.bloomPass = bloomPass;

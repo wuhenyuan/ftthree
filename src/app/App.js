@@ -453,7 +453,7 @@ class App {
     const params = BaseUtils.parseValue(renderer, defaultOpts);
 
     // 是否为无背景
-    const isNoBackgroud = background?.type === 'noBackGround';
+    const isNoBackground = background?.type === 'noBackGround';
 
     /**
      * @description  渲染器
@@ -463,13 +463,13 @@ class App {
       antialias: antialiasValue || false, // three 默认抗锯齿为msaa
       // attribution为true时会报错 待修复 先暂时判断其是否为undefined
       alpha:
-        this.sceneOpts.attribution === undefined ? !!isNoBackgroud : !!this.sceneOpts.attribution
+        this.sceneOpts.attribution === undefined ? !!isNoBackground : !!this.sceneOpts.attribution
     });
     this.renderer.setTransparentSort(ObjectUtils.utilsCustomTransparentSort);
     this.renderer.setOpaqueSort(ObjectUtils.utilsCustomOpaqueSort);
 
     // this.renderer.setSize(this.size[0], this.size[1]);
-    this.renderer.setClearColor(params.clearColor || '#000000', isNoBackgroud ? 0 : 1);
+    this.renderer.setClearColor(params.clearColor || '#000000', isNoBackground ? 0 : 1);
     if (this.publishQuality && this.publishQuality.resolution) {
       switch (this.publishQuality.resolution.toLowerCase()) {
         case 'original':
@@ -979,12 +979,15 @@ class App {
         break;
       case 'noBackGround':
         this.scene.background = null;
+        // this.renderer?.setClearAlpha(0.0);
         break;
       default:
         break;
     }
     this._background = opts;
     this.backgroundRotationY = opts.backgroundRotationY;
+    // 背景透明
+    this.EffectManager?.enableBloomAlpha(opts.type === 'noBackGround');
     // this.scene.backgroundRotationY =opts.backgroundRotationY !== undefined ? opts.backgroundRotationY : 0;
   }
 
