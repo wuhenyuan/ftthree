@@ -14,8 +14,9 @@ const darkMaterial = new MeshBasicMaterial({ color: 'black' });
  * @param bloomLayer
  * @param materials
  */
-function darkenNonBloomed(bloomLayer, materials) {
+function darkenNonBloomed(bloomLayer, materials, beforeRenders) {
   const tMaterials = materials;
+  const tBeforeRenders = beforeRenders;
   return obj => {
     const tObj = obj;
     if ((obj.isMesh || obj.isSprite || obj.isLine) && bloomLayer.test(obj.layers) === false) {
@@ -34,6 +35,14 @@ function darkenNonBloomed(bloomLayer, materials) {
         tObj.material.colorWrite = false;
       } else {
         tObj.material = darkMaterial; // 2024.1.23 解决设置辉光后导致穿透问题
+        tBeforeRenders[obj.uuid] = obj.onBeforeRender;
+        tObj.onBeforeRender = () => {
+          // 解决部分模型穿透，透明贴图的面遮挡辉光等问题
+          const oldMaterial = tMaterials[tObj.uuid];
+          tObj.material.side = oldMaterial.side;
+          tObj.material.map = oldMaterial.map;
+          tObj.material.transparent = oldMaterial.transparent;
+        };
       }
     }
   };
@@ -43,14 +52,17 @@ function darkenNonBloomed(bloomLayer, materials) {
  * @description 恢复场景网格对象材质，材质颜色写入设置为true
  * @param materials
  */
-function restoreMaterial(materials) {
+function restoreMaterial(materials, beforeRenders) {
   const tMaterials = materials;
+  const tBeforeRenders = beforeRenders;
   return obj => {
     const tObj = obj;
     if (materials[obj.uuid]) {
       // 2024.1.23 解决设置辉光后导致穿透问题
       tObj.material = materials[obj.uuid];
       tObj.material.colorWrite = true;
+      tObj.onBeforeRender = tBeforeRenders[obj.uuid] ?? (() => {});
+      delete tBeforeRenders[obj.uuid];
       // tObj.material.needsUpdate = true;
       delete tMaterials[obj.uuid];
     }
