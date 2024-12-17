@@ -6,7 +6,7 @@
  * @FilePath: \ftthree\src\object\proxy\TileSetProxy.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import { Box3 } from 'three';
+import { Box3, Euler } from 'three';
 import BaseProxy from './BaseProxy';
 import { ProxyMappingType } from '../../enum';
 
@@ -21,6 +21,7 @@ export default class GuassianProxy extends BaseProxy {
     this._removed = false;
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
+    this.lastRotation = new Euler();
   }
 
   /**
@@ -28,16 +29,6 @@ export default class GuassianProxy extends BaseProxy {
    *
    * @param {object} data - 数据
    */
-  // load(data) {
-  //   const { url } = data;
-  //   this._url = url;
-  //   const result = this.app.loader.load(url);
-  //   result.then((model)=>{
-  //     this.node.model = model;
-  //     this.node.add(model);
-  //   });
-  // }
-
   load(data) {
     const { url } = data;
     this._url = url;
@@ -60,10 +51,10 @@ export default class GuassianProxy extends BaseProxy {
           model.start();
         }
 
-        console.log('Model loaded and added to the node:', model);
+        console.log('guassiansModel loaded and added to the node:', model);
       })
       .catch(error => {
-        console.error('Error loading model:', error);
+        console.error('Error loading guassiansModel:', error);
       });
   }
 
@@ -88,6 +79,12 @@ export default class GuassianProxy extends BaseProxy {
   onUpdate() {
     this.node.model.update();
     this.node.model.render();
+
+    // if (!this.node.model.parent.rotation.equals(this.lastRotationjk)) {
+    //   this.node.model.viewer.runSplatSort(true);
+    //   console.log('sort');
+    //   this.lastRotation.copy(this.node.mode.parent.rotation);
+    // }
   }
 
   /**

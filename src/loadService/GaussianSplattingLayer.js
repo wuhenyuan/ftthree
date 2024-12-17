@@ -14,15 +14,11 @@ class GuassianSplattingLayer {
 
   initLoader(manager) {
     this.MANAGER = manager || new LoadingManager();
-    // MANAGER.onStart = (url, itemsLoaded, itemsTotal) => {
-    //   console.log(`Started loading file: ${url}\nLoaded ${itemsLoaded} of ${itemsTotal} files.`);
-    // };
+
     this.MANAGER.onLoad = () => {
       console.log('Loading complete!');
     };
-    // MANAGER.onProgress = (url, itemsLoaded, itemsTotal) => {
-    //   console.log(`Loading file: ${url}\nLoaded ${itemsLoaded} of ${itemsTotal} files.`);
-    // };
+
     this.MANAGER.onError = url => {
       console.log(`There was an error loading ${url}`);
     };
@@ -38,39 +34,7 @@ class GuassianSplattingLayer {
     });
   }
 
-  addGuassianLayer(url, rotation, scale, position) {
-    // const showLoadingUI = true; // 不显示Loading
-    // this.model.viwer.addSplatScenes(
-    //   [
-    //     {
-    //       path: url,
-    //       // splatAlphaRemovalThreshold: 5,
-    //       rotation: rotation || [0, 0, 0, 0],
-    //       scale: scale || [1, 1, 1],
-    //       position: position || [0, 0, 0],
-    //       progressiveLoad: true
-    //     }
-    //   ],
-    //   showLoadingUI,
-    //   progress => {
-    //     // if (progress === 1) {
-
-    //     // }
-    //     console.log('splat complete', progress);
-    //   }
-    // );
-    // return this.model;
-    // this.model
-    //   .addSplatScene(url, {
-    //     showLoadingUI: false,
-    //     progressiveLoad: true
-    //   })
-    //   .then(e => {
-    //     console.log('e', e);
-    //     console.log('this.model', this.model);
-    //     this.model.start();
-    //   });
-    // return this.model;
+  addGuassianLayer(url) {
     return new Promise((resolve, reject) => {
       this.model
         .addSplatScene(url, {
@@ -78,7 +42,6 @@ class GuassianSplattingLayer {
           progressiveLoad: true
         })
         .then(() => {
-          // this.model.start();
           resolve(this.model);
         })
         .catch(error => {

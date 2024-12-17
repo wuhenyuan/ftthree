@@ -98,52 +98,54 @@ const app = new App(container, config);
 //   visible: true
 // });
 
-const basicHeatMap = app.create({
-  index: '基础热力图',
-  name: '基础热力图',
-  radius: 125,
-  height: 10,
-  blur: 0.7,
-  visible: true,
-  dimension: '2d',
-  colorMax: '#FF3333', // // 最大值颜色（HEX 颜色值）
-  colorMin: '#00008B', // 最小值颜色（HEX 颜色值）
-  valueMax: 80, // 数据最大值上限
-  valueMin: 10, // 数据最小值下限
-  points: [ // 定义图层可视化数据
-    { x: 0, y: 0, value: 40 },
-    { x: 200, y: 0, value: 50 },
-    { x: 400, y: 0, value: 60 },
-    { x: 600, y: 0, value: 70 },
-    { x: 800, y: 0, value: 80 },
-    { x: 1000, y: 0, value: 90 },
-    { x: 0, y: 200, value: 60 },
-    { x: 200, y: 200, value: 70 },
-    { x: 400, y: 200, value: 80 },
-    { x: 600, y: 200, value: 90 },
-    { x: 800, y: 200, value: 100 },
-    { x: 1000, y: 200, value: 110 },
-    { x: 0, y: 400, value: 70 },
-    { x: 200, y: 400, value: 80 },
-    { x: 400, y: 400, value: 90 },
-    { x: 600, y: 400, value: 100 },
-    { x: 800, y: 400, value: 110 },
-    { x: 1000, y: 400, value: 120 },
-    { x: 0, y: 600, value: 80 },
-    { x: 200, y: 600, value: 90 },
-    { x: 400, y: 600, value: 100 },
-    { x: 600, y: 600, value: 110 },
-    { x: 800, y: 600, value: 120 },
-    { x: 1000, y: 600, value: 130 },
-  ],
-  type: 'ftHeatMap',
-  id: '基础热力图',
-  heatmapOption: {
-    radius: 125,
-    blur: 0.7
-  }
-});
-basicHeatMap.focus();
+// const basicHeatMap = app.create({
+//   index: '基础热力图',
+//   name: '基础热力图',
+//   radius: 125,
+//   height: 10,
+//   blur: 0.7,
+//   visible: true,
+//   dimension: '2d',
+//   colorMax: '#FF3333', // // 最大值颜色（HEX 颜色值）
+//   colorMin: '#00008B', // 最小值颜色（HEX 颜色值）
+//   valueMax: 80, // 数据最大值上限
+//   valueMin: 10, // 数据最小值下限
+//   points: [ // 定义图层可视化数据
+//     { x: 0, y: 0, value: 40 },
+//     { x: 200, y: 0, value: 50 },
+//     { x: 400, y: 0, value: 60 },
+//     { x: 600, y: 0, value: 70 },
+//     { x: 800, y: 0, value: 80 },
+//     { x: 1000, y: 0, value: 90 },
+//     { x: 0, y: 200, value: 60 },
+//     { x: 200, y: 200, value: 70 },
+//     { x: 400, y: 200, value: 80 },
+//     { x: 600, y: 200, value: 90 },
+//     { x: 800, y: 200, value: 100 },
+//     { x: 1000, y: 200, value: 110 },
+//     { x: 0, y: 400, value: 70 },
+//     { x: 200, y: 400, value: 80 },
+//     { x: 400, y: 400, value: 90 },
+//     { x: 600, y: 400, value: 100 },
+//     { x: 800, y: 400, value: 110 },
+//     { x: 1000, y: 400, value: 120 },
+//     { x: 0, y: 600, value: 80 },
+//     { x: 200, y: 600, value: 90 },
+//     { x: 400, y: 600, value: 100 },
+//     { x: 600, y: 600, value: 110 },
+//     { x: 800, y: 600, value: 120 },
+//     { x: 1000, y: 600, value: 130 },
+//   ],
+//   type: 'ftHeatMap',
+//   id: '基础热力图',
+//   heatmapOption: {
+//     radius: 125,
+//     blur: 0.7
+//   }
+// });
+
+
+// basicHeatMap.focus();
 
 // const basicHeatMap = app.create({
 //   id: '基础热力图-1',
@@ -165,5 +167,6 @@ basicHeatMap.focus();
 //   position: [-68.48956359804545, 0.01, 178.07872915477077]
 // });
 // basicHeatMap.focus();
+
 
 window.ftApp = app;

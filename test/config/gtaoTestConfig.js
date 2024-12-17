@@ -480,7 +480,29 @@ export default {
   icons: [],
   layers: [],
   effects: [],
-  guassians: [],
+  guassians: [
+    {
+      icon: 'icon-link',
+      img: '/img/defaultModelCover.97d47e90.png',
+      type: 'guassianSplat',
+      id: 'huashi-tam-antia-expose1600',
+      index: 'huashi-tam-antia-expose1600',
+      name: 'huashi-tam-antia-expose1600',
+      title: 'huashi-tam-antia-expose1600',
+      path: 'version-test/scene/18050/c33dac35-e3a8-4708-9fa0-f765112aff1e.ply',
+      loaded: true,
+      objId: 167292,
+      showSubComponent: false,
+      scaleLock: true,
+      isLock: false,
+      visible: true,
+      position: [1.305559883697434, 96.2856063066973, -1.0755516506108478],
+      scale: [20, 20, 20],
+      rotation: [176.48768514683582, 0, 0],
+      url: 'http://10.0.3.243:60034/version-test/scene/18050/c33dac35-e3a8-4708-9fa0-f765112aff1e.ply',
+      displayMode: 'huashi-tam-antia-expose1600'
+    }
+  ],
   group: [],
   publicPath: 'http://10.0.3.243:60034/',
   sceneVersionId: 4
