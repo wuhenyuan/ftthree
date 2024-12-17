@@ -110,6 +110,21 @@ export default class PointLightProxy extends LightProxy {
     return this._decay;
   }
 
+  /**
+   * 设置/获取灯光颜色方法
+   *
+   * @param {number|string|Color3} value - 颜色字段
+   */
+  set color(value) {
+    this._color = value;
+    this.node.color.set(value);
+    if (this.helper) this.helper.update();
+  }
+
+  get color() {
+    return this._color;
+  }
+
   updateHelper() {
     if (this.helper) {
       const lastHelperGeometry = this.helper.geometry;
