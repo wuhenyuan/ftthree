@@ -47,8 +47,9 @@ export default class GuassianProxy extends BaseProxy {
         this.node.model = model;
         this.node.add(model);
 
-        if (typeof model.start === 'function') {
-          model.start();
+        if (typeof model.viewer.start === 'function') {
+          this.render();
+          // model.viewer.start();
         }
 
         console.log('guassiansModel loaded and added to the node:', model);
@@ -60,13 +61,11 @@ export default class GuassianProxy extends BaseProxy {
 
   /**
    * 渲染图层
-   *
-   * @param {string} url - 资源路径
    */
   render() {
     if (!this.signRegistUpdate) {
       // 注册动画
-      this.signRegistUpdate = true;
+      // this.signRegistUpdate = true;
       this.app.animationManager.regist(this.animationKey, () => {
         this.onUpdate();
       });
@@ -77,14 +76,13 @@ export default class GuassianProxy extends BaseProxy {
    * @description 更新矩阵及位置
    */
   onUpdate() {
-    this.node.model.update();
-    this.node.model.render();
-
-    // if (!this.node.model.parent.rotation.equals(this.lastRotationjk)) {
-    //   this.node.model.viewer.runSplatSort(true);
-    //   console.log('sort');
-    //   this.lastRotation.copy(this.node.mode.parent.rotation);
-    // }
+    // this.node.model.viewer.update();
+    // this.node.model.viewer.render();
+    if (!this.node?.model && !this.node.model?.parent) return;
+    if (!this.node.model.parent.rotation.equals(this.lastRotation)) {
+      this.node.model.viewer.runSplatSort(true);
+      this.lastRotation.copy(this.node.model.parent.rotation);
+    }
   }
 
   /**

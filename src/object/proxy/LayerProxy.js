@@ -84,6 +84,12 @@ export default class LayerProxy extends BaseProxy {
     for (const el of children) {
       if (el.isRefMaterial) {
         const { position, rotation, scale } = el;
+        if (!el.refId) {
+          // eslint-disable-next-line no-await-in-loop
+          await new Promise(resolve => resolve(el));
+          _complete(el);
+          continue;
+        }
         const root = this.app.getObjectById(el.refId);
         // eslint-disable-next-line no-await-in-loop
         await new Promise(resolve => {
