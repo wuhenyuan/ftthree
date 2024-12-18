@@ -135,6 +135,9 @@ export default class GlossStyle extends StandardStyle {
   }
 
   get glossColor() {
+    if (!BaseUtils.isValid(this._glossColor)) {
+      this._glossColor = `#${this.object.node?.material?.glossColor.getHexString()}`;
+    }
     return this._glossColor;
   }
 
@@ -151,7 +154,7 @@ export default class GlossStyle extends StandardStyle {
   }
 
   get glossPower() {
-    return this._glossPower;
+    return this._glossPower || this.object.node?.material?.glossPower;
   }
 
   applyUpate() {}

@@ -313,6 +313,9 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   get waterColor() {
+    if (!BaseUtils.isValid(this._waterColor)) {
+      this._waterColor = `#${this.object.node?.material?.uniforms?.waterColor?.value.getHexString()}`
+    }
     return this._waterColor;
   }
 
@@ -335,6 +338,9 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   get sunColor() {
+    if (!BaseUtils.isValid(this._sunColor)) {
+      this._sunColor = `#${this.object.node?.material?.uniforms?.sunColor?.value.getHexString()}`;
+    }
     return this._sunColor;
   }
 
@@ -351,7 +357,7 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   get alpha() {
-    return this._alpha;
+    return this._alpha || this.object.node?.material?.uniforms?.alpha?.value;
   }
 
   /**
@@ -367,7 +373,7 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   get distortionScale() {
-    return this._distortionScale;
+    return this._distortionScale || this.object.node?.material?.uniforms?.distortionScale?.value;
   }
 
   /**
@@ -383,7 +389,7 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   get size() {
-    return this._size;
+    return this._size || this.object.node?.material?.uniforms?.size?.value;
   }
 
   /**

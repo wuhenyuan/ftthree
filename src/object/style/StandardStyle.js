@@ -1,5 +1,6 @@
 import { Euler } from 'three';
 import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
+// eslint-disable-next-line import/no-cycle
 import { SideMapping, WrapMapping } from '../../enum';
 import MaterialStyle from './MaterialStyle';
 import EdgesWireframe from '../../utils/EdgesWireframe';
@@ -71,8 +72,8 @@ export default class StandardStyle extends MaterialStyle {
     this._map = null;
 
     this._wireframe = false; // 是否启用线框
-    this._wireframeColor = null; // 线框颜色，需线框处于启用状态
-    this._wireframeOpacity = null; // 线框透明度，需线框处于启用状态
+    this._wireframeColor = '#ffffff'; // 线框颜色，需线框处于启用状态
+    this._wireframeOpacity = 1.0; // 线框透明度，需线框处于启用状态
 
     this.animationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
     this.signRegistMapAnimation = false;
@@ -260,7 +261,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get metalness() {
-    return this._metalness;
+    return this._metalness || this.object.node?.material?.metalness;
   }
 
   /**
@@ -296,7 +297,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get roughness() {
-    return this._roughness;
+    return this._roughness || this.object.node?.material?.roughness;
   }
 
   /**
@@ -359,7 +360,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get envMapIntensity() {
-    return this._envMapIntensity;
+    return this._envMapIntensity || this.object.node?.material?.envMapIntensity;
   }
 
   /**
@@ -373,7 +374,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get envMapRotation() {
-    return this._envMapRotation;
+    return this._envMapRotation || this.object.node?.material?.envMapRotation;
   }
 
   /**
@@ -409,7 +410,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get bumpScale() {
-    return this._bumpScale;
+    return this._bumpScale || this.object.node?.material?.bumpScale;
   }
 
   /**
@@ -453,7 +454,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get normalXScale() {
-    return this._normalXScale;
+    return this._normalXScale || this.object.node?.material?.normalScale.x;
   }
 
   /**
@@ -477,7 +478,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get normalYScale() {
-    return this._normalYScale;
+    return this._normalYScale || this.object.node?.material?.normalScale.y;
   }
 
   /**
@@ -501,6 +502,9 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get emissive() {
+    if (!BaseUtils.isValid(this._emissive)) {
+      this._emissive = `#${this.object.node?.material?.emissive.getHexString()}`;
+    }
     return this._emissive;
   }
 
@@ -537,7 +541,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get emissiveIntensity() {
-    return this._emissiveIntensity;
+    return this._emissiveIntensity || this.object.node?.material?.emissiveIntensity;
   }
 
   /**
@@ -573,7 +577,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get aoMapIntensity() {
-    return this._aoMapIntensity;
+    return this._aoMapIntensity || this.object.node?.material?.aoMapIntensity;
   }
 
   /**
@@ -609,7 +613,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get lightMapIntensity() {
-    return this._lightMapIntensity;
+    return this._lightMapIntensity || this.object.node?.material?.lightMapIntensity;
   }
 
   /**
@@ -645,7 +649,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get alphaTest() {
-    return this._alphaTest;
+    return this._alphaTest || this.object.node?.material?.alphaTest;
   }
 
   /**
@@ -661,6 +665,20 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get side() {
+    if (!BaseUtils.isValid(this._side)) {
+      // eslint-disable-next-line default-case
+      switch (this.object.node.material.side) {
+        case 0:
+          this._side = 'front';
+          break;  
+        case 1:
+          this._side = 'back';
+          break;
+        case 2:
+          this._side = 'double';
+          break;
+      }
+    }
     return this._side;
   }
 
@@ -677,7 +695,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get fog() {
-    return this._fog;
+    return this._fog || this.object.node?.material?.fog;
   }
 
   applyCommonProperty(material, property, value) {
@@ -709,7 +727,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get polygonOffsetUnits() {
-    return this._polygonOffsetUnits;
+    return this._polygonOffsetUnits || this.object.node?.material?.polygonOffsetUnits;
   }
 
   /**
@@ -725,7 +743,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get polygonOffsetFactor() {
-    return this._polygonOffsetFactor;
+    return this._polygonOffsetFactor || this.object.node?.material?.polygonOffsetFactor;
   }
 
   /**
@@ -741,7 +759,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get depthTest() {
-    return this._depthTest;
+    return this._depthTest || this.object.node?.material?.depthTest;
   }
 
   /**
@@ -757,7 +775,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get depthWrite() {
-    return this._depthWrite;
+    return this._depthWrite || this.object.node?.material?.depthWrite;
   }
 
   /**

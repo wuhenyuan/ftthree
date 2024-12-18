@@ -1,5 +1,6 @@
 import { EdgesGeometry, LineSegments, MeshBasicMaterial } from 'three';
 import ObjectUtils from './ObjectUtils';
+// eslint-disable-next-line import/no-cycle
 import { Layers } from '../enum';
 import BaseUtils from './BaseUtils';
 

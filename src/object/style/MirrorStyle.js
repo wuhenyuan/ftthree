@@ -142,7 +142,7 @@ export default class MirrorStyle extends MaterialStyle {
   }
 
   get mixBlur() {
-    return this._mixBlur;
+    return this._mixBlur || this.object.node?.material?.reflectorProps.mixBlur;
   }
 
   /**
@@ -158,7 +158,7 @@ export default class MirrorStyle extends MaterialStyle {
   }
 
   get mirror() {
-    return this._mirror;
+    return this._mirror || this.object.node?.material?.reflectorProps.mirror;
   }
 
   /**
@@ -174,7 +174,7 @@ export default class MirrorStyle extends MaterialStyle {
   }
 
   get mixContrast() {
-    return this._mixContrast;
+    return this._mixContrast || this.object.node?.material?.reflectorProps.mixContrast;
   }
 
   /**
@@ -190,7 +190,7 @@ export default class MirrorStyle extends MaterialStyle {
   }
 
   get mixStrength() {
-    return this._mixStrength;
+    return this._mixStrength || this.object.node?.material?.reflectorProps.mixStrength;
   }
 
   applyCommonProperty(material, property, value) {
@@ -231,7 +231,7 @@ export default class MirrorStyle extends MaterialStyle {
   }
 
   get metalness() {
-    return this._metalness;
+    return this._metalness || this.object.node?.material?.metalness;
   }
 
   /**

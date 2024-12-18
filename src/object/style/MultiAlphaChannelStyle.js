@@ -107,7 +107,7 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   }
 
   get intensity() {
-    return this._intensity;
+    return this._intensity || this.object.node?.material?.intensity;
   }
 
   /**
@@ -123,7 +123,7 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   }
 
   get speed() {
-    return this._speed;
+    return this._speed || this.object.node?.material?.speed;
   }
 
   /**
@@ -139,7 +139,7 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   }
 
   get density() {
-    return this._density;
+    return this._density || this.object.node?.material?.density;
   }
 
   /**
@@ -155,7 +155,7 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   }
 
   get density1() {
-    return this._density1;
+    return this._density1 || this.object.node?.material?.density1;
   }
 
   applyCommonProperty(material, property, value) {
