@@ -103,6 +103,7 @@ class App {
     this.clock = new Clock();
 
     this.materials = {};
+    this.beforeRenders = {};
     this.bloomLayer = createLayer(1);
 
     /**
@@ -302,7 +303,7 @@ class App {
   }
 
   readyToBloom() {
-    this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials));
+    this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials, this.beforeRenders));
     const oldBackground = this.scene.background;
     this.scene.background = null;
 
@@ -324,7 +325,7 @@ class App {
     this.scene.removeEventListener(_onBeforeRenderEvent.type, _beforeRender);
     renderer.shadowMap.enabled = oldShadowMapEnabled;
     this.scene.background = oldBackground;
-    this.scene.traverse(restoreMaterial(this.materials));
+    this.scene.traverse(restoreMaterial(this.materials, this.beforeRenders));
   }
 
   initLogo() {

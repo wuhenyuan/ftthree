@@ -1,5 +1,5 @@
 import StandardStyle from './StandardStyle';
-import { MathTool } from '../../utils';
+import { MathTool, BaseUtils } from '../../utils';
 // eslint-disable-next-line import/no-cycle
 import MeshWaterMaterial from '../../materials/MeshWaterMaterial';
 
@@ -106,6 +106,9 @@ export default class Water2Style extends StandardStyle {
   }
 
   get direction() {
+    if (!BaseUtils.isValid(this._direction) && this.object.node?.material) {
+      this._direction = MathTool.radianToAngle(this.object.node?.material?.normalMap.rotation);
+    }
     return this._direction;
   }
 
@@ -131,6 +134,9 @@ export default class Water2Style extends StandardStyle {
   }
 
   get flowSpeed() {
+    if (!BaseUtils.isValid(this._flowSpeed) && this.object.node?.material) {
+      this._flowSpeed = this.object.node?.material?.getPlugin(`WaterFlowPlugin`)?._speed;
+    }
     return this._flowSpeed;
   }
 

@@ -1,5 +1,6 @@
 import BaseStyle from './BaseStyle';
 import { BaseUtils, ObjectUtils } from '../../utils';
+// eslint-disable-next-line import/no-cycle
 import { WrapMapping } from '../../enum';
 
 /**
@@ -46,12 +47,11 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   get color() {
-    return (
-      this._color ||
-      (this.object.node?.material?.color
-        ? `#${this.object.node.material.color.getHexString()}`
-        : null)
-    );
+    if (!BaseUtils.isValid(this._color) && this.object.node?.material) {
+      this._color = `#${this.object.node.material?.color.getHexString()}`;
+    }
+
+    return this._color;
   }
 
   applyColor(material, color) {
@@ -93,7 +93,7 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   get mapIntensity() {
-    return this._mapIntensity;
+    return this._mapIntensity || 1;
   }
 
   applyMapIntensity(material, mapIntensity) {
@@ -124,7 +124,7 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   get opacity() {
-    return this._opacity;
+    return this._opacity || this.object.node?.material?.opacity;
   }
 
   applyOpacity(material, value) {
@@ -159,7 +159,7 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   get transparent() {
-    return this._transparent;
+    return this._transparent || this.object.node?.material?.transparent;
   }
 
   /**
@@ -180,7 +180,7 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   get forceSinglePass() {
-    return this._forceSinglePass;
+    return this._forceSinglePass || this.object.node?.material?.forceSinglePass;
   }
 
   /**
