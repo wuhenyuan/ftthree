@@ -135,8 +135,8 @@ export default class GlossStyle extends StandardStyle {
   }
 
   get glossColor() {
-    if (!BaseUtils.isValid(this._glossColor) && this.object.node?.material) {
-      this._glossColor = `#${this.object.node.material?.glossColor.getHexString()}`;
+    if (!BaseUtils.isValid(this._glossColor) && this.object.node?.material?.glossColor?.getHexString) {
+      this._glossColor = `#${this.object.node.material.glossColor.getHexString()}`;
     }
     return this._glossColor;
   }

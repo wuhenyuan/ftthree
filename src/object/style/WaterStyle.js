@@ -202,6 +202,7 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   // 材质复用
+  // eslint-disable-next-line no-unused-vars
   setupGlobalWater(water) {
     // if (_globalWater) {
     //   _globalWater = water;
@@ -313,7 +314,7 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   get waterColor() {
-    if (!BaseUtils.isValid(this._waterColor) && this.object.node?.material) {
+    if (!BaseUtils.isValid(this._waterColor) && this.object.node?.material?.uniforms?.waterColor?.value?.getHexString) {
       this._waterColor = `#${this.object.node.material?.uniforms?.waterColor?.value.getHexString()}`
     }
     return this._waterColor;
@@ -338,7 +339,7 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   get sunColor() {
-    if (!BaseUtils.isValid(this._sunColor) && this.object.node?.material) {
+    if (!BaseUtils.isValid(this._sunColor) && this.object.node?.material?.uniforms?.sunColor?.value?.getHexString) {
       this._sunColor = `#${this.object.node?.material?.uniforms?.sunColor?.value.getHexString()}`;
     }
     return this._sunColor;

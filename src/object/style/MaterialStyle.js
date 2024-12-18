@@ -47,8 +47,8 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   get color() {
-    if (!BaseUtils.isValid(this._color) && this.object.node?.material) {
-      this._color = `#${this.object.node.material?.color.getHexString()}`;
+    if (!BaseUtils.isValid(this._color) && this.object?.node?.material?.color?.getHexString) {
+      this._color = `#${this.object.node.material.color.getHexString()}`;
     }
 
     return this._color;
