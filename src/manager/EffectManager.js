@@ -1124,7 +1124,7 @@ class EffectManager {
   }
 
   get enableBloom() {
-    return this._passes.baseBloomPass.enabled || false;
+    return this._passes.baseBloomPass?.enabled || false;
   }
 
   set bloomRadius(value) {
