@@ -665,7 +665,7 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   get side() {
-    if (!BaseUtils.isValid(this._side)) {
+    if (!BaseUtils.isValid(this._side) && this.object.node?.material) {
       // eslint-disable-next-line default-case
       switch (this.object.node.material.side) {
         case 0:

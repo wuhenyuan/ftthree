@@ -313,8 +313,8 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   get waterColor() {
-    if (!BaseUtils.isValid(this._waterColor)) {
-      this._waterColor = `#${this.object.node?.material?.uniforms?.waterColor?.value.getHexString()}`
+    if (!BaseUtils.isValid(this._waterColor) && this.object.node?.material) {
+      this._waterColor = `#${this.object.node.material?.uniforms?.waterColor?.value.getHexString()}`
     }
     return this._waterColor;
   }
@@ -338,7 +338,7 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   get sunColor() {
-    if (!BaseUtils.isValid(this._sunColor)) {
+    if (!BaseUtils.isValid(this._sunColor) && this.object.node?.material) {
       this._sunColor = `#${this.object.node?.material?.uniforms?.sunColor?.value.getHexString()}`;
     }
     return this._sunColor;
