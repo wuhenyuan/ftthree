@@ -29,26 +29,28 @@ class GuassianSplattingLayer {
       useBuiltInControls: false,
       sharedMemoryForWorkers: false,
       gpuAcceleratedSort: false,
+      dynamicScene:true,
       sceneRevealMode: GaussianSplats3D.SceneRevealMode.Instant,
       integerBasedSort: false
     });
   }
 
-  addGuassianLayer(url) {
-    return new Promise((resolve, reject) => {
-      this.model
-        .addSplatScene(url, {
-          showLoadingUI: false,
-          progressiveLoad: true
-        })
-        .then(() => {
-          resolve(this.model);
-        })
-        .catch(error => {
-          console.error('Error loading splat scene:', error);
-          reject(error);
-        });
-    });
+  async addGuassianLayer(url) {
+    try {
+      while (this.model.viewer.isLoadingOrUnloading()) {
+        // eslint-disable-next-line no-await-in-loop
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      await this.model.addSplatScene(url, {
+        showLoadingUI: false,
+        progressiveLoad: true
+      });
+
+      return this.model;
+    } catch (error) {
+      console.error('Error loading splat scene:', error);
+      throw error;
+    }
   }
 }
 export default GuassianSplattingLayer;

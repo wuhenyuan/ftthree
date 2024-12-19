@@ -45,7 +45,7 @@ export default class GuassianProxy extends BaseProxy {
 
         // 绑定模型到节点
         this.node.model = model;
-        this.node.add(model);
+        // this.node.add(model);
 
         if (typeof model.viewer.start === 'function') {
           this.render();

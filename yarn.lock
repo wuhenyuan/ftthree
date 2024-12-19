@@ -1570,10 +1570,10 @@
     "@babel/runtime" "^7.12.0"
     gl-matrix "^3.4.0"
 
-"@mkkellogg/gaussian-splats-3d@^0.4.5":
-  version "0.4.5"
-  resolved "https://registry.yarnpkg.com/@mkkellogg/gaussian-splats-3d/-/gaussian-splats-3d-0.4.5.tgz#93ff757af787cc1a5de6d96b35e45c8e25d12617"
-  integrity sha512-cMh7yuzQQioYkJRHJkLF0v7bHamyhlI9WuFcUp4eOaVoVCUclmVQI8fUEwoAi2Q2IYCal7vkYxjBEAByGC7Dlg==
+"@mkkellogg/gaussian-splats-3d@^0.4.6":
+  version "0.4.6"
+  resolved "https://registry.yarnpkg.com/@mkkellogg/gaussian-splats-3d/-/gaussian-splats-3d-0.4.6.tgz#d4a533c1e92a341fe573cc6035acd3d804ca2fce"
+  integrity sha512-2jZCEbKvZcz8BCg8k88oSXGeKt/m7o6SgXWbvNAaUnSKgI043GbmSWlPCYk7s5XRC/KN9fJ0WYQtAmYxYI+v9w==
 
 "@nicolo-ribaudo/eslint-scope-5-internals@5.1.1-v1":
   version "5.1.1-v1"
