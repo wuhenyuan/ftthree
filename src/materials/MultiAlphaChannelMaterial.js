@@ -71,6 +71,8 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     this.textureLoader = new TextureLoader();
     this.setup(parameters);
 
+    this.depthWrite = false;
+
 
     ObjectUtils.utilsMaterialOnBeforeRender2(this, this._onBeforeRender.bind(this));
   }

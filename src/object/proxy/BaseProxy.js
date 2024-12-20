@@ -169,9 +169,16 @@ class BaseProxy extends Base {
   }
 
   resetStyle(data) {
-    if (this.hasStyle && data) {
-      const { style } = this;
-      style.reset(data);
+
+    if (this.hasStyle) {
+      // 新添加的模型，需要重置样式
+      if ((this.node && this.node.isMesh && !data) || data) {
+        const { style } = this;
+        if (data) {
+          style.reset(data);
+        }
+      }
+      
     }
   }
 
