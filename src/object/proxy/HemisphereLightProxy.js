@@ -12,10 +12,11 @@ export default class HemisphereLightProxy extends LightProxy {
   set skyColor(value) {
     this.node.skyColor.set(value);
     this.node.color.set(value);
+    this._skyColor = value;
   }
 
   get skyColor() {
-    return this.node.skyColor;
+    return this._skyColor;
   }
 
   set groundColor(value) {
