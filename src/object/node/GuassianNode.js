@@ -8,7 +8,6 @@
  */
 import { Box3 } from 'three';
 import BaseNode from './BaseNode';
-import { ObjectUtils } from '../../utils';
 
 export default class GuassianNode extends BaseNode {
   static type = 'GuassianSplat';
@@ -47,7 +46,7 @@ export default class GuassianNode extends BaseNode {
       this.castShadow = true;
       this.receiveShadow = true;
       this._isReady = true;
-      ObjectUtils.utilsSetBoxLocal(this);
+      // ObjectUtils.utilsSetBoxLocal(this);
     }
   }
 

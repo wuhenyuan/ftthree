@@ -1,5 +1,5 @@
 diff --git a/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js b/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
-index 01ded4f..4fbba9b 100644
+index 01ded4f..9010445 100644
 --- a/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
 +++ b/node_modules/@mkkellogg/gaussian-splats-3d/build/gaussian-splats-3d.module.js
 @@ -6639,7 +6639,7 @@ const SplatRenderMode = {
@@ -49,13 +49,14 @@ index 01ded4f..4fbba9b 100644
          }
          const hideLoadingUI = () => {
              this.loadingProgressBar.hide();
-@@ -12272,17 +12272,17 @@ class Viewer {
+@@ -12272,17 +12272,19 @@ class Viewer {
              if (showLoadingUI) {
                  if (loaderStatus === LoaderStatus.Downloading) {
                      if (percentComplete == 100) {
 -                        this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Download complete!');
 +                        // this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Download complete!');
                      } else {
++                        // this.splatMesh.setPointCloudModeEnabled(true)
                          if (progressiveLoad) {
 -                            this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Downloading splats...');
 +                            // this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Downloading splats...');
@@ -67,12 +68,17 @@ index 01ded4f..4fbba9b 100644
                      }
                  } else if (loaderStatus === LoaderStatus.Processing) {
 -                    this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Processing splats...');
++                      // this.splatMesh.setPointCloudModeEnabled(true)
 +                    // this.loadingSpinner.setMessageForTask(loadingUITaskId, 'Processing splats...');
                  }
              }
          };
-@@ -12293,14 +12293,18 @@ class Viewer {
-             if (showLoadingUI) {
+@@ -12290,20 +12292,24 @@ class Viewer {
+         let downloadDone = false;
+         let downloadedPercentage = 0;
+         const splatBuffersAddedUIUpdate = (firstBuild, finalBuild) => {
+-            if (showLoadingUI) {
++            // if (showLoadingUI) {
                  if (firstBuild && progressiveLoad || finalBuild && !progressiveLoad) {
                      this.loadingSpinner.removeTask(loadingUITaskId);
 -                    if (!finalBuild && !downloadDone) this.loadingProgressBar.show();
@@ -91,8 +97,12 @@ index 01ded4f..4fbba9b 100644
 +                        // this.loadingProgressBar.setProgress(downloadedPercentage);
                      }
                  }
-             }
-@@ -12493,7 +12497,7 @@ class Viewer {
+-            }
++            // }
+         };
+ 
+         const onProgress = (percentComplete, percentCompleteLabel, loaderStatus) => {
+@@ -12493,7 +12499,7 @@ class Viewer {
          let loadingUITaskId;
          if (showLoadingUI) {
              this.loadingSpinner.removeAllTasks();
@@ -101,7 +111,7 @@ index 01ded4f..4fbba9b 100644
          }
  
          const onLoadProgress = (fileIndex, percent, percentLabel, loaderStatus) => {
-@@ -12717,7 +12721,7 @@ class Viewer {
+@@ -12717,7 +12723,7 @@ class Viewer {
                  if (showLoadingUIForSplatTreeBuild && splatCount >= MIN_SPLAT_COUNT_TO_SHOW_SPLAT_TREE_LOADING_SPINNER) {
                      if (!finished && !splatOptimizingTaskId) {
                          this.loadingSpinner.setMinimized(true, true);
@@ -110,7 +120,7 @@ index 01ded4f..4fbba9b 100644
                      }
                  }
              };
-@@ -12841,7 +12845,7 @@ class Viewer {
+@@ -12841,7 +12847,7 @@ class Viewer {
              if (showLoadingUI) {
                  this.loadingSpinner.removeAllTasks();
                  this.loadingSpinner.show();
@@ -119,7 +129,7 @@ index 01ded4f..4fbba9b 100644
              }
  
              const checkAndHideLoadingUI = () => {
-@@ -13286,8 +13290,8 @@ class Viewer {
+@@ -13286,8 +13292,8 @@ class Viewer {
                  this.forceRenderNextFrame();
                  this.getRenderDimensions(renderDimensions);
                  outHits.length = 0;
@@ -130,7 +140,7 @@ index 01ded4f..4fbba9b 100644
                  if (outHits.length > 0) {
                      this.sceneHelper.setMeshCursorVisibility(true);
                      this.sceneHelper.positionAndOrientMeshCursor(outHits[0].origin, this.camera);
-@@ -13733,5 +13737,5 @@ class DropInViewer extends THREE.Group {
+@@ -13733,5 +13739,5 @@ class DropInViewer extends THREE.Group {
  
  }
  

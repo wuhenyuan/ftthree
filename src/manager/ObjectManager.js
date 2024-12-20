@@ -391,6 +391,7 @@ export default class ObjectManager {
       this.projectLayer.add(object.node.parent);
     } else if (object.isGuassianSplat) {
       this.guassianLayer.add(object.node);
+      this.guassianLayer.updateMatrixWorld(true);
     } else if (object.isParticleEmitter) {
       this.particleSystemLayer.add(object.node);
     }

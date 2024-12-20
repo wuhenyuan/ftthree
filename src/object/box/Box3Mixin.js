@@ -88,7 +88,7 @@ export default class Box3Mixin extends Box3 {
         continue;
       }
 
-      if (obj.isGuassianNode && typeof obj.model.splatMesh.computeBoundingBox === 'function') {
+      if (obj.isGuassianNode && obj.model && obj.model.splatMesh && typeof obj.model.splatMesh.computeBoundingBox === 'function') {
         const gaussianBox = obj.model.splatMesh.computeBoundingBox(true); // 默认启用场景变换
         if (gaussianBox) {
           this.union(gaussianBox);

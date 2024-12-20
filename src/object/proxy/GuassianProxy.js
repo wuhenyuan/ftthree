@@ -24,39 +24,32 @@ export default class GuassianProxy extends BaseProxy {
     this.lastRotation = new Euler();
   }
 
-  /**
-   * 加载资源
-   *
-   * @param {object} data - 数据
-   */
   load(data) {
     const { url } = data;
     this._url = url;
 
-    // 调用 loader 加载模型
-    const result = this.app.loader.load(url);
+    return new Promise((resolve, reject) => {
+      const result = this.app.loader.load(url);
 
-    result
-      .then(model => {
-        // 检查模型是否加载成功
-        if (!model) {
-          throw new Error('Model loading failed.');
-        }
+      result
+        .then(model => {
+          if (!model) {
+            reject(new Error('Model loading failed.'));
+          }
 
-        // 绑定模型到节点
-        this.node.model = model;
-        // this.node.add(model);
+          // 绑定模型到节点
+          this.node.model = model;
 
-        if (typeof model.viewer.start === 'function') {
-          this.render();
-          // model.viewer.start();
-        }
+          if (typeof model.viewer.start === 'function') {
+            this.render();
+          }
 
-        console.log('guassiansModel loaded and added to the node:', model);
-      })
-      .catch(error => {
-        console.error('Error loading guassiansModel:', error);
-      });
+          resolve(model);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
   }
 
   /**
@@ -90,29 +83,61 @@ export default class GuassianProxy extends BaseProxy {
    */
   serialize() {} //
 
-  /**
-   * 反序列化方法
-   *
-   * @param data
-   */
+  // /**
+  //  * 反序列化方法
+  //  *
+  //  * @param data
+  //  */
+  // async deserialize(data) {
+  //   if (data.url && (data.url !== this.url || !this.node)) {
+  //     this.createNode(data);
+  //     if (this.node) {
+  //       await this.load({ ...data });
+  //       super.deserialize(data);
+  //       this.resetProperty('position', data);
+  //       this.resetProperty('rotation', data);
+  //       this.resetProperty('scale', data);
+
+  //       if (this.isReady) {
+  //         data.complete(this);
+  //       }
+  //     }
+  //   } else {
+  //     data.error?.(this);
+  //   }
+  // }
+
   async deserialize(data) {
     if (data.url && (data.url !== this.url || !this.node)) {
       this.createNode(data);
-      if (this.node) {
-        await this.load({ ...data });
-        super.deserialize(data);
-        this.resetProperty('position', data);
-        this.resetProperty('rotation', data);
-        this.resetProperty('scale', data);
 
-        if (this.node.isReady) {
-          data.complete?.(this);
+      if (this.node) {
+        try {
+          await this.load({ ...data });
+
+          super.deserialize(data);
+          this.resetProperty('position', data);
+          this.resetProperty('rotation', data);
+          this.resetProperty('scale', data);
+
+          console.log('this.node.model', this.node.model);
+
+          if (this.node.isReady) {
+            data.complete?.(this);
+          }
+
+          // if (typeof this.onReady === 'function') {
+          //   this.onReady();
+          // }
+        } catch (error) {
+          data.error?.(this);
         }
       }
     } else {
       data.error?.(this);
     }
   }
+
 
   /**
    * 创建node
