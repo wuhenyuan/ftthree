@@ -48,6 +48,7 @@ import ParticleSystemProxy from './point/ParticleSystemProxy';
 import DirectionParticleEmitterProxy from './point/DirectionParticleEmitterproxy';
 import RevealProxy from './RevealProxy';
 import BarHeatMapProxy from './BarHeatMapProxy';
+import PeriodictableProxy from './PeriodictableProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -96,4 +97,5 @@ export default function registerProxy(context) {
   context.registerProxy(DirectionParticleEmitterProxy);
   context.registerProxy(RevealProxy);
   context.registerProxy(BarHeatMapProxy);
+  context.registerProxy(PeriodictableProxy);
 }
