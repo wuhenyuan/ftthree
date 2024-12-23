@@ -126,6 +126,10 @@ export default class ModelNode extends BaseNode {
           instancedMesh.receiveShadow = true;
           instancedGroup.add(instancedMesh);
           instancedGroup.add(instancedMesh);
+
+          instancedMesh.name = 'el.name';
+          el.instance = instancedMesh;
+          instancedMesh.target = el;
         }
       }
     });

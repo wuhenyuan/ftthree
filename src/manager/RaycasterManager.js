@@ -252,6 +252,10 @@ export default class RaycasterManager {
       ) {
         objects.push(el);
       }
+
+      if (el.instance) {
+        ObjectUtils.utilsArrayAddNode(objects, el.instance);
+      }
     });
 
     return objects;
