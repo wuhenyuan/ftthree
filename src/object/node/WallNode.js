@@ -271,7 +271,6 @@ export default class WallNode extends BaseNode {
     faceAlphaMap,
     repeat,
     callback,
-    position,
     scale,
     path
   }) {
@@ -296,11 +295,7 @@ export default class WallNode extends BaseNode {
     const face = new Mesh(geometry, material);
     face.name = 'wallFillFace';
 
-    face.position.set(
-      0,
-      facePosition === 1 ? (position[1] + this.height) * (scale?.[1] || 1) : position[1],
-      0
-    );
+    face.position.set(0, facePosition === 1 ? this.height * (scale?.[1] || 1) : 0, 0);
     face.rotateX(Math.PI / 2);
     face.scale.set(...(scale || [1, 1, 1]));
     this.face = face;

@@ -270,13 +270,7 @@ export default class WallProxy extends BaseProxy {
     if (value)
       if (this.face) {
         this.face.visible = true;
-        this.face.position.set(
-          0,
-          value === 1
-            ? (this.position[1] + this.height) * (this.scale?.[1] || 1)
-            : this.position[1],
-          0
-        );
+        this.face.position.set(0, value === 1 ? this.height * (this.scale?.[1] || 1) : 0, 0);
       } else this.createWallFace();
     else if (this.face) {
       this.face.visible = false;
