@@ -65,7 +65,7 @@ export default class BaseTrack {
     if (this.target && this.target.isProxy) {
       const object = ObjectUtils.utilsFindParent(this.target, obj => !obj.parent);
       object.one(_removeFromParentEvent.type, () => {
-        this.owner.remove(this.id);
+        if (!this._isDisposed) this.owner.remove(this.id);
       });
     }
   }
@@ -398,6 +398,7 @@ export default class BaseTrack {
    * @description 释放内存
    */
   dispose() {
+    this._isDisposed = true;
     this.owner = undefined;
     this.list = undefined;
     this.values = undefined;

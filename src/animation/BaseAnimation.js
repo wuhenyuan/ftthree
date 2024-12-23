@@ -263,6 +263,7 @@ export default class BaseAnimation {
   }
 
   dispose() {
+    this._isDisposed = true;
     if (this.tracks && this.tracks.length) {
       this.tracks.forEach(el => {
         el.dispose();
