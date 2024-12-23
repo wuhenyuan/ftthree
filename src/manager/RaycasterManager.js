@@ -424,6 +424,7 @@ export default class RaycasterManager {
     const cameraDir = this.app.camera.object.getWorldDirection(_v3).clone();
     // eslint-disable-next-line consistent-return
     ComputeZOrder.icons.some(el => {
+      if (!el.css3d) return false;
       const dom = el.css3d.element.querySelector('.icon-background');
       const boundingClientRect = dom.getBoundingClientRect();
       _v3.setFromMatrixPosition(el.css3d.matrixWorld);
