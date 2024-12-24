@@ -177,7 +177,7 @@ export default class RaycasterManager {
     if (boxHelperVisible) {
       this.app.helperManager.box.node.visible = boxHelperVisible;
     }
-    // window.emitter.emit('illegalClick', results);
+    window.emitter.emit('illegalClick', results);
     return this.handleRayResults(event, results);
   }
 
