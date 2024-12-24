@@ -155,6 +155,7 @@ export default class InputManager {
           [
             this.objects.iconLayer,
             this.objects.modelLayer,
+            this.objects.tileSetLayer,
             this.objects.layer,
             this.objects.intsanceLayer,
             this.objects.helperLayer,
@@ -197,6 +198,7 @@ export default class InputManager {
           [
             this.objects.modelLayer,
             this.objects.layer,
+            this.objects.tileSetLayer,
             this.objects.intsanceLayer,
             this.objects.guassianLayer
           ],
