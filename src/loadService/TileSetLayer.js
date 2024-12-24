@@ -26,17 +26,6 @@ class TileSetLayer {
     this.tilesRenderer = null;
   }
 
-  // addTileset(url, key) {
-  //   const offsetParent = new Group();
-  //   if(key) offsetParent.name = key;
-  //   this.tilesRenderer = new TilesRenderer(url);
-  //   this.tilesRenderer.fetchOptions.mode = "cors";
-  //   this.initLoader(this.tilesRenderer.manager);
-  //   this.tilesRenderer.setCamera(this.camera);
-  //   this.tilesRenderer.setResolutionFromRenderer(this.camera, this.renderer);
-  //   offsetParent.add(this.tilesRenderer.group);
-  //   return { offsetParent, tilesRenderer: this.tilesRenderer};
-  // }
   addTileset(url, key) {
     const offsetParent = new Group();
     if (key) offsetParent.name = key;
@@ -44,12 +33,10 @@ class TileSetLayer {
     this.tilesRenderer = new TilesRenderer(url);
     this.tilesRenderer.fetchOptions.mode = 'cors';
 
-    // 初始化加载器
     this.initLoader(this.tilesRenderer.manager);
     this.tilesRenderer.setCamera(this.camera);
     this.tilesRenderer.setResolutionFromRenderer(this.camera, this.renderer);
 
-    // 将 `tilesRenderer.group` 添加到 `offsetParent`
     offsetParent.add(this.tilesRenderer.group);
 
     // 返回对象而不是 Promise
