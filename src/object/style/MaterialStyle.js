@@ -330,6 +330,12 @@ export default class MaterialStyle extends BaseStyle {
             if (!uvs?._mapWrapY) {
               _texture.wrapT = WrapMapping.default;
             }
+            if (this[`${property}Uvs`]) {
+              const mapUvs = this[`${property}Uvs`];
+              Object.keys(mapUvs).forEach(key => {
+                this.setMapUv(property, key, mapUvs[key]);
+              });
+            }
           }
         }
 
