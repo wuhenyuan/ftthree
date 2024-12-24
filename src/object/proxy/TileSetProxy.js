@@ -40,7 +40,7 @@ export default class TileSetProxy extends BaseProxy {
     offsetParent.scale.set(size, size, size);
     tilesRenderer.addEventListener('load-model', ({ tile }) => {
       const upAxis = new Vector3(0, 1, 0);
-      const { transform } = tile;
+      const transform = tile.transform || tile.parent?.parent?.transform;
       if (transform)
         offsetParent.quaternion.setFromUnitVectors(
           new Vector3().fromArray(transform, 2 * 4),
