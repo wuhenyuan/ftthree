@@ -177,7 +177,7 @@ export default class RaycasterManager {
     if (boxHelperVisible) {
       this.app.helperManager.box.node.visible = boxHelperVisible;
     }
-    window.emitter.emit('illegalClick', results);
+    // window.emitter.emit('illegalClick', results);
     return this.handleRayResults(event, results);
   }
 
@@ -231,7 +231,7 @@ export default class RaycasterManager {
     const objects = [];
     target.traverse(el => {
       if (
-        (el.isMesh /** || el.isLine */ || el.isSprite || el.isPoints) &&
+        (el.isMesh /** || el.isLine */ || el.isSprite || el.isPoints || el?.tilesRenderer) &&
         // includes
         ObjectUtils.utilsFindParent(
           el,
@@ -242,6 +242,7 @@ export default class RaycasterManager {
         ) &&
         // excludes
         !ObjectUtils.utilsFindParent(el, o => o.ignoreRaycast) &&
+        !ObjectUtils.utilsFindParent(el, o => o?.tilesRenderer) &&
         !ObjectUtils.utilsFindParent(el, o => o.visible === false) &&
         !ObjectUtils.utilsFindParent(
           el,

@@ -10,9 +10,9 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
 import { LoadingManager, Group } from 'three';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { TilesRenderer } from '3d-tiles-renderer';
+import { TilesRenderer, GLTFExtensionsPlugin } from '3d-tiles-renderer';
 // eslint-disable-next-line import/no-unresolved
-import { GLTFExtensionsPlugin } from '3d-tiles-renderer/plugins';
+// import { GLTFExtensionsPlugin } from '3d-tiles-renderer/plugins';
 
 /**
  * @description 3dtiles瓦片图层
