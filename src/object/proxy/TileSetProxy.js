@@ -41,7 +41,11 @@ export default class TileSetProxy extends BaseProxy {
     tilesRenderer.addEventListener('load-model', () => {
       const upAxis = new Vector3(0, 1, 0);
       const { transform } = tilesRenderer.root;
-      offsetParent.quaternion.setFromUnitVectors(new Vector3().fromArray(transform, 2 * 4), upAxis);
+      if (transform)
+        offsetParent.quaternion.setFromUnitVectors(
+          new Vector3().fromArray(transform, 2 * 4),
+          upAxis
+        );
     });
     this.node.add(offsetParent);
     this.tilesRenderer = tilesRenderer;

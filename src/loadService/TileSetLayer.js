@@ -6,12 +6,13 @@
  * @FilePath: \ftthree\src\loadService\TileSetLayer.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
 import { LoadingManager, Group } from 'three';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { TilesRenderer, GLTFCesiumRTCExtension } from '3d-tiles-renderer';
+import { TilesRenderer } from '3d-tiles-renderer';
+// eslint-disable-next-line import/no-unresolved
+import { GLTFExtensionsPlugin } from '3d-tiles-renderer/plugins';
 
 /**
  * @description 3dtiles瓦片图层
@@ -31,28 +32,28 @@ class TileSetLayer {
     if (key) offsetParent.name = key;
 
     this.tilesRenderer = new TilesRenderer(url);
-    this.tilesRenderer.fetchOptions.mode = 'cors';
 
-    this.initLoader(this.tilesRenderer.manager);
+    this.initLoader(this.tilesRenderer);
     this.tilesRenderer.setCamera(this.camera);
     this.tilesRenderer.setResolutionFromRenderer(this.camera, this.renderer);
-
+    this.tilesRenderer.fetchOptions.mode = 'cors';
     offsetParent.add(this.tilesRenderer.group);
+    console.log('offsetParent', offsetParent);
 
-    // 返回对象而不是 Promise
     return { offsetParent, tilesRenderer: this.tilesRenderer };
   }
 
-  initLoader(manager) {
-    const MANAGER = manager || new LoadingManager();
+  initLoader(tilesRenderer) {
+    const MANAGER = tilesRenderer.manager || new LoadingManager();
     MANAGER.onLoad = () => {
-      console.log('Loading complete!');
+      // console.log('Loading complete!');
     };
 
     MANAGER.onError = url => {
       console.log(`There was an error loading ${url}`);
     };
-    const DRACO_LOADER = new DRACOLoader();
+
+    const DRACO_LOADER = new DRACOLoader(MANAGER);
     DRACO_LOADER.setDecoderPath(
       `${
         this.app.publicPath ? `${this.app.publicPath}version-test/assets/public` : './public'
@@ -61,15 +62,17 @@ class TileSetLayer {
     DRACO_LOADER.setDecoderConfig({ type: 'js' });
     DRACO_LOADER.preload();
 
-    const KTX2_LOADER = new KTX2Loader();
+    const KTX2_LOADER = new KTX2Loader(MANAGER);
     KTX2_LOADER.setTranscoderPath('./basis/');
     KTX2_LOADER.detectSupport(this.renderer);
 
-    this.loader = new GLTFLoader(manager);
-    this.loader.setDRACOLoader(DRACO_LOADER);
-    this.loader.setKTX2Loader(KTX2_LOADER);
-    this.loader.register(() => new GLTFCesiumRTCExtension());
-    manager.addHandler(/\.gltf$/, this.loader);
+    tilesRenderer.registerPlugin(
+      new GLTFExtensionsPlugin({
+        rtc: true,
+        dracoLoader: DRACO_LOADER,
+        ktxLoader: KTX2_LOADER
+      })
+    );
   }
 }
 
