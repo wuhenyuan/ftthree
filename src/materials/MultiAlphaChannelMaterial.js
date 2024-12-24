@@ -1,5 +1,5 @@
 import { MeshBasicMaterial, Matrix4, UniformsUtils, TextureLoader } from 'three';
-import { ObjectUtils } from '../utils';
+import { ObjectUtils, BaseUtils } from '../utils';
 import { WrapMapping } from '../enum';
 import alpha0 from '../assets/texture/alpha0.png';
 import alpha1 from '../assets/texture/alpha1.jpg';
@@ -139,9 +139,13 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
 
     this.needsUpdate = true;
 
-    this.intensity = data.intensity || chunk.uniforms.intensity.value;
-    this.speed = data.speed || chunk.uniforms.speed.value;
-    this.density = data.density || chunk.uniforms.density.value;
-    this.density1 = data.density1 || chunk.uniforms.density1.value;
+    if (!BaseUtils.isValid(this.intensity))
+      this.intensity = data.intensity || chunk.uniforms.intensity.value;
+    if (!BaseUtils.isValid(this.speed))
+      this.speed = data.speed || chunk.uniforms.speed.value;
+    if (!BaseUtils.isValid(this.density))
+      this.density = data.density || chunk.uniforms.density.value;
+    if (!BaseUtils.isValid(this.density1))
+      this.density1 = data.density1 || chunk.uniforms.density1.value;
   }
 }
