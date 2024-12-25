@@ -18,7 +18,8 @@ export default class ComputeZOrder {
 
   static filterIcons = () => {
     return this.icons.filter(
-      item => item.visible && item.parent && item._loadEnd && item.fixedSizeFlag
+      // item => item.visible && item.parent && item._loadEnd && item.fixedSizeFlag
+      item => item.visible && item.parent
     );
   };
 
