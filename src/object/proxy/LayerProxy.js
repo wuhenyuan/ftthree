@@ -83,7 +83,7 @@ export default class LayerProxy extends BaseProxy {
     // eslint-disable-next-line no-restricted-syntax
     for (const el of children) {
       if (el.isRefMaterial) {
-        const { position, rotation, scale } = el;
+        const { position, rotation, scale, visible } = el;
         if (!el.refId) {
           // eslint-disable-next-line no-await-in-loop
           await new Promise(resolve => resolve(el));
@@ -107,6 +107,7 @@ export default class LayerProxy extends BaseProxy {
         obj.position = position;
         obj.scale = scale;
         obj.rotation = rotation;
+        obj.visible = visible;
         // obj.node.proxyGroup.isRefMaterial = true;
         // obj.node.proxyGroup.refMaterial = el.refId;
         // this.add(obj);

@@ -1,3 +1,4 @@
+import { Object3D, Matrix4 } from 'three';
 import { BaseUtils, MathTool, ObjectUtils } from '../utils';
 import { _transformEvent } from '../events';
 import { TransformModeMap } from '../enum';
@@ -50,7 +51,7 @@ export default class Base {
       target.visible = this._visible;
 
       // 共享材质隐藏问题
-      if (target.material && this.hasStyle && this.style?.objects?.length ) {
+      if (target.material && this.hasStyle && this.style?.objects?.length) {
         let hide = true;
         this.style.objects.forEach(el => {
           if (el.node.visible) hide = false;
@@ -82,9 +83,42 @@ export default class Base {
     if (Array.isArray(value)) {
       const target = this.getTarget();
 
+      // 更新根节点位置
       target.position.set(...value);
       this._position = [...value];
 
+      // // 同步实例的变换矩阵
+      // if (target?.instance?.isInstancedMesh) {
+      //   const dummy = new Object3D();
+      //   const instancedMesh = target.instance;
+
+      //   // 遍历实例化网格的所有实例，更新它们的矩阵
+      //   for (let i = 0; i < instancedMesh.count; i++) {
+      //     // 获取当前实例的原始矩阵
+      //     const originalMatrix = new Matrix4();
+      //     instancedMesh.getMatrixAt(i, originalMatrix);
+
+      //     // 获取目标节点（根节点）的变换矩阵
+      //     const targetMatrix = target.matrixWorld;
+
+      //     // 将实例的矩阵和目标节点的变换矩阵进行组合
+      //     dummy.position.set(...value);
+      //     dummy.rotation.setFromRotationMatrix(originalMatrix); // 保留原有的旋转
+      //     dummy.scale.setFromMatrixScale(originalMatrix); // 保留原有的缩放
+      //     dummy.updateMatrix(); // 更新dummy的矩阵
+
+      //     // 通过将root变换合并到dummy矩阵中，保证实例位置更新
+      //     dummy.applyMatrix4(targetMatrix);
+
+      //     // 更新实例矩阵
+      //     instancedMesh.setMatrixAt(i, dummy.matrix);
+      //   }
+
+      //   // 标记实例矩阵需要更新
+      //   instancedMesh.instanceMatrix.needsUpdate = true;
+      // }
+
+      // 触发变换事件
       this._dispatcTransformhEvent(target);
     }
   }
@@ -173,14 +207,21 @@ export default class Base {
    * @param {number} value - 渲染顺序
    */
   set renderOrder(value) {
-    if (BaseUtils.isNumber(value) || (BaseUtils.isNumberString(value) && this._renderOrder !== value)) {
+    if (
+      BaseUtils.isNumber(value) ||
+      (BaseUtils.isNumberString(value) && this._renderOrder !== value)
+    ) {
       this._renderOrder = value;
       if (this.node.isMesh || this.node.isLine) {
         let order = this._renderOrder;
-        ObjectUtils.utilsFindParent(this.node, o => {
-          if (o !== this.node && o.parent && o.parent.renderOrder) order += o.parent.renderOrder;
-          return o !== this.node && o.parent && o.parent.renderOrder;
-        }, true);
+        ObjectUtils.utilsFindParent(
+          this.node,
+          o => {
+            if (o !== this.node && o.parent && o.parent.renderOrder) order += o.parent.renderOrder;
+            return o !== this.node && o.parent && o.parent.renderOrder;
+          },
+          true
+        );
         this.node.renderOrder = order;
       } else {
         const order = value - this.node.renderOrder;
@@ -188,14 +229,14 @@ export default class Base {
           if (el.isMesh || el.isLine) {
             el.renderOrder += order;
           }
-        })
+        });
         this.node.renderOrder = value;
       }
     }
   }
 
   get renderOrder() {
-    return this._renderOrder ||this.node?.renderOrder;
+    return this._renderOrder || this.node?.renderOrder;
   }
 
   /**
@@ -269,7 +310,7 @@ export default class Base {
   // 避免暴露后被直接修改
   get rotation() {
     const target = this.getTarget();
-    return (this._rotation || MathTool.radiansToAngles(target.rotation.toArray()).slice(0, 3));
+    return this._rotation || MathTool.radiansToAngles(target.rotation.toArray()).slice(0, 3);
   }
 
   /**
@@ -455,8 +496,8 @@ export default class Base {
   }
 
   removeFromParent() {
-    if (this.parent)  this.parent.remove(this);
-    if (this.node)  this.removeNode(this.node);
+    if (this.parent) this.parent.remove(this);
+    if (this.node) this.removeNode(this.node);
     if (this.objects) this.objects.save2Tree(this.id); // 更新对象树
 
     if (this.app) this.app.events.emitRemoveFromParentEvent(this);
