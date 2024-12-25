@@ -670,7 +670,7 @@ export default class StandardStyle extends MaterialStyle {
       switch (this.object.node.material.side) {
         case 0:
           this._side = 'front';
-          break;  
+          break;
         case 1:
           this._side = 'back';
           break;
@@ -973,21 +973,33 @@ export default class StandardStyle extends MaterialStyle {
   // 给对应的map设置对应的uv
   setMapUv(map, prop, value) {
     if (!this[map]) return;
+    let _value = value;
+    switch (prop) {
+      case 'mapWrapX':
+      case 'mapWrapY':
+        _value = WrapMapping[value];
+        break;
+      case 'mapRotation':
+        _value = MathTool.angleToRadian(value);
+        break;
+      default:
+        break;
+    }
     const uvObjName = `${map}Uvs`;
     if (!this[uvObjName]) {
       this[uvObjName] = {};
     }
     this[uvObjName][prop] = value;
 
-    if (prop === 'mapWrapX' || prop === 'mapWrapY') {
-      // eslint-disable-next-line no-param-reassign
-      value = WrapMapping[value];
-    }
+    // if (prop === 'mapWrapX' || prop === 'mapWrapY') {
+    //   // eslint-disable-next-line no-param-reassign
+    //   value = WrapMapping[value];
+    // }
     this.traverse(el => {
       if (!el.userData?.skipStyle) {
         this.changeMaterial(el, material => {
           if (material.isMeshStandardMaterial) {
-            this.applyMapTransformUv(material, prop, value, [map]);
+            this.applyMapTransformUv(material, prop, _value, [map]);
           }
         });
       }
