@@ -351,7 +351,8 @@ export default class RaycasterManager {
       clientX: event.clientX,
       clientY: event.clientY,
       topObject,
-      helper
+      helper,
+      instanceId: result.instanceId
     };
   }
 
