@@ -164,6 +164,8 @@ export default class Simple3D {
     this.target = target.toArray();
     this.positions = positions;
 
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     return {
       url: base64,
       positions,
@@ -235,5 +237,6 @@ export default class Simple3D {
 
   dispose() {
     this.off();
+    this.domElement?.remove();
   }
 }

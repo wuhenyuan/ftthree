@@ -340,7 +340,7 @@ class App {
           }
         });
         effectManagerEnable = scope.EffectManager.enable;
-        axesVisible = scope.helperManager.axes.visible;
+        axesVisible = scope.helperManager.axes.node.visible;
         scope.EffectManager.enable = false;
         scope.helperManager.axes.visible = false;
         scope.renderer.domElement.parentNode.style.display = `none`;
