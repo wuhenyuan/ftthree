@@ -69,6 +69,7 @@ import Storage from './indexdb/Storage';
 import Indexdb from './indexdb/Indexdb';
 import Performance from './Performance';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../pass/bloom/unrealBloom';
+import Simple3D from '../utils/Simple3D';
 
 class App {
   /**
@@ -160,8 +161,10 @@ class App {
       scene: this.scene,
       objectManager: this.objectManger
     };
+
     this.EffectManager = new EffectManager(this.sceneObjs, this.publishQuality);
     this.initEffect(environment.postprocessing);
+
     this.propertiesManager = new PropertiesManager(this);
     this.projectVideoManager = new ProjectVideoManager(this);
     this.keyframeManager = new KeyframeManager(this);
@@ -170,15 +173,24 @@ class App {
     this.initLights(environment.lights);
     this.initLoader();
     this.initEvents();
-    this.initObject(params);
+    this.initSimple3D(params);
 
+    this.initObject(params);
     this.helperManager = new HelperManager(this);
     this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath);
-    //
     this._extendPmrem = new ExtendPMREM(this.renderer);
-
     this.initBackground(environment.background);
-    this.initEnvironment(environment.envMap);
+    if (!this.simple3D.enabled) {
+      this.initEnvironment(environment.envMap);
+    } else {
+      this.initEnvironment({
+        type: 'none',
+        path: '',
+        environmentIntensity: 1,
+        environmentRotationY: 0
+      });
+    }
+
     this.initFog(environment.fog);
 
     this.performance = new Performance({ renderer: this.renderer });
@@ -300,6 +312,54 @@ class App {
 
     this._destroy = false;
     window.app = this;
+  }
+
+  initSimple3D(params) {
+    const { environment } = this.sceneOpts;
+    let initialModel = !params?.simple3D?.enabled;
+    let effectManagerEnable = true;
+    let axesVisible = true;
+    const scope = this;
+    this.simple3D = new Simple3D(this, params?.simple3D, function() {
+      if (!initialModel && !this.simple3D.enabled) {
+        scope.initEnvironment(environment.envMap);
+        scope.initObject({
+          ...params,
+          icons: []
+        });
+
+        initialModel = true;
+      }
+
+      if (scope.simple3D.enabled) {
+        scope.camera.enabled = false;
+        scope.scene.children.forEach((obj) => {
+          if (obj.name !== 'iconLayer') {
+            obj.__simple3DVisible = obj.visible;
+            obj.visible = false;
+          }
+        });
+        effectManagerEnable = scope.EffectManager.enable;
+        axesVisible = scope.helperManager.axes.visible;
+        scope.EffectManager.enable = false;
+        scope.helperManager.axes.visible = false;
+        scope.renderer.domElement.parentNode.style.display = `none`;
+        scope.CSS3DRenderer.domElement.style.zIndex = 1;
+      } else {
+        scope.camera.enabled = true;
+        scope.scene.children.forEach((obj) => {
+          if (obj.__simple3DVisible !== undefined) {
+            obj.visible = obj.__simple3DVisible;
+            obj.__simple3DVisible = undefined;
+          }
+        });
+        scope.EffectManager.enable = effectManagerEnable;
+        scope.helperManager.axes.visible = axesVisible;
+        scope.renderer.domElement.parentNode.style.display = `block`;
+        scope.CSS3DRenderer.domElement.style.zIndex = 0;
+      }
+      
+    });
   }
 
   readyToBloom() {
@@ -567,6 +627,7 @@ class App {
       projectVideo = [],
       particle = []
     } = params;
+
     const loading = res => {
       if (params.loading) params.loading(res);
     };
@@ -586,16 +647,22 @@ class App {
     //   .concat(spaceEffect || [])
     //   .concat(projectVideo);
 
-    const nonProjectVideoObjects = models
-      .concat(tileSets)
-      .concat(guassians)
-      .concat(group)
-      .concat(icons)
-      .concat(layers)
-      .concat(effects)
-      .concat(texts)
-      .concat(spaceEffect || [])
-      .concat(particle);
+    let nonProjectVideoObjects;
+    // 轻3d下只渲染图标
+    if (this.simple3D.enabled) {
+      nonProjectVideoObjects = icons;
+    } else {
+      nonProjectVideoObjects = models
+        .concat(tileSets)
+        .concat(guassians)
+        .concat(group)
+        .concat(icons)
+        .concat(layers)
+        .concat(effects)
+        .concat(texts)
+        .concat(spaceEffect || [])
+        .concat(particle);
+    }
 
     const allObjects = nonProjectVideoObjects.concat(projectVideo);
 
@@ -638,6 +705,7 @@ class App {
         setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);
       }
     };
+
     nonProjectVideoObjects.forEach(el => {
       if (!el.complete) el.complete = complete;
       if (!el.error) el.error = onLoadingError;
@@ -860,6 +928,8 @@ class App {
       this._destroy = true;
       this.sceneStorage = undefined;
       this.quality = undefined;
+
+      if (this.simple3D) this.simple3D.dispose();
       console.log('destroy');
     } catch (e) {
       console.log(e);
