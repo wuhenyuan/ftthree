@@ -36,11 +36,19 @@ function darkenNonBloomed(bloomLayer, materials, beforeRenders) {
       } else {
         tObj.material = darkMaterial; // 2024.1.23 解决设置辉光后导致穿透问题
         tBeforeRenders[obj.uuid] = obj.onBeforeRender;
-        tObj.onBeforeRender = () => {
+        const oldBeforeRender = obj.onBeforeRender;
+        tObj.onBeforeRender = (...args) => {
           // 解决部分模型穿透，透明贴图的面遮挡辉光等问题
-          // 解决到处场景开启辉光会闪烁问题
+          if (oldBeforeRender) {
+            oldBeforeRender(...args);
+          }
           const oldMaterial = tMaterials[tObj.uuid];
-          tObj.material.side = oldMaterial.side;
+          if (tObj.material.side !== oldMaterial.side) {
+            tObj.material.side = oldMaterial.side;
+            tObj.material.needsUpdate = true;
+          }
+
+          // 解决到处场景开启辉光会闪烁问题
           // tObj.material.map = oldMaterial.map;
           // tObj.material.transparent = oldMaterial.transparent;
         };
