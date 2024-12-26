@@ -432,46 +432,57 @@ export default class RaycasterManager {
     const results = [];
     ComputeZOrder.icons.sort((a, b) => a._zOrder - b._zOrder); // 先排序
     const cameraDir = this.app.camera.object.getWorldDirection(_v3).clone();
-    // eslint-disable-next-line consistent-return
-    ComputeZOrder.icons.some(el => {
-      if (!el.css3d) return false;
+
+    ComputeZOrder.icons.forEach(el => {
+      if (!el.css3d) return;
       const dom = el.css3d.element.querySelector('.icon-background');
       const boundingClientRect = dom.getBoundingClientRect();
       _v3.setFromMatrixPosition(el.css3d.matrixWorld);
       const dotV = _v3.clone().sub(this.app.camera.object.position).normalize().dot(cameraDir);
-      if (dotV < -0.5) return false;
+      if (dotV < -0.5) return;
       _v3.applyMatrix4(
         ObjectUtils.utilsMultiplies(
           this.app.activeCamera.matrixWorldInverse,
           this.app.activeCamera.projectionMatrix
         )
       );
-      if (_v3.x < -1 || _v3.x > 1 || _v3.y < -1 || _v3.y > 1) return false;
+      if (_v3.x < -1 || _v3.x > 1 || _v3.y < -1 || _v3.y > 1) return;
       if (
         (boundingClientRect.left < 0 && Math.abs(boundingClientRect.left) > this.app.size[0]) ||
         (boundingClientRect.top < 0 && Math.abs(boundingClientRect.top) > this.app.size[1])
       )
-        return false;
+        return;
+
+      const centerX = boundingClientRect.left + boundingClientRect.width / 2;
+      const centerY = boundingClientRect.top + boundingClientRect.height / 2;
+      const distanceToMouse = Math.sqrt(
+        Math.pow(event.clientX - centerX, 2) + Math.pow(event.clientY - centerY, 2)
+      );
+
       if (
         event.clientX >= boundingClientRect.left &&
-        event.clientX <= boundingClientRect.left + boundingClientRect.width
+        event.clientX <= boundingClientRect.left + boundingClientRect.width &&
+        event.clientY >= boundingClientRect.top &&
+        event.clientY <= boundingClientRect.top + boundingClientRect.height
       ) {
-        if (
-          event.clientY >= boundingClientRect.top &&
-          event.clientY <= boundingClientRect.top + boundingClientRect.height
-        ) {
-          results.push({
-            distance: el.position.distanceTo(this.app.activeCamera.position),
-            face: {},
-            faceIndex: 0,
-            object: el,
-            point: el.position.clone(),
-            uv: {}
-          });
-          return true;
-        }
+        results.push({
+          distance: el.position.distanceTo(this.app.activeCamera.position),
+          face: {},
+          faceIndex: 0,
+          object: el,
+          point: el.position.clone(),
+          uv: {},
+          distanceToMouse: distanceToMouse
+        });
       }
     });
+
+    // 找到距离鼠标最近的图片
+    if (results.length > 0) {
+      results.sort((a, b) => a.distanceToMouse - b.distanceToMouse);
+      // const closest = results[0];
+      // console.log('Closest icon:', closest);
+    }
 
     return results;
   }
