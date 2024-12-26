@@ -36,14 +36,19 @@ class PerspectiveMode {
    * @param {number} time2 - 模型抬升的时间
    */
   switchMaterial(meshs, material, callback, scaleMesh = null, display, time1, time2) {
+    // 克隆所有模型的scale属性作为定值 不然会被一直动态改变
+    const cloneScaleList = meshs.map(mesh => {
+      return mesh.scale.clone();
+    });
     const updateScale = obj => {
       const lens = meshs.length;
       for (let i = 0; i < lens; i += 1) {
         const curmodel = meshs[i];
-        curmodel.scale.set(curmodel.scale.x, obj.x * curmodel.scale.x, curmodel.scale.x);
+        const curCloneScale = cloneScaleList[i];
+        curmodel.scale.set(curCloneScale.x, obj.x * curCloneScale.y, curCloneScale.z);
       }
       if (scaleMesh && !display) {
-        scaleMesh.scale.set(scaleMesh.scale.x, obj.x * scaleMesh.scale.x, scaleMesh.scale.x);
+        scaleMesh.scale.set(curCloneScale.x, obj.x * curCloneScale.y, curCloneScale.z);
       }
     };
     // if (this.option === null) {
