@@ -26,7 +26,8 @@ class FirstPersonCameraControl {
     distance,
     personHeight,
     birthPosition,
-    isCollision = true
+    isCollision = true,
+    flyTime = 1000
   }) {
     this.camera = viewer.activeCamera;
     this.domElement = viewer.domElement;
@@ -74,7 +75,11 @@ class FirstPersonCameraControl {
     this.fallingTime = 0;
     this.distance = distance || 0.3;
     // internal params for mouse move rotation
-    this.euler = new Euler(0, 0, 0, 'YZX');
+    setTimeout(() => {
+      const rotation = this.camera.rotation.clone();
+      this.euler = new Euler(rotation.x, rotation.y, rotation.z, 'XYZ');
+      this.euler.reorder('YZX');
+    }, flyTime);
     this.prevMouseX = 0;
     this.prevMouseY = 0;
     // public settings
