@@ -43,6 +43,7 @@ export default class IconNode extends BaseNode {
       if (this.domNode) {
         // 移除css2d dom
         this.remove(this.domNode);
+        this.domParnet?.appendChild(this.domNode.element);
       }
       if (this.css3d) {
         // 移除css3d dom
@@ -619,13 +620,14 @@ export default class IconNode extends BaseNode {
    * @param {HTMLElement} options.element - dom
    * @param {HTMLElement} options.boxOffsetX - x坐标偏移
    * @param {HTMLElement} options.boxOffsetY - y坐标偏移
-   *
+   * @param options
    */
   mountDom(options) {
     let domNode;
     if (this.domNode) {
       domNode = this.domNode;
     } else {
+      this.domParnet = options.element.parentNode;
       domNode = new DomNode(options.element, this.renderer.domElement.parentNode.parentNode);
     }
     // eslint-disable-next-line no-unused-expressions
