@@ -1,6 +1,8 @@
 import MultiAlphaChannelMaterial from '../../materials/MultiAlphaChannelMaterial';
+import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 import MaterialStyle from './MaterialStyle';
-import { BaseUtils } from '../../utils';
+import { WrapMapping } from '../../enum';
+const Maps = ['alphaMap', 'alphaMap1'];
 
 export default class MultiAlphaChannelStyle extends MaterialStyle {
   static type = 'MultiAlphaChannel'; // 样式类型
@@ -18,6 +20,9 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
     this._density = null; // 通道1的密度
     this._density1 = null; // 通道2的密度
 
+    this.alphaMapUvs = null;
+    this.alphaMap1Uvs = null;
+
     // this.signRegistUpdate = false;
     // this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
 
@@ -31,6 +36,29 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
       ['color', 'alphaMap', 'alphaMap1', 'intensity', 'speed', 'density', 'density1'],
       data
     );
+    this.resetUv(data);
+  }
+
+  resetUv(data) {
+    Maps.forEach(mapName => {
+      const uvObjName = `${mapName}Uvs`;
+      const uvPropObj = data[uvObjName];
+      if (uvPropObj) {
+        // this.setMapUv(mapName, 'mapWrapX', uvPropObj.repeatType);
+        // this.setMapUv(mapName, 'mapWrapY', uvPropObj.repeatType);
+        [
+          'mapWrapX',
+          'mapWrapY',
+          'mapRepeatX',
+          'mapRepeatY',
+          'mapRotation',
+          'mapOffsetX',
+          'mapOffsetY',
+          'mapFlipY',
+          'mapAnisotropy'
+        ].forEach(propName => this.setMapUv(mapName, propName, uvPropObj[propName]));
+      }
+    });
   }
 
   enter() {
@@ -51,7 +79,6 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
       target._multiAlpha = { material: new MultiAlphaChannelMaterial() };
     }
     if (!target._multiAlpha) target._multiAlpha = _multiAlpha;
-    
 
     target._multiAlpha.material.visible = true;
     target.material = target._multiAlpha.material;
@@ -156,6 +183,86 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
 
   get density1() {
     return this._density1 || this.object.node?.material?.density1;
+  }
+
+  // 给对应的map设置对应的uv
+  setMapUv(map, prop, value) {
+    if (!this[map]) return;
+    let _value = value;
+    switch (prop) {
+      case 'mapWrapX':
+      case 'mapWrapY':
+        _value = WrapMapping[value];
+        break;
+      case 'mapRotation':
+        _value = MathTool.angleToRadian(value);
+        break;
+      default:
+        break;
+    }
+    const uvObjName = `${map}Uvs`;
+    if (!this[uvObjName]) {
+      this[uvObjName] = {};
+    }
+    this[uvObjName][prop] = value;
+
+    // if (prop === 'mapWrapX' || prop === 'mapWrapY') {
+    //   // eslint-disable-next-line no-param-reassign
+    //   value = WrapMapping[value];
+    // }
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMultiAlphaChannelMaterial) {
+            this.applyMapTransformUv(material, prop, _value, [map]);
+          }
+        });
+      }
+    });
+  }
+
+  applyMapTransformUv(material, property, value, handleMaps = Maps) {
+    material._saveMapTransformUvData(property, value);
+    handleMaps.forEach(key => {
+      if (material[key] && material[key].isTexture) {
+        switch (property) {
+          case 'mapWrapX':
+            material[key].wrapS = value;
+            material[key].needsUpdate = true;
+            break;
+          case 'mapWrapY':
+            material[key].wrapT = value;
+            material[key].needsUpdate = true;
+            break;
+          case 'mapRepeatX':
+            material[key].repeat.x = value;
+            break;
+          case 'mapRepeatY':
+            material[key].repeat.y = value;
+            break;
+          case 'mapOffsetX':
+            material[key].offset.x = value;
+            break;
+          case 'mapOffsetY':
+            material[key].offset.y = value;
+            break;
+          case 'mapRotation':
+            material[key].rotation = value;
+            material[key].needsUpdate = true;
+            break;
+          case 'mapFlipY':
+            material[key].flipY = value;
+            material[key].needsUpdate = true;
+            break;
+          case 'mapAnisotropy':
+            material[key].anisotropy = value;
+            material[key].needsUpdate = true;
+            break;
+          default:
+            break;
+        }
+      }
+    });
   }
 
   applyCommonProperty(material, property, value) {
