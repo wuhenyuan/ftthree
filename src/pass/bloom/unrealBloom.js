@@ -22,16 +22,17 @@ function darkenNonBloomed(bloomLayer, materials, beforeRenders) {
     if ((obj.isMesh || obj.isSprite || obj.isLine) && bloomLayer.test(obj.layers) === false) {
       tMaterials[obj.uuid] = obj.material;
       const isTransformControls = ObjectUtils.utilsFindParent(obj, o => o.isTransformControls);
+      const isHelper = obj.type?.toLowerCase().includes('helper');
       if (tObj.material instanceof Array) {
         for (let i = 0; i < tObj.material.length; i++) {
           // const material = tObj.material[i];
-          if (isTransformControls) {
+          if (isTransformControls || isHelper) {
             tObj.material[i].colorWrite = false;
           } else {
             tObj.material[i] = darkMaterial; // 2024.1.23 解决设置辉光后导致穿透问题
           }
         }
-      } else if (isTransformControls) {
+      } else if (isTransformControls || isHelper) {
         tObj.material.colorWrite = false;
       } else {
         tObj.material = darkMaterial; // 2024.1.23 解决设置辉光后导致穿透问题

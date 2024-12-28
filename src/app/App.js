@@ -320,7 +320,7 @@ class App {
     let effectManagerEnable = true;
     let axesVisible = true;
     const scope = this;
-    this.simple3D = new Simple3D(this, params?.simple3D, function() {
+    this.simple3D = new Simple3D(this, params?.simple3D, function () {
       if (!initialModel && !this.simple3D.enabled) {
         scope.initEnvironment(environment.envMap);
         scope.initObject({
@@ -333,7 +333,7 @@ class App {
 
       if (scope.simple3D.enabled) {
         scope.camera.enabled = false;
-        scope.scene.children.forEach((obj) => {
+        scope.scene.children.forEach(obj => {
           if (obj.name !== 'iconLayer') {
             obj.__simple3DVisible = obj.visible;
             obj.visible = false;
@@ -347,7 +347,7 @@ class App {
         scope.CSS3DRenderer.domElement.style.zIndex = 1;
       } else {
         scope.camera.enabled = true;
-        scope.scene.children.forEach((obj) => {
+        scope.scene.children.forEach(obj => {
           if (obj.__simple3DVisible !== undefined) {
             obj.visible = obj.__simple3DVisible;
             obj.__simple3DVisible = undefined;
@@ -358,11 +358,14 @@ class App {
         scope.renderer.domElement.parentNode.style.display = `block`;
         scope.CSS3DRenderer.domElement.style.zIndex = 0;
       }
-      
     });
   }
 
   readyToBloom() {
+    // 修复平面光修改辉光黑色材质
+    const oldSceneAutoUpdate = this.scene.matrixWorldAutoUpdate;
+    if (oldSceneAutoUpdate) this.scene.updateMatrixWorld();
+    this.scene.matrixWorldAutoUpdate = false;
     this.scene.traverse(darkenNonBloomed(this.bloomLayer, this.materials, this.beforeRenders));
     const oldBackground = this.scene.background;
     this.scene.background = null;
@@ -386,6 +389,7 @@ class App {
     renderer.shadowMap.enabled = oldShadowMapEnabled;
     this.scene.background = oldBackground;
     this.scene.traverse(restoreMaterial(this.materials, this.beforeRenders));
+    this.scene.matrixWorldAutoUpdate = oldSceneAutoUpdate;
   }
 
   initLogo() {
