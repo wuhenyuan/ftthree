@@ -405,9 +405,9 @@ class ObjectUtils {
    * 获取世界坐标系下的包围盒，拓展版
    *
    * @param object - 要计算包围盒的物体
-   * @param withPosition - 是否排除平移
-   * @param withRotation - 是否排除旋转
-   * @param withScale - 是否排除缩放
+   * @param withPosition - 是否保留平移
+   * @param withRotation - 是否保留旋转
+   * @param withScale - 是否保留缩放
    */
   static utilsGetBoxEX(object, withPosition = true, withRotation = true, withScale = true) {
     this.utilsSetBoxLocal(object);
