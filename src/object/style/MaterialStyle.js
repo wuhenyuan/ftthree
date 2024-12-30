@@ -361,6 +361,9 @@ export default class MaterialStyle extends BaseStyle {
         Object.keys(mapUvs).forEach(key => {
           this.setMapUv(property, key, mapUvs[key]);
         });
+      } else {
+        // 默认设置为false
+        texture.flipY = false;
       }
       material.needsUpdate = true;
     }
