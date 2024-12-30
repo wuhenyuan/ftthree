@@ -31,7 +31,8 @@ const chunk = {
           vec2 uv;
           vec4 tex1Color;
           if (intensity > 0.01) {
-              tex0Color = texture2D(alphaMap, vAlphaMapUv); 
+              tex0Color = texture2D(alphaMap, vAlphaMapUv);
+              tex0Color = vec4(tex0Color.rgb*tex0Color.a, tex0Color.a);
               tex0Color = mix(vec4(1.,1.,1.,1.), tex0Color, mapIntensity0);
               a = (tex0Color.x*0.2126+tex0Color.y*0.7152+tex0Color.z*0.0722); 
               // a = tex0Color.g; 
