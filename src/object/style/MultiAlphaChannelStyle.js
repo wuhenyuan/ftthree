@@ -27,6 +27,14 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
     // this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
 
     // this.applyUpate();
+    this.traverse(el => {
+      this.changeMaterial(el, material => {
+        material._getOriginal();
+        if (this.node?.isMesh) {
+          this.saveDefaultMessage(material);
+        }
+      });
+    });
     this.entering = false;
   }
 
@@ -49,14 +57,29 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
         [
           'mapWrapX',
           'mapWrapY',
-          'mapRepeatX',
-          'mapRepeatY',
-          'mapRotation',
+          // 'mapRepeatX',
+          // 'mapRepeatY',
+          // 'mapRotation',
           'mapOffsetX',
           'mapOffsetY',
           'mapFlipY',
           'mapAnisotropy'
         ].forEach(propName => this.setMapUv(mapName, propName, uvPropObj[propName]));
+      }
+    });
+  }
+
+  saveDefaultMessage(material) {
+    // const _maps = Maps.concat(['aoMap', 'lightMap']);
+    const _maps = Maps;
+    _maps.forEach(key => {
+      if (material[key] && material[key].isTexture) {
+        this[`_${key}`] = 'default'; // 材质默认贴图，未被更改过标识
+        if (this[`${key}Uvs`] === null) {
+          // 记录默认的贴图翻转
+          this[`${key}Uvs`] = {};
+        }
+        this[`${key}Uvs`].flipY = material[key].flipY;
       }
     });
   }
@@ -188,6 +211,8 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   // 给对应的map设置对应的uv
   setMapUv(map, prop, value) {
     if (!this[map]) return;
+    // 路网不需要配置此属性
+    if (['mapRepeatX', 'mapRepeatY', 'mapRotation'].includes(prop)) return;
     let _value = value;
     switch (prop) {
       case 'mapWrapX':
@@ -234,22 +259,22 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
             material[key].wrapT = value;
             material[key].needsUpdate = true;
             break;
-          case 'mapRepeatX':
-            material[key].repeat.x = value;
-            break;
-          case 'mapRepeatY':
-            material[key].repeat.y = value;
-            break;
+          // case 'mapRepeatX':
+          //   material[key].repeat.x = value;
+          //   break;
+          // case 'mapRepeatY':
+          //   material[key].repeat.y = value;
+          //   break;
           case 'mapOffsetX':
             material[key].offset.x = value;
             break;
           case 'mapOffsetY':
             material[key].offset.y = value;
             break;
-          case 'mapRotation':
-            material[key].rotation = value;
-            material[key].needsUpdate = true;
-            break;
+          // case 'mapRotation':
+          //   material[key].rotation = value;
+          //   material[key].needsUpdate = true;
+          //   break;
           case 'mapFlipY':
             material[key].flipY = value;
             material[key].needsUpdate = true;
