@@ -73,7 +73,7 @@ export default {
       }
     ],
     fog: {
-      enable: true,
+      enable: false,
       color: 'rgba(210,210,210,1)',
       near: 0,
       far: 500,

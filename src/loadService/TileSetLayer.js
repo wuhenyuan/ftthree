@@ -63,7 +63,12 @@ class TileSetLayer {
     DRACO_LOADER.preload();
 
     const KTX2_LOADER = new KTX2Loader(MANAGER);
-    KTX2_LOADER.setTranscoderPath('./basis/');
+    // KTX2_LOADER.setTranscoderPath('./basis/');
+    KTX2_LOADER.setTranscoderPath(
+      `${
+        this.app.publicPath ? `${this.app.publicPath}version-test/assets/public` : './public'
+      }/basis/`
+    );
     KTX2_LOADER.detectSupport(this.renderer);
 
     tilesRenderer.registerPlugin(
@@ -73,7 +78,7 @@ class TileSetLayer {
         ktxLoader: KTX2_LOADER
       })
     );
-    MANAGER.addHandler(/\.ktx2$/, KTX2_LOADER);
+    // MANAGER.addHandler(/\.ktx2$/, KTX2_LOADER);
   }
 }
 
