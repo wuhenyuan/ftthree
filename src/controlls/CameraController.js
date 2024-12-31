@@ -676,144 +676,47 @@ class CameraController extends BaseController {
    * @param {string} params.loopMode - 循环方式 none: 不循环 repeat：重头循环 round：往返循环
    * @param {number} params.step - 动画从哪段开始，默认0（第一段）
    */
-  // roamingCamera({
-  //   positions,
-  //   targets,
-  //   times,
-  //   delay = 0,
-  //   loopMode = 'none',
-  //   step = 0,
-  //   onStart = null,
-  //   onEnd = null
-  // }) {
-  //   // const scope = this;
-  //   const curPosition = positions[step];
-  //   const curTarget = targets[step];
-  //   const curTime = times[step];
-  //   const curDelay = Array.isArray(delay) ? delay[step] : delay;
-  //   let curStep = step;
-
-  //   console.log('Loop mode:', loopMode);
-
-  //   // 漫游开始回调
-  //   if (step === 0 && typeof onStart === 'function') {
-  //     console.log('onStart', onStart);
-  //     onStart({ step, position: curPosition, target: curTarget });
-  //   }
-
-  //   this.roamingCameraState.version++; // 停止旧的漫游链
-  //   const chainEvent = () => {
-  //     // 链事件
-  //     if (chainEvent.__version !== this.roamingCameraState.version) return; // 版本号不一致停止旧漫游指令
-  //     if (curStep === positions.length - 1 && loopMode === 'none') {
-  //       // 漫游结束onEnd调
-  //       if (typeof onEnd === 'function') {
-  //         console.log('onEnd', onEnd);
-  //         onEnd({ step, position: curPosition, target: curTarget });
-  //       }
-  //       // 不重复 播放完结束
-  //       this.roamingCameraState.playing = false;
-  //       return;
-  //     }
-  //     if (curStep === positions.length - 1 && loopMode === 'repeat') {
-  //       // 重复 重头开始
-  //       curStep = -1;
-  //     }
-  //     if (
-  //       ((curStep === 0 && this.roamingCameraState.direction === -1) ||
-  //         (curStep === positions.length - 1 && this.roamingCameraState.direction === 1)) &&
-  //       loopMode === 'round'
-  //     ) {
-  //       // 往返循环 头尾调转方向
-  //       this.roamingCameraState.direction *= -1;
-  //     }
-
-  //     const nextStep = curStep + this.roamingCameraState.direction;
-
-  //     setTimeout(
-  //       () => {
-  //         this.roamingCamera({ positions, targets, times, delay, loopMode, step: nextStep });
-  //       },
-  //       curDelay ? curDelay * 1000 : 200 // 0秒过渡的动画稍微停顿一段时间
-  //     );
-  //   };
-
-  //   chainEvent.__version = this.roamingCameraState.version; // 相机漫游版本号
-
-  //   this.roamingCameraState.step = step; // 漫游进程
-
-  //   this.flyTo({
-  //     position: curPosition,
-  //     target: curTarget,
-  //     time: curTime,
-  //     chainEvent
-  //   });
-  // }
-  roamingCamera({
-    positions,
-    targets,
-    times,
-    delay = 0,
-    loopMode = 'none',
-    step = 0,
-    onStart = null,
-    onEnd = null
-  }) {
+  roamingCamera({ positions, targets, times, delay = 0, loopMode = 'none', step = 0 }) {
+    // const scope = this;
     const curPosition = positions[step];
     const curTarget = targets[step];
     const curTime = times[step];
     const curDelay = Array.isArray(delay) ? delay[step] : delay;
     let curStep = step;
-
-    // 漫游开始回调
-    if (step === 0 && typeof onStart === 'function') {
-      console.log('onStart', onStart);
-      onStart({ step, position: curPosition, target: curTarget });
-    }
-
     this.roamingCameraState.version++; // 停止旧的漫游链
-
     const chainEvent = () => {
-      if (chainEvent.__version !== this.roamingCameraState.version) {
-        return; // 版本号不一致停止旧漫游指令
+      // 链事件
+      if (chainEvent.__version !== this.roamingCameraState.version) return; // 版本号不一致停止旧漫游指令
+      if (curStep === positions.length - 1 && loopMode === 'none') {
+        // 不重复 播放完结束
+        this.roamingCameraState.playing = false;
+        return;
+      }
+      if (curStep === positions.length - 1 && loopMode === 'repeat') {
+        // 重复 重头开始
+        curStep = -1;
+      }
+      if (
+        ((curStep === 0 && this.roamingCameraState.direction === -1) ||
+          (curStep === positions.length - 1 && this.roamingCameraState.direction === 1)) &&
+        loopMode === 'round'
+      ) {
+        // 往返循环 头尾调转方向
+        this.roamingCameraState.direction *= -1;
       }
 
       const nextStep = curStep + this.roamingCameraState.direction;
-      if (nextStep < 0 || nextStep >= positions.length) {
-        if (loopMode === 'none') {
-          // 漫游结束回调
-          if (typeof onEnd === 'function') {
-            console.log('onStart', onStart);
-            onEnd({ step: curStep, position: curPosition, target: curTarget });
-          }
-          this.roamingCameraState.playing = false;
-          return;
-        }
-        if (loopMode === 'repeat') {
-          curStep = -1; // 重头开始
-        } else if (loopMode === 'round') {
-          this.roamingCameraState.direction *= -1; // 反向
-        }
-      }
 
       setTimeout(
         () => {
-          this.roamingCamera({
-            positions,
-            targets,
-            times,
-            delay,
-            loopMode,
-            step: nextStep,
-            onStart,
-            onEnd // 确保传递
-          });
+          this.roamingCamera({ positions, targets, times, delay, loopMode, step: nextStep });
         },
-        curDelay ? curDelay * 1000 : 200
+        curDelay ? curDelay * 1000 : 200 // 0秒过渡的动画稍微停顿一段时间
       );
     };
 
     chainEvent.__version = this.roamingCameraState.version; // 相机漫游版本号
+
     this.roamingCameraState.step = step; // 漫游进程
 
     this.flyTo({
@@ -872,26 +775,8 @@ class CameraController extends BaseController {
    * @param {string} params.isRotate - 是否沿路径旋转模型， true同步 false不同步; 默认true
    * @param {number} params.speed - 移动的速度, 默认1
    * @param {Function} params.change - 动画切换开关状态时候触发事件
-   * @param {Function} params.onStart - 开始路径移动相机事件
-   * @param {Function} params.onEnd - 结束路径移动相机事件
    */
-  pathingCamera({
-    points,
-    height,
-    pitch,
-    loopMode = 'none',
-    isRotate = true,
-    speed = 1,
-    pathIndex,
-    change,
-    onStart = null,
-    onEnd = null
-  }) {
-    let line;
-    if (pathIndex) {
-      line = this.app.getObjectById(pathIndex);
-    }
-
+  pathingCamera({ points, height, pitch, loopMode = 'none', isRotate = true, speed = 1, change }) {
     this.app.nodeTransformAnimation.register(this.object, {
       points,
       height,
@@ -900,10 +785,7 @@ class CameraController extends BaseController {
       isRotate,
       speed,
       animationType: 'translate',
-      line,
-      change,
-      onStart,
-      onEnd
+      change
     });
   }
 

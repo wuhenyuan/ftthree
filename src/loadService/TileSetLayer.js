@@ -73,6 +73,7 @@ class TileSetLayer {
         ktxLoader: KTX2_LOADER
       })
     );
+    MANAGER.addHandler(/\.ktx2$/, KTX2_LOADER);
   }
 }
 

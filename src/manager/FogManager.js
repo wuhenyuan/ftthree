@@ -1,4 +1,4 @@
-import { Fog, Group, Object3D, Color } from 'three';
+import { Fog, Group, Object3D, Color, ShaderChunk } from 'three';
 import ObjectUtils from '../utils/ObjectUtils';
 
 // 全局高度雾参数控制
@@ -7,7 +7,7 @@ const FogHeightProps = {
   fogTop: 300, // 结束高度
   fogBottom: 0 // 起始高度
 };
-
+console.log('oldShaderChunk', ShaderChunk);
 
 ObjectUtils.utilsRegisterMaterialOnBuild((object, parameters) => {
   const props = FogHeightProps;
@@ -22,6 +22,7 @@ ObjectUtils.utilsRegisterMaterialOnBuild((object, parameters) => {
   });
 });
 
+console.log('newShaderChunk', ShaderChunk);
 
 class FogManager {
   /**

@@ -1,4 +1,4 @@
-import { Object3D, Matrix4 } from 'three';
+import { Object3D, Matrix4, Vector3 } from 'three';
 import { BaseUtils, MathTool, ObjectUtils } from '../utils';
 import { _transformEvent } from '../events';
 import { TransformModeMap } from '../enum';
@@ -75,50 +75,39 @@ export default class Base {
     return target;
   }
 
-  /**
-   * @description 设置/获取坐标点
-   * @param {Array<number>} value - 设置物体相对位置
-   */
   set position(value) {
     if (Array.isArray(value)) {
       const target = this.getTarget();
 
-      // 更新根节点位置
-      target.position.set(...value);
-      this._position = [...value];
-
-      // // 同步实例的变换矩阵
       // if (target?.instance?.isInstancedMesh) {
-      //   const dummy = new Object3D();
       //   const instancedMesh = target.instance;
+      //   const dummy = new Object3D();
 
-      //   // 遍历实例化网格的所有实例，更新它们的矩阵
       //   for (let i = 0; i < instancedMesh.count; i++) {
-      //     // 获取当前实例的原始矩阵
       //     const originalMatrix = new Matrix4();
       //     instancedMesh.getMatrixAt(i, originalMatrix);
 
-      //     // 获取目标节点（根节点）的变换矩阵
-      //     const targetMatrix = target.matrixWorld;
+      //     originalMatrix.decompose(dummy.position, dummy.quaternion, dummy.scale);
 
-      //     // 将实例的矩阵和目标节点的变换矩阵进行组合
-      //     dummy.position.set(...value);
-      //     dummy.rotation.setFromRotationMatrix(originalMatrix); // 保留原有的旋转
-      //     dummy.scale.setFromMatrixScale(originalMatrix); // 保留原有的缩放
-      //     dummy.updateMatrix(); // 更新dummy的矩阵
+      //     console.log('实例原始坐标点', dummy.position);
 
-      //     // 通过将root变换合并到dummy矩阵中，保证实例位置更新
-      //     dummy.applyMatrix4(targetMatrix);
+      //     // 在原有位置的基础上添加目标的相对位置
+      // dummy.position.add(new Vector3(...value));
+      //     console.log('实例原始更新后坐标点', dummy.position);
 
-      //     // 更新实例矩阵
+      //     // 更新矩阵
+      //     dummy.updateMatrix();
+
+      //     // 设置更新后的矩阵到实例
       //     instancedMesh.setMatrixAt(i, dummy.matrix);
       //   }
 
-      //   // 标记实例矩阵需要更新
       //   instancedMesh.instanceMatrix.needsUpdate = true;
       // }
 
-      // 触发变换事件
+      target.position.set(...value);
+      this._position = [...value];
+
       this._dispatcTransformhEvent(target);
     }
   }
