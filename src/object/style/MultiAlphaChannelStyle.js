@@ -1,5 +1,5 @@
 import MultiAlphaChannelMaterial from '../../materials/MultiAlphaChannelMaterial';
-import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
+import { BaseUtils, MathTool } from '../../utils';
 import MaterialStyle from './MaterialStyle';
 import { WrapMapping } from '../../enum';
 const Maps = ['alphaMap', 'alphaMap1'];
@@ -16,7 +16,9 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
     this._alphaMap = `default`; // 透明通道1
     this._alphaMap1 = `default`; // 透明通道2
     this._intensity = null; // 整体强度
-    this._speed = null; // 运动速度
+    this._rotationSpeed = null; // 旋转速度
+    this._offsetXSpeed = null; // x偏移速度
+    this._offsetYSpeed = null; // y偏移速度
     this._density = null; // 通道1的密度
     this._density1 = null; // 通道2的密度
 
@@ -41,7 +43,7 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   reset(data) {
     // super.reset(data);
     this.resetProperties(
-      ['color', 'alphaMap', 'alphaMap1', 'intensity', 'speed', 'density', 'density1'],
+      ['color', 'alphaMap', 'alphaMap1', 'intensity', 'rotationSpeed', 'density', 'density1'],
       data
     );
     this.resetUv(data);
@@ -161,19 +163,51 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   }
 
   /**
-   * @description 设置/获取动画速度
+   * @description 设置/获取动画旋转速度
    * @param {number} value - 速度
    */
-  set speed(value) {
+  set rotationSpeed(value) {
     const _value = BaseUtils.parseFloat(value);
-    if (this._speed === value) return;
-    this._speed = value;
+    if (this._rotationSpeed === value) return;
+    this._rotationSpeed = value;
 
-    this.handleCommonProperty('speed', _value);
+    this.handleCommonProperty('rotationSpeed', _value);
   }
 
-  get speed() {
-    return this._speed || this.object.node?.material?.speed;
+  get rotationSpeed() {
+    return this._rotationSpeed || this.object.node?.material?.rotationSpeed;
+  }
+
+  /**
+   * @description 设置/获取动画x偏移速度
+   * @param {number} value - 速度
+   */
+  set offsetXSpeed(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._offsetXSpeed === value) return;
+    this._offsetXSpeed = value;
+
+    this.handleCommonProperty('offsetXSpeed', _value);
+  }
+
+  get offsetXSpeed() {
+    return this._offsetXSpeed || this.object.node?.material?.offsetXSpeed;
+  }
+
+  /**
+   * @description 设置/获取动画y偏移速度
+   * @param {number} value - 速度
+   */
+  set offsetYSpeed(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._offsetYSpeed === value) return;
+    this._offsetYSpeed = value;
+
+    this.handleCommonProperty('offsetYSpeed', _value);
+  }
+
+  get offsetYSpeed() {
+    return this._offsetYSpeed || this.object.node?.material?.offsetYSpeed;
   }
 
   /**

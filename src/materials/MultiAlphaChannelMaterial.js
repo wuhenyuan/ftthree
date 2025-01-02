@@ -56,7 +56,9 @@ const chunk = {
     intensity: { value: 2.0 }, // 整体强度 [0,10]
     mapIntensity0: { value: 1.0 }, // 主图强度
     mapIntensity1: { value: 1.0 }, // 副图强度
-    speed: { value: 1 }, // 旋转速度 [0,5]
+    rotationSpeed: { value: 1 }, // [-5,5]
+    offsetXSpeed: { value: 0 },  // [-5,5]
+    offsetYSpeed: { value: 0 }, // [-5,5]
     density: { value: 1 }, // 通道1密度
     density1: { value: 4 }   // 通道2密度
   }
@@ -73,7 +75,6 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     this.setup(parameters);
 
     this.depthWrite = false;
-
 
     ObjectUtils.utilsMaterialOnBeforeRender2(this, this._onBeforeRender.bind(this));
   }
@@ -96,12 +97,16 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     if (this._uniforms) {
       if (this.alphaMap1 !== undefined) this._uniforms.alphaMap1.value = this.alphaMap1;
       if (this.intensity !== undefined) this._uniforms.intensity.value = this.intensity;
-      if (this.speed !== undefined) this._uniforms.speed.value = this.speed;
+      if (this.rotationSpeed !== undefined) this._uniforms.rotationSpeed.value = this.rotationSpeed;
+      if (this.offsetXSpeed !== undefined) this._uniforms.offsetXSpeed.value = this.offsetXSpeed;
+      if (this.offsetYSpeed !== undefined) this._uniforms.offsetYSpeed.value = this.offsetYSpeed;
       if (this.density !== undefined) this._uniforms.density.value = this.density;
       if (this.density1 !== undefined) this._uniforms.density1.value = this.density1;
 
       if (this._uniforms.alphaMap1.value) {
-        this._uniforms.alphaMap1.value.rotation += (0.016 / 5) * this._uniforms.speed.value;
+        this._uniforms.alphaMap1.value.rotation += (0.016 / 5) * this._uniforms.rotationSpeed.value;
+        this._uniforms.alphaMap1.value.offset.x += (0.016 / 5) * this._uniforms.offsetXSpeed.value;
+        this._uniforms.alphaMap1.value.offset.y += (0.016 / 5) * this._uniforms.offsetYSpeed.value;
 
         this._uniforms.alphaMap1.value.center.set(0.5, 0.5);
         this._uniforms.alphaMap1.value.repeat.set(
@@ -142,8 +147,12 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
 
     if (!BaseUtils.isValid(this.intensity))
       this.intensity = data.intensity || chunk.uniforms.intensity.value;
-    if (!BaseUtils.isValid(this.speed))
-      this.speed = data.speed || chunk.uniforms.speed.value;
+    if (!BaseUtils.isValid(this.rotationSpeed))
+      this.rotationSpeed = data.rotationSpeed || chunk.uniforms.rotationSpeed.value;
+    if (!BaseUtils.isValid(this.offsetXSpeed))
+      this.offsetXSpeed = data.offsetXSpeed || chunk.uniforms.offsetXSpeed.value;
+    if (!BaseUtils.isValid(this.offsetYSpeed))
+      this.offsetYSpeed = data.offsetYSpeed || chunk.uniforms.offsetYSpeed.value;
     if (!BaseUtils.isValid(this.density))
       this.density = data.density || chunk.uniforms.density.value;
     if (!BaseUtils.isValid(this.density1))
