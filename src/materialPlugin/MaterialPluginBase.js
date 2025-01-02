@@ -81,6 +81,7 @@ export default class MaterialPluginBase {
         _isEnabled = this.isEnabled;
         this.onEnabledChangedObservable();
         // markAllDefinesAsDirty
+        if (!this._material.defines) this._material.defines = {};
         this.prepareDefines(this._material.defines);
         this._material.dispose();
         this._material.needsUpdate = true;

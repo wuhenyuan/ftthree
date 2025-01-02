@@ -17,7 +17,8 @@ export default class DissolveEffect extends BaseReveal {
 
     this.boundOnBeforeRenderHandler = this.onBeforeRender.bind(this);
     this.object.traverse(el => {
-      if (el.material) {
+      if (el.material && (el.material.isMeshStandardMaterial)) {
+        if (!el.material.defines) { el.material.defines = {} }
         el._isRevealEffectObject = true;
         const plugin = el.material.getPlugin(`DissolvePlugin`);
         if (!plugin) {
