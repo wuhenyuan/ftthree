@@ -104,9 +104,22 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
       if (this.density1 !== undefined) this._uniforms.density1.value = this.density1;
 
       if (this._uniforms.alphaMap1.value) {
-        this._uniforms.alphaMap1.value.rotation += (0.016 / 5) * this._uniforms.rotationSpeed.value;
-        this._uniforms.alphaMap1.value.offset.x += (0.016 / 5) * this._uniforms.offsetXSpeed.value;
-        this._uniforms.alphaMap1.value.offset.y += (0.016 / 5) * this._uniforms.offsetYSpeed.value;
+        if (!this._uniforms.rotationSpeed.value) {
+          this._uniforms.alphaMap1.value.rotation = 0;
+        } else {
+          this._uniforms.alphaMap1.value.rotation += (0.016 / 5) * this._uniforms.rotationSpeed.value;
+        }
+        if (!this._uniforms.offsetXSpeed.value) {
+          this._uniforms.alphaMap1.value.offset.x = 0;
+        } else {
+          this._uniforms.alphaMap1.value.offset.x += (0.016 / 5) * this._uniforms.offsetXSpeed.value;
+        }
+        
+        if (!this._uniforms.offsetYSpeed.value) {
+          this._uniforms.alphaMap1.value.offset.y = 0;
+        } else {
+          this._uniforms.alphaMap1.value.offset.y += (0.016 / 5) * this._uniforms.offsetYSpeed.value;
+        }
 
         this._uniforms.alphaMap1.value.center.set(0.5, 0.5);
         this._uniforms.alphaMap1.value.repeat.set(
