@@ -80,6 +80,8 @@ export default class InputManager {
       window.addEventListener('keydown', this.boundKeyDownHandler);
     if (this.constructor.Event.keyup) window.addEventListener('keyup', this.boundKeyUpHandler);
 
+    window.addEventListener('resize', this.boundResizeHandler);
+
     window.addEventListener('beforeunload', this.boundBeforeUnloadHandler);
   }
 
@@ -104,7 +106,9 @@ export default class InputManager {
   /**
    * @description 重置窗口大小事件
    */
-  onResize() {}
+  onResize() {
+    this.boundingClientRect = this.domElement.getBoundingClientRect();
+  }
 
   /**
    *
@@ -232,6 +236,7 @@ export default class InputManager {
       this.domElement.releasePointerCapture(event.pointerId); // 释放捕获目标
     }
 
+    this.onResize();
     this.updatePointer(event);
 
     if (this.controlActivated) {
@@ -262,15 +267,15 @@ export default class InputManager {
   }
 
   updatePointer(event) {
-    const rect = this.domElement.getBoundingClientRect();
-    this.boundingClientRect = rect;
+    // const rect = this.domElement.getBoundingClientRect();
+    // this.boundingClientRect = rect;
+    const rect = this.boundingClientRect;
     const mouseDom = this.pointers.dom;
     mouseDom.x = event.clientX - rect.left;
     mouseDom.y = event.clientY - rect.top;
     const mouseWorld = this.pointers.world;
     mouseWorld.x = (mouseDom.x / rect.width) * 2 - 1;
     mouseWorld.y = (mouseDom.y / rect.height) * -2 + 1;
-
     // this.app.raycaster.setFromCamera(mouseWorld);
   }
 

@@ -456,6 +456,7 @@ export default class RaycasterManager {
       const centerX = boundingClientRect.left + boundingClientRect.width / 2;
       const centerY = boundingClientRect.top + boundingClientRect.height / 2;
       const distanceToMouse = Math.sqrt(
+        // eslint-disable-next-line no-restricted-properties
         Math.pow(event.clientX - centerX, 2) + Math.pow(event.clientY - centerY, 2)
       );
 
@@ -472,7 +473,7 @@ export default class RaycasterManager {
           object: el,
           point: el.position.clone(),
           uv: {},
-          distanceToMouse: distanceToMouse
+          distanceToMouse
         });
       }
     });
