@@ -25,10 +25,10 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
     this.alphaMapUvs = null;
     this.alphaMap1Uvs = null;
 
-    // this.signRegistUpdate = false;
-    // this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
+    this.signRegistUpdate = false;
+    this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
+    this.applyUpate();
 
-    // this.applyUpate();
     this.traverse(el => {
       this.changeMaterial(el, material => {
         material._getOriginal();
@@ -43,7 +43,17 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   reset(data) {
     // super.reset(data);
     this.resetProperties(
-      ['color', 'alphaMap', 'alphaMap1', 'intensity', 'rotationSpeed', 'offsetXSpeed', 'offsetYSpeed', 'density', 'density1'],
+      [
+        'color',
+        'alphaMap',
+        'alphaMap1',
+        'intensity',
+        'rotationSpeed',
+        'offsetXSpeed',
+        'offsetYSpeed',
+        'density',
+        'density1'
+      ],
       data
     );
     this.resetUv(data);
@@ -328,5 +338,13 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
     material[property] = value;
   }
 
-  applyUpate() {}
+  applyUpate() {
+    if (!this.signRegistMapAnimation) {
+      // 注册动画
+      this.signRegistMapAnimation = true;
+      this.object.app.animationManager.regist(this.animationKey, () => {
+        this.object.node.material._onBeforeRender();
+      });
+    }
+  }
 }
