@@ -100,6 +100,8 @@ export default class InputManager {
       window.removeEventListener('keydown', this.boundKeyDownHandler);
     if (this.constructor.Event.keyup) window.removeEventListener('keyup', this.boundKeyUpHandler);
 
+    window.removeEventListener('resize', this.boundResizeHandler);
+
     window.removeEventListener('beforeunload', this.boundBeforeUnloadHandler);
   }
 

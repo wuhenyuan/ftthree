@@ -73,7 +73,7 @@ export default class RaycasterManager {
   /**
    * @description 移除射线检测过程中排除的物体
    *
-   * @param {string|Array<proxyObject|nodeObject>} exc - 排除的物体类型
+   * @param {string|proxyObject|nodeObject} exc - 排除的物体类型
    */
   removeExclude(exc) {
     if (exc.isProxy) ObjectUtils.utilsArrayRemoveNode(this.excludes, exc.node);
@@ -83,7 +83,7 @@ export default class RaycasterManager {
   /**
    * @description 添加射线检测过程中需包含的物体
    *
-   * @param {string|Array<proxyObject|nodeObject>} inc - 排除的物体类型
+   * @param {string|proxyObject|nodeObject} inc - 排除的物体类型
    */
   addInclude(inc) {
     if (inc.isProxy) ObjectUtils.utilsArrayAddNode(this.includes, inc.node);
@@ -93,7 +93,7 @@ export default class RaycasterManager {
   /**
    * @description 移除射线检测过程中需包含的物体
    * @param inc
-   * @param {string|Array<proxyObject|nodeObject>} ex - 排除的物体类型
+   * @param {string|proxyObject|nodeObject} ex - 排除的物体类型
    */
   removeInclude(inc) {
     if (inc.isProxy) ObjectUtils.utilsArrayRemoveNode(this.includes, inc.node);
