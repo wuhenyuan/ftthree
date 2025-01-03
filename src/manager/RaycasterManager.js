@@ -100,6 +100,14 @@ export default class RaycasterManager {
     else ObjectUtils.utilsArrayRemoveNode(this.includes, inc);
   }
 
+  removeAllExclude() {
+    this.excludes.length = 0;
+  }
+
+  removeAllInclude() {
+    this.includes.length = 0;
+  }
+
   /**
    * 设置/获取是否使用层次包围盒树加速检测
    *

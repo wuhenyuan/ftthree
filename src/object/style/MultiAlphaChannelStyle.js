@@ -43,7 +43,7 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   reset(data) {
     // super.reset(data);
     this.resetProperties(
-      ['color', 'alphaMap', 'alphaMap1', 'intensity', 'rotationSpeed', 'density', 'density1'],
+      ['color', 'alphaMap', 'alphaMap1', 'intensity', 'rotationSpeed', 'offsetXSpeed', 'offsetYSpeed', 'density', 'density1'],
       data
     );
     this.resetUv(data);
