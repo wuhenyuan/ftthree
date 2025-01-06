@@ -1,4 +1,3 @@
-
 /** loading progress manager
  * @description
  * @设计思路
@@ -6,9 +5,8 @@
  * 记录当前正在parse的文件，并且进行加载纹理的模型
  * 计算当前纹理相对下载进度，并计算纹理在这些模型在整个下载进程中的进度的占比
  * 把模型下载进度和纹理相对下载进度进行相加
- * 
+ *
  */
-
 
 export default class LoadingProgressManager {
   constructor(app) {
@@ -32,7 +30,7 @@ export default class LoadingProgressManager {
     // 已经初始化的模型的数量
     this.initModelCount = 0;
     // 正在解析的模型，并准备加载纹理
-    this.onParser =[];
+    this.onParser = [];
     // 记录每一次解析模型下载纹理导致的加载文件的数量变更，代表着正在下载纹理的模型的个数
     this.fileNumberStack = [];
     // 已经加载的文件的个数
@@ -45,16 +43,19 @@ export default class LoadingProgressManager {
   }
 
   handleLoaditem(url, itemLoaded, itemTotal) {
-    if (itemLoaded === itemTotal ) {
+    if (itemLoaded === itemTotal) {
       this.app.events.emitSceneLoadingEvent(1);
     } else {
       this.itemLoaded = itemLoaded;
 
       // 解析文件导致的数量改变
-      if (this.lastItemTotal !== itemTotal  && this.onParser.length) {
+      if (this.lastItemTotal !== itemTotal && this.onParser.length) {
         const index = this.fileNumberStack.length - 1;
         // 解析完成模型且无纹理 或  解析模型延迟建在纹理
-        if ((this.lastItemTotal === itemTotal - 1 && index >= 0) || this.fileNumberStack.length === this.onParser.length) {
+        if (
+          (this.lastItemTotal === itemTotal - 1 && index >= 0) ||
+          this.fileNumberStack.length === this.onParser.length
+        ) {
           this.fileNumberStack[index] = itemTotal;
           // 模型加载纹理
         } else if (this.onParser.length > this.fileNumberStack.length) {
@@ -64,12 +65,11 @@ export default class LoadingProgressManager {
       }
       this.calApproximateProgress();
     }
-
-
   }
 
   setModelSize(url, size) {
-    this.sizeMap.set(url,size);
+    if (!size) return;
+    this.sizeMap.set(url, size);
     this._updateTotalSize();
   }
 
@@ -83,13 +83,12 @@ export default class LoadingProgressManager {
       totalSize += value;
     }
     if (initCount < totalCount) {
-      const scaleRatio = (totalCount - initCount) / totalCount * Math.E + 1;
+      const scaleRatio = ((totalCount - initCount) / totalCount) * Math.E + 1;
       // 取平均大小并且按照加载个数进行一定的缩放
-      totalSize = Math.floor(totalSize / initCount * totalCount * scaleRatio);
-    } 
+      totalSize = Math.floor((totalSize / initCount) * totalCount * scaleRatio);
+    }
     this.totalSize = totalSize;
 
-        
     // 更新当前的progress;
     // eslint-disable-next-line no-restricted-syntax
     for (const [_url] of this.progressMap) {
@@ -128,7 +127,7 @@ export default class LoadingProgressManager {
     if (!this.app.events) {
       return;
     }
-        
+
     let loadingProgress = 0;
     // eslint-disable-next-line no-restricted-syntax
     for (const url of this.loadingSet) {
@@ -137,14 +136,16 @@ export default class LoadingProgressManager {
 
     let relativeOnTexP = 0;
     if (this.fileNumberStack.length) {
-      const texProgress = (this.itemLoaded - this.calFileCount) / ( this.fileNumberStack[this.fileNumberStack.length - 1]  - this.calFileCount);
+      const texProgress =
+        (this.itemLoaded - this.calFileCount) /
+        (this.fileNumberStack[this.fileNumberStack.length - 1] - this.calFileCount);
       if (texProgress < 0) {
-        console.warn('progress error', texProgress)
+        console.warn('progress error', texProgress);
       }
       let onTexP = 0;
       for (let i = 0; i < this.fileNumberStack.length; i++) {
         const url = this.onParser[i];
-        const  p = this.progressMap.get(url) || 0;
+        const p = this.progressMap.get(url) || 0;
         onTexP += p;
         loadingProgress += p;
       }
@@ -157,9 +158,13 @@ export default class LoadingProgressManager {
       loadingProgress += p;
     }
 
-    const {count, currentCount} = this.app;
-    const newProgress = loadingProgress * 0.4 + relativeOnTexP + this.loadedProgress * 0.7 +  currentCount /  count * 0.3 ;
-    this.progress = Math.min( Math.max(newProgress, this.progress) * 0.99, 0.99);
+    const { count, currentCount } = this.app;
+    const newProgress =
+      loadingProgress * 0.4 +
+      relativeOnTexP +
+      this.loadedProgress * 0.7 +
+      (currentCount / count) * 0.3;
+    this.progress = Math.min(Math.max(newProgress, this.progress) * 0.99, 0.99);
     this.app.events.emitSceneLoadingEvent(this.progress);
   }
 
