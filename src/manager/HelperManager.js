@@ -171,7 +171,12 @@ export default class HelperManager {
           }
         });
         ObjectUtils.utilsToWorld(target);
-      } else if (target.isOverlayLineNode || target.isLineNode || target.isRepeatWallNode) {
+      } else if (
+        target.isOverlayLineNode ||
+        target.isLineNode ||
+        target.isRepeatWallNode ||
+        target.isTextNode
+      ) {
         this.setBoxLocal(target, true);
         _boxLocal.copy(target.boxLocal);
       } else {
