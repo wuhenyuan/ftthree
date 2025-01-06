@@ -31,7 +31,7 @@ export default class LayerProxy extends BaseProxy {
   }
 
   get visible() {
-    return this._visible;
+    return super.visible;
   }
 
   /**
