@@ -320,13 +320,13 @@ export default class IconNode extends BaseNode {
 
     el.innerHTML = style.text;
 
-    if (this.userContentType === 'icon') {
-      this.imgDom.style.visibility = this.svg ? 'visible' : 'hidden';
-      this.txtDom.style.visibility = 'hidden';
-    } else {
-      this.imgDom.style.visibility = 'hidden';
-      this.txtDom.style.visibility = this.text ? 'visible' : 'hidden';
-    }
+    // if (this.userContentType === 'icon') {
+    //   this.imgDom.style.visibility = this.svg ? 'visible' : 'hidden';
+    //   this.txtDom.style.visibility = 'hidden';
+    // } else {
+    //   this.imgDom.style.visibility = 'hidden';
+    //   this.txtDom.style.visibility = this.text ? 'visible' : 'hidden';
+    // }
 
     this.setContentEnd(el, style);
   }
@@ -371,13 +371,13 @@ export default class IconNode extends BaseNode {
 
       this.setContentEnd(el, style);
     };
-    if (this.userContentType === 'icon') {
-      this.imgDom.style.visibility = this.svg ? 'visible' : 'hidden';
-      this.txtDom.style.visibility = 'hidden';
-    } else {
-      this.imgDom.style.visibility = 'hidden';
-      this.txtDom.style.visibility = this.text ? 'visible' : 'hidden';
-    }
+    // if (this.userContentType === 'icon') {
+    //   this.imgDom.style.visibility = this.svg ? 'visible' : 'hidden';
+    //   this.txtDom.style.visibility = 'hidden';
+    // } else {
+    //   this.imgDom.style.visibility = 'hidden';
+    //   this.txtDom.style.visibility = this.text ? 'visible' : 'hidden';
+    // }
   }
 
   setContentEnd(el, style) {
@@ -385,6 +385,14 @@ export default class IconNode extends BaseNode {
     setTimeout(() => {
       this.updateReferenceLength();
       this.setContentOffset(el, style);
+      // 彻底设置完样式后 再显示相应内容
+      if (this.userContentType === 'icon') {
+        this.imgDom.style.visibility = this.svg ? 'visible' : 'hidden';
+        this.txtDom.style.visibility = 'hidden';
+      } else {
+        this.imgDom.style.visibility = 'hidden';
+        this.txtDom.style.visibility = this.text ? 'visible' : 'hidden';
+      }
     }, 500);
   }
 
@@ -436,8 +444,9 @@ export default class IconNode extends BaseNode {
     container.style.alignitems = 'center';
     container.style.position = 'relative';
     container.style.pointerEvents = 'none';
+    // 图片宽度0是为了初始化加载时不显示原尺寸的图片，设置样式后再显示
     container.innerHTML = `
-      <img class='icon-background' src="">
+      <img class='icon-background' src="" style='width: 0'>
       <div class='icon-content-text' style='position: absolute; padding: 2px; white-space: nowrap'></div>
       <img class='icon-content-img' style='position: absolute'>
       `;
