@@ -3,11 +3,13 @@ import TransformController from './TransformController';
 import NodeTransformAnimationControls from './NodeTransformAnimationControls';
 import FirstPersonCameraController from './FirstPersonCameraController';
 import MapCoordControls from './MapCoordControls';
+import IndustrialModelController from './IndustrialModelController';
 
 export {
   CameraController,
   TransformController,
   NodeTransformAnimationControls,
   FirstPersonCameraController,
-  MapCoordControls
+  MapCoordControls,
+  IndustrialModelController
 };

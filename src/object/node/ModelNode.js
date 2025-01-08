@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import {
   Vector3,
   AnimationMixer,
@@ -234,6 +235,10 @@ export default class ModelNode extends BaseNode {
     // event
     proxyGroup.addEventListener(_transformEvent.type, () => {
       this.updateInstance();
+
+      if (this.isIndustrialModelNode) {
+        this.updatePoints();
+      }
     });
     proxyGroup.userData = this.userData;
 
@@ -271,7 +276,18 @@ export default class ModelNode extends BaseNode {
         this.updateAnimationState();
       }
 
+      if (this.isIndustrialModelNode && !this.instance) {
+        this.model.rotation.y = Math.PI / 2;
+        this.model.updateMatrixWorld(true);
+        
+      }
+
       ObjectUtils.utilsSetBoxLocal(this);
+
+      if (this.isIndustrialModelNode) {
+        this.model.boxLocal = this.boxLocal;
+      }
+      
     }
   }
 

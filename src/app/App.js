@@ -33,7 +33,8 @@ import {
   CameraController,
   TransformController,
   NodeTransformAnimationControls,
-  MapCoordControls
+  MapCoordControls,
+  IndustrialModelController
 } from '../controlls';
 import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
@@ -55,7 +56,8 @@ import {
   SkyManager,
   ProjectVideoManager,
   KeyframeManager,
-  StateManager
+  StateManager,
+  IndustrialModelInputManager
 } from '../manager';
 import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
 import { BaseUtils, ObjectUtils, SurveyLengthTool } from '../utils';
@@ -70,6 +72,7 @@ import Indexdb from './indexdb/Indexdb';
 import Performance from './Performance';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../pass/bloom/unrealBloom';
 import Simple3D from '../utils/Simple3D';
+import IndustrialRules from '../rules/IndustrialRules';
 
 class App {
   /**
@@ -127,6 +130,8 @@ class App {
     this.performance = environment.performance || undefined; // 是否合并或者实例化
 
     this.inputManager = new InputManager(this);
+    this.industrialModelInputManager = new IndustrialModelInputManager(this);
+    this.industrialRules = new IndustrialRules(this);
 
     // 是否使用浏览器储存
     this.IDBStorageEnabled = true;
@@ -444,6 +449,8 @@ class App {
     this.mapCoordControls = new MapCoordControls(this);
 
     this.nodeTransformAnimation = new NodeTransformAnimationControls(this);
+
+    this.industrialModelController = new IndustrialModelController(this);
 
     // setTimeout(() => {
     //   this.camera.position = [300, 300, 300];

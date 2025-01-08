@@ -112,12 +112,13 @@ class BaseProxy extends Base {
   /**
    * @description 对象贴合点，默认底部中心贴图
    *
-   * @param {Array} point - 要贴和的点
+   * @param {Array} point - 要贴合的点
+   * @param {String} fitOrigin - 贴合的原点
    */
-  fitToPoint(point) {
+  fitToPoint(point, fitOrigin) {
     if (!point || !point.length) return;
     const position = new Vector3().fromArray(point);
-    const newPosition = ObjectUtils.utilsObjectFitToPoint(this.node, position);
+    const newPosition = ObjectUtils.utilsObjectFitToPoint(this.node, position, fitOrigin);
     this.position = newPosition.toArray();
     this.node.updateMatrixWorld(true);
   }

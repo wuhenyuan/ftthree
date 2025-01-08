@@ -40,6 +40,8 @@ export const _onBuildsEvent = { type: 'onBuilds' };  // 材质构建事件
 export const _onAfterRenderEvent = { type: 'onAfterRender' };  // 材质构建事件
 
 export const _onBeforeRenderEvent = { type: 'onBeforeRender' };  // 材质构建事件
+
+export const _onChangeRulerEvent = { type: 'onChangeRuler' };  // 测量标注信息改变触发事件
 /**
  * onBeforeRenderObservable
  * 

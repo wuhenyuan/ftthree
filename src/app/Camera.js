@@ -60,6 +60,13 @@ class Camera {
    * @param {string|fthree.Camera} value - Orthographic/2D => 正交相机 Perspective/3D 透视投影相机
    */
   set activeCamera(value) {
+
+    if (this._activeCamera) {
+      this._activeCamera._oldPos = this.app?.camera?.position.slice(0);
+      this._activeCamera._oldTarget = this.app?.camera?.target.slice(0);
+    }
+    
+
     if (typeof value === 'string') {
       this._activeCamera =
         value === ProjectionType.Orthographic || value === ProjectionType['2D']
@@ -83,6 +90,11 @@ class Camera {
       }
 
       if (this.app?.camera?.orbit) this.app.camera.orbit.object = this._activeCamera;
+
+      if (this._activeCamera._oldPos && this._activeCamera._oldTarget) {
+        this.app.camera.position = this._activeCamera._oldPos;
+        this.app.camera.target = this._activeCamera._oldTarget;
+      }
     }
   }
 

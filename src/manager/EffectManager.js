@@ -134,7 +134,7 @@ class EffectManager {
       this.addSmaaEffect(_config.postEffect.smaa);
       this.addMsaaEffect(_config.postEffect.msaa);
       this.addFxaaEffect(_config.postEffect.fxaa);
-      this.addSharpenPass(_config.postEffect.sharpen);
+      // this.addSharpenPass(_config.postEffect.sharpen);
       // this.addOutputEffect();
       this.addEffects();
     }

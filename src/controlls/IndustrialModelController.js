@@ -1,0 +1,254 @@
+/* eslint-disable guard-for-in */
+import { Group, Matrix4 } from 'three';
+import ObjectUtils from '../utils/ObjectUtils';
+import BaseController from './BaseController';
+import Ruler from '../utils/Ruler';
+import { BaseUtils } from '../utils';
+
+export default class IndustrialModelController extends BaseController {
+  constructor(app) {
+    super(app);
+
+    this.group = new Group();
+    this.group.name = 'HandMadeGroup';
+    this.group.ignoreRaycast = true;
+    this.app.scene.add(this.group);
+
+    // const line = ObjectUtils.utilsCreatLine2(0x00f0ff, 2, app.renderer);
+    const line = ObjectUtils.utilsCreatLine2(0xFFB700, 2, app.renderer);
+    line.scale.set(1, 1, 1);
+
+    line.material.depthWrite = false;
+    line.material.depthTest = false;
+    line.material.dashed = true;
+    line.material.dashSize = 0.1;
+    line.material.gapSize = 0.05;
+    line.material.dashScale = 1;
+    this.line = line;
+    this.group.add(line);
+    this.group.renderOrder = 3;
+
+    this.expand = 0.0; // 拓宽包围盒
+
+    this.proxy = null;
+    this.target = null;
+
+    this.matrix = new Matrix4();
+    this.originDirZ = null; // 源朝向
+
+    this.ruler = new Ruler({
+      element: this.app.renderer.domElement.parentNode,
+      domRect: this.app.inputManager.boundingClientRect,
+      camera: this.app.activeCamera
+    });
+
+
+    this.app.camera.bindChangeEvent(() => {
+      this.ruler.update();
+    });
+  }
+
+  clear() {
+    this.group.visible = false;
+    this.target = null;
+    this.originDirZ = null;
+    this.ruler.target = null;
+    this.ruler.update();
+  }
+
+  /**
+   * @description 设置控制器目标对象
+   * @param {object} object - 当前对象
+   */
+  attach(object) {
+    if (!object || !object.node || !object.isIndustrialModel) return null;
+    let target = null;
+    if (object.node.proxyGroup) {
+      target = object.node.proxyGroup;
+    } else {
+      target = object.node;
+    }
+
+    this.proxy = object;
+    this.target = target;
+    this.update(this.proxy);
+
+    return this;
+  }
+
+  /**
+   * @description 移除当前对象
+   * @param {object} object - 当前对象
+   */
+  detach() {
+    this.proxy = null;
+    this.target = null;
+    this.update();
+    
+  this.app.industrialModelInputManager.clear();
+
+    return this;
+  }
+
+  update(proxy) {
+    if (!proxy) {
+      this.clear();
+      return;
+    }
+    const scope = this;
+    const {target} = scope;
+    scope.group.visible = target.visible;
+    scope.group.target = target;
+    scope.line.visible = true;
+    const boxLocal = target.boxLocal.clone();
+    // 兼容缩放
+    const scaleMatrix4 = new Matrix4().scale(target.scale);
+    boxLocal.applyMatrix4(scaleMatrix4);
+    boxLocal.expandByScalar(scope.expand);
+
+    // const box = target.boxLocal.clone();
+    // box.applyMatrix4(new Matrix4().makeScale(target.scale.x, target.scale.y, target.scale.z));
+
+    scope.line.geometry.setPositions(scope.getPoints(boxLocal));
+    scope.line.computeLineDistances();
+    scope.line.scale.set(1, 1, 1);
+
+    scope.updatePosition();
+    
+  }
+
+  updatePosition() {
+    if (!this.target) return;
+    this.group.position.copy(this.target.position);
+    this.updateRuler();
+  }
+
+  updateRuler() {
+    if (!this.target) return;
+    // 更新射线
+    this.app.industrialModelInputManager.updateRaycast(this.target);
+    const scope = this;
+    scope.ruler.target = scope.target;
+    if (scope.target.isProxyGroup && scope.target.parent.isIndustrialModelNode)
+      // 零件级展示不显示
+      scope.ruler.update();
+    else {
+      scope.ruler.target = null;
+      scope.ruler.update();
+    }
+  }
+
+  getPoints(box) {
+    if (box.isEmpty()) return [];
+    /*
+          5____4
+        1/___0/|
+        | 6__|_7
+        2/___3/
+
+        0: max.x, max.y, max.z
+        1: min.x, max.y, max.z
+        2: min.x, min.y, max.z
+        3: max.x, min.y, max.z
+        4: max.x, max.y, min.z
+        5: min.x, max.y, min.z
+        6: min.x, min.y, min.z
+        7: max.x, min.y, min.z
+    */
+    const { max } = box;
+    const { min } = box;
+    const vertices = [
+      max.x,
+      max.y,
+      max.z, // 0
+      min.x,
+      max.y,
+      max.z, // 1
+
+      min.x,
+      max.y,
+      max.z, // 1
+      min.x,
+      min.y,
+      max.z, // 2
+
+      min.x,
+      min.y,
+      max.z, // 2
+      max.x,
+      min.y,
+      max.z, // 3
+
+      max.x,
+      min.y,
+      max.z, // 3
+      max.x,
+      max.y,
+      max.z, // 0
+
+      max.x,
+      max.y,
+      max.z, // 0
+      max.x,
+      max.y,
+      min.z, // 4
+
+      max.x,
+      max.y,
+      min.z, // 4
+      min.x,
+      max.y,
+      min.z, // 5
+
+      min.x,
+      max.y,
+      min.z, // 5
+      min.x,
+      min.y,
+      min.z, // 6
+
+      min.x,
+      min.y,
+      min.z, // 6
+      max.x,
+      min.y,
+      min.z, // 7
+
+      max.x,
+      min.y,
+      min.z, // 7
+      max.x,
+      max.y,
+      min.z, // 4
+
+      min.x,
+      max.y,
+      min.z, // 5
+      min.x,
+      max.y,
+      max.z, // 1
+
+      max.x,
+      max.y,
+      min.z, // 4
+      max.x,
+      max.y,
+      max.z, // 0
+
+      max.x,
+      min.y,
+      min.z, // 7
+      max.x,
+      min.y,
+      max.z, // 3
+
+      min.x,
+      min.y,
+      min.z, // 6
+      min.x,
+      min.y,
+      max.z // 2
+    ];
+    return vertices;
+  }
+}

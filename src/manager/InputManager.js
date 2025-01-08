@@ -14,7 +14,8 @@ export default class InputManager {
     pointerup: true,
     pointerleave: true,
     keydown: true,
-    keyup: true
+    keyup: true,
+    resize: true,
   };
 
   constructor(app) {
@@ -43,6 +44,9 @@ export default class InputManager {
     this.boundKeyDownHandler = this.onKeyDown.bind(this);
     this.boundKeyUpHandler = this.onKeyUp.bind(this);
     this.boundBeforeUnloadHandler = this.onBeforeUnload.bind(this);
+
+    this.boundDragStartHandler = this.onDragStart.bind(this);
+    this.boundDragOverHandler = this.onDragOver.bind(this);
 
     this.on();
   }
@@ -80,6 +84,14 @@ export default class InputManager {
       window.addEventListener('keydown', this.boundKeyDownHandler);
     if (this.constructor.Event.keyup) window.addEventListener('keyup', this.boundKeyUpHandler);
 
+    if (this.constructor.Event.dragstart)
+      this.domElement.addEventListener('dragstart', this.boundDragStartHandler);
+    if (this.constructor.Event.dragover)
+        this.domElement.addEventListener('dragover', this.boundDragStartHandler);
+
+    if (this.constructor.Event.resize)
+      window.addEventListener('resize', this.boundResizeHandler);
+
     window.addEventListener('beforeunload', this.boundBeforeUnloadHandler);
   }
 
@@ -98,13 +110,18 @@ export default class InputManager {
       window.removeEventListener('keydown', this.boundKeyDownHandler);
     if (this.constructor.Event.keyup) window.removeEventListener('keyup', this.boundKeyUpHandler);
 
+    if (this.constructor.Event.resize)
+      window.removeEventListener('resize', this.boundResizeHandler);
+
     window.removeEventListener('beforeunload', this.boundBeforeUnloadHandler);
   }
 
   /**
    * @description 重置窗口大小事件
    */
-  onResize() {}
+  onResize() {
+    this.boundingClientRect = this.domElement.getBoundingClientRect();
+  }
 
   /**
    *
@@ -232,10 +249,14 @@ export default class InputManager {
       this.domElement.releasePointerCapture(event.pointerId); // 释放捕获目标
     }
 
+    this.onResize();
     this.updatePointer(event);
 
     if (this.controlActivated) {
-      this.signControlState(false);
+      // 延迟一下让工业编辑器能正确获取到状态信息
+      setTimeout(() => {
+        this.signControlState(false);
+      });
       return;
     }
     const results = this.app.raycaster.intersectObjects(event, this.app.scene);
@@ -262,8 +283,9 @@ export default class InputManager {
   }
 
   updatePointer(event) {
-    const rect = this.domElement.getBoundingClientRect();
-    this.boundingClientRect = rect;
+    // const rect = this.domElement.getBoundingClientRect();
+    // this.boundingClientRect = rect;
+    const rect = this.boundingClientRect;
     const mouseDom = this.pointers.dom;
     mouseDom.x = event.clientX - rect.left;
     mouseDom.y = event.clientY - rect.top;
@@ -300,6 +322,11 @@ export default class InputManager {
       xhr.abort();
     });
   }
+
+  onDragStart() {}
+
+  onDragOver() {}
+
 
   dispose() {
     this.off();

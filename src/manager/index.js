@@ -15,6 +15,7 @@ import ProjectVideoManager from './ProjectVideoManager';
 import MaterialPluginManager from './MaterialPluginManager';
 import KeyframeManager from './KeyframeManager';
 import StateManager from './StateManager';
+import IndustrialModelInputManager from './IndustrialModelInputManager';
 
 export {
   AnimationManager,
@@ -32,5 +33,6 @@ export {
   ProjectVideoManager,
   MaterialPluginManager,
   KeyframeManager,
-  StateManager
+  StateManager,
+  IndustrialModelInputManager
 };

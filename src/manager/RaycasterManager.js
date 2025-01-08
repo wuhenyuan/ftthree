@@ -63,7 +63,7 @@ export default class RaycasterManager {
   /**
    * @description 添加射线检测过程中排除的物体
    *
-   * @param {string|Array<proxyObject|nodeObject>} ex - 排除的物体类型
+   * @param {string|Array<proxyObject|nodeObject>} ex - 排除的物体类型 string=>对象类型
    */
   addExclude(ex) {
     if (ex.isProxy) ObjectUtils.utilsArrayAddNode(this.excludes, ex.node);
@@ -73,7 +73,7 @@ export default class RaycasterManager {
   /**
    * @description 移除射线检测过程中排除的物体
    *
-   * @param {string|Array<proxyObject|nodeObject>} exc - 排除的物体类型
+   * @param {string|Array<proxyObject|nodeObject>} exc - 排除的物体类型 string=>对象类型
    */
   removeExclude(exc) {
     if (exc.isProxy) ObjectUtils.utilsArrayRemoveNode(this.excludes, exc.node);
@@ -83,7 +83,7 @@ export default class RaycasterManager {
   /**
    * @description 添加射线检测过程中需包含的物体
    *
-   * @param {string|Array<proxyObject|nodeObject>} inc - 排除的物体类型
+   * @param {string|Array<proxyObject|nodeObject>} inc - 排除的物体类型 string=>对象类型
    */
   addInclude(inc) {
     if (inc.isProxy) ObjectUtils.utilsArrayAddNode(this.includes, inc.node);
@@ -93,11 +93,19 @@ export default class RaycasterManager {
   /**
    * @description 移除射线检测过程中需包含的物体
    * @param inc
-   * @param {string|Array<proxyObject|nodeObject>} ex - 排除的物体类型
+   * @param {string|Array<proxyObject|nodeObject>} ex - 排除的物体类型 string=>对象类型
    */
   removeInclude(inc) {
     if (inc.isProxy) ObjectUtils.utilsArrayRemoveNode(this.includes, inc.node);
     else ObjectUtils.utilsArrayRemoveNode(this.includes, inc);
+  }
+
+  removeAllExclude() {
+    this.excludes.length = 0
+  }
+
+  removeAllInclude() {
+    this.includes.length = 0;
   }
 
   /**
@@ -147,11 +155,17 @@ export default class RaycasterManager {
    * @param {PointerEvent} event - 事件对象
    * @param {Object3D|Array<object3d>} target - 检测的目标对象，不传使用scene进行检测
    * @param  {boolean} ignoreDom - 是否忽略dom的检测
-   *
+   * @param  {Raycaster} customRaycaster - 是否使用自定义的射线
    */
-  intersectObjects(event, target = this.scene, ignoreDom) {
+  intersectObjects(event, target = this.scene, ignoreDom, customRaycaster) {
     let objects;
-    this.setFromCamera(this.app.input.pointers.world);
+    const tempRaycaster = this.mainRaycaster;
+    if (customRaycaster) {
+      this.mainRaycaster = customRaycaster;
+    } else {
+      this.setFromCamera(this.app.input.pointers.world);
+    }
+    
     if (!Array.isArray(target)) objects = [target];
     else objects = target;
     let boxHelperVisible = false;
@@ -182,7 +196,12 @@ export default class RaycasterManager {
     if (boxHelperVisible) {
       this.app.helperManager.box.node.visible = boxHelperVisible;
     }
-    window.emitter.emit('illegalClick', results);
+
+    if (customRaycaster) {
+      this.mainRaycaster = tempRaycaster;
+    }
+
+    // window.emitter.emit('illegalClick', results);
     return this.handleRayResults(event, results);
   }
 
@@ -456,6 +475,7 @@ export default class RaycasterManager {
       const centerX = boundingClientRect.left + boundingClientRect.width / 2;
       const centerY = boundingClientRect.top + boundingClientRect.height / 2;
       const distanceToMouse = Math.sqrt(
+        // eslint-disable-next-line no-restricted-properties
         Math.pow(event.clientX - centerX, 2) + Math.pow(event.clientY - centerY, 2)
       );
 
@@ -472,7 +492,7 @@ export default class RaycasterManager {
           object: el,
           point: el.position.clone(),
           uv: {},
-          distanceToMouse: distanceToMouse
+          distanceToMouse
         });
       }
     });

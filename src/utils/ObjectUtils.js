@@ -7,7 +7,20 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 
-import { DataUtils, Matrix3, Matrix4, Vector3, Quaternion, Euler, Material } from 'three';
+import {
+  DataUtils,
+  Matrix3,
+  Matrix4,
+  Vector3,
+  Quaternion,
+  Euler,
+  Material,
+  Vector2,
+  Raycaster
+} from 'three';
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial';
+import { Line2 } from 'three/examples/jsm/lines/Line2';
 import { EPS, DirectY } from '../constants';
 import Box3Mixin from '../object/box/Box3Mixin';
 import BaseUtils from './BaseUtils';
@@ -75,7 +88,6 @@ class ObjectUtils {
 
     return result;
   }
-
 
   /**
    * 根据条件查找物体所有父级节点
@@ -405,9 +417,9 @@ class ObjectUtils {
    * 获取世界坐标系下的包围盒，拓展版
    *
    * @param object - 要计算包围盒的物体
-   * @param withPosition - 是否排除平移
-   * @param withRotation - 是否排除旋转
-   * @param withScale - 是否排除缩放
+   * @param withPosition - 是否保留平移
+   * @param withRotation - 是否保留旋转
+   * @param withScale - 是否保留缩放
    */
   static utilsGetBoxEX(object, withPosition = true, withRotation = true, withScale = true) {
     this.utilsSetBoxLocal(object);
@@ -438,8 +450,9 @@ class ObjectUtils {
    * @param {Camera} camera - 相机对象
    * @param {Vector3|Array} direction - 聚集物体的朝向
    * @param {number} expand - 拓宽大小
+   * @param {number} customCenter - 是否使用自定义的中心点
    */
-  static utilsGetFocusDataByObject(object, camera, direction = new Vector3(1, 1, 1), expand = 1) {
+  static utilsGetFocusDataByObject(object, camera, direction = new Vector3(1, 1, 1), expand = 1, customCenter) {
     object.updateMatrixWorld(true);
     let box = this.utilsGetBox(object, o => o.isContentText, undefined, true);
 
@@ -461,7 +474,12 @@ class ObjectUtils {
     const size = new Vector3();
     const center = new Vector3();
     box.getSize(size);
-    box.getCenter(center);
+    if (customCenter) {
+      center.copy(customCenter);
+    } else {
+      box.getCenter(center);
+    }
+    
     const _direction = new Vector3();
     if (Array.isArray(direction)) _direction.set(...direction);
     else if (direction.isVector3) _direction.copy(direction);
@@ -871,17 +889,24 @@ class ObjectUtils {
    * @param orientation
    */
   static utilsObjectFitToPoint(object, point, orientation = 'bottomCenter') {
-    let vLocal;
-    if (orientation === 'bottomCenter') {
-      const boxLocal =
+    const boxLocal =
         object.boxLocal && !object.boxLocal.isEmpty()
           ? object.boxLocal
           : this.utilsGetBoxLocal(object);
-      vLocal = boxLocal.getCenter(_v3);
+    const vLocal = boxLocal.getCenter(_v3);
+    if (orientation === 'bottomCenter') {
       vLocal.y = boxLocal.min.y;
+    } else if (orientation === 'backCenter') {
+      vLocal.z = boxLocal.min.z;
+      // vLocal.y = boxLocal.min.y;
     }
 
-    const delta = object.localToWorld(new Vector3().sub(vLocal)).sub(object.position);
+    let delta;
+    if (object.proxyGroup) {
+      delta = object.proxyGroup.localToWorld(new Vector3().sub(vLocal)).sub(object.proxyGroup.position);
+    } else {
+      delta = object.localToWorld(new Vector3().sub(vLocal)).sub(object.position);
+    }
 
     return point.clone().add(delta);
   }
@@ -1315,6 +1340,8 @@ class ObjectUtils {
   /**
    * 物体方向转换为世界方向
    *
+   * @param dir
+   * @param object
    */
   static utilsDirLocalToWorld(dir, object) {
     return object
@@ -1326,6 +1353,8 @@ class ObjectUtils {
   /**
    * 材质绑定OnBeforeRender2
    *
+   * @param material
+   * @param callback
    */
   static utilsMaterialOnBeforeRender2(material, callback) {
     if (!material.onBeforeRender2) {
@@ -1335,6 +1364,81 @@ class ObjectUtils {
     }
 
     material.addEventListener(_onBeforeRenderEvent.type, callback);
+  }
+
+  static utilsCreatLine2(color, pixels, renderer) {
+    const lineGeometry = new LineSegmentsGeometry();
+    const matLine2 = new LineMaterial({
+      color: color || 0x000000,
+      linewidth: pixels || 2, // in pixels
+      // resolution: MStore.overlayResolution,
+      dashed: false, // 是否虚线显示
+      transparent: true,
+      polygonOffset: true,
+      // -靠近相机
+      polygonOffsetFactor: -0.6
+      // worldUnits: true,
+      // alphaToCoverage: true,
+    });
+
+    const size = renderer.getSize(new Vector2());
+    matLine2.uniforms.resolution.value = size;
+    const linesMesh = new Line2(lineGeometry, matLine2);
+    // linesMesh.updateMatrixWorld(true);
+    linesMesh.renderOrder = 3;
+    linesMesh.ignoreRaycast = true;
+
+    return linesMesh;
+  }
+
+  /**
+   * 计算物体数学工具，包括如下：
+   * 世界包围盒、世界中心点、6个面方向、6个面射线(中心点发射)
+   *
+   * @param obj
+   * @param useParentDir - 是否使用柜子的方向
+   * @param origin - 发射点是否使用origin
+   * @param referObj - 参照体，一般用于没有旋转的墙体
+   */
+  static utilsComputeMathTools(obj, useParentDir, origin, referObj) {
+    if (!obj) return;
+
+    obj.updateMatrix();
+    obj.updateMatrixWorld();
+    if (!origin) {
+      obj.boxBounding = this.utilsGetBoxEX(obj);
+    }
+    obj.center = origin || obj.boxBounding.getCenter();
+    let dirObj = null;
+    if (useParentDir) dirObj = this.utilsFindParent(obj, o => o.parent && o.parent.isScene);
+    if (!dirObj) dirObj = obj;
+    if (referObj) dirObj = referObj;
+
+    obj.rayLeft = this.utilsGetRaycaster(dirObj, -1, 0, 0, obj.rayLeft, obj.center);
+    obj.rayRight = this.utilsGetRaycaster(dirObj, 1, 0, 0, obj.rayRight, obj.center);
+    obj.rayFront = this.utilsGetRaycaster(dirObj, 0, 0, 1, obj.rayFront, obj.center);
+    obj.rayBack = this.utilsGetRaycaster(dirObj, 0, 0, -1, obj.rayBack, obj.center);
+    obj.rayUp = this.utilsGetRaycaster(dirObj, 0, 1, 0, obj.rayUp, obj.center);
+    obj.rayDown = this.utilsGetRaycaster(dirObj, 0, -1, 0, obj.rayDown, obj.center);
+  }
+
+  /**
+   * 得到物体中心点发射的指定方向的射线
+   * @param object
+   * @param x
+   * @param y
+   * @param z
+   * @param raycaster
+   */
+  static utilsGetRaycaster(object, x, y, z, raycaster, center) {
+    const _raycaster = raycaster || new Raycaster();
+    const _center = center || this.utilsGetBox(object).getCenter();
+
+    const dir = this.utilsDirLocalToWorld(new Vector3(x, y, z), object);
+    dir.normalize();
+    _raycaster.set(_center, dir);
+
+    return _raycaster;
   }
 }
 

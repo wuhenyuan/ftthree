@@ -124,7 +124,8 @@ const ProxyMappingType = {
   particle: 'DirectionParticleEmitter',
   circularRepeatWall: 'CircularRepeatWall',
   barHeatMap: 'BarHeatMap',
-  periodictable: 'Periodictable'
+  periodictable: 'Periodictable',
+  industrialModel: 'IndustrialModel'
 };
 
 /**
@@ -173,7 +174,8 @@ const NodeMappingType = {
   particle: 'DirectionParticleEmitter',
   circularRepeatWall: 'RepeatWall',
   barHeatMap: 'BarHeatMap',
-  periodictable: 'Periodictable'
+  periodictable: 'Periodictable',
+  industrialModel: 'IndustrialModel'
 };
 
 /**
@@ -372,6 +374,7 @@ const ShadowMapQuality = {
   low: [1024, 1024],
   none: [0, 0]
 };
+
 
 const MatrixAutoUpdate = false;
 

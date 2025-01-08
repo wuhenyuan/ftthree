@@ -1,4 +1,4 @@
-import { Box3, Matrix4, Vector3, Quaternion } from 'three';
+import { Box3, Matrix4, Vector3 } from 'three';
 import { EPS } from '../../constants';
 
 export default class Box3Mixin extends Box3 {
@@ -138,6 +138,10 @@ export default class Box3Mixin extends Box3 {
 
   // 	return this;
   // }
+
+  getCenter(target = new Vector3()) {
+    return super.getCenter(target);
+  }
 
   getSize(target = new Vector3()) {
     return this.isEmpty() ? target.set(0, 0, 0) : target.subVectors(this.max, this.min);
