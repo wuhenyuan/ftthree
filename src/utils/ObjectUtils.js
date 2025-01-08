@@ -200,7 +200,9 @@ class ObjectUtils {
       }
 
       Object.keys(geometry.attributes).forEach(el => {
-        geometry.attributes[el].array = undefined;
+        if (geometry.attributes[el].data) geometry.attributes[el].data = undefined;
+        else 
+          geometry.attributes[el].array = undefined;
       });
 
       if (!obj.isPolygonMesh) {
