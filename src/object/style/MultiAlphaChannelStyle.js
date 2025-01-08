@@ -343,7 +343,8 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
       // 注册动画
       this.signRegistMapAnimation = true;
       this.object.app.animationManager.regist(this.animationKey, () => {
-        this.object.node.material._onBeforeRender();
+        if (this.object.node.material && this.object.node.material._onBeforeRender)
+          this.object.node.material._onBeforeRender();
       });
     }
   }
