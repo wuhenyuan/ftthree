@@ -127,7 +127,7 @@ export default class ModelNode extends BaseNode {
           instancedGroup.add(instancedMesh);
           instancedGroup.add(instancedMesh);
 
-          instancedMesh.name = 'el.name';
+          instancedMesh.name = el.name;
           el.instance = instancedMesh;
           instancedMesh.target = el;
         }
