@@ -48,41 +48,17 @@ export default class IndustrialModelNode extends ModelNode {
     }
   }
 
-  getRayCastObjects() {
-    // if (this._tempIncludes) return;
-    // const objs = ObjectUtils.utilsGetObjects(this.parent, o => {
-    //   return o.isIndustrialModelNode && o.moveType === this.moveType && o !== this.target;
-    // });
-
-    const objs = [];
-    this.parent.children.forEach(o => {
-      if (o.isIndustrialModelNode && o.moveType === this.moveType && o !== this) {
-        objs.push(o);
-      }
-    });
-
-    // objs.forEach(obj => {
-    //   this.raycasterManager.addInclude(obj);
-    // })
-
-    // this._tempIncludes = objs;
-
-    return objs;
-  }
-
-
-
   getRulerData() {
     const scope = this;
     const data = [];
     const rays = IndustrialRays;
     this.visible = false;
 
-
     rays.forEach((rayName, i) => {
       const raycast = scope.proxyGroup[rayName];
       if (!raycast) return;
       if (scope.moveType === 0 && (rayName === 'rayDown')) return;
+      if (scope.moveType === 3 && (rayName === 'rayDown' || rayName === 'rayUp' || rayName === 'rayFront' || rayName === 'rayBack')) return;
       scope.intersect(raycast, rayName, IndustrialVals[i], data);
     });
 

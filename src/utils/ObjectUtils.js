@@ -212,7 +212,9 @@ class ObjectUtils {
       }
 
       Object.keys(geometry.attributes).forEach(el => {
-        geometry.attributes[el].array = undefined;
+        if (geometry.attributes[el].data) geometry.attributes[el].data = undefined;
+        else 
+          geometry.attributes[el].array = undefined;
       });
 
       if (!obj.isPolygonMesh) {
@@ -451,10 +453,11 @@ class ObjectUtils {
    * @param {Vector3|Array} direction - 聚集物体的朝向
    * @param {number} expand - 拓宽大小
    * @param {number} customCenter - 是否使用自定义的中心点
+   * @param excludeTest - 计算包围盒时要排除的物体测试方法，若没有可以不传
    */
-  static utilsGetFocusDataByObject(object, camera, direction = new Vector3(1, 1, 1), expand = 1, customCenter) {
+  static utilsGetFocusDataByObject(object, camera, direction = new Vector3(1, 1, 1), expand = 1, customCenter, excludeTest = this.utilsExcludeTest) {
     object.updateMatrixWorld(true);
-    let box = this.utilsGetBox(object, o => o.isContentText, undefined, true);
+    let box = this.utilsGetBox(object, o => o.isContentText || excludeTest(o), undefined, true);
 
     if (object.isGroupNode) {
       object.generateMultipleSelectBoxLocal(object.__children, object.boxLocal);
@@ -894,12 +897,15 @@ class ObjectUtils {
           ? object.boxLocal
           : this.utilsGetBoxLocal(object);
     const vLocal = boxLocal.getCenter(_v3);
-    if (orientation === 'bottomCenter') {
-      vLocal.y = boxLocal.min.y;
-    } else if (orientation === 'backCenter') {
-      vLocal.z = boxLocal.min.z;
-      // vLocal.y = boxLocal.min.y;
-    }
+    if (orientation.isVector3) {
+      vLocal.copy(orientation);
+    } else if (orientation === 'bottomCenter') {
+        vLocal.y = boxLocal.min.y;
+      } else if (orientation === 'backCenter') {
+        vLocal.z = boxLocal.min.z;
+        // vLocal.y = boxLocal.min.y;
+      }
+    
 
     let delta;
     if (object.proxyGroup) {
@@ -1424,11 +1430,13 @@ class ObjectUtils {
 
   /**
    * 得到物体中心点发射的指定方向的射线
+   *
    * @param object
    * @param x
    * @param y
    * @param z
    * @param raycaster
+   * @param center
    */
   static utilsGetRaycaster(object, x, y, z, raycaster, center) {
     const _raycaster = raycaster || new Raycaster();

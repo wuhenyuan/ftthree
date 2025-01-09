@@ -121,6 +121,7 @@ export default class ModelNode extends BaseNode {
             if (!el.originGeometry) el.originGeometry = el.geometry.clone();
             g = el.originGeometry;
           } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+          g.computeBoundingBox();
           const instancedMesh = new InstancedMesh(g, el.material, 0);
           if (isJointAnimation) instancedMesh.from = el;
           instancedMesh.castShadow = true;
@@ -128,7 +129,7 @@ export default class ModelNode extends BaseNode {
           instancedGroup.add(instancedMesh);
           instancedGroup.add(instancedMesh);
 
-          instancedMesh.name = 'el.name';
+          instancedMesh.name = el.name;
           el.instance = instancedMesh;
           instancedMesh.target = el;
         }
@@ -277,7 +278,7 @@ export default class ModelNode extends BaseNode {
       }
 
       if (this.isIndustrialModelNode && !this.instance) {
-        this.model.rotation.y = Math.PI / 2;
+        this.model.rotation.y = -Math.PI / 2;
         this.model.updateMatrixWorld(true);
         
       }

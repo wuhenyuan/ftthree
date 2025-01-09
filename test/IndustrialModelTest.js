@@ -599,13 +599,34 @@ function createDOM() {
 
     img.setAttribute('draggable', true);
 
-    // let dragStart = false;
+    let dragStart = false;
+    let currImg;
     img.addEventListener('dragstart', event => {
-      // dragStart = true;
-      console.log('拖拽开始', event.target.getAttribute('path'));
-      event.dataTransfer.setData('text/plain', event.target.getAttribute('path'));
-      event.preventDefault()
-   
+      dragStart = true;
+      app.industrialModelInputManager.prepare(event.target.getAttribute(`type`));
+    });
+
+    app.domElement.addEventListener('dragover', event => {
+      event.preventDefault();
+    });
+    
+    // 处理 drop 事件
+    app.domElement.addEventListener('drop', event => {
+      event.preventDefault();
+      if (dragStart) {
+        const path = event.dataTransfer.getData('text/plain');
+        console.log('拖拽结束，图片路径:', path);
+        dragStart = false;
+        app.industrialModelInputManager.loadModel(
+          img.getAttribute('path'),
+          img.getAttribute('name'),
+          img.getAttribute(`type`),
+          event
+        );
+    
+        // 在这里添加你的逻辑，例如将图片添加到画布上
+        // app.industrialModelInputManager.loadModelStart(path, event.target.getAttribute('name'));
+      }
     });
 
     // img.addEventListener('dragend', event => {
@@ -622,27 +643,28 @@ function createDOM() {
    
     // });
 
-    img.addEventListener('pointerup', event => {
-      if (event.button !== 0) return;
-      app.industrialModelInputManager.loadModel(
-        event.target.getAttribute('path'),
-        event.target.getAttribute('name'),
-        event.target.getAttribute(`type`)
-      );
-    });
+    // img.addEventListener('pointerup', event => {
+    //   if (event.button !== 0) return;
+    //   app.industrialModelInputManager.loadModel(
+    //     event.target.getAttribute('path'),
+    //     event.target.getAttribute('name'),
+    //     event.target.getAttribute(`type`)
+    //   );
+    // });
 
-    document.addEventListener('pointerup', event => {
-      // if (dragStart) {
-      //   console.log('拖拽结束', event.target.getAttribute('path'));
-      //   dragStart = false;
+    // document.addEventListener('pointerup', event => {
+    //   if (dragStart) {
+    //     console.log('拖拽结束', event.target.getAttribute('path'));
+    //     dragStart = false;
 
-      //   app.industrialModelInputManager.loadModelStart(
-      //     event.target.getAttribute('path'),
-      //     event.target.getAttribute('name')
-      //   );
-      //   // app.industrialModelInputManager.loadModelEnd();
-      // }
-    });
+    //     app.industrialModelInputManager.loadModel(
+    //       event.target.getAttribute('path'),
+    //       event.target.getAttribute('name'),
+    //       event.target.getAttribute(`type`)
+    //     );
+    //     // app.industrialModelInputManager.loadModelEnd();
+    //   }
+    // });
 
     // 创建标签元素
     const label = document.createElement('span');
@@ -700,7 +722,7 @@ config.loading = function (res) {
       console.log(111, res);
       if (res && res.object) {
         console.log(res);
-        app.industrialModelController.attach(res.object);
+        // app.industrialModelController.attach(res.object);
       }
     })
   }

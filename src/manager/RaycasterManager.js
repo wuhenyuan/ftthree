@@ -232,9 +232,11 @@ export default class RaycasterManager {
               o =>
                 this.includes.includes(this.swapNodeMappingType[o.constructor.type]) ||
                 this.includes.includes(o) ||
+                this.includes.includes(el.object) ||
                 !this.includes.length
             )
           ) {
+            el.instanceMesh = el.object;
             el.object = object;
             return true;
           }
@@ -371,7 +373,8 @@ export default class RaycasterManager {
       clientY: event.clientY,
       topObject,
       helper,
-      instanceId: result.instanceId
+      instanceId: result.instanceId,
+      instanceMesh: result.instanceMesh
     };
   }
 
