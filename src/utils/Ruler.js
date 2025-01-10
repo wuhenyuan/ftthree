@@ -12,7 +12,9 @@ rulerMask.innerHTML = `
 <input type="text" class="positiveInt" id="rulerDiv" maxlength="6" autocomplete="off" 
 style="position: fixed; width: 50px; padding: 2px;box-sizing: border-box;display:
  inline-block; text-align: center"/>`;
-document.body.appendChild(rulerMask);
+setTimeout(() => {
+  document.body.appendChild(rulerMask);
+}, 500);
 
 /**
  * @param element
@@ -302,6 +304,9 @@ export default class Ruler {
             }
           }
 
+          /**
+           * @param event
+           */
           function keyupHandler(event) {
             const amountInput = this;
             // 响应鼠标事件，允许左右方向键移动
