@@ -230,7 +230,8 @@ export default class HelperManager {
         this.setBoxLocal(el);
       }
       const elBoxLocal = el.boxLocal.clone();
-      boxlocal.union(elBoxLocal.applyMatrix4(el.matrix));
+      const matrix = el.proxyGroup ? el.proxyGroup.matrixWorld : el.matrixWorld;
+      boxlocal.union(elBoxLocal.applyMatrix4(matrix));
     });
   }
 

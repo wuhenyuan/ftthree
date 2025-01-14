@@ -125,7 +125,8 @@ const ProxyMappingType = {
   circularRepeatWall: 'CircularRepeatWall',
   barHeatMap: 'BarHeatMap',
   periodictable: 'Periodictable',
-  industrialModel: 'IndustrialModel'
+  industrialModel: 'IndustrialModel',
+  industrialGroup: 'IndustrialGroup'
 };
 
 /**
@@ -175,7 +176,8 @@ const NodeMappingType = {
   circularRepeatWall: 'RepeatWall',
   barHeatMap: 'BarHeatMap',
   periodictable: 'Periodictable',
-  industrialModel: 'IndustrialModel'
+  industrialModel: 'IndustrialModel',
+  industrialGroup: 'IndustrialGroup'
 };
 
 /**
@@ -374,7 +376,6 @@ const ShadowMapQuality = {
   low: [1024, 1024],
   none: [0, 0]
 };
-
 
 const MatrixAutoUpdate = false;
 

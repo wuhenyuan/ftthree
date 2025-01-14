@@ -50,6 +50,7 @@ import RevealProxy from './RevealProxy';
 import BarHeatMapProxy from './BarHeatMapProxy';
 import PeriodictableProxy from './PeriodictableProxy';
 import IndustrialModelProxy from './IndustrialModelProxy';
+import IndustrialGroupProxy from './IndustrialGroupProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -100,4 +101,5 @@ export default function registerProxy(context) {
   context.registerProxy(BarHeatMapProxy);
   context.registerProxy(PeriodictableProxy);
   context.registerProxy(IndustrialModelProxy);
+  context.registerProxy(IndustrialGroupProxy);
 }
