@@ -203,11 +203,12 @@ export default class Base {
       this._renderOrder = value;
       if (this.node.isMesh || this.node.isLine) {
         let order = this._renderOrder;
+        const { node } = this;
         ObjectUtils.utilsFindParent(
-          this.node,
+          node,
           o => {
-            if (o !== this.node && o.parent && o.parent.renderOrder) order += o.parent.renderOrder;
-            return o !== this.node && o.parent && o.parent.renderOrder;
+            if (o.parent && o.parent.renderOrder) order += o.parent.renderOrder;
+            return o !== node && o.parent && o.parent.renderOrder;
           },
           true
         );
