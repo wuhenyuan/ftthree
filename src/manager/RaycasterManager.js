@@ -17,10 +17,11 @@ import {
   acceleratedRaycast
   // MeshBVHHelper
 } from 'three-mesh-bvh';
-import { ObjectUtils } from '../utils';
+import { BaseUtils, ObjectUtils } from '../utils';
 import ComputeZOrder from '../object/node/icon/ComputeZOrder';
 import { NodeMappingType } from '../enum';
 import Hit from '../utils/Hit';
+import { forEach } from '@loaders.gl/core';
 
 const _v3 = new Vector3();
 /**
@@ -156,8 +157,9 @@ export default class RaycasterManager {
    * @param {Object3D|Array<object3d>} target - 检测的目标对象，不传使用scene进行检测
    * @param  {boolean} ignoreDom - 是否忽略dom的检测
    * @param  {Raycaster} customRaycaster - 是否使用自定义的射线
+   * @param {boolean} intersectBox - 是否进行Box3的检测
    */
-  intersectObjects(event, target = this.scene, ignoreDom, customRaycaster) {
+  intersectObjects(event, target = this.scene, ignoreDom, customRaycaster, intersectBox = false) {
     let objects;
     const tempRaycaster = this.mainRaycaster;
     if (customRaycaster) {
@@ -185,13 +187,19 @@ export default class RaycasterManager {
     });
     let results = [];
     if (!ignoreDom && !this.app.ignoreDom) results = this.getIntersectDom(event);
-    if (!results.length) {
-      if (this.useBvh) {
-        results = this.intersectObjectsByBvh(validObjects);
-      } else {
-        results = this.mainRaycaster.intersectObjects(validObjects, true);
+
+    if (!intersectBox) {
+      if (!results.length) {
+        if (this.useBvh) {
+          results = this.intersectObjectsByBvh(validObjects);
+        } else {
+          results = this.mainRaycaster.intersectObjects(validObjects, true);
+        }
       }
+    } else {
+      results = this.intersectBoxs(validObjects);
     }
+    
 
     if (boxHelperVisible) {
       this.app.helperManager.box.node.visible = boxHelperVisible;
@@ -203,6 +211,78 @@ export default class RaycasterManager {
 
     // window.emitter.emit('illegalClick', results);
     return this.handleRayResults(event, results);
+  }
+
+  intersectBoxs(objects) {
+    const matrix = new Matrix4();
+    const inverseMatrix = new Matrix4();
+    const ray = new Ray();
+
+    const result = {
+      distance: Infinity,
+      face: {},
+      faceIndex: null,
+      instanceId: -1,
+      object: null,
+      point: null
+    }
+
+    const {includes} = this;
+    const instanceIds = [];
+    const nodes = [];
+
+    includes.forEach(el => {
+      if (el.proxyGroup && BaseUtils.isValid(el.proxyGroup.instancId)) {
+        instanceIds.push(el.proxyGroup.instancId);
+        nodes.push(el);
+      }
+    });
+
+    objects.forEach(el => {
+      el.traverse(el2 => {
+        if (el2.isInstancedMesh) {
+          const instanceCount = el2.count;
+          for (let i = 0; i < instanceCount; i++) {
+            if (!instanceIds.includes(i)) continue;
+            el2.getMatrixAt(i, matrix);
+            inverseMatrix.copy(matrix).invert();
+            ray.copy(this.mainRaycaster.ray).applyMatrix4(inverseMatrix);
+            // el2.geometry.computeBoundingBox();
+            const box = el2.geometry.boundingBox;
+            const hit = ray.intersectBox(box, new Vector3());
+            if (hit) {
+              const d = hit.distanceTo(ray.origin);
+              if (d < result.distance) {
+                result.distance = d;
+                result.instanceId = i;
+                result.object = el2;
+                result.point = hit.applyMatrix4(matrix);
+              }
+            }
+          }
+        }
+      });
+    });
+
+    nodes.forEach(node => {
+      const box = ObjectUtils.utilsGetBox(node.proxyGroup);
+      const hit = this.mainRaycaster.ray.intersectBox(box, new Vector3());
+      if (hit) {
+        const d = hit.distanceTo(this.mainRaycaster.ray.origin);
+        if (d < result.distance) {
+          result.distance = d;
+          result.point = hit;
+          if (result.instanceId === -1) result.instanceId = 0;
+        }
+      }
+    })
+
+
+    if (result.instanceId !== -1) {
+      return [result];
+    }
+
+    return [];
   }
 
   handleRayResults(event, results) {
@@ -218,7 +298,7 @@ export default class RaycasterManager {
 
       _results = results.filter(el => {
         // instance
-        if (el.instanceId !== undefined && el.object.parent && el.object.parent.instanceMatrix) {
+        if (el.instanceId !== undefined && el.object?.parent && el.object?.parent.instanceMatrix) {
           const object = el.object.parent.instanceMatrix[el.instanceId].proxyGroup;
           if (
             !ObjectUtils.utilsFindParent(
@@ -279,8 +359,9 @@ export default class RaycasterManager {
         objects.push(el);
       }
 
-      if (el.instance) {
-        ObjectUtils.utilsArrayAddNode(objects, el.instance);
+      if (el.instance && el.visible) {
+        // if ((!this.includes.length || this.includes.includes(el)) && (!this.excludes.length || !this.excludes.includes(el)))
+          ObjectUtils.utilsArrayAddNode(objects, el.instance);
       }
     });
 

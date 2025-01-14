@@ -70,20 +70,23 @@ export default class Ruler {
     this.context = canvas.getContext('2d');
     this.context.clearRect(0, 0, canvas.width, canvas.height);
 
-    // this.context.scale(scope.radio, scope.radio);
-    // const getRulerData = scope.target.getRulerData || scope.target.parent.getRulerData;
     if (!scope.target || !scope.target.parent.getRulerData) return;
-    // scope.camera.updateMatrixWorld(true);
-    // scope.camera.doUpdateMatrix();
 
     scope.rulerData = cacheable ? scope.rulerData : scope.target.parent.getRulerData();
 
     scope.balls = []; // 初始化
-    if (!scope.rulerData.length) return;
-    // console.log(11);
+    if (!scope.rulerData.length) {
+      return;
+    }
     for (let i = 0; i < scope.rulerData.length; i++) {
       this.updateRuler(scope.rulerData[i]); // 更新文本内容
     }
+
+    Object.keys(scope.target.parent.objData.distance).forEach(el => {
+      if (!scope.rulerData.find(el2 => el2.val === `${el}:`)) {
+        scope.target.parent.objData.distance[el] = -1;
+      }
+    });
   }
 
   updateRuler(rulerData) {
@@ -135,7 +138,7 @@ export default class Ruler {
     ctx.restore();
     ctx.save();
     // 小于20不会显示但仍需计算距离
-    if (scope.txtWidth - distance < 0.1) {
+    // if (scope.txtWidth - distance < 0.1) {
       scope.drawLine(s0, e0, scope.tangentialDir, 6);
       scope.drawLine(s1, e1, scope.tangentialDir, 6);
       scope.drawLine(s0, e0, scope.tangentialDir2, 7);
@@ -146,8 +149,11 @@ export default class Ruler {
         rulerData.val,
         rulerData.change
       );
-    }
-    // scope.preservationDistanceMsg(rulerData.val, worldDistance);
+    // }
+
+    // eslint-disable-next-line no-param-reassign
+    rulerData.distance = worldDistance;
+    scope.saveMessage(rulerData);
   }
 
   drawLine(start, end, _tangentialDir, lineLength = 6.0) {
@@ -225,22 +231,15 @@ export default class Ruler {
   }
 
   // 保存距离信息
-  preservationDistanceMsg(direction, distance) {
+  saveMessage(rulerData = {}) {
+    const direction = rulerData.val;
+    const { distance } = rulerData;
     if (!direction) return;
     const direction_ = direction.split(':')[0];
-    this.target.objData.distance[direction_] = ObjectUtils.utilsToFixed(distance * 1000, 0);
-    if (this.target.isDWGroup) {
-      this.target.target.objData.distance[direction_] = ObjectUtils.utilsToFixed(
-        distance * 1000,
-        0
-      );
-    }
-    if (this.target.isDoor || this.target.isWindow) {
-      this.target.dwTexture.objData.distance[direction_] = ObjectUtils.utilsToFixed(
-        distance * 1000,
-        0
-      );
-    }
+    this.target.parent.objData.distance[direction_] = ObjectUtils.utilsToFixed(distance * 1000, 0);
+    this.target.parent.objData[direction_].object = rulerData.object;
+    this.target.parent.objData[direction_].instanceMesh = rulerData.instanceMesh;
+    this.target.parent.objData[direction_].instanceId = rulerData.instanceId;
   }
 
   // 双击输入弹窗

@@ -103,7 +103,9 @@ export default class ModelNode extends BaseNode {
 
   getInstance() {
     const { model } = this;
-    if (this.instance) return this.instance;
+    if (this.instance) {
+      return this.instance;
+    }
     const instancedGroup = new Group();
     instancedGroup.isInstancedGroup = true;
 
@@ -136,10 +138,15 @@ export default class ModelNode extends BaseNode {
       }
     });
 
+    // if (model.instancCount !== undefined)  {
+    //   model.instancCount = 0;
+    // }
+
     wMatrix.decompose(this.position, this.quaternion, this.scale);
 
     this.instance = instancedGroup;
     instancedGroup.instancCount = 0;
+    // instancedGroup.instancCount
     instancedGroup.instanceMatrix = [];
 
     return this.instance;
@@ -166,7 +173,7 @@ export default class ModelNode extends BaseNode {
     if (!sourceNode || !data) return;
     const instance = sourceNode.getInstance();
     this.instance = instance;
-    instance.instancCount++;
+
     const matrix = ObjectUtils.utilsGetMatrix4ByTransform(data.position, data.rotation, data.scale);
     ObjectUtils.utilsArrayAddNode(instance.instanceMatrix, matrix);
     this.proxyGroup = this.createProxyGroup(matrix);
@@ -177,6 +184,9 @@ export default class ModelNode extends BaseNode {
 
     if (this.model) this.model.removeFromParent(); // 删除非实例化内容
     this.model = this.proxyGroup;
+    this.proxyGroup.instancId = instance.instancCount;
+
+    instance.instancCount++;
 
     this.updateInstance();
 
@@ -278,8 +288,15 @@ export default class ModelNode extends BaseNode {
       }
 
       if (this.isIndustrialModelNode && !this.instance) {
+        if (this.moveType !== 7) {
         this.model.rotation.y = -Math.PI / 2;
         this.model.updateMatrixWorld(true);
+        } else {
+          this.model.rotation.y = Math.PI / 2;
+          this.model.rotation.x = Math.PI / 2;
+          this.model.updateMatrixWorld(true);
+        }
+        
         
       }
 

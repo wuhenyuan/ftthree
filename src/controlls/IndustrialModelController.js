@@ -85,7 +85,7 @@ export default class IndustrialModelController extends BaseController {
     this.target = null;
     this.update();
     
-  this.app.industrialModelInputManager.clear();
+    this.app.industrialModelInputManager.clear();
 
     return this;
   }
@@ -102,7 +102,8 @@ export default class IndustrialModelController extends BaseController {
     scope.line.visible = true;
     const boxLocal = target.boxLocal.clone();
     // 兼容缩放
-    const scaleMatrix4 = new Matrix4().scale(target.scale);
+    // const scaleMatrix4 = new Matrix4().scale(target.scale);
+    const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).setPosition(0,0,0);
     boxLocal.applyMatrix4(scaleMatrix4);
     boxLocal.expandByScalar(scope.expand);
 

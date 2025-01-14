@@ -213,8 +213,7 @@ class ObjectUtils {
 
       Object.keys(geometry.attributes).forEach(el => {
         if (geometry.attributes[el].data) geometry.attributes[el].data = undefined;
-        else 
-          geometry.attributes[el].array = undefined;
+        else geometry.attributes[el].array = undefined;
       });
 
       if (!obj.isPolygonMesh) {
@@ -455,7 +454,14 @@ class ObjectUtils {
    * @param {number} customCenter - 是否使用自定义的中心点
    * @param excludeTest - 计算包围盒时要排除的物体测试方法，若没有可以不传
    */
-  static utilsGetFocusDataByObject(object, camera, direction = new Vector3(1, 1, 1), expand = 1, customCenter, excludeTest = this.utilsExcludeTest) {
+  static utilsGetFocusDataByObject(
+    object,
+    camera,
+    direction = new Vector3(1, 1, 1),
+    expand = 1,
+    customCenter,
+    excludeTest = this.utilsExcludeTest
+  ) {
     object.updateMatrixWorld(true);
     let box = this.utilsGetBox(object, o => o.isContentText || excludeTest(o), undefined, true);
 
@@ -482,7 +488,7 @@ class ObjectUtils {
     } else {
       box.getCenter(center);
     }
-    
+
     const _direction = new Vector3();
     if (Array.isArray(direction)) _direction.set(...direction);
     else if (direction.isVector3) _direction.copy(direction);
@@ -893,23 +899,24 @@ class ObjectUtils {
    */
   static utilsObjectFitToPoint(object, point, orientation = 'bottomCenter') {
     const boxLocal =
-        object.boxLocal && !object.boxLocal.isEmpty()
-          ? object.boxLocal
-          : this.utilsGetBoxLocal(object);
+      object.boxLocal && !object.boxLocal.isEmpty()
+        ? object.boxLocal
+        : this.utilsGetBoxLocal(object);
     const vLocal = boxLocal.getCenter(_v3);
     if (orientation.isVector3) {
       vLocal.copy(orientation);
     } else if (orientation === 'bottomCenter') {
-        vLocal.y = boxLocal.min.y;
-      } else if (orientation === 'backCenter') {
-        vLocal.z = boxLocal.min.z;
-        // vLocal.y = boxLocal.min.y;
-      }
-    
+      vLocal.y = boxLocal.min.y;
+    } else if (orientation === 'backCenter') {
+      vLocal.z = boxLocal.min.z;
+      // vLocal.y = boxLocal.min.y;
+    }
 
     let delta;
     if (object.proxyGroup) {
-      delta = object.proxyGroup.localToWorld(new Vector3().sub(vLocal)).sub(object.proxyGroup.position);
+      delta = object.proxyGroup
+        .localToWorld(new Vector3().sub(vLocal))
+        .sub(object.proxyGroup.position);
     } else {
       delta = object.localToWorld(new Vector3().sub(vLocal)).sub(object.position);
     }
