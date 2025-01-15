@@ -143,16 +143,17 @@ export default class IndustrialModelInputManager extends InputManager {
         this.startY = event.clientY;
         console.log(results);
         this.update(results[0].object);
-        this.startPosition = this.target.position.slice(0);
-        // eslint-disable-next-line prefer-destructuring
+        this.startPosition = results[0].position.slice(0);
+        this.target.tempPosition = this.target.position.slice(0);
+        this.updateHitPlane(results[0]);
       }
     }
   }
 
   updateHitPlane(result) {
     if (this.target.isForward)
-      this.moveReferencePlane.setFromNormalAndCoplanarPoint(DirectZ, result.position);
-    else this.moveReferencePlane.setFromNormalAndCoplanarPoint(ContraryZ, result.position);
+      this.moveReferencePlane.setFromNormalAndCoplanarPoint(DirectZ, new Vector3().fromArray(result.position));
+    else this.moveReferencePlane.setFromNormalAndCoplanarPoint(ContraryZ, new Vector3().fromArray(result.position));
   }
 
   setMouseButtons(enabled) {
@@ -169,6 +170,7 @@ export default class IndustrialModelInputManager extends InputManager {
   }
 
   clear() {
+    if (this.target) this.target.tempPosition = null;
     this.target = null;
 
     this.app.raycaster.removeAllInclude();
@@ -218,10 +220,15 @@ export default class IndustrialModelInputManager extends InputManager {
           //   });
           // }
           if (v3) {
-            const position = this.startPosition.slice(0);
-            position[0] += v3.x - position[0];
-            position[2] += v3.z - position[2];
-            this.target.position = position;
+            // const position = this.startPosition.slice(0);
+            // position[0] += v3.x - position[0];
+            // position[2] += v3.z - position[2];
+            const _position = this.target.position.slice(0);
+            this.target.px = this.target.tempPosition[0] + (v3.x - this.startPosition[0]);
+            this.controller.group.visible = true;
+            this.controller.updatePosition();
+
+            this.updateRuler(true, _position);
           }
           
         } else {
@@ -321,6 +328,10 @@ export default class IndustrialModelInputManager extends InputManager {
 
     this.target.fitToPoint(position, vLocal);
 
+    this.updateRuler(checkRule, _position);
+  }
+
+  updateRuler(checkRule, _position) {
     this.controller.group.visible = true;
     this.controller.updatePosition();
 

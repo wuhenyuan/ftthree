@@ -20,7 +20,11 @@ export default class IndustrialModelNode extends ModelNode {
       },
       distance: {},
       L: {},
-      R: {}
+      R: {},
+      U: {},
+      D: {},
+      F: {},
+      B: {}
     };
 
     // 子类型

@@ -65,7 +65,7 @@ const config = {
         isFllowCamera: false,
         isCastShadow: true,
         bias: -0.0001,
-        mapSize: [4096, 4096],
+        mapSize: [8192, 8192],
         radius: 100,
         focus: 1,
         isHelper: false,
