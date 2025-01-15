@@ -61,16 +61,20 @@ export default class IndustrialModelNode extends ModelNode {
     const data = [];
     const rays = IndustrialRays;
     this.visible = false;
+    if (this.instance)
+      this.instance.visible = false;
 
     rays.forEach((rayName, i) => {
       const raycast = scope.proxyGroup[rayName];
       if (!raycast) return;
-      if (scope.moveType === 0 && (rayName === 'rayDown')) return;
+      if (MovingRules.LRFB.includes(scope.moveType) && (rayName === 'rayDown' || rayName === 'rayUp')) return;
       if ((MovingRules.LR.includes(scope.moveType)) && (rayName === 'rayDown' || rayName === 'rayUp' || rayName === 'rayFront' || rayName === 'rayBack')) return;
       scope.intersect(raycast, rayName, IndustrialVals[i], data);
     });
 
     this.visible = true;
+    if (this.instance)
+      this.instance.visible = true;
     return data;
   }
 

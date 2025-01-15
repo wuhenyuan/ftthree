@@ -718,6 +718,8 @@ config.loading = function (res) {
     app.camera.screenSpacePanning = true;
     app.CSS3DRenderer.domElement.style.display = 'none'
 
+    app.getObjectById(`m0QykVHI-TUQl-40Nh-8sg2-ct1LqVrmqThd`).shadowIntensity = 0.6;
+
     app.on(`clickSelected`, res => {
       console.log(111, res);
       if (res && res.object) {

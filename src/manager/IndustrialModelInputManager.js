@@ -68,6 +68,12 @@ export default class IndustrialModelInputManager extends InputManager {
         }
       }
 
+      if (this.target.moveType === 6) { 
+        origin = target.boxLocal.getCenter();
+        origin.z = target.boxLocal.min.z - 0.01;
+        origin.applyMatrix4(target.matrixWorld);
+      }
+
       ObjectUtils.utilsComputeMathTools(_moveTarget, false, origin);
       this.setRaycastOriginOffset(_moveTarget);
     }
@@ -206,10 +212,10 @@ export default class IndustrialModelInputManager extends InputManager {
       if (distance > this.dragThreshold) {
         this.target.visible = true;
         let results = [];
-        if (this.target.moveType === 2 || this.target.moveType === 3 || this.target.moveType === 7) {
+        if (this.target.moveType === 2 || this.target.moveType === 3 || this.target.moveType === 6 || this.target.moveType === 7) {
           this.app.raycasterManager.setFromCamera(this.app.input.pointers.world);
           const v3 = this.app.raycasterManager.mainRaycaster.ray.intersectPlane(this.moveReferencePlane, new Vector3());
-          console.log(v3);
+          // console.log(v3);
           // if (v3) {
           //   results.push({
           //     clientX: event.clientX,
@@ -254,8 +260,8 @@ export default class IndustrialModelInputManager extends InputManager {
 
     const _position = this.target.position.slice(0);
 
-    // 典籍电脑3 离子风扇7
-    if (this.target.moveType === 3 || this.target.moveType === 7) {
+    // 典籍电脑3 离子风扇7 垃圾盒6
+    if (this.target.moveType === 3 || this.target.moveType === 7 || this.target.moveType === 6) {
       // 典籍电脑避免检测到上下部分
       if (Math.abs(normal[2]) < 0.5) {
         return;
@@ -296,6 +302,16 @@ export default class IndustrialModelInputManager extends InputManager {
         }
 
         break;
+      case 6:
+        vLocal = boxLocal.getCenter();
+        vLocal.z = boxLocal.min.z;
+        vLocal.y = boxLocal.max.y;
+        if (result.instanceMesh) {
+          position[1] = result.instanceMesh.geometry.boundingBox.min.y;
+          // eslint-disable-next-line prefer-destructuring
+          this.target.hitY = position[1];
+        }
+        break;
       case 7:
         vLocal = boxLocal.getCenter();
         vLocal.z = boxLocal.min.z;
@@ -304,7 +320,6 @@ export default class IndustrialModelInputManager extends InputManager {
           // eslint-disable-next-line prefer-destructuring
           this.target.hitY = position[1];
         }
-
         break;
       case 5:
       case 13:
@@ -511,9 +526,9 @@ export default class IndustrialModelInputManager extends InputManager {
     // 重写
   }
 
-  onDragStart(event) {
+  onDragStart() {
     // 重写
-    console.log(event);
+    // console.log(event);
   }
 
   onDragOver() {}
@@ -542,7 +557,7 @@ export default class IndustrialModelInputManager extends InputManager {
           this.fitToPoint(results[0], false);
 
           if (results[0].object) {
-            const flag = this.app.industrialRules.checkRules();
+            const flag = this.app.industrialRules.checkRules(results[0].instanceMesh, results[0].instanceId);
 
             // 无法通过规则移除
             if (!flag) {
@@ -554,7 +569,7 @@ export default class IndustrialModelInputManager extends InputManager {
 
           obj.onlyFit = results[0].instanceMesh;
 
-          this.app.industrialRules.addOnlyType(results[0].instanceMesh, obj, moveType);
+          this.app.industrialRules.addOnlyType(results[0].instanceMesh, obj, moveType, results[0].instanceId);
 
           obj.fitNormal = new Vector3().fromArray(results[0].normal);
 
@@ -562,7 +577,7 @@ export default class IndustrialModelInputManager extends InputManager {
 
           // 碰撞后移除
           if (this.intersectsBox()) {
-            this.app.industrialRules.removeOnlyType(results[0].instanceMesh, obj, moveType);
+            this.app.industrialRules.removeOnlyType(results[0].instanceMesh, obj, moveType, results[0].instanceId);
             this.app.remove(obj);
             this.clear();
           }
@@ -599,7 +614,7 @@ export default class IndustrialModelInputManager extends InputManager {
     let data;
     let dir;
     switch (Number(moveType)) {
-      case 0:
+      case 0:  // 皮带线侧边桌
         // this.app.renderCamera.activeCamera = '2D';
         data = ObjectUtils.utilsGetFocusDataByObject(
           this.app.objectManger.modelLayer,
@@ -609,10 +624,12 @@ export default class IndustrialModelInputManager extends InputManager {
           this.app.camera.orbit.target
         );
         this.app.camera.position = data.position.toArray();
-
         break;
-      case 5:
-      case 13:
+
+      case 5:       // 跨桥
+      case 9:        // 镊子
+      case 13:  // ME治具设备
+      case 14:  // NG螺丝盒
         dir =
           this.app.camera.position[2] > 0
             ? new Vector3(0, 0.7071067811865475, 0.7071067811865475)
@@ -631,9 +648,10 @@ export default class IndustrialModelInputManager extends InputManager {
           time: 0
         });
         break;
-      case 2:
-      case 3:
-      case 7:
+      case 2:       // 刷枪
+      case 3:       // 典籍电脑
+      case 6:  // 垃圾盒
+      case 7:       // 离子风扇
         dir = this.app.camera.position[2] > 0 ? new Vector3(0, 0, 1) : new Vector3(0, 0, -1);
         data = ObjectUtils.utilsGetFocusDataByObject(
           this.app.objectManger.modelLayer,

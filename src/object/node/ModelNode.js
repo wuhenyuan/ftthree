@@ -287,10 +287,10 @@ export default class ModelNode extends BaseNode {
         this.updateAnimationState();
       }
 
-      if (this.isIndustrialModelNode && !this.instance) {
+      if (this.isIndustrialModelNode && !this.instance && this.moveType !== 9) {
         if (this.moveType !== 7) {
-        this.model.rotation.y = -Math.PI / 2;
-        this.model.updateMatrixWorld(true);
+          this.model.rotation.y = -Math.PI / 2;
+          this.model.updateMatrixWorld(true);
         } else {
           this.model.rotation.y = Math.PI / 2;
           this.model.rotation.x = Math.PI / 2;

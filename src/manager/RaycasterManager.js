@@ -182,7 +182,10 @@ export default class RaycasterManager {
       // if (el?.tilesRenderer) {
       // tilesGroup = el;
       // } else {
-      validObjects = validObjects.concat(this.shouldIntersectObjects(el));
+      if (BaseUtils.isValid(el)) {
+        validObjects = validObjects.concat(this.shouldIntersectObjects(el));
+      }
+      
       // }
     });
     let results = [];
@@ -359,7 +362,7 @@ export default class RaycasterManager {
         objects.push(el);
       }
 
-      if (el.instance && el.visible) {
+      if (el.instance && el.visible && el.instance.visible) {
         // if ((!this.includes.length || this.includes.includes(el)) && (!this.excludes.length || !this.excludes.includes(el)))
           ObjectUtils.utilsArrayAddNode(objects, el.instance);
       }
