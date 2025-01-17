@@ -15,7 +15,7 @@ export default class IndustrialModelController extends BaseController {
     this.app.scene.add(this.group);
 
     // const line = ObjectUtils.utilsCreatLine2(0x00f0ff, 2, app.renderer);
-    const line = ObjectUtils.utilsCreatLine2(0xFFB700, 2, app.renderer);
+    const line = ObjectUtils.utilsCreatLine2(0xffb700, 2, app.renderer);
     line.scale.set(1, 1, 1);
 
     line.material.depthWrite = false;
@@ -41,7 +41,6 @@ export default class IndustrialModelController extends BaseController {
       domRect: this.app.inputManager.boundingClientRect,
       camera: this.app.activeCamera
     });
-
 
     this.app.camera.bindChangeEvent(() => {
       this.ruler.update();
@@ -84,7 +83,7 @@ export default class IndustrialModelController extends BaseController {
     this.proxy = null;
     this.target = null;
     this.update();
-    
+
     this.app.industrialModelInputManager.clear();
 
     return this;
@@ -96,14 +95,14 @@ export default class IndustrialModelController extends BaseController {
       return;
     }
     const scope = this;
-    const {target} = scope;
+    const { target } = scope;
     scope.group.visible = target.visible;
     scope.group.target = target;
     scope.line.visible = true;
     const boxLocal = target.boxLocal.clone();
     // 兼容缩放
     // const scaleMatrix4 = new Matrix4().scale(target.scale);
-    const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).setPosition(0,0,0);
+    const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).setPosition(0, 0, 0);
     boxLocal.applyMatrix4(scaleMatrix4);
     boxLocal.expandByScalar(scope.expand);
 
@@ -115,7 +114,6 @@ export default class IndustrialModelController extends BaseController {
     scope.line.scale.set(1, 1, 1);
 
     scope.updatePosition();
-    
   }
 
   updatePosition() {
@@ -251,5 +249,48 @@ export default class IndustrialModelController extends BaseController {
       max.z // 2
     ];
     return vertices;
+  }
+
+  get events() {
+    return this.app.events;
+  }
+
+  emitTransformEndEvent(target) {
+    this.app.events.emitTransformEndEvent(this, target, 'translate');
+  }
+
+  /**
+   * 绑定事件
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function} callback - 事件触发的回调事件
+   * @param {string} tag - 事件标签，可用于移除事件绑定
+   * @returns
+   */
+  on(eventType, callback, tag) {
+    this.events.addEventListener(eventType, callback, this, false, tag);
+  }
+
+  /**
+   * 绑定一次性事件（只触发一次）
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function} callback - 事件触发的回调事件
+   * @param {string} tag - 事件标签，可用于移除事件绑定
+   * @returns
+   */
+  one(eventType, callback, tag) {
+    this.events.addEventListener(eventType, callback, this, true, tag);
+  }
+
+  /**
+   * 移除事件绑定
+   *
+   * @param {string} eventType - 事件类型名称
+   * @param {Function|string} callback - 事件触发的回调事件或者事件标签
+   * @returns
+   */
+  off(eventType, callback) {
+    this.events.removeEventListener(eventType, callback, this);
   }
 }

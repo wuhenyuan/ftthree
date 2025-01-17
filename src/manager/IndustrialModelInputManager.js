@@ -68,7 +68,7 @@ export default class IndustrialModelInputManager extends InputManager {
         }
       }
 
-      if (this.target.moveType === 6) { 
+      if (this.target.moveType === 6) {
         origin = target.boxLocal.getCenter();
         origin.z = target.boxLocal.min.z - 0.01;
         origin.applyMatrix4(target.matrixWorld);
@@ -120,6 +120,7 @@ export default class IndustrialModelInputManager extends InputManager {
   }
 
   onPointerDown(event) {
+    if (!this.enabled) return;
     // 检查是否是右键点击
     if (event.button === 2) {
       const currentTime = Date.now();
@@ -158,8 +159,15 @@ export default class IndustrialModelInputManager extends InputManager {
 
   updateHitPlane(result) {
     if (this.target.isForward)
-      this.moveReferencePlane.setFromNormalAndCoplanarPoint(DirectZ, new Vector3().fromArray(result.position));
-    else this.moveReferencePlane.setFromNormalAndCoplanarPoint(ContraryZ, new Vector3().fromArray(result.position));
+      this.moveReferencePlane.setFromNormalAndCoplanarPoint(
+        DirectZ,
+        new Vector3().fromArray(result.position)
+      );
+    else
+      this.moveReferencePlane.setFromNormalAndCoplanarPoint(
+        ContraryZ,
+        new Vector3().fromArray(result.position)
+      );
   }
 
   setMouseButtons(enabled) {
@@ -212,9 +220,17 @@ export default class IndustrialModelInputManager extends InputManager {
       if (distance > this.dragThreshold) {
         this.target.visible = true;
         let results = [];
-        if (this.target.moveType === 2 || this.target.moveType === 3 || this.target.moveType === 6 || this.target.moveType === 7) {
+        if (
+          this.target.moveType === 2 ||
+          this.target.moveType === 3 ||
+          this.target.moveType === 6 ||
+          this.target.moveType === 7
+        ) {
           this.app.raycasterManager.setFromCamera(this.app.input.pointers.world);
-          const v3 = this.app.raycasterManager.mainRaycaster.ray.intersectPlane(this.moveReferencePlane, new Vector3());
+          const v3 = this.app.raycasterManager.mainRaycaster.ray.intersectPlane(
+            this.moveReferencePlane,
+            new Vector3()
+          );
           // console.log(v3);
           // if (v3) {
           //   results.push({
@@ -236,11 +252,9 @@ export default class IndustrialModelInputManager extends InputManager {
 
             this.updateRuler(true, _position);
           }
-          
         } else {
           results = this.app.raycaster.intersectObjects(event, this.currRule.hits);
         }
-       
 
         if (results.length > 0) {
           // console.log(results);
@@ -340,6 +354,10 @@ export default class IndustrialModelInputManager extends InputManager {
     }
 
     this.app.industrialRules.followRotation(this.target, normal);
+
+    // if(this.target.id.includes('皮带线侧边桌')){
+
+    // }
 
     this.target.fitToPoint(position, vLocal);
 
@@ -471,13 +489,15 @@ export default class IndustrialModelInputManager extends InputManager {
 
   onPointerUp(event) {
     // super.onPointerUp(event);
-    if (this.app.inputManager.controlActivated || event.button !== 0) return;
+    if (!this.enabled || this.app.inputManager.controlActivated || event.button !== 0) return;
     if (this.dragstart) {
       this.setMouseButtons();
       this.dragstart = false;
       this.dragging = false;
-
       this.startPosition = null;
+      if (this.target.isIndustrialModel) {
+        this.controller.emitTransformEndEvent(this.target);
+      }
 
       // this.clear();
     }
@@ -533,11 +553,12 @@ export default class IndustrialModelInputManager extends InputManager {
 
   onDragOver() {}
 
-  loadModel(url, name, moveType, event) {
+  loadModel({ url, name, moveType, event, id, complete }) {
     // this.prepare(moveType);
     this.app.create({
       type: 'industrialModel',
       url,
+      id,
       name,
       moveType,
       // scale: [100, 100, 100],
@@ -557,7 +578,10 @@ export default class IndustrialModelInputManager extends InputManager {
           this.fitToPoint(results[0], false);
 
           if (results[0].object) {
-            const flag = this.app.industrialRules.checkRules(results[0].instanceMesh, results[0].instanceId);
+            const flag = this.app.industrialRules.checkRules(
+              results[0].instanceMesh,
+              results[0].instanceId
+            );
 
             // 无法通过规则移除
             if (!flag) {
@@ -569,7 +593,12 @@ export default class IndustrialModelInputManager extends InputManager {
 
           obj.onlyFit = results[0].instanceMesh;
 
-          this.app.industrialRules.addOnlyType(results[0].instanceMesh, obj, moveType, results[0].instanceId);
+          this.app.industrialRules.addOnlyType(
+            results[0].instanceMesh,
+            obj,
+            moveType,
+            results[0].instanceId
+          );
 
           obj.fitNormal = new Vector3().fromArray(results[0].normal);
 
@@ -577,7 +606,12 @@ export default class IndustrialModelInputManager extends InputManager {
 
           // 碰撞后移除
           if (this.intersectsBox()) {
-            this.app.industrialRules.removeOnlyType(results[0].instanceMesh, obj, moveType, results[0].instanceId);
+            this.app.industrialRules.removeOnlyType(
+              results[0].instanceMesh,
+              obj,
+              moveType,
+              results[0].instanceId
+            );
             this.app.remove(obj);
             this.clear();
           }
@@ -587,6 +621,7 @@ export default class IndustrialModelInputManager extends InputManager {
         }
 
         // this.clear();
+        if (complete) complete(obj);
       }
     });
   }
@@ -614,7 +649,7 @@ export default class IndustrialModelInputManager extends InputManager {
     let data;
     let dir;
     switch (Number(moveType)) {
-      case 0:  // 皮带线侧边桌
+      case 0: // 皮带线侧边桌
         // this.app.renderCamera.activeCamera = '2D';
         data = ObjectUtils.utilsGetFocusDataByObject(
           this.app.objectManger.modelLayer,
@@ -626,10 +661,10 @@ export default class IndustrialModelInputManager extends InputManager {
         this.app.camera.position = data.position.toArray();
         break;
 
-      case 5:       // 跨桥
-      case 9:        // 镊子
-      case 13:  // ME治具设备
-      case 14:  // NG螺丝盒
+      case 5: // 跨桥
+      case 9: // 镊子
+      case 13: // ME治具设备
+      case 14: // NG螺丝盒
         dir =
           this.app.camera.position[2] > 0
             ? new Vector3(0, 0.7071067811865475, 0.7071067811865475)
@@ -648,10 +683,10 @@ export default class IndustrialModelInputManager extends InputManager {
           time: 0
         });
         break;
-      case 2:       // 刷枪
-      case 3:       // 典籍电脑
-      case 6:  // 垃圾盒
-      case 7:       // 离子风扇
+      case 2: // 刷枪
+      case 3: // 典籍电脑
+      case 6: // 垃圾盒
+      case 7: // 离子风扇
         dir = this.app.camera.position[2] > 0 ? new Vector3(0, 0, 1) : new Vector3(0, 0, -1);
         data = ObjectUtils.utilsGetFocusDataByObject(
           this.app.objectManger.modelLayer,
