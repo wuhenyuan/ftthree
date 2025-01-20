@@ -30,6 +30,8 @@ export default class IndustrialModelNode extends ModelNode {
     // 子类型
     this.subType = '';
 
+    this.isInstanced = true;
+
   }
 
   set model(value) {

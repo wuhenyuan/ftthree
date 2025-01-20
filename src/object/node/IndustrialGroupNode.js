@@ -36,10 +36,10 @@ class IndustrialGroupNode extends GroupNode {
     this.updateMatrix();
     const instances = [];
     this.__children.forEach(el => {
-      if (el.isNode && el.__groupLocalMatrix) {
+      if (el.isNode && el.__groupLocalMatrix && el.proxyGroup) {
         _matrix.copy(el.__groupLocalMatrix);
-        _matrix.decompose(el.position, el.quaternion, el.scale);
-        el.applyMatrix4(this.matrix);
+        _matrix.decompose(el.proxyGroup.position, el.proxyGroup.quaternion, el.proxyGroup.scale);
+        el.proxyGroup.applyMatrix4(this.matrix);
       } else if (el.isBoxHelper) {
         // 只有图标的组
         this.generateMultipleSelectBoxLocal(
@@ -49,6 +49,7 @@ class IndustrialGroupNode extends GroupNode {
         el._helper.setFromBox3(_boxLocalI);
       }
       if (el.instance) {
+        el.proxyGroup.updateMatrixWorld(true);
         ObjectUtils.utilsArrayAddNode(instances, el.instance);
         el.instance.___target = el;
       }
