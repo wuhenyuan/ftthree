@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+// eslint-disable-next-line import/no-cycle
 import ModelProxy from './ModelProxy';
 import { _onChangeRulerEvent, _removeFromParentEvent, _transformEvent } from '../../events';
 import { ObjectUtils } from '../../utils';
@@ -81,6 +82,7 @@ export default class IndustrialModelProxy extends ModelProxy {
     if (!this.v4) {
       this.v4 = new Vector3(boxLocal.max.x, boxLocal.min.y, boxLocal.min.z);
     }
+    
     let offset;
     if (position) {
       offset = position;

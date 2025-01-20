@@ -73,6 +73,11 @@ export default class IndustrialModelInputManager extends InputManager {
         origin.z = target.boxLocal.min.z - 0.01;
         origin.applyMatrix4(target.matrixWorld);
       }
+      if (this.target.moveType === 4) {
+        origin = target.boxLocal.getCenter();
+        origin.z = target.boxLocal.min.z + 0.03;
+        origin.applyMatrix4(target.matrixWorld);
+      }
 
       ObjectUtils.utilsComputeMathTools(_moveTarget, false, origin);
       this.setRaycastOriginOffset(_moveTarget);
@@ -223,6 +228,7 @@ export default class IndustrialModelInputManager extends InputManager {
         if (
           this.target.moveType === 2 ||
           this.target.moveType === 3 ||
+          this.target.moveType === 4 ||
           this.target.moveType === 6 ||
           this.target.moveType === 7
         ) {
@@ -275,10 +281,11 @@ export default class IndustrialModelInputManager extends InputManager {
     const _position = this.target.position.slice(0);
 
     // 典籍电脑3 离子风扇7 垃圾盒6
-    if (this.target.moveType === 3 || this.target.moveType === 7 || this.target.moveType === 6) {
+    if (this.target.moveType === 3 || this.target.moveType === 7 || this.target.moveType === 6 || this.target.moveType === 4) {
       // 典籍电脑避免检测到上下部分
       if (Math.abs(normal[2]) < 0.5) {
-        return;
+        console.warn(`接触面错位！`);
+        return false;
       }
 
       // 典籍电脑避免检测到背部
@@ -286,25 +293,27 @@ export default class IndustrialModelInputManager extends InputManager {
         this.target.fitNormal &&
         this.target.fitNormal.dot(new Vector3().fromArray(normal)) < 0.9
       ) {
-        return;
+        console.warn(`接触面错位！`);
+        return false;
       }
     }
 
-    // 跨桥 5
-    if (this.target.moveType === 5) {
+    // 跨桥 5 wip放置区15
+    if (this.target.moveType === 5 || this.target.moveType === 15 || this.target.moveType === 8) {
       if (Math.abs(normal[1]) < 0.5) {
-        return;
+        console.warn(`接触面错位！`);
+        return false;
       }
     }
 
     switch (this.target.moveType) {
-      case 2:
+      case 2:      // 刷枪
         vLocal = boxLocal.getCenter();
         vLocal.y = boxLocal.max.y;
         vLocal.z += 0.03;
         position[1] = result.instanceMesh.geometry.boundingBox.min.y;
         break;
-      case 3:
+      case 3:       // 典籍电脑
         vLocal = boxLocal.getCenter();
         vLocal.z = boxLocal.min.z;
         vLocal.y = boxLocal.min.y + boxSize.y * 0.1;
@@ -316,17 +325,31 @@ export default class IndustrialModelInputManager extends InputManager {
         }
 
         break;
-      case 6:
+      case 4:       // 电动起来
+        vLocal = boxLocal.getCenter();
+        vLocal.z = boxLocal.min.z + boxSize.z * 0.2;
+        vLocal.y = boxLocal.max.y - boxSize.y * 0.418;
+        if (result.instanceMesh) {
+          // position[2] = 
+
+          position[1] = result.instanceMesh.geometry.boundingBox.min.y;
+          // position[2] = result.instanceMesh.geometry.boundingBox.max.clone()
+          // .applyMatrix4(result.object.node.proxyGroup.matrixWorld).z;
+          // eslint-disable-next-line prefer-destructuring
+          // this.target.hitY = position[1];
+        }
+        break;
+      case 6:       // 垃圾盒
         vLocal = boxLocal.getCenter();
         vLocal.z = boxLocal.min.z;
         vLocal.y = boxLocal.max.y;
         if (result.instanceMesh) {
           position[1] = result.instanceMesh.geometry.boundingBox.min.y;
           // eslint-disable-next-line prefer-destructuring
-          this.target.hitY = position[1];
+          // this.target.hitY = position[1];
         }
         break;
-      case 7:
+      case 7:  // 离子风扇
         vLocal = boxLocal.getCenter();
         vLocal.z = boxLocal.min.z;
         if (result.instanceMesh) {
@@ -335,21 +358,36 @@ export default class IndustrialModelInputManager extends InputManager {
           this.target.hitY = position[1];
         }
         break;
-      case 5:
-      case 13:
+      case 5:       // 跨桥
+      case 8:     // 螺丝盒
+      case 13:        // ME治具设备
+      case 15:  // wip放置区
         if (result.instanceMesh) {
-          position[2] = result.instanceMesh.geometry.boundingBox
-            .getCenter(new Vector3())
-            .applyMatrix4(result.object.node.proxyGroup.matrixWorld).z;
+          const cenWorld = result.instanceMesh.geometry.boundingBox
+          .getCenter(new Vector3())
+          .applyMatrix4(result.object.node.proxyGroup.matrixWorld);
+          position[2] = cenWorld.z;
           // eslint-disable-next-line prefer-destructuring
           // this.target.hitZ = position[2];
+
+          if (this.target.moveType === 8) {
+            position[0] = cenWorld.x;
+          }
 
           if (this.target.moveType === 13) {
             vLocal = boxLocal.getCenter();
             vLocal.y = boxLocal.min.y;
             vLocal.z -= boxSize.z * 0.05;
           }
+
+          if (this.target.moveType === 15) {
+            position[1] += 0.001; 
+          }
         }
+        break;
+      case 11:   // 小物料盒
+        vLocal = boxLocal.getCenter();
+        vLocal.y = boxLocal.min.y - 0.001;
         break;
     }
 
@@ -362,6 +400,8 @@ export default class IndustrialModelInputManager extends InputManager {
     this.target.fitToPoint(position, vLocal);
 
     this.updateRuler(checkRule, _position);
+
+    return true;
   }
 
   updateRuler(checkRule, _position) {
@@ -381,10 +421,26 @@ export default class IndustrialModelInputManager extends InputManager {
     const hitObject = this.target.onlyFit;
     let boxIntersect = false;
     if (hitObject && hitObject.collisionTargets && hitObject.collisionTargets.length > 1) {
-      const box1 = ObjectUtils.utilsGetBox(this.target.node.proxyGroup);
+      let box1;
+      if (this.target.node.collisionBox) {
+        const { boxLocal } = this.target.node.proxyGroup;
+        this.target.node.proxyGroup.boxLocal = this.target.node.collisionBox;
+        box1 = ObjectUtils.utilsGetBox(this.target.node.proxyGroup);
+        this.target.node.proxyGroup.boxLocal = boxLocal;
+      } else {
+        box1 = ObjectUtils.utilsGetBox(this.target.node.proxyGroup);
+      }
       hitObject.collisionTargets.forEach(el => {
         if (el !== this.target && !boxIntersect) {
-          const box2 = ObjectUtils.utilsGetBox(el.node.proxyGroup);
+          let box2;
+          if (el.node.collisionBox) {
+            const { boxLocal } = el.node.proxyGroup;
+            el.node.proxyGroup.boxLocal = el.node.collisionBox;
+            box2 = ObjectUtils.utilsGetBox(el.node.proxyGroup);
+            el.node.proxyGroup.boxLocal = boxLocal;
+          }
+          else 
+            box2 = ObjectUtils.utilsGetBox(el.node.proxyGroup);
           if (box1.intersectsBox(box2)) {
             boxIntersect = true;
           }
@@ -575,16 +631,23 @@ export default class IndustrialModelInputManager extends InputManager {
 
         if (results.length) {
           this.app.industrialRules.updateForward(results[0].position, results[0].object);
-          this.fitToPoint(results[0], false);
+          const flag = this.fitToPoint(results[0], false);
+
+          // 接触面异常移除
+          if (!flag) {
+            this.app.remove(obj);
+            this.clear();
+            return;
+          }
 
           if (results[0].object) {
-            const flag = this.app.industrialRules.checkRules(
+            const flag1 = this.app.industrialRules.checkRules(
               results[0].instanceMesh,
               results[0].instanceId
             );
 
             // 无法通过规则移除
-            if (!flag) {
+            if (!flag1) {
               this.app.remove(obj);
               this.clear();
               return;
@@ -660,11 +723,15 @@ export default class IndustrialModelInputManager extends InputManager {
         );
         this.app.camera.position = data.position.toArray();
         break;
-
+      case 1: // 棉签
       case 5: // 跨桥
+      case 8: // 螺丝盒
       case 9: // 镊子
       case 13: // ME治具设备
       case 14: // NG螺丝盒
+      case 11: // 小物料盒
+      case 10:  // 物料放置区
+      case 15: // wip放置区
         dir =
           this.app.camera.position[2] > 0
             ? new Vector3(0, 0.7071067811865475, 0.7071067811865475)
@@ -685,6 +752,7 @@ export default class IndustrialModelInputManager extends InputManager {
         break;
       case 2: // 刷枪
       case 3: // 典籍电脑
+      case 4: // 电动起
       case 6: // 垃圾盒
       case 7: // 离子风扇
         dir = this.app.camera.position[2] > 0 ? new Vector3(0, 0, 1) : new Vector3(0, 0, -1);

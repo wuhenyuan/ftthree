@@ -3,7 +3,6 @@ import { Group, Matrix4 } from 'three';
 import ObjectUtils from '../utils/ObjectUtils';
 import BaseController from './BaseController';
 import Ruler from '../utils/Ruler';
-import { BaseUtils } from '../utils';
 
 export default class IndustrialModelController extends BaseController {
   constructor(app) {

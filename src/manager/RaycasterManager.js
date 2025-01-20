@@ -235,8 +235,8 @@ export default class RaycasterManager {
     const nodes = [];
 
     includes.forEach(el => {
-      if (el.proxyGroup && BaseUtils.isValid(el.proxyGroup.instancId)) {
-        instanceIds.push(el.proxyGroup.instancId);
+      if (el.proxyGroup && BaseUtils.isValid(el.proxyGroup.matrix._instanceId)) {
+        instanceIds.push(el.proxyGroup.matrix._instanceId);
         nodes.push(el);
       }
     });
@@ -269,8 +269,18 @@ export default class RaycasterManager {
 
     nodes.forEach(node => {
       const box = ObjectUtils.utilsGetBox(node.proxyGroup);
-      const hit = this.mainRaycaster.ray.intersectBox(box, new Vector3());
+      let hit = this.mainRaycaster.ray.intersectBox(box, new Vector3());
+      const rayNegate = this.mainRaycaster.ray.clone();
+      rayNegate.direction.negate();
+     
       if (hit) {
+        const hit2 = rayNegate.intersectBox(box, new Vector3());
+        if (hit2) {
+          if (hit2.distanceTo(this.mainRaycaster.ray.origin) < 0.0005 && hit2.distanceTo(this.mainRaycaster.ray.origin) < hit.distanceTo(this.mainRaycaster.ray.origin)) {
+            hit = hit2;
+          }
+        }
+        
         const d = hit.distanceTo(this.mainRaycaster.ray.origin);
         if (d < result.distance) {
           result.distance = d;

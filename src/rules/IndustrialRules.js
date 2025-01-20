@@ -3,8 +3,8 @@ import { BaseUtils, ObjectUtils } from '../utils';
 import { _transformEvent } from '../events';
 
 export const MovingRules = {
-  LR: [2, 3, 5, 6, 7, 13],
-  LRFB: [0, 9, 14]
+  LR: [2, 3, 4, 5, 6, 7, 13, 15],
+  LRFB: [0, 1, 8, 9, 10, 11, 14]
 };
 
 /*
@@ -21,6 +21,14 @@ export default class IndustrialRules {
         // 是否跟随旋转
         followRotation: false
       },
+      // 棉签
+      1: {
+        hits: [`3DGeom-46`, `3DGeom-83`],
+        highLights: [`3DGeom-46`, `3DGeom-83`],
+        followRotation: true,
+        left: [],
+        right: [13]
+      },
       // 刷枪
       2: {
         hits: [`3DGeom-31`, `3DGeom-29`],
@@ -35,6 +43,14 @@ export default class IndustrialRules {
         left: [],
         right: [7]
       },
+      // 电动起
+      4: {
+        hits: [`3DGeom-47`, `3DGeom-84`],
+        followRotation: true,
+        highLights: [`3DGeom-47`, `3DGeom-84`],
+        left: [6],
+        right: []
+      },
       // 跨桥
       5: {
         hits: [`3DGeom-15`],
@@ -45,6 +61,8 @@ export default class IndustrialRules {
         hits: [`3DGeom-47`, `3DGeom-84`],
         highLights: [`3DGeom-47`, `3DGeom-84`],
         followRotation: true,
+        left: [],
+        right: [4]
       },
       // 离子风扇
       7: {
@@ -54,25 +72,53 @@ export default class IndustrialRules {
         left: [3],
         right: []
       },
-       // 镊子
+      // 螺丝盒
+      8: {
+        hits: [`3DGeom-119`],
+        followRotation: true,
+        highLights: [`3DGeom-119`]
+      },
+      // 镊子
       9: {
         hits: [`3DGeom-62`],
         followRotation: true,
-        highLights: [`3DGeom-62`],
+        highLights: [`3DGeom-62`]
+      },
+      // 物料放置区
+      10: {
+        hits: [`3DGeom-46`, `3DGeom-83`],
+        highLights: [`3DGeom-46`, `3DGeom-83`],
+        followRotation: true,
+        left: [11],
+        right: []
+      },
+      // 小物料盒
+      11: {
+        hits: [`3DGeom-46`, `3DGeom-83`],
+        highLights: [`3DGeom-46`, `3DGeom-83`],
+        followRotation: true,
+        left: [13],
+        right: [10]
       },
       // ME治具设备
       13: {
         hits: [`3DGeom-46`, `3DGeom-83`],
         highLights: [`3DGeom-46`, `3DGeom-83`],
         followRotation: true,
-        // 是否正向
-        forward: true
+        left: [1],
+        right: [11]
       },
       // NG螺丝盒
       14: {
         hits: [`3DGeom-58`],
         highLights: [`3DGeom-58`],
         followRotation: true
+      },
+      // wip放置区
+      15: {
+        hits: [`3DGeom-33`],
+        highLights: [`3DGeom-33`],
+        multiple: true
       }
     };
 
@@ -83,8 +129,8 @@ export default class IndustrialRules {
       followRotation: null,
       left: null,
       right: null,
-      // 是否正向
-      forward: true
+      // 是否支持多个摆放
+      multiple: true
     };
 
     this.highLightMaterial = new MeshStandardMaterial({
@@ -98,7 +144,7 @@ export default class IndustrialRules {
     this.maps = {};
 
     this.highLightMesh = null;
-    
+
     this.highLightColor = '#00ff00';
   }
 
@@ -126,16 +172,13 @@ export default class IndustrialRules {
 
   addOnlyType(hitObject, targetObject, moveType, instanceId) {
     if (!hitObject) return;
-    if (!this.maps[`${moveType}_${hitObject.id}`]) {
-      this.maps[`${moveType}_${hitObject.id}`] = [];
+
+    if (!this.currRule.multiple) {
+      if (!this.maps[`${moveType}_${hitObject.id}`]) {
+        this.maps[`${moveType}_${hitObject.id}`] = [];
+      }
+      ObjectUtils.utilsArrayAddNode(this.maps[`${moveType}_${hitObject.id}`], instanceId);
     }
-    ObjectUtils.utilsArrayAddNode(this.maps[`${moveType}_${hitObject.id}`], instanceId);
-    
-    // const key = BaseUtils.isValid(instanceId) ?  `onlyType_${moveType}`;
-    // if (!hitObject[`onlyType_${moveType}`]) {
-    //   // eslint-disable-next-line no-param-reassign
-    //   hitObject[`onlyType_${moveType}`] = targetObject;
-    // }
 
     // 碰撞对象集合
     if (!hitObject.collisionTargets) {
@@ -149,7 +192,7 @@ export default class IndustrialRules {
     }
 
     // 刷枪不处理碰撞
-    if (targetObject.moveType !== 2) 
+    if (targetObject.moveType !== 2)
       ObjectUtils.utilsArrayAddNode(hitObject.collisionTargets, targetObject);
 
     this.updateTempInstancedMesh(hitObject);
@@ -157,10 +200,10 @@ export default class IndustrialRules {
 
   removeOnlyType(hitObject, targetObject, moveType, instanceId) {
     if (!hitObject) return;
-    // eslint-disable-next-line no-param-reassign
-    ObjectUtils.utilsArrayRemoveNode(this.maps[`${moveType}_${hitObject.id}`], instanceId);
-    // this.maps[`${moveType}_${hitObject.id}_${instanceId}`] = null;
-    // hitObject[`onlyType_${moveType}`] = null;
+
+    if (!this.currRule.multiple) {
+      ObjectUtils.utilsArrayRemoveNode(this.maps[`${moveType}_${hitObject.id}`], instanceId);
+    }
 
     // eslint-disable-next-line no-param-reassign
     targetObject.hitInstanceId = null;
@@ -188,7 +231,8 @@ export default class IndustrialRules {
 
     let flag5 = true;
     if (instanceMesh && this.maps[`${this.currRule.moveType}_${instanceMesh.id}`]) {
-      if(this.maps[`${this.currRule.moveType}_${instanceMesh.id}`].includes(instanceId)) flag5 = false;
+      if (this.maps[`${this.currRule.moveType}_${instanceMesh.id}`].includes(instanceId))
+        flag5 = false;
     }
 
     return flag1 && flag2 && flag3 && flag4 && flag5;
@@ -204,18 +248,15 @@ export default class IndustrialRules {
       const hits = this.rules[this.currRule.moveType]?.hits || [];
       const hitsObj = [];
       hits.forEach(hit => {
-        // const obj = this.app.scene.getObjectByName(hit);
         const objs = ObjectUtils.utilsGetObjects(this.app.scene, o => o.name === hit);
 
         objs.forEach(obj => {
           if (obj) {
-            // if (obj[`onlyType_${this.currRule.moveType}`]) return;
             if (!obj.isTempInstancedMesh) {
               this.app.raycaster.addInclude(obj);
 
               ObjectUtils.utilsArrayAddNode(hitsObj, obj);
             }
-            
           }
         });
       });
@@ -227,12 +268,10 @@ export default class IndustrialRules {
   }
 
   addHighLights() {
-    // if (this.currRule.highLights) return;
     this.resetHighLights();
     if (this.target && this.target.onlyFit) {
       this.currRule.highLights = [this.target.onlyFit];
       this.currRule.highLights.forEach(obj => {
-        // const obj2 = this.getTempInstancedMesh(obj);
         this.setHighLights(obj);
       });
     } else {
@@ -241,14 +280,10 @@ export default class IndustrialRules {
       if (highLights.length) {
         const highLightObjs = [];
         highLights.forEach(el => {
-          // const obj = this.app.scene.getObjectByName(el);
           const objs = ObjectUtils.utilsGetObjects(this.app.scene, o => o.name === el);
 
           objs.forEach(obj => {
             if (obj) {
-              // const obj2 = this.getTempInstancedMesh(obj);
-              // if (this.maps[`${this.currRule.moveType}_${obj.id}_${instanceId}`])
-              // if (obj[`onlyType_${this.currRule.moveType}`]) return;
               ObjectUtils.utilsArrayAddNode(highLightObjs, obj);
               this.setHighLights(obj);
             }
@@ -280,24 +315,21 @@ export default class IndustrialRules {
     if (obj.tempInstancedMesh) {
       const values = this.maps[`${this.currRule.moveType}_${obj.id}`];
       if (values && values.length) {
-        // obj.tempInstancedMesh.instanceMatrix = obj.instanceMatrix
         this.filterInstanceMatrix(obj, values);
       }
     }
   }
 
   filterInstanceMatrix(instanceMesh, values) {
-    // const newInstanceMatrix = new InstancedBufferAttribute(new Float32Array(instanceMesh.count * 16), 16);
     let newIndex = 0;
-    const matrix4s = []; 
+    const matrix4s = [];
     const targetInstanceMesh = instanceMesh.tempInstancedMesh;
-  
+
     for (let i = 0; i < instanceMesh.count; i++) {
-      if (!values.includes(i) || this.target && this.target.hitInstanceId === i) {
+      if (!values.includes(i) || (this.target && this.target.hitInstanceId === i)) {
         const matrix = new Matrix4();
         instanceMesh.getMatrixAt(i, matrix);
         matrix4s.push(matrix);
-        // matrix.toArray(newInstanceMatrix.array, newIndex * 16);
         newIndex++;
       }
     }
@@ -312,22 +344,10 @@ export default class IndustrialRules {
 
   setHighLights(obj) {
     if (obj.material) {
-      // if (!obj._originalMaterial) {
-      //   obj._originalMaterial = obj.material;
-      // }
-      // if (!obj.material._tempIndustrialMaterial) {
-      //   obj.material._tempIndustrialMaterial = obj.material.clone();
-      //   obj.material._tempIndustrialMaterial.emissive.set(this.highLightColor);
-      //   obj.material._tempIndustrialMaterial.color.set(this.highLightColor);
-      // }
-      // obj.material = obj.material._tempIndustrialMaterial;
       const tempInstancedMesh = this.getTempInstancedMesh(obj);
       tempInstancedMesh.material = this.highLightMaterial;
 
       this.updateTempInstancedMesh(obj);
-      // obj.material.opacity = 0.95;
-      // obj.material.transparent = true;
-      // obj.material.needsUpdate = true;
     }
   }
 
@@ -359,7 +379,9 @@ export default class IndustrialRules {
       MovingRules.LRFB.includes(this.currRule.moveType)
     ) {
       return (
-        o.isIndustrialModelNode && o.moveType !== this.currRule.moveType && o !== this.target.node
+        o.isIndustrialModelNode &&
+        (this.currRule.moveType === 15 || o.moveType !== this.currRule.moveType) &&
+        o !== this.target.node
       );
     }
     return false;
@@ -368,25 +390,32 @@ export default class IndustrialRules {
   updateForward(position, object) {
     if (!object.node.proxyGroup) return;
     // 处理朝向问题
-    // if (this.target.moveType === 13) {
     if (object.moveType !== 0) {
       this.target.isForward = object.isForward;
     } else {
       const cen = object.node.proxyGroup.boxLocal
-      .clone()
-      .applyMatrix4(object.node.proxyGroup.matrixWorld)
-      .getCenter();
-    if (position[2] < cen.z) this.target.isForward = false;
-    else this.target.isForward = true;
+        .clone()
+        .applyMatrix4(object.node.proxyGroup.matrixWorld)
+        .getCenter();
+      if (position[2] < cen.z) this.target.isForward = false;
+      else this.target.isForward = true;
     }
-    
-    // }
   }
 
   followRotation(target, normal) {
     if (this.currRule.followRotation) {
       let _normal = normal;
-      if (this.target.moveType === 13 || this.target.moveType === 14 || this.target.moveType === 9 || this.target.moveType === 6) {
+      if (
+        this.target.moveType === 13 ||
+        this.target.moveType === 14 ||
+        this.target.moveType === 9 ||
+        this.target.moveType === 4 ||
+        this.target.moveType === 6 ||
+        this.target.moveType === 11 ||
+        this.target.moveType === 10 ||
+        this.target.moveType === 1 ||
+        this.target.moveType === 8
+      ) {
         if (this.target.isForward) {
           _normal = [0, 0, 1];
         } else {
@@ -408,6 +437,7 @@ export default class IndustrialRules {
     }
     this.currRule.moveType = Number(moveType);
     this.currRule.followRotation = this.rules[moveType].followRotation;
+    this.currRule.multiple = this.rules[moveType].multiple;
     if (addRayCast) this.addRayCastInclude();
     if (addHighLight) this.addHighLights();
   }
@@ -415,17 +445,11 @@ export default class IndustrialRules {
   resetHighLights() {
     if (this.currRule && this.currRule.highLights) {
       this.currRule.highLights.forEach(el => {
-        // if (el.material && el._originalMaterial) {
-        //   el.material = el._originalMaterial;
-        // }
         if (el.tempInstancedMesh) {
           el.tempInstancedMesh.material.dispose();
           el.tempInstancedMesh.geometry.dispose();
           el.tempInstancedMesh.removeFromParent();
         }
-
-        // el.material.transparent = false;
-        // el.material.needsUpdate = true;
       });
     }
   }
@@ -435,6 +459,8 @@ export default class IndustrialRules {
     this.currRule.highLights = null;
     this.currRule.hits = null;
     this.currRule.moveType = null;
+    this.currRule.followRotation = null;
+    this.currRule.multiple = null;
 
     this.tempMeshs = [];
   }

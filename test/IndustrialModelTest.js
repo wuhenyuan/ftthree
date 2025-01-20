@@ -617,11 +617,13 @@ function createDOM() {
         const path = event.dataTransfer.getData('text/plain');
         console.log('拖拽结束，图片路径:', path);
         dragStart = false;
-        app.industrialModelInputManager.loadModel(
-          img.getAttribute('path'),
-          img.getAttribute('name'),
-          img.getAttribute(`type`),
+        app.industrialModelInputManager.loadModel({
+          url: img.getAttribute('path'),
+          name: img.getAttribute('name'),
+          moveType: img.getAttribute(`type`),
           event
+        }
+          
         );
     
         // 在这里添加你的逻辑，例如将图片添加到画布上
