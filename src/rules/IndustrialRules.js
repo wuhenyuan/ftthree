@@ -221,7 +221,7 @@ export default class IndustrialRules {
         this.target.node.objData.distance.L !== -1 && this.target.node.objData.distance.R !== -1;
     }
 
-    if (MovingRules.LRFB.includes(this.target.moveType)) {
+    if (MovingRules.LRFB.includes(this.target.moveType) && this.target.moveType !== 0) {
       flag4 =
         this.target.node.objData.distance.L !== -1 &&
         this.target.node.objData.distance.R !== -1 &&
