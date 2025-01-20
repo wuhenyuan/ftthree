@@ -1,10 +1,12 @@
-import { Vector3, Matrix4, Ray } from 'three';
+import { Vector3, Matrix4 } from 'three';
 import ModelNode from './ModelNode';
 import { ObjectUtils } from '../../utils';
 import { IndustrialRays, IndustrialVals } from '../../manager/IndustrialModelInputManager';
 import { _onChangeRulerEvent } from '../../events';
 import { MovingRules } from '../../rules/IndustrialRules';
 
+
+const _matrix = new Matrix4();
 export default class IndustrialModelNode extends ModelNode {
   static type = 'IndustrialModel';
 
@@ -31,6 +33,8 @@ export default class IndustrialModelNode extends ModelNode {
     this.subType = '';
 
     this.isInstanced = true;
+
+    this.__localMatrix = null;
 
   }
 
@@ -116,57 +120,23 @@ export default class IndustrialModelNode extends ModelNode {
     }
   }
 
-  // intersectBoxs(objects) {
-  //   if (!this.rulerObjects) return;
-  //   const matrix = new Matrix4();
-  //   const inverseMatrix = new Matrix4();
-  //   const ray = new Ray();
+  updateLocalMatrix(parent) {
+    if (!parent) return;
+    this.updateMatrix();
+    this.__localMatrix = this.proxyGroup.matrix.clone().premultiply(_matrix.copy(parent.matrix).invert());
+  }
 
-  //   const result = {
-  //     distance: Infinity,
-  //     face: {},
-  //     faceIndex: null,
-  //     instanceId: -1,
-  //     object: null,
-  //     point: null
-  //   }
+  change(parent) {
+    if (this.__localMatrix && this.proxyGroup) {
+      this.proxyGroup.updateMatrixWorld(true);
+      _matrix.copy(this.__localMatrix);
+      _matrix.decompose(this.proxyGroup.position, this.proxyGroup.quaternion, this.proxyGroup.scale);
+      parent.updateMatrixWorld(true);
+      this.proxyGroup.applyMatrix4(parent.matrix);
+      this.updateInstance();
 
-  //   objects.forEach(el => {
-  //     el.traverse(el2 => {
-  //       if (el2.isInstancedMesh) {
-  //         const instanceCount = el2.count;
-  //         for (let i = 0; i < 1; i++) {
-  //           el2.getMatrixAt(i, matrix);
-  //           inverseMatrix.copy(matrix).invert();
-  //           ray.copy(this.mainRaycaster.ray).applyMatrix4(inverseMatrix);
-  //           // el2.geometry.computeBoundingBox();
-  //           const box = el2.geometry.boundingBox;
-  //           const hit = ray.intersectBox(box, new Vector3());
-  //           if (hit) {
-  //             const d = hit.distanceTo(ray.origin);
-  //             if (d < result.distance) {
-  //               result.distance = d;
-  //               result.instanceId = i;
-  //               result.object = el2;
-  //               result.point = hit.applyMatrix4(matrix);
-  //             }
-  //           }
-  //         }
-  //       }
-  //     });
-  //   });
-
-
-  //   if (result.instanceId !== -1) {
-  //     return [result];
-  //   }
-
-  //   return [];
-  // }
-
-
-  intersectObjects() {
-    // if ()
+      this.dispatchEvent({ type: 'change' });
+    } 
   }
 
 }

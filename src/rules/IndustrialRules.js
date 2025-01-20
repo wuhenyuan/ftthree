@@ -1,4 +1,4 @@
-import { Mesh, MeshStandardMaterial, Vector3, InstancedBufferAttribute, Matrix4 } from 'three';
+import { MeshStandardMaterial, Vector3, InstancedBufferAttribute, Matrix4 } from 'three';
 import { BaseUtils, ObjectUtils } from '../utils';
 import { _transformEvent } from '../events';
 
@@ -170,20 +170,20 @@ export default class IndustrialRules {
     return true;
   }
 
-  addOnlyType(hitObject, targetObject, moveType, instanceId) {
-    if (!hitObject) return;
+  addOnlyType(hitMesh, hitObject, targetObject, moveType, instanceId) {
+    if (!hitMesh) return;
 
     if (!this.currRule.multiple) {
-      if (!this.maps[`${moveType}_${hitObject.id}`]) {
-        this.maps[`${moveType}_${hitObject.id}`] = [];
+      if (!this.maps[`${moveType}_${hitMesh.id}`]) {
+        this.maps[`${moveType}_${hitMesh.id}`] = [];
       }
-      ObjectUtils.utilsArrayAddNode(this.maps[`${moveType}_${hitObject.id}`], instanceId);
+      ObjectUtils.utilsArrayAddNode(this.maps[`${moveType}_${hitMesh.id}`], instanceId);
     }
 
     // 碰撞对象集合
-    if (!hitObject.collisionTargets) {
+    if (!hitMesh.collisionTargets) {
       // eslint-disable-next-line no-param-reassign
-      hitObject.collisionTargets = [];
+      hitMesh.collisionTargets = [];
     }
 
     if (!BaseUtils.isValid(targetObject.hitInstanceId)) {
@@ -193,22 +193,30 @@ export default class IndustrialRules {
 
     // 刷枪不处理碰撞
     if (targetObject.moveType !== 2)
-      ObjectUtils.utilsArrayAddNode(hitObject.collisionTargets, targetObject);
+      ObjectUtils.utilsArrayAddNode(hitMesh.collisionTargets, targetObject);
 
-    this.updateTempInstancedMesh(hitObject);
+    this.updateTempInstancedMesh(hitMesh);
+
+    if (hitObject.isIndustrialModel) {
+      hitObject.addAttachment(targetObject, hitMesh); 
+    }
+   
+
+    // eslint-disable-next-line no-param-reassign
+    targetObject.hitMesh = hitMesh;
   }
 
-  removeOnlyType(hitObject, targetObject, moveType, instanceId) {
-    if (!hitObject) return;
+  removeOnlyType(hitMesh, hitObject, targetObject, moveType, instanceId) {
+    if (!hitMesh) return;
 
     if (!this.currRule.multiple) {
-      ObjectUtils.utilsArrayRemoveNode(this.maps[`${moveType}_${hitObject.id}`], instanceId);
+      ObjectUtils.utilsArrayRemoveNode(this.maps[`${moveType}_${hitMesh.id}`], instanceId);
     }
 
     // eslint-disable-next-line no-param-reassign
     targetObject.hitInstanceId = null;
 
-    ObjectUtils.utilsArrayRemoveNode(hitObject.collisionTargets, targetObject);
+    ObjectUtils.utilsArrayRemoveNode(hitMesh.collisionTargets, targetObject);
   }
 
   checkRules(instanceMesh, instanceId) {

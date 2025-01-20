@@ -237,20 +237,7 @@ export default class IndustrialModelInputManager extends InputManager {
             this.moveReferencePlane,
             new Vector3()
           );
-          // console.log(v3);
-          // if (v3) {
-          //   results.push({
-          //     clientX: event.clientX,
-          //     clientY: event.clientY,
-          //     distance: 0,
-          //     instanceId: this.target.hitInstanceId,
-          //     position
-          //   });
-          // }
           if (v3) {
-            // const position = this.startPosition.slice(0);
-            // position[0] += v3.x - position[0];
-            // position[2] += v3.z - position[2];
             const _position = this.target.position.slice(0);
             this.target.px = this.target.tempPosition[0] + (v3.x - this.startPosition[0]);
             this.controller.group.visible = true;
@@ -263,7 +250,6 @@ export default class IndustrialModelInputManager extends InputManager {
         }
 
         if (results.length > 0) {
-          // console.log(results);
           this.onRender(results[0]);
         }
         this.dragging = true;
@@ -330,13 +316,7 @@ export default class IndustrialModelInputManager extends InputManager {
         vLocal.z = boxLocal.min.z + boxSize.z * 0.2;
         vLocal.y = boxLocal.max.y - boxSize.y * 0.418;
         if (result.instanceMesh) {
-          // position[2] = 
-
           position[1] = result.instanceMesh.geometry.boundingBox.min.y;
-          // position[2] = result.instanceMesh.geometry.boundingBox.max.clone()
-          // .applyMatrix4(result.object.node.proxyGroup.matrixWorld).z;
-          // eslint-disable-next-line prefer-destructuring
-          // this.target.hitY = position[1];
         }
         break;
       case 6:       // 垃圾盒
@@ -345,8 +325,6 @@ export default class IndustrialModelInputManager extends InputManager {
         vLocal.y = boxLocal.max.y;
         if (result.instanceMesh) {
           position[1] = result.instanceMesh.geometry.boundingBox.min.y;
-          // eslint-disable-next-line prefer-destructuring
-          // this.target.hitY = position[1];
         }
         break;
       case 7:  // 离子风扇
@@ -367,8 +345,6 @@ export default class IndustrialModelInputManager extends InputManager {
           .getCenter(new Vector3())
           .applyMatrix4(result.object.node.proxyGroup.matrixWorld);
           position[2] = cenWorld.z;
-          // eslint-disable-next-line prefer-destructuring
-          // this.target.hitZ = position[2];
 
           if (this.target.moveType === 8) {
             position[0] = cenWorld.x;
@@ -392,10 +368,6 @@ export default class IndustrialModelInputManager extends InputManager {
     }
 
     this.app.industrialRules.followRotation(this.target, normal);
-
-    // if(this.target.id.includes('皮带线侧边桌')){
-
-    // }
 
     this.target.fitToPoint(position, vLocal);
 
@@ -471,6 +443,7 @@ export default class IndustrialModelInputManager extends InputManager {
       if (alignedVector3.z) {
         position[2] += alignedVector3.z;
       }
+      
       this.fitToPoint({
         ...result,
         position
@@ -544,46 +517,16 @@ export default class IndustrialModelInputManager extends InputManager {
   }
 
   onPointerUp(event) {
-    // super.onPointerUp(event);
     if (!this.enabled || this.app.inputManager.controlActivated || event.button !== 0) return;
     if (this.dragstart) {
       this.setMouseButtons();
       this.dragstart = false;
       this.dragging = false;
       this.startPosition = null;
-      if (this.target.isIndustrialModel) {
+      if (this.target && this.target.isIndustrialModel) {
         this.controller.emitTransformEndEvent(this.target);
       }
-
-      // this.clear();
     }
-    // else {
-    //   this.clear();
-    //   this.clearController();
-    // }
-
-    // console.log(event);
-    // if (this.app.inputManager.controlActivated) return;
-    // // 重写
-    // if (event.button === 0) {
-    //   if (this.target) {
-    //     if (!this.target.__addScene) {
-    //       this.target.__addScene = true;
-    //     }
-    //     this.clear();
-    //   }
-    //   else {
-    //     this.app.raycaster.addInclude('industrialModel');
-    //     const results = this.app.raycaster.intersectObjects(event);
-    //     if (results.length) {
-    //       console.log(results);
-    //       this.update(results[0].object);
-
-    //       this.target._tempPosition = this.target.position;
-
-    //     }
-    //   }
-    // }
   }
 
   onPointerCancel() {
@@ -610,14 +553,12 @@ export default class IndustrialModelInputManager extends InputManager {
   onDragOver() {}
 
   loadModel({ url, name, moveType, event, id, complete }) {
-    // this.prepare(moveType);
     this.app.create({
       type: 'industrialModel',
       url,
       id,
       name,
       moveType,
-      // scale: [100, 100, 100],
       useInstance: true,
       complete: obj => {
         console.log(obj);
@@ -658,6 +599,7 @@ export default class IndustrialModelInputManager extends InputManager {
 
           this.app.industrialRules.addOnlyType(
             results[0].instanceMesh,
+            results[0].object,
             obj,
             moveType,
             results[0].instanceId
@@ -669,12 +611,13 @@ export default class IndustrialModelInputManager extends InputManager {
 
           // 碰撞后移除
           if (this.intersectsBox()) {
-            this.app.industrialRules.removeOnlyType(
-              results[0].instanceMesh,
-              obj,
-              moveType,
-              results[0].instanceId
-            );
+            // this.app.industrialRules.removeOnlyType(
+            //   results[0].instanceMesh,
+            //   results[0].object,
+            //   obj,
+            //   moveType,
+            //   results[0].instanceId
+            // );
             this.app.remove(obj);
             this.clear();
           }
@@ -683,7 +626,6 @@ export default class IndustrialModelInputManager extends InputManager {
           this.clear();
         }
 
-        // this.clear();
         if (complete) complete(obj);
       }
     });

@@ -2,7 +2,7 @@ import { Vector3 } from 'three';
 // eslint-disable-next-line import/no-cycle
 import ModelProxy from './ModelProxy';
 import { _onChangeRulerEvent, _removeFromParentEvent, _transformEvent } from '../../events';
-import { ObjectUtils } from '../../utils';
+import { ObjectUtils, BaseUtils } from '../../utils';
 import Draft from '../../draft/core/Draft';
 import Point from '../../draft/core/Point';
 
@@ -20,6 +20,49 @@ export default class IndustrialModelProxy extends ModelProxy {
 
     this.boundUpdatePointsHandler = this.updatePoints.bind(this);
 
+    this.boundUpdateTransFormHandler = this.updateTransForm.bind(this);
+
+    this.attachments = [];
+
+  }
+
+  updateTransForm(obj) {
+    if (BaseUtils.isObject(obj)) {
+      const { target } = obj;
+      if (!target || !target.parent) return;
+      super.updateTransForm('translate');
+      super.updateTransForm('rotate');
+      super.updateTransForm('scale');
+    } else {
+      super.updateTransForm(obj);
+    }
+  }
+
+  createNode(data) {
+    super.createNode(data);
+    this.node.addEventListener(`change`, this.boundUpdateTransFormHandler);
+  }
+
+  addAttachment(object, hitMesh) {
+    if (!object) return;
+    ObjectUtils.utilsArrayAddNode(this.attachments, object);
+    object.hitMesh = hitMesh;
+    object.hitObject = this;
+    object.updateLocalMatrix();
+  }
+
+  removeAttachment(object) {
+    if (!object) return;
+    ObjectUtils.utilsArrayRemoveNode(this.attachments, object);
+
+    this.app.industrialRules.removeOnlyType(object.hitMesh, object.hitObject, object, object.moveType, object.node.proxyGroup.matrix._instanceId);
+    object.hitMesh = null;
+    object.hitObject = null;
+  }
+
+  updateLocalMatrix() {
+    if (this.node.updateLocalMatrix)
+      this.node.updateLocalMatrix(this.hitObject.node.proxyGroup);
   }
 
   set node(value) {
@@ -31,18 +74,20 @@ export default class IndustrialModelProxy extends ModelProxy {
       const position = new Vector3().fromArray(this._position).add(dir.clone().multiplyScalar(delta));
       this.position = position.toArray();
       this.app.industrialModelController.update(this);
-      // if (this.node === this.app.industrialModelController.target || this.node.proxyGroup === this.app.industrialModelController.target) {
-      //   this.app.industrialModelController.update(this);
-      // }
     });
 
     this.one(_removeFromParentEvent.type, () => {
       if (!this._isDisposed) {
         // ObjectUtils.utilsArrayAddNode(this.moveTypeList[this.target.moveType], this.target);
+        console.log('remove');
         ObjectUtils.utilsArrayRemoveNode(
           this.app.industrialModelInputManager.moveTypeList[this.moveType],
           this
         );
+
+        if (this.hitObject) {
+          this.hitObject.removeAttachment(this);
+        }
       }
     });
 
@@ -55,10 +100,6 @@ export default class IndustrialModelProxy extends ModelProxy {
   attachModel(...agrs) {
     super.attachModel(...agrs);
     this.updatePoints();
-
-    // proxyGroup.addEventListener(_transformEvent.type, () => {
-    //   this.updateInstance();
-    // });
 
     this.node.updatePoints = this.boundUpdatePointsHandler;
   }
@@ -95,6 +136,15 @@ export default class IndustrialModelProxy extends ModelProxy {
     p = new Point(this._draft, this.v2.clone().setY(0).add(offset), undefined, true);
     p = new Point(this._draft, this.v3.clone().setY(0).add(offset), undefined, true);
     p = new Point(this._draft, this.v4.clone().setY(0).add(offset), undefined, true);
+
+    ObjectUtils.utilsTraverseData(this, (obj) => {
+      if (obj !== this) obj.node.change(obj.hitObject.node.proxyGroup);
+    }, undefined, `attachments`);
+
+    if (this.hitObject && this.hitObject.isIndustrialModel) {
+      this.updateLocalMatrix();
+    }
+    
 
     return p;
   }

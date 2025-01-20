@@ -206,7 +206,6 @@ class GroupNode extends BaseNode {
       const bh = this.__children.find(o => o.isBoxHelper);
       if(bh) bh.visible = !!value;
     }
-    
   }
 }
 

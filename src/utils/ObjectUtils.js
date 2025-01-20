@@ -562,23 +562,24 @@ class ObjectUtils {
    * @param {object|Array} data -需遍历的数据
    * @param {Function} callback - 回调参数
    * @param {boolean} signParent - 是否给每条数据标志parent属性
+   * @param {boolean} attr - 遍历的属性 默认children
    */
-  static utilsTraverseData(data, callback, signParent) {
+  static utilsTraverseData(data, callback, signParent, attr = 'children') {
     let stack = Array.isArray(data) ? data.slice(0) : [data];
     let obj;
     while (stack.length) {
       obj = stack.pop();
       if (callback) callback(obj);
 
-      if (obj.children && Array.isArray(obj.children)) {
+      if (obj[attr] && Array.isArray(obj[attr])) {
         if (signParent) {
           // eslint-disable-next-line no-loop-func
-          obj.children.forEach(el => {
+          obj[attr].forEach(el => {
             el.parent = obj;
             stack.push(el);
           });
         } else {
-          stack = stack.concat(obj.children);
+          stack = stack.concat(obj[attr]);
         }
       }
     }
