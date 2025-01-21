@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import App from '../src/app/App';
-import MeshGlossMaterial from '../src/materials/MeshGlossMaterial';
 
 import { Line2 } from 'three/addons/lines/Line2';
 import { LineMaterial } from 'three/addons/lines/LineMaterial';
 import { LineGeometry } from 'three/addons/lines/LineGeometry';
+import MeshGlossMaterial from '../src/materials/MeshGlossMaterial';
+import App from '../src/app/App';
 
 window.THREE = THREE;
 
@@ -519,6 +519,79 @@ const config = {
       url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/24/ground.glb',
       animationShow: true,
       selectToShowAnimation: []
+    },
+    {
+      id: '组',
+      index: '组',
+      name: '组',
+      type: 'industrialGroup',
+      position: [10, 0, 0],
+      scale: [1, 1, 1],
+      rotation: [0, 0, 0],
+      children: [
+        {
+          // icon: 'icon-link',
+          // img: 'version-test/assets/publicResource/publicModel/modelImage/24/belt.png',
+          type: 'industrialModel',
+          id: '皮带线侧边桌2',
+          index: '皮带线侧边桌2',
+          name: '皮带线侧边桌2',
+          title: '皮带线侧边桌',
+          url: '/models/glb/皮带线侧边桌.glb',
+          useInstance: true,
+          parent: '组',
+          moveType: 0,
+          visible: true,
+          position: [0, 0, -0.78],
+          scale: [1, 1, 1],
+          rotation: [0, 0, 0]
+        },
+        {
+          // icon: 'icon-link',
+          // img: 'version-test/assets/publicResource/publicModel/modelImage/24/belt.png',
+          type: 'industrialModel',
+          id: '皮带线侧边桌1',
+          index: '皮带线侧边桌1',
+          name: '皮带线侧边桌1',
+          title: '皮带线侧边桌1',
+          url: '/models/glb/皮带线侧边桌.glb',
+          useInstance: true,
+          visible: true,
+          parent: '组',
+          moveType: 0,
+          position: [0, 0, 0.55],
+          scale: [1, 1, 1],
+          rotation: [0, 0, 0]
+        }
+      ]
+    },
+    {
+      id: '组1',
+      index: '组1',
+      name: '组1',
+      type: 'industrialGroup',
+      position: [0, 0, 0],
+      scale: [1, 1, 1],
+      rotation: [0, 0, 0],
+      children: [
+        {
+          // icon: 'icon-link',
+          // img: 'version-test/assets/publicResource/publicModel/modelImage/24/belt.png',
+          type: 'industrialModel',
+          id: '皮带线侧边桌12',
+          index: '皮带线侧边桌12',
+          name: '皮带线侧边桌12',
+          title: '皮带线侧边桌12',
+          url: '/models/glb/皮带线侧边桌.glb',
+          useInstance: true,
+          visible: true,
+          parent: '组',
+          moveType: 0,
+          position: [0, 0, 2.55],
+          scale: [1, 1, 1],
+          rotation: [0, 0, 0]
+        }
+      ]
     }
   ],
   group: [],
@@ -547,6 +620,9 @@ const models = [
   `public/models/glb/WIP放置区.glb`
 ];
 
+/**
+ *
+ */
 function createDOM() {
   const sourceDom = document.createElement('div');
   sourceDom.setAttribute('id', 'source');
@@ -609,7 +685,7 @@ function createDOM() {
     app.domElement.addEventListener('dragover', event => {
       event.preventDefault();
     });
-    
+
     // 处理 drop 事件
     app.domElement.addEventListener('drop', event => {
       event.preventDefault();
@@ -622,10 +698,8 @@ function createDOM() {
           name: img.getAttribute('name'),
           moveType: img.getAttribute(`type`),
           event
-        }
-          
-        );
-    
+        });
+
         // 在这里添加你的逻辑，例如将图片添加到画布上
         // app.industrialModelInputManager.loadModelStart(path, event.target.getAttribute('name'));
       }
@@ -642,7 +716,7 @@ function createDOM() {
     //     );
     //     // app.industrialModelInputManager.loadModelEnd();
     //   }
-   
+
     // });
 
     // img.addEventListener('pointerup', event => {
@@ -718,7 +792,7 @@ config.loading = function (res) {
     createDOM();
 
     app.camera.screenSpacePanning = true;
-    app.CSS3DRenderer.domElement.style.display = 'none'
+    app.CSS3DRenderer.domElement.style.display = 'none';
 
     app.getObjectById(`m0QykVHI-TUQl-40Nh-8sg2-ct1LqVrmqThd`).shadowIntensity = 0.6;
 
@@ -728,7 +802,7 @@ config.loading = function (res) {
         console.log(res);
         // app.industrialModelController.attach(res.object);
       }
-    })
+    });
   }
 };
 
@@ -737,3 +811,11 @@ console.log(app);
 
 app.renderer.setClearColor(0xe8e8e8);
 app.scene.add(new THREE.AxesHelper(10000));
+
+app.industrialModelInputManager.enabled = false;
+
+window.setControl = index => {
+  const id = index === 0 ? '组' : '组1';
+  app.transform.attach(app.getObjectById(id));
+  app.helperManager.setupBoxHelpers(app.getObjectById(id).node);
+};
