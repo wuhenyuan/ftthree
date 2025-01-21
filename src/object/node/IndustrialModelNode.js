@@ -133,6 +133,7 @@ export default class IndustrialModelNode extends ModelNode {
       _matrix.decompose(this.proxyGroup.position, this.proxyGroup.quaternion, this.proxyGroup.scale);
       parent.updateMatrixWorld(true);
       this.proxyGroup.applyMatrix4(parent.matrix);
+      this.proxyGroup.updateMatrixWorld(true);
       this.updateInstance();
 
       this.dispatchEvent({ type: 'change' });
