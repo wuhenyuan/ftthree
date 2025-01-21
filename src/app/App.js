@@ -569,9 +569,20 @@ class App {
       this.shadowManager.setEnabled(params.shadowEnabled);
     }
 
-    // if (params.shadowRefreshRate !== undefined) {
-    //   this.shadowManager.refreshRate = params.shadowRefreshRate;
-    // }
+    if (environment.renderer.shadowRefreshRate !== undefined) {
+      this.app.on(
+        _sceneLoadingEvent.type,
+        res => {
+          if (res.progress === 1.0) {
+            this.app.off(_sceneLoadingEvent.type, `sceneLoading3`); // 移除事件绑定
+            setTimeout(() => {
+              this.shadowManager.refreshRate = environment.renderer.shadowRefreshRate;
+            }, 2000);
+          }
+        },
+        'sceneLoading3'
+      );
+    }
   }
 
   initCss3dRenderer() {
