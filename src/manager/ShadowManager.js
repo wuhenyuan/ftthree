@@ -7,6 +7,16 @@ class ShadowManager {
     this.enabled = true;
     this.refreshRate = 1; // 0只渲染一次 1一帧刷新一次 2两帧刷新一次.....
     this.currentRefreshId = 0;
+    this.renderer.shadowMap.autoUpdate = false;
+
+    this.app.animationManager.regist(
+      'updateShadowMap',
+      () => {
+        if (this.shouldUpdate()) {
+          this.renderer.shadowMap.needsUpdate = true;
+        }
+      }
+    );
   }
 
   setEnabled(value) {
