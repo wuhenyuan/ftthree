@@ -1,4 +1,10 @@
+import { Vector3, Box3 } from 'three';
 import GroupProxy from './GroupProxy';
+import { _transformEvent } from '../../events';
+import Draft from '../../draft/core/Draft';
+import Point from '../../draft/core/Point';
+
+const boxLocal = new Box3();
 
 // eslint-disable-next-line no-unused-vars
 
@@ -10,6 +16,52 @@ export default class IndustrialGroupProxy extends GroupProxy {
     this.isIndustrialGroup = true;
     this.data = null;
 
+    this.isInitBox = false;
+
     this._children = [];
+    this._draft = new Draft(`XZ`, this.app);
+    this.boundUpdatePointsHandler = this.updatePoints.bind(this);
+  }
+
+  get node() {
+    return this._node;
+  }
+
+  set node(value) {
+    super.node = value;
+    this.on(_transformEvent.type, this.boundUpdatePointsHandler);
+    this.app.industrialModelInputManager.groupList.push(this);
+  }
+
+  updatePoints() {
+    this.node.generateMultipleSelectBoxLocal(this.node.__children, boxLocal);
+    // const { boxLocal } = this.node;
+    if (!this.v1) {
+      this.v1 = new Vector3(boxLocal.min.x, boxLocal.min.y, boxLocal.min.z);
+      // this.v1 = boxLocal.getCenter();
+      // this.v1.y = 0;
+    }
+
+    if (!this.v2) {
+      this.v2 = new Vector3(boxLocal.min.x, boxLocal.min.y, boxLocal.max.z);
+    }
+
+    if (!this.v3) {
+      this.v3 = new Vector3(boxLocal.max.x, boxLocal.min.y, boxLocal.max.z);
+    }
+
+    if (!this.v4) {
+      this.v4 = new Vector3(boxLocal.max.x, boxLocal.min.y, boxLocal.min.z);
+    }
+
+    const offset = this.node.position;
+
+    this._draft.reset();
+    let p = new Point(this._draft, this.v1.clone().setY(0).add(offset), undefined, true);
+    p = new Point(this._draft, this.v2.clone().setY(0).add(offset), undefined, true);
+    p = new Point(this._draft, this.v3.clone().setY(0).add(offset), undefined, true);
+    p = new Point(this._draft, this.v4.clone().setY(0).add(offset), undefined, true);
+
+    return p;
   }
 }

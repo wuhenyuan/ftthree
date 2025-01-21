@@ -1,5 +1,5 @@
 /* eslint-disable no-case-declarations */
-import { Vector3, Plane } from 'three';
+import { Vector3, Plane, Box3 } from 'three';
 /* eslint-disable default-case */
 import InputManager from './InputManager';
 import { ObjectUtils } from '../utils';
@@ -44,6 +44,16 @@ export default class IndustrialModelInputManager extends InputManager {
     this.startX = 0;
     this.startY = 0;
     this.dragThreshold = 5; // 设置拖拽距离阈值
+
+    this.groupList = [];
+
+    this.bindmousemove = this.onMouseMove.bind(this);
+    this.bindmousedown = this.onMouseDown.bind(this);
+    this.bindmouseup = this.onMouseUp.bind(this);
+
+    this.app.domElement.addEventListener('mousemove', this.bindmousemove);
+    this.app.domElement.addEventListener('mousedown', this.bindmousedown);
+    this.app.domElement.addEventListener('mouseup', this.bindmouseup);
 
     return this;
   }
@@ -122,6 +132,149 @@ export default class IndustrialModelInputManager extends InputManager {
           break;
       }
     });
+  }
+
+  onMouseMove(event) {
+    const { enabled, target } = this.app.transform.isDragging;
+    if (enabled && target && target.isIndustrialGroupNode) {
+      const deltaX = event.clientX - this.startX;
+      const deltaY = event.clientY - this.startY;
+      const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+
+      if (distance > this.dragThreshold) {
+        // const results = this.app.raycaster.intersectObjects(event);
+        const { pointAlignedAxisX, pointAlignedAxisY } = this;
+        const targetObj = this.app.getObjectById(target.userData.__pId);
+
+        this.pointAlignedAxisX.find = false;
+        this.pointAlignedAxisY.find = false;
+        let alignedVector3;
+
+        for (let i = 0; i < targetObj._draft.points.length; i++) {
+          this.vertexOnXZPlane.copy(targetObj._draft.points[i].point);
+          this.vertexOnXZPlane.origin
+            .copy(this.vertexOnXZPlane)
+            .applyMatrix4(targetObj._draft.matrixInverse);
+          this.vertexOnXZPlane._id = targetObj._draft.points[i].id;
+          for (let j = 0; j < this.groupList.length; j++) {
+            if (this.groupList[j] === targetObj) continue;
+            this.groupList[j]._draft.points.forEach(this.checkAndSetAlignedXYPoint.bind(this));
+          }
+          alignedVector3 = new Vector3();
+          // // 尽量让点的坐标精确在毫米
+          if (pointAlignedAxisX.find) alignedVector3.y = pointAlignedAxisX.point.y;
+          if (pointAlignedAxisY.find) alignedVector3.x = pointAlignedAxisY.point.x;
+
+          alignedVector3.applyMatrix4(targetObj._draft.matrix);
+        }
+
+        const position = target.position.toArray();
+        if (this.pointAlignedAxisX.find || this.pointAlignedAxisY.find) {
+          if (alignedVector3.x) {
+            position[0] += alignedVector3.x;
+          }
+
+          if (alignedVector3.z) {
+            position[2] += alignedVector3.z;
+          }
+          const point = new Vector3().fromArray(position);
+          const boxLocal = new Box3();
+          const _v3 = new Vector3();
+          target.generateMultipleSelectBoxLocal(target.__children, boxLocal);
+          const vLocal = boxLocal.getCenter(_v3);
+          vLocal.y = boxLocal.min.y;
+          const delta = target.localToWorld(new Vector3().sub(vLocal)).sub(target.position);
+          const newPosition = point.clone().add(delta).toArray();
+          // console.log(newPosition, 11111111111);
+
+          targetObj.position = newPosition;
+          target.updateMatrixWorld(true);
+          // this.app.transform.mainControls.enabled = false;
+
+          // this.app.transform.mainControls.position.set(...newPosition);
+          // this.app.transform.mainControls.updateMatrixWorld(true);
+        }
+      }
+    }
+    const { enabled: enabled1, object } = this.app.transform.mainControls;
+    // if (!enabled1 && object && this.isDragging) {
+    //   const deltaX = event.clientX - this.startX;
+    //   const deltaY = event.clientY - this.startY;
+    //   const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+
+    //   if (distance > this.dragThreshold) {
+    //     // const results = this.app.raycaster.intersectObjects(event);
+    //     const { pointAlignedAxisX, pointAlignedAxisY } = this;
+    //     const targetObj = this.app.getObjectById(object.userData.__pId);
+
+    //     this.pointAlignedAxisX.find = false;
+    //     this.pointAlignedAxisY.find = false;
+    //     let alignedVector3;
+
+    //     for (let i = 0; i < targetObj._draft.points.length; i++) {
+    //       this.vertexOnXZPlane.copy(targetObj._draft.points[i].point);
+    //       this.vertexOnXZPlane.origin
+    //         .copy(this.vertexOnXZPlane)
+    //         .applyMatrix4(targetObj._draft.matrixInverse);
+    //       this.vertexOnXZPlane._id = targetObj._draft.points[i].id;
+    //       for (let j = 0; j < this.groupList.length; j++) {
+    //         if (this.groupList[j] === targetObj) continue;
+    //         this.groupList[j]._draft.points.forEach(this.checkAndSetAlignedXYPoint.bind(this));
+    //       }
+    //       alignedVector3 = new Vector3();
+    //       // // 尽量让点的坐标精确在毫米
+    //       if (pointAlignedAxisX.find) alignedVector3.y = pointAlignedAxisX.point.y;
+    //       if (pointAlignedAxisY.find) alignedVector3.x = pointAlignedAxisY.point.x;
+
+    //       alignedVector3.applyMatrix4(targetObj._draft.matrix);
+    //     }
+    //     const { clientX, clientY } = event;
+    //     this.app.input.updatePointer({
+    //       clientX,
+    //       clientY
+    //     });
+    //     const position = this.app.raycasterManager.intersectObjects({
+    //       clientX,
+    //       clientY
+    //     })[0]?.position;
+
+    //     // const position = object.position.toArray();
+    //     if (this.pointAlignedAxisX.find || this.pointAlignedAxisY.find) {
+    //       if (alignedVector3.x) {
+    //         position[0] += alignedVector3.x;
+    //       }
+
+    //       if (alignedVector3.z) {
+    //         position[2] += alignedVector3.z;
+    //       }
+    //       const point = new Vector3().fromArray(position);
+    //       const boxLocal = new Box3();
+    //       const _v3 = new Vector3();
+    //       object.generateMultipleSelectBoxLocal(object.__children, boxLocal);
+    //       const vLocal = boxLocal.getCenter(_v3);
+    //       vLocal.y = boxLocal.min.y;
+    //       const delta = object.localToWorld(new Vector3().sub(vLocal)).sub(object.position);
+    //       const newPosition = point.clone().add(delta).toArray();
+    //       // console.log(newPosition, 11111111111);
+
+    //       targetObj.position = newPosition;
+    //       object.updateMatrixWorld(true);
+
+    //       this.app.transform.mainControls.position.set(...newPosition);
+    //       this.app.transform.mainControls.updateMatrixWorld(true);
+    //     }
+    //   }
+    // }
+  }
+
+  onMouseDown() {
+    this.isDragging = true;
+  }
+
+  onMouseUp() {
+    this.app.transform.mainControls.enabled = true;
+
+    this.isDragging = false;
   }
 
   onPointerDown(event) {
@@ -267,7 +420,12 @@ export default class IndustrialModelInputManager extends InputManager {
     const _position = this.target.position.slice(0);
 
     // 典籍电脑3 离子风扇7 垃圾盒6
-    if (this.target.moveType === 3 || this.target.moveType === 7 || this.target.moveType === 6 || this.target.moveType === 4) {
+    if (
+      this.target.moveType === 3 ||
+      this.target.moveType === 7 ||
+      this.target.moveType === 6 ||
+      this.target.moveType === 4
+    ) {
       // 典籍电脑避免检测到上下部分
       if (Math.abs(normal[2]) < 0.5) {
         console.warn(`接触面错位！`);
@@ -293,13 +451,13 @@ export default class IndustrialModelInputManager extends InputManager {
     }
 
     switch (this.target.moveType) {
-      case 2:      // 刷枪
+      case 2: // 刷枪
         vLocal = boxLocal.getCenter();
         vLocal.y = boxLocal.max.y;
         vLocal.z += 0.03;
         position[1] = result.instanceMesh.geometry.boundingBox.min.y;
         break;
-      case 3:       // 典籍电脑
+      case 3: // 典籍电脑
         vLocal = boxLocal.getCenter();
         vLocal.z = boxLocal.min.z;
         vLocal.y = boxLocal.min.y + boxSize.y * 0.1;
@@ -311,7 +469,7 @@ export default class IndustrialModelInputManager extends InputManager {
         }
 
         break;
-      case 4:       // 电动起来
+      case 4: // 电动起来
         vLocal = boxLocal.getCenter();
         vLocal.z = boxLocal.min.z + boxSize.z * 0.2;
         vLocal.y = boxLocal.max.y - boxSize.y * 0.418;
@@ -319,7 +477,7 @@ export default class IndustrialModelInputManager extends InputManager {
           position[1] = result.instanceMesh.geometry.boundingBox.min.y;
         }
         break;
-      case 6:       // 垃圾盒
+      case 6: // 垃圾盒
         vLocal = boxLocal.getCenter();
         vLocal.z = boxLocal.min.z;
         vLocal.y = boxLocal.max.y;
@@ -327,7 +485,7 @@ export default class IndustrialModelInputManager extends InputManager {
           position[1] = result.instanceMesh.geometry.boundingBox.min.y;
         }
         break;
-      case 7:  // 离子风扇
+      case 7: // 离子风扇
         vLocal = boxLocal.getCenter();
         vLocal.z = boxLocal.min.z;
         if (result.instanceMesh) {
@@ -336,14 +494,14 @@ export default class IndustrialModelInputManager extends InputManager {
           this.target.hitY = position[1];
         }
         break;
-      case 5:       // 跨桥
-      case 8:     // 螺丝盒
-      case 13:        // ME治具设备
-      case 15:  // wip放置区
+      case 5: // 跨桥
+      case 8: // 螺丝盒
+      case 13: // ME治具设备
+      case 15: // wip放置区
         if (result.instanceMesh) {
           const cenWorld = result.instanceMesh.geometry.boundingBox
-          .getCenter(new Vector3())
-          .applyMatrix4(result.object.node.proxyGroup.matrixWorld);
+            .getCenter(new Vector3())
+            .applyMatrix4(result.object.node.proxyGroup.matrixWorld);
           position[2] = cenWorld.z;
 
           if (this.target.moveType === 8) {
@@ -357,11 +515,11 @@ export default class IndustrialModelInputManager extends InputManager {
           }
 
           if (this.target.moveType === 15) {
-            position[1] += 0.001; 
+            position[1] += 0.001;
           }
         }
         break;
-      case 11:   // 小物料盒
+      case 11: // 小物料盒
         vLocal = boxLocal.getCenter();
         vLocal.y = boxLocal.min.y - 0.001;
         break;
@@ -410,9 +568,7 @@ export default class IndustrialModelInputManager extends InputManager {
             el.node.proxyGroup.boxLocal = el.node.collisionBox;
             box2 = ObjectUtils.utilsGetBox(el.node.proxyGroup);
             el.node.proxyGroup.boxLocal = boxLocal;
-          }
-          else 
-            box2 = ObjectUtils.utilsGetBox(el.node.proxyGroup);
+          } else box2 = ObjectUtils.utilsGetBox(el.node.proxyGroup);
           if (box1.intersectsBox(box2)) {
             boxIntersect = true;
           }
@@ -443,7 +599,7 @@ export default class IndustrialModelInputManager extends InputManager {
       if (alignedVector3.z) {
         position[2] += alignedVector3.z;
       }
-      
+
       this.fitToPoint({
         ...result,
         position
@@ -672,7 +828,7 @@ export default class IndustrialModelInputManager extends InputManager {
       case 13: // ME治具设备
       case 14: // NG螺丝盒
       case 11: // 小物料盒
-      case 10:  // 物料放置区
+      case 10: // 物料放置区
       case 15: // wip放置区
         dir =
           this.app.camera.position[2] > 0

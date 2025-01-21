@@ -14,6 +14,11 @@ export default class TransformController extends BaseController {
     this.mainControls = this.createControls();
     this.app.scene.add(this.mainControls);
 
+    this.isDragging = {
+      enabled: false,
+      target: null
+    };
+
     this.lesserControls = this.createControls();
     this.lesserControls.isLesserControls = true;
     this.lesserControls._gizmo.helper.translate.traverse(el => {
@@ -40,7 +45,10 @@ export default class TransformController extends BaseController {
     controls.getRaycaster().layers.enable(Layers.ignoreRaycast);
 
     controls.addEventListener('dragging-changed', event => {
-      this.app.camera.controls.enabled = !event.value;
+      const isDragging = event.value;
+      this.app.camera.controls.enabled = !isDragging;
+      this.isDragging.enabled = isDragging;
+      this.isDragging.target = isDragging ? event.target.object : null;
     });
 
     // objectChange change mouseUp
@@ -217,7 +225,6 @@ export default class TransformController extends BaseController {
       this.mainControls.showZ = true;
       this.mainControls.setMode(mode);
     }
-
   }
 
   /**

@@ -38,8 +38,10 @@ class IndustrialGroupNode extends GroupNode {
     this.__children.forEach(el => {
       if (el.isNode && el.__groupLocalMatrix && el.proxyGroup) {
         _matrix.copy(el.__groupLocalMatrix);
-        _matrix.decompose(el.proxyGroup.position, el.proxyGroup.quaternion, el.proxyGroup.scale);
-        el.proxyGroup.applyMatrix4(this.matrix);
+        // _matrix.decompose(el.proxyGroup.position, el.proxyGroup.quaternion, el.proxyGroup.scale);
+        // el.proxyGroup.applyMatrix4(this.matrix);
+        _matrix.decompose(el.position, el.quaternion, el.scale);
+        el.applyMatrix4(this.matrix);
       } else if (el.isBoxHelper) {
         // 只有图标的组
         this.generateMultipleSelectBoxLocal(
@@ -62,6 +64,7 @@ class IndustrialGroupNode extends GroupNode {
       // this.matrix.decompose(el.position, el.quaternion, el.scale);
       // el.updateMatrixWorld(true);
     });
+    // app.getObjectById(this.userData.__pId).fitToPoint(this.position.toArray());
 
     this.dispatchEvent({ type: 'change' });
   }
