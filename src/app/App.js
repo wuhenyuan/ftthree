@@ -175,6 +175,8 @@ class App {
     this.initEvents();
     this.initSimple3D(params);
 
+    this.initShadowRefreshRate(environment.renderer);
+
     this.initObject(params);
     this.helperManager = new HelperManager(this);
     this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath);
@@ -454,6 +456,24 @@ class App {
     return this.renderCamera.activeCamera;
   }
 
+  // 初始化阴影刷新率
+  initShadowRefreshRate(renderer) {
+    if (renderer.shadowRefreshRate !== undefined) {
+      this.on(
+        _sceneLoadingEvent.type,
+        res => {
+          if (res.progress === 1.0) {
+            this.off(_sceneLoadingEvent.type, `sceneLoading3`); // 移除事件绑定
+            setTimeout(() => {
+              this.shadowManager.refreshRate = renderer.shadowRefreshRate;
+            }, 2000);
+          }
+        },
+        'sceneLoading3'
+      );
+    }
+  }
+
   initScene() {
     /**
      * @description 场景
@@ -567,21 +587,6 @@ class App {
       this.shadowManager.setEnabled(false);
     } else {
       this.shadowManager.setEnabled(params.shadowEnabled);
-    }
-
-    if (environment.renderer.shadowRefreshRate !== undefined) {
-      this.app.on(
-        _sceneLoadingEvent.type,
-        res => {
-          if (res.progress === 1.0) {
-            this.app.off(_sceneLoadingEvent.type, `sceneLoading3`); // 移除事件绑定
-            setTimeout(() => {
-              this.shadowManager.refreshRate = environment.renderer.shadowRefreshRate;
-            }, 2000);
-          }
-        },
-        'sceneLoading3'
-      );
     }
   }
 
