@@ -195,6 +195,7 @@ export default class MirrorStyle extends StandardStyle {
   }
 
   applyCommonProperty(material, property, value) {
+    super.applyCommonProperty(material, property, value);
     const _value = value;
     // const _value = value || material._getOriginal().reflectorProps.value;
     if (_value === undefined) return;
