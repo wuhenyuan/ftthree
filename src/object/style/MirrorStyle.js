@@ -1,9 +1,10 @@
 import { Camera, Vector3 } from 'three';
 import MeshReflectorMaterial from '../../materials/MeshReflectorMaterial';
-import MaterialStyle from './MaterialStyle';
-import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
+// import MaterialStyle from './MaterialStyle';
+import StandardStyle from './StandardStyle';
+import { BaseUtils, ObjectUtils } from '../../utils';
 
-export default class MirrorStyle extends MaterialStyle {
+export default class MirrorStyle extends StandardStyle {
   static type = 'Mirror'; // 样式类型
 
   constructor(object) {
@@ -22,35 +23,35 @@ export default class MirrorStyle extends MaterialStyle {
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
 
-    this.traverse(el => {
-      this.changeMaterial(el, material => {
-        material._getOriginal();
-        if (this.node?.isMesh) {
-          this.saveDefaultMessage(material);
-        }
-      });
-    });
+    // this.traverse(el => {
+    //   this.changeMaterial(el, material => {
+    //     material._getOriginal();
+    //     if (this.node?.isMesh) {
+    //       this.saveDefaultMessage(material);
+    //     }
+    //   });
+    // });
 
     this.applyUpate();
     this.entering = false;
   }
 
-  saveDefaultMessage(material) {
-    const _maps = [`map`];
-    _maps.forEach(key => {
-      if (material[key] && material[key].isTexture) {
-        this[`_${key}`] = 'default'; // 材质默认贴图，未被更改过标识
-        if (this._defaultFlipY === null) {  // 记录默认的贴图翻转
-          this._defaultFlipY = material[key].flipY;
-        }
-      }
-    });
-  }
+  // saveDefaultMessage(material) {
+  //   const _maps = [`map`];
+  //   _maps.forEach(key => {
+  //     if (material[key] && material[key].isTexture) {
+  //       this[`_${key}`] = 'default'; // 材质默认贴图，未被更改过标识
+  //       if (this._defaultFlipY === null) {  // 记录默认的贴图翻转
+  //         this._defaultFlipY = material[key].flipY;
+  //       }
+  //     }
+  //   });
+  // }
 
   reset(data) {
     super.reset(data);
     this.resetProperties(
-      ['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror', 'metalness', 'color'],
+      ['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror'],
       data
     );
   }
@@ -101,8 +102,8 @@ export default class MirrorStyle extends MaterialStyle {
       material._original = target._default?._getOriginal();
       material.setValues(target._default);
       material.defines = defines;
-      material.metalness = 0.6;
-      material.roughness = 1.0;
+      // material.metalness = 0.6;
+      // material.roughness = 1.0;
 
       if (material.kawaseBlurPass && !material.kawaseBlurPass.camera.isCamera) {
         material.kawaseBlurPass.camera = new Camera();
@@ -212,27 +213,27 @@ export default class MirrorStyle extends MaterialStyle {
     }
   }
 
-  /**
-   * @description 设置/获取金属度
-   * @param {number} value - 金属强度[0, 1]
-   */
-  set metalness(value) {
-    const _value = MathTool.clamp(BaseUtils.parseFloat(value), 0, 1);
-    if (this._metalness === value) return;
-    this._metalness = value;
+  // /**
+  //  * @description 设置/获取金属度
+  //  * @param {number} value - 金属强度[0, 1]
+  //  */
+  // set metalness(value) {
+  //   const _value = MathTool.clamp(BaseUtils.parseFloat(value), 0, 1);
+  //   if (this._metalness === value) return;
+  //   this._metalness = value;
 
-    this.traverse(el => {
-      if (!el.userData?.skipStyle) {
-        this.changeMaterial(el, material => {
-          material.metalness = _value;
-        });
-      }
-    });
-  }
+  //   this.traverse(el => {
+  //     if (!el.userData?.skipStyle) {
+  //       this.changeMaterial(el, material => {
+  //         material.metalness = _value;
+  //       });
+  //     }
+  //   });
+  // }
 
-  get metalness() {
-    return this._metalness || this.object.node?.material?.metalness;
-  }
+  // get metalness() {
+  //   return this._metalness || this.object.node?.material?.metalness;
+  // }
 
   /**
    * @description 设置/获取镜面效果分辨率
@@ -262,13 +263,13 @@ export default class MirrorStyle extends MaterialStyle {
     return this._resolution;
   }
 
-  applyColor(material, color) {
-    if (!material) return;
-    if (!color) return;
-    if (material.color && material.color.isColor) {
-      material.color.copy(color);
-    }
-  }
+  // applyColor(material, color) {
+  //   if (!material) return;
+  //   if (!color) return;
+  //   if (material.color && material.color.isColor) {
+  //     material.color.copy(color);
+  //   }
+  // }
 
   applyUpate() {
     if (!this.signRegistUpdate) {
