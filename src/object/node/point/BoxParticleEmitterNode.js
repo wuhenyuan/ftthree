@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import DirectionParticleEmitterNode from './DirectionPartocleEmitterNode';
+import DirectionParticleEmitterNode from './DirectionParticleEmitterNode';
 
 const scratchVector3 = new Vector3();
 

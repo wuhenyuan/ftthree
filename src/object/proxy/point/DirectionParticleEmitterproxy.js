@@ -79,4 +79,37 @@ export default class DirectionParticleEmitterProxy extends ParticleEmitterProxy 
     // console.log('update');
     this.node.update(dt);
   }
+
+  /**
+   * @description 克隆对象
+   * @param {object} source - 源对象
+   */
+  copy(source) {
+    super.copy(source);
+    this.createNode(source);
+
+    // this.deserializeAfterReady(source, true);
+
+    this.resetProperty('', source);
+    this.resetProperty('texture', source);
+    this.resetProperty('maxCount', source);
+    this.resetProperty('lifetime', source);
+    this.resetProperty('width', source);
+    this.resetProperty('height', source);
+    this.resetProperty('color', source);
+    this.resetProperty('rotate', source);
+    this.resetProperty('opacity', source);
+    this.resetProperty('endWidth', source);
+    this.resetProperty('endHeight', source);
+    this.resetProperty('endColor', source);
+    this.resetProperty('endRotate', source);
+    this.resetProperty('endOpacity', source);
+    this.resetProperty('rate', source);
+    this.resetProperty('area', source);
+    this.resetProperty('velocity', source);
+    this.resetProperty('acceleration', source);
+    this.resetProperty('centripetalAcceleration', source);
+
+    return this;
+  }
 }

@@ -32,7 +32,7 @@ import MaterialNode from './MaterialNode';
 import GuassianNode from './GuassianNode';
 import RectAreaLightNode from './light/rectAreaLight/rectAreaLightNode';
 import ParticleEmitterNode from './point/ParticleEmitterNode';
-import DirectionParticleEmitterNode from './point/DirectionPartocleEmitterNode';
+import DirectionParticleEmitterNode from './point/DirectionParticleEmitterNode';
 import BoxParticleEmitterNode from './point/BoxParticleEmitterNode';
 import TwinIconNode from './TwinIconNode';
 import BarHeatMapNode from './BarheatMapNode';

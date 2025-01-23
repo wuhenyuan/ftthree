@@ -281,6 +281,13 @@ class OffsetProperty {
   get accurateValue() {
     return this.val;
   }
+
+  get valueObj() {
+    return {
+      value: this.val,
+      offset: this.offset
+    };
+  }
 }
 
 class OffsetVector3 {
@@ -622,15 +629,26 @@ export default class ParticleEmitterNode extends BaseNode {
     this.emissionRate = val;
   }
 
+  get rate() {
+    return this.emissionRate;
+  }
+
   set velocity(val) {
     // this._velocity.value = val;
     this.velocitySpeed = val.value;
     this.velocityDir = val.direction;
   }
 
-  // get velocity() {
-  //   return this._velocity.value;
-  // }
+  get velocity() {
+    return {
+      value: this._velocitySpeed?.valueObj,
+      direction: {
+        x: this._velocityDir?._x?.valueObj,
+        y: this._velocityDir?._y?.valueObj,
+        z: this._velocityDir?._z?.valueObj
+      }
+    };
+  }
 
   set velocitySpeed(val) {
     if (this._velocitySpeed.accurateValue !== val.value) {
@@ -655,6 +673,16 @@ export default class ParticleEmitterNode extends BaseNode {
     this._areaType = val.shape;
     this.areaBox = val;
     this._areaRotate = val.rotate;
+  }
+
+  get area() {
+    return {
+      shape: this._areaType,
+      rotate: this._areaRotate,
+      x: this._areaBox?._x?.valueObj,
+      y: this._areaBox?._y?.valueObj,
+      z: this._areaBox?._z?.valueObj
+    };
   }
 
   set areaType(val) {
@@ -708,6 +736,18 @@ export default class ParticleEmitterNode extends BaseNode {
     this.accelerationSpeed = obj.value;
     this.accelerationDir = obj.direction;
     this.accelerationShow = obj.show;
+  }
+
+  get acceleration() {
+    return {
+      value: this._accelerationSpeed?.valueObj,
+      direction: {
+        x: this._accelerationDir?._x?.valueObj,
+        y: this._accelerationDir?._y?.valueObj,
+        z: this._accelerationDir?._z?.valueObj
+      },
+      show: this._accelerationSpeed
+    };
   }
 
   set accelerationSpeed(val) {
