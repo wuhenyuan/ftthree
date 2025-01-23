@@ -50,10 +50,7 @@ export default class MirrorStyle extends StandardStyle {
 
   reset(data) {
     super.reset(data);
-    this.resetProperties(
-      ['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror'],
-      data
-    );
+    this.resetProperties(['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror'], data);
   }
 
   enter() {
@@ -71,7 +68,7 @@ export default class MirrorStyle extends StandardStyle {
     const _reflector = target._reflector || this.node._reflector;
     if (!target._default) return;
     if (!_reflector) {
-      target.geometry.computeVertexNormals();
+      // target.geometry.computeVertexNormals();
       const normal = new Vector3()
         .fromBufferAttribute(target.geometry.attributes.normal, 0)
         .normalize();
@@ -84,7 +81,7 @@ export default class MirrorStyle extends StandardStyle {
           mixBlur: 0.5, // 混合模糊 [0,1]
           mixStrength: 1.5, // 反射强度
           mixContrast: 1.0, // 反射对比
-          resolution: 256, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
+          resolution: 1024, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
           blur: [400, 100], // 模糊地面反射(宽度，高度)，0跳过模糊
           minDepthThreshold: 0.7, // 深度纹理插值的下边缘(默认= 0)
           maxDepthThreshold: 1.0, // 深度纹理插值的上边缘(默认= 0)

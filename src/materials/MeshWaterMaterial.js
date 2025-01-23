@@ -31,13 +31,14 @@ export default class MeshWaterMaterial extends MeshStandardMaterial {
     // this.noiseSampler.wrapS = this.noiseSampler.wrapT = RepeatWrapping;
     this.rainStrength = 0;
     this.secondsSinceCreated = 0;
-   
+
     // this.map = textureLoader.load(waterMap);
     // this.normalMap = textureLoader.load(waterNormal);
     // this.normalMap.wrapS = RepeatWrapping;
     // this.normalMap.wrapT = RepeatWrapping;
     // this.map.wrapS = RepeatWrapping;
     // this.map.wrapT = RepeatWrapping;
+    this.app = app;
 
     const canvas = document.createElement(`canvas`);
     canvas.width = 32;
@@ -56,13 +57,11 @@ export default class MeshWaterMaterial extends MeshStandardMaterial {
       waterPluginName: `WaterFlow`
     };
 
-    RegisterMaterialPlugin.register(this, [
-      'Core',
-      'ChannelColorStrength',
-      'WaterFlow',
-      'WaterRippling',
-      'Water'
-    ], app);
+    RegisterMaterialPlugin.register(
+      this,
+      ['Core', 'ChannelColorStrength', 'WaterFlow', 'WaterRippling', 'Water'],
+      app
+    );
   }
 
   setRampColor(color) {
@@ -87,5 +86,9 @@ export default class MeshWaterMaterial extends MeshStandardMaterial {
     this.ctx.fillRect(0, 0, 32, 32);
 
     this.rampTexture.needsUpdate = true;
+  }
+
+  clone() {
+    return new this.constructor(this, this.app).copy(this);
   }
 }

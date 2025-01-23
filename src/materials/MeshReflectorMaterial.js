@@ -465,9 +465,9 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     );
   }
 
-  // clone() {
-  //   return new this.constructor(this.gl, this.camera, this.scene).copy(this);
-  // }
+  clone() {
+    return new this.constructor(this.gl, this.camera, this.scene).copy(this);
+  }
 
   // copy(source) {
   //   console.log(source);
