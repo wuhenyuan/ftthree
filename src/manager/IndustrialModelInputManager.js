@@ -732,8 +732,7 @@ export default class IndustrialModelInputManager extends InputManager {
 
           // 接触面异常移除
           if (!flag) {
-            this.app.remove(obj);
-            this.clear();
+            this.loadError(obj);
             return;
           }
 
@@ -745,8 +744,7 @@ export default class IndustrialModelInputManager extends InputManager {
 
             // 无法通过规则移除
             if (!flag1) {
-              this.app.remove(obj);
-              this.clear();
+              this.loadError(obj);
               return;
             }
           }
@@ -767,24 +765,22 @@ export default class IndustrialModelInputManager extends InputManager {
 
           // 碰撞后移除
           if (this.intersectsBox()) {
-            // this.app.industrialRules.removeOnlyType(
-            //   results[0].instanceMesh,
-            //   results[0].object,
-            //   obj,
-            //   moveType,
-            //   results[0].instanceId
-            // );
-            this.app.remove(obj);
-            this.clear();
+            this.loadError(obj);
+            return;
           }
         } else {
-          this.app.remove(obj);
-          this.clear();
+          this.loadError(obj);
+          return;
         }
 
         if (complete) complete(obj);
       }
     });
+  }
+
+  loadError(obj) {
+    this.app.remove(obj);
+    this.clear();
   }
 
   // 执行工业规则
