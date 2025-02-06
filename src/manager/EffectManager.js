@@ -1307,13 +1307,13 @@ class EffectManager {
    * @description 外轮廓高亮某个对象
    * @param {Mesh} object
    */
-  highLightObject(object) {
+  highLightObject(object, isClear = true) {
     const selectObj = object.isProxy ? object.node : object;
     if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
     if (!this.enableOutline) {
       this.enableOutline = true;
     }
-    this._passes.outlinePass.outlineEffect.selection.clear();
+    if (isClear) this._passes.outlinePass.outlineEffect.selection.clear();
     if (selectObj instanceof Object3D) {
       selectObj.traverse(obj => {
         if (obj instanceof Mesh) {
