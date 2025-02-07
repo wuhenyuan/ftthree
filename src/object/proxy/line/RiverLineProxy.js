@@ -17,6 +17,8 @@ export default class RiverLineProxy extends BaseProxy {
     this._removed = false;
     this._isReflect = true;
     this.signRegistUpdate = false;
+    this._waterColor = '#2294ff';
+    this._sunColor = '#fffbf5';
     this.textureLoader = new TextureLoader();
   }
 
@@ -90,24 +92,26 @@ export default class RiverLineProxy extends BaseProxy {
    * 设置/获取太阳光颜色
    */
   set sunColor(value) {
+    this._sunColor = value;
     this.node.style.sunColor = value;
     if (this.line) this.node.lineMaterial.uniforms.sunColor.value = new Color(value);
   }
 
   get sunColor() {
-    return this.node.style.sunColor;
+    return this._sunColor;
   }
 
   /**
    * 设置/获取水面颜色
    */
   set waterColor(value) {
+    this._waterColor = value;
     this.node.style.waterColor = value;
     if (this.line) this.node.lineMaterial.uniforms.waterColor.value = new Color(value);
   }
 
   get waterColor() {
-    return this.node.style.waterColor;
+    return this._waterColor;
   }
 
   /**
