@@ -197,6 +197,7 @@ export default class IndustrialRules {
 
     this.updateTempInstancedMesh(hitMesh);
 
+    // 添加附件同步移动
     if (hitObject.isIndustrialModel) {
       hitObject.addAttachment(targetObject, hitMesh); 
     }

@@ -97,6 +97,16 @@ export default class IndustrialModelProxy extends ModelProxy {
 
   }
 
+  removeFromParent(...agrs) {
+    super.removeFromParent(...agrs);
+    this.off(_transformEvent.type, this.boundUpdatePointsHandler);
+
+
+    ObjectUtils.utilsTraverseData(this, object => {
+      if (object !== this) object.removeFromParent(); // remove child
+    }, undefined, `attachments`);
+  }
+
   attachModel(...agrs) {
     super.attachModel(...agrs);
     this.updatePoints();
