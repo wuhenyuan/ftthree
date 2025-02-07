@@ -1,4 +1,3 @@
-
 const InjectDefineMapping = {
   CUSTOM_MAIN_BEGIN: `void main() {#inject`,
   CUSTOM_DEFINITIONS: `#injectvoid main() {`,
@@ -9,7 +8,7 @@ const InjectDefineMapping = {
   CUSTOM_FRAGMENT_MAP_AFTER: '#inject#include <map_fragment>',
   CUSETOM_FRAGMENT_CLIPPING_BEFORE: '#inject#include <clipping_planes_fragment>',
   CUSETOM_FRAGMENT_LOGDEPTHBUF_BEFORE: '#inject#include <logdepthbuf_fragment>',
-  CUSETOM_FRAGMENT_TONEMAPPING_AFTER: '#include <tonemapping_fragment>#inject',
+  CUSETOM_FRAGMENT_TONEMAPPING_AFTER: '#include <tonemapping_fragment>#inject'
 };
 
 // 转着色类型
@@ -111,7 +110,6 @@ export default class MaterialPluginManager {
       this._collectPointNames('fragment', el.getCustomCode('fragment'));
     });
 
-
     return true;
   }
 
@@ -154,7 +152,7 @@ export default class MaterialPluginManager {
     }
   }
 
-   // 预处理Uniform
+  // 预处理Uniform
   _handlePluginEventPrepareUniforms(parameters) {
     this._uboDeclaration = '';
     this._vertexDeclaration = '';
@@ -179,7 +177,7 @@ export default class MaterialPluginManager {
         for (let j = 0, b = uniforms.ubo; j < b.length; j++) {
           // eslint-disable-next-line no-shadow
           const uniform = b[j];
-        
+
           parameters.uniforms[uniform.name + hash] = {
             get value() {
               return typeof uniform.value === 'function' ? uniform.value() : uniform.value;
@@ -250,16 +248,19 @@ export default class MaterialPluginManager {
           continue;
         }
 
-        injectedCode += `${customCode[pointName]  }\n`;
+        injectedCode += `${customCode[pointName]}\n`;
 
         if (_c[_i]._needAddHash) {
           const uniforms = _c[_i].getUniforms();
           if (uniforms && uniforms.ubo) {
             // eslint-disable-next-line no-loop-func
             uniforms.ubo.forEach(el => {
-              const {name} = el;
-              injectedCode = injectedCode.replaceAll(new RegExp(`\\b${name}\\b`, 'g'), `${name}${_c[_i]._hash}`);
-            })
+              const { name } = el;
+              injectedCode = injectedCode.replaceAll(
+                new RegExp(`\\b${name}\\b`, 'g'),
+                `${name}${_c[_i]._hash}`
+              );
+            });
           }
         }
       }
@@ -268,11 +269,11 @@ export default class MaterialPluginManager {
         // eslint-disable-next-line no-empty
         if (pointName.charAt(0) === '!') {
         } else {
-          const fullPointName = `#define ${  pointName}`;
+          const fullPointName = `#define ${pointName}`;
           if (pointsName.length - 1 === ii) {
-            _code = _code.replace(fullPointName, `\n${  injectedCode}`);
+            _code = _code.replace(fullPointName, `\n${injectedCode}`);
           } else {
-            _code = _code.replace(fullPointName, `\n${  injectedCode  }\n${  fullPointName}`);
+            _code = _code.replace(fullPointName, `\n${injectedCode}\n${fullPointName}`);
           }
         }
       }
@@ -288,7 +289,7 @@ export default class MaterialPluginManager {
     }
 
     // eslint-disable-next-line no-param-reassign
-    injectedCode += `${customCode  }\n`;
+    injectedCode += `${customCode}\n`;
 
     // eslint-disable-next-line consistent-return
     return injectedCode;
@@ -369,5 +370,3 @@ export default class MaterialPluginManager {
 
 MaterialPluginManager.regexShaderInclude = /#include\s*<(.+)>(\((.*)\))*(\[(.*)\])*/g;
 MaterialPluginManager.generateCus = function () {};
-
-

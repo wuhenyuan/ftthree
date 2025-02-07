@@ -1,14 +1,14 @@
 export default class EffectRenderer {
-    constructor(renderer) {
-        this.renderer = renderer;
-    }
+  constructor(renderer) {
+    this.renderer = renderer;
+  }
 
-    render(fsQuad, rederTarget) {
-        if (!fsQuad || !rederTarget) return;
+  render(fsQuad, renderTarget) {
+    if (!fsQuad || !renderTarget) return;
 
-        this.renderer.setRenderTarget( rederTarget );
-        fsQuad.render(this.renderer);
+    this.renderer.setRenderTarget(renderTarget);
+    fsQuad.render(this.renderer);
 
-        this.renderer.setRenderTarget( null );
-    }
+    this.renderer.setRenderTarget(null);
+  }
 }

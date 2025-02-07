@@ -43,7 +43,8 @@ import {
   cloudShadow,
   cloudReprojection,
   cloudUpscale,
-  clouds
+  clouds,
+  aerialPerspectiveWrapper
 } from './shaderChunk';
 
 import DepthRenderer from './DepthRenderer';
@@ -131,13 +132,14 @@ function getFSGeometry() {
   if (fsGeometry && !fsGeometry._isDisposed) return fsGeometry;
   fsGeometry = new BufferGeometry();
   fsGeometry.__name = 'fsGeometry';
-  fsGeometry.setAttribute('position', new Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3));
+  fsGeometry.setAttribute(
+    'position',
+    new Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3)
+  );
   fsGeometry.setAttribute('uv', new Float32BufferAttribute([0, 2, 0, 0, 2, 0], 2));
 
   return fsGeometry;
 }
-
-
 
 const _skyTypeChanged = {
   type: 'skyTypeChanged'
@@ -320,6 +322,7 @@ export default class Sky extends EventDispatcher {
     this._sunLight.name = '__skyLight';
     this._sunLight.position.set(-21213, 0, 21213);
     scene.add(this._sunLight);
+    // window.sunLight = this._sunLight;
     this.spherical.setFromVector3(
       this._sunLight.position.clone().sub(this._sunLight.target.position)
     );
@@ -381,6 +384,7 @@ export default class Sky extends EventDispatcher {
       this.atmosphere.updateScatteringUniforms(dynamicSky.uniforms);
       // if(this.fog) this.fog.updateEffect(effect);
     };
+
     this._skyMesh.material = this._dynamicSkyMaterial;
 
     // this._dynamicSkyMaterial.onBeforeCompile = (shader) => {
@@ -406,47 +410,64 @@ export default class Sky extends EventDispatcher {
       // if(this.fog) this.fog.updateEffect(effect);
     };
 
-    // this._capturedCubeTexture = new WebGLRenderTarget(this._captureResolution.x, this._captureResolution.y, {
-    //     type: FloatType,  // UnsignedShortType FloatType
-    //     generateMipmaps: true
-    // });
-    //
-    // this._capturedCubeTexture = new RenderTargetTexture("SkyCaptureRTT", {
-    //     width: this._captureResolution.x,
-    //     height: this._captureResolution.y
-    // }, scene, true, true, Constants.TEXTURETYPE_HALF_FLOAT, true, Texture.TRILINEAR_SAMPLINGMODE, false);
-    // this._capturedCubeTexture.gammaSpace = false;
-    // this._capturedCubeTexture.renderParticles = false;
-    // this._capturedCubeTexture.renderList.push(this._skyMesh);
-    // if (this.cloud && this.cloud.captureToTexture) this.cloud.captureToTexture(this._capturedCubeTexture);
+    this._capturedCubeTexture = new WebGLRenderTarget(
+      this._captureResolution.x,
+      this._captureResolution.y,
+      {
+        type: FloatType, // UnsignedShortType FloatType
+        generateMipmaps: true
+      }
+    );
 
-    // this._capturedCubeTexture.onBeforeRenderObservable.add(r => {
-    //     switch (this._renderForCapture = true,
-    //         this.captureCameraTarget.copyFrom(this.captureCameraPosition),
-    //         r) {
-    //         case 0:
-    //             this.captureCameraTarget.addInPlaceFromFloats(1, 0, 0);
-    //             break;
-    //         case 1:
-    //             this.captureCameraTarget.addInPlaceFromFloats(-1, 0, 0);
-    //             break;
-    //         case 2:
-    //             this.captureCameraTarget.addInPlaceFromFloats(0, -1, 0);
-    //             break;
-    //         case 3:
-    //             this.captureCameraTarget.addInPlaceFromFloats(0, 1, 0);
-    //             break;
-    //         case 4:
-    //             this.captureCameraTarget.addInPlaceFromFloats(0, 0, 1);
-    //             break;
-    //         case 5:
-    //             this.captureCameraTarget.addInPlaceFromFloats(0, 0, -1);
-    //             break
-    //     }
-    // });
-    // this._capturedCubeTexture.onAfterRenderObservable.add(() => {
-    //     this._renderForCapture = false
-    // });
+    this._capturedCubeTexture = new RenderTargetTexture(
+      'SkyCaptureRTT',
+      {
+        width: this._captureResolution.x,
+        height: this._captureResolution.y
+      },
+      scene,
+      true,
+      true,
+      Constants.TEXTURETYPE_HALF_FLOAT,
+      true,
+      Texture.TRILINEAR_SAMPLINGMODE,
+      false
+    );
+    this._capturedCubeTexture.gammaSpace = false;
+    this._capturedCubeTexture.renderParticles = false;
+    this._capturedCubeTexture.renderList.push(this._skyMesh);
+    if (this.cloud && this.cloud.captureToTexture)
+      this.cloud.captureToTexture(this._capturedCubeTexture);
+
+    this._capturedCubeTexture.onBeforeRenderObservable.add(r => {
+      switch (
+        ((this._renderForCapture = true),
+        this.captureCameraTarget.copyFrom(this.captureCameraPosition),
+        r)
+      ) {
+        case 0:
+          this.captureCameraTarget.addInPlaceFromFloats(1, 0, 0);
+          break;
+        case 1:
+          this.captureCameraTarget.addInPlaceFromFloats(-1, 0, 0);
+          break;
+        case 2:
+          this.captureCameraTarget.addInPlaceFromFloats(0, -1, 0);
+          break;
+        case 3:
+          this.captureCameraTarget.addInPlaceFromFloats(0, 1, 0);
+          break;
+        case 4:
+          this.captureCameraTarget.addInPlaceFromFloats(0, 0, 1);
+          break;
+        case 5:
+          this.captureCameraTarget.addInPlaceFromFloats(0, 0, -1);
+          break;
+      }
+    });
+    this._capturedCubeTexture.onAfterRenderObservable.add(() => {
+      this._renderForCapture = false;
+    });
     this.initPipeline?.();
   }
 
@@ -812,48 +833,84 @@ class Atmosphere extends EventDispatcher {
     };
 
     // Fog
-    // let sizeMRT = new Vector3(32, 32, 8 * Atmosphere.APPassNum), texture;
-    // for (let n = 0; n < Atmosphere.APPassNum; n++) {
-    //     let o = n * 8;
-    //     var mrt = new MultiRenderTarget("aerialPerspectiveLUTMRT" + n, {
-    //         width: sizeMRT.x,
-    //         height: sizeMRT.y
-    //     }, 8, scene, {
-    //         types: new Array(8).fill(Constants.TEXTURETYPE_FLOAT),
-    //         formats: new Array(8).fill(Constants.TEXTUREFORMAT_RGBA),
-    //         targetTypes: [n == 0 ? Constants.TEXTURE_3D : -1, -1, -1, -1, -1, -1, -1, -1],
-    //         layerIndex: [0 + o, 1 + o, 2 + o, 3 + o, 4 + o, 5 + o, 6 + o, 7 + o],
-    //         layerCounts: [n == 0 ? sizeMRT.z : 0, 0, 0, 0, 0, 0, 0, 0],
-    //         generateDepthBuffer: false,
-    //         generateMipMaps: true
-    //     }, ["AerialPerpectiveLUTRtt" + n]);
-    //     n == 0 && (texture = mrt.textures[0],
-    //         texture.wrapU = Texture.CLAMP_ADDRESSMODE,
-    //         texture.wrapV = Texture.CLAMP_ADDRESSMODE,
-    //         texture.wrapR = Texture.CLAMP_ADDRESSMODE);
-    //     for (let a = n == 0 ? 1 : 0; a < 8; a++)
-    //         mrt.setInternalTexture(texture.getInternalTexture(), a, true);
-    //     this._aerialPerspectiveLUTs.push(mrt)
-    // }
+    let sizeMRT = new Vector3(32, 32, 8 * Atmosphere.APPassNum),
+      texture;
+    for (let n = 0; n < Atmosphere.APPassNum; n++) {
+      let o = n * 8;
+      var mrt = new MultiRenderTarget(
+        'aerialPerspectiveLUTMRT' + n,
+        {
+          width: sizeMRT.x,
+          height: sizeMRT.y
+        },
+        8,
+        scene,
+        {
+          types: new Array(8).fill(Constants.TEXTURETYPE_FLOAT),
+          formats: new Array(8).fill(Constants.TEXTUREFORMAT_RGBA),
+          targetTypes: [n == 0 ? Constants.TEXTURE_3D : -1, -1, -1, -1, -1, -1, -1, -1],
+          layerIndex: [0 + o, 1 + o, 2 + o, 3 + o, 4 + o, 5 + o, 6 + o, 7 + o],
+          layerCounts: [n == 0 ? sizeMRT.z : 0, 0, 0, 0, 0, 0, 0, 0],
+          generateDepthBuffer: false,
+          generateMipMaps: true
+        },
+        ['AerialPerpectiveLUTRtt' + n]
+      );
+      n == 0 &&
+        ((texture = mrt.textures[0]),
+        (texture.wrapU = Texture.CLAMP_ADDRESSMODE),
+        (texture.wrapV = Texture.CLAMP_ADDRESSMODE),
+        (texture.wrapR = Texture.CLAMP_ADDRESSMODE));
+      for (let a = n == 0 ? 1 : 0; a < 8; a++)
+        mrt.setInternalTexture(texture.getInternalTexture(), a, true);
+      this._aerialPerspectiveLUTs.push(mrt);
+    }
+    this._aerialPerspectiveWrapper = new FullScreenQuad(
+      new ShaderMaterial({
+        uniforms: aerialPerspectiveWrapper.uniforms,
+        vertexShader: aerialPerspectiveWrapper.vertexShader,
+        fragmentShader: aerialPerspectiveWrapper.fragmentShader
+      })
+    );
+
+    this._aerialPerspectiveWrapper.material.onBeforeRender = () => {
+      aerialPerspectiveWrapper.uniforms.cameraPos.value = camera.position;
+      aerialPerspectiveWrapper.uniforms.sunDirection.value = this._sky.sunDirection;
+      aerialPerspectiveWrapper.uniforms.cameraTarget.value = this._sky.cameraTarget;
+      aerialPerspectiveWrapper.uniforms.cameraUp.value = new Vector3(0, 1.0, 0);
+      staticSky.uniforms.cameraFov.value = MathUtils.degToRad(camera.fov);
+      aerialPerspectiveWrapper.uniforms.cameraClip.value = this._sky.cameraClip;
+      aerialPerspectiveWrapper.uniforms.layerOffset.value = this._aerialLayerOffset;
+      aerialPerspectiveWrapper.uniforms.tSampler.value = this.transmittanceLUT.texture;
+      aerialPerspectiveWrapper.uniforms.msSampler.value = this.multiScatteringLUT.texture;
+    };
     // this._aerialPerspectiveWrapper = new EffectWrapper({
-    //     engine: engine,
-    //     vertexShader: aerialPerspective_vs,
-    //     fragmentShader: aerialPerspective_fs,
-    //     uniformNames: ["cameraPos", "sunDirection", "cameraTarget", "cameraFov", "iResolution", "layerOffset", ...Atmosphere.scatteringUniforms],
-    //     samplerNames: ["tSampler", "msSampler"]
+    //   engine: engine,
+    //   vertexShader: aerialPerspective_vs,
+    //   fragmentShader: aerialPerspective_fs,
+    //   uniformNames: [
+    //     'cameraPos',
+    //     'sunDirection',
+    //     'cameraTarget',
+    //     'cameraFov',
+    //     'iResolution',
+    //     'layerOffset',
+    //     ...Atmosphere.scatteringUniforms
+    //   ],
+    //   samplerNames: ['tSampler', 'msSampler']
     // });
     // this._aerialPerspectiveWrapper.onApplyObservable.add(() => {
-    //     let effect = this._aerialPerspectiveWrapper.effect;
-    //     effect.setVector3("iResolution", sizeMRT);
-    //     effect.setTexture("tSampler", this.transmittanceLUT);
-    //     effect.setTexture("msSampler", this.multiScatteringLUT);
-    //     effect.setVector3("cameraPos", scene.activeCamera.position);
-    //     effect.setVector3("cameraTarget", scene.activeCamera.target);
-    //     effect.setFloat("cameraFov", scene.activeCamera.fov);
-    //     effect.setVector3("sunDirection", this._sky.sunDirection);
-    //     effect.setFloat("layerOffset", this._aerialLayerOffset);
-    //     this.updateScatteringUniforms(effect);
-    // })
+    //   let effect = this._aerialPerspectiveWrapper.effect;
+    //   effect.setVector3('iResolution', sizeMRT);
+    //   effect.setTexture('tSampler', this.transmittanceLUT);
+    //   effect.setTexture('msSampler', this.multiScatteringLUT);
+    //   effect.setVector3('cameraPos', scene.activeCamera.position);
+    //   effect.setVector3('cameraTarget', scene.activeCamera.target);
+    //   effect.setFloat('cameraFov', scene.activeCamera.fov);
+    //   effect.setVector3('sunDirection', this._sky.sunDirection);
+    //   effect.setFloat('layerOffset', this._aerialLayerOffset);
+    //   this.updateScatteringUniforms(effect);
+    // });
   }
   // 大气散射参数
   updateScatteringUniforms(u) {
