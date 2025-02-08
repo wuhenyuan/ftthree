@@ -147,7 +147,7 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   get angle() {
-    return this.node.angle;
+    return MathTool.radianToAngle(this.node.angle);
   }
 
   set penumbra(value) {
@@ -155,7 +155,7 @@ export default class SpotLightProxy extends LightProxy {
   }
 
   get penumbra() {
-    return this._penumbra;
+    return this.node.penumbra;
   }
 
   set decay(value) {
