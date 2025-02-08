@@ -1,4 +1,4 @@
-import { Euler } from 'three';
+import { MathUtils } from 'three';
 import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 // eslint-disable-next-line import/no-cycle
 import { SideMapping, WrapMapping } from '../../enum';
@@ -31,7 +31,7 @@ export default class StandardStyle extends MaterialStyle {
     this._roughnessMap = null;
     this._envMap = null;
     this._envMapIntensity = null;
-    this._envMapRotation = new Euler(0, 0, 0);
+    this._envMapRotation = { x: 0, y: 0, z: 0 };
     this._bumpMap = null;
     this._bumpScale = null;
     this._normalMap = null;
@@ -364,17 +364,19 @@ export default class StandardStyle extends MaterialStyle {
   }
 
   /**
-   * @description 设置/获取环境贴图强度
-   * @param {number} value - 强度
+   * @description
+   * @param {number} value
    */
   set envMapRotation(value) {
     const _value = BaseUtils.parseFloat(value);
-    this._envMapRotation.y = _value;
+    this._envMapRotation.y = MathUtils.degToRad(_value);
     this.handleCommonProperty('envMapRotation', this._envMapRotation);
   }
 
   get envMapRotation() {
-    return this._envMapRotation || this.object.node?.material?.envMapRotation;
+    return (
+      this._envMapRotation.y || MathUtils.radToDeg(this.object.node?.material?.envMapRotation.y)
+    );
   }
 
   /**
