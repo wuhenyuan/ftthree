@@ -375,7 +375,8 @@ export default class StandardStyle extends MaterialStyle {
 
   get envMapRotation() {
     return (
-      this._envMapRotation.y || MathUtils.radToDeg(this.object.node?.material?.envMapRotation.y)
+      MathUtils.radToDeg(this._envMapRotation.y) ||
+      MathUtils.radToDeg(this.object.node?.material?.envMapRotation.y)
     );
   }
 
