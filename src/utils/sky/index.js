@@ -163,10 +163,18 @@ export default class Sky extends EventDispatcher {
   _type = Sky.SKY_DYNAMIC; // 默认是动态天空
   set type(type) {
     this._type = type;
-    this._type == Sky.SKY_STATIC
-      ? (this._skyMesh.material = this._staticSkyMaterial)
-      : (this._skyMesh.material = this._dynamicSkyMaterial),
-      this.dispatchEvent(_skyTypeChanged);
+    // this._type == Sky.SKY_STATIC
+    //   ? (this._skyMesh.material = this._staticSkyMaterial)
+    //   : (this._skyMesh.material = this._dynamicSkyMaterial),
+    //   this.dispatchEvent(_skyTypeChanged);
+    if (this._type === Sky.SKY_STATIC) {
+      this._skyMesh.material = this._staticSkyMaterial;
+      this._capturedCubeTexture.refreshRate = 0;
+    } else {
+      this._skyMesh.material = this._dynamicSkyMaterial;
+      this._capturedCubeTexture.refreshRate = 1;
+    }
+    this.dispatchEvent(_skyTypeChanged);
   }
 
   _sunLight;
@@ -214,6 +222,7 @@ export default class Sky extends EventDispatcher {
   set skyColor(source) {
     this._skyColor.copy(source);
   }
+
   get skyColor() {
     return this._skyColor;
   }
@@ -225,6 +234,35 @@ export default class Sky extends EventDispatcher {
     return this._sunColor;
   }
 
+  set sunColor(source) {
+    this._sunColor.copy(source);
+  }
+
+  _atmosphereAffectsSunColor;
+  get atmosphereAffectsSunColor() {
+    return this._atmosphereAffectsSunColor;
+  }
+
+  set atmosphereAffectsSunColor(val) {
+    this._atmosphereAffectsSunColor = !!val;
+  }
+
+  _sunAffectSky = false;
+  get sunAffectSky() {
+    return this._sunAffectSky;
+  }
+
+  set sunAffectSky(val) {
+    if (this._sunAffectSky === val) return;
+
+    // this.exposure = val ? this.sunIntensity * Math.max(Math.sin(), 0.05) : 5;
+
+    const sunIntensity = this.sunLight.intensity;
+    this.exposure = val
+      ? sunIntensity * Math.max(Math.sin(((dayTime - 6) / 12) * Math.PI), 0.05)
+      : 5;
+  }
+
   _skyExposure = 1; // 天空曝光等级
   get skyExposure() {
     return this._skyExposure;
@@ -232,7 +270,7 @@ export default class Sky extends EventDispatcher {
 
   lunarPhase = 0;
 
-  // 整体曝光等级
+  // 整体曝光等级, dayExposure
   _exposure = 1;
   get exposure() {
     return this._exposure;
@@ -296,6 +334,10 @@ export default class Sky extends EventDispatcher {
     return this._effectRenderer;
   }
 
+  get fogs() {
+    return this._fogs;
+  }
+
   resize(width, height) {
     this._pixelRatio = this.renderer.getPixelRatio();
     this._depthRenderer &&
@@ -345,6 +387,7 @@ export default class Sky extends EventDispatcher {
 
     this._atmosphere = new Atmosphere(this);
     this._cloud = new Cloud(this);
+    this._fog = new Fog();
 
     const textures = this.loadTextures();
     this._dynamicSkyMaterial = new ShaderMaterial({
@@ -419,55 +462,55 @@ export default class Sky extends EventDispatcher {
       }
     );
 
-    this._capturedCubeTexture = new RenderTargetTexture(
-      'SkyCaptureRTT',
-      {
-        width: this._captureResolution.x,
-        height: this._captureResolution.y
-      },
-      scene,
-      true,
-      true,
-      Constants.TEXTURETYPE_HALF_FLOAT,
-      true,
-      Texture.TRILINEAR_SAMPLINGMODE,
-      false
-    );
-    this._capturedCubeTexture.gammaSpace = false;
-    this._capturedCubeTexture.renderParticles = false;
-    this._capturedCubeTexture.renderList.push(this._skyMesh);
-    if (this.cloud && this.cloud.captureToTexture)
-      this.cloud.captureToTexture(this._capturedCubeTexture);
+    // this._capturedCubeTexture = new RenderTargetTexture(
+    //   'SkyCaptureRTT',
+    //   {
+    //     width: this._captureResolution.x,
+    //     height: this._captureResolution.y
+    //   },
+    //   scene,
+    //   true,
+    //   true,
+    //   Constants.TEXTURETYPE_HALF_FLOAT,
+    //   true,
+    //   Texture.TRILINEAR_SAMPLINGMODE,
+    //   false
+    // );
+    // this._capturedCubeTexture.gammaSpace = false;
+    // this._capturedCubeTexture.renderParticles = false;
+    // this._capturedCubeTexture.renderList.push(this._skyMesh);
+    // if (this.cloud && this.cloud.captureToTexture)
+    //   this.cloud.captureToTexture(this._capturedCubeTexture);
 
-    this._capturedCubeTexture.onBeforeRenderObservable.add(r => {
-      switch (
-        ((this._renderForCapture = true),
-        this.captureCameraTarget.copyFrom(this.captureCameraPosition),
-        r)
-      ) {
-        case 0:
-          this.captureCameraTarget.addInPlaceFromFloats(1, 0, 0);
-          break;
-        case 1:
-          this.captureCameraTarget.addInPlaceFromFloats(-1, 0, 0);
-          break;
-        case 2:
-          this.captureCameraTarget.addInPlaceFromFloats(0, -1, 0);
-          break;
-        case 3:
-          this.captureCameraTarget.addInPlaceFromFloats(0, 1, 0);
-          break;
-        case 4:
-          this.captureCameraTarget.addInPlaceFromFloats(0, 0, 1);
-          break;
-        case 5:
-          this.captureCameraTarget.addInPlaceFromFloats(0, 0, -1);
-          break;
-      }
-    });
-    this._capturedCubeTexture.onAfterRenderObservable.add(() => {
-      this._renderForCapture = false;
-    });
+    // this._capturedCubeTexture.onBeforeRenderObservable.add(r => {
+    //   switch (
+    //     ((this._renderForCapture = true),
+    //     this.captureCameraTarget.copy(this.captureCameraPosition),
+    //     r)
+    //   ) {
+    //     case 0:
+    //       this.captureCameraTarget.addInPlaceFromFloats(1, 0, 0);
+    //       break;
+    //     case 1:
+    //       this.captureCameraTarget.addInPlaceFromFloats(-1, 0, 0);
+    //       break;
+    //     case 2:
+    //       this.captureCameraTarget.addInPlaceFromFloats(0, -1, 0);
+    //       break;
+    //     case 3:
+    //       this.captureCameraTarget.addInPlaceFromFloats(0, 1, 0);
+    //       break;
+    //     case 4:
+    //       this.captureCameraTarget.addInPlaceFromFloats(0, 0, 1);
+    //       break;
+    //     case 5:
+    //       this.captureCameraTarget.addInPlaceFromFloats(0, 0, -1);
+    //       break;
+    //   }
+    // });
+    // this._capturedCubeTexture.onAfterRenderObservable.add(() => {
+    //   this._renderForCapture = false;
+    // });
     this.initPipeline?.();
   }
 
@@ -545,7 +588,7 @@ Object.defineProperties(Sky.prototype, {
       this.onBeforeRender = () => {
         this.update();
         this.atmosphere.update();
-        this.fog?.update();
+        this.fog?.update?.();
         this.cloud?.update();
       };
       this._depthRenderer.addEventListener(_onAfterRender.type, () => {
@@ -577,11 +620,18 @@ Object.defineProperties(Sky.prototype, {
 
       this._sunDirection.copy(this.sunLight._direction);
 
-      let s = getSunColorScale(this._sunDirection);
-      this._sunLight.color = this.sunColor.clone().multiply(s);
+      // 大气是否影响太阳光
+      if (this._atmosphereAffectsSunColor) {
+        let s = getSunColorScale(this._sunDirection);
+        this._sunLight.color = this.sunColor.clone().multiply(s);
+      } else {
+        this._sunLight.color.copy(this._sunColor);
+      }
 
+      // 更新曝光
       this._nightExposure = 0.35 + 0.25 * (1 - Math.abs(this.lunarPhase) / Math.PI) * this.exposure;
-      this._skyExposure = 4.5 * this.exposure;
+      // this._skyExposure = 4.5 * this.exposure;
+      this._skyExposure = this.exposure;
       this.sunDirection.y < -0.05
         ? (this._skyExposure = this._nightExposure)
         : this.sunDirection.y < 0.05 &&
@@ -745,7 +795,7 @@ class Atmosphere extends EventDispatcher {
   }
   _aerialPerspectiveLUTs = [];
   get aerialPerspectiveLUT() {
-    return this._aerialPerspectiveLUTs[0].textures[0];
+    return this._aerialPerspectiveLUTs[0].texture[0];
   }
   _transmittanceWrapper;
   _multiScatteringWrapper;
@@ -837,32 +887,39 @@ class Atmosphere extends EventDispatcher {
       texture;
     for (let n = 0; n < Atmosphere.APPassNum; n++) {
       let o = n * 8;
-      var mrt = new MultiRenderTarget(
-        'aerialPerspectiveLUTMRT' + n,
-        {
-          width: sizeMRT.x,
-          height: sizeMRT.y
-        },
+      // var mrt = new MultiRenderTarget(
+      //   'aerialPerspectiveLUTMRT' + n,
+      //   {
+      //     width: sizeMRT.x,
+      //     height: sizeMRT.y
+      //   },
+      //   8,
+      //   scene,
+      //   {
+      //     types: new Array(8).fill(Constants.TEXTURETYPE_FLOAT),
+      //     formats: new Array(8).fill(Constants.TEXTUREFORMAT_RGBA),
+      //     targetTypes: [n == 0 ? Constants.TEXTURE_3D : -1, -1, -1, -1, -1, -1, -1, -1],
+      //     layerIndex: [0 + o, 1 + o, 2 + o, 3 + o, 4 + o, 5 + o, 6 + o, 7 + o],
+      //     layerCounts: [n == 0 ? sizeMRT.z : 0, 0, 0, 0, 0, 0, 0, 0],
+      //     generateDepthBuffer: false,
+      //     generateMipMaps: true
+      //   },
+      //   ['AerialPerpectiveLUTRtt' + n]
+      // );
+      const mrt = this.createMultiRenderTarget(
+        { width: sizeMRT.x, height: sizeMRT.y },
         8,
-        scene,
-        {
-          types: new Array(8).fill(Constants.TEXTURETYPE_FLOAT),
-          formats: new Array(8).fill(Constants.TEXTUREFORMAT_RGBA),
-          targetTypes: [n == 0 ? Constants.TEXTURE_3D : -1, -1, -1, -1, -1, -1, -1, -1],
-          layerIndex: [0 + o, 1 + o, 2 + o, 3 + o, 4 + o, 5 + o, 6 + o, 7 + o],
-          layerCounts: [n == 0 ? sizeMRT.z : 0, 0, 0, 0, 0, 0, 0, 0],
-          generateDepthBuffer: false,
-          generateMipMaps: true
-        },
-        ['AerialPerpectiveLUTRtt' + n]
+        new Array(8).fill(FloatType),
+        new Array(8).fill(RGBAFormat),
+        new Array(8).fill('aerialPerspectiveLUTMRT').map((v, i) => `${v}${i}`)
       );
-      n == 0 &&
-        ((texture = mrt.textures[0]),
-        (texture.wrapU = Texture.CLAMP_ADDRESSMODE),
-        (texture.wrapV = Texture.CLAMP_ADDRESSMODE),
-        (texture.wrapR = Texture.CLAMP_ADDRESSMODE));
-      for (let a = n == 0 ? 1 : 0; a < 8; a++)
-        mrt.setInternalTexture(texture.getInternalTexture(), a, true);
+      // n == 0 &&
+      //   ((texture = mrt.texture[0]),
+      //   (texture.wrapU = Texture.CLAMP_ADDRESSMODE),
+      //   (texture.wrapV = Texture.CLAMP_ADDRESSMODE),
+      //   (texture.wrapR = Texture.CLAMP_ADDRESSMODE));
+      // for (let a = n == 0 ? 1 : 0; a < 8; a++)
+      // mrt.setInternalTexture(texture.getInternalTexture(), a, true);
       this._aerialPerspectiveLUTs.push(mrt);
     }
     this._aerialPerspectiveWrapper = new FullScreenQuad(
@@ -911,6 +968,28 @@ class Atmosphere extends EventDispatcher {
     //   effect.setFloat('layerOffset', this._aerialLayerOffset);
     //   this.updateScatteringUniforms(effect);
     // });
+  }
+
+  createMultiRenderTarget(size, count, types, formats, names, generateDepthBuffer = false) {
+    const renderTarget = new WebGLMultipleRenderTargets(size.width, size.height, count);
+
+    renderTarget.depthBuffer = generateDepthBuffer;
+
+    for (let i = 0, il = renderTarget.texture.length; i < il; i++) {
+      renderTarget.texture[i].name = names[i];
+
+      renderTarget.texture[i].format = formats[i];
+      renderTarget.texture[i].type = types[i];
+
+      renderTarget.texture[i].minFilter = LinearFilter;
+      renderTarget.texture[i].magFilter = LinearFilter;
+      renderTarget.texture[i].unpackAlignment = 1;
+      renderTarget.texture[i].wrapS = renderTarget.texture[i].wrapT = RepeatWrapping;
+
+      renderTarget.texture[i].needsUpdate = true;
+    }
+
+    return renderTarget;
   }
   // 大气散射参数
   updateScatteringUniforms(u) {
@@ -1487,6 +1566,17 @@ Object.defineProperties(Cloud.prototype, {
     writable: false
   }
 });
+
+class Fog extends EventDispatcher {
+  constructor(sky) {
+    super();
+    this._sky = sky;
+  }
+
+  update() {}
+
+  updateEffect() {}
+}
 
 function PerspectiveFovLHToRef(
   camera,

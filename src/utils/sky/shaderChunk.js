@@ -3099,6 +3099,7 @@ export const aerialPerspectiveWrapper = {
     cameraUp: { value: new Vector3(0, 1, 0) },
     cameraFov: { value: null },
     // cameraBeta: { value: null },
+    cameraClip: { vlaue: null },
     iResolution: { value: null },
     layerOffset: { value: 0 },
     tSampler: { value: null },
