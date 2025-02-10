@@ -17,6 +17,8 @@ export const _pointerMoveEvent = { type: 'pointerMove' }; // 指针移动事件�
 
 export const _historyChangedEvent = { type: 'historyChanged' }; // 历史记录发生改变后触发事件
 
+export const _deleteTrackForObject3dEvent = { type: 'deleteTrackForObject3d' }; // 动画属性跟随对象的被移除触发事件
+
 /* ------------------Proxy Object | Object3d | TransformController---------------------*/
 export const _transformEvent = { type: 'transform' }; // 对象矩阵发生变换触发事件
 

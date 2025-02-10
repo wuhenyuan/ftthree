@@ -64,8 +64,18 @@ export default class BaseTrack {
 
     if (this.target && this.target.isProxy) {
       const object = ObjectUtils.utilsFindParent(this.target, obj => !obj.parent);
+      const scope  = this;
       object.one(_removeFromParentEvent.type, () => {
-        if (!this._isDisposed) this.owner.remove(this.id);
+        if (!scope._isDisposed) {
+          const owner0 = scope.owner;
+          scope.owner.remove(scope.id);
+
+          owner0.owner.app.eventsManger.emitDeleteTrackForObject3dEvent({ trackId: scope.id, animationId: owner0.id, property: scope.property });
+
+          // if (!owner0.tracks.length) {
+          //   owner0.owner.delete(owner0.id);
+          // }
+        }
       });
     }
   }
@@ -223,9 +233,9 @@ export default class BaseTrack {
   }
 
    /**
-   * @description 移除属性内容
-   * @param {object|Array<object>|string} values - 时间点内容
-   */
+    * @description 移除属性内容
+    * @param {object|Array<object>|string} values - 时间点内容
+    */
   remove(values) {
     const _values = this.valuesToArray(values);
     _values.forEach(el => {
@@ -305,7 +315,7 @@ export default class BaseTrack {
     const offset = accuIndex * stride + stride;
 
     for (let i = stride, e = stride + stride; i !== e; ++i) {
-      if (buffer[i] !== buffer[i + stride] || forceUpdate) {
+      if (buffer[i] !== buffer[i + stride] || this.propertyObject[this.propertyName] !== buffer[i + stride] || forceUpdate) {
         // 更新代理信息
         this.setCurrValue(buffer, offset);
         break;
