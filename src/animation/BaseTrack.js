@@ -68,12 +68,14 @@ export default class BaseTrack {
       object.one(_removeFromParentEvent.type, () => {
         if (!scope._isDisposed) {
           const owner0 = scope.owner;
+          // eslint-disable-next-line no-shadow
+          const targetId = scope.target.id;
           scope.owner.remove(scope.id);
 
           owner0.owner.app.eventsManger.emitDeleteTrackForObject3dEvent({ 
             trackId: scope.id, 
             animationId: owner0.id, 
-            targetId: scope.target.id,
+            targetId,
             property: scope.property,
           });
 
