@@ -70,7 +70,12 @@ export default class BaseTrack {
           const owner0 = scope.owner;
           scope.owner.remove(scope.id);
 
-          owner0.owner.app.eventsManger.emitDeleteTrackForObject3dEvent({ trackId: scope.id, animationId: owner0.id, property: scope.property });
+          owner0.owner.app.eventsManger.emitDeleteTrackForObject3dEvent({ 
+            trackId: scope.id, 
+            animationId: owner0.id, 
+            targetId: scope.target.id,
+            property: scope.property,
+          });
 
           // if (!owner0.tracks.length) {
           //   owner0.owner.delete(owner0.id);
