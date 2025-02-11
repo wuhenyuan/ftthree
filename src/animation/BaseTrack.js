@@ -54,7 +54,7 @@ export default class BaseTrack {
     // 当前值
     this._currValue = 0;
     this.valueSize = this._getValueSize();
-    
+
     this.buffer = this._getBuffer();
     this._origIndex = 3;
     this._addIndex = 4;
@@ -64,17 +64,18 @@ export default class BaseTrack {
 
     if (this.target && this.target.isProxy) {
       const object = ObjectUtils.utilsFindParent(this.target, obj => !obj.parent);
-      const scope  = this;
+      const scope = this;
       object.one(_removeFromParentEvent.type, () => {
         if (!scope._isDisposed) {
           const owner0 = scope.owner;
           scope.owner.remove(scope.id);
 
-          owner0.owner.app.eventsManger.emitDeleteTrackForObject3dEvent({ 
-            trackId: scope.id, 
-            animationId: owner0.id, 
+          owner0.owner.app.eventsManger.emitDeleteTrackForObject3dEvent({
+            trackId: scope.id,
+            animationId: owner0.id,
+            objectId: object.id,
             targetId,
-            property: scope.property,
+            property: scope.property
           });
 
           // if (!owner0.tracks.length) {
@@ -124,7 +125,7 @@ export default class BaseTrack {
     if (
       this.valueType === ValueTypes.Boolean ||
       this.valueType === ValueTypes.String ||
-      this.valueType === ValueTypes.Color || 
+      this.valueType === ValueTypes.Color ||
       this.valueType === ValueTypes.State
     ) {
       buffer = new Array(valueSize * 5);
@@ -237,10 +238,10 @@ export default class BaseTrack {
     return this;
   }
 
-   /**
-    * @description 移除属性内容
-    * @param {object|Array<object>|string} values - 时间点内容
-    */
+  /**
+   * @description 移除属性内容
+   * @param {object|Array<object>|string} values - 时间点内容
+   */
   remove(values) {
     const _values = this.valuesToArray(values);
     _values.forEach(el => {
@@ -320,7 +321,11 @@ export default class BaseTrack {
     const offset = accuIndex * stride + stride;
 
     for (let i = stride, e = stride + stride; i !== e; ++i) {
-      if (buffer[i] !== buffer[i + stride] || (this.propertyObject[this.propertyName] !== buffer[i + stride] && this.isStateTrack) || forceUpdate) {
+      if (
+        buffer[i] !== buffer[i + stride] ||
+        (this.propertyObject[this.propertyName] !== buffer[i + stride] && this.isStateTrack) ||
+        forceUpdate
+      ) {
         // 更新代理信息
         this.setCurrValue(buffer, offset);
         break;
@@ -364,11 +369,11 @@ export default class BaseTrack {
     } else if (this.valueType === ValueTypes.Color) {
       interpolant = new ColorLinearInterpolant(null, null, null, null);
       this._setIdentity = this._setAdditiveIdentityOther;
-    } 
+    }
     // else if (this.valueType === ValueTypes.State) {
     //   interpolant = null;
     //   this._setIdentity = null;
-    // } 
+    // }
     else {
       interpolant = new LinearInterpolant(null, null, null, null);
       this._setIdentity = this._setAdditiveIdentityNumeric;
@@ -387,7 +392,7 @@ export default class BaseTrack {
     }
 
     for (let i = 0; i !== stride; ++i) {
-        buffer[offset + i] = buffer[i];
+      buffer[offset + i] = buffer[i];
     }
   }
 
