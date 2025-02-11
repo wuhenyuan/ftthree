@@ -315,7 +315,7 @@ export default class BaseTrack {
     const offset = accuIndex * stride + stride;
 
     for (let i = stride, e = stride + stride; i !== e; ++i) {
-      if (buffer[i] !== buffer[i + stride] || this.propertyObject[this.propertyName] !== buffer[i + stride] || forceUpdate) {
+      if (buffer[i] !== buffer[i + stride] || (this.propertyObject[this.propertyName] !== buffer[i + stride] && this.isStateTrack) || forceUpdate) {
         // 更新代理信息
         this.setCurrValue(buffer, offset);
         break;
