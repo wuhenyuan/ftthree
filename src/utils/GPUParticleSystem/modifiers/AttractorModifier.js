@@ -1,0 +1,54 @@
+/* eslint-disable no-throw-literal */
+/* eslint-disable import/prefer-default-export */
+import { Matrix4, Vector4 } from 'three';
+import { Modifier } from './Modifier';
+import { ModifierBitFlags } from './bit-flags';
+
+export class AttractorModifier extends Modifier {
+  bitFlag = ModifierBitFlags.ATTRACTOR;
+
+  defines = {
+    MOD_ATTRACTORS: true
+  };
+
+  attractors = [];
+
+  constructor() {
+    const matrix = new Matrix4();
+
+    for (let i = 0; i < matrix.elements.length; ++i) {
+      matrix.elements[i] = 0;
+    }
+
+    super(matrix, 'uModAttractors');
+  }
+
+  addAttractor(position, force) {
+    const attractorCount = this.attractors.length;
+
+    if (attractorCount >= 4) {
+      throw 'Only 4 attractors allowed';
+    }
+
+    this.attractors.push(new Vector4(position.x, position.y, position.z, force));
+
+    const start = attractorCount * 4;
+
+    this.value.elements[start + 0] = position.x;
+    this.value.elements[start + 1] = position.y;
+    this.value.elements[start + 2] = position.z;
+    this.value.elements[start + 3] = force;
+  }
+
+  removeAttractorAtIndex(index) {
+    if (index > 3) {
+      throw 'Index must be less than 4. Only 4 attractors are supported.';
+    }
+
+    const start = index * 4;
+    this.value.elements[start + 0] = 0;
+    this.value.elements[start + 1] = 0;
+    this.value.elements[start + 2] = 0;
+    this.value.elements[start + 3] = 0;
+  }
+}
