@@ -66,7 +66,7 @@ export default class GlossStyle extends StandardStyle {
     target,
     props = [
       'map',
-      'metalnessMap',
+      // 'metalnessMap',
       'envMap',
       'bumpMap',
       'normalMap',
@@ -75,7 +75,7 @@ export default class GlossStyle extends StandardStyle {
       'aoMap',
       'alphaMap',
       'mapIntensity',
-      'metalness',
+      // 'metalness',
       'side',
       'envMapIntensity',
       'envMapRotation',
