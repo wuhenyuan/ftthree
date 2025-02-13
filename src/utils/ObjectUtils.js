@@ -76,7 +76,6 @@ class ObjectUtils {
     return result;
   }
 
-
   /**
    * 根据条件查找物体所有父级节点
    *
@@ -201,8 +200,7 @@ class ObjectUtils {
 
       Object.keys(geometry.attributes).forEach(el => {
         if (geometry.attributes[el].data) geometry.attributes[el].data = undefined;
-        else 
-          geometry.attributes[el].array = undefined;
+        else geometry.attributes[el].array = undefined;
       });
 
       if (!obj.isPolygonMesh) {
@@ -1322,6 +1320,17 @@ class ObjectUtils {
     return object
       .localToWorld(dir)
       .sub(object.localToWorld(new Vector3(0, 0, 0)))
+      .normalize();
+  }
+
+  /**
+   * 世界方向转换为物体方向
+   *
+   */
+  static utilsDirWorldToLocal(dir, object) {
+    return object
+      .worldToLocal(dir)
+      .sub(object.worldToLocal(new Vector3(0, 0, 0)))
       .normalize();
   }
 

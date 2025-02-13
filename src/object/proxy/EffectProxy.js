@@ -327,6 +327,11 @@ export default class EffectProxy extends RevealProxy {
         curStyle.add(objects[i]);
       }
     }
+
+    if (objects.length > 1) {
+      curStyle.unshiftObject(this);
+    }
+
     curStyle.enter();
 
     // eslint-disable-next-line consistent-return

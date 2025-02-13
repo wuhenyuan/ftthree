@@ -1,8 +1,9 @@
-import { Camera, Vector3 } from 'three';
+import { Camera, Matrix4, Vector3 } from 'three';
 import MeshReflectorMaterial from '../../materials/MeshReflectorMaterial';
 // import MaterialStyle from './MaterialStyle';
 import StandardStyle from './StandardStyle';
 import { BaseUtils, ObjectUtils } from '../../utils';
+import { EPS } from '../../constants';
 
 export default class MirrorStyle extends StandardStyle {
   static type = 'Mirror'; // 样式类型
@@ -72,23 +73,25 @@ export default class MirrorStyle extends StandardStyle {
       const normal = new Vector3()
         .fromBufferAttribute(target.geometry.attributes.normal, 0)
         .normalize();
+
+      this.adjustTranslate(target, normal);
       const material = new MeshReflectorMaterial(
         this.object.app.renderer,
         this.object.app.activeCamera,
         this.object.app.scene,
         target,
         {
-          mixBlur: 0.5, // 混合模糊 [0,1]
+          mixBlur: 2, // 混合模糊 [0,1]
           mixStrength: 1.5, // 反射强度
           mixContrast: 1.0, // 反射对比
           resolution: 1024, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
-          blur: [400, 100], // 模糊地面反射(宽度，高度)，0跳过模糊
+          blur: [300, 30], // 模糊地面反射(宽度，高度)，0跳过模糊
           minDepthThreshold: 0.7, // 深度纹理插值的下边缘(默认= 0)
           maxDepthThreshold: 1.0, // 深度纹理插值的上边缘(默认= 0)
-          depthScale: 1, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
+          depthScale: 2, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
           planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
           bufferSamples: 8,
-          depthToBlurRatioBias: 0.25
+          depthToBlurRatioBias: 0.5
         }
         // this.editor?.viewer?.composer?.bloomComposer
       );
@@ -116,6 +119,42 @@ export default class MirrorStyle extends StandardStyle {
 
     target._reflector.material.visible = true;
     target.material = target._reflector.material;
+  }
+
+  // 调整偏移 解决反射偏差问题
+  adjustTranslate(target, normal) {
+    if (target.geometry?._signAdjustTranslate) return;
+    target.geometry._signAdjustTranslate = true;
+    target.geometry.computeBoundingBox();
+    const size = target.geometry.boundingBox.getSize(new Vector3());
+    const dimensions = ['x', 'y', 'z'];
+    const minDimension = dimensions.reduce(
+      (min, dim) => (size[dim] < size[min] ? dim : min),
+      dimensions[0]
+    );
+
+    const offset = target.geometry.boundingBox.min[minDimension];
+
+    if (size[minDimension] < EPS) {
+      const _normal = normal
+        .clone()
+        .multiplyScalar(offset * -1);
+      const _m1 = new Matrix4().makeTranslation(_normal);
+      target.geometry.applyMatrix4(_m1);
+
+      const _normalW = ObjectUtils.utilsDirLocalToWorld(_normal.normalize(), target);
+
+      const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
+
+      const proxy = this.object.app.getObjectById(target.userData.__pId);
+
+      if (proxy) {
+        const {position} = proxy;
+        _normalL.multiplyScalar(offset);
+        proxy.position = [ position[0] + _normalL.x, position[1] + _normalL.y, position[2] + _normalL.z ];
+      }
+
+    }
   }
 
   // 材质被切换后处理
