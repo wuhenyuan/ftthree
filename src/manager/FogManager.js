@@ -1,5 +1,8 @@
 import { Fog, Group, Object3D, Color, ShaderChunk } from 'three';
 import ObjectUtils from '../utils/ObjectUtils';
+// eslint-disable-next-line import/no-cycle
+import RegisterMaterialPlugin from '../materialPlugin';
+import { _sceneLoadingEvent } from '../events';
 
 // 全局高度雾参数控制
 const FogHeightProps = {
@@ -35,6 +38,23 @@ class FogManager {
     this.scene = scene;
     this.animationManager = animationManager;
     this.fog = this.app.scene.fog;
+    this.initEvent();
+  }
+
+  enableCustomFog() {
+    const { sky } = this.app.sky;
+    return (
+      sky.atmosphere.aerialPerspectiveEnabled ||
+      sky.fog.fogData.density > 0 ||
+      sky.fog.fog2Data.density > 0
+    );
+  }
+
+  initEvent() {
+    this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
+      if (ev.progress < 1) return;
+      if (this.enableCustomFog) this.setCustomFog();
+    });
   }
 
   /**
@@ -99,6 +119,18 @@ class FogManager {
     }
   }
 
+  setCustomFog() {
+    this.app.scene.traverse(el => {
+      if (el.isMesh) {
+        const { material } = el;
+        if (!material.isMeshStandardMaterial) return;
+        // 共享材质，重复添加等
+        if (material._pluginManager && material._pluginManager.pluginInstalled('Fog')) return;
+        RegisterMaterialPlugin.register(material, ['Fog'], this.app);
+      }
+    });
+  }
+
   // fix:fog置空后材质编译雾化效果仍存在的Bug
   updateSceneMaterial() {
     if (this.scene.children.length > 0) {
@@ -111,6 +143,7 @@ class FogManager {
 
   updateMaterial(child, i) {
     const mesh = child;
+
     if (mesh.isMesh && mesh.name !== 'skybox' && mesh.type !== 'Reflector') {
       mesh.material.fog = this.enabled;
       mesh.material.needsUpdate = true;

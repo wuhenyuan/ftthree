@@ -44,6 +44,8 @@ export function generateUniformsType(type) {
     case 720: // texcube
       t = 'samplerCube';
       break;
+    default:
+      t = type;
   }
 
   return t || 'float';
@@ -74,6 +76,9 @@ export default class MaterialPluginManager {
         : material.onBeforeCompile;
 
     material.onBeforeCompile = this.onBeforeCompile.bind(this);
+    // material.onBeforeRender = () => {
+    // console.log(material.uniforms);
+    // };
   }
 
   onBeforeCompile(parameters) {
@@ -82,6 +87,19 @@ export default class MaterialPluginManager {
     // this._handlePluginEventPrepareDefines(parameters);
     this._handlePluginEventPrepareUniforms(parameters);
     this._handlePluginEventPrepareEffect(parameters);
+    // debugger;
+    console.log(parameters.uniforms);
+    // console.log(parameters.vertexShader);
+    // console.log(parameters.fragmentShader);
+  }
+
+  pluginInstalled(name) {
+    for (let i = 0; i < this._plugins.length; ++i) {
+      if (this._plugins[i].name === name) {
+        return true;
+      }
+    }
+    return false;
   }
 
   // 添加插件
@@ -184,13 +202,13 @@ export default class MaterialPluginManager {
             }
           };
 
-          if (uniforms.vertex) {
+          if (uniforms.vertex && !uniforms.isDefined) {
             this._vertexDeclaration += `uniform ${generateUniformsType(
               uniform.type || uniform.size
             )} ${uniform.name}${hash};\n`;
           }
 
-          if (uniforms.fragment) {
+          if (uniforms.fragment && !uniform.isDefined) {
             this._fragmentDeclaration += `uniform ${generateUniformsType(
               uniform.type || uniform.size
             )} ${uniform.name}${hash};\n`;
@@ -205,6 +223,7 @@ export default class MaterialPluginManager {
       if (uniforms.fragment?.end) {
         this._fragmentDeclaration += `\n${uniforms.fragment.end}`;
       }
+      console.log(this._fragmentDeclaration);
     }
   }
 

@@ -1,7 +1,9 @@
 // eslint-disable-next-line import/no-cycle
+import { ShaderChunk } from 'three';
+// eslint-disable-next-line import/no-cycle
 import MaterialPluginBase from './MaterialPluginBase';
 
-export const IncludesShadersStore = {};
+// export const IncludesShadersStore = {};
 
 class EnhancedShaderPlugin extends MaterialPluginBase {
   constructor(app, material, name, priority, defines) {
@@ -10,18 +12,18 @@ class EnhancedShaderPlugin extends MaterialPluginBase {
     this._isEnabled = false;
     this._observer = null;
 
-    const scene = app.getScene();
-    let isEnabledForDefines = this.isEnabledForDefines();
+    // const scene = app.getScene();
+    // let isEnabledForDefines = this.isEnabledForDefines();
 
-    this._observer = scene.onBeforeRenderObservable.add(() => {
-      const currentIsEnabledForDefines = this.isEnabledForDefines();
-      if (currentIsEnabledForDefines !== isEnabledForDefines) {
-        isEnabledForDefines = currentIsEnabledForDefines;
-        this.onEnabledChangedObservable.notifyObservers();
-        // this.markAllDefinesAsDirty();
-        this.prepareDefines(this._material.defines);
-      }
-    });
+    // this._observer = scene.onBeforeRenderObservable.add(() => {
+    //   const currentIsEnabledForDefines = this.isEnabledForDefines();
+    //   if (currentIsEnabledForDefines !== isEnabledForDefines) {
+    //     isEnabledForDefines = currentIsEnabledForDefines;
+    //     this.onEnabledChangedObservable.notifyObservers();
+    //     // this.markAllDefinesAsDirty();
+    //     this.prepareDefines(this._material.defines);
+    //   }
+    // });
   }
 
   get isEnabled() {
@@ -37,13 +39,8 @@ class EnhancedShaderPlugin extends MaterialPluginBase {
     return this.isEnabled;
   }
 
-  dispose(forceDisposeEffect) {
-    const scene = this._material.getScene();
-    scene.onBeforeRenderObservable.remove(this._observer);
-    super.dispose(forceDisposeEffect);
-  }
-
   processCustomCode(customCode) {
+    const IncludesShadersStore = ShaderChunk;
     // eslint-disable-next-line no-restricted-syntax, guard-for-in
     for (const key in customCode) {
       while (true) {

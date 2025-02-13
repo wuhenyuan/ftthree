@@ -1,20 +1,49 @@
 import { Matrix4, Vector3 } from 'three';
+// import { MathTool } from '../utils';
 // eslint-disable-next-line import/no-cycle
 import EnhancedShaderPlugin from './EnhancedShaderPlugin';
 
 export default class Fogs extends EnhancedShaderPlugin {
+  static type = 'Fog';
+
   constructor(app, material) {
     super(app, material, 'FogPlugin', 200, { FOGS: false });
     this.isEnabled = true;
     this.app = app;
   }
 
+  createUpdateHandler(app) {
+    setTimeout(() => {
+      // let _isEnabled = this.isEnabledForDefines();
+      let _isEnabled = false;
+      this.animationKey = `${this.constructor.type}_Update_GlobalFog`;
+      app.animationManager.regist(this.animationKey, () => {
+        // this.animationLoop();
+        if (this.isEnabledForDefines() !== _isEnabled) {
+          _isEnabled = this.isEnabledForDefines();
+          this.app.scene.traverse(el => {
+            if (el.material && el.material.isMeshStandardMaterial) {
+              const { material } = el;
+              this.onEnabledChangedObservable();
+              // markAllDefinesAsDirty
+              if (!material.defines) material.defines = {};
+              this.prepareDefines(material.defines);
+              material.dispose();
+              material.needsUpdate = true;
+            }
+          });
+        }
+      });
+    });
+  }
+
   isEnabledForDefines() {
-    const scene = this._material.getScene();
-    const { sky } = scene;
+    // const scene = this._material.getScene();
+    // const { sky } = scene;
+    const { sky } = this.app.sky;
     return (
       super.isEnabledForDefines() &&
-      this._material.needAlphaBlending() &&
+      // this._material.needAlphaBlending() &&
       (sky.atmosphere.aerialPerspectiveEnabled ||
         sky.fog.fogData.density > 0 ||
         sky.fog.fog2Data.density > 0)
@@ -23,6 +52,8 @@ export default class Fogs extends EnhancedShaderPlugin {
 
   prepareDefines(defines, scene, material) {
     defines.FOGS = this.isEnabledForDefines();
+    console.log(defines);
+    console.log(defines.FOGS);
   }
 
   getClassName() {
@@ -43,7 +74,7 @@ export default class Fogs extends EnhancedShaderPlugin {
           type: 'bool'
         },
         {
-          name: 'cameraPosition',
+          name: 'cameraPos',
           size: 3,
           value: () => {
             return camera.position;
@@ -119,6 +150,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'ExponentialFogParameters',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.fog.ExponentialFogParameters;
           }
@@ -126,6 +158,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'ExponentialFogParameters2',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.fog.ExponentialFogParameters2;
           }
@@ -133,6 +166,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'ExponentialFogParameters3',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.fog.ExponentialFogParameters3;
           }
@@ -140,6 +174,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'ExponentialFogColorParameter',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.fog.ExponentialFogColorParameter;
           }
@@ -147,6 +182,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'InscatteringLightDirection',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.fog.InscatteringLightDirection;
           }
@@ -154,6 +190,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'DirectionalInscatteringColor',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.fog.DirectionalInscatteringColor;
           }
@@ -176,7 +213,8 @@ export default class Fogs extends EnhancedShaderPlugin {
           name: 'volumetricFogEnabled',
           size: 1,
           value: () => {
-            return sky.fog.volumetricFogEnabled;
+            // return sky.fog.volumetricFogEnabled;
+            return false;
           }
         },
         {
@@ -189,6 +227,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'gEarthRayleighScaleHeight',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.atmosphere.rayleighExponentialDistribution;
           },
@@ -197,6 +236,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'gRayleighScatteringScale',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.atmosphere.rayleighScatteringScale;
           },
@@ -205,6 +245,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'gEarthMieScaleHeight',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.atmosphere.mieExponentialDistribution;
           },
@@ -213,6 +254,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'gMieScatteringScale',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.atmosphere.mieScatteringScale;
           },
@@ -221,6 +263,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'gMieAbsorptionScale',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.atmosphere.mieAbsorptionScale;
           },
@@ -229,6 +272,7 @@ export default class Fogs extends EnhancedShaderPlugin {
         {
           name: 'gMieAnisotropy',
           size: 1,
+          isDefined: true,
           value: () => {
             return sky.atmosphere.mieAnisotropy;
           },
@@ -241,6 +285,54 @@ export default class Fogs extends EnhancedShaderPlugin {
             return sky.atmosphere.multiScatteringFactor;
           },
           type: 'float'
+        },
+        {
+          name: 'aerialPerspectiveLUT_Fog',
+          size: 1,
+          isDefined: true,
+          value: () => {
+            // return sky.atmosphere._aerialPerspectiveLUTs;
+            // return sky.atmosphere.aerialPerspectiveLUT;
+            return sky.atmosphere.texture3d;
+          },
+          type: 'sampler3D'
+        },
+        {
+          name: 'tSampler_Fog',
+          size: 1,
+          isDefined: true,
+          value: () => {
+            return sky.atmosphere.transmittanceLUT.texture;
+          },
+          type: 'sampler2D'
+        },
+        {
+          name: 'msSampler_Fog',
+          size: 1,
+          isDefined: true,
+          value: () => {
+            return sky.atmosphere.multiScatteringLUT.texture;
+          },
+          type: 'sampler2D'
+        },
+        {
+          name: '_DistantSkyLut',
+          size: 1,
+          isDefined: true,
+          value: () => {
+            return sky.atmosphere.distantSkyLUT.texture;
+          },
+          type: 'sampler2D'
+        },
+        {
+          name: 'volumetricFogLUT',
+          size: 1,
+          isDefined: true,
+          value: () => {
+            // return sky.fog.volumetricFogLUT;
+            return sky.atmosphere.aerialPerspectiveLUT;
+          },
+          type: 'sampler3D'
         }
       ],
       fragment: true
@@ -257,54 +349,54 @@ export default class Fogs extends EnhancedShaderPlugin {
     );
   }
 
-  bindForSubMesh(uniformBuffer, scene, mesh, subMesh) {
-    if (this.isEnabledForDefines()) {
-      const { sky } = scene;
-      const camera = scene.activeCamera;
-      const effect = this._material.getEffect();
+  // bindForSubMesh(uniformBuffer, scene, mesh, subMesh) {
+  //   if (this.isEnabledForDefines()) {
+  //     const { sky } = scene;
+  //     const camera = scene.activeCamera;
+  //     const effect = this._material.getEffect();
 
-      uniformBuffer.updateInt(
-        'aerialPerspectiveEnabled_Fog',
-        sky.atmosphere.aerialPerspectiveEnabled ? 1 : 0
-      );
-      uniformBuffer.updateVector3('cameraPosition', camera.position);
-      uniformBuffer.updateVector3('cameraTarget', camera.target);
-      uniformBuffer.updateFloat('cameraFov', camera.fov);
-      uniformBuffer.updateVector3('cameraUp', camera.upVector);
-      uniformBuffer.updateFloat('cameraBeta', sky.getCameraBeta(camera));
-      uniformBuffer.updateFloat2(
-        'iResolution_Fog',
-        scene.getRenderWidth(),
-        scene.getRenderHeight()
-      );
-      uniformBuffer.updateVector3('sunDirection', sky.sunDirection);
-      uniformBuffer.updateFloat('skyExposure', sky.skyExposure);
-      uniformBuffer.updateColor3('SunOnGroundColor', sky.sunLight.diffuse);
+  //     uniformBuffer.updateInt(
+  //       'aerialPerspectiveEnabled_Fog',
+  //       sky.atmosphere.aerialPerspectiveEnabled ? 1 : 0
+  //     );
+  //     uniformBuffer.updateVector3('cameraPos', camera.position);
+  //     uniformBuffer.updateVector3('cameraTarget', camera.target);
+  //     uniformBuffer.updateFloat('cameraFov', camera.fov);
+  //     uniformBuffer.updateVector3('cameraUp', camera.upVector);
+  //     uniformBuffer.updateFloat('cameraBeta', sky.getCameraBeta(camera));
+  //     uniformBuffer.updateFloat2(
+  //       'iResolution_Fog',
+  //       scene.getRenderWidth(),
+  //       scene.getRenderHeight()
+  //     );
+  //     uniformBuffer.updateVector3('sunDirection', sky.sunDirection);
+  //     uniformBuffer.updateFloat('skyExposure', sky.skyExposure);
+  //     uniformBuffer.updateColor3('SunOnGroundColor', sky.sunLight.diffuse);
 
-      effect.setTexture('aerialPerspectiveLUT_Fog', sky.atmosphere.aerialPerspectiveLUT);
-      effect.setTexture('tSampler_Fog', sky.atmosphere.transmittanceLUT);
-      effect.setTexture('msSampler_Fog', sky.atmosphere.multiScatteringLUT);
-      sky.atmosphere.updateScatteringUniforms(effect);
-      sky.updateCommonUniforms(effect);
-      sky.fog.updateEffect(effect);
-      effect.setTexture('volumetricFogLUT', sky.fog.volumetricFogLUT);
-      effect.setMatrix('viewProjectionForFog', scene.getTransformMatrix());
-      effect.setTexture('_DistantSkyLut', sky.atmosphere.distantSkyLUT);
-    }
-  }
+  //     effect.setTexture('aerialPerspectiveLUT_Fog', sky.atmosphere.aerialPerspectiveLUT);
+  //     effect.setTexture('tSampler_Fog', sky.atmosphere.transmittanceLUT);
+  //     effect.setTexture('msSampler_Fog', sky.atmosphere.multiScatteringLUT);
+  //     sky.atmosphere.updateScatteringUniforms(effect);
+  //     sky.updateCommonUniforms(effect);
+  //     sky.fog.updateEffect(effect);
+  //     effect.setTexture('volumetricFogLUT', sky.fog.volumetricFogLUT);
+  //     effect.setMatrix('viewProjectionForFog', scene.getTransformMatrix());
+  //     effect.setTexture('_DistantSkyLut', sky.atmosphere.distantSkyLUT);
+  //   }
+  // }
 
   // eslint-disable-next-line consistent-return
   getCustomCode(type) {
     if (type === 'vertex') {
       return this.processCustomCode({
-        CUSTOM_VERTEX_DEFINITIONS: `
+        CUSTOM_DEFINITIONS: `
           #ifdef FOGS
             varying vec3 vPositionW_Fog;
           #endif
         `,
-        CUSTOM_VERTEX_MAIN_END: `
+        CUSTOM_MAIN_END: `
           #ifdef FOGS
-            vPositionW_Fog = worldPos.xyz;
+            vPositionW_Fog = position.xyz;
           #endif
         `
       });
@@ -312,8 +404,9 @@ export default class Fogs extends EnhancedShaderPlugin {
 
     if (type === 'fragment') {
       return this.processCustomCode({
-        CUSTOM_FRAGMENT_DEFINITIONS: `
+        CUSTOM_DEFINITIONS: `
           #ifdef FOGS
+            precision highp float;
             // aerial perspective
             precision highp sampler3D;
             varying vec3 vPositionW_Fog;
@@ -328,36 +421,31 @@ export default class Fogs extends EnhancedShaderPlugin {
             #include<HeightFogCommon>
           #endif
         `,
-        CUSTOM_FRAGMENT_MAIN_END: `
+        CUSTOM_MAIN_END: `
           #ifdef FOGS
             vec3 worldPosition_Fog = vPositionW_Fog;
-            #ifdef IS_GIS
-              worldPosition_Fog = positionForFog_gis;
-              if (!isEarth3D) {
-                // 2D模式下地平线位置会变成65539, -65539, -65539
-                // 此时不能信任这个位置需要在gis中进行修复
-                // 目前临时修复了距离的最大值
-              }
-            #endif
 
-            vec3 cameraPositionKm_Fog = cameraPosition / 1e3;
-            viewPos += cameraPositionKm_Fog;
-            float viewPosHeight_Fog = getAbsoluteAltitude(viewPos);
+            bool isEarth3D = false;
+            vec3 cameraPosKm_Fog = cameraPos / 1e3;
+            // viewPos += cameraPosKm_Fog;
+            viewPos = cameraPosKm_Fog;
+            // float viewPosHeight_Fog = getAbsoluteAltitude(viewPos);
+            float viewPosHeight_Fog = viewPos.y;
             if (viewPosHeight_Fog < EarthBottomRadiusKm) {
               // underground
               viewPos.y = EarthBottomRadiusKm + 0.01;
             }
             bool inspace_Fog = viewPosHeight_Fog > EarthTopRadiusKm;
 
-            float tMaxKm_Fog = length(worldPosition_Fog - cameraPosition) / 1000.;
+            float tMaxKm_Fog = length(worldPosition_Fog - cameraPos) / 1000.;
 
-            vec3 camDir_Fog = normalize(cameraTarget - cameraPosition);
+            vec3 camDir_Fog = normalize(cameraTarget - cameraPos);
             float camHeightScale_Fog = tan(cameraFov / 2.0);
             float camWidthScale_Fog = camHeightScale_Fog * iResolution_Fog.x / iResolution_Fog.y;
             vec3 camRight_Fog = normalize(cross(cameraUp, camDir_Fog));
-            if (cameraBeta < 0.) {
-              camRight_Fog = normalize(cross(camDir_Fog, cameraUp));
-            }
+            // if (cameraBeta < 0.) {
+            //   camRight_Fog = normalize(cross(camDir_Fog, cameraUp));
+            // }
             // 正上正下需要特殊处理
             float cameraZenithCos_Fog = dot(camDir_Fog, vec3(0.0, 1.0, 0.0));
             if (cameraZenithCos_Fog == 1.) {
@@ -371,7 +459,7 @@ export default class Fogs extends EnhancedShaderPlugin {
             vec2 xy_Fog = 2.0 * screenUV_Fog - 1.0;
             vec3 rayDir_Fog = normalize(camDir_Fog + camRight_Fog * xy_Fog.x * camWidthScale_Fog + camUp_Fog * xy_Fog.y * camHeightScale_Fog);
             if (!inspace_Fog && isEarth3D) {
-              rayDir_Fog = normalize(worldPosition_Fog - cameraPosition);
+              rayDir_Fog = normalize(worldPosition_Fog - cameraPos);
             }
             vec4 aerialPerspective = vec4(0.);
             // aerial perspective
@@ -389,8 +477,10 @@ export default class Fogs extends EnhancedShaderPlugin {
                 if (tMaxKm_Fog < 1.) {
                   // 1km 处 (也就是 texture 起始处) 与 0km 处 mix
                   aerialPerspective = mix(vec4(0., 0., 0., 1.), texture(aerialPerspectiveLUT_Fog, vec3(screenUV_Fog, 0.0)), tMaxKm_Fog);
+                  // aerialPerspective = vec4(1.0, 1.0, 1.0, 1.0);
                 } else if (tMaxKm_Fog < 32.) {
                   aerialPerspective = texture(aerialPerspectiveLUT_Fog, vec3(screenUV_Fog, (tMaxKm_Fog - 1.) / 31.));
+                  // aerialPerspective = vec4(1.0, 1.0, 1.0, 1.0);
                 } else {
                   aerialPerspective = raymarchScattering(
                     tSampler_Fog,
@@ -401,8 +491,10 @@ export default class Fogs extends EnhancedShaderPlugin {
                     tMaxKm_Fog,
                     numScatteringStepsF
                   );
+                  // aerialPerspective = vec4(1.0, 1.0, 1.0, 1.0);
                 }
                 transmittance = vec3(aerialPerspective.a);
+                // transmittance = vec3(1.0, 1.0, 1.0);
               } else {
                 if (!inspace_Fog) {
                   numScatteringStepsF = 0.;
@@ -421,13 +513,15 @@ export default class Fogs extends EnhancedShaderPlugin {
               }
 
               aerialPerspective.rgb *= skyExposure;
-              gl_FragColor.rgb = gl_FragColor.rgb * transmittance + aerialPerspective.rgb;
+              // gl_FragColor.rgb = gl_FragColor.rgb * transmittance + aerialPerspective.rgb;
+              gl_FragColor.rgb = vec3(transmittance);
+              // gl_FragColor.rgb = aerialPerspective.rgb;
             }
             // fog
-            if (cameraPosition.y >= 0.) {
-              vec4 HeightFogInscatteringAndTransmittance = CalculateHeightFog(worldPosition_Fog - cameraPosition);
-              gl_FragColor.rgb = gl_FragColor.rgb * HeightFogInscatteringAndTransmittance.a + HeightFogInscatteringAndTransmittance.rgb;
-            }
+            // if (cameraPos.y >= 0.) {
+            //   vec4 HeightFogInscatteringAndTransmittance = CalculateHeightFog(worldPosition_Fog - cameraPos);
+            //   gl_FragColor.rgb = gl_FragColor.rgb * HeightFogInscatteringAndTransmittance.a + HeightFogInscatteringAndTransmittance.rgb;
+            // }
             #ifdef PREPASS
               gl_FragData[0] = gl_FragColor;
             #endif

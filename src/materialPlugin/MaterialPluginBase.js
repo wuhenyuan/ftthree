@@ -71,6 +71,10 @@ export default class MaterialPluginBase {
     this._needAddHash = false;
 
     this._isEnabled = false;
+    this.createUpdateHandler(app);
+  }
+
+  createUpdateHandler(app) {
     let { _isEnabled } = this;
     this.animationKey = `${
       this.constructor.type

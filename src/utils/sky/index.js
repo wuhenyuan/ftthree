@@ -238,7 +238,7 @@ export default class Sky extends EventDispatcher {
     this._sunColor.copy(source);
   }
 
-  _atmosphereAffectsSunColor;
+  _atmosphereAffectsSunColor = true;
   get atmosphereAffectsSunColor() {
     return this._atmosphereAffectsSunColor;
   }
@@ -630,7 +630,7 @@ Object.defineProperties(Sky.prototype, {
 
       // 更新曝光
       this._nightExposure = 0.35 + 0.25 * (1 - Math.abs(this.lunarPhase) / Math.PI) * this.exposure;
-      // this._skyExposure = 4.5 * this.exposure;
+      this._skyExposure = 4.5 * this.exposure;
       this._skyExposure = this.exposure;
       this.sunDirection.y < -0.05
         ? (this._skyExposure = this._nightExposure)
@@ -795,7 +795,8 @@ class Atmosphere extends EventDispatcher {
   }
   _aerialPerspectiveLUTs = [];
   get aerialPerspectiveLUT() {
-    return this._aerialPerspectiveLUTs[0].texture[0];
+    // return this._aerialPerspectiveLUTs[0].texture[0];
+    return this._aerialPerspectiveLUTs[0].texture;
   }
   _transmittanceWrapper;
   _multiScatteringWrapper;
@@ -883,8 +884,8 @@ class Atmosphere extends EventDispatcher {
     };
 
     // Fog
-    let sizeMRT = new Vector3(32, 32, 8 * Atmosphere.APPassNum),
-      texture;
+    let sizeMRT = new Vector3(32, 32, 8 * Atmosphere.APPassNum);
+    // for (let n = 0; n < Atmosphere.APPassNum; n++) {
     for (let n = 0; n < Atmosphere.APPassNum; n++) {
       let o = n * 8;
       // var mrt = new MultiRenderTarget(
@@ -926,16 +927,41 @@ class Atmosphere extends EventDispatcher {
       new ShaderMaterial({
         uniforms: aerialPerspectiveWrapper.uniforms,
         vertexShader: aerialPerspectiveWrapper.vertexShader,
-        fragmentShader: aerialPerspectiveWrapper.fragmentShader
+        fragmentShader: aerialPerspectiveWrapper.fragmentShader,
+        name: 'aerialPerspectiveWrapper'
       })
     );
+    // this._aerialPerspectiveWrapper._mesh.name = 'aaa';
+    // this._aerialPerspectiveWrapper.material.onBeforeCompile = param => {
+    //   console.log(param.fragmentShader);
+    // };
+
+    // this._aerialPerspectiveWrapper.material.onBeforeRender = () => {};
+
+    const data = new Float32Array(32 * 32 * 32);
+    const texture = new Data3DTexture(data, this.size, this.size, this.size);
+    texture.format = RGBAFormat;
+    texture.type = FloatType;
+    texture.minFilter = LinearFilter;
+    texture.magFilter = LinearFilter;
+    texture.unpackAlignment = 1;
+    this.texture3d = texture;
 
     this._aerialPerspectiveWrapper.material.onBeforeRender = () => {
+      const u = aerialPerspectiveWrapper.uniforms;
+      u.gEarthRayleighScaleHeight.value = this.rayleighExponentialDistribution;
+      u.gRayleighScatteringScale.value = this.rayleighScatteringScale;
+      u.gEarthMieScaleHeight.value = this.mieExponentialDistribution;
+      u.gMieScatteringScale.value = this.mieScatteringScale;
+      u.gMieAbsorptionScale.value = this.mieAbsorptionScale;
+      u.gMieAnisotropy.value = this.mieAnisotropy;
+      u.gMultiScatteringFactor.value = this.multiScatteringFactor;
+      aerialPerspectiveWrapper.uniforms.iResolution.value = sizeMRT;
       aerialPerspectiveWrapper.uniforms.cameraPos.value = camera.position;
       aerialPerspectiveWrapper.uniforms.sunDirection.value = this._sky.sunDirection;
       aerialPerspectiveWrapper.uniforms.cameraTarget.value = this._sky.cameraTarget;
       aerialPerspectiveWrapper.uniforms.cameraUp.value = new Vector3(0, 1.0, 0);
-      staticSky.uniforms.cameraFov.value = MathUtils.degToRad(camera.fov);
+      aerialPerspectiveWrapper.uniforms.cameraFov.value = MathUtils.degToRad(camera.fov);
       aerialPerspectiveWrapper.uniforms.cameraClip.value = this._sky.cameraClip;
       aerialPerspectiveWrapper.uniforms.layerOffset.value = this._aerialLayerOffset;
       aerialPerspectiveWrapper.uniforms.tSampler.value = this.transmittanceLUT.texture;
@@ -975,19 +1001,19 @@ class Atmosphere extends EventDispatcher {
 
     renderTarget.depthBuffer = generateDepthBuffer;
 
-    for (let i = 0, il = renderTarget.texture.length; i < il; i++) {
-      renderTarget.texture[i].name = names[i];
+    // for (let i = 0, il = renderTarget.texture.length; i < il; i++) {
+    //   renderTarget.texture[i].name = names[i];
 
-      renderTarget.texture[i].format = formats[i];
-      renderTarget.texture[i].type = types[i];
+    //   renderTarget.texture[i].format = formats[i];
+    //   renderTarget.texture[i].type = types[i];
 
-      renderTarget.texture[i].minFilter = LinearFilter;
-      renderTarget.texture[i].magFilter = LinearFilter;
-      renderTarget.texture[i].unpackAlignment = 1;
-      renderTarget.texture[i].wrapS = renderTarget.texture[i].wrapT = RepeatWrapping;
+    //   renderTarget.texture[i].minFilter = LinearFilter;
+    //   renderTarget.texture[i].magFilter = LinearFilter;
+    //   renderTarget.texture[i].unpackAlignment = 1;
+    //   renderTarget.texture[i].wrapS = renderTarget.texture[i].wrapT = RepeatWrapping;
 
-      renderTarget.texture[i].needsUpdate = true;
-    }
+    //   renderTarget.texture[i].needsUpdate = true;
+    // }
 
     return renderTarget;
   }
@@ -1028,11 +1054,20 @@ Object.defineProperties(Atmosphere.prototype, {
 
       // this._sky.isDynamic() && this._sky.effectRenderer.render(this._skyViewWrapper);
 
+      const render = this._sky.renderer;
+      const gl = render.getContext();
+
       for (let i = 0; i < Atmosphere.APPassNum; i++) {
         this._aerialLayerOffset = i;
         this._sky.effectRenderer.render(
           this._aerialPerspectiveWrapper,
-          this._aerialPerspectiveLUTs[i]
+          this._aerialPerspectiveLUTs[i],
+          () => {
+            gl.bindTexture(gl.Texture3d, this.texture3d);
+            for (const ti = 0; ti < this._aerialPerspectiveLUTs[i].texture; ti++) {
+              gl.copyTexSubImage3D(gl.Texture3d, 0, 0, 0, i * 8 + ti, 32, 32);
+            }
+          }
         );
       }
     },
@@ -1185,6 +1220,7 @@ class Cloud extends EventDispatcher {
     );
     this._cloudTraceWrapper = new FullScreenQuad(
       new ShaderMaterial({
+        name: 'cloudTraceWrapper',
         uniforms: cloudTrace.uniforms,
         fragmentShader: cloudTrace.fragmentShader
       })
@@ -1234,6 +1270,7 @@ class Cloud extends EventDispatcher {
     );
     this._cloudShadowWrapper = new FullScreenQuad(
       new ShaderMaterial({
+        name: 'cloudShadow',
         uniforms: cloudShadow.uniforms,
         fragmentShader: cloudShadow.fragmentShader
       })
@@ -1277,6 +1314,7 @@ class Cloud extends EventDispatcher {
     );
     this._cloudReprojectionWrapper = new FullScreenQuad(
       new ShaderMaterial({
+        name: 'cloudReprojection',
         uniforms: cloudReprojection.uniforms,
         fragmentShader: cloudReprojection.fragmentShader
       })
@@ -1318,6 +1356,7 @@ class Cloud extends EventDispatcher {
     );
     this._cloudUpscaleWrapper = new FullScreenQuad(
       new ShaderMaterial({
+        name: 'cloudUpscaleWrapper',
         uniforms: cloudUpscale.uniforms,
         fragmentShader: cloudUpscale.fragmentShader
       })
@@ -1571,6 +1610,19 @@ class Fog extends EventDispatcher {
   constructor(sky) {
     super();
     this._sky = sky;
+    this.ExponentialFogParameters = new Vector4();
+    this.ExponentialFogParameters2 = new Vector4();
+    this.ExponentialFogParameters3 = new Vector4();
+    this.ExponentialFogColorParameter = new Vector4();
+    this.InscatteringLightDirection = new Vector4();
+    this.DirectionalInscatteringColor = new Vector4();
+
+    this.gridZParams = new Vector4();
+    this.lutDepth = 0;
+    this.volumetricFogEnabled = new Vector4();
+    this.volumetricFogLUT = new Vector4();
+    this.fogData = { density: 0 };
+    this.fog2Data = { density: 0 };
   }
 
   update() {}

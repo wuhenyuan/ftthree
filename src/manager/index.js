@@ -1,4 +1,5 @@
 import AnimationManager from './AnimationManager';
+// eslint-disable-next-line import/no-cycle
 import FogManager from './FogManager';
 import ShadowManager from './ShadowManager';
 import EventManager from './EventManager';
