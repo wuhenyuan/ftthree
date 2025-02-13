@@ -3,10 +3,10 @@ export default {
     lightIconVisible: false,
     skyBox: {
       skyType: 'sphere',
-      type: 'noBackGround',
+      type: 'skyBox',
       imageType: 'default',
       envMapType: 'default',
-      texture: 'version-test/assets/scene/skyBox/sunrise.jpg',
+      texture: 'version-test/assets/scene/skyBox/overcastSky.jpg',
       image: '',
       video: '',
       position: [0, 0, 0],
@@ -89,10 +89,10 @@ export default {
       enableSunLight: false,
       enableCloud: true,
       time: 11.2,
-      exposure: 0.4,
+      exposure: 0.2,
       height: '1500',
       thickness: 1.04,
-      enabled: true
+      enabled: false
     },
     renderer: {
       envType: 'neutral',
@@ -212,8 +212,9 @@ export default {
       states: []
     },
     background: {
-      type: 'noBackGround',
-      value: ''
+      type: 'skyBox',
+      value: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/overcastSky.jpg',
+      backgroundRotationY: 0
     },
     envMap: {
       type: 'none',

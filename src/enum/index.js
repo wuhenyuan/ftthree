@@ -124,7 +124,8 @@ const ProxyMappingType = {
   particle: 'DirectionParticleEmitter',
   circularRepeatWall: 'CircularRepeatWall',
   barHeatMap: 'BarHeatMap',
-  periodictable: 'Periodictable'
+  periodictable: 'Periodictable',
+  weather2: 'Weather2'
 };
 
 /**
@@ -173,7 +174,8 @@ const NodeMappingType = {
   particle: 'DirectionParticleEmitter',
   circularRepeatWall: 'RepeatWall',
   barHeatMap: 'BarHeatMap',
-  periodictable: 'Periodictable'
+  periodictable: 'Periodictable',
+  weather2: 'Weather2'
 };
 
 /**

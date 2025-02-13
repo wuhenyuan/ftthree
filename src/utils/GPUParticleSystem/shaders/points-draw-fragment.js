@@ -1,3 +1,4 @@
+export default `
 // #include <common>
 // #include <packing>
 // #include <fog_pars_fragment>
@@ -58,7 +59,7 @@
 uniform sampler2D tDiffuse;
 varying vec4 vSpawn;
 uniform sampler2D map;
-uniform float aspectRatio; // 纹理宽高比width / height
+// uniform float aspectRatio; // 纹理宽高比width / height
 // varying vec3 vNormal;
 
 
@@ -74,30 +75,30 @@ void main() {
 	// vec2 uv = vUv;
 
 	// 裁剪 UV 坐标并重新映射
-	if (aspectRatio < 1.0) {
-		// 纵向长方形（高度不变，宽度压缩）
-		if (uv.x < 0.5 - 0.5 * aspectRatio || uv.x > 0.5 + 0.5 * aspectRatio) {
-			discard;
-		}
-		// 重新映射 UV 的 X 坐标到 [0.0, 1.0]
-		uv.x = (uv.x - (0.5 - 0.5 * aspectRatio)) / aspectRatio;
-	} else {
-		// 横向长方形（宽度不变，高度压缩）
-		if (uv.y < 0.5 - 0.5 / aspectRatio || uv.y > 0.5 + 0.5 / aspectRatio) {
-			discard;
-		}
-		// 重新映射 UV 的 Y 坐标到 [0.0, 1.0]
-		uv.y = (uv.y - (0.5 - 0.5 / aspectRatio)) * aspectRatio;
-	}
+	// if (aspectRatio < 1.0) {
+	// 	// 纵向长方形（高度不变，宽度压缩）
+	// 	if (uv.x < 0.5 - 0.5 * aspectRatio || uv.x > 0.5 + 0.5 * aspectRatio) {
+	// 		discard;
+	// 	}
+	// 	// 重新映射 UV 的 X 坐标到 [0.0, 1.0]
+	// 	uv.x = (uv.x - (0.5 - 0.5 * aspectRatio)) / aspectRatio;
+	// } else {
+	// 	// 横向长方形（宽度不变，高度压缩）
+	// 	if (uv.y < 0.5 - 0.5 / aspectRatio || uv.y > 0.5 + 0.5 / aspectRatio) {
+	// 		discard;
+	// 	}
+	// 	// 重新映射 UV 的 Y 坐标到 [0.0, 1.0]
+	// 	uv.y = (uv.y - (0.5 - 0.5 / aspectRatio)) * aspectRatio;
+	// }
 
 	// 计算旋转角度
-    float rotationAngle =  0.8; // 旋转角度可以根据时间或其他因素动态变化
+    // float rotationAngle =  0.8; // 旋转角度可以根据时间或其他因素动态变化
 	// 创建旋转矩阵
-    mat2 rotationMatrix = mat2(cos(rotationAngle), -sin(rotationAngle),
-                               sin(rotationAngle), cos(rotationAngle));
+    // mat2 rotationMatrix = mat2(cos(rotationAngle), -sin(rotationAngle),
+                            //    sin(rotationAngle), cos(rotationAngle));
 
     // 将纹理坐标绕中心旋转
-    vec2 rotatedUv = rotationMatrix * (uv - 0.5) + 0.5;  // 将 UV 坐标绕 (0.5, 0.5) 旋转
+    // vec2 rotatedUv = rotationMatrix * (uv - 0.5) + 0.5;  // 将 UV 坐标绕 (0.5, 0.5) 旋转
 
 
 
@@ -157,3 +158,6 @@ void main() {
 
 	gl_FragColor.a = 0.6;
 }
+
+
+`;

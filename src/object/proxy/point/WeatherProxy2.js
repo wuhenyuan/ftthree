@@ -1,11 +1,9 @@
+/* eslint-disable no-param-reassign */
 import BaseProxy from '../BaseProxy';
-import snow1 from '../../../assets/texture/snowflake1.png';
-import snow2 from '../../../assets/texture/snowflake2.png';
-import snow3 from '../../../assets/texture/snowflake3.png';
-import snow4 from '../../../assets/texture/snowflake4.png';
-import snow5 from '../../../assets/texture/snowflake5.png';
 
-export default class WeatherProxy extends BaseProxy {
+import { GPUParticleSystem } from '../../../utils/GPUParticleSystem/index';
+
+export default class WeatherProxy2 extends BaseProxy {
   static type = 'Weather2';
 
   /**
@@ -21,11 +19,11 @@ export default class WeatherProxy extends BaseProxy {
     super(app, params);
     this.isWeather = true; // 标识
     this._removed = false;
-    // 纹理对应路径
-    this.texturePath = {
-      // rain,
-      snow: [snow1, snow2, snow3, snow4, snow5]
-    };
+    this._gpuParticleSystem = new GPUParticleSystem(this.app.renderer);
+  }
+
+  get gpuParticleSystem() {
+    return this._gpuParticleSystem;
   }
 
   get activeCamera() {
@@ -108,6 +106,7 @@ export default class WeatherProxy extends BaseProxy {
    * @param data
    */
   async deserialize(data) {
+    data = { ...data, gpuParticleSystem: this.gpuParticleSystem };
     // 执行添加的操作
     if (!this.node) {
       const node = this.objects.createNode('weather2', data);
@@ -149,6 +148,7 @@ export default class WeatherProxy extends BaseProxy {
     this.style = style;
 
     this.activeCamera = this.app.activeCamera;
+
     this.material = [];
     this.app.animationManager.regist(`${name}Update_${id}`, this.update.bind(this));
     switch (weatherType) {
@@ -171,8 +171,7 @@ export default class WeatherProxy extends BaseProxy {
     this.app.objects.addObject(this); // 重新绑定node于该proxy
   }
 
-  // 修改
-  update(path, style) {
-    this.node.update(path, style);
+  update(dt, time) {
+    this.node.update(dt, time);
   }
 }

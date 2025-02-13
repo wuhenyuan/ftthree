@@ -1,3 +1,5 @@
+export default `
+
 #define LAMBERT
 #define USE_SHADOWMAP
 #define USE_UV
@@ -90,7 +92,7 @@ void main() {
         // alive * ( normalisedAge >= 0.5 ? mix( 1.0, 0.0, ( normalisedAge - 0.5 ) * 10.0 ) : 1.0 )
     );
 
-    transformed = pos.xyz + cameraPosition; 
+    transformed = pos.xyz+ cameraPosition; 
 
 
     #include <morphtarget_vertex>
@@ -126,3 +128,6 @@ void main() {
 	#include <fog_vertex>
     
 }
+
+
+`;

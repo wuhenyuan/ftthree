@@ -31,6 +31,7 @@ import SmokeProxy from './point/SmokeProxy';
 import SkyFlyLineProxy from './line/SkyFlyLineProxy';
 import RiseCloudProxy from './point/RiseCloudProxy';
 import WeatherProxy from './point/WeatherProxy';
+import WeatherProxy2 from './point/WeatherProxy2';
 import LayerProxy from './LayerProxy';
 import VolumeLightProxy from './VolumeLightProxy';
 import GroupProxy from './GroupProxy';
@@ -81,6 +82,7 @@ export default function registerProxy(context) {
   context.registerProxy(SkyFlyLineProxy);
   context.registerProxy(RiseCloudProxy);
   context.registerProxy(WeatherProxy);
+  context.registerProxy(WeatherProxy2);
   context.registerProxy(LayerProxy);
   context.registerProxy(VolumeLightProxy);
   context.registerProxy(GroupProxy);

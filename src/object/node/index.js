@@ -22,6 +22,7 @@ import SmokeNode from './point/smokeNode';
 import SkyFlyLineNode from './line/SkyFlyLineNode';
 import RiseCloudNode from './point/RiseCloudNode';
 import WeatherNode from './point/weatherNode';
+import WeatherNode2 from './point/weatherNode2';
 import LayerNode from './LayerNode';
 import VolumeLightNode from './light/volumeLight/VolumeLightNode';
 import GroupNode from './GroupNode';
@@ -67,6 +68,7 @@ export default function registerNode(context) {
   context.registerNode(SkyFlyLineNode);
   context.registerNode(RiseCloudNode);
   context.registerNode(WeatherNode);
+  context.registerNode(WeatherNode2);
   context.registerNode(LayerNode);
   context.registerNode(VolumeLightNode);
   context.registerNode(GroupNode);

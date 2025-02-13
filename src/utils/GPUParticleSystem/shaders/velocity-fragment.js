@@ -1,4 +1,5 @@
-// The EMITTER_COUNT is set by the ParticleEngineCompute's `addEmitter` method
+export default `
+// The EMITTER_COUNT is set by the ParticleEngineCompute's addEmitter method
 // #define EMITTER_COUNT 1
 
 // Common uniforms
@@ -252,10 +253,10 @@ const uint MOD_ATTRACTOR_FLAG = 1u << 3;
 #endif
 
 /**
- * Given an emitter start and end range (defined as `vec2(start, end)`),
+ * Given an emitter start and end range (defined as vec2(start, end)),
  * and a particleIndex (defined as a float between 0 and total number of
- * particles from all emitters), determine whether the `particleIndex`
- * is within the `emitterIndexRange`.
+ * particles from all emitters), determine whether the particleIndex
+ * is within the emitterIndexRange.
  */
 bool withinEmitterRange( vec2 emitterIndexRange, float particleIndex ) {
     float indexStart = emitterIndexRange.x;
@@ -487,3 +488,5 @@ void main() {
     // Write the new velocity value back to the texture.
     gl_FragColor = vec4( velocity, mass );
 }
+
+`;

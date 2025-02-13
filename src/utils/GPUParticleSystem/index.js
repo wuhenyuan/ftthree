@@ -1,4 +1,4 @@
-import GPUParticleSystem from './GPUParticleSystem';
+import { GPUParticleSystem } from './GPUParticleSystem';
 import { Emitter } from './Emitter';
 import { SphereDistribution } from './distributions/SphereDistribution';
 import { BoxDistribution } from './distributions/BoxDistribution';

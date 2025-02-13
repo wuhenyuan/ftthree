@@ -1,12 +1,14 @@
+/* eslint-disable import/no-named-as-default */
+/* eslint-disable import/no-named-as-default-member */
 /* eslint-disable no-multi-assign */
 /* eslint-disable import/extensions */
 import { HalfFloatType, Mesh, MeshBasicMaterial, PlaneGeometry, Vector2 } from 'three';
 import { GPUComputationRenderer } from 'three/examples/jsm/Addons.js';
 import { TextureUniformName, TextureName } from './constants/textures';
-import spawnFragmentShader from './shaders/spawn-fragment.glsl';
-import velocityFragmentShader from './shaders/velocity-fragment.glsl';
-import positionFragmentShader from './shaders/position-fragment.glsl';
-import EmitterStore from './EmitterStore';
+import spawnFragmentShader from './shaders/spawn-fragment.js';
+import velocityFragmentShader from './shaders/velocity-fragment.js';
+import positionFragmentShader from './shaders/position-fragment.js';
+import { EmitterStore } from './EmitterStore';
 
 // eslint-disable-next-line import/prefer-default-export
 export class GPUParticleSystem {
