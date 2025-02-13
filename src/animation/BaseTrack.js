@@ -75,6 +75,7 @@ export default class BaseTrack {
             animationId: owner0.id,
             objectId: object.id,
             targetId,
+            animationType: owner0.isStateAnimation ? 'state' : 'keyframe',
             property: scope.property
           });
 
