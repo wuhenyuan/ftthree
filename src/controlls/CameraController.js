@@ -271,7 +271,7 @@ class CameraController extends BaseController {
   }
 
   /**
-   * 获取阻尼系数
+   * 获取阻尼系数  默认 0.05
    */
   get dampingFactor() {
     return this.orbit.dampingFactor;

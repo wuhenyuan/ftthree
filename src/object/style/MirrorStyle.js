@@ -13,14 +13,18 @@ export default class MirrorStyle extends StandardStyle {
 
     this.content = [];
 
-    this._mixBlur = null; // 模糊强度 [0,1];
+    this._mixBlur = null; // 反射模糊强度 [0,1];
     this._mixStrength = null; // 反射强度
     this._mixContrast = null; // 反射对比度
     this._resolution = null; // 非缓冲分辨率，低=更快，高=更好的质量，更慢
     this._mirror = null; // 镜像环境，0 = 纹理颜色，1 = 拾取环境颜色
     this._metalness = null; // 金属度
     this._color = null; // 颜色
-    this._targetId = null;  // 目标id 在共享材质时使用
+    this._targetId = null; // 目标id 在共享材质时使用
+    this._blurResolution = null; // 模糊分辨率 [宽度，高度] 范围是32-2048, 默认[512, 512]
+    this._depthScale = null;  // 深度缩放 0-1， 控制深度的影响，0 表示不使用深度，1 表示最大深度效果。 默认1
+    this._depthThreshold = null; // [min, max]深度范围 min=>[0,2] max=>[0,2]，默认[1,1.4]
+    this._depthToBlurRatioBias = null; // 深度模糊比，远近影响模糊效果，范围[0-1], 默认0.5
 
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
@@ -33,8 +37,6 @@ export default class MirrorStyle extends StandardStyle {
     //     }
     //   });
     // });
-
-
 
     this.applyUpate();
     this.entering = false;
@@ -54,7 +56,10 @@ export default class MirrorStyle extends StandardStyle {
 
   reset(data) {
     super.reset(data);
-    this.resetProperties(['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror', 'targetId'], data);
+    this.resetProperties(
+      ['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror', 'targetId'],
+      data
+    );
   }
 
   enter() {
@@ -95,14 +100,14 @@ export default class MirrorStyle extends StandardStyle {
         this.object.app.scene,
         target,
         {
-          mixBlur: 2, // 混合模糊 [0,1]
+          mixBlur: 1, // 混合模糊 [0,1]
           mixStrength: 1.5, // 反射强度
           mixContrast: 1.0, // 反射对比
           resolution: 1024, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
-          blur: [300, 300], // 模糊地面反射(宽度，高度)，0跳过模糊
-          minDepthThreshold: 0.7, // 深度纹理插值的下边缘(默认= 0)
-          maxDepthThreshold: 1.0, // 深度纹理插值的上边缘(默认= 0)
-          depthScale: 2, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
+          blur: [512, 512], // 模糊地面反射(宽度，高度)，0跳过模糊
+          minDepthThreshold: 1.0, // 深度纹理插值的下边缘(默认= 0)
+          maxDepthThreshold: 1.4, // 深度纹理插值的上边缘(默认= 0)
+          depthScale: 1, // 控制深度的影响，0 表示不使用深度，1 表示最大深度效果。
           // planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
           bufferSamples: 8,
           depthToBlurRatioBias: 0.5
@@ -273,15 +278,15 @@ export default class MirrorStyle extends StandardStyle {
     if (material.reflectorProps && material.reflectorProps[property] !== undefined) {
       material.reflectorProps[property] = _value;
 
-      if (property === 'mixBlur') {
-        if (value === 1.0) {
-          material.reflectorProps.minDepthThreshold = 0.01;
-          material.reflectorProps.maxDepthThreshold = 0.01;
-        } else {
-          material.reflectorProps.minDepthThreshold = 0.7;
-          material.reflectorProps.maxDepthThreshold = 1.0;
-        }
-      }
+      // if (property === 'mixBlur') {
+      //   if (value === 1.0) {
+      //     material.reflectorProps.minDepthThreshold = 0.01;
+      //     material.reflectorProps.maxDepthThreshold = 0.01;
+      //   } else {
+      //     material.reflectorProps.minDepthThreshold = 0.7;
+      //     material.reflectorProps.maxDepthThreshold = 1.0;
+      //   }
+      // }
     }
   }
 
@@ -325,7 +330,7 @@ export default class MirrorStyle extends StandardStyle {
             material.fbo1.depthTexture.image.height = value;
           }
           if (material.fbo2) material.fbo2.setSize(_value, _value);
-          material.kawaseBlurPass.setSize(400, 100);
+          // material.kawaseBlurPass.setSize(400, 100);
         });
       }
     });
@@ -335,13 +340,93 @@ export default class MirrorStyle extends StandardStyle {
     return this._resolution;
   }
 
-  // applyColor(material, color) {
-  //   if (!material) return;
-  //   if (!color) return;
-  //   if (material.color && material.color.isColor) {
-  //     material.color.copy(color);
-  //   }
-  // }
+  set blurResolution(value) {
+    if (!BaseUtils.isArray(value)) return;
+    if (
+      BaseUtils.isArray(value) &&
+      BaseUtils.isArray(this._blurResolution) &&
+      this._blurResolution[0] === value[0] &&
+      this._blurResolution[1] === value[1]
+    )
+      return;
+    this._blurResolution = value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          material.setBlurSize(this._blurResolution);
+        });
+      }
+    });
+  }
+
+  get blurResolution() {
+    return this._blurResolution || this.object.node?.material?._blur;
+  }
+
+  /**
+   * @description 设置/获取镜面效果深度缩放，控制深度的影响，0 表示不使用深度，1 表示最大深度效果。
+   * @param {number} value - 深度缩放 范围[0,1]
+   */
+  set depthScale(value) {
+    if (this._depthScale === value) return;
+    const _value = BaseUtils.parseFloat(value);
+
+    this._depthScale = _value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          material.setDepthScale(this._depthScale);
+        });
+      }
+    });
+  }
+
+  get depthScale() {
+    return this._depthScale || this.object.node?.material?.reflectorProps.depthScale;
+  }
+
+  /**
+   * @description 设置/获取镜面效果深度模糊比 这个参数决定了深度信息对模糊效果的影响强度，控制了当物体更远离镜面时，模糊效果的强度。
+   * @param {number} value - 深度缩放 范围[0,1]
+   */
+  set depthToBlurRatioBias(value) {
+    if (this._depthToBlurRatioBias === value) return;
+    const _value = BaseUtils.parseFloat(value);
+
+    this._depthToBlurRatioBias = _value;
+
+    this.handleCommonProperty('depthToBlurRatioBias', this._depthToBlurRatioBias);
+  }
+
+  get depthToBlurRatioBias() {
+    return this._depthToBlurRatioBias || this.object.node?.material?.reflectorProps.depthToBlurRatioBias;
+  }
+
+  /**
+   * @description 设置/获取镜面效果深度范围
+   * @param {number} value - 深度范围 min=>[0,2] max=>[0,2]
+   */
+  set depthThreshold(value) {
+    if (!BaseUtils.isArray(value)) return;
+    if (
+      BaseUtils.isArray(value) &&
+      BaseUtils.isArray(this._blur) &&
+      this._blur[0] === value[0] &&
+      this._blur[1] === value[1]
+    )
+      return;
+    this._depthThreshold = value;
+
+    this.handleCommonProperty('minDepthThreshold', this._depthThreshold[0]);
+    this.handleCommonProperty('maxDepthThreshold', this._depthThreshold[1]);
+  }
+
+  get depthThreshold() {
+    return this._depthThreshold || [this.object.node?.material?.reflectorProps.minDepthThreshold, this.object.node?.material?.reflectorProps.maxDepthThreshold];
+  }
+
 
   applyUpate() {
     if (!this.signRegistUpdate) {

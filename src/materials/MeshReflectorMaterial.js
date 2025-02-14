@@ -176,7 +176,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     this.fbo3 = fbo3;
 
     this.kawaseBlurPass = new POSTPROCESSING.KawaseBlurPass();
-    this.kawaseBlurPass.setSize(blur[0], blur[1]);
+    this.setBlurSize(blur);
   }
 
   beforeRender() {
@@ -328,6 +328,24 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     this.gl.setRenderTarget(null);
 
     // this.readyToBloom();
+  }
+
+  setDepthScale(value) {
+    this.reflectorProps.depthScale = value;
+
+    if (this.reflectorProps.depthScale > 0) {
+      this.reflectorProps['defines-USE_DISTORTION'] = undefined;
+      this.defines.USE_DEPTH = undefined;
+    } else {
+      this.reflectorProps['defines-USE_DISTORTION'] = '';
+      this.defines.USE_DEPTH = '';
+    }
+    this.needsUpdate = true;
+  }
+
+  setBlurSize(blur) {
+    this.kawaseBlurPass.setSize(blur[0], blur[1]);
+    this._blur = blur;
   }
 
   onBeforeCompile(shader, ...args) {
