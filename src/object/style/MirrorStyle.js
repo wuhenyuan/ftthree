@@ -21,7 +21,7 @@ export default class MirrorStyle extends StandardStyle {
     this._metalness = null; // 金属度
     this._color = null; // 颜色
     this._targetId = null; // 目标id 在共享材质时使用
-    this._blurResolution = null; // 模糊分辨率 [宽度，高度] 范围是32-2048, 默认[512, 512]
+    this._blurResolution = null; // 模糊分辨率 [宽度，高度] 范围是min:[32-2048] max:[32-2048] , 默认[512, 512]
     this._depthScale = null;  // 深度缩放 0-1， 控制深度的影响，0 表示不使用深度，1 表示最大深度效果。 默认1
     this._depthThreshold = null; // [min, max]深度范围 min=>[0,2] max=>[0,2]，默认[1,1.4]
     this._depthToBlurRatioBias = null; // 深度模糊比，远近影响模糊效果，范围[0-1], 默认0.5

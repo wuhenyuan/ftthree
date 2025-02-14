@@ -88,6 +88,8 @@ class App {
      */
     this.REVISION = `1.0.0-alpha.0`;
 
+    this.enabled = true;
+
     const isDOM = dom instanceof HTMLElement;
     /**
      * @description 场景domElement对象
@@ -227,6 +229,7 @@ class App {
     this.isOpenFrameLimited = false; // 是否开启帧率限制
 
     this.sceneRender = () => {
+      if (!this.enabled) return;
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
 
@@ -415,6 +418,16 @@ class App {
 
   get events() {
     return this.eventsManger;
+  }
+
+
+  set enabled(value) {
+    this._enabled = value;
+    if (this.camera) this.camera.enabled = value;
+  }
+
+  get enabled() {
+    return this._enabled;
   }
 
   /**
