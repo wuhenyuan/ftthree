@@ -40,7 +40,7 @@ export default class WaterStyle extends MaterialStyle {
       alpha: 1.0, // 透明度
       sunColor: 0xfffbf5, // 太阳光颜色
       waterColor: 0x2294ff, // 水面颜色
-      distortionScale: 20, // 波浪深度
+      distortionScale: 2, // 波浪深度
       size: 1, // 波浪密度
       sunDirection: [0.8, 0.8, 0.8]
     }
@@ -169,14 +169,16 @@ export default class WaterStyle extends MaterialStyle {
 
   static sharedReflection(water) {
     ObjectUtils.utilsArrayAddNode(this.sharedWaters, water);
-    if (this.sharedWaters.length < 2) return; 
+    if (this.sharedWaters.length < 2) return;
 
     let max = -Infinity;
     let i = 0;
     _sphere.makeEmpty();
     this.sharedWaters.forEach((el, index) => {
       el.isMainWater = false;
-      const sphere = el._target.geometry.boundingSphere.clone().applyMatrix4(el._target.matrixWorld);
+      const sphere = el._target.geometry.boundingSphere
+        .clone()
+        .applyMatrix4(el._target.matrixWorld);
       _sphere.union(sphere);
       if (sphere.radius > max) {
         max = sphere.radius;
@@ -270,7 +272,6 @@ export default class WaterStyle extends MaterialStyle {
               el.material.visible = value;
             });
           }
-          
         }
       }
     });
@@ -314,8 +315,11 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   get waterColor() {
-    if (!BaseUtils.isValid(this._waterColor) && this.object.node?.material?.uniforms?.waterColor?.value?.getHexString) {
-      this._waterColor = `#${this.object.node.material?.uniforms?.waterColor?.value.getHexString()}`
+    if (
+      !BaseUtils.isValid(this._waterColor) &&
+      this.object.node?.material?.uniforms?.waterColor?.value?.getHexString
+    ) {
+      this._waterColor = `#${this.object.node.material?.uniforms?.waterColor?.value.getHexString()}`;
     }
     return this._waterColor;
   }
@@ -339,7 +343,10 @@ export default class WaterStyle extends MaterialStyle {
   }
 
   get sunColor() {
-    if (!BaseUtils.isValid(this._sunColor) && this.object.node?.material?.uniforms?.sunColor?.value?.getHexString) {
+    if (
+      !BaseUtils.isValid(this._sunColor) &&
+      this.object.node?.material?.uniforms?.sunColor?.value?.getHexString
+    ) {
       this._sunColor = `#${this.object.node?.material?.uniforms?.sunColor?.value.getHexString()}`;
     }
     return this._sunColor;
