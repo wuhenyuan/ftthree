@@ -20,6 +20,7 @@ export default class MirrorStyle extends StandardStyle {
     this._mirror = null; // 镜像环境，0 = 纹理颜色，1 = 拾取环境颜色
     this._metalness = null; // 金属度
     this._color = null; // 颜色
+    this._targetId = null;  // 目标id 在共享材质时使用
 
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
@@ -32,6 +33,8 @@ export default class MirrorStyle extends StandardStyle {
     //     }
     //   });
     // });
+
+
 
     this.applyUpate();
     this.entering = false;
@@ -51,7 +54,7 @@ export default class MirrorStyle extends StandardStyle {
 
   reset(data) {
     super.reset(data);
-    this.resetProperties(['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror'], data);
+    this.resetProperties(['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror', 'targetId'], data);
   }
 
   enter() {
@@ -64,17 +67,28 @@ export default class MirrorStyle extends StandardStyle {
     this.entering = true;
   }
 
+  set targetId(value) {
+    this._targetId = value;
+
+    if (BaseUtils.isValid(this._targetId) && this.node._reflector && this.objects.length > 1) {
+      const target = this.objects.find(el => el.id === this._targetId);
+      if (target) {
+        this.adjustNormal(target.node, this.node._reflector);
+
+        this.unshiftObject(this);
+      }
+    }
+  }
+
+  get targetId() {
+    return this._targetId;
+  }
+
   // 材质转换
   materialConvert(target) {
     const _reflector = target._reflector || this.node._reflector;
     if (!target._default) return;
     if (!_reflector) {
-      // target.geometry.computeVertexNormals();
-      const normal = new Vector3()
-        .fromBufferAttribute(target.geometry.attributes.normal, 0)
-        .normalize();
-
-      this.adjustTranslate(target, normal);
       const material = new MeshReflectorMaterial(
         this.object.app.renderer,
         this.object.app.activeCamera,
@@ -85,16 +99,19 @@ export default class MirrorStyle extends StandardStyle {
           mixStrength: 1.5, // 反射强度
           mixContrast: 1.0, // 反射对比
           resolution: 1024, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
-          blur: [300, 30], // 模糊地面反射(宽度，高度)，0跳过模糊
+          blur: [300, 300], // 模糊地面反射(宽度，高度)，0跳过模糊
           minDepthThreshold: 0.7, // 深度纹理插值的下边缘(默认= 0)
           maxDepthThreshold: 1.0, // 深度纹理插值的上边缘(默认= 0)
           depthScale: 2, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
-          planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
+          // planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
           bufferSamples: 8,
           depthToBlurRatioBias: 0.5
         }
         // this.editor?.viewer?.composer?.bloomComposer
       );
+
+      // target.geometry.computeVertexNormals();
+      this.adjustNormal(target, { material });
 
       material.parent = target;
 
@@ -109,16 +126,32 @@ export default class MirrorStyle extends StandardStyle {
         material.kawaseBlurPass.camera = new Camera();
       }
 
-      target._reflector = { material };
-
       this.object.app.volumeLightRenderer.registerMaterial(target._reflector.material);
 
       this.content.push(target._reflector);
     }
     if (!target._reflector) target._reflector = _reflector; // 共享材质处理
+    if (!this._targetId) this._targetId = target.userData.__pId;
 
     target._reflector.material.visible = true;
     target.material = target._reflector.material;
+  }
+
+  adjustNormal(target, _reflector) {
+    const normal = new Vector3()
+      .fromBufferAttribute(target.geometry.attributes.normal, 0)
+      .normalize();
+
+    this.adjustTranslate(target, normal);
+
+    if (_reflector) {
+      // eslint-disable-next-line no-param-reassign
+      _reflector.material.planeNormal = normal;
+      // eslint-disable-next-line no-param-reassign
+      _reflector.material.parent = target;
+
+      target._reflector = _reflector;
+    }
   }
 
   // 调整偏移 解决反射偏差问题
@@ -136,9 +169,7 @@ export default class MirrorStyle extends StandardStyle {
     const offset = target.geometry.boundingBox.min[minDimension];
 
     if (size[minDimension] < EPS) {
-      const _normal = normal
-        .clone()
-        .multiplyScalar(offset * -1);
+      const _normal = normal.clone().multiplyScalar(offset * -1);
       const _m1 = new Matrix4().makeTranslation(_normal);
       target.geometry.applyMatrix4(_m1);
 
@@ -149,11 +180,14 @@ export default class MirrorStyle extends StandardStyle {
       const proxy = this.object.app.getObjectById(target.userData.__pId);
 
       if (proxy) {
-        const {position} = proxy;
+        const { position } = proxy;
         _normalL.multiplyScalar(offset);
-        proxy.position = [ position[0] + _normalL.x, position[1] + _normalL.y, position[2] + _normalL.z ];
+        proxy.position = [
+          position[0] + _normalL.x,
+          position[1] + _normalL.y,
+          position[2] + _normalL.z
+        ];
       }
-
     }
   }
 
@@ -164,6 +198,7 @@ export default class MirrorStyle extends StandardStyle {
     });
 
     this.entering = false;
+    this.targetId = null;
   }
 
   /**
