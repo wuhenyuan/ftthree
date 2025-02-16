@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..ef92519 100644
+index 6a6e12a..f23f54c 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -4959,6 +4959,8 @@ class Box3 {
@@ -610,7 +610,357 @@ index 6a6e12a..ef92519 100644
  
  				WebGLUniforms.upload( _gl, getUniformList( materialProperties ), m_uniforms, textures );
  
-@@ -30840,6 +31055,10 @@ class Scene extends Object3D {
+@@ -30521,58 +30736,96 @@ class WebGLRenderer {
+ 
+ 		};
+ 
+-		this.copyTextureToTexture = function ( position, srcTexture, dstTexture, level = 0 ) {
+ 
+-			const width = srcTexture.image.width;
+-			const height = srcTexture.image.height;
+-			const glFormat = utils.convert( dstTexture.format );
+-			const glType = utils.convert( dstTexture.type );
++		const _srcFramebuffer = _gl.createFramebuffer();
++		const _dstFramebuffer = _gl.createFramebuffer();
++		this.copyTextureToTexture = function ( srcTexture, dstTexture, srcRegion = null, dstPosition = null, srcLevel = 0, dstLevel = null ) {
+ 
+-			textures.setTexture2D( dstTexture, 0 );
++			// support previous signature with dstPosition first
++			if ( srcTexture.isTexture !== true ) {
+ 
+-			// As another texture upload may have changed pixelStorei
+-			// parameters, make sure they are correct for the dstTexture
+-			_gl.pixelStorei( _gl.UNPACK_FLIP_Y_WEBGL, dstTexture.flipY );
+-			_gl.pixelStorei( _gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, dstTexture.premultiplyAlpha );
+-			_gl.pixelStorei( _gl.UNPACK_ALIGNMENT, dstTexture.unpackAlignment );
++				// @deprecated, r165
++				warnOnce( 'WebGLRenderer: copyTextureToTexture function signature has changed.' );
+ 
+-			if ( srcTexture.isDataTexture ) {
++				dstPosition = arguments[ 0 ] || null;
++				srcTexture = arguments[ 1 ];
++				dstTexture = arguments[ 2 ];
++				dstLevel = arguments[ 3 ] || 0;
++				srcRegion = null;
+ 
+-				_gl.texSubImage2D( _gl.TEXTURE_2D, level, position.x, position.y, width, height, glFormat, glType, srcTexture.image.data );
++			}
+ 
+-			} else {
++			// support the previous signature with just a single dst mipmap level
++			if ( dstLevel === null ) {
+ 
+-				if ( srcTexture.isCompressedTexture ) {
++				if ( srcLevel !== 0 ) {
+ 
+-					_gl.compressedTexSubImage2D( _gl.TEXTURE_2D, level, position.x, position.y, srcTexture.mipmaps[ 0 ].width, srcTexture.mipmaps[ 0 ].height, glFormat, srcTexture.mipmaps[ 0 ].data );
++					// @deprecated, r171
++					warnOnce( 'WebGLRenderer: copyTextureToTexture function signature has changed to support src and dst mipmap levels.' );
++					dstLevel = srcLevel;
++					srcLevel = 0;
+ 
+ 				} else {
+ 
+-					_gl.texSubImage2D( _gl.TEXTURE_2D, level, position.x, position.y, glFormat, glType, srcTexture.image );
++					dstLevel = 0;
+ 
+ 				}
+ 
+ 			}
+ 
+-			// Generate mipmaps only when copying level 0
+-			if ( level === 0 && dstTexture.generateMipmaps ) _gl.generateMipmap( _gl.TEXTURE_2D );
++			// gather the necessary dimensions to copy
++			let width, height, depth, minX, minY, minZ;
++			let dstX, dstY, dstZ;
++			const image = srcTexture.isCompressedTexture ? srcTexture.mipmaps[ dstLevel ] : srcTexture.image;
++			if ( srcRegion !== null ) {
+ 
+-			state.unbindTexture();
++				width = srcRegion.max.x - srcRegion.min.x;
++				height = srcRegion.max.y - srcRegion.min.y;
++				depth = srcRegion.isBox3 ? srcRegion.max.z - srcRegion.min.z : 1;
++				minX = srcRegion.min.x;
++				minY = srcRegion.min.y;
++				minZ = srcRegion.isBox3 ? srcRegion.min.z : 0;
+ 
+-		};
++			} else {
+ 
+-		this.copyTextureToTexture3D = function ( sourceBox, position, srcTexture, dstTexture, level = 0 ) {
++				const levelScale = Math.pow( 2, - srcLevel );
++				width = Math.floor( image.width * levelScale );
++				height = Math.floor( image.height * levelScale );
++				if ( srcTexture.isDataArrayTexture ) {
+ 
+-			if ( _this.isWebGL1Renderer ) {
++					depth = image.depth;
+ 
+-				console.warn( 'THREE.WebGLRenderer.copyTextureToTexture3D: can only be used with WebGL2.' );
+-				return;
++				} else if ( srcTexture.isData3DTexture ) {
++
++					depth = Math.floor( image.depth * levelScale );
++
++				} else {
++
++					depth = 1;
++
++				}
++
++				minX = 0;
++				minY = 0;
++				minZ = 0;
+ 
+ 			}
+ 
+-			const width = sourceBox.max.x - sourceBox.min.x + 1;
+-			const height = sourceBox.max.y - sourceBox.min.y + 1;
+-			const depth = sourceBox.max.z - sourceBox.min.z + 1;
++			if ( dstPosition !== null ) {
++
++				dstX = dstPosition.x;
++				dstY = dstPosition.y;
++				dstZ = dstPosition.z;
++
++			} else {
++
++				dstX = 0;
++				dstY = 0;
++				dstZ = 0;
++
++			}
++
++			// Set up the destination target
+ 			const glFormat = utils.convert( dstTexture.format );
+ 			const glType = utils.convert( dstTexture.type );
+ 			let glTarget;
+@@ -30582,15 +30835,15 @@ class WebGLRenderer {
+ 				textures.setTexture3D( dstTexture, 0 );
+ 				glTarget = _gl.TEXTURE_3D;
+ 
+-			} else if ( dstTexture.isDataArrayTexture ) {
++			} else if ( dstTexture.isDataArrayTexture || dstTexture.isCompressedArrayTexture ) {
+ 
+ 				textures.setTexture2DArray( dstTexture, 0 );
+ 				glTarget = _gl.TEXTURE_2D_ARRAY;
+ 
+ 			} else {
+ 
+-				console.warn( 'THREE.WebGLRenderer.copyTextureToTexture3D: only supports THREE.DataTexture3D and THREE.DataTexture2DArray.' );
+-				return;
++				textures.setTexture2D( dstTexture, 0 );
++				glTarget = _gl.TEXTURE_2D;
+ 
+ 			}
+ 
+@@ -30598,52 +30851,183 @@ class WebGLRenderer {
+ 			_gl.pixelStorei( _gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, dstTexture.premultiplyAlpha );
+ 			_gl.pixelStorei( _gl.UNPACK_ALIGNMENT, dstTexture.unpackAlignment );
+ 
+-			const unpackRowLen = _gl.getParameter( _gl.UNPACK_ROW_LENGTH );
+-			const unpackImageHeight = _gl.getParameter( _gl.UNPACK_IMAGE_HEIGHT );
+-			const unpackSkipPixels = _gl.getParameter( _gl.UNPACK_SKIP_PIXELS );
+-			const unpackSkipRows = _gl.getParameter( _gl.UNPACK_SKIP_ROWS );
+-			const unpackSkipImages = _gl.getParameter( _gl.UNPACK_SKIP_IMAGES );
+-
+-			const image = srcTexture.isCompressedTexture ? srcTexture.mipmaps[ 0 ] : srcTexture.image;
++			// used for copying data from cpu
++			const currentUnpackRowLen = _gl.getParameter( _gl.UNPACK_ROW_LENGTH );
++			const currentUnpackImageHeight = _gl.getParameter( _gl.UNPACK_IMAGE_HEIGHT );
++			const currentUnpackSkipPixels = _gl.getParameter( _gl.UNPACK_SKIP_PIXELS );
++			const currentUnpackSkipRows = _gl.getParameter( _gl.UNPACK_SKIP_ROWS );
++			const currentUnpackSkipImages = _gl.getParameter( _gl.UNPACK_SKIP_IMAGES );
+ 
+ 			_gl.pixelStorei( _gl.UNPACK_ROW_LENGTH, image.width );
+ 			_gl.pixelStorei( _gl.UNPACK_IMAGE_HEIGHT, image.height );
+-			_gl.pixelStorei( _gl.UNPACK_SKIP_PIXELS, sourceBox.min.x );
+-			_gl.pixelStorei( _gl.UNPACK_SKIP_ROWS, sourceBox.min.y );
+-			_gl.pixelStorei( _gl.UNPACK_SKIP_IMAGES, sourceBox.min.z );
++			_gl.pixelStorei( _gl.UNPACK_SKIP_PIXELS, minX );
++			_gl.pixelStorei( _gl.UNPACK_SKIP_ROWS, minY );
++			_gl.pixelStorei( _gl.UNPACK_SKIP_IMAGES, minZ );
++
++			// set up the src texture
++			const isSrc3D = srcTexture.isDataArrayTexture || srcTexture.isData3DTexture;
++			const isDst3D = dstTexture.isDataArrayTexture || dstTexture.isData3DTexture;
++			if ( srcTexture.isDepthTexture ) {
++
++				const srcTextureProperties = properties.get( srcTexture );
++				const dstTextureProperties = properties.get( dstTexture );
++				const srcRenderTargetProperties = properties.get( srcTextureProperties.__renderTarget );
++				const dstRenderTargetProperties = properties.get( dstTextureProperties.__renderTarget );
++				state.bindFramebuffer( _gl.READ_FRAMEBUFFER, srcRenderTargetProperties.__webglFramebuffer );
++				state.bindFramebuffer( _gl.DRAW_FRAMEBUFFER, dstRenderTargetProperties.__webglFramebuffer );
++
++				for ( let i = 0; i < depth; i ++ ) {
++
++					// if the source or destination are a 3d target then a layer needs to be bound
++					if ( isSrc3D ) {
++
++						_gl.framebufferTextureLayer( _gl.READ_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, properties.get( srcTexture ).__webglTexture, srcLevel, minZ + i );
++						_gl.framebufferTextureLayer( _gl.DRAW_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, properties.get( dstTexture ).__webglTexture, dstLevel, dstZ + i );
++
++					}
++
++					_gl.blitFramebuffer( minX, minY, width, height, dstX, dstY, width, height, _gl.DEPTH_BUFFER_BIT, _gl.NEAREST );
++
++				}
++
++				state.bindFramebuffer( _gl.READ_FRAMEBUFFER, null );
++				state.bindFramebuffer( _gl.DRAW_FRAMEBUFFER, null );
++
++			} else if ( srcLevel !== 0 || srcTexture.isRenderTargetTexture || properties.has( srcTexture ) ) {
++
++				// get the appropriate frame buffers
++				const srcTextureProperties = properties.get( srcTexture );
++				const dstTextureProperties = properties.get( dstTexture );
++
++				// bind the frame buffer targets
++				state.bindFramebuffer( _gl.READ_FRAMEBUFFER, _srcFramebuffer );
++				state.bindFramebuffer( _gl.DRAW_FRAMEBUFFER, _dstFramebuffer );
++
++				for ( let i = 0; i < depth; i ++ ) {
++
++					// assign the correct layers and mip maps to the frame buffers
++					if ( isSrc3D ) {
++
++						_gl.framebufferTextureLayer( _gl.READ_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, srcTextureProperties.__webglTexture, srcLevel, minZ + i );
++
++					} else {
++
++						_gl.framebufferTexture2D( _gl.READ_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, _gl.TEXTURE_2D, srcTextureProperties.__webglTexture, srcLevel );
++
++					}
++
++					if ( isDst3D ) {
++
++						_gl.framebufferTextureLayer( _gl.DRAW_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, dstTextureProperties.__webglTexture, dstLevel, dstZ + i );
++
++					} else {
++
++						_gl.framebufferTexture2D( _gl.DRAW_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, _gl.TEXTURE_2D, dstTextureProperties.__webglTexture, dstLevel );
++
++					}
++
++					// copy the data using the fastest function that can achieve the copy
++					if ( srcLevel !== 0 ) {
++
++						_gl.blitFramebuffer( minX, minY, width, height, dstX, dstY, width, height, _gl.COLOR_BUFFER_BIT, _gl.NEAREST );
++
++					} else if ( isDst3D ) {
++
++						_gl.copyTexSubImage3D( glTarget, dstLevel, dstX, dstY, dstZ + i, minX, minY, width, height );
++
++					} else {
++
++						_gl.copyTexSubImage2D( glTarget, dstLevel, dstX, dstY, minX, minY, width, height );
+ 
+-			if ( srcTexture.isDataTexture || srcTexture.isData3DTexture ) {
++					}
+ 
+-				_gl.texSubImage3D( glTarget, level, position.x, position.y, position.z, width, height, depth, glFormat, glType, image.data );
++				}
++
++				// unbind read, draw buffers
++				state.bindFramebuffer( _gl.READ_FRAMEBUFFER, null );
++				state.bindFramebuffer( _gl.DRAW_FRAMEBUFFER, null );
+ 
+ 			} else {
+ 
+-				if ( srcTexture.isCompressedArrayTexture ) {
++				if ( isDst3D ) {
++
++					// copy data into the 3d texture
++					if ( srcTexture.isDataTexture || srcTexture.isData3DTexture ) {
++
++						_gl.texSubImage3D( glTarget, dstLevel, dstX, dstY, dstZ, width, height, depth, glFormat, glType, image.data );
+ 
+-					console.warn( 'THREE.WebGLRenderer.copyTextureToTexture3D: untested support for compressed srcTexture.' );
+-					_gl.compressedTexSubImage3D( glTarget, level, position.x, position.y, position.z, width, height, depth, glFormat, image.data );
++					} else if ( dstTexture.isCompressedArrayTexture ) {
++
++						_gl.compressedTexSubImage3D( glTarget, dstLevel, dstX, dstY, dstZ, width, height, depth, glFormat, image.data );
++
++					} else {
++
++						_gl.texSubImage3D( glTarget, dstLevel, dstX, dstY, dstZ, width, height, depth, glFormat, glType, image );
++
++					}
+ 
+ 				} else {
+ 
+-					_gl.texSubImage3D( glTarget, level, position.x, position.y, position.z, width, height, depth, glFormat, glType, image );
++					// copy data into the 2d texture
++					if ( srcTexture.isDataTexture ) {
++
++						_gl.texSubImage2D( _gl.TEXTURE_2D, dstLevel, dstX, dstY, width, height, glFormat, glType, image.data );
++
++					} else if ( srcTexture.isCompressedTexture ) {
++
++						_gl.compressedTexSubImage2D( _gl.TEXTURE_2D, dstLevel, dstX, dstY, image.width, image.height, glFormat, image.data );
++
++					} else {
++
++						_gl.texSubImage2D( _gl.TEXTURE_2D, dstLevel, dstX, dstY, width, height, glFormat, glType, image );
++
++					}
+ 
+ 				}
+ 
+ 			}
+ 
+-			_gl.pixelStorei( _gl.UNPACK_ROW_LENGTH, unpackRowLen );
+-			_gl.pixelStorei( _gl.UNPACK_IMAGE_HEIGHT, unpackImageHeight );
+-			_gl.pixelStorei( _gl.UNPACK_SKIP_PIXELS, unpackSkipPixels );
+-			_gl.pixelStorei( _gl.UNPACK_SKIP_ROWS, unpackSkipRows );
+-			_gl.pixelStorei( _gl.UNPACK_SKIP_IMAGES, unpackSkipImages );
++			// reset values
++			_gl.pixelStorei( _gl.UNPACK_ROW_LENGTH, currentUnpackRowLen );
++			_gl.pixelStorei( _gl.UNPACK_IMAGE_HEIGHT, currentUnpackImageHeight );
++			_gl.pixelStorei( _gl.UNPACK_SKIP_PIXELS, currentUnpackSkipPixels );
++			_gl.pixelStorei( _gl.UNPACK_SKIP_ROWS, currentUnpackSkipRows );
++			_gl.pixelStorei( _gl.UNPACK_SKIP_IMAGES, currentUnpackSkipImages );
+ 
+ 			// Generate mipmaps only when copying level 0
+-			if ( level === 0 && dstTexture.generateMipmaps ) _gl.generateMipmap( glTarget );
++			if ( dstLevel === 0 && dstTexture.generateMipmaps ) {
++
++				_gl.generateMipmap( glTarget );
++
++			}
+ 
+ 			state.unbindTexture();
+ 
+ 		};
+ 
++		this.copyTextureToTexture3D = function ( srcTexture, dstTexture, srcRegion = null, dstPosition = null, level = 0 ) {
++
++			// support previous signature with source box first
++			if ( srcTexture.isTexture !== true ) {
++
++				// @deprecated, r165
++				warnOnce( 'WebGLRenderer: copyTextureToTexture3D function signature has changed.' );
++
++				srcRegion = arguments[ 0 ] || null;
++				dstPosition = arguments[ 1 ] || null;
++				srcTexture = arguments[ 2 ];
++				dstTexture = arguments[ 3 ];
++				level = arguments[ 4 ] || 0;
++
++			}
++
++			// @deprecated, r170
++			warnOnce( 'WebGLRenderer: copyTextureToTexture3D function has been deprecated. Use "copyTextureToTexture" instead.' );
++
++			return this.copyTextureToTexture( srcTexture, dstTexture, srcRegion, dstPosition, level );
++
++		};
++
+ 		this.initTexture = function ( texture ) {
+ 
+ 			if ( texture.isCubeTexture ) {
+@@ -30840,6 +31224,10 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = 0;
  		this.backgroundIntensity = 1;
@@ -621,7 +971,7 @@ index 6a6e12a..ef92519 100644
  
  		this.overrideMaterial = null;
  
-@@ -30861,6 +31080,9 @@ class Scene extends Object3D {
+@@ -30861,6 +31249,9 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = source.backgroundBlurriness;
  		this.backgroundIntensity = source.backgroundIntensity;
@@ -631,7 +981,7 @@ index 6a6e12a..ef92519 100644
  
  		if ( source.overrideMaterial !== null ) this.overrideMaterial = source.overrideMaterial.clone();
  
-@@ -30877,6 +31099,9 @@ class Scene extends Object3D {
+@@ -30877,6 +31268,9 @@ class Scene extends Object3D {
  		if ( this.fog !== null ) data.object.fog = this.fog.toJSON();
  		if ( this.backgroundBlurriness > 0 ) data.object.backgroundBlurriness = this.backgroundBlurriness;
  		if ( this.backgroundIntensity !== 1 ) data.object.backgroundIntensity = this.backgroundIntensity;
@@ -641,7 +991,7 @@ index 6a6e12a..ef92519 100644
  
  		return data;
  
-@@ -39329,6 +39554,7 @@ class MeshStandardMaterial extends Material {
+@@ -39329,6 +39723,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -649,7 +999,7 @@ index 6a6e12a..ef92519 100644
  		this.envMapIntensity = 1.0;
  
  		this.wireframe = false;
-@@ -39384,6 +39610,7 @@ class MeshStandardMaterial extends Material {
+@@ -39384,6 +39779,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -657,7 +1007,7 @@ index 6a6e12a..ef92519 100644
  		this.envMapIntensity = source.envMapIntensity;
  
  		this.wireframe = source.wireframe;
-@@ -39661,6 +39888,7 @@ class MeshPhongMaterial extends Material {
+@@ -39661,6 +40057,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -665,7 +1015,7 @@ index 6a6e12a..ef92519 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -39714,6 +39942,7 @@ class MeshPhongMaterial extends Material {
+@@ -39714,6 +40111,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -673,7 +1023,7 @@ index 6a6e12a..ef92519 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -39925,6 +40154,7 @@ class MeshLambertMaterial extends Material {
+@@ -39925,6 +40323,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -681,7 +1031,7 @@ index 6a6e12a..ef92519 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -39976,6 +40206,7 @@ class MeshLambertMaterial extends Material {
+@@ -39976,6 +40375,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -689,7 +1039,7 @@ index 6a6e12a..ef92519 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -43002,6 +43233,8 @@ class LightShadow {
+@@ -43002,6 +43402,8 @@ class LightShadow {
  
  		this.camera = camera;
  
@@ -698,7 +1048,7 @@ index 6a6e12a..ef92519 100644
  		this.bias = 0;
  		this.normalBias = 0;
  		this.radius = 1;
-@@ -43098,6 +43331,7 @@ class LightShadow {
+@@ -43098,6 +43500,7 @@ class LightShadow {
  	copy( source ) {
  
  		this.camera = source.camera.clone();
@@ -706,7 +1056,7 @@ index 6a6e12a..ef92519 100644
  
  		this.bias = source.bias;
  		this.radius = source.radius;
-@@ -43117,7 +43351,7 @@ class LightShadow {
+@@ -43117,7 +43520,7 @@ class LightShadow {
  	toJSON() {
  
  		const object = {};
@@ -715,7 +1065,7 @@ index 6a6e12a..ef92519 100644
  		if ( this.bias !== 0 ) object.bias = this.bias;
  		if ( this.normalBias !== 0 ) object.normalBias = this.normalBias;
  		if ( this.radius !== 1 ) object.radius = this.radius;
-@@ -44057,6 +44291,7 @@ class MaterialLoader extends Loader {
+@@ -44057,6 +44460,7 @@ class MaterialLoader extends Loader {
  		if ( json.specularColorMap !== undefined ) material.specularColorMap = getTexture( json.specularColorMap );
  
  		if ( json.envMap !== undefined ) material.envMap = getTexture( json.envMap );
@@ -723,7 +1073,7 @@ index 6a6e12a..ef92519 100644
  		if ( json.envMapIntensity !== undefined ) material.envMapIntensity = json.envMapIntensity;
  
  		if ( json.reflectivity !== undefined ) material.reflectivity = json.reflectivity;
-@@ -45184,6 +45419,10 @@ class ObjectLoader extends Loader {
+@@ -45184,6 +45588,10 @@ class ObjectLoader extends Loader {
  				if ( data.backgroundBlurriness !== undefined ) object.backgroundBlurriness = data.backgroundBlurriness;
  				if ( data.backgroundIntensity !== undefined ) object.backgroundIntensity = data.backgroundIntensity;
  
@@ -734,7 +1084,7 @@ index 6a6e12a..ef92519 100644
  				break;
  
  			case 'PerspectiveCamera':
-@@ -50400,31 +50639,33 @@ class PointLightHelper extends Mesh {
+@@ -50400,31 +50808,33 @@ class PointLightHelper extends Mesh {
  		this.matrix = this.light.matrixWorld;
  		this.matrixAutoUpdate = false;
  
@@ -781,7 +1131,7 @@ index 6a6e12a..ef92519 100644
  
  	}
  
-@@ -50432,6 +50673,10 @@ class PointLightHelper extends Mesh {
+@@ -50432,6 +50842,10 @@ class PointLightHelper extends Mesh {
  
  		this.geometry.dispose();
  		this.material.dispose();
@@ -792,7 +1142,7 @@ index 6a6e12a..ef92519 100644
  
  	}
  
-@@ -50449,21 +50694,6 @@ class PointLightHelper extends Mesh {
+@@ -50449,21 +50863,6 @@ class PointLightHelper extends Mesh {
  
  		}
  
@@ -814,7 +1164,7 @@ index 6a6e12a..ef92519 100644
  	}
  
  }
-@@ -51248,6 +51478,7 @@ class ArrowHelper extends Object3D {
+@@ -51248,6 +51647,7 @@ class ArrowHelper extends Object3D {
  
  		this.type = 'ArrowHelper';
  

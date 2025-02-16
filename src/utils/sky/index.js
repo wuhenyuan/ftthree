@@ -30,7 +30,8 @@ import {
   LinearFilter,
   RepeatWrapping,
   LinearMipmapLinearFilter,
-  Spherical
+  Spherical,
+  NearestFilter
 } from 'three';
 import {
   transmittance,
@@ -58,6 +59,8 @@ const EarthTopRadiusKm = 6420;
 
 const OzoneAbsorptionScale = new Vector3(0.00065, 0.001881, 0.000085);
 
+// _sunAffectSky;
+// _sun
 function getSunColorScale(dir) {
   let getOffset = function (raduis, dir, origin, earthRadiusKm) {
     let _raduis = raduis.clone().sub(origin),
@@ -247,9 +250,24 @@ export default class Sky extends EventDispatcher {
     this._atmosphereAffectsSunColor = !!val;
   }
 
-  _sunAffectSky = false;
+  _sunAffectSky = true;
   get sunAffectSky() {
     return this._sunAffectSky;
+  }
+
+  _sunIntensity = 10;
+
+  set sunIntensity(val) {
+    if (this._sunIntensity === val) return;
+    // this.sunLight.intensity = val;
+    this._sunIntensity = val;
+    this.dayExposure = this.sunAffectSky
+      ? sunIntensity * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
+      : 5;
+  }
+
+  get sunIntensity() {
+    return this._sunIntensity;
   }
 
   set sunAffectSky(val) {
@@ -257,9 +275,13 @@ export default class Sky extends EventDispatcher {
 
     // this.exposure = val ? this.sunIntensity * Math.max(Math.sin(), 0.05) : 5;
 
-    const sunIntensity = this.sunLight.intensity;
-    this.exposure = val
-      ? sunIntensity * Math.max(Math.sin(((dayTime - 6) / 12) * Math.PI), 0.05)
+    // const sunIntensity = this.sunLight.intensity;\
+    const { sunIntensity } = this;
+    // this.exposure = val
+    //   ? sunIntensity * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
+    //   : 5;
+    this.dayExposure = val
+      ? sunIntensity * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
       : 5;
   }
 
@@ -270,8 +292,18 @@ export default class Sky extends EventDispatcher {
 
   lunarPhase = 0;
 
-  // 整体曝光等级, dayExposure
-  _exposure = 1;
+  //  , dayExposure
+  _dayExposure = 5;
+  get dayExposure() {
+    return this._dayExposure;
+  }
+
+  set dayExposure(val) {
+    this._dayExposure = val;
+  }
+
+  // 整体曝光等级
+  _exposure = 5;
   get exposure() {
     return this._exposure;
   }
@@ -361,6 +393,7 @@ export default class Sky extends EventDispatcher {
     this.clock = new Clock();
 
     this._sunLight = new DirectionalLight();
+    this.sunLight.intensity = 10;
     this._sunLight.name = '__skyLight';
     this._sunLight.position.set(-21213, 0, 21213);
     scene.add(this._sunLight);
@@ -554,16 +587,20 @@ export default class Sky extends EventDispatcher {
     let o = ((this.dayTime - 6) / 12) * Math.PI,
       a = Math.sin(o);
     const { colorRange, lightRange, sunriseTime, sunsetTime } = this;
-    const sunLight = this.sunLight;
+    // const sunLight = this.sunLight;
     // ObjectUtils.utilsHSVtoRGB(25.17, 1 - a, 1, sunLight.color);
-    const l = sunLight.color.r * 0.2126 + sunLight.color.g * 0.7152 + sunLight.color.b * 0.0722;
-    const ll = (l - colorRange[0]) / (colorRange[1] - colorRange[0]);
+    // const l = sunLight.color.r * 0.2126 + sunLight.color.g * 0.7152 + sunLight.color.b * 0.0722;
+    // const ll = (l - colorRange[0]) / (colorRange[1] - colorRange[0]);
     let t = (this.dayTime - sunriseTime) / (sunsetTime - sunriseTime);
     const phi = t * Math.PI;
     this.sunlightSphericalSurfaceMoving(phi - Math.PI / 2);
-    const factor = this.renderer._useLegacyLights ? 1 : Math.PI;
-    sunLight.intensity = lightRange[0] + ll * (lightRange[1] - lightRange[0]);
-    sunLight.intensity *= factor;
+    // const factor = this.renderer._useLegacyLights ? 1 : Math.PI;
+    // sunLight.intensity = lightRange[0] + ll * (lightRange[1] - lightRange[0]);
+    // sunLight.intensity *= factor;
+    this.sunLight.intensity = this.sunIntensity * a;
+    this.dayExposure = this.sunAffectSky
+      ? this.sunIntensity * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
+      : 5;
     if (this.autoSun) {
       this.dayTime += this.speed * 0.016;
       if (this.dayTime > 24.0) this.dayTime = 0.0;

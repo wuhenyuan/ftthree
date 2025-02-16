@@ -293,7 +293,7 @@ export default class Fogs extends EnhancedShaderPlugin {
           value: () => {
             // return sky.atmosphere._aerialPerspectiveLUTs;
             // return sky.atmosphere.aerialPerspectiveLUT;
-            return sky.atmosphere.texture3d;
+            return sky.atmosphere.aerialPerspectiveLUT;
           },
           type: 'sampler3D'
         },
@@ -457,6 +457,7 @@ export default class Fogs extends EnhancedShaderPlugin {
 
             vec2 screenUV_Fog = gl_FragCoord.xy / iResolution_Fog;
             vec2 xy_Fog = 2.0 * screenUV_Fog - 1.0;
+            // todo useRightSystem
             vec3 rayDir_Fog = normalize(camDir_Fog + camRight_Fog * xy_Fog.x * camWidthScale_Fog + camUp_Fog * xy_Fog.y * camHeightScale_Fog);
             if (!inspace_Fog && isEarth3D) {
               rayDir_Fog = normalize(worldPosition_Fog - cameraPos);
