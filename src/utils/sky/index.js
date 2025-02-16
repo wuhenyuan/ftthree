@@ -667,8 +667,10 @@ Object.defineProperties(Sky.prototype, {
 
       // 更新曝光
       this._nightExposure = 0.35 + 0.25 * (1 - Math.abs(this.lunarPhase) / Math.PI) * this.exposure;
-      this._skyExposure = 4.5 * this.exposure;
-      this._skyExposure = this.exposure;
+      // this._skyExposure = 4.5 * this.exposure;
+      // this._skyExposure = this.exposure;
+
+      this._skyExposure = this.dayExposure;
       this.sunDirection.y < -0.05
         ? (this._skyExposure = this._nightExposure)
         : this.sunDirection.y < 0.05 &&
