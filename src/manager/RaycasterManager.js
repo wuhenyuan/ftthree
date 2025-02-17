@@ -392,7 +392,6 @@ export default class RaycasterManager {
 
     const inters = this.mainRaycaster.intersectObjects(objects, true);
 
-    // 当前场景中只能添加一个splats，当前插件的集成方式也只能添加一个
     const intersSplats = splats.length > 0 ? this.intersectSplatMesh(splats[0]) : [];
 
     const combinedResults = [...inters, ...intersSplats].sort((a, b) => a.distance - b.distance);

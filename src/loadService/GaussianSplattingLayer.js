@@ -41,7 +41,7 @@ class GuassianSplattingLayer {
       useBuiltInControls: false,
       sharedMemoryForWorkers: false,
       gpuAcceleratedSort: false,
-      dynamicScene: true,
+      dynamicScene: false,
       sceneRevealMode: GaussianSplats3D.SceneRevealMode.Instant,
       integerBasedSort: false
     });

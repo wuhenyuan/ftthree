@@ -75,11 +75,11 @@ export default {
     fog: {
       enable: false,
       color: 'rgba(210,210,210,1)',
-      near: 0,
-      far: 500,
+      near: 500,
+      far: 1500,
       disabledHeight: true,
       fogBottom: 0,
-      fogTop: 300,
+      fogTop: 3000,
       isDefault: true
     },
     skyCloud: {
@@ -349,7 +349,7 @@ export default {
       title: '网格地面1',
       path: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/24/ground.glb',
       loaded: true,
-      objId: 183045,
+      objId: 195287,
       showSubComponent: false,
       scaleLock: true,
       isLock: false,
@@ -381,8 +381,8 @@ export default {
           castShadow: true,
           receiveShadow: true,
           renderOrder: 0,
-          index: 'ff613cc3-f23a-417f-87d8-809fed40e197',
-          id: 'ff613cc3-f23a-417f-87d8-809fed40e197',
+          index: 'd9d24990-6a6b-4379-8036-b2e99b82f2de',
+          id: 'd9d24990-6a6b-4379-8036-b2e99b82f2de',
           isReset: false,
           animation: false,
           isLoop: false,
@@ -430,7 +430,7 @@ export default {
             wireframeColor: '#ffffff',
             wireframeOpacity: 1,
             envMap: [],
-            index: 'pe4LQGbW-Gya7-4Oaq-8lwt-1Ke6Lehkg5HI',
+            index: 'HR0K70We-Qybn-43zw-8eRP-KKz8rUXPe9nd',
             normalXScale: 1,
             normalYScale: 1,
             xMapAnimationFactor: 0,
@@ -447,7 +447,7 @@ export default {
           glow: false
         }
       ],
-      position: [0, 0, 0],
+      position: [0, -10.795403182101914, 0],
       opacity: 1,
       uvMap: [],
       scale: [1, 1, 1],
@@ -474,35 +474,36 @@ export default {
       selectToShowAnimation: []
     }
   ],
-  tileSets: [
-    {
-      index: '倾斜摄影',
-      title: '倾斜摄影',
-      id: '倾斜摄影',
-      name: '倾斜摄影',
-      img: 'version-test/assets/scene/3Dtiles/3DtilesCover.png',
-      type: 'tileSet',
-      loaded: true,
-      objId: 183241,
-      showSubComponent: false,
-      url: 'http://10.7.11.181:9003/model/08ya59PU/tileset.json',
-      size: 1,
-      position: [0, 22.102401126083663, 0],
-      errorTarget: 10,
-      isLock: false,
-      visible: true,
-      paintStatus: true,
-      rotation: [0, 0, 0],
-      scale: [1, 1, 1]
-    }
-  ],
+  tileSets: [],
   projectVideo: [],
   particle: [],
   texts: [],
   icons: [],
   layers: [],
   effects: [],
-  guassians: [],
+  guassians: [
+    {
+      icon: 'icon-link',
+      img: '/img/defaultModelCover.97d47e90.png',
+      type: 'guassianSplat',
+      id: 'suz',
+      index: 'suz',
+      name: 'suz',
+      title: '1d6e32b7c10544ffa4340052ba713604',
+      path: 'version-test/scene/19470/5a93b349-499f-400c-a59a-56184485c508.splat',
+      loaded: true,
+      objId: 195316,
+      showSubComponent: false,
+      scaleLock: true,
+      isLock: false,
+      visible: true,
+      position: [0, 0, 0],
+      scale: [10, 10, 10],
+      rotation: [0, 0, 0],
+      url: 'http://10.0.3.243:60034/version-test/scene/19470/5a93b349-499f-400c-a59a-56184485c508.splat',
+      displayMode: 'suz'
+    }
+  ],
   group: [],
   publicPath: 'http://10.0.3.243:60034/',
   sceneVersionId: 4
