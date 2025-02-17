@@ -87,7 +87,7 @@ export default {
       speed: 0.04,
       angle: 14,
       enableSunLight: false,
-      enableCloud: true,
+      enableCloud: false,
       time: 11.2,
       exposure: 0.2,
       height: '1500',

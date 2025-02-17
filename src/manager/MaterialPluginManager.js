@@ -70,27 +70,31 @@ export default class MaterialPluginManager {
     this._vertexDeclaration = '';
     this._fragmentDeclaration = '';
 
+    // 材质原本的 onBeforeCompile 函数
     this._previouslyOnBeforeCompile =
       material.onBeforeCompile.toString() === 'onBeforeCompile( /* shaderobject, renderer */ ) {}'
         ? null
         : material.onBeforeCompile;
 
+    // 重写材质的onBeforeCompile 函数
     material.onBeforeCompile = this.onBeforeCompile.bind(this);
     // material.onBeforeRender = () => {
-    // console.log(material.uniforms);
+    //  console.log(material.uniforms);
     // };
   }
 
   onBeforeCompile(parameters) {
-    if (this._previouslyOnBeforeCompile)
+    if (this._previouslyOnBeforeCompile){
       this._previouslyOnBeforeCompile(parameters, this._renderer);
-    // this._handlePluginEventPrepareDefines(parameters);
-    this._handlePluginEventPrepareUniforms(parameters);
-    this._handlePluginEventPrepareEffect(parameters);
-    // debugger;
-    console.log(parameters.uniforms);
-    // console.log(parameters.vertexShader);
-    // console.log(parameters.fragmentShader);
+      // this._handlePluginEventPrepareDefines(parameters);
+      this._handlePluginEventPrepareUniforms(parameters);
+      this._handlePluginEventPrepareEffect(parameters);
+      // debugger;
+      console.log(parameters.uniforms);
+      // console.log(parameters.vertexShader);
+      // console.log(parameters.fragmentShader);
+    }
+      
   }
 
   pluginInstalled(name) {
@@ -159,7 +163,7 @@ export default class MaterialPluginManager {
         return a.priority - b.priority;
       });
     }
-  }
+}
 
   // 预处理Defines
   _handlePluginEventPrepareDefines(parameters) {

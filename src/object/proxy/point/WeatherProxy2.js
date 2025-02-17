@@ -1,7 +1,9 @@
+/* eslint-disable import/no-cycle */
 /* eslint-disable no-param-reassign */
 import BaseProxy from '../BaseProxy';
 
 import { GPUParticleSystem } from '../../../utils/GPUParticleSystem/index';
+import RegisterMaterialPlugin from '../../../materialPlugin/index';
 
 export default class WeatherProxy2 extends BaseProxy {
   static type = 'Weather2';
@@ -135,6 +137,7 @@ export default class WeatherProxy2 extends BaseProxy {
       rianCoverStrength = 0,
       lightningFrequency = 0
     } = data;
+
     const style = {
       weatherType,
       globalWindSpeed,
@@ -157,10 +160,23 @@ export default class WeatherProxy2 extends BaseProxy {
         break;
       case 'snow':
         this.node.addSnow();
+        this.setSnowCover();
         break;
       default:
         break;
     }
+  }
+
+  setSnowCover() {
+    this.app.scene.traverse(el => {
+      if (el.isMesh) {
+        const { material } = el;
+        if (!material.isMeshStandardMaterial) return;
+        // 共享材质，重复添加等
+        if (material._pluginManager && material._pluginManager.pluginInstalled('SnowCover')) return;
+        RegisterMaterialPlugin.register(material, ['SnowCover'], this.app);
+      }
+    });
   }
 
   updateWeather(jsonData) {

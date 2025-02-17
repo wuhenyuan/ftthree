@@ -30,7 +30,6 @@ app.create({
   globalWindDirection: 0, // 0-360
   weatherType: 'snow', // rain || snow || none
   snowStrength: 0.5, // 0-1 雪量大小
-  snowCoverStrength: 0.5, // 0-1
   rainStrength: 0.5, // 0-1
   rainCoverStrength: 0.5, // 0-1
   lightningFrequency: 0.5, // 0-1
@@ -38,7 +37,11 @@ app.create({
   index: '天气',
   name: '天气',
   id: '天气',
-  visible: true
+  visible: true,
+  snowCoverStrength: 0.0, // 积雪大小
+  snowCoverMeshBounding: 100.0,
+  snowCoverNoiseSampler: null,
+  snowCoverBumpSampler: null
 });
 
 const gui = new dat.GUI({});

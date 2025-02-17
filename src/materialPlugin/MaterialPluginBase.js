@@ -14,12 +14,7 @@ export default class MaterialPluginBase {
    * @param priority插件的优先级
    * @param 定义插件使用的定义列表。属性的值是此属性的默认值
    * @param addToPluginList为true，将插件添加到由材质的材质插件管理器管理的插件列表中(默认为true)
-   * @param app
-   * @param material
-   * @param name
-   * @param priority
    * @param defines
-   * @param addToPluginList
    * @param enable - true启用插件(这是方便的，如果插件不处理属性切换其当前激活)
    * @param resolveIncludes表示插件代码中的任何#include指令都必须被相应的代码替换(默认值:false)
    * @param resolveIncludes
