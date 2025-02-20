@@ -236,6 +236,8 @@ export default class BaseTrack {
       this.list[el.id] = value;
     });
 
+    if (this.values.length === 1) this.saveOriginalState();
+
     return this;
   }
 
