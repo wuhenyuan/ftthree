@@ -198,8 +198,6 @@ export default class MaterialPluginManager {
 
           parameters.uniforms[uniform.name + hash] = {
             get value() {
-              debugger;
-              if (uniform.name === 'aerialPerspectiveLUT_Fog') debugger;
               return typeof uniform.value === 'function' ? uniform.value() : uniform.value;
             }
           };

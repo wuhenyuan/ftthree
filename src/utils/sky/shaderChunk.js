@@ -2761,7 +2761,7 @@ export const dynamicSky = {
     skyExposure: { value: null },
     SunOnGroundColor: { value: null },
     useRightHandedSystem: { value: null },
-
+    cameraUp: { value: new Vector3(0, 1.0, 0) },
     tSampler: { value: null },
     msSampler: { value: null },
     skyViewSampler: { value: null },
@@ -2796,6 +2796,7 @@ uniform vec3  sunDirection;
 uniform float lunarPhase;
 uniform float nightExposure;
 uniform float skyExposure;
+uniform vec3 cameraUp;
 
 uniform sampler2D _DistantSkyLut;
 uniform vec3 SunOnGroundColor;
@@ -2883,7 +2884,16 @@ void mainImage( out vec4 fragColor, in vec3 fragCoord )
     float camHeightScale = tan(camFOVHeight/2.0);;
     float camWidthScale = camHeightScale*iResolution.x/iResolution.y;
 
-    vec3 camRight = normalize(cross(vec3(0.0, 1.0, 0.0), camDir));
+    // vec3 camRight = normalize(cross(vec3(0.0, 1.0, 0.0), camDir));
+    vec3 camRight = normalize(cross(cameraUp, camDir));
+
+    float cameraZenithCos = dot(camDir,vec3(0.0, 1.0, 0.0));
+    if(cameraZenithCos == 1.){
+    camRight = normalize(cross(vec3(0.0, 0.0, -1.0), camDir));
+    }else if(cameraZenithCos == -1.){
+    camRight = normalize(cross(vec3(0.0, 0.0, 1.0), camDir));
+    }
+
     if (dot(camRight, camRight) == 0.0) {
         camDir.x += 0.0001;
         camDir = normalize(camDir);
@@ -3002,6 +3012,7 @@ export const staticSky = {
     ...UniformsUtils.clone(fogUniforms),
     iResolution: { value: null },
     cameraPos: { value: null },
+    // cameraUp: { value: null },
     cameraTarget: { value: null },
     cameraFov: { value: null },
     skyLevel: { value: null },
@@ -3013,7 +3024,13 @@ export const staticSky = {
     skyTexture: { value: null },
     _DistantSkyLut: { value: null }
   },
-
+  vertexShader: `
+varying vec2 vUV;
+void main() {
+    gl_Position = vec4( position.xy, 1.0, 1.0 );  
+    vUV = uv;
+}
+    `,
   fragmentShader: /* glsl */ `
 uniform samplerCube skyTexture;
 uniform float skyLevel;

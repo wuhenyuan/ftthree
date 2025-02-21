@@ -99,8 +99,11 @@ export default class SkyManager {
 
     if (_config.enableCloud) {
       if (_config.skyType === 'dynamic') {
+        // this.sky.type = Sky.SKY_STATIC;
         this.sky.type = Sky.SKY_DYNAMIC;
         this.sky.cloud.setEnabled(true);
+      } else {
+        this.sky.type = Sky.SKY_STATIC;
       }
     } else {
       this.sky.cloud.setEnabled(false);

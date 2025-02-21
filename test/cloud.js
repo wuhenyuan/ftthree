@@ -9,11 +9,77 @@
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/app/App';
 import config from './config/cloudConfig';
+import GUI from 'lil-gui';
 
 const container = document.querySelector('#app');
 
 const app = new App(container, config);
 
-app.camera.position = [-258.2257243844586, 13.288449495856343, -188.80735357003095];
-app.camera.target = [-116.25941671237582, 3.5025813888236044e-15, -57.13561777530809];
+// app.camera.position = [-247.3664654076165, -43.39000765715529, 56.913623025007226];
+// app.camera.target = [-103.71918718530846, 3.5062233829545683e-15, -66.17670196473314];
+app.camera.position = [0, 0, 0];
+app.camera.target = [1, 0, 0];
+// app.camera.target = [100, -200, 0];
 window.ftApp = app;
+
+// 接入相关参数
+const { sky } = app.sky;
+const gui = new GUI();
+
+const params = {
+  time: 7,
+  sunintensity: 2,
+  sunColor: '#ffffff',
+  atmosphereAffectsSunColor: true,
+  sunAffectSky: true,
+  aerialPerspectiveEnabled: false,
+  multiScatteringFactor: 1,
+  rayleighExponentialDistribution: 8,
+  rayleighScatteringScale: 0.0331,
+  mieExponentialDistribution: 1.2,
+  mieScatteringScale: 0.003996,
+  mieAbsorptionScale: 0.00444,
+  mieAnisotropy: 0.8
+};
+gui.add(params, 'time', 0, 24, 0.1).onChange(value => {
+  sky.dayTime = value;
+});
+gui.addColor(params, 'sunColor').onChange(value => {
+  debugger;
+  sky.sunColor = value;
+});
+gui.add(params, 'sunintensity', 0, 12, 0.1).onChange(value => {
+  sky.sunIntensity = value;
+});
+gui.add(params, 'atmosphereAffectsSunColor').onChange(value => {
+  sky.atmosphereAffectsSunColor = value;
+});
+gui.add(params, 'sunAffectSky').onChange(value => {
+  sky.sunAffectSky = value;
+});
+gui.add(params, 'aerialPerspectiveEnabled').onChange(value => {
+  sky.atmosphere.aerialPerspectiveEnabled = value;
+});
+gui.add(params, 'multiScatteringFactor', 0, 1, 0.1).onChange(value => {
+  //   debugger;
+  sky.atmosphere.multiScatteringFactor = value;
+  //   console.log(e);
+});
+gui.add(params, 'rayleighExponentialDistribution', 0.1, 80, 0.1).onChange(value => {
+  sky.atmosphere.rayleighExponentialDistribution = value;
+});
+gui.add(params, 'rayleighScatteringScale', 0, 2, 0.1).onChange(value => {
+  sky.atmosphere.rayleighScatteringScale = value;
+});
+gui.add(params, 'mieExponentialDistribution', 0.01, 12).onChange(value => {
+  sky.atmosphere.mieExponentialDistribution = value;
+});
+gui.add(params, 'mieScatteringScale', 0, 5, 0.1).onChange(value => {
+  sky.atmosphere.mieScatteringScale = value;
+});
+gui.add(params, 'mieAbsorptionScale', 0, 5, 0.1).onChange(value => {
+  sky.atmosphere.mieAbsorptionScale = value;
+});
+gui.add(params, 'mieAnisotropy', 0, 0.999, 0.1).onChange(value => {
+  sky.atmosphere.mieAnisotropy = value;
+});
