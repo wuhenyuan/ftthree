@@ -37,6 +37,9 @@ export default class TileSetProxy extends BaseProxy {
     this._size = size;
     const { offsetParent, tilesRenderer } = await this.app.loader.load(url);
     tilesRenderer.errorTarget = errorTarget;
+    tilesRenderer.lruCache.maxBytesSize = 1 * 2 ** 30; // 1GB = 1,073,741,824 字节
+    tilesRenderer.lruCache.minByteSize = 0.8 * 2 ** 30; // 0.8GB = 858,993,459 字节
+    // tilesRenderer.◑
     offsetParent.scale.set(size, size, size);
     tilesRenderer.addEventListener('load-model', ({ tile }) => {
       const upAxis = new Vector3(0, 1, 0);
