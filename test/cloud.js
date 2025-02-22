@@ -18,6 +18,7 @@ const app = new App(container, config);
 // app.camera.position = [-247.3664654076165, -43.39000765715529, 56.913623025007226];
 // app.camera.target = [-103.71918718530846, 3.5062233829545683e-15, -66.17670196473314];
 app.camera.position = [0, 0, 0];
+app.camera.position = [43.26198550712933, -7.598416399602998, 91.5601135775177];
 app.camera.target = [1, 0, 0];
 // app.camera.target = [100, -200, 0];
 window.ftApp = app;
@@ -30,6 +31,7 @@ const params = {
   time: 7,
   sunintensity: 2,
   sunColor: '#ffffff',
+  groundTint: '#000',
   atmosphereAffectsSunColor: true,
   sunAffectSky: true,
   aerialPerspectiveEnabled: false,
@@ -47,6 +49,10 @@ gui.add(params, 'time', 0, 24, 0.1).onChange(value => {
 gui.addColor(params, 'sunColor').onChange(value => {
   debugger;
   sky.sunColor = value;
+});
+
+gui.addColor(params, 'groundTint').onChange(value => {
+  sky.atmosphere.groundTint = value;
 });
 gui.add(params, 'sunintensity', 0, 12, 0.1).onChange(value => {
   sky.sunIntensity = value;

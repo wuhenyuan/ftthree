@@ -846,7 +846,7 @@ vec3 _SunDirection;
 vec3 _LightDirection;
 vec3 _LightColor;
 float _SkyExposure;
-bool gAerialPerspectiveEnabled = true;
+bool gAerialPerspectiveEnabled;
 
 
 const float _EarthRadiusSqr = _EarthRadius * _EarthRadius;
@@ -2826,6 +2826,16 @@ vec3 sunWithBloom(vec3 rayDir, vec3 sunDir) {
     float invBloom = 1.0/(0.02 + offset*300.0)*0.01;
     return vec3(gaussianBloom+invBloom);
 }
+
+// vec3 sunWithBloom(vec3 rayDir, vec3 sunDir) {
+//  const float sunSolidAngle = 0.25*PI_sky/180.0;
+//  const float minSunCosTheta = cos(sunSolidAngle);
+//  float cosTheta = dot(rayDir, sunDir);
+//  if (cosTheta >= minSunCosTheta) {
+//  return vec3( ( cosTheta - minSunCosTheta ) / ( 1.0 - minSunCosTheta ) );
+//  }
+//  return vec3( 0.0 );
+// }
 float sphIntersect(float3 rayDir, float3 spherePos, float radius)
 {
     float3 oc = -spherePos;
@@ -2980,7 +2990,7 @@ void mainImage( out vec4 fragColor, in vec3 fragCoord )
         lum = mix(lum,vec3(0.01,0.25,0.8) * brightness, smoothstep(0.,0.1,moonDir.y));
 
     }
-    lum += nightLum;
+    // lum += nightLum;
 
 
     lum *= skyExposure;
@@ -3009,10 +3019,10 @@ void main() {
 
 export const staticSky = {
   uniforms: {
-    ...UniformsUtils.clone(fogUniforms),
+    // ...UniformsUtils.clone(fogUniforms),
     iResolution: { value: null },
     cameraPos: { value: null },
-    // cameraUp: { value: null },
+    cameraUp: { value: new Vector3(0, 1.0, 0) },
     cameraTarget: { value: null },
     cameraFov: { value: null },
     skyLevel: { value: null },
@@ -3022,7 +3032,8 @@ export const staticSky = {
     skyExposure: { value: null },
 
     skyTexture: { value: null },
-    _DistantSkyLut: { value: null }
+    _DistantSkyLut: { value: null },
+    useRightHandedSystem: { value: null }
   },
   vertexShader: `
 varying vec2 vUV;
@@ -3031,80 +3042,180 @@ void main() {
     vUV = uv;
 }
     `,
-  fragmentShader: /* glsl */ `
-uniform samplerCube skyTexture;
+  /*glsl*/
+  fragmentShader: `
+#ifdef REFLECTIONMAP_3D
+ uniform samplerCube skyTexture;
+#else
+ uniform sampler2D skyTexture;
+#endif
 uniform float skyLevel;
 uniform vec3 skyColor;
 uniform vec3 cameraPos;
 uniform vec3 cameraTarget;
+uniform vec3 cameraUp;
 uniform float cameraFov;
+// uniform float cameraBeta;
 uniform vec2 iResolution;
-
 uniform sampler2D _DistantSkyLut;
 uniform vec3 SunOnGroundColor;
 uniform vec3 sunDirection;
 uniform float skyExposure;
-
-#define KILOMETER_TO_METER  \t1000.0f
+uniform float useRightHandedSystem;
+#define KILOMETER_TO_METER 1000.0f
 const float EarthBottomRadiusKm = 6360.0f;
 const float _EarthRadius = EarthBottomRadiusKm * KILOMETER_TO_METER;
 vec3 viewPos = vec3(0.0, EarthBottomRadiusKm, 0.0);
-
 vec3 getValFromDistantSkyLUT(sampler2D tex, vec3 sunDir){
-  vec3 up = vec3(0.,1.,0.);
-\tfloat sunCosZenithAngle = dot(sunDir, up);
-  vec2 uv = vec2(clamp(0.5 + 0.5*sunCosZenithAngle, 0.0, 1.0), 0.5);
-  return texture(tex, uv).rgb;
+ vec3 up = vec3(0.,1.,0.);
+ float sunCosZenithAngle = dot(sunDir, up);
+ vec2 uv = vec2(clamp(0.5 + 0.5*sunCosZenithAngle, 0.0, 1.0), 0.5);
+ return texture(tex, uv).rgb;
 }
-
 float rayIntersectSphere(vec3 ro, vec3 rd, float rad) {
-    float b = dot(ro, rd);
-    float c = dot(ro, ro) - rad*rad;
-    if (c > 0.0f && b > 0.0) return -1.0;
-    float discr = b*b - c;
-    if (discr < 0.0) return -1.0;
-    // Special case: inside sphere, use far discriminant
-    if (discr > b*b) return (-b + sqrt(discr));
-    return -b - sqrt(discr);
+ float b = dot(ro, rd);
+ float c = dot(ro, ro) - rad*rad;
+ if (c > 0.0f && b > 0.0) return -1.0;
+ float discr = b*b - c;
+ if (discr < 0.0) return -1.0;
+ 
+ if (discr > b*b) return (-b + sqrt(discr));
+ return -b - sqrt(discr);
 }
-
+const float RECIPROCAL_PI2 = 0.15915494309189535;
+vec3 computeFixedEquirectangularCoords(vec3 direction)
+{
+\tfloat lon = atan(direction.z, direction.x);
+\tfloat lat = acos(direction.y);
+\tvec2 sphereCoords = vec2(lon, lat) * RECIPROCAL_PI2 * 2.0;
+\tfloat s = sphereCoords.x * 0.5 + 0.5;
+\tfloat t = sphereCoords.y;
+\treturn vec3(s, t, 1.0);
+}
+vec3 computeReflectionCoords(vec3 direction) {
+#ifdef REFLECTIONMAP_EQUIRECTANGULAR_FIXED
+ return computeFixedEquirectangularCoords(direction);
+#else
+ return direction;
+#endif
+}
 #include <SkyUtities>
 #include <HeightFogCommon>
-
 void main() {
-  vec3 camDir = normalize(cameraTarget - cameraPos);
+ vec3 camDir = normalize(cameraTarget - cameraPos);
+ float camFOVHeight = cameraFov;
+ float camHeightScale = tan(camFOVHeight/2.0);;
+ float camWidthScale = camHeightScale*iResolution.x/iResolution.y;
+ vec3 camRight = normalize(cross(cameraUp, camDir));
+//  if(cameraBeta < 0.) {
+//  camRight = normalize(cross(camDir, cameraUp));
+//  }
+ 
+ float cameraZenithCos = dot(camDir,vec3(0.0, 1.0, 0.0));
+ if(cameraZenithCos == 1.){
+ camRight = normalize(cross(vec3(0.0, 0.0, -1.0), camDir));
+ }else if(cameraZenithCos == -1.){
+ camRight = normalize(cross(vec3(0.0, 0.0, 1.0), camDir));
+ }
+ vec3 camUp = normalize(cross(camDir, camRight));
+ vec2 uv = gl_FragCoord.xy / iResolution.xy;
+ vec2 xy = 2.0 * uv - 1.0;
+ vec3 rayDir = normalize(camDir + camRight*xy.x*camWidthScale * useRightHandedSystem + camUp*xy.y*camHeightScale);
+ vec3 reflectionVector = computeReflectionCoords(rayDir);
+#ifdef REFLECTIONMAP_3D
+ vec3 reflectionCoords = reflectionVector;
+#else
+ vec2 reflectionCoords = reflectionVector.xy;
+#endif
+ vec3 sky = texture(skyTexture, reflectionCoords).rgb;
+ sky *= skyLevel;
+ sky += skyColor;
+ gl_FragColor = vec4(sky,1.);
 
-  float camFOVHeight = cameraFov;
-  float camHeightScale = tan(camFOVHeight/2.0);;
-  float camWidthScale = camHeightScale*iResolution.x/iResolution.y;
-
-  vec3 camRight = normalize(cross(vec3(0.0, 1.0, 0.0), camDir));
-  float cameraZenithCos = dot(camDir,vec3(0.0, 1.0, 0.0));
-  if(cameraZenithCos == 1.){
-    camRight = normalize(cross(vec3(0.0, 0.0, -1.0), camDir));
-  }else if(cameraZenithCos == -1.){
-    camRight = normalize(cross(vec3(0.0, 0.0, 1.0), camDir));
-  }
-  vec3 camUp = normalize(cross(camDir, camRight));
-
-  vec2 uv = gl_FragCoord.xy / iResolution.xy;
-  vec2 xy = 2.0 * uv - 1.0;
-  vec3 rayDir = normalize(camDir + camRight*xy.x*camWidthScale + camUp*xy.y*camHeightScale);
-
-  vec3 sky = texture(skyTexture, rayDir).rgb;
-  sky *= skyLevel;
-  sky += skyColor;
-
-  gl_FragColor = vec4(sky,1.);
-
-  vec3 cameraPositionKm = cameraPos/1e3;
-  cameraPositionKm.y = max(cameraPositionKm.y, 0.01);
-  viewPos += cameraPositionKm;
-  float maxFogDist = rayIntersectSphere( viewPos, rayDir, EarthBottomRadiusKm + 1.5 );
-  float4 HeightFogInscatteringAndTransmittance = CalculateHeightFog( rayDir * maxFogDist * 1e3 );
-  gl_FragColor.rgb = gl_FragColor.rgb * HeightFogInscatteringAndTransmittance.a + HeightFogInscatteringAndTransmittance.rgb;
+ vec3 cameraPositionKm = cameraPos/1e3;
+ cameraPositionKm.y = max(cameraPositionKm.y, 0.01);
+ viewPos += cameraPositionKm;
+ float maxFogDist = rayIntersectSphere( viewPos, rayDir, EarthBottomRadiusKm + 1.5 );
+ float4 HeightFogInscatteringAndTransmittance = CalculateHeightFog( rayDir * maxFogDist * 1e3 );
+ gl_FragColor.rgb = gl_FragColor.rgb * HeightFogInscatteringAndTransmittance.a + HeightFogInscatteringAndTransmittance.rgb;
 }
-`
+  
+  
+  `
+  //   fragmentShader: /* glsl */ `
+  // uniform samplerCube skyTexture;
+  // uniform float skyLevel;
+  // uniform vec3 skyColor;
+  // uniform vec3 cameraPos;
+  // uniform vec3 cameraTarget;
+  // uniform float cameraFov;
+  // uniform vec2 iResolution;
+
+  // uniform sampler2D _DistantSkyLut;
+  // uniform vec3 SunOnGroundColor;
+  // uniform vec3 sunDirection;
+  // uniform float skyExposure;
+
+  // #define KILOMETER_TO_METER  \t1000.0f
+  // const float EarthBottomRadiusKm = 6360.0f;
+  // const float _EarthRadius = EarthBottomRadiusKm * KILOMETER_TO_METER;
+  // vec3 viewPos = vec3(0.0, EarthBottomRadiusKm, 0.0);
+
+  // vec3 getValFromDistantSkyLUT(sampler2D tex, vec3 sunDir){
+  //   vec3 up = vec3(0.,1.,0.);
+  // \tfloat sunCosZenithAngle = dot(sunDir, up);
+  //   vec2 uv = vec2(clamp(0.5 + 0.5*sunCosZenithAngle, 0.0, 1.0), 0.5);
+  //   return texture(tex, uv).rgb;
+  // }
+
+  // float rayIntersectSphere(vec3 ro, vec3 rd, float rad) {
+  //     float b = dot(ro, rd);
+  //     float c = dot(ro, ro) - rad*rad;
+  //     if (c > 0.0f && b > 0.0) return -1.0;
+  //     float discr = b*b - c;
+  //     if (discr < 0.0) return -1.0;
+  //     // Special case: inside sphere, use far discriminant
+  //     if (discr > b*b) return (-b + sqrt(discr));
+  //     return -b - sqrt(discr);
+  // }
+
+  // #include <SkyUtities>
+  // #include <HeightFogCommon>
+
+  // void main() {
+  //   vec3 camDir = normalize(cameraTarget - cameraPos);
+
+  //   float camFOVHeight = cameraFov;
+  //   float camHeightScale = tan(camFOVHeight/2.0);;
+  //   float camWidthScale = camHeightScale*iResolution.x/iResolution.y;
+
+  //   vec3 camRight = normalize(cross(vec3(0.0, 1.0, 0.0), camDir));
+  //   float cameraZenithCos = dot(camDir,vec3(0.0, 1.0, 0.0));
+  //   if(cameraZenithCos == 1.){
+  //     camRight = normalize(cross(vec3(0.0, 0.0, -1.0), camDir));
+  //   }else if(cameraZenithCos == -1.){
+  //     camRight = normalize(cross(vec3(0.0, 0.0, 1.0), camDir));
+  //   }
+  //   vec3 camUp = normalize(cross(camDir, camRight));
+
+  //   vec2 uv = gl_FragCoord.xy / iResolution.xy;
+  //   vec2 xy = 2.0 * uv - 1.0;
+  //   vec3 rayDir = normalize(camDir + camRight*xy.x*camWidthScale + camUp*xy.y*camHeightScale);
+
+  //   vec3 sky = texture(skyTexture, rayDir).rgb;
+  //   sky *= skyLevel;
+  //   sky += skyColor;
+
+  //   gl_FragColor = vec4(sky,1.);
+
+  //   vec3 cameraPositionKm = cameraPos/1e3;
+  //   cameraPositionKm.y = max(cameraPositionKm.y, 0.01);
+  //   viewPos += cameraPositionKm;
+  //   float maxFogDist = rayIntersectSphere( viewPos, rayDir, EarthBottomRadiusKm + 1.5 );
+  //   float4 HeightFogInscatteringAndTransmittance = CalculateHeightFog( rayDir * maxFogDist * 1e3 );
+  //   gl_FragColor.rgb = gl_FragColor.rgb * HeightFogInscatteringAndTransmittance.a + HeightFogInscatteringAndTransmittance.rgb;
+  // }
+  // `
 };
 
 // todo what is commonUniforms
@@ -3215,6 +3326,7 @@ export const cloudTrace = {
     cameraPos: { value: null },
     cameraTarget: { value: null },
     cameraFov: { value: null },
+    cameraUp: { value: null },
     cameraClip: { value: null },
     sunDirection: { value: null },
     sunColor: { value: null },
@@ -3252,6 +3364,7 @@ uniform float iTime;
 uniform vec3 cameraPos;
 uniform vec3 cameraTarget;
 uniform float cameraFov;
+uniform vec3 cameraUp;
 uniform vec2 cameraClip;
 uniform vec3 sunDirection;
 uniform vec3 sunColor;
@@ -3390,7 +3503,7 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
 
 
     // to diff
-    vec3 camRight = normalize(cross(vec3(0.0, 1.0, 0.0), camDir));
+    vec3 camRight = normalize(cross(cameraUp, camDir));
 
     if (dot(camRight, camRight) == 0.0) {
         camDir.x += 0.0001;
@@ -3989,7 +4102,7 @@ void mainImage( out vec4 fragColor, in vec3 fragCoord )
     bool inspace = altitude > EarthTopRadiusKm;
 
     //如果云比其他物体更近 或者没有其他物体
-    //if(!inspace && (cloudDepth < depth || depth > 9999.)){
+    // if(!inspace && (cloudDepth < depth || depth > 9999.)){
     if(!inspace && (cloudDepth < depth || depth > 0.9999)){
         //混合云
       fragColor = cloudLighting;
@@ -3999,7 +4112,7 @@ void mainImage( out vec4 fragColor, in vec3 fragCoord )
       // 云层渐隐渐显
       float altitudePercent = ( altitude - EarthBottomRadiusKm ) / ( EarthTopRadiusKm - EarthBottomRadiusKm ); // 当前高度在整个大气层中的占比
       float visibility = 1.0 - smoothstep( 0.5, 1.0, altitudePercent );
-      fragColor *= 1.0;
+      fragColor *= visibility;
     } 
     //else if (depth > 9999.) {
     //  fragColor = vec4(1.,0.,0.,1.);
