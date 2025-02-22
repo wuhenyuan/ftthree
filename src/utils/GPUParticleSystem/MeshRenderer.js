@@ -35,105 +35,10 @@ export class MeshRenderer {
 
     this.worldOffset = new Vector3(0, 0, 0); // 世界坐标偏移量
 
-    // const material3 = new MeshBasicMaterial({
-    //     transparent: true,
-    //     opacity:0.8,
-    //     map: texture,
-    //     depthWrite: false,
-    // })
-    // this.material = material3;
-
-    // material3.onBeforeCompile =  (shader)=> {
-    //     const getFoot = `
-
-    //         uniform sampler2D tPosition;
-    //         uniform sampler2D tVelocity;
-    //         uniform sampler2D tSpawn;
-    //         varying vec4 vSpawn;
-    //         uniform vec3 worldOffset;
-    //         attribute vec2 particleUV;
-
-    //         #include <common>
-    //         float angle(float x, float y){
-    //             return atan(y, x);
-    //         }
-
-    //         vec2 getFoot(vec2 camera, vec2 normal, vec2 pos){
-    //             vec2 position;
-    //             float distanceLen = distance(pos, normal);
-    //             float a = angle(camera.x - normal.x, camera.y - normal.y);
-
-    //             if (pos.x > normal.x) {
-    //                 a -= 0.785;
-    //             } else {
-    //                 a += 0.785;
-    //             }
-
-    //             position.x = cos(a) * distanceLen;
-    //             position.y = sin(a) * distanceLen;
-
-    //             return position + normal;
-    //         }
-    //     `;
-
-    //     const begin_vertex = `
-    //         vec3 particlePosition = texture2D( tPosition, particleUV ).xyz;
-    //         vec4 particleSpawn = texture2D( tSpawn, particleUV );
-
-    //         vSpawn = particleSpawn;
-
-    //         //todo 后续扩展
-    //         float age = particleSpawn.x;
-    //         float maxAge = particleSpawn.y;
-    //         float alive = particleSpawn.z;
-    //         float index = particleSpawn.w;
-    //         float normalisedAge = age / maxAge;
-    //         float invertedNormalisedAge = 1.0 - normalisedAge;
-
-    //         vec2 foot = getFoot(vec2(cameraPosition.x, cameraPosition.z), vec2(normal.x, normal.z), vec2(position.x, position.z));
-    //         vec3 transformed = vec3(foot.x, position.y, foot.y);
-
-    //         transformed = vec3( transformed + particlePosition +cameraPosition);
-    //     `;
-
-    //     shader.vertexShader = shader.vertexShader.replace(
-    //         "#include <common>",
-    //         getFoot
-    //     );
-    //     shader.vertexShader = shader.vertexShader.replace(
-    //         "#include <begin_vertex>",
-    //         begin_vertex
-    //     );
-
-    //     shader.fragmentShader = shader.fragmentShader.replace(
-    //         `#include <common>`,
-    //         `
-    //         varying vec4 vSpawn;
-    //         #include <common>
-    //         `
-    //     );
-    //     shader.fragmentShader = shader.fragmentShader.replace(
-    //         `void main() {`,
-    //         `
-    //         void main() {
-    //             if( vSpawn.x == 0.0 ) {
-    //                 discard;
-    //             }
-    //         `
-    //     );
-    //     shader.uniforms.tPosition = {value:this.compute.tPositionTexture}
-    //     shader.uniforms.tVelocity = {value:this.compute.tVelocityTexture}
-    //     shader.uniforms.tSpawn = {value:this.compute.tSpawnTexture}
-    //     shader.uniforms.uTime = {  value: new Vector2() }
-    //     this.material.uniforms = shader.uniforms;
-    //     // material3.userData.uniforms = shader.uniforms;
-    // };
+   
 
     const material2 = new MeshBasicMaterial(texture);
     this.material = material2;
-
-    // @ts-ignore
-    // this.material = material3;
 
     this.mesh = new InstancedMesh(this.geometry, this.material, compute.particleCount);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
@@ -150,7 +55,6 @@ export class MeshRenderer {
 
     // 应用初始的旋转角度到变换矩阵
     this.applyInitialRotations();
-    // this.applyInitialTransformations();
   }
 
   applyInitialRotations() {

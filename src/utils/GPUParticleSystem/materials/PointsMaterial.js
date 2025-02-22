@@ -34,7 +34,8 @@ export class PointsMaterial extends ShaderMaterial {
         // aspectRatio: { value: aspectRatio },
         dColor: { value: new Color(32, 36, 48) }, // 控制颜色
         opacityFactor: { value: 0.2 }, // 控制透明度
-        worldOffset: { value: new Vector3(0, 0, 0) }
+        worldOffset: { value: new Vector3(0, 0, 0) },
+        snowStrength: { value: 1.0 } // 下雪强度
       },
       UniformsLib.lights
     ]);

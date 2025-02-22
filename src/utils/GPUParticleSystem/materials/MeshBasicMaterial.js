@@ -17,7 +17,6 @@ export class MeshBasicMaterial extends ShaderMaterial {
   uniforms = {};
 
   constructor(texture) {
-    const aspectRatio = texture.image.width / texture.image.height;
     const uniforms = UniformsUtils.merge([
       {
         tPosition: { value: null },
@@ -26,7 +25,6 @@ export class MeshBasicMaterial extends ShaderMaterial {
         uTime: { value: new Vector2() },
         tDiffuse: { value: null },
         map: { value: texture },
-        aspectRatio: { value: aspectRatio },
         dColor: { value: new Color(32, 36, 48) },
         opacityFactor: { value: 0.2 },
         worldOffset: { value: new Vector3(0, 0, 0) }

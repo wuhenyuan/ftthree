@@ -29,6 +29,7 @@ export default ({ mode }) =>
       host: '0.0.0.0',
       // 设置代理，根据我们项目实际情况配置
       proxy: {},
-      hmr: true  // 配置自动刷新
-    }
+      hmr: true // 配置自动刷新
+    },
+    assetsInclude: ['**/*.tga'] // 添加这一行
   });

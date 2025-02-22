@@ -49,7 +49,7 @@ void main() {
 	
 	vec4 sampledDiffuseColor = texture2D( map, vUv );
 	// if (sampledDiffuseColor.a < 0.1) discard; //替代混合
-	sampledDiffuseColor.a = 0.05;
+	sampledDiffuseColor.a = 0.1;
 	diffuseColor = sampledDiffuseColor;
 
 
@@ -76,7 +76,6 @@ void main() {
 	#include <fog_fragment>
 	#include <premultiplied_alpha_fragment>
 	#include <dithering_fragment>
-	// gl_FragColor.a = 0.1;
 
 }
 

@@ -19,7 +19,7 @@ export class PointsRenderer {
     this.updateBufferAttributes();
   }
 
-  updateTextureUniforms() {
+  updateTextureUniforms(snowStrength) {
     // const distanceMaterial = this.mesh.customDistanceMaterial as PointsDistanceMaterial;
     // const depthMaterial = this.mesh.customDepthMaterial as PointsDepthMaterial;
 
@@ -31,6 +31,7 @@ export class PointsRenderer {
       this.compute.tVelocityTexture,
       this.compute.tSpawnTexture
     );
+    this.material.uniforms.snowStrength.value = snowStrength;
   }
 
   // Call this if adding a new emitter after creating an instance of this class.
@@ -42,7 +43,7 @@ export class PointsRenderer {
     this.geometry.setAttribute('uv', new BufferAttribute(uvAttr, 2));
   }
 
-  update(_deltaTime, _runTime) {
-    this.updateTextureUniforms();
+  update(_deltaTime, _runTime, snowStrength = 1.0) {
+    this.updateTextureUniforms(snowStrength);
   }
 }

@@ -75,24 +75,22 @@ export default class MaterialPluginManager {
       material.onBeforeCompile.toString() === 'onBeforeCompile( /* shaderobject, renderer */ ) {}'
         ? null
         : material.onBeforeCompile;
-
     // 重写材质的onBeforeCompile 函数
     material.onBeforeCompile = this.onBeforeCompile.bind(this);
-    // material.onBeforeRender = () => {
-    //  console.log(material.uniforms);
-    // };
+   
   }
 
   onBeforeCompile(parameters) {
-    if (this._previouslyOnBeforeCompile){
+    console.log('00000',parameters);
+    if (this._previouslyOnBeforeCompile) {
+      console.log('onBeforeCompileParameters', parameters);
       this._previouslyOnBeforeCompile(parameters, this._renderer);
       // this._handlePluginEventPrepareDefines(parameters);
       this._handlePluginEventPrepareUniforms(parameters);
       this._handlePluginEventPrepareEffect(parameters);
-      // debugger;
-      console.log(parameters.uniforms);
+
       // console.log(parameters.vertexShader);
-      // console.log(parameters.fragmentShader);
+      // // console.log(parameters.fragmentShader);
     }
       
   }

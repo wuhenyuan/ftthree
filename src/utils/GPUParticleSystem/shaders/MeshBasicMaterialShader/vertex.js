@@ -13,7 +13,7 @@ uniform vec3 worldOffset;
 
 
 #include <common>
-#include <batching_pars_vertex>
+// #include <batching_pars_vertex>
 #include <uv_pars_vertex>
 #include <envmap_pars_vertex>
 #include <color_pars_vertex>
@@ -56,9 +56,9 @@ vec2 getFoot(vec2 camera, vec2 normal, vec2 pos) {
 void main() {
 	#include <uv_vertex>
 	#include <color_vertex>
-	#include <morphinstance_vertex>
+	// #include <morphinstance_vertex>
 	#include <morphcolor_vertex>
-	#include <batching_vertex>
+	// #include <batching_vertex>
 	#if defined ( USE_ENVMAP ) || defined ( USE_SKINNING )
 		#include <beginnormal_vertex>
 		#include <morphnormal_vertex>
@@ -101,7 +101,7 @@ void main() {
 		mvPosition = batchingMatrix * mvPosition;
 	#endif
 	#ifdef USE_INSTANCING
-		mvPosition = instanceMatrix * mvPosition ;
+		mvPosition = instanceMatrix * mvPosition;
         mvPosition.xyz += cameraPosition;
     
 	#endif

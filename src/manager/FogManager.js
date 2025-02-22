@@ -10,7 +10,6 @@ const FogHeightProps = {
   fogTop: 300, // 结束高度
   fogBottom: 0 // 起始高度
 };
-// console.log('oldShaderChunk', ShaderChunk);
 
 ObjectUtils.utilsRegisterMaterialOnBuild((object, parameters) => {
   const props = FogHeightProps;
@@ -25,8 +24,6 @@ ObjectUtils.utilsRegisterMaterialOnBuild((object, parameters) => {
   });
 });
 
-console.log('newShaderChunk', ShaderChunk);
-
 class FogManager {
   /**
    * @description 雾控制器
@@ -38,7 +35,7 @@ class FogManager {
     this.scene = scene;
     this.animationManager = animationManager;
     this.fog = this.app.scene.fog;
-    this.initEvent();
+    // this.initEvent();
   }
 
   enableCustomFog() {
@@ -53,7 +50,7 @@ class FogManager {
   initEvent() {
     this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
       if (ev.progress < 1) return;
-      // if (this.enableCustomFog) this.setCustomFog();
+      if (this.enableCustomFog) this.setCustomFog();
     });
   }
 
@@ -124,9 +121,11 @@ class FogManager {
       if (el.isMesh) {
         const { material } = el;
         if (!material.isMeshStandardMaterial) return;
+        // if (material.name !== 'GPUComputationShader' && !material.isSpriteMaterial) {
         // 共享材质，重复添加等
         if (material._pluginManager && material._pluginManager.pluginInstalled('Fog')) return;
         RegisterMaterialPlugin.register(material, ['Fog'], this.app);
+        // }
       }
     });
   }

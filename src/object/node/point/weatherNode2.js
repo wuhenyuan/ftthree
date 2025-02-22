@@ -11,17 +11,7 @@
 import {
   Mesh,
   // Vector3,
-  Clock,
-  PlaneGeometry,
-  MeshBasicMaterial,
-  AdditiveBlending,
   TextureLoader,
-  MeshLambertMaterial,
-  PointLight,
-  BufferGeometry,
-  Color,
-  Float32BufferAttribute,
-  DoubleSide,
   Vector4,
   Vector3
   // ConstantColorFactor
@@ -33,15 +23,10 @@ import BaseNode from '../BaseNode';
 import rainTexture from '../../../assets/texture/rain.png';
 import snowTexture from '../../../assets/texture/snow.png';
 import {
-  GPUParticleSystem,
   AccelerationModifier,
   SimplexNoiseModifier,
-  DragModifier,
   Emitter,
   PointsRenderer,
-  SphereDistribution,
-  LineDistribution,
-  RandomDistribution,
   BoxDistribution,
   MeshRenderer
 } from '../../../utils/GPUParticleSystem/index';
@@ -54,23 +39,41 @@ import {
 export default class WeatherNode2 extends BaseNode {
   static type = 'Weather2';
 
-  constructor(options) {
+  constructor() {
     super();
 
-    this.gpuParticleSystem = options.gpuParticleSystem;
+    this.gpuParticleSystem = null;
     this.rainEmitter = null;
     this.snowEmitter = null;
 
     this.previousTime = 0;
     this.manualTime = 0;
     this.frameNumber = 0;
+    this._snowStrength = 0;
 
     this.isSpaceEffectNode = true; // 标识
   }
 
+  set weatherType(value) {
+    this._weatherType = value;
+  }
+
+  get weatherType() {
+    return this._weatherType;
+  }
+
+  set snowStrength(value) {
+    this._snowStrength = value;
+  }
+
+  get snowStrength() {
+    return this._snowStrength;
+  }
+
   addThunder() {}
 
-  addRain(gpuParticleSystem) {
+  addRain(rainGpuParticleSystem) {
+    this.gpuParticleSystem = rainGpuParticleSystem;
     const RAINTEXTURE = new TextureLoader().load(rainTexture);
     this.rainEmitter = new Emitter(30000, 1, 3);
     this.rainEmitter.positionInitial.origin = new Vector3(0, 200, 0);
@@ -89,14 +92,19 @@ export default class WeatherNode2 extends BaseNode {
     this.gpuParticleSystem.setPositionBufferAttribute(); // 根据粒子数量构建空在位置数组备用
     this.gpuParticleSystem.setUVBufferAttribute(); // 建粒子索引
 
-    this.meshRenderer = new MeshRenderer(gpuParticleSystem, RAINTEXTURE);
+    this.meshRenderer = new MeshRenderer(this.gpuParticleSystem, RAINTEXTURE);
 
     this.add(this.meshRenderer.mesh);
+
+    // 添加风速
+    // this.accelerationModifier = new AccelerationModifier(new Vector3(-10, 0, -10));
+    // this.rainEmitter.addVelocityModifier(this.accelerationModifier, this.gpuParticleSystem);
   }
 
-  addSnow(activeCamera) {
+  addSnow(snowGpuParticleSystem, activeCamera) {
+    this.gpuParticleSystem = snowGpuParticleSystem;
     const SNOWTEXTURE = new TextureLoader().load(snowTexture);
-    this.snowEmitter = new Emitter(5000, 1, 5);
+    this.snowEmitter = new Emitter(7000, 1, 5);
 
     this.snowEmitter.positionInitial.origin = new Vector3(0, 15, 0);
     this.snowEmitter.positionInitial.distribution = new BoxDistribution( // 位置分布
@@ -111,7 +119,7 @@ export default class WeatherNode2 extends BaseNode {
     this.pointsRenderer = new PointsRenderer(this.gpuParticleSystem, SNOWTEXTURE, activeCamera);
     this.add(this.pointsRenderer.mesh);
 
-    this.accelerationModifier = new AccelerationModifier(new Vector3(10, 0, 0));
+    // this.accelerationModifier = new AccelerationModifier(new Vector3(10, 0, 0));
     this.noisemodifier = new SimplexNoiseModifier(
       new Vector4(
         4, // uNoiseTime
@@ -128,6 +136,50 @@ export default class WeatherNode2 extends BaseNode {
     // emitter1.addVelocityModifier(dragModifier,gpuParticleSystem);
   }
 
+  removeRain() {
+    if (this.meshRenderer.mesh) this.remove(this.meshRenderer.mesh);
+    if (this.meshRenderer && this.meshRenderer.mesh) {
+      this.remove(this.meshRenderer.mesh);
+
+      if (this.meshRenderer.mesh.geometry) {
+        this.meshRenderer.mesh.geometry.dispose();
+      }
+      if (this.meshRenderer.mesh.material) {
+        if (Array.isArray(this.meshRenderer.mesh.material)) {
+          this.meshRenderer.mesh.material.forEach(mat => mat.dispose());
+        } else {
+          this.meshRenderer.mesh.material.dispose();
+        }
+      }
+    }
+    this.gpuParticleSystem = null;
+    this.rainEmitter = null;
+    this.meshRenderer = null;
+  }
+
+  removeSnow() {
+    if (this.pointsRenderer && this.pointsRenderer.mesh) {
+      this.remove(this.pointsRenderer.mesh);
+
+      if (this.pointsRenderer.mesh.geometry) {
+        this.pointsRenderer.mesh.geometry.dispose();
+      }
+      if (this.pointsRenderer.mesh.material) {
+        if (Array.isArray(this.pointsRenderer.mesh.material)) {
+          this.pointsRenderer.mesh.material.forEach(mat => mat.dispose());
+        } else {
+          this.pointsRenderer.mesh.material.dispose();
+        }
+      }
+    }
+
+    // 清空粒子系统相关数据
+    this.gpuParticleSystem = null;
+    this.snowEmitter = null;
+    this.pointsRenderer = null;
+    this.noisemodifier = null;
+  }
+
   update(deltaTime, time) {
     const t = time; // 时间戳毫秒转化为秒
     const dt = t - this.previousTime; // 计算当前帧与上一帧之间的时间增量 dt
@@ -136,10 +188,15 @@ export default class WeatherNode2 extends BaseNode {
     // 它的主要作用是提供一个连续的时间值，供粒子系统和其他动画组件使用，以确保动画的平滑和一致性。
     this.manualTime += dt; // 累加时间增量 dt 到 manualTime，用于手动控制时间。
 
-    this.gpuParticleSystem.update(dt, this.manualTime);
-    this.pointsRenderer.update(dt, this.manualTime);
-
-    // meshRenderer.update(dt,manualTime)
+    if (this.gpuParticleSystem) {
+      if (this.weatherType === 'snow' && this.pointsRenderer) {
+        this.gpuParticleSystem.update(dt, this.manualTime);
+        this.pointsRenderer.update(dt, this.manualTime, this.snowStrength);
+      } else if (this.weatherType === 'rain' && this.meshRenderer) {
+        this.gpuParticleSystem.update(dt, this.manualTime);
+        this.meshRenderer.update(dt, this.manualTime);
+      }
+    }
 
     ++this.frameNumber;
   }

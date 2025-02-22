@@ -50,6 +50,9 @@ export default class SkyManager {
       `Sky_Render_${MathTool.generateUUID()}`,
       this.render.bind(this)
     );
+
+    // 雨雪雾配置
+    this.weatherGlobalConfig = {};
   }
 
   set enabled(value) {

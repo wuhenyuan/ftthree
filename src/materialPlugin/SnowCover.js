@@ -1,58 +1,40 @@
+/* eslint-disable import/no-cycle */
 // import { Matrix4, Vector3 } from 'three';
 // import { MathTool } from '../utils';
 // eslint-disable-next-line import/no-cycle
-import EnhancedShaderPlugin from './EnhancedShaderPlugin';
+import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
+import MaterialPluginBase from './MaterialPluginBase';
+import snowCoverNoise from '../assets/texture/snowCoverNoise.tga';
 
-export default class SnowCover extends EnhancedShaderPlugin {
+export default class SnowCover extends MaterialPluginBase {
   static type = 'SnowCover';
 
   constructor(app, material) {
-    super(app, material, 'SnowCoverPlugin', 200, { SNOWCOVER: false });
+    super(app, material, 'SnowCoverPlugin', 500, { SNOWCOVER: false });
     this.isEnabled = true;
     this.app = app;
+
+    const tagLoader = new TGALoader();
+
+    this.noiseSampler = tagLoader.load(snowCoverNoise);
   }
 
-  createUpdateHandler(app) {
-    setTimeout(() => {
-      // let _isEnabled = this.isEnabledForDefines();
-      let _isEnabled = false;
-      this.animationKey = `${this.constructor.type}_Update_GlobalFog`;
-      app.animationManager.regist(this.animationKey, () => {
-        // this.animationLoop();
-        if (this.isEnabledSnowCoverDefines() !== _isEnabled) {
-          _isEnabled = this.isEnabledSnowCoverDefines();
-          this.app.scene.traverse(el => {
-            if (el.material && el.material.isMeshStandardMaterial) {
-              const { material } = el;
-              this.onEnabledChangedObservable();
-              // markAllDefinesAsDirty
-              if (!material.defines) material.defines = {};
-              this.prepareDefines(material.defines);
-              material.dispose();
-              material.needsUpdate = true;
-            }
-          });
-        }
-      });
-    });
+  get isEnabled() {
+    return this._isEnabled;
   }
 
-  isEnabledForDefines() {
-    // const scene = this._material.getScene();
-    // const { sky } = scene;
-    // const { sky } = this.app.sky;
-    return super.isEnabledForDefines();
-    //    &&
-    // this._material.needAlphaBlending() &&
-    //   (sky.atmosphere.aerialPerspectiveEnabled ||
-    //     sky.fog.fogData.density > 0 ||
-    //     sky.fog.fog2Data.density > 0)
+  set isEnabled(enabled) {
+    if (this._isEnabled === enabled) {
+      return;
+    }
+    this._isEnabled = enabled;
+    this._enable(this._isEnabled);
   }
+
+  _isEnabled = false;
 
   prepareDefines(defines) {
-    defines.SNOWCOVER = this.isEnabledForDefines();
-    console.log('defines', defines);
-    console.log('defings.SNOWCOVER', defines.SNOWCOVER);
+    defines.SNOWCOVER = this.isEnabled;
   }
 
   getClassName() {
@@ -66,7 +48,7 @@ export default class SnowCover extends EnhancedShaderPlugin {
           name: 'snowCoverStrength',
           size: 1,
           value: () => {
-            return 0.28;
+            return this.app.sky.weatherGlobalConfig.snowCoverStrength || 0.0;
           },
           type: 'float'
         },
@@ -77,20 +59,30 @@ export default class SnowCover extends EnhancedShaderPlugin {
             return 100.0;
           },
           type: 'float'
+        },
+        {
+          name: 'snowCoverNoiseSampler',
+          size: 455,
+          value: () => {
+            return this.noiseSampler;
+          }
+        },
+        {
+          name: 'snowCoverBumpSampler',
+          size: 455,
+          value: () => {
+            return null;
+          }
         }
       ],
       fragment: true
     };
   }
 
-  getSamplers(samplers) {
-    samplers.push('snowCoverNoiseSampler', 'snowCoverBumpSampler');
-  }
-
   // eslint-disable-next-line consistent-return
   getCustomCode(type) {
     if (type === 'vertex') {
-      return this.processCustomCode({
+      return {
         CUSTOM_DEFINITIONS: `
           #ifdef SNOWCOVER 
              varying vec3 vCoverWorldPosition;
@@ -103,21 +95,21 @@ export default class SnowCover extends EnhancedShaderPlugin {
             vCoverNormal = normalize( ( modelMatrix * vec4( normal, 0.0) ).xyz );
           #endif
         `
-      });
+      };
     }
 
     if (type === 'fragment') {
-      return this.processCustomCode({
+      return {
         CUSTOM_DEFINITIONS: `
           #ifdef SNOWCOVER
             varying vec3 vCoverWorldPosition;
             varying vec3 vCoverNormal;
 
-            uniform sampler2D snowCoverNoiseSampler;
-            uniform sampler2D snowCoverBumpSampler;
+            // uniform sampler2D snowCoverNoiseSampler;
+            // uniform sampler2D snowCoverBumpSampler;
 
-            uniform float snowCoverStrength;
-            uniform float snowCoverMeshBounding;
+            // uniform float snowCoverStrength;
+            // uniform float snowCoverMeshBounding;
 
             // 雪的噪声计算
             float computeNoise_SnowCover(vec2 noiseUV) {
@@ -184,7 +176,7 @@ export default class SnowCover extends EnhancedShaderPlugin {
             // 更新颜色和透明度
             float snowCoverStrength2_SnowCover = smoothstep(2.0, 2.05, snowCoverTotalStrength_SnowCover);
             
-            vec3 snowColor_SnowCover = mix(vec3(0.5), vec3(1.0), pow(snowCoverStrength2_SnowCover, 0.99));
+            vec3 snowColor_SnowCover = mix(vec3(0.3), vec3(1.0), pow(snowCoverStrength2_SnowCover, 0.99));
             gl_FragColor.rgb  = mix(gl_FragColor.rgb , snowColor_SnowCover, snowCoverStrength_SnowCover);
 
             // 更新反射率
@@ -204,7 +196,7 @@ export default class SnowCover extends EnhancedShaderPlugin {
             // normal = mix(vCoverNormal, normalW_SnowCover, snowCoverStrength_SnowCover);
           #endif
         `
-      });
+      };
     }
   }
 }

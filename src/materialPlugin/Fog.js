@@ -514,8 +514,9 @@ export default class Fogs extends EnhancedShaderPlugin {
 
               aerialPerspective.rgb *= skyExposure;
               // gl_FragColor.rgb = gl_FragColor.rgb * transmittance + aerialPerspective.rgb;
-              gl_FragColor.rgb = vec3(transmittance);
+              // gl_FragColor.rgb = vec3(transmittance);
               // gl_FragColor.rgb = aerialPerspective.rgb;
+              // gl_FragColor.a = 0.5;
             }
             // fog
             // if (cameraPos.y >= 0.) {
