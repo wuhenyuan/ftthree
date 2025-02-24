@@ -18,11 +18,13 @@ export default class TileSetProxy extends BaseProxy {
     this.is3dTiles = true;
     this.box = new Box3();
     this._url = null; // 服务路径
-    this._errorTarget = 0.1; // 屏幕误差检测
+    this._errorTarget = 5; // 屏幕误差检测
     this._size = null; // 比例
     this._removed = false;
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
+    this._errorThreshold = 5;
+    // this._maxDepth = 30;
   }
 
   /**
@@ -33,12 +35,15 @@ export default class TileSetProxy extends BaseProxy {
   async load(data) {
     const { url, errorTarget, size } = data;
     this._url = url;
-    this._errorTarget = errorTarget;
+    // this._errorTarget = errorTarget;
     this._size = size;
     const { offsetParent, tilesRenderer } = await this.app.loader.load(url);
-    tilesRenderer.errorTarget = errorTarget;
-    tilesRenderer.lruCache.maxBytesSize = 1 * 2 ** 30; // 1GB = 1,073,741,824 字节
-    tilesRenderer.lruCache.minByteSize = 0.8 * 2 ** 30; // 0.8GB = 858,993,459 字节
+    // tilesRenderer.errorTarget = errorTarget;
+    tilesRenderer.errorTarget = 15;
+    // tilesRenderer.errorThreshold = 1000;
+    // tilesRenderer.maxDepth = Infinity;
+    // tilesRenderer.lruCache.maxBytesSize = 1 * 2 ** 30; // 1GB = 1,073,741,824 字节
+    // tilesRenderer.lruCache.minByteSize = 0.8 * 2 ** 30; // 0.8GB = 858,993,459 字节
     // tilesRenderer.◑
     offsetParent.scale.set(size, size, size);
     tilesRenderer.addEventListener('load-model', ({ tile }) => {
@@ -76,7 +81,7 @@ export default class TileSetProxy extends BaseProxy {
    * @param {string} url - 资源路径
    */
   onUpdate() {
-    this.tilesRenderer.errorTarget = this._errorTarget;
+    // this.tilesRenderer.errorTarget = this._errorTarget;
     if (this.tilesRenderer.getBoundingBox(this.box)) {
       this.box.getCenter(this.tilesRenderer.group.position);
       this.tilesRenderer.group.position.multiplyScalar(-1);
@@ -149,6 +154,24 @@ export default class TileSetProxy extends BaseProxy {
     return this._errorTarget;
   }
 
+  set errorThreshold(value) {
+    this._errorThreshold = value;
+    this.tilesRenderer.errorThreshold = value;
+  }
+
+  get errorThreshold() {
+    return this._errorThreshold;
+  }
+
+  // set maxDepth(value) {
+  //   this._maxDepth = value;
+  //   this.tilesRenderer.maxDepth = value;
+  // }
+
+  // get maxDepth() {
+  //   return this._maxDepth;
+  // }
+
   /**
    * @description 设置比例大小
    * @param {number}  value - 比例大小
@@ -167,5 +190,10 @@ export default class TileSetProxy extends BaseProxy {
     this.size = param.size || this.size;
     this.rotation = param.rotation || this.rotation;
     this.position = param.position || this.position;
+    if (this.tilesRenderer) {
+      // this.tilesRenderer.errorTarget = this.errorTarget || 5;
+      // this.tilesRenderer.errorThreshold = param.errorThreshold || 5;
+      // this.tilesRenderer.maxDepth = param.maxDepth || 30;
+    }
   }
 }
