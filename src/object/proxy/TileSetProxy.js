@@ -18,7 +18,7 @@ export default class TileSetProxy extends BaseProxy {
     this.is3dTiles = true;
     this.box = new Box3();
     this._url = null; // 服务路径
-    this._errorTarget = 6; // 屏幕误差检测
+    this._errorTarget = 0.1; // 屏幕误差检测
     this._size = null; // 比例
     this._removed = false;
     this.signRegistUpdate = false;

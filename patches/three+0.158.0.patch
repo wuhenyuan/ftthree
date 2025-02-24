@@ -1371,7 +1371,7 @@ index 25fcfa2..4e90f43 100644
  
  export { DRACOLoader };
 diff --git a/node_modules/three/examples/jsm/loaders/GLTFLoader.js b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
-index 8436a3d..28a9997 100644
+index 8436a3d..aceedc0 100644
 --- a/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 +++ b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 @@ -91,6 +91,13 @@ class GLTFLoader extends Loader {
@@ -1392,7 +1392,7 @@ index 8436a3d..28a9997 100644
  		}
  
  		if ( json.extensionsUsed ) {
-+      json.extensionsUsed.push("KHR_materials_unlit")
++      		json.extensionsUsed.push("KHR_materials_unlit")
  
  			for ( let i = 0; i < json.extensionsUsed.length; ++ i ) {
  
