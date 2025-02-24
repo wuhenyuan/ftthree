@@ -29,7 +29,10 @@ const gui = new GUI();
 
 const params = {
   time: 7,
-  sunintensity: 2,
+  // toneMapping: 'ACESFilmic',
+  ACESFilmic: true,
+  environmentIntensity: 1,
+  sunintensity: 10,
   sunColor: '#ffffff',
   groundTint: '#000',
   atmosphereAffectsSunColor: true,
@@ -47,15 +50,27 @@ gui.add(params, 'time', 0, 24, 0.1).onChange(value => {
   sky.dayTime = value;
 });
 gui.addColor(params, 'sunColor').onChange(value => {
-  debugger;
   sky.sunColor = value;
 });
-
 gui.addColor(params, 'groundTint').onChange(value => {
   sky.atmosphere.groundTint = value;
 });
+
+gui.add(params, 'ACESFilmic').onChange(value => {
+  // sky.atmosphere.groundTint = value;
+  if (value) {
+    app.toneMapping = 'ACESFilmic';
+  } else {
+    app.toneMapping = 'Linear';
+  }
+});
+
 gui.add(params, 'sunintensity', 0, 12, 0.1).onChange(value => {
   sky.sunIntensity = value;
+});
+gui.add(params, 'environmentIntensity', 0, 12, 0.1).onChange(value => {
+  // sky.sunIntensity = value;
+  app.environmentIntensity = value;
 });
 gui.add(params, 'atmosphereAffectsSunColor').onChange(value => {
   sky.atmosphereAffectsSunColor = value;

@@ -39,7 +39,8 @@ import {
   MeshStandardMaterial,
   IcosahedronGeometry,
   DoubleSide,
-  SRGBColorSpace
+  SRGBColorSpace,
+  LinearEncoding
 } from 'three';
 import {
   transmittance,
@@ -59,7 +60,7 @@ import {
 import DepthRenderer from './DepthRenderer';
 import EffectRenderer from './EffectRenderer';
 import { ObjectUtils } from '../../utils';
-import { DirectY } from '../../constants';
+import { DirectY, NegativeDirectY } from '../../constants';
 import { HalfFloatType } from 'three';
 import { _onBeforeRenderEvent } from '../../events';
 
@@ -272,28 +273,15 @@ export default class Sky extends EventDispatcher {
     if (this._sunAffectSky === val) return;
 
     this._sunAffectSky = val;
-    // this.exposure = val ? this.sunIntensity * Math.max(Math.sin(), 0.05) : 5;
-
-    // const sunIntensity = this.sunLight.intensity;\
-    const { sunIntensity } = this;
-    // this.exposure = val
-    //   ? sunIntensity * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
-    //   : 5;
-    this.dayExposure = val
-      ? sunIntensity * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
-      : 5;
-    this.atmosphere._dirty = true;
+    this.updateExposure();
   }
 
   _sunIntensity = 10;
 
   set sunIntensity(val) {
     if (this._sunIntensity === val) return;
-    // this.sunLight.intensity = val;
     this._sunIntensity = val;
-    this.dayExposure = this.sunAffectSky
-      ? val * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
-      : 5;
+    this.updateExposure();
   }
 
   get sunIntensity() {
@@ -316,7 +304,7 @@ export default class Sky extends EventDispatcher {
   // mainLightIntensity
   set dayExposure(val) {
     this._dayExposure = val;
-    this.sunLight.intensity = val;
+    // this.sunLight.intensity = val;
   }
 
   // 整体曝光等级
@@ -406,10 +394,19 @@ export default class Sky extends EventDispatcher {
     this.cloud && this.cloud.resize();
   }
 
+  _dayTime = 8.0; // 时间
+  set dayTime(val) {
+    this._dayTime = val;
+    this.updateExposure();
+  }
+
+  get dayTime() {
+    return this._dayTime;
+  }
+
   useRightHandedSystem = true; // 是否右手坐标系
   sunriseTime = 6.0; // 日出时间
   sunsetTime = 18.0; // 日落时间
-  dayTime = 8.0; // 时间
   spherical = new Spherical();
 
   constructor(renderer, scene, camera, publicPath) {
@@ -420,7 +417,7 @@ export default class Sky extends EventDispatcher {
     this.clock = new Clock();
 
     this._sunLight = new DirectionalLight();
-    this._sunLight.intensity = 10;
+    // this._sunLight.intensity = 10;
     this._sunLight.name = '__skyLight';
     this._sunLight.position.set(-21213, 0, 21213);
     scene.add(this._sunLight);
@@ -549,13 +546,18 @@ export default class Sky extends EventDispatcher {
     this._capturedCubeTexture = new WebGLCubeRenderTarget(this._captureResolution.x, {
       format: RGBAFormat,
       type: HalfFloatType, // 对应 TEXTURETYPE_HALF_FLOAT
+      // type: FloatType,
       // type: FloatType, // 对应 TEXTURETYPE_HALF_FLOAT
 
       generateMipmaps: true,
       minFilter: LinearMipmapLinearFilter, // 对应 TRILINEAR_SAMPLINGMODE
+      // magFilter: LinearMipmapLinearFilter,
       magFilter: LinearMipmapLinearFilter,
-      // encoding: LinearEncoding // gammaSpace = false
+
+      // encoding: LinearEncoding, // gammaSpace = false
+      // colorSpace: LinearSRGBColorSpace,
       colorSpace: LinearSRGBColorSpace,
+      // colorSpace: SRGBColorSpace,
       depthBuffer: false
     });
 
@@ -743,6 +745,15 @@ export default class Sky extends EventDispatcher {
     return [starts, moon];
   }
 
+  updateExposure() {
+    const { sunIntensity } = this;
+    debugger;
+    this.dayExposure = this.sunAffectSky
+      ? sunIntensity * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
+      : 5;
+    this.atmosphere._dirty = true;
+  }
+
   load2dStaticTexture() {
     const textureLoader = new TextureLoader();
     // const url = 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/lightsky.jpg';
@@ -765,8 +776,8 @@ export default class Sky extends EventDispatcher {
   autoSun = true;
   speed = 0.5;
   update2SkyTime() {
-    let o = ((this.dayTime - 6) / 12) * Math.PI,
-      a = Math.sin(o);
+    let o = ((this.dayTime - 6) / 12) * Math.PI;
+    // a = Math.sin(o);
     const { colorRange, lightRange, sunriseTime, sunsetTime } = this;
     // const sunLight = this.sunLight;
     // ObjectUtils.utilsHSVtoRGB(25.17, 1 - a, 1, sunLight.color);
@@ -782,11 +793,12 @@ export default class Sky extends EventDispatcher {
 
     if (this.autoSun) {
       this.dayTime += this.speed * 0.016;
-      if (this.dayTime > 24.0) this.dayTime = 0.0;
-      this.dayExposure = this.sunAffectSky
-        ? this.sunIntensity * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
-        : 5;
-      this.sunLight.intensity = this.dayExposure;
+      // if (this.dayTime > 24.0) this.dayTime = 0.0;
+      // this.dayExposure = this.sunAffectSky
+      //   ? this.sunIntensity * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
+      //   : 5;
+      // this.sunLight.intensity = this.dayExposure;
+      // this.sunlight.intensity = 1;
     }
   }
 
@@ -834,6 +846,11 @@ Object.defineProperties(Sky.prototype, {
           .normalize();
 
       if (ObjectUtils.utilsPointEqual(this.sunLight._direction, DirectY)) {
+        this.sunLight._direction.x += 0.001;
+        this.sunLight._direction.normalize();
+      }
+
+      if (ObjectUtils.utilsPointEqual(this.sunLight._direction, NegativeDirectY)) {
         this.sunLight._direction.x += 0.001;
         this.sunLight._direction.normalize();
       }
@@ -894,7 +911,8 @@ Object.defineProperties(Sky.prototype, {
       // this._cloud.captureToTexture(this._capturedCubeCamera, this.renderer);
       this._cloud.reset();
       this._renderForCapture = false;
-      this.scene.environment = this._capturedCubeTexture.texture;
+      // this.scene.environment = this._capturedCubeTexture.texture;
+      this.sphere.envMap = this._capturedCubeTexture.texture;
 
       // test
       // this._renderForCapture = true;
@@ -1024,8 +1042,8 @@ class Atmosphere extends EventDispatcher {
     setAtmosphereProperty.updateMultiScatteringFactor(e);
     this._multiScatteringFactor = e;
   }
-  // _groundTint = new Color(0x000);
-  _groundTint = new Color('#ff00ff');
+  _groundTint = new Color('#000');
+  // _groundTint = new Color('#ff00ff');
   get groundTint() {
     return this._groundTint;
   }
