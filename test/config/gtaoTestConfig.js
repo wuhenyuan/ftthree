@@ -573,7 +573,7 @@ export default {
                 48.317503358143206,
                 0
             ],
-            "errorTarget": 5,
+            "errorTarget": 10,
             "isLock": false,
             "visible": true,
             "paintStatus": true,
