@@ -43,7 +43,7 @@ class TileSetLayer {
         tilesRenderer.parseQueue = this.sharedParseQueue;
     }
 
-    tilesRenderer.downloadQueue.maxJobs = 1; // 增加并发数
+    tilesRenderer.downloadQueue.maxJobs = 10; // 增加并发数
 
     // 调整优先级回调以使用基于屏幕中心的错误度量
     tilesRenderer.downloadQueue.priorityCallback = (itemA, itemB) => {
@@ -53,7 +53,9 @@ class TileSetLayer {
         return errorA - errorB;
     };
 
+    // 取消注释并实现调度回调
     tilesRenderer.downloadQueue.schedulingCallback = callback => {
+        // 使用 requestAnimationFrame 来调度回调
         requestAnimationFrame(() => {
             callback();
         });
@@ -99,14 +101,23 @@ class TileSetLayer {
 
     // 使用基础误差和到屏幕中心距离的加权组合
     const baseError = item.geometricError || 1; // 如果未定义，默认几何误差为1
-    const weight = 0.5; // 调整此权重以在基础误差和距离之间取得平衡
-    const scaledError = baseError * (1 + weight * distanceToScreenCenter);
 
-    // 将缩放后的误差存储在瓦片中以供以后使用
+    // Normalize and scale factors
+    const distanceFactor = Math.min(distanceToScreenCenter / 10, 1); // Normalize distance
+    const errorFactor = Math.min(baseError / 10, 1); // Normalize error
+    const depthFactor = Math.min(item.depth / 10, 1); // Normalize depth
+
+    // Combine factors into a single priority value
+    const priority = (distanceFactor * 1e2) + (errorFactor * 1e1) + depthFactor;
+
+    // 将调整后的误差存储在瓦片中以供以后使用
     // eslint-disable-next-line no-param-reassign
-    item.__screenCenterError = scaledError;
+    item.__screenCenterError = priority;
+    
+    // eslint-disable-next-line no-param-reassign
+    item.__distanceFromScreenCenter = distanceToScreenCenter;
 
-    return scaledError;
+    return priority;
   }
 
   initLoader(tilesRenderer) {

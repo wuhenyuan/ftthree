@@ -1,3 +1,19 @@
+diff --git a/node_modules/3d-tiles-renderer/src/base/TilesRendererBase.js b/node_modules/3d-tiles-renderer/src/base/TilesRendererBase.js
+index 98d7a06..2a0e30c 100644
+--- a/node_modules/3d-tiles-renderer/src/base/TilesRendererBase.js
++++ b/node_modules/3d-tiles-renderer/src/base/TilesRendererBase.js
+@@ -37,6 +37,11 @@ const priorityCallback = ( a, b ) => {
+ 		// should prioritize based on distance.
+ 		return a.__distanceFromCamera > b.__distanceFromCamera ? - 1 : 1;
+ 
++	} else if ( a.__distanceFromScreenCenter !== b.__distanceFromScreenCenter ) {
++
++		// and finally tiles closest to the center should be prioritized for faster foveated rendering.
++		return a.__distanceFromScreenCenter > b.__distanceFromScreenCenter ? - 1 : 1;
++
+ 	}
+ 
+ 	return 0;
 diff --git a/node_modules/3d-tiles-renderer/src/index.js b/node_modules/3d-tiles-renderer/src/index.js
 index cc71685..d53c29f 100644
 --- a/node_modules/3d-tiles-renderer/src/index.js
