@@ -43,7 +43,7 @@ class TileSetLayer {
         tilesRenderer.parseQueue = this.sharedParseQueue;
     }
 
-    tilesRenderer.downloadQueue.maxJobs = 10; // 增加并发数
+    tilesRenderer.downloadQueue.maxJobs = 1; // 增加并发数
 
     // 调整优先级回调以使用基于屏幕中心的错误度量
     tilesRenderer.downloadQueue.priorityCallback = (itemA, itemB) => {
@@ -84,12 +84,11 @@ class TileSetLayer {
    */
   calculateScreenCenterError(item) {
     if (!item || !item.boundingVolume || !item.boundingVolume.center) {
-        console.warn('Item or its boundingVolume is not defined properly:', item);
         return Infinity;
     }
     const tilePosition = item.boundingVolume.center.clone();
 
-    // 将图块中心投影到屏幕空间
+    // 将瓦片中心投影到屏幕空间
     tilePosition.project(this.camera);
 
     // 假设屏幕中心在标准化设备坐标 (NDC) 中的 (0, 0)
@@ -98,11 +97,12 @@ class TileSetLayer {
     // 计算到屏幕中心的距离
     const distanceToScreenCenter = tilePosition.distanceTo(screenCenter);
 
-    // 根据到屏幕中心的距离缩放错误
-    const baseError = item.geometricError || 1; // 如果未定义，使用默认几何错误
-    const scaledError = baseError * (1 + distanceToScreenCenter);
+    // 使用基础误差和到屏幕中心距离的加权组合
+    const baseError = item.geometricError || 1; // 如果未定义，默认几何误差为1
+    const weight = 0.5; // 调整此权重以在基础误差和距离之间取得平衡
+    const scaledError = baseError * (1 + weight * distanceToScreenCenter);
 
-    // 将缩放后的错误存储在图块中以供以后使用
+    // 将缩放后的误差存储在瓦片中以供以后使用
     // eslint-disable-next-line no-param-reassign
     item.__screenCenterError = scaledError;
 
