@@ -1,4 +1,4 @@
-## 1.0.1 (2025-02-25)
+## 1.0.1 (2025-02-26)
 
 
 ### ✨ Features | 新功能
@@ -145,6 +145,7 @@
 * **components:** 扩散地面新增蜂窝特效 ([bd6977e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bd6977e))
 * **components:** 粒子系统添加速度、加速度、缩放、颜色等过渡，添加粒子发射区域设置 ([a9da31c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a9da31c))
 * **components:** 平行光更新位置 ([578c370](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/578c370))
+* **components:** 屏幕边缘降低优先级降低 ([97ed4e9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/97ed4e9))
 * **components:** 全局泛光部分参数调整 ([1113001](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1113001))
 * **components:** 扫光新增最大半径 ([6e4d4b3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e4d4b3))
 * **components:** 色彩调节bug修复 ([b3123d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b3123d6))
@@ -163,6 +164,7 @@
 * **components:** 围墙文档 ([869ee1d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/869ee1d))
 * **components:** 围墙新增上下左右方向设置 ([ca63021](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ca63021))
 * **components:** 圍墻頂面或者底面 ([1d8bc75](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1d8bc75))
+* **components:** 线性计算深度和几何误差 ([9f1ede0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9f1ede0))
 * **components:** 新建粒子系统 ([cd15e7e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cd15e7e))
 * **components:** 新增 空间特效-上升粒子 ([91499e4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/91499e4))
 * **components:** 新增 模型高亮、取消高亮、修改高亮样式 ([91295c5](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/91295c5))

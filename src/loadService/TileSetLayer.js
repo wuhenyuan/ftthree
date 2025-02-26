@@ -85,10 +85,16 @@ class TileSetLayer {
    * @returns {number} 基于屏幕中心的错误度量
    */
   calculateScreenCenterError(item) {
-    if (!item || !item.boundingVolume || !item.boundingVolume.center) {
+    if (!item || !item.boundingVolume || !item.boundingVolume.box) {
         return Infinity;
     }
-    const tilePosition = item.boundingVolume.center.clone();
+    
+    // Assuming box is in the format [centerX, centerY, centerZ, halfSizeX, halfSizeY, halfSizeZ]
+    const { box } = item.boundingVolume;
+    const centerX = box[0];
+    const centerY = box[1];
+    const centerZ = box[2];
+    const tilePosition = new Vector3(centerX, centerY, centerZ);
 
     // 将瓦片中心投影到屏幕空间
     tilePosition.project(this.camera);
@@ -105,7 +111,7 @@ class TileSetLayer {
     // Normalize and scale factors
     const distanceFactor = Math.min(distanceToScreenCenter / 10, 1); // Normalize distance
     const errorFactor = Math.min(baseError / 10, 1); // Normalize error
-    const depthFactor = Math.min(item.depth / 10, 1); // Normalize depth
+    const depthFactor = Math.min(item.__depth / 10, 1); // Normalize depth
 
     // Combine factors into a single priority value
     const priority = (distanceFactor * 1e2) + (errorFactor * 1e1) + depthFactor;
