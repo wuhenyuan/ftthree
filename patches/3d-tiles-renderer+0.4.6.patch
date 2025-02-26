@@ -299,3 +299,15 @@ index ff97426..1d28fd4 100644
  		case 'MAT3': return value.isMatrix3;
  		case 'MAT4': return value.isMatrix4;
  		case 'BOOLEAN': return typeof value === 'boolean';
+diff --git a/node_modules/3d-tiles-renderer/src/three/TilesRenderer.js b/node_modules/3d-tiles-renderer/src/three/TilesRenderer.js
+index 0514d61..9888d08 100644
+--- a/node_modules/3d-tiles-renderer/src/three/TilesRenderer.js
++++ b/node_modules/3d-tiles-renderer/src/three/TilesRenderer.js
+@@ -746,7 +746,6 @@ export class TilesRenderer extends TilesRendererBase {
+ 
+ 		// exit early if a new request has already started
+ 		if ( abortSignal.aborted ) {
+-
+ 			// dispose of any image bitmaps that have been opened.
+ 			// TODO: share this code with the "disposeTile" code below, possibly allow for the tiles
+ 			// renderer base to trigger a disposal of unneeded data

@@ -1,9 +1,9 @@
 /* eslint-disable import/no-unresolved */
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
-import { LoadingManager, Group, ConstantColorFactor, Vector3 } from 'three';
+import { LoadingManager, Group, Vector3 } from 'three';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { TilesRenderer, GLTFExtensionsPlugin, PriorityQueue } from '3d-tiles-renderer';
+import { TilesRenderer, GLTFExtensionsPlugin } from '3d-tiles-renderer';
 // import {ImplicitTilingPlugin } from '3d-tiles-renderer/plugins';
 
 /**
@@ -87,7 +87,7 @@ class TileSetLayer {
    * @returns {number} 基于屏幕中心的错误度量
    */
   calculateScreenCenterError(item) {
-    if (!item || !item.boundingVolume || !item.boundingVolume.box) {
+    if (!item || !item.boundingVolume || !item.boundingVolume.center) {
         return Infinity;
     }
     
@@ -132,8 +132,6 @@ class TileSetLayer {
 
     // 使用基础误差和到屏幕中心距离的加权组合
     const baseError = item.geometricError || 1; // 如果未定义，默认几何误差为1
-    const weight = 0.1; // 调整此权重以在基础误差和距离之间取得平衡
-    // const scaledError = baseError * (1 + weight * distanceToScreenCenter);
 
     // Normalize and scale factors
     const distanceFactor = Math.min(distanceToScreenCenter / 10, 1); // Normalize distance
