@@ -146,6 +146,7 @@
 * **components:** 粒子系统添加速度、加速度、缩放、颜色等过渡，添加粒子发射区域设置 ([a9da31c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a9da31c))
 * **components:** 平行光更新位置 ([578c370](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/578c370))
 * **components:** 屏幕边缘降低优先级降低 ([97ed4e9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/97ed4e9))
+* **components:** 取中心点 ([44167dd](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/44167dd))
 * **components:** 全局泛光部分参数调整 ([1113001](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1113001))
 * **components:** 扫光新增最大半径 ([6e4d4b3](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6e4d4b3))
 * **components:** 色彩调节bug修复 ([b3123d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b3123d6))

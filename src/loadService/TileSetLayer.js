@@ -53,7 +53,7 @@ class TileSetLayer {
         return errorA - errorB;
     };
 
-    // 取消注释并实现调度回调
+    // 实现调度回调
     tilesRenderer.downloadQueue.schedulingCallback = callback => {
         // 使用 requestAnimationFrame 来调度回调
         requestAnimationFrame(() => {
@@ -89,11 +89,19 @@ class TileSetLayer {
         return Infinity;
     }
     
-    // Assuming box is in the format [centerX, centerY, centerZ, halfSizeX, halfSizeY, halfSizeZ]
+    // Assuming box is in the format [minX, minY, minZ, maxX, maxY, maxZ]
     const { box } = item.boundingVolume;
-    const centerX = box[0];
-    const centerY = box[1];
-    const centerZ = box[2];
+    const minX = box[0];
+    const minY = box[1];
+    const minZ = box[2];
+    const maxX = box[3];
+    const maxY = box[4];
+    const maxZ = box[5];
+
+    // Calculate the center of the box
+    const centerX = (minX + maxX) / 2;
+    const centerY = (minY + maxY) / 2;
+    const centerZ = (minZ + maxZ) / 2;
     const tilePosition = new Vector3(centerX, centerY, centerZ);
 
     // 将瓦片中心投影到屏幕空间
