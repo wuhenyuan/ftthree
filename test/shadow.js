@@ -8,11 +8,22 @@
  */
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/app/App';
+import Stats from 'three/addons/libs/stats.module';
 import config from './config/gtaoTestConfig';
 
 const container = document.querySelector('#app');
+const stats = new Stats();
+stats.domElement.style.position = 'absolute';
+stats.domElement.style.top = '0px';
+container.appendChild(stats.domElement);
 
 const app = new App(container, config);
+
+const update = () => {
+  stats.update();
+};
+app.animationManager.regist(`111stats`, update);
+  
 
 // const pathPointHeatMap = app.create({
 //   id: '路径点热力图',
