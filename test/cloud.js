@@ -11,6 +11,10 @@ import App from '../src/app/App';
 import config from './config/cloudConfig';
 import GUI from 'lil-gui';
 
+import { Vector4 } from 'three';
+
+window.viewport = new Vector4();
+
 const container = document.querySelector('#app');
 
 const app = new App(container, config);
@@ -44,7 +48,13 @@ const params = {
   mieExponentialDistribution: 1.2,
   mieScatteringScale: 0.003996,
   mieAbsorptionScale: 0.00444,
-  mieAnisotropy: 0.8
+  mieAnisotropy: 0.8,
+  enableCloud: true,
+  lightShaft: false,
+  bloomScale: 1,
+  bloomTint: '#ffffff',
+  bloomMaxBrightness: 1,
+  enable: false
 };
 gui.add(params, 'time', 0, 24, 0.1).onChange(value => {
   sky.dayTime = value;
@@ -103,4 +113,26 @@ gui.add(params, 'mieAbsorptionScale', 0, 5, 0.1).onChange(value => {
 });
 gui.add(params, 'mieAnisotropy', 0, 0.999, 0.1).onChange(value => {
   sky.atmosphere.mieAnisotropy = value;
+});
+
+gui.add(params, 'enableCloud').onChange(value => {
+  // sky.atmosphere.mieAnisotropy = value;
+  app.sky.update({
+    enableCloud: value
+  });
+});
+
+gui.add(params, 'lightShaft').onChange(value => {
+  // sky.atmosphere.mieAnisotropy = value;
+  params.enable = value;
+  app.EffectManager.lightShaft = params;
+});
+gui.add(params, 'bloomScale', 0, 5, 0.1).onChange(value => {
+  app.EffectManager.lightShaft = params;
+});
+gui.addColor(params, 'bloomTint').onChange(value => {
+  app.EffectManager.lightShaft = params;
+});
+gui.add(params, 'bloomMaxBrightness', 0, 5, 0.1).onChange(value => {
+  app.EffectManager.lightShaft = params;
 });

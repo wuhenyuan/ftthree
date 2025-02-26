@@ -747,7 +747,6 @@ export default class Sky extends EventDispatcher {
 
   updateExposure() {
     const { sunIntensity } = this;
-    debugger;
     this.dayExposure = this.sunAffectSky
       ? sunIntensity * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
       : 5;
@@ -804,6 +803,7 @@ export default class Sky extends EventDispatcher {
 
   offset = new Vector3();
   sunlightSphericalSurfaceMoving(phi) {
+    debugger;
     const { spherical, sunLight, offset } = this;
     spherical.phi = phi;
     offset.setFromSpherical(spherical);
@@ -903,7 +903,9 @@ Object.defineProperties(Sky.prototype, {
 
       this._cloud.switch();
       this._capturedCubeCamera.update(this.renderer, this._skyMesh);
-      this._capturedCubeCamera.update(this.renderer, this._cloud._cloudMesh);
+
+      this._cloud.isEnabled() &&
+        this._capturedCubeCamera.update(this.renderer, this._cloud._cloudMesh);
 
       // console.log(this._skyMesh.parent);
       // this._capturedCubeCamera.update(this.renderer, this._skyMesh.parent);
@@ -911,8 +913,8 @@ Object.defineProperties(Sky.prototype, {
       // this._cloud.captureToTexture(this._capturedCubeCamera, this.renderer);
       this._cloud.reset();
       this._renderForCapture = false;
-      // this.scene.environment = this._capturedCubeTexture.texture;
-      this.sphere.envMap = this._capturedCubeTexture.texture;
+      this.scene.environment = this._capturedCubeTexture.texture;
+      // this.sphere.envMap = this._capturedCubeTexture.texture;
 
       // test
       // this._renderForCapture = true;
@@ -1424,10 +1426,10 @@ class Cloud extends EventDispatcher {
   _cloudReprojectionMRTB;
   _cloudFinalMRT;
   get cloudTexture() {
-    return this._cloudFinalMRT.textures?.[0];
+    return this._cloudFinalMRT.texture?.[0];
   }
   get cloudDepthTexture() {
-    return this._cloudFinalMRT.textures?.[1];
+    return this._cloudFinalMRT.texture?.[1];
   }
   _cloudShadowResolution = new Vector2(512, 512);
   _cloudShadowScale = new Vector2(1e4, 1e4);

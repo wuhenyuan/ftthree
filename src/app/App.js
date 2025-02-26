@@ -159,6 +159,7 @@ class App {
       domElement: this.domElement,
       camera: this.camera.object,
       scene: this.scene,
+      app: this,
       objectManager: this.objectManger
     };
 

@@ -21,6 +21,8 @@ const Config = {
   thickness: 0.8 // 云厚度 范围[0, 10]
 };
 
+let _config = {};
+
 export default class SkyManager {
   constructor(app, params = {}, publicPath) {
     this.app = app;
@@ -71,8 +73,9 @@ export default class SkyManager {
   }
 
   update(config) {
-    const _config = {
+    _config = {
       ...Config,
+      ..._config,
       ...config
     };
 

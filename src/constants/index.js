@@ -9,6 +9,8 @@ export const DirectX = new Vector3(1, 0, 0);
 
 export const DirectY = new Vector3(0, 1, 0);
 
+export const NegativeDirectY = new Vector3(0, -1, 0);
+
 export const DirectZ = new Vector3(0, 0, 1);
 
 export const ContraryX = new Vector3(-1, 0, 0);
