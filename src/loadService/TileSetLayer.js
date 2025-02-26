@@ -4,7 +4,7 @@ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
 import { LoadingManager, Group, ConstantColorFactor, Vector3 } from 'three';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { TilesRenderer, GLTFExtensionsPlugin, PriorityQueue } from '3d-tiles-renderer';
-import {ImplicitTilingPlugin } from '3d-tiles-renderer/plugins';
+// import {ImplicitTilingPlugin } from '3d-tiles-renderer/plugins';
 
 /**
  * @description 3dtiles瓦片图层
@@ -181,7 +181,7 @@ class TileSetLayer {
     );
     KTX2_LOADER.detectSupport(this.renderer);
 
-    tilesRenderer.registerPlugin(new ImplicitTilingPlugin());
+    // tilesRenderer.registerPlugin(new ImplicitTilingPlugin());
     tilesRenderer.registerPlugin(
       new GLTFExtensionsPlugin({
         rtc: true,
