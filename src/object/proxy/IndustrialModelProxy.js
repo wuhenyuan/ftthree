@@ -23,7 +23,6 @@ export default class IndustrialModelProxy extends ModelProxy {
     this.boundUpdateTransFormHandler = this.updateTransForm.bind(this);
 
     this.attachments = [];
-
   }
 
   updateTransForm(obj) {
@@ -55,14 +54,19 @@ export default class IndustrialModelProxy extends ModelProxy {
     if (!object) return;
     ObjectUtils.utilsArrayRemoveNode(this.attachments, object);
 
-    this.app.industrialRules.removeOnlyType(object.hitMesh, object.hitObject, object, object.moveType, object.node.proxyGroup.matrix._instanceId);
+    this.app.industrialRules.removeOnlyType(
+      object.hitMesh,
+      object.hitObject,
+      object,
+      object.moveType,
+      object.node.proxyGroup.matrix._instanceId
+    );
     object.hitMesh = null;
     object.hitObject = null;
   }
 
   updateLocalMatrix() {
-    if (this.node.updateLocalMatrix)
-      this.node.updateLocalMatrix(this.hitObject.node.proxyGroup);
+    if (this.node.updateLocalMatrix) this.node.updateLocalMatrix(this.hitObject.node.proxyGroup);
   }
 
   set node(value) {
@@ -71,7 +75,9 @@ export default class IndustrialModelProxy extends ModelProxy {
 
     this.node.addEventListener(_onChangeRulerEvent.type, ({ newValue, oldValue, dir }) => {
       const delta = (oldValue - newValue) * 0.001;
-      const position = new Vector3().fromArray(this._position).add(dir.clone().multiplyScalar(delta));
+      const position = new Vector3()
+        .fromArray(this._position)
+        .add(dir.clone().multiplyScalar(delta));
       this.position = position.toArray();
       this.app.industrialModelController.update(this);
     });
@@ -94,17 +100,20 @@ export default class IndustrialModelProxy extends ModelProxy {
     this.node.moveType = this.moveType;
 
     this.on(_transformEvent.type, this.boundUpdatePointsHandler);
-
   }
 
   removeFromParent(...agrs) {
     super.removeFromParent(...agrs);
     this.off(_transformEvent.type, this.boundUpdatePointsHandler);
 
-
-    ObjectUtils.utilsTraverseData(this, object => {
-      if (object !== this) object.removeFromParent(); // remove child
-    }, undefined, `attachments`);
+    ObjectUtils.utilsTraverseData(
+      this,
+      object => {
+        if (object !== this) object.removeFromParent(); // remove child
+      },
+      undefined,
+      `attachments`
+    );
   }
 
   attachModel(...agrs) {
@@ -112,6 +121,44 @@ export default class IndustrialModelProxy extends ModelProxy {
     this.updatePoints();
 
     this.node.updatePoints = this.boundUpdatePointsHandler;
+  }
+
+  deserialize(data) {
+    const jsonData = { ...data };
+    const complete = obj => {
+      if (obj) {
+        const { hitMeshName, hitObjectId, fitNormal, moveType, hitInstanceId } = data;
+        if (moveType !== 0) {
+          const manager = this.app.industrialModelInputManager;
+          manager.controller.group.visible = false;
+          obj.__addScene = false;
+          manager.update(obj, false);
+          const industrialParent = this.app.getObjectById(hitObjectId);
+          if (industrialParent) {
+            setTimeout(() => {
+              obj.industrialParent = industrialParent;
+              const instanceMesh = industrialParent.node.instance.children.find(
+                i => i.name === hitMeshName
+              );
+              if (instanceMesh) {
+                obj.onlyFit = instanceMesh;
+                obj.fitNormal = new Vector3(...fitNormal);
+                this.app.industrialRules.addOnlyType(
+                  instanceMesh,
+                  industrialParent,
+                  obj,
+                  moveType,
+                  hitInstanceId
+                );
+              }
+            }, 500);
+          }
+        }
+
+        if (data.complete) data.complete(obj);
+      }
+    };
+    super.deserialize({ ...jsonData, complete });
   }
 
   updatePoints(position) {
@@ -133,7 +180,7 @@ export default class IndustrialModelProxy extends ModelProxy {
     if (!this.v4) {
       this.v4 = new Vector3(boxLocal.max.x, boxLocal.min.y, boxLocal.min.z);
     }
-    
+
     let offset;
     if (position) {
       offset = position;
@@ -147,14 +194,18 @@ export default class IndustrialModelProxy extends ModelProxy {
     p = new Point(this._draft, this.v3.clone().setY(0).add(offset), undefined, true);
     p = new Point(this._draft, this.v4.clone().setY(0).add(offset), undefined, true);
 
-    ObjectUtils.utilsTraverseData(this, (obj) => {
-      if (obj !== this) obj.node.change(obj.hitObject.node.proxyGroup);
-    }, undefined, `attachments`);
+    ObjectUtils.utilsTraverseData(
+      this,
+      obj => {
+        if (obj !== this) obj.node.change(obj.hitObject.node.proxyGroup);
+      },
+      undefined,
+      `attachments`
+    );
 
     if (this.hitObject && this.hitObject.isIndustrialModel) {
       this.updateLocalMatrix();
     }
-    
 
     return p;
   }
