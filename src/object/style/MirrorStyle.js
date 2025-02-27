@@ -11,6 +11,8 @@ export default class MirrorStyle extends StandardStyle {
   constructor(object) {
     super(object);
 
+    this.isMirror = true;
+
     this.content = [];
 
     this._mixBlur = null; // 反射模糊强度 [0,1];

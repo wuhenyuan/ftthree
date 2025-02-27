@@ -474,6 +474,15 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       newMerge.r = (merge.r - 0.5) * mixContrast + 0.5;
       newMerge.g = (merge.g - 0.5) * mixContrast + 0.5;
       newMerge.b = (merge.b - 0.5) * mixContrast + 0.5;
+
+      vec3 defaultColor = vec3(0.02, 0.02, 0.02); // 不全黑的颜色
+      float threshold = 0.02; // 阈值
+
+      // 检查每个通道是否都接近零
+      if (diffuseColor.r < threshold && diffuseColor.g < threshold && diffuseColor.b < threshold) {
+          diffuseColor.rgb = defaultColor; // 如果接近黑色，赋予默认颜色
+      }
+
       diffuseColor.rgb = diffuseColor.rgb * ((1.0 - min(1.0, mirror)) + newMerge.rgb * mixStrength);
       if (useBloom == 1.) {
         diffuseColor = diffuseColor + vec4(0.5) * mergeBloom;
