@@ -1,4 +1,4 @@
-import { Camera, Matrix4, Vector3 } from 'three';
+import { Camera, Matrix4, Vector3, Group } from 'three';
 import MeshReflectorMaterial from '../../materials/MeshReflectorMaterial';
 // import MaterialStyle from './MaterialStyle';
 import StandardStyle from './StandardStyle';
@@ -82,8 +82,12 @@ export default class MirrorStyle extends StandardStyle {
       if (target) {
         this.adjustNormal(target.node, this.node._reflector);
 
-        this.unshiftObject(this);
+        this.unshiftObject(target);
+      } else {
+        this._targetId = null;
       }
+    } else {
+      this._targetId = null;
     }
   }
 
@@ -180,20 +184,31 @@ export default class MirrorStyle extends StandardStyle {
       const _m1 = new Matrix4().makeTranslation(_normal);
       target.geometry.applyMatrix4(_m1);
 
-      const _normalW = ObjectUtils.utilsDirLocalToWorld(_normal.normalize(), target);
+      if (target.geometry.boundsTree) {
+        target.geometry.computeBoundsTree();
+      }
+
+      const _normalW = ObjectUtils.utilsDirLocalToWorld(normal.clone().normalize(), target);
 
       const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
 
       const proxy = this.object.app.getObjectById(target.userData.__pId);
 
       if (proxy) {
-        const { position } = proxy;
+        // const { position } = proxy;
         _normalL.multiplyScalar(offset);
-        proxy.position = [
-          position[0] + _normalL.x,
-          position[1] + _normalL.y,
-          position[2] + _normalL.z
-        ];
+        target.__tempTranslateGroup = new Group();
+        target.__tempTranslateGroup.name = '__tempTranslateGroup';
+        const {parent} = target;
+        parent.add(target.__tempTranslateGroup); 
+        target.__tempTranslateGroup.add(target);
+        target.__tempTranslateGroup.position.copy(_normalL);
+        // 直接修改代码的坐标 会导致恢复的时候两次偏移导致坐标错乱
+        // proxy.position = [
+        //   position[0] + _normalL.x,
+        //   position[1] + _normalL.y,
+        //   position[2] + _normalL.z
+        // ];
       }
     }
   }
