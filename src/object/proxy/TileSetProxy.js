@@ -9,7 +9,7 @@
 import { Vector3, Box3 } from 'three';
 import BaseProxy from './BaseProxy';
 import { ProxyMappingType } from '../../enum';
-import { DebugTilesPlugin, TileCompressionPlugin } from '3d-tiles-renderer/plugins';
+// import { DebugTilesPlugin, TileCompressionPlugin } from '3d-tiles-renderer/plugins';
 
 export default class TileSetProxy extends BaseProxy {
   static type = ProxyMappingType.tileSet;
@@ -24,7 +24,7 @@ export default class TileSetProxy extends BaseProxy {
     this._removed = false;
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
-    this._errorThreshold = 5;
+    this._errorThreshold = 10;
     // this._maxDepth = 30;
   }
 
@@ -40,16 +40,16 @@ export default class TileSetProxy extends BaseProxy {
     this._size = size;
     const { offsetParent, tilesRenderer } = await this.app.loader.load(url);
 
-    tilesRenderer.errorTarget = 30;
+    tilesRenderer.errorTarget = 15;
 
     // 调试
-    tilesRenderer.registerPlugin(new DebugTilesPlugin());
-    const plugin = tilesRenderer.getPluginByName('DEBUG_TILES_PLUGIN');
-    plugin.enabled = true;
-    plugin.displayBoxBounds = true;
-    plugin.displayParentBounds = true;
+    // tilesRenderer.registerPlugin(new DebugTilesPlugin());
+    // const plugin = tilesRenderer.getPluginByName('DEBUG_TILES_PLUGIN');
+    // plugin.enabled = true;
+    // plugin.displayBoxBounds = true;
+    // plugin.displayParentBounds = true;
 
-    tilesRenderer.registerPlugin(new TileCompressionPlugin());
+    // tilesRenderer.registerPlugin(new TileCompressionPlugin());
 
     // tilesRenderer.errorThreshold = 1000;
     // tilesRenderer.maxDepth = 33;

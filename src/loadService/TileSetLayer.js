@@ -4,7 +4,6 @@ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
 import { LoadingManager, Group, Vector3 } from 'three';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { TilesRenderer, GLTFExtensionsPlugin } from '3d-tiles-renderer';
-import { ImplicitTilingPlugin } from '3d-tiles-renderer/plugins';
 
 /**
  * @description 3dtiles瓦片图层
@@ -51,13 +50,12 @@ class TileSetLayer {
 
     tilesRenderer.downloadQueue.maxJobs = 10; // 增加并发数
 
+   
+
     // 调整优先级回调以使用基于屏幕中心的错误度量;
     tilesRenderer.downloadQueue.priorityCallback = (itemA, itemB) => {
-      // console.log('itemA', itemA);
-      // console.log('itemB', itemB);
       const errorA = this.calculateScreenCenterError(itemA);
       const errorB = this.calculateScreenCenterError(itemB);
-      // console.log('errorA:', errorA, 'errorB:', errorB);
 
       return errorA - errorB;
       // return errorB - errorA;
@@ -132,8 +130,6 @@ class TileSetLayer {
 
     // 使用基础误差和到屏幕中心距离的加权组合
     const baseError = item.geometricError || 1; // 如果未定义，默认几何误差为1
-    // const weight = 0.1; // 调整此权重以在基础误差和距离之间取得平衡
-    // const scaledError = baseError * (1 + weight * distanceToScreenCenter);
 
     // Normalize and scale factors
     const distanceFactor = Math.min(distanceToScreenCenter / 10, 1); // Normalize distance
@@ -181,7 +177,6 @@ class TileSetLayer {
     );
     KTX2_LOADER.detectSupport(this.renderer);
 
-    tilesRenderer.registerPlugin(new ImplicitTilingPlugin());
     tilesRenderer.registerPlugin(
       new GLTFExtensionsPlugin({
         rtc: true,
