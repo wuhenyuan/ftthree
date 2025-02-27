@@ -635,6 +635,8 @@ export default class IconNode extends BaseNode {
     let domNode;
     if (this.domNode) {
       domNode = this.domNode;
+      domNode.element.style.top = '0';
+      domNode.element.style.left = '0';
     } else {
       this.domParnet = options.element.parentNode;
       domNode = new DomNode(options.element, this.renderer.domElement.parentNode.parentNode);
