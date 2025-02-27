@@ -97,7 +97,14 @@ class LoaderManager {
           // 模型加载完成
           this.progressManager.onModelLoaded(_url);
 
-          if (!this.sceneInitializing) this.disposeGlbLoader(); // 使用结束释放
+          if (!this.sceneInitializing) {
+            this.glbLoader.__queueProgress++;
+            // 避免组成员的加载进程中被释放导致个别成员无法加载
+            if (this.glbLoader.__queueProgress === this.glbLoader.__queue) { 
+              this.disposeGlbLoader(); // 使用结束释放
+            }
+            
+          }
         };
 
         const onDecrypted = blob => {
@@ -113,6 +120,12 @@ class LoaderManager {
         };
 
         if (!this.glbLoader) this.createGlbLoader();
+        if (this.glbLoader && this.glbLoader.__queue === undefined && !this.sceneInitializing) {
+          this.glbLoader.__queue = 0;
+          this.glbLoader.__queueProgress = 0;
+        }
+        this.glbLoader.__queue++;
+
 
         result = this.glbLoader.addGltfModelAsync(_url, {
           onProgress,
