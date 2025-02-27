@@ -1,4 +1,4 @@
-## 1.0.1 (2025-02-26)
+## 1.0.1 (2025-02-27)
 
 
 ### ✨ Features | 新功能
@@ -129,6 +129,7 @@
 * **components:** 更新export ([3a2ced1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a2ced1))
 * **components:** 更新meshline引用 ([4659baf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4659baf))
 * **components:** 还原helper ([dc6f058](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dc6f058))
+* **components:** 合并代码 ([27d21d8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/27d21d8))
 * **components:** 后处理 ([fbc022d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fbc022d))
 * **components:** 后处理泛光优化 ([4c582bb](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4c582bb))
 * **components:** 后处理逻辑优化 ([496cee1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/496cee1))
@@ -930,6 +931,7 @@
 * **components:** 优化状态动画K绘制图层显隐属性无效bug ([b464233](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b464233))
 * **components:** 优化状态属性被删除后同步当前状态为-1 ([74e700d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/74e700d))
 * **components:** 优化自带实例化的模型射线拾取报错问题 ([f82c466](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f82c466))
+* **components:** 优化组的手动创建 ([7a1f1a9](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7a1f1a9))
 * **components:** 优化组的显示恢复 ([242c8ab](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/242c8ab))
 * **components:** 优化box计算 ([2a9b775](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2a9b775))
 * **components:** 优化encoding到colorspace的过渡，版本升级问题 ([04a7f64](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/04a7f64))
