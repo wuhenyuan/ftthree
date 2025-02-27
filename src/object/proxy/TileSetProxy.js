@@ -9,7 +9,7 @@
 import { Vector3, Box3 } from 'three';
 import BaseProxy from './BaseProxy';
 import { ProxyMappingType } from '../../enum';
-import { DebugTilesPlugin } from '3d-tiles-renderer/plugins';
+import { DebugTilesPlugin, TileCompressionPlugin } from '3d-tiles-renderer/plugins';
 
 export default class TileSetProxy extends BaseProxy {
   static type = ProxyMappingType.tileSet;
@@ -19,7 +19,7 @@ export default class TileSetProxy extends BaseProxy {
     this.is3dTiles = true;
     this.box = new Box3();
     this._url = null; // 服务路径
-    this._errorTarget = 18; // 屏幕误差检测
+    this._errorTarget = 15; // 屏幕误差检测
     this._size = null; // 比例
     this._removed = false;
     this.signRegistUpdate = false;
@@ -40,14 +40,16 @@ export default class TileSetProxy extends BaseProxy {
     this._size = size;
     const { offsetParent, tilesRenderer } = await this.app.loader.load(url);
 
-    tilesRenderer.errorTarget = 18;
+    tilesRenderer.errorTarget = 30;
 
     // 调试
-    // tilesRenderer.registerPlugin(new DebugTilesPlugin());
-    // const plugin = tilesRenderer.getPluginByName('DEBUG_TILES_PLUGIN');
-    // plugin.enabled = true;
-    // plugin.displayBoxBounds = true;
-    // plugin.displayParentBounds = true;
+    tilesRenderer.registerPlugin(new DebugTilesPlugin());
+    const plugin = tilesRenderer.getPluginByName('DEBUG_TILES_PLUGIN');
+    plugin.enabled = true;
+    plugin.displayBoxBounds = true;
+    plugin.displayParentBounds = true;
+
+    tilesRenderer.registerPlugin(new TileCompressionPlugin());
 
     // tilesRenderer.errorThreshold = 1000;
     // tilesRenderer.maxDepth = 33;
@@ -200,8 +202,8 @@ export default class TileSetProxy extends BaseProxy {
     this.rotation = param.rotation || this.rotation;
     this.position = param.position || this.position;
     // if (this.tilesRenderer) {
-      // this.tilesRenderer.errorThreshold = param.errorThreshold || 5;
-      // this.tilesRenderer.maxDepth = param.maxDepth || 30;
+    // this.tilesRenderer.errorThreshold = param.errorThreshold || 5;
+    // this.tilesRenderer.maxDepth = param.maxDepth || 30;
     // }
   }
 }
