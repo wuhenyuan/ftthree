@@ -662,8 +662,8 @@ export default class Sky extends EventDispatcher {
       metalness: 1
     });
 
-    this.sphere = new Mesh(new IcosahedronGeometry(15, 8), material);
-    this.scene.add(this.sphere);
+    // this.sphere = new Mesh(new IcosahedronGeometry(15, 8), material);
+    // this.scene.add(this.sphere);
     // this._capturedCubeTexture = new RenderTargetTexture(
     //   'SkyCaptureRTT',
     //   {
