@@ -10,7 +10,7 @@ const FogHeightProps = {
   fogTop: 300, // 结束高度
   fogBottom: 0 // 起始高度
 };
-console.log('oldShaderChunk', ShaderChunk);
+// console.log('oldShaderChunk', ShaderChunk);
 
 ObjectUtils.utilsRegisterMaterialOnBuild((object, parameters) => {
   const props = FogHeightProps;
@@ -25,7 +25,7 @@ ObjectUtils.utilsRegisterMaterialOnBuild((object, parameters) => {
   });
 });
 
-console.log('newShaderChunk', ShaderChunk);
+// console.log('newShaderChunk', ShaderChunk);
 
 class FogManager {
   /**
@@ -51,6 +51,7 @@ class FogManager {
   }
 
   initEvent() {
+    return;
     this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
       if (ev.progress < 1) return;
       if (this.enableCustomFog) this.setCustomFog();

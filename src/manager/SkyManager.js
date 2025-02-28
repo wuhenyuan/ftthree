@@ -1,6 +1,8 @@
 import { Vector2, Vector3, Group } from 'three';
-import Sky from '../utils/sky';
+// import Sky from '../utils/sky';
+import Sky from '../utils/sky/Sky';
 import { MathTool } from '../utils';
+import { DirectY } from '../constants';
 
 /**
  * 天空管理器
@@ -18,7 +20,11 @@ const Config = {
   time: 9.5, // 时间（单位时） 范围[0, 24] 日出6， 日落18
   exposure: 1, // 曝光等级
   height: 1500, // 云层高度
-  thickness: 0.8 // 云厚度 范围[0, 10]
+  thickness: 0.8, // 云厚度 范围[0, 10],
+  daytime: 8.0,
+  sunAzimuth: 0,
+  sunIntensity: 5,
+  sunAffectSky: true
 };
 
 let _config = {};
@@ -117,7 +123,24 @@ export default class SkyManager {
     this.sky.autoSun = false;
     this.sky.numLightSteps = 12;
 
-    this.sky.exposure = _config.exposure;
+    const { time: daytime, sunAzimuth, sunIntensity, sunAffectSky } = _config;
+    const sunRad = ((daytime - 6) / 12) * Math.PI;
+    const azimuthRad = (sunAzimuth / 180) * Math.PI;
+    const y = Math.sin(sunRad);
+    const position = new Vector3(-Math.cos(sunRad), y, Math.sin(azimuthRad))
+      .normalize()
+      .multiplyScalar(3e4);
+    this.sky.sunLight.position.copy(position);
+
+    // if (this.sky.sunLight.direction.dot(DirectY) === 1) {
+    //   this.sky.sunLight.direction.z = 0.01;
+    // }
+
+    this.sky.sunLight.intensity = y > 0 ? sunIntensity : 0;
+    this.sky.sunIntensity = sunAffectSky ? sunIntensity : 5;
+    this.sky.moonIntensity = sunIntensity / 20;
+
+    // this.sky.exposure = _config.exposure;
   }
 
   resize(w, h) {

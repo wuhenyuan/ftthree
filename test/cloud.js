@@ -36,7 +36,7 @@ const params = {
   // toneMapping: 'ACESFilmic',
   ACESFilmic: true,
   environmentIntensity: 1,
-  sunintensity: 10,
+  sunIntensity: 10,
   sunColor: '#ffffff',
   groundTint: '#000',
   atmosphereAffectsSunColor: true,
@@ -75,9 +75,12 @@ gui.add(params, 'ACESFilmic').onChange(value => {
   }
 });
 
-gui.add(params, 'sunintensity', 0, 12, 0.1).onChange(value => {
-  sky.sunIntensity = value;
-});
+gui
+  .addFolder('太阳光强度')
+  .add(params, 'sunIntensity', 0, 12, 0.1)
+  .onChange(value => {
+    sky.sunIntensity = value;
+  });
 gui.add(params, 'environmentIntensity', 0, 12, 0.1).onChange(value => {
   // sky.sunIntensity = value;
   app.environmentIntensity = value;
