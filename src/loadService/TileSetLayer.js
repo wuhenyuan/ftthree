@@ -50,24 +50,22 @@ class TileSetLayer {
 
     tilesRenderer.downloadQueue.maxJobs = 10; // 增加并发数
 
-   
-
     // 调整优先级回调以使用基于屏幕中心的错误度量;
-    tilesRenderer.downloadQueue.priorityCallback = (itemA, itemB) => {
-      const errorA = this.calculateScreenCenterError(itemA);
-      const errorB = this.calculateScreenCenterError(itemB);
+    // tilesRenderer.downloadQueue.priorityCallback = (itemA, itemB) => {
+    //   const errorA = this.calculateScreenCenterError(itemA);
+    //   const errorB = this.calculateScreenCenterError(itemB);
 
-      return errorA - errorB;
-      // return errorB - errorA;
-    };
+    //   return errorA - errorB;
+    //   // return errorB - errorA;
+    // };
 
-    // 实现调度回调
-    tilesRenderer.downloadQueue.schedulingCallback = callback => {
-      // 使用 requestAnimationFrame 来调度回调
-      requestAnimationFrame(() => {
-        callback();
-      });
-    };
+    // // 实现调度回调
+    // tilesRenderer.downloadQueue.schedulingCallback = callback => {
+    //   // 使用 requestAnimationFrame 来调度回调
+    //   requestAnimationFrame(() => {
+    //     callback();
+    //   });
+    // };
 
     tilesRenderer.setCamera(this.camera);
     tilesRenderer.setResolutionFromRenderer(this.camera, this.renderer);
