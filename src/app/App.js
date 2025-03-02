@@ -132,7 +132,7 @@ class App {
 
     // 是否使用浏览器储存
     this.IDBStorageEnabled = true;
-    Cache.enabled = true;
+    Cache.enabled = false;
     this.cache = Cache; // 启用three的缓存
 
     this.fontCache = new Map();

@@ -9,7 +9,7 @@
 import { Vector3, Box3 } from 'three';
 import BaseProxy from './BaseProxy';
 import { ProxyMappingType } from '../../enum';
-import { DebugTilesPlugin } from '3d-tiles-renderer/plugins';
+// import { DebugTilesPlugin } from '3d-tiles-renderer/plugins';
 
 export default class TileSetProxy extends BaseProxy {
   static type = ProxyMappingType.tileSet;
@@ -43,11 +43,11 @@ export default class TileSetProxy extends BaseProxy {
     tilesRenderer.errorTarget = 15;
 
     // 调试
-    tilesRenderer.registerPlugin(new DebugTilesPlugin());
-    const plugin = tilesRenderer.getPluginByName('DEBUG_TILES_PLUGIN');
-    plugin.enabled = true;
-    plugin.displayBoxBounds = true;
-    plugin.displayParentBounds = true;
+    // tilesRenderer.registerPlugin(new DebugTilesPlugin());
+    // const plugin = tilesRenderer.getPluginByName('DEBUG_TILES_PLUGIN');
+    // plugin.enabled = true;
+    // plugin.displayBoxBounds = true;
+    // plugin.displayParentBounds = true;
 
     // tilesRenderer.errorThreshold = 1000;
     // tilesRenderer.maxDepth = 33;
