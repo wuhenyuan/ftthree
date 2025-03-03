@@ -769,8 +769,8 @@ export default class IndustrialModelInputManager extends InputManager {
             return;
           }
         } else {
-          if (complete) complete(null);
           this.loadError(obj);
+          if (complete) complete(null);
           return;
         }
         obj.industrialParent = results[0].object;
