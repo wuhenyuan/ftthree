@@ -769,6 +769,7 @@ export default class IndustrialModelInputManager extends InputManager {
             return;
           }
         } else {
+          if (complete) complete(null);
           this.loadError(obj);
           return;
         }
