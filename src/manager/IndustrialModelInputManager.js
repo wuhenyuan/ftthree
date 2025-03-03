@@ -47,13 +47,13 @@ export default class IndustrialModelInputManager extends InputManager {
 
     this.groupList = [];
 
-    this.bindmousemove = this.onMouseMove.bind(this);
-    this.bindmousedown = this.onMouseDown.bind(this);
-    this.bindmouseup = this.onMouseUp.bind(this);
+    // this.bindmousemove = this.onMouseMove.bind(this);
+    // this.bindmousedown = this.onMouseDown.bind(this);
+    // this.bindmouseup = this.onMouseUp.bind(this);
 
-    this.app.domElement.addEventListener('mousemove', this.bindmousemove);
-    this.app.domElement.addEventListener('mousedown', this.bindmousedown);
-    this.app.domElement.addEventListener('mouseup', this.bindmouseup);
+    // this.app.domElement.addEventListener('mousemove', this.bindmousemove);
+    // this.app.domElement.addEventListener('mousedown', this.bindmousedown);
+    // this.app.domElement.addEventListener('mouseup', this.bindmouseup);
 
     return this;
   }
@@ -196,7 +196,7 @@ export default class IndustrialModelInputManager extends InputManager {
         }
       }
     }
-    const { enabled: enabled1, object } = this.app.transform.mainControls;
+    // const { enabled: enabled1, object } = this.app.transform.mainControls;
     // if (!enabled1 && object && this.isDragging) {
     //   const deltaX = event.clientX - this.startX;
     //   const deltaY = event.clientY - this.startY;
@@ -679,6 +679,11 @@ export default class IndustrialModelInputManager extends InputManager {
       this.dragstart = false;
       this.dragging = false;
       this.startPosition = null;
+      this.app.raycaster.addInclude('industrialModel');
+      const results = this.app.raycaster.intersectObjects(event);
+      this.app.raycaster.removeAllInclude();
+      this.app.events.emitClickEvent(results);
+      this.app.events.emitPointerEvent(event, undefined, results); // 触发指针事件
       if (this.target && this.target.isIndustrialModel) {
         this.controller.emitTransformEndEvent(this.target);
       }
@@ -790,7 +795,7 @@ export default class IndustrialModelInputManager extends InputManager {
     this.app.industrialRules.execute(moveType, addRayCast, addHighLight);
   }
 
-  update(object) {
+  update(object, isShow = true) {
     this.target = object;
     if (!this.moveTypeList[this.target.moveType]) this.moveTypeList[this.target.moveType] = [];
 
@@ -800,7 +805,7 @@ export default class IndustrialModelInputManager extends InputManager {
 
     this.executeIndustrialRules(this.target.moveType);
 
-    this.controller.attach(object);
+    if (isShow) this.controller.attach(object);
   }
 
   prepare(moveType) {
