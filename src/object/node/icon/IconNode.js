@@ -43,7 +43,7 @@ export default class IconNode extends BaseNode {
       if (this.domNode) {
         // 移除css2d dom
         this.remove(this.domNode);
-        this.domParnet?.appendChild(this.domNode.element);
+        if (this.domNode.element) this.domParnet?.appendChild(this.domNode.element);
       }
       if (this.css3d) {
         // 移除css3d dom
@@ -635,10 +635,6 @@ export default class IconNode extends BaseNode {
     let domNode;
     if (this.domNode) {
       domNode = this.domNode;
-      if (domNode.element) {
-        domNode.element.style.top = '0';
-        domNode.element.style.left = '0';
-      }
     } else {
       this.domParnet = options.element.parentNode;
       domNode = new DomNode(options.element, this.renderer.domElement.parentNode.parentNode);
@@ -647,6 +643,10 @@ export default class IconNode extends BaseNode {
     domNode.parent !== this && this.add(domNode);
     domNode.updateMatrixWorld(true);
     domNode.visible = true;
+    if (domNode.element) {
+      domNode.element.style.top = '0';
+      domNode.element.style.left = '0';
+    }
     this.domNode = domNode;
     this.updateDom(options);
   }
