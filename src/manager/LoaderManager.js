@@ -3,6 +3,7 @@ import Hls from 'hls.js';
 import { _loadingError, _sceneLoadingEvent } from '../events';
 import GlbLayer from '../loadService/GlbLayer';
 import FbxLayer from '../loadService/FbxLayer';
+import DxfLayer from '../loadService/DxfLayer';
 import TileSetLayer from '../loadService/TileSetLayer';
 import GuassianSplattingLayer from '../loadService/GaussianSplattingLayer';
 import { ObjectUtils, BaseUtils } from '../utils';
@@ -25,6 +26,7 @@ class LoaderManager {
     );
     this.fileLoader = new FileLoader();
     this.textureLoader = new TextureLoader();
+    this.dxfLayer = new DxfLayer(app);
     this.progressManager = new LoadingProgressManager(app, this.mainManager);
     this._cache = new Map();
     this.hls = new Hls();
@@ -186,6 +188,10 @@ class LoaderManager {
       case 'ply':
       case 'ksplat':
         result = this.guassianSplattingLoader.addGuassianLayer(url) || Promise.resolve();
+        break;
+      case 'dxf':
+      case 'DXF':
+        result = this.dxfLayer.addDxfModelAsync(_url);
         break;
       default:
         // eslint-disable-next-line prefer-promise-reject-errors

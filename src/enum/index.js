@@ -83,6 +83,7 @@ const AnimationType = {
 const ProxyMappingType = {
   base: 'Base',
   model: 'Model',
+  dxfModel: 'DxfModel',
   common: 'Common',
   ambientLight: 'AmbientLight',
   spotLight: 'SpotLight',
@@ -135,6 +136,7 @@ const ProxyMappingType = {
  */
 const NodeMappingType = {
   model: 'Model', // 模型
+  dxfModel: 'DxfModel', // dxf模型
   ambientLight: 'AmbientLight', // 环境光
   spotLight: 'SpotLight',
   hemiLight: 'HemisphereLight',

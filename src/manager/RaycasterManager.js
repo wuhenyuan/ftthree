@@ -424,7 +424,8 @@ export default class RaycasterManager {
         !o.ignoreRaycast &&
         !o.ignoreBVH &&
         _raycast.layers.test(o.layers) &&
-        o.geometry.attributes.position.count
+        o.geometry.attributes.position.count &&
+        o.geometry.computeBoundsTree
       ) {
         if (!isWorker) o.geometry.computeBoundsTree();
         else this.computeFromWorker(o.geometry);

@@ -111,6 +111,10 @@ export default class ObjectManager {
     this.particleSystemLayer.name = 'particleSystemLayer';
     this.app.scene.add(this.particleSystemLayer);
 
+    this.dxfModelLayer = new Group();
+    this.dxfModelLayer.name = 'dxf';
+    this.app.scene.add(this.dxfModelLayer);
+
     this.save2Tree('CameraController', this.app.camera);
   }
 
@@ -358,6 +362,8 @@ export default class ObjectManager {
     if (!object) return;
     if (parent && parent.add && object.node?.parent !== parent) {
       parent.add(object.node);
+    } else if(object.isDxfModel) {
+      this.dxfModelLayer.add(object.node);
     } else if (object.isModel) {
       this.modelLayer.add(object.node);
     } else if (object.node.isLightNode) {

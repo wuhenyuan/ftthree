@@ -140,7 +140,7 @@ export default class ModelProxy extends EffectProxy {
       // const { scene, animations } = await this.app.loader.load(url, this.name);
       // const sceneName = scene.name;
       // scene.name = this.id;
-      scene._createUniqueName();
+      if (scene._createUniqueName) scene._createUniqueName();
       // scene.name = sceneName;
 
       // console.log(accessibleUrl, size, contentType);
