@@ -17,7 +17,7 @@ import {
 } from 'three';
 // eslint-disable-next-line import/no-extraneous-dependencies
 // import DxfParser from 'dxf-parser';
-import { DXFLoader } from 'three-dxf-loader';
+import { DXFLoader } from '../three-dxf-loader';
 /**
  * @description glb模型图层
  * @param {ftthree.renderer} renderer - 渲染器
@@ -116,7 +116,7 @@ class DxfLayer {
     const positions = [];
     const lines = [];
     group.traverse(el => {
-      if (el.isLine) {
+      if (el.isLine && !el.isLineSegments) {
         el.geometry.applyMatrix4(el.matrixWorld);
         lines.push(el);
 
