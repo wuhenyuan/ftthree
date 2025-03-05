@@ -166,7 +166,8 @@ export default class InputManager {
             this.objects.intsanceLayer,
             this.objects.helperLayer,
             this.objects.entityLayer,
-            this.objects.guassianLayer
+            this.objects.guassianLayer,
+            this.objects.dxfModelLayer
           ],
           ignoreDom
         );
@@ -206,7 +207,8 @@ export default class InputManager {
             this.objects.layer,
             this.objects.tileSetLayer,
             this.objects.intsanceLayer,
-            this.objects.guassianLayer
+            this.objects.guassianLayer,
+            this.objects.dxfModelLayer
           ],
           true
         );

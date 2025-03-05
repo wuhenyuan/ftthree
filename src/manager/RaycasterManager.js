@@ -245,7 +245,7 @@ export default class RaycasterManager {
     const objects = [];
     target.traverse(el => {
       if (
-        (el.isMesh /** || el.isLine */ || el.isSprite || el.isPoints || el?.tilesRenderer) &&
+        (el.isMesh || (el.isLine && !el.isEdges) || el.isSprite || el.isPoints || el?.tilesRenderer) &&
         // includes
         ObjectUtils.utilsFindParent(
           el,

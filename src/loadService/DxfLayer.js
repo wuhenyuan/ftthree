@@ -9,7 +9,7 @@
 import { FontLoader } from 'three/examples/jsm/loaders/FontLoader';
 import { FileLoader } from 'three';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import DxfParser from 'dxf-parser';
+// import DxfParser from 'dxf-parser';
 import { DXFLoader } from 'three-dxf-loader';
 /**
  * @description glb模型图层
