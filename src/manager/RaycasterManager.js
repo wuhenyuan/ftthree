@@ -425,7 +425,8 @@ export default class RaycasterManager {
         !o.ignoreBVH &&
         _raycast.layers.test(o.layers) &&
         o.geometry.attributes.position.count &&
-        o.geometry.computeBoundsTree
+        o.geometry.computeBoundsTree &&
+        !o.geometry.isInstancedBufferGeometry  // dxf模型不支持
       ) {
         if (!isWorker) o.geometry.computeBoundsTree();
         else this.computeFromWorker(o.geometry);

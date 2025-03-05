@@ -7,7 +7,7 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { FontLoader } from 'three/examples/jsm/loaders/FontLoader';
-import { FileLoader } from 'three';
+import { FileLoader, LineSegments, LineBasicMaterial, BufferGeometry, Line, Float32BufferAttribute } from 'three';
 // eslint-disable-next-line import/no-extraneous-dependencies
 // import DxfParser from 'dxf-parser';
 import { DXFLoader } from 'three-dxf-loader';
@@ -23,18 +23,6 @@ class DxfLayer {
     this.font = null;
 
     // this.fileLoader.setResponseType('blob');
-
-    this.fontLoader.load(
-      `./public/fonts/helvetiker_regular.typeface.json`,
-      response => {
-        this.font = response;
-        this.font.url = `./public/fonts/helvetiker_regular.typeface.json`;
-      },
-      null,
-      function (error) {
-        console.error(error);
-      }
-    );
   }
 
   /**
@@ -56,7 +44,25 @@ class DxfLayer {
     //   const dxf = parser.parseSync(response);
     //   console.log(dxf);
     // });
+    if (!this.font) {
+      this.fontLoader.load(
+        `./public/fonts/helvetiker_regular.typeface.json`,
+        response => {
+          this.font = response;
+          this.font.url = `./public/fonts/helvetiker_regular.typeface.json`;
+          this.loadDxf(url, key, config, callback, onProgress);
+        },
+        null,
+        function (error) {
+          console.error(error);
+        }
+      );
+    } else {
+      this.loadDxf(url, key, config, callback, onProgress);
+    }
+  }
 
+  loadDxf(url, key, config, callback, onProgress) {
     const loader = new DXFLoader();
     loader.setFont(this.font); // set fonts
     loader.setEnableLayer(true); // set EnableLayer
@@ -69,6 +75,7 @@ class DxfLayer {
 
         group.name = key;
         group.userData.config = config;
+        this.merge(group);
         callback(group);
       }
     };
@@ -78,6 +85,61 @@ class DxfLayer {
     };
 
     loader.load(url, onLoad, onProgress, onError);
+  }
+
+  merge(group) {
+    this.mergeLine(group);
+  }
+
+  mergeLine(group) {
+    // return;
+    // const lineSegments = new LineSegments();
+    group.updateMatrixWorld(true);
+
+    const geometry = new BufferGeometry();
+    const material = new LineBasicMaterial({
+      vertexColors: true,
+      // transparent: true,
+    });
+
+    const colors = [];
+    const positions = []; 
+    const lines = [];
+    group.traverse(el => {
+      if (el.isLine) {
+        el.geometry.applyMatrix4(el.matrixWorld);
+        lines.push(el);
+
+        const {array, count} = el.geometry.attributes.position;
+        const {color} = el.material;
+        for (let i = 0; i < count - 1; i++) { 
+          positions.push(array[i * 3], array[i * 3 + 1], array[i * 3 + 2]);
+          positions.push(array[(i+1) * 3], array[(i+1) * 3 + 1], array[(i+1) * 3 + 2]);
+          colors.push(color.r, color.g, color.b, el.material.opacity);
+          colors.push(color.r, color.g, color.b, el.material.opacity);
+
+          // if (i === array.length -1) {
+          //   positions.push(array[i], array[i + 1], array[i + 2]);
+          //   colors.push(color.r, color.g, color.b, 0.0);
+          //    positions.push(array[i], array[i + 1], array[i + 2]);
+          //   colors.push(color.r, color.g, color.b, 0.0);
+          // }
+        }
+      }
+    })
+
+
+    geometry.setAttribute( 'position', new Float32BufferAttribute( positions, 3 ) );
+    geometry.setAttribute( 'color', new Float32BufferAttribute( colors, 4 ) );
+
+    lines.forEach(el => {
+      el.removeFromParent();
+      // el.visible = false;
+    })
+
+    const line = new LineSegments(geometry, material);
+    line.position.y = 10;
+    group.attach(line);
   }
 
   /**
@@ -115,6 +177,7 @@ class DxfLayer {
    */
   dispose() {
     this.__isDisposed = true;
+    this.font = null;
   }
 }
 
