@@ -7,7 +7,14 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { FontLoader } from 'three/examples/jsm/loaders/FontLoader';
-import { FileLoader, LineSegments, LineBasicMaterial, BufferGeometry, Line, Float32BufferAttribute } from 'three';
+import {
+  FileLoader,
+  LineSegments,
+  LineBasicMaterial,
+  BufferGeometry,
+  Line,
+  Float32BufferAttribute
+} from 'three';
 // eslint-disable-next-line import/no-extraneous-dependencies
 // import DxfParser from 'dxf-parser';
 import { DXFLoader } from 'three-dxf-loader';
@@ -45,11 +52,14 @@ class DxfLayer {
     //   console.log(dxf);
     // });
     if (!this.font) {
+      const fontUrl = `${
+        this.app.publicPath ? `${this.app.publicPath}version-test/assets` : 'public'
+      }/fonts/helvetiker_regular.typeface.json`;
       this.fontLoader.load(
-        `./public/fonts/helvetiker_regular.typeface.json`,
+        fontUrl,
         response => {
           this.font = response;
-          this.font.url = `./public/fonts/helvetiker_regular.typeface.json`;
+          this.font.url = fontUrl;
           this.loadDxf(url, key, config, callback, onProgress);
         },
         null,
@@ -98,23 +108,23 @@ class DxfLayer {
 
     const geometry = new BufferGeometry();
     const material = new LineBasicMaterial({
-      vertexColors: true,
+      vertexColors: true
       // transparent: true,
     });
 
     const colors = [];
-    const positions = []; 
+    const positions = [];
     const lines = [];
     group.traverse(el => {
       if (el.isLine) {
         el.geometry.applyMatrix4(el.matrixWorld);
         lines.push(el);
 
-        const {array, count} = el.geometry.attributes.position;
-        const {color} = el.material;
-        for (let i = 0; i < count - 1; i++) { 
+        const { array, count } = el.geometry.attributes.position;
+        const { color } = el.material;
+        for (let i = 0; i < count - 1; i++) {
           positions.push(array[i * 3], array[i * 3 + 1], array[i * 3 + 2]);
-          positions.push(array[(i+1) * 3], array[(i+1) * 3 + 1], array[(i+1) * 3 + 2]);
+          positions.push(array[(i + 1) * 3], array[(i + 1) * 3 + 1], array[(i + 1) * 3 + 2]);
           colors.push(color.r, color.g, color.b, el.material.opacity);
           colors.push(color.r, color.g, color.b, el.material.opacity);
 
@@ -126,16 +136,15 @@ class DxfLayer {
           // }
         }
       }
-    })
+    });
 
-
-    geometry.setAttribute( 'position', new Float32BufferAttribute( positions, 3 ) );
-    geometry.setAttribute( 'color', new Float32BufferAttribute( colors, 4 ) );
+    geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new Float32BufferAttribute(colors, 4));
 
     lines.forEach(el => {
       el.removeFromParent();
       // el.visible = false;
-    })
+    });
 
     const line = new LineSegments(geometry, material);
     line.position.y = 10;
