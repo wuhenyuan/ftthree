@@ -147,7 +147,6 @@ class DxfLayer {
     });
 
     const line = new LineSegments(geometry, material);
-    line.position.y = 10;
     group.attach(line);
   }
 
