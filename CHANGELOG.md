@@ -1,4 +1,4 @@
-## 1.0.1 (2025-02-27)
+## 1.0.1 (2025-03-04)
 
 
 ### ✨ Features | 新功能
@@ -68,6 +68,7 @@
 * **components:** 包围盒跟随 ([1fa45ce](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1fa45ce))
 * **components:** 补充动画管理器的销毁 ([18b9f0b](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/18b9f0b))
 * **components:** 补充提交vuepress的文档 ([aa43535](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/aa43535))
+* **components:** 补充package.json ([ddf9357](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ddf9357))
 * **components:** 补充vuepress的提交 ([9a9cf55](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/9a9cf55))
 * **components:** 补充vuepress相关文件的提交 ([b95db4c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b95db4c))
 * **components:** 测试大小写问题 ([886ce04](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/886ce04))
@@ -434,6 +435,7 @@
 * **components:** 1、天空背景类，设置无背景后再添加天空盒会有不显示的问题，设置visible即可 ([f873f9a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f873f9a))
 * **components:** 1、修复动画配置不生效问题 ([08b1824](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08b1824))
 * **components:** 1.修改BI初始化模型的路径加载属性 ([6674346](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/6674346))
+* **components:** 1.优化反射材质算法，解决全黑的平面切换镜面后，全黑区域无反射效果  2.解决镜面材质删除贴图bug ([08b9faa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/08b9faa))
 * **components:** 背景类新增对hdr类型的支持 ([03b0779](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/03b0779))
 * **components:** 避免ModelProxy的position，scale，rotation被上层修改 ([3902a32](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3902a32))
 * **components:** 标准材质切换光泽材质时移除金属度对光泽光照计算的影响 ([8a25890](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/8a25890))
@@ -591,6 +593,7 @@
 * **components:** 提交缺失patch改动 ([d4b6223](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/d4b6223))
 * **components:** 提交遗漏文件 ([5083f0d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/5083f0d))
 * **components:** 提交遗漏文件 ([caafb72](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/caafb72))
+* **components:** 提交dxf加载器 ([a2689c1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a2689c1))
 * **components:** 体积光兼容镜面、光泽材质 ([7e53c96](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/7e53c96))
 * **components:** 体积云参数优化 ([2f3168c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/2f3168c))
 * **components:** 替换掉initscene的配置项 ([859cdd7](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/859cdd7))
@@ -830,6 +833,7 @@
 * **components:** 优化关键帧动画颜色过渡不平滑问题、关键帧k组的矩阵变化无效问题 ([dc70329](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dc70329))
 * **components:** 优化关键帧设置时间无效问题 ([01f80e0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/01f80e0))
 * **components:** 优化关键帧颜色变化 ([28ad1f6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/28ad1f6))
+* **components:** 优化关键帧K灯光颜色时，添加第一个时间点拖动时间线，修改面板颜色，添加第二个时间点，场景效果变为第一个时间点效果bug ([b22df91](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b22df91))
 * **components:** 优化关键帧k灯光target无效问题 ([0714859](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0714859))
 * **components:** 优化光泽材质光照计算 ([f0f5e06](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f0f5e06))
 * **components:** 优化海洋材质性能 ([f634441](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f634441))
@@ -847,7 +851,9 @@
 * **components:** 优化镜面材质在具有顶点偏移的几何体对象下反射异常问题 ([47a243d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/47a243d))
 * **components:** 优化镜面反射保存恢复后丢失贴图bug ([81a466f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/81a466f))
 * **components:** 优化镜面模糊的最大数值 ([0f4dc05](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0f4dc05))
+* **components:** 优化镜面平面几何体偏移bug ([c1a4c54](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/c1a4c54))
 * **components:** 优化开启了线框的场景，模型间面过于重叠时出现断层闪面问题 ([98e1e75](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/98e1e75))
+* **components:** 优化开启阻尼后，选中对象需要再相机阻尼结束才可选中问题 ([ccef8aa](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/ccef8aa))
 * **components:** 优化粒子系统 ([50550b1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/50550b1))
 * **components:** 优化两图标很接近的情况话下 拾取精度问题 ([bf2e043](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bf2e043))
 * **components:** 优化流动路径绘制面积过大 动画在转角处会漂移bug ([0dc0cb0](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0dc0cb0))

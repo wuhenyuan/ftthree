@@ -25,7 +25,7 @@ export default class TileSetProxy extends BaseProxy {
     this.is3dTiles = true;
     this.box = new Box3();
     this._url = null; // 服务路径
-    this._errorTarget = 15; // 屏幕误差检测
+    this._errorTarget = 10; // 屏幕误差检测
     this._size = null; // 比例
     this._removed = false;
     this.signRegistUpdate = false;
@@ -46,7 +46,7 @@ export default class TileSetProxy extends BaseProxy {
     this._size = size;
     const { offsetParent, tilesRenderer } = await this.app.loader.load(url);
 
-    tilesRenderer.errorTarget = 15;
+    tilesRenderer.errorTarget = 10;
 
     // 调试
     // tilesRenderer.registerPlugin(new DebugTilesPlugin());
@@ -106,7 +106,22 @@ export default class TileSetProxy extends BaseProxy {
     }
     this.tilesRenderer.group.parent.updateMatrixWorld(true);
     this.app.camera.object.updateMatrixWorld();
-    this.tilesRenderer.update();
+    // this.tilesRenderer.update();
+
+    // 只更新视椎体内的瓦片
+    this.tilesRenderer.update(); // 正确更新瓦片状态
+    this.tilesRenderer.traverse(tile => {
+      if (tile.visible) { 
+        // 仅处理可见瓦片
+        // eslint-disable-next-line no-param-reassign
+        tile.__visible = true;
+    } else {
+        // eslint-disable-next-line no-param-reassign
+        tile.__visible = false;
+    }
+    });
+    
+
     // 避免重复渲染 场景卡顿
     // this.app.renderer.render(this.app.scene, this.app.camera.object);
   }

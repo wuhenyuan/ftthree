@@ -31,7 +31,7 @@ class TileSetLayer {
     if (key) offsetParent.name = key;
 
     const tilesRenderer = new TilesRenderer(url);
-    // tilesRenderer.lruCache.unloadPercent = 1;
+    tilesRenderer.lruCache.unloadPercent = 0.1;
     // tilesRenderer.lruCache.downloadQueue = new PriorityQueue();
     // tilesRenderer.lruCache.parseQueue = new PriorityQueue();
     // tilesRenderer.lruCache.parseQueue.maxJobs = 5;
@@ -48,24 +48,18 @@ class TileSetLayer {
       tilesRenderer.parseQueue = this.sharedParseQueue;
     }
 
-    tilesRenderer.downloadQueue.maxJobs = 10; // 增加并发数
+    tilesRenderer.downloadQueue.maxJobs = 20;
+    tilesRenderer.parseQueue.maxJobs = 10;
 
-    // 调整优先级回调以使用基于屏幕中心的错误度量;
     tilesRenderer.downloadQueue.priorityCallback = (itemA, itemB) => {
       const errorA = this.calculateScreenCenterError(itemA);
       const errorB = this.calculateScreenCenterError(itemB);
-
-      return errorA - errorB;
-      // return errorB - errorA;
+      const distanceA = itemA.__distanceFromScreenCenter || Infinity;
+      const distanceB = itemB.__distanceFromScreenCenter || Infinity;
+      return distanceA - distanceB || errorA - errorB;
     };
 
-    // 实现调度回调
-    tilesRenderer.downloadQueue.schedulingCallback = callback => {
-      // 使用 requestAnimationFrame 来调度回调
-      requestAnimationFrame(() => {
-        callback();
-      });
-    };
+    tilesRenderer.downloadQueue.schedulingCallback = callback => setTimeout(callback, 0);
 
     tilesRenderer.setCamera(this.camera);
     tilesRenderer.setResolutionFromRenderer(this.camera, this.renderer);
@@ -82,12 +76,12 @@ class TileSetLayer {
    * @param {object} item - 瓦片对象
    * @returns {number} 基于屏幕中心的错误度量
    */
+
   calculateScreenCenterError(item) {
     if (!item || !item.boundingVolume || !item.boundingVolume.box) {
       return Infinity;
     }
 
-    // Assuming box is in the format [minX, minY, minZ, maxX, maxY, maxZ]
     const { box } = item.boundingVolume;
     const minX = box[0];
     const minY = box[1];
@@ -96,56 +90,81 @@ class TileSetLayer {
     const maxY = box[4];
     const maxZ = box[5];
 
-    // 计算中心点坐标
     const centerX = (minX + maxX) / 2;
     const centerY = (minY + maxY) / 2;
     const centerZ = (minZ + maxZ) / 2;
 
-    // 创建 Vector3 对象表示中心点
     const center = new Vector3(centerX, centerY, centerZ);
-
-    // console.log('包围盒中心点:', center);
-
-    // console.log('item:', item);
-    // 从 box 数组中提取中心点
-    // const { box } = item.boundingVolume;
-    // const center = new Vector3(box[0], box[1], box[2]);
-    // console.log("center:", center);
-
     const tilePosition = center.clone();
-
-    // 将瓦片中心投影到屏幕空间
-    // console.log("this.camera:", this.camera);
     tilePosition.project(this.camera);
 
-    // 假设屏幕中心在标准化设备坐标 (NDC) 中的 (0, 0)
     const screenCenter = new Vector3(0, 0, 0);
-
-    // 计算到屏幕中心的距离
     const distanceToScreenCenter = tilePosition.distanceTo(screenCenter);
 
-    // console.log("distanceToScreenCenter:", distanceToScreenCenter);
+    const baseError = item.geometricError || 1;
 
-    // 使用基础误差和到屏幕中心距离的加权组合
-    const baseError = item.geometricError || 1; // 如果未定义，默认几何误差为1
+    // 获取相机的 FOV 并进行归一化
+    const { fov } = this.camera;
+    const fovFactor = Math.min(fov / Math.PI, 1); // 归一化 FOV，假设最大值为 π
 
-    // Normalize and scale factors
-    const distanceFactor = Math.min(distanceToScreenCenter / 10, 1); // Normalize distance
-    const errorFactor = Math.min(baseError / 10, 1); // Normalize error
-    const depthFactor = Math.min(item.__depth / 10, 1); // Normalize depth
+    // 计算屏幕空间误差 (SSE)
+    const sse = this.calculateScreenSpaceError(item, distanceToScreenCenter);
+    const sseFactor = Math.min(sse / 100, 1); // 假设最大 SSE 为 100
 
-    // console.log("item",item)
-    // Combine factors into a single priority value
-    const priority = distanceFactor * 1e2 + errorFactor * 1e1 + depthFactor;
+    // 归一化和缩放因子
+    const distanceFactor = Math.min(distanceToScreenCenter / 10, 1);
+    const errorFactor = Math.min(baseError / 10, 1);
+    const depthFactor = Math.min(item.__depth / 10, 1);
 
-    // 将调整后的误差存储在瓦片中以供以后使用
+    // 新的优先级计算，包含 FOV 和 SSE 因子
+    const priority = this.normalizeAndCombineFactors(
+      distanceFactor,
+      errorFactor,
+      depthFactor,
+      fovFactor,
+      sseFactor
+    );
+
     // eslint-disable-next-line no-param-reassign
     item.__screenCenterError = priority;
-
     // eslint-disable-next-line no-param-reassign
     item.__distanceFromScreenCenter = distanceToScreenCenter;
 
     return priority;
+  }
+
+  calculateScreenSpaceError(item, distanceToScreenCenter) {
+    if (!item) return 0;
+
+    const geometricError = item.geometricError ?? 1;
+    if (geometricError <= 0) return 0;
+
+    const fovRad = (this.camera.fov * Math.PI) / 180;
+    const sseDenominator = 2 * Math.tan(fovRad / 2);
+
+    const distance = Math.max(distanceToScreenCenter, 1e-6); // 防止0除
+    const screenHeight = this.renderer.domElement.clientHeight;
+
+    return (geometricError * screenHeight) / (distance * sseDenominator);
+  }
+
+  normalizeAndCombineFactors(distanceFactor, errorFactor, depthFactor, fovFactor, sseFactor) {
+    // 归一化并将因子组合成一个单一的优先级值
+    const distanceDigits = this.isolateDigits(distanceFactor, 4, 0);
+    const errorDigits = this.isolateDigits(errorFactor, 4, 4);
+    const depthDigits = this.isolateDigits(depthFactor, 4, 8);
+    const fovDigits = this.isolateDigits(fovFactor, 4, 12);
+    const sseDigits = this.isolateDigits(sseFactor, 4, 16);
+
+    return distanceDigits + errorDigits + depthDigits + fovDigits + sseDigits;
+  }
+
+  isolateDigits(normalizedValue, numberOfDigits, leftShift) {
+    // eslint-disable-next-line no-restricted-properties
+    const scaled = normalizedValue * Math.pow(10, numberOfDigits);
+    const integer = parseInt(scaled, 10);
+    // eslint-disable-next-line no-restricted-properties
+    return integer * Math.pow(10, leftShift);
   }
 
   initLoader(tilesRenderer) {
