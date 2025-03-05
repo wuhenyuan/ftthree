@@ -36,6 +36,7 @@ import VolumeLightProxy from './VolumeLightProxy';
 import GroupProxy from './GroupProxy';
 import LightIconProxy from './LightIconProxy';
 import TileSetProxy from './TileSetProxy';
+import PointCloudProxy from './PointCloudProxy';
 import TextProxy from './TextProxy';
 import SmogProxy from './point/SmogProxy';
 import MaterialProxy from './MaterialProxy';
@@ -100,4 +101,5 @@ export default function registerProxy(context) {
   context.registerProxy(BarHeatMapProxy);
   context.registerProxy(PeriodictableProxy);
   context.registerProxy(DxfModelProxy);
+  context.registerProxy(PointCloudProxy);
 }

@@ -26,6 +26,7 @@ import LayerNode from './LayerNode';
 import VolumeLightNode from './light/volumeLight/VolumeLightNode';
 import GroupNode from './GroupNode';
 import TileSetNode from './TileSetNode';
+import PointCloudNode from './PointCloudNode';
 import TextNode from './TextNode';
 import SmogNode from './point/SmogNode';
 import MaterialNode from './MaterialNode';
@@ -72,6 +73,7 @@ export default function registerNode(context) {
   context.registerNode(VolumeLightNode);
   context.registerNode(GroupNode);
   context.registerNode(TileSetNode);
+  context.registerNode(PointCloudNode);
   context.registerNode(TextNode);
   context.registerNode(SmogNode);
   context.registerNode(MaterialNode);

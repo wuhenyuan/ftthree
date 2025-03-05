@@ -42,6 +42,11 @@ export default class ObjectManager {
     this.tileSetLayer.name = '3dtilesLayer';
     this.app.scene.add(this.tileSetLayer);
 
+
+    this.pointCloudLayer = new Group();
+    this.pointCloudLayer.name = 'pointCloudLayer';
+    this.app.scene.add(this.pointCloudLayer);
+
     // 文字图层
     this.textLayer = new Group();
     this.textLayer.name = 'textLayer';
@@ -389,6 +394,8 @@ export default class ObjectManager {
       this.layer.add(object.node);
     } else if (object.is3dTiles) {
       this.tileSetLayer.add(object.node);
+    }else if (object.isPointCloud) {
+      this.pointCloudLayer.add(object.node);
     } else if (object.isText) {
       this.textLayer.add(object.node);
     } else if (object.isMaterial) {

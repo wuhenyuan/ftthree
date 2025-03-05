@@ -200,60 +200,9 @@ app.animationManager.regist(`111stats`, update);
 //   displayMode: '倾斜摄影'
 // });
 
-setTimeout(() => {
-  // eslint-disable-next-line no-undef
-//   const proxy = app.getObjectById('倾斜摄影');
-//   const gui = new dat.GUI({});
-//   gui.width = 380;
-//   const guiConfig = {
-//     errorTarget: 0,
-//     errorThreshold: 500,
-//     maxDepth: 30
-//   };
-//   gui.add(guiConfig, 'errorTarget', 0, 100, 1).onChange(function (value) {
-//     proxy.tilesRenderer.errorTarget = value;
-//   });
-//   gui.add(guiConfig, 'errorThreshold', 0, 1000, 1).onChange(function (value) {
-//     proxy.tilesRenderer.errorThreshold = value;
-//   });
-//   gui.add(guiConfig, 'maxDepth', 0, 360, 1).onChange(function (value) {
-//     proxy.tilesRenderer.maxDepth = value;
-//   });
-  //   gui.add(guiConfig, 'backgroundAutoRotationle').onChange(function (value) {
-  //     // app.objectManger.styleTypes.get("Standard").envMapRotation = value;
-  //     app.backgroundAutoRotationle = value;
-  //   });
-  //   gui.add(guiConfig, 'environmentAutoRotationle').onChange(function (value) {
-  //     app.environmentAutoRotationle = value;
-  //   });
 
-  // gui
-  //   .add(guiConfig, 'defaultEnviroment', { 默认环境映射1: 1, 默认环境映射2: 2 })
-  //   .onChange(function (value) {
-  //     console.log(value);
-  //     if (value === '1') {
-  //       app.environment = {
-  //         type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
-  //         path: 'http://10.0.3.243:60034/version-test/scene/13325/baae6855-9fb0-4fc8-b420-ac15d818e6f4.hdr',
-  //         environmentIntensity: guiConfig.environmentIntensity
-  //       };
-  //     } else if (value === '2') {
-  //       app.environment = {
-  //         type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
-  //         path: 'http://10.0.3.243:60034/version-test/scene/13276/1fa0950f-6317-4620-b272-c70053e5eda3.hdr',
-  //         environmentIntensity: guiConfig.environmentIntensity
-  //       };
-  //     }
-  //     // else if (value === '3') {
-  //     //   console.log('默认环境映射3');
-  //     //   app.environment = {
-  //     //     type: 'hdr', //  neutral || exr || hdr || png ||jpg || jpeg || none
-  //     //     path: 'http://www.mms3d.cn/AES/B034yuanqu/mms3D/textures/evMap/1.hdr',
-  //     //     environmentIntensity: guiConfig.environmentIntensity
-  //     //   };
-  //     // }
-  //   });
-}, 3000);
+
+
 
 
 window.ftApp = app;

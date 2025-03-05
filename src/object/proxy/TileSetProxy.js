@@ -9,7 +9,13 @@
 import { Vector3, Box3 } from 'three';
 import BaseProxy from './BaseProxy';
 import { ProxyMappingType } from '../../enum';
-// import { DebugTilesPlugin } from '3d-tiles-renderer/plugins';
+import {
+  DebugTilesPlugin,
+  ImplicitTilingPlugin,
+  TileCompressionPlugin,
+  ReorientationPlugin,
+  UnloadTilesPlugin
+} from '3d-tiles-renderer/plugins';
 
 export default class TileSetProxy extends BaseProxy {
   static type = ProxyMappingType.tileSet;
@@ -49,11 +55,14 @@ export default class TileSetProxy extends BaseProxy {
     // plugin.displayBoxBounds = true;
     // plugin.displayParentBounds = true;
 
+    // tilesRenderer.registerPlugin(new ImplicitTilingPlugin());
+    // tilesRenderer.registerPlugin(new TileCompressionPlugin());
+
     // tilesRenderer.errorThreshold = 1000;
     // tilesRenderer.maxDepth = 33;
 
-    tilesRenderer.lruCache.maxBytesSize = 1 * 2 ** 30; // 1GB = 1,073,741,824 字节
-    tilesRenderer.lruCache.minByteSize = 0.8 * 2 ** 30; // 0.8GB = 858,993,459 字节
+    tilesRenderer.lruCache.maxBytesSize = 4 * 2 ** 30; // 1GB = 1,073,741,824 字节
+    tilesRenderer.lruCache.minByteSize = 2 * 2 ** 30; // 0.8GB = 858,993,459 字节
     offsetParent.scale.set(size, size, size);
 
     tilesRenderer.addEventListener('load-model', ({ tile }) => {

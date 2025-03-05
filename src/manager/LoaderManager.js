@@ -2,6 +2,7 @@ import { LoadingManager, FileLoader, TextureLoader, VideoTexture } from 'three';
 import Hls from 'hls.js';
 import { _loadingError, _sceneLoadingEvent } from '../events';
 import GlbLayer from '../loadService/GlbLayer';
+import PlyLayer from '../loadService/PlyLayer';
 import FbxLayer from '../loadService/FbxLayer';
 import DxfLayer from '../loadService/DxfLayer';
 import TileSetLayer from '../loadService/TileSetLayer';
@@ -18,6 +19,7 @@ class LoaderManager {
     this.mainManager = new LoadingManager();
     this.createGlbLoader();
     this.fbxLoader = new FbxLayer(this.mainManager);
+    this.plyLoader = new PlyLayer(this.mainManager);
     this.tilesetLayer = new TileSetLayer(app);
     this.guassianSplattingLoader = new GuassianSplattingLayer(
       app.renderer,
@@ -102,7 +104,7 @@ class LoaderManager {
           if (!this.sceneInitializing) {
             this.glbLoader.__queueProgress++;
             // 避免组成员的加载进程中被释放导致个别成员无法加载
-            if (this.glbLoader.__queueProgress === this.glbLoader.__queue) { 
+            if (this.glbLoader.__queueProgress === this.glbLoader.__queue) {
               this.disposeGlbLoader(); // 使用结束释放
             }
           }
@@ -137,6 +139,10 @@ class LoaderManager {
       }
       case 'fbx':
         result = this.fbxLoader.addFBXModelAsync(_url);
+        break;
+
+      case 'ply':
+        result = this.plyLoader.addPlyModelAsync(_url);
         break;
       case 'jpeg':
       case 'jpg':
@@ -185,7 +191,6 @@ class LoaderManager {
         result = Promise.resolve(new VideoTexture(video));
         break;
       case 'splat':
-      case 'ply':
       case 'ksplat':
         result = this.guassianSplattingLoader.addGuassianLayer(url) || Promise.resolve();
         break;

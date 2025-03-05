@@ -658,7 +658,8 @@ class App {
       tileSets = [],
       guassians = [],
       projectVideo = [],
-      particle = []
+      particle = [],
+      pointClouds = []
     } = params;
 
     const loading = res => {
@@ -669,17 +670,6 @@ class App {
 
     const { spaceEffect } = params.environment;
 
-    // const objects = models
-    //   .concat(tileSets)
-    //   .concat(guassians)
-    //   .concat(group)
-    //   .concat(icons)
-    //   .concat(layers)
-    //   .concat(effects)
-    //   .concat(texts)
-    //   .concat(spaceEffect || [])
-    //   .concat(projectVideo);
-
     let nonProjectVideoObjects;
     // 轻3d下只渲染图标
     if (this.simple3D.enabled) {
@@ -688,6 +678,7 @@ class App {
       nonProjectVideoObjects = models
         .concat(tileSets)
         .concat(guassians)
+        .concat(pointClouds)
         .concat(group)
         .concat(icons)
         .concat(layers)
