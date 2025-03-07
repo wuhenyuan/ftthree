@@ -141,9 +141,9 @@ class LoaderManager {
         result = this.fbxLoader.addFBXModelAsync(_url);
         break;
 
-      case 'ply':
-        result = this.plyLoader.addPlyModelAsync(_url);
-        break;
+      // case 'ply':
+      //   result = this.plyLoader.addPlyModelAsync(_url);
+      //   break;
       case 'jpeg':
       case 'jpg':
       case 'png':
@@ -192,6 +192,7 @@ class LoaderManager {
         break;
       case 'splat':
       case 'ksplat':
+      case 'ply':
         result = this.guassianSplattingLoader.addGuassianLayer(url) || Promise.resolve();
         break;
       case 'dxf':
