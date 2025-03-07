@@ -77,11 +77,9 @@ export default class MaterialPluginManager {
         : material.onBeforeCompile;
     // 重写材质的onBeforeCompile 函数
     material.onBeforeCompile = this.onBeforeCompile.bind(this);
-   
   }
 
   onBeforeCompile(parameters) {
-    console.log('00000',parameters);
     if (this._previouslyOnBeforeCompile) {
       console.log('onBeforeCompileParameters', parameters);
       this._previouslyOnBeforeCompile(parameters, this._renderer);
@@ -92,7 +90,6 @@ export default class MaterialPluginManager {
       // console.log(parameters.vertexShader);
       // // console.log(parameters.fragmentShader);
     }
-      
   }
 
   pluginInstalled(name) {
@@ -161,7 +158,7 @@ export default class MaterialPluginManager {
         return a.priority - b.priority;
       });
     }
-}
+  }
 
   // 预处理Defines
   _handlePluginEventPrepareDefines(parameters) {

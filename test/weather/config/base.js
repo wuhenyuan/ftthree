@@ -217,8 +217,8 @@ export default {
       backgroundRotationY: 0
     },
     envMap: {
-      type: 'none',
-      path: '',
+      type: 'hdr',
+      path: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/environment/cityDaytime.hdr',
       environmentIntensity: 1.58,
       environmentRotationY: 0
     },

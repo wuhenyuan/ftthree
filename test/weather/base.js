@@ -49,7 +49,7 @@ console.log('weather', weatherPorxy);
 const gui = new dat.GUI({});
 // 配置项
 const guiConfig = {
-  globalWindSpeed: 0, // 全球风速 0-50
+  globalWindSpeed: 1, // 全球风速 0-50
   globalWindDirection: 0, // 全球风向 0-360度
   weatherType: 'snow', // 天气选择 snow/rain/null
 
@@ -59,12 +59,24 @@ const guiConfig = {
   lightningFrequency: 0.5, // 闪电频率 0-1
 
   // 下雪相关设置
-  snowStrength: 0, // 雪量大小 0-10
+  snowStrength: 0.5, // 雪量大小 0-10
   snowCoverStrength: 0.36 // 积雪大小 0-1
 };
 
-gui.add(guiConfig, 'globalWindSpeed', 0, 50).name('全局风速');
-gui.add(guiConfig, 'globalWindDirection', 0, 360).name('全局风向');
+gui
+  .add(guiConfig, 'globalWindSpeed', 0, 50)
+  .name('全局风速')
+  .onChange(value => {
+    console.log('全局风速', value);
+    weatherPorxy.globalWindSpeed = value;
+  });
+gui
+  .add(guiConfig, 'globalWindDirection', 0, 360)
+  .name('全局风向')
+  .onChange(value => {
+    console.log('全局风向', value);
+    weatherPorxy.globalWindDirection = value;
+  });
 
 const weatherTypeController = gui
   .add(guiConfig, 'weatherType', ['snow', 'rain', null])
@@ -77,22 +89,6 @@ const weatherTypeController = gui
 const rainFolder = gui.addFolder('Rain Settings');
 const snowFolder = gui.addFolder('Snow Settings');
 
-// rainFolder.hide();
-// snowFolder.hide();
-
-// weatherTypeController.onChange(value => {
-//   if (value === 'rain') {
-//     rainFolder.show();
-//     snowFolder.hide();
-//   } else if (value === 'snow') {
-//     rainFolder.hide();
-//     snowFolder.show();
-//   } else {
-//     rainFolder.hide();
-//     snowFolder.hide();
-//   }
-// });
-
 rainFolder
   .add(guiConfig, 'rainStrength', 0, 10, 1)
   .name('雨量大小')
@@ -100,7 +96,12 @@ rainFolder
     console.log('雨量大小', value);
     weatherPorxy.rainStrength = value;
   });
-rainFolder.add(guiConfig, 'rainCoverStrength', 0, 1).name('积水大小');
+rainFolder
+  .add(guiConfig, 'rainCoverStrength', 0, 1)
+  .name('积水大小')
+  .onChange(value => {
+    weatherPorxy.rainCoverStrength = value;
+  });
 // rainFolder.add(guiConfig, 'lightningFrequency', 0, 1).name('闪电频率');
 
 snowFolder

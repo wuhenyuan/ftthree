@@ -7,6 +7,7 @@ import WaterRippling from './WaterRippling';
 import Water from './Water';
 import Dissolve from './Dissolve';
 import SnowCover from './SnowCover';
+import RainCover from './rianCover';
 import Fog from './Fog';
 
 export default class RegisterMaterialPlugin {
@@ -36,3 +37,4 @@ RegisterMaterialPlugin.addPlugin(Water);
 RegisterMaterialPlugin.addPlugin(Dissolve);
 RegisterMaterialPlugin.addPlugin(Fog);
 RegisterMaterialPlugin.addPlugin(SnowCover);
+RegisterMaterialPlugin.addPlugin(RainCover);

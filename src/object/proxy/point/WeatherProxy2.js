@@ -26,14 +26,19 @@ export default class WeatherProxy2 extends BaseProxy {
     this._removed = false;
     // this._gpuParticleSystem = new GPUParticleSystem(this.app.renderer);
     this._snowCoverStrength = 0.0;
+    this.__rainCoverStrength = 0.0;
     this._snowCoverMeshBounding = 0.0;
     this._weatherType = null;
   }
 
-  initEvent() {
+  initEvent(weatherType) {
     this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
       if (ev.progress < 1) return;
-      this.setSnowCover();
+      if (weatherType === 'snow') {
+        this.setSnowCover();
+      } else if (weatherType === 'rain') {
+        this.setRainCover();
+      }
     });
   }
 
@@ -55,6 +60,16 @@ export default class WeatherProxy2 extends BaseProxy {
     return this.node.snowStrength || this.app.sky.weatherGlobalConfig.snowStrength;
   }
 
+
+  set rainCoverStrength(value) {
+    this._rainCoverStrength = value;
+    this.app.sky.weatherGlobalConfig.rainCoverStrength = value;
+  }
+
+  get rainCoverStrength() {
+    return this.app.sky.weatherGlobalConfig.rainCoverStrength || this._rainCoverStrength;
+  }
+
   set rainStrength(value) {
     this._rainStrength = value;
     const count = value * 3000 * 3;
@@ -63,8 +78,6 @@ export default class WeatherProxy2 extends BaseProxy {
     if (this.node.meshRenderer && this.node.meshRenderer.mesh) {
       this.node.meshRenderer.mesh.count = count;
     }
-
-    
   }
 
   get rainStrength() {
@@ -86,7 +99,7 @@ export default class WeatherProxy2 extends BaseProxy {
 
   set globalWindSpeed(value) {
     this._globalWindSpeed = value;
-    this.node._globalWindSpeed = value;
+    this.node.globalWindSpeed = value;
   }
 
   get globalWindDirection() {
@@ -95,7 +108,7 @@ export default class WeatherProxy2 extends BaseProxy {
 
   set globalWindDirection(value) {
     this._globalWindDirection = value;
-    this.node._globalWindDirection = value;
+    this.node.globalWindDirection = value;
   }
 
   set weatherType(value) {
@@ -217,12 +230,13 @@ export default class WeatherProxy2 extends BaseProxy {
         break;
       case 'snow':
         this.node.addSnow(this.genGpuParticleSys(), this.app.activeCamera);
-        this.initEvent();
+
         // this.setSnowCover();
         break;
       default:
         break;
     }
+    this.initEvent(weatherType);
   }
 
   setSnowCover() {
@@ -235,6 +249,28 @@ export default class WeatherProxy2 extends BaseProxy {
           if (!registeredMaterials.has(material)) {
             if (!material._pluginManager || !material._pluginManager.pluginInstalled('SnowCover')) {
               RegisterMaterialPlugin.register(material, ['SnowCover'], this.app);
+            }
+            console.log('1111', material._pluginManager.pluginInstalled('SnowCoverPlugin'));
+            registeredMaterials.add(material);
+          }
+        }
+      }
+    });
+  }
+
+  setRainCover() {
+    const registeredMaterials = new WeakSet();
+    this.app.scene.traverse(el => {
+      if (el.isMesh) {
+        const { material } = el;
+
+        if (material && material.name !== 'GPUComputationShader' && !material.isSpriteMaterial) {
+          if (!registeredMaterials.has(material)) {
+            if (
+              !material._pluginManager ||
+              !material._pluginManager.pluginInstalled('SnowCoverPlugin')
+            ) {
+              RegisterMaterialPlugin.register(material, ['RainCover'], this.app);
             }
             registeredMaterials.add(material);
           }

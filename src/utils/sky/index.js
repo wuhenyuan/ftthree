@@ -1064,7 +1064,7 @@ Object.defineProperties(Atmosphere.prototype, {
           this._aerialPerspectiveLUTs[i],
           () => {
             gl.bindTexture(gl.Texture3d, this.texture3d);
-            for (const ti = 0; ti < this._aerialPerspectiveLUTs[i].texture; ti++) {
+            for (let ti = 0; ti < this._aerialPerspectiveLUTs[i].texture; ti++) {
               gl.copyTexSubImage3D(gl.Texture3d, 0, 0, 0, i * 8 + ti, 32, 32);
             }
           }

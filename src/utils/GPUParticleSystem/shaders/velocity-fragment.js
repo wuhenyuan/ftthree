@@ -426,9 +426,26 @@ vec3 applyModifiers( vec3 velocity, vec4 spawn, vec3 position ) {
             // velocity = vec3(0,-10,0);
             // velocity += calculateNoiseVelocity( position, vec4(5.0,0.2,40.0,0.1), vec3(1.0,1.0,1.0)) * deltaTime;
             #ifdef MOD_ACCELERATION //加速度 (暂时无效，走不进去)
-                if( ( modifierBitMask & MOD_ACCELERATION_FLAG ) != 0u ) {
-                    velocity += uModAcceleration[ i ] * deltaTime;
-                }
+                // if( ( modifierBitMask & MOD_ACCELERATION_FLAG ) != 0u ) {
+                //     velocity += uModAcceleration[ i ] * deltaTime;
+                // }
+
+                // float windSpeed = uModAcceleration[i].y;
+                // vec3 windDirection = normalize(vec3(uModAcceleration[i].x, 0.0, uModAcceleration[i].z)); 
+                // velocity += windDirection * windSpeed * deltaTime;
+
+
+                float windSpeed = uModAcceleration[i].y;
+                vec3 windDirection = normalize(vec3(uModAcceleration[i].x, 0.0, uModAcceleration[i].z)); 
+
+                // 根据风速影响 Y 方向，使其随着风速增加而上升
+                float windFactor = 0.1; // 调整系数，控制影响程度
+                windDirection.y += windSpeed * windFactor; 
+
+                windDirection = normalize(windDirection);
+
+                velocity += windDirection * windSpeed * deltaTime;
+
             #endif
 
             #ifdef MOD_ATTRACTORS
