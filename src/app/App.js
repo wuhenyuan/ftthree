@@ -471,7 +471,7 @@ class App {
 
   // 初始化阴影刷新率
   initShadowRefreshRate(renderer) {
-    if (renderer.shadowRefreshRate !== undefined) {
+    if (renderer !== undefined && renderer.shadowRefreshRate !== undefined) {
       this.on(
         _sceneLoadingEvent.type,
         res => {
