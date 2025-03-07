@@ -9,13 +9,13 @@
 import { Vector3, Box3 } from 'three';
 import BaseProxy from './BaseProxy';
 import { ProxyMappingType } from '../../enum';
-import {
-  DebugTilesPlugin,
-  ImplicitTilingPlugin,
-  TileCompressionPlugin,
-  ReorientationPlugin,
-  UnloadTilesPlugin
-} from '3d-tiles-renderer/plugins';
+// import {
+//   DebugTilesPlugin,
+//   ImplicitTilingPlugin,
+//   TileCompressionPlugin,
+//   ReorientationPlugin,
+//   UnloadTilesPlugin
+// } from '3d-tiles-renderer/plugins';
 
 export default class TileSetProxy extends BaseProxy {
   static type = ProxyMappingType.tileSet;
@@ -25,7 +25,7 @@ export default class TileSetProxy extends BaseProxy {
     this.is3dTiles = true;
     this.box = new Box3();
     this._url = null; // 服务路径
-    this._errorTarget = 10; // 屏幕误差检测
+    this._errorTarget = 3; // 屏幕误差检测
     this._size = null; // 比例
     this._removed = false;
     this.signRegistUpdate = false;
@@ -46,7 +46,7 @@ export default class TileSetProxy extends BaseProxy {
     this._size = size;
     const { offsetParent, tilesRenderer } = await this.app.loader.load(url);
 
-    tilesRenderer.errorTarget = 10;
+    tilesRenderer.errorTarget = 6;
 
     // 调试
     // tilesRenderer.registerPlugin(new DebugTilesPlugin());
@@ -60,7 +60,9 @@ export default class TileSetProxy extends BaseProxy {
 
     // tilesRenderer.errorThreshold = 1000;
     // tilesRenderer.maxDepth = 33;
-
+    
+    tilesRenderer.lruCache.maxSize = 10000;
+    tilesRenderer.lruCache.minSize = 8000;
     tilesRenderer.lruCache.maxBytesSize = 4 * 2 ** 30; // 1GB = 1,073,741,824 字节
     tilesRenderer.lruCache.minByteSize = 2 * 2 ** 30; // 0.8GB = 858,993,459 字节
     offsetParent.scale.set(size, size, size);
