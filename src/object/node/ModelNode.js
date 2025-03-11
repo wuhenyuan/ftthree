@@ -114,23 +114,20 @@ export default class ModelNode extends BaseNode {
     this.updateMatrixWorld(true);
     let g;
     model.traverse(el => {
-      if (el.isMesh) {
-        if (el.isMesh) {
-          if (isJointAnimation) {
-            if (!el.originGeometry) el.originGeometry = el.geometry.clone();
-            g = el.originGeometry;
-          } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
-          const instancedMesh = new InstancedMesh(g, el.material, 0);
-          if (isJointAnimation) instancedMesh.from = el;
-          instancedMesh.castShadow = true;
-          instancedMesh.receiveShadow = true;
-          instancedGroup.add(instancedMesh);
-          instancedGroup.add(instancedMesh);
+      if (el.isMesh && !el.isWater) {
+        if (isJointAnimation) {
+          if (!el.originGeometry) el.originGeometry = el.geometry.clone();
+          g = el.originGeometry;
+        } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+        const instancedMesh = new InstancedMesh(g, el.material, 0);
+        if (isJointAnimation) instancedMesh.from = el;
+        instancedMesh.castShadow = true;
+        instancedMesh.receiveShadow = true;
+        instancedGroup.add(instancedMesh);
 
-          instancedMesh.name = el.name;
-          el.instance = instancedMesh;
-          instancedMesh.target = el;
-        }
+        instancedMesh.name = el.name;
+        el.instance = instancedMesh;
+        instancedMesh.target = el;
       }
     });
 
