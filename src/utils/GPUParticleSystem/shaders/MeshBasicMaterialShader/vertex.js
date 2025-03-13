@@ -105,13 +105,17 @@ void main() {
         mvPosition.xyz += cameraPosition;
     
 	#endif
+    
+    float distanceToCamera = length(mvPosition.xyz - cameraPosition);
+
+    if (distanceToCamera < 8.0) {
+        mvPosition.xyz = vec3(.0, -9999.0, .0);
+    }
+
 	mvPosition = modelViewMatrix * mvPosition ;
 	gl_Position = projectionMatrix * mvPosition;
 
-    // if(mvPosition.z<.1){
-    //     gl_Position = vec4(0.0, 0.0, 0.0, -1.0);
-    //     return; 
-    // }
+
 	#include <logdepthbuf_vertex>
 	#include <clipping_planes_vertex>
 	#include <worldpos_vertex>

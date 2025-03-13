@@ -42,46 +42,6 @@ export default class IconProxy extends RevealProxy {
   }
 
   /**
-   * @description 创建实例对象
-   * @param {object} object - 代理对象，如果不传会新建一个
-   * @returns instance
-   */
-  createInstance(object) {
-    const source = this;
-    const obj = object || new this.constructor(source.app, {});
-    obj.name = source.name;
-    obj.type = source.type;
-    if (!object) {
-      obj.createNode(source);
-      obj._url = source.url;
-    }
-    let nodeInstance = this.node;
-    const cacheNode = this.app.properties.get('cacheNode');
-    if (cacheNode[obj._url]) {
-      nodeInstance = cacheNode[obj._url];
-    } else {
-      cacheNode[obj._url] = this.node;
-    }
-
-    if (source.node.parent && !source.parent) source.objects.addObject(obj); // add scene
-    obj.isInstanced = true;
-
-    obj.node.addInstance(
-      nodeInstance,
-      {
-        position: source.node.position,
-        scale: source.node.scale,
-        rotation: source.node.rotation
-      },
-      this.app.objects.instanceLayer
-    );
-
-    obj.superDeserialize(source);
-
-    return obj;
-  }
-
-  /**
    * @description 设置/获取图标朝向相机方式
    * @param {string} value - all：完全朝向相机 horizontal: 水平朝向 none: 完全不朝向，默认all
    */
@@ -207,9 +167,19 @@ export default class IconProxy extends RevealProxy {
       this.text = convertData?.style?.text;
     }
 
-    if (BaseUtils.isValid(this.text) && convertData.style && !BaseUtils.isValid(convertData.style.text))  convertData.style.text = this.text;
-    if (BaseUtils.isValid(this.svg) && convertData.style && !BaseUtils.isValid(convertData.style.svg))  convertData.style.svg = this.svg;
-    
+    if (
+      BaseUtils.isValid(this.text) &&
+      convertData.style &&
+      !BaseUtils.isValid(convertData.style.text)
+    )
+      convertData.style.text = this.text;
+    if (
+      BaseUtils.isValid(this.svg) &&
+      convertData.style &&
+      !BaseUtils.isValid(convertData.style.svg)
+    )
+      convertData.style.svg = this.svg;
+
     super.deserialize(convertData);
     if (this.isReady) {
       this.heightHalf = this.app.size[1] / 2;

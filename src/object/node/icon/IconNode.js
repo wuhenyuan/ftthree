@@ -1,9 +1,9 @@
-import { Vector3, Group, Matrix4, InstancedMesh, InstancedBufferAttribute } from 'three';
+import { Vector3, Group } from 'three';
 import { CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer';
 import BaseNode from '../BaseNode';
 import Box3Mixin from '../../box/Box3Mixin';
 import ComputeZOrder from './ComputeZOrder';
-import { BaseUtils, MathTool, ObjectUtils } from '../../../utils';
+import { BaseUtils, MathTool } from '../../../utils';
 import DomNode from '../dom/DomNode';
 import { _transformEvent } from '../../../events/index';
 
@@ -62,83 +62,6 @@ export default class IconNode extends BaseNode {
     this._imgDom = null;
     this._svg = null;
     this._text = null;
-  }
-
-  /**
-   * @description 添加实例
-   * @param sourceNode
-   * @param data
-   * @param instanceParent
-   */
-  addInstance(sourceNode, data, instanceParent) {
-    if (!sourceNode || !data) return;
-    const instance = sourceNode.getInstance();
-    this.instance = instance;
-    instance.instancCount++;
-    const matrix = ObjectUtils.utilsGetMatrix4ByTransform(data.position, data.rotation, data.scale);
-    ObjectUtils.utilsArrayAddNode(instance.instanceMatrix, matrix);
-    this.proxyGroup = this.createProxyGroup(matrix);
-    matrix.proxyGroup = this.proxyGroup;
-
-    // this.proxyGroup.boxLocal = sourceNode.model.boxLocal;
-    this.boxLocal = sourceNode.boxLocal;
-
-    if (this.css3d) this.model.removeFromParent(); // 删除非实例化内容
-    this.css3d = this.proxyGroup;
-
-    this.updateInstance();
-
-    if (instanceParent) instanceParent.add(instance);
-  }
-
-  getInstance() {
-    const { css3d } = this;
-    if (this.instance) return this.instance;
-
-    const instancedGroup = new Group();
-    instancedGroup.isInstancedGroup = true;
-
-    const wMatrix = this.matrix.clone();
-    new Matrix4().decompose(this.position, this.quaternion, this.scale);
-    this.updateMatrixWorld(true);
-
-    let g;
-    css3d.traverse(el => {
-      if (el.isMesh) {
-        g = el.geometry.clone().applyMatrix4(el.matrixWorld);
-        const instancedMesh = new InstancedMesh(g, el.material, 0);
-        instancedMesh.castShadow = true;
-        instancedMesh.receiveShadow = true;
-        instancedGroup.add(instancedMesh);
-      }
-    });
-
-    wMatrix.decompose(this.position, this.quaternion, this.scale);
-
-    this.instance = instancedGroup;
-    instancedGroup.instancCount = 0;
-    instancedGroup.instanceMatrix = [];
-
-    return this.instance;
-  }
-
-  updateInstance() {
-    const { instance } = this;
-    if (!instance) return;
-    const validMatrix = instance.instanceMatrix.filter(el => el._visible);
-    const validLength = validMatrix.length;
-
-    instance.traverse(el => {
-      if (!el.isInstancedMesh) return;
-      el.instanceMatrix = new InstancedBufferAttribute(new Float32Array(validLength * 16), 16);
-      el.count = validLength;
-      for (let i = 0; i < validLength; i++) {
-        validMatrix[i]._instanceId = i;
-        el.setMatrixAt(i, validMatrix[i]);
-      }
-
-      el.boundingSphere = null;
-    });
   }
 
   /**

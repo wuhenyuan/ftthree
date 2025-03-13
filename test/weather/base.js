@@ -28,7 +28,7 @@ app.create({
   type: 'weather2',
   globalWindSpeed: 25, // 0-50
   globalWindDirection: 0, // 0-360
-  weatherType: 'rain', // rain || snow || none
+  weatherType: 'snow', // rain || snow || none
   snowStrength: 0.5, // 0-1 雪量大小
   rainStrength: 1.0, // 0-1
   rainCoverStrength: 0.8, // 0-1

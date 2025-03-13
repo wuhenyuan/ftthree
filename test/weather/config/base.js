@@ -32,7 +32,7 @@ export default {
         tabsName: '灯光1',
         show: true,
         type: 'directionalLight',
-        intensity: 2,
+        intensity: 0.1,
         color: 'rgba(255,255,255,1)',
         skyColor: 'rgba(255,255,255,1)',
         groundColor: 'rgba(255,255,255,1)',
@@ -219,7 +219,7 @@ export default {
     envMap: {
       type: 'hdr',
       path: 'http://10.0.3.243:60034/version-test/assets/scene/skyBox/environment/cityDaytime.hdr',
-      environmentIntensity: 1.58,
+      environmentIntensity:0.18,
       environmentRotationY: 0
     },
     postprocessing: {
