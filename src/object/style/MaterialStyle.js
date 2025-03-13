@@ -93,7 +93,7 @@ export default class MaterialStyle extends BaseStyle {
   }
 
   get mapIntensity() {
-    return this._mapIntensity || 1;
+    return BaseUtils.isValid(this._mapIntensity) ? this._mapIntensity : 1.0;
   }
 
   applyMapIntensity(material, mapIntensity) {
