@@ -12,7 +12,6 @@ import {
   LineSegments,
   LineBasicMaterial,
   BufferGeometry,
-  Line,
   Float32BufferAttribute
 } from 'three';
 // eslint-disable-next-line import/no-extraneous-dependencies

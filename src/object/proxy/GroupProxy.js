@@ -151,6 +151,8 @@ export default class GroupProxy extends LayerProxy {
    */
   breakup() {
     if (!this.children.length) return;
+    // 添加解组标识
+    this._isBreakup = true;
     this.remove(this.children, false);
     this.objects.remove(this);
   }

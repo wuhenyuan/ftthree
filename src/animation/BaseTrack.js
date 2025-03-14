@@ -64,27 +64,32 @@ export default class BaseTrack {
 
     if (this.target && this.target.isProxy) {
       const object = ObjectUtils.utilsFindParent(this.target, obj => !obj.parent);
-      const scope = this;
-      object.one(_removeFromParentEvent.type, () => {
-        if (!scope._isDisposed) {
-          const owner0 = scope.owner;
-          scope.owner.remove(scope.id);
+      this.bindRemoveFromParentEvent(targetId, object);
 
-          owner0.owner.app.eventsManger.emitDeleteTrackForObject3dEvent({
-            trackId: scope.id,
-            animationId: owner0.id,
-            objectId: object.id,
-            targetId,
-            animationType: owner0.isStateAnimation ? 'state' : 'keyframe',
-            property: scope.property
-          });
-
-          // if (!owner0.tracks.length) {
-          //   owner0.owner.delete(owner0.id);
-          // }
-        }
-      });
+      if (this.target !== object && object.isLayer) {
+        this.bindRemoveFromParentEvent(targetId, this.target);
+      }
     }
+  }
+
+  bindRemoveFromParentEvent(targetId, object) {
+    object.one(_removeFromParentEvent.type, () => {
+      if (!this._isDisposed && !object._isBreakup && !object._signRemoveFromParent) {
+        const owner0 = this.owner;
+        this.owner.remove(this.id);
+
+        owner0.owner.app.eventsManger.emitDeleteTrackForObject3dEvent({
+          trackId: this.id,
+          animationId: owner0.id,
+          objectId: object.id,
+          targetId,
+          animationType: owner0.isStateAnimation ? 'state' : 'keyframe',
+          property: this.property
+        });
+
+        object._signRemoveFromParent = true;
+      }
+    });
   }
 
   _updateInterpolant() {

@@ -72,6 +72,8 @@ export default class WaterStyle extends MaterialStyle {
         fog: true
       });
 
+      water.ignoreTraverse = true;
+
       this.object.app.loader.load(baseMap).then(t => {
         // eslint-disable-next-line no-param-reassign
         t.wrapS = WrapMapping.repeat;

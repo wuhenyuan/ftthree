@@ -259,7 +259,7 @@ export default class KeyframeAnimation extends BaseAnimation {
     }
 
     // 单个时间的关键帧
-    if (this.tracks[0] && this.tracks[0].values.length < 2) {
+    if (this.tracks[0] && this.paused && this._currTime >= this.duration) {
       return this._currTime;
     }
 
