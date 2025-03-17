@@ -216,8 +216,14 @@ export default class CubeHeatMapNode extends BaseNode {
   updateGeometry(segments) {
     if (this.cubeHeatMap.geometry._segments !== segments) {
       this.cubeHeatMap.geometry.dispose();
-      this.cubeHeatMap.geometry = new PlaneGeometry(1, 1, segments, segments);
-      this.cubeHeatMap.geometry._segments = segments;
+      // 直接赋值geometry会更新失败
+      // this.cubeHeatMap.geometry = new PlaneGeometry(1, 1, segments, segments);
+      // this.cubeHeatMap.geometry._segments = segments;
+
+      const geometry = new PlaneGeometry(1, 1, segments, segments);
+      geometry._segments = segments;
+      this.cubeHeatMap = new Mesh(geometry, this.material);
+      this.cubeHeatMap.rotateX(-Math.PI / 2);
     }
   }
 
@@ -315,6 +321,7 @@ export default class CubeHeatMapNode extends BaseNode {
       depthWrite: false,
       side: 2
     });
+    this.material = material;
 
     const segments = Math.floor(opts.density * Math.max(opts.precision, 0.1));
 
