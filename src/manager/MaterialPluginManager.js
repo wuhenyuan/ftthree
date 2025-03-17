@@ -81,7 +81,7 @@ export default class MaterialPluginManager {
 
   onBeforeCompile(parameters) {
     if (this._previouslyOnBeforeCompile) {
-      console.log('onBeforeCompileParameters', parameters);
+      // console.log('onBeforeCompileParameters', parameters);
       this._previouslyOnBeforeCompile(parameters, this._renderer);
       // this._handlePluginEventPrepareDefines(parameters);
       this._handlePluginEventPrepareUniforms(parameters);
@@ -100,6 +100,11 @@ export default class MaterialPluginManager {
     }
     return false;
   }
+
+  getPluginByName(name) {
+    return this._plugins.find(plugin => plugin.name === name) || null;
+  }
+  
 
   // 添加插件
   _addPlugin(plugin) {
@@ -222,7 +227,7 @@ export default class MaterialPluginManager {
       if (uniforms.fragment?.end) {
         this._fragmentDeclaration += `\n${uniforms.fragment.end}`;
       }
-      console.log(this._fragmentDeclaration);
+      // console.log(this._fragmentDeclaration);
     }
   }
 

@@ -31,13 +31,13 @@ export default class WeatherProxy2 extends BaseProxy {
     this._weatherType = null;
   }
 
+  // 走的初始化
   initEvent(weatherType) {
     this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
       if (ev.progress < 1) return;
-      if (weatherType === 'snow') {
-        this.setSnowCover();
-      } else if (weatherType === 'rain') {
-        this.setRainCover();
+
+      if (weatherType === 'snow' || weatherType === 'rain') {
+        this.setWeatherCover(`${weatherType}Cover`);
       }
     });
   }
@@ -59,7 +59,6 @@ export default class WeatherProxy2 extends BaseProxy {
   get snowStrength() {
     return this.node.snowStrength || this.app.sky.weatherGlobalConfig.snowStrength;
   }
-
 
   set rainCoverStrength(value) {
     this._rainCoverStrength = value;
@@ -126,18 +125,23 @@ export default class WeatherProxy2 extends BaseProxy {
         this.node.removeRain();
       }
       this.node.addSnow(this.genGpuParticleSys(), this.app.activeCamera);
+      this.enableCover('snowCover', true);
+      this.enableCover('rainCover', false);
     } else if (value === 'rain') {
       if (this._weatherType === 'snow') {
         this.node.removeSnow();
       }
-
       this.node.addRain(this.genGpuParticleSys());
+      this.enableCover('rainCover', true);
+      this.enableCover('snowCover', false);
     } else {
       if (this._weatherType === 'rain') {
         this.node.removeRain();
       } else {
         this.node.removeSnow();
       }
+      this.enableCover('rainCover', false);
+      this.enableCover('snowCover', false);
     }
 
     this._weatherType = value;
@@ -152,8 +156,6 @@ export default class WeatherProxy2 extends BaseProxy {
     this.node.style = value;
     if (value) {
       this.weatherType = value.weatherType;
-      this.globalWindSpeed = value.globalWindSpeed;
-      this.globalWindDirection = value.globalWindDirection;
       this.snowStrength = value.snowStrength;
       this.snowCoverStrength = value.snowCoverStrength;
       this.rainStrength = value.rainStrength;
@@ -197,20 +199,17 @@ export default class WeatherProxy2 extends BaseProxy {
     const {
       id,
       name,
-      weatherType = 'snow',
-      globalWindSpeed = 0,
-      globalWindDirection = 0,
-      snowStrength = 0,
-      snowCoverStrength = 0,
-      rainStrength = 0,
-      rianCoverStrength = 0,
-      lightningFrequency = 0
-    } = data;
-
-    const style = {
       weatherType,
       globalWindSpeed,
       globalWindDirection,
+      snowStrength,
+      snowCoverStrength,
+      rainStrength,
+      rianCoverStrength,
+      lightningFrequency
+    } = data;
+
+    const style = {
       snowStrength,
       snowCoverStrength,
       rainStrength,
@@ -230,36 +229,31 @@ export default class WeatherProxy2 extends BaseProxy {
         break;
       case 'snow':
         this.node.addSnow(this.genGpuParticleSys(), this.app.activeCamera);
-
         // this.setSnowCover();
         break;
       default:
         break;
     }
     this.initEvent(weatherType);
+    this.weatherType = weatherType;
+    this.globalWindSpeed = globalWindSpeed;
+    this.globalWindDirection = globalWindDirection;
   }
 
-  setSnowCover() {
+  setWeatherCover(coverType) {
     const registeredMaterials = new WeakSet();
-    this.app.scene.traverse(el => {
-      if (el.isMesh) {
-        const { material } = el;
+    const pluginMap = {
+      rainCover: ['RainCover'],
+      snowCover: ['SnowCover']
+    };
 
-        if (material && material.name !== 'GPUComputationShader' && !material.isSpriteMaterial) {
-          if (!registeredMaterials.has(material)) {
-            if (!material._pluginManager || !material._pluginManager.pluginInstalled('SnowCover')) {
-              RegisterMaterialPlugin.register(material, ['SnowCover'], this.app);
-            }
-            console.log('1111', material._pluginManager.pluginInstalled('SnowCoverPlugin'));
-            registeredMaterials.add(material);
-          }
-        }
-      }
-    });
-  }
+    const pluginNames = pluginMap[coverType];
 
-  setRainCover() {
-    const registeredMaterials = new WeakSet();
+    if (!pluginNames) {
+      console.warn(`Unsupported cover type: ${coverType}`);
+      return;
+    }
+
     this.app.scene.traverse(el => {
       if (el.isMesh) {
         const { material } = el;
@@ -268,15 +262,55 @@ export default class WeatherProxy2 extends BaseProxy {
           if (!registeredMaterials.has(material)) {
             if (
               !material._pluginManager ||
-              !material._pluginManager.pluginInstalled('SnowCoverPlugin')
+              !material._pluginManager.pluginInstalled(`${pluginNames[0]  }Plugin`)
             ) {
-              RegisterMaterialPlugin.register(material, ['RainCover'], this.app);
+              RegisterMaterialPlugin.register(material, pluginNames, this.app);
             }
             registeredMaterials.add(material);
           }
         }
       }
     });
+  }
+
+
+
+  enableCover(coverType, enable) {
+    const pluginMap = {
+      rainCover: 'RainCoverPlugin',
+      snowCover: 'SnowCoverPlugin'
+    };
+
+    const pluginName = pluginMap[coverType];
+
+    if (!pluginName) {
+      console.warn(`Unsupported cover type: ${coverType}`);
+      return;
+    }
+
+    let needsPluginInstallation = false;
+
+    this.app.scene.traverse(el => {
+      if (el.isMesh) {
+        const { material } = el;
+
+        if (material && material._pluginManager) {
+          if (material._pluginManager.pluginInstalled(pluginName)) {
+            const plugin = material._pluginManager.getPluginByName(pluginName);
+            if (plugin) {
+              plugin.isEnabled = enable;
+            }
+          } else if (enable) {
+            needsPluginInstallation = true;
+          }
+        }
+      }
+    });
+
+    if (needsPluginInstallation) {
+      console.log(`Installing and enabling ${coverType}`);
+      this.setWeatherCover(coverType);
+    }
   }
 
   update(dt, time) {

@@ -56,35 +56,31 @@ export default class WeatherNode2 extends BaseNode {
     this.isSpaceEffectNode = true; // 标识
   }
 
-
-
-  get globalWindDirection(){
+  get globalWindDirection() {
     return this._globalWindDirection;
   }
 
-
-  set globalWindDirection(value){
+  set globalWindDirection(value) {
     this._globalWindDirection = value;
-    if(!this.snowAccelerationModifier) return;
+    if (!this.snowAccelerationModifier) return;
 
     const radians = value * (Math.PI / 180); // 角度转弧度
     const x = Math.cos(radians); // 计算 x 分量
     const z = Math.sin(radians); // 计算 z 分量
     this.snowAccelerationModifier.uniforms.uModAcceleration.value.setX(x);
     this.snowAccelerationModifier.uniforms.uModAcceleration.value.setZ(z);
-
   }
 
-  get globalWindSpeed(){
+  get globalWindSpeed() {
     return this._globalWindSpeed;
   }
 
-  set globalWindSpeed(value){
+  set globalWindSpeed(value) {
     this._globalWindSpeed = value;
 
-    if(!this.snowAccelerationModifier) return;
+    if (!this.snowAccelerationModifier) return;
 
-    const normalizedSpeed =value / 50; // 归一化到 [0,1]
+    const normalizedSpeed = value / 50; // 归一化到 [0,1]
     this.snowAccelerationModifier.uniforms.uModAcceleration.value.setY(normalizedSpeed);
   }
 
@@ -104,17 +100,25 @@ export default class WeatherNode2 extends BaseNode {
     return this._snowStrength;
   }
 
+  set rainStrength(value) {
+    this._rainStrength = value;
+  }
+
+  get rainStrength() {
+    return this._rainStrength;
+  }
+
   addThunder() {}
 
   addRain(rainGpuParticleSystem) {
     this.gpuParticleSystem = rainGpuParticleSystem;
     const RAINTEXTURE = new TextureLoader().load(rainTexture);
     this.rainEmitter = new Emitter(30000, 1, 3);
-    this.rainEmitter.positionInitial.origin = new Vector3(0, 120, 0);
+    this.rainEmitter.positionInitial.origin = new Vector3(0, 200, 0);
 
     this.rainEmitter.positionInitial.distribution = new BoxDistribution( // 位置分布
-      new Vector3(-120, 0, -200),
-      new Vector3(120, 0, 120)
+      new Vector3(-200, 0, -200),
+      new Vector3(200, 0, 200)
     );
     this.rainEmitter.velocityInitial.origin = new Vector3(0, -100, 0);
     this.rainEmitter.velocityInitial.distribution = new BoxDistribution(

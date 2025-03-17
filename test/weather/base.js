@@ -26,7 +26,7 @@ app.animationManager.regist(`111stats`, update);
 app.create({
   show: true,
   type: 'weather2',
-  globalWindSpeed: 25, // 0-50
+  globalWindSpeed: 1, // 0-50
   globalWindDirection: 0, // 0-360
   weatherType: 'snow', // rain || snow || none
   snowStrength: 0.5, // 0-1 雪量大小
@@ -38,7 +38,7 @@ app.create({
   name: '天气',
   id: '天气',
   visible: true,
-  snowCoverStrength: 0.36, // 积雪大小
+  snowCoverStrength: 0.28, // 积雪大小
   snowCoverMeshBounding: 100.0,
   snowCoverNoiseSampler: null,
   snowCoverBumpSampler: null
