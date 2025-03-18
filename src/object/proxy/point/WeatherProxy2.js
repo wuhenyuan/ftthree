@@ -159,7 +159,7 @@ export default class WeatherProxy2 extends BaseProxy {
       this.snowStrength = value.snowStrength;
       this.snowCoverStrength = value.snowCoverStrength;
       this.rainStrength = value.rainStrength;
-      this.rianCoverStrength = value.rianCoverStrength;
+      this.rainCoverStrength = value.rainCoverStrength;
       this.lightningFrequency = value.lightningFrequency;
     }
   }
@@ -205,7 +205,7 @@ export default class WeatherProxy2 extends BaseProxy {
       snowStrength,
       snowCoverStrength,
       rainStrength,
-      rianCoverStrength,
+      rainCoverStrength,
       lightningFrequency
     } = data;
 
@@ -213,7 +213,7 @@ export default class WeatherProxy2 extends BaseProxy {
       snowStrength,
       snowCoverStrength,
       rainStrength,
-      rianCoverStrength,
+      rainCoverStrength,
       lightningFrequency
     };
     this.style = style;

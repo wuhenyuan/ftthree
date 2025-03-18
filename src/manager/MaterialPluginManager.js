@@ -8,7 +8,10 @@ const InjectDefineMapping = {
   CUSTOM_FRAGMENT_MAP_AFTER: '#inject#include <map_fragment>',
   CUSETOM_FRAGMENT_CLIPPING_BEFORE: '#inject#include <clipping_planes_fragment>',
   CUSETOM_FRAGMENT_LOGDEPTHBUF_BEFORE: '#inject#include <logdepthbuf_fragment>',
-  CUSETOM_FRAGMENT_TONEMAPPING_AFTER: '#include <tonemapping_fragment>#inject'
+  CUSETOM_FRAGMENT_TONEMAPPING_AFTER: '#include <tonemapping_fragment>#inject',
+  CUSETOM_FRAGMENT_LIGHTS_PHYSICAL: '#include <lights_physical_fragment>#inject',
+  CUSETOM_FRAGMENT_COLORFRAGMENT: '#include <color_fragment>#inject',
+  CUSETOM_FRAGMENT_FOG: '#include <fog_fragment>#inject'
 };
 
 // 转着色类型

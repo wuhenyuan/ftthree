@@ -4,6 +4,7 @@
 /* eslint-disable import/no-unresolved */
 import App from '../../src/App/App';
 import config from './config/base.js';
+import { Color } from 'three';
 // import config from './config/we.js'
 import Stats from 'three/addons/libs/stats.module.js';
 
@@ -118,3 +119,113 @@ snowFolder
     console.log('积雪大小', value);
     weatherPorxy.snowCoverStrength = value;
   });
+
+const fogsFolder = gui.addFolder('fogs');
+
+const { fogs } = app.sky.weatherGlobalConfig;
+// 调试雾参数
+const fogParams = {
+  fogColor: fogs.fogColor.getHex(),
+  ExponentialFogParameters: { x: 0, y: 0, z: 0, w: 0 },
+  ExponentialFogColorParameter: { w: 0 },
+  ExponentialFogParameters2: { x: 0, y: 0, z: 0 },
+  ExponentialFogParameters3: { w: 0 },
+  fogMaxViewHeight: { value: 1000 },
+  fogColorAffectedByAtmosphere: { value: true },
+  fogDensity: { value: 1 }
+};
+// 线性雾颜色
+fogsFolder
+  .addColor(fogParams, 'fogColor')
+  .name('颜色')
+  .onChange(value => {
+    console.log('value', value);
+    // 如果需要转换为Three.js Color
+    fogs.fogColor.setHex(value);
+  });
+
+// 指数雾参数
+fogsFolder
+  .add(fogs.ExponentialFogParameters, 'x', 0, 10)
+  .name('密度')
+  .onChange(value => {
+    fogs.ExponentialFogParameters.x = value;
+  });
+fogsFolder.add(fogs.ExponentialFogParameters, 'y', 0, 10).name('高度衰减');
+fogsFolder
+  .add(fogs.ExponentialFogParameters, 'z', 0, 5000)
+  .name('高度偏移')
+  .onChange(value => {
+    fogs.ExponentialFogParameters.z = value;
+  });
+fogsFolder
+  .add(fogs.ExponentialFogColorParameter, 'w', 0, 1)
+  .name('最大不透明度')
+  .onChange(value => {
+    fogs.ExponentialFogColorParameter.w = value;
+  });
+fogsFolder
+  .add(fogs.ExponentialFogParameters, 'w', 0, 1000)
+  .name('开始距离')
+  .onChange(value => {
+    fogs.ExponentialFogParameters.w = value;
+  });
+fogsFolder
+  .add(fogs.ExponentialFogParameters3, 'w', 0, 10000)
+  .name('结束距离')
+  .onChange(value => {
+    fogs.ExponentialFogParameters3.w = value;
+  });
+fogsFolder
+  .add(fogs, 'fogMaxViewHeight', 1000, 100000)
+  .name('最大观测高度')
+  .onChange(value => {
+    fogs.fogMaxViewHeight = value;
+  });
+fogsFolder
+  .add(fogs, 'fogColorAffectedByAtmosphere')
+  .name('颜色受大气影响')
+  .onChange(value => {
+    fogs.fogColorAffectedByAtmosphere = value;
+  });
+fogsFolder
+  .add(fogs, 'fogColorAffectedByAtmosphere')
+  .name('颜色受太阳影响')
+  .onChange(value => {
+    fogs.fogColorAffectedByAtmosphere = value;
+  });
+
+// 次要雾
+const secondFogFolder = fogsFolder.addFolder('次要雾');
+secondFogFolder
+  .add(fogs.ExponentialFogParameters2, 'x', 0, 10)
+  .name('密度')
+  .onChange(value => {
+    fogs.ExponentialFogParameters2.x = value;
+  });
+secondFogFolder.add(fogs.ExponentialFogParameters2, 'y', 0, 10).name('高度衰减');
+secondFogFolder
+  .add(fogs.ExponentialFogParameters2, 'z', 0, 5000)
+  .name('高度偏移')
+  .onChange(value => {
+    fogs.ExponentialFogParameters2.z = value;
+  });
+
+// 体积雾
+const volumetricFogFolder = fogsFolder.addFolder('体积雾');
+volumetricFogFolder
+  .add(fogs, 'fogColorAffectedByAtmosphere')
+  .name('是否开启体积雾')
+  .onChange(value => {
+    fogs.fogColorAffectedByAtmosphere = value;
+  });
+volumetricFogFolder
+  .add(fogs, 'fogDensity', 0, 10)
+  .name('消光范围')
+  .onChange(value => {
+    fogs.fogDensity = value;
+  });
+volumetricFogFolder
+  .addColor(fogs, 'fogColor')
+  .name('体积雾颜色')
+  .onChange(value => {});

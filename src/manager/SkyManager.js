@@ -1,6 +1,9 @@
-import { Vector2, Vector3, Group } from 'three';
+import { Vector2, Vector3, Group, Vector4, Color } from 'three';
 import Sky from '../utils/sky';
 import { MathTool } from '../utils';
+// eslint-disable-next-line import/no-cycle
+import RegisterMaterialPlugin from '../materialPlugin/index';
+import { _sceneLoadingEvent } from '../events';
 
 /**
  * 天空管理器
@@ -52,7 +55,54 @@ export default class SkyManager {
     );
 
     // 雨雪雾配置
-    this.weatherGlobalConfig = {};
+    this.weatherGlobalConfig = {
+      fogs: {
+        fogColor: new Color('#757575'),
+        fogDensity: 1.09,
+        fogHeightDecay: 7.0,
+        fogHeightOffset: 0.0,
+        fogMaxOpacity: 0.83,
+        fogStartDistance: 0.0,
+        fogEndDistance: 3000.0,
+        fogMaxViewHeight: 65536,
+        fogColorAffectedByAtmosphere: false, // 颜色受大气影响
+        ExponentialFogParameters: new Vector4(2.0, 5.0, 10.0, 0.0), // 主要雾：密度、高度衰减、最大观测高度、开始距离
+        ExponentialFogParameters2: new Vector4(0.001, 5.0, 0.5, 15.0), // 次要雾：密度、高度衰减、颜色受大气影响、高度偏移
+        ExponentialFogParameters3: new Vector4(0.8, 0.1, 0.3, 0.0), // 最大不透明度、颜色受太阳影响、体积雾消光范围、结束距离
+        ExponentialFogColorParameter: new Vector4(0.8, 0.8, 0.8, 0.0), // 主要雾颜色 (RGB) 和最小不透明度
+        DirectionalInscatteringColor: new Vector4(0.9, 0.9, 1.0, 16.0), // 入射光散射颜色 (RGB) 和散射强度
+        InscatteringLightDirection: new Vector4(1.0, 0.0, 0.0, 50.0), // 主光方向 (XYZ) 和散射起始距离
+        volumetricFogEnabled: 1.0, // 是否开启体积雾
+        volumetricFogLUT: null, // LUT 纹理
+        gridZParams: new Vector3(0.1, 0.2, 0.3), // 网格深度参数
+        lutDepth: 32
+      }
+    };
+
+    this.initEvent();
+  }
+
+  initEvent() {
+    this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
+      if (ev.progress < 1) return;
+      this.initFogs();
+    });
+  }
+
+  initFogs() {
+    const registeredMaterials = new WeakSet();
+    this.app.scene.traverse(el => {
+      if (el.isMesh) {
+        const { material } = el;
+
+        if (material && !registeredMaterials.has(material)) {
+          if (!material._pluginManager || !material._pluginManager.pluginInstalled(`FogPlugin`)) {
+            RegisterMaterialPlugin.register(material, 'Fog', this.app);
+          }
+          registeredMaterials.add(material);
+        }
+      }
+    });
   }
 
   set enabled(value) {

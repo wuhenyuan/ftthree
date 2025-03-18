@@ -149,7 +149,7 @@ export default class SnowCover extends MaterialPluginBase {
             }
           #endif
         `,
-        CUSTOM_MAIN_END: `
+        CUSETOM_FRAGMENT_COLORFRAGMENT: `
           #ifdef SNOWCOVER
             vec2 noiseUV_SnowCover = mod(vCoverWorldPosition.zx, 60.0) / 60.0 ;
             // vec2 noiseUV_SnowCover = fract(vCoverWorldPosition.xz / 50.0);
@@ -177,7 +177,7 @@ export default class SnowCover extends MaterialPluginBase {
             float snowCoverStrength2_SnowCover = smoothstep(2.0, 2.05, snowCoverTotalStrength_SnowCover);
             
             vec3 snowColor_SnowCover = mix(vec3(0.3), vec3(1.0), pow(snowCoverStrength2_SnowCover, 0.99));
-            gl_FragColor.rgb  = mix(gl_FragColor.rgb , snowColor_SnowCover, snowCoverStrength_SnowCover);
+            diffuseColor.rgb  = mix(diffuseColor.rgb , snowColor_SnowCover*1.7, snowCoverStrength_SnowCover);
 
             // 更新反射率
             // vReflectivityColor.rg = mix(vReflectivityColor.rg, vec2(0.0, 0.8), snowCoverStrength_SnowCover);
