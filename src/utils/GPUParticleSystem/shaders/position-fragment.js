@@ -1,4 +1,7 @@
-// The EMITTER_COUNT is set by the ParticleEngineCompute's `addEmitter` method
+export default `
+
+
+// The EMITTER_COUNT is set by the ParticleEngineCompute's addEmitter method
 // #define EMITTER_COUNT 1
 
 // Common uniforms
@@ -16,10 +19,10 @@ uniform vec3[EMITTER_COUNT] uDistributionMax;
 uniform int[EMITTER_COUNT] uDistributionType;//粒子的位置的分布类型（如随机、盒子、球形或线性分布）
 
 /**
- * Given an emitter start and end range (defined as `vec2(start, end)`),
+ * Given an emitter start and end range (defined as vec2(start, end)),
  * and a particleIndex (defined as a float between 0 and total number of
- * particles from all emitters), determine whether the `particleIndex`
- * is within the `emitterIndexRange`.
+ * particles from all emitters), determine whether the particleIndex
+ * is within the emitterIndexRange.
  */
 bool withinEmitterRange( vec2 emitterIndexRange, float particleIndex ) {
     float indexStart = emitterIndexRange.x;
@@ -52,7 +55,7 @@ uint PCGHash() {
     return (word >> 22u) ^ word;
 }
 
-// This function mimics Max/MSP's `scale` object.
+// This function mimics Max/MSP's scale object.
 // Can't remember where I found it, but pretty sure it
 // was on the Max/MSP forums a looong time ago!
 float scaleNumber( float num, float lowIn, float highIn, float lowOut, float highOut ) {
@@ -274,3 +277,7 @@ void main() {
 
     gl_FragColor = vec4( position, size * alive );
 }
+
+
+
+`;

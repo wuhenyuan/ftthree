@@ -4,6 +4,7 @@
 /* eslint-disable import/no-unresolved */
 import App from '../../src/App/App';
 import config from './config/base.js';
+// import config from './config/we.js'
 import Stats from 'three/addons/libs/stats.module.js';
 
 const container = document.querySelector('#app');

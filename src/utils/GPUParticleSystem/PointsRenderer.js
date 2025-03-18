@@ -15,7 +15,6 @@ export class PointsRenderer {
     this.mesh.frustumCulled = false;
     this.mesh.castShadow = true;
     this.mesh.receiveShadow = true;
-    this.worldOffset = new Vector3(0, 0, 0); // 世界坐标偏移量
 
     this.updateBufferAttributes();
   }

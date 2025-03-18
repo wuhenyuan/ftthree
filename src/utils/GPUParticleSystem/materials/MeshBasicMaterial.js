@@ -1,3 +1,4 @@
+/* eslint-disable import/extensions */
 /* eslint-disable import/prefer-default-export */
 import {
   ShaderMaterial,
@@ -9,8 +10,8 @@ import {
   Vector3,
   DoubleSide
 } from 'three';
-import vertex from '../shaders/MeshBasicMaterialShader/vertex.glsl';
-import fragment from '../shaders/MeshBasicMaterialShader/fragment.glsl';
+import vertex from '../shaders/MeshBasicMaterialShader/vertex.js';
+import fragment from '../shaders/MeshBasicMaterialShader/fragment.js';
 
 export class MeshBasicMaterial extends ShaderMaterial {
   uniforms = {};

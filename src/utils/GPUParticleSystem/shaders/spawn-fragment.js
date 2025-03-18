@@ -1,4 +1,7 @@
-// The EMITTER_COUNT is set by the ParticleEngineCompute's `addEmitter` method
+export default `
+
+
+// The EMITTER_COUNT is set by the ParticleEngineCompute's addEmitter method
 // #define EMITTER_COUNT 1
 
 // Common uniforms
@@ -30,10 +33,10 @@ uniform vec2[ EMITTER_COUNT ] uEmitterIndexRange;
 
 
 /**
- * Given an emitter start and end range (defined as `vec2(start, end)`),
+ * Given an emitter start and end range (defined as vec2(start, end)),
  * and a particleIndex (defined as a float between 0 and total number of
- * particles from all emitters), determine whether the `particleIndex`
- * is within the `emitterIndexRange`.
+ * particles from all emitters), determine whether the particleIndex
+ * is within the emitterIndexRange.
  */
 bool withinEmitterRange( vec2 emitterIndexRange, float particleIndex ) {
     float indexInclusiveStart = emitterIndexRange.x;
@@ -154,3 +157,7 @@ void main() {
 
     gl_FragColor = vec4( age, maxAge, alive, particleIndex );
 }
+
+
+
+`;

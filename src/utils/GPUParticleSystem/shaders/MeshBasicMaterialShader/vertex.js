@@ -1,3 +1,4 @@
+export default `
 #define USE_UV
 
 
@@ -117,3 +118,4 @@ void main() {
 	#include <envmap_vertex>
 	#include <fog_vertex>
 }
+    `;

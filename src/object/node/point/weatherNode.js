@@ -21,7 +21,6 @@ import {
   BufferGeometry,
   Color,
   Float32BufferAttribute,
-  PointsMaterial,
   Points
   // Box3,
   // BufferAttribute
