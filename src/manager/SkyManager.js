@@ -3,6 +3,7 @@ import { Vector2, Vector3, Group } from 'three';
 import Sky from '../utils/sky/Sky';
 import { MathTool } from '../utils';
 import { DirectY } from '../constants';
+import LightningManager from '../utils/sky/LightningManager';
 
 /**
  * 天空管理器
@@ -12,22 +13,64 @@ const Config = {
   // skyType: 'dynamic', // 动态云
   skyType: 'static',
   cloudType: 1, // 0: 高层云 1: 双层云 2：积云 3：积雨云
-  cloudy: 0.52, // 云层密度 范围[0, 1]
-  speed: 0.04, // 速度 风速 范围[0, 1]
-  angle: 0, // 风向角度 范围[0, 360]
+  // cloudy: 0.52, // 云层密度 范围[0, 1]
+  // speed: 0.04, // 速度 风速 范围[0, 1]
+  // angle: 0, // 风向角度 范围[0, 360]
   enableSunLight: true, // 是否启用太阳光
   enableCloud: true, // 是否启用云效果
   time: 9.5, // 时间（单位时） 范围[0, 24] 日出6， 日落18
-  exposure: 1, // 曝光等级
-  height: 1500, // 云层高度
-  thickness: 0.8, // 云厚度 范围[0, 10],
-  daytime: 8.0,
+  // exposure: 1, // 曝光等级
+  // height: 1500, // 云层高度
+  // thickness: 0.8, // 云厚度 范围[0, 10],
+
+  // sun
   sunAzimuth: 0,
   sunIntensity: 5,
-  sunAffectSky: true
+  sunAffectSky: true,
+  atmosphereAffectsSunColor: true,
+
+  sunColor: '#ffffff',
+  groundTint: '#000',
+  aerialPerspectiveEnabled: false,
+  multiScatteringFactor: 1,
+  rayleighExponentialDistribution: 8,
+  rayleighScatteringScale: 0.0331,
+  mieExponentialDistribution: 1.2,
+  mieScatteringScale: 0.003996,
+  mieAbsorptionScale: 0.00444,
+  mieAnisotropy: 0.8,
+
+  // 云属性
+  cloudQuality: 0, // 0,1,2, low, mid, hig
+  // primarySteps: 48,
+  // lightSteps: 8,
+  cloudAltitude: 1500,
+  cloudThickness: 4e3,
+  cloudControl: 'simple', // 'simple', 'advanced'
+  cloudy: 0.5, // 云层占比
+  useDensityMap: false, // 是否使用云图
+  densityMultiplier: 0.35, // 云层密度
+  shapeCoverage: 0.6, // 云层覆盖
+  shapeScale: 3.5, // 云层重复度
+  erosionFactor: 1, // 云层侵蚀度
+  erosionScale: 80, // 寝室重复度
+
+  cirrusCloudy: 1, // 卷云占比
+  cirrusType: 0, // 0, 0.5, 1,卷云类型 条纹状， 絮状，点状
+  cirrusRain: 1, // 卷云密度
+  scatteringTint: '#000000',
+  cloudStandaloneWindControl: 'true', // 独立风场
+  cloudWindSpeed: 50, // 风速
+  cloudWindDirection: 0, // 风向
+  cloudShadow: false, // 云影
+  // castShadow: false,
+  scope: 1000
 };
 
-let _config = {};
+// cache
+let _configCache = {
+  ...Config
+};
 
 export default class SkyManager {
   constructor(app, params = {}, publicPath) {
@@ -47,13 +90,15 @@ export default class SkyManager {
     );
     this.node.add(this.skyMesh);
     this.node.add(this.cloudMesh);
-    this.node.add(this.sky.sunLight);
+    this.node.add(this.sky.sunLight.sunLight);
 
     this.update(params);
     const { size } = this.app;
     this.resize(size[0], size[1]);
 
     this.app.objects.addObject(this);
+
+    this.lightningManager = new LightningManager(this.cloud, app);
 
     this.app.animationManager.regist(
       `Sky_Render_${MathTool.generateUUID()}`,
@@ -79,36 +124,99 @@ export default class SkyManager {
   }
 
   update(config) {
-    _config = {
-      ...Config,
-      ..._config,
+    _configCache = {
+      ..._configCache,
       ...config
     };
 
-    this.enabled = _config.enabled;
+    this.enabled = _configCache.enabled;
+    this.updateCloud(_configCache);
+    this.updateSky(_configCache);
+  }
 
+  updateCloud(config) {
     const scaleFactor = 10000.0; // 缩放因子
 
-    this.sky.cloud.cloudType = _config.cloudType;
-    this.sky.cloud.useAdvancedProperties = false;
-    this.sky.cloud.cloudy = _config.cloudy;
-    this.sky.cloud.globalWindSpeed = _config.speed * scaleFactor;
-    this.sky.cloud.verticalShapeWindSpeed = 400.0; // 垂直形状速度
-    this.sky.cloud.verticalErosionWindSpeed = 100.0; // 垂直侵蚀速度
-    this.sky.cloud.windDirection = new Vector2(
-      Math.cos((_config.angle / 180) * Math.PI),
-      -Math.sin((_config.angle / 180) * Math.PI)
-    );
+    const { cloud } = this.sky;
 
-    this.sky.cloud.lowestCloudAltitude = Number(_config.height);
-    this.sky.cloud.cloudThickness = _config.thickness * scaleFactor;
+    cloud.traceQuality = parseInt(config.cloudQuality, 10);
+    const {
+      cloudControl,
+      cloudy,
+      densityMultiplier,
+      shapeCoverage,
+      shapeScale,
+      erosionFactor,
+      erosionScale,
+      cloudAltitude,
+      cloudThickness,
+      cirrusCloudy,
+      cirrusType,
+      cirrusRain
+    } = config;
 
-    this.sky.sunLight.visible = !!_config.enableSunLight;
+    if (cloudControl === 'simple') {
+      cloud.useAdvancedProperties = false;
+      cloud.cloudy = cloudy;
+    } else {
+      cloud.useAdvancedProperties = true;
+      // this.sky.cloud.cloudType = config.cloudType;
+      cloud.densityMultiplier = densityMultiplier;
+      // eslint-disable-next-line no-restricted-properties
+      cloud.shapeFactor = 1 - Math.pow(shapeCoverage, 3);
+      cloud.shapeScale = shapeScale;
+      cloud.erosionFactor = erosionFactor;
+      cloud.erosionScale = erosionScale;
+    }
 
-    this.sky.sunLight.lookAt(new Vector3());
+    cloud.lowestCloudAltitude = cloudAltitude;
+    cloud.cloudThickness = cloudThickness;
+    cloud.cirrusCoverage = cirrusCloudy;
+    cloud.cirrusType = cirrusType;
+    cloud.cirrusRain = cirrusRain;
 
-    if (_config.enableCloud) {
-      if (_config.skyType === 'dynamic') {
+    const {
+      cloudStandaloneWindControl,
+      cloudWindSpeed,
+      cloudWindDirection,
+      globalWindSpeed,
+      globalWindDirection
+    } = config;
+
+    if (cloudStandaloneWindControl) {
+      cloud.windSpeed = cloudWindSpeed;
+      cloud.windDirection = new Vector2(
+        Math.cos((cloudWindDirection / 180) * Math.PI),
+        Math.sin((cloudWindDirection / 180) * Math.PI)
+      );
+    } else {
+      cloud.windSpeed = globalWindSpeed;
+      cloud.windDirection = new Vector2(
+        Math.cos(globalWindDirection / 180) * Math.PI,
+        Math.sin(globalWindDirection / 180) * Math.PI
+      );
+
+      cloud.scatteringTint.set(config.scatteringTint);
+      cloud.cloudCastShadow = config.cloudShadow;
+    }
+
+    // this.sky.cloud.useAdvancedProperties = false;
+    // this.sky.cloud.cloudy = config.cloudy;
+    // this.sky.cloud.globalWindSpeed = config.speed * scaleFactor;
+    // this.sky.cloud.verticalShapeWindSpeed = 400.0; // 垂直形状速度
+    // this.sky.cloud.verticalErosionWindSpeed = 100.0; // 垂直侵蚀速度
+    // this.sky.cloud.windDirection = new Vector2(
+    //   Math.cos((config.angle / 180) * Math.PI),
+    //   -Math.sin((config.angle / 180) * Math.PI)
+    // );
+
+    // this.sky.cloud.lowestCloudAltitude = Number(config.height);
+    // this.sky.cloud.cloudThickness = config.thickness * scaleFactor;
+
+    this.sky.sunLight.visible = !!config.enableSunLight;
+
+    if (config.enableCloud) {
+      if (config.skyType === 'dynamic') {
         // this.sky.type = Sky.SKY_STATIC;
         this.sky.type = Sky.SKY_DYNAMIC;
         this.sky.cloud.setEnabled(true);
@@ -118,30 +226,43 @@ export default class SkyManager {
     } else {
       this.sky.cloud.setEnabled(false);
     }
+  }
 
-    this.sky.dayTime = _config.time;
+  updateSky(config) {
+    this.sky.dayTime = config.time;
     this.sky.autoSun = false;
     this.sky.numLightSteps = 12;
 
-    const { time: daytime, sunAzimuth, sunIntensity, sunAffectSky } = _config;
+    const {
+      time: daytime,
+      sunAzimuth,
+      sunIntensity,
+      sunAffectSky,
+      atmosphereAffectsSunColor
+    } = config;
     const sunRad = ((daytime - 6) / 12) * Math.PI;
     const azimuthRad = (sunAzimuth / 180) * Math.PI;
     const y = Math.sin(sunRad);
-    const position = new Vector3(-Math.cos(sunRad), y, Math.sin(azimuthRad))
-      .normalize()
-      .multiplyScalar(3e4);
-    this.sky.sunLight.position.copy(position);
+    const position = new Vector3(-Math.cos(sunRad), y, Math.sin(azimuthRad)).normalize();
+
+    this.sky.sunLight.position.copy(new Vector3().copy(position).multiplyScalar(3e4));
+    this.sky.sunLight.updateLightPosition();
 
     // if (this.sky.sunLight.direction.dot(DirectY) === 1) {
     //   this.sky.sunLight.direction.z = 0.01;
     // }
+    this.sky.sunLight._direction = position;
 
+    this.sky.sunAffectSky = sunAffectSky;
+    this.sky.atmosphereAffectsSunColor = atmosphereAffectsSunColor;
     this.sky.sunLight.intensity = y > 0 ? sunIntensity : 0;
     this.sky.sunIntensity = sunAffectSky ? sunIntensity : 5;
     this.sky.moonIntensity = sunIntensity / 20;
 
     // this.sky.exposure = _config.exposure;
   }
+
+  updateFog() {}
 
   resize(w, h) {
     if (this.sky) this.sky.resize(w, h);
@@ -163,5 +284,13 @@ export default class SkyManager {
 
   get cloudMesh() {
     return this.sky.cloud._cloudMesh;
+  }
+
+  get cloud() {
+    return this.sky.cloud;
+  }
+
+  get atmosphere() {
+    return this.sky.atmosphere;
   }
 }

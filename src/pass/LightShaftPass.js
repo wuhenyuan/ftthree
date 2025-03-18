@@ -8,7 +8,8 @@ import {
   Camera,
   DataTexture,
   RGBAFormat,
-  Matrix4
+  Matrix4,
+  SRGBColorSpace
 } from 'three';
 
 import { CopyMaterial, Pass } from 'postprocessing';
@@ -23,9 +24,12 @@ const LightShaftFragShader = `
 
   void main() {
     gl_FragColor = texture2D( textureSampler, vUV);
-    float exposure = texture2D( exposureSampler, vec2( 0.5 ) ).r;
-    gl_FragColor.rgb += texture2D( lightShaftSampler, vUV ).rgb * exposure;
-    // gl_FragColor.rgb += texture2D( lightShaftSampler, vUV ).rgb * 1.0;
+    // float exposure = texture2D( exposureSampler, vec2( 0.5 ) ).r;
+    // gl_FragColor.rgb += texture2D( lightShaftSampler, vUV ).rgb * exposure;
+    // gl_FragColor.rgb = vec3(1.0, 1.0, 1.0, 1.0);
+    // gl_FragColor = vec4(1.0);
+    //  gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0); // 纯红色测试
+    gl_FragColor.rgb += texture2D( lightShaftSampler, vUV ).rgb * 1.0;
   }
 `;
 
@@ -81,7 +85,12 @@ export default class LightShaftPass extends Pass {
       })
     );
     this.copyQuad = new FullScreenQuad(new CopyMaterial());
-    this.tempTexture = new WebGLRenderTarget(1, 1);
+    this.tempTexture = new WebGLRenderTarget(1, 1, {
+      type: FloatType,
+      // internalFormat: 'SRGB8_ALPHA8',
+      colorSpace: SRGBColorSpace
+      // encoding:
+    });
     this._effectRenderer = new EffectRenderer(app.renderer);
 
     this._downSampleAndPreExposureEffectWrapper = new FullScreenQuad(
@@ -204,17 +213,20 @@ export default class LightShaftPass extends Pass {
 
     this._downSampleTexture = new WebGLRenderTarget(1, 1, {
       name: 'lightShaft_downSampleTexture',
-      type: FloatType
+      type: FloatType,
+      colorSpace: SRGBColorSpace
     });
     this._blurPartTexture = new WebGLRenderTarget(1, 1, {
       name: 'lightShaft_downSampleTexture',
-      type: FloatType
+      type: FloatType,
+      colorSpace: SRGBColorSpace
     });
     this._blurTextures = [];
     for (let t = 0; t < LightShaftPass.blurPassCount; t++) {
       const texture = new WebGLRenderTarget(1, 1, {
         name: `lightShaft_blurTexture${t}`,
-        type: FloatType
+        type: FloatType,
+        colorSpace: SRGBColorSpace
       });
       this._blurTextures.push(texture);
     }
@@ -232,11 +244,13 @@ export default class LightShaftPass extends Pass {
 
     // this._blackTexture = new DataTexture(new Uint8Array(1), 1, 1, RGBAFormat);
     this._blackTextureTarget = new WebGLRenderTarget(1, 1, {
-      type: FloatType
+      type: FloatType,
+      colorSpace: SRGBColorSpace
     });
 
     this._whiteTextureTarget = new WebGLRenderTarget(1, 1, {
-      type: FloatType
+      type: FloatType,
+      colorSpace: SRGBColorSpace
     });
   }
 
@@ -290,28 +304,13 @@ export default class LightShaftPass extends Pass {
 
   render(renderer, readBuffer, writeBuffer, deltaTime, maskActive) {
     this.apply(readBuffer.texture, renderer);
-    if (
-      readBuffer.width !== this.tempTexture.width ||
-      readBuffer.height !== this.tempTexture.height
-    ) {
-      this.tempTexture.setSize(readBuffer.width, readBuffer.height);
-    }
-
-    renderer.setRenderTarget(this.tempTexture);
-    this.copyQuad.material.inputBuffer = readBuffer.texture;
-
-    this.copyQuad.render(renderer);
-
-    debugger;
-
     const width = Math.ceil(readBuffer.texture.image.width / 2);
     const height = Math.ceil(readBuffer.texture.image.height / 2);
-    // this.fsQuad.material.inputBuffer = this.resultTexture;
     this.fsQuad.material.uniforms.exposureSampler.value = this.getExposureTexture(width, height);
 
-    this.fsQuad.material.uniforms.textureSampler.value = this.tempTexture.texture;
+    this.fsQuad.material.uniforms.textureSampler.value = readBuffer.texture;
     this.fsQuad.material.uniforms.lightShaftSampler.value = this.resultTexture.texture;
-    renderer.setRenderTarget(readBuffer);
+    renderer.setRenderTarget(writeBuffer);
     this.fsQuad.render(renderer);
   }
 
@@ -377,7 +376,6 @@ export default class LightShaftPass extends Pass {
       // const f = 1 - (screenPos.y + 1) / 2;
 
       // console.log('Sun screen position:', h, f);/
-      debugger;
       const width = Math.ceil(sourceTexture.image.width / 2);
       const height = Math.ceil(sourceTexture.image.height / 2);
       const downSamplerTExture = this._downSampleTexture;
@@ -416,7 +414,6 @@ export default class LightShaftPass extends Pass {
       // const cloudTexture = scene.sky?.cloud?.isEnabled()
       //   ? scene.sky.cloud.cloudTexture
       //   : this._blackTexture;
-      debugger;
       const cloudTexture = sky.cloud.isEnabled()
         ? sky.cloud.cloudTexture
         : this.getBlackTexture(width, height);

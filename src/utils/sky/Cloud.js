@@ -40,11 +40,22 @@ import {
   IcosahedronGeometry,
   DoubleSide,
   SRGBColorSpace,
-  LinearEncoding
+  LinearEncoding,
+  HalfFloatType,
+  Matrix3
 } from 'three';
-import { cloudTrace, cloudShadow, cloudReprojection, cloudUpscale, clouds } from './shaderChunk';
+import {
+  cloudTrace,
+  cloudShadow,
+  cloudShadowTexture,
+  cloudReprojection,
+  cloudUpscale,
+  clouds,
+  cloudReflection
+} from './shader/cloud';
 import { _onAfterRender, _skyTypeChanged } from './const';
 import { getFSGeometry } from './utils';
+import { DirectY } from '../../constants';
 
 var CloudState = {
   densityMultiplier: 0.4,
@@ -60,116 +71,66 @@ export default class Cloud extends EventDispatcher {
   static TRACE_HALF = 1;
   static TRACE_FULL = 2;
 
-  _sky;
-  _perlinNoise;
-  _worleyNoise;
-  _owenScrambledNoise;
-  _rankingTile8SPP;
-  _scramblingTile8SPP;
-  _cloudy = 0.5;
-  set cloudy(density) {
-    this._cloudy = density;
-  }
-  get cloudy() {
-    return this._cloudy;
-  }
-  _cloudMesh;
-  get cloudMesh() {
-    return this._cloudMesh;
-  }
-  _enabled = true;
-  setEnabled(state) {
-    // 设置动态云启动状态
-    this._enabled = !!state;
-    this._cloudMesh.visible = !!state;
-  }
-  isEnabled() {
-    const radius = this._sky.camera.position.distanceTo(this._sky.cameraTarget); // 避免云彩出现其他颜色硬块
-    return this._enabled && this._worleyNoise && this._sky.isDynamic() && radius < 300000;
-  }
-  fullResolution = new Vector2();
-  halfResolution = new Vector2();
-  quaterResolution = new Vector2();
-  traceResolution = new Vector2();
-  cloudReprojectionResolution = new Vector2();
-  _traceQuality = Cloud.TRACE_QUARTER;
-  _cloudCastShadow = true;
-  _previousViewProjection = new Matrix4();
-  _currentViewProjection = new Matrix4();
-  get traceQuality() {
-    return this._traceQuality;
-  }
-  set traceQuality(quality) {
-    // 渲染分辨率质量
-    if (this._traceQuality !== quality) {
-      this._traceQuality = quality;
-      this.resize();
-    }
-  }
-  get cloudCastShadow() {
-    return this._cloudCastShadow;
-  }
-  set cloudCastShadow(flag) {
-    this._cloudCastShadow = flag;
-  }
-  _cloudTraceMRT;
-  _cloudReprojectionMRTA;
-  _cloudReprojectionMRTB;
-  _cloudFinalMRT;
-  get cloudTexture() {
-    return this._cloudFinalMRT.texture?.[0];
-  }
-  get cloudDepthTexture() {
-    return this._cloudFinalMRT.texture?.[1];
-  }
-  _cloudShadowResolution = new Vector2(512, 512);
-  _cloudShadowScale = new Vector2(1e4, 1e4);
-  get cloudShadowResolution() {
-    return this._cloudShadowResolution;
-  }
-  set cloudShadowResolution(res) {
-    this._cloudShadowResolution = res;
-  }
-  get cloudShadowScale() {
-    return this._cloudShadowScale;
-  }
-  _cloudShadowTexture;
-  get cloudShadowTexture() {
-    return this._cloudShadowTexture;
-  }
-  _cloudTraceWrapper;
-  _cloudReprojectionWrapper;
-  _cloudUpscaleWrapper;
-  _cloudShadowWrapper;
-  _cloudReflectionMaterial;
-  cloudType = 0;
-  useAdvancedProperties = true;
-  densityMultiplier = CloudState.densityMultiplier;
-  _shapeFactor = CloudState.shapeFactor;
-  get shapeFactor() {
-    return this._shapeFactor;
-  }
-  set shapeFactor(e) {
-    this.useAdvancedProperties && (this._shapeFactor = e);
-  }
-  shapeScale = CloudState.shapeScale;
-  shapeOffset = CloudState.shapeOffset;
-  erosionFactor = CloudState.erosionFactor;
-  erosionScale = CloudState.erosionScale;
-  lowestCloudAltitude = 1500;
-  cloudThickness = 8e3;
-  globalWindSpeed = 1e3;
-  verticalShapeWindSpeed = 0.5 * 10;
-  verticalErosionWindSpeed = 0.1 * 10;
-  windDirection = new Vector2(1, 0);
-  scatteringTint = new Vector4(0, 0, 0, 1);
-  numPrimarySteps = 64;
-  numLightSteps = 8;
-
   constructor(sky) {
     super();
+    window.cloud = this;
     this._sky = sky;
+    this._perlinNoise = null;
+    this._worleyNoise = null;
+    this._blueNoise = null;
+    this._cirrusTexture = null;
+    this._defaultDensityTexture = null;
     this.loadTextures();
+
+    this._cloudy = 0.5;
+    this._enabled = true;
+    // init
+    this.fullResolution = new Vector2();
+    this.halfResolution = new Vector2();
+    this.quaterResolution = new Vector2();
+    this.traceResolution = new Vector2();
+    this.cloudReprojectionResolution = new Vector2();
+    this._traceQuality = Cloud.TRACE_QUARTER;
+    // tofix
+    this._cloudCastShadow = true;
+
+    this._previousViewProjection = new Matrix4();
+    this._currentViewProjection = new Matrix4();
+    this._cloudShadowResolution = new Vector2(512, 512);
+    this._cloudShadowScale = new Vector2(50000, 15000);
+    this.lightningPositions = [];
+    this.lightningRanges = [];
+    this.lightningStrengths = [];
+    this.useAdvancedProperties = false;
+    this._useDensityMap = false;
+    this.densityMultiplier = CloudState.densityMultiplier;
+    this._shapeFactor = CloudState.shapeFactor;
+    this.shapeScale = CloudState.shapeScale; // [XN]
+
+    this.shapeOffset = CloudState.shapeOffset;
+    this.erosionFactor = CloudState.erosionFactor;
+    this.erosionScale = CloudState.erosionScale; // [qN]
+    this.volumnStartDistance = 1500; // [ZN]
+    this.volumnEndDistance = 8000; // [KN]
+    this._windSpeed = 5000; // 风速
+    this.windDirection = new Vector2(1, 0);
+    this._verticalShapeWindSpeed = 1000; //
+    this._verticalErosionWindSpeed = 50; // [eB]
+    this.scatteringTint = new Vector4(0, 0, 0, 1); // 云层颜色
+    // this.numPrimarySteps = 48;
+    this.numPrimarySteps = 64;
+
+    this.numLightSteps = 8;
+    this.cirrusCoverage = 0.6; // 卷云占比
+    this.cirrusRain = 2; // 卷云密度
+    this.cirrusType = 0; // 卷云类型
+    this._pingpong = 0; //
+    this._temporalFrameIndex = null;
+    this._subPixelIndex = null;
+
+    this.lowestCloudAltitude = 1500;
+    this.cloudThickness = 80000;
+    this.globalWindSpeed = 1e3;
 
     this._sky.addEventListener(_skyTypeChanged.type, () => {
       this.setEnabled(this.isEnabled());
@@ -187,39 +148,41 @@ export default class Cloud extends EventDispatcher {
       2,
       [FloatType, FloatType],
       [RGBAFormat, RedFormat],
-      ['_CloudHalfTextureRW', '_CloudDepthTextureRW']
+      ['CurrentCloudLightingTexture', 'CurrentCloudDepthTexture']
     );
     this._cloudTraceWrapper = new FullScreenQuad(
       new ShaderMaterial({
         name: 'cloudTraceWrapper',
         uniforms: cloudTrace.uniforms,
+        vertexShader: cloudTrace.vertexShader,
         fragmentShader: cloudTrace.fragmentShader
       })
     );
-    this._cloudTraceWrapper.material.defines._RENDER_FOR_SKY = '';
+    this._cloudTraceWrapper.material.defines._RENDER_FOR_SKY = 1;
     this._cloudTraceWrapper.material.onBeforeRender = () => {
       cloudTrace.uniforms.iTime.value = this._sky.frameTime;
       cloudTrace.uniforms.renderForReflection.value = false;
       cloudTrace.uniforms.needReprojection.value = this.traceQuality < Cloud.TRACE_FULL;
-      cloudTrace.uniforms.iResolution.value = this.traceResolution;
+      cloudTrace.uniforms.uResolution.value = this.traceResolution;
       cloudTrace.uniforms.cameraPos.value = camera.position;
       cloudTrace.uniforms.cameraTarget.value = this._sky.cameraTarget;
       cloudTrace.uniforms.cameraFov.value = MathUtils.degToRad(this._sky.camera.fov);
       cloudTrace.uniforms.cameraUp.value = this._sky._cameraUp;
-      cloudTrace.uniforms._AccumulationFrameIndex.value = this._accumulationFrameIndex;
-      cloudTrace.uniforms._SubPixelIndex.value = this._subPixelIndex;
+      cloudTrace.uniforms.uTemporalFrameIndex.value = this._temporalFrameIndex;
+      cloudTrace.uniforms.uSubPixelIndex.value = this._subPixelIndex;
       cloudTrace.uniforms.cameraClip.value = this._sky.cameraClip;
-      cloudTrace.uniforms.sunDirection.value = this._sky.sunDirection;
+      cloudTrace.uniforms.mainLightDirection.value = this._sky.sunDirection;
       cloudTrace.uniforms.sunColor.value = this._sky.sunColor;
 
-      cloudTrace.uniforms.skyExposure.value = this._sky.skyExposure;
+      cloudTrace.uniforms.mainLightIntensity.value = this._sky.mainLightIntensity;
       cloudTrace.uniforms.SunOnGroundColor.value = this._sky.sunLight.color;
-      cloudTrace.uniforms._Worley128RGBA.value = this._worleyNoise;
-      cloudTrace.uniforms._ErosionNoise.value = this._perlinNoise;
-      cloudTrace.uniforms._OwenScrambledTexture.value = this._owenScrambledNoise;
-      cloudTrace.uniforms._RankingTileXSPP.value = this._rankingTile8SPP;
-      cloudTrace.uniforms._ScramblingTileXSPP.value = this._scramblingTile8SPP;
-      cloudTrace.uniforms._DistantSkyLut.value = this._sky.atmosphere.distantSkyLUT.texture;
+
+      cloudTrace.uniforms.Worley128RGBA.value = this._worleyNoise;
+      cloudTrace.uniforms.ErosionNoiseR.value = this._perlinNoise;
+      cloudTrace.uniforms.uBlueNoise.value = this._blueNoise;
+      cloudTrace.uniforms.CirrusRGB.value = this._cirrusTexture;
+      cloudTrace.uniforms.DensityRGB.value = this._defaultDensityTexture;
+      cloudTrace.uniforms.uDistantSkyLut.value = this._sky.atmosphere.distantSkyLUT.texture;
       cloudTrace.uniforms.tSampler.value = this._sky.atmosphere.transmittanceLUT.texture;
       cloudTrace.uniforms.msSampler.value = this._sky.atmosphere.multiScatteringLUT.texture;
       cloudTrace.uniforms.aerialPerspectiveEnabled.value =
@@ -228,42 +191,12 @@ export default class Cloud extends EventDispatcher {
 
       this.updateCloudOptionUniforms(cloudTrace.uniforms);
       this._sky.atmosphere.updateScatteringUniforms(cloudTrace.uniforms);
-      if (this._sky.fog) this._sky.fog.updateEffect(cloudTrace.uniforms);
+      // if (this._sky.fog) this._sky.fog.updateEffect(cloudTrace.uniforms);
     };
     // this._cloudTraceWrapper.material.__id = 123;
-    // shadow
-    this._cloudShadowTexture = new WebGLRenderTarget(
-      this.cloudShadowResolution.x,
-      this.cloudShadowResolution.y,
-      {
-        type: FloatType, // UnsignedShortType FloatType
-        depthBuffer: false,
-        generateMipmaps: true
-      }
-    );
-    this._cloudShadowWrapper = new FullScreenQuad(
-      new ShaderMaterial({
-        name: 'cloudShadow',
-        uniforms: cloudShadow.uniforms,
-        fragmentShader: cloudShadow.fragmentShader
-      })
-    );
-    this._cloudShadowWrapper.material.onBeforeRender = () => {
-      cloudShadow.uniforms.iTime.value = this._sky.frameTime;
-      cloudShadow.uniforms._ShadowResolution.value = this.cloudShadowResolution;
-      cloudShadow.uniforms._CloudsShadowScale.value = this.cloudShadowScale;
-      cloudShadow.uniforms._CloudShadowSunOrigin.value = this._sky.sunLight.position;
-      cloudShadow.uniforms._CloudShadowSunForward.value = this._sky.sunDirection;
-      cloudShadow.uniforms.cameraPos.value = camera.position;
-      cloudShadow.uniforms.cameraClip.value = this._sky.cameraClip;
-      cloudShadow.uniforms._Worley128RGBA.value = this._worleyNoise;
-      cloudShadow.uniforms._ErosionNoise.value = this._perlinNoise;
-      cloudShadow.uniforms.sunDirection.value = this._sky.sunDirection;
-      cloudShadow.uniforms.sunColor.value = this._sky.sunColor;
-      cloudShadow.uniforms.SunOnGroundColor.value = this._sky.sunLight.color;
 
-      this.updateCloudOptionUniforms(cloudShadow.uniforms);
-    };
+    // 设置阴影
+    // this._cloudMesh.castShadow = true;
 
     this._cloudReprojectionMRTA = this.createMultiRenderTarget(
       {
@@ -271,7 +204,7 @@ export default class Cloud extends EventDispatcher {
         height: this.cloudReprojectionResolution.y
       },
       2,
-      [FloatType, FloatType],
+      [HalfFloatType, HalfFloatType],
       [RGBAFormat, RGBAFormat],
       ['_CloudsLightingTextureRW', '_CloudsAdditionalTextureRW']
     );
@@ -281,7 +214,7 @@ export default class Cloud extends EventDispatcher {
         height: this.cloudReprojectionResolution.y
       },
       2,
-      [FloatType, FloatType],
+      [HalfFloatType, HalfFloatType],
       [RGBAFormat, RGBAFormat],
       ['_CloudsLightingTextureRW', '_CloudsAdditionalTextureRW']
     );
@@ -289,16 +222,22 @@ export default class Cloud extends EventDispatcher {
       new ShaderMaterial({
         name: 'cloudReprojection',
         uniforms: cloudReprojection.uniforms,
+        vertexShader: cloudReprojection.vertexShader,
         fragmentShader: cloudReprojection.fragmentShader
       })
     );
+    let preSunDirection = new Vector3();
+    let cameraDirection = new Vector3();
+    let preCameraDirection = new Vector3();
+    let preCameraPosition = new Vector3();
     this._cloudReprojectionWrapper.material.onBeforeRender = () => {
-      cloudReprojection.uniforms.iResolution.value = this.cloudReprojectionResolution;
+      cloudReprojection.uniforms.uResolution.value = this.cloudReprojectionResolution;
       cloudReprojection.uniforms.iTime.value = this._sky.frameTime;
-      cloudReprojection.uniforms._AccumulationFrameIndex.value = this._accumulationFrameIndex;
-      cloudReprojection.uniforms._SubPixelIndex.value = this._subPixelIndex;
+      cloudReprojection.uniforms.uTemporalFrameIndex.value = this._temporalFrameIndex;
+      cloudReprojection.uniforms.uSubPixelIndex.value = this._subPixelIndex;
       cloudReprojection.uniforms.cameraPos.value = camera.position;
       cloudReprojection.uniforms.cameraTarget.value = this._sky.cameraTarget;
+      cloudReprojection.uniforms.cameraUp.value = this._sky._cameraUp;
       cloudReprojection.uniforms.cameraFov.value = MathUtils.degToRad(this._sky.camera.fov);
       cloudReprojection.uniforms.viewProjection.value = this._currentViewProjection;
       cloudReprojection.uniforms.previousViewProjection.value = this._previousViewProjection;
@@ -308,12 +247,27 @@ export default class Cloud extends EventDispatcher {
         ? -1
         : 1;
 
-      cloudReprojection.uniforms._CloudsLightingTexture.value = this._cloudTraceMRT.texture[0];
-      cloudReprojection.uniforms._CloudsDepthTexture.value = this._cloudTraceMRT.texture[1];
+      const cameraPosition = camera.position;
+      const targetPosition = this._sky.cameraTarget;
+      cameraDirection.subVectors(targetPosition, cameraPosition).normalize();
+      const cameraDiff = MathUtils.clamp(cameraDirection.dot(preCameraDirection), 0, 1);
+      preCameraDirection.copy(cameraDirection);
+
+      const sunDirection = this._sky.sunDirection;
+      const sunDiff = MathUtils.clamp(sunDirection.dot(preSunDirection), 0, 1);
+      preSunDirection.copy(sunDirection);
+
+      let historySimilarity = MathUtils.clamp((cameraDiff * sunDiff - 0.9) / 0.1, 0, 1);
+      if (cameraPosition.distanceTo(preCameraPosition) > 100) historySimilarity = 0.9999;
+      preCameraPosition.copy(cameraPosition);
+
+      cloudReprojection.uniforms.historySimilarity.value = historySimilarity;
+      cloudReprojection.uniforms.CurrentCloudLightingTexture.value = this._cloudTraceMRT.texture[0];
+      cloudReprojection.uniforms.CurrentCloudDepthTexture.value = this._cloudTraceMRT.texture[1];
 
       const mrt = this._pingpong ? this._cloudReprojectionMRTA : this._cloudReprojectionMRTB;
-      cloudReprojection.uniforms._HistoryVolumetricClouds0Texture.value = mrt.texture[0];
-      cloudReprojection.uniforms._HistoryVolumetricClouds1Texture.value = mrt.texture[1];
+      cloudReprojection.uniforms.LastCloudLightingTexture.value = mrt.texture[0];
+      cloudReprojection.uniforms.LastCloudInfoTexture.value = mrt.texture[1];
     };
 
     // 最终输出
@@ -323,7 +277,7 @@ export default class Cloud extends EventDispatcher {
         height: this.fullResolution.y
       },
       2,
-      [FloatType, FloatType],
+      [HalfFloatType, HalfFloatType],
       [RGBAFormat, RedFormat],
       ['_CloudsLightingTexture', '_CloudsDepthTexture']
     );
@@ -331,23 +285,26 @@ export default class Cloud extends EventDispatcher {
       new ShaderMaterial({
         name: 'cloudUpscaleWrapper',
         uniforms: cloudUpscale.uniforms,
+        vertexShader: cloudUpscale.vertexShader,
         fragmentShader: cloudUpscale.fragmentShader
       })
     );
     this._cloudUpscaleWrapper.material.onBeforeRender = () => {
-      cloudUpscale.uniforms.iResolution.value = this.fullResolution;
+      cloudUpscale.uniforms.uResolution.value = this.fullResolution;
       cloudUpscale.uniforms.iTime.value = this._sky.frameTime;
-      cloudUpscale.uniforms._AccumulationFrameIndex.value = this._accumulationFrameIndex;
-      cloudUpscale.uniforms._SubPixelIndex.value = this._subPixelIndex;
+      cloudUpscale.uniforms.uTemporalFrameIndex.value = this._temporalFrameIndex;
+      cloudUpscale.uniforms.uSubPixelIndex.value = this._subPixelIndex;
       cloudUpscale.uniforms.cameraPos.value = camera.position;
       cloudUpscale.uniforms.cameraTarget.value = this._sky.cameraTarget;
+      cloudUpscale.uniforms.cameraUp.value = this._sky._cameraUp;
+
       cloudUpscale.uniforms.cameraFov.value = MathUtils.degToRad(camera.fov);
       cloudUpscale.uniforms.cameraClip.value = this._sky.cameraClip;
 
       const mrt = this._pingpong ? this._cloudReprojectionMRTB : this._cloudReprojectionMRTA;
       cloudUpscale.uniforms._VolumetricCloudsTexture.value = mrt.texture[0];
-      cloudUpscale.uniforms._DepthStatusTexture.value = mrt.texture[1];
-      cloudUpscale.uniforms._DepthTexture.value = this._sky.depthRenderer.getDepthMap().texture;
+      cloudUpscale.uniforms.CloudInfoTexture.value = mrt.texture[1];
+      cloudUpscale.uniforms.SceneDepthTexture.value = this._sky.depthRenderer.getDepthMap().texture;
       cloudUpscale.uniforms.shouldUpscale.value = this._traceQuality == Cloud.TRACE_QUARTER;
     };
 
@@ -361,68 +318,240 @@ export default class Cloud extends EventDispatcher {
     this._cloudsMaterial.onBeforeRender = () => {
       clouds.uniforms.cameraPos.value = camera.position;
       clouds.uniforms.cameraTarget.value = this._sky.cameraTarget;
+      clouds.uniforms.cameraUp.value = this._sky._cameraUp;
       clouds.uniforms.cameraFov.value = MathUtils.degToRad(this._sky.camera.fov);
       clouds.uniforms.cameraClip.value = this._sky.cameraClip;
-      clouds.uniforms._DepthTexture.value = this._sky.depthRenderer.getDepthMap().texture;
+      clouds.uniforms.SceneDepthTexture.value = this._sky.depthRenderer.getDepthMap().texture;
+      clouds.uniforms.shouldUpscale.value = this._traceQuality == Cloud.TRACE_QUARTER;
       clouds.uniforms._CloudLightingTexture.value = this._cloudFinalMRT.texture[0];
       clouds.uniforms._CloudDepthTexture.value = this._cloudFinalMRT.texture[1];
     };
 
     this._cloudMesh.material = this._cloudsMaterial;
+
+    // shadow
+    this._cloudShadowTexture = new WebGLRenderTarget(
+      this.cloudShadowResolution.x,
+      this.cloudShadowResolution.y,
+      {
+        type: HalfFloatType, // UnsignedShortType FloatType
+        depthBuffer: false,
+        generateMipmaps: true,
+        minFilter: LinearMipmapLinearFilter,
+        magFilter: LinearFilter
+      }
+    );
+    this._cloudShadowWrapper = new FullScreenQuad(
+      new ShaderMaterial({
+        name: 'cloudShadowTexture',
+        uniforms: cloudShadowTexture.uniforms,
+        vertexShader: cloudShadowTexture.vertexShader,
+        fragmentShader: cloudShadowTexture.fragmentShader
+      })
+    );
+    this._cloudShadowWrapper.material.onBeforeRender = () => {
+      cloudShadowTexture.uniforms.iTime.value = this._sky.frameTime;
+      cloudShadowTexture.uniforms._ShadowResolution.value = this.cloudShadowResolution;
+      cloudShadowTexture.uniforms._CloudsShadowScale.value = this.cloudShadowScale;
+      cloudShadowTexture.uniforms._CloudShadowSunOrigin.value = this._sky.sunLight.position;
+      cloudShadowTexture.uniforms._CloudShadowSunForward.value = this._sky.sunDirection;
+      cloudShadowTexture.uniforms.cameraPos.value = camera.position;
+      cloudShadowTexture.uniforms.cameraClip.value = this._sky.cameraClip;
+      cloudShadowTexture.uniforms.sunPosition.value = this._sky.sunDirection;
+      cloudShadowTexture.uniforms.sunColor.value = this._sky.sunColor;
+      cloudShadowTexture.uniforms.SunOnGroundColor.value = this._sky.sunLight.color;
+
+      cloudShadowTexture.uniforms.Worley128RGBA.value = this._worleyNoise;
+      cloudShadowTexture.uniforms.ErosionNoiseR.value = this._perlinNoise;
+      cloudShadowTexture.uniforms.DensityRGB.value = this._defaultDensityTexture;
+      cloudShadowTexture.uniforms.CirrusRGB.value = this._cirrusTexture;
+      this.updateCloudOptionUniforms(cloudShadowTexture.uniforms);
+    };
+
+    const cloudShadowMaterial = new ShaderMaterial({
+      name: 'customShadowMaterial',
+      // uniforms: cloudShadow.uniforms,
+      // vertexShader: cloudShadow.vertexShader,
+      // fragmentShader: cloudShadow.fragmentShader
+      ...cloudShadow
+    });
+
+    const shadowDirection = new Vector3();
+    const sunRight = new Vector3();
+    const sunUp = new Vector3();
+    const invertedLightTransformMatrix = new Matrix4();
+    cloudShadowMaterial.onBeforeRender = () => {
+      shadowDirection.copy(this.sky.sunDirection);
+      if (shadowDirection.y === -1) {
+        shadowDirection.x = 1e-5;
+        shadowDirection.z = 0;
+      }
+      // let sunRight = MathUtils.cross(DirectY, shadowDirection).normalize();
+      sunRight.crossVectors(DirectY, shadowDirection).normalize();
+      sunUp.crossVectors(shadowDirection, sunRight).normalize();
+      const { x, y, z } = shadowDirection;
+      const sunPosition = this.sky.sunLight.position;
+      cloudShadow.uniforms.invertedLightTransformMatrix.value = invertedLightTransformMatrix
+        .copy(this.sky.sunLight.shadow.matrix)
+        .invert();
+
+      cloudShadow.uniforms.sunPosition.value = sunPosition;
+      cloudShadow.uniforms.sunDirection.value = shadowDirection;
+      cloudShadow.uniforms.sunRight.value = sunRight;
+      cloudShadow.uniforms.sunUp.value = sunUp;
+      cloudShadow.uniforms.shadowPlaneParam.value = new Vector4(
+        x,
+        y,
+        z,
+        -x * sunPosition.x - y * sunPosition.y - z * sunPosition.z
+      );
+      cloudShadow.uniforms.cloudShadowSampler.value = this.cloudShadowTexture;
+      cloudShadow.uniforms.cloudAltitude.value = this.lowestCloudAltitude;
+      cloudShadow.uniforms.scale.value = this.cloudShadowScale;
+    };
+
+    this._cloudsMaterial.customDepthMaterial = cloudShadowMaterial;
+
     this._cloudReflectionMaterial = new ShaderMaterial({
-      uniforms: cloudTrace.uniforms,
-      vertexShader: clouds.vertexShader,
-      fragmentShader: cloudTrace.fragmentShader,
+      name: 'cloudReflectionMaterial',
+      uniforms: cloudReflection.uniforms,
+      vertexShader: cloudReflection.vertexShader,
+      fragmentShader: cloudReflection.fragmentShader,
       transparent: true,
       premultipliedAlpha: true
     });
     // this._cloudMesh.material = this._cloudReflectionMaterial;
     this._cloudReflectionMaterial.onBeforeRender = () => {
-      cloudTrace.uniforms.iTime.value = this._sky.frameTime;
-      cloudTrace.uniforms.renderForReflection.value = true;
-      // cloudTrace.uniforms.renderForReflection.value = false;
+      cloudReflection.uniforms.iTime.value = this._sky.frameTime;
+      // cloudReflection.uniforms.renderForReflection.value = true;
 
-      cloudTrace.uniforms.needReprojection.value = this.traceQuality < Cloud.TRACE_FULL;
-      // cloudTrace.uniforms.iResolution.value = this.traceResolution;
-      // cloudTrace.uniforms.iResolution.value = this._sky.captureResolution;
-      // cloudTrace.uniforms.cameraPos.value = camera.position;
-      // cloudTrace.uniforms.cameraTarget.value = this._sky.cameraTarget;
-      // cloudTrace.uniforms.cameraFov.value = MathUtils.degToRad(this._sky.camera.fov);
-      // cloudTrace.uniforms.cameraUp.value = this._sky._cameraUp;
-
-      cloudTrace.uniforms._AccumulationFrameIndex.value = this._accumulationFrameIndex;
-      cloudTrace.uniforms._SubPixelIndex.value = this._subPixelIndex;
-      cloudTrace.uniforms.cameraClip.value = this._sky.cameraClip;
-      cloudTrace.uniforms.sunDirection.value = this._sky.sunDirection;
-      cloudTrace.uniforms.sunColor.value = this._sky.sunColor;
-      cloudTrace.uniforms.skyExposure.value = this._sky.skyExposure;
-      cloudTrace.uniforms.SunOnGroundColor.value = this._sky.sunLight.color;
-      cloudTrace.uniforms._Worley128RGBA.value = this._worleyNoise;
-      cloudTrace.uniforms._ErosionNoise.value = this._perlinNoise;
-      cloudTrace.uniforms._OwenScrambledTexture.value = this._owenScrambledNoise;
-      cloudTrace.uniforms._RankingTileXSPP.value = this._rankingTile8SPP;
-      cloudTrace.uniforms._ScramblingTileXSPP.value = this._scramblingTile8SPP;
-      cloudTrace.uniforms._DistantSkyLut.value = this._sky.atmosphere.distantSkyLUT.texture;
-      cloudTrace.uniforms.tSampler.value = this._sky.atmosphere.transmittanceLUT.texture;
-      cloudTrace.uniforms.msSampler.value = this._sky.atmosphere.multiScatteringLUT.texture;
-      cloudTrace.uniforms.aerialPerspectiveEnabled.value =
+      cloudReflection.uniforms.uTemporalFrameIndex.value = this._temporalFrameIndex;
+      cloudReflection.uniforms.uSubPixelIndex.value = this._subPixelIndex;
+      cloudReflection.uniforms.cameraClip.value = this._sky.cameraClip;
+      cloudReflection.uniforms.mainLightDirection.value = this._sky.sunDirection;
+      cloudReflection.uniforms.sunColor.value = this._sky.sunColor;
+      cloudReflection.uniforms.mainLightIntensity.value = this._sky.mainLightIntensity;
+      cloudReflection.uniforms.SunOnGroundColor.value = this._sky.sunLight.color;
+      cloudReflection.uniforms.Worley128RGBA.value = this._worleyNoise;
+      cloudReflection.uniforms.ErosionNoiseR.value = this._perlinNoise;
+      cloudReflection.uniforms.CirrusRGB.value = this._cirrusTexture;
+      cloudReflection.uniforms.DensityRGB.value = this._defaultDensityTexture;
+      cloudReflection.uniforms.uBlueNoise.value = this._blueNoise;
+      cloudReflection.uniforms.uDistantSkyLut.value = this._sky.atmosphere.distantSkyLUT.texture;
+      cloudReflection.uniforms.tSampler.value = this._sky.atmosphere.transmittanceLUT.texture;
+      cloudReflection.uniforms.msSampler.value = this._sky.atmosphere.multiScatteringLUT.texture;
+      cloudReflection.uniforms.aerialPerspectiveEnabled.value =
         this._sky.atmosphere.aerialPerspectiveEnabled;
-      cloudTrace.uniforms.useRightHandedSystem.value = this._sky.useRightHandedSystem ? -1 : 1;
+      cloudReflection.uniforms.useRightHandedSystem.value = this._sky.useRightHandedSystem ? -1 : 1;
 
-      this.updateCloudOptionUniforms(cloudTrace.uniforms);
-      this._sky.atmosphere.updateScatteringUniforms(cloudTrace.uniforms);
+      this.updateCloudOptionUniforms(cloudReflection.uniforms);
+      this._sky.atmosphere.updateScatteringUniforms(cloudReflection.uniforms);
 
-      cloudTrace.uniforms.renderForReflection.value = true;
-      cloudTrace.uniforms.iResolution.value = this._sky._captureResolution;
-      cloudTrace.uniforms.cameraPos.value = this._sky._captureCameraPosition;
-      cloudTrace.uniforms.cameraTarget.value = this._sky._captureCameraTarget;
-      cloudTrace.uniforms.cameraFov.value = MathUtils.degToRad(this._sky._captureCamerafov);
-      cloudTrace.uniforms.cameraUp.value = this._sky._cameraUp;
+      cloudReflection.uniforms.renderForReflection.value = true;
+      cloudReflection.uniforms.uResolution.value = this._sky._captureResolution;
+      cloudReflection.uniforms.cameraPos.value = this._sky._captureCameraPosition;
+      cloudReflection.uniforms.cameraTarget.value = this._sky._captureCameraTarget;
+      cloudReflection.uniforms.cameraFov.value = MathUtils.degToRad(this._sky._captureCamerafov);
+      cloudReflection.uniforms.cameraUp.value = this._sky._cameraUp;
 
       // this.updateCloudOptionUniforms(cloudTrace.uniforms);
       // this._sky.atmosphere.updateScatteringUniforms(cloudTrace.uniforms);
       // if (this._sky.fog) this._sky.fog.updateEffect(cloudTrace.uniforms);
     };
+  }
+
+  set densityTexture(texture) {
+    texture
+      ? ((this._densityTexture = texture), (this._useDensityMap = !![]))
+      : ((this._densityTexture = this._defaultDensityTexture), (this._useDensityMap = ![]));
+  }
+
+  set windSpeed(v) {
+    this._windSpeed = v;
+    this._verticalShapeWindSpeed = this._windSpeed * 10;
+    this._verticalErosionWindSpeed = this._windSpeed;
+  }
+
+  get windSpeed() {
+    return this._windSpeed;
+  }
+
+  get cloudMesh() {
+    return this._cloudMesh;
+  }
+
+  set cloudy(density) {
+    this._cloudy = density;
+  }
+  get cloudy() {
+    return this._cloudy;
+  }
+
+  get cloudMesh() {
+    return this._cloudMesh;
+  }
+
+  setEnabled(state) {
+    // 设置动态云启动状态
+    this._enabled = !!state;
+    this._cloudMesh.visible = !!state;
+  }
+
+  isEnabled() {
+    const radius = this._sky.camera.position.distanceTo(this._sky.cameraTarget); // 避免云彩出现其他颜色硬块
+    return this._enabled && this._worleyNoise && this._sky.isDynamic() && radius < 300000;
+  }
+
+  get traceQuality() {
+    return this._traceQuality;
+  }
+  set traceQuality(quality) {
+    // 渲染分辨率质量
+    if (this._traceQuality !== quality) {
+      this._traceQuality = quality;
+      this.resize();
+    }
+  }
+  get cloudCastShadow() {
+    return this._cloudCastShadow;
+  }
+  set cloudCastShadow(flag) {
+    this._cloudCastShadow = flag;
+  }
+
+  get cloudTexture() {
+    return this._cloudFinalMRT.texture?.[0];
+  }
+  get cloudDepthTexture() {
+    return this._cloudFinalMRT.texture?.[1];
+  }
+  get cloudShadowResolution() {
+    return this._cloudShadowResolution;
+  }
+  set cloudShadowResolution(res) {
+    this._cloudShadowResolution = res;
+  }
+  get cloudShadowScale() {
+    return this._cloudShadowScale;
+  }
+  _cloudShadowTexture;
+  get cloudShadowTexture() {
+    return this._cloudShadowTexture;
+  }
+
+  set shapeFactor(c) {
+    this.useAdvancedProperties && (this._shapeFactor = c);
+  }
+
+  get shapeFactor() {
+    return this._shapeFactor;
+  }
+  _shapeFactor = CloudState.shapeFactor;
+  get shapeFactor() {
+    return this._shapeFactor;
+  }
+  set shapeFactor(e) {
+    this.useAdvancedProperties && (this._shapeFactor = e);
   }
 
   switch() {
@@ -437,16 +566,16 @@ export default class Cloud extends EventDispatcher {
     this._sky.camera.updateMatrixWorld();
     // vp
     this._previousViewProjection.copy(this._currentViewProjection);
-    const _matrix = this._sky.camera.matrixWorld.clone();
-    _matrix.elements[0] *= -1;
-    _matrix.elements[1] *= -1;
-    _matrix.elements[2] *= -1;
-    _matrix.elements[3] *= -1;
-    _matrix.elements[8] *= -1;
-    _matrix.elements[9] *= -1;
-    _matrix.elements[10] *= -1;
-    _matrix.elements[11] *= -1;
-    // 当前相机的vp矩阵
+    // const _matrix = this._sky.camera.matrixWorld.clone();
+    // _matrix.elements[0] *= -1;
+    // _matrix.elements[1] *= -1;
+    // _matrix.elements[2] *= -1;
+    // _matrix.elements[3] *= -1;
+    // _matrix.elements[8] *= -1;
+    // _matrix.elements[9] *= -1;
+    // _matrix.elements[10] *= -1;
+    // _matrix.elements[11] *= -1;
+    // // 当前相机的vp矩阵
     // _matrix.multiplyMatrices(_matrix, this._sky.camera.matrixWorld );
     // this._currentViewProjection.multiplyMatrices( PerspectiveFovLHToRef(this._sky.camera), _matrix.clone().invert() );
     this._currentViewProjection.multiplyMatrices(
@@ -454,6 +583,7 @@ export default class Cloud extends EventDispatcher {
       this._sky.camera.matrixWorldInverse
     );
   }
+
   resize() {
     let resX = this._sky.skyResolution.x,
       resY = this._sky.skyResolution.y;
@@ -487,7 +617,9 @@ export default class Cloud extends EventDispatcher {
 
     this._cloudFinalMRT.setSize(this.fullResolution.x, this.fullResolution.y);
   }
+
   loadTextures() {
+    this._sky.publicPath = '/src/utils/sky/assets/';
     let scene = this._sky.scene;
     this._cloudMesh = new Mesh(getFSGeometry());
     scene.add(this._cloudMesh);
@@ -499,7 +631,7 @@ export default class Cloud extends EventDispatcher {
 
     const path = this._sky.publicPath;
 
-    loader.load(path + 'perlinNoise.icon', t => {
+    loader.load(path + 'PerlinNoise32RGB.tga', t => {
       let texture = new Uint8Array(t.image.data);
 
       this._perlinNoise = new Data3DTexture(texture, 32, 32, 32, {
@@ -508,12 +640,13 @@ export default class Cloud extends EventDispatcher {
       this._perlinNoise.minFilter = LinearMipmapLinearFilter;
       this._perlinNoise.magFilter = LinearFilter;
       this._perlinNoise.generateMipmaps = true;
-      this._perlinNoise.anisotropy = 16;
+      // this._perlinNoise.anisotropy = 1;
+      this._perlinNoise.anisotropy = 1;
       this._perlinNoise.wrapS = this._perlinNoise.wrapT = this._perlinNoise.wrapR = RepeatWrapping;
       this._perlinNoise.needsUpdate = true;
     });
 
-    loader.load(path + 'worleyNoise.icon', t => {
+    loader.load(path + 'WorleyNoise128RGB.tga', t => {
       let texture = new Uint8Array(t.image.data);
       this._worleyNoise = new Data3DTexture(texture, 128, 128, 128, {
         type: UnsignedIntType
@@ -521,30 +654,31 @@ export default class Cloud extends EventDispatcher {
       this._worleyNoise.minFilter = LinearMipmapLinearFilter;
       this._worleyNoise.magFilter = LinearFilter;
       this._worleyNoise.generateMipmaps = true;
-      this._worleyNoise.anisotropy = 16;
+      this._worleyNoise.anisotropy = 1;
+      // this._worleyNoise.anisotropy = 1;
       this._worleyNoise.wrapS = this._worleyNoise.wrapT = this._worleyNoise.wrapR = RepeatWrapping;
       this._worleyNoise.needsUpdate = true;
     });
 
     loader = new TextureLoader();
-    this._owenScrambledNoise = loader.load(path + 'owenScrambledNoise.png');
-    this._rankingTile8SPP = loader.load(path + 'rankingTile8SPP.png');
-    this._scramblingTile8SPP = loader.load(path + 'scramblingTile8SPP.png');
+    this._blueNoise = loader.load(path + 'BlueNoise.png');
+    this._cirrusTexture = loader.load(path + 'Cirrus.png');
+    this._defaultDensityTexture = loader.load(path + 'CloudShape.png');
 
-    this._owenScrambledNoise.wrapS = this._owenScrambledNoise.wrapT = RepeatWrapping;
-    this._rankingTile8SPP.wrapS = this._rankingTile8SPP.wrapT = RepeatWrapping;
-    this._scramblingTile8SPP.wrapS = this._scramblingTile8SPP.wrapT = RepeatWrapping;
+    this._blueNoise.wrapS = this._blueNoise.wrapT = RepeatWrapping;
+    this._cirrusTexture.wrapS = this._cirrusTexture.wrapT = RepeatWrapping;
+    this._defaultDensityTexture.wrapS = this._defaultDensityTexture.wrapT = RepeatWrapping;
 
-    this._owenScrambledNoise.minFilter = LinearMipmapLinearFilter;
-    this._owenScrambledNoise.magFilter = LinearFilter;
-    this._rankingTile8SPP.minFilter = LinearMipmapLinearFilter;
-    this._rankingTile8SPP.magFilter = LinearFilter;
-    this._scramblingTile8SPP.minFilter = LinearMipmapLinearFilter;
-    this._scramblingTile8SPP.magFilter = LinearFilter;
+    this._blueNoise.minFilter = LinearFilter;
+    this._blueNoise.magFilter = LinearFilter;
+    this._cirrusTexture.minFilter = LinearFilter;
+    this._cirrusTexture.magFilter = LinearFilter;
+    this._defaultDensityTexture.minFilter = LinearFilter;
+    this._defaultDensityTexture.magFilter = LinearFilter;
 
-    this._owenScrambledNoise.needsUpdate = true;
-    this._rankingTile8SPP.needsUpdate = true;
-    this._scramblingTile8SPP.needsUpdate = true;
+    this._blueNoise.needsUpdate = true;
+    this._cirrusTexture.needsUpdate = true;
+    this._defaultDensityTexture.needsUpdate = true;
   }
 
   createMultiRenderTarget(size, count, types, formats, names, generateDepthBuffer = false) {
@@ -569,39 +703,57 @@ export default class Cloud extends EventDispatcher {
     return renderTarget;
   }
 
-  _pingpong = 0;
-  _accumulationFrameIndex;
-  _subPixelIndex;
   updateUniforms() {}
+
   updateCloudOptionUniforms(u) {
-    u.densityMultiplier.value = this.useAdvancedProperties
+    u.densityMultiplier.value = this._useDensityMap
+      ? -1
+      : this.useAdvancedProperties
       ? this.densityMultiplier
       : CloudState.densityMultiplier;
-    u._ShapeFactor.value = this.useAdvancedProperties
+    u.uShapeFactor.value = this.useAdvancedProperties
       ? this.shapeFactor
       : 1 - Math.pow(this.cloudy, 2.5) * 0.6;
-    u._ShapeScale.value = this.useAdvancedProperties ? this.shapeScale : CloudState.shapeScale;
-    u._ShapeOffset.value = this.useAdvancedProperties ? this.shapeOffset : CloudState.shapeOffset;
-    u._ErosionFactor.value = this.useAdvancedProperties
+
+    u.uShapeScale.value = this.useAdvancedProperties ? this.shapeScale : CloudState.shapeScale;
+    u.uShapeOffset.value = this.useAdvancedProperties ? this.shapeOffset : CloudState.shapeOffset;
+
+    u.uErosionFactor.value = this.useAdvancedProperties
       ? this.erosionFactor
       : CloudState.erosionFactor;
-    u._ErosionScale.value = this.useAdvancedProperties
+    u.uErosionScale.value = this.useAdvancedProperties
       ? this.erosionScale
       : CloudState.erosionScale;
-    u._LowestCloudAltitude.value = this.lowestCloudAltitude; // 云的高度
-    u._CloudThickness.value = this.cloudThickness; // 云层厚度
-    u.globalWindSpeed.value = this.globalWindSpeed; // 整体速度
-    u.verticalShapeWindSpeed.value = this.verticalShapeWindSpeed; // 垂直形状速度
-    u.verticalErosionWindSpeed.value = this.verticalErosionWindSpeed; // 垂直侵蚀速度
-    u._WindDirection.value = this.windDirection; // 移动方向
+
+    u.uLowestCloudAltitude.value = this.lowestCloudAltitude;
+    u.uCloudThickness.value = this.cloudThickness;
+
+    u.uWindSpeed.value = new Vector3(
+      this._windSpeed,
+      this._verticalShapeWindSpeed,
+      this._verticalErosionWindSpeed
+    );
+    u.uWindDirection.value = this.windDirection;
     u.scatteringTint.value = this.scatteringTint;
-    u.uNumPrimarySteps.value = this.numPrimarySteps;
-    u._NumLightSteps.value = this.numLightSteps; // 光计算密度
-    u.cloudType.value = this.cloudType; // 云类型
+
+    u.uPrimaryStepsCount.value = this.numPrimarySteps;
+
+    u.uLightStepsCount.value = this.numLightSteps;
+
+    u.lightningPositions.value = this.lightningPositions;
+    u.lightningStrengths.value = this.lightningStrengths;
+
+    u.lightningRanges.value = this.lightningRanges;
+
+    u.CirrusCoverageData.value = new Vector3(
+      this.cirrusCoverage / 2,
+      this.cirrusRain / 4,
+      this.cirrusType
+    );
   }
   captureToTexture(camera, renderer) {
     // return;
-    // this._cloudMesh.material = this._cloudReflectionMaterial;
+    // this._cloudMesh.s = this._cloudReflectionMaterial;
     // this.cloudMesh.material.needsUpdate = true;
     camera.update(renderer, this._cloudMesh);
     // this._cloudMesh.material = this._cloudsMaterial;
@@ -614,11 +766,13 @@ Object.defineProperties(Cloud.prototype, {
     value: function () {
       if (this.isEnabled()) {
         let frameCount = this._sky.frameCount;
-        if (this._traceQuality == Cloud.TRACE_FULL)
-          (this._accumulationFrameIndex = frameCount % 16), (this._subPixelIndex = 0);
-        else {
+        if (this._traceQuality == Cloud.TRACE_FULL) {
+          this._temporalFrameIndex = frameCount % 16;
+          this._subPixelIndex = 0;
+        } else {
           let D = frameCount % 64;
-          (this._accumulationFrameIndex = D / 4), (this._subPixelIndex = D % 4);
+          this._temporalFrameIndex = D / 4;
+          this._subPixelIndex = D % 4;
         }
         this._pingpong ^= 1;
         this.updateViewProjection();

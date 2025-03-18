@@ -51,6 +51,7 @@ import DepthRenderer from './DepthRenderer';
 import { Fog } from 'three';
 import EffectRenderer from './EffectRenderer';
 import { _skyTypeChanged, _onAfterRender } from './const';
+import SkyLight from './SkyLight';
 
 export default class Sky extends EventDispatcher {
   static SKY_DYNAMIC = 1;
@@ -77,7 +78,7 @@ export default class Sky extends EventDispatcher {
     this._mainLightIntensity = 5;
     this._lunarPhase = 0;
     this._starry = 0.7;
-    this.moonScale = 1;
+    this.moonScale = 2.5;
     this._frameTime = 0;
     this._frameCount = 0;
     this._cameraClip = new Vector2(); // 相机远近裁剪面;
@@ -91,6 +92,7 @@ export default class Sky extends EventDispatcher {
     this._captureCamerafov = -90;
     this._captureCameraBeta = 0;
     this._capturedCubeTexture = null;
+    // 实时捕获
     this._realtimeCaptureEnabled = false;
     this._renderForCapture = false;
 
@@ -113,13 +115,13 @@ export default class Sky extends EventDispatcher {
     this.spherical = new Spherical();
     // 是否右手坐标系
     this.useRightHandedSystem = true;
-    // sunLight
-    this._sunLight = new DirectionalLight();
-    // this._sunLight.intensity = 10;
+    // sunLight init
+    this._sunLight = new SkyLight(this);
+    this._sunLight.castShadow = true;
     this._sunLight.name = '__skyLight';
     this._sunLight.position.set(-21213, 0, 21213);
-    scene.add(this._sunLight);
-    // window.sunLight = this._sunLight;
+    this._sunLight.color.set(this._sunColor);
+    scene.add(this._sunLight.sunLight);
     this.spherical.setFromVector3(
       this._sunLight.position.clone().sub(this._sunLight.target.position)
     );
@@ -134,17 +136,11 @@ export default class Sky extends EventDispatcher {
     this._depthRenderer = new DepthRenderer(scene, camera, renderer, this);
     this._effectRenderer = new EffectRenderer(renderer);
 
-    // this._fsQuad = new FullScreenQuad(
-    //   new MeshBasicMaterial({
-    //     map: this._depthRenderer.getDepthMap().texture
-    //   })
-    // );
-
+    this.loadDynamicTextures();
     this._atmosphere = new Atmosphere(this);
     this._cloud = new Cloud(this);
     this._fog = new Fog();
 
-    this.loadDynamicTextures();
     this._dynamicSkyMaterial = new ShaderMaterial({
       name: 'dynamicSkyMaterial',
       uniforms: dynamicSky.uniforms,
@@ -176,12 +172,11 @@ export default class Sky extends EventDispatcher {
       dynamicSky.uniforms.lunarPhase.value = this.lunarPhase;
       dynamicSky.uniforms.mainLightIntensity.value = this.mainLightIntensity;
       dynamicSky.uniforms.sunIntensity.value = this._sunIntensity;
-      dynamicSky.uniforms.moonIntensity.value = this.moonPhaseIntensity;
+      dynamicSky.uniforms.moonIntensity.value = this._moonIntensity;
       dynamicSky.uniforms.moonScale.value = this.moonScale * 5;
       dynamicSky.uniforms.sunDirection.value = this.sunDirection;
       dynamicSky.uniforms.mainLightDirection.value = this.mainLightDirection;
       dynamicSky.uniforms.SunOnGroundColor.value = this._sunLight.color;
-      dynamicSky.uniforms.isEarth3D.value = this.isEarth3D;
 
       dynamicSky.uniforms.tSampler.value = this.atmosphere.transmittanceLUT.texture;
       dynamicSky.uniforms.msSampler.value = this.atmosphere.multiScatteringLUT.texture;
@@ -193,6 +188,7 @@ export default class Sky extends EventDispatcher {
 
       dynamicSky.uniforms.useRightHandedSystem.value = this.useRightHandedSystem ? -1 : 1;
       this.atmosphere.updateScatteringUniforms(dynamicSky.uniforms);
+      this.updateCommonUniforms(dynamicSky.uniforms);
     };
 
     this._skyMesh.material = this._dynamicSkyMaterial;
@@ -253,8 +249,6 @@ export default class Sky extends EventDispatcher {
   }
 
   set sunColor(source) {
-    // this.sunLight.color.copy(source);
-    // this._sunColor.copy(source);
     this.sunLight.color.set(source);
     this._sunColor.set(source);
   }
@@ -415,7 +409,6 @@ export default class Sky extends EventDispatcher {
   }
 
   isDynamic() {
-    debugger;
     return this._type === Sky.SKY_DYNAMIC;
   }
 
@@ -469,7 +462,7 @@ export default class Sky extends EventDispatcher {
       this._moonColorTexture = textureLoader.load(SKY_ASSETS_URL + '/moonColor.png');
       this._moonColorTexture.name = 'SkyMoonColorTexture';
       // FIXED_EQUIRECTANGULAR_MODE 对应 Three.js 的等矩形投影设置
-      // this._moonColorTexture.mapping = EquirectangularReflectionMapping;
+      this._moonColorTexture.mapping = EquirectangularReflectionMapping;
       this._moonColorTexture.wrapS = this._moonColorTexture.wrapT = ClampToEdgeWrapping;
     }
 
@@ -477,7 +470,7 @@ export default class Sky extends EventDispatcher {
       this._moonNormalTexture = textureLoader.load(SKY_ASSETS_URL + '/moonNormal.png');
       this._moonNormalTexture.name = 'SkyMoonNormalTexture';
       // 同样设置等矩形投影
-      // this._moonNormalTexture.mapping = EquirectangularReflectionMapping;
+      this._moonNormalTexture.mapping = EquirectangularReflectionMapping;
       this._moonNormalTexture.wrapS = this._moonNormalTexture.wrapT = ClampToEdgeWrapping;
     }
 
@@ -533,45 +526,44 @@ export default class Sky extends EventDispatcher {
 
     this.testCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-    let px = new Vector3(1, 0, 0);
-    let nx = new Vector3(-1, 0, 0);
-    let py = new Vector3(0, 1, 0);
+    let px = new Vector3(1, 10, 0);
+    let nx = new Vector3(-1, 10, 0);
+    let py = new Vector3(0, 11, 0);
     let ny = new Vector3(0, -1, 0);
-    let pz = new Vector3(0, 0, 1);
-    let nz = new Vector3(0, 0, -1);
+    let pz = new Vector3(0, 10, 1);
+    let nz = new Vector3(0, 10, -1);
     const up = new Vector3(0, 1.0, 0);
     const zPUp = new Vector3(0, 0, -1);
     const zNUp = new Vector3(0, 0, 1);
     let faceIndex = 0;
     const updateCubeCapture = () => {
       // return;
-      // debugger;
       if (!this._renderForCapture) return;
       switch (faceIndex) {
         case 0:
           // this._captureCameraTarget = this._captureCameraPosition.add();
           this._captureCameraTarget = px;
-          this._cameraUp = up;
+          // this._cameraUp = up;
           break;
         case 1:
           this._captureCameraTarget = nx;
-          this._cameraUp = up;
+          // this._cameraUp = up;
           break;
         case 2:
           this._captureCameraTarget = py;
-          this._cameraUp = zPUp;
+          // this._cameraUp = zPUp;
           break;
         case 3:
           this._captureCameraTarget = ny;
-          this._cameraUp = zNUp;
+          // this._cameraUp = zNUp;
           break;
         case 4:
           this._captureCameraTarget = pz;
-          this._cameraUp = up;
+          // this._cameraUp = up;
           break;
         case 5:
           this._captureCameraTarget = nz;
-          this._cameraUp = up;
+          // this._cameraUp = up;
           break;
       }
       faceIndex = (faceIndex + 1) % 6;
@@ -580,13 +572,17 @@ export default class Sky extends EventDispatcher {
     this._cloud._cloudMesh.onBeforeRender = updateCubeCapture;
     // test Box
     const material = new MeshStandardMaterial({
-      envMap: this._capturedCubeTexture.texture,
+      // envMap: this._capturedCubeTexture.texture,
       roughness: 0.05,
       metalness: 1
     });
 
-    // this.sphere = new Mesh(new IcosahedronGeometry(15, 8), material);
-    // this.scene.add(this.sphere);
+    this.sphere = new Mesh(new IcosahedronGeometry(15, 8), material);
+    this.scene.add(this.sphere);
+  }
+
+  updateCommonUniforms(uniforms) {
+    uniforms.isEarth3D.value = this.isEarth3D;
   }
 
   updateUniforms() {}
@@ -597,31 +593,13 @@ export default class Sky extends EventDispatcher {
   autoSun = true;
   speed = 0.5;
   update2SkyTime() {
-    // let o = ((this.dayTime - 6) / 12) * Math.PI;
-    // a = Math.sin(o);
-    // const { colorRange, lightRange, sunriseTime, sunsetTime } = this;
-    // const sunLight = this.sunLight;
-    // ObjectUtils.utilsHSVtoRGB(25.17, 1 - a, 1, sunLight.color);
-    // const l = sunLight.color.r * 0.2126 + sunLight.color.g * 0.7152 + sunLight.color.b * 0.0722;
-    // const ll = (l - colorRange[0]) / (colorRange[1] - colorRange[0]);
-    // let t = (this.dayTime - sunriseTime) / (sunsetTime - sunriseTime);
-    // const phi = t * Math.PI;
-    // this.sunlightSphericalSurfaceMoving(phi - Math.PI / 2);
-
     if (this.autoSun) {
       this.dayTime += this.speed * 0.016;
-      // if (this.dayTime > 24.0) this.dayTime = 0.0;
-      // this.dayExposure = this.sunAffectSky
-      //   ? this.sunIntensity * Math.max(Math.sin(((this.dayTime - 6) / 12) * Math.PI), 0.05)
-      //   : 5;
-      // this.sunLight.intensity = this.dayExposure;
-      // this.sunlight.intensity = 1;
     }
   }
 
   offset = new Vector3();
   sunlightSphericalSurfaceMoving(phi) {
-    debugger;
     const { spherical, sunLight, offset } = this;
     spherical.phi = phi;
     offset.setFromSpherical(spherical);
@@ -642,7 +620,6 @@ Object.defineProperties(Sky.prototype, {
         this.cloud?.update();
       };
       this._depthRenderer.addEventListener(_onAfterRender.type, () => {
-        debugger;
         this.atmosphere.render();
         this.cloud?.render();
       });
@@ -651,19 +628,19 @@ Object.defineProperties(Sky.prototype, {
   },
   update: {
     value: function () {
-      this._frameTime += this.clock.getDelta() * 5;
+      this._frameTime += this.clock.getDelta() * 3;
       this._frameCount++;
 
-      if (this.dayTime > this.sunriseTime && this.dayTime < this.sunsetTime)
-        this.sunLight._direction = this.sunLight.position
-          .clone()
-          .sub(this.sunLight.target.position)
-          .normalize();
-      else
-        this.sunLight._direction = this.sunLight.target.position
-          .clone()
-          .sub(this.sunLight.position)
-          .normalize();
+      // if (this.dayTime > this.sunriseTime && this.dayTime < this.sunsetTime)
+      //   this.sunLight._direction = this.sunLight.position
+      //     .clone()
+      //     .sub(this.sunLight.target.position)
+      //     .normalize();
+      // else
+      //   this.sunLight._direction = this.sunLight.target.position
+      //     .clone()
+      //     .sub(this.sunLight.position)
+      //     .normalize();
 
       if (ObjectUtils.utilsPointEqual(this.sunLight._direction, DirectY)) {
         this.sunLight._direction.x += 0.001;
@@ -677,28 +654,30 @@ Object.defineProperties(Sky.prototype, {
 
       //   update Sun light
       this._sunDirection.copy(this.sunLight._direction);
-      this._moonDirection.copy(this.sunLight._direction);
+      this._moonDirection.copy(this.sunLight._direction).multiplyScalar(-1).normalize();
+
+      // this._moonDirection.copy(this.sunLight._direction.multiplyScalar(-1).normalize());
 
       // 大气是否影响太阳光
       if (this._atmosphereAffectsSunColor) {
         let s = getSunColorScale(this._sunDirection);
-        this._sunLight.color = this.sunColor.clone().multiply(s);
+        // this._sunLight.color = this.sunColor.clone().multiply(s);
+        this._sunLight.color.copy(this._sunColor).multiply(s);
       } else {
         this._sunLight.color.copy(this._sunColor);
       }
 
-      this._moonIntensity =
+      this._moonPhaseIntensity =
         this._moonIntensity *
-        (1 - (0.5 * Math.acos(this.lunarPhase)) / Math.PI) *
+        (1 - (0.5 * Math.abs(this.lunarPhase)) / Math.PI) *
         Math.pow(1.1, this.moonScale);
 
       this._mainLightIntensity = this._sunIntensity;
-
       if (this.sunDirection.y < -0.05) {
-        this._mainLightIntensity = this._moonIntensity;
+        this._mainLightIntensity = this._moonPhaseIntensity;
       } else if (this.sunDirection.y < 0.05) {
         this._mainLightIntensity = MathUtils.lerp(
-          this._moonIntensity,
+          this._moonPhaseIntensity,
           this._sunIntensity,
           (this.sunDirection.y + 0.05) * 10
         );
@@ -724,12 +703,12 @@ Object.defineProperties(Sky.prototype, {
       this._cloud.switch();
       this._capturedCubeCamera.update(this.renderer, this._skyMesh);
 
+      debugger;
       this._cloud.isEnabled() &&
         this._capturedCubeCamera.update(this.renderer, this._cloud._cloudMesh);
 
       // console.log(this._skyMesh.parent);
       // this._capturedCubeCamera.update(this.renderer, this._skyMesh.parent);
-      // const renderTarget = this.pmremGenerator.fromScene(this._skyMesh.parent);
       // this._cloud.captureToTexture(this._capturedCubeCamera, this.renderer);
       this._cloud.reset();
       this._renderForCapture = false;

@@ -6,7 +6,6 @@ export default class EffectRenderer {
   render(fsQuad, renderTarget, beforeRender, afterRender) {
     if (!fsQuad || !renderTarget) return;
 
-    debugger;
     this.renderer.setRenderTarget(renderTarget);
 
     beforeRender && beforeRender();

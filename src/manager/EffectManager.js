@@ -362,12 +362,10 @@ class EffectManager {
    * @returns
    */
   addEffect(name) {
-    debugger;
     // eslint-disable-next-line no-param-reassign
     const list = PostEffectType[name];
     if (list.length > 0) {
       for (let i = 0; i < list.length; i++) {
-        debugger;
         const map = list[i];
         const effect = this.getEffect(map);
         if (effect) {
@@ -522,7 +520,7 @@ class EffectManager {
       bloomMaxBrightness: opts?.bloomMaxBrightness ?? 1
     });
 
-    pass.needsSwap = false;
+    // pass.needsSwap = false;
     pass.name = 'lightShaftPass';
     this._passes.lightShaftPass = pass;
     pass.enabled = !!opts?.enable;

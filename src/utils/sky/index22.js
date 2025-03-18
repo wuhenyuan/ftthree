@@ -1508,7 +1508,7 @@ class Cloud extends EventDispatcher {
     this._cloudTraceWrapper.material.defines._RENDER_FOR_SKY = '';
     this._cloudTraceWrapper.material.onBeforeRender = () => {
       cloudTrace.uniforms.iTime.value = this._sky.frameTime;
-      cloudTrace.uniforms.renderForReflection.value = false;
+      cloudTrace.uniforms.renderForReflection.value = true;
       cloudTrace.uniforms.needReprojection.value = this.traceQuality < Cloud.TRACE_FULL;
       cloudTrace.uniforms.iResolution.value = this.traceResolution;
       cloudTrace.uniforms.cameraPos.value = camera.position;

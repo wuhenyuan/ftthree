@@ -41,8 +41,14 @@ import {
   LinearEncoding,
   ClampToEdgeWrapping
 } from 'three';
-import { aerialPerspectiveWrapper } from './shaderChunk';
-import { transmittance, multiScattering, distantSky, skyView } from './shader/atmosphere';
+// import { aerialPerspectiveWrapper } from './shaderChunk';
+import {
+  transmittance,
+  multiScattering,
+  distantSky,
+  skyView,
+  aerialPerspectiveWrapper
+} from './shader/atmosphere';
 
 export default class Atmosphere extends EventDispatcher {
   static APPassNum = 4;
@@ -50,7 +56,7 @@ export default class Atmosphere extends EventDispatcher {
   constructor(sky) {
     super();
 
-    this.aerialPerspectiveEnabled = false;
+    this._aerialPerspectiveEnabled = false;
     this._rayleighExponentialDistribution = 8; // 瑞利指数分布
     this._rayleighScatteringScale = 0.0331; // 瑞利散射标度
     this._mieExponentialDistribution = 1.2; // 米式指数分布
@@ -76,13 +82,14 @@ export default class Atmosphere extends EventDispatcher {
     this._transmittanceWrapper = new FullScreenQuad(
       new ShaderMaterial({
         uniforms: transmittance.uniforms,
+        vertexShader: transmittance.vertexShader,
         fragmentShader: transmittance.fragmentShader
       })
     );
 
     this._transmittanceWrapper.material.onBeforeRender = () => {
-      debugger;
       this.updateScatteringUniforms(transmittance.uniforms);
+      this._sky.updateCommonUniforms(transmittance.uniforms);
     };
 
     this._multiScatteringLUT = new WebGLRenderTarget(32, 32, {
@@ -93,15 +100,16 @@ export default class Atmosphere extends EventDispatcher {
     this._multiScatteringWrapper = new FullScreenQuad(
       new ShaderMaterial({
         uniforms: multiScattering.uniforms,
+        vertexShader: multiScattering.vertexShader,
         fragmentShader: multiScattering.fragmentShader
       })
     );
 
     this._multiScatteringWrapper.material.onBeforeRender = () => {
-      debugger;
       multiScattering.uniforms.tSampler.value = this.transmittanceLUT.texture;
       // console.log(multiScattering.uniforms);
       this.updateScatteringUniforms(multiScattering.uniforms);
+      this._sky.updateCommonUniforms(multiScattering.uniforms);
     };
 
     this._distantSkyLUT = new WebGLRenderTarget(32, 1, {
@@ -112,15 +120,16 @@ export default class Atmosphere extends EventDispatcher {
     this._distantSkyWrapper = new FullScreenQuad(
       new ShaderMaterial({
         uniforms: distantSky.uniforms,
+        vertexShader: distantSky.vertexShader,
         fragmentShader: distantSky.fragmentShader
       })
     );
 
     this._distantSkyWrapper.material.onBeforeRender = () => {
-      debugger;
       distantSky.uniforms.tSampler.value = this.transmittanceLUT.texture;
       distantSky.uniforms.msSampler.value = this.multiScatteringLUT.texture;
       this.updateScatteringUniforms(distantSky.uniforms);
+      this._sky.updateCommonUniforms(distantSky.uniforms);
     };
 
     this._skyViewLUT = new WebGLRenderTarget(200, 200, {
@@ -130,12 +139,13 @@ export default class Atmosphere extends EventDispatcher {
     });
     this._skyViewWrapper = new FullScreenQuad(
       new ShaderMaterial({
+        name: 'SkyviewWrapper',
         uniforms: skyView.uniforms,
+        vertexShader: skyView.vertexShader,
         fragmentShader: skyView.fragmentShader
       })
     );
     this._skyViewWrapper.material.onBeforeRender = () => {
-      debugger;
       skyView.uniforms.iTime.value = this._sky.frameTime;
       skyView.uniforms.cameraPos.value = camera.position;
       skyView.uniforms.tSampler.value = this.transmittanceLUT.texture;
@@ -143,6 +153,7 @@ export default class Atmosphere extends EventDispatcher {
       skyView.uniforms.sunDirection.value = this._sky.sunDirection;
       skyView.uniforms.GroundTint.value = this.groundTint.clone().multiplyScalar(1 / 5); // 地面色彩顏色 下半球
       this.updateScatteringUniforms(skyView.uniforms);
+      this._sky.updateCommonUniforms(skyView.uniforms);
     };
 
     // Fog
@@ -178,7 +189,6 @@ export default class Atmosphere extends EventDispatcher {
     this.texture3d = texture;
 
     this._aerialPerspectiveWrapper.material.onBeforeRender = () => {
-      debugger;
       const u = aerialPerspectiveWrapper.uniforms;
       u.gEarthRayleighScaleHeight.value = this.rayleighExponentialDistribution;
       u.gRayleighScatteringScale.value = this.rayleighScatteringScale;
@@ -284,6 +294,10 @@ export default class Atmosphere extends EventDispatcher {
 
   set aerialPerspectiveEnabled(val) {
     this._aerialPerspectiveEnabled = val;
+  }
+
+  get aerialPerspectiveEnabled() {
+    return this._aerialPerspectiveEnabled;
   }
   _transmittanceWrapper;
   _multiScatteringWrapper;

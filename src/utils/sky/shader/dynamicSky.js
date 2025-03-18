@@ -1,10 +1,11 @@
-import { scatteringUniforms } from './common';
+import { scatteringUniforms, skyCommonUniforms } from './common';
 
 export const dynamicSky = {
   uniforms: {
     // ...UniformsUtils.clone(scatteringUniforms),
     // ...UniformsUtils.clone( fogUniforms ),
     ...scatteringUniforms,
+    ...skyCommonUniforms,
     uResolution: { value: null },
     iTime: { value: null },
     cameraTarget: { value: null },
@@ -25,7 +26,6 @@ export const dynamicSky = {
     moonIntensity: { value: null },
     SunOnGroundColor: { value: null },
     useRightHandedSystem: { value: null },
-    isEarth3D: { value: null },
 
     // Samplers (textures)
     tSampler: { value: null },
@@ -306,7 +306,7 @@ void main() {
  
 	vec4 color = vec4(1e20);
 	mainImage( color, gl_FragCoord.xyz );
-	// gl_FragColor = color;
-	gl_FragColor = vec4(1.0);
+	gl_FragColor = color;
+	// gl_FragColor = vec4(1.0);
 }`
 };

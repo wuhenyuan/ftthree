@@ -1,828 +1,829 @@
 import { UniformsUtils, ShaderChunk, Vector3 } from 'three';
+import { skyCommonUniforms } from './shader/common';
 
-// ShaderChunk.SkyUtities = `
-// #define float1 float
-// #define float2 vec2
-// #define float3 vec3
-// #define float4 vec4
+ShaderChunk.SkyUtities = `
+#define float1 float
+#define float2 vec2
+#define float3 vec3
+#define float4 vec4
 
-// #define half float
-// #define half1 float
-// #define half2 vec2
-// #define half3 vec3
-// #define half4 vec4
+#define half float
+#define half1 float
+#define half2 vec2
+#define half3 vec3
+#define half4 vec4
 
-// #define int1 int
-// #define int2 ivec2
-// #define int3 ivec3
-// #define int4 ivec4
+#define int1 int
+#define int2 ivec2
+#define int3 ivec3
+#define int4 ivec4
 
-// #define uint1 uint
-// #define uint2 uvec2
-// #define uint3 uvec3
-// #define uint4 uvec4
+#define uint1 uint
+#define uint2 uvec2
+#define uint3 uvec3
+#define uint4 uvec4
 
-// #define bool1 bool
-// #define bool2 bvec2
-// #define bool3 bvec3
-// #define bool4 bvec4
+#define bool1 bool
+#define bool2 bvec2
+#define bool3 bvec3
+#define bool4 bvec4
 
-// #define real float
-// #define real2 vec2
-// #define real3 vec3
-// #define real4 vec4
+#define real float
+#define real2 vec2
+#define real3 vec3
+#define real4 vec4
 
-// #define float3x3 mat3
-// #define float4x4 mat4
+#define float3x3 mat3
+#define float4x4 mat4
 
-// #define ddx dFdx
-// #define ddy dFdy
+#define ddx dFdx
+#define ddy dFdy
 
-// //#define saturate(x) clamp( x, 0.0, 1.0 )
+//#define saturate(x) clamp( x, 0.0, 1.0 )
 
-// //#ifndef saturate
-// //#define saturate( a ) clamp( a, 0.0, 1.0 )
-// //#endif
+//#ifndef saturate
+//#define saturate( a ) clamp( a, 0.0, 1.0 )
+//#endif
+
+#ifndef saturate
+#define saturate(x) clamp( x, 0.0, 1.0 )
+#endif
 
 // #ifndef saturate
-// #define saturate(x) clamp( x, 0.0, 1.0 )
+//     #define saturate(x) clamp( x, 0.0, 1.0 )
 // #endif
 
-// // #ifndef saturate
-// //     #define saturate(x) clamp( x, 0.0, 1.0 )
-// // #endif
-
-// #define lerp mix
-// #define rsqrt inversesqrt
-// #define mul(m,v) m * v
-
-// #define tex2D texture2D
-// #define textureQueryLod textureQueryLOD
-
-// #define LOAD_TEXTURE2D_X_LOD(textureName, unCoord2, lod) texelFetch(textureName, unCoord2, lod)
-// #define LOAD_TEXTURE2D_X(textureName, unCoord2) texelFetch(textureName,unCoord2,0)
-
-// // const float PI_sky  = 3.141592653589793;
-// const float PI_sky  = 3.1415926;
-// // const float PI2 = PI_sky * 2.;
-// const float pi2 = 6.2831853;
-
-// #define FLT_EPSILON     1.192092896e-07 // Smallest positive number, such that 1.0 + FLT_EPSILON != 1.0
-// #define FLT_MIN         1.175494351e-38 // Minimum representable positive floating-point number
-// #define FLT_MAX         3.402823466e+38 // Maximum representable floating-point number
-
-// // https://twitter.com/SebAaltonen/status/878250919879639040
-// // madd_sat + madd
-// float FastSign(float x)
-// {
-//     return saturate(x * FLT_MAX + 0.5) * 2.0 - 1.0;
-// }
-
-// float2 FastSign(float2 x)
-// {
-//     return saturate(x * FLT_MAX + 0.5) * 2.0 - 1.0;
-// }
-
-// float3 FastSign(float3 x)
-// {
-//     return saturate(x * FLT_MAX + 0.5) * 2.0 - 1.0;
-// }
-
-// float4 FastSign(float4 x)
-// {
-//     return saturate(x * FLT_MAX + 0.5) * 2.0 - 1.0;
-// }
-
-// // Using pow often result to a warning like this
-// // "pow(f, e) will not work for negative f, use abs(f) or conditionally handle negative values if you expect them"
-// // PositivePow remove this warning when you know the value is positive and avoid inf/NAN.
-// float PositivePow(float base, int ipower)
-// {
-//     float power = float(ipower);
-//     return pow(max(abs(base), float(FLT_EPSILON)), power);
-// }
-// float PositivePow(float base, float power)
-// {
-//     return pow(max(abs(base), float(FLT_EPSILON)), power);
-// }
-
-// float2 PositivePow(float2 base, float2 power)
-// {
-//     return pow(max(abs(base), float2(FLT_EPSILON, FLT_EPSILON)), power);
-// }
-
-// float3 PositivePow(float3 base, float3 power)
-// {
-//     return pow(max(abs(base), float3(FLT_EPSILON, FLT_EPSILON, FLT_EPSILON)), power);
-// }
-
-// float4 PositivePow(float4 base, float4 power)
-// {
-//     return pow(max(abs(base), float4(FLT_EPSILON, FLT_EPSILON, FLT_EPSILON, FLT_EPSILON)), power);
-// }
-
-// //
-// // Convert rgb to luminance with rgb in linear space with sRGB primaries and D65 white point
-// //
-// half Luminance(half3 linearRgb)
-// {
-//     return dot(linearRgb, float3(0.2126729, 0.7151522, 0.0721750));
-// }
-
-// half Luminance(half4 linearRgba)
-// {
-//     return Luminance(linearRgba.rgb);
-// }
-
-// // SH Basis coefs
-// #define kSHBasis0  0.28209479177387814347f // {0, 0} : 1/2 * sqrt(1/Pi)
-// #define kSHBasis1  0.48860251190291992159f // {1, 0} : 1/2 * sqrt(3/Pi)
-// #define kSHBasis2  1.09254843059207907054f // {2,-2} : 1/2 * sqrt(15/Pi)
-// #define kSHBasis3  0.31539156525252000603f // {2, 0} : 1/4 * sqrt(5/Pi)
-// #define kSHBasis4  0.54627421529603953527f // {2, 2} : 1/4 * sqrt(15/Pi)
-
-// const float kSHBasisCoef[] = float[](kSHBasis0, -kSHBasis1, kSHBasis1, -kSHBasis1, kSHBasis2, -kSHBasis2, kSHBasis3, -kSHBasis2, kSHBasis4);
-
-// // Clamped cosine convolution coefs (pre-divided by PI)
-// // See https://seblagarde.wordpress.com/2012/01/08/pi-or-not-to-pi-in-game-lighting-equation/
-// #define kClampedCosine0 (1.0f)
-// #define kClampedCosine1 (2.0f / 3.0f)
-// #define kClampedCosine2 (1.0f / 4.0f)
-
-// const float kClampedCosineCoefs[] = float[](kClampedCosine0, kClampedCosine1, kClampedCosine1, kClampedCosine1, kClampedCosine2, kClampedCosine2, kClampedCosine2, kClampedCosine2, kClampedCosine2);
-
-// // Ref: "Efficient Evaluation of Irradiance Environment Maps" from ShaderX 2
-// real3 SHEvalLinearL0L1(real3 N, real4 shAr, real4 shAg, real4 shAb)
-// {
-//     real4 vA = real4(N, 1.0);
-
-//     real3 x1;
-//     // Linear (L1) + constant (L0) polynomial terms
-//     x1.r = dot(shAr, vA);
-//     x1.g = dot(shAg, vA);
-//     x1.b = dot(shAb, vA);
-
-//     return x1;
-// }
-
-// real3 SHEvalLinearL1(real3 N, real3 shAr, real3 shAg, real3 shAb)
-// {
-//     real3 x1;
-//     x1.r = dot(shAr, N);
-//     x1.g = dot(shAg, N);
-//     x1.b = dot(shAb, N);
-
-//     return x1;
-// }
-
-// real3 SHEvalLinearL2(real3 N, real4 shBr, real4 shBg, real4 shBb, real4 shC)
-// {
-//     real3 x2;
-//     // 4 of the quadratic (L2) polynomials
-//     real4 vB = N.xyzz * N.yzzx;
-//     x2.r = dot(shBr, vB);
-//     x2.g = dot(shBg, vB);
-//     x2.b = dot(shBb, vB);
-
-//     // Final (5th) quadratic (L2) polynomial
-//     real vC = N.x * N.x - N.y * N.y;
-//     real3 x3 = shC.rgb * vC;
-
-//     return x2 + x3;
-// }
-
-// float3 SampleSH9(float4 SHCoefficients[7], float3 N)
-// {
-//     float4 shAr = SHCoefficients[0];
-//     float4 shAg = SHCoefficients[1];
-//     float4 shAb = SHCoefficients[2];
-//     float4 shBr = SHCoefficients[3];
-//     float4 shBg = SHCoefficients[4];
-//     float4 shBb = SHCoefficients[5];
-//     float4 shCr = SHCoefficients[6];
-
-//     // Linear + constant polynomial terms
-//     float3 res = SHEvalLinearL0L1(N, shAr, shAg, shAb);
-
-//     // Quadratic polynomials
-//     res += SHEvalLinearL2(N, shBr, shBg, shBb, shCr);
-
-// #ifdef UNITY_COLORSPACE_GAMMA
-//     res = LinearToSRGB(res);
-// #endif
-
-//     return res;
-// }
-
-// float3 SampleSH9(float4[9] data, float3 N)
-// {
-//     real4 SHCoefficients[7];
-//     SHCoefficients[0] = data[0];
-//     SHCoefficients[1] = data[1];
-//     SHCoefficients[2] = data[2];
-//     SHCoefficients[3] = data[3];
-//     SHCoefficients[4] = data[4];
-//     SHCoefficients[5] = data[5];
-//     SHCoefficients[6] = data[6];
-
-//     return SampleSH9(SHCoefficients, N);
-// }
-
-// void GetCornetteShanksPhaseFunction(out float3 zh, float anisotropy)
-// {
-//     float g = anisotropy;
-
-//     zh.x = 0.282095f;
-//     zh.y = 0.293162f * g * (4.0f + (g * g)) / (2.0f + (g * g));
-//     zh.z = (0.126157f + 1.44179f * (g * g) + 0.324403f * (g * g) * (g * g)) / (2.0f + (g * g));
-// }
-
-// void ConvolveZonal(inout float sh[27], float3 zh)
-// {
-//     for (int l = 0; l <= 2; l++)
-//     {
-//         float n = sqrt((4.0f * PI_sky) / float(2 * l + 1));
-//         float k = zh[l];
-//         float p = n * k;
-
-//         for (int m = -l; m <= l; m++)
-//         {
-//             int i = l * (l + 1) + m;
-
-//             for (int c = 0; c < 3; c++)
-//             {
-//                 sh[c * 9 + i] = sh[c * 9 + i] * p;
-//             }
-//         }
-//     }
-// }
-
-// // This function compute the checkerboard undersampling position
-// int ComputeCheckerBoardIndex(int2 traceCoord, int subPixelIndex)
-// {
-//     int localOffset = (traceCoord.x & 1 + traceCoord.y & 1) & 1;
-//     int checkerBoardLocation = (subPixelIndex + localOffset) & 0x3;
-//     return checkerBoardLocation;
-// }
-// uint2 HalfResolutionIndexToOffset(uint index)
-// {
-//     return uint2(index & 0x1u, index / 2u);
-// }
-// int2 HalfResolutionIndexToOffset(int index)
-// {
-//     return int2(index & 0x1, index / 2);
-// }
-
-// float Max3(float a,float b,float c){
-//     return max(max(a,b),c);
-// }
-// float LinearDepthToDistance(float depth, float near, float far){
-//     return depth*(far-near) + near;
-// }
-// float DistanceToLinearDepth(float distance,float near, float far){
-//     return (distance - near)/(far-near);
-// }
-// `;
-
-// ShaderChunk.AtmosphereCommon = `
-
-// #define POSITIVE_INFINITY (float(0x7F800000))
-// #define NEGATIVE_INFINITY (float(0xFF800000))
-
-// #define METER_TO_CENTIMETER\t\t100.0f
-// #define CENTIMETER_TO_METER\t\t(1.0f / METER_TO_CENTIMETER)
-// #define KILOMETER_TO_METER  \t1000.0f
-// #define METER_TO_KILOMETER  \t(1.0f / KILOMETER_TO_METER)
-// #define KILOMETER_TO_CENTIMETER\t(KILOMETER_TO_METER * METER_TO_CENTIMETER)
-// #define CENTIMETER_TO_KILOMETER\t(1.0f / KILOMETER_TO_CENTIMETER)
-
-// const float EarthBottomRadiusKm = 6360.0f;
-// const float EarthTopRadiusKm = 6420.0f;
-// uniform float gEarthRayleighScaleHeight;//瑞利衰减
-// uniform float gEarthMieScaleHeight;//米氏衰减
-
-// const float _EarthRadius = EarthBottomRadiusKm * KILOMETER_TO_METER;
-
-// // These are per kilometer.
-// uniform float gRayleighScatteringScale;//瑞利散射系数
-// const float RayleighScatteringScaleFactor = 0.0331;
-// const vec3 RayleighScatteringScale = vec3(0.005802f, 0.013558f, 0.033100f);
-// const float RayleighAbsorptionScale = 0.0;
-
-// const float MieScatteringScaleFactor = 1.0;//米氏散射系数
-// uniform float gMieScatteringScale;
-// const float MieAbsorptionScale = 1.0;//米氏吸收系数
-// //FIXME 在UE中给的是0.000444f
-// uniform float gMieAbsorptionScale;
-
-// uniform float gMieAnisotropy;//米氏各向异性
-
-// const vec3 OzoneAbsorptionScale = vec3(0.000650f, 0.001881f, 0.000085f);
-
-// const int numScatteringSteps = 32;
-
-// // 100M above the ground.
-// vec3 viewPos = vec3(0.0, EarthBottomRadiusKm, 0.0);
-
-// const vec2 tLUTRes = vec2(256.0, 64.0);
-// const vec2 msLUTRes = vec2(32.0, 32.0);
-// const vec2 distantLUTRes = vec2(32.0, 1.0);
-// // Doubled the vertical skyLUT res from the paper, looks way
-// // better for sunrise.
-// const vec2 skyLUTRes = vec2(200.0, 200.0);
-
-// const vec3 groundAlbedo = vec3(0.3);
-
-// float getMiePhase(float cosTheta) {
-// const float scale = 3.0/(8.0*PI_sky);
-
-// float num = (1.0-gMieAnisotropy*gMieAnisotropy)*(1.0+cosTheta*cosTheta);
-// float denom = (2.0+gMieAnisotropy*gMieAnisotropy)*pow((1.0 + gMieAnisotropy*gMieAnisotropy - 2.0*gMieAnisotropy*cosTheta), 1.5);
-
-// return scale*num/denom;
-// }
-
-// float getRayleighPhase(float cosTheta) {
-// const float k = 3.0/(16.0*PI_sky);
-// return k*(1.0+cosTheta*cosTheta);
-// }
-
-// void getScatteringValues(vec3 pos,
-//                         out vec3 rayleighScattering,
-//                         out float mieScattering,
-//                         out vec3 extinction) {
-// float altitudeKM = length(pos)-EarthBottomRadiusKm;// * 1000.;
-// // Note: Paper gets these switched up.
-// float rayleighDensity = exp( -altitudeKM / gEarthRayleighScaleHeight);
-// float mieDensity = exp( -altitudeKM / gEarthMieScaleHeight);
-
-// rayleighScattering = gRayleighScatteringScale/RayleighScatteringScaleFactor*RayleighScatteringScale*rayleighDensity;
-// float rayleighAbsorption = RayleighAbsorptionScale*rayleighDensity;
-
-// mieScattering = MieScatteringScaleFactor*gMieScatteringScale*mieDensity;
-// float mieAbsorption = gMieAbsorptionScale*MieAbsorptionScale*mieDensity;
-
-// vec3 ozoneAbsorption = OzoneAbsorptionScale*max(0.0, 1.0 - abs(altitudeKM-25.0)/15.0);
-
-// extinction = rayleighScattering + rayleighAbsorption + mieScattering + mieAbsorption + ozoneAbsorption;
-// }
-
-// float safeacos(const float x) {
-// return acos(clamp(x, -1.0, 1.0));
-// }
-
-// // From https://gamedev.stackexchange.com/questions/96459/fast-ray-sphere-collision-code.
-// float rayIntersectSphere(vec3 ro, vec3 rd, float rad) {
-// float b = dot(ro, rd);
-// float c = dot(ro, ro) - rad*rad;
-// if (c > 0.0f && b > 0.0) return -1.0;
-// float discr = b*b - c;
-// if (discr < 0.0) return -1.0;
-// // Special case: inside sphere, use far discriminant
-// if (discr > b*b) return (-b + sqrt(discr));
-// return -b - sqrt(discr);
-// }
-// // From https://www.shadertoy.com/view/wlBXWK
-// vec2 rayIntersectSphere2D(
-// vec3 start, // starting position of the ray
-// vec3 dir, // the direction of the ray
-// float radius // and the sphere radius
-// ) {
-// // ray-sphere intersection that assumes
-// // the sphere is centered at the origin.
-// // No intersection when result.x > result.y
-// float a = dot(dir, dir);
-// float b = 2.0 * dot(dir, start);
-// float c = dot(start, start) - (radius * radius);
-// float d = (b*b) - 4.0*a*c;
-// if (d < 0.0) return vec2(1e5,-1e5);
-// return vec2(
-//     (-b - sqrt(d))/(2.0*a),
-//     (-b + sqrt(d))/(2.0*a)
-// );
-// }
-
-// vec3 getSphericalDir(float theta, float phi) {
-//     float cosPhi = cos(phi);
-//     float sinPhi = sin(phi);
-//     float cosTheta = cos(theta);
-//     float sinTheta = sin(theta);
-//     return vec3(sinPhi*sinTheta, cosPhi, sinPhi*cosTheta);
-// }
-
-// vec3 getValFromDistantSkyLUT(sampler2D tex, vec3 sunDir){
-// vec3 up = vec3(0.,1.,0.);
-// \tfloat sunCosZenithAngle = dot(sunDir, up);
-// vec2 uv = vec2(clamp(0.5 + 0.5*sunCosZenithAngle, 0.0, 1.0), 0.5);
-// return texture(tex, uv).rgb;
-// }
-// /*
-// * Same parameterization here.
-// */
-// vec3 getValFromTLUT(sampler2D tex, vec3 pos, vec3 sunDir) {
-// float height = length(pos);
-// vec3 up = pos / height;
-// \t  float sunCosZenithAngle = dot(sunDir, up);
-// vec2 uv = vec2(clamp(0.5 + 0.5*sunCosZenithAngle, 0.0, 1.0),
-//                 max(0.0, min(1.0, (height - EarthBottomRadiusKm)/(EarthTopRadiusKm - EarthBottomRadiusKm))));
-// return texture(tex, uv).rgb;
-// }
-// vec3 getValFromMultiScattLUT(sampler2D tex, vec3 pos, vec3 sunDir) {
-// float height = length(pos);
-// vec3 up = pos / height;
-// \tfloat sunCosZenithAngle = dot(sunDir, up);
-// vec2 uv = vec2(clamp(0.5 + 0.5*sunCosZenithAngle, 0.0, 1.0),
-//                 max(0.0, min(1.0, (height - EarthBottomRadiusKm)/(EarthTopRadiusKm - EarthBottomRadiusKm))));
-// return texture(tex, uv).rgb;
-// }
-// vec4 getValFromSkyViewLUT(sampler2D tex, vec3 pos, vec3 rayDir, vec3 sunDir) {
-// float height = length(pos);
-// vec3 up = pos / height;
-
-// float horizonAngle = safeacos(sqrt(height * height - EarthBottomRadiusKm * EarthBottomRadiusKm) / height);
-// float altitudeAngle = horizonAngle - acos(dot(rayDir, up)); // Between -PI/2 and PI/2
-// float azimuthAngle; // Between 0 and 2*PI
-// if (abs(altitudeAngle) > (0.5*PI_sky - .0001)) {
-//     // Looking nearly straight up or down.
-//     azimuthAngle = 0.0;
-// } else {
-//     vec3 right = cross(sunDir, up);
-//     vec3 forward = cross(up, right);
-
-//     vec3 projectedDir = normalize(rayDir - up*(dot(rayDir, up)));
-//     float sinTheta = dot(projectedDir, right);
-//     float cosTheta = dot(projectedDir, forward);
-//     azimuthAngle = atan(sinTheta, cosTheta) + PI_sky;
-// }
-
-// // Non-linear mapping of altitude angle. See Section 5.3 of the paper.
-// float v = 0.5 + 0.5*sign(altitudeAngle)*sqrt(abs(altitudeAngle)*2.0/PI_sky);
-// vec2 uv = vec2(azimuthAngle / (2.0*PI_sky), v);
-// uv.y += 0.02; // 下移边界
-
-// return texture(tex, uv);
-// }
-
-// /*
-// for aerial perpective
-// */
-// vec4 raymarchScattering(sampler2D TLUT, sampler2D MSLUT,
-//                     vec3 pos,
-//                     vec3 rayDir,
-//                     vec3 sunDir,
-//                     float tMax,
-//                     float numSteps) {
-// float cosTheta = dot(rayDir, sunDir);
-
-// float miePhaseValue = getMiePhase(cosTheta);
-// float rayleighPhaseValue = getRayleighPhase(-cosTheta);
-
-// vec3 lum = vec3(0.0);
-// vec3 transmittance = vec3(1.0);
-// float t = 0.0;
-// for (float i = 0.0; i < numSteps; i += 1.0) {
-//     float newT = ((i + 0.3)/numSteps)*tMax;
-//     float dt = newT - t;
-//     t = newT;
-
-//     vec3 newPos = pos + t*rayDir;
-
-//     vec3 rayleighScattering, extinction;
-//     float mieScattering;
-//     getScatteringValues(newPos, rayleighScattering, mieScattering, extinction);
-
-//     vec3 sampleTransmittance = exp(-dt*extinction);
-
-//     vec3 sunTransmittance = getValFromTLUT(TLUT, newPos, sunDir);
-//     vec3 psiMS = getValFromMultiScattLUT(MSLUT, newPos, sunDir);
-
-//     vec3 rayleighInScattering = rayleighScattering*(rayleighPhaseValue*sunTransmittance + psiMS);
-//     vec3 mieInScattering = mieScattering*(miePhaseValue*sunTransmittance + psiMS);
-//     vec3 inScattering = (rayleighInScattering + mieInScattering);
-
-//     // Integrated scattering within path segment.
-//     vec3 scatteringIntegral = (inScattering - inScattering * sampleTransmittance) / extinction;
-
-//     lum += scatteringIntegral*transmittance;
-
-//     transmittance *= sampleTransmittance;
-// }
-// //简化
-// return vec4(lum,transmittance.r);
-// }
-
-// /*
-// * Do raymarching : builds skyview lut inside atmoshpere, raymarches directly outside atmosphere
-// */
-// vec3 raymarchScatteringInside(sampler2D TLUT, sampler2D MSLUT,
-//                             vec3 pos,
-//                             vec3 rayDir,
-//                             vec3 sunDir,
-//                             float tMax,
-//                             float numSteps, out vec3 transmittance) {
-// float cosTheta = dot(rayDir, sunDir);
-
-// \tfloat miePhaseValue = getMiePhase(cosTheta);
-// \tfloat rayleighPhaseValue = getRayleighPhase(-cosTheta);
-
-// vec3 lum = vec3(0.0);
-// float t = 0.0;
-// for (float i = 0.0; i < numSteps; i += 1.0) {
-//     float newT = ((i + 0.3)/numSteps)*tMax;
-//     float dt = newT - t;
-//     t = newT;
-
-//     vec3 newPos = pos + t*rayDir;
-
-//     vec3 rayleighScattering, extinction;
-//     float mieScattering;
-//     getScatteringValues(newPos, rayleighScattering, mieScattering, extinction);
-
-//     vec3 sampleTransmittance = exp(-dt*extinction);
-
-//     vec3 sunTransmittance = getValFromTLUT(TLUT, newPos, sunDir);
-//     vec3 psiMS = getValFromMultiScattLUT(MSLUT, newPos, sunDir);
-
-//     vec3 rayleighInScattering = rayleighScattering*(rayleighPhaseValue*sunTransmittance + psiMS);
-//     vec3 mieInScattering = mieScattering*(miePhaseValue*sunTransmittance + psiMS);
-//     vec3 inScattering = (rayleighInScattering + mieInScattering);
-
-//     // Integrated scattering within path segment.
-//     vec3 scatteringIntegral = (inScattering - inScattering * sampleTransmittance) / extinction;
-
-//     lum += scatteringIntegral*transmittance;
-
-//     transmittance *= sampleTransmittance;
-// }
-// return lum;
-// }
-// vec3 raymarchScatteringOutside(sampler2D TLUT, sampler2D MSLUT,
-//                             vec3 viewPos,
-//                             vec3 rayDir,
-//                             vec3 sunDir,
-//                             float numSteps, out vec3 transmittance) {
-
-// vec2 atmos_intercept = rayIntersectSphere2D(viewPos, rayDir, EarthTopRadiusKm);
-// float terra_intercept = rayIntersectSphere(viewPos, rayDir, EarthBottomRadiusKm);
-
-// float mindist, maxdist;
-
-// if (atmos_intercept.x < atmos_intercept.y){
-//     // there is an atmosphere intercept!
-//     // start at the closest atmosphere intercept
-//     // trace the distance between the closest and farthest intercept
-//     mindist = atmos_intercept.x > 0.0 ? atmos_intercept.x : 0.0;
-// \t\tmaxdist = atmos_intercept.y > 0.0 ? atmos_intercept.y : 0.0;
-// } else {
-//     // no atmosphere intercept means no atmosphere!
-//     return vec3(0.0);
-// }
-
-// // if in the atmosphere start at the camera
-// if (length(viewPos) < EarthTopRadiusKm) mindist=0.0;
-
-// // if there's a terra intercept that's closer than the atmosphere one,
-// // use that instead!
-// if (terra_intercept > 0.0){ // confirm valid intercepts
-//     maxdist = terra_intercept;
-// }
-
-// // start marching at the min dist
-// vec3 pos = viewPos + mindist * rayDir;
-
-// float cosTheta = dot(rayDir, sunDir);
-
-// \tfloat miePhaseValue = getMiePhase(cosTheta);
-// \tfloat rayleighPhaseValue = getRayleighPhase(-cosTheta);
-
-// vec3 lum = vec3(0.0);
-// transmittance = vec3(1.0);
-// float t = 0.0;
-// for (float i = 0.0; i < numSteps; i += 1.0) {
-//     float newT = ((i + 0.3)/numSteps)*(maxdist-mindist);
-//     float dt = newT - t;
-//     t = newT;
-
-//     vec3 newPos = pos + t*rayDir;
-
-//     vec3 rayleighScattering, extinction;
-//     float mieScattering;
-
-//     getScatteringValues(newPos, rayleighScattering, mieScattering, extinction);
-
-//     vec3 sampleTransmittance = exp(-dt*extinction);
-
-//     vec3 sunTransmittance = getValFromTLUT(TLUT, newPos, sunDir);
-//     vec3 psiMS = 0.0*getValFromMultiScattLUT(MSLUT, newPos, sunDir);
-
-//     vec3 rayleighInScattering = rayleighScattering*(rayleighPhaseValue*sunTransmittance + psiMS);
-//     vec3 mieInScattering = mieScattering*(miePhaseValue*sunTransmittance + psiMS);
-//     vec3 inScattering = (rayleighInScattering + mieInScattering);
-
-//     // Integrated scattering within path segment.
-//     vec3 scatteringIntegral = (inScattering - inScattering * sampleTransmittance) / extinction;
-
-//     lum += scatteringIntegral*transmittance;
-
-//     transmittance *= sampleTransmittance;
-// }
-// return lum;
-// }
-// vec3 jodieReinhardTonemap(vec3 c){
-// // From: https://www.shadertoy.com/view/tdSXzD
-// float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-// vec3 tc = c / (c + 1.0);
-// return mix(c / (l + 1.0), tc, tc);
-// }
-
-// `;
-
-// ShaderChunk.HeightFogCommon = `
-//         // Copyright Epic Games, Inc. All Rights Reserved.
-
-// /*=============================================================================
-// \tHeightFogCommon.usf:
-// =============================================================================*/
-
-// #ifndef PERMUTATION_SUPPORT_FOG_INSCATTERING_TEXTURE
-// #define PERMUTATION_SUPPORT_FOG_INSCATTERING_TEXTURE (FEATURE_LEVEL >= FEATURE_LEVEL_SM4)
-// #endif
-
-// #ifndef PERMUTATION_SUPPORT_FOG_DIRECTIONAL_LIGHT_INSCATTERING
-// #define PERMUTATION_SUPPORT_FOG_DIRECTIONAL_LIGHT_INSCATTERING 1
-// #endif
-
-// #ifndef PERMUTATION_SUPPORT_VOLUMETRIC_FOG
-// #define PERMUTATION_SUPPORT_VOLUMETRIC_FOG (FEATURE_LEVEL >= FEATURE_LEVEL_SM4)
-// #endif
-
-// #ifndef PERMUTATION_SUPPORT_FOG_START_DISTANCE
-// #define PERMUTATION_SUPPORT_FOG_START_DISTANCE 1
-// #endif
-
-// #ifndef PERMUTATION_SUPPORT_FOG_SECOND_TERM
-// #define PERMUTATION_SUPPORT_FOG_SECOND_TERM 1
-// #endif
-
-// // #if INSTANCED_STEREO
-// //   #if MATERIALBLENDING_ANY_TRANSLUCENT
-// #if defined (INSTANCED_STEREO)
-//   #if defined (MATERIALBLENDING_ANY_TRANSLUCENT)
-//     #define FogStructISR TranslucentBasePass.Shared.FogISR
-//   #else
-//     #define FogStructISR OpaqueBasePass.Shared.FogISR
-//   #endif
-// #endif
-
-// const float UE_FLT_EPSILON = 0.001f;
-// const float UE_FLT_EPSILON2 = 0.01f;
-
-// uniform float4 ExponentialFogParameters;
-// uniform float4 ExponentialFogParameters2;
-// uniform float4 ExponentialFogParameters3;
-// uniform float4 ExponentialFogColorParameter;
-// uniform float4 InscatteringLightDirection;
-// uniform float4 DirectionalInscatteringColor;
-
-// const float SkyAtmosphereHeightFogContribution = 1.;
-
-// float Pow2(float X)
-// {
-// \treturn X * X;
-// }
-
-// const float3 SkyAtmosphereAmbientContributionColorScale = vec3(1.);
-// // ExponentialFogParameters: FogDensity * exp2(-FogHeightFalloff * (CameraWorldPosition.z - FogHeight)) in x, FogHeightFalloff in y, MaxWorldObserverHeight in z, StartDistance in w.
-// // ExponentialFogParameters2: FogDensitySecond * exp2(-FogHeightFalloffSecond * (CameraWorldPosition.z - FogHeightSecond)) in x, FogHeightFalloffSecond in y, FogDensitySecond in z, FogHeightSecond in w
-
-// //注意 此处z修改成了是否会被大气颜色影响
-// // ExponentialFogParameters3: FogDensity in x, FogHeight in y, whether to use cubemap fog color in z, FogCutoffDistance in w.
-// // FogInscatteringTextureParameters: mip distance scale in x, bias in y, num mips in z
-
-// float3 ComputeInscatteringColor(float3 CameraToReceiver, float CameraToReceiverLength)
-// {
-// \thalf3 Inscattering = ExponentialFogColorParameter.xyz;
-// \tif(ExponentialFogParameters3.z > 0.){
-// \t\t//受大气影响
-// \t\tInscattering += SkyAtmosphereAmbientContributionColorScale.rgb * SkyAtmosphereHeightFogContribution * getValFromDistantSkyLUT(_DistantSkyLut, sunDirection).rgb * skyExposure;
-// \t}
-// \treturn Inscattering;
-// }
-
-// // Calculate the line integral of the ray from the camera to the receiver position through the fog density function
-// // The exponential fog density function is d = GlobalDensity * exp(-HeightFalloff * z)
-// float CalculateLineIntegralShared(float FogHeightFalloff, float RayDirectionY, float RayOriginTerms)
-// {
-// \tfloat Falloff = max(-127.0f, FogHeightFalloff * RayDirectionY);    // if it's lower than -127.0, then exp2() goes crazy in OpenGL's GLSL.
-// \tfloat LineIntegral = ( 1.0f - exp2(-Falloff) ) / Falloff;
-// \tfloat LineIntegralTaylor = log(2.0) - ( 0.5 * Pow2( log(2.0) ) ) * Falloff;\t\t// Taylor expansion around 0
-
-// \treturn RayOriginTerms * ( abs(Falloff) > UE_FLT_EPSILON2 ? LineIntegral : LineIntegralTaylor );
-// }
-
-// // @param WorldPositionRelativeToCamera = WorldPosition - InCameraPosition
-// half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float ExcludeDistance)
-// {
-// \thalf MinFogOpacity = ExponentialFogColorParameter.w;
-// \tfloat MaxWorldObserverHeight = ExponentialFogParameters.z;
-
-// \tfloat3 WorldObserverOrigin = float3(cameraPos.x, min(cameraPos.y, MaxWorldObserverHeight),cameraPos.z); // Clamp z to max height
-
-// \tfloat3 CameraToReceiver = WorldPositionRelativeToCamera;
-// \tCameraToReceiver.y += cameraPos.y - WorldObserverOrigin.y; // Compensate this vector for clamping the observer height
-// \tfloat CameraToReceiverLengthSqr = dot(CameraToReceiver, CameraToReceiver);
-// \tfloat CameraToReceiverLengthInv = rsqrt(max(CameraToReceiverLengthSqr, 0.00000001f));
-// \tfloat CameraToReceiverLength = CameraToReceiverLengthSqr * CameraToReceiverLengthInv;
-// \thalf3 CameraToReceiverNormalized = CameraToReceiver * CameraToReceiverLengthInv;
-
-// \tfloat RayOriginTerms = ExponentialFogParameters.x;
-// \tfloat RayOriginTermsSecond = ExponentialFogParameters2.x;
-// \tfloat RayLength = CameraToReceiverLength;
-// \tfloat RayDirectionY = CameraToReceiver.y;
-
-// \t// Factor in StartDistance
-// #if PERMUTATION_SUPPORT_FOG_START_DISTANCE
-// \tExcludeDistance = max(ExcludeDistance, ExponentialFogParameters.w);
-// \tif (ExcludeDistance > 0.)
-// \t{
-// \t\tfloat ExcludeIntersectionTime = ExcludeDistance * CameraToReceiverLengthInv;
-// \t\tfloat CameraToExclusionIntersectionY = ExcludeIntersectionTime * CameraToReceiver.y;
-// \t\tfloat ExclusionIntersectionY = WorldObserverOrigin.y + CameraToExclusionIntersectionY;
-// \t\tfloat ExclusionIntersectionToReceiverY = CameraToReceiver.y - CameraToExclusionIntersectionY;
-
-// \t\t// Calculate fog off of the ray starting from the exclusion distance, instead of starting from the camera
-// \t\tRayLength = (1.0f - ExcludeIntersectionTime) * CameraToReceiverLength;
-// \t\tRayDirectionY = ExclusionIntersectionToReceiverY;
-
-// \t\tfloat Exponent = max(-127.0f, ExponentialFogParameters.y * (ExclusionIntersectionY - ExponentialFogParameters3.y));
-// \t\tRayOriginTerms = ExponentialFogParameters3.x * exp2(-Exponent);
-
-// \t\tfloat ExponentSecond = max(-127.0f, ExponentialFogParameters2.y * (ExclusionIntersectionY - ExponentialFogParameters2.w));
-// \t\tRayOriginTermsSecond = ExponentialFogParameters2.z * exp2(-ExponentSecond);
-// \t}
-// #endif
-
-// \t// Calculate the "shared" line integral (this term is also used for the directional light inscattering) by adding the two line integrals together (from two different height falloffs and densities)
-// \tfloat ExponentialHeightLineIntegralShared = CalculateLineIntegralShared(ExponentialFogParameters.y, RayDirectionY, RayOriginTerms);
-// #if PERMUTATION_SUPPORT_FOG_SECOND_TERM
-// \tExponentialHeightLineIntegralShared+= CalculateLineIntegralShared(ExponentialFogParameters2.y, RayDirectionY, RayOriginTermsSecond);
-// #endif
-
-// \tfloat ExponentialHeightLineIntegral = ExponentialHeightLineIntegralShared * RayLength;
-
-// \thalf3 InscatteringColor = ComputeInscatteringColor(CameraToReceiver, CameraToReceiverLength);
-// \thalf3 DirectionalInscattering = vec3(0.);
-
-// \t// if InscatteringLightDirection.w is negative then it's disabled, otherwise it holds directional inscattering start distance
-// \tif (InscatteringLightDirection.w >= 0.)
-// \t{
-// \t\tconst float UniformPhaseFunction = 1.0f / (4.0f*PI_sky);
-// \t\thalf3 localDirectionalInscatteringColor;
-// \t\thalf3 localDirectionalLightInscattering;
-// \t\t// No need to test View.AtmosphereLightIlluminanceOnGroundPostTransmittance[0].a because InscatteringLightDirection.w above is doing the same test already.
-// \t\tif(ExponentialFogParameters3.z > 0.){
-// \t\t\t//受大气影响
-// \t\t\tlocalDirectionalInscatteringColor = DirectionalInscatteringColor.xyz + SkyAtmosphereHeightFogContribution * SunOnGroundColor.rgb * UniformPhaseFunction;
-// \t\t}else{
-// \t\t\tlocalDirectionalInscatteringColor = DirectionalInscatteringColor.xyz;
-// \t\t}
-// \t\tlocalDirectionalLightInscattering = localDirectionalInscatteringColor * pow(saturate(dot(CameraToReceiverNormalized, sunDirection.xyz)), DirectionalInscatteringColor.w);
-
-// \t\t// Calculate the line integral of the eye ray through the haze, using a special starting distance to limit the inscattering to the distance
-// \t\tfloat DirectionalInscatteringStartDistance = InscatteringLightDirection.w;
-// \t\tfloat DirExponentialHeightLineIntegral = ExponentialHeightLineIntegralShared * max(RayLength - DirectionalInscatteringStartDistance, 0.0f);
-// \t\t// Calculate the amount of light that made it through the fog using the transmission equation
-// \t\thalf DirectionalInscatteringFogFactor = saturate(exp2(-DirExponentialHeightLineIntegral));
-// \t\t// Final inscattering from the light
-// \t\tDirectionalInscattering = localDirectionalLightInscattering * (1. - DirectionalInscatteringFogFactor);
-// \t}
-
-// \t// Calculate the amount of light that made it through the fog using the transmission equation
-// \thalf ExpFogFactor = max(saturate(exp2(-ExponentialHeightLineIntegral)), MinFogOpacity);
-
-// \tif (ExponentialFogParameters3.w > 0. && CameraToReceiverLength > ExponentialFogParameters3.w)
-// \t{
-// \t\tExpFogFactor = 1.;
-// \t\tDirectionalInscattering = vec3(0.);
-// \t}
-
-// half3 FogColor = (InscatteringColor) * (1. - ExpFogFactor) + DirectionalInscattering;
-// return half4(max(FogColor, vec3(0.)), ExpFogFactor);
-// }
-
-// half4 CalculateHeightFog(float3 WorldPositionRelativeToCamera)
-// {
-// \tfloat ExcludeDistance = 0.;
-
-// \tvec3 targetPosition = cameraPos + WorldPositionRelativeToCamera;
-// \t//重新计算高度
-// \ttargetPosition.y = length(targetPosition + vec3(0, _EarthRadius, 0)) - _EarthRadius;
-
-// \tWorldPositionRelativeToCamera = targetPosition - cameraPos;
-// \tfloat4 FogInscatteringAndOpacity = GetExponentialHeightFog(WorldPositionRelativeToCamera, ExcludeDistance);
-// \treturn FogInscatteringAndOpacity;
-// }
-//         `;
+#define lerp mix
+#define rsqrt inversesqrt
+#define mul(m,v) m * v
+
+#define tex2D texture2D
+#define textureQueryLod textureQueryLOD
+
+#define LOAD_TEXTURE2D_X_LOD(textureName, unCoord2, lod) texelFetch(textureName, unCoord2, lod)
+#define LOAD_TEXTURE2D_X(textureName, unCoord2) texelFetch(textureName,unCoord2,0)
+
+// const float PI_sky  = 3.141592653589793;
+const float PI_sky  = 3.1415926;
+// const float PI2 = PI_sky * 2.;
+const float pi2 = 6.2831853;
+
+#define FLT_EPSILON     1.192092896e-07 // Smallest positive number, such that 1.0 + FLT_EPSILON != 1.0
+#define FLT_MIN         1.175494351e-38 // Minimum representable positive floating-point number
+#define FLT_MAX         3.402823466e+38 // Maximum representable floating-point number
+
+// https://twitter.com/SebAaltonen/status/878250919879639040
+// madd_sat + madd
+float FastSign(float x)
+{
+    return saturate(x * FLT_MAX + 0.5) * 2.0 - 1.0;
+}
+
+float2 FastSign(float2 x)
+{
+    return saturate(x * FLT_MAX + 0.5) * 2.0 - 1.0;
+}
+
+float3 FastSign(float3 x)
+{
+    return saturate(x * FLT_MAX + 0.5) * 2.0 - 1.0;
+}
+
+float4 FastSign(float4 x)
+{
+    return saturate(x * FLT_MAX + 0.5) * 2.0 - 1.0;
+}
+
+// Using pow often result to a warning like this
+// "pow(f, e) will not work for negative f, use abs(f) or conditionally handle negative values if you expect them"
+// PositivePow remove this warning when you know the value is positive and avoid inf/NAN.
+float PositivePow(float base, int ipower)
+{
+    float power = float(ipower);
+    return pow(max(abs(base), float(FLT_EPSILON)), power);
+}
+float PositivePow(float base, float power)
+{
+    return pow(max(abs(base), float(FLT_EPSILON)), power);
+}
+
+float2 PositivePow(float2 base, float2 power)
+{
+    return pow(max(abs(base), float2(FLT_EPSILON, FLT_EPSILON)), power);
+}
+
+float3 PositivePow(float3 base, float3 power)
+{
+    return pow(max(abs(base), float3(FLT_EPSILON, FLT_EPSILON, FLT_EPSILON)), power);
+}
+
+float4 PositivePow(float4 base, float4 power)
+{
+    return pow(max(abs(base), float4(FLT_EPSILON, FLT_EPSILON, FLT_EPSILON, FLT_EPSILON)), power);
+}
+
+//
+// Convert rgb to luminance with rgb in linear space with sRGB primaries and D65 white point
+//
+half Luminance(half3 linearRgb)
+{
+    return dot(linearRgb, float3(0.2126729, 0.7151522, 0.0721750));
+}
+
+half Luminance(half4 linearRgba)
+{
+    return Luminance(linearRgba.rgb);
+}
+
+// SH Basis coefs
+#define kSHBasis0  0.28209479177387814347f // {0, 0} : 1/2 * sqrt(1/Pi)
+#define kSHBasis1  0.48860251190291992159f // {1, 0} : 1/2 * sqrt(3/Pi)
+#define kSHBasis2  1.09254843059207907054f // {2,-2} : 1/2 * sqrt(15/Pi)
+#define kSHBasis3  0.31539156525252000603f // {2, 0} : 1/4 * sqrt(5/Pi)
+#define kSHBasis4  0.54627421529603953527f // {2, 2} : 1/4 * sqrt(15/Pi)
+
+const float kSHBasisCoef[] = float[](kSHBasis0, -kSHBasis1, kSHBasis1, -kSHBasis1, kSHBasis2, -kSHBasis2, kSHBasis3, -kSHBasis2, kSHBasis4);
+
+// Clamped cosine convolution coefs (pre-divided by PI)
+// See https://seblagarde.wordpress.com/2012/01/08/pi-or-not-to-pi-in-game-lighting-equation/
+#define kClampedCosine0 (1.0f)
+#define kClampedCosine1 (2.0f / 3.0f)
+#define kClampedCosine2 (1.0f / 4.0f)
+
+const float kClampedCosineCoefs[] = float[](kClampedCosine0, kClampedCosine1, kClampedCosine1, kClampedCosine1, kClampedCosine2, kClampedCosine2, kClampedCosine2, kClampedCosine2, kClampedCosine2);
+
+// Ref: "Efficient Evaluation of Irradiance Environment Maps" from ShaderX 2
+real3 SHEvalLinearL0L1(real3 N, real4 shAr, real4 shAg, real4 shAb)
+{
+    real4 vA = real4(N, 1.0);
+
+    real3 x1;
+    // Linear (L1) + constant (L0) polynomial terms
+    x1.r = dot(shAr, vA);
+    x1.g = dot(shAg, vA);
+    x1.b = dot(shAb, vA);
+
+    return x1;
+}
+
+real3 SHEvalLinearL1(real3 N, real3 shAr, real3 shAg, real3 shAb)
+{
+    real3 x1;
+    x1.r = dot(shAr, N);
+    x1.g = dot(shAg, N);
+    x1.b = dot(shAb, N);
+
+    return x1;
+}
+
+real3 SHEvalLinearL2(real3 N, real4 shBr, real4 shBg, real4 shBb, real4 shC)
+{
+    real3 x2;
+    // 4 of the quadratic (L2) polynomials
+    real4 vB = N.xyzz * N.yzzx;
+    x2.r = dot(shBr, vB);
+    x2.g = dot(shBg, vB);
+    x2.b = dot(shBb, vB);
+
+    // Final (5th) quadratic (L2) polynomial
+    real vC = N.x * N.x - N.y * N.y;
+    real3 x3 = shC.rgb * vC;
+
+    return x2 + x3;
+}
+
+float3 SampleSH9(float4 SHCoefficients[7], float3 N)
+{
+    float4 shAr = SHCoefficients[0];
+    float4 shAg = SHCoefficients[1];
+    float4 shAb = SHCoefficients[2];
+    float4 shBr = SHCoefficients[3];
+    float4 shBg = SHCoefficients[4];
+    float4 shBb = SHCoefficients[5];
+    float4 shCr = SHCoefficients[6];
+
+    // Linear + constant polynomial terms
+    float3 res = SHEvalLinearL0L1(N, shAr, shAg, shAb);
+
+    // Quadratic polynomials
+    res += SHEvalLinearL2(N, shBr, shBg, shBb, shCr);
+
+#ifdef UNITY_COLORSPACE_GAMMA
+    res = LinearToSRGB(res);
+#endif
+
+    return res;
+}
+
+float3 SampleSH9(float4[9] data, float3 N)
+{
+    real4 SHCoefficients[7];
+    SHCoefficients[0] = data[0];
+    SHCoefficients[1] = data[1];
+    SHCoefficients[2] = data[2];
+    SHCoefficients[3] = data[3];
+    SHCoefficients[4] = data[4];
+    SHCoefficients[5] = data[5];
+    SHCoefficients[6] = data[6];
+
+    return SampleSH9(SHCoefficients, N);
+}
+
+void GetCornetteShanksPhaseFunction(out float3 zh, float anisotropy)
+{
+    float g = anisotropy;
+
+    zh.x = 0.282095f;
+    zh.y = 0.293162f * g * (4.0f + (g * g)) / (2.0f + (g * g));
+    zh.z = (0.126157f + 1.44179f * (g * g) + 0.324403f * (g * g) * (g * g)) / (2.0f + (g * g));
+}
+
+void ConvolveZonal(inout float sh[27], float3 zh)
+{
+    for (int l = 0; l <= 2; l++)
+    {
+        float n = sqrt((4.0f * PI_sky) / float(2 * l + 1));
+        float k = zh[l];
+        float p = n * k;
+
+        for (int m = -l; m <= l; m++)
+        {
+            int i = l * (l + 1) + m;
+
+            for (int c = 0; c < 3; c++)
+            {
+                sh[c * 9 + i] = sh[c * 9 + i] * p;
+            }
+        }
+    }
+}
+
+// This function compute the checkerboard undersampling position
+int ComputeCheckerBoardIndex(int2 traceCoord, int subPixelIndex)
+{
+    int localOffset = (traceCoord.x & 1 + traceCoord.y & 1) & 1;
+    int checkerBoardLocation = (subPixelIndex + localOffset) & 0x3;
+    return checkerBoardLocation;
+}
+uint2 HalfResolutionIndexToOffset(uint index)
+{
+    return uint2(index & 0x1u, index / 2u);
+}
+int2 HalfResolutionIndexToOffset(int index)
+{
+    return int2(index & 0x1, index / 2);
+}
+
+float Max3(float a,float b,float c){
+    return max(max(a,b),c);
+}
+float LinearDepthToDistance(float depth, float near, float far){
+    return depth*(far-near) + near;
+}
+float DistanceToLinearDepth(float distance,float near, float far){
+    return (distance - near)/(far-near);
+}
+`;
+
+ShaderChunk.AtmosphereCommon = `
+
+#define POSITIVE_INFINITY (float(0x7F800000))
+#define NEGATIVE_INFINITY (float(0xFF800000))
+
+#define METER_TO_CENTIMETER\t\t100.0f
+#define CENTIMETER_TO_METER\t\t(1.0f / METER_TO_CENTIMETER)
+#define KILOMETER_TO_METER  \t1000.0f
+#define METER_TO_KILOMETER  \t(1.0f / KILOMETER_TO_METER)
+#define KILOMETER_TO_CENTIMETER\t(KILOMETER_TO_METER * METER_TO_CENTIMETER)
+#define CENTIMETER_TO_KILOMETER\t(1.0f / KILOMETER_TO_CENTIMETER)
+
+const float EarthBottomRadiusKm = 6360.0f;
+const float EarthTopRadiusKm = 6420.0f;
+uniform float gEarthRayleighScaleHeight;//瑞利衰减
+uniform float gEarthMieScaleHeight;//米氏衰减
+
+const float _EarthRadius = EarthBottomRadiusKm * KILOMETER_TO_METER;
+
+// These are per kilometer.
+uniform float gRayleighScatteringScale;//瑞利散射系数
+const float RayleighScatteringScaleFactor = 0.0331;
+const vec3 RayleighScatteringScale = vec3(0.005802f, 0.013558f, 0.033100f);
+const float RayleighAbsorptionScale = 0.0;
+
+const float MieScatteringScaleFactor = 1.0;//米氏散射系数
+uniform float gMieScatteringScale;
+const float MieAbsorptionScale = 1.0;//米氏吸收系数
+//FIXME 在UE中给的是0.000444f
+uniform float gMieAbsorptionScale;
+
+uniform float gMieAnisotropy;//米氏各向异性
+
+const vec3 OzoneAbsorptionScale = vec3(0.000650f, 0.001881f, 0.000085f);
+
+const int numScatteringSteps = 32;
+
+// 100M above the ground.
+vec3 viewPos = vec3(0.0, EarthBottomRadiusKm, 0.0);
+
+const vec2 tLUTRes = vec2(256.0, 64.0);
+const vec2 msLUTRes = vec2(32.0, 32.0);
+const vec2 distantLUTRes = vec2(32.0, 1.0);
+// Doubled the vertical skyLUT res from the paper, looks way
+// better for sunrise.
+const vec2 skyLUTRes = vec2(200.0, 200.0);
+
+const vec3 groundAlbedo = vec3(0.3);
+
+float getMiePhase(float cosTheta) {
+const float scale = 3.0/(8.0*PI_sky);
+
+float num = (1.0-gMieAnisotropy*gMieAnisotropy)*(1.0+cosTheta*cosTheta);
+float denom = (2.0+gMieAnisotropy*gMieAnisotropy)*pow((1.0 + gMieAnisotropy*gMieAnisotropy - 2.0*gMieAnisotropy*cosTheta), 1.5);
+
+return scale*num/denom;
+}
+
+float getRayleighPhase(float cosTheta) {
+const float k = 3.0/(16.0*PI_sky);
+return k*(1.0+cosTheta*cosTheta);
+}
+
+void getScatteringValues(vec3 pos,
+                        out vec3 rayleighScattering,
+                        out float mieScattering,
+                        out vec3 extinction) {
+float altitudeKM = length(pos)-EarthBottomRadiusKm;// * 1000.;
+// Note: Paper gets these switched up.
+float rayleighDensity = exp( -altitudeKM / gEarthRayleighScaleHeight);
+float mieDensity = exp( -altitudeKM / gEarthMieScaleHeight);
+
+rayleighScattering = gRayleighScatteringScale/RayleighScatteringScaleFactor*RayleighScatteringScale*rayleighDensity;
+float rayleighAbsorption = RayleighAbsorptionScale*rayleighDensity;
+
+mieScattering = MieScatteringScaleFactor*gMieScatteringScale*mieDensity;
+float mieAbsorption = gMieAbsorptionScale*MieAbsorptionScale*mieDensity;
+
+vec3 ozoneAbsorption = OzoneAbsorptionScale*max(0.0, 1.0 - abs(altitudeKM-25.0)/15.0);
+
+extinction = rayleighScattering + rayleighAbsorption + mieScattering + mieAbsorption + ozoneAbsorption;
+}
+
+float safeacos(const float x) {
+return acos(clamp(x, -1.0, 1.0));
+}
+
+// From https://gamedev.stackexchange.com/questions/96459/fast-ray-sphere-collision-code.
+float rayIntersectSphere(vec3 ro, vec3 rd, float rad) {
+float b = dot(ro, rd);
+float c = dot(ro, ro) - rad*rad;
+if (c > 0.0f && b > 0.0) return -1.0;
+float discr = b*b - c;
+if (discr < 0.0) return -1.0;
+// Special case: inside sphere, use far discriminant
+if (discr > b*b) return (-b + sqrt(discr));
+return -b - sqrt(discr);
+}
+// From https://www.shadertoy.com/view/wlBXWK
+vec2 rayIntersectSphere2D(
+vec3 start, // starting position of the ray
+vec3 dir, // the direction of the ray
+float radius // and the sphere radius
+) {
+// ray-sphere intersection that assumes
+// the sphere is centered at the origin.
+// No intersection when result.x > result.y
+float a = dot(dir, dir);
+float b = 2.0 * dot(dir, start);
+float c = dot(start, start) - (radius * radius);
+float d = (b*b) - 4.0*a*c;
+if (d < 0.0) return vec2(1e5,-1e5);
+return vec2(
+    (-b - sqrt(d))/(2.0*a),
+    (-b + sqrt(d))/(2.0*a)
+);
+}
+
+vec3 getSphericalDir(float theta, float phi) {
+    float cosPhi = cos(phi);
+    float sinPhi = sin(phi);
+    float cosTheta = cos(theta);
+    float sinTheta = sin(theta);
+    return vec3(sinPhi*sinTheta, cosPhi, sinPhi*cosTheta);
+}
+
+vec3 getValFromDistantSkyLUT(sampler2D tex, vec3 sunDir){
+vec3 up = vec3(0.,1.,0.);
+\tfloat sunCosZenithAngle = dot(sunDir, up);
+vec2 uv = vec2(clamp(0.5 + 0.5*sunCosZenithAngle, 0.0, 1.0), 0.5);
+return texture(tex, uv).rgb;
+}
+/*
+* Same parameterization here.
+*/
+vec3 getValFromTLUT(sampler2D tex, vec3 pos, vec3 sunDir) {
+float height = length(pos);
+vec3 up = pos / height;
+\t  float sunCosZenithAngle = dot(sunDir, up);
+vec2 uv = vec2(clamp(0.5 + 0.5*sunCosZenithAngle, 0.0, 1.0),
+                max(0.0, min(1.0, (height - EarthBottomRadiusKm)/(EarthTopRadiusKm - EarthBottomRadiusKm))));
+return texture(tex, uv).rgb;
+}
+vec3 getValFromMultiScattLUT(sampler2D tex, vec3 pos, vec3 sunDir) {
+float height = length(pos);
+vec3 up = pos / height;
+\tfloat sunCosZenithAngle = dot(sunDir, up);
+vec2 uv = vec2(clamp(0.5 + 0.5*sunCosZenithAngle, 0.0, 1.0),
+                max(0.0, min(1.0, (height - EarthBottomRadiusKm)/(EarthTopRadiusKm - EarthBottomRadiusKm))));
+return texture(tex, uv).rgb;
+}
+vec4 getValFromSkyViewLUT(sampler2D tex, vec3 pos, vec3 rayDir, vec3 sunDir) {
+float height = length(pos);
+vec3 up = pos / height;
+
+float horizonAngle = safeacos(sqrt(height * height - EarthBottomRadiusKm * EarthBottomRadiusKm) / height);
+float altitudeAngle = horizonAngle - acos(dot(rayDir, up)); // Between -PI/2 and PI/2
+float azimuthAngle; // Between 0 and 2*PI
+if (abs(altitudeAngle) > (0.5*PI_sky - .0001)) {
+    // Looking nearly straight up or down.
+    azimuthAngle = 0.0;
+} else {
+    vec3 right = cross(sunDir, up);
+    vec3 forward = cross(up, right);
+
+    vec3 projectedDir = normalize(rayDir - up*(dot(rayDir, up)));
+    float sinTheta = dot(projectedDir, right);
+    float cosTheta = dot(projectedDir, forward);
+    azimuthAngle = atan(sinTheta, cosTheta) + PI_sky;
+}
+
+// Non-linear mapping of altitude angle. See Section 5.3 of the paper.
+float v = 0.5 + 0.5*sign(altitudeAngle)*sqrt(abs(altitudeAngle)*2.0/PI_sky);
+vec2 uv = vec2(azimuthAngle / (2.0*PI_sky), v);
+uv.y += 0.02; // 下移边界
+
+return texture(tex, uv);
+}
+
+/*
+for aerial perpective
+*/
+vec4 raymarchScattering(sampler2D TLUT, sampler2D MSLUT,
+                    vec3 pos,
+                    vec3 rayDir,
+                    vec3 sunDir,
+                    float tMax,
+                    float numSteps) {
+float cosTheta = dot(rayDir, sunDir);
+
+float miePhaseValue = getMiePhase(cosTheta);
+float rayleighPhaseValue = getRayleighPhase(-cosTheta);
+
+vec3 lum = vec3(0.0);
+vec3 transmittance = vec3(1.0);
+float t = 0.0;
+for (float i = 0.0; i < numSteps; i += 1.0) {
+    float newT = ((i + 0.3)/numSteps)*tMax;
+    float dt = newT - t;
+    t = newT;
+
+    vec3 newPos = pos + t*rayDir;
+
+    vec3 rayleighScattering, extinction;
+    float mieScattering;
+    getScatteringValues(newPos, rayleighScattering, mieScattering, extinction);
+
+    vec3 sampleTransmittance = exp(-dt*extinction);
+
+    vec3 sunTransmittance = getValFromTLUT(TLUT, newPos, sunDir);
+    vec3 psiMS = getValFromMultiScattLUT(MSLUT, newPos, sunDir);
+
+    vec3 rayleighInScattering = rayleighScattering*(rayleighPhaseValue*sunTransmittance + psiMS);
+    vec3 mieInScattering = mieScattering*(miePhaseValue*sunTransmittance + psiMS);
+    vec3 inScattering = (rayleighInScattering + mieInScattering);
+
+    // Integrated scattering within path segment.
+    vec3 scatteringIntegral = (inScattering - inScattering * sampleTransmittance) / extinction;
+
+    lum += scatteringIntegral*transmittance;
+
+    transmittance *= sampleTransmittance;
+}
+//简化
+return vec4(lum,transmittance.r);
+}
+
+/*
+* Do raymarching : builds skyview lut inside atmoshpere, raymarches directly outside atmosphere
+*/
+vec3 raymarchScatteringInside(sampler2D TLUT, sampler2D MSLUT,
+                            vec3 pos,
+                            vec3 rayDir,
+                            vec3 sunDir,
+                            float tMax,
+                            float numSteps, out vec3 transmittance) {
+float cosTheta = dot(rayDir, sunDir);
+
+\tfloat miePhaseValue = getMiePhase(cosTheta);
+\tfloat rayleighPhaseValue = getRayleighPhase(-cosTheta);
+
+vec3 lum = vec3(0.0);
+float t = 0.0;
+for (float i = 0.0; i < numSteps; i += 1.0) {
+    float newT = ((i + 0.3)/numSteps)*tMax;
+    float dt = newT - t;
+    t = newT;
+
+    vec3 newPos = pos + t*rayDir;
+
+    vec3 rayleighScattering, extinction;
+    float mieScattering;
+    getScatteringValues(newPos, rayleighScattering, mieScattering, extinction);
+
+    vec3 sampleTransmittance = exp(-dt*extinction);
+
+    vec3 sunTransmittance = getValFromTLUT(TLUT, newPos, sunDir);
+    vec3 psiMS = getValFromMultiScattLUT(MSLUT, newPos, sunDir);
+
+    vec3 rayleighInScattering = rayleighScattering*(rayleighPhaseValue*sunTransmittance + psiMS);
+    vec3 mieInScattering = mieScattering*(miePhaseValue*sunTransmittance + psiMS);
+    vec3 inScattering = (rayleighInScattering + mieInScattering);
+
+    // Integrated scattering within path segment.
+    vec3 scatteringIntegral = (inScattering - inScattering * sampleTransmittance) / extinction;
+
+    lum += scatteringIntegral*transmittance;
+
+    transmittance *= sampleTransmittance;
+}
+return lum;
+}
+vec3 raymarchScatteringOutside(sampler2D TLUT, sampler2D MSLUT,
+                            vec3 viewPos,
+                            vec3 rayDir,
+                            vec3 sunDir,
+                            float numSteps, out vec3 transmittance) {
+
+vec2 atmos_intercept = rayIntersectSphere2D(viewPos, rayDir, EarthTopRadiusKm);
+float terra_intercept = rayIntersectSphere(viewPos, rayDir, EarthBottomRadiusKm);
+
+float mindist, maxdist;
+
+if (atmos_intercept.x < atmos_intercept.y){
+    // there is an atmosphere intercept!
+    // start at the closest atmosphere intercept
+    // trace the distance between the closest and farthest intercept
+    mindist = atmos_intercept.x > 0.0 ? atmos_intercept.x : 0.0;
+\t\tmaxdist = atmos_intercept.y > 0.0 ? atmos_intercept.y : 0.0;
+} else {
+    // no atmosphere intercept means no atmosphere!
+    return vec3(0.0);
+}
+
+// if in the atmosphere start at the camera
+if (length(viewPos) < EarthTopRadiusKm) mindist=0.0;
+
+// if there's a terra intercept that's closer than the atmosphere one,
+// use that instead!
+if (terra_intercept > 0.0){ // confirm valid intercepts
+    maxdist = terra_intercept;
+}
+
+// start marching at the min dist
+vec3 pos = viewPos + mindist * rayDir;
+
+float cosTheta = dot(rayDir, sunDir);
+
+\tfloat miePhaseValue = getMiePhase(cosTheta);
+\tfloat rayleighPhaseValue = getRayleighPhase(-cosTheta);
+
+vec3 lum = vec3(0.0);
+transmittance = vec3(1.0);
+float t = 0.0;
+for (float i = 0.0; i < numSteps; i += 1.0) {
+    float newT = ((i + 0.3)/numSteps)*(maxdist-mindist);
+    float dt = newT - t;
+    t = newT;
+
+    vec3 newPos = pos + t*rayDir;
+
+    vec3 rayleighScattering, extinction;
+    float mieScattering;
+
+    getScatteringValues(newPos, rayleighScattering, mieScattering, extinction);
+
+    vec3 sampleTransmittance = exp(-dt*extinction);
+
+    vec3 sunTransmittance = getValFromTLUT(TLUT, newPos, sunDir);
+    vec3 psiMS = 0.0*getValFromMultiScattLUT(MSLUT, newPos, sunDir);
+
+    vec3 rayleighInScattering = rayleighScattering*(rayleighPhaseValue*sunTransmittance + psiMS);
+    vec3 mieInScattering = mieScattering*(miePhaseValue*sunTransmittance + psiMS);
+    vec3 inScattering = (rayleighInScattering + mieInScattering);
+
+    // Integrated scattering within path segment.
+    vec3 scatteringIntegral = (inScattering - inScattering * sampleTransmittance) / extinction;
+
+    lum += scatteringIntegral*transmittance;
+
+    transmittance *= sampleTransmittance;
+}
+return lum;
+}
+vec3 jodieReinhardTonemap(vec3 c){
+// From: https://www.shadertoy.com/view/tdSXzD
+float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+vec3 tc = c / (c + 1.0);
+return mix(c / (l + 1.0), tc, tc);
+}
+
+`;
+
+ShaderChunk.HeightFogCommon = `
+        // Copyright Epic Games, Inc. All Rights Reserved.
+
+/*=============================================================================
+\tHeightFogCommon.usf:
+=============================================================================*/
+
+#ifndef PERMUTATION_SUPPORT_FOG_INSCATTERING_TEXTURE
+#define PERMUTATION_SUPPORT_FOG_INSCATTERING_TEXTURE (FEATURE_LEVEL >= FEATURE_LEVEL_SM4)
+#endif
+
+#ifndef PERMUTATION_SUPPORT_FOG_DIRECTIONAL_LIGHT_INSCATTERING
+#define PERMUTATION_SUPPORT_FOG_DIRECTIONAL_LIGHT_INSCATTERING 1
+#endif
+
+#ifndef PERMUTATION_SUPPORT_VOLUMETRIC_FOG
+#define PERMUTATION_SUPPORT_VOLUMETRIC_FOG (FEATURE_LEVEL >= FEATURE_LEVEL_SM4)
+#endif
+
+#ifndef PERMUTATION_SUPPORT_FOG_START_DISTANCE
+#define PERMUTATION_SUPPORT_FOG_START_DISTANCE 1
+#endif
+
+#ifndef PERMUTATION_SUPPORT_FOG_SECOND_TERM
+#define PERMUTATION_SUPPORT_FOG_SECOND_TERM 1
+#endif
+
+// #if INSTANCED_STEREO
+//   #if MATERIALBLENDING_ANY_TRANSLUCENT
+#if defined (INSTANCED_STEREO)
+  #if defined (MATERIALBLENDING_ANY_TRANSLUCENT)
+    #define FogStructISR TranslucentBasePass.Shared.FogISR
+  #else
+    #define FogStructISR OpaqueBasePass.Shared.FogISR
+  #endif
+#endif
+
+const float UE_FLT_EPSILON = 0.001f;
+const float UE_FLT_EPSILON2 = 0.01f;
+
+uniform float4 ExponentialFogParameters;
+uniform float4 ExponentialFogParameters2;
+uniform float4 ExponentialFogParameters3;
+uniform float4 ExponentialFogColorParameter;
+uniform float4 InscatteringLightDirection;
+uniform float4 DirectionalInscatteringColor;
+
+const float SkyAtmosphereHeightFogContribution = 1.;
+
+float Pow2(float X)
+{
+\treturn X * X;
+}
+
+const float3 SkyAtmosphereAmbientContributionColorScale = vec3(1.);
+// ExponentialFogParameters: FogDensity * exp2(-FogHeightFalloff * (CameraWorldPosition.z - FogHeight)) in x, FogHeightFalloff in y, MaxWorldObserverHeight in z, StartDistance in w.
+// ExponentialFogParameters2: FogDensitySecond * exp2(-FogHeightFalloffSecond * (CameraWorldPosition.z - FogHeightSecond)) in x, FogHeightFalloffSecond in y, FogDensitySecond in z, FogHeightSecond in w
+
+//注意 此处z修改成了是否会被大气颜色影响
+// ExponentialFogParameters3: FogDensity in x, FogHeight in y, whether to use cubemap fog color in z, FogCutoffDistance in w.
+// FogInscatteringTextureParameters: mip distance scale in x, bias in y, num mips in z
+
+float3 ComputeInscatteringColor(float3 CameraToReceiver, float CameraToReceiverLength)
+{
+\thalf3 Inscattering = ExponentialFogColorParameter.xyz;
+\tif(ExponentialFogParameters3.z > 0.){
+\t\t//受大气影响
+\t\tInscattering += SkyAtmosphereAmbientContributionColorScale.rgb * SkyAtmosphereHeightFogContribution * getValFromDistantSkyLUT(_DistantSkyLut, sunDirection).rgb * skyExposure;
+\t}
+\treturn Inscattering;
+}
+
+// Calculate the line integral of the ray from the camera to the receiver position through the fog density function
+// The exponential fog density function is d = GlobalDensity * exp(-HeightFalloff * z)
+float CalculateLineIntegralShared(float FogHeightFalloff, float RayDirectionY, float RayOriginTerms)
+{
+\tfloat Falloff = max(-127.0f, FogHeightFalloff * RayDirectionY);    // if it's lower than -127.0, then exp2() goes crazy in OpenGL's GLSL.
+\tfloat LineIntegral = ( 1.0f - exp2(-Falloff) ) / Falloff;
+\tfloat LineIntegralTaylor = log(2.0) - ( 0.5 * Pow2( log(2.0) ) ) * Falloff;\t\t// Taylor expansion around 0
+
+\treturn RayOriginTerms * ( abs(Falloff) > UE_FLT_EPSILON2 ? LineIntegral : LineIntegralTaylor );
+}
+
+// @param WorldPositionRelativeToCamera = WorldPosition - InCameraPosition
+half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float ExcludeDistance)
+{
+\thalf MinFogOpacity = ExponentialFogColorParameter.w;
+\tfloat MaxWorldObserverHeight = ExponentialFogParameters.z;
+
+\tfloat3 WorldObserverOrigin = float3(cameraPos.x, min(cameraPos.y, MaxWorldObserverHeight),cameraPos.z); // Clamp z to max height
+
+\tfloat3 CameraToReceiver = WorldPositionRelativeToCamera;
+\tCameraToReceiver.y += cameraPos.y - WorldObserverOrigin.y; // Compensate this vector for clamping the observer height
+\tfloat CameraToReceiverLengthSqr = dot(CameraToReceiver, CameraToReceiver);
+\tfloat CameraToReceiverLengthInv = rsqrt(max(CameraToReceiverLengthSqr, 0.00000001f));
+\tfloat CameraToReceiverLength = CameraToReceiverLengthSqr * CameraToReceiverLengthInv;
+\thalf3 CameraToReceiverNormalized = CameraToReceiver * CameraToReceiverLengthInv;
+
+\tfloat RayOriginTerms = ExponentialFogParameters.x;
+\tfloat RayOriginTermsSecond = ExponentialFogParameters2.x;
+\tfloat RayLength = CameraToReceiverLength;
+\tfloat RayDirectionY = CameraToReceiver.y;
+
+\t// Factor in StartDistance
+#if PERMUTATION_SUPPORT_FOG_START_DISTANCE
+\tExcludeDistance = max(ExcludeDistance, ExponentialFogParameters.w);
+\tif (ExcludeDistance > 0.)
+\t{
+\t\tfloat ExcludeIntersectionTime = ExcludeDistance * CameraToReceiverLengthInv;
+\t\tfloat CameraToExclusionIntersectionY = ExcludeIntersectionTime * CameraToReceiver.y;
+\t\tfloat ExclusionIntersectionY = WorldObserverOrigin.y + CameraToExclusionIntersectionY;
+\t\tfloat ExclusionIntersectionToReceiverY = CameraToReceiver.y - CameraToExclusionIntersectionY;
+
+\t\t// Calculate fog off of the ray starting from the exclusion distance, instead of starting from the camera
+\t\tRayLength = (1.0f - ExcludeIntersectionTime) * CameraToReceiverLength;
+\t\tRayDirectionY = ExclusionIntersectionToReceiverY;
+
+\t\tfloat Exponent = max(-127.0f, ExponentialFogParameters.y * (ExclusionIntersectionY - ExponentialFogParameters3.y));
+\t\tRayOriginTerms = ExponentialFogParameters3.x * exp2(-Exponent);
+
+\t\tfloat ExponentSecond = max(-127.0f, ExponentialFogParameters2.y * (ExclusionIntersectionY - ExponentialFogParameters2.w));
+\t\tRayOriginTermsSecond = ExponentialFogParameters2.z * exp2(-ExponentSecond);
+\t}
+#endif
+
+\t// Calculate the "shared" line integral (this term is also used for the directional light inscattering) by adding the two line integrals together (from two different height falloffs and densities)
+\tfloat ExponentialHeightLineIntegralShared = CalculateLineIntegralShared(ExponentialFogParameters.y, RayDirectionY, RayOriginTerms);
+#if PERMUTATION_SUPPORT_FOG_SECOND_TERM
+\tExponentialHeightLineIntegralShared+= CalculateLineIntegralShared(ExponentialFogParameters2.y, RayDirectionY, RayOriginTermsSecond);
+#endif
+
+\tfloat ExponentialHeightLineIntegral = ExponentialHeightLineIntegralShared * RayLength;
+
+\thalf3 InscatteringColor = ComputeInscatteringColor(CameraToReceiver, CameraToReceiverLength);
+\thalf3 DirectionalInscattering = vec3(0.);
+
+\t// if InscatteringLightDirection.w is negative then it's disabled, otherwise it holds directional inscattering start distance
+\tif (InscatteringLightDirection.w >= 0.)
+\t{
+\t\tconst float UniformPhaseFunction = 1.0f / (4.0f*PI_sky);
+\t\thalf3 localDirectionalInscatteringColor;
+\t\thalf3 localDirectionalLightInscattering;
+\t\t// No need to test View.AtmosphereLightIlluminanceOnGroundPostTransmittance[0].a because InscatteringLightDirection.w above is doing the same test already.
+\t\tif(ExponentialFogParameters3.z > 0.){
+\t\t\t//受大气影响
+\t\t\tlocalDirectionalInscatteringColor = DirectionalInscatteringColor.xyz + SkyAtmosphereHeightFogContribution * SunOnGroundColor.rgb * UniformPhaseFunction;
+\t\t}else{
+\t\t\tlocalDirectionalInscatteringColor = DirectionalInscatteringColor.xyz;
+\t\t}
+\t\tlocalDirectionalLightInscattering = localDirectionalInscatteringColor * pow(saturate(dot(CameraToReceiverNormalized, sunDirection.xyz)), DirectionalInscatteringColor.w);
+
+\t\t// Calculate the line integral of the eye ray through the haze, using a special starting distance to limit the inscattering to the distance
+\t\tfloat DirectionalInscatteringStartDistance = InscatteringLightDirection.w;
+\t\tfloat DirExponentialHeightLineIntegral = ExponentialHeightLineIntegralShared * max(RayLength - DirectionalInscatteringStartDistance, 0.0f);
+\t\t// Calculate the amount of light that made it through the fog using the transmission equation
+\t\thalf DirectionalInscatteringFogFactor = saturate(exp2(-DirExponentialHeightLineIntegral));
+\t\t// Final inscattering from the light
+\t\tDirectionalInscattering = localDirectionalLightInscattering * (1. - DirectionalInscatteringFogFactor);
+\t}
+
+\t// Calculate the amount of light that made it through the fog using the transmission equation
+\thalf ExpFogFactor = max(saturate(exp2(-ExponentialHeightLineIntegral)), MinFogOpacity);
+
+\tif (ExponentialFogParameters3.w > 0. && CameraToReceiverLength > ExponentialFogParameters3.w)
+\t{
+\t\tExpFogFactor = 1.;
+\t\tDirectionalInscattering = vec3(0.);
+\t}
+
+half3 FogColor = (InscatteringColor) * (1. - ExpFogFactor) + DirectionalInscattering;
+return half4(max(FogColor, vec3(0.)), ExpFogFactor);
+}
+
+half4 CalculateHeightFog(float3 WorldPositionRelativeToCamera)
+{
+\tfloat ExcludeDistance = 0.;
+
+\tvec3 targetPosition = cameraPos + WorldPositionRelativeToCamera;
+\t//重新计算高度
+\ttargetPosition.y = length(targetPosition + vec3(0, _EarthRadius, 0)) - _EarthRadius;
+
+\tWorldPositionRelativeToCamera = targetPosition - cameraPos;
+\tfloat4 FogInscatteringAndOpacity = GetExponentialHeightFog(WorldPositionRelativeToCamera, ExcludeDistance);
+\treturn FogInscatteringAndOpacity;
+}
+        `;
 
 ShaderChunk.VolumetricCloudUtities = `
 
@@ -2398,600 +2399,600 @@ const cloudOptionUniforms = {
   cloudType: { value: null }
 };
 
-// export const transmittance = {
-//   uniforms: UniformsUtils.clone(scatteringUniforms),
-
-//   fragmentShader: /* glsl */ `
-// #include <SkyUtities>
-// #include <AtmosphereCommon>
-
-// const float sunTransmittanceSteps = 40.0;
-
-// vec3 getSunTransmittance(vec3 pos, vec3 sunDir) {
-//     if (rayIntersectSphere(pos, sunDir, EarthBottomRadiusKm) > 0.0) {
-//         return vec3(0.0);
-//     }
-
-//     float atmoDist = rayIntersectSphere(pos, sunDir, EarthTopRadiusKm);
-//     float t = 0.0;
-
-//     vec3 transmittance = vec3(1.0);
-//     for (float i = 0.0; i < sunTransmittanceSteps; i += 1.0) {
-//         float newT = ((i + 0.3)/sunTransmittanceSteps)*atmoDist;
-//         float dt = newT - t;
-//         t = newT;
-
-//         vec3 newPos = pos + t*sunDir;
-
-//         vec3 rayleighScattering, extinction;
-//         float mieScattering;
-//         getScatteringValues(newPos, rayleighScattering, mieScattering, extinction);
-
-//         transmittance *= exp(-dt*extinction);
-//     }
-//     return transmittance;
-// }
-
-// void mainImage( out vec4 fragColor, in vec2 fragCoord )
-// {
-//     float2 uv = fragCoord.xy/tLUTRes;
-
-//     float sunCosTheta = 2.0*uv.x - 1.0;
-//     float sunTheta = safeacos(sunCosTheta);
-//     float height = mix(EarthBottomRadiusKm, EarthTopRadiusKm, uv.y);
-
-//     vec3 pos = vec3(0.0, height, 0.0);
-//     vec3 sunDir = normalize(vec3(0.0, sunCosTheta, -sin(sunTheta)));
-
-//     fragColor = vec4(getSunTransmittance(pos, sunDir), 1.0);
-// }
-
-// void main() {
-//     vec4 color = vec4(1e20);
-//     mainImage( color, gl_FragCoord.xy );
-//     gl_FragColor = color;
-// }
-// `
-// };
-
-// export const multiScattering = {
-//   uniforms: {
-//     ...UniformsUtils.clone(scatteringUniforms),
-//     tSampler: { value: null }
-//   },
-
-//   fragmentShader: /* glsl */ `
-// uniform sampler2D tSampler;
-// uniform float gMultiScatteringFactor;//多散射
-
-// #include <SkyUtities>
-// #include <AtmosphereCommon>
-
-// const float mulScattSteps = 20.0;
-// const int sqrtSamples = 8;
-
-// // Calculates Equation (5) and (7) from the paper.
-// void getMulScattValues(vec3 pos, vec3 sunDir, out vec3 lumTotal, out vec3 fms) {
-//     lumTotal = vec3(0.0);
-//     fms = vec3(0.0);
-
-//     float invSamples = 1.0/float(sqrtSamples*sqrtSamples);
-//     for (int i = 0; i < sqrtSamples; i++) {
-//         for (int j = 0; j < sqrtSamples; j++) {
-//             // This integral is symmetric about theta = 0 (or theta = PI), so we
-//             // only need to integrate from zero to PI, not zero to 2*PI.
-//             float theta = PI_sky * (float(i) + 0.5) / float(sqrtSamples);
-//             float phi = safeacos(1.0 - 2.0*(float(j) + 0.5) / float(sqrtSamples));
-//             vec3 rayDir = getSphericalDir(theta, phi);
-
-//             float atmoDist = rayIntersectSphere(pos, rayDir, EarthTopRadiusKm);
-//             float groundDist = rayIntersectSphere(pos, rayDir, EarthBottomRadiusKm);
-//             float tMax = atmoDist;
-//             if (groundDist > 0.0) {
-//                 tMax = groundDist;
-//             }
-
-//             float cosTheta = dot(rayDir, sunDir);
-
-//             float miePhaseValue = getMiePhase(cosTheta);
-//             float rayleighPhaseValue = getRayleighPhase(-cosTheta);
-
-//             vec3 lum = vec3(0.0), lumFactor = vec3(0.0), transmittance = vec3(1.0);
-//             float t = 0.0;
-//             for (float stepI = 0.0; stepI < mulScattSteps; stepI += 1.0) {
-//                 float newT = ((stepI + 0.3)/mulScattSteps)*tMax;
-//                 float dt = newT - t;
-//                 t = newT;
-
-//                 vec3 newPos = pos + t*rayDir;
-
-//                 vec3 rayleighScattering, extinction;
-//                 float mieScattering;
-//                 getScatteringValues(newPos, rayleighScattering, mieScattering, extinction);
-
-//                 vec3 sampleTransmittance = exp(-dt*extinction);
-
-//                 // Integrate within each segment.
-//                 vec3 scatteringNoPhase = rayleighScattering + mieScattering;
-//                 vec3 scatteringF = (scatteringNoPhase - scatteringNoPhase * sampleTransmittance) / extinction;
-//                 lumFactor += transmittance*scatteringF;
-
-//                 // This is slightly different from the paper, but I think the paper has a mistake?
-//                 // In equation (6), I think S(x,w_s) should be S(x-tv,w_s).
-//                 vec3 sunTransmittance = getValFromTLUT(tSampler, newPos, sunDir);
-
-//                 vec3 rayleighInScattering = rayleighScattering*rayleighPhaseValue;
-//                 float mieInScattering = mieScattering*miePhaseValue;
-//                 vec3 inScattering = (rayleighInScattering + mieInScattering)*sunTransmittance;
-
-//                 // Integrated scattering within path segment.
-//                 vec3 scatteringIntegral = (inScattering - inScattering * sampleTransmittance) / extinction;
-
-//                 lum += scatteringIntegral*transmittance;
-//                 transmittance *= sampleTransmittance;
-//             }
-
-//             if (groundDist > 0.0) {
-//                 vec3 hitPos = pos + groundDist*rayDir;
-//                 if (dot(pos, sunDir) > 0.0) {
-//                     hitPos = normalize(hitPos)*EarthBottomRadiusKm;
-//                     lum += transmittance*groundAlbedo*getValFromTLUT(tSampler, hitPos, sunDir);
-//                 }
-//             }
-
-//             fms += lumFactor*invSamples;
-//             lumTotal += lum*invSamples;
-//         }
-//     }
-// }
-
-// void mainImage( out vec4 fragColor, in vec2 fragCoord )
-// {
-//     float2 uv = fragCoord.xy/msLUTRes;
-
-//     float sunCosTheta = 2.0*uv.x - 1.0;
-//     float sunTheta = safeacos(sunCosTheta);
-//     float height = mix(EarthBottomRadiusKm, EarthTopRadiusKm, uv.y);
-
-//     vec3 pos = vec3(0.0, height, 0.0);
-//     vec3 sunDir = normalize(vec3(0.0, sunCosTheta, -sin(sunTheta)));
-
-//     vec3 lum, f_ms;
-//     getMulScattValues(pos, sunDir, lum, f_ms);
-
-//     // Equation 10 from the paper.
-//     vec3 psi = lum  / (1.0 - f_ms);
-//     fragColor = vec4(psi * gMultiScatteringFactor, 1.0);
-// }
-// void main() {
-//     vec4 color = vec4(1e20);
-//     mainImage( color, gl_FragCoord.xy );
-//     gl_FragColor = color;
-// }
-// `
-// };
-
-// export const distantSky = {
-//   uniforms: {
-//     ...UniformsUtils.clone(scatteringUniforms),
-//     tSampler: { value: null },
-//     msSampler: { value: null }
-//   },
-
-//   fragmentShader: /* glsl */ `
-// uniform sampler2D msSampler;
-// uniform sampler2D tSampler;
-// #include <SkyUtities>
-// #include <AtmosphereCommon>
-// //Sample 6Km高空的天空颜色作为环境颜色
-// const float DistantSkyLightSampleAltitudeKm = 6.;
-// const int sqrtSamples = 8;
-// void mainImage( out vec4 fragColor, in vec2 fragCoord )
-// {
-//     float2 uv = fragCoord.xy/distantLUTRes;
-
-//     float sunCosTheta = 2.0*uv.x - 1.0;
-//     float sunTheta = safeacos(sunCosTheta);
-
-//     viewPos.y += DistantSkyLightSampleAltitudeKm;
-//     vec3 sunDir = normalize(vec3(0.0, sunCosTheta, -sin(sunTheta)));
-
-//     vec3 lumTotal = vec3(0.0);
-//     float invSamples = 1.0/float(sqrtSamples*sqrtSamples);
-//     //球面积分 取sqrtSamples*sqrtSamples数量的sample
-//     for (int i = 0; i < sqrtSamples; i++) {
-//         for (int j = 0; j < sqrtSamples; j++) {
-//             // This integral is symmetric about theta = 0 (or theta = PI), so we
-//             // only need to integrate from zero to PI, not zero to 2*PI.
-//             float theta = PI_sky * (float(i) + 0.5) / float(sqrtSamples);
-//             float phi = safeacos(1.0 - 2.0*(float(j) + 0.5) / float(sqrtSamples));
-//             vec3 rayDir = getSphericalDir(theta, phi);
-
-//             float atmoDist = rayIntersectSphere(viewPos, rayDir, EarthTopRadiusKm);
-//             float groundDist = rayIntersectSphere(viewPos, rayDir, EarthBottomRadiusKm);
-//             float tMax = (groundDist < 0.0) ? atmoDist : groundDist;
-//             vec3 transmittance = vec3(1.0);
-//             vec3 lum = raymarchScatteringInside(tSampler, msSampler, viewPos, rayDir, sunDir, tMax, float(numScatteringSteps),transmittance);
-//             if (groundDist > 0.0) {
-//               //需要考虑地面的single scattering
-//               vec3 hitPos = viewPos + groundDist*rayDir;
-//                 vec3 hitVector = normalize(hitPos);
-//                 float NdotL0 = saturate(dot(hitVector, sunDir));
-//                 if (NdotL0 > 0.0) {
-//                     lum += transmittance * groundAlbedo * NdotL0 *getValFromTLUT(tSampler, hitPos, sunDir)/PI_sky;
-//                 }
-//             }
-//             // const float SamplerSolidAngle = 4.0f * PI_sky / float(THREADGROUP_SIZE * THREADGROUP_SIZE);
-//             // const float3 Illuminance = AccumulatedLuminanceSamples * SamplerSolidAngle;
-// \t\t    // const float3 UniformPhaseFunction = 1.0f / (4.0f * PI_sky);
-//             // (4.0f * PI_sky)抵消
-//             lumTotal += lum*invSamples;
-//         }
-//     }
-//     //lumTotal *= 10.0;
-//     //lumTotal = jodieReinhardTonemap(lumTotal);
-
-//     fragColor = vec4(lumTotal, 1.0);
-// }
-// void main() {
-//     vec4 color = vec4(1e20);
-//     mainImage( color, gl_FragCoord.xy );
-//     gl_FragColor = color;
-// }
-// `
-// };
-
-// export const skyView = {
-//   uniforms: {
-//     ...UniformsUtils.clone(scatteringUniforms),
-//     tSampler: { value: null },
-//     msSampler: { value: null },
-//     iTime: { value: null },
-//     cameraPos: { value: null },
-//     sunDirection: { value: null },
-//     GroundTint: { value: null }
-//   },
-
-//   fragmentShader: /* glsl */ `
-
-// varying vec2 vUV;
-// uniform sampler2D msSampler;
-// uniform sampler2D tSampler;
-// uniform float iTime;
-// uniform vec3 cameraPos;
-// uniform vec3 sunDirection;
-// uniform vec3 GroundTint;
-
-// #include <SkyUtities>
-// #include <AtmosphereCommon>
-
-// void mainImage( out vec4 fragColor, in vec2 fragCoord )
-// {
-//     float2 uv = fragCoord.xy / skyLUTRes;
-//     float u = uv.x;
-//     float v = uv.y;
-
-//     float azimuthAngle = (u - 0.5)*2.0*PI_sky;
-//     // Non-linear mapping of altitude. See Section 5.3 of the paper.
-//     float adjV;
-//     if (v < 0.5) {
-// \t\tfloat coord = 1.0 - 2.0*v;
-// \t\tadjV = -coord*coord;
-// \t} else {
-// \t\tfloat coord = v*2.0 - 1.0;
-// \t\tadjV = coord*coord;
-// \t}
-
-//     float height = length(viewPos);
-//     vec3 up = viewPos / height;
-//     float horizonAngle = safeacos(sqrt(height * height - EarthBottomRadiusKm * EarthBottomRadiusKm) / height) - 0.5*PI_sky;
-//     float altitudeAngle = adjV*0.5*PI_sky - horizonAngle;
-
-//     float cosAltitude = cos(altitudeAngle);
-//     vec3 rayDir = vec3(cosAltitude*sin(azimuthAngle), sin(altitudeAngle), -cosAltitude*cos(azimuthAngle));
-
-//     vec3 lightDir = sunDirection;
-//     if(sunDirection.y<-0.1){
-//         lightDir = -sunDirection;
-//     }
-
-//     float sunAltitude = (0.5*PI_sky) - acos(dot(lightDir, up));
-//     vec3 sunDir = vec3(0.0, sin(sunAltitude), -cos(sunAltitude));
-
-//     float atmoDist = rayIntersectSphere(viewPos, rayDir, EarthTopRadiusKm);
-//     float groundDist = rayIntersectSphere(viewPos, rayDir, EarthBottomRadiusKm);
-//     float tMax = (groundDist < 0.0) ? atmoDist : groundDist;
-
-//     vec3 transmittance = vec3(1.0);
-//     vec3 lum = raymarchScatteringInside(tSampler, msSampler, viewPos, rayDir, sunDir, tMax, float(numScatteringSteps), transmittance);
-//     if (groundDist > 0.0) {
-//       //需要考虑地面的作为背景色
-//       vec3 hitPos = viewPos + groundDist*rayDir;
-//       float PHeight = length(hitPos);
-//       float3 UpVector = hitPos / PHeight;
-//       float NdotL0 = saturate(dot(UpVector, sunDir));
-//       //注意此处不用Albedo 直接用艺术向tint来调整输出
-//       lum += transmittance * GroundTint * NdotL0;
-//     }
-//     fragColor = vec4(lum, transmittance.r);
-// }
-
-// void main() {
-//     //viewPos += max(cameraPos/1e3,vec3(0.,0.01,0.));
-//     vec3 cameraPositionKm = cameraPos/1e3;
-//     cameraPositionKm.y = max(cameraPositionKm.y, 0.01);
-//     viewPos += cameraPositionKm;
-
-//     vec4 color = vec4(1e20);
-//     mainImage( color, gl_FragCoord.xy );
-//     gl_FragColor = color;
-// }
-// `
-// };
-
-// export const dynamicSky = {
-//   uniforms: {
-//     ...UniformsUtils.clone(scatteringUniforms),
-//     // ...UniformsUtils.clone( fogUniforms ),
-//     iResolution: { value: null },
-//     iTime: { value: null },
-//     cameraPos: { value: null },
-//     cameraTarget: { value: null },
-//     cameraFov: { value: null },
-//     sunDirection: { value: null },
-//     lunarPhase: { value: null },
-//     nightExposure: { value: null },
-//     skyExposure: { value: null },
-//     SunOnGroundColor: { value: null },
-//     useRightHandedSystem: { value: null },
-//     cameraUp: { value: new Vector3(0, 1.0, 0) },
-//     tSampler: { value: null },
-//     msSampler: { value: null },
-//     skyViewSampler: { value: null },
-//     starsTexture: { value: null },
-//     moonTexture: { value: null },
-//     _DistantSkyLut: { value: null }
-//   },
-
-//   vertexShader: `
-// varying vec2 vUV;
-// void main() {
-//     gl_Position = vec4( position.xy, 1.0, 1.0 );
-//     vUV = uv;
-// }
-//     `,
-
-//   fragmentShader: /* glsl */ `
-// uniform sampler2D tSampler;
-// uniform sampler2D msSampler;
-// uniform sampler2D skyViewSampler;
-
-// uniform samplerCube moonTexture;
-
-// uniform samplerCube starsTexture;
-
-// uniform vec2 iResolution;
-// uniform float iTime;
-// uniform vec3 cameraPos;
-// uniform vec3 cameraTarget;
-// uniform float cameraFov;
-// uniform vec3  sunDirection;
-// uniform float lunarPhase;
-// uniform float nightExposure;
-// uniform float skyExposure;
-// uniform vec3 cameraUp;
-
-// uniform sampler2D _DistantSkyLut;
-// uniform vec3 SunOnGroundColor;
-// uniform float useRightHandedSystem;
-
-// #include <SkyUtities>
-// #include <AtmosphereCommon>
-// #include <HeightFogCommon>
-
-// vec3 starsFromCubemap(vec3 rayDir){
-//     vec3 stars = texture(starsTexture, rayDir).rgb;
-//     //stars = pow(stars*2.,vec3(10.));
-//     return stars;
-// }
+export const transmittance = {
+  uniforms: UniformsUtils.clone(scatteringUniforms),
+
+  fragmentShader: /* glsl */ `
+#include <SkyUtities>
+#include <AtmosphereCommon>
+
+const float sunTransmittanceSteps = 40.0;
+
+vec3 getSunTransmittance(vec3 pos, vec3 sunDir) {
+    if (rayIntersectSphere(pos, sunDir, EarthBottomRadiusKm) > 0.0) {
+        return vec3(0.0);
+    }
+
+    float atmoDist = rayIntersectSphere(pos, sunDir, EarthTopRadiusKm);
+    float t = 0.0;
+
+    vec3 transmittance = vec3(1.0);
+    for (float i = 0.0; i < sunTransmittanceSteps; i += 1.0) {
+        float newT = ((i + 0.3)/sunTransmittanceSteps)*atmoDist;
+        float dt = newT - t;
+        t = newT;
+
+        vec3 newPos = pos + t*sunDir;
+
+        vec3 rayleighScattering, extinction;
+        float mieScattering;
+        getScatteringValues(newPos, rayleighScattering, mieScattering, extinction);
+
+        transmittance *= exp(-dt*extinction);
+    }
+    return transmittance;
+}
+
+void mainImage( out vec4 fragColor, in vec2 fragCoord )
+{
+    float2 uv = fragCoord.xy/tLUTRes;
+
+    float sunCosTheta = 2.0*uv.x - 1.0;
+    float sunTheta = safeacos(sunCosTheta);
+    float height = mix(EarthBottomRadiusKm, EarthTopRadiusKm, uv.y);
+
+    vec3 pos = vec3(0.0, height, 0.0);
+    vec3 sunDir = normalize(vec3(0.0, sunCosTheta, -sin(sunTheta)));
+
+    fragColor = vec4(getSunTransmittance(pos, sunDir), 1.0);
+}
+
+void main() {
+    vec4 color = vec4(1e20);
+    mainImage( color, gl_FragCoord.xy );
+    gl_FragColor = color;
+}
+`
+};
+
+export const multiScattering = {
+  uniforms: {
+    ...UniformsUtils.clone(scatteringUniforms),
+    tSampler: { value: null }
+  },
+
+  fragmentShader: /* glsl */ `
+uniform sampler2D tSampler;
+uniform float gMultiScatteringFactor;//多散射
+
+#include <SkyUtities>
+#include <AtmosphereCommon>
+
+const float mulScattSteps = 20.0;
+const int sqrtSamples = 8;
+
+// Calculates Equation (5) and (7) from the paper.
+void getMulScattValues(vec3 pos, vec3 sunDir, out vec3 lumTotal, out vec3 fms) {
+    lumTotal = vec3(0.0);
+    fms = vec3(0.0);
+
+    float invSamples = 1.0/float(sqrtSamples*sqrtSamples);
+    for (int i = 0; i < sqrtSamples; i++) {
+        for (int j = 0; j < sqrtSamples; j++) {
+            // This integral is symmetric about theta = 0 (or theta = PI), so we
+            // only need to integrate from zero to PI, not zero to 2*PI.
+            float theta = PI_sky * (float(i) + 0.5) / float(sqrtSamples);
+            float phi = safeacos(1.0 - 2.0*(float(j) + 0.5) / float(sqrtSamples));
+            vec3 rayDir = getSphericalDir(theta, phi);
+
+            float atmoDist = rayIntersectSphere(pos, rayDir, EarthTopRadiusKm);
+            float groundDist = rayIntersectSphere(pos, rayDir, EarthBottomRadiusKm);
+            float tMax = atmoDist;
+            if (groundDist > 0.0) {
+                tMax = groundDist;
+            }
+
+            float cosTheta = dot(rayDir, sunDir);
+
+            float miePhaseValue = getMiePhase(cosTheta);
+            float rayleighPhaseValue = getRayleighPhase(-cosTheta);
+
+            vec3 lum = vec3(0.0), lumFactor = vec3(0.0), transmittance = vec3(1.0);
+            float t = 0.0;
+            for (float stepI = 0.0; stepI < mulScattSteps; stepI += 1.0) {
+                float newT = ((stepI + 0.3)/mulScattSteps)*tMax;
+                float dt = newT - t;
+                t = newT;
+
+                vec3 newPos = pos + t*rayDir;
+
+                vec3 rayleighScattering, extinction;
+                float mieScattering;
+                getScatteringValues(newPos, rayleighScattering, mieScattering, extinction);
+
+                vec3 sampleTransmittance = exp(-dt*extinction);
+
+                // Integrate within each segment.
+                vec3 scatteringNoPhase = rayleighScattering + mieScattering;
+                vec3 scatteringF = (scatteringNoPhase - scatteringNoPhase * sampleTransmittance) / extinction;
+                lumFactor += transmittance*scatteringF;
+
+                // This is slightly different from the paper, but I think the paper has a mistake?
+                // In equation (6), I think S(x,w_s) should be S(x-tv,w_s).
+                vec3 sunTransmittance = getValFromTLUT(tSampler, newPos, sunDir);
+
+                vec3 rayleighInScattering = rayleighScattering*rayleighPhaseValue;
+                float mieInScattering = mieScattering*miePhaseValue;
+                vec3 inScattering = (rayleighInScattering + mieInScattering)*sunTransmittance;
+
+                // Integrated scattering within path segment.
+                vec3 scatteringIntegral = (inScattering - inScattering * sampleTransmittance) / extinction;
+
+                lum += scatteringIntegral*transmittance;
+                transmittance *= sampleTransmittance;
+            }
+
+            if (groundDist > 0.0) {
+                vec3 hitPos = pos + groundDist*rayDir;
+                if (dot(pos, sunDir) > 0.0) {
+                    hitPos = normalize(hitPos)*EarthBottomRadiusKm;
+                    lum += transmittance*groundAlbedo*getValFromTLUT(tSampler, hitPos, sunDir);
+                }
+            }
+
+            fms += lumFactor*invSamples;
+            lumTotal += lum*invSamples;
+        }
+    }
+}
+
+void mainImage( out vec4 fragColor, in vec2 fragCoord )
+{
+    float2 uv = fragCoord.xy/msLUTRes;
+
+    float sunCosTheta = 2.0*uv.x - 1.0;
+    float sunTheta = safeacos(sunCosTheta);
+    float height = mix(EarthBottomRadiusKm, EarthTopRadiusKm, uv.y);
+
+    vec3 pos = vec3(0.0, height, 0.0);
+    vec3 sunDir = normalize(vec3(0.0, sunCosTheta, -sin(sunTheta)));
+
+    vec3 lum, f_ms;
+    getMulScattValues(pos, sunDir, lum, f_ms);
+
+    // Equation 10 from the paper.
+    vec3 psi = lum  / (1.0 - f_ms);
+    fragColor = vec4(psi * gMultiScatteringFactor, 1.0);
+}
+void main() {
+    vec4 color = vec4(1e20);
+    mainImage( color, gl_FragCoord.xy );
+    gl_FragColor = color;
+}
+`
+};
+
+export const distantSky = {
+  uniforms: {
+    ...UniformsUtils.clone(scatteringUniforms),
+    tSampler: { value: null },
+    msSampler: { value: null }
+  },
+
+  fragmentShader: /* glsl */ `
+uniform sampler2D msSampler;
+uniform sampler2D tSampler;
+#include <SkyUtities>
+#include <AtmosphereCommon>
+//Sample 6Km高空的天空颜色作为环境颜色
+const float DistantSkyLightSampleAltitudeKm = 6.;
+const int sqrtSamples = 8;
+void mainImage( out vec4 fragColor, in vec2 fragCoord )
+{
+    float2 uv = fragCoord.xy/distantLUTRes;
+
+    float sunCosTheta = 2.0*uv.x - 1.0;
+    float sunTheta = safeacos(sunCosTheta);
+
+    viewPos.y += DistantSkyLightSampleAltitudeKm;
+    vec3 sunDir = normalize(vec3(0.0, sunCosTheta, -sin(sunTheta)));
+
+    vec3 lumTotal = vec3(0.0);
+    float invSamples = 1.0/float(sqrtSamples*sqrtSamples);
+    //球面积分 取sqrtSamples*sqrtSamples数量的sample
+    for (int i = 0; i < sqrtSamples; i++) {
+        for (int j = 0; j < sqrtSamples; j++) {
+            // This integral is symmetric about theta = 0 (or theta = PI), so we
+            // only need to integrate from zero to PI, not zero to 2*PI.
+            float theta = PI_sky * (float(i) + 0.5) / float(sqrtSamples);
+            float phi = safeacos(1.0 - 2.0*(float(j) + 0.5) / float(sqrtSamples));
+            vec3 rayDir = getSphericalDir(theta, phi);
+
+            float atmoDist = rayIntersectSphere(viewPos, rayDir, EarthTopRadiusKm);
+            float groundDist = rayIntersectSphere(viewPos, rayDir, EarthBottomRadiusKm);
+            float tMax = (groundDist < 0.0) ? atmoDist : groundDist;
+            vec3 transmittance = vec3(1.0);
+            vec3 lum = raymarchScatteringInside(tSampler, msSampler, viewPos, rayDir, sunDir, tMax, float(numScatteringSteps),transmittance);
+            if (groundDist > 0.0) {
+              //需要考虑地面的single scattering
+              vec3 hitPos = viewPos + groundDist*rayDir;
+                vec3 hitVector = normalize(hitPos);
+                float NdotL0 = saturate(dot(hitVector, sunDir));
+                if (NdotL0 > 0.0) {
+                    lum += transmittance * groundAlbedo * NdotL0 *getValFromTLUT(tSampler, hitPos, sunDir)/PI_sky;
+                }
+            }
+            // const float SamplerSolidAngle = 4.0f * PI_sky / float(THREADGROUP_SIZE * THREADGROUP_SIZE);
+            // const float3 Illuminance = AccumulatedLuminanceSamples * SamplerSolidAngle;
+\t\t    // const float3 UniformPhaseFunction = 1.0f / (4.0f * PI_sky);
+            // (4.0f * PI_sky)抵消
+            lumTotal += lum*invSamples;
+        }
+    }
+    //lumTotal *= 10.0;
+    //lumTotal = jodieReinhardTonemap(lumTotal);
+
+    fragColor = vec4(lumTotal, 1.0);
+}
+void main() {
+    vec4 color = vec4(1e20);
+    mainImage( color, gl_FragCoord.xy );
+    gl_FragColor = color;
+}
+`
+};
+
+export const skyView = {
+  uniforms: {
+    ...UniformsUtils.clone(scatteringUniforms),
+    tSampler: { value: null },
+    msSampler: { value: null },
+    iTime: { value: null },
+    cameraPos: { value: null },
+    sunDirection: { value: null },
+    GroundTint: { value: null }
+  },
+
+  fragmentShader: /* glsl */ `
+
+varying vec2 vUV;
+uniform sampler2D msSampler;
+uniform sampler2D tSampler;
+uniform float iTime;
+uniform vec3 cameraPos;
+uniform vec3 sunDirection;
+uniform vec3 GroundTint;
+
+#include <SkyUtities>
+#include <AtmosphereCommon>
+
+void mainImage( out vec4 fragColor, in vec2 fragCoord )
+{
+    float2 uv = fragCoord.xy / skyLUTRes;
+    float u = uv.x;
+    float v = uv.y;
+
+    float azimuthAngle = (u - 0.5)*2.0*PI_sky;
+    // Non-linear mapping of altitude. See Section 5.3 of the paper.
+    float adjV;
+    if (v < 0.5) {
+\t\tfloat coord = 1.0 - 2.0*v;
+\t\tadjV = -coord*coord;
+\t} else {
+\t\tfloat coord = v*2.0 - 1.0;
+\t\tadjV = coord*coord;
+\t}
+
+    float height = length(viewPos);
+    vec3 up = viewPos / height;
+    float horizonAngle = safeacos(sqrt(height * height - EarthBottomRadiusKm * EarthBottomRadiusKm) / height) - 0.5*PI_sky;
+    float altitudeAngle = adjV*0.5*PI_sky - horizonAngle;
+
+    float cosAltitude = cos(altitudeAngle);
+    vec3 rayDir = vec3(cosAltitude*sin(azimuthAngle), sin(altitudeAngle), -cosAltitude*cos(azimuthAngle));
+
+    vec3 lightDir = sunDirection;
+    if(sunDirection.y<-0.1){
+        lightDir = -sunDirection;
+    }
+
+    float sunAltitude = (0.5*PI_sky) - acos(dot(lightDir, up));
+    vec3 sunDir = vec3(0.0, sin(sunAltitude), -cos(sunAltitude));
+
+    float atmoDist = rayIntersectSphere(viewPos, rayDir, EarthTopRadiusKm);
+    float groundDist = rayIntersectSphere(viewPos, rayDir, EarthBottomRadiusKm);
+    float tMax = (groundDist < 0.0) ? atmoDist : groundDist;
+
+    vec3 transmittance = vec3(1.0);
+    vec3 lum = raymarchScatteringInside(tSampler, msSampler, viewPos, rayDir, sunDir, tMax, float(numScatteringSteps), transmittance);
+    if (groundDist > 0.0) {
+      //需要考虑地面的作为背景色
+      vec3 hitPos = viewPos + groundDist*rayDir;
+      float PHeight = length(hitPos);
+      float3 UpVector = hitPos / PHeight;
+      float NdotL0 = saturate(dot(UpVector, sunDir));
+      //注意此处不用Albedo 直接用艺术向tint来调整输出
+      lum += transmittance * GroundTint * NdotL0;
+    }
+    fragColor = vec4(lum, transmittance.r);
+}
+
+void main() {
+    //viewPos += max(cameraPos/1e3,vec3(0.,0.01,0.));
+    vec3 cameraPositionKm = cameraPos/1e3;
+    cameraPositionKm.y = max(cameraPositionKm.y, 0.01);
+    viewPos += cameraPositionKm;
+
+    vec4 color = vec4(1e20);
+    mainImage( color, gl_FragCoord.xy );
+    gl_FragColor = color;
+}
+`
+};
+
+export const dynamicSky = {
+  uniforms: {
+    ...UniformsUtils.clone(scatteringUniforms),
+    // ...UniformsUtils.clone( fogUniforms ),
+    iResolution: { value: null },
+    iTime: { value: null },
+    cameraPos: { value: null },
+    cameraTarget: { value: null },
+    cameraFov: { value: null },
+    sunDirection: { value: null },
+    lunarPhase: { value: null },
+    nightExposure: { value: null },
+    skyExposure: { value: null },
+    SunOnGroundColor: { value: null },
+    useRightHandedSystem: { value: null },
+    cameraUp: { value: new Vector3(0, 1.0, 0) },
+    tSampler: { value: null },
+    msSampler: { value: null },
+    skyViewSampler: { value: null },
+    starsTexture: { value: null },
+    moonTexture: { value: null },
+    _DistantSkyLut: { value: null }
+  },
+
+  vertexShader: `
+varying vec2 vUV;
+void main() {
+    gl_Position = vec4( position.xy, 1.0, 1.0 );
+    vUV = uv;
+}
+    `,
+
+  fragmentShader: /* glsl */ `
+uniform sampler2D tSampler;
+uniform sampler2D msSampler;
+uniform sampler2D skyViewSampler;
+
+uniform samplerCube moonTexture;
+
+uniform samplerCube starsTexture;
+
+uniform vec2 iResolution;
+uniform float iTime;
+uniform vec3 cameraPos;
+uniform vec3 cameraTarget;
+uniform float cameraFov;
+uniform vec3  sunDirection;
+uniform float lunarPhase;
+uniform float nightExposure;
+uniform float skyExposure;
+uniform vec3 cameraUp;
+
+uniform sampler2D _DistantSkyLut;
+uniform vec3 SunOnGroundColor;
+uniform float useRightHandedSystem;
+
+#include <SkyUtities>
+#include <AtmosphereCommon>
+#include <HeightFogCommon>
+
+vec3 starsFromCubemap(vec3 rayDir){
+    vec3 stars = texture(starsTexture, rayDir).rgb;
+    //stars = pow(stars*2.,vec3(10.));
+    return stars;
+}
+
+vec3 sunWithBloom(vec3 rayDir, vec3 sunDir) {
+    const float sunSolidAngle = 0.53*PI_sky/180.0;
+    const float minSunCosTheta = cos(sunSolidAngle);
+
+    float cosTheta = dot(rayDir, sunDir);
+    if (cosTheta >= minSunCosTheta) return vec3(1.0);
+
+    float offset = minSunCosTheta - cosTheta;
+
+    float gaussianBloom = exp(-offset*50000.0)*0.5;
+    float invBloom = 1.0/(0.02 + offset*300.0)*0.01;
+    return vec3(gaussianBloom+invBloom);
+}
 
 // vec3 sunWithBloom(vec3 rayDir, vec3 sunDir) {
-//     const float sunSolidAngle = 0.53*PI_sky/180.0;
-//     const float minSunCosTheta = cos(sunSolidAngle);
-
-//     float cosTheta = dot(rayDir, sunDir);
-//     if (cosTheta >= minSunCosTheta) return vec3(1.0);
-
-//     float offset = minSunCosTheta - cosTheta;
-
-//     float gaussianBloom = exp(-offset*50000.0)*0.5;
-//     float invBloom = 1.0/(0.02 + offset*300.0)*0.01;
-//     return vec3(gaussianBloom+invBloom);
+//  const float sunSolidAngle = 0.25*PI_sky/180.0;
+//  const float minSunCosTheta = cos(sunSolidAngle);
+//  float cosTheta = dot(rayDir, sunDir);
+//  if (cosTheta >= minSunCosTheta) {
+//  return vec3( ( cosTheta - minSunCosTheta ) / ( 1.0 - minSunCosTheta ) );
+//  }
+//  return vec3( 0.0 );
 // }
+float sphIntersect(float3 rayDir, float3 spherePos, float radius)
+{
+    float3 oc = -spherePos;
+    float b = dot(oc, rayDir);
+    float c = dot(oc, oc) - radius * radius;
+    float h = b * b - c;
+    if(h < 0.0) return -1.0;
+    h = sqrt(h);
+    return -b - h;
+}
+float getGlow(float dist, float radius, float intensity){
+    dist = max(dist, 5e-7);
+\treturn pow(radius/dist, intensity);
+}
+float3 GetMoonTexture(float3 normal)
+{
+    //用反面的贴图更丰富
+    float3 uvw = -normal;
+    return texture(moonTexture, uvw).rgb;
+}
 
-// // vec3 sunWithBloom(vec3 rayDir, vec3 sunDir) {
-// //  const float sunSolidAngle = 0.25*PI_sky/180.0;
-// //  const float minSunCosTheta = cos(sunSolidAngle);
-// //  float cosTheta = dot(rayDir, sunDir);
-// //  if (cosTheta >= minSunCosTheta) {
-// //  return vec3( ( cosTheta - minSunCosTheta ) / ( 1.0 - minSunCosTheta ) );
-// //  }
-// //  return vec3( 0.0 );
-// // }
-// float sphIntersect(float3 rayDir, float3 spherePos, float radius)
-// {
-//     float3 oc = -spherePos;
-//     float b = dot(oc, rayDir);
-//     float c = dot(oc, oc) - radius * radius;
-//     float h = b * b - c;
-//     if(h < 0.0) return -1.0;
-//     h = sqrt(h);
-//     return -b - h;
-// }
-// float getGlow(float dist, float radius, float intensity){
-//     dist = max(dist, 5e-7);
-// \treturn pow(radius/dist, intensity);
-// }
-// float3 GetMoonTexture(float3 normal)
-// {
-//     //用反面的贴图更丰富
-//     float3 uvw = -normal;
-//     return texture(moonTexture, uvw).rgb;
-// }
+vec4 getMoon(vec3 rayDir, vec3 moonDir,vec3 camRight,float atmospherePercent){
+    float moonSize = 1737.4;
+    float moonDistance = 384400./3.;
+    float3 moonPosition =  moonDir * moonDistance;
+    float moonIntersect = sphIntersect(rayDir,moonPosition, moonSize);
 
-// vec4 getMoon(vec3 rayDir, vec3 moonDir,vec3 camRight,float atmospherePercent){
-//     float moonSize = 1737.4;
-//     float moonDistance = 384400./3.;
-//     float3 moonPosition =  moonDir * moonDistance;
-//     float moonIntersect = sphIntersect(rayDir,moonPosition, moonSize);
+    float moonMask = smoothstep(-1.,-0.999,moonIntersect);
+    float3 moonNormal = normalize(moonPosition - rayDir * moonIntersect);
 
-//     float moonMask = smoothstep(-1.,-0.999,moonIntersect);
-//     float3 moonNormal = normalize(moonPosition - rayDir * moonIntersect);
+    float3 moonDirection = normalize(moonPosition - cameraPos);
 
-//     float3 moonDirection = normalize(moonPosition - cameraPos);
+    float3 sunlightDir = normalize(sin(lunarPhase) * camRight + cos(lunarPhase) * moonDirection);
 
-//     float3 sunlightDir = normalize(sin(lunarPhase) * camRight + cos(lunarPhase) * moonDirection);
+    float moonNdotL = saturate(dot(moonNormal, sunlightDir));
 
-//     float moonNdotL = saturate(dot(moonNormal, sunlightDir));
+    float3 moonTexture = GetMoonTexture(moonNormal);
+    float3 moonColor = moonMask * moonNdotL  * moonTexture;
+    moonColor = moonColor * moonColor * (3.0 - 2.0 * moonColor) * 2.5;
 
-//     float3 moonTexture = GetMoonTexture(moonNormal);
-//     float3 moonColor = moonMask * moonNdotL  * moonTexture;
-//     moonColor = moonColor * moonColor * (3.0 - 2.0 * moonColor) * 2.5;
+    float mu = 0.5+0.5*dot(rayDir, moonDir);
+    //Get the glow around the moon (without offsetting with blue noise).
+    float moonGlow = getGlow(1.0-mu, 0.5*(1.0-cos(atan(moonSize/moonDistance))), 0.3) * nightExposure * (1. - atmospherePercent);
+    return vec4(moonColor,moonMask);// + moonGlow;
+}
 
-//     float mu = 0.5+0.5*dot(rayDir, moonDir);
-//     //Get the glow around the moon (without offsetting with blue noise).
-//     float moonGlow = getGlow(1.0-mu, 0.5*(1.0-cos(atan(moonSize/moonDistance))), 0.3) * nightExposure * (1. - atmospherePercent);
-//     return vec4(moonColor,moonMask);// + moonGlow;
-// }
+void mainImage( out vec4 fragColor, in vec3 fragCoord )
+{
+    vec3 sunDir = sunDirection;
 
-// void mainImage( out vec4 fragColor, in vec3 fragCoord )
-// {
-//     vec3 sunDir = sunDirection;
+    vec3 camDir = normalize(cameraTarget - cameraPos);
 
-//     vec3 camDir = normalize(cameraTarget - cameraPos);
+    float camFOVHeight = cameraFov;
+    float camHeightScale = tan(camFOVHeight/2.0);;
+    float camWidthScale = camHeightScale*iResolution.x/iResolution.y;
 
-//     float camFOVHeight = cameraFov;
-//     float camHeightScale = tan(camFOVHeight/2.0);;
-//     float camWidthScale = camHeightScale*iResolution.x/iResolution.y;
+    // vec3 camRight = normalize(cross(vec3(0.0, 1.0, 0.0), camDir));
+    vec3 camRight = normalize(cross(cameraUp, camDir));
 
-//     // vec3 camRight = normalize(cross(vec3(0.0, 1.0, 0.0), camDir));
-//     vec3 camRight = normalize(cross(cameraUp, camDir));
+    float cameraZenithCos = dot(camDir,vec3(0.0, 1.0, 0.0));
+    if(cameraZenithCos == 1.){
+    camRight = normalize(cross(vec3(0.0, 0.0, -1.0), camDir));
+    }else if(cameraZenithCos == -1.){
+    camRight = normalize(cross(vec3(0.0, 0.0, 1.0), camDir));
+    }
 
-//     float cameraZenithCos = dot(camDir,vec3(0.0, 1.0, 0.0));
-//     if(cameraZenithCos == 1.){
-//     camRight = normalize(cross(vec3(0.0, 0.0, -1.0), camDir));
-//     }else if(cameraZenithCos == -1.){
-//     camRight = normalize(cross(vec3(0.0, 0.0, 1.0), camDir));
-//     }
+    if (dot(camRight, camRight) == 0.0) {
+        camDir.x += 0.0001;
+        camDir = normalize(camDir);
+        camRight = cross(vec3(0.0, 1.0, 0.0), camDir);
+    }
+    vec3 camUp = normalize(cross(camDir, camRight));
 
-//     if (dot(camRight, camRight) == 0.0) {
-//         camDir.x += 0.0001;
-//         camDir = normalize(camDir);
-//         camRight = cross(vec3(0.0, 1.0, 0.0), camDir);
-//     }
-//     vec3 camUp = normalize(cross(camDir, camRight));
+    vec2 uv = fragCoord.xy / iResolution.xy;
+    vec2 xy = 2.0 * uv - 1.0;
+    vec3 rayDir = normalize(camDir + camRight*xy.x*useRightHandedSystem*camWidthScale + camUp*xy.y*camHeightScale);
 
-//     vec2 uv = fragCoord.xy / iResolution.xy;
-//     vec2 xy = 2.0 * uv - 1.0;
-//     vec3 rayDir = normalize(camDir + camRight*xy.x*useRightHandedSystem*camWidthScale + camUp*xy.y*camHeightScale);
+    vec3 lum;
 
-//     vec3 lum;
+    float altitude = length(viewPos);
+    vec3 lightDir = sunDir;
+    if(sunDir.y<-0.1){
+        lightDir = -sunDir;
+    }
+    vec3 transmittance = vec3(1.0);
+    if (altitude < EarthTopRadiusKm){
+        vec4 skyViewLut = getValFromSkyViewLUT(skyViewSampler, viewPos, rayDir, lightDir);
+        lum = skyViewLut.rgb;
+        transmittance = vec3(skyViewLut.a);
+    } else {
+        // As mentioned in section 7 of the paper, switch to direct raymarching outside atmosphere
+        lum = raymarchScatteringOutside(tSampler, msSampler,
+                                viewPos, rayDir, sunDir, float(numScatteringSteps),transmittance);
 
-//     float altitude = length(viewPos);
-//     vec3 lightDir = sunDir;
-//     if(sunDir.y<-0.1){
-//         lightDir = -sunDir;
-//     }
-//     vec3 transmittance = vec3(1.0);
-//     if (altitude < EarthTopRadiusKm){
-//         vec4 skyViewLut = getValFromSkyViewLUT(skyViewSampler, viewPos, rayDir, lightDir);
-//         lum = skyViewLut.rgb;
-//         transmittance = vec3(skyViewLut.a);
-//     } else {
-//         // As mentioned in section 7 of the paper, switch to direct raymarching outside atmosphere
-//         lum = raymarchScatteringOutside(tSampler, msSampler,
-//                                 viewPos, rayDir, sunDir, float(numScatteringSteps),transmittance);
+        // This little bit of red helps to debug when the rendering switches to pure raymarching
+        //lum += vec3(1e-3,0.0,0.0);
+    }
 
-//         // This little bit of red helps to debug when the rendering switches to pure raymarching
-//         //lum += vec3(1e-3,0.0,0.0);
-//     }
+    bool inspace = altitude > EarthTopRadiusKm;
 
-//     bool inspace = altitude > EarthTopRadiusKm;
+    // 花朵应该在最后添加，但这是微妙的，效果很好。
+    vec3 sunLum = sunWithBloom(rayDir, sunDir);
+    // 使用smoothstep来限制效果，这样它就会下降到实际的零。
+    sunLum = smoothstep(0.002, 1.0, sunLum);
 
-//     // 花朵应该在最后添加，但这是微妙的，效果很好。
-//     vec3 sunLum = sunWithBloom(rayDir, sunDir);
-//     // 使用smoothstep来限制效果，这样它就会下降到实际的零。
-//     sunLum = smoothstep(0.002, 1.0, sunLum);
+    bool groundOccluded = false;
+    float distToGround = rayIntersectSphere(viewPos, rayDir, EarthBottomRadiusKm);
+    if (distToGround >= 0.0) {
+        groundOccluded = true;
+    }
 
-//     bool groundOccluded = false;
-//     float distToGround = rayIntersectSphere(viewPos, rayDir, EarthBottomRadiusKm);
-//     if (distToGround >= 0.0) {
-//         groundOccluded = true;
-//     }
+    if (length(sunLum) > 0.0) {
+        if (groundOccluded) {
+            sunLum *= 0.0;
+        } else {
+            // 如果太阳值被应用到这个像素上，我们需要计算透光率来遮蔽它。
+            if ( !inspace ) {
+                sunLum *= getValFromTLUT(tSampler, viewPos, sunDir);
+            }
+        }
+    }
+    lum += sunLum;
 
-//     if (length(sunLum) > 0.0) {
-//         if (groundOccluded) {
-//             sunLum *= 0.0;
-//         } else {
-//             // 如果太阳值被应用到这个像素上，我们需要计算透光率来遮蔽它。
-//             if ( !inspace ) {
-//                 sunLum *= getValFromTLUT(tSampler, viewPos, sunDir);
-//             }
-//         }
-//     }
-//     lum += sunLum;
+    vec3 nightLum = vec3(0.);
 
-//     vec3 nightLum = vec3(0.);
+    vec3 moonDir = -sunDir;
+    vec4 moonLum = vec4(0.);
+    if (groundOccluded) {
+        nightLum *= 0.0;
+    }else{
+        // Night Sky
+        float atmospherePercent = clamp((altitude - EarthBottomRadiusKm)/(EarthTopRadiusKm - EarthBottomRadiusKm),0.,1.);
+        float starsIntensity = mix(smoothstep(0.,0.1,moonDir.y),1./skyExposure,atmospherePercent);
+        nightLum = starsFromCubemap(rayDir) * starsIntensity;
+        moonLum = getMoon(rayDir, moonDir, camRight,atmospherePercent);
+        if ( !inspace ) {
+            moonLum.rgb *= getValFromTLUT(tSampler, viewPos, moonDir);
+        }
+    }
+    nightLum = mix(nightLum, moonLum.rgb, moonLum.a);
+    //叠加transmittance
+    nightLum.rgb = nightLum.rgb * transmittance;
 
-//     vec3 moonDir = -sunDir;
-//     vec4 moonLum = vec4(0.);
-//     if (groundOccluded) {
-//         nightLum *= 0.0;
-//     }else{
-//         // Night Sky
-//         float atmospherePercent = clamp((altitude - EarthBottomRadiusKm)/(EarthTopRadiusKm - EarthBottomRadiusKm),0.,1.);
-//         float starsIntensity = mix(smoothstep(0.,0.1,moonDir.y),1./skyExposure,atmospherePercent);
-//         nightLum = starsFromCubemap(rayDir) * starsIntensity;
-//         moonLum = getMoon(rayDir, moonDir, camRight,atmospherePercent);
-//         if ( !inspace ) {
-//             moonLum.rgb *= getValFromTLUT(tSampler, viewPos, moonDir);
-//         }
-//     }
-//     nightLum = mix(nightLum, moonLum.rgb, moonLum.a);
-//     //叠加transmittance
-//     nightLum.rgb = nightLum.rgb * transmittance;
+    if(moonDir.y > 0.){
+        //处理夜晚的天空 保留亮度 取消原来的颜色
+        float brightness = (lum.r + lum.g + lum.b) /3.;
+        lum = mix(lum,vec3(0.01,0.25,0.8) * brightness, smoothstep(0.,0.1,moonDir.y));
 
-//     if(moonDir.y > 0.){
-//         //处理夜晚的天空 保留亮度 取消原来的颜色
-//         float brightness = (lum.r + lum.g + lum.b) /3.;
-//         lum = mix(lum,vec3(0.01,0.25,0.8) * brightness, smoothstep(0.,0.1,moonDir.y));
+    }
+    // lum += nightLum;
 
-//     }
-//     // lum += nightLum;
+    lum *= skyExposure;
+    fragColor = vec4(lum,1.0);
 
-//     lum *= skyExposure;
-//     fragColor = vec4(lum,1.0);
+    float maxFogDist = distToGround;
+    if(distToGround < 0.){
+        maxFogDist = rayIntersectSphere( viewPos, rayDir, EarthBottomRadiusKm + 1.5 );
+    }
+    float4 HeightFogInscatteringAndTransmittance = CalculateHeightFog( rayDir * maxFogDist * 1e3 );
+    fragColor.rgb = fragColor.rgb * HeightFogInscatteringAndTransmittance.a + HeightFogInscatteringAndTransmittance.rgb;
+}
 
-//     float maxFogDist = distToGround;
-//     if(distToGround < 0.){
-//         maxFogDist = rayIntersectSphere( viewPos, rayDir, EarthBottomRadiusKm + 1.5 );
-//     }
-//     float4 HeightFogInscatteringAndTransmittance = CalculateHeightFog( rayDir * maxFogDist * 1e3 );
-//     fragColor.rgb = fragColor.rgb * HeightFogInscatteringAndTransmittance.a + HeightFogInscatteringAndTransmittance.rgb;
-// }
+void main() {
+    vec3 cameraPositionKm = cameraPos/1e3;
+    cameraPositionKm.y = max(cameraPositionKm.y, 0.01);
+    viewPos += cameraPositionKm;
+    //viewPos.y += max(0.001,cameraPos.y/1e3);
 
-// void main() {
-//     vec3 cameraPositionKm = cameraPos/1e3;
-//     cameraPositionKm.y = max(cameraPositionKm.y, 0.01);
-//     viewPos += cameraPositionKm;
-//     //viewPos.y += max(0.001,cameraPos.y/1e3);
-
-//     vec4 color = vec4(1e20);
-//     mainImage( color, gl_FragCoord.xyz );
-//     gl_FragColor = color;
-// }
-// `
-// };
+    vec4 color = vec4(1e20);
+    mainImage( color, gl_FragCoord.xyz );
+    gl_FragColor = color;
+}
+`
+};
 
 export const staticSky = {
   uniforms: {
@@ -3297,7 +3298,7 @@ export const cloudTrace = {
     ...UniformsUtils.clone(scatteringUniforms),
     ...UniformsUtils.clone(cloudOptionUniforms),
     // ...UniformsUtils.clone( fogUniforms ),
-    iResolution: { value: null },
+    uResolution: { value: null },
     iTime: { value: null },
     cameraPos: { value: null },
     cameraTarget: { value: null },
@@ -3307,10 +3308,10 @@ export const cloudTrace = {
     sunDirection: { value: null },
     sunColor: { value: null },
     SunOnGroundColor: { value: null },
-    skyExposure: { value: null },
+    mainLightIntensity: { value: null },
     aerialPerspectiveEnabled: { value: null },
-    _AccumulationFrameIndex: { value: null },
-    _SubPixelIndex: { value: null },
+    uTemporalFrameIndex: { value: null },
+    shouldUpscale: { value: null },
     needReprojection: { value: null },
     renderForReflection: { value: null },
     useRightHandedSystem: { value: null },
