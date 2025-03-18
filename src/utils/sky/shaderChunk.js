@@ -1,4 +1,5 @@
 import { UniformsUtils, ShaderChunk, Vector3 } from 'three';
+import { skyCommonUniforms } from './shader/common';
 
 ShaderChunk.SkyUtities = `
 #define float1 float
@@ -35,7 +36,6 @@ ShaderChunk.SkyUtities = `
 #define float3x3 mat3
 #define float4x4 mat4
 
-
 #define ddx dFdx
 #define ddy dFdy
 
@@ -60,7 +60,6 @@ ShaderChunk.SkyUtities = `
 #define tex2D texture2D
 #define textureQueryLod textureQueryLOD
 
-
 #define LOAD_TEXTURE2D_X_LOD(textureName, unCoord2, lod) texelFetch(textureName, unCoord2, lod)
 #define LOAD_TEXTURE2D_X(textureName, unCoord2) texelFetch(textureName,unCoord2,0)
 
@@ -72,8 +71,6 @@ const float pi2 = 6.2831853;
 #define FLT_EPSILON     1.192092896e-07 // Smallest positive number, such that 1.0 + FLT_EPSILON != 1.0
 #define FLT_MIN         1.175494351e-38 // Minimum representable positive floating-point number
 #define FLT_MAX         3.402823466e+38 // Maximum representable floating-point number
-
-
 
 // https://twitter.com/SebAaltonen/status/878250919879639040
 // madd_sat + madd
@@ -124,7 +121,6 @@ float4 PositivePow(float4 base, float4 power)
 {
     return pow(max(abs(base), float4(FLT_EPSILON, FLT_EPSILON, FLT_EPSILON, FLT_EPSILON)), power);
 }
-
 
 //
 // Convert rgb to luminance with rgb in linear space with sRGB primaries and D65 white point
@@ -195,7 +191,6 @@ real3 SHEvalLinearL2(real3 N, real4 shBr, real4 shBg, real4 shBb, real4 shC)
 
     return x2 + x3;
 }
-
 
 float3 SampleSH9(float4 SHCoefficients[7], float3 N)
 {
@@ -307,7 +302,6 @@ const float EarthTopRadiusKm = 6420.0f;
 uniform float gEarthRayleighScaleHeight;//瑞利衰减
 uniform float gEarthMieScaleHeight;//米氏衰减
 
-
 const float _EarthRadius = EarthBottomRadiusKm * KILOMETER_TO_METER;
 
 // These are per kilometer.
@@ -339,7 +333,6 @@ const vec2 distantLUTRes = vec2(32.0, 1.0);
 const vec2 skyLUTRes = vec2(200.0, 200.0);
 
 const vec3 groundAlbedo = vec3(0.3);
-
 
 float getMiePhase(float cosTheta) {
 const float scale = 3.0/(8.0*PI_sky);
@@ -570,7 +563,6 @@ vec3 raymarchScatteringOutside(sampler2D TLUT, sampler2D MSLUT,
                             vec3 sunDir,
                             float numSteps, out vec3 transmittance) {
 
-
 vec2 atmos_intercept = rayIntersectSphere2D(viewPos, rayDir, EarthTopRadiusKm);
 float terra_intercept = rayIntersectSphere(viewPos, rayDir, EarthBottomRadiusKm);
 
@@ -589,7 +581,6 @@ if (atmos_intercept.x < atmos_intercept.y){
 
 // if in the atmosphere start at the camera
 if (length(viewPos) < EarthTopRadiusKm) mindist=0.0;
-
 
 // if there's a terra intercept that's closer than the atmosphere one,
 // use that instead!
@@ -684,7 +675,6 @@ ShaderChunk.HeightFogCommon = `
   #endif
 #endif
 
-
 const float UE_FLT_EPSILON = 0.001f;
 const float UE_FLT_EPSILON2 = 0.01f;
 
@@ -739,8 +729,6 @@ half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float Exclud
 
 \tfloat3 WorldObserverOrigin = float3(cameraPos.x, min(cameraPos.y, MaxWorldObserverHeight),cameraPos.z); // Clamp z to max height
 
-
-
 \tfloat3 CameraToReceiver = WorldPositionRelativeToCamera;
 \tCameraToReceiver.y += cameraPos.y - WorldObserverOrigin.y; // Compensate this vector for clamping the observer height
 \tfloat CameraToReceiverLengthSqr = dot(CameraToReceiver, CameraToReceiver);
@@ -752,7 +740,6 @@ half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float Exclud
 \tfloat RayOriginTermsSecond = ExponentialFogParameters2.x;
 \tfloat RayLength = CameraToReceiverLength;
 \tfloat RayDirectionY = CameraToReceiver.y;
-
 
 \t// Factor in StartDistance
 #if PERMUTATION_SUPPORT_FOG_START_DISTANCE
@@ -827,7 +814,6 @@ return half4(max(FogColor, vec3(0.)), ExpFogFactor);
 half4 CalculateHeightFog(float3 WorldPositionRelativeToCamera)
 {
 \tfloat ExcludeDistance = 0.;
-
 
 \tvec3 targetPosition = cameraPos + WorldPositionRelativeToCamera;
 \t//重新计算高度
@@ -2680,7 +2666,6 @@ uniform vec3 GroundTint;
 #include <SkyUtities>
 #include <AtmosphereCommon>
 
-
 void mainImage( out vec4 fragColor, in vec2 fragCoord )
 {
     float2 uv = fragCoord.xy / skyLUTRes;
@@ -2705,7 +2690,6 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
 
     float cosAltitude = cos(altitudeAngle);
     vec3 rayDir = vec3(cosAltitude*sin(azimuthAngle), sin(altitudeAngle), -cosAltitude*cos(azimuthAngle));
-
 
     vec3 lightDir = sunDirection;
     if(sunDirection.y<-0.1){
@@ -2773,7 +2757,7 @@ export const dynamicSky = {
   vertexShader: `
 varying vec2 vUV;
 void main() {
-    gl_Position = vec4( position.xy, 1.0, 1.0 );  
+    gl_Position = vec4( position.xy, 1.0, 1.0 );
     vUV = uv;
 }
     `,
@@ -2805,7 +2789,6 @@ uniform float useRightHandedSystem;
 #include <SkyUtities>
 #include <AtmosphereCommon>
 #include <HeightFogCommon>
-
 
 vec3 starsFromCubemap(vec3 rayDir){
     vec3 stars = texture(starsTexture, rayDir).rgb;
@@ -2866,8 +2849,6 @@ vec4 getMoon(vec3 rayDir, vec3 moonDir,vec3 camRight,float atmospherePercent){
     float moonMask = smoothstep(-1.,-0.999,moonIntersect);
     float3 moonNormal = normalize(moonPosition - rayDir * moonIntersect);
 
-
-
     float3 moonDirection = normalize(moonPosition - cameraPos);
 
     float3 sunlightDir = normalize(sin(lunarPhase) * camRight + cos(lunarPhase) * moonDirection);
@@ -2915,7 +2896,6 @@ void mainImage( out vec4 fragColor, in vec3 fragCoord )
     vec2 xy = 2.0 * uv - 1.0;
     vec3 rayDir = normalize(camDir + camRight*xy.x*useRightHandedSystem*camWidthScale + camUp*xy.y*camHeightScale);
 
-
     vec3 lum;
 
     float altitude = length(viewPos);
@@ -2962,8 +2942,6 @@ void mainImage( out vec4 fragColor, in vec3 fragCoord )
     }
     lum += sunLum;
 
-
-
     vec3 nightLum = vec3(0.);
 
     vec3 moonDir = -sunDir;
@@ -2991,7 +2969,6 @@ void mainImage( out vec4 fragColor, in vec3 fragCoord )
 
     }
     // lum += nightLum;
-
 
     lum *= skyExposure;
     fragColor = vec4(lum,1.0);
@@ -3321,7 +3298,7 @@ export const cloudTrace = {
     ...UniformsUtils.clone(scatteringUniforms),
     ...UniformsUtils.clone(cloudOptionUniforms),
     // ...UniformsUtils.clone( fogUniforms ),
-    iResolution: { value: null },
+    uResolution: { value: null },
     iTime: { value: null },
     cameraPos: { value: null },
     cameraTarget: { value: null },
@@ -3331,10 +3308,10 @@ export const cloudTrace = {
     sunDirection: { value: null },
     sunColor: { value: null },
     SunOnGroundColor: { value: null },
-    skyExposure: { value: null },
+    mainLightIntensity: { value: null },
     aerialPerspectiveEnabled: { value: null },
-    _AccumulationFrameIndex: { value: null },
-    _SubPixelIndex: { value: null },
+    uTemporalFrameIndex: { value: null },
+    shouldUpscale: { value: null },
     needReprojection: { value: null },
     renderForReflection: { value: null },
     useRightHandedSystem: { value: null },

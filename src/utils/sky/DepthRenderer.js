@@ -10,7 +10,8 @@ import {
   ShaderMaterial
 } from 'three';
 
-import { _onAfterRender } from './index';
+// import { _onAfterRender } from './index';
+import { _onAfterRender } from './const';
 import EffectRenderer from './EffectRenderer';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 
