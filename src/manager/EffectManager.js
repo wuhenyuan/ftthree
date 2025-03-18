@@ -222,6 +222,8 @@ class EffectManager {
     if (!gtao.enable) return;
     this.gtaoIntensity = gtao.intensity;
     this.gtaoRadius = gtao.radius;
+    this.gtaoSamples = gtao.samples || 16;
+    this.gtaoScreenSpaceRadius = gtao.screenSpaceRadius || false;
   }
 
   set godRay(godRay) {
@@ -1403,6 +1405,24 @@ class EffectManager {
   }
 
   get gtaoRadius() {
+    return this._gtaoRadius;
+  }
+
+  set gtaoSamples(value) {
+    this._gtaoSamples = value;
+    this._passes.gtaoPass.updateGtaoMaterial({ samples: value });
+  }
+
+  get gtaoSamples() {
+    return this._gtaoSamples;
+  }
+
+  set gtaoScreenSpaceRadius(value) {
+    this._gtaoScreenSpaceRadius = value;
+    this._passes.gtaoPass.updateGtaoMaterial({ screenSpaceRadius: value });
+  }
+
+  get gtaoScreenSpaceRadius() {
     return this._gtaoRadius;
   }
 
