@@ -6,10 +6,14 @@ import {
   NoBlending,
   RGBADepthPacking,
   UniformsUtils,
-  EventDispatcher
+  EventDispatcher,
+  ShaderMaterial
 } from 'three';
 
-import { _onAfterRender } from './index';
+// import { _onAfterRender } from './index';
+import { _onAfterRender } from './const';
+import EffectRenderer from './EffectRenderer';
+import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 
 const depthShader = {
   uniforms: {
@@ -35,7 +39,7 @@ export default class DepthRenderer extends EventDispatcher {
     });
 
     this.depthMaterial = new MeshDepthMaterial();
-    this.depthMaterial.depthPacking = RGBADepthPacking;
+    this.depthMaterial.depthPacking = RGBADepthPacking; //将深度信息打包到 RGBA 纹理中
     this.depthMaterial.blending = NoBlending;
     this.depthMaterial.onBeforeCompile = shader => {
       // console.log(shader);
@@ -52,9 +56,9 @@ ${shader.fragmentShader}
         `void main() {`,
         `
 float getDepth( float fragCoordZ ) {
-    // float fragCoordZ = unpackRGBAToDepth(texture2D( depthSampler, coord ));  // 0~1
-    float viewZ = perspectiveDepthToViewZ( fragCoordZ, nearClip, farClip ); 
-    return viewZToOrthographicDepth( viewZ, nearClip, farClip ); 
+    // float fragCoordZ = unpackRGBAToDepth(texture2D( depthSampler, coord ));  // 0~1 
+    float viewZ = perspectiveDepthToViewZ( fragCoordZ, nearClip, farClip );//将深度值转换为视图空间的 z 值。
+    return viewZToOrthographicDepth( viewZ, nearClip, farClip );  // 将视图空间深度转换为正交深度值。
 }
 void main() {
             `
@@ -86,6 +90,21 @@ void main() {
       this.depthMaterial.displacementBias = material.displacementBias;
       this.depthMaterial.wireframe = material.wireframe;
     };
+
+    this.skyDepthMaterial = new ShaderMaterial({
+      fragmentShader: `
+      varying vec2 vUV;
+      void main() {
+        gl_Position = vec4( position.xy, 1.0, 1.0 );
+      vUV = uv;
+      `,
+      vertexShader: `
+      void main() {
+        gl_FragColor = vec4( 10000.0, 0.0, 0.0, 1.0 );
+      }
+      `
+    });
+    this.skyDepthMesh = new FullScreenQuad(this.skyDepthMaterial);
   }
 
   render() {
@@ -122,6 +141,10 @@ void main() {
 
     renderer.setRenderTarget(this.renderTargetDepth);
     renderer.clear();
+    // if (this.sky) {
+    //   this.skyDepthMesh.render(renderer);
+    // }
+
     renderer.render(this.scene, this.camera);
 
     this.scene.overrideMaterial = null;

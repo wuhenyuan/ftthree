@@ -36,21 +36,22 @@ import ColorCorrectEffect from '../effect/ColorCorrectEffect';
 import SSREffect from '../effect/SsrEffect';
 import FlowPass from '../pass/FlowPass'; //  从左到右扫光
 import GTAOPass from '../pass/GTAOPass'; // ssao优化版本
-import OutputPass from '../pass/OutputPass';
 import SweepLightTopBPass from '../pass/sweepLightTopBPass'; //  从下到上扫光
 // import CacheBufferPass from '../pass/cacheBufferPass';
 import UnrealBloomPass from '../pass/UnrealBloomPass';
 import GlobalGodRayEffect from '../effect/GlobalGodRayEffect';
 import SharpEffect from '../effect/SharpEffect';
+import LightShaftPass from '../pass/LightShaftPass';
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
     this._config = BaseUtils.merge({}, postprocessingParams);
     this.domElement = sceneObj.domElement;
     this._effectList = []; // effect数组
-    const { scene, renderer, camera, objectManager } = sceneObj;
+    const { scene, renderer, camera, objectManager, app } = sceneObj;
     this._passes = {};
     this._scene = scene;
+    this._app = app;
     this._renderer = renderer;
     this._camera = camera;
     this._objectManager = objectManager;
@@ -60,6 +61,7 @@ class EffectManager {
     this._passOrder = [
       'renderPass',
       'godRayPass',
+      'lightShaftPass',
       'globalBloomPass',
       'bloomPass',
       'toneMappingPass',
@@ -114,6 +116,7 @@ class EffectManager {
       this.addSelectBloomEffect(_config.postEffect.bloom);
       // test godRay
       this.addGodRayEffect(_config.postEffect.godRay);
+      this.addLightShaftEffect();
       this.addToneEffect();
       this.addNormalPass(_config.postEffect.ssr.enable);
       this.addSsrDepthPass();
@@ -222,6 +225,23 @@ class EffectManager {
     if (!gtao.enable) return;
     this.gtaoIntensity = gtao.intensity;
     this.gtaoRadius = gtao.radius;
+  }
+
+  set lightShaft(opt) {
+    if (!opt) return;
+    const pass = this._passes.lightShaftPass;
+    const { enable, bloomScale, bloomTint, bloomMaxBrightness } = opt;
+    pass.bloomScale = bloomScale;
+    pass.bloomTint = bloomTint;
+    pass.bloomMaxBrightness = bloomMaxBrightness;
+    if (this._enableLightShaft === enable) return;
+    this._enableLightShaft = enable;
+    this._passes.lightShaftPass.enabled = enable;
+    if (!enable) {
+      this.removeEffect('lightShaft');
+    } else {
+      this.addEffect('lightShaft');
+    }
   }
 
   set godRay(godRay) {
@@ -491,6 +511,20 @@ class EffectManager {
   //   this._passes.cacheBufferPass = pass;
   //   this._effectList.push(this._passes.cacheBufferPass);
   // }
+
+  addLightShaftEffect(opts) {
+    const pass = new LightShaftPass(this._app, this._scene, this._camera, {
+      enable: opts?.enable ?? false,
+      bloomScale: opts?.bloomScale ?? 1,
+      bloomTint: opts?.bloomTint ?? '#ffffff',
+      bloomMaxBrightness: opts?.bloomMaxBrightness ?? 1
+    });
+
+    // pass.needsSwap = false;
+    pass.name = 'lightShaftPass';
+    this._passes.lightShaftPass = pass;
+    pass.enabled = !!opts?.enable;
+  }
 
   /**
    * 增加gadRay通道

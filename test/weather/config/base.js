@@ -116,13 +116,13 @@ export default {
       cloudy: 0.62,
       speed: 0.04,
       angle: 14,
-      enableSunLight: false,
+      enableSunLight: true,
       enableCloud: true,
       time: 11.2,
       exposure: 0.2,
       height: '1500',
       thickness: 1.04,
-      enabled: false
+      enabled: true
     },
     renderer: {
       envType: 'neutral',

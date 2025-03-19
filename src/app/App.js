@@ -159,6 +159,7 @@ class App {
       domElement: this.domElement,
       camera: this.camera.object,
       scene: this.scene,
+      app: this,
       objectManager: this.objectManger
     };
 
@@ -1309,6 +1310,14 @@ class App {
    */
   off(eventType, callback) {
     this.events.removeEventListener(eventType, callback, this);
+  }
+
+  /**
+   *
+   * @param {Function} fun 事件回调
+   */
+  registerBeforeRender(fun) {
+    this.on(_onBeforeRenderEvent.type, fun);
   }
 }
 

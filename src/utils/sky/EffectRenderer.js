@@ -3,10 +3,13 @@ export default class EffectRenderer {
     this.renderer = renderer;
   }
 
-  render(fsQuad, renderTarget, afterRender) {
+  render(fsQuad, renderTarget, beforeRender, afterRender) {
     if (!fsQuad || !renderTarget) return;
 
     this.renderer.setRenderTarget(renderTarget);
+
+    beforeRender && beforeRender();
+
     fsQuad.render(this.renderer);
 
     afterRender && afterRender();

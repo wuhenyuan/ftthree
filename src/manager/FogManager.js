@@ -48,6 +48,7 @@ class FogManager {
   }
 
   initEvent() {
+    return;
     this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
       if (ev.progress < 1) return;
       if (this.enableCustomFog) this.setCustomFog();
