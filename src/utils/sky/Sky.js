@@ -139,7 +139,8 @@ export default class Sky extends EventDispatcher {
     this.loadDynamicTextures();
     this._atmosphere = new Atmosphere(this);
     this._cloud = new Cloud(this);
-    this._fog = new Fog();
+    // this._fog = new Fog();
+    this._fog = null;
 
     this._dynamicSkyMaterial = new ShaderMaterial({
       name: 'dynamicSkyMaterial',
@@ -187,6 +188,7 @@ export default class Sky extends EventDispatcher {
       dynamicSky.uniforms.moonColorTexture.value = this._moonColorTexture;
 
       dynamicSky.uniforms.useRightHandedSystem.value = this.useRightHandedSystem ? -1 : 1;
+
       this.atmosphere.updateScatteringUniforms(dynamicSky.uniforms);
       this.updateCommonUniforms(dynamicSky.uniforms);
     };
@@ -476,6 +478,7 @@ export default class Sky extends EventDispatcher {
 
     // return [starts, moon];
   }
+
 
   prepareCaptureTexture() {
     // rtt

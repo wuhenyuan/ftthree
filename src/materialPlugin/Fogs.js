@@ -207,7 +207,7 @@ export default class Fogs extends MaterialPluginBase {
               const vec3 SkyAtmosphereAmbientContributionColorScale = vec3(1.);
 
               // 大气影响雾的颜色
-              vec3 ComputeInscatteringColor(vec3 CameraToReceiver, float CameraToReceiverLength){
+              vec3 ComputeInscatteringColor(vec3 CameraToReceiver, float CameraToReceiverLength,vec3 fogColor){
                   vec3 Inscattering = fogColor; //主要雾颜色
 
                   // 体积雾开启消光范围
@@ -317,7 +317,7 @@ export default class Fogs extends MaterialPluginBase {
 
 
                   // 受大气颜色影响
-                  vec3 InscatteringColor = ComputeInscatteringColor(CameraToReceiver, CameraToReceiverLength);
+                  vec3 InscatteringColor = ComputeInscatteringColor(CameraToReceiver, CameraToReceiverLength,fogColor);
                   vec3 DirectionalInscattering = vec3(0.);
               
                   // 散射起始距离
@@ -394,9 +394,6 @@ export default class Fogs extends MaterialPluginBase {
           #ifdef FOGS
              //原始
             vec3 worldPositionRelativeToCamera = vFogWorldPosition - cameraPosition;
-            // worldPositionRelativeToCamera.z *= -1.0; // 翻转 Z 轴
-            // float fogFactor = GetExponentialHeightFog(worldPositionRelativeToCamera,0.0);
-            // gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
             vec4 highpFogColor = calculateHeightFog(worldPositionRelativeToCamera);
             gl_FragColor.rgb = gl_FragColor.rgb * highpFogColor.a + highpFogColor.rgb;
           #endif

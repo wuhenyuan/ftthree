@@ -132,7 +132,7 @@ export default class SkyManager {
       }
     };
 
-    this.initEvent();
+    // this.initEvent();
   }
 
   initEvent() {
