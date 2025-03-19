@@ -420,7 +420,6 @@ class App {
     return this.eventsManger;
   }
 
-
   set enabled(value) {
     this._enabled = value;
     if (this.camera) this.camera.enabled = value;
@@ -471,7 +470,7 @@ class App {
 
   // 初始化阴影刷新率
   initShadowRefreshRate(renderer) {
-    if (renderer.shadowRefreshRate !== undefined) {
+    if (renderer?.shadowRefreshRate !== undefined) {
       this.on(
         _sceneLoadingEvent.type,
         res => {
@@ -1259,6 +1258,7 @@ class App {
 
   /**
    * 测量工具
+   *
    * @returns {SurveyLengthTool}
    */
   getSurveyLengthTool() {
