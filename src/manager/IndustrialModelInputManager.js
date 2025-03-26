@@ -1,12 +1,29 @@
 /* eslint-disable no-case-declarations */
-import { Vector3, Plane, Box3 } from 'three';
-/* eslint-disable default-case */
+import {
+  Vector3,
+  Plane,
+  Box3,
+  PlaneGeometry,
+  MeshBasicMaterial,
+  Mesh,
+  DoubleSide,
+  Group,
+  TextureLoader,
+  RepeatWrapping,
+  LineBasicMaterial,
+  Line,
+  BufferGeometry
+} from 'three';
 import InputManager from './InputManager';
 import { ObjectUtils } from '../utils';
 import { DirectZ, ContraryZ } from '../constants';
 
 export const IndustrialRays = ['rayLeft', 'rayRight', 'rayFront', 'rayBack', 'rayUp', 'rayDown'];
 export const IndustrialVals = ['L:', 'R:', 'F:', 'B:', 'U:', 'D:'];
+
+const _boxLocal = new Box3();
+
+const _boxTemp = new Box3();
 
 export default class IndustrialModelInputManager extends InputManager {
   static Event = {
@@ -45,15 +62,15 @@ export default class IndustrialModelInputManager extends InputManager {
     this.startY = 0;
     this.dragThreshold = 5; // 设置拖拽距离阈值
 
-    this.groupList = [];
+    this.gridPlaneObj = {};
 
-    // this.bindmousemove = this.onMouseMove.bind(this);
-    // this.bindmousedown = this.onMouseDown.bind(this);
-    // this.bindmouseup = this.onMouseUp.bind(this);
+    this.referenceLines = [];
 
-    // this.app.domElement.addEventListener('mousemove', this.bindmousemove);
-    // this.app.domElement.addEventListener('mousedown', this.bindmousedown);
-    // this.app.domElement.addEventListener('mouseup', this.bindmouseup);
+    this.collisionStates = new Map();
+
+    this.planeGroup = new Group();
+
+    this.isInit = false;
 
     return this;
   }
@@ -130,141 +147,10 @@ export default class IndustrialModelInputManager extends InputManager {
         case 'rayDown':
           raycast.ray.origin.add(dir.clone().multiplyScalar(height / 2));
           break;
+        default:
+          break;
       }
     });
-  }
-
-  onMouseMove(event) {
-    const { enabled, target } = this.app.transform.isDragging;
-    if (enabled && target && target.isIndustrialGroupNode) {
-      const deltaX = event.clientX - this.startX;
-      const deltaY = event.clientY - this.startY;
-      const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-
-      if (distance > this.dragThreshold) {
-        // const results = this.app.raycaster.intersectObjects(event);
-        const { pointAlignedAxisX, pointAlignedAxisY } = this;
-        const targetObj = this.app.getObjectById(target.userData.__pId);
-
-        this.pointAlignedAxisX.find = false;
-        this.pointAlignedAxisY.find = false;
-        let alignedVector3;
-
-        for (let i = 0; i < targetObj._draft.points.length; i++) {
-          this.vertexOnXZPlane.copy(targetObj._draft.points[i].point);
-          this.vertexOnXZPlane.origin
-            .copy(this.vertexOnXZPlane)
-            .applyMatrix4(targetObj._draft.matrixInverse);
-          this.vertexOnXZPlane._id = targetObj._draft.points[i].id;
-          for (let j = 0; j < this.groupList.length; j++) {
-            if (this.groupList[j] === targetObj) continue;
-            this.groupList[j]._draft.points.forEach(this.checkAndSetAlignedXYPoint.bind(this));
-          }
-          alignedVector3 = new Vector3();
-          // // 尽量让点的坐标精确在毫米
-          if (pointAlignedAxisX.find) alignedVector3.y = pointAlignedAxisX.point.y;
-          if (pointAlignedAxisY.find) alignedVector3.x = pointAlignedAxisY.point.x;
-
-          alignedVector3.applyMatrix4(targetObj._draft.matrix);
-        }
-
-        const position = target.position.toArray();
-        if (this.pointAlignedAxisX.find || this.pointAlignedAxisY.find) {
-          if (alignedVector3.x) {
-            position[0] += alignedVector3.x;
-          }
-
-          if (alignedVector3.z) {
-            position[2] += alignedVector3.z;
-          }
-          const point = new Vector3().fromArray(position);
-          const boxLocal = new Box3();
-          const _v3 = new Vector3();
-          target.generateMultipleSelectBoxLocal(target.__children, boxLocal);
-          const vLocal = boxLocal.getCenter(_v3);
-          vLocal.y = boxLocal.min.y;
-          const delta = target.localToWorld(new Vector3().sub(vLocal)).sub(target.position);
-          const newPosition = point.clone().add(delta).toArray();
-          // console.log(newPosition, 11111111111);
-
-          targetObj.position = newPosition;
-          target.updateMatrixWorld(true);
-          // this.app.transform.mainControls.enabled = false;
-
-          // this.app.transform.mainControls.position.set(...newPosition);
-          // this.app.transform.mainControls.updateMatrixWorld(true);
-        }
-      }
-    }
-    // const { enabled: enabled1, object } = this.app.transform.mainControls;
-    // if (!enabled1 && object && this.isDragging) {
-    //   const deltaX = event.clientX - this.startX;
-    //   const deltaY = event.clientY - this.startY;
-    //   const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-
-    //   if (distance > this.dragThreshold) {
-    //     // const results = this.app.raycaster.intersectObjects(event);
-    //     const { pointAlignedAxisX, pointAlignedAxisY } = this;
-    //     const targetObj = this.app.getObjectById(object.userData.__pId);
-
-    //     this.pointAlignedAxisX.find = false;
-    //     this.pointAlignedAxisY.find = false;
-    //     let alignedVector3;
-
-    //     for (let i = 0; i < targetObj._draft.points.length; i++) {
-    //       this.vertexOnXZPlane.copy(targetObj._draft.points[i].point);
-    //       this.vertexOnXZPlane.origin
-    //         .copy(this.vertexOnXZPlane)
-    //         .applyMatrix4(targetObj._draft.matrixInverse);
-    //       this.vertexOnXZPlane._id = targetObj._draft.points[i].id;
-    //       for (let j = 0; j < this.groupList.length; j++) {
-    //         if (this.groupList[j] === targetObj) continue;
-    //         this.groupList[j]._draft.points.forEach(this.checkAndSetAlignedXYPoint.bind(this));
-    //       }
-    //       alignedVector3 = new Vector3();
-    //       // // 尽量让点的坐标精确在毫米
-    //       if (pointAlignedAxisX.find) alignedVector3.y = pointAlignedAxisX.point.y;
-    //       if (pointAlignedAxisY.find) alignedVector3.x = pointAlignedAxisY.point.x;
-
-    //       alignedVector3.applyMatrix4(targetObj._draft.matrix);
-    //     }
-    //     const { clientX, clientY } = event;
-    //     this.app.input.updatePointer({
-    //       clientX,
-    //       clientY
-    //     });
-    //     const position = this.app.raycasterManager.intersectObjects({
-    //       clientX,
-    //       clientY
-    //     })[0]?.position;
-
-    //     // const position = object.position.toArray();
-    //     if (this.pointAlignedAxisX.find || this.pointAlignedAxisY.find) {
-    //       if (alignedVector3.x) {
-    //         position[0] += alignedVector3.x;
-    //       }
-
-    //       if (alignedVector3.z) {
-    //         position[2] += alignedVector3.z;
-    //       }
-    //       const point = new Vector3().fromArray(position);
-    //       const boxLocal = new Box3();
-    //       const _v3 = new Vector3();
-    //       object.generateMultipleSelectBoxLocal(object.__children, boxLocal);
-    //       const vLocal = boxLocal.getCenter(_v3);
-    //       vLocal.y = boxLocal.min.y;
-    //       const delta = object.localToWorld(new Vector3().sub(vLocal)).sub(object.position);
-    //       const newPosition = point.clone().add(delta).toArray();
-    //       // console.log(newPosition, 11111111111);
-
-    //       targetObj.position = newPosition;
-    //       object.updateMatrixWorld(true);
-
-    //       this.app.transform.mainControls.position.set(...newPosition);
-    //       this.app.transform.mainControls.updateMatrixWorld(true);
-    //     }
-    //   }
-    // }
   }
 
   onMouseDown() {
@@ -308,6 +194,7 @@ export default class IndustrialModelInputManager extends InputManager {
         this.startY = event.clientY;
         console.log(results);
         this.update(results[0].object);
+        this.updateGreenRectSize();
         this.startPosition = results[0].position.slice(0);
         this.target.tempPosition = this.target.position.slice(0);
         this.updateHitPlane(results[0]);
@@ -523,6 +410,8 @@ export default class IndustrialModelInputManager extends InputManager {
         vLocal = boxLocal.getCenter();
         vLocal.y = boxLocal.min.y - 0.001;
         break;
+      default:
+        break;
     }
 
     this.app.industrialRules.followRotation(this.target, normal);
@@ -578,7 +467,267 @@ export default class IndustrialModelInputManager extends InputManager {
     return boxIntersect;
   }
 
+  alignBoundingBoxToGrid(boxLocal, gridUnit = 0.1) {
+    const alignToGrid = (value, isMin) => {
+      if (isMin) return Math.floor(value / gridUnit) * gridUnit;
+
+      return Math.ceil(value / gridUnit) * gridUnit;
+    };
+    const alignedMinPoint = boxLocal.min.toArray().map(value => alignToGrid(value, true));
+    const alignedMaxPoint = boxLocal.max.toArray().map(value => alignToGrid(value, false));
+
+    // 确保 boxSize 的 x 和 z 值满足条件
+    const adjustSize = (min, max) => {
+      for (let i = 0; i < 3; i++) {
+        if (Math.round((max[i] - min[i]) * 10) % 2 === 0) {
+          // eslint-disable-next-line no-param-reassign
+          max[i] += gridUnit / 2;
+          // eslint-disable-next-line no-param-reassign
+          min[i] -= gridUnit / 2;
+        }
+      }
+    };
+
+    adjustSize(alignedMinPoint, alignedMaxPoint, 0.1);
+
+    // 重新创建调整后的包围盒
+    const boundingBox = new Box3(new Vector3(...alignedMinPoint), new Vector3(...alignedMaxPoint));
+
+    // 获取包围盒的尺寸
+    const boxSize = new Vector3();
+    boundingBox.getSize(boxSize);
+
+    // 获取包围盒的中心
+    const boxCenter = new Vector3();
+    boundingBox.getCenter(boxCenter);
+
+    return { boundingBox, boxSize, boxCenter };
+  }
+
+  setActiveCameraType(type) {
+    this.activeCameraType = type;
+    this.app.renderCamera.activeCamera = type;
+    this.app.getObjectById('<<pPlane1>>').node.material.camera = this.app.activeCamera;
+    this.app.industrialModelController.ruler.camera = this.app.activeCamera;
+  }
+
+  createGridPlane(object, type = 'red') {
+    const { boxSize } = this.alignBoundingBoxToGrid(object.node.boxLocal);
+
+    const planeGeometry = new PlaneGeometry(boxSize.x, boxSize.z);
+
+    const colorBase = {
+      green: '#00ff00',
+      red: '#ff0000'
+    };
+
+    let texture = null;
+
+    texture = new TextureLoader().load(
+      'http://10.0.3.243:60034/version-test/scene/19235/8228cbac-9799-42cd-9f51-929e67a55a49.png'
+    );
+    texture.wrapS = RepeatWrapping;
+    texture.wrapT = RepeatWrapping;
+    texture.repeat.set(boxSize.x, boxSize.z);
+
+    const planeMaterial = new MeshBasicMaterial({
+      color: colorBase[type],
+      side: DoubleSide,
+      // map: texture,
+      depthTest: false,
+      transparent: true,
+      opacity: 0.7
+    });
+
+    const plane = new Mesh(planeGeometry, planeMaterial);
+
+    plane.name = `${type}RectPlane`;
+
+    plane.position.set(object.position[0], 0.0001, object.position[2]);
+
+    plane.rotation.x = -Math.PI / 2;
+
+    plane.geometry.computeBoundingBox();
+
+    plane.renderOrder = type === 'green' ? 0 : 1;
+
+    if (!this.isInit) this.app.objectManger.helperLayer.add(this.planeGroup);
+
+    this.planeGroup.add(plane);
+
+    return plane;
+  }
+
+  updateGreenRectSize() {
+    if (!this.target) return;
+    // 计算模型的包围盒
+
+    const { plane } = window;
+
+    const { boxSize } = this.alignBoundingBoxToGrid(this.target.node.boxLocal);
+
+    plane.visible = true;
+
+    // plane.material.map.repeat.set(boxSize.x, boxSize.z);
+
+    plane.material.needsUpdate = true;
+
+    const planeGeometry = new PlaneGeometry(boxSize.x, boxSize.z);
+
+    plane.geometry.dispose();
+
+    plane.geometry = planeGeometry;
+
+    plane.position.set(...this.gridPlaneObj[this.target.id].position.toArray());
+  }
+
+  updateReferenceLines(objectId) {
+    // Remove existing reference lines
+    this.referenceLines.forEach(line => this.planeGroup.remove(line));
+    this.referenceLines = [];
+    const object = this.gridPlaneObj[objectId];
+    const box1 = _boxLocal.setFromObject(object);
+    const points1 = [
+      new Vector3(box1.min.x, box1.min.y, box1.min.z),
+      new Vector3(box1.max.x, box1.min.y, box1.min.z),
+      new Vector3(box1.min.x, box1.min.y, box1.max.z),
+      new Vector3(box1.max.x, box1.min.y, box1.max.z),
+      new Vector3(
+        (box1.min.x + box1.max.x) / 2,
+        (box1.min.y + box1.max.y) / 2,
+        (box1.min.z + box1.max.z) / 2
+      )
+    ];
+
+    Object.keys(this.gridPlaneObj).forEach(targetId => {
+      if (objectId !== targetId) {
+        const target = this.gridPlaneObj[targetId];
+        const box2 = _boxTemp.setFromObject(target);
+        const points2 = [
+          new Vector3(box2.min.x, box2.min.y, box2.min.z),
+          new Vector3(box2.max.x, box2.min.y, box2.min.z),
+          new Vector3(box2.min.x, box2.min.y, box2.max.z),
+          new Vector3(box2.max.x, box2.min.y, box2.max.z),
+          new Vector3(
+            (box2.min.x + box2.max.x) / 2,
+            (box2.min.y + box2.max.y) / 2,
+            (box2.min.z + box2.max.z) / 2
+          )
+        ];
+        points1.forEach(point1 => {
+          points2.forEach(point2 => {
+            if (point1.x === point2.x || point1.z === point2.z) {
+              const material = new LineBasicMaterial({ color: 0x00ff00 });
+              const points = [point1, point2];
+              const geometry = new BufferGeometry().setFromPoints(points);
+              const line = new Line(geometry, material);
+              this.referenceLines.push(line);
+              this.planeGroup.add(line);
+            }
+          });
+        });
+      }
+    });
+  }
+
+  checkCollision(id1, id2) {
+    const box1 = _boxLocal.setFromObject(this.gridPlaneObj[id1]);
+    const box2 = _boxTemp.setFromObject(this.gridPlaneObj[id2]);
+    return box1.intersectsBox(box2);
+  }
+
+  addStates(source, target) {
+    this.collisionStates.get(source).add(target);
+  }
+
+  deleteStates(source, target) {
+    this.collisionStates.get(source).delete(target);
+  }
+
+  checkStates(source) {
+    if (this.collisionStates.get(source).size === 0) {
+      this.gridPlaneObj[source].visible = false;
+    }
+  }
+
+  handleExpandingBoxes(object, box3) {
+    const tempBox = box3.setFromObject(object);
+    const box = tempBox.clone();
+    box.expandByVector(new Vector3(-0.05, 0, -0.05));
+    return box;
+  }
+
+  handleCollisionBoxes(objectId) {
+    const object = this.gridPlaneObj[objectId];
+    const box1 = this.handleExpandingBoxes(object, _boxLocal);
+
+    Object.keys(this.gridPlaneObj).forEach(targetId => {
+      if (objectId !== targetId) {
+        const target = this.gridPlaneObj[targetId];
+        const box2 = this.handleExpandingBoxes(target, _boxTemp);
+        if (box1.intersectsBox(box2)) {
+          target.visible = true;
+          object.visible = true;
+          this.collisionStates.get(targetId).add(objectId);
+          this.collisionStates.get(objectId).add(targetId);
+        }
+        //  else if (this.collisionStates.get(objectId).has(targetId)) {
+        //   this.collisionStates.get(targetId).delete(objectId);
+        //   this.collisionStates.get(objectId).delete(targetId);
+        //   this.checkStates(objectId);
+        //   this.checkStates(targetId);
+        // }
+        // }
+        else {
+          target.visible = false;
+          object.visible = false;
+        }
+      }
+    });
+  }
+
+  adjustedValue(position, gridUnit = 0.1) {
+    return position.map((val, index) => {
+      const value = val === 0 ? 0.01 : val;
+      if (index === 1) return val;
+      return value >= 0
+        ? Math.ceil(value / gridUnit) * gridUnit - 0.05
+        : Math.floor(value / gridUnit) * gridUnit + 0.05;
+    });
+  }
+
+  updateGreenRect(position) {
+    if (!this.target) return;
+
+    const { plane } = window;
+
+    // 设置平面的位置为包围盒底面中心
+    const result = this.adjustedValue(position);
+
+    result[1] = 0.001;
+
+    this.target.fitToPoint(result);
+
+    const targetMesh = this.gridPlaneObj[this.target.id];
+
+    targetMesh.position.set(...result);
+
+    plane.position.set(...result);
+
+    this.handleCollisionBoxes(this.target.id);
+
+    plane.visible = !targetMesh.visible;
+
+    this.updateReferenceLines(this.target.id);
+
+    this.updateRuler(true, result.slice(0));
+  }
+
   onRender(result) {
+    if (this.target.moveType === 0) {
+      this.updateGreenRect(result.position);
+      return;
+    }
     if (this.target.moveType !== 0 || this.moveTypeList[this.target.moveType]?.length < 2) {
       this.fitToPoint(result);
       return;
@@ -668,8 +817,22 @@ export default class IndustrialModelInputManager extends InputManager {
     return this.app.raycaster.includes.length > 0;
   }
 
-  onPointerMove() {
+  onPointerMove(event) {
     // 重写
+    // if (!this.enabled) return;
+    // if (this.pointers.id === undefined) return;
+    // const results = this.app.raycaster.intersectObjects(
+    //   event,
+    //   [
+    //     this.objects.modelLayer,
+    //     this.objects.layer,
+    //     this.objects.tileSetLayer,
+    //     this.objects.intsanceLayer,
+    //     this.objects.guassianLayer
+    //   ],
+    //   true
+    // );
+    // console.log(results);
   }
 
   onPointerUp(event) {
@@ -681,13 +844,14 @@ export default class IndustrialModelInputManager extends InputManager {
       this.startPosition = null;
       this.app.raycaster.addInclude('industrialModel');
       const results = this.app.raycaster.intersectObjects(event);
-      this.app.raycaster.removeAllInclude();
+
       this.app.events.emitClickEvent(results);
       this.app.events.emitPointerEvent(event, undefined, results); // 触发指针事件
       if (this.target && this.target.isIndustrialModel) {
         this.controller.emitTransformEndEvent(this.target);
       }
     }
+    this.app.raycaster.removeAllInclude();
   }
 
   onPointerCancel() {
@@ -732,6 +896,8 @@ export default class IndustrialModelInputManager extends InputManager {
         const results = this.app.raycaster.intersectObjects(event, this.currRule.hits);
 
         if (results.length) {
+          if (moveType === '0') results[0].position = this.adjustedValue(results[0].position);
+
           this.app.industrialRules.updateForward(results[0].position, results[0].object);
           const flag = this.fitToPoint(results[0], false);
 
@@ -779,6 +945,14 @@ export default class IndustrialModelInputManager extends InputManager {
           return;
         }
         obj.industrialParent = results[0].object;
+
+        if (moveType === '0') {
+          const plane = this.createGridPlane(obj);
+          this.gridPlaneObj[obj.id] = plane;
+          this.collisionStates.set(obj.id, new Set());
+          plane.visible = false;
+          this.updateGreenRect(results[0].position);
+        }
 
         if (complete) complete(obj);
       }
@@ -872,6 +1046,8 @@ export default class IndustrialModelInputManager extends InputManager {
           time: 0
         });
 
+        break;
+      default:
         break;
     }
 
