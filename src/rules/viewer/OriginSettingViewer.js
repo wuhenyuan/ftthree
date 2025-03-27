@@ -137,14 +137,14 @@ export default class OriginSettingViewer extends BaseViewer {
     }
   }
 
+  get originType() {
+    return this._originType;
+  }
+
   updateOriginSettingObject() {
     this.owner?.adsorptionSettingViewer.adsorptionObjects.forEach(el => {
       this.owner.adsorptionSettingViewer.updateOriginSettingObject(el);
     });
-  }
-
-  get originType() {
-    return this._originType;
   }
 
   // 设置移动类型 0左右移动 1左右前后移动

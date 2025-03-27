@@ -258,15 +258,6 @@ export default class AdsorptionSettingViewer extends BaseViewer {
     }
   }
 
-  getObjectByName(name) {
-    const object = this.scene.getObjectByName(name);
-    if (object && !object.isScene) {
-      return object;
-    }
-
-    return null;
-  }
-
   removeAdsorptionNode(name) {
     const object = this.getObjectByName(name);
     if (object && this.adsorptionObjects.includes(object)) {
@@ -281,6 +272,15 @@ export default class AdsorptionSettingViewer extends BaseViewer {
       object._helper.visible = false;
       object._helper = null;
     }
+  }
+
+  getObjectByName(name) {
+    const object = this.scene.getObjectByName(name);
+    if (object && !object.isScene) {
+      return object;
+    }
+
+    return null;
   }
 
   onBeforeRender() {
