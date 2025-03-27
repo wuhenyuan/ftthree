@@ -5,6 +5,7 @@ import PointHelper from '../helpers/PointHelper';
 import AxesHelper from '../helpers/AxesHelper';
 import PlaneHelper from '../helpers/PlaneHelper';
 import Cross3DHelper from '../helpers/Cross3DHelper';
+import GridPlanesHelper from '../helpers/GridPlanesHelper';
 import { ObjectUtils } from '../utils';
 import BoxHelper from '../helpers/BoxHelper';
 
@@ -50,6 +51,10 @@ export default class HelperManager {
       value: new PlaneHelper(this.app)
     });
 
+    Object.defineProperty(this, 'gridPlanes', {
+      value: new GridPlanesHelper(this.app)
+    });
+
     this.app.objects.addObject(this.halfSphere);
     this.app.objects.addObject(this.crossCurve); // 二维
     this.app.objects.addObject(this.cross3D); // 三维
@@ -57,6 +62,7 @@ export default class HelperManager {
     // this.app.objects.addObject(this.box);
     this.app.objects.addObject(this.pointGroup);
     this.app.objects.addObject(this.plane);
+    this.app.objects.addObject(this.gridPlanes);
 
     this.helpers = [
       this.halfSphere,
@@ -64,7 +70,8 @@ export default class HelperManager {
       this.cross3D,
       this.axes,
       this.pointGroup,
-      this.plane
+      this.plane,
+      this.girdPlanes
     ];
 
     this.mouseHelpers = [];

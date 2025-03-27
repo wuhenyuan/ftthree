@@ -1,29 +1,11 @@
 /* eslint-disable no-case-declarations */
-import {
-  Vector3,
-  Plane,
-  Box3,
-  PlaneGeometry,
-  MeshBasicMaterial,
-  Mesh,
-  DoubleSide,
-  Group,
-  TextureLoader,
-  RepeatWrapping,
-  LineBasicMaterial,
-  Line,
-  BufferGeometry
-} from 'three';
+import { Vector3, Plane } from 'three';
 import InputManager from './InputManager';
 import { ObjectUtils } from '../utils';
 import { DirectZ, ContraryZ } from '../constants';
 
 export const IndustrialRays = ['rayLeft', 'rayRight', 'rayFront', 'rayBack', 'rayUp', 'rayDown'];
 export const IndustrialVals = ['L:', 'R:', 'F:', 'B:', 'U:', 'D:'];
-
-const _boxLocal = new Box3();
-
-const _boxTemp = new Box3();
 
 export default class IndustrialModelInputManager extends InputManager {
   static Event = {
@@ -61,16 +43,6 @@ export default class IndustrialModelInputManager extends InputManager {
     this.startX = 0;
     this.startY = 0;
     this.dragThreshold = 5; // 设置拖拽距离阈值
-
-    this.gridPlaneObj = {};
-
-    this.referenceLines = [];
-
-    this.collisionStates = new Map();
-
-    this.planeGroup = new Group();
-
-    this.isInit = false;
 
     return this;
   }
@@ -194,7 +166,7 @@ export default class IndustrialModelInputManager extends InputManager {
         this.startY = event.clientY;
         console.log(results);
         this.update(results[0].object);
-        this.updateGreenRectSize();
+        this.app.helperManager.gridPlanes.resizeGreenRect(results[0].object);
         this.startPosition = results[0].position.slice(0);
         this.target.tempPosition = this.target.position.slice(0);
         this.updateHitPlane(results[0]);
@@ -467,43 +439,6 @@ export default class IndustrialModelInputManager extends InputManager {
     return boxIntersect;
   }
 
-  alignBoundingBoxToGrid(boxLocal, gridUnit = 0.1) {
-    const alignToGrid = (value, isMin) => {
-      if (isMin) return Math.floor(value / gridUnit) * gridUnit;
-
-      return Math.ceil(value / gridUnit) * gridUnit;
-    };
-    const alignedMinPoint = boxLocal.min.toArray().map(value => alignToGrid(value, true));
-    const alignedMaxPoint = boxLocal.max.toArray().map(value => alignToGrid(value, false));
-
-    // 确保 boxSize 的 x 和 z 值满足条件
-    const adjustSize = (min, max) => {
-      for (let i = 0; i < 3; i++) {
-        if (Math.round((max[i] - min[i]) * 10) % 2 === 0) {
-          // eslint-disable-next-line no-param-reassign
-          max[i] += gridUnit / 2;
-          // eslint-disable-next-line no-param-reassign
-          min[i] -= gridUnit / 2;
-        }
-      }
-    };
-
-    adjustSize(alignedMinPoint, alignedMaxPoint, 0.1);
-
-    // 重新创建调整后的包围盒
-    const boundingBox = new Box3(new Vector3(...alignedMinPoint), new Vector3(...alignedMaxPoint));
-
-    // 获取包围盒的尺寸
-    const boxSize = new Vector3();
-    boundingBox.getSize(boxSize);
-
-    // 获取包围盒的中心
-    const boxCenter = new Vector3();
-    boundingBox.getCenter(boxCenter);
-
-    return { boundingBox, boxSize, boxCenter };
-  }
-
   setActiveCameraType(type) {
     this.activeCameraType = type;
     this.app.renderCamera.activeCamera = type;
@@ -511,221 +446,16 @@ export default class IndustrialModelInputManager extends InputManager {
     this.app.industrialModelController.ruler.camera = this.app.activeCamera;
   }
 
-  createGridPlane(object, type = 'red') {
-    const { boxSize } = this.alignBoundingBoxToGrid(object.node.boxLocal);
-
-    const planeGeometry = new PlaneGeometry(boxSize.x, boxSize.z);
-
-    const colorBase = {
-      green: '#00ff00',
-      red: '#ff0000'
-    };
-
-    let texture = null;
-
-    texture = new TextureLoader().load(
-      'http://10.0.3.243:60034/version-test/scene/19235/8228cbac-9799-42cd-9f51-929e67a55a49.png'
-    );
-    texture.wrapS = RepeatWrapping;
-    texture.wrapT = RepeatWrapping;
-    texture.repeat.set(boxSize.x, boxSize.z);
-
-    const planeMaterial = new MeshBasicMaterial({
-      color: colorBase[type],
-      side: DoubleSide,
-      // map: texture,
-      depthTest: false,
-      transparent: true,
-      opacity: 0.7
-    });
-
-    const plane = new Mesh(planeGeometry, planeMaterial);
-
-    plane.name = `${type}RectPlane`;
-
-    plane.position.set(object.position[0], 0.0001, object.position[2]);
-
-    plane.rotation.x = -Math.PI / 2;
-
-    plane.geometry.computeBoundingBox();
-
-    plane.renderOrder = type === 'green' ? 0 : 1;
-
-    if (!this.isInit) this.app.objectManger.helperLayer.add(this.planeGroup);
-
-    this.planeGroup.add(plane);
-
-    return plane;
-  }
-
-  updateGreenRectSize() {
+  handlePlaceMent(position) {
     if (!this.target) return;
-    // 计算模型的包围盒
-
-    const { plane } = window;
-
-    const { boxSize } = this.alignBoundingBoxToGrid(this.target.node.boxLocal);
-
-    plane.visible = true;
-
-    // plane.material.map.repeat.set(boxSize.x, boxSize.z);
-
-    plane.material.needsUpdate = true;
-
-    const planeGeometry = new PlaneGeometry(boxSize.x, boxSize.z);
-
-    plane.geometry.dispose();
-
-    plane.geometry = planeGeometry;
-
-    plane.position.set(...this.gridPlaneObj[this.target.id].position.toArray());
-  }
-
-  updateReferenceLines(objectId) {
-    // Remove existing reference lines
-    this.referenceLines.forEach(line => this.planeGroup.remove(line));
-    this.referenceLines = [];
-    const object = this.gridPlaneObj[objectId];
-    const box1 = _boxLocal.setFromObject(object);
-    const points1 = [
-      new Vector3(box1.min.x, box1.min.y, box1.min.z),
-      new Vector3(box1.max.x, box1.min.y, box1.min.z),
-      new Vector3(box1.min.x, box1.min.y, box1.max.z),
-      new Vector3(box1.max.x, box1.min.y, box1.max.z),
-      new Vector3(
-        (box1.min.x + box1.max.x) / 2,
-        (box1.min.y + box1.max.y) / 2,
-        (box1.min.z + box1.max.z) / 2
-      )
-    ];
-
-    Object.keys(this.gridPlaneObj).forEach(targetId => {
-      if (objectId !== targetId) {
-        const target = this.gridPlaneObj[targetId];
-        const box2 = _boxTemp.setFromObject(target);
-        const points2 = [
-          new Vector3(box2.min.x, box2.min.y, box2.min.z),
-          new Vector3(box2.max.x, box2.min.y, box2.min.z),
-          new Vector3(box2.min.x, box2.min.y, box2.max.z),
-          new Vector3(box2.max.x, box2.min.y, box2.max.z),
-          new Vector3(
-            (box2.min.x + box2.max.x) / 2,
-            (box2.min.y + box2.max.y) / 2,
-            (box2.min.z + box2.max.z) / 2
-          )
-        ];
-        points1.forEach(point1 => {
-          points2.forEach(point2 => {
-            if (point1.x === point2.x || point1.z === point2.z) {
-              const material = new LineBasicMaterial({ color: 0x00ff00 });
-              const points = [point1, point2];
-              const geometry = new BufferGeometry().setFromPoints(points);
-              const line = new Line(geometry, material);
-              this.referenceLines.push(line);
-              this.planeGroup.add(line);
-            }
-          });
-        });
-      }
-    });
-  }
-
-  checkCollision(id1, id2) {
-    const box1 = _boxLocal.setFromObject(this.gridPlaneObj[id1]);
-    const box2 = _boxTemp.setFromObject(this.gridPlaneObj[id2]);
-    return box1.intersectsBox(box2);
-  }
-
-  addStates(source, target) {
-    this.collisionStates.get(source).add(target);
-  }
-
-  deleteStates(source, target) {
-    this.collisionStates.get(source).delete(target);
-  }
-
-  checkStates(source) {
-    if (this.collisionStates.get(source).size === 0) {
-      this.gridPlaneObj[source].visible = false;
-    }
-  }
-
-  handleExpandingBoxes(object, box3) {
-    const tempBox = box3.setFromObject(object);
-    const box = tempBox.clone();
-    box.expandByVector(new Vector3(-0.05, 0, -0.05));
-    return box;
-  }
-
-  handleCollisionBoxes(objectId) {
-    const object = this.gridPlaneObj[objectId];
-    const box1 = this.handleExpandingBoxes(object, _boxLocal);
-
-    Object.keys(this.gridPlaneObj).forEach(targetId => {
-      if (objectId !== targetId) {
-        const target = this.gridPlaneObj[targetId];
-        const box2 = this.handleExpandingBoxes(target, _boxTemp);
-        if (box1.intersectsBox(box2)) {
-          target.visible = true;
-          object.visible = true;
-          this.collisionStates.get(targetId).add(objectId);
-          this.collisionStates.get(objectId).add(targetId);
-        }
-        //  else if (this.collisionStates.get(objectId).has(targetId)) {
-        //   this.collisionStates.get(targetId).delete(objectId);
-        //   this.collisionStates.get(objectId).delete(targetId);
-        //   this.checkStates(objectId);
-        //   this.checkStates(targetId);
-        // }
-        // }
-        else {
-          target.visible = false;
-          object.visible = false;
-        }
-      }
-    });
-  }
-
-  adjustedValue(position, gridUnit = 0.1) {
-    return position.map((val, index) => {
-      const value = val === 0 ? 0.01 : val;
-      if (index === 1) return val;
-      return value >= 0
-        ? Math.ceil(value / gridUnit) * gridUnit - 0.05
-        : Math.floor(value / gridUnit) * gridUnit + 0.05;
-    });
-  }
-
-  updateGreenRect(position) {
-    if (!this.target) return;
-
-    const { plane } = window;
-
-    // 设置平面的位置为包围盒底面中心
-    const result = this.adjustedValue(position);
-
-    result[1] = 0.001;
-
-    this.target.fitToPoint(result);
-
-    const targetMesh = this.gridPlaneObj[this.target.id];
-
-    targetMesh.position.set(...result);
-
-    plane.position.set(...result);
-
-    this.handleCollisionBoxes(this.target.id);
-
-    plane.visible = !targetMesh.visible;
-
-    this.updateReferenceLines(this.target.id);
-
-    this.updateRuler(true, result.slice(0));
+    const newPostion = this.app.helperManager.gridPlanes.handleGridRect(this.target.id, position);
+    this.target.fitToPoint(newPostion);
+    this.updateRuler(true, newPostion.slice(0));
   }
 
   onRender(result) {
     if (this.target.moveType === 0) {
-      this.updateGreenRect(result.position);
+      this.handlePlaceMent(result.position);
       return;
     }
     if (this.target.moveType !== 0 || this.moveTypeList[this.target.moveType]?.length < 2) {
@@ -896,7 +626,10 @@ export default class IndustrialModelInputManager extends InputManager {
         const results = this.app.raycaster.intersectObjects(event, this.currRule.hits);
 
         if (results.length) {
-          if (moveType === '0') results[0].position = this.adjustedValue(results[0].position);
+          if (moveType === '0')
+            results[0].position = this.app.helperManager.gridPlanes.adjustedValue(
+              results[0].position
+            );
 
           this.app.industrialRules.updateForward(results[0].position, results[0].object);
           const flag = this.fitToPoint(results[0], false);
@@ -947,11 +680,8 @@ export default class IndustrialModelInputManager extends InputManager {
         obj.industrialParent = results[0].object;
 
         if (moveType === '0') {
-          const plane = this.createGridPlane(obj);
-          this.gridPlaneObj[obj.id] = plane;
-          this.collisionStates.set(obj.id, new Set());
-          plane.visible = false;
-          this.updateGreenRect(results[0].position);
+          this.app.helperManager.gridPlanes.initRedRectPlane(obj);
+          this.handlePlaceMent(results[0].position);
         }
 
         if (complete) complete(obj);
