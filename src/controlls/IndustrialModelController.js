@@ -1,5 +1,5 @@
 /* eslint-disable guard-for-in */
-import { Group, Matrix4 } from 'three';
+import { Group, Matrix4, Vector3 } from 'three';
 import ObjectUtils from '../utils/ObjectUtils';
 import BaseController from './BaseController';
 import Ruler from '../utils/Ruler';
@@ -49,6 +49,7 @@ export default class IndustrialModelController extends BaseController {
   clear() {
     this.group.visible = false;
     this.target = null;
+    this.proxy = null;
     this.originDirZ = null;
     this.ruler.target = null;
     this.ruler.update();
@@ -79,18 +80,14 @@ export default class IndustrialModelController extends BaseController {
    * @param {object} object - 当前对象
    */
   detach() {
-    this.proxy = null;
-    this.target = null;
-    this.update();
-
-    this.app.industrialModelInputManager.clear();
+    this.clear();
 
     return this;
   }
 
   update(proxy) {
     if (!proxy) {
-      this.clear();
+      this.detach();
       return;
     }
     const scope = this;
@@ -101,7 +98,11 @@ export default class IndustrialModelController extends BaseController {
     const boxLocal = target.boxLocal.clone();
     // 兼容缩放
     // const scaleMatrix4 = new Matrix4().scale(target.scale);
-    const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).setPosition(0, 0, 0);
+    const x = new Vector3();
+    const y = new Vector3();
+    const z = new Vector3();
+    target.matrixWorld.extractBasis(x, y, z);
+    const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).makeScale(x.length(), y.length(), z.length());
     boxLocal.applyMatrix4(scaleMatrix4);
     boxLocal.expandByScalar(scope.expand);
 
@@ -112,14 +113,23 @@ export default class IndustrialModelController extends BaseController {
     scope.line.computeLineDistances();
     scope.line.scale.set(1, 1, 1);
 
-    scope.updatePosition();
+    scope.updateMatrix();
   }
 
-  updatePosition() {
+  updateMatrix() {
     if (!this.target) return;
     this.group.position.copy(this.target.position);
+    // this.group.scale.copy(this.target.scale);
+    this.group.rotation.copy(this.target.rotation);
+    this.group.updateMatrixWorld(true);
     this.updateRuler();
   }
+
+  // updatePosition() {
+  //   if (!this.target) return;
+  //   this.group.position.copy(this.target.position);
+  //   this.updateRuler();
+  // }
 
   updateRuler() {
     if (!this.target) return;

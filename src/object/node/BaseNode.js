@@ -1,4 +1,4 @@
-import { Object3D, Material, Mesh, Vector3, Scene } from 'three';
+import { Object3D, Material, Mesh, Vector3, Scene, Matrix4, Group } from 'three';
 import { OBB } from 'three/examples/jsm/math/OBB';
 import { computeBoundsTree } from 'three-mesh-bvh';
 import NodeMixin from './NodeMixin';
@@ -187,11 +187,44 @@ Object3D.prototype._createUniqueName = function () {
  * 保证节点名称、材质名称唯一性
  *
  * @param obj
+ * @param name
  */
 Object3D.prototype._hasName = function (name) {
   if (!this.userData._sanitizedName) return false;
   return this.userData._sanitizedName.includes(name);
 };
+
+
+/**
+ * 重置对象原点，修改几何体顶点
+ *
+ * @param point
+ */
+Object3D.prototype._resetOriginal = function(point) {
+  this.updateMatrixWorld(true);
+
+  this.traverse(el => {
+    if (el.geometry) {
+      // if (!el.geometry._original) {
+      //   el.geometry._original = el.geometry;
+      // }
+      // el.geometry.dispose(); 
+
+      el.geometry.applyMatrix4(el.matrixWorld);
+
+      el.geometry.translate(-point.x, -point.y, -point.z);
+
+      el.geometry.applyMatrix4(el.matrixWorld.clone().invert());
+      el.geometry.computeBoundingBox();
+      el.geometry.computeBoundingSphere(); 
+
+      el.geometry._sgin = true;
+    }
+
+    el.boxLocal = null;
+  });
+  return this;
+}
 
 /**
  * 材质获取源材质方法(用于参照)
@@ -238,6 +271,7 @@ Material.prototype._saveMapTransformUvData = function (property, value) {
  *
  * @param property
  * @param value
+ * @param name
  */
 Material.prototype.getPlugin = function (name) {
   if (!this._pluginManager) return null;
@@ -266,6 +300,8 @@ Mesh.prototype._getDefaultMaterial = function () {
 
 /**
  * Object3D onAfterRender事件 避免无法使用多个事件     
+ *
+ * @param {...any} args
  */
 Scene.prototype.onAfterRender = function (...args) {
   this.dispatchEvent({..._onAfterRenderEvent, ...args});
@@ -273,6 +309,8 @@ Scene.prototype.onAfterRender = function (...args) {
 
 /**
  * Object3D onAfterRender事件 避免无法使用多个事件
+ *
+ * @param {...any} args
  */
 Scene.prototype.onBeforeRender = function (...args) {
   this.dispatchEvent({..._onBeforeRenderEvent, ...args});

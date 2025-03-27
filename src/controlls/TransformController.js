@@ -37,6 +37,11 @@ export default class TransformController extends BaseController {
     this.app.scene.add(this.lesserControls);
   }
 
+
+  bindMainControlsObjectChaneEvent(callback) {
+    this.mainControls.addEventListener('objectChange', callback)
+  }
+
   createControls() {
     const controls = new TransformControls(this.app.activeCamera, this.app.domElement);
     controls._plane.geometry.scale(10000, 10000, 1);

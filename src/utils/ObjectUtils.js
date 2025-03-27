@@ -903,15 +903,8 @@ class ObjectUtils {
       object.boxLocal && !object.boxLocal.isEmpty()
         ? object.boxLocal
         : this.utilsGetBoxLocal(object);
-    const vLocal = boxLocal.getCenter(_v3);
-    if (orientation.isVector3) {
-      vLocal.copy(orientation);
-    } else if (orientation === 'bottomCenter') {
-      vLocal.y = boxLocal.min.y;
-    } else if (orientation === 'backCenter') {
-      vLocal.z = boxLocal.min.z;
-      // vLocal.y = boxLocal.min.y;
-    }
+
+    const vLocal = this.utilsGetBoxOrigin(boxLocal, orientation);
 
     let delta;
     if (object.proxyGroup) {
@@ -924,6 +917,34 @@ class ObjectUtils {
 
     return point.clone().add(delta);
   }
+
+  /**
+   * 获取包围盒的特定类型点
+   * @param {Box3} box3 - 包围盒
+   * @param {String|Vector3} orientation - 原点类型 
+   *
+   */
+  static utilsGetBoxOrigin(box3, orientation) {
+    if (!orientation) return false;
+    const vLocal = box3.getCenter(_v3);
+    if (orientation.isVector3) {
+      vLocal.copy(orientation);
+    }else if (orientation === 'bottomCenter') {
+      vLocal.y = box3.min.y;
+    } else if (orientation === 'backCenter') {
+      vLocal.z = box3.min.z;
+    } else if (orientation === 'topCenter') {
+      vLocal.y = box3.max.y;
+    } else if (orientation === 'frontCenter') {
+      vLocal.z = box3.max.z;
+    } else if (orientation === 'leftCenter') {
+      vLocal.x = box3.min.x;
+    } else if (orientation === 'rightCenter') {
+      vLocal.x = box3.max.x;
+    }
+    return vLocal;
+  }
+
 
   /**
    * 导出 position rotation scale

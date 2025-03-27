@@ -103,7 +103,6 @@ class LoaderManager {
             if (this.glbLoader.__queueProgress === this.glbLoader.__queue) { 
               this.disposeGlbLoader(); // 使用结束释放
             }
-            
           }
         };
 

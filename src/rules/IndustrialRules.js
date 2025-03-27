@@ -1,6 +1,11 @@
+/* eslint-disable default-case */
+/* eslint-disable no-undef */
 import { MeshStandardMaterial, Vector3, InstancedBufferAttribute, Matrix4 } from 'three';
-import { BaseUtils, ObjectUtils } from '../utils';
+import { BaseUtils, ObjectUtils, MathTool } from '../utils';
 import { _transformEvent } from '../events';
+import { MoveType } from './viewer/OriginSettingViewer';
+import { DirectY, ContraryY } from '../constants';
+import { AdsorptionDir } from './viewer/AdsorptionSetting';
 
 export const MovingRules = {
   LR: [2, 3, 4, 5, 6, 7, 13, 15],
@@ -13,124 +18,123 @@ export const MovingRules = {
 export default class IndustrialRules {
   constructor(app) {
     this.app = app;
-    this.rules = {
-      // 皮带线侧边桌
-      0: {
-        // 吸附目标
-        hits: [`pPlane1`],
-        // 是否跟随旋转
-        followRotation: false
-      },
-      // 棉签
-      1: {
-        hits: [`3DGeom-46`, `3DGeom-83`],
-        highLights: [`3DGeom-46`, `3DGeom-83`],
-        followRotation: true,
-        left: [],
-        right: [13]
-      },
-      // 刷枪
-      2: {
-        hits: [`3DGeom-31`, `3DGeom-29`],
-        followRotation: true,
-        highLights: [`3DGeom-31`, `3DGeom-29`]
-      },
-      // 典籍电脑
-      3: {
-        hits: [`3DGeom-31`, `3DGeom-29`],
-        followRotation: true,
-        highLights: [`3DGeom-31`, `3DGeom-29`],
-        left: [],
-        right: [7]
-      },
-      // 电动起
-      4: {
-        hits: [`3DGeom-47`, `3DGeom-84`],
-        followRotation: true,
-        highLights: [`3DGeom-47`, `3DGeom-84`],
-        left: [6],
-        right: []
-      },
-      // 跨桥
-      5: {
-        hits: [`3DGeom-15`],
-        highLights: [`3DGeom-15`]
-      },
-      // 垃圾盒
-      6: {
-        hits: [`3DGeom-47`, `3DGeom-84`],
-        highLights: [`3DGeom-47`, `3DGeom-84`],
-        followRotation: true,
-        left: [],
-        right: [4]
-      },
-      // 离子风扇
-      7: {
-        hits: [`3DGeom-31`, `3DGeom-29`],
-        followRotation: true,
-        highLights: [`3DGeom-31`, `3DGeom-29`],
-        left: [3],
-        right: []
-      },
-      // 螺丝盒
-      8: {
-        hits: [`3DGeom-119`],
-        followRotation: true,
-        highLights: [`3DGeom-119`]
-      },
-      // 镊子
-      9: {
-        hits: [`3DGeom-62`],
-        followRotation: true,
-        highLights: [`3DGeom-62`]
-      },
-      // 物料放置区
-      10: {
-        hits: [`3DGeom-46`, `3DGeom-83`],
-        highLights: [`3DGeom-46`, `3DGeom-83`],
-        followRotation: true,
-        left: [11],
-        right: []
-      },
-      // 小物料盒
-      11: {
-        hits: [`3DGeom-46`, `3DGeom-83`],
-        highLights: [`3DGeom-46`, `3DGeom-83`],
-        followRotation: true,
-        left: [13],
-        right: [10]
-      },
-      // ME治具设备
-      13: {
-        hits: [`3DGeom-46`, `3DGeom-83`],
-        highLights: [`3DGeom-46`, `3DGeom-83`],
-        followRotation: true,
-        left: [1],
-        right: [11]
-      },
-      // NG螺丝盒
-      14: {
-        hits: [`3DGeom-58`],
-        highLights: [`3DGeom-58`],
-        followRotation: true
-      },
-      // wip放置区
-      15: {
-        hits: [`3DGeom-33`],
-        highLights: [`3DGeom-33`],
-        multiple: true
-      }
-    };
+    // this.rules = {
+    //   // 皮带线侧边桌
+    //   0: {
+    //     // 吸附目标
+    //     hits: [`pPlane1`],
+    //     // 是否跟随旋转
+    //     followRotation: false
+    //   },
+    //   // 棉签
+    //   1: {
+    //     hits: [`3DGeom-46`, `3DGeom-83`],
+    //     highLights: [`3DGeom-46`, `3DGeom-83`],
+    //     followRotation: true,
+    //     left: [],
+    //     right: [13]
+    //   },
+    //   // 刷枪
+    //   2: {
+    //     hits: [`3DGeom-31`, `3DGeom-29`],
+    //     followRotation: true,
+    //     highLights: [`3DGeom-31`, `3DGeom-29`]
+    //   },
+    //   // 典籍电脑
+    //   3: {
+    //     hits: [`3DGeom-31`, `3DGeom-29`],
+    //     followRotation: true,
+    //     highLights: [`3DGeom-31`, `3DGeom-29`],
+    //     left: [],
+    //     right: [7]
+    //   },
+    //   // 电动起
+    //   4: {
+    //     hits: [`3DGeom-47`, `3DGeom-84`],
+    //     followRotation: true,
+    //     highLights: [`3DGeom-47`, `3DGeom-84`],
+    //     left: [6],
+    //     right: []
+    //   },
+    //   // 跨桥
+    //   5: {
+    //     hits: [`3DGeom-15`],
+    //     highLights: [`3DGeom-15`]
+    //   },
+    //   // 垃圾盒
+    //   6: {
+    //     hits: [`3DGeom-47`, `3DGeom-84`],
+    //     highLights: [`3DGeom-47`, `3DGeom-84`],
+    //     followRotation: true,
+    //     left: [],
+    //     right: [4]
+    //   },
+    //   // 离子风扇
+    //   7: {
+    //     hits: [`3DGeom-31`, `3DGeom-29`],
+    //     followRotation: true,
+    //     highLights: [`3DGeom-31`, `3DGeom-29`],
+    //     left: [3],
+    //     right: []
+    //   },
+    //   // 螺丝盒
+    //   8: {
+    //     hits: [`3DGeom-119`],
+    //     followRotation: true,
+    //     highLights: [`3DGeom-119`]
+    //   },
+    //   // 镊子
+    //   9: {
+    //     hits: [`3DGeom-62`],
+    //     followRotation: true,
+    //     highLights: [`3DGeom-62`]
+    //   },
+    //   // 物料放置区
+    //   10: {
+    //     hits: [`3DGeom-46`, `3DGeom-83`],
+    //     highLights: [`3DGeom-46`, `3DGeom-83`],
+    //     followRotation: true,
+    //     left: [11],
+    //     right: []
+    //   },
+    //   // 小物料盒
+    //   11: {
+    //     hits: [`3DGeom-46`, `3DGeom-83`],
+    //     highLights: [`3DGeom-46`, `3DGeom-83`],
+    //     followRotation: true,
+    //     left: [13],
+    //     right: [10]
+    //   },
+    //   // ME治具设备
+    //   13: {
+    //     hits: [`3DGeom-46`, `3DGeom-83`],
+    //     highLights: [`3DGeom-46`, `3DGeom-83`],
+    //     followRotation: true,
+    //     left: [1],
+    //     right: [11]
+    //   },
+    //   // NG螺丝盒
+    //   14: {
+    //     hits: [`3DGeom-58`],
+    //     highLights: [`3DGeom-58`],
+    //     followRotation: true
+    //   },
+    //   // wip放置区
+    //   15: {
+    //     hits: [`3DGeom-33`],
+    //     highLights: [`3DGeom-33`],
+    //     multiple: true
+    //   }
+    // };
+
+    this.updareRules();
 
     this.currRule = {
+      object: null, // 对象
       moveType: null, // 移动类型
       hits: null, // 检测对象
       highLights: null, // 高亮对象
-      followRotation: null,
-      left: null,
-      right: null,
-      // 是否支持多个摆放
-      multiple: true
+      adsorptionRule: null // 吸附规则
     };
 
     this.highLightMaterial = new MeshStandardMaterial({
@@ -146,6 +150,107 @@ export default class IndustrialRules {
     this.highLightMesh = null;
 
     this.highLightColor = '#00ff00';
+  }
+
+  updareRules(
+    json = [
+      {
+        url: `public/models/glb/离子风扇.glb`,
+        rotation: [90, 90, 0],
+        originRule: {
+          // 原点规则
+          type: 5,
+          position: [0.1291954108156618, 0.17977075352855093, 0.09800000052309703]
+        },
+        adsorptionRule: [
+          // 吸附规则
+          {
+            name: '3DGeom-29',
+            type: 4,
+            offset: [0, 0, 0],
+            orientation: 4
+          },
+          {
+            name: '3DGeom-31',
+            type: 5,
+            offset: [0, 0, 0],
+            orientation: 5
+          }
+        ],
+        moveType: 0
+      }
+      ,{
+        url: `/models/glb/皮带线侧边桌.glb`,
+        rotation: [0, -90, 0],
+        originRule: undefined,
+        adsorptionRule: undefined,
+        moveType: 99
+      }
+    ]
+  ) {
+    this.rules = {};
+    json.forEach(el => {
+      if (!this.rules[el.url]) this.rules[el.url] = {};
+      this.rules[el.url] = el;
+    });
+  }
+
+  getAdsorptionData(adsorptionRule, name) {
+    const adsorption = adsorptionRule.find(el => el.name === name);
+
+    return adsorption;
+  }
+
+  fitToPoint(object, intersectResult) {
+    // if (this.rules[object.url]) {
+    const { position } = intersectResult;
+    // 先处理吸附
+    const { adsorptionRule } = this.currRule;
+    if (adsorptionRule) {
+      const adsorption = this.getAdsorptionData(adsorptionRule, intersectResult.instanceMesh?.name);
+      if (adsorption && this.rules[object.url]) {
+        const _axisZ = AdsorptionDir[adsorption.orientation];
+
+        // 设置朝向
+        object.node.proxyGroup.lookAt(
+          object.node.proxyGroup.position.clone().addScaledVector(_axisZ, 1)
+        );
+        object.node.proxyGroup.updateMatrixWorld(true);
+        object.node.proxyGroup.dispatchEvent(_transformEvent);
+
+        // 设置吸附点
+        if (intersectResult.instanceMesh && this.currRule.moveType !== MoveType[`99`]) {
+          const boxLocal = intersectResult.instanceMesh.geometry.boundingBox
+            .clone()
+            .applyMatrix4(intersectResult.object.node.proxyGroup.matrixWorld);
+          switch (adsorption.type) {
+            case 0:
+            case 1:
+              position[2] = (boxLocal.min.z + boxLocal.max.z) / 2;
+              break;
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+              position[1] = (boxLocal.min.y + boxLocal.max.y) / 2;
+              break;
+          }
+        }
+        if (adsorption.offset) {
+          position[0] += adsorption.offset[0];
+          position[1] += adsorption.offset[1];
+          position[2] += adsorption.offset[2];
+        }
+      }
+
+      // let origin;
+      // if (this.rules[object.url].originRule?.position)
+      //   origin = new Vector3().fromArray(this.rules[object.url].originRule.position);
+      object.fitToPoint(position, new Vector3());
+    } else {
+      object.fitToPoint(position);
+    }
+    // }
   }
 
   checkPositionRules(positionType) {
@@ -197,12 +302,10 @@ export default class IndustrialRules {
 
     this.updateTempInstancedMesh(hitMesh);
 
-    // 添加附件同步移动
     if (hitObject.isIndustrialModel) {
       hitObject.addAttachment(targetObject, hitMesh); 
     }
    
-
     // eslint-disable-next-line no-param-reassign
     targetObject.hitMesh = hitMesh;
   }
@@ -220,17 +323,19 @@ export default class IndustrialRules {
     ObjectUtils.utilsArrayRemoveNode(hitMesh.collisionTargets, targetObject);
   }
 
-  checkRules(instanceMesh, instanceId) {
-    const flag1 = this.checkPositionRules('left');
-    const flag2 = this.checkPositionRules('right');
+  checkRules() {
+    // const flag1 = this.checkPositionRules('left');
+    // const flag2 = this.checkPositionRules('right');
     let flag3 = true;
     let flag4 = true;
-    if (MovingRules.LR.includes(this.target.moveType)) {
+    // 左右边界检测
+    if (MoveType[this.target.moveType] === 'LR') {
       flag3 =
         this.target.node.objData.distance.L !== -1 && this.target.node.objData.distance.R !== -1;
     }
 
-    if (MovingRules.LRFB.includes(this.target.moveType) && this.target.moveType !== 0) {
+    // 左右前后边界检测
+    if (MoveType[this.target.moveType] === 'LRFB') {
       flag4 =
         this.target.node.objData.distance.L !== -1 &&
         this.target.node.objData.distance.R !== -1 &&
@@ -238,13 +343,7 @@ export default class IndustrialRules {
         this.target.node.objData.distance.B !== -1;
     }
 
-    let flag5 = true;
-    if (instanceMesh && this.maps[`${this.currRule.moveType}_${instanceMesh.id}`]) {
-      if (this.maps[`${this.currRule.moveType}_${instanceMesh.id}`].includes(instanceId))
-        flag5 = false;
-    }
-
-    return flag1 && flag2 && flag3 && flag4 && flag5;
+    return flag3 && flag4;
   }
 
   addRayCastInclude() {
@@ -253,11 +352,16 @@ export default class IndustrialRules {
       this.currRule.hits.forEach(el => {
         this.app.raycaster.addInclude(el);
       });
+
+      // 无规则检测所有
+      if (!this.rules[this.target.url] || !this.rules[this.target.url].adsorptionRule) {
+        this.app.raycaster.removeAllInclude();
+      }
     } else {
-      const hits = this.rules[this.currRule.moveType]?.hits || [];
+      const hits = this.currRule.adsorptionRule || [];
       const hitsObj = [];
       hits.forEach(hit => {
-        const objs = ObjectUtils.utilsGetObjects(this.app.scene, o => o.name === hit);
+        const objs = ObjectUtils.utilsGetObjects(this.app.scene, o => o.name === hit.name);
 
         objs.forEach(obj => {
           if (obj) {
@@ -272,24 +376,25 @@ export default class IndustrialRules {
 
       this.currRule.hits = hitsObj;
     }
-
     this.getRulerRayCastInclude();
   }
 
   addHighLights() {
     this.resetHighLights();
+
     if (this.target && this.target.onlyFit) {
+      // 移动治具只高亮治具对应吸附对象
       this.currRule.highLights = [this.target.onlyFit];
       this.currRule.highLights.forEach(obj => {
         this.setHighLights(obj);
       });
     } else {
-      const highLights = this.rules[this.currRule.moveType]?.highLights || [];
+      const highLights = this.currRule.adsorptionRule || [];
 
       if (highLights.length) {
         const highLightObjs = [];
         highLights.forEach(el => {
-          const objs = ObjectUtils.utilsGetObjects(this.app.scene, o => o.name === el);
+          const objs = ObjectUtils.utilsGetObjects(this.app.scene, o => o.name === el.name);
 
           objs.forEach(obj => {
             if (obj) {
@@ -320,7 +425,7 @@ export default class IndustrialRules {
   }
 
   updateTempInstancedMesh(obj) {
-    if (!this.currRule.moveType) return;
+    if (this.currRule.moveType === undefined) return;
     if (obj.tempInstancedMesh) {
       const values = this.maps[`${this.currRule.moveType}_${obj.id}`];
       if (values && values.length) {
@@ -351,12 +456,12 @@ export default class IndustrialRules {
     }
   }
 
+  // 设置高亮节点
   setHighLights(obj) {
     if (obj.material) {
       const tempInstancedMesh = this.getTempInstancedMesh(obj);
       tempInstancedMesh.material = this.highLightMaterial;
-
-      this.updateTempInstancedMesh(obj);
+      // this.updateTempInstancedMesh(obj);
     }
   }
 
@@ -378,22 +483,18 @@ export default class IndustrialRules {
   }
 
   getRulerTest(o) {
-    if (this.currRule.moveType === 0) {
+    // if (MoveType[o.moveType] === MoveType['99']) return null;
+    // if (MoveType[o.moveType] === MoveType['99'])
+    //   return (
+    //     o.isIndustrialModelNode && o.moveType === this.currRule.moveType && o !== this.target.node
+    //   );
+    if (!this.target.moveType || MoveType[this.target.moveType] === 'FREE') {
       return (
-        o.isIndustrialModelNode && o.moveType === this.currRule.moveType && o !== this.target.node
+        (MoveType[o.moveType] === 'FREE' || o.moveType === undefined) && o !== this.target.node
       );
     }
-    if (
-      MovingRules.LR.includes(this.currRule.moveType) ||
-      MovingRules.LRFB.includes(this.currRule.moveType)
-    ) {
-      return (
-        o.isIndustrialModelNode &&
-        (this.currRule.moveType === 15 || o.moveType !== this.currRule.moveType) &&
-        o !== this.target.node
-      );
-    }
-    return false;
+
+    return o.isIndustrialModelNode && o !== this.target.node;
   }
 
   updateForward(position, object) {
@@ -439,14 +540,48 @@ export default class IndustrialRules {
     }
   }
 
-  execute(moveType, addRayCast = true, addHighLight = true) {
-    if (!this.rules[moveType]) {
+  prepare(object) {
+    // 设置旋转
+    if (this.rules[object.url]) {
+      object.node.model.rotation.set(
+        ...MathTool.anglesToRadians(this.rules[object.url].rotation.slice(0, 3))
+      );
+      object.moveType =
+        this.rules[object.url].moveType === undefined ? 99 : this.rules[object.url].moveType;
+      object.node.moveType = object.moveType;
+
+      //  // ME治具碰撞需要
+      //  if (object.node.isIndustrialModelNode && object.node.moveType === 13 && !object.node.instance) {
+      //   this.collisionBox = ObjectUtils.utilsGetBoxLocalEX(this, false, false, o => o.name === `3DGeom-119`);
+      // }
+
+      // 重置原点
+      if (this.rules[object.url].originRule?.position) {
+        const origin = new Vector3().fromArray(this.rules[object.url].originRule.position);
+        object.node._resetOriginal(origin);
+
+        // object.node.model.position.set(...this.rules[object.url].originRule.position);
+      }
+    }
+
+    ObjectUtils.utilsSetBoxLocal(object.node, undefined, undefined, true);
+
+    if (object.node.isIndustrialModelNode) {
+      object.node.model.boxLocal = object.node.boxLocal;
+    }
+  }
+
+  execute(object, addRayCast = true, addHighLight = true) {
+    if (!this.rules[object.url]) {
       console.warn(`无效类型！`);
+      if (addRayCast) this.addRayCastInclude();
       return;
     }
-    this.currRule.moveType = Number(moveType);
-    this.currRule.followRotation = this.rules[moveType].followRotation;
-    this.currRule.multiple = this.rules[moveType].multiple;
+    this.currRule.object = object;
+    this.currRule.moveType = Number(this.rules[object.url].moveType);
+
+    this.currRule.adsorptionRule = this.rules[object.url].adsorptionRule;
+
     if (addRayCast) this.addRayCastInclude();
     if (addHighLight) this.addHighLights();
   }

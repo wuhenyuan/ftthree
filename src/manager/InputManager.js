@@ -15,7 +15,7 @@ export default class InputManager {
     pointerleave: true,
     keydown: true,
     keyup: true,
-    resize: true,
+    resize: true
   };
 
   constructor(app) {

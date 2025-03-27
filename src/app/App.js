@@ -894,6 +894,7 @@ class App {
     this.stateManager.dispose();
     this.skyManager.dispose();
     this.EffectManager.dispose();
+    this.industrialModelInputManager.dispose();
   }
 
   // 场景切换需清除的内容

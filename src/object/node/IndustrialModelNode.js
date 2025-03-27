@@ -4,6 +4,7 @@ import { ObjectUtils } from '../../utils';
 import { IndustrialRays, IndustrialVals } from '../../manager/IndustrialModelInputManager';
 import { _onChangeRulerEvent } from '../../events';
 import { MovingRules } from '../../rules/IndustrialRules';
+import { MoveType } from '../../rules/viewer/OriginSettingViewer';
 
 
 const _matrix = new Matrix4();
@@ -73,8 +74,8 @@ export default class IndustrialModelNode extends ModelNode {
     rays.forEach((rayName, i) => {
       const raycast = scope.proxyGroup[rayName];
       if (!raycast) return;
-      if (MovingRules.LRFB.includes(scope.moveType) && (rayName === 'rayDown' || rayName === 'rayUp')) return;
-      if ((MovingRules.LR.includes(scope.moveType)) && (rayName === 'rayDown' || rayName === 'rayUp' || rayName === 'rayFront' || rayName === 'rayBack')) return;
+      if ((MoveType[scope.moveType] === 'LRFB' || MoveType[scope.moveType] === 'FREE') && (rayName === 'rayDown' || rayName === 'rayUp')) return;
+      if ((MoveType[scope.moveType] === 'LR') && (rayName === 'rayDown' || rayName === 'rayUp' || rayName === 'rayFront' || rayName === 'rayBack')) return;
       scope.intersect(raycast, rayName, IndustrialVals[i], data);
     });
 

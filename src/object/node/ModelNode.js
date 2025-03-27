@@ -247,7 +247,7 @@ export default class ModelNode extends BaseNode {
     proxyGroup.addEventListener(_transformEvent.type, () => {
       this.updateInstance();
 
-      if (this.isIndustrialModelNode) {
+      if (this.isIndustrialModelNode && this.updatePoints) {
         this.updatePoints();
       }
     });
@@ -287,36 +287,30 @@ export default class ModelNode extends BaseNode {
         this.updateAnimationState();
       }
 
-      if (this.isIndustrialModelNode && !this.instance && this.moveType !== 9) {
-        if (this.moveType !== 7) {
-          if (this.moveType !== 10 && this.moveType !== 8 && this.moveType !== 4)
-            this.model.rotation.y = -Math.PI / 2;
-          else 
-            this.model.rotation.y = Math.PI / 2;
-          this.model.updateMatrixWorld(true);
-        } else {
-          this.model.rotation.y = Math.PI / 2;
-          this.model.rotation.x = Math.PI / 2;
-          this.model.updateMatrixWorld(true);
-        }
-      }
-
-      // ME治具碰撞需要
-      if (this.isIndustrialModelNode && this.moveType === 13 && !this.instance) {
-        this.collisionBox = ObjectUtils.utilsGetBoxLocalEX(this, false, false, o => o.name === `3DGeom-119`);
-      }
-
-      ObjectUtils.utilsSetBoxLocal(this);
-
-      // // wip放置区放大Y轴尺寸 避免检测不到内容
-      // if (this.moveType === 15) {
-      //   this.boxLocal.min.y -= 0.001;
-      //   this.boxLocal.max.y += 0.001;
+      // if (this.isIndustrialModelNode && !this.instance && this.moveType !== 9) {
+      //   if (this.moveType !== 7) {
+      //     if (this.moveType !== 10 && this.moveType !== 8 && this.moveType !== 4)
+      //       this.model.rotation.y = -Math.PI / 2;
+      //     else 
+      //       this.model.rotation.y = Math.PI / 2;
+      //     this.model.updateMatrixWorld(true);
+      //   } else {
+      //     this.model.rotation.y = Math.PI / 2;
+      //     this.model.rotation.x = Math.PI / 2;
+      //     this.model.updateMatrixWorld(true);
+      //   }
       // }
 
-      if (this.isIndustrialModelNode) {
-        this.model.boxLocal = this.boxLocal;
-      }
+      // // ME治具碰撞需要
+      // if (this.isIndustrialModelNode && this.moveType === 13 && !this.instance) {
+      //   this.collisionBox = ObjectUtils.utilsGetBoxLocalEX(this, false, false, o => o.name === `3DGeom-119`);
+      // }
+
+      // ObjectUtils.utilsSetBoxLocal(this);
+
+      // if (this.isIndustrialModelNode) {
+      //   this.model.boxLocal = this.boxLocal;
+      // }
       
     }
   }

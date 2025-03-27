@@ -16,8 +16,6 @@ export default class IndustrialModelProxy extends ModelProxy {
 
     this._draft = new Draft(`XZ`, this.app);
 
-    this.moveType = Number(params.moveType) || 0;
-
     this.boundUpdatePointsHandler = this.updatePoints.bind(this);
 
     this.boundUpdateTransFormHandler = this.updateTransForm.bind(this);
@@ -97,8 +95,6 @@ export default class IndustrialModelProxy extends ModelProxy {
       }
     });
 
-    this.node.moveType = this.moveType;
-
     this.on(_transformEvent.type, this.boundUpdatePointsHandler);
   }
 
@@ -118,8 +114,8 @@ export default class IndustrialModelProxy extends ModelProxy {
 
   attachModel(...agrs) {
     super.attachModel(...agrs);
+    this.app.industrialRules.prepare(this);
     this.updatePoints();
-
     this.node.updatePoints = this.boundUpdatePointsHandler;
   }
 
