@@ -3,196 +3,408 @@ import {
   WebGLRenderTarget,
   FloatType,
   Color,
-  FullScreenQuad,
   Mesh,
-  PlaneGeometry
+  PlaneGeometry,
+  Texture,
+  WebGL3DRenderTarget,
+  Data3DTexture,
+  RepeatWrapping,
+  Vector2,
+  Vector3,
+  Vector4,
+  Matrix4,
+  RGBAFormat,
+  WebGLMultipleRenderTargets,
+  LinearFilter,
+  NormalBlending
 } from 'three';
-import { FullScreenQuad } from 'three-stdlib'; // Assuming this is used for fullscreen shader rendering.
+import { getFSGeometry } from './utils';
+import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
+import {
+  fogUniforms,
+  fogFragmentShader,
+  fogMaterialUniforms,
+  volumetricFogIntegrationUniforms,
+  fogMaterialFragmentShader,
+  volumetricFogIntegrationFragmentShader
+} from './shader/fog';
 
-class VolumetricFog {
-  static LUTDepth = 32;
-  static volumetricFogExtinctionScale = 1;
-  static volumnStartDistance = Math.max(1, 50);
-  static volumnEndDistance = 1000;
-  static fogMaxOpacity = 1;
-
-  _volumetricFogLUTMRTs = [];
-  get volumetricFogLUTMRTs() {
-    return this._volumetricFogLUTMRTs;
-  }
-
-  _copyLastLevelMRTWrapper;
-  get copyLastLevelMRTWrapper() {
-    return this._copyLastLevelMRTWrapper;
-  }
-
-  _fogDistributionScale;
-  get fogDistributionScale() {
-    return this._fogDistributionScale;
-  }
-
-  _fogData = [
-    { density: 0, heightFalloff: 10 / 1000, heightOffset: 0 },
-    { density: 0, heightFalloff: 10 / 1000, heightOffset: 0 }
-  ];
-
-  _aerialPerspectiveEnabled = true;
-
-  _sky;
-  _fogColor;
-
-  _computeFogVolumnParamsWrapper;
-  volumetricFogTempRTT;
-  volumetricFogTiledLUT;
-  _volumetricFogTempTiledLUT;
+import {
+  transmittance,
+  multiScattering,
+  distantSky,
+  skyView,
+  aerialPerspectiveWrapper
+} from './shader/atmosphere';
+export default class VolumetricFog {
+  static LUTScale = 16;
+  static minStartDistance = 1;
+  static MAX_DRAW_BUFFERS = 8; // webgl2.0支持的最大drawbuffers数量
 
   constructor(sky) {
     this._sky = sky;
-    this._fogColor = new Color(1, 1, 1); // Assuming `Color` is a utility class.
-
+    this.scene = this._sky.scene;
+    this.camera = this._sky.camera;
+    this.renderer = this._sky.renderer;
+    this._fogDistributionScale = 32;
+    this._volumnStartDistance = 1;
+    this._volumnEndDistance = 1000;
+    this._volumetricFogEnabled = true;
+    this.volumetricFogExtinctionScale = 8.9;
+    this.volumetricFogColor = new Color('#f6c735');
+    this.LUTDepth = 256;
+    this._LUTWidth = Math.ceil(window.innerWidth / VolumetricFog.LUTScale);
+    this._LUTHeight = Math.ceil(window.innerHeight / VolumetricFog.LUTScale);
+    this._tileColumnCount = Math.ceil(Math.pow(this.LUTDepth, 0.5));
+    this._tileRowCount = this.LUTDepth / this._tileColumnCount;
+    this._tempRTT = null;
+    this._tiledVolumetricFogLUT = null;
+    this._tempTiledVolumetricFogLUT = null;
+    this._volumetricFogLUTMRTs = [];
+    this.volumetricFogLUT = null;
+    this._computeFogVolumnParamsWrapper = null;
+    this._copyWrapper = null;
+    this._copyLastLevelMRTWrapper = null;
+    this._volumetricFogIntegrationWrapper = null;
     this._fogMesh = null;
-    this._sunAffects = null;
-    this._atmosphereAffects = null;
-    this._fogData = [];
-    this._fogColor = new Color();
-    this._fogMaxOpacity = 0;
-    this.exponentialFogColorParameter = new Vector4();
+    this._sunAffects = true;
+    this._atmosphereAffects = true;
+
+    // 初始化雾数据
+    this._fogData = [
+      { density: 0, heightFalloff: 0.01, heightOffset: 0 },
+      { density: 0, heightFalloff: 0.01, heightOffset: 0 }
+    ];
+
+    // 初始化颜色和透明度
+    this._fogColor = new Color('#f6c735');
+    this._fogMaxOpacity = 0.5;
+
+    this.fogStartDistance = 0;
+    this.fogCutoffDistance = 0;
+
+    // 初始化指数雾颜色参数
+    this.exponentialFogColorParameter = new Vector4(
+      this._fogColor.r,
+      this._fogColor.g,
+      this._fogColor.b,
+      1 - this._fogMaxOpacity
+    );
+
+    this.fogMaxObserverHeightDifference = 65536;
+    this.DirectionalInscatteringExponent = 4;
+    this.DirectionalInscatteringStartDistance = 0;
+    this.DirectionalInscatteringLuminance = new Color(0, 0, 0);
+    this.FullyDirectionalInscatteringColorDistance = 100000;
+    this.NonDirectionalInscatteringColorDistance = 1000;
+
+    // 初始化雾参数
+    this.ExponentialFogParameters = new Vector4();
+    this.ExponentialFogParameters2 = new Vector4();
+    this.ExponentialFogParameters3 = new Vector4();
+    this.InscatteringLightDirection = new Vector4();
+    this.DirectionalInscatteringColor = new Vector4();
+    // this.fogColor = new Color(1, 1, 1);
+
+    // 初始化雾参数数组
+    this.CollapsedFogParameter = [];
+
     this._uniforms = {};
     this._samplers = {};
 
-    // Texture size based on render dimensions
-    const textureSize = {
-      width: Math.ceil(window.innerWidth / 16), // Use actual render width/height if needed
-      height: Math.ceil(window.innerHeight / 16)
-    };
-
-    // Calculate LUT dimensions
-    const a = Math.ceil(Math.sqrt(VolumetricFog.LUTDepth));
-    const s = Math.ceil(VolumetricFog.LUTDepth / a);
-    const r = 8;
-
-    // Initialize WebGLRenderTargets for various passes
-    this.volumetricFogTempRTT = new WebGLRenderTarget(textureSize.width, textureSize.height, {
+    // VFogTempRTT
+    this._tempRTT = new WebGLRenderTarget(this._LUTWidth, this._LUTHeight, {
       type: FloatType,
       depthBuffer: false
     });
 
-    this.volumetricFogTiledLUT = new WebGLRenderTarget(
-      textureSize.width * a,
-      textureSize.height * s,
+    this._tiledVolumetricFogLUT = new WebGLRenderTarget(
+      this._LUTWidth * this._tileColumnCount,
+      this._LUTHeight * this._tileRowCount,
       {
         type: FloatType,
         depthBuffer: false
       }
     );
 
-    this._volumetricFogTempTiledLUT = new WebGLRenderTarget(
-      textureSize.width * a,
-      textureSize.height * s,
+    this._tempTiledVolumetricFogLUT = new WebGLRenderTarget(
+      this._LUTWidth * this._tileColumnCount,
+      this._LUTHeight * this._tileRowCount,
       {
         type: FloatType,
         depthBuffer: false
       }
     );
 
-    const mrt = this.createMultiRenderTarget(
-      { width: n, height: 0 },
-      this.LUTDepth,
-      new Array(this.LUTDepth).fill(FloatType),
-      new Array(this.LUTDepth).fill(RGBAFormat),
-      new Array(8).fill('volumetricFogLUTMRT').map((v, i) => `${v}${i}`)
-    );
+    // 32 个 MRT
+    for (let t = 0; t * VolumetricFog.MAX_DRAW_BUFFERS < this.LUTDepth; t++) {
+      const mrt = this.createMultiRenderTarget(
+        { width: this._LUTWidth, height: this._LUTHeight },
+        VolumetricFog.MAX_DRAW_BUFFERS,
+        new Array(VolumetricFog.MAX_DRAW_BUFFERS).fill(FloatType),
+        new Array(VolumetricFog.MAX_DRAW_BUFFERS).fill(RGBAFormat),
+        new Array(VolumetricFog.MAX_DRAW_BUFFERS)
+          .fill('volumetricFogLUTMRT')
+          .map((v, i) => `${v}${i}`)
+      );
 
-    this._volumetricFogLUTMRTs.push(mrt);
+      this._volumetricFogLUTMRTs.push(mrt);
+    }
 
-    let u = this._volumetricFogLUTMRTs[0].texture[0];
+    // 共享纹理
+    let e = this._volumetricFogLUTMRTs[0].texture[0];
 
-    // 纹理包裹方式
-    // u.wrapU = QA.CLAMP_ADDRESSMODE, u.wrapV = QA.CLAMP_ADDRESSMODE, u.wrapR = QA.CLAMP_ADDRESSMODE;
+    // 遍历所有的 32 mrt ,分配共享纹理
+    for (let u = 0; u * VolumetricFog.MAX_DRAW_BUFFERS < this.LUTDepth; u++) {
+      let c = this._volumetricFogLUTMRTs[u];
+      //在第一个渲染目标中，从第二个纹理（索引1）开始，因为第一个纹理已经保存在 e 中
+      for (let p = u === 0 ? 1 : 0; p < VolumetricFog.MAX_DRAW_BUFFERS; p++) {
+        c.texture[p] = e;
+      }
+    }
 
-    this.volumetricFogLUT = u;
+    // // 创建 3D Render Target
+    // let e3 = new WebGL3DRenderTarget(this._LUTWidth, this._LUTHeight, this.LUTDepth, {
+    //   format: RGBAFormat,
+    //   type: FloatType,
+    //   minFilter: LinearFilter,
+    //   magFilter: LinearFilter,
+    //   depthBuffer: false
+    // });
+
+    // console.log('this.volumetricFogLUT', this.volumetricFogLUT);
+
+    // this.volumetricFogLUT = e3.texture;
+    this.volumetricFogLUT = e;
+
+    this._fogMesh = new Mesh(getFSGeometry());
+    this.scene.add(this._fogMesh);
 
     // Initialize FullScreenQuad and compute shader material
     this._computeFogVolumnParamsWrapper = new FullScreenQuad(
       new ShaderMaterial({
-        uniforms: fogVolumn.uniforms,
-        fragmentShader: fogVolumn.fragmentShader
+        uniforms: fogUniforms,
+        fragmentShader: fogFragmentShader
       })
     );
 
     this._computeFogVolumnParamsWrapper.material.onBeforeRender = () => {
-      // computeFogVolumnParamsWrapper.uniforms.fogData.value = fogData;
+      fogUniforms.lutDepth.value = this.LUTDepth;
+      fogUniforms.tileCount.value = new Vector2(this._tileColumnCount, this._tileRowCount);
+      fogUniforms.uResolution.value = new Vector3(this._LUTWidth, this._LUTHeight, this.LUTDepth);
+      fogUniforms.ExponentialFogParameters.value = this.ExponentialFogParameters;
+      fogUniforms.ExponentialFogParameters2.value = this.ExponentialFogParameters2;
+      fogUniforms.ExponentialFogParameters3.value = this.ExponentialFogParameters3;
+      fogUniforms.ExponentialFogColorParameter.value = this.exponentialFogColorParameter;
+      fogUniforms.InscatteringLightDirection.value = this.InscatteringLightDirection;
+      fogUniforms.extinctionScale.value = this.volumetricFogExtinctionScale;
+      fogUniforms.historyTiledLUT.value = this._tempTiledVolumetricFogLUT.texture;
+      fogUniforms.volumetricFogColor.value = this.volumetricFogColor;
+      fogUniforms.fogColor.value = this._sky.weatherGlobalConfig.fogs.fogColor;
+
+      const jitterOffsets = [];
+      for (let i = 0; i < 4; i++) {
+        const offset = (a - i) & 1023;
+        jitterOffsets.push(this._halton(offset, 2));
+        jitterOffsets.push(this._halton(offset, 3));
+        jitterOffsets.push(this._halton(offset, 5));
+      }
+      fogUniforms.jitterOffsets.value = jitterOffsets;
+      fogUniforms.sunLightColor.value = this._sky.sunColor;
+      fogUniforms.sunLightDirection.value = this._sky.sunDirection;
+      fogUniforms.cameraPos.value = this.camera.position;
+
+      const startDistance = this._volumnStartDistance;
+      const endDistance = this._volumnEndDistance;
+      const lutScaleFactor = Math.pow(2, (this.LUTDepth - 1) / this._fogDistributionScale);
+      // 计算x和f的值
+      const x = (endDistance - startDistance * lutScaleFactor) / (endDistance - startDistance);
+      const f = (1 - x) / startDistance;
+
+      fogUniforms.gridZParams.value = new Vector3(f, x, this._fogDistributionScale);
+
+      const viewMatrix = this.camera.matrixWorldInverse;
+      const projectionMatrix = this.camera.projectionMatrix;
+
+      const viewProjectionMatrix = new Matrix4().multiplyMatrices(projectionMatrix, viewMatrix);
+      const invertedViewProjectionMatrix = new Matrix4().copy(viewProjectionMatrix).invert();
+      fogUniforms.invertedViewProjection.value = invertedViewProjectionMatrix;
+      fogUniforms.view.value = viewMatrix;
+      fogUniforms.projection.value = projectionMatrix;
+
+      // fogUniforms.shadowMap.value = this._sky.shadowMap;
+      // fogUniforms.shadowMapCSM.value = this._sky.shadowMapCSM;
+      // fogUniforms.shadowMapTransform = this._sky.shadowMapTransform;
+      // fogUniforms.shadowMapTransformCSM0.value = this._sky.shadowMapTransformCSM0;
+      // fogUniforms.shadowMapTransformCSM1.value = this._sky.shadowMapTransformCSM1;
+      // fogUniforms.shadowMapTransformCSM2.value.value = this._sky.shadowMapTransformCSM2;
+      // fogUniforms.shadowMapTransformCSM3.value = this._sky.shadowMapTransformCSM3;
+
+      // const viewSpaceFrustumsZ = [
+      //   this.camera.near,
+      //   this.camera.near * Math.pow(this.camera.far / this.camera.near, 1 / 3),
+      //   near * Math.pow(this.camera.far / this.camera.near, 2 / 3),
+      //   far,
+      // ];
+
+      //无关紧要先不用上面的
+      const viewSpaceFrustumsZ = [0, 0, 0, 0];
+
+      fogUniforms.viewSpaceFrustumsZ.value = viewSpaceFrustumsZ;
+      fogUniforms.depthValues.value = new Vector2(
+        this.camera.near,
+        this.camera.near + this.camera.far
+      );
+      fogUniforms.cascadedNum.value = 0;
+
+      const historyViewProjectionMatrix = new Matrix4().copy(viewProjectionMatrix);
+      fogUniforms.historyViewProjection.value = historyViewProjectionMatrix;
     };
 
-    this._computeFogVolumnParamsWrapper.onApplyObservable.add(() => {
-      const v = this._computeFogVolumnParamsWrapper.effect;
-      const b = this._sky.sunLight;
-      const S = D.activeCamera;
-      const g = b.getShadowGenerator();
+    this._copyLastLevelMRTWrapper = new FullScreenQuad(
+      new ShaderMaterial({
+        uniforms: {
+          z: { value: 0 },
+          lut: { value: null }
+        },
+        fragmentShader: `
+          precision highp sampler3D;
+          varying vec2 vUV;
+          uniform sampler3D lut;
+          uniform float z;
 
-      // 设置基础参数
-      v.setFloat2('tileCount', a, s);
-      v.setFloat3('iResolution', n, o, this.LUTDepth);
-      v.setVector4('ExponentialFogParameters', this.ExponentialFogParameters);
-      v.setVector4('ExponentialFogParameters2', this.ExponentialFogParameters2);
-      v.setVector4('ExponentialFogParameters3', this.ExponentialFogParameters3);
-      v.setVector4('ExponentialFogColorParameter', this.exponentialFogColorParameter);
-      v.setFloat('extinctionScale', this.volumetricFogExtinctionScale);
-      v.setTexture('historyTiledLUT', d);
-      v.setColor3('volumetricFogColor', this.volumetricFogColor);
+          void main() {
+            gl_FragColor = texture( lut, vec3( vUV, z ) );
+          }
+          `
+      })
+    );
 
-      // 计算 jitterOffsets
-      let jitterOffsets = [];
-      for (let Y = 0; Y < 4; Y++) {
-        jitterOffsets.push(this._halton((f - Y) & 1023, 2));
-        jitterOffsets.push(this._halton((f - Y) & 1023, 3));
-        jitterOffsets.push(this._halton((f - Y) & 1023, 5));
-      }
-      v.setArray3('jitterOffsets', jitterOffsets);
-      f++;
+    this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {
+      this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
+      // this._copyLastLevelMRTWrapper.material.uniforms.z.value = 0;
+    };
 
-      // 设置太阳光信息
-      v.setColor3('sunLightColor', b.diffuse.scale(b.intensity));
-      v.setVector3('sunLightDirection', b.direction);
+    this._volumetricFogIntegrationWrapper = new FullScreenQuad(
+      new ShaderMaterial({
+        uniforms: volumetricFogIntegrationUniforms.uniforms,
+        fragmentShader: volumetricFogIntegrationFragmentShader
+      })
+    );
 
-      // 设置相机信息
-      v.setVector3('cameraPosition', S.position);
+    this._volumetricFogIntegrationWrapper.material.onBeforeRender = () => {
+      // volumetricFogIntegrationUniforms.sliceOffset.value = 0;
+      volumetricFogIntegrationUniforms.tileCount.value = new Vector2(
+        this._tileColumnCount,
+        this._tileRowCount
+      );
+      volumetricFogIntegrationUniforms.uResolution.value = new Vector3(
+        this._LUTWidth,
+        this._LUTHeight,
+        this.LUTDepth
+      );
 
-      // 计算体积雾的 Z 坐标参数
-      const T = this.volumnStartDistance;
-      const q = this.volumnEndDistance;
-      const K = (q - T * Math.pow(2, (this.LUTDepth - 1) / this.fogDistributionScale)) / (q - T);
-      const y = (1 - K) / T;
-      v.setFloat3('gridZParams', y, K, this.fogDistributionScale);
+      const startDistance = this._volumnStartDistance;
+      const endDistance = this._volumnEndDistance;
+      const lutScaleFactor = Math.pow(2, (this.LUTDepth - 1) / this._fogDistributionScale);
+      // 计算x和f的值
+      const x = (endDistance - startDistance * lutScaleFactor) / (endDistance - startDistance);
+      const f = (1 - x) / startDistance;
 
-      // 设置矩阵
-      v.setMatrix('invertedViewProjection', RA.Invert(S.getTransformationMatrix()));
-      v.setMatrix('view', S.getViewMatrix());
-      v.setMatrix('projection', S.getProjectionMatrix());
+      volumetricFogIntegrationUniforms.gridZParams.value = new Vector3(
+        f,
+        x,
+        this._fogDistributionScale
+      );
 
-      // 更新历史视图投影矩阵
-      v.setMatrix('historyViewProjection', l);
-      l = S.getTransformationMatrix();
+      const viewMatrix = this.camera.matrixWorldInverse;
+      const projectionMatrix = this.camera.projectionMatrix;
 
-      // 设置阴影图和阴影变换矩阵
-      v.setTexture('shadowMap', g.getShadowMap());
-      v.setTexture('shadowMapCSM', g.getShadowMap());
-      v.setMatrix('shadowMapTransform', g.getTransformMatrix());
+      const viewProjectionMatrix = new Matrix4().multiplyMatrices(projectionMatrix, viewMatrix);
+      const invertedViewProjectionMatrix = new Matrix4().copy(viewProjectionMatrix).invert();
+      volumetricFogIntegrationUniforms.invertedViewProjection.value = invertedViewProjectionMatrix;
+      volumetricFogIntegrationUniforms.projection.value = projectionMatrix;
+    };
 
-      const F = g.numCascades || 0;
-      for (let Y = 0; Y < F; Y++) {
-        const shadowMapTransformCSM = g.getCascadeTransformMatrix(Y) || RA.Identity();
-        v.setMatrix(`shadowMapTransformCSM${Y}`, shadowMapTransformCSM);
-      }
+    this._copyWrapper = new FullScreenQuad(
+      new ShaderMaterial({
+        uniforms: {
+          textureSampler: { value: null }
+        },
+        fragmentShader: `
+              varying vec2 vUV;
+              uniform sampler2D textureSampler;
 
-      // 设置视图空间的 frustum Z 值
-      const I = g._viewSpaceFrustumsZ || [];
-      v.setFloat4('viewSpaceFrustumsZ', I[0] || 0, I[1] || 0, I[2] || 0, I[3] || 0);
+              void main() {
+                gl_FragColor = texture2D( textureSampler, vUV );
+              }
+          `
+      })
+    );
 
-      // 设置深度值和级联数
-      v.setFloat2('depthValues', b.getDepthMinZ(S), b.getDepthMinZ(S) + b.getDepthMaxZ(S));
-      v.setFloat('cascadedNum', F);
+    this._copyWrapper.material.onBeforeRender = () => {
+      this._copyWrapper.material.uniforms.textureSampler.value =
+        this._tiledVolumetricFogLUT.texture;
+    };
+
+    this.createFogMaterial();
+  }
+
+  createFogMaterial() {
+    this.fogMaterial = new ShaderMaterial({
+      uniforms: fogMaterialUniforms,
+      vertexShader: `
+        // attribute vec3 position;
+        // attribute vec2 uv;
+        varying vec2 vUV;
+        void main() {
+          gl_Position = vec4( position.xy, 1.0, 1.0 );
+          vUV = uv;
+        }`,
+      fragmentShader: fogMaterialFragmentShader,
+      // needAlphaBlending:false
+      // alphaMode: ALPHA_PREMULTIPLIED
+      blending: NormalBlending // 常规透明混合s
     });
+
+    this.fogMesh.material = this.fogMaterial;
+
+    this.fogMaterial.onBeforeRender = () => {
+      fogMaterialUniforms.uResolution.value = new Vector2(window.innerWidth, window.innerHeight);
+      fogMaterialUniforms.aerialPerspectiveEnabled.value =
+        this._sky.atmosphere.aerialPerspectiveEnabled;
+      fogMaterialUniforms.cameraPos.value = this.camera.position;
+      fogMaterialUniforms.cameraTarget.value = this._sky.cameraTarget;
+      fogMaterialUniforms.cameraUp.value = this.camera.up;
+      // fogMaterialUniforms.cameraBeta.value = ???
+      fogMaterialUniforms.cameraFov.value = this.camera.fov;
+      fogMaterialUniforms.mainLightDirection.value = this._sky.sunDirection;
+      fogMaterialUniforms.sunColor.value = this._sky.sunColor;
+      fogMaterialUniforms.SunOnGroundColor.value = this._sky.sunLight.color;
+      fogMaterialUniforms.cameraClip.value = this._sky.cameraClip;
+
+      const viewMatrix = this.camera.matrixWorldInverse;
+      const projectionMatrix = this.camera.projectionMatrix;
+
+      const viewProjectionMatrix = new Matrix4().multiplyMatrices(projectionMatrix, viewMatrix);
+      const invertedViewProjectionMatrix = new Matrix4().copy(viewProjectionMatrix).invert();
+      fogUniforms.invertedViewProjection.value = invertedViewProjectionMatrix;
+
+      // lut
+      fogMaterialUniforms.aerialPerspectiveLUT.value = this._sky.atmosphere.aerialPerspectiveLUT;
+      fogMaterialUniforms.tSampler.value = this._sky.atmosphere.transmittanceLUT;
+      fogMaterialUniforms.msSampler.value = this._sky.atmosphere.multiScatteringLUT;
+      fogMaterialUniforms.depthSampler.value = this._sky._halfDepthMap.texture; // 深度renderer
+      // fogMaterialUniforms.depthSampler.value = this._sky.depthRenderer.getDepthMap().texture;
+      this._sky.atmosphere.updateScatteringUniforms(transmittance.uniforms);
+      this._sky.updateCommonUniforms(multiScattering.uniforms);
+
+      this.updateEffect(fogMaterialUniforms);
+
+      fogMaterialUniforms.uDistantSkyLut.value = this._sky.atmosphere.distantSkyLUT.texture;
+      fogMaterialUniforms.volumetricFogLUT.value = this.volumetricFogLUT;
+      fogMaterialUniforms.viewProjectionForFog.value = viewProjectionMatrix;
+    };
   }
 
   createMultiRenderTarget(size, count, types, formats, names, generateDepthBuffer = false) {
@@ -210,21 +422,29 @@ class VolumetricFog {
       renderTarget.texture[i].magFilter = LinearFilter;
       renderTarget.texture[i].unpackAlignment = 1;
       renderTarget.texture[i].wrapS = renderTarget.texture[i].wrapT = RepeatWrapping;
-
       renderTarget.texture[i].needsUpdate = true;
     }
 
     return renderTarget;
   }
 
-  // Method to compute volumetric fog effects based on fog parameters
+  _halton(index, base) {
+    let result = 0;
+    let fraction = 1 / base;
 
-  // Getter and Setter for fogMesh
+    while (index > 0) {
+      result += (index % base) * fraction;
+      index = Math.floor(index / base);
+      fraction /= base;
+    }
+
+    return result;
+  }
+
   get fogMesh() {
     return this._fogMesh;
   }
 
-  // Getter and Setter for sunAffects
   get sunAffects() {
     return this._sunAffects;
   }
@@ -233,7 +453,6 @@ class VolumetricFog {
     this._sunAffects = value;
   }
 
-  // Getter and Setter for atmosphereAffects
   get atmosphereAffects() {
     return this._atmosphereAffects;
   }
@@ -242,7 +461,6 @@ class VolumetricFog {
     this._atmosphereAffects = value;
   }
 
-  // Getter for fogData and fog2Data
   get fogData() {
     return this._fogData[0];
   }
@@ -251,71 +469,118 @@ class VolumetricFog {
     return this._fogData[1];
   }
 
-  // Getter for fogColor
   get fogColor() {
     return this._fogColor;
   }
 
-  // Setter for fogColor with change detection
   set fogColor(value) {
-    if (!this._fogColor.equals(value)) {
-      this._fogColor.copyFrom(value);
-      this.exponentialFogColorParameter.copyFromFloats(
-        this._fogColor.r,
-        this._fogColor.g,
-        this._fogColor.b,
-        1 - this._fogMaxOpacity
-      );
-    }
+    return (this._fogColor = value);
   }
 
-  // Getter and Setter for fogMaxOpacity
   get fogMaxOpacity() {
     return this._fogMaxOpacity;
   }
 
   set fogMaxOpacity(value) {
-    if (this._fogMaxOpacity !== value) {
-      this._fogMaxOpacity = value;
-      this.exponentialFogColorParameter.copyFromFloats(
-        this._fogColor.r,
-        this._fogColor.g,
-        this._fogColor.b,
-        1 - this._fogMaxOpacity
-      );
-    }
+    this._fogMaxOpacity = value;
   }
 
-  // Getter for uniforms
   get uniforms() {
     return this._uniforms;
   }
 
-  // Getter for samplers
   get samplers() {
     return this._samplers;
   }
 
-  updateUniforms() {
-    // Implement the logic to update uniforms here
+  setEnabled(state) {
+    // 设置动态云启动状态
+    this._enabled = !!state;
+    this._fogMesh.visible = !!state;
   }
 
-  // Method to update effects (uniforms)
-  updateEffect(e) {
-    e.setVector4('ExponentialFogParameters', this.ExponentialFogParameters);
-    e.setVector4('ExponentialFogParameters2', this.ExponentialFogParameters2);
-    e.setVector4('ExponentialFogParameters3', this.ExponentialFogParameters3);
-    e.setVector4('ExponentialFogColorParameter', this.exponentialFogColorParameter);
-    e.setVector4('InscatteringLightDirection', this.InscatteringLightDirection);
-    e.setVector4('DirectionalInscatteringColor', this.DirectionalInscatteringColor);
+  isEnabled() {
+    return this._enabled;
+  }
 
-    let D = this.volumnStartDistance,
-      t = this.volumnEndDistance,
-      C = (t - D * Math.pow(2, (this.LUTDepth - 1) / this.fogDistributionScale)) / (t - D),
+  updateUniforms() {}
+
+  updateEffect(e) {
+    e.ExponentialFogParameters.value = this.ExponentialFogParameters;
+    e.ExponentialFogParameters2.value = this.ExponentialFogParameters2;
+    e.ExponentialFogParameters3.value = this.ExponentialFogParameters3;
+    e.fogColor.value = this.fogColor;
+    e.ExponentialFogColorParameter.value = this.exponentialFogColorParameter;
+    e.InscatteringLightDirection.value = this.InscatteringLightDirection;
+    e.DirectionalInscatteringColor.value = this.DirectionalInscatteringColor;
+
+    let D = this._volumnStartDistance,
+      t = this._volumnEndDistance,
+      C = (t - D * Math.pow(2, (this.LUTDepth - 1) / this._fogDistributionScale)) / (t - D),
       r = (1 - C) / D;
 
-    e.setFloat3('gridZParams', r, C, this.fogDistributionScale);
-    e.setFloat('lutDepth', this.LUTDepth);
-    e.setFloat('volumetricFogEnabled', this.volumetricFogEnabled ? 1 : 0);
+    e.gridZParams.value = new Vector3(r, C, this._fogDistributionScale);
+    e.lutDepth.value = this.LUTDepth;
+    e.volumetricFogEnabled.value = this._volumetricFogEnabled ? 1 : 0;
+  }
+
+  _disposeTextures() {
+    this._tempRTT.dispose();
+    this._tiledVolumetricFogLUT.dispose();
+    this._tempTiledVolumetricFogLUT.dispose();
+    this._volumetricFogLUTMRTs.forEach(mrt => mrt.dispose());
   }
 }
+
+Object.defineProperties(VolumetricFog.prototype, {
+  update: {
+    value: function () {
+      if (this.isEnabled()) {
+        if (!this.volumetricFogEnabled) {
+          this._disposeTextures();
+          return;
+        }
+        this._LUTHeight = Math.ceil(window.innerHeight / VolumetricFog.LUTScale);
+        this._LUTWidth = Math.ceil(window.innerWidth / VolumetricFog.LUTScale);
+        this._tileColumnCount = Math.ceil(Math.pow(this.LUTDepth, 0.5));
+        this._tileRowCount = this.LUTDepth / this._tileColumnCount;
+
+        this.updateUniforms?.();
+      }
+    },
+    writable: false
+  },
+  render: {
+    value: function () {
+      if (this.isEnabled()) {
+        // this._sky.effectRenderer.render(
+        //   this._computeFogVolumnParamsWrapper,
+        //   this._tiledVolumetricFogLUT
+        // );
+
+        this._sky.effectRenderer.render(this._computeFogVolumnParamsWrapper, this.volumetricFogLUT);
+
+        this._sky.effectRenderer.render(this._copyWrapper, this._tempTiledVolumetricFogLUT);
+
+        // 更新32个mrt
+        for (let i = 0; i < this._volumetricFogLUTMRTs.length; i++) {
+          let currentTarget = this._volumetricFogLUTMRTs[i];
+          this._volumetricFogIntegrationWrapper.material.onBeforeRender = () => {
+            volumetricFogIntegrationUniforms.sliceOffset.value = i * VolumetricFog.MAX_DRAW_BUFFERS;
+            volumetricFogIntegrationUniforms.lastSliceSampler.value = this._tempRTT.texture;
+            // 执行体积雾积分渲染
+            this._sky.effectRenderer.render(this._volumetricFogIntegrationWrapper, currentTarget);
+            // 设置最后一级LUT的拷贝参数
+            this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {
+              this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
+            };
+          };
+        }
+
+        this._sky.weatherGlobalConfig.fogs.volumetricFogLUT = this.volumetricFogLUT;
+      }
+    },
+    writable: false
+  }
+});
+

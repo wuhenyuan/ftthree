@@ -53,7 +53,7 @@ export default {
         specular: 'rgba(255,255,255,1)',
         shadowIntensity: 0,
         id: '4dd07431-99e4-4dd8-9393-073c52705685',
-        visible: true,
+        visible: false,
         scope: 100,
         castShadow: false,
         camera: {
@@ -118,7 +118,7 @@ export default {
       angle: 14,
       enableSunLight: true,
       enableCloud: true,
-      time: 11.2,
+      time: 7.2,
       exposure: 0.2,
       height: '1500',
       thickness: 1.04,

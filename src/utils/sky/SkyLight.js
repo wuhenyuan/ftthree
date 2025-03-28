@@ -4,6 +4,8 @@ export default class SkyLight {
   constructor(sky) {
     this._sky = sky;
     this.sunLight = new DirectionalLight();
+    this.sunLight.visible = false;
+    this.sunLight.intensity = 0;
     this.position = new Vector3();
     this.direction = new Vector3();
     this.scope = 300;

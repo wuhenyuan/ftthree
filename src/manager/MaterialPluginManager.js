@@ -47,6 +47,9 @@ export function generateUniformsType(type) {
     case 720: // texcube
       t = 'samplerCube';
       break;
+    case 721: // tex3d
+      t = 'sampler3D';
+      break;
     default:
       t = type;
   }
@@ -200,7 +203,6 @@ export default class MaterialPluginManager {
 
       if (uniforms.ubo) {
         for (let j = 0, b = uniforms.ubo; j < b.length; j++) {
-          // eslint-disable-next-line no-shadow
           const uniform = b[j];
 
           parameters.uniforms[uniform.name + hash] = {
@@ -209,16 +211,18 @@ export default class MaterialPluginManager {
             }
           };
 
-          if (uniforms.vertex && !uniforms.isDefined) {
-            this._vertexDeclaration += `uniform ${generateUniformsType(
-              uniform.type || uniform.size
-            )} ${uniform.name}${hash};\n`;
+          const uniformType = generateUniformsType(uniform.type || uniform.size);
+
+          if (uniformType === 'sampler3D' && !this._fragmentDeclaration.includes('precision highp sampler3D;')) {
+            this._fragmentDeclaration = 'precision highp sampler3D;\n' + this._fragmentDeclaration;
           }
 
-          if (uniforms.fragment && !uniform.isDefined) {
-            this._fragmentDeclaration += `uniform ${generateUniformsType(
-              uniform.type || uniform.size
-            )} ${uniform.name}${hash};\n`;
+          if (uniforms.vertex && !uniforms.isDefined) {
+            this._vertexDeclaration += `uniform ${uniformType} ${uniform.name}${hash};\n`;
+          }
+
+          if (uniforms.fragment && !uniforms.isDefined) {
+            this._fragmentDeclaration += `uniform ${uniformType} ${uniform.name}${hash};\n`;
           }
         }
       }
@@ -230,7 +234,6 @@ export default class MaterialPluginManager {
       if (uniforms.fragment?.end) {
         this._fragmentDeclaration += `\n${uniforms.fragment.end}`;
       }
-      // console.log(this._fragmentDeclaration);
     }
   }
 

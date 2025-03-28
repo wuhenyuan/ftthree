@@ -41,6 +41,8 @@ export class MeshRenderer {
     this.mesh = new InstancedMesh(this.geometry, this.material, compute.particleCount);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.mesh.frustumCulled = false;
+    
+    this.mesh.renderOrder = 9999;
 
     // 存储每个粒子的旋转角度
     this.rotationAngles = new Float32Array(compute.particleCount);

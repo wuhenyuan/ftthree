@@ -48,7 +48,7 @@ import { dynamicSky } from './shader/dynamicSky';
 import { getFSGeometry } from './utils';
 import { DirectY, NegativeDirectY } from '../../constants';
 import DepthRenderer from './DepthRenderer';
-import { Fog } from 'three';
+import VolumetricFog from './Fog';
 import EffectRenderer from './EffectRenderer';
 import { _skyTypeChanged, _onAfterRender } from './const';
 import SkyLight from './SkyLight';
@@ -139,8 +139,7 @@ export default class Sky extends EventDispatcher {
     this.loadDynamicTextures();
     this._atmosphere = new Atmosphere(this);
     this._cloud = new Cloud(this);
-    // this._fog = new Fog();
-    this._fog = null;
+    this._fog = new VolumetricFog(this);
 
     this._dynamicSkyMaterial = new ShaderMaterial({
       name: 'dynamicSkyMaterial',
@@ -195,6 +194,46 @@ export default class Sky extends EventDispatcher {
 
     this._skyMesh.material = this._dynamicSkyMaterial;
 
+    // todo: 效果优化调整纹理采样参数
+    const depthHalfRTT = new WebGLRenderTarget(
+      window.innerWidth * this._pixelRatio,
+      window.innerHeight * this._pixelRatio,
+      {
+        type: HalfFloatType,
+        depthBuffer: false
+      }
+    );
+
+    this._halfDepthMap = depthHalfRTT;
+
+    this._halfDepthWrapper = new FullScreenQuad(
+      new ShaderMaterial({
+        uniforms: {
+          FullDepthTexture: { value: this._depthRenderer.getDepthMap().texture }
+        },
+        fragmentShader: `
+            uniform sampler2D FullDepthTexture;
+            void main() {
+                ivec2 offsets[5] = ivec2[5]( ivec2( 0, 0 ), ivec2( -1, 0 ), ivec2( 1, 0 ), ivec2( 0, -1 ), ivec2( 0, 1 ) );
+                float depth = 10000.;
+                ivec2 fullResUpperCorner = ivec2( ( ( gl_FragCoord.xy - 0.5f ) * 2.0 ) + 0.5f );
+                for ( int i = 0; i < 5; i++ ) {
+                  ivec2 offset = offsets[i];
+                  float _depth = texelFetch( FullDepthTexture, fullResUpperCorner + offset, 0 ).r;
+                  depth = min( depth, _depth );
+                }
+              gl_FragColor = vec4( depth, 0.0, 0.0, 1.0 );
+            }`,
+
+        name: 'halfDepthWrapper'
+      })
+    );
+
+    this._halfDepthWrapper.material.onBeforeRender = () => {
+      this._halfDepthWrapper.material.uniforms.FullDepthTexture.value =
+        this._depthRenderer.getDepthMap().texture;
+    };
+
     this.prepareCaptureTexture();
     this.initPipeline?.();
   }
@@ -211,6 +250,17 @@ export default class Sky extends EventDispatcher {
     return this._cloud;
   }
 
+  get halfDepthMap() {
+    return this._halfDepthMap;
+  }
+
+  set halfDepthMap(val) {
+    this._halfDepthMap = val;
+  }
+
+  get fogMesh() {
+    return this.fog.fogMesh;
+  }
   set type(type) {
     this._type = type;
     if (this._type === Sky.SKY_STATIC) {
@@ -479,17 +529,17 @@ export default class Sky extends EventDispatcher {
     // return [starts, moon];
   }
 
-
+  /**捕捉场景的立方体贴图 */
   prepareCaptureTexture() {
     // rtt
-    this._capturedCubeTexture = new WebGLRenderTarget(
-      this._captureResolution.x,
-      this._captureResolution.y,
-      {
-        type: FloatType, // UnsignedShortType FloatType
-        generateMipmaps: true
-      }
-    );
+    // this._capturedCubeTexture = new WebGLRenderTarget(
+    //   this._captureResolution.x,
+    //   this._captureResolution.y,
+    //   {
+    //     type: FloatType, // UnsignedShortType FloatType
+    //     generateMipmaps: true
+    //   }
+    // );
 
     this._capturedCubeTexture = new WebGLCubeRenderTarget(this._captureResolution.x, {
       format: RGBAFormat,
@@ -619,12 +669,12 @@ Object.defineProperties(Sky.prototype, {
       this.onBeforeRender = () => {
         this.update();
         this.atmosphere.update();
-        this.fog?.update?.();
-        this.cloud?.update();
       };
       this._depthRenderer.addEventListener(_onAfterRender.type, () => {
+        this._effectRenderer.render(this._halfDepthWrapper, this._halfDepthMap);
         this.atmosphere.render();
         this.cloud?.render();
+        this.fog?.render?.();
       });
     },
     writable: false
