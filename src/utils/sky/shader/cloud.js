@@ -1,5 +1,6 @@
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { skyCommonUniforms, scatteringUniforms, vertexShader } from './common';
+import { Matrix4, Vector4 } from 'three';
 
 export const cloudOptionUniforms = {
   // 云密度乘数
@@ -599,7 +600,7 @@ export const cloudShadowTexture = {
     ...cloudOptionUniforms,
     ...skyCommonUniforms,
     iTime: { value: null },
-    sunPosition: { value: null },
+    sunDirection: { value: null },
     sunColor: { value: null },
     SunOnGroundColor: { value: null },
     cameraPos: { value: null },
@@ -610,6 +611,8 @@ export const cloudShadowTexture = {
     _CloudShadowSunForward: { value: null },
     _CloudShadowSunRight: { value: null },
     _CloudShadowSunUp: { value: null },
+    sunDirection: { value: null },
+    useRightHandedSystem: { value: null },
 
     Worley128RGBA: { value: null },
     ErosionNoiseR: { value: null },
@@ -617,7 +620,8 @@ export const cloudShadowTexture = {
     DensityRGB: { value: null }
   },
   vertexShader,
-  fragmentShader: `precision highp float;
+
+  fragmentShader: /*glsl*/ `precision highp float;
 precision highp sampler3D;
 varying vec2 vUV;
 uniform float iTime;
@@ -635,40 +639,42 @@ uniform float mainLightIntensity;
 uniform int uTemporalFrameIndex;
 uniform int uSubPixelIndex;
 uniform sampler2D uDistantSkyLut;
+uniform float useRightHandedSystem;
 #include <SkyUtities>
 #include <AtmosphereCommon>
 #include <HeightFogCommon>
 #include <CloudTraceLib>
-void mainImage( out vec4 fragColor, in vec2 fragCoord )
-{
- _LightDirection = sunDirection;
- _LightColor = sunColor * 5.;
- 
- vec2 uv = fragCoord.xy / (_ShadowResolution - 1.);
- uv = uv * 2. - 1.;
- vec3 _CloudShadowSunRight = normalize(cross(vec3(0.0, 1.0, 0.0), _CloudShadowSunForward));
- vec3 _CloudShadowSunUp = normalize(cross(_CloudShadowSunForward, _CloudShadowSunRight));
- 
- vec3 rayOriginWS = _CloudShadowSunOrigin.xyz + (uv.x * _CloudShadowSunRight.xyz * _CloudsShadowScale.x + uv.y * _CloudShadowSunUp.xyz * _CloudsShadowScale.y);
- vec3 rayDirection = _CloudShadowSunForward.xyz;
- fragColor = RaymarchingForCloudShadow(rayOriginWS, rayDirection);
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+    _LightDirection = sunDirection;
+    _LightColor = sunColor * 5.;
+
+    vec2 uv = fragCoord.xy / (_ShadowResolution - 1.);
+    uv = uv * 2. - 1.;
+    vec3 _CloudShadowSunRight = normalize(cross(vec3(0.0, 1.0, 0.0), _CloudShadowSunForward));
+    vec3 _CloudShadowSunUp = normalize(cross(_CloudShadowSunForward, _CloudShadowSunRight));
+
+    vec3 rayOriginWS = _CloudShadowSunOrigin.xyz + (uv.x * _CloudShadowSunRight.xyz * useRightHandedSystem * _CloudsShadowScale.x + uv.y * _CloudShadowSunUp.xyz * _CloudsShadowScale.y);
+    vec3 rayDirection = _CloudShadowSunForward.xyz;
+//  rayDirection.y *= useRightHandedSystem;
+    fragColor = RaymarchingForCloudShadow(rayOriginWS, rayDirection);
 }
 void main() {
- prepareVolumetricCloudUtities();
- vec4 color = vec4(1e20);
- _FadeInStart = max((_HighestCloudAltitude - uLowestCloudAltitude) * 0.2f, cameraClip.x);
- vec2 windVector = 2.77778f * iTime * uWindSpeed.x * -uWindDirection;
- _WindVector += windVector;
- VerticalShapeWindOffset = -uWindSpeed.y * iTime * 0.277778f;
- VerticalErosionWindOffset = -uWindSpeed.z * iTime * 0.277778f;
- mainImage( color, gl_FragCoord.xy );
- gl_FragColor = color;
+    prepareVolumetricCloudUtities();
+    vec4 color = vec4(1e20);
+    
+    _FadeInStart = max((_HighestCloudAltitude - uLowestCloudAltitude) * 0.2, cameraClip.x);
+    vec2 windVector = 2.77778 * iTime * uWindSpeed.x * -uWindDirection;
+    _WindVector += windVector;
+    VerticalShapeWindOffset = -uWindSpeed.y * iTime * 0.277778f;
+    VerticalErosionWindOffset = -uWindSpeed.z * iTime * 0.277778f;
+    mainImage(color, gl_FragCoord.xy);
+    gl_FragColor = color;
 }`
 };
 
 export const cloudShadow = {
   uniforms: {
-    invertedLightTransformMatrix: { value: null },
+    invertedLightTransformMatrix: { value: new Matrix4() },
     sunPosition: { value: null },
     sunDirection: { value: null },
     sunRight: { value: null },
@@ -676,12 +682,12 @@ export const cloudShadow = {
     shadowPlaneParam: { value: null },
     cloudAltitude: { value: null },
     scale: { value: null },
-    cloudShadowSampler: { value: null }
+    cloudShadowSampler: { value: null },
+    useRightHandedSystem: { value: null }
   },
   vertexShader: `
         precision highp float;
 
-        attribute vec2 uv;
 
         varying vec2 vUV;
         varying vec3 vPositionW;
@@ -696,12 +702,23 @@ export const cloudShadow = {
           gl_Position = vec4( uv * 2.0 - 1.0, 1.0, 1.0 );
           vec4 worldPosition = invertedLightTransformMatrix * gl_Position;
           worldPosition /= worldPosition.w;
-          // \u79FB\u5230 y = cloudAltitude \u5E73\u9762
+          // 移到 y = cloudAltitude 平面
           worldPosition.xyz += ( cloudAltitude - worldPosition.y ) / sunDirection.y * sunDirection;
           vUV = uv;
           vPositionW = worldPosition.xyz;
         }`,
-  fragmentShader: `
+  fragmentShader: /*glsl */ `
+        const float PackUpscale = 256. / 255.;
+        const float UnpackDownscale = 255. / 256.;
+        const vec3 PackFactors = vec3( 256. * 256. * 256., 256. * 256., 256. );
+        const vec4 UnpackFactors = UnpackDownscale / vec4( PackFactors, 1. );
+        const float ShiftRight8 = 1. / 256.;
+        vec4 packDepthToRGBA( const in float v ) {
+            vec4 r = vec4( fract( v * PackFactors ), v );
+            r.yzw -= r.xyz * ShiftRight8;
+            return r * PackUpscale;
+        }
+
         const float PI = 3.1415926535898;
 
         varying vec2 vUV;
@@ -713,6 +730,7 @@ export const cloudShadow = {
         uniform vec3 sunUp;
         uniform vec4 shadowPlaneParam;
         uniform vec2 scale;
+        uniform vec2 cameraClip;
         uniform sampler2D cloudShadowSampler;
 
         float bayerDither2(vec2 _P) {
@@ -763,7 +781,9 @@ export const cloudShadow = {
           cloudShadowUV.y = mod( mod( cloudShadowUV.y, 1.0 ) + 1.0, 1.0 );
           cloudShadowUV = vec2( rightFactor, upFactor );
           vec4 cloudShadowColor = texture2D( cloudShadowSampler, cloudShadowUV );
-          float cloudAlpha = 1.0 - cloudShadowColor.g; // \u8BE5 pixel \u4E0A\u7684\u4E91\u7684 alpha
+
+          vec4 debugColor = cloudShadowColor;
+          float cloudAlpha = 1.0 - cloudShadowColor.g; //The alpha of the cloud on this pixel.
 
           float edgeWeakenLevel = 1.0;
           edgeWeakenLevel *= smoothstep( 0.9, 0.7, rightFactor ) * smoothstep( 0.1, 0.3, rightFactor );
@@ -772,12 +792,14 @@ export const cloudShadow = {
           edgeWeakenLevel *= smoothstep( 1.0, 0.8, cloudShadowUV.y ) * smoothstep( 0.0, 0.2, cloudShadowUV.y );
           cloudAlpha *= edgeWeakenLevel;
 
-          float cloudMaxAlpha = smoothstep( -0.12, -0.16, sunDirection.y ); // \u63A5\u8FD1\u665A\u4E0A\u7684\u65F6\u5019\u9010\u6E10\u51CF\u5C0F\u4E91\u6700\u5927\u900F\u660E\u5EA6
+          float cloudMaxAlpha = smoothstep( -0.12, -0.16, sunDirection.y ); // When approaching sunset, gradually reduce the maximum transparency of the cloud.
           bool pixelHaveCloud = cloudShadowColor.r > 0.0;
           bool isCloudAlpha = ( bayerDither8( floor( mod( gl_FragCoord.xy, 8.0 ) ) ) ) / 64.0 >= min( cloudAlpha, cloudMaxAlpha );
           if ( ( pixelHaveCloud || sunDirection.y > -0.12 ) && !isCloudAlpha ) {
-            gl_FragColor = vec4( 0.0, 1.0, 1.0, 1.0 );
-            gl_FragDepth = 0.0;
+            gl_FragColor= packDepthToRGBA(0.00001);
+            // gl_FragColor.z =  1.0;
+
+            gl_FragDepth = 1.0;
           }
         }
       `

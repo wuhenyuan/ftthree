@@ -71,7 +71,7 @@ export default class Sky extends EventDispatcher {
     this.skyTextureIntensity = 1;
     this._sunColor = new Color(0xffffff);
     // this._sunAffects = true;
-    this._sunAffectSky = true;
+    // this._sunAffectSky = true;
     this._sunIntensity = 5;
     this._moonIntensity = 0.05;
     this._moonPhaseIntensity = 0.05;
@@ -249,7 +249,7 @@ export default class Sky extends EventDispatcher {
   }
 
   set sunColor(source) {
-    this.sunLight.color.set(source);
+    // this.sunLight.color.set(source);
     this._sunColor.set(source);
   }
 
@@ -703,7 +703,6 @@ Object.defineProperties(Sky.prototype, {
       this._cloud.switch();
       this._capturedCubeCamera.update(this.renderer, this._skyMesh);
 
-      debugger;
       this._cloud.isEnabled() &&
         this._capturedCubeCamera.update(this.renderer, this._cloud._cloudMesh);
 

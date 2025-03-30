@@ -64,8 +64,8 @@ const Config = {
   cloudStandaloneWindControl: 'true', // 独立风场
   cloudWindSpeed: 50, // 风速
   cloudWindDirection: 0, // 风向
-  cloudShadow: false, // 云影
-  // castShadow: false,
+  castShadow: true, // 太眼光影子
+  castCloudShadow: false, // 云影
   scope: 1000
 };
 
@@ -138,7 +138,7 @@ export default class SkyManager {
   initEvent() {
     this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
       if (ev.progress < 1) return;
-      this.initFogs();
+      // this.initFogs();
     });
   }
 
@@ -173,6 +173,7 @@ export default class SkyManager {
     this.sky.cameraTarget.copy(this.app.camera.orbit.target);
     this.sky.render();
     this.app.objects.entityLayer.visible = true;
+    // this.app.renderer.shadow.needUpdates = true;
   }
 
   update(config) {
@@ -247,11 +248,10 @@ export default class SkyManager {
         Math.cos(globalWindDirection / 180) * Math.PI,
         Math.sin(globalWindDirection / 180) * Math.PI
       );
-
-      cloud.scatteringTint.set(config.scatteringTint);
-      cloud.cloudCastShadow = config.cloudShadow;
     }
 
+    cloud.scatteringTint.set(config.scatteringTint);
+    cloud.cloudCastShadow = config.castCloudShadow;
     // this.sky.cloud.useAdvancedProperties = false;
     // this.sky.cloud.cloudy = config.cloudy;
     // this.sky.cloud.globalWindSpeed = config.speed * scaleFactor;
@@ -283,14 +283,16 @@ export default class SkyManager {
   updateSky(config) {
     this.sky.dayTime = config.time;
     this.sky.autoSun = false;
-    this.sky.numLightSteps = 12;
+    // this.sky.numLightSteps = 12;
 
     const {
       time: daytime,
       sunAzimuth,
       sunIntensity,
       sunAffectSky,
-      atmosphereAffectsSunColor
+      atmosphereAffectsSunColor,
+      castShadow,
+      sunColor
     } = config;
     const sunRad = ((daytime - 6) / 12) * Math.PI;
     const azimuthRad = (sunAzimuth / 180) * Math.PI;
@@ -312,6 +314,31 @@ export default class SkyManager {
     this.sky.moonIntensity = sunIntensity / 20;
 
     // this.sky.exposure = _config.exposure;
+    this.sky.sunColor = sunColor;
+    this.sky.sunLight.sunLight.castShadow = castShadow;
+  }
+
+  updateAtmosphere(config) {
+    const { groundTint, aerialPerspectiveEnabled, multiScatteringFactor } = config;
+    const { atmosphere } = this.sky;
+    atmosphere.groundTint = groundTint;
+    atmosphere.aerialPerspectiveEnabled = aerialPerspectiveEnabled;
+    atmosphere.multiScatteringFactor = multiScatteringFactor;
+
+    const {
+      rayleighExponentialDistribution,
+      rayleighScatteringScale,
+      mieExponentialDistribution,
+      mieScatteringScale,
+      mieAbsorptionScale,
+      mieAnisotropy
+    } = config;
+    atmosphere.rayleighExponentialDistribution = rayleighExponentialDistribution;
+    atmosphere.rayleighScatteringScale = rayleighScatteringScale;
+    atmosphere.mieExponentialDistribution = mieExponentialDistribution;
+    atmosphere.mieScatteringScale = mieScatteringScale;
+    atmosphere.mieAbsorptionScale = mieAbsorptionScale;
+    atmosphere.mieAnisotropy = mieAnisotropy;
   }
 
   updateFog() {}

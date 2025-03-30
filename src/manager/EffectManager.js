@@ -520,7 +520,7 @@ class EffectManager {
       bloomMaxBrightness: opts?.bloomMaxBrightness ?? 1
     });
 
-    // pass.needsSwap = false;
+    pass.needsSwap = true;
     pass.name = 'lightShaftPass';
     this._passes.lightShaftPass = pass;
     pass.enabled = !!opts?.enable;

@@ -33,7 +33,7 @@ const gui = new GUI();
 const skyFolder = gui.addFolder('天空');
 
 const params = {
-  time: 7,
+  time: 10,
   // toneMapping: 'ACESFilmic',
   ACESFilmic: true,
   environmentIntensity: 1,
@@ -52,7 +52,7 @@ const params = {
   mieAnisotropy: 0.8,
   enableCloud: false,
   castShadow: true,
-  castCloudShadow: false,
+  castCloudShadow: true,
   scope: 1000,
   lightShaft: false,
   bloomScale: 1,
@@ -64,21 +64,21 @@ skyFolder
   .add(params, 'time', 0, 24, 0.1)
   .onChange(value => {
     // sky.dayTime = value;
-    app.sky.update(params);
+    app.sky.update({ time: value });
   })
   .name('时间');
 skyFolder
   .addColor(params, 'sunColor')
   .onChange(value => {
     // sky.sunColor = value;
-    app.sky.update(params);
+    app.sky.update({ sunColor: value });
   })
   .name('太阳颜色');
 skyFolder
   .addColor(params, 'groundTint')
   .onChange(value => {
     // sky.atmosphere.groundTint = value;
-    app.sky.update(params);
+    app.sky.update({ groundTint: value });
   })
   .name('地面颜色');
 
@@ -98,7 +98,7 @@ skyFolder
   .add(params, 'sunIntensity', 0, 12, 0.1)
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params);
+    app.sky.update({ sunIntensity: value });
   })
   .name('太阳光强度');
 
@@ -122,7 +122,7 @@ skyFolder
   .add(params, 'sunAffectSky')
   .onChange(value => {
     // sky.sunAffectSky = value;
-    app.sky.update(params);
+    app.sky.update({ sunAffectSky: value });
   })
   .name('太阳天空');
 
@@ -208,7 +208,7 @@ skyFolder
   .onChange(value => {
     // sky.atmosphere.mieAnisotropy = value;
     app.sky.update({
-      castShadow: value
+      castCloudShadow: value
     });
   })
   .name('云影');
@@ -226,7 +226,7 @@ skyFolder
 skyFolder
   .add(params, 'lightShaft')
   .onChange(value => {
-    // sky.atmosphere.mieAnisotropy = value;
+    debugger;
     params.enable = value;
     app.EffectManager.lightShaft = params;
   })
@@ -274,8 +274,7 @@ const params2 = {
   scatteringTint: '#000000',
   cloudStandaloneWindControl: 'true', // 独立风场
   cloudWindSpeed: 50, // 风速
-  cloudWindDirection: 0, // 风向
-  cloudShadow: false // 云影
+  cloudWindDirection: 0 // 风向
 };
 
 // const gui2 = new GUI();
@@ -285,7 +284,7 @@ cloudFolder
   .add(params2, 'cloudQuality', [0, 1, 2])
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ cloudQuality: value });
   })
   .name('质量');
 
@@ -293,7 +292,7 @@ cloudFolder
   .add(params2, 'cloudAltitude')
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ cloudAltitude: value });
   })
   .name('高度');
 
@@ -301,7 +300,7 @@ cloudFolder
   .add(params2, 'cloudThickness')
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ cloudThickness: value });
   })
   .name('厚度');
 
@@ -309,7 +308,7 @@ cloudFolder
   .add(params2, 'cloudControl', ['simple', 'advanced'])
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ cloudControl: value });
   })
   .name('厚度');
 
@@ -317,7 +316,7 @@ cloudFolder
   .add(params2, 'cloudy', 0, 1)
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ cloudy: value });
   })
   .name('占比');
 
@@ -325,7 +324,7 @@ cloudFolder
   .add(params2, 'densityMultiplier')
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ densityMultiplier: value });
   })
   .name('密度');
 
@@ -333,7 +332,7 @@ cloudFolder
   .add(params2, 'shapeCoverage')
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ shapeCoverage: value });
   })
   .name('云层覆盖');
 
@@ -341,7 +340,7 @@ cloudFolder
   .add(params2, 'shapeScale')
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ shapeScale: value });
   })
   .name('云层重复度');
 
@@ -349,7 +348,7 @@ cloudFolder
   .add(params2, 'erosionFactor', 0, 1)
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ erosionFactor: value });
   })
   .name('云层侵蚀度');
 
@@ -357,7 +356,7 @@ cloudFolder
   .add(params2, 'erosionScale', 0, 100)
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ erosionScale: value });
   })
   .name('侵蚀重复度');
 
@@ -365,7 +364,7 @@ cloudFolder
   .add(params2, 'cirrusCloudy', 0, 1)
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ cirrusCloudy: value });
   })
   .name('卷云占比');
 
@@ -373,46 +372,34 @@ cloudFolder
   .add(params2, 'cirrusType', [0, 0.5, 1])
   .onChange(value => {
     // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ cirrusType: value });
   })
   .name('卷云类型');
 
 cloudFolder
   .add(params2, 'cirrusRain', 0, 10)
   .onChange(value => {
-    // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ cirrusRain: value });
   })
   .name('卷云密度');
 
 cloudFolder
   .addColor(params2, 'scatteringTint')
   .onChange(value => {
-    // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ scatteringTint: value });
   })
   .name('颜色');
 
 cloudFolder
   .add(params2, 'cloudWindSpeed', 0, 300)
   .onChange(value => {
-    // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ cloudWindSpeed: value });
   })
   .name('风速');
 
 cloudFolder
   .add(params2, 'cloudWindDirection')
   .onChange(value => {
-    // sky.sunIntensity = value;
-    app.sky.update(params2);
+    app.sky.update({ cloudWindDirection: value });
   })
   .name('风向');
-
-cloudFolder
-  .add(params2, 'cloudShadow')
-  .onChange(value => {
-    // sky.sunIntensity = value;
-    app.sky.update(params2);
-  })
-  .name('云影');

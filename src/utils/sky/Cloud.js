@@ -42,7 +42,10 @@ import {
   SRGBColorSpace,
   LinearEncoding,
   HalfFloatType,
-  Matrix3
+  Matrix3,
+  LessEqualDepth,
+  RGBADepthPacking,
+  PlaneGeometry
 } from 'three';
 import {
   cloudTrace,
@@ -83,6 +86,7 @@ export default class Cloud extends EventDispatcher {
     this.loadTextures();
 
     this._cloudy = 0.5;
+    // this._cloudy = 0.5;
     this._enabled = true;
     // init
     this.fullResolution = new Vector2();
@@ -116,7 +120,8 @@ export default class Cloud extends EventDispatcher {
     this.windDirection = new Vector2(1, 0);
     this._verticalShapeWindSpeed = 1000; //
     this._verticalErosionWindSpeed = 50; // [eB]
-    this.scatteringTint = new Vector4(0, 0, 0, 1); // 云层颜色
+    this.scatteringTint = new Color('#000'); // 云层颜色
+    this.scatteringTintVector = new Vector4();
     // this.numPrimarySteps = 48;
     this.numPrimarySteps = 64;
 
@@ -196,7 +201,7 @@ export default class Cloud extends EventDispatcher {
     // this._cloudTraceWrapper.material.__id = 123;
 
     // 设置阴影
-    // this._cloudMesh.castShadow = true;
+    this._cloudMesh.castShadow = true;
 
     this._cloudReprojectionMRTA = this.createMultiRenderTarget(
       {
@@ -313,7 +318,8 @@ export default class Cloud extends EventDispatcher {
       vertexShader: clouds.vertexShader,
       fragmentShader: clouds.fragmentShader,
       transparent: true,
-      premultipliedAlpha: true
+      premultipliedAlpha: true,
+      shadowSide: DoubleSide
     });
     this._cloudsMaterial.onBeforeRender = () => {
       clouds.uniforms.cameraPos.value = camera.position;
@@ -325,6 +331,9 @@ export default class Cloud extends EventDispatcher {
       clouds.uniforms.shouldUpscale.value = this._traceQuality == Cloud.TRACE_QUARTER;
       clouds.uniforms._CloudLightingTexture.value = this._cloudFinalMRT.texture[0];
       clouds.uniforms._CloudDepthTexture.value = this._cloudFinalMRT.texture[1];
+      if (this._cloudCastShadow) {
+        updateShadowMaterialUniform();
+      }
     };
 
     this._cloudMesh.material = this._cloudsMaterial;
@@ -354,12 +363,20 @@ export default class Cloud extends EventDispatcher {
       cloudShadowTexture.uniforms._ShadowResolution.value = this.cloudShadowResolution;
       cloudShadowTexture.uniforms._CloudsShadowScale.value = this.cloudShadowScale;
       cloudShadowTexture.uniforms._CloudShadowSunOrigin.value = this._sky.sunLight.position;
-      cloudShadowTexture.uniforms._CloudShadowSunForward.value = this._sky.sunDirection;
+      cloudShadowTexture.uniforms._CloudShadowSunForward.value = new Vector3()
+        .copy(this._sky.sunDirection)
+        .multiplyScalar(-1);
       cloudShadowTexture.uniforms.cameraPos.value = camera.position;
       cloudShadowTexture.uniforms.cameraClip.value = this._sky.cameraClip;
-      cloudShadowTexture.uniforms.sunPosition.value = this._sky.sunDirection;
+      cloudShadowTexture.uniforms.sunDirection.value = this._sky.sunDirection;
       cloudShadowTexture.uniforms.sunColor.value = this._sky.sunColor;
       cloudShadowTexture.uniforms.SunOnGroundColor.value = this._sky.sunLight.color;
+      cloudShadowTexture.uniforms.useRightHandedSystem.value = this._sky.useRightHandedSystem
+        ? -1
+        : 1;
+      // cloudShadowTexture.uniforms.useRightHandedSystem.value = this._sky.useRightHandedSystem
+      //   ? 1
+      //   : -1;
 
       cloudShadowTexture.uniforms.Worley128RGBA.value = this._worleyNoise;
       cloudShadowTexture.uniforms.ErosionNoiseR.value = this._perlinNoise;
@@ -368,49 +385,100 @@ export default class Cloud extends EventDispatcher {
       this.updateCloudOptionUniforms(cloudShadowTexture.uniforms);
     };
 
+    /**自定义云影绘材质 */
     const cloudShadowMaterial = new ShaderMaterial({
       name: 'customShadowMaterial',
       // uniforms: cloudShadow.uniforms,
       // vertexShader: cloudShadow.vertexShader,
       // fragmentShader: cloudShadow.fragmentShader
-      ...cloudShadow
+      ...cloudShadow,
+      shadowSide: DoubleSide
+      // depthPacking: RGBADepthPacking
     });
+
+    // cloudShadowMaterial.transparent = true;
+    // cloudShadowMaterial.depthTest = true;
+    // cloudShadowMaterial.depthWrite = true;
 
     const shadowDirection = new Vector3();
     const sunRight = new Vector3();
     const sunUp = new Vector3();
     const invertedLightTransformMatrix = new Matrix4();
-    cloudShadowMaterial.onBeforeRender = () => {
-      shadowDirection.copy(this.sky.sunDirection);
+
+    const updateShadowMaterialUniform = () => {
+      // shadowDirection.copy(this._sky.sunDirection);
+      shadowDirection.copy(this._sky.sunDirection).multiplyScalar(-1);
       if (shadowDirection.y === -1) {
         shadowDirection.x = 1e-5;
         shadowDirection.z = 0;
       }
+      const sunDirection = this._sky.sunDirection;
       // let sunRight = MathUtils.cross(DirectY, shadowDirection).normalize();
       sunRight.crossVectors(DirectY, shadowDirection).normalize();
       sunUp.crossVectors(shadowDirection, sunRight).normalize();
       const { x, y, z } = shadowDirection;
-      const sunPosition = this.sky.sunLight.position;
+      const sunPosition = this._sky.sunLight.position;
       cloudShadow.uniforms.invertedLightTransformMatrix.value = invertedLightTransformMatrix
-        .copy(this.sky.sunLight.shadow.matrix)
+        .copy(this._sky.sunLight.shadow.matrix)
         .invert();
+
+      // cloudShadow.uniforms.invertedLightTransformMatrix.value = invertedLightTransformMatrix
+      //   .multiplyMatrices(
+      //     this._sky.sunLight.shadow.camera.projectionMatrix,
+      //     this._sky.sunLight.shadow.camera.matrixWorldInverse
+      //   )
+      //   .invert();
+      // console.log(invertedLightTransformMatrix);
 
       cloudShadow.uniforms.sunPosition.value = sunPosition;
       cloudShadow.uniforms.sunDirection.value = shadowDirection;
       cloudShadow.uniforms.sunRight.value = sunRight;
       cloudShadow.uniforms.sunUp.value = sunUp;
-      cloudShadow.uniforms.shadowPlaneParam.value = new Vector4(
+      const shadowPlaneParam = new Vector4(
         x,
         y,
         z,
         -x * sunPosition.x - y * sunPosition.y - z * sunPosition.z
       );
-      cloudShadow.uniforms.cloudShadowSampler.value = this.cloudShadowTexture;
+      cloudShadow.uniforms.shadowPlaneParam.value = shadowPlaneParam;
+      cloudShadow.uniforms.cloudShadowSampler.value = this.cloudShadowTexture.texture;
       cloudShadow.uniforms.cloudAltitude.value = this.lowestCloudAltitude;
       cloudShadow.uniforms.scale.value = this.cloudShadowScale;
+      cloudShadow.uniforms.useRightHandedSystem.value = this._sky.useRightHandedSystem ? -1 : 1;
+      // test data
+      // console.log(sunUp.z * sunRight.x - sunRight.z * sunUp.x);
+      // const vPositionW = new Vector3(1, 1, 1.0).applyMatrix4(invertedLightTransformMatrix);
+      // vPositionW.add(
+      //   new Vector3()
+      //     .copy(sunDirection)
+      //     .multiplyScalar((this.lowestCloudAltitude - vPositionW.y) / sunDirection.y)
+      // );
+      // const distanceToPlane = new Vector3();
+
+      // let dToP =
+      //   shadowPlaneParam.x * vPositionW.x +
+      //   shadowPlaneParam.y * vPositionW.y +
+      //   shadowPlaneParam.z * vPositionW.z +
+      //   shadowPlaneParam.w;
+      // let positionOnPlane = new Vector3().subVectors(vPositionW, sunDirection.multiplyScalar(dToP));
+      // let rightFactor =
+      //   ((positionOnPlane.z - sunPosition.z) * sunUp.x -
+      //     (positionOnPlane.x - sunPosition.x) * sunUp.z) /
+      //   (sunRight.z * sunUp.x - sunUp.z * sunRight.x);
+      // let upFactor =
+      //   ((positionOnPlane.z - sunPosition.z) * sunRight.x -
+      //     (positionOnPlane.x - sunPosition.x) * sunRight.z) /
+      //   (sunUp.z * sunRight.x - sunRight.z * sunUp.x);
+      // console.log(rightFactor, upFactor);
+      // console.log(rightFactor / this.cloudShadowScale.x);
+      // console.log(upFactor / this.cloudShadowScale.y);
     };
 
-    this._cloudsMaterial.customDepthMaterial = cloudShadowMaterial;
+    this.updateShadowMaterialUniform = updateShadowMaterialUniform;
+
+    setTimeout(() => {
+      this._cloudMesh.customDepthMaterial = cloudShadowMaterial;
+    }, 1000);
 
     this._cloudReflectionMaterial = new ShaderMaterial({
       name: 'cloudReflectionMaterial',
@@ -458,6 +526,27 @@ export default class Cloud extends EventDispatcher {
       // this._sky.atmosphere.updateScatteringUniforms(cloudTrace.uniforms);
       // if (this._sky.fog) this._sky.fog.updateEffect(cloudTrace.uniforms);
     };
+
+    this.testShadowTexture = new WebGLRenderTarget(
+      this.cloudShadowResolution.x,
+      this.cloudShadowResolution.y,
+      {
+        type: HalfFloatType, // UnsignedShortType FloatType
+        depthBuffer: false,
+        generateMipmaps: true,
+        minFilter: LinearMipmapLinearFilter,
+        magFilter: LinearFilter
+      }
+    );
+
+    this.testWrapper = new FullScreenQuad(cloudShadowMaterial);
+    // scene.add(this.testWrapper);
+    // const plane = new PlaneGeometry(5, 5);
+    // const material = new MeshBasicMaterial({
+    // side: DoubleSide
+    // });
+    // material.map = this.testShadowTexture.texture;
+    // scene.add(new Mesh(plane, material));
   }
 
   set densityTexture(texture) {
@@ -516,7 +605,11 @@ export default class Cloud extends EventDispatcher {
     return this._cloudCastShadow;
   }
   set cloudCastShadow(flag) {
+    this._cloudMesh.castShadow = flag;
     this._cloudCastShadow = flag;
+    if (flag) {
+      this.updateShadowMaterialUniform();
+    }
   }
 
   get cloudTexture() {
@@ -622,6 +715,7 @@ export default class Cloud extends EventDispatcher {
     this._sky.publicPath = '/src/utils/sky/assets/';
     let scene = this._sky.scene;
     this._cloudMesh = new Mesh(getFSGeometry());
+    this._cloudMesh.name = 'cloudMesh';
     scene.add(this._cloudMesh);
     let loader = new TGALoader();
     // let loader2 = new FileLoader();
@@ -733,8 +827,15 @@ export default class Cloud extends EventDispatcher {
       this._verticalShapeWindSpeed,
       this._verticalErosionWindSpeed
     );
+    // debugger;
     u.uWindDirection.value = this.windDirection;
-    u.scatteringTint.value = this.scatteringTint;
+    this.scatteringTintVector.set(
+      this.scatteringTint.r,
+      this.scatteringTint.g,
+      this.scatteringTint.b,
+      1
+    );
+    u.scatteringTint.value = this.scatteringTintVector;
 
     u.uPrimaryStepsCount.value = this.numPrimarySteps;
 
@@ -789,8 +890,12 @@ Object.defineProperties(Cloud.prototype, {
         let mrt = this._pingpong ? this._cloudReprojectionMRTB : this._cloudReprojectionMRTA;
         this._sky.effectRenderer.render(this._cloudReprojectionWrapper, mrt);
         this._sky.effectRenderer.render(this._cloudUpscaleWrapper, this._cloudFinalMRT);
-        this._cloudCastShadow &&
+
+        if (this._cloudCastShadow) {
           this._sky.effectRenderer.render(this._cloudShadowWrapper, this._cloudShadowTexture);
+          // this._sky.effectRenderer.render(this.testWrapper, this.testShadowTexture);
+          // this._sky.effectRenderer.render(this.testWrapper, this._sky.sunLight.shadow.map);
+        }
 
         // this._sky._fsQuad.material.map = this._sky.depthRenderer.getDepthMap().texture;
         // this._sky._fsQuad.material.map = this._cloudTraceMRT.texture[1];

@@ -9,14 +9,11 @@ class ShadowManager {
     this.currentRefreshId = 0;
     this.renderer.shadowMap.autoUpdate = false;
 
-    this.app.animationManager.regist(
-      'updateShadowMap',
-      () => {
-        if (this.shouldUpdate()) {
-          this.renderer.shadowMap.needsUpdate = true;
-        }
+    this.app.animationManager.regist('updateShadowMap', () => {
+      if (this.shouldUpdate()) {
+        this.renderer.shadowMap.needsUpdate = true;
       }
-    );
+    });
   }
 
   setEnabled(value) {

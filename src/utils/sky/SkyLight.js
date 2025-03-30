@@ -45,11 +45,13 @@ export default class SkyLight {
     const { sunLight } = this;
     sunLight.castShadow = true;
     sunLight.shadow.camera.left = -d;
-    sunLight.shadow.camera.left = d;
+    sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.camera.left = d;
+    sunLight.shadow.camera.top = d;
     // sunLight.shadow.camera.near
     sunLight.shadow.camera.far = 2 * d;
+    sunLight.shadow.camera.updateProjectionMatrix();
+    sunLight.shadow.mapSize.set(4096, 4096);
   }
 
   get scope() {
@@ -57,7 +59,6 @@ export default class SkyLight {
   }
 
   updateLightPosition() {
-    // debugger;
     this.direction.copy(this.position).normalize();
     this.sunLight.position.copy(this.direction).multiplyScalar(this._scope);
   }

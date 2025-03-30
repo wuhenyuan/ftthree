@@ -52,10 +52,9 @@ export const multiScattering = {
     // ...UniformsUtils.clone(scatteringUniforms),
     ...scatteringUniforms,
     ...skyCommonUniforms,
-    vertexShader,
     tSampler: { value: null }
   },
-
+  vertexShader,
   fragmentShader: /* glsl */ `uniform sampler2D tSampler;
 uniform float gMultiScatteringFactor;
 #include <SkyUtities>
@@ -370,15 +369,16 @@ export const aerialPerspectiveWrapper = {
   uniforms: {
     // ...UniformsUtils.clone(scatteringUniforms),
     ...scatteringUniforms,
+    ...skyCommonUniforms,
     // cameraPosition: { value }
     cameraPos: { value: null },
-    sunDirection: { value: null },
+    mainLightDirection: { value: null },
     cameraTarget: { value: null },
     cameraUp: { value: new Vector3(0, 1, 0) },
     cameraFov: { value: null },
     // cameraBeta: { value: null },
     cameraClip: { value: null },
-    iResolution: { value: null },
+    uResolution: { value: null },
     layerOffset: { value: 0 },
     tSampler: { value: null },
     msSampler: { value: null },
@@ -392,74 +392,61 @@ void main() {
     `,
   fragmentShader: `
 layout(location = 1) out highp vec4 glFragData[7];
-uniform vec3 iResolution;
+uniform vec3 uResolution;
 uniform vec3 cameraPos;
 uniform vec3 cameraTarget;
 uniform vec3 cameraUp;
 uniform float cameraFov;
+uniform float cameraBeta;
 uniform vec2 cameraClip;
-uniform vec3 sunDirection;
+uniform vec3 mainLightDirection;
 uniform sampler2D msSampler;
 uniform sampler2D tSampler;
 uniform float layerOffset;
 uniform float useRightHandedSystem;
-
-// Include the contents of SkyUtities and AtmosphereCommon here manually
 #include <SkyUtities>
 #include <AtmosphereCommon>
-
 void main() {
-    float slices = iResolution.z - 1.0;
-    float maxDistanceKm = iResolution.z - 1.0;
-    vec3 cameraPositionKm = cameraPos / 1e3;
-    vec3 viewPos = cameraPositionKm;
-    float viewPosHeight = viewPos.y;
-    
-    if (viewPosHeight < EarthBottomRadiusKm) {
-        viewPos.y = EarthBottomRadiusKm + 0.01;
-    }
-    
-    vec3 camDir = normalize(cameraTarget - cameraPos);
-    float camFOVHeight = cameraFov;
-    float camHeightScale = tan(camFOVHeight / 2.0);
-    float camWidthScale = camHeightScale * iResolution.x / iResolution.y;
-    
-    vec3 camRight = normalize(cross(vec3(0.0, 1.0, 0.0), camDir));
-    
-
-    
-    vec3 camUp = normalize(cross(camDir, camRight));
-    
-    vec2 uv = gl_FragCoord.xy / iResolution.xy;
-    vec2 xy = 2.0 * uv - 1.0;
-    vec3 rayDir = normalize(camDir + camRight * xy.x * useRightHandedSystem * camWidthScale + camUp * xy.y * camHeightScale);
-    // vec3 rayDir = normalize(camDir + camRight * xy.x * camWidthScale + camUp * xy.y * camHeightScale);
-
-    
-    float numScatteringStepsF = float(numScatteringSteps);
-    float distanceOffset = layerOffset * 8.0;
-    maxDistanceKm = iResolution.z;
-    // vec4 tempColor = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (0.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    // pc_fragColor = vec4(vec3(numScatteringStepsF), 1.0);
-    // pc_fragColor = vec4(vec3(tempColor.rgb), 1.0);
-
-    pc_fragColor = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (0.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    glFragData[0] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (1.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    glFragData[1] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (2.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    glFragData[2] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (3.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    glFragData[3] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (4.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    glFragData[4] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (5.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    glFragData[5] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (6.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    glFragData[6] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (7.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    // glFragData[0] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (8.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    // glFragData[1] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (1.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    // glFragData[2] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (2.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    // glFragData[3] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (3.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    // glFragData[4] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (4.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    // glFragData[5] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (5.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    // glFragData[6] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (6.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-    // glFragData[7] = raymarchScattering(tSampler, msSampler, viewPos, rayDir, sunDirection, (7.0 + distanceOffset) / slices * (maxDistanceKm - 1.0) + 1.0, numScatteringStepsF);
-
-}
- `
+ float slices = uResolution.z - 1.;
+ float maxDistanceKm = uResolution.z - 1.;
+ vec3 cameraPosKm = cameraPos/1e3;
+ viewPos += cameraPosKm;
+ float viewPosHeight = getAbsoluteAltitude(viewPos);
+ if(viewPosHeight < EarthBottomRadiusKm){
+ 
+ viewPos.y = EarthBottomRadiusKm + 0.01;
+ }
+ vec3 camDir = normalize(cameraTarget - cameraPos);
+ float camFOVHeight = cameraFov;
+ float camHeightScale = tan(camFOVHeight/2.0);
+ float camWidthScale = camHeightScale*uResolution.x/uResolution.y;
+ vec3 camRight = normalize(cross(cameraUp, camDir));
+ if(cameraBeta < 0.) {
+ camRight = normalize(cross(camDir, cameraUp));
+ }
+ 
+ float cameraZenithCos = dot(camDir,vec3(0.0, 1.0, 0.0));
+ if(cameraZenithCos == 1.){
+ camRight = normalize(cross(vec3(0.0, 0.0, -1.0), camDir));
+ }else if(cameraZenithCos == -1.){
+ camRight = normalize(cross(vec3(0.0, 0.0, 1.0), camDir));
+ }
+ vec3 camUp = normalize(cross(camDir, camRight));
+ vec2 uv = gl_FragCoord.xy/uResolution.xy;
+ vec2 xy = 2.0 * uv - 1.0;
+ vec3 rayDir = normalize(camDir + camRight*xy.x*camWidthScale*useRightHandedSystem + camUp*xy.y*camHeightScale);
+ float numScatteringStepsF = float(numScatteringSteps);
+ float distanceOffset = layerOffset * 8.;
+ maxDistanceKm = uResolution.z;
+ 
+ pc_fragColor = raymarchScattering( tSampler, msSampler, viewPos, rayDir, mainLightDirection, ( 0. + distanceOffset ) / slices * ( maxDistanceKm - 1.0 ) + 1.0, numScatteringStepsF );
+ glFragData[0] = raymarchScattering( tSampler, msSampler, viewPos, rayDir, mainLightDirection, ( 1. + distanceOffset ) / slices * ( maxDistanceKm - 1.0 ) + 1.0, numScatteringStepsF );
+ glFragData[1] = raymarchScattering( tSampler, msSampler, viewPos, rayDir, mainLightDirection, ( 2. + distanceOffset ) / slices * ( maxDistanceKm - 1.0 ) + 1.0, numScatteringStepsF );
+ glFragData[2] = raymarchScattering( tSampler, msSampler, viewPos, rayDir, mainLightDirection, ( 3. + distanceOffset ) / slices * ( maxDistanceKm - 1.0 ) + 1.0, numScatteringStepsF );
+ glFragData[3] = raymarchScattering( tSampler, msSampler, viewPos, rayDir, mainLightDirection, ( 4. + distanceOffset ) / slices * ( maxDistanceKm - 1.0 ) + 1.0, numScatteringStepsF );
+ glFragData[4] = raymarchScattering( tSampler, msSampler, viewPos, rayDir, mainLightDirection, ( 5. + distanceOffset ) / slices * ( maxDistanceKm - 1.0 ) + 1.0, numScatteringStepsF );
+ glFragData[5] = raymarchScattering( tSampler, msSampler, viewPos, rayDir, mainLightDirection, ( 6. + distanceOffset ) / slices * ( maxDistanceKm - 1.0 ) + 1.0, numScatteringStepsF );
+ glFragData[6] = raymarchScattering( tSampler, msSampler, viewPos, rayDir, mainLightDirection, ( 7. + distanceOffset ) / slices * ( maxDistanceKm - 1.0 ) + 1.0, numScatteringStepsF );
+//  glFragData[7] = raymarchScattering( tSampler, msSampler, viewPos, rayDir, mainLightDirection, ( 7. + distanceOffset ) / slices * ( maxDistanceKm - 1.0 ) + 1.0, numScatteringStepsF );
+}`
 };

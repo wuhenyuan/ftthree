@@ -434,6 +434,8 @@ export default class LightShaftPass extends Pass {
           LightShaftPass.firstPassDistance,
           i + 1
         );
+        this._lightShaftEffectWrapper.material.uniforms.bloomMaxLuminance.value =
+          this.bloomMaxBrightness;
         this._lightShaftEffectWrapper.material.uniforms.textureSampler.value =
           i === 0 ? this._blurPartTexture.texture : this._blurTextures[i - 1].texture;
         this._effectRenderer.render(this._lightShaftEffectWrapper, this._blurTextures[i]);

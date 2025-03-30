@@ -603,7 +603,8 @@ float sigmaT;
 };
 const vec2 heightDistribution=vec2(0,12./31.);
 const vec3 densityErosionAOData[32]=vec3[](vec3(.0784,.9137,.9686),vec3(.6941,.8471,.9882),vec3(.9569,.851,.9137),vec3(.9961,.8784,.8039),vec3(.9961,.9294,.7686),vec3(.9922,.9725,.7843),vec3(.9922,.9922,.8),vec3(.9843,1,.8431),vec3(.851,1,.9843),vec3(.3333,.9647,.9686),vec3(.0549,.9725,.9804),vec3(.0196,.9961,.9608),vec3(0,1,.9922),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1),vec3(0,1,1));
-int RaySphereIntersection(vec3 e,vec3 v,float s,out vec2 f){vec3 _=e+vec3(0,_EarthRadius,0);
+int RaySphereIntersection(vec3 e,vec3 v,float s,out vec2 f){
+vec3 _=e+vec3(0,_EarthRadius,0);
 float t=dot(v,v),y=2.*dot(v,_),n=dot(_,_)-s*s,u=y*y-4.*t*n;
 f=vec2(0);
 int i=0;
@@ -613,24 +614,33 @@ i=2;
 if(f.x<0.)i--,f.x=f.y;
 if(f.y<0.)i--;
 }return i;
-}int RaySphereIntersection2(vec3 e,vec3 v,float s,out vec2 f){vec3 _=e+vec3(0,_EarthRadius,0);
-float t=dot(v,v),y=2.*dot(v,_),n=dot(_,_)-s*s,u=y*y-4.*t*n;
-f=vec2(0);
-int i=0;
-if(u>=0.){float C=sqrt(u),g=-.5*(y+FastSign(y)*C);
-f=vec2(n/g,g/t);
-i=2;
-if(f.y<0.)i--,f.y=f.x;
-if(f.x<0.)i--;
-}return i;
-}bool RaySphereIntersection(vec3 e,vec3 v,float s){vec3 f=e+vec3(0,_EarthRadius,0);
-float t=dot(v,v),_=2.*dot(v,f),n=dot(f,f)-s*s,y=_*_-4.*t*n;
-bool i=false;
-if(y>=0.){float C=sqrt(y),g=-.5*(_+FastSign(_)*C);
-vec2 d=vec2(n/g,g/t);
-i=d.x>0.||d.y>0.;
-}return i;
-}bool IntersectPlane(vec3 e,vec3 v,vec3 s,vec3 f,out float i){vec3 t=e+vec3(0,_EarthRadius,0);
+}
+int RaySphereIntersection2(vec3 e, vec3 v, float s, out vec2 f) {
+    vec3 _ = e+vec3(0, _EarthRadius, 0);
+    float t = dot(v, v), y = 2.*dot(v, _), n = dot(_, _)-s*s, u = y*y-4.*t*n;
+    f = vec2(0);
+    int i = 0;
+    if(u >= 0.) {
+        float C = sqrt(u), g = -.5*(y+FastSign(y)*C);
+        f = vec2(n/g, g/t);
+        i = 2;
+        if(f.y<0.)i--, f.y = f.x;
+        if(f.x<0.)i--;
+    }
+    return i;
+}
+bool RaySphereIntersection(vec3 e, vec3 v, float s) {
+    vec3 f = e+vec3(0, _EarthRadius, 0);
+    float t = dot(v, v), _ = 2.*dot(v, f), n = dot(f, f)-s*s, y = _*_-4.*t*n;
+    bool i = false;
+    if(y >= 0.) {
+        float C = sqrt(y), g = -.5*(_+FastSign(_)*C);
+        vec2 d = vec2(n/g, g/t);
+        i = d.x>0.||d.y>0.;
+    }
+    return i;
+}
+bool IntersectPlane(vec3 e,vec3 v,vec3 s,vec3 f,out float i){vec3 t=e+vec3(0,_EarthRadius,0);
 float _=dot(f,v);
 bool C=false;
 i=-1.f;
@@ -743,229 +753,289 @@ f.coverage=_.x;
 f.rainClouds=_.y;
 f.cloudType=_.z;
 f.maxCloudHeight=_.w;
-}void SampleCloudDensityStratus(vec3 v,float f,float e,bool s,bool _,bool C,inout CloudProperties i){float t=i.height/CIRRUS_HEIGHT_LAYER;
-if(!C&&!PointInsideCloudVolume(v)||v.y<0.f)return;
-vec3 d=v/_NormalizationFactor,n=vec3(AnimateShapeNoisePosition(v).xzy/NOISE_TEXTURE_NORMALIZATION_FACTOR)*uShapeScale-vec3(_ShapeNoiseOffset.xy,_VerticalShapeNoiseOffset),y=n;
-n+=t*vec3(uWindDirection.xy,0)*_AltitudeDistortion;
-float g=texture(Worley128RGBA,n.xyz,f).x;
-CloudCoverageData u;
-GetCloudCoverageData(v,u);
-if(u.coverage<=CLOUD_DENSITY_TRESHOLD||u.maxCloudHeight<t)return;
-float m=t*31.,x=floor(m);
-vec3 r=densityErosionAOData[int(x)];
-float E=m-x;
-if(E>0.)r=mix(r,densityErosionAOData[int(x)+1],E);
-float c=mix(.1,1.,uShapeFactor)*r.y,b=uErosionFactor*r.y;
-
-#if defined(CLOUDS_MICRO_EROSION)
-float R=cMicroErosionFactor*r.y;
-
-#endif
-g=mix(1.,g,c);
-float S=1.-r.x*u.coverage*(1.-c);
-S=saturate(DensityRemap(g,S,1.,0.,1.))*u.coverage*u.coverage;
-i.ambientOcclusion=r.z;
-i.sigmaT=mix(.04,.12,u.rainClouds);
-float o=saturate(1.-max(b,c)*.5);
-i.ambientOcclusion=mix(1.,i.ambientOcclusion,o);
-if(!s){vec3 M=AnimateErosionNoisePosition(v)/NOISE_TEXTURE_NORMALIZATION_FACTOR*uErosionScale;
-float z=1.-texture(ErosionNoiseR,M,CLOUD_DETAIL_MIP_OFFSET+e).x;
-z=mix(0.,z,b*.75f*u.coverage*cErosionFactorCompensation);
-i.ambientOcclusion=saturate(i.ambientOcclusion-sqrt(z*cErosionOcclusion));
-S=DensityRemap(S,z,1.,0.,1.);
-
-#if defined(CLOUDS_MICRO_EROSION)
-vec3 T=AnimateErosionNoisePosition(v)/NOISE_TEXTURE_NORMALIZATION_FACTOR*cMicroErosionScale;
-float a=1.-texture(ErosionNoiseR,T,CLOUD_DETAIL_MIP_OFFSET+e).x;
-a=mix(0.,a,R*.5f*u.coverage*cErosionFactorCompensation);
-S=DensityRemap(S,a,1.,0.,1.);
-
-#endif
 }
-if(_){S-=b*.1;
+void SampleCloudDensityStratus(vec3 v, float f, float e, bool s, bool _, bool C, inout CloudProperties i) {
+    float t = i.height/CIRRUS_HEIGHT_LAYER;
+    if(!C&&!PointInsideCloudVolume(v)||v.y<0.f)return;
+    vec3 d = v/_NormalizationFactor, n = vec3(AnimateShapeNoisePosition(v).xzy/NOISE_TEXTURE_NORMALIZATION_FACTOR)*uShapeScale-vec3(_ShapeNoiseOffset.xy, _VerticalShapeNoiseOffset), y = n;
+    n += t*vec3(uWindDirection.xy, 0)*_AltitudeDistortion;
+    float g = texture(Worley128RGBA, n.xyz, f).x;
+    CloudCoverageData u;
+    GetCloudCoverageData(v, u);
+    if(u.coverage <= CLOUD_DENSITY_TRESHOLD||u.maxCloudHeight<t)return;
+    float m = t*31., x = floor(m);
+    vec3 r = densityErosionAOData[int(x)];
+    float E = m-x;
+    if(E>0.)r = mix(r, densityErosionAOData[int(x)+1], E);
+    float c = mix(.1, 1., uShapeFactor)*r.y, b = uErosionFactor*r.y;
+    #if defined(CLOUDS_MICRO_EROSION)
+        float R = cMicroErosionFactor*r.y;
+    #endif
+    g = mix(1., g, c);
+    float S = 1.-r.x*u.coverage*(1.-c);
+    S = saturate(DensityRemap(g, S, 1., 0., 1.))*u.coverage*u.coverage;
+    i.ambientOcclusion = r.z;
+    i.sigmaT = mix(.04, .12, u.rainClouds);
+    float o = saturate(1.-max(b, c)*.5);
+    i.ambientOcclusion = mix(1., i.ambientOcclusion, o);
+    if(!s) {
+        vec3 M = AnimateErosionNoisePosition(v)/NOISE_TEXTURE_NORMALIZATION_FACTOR*uErosionScale;
+        float z = 1.-texture(ErosionNoiseR, M, CLOUD_DETAIL_MIP_OFFSET+e).x;
+        z = mix(0., z, b*.75f*u.coverage*cErosionFactorCompensation);
+        i.ambientOcclusion = saturate(i.ambientOcclusion-sqrt(z*cErosionOcclusion));
+        S = DensityRemap(S, z, 1., 0., 1.);
+        #if defined(CLOUDS_MICRO_EROSION)
+            vec3 T = AnimateErosionNoisePosition(v)/NOISE_TEXTURE_NORMALIZATION_FACTOR*cMicroErosionScale;
+            float a = 1.-texture(ErosionNoiseR, T, CLOUD_DETAIL_MIP_OFFSET+e).x;
+            a = mix(0., a, R*.5f*u.coverage*cErosionFactorCompensation);
+            S = DensityRemap(S, a, 1., 0., 1.);
+        #endif
+    }
+    if(_) {
+        S -= b*.1;
+        #if defined(CLOUDS_MICRO_EROSION)
+            S -= R*.15;
+        #endif
+    }
+    S = max(0., S);
+    if(densityMultiplier >= 0.)i.density = S*_DensityMultiplier;
+    else {
+        float z = texture(DensityRGB, y.xy+vec2(.5)).x;
+        i.density = S*z*z;
+    }
 
-#if defined(CLOUDS_MICRO_EROSION)
-S-=R*.15;
-
-#endif
-}S=max(0.,S);
-if(densityMultiplier>=0.)i.density=S*_DensityMultiplier;
-else{float z=texture(DensityRGB,y.xy+vec2(.5)).x;
-i.density=S*z*z;
-}}void SampleCloudDensityCirrus(vec3 v,float e,float f,bool s,bool _,bool C,inout CloudProperties i){i.sigmaT=mix(.01,.12,CirrusCoverageData.y);
-vec3 t=vec3(AnimateShapeNoisePosition(v).xzy/NOISE_TEXTURE_NORMALIZATION_FACTOR)*uShapeScale-vec3(_ShapeNoiseOffset.xy,_VerticalShapeNoiseOffset);
-t+=i.height*vec3(uWindDirection.xy,0)*_AltitudeDistortion;
-vec3 d=texture(CirrusRGB,t.xy).xyz;
-float n=0.;
-n=CirrusCoverageData.z<.1?d.x:CirrusCoverageData.z>.9?d.z:d.y;
-float g=CirrusCoverageData.x;
-n=pow(n,1.-DensityRemap(g,0.,1.,-.9,.9));
-n*=DensityRemap(pow(g,3.),0.,.5,0.,1.);
-i.density=n;
-}void SampleCloudDensity(vec3 e,float v,float f,bool _,bool s,bool t,out CloudProperties i){vec3 C=e+vec3(0,_EarthRadius,0);
-i.density=0.;
-i.height=0.;
-i.sigmaT=0.;
-i.ambientOcclusion=1.;
-i.height=ComputeNormalizedCloudHeight(C);
-if(i.height<CIRRUS_HEIGHT_LAYER)SampleCloudDensityStratus(C,v,f,_,s,t,i);
-else SampleCloudDensityCirrus(C,v,f,_,s,t,i);
-}void SampleCloudDensityForShadow(vec3 e,float v,float f,bool _,bool s,bool t,out CloudProperties i){vec3 C=e+vec3(0,_EarthRadius,0);
-i.density=0.;
-i.height=0.;
-i.sigmaT=0.;
-i.ambientOcclusion=1.;
-i.height=ComputeNormalizedCloudHeight(C);
-SampleCloudDensityStratus(C,v,f,_,s,t,i);
-}struct CloudResult{vec3 inScattering;
-float transmittance;
-float meanDistance;
-bool invalidRay;
-float tAPWeightedSum;
-float tAPWeightsSum;
+}
+void SampleCloudDensityCirrus(vec3 v, float e, float f, bool s, bool _, bool C, inout CloudProperties i) {
+    i.sigmaT = mix(.01, .12, CirrusCoverageData.y);
+    vec3 t = vec3(AnimateShapeNoisePosition(v).xzy/NOISE_TEXTURE_NORMALIZATION_FACTOR)*uShapeScale-vec3(_ShapeNoiseOffset.xy, _VerticalShapeNoiseOffset);
+    t += i.height*vec3(uWindDirection.xy, 0)*_AltitudeDistortion;
+    vec3 d = texture(CirrusRGB, t.xy).xyz;
+    float n = 0.;
+    n = CirrusCoverageData.z<.1?d.x:CirrusCoverageData.z>.9?d.z:d.y;
+    float g = CirrusCoverageData.x;
+    n = pow(n, 1.-DensityRemap(g, 0., 1., -.9, .9));
+    n *= DensityRemap(pow(g, 3.), 0., .5, 0., 1.);
+    i.density = n;
+}
+void SampleCloudDensity(vec3 e, float v, float f, bool _, bool s, bool t, out CloudProperties i) {
+    vec3 C = e+vec3(0, _EarthRadius, 0);
+    i.density = 0.;
+    i.height = 0.;
+    i.sigmaT = 0.;
+    i.ambientOcclusion = 1.;
+    i.height = ComputeNormalizedCloudHeight(C);
+    if(i.height<CIRRUS_HEIGHT_LAYER)SampleCloudDensityStratus(C, v, f, _, s, t, i);
+    else SampleCloudDensityCirrus(C, v, f, _, s, t, i);
+}
+void SampleCloudDensityForShadow(vec3 e, float v, float f, bool _, bool s, bool t, out CloudProperties i) {
+    vec3 C = e+vec3(0, _EarthRadius, 0);
+    i.density = 0.;
+    i.height = 0.;
+    i.sigmaT = 0.;
+    i.ambientOcclusion = 1.;
+    i.height = ComputeNormalizedCloudHeight(C);
+    SampleCloudDensityStratus(C, v, f, _, s, t, i);
+}
+struct CloudResult {
+    vec3 inScattering;
+    float transmittance;
+    float meanDistance;
+    bool invalidRay;
+    float tAPWeightedSum;
+    float tAPWeightsSum;
 };
-bool GetCloudVolumeIntersection_Light(vec3 v,vec3 f,out float i){vec2 _,e;
-RaySphereIntersection(v,f,_HighestCloudAltitude+_EarthRadius,_);
-bool t=RaySphereIntersection(v,f,_EarthRadius);
-i=_.x;
-return!t;
-}vec3 EvaluateSunLuminance(CloudProperties e,vec3 v,vec3 f,vec3 s,float _,vec2 C){float i=0.;
-vec3 t=vec3(0);
-float n=float(LightStepsCount);
-if(GetCloudVolumeIntersection_Light(v,f,i)){i=clamp(i,0.,n*LIGHT_STEP_MAXIMAL_SIZE);
-i+=5.f;
-float d=i/n,y=0.,b=0.;
-for(int u=0;
-u<LightStepsCount;
-u++){float m=d*(.25+float(u));
-vec3 g=v+f*m;
-CloudProperties x;
-SampleCloudDensity(g,3.f*float(u)/n,0.,true,true,false,x);
-y+=max(x.density*x.sigmaT,1e-6);
-b=m;
-}vec3 u=s*_,g=d*_ScatteringTint.xyz*y;
-for(int c=0;
-c<NUM_MULTI_SCATTERING_OCTAVES;
-++c){float x=PositivePow(_MultiScattering,c);
-vec3 m=exp(-g*x);
-t+=m*u*C[c]*x;
-}}return t;
-}vec3 EvaluateLightningLuminance(CloudProperties e,vec3 v){float f=float(LightStepsCount),i=0.;
-for(int _=0;
-_<4;
-_+=1){vec3 C=lightningPositions[_];
-float t=lightningStrengths[_],s=lightningRanges[_],n=length(C-v);
-vec3 x=normalize(C-v);
-if(n>=s||t==0.)continue;
-float y=0.,m=clamp(n,0.,f*LIGHT_STEP_MAXIMAL_SIZE),d=m/f;
-for(int u=0;
-u<LightStepsCount;
-u++){vec3 g=v+d*(float(u)+.25)*x;
-CloudProperties c;
-SampleCloudDensity(g,3.f*float(u)/f,0.,true,true,false,c);
-y+=max(c.density*c.sigmaT,1e-6);
-}float g=d*_ScatteringTint.x*y;
-i+=t*exp(-g*.25)*pow(1.-n/s,2.);
-}return i*vec3(1,.9,1);
-}void EvaluateCloud(CloudProperties v,EnvironmentLighting _,vec3 f,float e,float s,inout CloudResult i){float t=0.;
-if(v.height<CIRRUS_HEIGHT_LAYER)t=PowderEffect(v.density,_.cosAngle,cPowderEffectIntensity);
-float C=v.density*v.sigmaT,n=exp(-C*e);
-vec3 u=EvaluateSunColor(_,s);
-u=pow(u,vec3(1.3));
-vec3 d=EvaluateSunLuminance(v,f,_.sunDirection,u,t,_.phaseFunction);
-d+=mix(_.ambientTermBottom,_.ambientTermTop,v.height)*v.ambientOcclusion;
-vec3 m=d-d*n;
-i.inScattering+=m*i.transmittance;
-i.transmittance*=n;
-}float DensityFadeValue(float v){return saturate((v-_FadeInStart)/(_FadeInStart+_FadeInDistance));
-}float ErosionMipOffset(float v){return mix(0.,4.,saturate((v-MIN_EROSION_DISTANCE)/(MAX_EROSION_DISTANCE-MIN_EROSION_DISTANCE)));
-}CloudResult RaymarchingForCloud(CloudRayInfo v,bool f){CloudResult i;
-i.inScattering=vec3(0);
-i.transmittance=1.;
-i.meanDistance=_MaxCloudDistance;
-i.invalidRay=true;
-float e=float(PrimaryStepsCount);
-RayRange _;
-if(GetCloudVolumeIntersection(v.originWS,v.direction,v.insideClouds,v.toEarthCenter,_))if(v.maxRayLength>=_.start){i.meanDistance=0.;
-float t=min(_.distance,v.maxRayLength-_.start);
-vec3 s=v.originWS+_.start*v.direction,n=s+t*v.direction;
-v.envLighting=EvaluateEnvironmentLighting(v,s,n);
-float C=t/e;
-int u=0;
-float d=0.f;
-vec3 y=v.originWS+_.start*v.direction;
-float m=0.;
-bool g=true;
-int c=0;
-bool x=false;
-if(_.cirrusDistance>0.&&CirrusCoverageData.x>0.&&t>0.)x=true;
-for(;
-u<PrimaryStepsCount&&m<t||x;
-){if(x&&(u>=PrimaryStepsCount||m>=t))m=_.cirrusDistance,y=v.originWS+(_.start+m)*v.direction,g=true,x=false,LightStepsCount/=2,u=PrimaryStepsCount;
-bool b=u==0;
-float r=DensityFadeValue(_.start+m),S=ErosionMipOffset(_.start+m);
-if(g){CloudProperties E;
-SampleCloudDensity(y,0.f,S,false,false,b,E);
-E.density*=r;
-if(E.density>CLOUD_DENSITY_TRESHOLD){float R=i.transmittance*E.density;
-i.meanDistance+=(_.start+m)*R;
-d+=R;
-float P=i.transmittance;
-i.tAPWeightedSum+=m*P;
-i.tAPWeightsSum+=P;
-float a=clamp(m/t,0.,1.);
-EvaluateCloud(E,v.envLighting,y,C,a,i);
-i.inScattering+=i.transmittance*EvaluateLightningLuminance(E,y);
-if(i.transmittance<.003){i.transmittance=0.;
-break;
-}c=0;
-}else c++;
-if(c==EMPTY_STEPS_BEFORE_LARGE_STEPS)g=false;
-float R=float(u),z=mix(v.jitterOffset,1.,saturate(R));
-y+=v.direction*C*z;
-m+=C*z;
-}else{CloudProperties E;
-SampleCloudDensity(y,1.f,0.,true,false,b,E);
-E.density*=r;
-if(E.density<CLOUD_DENSITY_TRESHOLD)y+=v.direction*C*2.f,m+=C*2.f;
-else y-=v.direction*C,m-=C,g=true,c=0;
-}u++;
-}if(i.meanDistance==0.)i.invalidRay=true;
-else i.meanDistance/=d,i.invalidRay=false;
-if(i.invalidRay)i.meanDistance=_.start+_.distance;
-else{float E=i.meanDistance,b=i.transmittance,S=1.-b;
-vec3 R=v.originWS+E*v.direction;
-float a=float(numScatteringSteps);
-vec3 r=vec3(1);
-if(gAerialPerspectiveEnabled){vec4 P=raymarchScattering(tSampler,msSampler,viewPos,v.direction,_LightDirection,E/1e3,a);
-P.xyz=P.xyz*_LightColor;
-P.xyz*=_LightIntensity;
-i.inScattering=P.xyz*S+P.w*i.inScattering;
-}vec4 P=CalculateHeightFog(E*v.direction);
-i.inScattering=P.xyz*S+P.w*i.inScattering;
-}}return i;
-}vec4 RaymarchingForCloudShadow(vec3 v,vec3 f){float i=1.f,_=FLT_MAX,e=0.;
-bool t=false;
-vec4 C=vec4(0,1,0,1);
-vec2 s,n;
-RaySphereIntersection2(v,f,_HighestCloudAltitude+_EarthRadius,s);
-int u=RaySphereIntersection(v,f,uLowestCloudAltitude+_EarthRadius,n);
-if(u!=0){float m=s.x,g=n.x-s.x,y=g/16.;
-for(int c=1;
-c<16;
-++c){float x=m+y*float(c);
-vec3 d=v+f*x;
-CloudCoverageData E;
-GetCloudCoverageData(d,E);
-CloudProperties r;
-SampleCloudDensityForShadow(d,0.,0.,true,true,c==1,r);
-if(r.density>CLOUD_DENSITY_TRESHOLD){_=min(_,m+y*float(c-1));
-e=max(e,m+y*float(c));
-vec3 R=exp(-_ScatteringTint.xyz*r.density*r.sigmaT*y);
-i*=Luminance(R);
-t=true;
-}}}return t?vec4(1./_,mix(1.-cShadowIntensity,1.,i),1./e,1):C;
-}float EvaluateFinalTransmittance(vec3 v,float e){float t=Luminance(v),f=t/(1.+t)*e;
+bool GetCloudVolumeIntersection_Light(vec3 v, vec3 f, out float i) {
+    vec2 _, e;
+    RaySphereIntersection(v, f, _HighestCloudAltitude+_EarthRadius, _);
+    bool t = RaySphereIntersection(v, f, _EarthRadius);
+    i = _.x;
+    return!t;
+}
+vec3 EvaluateSunLuminance(CloudProperties e, vec3 v, vec3 f, vec3 s, float _, vec2 C) {
+    float i = 0.;
+    vec3 t = vec3(0);
+    float n = float(LightStepsCount);
+    if(GetCloudVolumeIntersection_Light(v, f, i)) {
+        i = clamp(i, 0., n*LIGHT_STEP_MAXIMAL_SIZE);
+        i += 5.f;
+        float d = i/n, y = 0., b = 0.;
+        for(int u = 0;
+        u<LightStepsCount;
+        u++) {
+            float m = d*(.25+float(u));
+            vec3 g = v+f*m;
+            CloudProperties x;
+            SampleCloudDensity(g, 3.f*float(u)/n, 0., true, true, false, x);
+            y += max(x.density*x.sigmaT, 1e-6);
+            b = m;
+        }
+        vec3 u = s*_, g = d*_ScatteringTint.xyz*y;
+        for(int c = 0;
+        c<NUM_MULTI_SCATTERING_OCTAVES;
+        ++c) {
+            float x = PositivePow(_MultiScattering, c);
+            vec3 m = exp(-g*x);
+            t += m*u*C[c]*x;
+        }
+
+    }
+    return t;
+}
+vec3 EvaluateLightningLuminance(CloudProperties e, vec3 v) {
+    float f = float(LightStepsCount), i = 0.;
+    for(int _ = 0;
+    _<4;
+    _ += 1) {
+        vec3 C = lightningPositions[_];
+        float t = lightningStrengths[_], s = lightningRanges[_], n = length(C-v);
+        vec3 x = normalize(C-v);
+        if(n >= s||t == 0.)continue;
+        float y = 0., m = clamp(n, 0., f*LIGHT_STEP_MAXIMAL_SIZE), d = m/f;
+        for(int u = 0;
+        u<LightStepsCount;
+        u++) {
+            vec3 g = v+d*(float(u)+.25)*x;
+            CloudProperties c;
+            SampleCloudDensity(g, 3.f*float(u)/f, 0., true, true, false, c);
+            y += max(c.density*c.sigmaT, 1e-6);
+        }
+        float g = d*_ScatteringTint.x*y;
+        i += t*exp(-g*.25)*pow(1.-n/s, 2.);
+    }
+    return i*vec3(1, .9, 1);
+}
+void EvaluateCloud(CloudProperties v, EnvironmentLighting _, vec3 f, float e, float s, inout CloudResult i) {
+    float t = 0.;
+    if(v.height<CIRRUS_HEIGHT_LAYER)t = PowderEffect(v.density, _.cosAngle, cPowderEffectIntensity);
+    float C = v.density*v.sigmaT, n = exp(-C*e);
+    vec3 u = EvaluateSunColor(_, s);
+    u = pow(u, vec3(1.3));
+    vec3 d = EvaluateSunLuminance(v, f, _.sunDirection, u, t, _.phaseFunction);
+    d += mix(_.ambientTermBottom, _.ambientTermTop, v.height)*v.ambientOcclusion;
+    vec3 m = d-d*n;
+    i.inScattering += m*i.transmittance;
+    i.transmittance *= n;
+}
+float DensityFadeValue(float v) {
+    return saturate((v-_FadeInStart)/(_FadeInStart+_FadeInDistance));
+}
+float ErosionMipOffset(float v) {
+    return mix(0., 4., saturate((v-MIN_EROSION_DISTANCE)/(MAX_EROSION_DISTANCE-MIN_EROSION_DISTANCE)));
+}
+CloudResult RaymarchingForCloud(CloudRayInfo v, bool f) {
+    CloudResult i;
+    i.inScattering = vec3(0);
+    i.transmittance = 1.;
+    i.meanDistance = _MaxCloudDistance;
+    i.invalidRay = true;
+    float e = float(PrimaryStepsCount);
+    RayRange _;
+    if(GetCloudVolumeIntersection(v.originWS, v.direction, v.insideClouds, v.toEarthCenter, _))if(v.maxRayLength >= _.start) {
+        i.meanDistance = 0.;
+        float t = min(_.distance, v.maxRayLength-_.start);
+        vec3 s = v.originWS+_.start*v.direction, n = s+t*v.direction;
+        v.envLighting = EvaluateEnvironmentLighting(v, s, n);
+        float C = t/e;
+        int u = 0;
+        float d = 0.f;
+        vec3 y = v.originWS+_.start*v.direction;
+        float m = 0.;
+        bool g = true;
+        int c = 0;
+        bool x = false;
+        if(_.cirrusDistance>0.&&CirrusCoverageData.x>0.&&t>0.)x = true;
+        for(;
+        u<PrimaryStepsCount&&m<t||x;
+        ) {
+            if(x&&(u >= PrimaryStepsCount||m >= t))m = _.cirrusDistance, y = v.originWS+(_.start+m)*v.direction, g = true, x = false, LightStepsCount /= 2, u = PrimaryStepsCount;
+            bool b = u == 0;
+            float r = DensityFadeValue(_.start+m), S = ErosionMipOffset(_.start+m);
+            if(g) {
+                CloudProperties E;
+                SampleCloudDensity(y, 0.f, S, false, false, b, E);
+                E.density *= r;
+                if(E.density>CLOUD_DENSITY_TRESHOLD) {
+                    float R = i.transmittance*E.density;
+                    i.meanDistance += (_.start+m)*R;
+                    d += R;
+                    float P = i.transmittance;
+                    i.tAPWeightedSum += m*P;
+                    i.tAPWeightsSum += P;
+                    float a = clamp(m/t, 0., 1.);
+                    EvaluateCloud(E, v.envLighting, y, C, a, i);
+                    i.inScattering += i.transmittance*EvaluateLightningLuminance(E, y);
+                    if(i.transmittance<.003) {
+                        i.transmittance = 0.;
+                        break;
+                    }
+                    c = 0;
+                }
+                else c++;
+                if(c == EMPTY_STEPS_BEFORE_LARGE_STEPS)g = false;
+                float R = float(u), z = mix(v.jitterOffset, 1., saturate(R));
+                y += v.direction*C*z;
+                m += C*z;
+            }
+            else {
+                CloudProperties E;
+                SampleCloudDensity(y, 1.f, 0., true, false, b, E);
+                E.density *= r;
+                if(E.density<CLOUD_DENSITY_TRESHOLD)y += v.direction*C*2.f, m += C*2.f;
+                else y -= v.direction*C, m -= C, g = true, c = 0;
+            }
+            u++;
+        }
+        if(i.meanDistance == 0.)i.invalidRay = true;
+        else i.meanDistance /= d, i.invalidRay = false;
+        if(i.invalidRay)i.meanDistance = _.start+_.distance;
+        else {
+            float E = i.meanDistance, b = i.transmittance, S = 1.-b;
+            vec3 R = v.originWS+E*v.direction;
+            float a = float(numScatteringSteps);
+            vec3 r = vec3(1);
+            if(gAerialPerspectiveEnabled) {
+                vec4 P = raymarchScattering(tSampler, msSampler, viewPos, v.direction, _LightDirection, E/1e3, a);
+                P.xyz = P.xyz*_LightColor;
+                P.xyz *= _LightIntensity;
+                i.inScattering = P.xyz*S+P.w*i.inScattering;
+            }
+            vec4 P = CalculateHeightFog(E*v.direction);
+            i.inScattering = P.xyz*S+P.w*i.inScattering;
+        }
+    }
+    return i;
+}
+vec4 RaymarchingForCloudShadow(vec3 v, vec3 f) {
+    float i = 1.f, _ = FLT_MAX, e = 0.;
+    bool t = false;
+    vec4 C = vec4(0, 1, 0, 1);
+    vec2 s, n;
+    RaySphereIntersection2(v, f, _HighestCloudAltitude+_EarthRadius, s);
+    int u = RaySphereIntersection(v, f, uLowestCloudAltitude+_EarthRadius, n);
+    if(u != 0) {
+        float m = s.x, g = n.x-s.x, y = g/16.;
+        for(int c = 1;
+        c<16;
+        ++c) {
+            float x = m+y*float(c);
+            vec3 d = v+f*x;
+            CloudCoverageData E;
+            GetCloudCoverageData(d, E);
+            CloudProperties r;
+            SampleCloudDensityForShadow(d, 0., 0., true, true, c == 1, r);
+            if(r.density>CLOUD_DENSITY_TRESHOLD) {
+                _ = min(_, m+y*float(c-1));
+                e = max(e, m+y*float(c));
+                vec3 R = exp(-_ScatteringTint.xyz*r.density*r.sigmaT*y);
+                i *= Luminance(R);
+                t = true;
+            }
+
+        }
+    }
+    return t?vec4(1./_, mix(1.-cShadowIntensity, 1., i), 1./e, 1):C;
+}
+float EvaluateFinalTransmittance(vec3 v,float e){float t=Luminance(v),f=t/(1.+t)*e;
 f/=1.-f;
 return t>0.?mix(e,f/t,cImprovedTransmittanceBlend):e;
 }void prepareVolumetricCloudUtities(){_HighestCloudAltitude=uLowestCloudAltitude+uCloudThickness;
