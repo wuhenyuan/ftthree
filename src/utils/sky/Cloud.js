@@ -337,6 +337,7 @@ export default class Cloud extends EventDispatcher {
     };
 
     this._cloudMesh.material = this._cloudsMaterial;
+    this._cloudMesh.renderOrder = 9998;
 
     // shadow
     this._cloudShadowTexture = new WebGLRenderTarget(
@@ -721,7 +722,7 @@ export default class Cloud extends EventDispatcher {
     // let loader2 = new FileLoader();
     // loader2.setResponseType('arraybuffer');
     this._cloudMesh.frustumCulled = false;
-    this._cloudMesh.renderOrder = 9999;
+    this._cloudMesh.renderOrder = 9998;
 
     const path = this._sky.publicPath;
 

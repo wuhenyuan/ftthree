@@ -364,6 +364,7 @@ vec3 raymarchScatteringOutside(sampler2D TLUT, sampler2D MSLUT,
  vec3 scatteringIntegral = (inScattering - inScattering * sampleTransmittance) / (extinction+0.0000001);
  lum += scatteringIntegral*transmittance;
  transmittance *= sampleTransmittance;
+ 
  }
  return lum;
 }

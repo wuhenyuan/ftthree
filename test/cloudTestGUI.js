@@ -30,6 +30,12 @@ window.app = app;
 // 接入相关参数
 const { sky } = app.sky;
 const gui = new GUI();
+console.log(gui);
+// 将 GUI 放到屏幕左侧
+gui.domElement.style.position = 'fixed';
+gui.domElement.style.top = '0';
+gui.domElement.style.left = '0';
+gui.domElement.style.zIndex = '1000';
 const skyFolder = gui.addFolder('天空');
 
 const params = {

@@ -91,10 +91,10 @@ export default class SkyManager {
         : `./assets/assets/scene/skyTextures/`
     );
     this.node.add(this.skyMesh);
+    this.node.add(this.fogMesh);
     this.node.add(this.cloudMesh);
     this.node.add(this.sky.sunLight.sunLight);
 
-    this.update(params);
     const { size } = this.app;
     this.resize(size[0], size[1]);
 
@@ -120,35 +120,42 @@ export default class SkyManager {
         fogMaxViewHeight: 65536,
         fogColorAffectedByAtmosphere: false, // 颜色受大气影响
         ExponentialFogParameters: new Vector4(2.0, 5.0, 10.0, 0.0), // 主要雾：密度、高度衰减、最大观测高度、开始距离
-        ExponentialFogParameters2: new Vector4(0.001, 5.0, 0.5, 15.0), // 次要雾：密度、高度衰减、颜色受大气影响、高度偏移
-        ExponentialFogParameters3: new Vector4(0.8, 0.1, 0.3, 0.0), // 最大不透明度、颜色受太阳影响、体积雾消光范围、结束距离
+        ExponentialFogParameters2: new Vector4(0.001, 5.0, 0.0, 15.0), // 次要雾：密度、高度衰减、消光范围、高度偏移
+        ExponentialFogParameters3: new Vector4(0.8, 0.1, 0.0, 0.0), // 最大不透明度、颜色受太阳影响、颜色受大气影响、结束距离
         ExponentialFogColorParameter: new Vector4(0.8, 0.8, 0.8, 0.0), // 主要雾颜色 (RGB) 和最小不透明度
         DirectionalInscatteringColor: new Vector4(0.9, 0.9, 1.0, 16.0), // 入射光散射颜色 (RGB) 和散射强度
         InscatteringLightDirection: new Vector4(1.0, 0.0, 0.0, 50.0), // 主光方向 (XYZ) 和散射起始距离
-        volumetricFogEnabled: 1.0, // 是否开启体积雾
+        volumetricFogEnabled: 0.0, // 是否开启体积雾
+        volumetricFogColor: new Color('#fcc522'),
         volumetricFogLUT: null, // LUT 纹理
         gridZParams: new Vector3(0.1, 0.2, 0.3), // 网格深度参数
-        lutDepth: 32
+        lutDepth: 32, // LUT 深度
+        SunOnGroundColor: this.sky.sunLight.sunLight.color, // 太阳光颜色
+        mainLightDirection: this.sky.mainLightDirection, // 主光方向
+        uDistantSkyLut: null, // 远处天空LUT
+        mainLightIntensity: this.sky.mainLightIntensity // 主光强度
       }
     };
-
+    this.update(params);
+    console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
   }
 
   initEvent() {
     this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
       if (ev.progress < 1) return;
-      // this.initFogs();
+      console.log('fogsParams', this.weatherGlobalConfig.fogs);
+      this.initFogs();
     });
   }
 
+  /** 注册材质雾插件 */
   initFogs() {
     const registeredMaterials = new WeakSet();
     this.app.scene.traverse(el => {
       if (el.isMesh) {
         const { material } = el;
-
-        if (material && !registeredMaterials.has(material)) {
+        if (material && !registeredMaterials.has(material) && !material.isShaderMaterial) {
           if (!material._pluginManager || !material._pluginManager.pluginInstalled(`FogPlugin`)) {
             RegisterMaterialPlugin.register(material, 'Fog', this.app);
           }
@@ -185,10 +192,11 @@ export default class SkyManager {
     this.enabled = _configCache.enabled;
     this.updateCloud(_configCache);
     this.updateSky(_configCache);
+    this.updateFog();
   }
 
   updateCloud(config) {
-    const scaleFactor = 10000.0; // 缩放因子
+    // const scaleFactor = 10000.0; // 缩放因子
 
     const { cloud } = this.sky;
 
@@ -341,7 +349,41 @@ export default class SkyManager {
     atmosphere.mieAnisotropy = mieAnisotropy;
   }
 
-  updateFog() {}
+  updateFog() {
+    const { fogs } = this.weatherGlobalConfig;
+    const { fog } = this.sky;
+
+    fog.fogColor = fogs.fogColor;
+    fog.fogDensity = fogs.fogDensity;
+    fog.fogHeightDecay = fogs.fogHeightDecay;
+    fog.fogHeightOffset = fogs.fogHeightOffset;
+    fog.fogMaxOpacity = fogs.fogMaxOpacity;
+    fog.fogStartDistance = fogs.fogStartDistance;
+    fog.fogEndDistance = fogs.fogEndDistance;
+    fog.fogMaxViewHeight = fogs.fogMaxViewHeight;
+    fog.fogColorAffectedByAtmosphere = fogs.fogColorAffectedByAtmosphere;
+    fog.ExponentialFogParameters = fogs.ExponentialFogParameters;
+    fog.ExponentialFogParameters2 = fogs.ExponentialFogParameters2;
+    fog.ExponentialFogParameters3 = fogs.ExponentialFogParameters3;
+    fog.exponentialFogColorParameter = fogs.ExponentialFogColorParameter;
+    fog.DirectionalInscatteringColor = fogs.DirectionalInscatteringColor;
+    fog.InscatteringLightDirection = fogs.InscatteringLightDirection;
+    fog._volumetricFogEnabled = fogs.volumetricFogEnabled; // 是否开启体积雾
+    // fog.volumetricFogLUT = fogs.volumetricFogLUT;
+
+    fog.gridZParams = fogs.gridZParams;
+    fog.LUTDepth = fogs.lutDepth;
+
+    fogs.volumetricFogLUT = fog.volumetricFogLUT;
+    fogs.uDistantSkyLut = this.sky.atmosphere._distantSkyLUT.texture;
+
+    // 是否开启体积雾
+    if (fogs.volumetricFogEnabled === 1.0) {
+      // fog.setEnabled(true);
+    } else {
+      // fog.setEnabled(false);
+    }
+  }
 
   resize(w, h) {
     if (this.sky) this.sky.resize(w, h);
@@ -355,6 +397,10 @@ export default class SkyManager {
         this.sky.cloud._worleyNoise.source.data = null;
       }
     }
+  }
+
+  get fogMesh() {
+    return this.sky.fogMesh;
   }
 
   get skyMesh() {

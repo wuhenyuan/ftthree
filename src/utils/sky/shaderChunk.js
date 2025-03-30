@@ -2371,14 +2371,14 @@ const scatteringUniforms = {
   gMultiScatteringFactor: { value: null }
 };
 
-const fogUniforms = {
-  ExponentialFogParameters: { value: null },
-  ExponentialFogParameters2: { value: null },
-  ExponentialFogParameters3: { value: null },
-  ExponentialFogColorParameter: { value: null },
-  InscatteringLightDirection: { value: null },
-  DirectionalInscatteringColor: { value: null }
-};
+// const fogUniforms = {
+//   ExponentialFogParameters: { value: null },
+//   ExponentialFogParameters2: { value: null },
+//   ExponentialFogParameters3: { value: null },
+//   ExponentialFogColorParameter: { value: null },
+//   InscatteringLightDirection: { value: null },
+//   DirectionalInscatteringColor: { value: null }
+// };
 
 const cloudOptionUniforms = {
   densityMultiplier: { value: null },
@@ -3359,7 +3359,7 @@ uniform float useRightHandedSystem;
 
 uniform sampler2D _DistantSkyLut;
 
-#include <HeightFogCommon>
+// #include <HeightFogCommon>
 
 uniform sampler2D _OwenScrambledTexture;
 uniform sampler2D _RankingTileXSPP;
@@ -3619,7 +3619,7 @@ uniform float skyExposure;
 #include <SkyUtities>
 #include <AtmosphereCommon>
 
-#include <HeightFogCommon>
+// #include <HeightFogCommon>
 
 #include <VolumetricCloudUtities>
 

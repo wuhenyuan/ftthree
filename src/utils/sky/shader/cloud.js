@@ -1,6 +1,7 @@
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { skyCommonUniforms, scatteringUniforms, vertexShader } from './common';
 import { Matrix4, Vector4 } from 'three';
+import { fogUniforms } from './fog';
 
 export const cloudOptionUniforms = {
   // 云密度乘数
@@ -47,7 +48,7 @@ export const cloudTrace = {
     // ...UniformsUtils.clone(cloudOptionUniforms),
     // ...UniformsUtils.clone( fogUniforms ),
 
-    // ...fogUniforms,
+    ...fogUniforms,
     ...skyCommonUniforms,
     ...scatteringUniforms,
     ...cloudOptionUniforms,
@@ -76,8 +77,8 @@ export const cloudTrace = {
     CirrusRGB: { value: null },
     DensityRGB: { value: null },
     uBlueNoise: { value: null },
-    uDistantSkyLut: { value: null }
-    // volumetricFogLUT: {value:null}
+    uDistantSkyLut: { value: null },
+    volumetricFogLUT: { value: null }
   },
   vertexShader,
 
@@ -584,6 +585,7 @@ void main() {
  }
  vec4 color = vec4(1e20);
  mainImage( color, gl_FragCoord.xyz );
+
  gl_FragColor = color;
 //  #ifdef PREPASS
 //  gl_FragData[0] = gl_FragColor;
@@ -809,9 +811,9 @@ export const cloudReflection = {
   uniforms: {
     // ...UniformsUtils.clone(scatteringUniforms),
     // ...UniformsUtils.clone(cloudOptionUniforms),
-    // ...UniformsUtils.clone( fogUniforms ),
+    // ...UniformsUtils.clone(fogUniforms),
 
-    // ...fogUniforms,
+    ...fogUniforms,
     ...skyCommonUniforms,
     ...scatteringUniforms,
     ...cloudOptionUniforms,
@@ -839,8 +841,8 @@ export const cloudReflection = {
     CirrusRGB: { value: null },
     DensityRGB: { value: null },
     uBlueNoise: { value: null },
-    uDistantSkyLut: { value: null }
-    // volumetricFogLUT: {value:null}
+    uDistantSkyLut: { value: null },
+    volumetricFogLUT: { value: null }
   },
 
   vertexShader,

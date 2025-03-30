@@ -258,7 +258,7 @@ export default class WeatherProxy2 extends BaseProxy {
       if (el.isMesh) {
         const { material } = el;
 
-        if (material && material.name !== 'GPUComputationShader' && !material.isSpriteMaterial) {
+        if (material && material.name !== 'GPUComputationShader' && !material.isSpriteMaterial && !material.isShaderMaterial) {
           if (!registeredMaterials.has(material)) {
             if (
               !material._pluginManager ||
@@ -294,7 +294,7 @@ export default class WeatherProxy2 extends BaseProxy {
       if (el.isMesh) {
         const { material } = el;
 
-        if (material && material._pluginManager) {
+        if (material && material._pluginManager ) {
           if (material._pluginManager.pluginInstalled(pluginName)) {
             const plugin = material._pluginManager.getPluginByName(pluginName);
             if (plugin) {

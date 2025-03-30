@@ -75,7 +75,7 @@ export default class Fogs extends MaterialPluginBase {
         },
         {
           name: 'ExponentialFogColorParameter',
-          size: 1,
+          size: 4,
           value: () => {
             return weatherGlobalConfig.fogs.ExponentialFogColorParameter; // 主要雾颜色 (RGB) 和最小不透明度
           },
@@ -83,7 +83,7 @@ export default class Fogs extends MaterialPluginBase {
         },
         {
           name: 'DirectionalInscatteringColor',
-          size: 1,
+          size: 3,
           value: () => {
             return weatherGlobalConfig.fogs.DirectionalInscatteringColor; // 入射光散射颜色 (RGB) 和散射强度
           },
@@ -91,15 +91,15 @@ export default class Fogs extends MaterialPluginBase {
         },
         {
           name: 'InscatteringLightDirection',
-          size: 1,
+          size: 4,
           value: () => {
-            return weatherGlobalConfig.fogs.DirectionalInscatteringColor; // 主光方向 (XYZ) 和散射起始距离
+            return weatherGlobalConfig.fogs.InscatteringLightDirection; // 主光方向 (XYZ) 和散射起始距离
           },
           type: 'vec4'
         },
         {
           name: 'volumetricFogEnabled',
-          size: 1,
+          size: 428,
           value: () => {
             return weatherGlobalConfig.fogs.volumetricFogEnabled; // 是否开启体积雾
           },
@@ -107,10 +107,11 @@ export default class Fogs extends MaterialPluginBase {
         },
         {
           name: 'volumetricFogLUT',
-          size: 1,
+          size: 544,
           value: () => {
             return weatherGlobalConfig.fogs.volumetricFogLUT; // 体积雾lut
-          }
+          },
+          type: 'sampler2D'
         },
         {
           name: 'gridZParams',
@@ -125,6 +126,44 @@ export default class Fogs extends MaterialPluginBase {
           size: 1,
           value: () => {
             return weatherGlobalConfig.fogs.lutDepth; // lut切片数
+          }
+        },
+        {
+          name:'SunOnGroundColor',
+          size: 3,
+          value:()=>{
+            return weatherGlobalConfig.fogs.SunOnGroundColor; // 太阳在地面上的颜色
+          },
+          type: 'vec3'
+        },
+        {
+          name:'mainLightDirection',
+          size: 3,
+          value:()=>{
+            return weatherGlobalConfig.fogs.mainLightDirection; // 主光方向
+          },
+          type: 'vec3'
+        },
+        {
+          name:'uDistantSkyLut',
+          size: 455,
+          value:()=>{
+            return weatherGlobalConfig.fogs.uDistantSkyLut; // 远景天空lut
+          }
+        },
+        {
+          name: 'mainLightIntensity',
+          size:1,
+          value:()=>{
+            return weatherGlobalConfig.fogs.mainLightIntensity
+          },
+          type: 'float'
+        },
+        {
+          name: 'volumetricFogColor',
+          size: 3,
+          value:()=>{
+            return weatherGlobalConfig.fogs.volumetricFogColor
           }
         }
       ],
@@ -161,6 +200,7 @@ export default class Fogs extends MaterialPluginBase {
             varying float vFogDepth;
             varying vec3  vFogWorldPosition;
             varying mat4 vViewProjectionForFog;
+  
           
 
               #ifndef PERMUTATION_SUPPORT_FOG_INSCATTERING_TEXTURE
@@ -185,9 +225,10 @@ export default class Fogs extends MaterialPluginBase {
               //     #define FogStructISR OpaqueBasePass.Shared.FogISR
               //     #endif
               // #endif
-              // precision highp sampler3D;
+              precision highp sampler3D;
               const float UE_FLT_EPSILON = 0.001f;
               const float UE_FLT_EPSILON2 = 0.01f;
+              // const float PI_sky  = 3.1415926;
 
               uniform float fogDensity;
           
@@ -197,6 +238,7 @@ export default class Fogs extends MaterialPluginBase {
               // uniform vec4 ExponentialFogParameters3;
               // uniform mat4 viewProjectionForFog;
               // uniform float volumetricFogEnabled;
+              // uniform sampler3D volumetricFogLUT;
 
               const float SkyAtmosphereHeightFogContribution = 1.;
 
@@ -204,38 +246,31 @@ export default class Fogs extends MaterialPluginBase {
                   return X * X;
               }
 
+              #include <SkyUtities>
+
+              vec3 getValFromDistantSkyLUT(sampler2D tex, vec3 sunDir){
+                  vec3 up = vec3(0.,1.,0.);
+                  float sunCosZenithAngle = dot(sunDir, up);
+                  vec2 uv = vec2(clamp(0.5 + 0.5*sunCosZenithAngle, 0.0, 1.0), 0.5);
+                  return texture(tex, uv).rgb;
+              }
+          
+
               const vec3 SkyAtmosphereAmbientContributionColorScale = vec3(1.);
 
               // 大气影响雾的颜色
-              vec3 ComputeInscatteringColor(vec3 CameraToReceiver, float CameraToReceiverLength){
+              vec3 ComputeInscatteringColor(vec3 CameraToReceiver, float CameraToReceiverLength,vec3 fogColor){
                   vec3 Inscattering = fogColor; //主要雾颜色
 
                   // 体积雾开启消光范围
                   if(ExponentialFogParameters3.z > 0.){
-                      // Inscattering += SkyAtmosphereAmbientContributionColorScale.rgb * SkyAtmosphereHeightFogContribution * getValFromDistantSkyLUT(uDistantSkyLut, mainLightDirection).rgb * 5.;
+                      Inscattering += SkyAtmosphereAmbientContributionColorScale.rgb * SkyAtmosphereHeightFogContribution * getValFromDistantSkyLUT(uDistantSkyLut, mainLightDirection).rgb * 5.;
                   }
 
-                  // return Inscattering * mainLightIntensity / 5.;
-                  return Inscattering;
+                  return Inscattering * mainLightIntensity / 5.;
+                  // return Inscattering;
               }
 
-
-              // 优化后的Line Integral计算
-              // float CalculateLineIntegralShared(float FogHeightFalloff, float RayDirectionY, float RayOriginTerms){
-              //     float Falloff = max(-127.0f, FogHeightFalloff * RayDirectionY); 
-              //     float Log2 = log(2.0);
-
-              //     float Log2Squared = log(2.0) * log(2.0);
-                  
-              //     // 如果Falloff非常小，直接使用泰勒展开，否则使用指数衰减
-              //     if (abs(Falloff) > 1e-6) {
-              //         float LineIntegral = (1.0f - exp2(-Falloff)) / Falloff;
-              //         return RayOriginTerms * LineIntegral;
-              //     } else {
-              //         float LineIntegralTaylor = Log2 - ( 0.5 * Log2Squared ) * Falloff;
-              //         return RayOriginTerms * LineIntegralTaylor;
-              //     }
-              // }
 
               float CalculateLineIntegralShared(float FogHeightFalloff, float RayDirectionY, float RayOriginTerms){
                   float Falloff = max(-127.0f, FogHeightFalloff * RayDirectionY); 
@@ -249,7 +284,7 @@ export default class Fogs extends MaterialPluginBase {
                   float MaxWorldObserverHeight = ExponentialFogParameters.z;// 最大观测高度
 
                   // 限制最大最大观测高度()
-                  vec3 WorldObserverOrigin = vec3(-cameraPosition.x, min(cameraPosition.y, MaxWorldObserverHeight),cameraPosition.z); 
+                  vec3 WorldObserverOrigin = vec3(cameraPosition.x, min(cameraPosition.y, MaxWorldObserverHeight),cameraPosition.z); 
 
 
                   // threejs中的vDepth ?
@@ -317,20 +352,21 @@ export default class Fogs extends MaterialPluginBase {
 
 
                   // 受大气颜色影响
-                  vec3 InscatteringColor = ComputeInscatteringColor(CameraToReceiver, CameraToReceiverLength);
+                  vec3 InscatteringColor = ComputeInscatteringColor(CameraToReceiver, CameraToReceiverLength,fogColor);
                   vec3 DirectionalInscattering = vec3(0.);
               
-                  // 散射起始距离
+                  // 散射起始距离 (结合大气散射)
                   // if (InscatteringLightDirection.w >= 0.){
                   //     const float UniformPhaseFunction = 1.0f / (4.0f*PI_sky);
                   //     vec3 localDirectionalInscatteringColor;
                   //     vec3 localDirectionalLightInscattering;
+                  //     vec3 DirInscatteringColor = DirectionalInscatteringColor.xyz;
                       
                   //     if(ExponentialFogParameters3.z > 0.){
                       
-                  //         localDirectionalInscatteringColor = DirectionalInscatteringColor.xyz + SkyAtmosphereHeightFogContribution * SunOnGroundColor.rgb * UniformPhaseFunction;
+                  //         localDirectionalInscatteringColor = DirInscatteringColor + SkyAtmosphereHeightFogContribution * SunOnGroundColor.rgb * UniformPhaseFunction;
                   //     }else{
-                  //         localDirectionalInscatteringColor = DirectionalInscatteringColor.xyz;
+                  //         localDirectionalInscatteringColor = DirInscatteringColor;
                   //     }
                   //     localDirectionalLightInscattering = localDirectionalInscatteringColor * pow(saturate(dot(CameraToReceiverNormalized, mainLightDirection.xyz)), DirectionalInscatteringColor.w);
                       
@@ -341,25 +377,29 @@ export default class Fogs extends MaterialPluginBase {
                       
                   //     DirectionalInscattering = localDirectionalLightInscattering * (1. - DirectionalInscatteringFogFactor);
                   // }
-              
+
                   float ExpFogFactor = max(saturate(exp2(-ExponentialHeightLineIntegral*0.001)), MinFogOpacity);
           
                   if (ExponentialFogParameters3.w > 0. && CameraToReceiverLength > ExponentialFogParameters3.w){
                       ExpFogFactor = 1.;
                       DirectionalInscattering = vec3(0.);
                   }
-                  vec3 FogColor = (InscatteringColor) * (1. - ExpFogFactor) + DirectionalInscattering;
+                  vec3 FogColor = (InscatteringColor) * (1. - ExpFogFactor) + DirectionalInscattering * 0.001;
 
                   return vec4(max(FogColor, vec3(0.)), ExpFogFactor);
-                  // return 1.0-ExpFogFactor;
               }
 
+              // 结合体积雾
               vec4 combineVolumetricFog( vec4 globalFog, vec3 volumnUV ) {
-                  vec4 volumetricFogLookup = vec4( 0.0, 0.0, 0.0, 1.0 ); //
-                  if ( volumetricFogEnabled == 1.0 ) {
-                      // volumetricFogLookup = texture( volumetricFogLUT, volumnUV );
+                  vec4 volumetricFogLookup = vec4( 0.0, 0.0, 0.0, 1.0 ); 
+                  if ( volumetricFogEnabled == 1.0 ) { // 是否开启体积雾
+                     volumetricFogLookup = texture(volumetricFogLUT, volumnUV.xy);
+                     // 使用外部颜色调节体积雾的颜色
+                      //  volumetricFogLookup.rgb = mix(volumetricFogLookup.rgb, volumetricFogColor, 0.1);
+                      //  volumetricFogLookup.rgb = volumetricFogLookup.rgb;
                   }
-                  return vec4( globalFog.rgb + volumetricFogLookup.rgb, globalFog.a * volumetricFogLookup.a );
+                  // return volumetricFogLookup;
+                  return vec4( globalFog.rgb + volumetricFogLookup.rgb, globalFog.a * volumetricFogLookup.a);
               }
 
               vec4 calculateHeightFogWithCoord(vec3 WorldPositionRelativeToCamera, vec3 uvDepth ){
@@ -374,12 +414,12 @@ export default class Fogs extends MaterialPluginBase {
                   // 计算高度线性雾和不透明度
                   vec4 HeightFogInscatteringAndOpacity = GetExponentialHeightFog(WorldPositionRelativeToCamera, ExcludeDistance);
 
-                  return HeightFogInscatteringAndOpacity;
+                  // return HeightFogInscatteringAndOpacity; // 不开启体积雾
 
-                  // float zSlice = log2( uvDepth.z * gridZParams.x + gridZParams.y ) * gridZParams.z;
-                  // // 合并高度线性雾和体积雾
-                  // vec4 FogInscatteringAndOpacity = combineVolumetricFog( HeightFogInscatteringAndOpacity, vec3( uvDepth.xy, min( 1.0, zSlice / float( lutDepth ) ) ) );
-                  // return FogInscatteringAndOpacity;
+                  float zSlice = log2( uvDepth.z * gridZParams.x + gridZParams.y ) * gridZParams.z;
+                  // 合并高度线性雾和体积雾
+                  vec4 FogInscatteringAndOpacity = combineVolumetricFog( HeightFogInscatteringAndOpacity, vec3( uvDepth.xy, min( 1.0, zSlice / float( lutDepth ) ) ) );
+                  return FogInscatteringAndOpacity;
               }
 
               vec4 calculateHeightFog( vec3 WorldPositionRelativeToCamera ) {
@@ -392,11 +432,7 @@ export default class Fogs extends MaterialPluginBase {
         `,
         CUSETOM_FRAGMENT_FOG: `
           #ifdef FOGS
-             //原始
             vec3 worldPositionRelativeToCamera = vFogWorldPosition - cameraPosition;
-            // worldPositionRelativeToCamera.z *= -1.0; // 翻转 Z 轴
-            // float fogFactor = GetExponentialHeightFog(worldPositionRelativeToCamera,0.0);
-            // gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
             vec4 highpFogColor = calculateHeightFog(worldPositionRelativeToCamera);
             gl_FragColor.rgb = gl_FragColor.rgb * highpFogColor.a + highpFogColor.rgb;
           #endif

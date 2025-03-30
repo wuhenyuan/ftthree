@@ -1,9 +1,11 @@
 import { scatteringUniforms, skyCommonUniforms } from './common';
+import { fogUniforms } from './fog';
 
 export const dynamicSky = {
   uniforms: {
     // ...UniformsUtils.clone(scatteringUniforms),
     // ...UniformsUtils.clone( fogUniforms ),
+    ...fogUniforms,
     ...scatteringUniforms,
     ...skyCommonUniforms,
     uResolution: { value: null },
@@ -35,7 +37,7 @@ export const dynamicSky = {
     moonNormalTexture: { value: null },
     moonColorTexture: { value: null },
     uDistantSkyLut: { value: null }
-    // volumetricFogLUT: { value: null },
+    // volumetricFogLUT: { value: null }
   },
   vertexShader: `
 varying vec2 vUV;
@@ -297,6 +299,7 @@ void mainImage( out vec4 fragColor, in vec3 fragCoord )
  }
  vec4 HeightFogInscatteringAndTransmittance = CalculateHeightFog( rayDir * maxFogDist * 1e3 );
  fragColor.rgb = fragColor.rgb * HeightFogInscatteringAndTransmittance.a + HeightFogInscatteringAndTransmittance.rgb;
+// fragColor = HeightFogInscatteringAndTransmittance;
 }
 void main() {
     vec3 cameraPositionKm = cameraPos/1e3;
