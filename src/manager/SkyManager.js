@@ -133,7 +133,7 @@ export default class SkyManager {
         volumetricFogColor: new Color('#fcc522'),
         volumetricFogLUT: null, // LUT 纹理
         gridZParams: new Vector3(0.1, 0.2, 0.3), // 网格深度参数
-        lutDepth: 256, // LUT 深度
+        // lutDepth: 256, // LUT 深度
         SunOnGroundColor: this.sky.sunLight.sunLight.color, // 太阳光颜色
         mainLightDirection: this.sky.mainLightDirection, // 主光方向
         uDistantSkyLut: null, // 远处天空LUT

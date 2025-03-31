@@ -101,11 +101,11 @@ export default class Fogs extends MaterialPluginBase {
         },
         {
           name: 'volumetricFogLUT',
-          size: 544,
+          size: 721,
           value: () => {
             return weatherGlobalConfig.fogs.volumetricFogLUT; // 体积雾lut
           },
-          type: 'sampler2D'
+          type: 'sampler3D'
         },
         {
           name: 'gridZParams',
@@ -387,7 +387,7 @@ export default class Fogs extends MaterialPluginBase {
               vec4 combineVolumetricFog( vec4 globalFog, vec3 volumnUV ) {
                   vec4 volumetricFogLookup = vec4( 0.0, 0.0, 0.0, 1.0 ); 
                   if ( volumetricFogEnabled == 1.0 ) { // 是否开启体积雾
-                     volumetricFogLookup = texture(volumetricFogLUT, volumnUV.xy);
+                     volumetricFogLookup = texture(volumetricFogLUT, volumnUV);
                      // 使用外部颜色调节体积雾的颜色
                       //  volumetricFogLookup.rgb = mix(volumetricFogLookup.rgb, volumetricFogColor, 0.1);
                       //  volumetricFogLookup.rgb = volumetricFogLookup.rgb;

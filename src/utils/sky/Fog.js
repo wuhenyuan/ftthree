@@ -54,8 +54,8 @@ export default class VolumetricFog {
     this._volumnStartDistance = 1;
     this._volumnEndDistance = 1000;
     this._volumetricFogEnabled = true;
-    this.volumetricFogExtinctionScale = 8.9;
-    this.volumetricFogColor = new Color('#f6c735');
+    this.volumetricFogExtinctionScale = 1.9; // 消光范围
+    this.volumetricFogColor = new Color('#fe0032');
     this.LUTDepth = 256;
     this._LUTWidth = Math.ceil(window.innerWidth / VolumetricFog.LUTScale);
     this._LUTHeight = Math.ceil(window.innerHeight / VolumetricFog.LUTScale);
@@ -81,7 +81,7 @@ export default class VolumetricFog {
     ];
 
     // 初始化颜色和透明度
-    this._fogColor = new Color('#f6c735');
+    this._fogColor = new Color('#fe0032');
     this._fogMaxOpacity = 0.5;
 
     this.fogStartDistance = 0;
