@@ -134,6 +134,7 @@ export default {
       outputEncoding: 3001,
       outputColorSpace: 'srgb'
     },
+    
     postProcessing: {
       enabled: true,
       ssrEnabled: false,

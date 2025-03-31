@@ -1,8 +1,5 @@
 /* eslint-disable import/no-cycle */
-import { Matrix4, Vector3 } from 'three';
-// import { MathTool } from '../utils';
 // eslint-disable-next-line import/no-cycle
-import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
 import MaterialPluginBase from './MaterialPluginBase';
 
 export default class Fogs extends MaterialPluginBase {
@@ -12,8 +9,6 @@ export default class Fogs extends MaterialPluginBase {
     super(app, material, 'FogPlugin', 200, { FOGS: false });
     this.isEnabled = true;
     this.app = app;
-
-    const tagLoader = new TGALoader();
   }
 
   get isEnabled() {
@@ -37,7 +32,6 @@ export default class Fogs extends MaterialPluginBase {
   }
 
   getUniforms() {
-    const { camera } = this.app;
     const { weatherGlobalConfig } = this.app.sky;
     return {
       ubo: [
@@ -129,41 +123,41 @@ export default class Fogs extends MaterialPluginBase {
           }
         },
         {
-          name:'SunOnGroundColor',
+          name: 'SunOnGroundColor',
           size: 3,
-          value:()=>{
+          value: () => {
             return weatherGlobalConfig.fogs.SunOnGroundColor; // 太阳在地面上的颜色
           },
           type: 'vec3'
         },
         {
-          name:'mainLightDirection',
+          name: 'mainLightDirection',
           size: 3,
-          value:()=>{
+          value: () => {
             return weatherGlobalConfig.fogs.mainLightDirection; // 主光方向
           },
           type: 'vec3'
         },
         {
-          name:'uDistantSkyLut',
+          name: 'uDistantSkyLut',
           size: 455,
-          value:()=>{
+          value: () => {
             return weatherGlobalConfig.fogs.uDistantSkyLut; // 远景天空lut
           }
         },
         {
           name: 'mainLightIntensity',
-          size:1,
-          value:()=>{
-            return weatherGlobalConfig.fogs.mainLightIntensity
+          size: 1,
+          value: () => {
+            return weatherGlobalConfig.fogs.mainLightIntensity;
           },
           type: 'float'
         },
         {
           name: 'volumetricFogColor',
           size: 3,
-          value:()=>{
-            return weatherGlobalConfig.fogs.volumetricFogColor
+          value: () => {
+            return weatherGlobalConfig.fogs.volumetricFogColor;
           }
         }
       ],

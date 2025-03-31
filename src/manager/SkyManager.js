@@ -377,6 +377,8 @@ export default class SkyManager {
     fogs.volumetricFogLUT = fog.volumetricFogLUT;
     fogs.uDistantSkyLut = this.sky.atmosphere._distantSkyLUT.texture;
 
+    fog.enabled = true;
+
     // 是否开启体积雾
     if (fogs.volumetricFogEnabled === 1.0) {
       // fog.setEnabled(true);

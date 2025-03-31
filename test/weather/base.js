@@ -40,7 +40,7 @@ app.create({
   name: '天气',
   id: '天气',
   visible: true,
-  snowCoverStrength: 0.28, // 积雪大小
+  snowCoverStrength: 0.0, // 积雪大小
   snowCoverMeshBounding: 100.0,
   snowCoverNoiseSampler: null,
   snowCoverBumpSampler: null
