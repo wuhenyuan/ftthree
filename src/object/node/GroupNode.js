@@ -37,8 +37,8 @@ class GroupNode extends BaseNode {
     this.addEventListener(_transformEvent.type, this.boundChaneHandler);
   }
 
-   // 内部全部准备就绪=true，否则false
-   _isReadyInternal() {
+  // 内部全部准备就绪=true，否则false
+  _isReadyInternal() {
     let isReady = true;
     this.__children.forEach(el => {
       if (!el.isReady()) {
@@ -58,12 +58,17 @@ class GroupNode extends BaseNode {
     this.updateMatrix();
     this.__children.forEach(el => {
       if (el.isNode && el.__groupLocalMatrix) {
-        _matrix.copy(el.__groupLocalMatrix);
-        _matrix.decompose(el.position, el.quaternion, el.scale);
-        el.applyMatrix4(this.matrix);
+        this.updateChildren(el);
+        if (el.isIndustrialUnitNode) {
+          // 更新组内部件
+          el.change();
+        }
       } else if (el.isBoxHelper) {
         // 只有图标的组
-        this.generateMultipleSelectBoxLocal(this.isGroupNode ? this.__children : [this], _boxLocalI);
+        this.generateMultipleSelectBoxLocal(
+          this.isGroupNode ? this.__children : [this],
+          _boxLocalI
+        );
         el._helper.setFromBox3(_boxLocalI);
       }
     });
@@ -71,7 +76,14 @@ class GroupNode extends BaseNode {
     this.dispatchEvent({ type: 'change' });
   }
 
-  setBoxLocal(target, force=true) {
+  updateChildren(el) {
+    const target = this.getTarget(el);
+    _matrix.copy(el.__groupLocalMatrix);
+    _matrix.decompose(target.position, target.quaternion, target.scale);
+    target.applyMatrix4(this.matrix);
+  }
+
+  setBoxLocal(target, force = true) {
     ObjectUtils.utilsSetBoxLocal(
       target,
       o => {
@@ -116,6 +128,7 @@ class GroupNode extends BaseNode {
     object.groupParent = this;
     ObjectUtils.utilsArrayAddNode(this.__children, object);
     if (object.isNode) {
+      if (object.is)
       ObjectUtils.utilsSetBoxLocal(object);
       this.updatePosition();
     }
@@ -147,6 +160,26 @@ class GroupNode extends BaseNode {
     object.removeEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
   }
 
+  getUnionBox(children, box) {
+    children.forEach(el => {
+      el.updateMatrixWorld(true);
+      if (!el.isIndustrialUnitNode) {
+        box.union(
+          ObjectUtils.utilsGetBox(
+            el,
+            o => {
+              return o.isBoxHelper; // 排除包围盒线框
+            },
+            undefined,
+            true
+          )
+        );
+      } else {
+        this.getUnionBox(el.__children, box);
+      }
+    });
+  }
+
   /**
    * @param reset
    * @param updateData
@@ -156,19 +189,20 @@ class GroupNode extends BaseNode {
     const children = this.__children;
     const box = new Box3Mixin();
 
-    children.forEach(el => {
-      el.updateMatrixWorld(true);
-      box.union(
-        ObjectUtils.utilsGetBox(
-          el,
-          o => {
-            return o.isBoxHelper; // 排除包围盒线框
-          },
-          undefined,
-          true
-        )
-      );
-    });
+    this.getUnionBox(children, box);
+    // children.forEach(el => {
+    //   el.updateMatrixWorld(true);
+    //   box.union(
+    //     ObjectUtils.utilsGetBox(
+    //       el,
+    //       o => {
+    //         return o.isBoxHelper; // 排除包围盒线框
+    //       },
+    //       undefined,
+    //       true
+    //     )
+    //   );
+    // });
 
     if (box.isEmpty()) {
       // 图标组 如果子节点只有一个图标并且图标属于隐藏，包围盒就会为Empty
@@ -184,16 +218,29 @@ class GroupNode extends BaseNode {
     if (!this.__children.length) return;
     this.__children.forEach(el => {
       if (el.isNode) {
-        el.updateMatrix();
-        el.__groupLocalMatrix = el.matrix.clone().premultiply(_matrix.copy(this.matrix).invert());
+        const target = this.getTarget(el);
+        target.updateMatrix();
+        el.__groupLocalMatrix = target.matrix
+          .clone()
+          .premultiply(_matrix.copy(this.matrix).invert());
       }
     });
 
     this.change();
   }
 
+  getTarget(el) {
+    let target = el;
+    if (el.instance && el.proxyGroup) {
+      //
+      target = el.proxyGroup;
+    }
+
+    return target;
+  }
+
   set boxLocal(value) {
-   this._boxLocal = value;
+    this._boxLocal = value;
   }
 
   get boxLocal() {
@@ -204,7 +251,7 @@ class GroupNode extends BaseNode {
     super.visible = !!value;
     if (this.__children) {
       const bh = this.__children.find(o => o.isBoxHelper);
-      if(bh) bh.visible = !!value;
+      if (bh) bh.visible = !!value;
     }
   }
 }

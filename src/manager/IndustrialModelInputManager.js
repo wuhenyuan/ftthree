@@ -241,7 +241,7 @@ export default class IndustrialModelInputManager extends InputManager {
             this.setTransformMode();
             break;
         }
-        this.app.helperManager.gridPlanes.resizeGreenRect(results[0].object);
+        // this.app.helperManager.gridPlanes.resizeGreenRect(results[0].object);
         this.startPosition = results[0].position.slice(0);
         this.target.tempPosition = this.target.position.slice(0);
       }
@@ -569,8 +569,9 @@ export default class IndustrialModelInputManager extends InputManager {
       if (this.target && this.target.isIndustrialModel) {
         this.controller.emitTransformEndEvent(this.target);
       }
+      // this.app.raycaster.removeAllInclude();
     }
-    this.app.raycaster.removeAllInclude();
+    
   }
 
   onPointerCancel() {

@@ -39,6 +39,7 @@ import BarHeatMapNode from './BarheatMapNode';
 import PeriodictableNode from './PeriodictableNode';
 import IndustrialModelNode from './IndustrialModelNode';
 import IndustrialGroupNode from './IndustrialGroupNode';
+import IndustrialUnitNode from './IndustrialUnitNode';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -86,4 +87,5 @@ export default function registerNode(context) {
   context.registerNode(PeriodictableNode);
   context.registerNode(IndustrialModelNode);
   context.registerNode(IndustrialGroupNode);
+  context.registerNode(IndustrialUnitNode);
 }

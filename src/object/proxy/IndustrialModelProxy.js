@@ -23,15 +23,15 @@ export default class IndustrialModelProxy extends ModelProxy {
     this.attachments = [];
   }
 
-  updateTransForm(obj) {
-    if (BaseUtils.isObject(obj)) {
-      const { target } = obj;
+  updateTransForm(event) {
+    if (BaseUtils.isObject(event)) {
+      const { target } = event;
       if (!target || !target.parent) return;
       super.updateTransForm('translate');
       super.updateTransForm('rotate');
       super.updateTransForm('scale');
     } else {
-      super.updateTransForm(obj);
+      super.updateTransForm(event);
     }
   }
 

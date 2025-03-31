@@ -126,7 +126,8 @@ const ProxyMappingType = {
   barHeatMap: 'BarHeatMap',
   periodictable: 'Periodictable',
   industrialModel: 'IndustrialModel',
-  industrialGroup: 'IndustrialGroup'
+  industrialGroup: 'IndustrialGroup',
+  industrialUnit: 'IndustrialUnit',
 };
 
 /**
@@ -177,7 +178,8 @@ const NodeMappingType = {
   barHeatMap: 'BarHeatMap',
   periodictable: 'Periodictable',
   industrialModel: 'IndustrialModel',
-  industrialGroup: 'IndustrialGroup'
+  industrialGroup: 'IndustrialGroup',
+  industrialUnit: 'IndustrialUnit',
 };
 
 /**
