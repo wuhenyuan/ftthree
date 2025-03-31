@@ -150,7 +150,7 @@ export default class VolumetricFog {
       this._volumetricFogLUTMRTs.push(mrt);
     }
 
-    // 32 个 MRT
+    // // 32 个 MRT
     // for (let t = 0; t * VolumetricFog.MAX_DRAW_BUFFERS < this.LUTDepth; t++) {
     //   const mrt = this.createMultiRenderTarget(
     //     { width: this._LUTWidth, height: this._LUTHeight },
@@ -165,7 +165,7 @@ export default class VolumetricFog {
     //   this._volumetricFogLUTMRTs.push(mrt);
     // }
 
-    // 共享纹理
+    // // 共享纹理
     // let e = this._volumetricFogLUTMRTs[0].texture[0];
 
     // // 遍历所有的 32 mrt ,分配共享纹理
@@ -179,6 +179,7 @@ export default class VolumetricFog {
 
     this.volumetricFogLUT = webglTexture.texture;
     console.log('volumetricFogLUT', this.volumetricFogLUT);
+    console.log('webglTexture', webglTexture);
 
     this._fogMesh = new Mesh(getFSGeometry());
     this.scene.add(this._fogMesh);
@@ -203,7 +204,8 @@ export default class VolumetricFog {
       fogUniforms.extinctionScale.value = this.volumetricFogExtinctionScale;
       fogUniforms.historyTiledLUT.value = this._tempTiledVolumetricFogLUT.texture;
       fogUniforms.volumetricFogColor.value = this.volumetricFogColor;
-      fogUniforms.fogColor.value = this._sky.weatherGlobalConfig.fogs.fogColor;
+      // fogUniforms.fogColor.value = this._sky.weatherGlobalConfig.fogs.fogColor;
+      fogUniforms.fogColor.value = this.volumetricFogColor;
 
       const jitterOffsets = [];
       for (let i = 0; i < 4; i++) {
@@ -567,26 +569,26 @@ Object.defineProperties(VolumetricFog.prototype, {
         // 更新32个mrt
         for (let i = 0; i < this._volumetricFogLUTMRTs.length; i++) {
           let currentTarget = this._volumetricFogLUTMRTs[i];
-          this._volumetricFogIntegrationWrapper.material.onBeforeRender = () => {
-            debugger;
-            console.log('23423');
-            volumetricFogIntegrationUniforms.sliceOffset.value = i * VolumetricFog.MAX_DRAW_BUFFERS;
-            volumetricFogIntegrationUniforms.lastSliceSampler.value = this._tempRTT.texture;
-            // 执行体积雾积分渲染
-            // this._sky.effectRenderer.render(this._volumetricFogIntegrationWrapper, currentTarget);
-            this._sky.effectRenderer.renderToMultiRenderTarget3D(
-              this._volumetricFogIntegrationWrapper,
-              currentTarget
-            );
+          // this._volumetricFogIntegrationWrapper.material.onBeforeRender = () => {
+          // debugger;
+          // console.log('23423');
+          volumetricFogIntegrationUniforms.sliceOffset.value = i * VolumetricFog.MAX_DRAW_BUFFERS;
+          volumetricFogIntegrationUniforms.lastSliceSampler.value = this._tempRTT.texture;
+          // 执行体积雾积分渲染
+          // this._sky.effectRenderer.render(this._volumetricFogIntegrationWrapper, currentTarget);
+          this._sky.effectRenderer.renderToMultiRenderTarget3D(
+            this._volumetricFogIntegrationWrapper,
+            currentTarget
+          );
 
-            // 设置最后一级LUT的拷贝参数
-            this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {
-              this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
-            };
+          // 设置最后一级LUT的拷贝参数
+          this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {
+            this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
           };
+          // };
         }
 
-        // this._sky.weatherGlobalConfig.fogs.volumetricFogLUT = this.volumetricFogLUT;
+        this._sky.app.skyManager.weatherGlobalConfig.fogs.volumetricFogLUT = this.volumetricFogLUT;
       }
     },
     writable: false

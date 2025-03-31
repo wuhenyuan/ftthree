@@ -88,7 +88,8 @@ export default class SkyManager {
       this.app.activeCamera,
       publicPath
         ? `${publicPath}version-test/assets/scene/skyTextures/`
-        : `./assets/assets/scene/skyTextures/`
+        : `./assets/assets/scene/skyTextures/`,
+      this.app
     );
     this.node.add(this.skyMesh);
     this.node.add(this.fogMesh);

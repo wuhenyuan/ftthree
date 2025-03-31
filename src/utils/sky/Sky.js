@@ -57,13 +57,14 @@ export default class Sky extends EventDispatcher {
   static SKY_DYNAMIC = 1;
   static SKY_STATIC = 2;
 
-  constructor(renderer, scene, camera, publicPath) {
+  constructor(renderer, scene, camera, publicPath, app) {
     super();
     // base
     this.scene = scene;
     this.camera = camera;
     this.renderer = renderer;
     this.clock = new Clock();
+    this.app = app;
 
     this._type = Sky.SKY_DYNAMIC;
     this._skyColor = new Color(0x000);
