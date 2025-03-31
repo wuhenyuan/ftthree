@@ -5,7 +5,9 @@ import { MathTool } from '../utils';
 // eslint-disable-next-line import/no-cycle
 import RegisterMaterialPlugin from '../materialPlugin/index';
 import { _sceneLoadingEvent } from '../events';
+import { MathUtils } from 'three';
 import LightningManager from '../utils/sky/LightningManager';
+import { Lensflare } from 'three/examples/jsm/Addons.js';
 
 /**
  * 天空管理器
@@ -31,6 +33,7 @@ const Config = {
   sunAffectSky: true,
   atmosphereAffectsSunColor: true,
 
+  lensflareIntensity: 1,
   sunColor: '#ffffff',
   groundTint: '#000',
   aerialPerspectiveEnabled: false,
@@ -130,7 +133,7 @@ export default class SkyManager {
         volumetricFogColor: new Color('#fcc522'),
         volumetricFogLUT: null, // LUT 纹理
         gridZParams: new Vector3(0.1, 0.2, 0.3), // 网格深度参数
-        lutDepth: 32, // LUT 深度
+        // lutDepth: 32, // LUT 深度
         SunOnGroundColor: this.sky.sunLight.sunLight.color, // 太阳光颜色
         mainLightDirection: this.sky.mainLightDirection, // 主光方向
         uDistantSkyLut: null, // 远处天空LUT
@@ -301,12 +304,16 @@ export default class SkyManager {
       sunAffectSky,
       atmosphereAffectsSunColor,
       castShadow,
-      sunColor
+      sunColor,
+      lensflareIntensity
     } = config;
     const sunRad = ((daytime - 6) / 12) * Math.PI;
     const azimuthRad = (sunAzimuth / 180) * Math.PI;
     const y = Math.sin(sunRad);
     const position = new Vector3(-Math.cos(sunRad), y, Math.sin(azimuthRad)).normalize();
+
+    const scale = MathUtils.clamp((y / 3) * lensflareIntensity, 0, 1);
+    this.sky.sunLight.updateLensflareintensity(scale);
 
     this.sky.sunLight.position.copy(new Vector3().copy(position).multiplyScalar(3e4));
     this.sky.sunLight.updateLightPosition();

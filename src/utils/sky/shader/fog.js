@@ -44,12 +44,16 @@ export const volumetricFogIntegrationUniforms = {
   gridZParams: { value: null },
   invertedViewProjection: { value: null },
   projection: { value: null },
-  lastSliceSampler: { value: null }
+  lastSliceSampler: { value: null },
+  tiledVolumetricFogLUT: { value: null }
 };
 
-export const volumetricFogIntegrationFragmentShader = `
+export const volumetricFogIntegrationFragmentShader = /*glsl */ `
+#ifdef GL_EXT_draw_buffers
 #extension GL_EXT_draw_buffers : require
-layout(location = 0) out highp vec4 glFragData[8];
+#endif
+
+layout(location = 1) out highp vec4 glFragData[7];
 varying vec2 vUV;
 uniform float sliceOffset;
 uniform vec2 tileCount;
@@ -102,34 +106,34 @@ vec4 getIntergrationResult( vec3 gridCoord ) {
  return vec4( scatteringIntegratedOverSlice, transmittance );
 }
 void main() {
- gl_FragData[0] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset ) );
+pc_fragColor = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset ) );
  if ( sliceOffset != 0.0 ) {
  vec4 lastSliceColor = texture2D( lastSliceSampler, vUV );
- gl_FragData[0].rgb = gl_FragData[0].rgb * lastSliceColor.a + lastSliceColor.rgb;
- gl_FragData[0].a *= lastSliceColor.a;
+  pc_fragColor.rgb = pc_fragColor.rgb * lastSliceColor.a + lastSliceColor.rgb;
+  pc_fragColor.a *= lastSliceColor.a;
  }
- gl_FragData[1] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 1.0 ) );
- gl_FragData[1].rgb = gl_FragData[1].rgb * gl_FragData[0].a + gl_FragData[0].rgb;
- gl_FragData[1].a *= gl_FragData[0].a;
- gl_FragData[2] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 2.0 ) );
- gl_FragData[2].rgb = gl_FragData[2].rgb * gl_FragData[1].a + gl_FragData[1].rgb;
- gl_FragData[2].a *= gl_FragData[1].a;
- gl_FragData[3] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 3.0 ) );
- gl_FragData[3].rgb = gl_FragData[3].rgb * gl_FragData[2].a + gl_FragData[2].rgb;
- gl_FragData[3].a *= gl_FragData[2].a;
- gl_FragData[4] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 4.0 ) );
- gl_FragData[4].rgb = gl_FragData[4].rgb * gl_FragData[3].a + gl_FragData[3].rgb;
- gl_FragData[4].a *= gl_FragData[3].a;
- gl_FragData[5] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 5.0 ) );
- gl_FragData[5].rgb = gl_FragData[5].rgb * gl_FragData[4].a + gl_FragData[4].rgb;
- gl_FragData[5].a *= gl_FragData[4].a;
- gl_FragData[6] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 6.0 ) );
- gl_FragData[6].rgb = gl_FragData[6].rgb * gl_FragData[5].a + gl_FragData[5].rgb;
- gl_FragData[6].a *= gl_FragData[5].a;
- gl_FragData[7] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 7.0 ) );
- gl_FragData[7].rgb = gl_FragData[7].rgb * gl_FragData[6].a + gl_FragData[6].rgb;
- gl_FragData[7].a *= gl_FragData[6].a;
-};
+ glFragData[0] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 1.0 ) );
+ glFragData[0].rgb = glFragData[0].rgb * pc_fragColor.a + pc_fragColor.rgb;
+ glFragData[0].a *= pc_fragColor.a;
+ glFragData[1] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 2.0 ) );
+ glFragData[1].rgb = glFragData[1].rgb * glFragData[0].a + glFragData[0].rgb;
+ glFragData[1].a *= glFragData[0].a;
+ glFragData[2] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 3.0 ) );
+ glFragData[2].rgb = glFragData[2].rgb * glFragData[1].a + glFragData[1].rgb;
+ glFragData[2].a *= glFragData[1].a;
+ glFragData[3] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 4.0 ) );
+ glFragData[3].rgb = glFragData[3].rgb * glFragData[2].a + glFragData[2].rgb;
+ glFragData[3].a *= glFragData[2].a;
+ glFragData[4] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 5.0 ) );
+ glFragData[4].rgb = glFragData[4].rgb * glFragData[3].a + glFragData[3].rgb;
+ glFragData[4].a *= glFragData[3].a;
+ glFragData[5] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 6.0 ) );
+ glFragData[5].rgb = glFragData[5].rgb * glFragData[4].a + glFragData[4].rgb;
+ glFragData[5].a *= glFragData[4].a;
+ glFragData[6] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 7.0 ) );
+ glFragData[6].rgb = glFragData[6].rgb * glFragData[5].a + glFragData[5].rgb;
+ glFragData[6].a *= glFragData[5].a;
+}
 `;
 
 export const fogFragmentShader = `precision highp float;

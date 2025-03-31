@@ -16,7 +16,8 @@ import {
   RGBAFormat,
   WebGLMultipleRenderTargets,
   LinearFilter,
-  NormalBlending
+  NormalBlending,
+  RawShaderMaterial
 } from 'three';
 import { getFSGeometry } from './utils';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
@@ -37,6 +38,7 @@ import {
   skyView,
   aerialPerspectiveWrapper
 } from './shader/atmosphere';
+import { vertexShader } from './shader/common';
 export default class VolumetricFog {
   static LUTScale = 16;
   static minStartDistance = 1;
@@ -177,7 +179,9 @@ export default class VolumetricFog {
     //   }
     // }
 
-    this.volumetricFogLUT = webglTexture.texture;
+    // this.volumetricFogLUT = webglTexture.texture;
+    this.volumetricFogLUT = this._volumetricFogLUTMRTs[0].texture;
+
     console.log('volumetricFogLUT', this.volumetricFogLUT);
     console.log('webglTexture', webglTexture);
 
@@ -188,10 +192,13 @@ export default class VolumetricFog {
     this._computeFogVolumnParamsWrapper = new FullScreenQuad(
       new ShaderMaterial({
         uniforms: fogUniforms,
+        vertexShader,
         fragmentShader: fogFragmentShader
       })
     );
 
+    let a = 0;
+    // let jitterOffset = new Vector3();
     this._computeFogVolumnParamsWrapper.material.onBeforeRender = () => {
       fogUniforms.lutDepth.value = this.LUTDepth;
       fogUniforms.tileCount.value = new Vector2(this._tileColumnCount, this._tileRowCount);
@@ -214,7 +221,9 @@ export default class VolumetricFog {
         jitterOffsets.push(this._halton(offset, 3));
         jitterOffsets.push(this._halton(offset, 5));
       }
+
       fogUniforms.jitterOffsets.value = jitterOffsets;
+      a++;
       fogUniforms.sunLightColor.value = this._sky.sunColor;
       fogUniforms.sunLightDirection.value = this._sky.sunDirection;
       fogUniforms.cameraPos.value = this.camera.position;
@@ -237,13 +246,13 @@ export default class VolumetricFog {
       fogUniforms.view.value = viewMatrix;
       fogUniforms.projection.value = projectionMatrix;
 
-      // fogUniforms.shadowMap.value = this._sky.shadowMap;
-      // fogUniforms.shadowMapCSM.value = this._sky.shadowMapCSM;
-      // fogUniforms.shadowMapTransform = this._sky.shadowMapTransform;
-      // fogUniforms.shadowMapTransformCSM0.value = this._sky.shadowMapTransformCSM0;
-      // fogUniforms.shadowMapTransformCSM1.value = this._sky.shadowMapTransformCSM1;
-      // fogUniforms.shadowMapTransformCSM2.value.value = this._sky.shadowMapTransformCSM2;
-      // fogUniforms.shadowMapTransformCSM3.value = this._sky.shadowMapTransformCSM3;
+      fogUniforms.shadowMap.value = this._sky.sunLight.shadow.map;
+      fogUniforms.shadowMapCSM.value = this._sky.sunLight.shadow.map;
+      fogUniforms.shadowMapTransform.value = this._sky.sunLight.shadow.matrix;
+      fogUniforms.shadowMapTransformCSM0.value = this._sky.sunLight.shadow.matrix;
+      fogUniforms.shadowMapTransformCSM1.value = this._sky.sunLight.shadow.matrix;
+      fogUniforms.shadowMapTransformCSM2.value = this._sky.sunLight.shadow.matrix;
+      fogUniforms.shadowMapTransformCSM3.value = this._sky.sunLight.shadow.matrix;
 
       // const viewSpaceFrustumsZ = [
       //   this.camera.near,
@@ -272,6 +281,7 @@ export default class VolumetricFog {
           z: { value: 0 },
           lut: { value: null }
         },
+        vertexShader,
         fragmentShader: `
           precision highp sampler3D;
           varying vec2 vUV;
@@ -285,14 +295,25 @@ export default class VolumetricFog {
       })
     );
 
-    this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {
-      this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
-      // this._copyLastLevelMRTWrapper.material.uniforms.z.value = 0;
-    };
+    // this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {
+    //   this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
+    //   this._copyLastLevelMRTWrapper.material.uniforms.z.value = 0;
+    // };
 
     this._volumetricFogIntegrationWrapper = new FullScreenQuad(
       new ShaderMaterial({
         uniforms: volumetricFogIntegrationUniforms,
+        // vertexShader: `
+        // attribute vec3 position;
+        // attribute vec2 uv;
+        // varying vec2 vUv;
+        // void main() {
+        // // vUv = position.xy * 0.5 + 0.5;
+        // vUv = uv;
+        // gl_Position = vec4(position, 1.0);
+        // }
+        // `,
+        vertexShader,
         fragmentShader: volumetricFogIntegrationFragmentShader
       })
     );
@@ -329,6 +350,8 @@ export default class VolumetricFog {
       const invertedViewProjectionMatrix = new Matrix4().copy(viewProjectionMatrix).invert();
       volumetricFogIntegrationUniforms.invertedViewProjection.value = invertedViewProjectionMatrix;
       volumetricFogIntegrationUniforms.projection.value = projectionMatrix;
+      volumetricFogIntegrationUniforms.tiledVolumetricFogLUT.value =
+        this._tiledVolumetricFogLUT.texture;
     };
 
     this._copyWrapper = new FullScreenQuad(
@@ -336,6 +359,7 @@ export default class VolumetricFog {
         uniforms: {
           textureSampler: { value: null }
         },
+        vertexShader,
         fragmentShader: `
               varying vec2 vUV;
               uniform sampler2D textureSampler;
@@ -562,7 +586,10 @@ Object.defineProperties(VolumetricFog.prototype, {
         //   this._tiledVolumetricFogLUT
         // );
 
-        this._sky.effectRenderer.render(this._computeFogVolumnParamsWrapper, this.volumetricFogLUT);
+        this._sky.effectRenderer.render(
+          this._computeFogVolumnParamsWrapper,
+          this._tiledVolumetricFogLUT
+        );
 
         this._sky.effectRenderer.render(this._copyWrapper, this._tempTiledVolumetricFogLUT);
 
@@ -570,10 +597,10 @@ Object.defineProperties(VolumetricFog.prototype, {
         for (let i = 0; i < this._volumetricFogLUTMRTs.length; i++) {
           let currentTarget = this._volumetricFogLUTMRTs[i];
           // this._volumetricFogIntegrationWrapper.material.onBeforeRender = () => {
-          // debugger;
-          // console.log('23423');
           volumetricFogIntegrationUniforms.sliceOffset.value = i * VolumetricFog.MAX_DRAW_BUFFERS;
-          volumetricFogIntegrationUniforms.lastSliceSampler.value = this._tempRTT.texture;
+          if (i !== 0) {
+            volumetricFogIntegrationUniforms.lastSliceSampler.value = this._tempRTT.texture;
+          }
           // 执行体积雾积分渲染
           // this._sky.effectRenderer.render(this._volumetricFogIntegrationWrapper, currentTarget);
           this._sky.effectRenderer.renderToMultiRenderTarget3D(
@@ -581,17 +608,22 @@ Object.defineProperties(VolumetricFog.prototype, {
             currentTarget
           );
 
-          // 设置最后一级LUT的拷贝参数
-          this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {
-            this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
-          };
+          this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
+          this._copyLastLevelMRTWrapper.material.uniforms.lut.z = (i * 8 + 7) / this.lutDepth;
+          this._sky.effectRenderer.render(this._copyLastLevelMRTWrapper, this._tempRTT);
+
+          this._sky.app.skyManager.weatherGlobalConfig.fogs.volumetricFogLUT =
+            this.volumetricFogLUT;
           // };
         }
 
-        this._sky.app.skyManager.weatherGlobalConfig.fogs.volumetricFogLUT = this.volumetricFogLUT;
+        // 设置最后一级LUT的拷贝参数
+
+        // this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {};
+
+        // this._sky.weatherGlobalConfig.fogs.volumetricFogLUT = this.volumetricFogLUT;
       }
     },
     writable: false
   }
 });
-

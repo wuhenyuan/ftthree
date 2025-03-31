@@ -454,7 +454,7 @@ export const cloudUpscale = {
     CloudInfoTexture: { value: null },
     SceneDepthTexture: { value: null }
   },
-
+  vertexShader,
   fragmentShader: /* glsl */ `uniform vec2 uResolution;
 uniform float iTime;
 uniform vec3 cameraPos;

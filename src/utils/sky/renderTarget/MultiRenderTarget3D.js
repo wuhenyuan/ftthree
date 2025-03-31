@@ -75,8 +75,8 @@ export default class MultiRenderTarget3D extends RenderTarget {
       // console.log(objType);
     }
 
-    console.log(gl.getParameter(gl.MAX_COLOR_ATTACHMENTS));
-    console.log(attachments);
+    // console.log(gl.getParameter(gl.MAX_COLOR_ATTACHMENTS));
+    // console.log(attachments);
     this.attachments = attachments;
 
     this.attachment0 = [gl.COLOR_ATTACHMENT0];

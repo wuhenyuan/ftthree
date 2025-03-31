@@ -12,7 +12,7 @@ import {
 
 // import { _onAfterRender } from './index';
 import { _onAfterRender } from './const';
-import EffectRenderer from './EffectRenderer';
+// import EffectRenderer from './EffectRenderer';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 
 const depthShader = {
@@ -91,20 +91,20 @@ void main() {
       this.depthMaterial.wireframe = material.wireframe;
     };
 
-    this.skyDepthMaterial = new ShaderMaterial({
-      fragmentShader: `
-      varying vec2 vUV;
-      void main() {
-        gl_Position = vec4( position.xy, 1.0, 1.0 );
-      vUV = uv;
-      `,
-      vertexShader: `
-      void main() {
-        gl_FragColor = vec4( 10000.0, 0.0, 0.0, 1.0 );
-      }
-      `
-    });
-    this.skyDepthMesh = new FullScreenQuad(this.skyDepthMaterial);
+    // this.skyDepthMaterial = new ShaderMaterial({
+    //   fragmentShader: `
+    //   varying vec2 vUV;
+    //   void main() {
+    //     gl_Position = vec4( position.xy, 1.0, 1.0 );
+    //   vUV = uv;
+    //   `,
+    //   vertexShader: `
+    //   void main() {
+    //     gl_FragColor = vec4( 10000.0, 0.0, 0.0, 1.0 );
+    //   }
+    //   `
+    // });
+    // this.skyDepthMesh = new FullScreenQuad(this.skyDepthMaterial);
   }
 
   render() {
