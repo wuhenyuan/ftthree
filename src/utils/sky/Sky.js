@@ -188,6 +188,7 @@ export default class Sky extends EventDispatcher {
       dynamicSky.uniforms.moonColorTexture.value = this._moonColorTexture;
 
       dynamicSky.uniforms.useRightHandedSystem.value = this.useRightHandedSystem ? -1 : 1;
+      // dynamicSky.uniforms.volumetricFogLUT = this.fog.volumetricFogLUT;
 
       this.atmosphere.updateScatteringUniforms(dynamicSky.uniforms);
       this.updateCommonUniforms(dynamicSky.uniforms);

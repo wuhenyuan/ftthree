@@ -128,12 +128,12 @@ export default class SkyManager {
         ExponentialFogParameters3: new Vector4(0.8, 0.1, 0.0, 0.0), // 最大不透明度、颜色受太阳影响、颜色受大气影响、结束距离
         ExponentialFogColorParameter: new Vector4(0.8, 0.8, 0.8, 0.0), // 主要雾颜色 (RGB) 和最小不透明度
         DirectionalInscatteringColor: new Vector4(0.9, 0.9, 1.0, 16.0), // 入射光散射颜色 (RGB) 和散射强度
-        InscatteringLightDirection: new Vector4(1.0, 0.0, 0.0, 50.0), // 主光方向 (XYZ) 和散射起始距离
+        InscatteringLightDirection: new Vector4(1.0, 0.0, 0.0, -1), // 主光方向 (XYZ) 和散射起始距离
         volumetricFogEnabled: 0.0, // 是否开启体积雾
         volumetricFogColor: new Color('#fcc522'),
         volumetricFogLUT: null, // LUT 纹理
         gridZParams: new Vector3(0.1, 0.2, 0.3), // 网格深度参数
-        // lutDepth: 256, // LUT 深度
+        lutDepth: 256, // LUT 深度
         SunOnGroundColor: this.sky.sunLight.sunLight.color, // 太阳光颜色
         mainLightDirection: this.sky.mainLightDirection, // 主光方向
         uDistantSkyLut: null, // 远处天空LUT

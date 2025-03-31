@@ -17,7 +17,8 @@ import {
   WebGLMultipleRenderTargets,
   LinearFilter,
   NormalBlending,
-  RawShaderMaterial
+  RawShaderMaterial,
+  GLSL3
 } from 'three';
 import { getFSGeometry } from './utils';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
@@ -54,7 +55,7 @@ export default class VolumetricFog {
     this._volumnStartDistance = 1;
     this._volumnEndDistance = 1000;
     this._volumetricFogEnabled = true;
-    this.volumetricFogExtinctionScale = 1.9; // 消光范围
+    this.volumetricFogExtinctionScale = 8.9; // 消光范围
     this.volumetricFogColor = new Color('#fe0032');
     this.LUTDepth = 256;
     this._LUTWidth = Math.ceil(window.innerWidth / VolumetricFog.LUTScale);
@@ -191,6 +192,7 @@ export default class VolumetricFog {
     // Initialize FullScreenQuad and compute shader material
     this._computeFogVolumnParamsWrapper = new FullScreenQuad(
       new ShaderMaterial({
+        name: '_computeFogVolumnParamsWrapper',
         uniforms: fogUniforms,
         vertexShader,
         fragmentShader: fogFragmentShader
@@ -281,6 +283,7 @@ export default class VolumetricFog {
           z: { value: 0 },
           lut: { value: null }
         },
+        name: '_copyLastLevelMRTWrapper',
         vertexShader,
         fragmentShader: `
           precision highp sampler3D;
@@ -313,6 +316,7 @@ export default class VolumetricFog {
         // gl_Position = vec4(position, 1.0);
         // }
         // `,
+        glslVersion: GLSL3,
         vertexShader,
         fragmentShader: volumetricFogIntegrationFragmentShader
       })
@@ -359,6 +363,7 @@ export default class VolumetricFog {
         uniforms: {
           textureSampler: { value: null }
         },
+        name: '_copyWrapper',
         vertexShader,
         fragmentShader: `
               varying vec2 vUV;
@@ -609,7 +614,7 @@ Object.defineProperties(VolumetricFog.prototype, {
           );
 
           this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
-          this._copyLastLevelMRTWrapper.material.uniforms.lut.z = (i * 8 + 7) / this.lutDepth;
+          this._copyLastLevelMRTWrapper.material.uniforms.z.value = (i * 8 + 7) / this.lutDepth;
           this._sky.effectRenderer.render(this._copyLastLevelMRTWrapper, this._tempRTT);
 
           this._sky.app.skyManager.weatherGlobalConfig.fogs.volumetricFogLUT =

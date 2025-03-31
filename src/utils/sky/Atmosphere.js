@@ -39,7 +39,8 @@ import {
   DoubleSide,
   SRGBColorSpace,
   LinearEncoding,
-  ClampToEdgeWrapping
+  ClampToEdgeWrapping,
+  GLSL3
 } from 'three';
 // import { aerialPerspectiveWrapper } from './shaderChunk';
 import {
@@ -190,6 +191,7 @@ export default class Atmosphere extends EventDispatcher {
         uniforms: aerialPerspectiveWrapper.uniforms,
         vertexShader: aerialPerspectiveWrapper.vertexShader,
         fragmentShader: aerialPerspectiveWrapper.fragmentShader,
+        glslVersion: GLSL3,
         name: 'aerialPerspectiveWrapper'
       })
     );
@@ -203,6 +205,11 @@ export default class Atmosphere extends EventDispatcher {
     // texture.unpackAlignment = 1;
     // texture.needsUpdate = true;
     // this.texture3d = texture;
+
+    this._aerialPerspectiveWrapper.material.onBeforeCompile = parameters => {
+      // debugger;
+      parameters.isDisableDefaultOutput = true;
+    };
 
     this._aerialPerspectiveWrapper.material.onBeforeRender = () => {
       const { uniforms } = aerialPerspectiveWrapper;
