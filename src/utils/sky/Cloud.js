@@ -713,7 +713,7 @@ export default class Cloud extends EventDispatcher {
   }
 
   loadTextures() {
-    this._sky.publicPath = '/src/utils/sky/assets/';
+    // this._sky.publicPath = '/src/utils/sky/assets/';
     let scene = this._sky.scene;
     this._cloudMesh = new Mesh(getFSGeometry());
     this._cloudMesh.name = 'cloudMesh';
@@ -724,7 +724,8 @@ export default class Cloud extends EventDispatcher {
     this._cloudMesh.frustumCulled = false;
     this._cloudMesh.renderOrder = 9998;
 
-    const path = this._sky.publicPath;
+    // const path = this._sky.publicPath;
+    const path = '/src/assets/cloud';
 
     loader.load(path + 'PerlinNoise32RGB.tga', t => {
       let texture = new Uint8Array(t.image.data);
