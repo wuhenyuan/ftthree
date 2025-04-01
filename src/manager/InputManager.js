@@ -33,6 +33,9 @@ export default class InputManager {
     this._currHoverResults = null; // 记录当前hover射线结果
 
     this.changeActived = false;
+    this.dragThreshold = 0.5;
+    this.startX = null;
+    this.startY = null;
 
     this.boundResizeHandler = this.onResize.bind(this);
     this.boundPointerDownHandler = this.onPointerDown.bind(this);
@@ -124,6 +127,8 @@ export default class InputManager {
     }
 
     this.addPointer(event);
+    this.startX = event.clientX;
+    this.startY = event.clientY;
 
     this.app.events.emitPointerEvent(event); // 触发指针事件
   }
@@ -173,6 +178,11 @@ export default class InputManager {
         );
         // console.log('results', results);
         if (results.length) {
+          if (
+            this.app.transform.mainControls.axis?.length
+          ) {
+            this.app.helpers.crossCurve.visible = true;
+          }
           this.app.helpers.updateMouseHelper(results[0]);
         }
 
@@ -243,7 +253,14 @@ export default class InputManager {
     this.onResize();
     this.updatePointer(event);
 
-    if (this.controlActivated) {
+    const deltaX = event.clientX - this.startX;
+    const deltaY = event.clientY - this.startY;
+    const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+
+    if (distance < this.dragThreshold) { 
+      this.signControlState(false);
+    }
+    if (this.controlActivated || distance > this.dragThreshold) {
       this.signControlState(false);
       return;
     }

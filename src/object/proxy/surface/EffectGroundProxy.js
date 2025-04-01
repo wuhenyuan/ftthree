@@ -1,4 +1,4 @@
-import { Color, RepeatWrapping, TextureLoader } from 'three';
+import { Color, RepeatWrapping, TextureLoader, Vector2 } from 'three';
 import BaseProxy from '../BaseProxy';
 import blackGoldImage from '../../../assets/texture/ground/blackGold/icon_20210625174703331_294105.png';
 import blackGold1Image from '../../../assets/texture/ground/blackGold/icon_20210625174822322_937383.png';
@@ -25,10 +25,10 @@ const blueGold = [
   {
     code: 'g1648710934744',
     name: '特效地面1620697703762',
-    url: blueGoldImage,
+    map: blueGoldImage,
     color: '#6C9EFF',
     opacity: 0.5,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: '#6FAEFF',
     glowFactor: 15,
     animationSpeed: 1,
@@ -39,10 +39,10 @@ const blueGold = [
   {
     code: 'g1648710934744',
     name: '特效地面1620697703762',
-    url: blueGold1Image,
+    map: blueGold1Image,
     color: '#4A90E2',
     opacity: 0.79,
-    maskUrl: mask2Image,
+    maskMap: mask2Image,
     flowColor: '#5A8BF0',
     glowFactor: 10,
     animationSpeed: 2,
@@ -53,10 +53,10 @@ const blueGold = [
   // {
   //   code: 'g1648710934744',
   //   name: '特效地面1624614479485',
-  //   url: blueGold1Image,
+  //   map: blueGold1Image,
   //   color: 'rgba(255,255,255,1)',
   //   opacity: 0,
-  //   maskUrl: maskImage,
+  //   maskMap: maskImage,
   //   flowColor: 'rgba(133,255,255,1)',
   //   glowFactor: 3.9,
   //   animationSpeed: 0.1,
@@ -67,12 +67,12 @@ const blueGold = [
   // {
   //   code: 'g1648710934744',
   //   name: '特效地面1642834096513',
-  //   url: mask2Image,
+  //   map: mask2Image,
   //   color: 'rgba(8,13,22,1)',
   //   opacity: 0.6,
   //   repeatFactorX: 10,
   //   repeatFactorY: 10,
-  //   maskUrl: maskImage,
+  //   maskMap: maskImage,
   //   flowColor: '#ffffff',
   //   glowFactor: 0,
   //   animationSpeed: 1,
@@ -85,10 +85,10 @@ const blackGold = [
   {
     code: 'g1648710934744',
     name: '特效地面1620697703762',
-    url: blackGoldImage,
+    map: blackGoldImage,
     color: 'rgba(50,138,207,1)',
     opacity: 1,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(121,255,217,1)',
     glowFactor: 8.7,
     animationSpeed: 1,
@@ -99,10 +99,10 @@ const blackGold = [
   {
     code: 'g1648710934744',
     name: '特效地面1624614479485',
-    url: blackGold1Image,
+    map: blackGold1Image,
     color: 'rgba(50,138,207,1)',
     opacity: 0,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(133,255,255,1)',
     glowFactor: 3.9,
     animationSpeed: 0.5,
@@ -113,10 +113,10 @@ const blackGold = [
   {
     code: 'g1648710934744',
     name: '特效地面1624614663498',
-    url: blackGold2Image,
+    map: blackGold2Image,
     color: 'rgba(43,76,145,1)',
     opacity: 0,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(134,255,236,1)',
     glowFactor: 7.9,
     animationSpeed: 0.5,
@@ -127,10 +127,10 @@ const blackGold = [
   {
     code: 'g1648710934744',
     name: '特效地面1624614711238',
-    url: blackGold3Image,
+    map: blackGold3Image,
     color: 'rgba(51,120,183,1)',
     opacity: 1,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: '#ffffff',
     glowFactor: 0,
     animationSpeed: 1,
@@ -141,12 +141,12 @@ const blackGold = [
   {
     code: 'g1648710934744',
     name: '特效地面1642833955417',
-    url: blackGold4Image,
+    map: blackGold4Image,
     color: 'rgba(24,24,24,1)',
     opacity: 0.97,
     repeatFactorX: 10,
     repeatFactorY: 10,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: '#ffffff',
     glowFactor: 0,
     animationSpeed: 1,
@@ -155,12 +155,12 @@ const blackGold = [
   {
     code: 'g1648710934744',
     name: '特效地面1642834096513',
-    url: mask1Image,
+    map: mask1Image,
     color: 'rgba(8,13,22,1)',
     opacity: 0.6,
     repeatFactorX: 10,
     repeatFactorY: 10,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: '#ffffff',
     glowFactor: 0,
     animationSpeed: 1,
@@ -173,10 +173,10 @@ const blue = [
   {
     code: 'g1648710052168',
     name: '小框框',
-    url: blueImage,
+    map: blueImage,
     color: 'rgba(54,215,255,1)',
     opacity: 0.26,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(18,208,255,1)',
     glowFactor: 6.4,
     animationSpeed: 0.5,
@@ -187,10 +187,10 @@ const blue = [
   {
     code: 'g1648710052168',
     name: '格子',
-    url: blue1Image,
+    map: blue1Image,
     color: '#ffffff',
     opacity: 0.2,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(196,149,255,1)',
     glowFactor: 5.2,
     animationSpeed: 0.5,
@@ -201,10 +201,10 @@ const blue = [
   {
     code: 'g1648710052168',
     name: '条纹',
-    url: blue2Image,
+    map: blue2Image,
     color: '#ffffff',
     opacity: 0.5,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(117,255,249,1)',
     glowFactor: 0,
     animationSpeed: 1,
@@ -215,10 +215,10 @@ const blue = [
   {
     code: 'g1648710052168',
     name: '格子2',
-    url: blue1Image,
+    map: blue1Image,
     color: 'rgba(66,113,211,1)',
     opacity: 0.2,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: '#ffffff',
     glowFactor: 0,
     animationSpeed: 0.6,
@@ -229,10 +229,10 @@ const blue = [
   {
     code: 'g1648710052168',
     name: '小点点',
-    url: blue3Image,
+    map: blue3Image,
     color: '#ffffff',
     opacity: 0,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(208,253,255,1)',
     glowFactor: 10,
     animationSpeed: 0.5,
@@ -247,10 +247,10 @@ const lightBlue = [
   {
     code: 'g1648710934744',
     name: '特效地面1620697703762',
-    url: lightBlueImage,
+    map: lightBlueImage,
     color: 'rgba(50,138,207,1)',
     opacity: 1,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(121,255,217,1)',
     glowFactor: 8.7,
     animationSpeed: 1,
@@ -261,10 +261,10 @@ const lightBlue = [
   {
     code: 'g1648710934744',
     name: '特效地面1624614663498',
-    url: lightBlue1Image,
+    map: lightBlue1Image,
     color: 'rgba(43,76,145,1)',
     opacity: 0,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(134,255,236,1)',
     glowFactor: 7.9,
     animationSpeed: 0.5,
@@ -275,10 +275,10 @@ const lightBlue = [
   {
     code: 'g1648710934744',
     name: '特效地面1624614711238',
-    url: lightBlue2Image,
+    map: lightBlue2Image,
     color: 'rgba(139,255,255,1)',
     opacity: 0.54,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(110,255,255,1)',
     glowFactor: 7.6,
     animationSpeed: 1,
@@ -289,13 +289,13 @@ const lightBlue = [
   {
     code: 'g1648782522384',
     name: '特效地面1648782522384',
-    url: mask1Image,
+    map: mask1Image,
     color: '#ffffff',
     opacity: 0.04,
     repeatFactor: 30,
     repeatFactorX: 20,
     repeatFactorY: 20,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: '#ffffff',
     glowFactor: 0,
     animationSpeed: 1,
@@ -308,10 +308,10 @@ const honeyCumb = [
   {
     code: 'g1648710052168',
     name: '小框框',
-    url: blueImage,
+    map: blueImage,
     color: 'rgba(54,215,255,1)',
     opacity: 0.26,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(18,208,255,1)',
     glowFactor: 6.4,
     animationSpeed: 0.5,
@@ -322,10 +322,10 @@ const honeyCumb = [
   {
     code: 'g1648710052168',
     name: '格子',
-    url: honeycombImage,
+    map: honeycombImage,
     color: '#ffffff',
     opacity: 0.2,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: '#8effff',
     glowFactor: 5.2,
     animationSpeed: 0.5,
@@ -336,10 +336,10 @@ const honeyCumb = [
   {
     code: 'g1648710052168',
     name: '条纹',
-    url: blue2Image,
+    map: blue2Image,
     color: '#ffffff',
     opacity: 0.5,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(117,255,249,1)',
     glowFactor: 0,
     animationSpeed: 1,
@@ -350,10 +350,10 @@ const honeyCumb = [
   {
     code: 'g1648710052168',
     name: '格子2',
-    url: blue1Image,
+    map: blue1Image,
     color: 'rgba(66,113,211,1)',
     opacity: 0.2,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: '#ffffff',
     glowFactor: 0,
     animationSpeed: 0.6,
@@ -364,10 +364,10 @@ const honeyCumb = [
   {
     code: 'g1648710052168',
     name: '小点点',
-    url: blue3Image,
+    map: blue3Image,
     color: '#ffffff',
     opacity: 0,
-    maskUrl: maskImage,
+    maskMap: maskImage,
     flowColor: 'rgba(208,253,255,1)',
     glowFactor: 10,
     animationSpeed: 0.5,
@@ -382,7 +382,8 @@ const paramsKey = {
   lightBlue,
   blue,
   honeyCumb,
-  blueGold
+  blueGold,
+  custom: [...blueGold]
 };
 
 export default class EffectGroundProxy extends BaseProxy {
@@ -399,6 +400,7 @@ export default class EffectGroundProxy extends BaseProxy {
     this._path = [1, 0, 0, -1, 0, 0];
     this._glowFactor = null;
     this._configOpts = null;
+    this._customOpts = [];
     this.textureLoader = new TextureLoader();
   }
 
@@ -493,6 +495,14 @@ export default class EffectGroundProxy extends BaseProxy {
     return this._configOpts;
   }
 
+  set customOpts(value) {
+    this._customOpts = value;
+  }
+
+  get customOpts() {
+    return this._customOpts;
+  }
+
   update() {
     if (!this.node?.effectGround) return;
     this.effectGround.forEach(item => {
@@ -503,49 +513,91 @@ export default class EffectGroundProxy extends BaseProxy {
   }
 
   initEffectGround() {
-    const baseImageOpts = paramsKey[this.configOpts];
+    const baseImageOpts =
+      this.configOpts === 'custom' ? this.customOpts : paramsKey[this.configOpts];
     baseImageOpts[1].color = this.color;
     baseImageOpts[1].flowColor = this.flowColor;
     baseImageOpts[1].opacity = this.opacity;
     baseImageOpts[1].glowFactor = this.glowFactor;
 
-    baseImageOpts.forEach(
-      async ({
-        url,
-        maskUrl,
-        color,
-        opacity,
-        glowFactor,
-        flowColor,
-        repeatFactorX,
-        repeatFactor,
-        repeatFactorY
-      }) => {
-        const map = await this.textureLoader.loadAsync(url);
-        map.wrapS = RepeatWrapping;
-        map.wrapT = RepeatWrapping;
+    baseImageOpts.forEach(item => {
+      this.addEffectGround(item);
+    });
+  }
 
-        const maskMap = await this.textureLoader.loadAsync(maskUrl);
-        maskMap.wrapS = RepeatWrapping;
-        maskMap.wrapT = RepeatWrapping;
+  async addEffectGround(option) {
+    const {
+      map,
+      maskMap,
+      color,
+      opacity,
+      glowFactor,
+      flowColor,
+      repeatFactorX,
+      repeatFactorY,
+      anisotropy
+    } = option;
+    const texture = await this.textureLoader.loadAsync(map);
+    texture.wrapS = RepeatWrapping;
+    texture.wrapT = RepeatWrapping;
+    if (anisotropy) texture.anisotropy = anisotropy;
 
-        const uniforms = {
-          map: { value: map },
-          time: { value: 0 },
-          opacity: { value: 1 },
-          alpha: { value: opacity },
-          repeatFactor: {
-            value: [repeatFactorX || repeatFactor, repeatFactorY || repeatFactor]
-          },
-          maskMap: { value: maskMap },
-          color: { value: new Color(color) },
-          glowFactor: { value: glowFactor },
-          speed: { value: this.speed },
-          flowColor: { value: new Color(flowColor) }
-        };
-        this.node.createEffectGround({ uniforms, path: this.path });
+    const maskTexture = await this.textureLoader.loadAsync(maskMap);
+    maskTexture.wrapS = RepeatWrapping;
+    maskTexture.wrapT = RepeatWrapping;
+
+    const uniforms = {
+      map: { value: texture },
+      time: { value: 0 },
+      opacity: { value: 1 },
+      alpha: { value: opacity },
+      repeatFactor: {
+        value: new Vector2(repeatFactorX || 10, repeatFactorY || 10)
+      },
+      maskMap: { value: maskTexture },
+      color: { value: new Color(color) },
+      glowFactor: { value: glowFactor },
+      speed: { value: this.speed },
+      flowColor: { value: new Color(flowColor) }
+    };
+    this.node.createEffectGround({ uniforms, path: this.path });
+  }
+
+  delEffectGround(index) {
+    const target = this.effectGround[index];
+    if (this.effectGround && target) {
+      this.effectGround.remove(target);
+      target.material.dispose();
+      target.geometry.dispose();
+    }
+  }
+
+  async setEffectGroundProperty(index, key, value) {
+    const target = this.effectGround[index];
+    if (target) {
+      switch (key) {
+        case 'color':
+        case 'flowColor':
+          target.material.uniforms[key].value = new Color(value);
+          break;
+        case 'map':
+        case 'maskMap':
+          target.material.uniforms[key].value = await this.textureLoader.loadAsync(value);
+          break;
+        case 'anisotropy':
+          target.material.uniforms.map.value.anisotropy = value;
+          break;
+        case 'repeatFactorX':
+          target.material.uniforms.repeatFactor.value.setX(value);
+          break;
+        case 'repeatFactorY':
+          target.material.uniforms.repeatFactor.value.setY(value);
+          break;
+        default:
+          target.material.uniforms[key].value = value;
+          break;
       }
-    );
+    }
   }
 
   /**
@@ -564,7 +616,7 @@ export default class EffectGroundProxy extends BaseProxy {
     if (node) {
       if (node.isReady()) {
         super.deserialize(data);
-        const { color, flowColor, opacity, glowFactor, speed, path, configOpts } = data;
+        const { color, flowColor, opacity, glowFactor, speed, path, configOpts, customOpts } = data;
         this.glowFactor = glowFactor;
         this.color = color;
         this.opacity = opacity;
@@ -572,6 +624,7 @@ export default class EffectGroundProxy extends BaseProxy {
         this.path = path;
         this.flowColor = flowColor;
         this.configOpts = configOpts;
+        this.customOpts = customOpts;
         if (this.path.length > 3) this.initEffectGround();
         this.app.animationManager.regist(`${this.name}Update_${this.id}`, this.update.bind(this));
       }
