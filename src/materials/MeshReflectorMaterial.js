@@ -427,10 +427,10 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       vec4 mergeBloom = baseBloom;
       #ifdef USE_NORMALMAP
         vec2 normal_uv = vec2(0.0);
-        vec4 normalColor = texture2D(normalMap, vUv * normalScale);
+        vec4 normalColor = texture2D(normalMap, vNormalMapUv * normalScale);
         vec3 my_normal = normalize( vec3( normalColor.r * 2.0 - 1.0, normalColor.b,  normalColor.g * 2.0 - 1.0 ) );
         vec3 coord = new_vUv.xyz / new_vUv.w;
-        normal_uv = coord.xy + coord.z * my_normal.xz * 0.05;
+        normal_uv = coord.xy + coord.z * my_normal.xz * 0.02;
         vec4 base_normal = texture2D(tDiffuse, normal_uv);
         vec4 baseBloom_normal = texture2D(bloomTexture, normal_uv);
         vec4 blur_normal = texture2D(tDiffuseBlur, normal_uv);
