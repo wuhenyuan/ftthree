@@ -92,9 +92,9 @@ vec4 getIntergrationResult( vec3 gridCoord ) {
  float zSlice = gridCoord.z;
  vec3 previousCellPosition_world;
  if ( abs( zSlice ) < 1e-5 ) {
- previousCellPosition_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, 0.0 ), vec3( 0.5, 0.5, 0.0 ) );
+  previousCellPosition_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, 0.0 ), vec3( 0.5, 0.5, 0.0 ) );
  } else {
- previousCellPosition_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, zSlice - 1.0 ), vec3( 0.5 ) );
+  previousCellPosition_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, zSlice - 1.0 ), vec3( 0.5 ) );
  }
  vec3 position_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, zSlice ), vec3( 0.5 ) );
  float stepLength = length( previousCellPosition_world - position_world );
@@ -102,52 +102,12 @@ vec4 getIntergrationResult( vec3 gridCoord ) {
  return scatteringAndExtinction;
  vec3 scattering = scatteringAndExtinction.rgb;
  float extinction = scatteringAndExtinction.w;
- if (extinction == 0.0) {
-  return vec4(1.0, 0.0, 0.0, 1.0); // 红色：表明 extinction 为 0
+  if (extinction == 0.0) {
+      return vec4(1.0, 0.0, 0.0, 1.0); // 红色：表明 extinction 为 0
+  }
 }
 
-// vec4 getIntergrationResult(vec3 gridCoord) {
-//   float zSlice = gridCoord.z;
-  
-//   // ZSlice 边界检查
-//   if (zSlice < 0.0 || zSlice >= tileCount.x * tileCount.y) {
-//     return vec4(1.0, 0.0, 0.0, 1.0); // 红色：zSlice 超出范围
-//   }
-  
-//   vec3 previousCellPosition_world;
-//   if (abs(zSlice) < 1e-5) {
-//     previousCellPosition_world = computeCellCenterWorldPosition(vec3(gridCoord.xy, 0.0), vec3(0.5, 0.5, 0.0));
-//   } else {
-//     previousCellPosition_world = computeCellCenterWorldPosition(vec3(gridCoord.xy, zSlice - 1.0), vec3(0.5));
-//   }
-  
-//   vec3 position_world = computeCellCenterWorldPosition(vec3(gridCoord.xy, zSlice), vec3(0.5));
-//   float stepLength = length(previousCellPosition_world - position_world);
 
-//   // StepLength 边界检查
-//   if (stepLength <= 1e-5) {
-//     return vec4(0.0, 1.0, 0.0, 1.0); // 绿色
-//   }
-  
-//   vec4 scatteringAndExtinction = sampleFromTiledMap(tiledVolumetricFogLUT, clamp(vUV, vec2(0.0), vec2(1.0)), zSlice);
-//   vec3 scattering = scatteringAndExtinction.rgb;
-//   float extinction = scatteringAndExtinction.w;
-
-//   // Extinction 检查
-//   if (extinction <= 1e-6) {
-//     return vec4(1.0, 0.0, 0.0, 1.0); // 红色
-//   }
-
-//   float transmittance = exp(-extinction * stepLength);
-//   vec3 scatteringIntegratedOverSlice = scattering * (1.0 - transmittance) / max(extinction, 1e-5);
-
-//   // NaN 检查
-//   if (any(isnan(vUV)) || isnan(zSlice)) {
-//     return vec4(0.0, 0.0, 1.0, 1.0); // 蓝色
-//   }
-
-//   return vec4(scatteringIntegratedOverSlice, transmittance);
-// }
 
 void main() {
  glFragData[0] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset ) );

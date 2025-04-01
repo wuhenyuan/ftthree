@@ -178,9 +178,9 @@ class App {
 
     this.initShadowRefreshRate(environment.renderer);
 
+    this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath);
     this.initObject(params);
     this.helperManager = new HelperManager(this);
-    this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath);
     this._extendPmrem = new ExtendPMREM(this.renderer);
     this.initBackground(environment.background);
     if (!this.simple3D.enabled) {
@@ -605,6 +605,11 @@ class App {
     this.CSS3DRenderer.setSize(this.size[0], this.size[1]);
   }
 
+  initWeatherSystem(environment) {
+    const { weatherSystem } = environment;
+    console.log('weatherSystem', weatherSystem);
+  }
+
   initVolumeLightRenderer() {
     this.volumeLightRenderer = new VolumeLightRenderer(this.renderer, this.activeCamera);
   }
@@ -656,6 +661,7 @@ class App {
     this.on(_sceneLoadingEvent.type, loading, 'sceneLoading');
 
     const { spaceEffect } = params.environment;
+    const { weather } = params.environment.weatherSystem;
 
     // const objects = models
     //   .concat(tileSets)
@@ -682,6 +688,7 @@ class App {
         .concat(effects)
         .concat(texts)
         .concat(spaceEffect || [])
+        .concat(weather)
         .concat(particle);
     }
 
