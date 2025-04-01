@@ -77,7 +77,7 @@ export default class Fogs extends MaterialPluginBase {
         },
         {
           name: 'DirectionalInscatteringColor',
-          size: 3,
+          size: 4,
           value: () => {
             return weatherGlobalConfig.fogs.DirectionalInscatteringColor; // 入射光散射颜色 (RGB) 和散射强度
           },
@@ -93,7 +93,7 @@ export default class Fogs extends MaterialPluginBase {
         },
         {
           name: 'volumetricFogEnabled',
-          size: 428,
+          size: 1,
           value: () => {
             return weatherGlobalConfig.fogs.volumetricFogEnabled; // 是否开启体积雾
           },
@@ -109,7 +109,7 @@ export default class Fogs extends MaterialPluginBase {
         },
         {
           name: 'gridZParams',
-          size: 1,
+          size: 3,
           value: () => {
             return weatherGlobalConfig.fogs.gridZParams; // 网格深度参数
           },

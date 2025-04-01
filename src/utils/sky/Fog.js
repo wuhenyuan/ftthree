@@ -53,7 +53,7 @@ export default class VolumetricFog {
     this.renderer = this._sky.renderer;
     this._fogDistributionScale = 32;
     this._volumnStartDistance = 1;
-    this._volumnEndDistance = 1000;
+    this._volumnEndDistance = 10000;
     this._volumetricFogEnabled = true;
     this.volumetricFogExtinctionScale = 8.9; // 消光范围
     this.volumetricFogColor = new Color('#fe0032');
@@ -213,8 +213,8 @@ export default class VolumetricFog {
       fogUniforms.extinctionScale.value = this.volumetricFogExtinctionScale;
       fogUniforms.historyTiledLUT.value = this._tempTiledVolumetricFogLUT.texture;
       fogUniforms.volumetricFogColor.value = this.volumetricFogColor;
-      // fogUniforms.fogColor.value = this._sky.weatherGlobalConfig.fogs.fogColor;
-      fogUniforms.fogColor.value = this.volumetricFogColor;
+      fogUniforms.fogColor.value = this._sky.app.skyManager.weatherGlobalConfig.fogs.fogColor;
+      // fogUniforms.fogColor.value = this.volumetricFogColor;
 
       const jitterOffsets = [];
       for (let i = 0; i < 4; i++) {
@@ -256,15 +256,12 @@ export default class VolumetricFog {
       fogUniforms.shadowMapTransformCSM2.value = this._sky.sunLight.shadow.matrix;
       fogUniforms.shadowMapTransformCSM3.value = this._sky.sunLight.shadow.matrix;
 
-      // const viewSpaceFrustumsZ = [
-      //   this.camera.near,
-      //   this.camera.near * Math.pow(this.camera.far / this.camera.near, 1 / 3),
-      //   near * Math.pow(this.camera.far / this.camera.near, 2 / 3),
-      //   far,
-      // ];
-
-      //无关紧要先不用上面的
-      const viewSpaceFrustumsZ = [0, 0, 0, 0];
+      const viewSpaceFrustumsZ = [
+        this.camera.near,
+        this.camera.near * Math.pow(this.camera.far / this.camera.near, 1 / 3),
+        this.camera.near * Math.pow(this.camera.far / this.camera.near, 2 / 3),
+        this.camera.far
+      ];
 
       fogUniforms.viewSpaceFrustumsZ.value = viewSpaceFrustumsZ;
       fogUniforms.depthValues.value = new Vector2(

@@ -747,7 +747,7 @@ vec4 GetExponentialHeightFog(vec3 WorldPositionRelativeToCamera, float ExcludeDi
 vec4 combineVolumetricFog( vec4 globalFog, vec3 volumnUV ) {
  vec4 volumetricFogLookup = vec4( 0.0, 0.0, 0.0, 1.0 );
  if ( volumetricFogEnabled == 1.0 ) {
-//  volumetricFogLookup = texture( volumetricFogLUT, volumnUV );
+    // volumetricFogLookup = texture( volumetricFogLUT, volumnUV );
  }
  return vec4( globalFog.rgb + volumetricFogLookup.rgb, globalFog.a * volumetricFogLookup.a );
 }

@@ -7,7 +7,6 @@ import RegisterMaterialPlugin from '../materialPlugin/index';
 import { _sceneLoadingEvent } from '../events';
 import { MathUtils } from 'three';
 import LightningManager from '../utils/sky/LightningManager';
-import { Lensflare } from 'three/examples/jsm/Addons.js';
 
 /**
  * 天空管理器
@@ -377,13 +376,13 @@ export default class SkyManager {
     fog.DirectionalInscatteringColor = fogs.DirectionalInscatteringColor;
     fog.InscatteringLightDirection = fogs.InscatteringLightDirection;
     fog._volumetricFogEnabled = fogs.volumetricFogEnabled; // 是否开启体积雾
-    // fog.volumetricFogLUT = fogs.volumetricFogLUT;
 
     fog.gridZParams = fogs.gridZParams;
     fog.LUTDepth = fogs.lutDepth;
 
     fogs.volumetricFogLUT = fog.volumetricFogLUT;
     fogs.uDistantSkyLut = this.sky.atmosphere._distantSkyLUT.texture;
+    fogs.gridZParams = fog.gridZParams;
 
     fog.enabled = true;
 
