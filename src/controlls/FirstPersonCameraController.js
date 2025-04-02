@@ -5,7 +5,7 @@ class FirstPersonCameraControl {
   /**
    * @description 第一人称控制（带碰撞检测）
    * @param {object} opts - 参数
-   * @param {Viewer}opts.viewer - 场景类
+   * @param {Viewer} opts.viewer - 场景类
    * @param {boolean} opts.isOctree - 是否开启八叉树碰撞，默认射线检测(大场景亦可)。八叉树（碰撞较为流畅，超过4万面场景建立八叉树会有卡顿崩溃问题，目前适用于小场景）
    * @param {Array} opts.colliders - 碰撞对象
    * @param {number} opts.moveSpeed - 移动速度
@@ -14,6 +14,7 @@ class FirstPersonCameraControl {
    * @param {number} opts.distance -  前后碰撞的距离
    * @param {number} opts.personHeight - 人的高度
    * @param {boolean} opts.isCollision - 是否碰撞检测
+   * @param opts.flyTime
    * @param {boolean} opts.birthPosition - 自定义出生点
    */
   constructor({
@@ -179,7 +180,9 @@ class FirstPersonCameraControl {
     // euler.x~y轴旋转
     // euler.y~z轴旋转
     this.euler.y -= movementX * this.lookSpeed;
-    this.euler.x -= movementY * this.lookflag * this.lookSpeed;
+    let tempX = this.euler.x;
+    tempX -= movementY * this.lookflag * this.lookSpeed;
+    this.euler.x = Math.min(0.8, Math.max(-1, tempX));
     this.camera.quaternion.setFromEuler(this.euler);
     this.prevMouseX = event.screenX;
     this.prevMouseY = event.screenY;
