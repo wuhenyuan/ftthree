@@ -67,6 +67,11 @@ class FirstPersonCameraControl {
         moveSpeed
       );
       this.controls.update();
+    } else {
+      // use bvh
+      colliders.forEach(el => {
+        viewer.raycasterManager.computeBoundsTree(el, viewer.raycaster.mainRaycaster);
+      });
     }
 
     this.camerLocalDirection = new Vector3();
