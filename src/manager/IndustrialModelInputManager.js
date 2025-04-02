@@ -17,7 +17,6 @@ const Mode = {
 };
 
 export default class IndustrialModelInputManager extends InputManager {
-
   static Event = {
     pointerdown: true,
     pointermove: true,
@@ -58,13 +57,12 @@ export default class IndustrialModelInputManager extends InputManager {
 
     this._mode = Mode.Translate;
 
-
     setTimeout(() => {
       this.app.transform.bindMainControlsObjectChaneEvent(() => {
         if (this.target) {
           this.controller.updateMatrix(this.target);
         }
-      }); 
+      });
     });
 
     return this;
@@ -72,7 +70,7 @@ export default class IndustrialModelInputManager extends InputManager {
 
   /**
    * 设置移动模式
-  */
+   */
   set mode(value) {
     if (Object.values(Mode).includes(value)) {
       this._mode = value;
@@ -98,8 +96,8 @@ export default class IndustrialModelInputManager extends InputManager {
 
   /**
    * 更新标尺射线
-   * 
-  */
+   *
+   */
   updateRaycast(target) {
     const _moveTarget = target || this.target;
     if (!_moveTarget) return;
@@ -125,7 +123,7 @@ export default class IndustrialModelInputManager extends InputManager {
         origin.z = target.boxLocal.min.z - 0.01;
         origin.applyMatrix4(target.matrixWorld);
       }
-      
+
       if (this.target.moveType === 4) {
         origin = target.boxLocal.getCenter();
         origin.z = target.boxLocal.min.z + 0.03;
@@ -139,8 +137,8 @@ export default class IndustrialModelInputManager extends InputManager {
 
   /**
    * 更新6个方向射线偏移
-   * 
-  */
+   *
+   */
   setRaycastOriginOffset(moveTarget) {
     let size;
     let length;
@@ -250,8 +248,8 @@ export default class IndustrialModelInputManager extends InputManager {
 
   /**
    * 设置Transform控制器模式
-   * 
-  */
+   *
+   */
   setTransformMode() {
     if (this.mode === Mode.Translate) this.app.transform.setMode(`translate`);
     else if (this.mode === Mode.Rotate) this.app.transform.setMode(`rotate`);
@@ -266,16 +264,13 @@ export default class IndustrialModelInputManager extends InputManager {
       );
       if (adsorption) {
         const _axisZ = AdsorptionDir[adsorption.orientation];
-      this.moveReferencePlane.setFromNormalAndCoplanarPoint(
+        this.moveReferencePlane.setFromNormalAndCoplanarPoint(
           _axisZ,
-        new Vector3().fromArray(result.position)
-      );
+          new Vector3().fromArray(result.position)
+        );
       }
     } else {
-      this.moveReferencePlane.setFromNormalAndCoplanarPoint(
-        DirectY,
-        new Vector3()
-      );
+      this.moveReferencePlane.setFromNormalAndCoplanarPoint(DirectY, new Vector3());
     }
   }
 
@@ -294,8 +289,8 @@ export default class IndustrialModelInputManager extends InputManager {
 
   /**
    * 清除信息
-   * 
-  */
+   *
+   */
   clear() {
     if (this.target) this.target.tempPosition = null;
     this.target = null;
@@ -329,7 +324,7 @@ export default class IndustrialModelInputManager extends InputManager {
   onPointerHover(event) {
     // 重写
     // if (this.target && this.needsIntersect() && this.dragstart && this.mode === Mode.Adsorb) {
-      if (this.target && this.dragstart && this.mode === Mode.Adsorb) {
+    if (this.target && this.dragstart && this.mode === Mode.Adsorb) {
       const deltaX = event.clientX - this.startX;
       const deltaY = event.clientY - this.startY;
       const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
@@ -351,7 +346,7 @@ export default class IndustrialModelInputManager extends InputManager {
             }
 
             if (MoveType[this.target.moveType] === 'LRFB') {
-            this.target.px = this.target.tempPosition[0] + (v3.x - this.startPosition[0]);
+              this.target.px = this.target.tempPosition[0] + (v3.x - this.startPosition[0]);
               this.target.pz = this.target.tempPosition[2] + (v3.z - this.startPosition[2]);
             }
             this.controller.group.visible = true;
@@ -571,7 +566,6 @@ export default class IndustrialModelInputManager extends InputManager {
       }
       // this.app.raycaster.removeAllInclude();
     }
-    
   }
 
   onPointerCancel() {
@@ -692,17 +686,32 @@ export default class IndustrialModelInputManager extends InputManager {
     this.app.industrialRules.execute(object, addRayCast, addHighLight);
   }
 
-  update(object, isShow = true, executeRule = true) {
-    this.target = object;
-    if (!this.moveTypeList[this.target.moveType]) this.moveTypeList[this.target.moveType] = [];
+  addList(object) {
+    if (!this.moveTypeList[object.moveType]) this.moveTypeList[object.moveType] = [];
 
-    ObjectUtils.utilsArrayAddNode(this.moveTypeList[this.target.moveType], this.target);
+    ObjectUtils.utilsArrayAddNode(this.moveTypeList[object.moveType], object);
+  }
 
-    this.app.raycaster.removeAllInclude();
+  update(objects, isShow = true, executeRule = true) {
+    if (Array.isArray(objects)) {
+      this.app.raycaster.removeAllInclude();
+      objects.forEach(el => {
+        this.addList(el);
+      });
 
-    if (executeRule) this.executeIndustrialRules(this.target, true, !this.dragstart);
+      this.controller.attach(objects);
+    } else {
+      this.target = objects;
 
-    if (isShow) this.controller.attach(object);
+      this.addList(this.target);
+  
+      this.app.raycaster.removeAllInclude();
+  
+      if (executeRule) this.executeIndustrialRules(this.target, true, !this.dragstart);
+  
+      if (isShow) this.controller.attach(objects);
+    }
+    
   }
 
   prepare(obj) {

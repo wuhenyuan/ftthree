@@ -3,6 +3,7 @@ import { Group, Matrix4, Vector3 } from 'three';
 import ObjectUtils from '../utils/ObjectUtils';
 import BaseController from './BaseController';
 import Ruler from '../utils/Ruler';
+import Box3Mixin from '../object/box/Box3Mixin';
 
 export default class IndustrialModelController extends BaseController {
   constructor(app) {
@@ -32,6 +33,11 @@ export default class IndustrialModelController extends BaseController {
     this.proxy = null;
     this.target = null;
 
+    this.multipleSelectGroup = new Group(); // 多选组
+    this.multipleSelectGroup.isMultipleSelectGroup = true; // 多选组标识
+    this.multipleSelectGroup.name = 'multipleSelect';
+    this.app.scene.add(this.multipleSelectGroup);
+
     this.matrix = new Matrix4();
     this.originDirZ = null; // 源朝向
 
@@ -60,6 +66,25 @@ export default class IndustrialModelController extends BaseController {
    * @param {object} object - 当前对象
    */
   attach(object) {
+    if (object && Array.isArray(object)) {
+      const box = new Box3Mixin();
+      object.forEach(el => {
+        box.union(
+          ObjectUtils.utilsGetBox(
+            el.node,
+            o => {
+              return o.isBoxHelper; // 排除包围盒线框
+            },
+            undefined,
+            true
+          )
+        );
+      });
+      this.multipleSelectGroup.boxLocal = box;
+      this.target = this.multipleSelectGroup;
+      this.update(this.multipleSelectGroup);
+      return this;
+    }
     if (!object || !object.node || !object.isIndustrialModel) return null;
     let target = null;
     if (object.node.proxyGroup) {
