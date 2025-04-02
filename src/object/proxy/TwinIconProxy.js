@@ -39,6 +39,7 @@ export default class TwinIconProxy extends IconProxy {
     super.setContent(params);
     this.childComponentName = params.childComponentName;
   }
+
   /**
    *  序列化方法
    */

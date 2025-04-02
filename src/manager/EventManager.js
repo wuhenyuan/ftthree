@@ -16,7 +16,8 @@ import {
   _pointerMoveEvent,
   _pointerHoverEvent,
   _removeFromParentEvent,
-  _deleteTrackForObject3dEvent
+  _deleteTrackForObject3dEvent,
+  _iconSizeChangedEvent
 } from '../events';
 
 /**
@@ -194,6 +195,15 @@ export default class EventManager extends EventEmitter {
   }
 
   /**
+   * 图标尺寸变化事件触发
+   *
+   * @param {object} object - 尺寸变化的对象
+   */
+  emitIconSizeChangedEvent(object) {
+    this.emit(_iconSizeChangedEvent.type, undefined, object);
+  }
+
+  /**
    * 触发物体被父级移除触发事件
    *
    * @param {proxy} context - 绑定事件的对象
@@ -208,6 +218,7 @@ export default class EventManager extends EventEmitter {
    * 动画轨迹跟随对象同步删除时间
    *
    * @param {proxy} context - 绑定事件的对象
+   * @param {...any} args
    */
   emitDeleteTrackForObject3dEvent(...args) {
     this.emit(_deleteTrackForObject3dEvent.type, null, ...args);

@@ -121,6 +121,7 @@ const ProxyMappingType = {
   guassianSplat: 'GuassianSplat',
   rectAreaLight: 'RectAreaLight',
   twinIcon: 'TwinIcon',
+  twinPanelIcon: 'TwinPanelIcon',
   // particle: 'Particle',
   particle: 'DirectionParticleEmitter',
   circularRepeatWall: 'CircularRepeatWall',
@@ -173,6 +174,7 @@ const NodeMappingType = {
   // particle: 'Particle',
   rectAreaLight: 'RectAreaLight',
   twinIcon: 'TwinIcon',
+  twinPanelIcon: 'TwinPanelIcon',
   particle: 'DirectionParticleEmitter',
   circularRepeatWall: 'RepeatWall',
   barHeatMap: 'BarHeatMap',
@@ -215,7 +217,8 @@ const StyleMappingType = {
   Icon: 'Icon', // 图标样式
   LightIcon: 'LightIcon', // 灯光图标样式
   Material: 'Standard',
-  TwinIcon: 'TwinIcon' // 孪生图标样式
+  TwinIcon: 'TwinIcon', // 孪生图标样式
+  TwinPanelIcon: 'TwinPanelIcon' // 孪生面板样式
 };
 
 /**

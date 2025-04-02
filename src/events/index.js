@@ -35,17 +35,19 @@ export const _hoverOutEvent = { type: 'hoverOut' }; // 鼠标离开物体上触�
 
 export const _removeFromParentEvent = { type: 'removeFromParent' }; // 物体被父级移除触发事件
 
+export const _iconSizeChangedEvent = { type: 'iconSizeChanged' }; // 物体图标大小改变触发事件
+
 /* ------------------Material---------------------*/
-export const _onBuildsEvent = { type: 'onBuilds' };  // 材质构建事件
+export const _onBuildsEvent = { type: 'onBuilds' }; // 材质构建事件
 
 /* ------------------Object3d---------------------*/
-export const _onAfterRenderEvent = { type: 'onAfterRender' };  // 材质构建事件
+export const _onAfterRenderEvent = { type: 'onAfterRender' }; // 材质构建事件
 
-export const _onBeforeRenderEvent = { type: 'onBeforeRender' };  // 材质构建事件
+export const _onBeforeRenderEvent = { type: 'onBeforeRender' }; // 材质构建事件
 /**
  * onBeforeRenderObservable
- * 
-*/
+ *
+ */
 
 /* ------------------Error---------------------*/
-export const _loadingError = {type: 'loadingError'}; // 模型加载失败事件
+export const _loadingError = { type: 'loadingError' }; // 模型加载失败事件

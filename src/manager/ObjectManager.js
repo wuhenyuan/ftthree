@@ -42,7 +42,6 @@ export default class ObjectManager {
     this.tileSetLayer.name = '3dtilesLayer';
     this.app.scene.add(this.tileSetLayer);
 
-
     this.pointCloudLayer = new Group();
     this.pointCloudLayer.name = 'pointCloudLayer';
     this.app.scene.add(this.pointCloudLayer);
@@ -111,6 +110,10 @@ export default class ObjectManager {
     this.twinIconLayer = new Group();
     this.twinIconLayer.name = 'twinIconLayer';
     this.app.scene.add(this.twinIconLayer);
+    // 孪生面板图层
+    this.twinPanelIconLayer = new Group();
+    this.twinPanelIconLayer.name = 'twinPanelIconLayer';
+    this.app.scene.add(this.twinPanelIconLayer);
     // 粒子系统图层
     this.particleSystemLayer = new ParticleSystemGroup();
     this.particleSystemLayer.name = 'particleSystemLayer';
@@ -367,7 +370,7 @@ export default class ObjectManager {
     if (!object) return;
     if (parent && parent.add && object.node?.parent !== parent) {
       parent.add(object.node);
-    } else if(object.isDxfModel) {
+    } else if (object.isDxfModel) {
       this.dxfModelLayer.add(object.node);
     } else if (object.isModel) {
       this.modelLayer.add(object.node);
@@ -383,6 +386,8 @@ export default class ObjectManager {
       this.lightIconLayer.add(object.node);
     } else if (object.isTwinIcon) {
       this.twinIconLayer.add(object.node);
+    } else if (object.isTwinPanelIcon) {
+      this.twinPanelIconLayer.add(object.node);
     } else if (object.isHelper) {
       this.helperLayer.add(object.node);
     } else if (object.node.isSkyGroup) {
@@ -394,7 +399,7 @@ export default class ObjectManager {
       this.layer.add(object.node);
     } else if (object.is3dTiles) {
       this.tileSetLayer.add(object.node);
-    }else if (object.isPointCloud) {
+    } else if (object.isPointCloud) {
       this.pointCloudLayer.add(object.node);
     } else if (object.isText) {
       this.textLayer.add(object.node);

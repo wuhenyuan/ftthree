@@ -487,7 +487,7 @@ export default class IconNode extends BaseNode {
       this.css3d = css3d;
       this.add(css3d);
 
-      this.setFollowCamera('all');
+      this.setFollowCamera(this.followCamera);
       css3d.rotation2D = 0;
 
       this.bindEvent();
@@ -562,7 +562,7 @@ export default class IconNode extends BaseNode {
    *
    * @param {string} value - all：完全朝向相机 horizontal: 水平朝向 none: 完全不朝向，默认all
    */
-  setFollowCamera(value) {
+  setFollowCamera(value = 'all') {
     this.followCamera = value;
     if (this.followCamera === 'all') {
       this.css3d.isCSS3DSprite = true;
@@ -578,6 +578,7 @@ export default class IconNode extends BaseNode {
    */
   setCenter(value) {
     const iconContainer = this.css3d.element.querySelector('.icon-container');
+    if (!iconContainer) return;
     this.center = value;
     if (this.center === 'bottom') {
       this.setCssStyle(iconContainer, {
