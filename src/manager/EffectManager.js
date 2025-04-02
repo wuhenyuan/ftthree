@@ -1371,6 +1371,10 @@ class EffectManager {
     return this._passes.outlinePass.outlineEffect.visibleEdgeColor;
   }
 
+   /**
+   * @description 设置是否开启gtao
+   * @param {boolean} value
+   */
   set enableGtao(enable) {
     this._enableGtao = enable;
     this._passes.gtaoPass.enabled = enable;
@@ -1399,6 +1403,10 @@ class EffectManager {
     return this._passes.gtaoPass.enabled;
   }
 
+    /**
+   * @description 设置gtao半径
+   * @param {boolean} value
+   */
   set gtaoRadius(value) {
     this._gtaoRadius = value;
     this._passes.gtaoPass.updateGtaoMaterial({ radius: value });
@@ -1408,6 +1416,10 @@ class EffectManager {
     return this._gtaoRadius;
   }
 
+  /**
+   * @description 设置gtao采样数
+   * @param {boolean} value
+   */
   set gtaoSamples(value) {
     this._gtaoSamples = value;
     this._passes.gtaoPass.updateGtaoMaterial({ samples: value });
@@ -1417,6 +1429,10 @@ class EffectManager {
     return this._gtaoSamples;
   }
 
+  /**
+   * @description 设置gtao采样数
+   * @param {boolean} value
+   */
   set gtaoScreenSpaceRadius(value) {
     this._gtaoScreenSpaceRadius = value;
     this._passes.gtaoPass.updateGtaoMaterial({ screenSpaceRadius: value });
@@ -1426,6 +1442,10 @@ class EffectManager {
     return this._gtaoRadius;
   }
 
+  /**
+   * @description 设置gtao采样数
+   * @param {boolean} value
+   */
   set gtaoIntensity(value) {
     this._gtaoIntensity = value;
     this._passes.gtaoPass.blendIntensity = value;
@@ -1466,6 +1486,7 @@ class EffectManager {
   get blurResolution() {
     return this._passes.blurPass.resolution.height;
   }
+
 
   set blurScale(value) {
     this._blurScale = value;
@@ -1535,6 +1556,10 @@ class EffectManager {
   //   return this._passes.dofPass.depthOfFieldEffect.circleOfConfusionMaterial.uniforms.focusDistance.value;
   // }
 
+   /**
+   * @description 是否开启颜色校正
+   * @param {boolean} value
+   */
   set enableColorCorrect(enable) {
     this._enableColorCorrect = enable;
     this._passes.colorCorrectPass.enabled = enable;
@@ -1549,10 +1574,14 @@ class EffectManager {
     return this._passes.colorCorrectPass.enabled;
   }
 
+   /**
+   * @description 设置颜色校正曝光
+   * @param {boolean} value
+   */
   set colorCorrectExposure(value) {
     this._passes.colorCorrectPass.colorCorrectEffect.exposure = value;
   }
-
+   
   get colorCorrectExposure() {
     return this._passes.colorCorrectPass.colorCorrectEffect.exposure;
   }
@@ -1632,6 +1661,10 @@ class EffectManager {
     return this._passes.sharpenPass.enabled;
   }
 
+  /**
+   * @description 设置屏幕空间反射是否开启
+   * @param {boolean} value
+   */
   set enableSsr(enable) {
     this._enableSsr = enable;
     if (!enable) this._passes.ssrPass.ssrEffect?.recoverMaterial();
@@ -1649,6 +1682,10 @@ class EffectManager {
     return this._passes.ssrPass.enabled;
   }
 
+  /**
+   * @description 设置屏幕空间反射透明度
+   * @param {number} value
+   */
   set ssrOpacity(value) {
     this._passes.ssrPass.ssrEffect.opacity = value;
   }
@@ -1657,6 +1694,10 @@ class EffectManager {
     return this._passes.ssrPass.ssrEffect.opacity;
   }
 
+  /**
+   * @description 设置屏幕空间反射厚度
+   * @param {number} value
+   */
   set ssrThickness(value) {
     this._passes.ssrPass.ssrEffect.thickness = value;
   }
@@ -1673,6 +1714,9 @@ class EffectManager {
     return this._passes.ssrPass.ssrEffect.intensity;
   }
 
+  /**
+   * @description 设置屏幕空间反射的最大距离
+   */
   set ssrMaxDistance(value) {
     this._passes.ssrPass.ssrEffect.maxDistance = value;
   }
@@ -1755,6 +1799,9 @@ class EffectManager {
     this._passes.flowPass.lightOrigin = value;
   }
 
+  /**
+   * @description 获取扫光出生点
+   */
   get flowPosition() {
     return this._flowPosition;
   }
@@ -1767,14 +1814,24 @@ class EffectManager {
     this._passes.flowPass.lightIntensity = value;
   }
 
+  /**
+   * @description 获取扫光强度
+   */
   get flowIntensity() {
     return this._passes.flowPass.lightIntensity;
   }
 
+  /**
+   * @description 设置扫光最大半径
+   * @param {number} value
+   */
   set flowMaxRadius(value) {
     this._passes.flowPass.maxRadius = value;
   }
 
+  /**
+   * @description 获取扫光最大半径
+   */
   get flowMaxRadius() {
     return this._passes.flowPass.maxRadius;
   }
@@ -1842,6 +1899,7 @@ class EffectManager {
 
   /**
    * @description 设置上下扫光宽度
+   * @param {number} value
    */
   set flowTopBWidth(value) {
     this._passes.sweepLightFromTopBPass.flowWidth = value;
@@ -1853,6 +1911,7 @@ class EffectManager {
 
   /**
    * @description 设置耶稣光
+   * @param {boolean} enable
    */
   set enableGodRay(enable) {
     this._enableGodRay = enable;

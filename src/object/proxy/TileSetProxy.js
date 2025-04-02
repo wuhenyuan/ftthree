@@ -61,9 +61,9 @@ export default class TileSetProxy extends BaseProxy {
     // tilesRenderer.errorThreshold = 1000;
     // tilesRenderer.maxDepth = 33;
     
-    tilesRenderer.lruCache.maxSize = 10000;
-    tilesRenderer.lruCache.minSize = 8000;
-    tilesRenderer.lruCache.maxBytesSize = 4 * 2 ** 30; // 1GB = 1,073,741,824 字节
+    tilesRenderer.lruCache.maxSize = 3000;
+    tilesRenderer.lruCache.minSize = 2000;
+    tilesRenderer.lruCache.maxBytesSize = 1 * 1 ** 30; // 1GB = 1,073,741,824 字节
     tilesRenderer.lruCache.minByteSize = 2 * 2 ** 30; // 0.8GB = 858,993,459 字节
     offsetParent.scale.set(size, size, size);
 

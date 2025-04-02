@@ -222,9 +222,9 @@ export default{
           ],
           "position": [
               [
-                  5,
-                  65,
-                  110
+                  0,
+                  0,
+                  0
               ]
           ],
           "target": [
@@ -566,14 +566,14 @@ export default{
           "loaded": true,
           "objId": 202294,
           "showSubComponent": false,
-          "url": "http://10.7.11.182:9003/model/mOT3gyaZ/tileset.json",
+          "url": "http://10.7.11.222:8082/gisdata/shenyang2/tileset.json",
           "size": 1,
           "position": [
               0,
-              54.662884125213054,
+              0,
               0
           ],
-          "errorTarget": 10,
+          "errorTarget": 64,
           "isLock": false,
           "visible": true,
           "paintStatus": true,
