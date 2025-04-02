@@ -63,7 +63,7 @@ export default class IndustrialModelController extends BaseController {
 
   /**
    * @description 设置控制器目标对象
-   * @param {object} object - 当前对象
+   * @param {object|Array} object - 当前对象
    */
   attach(object) {
     if (object && Array.isArray(object)) {
