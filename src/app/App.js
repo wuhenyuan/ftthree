@@ -636,7 +636,8 @@ class App {
       tileSets = [],
       guassians = [],
       projectVideo = [],
-      particle = []
+      particle = [],
+      industrialUnits = []
     } = params;
 
     const loading = res => {
@@ -667,6 +668,7 @@ class App {
         .concat(tileSets)
         .concat(guassians)
         .concat(group)
+        .concat(industrialUnits)
         .concat(icons)
         .concat(layers)
         .concat(effects)
