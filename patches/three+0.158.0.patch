@@ -2366,6 +2366,24 @@ index f59cccb..6b635bd 100644
  	}
  
  }
+diff --git a/node_modules/three/examples/jsm/shaders/LuminosityHighPassShader.js b/node_modules/three/examples/jsm/shaders/LuminosityHighPassShader.js
+index 9f6445b..94b285c 100644
+--- a/node_modules/three/examples/jsm/shaders/LuminosityHighPassShader.js
++++ b/node_modules/three/examples/jsm/shaders/LuminosityHighPassShader.js
+@@ -51,11 +51,12 @@ const LuminosityHighPassShader = {
+ 
+ 			vec3 luma = vec3( 0.299, 0.587, 0.114 );
+ 
+-			float v = dot( texel.xyz, luma );
++			float v = dot( texel.xyz, luma ) * 10.0;
+ 
+ 			vec4 outputColor = vec4( defaultColor.rgb, defaultOpacity );
+ 
+ 			float alpha = smoothstep( luminosityThreshold, luminosityThreshold + smoothWidth, v );
++			// float alpha = step(luminosityThreshold, v);
+ 
+ 			gl_FragColor = mix( outputColor, texel, alpha );
+ 
 diff --git a/node_modules/three/src/lights/LightShadow.js b/node_modules/three/src/lights/LightShadow.js
 index f9a1dd1..1c98f8d 100644
 --- a/node_modules/three/src/lights/LightShadow.js

@@ -666,7 +666,8 @@ class EffectManager {
     const renderPass = new RenderPass(this._scene, this._camera);
     this._passes.baseBloomPass = pass;
     this._passes.baseBloomPass.enabled = opts.enable;
-    this.bloomComposer = new EffectComposer(this._renderer);
+    // this.bloomComposer = new EffectComposer(this._renderer);
+    this.bloomComposer = new EffectComposer(this._renderer, { multisampling: 8 });
     this.bloomComposer.autoRenderToScreen = false;
     this.bloomComposer.addPass(renderPass);
     this.bloomComposer.addPass(this._passes.baseBloomPass);
@@ -1371,7 +1372,7 @@ class EffectManager {
     return this._passes.outlinePass.outlineEffect.visibleEdgeColor;
   }
 
-   /**
+  /**
    * @description 设置是否开启gtao
    * @param {boolean} value
    */
@@ -1403,7 +1404,7 @@ class EffectManager {
     return this._passes.gtaoPass.enabled;
   }
 
-    /**
+  /**
    * @description 设置gtao半径
    * @param {boolean} value
    */
@@ -1487,7 +1488,6 @@ class EffectManager {
     return this._passes.blurPass.resolution.height;
   }
 
-
   set blurScale(value) {
     this._blurScale = value;
     this._passes.blurPass.setScale(Number(value));
@@ -1556,7 +1556,7 @@ class EffectManager {
   //   return this._passes.dofPass.depthOfFieldEffect.circleOfConfusionMaterial.uniforms.focusDistance.value;
   // }
 
-   /**
+  /**
    * @description 是否开启颜色校正
    * @param {boolean} value
    */
@@ -1574,14 +1574,14 @@ class EffectManager {
     return this._passes.colorCorrectPass.enabled;
   }
 
-   /**
+  /**
    * @description 设置颜色校正曝光
    * @param {boolean} value
    */
   set colorCorrectExposure(value) {
     this._passes.colorCorrectPass.colorCorrectEffect.exposure = value;
   }
-   
+
   get colorCorrectExposure() {
     return this._passes.colorCorrectPass.colorCorrectEffect.exposure;
   }
