@@ -21,7 +21,6 @@ export default class RainCover extends MaterialPluginBase {
       `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`
     );
 
-
     // const textureLoader = new TextureLoader();
     // this.noiseSampler = textureLoader.load(snowCoverNoise);
   }

@@ -76,13 +76,38 @@ export default class MaterialPluginManager {
     this._vertexDeclaration = '';
     this._fragmentDeclaration = '';
 
-    // 材质原本的 onBeforeCompile 函数
+    // // 材质原本的 onBeforeCompile 函数
+    // this._previouslyOnBeforeCompile =
+    //   material.onBeforeCompile.toString() === 'onBeforeCompile( /* shaderobject, renderer */ ) {}'
+    //     ? null
+    //     : material.onBeforeCompile;
+    // // 重写材质的onBeforeCompile 函数
+    // material.onBeforeCompile = this.onBeforeCompile.bind(this);
+    // material.needsUpdate= true;
+    // material.onBeforeCompile((parameters)=>{
+    //   console.log("parameters",parameters)
+    // })
+  
+    // 修改上面的原方式bi不会出发重新编译，sdk可以触发
     this._previouslyOnBeforeCompile =
       material.onBeforeCompile.toString() === 'onBeforeCompile( /* shaderobject, renderer */ ) {}'
         ? null
         : material.onBeforeCompile;
-    // 重写材质的onBeforeCompile 函数
-    material.onBeforeCompile = this.onBeforeCompile.bind(this);
+
+    // 重新绑定 onBeforeCompile
+    material.onBeforeCompile = (parameters) => {
+      console.log("parameters", parameters); // 确保这里会打印
+
+      if (this._previouslyOnBeforeCompile) {
+        this._previouslyOnBeforeCompile(parameters, this._renderer);
+      }
+
+      this._handlePluginEventPrepareUniforms(parameters);
+      this._handlePluginEventPrepareEffect(parameters);
+    };
+
+    // 触发 shader 重新编译
+    material.needsUpdate = true;
   }
 
   onBeforeCompile(parameters) {
@@ -93,8 +118,8 @@ export default class MaterialPluginManager {
       this._handlePluginEventPrepareUniforms(parameters);
       this._handlePluginEventPrepareEffect(parameters);
 
-      console.log(parameters.vertexShader);
-      console.log(parameters.fragmentShader);
+      // console.log('vertexShader', parameters.vertexShader);
+      // console.log('fragmentShader', parameters.fragmentShader);
     }
   }
 

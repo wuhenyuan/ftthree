@@ -725,7 +725,8 @@ export default class Cloud extends EventDispatcher {
     this._cloudMesh.renderOrder = 9998;
 
     // const path = this._sky.publicPath;
-    const path = '/src/assets/cloud';
+    // const path = '/src/assets/cloud';
+    const path = `${this._sky.app.publicPath}version-test/assets/scene/weather/`;
 
     loader.load(path + 'PerlinNoise32RGB.tga', t => {
       let texture = new Uint8Array(t.image.data);
