@@ -181,7 +181,10 @@ class EffectManager {
     if (!globalBloom.enable) return;
     this.globalbloomRadius = globalBloom.radius;
     this.globalbloomStrength = globalBloom.strength;
+    this.globalbloomLuminanceEnable = globalBloom.luminanceEnable;
     this.globalbloomThreshold = globalBloom.threshold;
+    this.globalbloomSmoothing = globalBloom.smoothing;
+    this.globalbloomOpacity = globalBloom.opacity;
   }
 
   set colorCorrect(colorCorrect) {
@@ -699,8 +702,12 @@ class EffectManager {
     });
     effect.strength = opts.strength;
     effect.radius = opts.radius;
-    effect.threshold = opts.threshold;
     effect.enabled = opts.enable;
+    effect.luminanceEnable = opts.luminanceEnable;
+    effect.threshold = opts.threshold;
+    effect.smoothing = opts.smoothing;
+    effect.opacity = opts.opacity;
+
     // this.globalBloomEffect = effect;
     const pass = new EffectPass(this._camera, effect);
     pass.globalBloomEffect = effect;
@@ -928,7 +935,6 @@ class EffectManager {
 
     pass.enabled = opts.enable;
     this._passes.dofPass = pass;
-    // to fix 验证后删除注释
     this._passes.dofPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
     this.dofFocalDistance = opts.focalDistance;
     if (opts.enable) {
@@ -1191,12 +1197,36 @@ class EffectManager {
     return this._passes.globalBloomPass.globalBloomEffect.radius;
   }
 
+  set globalbloomLuminanceEnable(value) {
+    this._passes.globalBloomPass.globalBloomEffect.luminanceEnable = value;
+  }
+
+  get globalbloomLuminanceEnable() {
+    return this._passes.globalBloomPass.globalBloomEffect.luminanceEnable;
+  }
+
   set globalbloomThreshold(value) {
     this._passes.globalBloomPass.globalBloomEffect.threshold = value;
   }
 
+  get globalbloomSmoothing() {
+    return this._passes.globalBloomPass.globalBloomEffect.smoothing;
+  }
+
+  set globalbloomSmoothing(value) {
+    this._passes.globalBloomPass.globalBloomEffect.smoothing = value;
+  }
+
   get globalbloomThreshold() {
     return this._passes.globalBloomPass.globalBloomEffect.threshold;
+  }
+
+  set globalbloomOpacity(value) {
+    this._passes.globalBloomPass.globalBloomEffect.opacity = value;
+  }
+
+  get globalbloomOpacity() {
+    return this._passes.globalBloomPass.globalBloomEffect.opacity;
   }
 
   set globalbloomStrength(value) {
