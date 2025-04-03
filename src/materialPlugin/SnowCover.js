@@ -3,8 +3,9 @@
 // import { MathTool } from '../utils';
 // eslint-disable-next-line import/no-cycle
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
+// import { TextureLoader } from 'three';
 import MaterialPluginBase from './MaterialPluginBase';
-import snowCoverNoise from '../assets/texture/snowCoverNoise.tga';
+// import snowCoverNoise from '../assets/texture/snowCoverNoise.png';
 
 export default class SnowCover extends MaterialPluginBase {
   static type = 'SnowCover';
@@ -16,7 +17,12 @@ export default class SnowCover extends MaterialPluginBase {
 
     const tagLoader = new TGALoader();
 
-    this.noiseSampler = tagLoader.load(snowCoverNoise);
+    this.noiseSampler = tagLoader.load(
+      `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`
+    );
+
+    // const textureLoader = new TextureLoader();
+    // this.noiseSampler = textureLoader.load( `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`);
   }
 
   get isEnabled() {

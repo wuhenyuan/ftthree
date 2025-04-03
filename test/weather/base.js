@@ -3,7 +3,7 @@
 /* eslint-disable import/extensions */
 /* eslint-disable import/no-unresolved */
 import App from '../../src/App/App';
-import config from './config/base.js';
+import config from './config/kuangshan.js';
 import GUI from 'lil-gui';
 import { Color } from 'three';
 // import config from './config/we.js'
@@ -25,26 +25,26 @@ const update = () => {
 };
 app.animationManager.regist(`111stats`, update);
 
-app.create({
-  show: true,
-  type: 'weather2',
-  globalWindSpeed: 1, // 0-50
-  globalWindDirection: 0, // 0-360
-  weatherType: 'snow', // rain || snow || none
-  snowStrength: 0.5, // 0-1 雪量大小
-  rainStrength: 1.0, // 0-1
-  rainCoverStrength: 0.8, // 0-1
-  lightningFrequency: 0.5, // 0-1
-  tabsName: '天气',
-  index: '天气',
-  name: '天气',
-  id: '天气',
-  visible: true,
-  snowCoverStrength: 0.0, // 积雪大小
-  snowCoverMeshBounding: 100.0,
-  snowCoverNoiseSampler: null,
-  snowCoverBumpSampler: null
-});
+// app.create({
+//   show: true,
+//   type: 'weather2',
+//   globalWindSpeed: 1, // 0-50
+//   globalWindDirection: 0, // 0-360
+//   weatherType: 'none', // rain || snow || none
+//   snowStrength: 0.5, // 0-1 雪量大小
+//   rainStrength: 1.0, // 0-1
+//   rainCoverStrength: 0.8, // 0-1
+//   lightningFrequency: 0.5, // 0-1
+//   tabsName: '天气',
+//   index: '天气',
+//   name: '天气',
+//   id: '天气',
+//   visible: true,
+//   snowCoverStrength: 0.0, // 积雪大小
+//   snowCoverMeshBounding: 100.0,
+//   snowCoverNoiseSampler: null,
+//   snowCoverBumpSampler: null
+// });
 const weatherPorxy = app.getObjectById('天气');
 console.log('weather', weatherPorxy);
 
@@ -114,7 +114,7 @@ snowFolder
     weatherPorxy.snowStrength = value;
   });
 snowFolder
-  .add(guiConfig, 'snowCoverStrength', 0, 1)
+  .add(guiConfig, 'snowCoverStrength', 0, 2)
   .name('积雪大小')
   .onChange(value => {
     console.log('积雪大小', value);

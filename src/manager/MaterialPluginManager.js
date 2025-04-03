@@ -93,8 +93,8 @@ export default class MaterialPluginManager {
       this._handlePluginEventPrepareUniforms(parameters);
       this._handlePluginEventPrepareEffect(parameters);
 
-      // console.log(parameters.vertexShader);
-      // // console.log(parameters.fragmentShader);
+      console.log(parameters.vertexShader);
+      console.log(parameters.fragmentShader);
     }
   }
 

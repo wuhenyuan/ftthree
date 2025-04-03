@@ -2,21 +2,28 @@
 // import { Matrix4, Vector3 } from 'three';
 // import { MathTool } from '../utils';
 // eslint-disable-next-line import/no-cycle
+// import { TextureLoader } from 'three';
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
 import MaterialPluginBase from './MaterialPluginBase';
-import snowCoverNoise from '../assets/texture/snowCoverNoise.tga';
+// import snowCoverNoise from '../assets/texture/snowCoverNoise.png';
 
 export default class RainCover extends MaterialPluginBase {
   static type = 'RainCover';
 
   constructor(app, material) {
-    super(app, material, 'RainCoverPlugin', 500, { RAINCOVER: false });
+    super(app, material, 'RainCoverPlugin', 500, { RAINCOVER: true });
     this.isEnabled = true;
     this.app = app;
 
     const tagLoader = new TGALoader();
 
-    this.noiseSampler = tagLoader.load(snowCoverNoise);
+    this.noiseSampler = tagLoader.load(
+      `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`
+    );
+
+
+    // const textureLoader = new TextureLoader();
+    // this.noiseSampler = textureLoader.load(snowCoverNoise);
   }
 
   get isEnabled() {
@@ -167,7 +174,6 @@ export default class RainCover extends MaterialPluginBase {
                 // 修改金属度和粗糙度
                 metalnessFactor  = mix( metalnessFactor ,0.8, pondingStrength_Ponding );
                 material.roughness = mix( material.roughness, 0.0, pondingStrength_Ponding);
-        
         `
       };
     }

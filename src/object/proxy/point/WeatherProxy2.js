@@ -258,11 +258,16 @@ export default class WeatherProxy2 extends BaseProxy {
       if (el.isMesh) {
         const { material } = el;
 
-        if (material && material.name !== 'GPUComputationShader' && !material.isSpriteMaterial && !material.isShaderMaterial) {
+        if (
+          material &&
+          material.name !== 'GPUComputationShader' &&
+          !material.isSpriteMaterial &&
+          !material.isShaderMaterial
+        ) {
           if (!registeredMaterials.has(material)) {
             if (
               !material._pluginManager ||
-              !material._pluginManager.pluginInstalled(`${pluginNames[0]  }Plugin`)
+              !material._pluginManager.pluginInstalled(`${pluginNames[0]}Plugin`)
             ) {
               RegisterMaterialPlugin.register(material, pluginNames, this.app);
             }
@@ -272,8 +277,6 @@ export default class WeatherProxy2 extends BaseProxy {
       }
     });
   }
-
-
 
   enableCover(coverType, enable) {
     const pluginMap = {
@@ -294,7 +297,7 @@ export default class WeatherProxy2 extends BaseProxy {
       if (el.isMesh) {
         const { material } = el;
 
-        if (material && material._pluginManager ) {
+        if (material && material._pluginManager) {
           if (material._pluginManager.pluginInstalled(pluginName)) {
             const plugin = material._pluginManager.getPluginByName(pluginName);
             if (plugin) {
@@ -312,6 +315,27 @@ export default class WeatherProxy2 extends BaseProxy {
       this.setWeatherCover(coverType);
     }
   }
+
+  updateWeatherConfig(config) {
+    if (typeof config !== 'object' || config === null) {
+      console.warn('Invalid config: Expected an object.');
+      return;
+    }
+  
+    let hasChanged = false;
+  
+    Object.entries(config).forEach(([key, value]) => {
+      if (key in this && this[key] !== value) { // 只在值变化时赋值
+        this[key] = value;
+        hasChanged = true;
+      }
+    });
+  
+    if (!hasChanged) {
+      console.log('No changes detected, skipping update.');
+    }
+  }
+  
 
   update(dt, time) {
     this.node.update(dt, time);

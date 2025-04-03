@@ -661,7 +661,9 @@ class App {
     this.on(_sceneLoadingEvent.type, loading, 'sceneLoading');
 
     const { spaceEffect } = params.environment;
-    const { weather } = params.environment.weatherSystem;
+    const weather = params.environment?.weatherSystem
+      ? params.environment.weatherSystem.weather
+      : undefined;
 
     // const objects = models
     //   .concat(tileSets)
@@ -688,8 +690,10 @@ class App {
         .concat(effects)
         .concat(texts)
         .concat(spaceEffect || [])
-        .concat(weather)
         .concat(particle);
+    }
+    if (weather) {
+      nonProjectVideoObjects = nonProjectVideoObjects.concat(weather);
     }
 
     const allObjects = nonProjectVideoObjects.concat(projectVideo);

@@ -55,7 +55,7 @@ export class PointsMaterial extends ShaderMaterial {
       // alphaTest: 0.5,
     });
 
-    this.renderOrder = 9999;
+    // this.renderOrder = 9999;
     this.uniforms = uniforms;
     this.extensions.drawBuffers = false;
   }

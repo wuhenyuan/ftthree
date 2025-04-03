@@ -156,7 +156,7 @@ void main() {
 	#include <premultiplied_alpha_fragment>
 	#include <dithering_fragment>
 
-	gl_FragColor.a = 0.6;
+	gl_FragColor.a = 0.9;
 }
 
 

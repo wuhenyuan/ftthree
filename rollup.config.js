@@ -9,7 +9,6 @@ import resolve from 'rollup-plugin-node-resolve';
 import babel from 'rollup-plugin-babel';
 import commonjs from '@rollup/plugin-commonjs';
 import images from '@rollup/plugin-image';
-import url from 'rollup-plugin-url';
 // import builtins from 'rollup-plugin-node-builtins';
 // import globals from 'rollup-plugin-node-globals';
 
@@ -33,11 +32,7 @@ export default {
       externalHelpers: true,
       plugins: [['@babel/plugin-transform-runtime']]
     }),
-    images({ include: ['**/*.png', '**/*.jpg', '**/*.jpeg'] }),
-    url({
-      include: ['**/*.tga'],
-      limit: 1000000 // 1m 内
-    })
+    images({ include: ['**/*.png', '**/*.jpg', '**/*.jpeg'] })
     // uglify()
   ],
   output: {
