@@ -44,20 +44,21 @@ export class PointsMaterial extends ShaderMaterial {
       uniforms,
       vertexShader: drawVertexShader,
       fragmentShader: drawFragmentShader,
-      // blending: NoBlending,
+      // blending: NormalBlending ,
       blending: AdditiveBlending,
       depthTest: true,
       depthWrite: false,
       transparent: true,
       vertexColors: false,
       lights: true,
-      side: FrontSide
-      // alphaTest: 0.5,
+      side: FrontSide,
+      alphaTest: 0.5
     });
 
     // this.renderOrder = 9999;
     this.uniforms = uniforms;
     this.extensions.drawBuffers = false;
+    this.name = 'snowMaterial'; 
   }
 
   updateTextures(tPosition, tVelocity, tSpawn) {

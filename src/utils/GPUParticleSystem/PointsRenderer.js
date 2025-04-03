@@ -10,7 +10,7 @@ export class PointsRenderer {
     this.material = new PointsMaterial(texture);
 
     this.mesh = new Points(this.geometry, this.material);
-    this.mesh.renderOrder = 9999;
+    // this.mesh.renderOrder = 9999;
 
     this.mesh.matrixAutoUpdate = false;
     this.mesh.frustumCulled = false;

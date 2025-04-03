@@ -257,7 +257,7 @@ export default class WeatherProxy2 extends BaseProxy {
     this.app.scene.traverse(el => {
       if (el.isMesh) {
         const { material } = el;
-
+        console.log('materialName', material.name);
         if (
           material &&
           material.name !== 'GPUComputationShader' &&
