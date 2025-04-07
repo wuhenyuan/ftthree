@@ -107,11 +107,11 @@ class GlobalBloomEffect extends BloomEffect {
   }
 
   set opacity(value) {
-    this.blendMode.value = value;
+    this.blendMode.opacity.value = value;
   }
 
   get opacity() {
-    return this.effect.blendMode.value;
+    return this.blendMode.opacity.value;
   }
 
   // /**
