@@ -126,6 +126,8 @@ export default class WeatherProxy2 extends BaseProxy {
       }
       this.node.addSnow(this.genGpuParticleSys(), this.app.activeCamera);
       this.enableCover('snowCover', true);
+      this.globalWindDirection = this.node.globalWindDirection || 0;
+      this.globalWindSpeed = this.node.globalWindSpeed || 0;
       this.enableCover('rainCover', false);
     } else if (value === 'rain') {
       if (this._weatherType === 'snow') {

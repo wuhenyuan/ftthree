@@ -146,7 +146,8 @@ void main() {
 	// modulation
 	#include <aomap_fragment>
 
-	vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;
+	// vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;
+	vec3 outgoingLight = diffuseColor.rgb;
 
 	#include <envmap_fragment>
 	#include <opaque_fragment>
@@ -156,7 +157,7 @@ void main() {
 	#include <premultiplied_alpha_fragment>
 	#include <dithering_fragment>
 
-	gl_FragColor.a = 0.9;
+	gl_FragColor.a = 0.55;
 }
 
 

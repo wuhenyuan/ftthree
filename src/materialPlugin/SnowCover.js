@@ -4,6 +4,7 @@
 // eslint-disable-next-line import/no-cycle
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
 // import { TextureLoader } from 'three';
+import { RepeatWrapping, LinearMipMapLinearFilter, LinearFilter } from 'three';
 import MaterialPluginBase from './MaterialPluginBase';
 // import snowCoverNoise from '../assets/texture/snowCoverNoise.png';
 
@@ -20,7 +21,12 @@ export default class SnowCover extends MaterialPluginBase {
     this.noiseSampler = tagLoader.load(
       `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`
     );
+    this.noiseSampler.wrapS = RepeatWrapping;
+    this.noiseSampler.wrapT = RepeatWrapping;
 
+    this.noiseSampler.generateMipmaps = false;
+    this.noiseSampler.minFilter = LinearFilter;
+    this.noiseSampler.magFilter = LinearFilter;
     // const textureLoader = new TextureLoader();
     // this.noiseSampler = textureLoader.load( `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`);
   }
@@ -157,10 +163,15 @@ export default class SnowCover extends MaterialPluginBase {
         `,
         CUSETOM_FRAGMENT_COLORFRAGMENT: `
           #ifdef SNOWCOVER
+
+            
             vec2 noiseUV_SnowCover = mod(vCoverWorldPosition.zx, 60.0) / 60.0 ;
-            // vec2 noiseUV_SnowCover = fract(vCoverWorldPosition.xz / 50.0);
-            vec2 adjustedNoiseUV = noiseUV_SnowCover; // 微调 UV，避免边界采样
+            // // vec2 noiseUV_SnowCover = fract(vCoverWorldPosition.xz / 60.0);
+
+
+            vec2 adjustedNoiseUV = noiseUV_SnowCover; 
             float noise_SnowCover = computeNoise_SnowCover(adjustedNoiseUV);
+
 
             // 雪的强度计算
             float snowCoverStrength = snowCoverStrength;
@@ -177,12 +188,12 @@ export default class SnowCover extends MaterialPluginBase {
             float snowCoverTotalStrength_SnowCover = vCoverNormal.y * snowCoverStrength * 3.0 + noise_SnowCover;
             float snowCoverStrength_SnowCover = smoothstep(1.9999, 2.01, snowCoverTotalStrength_SnowCover);
 
-            // vec2 vBumpUV_SnowCover = vCoverWorldPosition.xz / 100.0;
 
             // 更新颜色和透明度
             float snowCoverStrength2_SnowCover = smoothstep(2.0, 2.05, snowCoverTotalStrength_SnowCover);
-            
             vec3 snowColor_SnowCover = mix(vec3(0.3), vec3(1.0), pow(snowCoverStrength2_SnowCover, 0.99));
+
+          
             diffuseColor.rgb  = mix(diffuseColor.rgb , snowColor_SnowCover*1.7, snowCoverStrength_SnowCover);
 
             // 更新反射率
