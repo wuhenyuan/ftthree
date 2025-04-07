@@ -566,7 +566,7 @@ export default{
           "loaded": true,
           "objId": 202294,
           "showSubComponent": false,
-          "url": "http://10.7.11.222:8082/gisdata/shenyang2/tileset.json",
+          "url": "http://10.7.11.95:9003/model/Pf90svOs/tileset.json",
           "size": 1,
           "position": [
               0,

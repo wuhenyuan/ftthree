@@ -9,7 +9,7 @@
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/app/App';
 import Stats from 'three/addons/libs/stats.module';
-import config from './config/shenyangtest';
+import config from './config/gtaoTestConfig';
 
 const container = document.querySelector('#app');
 const stats = new Stats();
