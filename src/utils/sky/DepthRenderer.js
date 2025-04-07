@@ -124,12 +124,14 @@ void main() {
     const oldShadowMapEnabled = renderer.shadowMap.enabled;
     let cloudMeshVisible;
     let skyMeshVisible;
+    let fogMeshVisible;
     if (this.sky) {
       cloudMeshVisible = this.sky.cloud._cloudMesh.visible;
       skyMeshVisible = this.sky._skyMesh.visible;
-
+      fogMeshVisible = this.sky.fogMesh;
       this.sky.cloud._cloudMesh.visible = false;
       this.sky._skyMesh.visible = false;
+      this.sky.fogMesh.visible = false;
     }
 
     renderer.shadowMap.enabled = false;
@@ -157,6 +159,7 @@ void main() {
     if (this.sky) {
       this.sky.cloud._cloudMesh.visible = !!cloudMeshVisible;
       this.sky._skyMesh.visible = !!skyMeshVisible;
+      this.sky.fogMesh == !!fogMeshVisible;
     }
 
     renderer.setRenderTarget(null);

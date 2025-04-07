@@ -314,6 +314,7 @@ export default class Cloud extends EventDispatcher {
     };
 
     this._cloudsMaterial = new ShaderMaterial({
+      name: 'cloudMaterial',
       uniforms: clouds.uniforms,
       vertexShader: clouds.vertexShader,
       fragmentShader: clouds.fragmentShader,

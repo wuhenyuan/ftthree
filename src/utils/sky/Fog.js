@@ -401,40 +401,7 @@ export default class VolumetricFog {
     this.fogMesh.material = this.fogMaterial;
 
     this.fogMaterial.onBeforeRender = () => {
-      fogMaterialUniforms.uResolution.value = new Vector2(window.innerWidth, window.innerHeight);
-      fogMaterialUniforms.aerialPerspectiveEnabled.value =
-        this._sky.atmosphere.aerialPerspectiveEnabled;
-      fogMaterialUniforms.cameraPos.value = this.camera.position;
-      fogMaterialUniforms.cameraTarget.value = this._sky.cameraTarget;
-      fogMaterialUniforms.cameraUp.value = this.camera.up;
-      // fogMaterialUniforms.cameraBeta.value = ???
-      fogMaterialUniforms.cameraFov.value = this.camera.fov;
-      fogMaterialUniforms.mainLightDirection.value = this._sky.sunDirection;
-      fogMaterialUniforms.sunColor.value = this._sky.sunColor;
-      fogMaterialUniforms.SunOnGroundColor.value = this._sky.sunLight.color;
-      fogMaterialUniforms.cameraClip.value = this._sky.cameraClip;
-
-      const viewMatrix = this.camera.matrixWorldInverse;
-      const projectionMatrix = this.camera.projectionMatrix;
-
-      const viewProjectionMatrix = new Matrix4().multiplyMatrices(projectionMatrix, viewMatrix);
-      const invertedViewProjectionMatrix = new Matrix4().copy(viewProjectionMatrix).invert();
-      fogUniforms.invertedViewProjection.value = invertedViewProjectionMatrix;
-
-      // lut
-      fogMaterialUniforms.aerialPerspectiveLUT.value = this._sky.atmosphere.aerialPerspectiveLUT;
-      fogMaterialUniforms.tSampler.value = this._sky.atmosphere.transmittanceLUT;
-      fogMaterialUniforms.msSampler.value = this._sky.atmosphere.multiScatteringLUT;
-      fogMaterialUniforms.depthSampler.value = this._sky._halfDepthMap.texture; // 深度renderer
-      // fogMaterialUniforms.depthSampler.value = this._sky.depthRenderer.getDepthMap().texture;
-      this._sky.atmosphere.updateScatteringUniforms(transmittance.uniforms);
-      this._sky.updateCommonUniforms(multiScattering.uniforms);
-
-      this.updateEffect(fogMaterialUniforms);
-
-      fogMaterialUniforms.uDistantSkyLut.value = this._sky.atmosphere.distantSkyLUT.texture;
-      fogMaterialUniforms.volumetricFogLUT.value = this.volumetricFogLUT;
-      fogMaterialUniforms.viewProjectionForFog.value = viewProjectionMatrix;
+      this.updateUniforms();
     };
   }
 
@@ -533,7 +500,42 @@ export default class VolumetricFog {
     return this._enabled;
   }
 
-  updateUniforms() {}
+  updateUniforms() {
+    fogMaterialUniforms.uResolution.value = new Vector2(window.innerWidth, window.innerHeight);
+    fogMaterialUniforms.aerialPerspectiveEnabled.value =
+      this._sky.atmosphere.aerialPerspectiveEnabled;
+    fogMaterialUniforms.cameraPos.value = this.camera.position;
+    fogMaterialUniforms.cameraTarget.value = this._sky.cameraTarget;
+    fogMaterialUniforms.cameraUp.value = this.camera.up;
+    // fogMaterialUniforms.cameraBeta.value = ???
+    fogMaterialUniforms.cameraFov.value = this.camera.fov;
+    fogMaterialUniforms.mainLightDirection.value = this._sky.sunDirection;
+    fogMaterialUniforms.sunColor.value = this._sky.sunColor;
+    fogMaterialUniforms.SunOnGroundColor.value = this._sky.sunLight.color;
+    fogMaterialUniforms.cameraClip.value = this._sky.cameraClip;
+
+    const viewMatrix = this.camera.matrixWorldInverse;
+    const projectionMatrix = this.camera.projectionMatrix;
+
+    const viewProjectionMatrix = new Matrix4().multiplyMatrices(projectionMatrix, viewMatrix);
+    const invertedViewProjectionMatrix = new Matrix4().copy(viewProjectionMatrix).invert();
+    fogUniforms.invertedViewProjection.value = invertedViewProjectionMatrix;
+
+    // lut
+    fogMaterialUniforms.aerialPerspectiveLUT.value = this._sky.atmosphere.aerialPerspectiveLUT;
+    fogMaterialUniforms.tSampler.value = this._sky.atmosphere.transmittanceLUT;
+    fogMaterialUniforms.msSampler.value = this._sky.atmosphere.multiScatteringLUT;
+    fogMaterialUniforms.depthSampler.value = this._sky._halfDepthMap.texture; // 深度renderer
+    // fogMaterialUniforms.depthSampler.value = this._sky.depthRenderer.getDepthMap().texture;
+    this._sky.atmosphere.updateScatteringUniforms(transmittance.uniforms);
+    this._sky.updateCommonUniforms(multiScattering.uniforms);
+
+    this.updateEffect(fogMaterialUniforms);
+
+    fogMaterialUniforms.uDistantSkyLut.value = this._sky.atmosphere.distantSkyLUT.texture;
+    fogMaterialUniforms.volumetricFogLUT.value = this.volumetricFogLUT;
+    fogMaterialUniforms.viewProjectionForFog.value = viewProjectionMatrix;
+  }
 
   updateEffect(e) {
     e.ExponentialFogParameters.value = this.ExponentialFogParameters;

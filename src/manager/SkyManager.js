@@ -81,6 +81,7 @@ export default class SkyManager {
     this.app = app;
 
     this.node = new Group();
+    this.node.name = 'SkyManager';
     this.node.isSkyGroup = true;
     this.node.ignoreRaycast = true;
 
@@ -192,7 +193,7 @@ export default class SkyManager {
       ...config
     };
 
-    this.enabled = _configCache.enabled;
+    // this.enabled = _configCache.enabled;
     this.updateCloud(_configCache);
     this.updateSky(_configCache);
     this.updateFog();

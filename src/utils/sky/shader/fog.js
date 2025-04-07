@@ -1,20 +1,31 @@
 import { skyCommonUniforms, scatteringUniforms, vertexShader } from './common';
 
-export const fogUniforms = {
-  lutDepth: { value: 256 },
-  tileCount: { value: null },
-  uResolution: { value: null },
+/**
+ * 天空、云、雾通用Uniform
+ */
+export const commonFogUniforms = {
   ExponentialFogParameters: { value: null },
   ExponentialFogParameters2: { value: null },
   ExponentialFogParameters3: { value: null },
   ExponentialFogColorParameter: { value: null },
+  InscatteringLightDirection: { value: null },
+  DirectionalInscatteringColor: { value: null },
+  gridZParams: { value: null },
+  lutDepth: { value: 256 },
+  viewProjectionForFog: { value: null },
+  volumetricFogEnabled: { value: null }
+};
+
+export const fogUniforms = {
+  ...commonFogUniforms,
+  tileCount: { value: null },
+  uResolution: { value: null },
   extinctionScale: { value: null },
   volumetricFogColor: { value: null },
   jitterOffsets: { value: null },
   sunLightColor: { value: null },
   sunLightDirection: { value: null },
   cameraPos: { value: null },
-  gridZParams: { value: null },
   invertedViewProjection: { value: null },
   view: { value: null },
   projection: { value: null },
@@ -30,10 +41,6 @@ export const fogUniforms = {
   cascadedNum: { value: null },
   historyViewProjection: { value: null },
   historyTiledLUT: { value: null },
-  InscatteringLightDirection: { value: null },
-  DirectionalInscatteringColor: { value: null },
-  volumetricFogEnabled: { value: null },
-  viewProjectionForFog: { value: null },
   fogColor: { value: null }
 };
 

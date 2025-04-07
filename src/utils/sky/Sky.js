@@ -192,6 +192,7 @@ export default class Sky extends EventDispatcher {
 
       this.atmosphere.updateScatteringUniforms(dynamicSky.uniforms);
       this.updateCommonUniforms(dynamicSky.uniforms);
+      this.fog.updateUniforms();
     };
 
     this._skyMesh.material = this._dynamicSkyMaterial;
@@ -460,6 +461,14 @@ export default class Sky extends EventDispatcher {
   }
   get mainLightDirection() {
     return this._sunDirection.y < -0.05 ? this._moonDirection : this._sunDirection;
+  }
+
+  get realtimeCaptureEnabled() {
+    return this._realtimeCaptureEnabled;
+  }
+
+  set realtimeCaptureEnabled(value) {
+    this._realtimeCaptureEnabled = value;
   }
 
   isDynamic() {
@@ -766,7 +775,7 @@ Object.defineProperties(Sky.prototype, {
       // this._cloud.captureToTexture(this._capturedCubeCamera, this.renderer);
       this._cloud.reset();
       this._renderForCapture = false;
-      this.scene.environment = this._capturedCubeTexture.texture;
+      // this.scene.environment = this._capturedCubeTexture.texture;
       // this.sphere.envMap = this._capturedCubeTexture.texture;
 
       // test

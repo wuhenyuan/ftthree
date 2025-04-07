@@ -973,7 +973,21 @@ class App {
    * @param {string} type - 类型
    * @param {string} path - 贴图路径
    */
-  set environment({ type, path, environmentIntensity, environmentRotationY }) {
+  set environment({
+    type,
+    path,
+    environmentIntensity,
+    environmentRotationY,
+    isFollowDynamicSkyBox
+  }) {
+    if (isFollowDynamicSkyBox) {
+      this.scene.environment = this.sky.rrt;
+      this.scene.sky.sky.realtimeCaptureEnabled = true;
+      this.scene.environmentIntensity = environmentIntensity;
+      return;
+    }
+    // 重置rtt
+    this.sky.sky.realtimeCaptureEnabled = false;
     this._extendPmrem.getEnvironmentMap(
       path,
       type,
@@ -1053,6 +1067,8 @@ class App {
       this.backgroundRotationY = opts.backgroundRotationY;
       return;
     }
+
+    this.sky.enabled = false;
     switch (opts.type) {
       case 'video':
         if (opts.value) {
@@ -1079,6 +1095,10 @@ class App {
         if (BaseUtils.isColorString(opts.value)) {
           this.scene.background = new Color(opts.value);
         }
+        break;
+      case 'dynamicSkyBox':
+        this.scene.background = null;
+        this.sky.enabled = true;
         break;
       case 'noBackGround':
         this.scene.background = null;
