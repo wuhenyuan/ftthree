@@ -132,6 +132,7 @@ class BaseProxy extends Base {
     if (this.node) {
       if (!this.node.userData) this.node.userData = {};
       this.node.userData.__pId = e.id;
+      if (this.url) this.node.userData.url = this.url;
     }
   }
 

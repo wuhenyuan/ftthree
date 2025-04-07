@@ -55,7 +55,7 @@ export default class IndustrialModelInputManager extends InputManager {
 
     this.groupList = [];
 
-    this._mode = Mode.Translate;
+    this._mode = Mode.Adsorb;
 
     setTimeout(() => {
       this.app.transform.bindMainControlsObjectChaneEvent(() => {
@@ -260,6 +260,7 @@ export default class IndustrialModelInputManager extends InputManager {
     if (rule && rule.adsorptionRule && this.target.onlyFit) {
       const adsorption = this.app.industrialRules.getAdsorptionData(
         rule.adsorptionRule,
+        this.target.url,
         this.target.onlyFit.name
       );
       if (adsorption) {

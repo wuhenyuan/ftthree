@@ -168,18 +168,20 @@ export default class IndustrialRules {
             name: '3DGeom-29',
             type: 4,
             offset: [0, 0, 0],
-            orientation: 4
+            orientation: 4,
+            url: '/models/glb/皮带线侧边桌.glb'
           },
           {
             name: '3DGeom-31',
             type: 5,
             offset: [0, 0, 0],
-            orientation: 5
+            orientation: 5,
+            url: '/models/glb/皮带线侧边桌.glb'
           }
         ],
         moveType: 0
-      }
-      ,{
+      },
+      {
         url: `/models/glb/皮带线侧边桌.glb`,
         rotation: [0, -90, 0],
         originRule: undefined,
@@ -195,8 +197,10 @@ export default class IndustrialRules {
     });
   }
 
-  getAdsorptionData(adsorptionRule, name) {
-    const adsorption = adsorptionRule.find(el => el.name === name);
+  // 获取吸附规则
+  getAdsorptionData(adsorptionRule, url, name) {
+    if (!url || !name) return null;
+    const adsorption = adsorptionRule.find(el => el.name === url && el.name === name);
 
     return adsorption;
   }
@@ -207,7 +211,11 @@ export default class IndustrialRules {
     // 先处理吸附
     const { adsorptionRule } = this.currRule;
     if (adsorptionRule) {
-      const adsorption = this.getAdsorptionData(adsorptionRule, intersectResult.instanceMesh?.name);
+      const adsorption = this.getAdsorptionData(
+        adsorptionRule,
+        intersectResult.object?.url,
+        intersectResult.instanceMesh?.name
+      );
       if (adsorption && this.rules[object.url]) {
         const _axisZ = AdsorptionDir[adsorption.orientation];
 
@@ -303,9 +311,9 @@ export default class IndustrialRules {
     this.updateTempInstancedMesh(hitMesh);
 
     if (hitObject.isIndustrialModel) {
-      hitObject.addAttachment(targetObject, hitMesh); 
+      hitObject.addAttachment(targetObject, hitMesh);
     }
-   
+
     // eslint-disable-next-line no-param-reassign
     targetObject.hitMesh = hitMesh;
   }
@@ -361,17 +369,21 @@ export default class IndustrialRules {
       const hits = this.currRule.adsorptionRule || [];
       const hitsObj = [];
       hits.forEach(hit => {
-        const objs = ObjectUtils.utilsGetObjects(this.app.scene, o => o.name === hit.name);
+        const targetModel = app.objectManger.modelLayer.children.find(
+          o => o.userData?.url === hit.url
+        );
+        if (targetModel) {
+          const objs = ObjectUtils.utilsGetObjects(targetModel.instance || targetModel, o => o.name === hit.name);
 
-        objs.forEach(obj => {
-          if (obj) {
-            if (!obj.isTempInstancedMesh) {
-              this.app.raycaster.addInclude(obj);
-
-              ObjectUtils.utilsArrayAddNode(hitsObj, obj);
+          objs.forEach(obj => {
+            if (obj) {
+              if (!obj.isTempInstancedMesh) {
+                this.app.raycaster.addInclude(obj);
+                ObjectUtils.utilsArrayAddNode(hitsObj, obj);
+              }
             }
-          }
-        });
+          });
+        }
       });
 
       this.currRule.hits = hitsObj;
@@ -394,14 +406,19 @@ export default class IndustrialRules {
       if (highLights.length) {
         const highLightObjs = [];
         highLights.forEach(el => {
-          const objs = ObjectUtils.utilsGetObjects(this.app.scene, o => o.name === el.name);
+          const targetModel = app.objectManger.modelLayer.children.find(
+            o => o.userData?.url === el.url
+          );
+          if (targetModel) {
+            const objs = ObjectUtils.utilsGetObjects(targetModel.instance || targetModel, o => o.name === el.name);
 
-          objs.forEach(obj => {
-            if (obj) {
-              ObjectUtils.utilsArrayAddNode(highLightObjs, obj);
-              this.setHighLights(obj);
-            }
-          });
+            objs.forEach(obj => {
+              if (obj) {
+                ObjectUtils.utilsArrayAddNode(highLightObjs, obj);
+                this.setHighLights(obj);
+              }
+            });
+          }
         });
 
         this.currRule.highLights = highLightObjs;

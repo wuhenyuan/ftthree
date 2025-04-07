@@ -1,5 +1,5 @@
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
-import { Mesh, PlaneGeometry, Color } from 'three';
+import { Mesh, PlaneGeometry, Color, Vector3 } from 'three';
 import BaseViewer from './BaseViewer';
 import { ObjectUtils } from '../../utils';
 import { Layers } from '../../enum';
@@ -48,8 +48,15 @@ export default class AdsorptionSettingViewer extends BaseViewer {
     super.add(object);
   }
 
+  reset() {
+    this.rotation = [0, 0, 0];
+    this.clear();
+  }
+
   clear() {
-    super.clear();
+    this.helpers.forEach(el => {
+      el.visible = false;
+    });
     this.clearAdsorptionObjects();
   }
 
@@ -99,6 +106,7 @@ export default class AdsorptionSettingViewer extends BaseViewer {
     transformControls.addEventListener('objectChange', event => {
       const { object } = event.target;
       if (object) {
+        // 更新偏移量
         object._adsorption.updateOffset();
         this.flickerObject = object._object;
         if (!this.flickerObject._originMaterial) {
@@ -200,15 +208,17 @@ export default class AdsorptionSettingViewer extends BaseViewer {
         }
         break;
     }
+    // 记录原始坐标
     _helper._originPosition = _helper.position.clone();
 
     if (AdsorptionType[_helper._adsorption.type] === AdsorptionType[`6`]) {
+      // 自定义类型加上偏移量
       _helper.position.add(_helper._adsorption.offset);
     } 
   }
 
   // 添加吸附的节点，可添加多个
-  addAdsorptionNode(name) {
+  addAdsorptionNode(name, offset) {
     const object = this.getObjectByName(name);
     if (object && !this.adsorptionObjects.includes(object)) {
       ObjectUtils.utilsArrayAddNode(this.adsorptionObjects, object);
@@ -221,7 +231,7 @@ export default class AdsorptionSettingViewer extends BaseViewer {
 
       this.showHelper(object, helper);
 
-      this.setAdsorptionType(name, 4);
+      this.setAdsorptionType(name, 4, offset);
     }
   }
 
@@ -242,18 +252,26 @@ export default class AdsorptionSettingViewer extends BaseViewer {
 
   /**
    * 设置节点吸附的类型
-   * @param {number}  6:custom 0:top 1:bottom 2:left 3:right 4:front 5:back
-   * */
-  setAdsorptionType(name, type) {
+   *
+   * @param {string|number} -name - 节点名称
+   * @param {number} -type 6:custom 0:top 1:bottom 2:left 3:right 4:front 5:back
+   * @param {Array<number>} offset-偏移值 - 仅在type==6有效
+   */
+  setAdsorptionType(name, type, offset) {
     const object = this.getObjectByName(name);
     if (object && this.adsorptionObjects.includes(object) && object._helper._adsorption) {
       object._helper._adsorption.type = type;
+      object._helper._adsorption.url = this.url;
       if (type !== AdsorptionType[`6`]) {
         object._size = null;
         object._center = null;
+
         this.showHelper(object, object._helper);
 
         this.updateOriginSettingObject(object);
+      } else if (Array.isArray(offset) && offset.length === 3) {
+        object._helper._adsorption.offset = new Vector3().fromArray(offset);
+        object._helper.position.add(object._helper._adsorption.offset);
       }
     }
   }

@@ -260,7 +260,7 @@ export default class HelperManager {
 
   dispose() {
     this.helpers.forEach(el => {
-      el.dispose();
+      if (el?.dispose) el.dispose();
     });
   }
 }

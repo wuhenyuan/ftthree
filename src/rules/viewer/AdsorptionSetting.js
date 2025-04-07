@@ -49,6 +49,8 @@ export default class AdsorptionSetting {
     this.offset = new Vector3();
     this.lastType = -1;
 
+    this.url = null; // 资源路径
+
     this.autoSyncActive = true;  // 朝向是否自动同步开关
   }
 
@@ -91,6 +93,7 @@ export default class AdsorptionSetting {
   }
 
   updateOffset() {
+    // 记录偏移量
     this.offset.copy(this.object.position.clone().sub(this.object._originPosition));
   }
 

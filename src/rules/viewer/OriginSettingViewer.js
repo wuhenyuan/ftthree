@@ -7,7 +7,7 @@ export const OriginType = {
   '-1': 'none',
   0: 'topCenter',
   1: 'bottomCenter',
-  2: 'leftCenter',  
+  2: 'leftCenter',
   3: 'rightCenter',
   4: 'frontCenter',
   5: 'backCenter',
@@ -16,10 +16,10 @@ export const OriginType = {
 
 // 遇到类型
 export const MoveType = {
-  0: 'LR',  // 左右拖拽 默认
+  0: 'LR', // 左右拖拽 默认
   1: 'LRFB', // 左右前后拖拽
-  99: 'FREE', // 左右前后拖拽并且不受规则约束，例如 皮带线侧边桌这种没有吸附规则的模型
-}
+  99: 'FREE' // 左右前后拖拽并且不受规则约束，例如 皮带线侧边桌这种没有吸附规则的模型
+};
 
 // 原点设置查看器
 export default class OriginSettingViewer extends BaseViewer {
@@ -41,7 +41,6 @@ export default class OriginSettingViewer extends BaseViewer {
     });
     this.transformControls.enabled = false;
 
-
     // this.transformControls.addEventListener('mouseUp', event => {
     //   const { object } = event.target;
     //   if (object) {
@@ -57,9 +56,28 @@ export default class OriginSettingViewer extends BaseViewer {
     this._originType = -1;
     this._moveType = 0;
     this.originPosition = new Vector3();
+    this._position = [0, 0, 0];
 
     this.helperGeometry = new BoxGeometry();
-    
+  }
+
+  /**
+   * @description 设置/获取物体原点位置
+   * @param {Array|Vector3} value - 原点坐标
+   */
+  set position(value) {
+    if (value.isVector3) {
+      this.tempGroup.position.copy(value);
+    }
+    if (Array.isArray(value) && value.length === 3) {
+      this.tempGroup.position.set(value[0], value[1], value[2]);
+    }
+
+    this._position = this.tempGroup.position.toArray();
+  }
+
+  get position() {
+    return this._position;
   }
 
   /**
@@ -84,10 +102,7 @@ export default class OriginSettingViewer extends BaseViewer {
   }
 
   createHelper() {
-    const helper = new Mesh(
-      this.helperGeometry,
-      this.helperMaterial
-    );
+    const helper = new Mesh(this.helperGeometry, this.helperMaterial);
 
     helper.renderOrder = 1111;
     helper.visible = false;
@@ -99,8 +114,16 @@ export default class OriginSettingViewer extends BaseViewer {
 
     return helper;
   }
-  
-  // 清除重置原点
+
+  // 重置状态 清除规则
+  reset() {
+    this.originType = -1;
+    this.moveType = 0;
+    this._position = [0, 0, 0];
+    this.rotation = [0, 0, 0];
+  }
+
+  // 清除画布
   clear() {
     super.clear();
     this.originPosition = new Vector3();
@@ -165,6 +188,4 @@ export default class OriginSettingViewer extends BaseViewer {
       this.updateOriginSettingObject();
     }
   }
-  
 }
- 

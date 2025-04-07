@@ -54,7 +54,7 @@ class GroupNode extends BaseNode {
   //   this.removeEventListener(_transformEvent.type, this.boundChaneHandler);
   // }
 
-  change() {
+  change(dispatchEvent = true) {
     this.updateMatrix();
     this.__children.forEach(el => {
       if (el.isNode && el.__groupLocalMatrix) {
@@ -73,7 +73,7 @@ class GroupNode extends BaseNode {
       }
     });
 
-    this.dispatchEvent({ type: 'change' });
+    if (dispatchEvent) this.dispatchEvent({ type: 'change' });
   }
 
   updateChildren(el) {
@@ -131,6 +131,7 @@ class GroupNode extends BaseNode {
       ObjectUtils.utilsSetBoxLocal(object);
       this.updatePosition();
     }
+    // 子节点改动更新组原点
     object.addEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
   }
 
@@ -236,14 +237,14 @@ class GroupNode extends BaseNode {
     const oldPosition = this.position.clone();
     this.position.set(0, 0, 0);
     this.updateMatrixWorld(true);
-    this.change();
+    this.change(false);
 
     this.boxLocal = new Box3Mixin();
     this.getUnionBox(children, this.boxLocal);
 
     this.position.copy(oldPosition);
     this.updateMatrixWorld(true);
-    this.change();
+    this.change(false);
   }
 
 

@@ -14,6 +14,7 @@ export default class Viewer {
     this.addGltfModel(url, (scene, animations) => {
       this.enabledShadow(scene);
       this.originSettingViewer.add(scene);
+      this.originSettingViewer.url = url;
     });
   }
 
@@ -23,21 +24,11 @@ export default class Viewer {
       console.log(scene);
       this.enabledShadow(scene);
       this.adsorptionSettingViewer.add(scene);
+      this.adsorptionSettingViewer.url = url;
     });
   }
 
-  // // 添加需要吸附的节点对象
-  // addAdsorptionNode(name) {
-  //   this.adsorptionSettingViewer.addAdsorptionNode(name);
-  // }
-
-  // setAdsorptionType(name, type) {
-  //   this.adsorptionSettingViewer.setAdsorptionType(name, type);
-  // }
-
-  synchronization() {
-
-  }
+  synchronization() {}
 
   enabledShadow(scene) {
     scene.traverse(el => {
@@ -58,4 +49,7 @@ export default class Viewer {
     this.glbLayer.dispose();
   }
 }
+
+
+window.Viewer = Viewer;
 
