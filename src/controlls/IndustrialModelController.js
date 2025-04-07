@@ -85,7 +85,7 @@ export default class IndustrialModelController extends BaseController {
       this.update(this.multipleSelectGroup);
       return this;
     }
-    if (!object || !object.node || !object.isIndustrialModel) return null;
+    if (!object || !object.node || (!object.isIndustrialModel && !object.isIndustrialUnit)) return null;
     let target = null;
     if (object.node.proxyGroup) {
       target = object.node.proxyGroup;

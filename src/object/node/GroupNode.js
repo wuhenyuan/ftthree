@@ -128,7 +128,6 @@ class GroupNode extends BaseNode {
     object.groupParent = this;
     ObjectUtils.utilsArrayAddNode(this.__children, object);
     if (object.isNode) {
-      if (object.is)
       ObjectUtils.utilsSetBoxLocal(object);
       this.updatePosition();
     }
@@ -226,8 +225,27 @@ class GroupNode extends BaseNode {
       }
     });
 
+    this.updateGroupBoxLocal();
+  }
+
+  /**
+   * @description 更新组的boxLocal
+   */
+  updateGroupBoxLocal() {
+    const children = this.__children;
+    const oldPosition = this.position.clone();
+    this.position.set(0, 0, 0);
+    this.updateMatrixWorld(true);
+    this.change();
+
+    this.boxLocal = new Box3Mixin();
+    this.getUnionBox(children, this.boxLocal);
+
+    this.position.copy(oldPosition);
+    this.updateMatrixWorld(true);
     this.change();
   }
+
 
   getTarget(el) {
     let target = el;
