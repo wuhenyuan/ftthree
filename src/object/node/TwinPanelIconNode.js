@@ -90,6 +90,8 @@ export default class TwinPanelIconNode extends IconNode {
     // const container = document.querySelector(`[id="${this.componentId?.[0]}"]`);
     const container = this.componentDom;
     if (container) {
+      container.style.top = '0';
+      container.style.left = '0';
       container.style.transform = 'translate(-50%, -50%)';
       element.appendChild(container);
     }
