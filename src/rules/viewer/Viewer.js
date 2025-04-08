@@ -4,9 +4,16 @@ import GlbLayer from '../../loadService/GlbLayer';
 
 export default class Viewer {
   constructor(originSettingDomElement, AdsorptionSettingDomElement, publicPath) {
-    if (originSettingDomElement) this.originSettingViewer = new OriginSettingViewer(this, originSettingDomElement);
-    if (AdsorptionSettingDomElement) this.adsorptionSettingViewer = new AdsorptionSettingViewer(this, AdsorptionSettingDomElement);
-    this.glbLayer = new GlbLayer(this.originSettingViewer?.renderer || this.adsorptionSettingViewer?.renderer, undefined, publicPath);
+    this.publicPath = publicPath;
+    if (originSettingDomElement)
+      this.originSettingViewer = new OriginSettingViewer(this, originSettingDomElement);
+    if (AdsorptionSettingDomElement)
+      this.adsorptionSettingViewer = new AdsorptionSettingViewer(this, AdsorptionSettingDomElement);
+    this.glbLayer = new GlbLayer(
+      this.originSettingViewer?.renderer || this.adsorptionSettingViewer?.renderer,
+      undefined,
+      publicPath
+    );
   }
 
   // 添加原点设置模型
@@ -41,15 +48,11 @@ export default class Viewer {
     this.glbLayer.addGltfModel(url, undefined, undefined, callback);
   }
 
-  saveRules() {
-    
-  }
+  saveRules() {}
 
   destroy() {
     this.glbLayer.dispose();
   }
 }
 
-
 window.Viewer = Viewer;
-

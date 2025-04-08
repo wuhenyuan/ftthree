@@ -108,10 +108,16 @@ export default class BaseViewer {
   }
 
   createEnvironment() {
-    this._extendPmrem.getEnvironmentMap('./img/potsdamer_platz_1k.hdr', 'hdr', envMap => {
-      this.scene.environment = envMap;
-      this.scene.environmentIntensity = 0.7;
-    });
+    this._extendPmrem.getEnvironmentMap(
+      `${
+        this.owner.publicPath ? `${this.owner.publicPath}version-test/assets` : 'public'
+      }/rulesSource/potsdamer_platz_1k.hdr`,
+      'hdr',
+      envMap => {
+        this.scene.environment = envMap;
+        this.scene.environmentIntensity = 0.7;
+      }
+    );
 
     const bgColor = 'rgb(53, 53, 82)';
     this.renderer.setClearColor(bgColor, 1.0);
@@ -160,7 +166,11 @@ export default class BaseViewer {
   }
 
   createTexture() {
-    const texture = new TextureLoader().load('./img/ground.png');
+    const texture = new TextureLoader().load(
+      `${
+        this.owner.publicPath ? `${this.owner.publicPath}version-test/assets` : 'public'
+      }/rulesSource/ground.png`
+    );
 
     return texture;
   }
