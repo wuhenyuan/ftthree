@@ -179,6 +179,14 @@ class App {
     this.initShadowRefreshRate(environment.renderer);
 
     this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath);
+    if (params.environment.weatherSystem) {
+      const { sky, cloud, weather, fogs } = params.environment.weatherSystem;
+      this.skyManager.update({
+        ...sky,
+        ...cloud
+      });
+      this.skyManager.updateGlobalWeatherConfig({ ...fogs, ...weather });
+    }
     this.initObject(params);
     this.helperManager = new HelperManager(this);
     this._extendPmrem = new ExtendPMREM(this.renderer);
@@ -981,8 +989,8 @@ class App {
     isFollowDynamicSkyBox
   }) {
     if (isFollowDynamicSkyBox) {
-      this.scene.environment = this.sky.rrt;
-      this.scene.sky.sky.realtimeCaptureEnabled = true;
+      this.sky.sky.realtimeCaptureEnabled = true;
+      this.scene.environment = this.sky.sky.captureTexture;
       this.scene.environmentIntensity = environmentIntensity;
       return;
     }

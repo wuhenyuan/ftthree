@@ -370,14 +370,15 @@ Object.defineProperties(Atmosphere.prototype, {
       // const render = this._sky.renderer;
       // const gl = render.getContext();
 
-      if (!this.aerialPerspectiveEnabled) return;
-      for (let i = 0; i < Atmosphere.APPassNum; i++) {
-        this._aerialLayerOffset = i;
-        this._sky.effectRenderer.renderToMultiRenderTarget3D(
-          this._aerialPerspectiveWrapper,
-          this._aerialPerspectiveLUTs[i]
-        );
-      }
+      // 不需要
+      // if (!this.aerialPerspectiveEnabled) return;
+      // for (let i = 0; i < Atmosphere.APPassNum; i++) {
+      //   this._aerialLayerOffset = i;
+      //   this._sky.effectRenderer.renderToMultiRenderTarget3D(
+      //     this._aerialPerspectiveWrapper,
+      //     this._aerialPerspectiveLUTs[i]
+      //   );
+      // }
     },
     writable: false
   }

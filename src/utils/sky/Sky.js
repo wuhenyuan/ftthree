@@ -471,6 +471,10 @@ export default class Sky extends EventDispatcher {
     this._realtimeCaptureEnabled = value;
   }
 
+  get captureTexture() {
+    return this._capturedCubeTexture.texture;
+  }
+
   isDynamic() {
     return this._type === Sky.SKY_DYNAMIC;
   }

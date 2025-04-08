@@ -7,6 +7,7 @@ import RegisterMaterialPlugin from '../materialPlugin/index';
 import { _sceneLoadingEvent } from '../events';
 import { MathUtils } from 'three';
 import LightningManager from '../utils/sky/LightningManager';
+import EffectManager from './EffectManager';
 
 /**
  * 天空管理器
@@ -44,6 +45,13 @@ const Config = {
   mieAbsorptionScale: 0.00444,
   mieAnisotropy: 0.8,
 
+  // 阴影配置
+  shadowIntensity: 1,
+  bias: 0.001,
+  radius: 1024,
+  mapSize: 4096,
+  sunShadow: true, // 太眼光影子
+
   // 云属性
   cloudQuality: 0, // 0,1,2, low, mid, hig
   // primarySteps: 48,
@@ -66,9 +74,12 @@ const Config = {
   cloudStandaloneWindControl: 'true', // 独立风场
   cloudWindSpeed: 50, // 风速
   cloudWindDirection: 0, // 风向
-  castShadow: true, // 太眼光影子
   castCloudShadow: false, // 云影
-  scope: 1000
+
+  lightShaft: false,
+  bloomScale: 1,
+  bloomTint: '#ffffff',
+  bloomMaxBrightness: 1
 };
 
 // cache
@@ -94,10 +105,17 @@ export default class SkyManager {
         : `./assets/assets/scene/skyTextures/`,
       this.app
     );
-    this.node.add(this.skyMesh);
-    this.node.add(this.fogMesh);
-    this.node.add(this.cloudMesh);
+    const group = new Group();
+    this.node.add(group);
+    group.add(this.skyMesh);
+    group.add(this.fogMesh);
+    group.add(this.cloudMesh);
+    this.dynamicGroup = group;
     this.node.add(this.sky.sunLight.sunLight);
+    // this.node.add(this.skyMesh);
+    // this.node.add(this.fogMesh);
+    // this.node.add(this.cloudMesh);
+    // this.node.add(this.sky.sunLight.sunLight);
 
     const { size } = this.app;
     this.resize(size[0], size[1]);
@@ -137,7 +155,9 @@ export default class SkyManager {
         SunOnGroundColor: this.sky.sunLight.sunLight.color, // 太阳光颜色
         mainLightDirection: this.sky.mainLightDirection, // 主光方向
         uDistantSkyLut: null, // 远处天空LUT
-        mainLightIntensity: this.sky.mainLightIntensity // 主光强度
+        mainLightIntensity: this.sky.mainLightIntensity, // 主光强度
+        globalWindSpeed: 0,
+        globalWindDirection: 0
       }
     };
     this.update(params);
@@ -171,7 +191,8 @@ export default class SkyManager {
 
   set enabled(value) {
     this._enabled = !!value;
-    this.node.visible = !!value;
+    // this.node.visible = !!value;
+    this.dynamicGroup.visible = !!value;
   }
 
   get enabled() {
@@ -187,6 +208,18 @@ export default class SkyManager {
     // this.app.renderer.shadow.needUpdates = true;
   }
 
+  updateGlobalWeatherConfig(config) {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const key in this.weatherGlobalConfig) {
+      if (
+        Object.prototype.hasOwnProperty.call(this.weatherGlobalConfig, key) &&
+        config[key] !== undefined
+      ) {
+        this.weatherGlobalConfig[key] = config[key];
+      }
+    }
+  }
+
   update(config) {
     _configCache = {
       ..._configCache,
@@ -196,17 +229,19 @@ export default class SkyManager {
     // this.enabled = _configCache.enabled;
     this.updateCloud(_configCache);
     this.updateSky(_configCache);
+    this.updateAtmosphere(_configCache);
     this.updateFog();
+    this.updateLightShaft(_configCache);
   }
 
   updateCloud(config) {
     // const scaleFactor = 10000.0; // 缩放因子
 
     const { cloud } = this.sky;
-
-    cloud.traceQuality = parseInt(config.cloudQuality, 10);
+    if (Number.isFinite(config.cloudQuality))
+      cloud.traceQuality = parseInt(config.cloudQuality, 10);
     const {
-      cloudControl,
+      useAdvancedProperties,
       cloudy,
       densityMultiplier,
       shapeCoverage,
@@ -220,7 +255,7 @@ export default class SkyManager {
       cirrusRain
     } = config;
 
-    if (cloudControl === 'simple') {
+    if (!useAdvancedProperties) {
       cloud.useAdvancedProperties = false;
       cloud.cloudy = cloudy;
     } else {
@@ -240,13 +275,9 @@ export default class SkyManager {
     cloud.cirrusType = cirrusType;
     cloud.cirrusRain = cirrusRain;
 
-    const {
-      cloudStandaloneWindControl,
-      cloudWindSpeed,
-      cloudWindDirection,
-      globalWindSpeed,
-      globalWindDirection
-    } = config;
+    const { cloudStandaloneWindControl, cloudWindSpeed, cloudWindDirection } = config;
+
+    const { globalWindSpeed, globalWindDirection } = this.weatherGlobalConfig;
 
     if (cloudStandaloneWindControl) {
       cloud.windSpeed = cloudWindSpeed;
@@ -303,7 +334,7 @@ export default class SkyManager {
       sunIntensity,
       sunAffectSky,
       atmosphereAffectsSunColor,
-      castShadow,
+      sunShadow,
       sunColor,
       lensflareIntensity
     } = config;
@@ -318,6 +349,8 @@ export default class SkyManager {
     this.sky.sunLight.position.copy(new Vector3().copy(position).multiplyScalar(3e4));
     this.sky.sunLight.updateLightPosition();
 
+    this.sky.sunLight.updateShadow(config);
+
     // if (this.sky.sunLight.direction.dot(DirectY) === 1) {
     //   this.sky.sunLight.direction.z = 0.01;
     // }
@@ -331,7 +364,7 @@ export default class SkyManager {
 
     // this.sky.exposure = _config.exposure;
     this.sky.sunColor = sunColor;
-    this.sky.sunLight.sunLight.castShadow = castShadow;
+    this.sky.sunLight.sunLight.castShadow = sunShadow;
   }
 
   updateAtmosphere(config) {
@@ -393,6 +426,18 @@ export default class SkyManager {
     } else {
       // fog.setEnabled(false);
     }
+  }
+
+  updateLightShaft(config) {
+    const { lightShaft, bloomScale, bloomMaxBrightness, bloomTint } = config;
+    const lightShaftConfig = {
+      enable: lightShaft,
+      lightShaft,
+      bloomScale,
+      bloomMaxBrightness,
+      bloomTint
+    };
+    this.app.EffectManager.lightShaft = lightShaftConfig;
   }
 
   resize(w, h) {

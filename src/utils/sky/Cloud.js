@@ -196,7 +196,7 @@ export default class Cloud extends EventDispatcher {
 
       this.updateCloudOptionUniforms(cloudTrace.uniforms);
       this._sky.atmosphere.updateScatteringUniforms(cloudTrace.uniforms);
-      // if (this._sky.fog) this._sky.fog.updateEffect(cloudTrace.uniforms);
+      if (this._sky.fog) this._sky.fog.updateUniforms(cloudTrace.uniforms);
     };
     // this._cloudTraceWrapper.material.__id = 123;
 
@@ -321,6 +321,7 @@ export default class Cloud extends EventDispatcher {
       transparent: true,
       premultipliedAlpha: true,
       shadowSide: DoubleSide
+      // depthFunc: AlwaysDepth
     });
     this._cloudsMaterial.onBeforeRender = () => {
       clouds.uniforms.cameraPos.value = camera.position;

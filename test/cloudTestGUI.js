@@ -57,7 +57,7 @@ const params = {
   mieAbsorptionScale: 0.00444,
   mieAnisotropy: 0.8,
   enableCloud: false,
-  castShadow: true,
+  sunShadow: true,
   castCloudShadow: true,
   scope: 1000,
   lightShaft: false,
@@ -200,11 +200,11 @@ skyFolder
   .name('云');
 
 skyFolder
-  .add(params, 'castShadow')
+  .add(params, 'sunShadow')
   .onChange(value => {
     // sky.atmosphere.mieAnisotropy = value;
     app.sky.update({
-      castShadow: value
+      sunShadow: value
     });
   })
   .name('投影');

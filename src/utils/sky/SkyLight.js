@@ -13,6 +13,7 @@ export default class SkyLight {
     this.sunLight.lookAt(new Vector3());
     this.lensflareColor = new Color('#ffffff');
 
+    this.sunLight.shadow.mapSize.set(4096, 4096);
     this.initLensFlare();
     window.sunLight = this;
   }
@@ -58,7 +59,6 @@ export default class SkyLight {
     // sunLight.shadow.camera.near
     sunLight.shadow.camera.far = 2 * d;
     sunLight.shadow.camera.updateProjectionMatrix();
-    sunLight.shadow.mapSize.set(4096, 4096);
   }
 
   get scope() {
@@ -93,5 +93,15 @@ export default class SkyLight {
     for (const ls of this.lensflareElements) {
       ls.color.copy(this.lensflareColor);
     }
+  }
+
+  updateShadow(config) {
+    debugger;
+    const { shadowIntensity, bias, radius, mapSize } = config;
+
+    this.shadow.intensity = shadowIntensity;
+    this.shadow.bias = bias;
+    this.shadow.mapSize.set(mapSize, mapSize);
+    this.scope = radius;
   }
 }

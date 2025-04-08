@@ -585,6 +585,7 @@ Object.defineProperties(VolumetricFog.prototype, {
   render: {
     value: function () {
       if (this.enabled) {
+        return;
         // this._sky.effectRenderer.render(
         //   this._computeFogVolumnParamsWrapper,
         //   this._tiledVolumetricFogLUT
