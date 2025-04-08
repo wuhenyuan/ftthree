@@ -114,6 +114,7 @@ export default class TwinPanelIconNode extends IconNode {
     container.style.height = '100%';
     container.innerHTML = `
         <div style="position:relative;width:100%;height:100%;">
+        <div class="wrapper-label" style="position:absolute; top:50%; left:50%; transform: translate(-50%, -50%)">正面</div>
         <div class="wrapper-point" style="position:absolute; top:0; left:0;"></div>
         <div class="wrapper-point" style="position:absolute; top:0; left:50%;"></div>
         <div class="wrapper-point" style="position:absolute; top:0; right:0;"></div>
