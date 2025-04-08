@@ -17,8 +17,9 @@ export default class Viewer {
   }
 
   // 添加原点设置模型
-  addOriginSettingModel(url) {
+  addOriginSettingModel(url, callback) {
     this.addGltfModel(url, (scene, animations) => {
+      if (callback) callback(scene); 
       this.enabledShadow(scene);
       this.originSettingViewer.add(scene);
       this.originSettingViewer.url = url;
@@ -26,9 +27,9 @@ export default class Viewer {
   }
 
   // 添加吸附设置模型
-  addAdsorptionSettingModel(url) {
+  addAdsorptionSettingModel(url, callback) {
     this.addGltfModel(url, (scene, animations) => {
-      console.log(scene);
+      if (callback) callback(scene); 
       this.enabledShadow(scene);
       this.adsorptionSettingViewer.add(scene);
       this.adsorptionSettingViewer.url = url;
