@@ -199,8 +199,8 @@ export default class Sky extends EventDispatcher {
 
     // todo: 效果优化调整纹理采样参数
     const depthHalfRTT = new WebGLRenderTarget(
-      window.innerWidth * this._pixelRatio,
-      window.innerHeight * this._pixelRatio,
+      Math.ceil((window.innerWidth * this._pixelRatio) / 2),
+      Math.ceil((window.innerHeight * this._pixelRatio) / 2),
       {
         type: HalfFloatType,
         depthBuffer: false
@@ -684,6 +684,8 @@ Object.defineProperties(Sky.prototype, {
       this.onBeforeRender = () => {
         this.update();
         this.atmosphere.update();
+        this.cloud.update();
+        this.fog?.update?.();
       };
       this._depthRenderer.addEventListener(_onAfterRender.type, () => {
         this._effectRenderer.render(this._halfDepthWrapper, this._halfDepthMap);
