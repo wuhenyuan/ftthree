@@ -427,9 +427,20 @@ export default class IndustrialModelInputManager extends InputManager {
 
   setActiveCameraType(type) {
     this.activeCameraType = type;
+    const sourceView = this.app.activeCamera.position.toArray().slice(0);
     this.app.renderCamera.activeCamera = type;
     this.app.getObjectById('<<pPlane1>>').node.material.camera = this.app.activeCamera;
     this.app.industrialModelController.ruler.camera = this.app.activeCamera;
+    // this.app.camera.controls.enableRotate = type !== '2D';
+    if (type === '2D') {
+      this.app.activeCamera.enableRotate = false; // Disable rotation
+      // this.app.activeCamera.enablePan = true; // Enable panning (moving in x and z directions)
+      // this.app.activeCamera.screenSpacePanning = false; // Ensure panning is only in screen space (x and z directions)
+      // this.app.activeCamera.maxPolarAngle = Math.PI / 2; // Lock the rotation to only allow looking straight down
+      // this.app.activeCamera.up.set(0, 0, -1);
+      // this.app.activeCamera.position.set(0, 10, 0);
+      // this.app.activeCamera.lookAt(0, 0, 0);
+    }
   }
 
   handlePlaceMent(position) {

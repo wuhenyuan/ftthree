@@ -36,6 +36,10 @@ export default class BasePlaneProxy extends BaseHelper {
 
     this.node = new Group();
 
+    this.lineGroup = new Group();
+
+    this.node.add(this.lineGroup);
+
     this.greenPlane = this.createGridPlane('green');
 
     this.greenPlane.visible = false;
@@ -173,6 +177,8 @@ export default class BasePlaneProxy extends BaseHelper {
 
     this.greenPlane.visible = true;
 
+    this.lineGroup.visible = true;
+
     this.greenPlane.material.map.repeat.set(boxSize.x, boxSize.z);
 
     this.greenPlane.material.needsUpdate = true;
@@ -188,7 +194,7 @@ export default class BasePlaneProxy extends BaseHelper {
 
   updateReferenceLines(objectId) {
     // Remove existing reference lines
-    this.referenceLines.forEach(line => this.node.remove(line));
+    this.referenceLines.forEach(line => this.lineGroup.remove(line));
     this.referenceLines = [];
     const object = this.gridPlaneObj[objectId];
     const box1 = _boxLocal.setFromObject(object);
@@ -227,7 +233,7 @@ export default class BasePlaneProxy extends BaseHelper {
               const geometry = new BufferGeometry().setFromPoints(points);
               const line = new Line(geometry, material);
               this.referenceLines.push(line);
-              this.node.add(line);
+              this.lineGroup.add(line);
             }
           });
         });
