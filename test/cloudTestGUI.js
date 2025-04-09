@@ -232,7 +232,6 @@ skyFolder
 skyFolder
   .add(params, 'lightShaft')
   .onChange(value => {
-    debugger;
     params.enable = value;
     app.EffectManager.lightShaft = params;
   })

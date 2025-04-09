@@ -96,7 +96,6 @@ export default class SkyLight {
   }
 
   updateShadow(config) {
-    debugger;
     const { shadowIntensity, bias, radius, mapSize } = config;
 
     this.shadow.intensity = shadowIntensity;

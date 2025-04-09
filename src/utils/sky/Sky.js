@@ -685,13 +685,13 @@ Object.defineProperties(Sky.prototype, {
         this.update();
         this.atmosphere.update();
         this.cloud.update();
-        this.fog?.update?.();
+        // this.fog?.update?.();
       };
       this._depthRenderer.addEventListener(_onAfterRender.type, () => {
         this._effectRenderer.render(this._halfDepthWrapper, this._halfDepthMap);
         this.atmosphere.render();
         this.cloud?.render();
-        this.fog?.render?.();
+        // this.fog?.render?.();
       });
     },
     writable: false

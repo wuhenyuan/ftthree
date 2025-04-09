@@ -567,7 +567,7 @@ export default class VolumetricFog {
 Object.defineProperties(VolumetricFog.prototype, {
   update: {
     value: function () {
-      if (this.isEnabled()) {
+      if (this.enabled) {
         if (!this.volumetricFogEnabled) {
           this._disposeTextures();
           return;
@@ -585,7 +585,6 @@ Object.defineProperties(VolumetricFog.prototype, {
   render: {
     value: function () {
       if (this.enabled) {
-        return;
         // this._sky.effectRenderer.render(
         //   this._computeFogVolumnParamsWrapper,
         //   this._tiledVolumetricFogLUT

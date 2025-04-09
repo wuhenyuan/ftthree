@@ -518,7 +518,6 @@ export default class Sky extends EventDispatcher {
       staticSky.uniforms.cameraPos.value = camera.position;
       staticSky.uniforms.cameraTarget.value = this.cameraTarget;
       staticSky.uniforms.cameraFov.value = MathUtils.degToRad(camera.fov);
-      debugger;
       // staticSky.uniforms.skyTexture.value = this.skyTexture ?? textures[0];
       // staticSky.uniforms.skyLevel.value = this.skyTexture ? this.skyTextureIntensity : 0;
       staticSky.uniforms.skyTexture.value = this.skyTexture ?? textures[0];
@@ -598,7 +597,6 @@ export default class Sky extends EventDispatcher {
     this.scene.addEventListener(_onBeforeRenderEvent.type, () => {
       //
       return;
-      debugger;
       this._renderForCapture = true;
       this._capturedCubeCamera.update(this.renderer, this._skyMesh);
       // console.log(this._skyMesh.parent);
