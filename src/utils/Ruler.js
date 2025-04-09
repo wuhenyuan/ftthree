@@ -44,8 +44,8 @@ export default class Ruler {
     scope.txtWidth = 60;
     scope.txtHeight = 20;
 
-    scope.offsetX = 408; // 364
-    scope.offsetY = 0;
+    scope.offsetX = scope.domRect.left; // 364
+    scope.offsetY = scope.domRect.top;
     scope.balls = []; // 文本坐标信息
 
     scope.rulerData = [];
@@ -176,8 +176,8 @@ export default class Ruler {
     // 轻微模糊阴影
     ctx.shadowBlur = 0.5;
     ctx.beginPath();
-    ctx.moveTo((start.x - scope.offsetX) * scope.radio, start.y * scope.radio);
-    ctx.lineTo((end.x - scope.offsetX) * scope.radio, end.y * scope.radio);
+    ctx.moveTo((start.x - scope.offsetX) * scope.radio, (start.y) * scope.radio);
+    ctx.lineTo((end.x - scope.offsetX) * scope.radio, (end.y) * scope.radio);
     ctx.shadowBlur = 1.0;
     ctx.moveTo(tangentPoint0.x * scope.radio, tangentPoint0.y * scope.radio);
     ctx.lineTo(tangentPoint1.x * scope.radio, tangentPoint1.y * scope.radio);
@@ -202,7 +202,7 @@ export default class Ruler {
       angle = 90;
     }
     ctx.beginPath();
-    ctx.translate((center.x - this.offsetX) * this.radio, center.y * this.radio);
+    ctx.translate((center.x - this.offsetX) * this.radio, (center.y) * this.radio);
     ctx.rotate((angle * this.radio * Math.PI) / 180);
 
     ctx.shadowBlur = 5;
@@ -261,7 +261,7 @@ export default class Ruler {
       ctx.restore();
       ctx.save();
       ctx.beginPath();
-      ctx.translate(balls[i].x - scope.offsetX, balls[i].y);
+      ctx.translate(balls[i].x, balls[i].y);
       ctx.rotate(balls[i].r);
       ctx.rect(-balls[i].w / 2, -balls[i].h / 2, balls[i].w, balls[i].h);
       ctx.strokeStyle = '#f0f';
@@ -277,8 +277,9 @@ export default class Ruler {
           rulerDiv.setAttribute('oldValue', balls[i].value);
           const domWidth = rulerDiv.offsetWidth;
           const domHeight = rulerDiv.offsetHeight;
-          rulerDiv.style.left = `${balls[i].x - domWidth / 2}px`;
-          rulerDiv.style.top = `${balls[i].y - domHeight / 2}px`;
+          // 在body下
+          rulerDiv.style.left = `${balls[i].x + scope.offsetX - domWidth / 2}px`;
+          rulerDiv.style.top = `${balls[i].y + scope.offsetY - domHeight / 2}px`;
 
           /**
            * @param event
@@ -338,7 +339,7 @@ export default class Ruler {
         return true;
       }
     }
-    console.log('未选中了');
+    console.log('未选中');
     return false;
   }
 }
