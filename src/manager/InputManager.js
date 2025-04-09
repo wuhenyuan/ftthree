@@ -178,9 +178,7 @@ export default class InputManager {
         );
         // console.log('results', results);
         if (results.length) {
-          if (
-            this.app.transform.mainControls.axis?.length
-          ) {
+          if (this.app.transform.mainControls.axis?.length) {
             this.app.helpers.crossCurve.visible = true;
           }
           this.app.helpers.updateMouseHelper(results[0]);
@@ -257,7 +255,7 @@ export default class InputManager {
     const deltaY = event.clientY - this.startY;
     const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
 
-    if (distance < this.dragThreshold) { 
+    if (distance < this.dragThreshold) {
       this.signControlState(false);
     }
     if (this.controlActivated || distance > this.dragThreshold) {
@@ -305,7 +303,7 @@ export default class InputManager {
    * @description 键盘事件
    */
   onKeyDown(event) {
-    console.log('keydown', event.keyCode);
+    // console.log('keydown', event.keyCode);
     this.app.events.emitKeyEvent(event);
   }
 
