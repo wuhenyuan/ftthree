@@ -236,9 +236,6 @@ export default class IndustrialModelInputManager extends InputManager {
           case Mode.Rotate:
             // 拖入后不执行规则
             this.update(results[0].object, true, false);
-            this.app.transform.mainControls.enabled = true;
-            this.app.transform.attach(this.target);
-            this.setTransformMode();
             break;
         }
         // this.app.helperManager.gridPlanes.resizeGreenRect(results[0].object);
@@ -723,7 +720,13 @@ export default class IndustrialModelInputManager extends InputManager {
   
       if (executeRule) this.executeIndustrialRules(this.target, true, !this.dragstart);
   
-      if (isShow) this.controller.attach(objects);
+      if (isShow) {
+        this.controller.attach(objects);
+
+        this.app.transform.mainControls.enabled = true;
+        this.app.transform.attach(this.target);
+        this.setTransformMode();
+      }
     }
     
   }
