@@ -55,7 +55,7 @@ export default class IndustrialModelInputManager extends InputManager {
 
     this.groupList = [];
 
-    this._mode = Mode.Adsorb;
+    this._mode = Mode.Translate;
 
     setTimeout(() => {
       this.app.transform.bindMainControlsObjectChaneEvent(() => {
@@ -218,6 +218,8 @@ export default class IndustrialModelInputManager extends InputManager {
       this.app.raycaster.addInclude('industrialModel');
       const results = this.app.raycaster.intersectObjects(event);
       if (results.length) {
+        // 非工业对象无法选中
+        if (!results[0].object.isIndustrialModel) return;
         this.setMouseButtons(true);
         this.dragstart = true;
         this.dragging = false;
