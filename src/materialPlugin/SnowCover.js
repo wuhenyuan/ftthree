@@ -123,9 +123,40 @@ export default class SnowCover extends MaterialPluginBase {
             // uniform float snowCoverStrength;
             // uniform float snowCoverMeshBounding;
 
-            // 雪的噪声计算
+            vec4 bilinearWrapRepeat(sampler2D tex, vec2 uv) {
+                vec2 texSize = vec2(textureSize(tex, 0));
+                vec2 wrappedUV = fract(uv); // UV in [0,1)
+
+                vec2 pixelCoord = wrappedUV * texSize - 0.5;
+                vec2 iuv = floor(pixelCoord);
+                vec2 fuv = fract(pixelCoord);
+
+                // wrap 模拟
+                vec2 p00 = mod(iuv, texSize);
+                vec2 p10 = mod(iuv + vec2(1.0, 0.0), texSize);
+                vec2 p01 = mod(iuv + vec2(0.0, 1.0), texSize);
+                vec2 p11 = mod(iuv + vec2(1.0, 1.0), texSize);
+
+                vec2 uv00 = (p00 + 0.5) / texSize;
+                vec2 uv10 = (p10 + 0.5) / texSize;
+                vec2 uv01 = (p01 + 0.5) / texSize;
+                vec2 uv11 = (p11 + 0.5) / texSize;
+
+                // 使用 textureLod 保证 mip 级别一致（避免边缘糊）
+                vec4 c00 = textureLod(tex, uv00, 0.0);
+                vec4 c10 = textureLod(tex, uv10, 0.0);
+                vec4 c01 = textureLod(tex, uv01, 0.0);
+                vec4 c11 = textureLod(tex, uv11, 0.0);
+
+                vec4 cx0 = mix(c00, c10, fuv.x);
+                vec4 cx1 = mix(c01, c11, fuv.x);
+                return mix(cx0, cx1, fuv.y);
+            }
+
+
             float computeNoise_SnowCover(vec2 noiseUV) {
-                vec4 noiseColor = texture(snowCoverNoiseSampler, noiseUV);
+                // vec4 noiseColor = texture(snowCoverNoiseSampler, noiseUV);
+                vec4 noiseColor = bilinearWrapRepeat(snowCoverNoiseSampler, noiseUV);
                 return (0.625 * noiseColor.g + 0.25 * noiseColor.b + 0.125 * noiseColor.a) * noiseColor.r;
             }
 
