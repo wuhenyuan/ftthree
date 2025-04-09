@@ -105,6 +105,7 @@ export default class SkyManager {
         : `./assets/assets/scene/skyTextures/`,
       this.app
     );
+  
     const group = new Group();
     this.node.add(group);
     group.add(this.skyMesh);
@@ -116,6 +117,12 @@ export default class SkyManager {
     // this.node.add(this.fogMesh);
     // this.node.add(this.cloudMesh);
     // this.node.add(this.sky.sunLight.sunLight);
+
+    
+    this.addIgnoreMeshList(this.skyMesh);
+    this.addIgnoreMeshList(this.fogMesh);
+    this.addIgnoreMeshList(this.cloudMesh);
+
 
     const { size } = this.app;
     this.resize(size[0], size[1]);
@@ -163,6 +170,10 @@ export default class SkyManager {
     this.update(params);
     console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
+  }
+
+  addIgnoreMeshList(mesh) {
+    this.sky.depthRenderer.addIgnoreMeshList(mesh);
   }
 
   initEvent() {

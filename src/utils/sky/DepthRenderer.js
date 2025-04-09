@@ -33,6 +33,8 @@ export default class DepthRenderer extends EventDispatcher {
     this.renderer = renderer;
     this.sky = sky;
 
+    this._ignoreMeshList = []
+
     this.renderTargetDepth = new WebGLRenderTarget(1, 1, {
       minFilter: NearestFilter,
       magFilter: NearestFilter
@@ -107,6 +109,13 @@ void main() {
     // this.skyDepthMesh = new FullScreenQuad(this.skyDepthMaterial);
   }
 
+
+  addIgnoreMeshList(mesh) {
+    if (mesh && mesh.isMesh && !this._ignoreMeshList.includes(mesh) || mesh.isProxy) {
+      this._ignoreMeshList.push(mesh);
+    }
+  }
+
   render() {
     const { renderer } = this;
     this.scene.overrideMaterial = this.depthMaterial;
@@ -122,17 +131,23 @@ void main() {
     const oldBackground = this.scene.background;
     const oldMatrixWorldAutoUpdate = this.scene.matrixWorldAutoUpdate;
     const oldShadowMapEnabled = renderer.shadowMap.enabled;
-    let cloudMeshVisible;
-    let skyMeshVisible;
-    let fogMeshVisible;
-    if (this.sky) {
-      cloudMeshVisible = this.sky.cloud._cloudMesh.visible;
-      skyMeshVisible = this.sky._skyMesh.visible;
-      fogMeshVisible = this.sky.fogMesh;
-      this.sky.cloud._cloudMesh.visible = false;
-      this.sky._skyMesh.visible = false;
-      this.sky.fogMesh.visible = false;
-    }
+    // let cloudMeshVisible;
+    // let skyMeshVisible;
+    // let fogMeshVisible;
+    // if (this.sky) {
+    //   cloudMeshVisible = this.sky.cloud._cloudMesh.visible;
+    //   skyMeshVisible = this.sky._skyMesh.visible;
+    //   fogMeshVisible = this.sky.fogMesh;
+    //   this.sky.cloud._cloudMesh.visible = false;
+    //   this.sky._skyMesh.visible = false;
+    //   this.sky.fogMesh.visible = false;
+    // }
+
+    const visibilityCache = new Map();
+    this._ignoreMeshList.forEach(mesh => {
+      visibilityCache.set(mesh, mesh.visible);
+      mesh.visible = false;
+    });
 
     renderer.shadowMap.enabled = false;
     renderer.autoClear = false;
@@ -156,11 +171,14 @@ void main() {
     this.scene.background = oldBackground;
     this.scene.matrixWorldAutoUpdate = oldMatrixWorldAutoUpdate;
     renderer.shadowMap.enabled = oldShadowMapEnabled;
-    if (this.sky) {
-      this.sky.cloud._cloudMesh.visible = !!cloudMeshVisible;
-      this.sky._skyMesh.visible = !!skyMeshVisible;
-      this.sky.fogMesh == !!fogMeshVisible;
-    }
+    // if (this.sky) {
+    //   this.sky.cloud._cloudMesh.visible = !!cloudMeshVisible;
+    //   this.sky._skyMesh.visible = !!skyMeshVisible;
+    //   this.sky.fogMesh == !!fogMeshVisible;
+    // }
+    visibilityCache.forEach((visible, mesh) => {
+      mesh.visible = visible;
+    });
 
     renderer.setRenderTarget(null);
 

@@ -52,6 +52,8 @@ export default class WeatherNode2 extends BaseNode {
     this._snowStrength = 0;
     this._globalWindSpeed = 0;
     this._globalWindDirection = 0;
+    this._rainMesh = null;
+    this._snowMesh = null;
 
     this.isSpaceEffectNode = true; // 标识
   }
@@ -108,6 +110,22 @@ export default class WeatherNode2 extends BaseNode {
     return this._rainStrength;
   }
 
+  set rainMesh(value) {
+    this._rainMesh = value;
+  }
+
+  get rainMesh() {
+    return this._rainMesh;
+  }
+
+  set snowMesh(value) {
+    this._snowMesh = value;
+  }
+  
+  get snowMesh() {
+    return this._snowMesh;
+  }
+
   addThunder() {}
 
   addRain(rainGpuParticleSystem) {
@@ -132,7 +150,9 @@ export default class WeatherNode2 extends BaseNode {
 
     this.meshRenderer = new MeshRenderer(this.gpuParticleSystem, RAINTEXTURE);
 
+    
     this.add(this.meshRenderer.mesh);
+    this.rainMesh = this.meshRenderer.mesh;
 
     // 添加风速
     // this.accelerationModifier = new AccelerationModifier(new Vector3(-10, 0, -10));
@@ -156,6 +176,9 @@ export default class WeatherNode2 extends BaseNode {
     this.gpuParticleSystem.setUVBufferAttribute(); // 建粒子索引
     this.pointsRenderer = new PointsRenderer(this.gpuParticleSystem, SNOWTEXTURE, activeCamera);
     this.add(this.pointsRenderer.mesh);
+    this.snowMesh = this.pointsRenderer.mesh;
+    console.log("snowMesh",this.snowMesh);
+
 
     this.snowAccelerationModifier = new AccelerationModifier(new Vector3(0, 1, 0));
     this.noisemodifier = new SimplexNoiseModifier(

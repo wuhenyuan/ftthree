@@ -29,6 +29,7 @@ export default class WeatherProxy2 extends BaseProxy {
     this.__rainCoverStrength = 0.0;
     this._snowCoverMeshBounding = 0.0;
     this._weatherType = null;
+    this.app.skyManager.addIgnoreMeshList(this)
   }
 
   // 走的初始化
@@ -108,6 +109,14 @@ export default class WeatherProxy2 extends BaseProxy {
   set globalWindDirection(value) {
     this._globalWindDirection = value;
     this.node.globalWindDirection = value;
+  }
+
+  get rainMesh() {
+    return this.node.rainMesh;
+  }
+
+  get snowMesh() {
+    return this.node.snowMesh;
   }
 
   set weatherType(value) {
@@ -259,7 +268,7 @@ export default class WeatherProxy2 extends BaseProxy {
     this.app.scene.traverse(el => {
       if (el.isMesh) {
         const { material } = el;
-        console.log('materialName', material.name);
+        // console.log('materialName', material.name);
         if (
           material &&
           material.name !== 'GPUComputationShader' &&
@@ -323,21 +332,21 @@ export default class WeatherProxy2 extends BaseProxy {
       console.warn('Invalid config: Expected an object.');
       return;
     }
-  
+
     let hasChanged = false;
-  
+
     Object.entries(config).forEach(([key, value]) => {
-      if (key in this && this[key] !== value) { // 只在值变化时赋值
+      if (key in this && this[key] !== value) {
+        // 只在值变化时赋值
         this[key] = value;
         hasChanged = true;
       }
     });
-  
+
     if (!hasChanged) {
       console.log('No changes detected, skipping update.');
     }
   }
-  
 
   update(dt, time) {
     this.node.update(dt, time);

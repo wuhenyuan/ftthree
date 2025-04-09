@@ -3,7 +3,7 @@ export default {
     lightIconVisible: false,
     skyBox: {
       skyType: 'sphere',
-      type: 'skyBox',
+      type: 'dynamicSkyBox',
       imageType: 'default',
       envMapType: 'default',
       texture: 'version-test/assets/scene/skyBox/overcastSky.jpg',
@@ -134,7 +134,7 @@ export default {
       outputEncoding: 3001,
       outputColorSpace: 'srgb'
     },
-    
+
     postProcessing: {
       enabled: true,
       ssrEnabled: false,
