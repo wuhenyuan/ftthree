@@ -722,10 +722,11 @@ export default class IndustrialModelInputManager extends InputManager {
   
       if (isShow) {
         this.controller.attach(objects);
-
-        this.app.transform.mainControls.enabled = true;
-        this.app.transform.attach(this.target);
-        this.setTransformMode();
+        if (this.mode !== Mode.Adsorb) {
+          this.app.transform.mainControls.enabled = true;
+          this.app.transform.attach(this.target);
+          this.setTransformMode();
+        }
       }
     }
     
