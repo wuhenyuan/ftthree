@@ -117,7 +117,6 @@ export default class AdsorptionSettingViewer extends BaseViewer {
       }
     });
 
-
     transformControls.addEventListener('mouseUp', event => {
       const { object } = event.target;
       if (object) {
@@ -126,7 +125,6 @@ export default class AdsorptionSettingViewer extends BaseViewer {
         this.flickerObject = null;
       }
     });
-
 
     transformControls.enabled = false;
     transformControls.size = 0.65;
@@ -171,7 +169,10 @@ export default class AdsorptionSettingViewer extends BaseViewer {
     const size = object._size;
     const _helper = helper;
 
-    const type = AdsorptionType[_helper._adsorption.type] === AdsorptionType[`6`] ? _helper._adsorption.lastType : _helper._adsorption.type;
+    const type =
+      AdsorptionType[_helper._adsorption.type] === AdsorptionType[`6`]
+        ? _helper._adsorption.lastType
+        : _helper._adsorption.type;
 
     const eps = 0.001;
     // eslint-disable-next-line default-case
@@ -214,7 +215,7 @@ export default class AdsorptionSettingViewer extends BaseViewer {
     if (AdsorptionType[_helper._adsorption.type] === AdsorptionType[`6`]) {
       // 自定义类型加上偏移量
       _helper.position.add(_helper._adsorption.offset);
-    } 
+    }
   }
 
   // 添加吸附的节点，可添加多个
@@ -239,11 +240,16 @@ export default class AdsorptionSettingViewer extends BaseViewer {
   updateOriginSettingObject(object) {
     if (this.owner.originSettingViewer && this.owner.originSettingViewer.object) {
       let cloneObject = object._originSettingObject;
-      if (!object._originSettingObject)
-        cloneObject = this.owner.originSettingViewer.object.clone();
+      if (!object._originSettingObject) cloneObject = this.owner.originSettingViewer.object.clone();
       cloneObject.boxLocal = this.owner.originSettingViewer.object.boxLocal;
-      cloneObject.children[0].rotation.copy(this.owner.originSettingViewer.object.children[0].rotation);
-      const newPosition = ObjectUtils.utilsObjectFitToPoint(cloneObject, object._helper.position, this.owner.originSettingViewer.originPosition);
+      cloneObject.children[0].rotation.copy(
+        this.owner.originSettingViewer.object.children[0].rotation
+      );
+      const newPosition = ObjectUtils.utilsObjectFitToPoint(
+        cloneObject,
+        object._helper.position,
+        this.owner.originSettingViewer.originPosition
+      );
       cloneObject.position.copy(newPosition);
       object._originSettingObject = cloneObject;
       this.scene.add(cloneObject);
@@ -276,6 +282,32 @@ export default class AdsorptionSettingViewer extends BaseViewer {
     }
   }
 
+  /**
+   * 设置模型朝向
+   *
+   * @param {string|number} -name - 节点名称
+   * @param {number} - 0:top 1:bottom 2:left 3:right 4:front 5:back
+   */
+  setAdsorptionOrientation(name, value) {
+    const object = this.getObjectByName(name);
+    if (object && this.adsorptionObjects.includes(object) && object._helper._adsorption) {
+      object._helper._adsorption.orientation = value;
+    }
+  }
+
+  /**
+   * 设置模型朝向是否跟随类型同步设置
+   *
+   * @param {string|number} -name - 节点名称
+   * @param {boolean} - true同步 false不同步
+   */
+  setAdsorptionAutoSyncActive(name, value) {
+    const object = this.getObjectByName(name);
+    if (object && this.adsorptionObjects.includes(object) && object._helper._adsorption) {
+      object._helper._adsorption.autoSyncActive = !!value;
+    }
+  }
+
   removeAdsorptionNode(name) {
     const object = this.getObjectByName(name);
     if (object && this.adsorptionObjects.includes(object)) {
@@ -303,14 +335,14 @@ export default class AdsorptionSettingViewer extends BaseViewer {
 
   onBeforeRender() {
     if (this.flickerObject && this.flickerObject.material) {
-         // 动态插值算法 
-      const timeFactor = Date.now()  * 0.002; // 速度系数 
-      const lerpFactor = (Math.sin(timeFactor  * Math.PI) + 1) * 0.5; // [0,1]平滑过渡 
+      // 动态插值算法
+      const timeFactor = Date.now() * 0.002; // 速度系数
+      const lerpFactor = (Math.sin(timeFactor * Math.PI) + 1) * 0.5; // [0,1]平滑过渡
 
-      this.flickerObject.material.emissive.lerpColors( 
-        new Color(0x000000), 
-        new Color(0x00ff00), // 目标绿色 
-        lerpFactor 
+      this.flickerObject.material.emissive.lerpColors(
+        new Color(0x000000),
+        new Color(0x00ff00), // 目标绿色
+        lerpFactor
       );
     }
   }
