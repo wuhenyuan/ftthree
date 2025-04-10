@@ -200,7 +200,7 @@ export default class IndustrialRules {
   // 获取吸附规则
   getAdsorptionData(adsorptionRule, url, name) {
     if (!url || !name) return null;
-    const adsorption = adsorptionRule.find(el => el.name === url && el.name === name);
+    const adsorption = adsorptionRule.find(el => el.url === url && el.name === name);
 
     return adsorption;
   }
