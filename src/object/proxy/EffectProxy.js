@@ -3,6 +3,7 @@ import { ContraryY } from '../../constants';
 // eslint-disable-next-line import/no-cycle
 import RevealProxy from './RevealProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
+import { GLOW_LAYER, AO_LAYER } from '../../config/LayerConfig';
 
 /**
  * 样式类型集
@@ -16,7 +17,7 @@ export const StyleTypes = [
   'Mirror', // 镜面样式
   'MultiAlphaChannel', // 多透明通道样式
   'Gloss', // 光泽样式
-  'Water2', // 水2样式
+  'Water2' // 水2样式
 ];
 
 /**
@@ -24,10 +25,10 @@ export const StyleTypes = [
  *
  */
 export default class EffectProxy extends RevealProxy {
-
   constructor(app, params) {
     super(app, params);
     this._glow = null;
+    this._isAO = null;
     this._clippingModel = null;
     this.app.renderer.localClippingEnabled = true;
     this._disableSSR = false;
@@ -45,21 +46,20 @@ export default class EffectProxy extends RevealProxy {
     if (!this.app.EffectManager._passes.bloomPass) return;
     if (_value) {
       this.node.traverse(el => {
-        if (!el.ignoreTraverse) el.layers.enable(1);
+        if (!el.ignoreTraverse) el.layers.enable(GLOW_LAYER);
       });
       if (this.node.instance) {
         this.node.instance.traverse(el => {
-          if (!el.ignoreTraverse) el.layers.enable(1);
+          if (!el.ignoreTraverse) el.layers.enable(GLOW_LAYER);
         });
       }
-
     } else {
       this.node.traverse(el => {
-        if (!el.ignoreTraverse) el.layers.set(0);
+        if (!el.ignoreTraverse) el.layers.disable(GLOW_LAYER);
       });
       if (this.node.instance) {
         this.node.instance.traverse(el => {
-          if (!el.ignoreTraverse) el.layers.set(0);
+          if (!el.ignoreTraverse) el.layers.disable(GLOW_LAYER);
         });
       }
     }
@@ -67,6 +67,36 @@ export default class EffectProxy extends RevealProxy {
 
   get glow() {
     return this._glow;
+  }
+
+  set isAO(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (_value === this._isAO || !this.node) return;
+    this._isAO = value;
+    if (!this.app.EffectManager._passes.gtaoPass) return;
+    if (_value) {
+      this.node.traverse(el => {
+        if (!el.ignoreTraverse) el.layers.enable(AO_LAYER);
+      });
+      if (this.node.instance) {
+        this.node.instance.traverse(el => {
+          if (!el.ignoreTraverse) el.layers.enable(AO_LAYER);
+        });
+      }
+    } else {
+      this.node.traverse(el => {
+        if (!el.ignoreTraverse) el.layers.disable(AO_LAYER);
+      });
+      if (this.node.instance) {
+        this.node.instance.traverse(el => {
+          if (!el.ignoreTraverse) el.layers.disable(AO_LAYER);
+        });
+      }
+    }
+  }
+
+  get isAO() {
+    return this._isAO;
   }
 
   /**
@@ -174,7 +204,6 @@ export default class EffectProxy extends RevealProxy {
     return this._sweepTop;
   }
 
-
   _clearClipping() {
     this.node.traverse(el => {
       if (el.isMesh) {
@@ -183,7 +212,7 @@ export default class EffectProxy extends RevealProxy {
           material.clipShadows = false;
         });
       }
-    })
+    });
     this._clippingModel = null;
     this.app._clippingModel = false;
   }
@@ -249,10 +278,7 @@ export default class EffectProxy extends RevealProxy {
         }
       }
 
-      this.app.animationManager.regist(
-        animationName,
-        this._updateClippingPlane.bind(this)
-      );
+      this.app.animationManager.regist(animationName, this._updateClippingPlane.bind(this));
     } else {
       this._clearClipping.call(this);
       this.app.animationManager.unload(animationName);
@@ -279,7 +305,8 @@ export default class EffectProxy extends RevealProxy {
     // if (data.)
     super.deserialize(data);
     if (this.node) {
-      this.resetProperty('glow', {glow: data.glow || data.isBloom});
+      this.resetProperty('glow', { glow: data.glow || data.isBloom });
+      this.resetProperty('isAO', data);
       this.resetProperty('outLine', data);
       this.resetProperty('flow', data);
       this.resetProperty('disableSSR', data);

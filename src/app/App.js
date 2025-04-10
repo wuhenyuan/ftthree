@@ -57,6 +57,7 @@ import {
   KeyframeManager,
   StateManager
 } from '../manager';
+import { GLOW_LAYER } from '../config/LayerConfig';
 import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
 import { BaseUtils, ObjectUtils, SurveyLengthTool } from '../utils';
 import { ExtendPMREM } from '../environment';
@@ -107,7 +108,7 @@ class App {
 
     this.materials = {};
     this.beforeRenders = {};
-    this.bloomLayer = createLayer(1);
+    this.bloomLayer = createLayer(GLOW_LAYER);
 
     /**
      * @description 动画控制器

@@ -19,7 +19,8 @@ import {
   UnsignedByteType,
   UnsignedInt248Type,
   WebGLRenderTarget,
-  ZeroFactor
+  ZeroFactor,
+  Layers
 } from 'three';
 import { Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
@@ -35,6 +36,7 @@ import {
   PoissonDenoiseShader
 } from './GTAOPass/shaders/PoissonDenoiseShader';
 import { SimplexNoise } from './GTAOPass/math/SimplexNoise';
+import { AO_LAYER } from '../config/LayerConfig';
 
 /** 调整过的默认效果参数 */
 const DefaultAOParameters = {
@@ -82,6 +84,7 @@ class GTAOPass extends Pass {
     this.pdRenderTarget = this.gtaoRenderTarget.clone();
 
     this.gtaoMaterial = new ShaderMaterial({
+      // name: 'gtaoMaterial',
       defines: { ...GTAOShader.defines },
       uniforms: UniformsUtils.clone(GTAOShader.uniforms),
       vertexShader: GTAOShader.vertexShader,
@@ -99,6 +102,7 @@ class GTAOPass extends Pass {
     this.updateGtaoMaterial(DefaultAOParameters);
 
     this.normalMaterial = new MeshNormalMaterial();
+    // this.normalMaterial.name = 'normalMaterial';
     this.normalMaterial.blending = NoBlending;
 
     this.pdMaterial = new ShaderMaterial({
@@ -216,6 +220,8 @@ class GTAOPass extends Pass {
     if (pdParameters !== undefined) {
       this.updatePdMaterial(pdParameters);
     }
+    this.normalLayer = new Layers();
+    this.normalLayer.set(AO_LAYER);
   }
 
   dispose() {
@@ -553,10 +559,15 @@ class GTAOPass extends Pass {
     const { scene } = this;
     const cache = this._visibilityCache;
 
-    scene.traverse(function (object) {
+    scene.traverse(object => {
       cache.set(object, object.visible);
 
-      if (object.isPoints || object.isLine) object.visible = false;
+      if (object.isPoints || object.isLine || object.isTransformControls) {
+        object.visible = false;
+        return;
+      }
+      if ((!object.isMesh && !object.isLayerNode) || this.normalLayer.test(object.layers)) return;
+      object.visible = false;
     });
   }
 
