@@ -81,7 +81,7 @@ export default class AdsorptionSetting {
 
   set orientation(value) {
     if (!this.object) return;
-    if (this._orientation === value || !BaseUtils.isNumber(value) || value <= 0 || value > 6) return;
+    if (this._orientation === value || !BaseUtils.isNumber(value) || value <= 0 || value > 5) return;
     const _value = parseInt(value, 10);
     if (!AdsorptionType[_value]) return;
     this._orientation = _value;
