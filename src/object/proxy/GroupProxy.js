@@ -76,6 +76,19 @@ export default class GroupProxy extends LayerProxy {
   }
 
   /**
+   * @description 添加组节点
+   * @param {proxy} object
+   * @param {boolean} force -  true：强制移除（移出场景） false: 仅移除组
+   */
+  add(object) {
+    // 已经成组的
+    if (object.parent && object.parent.isGroup) {
+      object.parent.remove(object);
+    }
+    super.add(object);
+  }
+
+  /**
    * @description 移除组节点
    * @param {proxy} object
    * @param {boolean} force -  true：强制移除（移出场景） false: 仅移除组
@@ -172,7 +185,7 @@ export default class GroupProxy extends LayerProxy {
         _params.id = el.id || params?.children.find(el2 => el.id === el2.id).id;
         _params.newId =
           params?.children.find(el2 => el.id === el2.id).newId || MathTool.generateUUID();
-        if (el.node.proxyGroup) {
+        if (el.node.isInstanced) {
           el.useInstance = true;
         }
         const cloneObject = this.app.cloneObject(_params);

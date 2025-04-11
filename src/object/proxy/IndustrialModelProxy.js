@@ -159,10 +159,9 @@ export default class IndustrialModelProxy extends ModelProxy {
 
   updatePoints(position) {
     const { boxLocal } = this.node;
+    if (boxLocal.isEmpty()) return;
     if (!this.v1) {
       this.v1 = new Vector3(boxLocal.min.x, boxLocal.min.y, boxLocal.min.z);
-      // this.v1 = boxLocal.getCenter();
-      // this.v1.y = 0;
     }
 
     if (!this.v2) {

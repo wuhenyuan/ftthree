@@ -493,7 +493,7 @@ export default class IndustrialModelInputManager extends InputManager {
         .applyMatrix4(this.target._draft.matrixInverse);
       this.vertexOnXZPlane._id = this.target._draft.points[i].id;
       for (let j = 0; j < list.length; j++) {
-        if (list[j] === this.target) continue;
+        if (list[j] === this.target || !list[j]._draft) continue;
         list[j]._draft.points.forEach(this.checkAndSetAlignedXYPoint.bind(this));
       }
     }

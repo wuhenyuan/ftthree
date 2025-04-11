@@ -173,7 +173,7 @@ class GroupNode extends BaseNode {
       // delete object.groupParent;
       object.groupParent = undefined;
     }
-    object.removeEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
+    this.getTarget(object).removeEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
   }
 
   getUnionBox(children, box) {
