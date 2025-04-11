@@ -105,7 +105,7 @@ export default class SkyManager {
         : `./assets/assets/scene/skyTextures/`,
       this.app
     );
-  
+
     const group = new Group();
     this.node.add(group);
     group.add(this.skyMesh);
@@ -118,11 +118,9 @@ export default class SkyManager {
     // this.node.add(this.cloudMesh);
     // this.node.add(this.sky.sunLight.sunLight);
 
-    
     this.addIgnoreMeshList(this.skyMesh);
     this.addIgnoreMeshList(this.fogMesh);
     this.addIgnoreMeshList(this.cloudMesh);
-
 
     const { size } = this.app;
     this.resize(size[0], size[1]);
@@ -162,7 +160,9 @@ export default class SkyManager {
         SunOnGroundColor: this.sky.sunLight.sunLight.color, // 太阳光颜色
         mainLightDirection: this.sky.mainLightDirection, // 主光方向
         uDistantSkyLut: null, // 远处天空LUT
-        mainLightIntensity: this.sky.mainLightIntensity, // 主光强度
+        mainLightIntensity: this.sky.mainLightIntensity // 主光强度
+      },
+      weather: {
         globalWindSpeed: 0,
         globalWindDirection: 0
       }
@@ -288,7 +288,7 @@ export default class SkyManager {
 
     const { cloudStandaloneWindControl, cloudWindSpeed, cloudWindDirection } = config;
 
-    const { globalWindSpeed, globalWindDirection } = this.weatherGlobalConfig;
+    const { globalWindSpeed, globalWindDirection } = this.weatherGlobalConfig.weather;
 
     if (cloudStandaloneWindControl) {
       cloud.windSpeed = cloudWindSpeed;
@@ -334,7 +334,7 @@ export default class SkyManager {
     }
   }
 
-  updateSky(config) {
+  updateSky(config = {}) {
     this.sky.dayTime = config.time;
     this.sky.autoSun = false;
     // this.sky.numLightSteps = 12;
