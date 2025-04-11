@@ -1,7 +1,5 @@
-import { BaseUtils } from '../../utils';
+import { BaseUtils, MathTool } from '../../utils';
 import LayerProxy from './LayerProxy';
-
-// eslint-disable-next-line no-unused-vars
 
 export default class GroupProxy extends LayerProxy {
   static type = 'Group';
@@ -97,7 +95,6 @@ export default class GroupProxy extends LayerProxy {
   removeNode(node) {
     if (node === this.node) {
       super.removeNode(node);
-      // this.node.removeEventListener(`change`, this.boundUpdateTransFormHandler);
     } else if (node && node.isObject3D) {
       this.node.remove(node);
     }
@@ -153,5 +150,37 @@ export default class GroupProxy extends LayerProxy {
     if (!this.children.length) return;
     this.remove(this.children, false);
     this.objects.remove(this);
+  }
+
+  /**
+   * @description 克隆对象
+   * @param {object} source - 源对象
+   * @param {object} params - 参数
+   */
+  copy(source, params) {
+    super.copy(source);
+    this.createNode(source);
+
+    source.children.forEach(el => {
+      if (el.isGroup) {
+        const cloneObject = this.app.cloneObject(params?.children?.find(el2 => el.id === el2.id));
+        if (cloneObject) {
+          this.add(cloneObject);
+        }
+      } else {
+        const _params = {};
+        _params.id = el.id || params?.children.find(el2 => el.id === el2.id).id;
+        _params.newId =
+          params?.children.find(el2 => el.id === el2.id).newId || MathTool.generateUUID();
+        if (el.node.proxyGroup) {
+          el.useInstance = true;
+        }
+        const cloneObject = this.app.cloneObject(_params);
+        if (cloneObject) {
+          this.add(cloneObject);
+        }
+      }
+    });
+    return this;
   }
 }

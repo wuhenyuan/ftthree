@@ -417,10 +417,14 @@ export default class ObjectManager {
   cloneObject(params) {
     const object = this.getObjectById(params.id);
     if (object) {
-      const _cloneObject = object.clone();
-      _cloneObject.bindId(params.newId);
+      const _cloneObject = object.clone(params);
+      if (params.newId) _cloneObject.bindId(params.newId);
       this.addObject(_cloneObject);
+
+      return _cloneObject;
     }
+
+    return null;
   }
 
   // 释放缓存

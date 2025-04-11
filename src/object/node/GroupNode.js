@@ -1,6 +1,6 @@
 import { Vector3, Matrix4, Box3 } from 'three';
 import { ObjectUtils } from '../../utils';
-import { _transformEvent } from '../../events';
+import { _transformEvent, _updateBoxLocalEvent } from '../../events';
 import Box3Mixin from '../box/Box3Mixin';
 import BaseNode from './BaseNode';
 
@@ -73,6 +73,7 @@ class GroupNode extends BaseNode {
       }
     });
 
+    // 更新proxy矩阵信息
     if (dispatchEvent) this.dispatchEvent({ type: 'change' });
   }
 
@@ -81,6 +82,13 @@ class GroupNode extends BaseNode {
     _matrix.copy(el.__groupLocalMatrix);
     _matrix.decompose(target.position, target.quaternion, target.scale);
     target.applyMatrix4(this.matrix);
+
+    // 触发transform事件
+    if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
+    target.dispatchEvent({
+      ..._transformEvent,
+      isInterceptUpdate: true
+    });
   }
 
   setBoxLocal(target, force = true) {
@@ -129,10 +137,18 @@ class GroupNode extends BaseNode {
     ObjectUtils.utilsArrayAddNode(this.__children, object);
     if (object.isNode) {
       ObjectUtils.utilsSetBoxLocal(object);
+      // 新增节点更新组原点
       this.updatePosition();
     }
-    // 子节点改动更新组原点
-    object.addEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
+    // 子节点矩阵变换更新组原点
+    this.getTarget(object).addEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
+    // 组嵌套组的情况，组包围盒更新 逐层往上更新包围盒
+    if (object.isGroupNode) {
+      object.addEventListener(_updateBoxLocalEvent.type, () => {
+        this.updateGroupBoxLocal(false);
+      });
+    }
+    
   }
 
   /**
@@ -183,26 +199,15 @@ class GroupNode extends BaseNode {
   /**
    * @param reset
    * @param updateData
-   * @description 更新组原点
+   * @description 组员发生变化时更新组原点
    */
-  updatePosition() {
+  updatePosition(event) {
+    // isInterceptUpdate=true 事件拦截更新，避免死循环
+    if (event && event.isInterceptUpdate) return; 
     const children = this.__children;
     const box = new Box3Mixin();
 
     this.getUnionBox(children, box);
-    // children.forEach(el => {
-    //   el.updateMatrixWorld(true);
-    //   box.union(
-    //     ObjectUtils.utilsGetBox(
-    //       el,
-    //       o => {
-    //         return o.isBoxHelper; // 排除包围盒线框
-    //       },
-    //       undefined,
-    //       true
-    //     )
-    //   );
-    // });
 
     if (box.isEmpty()) {
       // 图标组 如果子节点只有一个图标并且图标属于隐藏，包围盒就会为Empty
@@ -232,21 +237,17 @@ class GroupNode extends BaseNode {
   /**
    * @description 更新组的boxLocal
    */
-  updateGroupBoxLocal() {
+  updateGroupBoxLocal(emitChange = true) {
     const children = this.__children;
-    const oldPosition = this.position.clone();
-    this.position.set(0, 0, 0);
-    this.updateMatrixWorld(true);
-    this.change(false);
 
     this.boxLocal = new Box3Mixin();
     this.getUnionBox(children, this.boxLocal);
+    this.boxLocal.min.sub(this.position);
+    this.boxLocal.max.sub(this.position);
 
-    this.position.copy(oldPosition);
-    this.updateMatrixWorld(true);
-    this.change(false);
+    if (emitChange) this.change();
+    this.dispatchEvent(_updateBoxLocalEvent);
   }
-
 
   getTarget(el) {
     let target = el;

@@ -509,6 +509,9 @@ export default class Base {
     }
   }
 
+  /**
+   * 同步代理矩阵信息
+  */
   updateTransForm(mode) {
     if (!this.node) return;
     const _mode = TransformModeMap[mode];

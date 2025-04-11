@@ -61,14 +61,10 @@ export default class IndustrialModelController extends BaseController {
     this.ruler.update();
   }
 
-  /**
-   * @description 设置控制器目标对象
-   * @param {object|Array} object - 当前对象
-   */
-  attach(object) {
-    if (object && Array.isArray(object)) {
-      const box = new Box3Mixin();
-      object.forEach(el => {
+  getUnionBox(children, box) {
+    children.forEach(el => {
+      el.node.updateMatrixWorld(true);
+      if (!el.node.isIndustrialUnitNode) {
         box.union(
           ObjectUtils.utilsGetBox(
             el.node,
@@ -79,7 +75,20 @@ export default class IndustrialModelController extends BaseController {
             true
           )
         );
-      });
+      } else {
+        this.getUnionBox(el.children, box);
+      }
+    });
+  }
+
+  /**
+   * @description 设置控制器目标对象
+   * @param {object|Array} object - 当前对象
+   */
+  attach(object) {
+    if (object && Array.isArray(object)) {
+      const box = new Box3Mixin();
+      this.getUnionBox(object, box);
       this.multipleSelectGroup.boxLocal = box;
       this.target = this.multipleSelectGroup;
       this.update(this.multipleSelectGroup);

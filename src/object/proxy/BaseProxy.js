@@ -463,8 +463,8 @@ class BaseProxy extends Base {
     return intersect;
   }
 
-  clone() {
-    return new this.constructor(this.app, {}).copy(this);
+  clone(params) {
+    return new this.constructor(this.app, {}).copy(this, params);
   }
 
   copy(source) {

@@ -411,6 +411,7 @@ export default class ModelProxy extends EffectProxy {
    */
   copy(source) {
     super.copy(source);
+    this._url = source._url; // 资源路径
     this.createNode(source);
     if (source.useStyle !== undefined) this.useStyle = source.useStyle; // 对象是否允许修改材质样式
     if (source.node.parent) this.objects.addObject(this); // 同步加入场景中
