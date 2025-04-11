@@ -27,7 +27,6 @@ export default class RainCover extends MaterialPluginBase {
     this.noiseSampler.generateMipmaps = true;
     this.noiseSampler.minFilter = LinearMipmapLinearFilter;
     this.noiseSampler.magFilter = LinearFilter;
-    console.log(this.noiseSampler);
 
     // const textureLoader = new TextureLoader();
     // this.noiseSampler = textureLoader.load(snowCoverNoise);
@@ -62,7 +61,7 @@ export default class RainCover extends MaterialPluginBase {
           name: 'rainCoverStrength',
           size: 1,
           value: () => {
-            return this.app.sky.weatherGlobalConfig.rainCoverStrength || 0.5;
+            return this.app.sky.weatherGlobalConfig.rainCoverStrength || 0.0;
           },
           type: 'float'
         },

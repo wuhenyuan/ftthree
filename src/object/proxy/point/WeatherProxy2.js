@@ -122,6 +122,8 @@ export default class WeatherProxy2 extends BaseProxy {
   set weatherType(value) {
     if (value === this._weatherType) return;
 
+
+
     this.node.weatherType = value;
 
     if (!this._weatherType) {
@@ -156,6 +158,13 @@ export default class WeatherProxy2 extends BaseProxy {
     }
 
     this._weatherType = value;
+
+    this.globalWindSpeed = globalWindSpeed;
+    this.globalWindDirection = globalWindDirection;
+    this.snowStrength = snowStrength;
+    this.snowCoverStrength = snowCoverStrength;
+    this.rainStrength = rainStrength;
+    this.rainCoverStrength = rainCoverStrength;
   }
 
   get weatherType() {
@@ -245,10 +254,16 @@ export default class WeatherProxy2 extends BaseProxy {
       default:
         break;
     }
-    this.initEvent(weatherType);
+
     this.weatherType = weatherType;
     this.globalWindSpeed = globalWindSpeed;
     this.globalWindDirection = globalWindDirection;
+    this.snowStrength = snowStrength;
+    this.snowCoverStrength = snowCoverStrength;
+    this.rainStrength = rainStrength;
+    this.rainCoverStrength = rainCoverStrength;
+    this.initEvent(weatherType);
+   
   }
 
   setWeatherCover(coverType) {

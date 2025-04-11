@@ -137,17 +137,17 @@ export default class SkyManager {
     // 雨雪雾配置
     this.weatherGlobalConfig = {
       fogs: {
-        fogColor: new Color('#757575'),
-        fogDensity: 1.09,
-        fogHeightDecay: 7.0,
+        fogColor: new Color('#000000FF'),
+        fogDensity: 0,
+        fogHeightDecay: 0.0,
         fogHeightOffset: 0.0,
         fogMaxOpacity: 0.83,
         fogStartDistance: 0.0,
-        fogEndDistance: 3000.0,
-        fogMaxViewHeight: 65536,
+        fogEndDistance: 0.0,
+        fogMaxViewHeight: 0,
         fogColorAffectedByAtmosphere: false, // 颜色受大气影响
-        ExponentialFogParameters: new Vector4(2.0, 5.0, 10.0, 0.0), // 主要雾：密度、高度衰减、最大观测高度、开始距离
-        ExponentialFogParameters2: new Vector4(0.001, 5.0, 0.0, 15.0), // 次要雾：密度、高度衰减、消光范围、高度偏移
+        ExponentialFogParameters: new Vector4(0.0, 5.0, 10.0, 0.0), // 主要雾：密度、高度衰减、最大观测高度、开始距离
+        ExponentialFogParameters2: new Vector4(0.0, 5.0, 0.0, 15.0), // 次要雾：密度、高度衰减、消光范围、高度偏移
         ExponentialFogParameters3: new Vector4(0.8, 0.1, 0.0, 0.0), // 最大不透明度、颜色受太阳影响、颜色受大气影响、结束距离
         ExponentialFogColorParameter: new Vector4(0.8, 0.8, 0.8, 0.0), // 主要雾颜色 (RGB) 和最小不透明度
         DirectionalInscatteringColor: new Vector4(0.9, 0.9, 1.0, 16.0), // 入射光散射颜色 (RGB) 和散射强度
@@ -163,7 +163,7 @@ export default class SkyManager {
         mainLightIntensity: this.sky.mainLightIntensity // 主光强度
       },
       weather: {
-        globalWindSpeed: 0,
+        globalWindSpeed: 25,
         globalWindDirection: 0
       }
     };
