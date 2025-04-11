@@ -72,8 +72,8 @@ export default class WeatherProxy2 extends BaseProxy {
 
   set rainStrength(value) {
     this._rainStrength = value;
-    const count = value * 3000 * 3;
-    const spawnRate = value * 3000;
+    const count = value * 4000 * 3;
+    const spawnRate = value * 4000;
     if (this.node.rainEmitter) this.node.rainEmitter.spawnRate = spawnRate;
     if (this.node.meshRenderer && this.node.meshRenderer.mesh) {
       this.node.meshRenderer.mesh.count = count;

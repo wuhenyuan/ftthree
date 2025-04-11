@@ -64,13 +64,21 @@ export default class WeatherNode2 extends BaseNode {
 
   set globalWindDirection(value) {
     this._globalWindDirection = value;
-    if (!this.snowAccelerationModifier) return;
 
     const radians = value * (Math.PI / 180); // 角度转弧度
     const x = Math.cos(radians); // 计算 x 分量
     const z = Math.sin(radians); // 计算 z 分量
-    this.snowAccelerationModifier.uniforms.uModAcceleration.value.setX(x);
-    this.snowAccelerationModifier.uniforms.uModAcceleration.value.setZ(z);
+    if (this.weatherType === 'snow' && this.snowAccelerationModifier) {
+      this.snowAccelerationModifier.uniforms.uModAcceleration.value.setX(x);
+      this.snowAccelerationModifier.uniforms.uModAcceleration.value.setZ(z);
+    } else if (this.weatherType === 'rain' && this.rainAccelerationModifier) {
+      console.log("x",x);
+      console.log("z",z);
+      this.rainAccelerationModifier.uniforms.uModAcceleration.value.setX(x * 100);
+      this.rainAccelerationModifier.uniforms.uModAcceleration.value.setZ(z * 100);
+    }
+
+ 
   }
 
   get globalWindSpeed() {
@@ -79,11 +87,14 @@ export default class WeatherNode2 extends BaseNode {
 
   set globalWindSpeed(value) {
     this._globalWindSpeed = value;
-
-    if (!this.snowAccelerationModifier) return;
-
     const normalizedSpeed = value / 50; // 归一化到 [0,1]
-    this.snowAccelerationModifier.uniforms.uModAcceleration.value.setY(normalizedSpeed);
+
+    if (this.weatherType === 'snow' && this.snowAccelerationModifier) {
+      this.snowAccelerationModifier.uniforms.uModAcceleration.value.setY(normalizedSpeed);
+    } else if (this.weatherType === 'rain' && this.rainAccelerationModifier) {
+      console.log('normalizedSpeed', normalizedSpeed);
+      this.rainAccelerationModifier.uniforms.uModAcceleration.value.setY(normalizedSpeed * 20);
+    }
   }
 
   set weatherType(value) {
@@ -131,8 +142,8 @@ export default class WeatherNode2 extends BaseNode {
   addRain(rainGpuParticleSystem) {
     this.gpuParticleSystem = rainGpuParticleSystem;
     const RAINTEXTURE = new TextureLoader().load(rainTexture);
-    this.rainEmitter = new Emitter(30000, 1, 3);
-    this.rainEmitter.positionInitial.origin = new Vector3(0, 200, 0);
+    this.rainEmitter = new Emitter(40000, 1, 3);
+    this.rainEmitter.positionInitial.origin = new Vector3(0, 100, 0);
 
     this.rainEmitter.positionInitial.distribution = new BoxDistribution( // 位置分布
       new Vector3(-200, 0, -200),
@@ -150,13 +161,23 @@ export default class WeatherNode2 extends BaseNode {
 
     this.meshRenderer = new MeshRenderer(this.gpuParticleSystem, RAINTEXTURE);
 
-    
     this.add(this.meshRenderer.mesh);
     this.rainMesh = this.meshRenderer.mesh;
 
-    // 添加风速
-    // this.accelerationModifier = new AccelerationModifier(new Vector3(-10, 0, -10));
-    // this.rainEmitter.addVelocityModifier(this.accelerationModifier, this.gpuParticleSystem);
+    // 风向风速度
+    this.rainAccelerationModifier = new AccelerationModifier(new Vector3(1, 0, 0));
+    this.rainNoisemodifier = new SimplexNoiseModifier(
+      new Vector4(
+        6, // uNoiseTime
+        18, // uNoisePositionScale // 0.001
+        3, // uNoiseVelocityScale
+        1.5 // uNoiseTurbulance
+      ),
+      new Vector3(1, 1, 1)
+    );
+
+    this.rainEmitter.addVelocityModifier(this.rainNoisemodifier, this.gpuParticleSystem);
+    this.rainEmitter.addVelocityModifier(this.rainAccelerationModifier, this.gpuParticleSystem);
   }
 
   addSnow(snowGpuParticleSystem, activeCamera) {
@@ -181,7 +202,7 @@ export default class WeatherNode2 extends BaseNode {
 
 
     this.snowAccelerationModifier = new AccelerationModifier(new Vector3(0, 1, 0));
-    this.noisemodifier = new SimplexNoiseModifier(
+    this.snowNoisemodifier = new SimplexNoiseModifier(
       new Vector4(
         4, // uNoiseTime
         20, // uNoisePositionScale // 0.001
@@ -192,7 +213,7 @@ export default class WeatherNode2 extends BaseNode {
     );
 
     // const dragModifier = new DragModifier( 0.9 );
-    this.snowEmitter.addVelocityModifier(this.noisemodifier, this.gpuParticleSystem);
+    this.snowEmitter.addVelocityModifier(this.snowNoisemodifier, this.gpuParticleSystem);
     this.snowEmitter.addVelocityModifier(this.snowAccelerationModifier, this.gpuParticleSystem);
     // emitter1.addVelocityModifier(dragModifier,gpuParticleSystem);
   }

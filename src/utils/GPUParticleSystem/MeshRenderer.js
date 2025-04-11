@@ -27,7 +27,7 @@ export class MeshRenderer {
     // 替换为小球或平面几何体
     // const baseGeometry = new SphereGeometry(3, 16, 16); // 小球（半径 0.05）
     // const baseGeometry = new PlaneGeometry(4,16,1, 1); // 小平面
-    const baseGeometry = new PlaneGeometry(0.3, 1.2, 1, 1); // 小平面
+    const baseGeometry = new PlaneGeometry(0.4, 1.6, 1, 1); // 小平面
     // const baseGeometry = new BoxGeometry(4, 16, 0.1); //
     // const baseGeometry = new PlaneGeometry(10,40,10, 10); // 小平面
 
@@ -54,7 +54,7 @@ export class MeshRenderer {
     this.updateBufferAttributes();
 
     // 应用初始的旋转角度到变换矩阵
-    this.applyInitialRotations();
+    // this.applyInitialRotations();
   }
 
   applyInitialRotations() {

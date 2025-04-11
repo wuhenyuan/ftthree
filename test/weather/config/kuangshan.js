@@ -3,7 +3,7 @@ export default {
     lightIconVisible: true,
     skyBox: {
       skyType: 'sphere',
-      type: 'skyBox',
+      type: 'dynamicSkyBox',
       imageType: 'default',
       envMapType: 'default',
       texture: 'version-test/assets/scene/skyBox/overcastSky.jpg',

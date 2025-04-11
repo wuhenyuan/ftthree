@@ -5,7 +5,6 @@
 import App from '../../src/App/App';
 import config from './config/kuangshan.js';
 import GUI from 'lil-gui';
-import { Color } from 'three';
 // import config from './config/we.js'
 import Stats from 'three/addons/libs/stats.module.js';
 
