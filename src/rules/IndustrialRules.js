@@ -369,26 +369,36 @@ export default class IndustrialRules {
       const hits = this.currRule.adsorptionRule || [];
       const hitsObj = [];
       hits.forEach(hit => {
-        const targetModel = app.objectManger.modelLayer.children.find(
-          o => o.userData?.url === hit.url
-        );
-        if (targetModel) {
-          const objs = ObjectUtils.utilsGetObjects(targetModel.instance || targetModel, o => o.name === hit.name);
+        const objs = this.findTargetObjects(hit.url, hit.name);
 
-          objs.forEach(obj => {
-            if (obj) {
-              if (!obj.isTempInstancedMesh) {
-                this.app.raycaster.addInclude(obj);
-                ObjectUtils.utilsArrayAddNode(hitsObj, obj);
-              }
+        objs.forEach(obj => {
+          if (obj) {
+            if (!obj.isTempInstancedMesh) {
+              this.app.raycaster.addInclude(obj);
+              ObjectUtils.utilsArrayAddNode(hitsObj, obj);
             }
-          });
-        }
+          }
+        });
       });
 
       this.currRule.hits = hitsObj;
     }
     this.getRulerRayCastInclude();
+  }
+
+  findTargetObjects(url, name) {
+    // ObjectUtils.utilsGetObjects
+    const targetModels = ObjectUtils.utilsGetObjects(
+      app.objectManger.modelLayer,
+      o => o.userData?.url === url
+    );
+
+    let objs = [];
+    targetModels.forEach(el => {
+      objs = objs.concat(ObjectUtils.utilsGetObjects(el.instance || el, o => o.name === name));
+    });
+
+    return objs;
   }
 
   addHighLights() {
@@ -406,19 +416,14 @@ export default class IndustrialRules {
       if (highLights.length) {
         const highLightObjs = [];
         highLights.forEach(el => {
-          const targetModel = app.objectManger.modelLayer.children.find(
-            o => o.userData?.url === el.url
-          );
-          if (targetModel) {
-            const objs = ObjectUtils.utilsGetObjects(targetModel.instance || targetModel, o => o.name === el.name);
+          const objs = this.findTargetObjects(el.url, el.name);
 
-            objs.forEach(obj => {
-              if (obj) {
-                ObjectUtils.utilsArrayAddNode(highLightObjs, obj);
-                this.setHighLights(obj);
-              }
-            });
-          }
+          objs.forEach(obj => {
+            if (obj) {
+              ObjectUtils.utilsArrayAddNode(highLightObjs, obj);
+              this.setHighLights(obj);
+            }
+          });
         });
 
         this.currRule.highLights = highLightObjs;
