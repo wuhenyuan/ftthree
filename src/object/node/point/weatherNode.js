@@ -153,11 +153,15 @@ export default class WeatherNode extends BaseNode {
           this._position[2] + Math.random() * this.area - this.area / 2
         );
         sizes.push(this.size); // 为每个粒子设置尺寸
-        velocities.push(
-          (Math.random() - 0.5) / 3,
-          -(this.speed + Math.random() / 5),
-          (Math.random() - 0.5) / 3
-        ); // 确保速度向下
+
+        if (this.speed === 0) velocities.push(0, 0, 0);
+        else {
+          velocities.push(
+            (Math.random() - 0.5) / 3,
+            -(this.speed + Math.random() / 5),
+            (Math.random() - 0.5) / 3
+          ); // 确保速度向下
+        }
 
         const color = new Color(colorAttr);
         const asHSL = {};

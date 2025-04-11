@@ -17,6 +17,8 @@ export const _pointerMoveEvent = { type: 'pointerMove' }; // 指针移动事件�
 
 export const _historyChangedEvent = { type: 'historyChanged' }; // 历史记录发生改变后触发事件
 
+export const _deleteTrackForObject3dEvent = { type: 'deleteTrackForObject3d' }; // 动画属性跟随对象的被移除触发事件
+
 /* ------------------Proxy Object | Object3d | TransformController---------------------*/
 export const _transformEvent = { type: 'transform' }; // 对象矩阵发生变换触发事件
 
@@ -33,17 +35,19 @@ export const _hoverOutEvent = { type: 'hoverOut' }; // 鼠标离开物体上触�
 
 export const _removeFromParentEvent = { type: 'removeFromParent' }; // 物体被父级移除触发事件
 
+export const _iconSizeChangedEvent = { type: 'iconSizeChanged' }; // 物体图标大小改变触发事件
+
 /* ------------------Material---------------------*/
-export const _onBuildsEvent = { type: 'onBuilds' };  // 材质构建事件
+export const _onBuildsEvent = { type: 'onBuilds' }; // 材质构建事件
 
 /* ------------------Object3d---------------------*/
-export const _onAfterRenderEvent = { type: 'onAfterRender' };  // 材质构建事件
+export const _onAfterRenderEvent = { type: 'onAfterRender' }; // 材质构建事件
 
-export const _onBeforeRenderEvent = { type: 'onBeforeRender' };  // 材质构建事件
+export const _onBeforeRenderEvent = { type: 'onBeforeRender' }; // 材质构建事件
 /**
  * onBeforeRenderObservable
- * 
-*/
+ *
+ */
 
 /* ------------------Error---------------------*/
-export const _loadingError = {type: 'loadingError'}; // 模型加载失败事件
+export const _loadingError = { type: 'loadingError' }; // 模型加载失败事件

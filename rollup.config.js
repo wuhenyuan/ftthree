@@ -11,6 +11,7 @@ import commonjs from '@rollup/plugin-commonjs';
 import images from '@rollup/plugin-image';
 // import builtins from 'rollup-plugin-node-builtins';
 // import globals from 'rollup-plugin-node-globals';
+import { uglify } from 'rollup-plugin-uglify';
 
 export default {
   input: 'src/index.js',
@@ -32,14 +33,15 @@ export default {
       externalHelpers: true,
       plugins: [['@babel/plugin-transform-runtime']]
     }),
+    uglify(),
     images({ include: ['**/*.png', '**/*.jpg', '**/*.jpeg'] })
-    // uglify()
   ],
   output: {
     format: 'umd',
     name: 'ftThree',
-    file: 'build/ftthree.js',
-    sourcemap: true
+    // sourcemap: true,
+    file: 'build/ftthree.js'
+    // file: '../cloud-bi/public/cdn/fte/ftthree.js'
   }
   //   output: {
   //   format: 'esm',

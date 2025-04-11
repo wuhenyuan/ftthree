@@ -1,5 +1,6 @@
 import { ObjectUtils, BaseUtils } from '../../utils';
 import BaseProxy from './BaseProxy';
+import { AO_LAYER } from '../../config/LayerConfig';
 
 export default class LayerProxy extends BaseProxy {
   static type = 'Layer';
@@ -34,6 +35,25 @@ export default class LayerProxy extends BaseProxy {
     return !!super.visible;
   }
 
+  set isAO(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (_value === this._isAO || !this.node) return;
+    this._isAO = value;
+    if (!this.app.EffectManager._passes.gtaoPass) return;
+    if (_value) {
+      this.node.layers.enable(AO_LAYER);
+    } else {
+      this.node.layers.disable(AO_LAYER);
+    }
+    this.children.forEach(el => {
+      el.isAO = value;
+    });
+  }
+
+  get isAO() {
+    return this._isAO;
+  }
+
   /**
    *  序列化方法
    */
@@ -49,10 +69,13 @@ export default class LayerProxy extends BaseProxy {
     super.deserialize(data);
     const complete = () => {
       if (data.complete) data.complete(this);
+      if (this.node) {
+        this.resetProperty('isAO', data);
+      }
     };
     const error = () => {
       if (data.error) data.error(this);
-    }
+    };
     this.deserializeChildren(data.children, complete, error);
   }
 
@@ -68,7 +91,7 @@ export default class LayerProxy extends BaseProxy {
         error();
       }
       return;
-    };
+    }
 
     const count = children.length;
     let currentCount = 0;

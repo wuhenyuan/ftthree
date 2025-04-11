@@ -1,5 +1,6 @@
 import { Clock } from 'three';
 import ParticleEmitterProxy from './ParticleEmitterProxy';
+import { MathTool } from '../../../utils';
 
 export default class DirectionParticleEmitterProxy extends ParticleEmitterProxy {
   static type = 'DirectionParticleEmitter';
@@ -10,14 +11,16 @@ export default class DirectionParticleEmitterProxy extends ParticleEmitterProxy 
     this._removed = false;
     this._app = app;
     this.clock = new Clock();
-    this.init(params);
-    window.particle = this;
+    this.initAnimation();
   }
 
-  init(data) {
-    const { name, id } = data;
+  initAnimation(data) {
     this._position = [0, 0, 0];
-    this.app.animationManager.regist(`${name}Update_${id}`, this.update.bind(this));
+    this.uuid = MathTool.generateUUID();
+    this.app.animationManager.regist(
+      `${this.constructor.type}Update_${this.uuid}`,
+      this.update.bind(this)
+    );
     // const transformControls = new TransformControls(this.app.camera, this.app.renderer.domElement);
     // const transform = new TransformController(this.app);
     // transform.attach(this);
@@ -86,30 +89,31 @@ export default class DirectionParticleEmitterProxy extends ParticleEmitterProxy 
    */
   copy(source) {
     super.copy(source);
-    this.createNode(source);
+    // this.createNode(source);
 
-    // this.deserializeAfterReady(source, true);
+    // // this.deserializeAfterReady(source, true);
 
-    this.resetProperty('', source);
-    this.resetProperty('texture', source);
-    this.resetProperty('maxCount', source);
-    this.resetProperty('lifetime', source);
-    this.resetProperty('width', source);
-    this.resetProperty('height', source);
-    this.resetProperty('color', source);
-    this.resetProperty('rotate', source);
-    this.resetProperty('opacity', source);
-    this.resetProperty('endWidth', source);
-    this.resetProperty('endHeight', source);
-    this.resetProperty('endColor', source);
-    this.resetProperty('endRotate', source);
-    this.resetProperty('endOpacity', source);
-    this.resetProperty('rate', source);
-    this.resetProperty('area', source);
-    this.resetProperty('velocity', source);
-    this.resetProperty('acceleration', source);
-    this.resetProperty('centripetalAcceleration', source);
+    // this.resetProperty('', source);
+    // this.resetProperty('texture', source);
+    // this.resetProperty('maxCount', source);
+    // this.resetProperty('lifetime', source);
+    // this.resetProperty('width', source);
+    // this.resetProperty('height', source);
+    // this.resetProperty('color', source);
+    // this.resetProperty('rotate', source);
+    // this.resetProperty('opacity', source);
+    // this.resetProperty('endWidth', source);
+    // this.resetProperty('endHeight', source);
+    // this.resetProperty('endColor', source);
+    // this.resetProperty('endRotate', source);
+    // this.resetProperty('endOpacity', source);
+    // this.resetProperty('rate', source);
+    // this.resetProperty('area', source);
+    // this.resetProperty('velocity', source);
+    // this.resetProperty('acceleration', source);
+    // this.resetProperty('centripetalAcceleration', source);
 
+    this.deserialize(source);
     return this;
   }
 }

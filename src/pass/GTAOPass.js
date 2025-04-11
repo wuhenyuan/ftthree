@@ -19,7 +19,8 @@ import {
   UnsignedByteType,
   UnsignedInt248Type,
   WebGLRenderTarget,
-  ZeroFactor
+  ZeroFactor,
+  Layers
 } from 'three';
 import { Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
@@ -35,6 +36,28 @@ import {
   PoissonDenoiseShader
 } from './GTAOPass/shaders/PoissonDenoiseShader';
 import { SimplexNoise } from './GTAOPass/math/SimplexNoise';
+import { AO_LAYER } from '../config/LayerConfig';
+
+/** 调整过的默认效果参数 */
+const DefaultAOParameters = {
+  radius: 0.29,
+  distanceExponent: 2.41,
+  thickness: 10,
+  distanceFallOff: 1,
+  scale: 1.58,
+  samples: 16,
+  screenSpaceRadius: true
+};
+/** 调整过的默认效果参数 */
+const DefaultPDParameters = {
+  lumaPhi: 10.41,
+  depthPhi: 6.24,
+  normalPhi: 5.01,
+  radius: 0,
+  radiusExponent: 4,
+  rings: 1,
+  samples: 16
+};
 
 class GTAOPass extends Pass {
   constructor(scene, camera, width, height, parameters, aoParameters, pdParameters) {
@@ -61,6 +84,7 @@ class GTAOPass extends Pass {
     this.pdRenderTarget = this.gtaoRenderTarget.clone();
 
     this.gtaoMaterial = new ShaderMaterial({
+      // name: 'gtaoMaterial',
       defines: { ...GTAOShader.defines },
       uniforms: UniformsUtils.clone(GTAOShader.uniforms),
       vertexShader: GTAOShader.vertexShader,
@@ -74,8 +98,11 @@ class GTAOPass extends Pass {
     this.gtaoMaterial.uniforms.resolution.value.set(this.width, this.height);
     this.gtaoMaterial.uniforms.cameraNear.value = this.camera.near;
     this.gtaoMaterial.uniforms.cameraFar.value = this.camera.far;
+    // 设置默认值
+    this.updateGtaoMaterial(DefaultAOParameters);
 
     this.normalMaterial = new MeshNormalMaterial();
+    // this.normalMaterial.name = 'normalMaterial';
     this.normalMaterial.blending = NoBlending;
 
     this.pdMaterial = new ShaderMaterial({
@@ -89,10 +116,8 @@ class GTAOPass extends Pass {
     this.pdMaterial.uniforms.tDiffuse.value = this.gtaoRenderTarget.texture;
     this.pdMaterial.uniforms.tNoise.value = this.pdNoiseTexture;
     this.pdMaterial.uniforms.resolution.value.set(this.width, this.height);
-    this.pdMaterial.uniforms.lumaPhi.value = 10;
-    this.pdMaterial.uniforms.depthPhi.value = 2;
-    this.pdMaterial.uniforms.normalPhi.value = 3;
-    this.pdMaterial.uniforms.radius.value = 8;
+    // 设置默认值
+    this.updatePdMaterial(DefaultPDParameters);
 
     this.depthRenderMaterial = new ShaderMaterial({
       defines: { ...GTAODepthShader.defines },
@@ -195,6 +220,8 @@ class GTAOPass extends Pass {
     if (pdParameters !== undefined) {
       this.updatePdMaterial(pdParameters);
     }
+    this.normalLayer = new Layers();
+    this.normalLayer.set(AO_LAYER);
   }
 
   dispose() {
@@ -532,10 +559,15 @@ class GTAOPass extends Pass {
     const { scene } = this;
     const cache = this._visibilityCache;
 
-    scene.traverse(function (object) {
+    scene.traverse(object => {
       cache.set(object, object.visible);
 
-      if (object.isPoints || object.isLine) object.visible = false;
+      if (object.isPoints || object.isLine || object.isTransformControls) {
+        object.visible = false;
+        return;
+      }
+      if ((!object.isMesh && !object.isLayerNode) || this.normalLayer.test(object.layers)) return;
+      object.visible = false;
     });
   }
 

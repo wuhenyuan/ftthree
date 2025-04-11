@@ -37,6 +37,7 @@ import VolumeLightProxy from './VolumeLightProxy';
 import GroupProxy from './GroupProxy';
 import LightIconProxy from './LightIconProxy';
 import TileSetProxy from './TileSetProxy';
+import PointCloudProxy from './PointCloudProxy';
 import TextProxy from './TextProxy';
 import SmogProxy from './point/SmogProxy';
 import MaterialProxy from './MaterialProxy';
@@ -45,11 +46,13 @@ import FlowLineProxy from './line/FlowLineProxy';
 import GuassianProxy from './GuassianProxy';
 import RectAreaLightProxy from './RectAreaLightProxy';
 import TwinIconProxy from './TwinIconProxy';
+import TwinPanelIconProxy from './TwinPanelIconProxy';
 import ParticleSystemProxy from './point/ParticleSystemProxy';
 import DirectionParticleEmitterProxy from './point/DirectionParticleEmitterproxy';
 import RevealProxy from './RevealProxy';
 import BarHeatMapProxy from './BarHeatMapProxy';
 import PeriodictableProxy from './PeriodictableProxy';
+import DxfModelProxy from './DxfModelProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -95,9 +98,12 @@ export default function registerProxy(context) {
   context.registerProxy(GuassianProxy);
   context.registerProxy(RectAreaLightProxy);
   context.registerProxy(TwinIconProxy);
+  context.registerProxy(TwinPanelIconProxy);
   context.registerProxy(ParticleSystemProxy);
   context.registerProxy(DirectionParticleEmitterProxy);
   context.registerProxy(RevealProxy);
   context.registerProxy(BarHeatMapProxy);
   context.registerProxy(PeriodictableProxy);
+  context.registerProxy(DxfModelProxy);
+  context.registerProxy(PointCloudProxy);
 }

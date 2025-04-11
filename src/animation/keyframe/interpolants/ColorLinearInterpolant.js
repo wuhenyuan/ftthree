@@ -22,6 +22,8 @@ export default class ColorLinearInterpolant extends LinearInterpolant {
     const weight1 = (t - t0) / (t1 - t0);
     const weight0 = 1 - weight1;
 
+    // const alpha = values[offset0 + 3] * weight0 + values[offset1 + 3] * weight1;
+
     if (!this.colors[offset0]) {
       const c = values[offset0];
       this.colors[offset0] = _color.set(c).toArray();
@@ -50,9 +52,16 @@ export default class ColorLinearInterpolant extends LinearInterpolant {
       // }
     }
 
-    _color.set(...colorArray);
+    // _color.set(...colorArray);
 
-    result[0] = _color.getStyle();
+    // result[0] = _color.getStyle();
+
+    // 默认透明度为1
+    const rbgaStirng = `rgba(${Math.round(colorArray[0] * 255)},${Math.round(
+      colorArray[1] * 255
+    )},${Math.round(colorArray[2] * 255)},1)`;
+
+    result[0] = rbgaStirng;
 
     if (flag) {
       this._transform(colorArray, result);
@@ -66,7 +75,8 @@ export default class ColorLinearInterpolant extends LinearInterpolant {
     const newColorString = result[0].replace(
       /rgb\(\s*(-?\d{1,3})\s*,\s*(-?\d{1,3})\s*,\s*(-?\d{1,3})\s*\)/,
       // (match, r, g, b) => `rgb(${colorArray.r ? -colorArray[0] * 255 : r}, ${colorArray.g ? -colorArray[1] * 255 : g}, ${colorArray.b ? -colorArray[2] * 255 : b})`
-      (match, r, g, b) => `rgb(${colorArray.r ? -r : r}, ${colorArray.g ? -g : g}, ${colorArray.b ? -b : b})`
+      (match, r, g, b) =>
+        `rgb(${colorArray.r ? -r : r}, ${colorArray.g ? -g : g}, ${colorArray.b ? -b : b})`
     );
 
     result[0] = newColorString;

@@ -8,11 +8,22 @@
  */
 // eslint-disable-next-line import/no-unresolved
 import App from '../src/app/App';
+import Stats from 'three/addons/libs/stats.module';
 import config from './config/gtaoTestConfig';
 
 const container = document.querySelector('#app');
+const stats = new Stats();
+stats.domElement.style.position = 'absolute';
+stats.domElement.style.top = '0px';
+container.appendChild(stats.domElement);
 
 const app = new App(container, config);
+
+const update = () => {
+  stats.update();
+};
+app.animationManager.regist(`111stats`, update);
+  
 
 // const pathPointHeatMap = app.create({
 //   id: '路径点热力图',
@@ -167,6 +178,31 @@ const app = new App(container, config);
 //   position: [-68.48956359804545, 0.01, 178.07872915477077]
 // });
 // basicHeatMap.focus();
+// app.create({
+//   index: '倾斜摄影',
+//   title: '倾斜摄影',
+//   id: '倾斜摄影',
+//   name: '倾斜摄影',
+//   img: 'version-test/assets/scene/3Dtiles/3DtilesCover.png',
+//   type: 'tileSet',
+//   loaded: true,
+//   objId: 198009,
+//   showSubComponent: false,
+//   url: 'http://10.7.11.182:9003/model/TFZnVjDi/tileset.json',
+//   size: 1,
+//   position: [0, 48.317503358143206, 0],
+//   errorTarget: 5,
+//   isLock: false,
+//   visible: true,
+//   paintStatus: true,
+//   rotation: [0, 0, 0],
+//   scale: [1, 1, 1],
+//   displayMode: '倾斜摄影'
+// });
+
+
+
+
 
 
 window.ftApp = app;

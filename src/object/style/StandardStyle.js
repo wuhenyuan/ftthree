@@ -1,4 +1,4 @@
-import { MathUtils } from 'three';
+import { MathUtils, Euler } from 'three';
 import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 // eslint-disable-next-line import/no-cycle
 import { SideMapping, WrapMapping } from '../../enum';
@@ -31,7 +31,7 @@ export default class StandardStyle extends MaterialStyle {
     this._roughnessMap = null;
     this._envMap = null;
     this._envMapIntensity = null;
-    this._envMapRotation = { x: 0, y: 0, z: 0 };
+    this._envMapRotation = 0;
     this._bumpMap = null;
     this._bumpScale = null;
     this._normalMap = null;
@@ -369,15 +369,12 @@ export default class StandardStyle extends MaterialStyle {
    */
   set envMapRotation(value) {
     const _value = BaseUtils.parseFloat(value);
-    this._envMapRotation.y = MathUtils.degToRad(_value);
-    this.handleCommonProperty('envMapRotation', this._envMapRotation);
+    this._envMapRotation = _value;
+    this.handleCommonProperty('envMapRotation', new Euler(0, MathUtils.degToRad(_value), 0));
   }
 
   get envMapRotation() {
-    return (
-      MathUtils.radToDeg(this._envMapRotation.y) ||
-      MathUtils.radToDeg(this.object.node?.material?.envMapRotation.y)
-    );
+    return this._envMapRotation || MathUtils.radToDeg(this.object.node?.material?.envMapRotation.y);
   }
 
   /**

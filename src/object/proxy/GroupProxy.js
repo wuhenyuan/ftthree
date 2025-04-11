@@ -125,6 +125,8 @@ export default class GroupProxy extends LayerProxy {
       this.objects.entityLayer.add(object);
     } else if (object.isTwinIconNode) {
       this.objects.twinIconLayer.add(object);
+    } else if (object.isTwinPanelIconNode) {
+      this.objects.twinPanelIconLayer.add(object);
     } else if (object.isIconNode) {
       this.objects.iconLayer.add(object);
     }
@@ -151,6 +153,8 @@ export default class GroupProxy extends LayerProxy {
    */
   breakup() {
     if (!this.children.length) return;
+    // 添加解组标识
+    this._isBreakup = true;
     this.remove(this.children, false);
     this.objects.remove(this);
   }

@@ -60,7 +60,7 @@ export default class KeyframeTrack extends BaseTrack {
   _generateValue(obj, target) {
     const _target = super._generateValue(obj, target);
     _target.type = obj.type || this.type;
-    _target.time = obj.time || _target.time || 0;
+    _target.time = Number(obj.time);
 
     return _target;
   }

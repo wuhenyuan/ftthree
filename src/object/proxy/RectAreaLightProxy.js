@@ -11,7 +11,9 @@ export default class RectAreaLightProxy extends LightProxy {
     super(app, params);
     this.isRectAreaLight = true;
     this.castShadow = false;
+    this._rotateX = -90;
   }
+
   set castShadow(value) {
     this._castShadow = value;
   }

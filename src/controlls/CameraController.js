@@ -1,10 +1,11 @@
-import { Vector3, MathUtils } from 'three';
+import { Vector3, MathUtils, Quaternion } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import BaseController from './BaseController';
 import { MathTool, BaseUtils, ObjectUtils } from '../utils';
 import Box3Mixin from '../object/box/Box3Mixin';
 import createTween from '../animation/TweenTool';
 import { MOUSE } from '../enum';
+
 
 /**
  * @description 基础相机控制器
@@ -271,7 +272,7 @@ class CameraController extends BaseController {
   }
 
   /**
-   * 获取阻尼系数
+   * 获取阻尼系数  默认 0.05
    */
   get dampingFactor() {
     return this.orbit.dampingFactor;
@@ -365,8 +366,12 @@ class CameraController extends BaseController {
   }
 
   orbitChange(event) {
-    this.app.input.signControlState(true);
-    this.rangeRestraint(event);
+    const sphericalDelta = this.orbit.getSphericalDelta();
+    const panOffset = this.orbit.getPanOffset();
+    if (Math.abs(sphericalDelta.theta) > 0.08 || Math.abs(sphericalDelta.phi) > 0.08 || !this.enableDamping || panOffset.length() > 1) {
+      this.app.input.signControlState(true);
+      this.rangeRestraint(event);
+    }
   }
 
   rangeRestraint(event) {

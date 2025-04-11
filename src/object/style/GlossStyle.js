@@ -62,11 +62,24 @@ export default class GlossStyle extends StandardStyle {
     target.material = target._gloss.material;
   }
 
+
+  /**
+   * @description 设置/获取金属度
+   * @param {number} value - 金属强度[0, 1]
+   */
+  set metalness(value) {
+    this.handleCommonProperty('metalness', 0);
+  }
+
+  get metalness() {
+    return 0;
+  }
+
   getValues(
     target,
     props = [
       'map',
-      'metalnessMap',
+      // 'metalnessMap',
       'envMap',
       'bumpMap',
       'normalMap',
@@ -75,7 +88,7 @@ export default class GlossStyle extends StandardStyle {
       'aoMap',
       'alphaMap',
       'mapIntensity',
-      'metalness',
+      // 'metalness',
       'side',
       'envMapIntensity',
       'envMapRotation',

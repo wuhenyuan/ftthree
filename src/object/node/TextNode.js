@@ -1,5 +1,5 @@
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry';
-import { MeshBasicMaterial, Mesh } from 'three';
+import { MeshPhongMaterial, Mesh } from 'three';
 import BaseNode from './BaseNode';
 import { NodeMappingType } from '../../enum';
 
@@ -71,7 +71,9 @@ export default class TextNode extends BaseNode {
 
     // const centerOffset = -0.5 * (geometry.boundingBox.max.x - geometry.boundingBox.min.x);
 
-    const material = new MeshBasicMaterial({ color });
+    // const material = new MeshBasicMaterial({ color });
+
+    const material = new MeshPhongMaterial({ color });
 
     this.text = new Mesh(geometry, material);
 

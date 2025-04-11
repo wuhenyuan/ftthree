@@ -43,7 +43,7 @@ export default class IconNode extends BaseNode {
       if (this.domNode) {
         // 移除css2d dom
         this.remove(this.domNode);
-        this.domParnet?.appendChild(this.domNode.element);
+        if (this.domNode.element) this.domParnet?.appendChild(this.domNode.element);
       }
       if (this.css3d) {
         // 移除css3d dom
@@ -410,7 +410,7 @@ export default class IconNode extends BaseNode {
       this.css3d = css3d;
       this.add(css3d);
 
-      this.setFollowCamera('all');
+      this.setFollowCamera(this.followCamera);
       css3d.rotation2D = 0;
 
       this.bindEvent();
@@ -485,7 +485,7 @@ export default class IconNode extends BaseNode {
    *
    * @param {string} value - all：完全朝向相机 horizontal: 水平朝向 none: 完全不朝向，默认all
    */
-  setFollowCamera(value) {
+  setFollowCamera(value = 'all') {
     this.followCamera = value;
     if (this.followCamera === 'all') {
       this.css3d.isCSS3DSprite = true;
@@ -501,6 +501,7 @@ export default class IconNode extends BaseNode {
    */
   setCenter(value) {
     const iconContainer = this.css3d.element.querySelector('.icon-container');
+    if (!iconContainer) return;
     this.center = value;
     if (this.center === 'bottom') {
       this.setCssStyle(iconContainer, {
@@ -566,6 +567,10 @@ export default class IconNode extends BaseNode {
     domNode.parent !== this && this.add(domNode);
     domNode.updateMatrixWorld(true);
     domNode.visible = true;
+    if (domNode.element) {
+      domNode.element.style.top = '0';
+      domNode.element.style.left = '0';
+    }
     this.domNode = domNode;
     this.updateDom(options);
   }

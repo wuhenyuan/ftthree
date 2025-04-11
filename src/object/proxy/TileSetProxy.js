@@ -9,6 +9,13 @@
 import { Vector3, Box3 } from 'three';
 import BaseProxy from './BaseProxy';
 import { ProxyMappingType } from '../../enum';
+// import {
+//   DebugTilesPlugin,
+//   ImplicitTilingPlugin,
+//   TileCompressionPlugin,
+//   ReorientationPlugin,
+//   UnloadTilesPlugin
+// } from '3d-tiles-renderer/plugins';
 
 export default class TileSetProxy extends BaseProxy {
   static type = ProxyMappingType.tileSet;
@@ -18,11 +25,13 @@ export default class TileSetProxy extends BaseProxy {
     this.is3dTiles = true;
     this.box = new Box3();
     this._url = null; // 服务路径
-    this._errorTarget = 6; // 屏幕误差检测
+    this._errorTarget = 3; // 屏幕误差检测
     this._size = null; // 比例
     this._removed = false;
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
+    this._errorThreshold = 10;
+    // this._maxDepth = 30;
   }
 
   /**
@@ -36,8 +45,28 @@ export default class TileSetProxy extends BaseProxy {
     this._errorTarget = errorTarget;
     this._size = size;
     const { offsetParent, tilesRenderer } = await this.app.loader.load(url);
-    tilesRenderer.errorTarget = errorTarget;
+
+    tilesRenderer.errorTarget = 6;
+
+    // 调试
+    // tilesRenderer.registerPlugin(new DebugTilesPlugin());
+    // const plugin = tilesRenderer.getPluginByName('DEBUG_TILES_PLUGIN');
+    // plugin.enabled = true;
+    // plugin.displayBoxBounds = true;
+    // plugin.displayParentBounds = true;
+
+    // tilesRenderer.registerPlugin(new ImplicitTilingPlugin());
+    // tilesRenderer.registerPlugin(new TileCompressionPlugin());
+
+    // tilesRenderer.errorThreshold = 1000;
+    // tilesRenderer.maxDepth = 33;
+    
+    tilesRenderer.lruCache.maxSize = 10000;
+    tilesRenderer.lruCache.minSize = 8000;
+    tilesRenderer.lruCache.maxBytesSize = 4 * 2 ** 30; // 1GB = 1,073,741,824 字节
+    tilesRenderer.lruCache.minByteSize = 2 * 2 ** 30; // 0.8GB = 858,993,459 字节
     offsetParent.scale.set(size, size, size);
+
     tilesRenderer.addEventListener('load-model', ({ tile }) => {
       const upAxis = new Vector3(0, 1, 0);
       const transform = tile.transform || tile.parent?.parent?.transform;
@@ -73,14 +102,28 @@ export default class TileSetProxy extends BaseProxy {
    * @param {string} url - 资源路径
    */
   onUpdate() {
-    this.tilesRenderer.errorTarget = this._errorTarget;
     if (this.tilesRenderer.getBoundingBox(this.box)) {
       this.box.getCenter(this.tilesRenderer.group.position);
       this.tilesRenderer.group.position.multiplyScalar(-1);
     }
     this.tilesRenderer.group.parent.updateMatrixWorld(true);
     this.app.camera.object.updateMatrixWorld();
-    this.tilesRenderer.update();
+    // this.tilesRenderer.update();
+
+    // 只更新视椎体内的瓦片
+    this.tilesRenderer.update(); // 正确更新瓦片状态
+    this.tilesRenderer.traverse(tile => {
+      if (tile.visible) { 
+        // 仅处理可见瓦片
+        // eslint-disable-next-line no-param-reassign
+        tile.__visible = true;
+    } else {
+        // eslint-disable-next-line no-param-reassign
+        tile.__visible = false;
+    }
+    });
+    
+
     // 避免重复渲染 场景卡顿
     // this.app.renderer.render(this.app.scene, this.app.camera.object);
   }
@@ -146,6 +189,24 @@ export default class TileSetProxy extends BaseProxy {
     return this._errorTarget;
   }
 
+  set errorThreshold(value) {
+    this._errorThreshold = value;
+    this.tilesRenderer.errorThreshold = value;
+  }
+
+  get errorThreshold() {
+    return this._errorThreshold;
+  }
+
+  // set maxDepth(value) {
+  //   this._maxDepth = value;
+  //   this.tilesRenderer.maxDepth = value;
+  // }
+
+  // get maxDepth() {
+  //   return this._maxDepth;
+  // }
+
   /**
    * @description 设置比例大小
    * @param {number}  value - 比例大小
@@ -160,9 +221,13 @@ export default class TileSetProxy extends BaseProxy {
   }
 
   update(param) {
-    this.errorTarget = param.errorTarget || this.errorTarget;
+    // this.errorTarget = param.errorTarget || this.errorTarget;
     this.size = param.size || this.size;
     this.rotation = param.rotation || this.rotation;
     this.position = param.position || this.position;
+    // if (this.tilesRenderer) {
+    // this.tilesRenderer.errorThreshold = param.errorThreshold || 5;
+    // this.tilesRenderer.maxDepth = param.maxDepth || 30;
+    // }
   }
 }

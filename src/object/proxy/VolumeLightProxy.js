@@ -108,4 +108,13 @@ export default class VolumeLightProxy extends BaseProxy {
     this.deserialize(source);
     return this;
   }
+
+  // 聚焦
+  get focus() {
+    return super.focus;
+  }
+
+  set focus(value) {
+    this._focus = value;
+  }
 }

@@ -190,7 +190,7 @@ export default class RaycasterManager {
     if (boxHelperVisible) {
       this.app.helperManager.box.node.visible = boxHelperVisible;
     }
-    window.emitter.emit('illegalClick', results);
+    window?.emitter?.emit('illegalClick', results);
     return this.handleRayResults(event, results);
   }
 
@@ -245,7 +245,11 @@ export default class RaycasterManager {
     const objects = [];
     target.traverse(el => {
       if (
-        (el.isMesh /** || el.isLine */ || el.isSprite || el.isPoints || el?.tilesRenderer) &&
+        (el.isMesh ||
+          (el.isLine && !el.isEdges) ||
+          el.isSprite ||
+          el.isPoints ||
+          el?.tilesRenderer) &&
         // includes
         ObjectUtils.utilsFindParent(
           el,
@@ -392,7 +396,6 @@ export default class RaycasterManager {
 
     const inters = this.mainRaycaster.intersectObjects(objects, true);
 
-    // 当前场景中只能添加一个splats，当前插件的集成方式也只能添加一个
     const intersSplats = splats.length > 0 ? this.intersectSplatMesh(splats[0]) : [];
 
     const combinedResults = [...inters, ...intersSplats].sort((a, b) => a.distance - b.distance);
@@ -425,7 +428,9 @@ export default class RaycasterManager {
         !o.ignoreRaycast &&
         !o.ignoreBVH &&
         _raycast.layers.test(o.layers) &&
-        o.geometry.attributes.position.count
+        o.geometry.attributes.position.count &&
+        o.geometry.computeBoundsTree &&
+        !o.geometry.isInstancedBufferGeometry // dxf模型不支持
       ) {
         if (!isWorker) o.geometry.computeBoundsTree();
         else this.computeFromWorker(o.geometry);
@@ -446,6 +451,7 @@ export default class RaycasterManager {
     ComputeZOrder.icons.forEach(el => {
       if (!el.css3d) return;
       const dom = el.css3d.element.querySelector('.icon-background');
+      if (!dom) return;
       const boundingClientRect = dom.getBoundingClientRect();
       _v3.setFromMatrixPosition(el.css3d.matrixWorld);
       const dotV = _v3.clone().sub(this.app.camera.object.position).normalize().dot(cameraDir);

@@ -91,6 +91,11 @@ export default class BaseAnimation {
    */
   removeState(id) {
     if (this.states[id]) {
+      const index = this.states.indexOf(this.states[id]);
+      // 当前状态被删除后 重置状态为-1
+      if (index !== -1 && index === this.currState) {
+        this._currState = -1;
+      }
       ObjectUtils.utilsArrayRemoveNode(this.states, this.states[id]);
       if (this.states[id].name && BaseUtils.isString(this.states[id].name)) {
         const match = this.states[id].name.match(_regex);

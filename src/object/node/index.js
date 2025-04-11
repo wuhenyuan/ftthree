@@ -27,6 +27,7 @@ import LayerNode from './LayerNode';
 import VolumeLightNode from './light/volumeLight/VolumeLightNode';
 import GroupNode from './GroupNode';
 import TileSetNode from './TileSetNode';
+import PointCloudNode from './PointCloudNode';
 import TextNode from './TextNode';
 import SmogNode from './point/SmogNode';
 import MaterialNode from './MaterialNode';
@@ -36,8 +37,10 @@ import ParticleEmitterNode from './point/ParticleEmitterNode';
 import DirectionParticleEmitterNode from './point/DirectionParticleEmitterNode';
 import BoxParticleEmitterNode from './point/BoxParticleEmitterNode';
 import TwinIconNode from './TwinIconNode';
+import TwinPanelIconNode from './TwinPanelIconNode';
 import BarHeatMapNode from './BarheatMapNode';
 import PeriodictableNode from './PeriodictableNode';
+import DxfModelNode from './DxfModelNode';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -73,6 +76,7 @@ export default function registerNode(context) {
   context.registerNode(VolumeLightNode);
   context.registerNode(GroupNode);
   context.registerNode(TileSetNode);
+  context.registerNode(PointCloudNode);
   context.registerNode(TextNode);
   context.registerNode(SmogNode);
   context.registerNode(MaterialNode);
@@ -82,6 +86,8 @@ export default function registerNode(context) {
   context.registerNode(DirectionParticleEmitterNode);
   context.registerNode(BoxParticleEmitterNode);
   context.registerNode(TwinIconNode);
+  context.registerNode(TwinPanelIconNode);
   context.registerNode(BarHeatMapNode);
   context.registerNode(PeriodictableNode);
+  context.registerNode(DxfModelNode);
 }

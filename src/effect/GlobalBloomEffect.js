@@ -1,6 +1,4 @@
-import {
-  BloomEffect,
-} from 'postprocessing';
+import { BloomEffect } from 'postprocessing';
 class GlobalBloomEffect extends BloomEffect {
   constructor(scene, camera, opts) {
     super(opts);
@@ -76,6 +74,22 @@ class GlobalBloomEffect extends BloomEffect {
     return this.intensity;
   }
 
+  set radius(value) {
+    this.mipmapBlurPass.radius = value;
+  }
+
+  get radius() {
+    return this.mipmapBlurPass.radius;
+  }
+
+  set luminanceEnable(value) {
+    this.luminancePass.enabled = value;
+  }
+
+  get luminanceEnable() {
+    return this.luminancePass.enabled;
+  }
+
   set threshold(value) {
     this.luminanceMaterial.threshold = value;
   }
@@ -84,12 +98,20 @@ class GlobalBloomEffect extends BloomEffect {
     return this.luminanceMaterial.threshold;
   }
 
-  set radius(value) {
-    this.mipmapBlurPass.radius = value;
+  set smoothing(value) {
+    this.luminanceMaterial.smoothing = value;
   }
 
-  get radius() {
-    return this.mipmapBlurPass.radius;
+  get smoothing() {
+    return this.luminanceMaterial.smoothing;
+  }
+
+  set opacity(value) {
+    this.blendMode.opacity.value = value;
+  }
+
+  get opacity() {
+    return this.blendMode.opacity.value;
   }
 
   // /**
@@ -149,7 +171,7 @@ class GlobalBloomEffect extends BloomEffect {
   //     renderTarget = this.renderTargetMasked;
   //     this.clearPass.render(renderer, renderTarget);
   //     this.depthMaskPass.render(renderer, inputBuffer, renderTarget);
-      
+
   //   super.update(renderer, renderTarget, deltaTime);
   //   }
   // }

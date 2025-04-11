@@ -1,8 +1,17 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..f23f54c 100644
+index 6a6e12a..f5b6882 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
-@@ -4959,6 +4959,8 @@ class Box3 {
+@@ -87,6 +87,8 @@ const LinearMipMapLinearFilter = 1008;
+ const UnsignedByteType = 1009;
+ const ByteType = 1010;
+ const ShortType = 1011;
++const UnsignedInt5999Type = 35902;
++const RGBFormat = 1022;
+ const UnsignedShortType = 1012;
+ const IntType = 1013;
+ const UnsignedIntType = 1014;
+@@ -4959,6 +4961,8 @@ class Box3 {
  
  	}
  
@@ -11,7 +20,7 @@ index 6a6e12a..f23f54c 100644
  	intersectsTriangle( triangle ) {
  
  		if ( this.isEmpty() ) {
-@@ -5790,6 +5792,127 @@ class Ray {
+@@ -5790,6 +5794,127 @@ class Ray {
  
  	}
  
@@ -139,7 +148,7 @@ index 6a6e12a..f23f54c 100644
  	intersectTriangle( a, b, c, backfaceCulling, target ) {
  
  		// Compute the offset origin, edges, and normal.
-@@ -7185,6 +7308,9 @@ const _zAxis = /*@__PURE__*/ new Vector3( 0, 0, 1 );
+@@ -7185,6 +7310,9 @@ const _zAxis = /*@__PURE__*/ new Vector3( 0, 0, 1 );
  const _addedEvent = { type: 'added' };
  const _removedEvent = { type: 'removed' };
  
@@ -149,7 +158,7 @@ index 6a6e12a..f23f54c 100644
  class Object3D extends EventDispatcher {
  
  	constructor() {
-@@ -7497,6 +7623,10 @@ class Object3D extends EventDispatcher {
+@@ -7497,6 +7625,10 @@ class Object3D extends EventDispatcher {
  
  			object.dispatchEvent( _addedEvent );
  
@@ -160,7 +169,7 @@ index 6a6e12a..f23f54c 100644
  		} else {
  
  			console.error( 'THREE.Object3D.add: object not an instance of THREE.Object3D.', object );
-@@ -7530,6 +7660,10 @@ class Object3D extends EventDispatcher {
+@@ -7530,6 +7662,10 @@ class Object3D extends EventDispatcher {
  
  			object.dispatchEvent( _removedEvent );
  
@@ -171,7 +180,7 @@ index 6a6e12a..f23f54c 100644
  		}
  
  		return this;
-@@ -9358,6 +9492,7 @@ class Material extends EventDispatcher {
+@@ -9358,6 +9494,7 @@ class Material extends EventDispatcher {
  
  		}
  
@@ -179,7 +188,7 @@ index 6a6e12a..f23f54c 100644
  		if ( this.envMapIntensity !== undefined ) data.envMapIntensity = this.envMapIntensity;
  		if ( this.reflectivity !== undefined ) data.reflectivity = this.reflectivity;
  		if ( this.refractionRatio !== undefined ) data.refractionRatio = this.refractionRatio;
-@@ -9602,6 +9737,7 @@ class MeshBasicMaterial extends Material {
+@@ -9602,6 +9739,7 @@ class MeshBasicMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -187,7 +196,7 @@ index 6a6e12a..f23f54c 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -9636,6 +9772,7 @@ class MeshBasicMaterial extends Material {
+@@ -9636,6 +9774,7 @@ class MeshBasicMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -195,7 +204,7 @@ index 6a6e12a..f23f54c 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -13787,9 +13924,9 @@ var colorspace_fragment = "gl_FragColor = linearToOutputTexel( gl_FragColor );";
+@@ -13787,9 +13926,9 @@ var colorspace_fragment = "gl_FragColor = linearToOutputTexel( gl_FragColor );";
  
  var colorspace_pars_fragment = "\nconst mat3 LINEAR_SRGB_TO_LINEAR_DISPLAY_P3 = mat3(\n\tvec3( 0.8224621, 0.177538, 0.0 ),\n\tvec3( 0.0331941, 0.9668058, 0.0 ),\n\tvec3( 0.0170827, 0.0723974, 0.9105199 )\n);\nconst mat3 LINEAR_DISPLAY_P3_TO_LINEAR_SRGB = mat3(\n\tvec3( 1.2249401, - 0.2249404, 0.0 ),\n\tvec3( - 0.0420569, 1.0420571, 0.0 ),\n\tvec3( - 0.0196376, - 0.0786361, 1.0982735 )\n);\nvec4 LinearSRGBToLinearDisplayP3( in vec4 value ) {\n\treturn vec4( value.rgb * LINEAR_SRGB_TO_LINEAR_DISPLAY_P3, value.a );\n}\nvec4 LinearDisplayP3ToLinearSRGB( in vec4 value ) {\n\treturn vec4( value.rgb * LINEAR_DISPLAY_P3_TO_LINEAR_SRGB, value.a );\n}\nvec4 LinearTransferOETF( in vec4 value ) {\n\treturn value;\n}\nvec4 sRGBTransferOETF( in vec4 value ) {\n\treturn vec4( mix( pow( value.rgb, vec3( 0.41666 ) ) * 1.055 - vec3( 0.055 ), value.rgb * 12.92, vec3( lessThanEqual( value.rgb, vec3( 0.0031308 ) ) ) ), value.a );\n}\nvec4 LinearToLinear( in vec4 value ) {\n\treturn value;\n}\nvec4 LinearTosRGB( in vec4 value ) {\n\treturn sRGBTransferOETF( value );\n}";
  
@@ -207,7 +216,7 @@ index 6a6e12a..f23f54c 100644
  
  var envmap_pars_fragment = "#ifdef USE_ENVMAP\n\tuniform float reflectivity;\n\t#if defined( USE_BUMPMAP ) || defined( USE_NORMALMAP ) || defined( PHONG ) || defined( LAMBERT )\n\t\t#define ENV_WORLDPOS\n\t#endif\n\t#ifdef ENV_WORLDPOS\n\t\tvarying vec3 vWorldPosition;\n\t\tuniform float refractionRatio;\n\t#else\n\t\tvarying vec3 vReflect;\n\t#endif\n#endif";
  
-@@ -13797,13 +13934,13 @@ var envmap_pars_vertex = "#ifdef USE_ENVMAP\n\t#if defined( USE_BUMPMAP ) || def
+@@ -13797,13 +13936,13 @@ var envmap_pars_vertex = "#ifdef USE_ENVMAP\n\t#if defined( USE_BUMPMAP ) || def
  
  var envmap_vertex = "#ifdef USE_ENVMAP\n\t#ifdef ENV_WORLDPOS\n\t\tvWorldPosition = worldPosition.xyz;\n\t#else\n\t\tvec3 cameraToVertex;\n\t\tif ( isOrthographic ) {\n\t\t\tcameraToVertex = normalize( vec3( - viewMatrix[ 0 ][ 2 ], - viewMatrix[ 1 ][ 2 ], - viewMatrix[ 2 ][ 2 ] ) );\n\t\t} else {\n\t\t\tcameraToVertex = normalize( worldPosition.xyz - cameraPosition );\n\t\t}\n\t\tvec3 worldNormal = inverseTransformDirection( transformedNormal, viewMatrix );\n\t\t#ifdef ENVMAP_MODE_REFLECTION\n\t\t\tvReflect = reflect( cameraToVertex, worldNormal );\n\t\t#else\n\t\t\tvReflect = refract( cameraToVertex, worldNormal, refractionRatio );\n\t\t#endif\n\t#endif\n#endif";
  
@@ -225,7 +234,7 @@ index 6a6e12a..f23f54c 100644
  
  var gradientmap_pars_fragment = "#ifdef USE_GRADIENTMAP\n\tuniform sampler2D gradientMap;\n#endif\nvec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {\n\tfloat dotNL = dot( normal, lightDirection );\n\tvec2 coord = vec2( dotNL * 0.5 + 0.5, 0.0 );\n\t#ifdef USE_GRADIENTMAP\n\t\treturn vec3( texture2D( gradientMap, coord ).r );\n\t#else\n\t\tvec2 fw = fwidth( coord ) * 0.5;\n\t\treturn mix( vec3( 0.7 ), vec3( 1.0 ), smoothstep( 0.7 - fw.x, 0.7 + fw.x, coord.x ) );\n\t#endif\n}";
  
-@@ -13817,7 +13954,7 @@ var lights_lambert_pars_fragment = "varying vec3 vViewPosition;\nstruct LambertM
+@@ -13817,7 +13956,7 @@ var lights_lambert_pars_fragment = "varying vec3 vViewPosition;\nstruct LambertM
  
  var lights_pars_begin = "uniform bool receiveShadow;\nuniform vec3 ambientLightColor;\n#if defined( USE_LIGHT_PROBES )\n\tuniform vec3 lightProbe[ 9 ];\n#endif\nvec3 shGetIrradianceAt( in vec3 normal, in vec3 shCoefficients[ 9 ] ) {\n\tfloat x = normal.x, y = normal.y, z = normal.z;\n\tvec3 result = shCoefficients[ 0 ] * 0.886227;\n\tresult += shCoefficients[ 1 ] * 2.0 * 0.511664 * y;\n\tresult += shCoefficients[ 2 ] * 2.0 * 0.511664 * z;\n\tresult += shCoefficients[ 3 ] * 2.0 * 0.511664 * x;\n\tresult += shCoefficients[ 4 ] * 2.0 * 0.429043 * x * y;\n\tresult += shCoefficients[ 5 ] * 2.0 * 0.429043 * y * z;\n\tresult += shCoefficients[ 6 ] * ( 0.743125 * z * z - 0.247708 );\n\tresult += shCoefficients[ 7 ] * 2.0 * 0.429043 * x * z;\n\tresult += shCoefficients[ 8 ] * 0.429043 * ( x * x - y * y );\n\treturn result;\n}\nvec3 getLightProbeIrradiance( const in vec3 lightProbe[ 9 ], const in vec3 normal ) {\n\tvec3 worldNormal = inverseTransformDirection( normal, viewMatrix );\n\tvec3 irradiance = shGetIrradianceAt( worldNormal, lightProbe );\n\treturn irradiance;\n}\nvec3 getAmbientLightIrradiance( const in vec3 ambientLightColor ) {\n\tvec3 irradiance = ambientLightColor;\n\treturn irradiance;\n}\nfloat getDistanceAttenuation( const in float lightDistance, const in float cutoffDistance, const in float decayExponent ) {\n\t#if defined ( LEGACY_LIGHTS )\n\t\tif ( cutoffDistance > 0.0 && decayExponent > 0.0 ) {\n\t\t\treturn pow( saturate( - lightDistance / cutoffDistance + 1.0 ), decayExponent );\n\t\t}\n\t\treturn 1.0;\n\t#else\n\t\tfloat distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );\n\t\tif ( cutoffDistance > 0.0 ) {\n\t\t\tdistanceFalloff *= pow2( saturate( 1.0 - pow4( lightDistance / cutoffDistance ) ) );\n\t\t}\n\t\treturn distanceFalloff;\n\t#endif\n}\nfloat getSpotAttenuation( const in float coneCosine, const in float penumbraCosine, const in float angleCosine ) {\n\treturn smoothstep( coneCosine, penumbraCosine, angleCosine );\n}\n#if NUM_DIR_LIGHTS > 0\n\tstruct DirectionalLight {\n\t\tvec3 direction;\n\t\tvec3 color;\n\t};\n\tuniform DirectionalLight directionalLights[ NUM_DIR_LIGHTS ];\n\tvoid getDirectionalLightInfo( const in DirectionalLight directionalLight, out IncidentLight light ) {\n\t\tlight.color = directionalLight.color;\n\t\tlight.direction = directionalLight.direction;\n\t\tlight.visible = true;\n\t}\n#endif\n#if NUM_POINT_LIGHTS > 0\n\tstruct PointLight {\n\t\tvec3 position;\n\t\tvec3 color;\n\t\tfloat distance;\n\t\tfloat decay;\n\t};\n\tuniform PointLight pointLights[ NUM_POINT_LIGHTS ];\n\tvoid getPointLightInfo( const in PointLight pointLight, const in vec3 geometryPosition, out IncidentLight light ) {\n\t\tvec3 lVector = pointLight.position - geometryPosition;\n\t\tlight.direction = normalize( lVector );\n\t\tfloat lightDistance = length( lVector );\n\t\tlight.color = pointLight.color;\n\t\tlight.color *= getDistanceAttenuation( lightDistance, pointLight.distance, pointLight.decay );\n\t\tlight.visible = ( light.color != vec3( 0.0 ) );\n\t}\n#endif\n#if NUM_SPOT_LIGHTS > 0\n\tstruct SpotLight {\n\t\tvec3 position;\n\t\tvec3 direction;\n\t\tvec3 color;\n\t\tfloat distance;\n\t\tfloat decay;\n\t\tfloat coneCos;\n\t\tfloat penumbraCos;\n\t};\n\tuniform SpotLight spotLights[ NUM_SPOT_LIGHTS ];\n\tvoid getSpotLightInfo( const in SpotLight spotLight, const in vec3 geometryPosition, out IncidentLight light ) {\n\t\tvec3 lVector = spotLight.position - geometryPosition;\n\t\tlight.direction = normalize( lVector );\n\t\tfloat angleCos = dot( light.direction, spotLight.direction );\n\t\tfloat spotAttenuation = getSpotAttenuation( spotLight.coneCos, spotLight.penumbraCos, angleCos );\n\t\tif ( spotAttenuation > 0.0 ) {\n\t\t\tfloat lightDistance = length( lVector );\n\t\t\tlight.color = spotLight.color * spotAttenuation;\n\t\t\tlight.color *= getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay );\n\t\t\tlight.visible = ( light.color != vec3( 0.0 ) );\n\t\t} else {\n\t\t\tlight.color = vec3( 0.0 );\n\t\t\tlight.visible = false;\n\t\t}\n\t}\n#endif\n#if NUM_RECT_AREA_LIGHTS > 0\n\tstruct RectAreaLight {\n\t\tvec3 color;\n\t\tvec3 position;\n\t\tvec3 halfWidth;\n\t\tvec3 halfHeight;\n\t};\n\tuniform sampler2D ltc_1;\tuniform sampler2D ltc_2;\n\tuniform RectAreaLight rectAreaLights[ NUM_RECT_AREA_LIGHTS ];\n#endif\n#if NUM_HEMI_LIGHTS > 0\n\tstruct HemisphereLight {\n\t\tvec3 direction;\n\t\tvec3 skyColor;\n\t\tvec3 groundColor;\n\t};\n\tuniform HemisphereLight hemisphereLights[ NUM_HEMI_LIGHTS ];\n\tvec3 getHemisphereLightIrradiance( const in HemisphereLight hemiLight, const in vec3 normal ) {\n\t\tfloat dotNL = dot( normal, hemiLight.direction );\n\t\tfloat hemiDiffuseWeight = 0.5 * dotNL + 0.5;\n\t\tvec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );\n\t\treturn irradiance;\n\t}\n#endif";
  
@@ -234,7 +243,7 @@ index 6a6e12a..f23f54c 100644
  
  var lights_toon_fragment = "ToonMaterial material;\nmaterial.diffuseColor = diffuseColor.rgb;";
  
-@@ -13831,7 +13968,7 @@ var lights_physical_fragment = "PhysicalMaterial material;\nmaterial.diffuseColo
+@@ -13831,7 +13970,7 @@ var lights_physical_fragment = "PhysicalMaterial material;\nmaterial.diffuseColo
  
  var lights_physical_pars_fragment = "struct PhysicalMaterial {\n\tvec3 diffuseColor;\n\tfloat roughness;\n\tvec3 specularColor;\n\tfloat specularF90;\n\t#ifdef USE_CLEARCOAT\n\t\tfloat clearcoat;\n\t\tfloat clearcoatRoughness;\n\t\tvec3 clearcoatF0;\n\t\tfloat clearcoatF90;\n\t#endif\n\t#ifdef USE_IRIDESCENCE\n\t\tfloat iridescence;\n\t\tfloat iridescenceIOR;\n\t\tfloat iridescenceThickness;\n\t\tvec3 iridescenceFresnel;\n\t\tvec3 iridescenceF0;\n\t#endif\n\t#ifdef USE_SHEEN\n\t\tvec3 sheenColor;\n\t\tfloat sheenRoughness;\n\t#endif\n\t#ifdef IOR\n\t\tfloat ior;\n\t#endif\n\t#ifdef USE_TRANSMISSION\n\t\tfloat transmission;\n\t\tfloat transmissionAlpha;\n\t\tfloat thickness;\n\t\tfloat attenuationDistance;\n\t\tvec3 attenuationColor;\n\t#endif\n\t#ifdef USE_ANISOTROPY\n\t\tfloat anisotropy;\n\t\tfloat alphaT;\n\t\tvec3 anisotropyT;\n\t\tvec3 anisotropyB;\n\t#endif\n};\nvec3 clearcoatSpecularDirect = vec3( 0.0 );\nvec3 clearcoatSpecularIndirect = vec3( 0.0 );\nvec3 sheenSpecularDirect = vec3( 0.0 );\nvec3 sheenSpecularIndirect = vec3(0.0 );\nvec3 Schlick_to_F0( const in vec3 f, const in float f90, const in float dotVH ) {\n    float x = clamp( 1.0 - dotVH, 0.0, 1.0 );\n    float x2 = x * x;\n    float x5 = clamp( x * x2 * x2, 0.0, 0.9999 );\n    return ( f - vec3( f90 ) * x5 ) / ( 1.0 - x5 );\n}\nfloat V_GGX_SmithCorrelated( const in float alpha, const in float dotNL, const in float dotNV ) {\n\tfloat a2 = pow2( alpha );\n\tfloat gv = dotNL * sqrt( a2 + ( 1.0 - a2 ) * pow2( dotNV ) );\n\tfloat gl = dotNV * sqrt( a2 + ( 1.0 - a2 ) * pow2( dotNL ) );\n\treturn 0.5 / max( gv + gl, EPSILON );\n}\nfloat D_GGX( const in float alpha, const in float dotNH ) {\n\tfloat a2 = pow2( alpha );\n\tfloat denom = pow2( dotNH ) * ( a2 - 1.0 ) + 1.0;\n\treturn RECIPROCAL_PI * a2 / pow2( denom );\n}\n#ifdef USE_ANISOTROPY\n\tfloat V_GGX_SmithCorrelated_Anisotropic( const in float alphaT, const in float alphaB, const in float dotTV, const in float dotBV, const in float dotTL, const in float dotBL, const in float dotNV, const in float dotNL ) {\n\t\tfloat gv = dotNL * length( vec3( alphaT * dotTV, alphaB * dotBV, dotNV ) );\n\t\tfloat gl = dotNV * length( vec3( alphaT * dotTL, alphaB * dotBL, dotNL ) );\n\t\tfloat v = 0.5 / ( gv + gl );\n\t\treturn saturate(v);\n\t}\n\tfloat D_GGX_Anisotropic( const in float alphaT, const in float alphaB, const in float dotNH, const in float dotTH, const in float dotBH ) {\n\t\tfloat a2 = alphaT * alphaB;\n\t\thighp vec3 v = vec3( alphaB * dotTH, alphaT * dotBH, a2 * dotNH );\n\t\thighp float v2 = dot( v, v );\n\t\tfloat w2 = a2 / v2;\n\t\treturn RECIPROCAL_PI * a2 * pow2 ( w2 );\n\t}\n#endif\n#ifdef USE_CLEARCOAT\n\tvec3 BRDF_GGX_Clearcoat( const in vec3 lightDir, const in vec3 viewDir, const in vec3 normal, const in PhysicalMaterial material) {\n\t\tvec3 f0 = material.clearcoatF0;\n\t\tfloat f90 = material.clearcoatF90;\n\t\tfloat roughness = material.clearcoatRoughness;\n\t\tfloat alpha = pow2( roughness );\n\t\tvec3 halfDir = normalize( lightDir + viewDir );\n\t\tfloat dotNL = saturate( dot( normal, lightDir ) );\n\t\tfloat dotNV = saturate( dot( normal, viewDir ) );\n\t\tfloat dotNH = saturate( dot( normal, halfDir ) );\n\t\tfloat dotVH = saturate( dot( viewDir, halfDir ) );\n\t\tvec3 F = F_Schlick( f0, f90, dotVH );\n\t\tfloat V = V_GGX_SmithCorrelated( alpha, dotNL, dotNV );\n\t\tfloat D = D_GGX( alpha, dotNH );\n\t\treturn F * ( V * D );\n\t}\n#endif\nvec3 BRDF_GGX( const in vec3 lightDir, const in vec3 viewDir, const in vec3 normal, const in PhysicalMaterial material ) {\n\tvec3 f0 = material.specularColor;\n\tfloat f90 = material.specularF90;\n\tfloat roughness = material.roughness;\n\tfloat alpha = pow2( roughness );\n\tvec3 halfDir = normalize( lightDir + viewDir );\n\tfloat dotNL = saturate( dot( normal, lightDir ) );\n\tfloat dotNV = saturate( dot( normal, viewDir ) );\n\tfloat dotNH = saturate( dot( normal, halfDir ) );\n\tfloat dotVH = saturate( dot( viewDir, halfDir ) );\n\tvec3 F = F_Schlick( f0, f90, dotVH );\n\t#ifdef USE_IRIDESCENCE\n\t\tF = mix( F, material.iridescenceFresnel, material.iridescence );\n\t#endif\n\t#ifdef USE_ANISOTROPY\n\t\tfloat dotTL = dot( material.anisotropyT, lightDir );\n\t\tfloat dotTV = dot( material.anisotropyT, viewDir );\n\t\tfloat dotTH = dot( material.anisotropyT, halfDir );\n\t\tfloat dotBL = dot( material.anisotropyB, lightDir );\n\t\tfloat dotBV = dot( material.anisotropyB, viewDir );\n\t\tfloat dotBH = dot( material.anisotropyB, halfDir );\n\t\tfloat V = V_GGX_SmithCorrelated_Anisotropic( material.alphaT, alpha, dotTV, dotBV, dotTL, dotBL, dotNV, dotNL );\n\t\tfloat D = D_GGX_Anisotropic( material.alphaT, alpha, dotNH, dotTH, dotBH );\n\t#else\n\t\tfloat V = V_GGX_SmithCorrelated( alpha, dotNL, dotNV );\n\t\tfloat D = D_GGX( alpha, dotNH );\n\t#endif\n\treturn F * ( V * D );\n}\nvec2 LTC_Uv( const in vec3 N, const in vec3 V, const in float roughness ) {\n\tconst float LUT_SIZE = 64.0;\n\tconst float LUT_SCALE = ( LUT_SIZE - 1.0 ) / LUT_SIZE;\n\tconst float LUT_BIAS = 0.5 / LUT_SIZE;\n\tfloat dotNV = saturate( dot( N, V ) );\n\tvec2 uv = vec2( roughness, sqrt( 1.0 - dotNV ) );\n\tuv = uv * LUT_SCALE + LUT_BIAS;\n\treturn uv;\n}\nfloat LTC_ClippedSphereFormFactor( const in vec3 f ) {\n\tfloat l = length( f );\n\treturn max( ( l * l + f.z ) / ( l + 1.0 ), 0.0 );\n}\nvec3 LTC_EdgeVectorFormFactor( const in vec3 v1, const in vec3 v2 ) {\n\tfloat x = dot( v1, v2 );\n\tfloat y = abs( x );\n\tfloat a = 0.8543985 + ( 0.4965155 + 0.0145206 * y ) * y;\n\tfloat b = 3.4175940 + ( 4.1616724 + y ) * y;\n\tfloat v = a / b;\n\tfloat theta_sintheta = ( x > 0.0 ) ? v : 0.5 * inversesqrt( max( 1.0 - x * x, 1e-7 ) ) - v;\n\treturn cross( v1, v2 ) * theta_sintheta;\n}\nvec3 LTC_Evaluate( const in vec3 N, const in vec3 V, const in vec3 P, const in mat3 mInv, const in vec3 rectCoords[ 4 ] ) {\n\tvec3 v1 = rectCoords[ 1 ] - rectCoords[ 0 ];\n\tvec3 v2 = rectCoords[ 3 ] - rectCoords[ 0 ];\n\tvec3 lightNormal = cross( v1, v2 );\n\tif( dot( lightNormal, P - rectCoords[ 0 ] ) < 0.0 ) return vec3( 0.0 );\n\tvec3 T1, T2;\n\tT1 = normalize( V - N * dot( V, N ) );\n\tT2 = - cross( N, T1 );\n\tmat3 mat = mInv * transposeMat3( mat3( T1, T2, N ) );\n\tvec3 coords[ 4 ];\n\tcoords[ 0 ] = mat * ( rectCoords[ 0 ] - P );\n\tcoords[ 1 ] = mat * ( rectCoords[ 1 ] - P );\n\tcoords[ 2 ] = mat * ( rectCoords[ 2 ] - P );\n\tcoords[ 3 ] = mat * ( rectCoords[ 3 ] - P );\n\tcoords[ 0 ] = normalize( coords[ 0 ] );\n\tcoords[ 1 ] = normalize( coords[ 1 ] );\n\tcoords[ 2 ] = normalize( coords[ 2 ] );\n\tcoords[ 3 ] = normalize( coords[ 3 ] );\n\tvec3 vectorFormFactor = vec3( 0.0 );\n\tvectorFormFactor += LTC_EdgeVectorFormFactor( coords[ 0 ], coords[ 1 ] );\n\tvectorFormFactor += LTC_EdgeVectorFormFactor( coords[ 1 ], coords[ 2 ] );\n\tvectorFormFactor += LTC_EdgeVectorFormFactor( coords[ 2 ], coords[ 3 ] );\n\tvectorFormFactor += LTC_EdgeVectorFormFactor( coords[ 3 ], coords[ 0 ] );\n\tfloat result = LTC_ClippedSphereFormFactor( vectorFormFactor );\n\treturn vec3( result );\n}\n#if defined( USE_SHEEN )\nfloat D_Charlie( float roughness, float dotNH ) {\n\tfloat alpha = pow2( roughness );\n\tfloat invAlpha = 1.0 / alpha;\n\tfloat cos2h = dotNH * dotNH;\n\tfloat sin2h = max( 1.0 - cos2h, 0.0078125 );\n\treturn ( 2.0 + invAlpha ) * pow( sin2h, invAlpha * 0.5 ) / ( 2.0 * PI );\n}\nfloat V_Neubelt( float dotNV, float dotNL ) {\n\treturn saturate( 1.0 / ( 4.0 * ( dotNL + dotNV - dotNL * dotNV ) ) );\n}\nvec3 BRDF_Sheen( const in vec3 lightDir, const in vec3 viewDir, const in vec3 normal, vec3 sheenColor, const in float sheenRoughness ) {\n\tvec3 halfDir = normalize( lightDir + viewDir );\n\tfloat dotNL = saturate( dot( normal, lightDir ) );\n\tfloat dotNV = saturate( dot( normal, viewDir ) );\n\tfloat dotNH = saturate( dot( normal, halfDir ) );\n\tfloat D = D_Charlie( sheenRoughness, dotNH );\n\tfloat V = V_Neubelt( dotNV, dotNL );\n\treturn sheenColor * ( D * V );\n}\n#endif\nfloat IBLSheenBRDF( const in vec3 normal, const in vec3 viewDir, const in float roughness ) {\n\tfloat dotNV = saturate( dot( normal, viewDir ) );\n\tfloat r2 = roughness * roughness;\n\tfloat a = roughness < 0.25 ? -339.2 * r2 + 161.4 * roughness - 25.9 : -8.48 * r2 + 14.3 * roughness - 9.95;\n\tfloat b = roughness < 0.25 ? 44.0 * r2 - 23.7 * roughness + 3.26 : 1.97 * r2 - 3.27 * roughness + 0.72;\n\tfloat DG = exp( a * dotNV + b ) + ( roughness < 0.25 ? 0.0 : 0.1 * ( roughness - 0.25 ) );\n\treturn saturate( DG * RECIPROCAL_PI );\n}\nvec2 DFGApprox( const in vec3 normal, const in vec3 viewDir, const in float roughness ) {\n\tfloat dotNV = saturate( dot( normal, viewDir ) );\n\tconst vec4 c0 = vec4( - 1, - 0.0275, - 0.572, 0.022 );\n\tconst vec4 c1 = vec4( 1, 0.0425, 1.04, - 0.04 );\n\tvec4 r = roughness * c0 + c1;\n\tfloat a004 = min( r.x * r.x, exp2( - 9.28 * dotNV ) ) * r.x + r.y;\n\tvec2 fab = vec2( - 1.04, 1.04 ) * a004 + r.zw;\n\treturn fab;\n}\nvec3 EnvironmentBRDF( const in vec3 normal, const in vec3 viewDir, const in vec3 specularColor, const in float specularF90, const in float roughness ) {\n\tvec2 fab = DFGApprox( normal, viewDir, roughness );\n\treturn specularColor * fab.x + specularF90 * fab.y;\n}\n#ifdef USE_IRIDESCENCE\nvoid computeMultiscatteringIridescence( const in vec3 normal, const in vec3 viewDir, const in vec3 specularColor, const in float specularF90, const in float iridescence, const in vec3 iridescenceF0, const in float roughness, inout vec3 singleScatter, inout vec3 multiScatter ) {\n#else\nvoid computeMultiscattering( const in vec3 normal, const in vec3 viewDir, const in vec3 specularColor, const in float specularF90, const in float roughness, inout vec3 singleScatter, inout vec3 multiScatter ) {\n#endif\n\tvec2 fab = DFGApprox( normal, viewDir, roughness );\n\t#ifdef USE_IRIDESCENCE\n\t\tvec3 Fr = mix( specularColor, iridescenceF0, iridescence );\n\t#else\n\t\tvec3 Fr = specularColor;\n\t#endif\n\tvec3 FssEss = Fr * fab.x + specularF90 * fab.y;\n\tfloat Ess = fab.x + fab.y;\n\tfloat Ems = 1.0 - Ess;\n\tvec3 Favg = Fr + ( 1.0 - Fr ) * 0.047619;\tvec3 Fms = FssEss * Favg / ( 1.0 - Ems * Favg );\n\tsingleScatter += FssEss;\n\tmultiScatter += Fms * Ems;\n}\n#if NUM_RECT_AREA_LIGHTS > 0\n\tvoid RE_Direct_RectArea_Physical( const in RectAreaLight rectAreaLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {\n\t\tvec3 normal = geometryNormal;\n\t\tvec3 viewDir = geometryViewDir;\n\t\tvec3 position = geometryPosition;\n\t\tvec3 lightPos = rectAreaLight.position;\n\t\tvec3 halfWidth = rectAreaLight.halfWidth;\n\t\tvec3 halfHeight = rectAreaLight.halfHeight;\n\t\tvec3 lightColor = rectAreaLight.color;\n\t\tfloat roughness = material.roughness;\n\t\tvec3 rectCoords[ 4 ];\n\t\trectCoords[ 0 ] = lightPos + halfWidth - halfHeight;\t\trectCoords[ 1 ] = lightPos - halfWidth - halfHeight;\n\t\trectCoords[ 2 ] = lightPos - halfWidth + halfHeight;\n\t\trectCoords[ 3 ] = lightPos + halfWidth + halfHeight;\n\t\tvec2 uv = LTC_Uv( normal, viewDir, roughness );\n\t\tvec4 t1 = texture2D( ltc_1, uv );\n\t\tvec4 t2 = texture2D( ltc_2, uv );\n\t\tmat3 mInv = mat3(\n\t\t\tvec3( t1.x, 0, t1.y ),\n\t\t\tvec3(    0, 1,    0 ),\n\t\t\tvec3( t1.z, 0, t1.w )\n\t\t);\n\t\tvec3 fresnel = ( material.specularColor * t2.x + ( vec3( 1.0 ) - material.specularColor ) * t2.y );\n\t\treflectedLight.directSpecular += lightColor * fresnel * LTC_Evaluate( normal, viewDir, position, mInv, rectCoords );\n\t\treflectedLight.directDiffuse += lightColor * material.diffuseColor * LTC_Evaluate( normal, viewDir, position, mat3( 1.0 ), rectCoords );\n\t}\n#endif\nvoid RE_Direct_Physical( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {\n\tfloat dotNL = saturate( dot( geometryNormal, directLight.direction ) );\n\tvec3 irradiance = dotNL * directLight.color;\n\t#ifdef USE_CLEARCOAT\n\t\tfloat dotNLcc = saturate( dot( geometryClearcoatNormal, directLight.direction ) );\n\t\tvec3 ccIrradiance = dotNLcc * directLight.color;\n\t\tclearcoatSpecularDirect += ccIrradiance * BRDF_GGX_Clearcoat( directLight.direction, geometryViewDir, geometryClearcoatNormal, material );\n\t#endif\n\t#ifdef USE_SHEEN\n\t\tsheenSpecularDirect += irradiance * BRDF_Sheen( directLight.direction, geometryViewDir, geometryNormal, material.sheenColor, material.sheenRoughness );\n\t#endif\n\treflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );\n\treflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n}\nvoid RE_IndirectDiffuse_Physical( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {\n\treflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n}\nvoid RE_IndirectSpecular_Physical( const in vec3 radiance, const in vec3 irradiance, const in vec3 clearcoatRadiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight) {\n\t#ifdef USE_CLEARCOAT\n\t\tclearcoatSpecularIndirect += clearcoatRadiance * EnvironmentBRDF( geometryClearcoatNormal, geometryViewDir, material.clearcoatF0, material.clearcoatF90, material.clearcoatRoughness );\n\t#endif\n\t#ifdef USE_SHEEN\n\t\tsheenSpecularIndirect += irradiance * material.sheenColor * IBLSheenBRDF( geometryNormal, geometryViewDir, material.sheenRoughness );\n\t#endif\n\tvec3 singleScattering = vec3( 0.0 );\n\tvec3 multiScattering = vec3( 0.0 );\n\tvec3 cosineWeightedIrradiance = irradiance * RECIPROCAL_PI;\n\t#ifdef USE_IRIDESCENCE\n\t\tcomputeMultiscatteringIridescence( geometryNormal, geometryViewDir, material.specularColor, material.specularF90, material.iridescence, material.iridescenceFresnel, material.roughness, singleScattering, multiScattering );\n\t#else\n\t\tcomputeMultiscattering( geometryNormal, geometryViewDir, material.specularColor, material.specularF90, material.roughness, singleScattering, multiScattering );\n\t#endif\n\tvec3 totalScattering = singleScattering + multiScattering;\n\tvec3 diffuse = material.diffuseColor * ( 1.0 - max( max( totalScattering.r, totalScattering.g ), totalScattering.b ) );\n\treflectedLight.indirectSpecular += radiance * singleScattering;\n\treflectedLight.indirectSpecular += multiScattering * cosineWeightedIrradiance;\n\treflectedLight.indirectDiffuse += diffuse * cosineWeightedIrradiance;\n}\n#define RE_Direct\t\t\t\tRE_Direct_Physical\n#define RE_Direct_RectArea\t\tRE_Direct_RectArea_Physical\n#define RE_IndirectDiffuse\t\tRE_IndirectDiffuse_Physical\n#define RE_IndirectSpecular\t\tRE_IndirectSpecular_Physical\nfloat computeSpecularOcclusion( const in float dotNV, const in float ambientOcclusion, const in float roughness ) {\n\treturn saturate( pow( dotNV + ambientOcclusion, exp2( - 16.0 * roughness - 1.0 ) ) - 1.0 + ambientOcclusion );\n}";
  
@@ -243,7 +252,7 @@ index 6a6e12a..f23f54c 100644
  
  var lights_fragment_maps = "#if defined( RE_IndirectDiffuse )\n\t#ifdef USE_LIGHTMAP\n\t\tvec4 lightMapTexel = texture2D( lightMap, vLightMapUv );\n\t\tvec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;\n\t\tirradiance += lightMapIrradiance;\n\t#endif\n\t#if defined( USE_ENVMAP ) && defined( STANDARD ) && defined( ENVMAP_TYPE_CUBE_UV )\n\t\tiblIrradiance += getIBLIrradiance( geometryNormal );\n\t#endif\n#endif\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\n\t#ifdef USE_ANISOTROPY\n\t\tradiance += getIBLAnisotropyRadiance( geometryViewDir, geometryNormal, material.roughness, material.anisotropyB, material.anisotropy );\n\t#else\n\t\tradiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );\n\t#endif\n\t#ifdef USE_CLEARCOAT\n\t\tclearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness );\n\t#endif\n#endif";
  
-@@ -13901,13 +14038,13 @@ var roughnessmap_fragment = "float roughnessFactor = roughness;\n#ifdef USE_ROUG
+@@ -13901,13 +14040,13 @@ var roughnessmap_fragment = "float roughnessFactor = roughness;\n#ifdef USE_ROUG
  
  var roughnessmap_pars_fragment = "#ifdef USE_ROUGHNESSMAP\n\tuniform sampler2D roughnessMap;\n#endif";
  
@@ -260,7 +269,7 @@ index 6a6e12a..f23f54c 100644
  
  var skinbase_vertex = "#ifdef USE_SKINNING\n\tmat4 boneMatX = getBoneMatrix( skinIndex.x );\n\tmat4 boneMatY = getBoneMatrix( skinIndex.y );\n\tmat4 boneMatZ = getBoneMatrix( skinIndex.z );\n\tmat4 boneMatW = getBoneMatrix( skinIndex.w );\n#endif";
  
-@@ -13943,7 +14080,7 @@ const fragment$h = "uniform sampler2D t2D;\nuniform float backgroundIntensity;\n
+@@ -13943,7 +14082,7 @@ const fragment$h = "uniform sampler2D t2D;\nuniform float backgroundIntensity;\n
  
  const vertex$g = "varying vec3 vWorldDirection;\n#include <common>\nvoid main() {\n\tvWorldDirection = transformDirection( position, modelMatrix );\n\t#include <begin_vertex>\n\t#include <project_vertex>\n\tgl_Position.z = gl_Position.w;\n}";
  
@@ -269,7 +278,7 @@ index 6a6e12a..f23f54c 100644
  
  const vertex$f = "varying vec3 vWorldDirection;\n#include <common>\nvoid main() {\n\tvWorldDirection = transformDirection( position, modelMatrix );\n\t#include <begin_vertex>\n\t#include <project_vertex>\n\tgl_Position.z = gl_Position.w;\n}";
  
-@@ -14179,6 +14316,7 @@ const UniformsLib = {
+@@ -14179,6 +14318,7 @@ const UniformsLib = {
  	envmap: {
  
  		envMap: { value: null },
@@ -277,7 +286,7 @@ index 6a6e12a..f23f54c 100644
  		flipEnvMap: { value: - 1 },
  		reflectivity: { value: 1.0 }, // basic, lambert, phong
  		ior: { value: 1.5 }, // physical
-@@ -14275,6 +14413,7 @@ const UniformsLib = {
+@@ -14275,6 +14415,7 @@ const UniformsLib = {
  		} },
  
  		directionalLightShadows: { value: [], properties: {
@@ -285,7 +294,7 @@ index 6a6e12a..f23f54c 100644
  			shadowBias: {},
  			shadowNormalBias: {},
  			shadowRadius: {},
-@@ -14295,6 +14434,7 @@ const UniformsLib = {
+@@ -14295,6 +14436,7 @@ const UniformsLib = {
  		} },
  
  		spotLightShadows: { value: [], properties: {
@@ -293,7 +302,7 @@ index 6a6e12a..f23f54c 100644
  			shadowBias: {},
  			shadowNormalBias: {},
  			shadowRadius: {},
-@@ -14313,6 +14453,7 @@ const UniformsLib = {
+@@ -14313,6 +14455,7 @@ const UniformsLib = {
  		} },
  
  		pointLightShadows: { value: [], properties: {
@@ -301,7 +310,7 @@ index 6a6e12a..f23f54c 100644
  			shadowBias: {},
  			shadowNormalBias: {},
  			shadowRadius: {},
-@@ -14599,7 +14740,8 @@ const ShaderLib = {
+@@ -14599,7 +14742,8 @@ const ShaderLib = {
  			envMap: { value: null },
  			flipEnvMap: { value: - 1 },
  			backgroundBlurriness: { value: 0 },
@@ -311,7 +320,7 @@ index 6a6e12a..f23f54c 100644
  		},
  
  		vertexShader: ShaderChunk.backgroundCube_vert,
-@@ -14723,6 +14865,7 @@ ShaderLib.physical = {
+@@ -14723,6 +14867,7 @@ ShaderLib.physical = {
  };
  
  const _rgb = { r: 0, b: 0, g: 0 };
@@ -319,7 +328,7 @@ index 6a6e12a..f23f54c 100644
  
  function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha, premultipliedAlpha ) {
  
-@@ -14817,12 +14960,25 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
+@@ -14817,12 +14962,25 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
  
  				objects.update( boxMesh );
  
@@ -345,7 +354,7 @@ index 6a6e12a..f23f54c 100644
  			boxMesh.material.toneMapped = ColorManagement.getTransfer( background.colorSpace ) !== SRGBTransfer;
  
  			if ( currentBackground !== background ||
-@@ -19622,6 +19778,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+@@ -19622,6 +19780,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
  
  			'#define SHADER_TYPE ' + parameters.shaderType,
  			'#define SHADER_NAME ' + parameters.shaderName,
@@ -353,7 +362,7 @@ index 6a6e12a..f23f54c 100644
  
  			customDefines,
  
-@@ -19840,7 +19997,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+@@ -19840,7 +19999,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
  
  			'#define SHADER_TYPE ' + parameters.shaderType,
  			'#define SHADER_NAME ' + parameters.shaderName,
@@ -362,7 +371,7 @@ index 6a6e12a..f23f54c 100644
  			customDefines,
  
  			parameters.useFog && parameters.fog ? '#define USE_FOG' : '',
-@@ -19927,6 +20084,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+@@ -19927,6 +20086,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
  			'uniform mat4 viewMatrix;',
  			'uniform vec3 cameraPosition;',
  			'uniform bool isOrthographic;',
@@ -370,7 +379,7 @@ index 6a6e12a..f23f54c 100644
  
  			( parameters.toneMapping !== NoToneMapping ) ? '#define TONE_MAPPING' : '',
  			( parameters.toneMapping !== NoToneMapping ) ? ShaderChunk[ 'tonemapping_pars_fragment' ] : '', // this code is required here because it is used by the toneMapping() function defined below
-@@ -21247,7 +21405,8 @@ function UniformsCache() {
+@@ -21247,7 +21407,8 @@ function UniformsCache() {
  				case 'DirectionalLight':
  					uniforms = {
  						direction: new Vector3(),
@@ -380,7 +389,7 @@ index 6a6e12a..f23f54c 100644
  					};
  					break;
  
-@@ -21256,6 +21415,7 @@ function UniformsCache() {
+@@ -21256,6 +21417,7 @@ function UniformsCache() {
  						position: new Vector3(),
  						direction: new Vector3(),
  						color: new Color(),
@@ -388,7 +397,7 @@ index 6a6e12a..f23f54c 100644
  						distance: 0,
  						coneCos: 0,
  						penumbraCos: 0,
-@@ -21267,6 +21427,7 @@ function UniformsCache() {
+@@ -21267,6 +21429,7 @@ function UniformsCache() {
  					uniforms = {
  						position: new Vector3(),
  						color: new Color(),
@@ -396,7 +405,7 @@ index 6a6e12a..f23f54c 100644
  						distance: 0,
  						decay: 0
  					};
-@@ -21321,6 +21482,7 @@ function ShadowUniformsCache() {
+@@ -21321,6 +21484,7 @@ function ShadowUniformsCache() {
  
  				case 'DirectionalLight':
  					uniforms = {
@@ -404,7 +413,7 @@ index 6a6e12a..f23f54c 100644
  						shadowBias: 0,
  						shadowNormalBias: 0,
  						shadowRadius: 1,
-@@ -21330,6 +21492,7 @@ function ShadowUniformsCache() {
+@@ -21330,6 +21494,7 @@ function ShadowUniformsCache() {
  
  				case 'SpotLight':
  					uniforms = {
@@ -412,7 +421,7 @@ index 6a6e12a..f23f54c 100644
  						shadowBias: 0,
  						shadowNormalBias: 0,
  						shadowRadius: 1,
-@@ -21339,6 +21502,7 @@ function ShadowUniformsCache() {
+@@ -21339,6 +21504,7 @@ function ShadowUniformsCache() {
  
  				case 'PointLight':
  					uniforms = {
@@ -420,7 +429,7 @@ index 6a6e12a..f23f54c 100644
  						shadowBias: 0,
  						shadowNormalBias: 0,
  						shadowRadius: 1,
-@@ -21491,6 +21655,7 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21491,6 +21657,7 @@ function WebGLLights( extensions, capabilities ) {
  
  					const shadowUniforms = shadowCache.get( light );
  
@@ -428,7 +437,7 @@ index 6a6e12a..f23f54c 100644
  					shadowUniforms.shadowBias = shadow.bias;
  					shadowUniforms.shadowNormalBias = shadow.normalBias;
  					shadowUniforms.shadowRadius = shadow.radius;
-@@ -21504,6 +21669,10 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21504,6 +21671,10 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -439,7 +448,7 @@ index 6a6e12a..f23f54c 100644
  				state.directional[ directionalLength ] = uniforms;
  
  				directionalLength ++;
-@@ -21544,6 +21713,7 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21544,6 +21715,7 @@ function WebGLLights( extensions, capabilities ) {
  
  					const shadowUniforms = shadowCache.get( light );
  
@@ -447,7 +456,7 @@ index 6a6e12a..f23f54c 100644
  					shadowUniforms.shadowBias = shadow.bias;
  					shadowUniforms.shadowNormalBias = shadow.normalBias;
  					shadowUniforms.shadowRadius = shadow.radius;
-@@ -21556,6 +21726,11 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21556,6 +21728,11 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -459,7 +468,7 @@ index 6a6e12a..f23f54c 100644
  				spotLength ++;
  
  			} else if ( light.isRectAreaLight ) {
-@@ -21585,6 +21760,7 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21585,6 +21762,7 @@ function WebGLLights( extensions, capabilities ) {
  
  					const shadowUniforms = shadowCache.get( light );
  
@@ -467,7 +476,7 @@ index 6a6e12a..f23f54c 100644
  					shadowUniforms.shadowBias = shadow.bias;
  					shadowUniforms.shadowNormalBias = shadow.normalBias;
  					shadowUniforms.shadowRadius = shadow.radius;
-@@ -21600,6 +21776,10 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21600,6 +21778,10 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -478,7 +487,229 @@ index 6a6e12a..f23f54c 100644
  				state.point[ pointLength ] = uniforms;
  
  				pointLength ++;
-@@ -27276,7 +27456,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -23692,6 +23874,213 @@ function WebGLState( gl, extensions, capabilities ) {
+ 
+ }
+ 
++function contain( texture, aspect ) {
++
++	const imageAspect = ( texture.image && texture.image.width ) ? texture.image.width / texture.image.height : 1;
++
++	if ( imageAspect > aspect ) {
++
++		texture.repeat.x = 1;
++		texture.repeat.y = imageAspect / aspect;
++
++		texture.offset.x = 0;
++		texture.offset.y = ( 1 - texture.repeat.y ) / 2;
++
++	} else {
++
++		texture.repeat.x = aspect / imageAspect;
++		texture.repeat.y = 1;
++
++		texture.offset.x = ( 1 - texture.repeat.x ) / 2;
++		texture.offset.y = 0;
++
++	}
++
++	return texture;
++
++}
++
++function cover( texture, aspect ) {
++
++	const imageAspect = ( texture.image && texture.image.width ) ? texture.image.width / texture.image.height : 1;
++
++	if ( imageAspect > aspect ) {
++
++		texture.repeat.x = aspect / imageAspect;
++		texture.repeat.y = 1;
++
++		texture.offset.x = ( 1 - texture.repeat.x ) / 2;
++		texture.offset.y = 0;
++
++	} else {
++
++		texture.repeat.x = 1;
++		texture.repeat.y = imageAspect / aspect;
++
++		texture.offset.x = 0;
++		texture.offset.y = ( 1 - texture.repeat.y ) / 2;
++
++	}
++
++	return texture;
++
++}
++
++function fill( texture ) {
++
++	texture.repeat.x = 1;
++	texture.repeat.y = 1;
++
++	texture.offset.x = 0;
++	texture.offset.y = 0;
++
++	return texture;
++
++}
++
++
++
++/**
++ * Given the width, height, format, and type of a texture. Determines how many
++ * bytes must be used to represent the texture.
++ */
++function getByteLength( width, height, format, type ) {
++
++	const typeByteLength = getTextureTypeByteLength( type );
++
++	switch ( format ) {
++
++		// https://registry.khronos.org/OpenGL-Refpages/es3.0/html/glTexImage2D.xhtml
++		case AlphaFormat:
++			return width * height;
++		case LuminanceFormat:
++			return width * height;
++		case LuminanceAlphaFormat:
++			return width * height * 2;
++		case RedFormat:
++			return ( ( width * height ) / typeByteLength.components ) * typeByteLength.byteLength;
++		case RedIntegerFormat:
++			return ( ( width * height ) / typeByteLength.components ) * typeByteLength.byteLength;
++		case RGFormat:
++			return ( ( width * height * 2 ) / typeByteLength.components ) * typeByteLength.byteLength;
++		case RGIntegerFormat:
++			return ( ( width * height * 2 ) / typeByteLength.components ) * typeByteLength.byteLength;
++		case RGBFormat:
++			return ( ( width * height * 3 ) / typeByteLength.components ) * typeByteLength.byteLength;
++		case RGBAFormat:
++			return ( ( width * height * 4 ) / typeByteLength.components ) * typeByteLength.byteLength;
++		case RGBAIntegerFormat:
++			return ( ( width * height * 4 ) / typeByteLength.components ) * typeByteLength.byteLength;
++
++		// https://registry.khronos.org/webgl/extensions/WEBGL_compressed_texture_s3tc_srgb/
++		case RGB_S3TC_DXT1_Format:
++		case RGBA_S3TC_DXT1_Format:
++			return Math.floor( ( width + 3 ) / 4 ) * Math.floor( ( height + 3 ) / 4 ) * 8;
++		case RGBA_S3TC_DXT3_Format:
++		case RGBA_S3TC_DXT5_Format:
++			return Math.floor( ( width + 3 ) / 4 ) * Math.floor( ( height + 3 ) / 4 ) * 16;
++
++		// https://registry.khronos.org/webgl/extensions/WEBGL_compressed_texture_pvrtc/
++		case RGB_PVRTC_2BPPV1_Format:
++		case RGBA_PVRTC_2BPPV1_Format:
++			return ( Math.max( width, 16 ) * Math.max( height, 8 ) ) / 4;
++		case RGB_PVRTC_4BPPV1_Format:
++		case RGBA_PVRTC_4BPPV1_Format:
++			return ( Math.max( width, 8 ) * Math.max( height, 8 ) ) / 2;
++
++		// https://registry.khronos.org/webgl/extensions/WEBGL_compressed_texture_etc/
++		case RGB_ETC1_Format:
++		case RGB_ETC2_Format:
++			return Math.floor( ( width + 3 ) / 4 ) * Math.floor( ( height + 3 ) / 4 ) * 8;
++		case RGBA_ETC2_EAC_Format:
++			return Math.floor( ( width + 3 ) / 4 ) * Math.floor( ( height + 3 ) / 4 ) * 16;
++
++		// https://registry.khronos.org/webgl/extensions/WEBGL_compressed_texture_astc/
++		case RGBA_ASTC_4x4_Format:
++			return Math.floor( ( width + 3 ) / 4 ) * Math.floor( ( height + 3 ) / 4 ) * 16;
++		case RGBA_ASTC_5x4_Format:
++			return Math.floor( ( width + 4 ) / 5 ) * Math.floor( ( height + 3 ) / 4 ) * 16;
++		case RGBA_ASTC_5x5_Format:
++			return Math.floor( ( width + 4 ) / 5 ) * Math.floor( ( height + 4 ) / 5 ) * 16;
++		case RGBA_ASTC_6x5_Format:
++			return Math.floor( ( width + 5 ) / 6 ) * Math.floor( ( height + 4 ) / 5 ) * 16;
++		case RGBA_ASTC_6x6_Format:
++			return Math.floor( ( width + 5 ) / 6 ) * Math.floor( ( height + 5 ) / 6 ) * 16;
++		case RGBA_ASTC_8x5_Format:
++			return Math.floor( ( width + 7 ) / 8 ) * Math.floor( ( height + 4 ) / 5 ) * 16;
++		case RGBA_ASTC_8x6_Format:
++			return Math.floor( ( width + 7 ) / 8 ) * Math.floor( ( height + 5 ) / 6 ) * 16;
++		case RGBA_ASTC_8x8_Format:
++			return Math.floor( ( width + 7 ) / 8 ) * Math.floor( ( height + 7 ) / 8 ) * 16;
++		case RGBA_ASTC_10x5_Format:
++			return Math.floor( ( width + 9 ) / 10 ) * Math.floor( ( height + 4 ) / 5 ) * 16;
++		case RGBA_ASTC_10x6_Format:
++			return Math.floor( ( width + 9 ) / 10 ) * Math.floor( ( height + 5 ) / 6 ) * 16;
++		case RGBA_ASTC_10x8_Format:
++			return Math.floor( ( width + 9 ) / 10 ) * Math.floor( ( height + 7 ) / 8 ) * 16;
++		case RGBA_ASTC_10x10_Format:
++			return Math.floor( ( width + 9 ) / 10 ) * Math.floor( ( height + 9 ) / 10 ) * 16;
++		case RGBA_ASTC_12x10_Format:
++			return Math.floor( ( width + 11 ) / 12 ) * Math.floor( ( height + 9 ) / 10 ) * 16;
++		case RGBA_ASTC_12x12_Format:
++			return Math.floor( ( width + 11 ) / 12 ) * Math.floor( ( height + 11 ) / 12 ) * 16;
++
++		// https://registry.khronos.org/webgl/extensions/EXT_texture_compression_bptc/
++		case RGBA_BPTC_Format:
++		case RGB_BPTC_SIGNED_Format:
++		case RGB_BPTC_UNSIGNED_Format:
++			return Math.ceil( width / 4 ) * Math.ceil( height / 4 ) * 16;
++
++		// https://registry.khronos.org/webgl/extensions/EXT_texture_compression_rgtc/
++		case RED_RGTC1_Format:
++		case SIGNED_RED_RGTC1_Format:
++			return Math.ceil( width / 4 ) * Math.ceil( height / 4 ) * 8;
++		case RED_GREEN_RGTC2_Format:
++		case SIGNED_RED_GREEN_RGTC2_Format:
++			return Math.ceil( width / 4 ) * Math.ceil( height / 4 ) * 16;
++
++	}
++
++	throw new Error(
++		`Unable to determine texture byte length for ${format} format.`,
++	);
++
++}
++
++function getTextureTypeByteLength( type ) {
++
++	switch ( type ) {
++
++		case UnsignedByteType:
++		case ByteType:
++			return { byteLength: 1, components: 1 };
++		case UnsignedShortType:
++		case ShortType:
++		case HalfFloatType:
++			return { byteLength: 2, components: 1 };
++		case UnsignedShort4444Type:
++		case UnsignedShort5551Type:
++			return { byteLength: 2, components: 4 };
++		case UnsignedIntType:
++		case IntType:
++		case FloatType:
++			return { byteLength: 4, components: 1 };
++		case UnsignedInt5999Type:
++			return { byteLength: 4, components: 3 };
++
++	}
++
++	throw new Error( `Unknown texture type ${type}.` );
++
++}
++
++const TextureUtils = {
++	contain,
++	cover,
++	fill,
++	getByteLength
++};
++
+ function WebGLTextures( _gl, extensions, state, properties, capabilities, utils, info ) {
+ 
+ 	const isWebGL2 = capabilities.isWebGL2;
+@@ -25811,6 +26200,7 @@ function WebGLUtils( gl, extensions, capabilities ) {
+ 		if ( p === UnsignedByteType ) return gl.UNSIGNED_BYTE;
+ 		if ( p === UnsignedShort4444Type ) return gl.UNSIGNED_SHORT_4_4_4_4;
+ 		if ( p === UnsignedShort5551Type ) return gl.UNSIGNED_SHORT_5_5_5_1;
++		if ( p === UnsignedInt5999Type ) return gl.UNSIGNED_INT_5_9_9_9_REV;
+ 
+ 		if ( p === ByteType ) return gl.BYTE;
+ 		if ( p === ShortType ) return gl.SHORT;
+@@ -27276,7 +27666,7 @@ function WebGLMaterials( renderer, properties ) {
  
  	}
  
@@ -487,7 +718,7 @@ index 6a6e12a..f23f54c 100644
  
  		if ( material.isMeshBasicMaterial ) {
  
-@@ -27299,7 +27479,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27299,7 +27689,7 @@ function WebGLMaterials( renderer, properties ) {
  		} else if ( material.isMeshStandardMaterial ) {
  
  			refreshUniformsCommon( uniforms, material );
@@ -496,7 +727,7 @@ index 6a6e12a..f23f54c 100644
  
  			if ( material.isMeshPhysicalMaterial ) {
  
-@@ -27453,12 +27633,30 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27453,12 +27843,30 @@ function WebGLMaterials( renderer, properties ) {
  
  		}
  
@@ -528,7 +759,7 @@ index 6a6e12a..f23f54c 100644
  			uniforms.flipEnvMap.value = ( envMap.isCubeTexture && envMap.isRenderTargetTexture === false ) ? - 1 : 1;
  
  			uniforms.reflectivity.value = material.reflectivity;
-@@ -27592,7 +27790,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27592,7 +28000,7 @@ function WebGLMaterials( renderer, properties ) {
  
  	}
  
@@ -537,7 +768,7 @@ index 6a6e12a..f23f54c 100644
  
  		uniforms.metalness.value = material.metalness;
  
-@@ -27619,7 +27817,12 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27619,7 +28027,12 @@ function WebGLMaterials( renderer, properties ) {
  		if ( envMap ) {
  
  			//uniforms.envMap.value = material.envMap; // part of uniforms common
@@ -551,7 +782,7 @@ index 6a6e12a..f23f54c 100644
  
  		}
  
-@@ -29718,6 +29921,7 @@ class WebGLRenderer {
+@@ -29718,6 +30131,7 @@ class WebGLRenderer {
  			object.normalMatrix.getNormalMatrix( object.modelViewMatrix );
  
  			material.onBeforeRender( _this, scene, camera, geometry, object, group );
@@ -559,7 +790,7 @@ index 6a6e12a..f23f54c 100644
  
  			if ( material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false ) {
  
-@@ -29762,8 +29966,9 @@ class WebGLRenderer {
+@@ -29762,8 +30176,9 @@ class WebGLRenderer {
  			materialProperties.environment = material.isMeshStandardMaterial ? scene.environment : null;
  			materialProperties.fog = scene.fog;
  			materialProperties.envMap = ( material.isMeshStandardMaterial ? cubeuvmaps : cubemaps ).get( material.envMap || materialProperties.environment );
@@ -570,7 +801,7 @@ index 6a6e12a..f23f54c 100644
  
  				// new material
  
-@@ -29883,6 +30088,7 @@ class WebGLRenderer {
+@@ -29883,6 +30298,7 @@ class WebGLRenderer {
  			materialProperties.vertexAlphas = parameters.vertexAlphas;
  			materialProperties.vertexTangents = parameters.vertexTangents;
  			materialProperties.toneMapping = parameters.toneMapping;
@@ -578,7 +809,7 @@ index 6a6e12a..f23f54c 100644
  
  		}
  
-@@ -30017,6 +30223,8 @@ class WebGLRenderer {
+@@ -30017,6 +30433,8 @@ class WebGLRenderer {
  
  					needsProgramChange = true;
  
@@ -587,7 +818,7 @@ index 6a6e12a..f23f54c 100644
  				}
  
  			} else {
-@@ -30164,6 +30372,13 @@ class WebGLRenderer {
+@@ -30164,6 +30582,13 @@ class WebGLRenderer {
  
  			}
  
@@ -601,7 +832,7 @@ index 6a6e12a..f23f54c 100644
  			if ( refreshMaterial ) {
  
  				p_uniforms.setValue( _gl, 'toneMappingExposure', _this.toneMappingExposure );
-@@ -30191,7 +30406,7 @@ class WebGLRenderer {
+@@ -30191,7 +30616,7 @@ class WebGLRenderer {
  
  				}
  
@@ -610,357 +841,7 @@ index 6a6e12a..f23f54c 100644
  
  				WebGLUniforms.upload( _gl, getUniformList( materialProperties ), m_uniforms, textures );
  
-@@ -30521,58 +30736,96 @@ class WebGLRenderer {
- 
- 		};
- 
--		this.copyTextureToTexture = function ( position, srcTexture, dstTexture, level = 0 ) {
- 
--			const width = srcTexture.image.width;
--			const height = srcTexture.image.height;
--			const glFormat = utils.convert( dstTexture.format );
--			const glType = utils.convert( dstTexture.type );
-+		const _srcFramebuffer = _gl.createFramebuffer();
-+		const _dstFramebuffer = _gl.createFramebuffer();
-+		this.copyTextureToTexture = function ( srcTexture, dstTexture, srcRegion = null, dstPosition = null, srcLevel = 0, dstLevel = null ) {
- 
--			textures.setTexture2D( dstTexture, 0 );
-+			// support previous signature with dstPosition first
-+			if ( srcTexture.isTexture !== true ) {
- 
--			// As another texture upload may have changed pixelStorei
--			// parameters, make sure they are correct for the dstTexture
--			_gl.pixelStorei( _gl.UNPACK_FLIP_Y_WEBGL, dstTexture.flipY );
--			_gl.pixelStorei( _gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, dstTexture.premultiplyAlpha );
--			_gl.pixelStorei( _gl.UNPACK_ALIGNMENT, dstTexture.unpackAlignment );
-+				// @deprecated, r165
-+				warnOnce( 'WebGLRenderer: copyTextureToTexture function signature has changed.' );
- 
--			if ( srcTexture.isDataTexture ) {
-+				dstPosition = arguments[ 0 ] || null;
-+				srcTexture = arguments[ 1 ];
-+				dstTexture = arguments[ 2 ];
-+				dstLevel = arguments[ 3 ] || 0;
-+				srcRegion = null;
- 
--				_gl.texSubImage2D( _gl.TEXTURE_2D, level, position.x, position.y, width, height, glFormat, glType, srcTexture.image.data );
-+			}
- 
--			} else {
-+			// support the previous signature with just a single dst mipmap level
-+			if ( dstLevel === null ) {
- 
--				if ( srcTexture.isCompressedTexture ) {
-+				if ( srcLevel !== 0 ) {
- 
--					_gl.compressedTexSubImage2D( _gl.TEXTURE_2D, level, position.x, position.y, srcTexture.mipmaps[ 0 ].width, srcTexture.mipmaps[ 0 ].height, glFormat, srcTexture.mipmaps[ 0 ].data );
-+					// @deprecated, r171
-+					warnOnce( 'WebGLRenderer: copyTextureToTexture function signature has changed to support src and dst mipmap levels.' );
-+					dstLevel = srcLevel;
-+					srcLevel = 0;
- 
- 				} else {
- 
--					_gl.texSubImage2D( _gl.TEXTURE_2D, level, position.x, position.y, glFormat, glType, srcTexture.image );
-+					dstLevel = 0;
- 
- 				}
- 
- 			}
- 
--			// Generate mipmaps only when copying level 0
--			if ( level === 0 && dstTexture.generateMipmaps ) _gl.generateMipmap( _gl.TEXTURE_2D );
-+			// gather the necessary dimensions to copy
-+			let width, height, depth, minX, minY, minZ;
-+			let dstX, dstY, dstZ;
-+			const image = srcTexture.isCompressedTexture ? srcTexture.mipmaps[ dstLevel ] : srcTexture.image;
-+			if ( srcRegion !== null ) {
- 
--			state.unbindTexture();
-+				width = srcRegion.max.x - srcRegion.min.x;
-+				height = srcRegion.max.y - srcRegion.min.y;
-+				depth = srcRegion.isBox3 ? srcRegion.max.z - srcRegion.min.z : 1;
-+				minX = srcRegion.min.x;
-+				minY = srcRegion.min.y;
-+				minZ = srcRegion.isBox3 ? srcRegion.min.z : 0;
- 
--		};
-+			} else {
- 
--		this.copyTextureToTexture3D = function ( sourceBox, position, srcTexture, dstTexture, level = 0 ) {
-+				const levelScale = Math.pow( 2, - srcLevel );
-+				width = Math.floor( image.width * levelScale );
-+				height = Math.floor( image.height * levelScale );
-+				if ( srcTexture.isDataArrayTexture ) {
- 
--			if ( _this.isWebGL1Renderer ) {
-+					depth = image.depth;
- 
--				console.warn( 'THREE.WebGLRenderer.copyTextureToTexture3D: can only be used with WebGL2.' );
--				return;
-+				} else if ( srcTexture.isData3DTexture ) {
-+
-+					depth = Math.floor( image.depth * levelScale );
-+
-+				} else {
-+
-+					depth = 1;
-+
-+				}
-+
-+				minX = 0;
-+				minY = 0;
-+				minZ = 0;
- 
- 			}
- 
--			const width = sourceBox.max.x - sourceBox.min.x + 1;
--			const height = sourceBox.max.y - sourceBox.min.y + 1;
--			const depth = sourceBox.max.z - sourceBox.min.z + 1;
-+			if ( dstPosition !== null ) {
-+
-+				dstX = dstPosition.x;
-+				dstY = dstPosition.y;
-+				dstZ = dstPosition.z;
-+
-+			} else {
-+
-+				dstX = 0;
-+				dstY = 0;
-+				dstZ = 0;
-+
-+			}
-+
-+			// Set up the destination target
- 			const glFormat = utils.convert( dstTexture.format );
- 			const glType = utils.convert( dstTexture.type );
- 			let glTarget;
-@@ -30582,15 +30835,15 @@ class WebGLRenderer {
- 				textures.setTexture3D( dstTexture, 0 );
- 				glTarget = _gl.TEXTURE_3D;
- 
--			} else if ( dstTexture.isDataArrayTexture ) {
-+			} else if ( dstTexture.isDataArrayTexture || dstTexture.isCompressedArrayTexture ) {
- 
- 				textures.setTexture2DArray( dstTexture, 0 );
- 				glTarget = _gl.TEXTURE_2D_ARRAY;
- 
- 			} else {
- 
--				console.warn( 'THREE.WebGLRenderer.copyTextureToTexture3D: only supports THREE.DataTexture3D and THREE.DataTexture2DArray.' );
--				return;
-+				textures.setTexture2D( dstTexture, 0 );
-+				glTarget = _gl.TEXTURE_2D;
- 
- 			}
- 
-@@ -30598,52 +30851,183 @@ class WebGLRenderer {
- 			_gl.pixelStorei( _gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, dstTexture.premultiplyAlpha );
- 			_gl.pixelStorei( _gl.UNPACK_ALIGNMENT, dstTexture.unpackAlignment );
- 
--			const unpackRowLen = _gl.getParameter( _gl.UNPACK_ROW_LENGTH );
--			const unpackImageHeight = _gl.getParameter( _gl.UNPACK_IMAGE_HEIGHT );
--			const unpackSkipPixels = _gl.getParameter( _gl.UNPACK_SKIP_PIXELS );
--			const unpackSkipRows = _gl.getParameter( _gl.UNPACK_SKIP_ROWS );
--			const unpackSkipImages = _gl.getParameter( _gl.UNPACK_SKIP_IMAGES );
--
--			const image = srcTexture.isCompressedTexture ? srcTexture.mipmaps[ 0 ] : srcTexture.image;
-+			// used for copying data from cpu
-+			const currentUnpackRowLen = _gl.getParameter( _gl.UNPACK_ROW_LENGTH );
-+			const currentUnpackImageHeight = _gl.getParameter( _gl.UNPACK_IMAGE_HEIGHT );
-+			const currentUnpackSkipPixels = _gl.getParameter( _gl.UNPACK_SKIP_PIXELS );
-+			const currentUnpackSkipRows = _gl.getParameter( _gl.UNPACK_SKIP_ROWS );
-+			const currentUnpackSkipImages = _gl.getParameter( _gl.UNPACK_SKIP_IMAGES );
- 
- 			_gl.pixelStorei( _gl.UNPACK_ROW_LENGTH, image.width );
- 			_gl.pixelStorei( _gl.UNPACK_IMAGE_HEIGHT, image.height );
--			_gl.pixelStorei( _gl.UNPACK_SKIP_PIXELS, sourceBox.min.x );
--			_gl.pixelStorei( _gl.UNPACK_SKIP_ROWS, sourceBox.min.y );
--			_gl.pixelStorei( _gl.UNPACK_SKIP_IMAGES, sourceBox.min.z );
-+			_gl.pixelStorei( _gl.UNPACK_SKIP_PIXELS, minX );
-+			_gl.pixelStorei( _gl.UNPACK_SKIP_ROWS, minY );
-+			_gl.pixelStorei( _gl.UNPACK_SKIP_IMAGES, minZ );
-+
-+			// set up the src texture
-+			const isSrc3D = srcTexture.isDataArrayTexture || srcTexture.isData3DTexture;
-+			const isDst3D = dstTexture.isDataArrayTexture || dstTexture.isData3DTexture;
-+			if ( srcTexture.isDepthTexture ) {
-+
-+				const srcTextureProperties = properties.get( srcTexture );
-+				const dstTextureProperties = properties.get( dstTexture );
-+				const srcRenderTargetProperties = properties.get( srcTextureProperties.__renderTarget );
-+				const dstRenderTargetProperties = properties.get( dstTextureProperties.__renderTarget );
-+				state.bindFramebuffer( _gl.READ_FRAMEBUFFER, srcRenderTargetProperties.__webglFramebuffer );
-+				state.bindFramebuffer( _gl.DRAW_FRAMEBUFFER, dstRenderTargetProperties.__webglFramebuffer );
-+
-+				for ( let i = 0; i < depth; i ++ ) {
-+
-+					// if the source or destination are a 3d target then a layer needs to be bound
-+					if ( isSrc3D ) {
-+
-+						_gl.framebufferTextureLayer( _gl.READ_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, properties.get( srcTexture ).__webglTexture, srcLevel, minZ + i );
-+						_gl.framebufferTextureLayer( _gl.DRAW_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, properties.get( dstTexture ).__webglTexture, dstLevel, dstZ + i );
-+
-+					}
-+
-+					_gl.blitFramebuffer( minX, minY, width, height, dstX, dstY, width, height, _gl.DEPTH_BUFFER_BIT, _gl.NEAREST );
-+
-+				}
-+
-+				state.bindFramebuffer( _gl.READ_FRAMEBUFFER, null );
-+				state.bindFramebuffer( _gl.DRAW_FRAMEBUFFER, null );
-+
-+			} else if ( srcLevel !== 0 || srcTexture.isRenderTargetTexture || properties.has( srcTexture ) ) {
-+
-+				// get the appropriate frame buffers
-+				const srcTextureProperties = properties.get( srcTexture );
-+				const dstTextureProperties = properties.get( dstTexture );
-+
-+				// bind the frame buffer targets
-+				state.bindFramebuffer( _gl.READ_FRAMEBUFFER, _srcFramebuffer );
-+				state.bindFramebuffer( _gl.DRAW_FRAMEBUFFER, _dstFramebuffer );
-+
-+				for ( let i = 0; i < depth; i ++ ) {
-+
-+					// assign the correct layers and mip maps to the frame buffers
-+					if ( isSrc3D ) {
-+
-+						_gl.framebufferTextureLayer( _gl.READ_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, srcTextureProperties.__webglTexture, srcLevel, minZ + i );
-+
-+					} else {
-+
-+						_gl.framebufferTexture2D( _gl.READ_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, _gl.TEXTURE_2D, srcTextureProperties.__webglTexture, srcLevel );
-+
-+					}
-+
-+					if ( isDst3D ) {
-+
-+						_gl.framebufferTextureLayer( _gl.DRAW_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, dstTextureProperties.__webglTexture, dstLevel, dstZ + i );
-+
-+					} else {
-+
-+						_gl.framebufferTexture2D( _gl.DRAW_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, _gl.TEXTURE_2D, dstTextureProperties.__webglTexture, dstLevel );
-+
-+					}
-+
-+					// copy the data using the fastest function that can achieve the copy
-+					if ( srcLevel !== 0 ) {
-+
-+						_gl.blitFramebuffer( minX, minY, width, height, dstX, dstY, width, height, _gl.COLOR_BUFFER_BIT, _gl.NEAREST );
-+
-+					} else if ( isDst3D ) {
-+
-+						_gl.copyTexSubImage3D( glTarget, dstLevel, dstX, dstY, dstZ + i, minX, minY, width, height );
-+
-+					} else {
-+
-+						_gl.copyTexSubImage2D( glTarget, dstLevel, dstX, dstY, minX, minY, width, height );
- 
--			if ( srcTexture.isDataTexture || srcTexture.isData3DTexture ) {
-+					}
- 
--				_gl.texSubImage3D( glTarget, level, position.x, position.y, position.z, width, height, depth, glFormat, glType, image.data );
-+				}
-+
-+				// unbind read, draw buffers
-+				state.bindFramebuffer( _gl.READ_FRAMEBUFFER, null );
-+				state.bindFramebuffer( _gl.DRAW_FRAMEBUFFER, null );
- 
- 			} else {
- 
--				if ( srcTexture.isCompressedArrayTexture ) {
-+				if ( isDst3D ) {
-+
-+					// copy data into the 3d texture
-+					if ( srcTexture.isDataTexture || srcTexture.isData3DTexture ) {
-+
-+						_gl.texSubImage3D( glTarget, dstLevel, dstX, dstY, dstZ, width, height, depth, glFormat, glType, image.data );
- 
--					console.warn( 'THREE.WebGLRenderer.copyTextureToTexture3D: untested support for compressed srcTexture.' );
--					_gl.compressedTexSubImage3D( glTarget, level, position.x, position.y, position.z, width, height, depth, glFormat, image.data );
-+					} else if ( dstTexture.isCompressedArrayTexture ) {
-+
-+						_gl.compressedTexSubImage3D( glTarget, dstLevel, dstX, dstY, dstZ, width, height, depth, glFormat, image.data );
-+
-+					} else {
-+
-+						_gl.texSubImage3D( glTarget, dstLevel, dstX, dstY, dstZ, width, height, depth, glFormat, glType, image );
-+
-+					}
- 
- 				} else {
- 
--					_gl.texSubImage3D( glTarget, level, position.x, position.y, position.z, width, height, depth, glFormat, glType, image );
-+					// copy data into the 2d texture
-+					if ( srcTexture.isDataTexture ) {
-+
-+						_gl.texSubImage2D( _gl.TEXTURE_2D, dstLevel, dstX, dstY, width, height, glFormat, glType, image.data );
-+
-+					} else if ( srcTexture.isCompressedTexture ) {
-+
-+						_gl.compressedTexSubImage2D( _gl.TEXTURE_2D, dstLevel, dstX, dstY, image.width, image.height, glFormat, image.data );
-+
-+					} else {
-+
-+						_gl.texSubImage2D( _gl.TEXTURE_2D, dstLevel, dstX, dstY, width, height, glFormat, glType, image );
-+
-+					}
- 
- 				}
- 
- 			}
- 
--			_gl.pixelStorei( _gl.UNPACK_ROW_LENGTH, unpackRowLen );
--			_gl.pixelStorei( _gl.UNPACK_IMAGE_HEIGHT, unpackImageHeight );
--			_gl.pixelStorei( _gl.UNPACK_SKIP_PIXELS, unpackSkipPixels );
--			_gl.pixelStorei( _gl.UNPACK_SKIP_ROWS, unpackSkipRows );
--			_gl.pixelStorei( _gl.UNPACK_SKIP_IMAGES, unpackSkipImages );
-+			// reset values
-+			_gl.pixelStorei( _gl.UNPACK_ROW_LENGTH, currentUnpackRowLen );
-+			_gl.pixelStorei( _gl.UNPACK_IMAGE_HEIGHT, currentUnpackImageHeight );
-+			_gl.pixelStorei( _gl.UNPACK_SKIP_PIXELS, currentUnpackSkipPixels );
-+			_gl.pixelStorei( _gl.UNPACK_SKIP_ROWS, currentUnpackSkipRows );
-+			_gl.pixelStorei( _gl.UNPACK_SKIP_IMAGES, currentUnpackSkipImages );
- 
- 			// Generate mipmaps only when copying level 0
--			if ( level === 0 && dstTexture.generateMipmaps ) _gl.generateMipmap( glTarget );
-+			if ( dstLevel === 0 && dstTexture.generateMipmaps ) {
-+
-+				_gl.generateMipmap( glTarget );
-+
-+			}
- 
- 			state.unbindTexture();
- 
- 		};
- 
-+		this.copyTextureToTexture3D = function ( srcTexture, dstTexture, srcRegion = null, dstPosition = null, level = 0 ) {
-+
-+			// support previous signature with source box first
-+			if ( srcTexture.isTexture !== true ) {
-+
-+				// @deprecated, r165
-+				warnOnce( 'WebGLRenderer: copyTextureToTexture3D function signature has changed.' );
-+
-+				srcRegion = arguments[ 0 ] || null;
-+				dstPosition = arguments[ 1 ] || null;
-+				srcTexture = arguments[ 2 ];
-+				dstTexture = arguments[ 3 ];
-+				level = arguments[ 4 ] || 0;
-+
-+			}
-+
-+			// @deprecated, r170
-+			warnOnce( 'WebGLRenderer: copyTextureToTexture3D function has been deprecated. Use "copyTextureToTexture" instead.' );
-+
-+			return this.copyTextureToTexture( srcTexture, dstTexture, srcRegion, dstPosition, level );
-+
-+		};
-+
- 		this.initTexture = function ( texture ) {
- 
- 			if ( texture.isCubeTexture ) {
-@@ -30840,6 +31224,10 @@ class Scene extends Object3D {
+@@ -30840,6 +31265,10 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = 0;
  		this.backgroundIntensity = 1;
@@ -971,7 +852,7 @@ index 6a6e12a..f23f54c 100644
  
  		this.overrideMaterial = null;
  
-@@ -30861,6 +31249,9 @@ class Scene extends Object3D {
+@@ -30861,6 +31290,9 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = source.backgroundBlurriness;
  		this.backgroundIntensity = source.backgroundIntensity;
@@ -981,7 +862,7 @@ index 6a6e12a..f23f54c 100644
  
  		if ( source.overrideMaterial !== null ) this.overrideMaterial = source.overrideMaterial.clone();
  
-@@ -30877,6 +31268,9 @@ class Scene extends Object3D {
+@@ -30877,6 +31309,9 @@ class Scene extends Object3D {
  		if ( this.fog !== null ) data.object.fog = this.fog.toJSON();
  		if ( this.backgroundBlurriness > 0 ) data.object.backgroundBlurriness = this.backgroundBlurriness;
  		if ( this.backgroundIntensity !== 1 ) data.object.backgroundIntensity = this.backgroundIntensity;
@@ -991,7 +872,7 @@ index 6a6e12a..f23f54c 100644
  
  		return data;
  
-@@ -39329,6 +39723,7 @@ class MeshStandardMaterial extends Material {
+@@ -39329,6 +39764,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -999,7 +880,7 @@ index 6a6e12a..f23f54c 100644
  		this.envMapIntensity = 1.0;
  
  		this.wireframe = false;
-@@ -39384,6 +39779,7 @@ class MeshStandardMaterial extends Material {
+@@ -39384,6 +39820,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -1007,7 +888,7 @@ index 6a6e12a..f23f54c 100644
  		this.envMapIntensity = source.envMapIntensity;
  
  		this.wireframe = source.wireframe;
-@@ -39661,6 +40057,7 @@ class MeshPhongMaterial extends Material {
+@@ -39661,6 +40098,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -1015,7 +896,7 @@ index 6a6e12a..f23f54c 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -39714,6 +40111,7 @@ class MeshPhongMaterial extends Material {
+@@ -39714,6 +40152,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -1023,7 +904,7 @@ index 6a6e12a..f23f54c 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -39925,6 +40323,7 @@ class MeshLambertMaterial extends Material {
+@@ -39925,6 +40364,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -1031,7 +912,7 @@ index 6a6e12a..f23f54c 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -39976,6 +40375,7 @@ class MeshLambertMaterial extends Material {
+@@ -39976,6 +40416,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -1039,7 +920,7 @@ index 6a6e12a..f23f54c 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -43002,6 +43402,8 @@ class LightShadow {
+@@ -43002,6 +43443,8 @@ class LightShadow {
  
  		this.camera = camera;
  
@@ -1048,7 +929,7 @@ index 6a6e12a..f23f54c 100644
  		this.bias = 0;
  		this.normalBias = 0;
  		this.radius = 1;
-@@ -43098,6 +43500,7 @@ class LightShadow {
+@@ -43098,6 +43541,7 @@ class LightShadow {
  	copy( source ) {
  
  		this.camera = source.camera.clone();
@@ -1056,7 +937,7 @@ index 6a6e12a..f23f54c 100644
  
  		this.bias = source.bias;
  		this.radius = source.radius;
-@@ -43117,7 +43520,7 @@ class LightShadow {
+@@ -43117,7 +43561,7 @@ class LightShadow {
  	toJSON() {
  
  		const object = {};
@@ -1065,7 +946,7 @@ index 6a6e12a..f23f54c 100644
  		if ( this.bias !== 0 ) object.bias = this.bias;
  		if ( this.normalBias !== 0 ) object.normalBias = this.normalBias;
  		if ( this.radius !== 1 ) object.radius = this.radius;
-@@ -44057,6 +44460,7 @@ class MaterialLoader extends Loader {
+@@ -44057,6 +44501,7 @@ class MaterialLoader extends Loader {
  		if ( json.specularColorMap !== undefined ) material.specularColorMap = getTexture( json.specularColorMap );
  
  		if ( json.envMap !== undefined ) material.envMap = getTexture( json.envMap );
@@ -1073,7 +954,7 @@ index 6a6e12a..f23f54c 100644
  		if ( json.envMapIntensity !== undefined ) material.envMapIntensity = json.envMapIntensity;
  
  		if ( json.reflectivity !== undefined ) material.reflectivity = json.reflectivity;
-@@ -45184,6 +45588,10 @@ class ObjectLoader extends Loader {
+@@ -45184,6 +45629,10 @@ class ObjectLoader extends Loader {
  				if ( data.backgroundBlurriness !== undefined ) object.backgroundBlurriness = data.backgroundBlurriness;
  				if ( data.backgroundIntensity !== undefined ) object.backgroundIntensity = data.backgroundIntensity;
  
@@ -1084,7 +965,7 @@ index 6a6e12a..f23f54c 100644
  				break;
  
  			case 'PerspectiveCamera':
-@@ -50400,31 +50808,33 @@ class PointLightHelper extends Mesh {
+@@ -50400,31 +50849,33 @@ class PointLightHelper extends Mesh {
  		this.matrix = this.light.matrixWorld;
  		this.matrixAutoUpdate = false;
  
@@ -1131,7 +1012,7 @@ index 6a6e12a..f23f54c 100644
  
  	}
  
-@@ -50432,6 +50842,10 @@ class PointLightHelper extends Mesh {
+@@ -50432,6 +50883,10 @@ class PointLightHelper extends Mesh {
  
  		this.geometry.dispose();
  		this.material.dispose();
@@ -1142,7 +1023,7 @@ index 6a6e12a..f23f54c 100644
  
  	}
  
-@@ -50449,21 +50863,6 @@ class PointLightHelper extends Mesh {
+@@ -50449,21 +50904,6 @@ class PointLightHelper extends Mesh {
  
  		}
  
@@ -1164,7 +1045,7 @@ index 6a6e12a..f23f54c 100644
  	}
  
  }
-@@ -51248,6 +51647,7 @@ class ArrowHelper extends Object3D {
+@@ -51248,6 +51688,7 @@ class ArrowHelper extends Object3D {
  
  		this.type = 'ArrowHelper';
  
@@ -1172,6 +1053,33 @@ index 6a6e12a..f23f54c 100644
  		if ( _lineGeometry === undefined ) {
  
  			_lineGeometry = new BufferGeometry();
+@@ -51703,4 +52144,4 @@ if ( typeof window !== 'undefined' ) {
+ 
+ }
+ 
+-export { ACESFilmicToneMapping, AddEquation, AddOperation, AdditiveAnimationBlendMode, AdditiveBlending, AlphaFormat, AlwaysCompare, AlwaysDepth, AlwaysStencilFunc, AmbientLight, AnimationAction, AnimationClip, AnimationLoader, AnimationMixer, AnimationObjectGroup, AnimationUtils, ArcCurve, ArrayCamera, ArrowHelper, AttachedBindMode, Audio, AudioAnalyser, AudioContext, AudioListener, AudioLoader, AxesHelper, BackSide, BasicDepthPacking, BasicShadowMap, Bone, BooleanKeyframeTrack, Box2, Box3, Box3Helper, BoxGeometry, BoxHelper, BufferAttribute, BufferGeometry, BufferGeometryLoader, ByteType, Cache, Camera, CameraHelper, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CineonToneMapping, CircleGeometry, ClampToEdgeWrapping, Clock, Color, ColorKeyframeTrack, ColorManagement, CompressedArrayTexture, CompressedCubeTexture, CompressedTexture, CompressedTextureLoader, ConeGeometry, ConstantAlphaFactor, ConstantColorFactor, CubeCamera, CubeReflectionMapping, CubeRefractionMapping, CubeTexture, CubeTextureLoader, CubeUVReflectionMapping, CubicBezierCurve, CubicBezierCurve3, CubicInterpolant, CullFaceBack, CullFaceFront, CullFaceFrontBack, CullFaceNone, Curve, CurvePath, CustomBlending, CustomToneMapping, CylinderGeometry, Cylindrical, Data3DTexture, DataArrayTexture, DataTexture, DataTextureLoader, DataUtils, DecrementStencilOp, DecrementWrapStencilOp, DefaultLoadingManager, DepthFormat, DepthStencilFormat, DepthTexture, DetachedBindMode, DirectionalLight, DirectionalLightHelper, DiscreteInterpolant, DisplayP3ColorSpace, DodecahedronGeometry, DoubleSide, DstAlphaFactor, DstColorFactor, DynamicCopyUsage, DynamicDrawUsage, DynamicReadUsage, EdgesGeometry, EllipseCurve, EqualCompare, EqualDepth, EqualStencilFunc, EquirectangularReflectionMapping, EquirectangularRefractionMapping, Euler, EventDispatcher, ExtrudeGeometry, FileLoader, Float16BufferAttribute, Float32BufferAttribute, Float64BufferAttribute, FloatType, Fog, FogExp2, FramebufferTexture, FrontSide, Frustum, GLBufferAttribute, GLSL1, GLSL3, GreaterCompare, GreaterDepth, GreaterEqualCompare, GreaterEqualDepth, GreaterEqualStencilFunc, GreaterStencilFunc, GridHelper, Group, HalfFloatType, HemisphereLight, HemisphereLightHelper, IcosahedronGeometry, ImageBitmapLoader, ImageLoader, ImageUtils, IncrementStencilOp, IncrementWrapStencilOp, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntType, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InvertStencilOp, KeepStencilOp, KeyframeTrack, LOD, LatheGeometry, Layers, LessCompare, LessDepth, LessEqualCompare, LessEqualDepth, LessEqualStencilFunc, LessStencilFunc, Light, LightProbe, Line, Line3, LineBasicMaterial, LineCurve, LineCurve3, LineDashedMaterial, LineLoop, LineSegments, LinearDisplayP3ColorSpace, LinearEncoding, LinearFilter, LinearInterpolant, LinearMipMapLinearFilter, LinearMipMapNearestFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, LinearSRGBColorSpace, LinearToneMapping, LinearTransfer, Loader, LoaderUtils, LoadingManager, LoopOnce, LoopPingPong, LoopRepeat, LuminanceAlphaFormat, LuminanceFormat, MOUSE, Material, MaterialLoader, MathUtils, Matrix3, Matrix4, MaxEquation, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshLambertMaterial, MeshMatcapMaterial, MeshNormalMaterial, MeshPhongMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MeshToonMaterial, MinEquation, MirroredRepeatWrapping, MixOperation, MultiplyBlending, MultiplyOperation, NearestFilter, NearestMipMapLinearFilter, NearestMipMapNearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, NeverCompare, NeverDepth, NeverStencilFunc, NoBlending, NoColorSpace, NoToneMapping, NormalAnimationBlendMode, NormalBlending, NotEqualCompare, NotEqualDepth, NotEqualStencilFunc, NumberKeyframeTrack, Object3D, ObjectLoader, ObjectSpaceNormalMap, OctahedronGeometry, OneFactor, OneMinusConstantAlphaFactor, OneMinusConstantColorFactor, OneMinusDstAlphaFactor, OneMinusDstColorFactor, OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, OrthographicCamera, P3Primaries, PCFShadowMap, PCFSoftShadowMap, PMREMGenerator, Path, PerspectiveCamera, Plane, PlaneGeometry, PlaneHelper, PointLight, PointLightHelper, Points, PointsMaterial, PolarGridHelper, PolyhedronGeometry, PositionalAudio, PropertyBinding, PropertyMixer, QuadraticBezierCurve, QuadraticBezierCurve3, Quaternion, QuaternionKeyframeTrack, QuaternionLinearInterpolant, RED_GREEN_RGTC2_Format, RED_RGTC1_Format, REVISION, RGBADepthPacking, RGBAFormat, RGBAIntegerFormat, RGBA_ASTC_10x10_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_BPTC_Format, RGBA_ETC2_EAC_Format, RGBA_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGB_PVRTC_2BPPV1_Format, RGB_PVRTC_4BPPV1_Format, RGB_S3TC_DXT1_Format, RGFormat, RGIntegerFormat, RawShaderMaterial, Ray, Raycaster, Rec709Primaries, RectAreaLight, RedFormat, RedIntegerFormat, ReinhardToneMapping, RenderTarget, RepeatWrapping, ReplaceStencilOp, ReverseSubtractEquation, RingGeometry, SIGNED_RED_GREEN_RGTC2_Format, SIGNED_RED_RGTC1_Format, SRGBColorSpace, SRGBTransfer, Scene, ShaderChunk, ShaderLib, ShaderMaterial, ShadowMaterial, Shape, ShapeGeometry, ShapePath, ShapeUtils, ShortType, Skeleton, SkeletonHelper, SkinnedMesh, Source, Sphere, SphereGeometry, Spherical, SphericalHarmonics3, SplineCurve, SpotLight, SpotLightHelper, Sprite, SpriteMaterial, SrcAlphaFactor, SrcAlphaSaturateFactor, SrcColorFactor, StaticCopyUsage, StaticDrawUsage, StaticReadUsage, StereoCamera, StreamCopyUsage, StreamDrawUsage, StreamReadUsage, StringKeyframeTrack, SubtractEquation, SubtractiveBlending, TOUCH, TangentSpaceNormalMap, TetrahedronGeometry, Texture, TextureLoader, TorusGeometry, TorusKnotGeometry, Triangle, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, TubeGeometry, TwoPassDoubleSide, UVMapping, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Uniform, UniformsGroup, UniformsLib, UniformsUtils, UnsignedByteType, UnsignedInt248Type, UnsignedIntType, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedShortType, VSMShadowMap, Vector2, Vector3, Vector4, VectorKeyframeTrack, VideoTexture, WebGL1Renderer, WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLCoordinateSystem, WebGLCubeRenderTarget, WebGLMultipleRenderTargets, WebGLRenderTarget, WebGLRenderer, WebGLUtils, WebGPUCoordinateSystem, WireframeGeometry, WrapAroundEnding, ZeroCurvatureEnding, ZeroFactor, ZeroSlopeEnding, ZeroStencilOp, _SRGBAFormat, createCanvasElement, sRGBEncoding };
++export { ACESFilmicToneMapping,TextureUtils, AddEquation, AddOperation, AdditiveAnimationBlendMode, AdditiveBlending, AlphaFormat, AlwaysCompare, AlwaysDepth, AlwaysStencilFunc, AmbientLight, AnimationAction, AnimationClip, AnimationLoader, AnimationMixer, AnimationObjectGroup, AnimationUtils, ArcCurve, ArrayCamera, ArrowHelper, AttachedBindMode, Audio, AudioAnalyser, AudioContext, AudioListener, AudioLoader, AxesHelper, BackSide, BasicDepthPacking, BasicShadowMap, Bone, BooleanKeyframeTrack, Box2, Box3, Box3Helper, BoxGeometry, BoxHelper, BufferAttribute, BufferGeometry, BufferGeometryLoader, ByteType, Cache, Camera, CameraHelper, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CineonToneMapping, CircleGeometry, ClampToEdgeWrapping, Clock, Color, ColorKeyframeTrack, ColorManagement, CompressedArrayTexture, CompressedCubeTexture, CompressedTexture, CompressedTextureLoader, ConeGeometry, ConstantAlphaFactor, ConstantColorFactor, CubeCamera, CubeReflectionMapping, CubeRefractionMapping, CubeTexture, CubeTextureLoader, CubeUVReflectionMapping, CubicBezierCurve, CubicBezierCurve3, CubicInterpolant, CullFaceBack, CullFaceFront, CullFaceFrontBack, CullFaceNone, Curve, CurvePath, CustomBlending, CustomToneMapping, CylinderGeometry, Cylindrical, Data3DTexture, DataArrayTexture, DataTexture, DataTextureLoader, DataUtils, DecrementStencilOp, DecrementWrapStencilOp, DefaultLoadingManager, DepthFormat, DepthStencilFormat, DepthTexture, DetachedBindMode, DirectionalLight, DirectionalLightHelper, DiscreteInterpolant, DisplayP3ColorSpace, DodecahedronGeometry, DoubleSide, DstAlphaFactor, DstColorFactor, DynamicCopyUsage, DynamicDrawUsage, DynamicReadUsage, EdgesGeometry, EllipseCurve, EqualCompare, EqualDepth, EqualStencilFunc, EquirectangularReflectionMapping, EquirectangularRefractionMapping, Euler, EventDispatcher, ExtrudeGeometry, FileLoader, Float16BufferAttribute, Float32BufferAttribute, Float64BufferAttribute, FloatType, Fog, FogExp2, FramebufferTexture, FrontSide, Frustum, GLBufferAttribute, GLSL1, GLSL3, GreaterCompare, GreaterDepth, GreaterEqualCompare, GreaterEqualDepth, GreaterEqualStencilFunc, GreaterStencilFunc, GridHelper, Group, HalfFloatType, HemisphereLight, HemisphereLightHelper, IcosahedronGeometry, ImageBitmapLoader, ImageLoader, ImageUtils, IncrementStencilOp, IncrementWrapStencilOp, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntType, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InvertStencilOp, KeepStencilOp, KeyframeTrack, LOD, LatheGeometry, Layers, LessCompare, LessDepth, LessEqualCompare, LessEqualDepth, LessEqualStencilFunc, LessStencilFunc, Light, LightProbe, Line, Line3, LineBasicMaterial, LineCurve, LineCurve3, LineDashedMaterial, LineLoop, LineSegments, LinearDisplayP3ColorSpace, LinearEncoding, LinearFilter, LinearInterpolant, LinearMipMapLinearFilter, LinearMipMapNearestFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, LinearSRGBColorSpace, LinearToneMapping, LinearTransfer, Loader, LoaderUtils, LoadingManager, LoopOnce, LoopPingPong, LoopRepeat, LuminanceAlphaFormat, LuminanceFormat, MOUSE, Material, MaterialLoader, MathUtils, Matrix3, Matrix4, MaxEquation, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshLambertMaterial, MeshMatcapMaterial, MeshNormalMaterial, MeshPhongMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MeshToonMaterial, MinEquation, MirroredRepeatWrapping, MixOperation, MultiplyBlending, MultiplyOperation, NearestFilter, NearestMipMapLinearFilter, NearestMipMapNearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, NeverCompare, NeverDepth, NeverStencilFunc, NoBlending, NoColorSpace, NoToneMapping, NormalAnimationBlendMode, NormalBlending, NotEqualCompare, NotEqualDepth, NotEqualStencilFunc, NumberKeyframeTrack, Object3D, ObjectLoader, ObjectSpaceNormalMap, OctahedronGeometry, OneFactor, OneMinusConstantAlphaFactor, OneMinusConstantColorFactor, OneMinusDstAlphaFactor, OneMinusDstColorFactor, OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, OrthographicCamera, P3Primaries, PCFShadowMap, PCFSoftShadowMap, PMREMGenerator, Path, PerspectiveCamera, Plane, PlaneGeometry, PlaneHelper, PointLight, PointLightHelper, Points, PointsMaterial, PolarGridHelper, PolyhedronGeometry, PositionalAudio, PropertyBinding, PropertyMixer, QuadraticBezierCurve, QuadraticBezierCurve3, Quaternion, QuaternionKeyframeTrack, QuaternionLinearInterpolant, RED_GREEN_RGTC2_Format, RED_RGTC1_Format, REVISION, RGBADepthPacking, RGBAFormat, RGBAIntegerFormat, RGBA_ASTC_10x10_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_BPTC_Format, RGBA_ETC2_EAC_Format, RGBA_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGB_PVRTC_2BPPV1_Format, RGB_PVRTC_4BPPV1_Format, RGB_S3TC_DXT1_Format, RGFormat, RGIntegerFormat, RawShaderMaterial, Ray, Raycaster, Rec709Primaries, RectAreaLight, RedFormat, RedIntegerFormat, ReinhardToneMapping, RenderTarget, RepeatWrapping, ReplaceStencilOp, ReverseSubtractEquation, RingGeometry, SIGNED_RED_GREEN_RGTC2_Format, SIGNED_RED_RGTC1_Format, SRGBColorSpace, SRGBTransfer, Scene, ShaderChunk, ShaderLib, ShaderMaterial, ShadowMaterial, Shape, ShapeGeometry, ShapePath, ShapeUtils, ShortType, Skeleton, SkeletonHelper, SkinnedMesh, Source, Sphere, SphereGeometry, Spherical, SphericalHarmonics3, SplineCurve, SpotLight, SpotLightHelper, Sprite, SpriteMaterial, SrcAlphaFactor, SrcAlphaSaturateFactor, SrcColorFactor, StaticCopyUsage, StaticDrawUsage, StaticReadUsage, StereoCamera, StreamCopyUsage, StreamDrawUsage, StreamReadUsage, StringKeyframeTrack, SubtractEquation, SubtractiveBlending, TOUCH, TangentSpaceNormalMap, TetrahedronGeometry, Texture, TextureLoader, TorusGeometry, TorusKnotGeometry, Triangle, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, TubeGeometry, TwoPassDoubleSide, UVMapping, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Uniform, UniformsGroup, UniformsLib, UniformsUtils, UnsignedByteType, UnsignedInt248Type, UnsignedIntType, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedShortType, VSMShadowMap, Vector2, Vector3, Vector4, VectorKeyframeTrack, VideoTexture, WebGL1Renderer, WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLCoordinateSystem, WebGLCubeRenderTarget, WebGLMultipleRenderTargets, WebGLRenderTarget, WebGLRenderer, WebGLUtils, WebGPUCoordinateSystem, WireframeGeometry, WrapAroundEnding, ZeroCurvatureEnding, ZeroFactor, ZeroSlopeEnding, ZeroStencilOp, _SRGBAFormat, createCanvasElement, sRGBEncoding };
+diff --git a/node_modules/three/examples/jsm/controls/OrbitControls.js b/node_modules/three/examples/jsm/controls/OrbitControls.js
+index de27a30..22612a5 100644
+--- a/node_modules/three/examples/jsm/controls/OrbitControls.js
++++ b/node_modules/three/examples/jsm/controls/OrbitControls.js
+@@ -410,6 +410,16 @@ class OrbitControls extends EventDispatcher {
+ 
+ 		}();
+ 
++		this.getSphericalDelta = function () {
++
++			return sphericalDelta;
++
++		}
++
++		this.getPanOffset = function () {
++			return panOffset;
++		}
++
+ 		this.dispose = function () {
+ 
+ 			scope.domElement.removeEventListener( 'contextmenu', onContextMenu );
 diff --git a/node_modules/three/examples/jsm/loaders/DRACOLoader.js b/node_modules/three/examples/jsm/loaders/DRACOLoader.js
 index 25fcfa2..4e90f43 100644
 --- a/node_modules/three/examples/jsm/loaders/DRACOLoader.js
@@ -1721,7 +1629,7 @@ index 25fcfa2..4e90f43 100644
  
  export { DRACOLoader };
 diff --git a/node_modules/three/examples/jsm/loaders/GLTFLoader.js b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
-index 8436a3d..28a9997 100644
+index 8436a3d..aceedc0 100644
 --- a/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 +++ b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 @@ -91,6 +91,13 @@ class GLTFLoader extends Loader {
@@ -1742,7 +1650,7 @@ index 8436a3d..28a9997 100644
  		}
  
  		if ( json.extensionsUsed ) {
-+      json.extensionsUsed.push("KHR_materials_unlit")
++      		json.extensionsUsed.push("KHR_materials_unlit")
  
  			for ( let i = 0; i < json.extensionsUsed.length; ++ i ) {
  
@@ -1766,6 +1674,668 @@ index 8436a3d..28a9997 100644
  
  		this.textureLoader.setCrossOrigin( this.options.crossOrigin );
  		this.textureLoader.setRequestHeader( this.options.requestHeader );
+diff --git a/node_modules/three/examples/jsm/loaders/KTX2Loader.js b/node_modules/three/examples/jsm/loaders/KTX2Loader.js
+index 3a2c1ca..b11ae74 100644
+--- a/node_modules/three/examples/jsm/loaders/KTX2Loader.js
++++ b/node_modules/three/examples/jsm/loaders/KTX2Loader.js
+@@ -9,6 +9,7 @@
+  * References:
+  * - KTX: http://github.khronos.org/KTX-Specification/
+  * - DFD: https://www.khronos.org/registry/DataFormat/specs/1.3/dataformat.1.3.html#basicdescriptor
++ * - BasisU HDR: https://github.com/BinomialLLC/basis_universal/wiki/UASTC-HDR-Texture-Specification-v1.0
+  */
+ 
+ import {
+@@ -17,27 +18,26 @@ import {
+ 	CompressedCubeTexture,
+ 	Data3DTexture,
+ 	DataTexture,
+-	DisplayP3ColorSpace,
+ 	FileLoader,
+ 	FloatType,
+ 	HalfFloatType,
+ 	NoColorSpace,
+ 	LinearFilter,
+ 	LinearMipmapLinearFilter,
+-	LinearDisplayP3ColorSpace,
+ 	LinearSRGBColorSpace,
+ 	Loader,
+ 	RedFormat,
++	RGB_BPTC_UNSIGNED_Format,
+ 	RGB_ETC1_Format,
+ 	RGB_ETC2_Format,
+ 	RGB_PVRTC_4BPPV1_Format,
+-	RGB_S3TC_DXT1_Format,
+ 	RGBA_ASTC_4x4_Format,
+ 	RGBA_ASTC_6x6_Format,
+ 	RGBA_BPTC_Format,
+ 	RGBA_ETC2_EAC_Format,
+ 	RGBA_PVRTC_4BPPV1_Format,
+ 	RGBA_S3TC_DXT5_Format,
++	RGBA_S3TC_DXT1_Format,
+ 	RGBAFormat,
+ 	RGFormat,
+ 	SRGBColorSpace,
+@@ -63,6 +63,7 @@ import {
+ 	VK_FORMAT_R8G8_UNORM,
+ 	VK_FORMAT_R8G8B8A8_SRGB,
+ 	VK_FORMAT_R8G8B8A8_UNORM,
++	VK_FORMAT_ASTC_4x4_SFLOAT_BLOCK_EXT,
+ 	VK_FORMAT_ASTC_6x6_SRGB_BLOCK,
+ 	VK_FORMAT_ASTC_6x6_UNORM_BLOCK,
+ 	KHR_DF_PRIMARIES_UNSPECIFIED,
+@@ -70,6 +71,7 @@ import {
+ 	KHR_DF_PRIMARIES_DISPLAYP3
+ } from '../libs/ktx-parse.module.js';
+ import { ZSTDDecoder } from '../libs/zstddec.module.js';
++import { DisplayP3ColorSpace, LinearDisplayP3ColorSpace } from '../math/ColorSpaces.js';
+ 
+ const _taskCache = new WeakMap();
+ 
+@@ -120,23 +122,42 @@ class KTX2Loader extends Loader {
+ 
+ 	}
+ 
++	async detectSupportAsync( renderer ) {
++
++		this.workerConfig = {
++			astcSupported: await renderer.hasFeatureAsync( 'texture-compression-astc' ),
++			astcHDRSupported: false, // https://github.com/gpuweb/gpuweb/issues/3856
++			etc1Supported: await renderer.hasFeatureAsync( 'texture-compression-etc1' ),
++			etc2Supported: await renderer.hasFeatureAsync( 'texture-compression-etc2' ),
++			dxtSupported: await renderer.hasFeatureAsync( 'texture-compression-bc' ),
++			bptcSupported: await renderer.hasFeatureAsync( 'texture-compression-bptc' ),
++			pvrtcSupported: await renderer.hasFeatureAsync( 'texture-compression-pvrtc' )
++		};
++
++		return this;
++
++	}
++
+ 	detectSupport( renderer ) {
+ 
+ 		if ( renderer.isWebGPURenderer === true ) {
+ 
+ 			this.workerConfig = {
+ 				astcSupported: renderer.hasFeature( 'texture-compression-astc' ),
+-				etc1Supported: false,
++				astcHDRSupported: false, // https://github.com/gpuweb/gpuweb/issues/3856
++				etc1Supported: renderer.hasFeature( 'texture-compression-etc1' ),
+ 				etc2Supported: renderer.hasFeature( 'texture-compression-etc2' ),
+ 				dxtSupported: renderer.hasFeature( 'texture-compression-bc' ),
+-				bptcSupported: false,
+-				pvrtcSupported: false
++				bptcSupported: renderer.hasFeature( 'texture-compression-bptc' ),
++				pvrtcSupported: renderer.hasFeature( 'texture-compression-pvrtc' )
+ 			};
+ 
+ 		} else {
+ 
+ 			this.workerConfig = {
+ 				astcSupported: renderer.extensions.has( 'WEBGL_compressed_texture_astc' ),
++				astcHDRSupported: renderer.extensions.has( 'WEBGL_compressed_texture_astc' )
++					&& renderer.extensions.get( 'WEBGL_compressed_texture_astc' ).getSupportedProfiles().includes( 'hdr' ),
+ 				etc1Supported: renderer.extensions.has( 'WEBGL_compressed_texture_etc1' ),
+ 				etc2Supported: renderer.extensions.has( 'WEBGL_compressed_texture_etc' ),
+ 				dxtSupported: renderer.extensions.has( 'WEBGL_compressed_texture_s3tc' ),
+@@ -145,13 +166,6 @@ class KTX2Loader extends Loader {
+ 					|| renderer.extensions.has( 'WEBKIT_WEBGL_compressed_texture_pvrtc' )
+ 			};
+ 
+-			if ( renderer.capabilities.isWebGL2 ) {
+-
+-				// https://github.com/mrdoob/three.js/pull/22928
+-				this.workerConfig.etc1Supported = false;
+-
+-			}
+-
+ 		}
+ 
+ 		return this;
+@@ -183,6 +197,7 @@ class KTX2Loader extends Loader {
+ 					const body = [
+ 						'/* constants */',
+ 						'let _EngineFormat = ' + JSON.stringify( KTX2Loader.EngineFormat ),
++						'let _EngineType = ' + JSON.stringify( KTX2Loader.EngineType ),
+ 						'let _TranscoderFormat = ' + JSON.stringify( KTX2Loader.TranscoderFormat ),
+ 						'let _BasisFormat = ' + JSON.stringify( KTX2Loader.BasisFormat ),
+ 						'/* basis_transcoder.js */',
+@@ -243,43 +258,55 @@ class KTX2Loader extends Loader {
+ 
+ 		loader.load( url, ( buffer ) => {
+ 
+-			// Check for an existing task using this buffer. A transferred buffer cannot be transferred
+-			// again from this thread.
+-			if ( _taskCache.has( buffer ) ) {
++			this.parse( buffer, onLoad, onError );
+ 
+-				const cachedTask = _taskCache.get( buffer );
++		}, onProgress, onError );
+ 
+-				return cachedTask.promise.then( onLoad ).catch( onError );
++	}
+ 
+-			}
++	parse( buffer, onLoad, onError ) {
+ 
+-			this._createTexture( buffer )
+-				.then( ( texture ) => onLoad ? onLoad( texture ) : null )
+-				.catch( onError );
++		if ( this.workerConfig === null ) {
+ 
+-		}, onProgress, onError );
++			throw new Error( 'THREE.KTX2Loader: Missing initialization with `.detectSupport( renderer )`.' );
++
++		}
++
++		// Check for an existing task using this buffer. A transferred buffer cannot be transferred
++		// again from this thread.
++		if ( _taskCache.has( buffer ) ) {
++
++			const cachedTask = _taskCache.get( buffer );
++
++			return cachedTask.promise.then( onLoad ).catch( onError );
++
++		}
++
++		this._createTexture( buffer )
++			.then( ( texture ) => onLoad ? onLoad( texture ) : null )
++			.catch( onError );
+ 
+ 	}
+ 
+ 	_createTextureFrom( transcodeResult, container ) {
+ 
+-		const { faces, width, height, format, type, error, dfdFlags } = transcodeResult;
++		const { type: messageType, error, data: { faces, width, height, format, type, dfdFlags } } = transcodeResult;
+ 
+-		if ( type === 'error' ) return Promise.reject( error );
++		if ( messageType === 'error' ) return Promise.reject( error );
+ 
+ 		let texture;
+ 
+ 		if ( container.faceCount === 6 ) {
+ 
+-			texture = new CompressedCubeTexture( faces, format, UnsignedByteType );
++			texture = new CompressedCubeTexture( faces, format, type );
+ 
+ 		} else {
+ 
+ 			const mipmaps = faces[ 0 ].mipmaps;
+ 
+ 			texture = container.layerCount > 1
+-				? new CompressedArrayTexture( mipmaps, width, height, container.layerCount, format, UnsignedByteType )
+-				: new CompressedTexture( mipmaps, width, height, format, UnsignedByteType );
++				? new CompressedArrayTexture( mipmaps, width, height, container.layerCount, format, type )
++				: new CompressedTexture( mipmaps, width, height, format, type );
+ 
+ 		}
+ 
+@@ -304,7 +331,19 @@ class KTX2Loader extends Loader {
+ 
+ 		const container = read( new Uint8Array( buffer ) );
+ 
+-		if ( container.vkFormat !== VK_FORMAT_UNDEFINED ) {
++		// Basis UASTC HDR is a subset of ASTC, which can be transcoded efficiently
++		// to BC6H. To detect whether a KTX2 file uses Basis UASTC HDR, or default
++		// ASTC, inspect the DFD color model.
++		//
++		// Source: https://github.com/BinomialLLC/basis_universal/issues/381
++		const isBasisHDR = container.vkFormat === VK_FORMAT_ASTC_4x4_SFLOAT_BLOCK_EXT
++			&& container.dataFormatDescriptor[ 0 ].colorModel === 0xA7;
++
++		// If the device supports ASTC, Basis UASTC HDR requires no transcoder.
++		const needsTranscoder = container.vkFormat === VK_FORMAT_UNDEFINED
++			|| isBasisHDR && ! this.workerConfig.astcHDRSupported;
++
++		if ( ! needsTranscoder ) {
+ 
+ 			return createRawTexture( container );
+ 
+@@ -343,9 +382,11 @@ class KTX2Loader extends Loader {
+ 
+ KTX2Loader.BasisFormat = {
+ 	ETC1S: 0,
+-	UASTC_4x4: 1,
++	UASTC: 1,
++	UASTC_HDR: 2,
+ };
+ 
++// Source: https://github.com/BinomialLLC/basis_universal/blob/master/webgl/texture_test/index.html
+ KTX2Loader.TranscoderFormat = {
+ 	ETC1: 0,
+ 	ETC2: 1,
+@@ -364,11 +405,15 @@ KTX2Loader.TranscoderFormat = {
+ 	RGB565: 14,
+ 	BGR565: 15,
+ 	RGBA4444: 16,
++	BC6H: 22,
++	RGB_HALF: 24,
++	RGBA_HALF: 25,
+ };
+ 
+ KTX2Loader.EngineFormat = {
+ 	RGBAFormat: RGBAFormat,
+ 	RGBA_ASTC_4x4_Format: RGBA_ASTC_4x4_Format,
++	RGB_BPTC_UNSIGNED_Format: RGB_BPTC_UNSIGNED_Format,
+ 	RGBA_BPTC_Format: RGBA_BPTC_Format,
+ 	RGBA_ETC2_EAC_Format: RGBA_ETC2_EAC_Format,
+ 	RGBA_PVRTC_4BPPV1_Format: RGBA_PVRTC_4BPPV1_Format,
+@@ -376,9 +421,14 @@ KTX2Loader.EngineFormat = {
+ 	RGB_ETC1_Format: RGB_ETC1_Format,
+ 	RGB_ETC2_Format: RGB_ETC2_Format,
+ 	RGB_PVRTC_4BPPV1_Format: RGB_PVRTC_4BPPV1_Format,
+-	RGB_S3TC_DXT1_Format: RGB_S3TC_DXT1_Format,
++	RGBA_S3TC_DXT1_Format: RGBA_S3TC_DXT1_Format,
+ };
+ 
++KTX2Loader.EngineType = {
++	UnsignedByteType: UnsignedByteType,
++	HalfFloatType: HalfFloatType,
++	FloatType: FloatType,
++};
+ 
+ /* WEB WORKER */
+ 
+@@ -389,6 +439,7 @@ KTX2Loader.BasisWorker = function () {
+ 	let BasisModule;
+ 
+ 	const EngineFormat = _EngineFormat; // eslint-disable-line no-undef
++	const EngineType = _EngineType; // eslint-disable-line no-undef
+ 	const TranscoderFormat = _TranscoderFormat; // eslint-disable-line no-undef
+ 	const BasisFormat = _BasisFormat; // eslint-disable-line no-undef
+ 
+@@ -408,9 +459,9 @@ KTX2Loader.BasisWorker = function () {
+ 
+ 					try {
+ 
+-						const { faces, buffers, width, height, hasAlpha, format, dfdFlags } = transcode( message.buffer );
++						const { faces, buffers, width, height, hasAlpha, format, type, dfdFlags } = transcode( message.buffer );
+ 
+-						self.postMessage( { type: 'transcode', id: message.id, faces, width, height, hasAlpha, format, dfdFlags }, buffers );
++						self.postMessage( { type: 'transcode', id: message.id, data: { faces, width, height, hasAlpha, format, type, dfdFlags } }, buffers );
+ 
+ 					} catch ( error ) {
+ 
+@@ -466,7 +517,26 @@ KTX2Loader.BasisWorker = function () {
+ 
+ 		}
+ 
+-		const basisFormat = ktx2File.isUASTC() ? BasisFormat.UASTC_4x4 : BasisFormat.ETC1S;
++		let basisFormat;
++
++		if ( ktx2File.isUASTC() ) {
++
++			basisFormat = BasisFormat.UASTC;
++
++		} else if ( ktx2File.isETC1S() ) {
++
++			basisFormat = BasisFormat.ETC1S;
++
++		} else if ( ktx2File.isHDR() ) {
++
++			basisFormat = BasisFormat.UASTC_HDR;
++
++		} else {
++
++			throw new Error( 'THREE.KTX2Loader: Unknown Basis encoding' );
++
++		}
++
+ 		const width = ktx2File.getWidth();
+ 		const height = ktx2File.getHeight();
+ 		const layerCount = ktx2File.getLayers() || 1;
+@@ -475,7 +545,7 @@ KTX2Loader.BasisWorker = function () {
+ 		const hasAlpha = ktx2File.getHasAlpha();
+ 		const dfdFlags = ktx2File.getDFDFlags();
+ 
+-		const { transcoderFormat, engineFormat } = getTranscoderFormat( basisFormat, width, height, hasAlpha );
++		const { transcoderFormat, engineFormat, engineType } = getTranscoderFormat( basisFormat, width, height, hasAlpha );
+ 
+ 		if ( ! width || ! height || ! levelCount ) {
+ 
+@@ -529,9 +599,15 @@ KTX2Loader.BasisWorker = function () {
+ 
+ 					}
+ 
+-					const dst = new Uint8Array( ktx2File.getImageTranscodedSizeInBytes( mip, layer, 0, transcoderFormat ) );
++					let dst = new Uint8Array( ktx2File.getImageTranscodedSizeInBytes( mip, layer, 0, transcoderFormat ) );
+ 					const status = ktx2File.transcodeImage( dst, mip, layer, face, transcoderFormat, 0, - 1, - 1 );
+ 
++					if ( engineType === EngineType.HalfFloatType ) {
++
++						dst = new Uint16Array( dst.buffer, dst.byteOffset, dst.byteLength / Uint16Array.BYTES_PER_ELEMENT );
++
++					}
++
+ 					if ( ! status ) {
+ 
+ 						cleanup();
+@@ -550,122 +626,159 @@ KTX2Loader.BasisWorker = function () {
+ 
+ 			}
+ 
+-			faces.push( { mipmaps, width, height, format: engineFormat } );
++			faces.push( { mipmaps, width, height, format: engineFormat, type: engineType } );
+ 
+ 		}
+ 
+ 		cleanup();
+ 
+-		return { faces, buffers, width, height, hasAlpha, format: engineFormat, dfdFlags };
++		return { faces, buffers, width, height, hasAlpha, dfdFlags, format: engineFormat, type: engineType };
+ 
+ 	}
+ 
+ 	//
+ 
+-	// Optimal choice of a transcoder target format depends on the Basis format (ETC1S or UASTC),
+-	// device capabilities, and texture dimensions. The list below ranks the formats separately
+-	// for ETC1S and UASTC.
++	// Optimal choice of a transcoder target format depends on the Basis format (ETC1S, UASTC, or
++	// UASTC HDR), device capabilities, and texture dimensions. The list below ranks the formats
++	// separately for each format. Currently, priority is assigned based on:
++	//
++	//   high quality > low quality > uncompressed
+ 	//
+-	// In some cases, transcoding UASTC to RGBA32 might be preferred for higher quality (at
+-	// significant memory cost) compared to ETC1/2, BC1/3, and PVRTC. The transcoder currently
+-	// chooses RGBA32 only as a last resort and does not expose that option to the caller.
++	// Prioritization may be revisited, or exposed for configuration, in the future.
++	//
++	// Reference: https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuide.md
+ 	const FORMAT_OPTIONS = [
+ 		{
+ 			if: 'astcSupported',
+-			basisFormat: [ BasisFormat.UASTC_4x4 ],
++			basisFormat: [ BasisFormat.UASTC ],
+ 			transcoderFormat: [ TranscoderFormat.ASTC_4x4, TranscoderFormat.ASTC_4x4 ],
+ 			engineFormat: [ EngineFormat.RGBA_ASTC_4x4_Format, EngineFormat.RGBA_ASTC_4x4_Format ],
++			engineType: [ EngineType.UnsignedByteType ],
+ 			priorityETC1S: Infinity,
+ 			priorityUASTC: 1,
+ 			needsPowerOfTwo: false,
+ 		},
+ 		{
+ 			if: 'bptcSupported',
+-			basisFormat: [ BasisFormat.ETC1S, BasisFormat.UASTC_4x4 ],
++			basisFormat: [ BasisFormat.ETC1S, BasisFormat.UASTC ],
+ 			transcoderFormat: [ TranscoderFormat.BC7_M5, TranscoderFormat.BC7_M5 ],
+ 			engineFormat: [ EngineFormat.RGBA_BPTC_Format, EngineFormat.RGBA_BPTC_Format ],
++			engineType: [ EngineType.UnsignedByteType ],
+ 			priorityETC1S: 3,
+ 			priorityUASTC: 2,
+ 			needsPowerOfTwo: false,
+ 		},
+ 		{
+ 			if: 'dxtSupported',
+-			basisFormat: [ BasisFormat.ETC1S, BasisFormat.UASTC_4x4 ],
++			basisFormat: [ BasisFormat.ETC1S, BasisFormat.UASTC ],
+ 			transcoderFormat: [ TranscoderFormat.BC1, TranscoderFormat.BC3 ],
+-			engineFormat: [ EngineFormat.RGB_S3TC_DXT1_Format, EngineFormat.RGBA_S3TC_DXT5_Format ],
++			engineFormat: [ EngineFormat.RGBA_S3TC_DXT1_Format, EngineFormat.RGBA_S3TC_DXT5_Format ],
++			engineType: [ EngineType.UnsignedByteType ],
+ 			priorityETC1S: 4,
+ 			priorityUASTC: 5,
+ 			needsPowerOfTwo: false,
+ 		},
+ 		{
+ 			if: 'etc2Supported',
+-			basisFormat: [ BasisFormat.ETC1S, BasisFormat.UASTC_4x4 ],
++			basisFormat: [ BasisFormat.ETC1S, BasisFormat.UASTC ],
+ 			transcoderFormat: [ TranscoderFormat.ETC1, TranscoderFormat.ETC2 ],
+ 			engineFormat: [ EngineFormat.RGB_ETC2_Format, EngineFormat.RGBA_ETC2_EAC_Format ],
++			engineType: [ EngineType.UnsignedByteType ],
+ 			priorityETC1S: 1,
+ 			priorityUASTC: 3,
+ 			needsPowerOfTwo: false,
+ 		},
+ 		{
+ 			if: 'etc1Supported',
+-			basisFormat: [ BasisFormat.ETC1S, BasisFormat.UASTC_4x4 ],
++			basisFormat: [ BasisFormat.ETC1S, BasisFormat.UASTC ],
+ 			transcoderFormat: [ TranscoderFormat.ETC1 ],
+ 			engineFormat: [ EngineFormat.RGB_ETC1_Format ],
++			engineType: [ EngineType.UnsignedByteType ],
+ 			priorityETC1S: 2,
+ 			priorityUASTC: 4,
+ 			needsPowerOfTwo: false,
+ 		},
+ 		{
+ 			if: 'pvrtcSupported',
+-			basisFormat: [ BasisFormat.ETC1S, BasisFormat.UASTC_4x4 ],
++			basisFormat: [ BasisFormat.ETC1S, BasisFormat.UASTC ],
+ 			transcoderFormat: [ TranscoderFormat.PVRTC1_4_RGB, TranscoderFormat.PVRTC1_4_RGBA ],
+ 			engineFormat: [ EngineFormat.RGB_PVRTC_4BPPV1_Format, EngineFormat.RGBA_PVRTC_4BPPV1_Format ],
++			engineType: [ EngineType.UnsignedByteType ],
+ 			priorityETC1S: 5,
+ 			priorityUASTC: 6,
+ 			needsPowerOfTwo: true,
+ 		},
+-	];
++		{
++			if: 'bptcSupported',
++			basisFormat: [ BasisFormat.UASTC_HDR ],
++			transcoderFormat: [ TranscoderFormat.BC6H ],
++			engineFormat: [ EngineFormat.RGB_BPTC_UNSIGNED_Format ],
++			engineType: [ EngineType.HalfFloatType ],
++			priorityHDR: 1,
++			needsPowerOfTwo: false,
++		},
+ 
+-	const ETC1S_OPTIONS = FORMAT_OPTIONS.sort( function ( a, b ) {
++		// Uncompressed fallbacks.
+ 
+-		return a.priorityETC1S - b.priorityETC1S;
++		{
++			basisFormat: [ BasisFormat.ETC1S, BasisFormat.UASTC ],
++			transcoderFormat: [ TranscoderFormat.RGBA32, TranscoderFormat.RGBA32 ],
++			engineFormat: [ EngineFormat.RGBAFormat, EngineFormat.RGBAFormat ],
++			engineType: [ EngineType.UnsignedByteType, EngineType.UnsignedByteType ],
++			priorityETC1S: 100,
++			priorityUASTC: 100,
++			needsPowerOfTwo: false,
++		},
++		{
++			basisFormat: [ BasisFormat.UASTC_HDR ],
++			transcoderFormat: [ TranscoderFormat.RGBA_HALF ],
++			engineFormat: [ EngineFormat.RGBAFormat ],
++			engineType: [ EngineType.HalfFloatType ],
++			priorityHDR: 100,
++			needsPowerOfTwo: false,
++		}
++	];
+ 
+-	} );
+-	const UASTC_OPTIONS = FORMAT_OPTIONS.sort( function ( a, b ) {
++	const OPTIONS = {
++		// TODO: For ETC1S we intentionally sort by _UASTC_ priority, preserving
++		// a historical accident shown to avoid performance pitfalls for Linux with
++		// Firefox & AMD GPU (RadeonSI). Further work needed.
++		// See https://github.com/mrdoob/three.js/pull/29730.
++		[ BasisFormat.ETC1S ]: FORMAT_OPTIONS
++			.filter( ( opt ) => opt.basisFormat.includes( BasisFormat.ETC1S ) )
++			.sort( ( a, b ) => a.priorityUASTC - b.priorityUASTC ),
+ 
+-		return a.priorityUASTC - b.priorityUASTC;
++		[ BasisFormat.UASTC ]: FORMAT_OPTIONS
++			.filter( ( opt ) => opt.basisFormat.includes( BasisFormat.UASTC ) )
++			.sort( ( a, b ) => a.priorityUASTC - b.priorityUASTC ),
+ 
+-	} );
++		[ BasisFormat.UASTC_HDR ]: FORMAT_OPTIONS
++			.filter( ( opt ) => opt.basisFormat.includes( BasisFormat.UASTC_HDR ) )
++			.sort( ( a, b ) => a.priorityHDR - b.priorityHDR ),
++	};
+ 
+ 	function getTranscoderFormat( basisFormat, width, height, hasAlpha ) {
+ 
+-		let transcoderFormat;
+-		let engineFormat;
+-
+-		const options = basisFormat === BasisFormat.ETC1S ? ETC1S_OPTIONS : UASTC_OPTIONS;
++		const options = OPTIONS[ basisFormat ];
+ 
+ 		for ( let i = 0; i < options.length; i ++ ) {
+ 
+ 			const opt = options[ i ];
+ 
+-			if ( ! config[ opt.if ] ) continue;
++			if ( opt.if && ! config[ opt.if ] ) continue;
+ 			if ( ! opt.basisFormat.includes( basisFormat ) ) continue;
+ 			if ( hasAlpha && opt.transcoderFormat.length < 2 ) continue;
+ 			if ( opt.needsPowerOfTwo && ! ( isPowerOfTwo( width ) && isPowerOfTwo( height ) ) ) continue;
+ 
+-			transcoderFormat = opt.transcoderFormat[ hasAlpha ? 1 : 0 ];
+-			engineFormat = opt.engineFormat[ hasAlpha ? 1 : 0 ];
++			const transcoderFormat = opt.transcoderFormat[ hasAlpha ? 1 : 0 ];
++			const engineFormat = opt.engineFormat[ hasAlpha ? 1 : 0 ];
++			const engineType = opt.engineType[ 0 ];
+ 
+-			return { transcoderFormat, engineFormat };
++			return { transcoderFormat, engineFormat, engineType };
+ 
+ 		}
+ 
+-		console.warn( 'THREE.KTX2Loader: No suitable compressed texture format found. Decoding to RGBA32.' );
+-
+-		transcoderFormat = TranscoderFormat.RGBA32;
+-		engineFormat = EngineFormat.RGBAFormat;
+-
+-		return { transcoderFormat, engineFormat };
++		throw new Error( 'THREE.KTX2Loader: Failed to identify transcoding target.' );
+ 
+ 	}
+ 
+@@ -710,8 +823,7 @@ KTX2Loader.BasisWorker = function () {
+ 
+ };
+ 
+-//
+-// Parsing for non-Basis textures. These textures are may have supercompression
++// Parsing for non-Basis textures. These textures may have supercompression
+ // like Zstd, but they do not require transcoding.
+ 
+ const UNCOMPRESSED_FORMATS = new Set( [ RGBAFormat, RGFormat, RedFormat ] );
+@@ -733,6 +845,7 @@ const FORMAT_MAP = {
+ 	[ VK_FORMAT_R8_SRGB ]: RedFormat,
+ 	[ VK_FORMAT_R8_UNORM ]: RedFormat,
+ 
++	[ VK_FORMAT_ASTC_4x4_SFLOAT_BLOCK_EXT ]: RGBA_ASTC_4x4_Format,
+ 	[ VK_FORMAT_ASTC_6x6_SRGB_BLOCK ]: RGBA_ASTC_6x6_Format,
+ 	[ VK_FORMAT_ASTC_6x6_UNORM_BLOCK ]: RGBA_ASTC_6x6_Format,
+ 
+@@ -755,6 +868,7 @@ const TYPE_MAP = {
+ 	[ VK_FORMAT_R8_SRGB ]: UnsignedByteType,
+ 	[ VK_FORMAT_R8_UNORM ]: UnsignedByteType,
+ 
++	[ VK_FORMAT_ASTC_4x4_SFLOAT_BLOCK_EXT ]: HalfFloatType,
+ 	[ VK_FORMAT_ASTC_6x6_SRGB_BLOCK ]: UnsignedByteType,
+ 	[ VK_FORMAT_ASTC_6x6_UNORM_BLOCK ]: UnsignedByteType,
+ 
+@@ -865,8 +979,8 @@ async function createRawTexture( container ) {
+ 	if ( UNCOMPRESSED_FORMATS.has( FORMAT_MAP[ vkFormat ] ) ) {
+ 
+ 		texture = container.pixelDepth === 0
+-		? new DataTexture( mipmaps[ 0 ].data, container.pixelWidth, container.pixelHeight )
+-		: new Data3DTexture( mipmaps[ 0 ].data, container.pixelWidth, container.pixelHeight, container.pixelDepth );
++			? new DataTexture( mipmaps[ 0 ].data, container.pixelWidth, container.pixelHeight )
++			: new Data3DTexture( mipmaps[ 0 ].data, container.pixelWidth, container.pixelHeight, container.pixelDepth );
+ 
+ 	} else {
+ 
+@@ -874,6 +988,9 @@ async function createRawTexture( container ) {
+ 
+ 		texture = new CompressedTexture( mipmaps, container.pixelWidth, container.pixelHeight );
+ 
++		texture.minFilter = mipmaps.length === 1 ? LinearFilter : LinearMipmapLinearFilter;
++		texture.magFilter = LinearFilter;
++
+ 	}
+ 
+ 	texture.mipmaps = mipmaps;
+diff --git a/node_modules/three/examples/jsm/math/ColorSpaces.js b/node_modules/three/examples/jsm/math/ColorSpaces.js
+new file mode 100644
+index 0000000..be48ef9
+--- /dev/null
++++ b/node_modules/three/examples/jsm/math/ColorSpaces.js
+@@ -0,0 +1,76 @@
++import { LinearTransfer, Matrix3, SRGBTransfer } from 'three';
++
++// Reference: http://www.russellcottrell.com/photo/matrixCalculator.htm
++
++const P3_PRIMARIES = [ 0.680, 0.320, 0.265, 0.690, 0.150, 0.060 ];
++const P3_LUMINANCE_COEFFICIENTS = [ 0.2289, 0.6917, 0.0793 ];
++const REC2020_PRIMARIES = [ 0.708, 0.292, 0.170, 0.797, 0.131, 0.046 ];
++const REC2020_LUMINANCE_COEFFICIENTS = [ 0.2627, 0.6780, 0.0593 ];
++const D65 = [ 0.3127, 0.3290 ];
++
++/******************************************************************************
++ * Display P3 definitions
++ */
++
++const LINEAR_DISPLAY_P3_TO_XYZ = /*@__PURE__*/ new Matrix3().set(
++	0.4865709, 0.2656677, 0.1982173,
++	0.2289746, 0.6917385, 0.0792869,
++	0.0000000, 0.0451134, 1.0439444
++);
++
++const XYZ_TO_LINEAR_DISPLAY_P3 = /*@__PURE__*/ new Matrix3().set(
++	2.4934969, - 0.9313836, - 0.4027108,
++	- 0.8294890, 1.7626641, 0.0236247,
++	0.0358458, - 0.0761724, 0.9568845
++);
++
++export const DisplayP3ColorSpace = 'display-p3';
++export const LinearDisplayP3ColorSpace = 'display-p3-linear';
++
++export const DisplayP3ColorSpaceImpl = {
++	primaries: P3_PRIMARIES,
++	whitePoint: D65,
++	transfer: SRGBTransfer,
++	toXYZ: LINEAR_DISPLAY_P3_TO_XYZ,
++	fromXYZ: XYZ_TO_LINEAR_DISPLAY_P3,
++	luminanceCoefficients: P3_LUMINANCE_COEFFICIENTS,
++	outputColorSpaceConfig: { drawingBufferColorSpace: DisplayP3ColorSpace }
++};
++
++export const LinearDisplayP3ColorSpaceImpl = {
++	primaries: P3_PRIMARIES,
++	whitePoint: D65,
++	transfer: LinearTransfer,
++	toXYZ: LINEAR_DISPLAY_P3_TO_XYZ,
++	fromXYZ: XYZ_TO_LINEAR_DISPLAY_P3,
++	luminanceCoefficients: P3_LUMINANCE_COEFFICIENTS,
++	workingColorSpaceConfig: { unpackColorSpace: DisplayP3ColorSpace },
++	outputColorSpaceConfig: { drawingBufferColorSpace: DisplayP3ColorSpace }
++};
++
++/******************************************************************************
++ * Rec. 2020 definitions
++ */
++
++const LINEAR_REC2020_TO_XYZ = /*@__PURE__*/ new Matrix3().set(
++	0.6369580, 0.1446169, 0.1688810,
++	0.2627002, 0.6779981, 0.0593017,
++	0.0000000, 0.0280727, 1.0609851
++);
++
++const XYZ_TO_LINEAR_REC2020 = /*@__PURE__*/ new Matrix3().set(
++	1.7166512, - 0.3556708, - 0.2533663,
++	- 0.6666844, 1.6164812, 0.0157685,
++	0.0176399, - 0.0427706, 0.9421031
++);
++
++export const LinearRec2020ColorSpace = 'rec2020-linear';
++
++export const LinearRec2020ColorSpaceImpl = {
++	primaries: REC2020_PRIMARIES,
++	whitePoint: D65,
++	transfer: LinearTransfer,
++	toXYZ: LINEAR_REC2020_TO_XYZ,
++	fromXYZ: XYZ_TO_LINEAR_REC2020,
++	luminanceCoefficients: REC2020_LUMINANCE_COEFFICIENTS,
++};
 diff --git a/node_modules/three/examples/jsm/objects/Water.js b/node_modules/three/examples/jsm/objects/Water.js
 index f59cccb..6b635bd 100644
 --- a/node_modules/three/examples/jsm/objects/Water.js
@@ -1796,6 +2366,24 @@ index f59cccb..6b635bd 100644
  	}
  
  }
+diff --git a/node_modules/three/examples/jsm/shaders/LuminosityHighPassShader.js b/node_modules/three/examples/jsm/shaders/LuminosityHighPassShader.js
+index 9f6445b..94b285c 100644
+--- a/node_modules/three/examples/jsm/shaders/LuminosityHighPassShader.js
++++ b/node_modules/three/examples/jsm/shaders/LuminosityHighPassShader.js
+@@ -51,11 +51,12 @@ const LuminosityHighPassShader = {
+ 
+ 			vec3 luma = vec3( 0.299, 0.587, 0.114 );
+ 
+-			float v = dot( texel.xyz, luma );
++			float v = dot( texel.xyz, luma ) * 10.0;
+ 
+ 			vec4 outputColor = vec4( defaultColor.rgb, defaultOpacity );
+ 
+ 			float alpha = smoothstep( luminosityThreshold, luminosityThreshold + smoothWidth, v );
++			// float alpha = step(luminosityThreshold, v);
+ 
+ 			gl_FragColor = mix( outputColor, texel, alpha );
+ 
 diff --git a/node_modules/three/src/lights/LightShadow.js b/node_modules/three/src/lights/LightShadow.js
 index f9a1dd1..1c98f8d 100644
 --- a/node_modules/three/src/lights/LightShadow.js

@@ -258,6 +258,11 @@ export default class KeyframeAnimation extends BaseAnimation {
       return this._updateToTime(deltaTime);
     }
 
+    // 单个时间的关键帧
+    if (this.tracks[0] && this.paused && this._currTime >= this.duration) {
+      return this._currTime;
+    }
+
     const { duration, loop, backToBegin } = this;
 
     let loopCount = this._loopCount;

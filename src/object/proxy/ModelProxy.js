@@ -140,7 +140,7 @@ export default class ModelProxy extends EffectProxy {
       // const { scene, animations } = await this.app.loader.load(url, this.name);
       // const sceneName = scene.name;
       // scene.name = this.id;
-      scene._createUniqueName();
+      if (scene && scene._createUniqueName) scene._createUniqueName();
       // scene.name = sceneName;
 
       // console.log(accessibleUrl, size, contentType);
@@ -165,6 +165,7 @@ export default class ModelProxy extends EffectProxy {
   }
 
   attachModel(model, animations) {
+    if(!model) return;
     this.specificationCheck(model);
     if (this.useStyle) {
       // 可修改材质
@@ -434,7 +435,8 @@ export default class ModelProxy extends EffectProxy {
       textLayer,
       guassianLayer,
       intsanceLayer,
-      twinIconLayer
+      twinIconLayer,
+      twinPanelIconLayer
     } = this.app.objects;
     const allChildren = [
       modelLayer,
@@ -445,7 +447,8 @@ export default class ModelProxy extends EffectProxy {
       textLayer,
       guassianLayer,
       intsanceLayer,
-      twinIconLayer
+      twinIconLayer,
+      twinPanelIconLayer
     ]
       .map(layers => layers.children)
       .flat();

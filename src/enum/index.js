@@ -22,7 +22,6 @@ import {
   // DisplayP3ColorSpace,
   // LinearDisplayP3ColorSpace
 } from 'three';
-import PathPointHeatMapNode from '../object/node/line/PathPointHeatMapNode';
 /**
  * @description 相机类型
  * @enum {string}
@@ -83,6 +82,7 @@ const AnimationType = {
 const ProxyMappingType = {
   base: 'Base',
   model: 'Model',
+  dxfModel: 'DxfModel',
   common: 'Common',
   ambientLight: 'AmbientLight',
   spotLight: 'SpotLight',
@@ -113,6 +113,7 @@ const ProxyMappingType = {
   group: 'Group',
   lightIcon: 'LightIcon',
   tileSet: 'TileSet',
+  pointCloud: 'PointCloud',
   text: 'TextProxy',
   smog: 'Smog',
   material: 'Material',
@@ -120,6 +121,7 @@ const ProxyMappingType = {
   guassianSplat: 'GuassianSplat',
   rectAreaLight: 'RectAreaLight',
   twinIcon: 'TwinIcon',
+  twinPanelIcon: 'TwinPanelIcon',
   // particle: 'Particle',
   particle: 'DirectionParticleEmitter',
   circularRepeatWall: 'CircularRepeatWall',
@@ -136,6 +138,7 @@ const ProxyMappingType = {
  */
 const NodeMappingType = {
   model: 'Model', // 模型
+  dxfModel: 'DxfModel', // dxf模型
   ambientLight: 'AmbientLight', // 环境光
   spotLight: 'SpotLight',
   hemiLight: 'HemisphereLight',
@@ -164,6 +167,7 @@ const NodeMappingType = {
   volumeLight: 'VolumeLight',
   group: 'Group',
   tileSet: 'TileSet',
+  pointCloud: 'PointCloud',
   text: 'Text',
   smog: 'Smog',
   material: 'Material',
@@ -171,6 +175,7 @@ const NodeMappingType = {
   // particle: 'Particle',
   rectAreaLight: 'RectAreaLight',
   twinIcon: 'TwinIcon',
+  twinPanelIcon: 'TwinPanelIcon',
   particle: 'DirectionParticleEmitter',
   circularRepeatWall: 'RepeatWall',
   barHeatMap: 'BarHeatMap',
@@ -196,6 +201,7 @@ const layerMappingType = {
   groupLayer: 'isGroup',
   layer: 'isLayer',
   tileSetLayer: 'is3dTiles',
+  pointCloudLayer: 'isPointCloud',
   textLayer: 'isText',
   projectLayer: 'isProjectVideo',
   guassianLayer: 'isGuassianSplat'
@@ -213,7 +219,8 @@ const StyleMappingType = {
   Icon: 'Icon', // 图标样式
   LightIcon: 'LightIcon', // 灯光图标样式
   Material: 'Standard',
-  TwinIcon: 'TwinIcon' // 孪生图标样式
+  TwinIcon: 'TwinIcon', // 孪生图标样式
+  TwinPanelIcon: 'TwinPanelIcon' // 孪生面板样式
 };
 
 /**

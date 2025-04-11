@@ -54,7 +54,7 @@ export default class BaseTrack {
     // 当前值
     this._currValue = 0;
     this.valueSize = this._getValueSize();
-    
+
     this.buffer = this._getBuffer();
     this._origIndex = 3;
     this._addIndex = 4;
@@ -64,10 +64,32 @@ export default class BaseTrack {
 
     if (this.target && this.target.isProxy) {
       const object = ObjectUtils.utilsFindParent(this.target, obj => !obj.parent);
-      object.one(_removeFromParentEvent.type, () => {
-        if (!this._isDisposed) this.owner.remove(this.id);
-      });
+      this.bindRemoveFromParentEvent(targetId, object);
+
+      if (this.target !== object && object.isLayer) {
+        this.bindRemoveFromParentEvent(targetId, this.target);
+      }
     }
+  }
+
+  bindRemoveFromParentEvent(targetId, object) {
+    object.one(_removeFromParentEvent.type, () => {
+      if (!this._isDisposed && !object._isBreakup && !object._signRemoveFromParent) {
+        const owner0 = this.owner;
+        this.owner.remove(this.id);
+
+        owner0.owner.app.eventsManger.emitDeleteTrackForObject3dEvent({
+          trackId: this.id,
+          animationId: owner0.id,
+          objectId: object.id,
+          targetId,
+          animationType: owner0.isStateAnimation ? 'state' : 'keyframe',
+          property: this.property
+        });
+
+        object._signRemoveFromParent = true;
+      }
+    });
   }
 
   _updateInterpolant() {
@@ -109,7 +131,7 @@ export default class BaseTrack {
     if (
       this.valueType === ValueTypes.Boolean ||
       this.valueType === ValueTypes.String ||
-      this.valueType === ValueTypes.Color || 
+      this.valueType === ValueTypes.Color ||
       this.valueType === ValueTypes.State
     ) {
       buffer = new Array(valueSize * 5);
@@ -219,10 +241,12 @@ export default class BaseTrack {
       this.list[el.id] = value;
     });
 
+    if (this.values.length === 1) this.saveOriginalState();
+
     return this;
   }
 
-   /**
+  /**
    * @description 移除属性内容
    * @param {object|Array<object>|string} values - 时间点内容
    */
@@ -305,7 +329,11 @@ export default class BaseTrack {
     const offset = accuIndex * stride + stride;
 
     for (let i = stride, e = stride + stride; i !== e; ++i) {
-      if (buffer[i] !== buffer[i + stride] || forceUpdate) {
+      if (
+        buffer[i] !== buffer[i + stride] ||
+        (this.propertyObject[this.propertyName] !== buffer[i + stride] && this.isStateTrack) ||
+        forceUpdate
+      ) {
         // 更新代理信息
         this.setCurrValue(buffer, offset);
         break;
@@ -349,11 +377,11 @@ export default class BaseTrack {
     } else if (this.valueType === ValueTypes.Color) {
       interpolant = new ColorLinearInterpolant(null, null, null, null);
       this._setIdentity = this._setAdditiveIdentityOther;
-    } 
+    }
     // else if (this.valueType === ValueTypes.State) {
     //   interpolant = null;
     //   this._setIdentity = null;
-    // } 
+    // }
     else {
       interpolant = new LinearInterpolant(null, null, null, null);
       this._setIdentity = this._setAdditiveIdentityNumeric;
@@ -372,7 +400,7 @@ export default class BaseTrack {
     }
 
     for (let i = 0; i !== stride; ++i) {
-        buffer[offset + i] = buffer[i];
+      buffer[offset + i] = buffer[i];
     }
   }
 

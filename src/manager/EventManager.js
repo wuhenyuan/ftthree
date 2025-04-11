@@ -15,7 +15,9 @@ import {
   _pointerUpEvent,
   _pointerMoveEvent,
   _pointerHoverEvent,
-  _removeFromParentEvent
+  _removeFromParentEvent,
+  _deleteTrackForObject3dEvent,
+  _iconSizeChangedEvent
 } from '../events';
 
 /**
@@ -54,10 +56,10 @@ export default class EventManager extends EventEmitter {
     this.emit(_sceneLoadingEvent.type, null, {
       progress: this.sceneLoadingProgress
     });
-    if (this.sceneLoadingProgress === 1.0){
+    if (this.sceneLoadingProgress === 1.0) {
       this.app.loader.progressManager.reset();
     }
- 
+
     console.log(`正在加载进度: ${parseInt(this.sceneLoadingProgress * 100, 10)}%`);
   }
 
@@ -72,7 +74,7 @@ export default class EventManager extends EventEmitter {
       this.emitClickSelectedEvent(result);
 
       // 触发内置绑定事件
-      if (results.length) {  
+      if (results.length) {
         for (let i = 0; i < results.length; i++) {
           const res = results[i];
           if (res.object) {
@@ -110,7 +112,7 @@ export default class EventManager extends EventEmitter {
    */
   emitHoverEvent(results) {
     if (!results.length) {
-      this.emitHoverOutEvent(new Set([...this.hovers.out, ...this.hovers.in])); 
+      this.emitHoverOutEvent(new Set([...this.hovers.out, ...this.hovers.in]));
     } else {
       const [result] = results;
       const inHovers = ObjectUtils.utilsFindParents(result.object, obj => {
@@ -125,10 +127,7 @@ export default class EventManager extends EventEmitter {
       });
       this.emitHoverOutEvent(outHovers);
 
-
       this.emitHoverInEvent(inHovers, result);
-
-     
     }
   }
 
@@ -195,16 +194,35 @@ export default class EventManager extends EventEmitter {
     }
   }
 
-    /**
+  /**
+   * 图标尺寸变化事件触发
+   *
+   * @param {object} object - 尺寸变化的对象
+   */
+  emitIconSizeChangedEvent(object) {
+    this.emit(_iconSizeChangedEvent.type, undefined, object);
+  }
+
+  /**
    * 触发物体被父级移除触发事件
    *
    * @param {proxy} context - 绑定事件的对象
    */
-    emitRemoveFromParentEvent(context) {
-      if (this.hasEvent(_removeFromParentEvent.type, context)) {
-        this.emit(_removeFromParentEvent.type, context);
-      }
+  emitRemoveFromParentEvent(context) {
+    if (this.hasEvent(_removeFromParentEvent.type, context)) {
+      this.emit(_removeFromParentEvent.type, context);
     }
+  }
+
+  /**
+   * 动画轨迹跟随对象同步删除时间
+   *
+   * @param {proxy} context - 绑定事件的对象
+   * @param {...any} args
+   */
+  emitDeleteTrackForObject3dEvent(...args) {
+    this.emit(_deleteTrackForObject3dEvent.type, null, ...args);
+  }
 
   /**
    * 触发对象矩阵变换开始触发事件
@@ -347,7 +365,6 @@ export default class EventManager extends EventEmitter {
       } else {
         this.tags.set(tag, fn);
       }
-      
     }
     const _event = this.getEventName(event, context);
 
@@ -405,7 +422,6 @@ export default class EventManager extends EventEmitter {
         ObjectUtils.utilsArrayRemoveNode(this.hovers.in, context);
       }
       if (event === _hoverOutEvent.type) {
-
         if (context._hover) {
           context._hover = false;
         }

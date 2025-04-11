@@ -2,7 +2,9 @@ import { LoadingManager, FileLoader, TextureLoader, VideoTexture } from 'three';
 import Hls from 'hls.js';
 import { _loadingError, _sceneLoadingEvent } from '../events';
 import GlbLayer from '../loadService/GlbLayer';
+import PlyLayer from '../loadService/PlyLayer';
 import FbxLayer from '../loadService/FbxLayer';
+import DxfLayer from '../loadService/DxfLayer';
 import TileSetLayer from '../loadService/TileSetLayer';
 import GuassianSplattingLayer from '../loadService/GaussianSplattingLayer';
 import { ObjectUtils, BaseUtils } from '../utils';
@@ -17,6 +19,7 @@ class LoaderManager {
     this.mainManager = new LoadingManager();
     this.createGlbLoader();
     this.fbxLoader = new FbxLayer(this.mainManager);
+    this.plyLoader = new PlyLayer(this.mainManager);
     this.tilesetLayer = new TileSetLayer(app);
     this.guassianSplattingLoader = new GuassianSplattingLayer(
       app.renderer,
@@ -25,6 +28,7 @@ class LoaderManager {
     );
     this.fileLoader = new FileLoader();
     this.textureLoader = new TextureLoader();
+    this.dxfLayer = new DxfLayer(app);
     this.progressManager = new LoadingProgressManager(app, this.mainManager);
     this._cache = new Map();
     this.hls = new Hls();
@@ -97,7 +101,13 @@ class LoaderManager {
           // 模型加载完成
           this.progressManager.onModelLoaded(_url);
 
-          if (!this.sceneInitializing) this.disposeGlbLoader(); // 使用结束释放
+          if (!this.sceneInitializing) {
+            this.glbLoader.__queueProgress++;
+            // 避免组成员的加载进程中被释放导致个别成员无法加载
+            if (this.glbLoader.__queueProgress === this.glbLoader.__queue) {
+              this.disposeGlbLoader(); // 使用结束释放
+            }
+          }
         };
 
         const onDecrypted = blob => {
@@ -113,6 +123,11 @@ class LoaderManager {
         };
 
         if (!this.glbLoader) this.createGlbLoader();
+        if (this.glbLoader && this.glbLoader.__queue === undefined && !this.sceneInitializing) {
+          this.glbLoader.__queue = 0;
+          this.glbLoader.__queueProgress = 0;
+        }
+        this.glbLoader.__queue++;
 
         result = this.glbLoader.addGltfModelAsync(_url, {
           onProgress,
@@ -125,6 +140,10 @@ class LoaderManager {
       case 'fbx':
         result = this.fbxLoader.addFBXModelAsync(_url);
         break;
+
+      // case 'ply':
+      //   result = this.plyLoader.addPlyModelAsync(_url);
+      //   break;
       case 'jpeg':
       case 'jpg':
       case 'png':
@@ -172,9 +191,13 @@ class LoaderManager {
         result = Promise.resolve(new VideoTexture(video));
         break;
       case 'splat':
-      case 'ply':
       case 'ksplat':
+      case 'ply':
         result = this.guassianSplattingLoader.addGuassianLayer(url) || Promise.resolve();
+        break;
+      case 'dxf':
+      case 'DXF':
+        result = this.dxfLayer.addDxfModelAsync(_url);
         break;
       default:
         // eslint-disable-next-line prefer-promise-reject-errors

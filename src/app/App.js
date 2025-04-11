@@ -57,6 +57,7 @@ import {
   KeyframeManager,
   StateManager
 } from '../manager';
+import { GLOW_LAYER } from '../config/LayerConfig';
 import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
 import { BaseUtils, ObjectUtils, SurveyLengthTool } from '../utils';
 import { ExtendPMREM } from '../environment';
@@ -88,6 +89,8 @@ class App {
      */
     this.REVISION = `1.0.0-alpha.0`;
 
+    this.enabled = true;
+
     const isDOM = dom instanceof HTMLElement;
     /**
      * @description 场景domElement对象
@@ -105,7 +108,7 @@ class App {
 
     this.materials = {};
     this.beforeRenders = {};
-    this.bloomLayer = createLayer(1);
+    this.bloomLayer = createLayer(GLOW_LAYER);
 
     /**
      * @description 动画控制器
@@ -130,7 +133,7 @@ class App {
 
     // 是否使用浏览器储存
     this.IDBStorageEnabled = true;
-    Cache.enabled = true;
+    Cache.enabled = false;
     this.cache = Cache; // 启用three的缓存
 
     this.fontCache = new Map();
@@ -236,6 +239,7 @@ class App {
     this.isOpenFrameLimited = false; // 是否开启帧率限制
 
     this.sceneRender = () => {
+      if (!this.enabled) return;
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
 
@@ -426,6 +430,15 @@ class App {
     return this.eventsManger;
   }
 
+  set enabled(value) {
+    this._enabled = value;
+    if (this.camera) this.camera.enabled = value;
+  }
+
+  get enabled() {
+    return this._enabled;
+  }
+
   /**
    * 初始化相机
    *
@@ -467,7 +480,7 @@ class App {
 
   // 初始化阴影刷新率
   initShadowRefreshRate(renderer) {
-    if (renderer.shadowRefreshRate !== undefined) {
+    if (renderer !== undefined && renderer.shadowRefreshRate !== undefined) {
       this.on(
         _sceneLoadingEvent.type,
         res => {
@@ -659,7 +672,8 @@ class App {
       tileSets = [],
       guassians = [],
       projectVideo = [],
-      particle = []
+      particle = [],
+      pointClouds = []
     } = params;
 
     const loading = res => {
@@ -673,17 +687,6 @@ class App {
       ? params.environment.weatherSystem.weather
       : undefined;
 
-    // const objects = models
-    //   .concat(tileSets)
-    //   .concat(guassians)
-    //   .concat(group)
-    //   .concat(icons)
-    //   .concat(layers)
-    //   .concat(effects)
-    //   .concat(texts)
-    //   .concat(spaceEffect || [])
-    //   .concat(projectVideo);
-
     let nonProjectVideoObjects;
     // 轻3d下只渲染图标
     if (this.simple3D.enabled) {
@@ -692,6 +695,7 @@ class App {
       nonProjectVideoObjects = models
         .concat(tileSets)
         .concat(guassians)
+        .concat(pointClouds)
         .concat(group)
         .concat(icons)
         .concat(layers)
@@ -1295,6 +1299,7 @@ class App {
 
   /**
    * 测量工具
+   *
    * @returns {SurveyLengthTool}
    */
   getSurveyLengthTool() {
