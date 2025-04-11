@@ -87,7 +87,7 @@ export default class MaterialPluginManager {
     // material.onBeforeCompile((parameters)=>{
     //   console.log("parameters",parameters)
     // })
-  
+
     // 修改上面的原方式bi不会出发重新编译，sdk可以触发
     this._previouslyOnBeforeCompile =
       material.onBeforeCompile.toString() === 'onBeforeCompile( /* shaderobject, renderer */ ) {}'
@@ -95,11 +95,11 @@ export default class MaterialPluginManager {
         : material.onBeforeCompile;
 
     // 重新绑定 onBeforeCompile
-    material.onBeforeCompile = (parameters) => {
+    material.onBeforeCompile = parameters => {
       // console.log("parameters", parameters); // 确保这里会打印
 
       if (this._previouslyOnBeforeCompile) {
-        this._previouslyOnBeforeCompile(parameters, this._renderer);
+        this._previouslyOnBeforeCompile.call(material, parameters, this._renderer);
       }
 
       this._handlePluginEventPrepareUniforms(parameters);
@@ -135,7 +135,6 @@ export default class MaterialPluginManager {
   getPluginByName(name) {
     return this._plugins.find(plugin => plugin.name === name) || null;
   }
-  
 
   // 添加插件
   _addPlugin(plugin) {
@@ -238,7 +237,10 @@ export default class MaterialPluginManager {
 
           const uniformType = generateUniformsType(uniform.type || uniform.size);
 
-          if (uniformType === 'sampler3D' && !this._fragmentDeclaration.includes('precision highp sampler3D;')) {
+          if (
+            uniformType === 'sampler3D' &&
+            !this._fragmentDeclaration.includes('precision highp sampler3D;')
+          ) {
             this._fragmentDeclaration = 'precision highp sampler3D;\n' + this._fragmentDeclaration;
           }
 
