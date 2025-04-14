@@ -428,7 +428,11 @@ export default class MaterialStyle extends BaseStyle {
     });
   }
 
-  applyCommonProperty() {}
+  applyCommonProperty(material, property, value) {
+    const _value = material._getPropertyValidValue(property, value);
+    material[property] = _value;
+    material.needsUpdate = true;
+  }
 
   copyTextureParams(target, source) {
     if (!target || !source) return;
