@@ -13,7 +13,8 @@ export default class SkyLight {
     this.sunLight.lookAt(new Vector3());
     this.lensflareColor = new Color('#ffffff');
 
-    this.sunLight.shadow.mapSize.set(4096, 4096);
+    this._mapSize = 4096;
+    this.sunLight.shadow.mapSize.set(this._mapSize, this._mapSize);
     this.initLensFlare();
     window.sunLight = this;
   }
@@ -51,7 +52,8 @@ export default class SkyLight {
     if (this._scope === d) return;
     this._scope = d;
     const { sunLight } = this;
-    sunLight.castShadow = true;
+    // sunLight.castShadow = true;
+    this.shadow.camera.scope = d;
     sunLight.shadow.camera.left = -d;
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.bottom = -d;
@@ -100,7 +102,21 @@ export default class SkyLight {
 
     this.shadow.intensity = shadowIntensity;
     this.shadow.bias = bias;
-    this.shadow.mapSize.set(mapSize, mapSize);
+
     this.scope = radius;
+    if (mapSize === this._mapSize) return;
+    if (typeof mapSize === 'number') {
+      this.shadow.mapSize.set(mapSize, mapSize);
+    } else {
+      const mapSizes = mapSize.split(',');
+      if (mapSizes.length === 2) {
+        this._mapSize = Number(mapSizes[0]);
+        this.shadow.mapSize.set(Number(mapSizes[0]), Number(mapSizes[1]));
+      }
+    }
+    if (this.shadow.map) {
+      this.shadow.map.dispose();
+      this.shadow.map = null;
+    }
   }
 }

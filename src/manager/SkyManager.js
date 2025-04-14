@@ -48,7 +48,7 @@ const Config = {
   // 阴影配置
   shadowIntensity: 1,
   bias: 0.001,
-  radius: 1024,
+  radius: 300,
   mapSize: 4096,
   sunShadow: true, // 太眼光影子
 
