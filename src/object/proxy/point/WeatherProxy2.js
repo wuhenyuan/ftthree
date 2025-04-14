@@ -23,12 +23,14 @@ export default class WeatherProxy2 extends BaseProxy {
   constructor(app, params) {
     super(app, params);
     this.isWeather = true; // 标识
+
     this._removed = false;
     // this._gpuParticleSystem = new GPUParticleSystem(this.app.renderer);
     this._snowCoverStrength = 0.0;
     this.__rainCoverStrength = 0.0;
     this._snowCoverMeshBounding = 0.0;
     this._weatherType = null;
+    this._ignoreRaycast = true;
     this.app.skyManager.addIgnoreMeshList(this)
   }
 

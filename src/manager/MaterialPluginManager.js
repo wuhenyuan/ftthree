@@ -26,6 +26,9 @@ export function generateUniformsType(type) {
     case 0:
       t = 'float';
       break;
+    case 2:
+      t = 'vec2';
+      break;
     case 3:
       t = 'vec3';
       break;

@@ -88,7 +88,7 @@ let _configCache = {
 };
 
 export default class SkyManager {
-  constructor(app, params = {}, publicPath) {
+  constructor(app, params = {}, publicPath, weatherSystemParams) {
     this.app = app;
 
     this.node = new Group();
@@ -164,7 +164,8 @@ export default class SkyManager {
       },
       weather: {
         globalWindSpeed: 25,
-        globalWindDirection: 0
+        globalWindDirection: 0,
+        weatherType: weatherSystemParams.weather.weatherType || 'none'
       }
     };
     this.update(params);

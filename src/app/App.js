@@ -181,7 +181,7 @@ class App {
 
     this.initShadowRefreshRate(environment.renderer);
 
-    this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath);
+    this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath,params.environment.weatherSystem);
     if (params.environment.weatherSystem) {
       const { sky, cloud, weather, fogs } = params.environment.weatherSystem;
       this.skyManager.update({
@@ -686,6 +686,7 @@ class App {
     const weather = params.environment?.weatherSystem
       ? params.environment.weatherSystem.weather
       : undefined;
+    console.log('weather', weather);
 
     let nonProjectVideoObjects;
     // 轻3d下只渲染图标
