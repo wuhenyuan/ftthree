@@ -58,7 +58,7 @@ export default class SkyLight {
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.bottom = -d;
     sunLight.shadow.camera.top = d;
-    // sunLight.shadow.camera.near
+    sunLight.shadow.camera.near = 1;
     sunLight.shadow.camera.far = 2 * d;
     sunLight.shadow.camera.updateProjectionMatrix();
   }
