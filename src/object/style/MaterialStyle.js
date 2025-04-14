@@ -1,7 +1,7 @@
 import BaseStyle from './BaseStyle';
 import { BaseUtils, ObjectUtils } from '../../utils';
 // eslint-disable-next-line import/no-cycle
-import { WrapMapping } from '../../enum';
+import { WrapMapping, SideMapping } from '../../enum';
 
 /**
  * @description 基础样式类
@@ -16,11 +16,12 @@ export default class MaterialStyle extends BaseStyle {
     this._transparent = null;
     // 双面透明物体是否强制单通道渲染，默认true
     this._forceSinglePass = true;
+    this._side = null;
   }
 
   reset(data) {
     this.resetProperties(
-      ['map', 'color', 'mapIntensity', 'opacity', 'transparent', 'forceSinglePass'],
+      ['map', 'color', 'mapIntensity', 'opacity', 'transparent', 'forceSinglePass', 'side'],
       data
     );
   }
@@ -270,6 +271,37 @@ export default class MaterialStyle extends BaseStyle {
 
   get map() {
     return this._map;
+  }
+
+
+  /**
+   * @description 设置/获取模型渲染面
+   * @param {string} value - front正面 back背面 double双面
+   */
+  set side(value) {
+    const _value = SideMapping[value];
+    if (this._side === value) return;
+    this._side = value;
+
+    this.handleCommonProperty('side', _value);
+  }
+
+  get side() {
+    if (!BaseUtils.isValid(this._side) && this.object.node?.material) {
+      // eslint-disable-next-line default-case
+      switch (this.object.node.material.side) {
+        case 0:
+          this._side = 'front';
+          break;
+        case 1:
+          this._side = 'back';
+          break;
+        case 2:
+          this._side = 'double';
+          break;
+      }
+    }
+    return this._side;
   }
 
   applyMaps(material, property, texture = null, target) {
