@@ -125,10 +125,10 @@ export default class IndustrialModelProxy extends ModelProxy {
       if (obj) {
         const { hitMeshName, hitObjectId, fitNormal, moveType, hitInstanceId } = data;
         if (moveType !== 0) {
-          // const manager = this.app.industrialModelInputManager;
+          const manager = this.app.industrialModelInputManager;
           // manager.controller.group.visible = false;
           obj.__addScene = false;
-          // manager.update(obj, false);
+          manager.update(obj, false);
           const industrialParent = this.app.getObjectById(hitObjectId);
           if (industrialParent) {
             setTimeout(() => {
