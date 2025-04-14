@@ -59,7 +59,7 @@ import {
 } from '../manager';
 import { GLOW_LAYER } from '../config/LayerConfig';
 import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
-import { BaseUtils, ObjectUtils, SurveyLengthTool } from '../utils';
+import { BaseUtils, ObjectUtils, SurveyLengthTool, SimplifyUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
 import { _onBeforeRenderEvent, _sceneLoadingEvent } from '../events';
@@ -1265,6 +1265,14 @@ class App {
   getSurveyLengthTool() {
     this.surveyLengthTool = this.surveyLengthTool || new SurveyLengthTool(this);
     return this.surveyLengthTool;
+  }
+
+  /**
+   * 用于简化给定对象的对象几何形状
+   */
+  getSimplifyUtils() {
+    this.simplifyUtils = SimplifyUtils.getSimplyfiedObject();
+    return this.simplifyUtils;
   }
 
   /**
