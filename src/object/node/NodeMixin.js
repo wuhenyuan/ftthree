@@ -1,4 +1,5 @@
 import { ObjectUtils } from '../../utils';
+// eslint-disable-next-line import/no-cycle
 import { Maps } from '../style/StandardStyle';
 /**
  * 公共属性方法

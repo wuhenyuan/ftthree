@@ -220,6 +220,9 @@ export default class IndustrialModelInputManager extends InputManager {
       if (results.length) {
         // 非工业对象无法选中
         if (!results[0].object.isIndustrialModel) return;
+        if (this.target && ObjectUtils.utilsFindParent(results[0].object, o => o === this.target)) {
+          results[0].object = this.target;
+        }
         this.setMouseButtons(true);
         this.dragstart = true;
         this.dragging = false;
@@ -451,8 +454,8 @@ export default class IndustrialModelInputManager extends InputManager {
 
   onRender(result) {
     if (
-      (this.target.moveType && MoveType[this.target.moveType] !== `FREE`) ||
-      this.moveTypeList[this.target.moveType]?.length < 2
+      (this.target.moveType && MoveType[this.target.moveType] !== `FREE`) 
+      // || this.moveTypeList[this.target.moveType]?.length < 2
     ) {
       this.fitToPoint(result);
       return;
@@ -463,6 +466,7 @@ export default class IndustrialModelInputManager extends InputManager {
     this.fitToPoint(result);
 
     const alignedVector3 = this.findAlignedPoint();
+    if (!alignedVector3) return;
 
     const { position } = result;
     if (this.pointAlignedAxisX.find || this.pointAlignedAxisY.find) {
@@ -483,9 +487,20 @@ export default class IndustrialModelInputManager extends InputManager {
 
   // 查找齐平的点
   findAlignedPoint() {
+    if (!this.target._draft) return new Vector3();
     const { pointAlignedAxisX, pointAlignedAxisY } = this;
 
-    const list = this.moveTypeList[this.target.moveType];
+    let list = [];
+    if (this.target.parent) {
+      list = this.target.parent.children;
+    } else{
+      const finds = this.app.industrialModelInputManager.objects.groupLayer.children.concat(this.app.industrialModelInputManager.objects.modelLayer.children);
+      finds.forEach(el => {
+        const obj = this.app.getObjectByNode(el);
+        if (obj._draft && obj !== this.target && !ObjectUtils.utilsFindParent(obj, o => o === this.target))
+          list.push(obj);
+      })
+    }
     for (let i = 0; i < this.target._draft.points.length; i++) {
       this.vertexOnXZPlane.copy(this.target._draft.points[i].point);
       this.vertexOnXZPlane.origin

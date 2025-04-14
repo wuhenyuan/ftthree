@@ -6,7 +6,6 @@ import Point from '../../draft/core/Point';
 
 const boxLocal = new Box3();
 
-// eslint-disable-next-line no-unused-vars
 
 export default class IndustrialGroupProxy extends GroupProxy {
   static type = 'IndustrialGroup';

@@ -3,7 +3,6 @@ import ModelNode from './ModelNode';
 import { ObjectUtils } from '../../utils';
 import { IndustrialRays, IndustrialVals } from '../../manager/IndustrialModelInputManager';
 import { _onChangeRulerEvent } from '../../events';
-import { MovingRules } from '../../rules/IndustrialRules';
 import { MoveType } from '../../rules/viewer/OriginSettingViewer';
 
 

@@ -3,18 +3,15 @@ import { Vector3 } from 'three';
 import ModelProxy from './ModelProxy';
 import { _onChangeRulerEvent, _removeFromParentEvent, _transformEvent } from '../../events';
 import { ObjectUtils, BaseUtils } from '../../utils';
-import Draft from '../../draft/core/Draft';
-import Point from '../../draft/core/Point';
+import DraftManageMixin from './DraftManageMixin';
 
-export default class IndustrialModelProxy extends ModelProxy {
+export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
   static type = 'IndustrialModel';
 
   constructor(app, params) {
     super(app, params);
 
     this.isIndustrialModel = true;
-
-    this._draft = new Draft(`XZ`, this.app);
 
     this.boundUpdatePointsHandler = this.updatePoints.bind(this);
 
@@ -155,54 +152,6 @@ export default class IndustrialModelProxy extends ModelProxy {
       }
     };
     super.deserialize({ ...jsonData, complete });
-  }
-
-  updatePoints(position) {
-    const { boxLocal } = this.node;
-    if (boxLocal.isEmpty()) return;
-    if (!this.v1) {
-      this.v1 = new Vector3(boxLocal.min.x, boxLocal.min.y, boxLocal.min.z);
-    }
-
-    if (!this.v2) {
-      this.v2 = new Vector3(boxLocal.min.x, boxLocal.min.y, boxLocal.max.z);
-    }
-
-    if (!this.v3) {
-      this.v3 = new Vector3(boxLocal.max.x, boxLocal.min.y, boxLocal.max.z);
-    }
-
-    if (!this.v4) {
-      this.v4 = new Vector3(boxLocal.max.x, boxLocal.min.y, boxLocal.min.z);
-    }
-
-    let offset;
-    if (position) {
-      offset = position;
-    } else {
-      offset = this.node.proxyGroup ? this.node.proxyGroup.position : this.node.position;
-    }
-
-    this._draft.reset();
-    let p = new Point(this._draft, this.v1.clone().setY(0).add(offset), undefined, true);
-    p = new Point(this._draft, this.v2.clone().setY(0).add(offset), undefined, true);
-    p = new Point(this._draft, this.v3.clone().setY(0).add(offset), undefined, true);
-    p = new Point(this._draft, this.v4.clone().setY(0).add(offset), undefined, true);
-
-    ObjectUtils.utilsTraverseData(
-      this,
-      obj => {
-        if (obj !== this) obj.node.change(obj.hitObject.node.proxyGroup);
-      },
-      undefined,
-      `attachments`
-    );
-
-    if (this.hitObject && this.hitObject.isIndustrialModel) {
-      this.updateLocalMatrix();
-    }
-
-    return p;
   }
 
   get node() {

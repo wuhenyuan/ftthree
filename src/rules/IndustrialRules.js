@@ -595,7 +595,7 @@ export default class IndustrialRules {
 
   execute(object, addRayCast = true, addHighLight = true) {
     if (!this.rules[object.url]) {
-      console.warn(`无效类型！`);
+      console.warn(`该对象未配置规则！`);
       if (addRayCast) this.addRayCastInclude();
       return;
     }
@@ -627,6 +627,8 @@ export default class IndustrialRules {
     this.currRule.moveType = null;
     this.currRule.followRotation = null;
     this.currRule.multiple = null;
+    this.currRule.adsorptionRule = null;
+    this.currRule.object = null;
 
     this.tempMeshs = [];
   }

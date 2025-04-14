@@ -54,7 +54,7 @@ class GroupNode extends BaseNode {
   //   this.removeEventListener(_transformEvent.type, this.boundChaneHandler);
   // }
 
-  change(dispatchEvent = true) {
+  change(dispatchEvent = true, forceUpdate = false) {
     this.updateMatrix();
     this.__children.forEach(el => {
       if (el.isNode && el.__groupLocalMatrix) {
@@ -74,7 +74,7 @@ class GroupNode extends BaseNode {
     });
 
     // 更新proxy矩阵信息
-    if (dispatchEvent) this.dispatchEvent({ type: 'change' });
+    if (dispatchEvent) this.dispatchEvent({ type: 'change', forceUpdate });
   }
 
   updateChildren(el) {
@@ -231,13 +231,13 @@ class GroupNode extends BaseNode {
       }
     });
 
-    this.updateGroupBoxLocal();
+    this.updateGroupBoxLocal(true, true);
   }
 
   /**
    * @description 更新组的boxLocal
    */
-  updateGroupBoxLocal(emitChange = true) {
+  updateGroupBoxLocal(emitChange = true, forceUpdate = false) {
     const children = this.__children;
 
     this.boxLocal = new Box3Mixin();
@@ -245,7 +245,7 @@ class GroupNode extends BaseNode {
     this.boxLocal.min.sub(this.position);
     this.boxLocal.max.sub(this.position);
 
-    if (emitChange) this.change();
+    if (emitChange) this.change(true, forceUpdate);
     this.dispatchEvent(_updateBoxLocalEvent);
   }
 

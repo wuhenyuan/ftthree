@@ -1,4 +1,5 @@
 import GroupProxy from './GroupProxy';
+import DraftManageMixin from './DraftManageMixin';
 
 const SubType = [
   `Line`, // 工线
@@ -7,7 +8,7 @@ const SubType = [
   `Position` // 工位
 ];
 
-export default class IndustrialUnitProxy extends GroupProxy {
+export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
   static type = 'IndustrialUnit';
 
   constructor(...args) {
@@ -18,20 +19,11 @@ export default class IndustrialUnitProxy extends GroupProxy {
     this._subType = `Position`;
   }
 
-  // // change触发事件
-  // updateTransForm(event) {
-  //   super.updateTransForm(event);
-
-  //   // 触发内部实例矩阵变换事件
-  //   this.children.forEach(el => {
-  //     // 组嵌套组的更新
-  //     if (el.isGroup) {
-  //       el.updateTransForm({ type: event.type, target: el });
-  //     } else {
-  //       this._dispatchTransformhEvent(el.node.proxyGroup || el.node);
-  //     }
-  //   });
-  // }
+  // change触发事件
+  updateTransForm(event) {
+    super.updateTransForm(event);
+    this.updatePoints(event);
+  }
 
   set subType(value) {
     if (SubType.includes(value)) {

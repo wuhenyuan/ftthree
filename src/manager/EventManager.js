@@ -99,6 +99,10 @@ export default class EventManager extends EventEmitter {
     if (!result) {
       this.emit(_clickSelectedEvent.type, null, {});
     } else {
+      // 当前如果选中了组，鼠标点击组内成员不触发事件
+      if (this.app.industrialModelInputManager.target && ObjectUtils.utilsFindParent(result.object, o => this.app.industrialModelInputManager.target === o)) {
+        return;
+      }
       this.emit(_clickSelectedEvent.type, null, result);
     }
   }
