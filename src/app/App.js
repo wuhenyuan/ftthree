@@ -1173,6 +1173,13 @@ class App {
   }
 
   /**
+   * 用于简化给定对象的对象几何形状
+   */
+  get getSimplyfiedObject() {
+    return SimplifyUtils.getSimplyfiedObject;
+  }
+
+  /**
    * @description 创建物体
    * @param  {object}params - 参数列表
    * @param {string} params.type -  参数
@@ -1265,14 +1272,6 @@ class App {
   getSurveyLengthTool() {
     this.surveyLengthTool = this.surveyLengthTool || new SurveyLengthTool(this);
     return this.surveyLengthTool;
-  }
-
-  /**
-   * 用于简化给定对象的对象几何形状
-   */
-  getSimplifyUtils() {
-    this.simplifyUtils = SimplifyUtils.getSimplyfiedObject();
-    return this.simplifyUtils;
   }
 
   /**
