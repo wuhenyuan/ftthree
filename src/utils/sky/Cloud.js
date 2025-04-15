@@ -201,7 +201,7 @@ export default class Cloud extends EventDispatcher {
     // this._cloudTraceWrapper.material.__id = 123;
 
     // 设置阴影
-    this._cloudMesh.castShadow = true;
+    this._cloudMesh.castShadow = false;
 
     this._cloudReprojectionMRTA = this.createMultiRenderTarget(
       {

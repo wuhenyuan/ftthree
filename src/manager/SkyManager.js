@@ -95,6 +95,7 @@ export default class SkyManager {
     this.node.name = 'SkyManager';
     this.node.isSkyGroup = true;
     this.node.ignoreRaycast = true;
+    this.weatherSystemParams = weatherSystemParams;
 
     this.sky = new Sky(
       this.app.renderer,
@@ -168,6 +169,7 @@ export default class SkyManager {
         weatherType: weatherSystemParams.weather.weatherType || 'none'
       }
     };
+    this.initFogsParams()
     this.update(params);
     console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
@@ -184,6 +186,53 @@ export default class SkyManager {
       this.initFogs();
     });
   }
+
+
+  initFogsParams(){
+    const {fogs} = this.weatherSystemParams;
+    const {
+      fogColor, // 指数高度雾颜色
+      fogColorAffectedByAtmosphere, // 颜色受大气影响
+      fogColorAffectedBySun, // 颜色受大气影响
+      fogDensity, // 主要雾密度
+      fogHeightAttenuation, // 主要雾高度衰减
+      fogMaximumObservationAltitude, // 主要雾最大观测高度
+      fogStartDistance, // 主要雾开始距离
+      fogEndDistance,
+      fogMinimumOpacity, // 最小不透明度
+      fogHeightOffset,
+
+      fogSonDensity, // 次要雾密度
+      fogSonHeightAttenuation, // 次要雾高度衰减
+      fogSonHeightOffset,
+
+      volumetricFogEnabled, // 是否开启体积雾
+      volumetricFogColor // 体积雾颜色
+      // volumetricFogExtinctionRange // 消光范围
+    } = fogs;
+
+    
+    this.weatherGlobalConfig.fogs.fogColor = new Color(fogColor);
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters.x = fogDensity;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters.z = fogHeightOffset;
+    this.weatherGlobalConfig.fogs.ExponentialFogColorParameter.w = fogMinimumOpacity;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters.y = fogHeightAttenuation;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters.w = fogStartDistance;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters3.w = fogEndDistance;
+    this.weatherGlobalConfig.fogs.fogMaxViewHeight = fogMaximumObservationAltitude;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters3.z = fogColorAffectedByAtmosphere ? 1.0 : 0.0;
+    this.weatherGlobalConfig.fogs.fogColorAffectedByAtmosphere = fogColorAffectedBySun;
+
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters2.x = fogSonDensity;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters2.z = fogSonHeightOffset;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters2.y = fogSonHeightAttenuation;
+
+    this.weatherGlobalConfig.fogs.volumetricFogEnabled = volumetricFogEnabled ? 1.0 : 0.0;
+    // todo 消光范围
+    this.weatherGlobalConfig.fogs.volumetricFogColor = new Color(volumetricFogColor);
+  }
+
+
 
   /** 注册材质雾插件 */
   initFogs() {

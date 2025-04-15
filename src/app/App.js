@@ -71,6 +71,7 @@ import Indexdb from './indexdb/Indexdb';
 import Performance from './Performance';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../pass/bloom/unrealBloom';
 import Simple3D from '../utils/Simple3D';
+import RegisterMaterialPlugin from '../materialPlugin/index';
 
 class App {
   /**
@@ -181,7 +182,12 @@ class App {
 
     this.initShadowRefreshRate(environment.renderer);
 
-    this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath,params.environment.weatherSystem);
+    this.skyManager = new SkyManager(
+      this,
+      params.environment.skyCloud,
+      this.publicPath,
+      params.environment.weatherSystem
+    );
     if (params.environment.weatherSystem) {
       const { sky, cloud, weather, fogs } = params.environment.weatherSystem;
       this.skyManager.update({
@@ -794,6 +800,49 @@ class App {
 
   get sky() {
     return this.skyManager;
+  }
+
+  // 初始化材质插件
+  initMaterialPlugin(proxy) {
+    const registeredMaterials = new WeakSet();
+    console.log('proxy', proxy);
+    proxy.node.traverse(el => {
+      if (el.isMesh) {
+        const { material } = el;
+        if (material && !registeredMaterials.has(material) && !material.isShaderMaterial) {
+          if (!material._pluginManager || !material._pluginManager.pluginInstalled(`FogPlugin`)) {
+            RegisterMaterialPlugin.register(material, 'Fog', this.app);
+          }
+          registeredMaterials.add(material);
+        }
+        const { weatherType } = this.app.skyManager.weatherGlobalConfig.weather;
+        if (this.app.skyManager.weatherGlobalConfig.weather.weatherType !== 'none') {
+          if (weatherType === 'snow' || weatherType === 'rain') {
+            const pluginMap = {
+              rainCover: ['RainCover'],
+              snowCover: ['SnowCover']
+            };
+            const pluginNames = pluginMap[`${weatherType}Cover`];
+            if (
+              material &&
+              material.name !== 'GPUComputationShader' &&
+              !material.isSpriteMaterial &&
+              !material.isShaderMaterial
+            ) {
+              if (!registeredMaterials.has(material)) {
+                if (
+                  !material._pluginManager ||
+                  !material._pluginManager.pluginInstalled(`${pluginNames[0]}Plugin`)
+                ) {
+                  RegisterMaterialPlugin.register(material, pluginNames, this.app);
+                }
+                registeredMaterials.add(material);
+              }
+            }
+          }
+        }
+      }
+    });
   }
 
   initBackground(value) {

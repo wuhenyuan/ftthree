@@ -6,7 +6,7 @@ import registerStyle from '../object/style';
 import { ProxyMappingType, NodeMappingType, layerMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import ParticleSystemGroup from '../object/group/ParticleSystemGroup';
-import RegisterMaterialPlugin from '../materialPlugin/index';
+
 
 /**
  * 对象管理
@@ -274,49 +274,6 @@ export default class ObjectManager {
     return null;
   }
 
-  // 初始化材质插件
-  initMaterialPlugin(proxy) {
-    const registeredMaterials = new WeakSet();
-
-    proxy.node.traverse(el => {
-      if (el.isMesh) {
-        const { material } = el;
-        if (material && !registeredMaterials.has(material) && !material.isShaderMaterial) {
-          if (!material._pluginManager || !material._pluginManager.pluginInstalled(`FogPlugin`)) {
-            RegisterMaterialPlugin.register(material, 'Fog', this.app);
-          }
-          registeredMaterials.add(material);
-        }
-        const { weatherType } = this.app.skyManager.weatherGlobalConfig.weather;
-        if (this.app.skyManager.weatherGlobalConfig.weather.weatherType !== 'none') {
-          if (weatherType === 'snow' || weatherType === 'rain') {
-            const pluginMap = {
-              rainCover: ['RainCover'],
-              snowCover: ['SnowCover']
-            };
-            const pluginNames = pluginMap[`${weatherType}Cover`];
-            if (
-              material &&
-              material.name !== 'GPUComputationShader' &&
-              !material.isSpriteMaterial &&
-              !material.isShaderMaterial
-            ) {
-              if (!registeredMaterials.has(material)) {
-                if (
-                  !material._pluginManager ||
-                  !material._pluginManager.pluginInstalled(`${pluginNames[0]}Plugin`)
-                ) {
-                  RegisterMaterialPlugin.register(material, pluginNames, this.app);
-                }
-                registeredMaterials.add(material);
-              }
-            }
-          }
-        }
-      }
-    });
-  }
-
   /**
    * @description 所有对象的创建入口
    * @param  {object}params - 参数列表
@@ -464,7 +421,7 @@ export default class ObjectManager {
     //   !object.node.isSpaceEffectNode &&
     //   !object.node.name === 'SkyManager'
     // ) {
-    //   this.initMaterialPlugin(object);
+    //   this.app.initMaterialPlugin(object);
     // }
   }
 
