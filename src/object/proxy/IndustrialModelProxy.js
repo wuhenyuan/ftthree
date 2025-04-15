@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 // eslint-disable-next-line import/no-cycle
 import ModelProxy from './ModelProxy';
-import { _onChangeRulerEvent, _removeFromParentEvent, _transformEvent } from '../../events';
+import { _onChangeRulerEvent, _removeFromParentEvent, _transformEvent, _updateDraftPointsEvent } from '../../events';
 import { ObjectUtils, BaseUtils } from '../../utils';
 import DraftManageMixin from './DraftManageMixin';
 
@@ -113,7 +113,8 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     super.attachModel(...agrs);
     this.app.industrialRules.prepare(this);
     this.updatePoints();
-    this.node.updatePoints = this.boundUpdatePointsHandler;
+    this.node.addEventListener(_updateDraftPointsEvent.type, this.boundUpdatePointsHandler);
+    // this.node.updatePoints = this.boundUpdatePointsHandler;
   }
 
   deserialize(data) {

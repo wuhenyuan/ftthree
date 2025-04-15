@@ -44,6 +44,8 @@ export const _onBeforeRenderEvent = { type: 'onBeforeRender' };  // 材质构建
 export const _onChangeRulerEvent = { type: 'onChangeRuler' };  // 测量标注信息改变触发事件
 
 export const _updateBoxLocalEvent = { type: 'updateBoxLocal' };  // 更新包围盒触发事件
+
+export const _updateDraftPointsEvent = { type: 'updateDraftPoints' };  // 触发更新草图点事件
 /**
  * onBeforeRenderObservable
  * 

@@ -11,7 +11,7 @@ import {
 import BaseNode from './BaseNode';
 import { AnimationType } from '../../enum';
 import { ObjectUtils } from '../../utils';
-import { _transformEvent } from '../../events';
+import { _transformEvent, _updateDraftPointsEvent } from '../../events';
 import DomNode from './dom/DomNode';
 
 export default class ModelNode extends BaseNode {
@@ -247,8 +247,8 @@ export default class ModelNode extends BaseNode {
     proxyGroup.addEventListener(_transformEvent.type, () => {
       this.updateInstance();
 
-      if (this.isIndustrialModelNode && this.updatePoints) {
-        this.updatePoints();
+      if (this.isIndustrialModelNode) {
+        this.dispatchEvent(_updateDraftPointsEvent)
       }
     });
     proxyGroup.userData = this.userData;
