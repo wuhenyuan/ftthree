@@ -315,7 +315,8 @@ const PostEffectType = {
   toneMapping: ['toneMappingPass'],
   cacheBuffer: ['cacheBufferPass'],
   sharpen: ['sharpenPass'],
-  lightShaft: ['lightShaftPass']
+  lightShaft: ['lightShaftPass'],
+  lensflare: ['lensflarePass']
 };
 
 const MOUSE = {

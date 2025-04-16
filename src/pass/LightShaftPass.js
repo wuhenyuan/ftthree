@@ -5,9 +5,6 @@ import {
   Vector2,
   Vector3,
   WebGLRenderTarget,
-  Camera,
-  DataTexture,
-  RGBAFormat,
   Matrix4,
   SRGBColorSpace
 } from 'three';
@@ -51,7 +48,6 @@ export default class LightShaftPass extends Pass {
     this._downSampleTexture = null;
     this._blurPartTexture = null;
     this._blurTextures = null;
-    this._scene = null;
     this._effectRenderer = null;
     this._isDisposed = false;
     this.bloomMaxBrightness = opts.bloomMaxBrightness;

@@ -1,14 +1,13 @@
-import { Vector2, Vector3, Group, Vector4, Color } from 'three';
+import { Vector2, Vector3, Group, Vector4, Color, MathUtils } from 'three';
 // eslint-disable-next-line import/no-named-as-default
 import Sky from '../utils/sky/Sky';
 import { MathTool } from '../utils';
 // eslint-disable-next-line import/no-cycle
 import RegisterMaterialPlugin from '../materialPlugin/index';
 import { _sceneLoadingEvent } from '../events';
-import { MathUtils } from 'three';
 import LightningManager from '../utils/sky/LightningManager';
-import EffectManager from './EffectManager';
-
+import { LensFlareSystem } from '../utils/sky/lensFlare/lensFlareSystem';
+import { ThreeLensFlare as CustomLensflare } from '../utils/sky/lensFlare/lensflare';
 /**
  * 天空管理器
  */
@@ -113,7 +112,7 @@ export default class SkyManager {
     group.add(this.fogMesh);
     group.add(this.cloudMesh);
     this.dynamicGroup = group;
-    this.node.add(this.sky.sunLight.sunLight);
+    this.node.add(this.sky.sunLight.lightObj);
     // this.node.add(this.skyMesh);
     // this.node.add(this.fogMesh);
     // this.node.add(this.cloudMesh);
@@ -138,7 +137,7 @@ export default class SkyManager {
     // 雨雪雾配置
     this.weatherGlobalConfig = {
       fogs: {
-        fogColor: new Color('#000000FF'),
+        fogColor: new Color('#000000'),
         fogDensity: 0,
         fogHeightDecay: 0.0,
         fogHeightOffset: 0.0,
@@ -158,7 +157,7 @@ export default class SkyManager {
         volumetricFogLUT: null, // LUT 纹理
         gridZParams: new Vector3(0.1, 0.2, 0.3), // 网格深度参数
         lutDepth: 256, // LUT 深度
-        SunOnGroundColor: this.sky.sunLight.sunLight.color, // 太阳光颜色
+        SunOnGroundColor: this.sky.sunLight.lightObj.color, // 太阳光颜色
         mainLightDirection: this.sky.mainLightDirection, // 主光方向
         uDistantSkyLut: null, // 远处天空LUT
         mainLightIntensity: this.sky.mainLightIntensity // 主光强度
@@ -169,9 +168,10 @@ export default class SkyManager {
         weatherType: weatherSystemParams.weather.weatherType || 'none'
       }
     };
-    this.initFogsParams()
+    this.initFogsParams();
+    this.createLensflare();
     this.update(params);
-    console.log('111111', this.weatherGlobalConfig);
+    // console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
   }
 
@@ -187,9 +187,8 @@ export default class SkyManager {
     });
   }
 
-
-  initFogsParams(){
-    const {fogs} = this.weatherSystemParams;
+  initFogsParams() {
+    const { fogs } = this.weatherSystemParams;
     const {
       fogColor, // 指数高度雾颜色
       fogColorAffectedByAtmosphere, // 颜色受大气影响
@@ -210,8 +209,6 @@ export default class SkyManager {
       volumetricFogColor // 体积雾颜色
       // volumetricFogExtinctionRange // 消光范围
     } = fogs;
-
-    
     this.weatherGlobalConfig.fogs.fogColor = new Color(fogColor);
     this.weatherGlobalConfig.fogs.ExponentialFogParameters.x = fogDensity;
     this.weatherGlobalConfig.fogs.ExponentialFogParameters.z = fogHeightOffset;
@@ -220,7 +217,9 @@ export default class SkyManager {
     this.weatherGlobalConfig.fogs.ExponentialFogParameters.w = fogStartDistance;
     this.weatherGlobalConfig.fogs.ExponentialFogParameters3.w = fogEndDistance;
     this.weatherGlobalConfig.fogs.fogMaxViewHeight = fogMaximumObservationAltitude;
-    this.weatherGlobalConfig.fogs.ExponentialFogParameters3.z = fogColorAffectedByAtmosphere ? 1.0 : 0.0;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters3.z = fogColorAffectedByAtmosphere
+      ? 1.0
+      : 0.0;
     this.weatherGlobalConfig.fogs.fogColorAffectedByAtmosphere = fogColorAffectedBySun;
 
     this.weatherGlobalConfig.fogs.ExponentialFogParameters2.x = fogSonDensity;
@@ -231,8 +230,6 @@ export default class SkyManager {
     // todo 消光范围
     this.weatherGlobalConfig.fogs.volumetricFogColor = new Color(volumetricFogColor);
   }
-
-
 
   /** 注册材质雾插件 */
   initFogs() {
@@ -405,7 +402,7 @@ export default class SkyManager {
     const position = new Vector3(-Math.cos(sunRad), y, Math.sin(azimuthRad)).normalize();
 
     const scale = MathUtils.clamp((y / 3) * lensflareIntensity, 0, 1);
-    this.sky.sunLight.updateLensflareintensity(scale);
+    this.updateLensflare({ intensity: scale });
 
     this.sky.sunLight.position.copy(new Vector3().copy(position).multiplyScalar(3e4));
     this.sky.sunLight.updateLightPosition();
@@ -425,7 +422,7 @@ export default class SkyManager {
 
     // this.sky.exposure = _config.exposure;
     this.sky.sunColor = sunColor;
-    this.sky.sunLight.sunLight.castShadow = sunShadow;
+    this.sky.sunLight.lightObj.castShadow = sunShadow;
   }
 
   updateAtmosphere(config) {
@@ -501,6 +498,51 @@ export default class SkyManager {
     this.app.EffectManager.lightShaft = lightShaftConfig;
   }
 
+  updateLensflare(config) {
+    const { intensity } = config;
+
+    // this.lensflareColor.copy(this.color).multiplyScalar(intensity);
+    // for (const ls of this.lensflareElements) {
+    //   ls.color.copy(this.lensflareColor);
+    // }
+    const lensflareConfig = {
+      enable: intensity > 0,
+      color: this.sunLight.color,
+      intensity
+    };
+    this.lensflareSystem.update(lensflareConfig);
+    this.app.EffectManager.lensflare = lensflareConfig;
+  }
+
+  createLensflare() {
+    const sparkTexture = 'src/assets/lensflare/spark.png';
+    const hexagon = 'src/assets/lensflare/hexagon.png';
+    const blur1 = 'src/assets/lensflare/hexagon_blur1.png';
+    const blur2 = 'src/assets/lensflare/hexagon_blur2.png';
+
+    const lensFlareSystem = new LensFlareSystem(this.app, this.sky.sunLight);
+
+    this.lensflareSystem = lensFlareSystem;
+    this.lensflares = [];
+    this.lensflares.push(
+      new CustomLensflare(0.3, 1, new Color(1, 1, 1), sparkTexture, lensFlareSystem)
+    );
+    this.lensflares.push(
+      new CustomLensflare(0.08, 0.6, new Color(1, 1, 1), hexagon, lensFlareSystem)
+    );
+    this.lensflares.push(
+      new CustomLensflare(0.1, 0.3, new Color(1, 1, 1), hexagon, lensFlareSystem)
+    );
+    this.lensflares.push(
+      new CustomLensflare(0.3, -0.2, new Color(1, 1, 1), blur1, lensFlareSystem)
+    );
+    this.lensflares.push(
+      new CustomLensflare(0.4, -0.6, new Color(1, 1, 1), blur2, lensFlareSystem)
+    );
+    this.lensflares.push(new CustomLensflare(0.5, -1, new Color(1, 1, 1), blur2, lensFlareSystem));
+    this.app.EffectManager.lensflarePass.lensflareSystem = lensFlareSystem;
+  }
+
   resize(w, h) {
     if (this.sky) this.sky.resize(w, h);
   }
@@ -529,6 +571,10 @@ export default class SkyManager {
 
   get cloud() {
     return this.sky.cloud;
+  }
+
+  get sunLight() {
+    return this.sky.sunLight;
   }
 
   get atmosphere() {

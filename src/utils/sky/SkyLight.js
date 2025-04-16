@@ -4,63 +4,63 @@ import { Lensflare, LensflareElement } from 'three/examples/jsm/Addons.js';
 export default class SkyLight {
   constructor(sky) {
     this._sky = sky;
-    this.sunLight = new DirectionalLight();
-    this.sunLight.visible = false;
-    this.sunLight.intensity = 0;
+    this.lightObj = new DirectionalLight();
+    this.lightObj.visible = false;
+    this.lightObj.intensity = 0;
     this.position = new Vector3();
     this.direction = new Vector3();
     this.scope = 300;
-    this.sunLight.lookAt(new Vector3());
+    this.lightObj.lookAt(new Vector3());
     this.lensflareColor = new Color('#ffffff');
-
+    this.absolutePosition = new Vector3();
     this._mapSize = 4096;
-    this.sunLight.shadow.mapSize.set(this._mapSize, this._mapSize);
+    this.lightObj.shadow.mapSize.set(this._mapSize, this._mapSize);
     this.initLensFlare();
     window.sunLight = this;
   }
 
   set visible(val) {
-    this.sunLight.visible = val;
+    this.lightObj.visible = val;
   }
 
   get visible() {
-    return this.sunLight.visible;
+    return this.lightObj.visible;
   }
 
   set intensity(val) {
-    this.sunLight.intensity = val;
+    this.lightObj.intensity = val;
   }
 
   get intensity() {
-    return this.sunLight.intensity;
+    return this.lightObj.intensity;
   }
 
   get color() {
-    return this.sunLight.color;
+    return this.lightObj.color;
   }
 
   get target() {
-    return this.sunLight.target;
+    return this.lightObj.target;
   }
 
   get shadow() {
-    return this.sunLight.shadow;
+    return this.lightObj.shadow;
   }
 
   set scope(d) {
     // const d = 1000;
     if (this._scope === d) return;
     this._scope = d;
-    const { sunLight } = this;
+    const { lightObj: light } = this;
     // sunLight.castShadow = true;
     this.shadow.camera.scope = d;
-    sunLight.shadow.camera.left = -d;
-    sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.camera.top = d;
-    sunLight.shadow.camera.near = 1;
-    sunLight.shadow.camera.far = 2 * d;
-    sunLight.shadow.camera.updateProjectionMatrix();
+    light.shadow.camera.left = -d;
+    light.shadow.camera.right = d;
+    light.shadow.camera.bottom = -d;
+    light.shadow.camera.top = d;
+    light.shadow.camera.near = 1;
+    light.shadow.camera.far = 2 * d;
+    light.shadow.camera.updateProjectionMatrix();
   }
 
   get scope() {
@@ -85,17 +85,22 @@ export default class SkyLight {
     // this.sunLight.add(lensflare);
   }
 
-  updateLightPosition() {
-    this.direction.copy(this.position).normalize();
-    this.sunLight.position.copy(this.direction).multiplyScalar(this._scope);
+  getAbsolutePosition() {
+    this.absolutePosition.copy(this.direction).multiplyScalar(15e10);
+    return this.absolutePosition;
   }
 
-  updateLensflareintensity(scale) {
-    this.lensflareColor.copy(this.color).multiplyScalar(scale);
-    for (const ls of this.lensflareElements) {
-      ls.color.copy(this.lensflareColor);
-    }
+  updateLightPosition() {
+    this.direction.copy(this.position).normalize();
+    this.lightObj.position.copy(this.direction).multiplyScalar(this._scope);
   }
+
+  // updateLensflareintensity(scale) {
+  //   this.lensflareColor.copy(this.color).multiplyScalar(scale);
+  //   for (const ls of this.lensflareElements) {
+  //     ls.color.copy(this.lensflareColor);
+  //   }
+  // }
 
   updateShadow(config) {
     const { shadowIntensity, bias, radius, mapSize } = config;

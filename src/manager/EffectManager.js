@@ -42,6 +42,7 @@ import UnrealBloomPass from '../pass/UnrealBloomPass';
 import GlobalGodRayEffect from '../effect/GlobalGodRayEffect';
 import SharpEffect from '../effect/SharpEffect';
 import LightShaftPass from '../pass/LightShaftPass';
+import LensflarePass from '../utils/sky/lensFlare/LensfalrePass';
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
@@ -61,9 +62,10 @@ class EffectManager {
     this._passOrder = [
       'renderPass',
       'godRayPass',
-      'lightShaftPass',
       'globalBloomPass',
       'bloomPass',
+      'lightShaftPass',
+      'lensflarePass',
       'toneMappingPass',
       'normalSsrPass',
       'depthSSRPass',
@@ -117,6 +119,7 @@ class EffectManager {
       // test godRay
       this.addGodRayEffect(_config.postEffect.godRay);
       this.addLightShaftEffect();
+      this.addLensflareEffect();
       this.addToneEffect();
       this.addNormalPass(_config.postEffect.ssr.enable);
       this.addSsrDepthPass();
@@ -242,11 +245,30 @@ class EffectManager {
     if (this._enableLightShaft === enable) return;
     this._enableLightShaft = enable;
     this._passes.lightShaftPass.enabled = enable;
+    const lightShaft = 'lightShaft';
     if (!enable) {
-      this.removeEffect('lightShaft');
+      this.removeEffect(lightShaft);
     } else {
-      this.addEffect('lightShaft');
+      this.addEffect(lightShaft);
     }
+  }
+
+  /** 暴露lensflarePass 给 skyManager进行更新 */
+  get lensflarePass() {
+    return this._passes.lensflarePass;
+  }
+
+  set lensflare(opt) {
+    if (!opt) return;
+    const lensflareName = 'lensflare';
+    const pass = this._passes.lensflarePass;
+    const { enable, intensity } = opt;
+    pass.intensity = intensity;
+    if (this._enableLensflare === enable) return;
+    this._enableLightShaft = enable;
+    pass.enabled = enable;
+    if (!enable) this.removeEffect(lensflareName);
+    else this.addEffect(lensflareName);
   }
 
   set godRay(godRay) {
@@ -517,6 +539,10 @@ class EffectManager {
   //   this._effectList.push(this._passes.cacheBufferPass);
   // }
 
+  /**
+   * 增加lightShaft通道
+   * @param {*} opts
+   */
   addLightShaftEffect(opts) {
     const pass = new LightShaftPass(this._app, this._scene, this._camera, {
       enable: opts?.enable ?? false,
@@ -529,6 +555,24 @@ class EffectManager {
     pass.name = 'lightShaftPass';
     this._passes.lightShaftPass = pass;
     pass.enabled = !!opts?.enable;
+  }
+
+  /**
+   * 增加lightShaft通道
+   * @param {*} opts
+   */
+  addLensflareEffect() {
+    const pass = new LensflarePass(this._app, this._scene, this.camera, {
+      intensity: 0,
+      enable: false
+    });
+
+    // pass.needsSwap = true;
+    pass.needsSwap = false;
+
+    pass.name = 'lensflarePass';
+    this._passes.lensflarePass = pass;
+    pass.enabled = false;
   }
 
   /**

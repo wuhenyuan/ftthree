@@ -24,6 +24,8 @@ const update = () => {
 };
 app.animationManager.regist(`111stats`, update);
 
+// app.camera.position = [1.6274697946491337, -0.5580194355387268, 0.19989091291438887];
+// app.camera.target = [0, 0, 0];
 // app.create({
 //   show: true,
 //   type: 'weather2',
@@ -259,6 +261,7 @@ const params = {
   // toneMapping: 'ACESFilmic',
   ACESFilmic: true,
   environmentIntensity: 1,
+  lensflareIntensity: 1,
   sunIntensity: 10,
   sunColor: '#ffffff',
   groundTint: '#000',
@@ -323,6 +326,14 @@ skyFolder
     app.sky.update(params);
   })
   .name('太阳光强度');
+
+skyFolder
+  .add(params, 'lensflareIntensity', 0, 1, 0.01)
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update({ lensflareIntensity: value });
+  })
+  .name('光晕强度');
 
 skyFolder
   .add(params, 'environmentIntensity', 0, 12, 0.1)
@@ -638,4 +649,3 @@ cloudFolder
     app.sky.update(params2);
   })
   .name('云影');
-  

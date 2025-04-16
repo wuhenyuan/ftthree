@@ -43,6 +43,7 @@ const params = {
   // toneMapping: 'ACESFilmic',
   ACESFilmic: true,
   environmentIntensity: 1,
+  lensflareIntensity: 1,
   sunIntensity: 10,
   sunColor: '#ffffff',
   groundTint: '#000',
@@ -107,6 +108,14 @@ skyFolder
     app.sky.update({ sunIntensity: value });
   })
   .name('太阳光强度');
+
+skyFolder
+  .add(params, 'lensflareIntensity', 0, 1, 0.01)
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update({ lensflareIntensity: value });
+  })
+  .name('光晕强度');
 
 skyFolder
   .add(params, 'environmentIntensity', 0, 12, 0.1)

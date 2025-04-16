@@ -122,7 +122,7 @@ export default class Sky extends EventDispatcher {
     this._sunLight.name = '__skyLight';
     this._sunLight.position.set(-21213, 0, 21213);
     this._sunLight.color.set(this._sunColor);
-    scene.add(this._sunLight.sunLight);
+    scene.add(this._sunLight.lightObj);
     this.spherical.setFromVector3(
       this._sunLight.position.clone().sub(this._sunLight.target.position)
     );
