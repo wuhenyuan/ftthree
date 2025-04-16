@@ -194,6 +194,10 @@ export default class GroupProxy extends LayerProxy {
         }
       }
     });
+
+    // 同步加入同一父级代理下
+    if (source.parent) source.parent.add(this); 
+
     return this;
   }
 }

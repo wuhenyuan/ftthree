@@ -418,7 +418,6 @@ export default class ModelProxy extends EffectProxy {
       this.useInstance = true;
     }
     this._url = source._url; // 资源路径
-    this._
     this.createNode(source);
     if (source.useStyle !== undefined) this.useStyle = source.useStyle; // 对象是否允许修改材质样式
     if (source.node.parent) this.objects.addObject(this); // 同步加入场景中
@@ -426,7 +425,8 @@ export default class ModelProxy extends EffectProxy {
     this.attachModel(source.node.model, source.node.model.animations);
     this.deserializeAfterReady(source, true);
     
-    if (source.parent) source.parent.add(this); // 同步加入同一父级代理下
+    // 同步加入同一父级代理下
+    if (source.parent) source.parent.add(this); 
 
     return this;
   }
