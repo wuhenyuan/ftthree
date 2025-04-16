@@ -5,8 +5,8 @@ import registerNode from '../object/node';
 import registerStyle from '../object/style';
 import { ProxyMappingType, NodeMappingType, layerMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
+import RegisterMaterialPlugin from '../materialPlugin/index';
 import ParticleSystemGroup from '../object/group/ParticleSystemGroup';
-
 
 /**
  * 对象管理
@@ -423,6 +423,49 @@ export default class ObjectManager {
     // ) {
     //   this.app.initMaterialPlugin(object);
     // }
+  }
+
+  attachMaterialPlugin(node) {
+    const { weatherType } = this.app.skyManager.weatherGlobalConfig.weather;
+    const pluginMap = {
+      rain: ['RainCover'],
+      snow: ['SnowCover']
+    };
+
+    node.traverse(el => {
+      if (!el.isMesh) return;
+
+      const { material } = el;
+      if (
+        !material ||
+        material.isShaderMaterial ||
+        material.name === 'GPUComputationShader' ||
+        material.isSpriteMaterial
+      ) {
+        return;
+      }
+
+      const pluginManager = material._pluginManager;
+      const weatherPlugins = pluginMap[weatherType];
+
+      if (!pluginManager || !pluginManager.pluginInstalled('FogPlugin')) {
+        RegisterMaterialPlugin.register(material, 'Fog', this.app);
+      }
+
+      if (weatherType === 'snow' || weatherType === 'rain') {
+        const conflictingPlugin = weatherType === 'snow' ? 'RainCover' : 'SnowCover';
+        const requiredPlugin = weatherPlugins[0];
+
+        if (pluginManager?.pluginInstalled(`${conflictingPlugin}Plugin`)) {
+          const plugin = pluginManager.getPluginByName(conflictingPlugin);
+          if (plugin) plugin.isEnabled = false;
+        }
+
+        if (!pluginManager || !pluginManager.pluginInstalled(`${requiredPlugin}Plugin`)) {
+          RegisterMaterialPlugin.register(material, weatherPlugins, this.app);
+        }
+      }
+    });
   }
 
   /**
