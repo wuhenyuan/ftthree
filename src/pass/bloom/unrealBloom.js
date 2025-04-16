@@ -19,7 +19,10 @@ function darkenNonBloomed(bloomLayer, materials, beforeRenders) {
   const tBeforeRenders = beforeRenders;
   return obj => {
     const tObj = obj;
-    if ((obj.isMesh || obj.isSprite || obj.isLine) && bloomLayer.test(obj.layers) === false) {
+    if (
+      (obj.isMesh || obj.isSprite || obj.isLine || obj.isPoints) &&
+      bloomLayer.test(obj.layers) === false
+    ) {
       tMaterials[obj.uuid] = obj.material;
       const isTransformControls = ObjectUtils.utilsFindParent(obj, o => o.isTransformControls);
       const isHelper = obj.type?.toLowerCase().includes('helper');

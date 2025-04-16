@@ -322,52 +322,10 @@ export default class ModelProxy extends EffectProxy {
     if (data.complete) {
       this.doMerge(this.node);
       data.complete(this);
-
-      this.attachMaterialPlugin();
     }
   }
 
-  attachMaterialPlugin() {
-    const weatherConfig = this.app.skyManager.weatherGlobalConfig.weather;
-    const { weatherType } = weatherConfig;
-    const pluginMap = {
-      rain: ['RainCover'],
-      snow: ['SnowCover']
-    };
 
-    this.node.traverse(el => {
-      if (!el.isMesh) return;
-
-      const { material } = el;
-      if (
-        !material ||
-        material.isShaderMaterial ||
-        material.name === 'GPUComputationShader' ||
-        material.isSpriteMaterial
-      ) {
-        return;
-      }
-
-      if (!material._pluginManager) {
-        RegisterMaterialPlugin.register(material, 'Fog', this.app);
-        const pluginNames = pluginMap[weatherType];
-        RegisterMaterialPlugin.register(material, pluginNames, this.app);
-      } else {
-        // Register Fog plugin
-        if (!material._pluginManager.pluginInstalled(`FogPlugin`)) {
-          RegisterMaterialPlugin.register(material, 'Fog', this.app);
-        }
-
-        // Register weather plugin if needed
-        if (weatherType !== 'none' && (weatherType === 'snow' || weatherType === 'rain')) {
-          const pluginNames = pluginMap[weatherType];
-          if (!material._pluginManager.pluginInstalled(`${pluginNames[0]}Plugin`)) {
-            RegisterMaterialPlugin.register(material, pluginNames, this.app);
-          }
-        }
-      }
-    });
-  }
 
   superDeserialize(data) {
     super.deserialize(data);

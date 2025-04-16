@@ -302,7 +302,7 @@ export default class ExposureEffect {
 
   dispose() {
     this._isDisposed = !0;
-    this._effectRenderer.dispose();
+    // this._effectRenderer.dispose();
     this._computeExposureEffectWrapper.dispose();
     this._computeHistogramExposureEffectWrapper.dispose();
     this._interpolateExposureEffectWrapper.dispose();

@@ -446,6 +446,6 @@ export default class LightShaftPass extends Pass {
     this._blurPartTexture.dispose();
     for (let r = 0; r < LightShaftPass.blurPassCount; r++) this._blurTextures[r].dispose();
     this._blurTextures = null;
-    this._effectRenderer.dispose();
+    // this._effectRenderer.dispose();
   }
 }
