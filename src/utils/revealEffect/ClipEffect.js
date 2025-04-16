@@ -1,4 +1,4 @@
-import { Plane, Vector3 } from 'three';
+import { Matrix4, Plane, Vector3 } from 'three';
 import BaseReveal, { AxisMapping } from './BaseReveal';
 import ObjectUtils from '../ObjectUtils';
 import { DirectX, DirectY, DirectZ, ContraryX, ContraryY, ContraryZ } from '../../constants';
@@ -9,6 +9,8 @@ const _size = new Vector3();
 const _scale = new Vector3();
 const _n = new Vector3();
 const _center = new Vector3();
+
+const _tempMatrix4 = new Matrix4();
 
 // 裁剪效果
 export default class ClipEffect extends BaseReveal {
@@ -81,7 +83,7 @@ export default class ClipEffect extends BaseReveal {
       this.object.matrixWorld.equals(this.__temp_matrix)
     )
       return;
-    this.__temp_matrix = this.object.matrixWorld.clone();
+    this.__temp_matrix = _tempMatrix4.copy(this.object.matrixWorld);
 
     if (!this.object.isIconNode) {
       this.registers.forEach(el => {
