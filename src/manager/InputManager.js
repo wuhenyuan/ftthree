@@ -258,7 +258,7 @@ export default class InputManager {
     if (distance < this.dragThreshold) {
       this.signControlState(false);
     }
-    if (this.controlActivated || distance > this.dragThreshold) {
+    if (this.controlActivated) {
       this.signControlState(false);
       return;
     }
