@@ -72,6 +72,8 @@ import Performance from './Performance';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../pass/bloom/unrealBloom';
 import Simple3D from '../utils/Simple3D';
 
+const _v2 = new Vector2();
+
 class App {
   /**
    * @description FTE APP库入口，提供加载场景、搜索、事件绑定、摄像机控制等功能
@@ -284,7 +286,7 @@ class App {
       DomRenderer.update({
         scene: this.scene, // 场景
         camera: this.camera.object, // 相机
-        size: this.renderer.getSize(new Vector2())
+        size: this.renderer.getSize(_v2)
       });
     };
 

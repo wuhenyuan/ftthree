@@ -14,6 +14,7 @@ import BaseUtils from './BaseUtils';
 import { _onBeforeRenderEvent } from '../events';
 
 const _v3 = new Vector3();
+const _m4 = new Matrix4();
 
 let _canvas;
 
@@ -631,10 +632,9 @@ class ObjectUtils {
       map.updateMatrix();
     }
     const me = map.matrix.elements;
-    const m4 = new Matrix4();
-    m4.set(me[0], me[3], 0, me[6], me[1], me[4], 0, me[7], me[2], me[5], 0, me[8], 0, 0, 0, 1);
+    _m4.set(me[0], me[3], 0, me[6], me[1], me[4], 0, me[7], me[2], me[5], 0, me[8], 0, 0, 0, 1);
 
-    return m4;
+    return _m4;
   }
 
   /**
@@ -1319,7 +1319,7 @@ class ObjectUtils {
   static utilsDirLocalToWorld(dir, object) {
     return object
       .localToWorld(dir)
-      .sub(object.localToWorld(new Vector3(0, 0, 0)))
+      .sub(object.localToWorld(_v3))
       .normalize();
   }
 
@@ -1330,7 +1330,7 @@ class ObjectUtils {
   static utilsDirWorldToLocal(dir, object) {
     return object
       .worldToLocal(dir)
-      .sub(object.worldToLocal(new Vector3(0, 0, 0)))
+      .sub(object.worldToLocal(_v3))
       .normalize();
   }
 
