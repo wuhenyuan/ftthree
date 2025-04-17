@@ -115,8 +115,10 @@ export default class SkyLight {
     } else {
       const mapSizes = mapSize.split(',');
       if (mapSizes.length === 2) {
-        this._mapSize = Number(mapSizes[0]);
-        this.shadow.mapSize.set(Number(mapSizes[0]), Number(mapSizes[1]));
+        const mapSize = Number(mapSizes[0]);
+        if (this._mapSize === mapSize) return;
+        this._mapSize = mapSize;
+        this.shadow.mapSize.set(mapSize, mapSize);
       }
     }
     if (this.shadow.map) {

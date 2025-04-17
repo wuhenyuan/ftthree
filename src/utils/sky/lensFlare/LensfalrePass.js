@@ -78,29 +78,29 @@ export default class LensflarePass extends Pass {
       renderer.getSize(size);
 
       // 计算是否使用NDC的半Z范围
-      const isNDCHalfZRange = false; // 在Three.js中，NDC Z范围为[-1, 1]
-      const zScale = isNDCHalfZRange ? 1 : 0.5;
-      const zOffset = isNDCHalfZRange ? 0 : 0.5;
-      const matrix = new Matrix4(
-        ...[
-          size.width / 2.0,
-          0,
-          0,
-          0,
-          0,
-          -size.height / 2.0,
-          0,
-          0,
-          0,
-          0,
-          zScale,
-          0,
-          0 + size.width / 2.0,
-          size.height / 2.0 + 0,
-          zOffset,
-          1
-        ]
-      );
+      // const isNDCHalfZRange = false; // 在Three.js中，NDC Z范围为[-1, 1]
+      // const zScale = isNDCHalfZRange ? 1 : 0.5;
+      // const zOffset = isNDCHalfZRange ? 0 : 0.5;
+      // const matrix = new Matrix4(
+      //   ...[
+      //     size.width / 2.0,
+      //     0,
+      //     0,
+      //     0,
+      //     0,
+      //     -size.height / 2.0,
+      //     0,
+      //     0,
+      //     0,
+      //     0,
+      //     zScale,
+      //     0,
+      //     0 + size.width / 2.0,
+      //     size.height / 2.0 + 0,
+      //     zOffset,
+      //     1
+      //   ]
+      // );
       // screenPos.applyMatrix4(matrix);
       const w1 = ((screenPos.x + 1) / 2) * size.x;
       const h1 = ((screenPos.y + 1) / 2) * size.y;
