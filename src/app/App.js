@@ -236,6 +236,9 @@ class App {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
 
+      // 💡【统计准备】每帧开始时记录一次渲染状态
+      if (this.isFps) this.performance.beginStatsCapture();
+
       // 是否开启帧率限制
       if (this.isOpenFrameLimited) {
         if (this.lastRenderTime !== null) {
@@ -271,11 +274,12 @@ class App {
       } else {
         this.renderer.render(this.scene, this.camera.object);
       }
-
       if (this.isFps) {
         this.renderer.info.autoReset = false;
         this.performance.update();
-        // this.performance.getRendereInfo();
+
+        // 只在未刷新 shadow 时统计
+        if (this.shadowManager.shouldUpdate()) this.performance.getRendereInfo();
       } else {
         this.renderer.info.autoReset = true;
       }
