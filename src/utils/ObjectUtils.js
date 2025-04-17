@@ -14,6 +14,7 @@ import BaseUtils from './BaseUtils';
 import { _onBeforeRenderEvent } from '../events';
 
 const _v3 = new Vector3();
+const _v32 = new Vector3();
 const _m4 = new Matrix4();
 
 let _canvas;
@@ -881,9 +882,9 @@ class ObjectUtils {
       vLocal.y = boxLocal.min.y;
     }
 
-    const delta = object.localToWorld(new Vector3().sub(vLocal)).sub(object.position);
+    const delta = object.localToWorld(vLocal.multiplyScalar(-1)).sub(object.position);
 
-    return point.clone().add(delta);
+    return _v32.copy(point).add(delta);
   }
 
   /**
