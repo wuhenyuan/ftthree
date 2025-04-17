@@ -520,47 +520,62 @@ export default class EffectGroundProxy extends BaseProxy {
     baseImageOpts[1].opacity = this.opacity;
     baseImageOpts[1].glowFactor = this.glowFactor;
 
-    baseImageOpts.forEach(item => {
-      this.addEffectGround(item);
-    });
+    this.processArraySequentially(baseImageOpts);
+  }
+
+  async processArraySequentially(baseImageOpts) {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const item of baseImageOpts) {
+      // 等待异步方法执行完成后再处理下一个
+      // eslint-disable-next-line no-await-in-loop
+      await this.addEffectGround(item);
+    }
   }
 
   async addEffectGround(option) {
-    const {
-      map,
-      maskMap,
-      color,
-      opacity,
-      glowFactor,
-      flowColor,
-      repeatFactorX,
-      repeatFactorY,
-      anisotropy
-    } = option;
-    const texture = await this.textureLoader.loadAsync(map);
-    texture.wrapS = RepeatWrapping;
-    texture.wrapT = RepeatWrapping;
-    if (anisotropy) texture.anisotropy = anisotropy;
+    return new Promise(resolve => {
+      const {
+        map,
+        maskMap,
+        color,
+        opacity,
+        glowFactor,
+        flowColor,
+        repeatFactorX,
+        repeatFactorY,
+        anisotropy
+      } = option;
 
-    const maskTexture = await this.textureLoader.loadAsync(maskMap);
-    maskTexture.wrapS = RepeatWrapping;
-    maskTexture.wrapT = RepeatWrapping;
+      const loadTextures = async () => {
+        const texture = await this.textureLoader.loadAsync(map);
+        texture.wrapS = RepeatWrapping;
+        texture.wrapT = RepeatWrapping;
+        if (anisotropy) texture.anisotropy = anisotropy;
 
-    const uniforms = {
-      map: { value: texture },
-      time: { value: 0 },
-      opacity: { value: 1 },
-      alpha: { value: opacity },
-      repeatFactor: {
-        value: new Vector2(repeatFactorX || 10, repeatFactorY || 10)
-      },
-      maskMap: { value: maskTexture },
-      color: { value: new Color(color) },
-      glowFactor: { value: glowFactor },
-      speed: { value: this.speed },
-      flowColor: { value: new Color(flowColor) }
-    };
-    this.node.createEffectGround({ uniforms, path: this.path });
+        const maskTexture = await this.textureLoader.loadAsync(maskMap);
+        maskTexture.wrapS = RepeatWrapping;
+        maskTexture.wrapT = RepeatWrapping;
+
+        const uniforms = {
+          map: { value: texture },
+          time: { value: 0 },
+          opacity: { value: opacity },
+          alpha: { value: opacity },
+          repeatFactor: {
+            value: new Vector2(repeatFactorX || 10, repeatFactorY || 10)
+          },
+          maskMap: { value: maskTexture },
+          color: { value: new Color(color) },
+          glowFactor: { value: glowFactor },
+          speed: { value: this.speed },
+          flowColor: { value: new Color(flowColor) }
+        };
+        this.node.createEffectGround({ uniforms, path: this.path });
+        resolve();
+      };
+
+      loadTextures();
+    });
   }
 
   delEffectGround(index) {
