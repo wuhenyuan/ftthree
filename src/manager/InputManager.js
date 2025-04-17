@@ -3,7 +3,6 @@ import { Matrix4, Vector2, Vector3 } from 'three';
 import { ObjectUtils } from '../utils';
 import { _pointerHoverEvent, _pointerMoveEvent } from '../events';
 
-
 const _m4 = new Matrix4();
 const _position = new Vector3();
 /**
@@ -268,10 +267,11 @@ export default class InputManager {
     }
     // 处于控制器活跃状态或者移动距离大于阈值且相机存在位置变换，跳过点击处理并将关闭控制器活跃状态
     if (
-      this.controlActivated || (distance > this.dragThreshold && 
-      !ObjectUtils.utilsPointEqual(_position, this.app.activeCamera.position, 0.1) && 
-      this.app.camera.orbit.mouseButtons.LEFT !== -1  // 禁用控制器左键的视为点击事件
-    )) {
+      this.controlActivated ||
+      (distance > this.dragThreshold &&
+        !ObjectUtils.utilsPointEqual(_position, this.app.activeCamera.position, 0.1) &&
+        this.app.camera.orbit.mouseButtons.LEFT !== -1) // 禁用控制器左键的视为点击事件
+    ) {
       this.signControlState(false);
       return;
     }
