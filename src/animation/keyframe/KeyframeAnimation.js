@@ -372,7 +372,7 @@ export default class KeyframeAnimation extends BaseAnimation {
   }
 
   _updateWeight() {
-    // return this.weight;
+    return this.weight;
   }
 
   _resetDuration(duration) {
