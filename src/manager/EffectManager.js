@@ -137,7 +137,7 @@ class EffectManager {
       flow: (cfg) => {
         if (cfg?.enable) {
           this.addFlowEffect(cfg);
-          this.addEffect('flow'); // ✅ 确保正确顺序插入
+          this.addEffect('flow'); // 确保正确顺序插入
         }
       },
   
@@ -148,6 +148,7 @@ class EffectManager {
       sharpen: (cfg) => this.addSharpenPass(cfg)
     };
   
+    // eslint-disable-next-line no-restricted-syntax
     for (const [key, fn] of Object.entries(effectMap)) {
       const cfg = post[key];
       try {
