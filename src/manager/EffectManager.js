@@ -62,6 +62,7 @@ class EffectManager {
       'godRayPass',
       'globalBloomPass',
       'bloomPass',
+      'flowPass',
       'toneMappingPass',
       'normalSsrPass',
       'depthSSRPass',
@@ -76,7 +77,6 @@ class EffectManager {
       'savePass',
       'blurTexturePass',
       'blurPass',
-      'flowPass',
       'sweepLightFromTopBPass',
       // 'cacheBufferPass', // 缓存缓冲区
       'smaaPass',
@@ -97,48 +97,71 @@ class EffectManager {
 
   _syncConfig() {
     const { _config } = this;
-    if (this._publishQuality && this._publishQuality.effect) {
-      switch (this._publishQuality.effect.toLowerCase()) {
-        case 'medium':
-        case 'low':
-        case 'none':
-          _config.postEffect.enable = false;
-          break;
-        default:
-          break;
+  
+    // 质量预设处理
+    if (this._publishQuality?.effect) {
+      const quality = this._publishQuality.effect.toLowerCase();
+      if (['medium', 'low', 'none'].includes(quality)) {
+        _config.postEffect.enable = false;
       }
     }
+  
     this.addPostEffect(_config.postEffect.enable);
-    if (_config.postEffect.enable) {
-      this.addGlobalBloom(_config.postEffect.globalBloom);
-      this.addSelectBloomEffect(_config.postEffect.bloom);
-      // test godRay
-      this.addGodRayEffect(_config.postEffect.godRay);
-      this.addToneEffect();
-      this.addNormalPass(_config.postEffect.ssr.enable);
-      this.addSsrDepthPass();
-      this.addSsrEffect(_config.postEffect.ssr);
-      if (this._config.postEffect.gtao) {
-        this.addGtaoEffect(_config.postEffect.gtao);
+    if (!_config.postEffect.enable) return;
+  
+    const post = _config.postEffect;
+  
+    const effectMap = {
+      globalBloom: (cfg) => this.addGlobalBloom(cfg),
+      bloom: (cfg) => this.addSelectBloomEffect(cfg),
+      godRay: (cfg) => this.addGodRayEffect(cfg),
+      toneEffect: () => this.addToneEffect(),
+  
+      ssrNormal: (cfg) => {
+        if (cfg?.enable) this.addNormalPass(true);
+      },
+      ssrDepth: () => this.addSsrDepthPass(),
+      ssr: (cfg) => {
+        if (cfg?.enable) this.addSsrEffect(cfg);
+      },
+  
+      gtao: (cfg) => {
+        if (cfg?.enable) this.addGtaoEffect(cfg);
+      },
+      dof: (cfg) => this.addDofEffect(cfg),
+      lut: (cfg) => this.addLutEffect(cfg),
+      colorCorrect: (cfg) => this.addColorCorrectEffect(cfg),
+      outline: (cfg) => this.addOutlineEffect(cfg),
+      edgeBlur: (cfg) => this.addBlurEffect(cfg),
+  
+      flow: (cfg) => {
+        if (cfg?.enable) {
+          this.addFlowEffect(cfg);
+          this.addEffect('flow'); // ✅ 确保正确顺序插入
+        }
+      },
+  
+      sweepTop: (cfg) => this.addSweepLightFromTopB(cfg),
+      smaa: (cfg) => this.addSmaaEffect(cfg),
+      msaa: (cfg) => this.addMsaaEffect(cfg),
+      fxaa: (cfg) => this.addFxaaEffect(cfg),
+      sharpen: (cfg) => this.addSharpenPass(cfg)
+    };
+  
+    for (const [key, fn] of Object.entries(effectMap)) {
+      const cfg = post[key];
+      try {
+        if (typeof fn === 'function' && cfg !== undefined) {
+          fn.call(this, cfg);
+        }
+      } catch (e) {
+        console.warn(`[EffectManager] failed to apply effect: ${key}`, e);
       }
-      this.addDofEffect(_config.postEffect.dof);
-      this.addLutEffect(_config.postEffect.lut);
-      this.addColorCorrectEffect(_config.postEffect.colorCorrect);
-      this.addOutlineEffect(_config.postEffect.outline);
-      this.addBlurEffect(_config.postEffect.edgeBlur);
-      // this.addSsaoEffect(_config.postEffect.ssao);
-      this.addFlowEffect(_config.postEffect.flow);
-      this.addSweepLightFromTopB(_config.postEffect.sweepTop);
-      // 缓存缓冲区
-      // this.addCacheBufferEffect();
-      this.addSmaaEffect(_config.postEffect.smaa);
-      this.addMsaaEffect(_config.postEffect.msaa);
-      this.addFxaaEffect(_config.postEffect.fxaa);
-      this.addSharpenPass(_config.postEffect.sharpen);
-      // this.addOutputEffect();
-      this.addEffects();
     }
+  
+    this.addEffects();
   }
+  
 
   set ssr(ssr) {
     if (!ssr) return;
@@ -1030,14 +1053,16 @@ class EffectManager {
       intensity: opts.intensity,
       speed: opts.speed || 1,
       color: new Vector4(lightColor.r, lightColor.g, lightColor.b, 1.0),
-      enabled: opts.enable,
+      enabled: false, // ⚠️ 传入 false，避免构造阶段误操作
       position: opts.position,
       maxRadius: opts.maxRadius || 10
     });
+    
     pass.name = 'flowPass';
-    // this.flowEffect = effect;
-    // const pass = new EffectPass(this._camera, effect);
     this._passes.flowPass = pass;
+    
+    pass.enabled = opts.enable; // ✅ 主动触发 set enabled
+    
     if (opts.enable) {
       this._effectList.push(this._passes.flowPass);
     }

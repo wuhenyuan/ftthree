@@ -43,7 +43,7 @@ class ExtendPMREM {
           path,
           rgbmMap => {
             const texture = rgbmMap;
-            console.log(rgbmMap);
+            // console.log(rgbmMap);
             // texture.flipY = false;
             texture.mapping = EquirectangularReflectionMapping;
             texture.magFilter = LinearFilter;
