@@ -26,14 +26,15 @@ import {
   Mesh,
   EqualStencilFunc,
   Matrix4,
-  UnsignedInt248Type
+  UnsignedInt248Type,
+  RGBAFormat,
+  HalfFloatType
 } from 'three';
 import { CopyShader } from 'three/examples/jsm/shaders/CopyShader';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 // import MeshFlowMaterial from '../materials/MeshFlowMaterial';
 // import MeshCompositeMaterial from '../materials/MeshCompositeMaterial';
 import ringOrigin from '../assets/texture/ring_origin.png';
-
 
 // 扫光通道修正为可传入贴图
 let flowMapPatternTexture;
@@ -185,6 +186,8 @@ class FlowPass extends Pass {
 
     this.duration = 5 / this.speed || 1;
 
+    this._hasInitFlowFrame = false;
+
     /** @private @type {MeshDepthMaterial} */
     // eslint-disable-next-line no-multi-assign
     this._selectedObjectsMaterial = new MeshDepthMaterial();
@@ -243,6 +246,8 @@ class FlowPass extends Pass {
 
     /** @private @type {WebGLRenderTarget} */
     this._flowRenderTarget = new WebGLRenderTarget(rtWidth, rtHeight, {
+      format: RGBAFormat,
+      type: HalfFloatType, // 视情况是否使用
       stencilBuffer: true,
       depthTexture: this._maskRenderTarget.depthTexture
     });
@@ -254,7 +259,7 @@ class FlowPass extends Pass {
     /** @private @type {number} */
     this._animationStartTime = -1.0;
     /** @private @type {WebGLRenderTarget} */
-    this._flowTextureRT = new WebGLRenderTarget(4096, 4096);
+    this._flowTextureRT = new WebGLRenderTarget(1024, 1024);
     /** @private @type {boolean} */
     this._flowTextureRTNeedUpdate = true;
 
@@ -294,50 +299,50 @@ class FlowPass extends Pass {
                 }
             `,
       fragmentShader: /* glsl */ `
-                #include <packing>
-
-                uniform sampler2D uDepthTexture;
-                uniform mat4 uInvViewProjection;
-                uniform mat4 uFlowMatrix;
-                uniform vec3 uLightOrigin;
-
-                uniform sampler2D uFlowTexture;
-                uniform bool uFlowEnabled;
-                uniform vec4 uLightColor;
-                uniform float uLightIntensity;
-
-                varying vec2 vUv;
-
-                void main() {
-
-                    float depth = unpackRGBAToDepth(texture2D( uDepthTexture, vUv ));
-            // #ifdef USE_LOGDEPTHBUF
-            //     #ifdef USE_LOGDEPTHBUF_EXT
-            //         gl_FragColor = vec4(0, 1, 0, 1);return;
-            //     #endif
-            // #endif
-            // depthTexture 的才可能是 log depth，packed colorTexture 的不是 log depth，打包的是 gl_Position.zw 的值
-            // 所以这里解包出来的深度总是 non-log 的，见 MeshDepthMaterial, depth.glsl.js, logdepthbuf_fragment.glsl.js
-
-                    vec4 NDC = vec4(vec3(vUv, depth) * 2.0 - 1.0, 1.0);
-                    vec4 worldPos = uInvViewProjection * NDC;
-                    worldPos /= worldPos.w;
-
-                    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-
-                    vec4 flowUVLocal = uFlowMatrix * (worldPos - vec4(uLightOrigin, 1));
-                    vec2 vFlowUV = vec2(flowUVLocal.x, -flowUVLocal.y + flowUVLocal.z) + 0.5;
-                    bool needBlendFlowTexture =
-                        uFlowEnabled &&
-                        all(greaterThan(vFlowUV, vec2(0.0))) &&
-                        all(lessThan(vFlowUV, vec2(1.0)));
-                    vec4 flowTexel = texture2D(uFlowTexture, vFlowUV);
-                    if (needBlendFlowTexture) {
-                        gl_FragColor.rgb += flowTexel.rgb * uLightColor.rgb * uLightIntensity;
-                    }
-
+            #include <packing>
+        
+            uniform sampler2D uDepthTexture;
+            uniform mat4 uInvViewProjection;
+            uniform mat4 uFlowMatrix;
+            uniform vec3 uLightOrigin;
+        
+            uniform sampler2D uFlowTexture;
+            uniform bool uFlowEnabled;
+            uniform vec4 uLightColor;
+            uniform float uLightIntensity;
+        
+            varying vec2 vUv;
+        
+            vec3 ACESFilmToneMapping(vec3 color) {
+                color *= 1.0;
+                color = max(vec3(0.0), color - 0.004);
+                color = (color * (6.2 * color + 0.5)) / (color * (6.2 * color + 1.7) + 0.06);
+                return clamp(color, 0.0, 1.0);
+            }
+        
+            void main() {
+                float depth = unpackRGBAToDepth(texture2D(uDepthTexture, vUv));
+                vec4 NDC = vec4(vec3(vUv, depth) * 2.0 - 1.0, 1.0);
+                vec4 worldPos = uInvViewProjection * NDC;
+                worldPos /= worldPos.w;
+        
+                gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+        
+                vec4 flowUVLocal = uFlowMatrix * (worldPos - vec4(uLightOrigin, 1));
+                vec2 vFlowUV = vec2(flowUVLocal.x, -flowUVLocal.y + flowUVLocal.z) + 0.5;
+        
+                bool needBlendFlowTexture =
+                    uFlowEnabled &&
+                    all(greaterThan(vFlowUV, vec2(0.0))) &&
+                    all(lessThan(vFlowUV, vec2(1.0)));
+        
+                vec4 flowTexel = texture2D(uFlowTexture, vFlowUV);
+                if (needBlendFlowTexture) {
+                    vec3 toneMapped = ACESFilmToneMapping(flowTexel.rgb);
+                    gl_FragColor.rgb += toneMapped * uLightColor.rgb * uLightIntensity;
                 }
-            `
+            }
+        `
     });
 
     /** @private @type {ShaderMaterial} */
@@ -348,23 +353,23 @@ class FlowPass extends Pass {
       },
       vertexShader: CopyShader.vertexShader,
       fragmentShader: /* glsl */ `
+       uniform sampler2D sceneColor;
+       uniform sampler2D flowColor;
 
-                uniform sampler2D sceneColor;
-                uniform sampler2D flowColor;
+       varying vec2 vUv;
+       void main() {
+        vec4 baseColor = texture2D(sceneColor, vUv);
+        vec4 flow = texture2D(flowColor, vUv);
 
-                varying vec2 vUv;
+        float flowStrength = length(flow.rgb);
+        vec3 composed = baseColor.rgb + flow.rgb * step(0.01, flowStrength);
 
-                void main() {
-
-                    gl_FragColor = texture2D( sceneColor, vUv );
-                    gl_FragColor.rgb += texture2D( flowColor, vUv ).rgb;
-
-                }
-            `,
+        gl_FragColor = vec4(composed, baseColor.a);
+     }
+    `,
       blending: NoBlending,
       depthTest: false,
       depthWrite: false
-      // transparent: true
     });
 
     this.enabled = opts.enabled;
@@ -467,7 +472,7 @@ class FlowPass extends Pass {
     const originalBackground = this._scene.background;
     const originalShadowMapEnabled = renderer.shadowMap.enabled;
     renderer.autoClear = false;
-    this._scene.background = undefined;
+    // this._scene.background = undefined;
     renderer.shadowMap.enabled = false;
 
     // const animationElapseSeconds =
@@ -526,7 +531,8 @@ class FlowPass extends Pass {
 
       this._flowMaterial.uniforms.uDepthTexture.value = this._maskRenderTarget.texture;
       renderer.setRenderTarget(this._flowRenderTarget);
-      renderer.setClearColor(0x000000, 1);
+      renderer.setClearColor(originalBackground || 0xffffff, 1);
+
       renderer.clearColor();
       this._fsQuad.material = this._flowMaterial;
       this._fsQuad.render(renderer);
@@ -556,8 +562,21 @@ class FlowPass extends Pass {
     this._enabled = value;
     if (value) {
       this.dropLight();
-      // this._animationStartTime = performance.now();
       this._flowTextureRTNeedUpdate = true;
+
+      if (!this._hasInitFlowFrame) {
+        requestAnimationFrame(() => {
+          this._flowTextureRTNeedUpdate = true;
+          this._hasInitFlowFrame = true;
+        });
+      }
+
+      // 自动启动动画
+      if (this._animationStartTime < 0) {
+        this._animationStartTime = performance.now();
+      }
+
+   
     } else {
       this._animationStartTime = -1;
       this._flowTextureRTNeedUpdate = false;
@@ -609,9 +628,9 @@ class FlowPass extends Pass {
   }
 
   set lightOrigin(value) {
-    if(Array.isArray) {
+    if (Array.isArray) {
       this._lightOrign = new Vector3(...value);
-      if(this._flowMaterial)this._flowMaterial.uniforms.uLightOrigin.value = this._lightOrign;
+      if (this._flowMaterial) this._flowMaterial.uniforms.uLightOrigin.value = this._lightOrign;
     }
   }
 

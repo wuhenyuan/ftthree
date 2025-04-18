@@ -3,6 +3,9 @@ import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 import createTween from '../../animation/TweenTool';
 import Base from '../Base';
 
+
+const _v3 = new Vector3();
+
 /**
  * 代理对象基类
  * */
@@ -116,7 +119,7 @@ class BaseProxy extends Base {
    */
   fitToPoint(point) {
     if (!point || !point.length) return;
-    const position = new Vector3().fromArray(point);
+    const position = _v3.fromArray(point);
     const newPosition = ObjectUtils.utilsObjectFitToPoint(this.node, position);
     this.position = newPosition.toArray();
     this.node.updateMatrixWorld(true);

@@ -1,10 +1,12 @@
-import { Color, LinearSRGBColorSpace } from 'three';
+import { Color, LinearSRGBColorSpace, Matrix4 } from 'three';
 import BaseUtils from '../BaseUtils';
 
 // eslint-disable-next-line import/no-cycle
 import RegisterMaterialPlugin from '../../materialPlugin';
 import BaseReveal from './BaseReveal';
 import ObjectUtils from '../ObjectUtils';
+
+const _tempMatrix4 = new Matrix4();
 
 export default class DissolveEffect extends BaseReveal {
   constructor(object, app) {
@@ -112,7 +114,7 @@ export default class DissolveEffect extends BaseReveal {
       this.object.matrixWorld.equals(this.__temp_matrix)
     )
       return;
-    this.__temp_matrix = this.object.matrixWorld.clone();
+    this.__temp_matrix = _tempMatrix4.copy(this.object.matrixWorld);
 
     if (!this.forceUpdate || !this._boxWorld) {
       const box = ObjectUtils.utilsGetBoxEX(this.object, true, false, true);

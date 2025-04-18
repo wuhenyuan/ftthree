@@ -2,6 +2,8 @@ import { Clock, Vector3 } from 'three';
 import { Octree } from 'three/examples/jsm/math/Octree';
 import { Capsule } from 'three/examples/jsm/math/Capsule';
 
+const _v3 = new Vector3();
+
 class CollisionController {
   /**
    * @description 基于八叉树的碰撞检测控制器
@@ -206,7 +208,7 @@ class CollisionController {
       damping *= 0.1;
     }
     this.playerVelocity.addScaledVector(this.playerVelocity, damping);
-    const deltaPosition = this.playerVelocity.clone().multiplyScalar(deltaTime);
+    const deltaPosition = _v3.copy(this.playerVelocity).multiplyScalar(deltaTime);
     this.playerCollider.translate(deltaPosition);
     this.playerCollisions();
     this.camera.position.copy(this.playerCollider.end);

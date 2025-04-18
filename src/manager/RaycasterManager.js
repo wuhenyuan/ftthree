@@ -23,6 +23,7 @@ import { NodeMappingType } from '../enum';
 import Hit from '../utils/Hit';
 
 const _v3 = new Vector3();
+const _v32 = new Vector3();
 /**
  * 射线管理
  */
@@ -454,7 +455,7 @@ export default class RaycasterManager {
       if (!dom) return;
       const boundingClientRect = dom.getBoundingClientRect();
       _v3.setFromMatrixPosition(el.css3d.matrixWorld);
-      const dotV = _v3.clone().sub(this.app.camera.object.position).normalize().dot(cameraDir);
+      const dotV = _v32.copy(_v3).sub(this.app.camera.object.position).normalize().dot(cameraDir);
       if (dotV < -0.5) return;
       _v3.applyMatrix4(
         ObjectUtils.utilsMultiplies(

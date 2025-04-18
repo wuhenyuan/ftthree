@@ -1,4 +1,4 @@
-## 1.0.1 (2025-04-02)
+## 1.0.1 (2025-04-07)
 
 
 ### ✨ Features | 新功能
@@ -130,6 +130,7 @@
 * **components:** 更新composer后处理逻辑 ([3cdab99](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3cdab99))
 * **components:** 更新export ([3a2ced1](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a2ced1))
 * **components:** 更新meshline引用 ([4659baf](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/4659baf))
+* **components:** 还原倾斜效果 ([eac9aac](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/eac9aac))
 * **components:** 还原helper ([dc6f058](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dc6f058))
 * **components:** 合并代码 ([27d21d8](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/27d21d8))
 * **components:** 后处理 ([fbc022d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fbc022d))
@@ -473,6 +474,7 @@
 * **components:** 灯光控制调整太阳光参数以及太阳光晕 ([f52c78d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f52c78d))
 * **components:** 灯光数据兼容 ([0b88bb2](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0b88bb2))
 * **components:** 第一人称的射线求交优化 ([0a2583f](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/0a2583f))
+* **components:** 第一人称控制器默认使用bvh树检测 ([b76464e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b76464e))
 * **components:** 第一人称碰撞检测修改为八叉树碰撞检测 ([072543d](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/072543d))
 * **components:** 第一人称新增碰撞距离 ([3a8f9de](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/3a8f9de))
 * **components:** 第一人称新增转向速度 ([92a5a8a](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/92a5a8a))
@@ -521,6 +523,7 @@
 * **components:** 合并版本 ([dd41a44](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/dd41a44))
 * **components:** 合并代码 ([b0d746c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/b0d746c))
 * **components:** 合并序列帧动画 ([f27cacc](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f27cacc))
+* **components:** 辉光添加抗锯齿 ([a3b2013](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/a3b2013))
 * **components:** 加载器新增贴图加载 ([1248080](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/1248080))
 * **components:** 兼容关键帧只有一个时间点的动画 ([17af04c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/17af04c))
 * **components:** 兼容旧场景配置存在重命名问题模型的恢复问题 ([fe7d4d4](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/fe7d4d4))
@@ -656,6 +659,7 @@
 * **components:** 新增模型动画参数 ([cf232d6](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/cf232d6))
 * **components:** 新增模型回调 ([71eba0c](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/71eba0c))
 * **components:** 新增模型aomap uv验证检测功能、优化成组射线 ([f18c43e](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f18c43e))
+* **components:** 新增全局泛光参数 ([bc5e156](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/bc5e156))
 * **components:** 新增删除对象方法 ([75ea052](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/75ea052))
 * **components:** 新增删除关键帧动画动能 ([f5dac71](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/f5dac71))
 * **components:** 新增设置漫游镜头状态API、路径移动相机API ([16ccf97](https://e.coding.net/fantuo5/3dProduct/ftthree/commit/16ccf97))

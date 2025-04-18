@@ -1,8 +1,10 @@
 /* eslint-disable jsdoc/require-description */
-import { Vector2, Vector3 } from 'three';
+import { Matrix4, Vector2, Vector3 } from 'three';
 import { ObjectUtils } from '../utils';
 import { _pointerHoverEvent, _pointerMoveEvent } from '../events';
 
+const _m4 = new Matrix4();
+const _position = new Vector3();
 /**
  * 鼠标、键盘输入事件管理器
  */
@@ -127,8 +129,11 @@ export default class InputManager {
     }
 
     this.addPointer(event);
+    // 记录点击初始状态
     this.startX = event.clientX;
     this.startY = event.clientY;
+    // 记录点击初始位置
+    _position.copy(this.app.activeCamera.position);
 
     this.app.events.emitPointerEvent(event); // 触发指针事件
   }
@@ -251,14 +256,22 @@ export default class InputManager {
     this.onResize();
     this.updatePointer(event);
 
+    // 计算鼠标移动距离
     const deltaX = event.clientX - this.startX;
     const deltaY = event.clientY - this.startY;
     const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
 
+    // 移动距离小于阈值，认为是点击事件，关闭控制器活跃状态
     if (distance < this.dragThreshold) {
       this.signControlState(false);
     }
-    if (this.controlActivated || distance > this.dragThreshold) {
+    // 处于控制器活跃状态或者移动距离大于阈值且相机存在位置变换，跳过点击处理并将关闭控制器活跃状态
+    if (
+      this.controlActivated ||
+      (distance > this.dragThreshold &&
+        !ObjectUtils.utilsPointEqual(_position, this.app.activeCamera.position, 0.1) &&
+        this.app.camera.orbit.mouseButtons.LEFT !== -1) // 禁用控制器左键的视为点击事件
+    ) {
       this.signControlState(false);
       return;
     }

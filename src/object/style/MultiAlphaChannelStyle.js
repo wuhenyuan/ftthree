@@ -52,7 +52,8 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
         'offsetXSpeed',
         'offsetYSpeed',
         'density',
-        'density1'
+        'density1',
+        'side'
       ],
       data
     );

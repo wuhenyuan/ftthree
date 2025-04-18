@@ -72,6 +72,8 @@ import Performance from './Performance';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../pass/bloom/unrealBloom';
 import Simple3D from '../utils/Simple3D';
 
+const _v2 = new Vector2();
+
 class App {
   /**
    * @description FTE APP库入口，提供加载场景、搜索、事件绑定、摄像机控制等功能
@@ -234,6 +236,9 @@ class App {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
 
+      // 💡【统计准备】每帧开始时记录一次渲染状态
+      if (this.isFps) this.performance.beginStatsCapture();
+
       // 是否开启帧率限制
       if (this.isOpenFrameLimited) {
         if (this.lastRenderTime !== null) {
@@ -269,11 +274,12 @@ class App {
       } else {
         this.renderer.render(this.scene, this.camera.object);
       }
-
       if (this.isFps) {
         this.renderer.info.autoReset = false;
         this.performance.update();
-        // this.performance.getRendereInfo();
+
+        // 只在未刷新 shadow 时统计
+        if (this.shadowManager.shouldUpdate()) this.performance.getRendereInfo();
       } else {
         this.renderer.info.autoReset = true;
       }
@@ -284,7 +290,7 @@ class App {
       DomRenderer.update({
         scene: this.scene, // 场景
         camera: this.camera.object, // 相机
-        size: this.renderer.getSize(new Vector2())
+        size: this.renderer.getSize(_v2)
       });
     };
 
