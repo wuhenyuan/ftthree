@@ -3,8 +3,7 @@ import { ContraryY } from '../../constants';
 // eslint-disable-next-line import/no-cycle
 import RevealProxy from './RevealProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
-// import { GLOW_LAYER, AO_LAYER } from '../../config/LayerConfig';
-import { Layers } from '../../enum';
+import { Layers as LayerEnum } from '../../enum';
 
 /**
  * 样式类型集
@@ -47,20 +46,20 @@ export default class EffectProxy extends RevealProxy {
     if (!this.app.EffectManager._passes.bloomPass) return;
     if (_value) {
       this.node.traverse(el => {
-        if (!el.ignoreTraverse) el.layers.enable(Layers.glow);
+        if (!el.ignoreTraverse) el.layers.enable(LayerEnum.glow);
       });
       if (this.node.instance) {
         this.node.instance.traverse(el => {
-          if (!el.ignoreTraverse) el.layers.enable(Layers.glow);
+          if (!el.ignoreTraverse) el.layers.enable(LayerEnum.glow);
         });
       }
     } else {
       this.node.traverse(el => {
-        if (!el.ignoreTraverse) el.layers.disable(Layers.glow);
+        if (!el.ignoreTraverse) el.layers.disable(LayerEnum.glow);
       });
       if (this.node.instance) {
         this.node.instance.traverse(el => {
-          if (!el.ignoreTraverse) el.layers.disable(Layers.glow);
+          if (!el.ignoreTraverse) el.layers.disable(LayerEnum.glow);
         });
       }
     }
@@ -70,6 +69,40 @@ export default class EffectProxy extends RevealProxy {
     return this._glow;
   }
 
+  /**
+   * @description 设置/获取对象是否不遮挡泛光
+   * @param {boolean} value - 是否不遮挡泛光， 默认值为false，即遮挡辉光
+   */
+  set disableBloomOcclusion(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (_value === this._disableBloomOcclusion || !this.node) return;
+    this._disableBloomOcclusion = value;
+    if (!this.app.EffectManager._passes.bloomPass) return;
+    if (_value) {
+      this.node.traverse(el => {
+        if (!el.ignoreTraverse) el.layers.enable(LayerEnum.disableBloomOcclusion);
+      });
+      if (this.node.instance) {
+        this.node.instance.traverse(el => {
+          if (!el.ignoreTraverse) el.layers.enable(LayerEnum.disableBloomOcclusion);
+        });
+      }
+    } else {
+      this.node.traverse(el => {
+        if (!el.ignoreTraverse) el.layers.disable(LayerEnum.disableBloomOcclusion);
+      });
+      if (this.node.instance) {
+        this.node.instance.traverse(el => {
+          if (!el.ignoreTraverse) el.layers.disable(LayerEnum.disableBloomOcclusion);
+        });
+      }
+    }
+  }
+
+  get disableBloomOcclusion() {
+    return this._disableBloomOcclusion;
+  }
+
   set isAO(value) {
     const _value = BaseUtils.parseBoolean(value);
     if (_value === this._isAO || !this.node) return;
@@ -77,20 +110,20 @@ export default class EffectProxy extends RevealProxy {
     if (!this.app.EffectManager._passes.gtaoPass) return;
     if (_value) {
       this.node.traverse(el => {
-        if (!el.ignoreTraverse) el.layers.enable(Layers.ao);
+        if (!el.ignoreTraverse) el.layers.enable(LayerEnum.ao);
       });
       if (this.node.instance) {
         this.node.instance.traverse(el => {
-          if (!el.ignoreTraverse) el.layers.enable(Layers.ao);
+          if (!el.ignoreTraverse) el.layers.enable(LayerEnum.ao);
         });
       }
     } else {
       this.node.traverse(el => {
-        if (!el.ignoreTraverse) el.layers.disable(Layers.ao);
+        if (!el.ignoreTraverse) el.layers.disable(LayerEnum.ao);
       });
       if (this.node.instance) {
         this.node.instance.traverse(el => {
-          if (!el.ignoreTraverse) el.layers.disable(Layers.ao);
+          if (!el.ignoreTraverse) el.layers.disable(LayerEnum.ao);
         });
       }
     }
@@ -161,7 +194,6 @@ export default class EffectProxy extends RevealProxy {
       if (_value) {
         this.node.traverse(el => {
           this.app.EffectManager._passes.flowPass.selectedObjects.push(el);
-          el.layers.enable(Layers.flowSelected); // 推荐（最清晰、最确定）
         });
       } else {
         this.node.traverse(el => {
@@ -309,6 +341,7 @@ export default class EffectProxy extends RevealProxy {
     if (this.node) {
       this.resetProperty('glow', { glow: data.glow || data.isBloom });
       this.resetProperty('isAO', data);
+      this.resetProperty('disableBloomOcclusion', data);
       this.resetProperty('outLine', data);
       this.resetProperty('flow', data);
       this.resetProperty('disableSSR', data);

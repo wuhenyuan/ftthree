@@ -223,7 +223,7 @@ export default{
               0,
               0
           ],
-          "flowSpeed": 1,
+          "flowSpeed": 0.2,
           "flowMaxRadius": 50000,
           "godRayEnable": false,
           "godRayBlurriness": 5,

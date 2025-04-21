@@ -20,7 +20,8 @@ import {
   UnsignedInt248Type,
   WebGLRenderTarget,
   ZeroFactor,
-  Layers
+  Layers,
+  MeshBasicMaterial
 } from 'three';
 import { Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
@@ -36,7 +37,7 @@ import {
   PoissonDenoiseShader
 } from './GTAOPass/shaders/PoissonDenoiseShader';
 import { SimplexNoise } from './GTAOPass/math/SimplexNoise';
-import { AO_LAYER } from '../config/LayerConfig';
+import { Layers as LayerEnum } from '../enum';
 
 /** 调整过的默认效果参数 */
 const DefaultAOParameters = {
@@ -71,6 +72,10 @@ class GTAOPass extends Pass {
     this.output = 0;
     this._renderGBuffer = true;
     this._visibilityCache = new Map();
+    this._visibilityObjArr = [];
+
+    this._overrideMaterial = new MeshBasicMaterial({ color: 0x7777ff });
+    this._overrideObjMap = new Map();
     this.blendIntensity = 1;
 
     this.pdRings = 2;
@@ -221,7 +226,7 @@ class GTAOPass extends Pass {
       this.updatePdMaterial(pdParameters);
     }
     this.normalLayer = new Layers();
-    this.normalLayer.set(AO_LAYER);
+    this.normalLayer.set(LayerEnum.ao);
   }
 
   dispose() {
@@ -399,20 +404,20 @@ class GTAOPass extends Pass {
     this.gtaoMaterial.uniforms.cameraWorldMatrix.value.copy(this.camera.matrixWorld);
 
     // 隐藏雨滴对象
-    this.scene.traverse(object => {
-      if (object.isRainDrop) {
-        object.visible = false;
-      }
-    });
+    // this.scene.traverse(object => {
+    //   if (object.isRainDrop) {
+    //     object.visible = false;
+    //   }
+    // });
 
     this.renderPass(renderer, this.gtaoMaterial, this.gtaoRenderTarget, 0xffffff, 1.0);
 
     // 恢复雨滴对象可见性
-    this.scene.traverse(object => {
-      if (object.isRainDrop) {
-        object.visible = true;
-      }
-    });
+    // this.scene.traverse(object => {
+    //   if (object.isRainDrop) {
+    //     object.visible = true;
+    //   }
+    // });
 
     // render poisson denoise
 
@@ -557,30 +562,41 @@ class GTAOPass extends Pass {
 
   overrideVisibility() {
     const { scene } = this;
-    const cache = this._visibilityCache;
+    // const cache = this._visibilityCache;
+    const arr = this._visibilityObjArr;
 
     scene.traverse(object => {
-      cache.set(object, object.visible);
-
-      if (object.isPoints || object.isLine || object.isTransformControls) {
+      if (
+        (object.isPoints || object.isLine || object.isTransformControls || object.isRainDrop) &&
+        object.visible
+      ) {
         object.visible = false;
+        arr.push(object);
         return;
       }
       if ((!object.isMesh && !object.isLayerNode) || this.normalLayer.test(object.layers)) return;
-      object.visible = false;
+      if (object.visible) {
+        arr.push(object);
+        object.visible = false;
+      }
     });
   }
 
   restoreVisibility() {
-    const { scene } = this;
-    const cache = this._visibilityCache;
+    // const { scene } = this;
+    // const cache = this._visibilityCache;
+    // scene.traverse(function (object) {
+    //   const visible = cache.get(object);
+    //   object.visible = visible;
+    // });
 
-    scene.traverse(function (object) {
-      const visible = cache.get(object);
-      object.visible = visible;
-    });
+    // eslint-disable-next-line no-restricted-syntax
+    for (const obj of this._visibilityObjArr) {
+      obj.visible = true;
+    }
 
-    cache.clear();
+    // cache.clear();
+    this._visibilityObjArr.length = 0;
   }
 
   generateNoise(size = 64) {

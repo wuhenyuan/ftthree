@@ -36,8 +36,6 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 // import MeshCompositeMaterial from '../materials/MeshCompositeMaterial';
 import ringOrigin from '../assets/texture/ring_origin.png';
 
-const FLOW_LAYER = 31;
-
 // 扫光通道修正为可传入贴图
 let flowMapPatternTexture;
 new TextureLoader().load(ringOrigin, texture => {
@@ -228,8 +226,9 @@ class FlowPass extends Pass {
     const pixelRatio = renderer.getPixelRatio();
     const { width } = size;
     const { height } = size;
-    const rtWidth = width * pixelRatio;
-    const rtHeight = height * pixelRatio;
+    const scale = opts.flowPassResolutionScale || 0.5;
+    const rtWidth = width * pixelRatio * scale;
+    const rtHeight = height * pixelRatio * scale;
 
     /** @private @type {WebGLRenderTarget} */
     this._maskRenderTarget = new WebGLRenderTarget(rtWidth, rtHeight);
@@ -261,7 +260,7 @@ class FlowPass extends Pass {
     /** @private @type {number} */
     this._animationStartTime = -1.0;
     /** @private @type {WebGLRenderTarget} */
-    this._flowTextureRT = new WebGLRenderTarget(512, 512);
+    this._flowTextureRT = new WebGLRenderTarget(4096, 4096);
     /** @private @type {boolean} */
     this._flowTextureRTNeedUpdate = true;
 
@@ -377,87 +376,119 @@ class FlowPass extends Pass {
     this.enabled = opts.enabled;
   }
 
-  /**
-   * @param inMaterial
-   * @private
-   */
-  _updateMaterialOfSelectedObjects(inMaterial) {
+  // /**
+  //  * @param inMaterial
+  //  * @private
+  //  */
+  // _updateMaterialOfSelectedObjects(inMaterial) {
+  //   const materials = this._objectMaterials;
+
+  //   /**
+  //    * @param object
+  //    */
+  //   function materialChangeCallBack(object) {
+  //     if (isSupportedObject(object)) {
+  //       if (!materials.get(object)) {
+  //         materials.set(object, object.material);
+  //       }
+
+  //       object.material = inMaterial || materials.get(object);
+  //     }
+  //   }
+
+  //   for (let i = 0; i < this.selectedObjects.length; i++) {
+  //     const selectedObject = this.selectedObjects[i];
+  //     selectedObject.traverse(materialChangeCallBack);
+  //   }
+  // }
+
+  // /**
+  //  * @param inMaterial
+  //  * @private
+  //  */
+  // _updateMaterialOfNonSelectedObjects(inMaterial) {
+  //   const materials = this._objectMaterials;
+  //   const supportedObjects = [];
+
+  //   /**
+  //    * @param object
+  //    */
+  //   function gatherSupportedObjects(object) {
+  //     if (isSupportedObject(object)) supportedObjects.push(object);
+  //   }
+
+  //   for (let i = 0; i < this.selectedObjects.length; i++) {
+  //     const selectedObject = this.selectedObjects[i];
+  //     selectedObject.traverse(gatherSupportedObjects);
+  //   }
+
+  //   /**
+  //    * @param object
+  //    */
+  //   function materialChangeCallBack(object) {
+  //     if (isSupportedObject(object)) {
+  //       let bNotFoundInSupportedObjects = true;
+
+  //       for (let i = 0; i < supportedObjects.length; i++) {
+  //         const supportedObjectId = supportedObjects[i].id;
+
+  //         if (supportedObjectId === object.id) {
+  //           bNotFoundInSupportedObjects = false;
+  //           break;
+  //         }
+  //       }
+
+  //       if (bNotFoundInSupportedObjects) {
+  //         // This object is non selected
+
+  //         if (!materials.get(object)) {
+  //           materials.set(object, object.material);
+  //         }
+
+  //         const originalMaterial = materials.get(object);
+
+  //         object.material = inMaterial || originalMaterial;
+  //       }
+  //     }
+  //   }
+
+  //   // this._scene.traverse(materialChangeCallBack);
+  //   for (let i = 0; i < this._scene.children.length; i++) {
+  //     const child = this._scene.children[i];
+  //     if (!child.isTransformControls && !child.isHelper) {
+  //       child.traverse(materialChangeCallBack);
+  //     }
+  //   }
+  // }
+
+  _updateObjectMaterials(inSelectedMaterial, inNonSelectedMaterial) {
     const materials = this._objectMaterials;
 
-    /**
-     * @param object
-     */
-    function materialChangeCallBack(object) {
-      if (isSupportedObject(object)) {
-        if (!materials.get(object)) {
-          materials.set(object, object.material);
-        }
+    const isObjectSelected = object => {
+      return this.selectedObjects.some(sel => sel === object || sel.children.includes(object));
+    };
 
-        object.material = inMaterial || materials.get(object);
+    const materialChangeCallback = object => {
+      if (!isSupportedObject(object)) return;
+      const isSelected = isObjectSelected(object);
+
+      if (!materials.get(object)) {
+        materials.set(object, object.material);
       }
-    }
 
-    for (let i = 0; i < this.selectedObjects.length; i++) {
-      const selectedObject = this.selectedObjects[i];
-      selectedObject.traverse(materialChangeCallBack);
-    }
-  }
+      const targetMaterial = isSelected ? inSelectedMaterial : inNonSelectedMaterial;
 
-  /**
-   * @param inMaterial
-   * @private
-   */
-  _updateMaterialOfNonSelectedObjects(inMaterial) {
-    const materials = this._objectMaterials;
-    const supportedObjects = [];
-
-    /**
-     * @param object
-     */
-    function gatherSupportedObjects(object) {
-      if (isSupportedObject(object)) supportedObjects.push(object);
-    }
-
-    for (let i = 0; i < this.selectedObjects.length; i++) {
-      const selectedObject = this.selectedObjects[i];
-      selectedObject.traverse(gatherSupportedObjects);
-    }
-
-    /**
-     * @param object
-     */
-    function materialChangeCallBack(object) {
-      if (isSupportedObject(object)) {
-        let bNotFoundInSupportedObjects = true;
-
-        for (let i = 0; i < supportedObjects.length; i++) {
-          const supportedObjectId = supportedObjects[i].id;
-
-          if (supportedObjectId === object.id) {
-            bNotFoundInSupportedObjects = false;
-            break;
-          }
-        }
-
-        if (bNotFoundInSupportedObjects) {
-          // This object is non selected
-
-          if (!materials.get(object)) {
-            materials.set(object, object.material);
-          }
-
-          const originalMaterial = materials.get(object);
-
-          object.material = inMaterial || originalMaterial;
-        }
+      if (targetMaterial && object.material !== targetMaterial) {
+        object.material = targetMaterial;
+      } else if (!targetMaterial && materials.has(object)) {
+        object.material = materials.get(object);
       }
-    }
+    };
 
-    // this._scene.traverse(materialChangeCallBack);
     for (let i = 0; i < this._scene.children.length; i++) {
       const child = this._scene.children[i];
       if (!child.isTransformControls && !child.isHelper) {
-        child.traverse(materialChangeCallBack);
+        child.traverse(materialChangeCallback);
       }
     }
   }
@@ -494,21 +525,27 @@ class FlowPass extends Pass {
 
     if (this.selectedObjects.length > 0 && radius > 0.0) {
       if (this._flowTextureRTNeedUpdate && flowMapPatternTexture) {
+        // 计算贴图宽高比自动适配 matrix（防止纹理拉伸）
+        const tex = flowMapPatternTexture;
+        const aspect = tex.image.width / tex.image.height;
+        const uvMatrix = new Matrix3().set(aspect, 0, 0, 0, 1, 0, 0, 0, 1);
         updateFlowTextureRT(
           renderer,
           this._flowTextureRT,
-          flowMapPatternTexture,
-          new Matrix3().fromArray([0.8, 0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0, 1.0]),
+          tex,
+          uvMatrix,
           this.lightColor,
           this.lightIntensity
         );
+
         this._flowTextureRTNeedUpdate = false;
       }
 
       // 1. pack depth to color buffer and render object mask to stencil buffer
-      this._updateMaterialOfSelectedObjects(this._selectedObjectsMaterial);
-      this._updateMaterialOfNonSelectedObjects(this._nonSelectedObjectsMaterial);
+      // this._updateMaterialOfSelectedObjects(this._selectedObjectsMaterial);
+      // this._updateMaterialOfNonSelectedObjects(this._nonSelectedObjectsMaterial);
 
+      this._updateObjectMaterials(this._selectedObjectsMaterial, this._nonSelectedObjectsMaterial);
       renderer.setRenderTarget(this._maskRenderTarget);
       // renderer.setClearColor(0xffffff, 1);
       renderer.clear(true, true, true);
@@ -540,9 +577,10 @@ class FlowPass extends Pass {
       this._fsQuad.material = this._flowMaterial;
       this._fsQuad.render(renderer);
 
-      this._updateMaterialOfSelectedObjects();
-      this._updateMaterialOfNonSelectedObjects();
-      this._objectMaterials.clear();
+      // this._updateMaterialOfSelectedObjects();
+      // this._updateMaterialOfNonSelectedObjects();
+      this._updateObjectMaterials();
+      // this._objectMaterials.clear();  // 关闭pass后再回收
     }
 
     // 3. composite scene color and "flow RT"
