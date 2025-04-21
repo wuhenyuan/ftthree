@@ -138,7 +138,7 @@ class EffectManager {
       flow: cfg => {
         // if (cfg?.enable) {
         this.addFlowEffect(cfg);
-        this.addEffect('flow'); // 确保正确顺序插入
+        // this.addEffect('flow'); // 确保正确顺序插入
         // }
       },
 
@@ -166,11 +166,11 @@ class EffectManager {
 
   set ssr(ssr) {
     if (!ssr) return;
-    if (!this._passes.ssrPass) {
-      this.addNormalPass(true);
-      this.addSsrDepthPass();
-      this.addSsrEffect(ssr);
-    }
+    // if (!this._passes.ssrPass) {
+    //   this.addNormalPass(true);
+    //   this.addSsrDepthPass();
+    //   this.addSsrEffect(ssr);
+    // }
     this.enableSsr = ssr.enable;
     if (!ssr.enable) return;
     this.ssrMaxDistance = ssr.maxDistance;
@@ -239,10 +239,10 @@ class EffectManager {
 
   set flow(flow) {
     if (!flow) return;
-    if (!this._passes.flowPass) {
-      this.addFlowEffect(flow);
-      this.addEffect('flow'); // ✅ 确保正确顺序插入
-    }
+    // if (!this._passes.flowPass) {
+    //   this.addFlowEffect(flow);
+    //   this.addEffect('flow'); // ✅ 确保正确顺序插入
+    // }
     this.enableFlow = flow.enable;
     if (!flow.enable) return;
     this.flowColor = flow.color;
@@ -254,7 +254,7 @@ class EffectManager {
 
   set gtao(gtao) {
     if (!gtao) return;
-    if (!this._passes.gtaoPass) this.addGtaoEffect(gtao);
+    // if (!this._passes.gtaoPass) this.addGtaoEffect(gtao);
     this.enableGtao = gtao.enable;
     if (!gtao.enable) return;
     this.gtaoIntensity = gtao.intensity;
