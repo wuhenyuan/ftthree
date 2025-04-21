@@ -23,7 +23,11 @@ export default class BaseStyle {
     // 兼容环境反射
     if (property === 'envMap' && data.reflectType === 'environment') return;
     if (property === `mapRotation` && this.isWater2) return; // water2不支持更改mapRotation
-    if (data[property] !== undefined && data[property] !== this[property])
+    if (
+      data[property] !== undefined &&
+      data[property] !== this[property] &&
+      !Number.isNaN(data[property])
+    )
       this[property] = data[property];
   }
 
@@ -67,13 +71,14 @@ export default class BaseStyle {
 
   /**
    * 将对象调整到第一位
-   * 
-  */
+   *
+   * @param object
+   */
   unshiftObject(object) {
     const index = this.objects.indexOf(object);
 
     if (index > -1) {
-      this.objects.splice(index, 1); 
+      this.objects.splice(index, 1);
       this.objects.unshift(object);
     }
   }
