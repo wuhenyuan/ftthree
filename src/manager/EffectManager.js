@@ -118,15 +118,16 @@ class EffectManager {
       // toneEffect: () => ,
 
       ssr: cfg => {
-        if (cfg?.enable) {
-          this.addNormalPass(true);
-          this.addSsrDepthPass();
-          this.addSsrEffect(cfg);
-        }
+        // if (cfg?.enable) {
+        this.addNormalPass(true);
+        this.addSsrDepthPass();
+        this.addSsrEffect(cfg);
+        // }
       },
 
       gtao: cfg => {
-        if (cfg?.enable) this.addGtaoEffect(cfg);
+        // if (cfg?.enable) this.addGtaoEffect(cfg);
+        this.addGtaoEffect(cfg);
       },
       dof: cfg => this.addDofEffect(cfg),
       lut: cfg => this.addLutEffect(cfg),
@@ -135,10 +136,10 @@ class EffectManager {
       edgeBlur: cfg => this.addBlurEffect(cfg),
 
       flow: cfg => {
-        if (cfg?.enable) {
-          this.addFlowEffect(cfg);
-          this.addEffect('flow'); // 确保正确顺序插入
-        }
+        // if (cfg?.enable) {
+        this.addFlowEffect(cfg);
+        this.addEffect('flow'); // 确保正确顺序插入
+        // }
       },
 
       sweepTop: cfg => this.addSweepLightFromTopB(cfg),
@@ -454,6 +455,12 @@ class EffectManager {
    * @description  增加所有后处理方法
    */
   addEffects() {
+    Object.values(this._passes).forEach(pass => {
+      pass.renderOrder = this.findPassPosition(pass.name);
+    });
+
+    this._effectList.sort((p1, p2) => p1.renderOrder - p2.renderOrder);
+
     if (this._effectList.length > 0 && this.enable) {
       for (let i = 0; i < this._effectList.length; i++) {
         const pass = this._effectList[i];
