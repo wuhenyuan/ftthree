@@ -36,6 +36,8 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 // import MeshCompositeMaterial from '../materials/MeshCompositeMaterial';
 import ringOrigin from '../assets/texture/ring_origin.png';
 
+const FLOW_LAYER = 31;
+
 // 扫光通道修正为可传入贴图
 let flowMapPatternTexture;
 new TextureLoader().load(ringOrigin, texture => {
@@ -259,7 +261,7 @@ class FlowPass extends Pass {
     /** @private @type {number} */
     this._animationStartTime = -1.0;
     /** @private @type {WebGLRenderTarget} */
-    this._flowTextureRT = new WebGLRenderTarget(1024, 1024);
+    this._flowTextureRT = new WebGLRenderTarget(512, 512);
     /** @private @type {boolean} */
     this._flowTextureRTNeedUpdate = true;
 
@@ -500,6 +502,7 @@ class FlowPass extends Pass {
           this.lightColor,
           this.lightIntensity
         );
+        this._flowTextureRTNeedUpdate = false;
       }
 
       // 1. pack depth to color buffer and render object mask to stencil buffer
@@ -575,8 +578,6 @@ class FlowPass extends Pass {
       if (this._animationStartTime < 0) {
         this._animationStartTime = performance.now();
       }
-
-   
     } else {
       this._animationStartTime = -1;
       this._flowTextureRTNeedUpdate = false;

@@ -137,7 +137,7 @@ class EffectManager {
       flow: cfg => {
         if (cfg?.enable) {
           this.addFlowEffect(cfg);
-          this.addEffect('flow'); // ✅ 确保正确顺序插入
+          this.addEffect('flow'); // 确保正确顺序插入
         }
       },
 
