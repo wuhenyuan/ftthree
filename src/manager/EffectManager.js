@@ -119,7 +119,7 @@ class EffectManager {
 
       ssr: cfg => {
         // if (cfg?.enable) {
-        this.addNormalPass(true);
+        this.addNormalPass(cfg.enable);
         this.addSsrDepthPass();
         this.addSsrEffect(cfg);
         // }
