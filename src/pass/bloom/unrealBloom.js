@@ -6,8 +6,13 @@
  * @LastEditTime: 2023-04-19 15:52:08
  */
 import { MeshBasicMaterial, Layers } from 'three';
+import { Layers as LayersEnum } from '../../enum';
 import ObjectUtils from '../../utils/ObjectUtils';
 
+// todo
+let hideLayer;
+/** 是否遮挡辉光 */
+let hideObjMap;
 const darkMaterial = new MeshBasicMaterial({ color: 'black' });
 /**
  * @description 存储当前网格对象材质
@@ -55,6 +60,10 @@ function darkenNonBloomed(bloomLayer, materials, beforeRenders) {
         };
       }
     }
+    if (obj.visible && hideLayer.test(obj.layers) && bloomLayer.test(obj.layers) === false) {
+      hideObjMap.set(obj, obj.visible);
+      obj.visible = false;
+    }
   };
 }
 
@@ -80,6 +89,17 @@ function restoreMaterial(materials, beforeRenders) {
 }
 
 /**
+ * @description 恢复场景网格对象可见性
+ * @param materials
+ */
+function restoreDisableBloomOcclusionObjectVisibilty() {
+  // eslint-disable-next-line no-restricted-syntax
+  for (const [obj, value] of hideObjMap) {
+    obj.visible = value;
+  }
+}
+
+/**
  * @description 创建图层，用于区分发光物体
  * @param num
  */
@@ -89,4 +109,12 @@ function createLayer(num) {
   return layer;
 }
 
-export { darkenNonBloomed, restoreMaterial, createLayer };
+hideObjMap = new Map();
+hideLayer = createLayer(LayersEnum.disableBloomOcclusion);
+
+export {
+  darkenNonBloomed,
+  restoreMaterial,
+  createLayer,
+  restoreDisableBloomOcclusionObjectVisibilty
+};

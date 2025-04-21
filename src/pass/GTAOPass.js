@@ -37,7 +37,7 @@ import {
   PoissonDenoiseShader
 } from './GTAOPass/shaders/PoissonDenoiseShader';
 import { SimplexNoise } from './GTAOPass/math/SimplexNoise';
-import { AO_LAYER } from '../config/LayerConfig';
+import { Layers as LayerEnum } from '../enum';
 
 /** 调整过的默认效果参数 */
 const DefaultAOParameters = {
@@ -226,7 +226,7 @@ class GTAOPass extends Pass {
       this.updatePdMaterial(pdParameters);
     }
     this.normalLayer = new Layers();
-    this.normalLayer.set(AO_LAYER);
+    this.normalLayer.set(LayerEnum.ao);
   }
 
   dispose() {

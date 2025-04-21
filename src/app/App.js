@@ -57,8 +57,13 @@ import {
   KeyframeManager,
   StateManager
 } from '../manager';
-import { GLOW_LAYER } from '../config/LayerConfig';
-import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
+import {
+  Layers as LayerEnum,
+  ToneMappingType,
+  OutputColorSpace,
+  PixelRatioQuality,
+  PublishQuality
+} from '../enum';
 import { BaseUtils, ObjectUtils, SurveyLengthTool, SimplifyUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
@@ -69,7 +74,12 @@ import DomRenderer from '../object/node/dom/DomRenderer';
 import Storage from './indexdb/Storage';
 import Indexdb from './indexdb/Indexdb';
 import Performance from './Performance';
-import { darkenNonBloomed, restoreMaterial, createLayer } from '../pass/bloom/unrealBloom';
+import {
+  darkenNonBloomed,
+  restoreMaterial,
+  createLayer,
+  restoreDisableBloomOcclusionObjectVisibilty
+} from '../pass/bloom/unrealBloom';
 import Simple3D from '../utils/Simple3D';
 
 const _v2 = new Vector2();
@@ -110,7 +120,7 @@ class App {
 
     this.materials = {};
     this.beforeRenders = {};
-    this.bloomLayer = createLayer(GLOW_LAYER);
+    this.bloomLayer = createLayer(LayerEnum.glow);
 
     /**
      * @description 动画控制器
@@ -401,6 +411,7 @@ class App {
     renderer.shadowMap.enabled = oldShadowMapEnabled;
     this.scene.background = oldBackground;
     this.scene.traverse(restoreMaterial(this.materials, this.beforeRenders));
+    restoreDisableBloomOcclusionObjectVisibilty();
     this.scene.matrixWorldAutoUpdate = oldSceneAutoUpdate;
   }
 
