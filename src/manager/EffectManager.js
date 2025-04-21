@@ -97,7 +97,7 @@ class EffectManager {
 
   _syncConfig() {
     const { _config } = this;
-  
+
     // 质量预设处理
     if (this._publishQuality?.effect) {
       const quality = this._publishQuality.effect.toLowerCase();
@@ -105,49 +105,50 @@ class EffectManager {
         _config.postEffect.enable = false;
       }
     }
-  
+
     this.addPostEffect(_config.postEffect.enable);
     if (!_config.postEffect.enable) return;
-  
+
     const post = _config.postEffect;
-  
+
     const effectMap = {
-      globalBloom: (cfg) => this.addGlobalBloom(cfg),
-      bloom: (cfg) => this.addSelectBloomEffect(cfg),
-      godRay: (cfg) => this.addGodRayEffect(cfg),
-      toneEffect: () => this.addToneEffect(),
-  
-      ssrNormal: (cfg) => {
-        if (cfg?.enable) this.addNormalPass(true);
+      globalBloom: cfg => this.addGlobalBloom(cfg),
+      bloom: cfg => this.addSelectBloomEffect(cfg),
+      godRay: cfg => this.addGodRayEffect(cfg),
+      // toneEffect: () => ,
+
+      ssr: cfg => {
+        if (cfg?.enable) {
+          this.addNormalPass(true);
+          this.addSsrDepthPass();
+          this.addSsrEffect(cfg);
+        }
       },
-      ssrDepth: () => this.addSsrDepthPass(),
-      ssr: (cfg) => {
-        if (cfg?.enable) this.addSsrEffect(cfg);
-      },
-  
-      gtao: (cfg) => {
+
+      gtao: cfg => {
         if (cfg?.enable) this.addGtaoEffect(cfg);
       },
-      dof: (cfg) => this.addDofEffect(cfg),
-      lut: (cfg) => this.addLutEffect(cfg),
-      colorCorrect: (cfg) => this.addColorCorrectEffect(cfg),
-      outline: (cfg) => this.addOutlineEffect(cfg),
-      edgeBlur: (cfg) => this.addBlurEffect(cfg),
-  
-      flow: (cfg) => {
+      dof: cfg => this.addDofEffect(cfg),
+      lut: cfg => this.addLutEffect(cfg),
+      colorCorrect: cfg => this.addColorCorrectEffect(cfg),
+      outline: cfg => this.addOutlineEffect(cfg),
+      edgeBlur: cfg => this.addBlurEffect(cfg),
+
+      flow: cfg => {
         if (cfg?.enable) {
           this.addFlowEffect(cfg);
           this.addEffect('flow'); // ✅ 确保正确顺序插入
         }
       },
-  
-      sweepTop: (cfg) => this.addSweepLightFromTopB(cfg),
-      smaa: (cfg) => this.addSmaaEffect(cfg),
-      msaa: (cfg) => this.addMsaaEffect(cfg),
-      fxaa: (cfg) => this.addFxaaEffect(cfg),
-      sharpen: (cfg) => this.addSharpenPass(cfg)
+
+      sweepTop: cfg => this.addSweepLightFromTopB(cfg),
+      smaa: cfg => this.addSmaaEffect(cfg),
+      msaa: cfg => this.addMsaaEffect(cfg),
+      fxaa: cfg => this.addFxaaEffect(cfg),
+      sharpen: cfg => this.addSharpenPass(cfg)
     };
-  
+
+    // eslint-disable-next-line no-restricted-syntax
     for (const [key, fn] of Object.entries(effectMap)) {
       const cfg = post[key];
       try {
@@ -158,13 +159,17 @@ class EffectManager {
         console.warn(`[EffectManager] failed to apply effect: ${key}`, e);
       }
     }
-  
+    this.addToneEffect();
     this.addEffects();
   }
-  
 
   set ssr(ssr) {
     if (!ssr) return;
+    if (!this._passes.ssrPass) {
+      this.addNormalPass(true);
+      this.addSsrDepthPass();
+      this.addSsrEffect(ssr);
+    }
     this.enableSsr = ssr.enable;
     if (!ssr.enable) return;
     this.ssrMaxDistance = ssr.maxDistance;
@@ -233,6 +238,10 @@ class EffectManager {
 
   set flow(flow) {
     if (!flow) return;
+    if (!this._passes.flowPass) {
+      this.addFlowEffect(flow);
+      this.addEffect('flow'); // ✅ 确保正确顺序插入
+    }
     this.enableFlow = flow.enable;
     if (!flow.enable) return;
     this.flowColor = flow.color;
@@ -244,6 +253,7 @@ class EffectManager {
 
   set gtao(gtao) {
     if (!gtao) return;
+    if (!this._passes.gtaoPass) this.addGtaoEffect(gtao);
     this.enableGtao = gtao.enable;
     if (!gtao.enable) return;
     this.gtaoIntensity = gtao.intensity;
@@ -1057,12 +1067,12 @@ class EffectManager {
       position: opts.position,
       maxRadius: opts.maxRadius || 10
     });
-    
+
     pass.name = 'flowPass';
     this._passes.flowPass = pass;
-    
+
     pass.enabled = opts.enable; // ✅ 主动触发 set enabled
-    
+
     if (opts.enable) {
       this._effectList.push(this._passes.flowPass);
     }
