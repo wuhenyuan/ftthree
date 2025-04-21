@@ -3,7 +3,8 @@ import { ContraryY } from '../../constants';
 // eslint-disable-next-line import/no-cycle
 import RevealProxy from './RevealProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
-import { GLOW_LAYER, AO_LAYER } from '../../config/LayerConfig';
+// import { GLOW_LAYER, AO_LAYER } from '../../config/LayerConfig';
+import { Layers } from '../../enum';
 
 /**
  * 样式类型集
@@ -46,20 +47,20 @@ export default class EffectProxy extends RevealProxy {
     if (!this.app.EffectManager._passes.bloomPass) return;
     if (_value) {
       this.node.traverse(el => {
-        if (!el.ignoreTraverse) el.layers.enable(GLOW_LAYER);
+        if (!el.ignoreTraverse) el.layers.enable(Layers.glow);
       });
       if (this.node.instance) {
         this.node.instance.traverse(el => {
-          if (!el.ignoreTraverse) el.layers.enable(GLOW_LAYER);
+          if (!el.ignoreTraverse) el.layers.enable(Layers.glow);
         });
       }
     } else {
       this.node.traverse(el => {
-        if (!el.ignoreTraverse) el.layers.disable(GLOW_LAYER);
+        if (!el.ignoreTraverse) el.layers.disable(Layers.glow);
       });
       if (this.node.instance) {
         this.node.instance.traverse(el => {
-          if (!el.ignoreTraverse) el.layers.disable(GLOW_LAYER);
+          if (!el.ignoreTraverse) el.layers.disable(Layers.glow);
         });
       }
     }
@@ -76,20 +77,20 @@ export default class EffectProxy extends RevealProxy {
     if (!this.app.EffectManager._passes.gtaoPass) return;
     if (_value) {
       this.node.traverse(el => {
-        if (!el.ignoreTraverse) el.layers.enable(AO_LAYER);
+        if (!el.ignoreTraverse) el.layers.enable(Layers.ao);
       });
       if (this.node.instance) {
         this.node.instance.traverse(el => {
-          if (!el.ignoreTraverse) el.layers.enable(AO_LAYER);
+          if (!el.ignoreTraverse) el.layers.enable(Layers.ao);
         });
       }
     } else {
       this.node.traverse(el => {
-        if (!el.ignoreTraverse) el.layers.disable(AO_LAYER);
+        if (!el.ignoreTraverse) el.layers.disable(Layers.ao);
       });
       if (this.node.instance) {
         this.node.instance.traverse(el => {
-          if (!el.ignoreTraverse) el.layers.disable(AO_LAYER);
+          if (!el.ignoreTraverse) el.layers.disable(Layers.ao);
         });
       }
     }
@@ -160,6 +161,7 @@ export default class EffectProxy extends RevealProxy {
       if (_value) {
         this.node.traverse(el => {
           this.app.EffectManager._passes.flowPass.selectedObjects.push(el);
+          el.layers.enable(Layers.flowSelected); // 推荐（最清晰、最确定）
         });
       } else {
         this.node.traverse(el => {
