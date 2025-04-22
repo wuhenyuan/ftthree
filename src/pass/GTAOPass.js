@@ -26,6 +26,7 @@ import {
 import { Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 import { CopyShader } from 'three/examples/jsm/shaders/CopyShader';
+import { ObjectUtils } from '../utils';
 import {
   generateMagicSquareNoise,
   GTAOShader,
@@ -60,6 +61,7 @@ const DefaultPDParameters = {
   samples: 16
 };
 
+const occlusionMaterial = new MeshBasicMaterial({ color: 0xffffff, allowOverride: false });
 class GTAOPass extends Pass {
   constructor(scene, camera, width, height, parameters, aoParameters, pdParameters) {
     super();
@@ -73,6 +75,7 @@ class GTAOPass extends Pass {
     this._renderGBuffer = true;
     this._visibilityCache = new Map();
     this._visibilityObjArr = [];
+    this._materialCacheMap = new Map();
 
     this._overrideMaterial = new MeshBasicMaterial({ color: 0x7777ff });
     this._overrideObjMap = new Map();
@@ -566,18 +569,26 @@ class GTAOPass extends Pass {
     const arr = this._visibilityObjArr;
 
     scene.traverse(object => {
+      // const isTransformControls = ObjectUtils.utilsFindParent(object, o => o.isTransformControls);
+      // const isHelper = object.type?.toLowerCase().includes('helper');
       if (
         (object.isPoints || object.isLine || object.isTransformControls || object.isRainDrop) &&
         object.visible
+        // isTransformControls ||
+        // isHelper
       ) {
         object.visible = false;
         arr.push(object);
         return;
       }
       if ((!object.isMesh && !object.isLayerNode) || this.normalLayer.test(object.layers)) return;
+      // if (isTransformControls || isHelper) return;
       if (object.visible) {
-        arr.push(object);
-        object.visible = false;
+        // 解决gtao穿透问题
+        if (object.material !== occlusionMaterial) {
+          this._materialCacheMap.set(object, object.material);
+          object.material = occlusionMaterial;
+        }
       }
     });
   }
@@ -597,6 +608,11 @@ class GTAOPass extends Pass {
 
     // cache.clear();
     this._visibilityObjArr.length = 0;
+
+    // eslint-disable-next-line no-restricted-syntax
+    for (const [obj, material] of this._materialCacheMap) {
+      obj.material = material;
+    }
   }
 
   generateNoise(size = 64) {

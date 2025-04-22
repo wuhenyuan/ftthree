@@ -1,8 +1,4 @@
-import {
-	Matrix4,
-	Vector2,
-	Vector3,
-} from 'three';
+import { Matrix4, Vector2, Vector3 } from 'three';
 
 /**
  * References:
@@ -10,43 +6,29 @@ import {
  * https://arxiv.org/pdf/2206.01856.pdf
  */
 
+function generateDenoiseSamples(numSamples, numRings, radiusExponent) {
+  const samples = [];
 
+  for (let i = 0; i < numSamples; i++) {
+    const angle = (2 * Math.PI * numRings * i) / numSamples;
+    // const radius = Math.pow( i / ( numSamples - 1 ), radiusExponent );
+    const radius = (i / (numSamples - 1)) ** radiusExponent;
+    samples.push(new Vector3(Math.cos(angle), Math.sin(angle), radius));
+  }
 
-function generateDenoiseSamples( numSamples, numRings, radiusExponent ) {
-
-	const samples = [];
-
-	for ( let i = 0; i < numSamples; i ++ ) {
-
-		const angle = 2 * Math.PI * numRings * i / numSamples;
-		// const radius = Math.pow( i / ( numSamples - 1 ), radiusExponent );
-		const radius = (i / ( numSamples - 1 )) ** radiusExponent;
-		samples.push( new Vector3( Math.cos( angle ), Math.sin( angle ), radius ) );
-
-	}
-
-	return samples;
-
+  return samples;
 }
-function generatePdSamplePointInitializer( samples, rings, radiusExponent ) {
+function generatePdSamplePointInitializer(samples, rings, radiusExponent) {
+  const poissonDisk = generateDenoiseSamples(samples, rings, radiusExponent);
 
-	const poissonDisk = generateDenoiseSamples(
-		samples,
-		rings,
-		radiusExponent,
-	);
+  let glslCode = 'vec3[SAMPLES](';
 
-	let glslCode = 'vec3[SAMPLES](';
+  for (let i = 0; i < samples; i++) {
+    const sample = poissonDisk[i];
+    glslCode += `vec3(${sample.x}, ${sample.y}, ${sample.z})${i < samples - 1 ? ',' : ')'}`;
+  }
 
-	for ( let i = 0; i < samples; i ++ ) {
-
-		const sample = poissonDisk[ i ];
-		glslCode += `vec3(${sample.x}, ${sample.y}, ${sample.z})${( i < samples - 1 ) ? ',' : ')'}`;
-
-	}
-
-	return glslCode;
-
+  return glslCode;
 }
 
 const PoissonDenoiseShader = {
@@ -197,6 +179,12 @@ const PoissonDenoiseShader = {
 				discard;
 				return;
 			}
+
+			 if (all(greaterThan(viewNormal, vec3(0.999)))) { // RGB都>0.999时排除
+				gl_FragColor = vec4(1.0); // AO=1.0(无遮蔽)
+				return;
+			}
+
 			vec4 texel = textureLod(tDiffuse, vUv, 0.0);
 			vec3 center = texel.rgb;
 			vec3 viewPos = getViewPosition(vUv, depth);
@@ -223,7 +211,5 @@ const PoissonDenoiseShader = {
 
 		}`
 };
-
-
 
 export { generatePdSamplePointInitializer, PoissonDenoiseShader };
