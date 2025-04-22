@@ -162,6 +162,16 @@ class EffectManager {
     }
     this.addToneEffect();
     this.addEffects();
+    this.adjustPassEncodeOutput();
+  }
+
+  adjustPassEncodeOutput() {
+    if (this.enableGtao) {
+      this._effectList.sort((p1, p2) => p1.renderOrder - p2.renderOrder);
+      if (this._effectList[this._effectList.length - 1].name === 'gtaoPass')
+        this._passes.gtaoPass.encodeOutput = true;
+      else this._passes.gtaoPass.encodeOutput = false;
+    }
   }
 
   set ssr(ssr) {
@@ -334,6 +344,7 @@ class EffectManager {
       // this.sharpness = config.sharpen.sharpness;
 
       // 补充从下到上扫光后处理
+      this.adjustPassEncodeOutput();
     }
   }
 
@@ -604,7 +615,10 @@ class EffectManager {
     this._passes.sharpenPass.sharpenEffect = effect;
     pass.name = 'sharpenPass';
     pass.enabled = opts.enable;
-    this._passes.sharpenPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
+    // this._passes.sharpenPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
+    // this._passes.sharpenPass.encodeOutput = true;
+
+    this._passes.sharpenPass.sharpenEffect.sharpness = opts.sharpness;
     // this._passes.sharpenPass.encodeOutput = !this._passes.gtaoPass.enabled;
     if (opts.enable) {
       this._effectList.push(pass);
@@ -778,7 +792,7 @@ class EffectManager {
     pass.enabled = opts.enable;
     this._passes.smaaPass = pass;
     // tofix 验证后删除注释
-    this._passes.smaaPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
+    // this._passes.smaaPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
     this._passes.smaaPass.smaaEffect = effect;
     this._passes.smaaPass.smaaEffect.enabled = opts.enable;
     if (opts.enable) {
@@ -804,11 +818,12 @@ class EffectManager {
 
     // this.fxaaEffect.blendMode.opacity.value= 0;
     const pass = new EffectPass(this._camera, this.fxaaEffect);
+    pass.encodeOutput = true;
     pass.name = 'fxaaPass';
     pass.enabled = opts.enable;
     this._passes.fxaaPass = pass;
     // tofix 验证后删除注释
-    this._passes.fxaaPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
+    // this._passes.fxaaPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
     if (opts.enable) {
       this._effectList.push(pass);
     }
@@ -821,10 +836,11 @@ class EffectManager {
       this._lutManager = lutManager;
       const pass = new EffectPass(this._camera, this.LUTEffect);
       this._passes.lutPass = pass;
-      this._passes.colorCorrectPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
+      pass.encodeOutput = true;
+      pass.renderOrder = this.findPassPosition('lutPass');
       this._passes.lutPass.name = 'lutPass';
       this._passes.lutPass.enabled = opts.enable;
-      this._passes.lutPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
+      // this._passes.lutPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
       this.lutIntensity = opts.intensity;
       if (opts.enable) {
         this.addEffect('lut');
@@ -852,11 +868,12 @@ class EffectManager {
     effect.enabled = opts.enable;
     // this.outlineEffect = effect;
     const pass = new EffectPass(this._camera, effect);
+    pass.encodeOutput = true;
     pass.name = 'outlinePass';
     pass.enabled = opts.enable;
     pass.outlineEffect = effect;
     this._passes.outlinePass = pass;
-    this._passes.outlinePass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
+    // this._passes.outlinePass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
     if (opts.enable) {
       this._effectList.push(pass);
     }
@@ -975,7 +992,11 @@ class EffectManager {
 
     pass.enabled = opts.enable;
     this._passes.dofPass = pass;
-    this._passes.dofPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
+    pass.encodeOutput = true;
+    // this._passes.dofPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
+    this.dofFocalDistance = opts.focalDistance;
+
+    this.dofQuality = opts.quality;
     this.dofFocalDistance = opts.focalDistance;
     if (opts.enable) {
       this._effectList.push(pass);
@@ -997,6 +1018,7 @@ class EffectManager {
     const effect = new ColorCorrectEffect(opts);
     // this.colorCorrectEffect = effect;
     const pass = new EffectPass(this._camera, effect);
+    pass.encodeOutput = true;
     pass.colorCorrectEffect = effect;
     pass.enabled = opts.enable;
     pass.name = 'colorCorrectPass';
@@ -1152,6 +1174,7 @@ class EffectManager {
    * @param {boolean} unrealBloomEnabled - 是否开启
    */
   set enableBloom(enable) {
+    if (this._enableBloom === enable) return;
     this._enableBloom = enable;
     // this._passes.bloomPass.bloomEffect.enabled = enable;
     // this._passes.bloomPass.bloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
@@ -1216,6 +1239,7 @@ class EffectManager {
    * @param {boolean} unrealBloomEnabled - 是否开启
    */
   set enableGlobalBloom(enable) {
+    if (this._enableGlobalBloom === enable) return;
     this._enableGlobalBloom = enable;
     this._passes.globalBloomPass.globalBloomEffect.enabled = enable;
     this._passes.globalBloomPass.globalBloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
@@ -1280,6 +1304,7 @@ class EffectManager {
   }
 
   set enableFxaa(enable) {
+    if (this._enableFxaa === enable) return;
     this._enableFxaa = enable;
     this._passes.fxaaPass.enabled = enable;
     if (!enable) {
@@ -1294,6 +1319,7 @@ class EffectManager {
   }
 
   set enableMsaa(enable) {
+    if (this._enableMsaa === enable) return;
     this._enableMsaa = enable;
     if (this.samples === 0 && enable) this.samples = 4;
     this.composer.multisampling = enable ? this.samples : 0;
@@ -1317,6 +1343,7 @@ class EffectManager {
   }
 
   set enableSmaa(enable) {
+    if (this._enableSmaa === enable) return;
     this._enableSmaa = enable;
     this._passes.smaaPass.enabled = enable;
     if (!enable) {
@@ -1349,6 +1376,7 @@ class EffectManager {
   }
 
   set enableLut(enable) {
+    if (this._enableLut === enable) return;
     this._enableLut = enable;
     if (this._passes.lutPass && this._lutManager) {
       this._passes.lutPass.enabled = enable;
@@ -1365,6 +1393,7 @@ class EffectManager {
   }
 
   set enableOutline(enable) {
+    if (this._enableOutline === enable) return;
     this._enableOutline = enable;
     this._passes.outlinePass.enabled = enable;
     if (!enable) {
@@ -1449,27 +1478,30 @@ class EffectManager {
    * @param {boolean} value
    */
   set enableGtao(enable) {
+    if (this._enableGtao === enable) return;
     this._enableGtao = enable;
     this._passes.gtaoPass.enabled = enable;
     if (!enable) {
       this.removeEffect('gtao');
-      this._passes.fxaaPass.encodeOutput = true;
-      this._passes.smaaPass.encodeOutput = true;
-      this._passes.dofPass.encodeOutput = true;
-      this._passes.colorCorrectPass.encodeOutput = true;
-      this._passes.lutPass.encodeOutput = true;
-      this._passes.sharpenPass.encodeOutput = true;
-      this._passes.outlinePass.encodeOutput = true;
+      // this._passes.fxaaPass.encodeOutput = true;
+      // this._passes.smaaPass.encodeOutput = true;
+      // this._passes.dofPass.encodeOutput = true;
+      // this._passes.colorCorrectPass.encodeOutput = true;
+      // this._passes.lutPass.encodeOutput = true;
+      // this._passes.sharpenPass.encodeOutput = true;
+      // this._passes.outlinePass.encodeOutput = true;
     } else {
       this.addEffect('gtao');
-      this._passes.fxaaPass.encodeOutput = false;
-      this._passes.smaaPass.encodeOutput = false;
-      this._passes.dofPass.encodeOutput = false;
-      this._passes.colorCorrectPass.encodeOutput = false;
-      this._passes.lutPass.encodeOutput = false;
-      this._passes.sharpenPass.encodeOutput = false;
-      this._passes.outlinePass.encodeOutput = false;
+      // this._passes.fxaaPass.encodeOutput = false;
+      // this._passes.smaaPass.encodeOutput = false;
+      // this._passes.dofPass.encodeOutput = false;
+      // this._passes.colorCorrectPass.encodeOutput = false;
+      // this._passes.lutPass.encodeOutput = false;
+      // this._passes.sharpenPass.encodeOutput = false;
+      // this._passes.outlinePass.encodeOutput = false;
     }
+    // if (this.enableLut || this.enableColorCorrect) this._passes.gtaoPass.encodeOutput = false;
+    // else this._passes.gtaoPass.encodeOutput = true;
   }
 
   get enableGtao() {
@@ -1529,6 +1561,7 @@ class EffectManager {
   }
 
   set enableBlur(enable) {
+    if (this._enableBlur === enable) return;
     this._enableBlur = enable;
     this._passes.blurPass.enabled = enable;
     if (!enable) {
@@ -1570,6 +1603,7 @@ class EffectManager {
   }
 
   set enableDof(enable) {
+    if (this._enableDof === enable) return;
     this._enableDof = enable;
     this._passes.dofPass.enabled = enable;
     this._passes.dofPass.depthOfFieldEffect.blendMode.setBlendFunction(
@@ -1633,6 +1667,7 @@ class EffectManager {
    * @param {boolean} value
    */
   set enableColorCorrect(enable) {
+    if (this._enableColorCorrect === enable) return;
     this._enableColorCorrect = enable;
     this._passes.colorCorrectPass.enabled = enable;
     if (!enable) {
@@ -1715,6 +1750,7 @@ class EffectManager {
   }
 
   set enableSharpen(enable) {
+    if (this._enableSharpen === enable) return;
     this._enableSharpen = enable;
     this._passes.sharpenPass.enabled = enable;
     if (!enable) {
@@ -1738,6 +1774,7 @@ class EffectManager {
    * @param {boolean} value
    */
   set enableSsr(enable) {
+    if (this._enableSsr === enable) return;
     this._enableSsr = enable;
     if (!enable) this._passes.ssrPass.ssrEffect?.recoverMaterial();
     this._passes.ssrPass.enabled = enable;
@@ -1816,6 +1853,7 @@ class EffectManager {
    * @param  {boolean}
    */
   set enableFlow(enable) {
+    if (this._enableFlow === enable) return;
     this._enableFlow = enable;
     this._passes.flowPass.enabled = enable;
     if (!enable) {
@@ -1923,6 +1961,7 @@ class EffectManager {
    * @param  {boolean}
    */
   set enableSweepTop(enable) {
+    if (this._enableSweepTop === enable) return;
     this._enableSweepTop = enable;
     this._passes.sweepLightFromTopBPass.enabled = enable;
     if (!enable) {
@@ -1986,6 +2025,7 @@ class EffectManager {
    * @param {boolean} enable
    */
   set enableGodRay(enable) {
+    if (this._enableGodRay === enable) return;
     this._enableGodRay = enable;
     this._passes.godRayPass.enabled = enable;
     if (!enable) {

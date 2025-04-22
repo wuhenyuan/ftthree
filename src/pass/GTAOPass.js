@@ -138,7 +138,7 @@ class GTAOPass extends Pass {
     this.depthRenderMaterial.uniforms.cameraFar.value = this.camera.far;
 
     // 颜色空间转换：注，如果需要用到其他类型的output也对其shader进行下面颜色输出转换
-    this.modifiedCopyShader = {
+    this.gammaShader = {
       uniforms: UniformsUtils.clone(CopyShader.uniforms),
       vertexShader: CopyShader.vertexShader,
       fragmentShader: `
@@ -166,10 +166,11 @@ class GTAOPass extends Pass {
       `
     };
 
-    this.copyMaterial = new ShaderMaterial({
-      uniforms: this.modifiedCopyShader.uniforms,
-      vertexShader: this.modifiedCopyShader.vertexShader,
-      fragmentShader: this.modifiedCopyShader.fragmentShader,
+    this._gammaCopyMaterial = new ShaderMaterial({
+      uniforms: this.gammaShader.uniforms,
+      vertexShader: this.gammaShader.vertexShader,
+      fragmentShader: this.gammaShader.fragmentShader,
+      name: 'gammaCopyMaterial',
       transparent: true,
       depthTest: false,
       depthWrite: false,
@@ -181,20 +182,24 @@ class GTAOPass extends Pass {
       blendEquationAlpha: AddEquation
     });
 
-    // this.copyMaterial = new ShaderMaterial({
-    //   uniforms: UniformsUtils.clone(CopyShader.uniforms),
-    //   vertexShader: CopyShader.vertexShader,
-    //   fragmentShader: CopyShader.fragmentShader,
-    //   transparent: true,
-    //   depthTest: false,
-    //   depthWrite: false,
-    //   blendSrc: DstColorFactor,
-    //   blendDst: ZeroFactor,
-    //   blendEquation: AddEquation,
-    //   blendSrcAlpha: DstAlphaFactor,
-    //   blendDstAlpha: ZeroFactor,
-    //   blendEquationAlpha: AddEquation
-    // });
+    this._copyMaterial = new ShaderMaterial({
+      uniforms: UniformsUtils.clone(CopyShader.uniforms),
+      vertexShader: CopyShader.vertexShader,
+      fragmentShader: CopyShader.fragmentShader,
+      name: 'copyMaterial',
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      blendSrc: DstColorFactor,
+      blendDst: ZeroFactor,
+      blendEquation: AddEquation,
+      blendSrcAlpha: DstAlphaFactor,
+      blendDstAlpha: ZeroFactor,
+      blendEquationAlpha: AddEquation
+    });
+
+    // this.copyMaterial = this._gammaCopyMaterial;
+    this.copyMaterial = this._copyMaterial;
 
     this.blendMaterial = new ShaderMaterial({
       uniforms: UniformsUtils.clone(GTAOBlendShader.uniforms),
@@ -230,6 +235,16 @@ class GTAOPass extends Pass {
     }
     this.normalLayer = new Layers();
     this.normalLayer.set(LayerEnum.ao);
+  }
+
+  set encodeOutput(value) {
+    if (this._encodeOutput === value) return;
+    this._encodeOutput = value;
+    this.copyMaterial = value ? this._gammaCopyMaterial : this._copyMaterial;
+  }
+
+  get encodeOutput() {
+    return this._encodeOutput;
   }
 
   dispose() {

@@ -5,7 +5,7 @@
  * @LastEditors: wenrongz 2920356983@qq.com
  * @LastEditTime: 2023-04-19 15:52:08
  */
-import { MeshBasicMaterial, Layers } from 'three';
+import { Layers, ShaderMaterial } from 'three';
 import { Layers as LayersEnum } from '../../enum';
 import ObjectUtils from '../../utils/ObjectUtils';
 
@@ -13,7 +13,13 @@ import ObjectUtils from '../../utils/ObjectUtils';
 let hideLayer;
 /** 是否遮挡辉光 */
 let hideObjMap;
-const darkMaterial = new MeshBasicMaterial({ color: 'black' });
+// const darkMaterial = new MeshBasicMaterial({ color: 'black' });
+const darkMaterial = new ShaderMaterial({
+  fragmentShader: `
+  void main() {
+  gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); // RGBA: 黑+不透明
+}`
+});
 /**
  * @description 存储当前网格对象材质
  * @param bloomLayer
