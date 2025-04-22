@@ -8,6 +8,7 @@ import MergeHelper from '../../simplify/MergeHelper';
 import InstantiateHelper from '../../simplify/InstantiateHelper';
 import { _loadingError } from '../../events';
 import RegisterMaterialPlugin from '../../materialPlugin/index';
+import RulerHelper from '../../helpers/RulerHelper';
 
 export default class ModelProxy extends EffectProxy {
   static type = 'Model';
@@ -39,6 +40,13 @@ export default class ModelProxy extends EffectProxy {
     this.outlineShow = params.hoverMode?.outlineShow || false;
     this.outlineIntensity = params.hoverMode?.outlineIntensity || 10;
     this.outlineColor = params.hoverMode?.outlineColor || '#3b70f6';
+
+    this._showRulerHelper = false;
+    this._rulerHelper = null;
+    this._rulerHelperStyle = {
+      lineColor: '#ffffff',
+      textColor: '#ffffff'
+    };
     this.applyUpate();
   }
 
@@ -112,6 +120,56 @@ export default class ModelProxy extends EffectProxy {
 
   get centerType() {
     return this._centerType;
+  }
+
+  set showRulerHelper(value) {
+    this._showRulerHelper = value;
+    if (value) {
+      if (!this._rulerHelper) this._rulerHelper = new RulerHelper(this.app);
+
+      this.node.traverse(el => {
+        if (!el.isMesh && !el.isIconNode && !el.isProxyGroup && !el.isVolumeLightNode) {
+          if (el.boxLocal) el.boxLocal.makeEmpty();
+        }
+      });
+      this.node.model.updateMatrixWorld(true);
+      this.app.helpers.setBoxLocal(this.node);
+      this._rulerHelper.setFromBox3(this.node.model.boxLocal);
+      this.node.add(this._rulerHelper.node);
+    } else {
+      if (!this._rulerHelper) return;
+      this.node.remove(this._rulerHelper.node);
+      this._rulerHelper.clearRulers();
+    }
+  }
+
+  get showRulerHelper() {
+    return this._showRulerHelper;
+  }
+
+  /**
+   * @description 设置标尺辅助样式
+   * @param {Object} rulerStyle - 标尺辅助样式
+   * @param {string} rulerStyle.lineColor - 标尺线颜色
+   * @param {string} rulerStyle.textColor - 标尺字体颜色
+   * @param {number} rulerStyle.subLineLength - 标尺短线长度
+   * @param {number} rulerStyle.fontSize - 标尺字体大小
+   * @param {number} rulerStyle.fontHeight - 标尺字体深度
+   * @param {boolean} rulerStyle.faceCamera - 是否使字体朝向相机
+   */
+  setRulerHelperStyle(rulerStyle) {
+    if (!this._rulerHelper && this._showRulerHelper) return;
+    // 更新包围盒及大小
+    this.node.traverse(el => {
+      if (!el.isMesh && !el.isIconNode && !el.isProxyGroup && !el.isVolumeLightNode) {
+        if (el.boxLocal) el.boxLocal.makeEmpty();
+      }
+    });
+    this.node.model.updateMatrixWorld(true);
+    this.app.helpers.setBoxLocal(this.node);
+    this._rulerHelper.setFromBox3(this.node.model.boxLocal);
+
+    this._rulerHelper.setRulerHelperStyle(rulerStyle);
   }
 
   /**
@@ -324,8 +382,6 @@ export default class ModelProxy extends EffectProxy {
       data.complete(this);
     }
   }
-
-
 
   superDeserialize(data) {
     super.deserialize(data);
@@ -561,6 +617,11 @@ export default class ModelProxy extends EffectProxy {
       this.app.animationManager.regist(this.animationKey, (delta, time) => {
         if (!this.node || !this.node.parent || !this.node.visible) return;
         this.node.onUpdate(delta, time);
+
+        // 更新标尺辅助工具
+        if (this._showRulerHelper && this._rulerHelper) {
+          this._rulerHelper.update();
+        }
       });
     }
   }

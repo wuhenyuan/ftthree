@@ -20,11 +20,13 @@ import {
   UnsignedInt248Type,
   WebGLRenderTarget,
   ZeroFactor,
-  Layers
+  Layers,
+  MeshBasicMaterial
 } from 'three';
 import { Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 import { CopyShader } from 'three/examples/jsm/shaders/CopyShader';
+import { ObjectUtils } from '../utils';
 import {
   generateMagicSquareNoise,
   GTAOShader,
@@ -36,7 +38,7 @@ import {
   PoissonDenoiseShader
 } from './GTAOPass/shaders/PoissonDenoiseShader';
 import { SimplexNoise } from './GTAOPass/math/SimplexNoise';
-import { AO_LAYER } from '../config/LayerConfig';
+import { Layers as LayerEnum } from '../enum';
 
 /** 调整过的默认效果参数 */
 const DefaultAOParameters = {
@@ -59,6 +61,7 @@ const DefaultPDParameters = {
   samples: 16
 };
 
+const occlusionMaterial = new MeshBasicMaterial({ color: 0xffffff, allowOverride: false });
 class GTAOPass extends Pass {
   constructor(scene, camera, width, height, parameters, aoParameters, pdParameters) {
     super();
@@ -71,6 +74,11 @@ class GTAOPass extends Pass {
     this.output = 0;
     this._renderGBuffer = true;
     this._visibilityCache = new Map();
+    this._visibilityObjArr = [];
+    this._materialCacheMap = new Map();
+
+    this._overrideMaterial = new MeshBasicMaterial({ color: 0x7777ff });
+    this._overrideObjMap = new Map();
     this.blendIntensity = 1;
 
     this.pdRings = 2;
@@ -130,7 +138,7 @@ class GTAOPass extends Pass {
     this.depthRenderMaterial.uniforms.cameraFar.value = this.camera.far;
 
     // 颜色空间转换：注，如果需要用到其他类型的output也对其shader进行下面颜色输出转换
-    this.modifiedCopyShader = {
+    this.gammaShader = {
       uniforms: UniformsUtils.clone(CopyShader.uniforms),
       vertexShader: CopyShader.vertexShader,
       fragmentShader: `
@@ -158,10 +166,11 @@ class GTAOPass extends Pass {
       `
     };
 
-    this.copyMaterial = new ShaderMaterial({
-      uniforms: this.modifiedCopyShader.uniforms,
-      vertexShader: this.modifiedCopyShader.vertexShader,
-      fragmentShader: this.modifiedCopyShader.fragmentShader,
+    this._gammaCopyMaterial = new ShaderMaterial({
+      uniforms: this.gammaShader.uniforms,
+      vertexShader: this.gammaShader.vertexShader,
+      fragmentShader: this.gammaShader.fragmentShader,
+      name: 'gammaCopyMaterial',
       transparent: true,
       depthTest: false,
       depthWrite: false,
@@ -173,20 +182,24 @@ class GTAOPass extends Pass {
       blendEquationAlpha: AddEquation
     });
 
-    // this.copyMaterial = new ShaderMaterial({
-    //   uniforms: UniformsUtils.clone(CopyShader.uniforms),
-    //   vertexShader: CopyShader.vertexShader,
-    //   fragmentShader: CopyShader.fragmentShader,
-    //   transparent: true,
-    //   depthTest: false,
-    //   depthWrite: false,
-    //   blendSrc: DstColorFactor,
-    //   blendDst: ZeroFactor,
-    //   blendEquation: AddEquation,
-    //   blendSrcAlpha: DstAlphaFactor,
-    //   blendDstAlpha: ZeroFactor,
-    //   blendEquationAlpha: AddEquation
-    // });
+    this._copyMaterial = new ShaderMaterial({
+      uniforms: UniformsUtils.clone(CopyShader.uniforms),
+      vertexShader: CopyShader.vertexShader,
+      fragmentShader: CopyShader.fragmentShader,
+      name: 'copyMaterial',
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      blendSrc: DstColorFactor,
+      blendDst: ZeroFactor,
+      blendEquation: AddEquation,
+      blendSrcAlpha: DstAlphaFactor,
+      blendDstAlpha: ZeroFactor,
+      blendEquationAlpha: AddEquation
+    });
+
+    // this.copyMaterial = this._gammaCopyMaterial;
+    this.copyMaterial = this._copyMaterial;
 
     this.blendMaterial = new ShaderMaterial({
       uniforms: UniformsUtils.clone(GTAOBlendShader.uniforms),
@@ -221,7 +234,17 @@ class GTAOPass extends Pass {
       this.updatePdMaterial(pdParameters);
     }
     this.normalLayer = new Layers();
-    this.normalLayer.set(AO_LAYER);
+    this.normalLayer.set(LayerEnum.ao);
+  }
+
+  set encodeOutput(value) {
+    if (this._encodeOutput === value) return;
+    this._encodeOutput = value;
+    this.copyMaterial = value ? this._gammaCopyMaterial : this._copyMaterial;
+  }
+
+  get encodeOutput() {
+    return this._encodeOutput;
   }
 
   dispose() {
@@ -399,20 +422,20 @@ class GTAOPass extends Pass {
     this.gtaoMaterial.uniforms.cameraWorldMatrix.value.copy(this.camera.matrixWorld);
 
     // 隐藏雨滴对象
-    this.scene.traverse(object => {
-      if (object.isRainDrop) {
-        object.visible = false;
-      }
-    });
+    // this.scene.traverse(object => {
+    //   if (object.isRainDrop) {
+    //     object.visible = false;
+    //   }
+    // });
 
     this.renderPass(renderer, this.gtaoMaterial, this.gtaoRenderTarget, 0xffffff, 1.0);
 
     // 恢复雨滴对象可见性
-    this.scene.traverse(object => {
-      if (object.isRainDrop) {
-        object.visible = true;
-      }
-    });
+    // this.scene.traverse(object => {
+    //   if (object.isRainDrop) {
+    //     object.visible = true;
+    //   }
+    // });
 
     // render poisson denoise
 
@@ -557,30 +580,54 @@ class GTAOPass extends Pass {
 
   overrideVisibility() {
     const { scene } = this;
-    const cache = this._visibilityCache;
+    // const cache = this._visibilityCache;
+    const arr = this._visibilityObjArr;
 
     scene.traverse(object => {
-      cache.set(object, object.visible);
-
-      if (object.isPoints || object.isLine || object.isTransformControls) {
+      // const isTransformControls = ObjectUtils.utilsFindParent(object, o => o.isTransformControls);
+      // const isHelper = object.type?.toLowerCase().includes('helper');
+      if (
+        (object.isPoints || object.isLine || object.isTransformControls || object.isRainDrop) &&
+        object.visible
+        // isTransformControls ||
+        // isHelper
+      ) {
         object.visible = false;
+        arr.push(object);
         return;
       }
       if ((!object.isMesh && !object.isLayerNode) || this.normalLayer.test(object.layers)) return;
-      object.visible = false;
+      // if (isTransformControls || isHelper) return;
+      if (object.visible) {
+        // 解决gtao穿透问题
+        if (object.material !== occlusionMaterial) {
+          this._materialCacheMap.set(object, object.material);
+          object.material = occlusionMaterial;
+        }
+      }
     });
   }
 
   restoreVisibility() {
-    const { scene } = this;
-    const cache = this._visibilityCache;
+    // const { scene } = this;
+    // const cache = this._visibilityCache;
+    // scene.traverse(function (object) {
+    //   const visible = cache.get(object);
+    //   object.visible = visible;
+    // });
 
-    scene.traverse(function (object) {
-      const visible = cache.get(object);
-      object.visible = visible;
-    });
+    // eslint-disable-next-line no-restricted-syntax
+    for (const obj of this._visibilityObjArr) {
+      obj.visible = true;
+    }
 
-    cache.clear();
+    // cache.clear();
+    this._visibilityObjArr.length = 0;
+
+    // eslint-disable-next-line no-restricted-syntax
+    for (const [obj, material] of this._materialCacheMap) {
+      obj.material = material;
+    }
   }
 
   generateNoise(size = 64) {

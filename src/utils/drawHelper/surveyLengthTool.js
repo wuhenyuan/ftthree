@@ -1,9 +1,10 @@
 import { Mesh, CylinderGeometry, MeshBasicMaterial } from 'three';
 import DrawPathHelp from './drawPathHelp';
-import { MathTool } from '../../utils';
+import MathTool from '../MathTool';
 
 class SurveyLengthTool {
   /**
+   * @param app
    * @description 多点距离测量
    */
   constructor(app) {
@@ -37,6 +38,7 @@ class SurveyLengthTool {
   get enable() {
     return this._enable;
   }
+
   set enable(value) {
     this._enable = value;
 
@@ -57,7 +59,7 @@ class SurveyLengthTool {
     if (this.lines != null) {
       this.lines.remove();
     }
-    //删掉信息标注框
+    // 删掉信息标注框
     for (let i = 0; i < this.divInfo.length; i++) {
       this.divInfo[i].parentNode.removeChild(this.divInfo[i]);
     }
@@ -66,6 +68,7 @@ class SurveyLengthTool {
 
     this.removeEvents();
   }
+
   /**
    * @description 返回长度和对应线段的中心点坐标
    * @returns   distance - 数字，距离长度。
@@ -99,6 +102,7 @@ class SurveyLengthTool {
     this._enable = false;
     return totals;
   }
+
   /**
    * @description 添加标识点
    * @param {Array} point -数组，标识点的坐标。
@@ -143,23 +147,23 @@ class SurveyLengthTool {
       // 创建标注信息框
       this.divInfo[i] = document.createElement('div');
       this.divInfo[i].className = 'infoBox';
-      this.divInfo[i].innerHTML = '线段' + i + this.jsonData[i].distance.toFixed(2); // 标注信息
+      this.divInfo[i].innerHTML = `线段${i}${this.jsonData[i].distance.toFixed(2)}`; // 标注信息
       document.body.appendChild(this.divInfo[i]);
     }
   }
 
   // 创建样式
   createStyle() {
-    //获取样式文件
+    // 获取样式文件
     let styleElement = document.getElementById('style_surveyLengthTool');
 
     if (!styleElement) {
-      //新增样式文件
+      // 新增样式文件
       styleElement = document.createElement('style');
       styleElement.type = 'text/css';
       styleElement.id = 'style_surveyLengthTool';
       document.getElementsByTagName('head')[0].appendChild(styleElement);
-      //插入文档流
+      // 插入文档流
       styleElement.appendChild(document.createTextNode(this.infoBoxStyle));
     }
   }
@@ -169,8 +173,8 @@ class SurveyLengthTool {
     if (this.jsonData.length > 0) {
       for (let i = 0; i < this.jsonData.length; i++) {
         const vector = MathTool.mapped3to2(this.app, this.jsonData[i].position);
-        this.divInfo[i].style.bottom = vector.y + 'px';
-        this.divInfo[i].style.left = vector.x - 50 + 'px';
+        this.divInfo[i].style.bottom = `${vector.y}px`;
+        this.divInfo[i].style.left = `${vector.x - 50}px`;
       }
     }
   }

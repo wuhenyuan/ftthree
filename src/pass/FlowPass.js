@@ -26,14 +26,15 @@ import {
   Mesh,
   EqualStencilFunc,
   Matrix4,
-  UnsignedInt248Type
+  UnsignedInt248Type,
+  RGBAFormat,
+  HalfFloatType
 } from 'three';
 import { CopyShader } from 'three/examples/jsm/shaders/CopyShader';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 // import MeshFlowMaterial from '../materials/MeshFlowMaterial';
 // import MeshCompositeMaterial from '../materials/MeshCompositeMaterial';
 import ringOrigin from '../assets/texture/ring_origin.png';
-
 
 // 扫光通道修正为可传入贴图
 let flowMapPatternTexture;
@@ -185,6 +186,8 @@ class FlowPass extends Pass {
 
     this.duration = 5 / this.speed || 1;
 
+    this._hasInitFlowFrame = false;
+
     /** @private @type {MeshDepthMaterial} */
     // eslint-disable-next-line no-multi-assign
     this._selectedObjectsMaterial = new MeshDepthMaterial();
@@ -223,8 +226,9 @@ class FlowPass extends Pass {
     const pixelRatio = renderer.getPixelRatio();
     const { width } = size;
     const { height } = size;
-    const rtWidth = width * pixelRatio;
-    const rtHeight = height * pixelRatio;
+    const scale = opts.flowPassResolutionScale || 0.5;
+    const rtWidth = width * pixelRatio * scale;
+    const rtHeight = height * pixelRatio * scale;
 
     /** @private @type {WebGLRenderTarget} */
     this._maskRenderTarget = new WebGLRenderTarget(rtWidth, rtHeight);
@@ -243,6 +247,8 @@ class FlowPass extends Pass {
 
     /** @private @type {WebGLRenderTarget} */
     this._flowRenderTarget = new WebGLRenderTarget(rtWidth, rtHeight, {
+      format: RGBAFormat,
+      type: HalfFloatType, // 视情况是否使用
       stencilBuffer: true,
       depthTexture: this._maskRenderTarget.depthTexture
     });
@@ -294,50 +300,50 @@ class FlowPass extends Pass {
                 }
             `,
       fragmentShader: /* glsl */ `
-                #include <packing>
-
-                uniform sampler2D uDepthTexture;
-                uniform mat4 uInvViewProjection;
-                uniform mat4 uFlowMatrix;
-                uniform vec3 uLightOrigin;
-
-                uniform sampler2D uFlowTexture;
-                uniform bool uFlowEnabled;
-                uniform vec4 uLightColor;
-                uniform float uLightIntensity;
-
-                varying vec2 vUv;
-
-                void main() {
-
-                    float depth = unpackRGBAToDepth(texture2D( uDepthTexture, vUv ));
-            // #ifdef USE_LOGDEPTHBUF
-            //     #ifdef USE_LOGDEPTHBUF_EXT
-            //         gl_FragColor = vec4(0, 1, 0, 1);return;
-            //     #endif
-            // #endif
-            // depthTexture 的才可能是 log depth，packed colorTexture 的不是 log depth，打包的是 gl_Position.zw 的值
-            // 所以这里解包出来的深度总是 non-log 的，见 MeshDepthMaterial, depth.glsl.js, logdepthbuf_fragment.glsl.js
-
-                    vec4 NDC = vec4(vec3(vUv, depth) * 2.0 - 1.0, 1.0);
-                    vec4 worldPos = uInvViewProjection * NDC;
-                    worldPos /= worldPos.w;
-
-                    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-
-                    vec4 flowUVLocal = uFlowMatrix * (worldPos - vec4(uLightOrigin, 1));
-                    vec2 vFlowUV = vec2(flowUVLocal.x, -flowUVLocal.y + flowUVLocal.z) + 0.5;
-                    bool needBlendFlowTexture =
-                        uFlowEnabled &&
-                        all(greaterThan(vFlowUV, vec2(0.0))) &&
-                        all(lessThan(vFlowUV, vec2(1.0)));
-                    vec4 flowTexel = texture2D(uFlowTexture, vFlowUV);
-                    if (needBlendFlowTexture) {
-                        gl_FragColor.rgb += flowTexel.rgb * uLightColor.rgb * uLightIntensity;
-                    }
-
+            #include <packing>
+        
+            uniform sampler2D uDepthTexture;
+            uniform mat4 uInvViewProjection;
+            uniform mat4 uFlowMatrix;
+            uniform vec3 uLightOrigin;
+        
+            uniform sampler2D uFlowTexture;
+            uniform bool uFlowEnabled;
+            uniform vec4 uLightColor;
+            uniform float uLightIntensity;
+        
+            varying vec2 vUv;
+        
+            vec3 ACESFilmToneMapping(vec3 color) {
+                color *= 1.0;
+                color = max(vec3(0.0), color - 0.004);
+                color = (color * (6.2 * color + 0.5)) / (color * (6.2 * color + 1.7) + 0.06);
+                return clamp(color, 0.0, 1.0);
+            }
+        
+            void main() {
+                float depth = unpackRGBAToDepth(texture2D(uDepthTexture, vUv));
+                vec4 NDC = vec4(vec3(vUv, depth) * 2.0 - 1.0, 1.0);
+                vec4 worldPos = uInvViewProjection * NDC;
+                worldPos /= worldPos.w;
+        
+                gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+        
+                vec4 flowUVLocal = uFlowMatrix * (worldPos - vec4(uLightOrigin, 1));
+                vec2 vFlowUV = vec2(flowUVLocal.x, -flowUVLocal.y + flowUVLocal.z) + 0.5;
+        
+                bool needBlendFlowTexture =
+                    uFlowEnabled &&
+                    all(greaterThan(vFlowUV, vec2(0.0))) &&
+                    all(lessThan(vFlowUV, vec2(1.0)));
+        
+                vec4 flowTexel = texture2D(uFlowTexture, vFlowUV);
+                if (needBlendFlowTexture) {
+                    vec3 toneMapped = ACESFilmToneMapping(flowTexel.rgb);
+                    gl_FragColor.rgb += toneMapped * uLightColor.rgb * uLightIntensity;
                 }
-            `
+            }
+        `
     });
 
     /** @private @type {ShaderMaterial} */
@@ -348,109 +354,141 @@ class FlowPass extends Pass {
       },
       vertexShader: CopyShader.vertexShader,
       fragmentShader: /* glsl */ `
+       uniform sampler2D sceneColor;
+       uniform sampler2D flowColor;
 
-                uniform sampler2D sceneColor;
-                uniform sampler2D flowColor;
+       varying vec2 vUv;
+       void main() {
+        vec4 baseColor = texture2D(sceneColor, vUv);
+        vec4 flow = texture2D(flowColor, vUv);
 
-                varying vec2 vUv;
+        float flowStrength = length(flow.rgb);
+        vec3 composed = baseColor.rgb + flow.rgb * step(0.01, flowStrength);
 
-                void main() {
-
-                    gl_FragColor = texture2D( sceneColor, vUv );
-                    gl_FragColor.rgb += texture2D( flowColor, vUv ).rgb;
-
-                }
-            `,
+        gl_FragColor = vec4(composed, baseColor.a);
+     }
+    `,
       blending: NoBlending,
       depthTest: false,
       depthWrite: false
-      // transparent: true
     });
 
     this.enabled = opts.enabled;
   }
 
-  /**
-   * @param inMaterial
-   * @private
-   */
-  _updateMaterialOfSelectedObjects(inMaterial) {
+  // /**
+  //  * @param inMaterial
+  //  * @private
+  //  */
+  // _updateMaterialOfSelectedObjects(inMaterial) {
+  //   const materials = this._objectMaterials;
+
+  //   /**
+  //    * @param object
+  //    */
+  //   function materialChangeCallBack(object) {
+  //     if (isSupportedObject(object)) {
+  //       if (!materials.get(object)) {
+  //         materials.set(object, object.material);
+  //       }
+
+  //       object.material = inMaterial || materials.get(object);
+  //     }
+  //   }
+
+  //   for (let i = 0; i < this.selectedObjects.length; i++) {
+  //     const selectedObject = this.selectedObjects[i];
+  //     selectedObject.traverse(materialChangeCallBack);
+  //   }
+  // }
+
+  // /**
+  //  * @param inMaterial
+  //  * @private
+  //  */
+  // _updateMaterialOfNonSelectedObjects(inMaterial) {
+  //   const materials = this._objectMaterials;
+  //   const supportedObjects = [];
+
+  //   /**
+  //    * @param object
+  //    */
+  //   function gatherSupportedObjects(object) {
+  //     if (isSupportedObject(object)) supportedObjects.push(object);
+  //   }
+
+  //   for (let i = 0; i < this.selectedObjects.length; i++) {
+  //     const selectedObject = this.selectedObjects[i];
+  //     selectedObject.traverse(gatherSupportedObjects);
+  //   }
+
+  //   /**
+  //    * @param object
+  //    */
+  //   function materialChangeCallBack(object) {
+  //     if (isSupportedObject(object)) {
+  //       let bNotFoundInSupportedObjects = true;
+
+  //       for (let i = 0; i < supportedObjects.length; i++) {
+  //         const supportedObjectId = supportedObjects[i].id;
+
+  //         if (supportedObjectId === object.id) {
+  //           bNotFoundInSupportedObjects = false;
+  //           break;
+  //         }
+  //       }
+
+  //       if (bNotFoundInSupportedObjects) {
+  //         // This object is non selected
+
+  //         if (!materials.get(object)) {
+  //           materials.set(object, object.material);
+  //         }
+
+  //         const originalMaterial = materials.get(object);
+
+  //         object.material = inMaterial || originalMaterial;
+  //       }
+  //     }
+  //   }
+
+  //   // this._scene.traverse(materialChangeCallBack);
+  //   for (let i = 0; i < this._scene.children.length; i++) {
+  //     const child = this._scene.children[i];
+  //     if (!child.isTransformControls && !child.isHelper) {
+  //       child.traverse(materialChangeCallBack);
+  //     }
+  //   }
+  // }
+
+  _updateObjectMaterials(inSelectedMaterial, inNonSelectedMaterial) {
     const materials = this._objectMaterials;
 
-    /**
-     * @param object
-     */
-    function materialChangeCallBack(object) {
-      if (isSupportedObject(object)) {
-        if (!materials.get(object)) {
-          materials.set(object, object.material);
-        }
+    const isObjectSelected = object => {
+      return this.selectedObjects.some(sel => sel === object || sel.children.includes(object));
+    };
 
-        object.material = inMaterial || materials.get(object);
+    const materialChangeCallback = object => {
+      if (!isSupportedObject(object)) return;
+      const isSelected = isObjectSelected(object);
+
+      if (!materials.get(object)) {
+        materials.set(object, object.material);
       }
-    }
 
-    for (let i = 0; i < this.selectedObjects.length; i++) {
-      const selectedObject = this.selectedObjects[i];
-      selectedObject.traverse(materialChangeCallBack);
-    }
-  }
+      const targetMaterial = isSelected ? inSelectedMaterial : inNonSelectedMaterial;
 
-  /**
-   * @param inMaterial
-   * @private
-   */
-  _updateMaterialOfNonSelectedObjects(inMaterial) {
-    const materials = this._objectMaterials;
-    const supportedObjects = [];
-
-    /**
-     * @param object
-     */
-    function gatherSupportedObjects(object) {
-      if (isSupportedObject(object)) supportedObjects.push(object);
-    }
-
-    for (let i = 0; i < this.selectedObjects.length; i++) {
-      const selectedObject = this.selectedObjects[i];
-      selectedObject.traverse(gatherSupportedObjects);
-    }
-
-    /**
-     * @param object
-     */
-    function materialChangeCallBack(object) {
-      if (isSupportedObject(object)) {
-        let bNotFoundInSupportedObjects = true;
-
-        for (let i = 0; i < supportedObjects.length; i++) {
-          const supportedObjectId = supportedObjects[i].id;
-
-          if (supportedObjectId === object.id) {
-            bNotFoundInSupportedObjects = false;
-            break;
-          }
-        }
-
-        if (bNotFoundInSupportedObjects) {
-          // This object is non selected
-
-          if (!materials.get(object)) {
-            materials.set(object, object.material);
-          }
-
-          const originalMaterial = materials.get(object);
-
-          object.material = inMaterial || originalMaterial;
-        }
+      if (targetMaterial && object.material !== targetMaterial) {
+        object.material = targetMaterial;
+      } else if (!targetMaterial && materials.has(object)) {
+        object.material = materials.get(object);
       }
-    }
+    };
 
-    // this._scene.traverse(materialChangeCallBack);
     for (let i = 0; i < this._scene.children.length; i++) {
       const child = this._scene.children[i];
       if (!child.isTransformControls && !child.isHelper) {
-        child.traverse(materialChangeCallBack);
+        child.traverse(materialChangeCallback);
       }
     }
   }
@@ -467,7 +505,7 @@ class FlowPass extends Pass {
     const originalBackground = this._scene.background;
     const originalShadowMapEnabled = renderer.shadowMap.enabled;
     renderer.autoClear = false;
-    this._scene.background = undefined;
+    // this._scene.background = undefined;
     renderer.shadowMap.enabled = false;
 
     // const animationElapseSeconds =
@@ -487,20 +525,27 @@ class FlowPass extends Pass {
 
     if (this.selectedObjects.length > 0 && radius > 0.0) {
       if (this._flowTextureRTNeedUpdate && flowMapPatternTexture) {
+        // 计算贴图宽高比自动适配 matrix（防止纹理拉伸）
+        const tex = flowMapPatternTexture;
+        const aspect = tex.image.width / tex.image.height;
+        const uvMatrix = new Matrix3().set(aspect, 0, 0, 0, 1, 0, 0, 0, 1);
         updateFlowTextureRT(
           renderer,
           this._flowTextureRT,
-          flowMapPatternTexture,
-          new Matrix3().fromArray([0.8, 0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0, 1.0]),
+          tex,
+          uvMatrix,
           this.lightColor,
           this.lightIntensity
         );
+
+        this._flowTextureRTNeedUpdate = false;
       }
 
       // 1. pack depth to color buffer and render object mask to stencil buffer
-      this._updateMaterialOfSelectedObjects(this._selectedObjectsMaterial);
-      this._updateMaterialOfNonSelectedObjects(this._nonSelectedObjectsMaterial);
+      // this._updateMaterialOfSelectedObjects(this._selectedObjectsMaterial);
+      // this._updateMaterialOfNonSelectedObjects(this._nonSelectedObjectsMaterial);
 
+      this._updateObjectMaterials(this._selectedObjectsMaterial, this._nonSelectedObjectsMaterial);
       renderer.setRenderTarget(this._maskRenderTarget);
       // renderer.setClearColor(0xffffff, 1);
       renderer.clear(true, true, true);
@@ -526,14 +571,16 @@ class FlowPass extends Pass {
 
       this._flowMaterial.uniforms.uDepthTexture.value = this._maskRenderTarget.texture;
       renderer.setRenderTarget(this._flowRenderTarget);
-      renderer.setClearColor(0x000000, 1);
+      renderer.setClearColor(originalBackground || 0xffffff, 1);
+
       renderer.clearColor();
       this._fsQuad.material = this._flowMaterial;
       this._fsQuad.render(renderer);
 
-      this._updateMaterialOfSelectedObjects();
-      this._updateMaterialOfNonSelectedObjects();
-      this._objectMaterials.clear();
+      // this._updateMaterialOfSelectedObjects();
+      // this._updateMaterialOfNonSelectedObjects();
+      this._updateObjectMaterials();
+      // this._objectMaterials.clear();  // 关闭pass后再回收
     }
 
     // 3. composite scene color and "flow RT"
@@ -556,8 +603,19 @@ class FlowPass extends Pass {
     this._enabled = value;
     if (value) {
       this.dropLight();
-      // this._animationStartTime = performance.now();
       this._flowTextureRTNeedUpdate = true;
+
+      if (!this._hasInitFlowFrame) {
+        requestAnimationFrame(() => {
+          this._flowTextureRTNeedUpdate = true;
+          this._hasInitFlowFrame = true;
+        });
+      }
+
+      // 自动启动动画
+      if (this._animationStartTime < 0) {
+        this._animationStartTime = performance.now();
+      }
     } else {
       this._animationStartTime = -1;
       this._flowTextureRTNeedUpdate = false;
@@ -609,9 +667,9 @@ class FlowPass extends Pass {
   }
 
   set lightOrigin(value) {
-    if(Array.isArray) {
+    if (Array.isArray) {
       this._lightOrign = new Vector3(...value);
-      if(this._flowMaterial)this._flowMaterial.uniforms.uLightOrigin.value = this._lightOrign;
+      if (this._flowMaterial) this._flowMaterial.uniforms.uLightOrigin.value = this._lightOrign;
     }
   }
 

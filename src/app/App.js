@@ -57,9 +57,14 @@ import {
   KeyframeManager,
   StateManager
 } from '../manager';
-import { GLOW_LAYER } from '../config/LayerConfig';
-import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
-import { BaseUtils, ObjectUtils, SurveyLengthTool } from '../utils';
+import {
+  Layers as LayerEnum,
+  ToneMappingType,
+  OutputColorSpace,
+  PixelRatioQuality,
+  PublishQuality
+} from '../enum';
+import { BaseUtils, ObjectUtils, SurveyLengthTool, SimplifyUtils } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
 import { _onBeforeRenderEvent, _sceneLoadingEvent } from '../events';
@@ -69,9 +74,16 @@ import DomRenderer from '../object/node/dom/DomRenderer';
 import Storage from './indexdb/Storage';
 import Indexdb from './indexdb/Indexdb';
 import Performance from './Performance';
-import { darkenNonBloomed, restoreMaterial, createLayer } from '../pass/bloom/unrealBloom';
+import {
+  darkenNonBloomed,
+  restoreMaterial,
+  createLayer,
+  restoreDisableBloomOcclusionObjectVisibilty
+} from '../pass/bloom/unrealBloom';
 import Simple3D from '../utils/Simple3D';
 import RegisterMaterialPlugin from '../materialPlugin/index';
+
+const _v2 = new Vector2();
 
 class App {
   /**
@@ -109,7 +121,7 @@ class App {
 
     this.materials = {};
     this.beforeRenders = {};
-    this.bloomLayer = createLayer(GLOW_LAYER);
+    this.bloomLayer = createLayer(LayerEnum.glow);
 
     /**
      * @description 动画控制器
@@ -249,6 +261,9 @@ class App {
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
 
+      // 💡【统计准备】每帧开始时记录一次渲染状态
+      if (this.isFps) this.performance.beginStatsCapture();
+
       // 是否开启帧率限制
       if (this.isOpenFrameLimited) {
         if (this.lastRenderTime !== null) {
@@ -284,11 +299,12 @@ class App {
       } else {
         this.renderer.render(this.scene, this.camera.object);
       }
-
       if (this.isFps) {
         this.renderer.info.autoReset = false;
         this.performance.update();
-        // this.performance.getRendereInfo();
+
+        // 只在未刷新 shadow 时统计
+        if (this.shadowManager.shouldUpdate()) this.performance.getRendereInfo();
       } else {
         this.renderer.info.autoReset = true;
       }
@@ -299,7 +315,7 @@ class App {
       DomRenderer.update({
         scene: this.scene, // 场景
         camera: this.camera.object, // 相机
-        size: this.renderer.getSize(new Vector2())
+        size: this.renderer.getSize(_v2)
       });
     };
 
@@ -410,6 +426,7 @@ class App {
     renderer.shadowMap.enabled = oldShadowMapEnabled;
     this.scene.background = oldBackground;
     this.scene.traverse(restoreMaterial(this.materials, this.beforeRenders));
+    restoreDisableBloomOcclusionObjectVisibilty();
     this.scene.matrixWorldAutoUpdate = oldSceneAutoUpdate;
   }
 
@@ -1260,6 +1277,13 @@ class App {
 
   get isFps() {
     return this._isFps;
+  }
+
+  /**
+   * 用于简化给定对象的对象几何形状
+   */
+  get getSimplyfiedObject() {
+    return SimplifyUtils.getSimplyfiedObject;
   }
 
   /**

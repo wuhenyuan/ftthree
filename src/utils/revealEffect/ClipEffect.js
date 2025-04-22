@@ -1,7 +1,16 @@
-import { Plane, Vector3 } from 'three';
+import { Matrix4, Plane, Vector3 } from 'three';
 import BaseReveal, { AxisMapping } from './BaseReveal';
 import ObjectUtils from '../ObjectUtils';
 import { DirectX, DirectY, DirectZ, ContraryX, ContraryY, ContraryZ } from '../../constants';
+
+
+const _v3 = new Vector3();
+const _size = new Vector3();
+const _scale = new Vector3();
+const _n = new Vector3();
+const _center = new Vector3();
+
+const _tempMatrix4 = new Matrix4();
 
 // 裁剪效果
 export default class ClipEffect extends BaseReveal {
@@ -74,7 +83,7 @@ export default class ClipEffect extends BaseReveal {
       this.object.matrixWorld.equals(this.__temp_matrix)
     )
       return;
-    this.__temp_matrix = this.object.matrixWorld.clone();
+    this.__temp_matrix = _tempMatrix4.copy(this.object.matrixWorld);
 
     if (!this.object.isIconNode) {
       this.registers.forEach(el => {
@@ -93,15 +102,16 @@ export default class ClipEffect extends BaseReveal {
     const plane = this[`_${orientation}Plane`];
     if (this[`_${orientation}`] > 0) {
       // const box = ObjectUtils.utilsGetBox(this.object);
-      const size = this.object.boxLocal.getSize(new Vector3());
-      const scale = new Vector3().setFromMatrixScale(this.object.matrixWorld);
+      const size = this.object.boxLocal.getSize(_size);
+      const scale = _scale.setFromMatrixScale(this.object.matrixWorld);
       size.multiply(scale);
-      const _normal = ObjectUtils.utilsDirLocalToWorld(normal.clone(), this.object);
+      // const _normal = ObjectUtils.utilsDirLocalToWorld(normal.clone(), this.object);
+      const _normal = ObjectUtils.utilsDirLocalToWorld(_n.copy(normal), this.object);
       const source = this.getSourcePoint(orientation, this.object.boxLocal);
       let ratio = this[`_${orientation}`];
       if (ObjectUtils.utilsFloatEqual(ratio, 1.0)) ratio = 1.01;
       else if (ObjectUtils.utilsFloatEqual(ratio, 0.0)) ratio = -0.01;
-      source.add(_normal.clone().multiplyScalar(size[AxisMapping[orientation]] * ratio));
+      source.add(_v3.copy(_normal).multiplyScalar(size[AxisMapping[orientation]] * ratio));
       plane.setFromNormalAndCoplanarPoint(_normal, source);
 
       if (ratio === 1.01) {
@@ -130,7 +140,7 @@ export default class ClipEffect extends BaseReveal {
   }
 
   getSourcePoint(orientation, box) {
-    const source = box.getCenter(new Vector3());
+    const source = box.getCenter(_center);
     // eslint-disable-next-line default-case
     switch (orientation) {
       case 'left':
