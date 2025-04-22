@@ -131,6 +131,7 @@ export default class ModelProxy extends EffectProxy {
           if (el.boxLocal) el.boxLocal.makeEmpty();
         }
       });
+      this.node.model.updateMatrixWorld(true);
       this.app.helpers.setBoxLocal(this.node);
       this._rulerHelper.setFromBox3(this.node.model.boxLocal);
       this.node.add(this._rulerHelper.node);
@@ -153,9 +154,20 @@ export default class ModelProxy extends EffectProxy {
    * @param {number} rulerStyle.subLineLength - 标尺短线长度
    * @param {number} rulerStyle.fontSize - 标尺字体大小
    * @param {number} rulerStyle.fontHeight - 标尺字体深度
+   * @param {boolean} rulerStyle.faceCamera - 是否使字体朝向相机
    */
   setRulerHelperStyle(rulerStyle) {
     if (!this._rulerHelper && this._showRulerHelper) return;
+    // 更新包围盒及大小
+    this.node.traverse(el => {
+      if (!el.isMesh && !el.isIconNode && !el.isProxyGroup && !el.isVolumeLightNode) {
+        if (el.boxLocal) el.boxLocal.makeEmpty();
+      }
+    });
+    this.node.model.updateMatrixWorld(true);
+    this.app.helpers.setBoxLocal(this.node);
+    this._rulerHelper.setFromBox3(this.node.model.boxLocal);
+
     this._rulerHelper.setRulerHelperStyle(rulerStyle);
   }
 
@@ -604,6 +616,11 @@ export default class ModelProxy extends EffectProxy {
       this.app.animationManager.regist(this.animationKey, (delta, time) => {
         if (!this.node || !this.node.parent || !this.node.visible) return;
         this.node.onUpdate(delta, time);
+
+        // 更新标尺辅助工具
+        if (this._showRulerHelper && this._rulerHelper) {
+          this._rulerHelper.update();
+        }
       });
     }
   }
