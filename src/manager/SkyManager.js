@@ -409,20 +409,20 @@ export default class SkyManager {
     const sunRad = ((daytime - 6) / 12) * Math.PI;
     const azimuthRad = (sunAzimuth / 180) * Math.PI;
     const y = Math.sin(sunRad);
-    const position = new Vector3(-Math.cos(sunRad), y, Math.sin(azimuthRad)).normalize();
+    const direction = new Vector3(-Math.cos(sunRad), y, Math.sin(azimuthRad)).normalize();
 
     const scale = MathUtils.clamp((y / 3) * lensflareIntensity, 0, 1);
     this.updateLensflare({ intensity: scale });
 
-    this.sky.sunLight.position.copy(new Vector3().copy(position).multiplyScalar(3e4));
-    this.sky.sunLight.updateLightPosition();
+    this.sky.sunLight.position.copy(direction).multiplyScalar(3e4);
 
-    this.sky.sunLight.updateShadow(config);
+    this.sky.sunLight.updateShadowConfig(config);
+    this.sky.sunLight.updateLightObjPosition();
 
     // if (this.sky.sunLight.direction.dot(DirectY) === 1) {
     //   this.sky.sunLight.direction.z = 0.01;
     // }
-    this.sky.sunLight._direction = position;
+    this.sky.sunLight._direction = direction;
 
     this.sky.sunAffectSky = sunAffectSky;
     this.sky.atmosphereAffectsSunColor = atmosphereAffectsSunColor;

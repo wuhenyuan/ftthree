@@ -90,7 +90,8 @@ export default class SkyLight {
     return this.absolutePosition;
   }
 
-  updateLightPosition() {
+  /**更新灯光位置， 主要再阴影起效 */
+  updateLightObjPosition() {
     this.direction.copy(this.position).normalize();
     this.lightObj.position.copy(this.direction).multiplyScalar(this._scope);
   }
@@ -102,7 +103,7 @@ export default class SkyLight {
   //   }
   // }
 
-  updateShadow(config) {
+  updateShadowConfig(config) {
     const { shadowIntensity, bias, radius, mapSize } = config;
 
     this.shadow.intensity = shadowIntensity;
