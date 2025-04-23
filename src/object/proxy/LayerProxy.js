@@ -1,6 +1,6 @@
 import { ObjectUtils, BaseUtils } from '../../utils';
 import BaseProxy from './BaseProxy';
-import { AO_LAYER } from '../../config/LayerConfig';
+import { Layers as LayerEnum } from '../../enum';
 
 export default class LayerProxy extends BaseProxy {
   static type = 'Layer';
@@ -41,9 +41,9 @@ export default class LayerProxy extends BaseProxy {
     this._isAO = value;
     if (!this.app.EffectManager._passes.gtaoPass) return;
     if (_value) {
-      this.node.layers.enable(AO_LAYER);
+      this.node.layers.enable(LayerEnum.ao);
     } else {
-      this.node.layers.disable(AO_LAYER);
+      this.node.layers.disable(LayerEnum.ao);
     }
     this.children.forEach(el => {
       el.isAO = value;

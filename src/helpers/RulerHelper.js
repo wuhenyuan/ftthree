@@ -31,6 +31,8 @@ export default class RulerHelper extends BaseHelper {
     this.fontHeight = 5; // 字体深度
     this.subLineLength = 10;
 
+    this.faceCamera = false;
+
     this.lineMaterial = new LineBasicMaterial({
       color: new Color('#ffffff')
     });
@@ -55,7 +57,7 @@ export default class RulerHelper extends BaseHelper {
   }
 
   setRulerHelperStyle(rulerStyle) {
-    const { lineColor, textColor, subLineLength, fontSize, fontHeight } = rulerStyle;
+    const { lineColor, textColor, subLineLength, fontSize, fontHeight, faceCamera } = rulerStyle;
 
     let needRecreateTexts = false;
     let needRecreateLines = false;
@@ -81,6 +83,11 @@ export default class RulerHelper extends BaseHelper {
     if (fontHeight !== undefined) {
       this.fontHeight = fontHeight;
       needRecreateTexts = true;
+    }
+
+    // 更新字体朝向相机的设置
+    if (faceCamera !== undefined) {
+      this.faceCamera = faceCamera;
     }
 
     // 如果当前有包围盒数据，则根据需要进行更新
@@ -159,6 +166,9 @@ export default class RulerHelper extends BaseHelper {
     this.currentBox3 = box3;
     this.currentSize = size.clone();
 
+    // 根据模型大小动态调整标尺参数
+    this.adjustRulerParameters(size);
+
     // 创建标尺线
     this.createRulerLines(min, max);
 
@@ -166,6 +176,34 @@ export default class RulerHelper extends BaseHelper {
     this.createSizeTexts(min, max, size);
 
     return this;
+  }
+
+  /**
+   * 根据模型大小动态调整标尺参数
+   *
+   * @param {Vector3} size - 模型尺寸
+   */
+  adjustRulerParameters(size) {
+    const maxSize = Math.max(size.x, size.y, size.z);
+
+    // 根据模型大小动态调整参数
+    if (maxSize < 1) {
+      this.subLineLength = 0.1;
+      this.fontSize = 0.2;
+      this.fontHeight = 0.1;
+    } else if (maxSize < 10) {
+      this.subLineLength = 0.5;
+      this.fontSize = 1;
+      this.fontHeight = 0.2;
+    } else if (maxSize < 100) {
+      this.subLineLength = 4;
+      this.fontSize = 5;
+      this.fontHeight = 1;
+    } else {
+      this.subLineLength = 10;
+      this.fontSize = 8;
+      this.fontHeight = 1.6;
+    }
   }
 
   /**
@@ -296,20 +334,21 @@ export default class RulerHelper extends BaseHelper {
       const centerY = (min.y + max.y) / 2;
       const centerZ = (min.z + max.z) / 2;
 
-      // 创建X轴尺寸文本 - 位于物体中间高度和深度，但在宽度方向上有偏移
+      // 计算文本偏移量，确保文本完全在包围盒外部
+      const offset = Math.max(this.fontSize * 2, this.subLineLength * 2) * 1.1;
       const xText = this.createText3D(
         `${size.x.toFixed(2)} m`,
-        new Vector3(centerX, centerY + 2, min.z)
+        new Vector3(centerX, centerY, min.z * 1.1)
       );
 
       const yText = this.createText3D(
         `${size.y.toFixed(2)} m`,
-        new Vector3(max.x, centerY, centerZ + 2)
+        new Vector3(max.x + offset, centerY, centerZ)
       );
 
       const zText = this.createText3D(
         `${size.z.toFixed(2)} m`,
-        new Vector3(min.x, centerY, centerZ + 2)
+        new Vector3(min.x - offset, centerY, centerZ)
       );
 
       this.node.add(xText, yText, zText);
@@ -321,14 +360,28 @@ export default class RulerHelper extends BaseHelper {
       const centerY = (min.y + max.y) / 2;
       const centerZ = (min.z + max.z) / 2;
 
+      // 计算文本偏移量，确保文本完全在包围盒外部
+      const offset = Math.max(this.fontSize * 2, this.subLineLength * 2);
+
       // 创建X轴尺寸文本
-      const xText = this.createText(size.x.toFixed(2), new Vector3(centerX, centerY + 2, centerZ));
+      const xText = this.createText(
+        size.x.toFixed(2),
+        new Vector3(centerX, centerY + offset, min.z - offset)
+      );
 
-      const yText = this.createText(size.y.toFixed(2), new Vector3(centerX + 2, centerY, centerZ));
+      // 创建Y轴尺寸文本
+      const yText = this.createText(
+        size.y.toFixed(2),
+        new Vector3(max.x + offset, centerY, centerZ)
+      );
 
-      const zText = this.createText(size.z.toFixed(2), new Vector3(centerX, centerY, centerZ + 2));
+      // 创建Z轴尺寸文本
+      const zText = this.createText(
+        size.z.toFixed(2),
+        new Vector3(min.x - offset, centerY, centerZ + offset)
+      );
 
-      this.node.add(xText, yText, zText);
+      // this.node.add(xText, yText, zText);
       this.rulerTexts.push(xText, yText, zText);
     }
   }
@@ -339,6 +392,7 @@ export default class RulerHelper extends BaseHelper {
    * @param {Vector3} position - 位置
    * @returns {Mesh} 文本网格
    */
+
   createText3D(text, position) {
     const geometry = new TextGeometry(text, {
       font: this.font,
@@ -348,13 +402,15 @@ export default class RulerHelper extends BaseHelper {
       bevelEnabled: false
     });
 
-    // 计算文本中心
+    // 计算中心点并居中几何体
     geometry.computeBoundingBox();
-    const centerOffset = -0.5 * (geometry.boundingBox.max.x - geometry.boundingBox.min.x);
+    const { boundingBox } = geometry;
+    const center = new Vector3();
+    boundingBox.getCenter(center);
+    geometry.translate(-center.x, -center.y, -center.z); // 平移到中心原点
 
     const mesh = new Mesh(geometry, this.textMaterial);
     mesh.position.copy(position);
-    mesh.position.x += centerOffset; // 居中文本
 
     return mesh;
   }
@@ -367,7 +423,6 @@ export default class RulerHelper extends BaseHelper {
    * @returns {Mesh} 文本网格
    */
   createText(text, position) {
-    // 这里使用简单的几何体作为占位符
     const geometry = new BufferGeometry();
     const vertices = new Float32Array([-0.1, -0.1, 0, 0.1, -0.1, 0, 0.1, 0.1, 0, -0.1, 0.1, 0]);
     geometry.setAttribute('position', new BufferAttribute(vertices, 3));
@@ -377,6 +432,26 @@ export default class RulerHelper extends BaseHelper {
     mesh.scale.set(0.5, 0.5, 0.5);
 
     return mesh;
+  }
+
+  update() {
+    if (this.faceCamera && this.rulerTexts.length > 0) {
+      const camera = this.app.activeCamera;
+      if (camera) {
+        this.rulerTexts.forEach(text => {
+          const worldPosition = new Vector3();
+          text.getWorldPosition(worldPosition);
+
+          const direction = new Vector3();
+          direction.subVectors(camera.position, worldPosition).normalize();
+
+          const angle = Math.atan2(direction.x, direction.z);
+
+          // eslint-disable-next-line no-param-reassign
+          text.rotation.y = angle;
+        });
+      }
+    }
   }
 
   dispose() {

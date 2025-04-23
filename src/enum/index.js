@@ -255,7 +255,11 @@ const Layers = {
   default: 0,
   visibility: 29, // 物体visible设置，射线相机都不可见
   hidden: 30, // 隐藏物体，射线相机都不可见
-  ignoreRaycast: 31 // 射线不做检测物体，相机可见
+  ignoreRaycast: 31, // 射线不做检测物体，相机可见
+  glow: 1, // 辉光物体
+  ao: 3, // 不生成ao物体
+  // outline: 2,  // outline Layer,
+  disableBloomOcclusion: 4 // 不遮挡辉光物体
 };
 
 /**
