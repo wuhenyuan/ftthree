@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..6c636f5 100644
+index 6a6e12a..6b7fed1 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -87,6 +87,8 @@ const LinearMipMapLinearFilter = 1008;
@@ -242,7 +242,7 @@ index 6a6e12a..6c636f5 100644
 +var fog_pars_vertex = "#ifdef USE_FOG\n\tvarying float vFogDepth;\n\t#ifdef USE_FOG_HEIGHT\n\t\tvarying vec3 vFogWorldPosition;\n\t#endif\n#endif";
  
 -var fog_fragment = "#ifdef USE_FOG\n\t#ifdef FOG_EXP2\n\t\tfloat fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );\n\t#else\n\t\tfloat fogFactor = smoothstep( fogNear, fogFar, vFogDepth );\n\t#endif\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n#endif";
-+var fog_fragment = "#ifdef USE_FOG\n\t#ifdef FOG_EXP2\n\t\tfloat fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );\n\t#else\n\t\tfloat fogFactor = smoothstep( fogNear, fogFar, vFogDepth );\n\t#endif\n\t#ifdef USE_FOG_HEIGHT\n\t\tif (!disabledHeight) {\n\t\t\tfloat fogFactor2 = smoothstep( fogTop, fogBottom, vFogWorldPosition.y);\n\t\t\tfloat fogFactor3 = smoothstep( fogTop, fogBottom, cameraPosition.y );\n\t\t\tfogFactor = fogFactor * max(fogFactor2, fogFactor3);\n\t\t}\n\t#endif\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n#endif";
++var fog_fragment = "#ifdef USE_FOG\n  #ifdef FOG_EXP2\nfloat fogFactor = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);\n  #else\nfloat fogFactor;\nif(fogNear == fogFar) {\nfogFactor = 0.0;\n} else {\nfogFactor = smoothstep(fogNear, fogFar, vFogDepth);\n}\n  #endif\n  #ifdef USE_FOG_HEIGHT\nif(! disabledHeight) {\nfloat fogFactor2 = smoothstep(fogTop, fogBottom, vFogWorldPosition.y);\nfloat fogFactor3 = smoothstep(fogTop, fogBottom, cameraPosition.y);\nfogFactor = fogFactor * max(fogFactor2, fogFactor3);\n}\n  #endif\ngl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);\n#endif\n"
  
 -var fog_pars_fragment = "#ifdef USE_FOG\n\tuniform vec3 fogColor;\n\tvarying float vFogDepth;\n\t#ifdef FOG_EXP2\n\t\tuniform float fogDensity;\n\t#else\n\t\tuniform float fogNear;\n\t\tuniform float fogFar;\n\t#endif\n#endif";
 +var fog_pars_fragment = "#ifdef USE_FOG\n\tuniform vec3 fogColor;\n\tvarying float vFogDepth;\n\t#ifdef FOG_EXP2\n\t\tuniform float fogDensity;\n\t#else\n\t\tuniform float fogNear;\n\t\tuniform float fogFar;\n\t#endif\n\t#ifdef USE_FOG_HEIGHT\n\t\tvarying vec3 vFogWorldPosition;\n\t\tuniform bool disabledHeight;\n\t\tuniform float fogTop;\n\t\tuniform float fogBottom;\n\t#endif\n#endif";
