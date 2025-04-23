@@ -330,6 +330,18 @@ export default class EffectProxy extends RevealProxy {
     return this._styleType;
   }
 
+  _synchronizationProperty(type, source, target) {
+    switch (type) {
+      case 'MultiAlphaChannel':
+        target.side = source.side;
+        break;
+      // case 'Mirror':
+      //   break;
+      default:
+        break;
+    }
+  }
+
   _setStyle(type) {
     const { style } = this;
     const { objects } = style;
@@ -360,6 +372,8 @@ export default class EffectProxy extends RevealProxy {
     }
 
     curStyle.enter();
+
+    this._synchronizationProperty(type, style, curStyle);
 
     // eslint-disable-next-line consistent-return
     return curStyle;
