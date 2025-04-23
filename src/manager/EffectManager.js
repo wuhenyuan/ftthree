@@ -165,6 +165,8 @@ class EffectManager {
       }
     }
     this.addToneEffect();
+    this.addLightShaftEffect();
+    this.addLensflareEffect();
     this.addEffects();
     this.adjustPassEncodeOutput();
   }
@@ -307,7 +309,7 @@ class EffectManager {
     const { enable, intensity } = opt;
     pass.intensity = intensity;
     if (this._enableLensflare === enable) return;
-    this._enableLightShaft = enable;
+    this._enableLensflare = enable;
     pass.enabled = enable;
     if (!enable) this.removeEffect(lensflareName);
     else this.addEffect(lensflareName);

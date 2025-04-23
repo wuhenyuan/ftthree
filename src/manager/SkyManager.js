@@ -8,6 +8,16 @@ import { _sceneLoadingEvent } from '../events';
 import LightningManager from '../utils/sky/LightningManager';
 import { LensFlareSystem } from '../utils/sky/lensFlare/lensFlareSystem';
 import { ThreeLensFlare as CustomLensflare } from '../utils/sky/lensFlare/lensflare';
+import sparkTexture from '../assets/lensflare/spark.png';
+import hexagon from '../assets/lensflare/hexagon.png';
+import blur1 from '../assets/lensflare/hexagon_blur1.png';
+import blur2 from '../assets/lensflare/hexagon_blur2.png';
+
+// const sparkTexture = 'src/assets/lensflare/spark.png';
+// const hexagon = 'src/assets/lensflare/hexagon.png';
+// const blur1 = 'src/assets/lensflare/hexagon_blur1.png';
+// const blur2 = 'src/assets/lensflare/hexagon_blur2.png';
+
 /**
  * 天空管理器
  */
@@ -422,6 +432,8 @@ export default class SkyManager {
 
     // this.sky.exposure = _config.exposure;
     this.sky.sunColor = sunColor;
+    // this.sunLight.color.set(sunColor);
+    this.sky.updateSunLight();
     this.sky.sunLight.lightObj.castShadow = sunShadow;
   }
 
@@ -515,10 +527,10 @@ export default class SkyManager {
   }
 
   createLensflare() {
-    const sparkTexture = 'src/assets/lensflare/spark.png';
-    const hexagon = 'src/assets/lensflare/hexagon.png';
-    const blur1 = 'src/assets/lensflare/hexagon_blur1.png';
-    const blur2 = 'src/assets/lensflare/hexagon_blur2.png';
+    // const sparkTexture = 'src/assets/lensflare/spark.png';
+    // const hexagon = 'src/assets/lensflare/hexagon.png';
+    // const blur1 = 'src/assets/lensflare/hexagon_blur1.png';
+    // const blur2 = 'src/assets/lensflare/hexagon_blur2.png';
 
     const lensFlareSystem = new LensFlareSystem(this.app, this.sky.sunLight);
 

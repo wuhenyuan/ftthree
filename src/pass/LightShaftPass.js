@@ -64,7 +64,7 @@ export default class LightShaftPass extends Pass {
     const vertexShader = ` 
         varying vec2 vUV;
         void main() {
-            gl_Position = vec4( position.xy, 1.0, 1.0 );  
+            gl_Position = vec4( position.xy, 0, 1.0 );  
             vUV = uv;
         }
         `;
@@ -76,6 +76,7 @@ export default class LightShaftPass extends Pass {
           lightShaftSampler: { value: null },
           exposureSampler: { value: null }
         },
+        // depthTest: false,
         vertexShader,
         fragmentShader: LightShaftFragShader
       })
@@ -334,36 +335,35 @@ export default class LightShaftPass extends Pass {
       renderer.getSize(size);
 
       // 计算是否使用NDC的半Z范围
-      const isNDCHalfZRange = false; // 在Three.js中，NDC Z范围为[-1, 1]
-      const zScale = isNDCHalfZRange ? 1 : 0.5;
-      const zOffset = isNDCHalfZRange ? 0 : 0.5;
-      const matrix = new Matrix4(
-        ...[
-          size.width / 2.0,
-          0,
-          0,
-          0,
-          0,
-          -size.height / 2.0,
-          0,
-          0,
-          0,
-          0,
-          zScale,
-          0,
-          0 + size.width / 2.0,
-          size.height / 2.0 + 0,
-          zOffset,
-          1
-        ]
-      );
+      // const isNDCHalfZRange = false; // 在Three.js中，NDC Z范围为[-1, 1]
+      // const zScale = isNDCHalfZRange ? 1 : 0.5;
+      // const zOffset = isNDCHalfZRange ? 0 : 0.5;
+      // const matrix = new Matrix4(
+      //   ...[
+      //     size.width / 2.0,
+      //     0,
+      //     0,
+      //     0,
+      //     0,
+      //     -size.height / 2.0,
+      //     0,
+      //     0,
+      //     0,
+      //     0,
+      //     zScale,
+      //     0,
+      //     0 + size.width / 2.0,
+      //     size.height / 2.0 + 0,
+      //     zOffset,
+      //     1
+      //   ]
+      // );
       // screenPos.applyMatrix4(matrix);
       const w1 = ((screenPos.x + 1) / 2) * size.x;
       const h1 = ((screenPos.y + 1) / 2) * size.y;
       // const size = renderer.getSize();
 
       // console.log(screenPos);
-
       const h = w1 / size.x;
       const f = h1 / size.y;
       // const h = screenPos.x / size.x;

@@ -655,6 +655,33 @@ export default class Sky extends EventDispatcher {
 
   updateUniforms() {}
 
+  updateSunLight() {
+    if (ObjectUtils.utilsPointEqual(this.sunLight._direction, DirectY)) {
+      this.sunLight._direction.x += 0.001;
+      this.sunLight._direction.normalize();
+    }
+
+    if (ObjectUtils.utilsPointEqual(this.sunLight._direction, NegativeDirectY)) {
+      this.sunLight._direction.x += 0.001;
+      this.sunLight._direction.normalize();
+    }
+
+    //   update Sun light
+    this._sunDirection.copy(this.sunLight._direction);
+    this._moonDirection.copy(this.sunLight._direction).multiplyScalar(-1).normalize();
+
+    // this._moonDirection.copy(this.sunLight._direction.multiplyScalar(-1).normalize());
+
+    // 大气是否影响太阳光
+    if (this._atmosphereAffectsSunColor) {
+      let s = getSunColorScale(this._sunDirection);
+      // this._sunLight.color = this.sunColor.clone().multiply(s);
+      this._sunLight.color.copy(this._sunColor).multiply(s);
+    } else {
+      this._sunLight.color.copy(this._sunColor);
+    }
+  }
+
   lightRange = [0.2, 1.8];
   // colorRange = [0.8470959999999956, 1.0];
   colorRange = [-0.020549278475453334, 0.8433287555268842];
@@ -711,31 +738,6 @@ Object.defineProperties(Sky.prototype, {
       //     .clone()
       //     .sub(this.sunLight.position)
       //     .normalize();
-
-      if (ObjectUtils.utilsPointEqual(this.sunLight._direction, DirectY)) {
-        this.sunLight._direction.x += 0.001;
-        this.sunLight._direction.normalize();
-      }
-
-      if (ObjectUtils.utilsPointEqual(this.sunLight._direction, NegativeDirectY)) {
-        this.sunLight._direction.x += 0.001;
-        this.sunLight._direction.normalize();
-      }
-
-      //   update Sun light
-      this._sunDirection.copy(this.sunLight._direction);
-      this._moonDirection.copy(this.sunLight._direction).multiplyScalar(-1).normalize();
-
-      // this._moonDirection.copy(this.sunLight._direction.multiplyScalar(-1).normalize());
-
-      // 大气是否影响太阳光
-      if (this._atmosphereAffectsSunColor) {
-        let s = getSunColorScale(this._sunDirection);
-        // this._sunLight.color = this.sunColor.clone().multiply(s);
-        this._sunLight.color.copy(this._sunColor).multiply(s);
-      } else {
-        this._sunLight.color.copy(this._sunColor);
-      }
 
       this._moonPhaseIntensity =
         this._moonIntensity *
