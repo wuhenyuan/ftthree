@@ -407,6 +407,13 @@ class App {
     const oldBackground = this.scene.background;
     this.scene.background = null;
 
+    // const oldFogFar = this.scene.fog?.far;
+    let oldFogFar = 0;
+    if (this.scene.fog) {
+      oldFogFar = this.scene.fog.far;
+      this.scene.fog.far = this.scene.fog.near;
+    }
+
     const { renderer } = this.EffectManager.bloomComposer;
     const oldShadowMapEnabled = this.EffectManager.bloomComposer.renderer.shadowMap.enabled;
     // 重置bloom纹理颜色
@@ -425,6 +432,9 @@ class App {
     this.scene.removeEventListener(_onBeforeRenderEvent.type, _beforeRender);
     renderer.shadowMap.enabled = oldShadowMapEnabled;
     this.scene.background = oldBackground;
+    if (this.scene.fog) {
+      this.scene.fog.far = oldFogFar;
+    }
     this.scene.traverse(restoreMaterial(this.materials, this.beforeRenders));
     restoreDisableBloomOcclusionObjectVisibilty();
     this.scene.matrixWorldAutoUpdate = oldSceneAutoUpdate;
