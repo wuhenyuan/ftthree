@@ -26,9 +26,12 @@ export default class BasePlaneProxy extends BaseHelper {
 
   constructor(app) {
     super(app);
+
+    this._enabled = false;
+
     this.isBasePlane = true;
 
-    this.gridPlaneObj = {};
+    this.gridPlaneObj = new Map();
 
     this.referenceLines = [];
 
@@ -42,6 +45,16 @@ export default class BasePlaneProxy extends BaseHelper {
 
     this.greenPlane = this.createGridPlane('green');
 
+    this.greenPlane.visible = false;
+  }
+
+  get enabled() {
+    return this._enabled;
+  }
+
+  set enabled(value) {
+    this._enabled = value;
+    this.node.visible = value;
     this.greenPlane.visible = false;
   }
 
@@ -141,10 +154,19 @@ export default class BasePlaneProxy extends BaseHelper {
     return plane;
   }
 
-  initRedRectPlane(obj) {
-    const plane = this.createGridPlane('red', obj);
-    this.gridPlaneObj[obj.id] = plane;
-    this.collisionStates.set(obj.id, new Set());
+  delteRedRect(id) {
+    const mesh = this.gridPlaneObj.get(id);
+    if (!mesh) return;
+    mesh.material.dispose();
+    mesh.geometry.dispose();
+    this.node.remove(mesh);
+  }
+
+  initRedRectPlane(object) {
+    if (this.gridPlaneObj.has(object.id)) return;
+    const plane = this.createGridPlane('red', object);
+    this.gridPlaneObj.set(object.id, plane);
+    this.collisionStates.set(object.id, new Set());
     plane.visible = false;
   }
 
@@ -154,7 +176,7 @@ export default class BasePlaneProxy extends BaseHelper {
 
     newPostion[1] = 0.001;
 
-    const targetMesh = this.gridPlaneObj[id];
+    const targetMesh = this.gridPlaneObj.get(id);
 
     targetMesh.position.set(...newPostion);
 
@@ -167,6 +189,27 @@ export default class BasePlaneProxy extends BaseHelper {
     this.updateReferenceLines(id);
 
     return newPostion;
+  }
+
+  resizeRedRect(target) {
+    if (!target) return;
+    // 计算模型的包围盒
+
+    const { boxSize } = this.alignBoundingBoxToGrid(target.node.boxLocal);
+
+    const plane = this.gridPlaneObj.get(target.id);
+
+    plane.material.map.repeat.set(boxSize.x, boxSize.z);
+
+    plane.material.needsUpdate = true;
+
+    const planeGeometry = new PlaneGeometry(boxSize.x, boxSize.z);
+
+    plane.geometry.dispose();
+
+    plane.geometry = planeGeometry;
+
+    plane.position.set(...this.gridPlaneObj.get(target.id).position.toArray());
   }
 
   resizeGreenRect(target) {
@@ -189,14 +232,14 @@ export default class BasePlaneProxy extends BaseHelper {
 
     this.greenPlane.geometry = planeGeometry;
 
-    this.greenPlane.position.set(...this.gridPlaneObj[target.id].position.toArray());
+    this.greenPlane.position.set(...this.gridPlaneObj.get(target.id).position.toArray());
   }
 
   updateReferenceLines(objectId) {
     // Remove existing reference lines
     this.referenceLines.forEach(line => this.lineGroup.remove(line));
     this.referenceLines = [];
-    const object = this.gridPlaneObj[objectId];
+    const object = this.gridPlaneObj.get(objectId);
     const box1 = _boxLocal.setFromObject(object);
     const points1 = [
       new Vector3(box1.min.x, box1.min.y, box1.min.z),
@@ -212,7 +255,7 @@ export default class BasePlaneProxy extends BaseHelper {
 
     Object.keys(this.gridPlaneObj).forEach(targetId => {
       if (objectId !== targetId) {
-        const target = this.gridPlaneObj[targetId];
+        const target = this.gridPlaneObj.get(targetId);
         const box2 = _boxTemp.setFromObject(target);
         const points2 = [
           new Vector3(box2.min.x, box2.min.y, box2.min.z),
@@ -242,8 +285,8 @@ export default class BasePlaneProxy extends BaseHelper {
   }
 
   checkCollision(id1, id2) {
-    const box1 = _boxLocal.setFromObject(this.gridPlaneObj[id1]);
-    const box2 = _boxTemp.setFromObject(this.gridPlaneObj[id2]);
+    const box1 = _boxLocal.setFromObject(this.gridPlaneObj.get(id1));
+    const box2 = _boxTemp.setFromObject(this.gridPlaneObj.get(id2));
     return box1.intersectsBox(box2);
   }
 
@@ -257,7 +300,7 @@ export default class BasePlaneProxy extends BaseHelper {
 
   checkStates(source) {
     if (this.collisionStates.get(source).size === 0) {
-      this.gridPlaneObj[source].visible = false;
+      this.gridPlaneObj.get(source).visible = false;
     }
   }
 
@@ -269,27 +312,19 @@ export default class BasePlaneProxy extends BaseHelper {
   }
 
   handleCollisionBoxes(objectId) {
-    const object = this.gridPlaneObj[objectId];
+    const object = this.gridPlaneObj.get(objectId);
     const box1 = this.handleExpandingBoxes(object, _boxLocal);
 
-    Object.keys(this.gridPlaneObj).forEach(targetId => {
+    [...this.gridPlaneObj.keys()].forEach(targetId => {
       if (objectId !== targetId) {
-        const target = this.gridPlaneObj[targetId];
+        const target = this.gridPlaneObj.get(targetId);
         const box2 = this.handleExpandingBoxes(target, _boxTemp);
         if (box1.intersectsBox(box2)) {
           target.visible = true;
           object.visible = true;
           this.collisionStates.get(targetId).add(objectId);
           this.collisionStates.get(objectId).add(targetId);
-        }
-        //  else if (this.collisionStates.get(objectId).has(targetId)) {
-        //   this.collisionStates.get(targetId).delete(objectId);
-        //   this.collisionStates.get(objectId).delete(targetId);
-        //   this.checkStates(objectId);
-        //   this.checkStates(targetId);
-        // }
-        // }
-        else {
+        } else {
           target.visible = false;
           object.visible = false;
         }

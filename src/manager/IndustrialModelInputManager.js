@@ -1,5 +1,5 @@
 /* eslint-disable no-case-declarations */
-import { Vector3, Plane, Box3 } from 'three';
+import { Vector3, Plane, Matrix4 } from 'three';
 /* eslint-disable default-case */
 import InputManager from './InputManager';
 import { ObjectUtils } from '../utils';
@@ -55,6 +55,8 @@ export default class IndustrialModelInputManager extends InputManager {
 
     this.groupList = [];
 
+    this.activeView = '3D'; // 默认相机类型
+
     this._mode = Mode.Translate;
 
     setTimeout(() => {
@@ -97,6 +99,7 @@ export default class IndustrialModelInputManager extends InputManager {
   /**
    * 更新标尺射线
    *
+   * @param target
    */
   updateRaycast(target) {
     const _moveTarget = target || this.target;
@@ -138,6 +141,7 @@ export default class IndustrialModelInputManager extends InputManager {
   /**
    * 更新6个方向射线偏移
    *
+   * @param moveTarget
    */
   setRaycastOriginOffset(moveTarget) {
     let size;
@@ -233,7 +237,10 @@ export default class IndustrialModelInputManager extends InputManager {
         switch (this.mode) {
           case Mode.Adsorb:
             this.update(results[0].object);
-            this.updateHitPlane(results[0]);
+            if (this.activeView === '2D') {
+              this.updateHitPlane(results[0]);
+              this.app.helperManager.gridPlanes.resizeGreenRect(results[0].object);
+            }
             break;
           case Mode.Translate:
           case Mode.Rotate:
@@ -241,7 +248,6 @@ export default class IndustrialModelInputManager extends InputManager {
             this.update(results[0].object, true, false);
             break;
         }
-        // this.app.helperManager.gridPlanes.resizeGreenRect(results[0].object);
         this.startPosition = results[0].position.slice(0);
         this.target.tempPosition = this.target.position.slice(0);
       }
@@ -358,10 +364,10 @@ export default class IndustrialModelInputManager extends InputManager {
           }
         } else {
           this.target.visible = false;
-          results = this.app.raycaster.intersectObjects(
-            event,
-            this.currRule.hits && this.currRule.hits.length ? this.currRule.hits : undefined
-          );
+          const hits = this.currRule.hits && this.currRule.hits.length ? this.currRule.hits : null;
+          const targetObject =
+            this.activeView === '2D' ? this.app.getObjectById('<<pPlane1>>').node : undefined;
+          results = this.app.raycaster.intersectObjects(event, hits || targetObject);
           this.target.visible = true;
         }
         if (results.length > 0) {
@@ -427,25 +433,115 @@ export default class IndustrialModelInputManager extends InputManager {
     return boxIntersect;
   }
 
-  setActiveCameraType(type) {
-    this.activeCameraType = type;
-    const sourceView = this.app.activeCamera.position.toArray().slice(0);
-    this.app.renderCamera.activeCamera = type;
-    this.app.getObjectById('<<pPlane1>>').node.material.camera = this.app.activeCamera;
-    this.app.industrialModelController.ruler.camera = this.app.activeCamera;
-    // this.app.camera.controls.enableRotate = type !== '2D';
+  // rotateCameraAroundY() {
+  //   const position = this.app.camera.position.slice(0);
+  //   const target = this.app.camera.target.slice(0);
+  //   const targetPoint = new Vector3(...target); // 获取目标点
+  //   const targetPosition = new Vector3(...position); // 获取相机当前的位置
+  //   const angle = -Math.PI / 2; // 90度
+  //   const radius = targetPosition.distanceTo(targetPoint); // 计算相机到目标点的距离
+
+  //   // 计算新位置
+  //   const newX = target[0] + radius * Math.cos(angle);
+  //   const newZ = target[2] + radius * Math.sin(angle);
+
+  //   const radius1 = new Vector3(newX, position[1], newZ).distanceTo(targetPoint);
+
+  //   console.log(radius1);
+
+  //   // 使用 GSAP 平滑移动相机
+  // }
+
+  // calculateRotatedVector(
+  //   startPoint = new Vector3(...this.app.camera.position),
+  //   endPoint = new Vector3(...this.app.camera.target),
+  //   distance = 20
+  // ) {
+  //   const position = this.app.camera.position.slice(0);
+  //   const target = this.app.camera.target.slice(0);
+  //   // 1. 计算方向向量 D 和单位向量 U
+  //   const direction = new Vector3(
+  //     endPoint.x - startPoint.x,
+  //     endPoint.y - startPoint.y,
+  //     endPoint.z - startPoint.z
+  //   );
+  //   const unitVector = direction.clone().normalize(); // 单位向量
+
+  //   // 2. 绕 x 轴旋转 90 度（垂直于 xz 平面）
+  //   const rotationMatrix = new Matrix4();
+  //   const theta = Math.PI / 2; // 90 度
+  //   rotationMatrix.makeRotationX(theta); // 绕 X 轴的旋转矩阵
+
+  //   const rotatedVector = unitVector.clone().applyMatrix4(rotationMatrix); // 旋转后的向量
+
+  //   // 3. 调整到指定距离
+  //   const scaledVector = rotatedVector.clone().normalize().multiplyScalar(distance);
+
+  //   const cameraPosition = startPoint.clone().add(scaledVector); // 起点加上调整向量得到相机位置
+  //   const cameraTarget = endPoint.clone(); // 保持目标点
+
+  //   this.app.camera.roamingCamera({
+  //     positions: [[0, position[1], position[2]], cameraPosition.toArray()],
+  //     targets: [target, cameraTarget.toArray()],
+  //     times: [1.5, 1.5]
+  //   });
+
+  //   // return {
+  //   //   originalUnitVector: unitVector,
+  //   //   rotatedUnitVector: rotatedVector,
+  //   //   scaledVector
+  //   // };
+  // }
+
+  setActiveCameraType(type = '2D') {
+    const position = this.app.camera.position.slice(0);
+    // const sourceRotation = this.app.activeCamera.rotation.toArray().slice(0);
+    // const { near, far, fov, aspect } = this.app.activeCamera;
+    this.activeView = type;
+
+    const target = this.app.camera.target.slice(0);
     if (type === '2D') {
-      this.app.activeCamera.enableRotate = false; // Disable rotation
-      // this.app.activeCamera.enablePan = true; // Enable panning (moving in x and z directions)
-      // this.app.activeCamera.screenSpacePanning = false; // Ensure panning is only in screen space (x and z directions)
-      // this.app.activeCamera.maxPolarAngle = Math.PI / 2; // Lock the rotation to only allow looking straight down
-      // this.app.activeCamera.up.set(0, 0, -1);
-      // this.app.activeCamera.position.set(0, 10, 0);
-      // this.app.activeCamera.lookAt(0, 0, 0);
+      this.app.camera.roamingCamera({
+        positions: [
+          [target[0], 20, target[2] + 1]
+          // [0, position[1], 0]
+        ],
+        targets: [target],
+        times: [1.5],
+        onEnd: () => {
+          this.app.renderCamera.activeCamera = type;
+          this.app.getObjectById('<<pPlane1>>').node.material.camera = this.app.activeCamera;
+          this.app.industrialModelController.ruler.camera = this.app.activeCamera;
+          this.app.activeCamera.position.set(target[0], 20, target[2]);
+          // this.app.activeCamera.up.set(0, 0, -1);
+          this.app.activeCamera.lookAt(target[0], 0, target[2]);
+          this.app.activeCamera.zoom = 86;
+          this.app.activeCamera.updateProjectionMatrix();
+          this.app.camera.orbit.enableRotate = false; // Disable rotation
+          this.mode = Mode.Adsorb; // 设置为吸附模式
+          // }
+        }
+      });
+    } else {
+      this.app.renderCamera.activeCamera = '3D';
+      this.app.activeCamera.updateProjectionMatrix();
+      this.app.industrialModelController.ruler.camera = this.app.activeCamera;
+
+      this.app.activeCamera.position.set(...position);
+      this.app.activeCamera.lookAt(...target);
+      this.app.activeCamera.updateProjectionMatrix();
+      this.app.camera.orbit.enableRotate = true; // Enable rotation
+      this.mode = Mode.Translate; // 设置为平移模式
     }
+    this.app.helperManager.gridPlanes.enabled = type === '2D';
   }
 
-  handlePlaceMent(position) {
+  setCanMovingList(list) {
+    this.canMovingList = list || [];
+  }
+
+  handlePlaceMent(position, isMoving = true) {
+    // if (!this.target || !isMoving || this.canMovingList.includes(this.target.id)) return;
     if (!this.target) return;
     const newPostion = this.app.helperManager.gridPlanes.handleGridRect(this.target.id, position);
     this.target.fitToPoint(newPostion);
@@ -453,8 +549,13 @@ export default class IndustrialModelInputManager extends InputManager {
   }
 
   onRender(result) {
+    if (this.activeView === '2D') {
+      this.handlePlaceMent(result.position);
+      return;
+    }
     if (
-      (this.target.moveType && MoveType[this.target.moveType] !== `FREE`) 
+      this.target.moveType &&
+      MoveType[this.target.moveType] !== `FREE`
       // || this.moveTypeList[this.target.moveType]?.length < 2
     ) {
       this.fitToPoint(result);
@@ -493,13 +594,19 @@ export default class IndustrialModelInputManager extends InputManager {
     let list = [];
     if (this.target.parent) {
       list = this.target.parent.children;
-    } else{
-      const finds = this.app.industrialModelInputManager.objects.groupLayer.children.concat(this.app.industrialModelInputManager.objects.modelLayer.children);
+    } else {
+      const finds = this.app.industrialModelInputManager.objects.groupLayer.children.concat(
+        this.app.industrialModelInputManager.objects.modelLayer.children
+      );
       finds.forEach(el => {
         const obj = this.app.getObjectByNode(el);
-        if (obj._draft && obj !== this.target && !ObjectUtils.utilsFindParent(obj, o => o === this.target))
+        if (
+          obj._draft &&
+          obj !== this.target &&
+          !ObjectUtils.utilsFindParent(obj, o => o === this.target)
+        )
           list.push(obj);
-      })
+      });
     }
     for (let i = 0; i < this.target._draft.points.length; i++) {
       this.vertexOnXZPlane.copy(this.target._draft.points[i].point);
@@ -586,6 +693,7 @@ export default class IndustrialModelInputManager extends InputManager {
       const results = this.app.raycaster.intersectObjects(event);
 
       this.app.events.emitClickEvent(results);
+      this.app.events.emitClickSelectedEvent(results[0]); // 触发指针抬起事件
       this.app.events.emitPointerEvent(event, undefined, results); // 触发指针事件
       if (this.target && this.target.isIndustrialModel) {
         this.controller.emitTransformEndEvent(this.target);
@@ -694,6 +802,12 @@ export default class IndustrialModelInputManager extends InputManager {
 
         obj.industrialParent = results[0].object;
 
+        if (this.activeView === '2D') {
+          this.app.helperManager.gridPlanes.initRedRectPlane(obj);
+          this.app.helperManager.gridPlanes.resizeGreenRect(obj);
+          this.handlePlaceMent(results[0].position, false);
+        }
+
         if (complete) {
           complete(obj);
         }
@@ -733,11 +847,11 @@ export default class IndustrialModelInputManager extends InputManager {
       this.target = objects;
 
       this.addList(this.target);
-  
+
       this.app.raycaster.removeAllInclude();
-  
+
       if (executeRule) this.executeIndustrialRules(this.target, true, !this.dragstart);
-  
+
       if (isShow) {
         this.controller.attach(objects);
         if (this.mode !== Mode.Adsorb) {
@@ -747,7 +861,6 @@ export default class IndustrialModelInputManager extends InputManager {
         }
       }
     }
-    
   }
 
   prepare(obj) {
