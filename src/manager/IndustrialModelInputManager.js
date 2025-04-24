@@ -727,6 +727,9 @@ export default class IndustrialModelInputManager extends InputManager {
 
       this.controller.attach(objects);
     } else {
+      // 记录上一个目标
+      this.lastTarget = this.target;
+
       this.target = objects;
 
       this.addList(this.target);

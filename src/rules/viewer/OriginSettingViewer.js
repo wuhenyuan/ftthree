@@ -54,7 +54,7 @@ export default class OriginSettingViewer extends BaseViewer {
     this.scene.add(this.tempGroup, this.transformControls);
 
     this._originType = -1;
-    this._moveType = 0;
+    this._moveType = 99;
     this.originPosition = new Vector3();
     this._position = [0, 0, 0];
 
