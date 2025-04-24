@@ -25,7 +25,7 @@ import {
   ToneMappingEffect,
   ShaderPass
 } from 'postprocessing';
-import { Mesh, Object3D, Vector4, Color, Vector2, ShaderMaterial } from 'three';
+import { Mesh, Object3D, Vector4, Color, Vector2, ShaderMaterial, FloatType } from 'three';
 import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
@@ -531,6 +531,7 @@ class EffectManager {
     if (enable && !this.composer) {
       this.composer = new EffectComposer(this._renderer, {
         multisampling: 0
+        // frameBufferType: FloatType   // todo 泛光可能精度不够
         // frameBufferType: HalfFloatType // 贴图自发光跟泛光修复
       });
 

@@ -122,7 +122,7 @@ export default class SkyManager {
     group.add(this.fogMesh);
     group.add(this.cloudMesh);
     this.dynamicGroup = group;
-    this.node.add(this.sky.sunLight.lightObj);
+    this.node.add(this.sky.sunLight.node);
     // this.node.add(this.skyMesh);
     // this.node.add(this.fogMesh);
     // this.node.add(this.cloudMesh);
@@ -167,7 +167,7 @@ export default class SkyManager {
         volumetricFogLUT: null, // LUT 纹理
         gridZParams: new Vector3(0.1, 0.2, 0.3), // 网格深度参数
         lutDepth: 256, // LUT 深度
-        SunOnGroundColor: this.sky.sunLight.lightObj.color, // 太阳光颜色
+        SunOnGroundColor: this.sky.sunLight.node.color, // 太阳光颜色
         mainLightDirection: this.sky.mainLightDirection, // 主光方向
         uDistantSkyLut: null, // 远处天空LUT
         mainLightIntensity: this.sky.mainLightIntensity // 主光强度
@@ -295,9 +295,9 @@ export default class SkyManager {
     };
 
     // this.enabled = _configCache.enabled;
+    this.updateAtmosphere(_configCache);
     this.updateCloud(_configCache);
     this.updateSky(_configCache);
-    this.updateAtmosphere(_configCache);
     this.updateFog();
     this.updateLightShaft(_configCache);
   }
@@ -414,7 +414,10 @@ export default class SkyManager {
     const scale = MathUtils.clamp((y / 3) * lensflareIntensity, 0, 1);
     this.updateLensflare({ intensity: scale });
 
-    this.sky.sunLight.position.copy(direction).multiplyScalar(3e4);
+    // this.sky.sunLight.lastDirection.copy(direction);
+    // this.sky.sunLight.position.copy(direction).multiplyScalar(3e4);
+
+    this.sky.sunLight.direction = direction;
 
     this.sky.sunLight.updateShadowConfig(config);
     this.sky.sunLight.updateLightObjPosition();
@@ -434,7 +437,7 @@ export default class SkyManager {
     this.sky.sunColor = sunColor;
     // this.sunLight.color.set(sunColor);
     this.sky.updateSunLight();
-    this.sky.sunLight.lightObj.castShadow = sunShadow;
+    this.sky.sunLight.castShadow = sunShadow;
   }
 
   updateAtmosphere(config) {

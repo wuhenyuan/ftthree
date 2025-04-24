@@ -67,9 +67,13 @@ export default class Sky extends EventDispatcher {
     this.app = app;
 
     this._type = Sky.SKY_DYNAMIC;
+    /**静态天空color */
     this._skyColor = new Color(0x000);
+    /**静态天空贴图 */
     this._skyTexture = null;
+    /**静态天空贴图强度 */
     this.skyTextureIntensity = 1;
+    /**配置color*/
     this._sunColor = new Color(0xffffff);
     // this._sunAffects = true;
     // this._sunAffectSky = true;
@@ -117,14 +121,13 @@ export default class Sky extends EventDispatcher {
     // 是否右手坐标系
     this.useRightHandedSystem = true;
     // sunLight init
-    this._sunLight = new SkyLight(this);
+    this._sunLight = new SkyLight(this, this.app);
     this._sunLight.castShadow = true;
     this._sunLight.name = '__skyLight';
-    this._sunLight.position.set(-21213, 0, 21213);
     this._sunLight.color.set(this._sunColor);
-    scene.add(this._sunLight.lightObj);
+    scene.add(this._sunLight.node);
     this.spherical.setFromVector3(
-      this._sunLight.position.clone().sub(this._sunLight.target.position)
+      this._sunLight._position.clone().sub(this._sunLight.target.position)
     );
     // skyMesh
     this._skyMesh = new Mesh(getFSGeometry());
@@ -666,6 +669,8 @@ export default class Sky extends EventDispatcher {
       this.sunLight._direction.normalize();
     }
 
+    // todo update sunlight Again?
+
     //   update Sun light
     this._sunDirection.copy(this.sunLight._direction);
     this._moonDirection.copy(this.sunLight._direction).multiplyScalar(-1).normalize();
@@ -700,8 +705,8 @@ export default class Sky extends EventDispatcher {
     offset.setFromSpherical(spherical);
     const t = sunLight.target.position;
     if (this.dayTime > this.sunriseTime && this.dayTime < this.sunsetTime)
-      sunLight.position.copy(t).add(offset);
-    else sunLight.position.copy(t).sub(offset);
+      sunLight.positoin.copy(t).add(offset);
+    else sunLight.positoin.copy(t).sub(offset);
   }
 }
 
