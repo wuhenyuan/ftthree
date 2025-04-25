@@ -12,6 +12,713 @@ export const MovingRules = {
   LRFB: [0, 1, 8, 9, 10, 11, 14]
 };
 
+const json1 = [
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 5,
+      position: '[0.1291954108156618, 0.17977075352855093, 0.09800000052309703]'
+    },
+    rotation: [90, 90, 0],
+    url: 'http://10.0.3.243:60034/public/models/glb/离子风扇.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-29',
+        type: 4,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034//models/glb/皮带线侧边桌.glb'
+      },
+      {
+        name: '3DGeom-31',
+        type: 5,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034//models/glb/皮带线侧边桌.glb'
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [-0.04458049684762955, -0.14084599912166598, 0.03034999966621399]
+    },
+    rotation: [0, 0, 180],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/10435d07-1a1b-416f-bccb-941930b50cd5.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-25',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [1.0157256161643404, 1.5204234145189492e-18, -0.2129400586211574]
+    },
+    rotation: [0, 0, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+    adsorptionRule: []
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [-0.008616000413894653, -0.10918399691581726, 0.01982250064611435]
+    },
+    rotation: [0, 0, 180],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/16ea4e8c-cbcc-40de-89ca-44e5f435e7b4.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-25',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [1.0107256424357802, 2.648974805948069e-13, -0.24952165717123254]
+    },
+    rotation: [0, 0, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/1dda7abb-fa7d-4631-8e11-82355132263b.glb',
+    adsorptionRule: []
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [1.000000024762727, 1.804778526712373e-16, -0.024900001644771914]
+    },
+    rotation: [0, 0, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/393d690c-0efa-4498-bc96-bf9282d56c6e.glb',
+    adsorptionRule: []
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [0.015001002699136734, -0.06684599816799165, -0.02700849622488022]
+    },
+    rotation: [0, 0, 180],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/3aea60da-8959-4d33-9eac-77e83c77716b.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-25',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [-0.027395498007535934, -0.13652978363491466, -0.07674620217880046]
+    },
+    rotation: [-120, 0, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/3e3da917-6c54-4437-9214-32302e25b605.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-25',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [-0.05514499531115152, -0.13892602177348418, -0.0697149932384491]
+    },
+    rotation: [0, 0, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/52ae89b2-0ab2-4728-9b1b-8c98fb10081b.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-25',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [0.015001002699136734, -0.06684599816799165, -0.02700849622488022]
+    },
+    rotation: [0, 0, 180],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/8f8de815-ced4-4dc5-a571-f8b75a5c8c5c.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-25',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 0,
+      position: [0, 0, 0]
+    },
+    rotation: [0, 0, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/98865a34-8174-4973-a85b-7d9b70adf3dc.glb',
+    adsorptionRule: []
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 0,
+      position: [0, 0, 0]
+    },
+    rotation: [0, 0, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/d33988a3-77fd-44c5-ae76-34bd542cca9d.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-41',
+        type: 6,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/1dda7abb-fa7d-4631-8e11-82355132263b.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [-0.018233001232147203, -0.17893801707229895, -0.037110974903637184]
+    },
+    rotation: [0, 180, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/e7accee3-4c41-475e-aada-b97c54c00655.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-25',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [-0.027395498007535934, -0.13652978363491466, -0.07674620217880046]
+    },
+    rotation: [-120, 0, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/f5c513fe-2211-4aaf-bbfa-addf39f44079.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-25',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [-0.027395498007535934, -0.13652978363491466, -0.07674620217880046]
+    },
+    rotation: [-120, 0, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/fd1cc201-1eff-4a0f-a3b3-2b686500976c.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-25',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 0,
+      position: [0, 0, 0]
+    },
+    rotation: [0, -90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/02558fad-d460-46a4-9868-da87ccac87d5.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-33',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: false
+      },
+      {
+        name: '3DGeom-5',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/d33988a3-77fd-44c5-ae76-34bd542cca9d.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 5,
+      position: [0.07366458944709209, 0.09499999594650725, 0.1840291813400414]
+    },
+    rotation: [0, -90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/0a1af6da-e6c8-415b-99d7-7357b3c72a27.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-29',
+        type: 4,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb'
+      },
+      {
+        name: '3DGeom-31',
+        type: 5,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: true
+      },
+      {
+        name: '3DGeom-1',
+        type: 4,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/d33988a3-77fd-44c5-ae76-34bd542cca9d.glb'
+      },
+      {
+        name: '3DGeom-6',
+        type: 5,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/d33988a3-77fd-44c5-ae76-34bd542cca9d.glb',
+        autoSyncActive: true
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 5,
+      position: [-0.0203513322628035, 0.19115379741333954, -0.03481062184376503]
+    },
+    rotation: [0, -90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/380ef6da-bb2b-4800-9f48-b6266a363376.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-47',
+        type: 4,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb'
+      },
+      {
+        name: '3DGeom-84',
+        type: 5,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: true
+      },
+      {
+        name: '3DGeom-26',
+        type: 4,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: true
+      },
+      {
+        name: '3DGeom-3',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 0,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/d33988a3-77fd-44c5-ae76-34bd542cca9d.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [0.9821547430828919, -1.5072207026820214e-12, 0.4352369018426535]
+    },
+    rotation: [0, -90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+    adsorptionRule: []
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [0.007810243411667736, 0.0007158674178477931, -0.018632709777881725]
+    },
+    rotation: [0, 0, -90],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/77a4c063-21ff-4738-84cc-ddf431014df0.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-62',
+        type: 6,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/c17515a1-abdc-4752-9579-72c9103d5fe3.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 0,
+      position: [0, 0, 0]
+    },
+    rotation: [0, -90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/785c25b8-9494-47c5-8fd7-68203debda29.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-46',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: false
+      },
+      {
+        name: '3DGeom-83',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 5,
+      position: [1.1600065962068433, 1.120450723468481, -0.33876836750564837]
+    },
+    rotation: [0, -90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/850fb863-4476-42b8-80e2-89e987e1fafc.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-1',
+        type: 4,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/d33988a3-77fd-44c5-ae76-34bd542cca9d.glb'
+      },
+      {
+        name: '3DGeom-6',
+        type: 5,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/d33988a3-77fd-44c5-ae76-34bd542cca9d.glb',
+        autoSyncActive: true
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [-0.08543044945272893, -0.0009433017657811352, -0.1921628016138378]
+    },
+    rotation: [0, -90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/8ce718a0-d7f9-4115-aff5-aeae7c022dcd.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-46',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 0,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: true
+      },
+      {
+        name: '3DGeom-83',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [0.011781626371677734, -3.6697147835089417e-14, 0.008855884072869701]
+    },
+    rotation: [0, -90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/97196b52-56de-40db-8f8f-a6c9fb7831e2.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-58',
+        type: 6,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/c17515a1-abdc-4752-9579-72c9103d5fe3.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 0,
+      position: [0, 0, 0]
+    },
+    rotation: [0, 0, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/a1a71467-33fd-40b1-96b9-d36f914707ff.glb',
+    adsorptionRule: []
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 0,
+      position: [0, 0, 0]
+    },
+    rotation: [0, 90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/b34dad2d-fe4b-42a6-86ad-a8c0bf1d2e8d.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-46',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: false
+      },
+      {
+        name: '3DGeom-83',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: false
+      },
+      {
+        name: '3DGeom-25',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 5,
+      position: [-0.0505781369124383, 0.08855999668488024, 0.03434393982966523]
+    },
+    rotation: [0, -90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/bf81a9b9-1197-4bb6-b6eb-2534aad4553c.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-47',
+        type: 4,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb'
+      },
+      {
+        name: '3DGeom-84',
+        type: 5,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: true
+      },
+      {
+        name: '3DGeom-26',
+        type: 4,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb'
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [0.10638514170194187, 1.3060179271384698e-8, 0.04213331629930139]
+    },
+    rotation: [0, -90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/c17515a1-abdc-4752-9579-72c9103d5fe3.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-46',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: false
+      },
+      {
+        name: '3DGeom-83',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: false
+      },
+      {
+        name: '3DGeom-25',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/14c986e7-2f3d-4a78-b7c5-220a14350bbb.glb',
+        autoSyncActive: false
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 5,
+      position: [0.1291954108156618, 0.17977075352855093, 0.09800000052309703]
+    },
+    rotation: [90, 90, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/dcdcdd6b-36e3-4583-9c6a-c1cb88bf3205.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-29',
+        type: 4,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb'
+      },
+      {
+        name: '3DGeom-31',
+        type: 5,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: true
+      },
+      {
+        name: '3DGeom-1',
+        type: 4,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/d33988a3-77fd-44c5-ae76-34bd542cca9d.glb'
+      },
+      {
+        name: '3DGeom-6',
+        type: 5,
+        offset: [0, 0, 0],
+        orientation: 5,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/d33988a3-77fd-44c5-ae76-34bd542cca9d.glb',
+        autoSyncActive: true
+      }
+    ]
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [-0.029415906589566276, -9.119817130151552e-12, 0.028131169863417405]
+    },
+    rotation: [0, 0, 0],
+    url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/f09de315-ee8d-43af-ba84-955f07872776.glb',
+    adsorptionRule: [
+      {
+        name: '3DGeom-15',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/3c839992-d14e-4d30-b184-1811ce3e2908.glb',
+        autoSyncActive: false
+      },
+      {
+        name: '3DGeom-41',
+        type: 0,
+        offset: [0, 0, 0],
+        orientation: 4,
+        url: 'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2125/1dda7abb-fa7d-4631-8e11-82355132263b.glb',
+        autoSyncActive: false
+      }
+    ]
+  }
+];
+
 /*
  * 工业规则
  */
