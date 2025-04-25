@@ -744,6 +744,8 @@ Object.defineProperties(Sky.prototype, {
       //     .sub(this.sunLight.position)
       //     .normalize();
 
+      this.updateSunLight();
+
       this._moonPhaseIntensity =
         this._moonIntensity *
         (1 - (0.5 * Math.abs(this.lunarPhase)) / Math.PI) *

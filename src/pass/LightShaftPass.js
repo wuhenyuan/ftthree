@@ -6,7 +6,8 @@ import {
   Vector3,
   WebGLRenderTarget,
   Matrix4,
-  SRGBColorSpace
+  SRGBColorSpace,
+  AdditiveBlending
 } from 'three';
 
 import { CopyMaterial, Pass } from 'postprocessing';
@@ -64,7 +65,7 @@ export default class LightShaftPass extends Pass {
     const vertexShader = ` 
         varying vec2 vUV;
         void main() {
-            gl_Position = vec4( position.xy, 0, 1.0 );  
+            gl_Position = vec4( position.xy, 1.0, 1.0 );  
             vUV = uv;
         }
         `;
@@ -76,7 +77,9 @@ export default class LightShaftPass extends Pass {
           lightShaftSampler: { value: null },
           exposureSampler: { value: null }
         },
-        // depthTest: false,
+        depthTest: false,
+        // transparent: true,/
+        // blending: AdditiveBlending,
         vertexShader,
         fragmentShader: LightShaftFragShader
       })
@@ -329,8 +332,9 @@ export default class LightShaftPass extends Pass {
         this._blurTextures[LightShaftPass.blurPassCount - 1]
       );
     else {
-      const sunPos = sunDirection.multiplyScalar(1e7);
-      const screenPos = sunPos.clone().project(camera);
+      const sunPos = new Vector3();
+      sunPos.copy(sunDirection).multiplyScalar(1e7);
+      const screenPos = sunPos.project(camera);
       const { size } = this;
       renderer.getSize(size);
 

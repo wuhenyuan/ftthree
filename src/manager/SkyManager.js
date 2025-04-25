@@ -178,6 +178,7 @@ export default class SkyManager {
         weatherType: weatherSystemParams.weather.weatherType || 'none'
       }
     };
+    // this.enabled = false;
     this.initFogsParams();
     this.createLensflare();
     this.update(params);
@@ -381,10 +382,10 @@ export default class SkyManager {
     if (config.enableCloud) {
       if (config.skyType === 'dynamic') {
         // this.sky.type = Sky.SKY_STATIC;
-        this.sky.type = Sky.SKY_DYNAMIC;
+        // this.sky.type = Sky.SKY_DYNAMIC;
         this.sky.cloud.setEnabled(true);
       } else {
-        this.sky.type = Sky.SKY_STATIC;
+        // this.sky.type = Sky.SKY_STATIC;
       }
     } else {
       this.sky.cloud.setEnabled(false);

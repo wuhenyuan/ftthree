@@ -1156,7 +1156,6 @@ class App {
       this.backgroundRotationY = opts.backgroundRotationY;
       return;
     }
-
     this.sky.enabled = false;
     switch (opts.type) {
       case 'video':

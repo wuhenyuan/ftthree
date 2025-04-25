@@ -66,7 +66,10 @@ export default class SkyLight extends LightProxy {
   }
 
   set castShadow(value) {
+    if (this._castShadow === value) return;
+    this._castShadow = value;
     this.node.castShadow = value;
+    this.handleShadowHelper(value ? 'add' : 'remove');
   }
 
   get castShadow() {

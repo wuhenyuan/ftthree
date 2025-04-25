@@ -781,7 +781,7 @@ export const cloudShadow = {
           vec2 cloudShadowUV = vec2( rightFactor * cosRad - upFactor * sinRad, upFactor * cosRad + rightFactor * sinRad + upRandom );
           cloudShadowUV.x = mod( mod( cloudShadowUV.x, 1.0 ) + 1.0, 1.0 );
           cloudShadowUV.y = mod( mod( cloudShadowUV.y, 1.0 ) + 1.0, 1.0 );
-          cloudShadowUV = vec2( rightFactor, upFactor );
+          cloudShadowUV = vec2( 1.0 - rightFactor, upFactor );
           vec4 cloudShadowColor = texture2D( cloudShadowSampler, cloudShadowUV );
 
           vec4 debugColor = cloudShadowColor;
