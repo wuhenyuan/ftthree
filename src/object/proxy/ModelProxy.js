@@ -7,7 +7,6 @@ import cloneObject3D from '../../utils/cloneObject3D';
 import MergeHelper from '../../simplify/MergeHelper';
 import InstantiateHelper from '../../simplify/InstantiateHelper';
 import { _loadingError } from '../../events';
-import RegisterMaterialPlugin from '../../materialPlugin/index';
 import RulerHelper from '../../helpers/RulerHelper';
 
 export default class ModelProxy extends EffectProxy {
