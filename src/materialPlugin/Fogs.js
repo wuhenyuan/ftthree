@@ -3,10 +3,10 @@
 import MaterialPluginBase from './MaterialPluginBase';
 
 export default class Fogs extends MaterialPluginBase {
-  static type = 'Fog';
+  static type = 'Fogs';
 
   constructor(app, material) {
-    super(app, material, 'FogPlugin', 200, { FOGS: false });
+    super(app, material, 'FogPlugin', 1000, { FOGS: !1 });
     this.isEnabled = true;
     this.app = app;
   }
@@ -424,7 +424,7 @@ export default class Fogs extends MaterialPluginBase {
               }
           #endif
         `,
-        CUSETOM_FRAGMENT_FOG: `
+        CUSTOM_MAIN_END: `
           #ifdef FOGS
             vec3 worldPositionRelativeToCamera = vFogsWorldPosition - cameraPosition;
             vec4 highpFogColor = calculateHeightFog(worldPositionRelativeToCamera);

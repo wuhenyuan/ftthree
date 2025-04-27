@@ -244,15 +244,19 @@ export default class SkyManager {
 
   /** 注册材质雾插件 */
   initFogs() {
-    const registeredMaterials = new WeakSet();
     this.app.scene.traverse(el => {
       if (el.isMesh) {
         const { material } = el;
-        if (material && !registeredMaterials.has(material) && !material.isShaderMaterial) {
-          if (!material._pluginManager || !material._pluginManager.pluginInstalled(`FogPlugin`)) {
-            RegisterMaterialPlugin.register(material, 'Fog', this.app);
-          }
-          registeredMaterials.add(material);
+        if (
+          !material ||
+          material.isShaderMaterial ||
+          // material.name === 'GPUComputationShader' ||
+          material.isSpriteMaterial
+        ) {
+          return;
+        }
+        if (!material._pluginManager || !material._pluginManager.pluginInstalled(`FogPlugin`)) {
+          RegisterMaterialPlugin.register(material, 'Fogs', this.app);
         }
       }
     });

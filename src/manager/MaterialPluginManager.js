@@ -99,7 +99,7 @@ export default class MaterialPluginManager {
 
     // 重新绑定 onBeforeCompile
     material.onBeforeCompile = parameters => {
-      // console.log("parameters", parameters); // 确保这里会打印
+      // console.log('parameters', parameters); // 确保这里会打印
 
       if (this._previouslyOnBeforeCompile) {
         this._previouslyOnBeforeCompile.call(material, parameters, this._renderer);

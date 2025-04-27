@@ -182,10 +182,10 @@ export default class SnowCover extends MaterialPluginBase {
             }
 
 
-            vec3 perturbNormal(mat3 TBN, vec3 normal, vec2 offset) {
-                vec3 perturb = texture(snowCoverBumpSampler, offset).xyz;
-                return normalize(TBN * perturb); // 使用 TBN（切线-法线-副法线矩阵）进行扰动
-            }
+            // vec3 perturbNormal(mat3 TBN, vec3 normal, vec2 offset) {
+            //     vec3 perturb = texture(snowCoverBumpSampler, offset).xyz;
+            //     return normalize(TBN * perturb); // 使用 TBN（切线-法线-副法线矩阵）进行扰动
+            // }
 
             vec3 blendColors(vec3 baseColor, vec3 overlayColor, float blendFactor) {
                 return mix(baseColor, overlayColor, blendFactor);

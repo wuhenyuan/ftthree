@@ -426,6 +426,7 @@ export default class ObjectManager {
   }
 
   attachMaterialPlugin(node) {
+    // console.log('attachMaterialPlugin', node);
     const { weatherType } = this.app.skyManager.weatherGlobalConfig.weather;
     const pluginMap = {
       rain: ['RainCover'],
@@ -449,7 +450,7 @@ export default class ObjectManager {
       const weatherPlugins = pluginMap[weatherType];
 
       if (!pluginManager || !pluginManager.pluginInstalled('FogPlugin')) {
-        RegisterMaterialPlugin.register(material, 'Fog', this.app);
+        RegisterMaterialPlugin.register(material, 'Fogs', this.app);
       }
 
       if (weatherType === 'snow' || weatherType === 'rain') {
@@ -465,6 +466,32 @@ export default class ObjectManager {
           RegisterMaterialPlugin.register(material, weatherPlugins, this.app);
         }
       }
+    });
+  }
+
+
+  removeWeatherMaterialPlugin(node){
+
+    node.traverse(el => {
+      if (!el.isMesh) return;
+
+      const { material } = el;
+      if (
+        !material ||
+        material.isShaderMaterial ||
+        material.name === 'GPUComputationShader' ||
+        material.isSpriteMaterial
+      ) {
+        return;
+      }
+
+      const pluginManager = material._pluginManager;
+      if (pluginManager.pluginInstalled('FogPlugin'))
+        pluginManager.getPluginByName('FogPlugin').isEnabled = false;
+      if (pluginManager.pluginInstalled('RainCoverPlugin'))
+        pluginManager.getPluginByName('RainCoverPlugin').isEnabled = false;
+      if (pluginManager.pluginInstalled('SnowCoverPlugin'))
+        pluginManager.getPluginByName('SnowCoverPlugin').isEnabled = false;
     });
   }
 
