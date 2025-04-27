@@ -183,6 +183,21 @@ export default class IndustrialModelInputManager extends InputManager {
     });
   }
 
+  checkInTarget(results) {
+    if (results.length) {
+      const index = results.findIndex(({ object }) => {
+        if (this.target?.isGroup)
+          return ObjectUtils.utilsFindParent(object, obj => {
+            return obj.id === this.target.id;
+          });
+        return object.id === this.target?.id;
+      });
+      if (index) {
+        results.unshift(...results.splice(index, 1));
+      }
+    }
+  }
+
   onMouseDown() {
     this.isDragging = true;
   }
@@ -221,6 +236,10 @@ export default class IndustrialModelInputManager extends InputManager {
 
       this.app.raycaster.addInclude('industrialModel');
       const results = this.app.raycaster.intersectObjects(event);
+
+      // 新增默认选中target 若target为空，则选中第一个工业对象
+      if (this.target) this.checkInTarget(results);
+
       if (results.length) {
         // 非工业对象无法选中
         if (!results[0].object.isIndustrialModel) return;
