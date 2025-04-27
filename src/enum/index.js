@@ -302,6 +302,7 @@ const PostEffectType = {
   // bloom: ['bloomPass'],
   bloom: ['bloomPass'],
   globalBloom: ['globalBloomPass'],
+  lightBloom: ['lightBloomPass'],
   godRay: ['godRayPass'],
   lut: ['lutPass'],
   outline: ['outlinePass'],

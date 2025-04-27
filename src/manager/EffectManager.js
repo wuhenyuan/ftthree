@@ -25,7 +25,16 @@ import {
   ToneMappingEffect,
   ShaderPass
 } from 'postprocessing';
-import { Mesh, Object3D, Vector4, Color, Vector2, ShaderMaterial, FloatType } from 'three';
+import {
+  Mesh,
+  Object3D,
+  Vector4,
+  Color,
+  Vector2,
+  ShaderMaterial,
+  // FloatType,
+  HalfFloatType
+} from 'three';
 import postprocessingParams from '../config';
 import UnRealBloomEffect from '../effect/UnRealBloomEffect';
 import GlobalBloomEffect from '../effect/GlobalBloomEffect';
@@ -43,6 +52,7 @@ import GlobalGodRayEffect from '../effect/GlobalGodRayEffect';
 import SharpEffect from '../effect/SharpEffect';
 import LightShaftPass from '../pass/LightShaftPass';
 import LensflarePass from '../utils/sky/lensFlare/LensfalrePass';
+import LightBloomPass from '../pass/lightBloom/LightBloomPass';
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
@@ -63,6 +73,7 @@ class EffectManager {
       'renderPass',
       'godRayPass',
       'globalBloomPass',
+      'lightBloomPass',
       'bloomPass',
       'lightShaftPass',
       'lensflarePass',
@@ -118,6 +129,7 @@ class EffectManager {
     const effectMap = {
       globalBloom: cfg => this.addGlobalBloom(cfg),
       bloom: cfg => this.addSelectBloomEffect(cfg),
+      lightBloom: cfg => this.addLightBloom(cfg),
       godRay: cfg => this.addGodRayEffect(cfg),
       // toneEffect: () => ,
 
@@ -230,6 +242,13 @@ class EffectManager {
     this.globalbloomThreshold = globalBloom.threshold;
     this.globalbloomSmoothing = globalBloom.smoothing;
     this.globalbloomOpacity = globalBloom.opacity;
+  }
+
+  set lightBloom(lightBloom) {
+    if (!lightBloom) return;
+    this.enableLightBloom = lightBloom.enable;
+    if (!lightBloom.enable) return;
+    this.ligthBloomInstensity = lightBloom.intensity;
   }
 
   set colorCorrect(colorCorrect) {
@@ -356,6 +375,7 @@ class EffectManager {
       this.edgeBlur = config.edgeBlur;
       this.bloom = config.bloom;
       this.globalBloom = config.globalBloom;
+      this.lightBloom = config.lightBloom;
       this.colorCorrect = config.colorCorrect;
       this.lut = config.lut;
 
@@ -530,9 +550,9 @@ class EffectManager {
   addPostEffect(enable) {
     if (enable && !this.composer) {
       this.composer = new EffectComposer(this._renderer, {
-        multisampling: 0
-        // frameBufferType: FloatType   // todo 泛光可能精度不够
-        // frameBufferType: HalfFloatType // 贴图自发光跟泛光修复
+        multisampling: 0,
+        // frameBufferType: FloatType //
+        frameBufferType: HalfFloatType // 贴图自发光跟泛光修复
       });
 
       this._passes.renderPass = new RenderPass(this._scene, this._camera);
@@ -846,6 +866,24 @@ class EffectManager {
     pass.globalBloomEffect = effect;
     this._passes.globalBloomPass = pass;
     pass.name = 'globalBloomPass';
+    pass.enabled = opts.enable;
+    if (opts.enable) {
+      this._effectList.push(pass);
+    }
+  }
+
+  addLightBloom(opts) {
+    const pass = new LightBloomPass(
+      this._app,
+      this._scene,
+      this._camera,
+      this.domElement.clientWidth,
+      this.domElement.clientHeight,
+      opts
+    );
+    pass.name = 'lightBloomPass';
+    this._passes.lightBloomPass = pass;
+    pass.intensity = opts.intensity;
     pass.enabled = opts.enable;
     if (opts.enable) {
       this._effectList.push(pass);
@@ -1380,6 +1418,29 @@ class EffectManager {
 
   get globalbloomStrength() {
     return this._passes.globalBloomPass.globalBloomEffect.strength;
+  }
+
+  set enableLightBloom(val) {
+    if (this._enableLightBloom === val) return;
+    this._enableLightBloom = val;
+    this._passes.lightBloomPass.enabled = val;
+    if (!val) {
+      this.removeEffect('lightBloom');
+    } else {
+      this.addEffect('lightBloom');
+    }
+  }
+
+  get enableLightBloom() {
+    return this._enableLightBloom;
+  }
+
+  set ligthBloomInstensity(val) {
+    this._passes.lightBloomPass.intensity = val;
+  }
+
+  get ligthBloomInstensity() {
+    return this._passes.lightBloomPass.intensity;
   }
 
   set enableFxaa(enable) {

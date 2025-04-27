@@ -3,7 +3,9 @@
 /* eslint-disable import/extensions */
 /* eslint-disable import/no-unresolved */
 import App from '../../src/App/App';
-import config from './config/kuangshan.js';
+import config from './config/testBloom2.js';
+// import config from './config/testBloom.js';
+// import config from './config/kuangshan.js';
 import GUI from 'lil-gui';
 // import config from './config/we.js'
 import Stats from 'three/addons/libs/stats.module.js';
@@ -24,8 +26,8 @@ const update = () => {
 };
 app.animationManager.regist(`111stats`, update);
 
-// app.camera.position = [1.6274697946491337, -0.5580194355387268, 0.19989091291438887];
-// app.camera.target = [0, 0, 0];
+app.camera.position = [7.098042898325144, 0.917513021411633, -1.3526445985770343];
+app.camera.target = [6.694035263923657, 0, -2.5520054437296675];
 // app.create({
 //   show: true,
 //   type: 'weather2',
@@ -252,7 +254,7 @@ console.log(gui);
 // 将 GUI 放到屏幕左侧
 gui.domElement.style.position = 'fixed';
 gui.domElement.style.top = '0';
-gui.domElement.style.left = '0';
+gui.domElement.style.left = '10px';
 gui.domElement.style.zIndex = '1000';
 const skyFolder = gui.addFolder('天空');
 
@@ -276,7 +278,7 @@ const params = {
   mieAbsorptionScale: 0.00444,
   mieAnisotropy: 0.8,
   enableCloud: false,
-  castShadow: true,
+  sunShadow: true,
   castCloudShadow: false,
   scope: 1000,
   lightShaft: false,
@@ -427,11 +429,11 @@ skyFolder
   .name('云');
 
 skyFolder
-  .add(params, 'castShadow')
+  .add(params, 'sunShadow')
   .onChange(value => {
     // sky.atmosphere.mieAnisotropy = value;
     app.sky.update({
-      castShadow: value
+      sunShadow: value
     });
   })
   .name('投影');
