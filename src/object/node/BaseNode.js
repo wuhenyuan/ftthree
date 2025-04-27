@@ -108,14 +108,18 @@ Object3D.prototype._createUniqueName = function () {
     }
 
     // 父子级名称相同
-		if (el.name === '' && el.parent && el.name === el.parent.name) {
-			el.name = `node._._${  nodeIndex++}`;
-		}
-	  
-		// 兄弟级名称相同
-		if (el.name === '' && el.parent && el.parent.children.filter(el2 => el2.name === '').length > 1) {
-			el.name = `node._._${  nodeIndex++}`;
-		}
+    if (el.name === '' && el.parent && el.name === el.parent.name) {
+      el.name = `node._._${nodeIndex++}`;
+    }
+
+    // 兄弟级名称相同
+    if (
+      el.name === '' &&
+      el.parent &&
+      el.parent.children.filter(el2 => el2.name === '').length > 1
+    ) {
+      el.name = `node._._${nodeIndex++}`;
+    }
 
     ObjectUtils.utilsArrayAddNode(nodes[el.name], el);
     if (el.isMesh && !Array.isArray(el.material)) {
@@ -140,12 +144,12 @@ Object3D.prototype._createUniqueName = function () {
           const pName = nodes[el][i].parent.name || 'TEMP';
           const uint8 = t.encode(pName);
           if (flag) {
-              // 同一层名称一致情况
-            nodes[el][i].name = `${nodes[el][i].name  }_$|$_${i}${  uint8.join('')}`;
+            // 同一层名称一致情况
+            nodes[el][i].name = `${nodes[el][i].name}_$|$_${i}${uint8.join('')}`;
           } else {
-            nodes[el][i].name = `${nodes[el][i].name  }_$|$${  uint8.join('')}`;
+            nodes[el][i].name = `${nodes[el][i].name}_$|$${uint8.join('')}`;
           }
-          
+
           this.userData._sanitizedName.push(nodes[el][i].name);
         }
       }
@@ -164,8 +168,8 @@ Object3D.prototype._createUniqueName = function () {
         const uint8 = t.encode(names);
         if (nodes2.length > 3)
           // eslint-disable-next-line no-eval
-          nodes2[0].material.name = `${nodes2[0].material.name  }_$|$${  eval(uint8.join('+'))}`;
-        else nodes2[0].material.name = `${nodes2[0].material.name  }_$|$${  uint8.join('')}`;
+          nodes2[0].material.name = `${nodes2[0].material.name}_$|$${eval(uint8.join('+'))}`;
+        else nodes2[0].material.name = `${nodes2[0].material.name}_$|$${uint8.join('')}`;
       });
 
       // const id = mtls[el][0].id;
@@ -194,21 +198,20 @@ Object3D.prototype._hasName = function (name) {
   return this.userData._sanitizedName.includes(name);
 };
 
-
 /**
  * 重置对象原点，修改几何体顶点
  *
  * @param point
  */
-Object3D.prototype._resetOriginal = function(point) {
+Object3D.prototype._resetOriginal = function (point) {
   this.updateMatrixWorld(true);
 
   this.traverse(el => {
-    if (el.geometry) {
+    if (el.geometry && !el.geometry._sgin) {
       // if (!el.geometry._original) {
       //   el.geometry._original = el.geometry;
       // }
-      // el.geometry.dispose(); 
+      // el.geometry.dispose();
 
       el.geometry.applyMatrix4(el.matrixWorld);
 
@@ -216,7 +219,7 @@ Object3D.prototype._resetOriginal = function(point) {
 
       el.geometry.applyMatrix4(el.matrixWorld.clone().invert());
       el.geometry.computeBoundingBox();
-      el.geometry.computeBoundingSphere(); 
+      el.geometry.computeBoundingSphere();
 
       el.geometry._sgin = true;
     }
@@ -224,7 +227,7 @@ Object3D.prototype._resetOriginal = function(point) {
     el.boxLocal = null;
   });
   return this;
-}
+};
 
 /**
  * 材质获取源材质方法(用于参照)
@@ -263,7 +266,6 @@ Material.prototype._saveMapTransformUvData = function (property, value) {
   } else {
     _original.uvs[property] = value;
   }
-  
 };
 
 /**
@@ -290,7 +292,6 @@ Material.prototype.getPlugin = function (name) {
 //   this.dispatchEvent({..._onBeforeRenderEvent, ...args});
 // };
 
-
 /**
  * mesh 存储默认材质
  */
@@ -299,12 +300,12 @@ Mesh.prototype._getDefaultMaterial = function () {
 };
 
 /**
- * Object3D onAfterRender事件 避免无法使用多个事件     
+ * Object3D onAfterRender事件 避免无法使用多个事件
  *
  * @param {...any} args
  */
 Scene.prototype.onAfterRender = function (...args) {
-  this.dispatchEvent({..._onAfterRenderEvent, ...args});
+  this.dispatchEvent({ ..._onAfterRenderEvent, ...args });
 };
 
 /**
@@ -313,7 +314,7 @@ Scene.prototype.onAfterRender = function (...args) {
  * @param {...any} args
  */
 Scene.prototype.onBeforeRender = function (...args) {
-  this.dispatchEvent({..._onBeforeRenderEvent, ...args});
+  this.dispatchEvent({ ..._onBeforeRenderEvent, ...args });
 };
 
 /**
