@@ -948,7 +948,7 @@ export default class SkyManager extends BaseProxy {
   set enableCloud(value) {
     if (this._enableCloud === value) return;
     this._enableCloud = value;
-    this.sky.cloud.setEnabled(false);
+    this.sky.cloud.setEnabled(value);
   }
 
   get enableCloud() {

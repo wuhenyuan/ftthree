@@ -151,7 +151,7 @@ export default class Cloud extends EventDispatcher {
         height: this.traceResolution.y
       },
       2,
-      [FloatType, FloatType],
+      [HalfFloatType, HalfFloatType],
       [RGBAFormat, RedFormat],
       ['CurrentCloudLightingTexture', 'CurrentCloudDepthTexture']
     );
