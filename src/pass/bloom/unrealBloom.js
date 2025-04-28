@@ -103,6 +103,7 @@ function restoreDisableBloomOcclusionObjectVisibilty() {
   for (const [obj, value] of hideObjMap) {
     obj.visible = value;
   }
+  hideObjMap.clear();
 }
 
 /**
