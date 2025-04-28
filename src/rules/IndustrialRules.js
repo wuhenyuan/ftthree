@@ -1041,24 +1041,26 @@ export default class IndustrialRules {
   checkRules() {
     // const flag1 = this.checkPositionRules('left');
     // const flag2 = this.checkPositionRules('right');
-    let flag3 = true;
-    let flag4 = true;
-    // 左右边界检测
-    if (MoveType[this.target.moveType] === 'LR') {
-      flag3 =
-        this.target.node.objData.distance.L !== -1 && this.target.node.objData.distance.R !== -1;
-    }
+    // let flag3 = true;
+    // let flag4 = true;
+    // // 左右边界检测
+    // if (MoveType[this.target.moveType] === 'LR') {
+    //   flag3 =
+    //     this.target.node.objData.distance.L !== -1 && this.target.node.objData.distance.R !== -1;
+    // }
 
-    // 左右前后边界检测
-    if (MoveType[this.target.moveType] === 'LRFB') {
-      flag4 =
-        this.target.node.objData.distance.L !== -1 &&
-        this.target.node.objData.distance.R !== -1 &&
-        this.target.node.objData.distance.F !== -1 &&
-        this.target.node.objData.distance.B !== -1;
-    }
+    // // 左右前后边界检测
+    // if (MoveType[this.target.moveType] === 'LRFB') {
+    //   flag4 =
+    //     this.target.node.objData.distance.L !== -1 &&
+    //     this.target.node.objData.distance.R !== -1 &&
+    //     this.target.node.objData.distance.F !== -1 &&
+    //     this.target.node.objData.distance.B !== -1;
+    // }
 
-    return flag3 && flag4;
+    // return flag3 && flag4;
+
+    return true;
   }
 
   addRayCastInclude() {
@@ -1108,16 +1110,20 @@ export default class IndustrialRules {
     return objs;
   }
 
+  /**
+   * 
+   * 添加高亮对象
+  */
   addHighLights() {
     this.resetHighLights();
 
-    if (this.target && this.target.onlyFit) {
-      // 移动治具只高亮治具对应吸附对象
-      this.currRule.highLights = [this.target.onlyFit];
-      this.currRule.highLights.forEach(obj => {
-        this.setHighLights(obj);
-      });
-    } else {
+    // if (this.target && this.target.onlyFit) {
+    //   // 移动治具只高亮治具对应吸附对象
+    //   this.currRule.highLights = [this.target.onlyFit];
+    //   this.currRule.highLights.forEach(obj => {
+    //     this.setHighLights(obj);
+    //   });
+    // } else {
       const highLights = this.currRule.adsorptionRule || [];
 
       if (highLights.length) {
@@ -1126,7 +1132,7 @@ export default class IndustrialRules {
           const objs = this.findTargetObjects(el.url, el.name);
 
           objs.forEach(obj => {
-            if (obj) {
+            if (obj && !highLightObjs.includes(obj)) {
               ObjectUtils.utilsArrayAddNode(highLightObjs, obj);
               this.setHighLights(obj);
             }
@@ -1135,7 +1141,7 @@ export default class IndustrialRules {
 
         this.currRule.highLights = highLightObjs;
       }
-    }
+    // }
   }
 
   getTempInstancedMesh(obj) {
@@ -1147,6 +1153,7 @@ export default class IndustrialRules {
     }
 
     obj.tempInstancedMesh.instanceMatrix = obj.instanceMatrix.clone();
+    obj.tempInstancedMesh.count = obj.count;
 
     this.app.scene.add(obj.tempInstancedMesh);
 
