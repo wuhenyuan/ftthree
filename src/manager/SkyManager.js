@@ -326,7 +326,7 @@ export default class SkyManager extends BaseProxy {
     // ...config
     // };
     Object.keys(config).forEach(key => {
-      if (Object.hasOwnProperty.call(config, key)) {
+      if (Object.hasOwnProperty.call(config, key) && key !== 'enabled') {
         this[key] = config[key];
       }
     });
