@@ -111,6 +111,7 @@ export default class DirectionalLightProxy extends LightProxy {
   }
 
   set castShadow(value) {
+    if (this._castShadow === value) return;
     this._castShadow = value;
     this.node.castShadow = value;
     this.handleShadowHelper(value ? 'add' : 'remove');
@@ -118,6 +119,7 @@ export default class DirectionalLightProxy extends LightProxy {
 
   get castShadow() {
     return this.node.castShadow;
+    // return this._castShadow;
   }
 
   set mapSize(value) {

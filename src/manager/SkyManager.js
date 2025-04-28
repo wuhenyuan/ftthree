@@ -13,6 +13,7 @@ import sparkTexture from '../assets/lensflare/spark.png';
 import hexagon from '../assets/lensflare/hexagon.png';
 import blur1 from '../assets/lensflare/hexagon_blur1.png';
 import blur2 from '../assets/lensflare/hexagon_blur2.png';
+import BaseProxy from '../object/proxy/BaseProxy';
 
 // const sparkTexture = 'src/assets/lensflare/spark.png';
 // const hexagon = 'src/assets/lensflare/hexagon.png';
@@ -59,7 +60,7 @@ const Config = {
   shadowIntensity: 1,
   bias: 0.001,
   radius: 300,
-  mapSize: 4096,
+  mapSize: '4096,4096',
   sunShadow: true, // 太眼光影子
 
   // 云属性
@@ -97,8 +98,9 @@ const Config = {
 //   ...Config
 // };
 
-export default class SkyManager {
+export default class SkyManager extends BaseProxy {
   constructor(app, params = {}, publicPath, weatherSystemParams) {
+    super(app, { type: 'SkyManager', id: '__skyManager' });
     this.app = app;
 
     this.node = new Group();
@@ -181,11 +183,12 @@ export default class SkyManager {
     };
 
     // 初始化参数
-    this.initMethods();
+    // this.initMethods();
     // this.enabled = false;
+    this.initSkyParams();
     this.initFogsParams();
     this.createLensflare();
-    this.update({ ...Config, params });
+    this.update(params);
     // console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
   }
@@ -194,10 +197,19 @@ export default class SkyManager {
     this.app.objects.save2Tree('__skyManager', this);
   }
 
+  initSkyParams() {
+    Object.keys(Config).forEach(key => {
+      if (Object.hasOwnProperty.call(Config, key)) {
+        const priviteKey = `_${key}`;
+        this[priviteKey] = Config[key];
+      }
+    });
+  }
+
   initMethods() {
     this.updateSky = BaseUtils.debounce(this._updateSky.bind(this), 0);
     this.updateAtmosphere = BaseUtils.debounce(this._updateAtmosphere.bind(this), 0);
-    this.updateCloud = BaseUtils.debounce(this._updateCloud.bind(this), 0);
+    this.updateCloud = BaseUtils.debounce(this.updateCloud.bind(this), 0);
   }
 
   addIgnoreMeshList(mesh) {
@@ -209,7 +221,7 @@ export default class SkyManager {
       if (ev.progress < 1) return;
       console.log('fogsParams', this.weatherGlobalConfig.fogs);
       this.initFogs();
-      this.bindId();
+      // this.bindId();
     });
   }
 
@@ -327,7 +339,7 @@ export default class SkyManager {
     // this.updateLightShaft(_configCache);
   }
 
-  _updateCloud() {
+  updateCloud() {
     // const scaleFactor = 10000.0; // 缩放因子
 
     const { cloud } = this.sky;
@@ -422,7 +434,7 @@ export default class SkyManager {
     // }
   }
 
-  _updateSky() {
+  updateSky() {
     // this.sky.dayTime = config.time;
     // this.sky.autoSun = false;
     // this.sky.numLightSteps = 12;
@@ -472,7 +484,7 @@ export default class SkyManager {
     this.sky.sunLight.castShadow = sunShadow;
   }
 
-  _updateAtmosphere() {
+  updateAtmosphere() {
     // const { groundTint, aerialPerspectiveEnabled, multiScatteringFactor } = this;
     const { atmosphere } = this;
     // atmosphere.groundTint = groundTint;
@@ -602,8 +614,8 @@ export default class SkyManager {
   //   }
   // }
 
-  updateLightShaft(config) {
-    const { lightShaft, bloomScale, bloomMaxBrightness, bloomTint } = config;
+  updateLightShaft() {
+    const { lightShaft, bloomScale, bloomMaxBrightness, bloomTint } = this;
     const lightShaftConfig = {
       enable: lightShaft,
       lightShaft,
@@ -778,6 +790,10 @@ export default class SkyManager {
     this.updateSky();
   }
 
+  get sunShadow() {
+    return this._sunShadow;
+  }
+
   set sunShadowIntensity(value) {
     if (this._sunShadowIntensity === value) return;
     this._sunShadowIntensity = value;
@@ -821,7 +837,7 @@ export default class SkyManager {
   set lightShaft(value) {
     if (this._lightShaft === value) return;
     this._lightShaft = value;
-    this.updateSky();
+    this.updateLightShaft();
   }
 
   get lightShaft() {
@@ -831,7 +847,7 @@ export default class SkyManager {
   set bloomScale(value) {
     if (this._bloomScale === value) return;
     this._bloomScale = value;
-    this.updateSky();
+    this.updateLightShaft();
   }
 
   get bloomScale() {
@@ -932,7 +948,7 @@ export default class SkyManager {
   set enableCloud(value) {
     if (this._enableCloud === value) return;
     this._enableCloud = value;
-    this.updateSky();
+    this.sky.cloud.setEnabled(false);
   }
 
   get enableCloud() {
@@ -1247,8 +1263,6 @@ export default class SkyManager {
     return this.weatherGlobalConfig.fogs.ExponentialFogParameters2.y;
   }
 
-
-
   set volumetricFogEnabled(value) {
     if (this._volumetricFogEnabled === value) return;
     this._volumetricFogEnabled = value;
@@ -1295,6 +1309,4 @@ export default class SkyManager {
   get globalWindDirection() {
     return this._globalWindDirection;
   }
-
-
 }

@@ -17,7 +17,8 @@ export default class SkyLight extends LightProxy {
     this._sky = sky;
     this.app = app;
     this.node = new DirectionalLight();
-    this.node.visible = false;
+    // this.node.visible = false;
+    this.visible = true;
     this.node.intensity = 0;
     this._position = new Vector3(-21213, 0, 21213);
     this._direction = new Vector3(-1, 0, 1);
@@ -83,6 +84,7 @@ export default class SkyLight extends LightProxy {
     this._scope = d;
     const { node: light } = this;
     // sunLight.castShadow = true;
+    this.castShadow = true;
     this.shadow.camera.scope = d;
     light.shadow.camera.left = -d;
     light.shadow.camera.right = d;

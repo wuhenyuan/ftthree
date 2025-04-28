@@ -72,13 +72,11 @@ export default class WeatherNode2 extends BaseNode {
       this.snowAccelerationModifier.uniforms.uModAcceleration.value.setX(x);
       this.snowAccelerationModifier.uniforms.uModAcceleration.value.setZ(z);
     } else if (this.weatherType === 'rain' && this.rainAccelerationModifier) {
-      console.log("x",x);
-      console.log("z",z);
+      // console.log('x', x);
+      // console.log('z', z);
       this.rainAccelerationModifier.uniforms.uModAcceleration.value.setX(x * 100);
       this.rainAccelerationModifier.uniforms.uModAcceleration.value.setZ(z * 100);
     }
-
- 
   }
 
   get globalWindSpeed() {
@@ -132,7 +130,7 @@ export default class WeatherNode2 extends BaseNode {
   set snowMesh(value) {
     this._snowMesh = value;
   }
-  
+
   get snowMesh() {
     return this._snowMesh;
   }
@@ -198,8 +196,7 @@ export default class WeatherNode2 extends BaseNode {
     this.pointsRenderer = new PointsRenderer(this.gpuParticleSystem, SNOWTEXTURE, activeCamera);
     this.add(this.pointsRenderer.mesh);
     this.snowMesh = this.pointsRenderer.mesh;
-    console.log("snowMesh",this.snowMesh);
-
+    console.log('snowMesh', this.snowMesh);
 
     this.snowAccelerationModifier = new AccelerationModifier(new Vector3(0, 1, 0));
     this.snowNoisemodifier = new SimplexNoiseModifier(
@@ -283,4 +280,3 @@ export default class WeatherNode2 extends BaseNode {
     ++this.frameNumber;
   }
 }
-

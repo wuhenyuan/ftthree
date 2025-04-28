@@ -469,9 +469,7 @@ export default class ObjectManager {
     });
   }
 
-
-  removeWeatherMaterialPlugin(node){
-
+  removeWeatherMaterialPlugin(node) {
     node.traverse(el => {
       if (!el.isMesh) return;
 

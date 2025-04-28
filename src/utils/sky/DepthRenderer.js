@@ -33,7 +33,7 @@ export default class DepthRenderer extends EventDispatcher {
     this.renderer = renderer;
     this.sky = sky;
 
-    this._ignoreMeshList = []
+    this._ignoreMeshList = [];
 
     this.renderTargetDepth = new WebGLRenderTarget(1, 1, {
       minFilter: NearestFilter,
@@ -91,6 +91,8 @@ void main() {
       this.depthMaterial.displacementScale = material.displacementScale;
       this.depthMaterial.displacementBias = material.displacementBias;
       this.depthMaterial.wireframe = material.wireframe;
+      this.depthMaterial.transparent = material.transparent;
+      this.depthMaterial.opacity = material.opacity;
     };
 
     // this.skyDepthMaterial = new ShaderMaterial({
@@ -109,9 +111,8 @@ void main() {
     // this.skyDepthMesh = new FullScreenQuad(this.skyDepthMaterial);
   }
 
-
   addIgnoreMeshList(mesh) {
-    if (mesh && mesh.isMesh && !this._ignoreMeshList.includes(mesh) || mesh.isProxy) {
+    if ((mesh && mesh.isMesh && !this._ignoreMeshList.includes(mesh)) || mesh.isProxy) {
       this._ignoreMeshList.push(mesh);
     }
   }
