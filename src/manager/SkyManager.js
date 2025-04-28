@@ -1,7 +1,7 @@
 import { Vector2, Vector3, Group, Vector4, Color, MathUtils } from 'three';
 // eslint-disable-next-line import/no-named-as-default
 import Sky from '../utils/sky/Sky';
-import { MathTool } from '../utils';
+import { BaseUtils, MathTool } from '../utils';
 // eslint-disable-next-line import/no-cycle
 import RegisterMaterialPlugin from '../materialPlugin/index';
 import { _sceneLoadingEvent } from '../events';
@@ -91,10 +91,10 @@ const Config = {
   bloomMaxBrightness: 1
 };
 
-// cache
-let _configCache = {
-  ...Config
-};
+// // cache
+// let _configCache = {
+//   ...Config
+// };
 
 export default class SkyManager {
   constructor(app, params = {}, publicPath, weatherSystemParams) {
@@ -178,12 +178,25 @@ export default class SkyManager {
         weatherType: weatherSystemParams.weather.weatherType || 'none'
       }
     };
+
+    // 初始化参数
+    this.initMethods();
     // this.enabled = false;
     this.initFogsParams();
     this.createLensflare();
-    this.update(params);
+    this.update({ ...Config, params });
     // console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
+  }
+
+  bindId() {
+    this.app.objects.save2Tree('__skyManager', this);
+  }
+
+  initMethods() {
+    this.updateSky = BaseUtils.debounce(this._updateSky.bind(this), 0);
+    this.updateAtmosphere = BaseUtils.debounce(this._updateAtmosphere.bind(this), 0);
+    this.updateCloud = BaseUtils.debounce(this._updateCloud.bind(this), 0);
   }
 
   addIgnoreMeshList(mesh) {
@@ -195,6 +208,7 @@ export default class SkyManager {
       if (ev.progress < 1) return;
       console.log('fogsParams', this.weatherGlobalConfig.fogs);
       this.initFogs();
+      this.bindId();
     });
   }
 
@@ -294,63 +308,74 @@ export default class SkyManager {
   }
 
   update(config) {
-    _configCache = {
-      ..._configCache,
-      ...config
-    };
-
-    // this.enabled = _configCache.enabled;
-    this.updateAtmosphere(_configCache);
-    this.updateCloud(_configCache);
-    this.updateSky(_configCache);
-    this.updateFog();
-    this.updateLightShaft(_configCache);
+    // this._config = {
+    // ...this._config,
+    // ...config
+    // };
+    Object.keys(config).forEach(key => {
+      if (Object.hasOwnProperty.call(config, key)) {
+        this[key] = config[key];
+      }
+    });
+    // const _configCache = this._config;
+    // // this.enabled = _configCache.enabled;
+    // this.updateAtmosphere(_configCache);
+    // this.updateCloud(_configCache);
+    // this.updateSky(_configCache);
+    // this.updateFog();
+    // this.updateLightShaft(_configCache);
   }
 
-  updateCloud(config) {
+  _updateCloud() {
     // const scaleFactor = 10000.0; // 缩放因子
 
     const { cloud } = this.sky;
-    if (Number.isFinite(config.cloudQuality))
-      cloud.traceQuality = parseInt(config.cloudQuality, 10);
+    // if (Number.isFinite(config.cloudQuality))
+    //   cloud.traceQuality = parseInt(config.cloudQuality, 10);
+    // const {
+    //   useAdvancedProperties,
+    //   cloudy,
+    //   densityMultiplier,
+    //   shapeCoverage,
+    //   shapeScale,
+    //   erosionFactor,
+    //   erosionScale,
+    //   cloudAltitude,
+    //   cloudThickness,
+    //   cirrusCloudy,
+    //   cirrusType,
+    //   cirrusRain
+    // } = this;
+
+    // if (!useAdvancedProperties) {
+    // cloud.useAdvancedProperties = false;
+    // cloud.cloudy = cloudy;
+    // } else {
+    // cloud.useAdvancedProperties = true;
+    // this.sky.cloud.cloudType = config.cloudType;
+    // cloud.densityMultiplier = densityMultiplier;
+    // eslint-disable-next-line no-restricted-properties
+    // cloud.shapeFactor = 1 - Math.pow(shapeCoverage, 3);
+    // cloud.shapeScale = shapeScale;
+    // cloud.erosionFactor = erosionFactor;
+    // cloud.erosionScale = erosionScale;
+    // }
+
+    // cloud.lowestCloudAltitude = cloudAltitude;
+    // cloud.cloudThickness = cloudThickness;
+    // cloud.cirrusCoverage = cirrusCloudy;
+    // cloud.cirrusType = cirrusType;
+    // cloud.cirrusRain = cirrusRain;
+
     const {
-      useAdvancedProperties,
-      cloudy,
-      densityMultiplier,
-      shapeCoverage,
-      shapeScale,
-      erosionFactor,
-      erosionScale,
-      cloudAltitude,
-      cloudThickness,
-      cirrusCloudy,
-      cirrusType,
-      cirrusRain
-    } = config;
+      cloudStandaloneWindControl,
+      cloudWindSpeed,
+      cloudWindDirection,
+      globalWindSpeed,
+      globalWindDirection
+    } = this;
 
-    if (!useAdvancedProperties) {
-      cloud.useAdvancedProperties = false;
-      cloud.cloudy = cloudy;
-    } else {
-      cloud.useAdvancedProperties = true;
-      // this.sky.cloud.cloudType = config.cloudType;
-      cloud.densityMultiplier = densityMultiplier;
-      // eslint-disable-next-line no-restricted-properties
-      cloud.shapeFactor = 1 - Math.pow(shapeCoverage, 3);
-      cloud.shapeScale = shapeScale;
-      cloud.erosionFactor = erosionFactor;
-      cloud.erosionScale = erosionScale;
-    }
-
-    cloud.lowestCloudAltitude = cloudAltitude;
-    cloud.cloudThickness = cloudThickness;
-    cloud.cirrusCoverage = cirrusCloudy;
-    cloud.cirrusType = cirrusType;
-    cloud.cirrusRain = cirrusRain;
-
-    const { cloudStandaloneWindControl, cloudWindSpeed, cloudWindDirection } = config;
-
-    const { globalWindSpeed, globalWindDirection } = this.weatherGlobalConfig.weather;
+    // const { globalWindSpeed, globalWindDirection } = this.weatherGlobalConfig.weather;
 
     if (cloudStandaloneWindControl) {
       cloud.windSpeed = cloudWindSpeed;
@@ -366,8 +391,8 @@ export default class SkyManager {
       );
     }
 
-    cloud.scatteringTint.set(config.scatteringTint);
-    cloud.cloudCastShadow = config.castCloudShadow;
+    // cloud.scatteringTint.set(config.scatteringTint);
+    // cloud.castCloudShadow = config.castCloudShadow;
     // this.sky.cloud.useAdvancedProperties = false;
     // this.sky.cloud.cloudy = config.cloudy;
     // this.sky.cloud.globalWindSpeed = config.speed * scaleFactor;
@@ -381,24 +406,24 @@ export default class SkyManager {
     // this.sky.cloud.lowestCloudAltitude = Number(config.height);
     // this.sky.cloud.cloudThickness = config.thickness * scaleFactor;
 
-    this.sky.sunLight.visible = !!config.enableSunLight;
+    // this.sky.sunLight.visible = !!config.enableSunLight;
 
-    if (config.enableCloud) {
-      if (config.skyType === 'dynamic') {
-        // this.sky.type = Sky.SKY_STATIC;
-        // this.sky.type = Sky.SKY_DYNAMIC;
-        this.sky.cloud.setEnabled(true);
-      } else {
-        // this.sky.type = Sky.SKY_STATIC;
-      }
-    } else {
-      this.sky.cloud.setEnabled(false);
-    }
+    // if (config.enableCloud) {
+    // if (config.skyType === 'dynamic') {
+    // this.sky.type = Sky.SKY_STATIC;
+    // this.sky.type = Sky.SKY_DYNAMIC;
+    // this.sky.cloud.setEnabled(true);
+    // } else {
+    // this.sky.type = Sky.SKY_STATIC;
+    // }
+    // } else {
+    // this.sky.cloud.setEnabled(false);
+    // }
   }
 
-  updateSky(config = {}) {
-    this.sky.dayTime = config.time;
-    this.sky.autoSun = false;
+  _updateSky() {
+    // this.sky.dayTime = config.time;
+    // this.sky.autoSun = false;
     // this.sky.numLightSteps = 12;
 
     const {
@@ -410,7 +435,8 @@ export default class SkyManager {
       sunShadow,
       sunColor,
       lensflareIntensity
-    } = config;
+    } = this;
+    this.sky.dayTime = daytime;
     const sunRad = ((daytime - 6) / 12) * Math.PI;
     const azimuthRad = (sunAzimuth / 180) * Math.PI;
     const y = Math.sin(sunRad);
@@ -424,7 +450,7 @@ export default class SkyManager {
 
     this.sky.sunLight.direction = direction;
 
-    this.sky.sunLight.updateShadowConfig(config);
+    this.sky.sunLight.updateShadowConfig(this);
     this.sky.sunLight.updateLightObjPosition();
 
     // if (this.sky.sunLight.direction.dot(DirectY) === 1) {
@@ -445,27 +471,29 @@ export default class SkyManager {
     this.sky.sunLight.castShadow = sunShadow;
   }
 
-  updateAtmosphere(config) {
-    const { groundTint, aerialPerspectiveEnabled, multiScatteringFactor } = config;
-    const { atmosphere } = this.sky;
-    atmosphere.groundTint = groundTint;
-    atmosphere.aerialPerspectiveEnabled = aerialPerspectiveEnabled;
-    atmosphere.multiScatteringFactor = multiScatteringFactor;
+  _updateAtmosphere() {
+    // const { groundTint, aerialPerspectiveEnabled, multiScatteringFactor } = this;
+    const { atmosphere } = this;
+    // atmosphere.groundTint = groundTint;
+    // atmosphere.aerialPerspectiveEnabled = aerialPerspectiveEnabled;
 
     const {
+      multiScatteringFactor,
       rayleighExponentialDistribution,
       rayleighScatteringScale,
       mieExponentialDistribution,
       mieScatteringScale,
       mieAbsorptionScale,
       mieAnisotropy
-    } = config;
+    } = this;
+    atmosphere.multiScatteringFactor = multiScatteringFactor;
     atmosphere.rayleighExponentialDistribution = rayleighExponentialDistribution;
     atmosphere.rayleighScatteringScale = rayleighScatteringScale;
     atmosphere.mieExponentialDistribution = mieExponentialDistribution;
     atmosphere.mieScatteringScale = mieScatteringScale;
     atmosphere.mieAbsorptionScale = mieAbsorptionScale;
     atmosphere.mieAnisotropy = mieAnisotropy;
+    this.sky.updateSunLight();
   }
 
   updateFog() {
@@ -505,6 +533,73 @@ export default class SkyManager {
       // fog.setEnabled(false);
     }
   }
+
+  // _updateFog() {
+  //   // const { fogs } = this.weatherGlobalConfig;
+  //   const fogs = this;
+  //   const { fog } = this.sky;
+
+  //   const {
+  //     fogColorAffectedBySun,
+  //     fogColor,
+  //     fogDensity,
+  //     fogHeightOffset,
+  //     fogMinimumOpacity,
+  //     fogHeightAttenuation,
+  //     fogStartDistance,
+  //     fogEndDistance,
+  //     fogMaximumObservationAltitude,
+  //     fogColorAffectedByAtmosphere,
+  //     fogSonDensity,
+  //     fogSonHeightOffset,
+  //     fogSonHeightAttenuation
+  //   } = this;
+
+  //   this.fog.fogColorAffectedByAtmosphere = fogColorAffectedBySun;
+
+  //   this.fog.fogColor = new Color(fogColor);
+  //   this.fog.ExponentialFogParameters.x = fogDensity;
+  //   this.fog.ExponentialFogParameters.z = fogHeightOffset;
+  //   this.fog.ExponentialFogColorParameter.w = fogMinimumOpacity;
+  //   this.fog.ExponentialFogParameters.y = fogHeightAttenuation;
+  //   this.fog.ExponentialFogParameters.w = fogStartDistance;
+
+  //   this.fog.ExponentialFogParameters3.w = fogEndDistance;
+  //   this.fog.fogMaxViewHeight = fogMaximumObservationAltitude;
+  //   this.fog.ExponentialFogParameters3.z = fogColorAffectedByAtmosphere ? 1.0 : 0.0;
+
+  //   this.fog.ExponentialFogParameters2.x = fogSonDensity;
+  //   this.fog.ExponentialFogParameters2.z = fogSonHeightOffset;
+  //   this.fog.ExponentialFogParameters2.y = fogSonHeightAttenuation;
+
+  //   fog.fogHeightDecay = fogs.fogHeightDecay;
+  //   fog.fogHeightOffset = fogs.fogHeightOffset;
+  //   fog.fogMaxOpacity = fogs.fogMaxOpacity;
+  //   fog.fogStartDistance = fogs.fogStartDistance;
+  //   fog.fogEndDistance = fogs.fogEndDistance;
+  //   fog.fogMaxViewHeight = fogs.fogMaxViewHeight;
+  //   fog.fogColorAffectedByAtmosphere = fogs.fogColorAffectedByAtmosphere;
+  //   fog.exponentialFogColorParameter = fogs.ExponentialFogColorParameter;
+  //   fog.DirectionalInscatteringColor = fogs.DirectionalInscatteringColor;
+  //   fog.InscatteringLightDirection = fogs.InscatteringLightDirection;
+  //   fog._volumetricFogEnabled = fogs.volumetricFogEnabled; // 是否开启体积雾
+
+  //   fog.gridZParams = fogs.gridZParams;
+  //   fog.LUTDepth = fogs.lutDepth;
+
+  //   // fogs.volumetricFogLUT = fog.volumetricFogLUT;
+  //   // fogs.uDistantSkyLut = this.sky.atmosphere._distantSkyLUT.texture;
+  //   // fogs.gridZParams = fog.gridZParams;
+
+  //   fog.enabled = true;
+
+  //   // 是否开启体积雾
+  //   if (fogs.volumetricFogEnabled === 1.0) {
+  //     // fog.setEnabled(true);
+  //   } else {
+  //     // fog.setEnabled(false);
+  //   }
+  // }
 
   updateLightShaft(config) {
     const { lightShaft, bloomScale, bloomMaxBrightness, bloomTint } = config;
@@ -599,5 +694,602 @@ export default class SkyManager {
 
   get atmosphere() {
     return this.sky.atmosphere;
+  }
+
+  get fog() {
+    return this.sky.fog;
+  }
+
+  // 具体属性
+  set time(value) {
+    if (this._time === value) return;
+    this._time = value;
+    this.updateSky();
+  }
+
+  get time() {
+    return this._time;
+  }
+
+  set lensflareIntensity(value) {
+    if (this._lensflareIntensity === value) return;
+    this._lensflareIntensity = value;
+    this.updateSky();
+  }
+
+  get lensflareIntensity() {
+    return this._lensflareIntensity;
+  }
+
+  set sunIntensity(value) {
+    if (this._sunIntensity === value) return;
+    this._sunIntensity = value;
+    this.updateSky();
+  }
+
+  get sunIntensity() {
+    return this._sunIntensity;
+  }
+
+  set sunColor(value) {
+    if (this._sunColor === value) return;
+    this._sunColor = value;
+    this.updateSky();
+  }
+
+  get sunColor() {
+    return this._sunColor;
+  }
+
+  set sunAffectSky(value) {
+    if (this._sunAffectSky === value) return;
+    this._sunAffectSky = value;
+    this.updateSky();
+  }
+
+  get sunAffectSky() {
+    return this._sunAffectSky;
+  }
+
+  set atmosphereAffectsSunColor(value) {
+    if (this._atmosphereAffectsSunColor === value) return;
+    this._atmosphereAffectsSunColor = value;
+    this.updateSky();
+  }
+
+  get atmosphereAffectsSunColor() {
+    return this._atmosphereAffectsSunColor;
+  }
+
+  set sunAzimuth(value) {
+    if (this._sunAzimuth === value) return;
+    this._sunAzimuth = value;
+    this.updateSky();
+  }
+
+  get sunAzimuth() {
+    return this._sunAzimuth;
+  }
+
+  set sunShadow(value) {
+    if (this._sunShadow === value) return;
+    this._sunShadow = value;
+    this.updateSky();
+  }
+
+  set sunShadowIntensity(value) {
+    if (this._sunShadowIntensity === value) return;
+    this._sunShadowIntensity = value;
+    this.updateSky();
+  }
+
+  get sunShadowIntensity() {
+    return this._sunShadowIntensity;
+  }
+
+  set mapSize(value) {
+    if (this._mapSize === value) return;
+    this._mapSize = value;
+    this.updateSky();
+  }
+
+  get mapSize() {
+    return this._mapSize;
+  }
+
+  set radius(value) {
+    if (this._radius === value) return;
+    this._radius = value;
+    this.updateSky();
+  }
+
+  get radius() {
+    return this._radius;
+  }
+
+  set bias(value) {
+    if (this._bias === value) return;
+    this._bias = value;
+    this.updateSky();
+  }
+
+  get bias() {
+    return this._bias;
+  }
+
+  set lightShaft(value) {
+    if (this._lightShaft === value) return;
+    this._lightShaft = value;
+    this.updateSky();
+  }
+
+  get lightShaft() {
+    return this._lightShaft;
+  }
+
+  set bloomScale(value) {
+    if (this._bloomScale === value) return;
+    this._bloomScale = value;
+    this.updateSky();
+  }
+
+  get bloomScale() {
+    return this._bloomScale;
+  }
+
+  set groundTint(value) {
+    if (this._groundTint === value) return;
+    this._groundTint = value;
+    // this.updateSky();
+    this.atmosphere.groundTint = value;
+  }
+
+  get groundTint() {
+    return this._groundTint;
+  }
+
+  set aerialPerspectiveEnabled(value) {
+    if (this._aerialPerspectiveEnabled === value) return;
+    this._aerialPerspectiveEnabled = value;
+    this.atmosphere.aerialPerspectiveEnabled = value;
+  }
+
+  get aerialPerspectiveEnabled() {
+    return this._aerialPerspectiveEnabled;
+  }
+
+  set multiScatteringFactor(value) {
+    if (this._multiScatteringFactor === value) return;
+    this._multiScatteringFactor = value;
+    this.updateAtmosphere();
+  }
+
+  get multiScatteringFactor() {
+    return this._multiScatteringFactor;
+  }
+
+  set rayleighExponentialDistribution(value) {
+    if (this._rayleighExponentialDistribution === value) return;
+    this._rayleighExponentialDistribution = value;
+    this.updateAtmosphere();
+  }
+
+  get rayleighExponentialDistribution() {
+    return this._rayleighExponentialDistribution;
+  }
+
+  set rayleighScatteringScale(value) {
+    if (this._rayleighScatteringScale === value) return;
+    this._rayleighScatteringScale = value;
+    this.updateAtmosphere();
+  }
+
+  get rayleighScatteringScale() {
+    return this._rayleighScatteringScale;
+  }
+
+  set mieExponentialDistribution(value) {
+    if (this._mieExponentialDistribution === value) return;
+    this._mieExponentialDistribution = value;
+    this.updateAtmosphere();
+  }
+
+  get mieExponentialDistribution() {
+    return this._mieExponentialDistribution;
+  }
+
+  set mieScatteringScale(value) {
+    if (this._mieScatteringScale === value) return;
+    this._mieScatteringScale = value;
+    this.updateAtmosphere();
+  }
+
+  get mieScatteringScale() {
+    return this._mieScatteringScale;
+  }
+
+  set mieAbsorptionScale(value) {
+    if (this._mieAbsorptionScale === value) return;
+    this._mieAbsorptionScale = value;
+    this.updateAtmosphere();
+  }
+
+  get mieAbsorptionScale() {
+    return this._mieAbsorptionScale;
+  }
+
+  set mieAnisotropy(value) {
+    if (this._mieAnisotropy === value) return;
+    this._mieAnisotropy = value;
+    this.updateAtmosphere();
+  }
+
+  get mieAnisotropy() {
+    return this._mieAnisotropy;
+  }
+
+  set enableCloud(value) {
+    if (this._enableCloud === value) return;
+    this._enableCloud = value;
+    this.updateSky();
+  }
+
+  get enableCloud() {
+    return this._enableCloud;
+  }
+
+  set useAdvancedProperties(value) {
+    if (this._useAdvancedProperties === value) return;
+    this._useAdvancedProperties = value;
+    this.cloud.useAdvancedProperties = value;
+  }
+
+  get useAdvancedProperties() {
+    return this._useAdvancedProperties;
+  }
+
+  set cloudQuality(value) {
+    if (this._cloudQuality === value) return;
+    this._cloudQuality = value;
+    this.cloud.traceQuality = value;
+  }
+
+  get cloudQuality() {
+    return this._cloudQuality;
+  }
+
+  set cloudAltitude(value) {
+    if (this._cloudAltitude === value) return;
+    this._cloudAltitude = value;
+    this.cloud.lowestCloudAltitude = value;
+  }
+
+  get cloudAltitude() {
+    return this._cloudAltitude;
+  }
+
+  set cloudThickness(value) {
+    if (this._cloudThickness === value) return;
+    this._cloudThickness = value;
+    this.cloud.cloudThickness = value;
+  }
+
+  get cloudThickness() {
+    return this._cloudThickness;
+  }
+
+  set cloudControl(value) {
+    if (this._cloudControl === value) return;
+    this._cloudControl = value;
+    this.updateSky();
+  }
+
+  get cloudControl() {
+    return this._cloudControl;
+  }
+
+  set cloudy(value) {
+    if (this._cloudy === value) return;
+    this._cloudy = value;
+    this.cloud.cloudy = value;
+  }
+
+  get cloudy() {
+    return this._cloudy;
+  }
+
+  set densityMultiplier(value) {
+    if (this._densityMultiplier === value) return;
+    this._densityMultiplier = value;
+    this.cloud.densityMultiplier = value;
+  }
+
+  get densityMultiplier() {
+    return this._densityMultiplier;
+  }
+
+  set shapeCoverage(value) {
+    if (this._shapeCoverage === value) return;
+    this._shapeCoverage = value;
+    // eslint-disable-next-line no-restricted-properties
+    this.cloud.shapeFactor = 1 - Math.pow(value, 3);
+  }
+
+  get shapeCoverage() {
+    return this._shapeCoverage;
+  }
+
+  set shapeScale(value) {
+    if (this._shapeScale === value) return;
+    this._shapeScale = value;
+    this.cloud.shapeScale = value;
+  }
+
+  get shapeScale() {
+    return this._shapeScale;
+  }
+
+  set erosionFactor(value) {
+    if (this._erosionFactor === value) return;
+    this._erosionFactor = value;
+    this.cloud.erosionFactor = value;
+  }
+
+  get erosionFactor() {
+    return this._erosionFactor;
+  }
+
+  set erosionScale(value) {
+    if (this._eerofscale === value) return;
+    this._eerofscale = value;
+    this.cloud.erosionScale = value;
+  }
+
+  get erosionScale() {
+    return this._eerofscale;
+  }
+
+  set cirrusCloudy(value) {
+    if (this._cirrusCloudy === value) return;
+    this._cirrusCloudy = value;
+    this.cloud.cirrusCoverage = value;
+  }
+
+  get cirrusCloudy() {
+    return this._cirrusCloudy;
+  }
+
+  set cirrusType(value) {
+    if (this._cirrusType === value) return;
+    this._cirrusType = value;
+    this.cloud.cirrusType = value;
+  }
+
+  get cirrusType() {
+    return this._cirrusType;
+  }
+
+  set cirrusRain(value) {
+    if (this._cirrusRain === value) return;
+    this._cirrusRain = value;
+    this.cloud.cirrusRain = value;
+  }
+
+  get cirrusRain() {
+    return this._cirrusRain;
+  }
+
+  set scatteringTint(value) {
+    if (this._scatteringTint === value) return;
+    this._scatteringTint = value;
+    this.cloud.scatteringTint.set(value);
+  }
+
+  get scatteringTint() {
+    return this._scatteringTint;
+  }
+
+  set cloudStandaloneWindControl(value) {
+    if (this._cloudStandaloneWindControl === value) return;
+    this._cloudStandaloneWindControl = value;
+    this.updateCloud();
+  }
+
+  get cloudStandaloneWindControl() {
+    return this._cloudStandaloneWindControl;
+  }
+
+  set cloudWindSpeed(value) {
+    if (this._cloudWindSpeed === value) return;
+    this._cloudWindSpeed = value;
+    this.updateCloud();
+  }
+
+  get cloudWindSpeed() {
+    return this._cloudWindSpeed;
+  }
+
+  set cloudWindDirection(value) {
+    if (this._cloudWindDirection === value) return;
+    this._cloudWindDirection = value;
+    this.updateCloud();
+  }
+
+  get cloudWindDirection() {
+    return this._cloudWindDirection;
+  }
+
+  set castCloudShadow(value) {
+    if (this._castCloudShadow === value) return;
+    this._castCloudShadow = value;
+    this.cloud.cloudShadow = value;
+  }
+
+  get castCloudShadow() {
+    return this._castCloudShadow;
+  }
+
+  set fogColor(value) {
+    if (this._fogColor === value) return;
+    this._fogColor = value;
+  }
+
+  get fogColor() {
+    return this._fogColor;
+  }
+
+  set fogColorAffectedByAtmosphere(value) {
+    if (this._fogColorAffectedByAtmosphere === value) return;
+    this._fogColorAffectedByAtmosphere = value;
+  }
+
+  get fogColorAffectedByAtmosphere() {
+    return this._fogColorAffectedByAtmosphere;
+  }
+
+  set fogColorAffectedBySun(value) {
+    if (this._fogColorAffectedBySun === value) return;
+    this._fogColorAffectedBySun = value;
+  }
+
+  get fogColorAffectedBySun() {
+    return this._fogColorAffectedBySun;
+  }
+
+  set fogDensity(value) {
+    if (this._fogDensity === value) return;
+    this._fogDensity = value;
+  }
+
+  get fogDensity() {
+    return this._fogDensity;
+  }
+
+  set fogHeightAttenuation(value) {
+    if (this._fogHeightAttenuation === value) return;
+    this._fogHeightAttenuation = value;
+  }
+
+  get fogHeightAttenuation() {
+    return this._fogHeightAttenuation;
+  }
+
+  set fogMaximumObservationAltitude(value) {
+    if (this._fogMaximumObservationAltitude === value) return;
+    this.fogMaximumObservationAltitude = value;
+  }
+
+  get fogMaximumObservationAltitude() {
+    return this._fogMaximumObservationAltitude;
+  }
+
+  set fogStartDistance(value) {
+    if (this._fogStartDistance === value) return;
+    this._fogStartDistance = value;
+  }
+
+  get fogStartDistance() {
+    return this._fogStartDistance;
+  }
+
+  set fogEndDistance(value) {
+    if (this._fogEndDistance === value) return;
+    this._fogEndDistance = value;
+  }
+
+  get fogEndDistance() {
+    return this._fogEndDistance;
+  }
+
+  set fogMinimumOpacity(value) {
+    if (this._fogMinimumOpacity === value) return;
+    this._fogMinimumOpacity = value;
+  }
+
+  get fogMinimumOpacity() {
+    return this._fogMinimumOpacity;
+  }
+
+  set fogHeightOffset(value) {
+    if (this._fogHeightOffset === value) return;
+    this._fogHeightOffset = value;
+  }
+
+  get fogHeightOffset() {
+    return this._fogHeightOffset;
+  }
+
+  set fogSonDensity(value) {
+    if (this._fogSonDensity === value) return;
+    this._fogSonDensity = value;
+  }
+
+  get fogSonDensity() {
+    return this._fogSonDensity;
+  }
+
+  set fogSonHeightAttenuation(value) {
+    if (this._fogSonHeightAttenuation === value) return;
+    this._fogSonHeightAttenuation = value;
+  }
+
+  get fogSonHeightAttenuation() {
+    return this._fogSonHeightAttenuation;
+  }
+
+  set fogSonHeightOffset(value) {
+    if (this._fogSonHeightOffset === value) return;
+    this._fogSonHeightOffset = value;
+  }
+
+  get fogSonHeightOffset() {
+    return this._fogSonHeightOffset;
+  }
+
+  set volumetricFogEnabled(value) {
+    if (this._volumetricFogEnabled === value) return;
+    this._volumetricFogEnabled = value;
+  }
+
+  get volumetricFogEnabled() {
+    return this._volumetricFogEnabled;
+  }
+
+  set volumetricFogColor(value) {
+    if (this._volumetricFogColor === value) return;
+    this._volumetricFogColor = value;
+  }
+
+  get volumetricFogColor() {
+    return this._volumetricFogColor;
+  }
+
+  set volumetricFogExtinctionRange(value) {
+    if (this._volumetricFogExtinctionRange === value) return;
+    this._volumetricFogExtinctionRange = value;
+  }
+
+  get volumetricFogExtinctionRange() {
+    return this._volumetricFogExtinctionRange;
+  }
+
+  set globalWindSpeed(value) {
+    if (!this._globalWindSpeed === value) return;
+    this._globalWindSpeed = value;
+    this.updateCloud();
+  }
+
+  get globalWindSpeed() {
+    return this._globalWindSpeed;
+  }
+
+  set globalWindDirection(value) {
+    if (!this._globalWindDirection === value) return;
+    this._globalWindDirection = value;
+    this.updateCloud();
+  }
+
+  get globalWindDirection() {
+    return this._globalWindDirection;
   }
 }

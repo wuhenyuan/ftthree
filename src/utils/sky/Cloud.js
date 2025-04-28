@@ -96,7 +96,7 @@ export default class Cloud extends EventDispatcher {
     this.cloudReprojectionResolution = new Vector2();
     this._traceQuality = Cloud.TRACE_QUARTER;
     // tofix
-    this._cloudCastShadow = true;
+    this._castCloudShadow = true;
 
     this._previousViewProjection = new Matrix4();
     this._currentViewProjection = new Matrix4();
@@ -333,7 +333,7 @@ export default class Cloud extends EventDispatcher {
       clouds.uniforms.shouldUpscale.value = this._traceQuality == Cloud.TRACE_QUARTER;
       clouds.uniforms._CloudLightingTexture.value = this._cloudFinalMRT.texture[0];
       clouds.uniforms._CloudDepthTexture.value = this._cloudFinalMRT.texture[1];
-      if (this._cloudCastShadow) {
+      if (this._castCloudShadow) {
         updateShadowMaterialUniform();
       }
     };
@@ -604,12 +604,13 @@ export default class Cloud extends EventDispatcher {
       this.resize();
     }
   }
-  get cloudCastShadow() {
-    return this._cloudCastShadow;
+  get castCloudShadow() {
+    return this._castCloudShadow;
   }
-  set cloudCastShadow(flag) {
+
+  set castCloudShadow(flag) {
     this._cloudMesh.castShadow = flag;
-    this._cloudCastShadow = flag;
+    this._castCloudShadow = flag;
     if (flag) {
       this.updateShadowMaterialUniform();
     }

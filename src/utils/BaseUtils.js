@@ -167,8 +167,7 @@ class BaseUtils {
     } else {
       c.set(_value);
     }
-    
-    
+
     if (colorSpace === LinearSRGBColorSpace) ColorManagement.enabled = true;
     return c;
   }
@@ -317,6 +316,50 @@ class BaseUtils {
       }
     }
     return target;
+  }
+
+  static throttle(func, wait) {
+    let timeout = null;
+    let lastArgs = null;
+    let lastThis = null;
+    let lastCallTime = 0;
+
+    const throttled = function (...args) {
+      const now = Date.now();
+      const remainingTime = wait - (now - lastCallTime);
+
+      lastArgs = args;
+      lastThis = this;
+
+      if (remainingTime <= 0 || remainingTime > wait) {
+        if (timeout) {
+          clearTimeout(timeout);
+          timeout = null;
+        }
+        lastCallTime = now;
+        func.apply(lastThis, lastArgs);
+      } else if (!timeout) {
+        timeout = setTimeout(() => {
+          lastCallTime = Date.now();
+          timeout = null;
+          func.apply(lastThis, lastArgs);
+        }, remainingTime);
+      }
+    };
+
+    return throttled;
+  }
+
+  static debounce(func, wait) {
+    let timeout = null;
+
+    const debounced = function (...args) {
+      const context = this;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(context, args), wait);
+    };
+
+    return debounced;
   }
 }
 
