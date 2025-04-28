@@ -3,9 +3,9 @@
 /* eslint-disable import/extensions */
 /* eslint-disable import/no-unresolved */
 import App from '../../src/App/App';
-import config from './config/testBloom2.js';
+// import config from './config/testBloom2.js';
 // import config from './config/testBloom.js';
-// import config from './config/kuangshan.js';
+import config from './config/kuangshan.js';
 import GUI from 'lil-gui';
 // import config from './config/we.js'
 import Stats from 'three/addons/libs/stats.module.js';

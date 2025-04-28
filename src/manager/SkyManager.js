@@ -1,4 +1,5 @@
-import { Vector2, Vector3, Group, Vector4, Color, MathUtils } from 'three';
+/* eslint-disable eqeqeq */
+import { Vector2, Vector3, Group, Vector4, Color, MathUtils, ReverseSubtractEquation } from 'three';
 // eslint-disable-next-line import/no-named-as-default
 import Sky from '../utils/sky/Sky';
 import { BaseUtils, MathTool } from '../utils';
@@ -1130,121 +1131,123 @@ export default class SkyManager {
   }
 
   set fogColor(value) {
-    if (this._fogColor === value) return;
-    this._fogColor = value;
+    if (this.weatherGlobalConfig.fogs.fogColor === new Color(value)) return;
+    this.weatherGlobalConfig.fogs.fogColor = new Color(value);
   }
 
   get fogColor() {
-    return this._fogColor;
-  }
-
-  set fogColorAffectedByAtmosphere(value) {
-    if (this._fogColorAffectedByAtmosphere === value) return;
-    this._fogColorAffectedByAtmosphere = value;
-  }
-
-  get fogColorAffectedByAtmosphere() {
-    return this._fogColorAffectedByAtmosphere;
-  }
-
-  set fogColorAffectedBySun(value) {
-    if (this._fogColorAffectedBySun === value) return;
-    this._fogColorAffectedBySun = value;
-  }
-
-  get fogColorAffectedBySun() {
-    return this._fogColorAffectedBySun;
+    return this.weatherGlobalConfig.fogs.fogColor;
   }
 
   set fogDensity(value) {
-    if (this._fogDensity === value) return;
-    this._fogDensity = value;
+    if (this.weatherGlobalConfig.fogs.ExponentialFogParameters.x === value) return;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters.x = value;
   }
 
   get fogDensity() {
-    return this._fogDensity;
-  }
-
-  set fogHeightAttenuation(value) {
-    if (this._fogHeightAttenuation === value) return;
-    this._fogHeightAttenuation = value;
-  }
-
-  get fogHeightAttenuation() {
-    return this._fogHeightAttenuation;
-  }
-
-  set fogMaximumObservationAltitude(value) {
-    if (this._fogMaximumObservationAltitude === value) return;
-    this.fogMaximumObservationAltitude = value;
-  }
-
-  get fogMaximumObservationAltitude() {
-    return this._fogMaximumObservationAltitude;
-  }
-
-  set fogStartDistance(value) {
-    if (this._fogStartDistance === value) return;
-    this._fogStartDistance = value;
-  }
-
-  get fogStartDistance() {
-    return this._fogStartDistance;
-  }
-
-  set fogEndDistance(value) {
-    if (this._fogEndDistance === value) return;
-    this._fogEndDistance = value;
-  }
-
-  get fogEndDistance() {
-    return this._fogEndDistance;
-  }
-
-  set fogMinimumOpacity(value) {
-    if (this._fogMinimumOpacity === value) return;
-    this._fogMinimumOpacity = value;
-  }
-
-  get fogMinimumOpacity() {
-    return this._fogMinimumOpacity;
+    return this.weatherGlobalConfig.fogs.ExponentialFogParameters.x;
   }
 
   set fogHeightOffset(value) {
-    if (this._fogHeightOffset === value) return;
-    this._fogHeightOffset = value;
+    if (this.weatherGlobalConfig.fogs.ExponentialFogParameters.z === value) return;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters.z = value;
   }
 
   get fogHeightOffset() {
-    return this._fogHeightOffset;
+    return this.weatherGlobalConfig.fogs.ExponentialFogParameters.z;
+  }
+
+  set fogMinimumOpacity(value) {
+    if (this.weatherGlobalConfig.fogs.ExponentialFogColorParameter.w === value) return;
+    this.weatherGlobalConfig.fogs.ExponentialFogColorParameter.w = value;
+  }
+
+  get fogMinimumOpacity() {
+    return this.weatherGlobalConfig.fogs.ExponentialFogColorParameter.w;
+  }
+
+  set fogHeightAttenuation(value) {
+    if (this.weatherGlobalConfig.fogs.ExponentialFogParameters.y === value) return;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters.y = value;
+  }
+
+  get fogHeightAttenuation() {
+    return this.weatherGlobalConfig.fogs.ExponentialFogParameters.y;
+  }
+
+  set fogStartDistance(value) {
+    if (this.weatherGlobalConfig.fogs.ExponentialFogParameters.w === value) return;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters.w = value;
+  }
+
+  get fogStartDistance() {
+    return this.weatherGlobalConfig.fogs.ExponentialFogParameters.w;
+  }
+
+  set fogEndDistance(value) {
+    if (this.weatherGlobalConfig.fogs.ExponentialFogParameters3.w === value) return;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters3.w = value;
+  }
+
+  get fogEndDistance() {
+    return this.weatherGlobalConfig.fogs.ExponentialFogParameters3.w;
+  }
+
+  set fogMaximumObservationAltitude(value) {
+    if (this.weatherGlobalConfig.fogs.fogMaxViewHeight === value) return;
+    this.weatherGlobalConfig.fogs.fogMaxViewHeight = value;
+  }
+
+  get fogMaximumObservationAltitude() {
+    return this.weatherGlobalConfig.fogs.fogMaxViewHeight;
+  }
+
+  set fogColorAffectedByAtmosphere(value) {
+    if (this.weatherGlobalConfig.fogs.ExponentialFogParameters3.z === value) return;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters3.z = value ? 1.0 : 0.0;
+  }
+
+  get fogColorAffectedByAtmosphere() {
+    return this.weatherGlobalConfig.fogs.ExponentialFogParameters3.z === 1.0;
+  }
+
+  set fogColorAffectedBySun(value) {
+    if (this.weatherGlobalConfig.fogs.fogColorAffectedByAtmosphere === value) return;
+    this.weatherGlobalConfig.fogs.fogColorAffectedByAtmosphere = value;
+  }
+
+  get fogColorAffectedBySun() {
+    return this.weatherGlobalConfig.fogs.fogColorAffectedByAtmosphere;
   }
 
   set fogSonDensity(value) {
-    if (this._fogSonDensity === value) return;
-    this._fogSonDensity = value;
+    if (this.weatherGlobalConfig.fogs.ExponentialFogParameters2.x === value) return;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters2.x = value;
   }
 
   get fogSonDensity() {
-    return this._fogSonDensity;
-  }
-
-  set fogSonHeightAttenuation(value) {
-    if (this._fogSonHeightAttenuation === value) return;
-    this._fogSonHeightAttenuation = value;
-  }
-
-  get fogSonHeightAttenuation() {
-    return this._fogSonHeightAttenuation;
+    return this.weatherGlobalConfig.fogs.ExponentialFogParameters2.x;
   }
 
   set fogSonHeightOffset(value) {
-    if (this._fogSonHeightOffset === value) return;
-    this._fogSonHeightOffset = value;
+    if (this.weatherGlobalConfig.fogs.ExponentialFogParameters2.z === value) return;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters2.z = value;
   }
 
   get fogSonHeightOffset() {
-    return this._fogSonHeightOffset;
+    return this.weatherGlobalConfig.fogs.ExponentialFogParameters2.z;
   }
+
+  set fogSonHeightAttenuation(value) {
+    if (this.weatherGlobalConfig.fogs.ExponentialFogParameters2.y === value) return;
+    this.weatherGlobalConfig.fogs.ExponentialFogParameters2.y = value;
+  }
+
+  get fogSonHeightAttenuation() {
+    return this.weatherGlobalConfig.fogs.ExponentialFogParameters2.y;
+  }
+
+
 
   set volumetricFogEnabled(value) {
     if (this._volumetricFogEnabled === value) return;
@@ -1292,4 +1295,6 @@ export default class SkyManager {
   get globalWindDirection() {
     return this._globalWindDirection;
   }
+
+
 }
