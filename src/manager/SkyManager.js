@@ -834,6 +834,16 @@ export default class SkyManager extends BaseProxy {
     return this._bias;
   }
 
+  set shadowIntensity(value) {
+    if (this._shadowIntensity === value) return;
+    this._shadowIntensity = value;
+    this.updateSky();
+  }
+
+  get shadowIntensity() {
+    return this._shadowIntensity;
+  }
+
   set lightShaft(value) {
     if (this._lightShaft === value) return;
     this._lightShaft = value;
