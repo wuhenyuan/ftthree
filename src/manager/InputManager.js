@@ -87,10 +87,9 @@ export default class InputManager {
     if (this.constructor.Event.dragstart)
       this.domElement.addEventListener('dragstart', this.boundDragStartHandler);
     if (this.constructor.Event.dragover)
-        this.domElement.addEventListener('dragover', this.boundDragStartHandler);
+      this.domElement.addEventListener('dragover', this.boundDragStartHandler);
 
-    if (this.constructor.Event.resize)
-      window.addEventListener('resize', this.boundResizeHandler);
+    if (this.constructor.Event.resize) window.addEventListener('resize', this.boundResizeHandler);
 
     window.addEventListener('beforeunload', this.boundBeforeUnloadHandler);
   }
@@ -177,7 +176,8 @@ export default class InputManager {
             this.objects.intsanceLayer,
             this.objects.helperLayer,
             this.objects.entityLayer,
-            this.objects.guassianLayer
+            this.objects.guassianLayer,
+            this.objects.dxfModelLayer
           ],
           ignoreDom
         );
@@ -217,7 +217,8 @@ export default class InputManager {
             this.objects.layer,
             this.objects.tileSetLayer,
             this.objects.intsanceLayer,
-            this.objects.guassianLayer
+            this.objects.guassianLayer,
+            this.objects.dxfModelLayer
           ],
           true
         );
@@ -326,7 +327,6 @@ export default class InputManager {
   onDragStart() {}
 
   onDragOver() {}
-
 
   dispose() {
     this.off();

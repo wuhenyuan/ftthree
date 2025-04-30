@@ -40,6 +40,7 @@ import PeriodictableNode from './PeriodictableNode';
 import IndustrialModelNode from './IndustrialModelNode';
 import IndustrialGroupNode from './IndustrialGroupNode';
 import IndustrialUnitNode from './IndustrialUnitNode';
+import DxfModelNode from './DxfModelNode';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -88,4 +89,5 @@ export default function registerNode(context) {
   context.registerNode(IndustrialModelNode);
   context.registerNode(IndustrialGroupNode);
   context.registerNode(IndustrialUnitNode);
+  context.registerNode(DxfModelNode);
 }

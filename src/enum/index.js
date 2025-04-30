@@ -83,6 +83,7 @@ const AnimationType = {
 const ProxyMappingType = {
   base: 'Base',
   model: 'Model',
+  dxfModel: 'DxfModel',
   common: 'Common',
   ambientLight: 'AmbientLight',
   spotLight: 'SpotLight',
@@ -127,7 +128,7 @@ const ProxyMappingType = {
   periodictable: 'Periodictable',
   industrialModel: 'IndustrialModel',
   industrialGroup: 'IndustrialGroup',
-  industrialUnit: 'IndustrialUnit',
+  industrialUnit: 'IndustrialUnit'
 };
 
 /**
@@ -138,6 +139,7 @@ const ProxyMappingType = {
  */
 const NodeMappingType = {
   model: 'Model', // 模型
+  dxfModel: 'DxfModel',
   ambientLight: 'AmbientLight', // 环境光
   spotLight: 'SpotLight',
   hemiLight: 'HemisphereLight',
@@ -179,7 +181,7 @@ const NodeMappingType = {
   periodictable: 'Periodictable',
   industrialModel: 'IndustrialModel',
   industrialGroup: 'IndustrialGroup',
-  industrialUnit: 'IndustrialUnit',
+  industrialUnit: 'IndustrialUnit'
 };
 
 /**

@@ -14,7 +14,9 @@ export const CommonKnownContentTypes = {
   svg: 'image/svg',
   pdf: 'application/pdf',
   mp4: 'video/mp4',
-  mp3: 'audio/mpeg'
+  mp3: 'audio/mpeg',
+  dxf: 'model/dxf',
+  DXF: 'model/DXF'
 };
 
 /**
