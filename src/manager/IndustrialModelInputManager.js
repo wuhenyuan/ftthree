@@ -343,6 +343,7 @@ export default class IndustrialModelInputManager extends InputManager {
 
   onRightDoubleClick() {
     this.clear();
+    this.app.events.emitClickEvent([]);
   }
 
   get currRule() {
