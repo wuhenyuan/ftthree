@@ -4,6 +4,7 @@ import { ContraryY } from '../../constants';
 import RevealProxy from './RevealProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
 import { Layers as LayerEnum } from '../../enum';
+import RegisterMaterialPlugin from '../../materialPlugin/index';
 
 /**
  * 样式类型集
@@ -33,6 +34,135 @@ export default class EffectProxy extends RevealProxy {
     this.app.renderer.localClippingEnabled = true;
     this._disableSSR = false;
     this._outLine = false;
+    this._snowCover = true;
+    this._rainCover = true;
+    this._fogs = true;
+    this._leavesSway = false;
+    this._branchesSway = false;
+  }
+
+  set fogs(value) {
+    this.node.traverse(el => {
+      if (el.isMesh && el.material) {
+        if (el.material._pluginManager && el.material._pluginManager.pluginInstalled('FogPlugin')) {
+          const fogPlugin = el.material._pluginManager.getPluginByName('FogPlugin');
+          if (fogPlugin) {
+            fogPlugin.isEnabled = value;
+          }
+        }
+      }
+    });
+    this._fogs = value;
+  }
+
+  get fogs() {
+    return this._fogs;
+  }
+
+  /**
+   * @description 设置/获取对象是否根据全局风要素进行摇摆（这个对象适配的是树叶对接，其他类型对象可能出现怪异效果）
+   * @param {boolean} value - 是否开启树叶风吹效果
+   */
+  set leavesSway(value) {
+    this.node.traverse(el => {
+      if (el.isMesh && el.material) {
+        if (
+          value &&
+          (!el.material._pluginManager ||
+            !el.material._pluginManager.pluginInstalled('LeavesSwayPlugin'))
+        ) {
+          RegisterMaterialPlugin.register(el.material, 'LeavesSway', this.app);
+        } else if (el.material._pluginManager.pluginInstalled('LeavesSwayPlugin')) {
+          const leavesSwayPlugin = el.material._pluginManager.getPluginByName('LeavesSwayPlugin');
+          if (leavesSwayPlugin) {
+            leavesSwayPlugin.isEnabled = value;
+          }
+        }
+      }
+    });
+    this._leavesSway = value;
+  }
+
+  get leavesSway() {
+    return this._leavesSway;
+  }
+
+  /**
+   * @description 设置/获取对象是否根据全局风要素进行摇摆（这个对象适配的是树枝对接，其他类型对象可能出现怪异效果）
+   * @param {boolean} value - 是否开启树干风吹效果
+   */
+
+  set branchesSway(value) {
+    this.node.traverse(el => {
+      if (el.isMesh && el.material) {
+        if (
+          value &&
+          (!el.material._pluginManager ||
+            !el.material._pluginManager.pluginInstalled('BranchesSwayPlugin'))
+        ) {
+          RegisterMaterialPlugin.register(el.material, 'BranchesSway', this.app);
+        } else if (el.material._pluginManager.pluginInstalled('BranchesSwayPlugin')) {
+          const branchesSwayPlugin =
+            el.material._pluginManager.getPluginByName('BranchesSwayPlugin');
+          if (branchesSwayPlugin) {
+            branchesSwayPlugin.isEnabled = value;
+          }
+        }
+      }
+    });
+    this._branchesSway = value;
+  }
+
+  get branchesSway() {
+    return this._branchesSway;
+  }
+
+  /**
+   * @description 设置/获取对象是否开启雪覆盖效果
+   */
+  set snowCover(value) {
+    this.node.traverse(el => {
+      if (el.isMesh && el.material) {
+        if (
+          el.material._pluginManager &&
+          el.material._pluginManager.pluginInstalled('SnowCoverPlugin')
+        ) {
+          const snowCoverPlugin = el.material._pluginManager.getPluginByName('SnowCoverPlugin');
+          if (snowCoverPlugin) {
+            snowCoverPlugin.isEnabled = value;
+          }
+        }
+      }
+    });
+    this._snowCover = value;
+  }
+
+  get snowCover() {
+    return this._snowCover;
+  }
+
+  /**
+   * @description 设置/获取对象是否开启雨覆盖效果
+   */
+  set rainCover(value) {
+    this.node.traverse(el => {
+      if (el.isMesh) {
+        if (
+          el.material._pluginManager &&
+          el.material._pluginManager.pluginInstalled('RainCoverPlugin')
+        ) {
+          const rainCoverPlugin = el.material._pluginManager.getPluginByName('RainCoverPlugin');
+          if (rainCoverPlugin) {
+            rainCoverPlugin.isEnabled = value;
+          }
+        }
+      }
+    });
+    this._rainCover = value;
+  }
+
+  get rainCover() {
+    return this._rainCover;
   }
 
   /**
@@ -345,6 +475,8 @@ export default class EffectProxy extends RevealProxy {
       this.resetProperty('outLine', data);
       this.resetProperty('flow', data);
       this.resetProperty('disableSSR', data);
+      this.resetProperty('leavesSway', data);
+      this.resetProperty('branchesSway', data);
       // this.glow = data.glow;
       // this.clippingModel = data.displayMode;
     }

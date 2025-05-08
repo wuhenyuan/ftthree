@@ -9,6 +9,8 @@ import Dissolve from './Dissolve';
 import SnowCover from './SnowCover';
 import RainCover from './RainCover';
 import Fogs from './Fogs';
+import LeavesSway from './LeavesSway';
+import BranchesSway from './BranchesSway';
 
 export default class RegisterMaterialPlugin {
   static Plugins = {};
@@ -38,4 +40,6 @@ RegisterMaterialPlugin.addPlugin(Dissolve);
 RegisterMaterialPlugin.addPlugin(Fogs);
 RegisterMaterialPlugin.addPlugin(SnowCover);
 RegisterMaterialPlugin.addPlugin(RainCover);
+RegisterMaterialPlugin.addPlugin(LeavesSway);
+RegisterMaterialPlugin.addPlugin(BranchesSway);
 // RegisterMaterialPlugin.addPlugin(Fog);
