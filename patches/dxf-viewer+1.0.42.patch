@@ -1,0 +1,255 @@
+diff --git a/node_modules/dxf-viewer/src/DxfViewer.js b/node_modules/dxf-viewer/src/DxfViewer.js
+index 3b8050c..f493363 100644
+--- a/node_modules/dxf-viewer/src/DxfViewer.js
++++ b/node_modules/dxf-viewer/src/DxfViewer.js
+@@ -33,9 +33,8 @@ export class DxfViewer {
+ 
+         this.clearColor = this.options.clearColor.getHex()
+ 
+-        this.scene = new three.Scene()
+ 
+-        try {
++        if (this.domContainer) {
+             this.renderer = new three.WebGLRenderer({
+                 alpha: options.canvasAlpha,
+                 premultipliedAlpha: options.canvasPremultipliedAlpha,
+@@ -43,22 +42,44 @@ export class DxfViewer {
+                 depth: false,
+                 preserveDrawingBuffer: options.preserveDrawingBuffer
+             })
+-        } catch (e) {
+-            console.log("Failed to create renderer: " + e)
++            this.scene = new three.Scene()
++        } else {
+             this.renderer = null
+-            return
++            this.scene = new three.Group()
++            this.scene.name = "dxfGroup"
++        }
++        // try {
++        //     this.renderer = new three.WebGLRenderer({
++        //         alpha: options.canvasAlpha,
++        //         premultipliedAlpha: options.canvasPremultipliedAlpha,
++        //         antialias: options.antialias,
++        //         depth: false,
++        //         preserveDrawingBuffer: options.preserveDrawingBuffer
++        //     })
++        //     this.scene = new three.Scene()
++        // } catch (e) {
++        //     console.log("Failed to create renderer: " + e)
++        //     this.renderer = null
++        //     this.scene = new three.Group()
++        //     this.scene.name = "dxfGroup"
++        //     // return
++        // }
++        if (this.renderer) {
++            const renderer = this.renderer
++            /* Prevent bounding spheres calculations which fails due to non-conventional geometry
++             * buffers layout. Also do not waste CPU on sorting which we do not need anyway.
++             */
++            renderer.sortObjects = false
++            renderer.setPixelRatio(window.devicePixelRatio)
++
++            const camera = this.camera = new three.OrthographicCamera(-1, 1, 1, -1, 0.1, 2);
++            camera.position.z = 1
++            camera.position.x = 0
++            camera.position.y = 0
++    
++            renderer.setClearColor(options.clearColor, options.clearAlpha)
+         }
+-        const renderer = this.renderer
+-        /* Prevent bounding spheres calculations which fails due to non-conventional geometry
+-         * buffers layout. Also do not waste CPU on sorting which we do not need anyway.
+-         */
+-        renderer.sortObjects = false
+-        renderer.setPixelRatio(window.devicePixelRatio)
+-
+-        const camera = this.camera = new three.OrthographicCamera(-1, 1, 1, -1, 0.1, 2);
+-        camera.position.z = 1
+-        camera.position.x = 0
+-        camera.position.y = 0
++       
+ 
+         this.simpleColorMaterial = []
+         this.simplePointMaterial = []
+@@ -67,32 +88,35 @@ export class DxfViewer {
+             this.simplePointMaterial[i] = this._CreateSimplePointMaterial(i)
+         }
+ 
+-        renderer.setClearColor(options.clearColor, options.clearAlpha)
+     
+-        if (options.autoResize) {
+-            this.canvasWidth = domContainer.clientWidth
+-            this.canvasHeight = domContainer.clientHeight
+-            domContainer.style.position = "relative"
+-        } else {
+-            this.canvasWidth = options.canvasWidth
+-            this.canvasHeight = options.canvasHeight
+-            this.resizeObserver = null
+-        }
+-        renderer.setSize(this.canvasWidth, this.canvasHeight)
+-
+-        this.canvas = renderer.domElement
+-        domContainer.style.display = "block"
+-        if (options.autoResize) {
+-            this.canvas.style.position = "absolute"
+-            this.resizeObserver = new ResizeObserver(entries => this._OnResize(entries[0]))
+-            this.resizeObserver.observe(domContainer)
+-        }
+-        domContainer.appendChild(this.canvas)
++        if (this.renderer) { 
++            if (options.autoResize) {
++                this.canvasWidth = domContainer.clientWidth
++                this.canvasHeight = domContainer.clientHeight
++                domContainer.style.position = "relative"
++            } else {
++                this.canvasWidth = options.canvasWidth
++                this.canvasHeight = options.canvasHeight
++                this.resizeObserver = null
++            }
++            renderer.setSize(this.canvasWidth, this.canvasHeight)
+ 
+-        this.canvas.addEventListener("pointerdown", this._OnPointerEvent.bind(this))
+-        this.canvas.addEventListener("pointerup", this._OnPointerEvent.bind(this))
++            this.canvas = renderer.domElement
++            domContainer.style.display = "block"
++
++            if (options.autoResize) {
++                this.canvas.style.position = "absolute"
++                this.resizeObserver = new ResizeObserver(entries => this._OnResize(entries[0]))
++                this.resizeObserver.observe(domContainer)
++            }
++            domContainer.appendChild(this.canvas)
+ 
+-        this.Render()
++                
++            this.canvas.addEventListener("pointerdown", this._OnPointerEvent.bind(this))
++            this.canvas.addEventListener("pointerup", this._OnPointerEvent.bind(this))
++
++            this.Render()
++        }
+ 
+         /* Indexed by MaterialKey, value is {key, material}. */
+         this.materials = new RBTree((m1, m2) => m1.key.Compare(m2.key))
+@@ -172,11 +196,15 @@ export class DxfViewer {
+      * @param {?Function} workerFactory Factory for worker creation. The worker script should
+      *  invoke DxfViewer.SetupWorker() function.
+      */
+-    async Load({url, fonts = null, progressCbk = null, workerFactory = null}) {
++    async Load({url, fonts = null, progressCbk = null, workerFactory = null, group = null}) {
+         if (url === null || url === undefined) {
+             throw new Error("`url` parameter is not specified")
+         }
+ 
++        if (group) {
++            this.scene = group
++        }
++
+         this._EnsureRenderer()
+ 
+         this.Clear()
+@@ -224,22 +252,24 @@ export class DxfViewer {
+             this._LoadBatch(scene, batch)
+         }
+ 
+-        this._Emit("loaded")
++        if (this.HasRenderer()) { 
++            this._Emit("loaded")
++            if (scene.bounds) {
++                this.FitView(scene.bounds.minX - scene.origin.x, scene.bounds.maxX - scene.origin.x,
++                             scene.bounds.minY - scene.origin.y, scene.bounds.maxY - scene.origin.y)
++            } else {
++                this._Message("Empty document", MessageLevel.WARN)
++            }
+     
+-        if (scene.bounds) {
+-            this.FitView(scene.bounds.minX - scene.origin.x, scene.bounds.maxX - scene.origin.x,
+-                         scene.bounds.minY - scene.origin.y, scene.bounds.maxY - scene.origin.y)
+-        } else {
+-            this._Message("Empty document", MessageLevel.WARN)
+-        }
++            if (this.hasMissingChars) {
++                this._Message("Some characters cannot be properly displayed due to missing fonts",
++                              MessageLevel.WARN)
++            }
+     
+-        if (this.hasMissingChars) {
+-            this._Message("Some characters cannot be properly displayed due to missing fonts",
+-                          MessageLevel.WARN)
++            this._CreateControls()
++            this.Render()
+         }
+         
+-        this._CreateControls()
+-        this.Render()
+     }
+ 
+     Render() {
+@@ -286,7 +316,7 @@ export class DxfViewer {
+             this.controls.dispose()
+             this.controls = null
+         }
+-        this.scene.clear()
++        if (this.scene) { this.scene.clear()}
+         for (const layer of this.layers.values()) {
+             layer.Dispose()
+         }
+@@ -294,21 +324,27 @@ export class DxfViewer {
+         this.blocks.clear()
+         this.materials.each(e => e.material.dispose())
+         this.materials.clear()
+-        this.SetView({x: 0, y: 0}, 2)
+-        this._Emit("cleared")
+-        this.Render()
++        if (this.HasRenderer()) {
++            this.SetView({x: 0, y: 0}, 2)
++            this._Emit("cleared")
++            this.Render()
++        }
++        
+     }
+ 
+     /** Free all resources. The viewer object should not be used after this method was called. */
+     Destroy() {
+-        if (!this.HasRenderer()) {
+-            return
+-        }
++        // if (!this.HasRenderer()) {
++        //     return
++        // }
+         if (this.resizeObserver) {
+             this.resizeObserver.disconnect()
+         }
+         this.Clear()
+-        this._Emit("destroyed")
++        if (this.HasRenderer()) { 
++            this._Emit("destroyed")
++        }
++       
+         for (const m of this.simplePointMaterial) {
+             m.dispose()
+         }
+@@ -317,8 +353,10 @@ export class DxfViewer {
+         }
+         this.simplePointMaterial = null
+         this.simpleColorMaterial = null
+-        this.renderer.dispose()
+-        this.renderer = null
++        if (this.HasRenderer()) { 
++            this.renderer.dispose()
++            this.renderer = null
++        }
+     }
+ 
+     SetView(center, width) {
+@@ -414,8 +452,8 @@ export class DxfViewer {
+ 
+     _EnsureRenderer() {
+         if (!this.HasRenderer()) {
+-            throw new Error("WebGL renderer not available. " +
+-                            "Probable WebGL context loss, try refreshing the page.")
++            // throw new Error("WebGL renderer not available. " +
++            //                 "Probable WebGL context loss, try refreshing the page.")
+         }
+     }
+ 
