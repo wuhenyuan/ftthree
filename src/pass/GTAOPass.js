@@ -61,7 +61,10 @@ const DefaultPDParameters = {
   samples: 16
 };
 
-const occlusionMaterial = new MeshBasicMaterial({ color: 0xffffff, allowOverride: false });
+const occlusionMaterial = new MeshBasicMaterial({
+  color: 0xffffff,
+  allowOverride: false
+});
 class GTAOPass extends Pass {
   constructor(scene, camera, width, height, parameters, aoParameters, pdParameters) {
     super();
@@ -76,6 +79,7 @@ class GTAOPass extends Pass {
     this._visibilityCache = new Map();
     this._visibilityObjArr = [];
     this._materialCacheMap = new Map();
+    this._objBRCacheMap = new Map();
 
     this._overrideMaterial = new MeshBasicMaterial({ color: 0x7777ff });
     this._overrideObjMap = new Map();
@@ -109,7 +113,9 @@ class GTAOPass extends Pass {
     // 设置默认值
     this.updateGtaoMaterial(DefaultAOParameters);
 
-    this.normalMaterial = new MeshNormalMaterial();
+    this.normalMaterial = new MeshNormalMaterial({
+      isOverrideSyncSize: true
+    });
     // this.normalMaterial.name = 'normalMaterial';
     this.normalMaterial.blending = NoBlending;
 
@@ -603,6 +609,20 @@ class GTAOPass extends Pass {
         if (object.material !== occlusionMaterial) {
           this._materialCacheMap.set(object, object.material);
           object.material = occlusionMaterial;
+          // 更新side
+          const oldBeforeRender = object.onBeforeRender;
+          this._objBRCacheMap.set(object, object.onBeforeRender);
+          object.onBeforeRender = (...args) => {
+            // 解决部分模型穿透，透明贴图的面遮挡辉光等问题
+            if (oldBeforeRender) {
+              oldBeforeRender(...args);
+            }
+            const oldMaterial = this._materialCacheMap.get(object);
+            if (object.material.side !== oldMaterial.side) {
+              object.material.side = oldMaterial.side;
+              object.material.needsUpdate = true;
+            }
+          };
         }
       }
     });
@@ -627,6 +647,11 @@ class GTAOPass extends Pass {
     // eslint-disable-next-line no-restricted-syntax
     for (const [obj, material] of this._materialCacheMap) {
       obj.material = material;
+    }
+
+    // eslint-disable-next-line no-restricted-syntax
+    for (const [obj, onBeforeRender] of this._objBRCacheMap) {
+      obj.onBeforeRender = onBeforeRender;
     }
   }
 
