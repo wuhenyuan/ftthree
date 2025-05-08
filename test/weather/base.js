@@ -26,8 +26,14 @@ const update = () => {
 };
 app.animationManager.regist(`111stats`, update);
 
-app.camera.position = [7.098042898325144, 0.917513021411633, -1.3526445985770343];
-app.camera.target = [6.694035263923657, 0, -2.5520054437296675];
+// app.camera.position = [1262.9679402318725, 550.8018787183393, 800.9456606323963];
+// app.camera.target = [6.694035263923657, 0, -2.5520054437296675];
+
+// app.camera.position = [-2485.5253676322386, 831.9076561496456, -184.76353324349623];
+// app.camera.position = [-3709.1123835037865, 1907.3532489956594, 5724.479186939015];
+// app.camera.near = 1;
+// app.camera.far = 100000;
+// app.camera.target = [-504.3184741981216, 6.500613621101114e-16, 59.48755272541996];
 // app.create({
 //   show: true,
 //   type: 'weather2',
@@ -270,6 +276,7 @@ const params = {
   atmosphereAffectsSunColor: true,
   sunAffectSky: true,
   aerialPerspectiveEnabled: false,
+  modelAerialPerspectiveEnable: false,
   multiScatteringFactor: 1,
   rayleighExponentialDistribution: 8,
   rayleighScatteringScale: 0.0331,
@@ -367,6 +374,13 @@ skyFolder
     sky.atmosphere.aerialPerspectiveEnabled = value;
   })
   .name('空气透视');
+
+skyFolder
+  .add(params, 'modelAerialPerspectiveEnable')
+  .onChange(value => {
+    app.sky.modelAerialPerspectiveEnable = value;
+  })
+  .name('模型透视');
 
 skyFolder
   .add(params, 'multiScatteringFactor', 0, 1, 0.1)

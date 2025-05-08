@@ -1,7 +1,7 @@
 import { ShaderChunk } from 'three';
 // console.log(ShaderChunk);
 window.ShaderChunk = ShaderChunk;
-ShaderChunk.SkyUtities = `#ifndef SKY_UTITIES
+ShaderChunk.SkyUtities = /* glsl */ `#ifndef SKY_UTITIES
 #define SKY_UTITIES
 #ifndef saturate
  #define saturate(x) clamp( x, 0.0, 1.0 )
@@ -75,7 +75,7 @@ float getAbsoluteAltitude(vec3 pos){
 }
 #endif`;
 
-ShaderChunk.AtmosphereCommon = `
+ShaderChunk.AtmosphereCommon = /* glsl */ `
 #define POSITIVE_INFINITY (float(0x7F800000))
 #define NEGATIVE_INFINITY (float(0xFF800000))
 #define METER_TO_CENTIMETER 100.0f
@@ -607,7 +607,7 @@ vec3 jodieReinhardTonemap(vec3 c){
 
 // `
 
-ShaderChunk.HeightFogCommon = `
+ShaderChunk.HeightFogCommon = /* glsl */ `
 #ifndef PERMUTATION_SUPPORT_FOG_INSCATTERING_TEXTURE
 #define PERMUTATION_SUPPORT_FOG_INSCATTERING_TEXTURE (FEATURE_LEVEL >= FEATURE_LEVEL_SM4)
 #endif
@@ -770,7 +770,7 @@ vec4 CalculateHeightFog( vec3 WorldPositionRelativeToCamera ) {
  return calculateHeightFogWithCoord( WorldPositionRelativeToCamera, vec3( uv, position_clip.z ) );
 }`;
 
-ShaderChunk.CloudTraceLib = `#include <SkyUtities>
+ShaderChunk.CloudTraceLib = /* glsl */ `#include <SkyUtities>
 vec3 _LightDirection,_LightColor;
 float _LightIntensity;
 bool gAerialPerspectiveEnabled;
@@ -1287,7 +1287,7 @@ _ScatteringTint=vec4(1)-scatteringTint*.75f;
 _FadeInDistance=(_HighestCloudAltitude-uLowestCloudAltitude)*.3f;
 }`;
 
-ShaderChunk.BilateralUpsample = `#define _UpsampleTolerance 1e-5f
+ShaderChunk.BilateralUpsample = /* glsl */ `#define _UpsampleTolerance 1e-5f
 #define _NoiseFilterStrength 0.99999999f
 const ivec2 UpscaleBilateralPixels[16] = ivec2[](ivec2(0, 0), ivec2(0, -1), ivec2(-1, -1), ivec2(-1, 0)
  , ivec2(0, 0), ivec2(0, -1), ivec2(1, -1), ivec2(1, 0)
@@ -1389,7 +1389,7 @@ vec4 BilUpColor3x3(float highDepth, in NeighborhoodUpsampleData3x3 data)
  + vec4(_NoiseFilterStrength, _NoiseFilterStrength, _NoiseFilterStrength, 0.0);
  return WeightedSum / TotalWeight;
 }`;
-ShaderChunk.CloudUpsampleLib = `
+ShaderChunk.CloudUpsampleLib = /* glsl */ `
 uniform sampler2D LastCloudLightingTexture,LastCloudInfoTexture,CurrentCloudLightingTexture,CurrentCloudDepthTexture,_VolumetricCloudsTexture,CloudInfoTexture;
 uniform int uTemporalFrameIndex,uSubPixelIndex;
 struct CloudReprojectionData{vec4 cloudLighting;

@@ -53,6 +53,7 @@ import SharpEffect from '../effect/SharpEffect';
 import LightShaftPass from '../pass/LightShaftPass';
 import LensflarePass from '../utils/sky/lensFlare/LensfalrePass';
 import LightBloomPass from '../pass/lightBloom/LightBloomPass';
+import PerspectivePass from '../pass/PerspectivePass';
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
@@ -77,6 +78,7 @@ class EffectManager {
       'bloomPass',
       'lightShaftPass',
       'lensflarePass',
+      'perspectivePass',
       'flowPass',
       'toneMappingPass',
       'normalSsrPass',
@@ -179,6 +181,7 @@ class EffectManager {
     this.addToneEffect();
     this.addLightShaftEffect();
     this.addLensflareEffect();
+    this.addPerspectiveEffect();
     this.addEffects();
     this.adjustPassEncodeOutput();
   }
@@ -332,6 +335,23 @@ class EffectManager {
     pass.enabled = enable;
     if (!enable) this.removeEffect(lensflareName);
     else this.addEffect(lensflareName);
+  }
+
+  /** 暴露fogPass 给 skyManager进行更新 */
+  get fogPass() {
+    return this._passes.fogPass;
+  }
+
+  set perspective(opt) {
+    if (!opt) return;
+    const effectName = 'perspective';
+    const pass = this._passes.perspectivePass;
+    const { enable } = opt;
+    if (this._enablePerspective === enable) return;
+    this._enablePerspective = enable;
+    pass.enabled = enable;
+    if (!enable) this.removeEffect(effectName);
+    else this.addEffect(effectName);
   }
 
   set godRay(godRay) {
@@ -645,6 +665,17 @@ class EffectManager {
     pass.name = 'lensflarePass';
     this._passes.lensflarePass = pass;
     pass.enabled = false;
+  }
+
+  /**
+   * 增加fogPass
+   */
+  addPerspectiveEffect() {
+    const pass = new PerspectivePass(this._app, this._scene, this._camera);
+
+    pass.needsSwap = true;
+    pass.name = 'perspectivePass';
+    this._passes.perspectivePass = pass;
   }
 
   /**

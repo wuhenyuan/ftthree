@@ -321,7 +321,8 @@ const PostEffectType = {
   cacheBuffer: ['cacheBufferPass'],
   sharpen: ['sharpenPass'],
   lightShaft: ['lightShaftPass'],
-  lensflare: ['lensflarePass']
+  lensflare: ['lensflarePass'],
+  perspective: ['perspectivePass']
 };
 
 const MOUSE = {

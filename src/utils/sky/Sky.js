@@ -200,10 +200,13 @@ export default class Sky extends EventDispatcher {
 
     this._skyMesh.material = this._dynamicSkyMaterial;
 
+    const { size } = app;
     // todo: 效果优化调整纹理采样参数
     const depthHalfRTT = new WebGLRenderTarget(
-      Math.ceil((window.innerWidth * this._pixelRatio) / 2),
-      Math.ceil((window.innerHeight * this._pixelRatio) / 2),
+      // Math.ceil((window.innerWidth * this._pixelRatio) / 2),
+      // Math.ceil((window.innerHeight * this._pixelRatio) / 2),
+      Math.ceil(size[0] / 2),
+      Math.ceil(size[1] / 2),
       {
         type: HalfFloatType,
         depthBuffer: false
@@ -730,7 +733,7 @@ Object.defineProperties(Sky.prototype, {
   },
   update: {
     value: function () {
-      this._frameTime += this.clock.getDelta() * 3;
+      this._frameTime += this.clock.getDelta();
       this._frameCount++;
 
       // if (this.dayTime > this.sunriseTime && this.dayTime < this.sunsetTime)

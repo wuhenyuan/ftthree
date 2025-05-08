@@ -7,7 +7,10 @@ import {
   RGBADepthPacking,
   UniformsUtils,
   EventDispatcher,
-  ShaderMaterial
+  FloatType,
+  ShaderMaterial,
+  LinearFilter,
+  HalfFloatType
 } from 'three';
 
 // import { _onAfterRender } from './index';
@@ -36,8 +39,9 @@ export default class DepthRenderer extends EventDispatcher {
     this._ignoreMeshList = [];
 
     this.renderTargetDepth = new WebGLRenderTarget(1, 1, {
-      minFilter: NearestFilter,
-      magFilter: NearestFilter
+      type: HalfFloatType,
+      minFilter: LinearFilter,
+      magFilter: LinearFilter
     });
 
     this.depthMaterial = new MeshDepthMaterial();

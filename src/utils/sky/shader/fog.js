@@ -403,7 +403,7 @@ export const fogMaterialUniforms = {
   ...fogUniforms
 };
 
-export const fogMaterialFragmentShader = `
+export const fogMaterialFragmentShader = /* glsl */ `
 
 // 使用高精度采样器3D
 precision highp sampler3D;
@@ -471,9 +471,9 @@ void main() {
 
   // 计算相机的右方向和上方向
   vec3 camRight = normalize(cross(cameraUp, camDir));
-  if (cameraBeta < 0.0) {
-    camRight = normalize(cross(camDir, cameraUp));
-  }
+  // if (cameraBeta < 0.0) {
+  //   camRight = normalize(cross(camDir, cameraUp));
+  // }
 
   // 处理相机正上方和正下方的特殊情况
   float cameraZenithCos = dot(camDir, vec3(0.0, 1.0, 0.0));
@@ -490,7 +490,7 @@ void main() {
   vec2 xy = 2.0 * uv - 1.0;
 
   // 计算光线方向
-  vec3 rayDir = normalize(camDir + camRight * xy.x * camWidthScale + camUp * xy.y * camHeightScale);
+  vec3 rayDir = normalize(camDir + camRight * xy.x * camWidthScale * (-1.0) + camUp * xy.y * camHeightScale);
 
   // 使用深度贴图计算真实深度
   vec2 depthSamplerSize = ceil(uResolution.xy / 2.0);
@@ -506,30 +506,34 @@ void main() {
   }
 
   // 将线性深度转换为实际距离
+
   float cameraZ = LinearDepthToDistance(depth, cameraClip.x, cameraClip.y);
+  // float cameraZ = depth * (cameraClip.y - cameraClip.x) - cameraClip.x;
   bool inspace = getAbsoluteAltitude(viewPos) > EarthTopRadiusKm;
   float cameraZKm = cameraZ / 1e3;
   float tMaxKm = cameraZKm;
   float numScatteringStepsF = float(numScatteringSteps);
 
   // 判断是否在空间中以及是否启用体积雾
-  if (!inspace && depth < 1.0) {
-    if (aerialPerspectiveEnabled) {
+  if (depth < 1.0) {
       vec4 aerialPerspective = vec4(0.0, 0.0, 0.0, 1.0);
       if (tMaxKm < 1.0) {
-        aerialPerspective = mix(vec4(0.0, 0.0, 0.0, 1.0), texture(aerialPerspectiveLUT, vec3(vUV, 0.0)), tMaxKm);
+        aerialPerspective = mix(vec4(0.0, 0.0, 0.0, 1.0), texture(aerialPerspectiveLUT, vec3(vUV, 0.0)), tMaxKm );
       } else if (tMaxKm < 30.0) {
         aerialPerspective = texture(aerialPerspectiveLUT, vec3(vUV, (tMaxKm - 1.0) / 31.0));
+        // aerialPerspective = texture(aerialPerspectiveLUT, vec3(vUV, tMaxKm - 1.0));
+
+        // aerialPerspective = vec4(1.0);
+
       } else {
         aerialPerspective = raymarchScattering(tSampler, msSampler, viewPos, rayDir, mainLightDirection, tMaxKm, numScatteringStepsF);
       }
       aerialPerspective.rgb *= mainLightIntensity;
       transmittance *= aerialPerspective.a;
       inscattering += aerialPerspective.rgb;
-    }
-  }
+  } 
 
   // 最终输出颜色
-  gl_FragColor = vec4(inscattering, 1.0 - transmittance);
-  // gl_FragColor = vec4(1.0);
+  // gl_FragColor = vec4(inscattering, 1.0 - transmittance);
+  gl_FragColor = vec4(inscattering, transmittance);
 }`;

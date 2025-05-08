@@ -46,8 +46,8 @@ void main() {
     vUV = uv;
 }
     `,
-  /* glsl */
-  fragmentShader: `
+
+  fragmentShader: /* glsl */ `
 uniform sampler2D tSampler;
 uniform sampler2D msSampler;
 uniform sampler2D skyViewSampler;

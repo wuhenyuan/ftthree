@@ -1,5 +1,5 @@
 /* eslint-disable eqeqeq */
-import { Vector2, Vector3, Group, Vector4, Color, MathUtils, ReverseSubtractEquation } from 'three';
+import { Vector2, Vector3, Group, Vector4, Color, MathUtils } from 'three';
 // eslint-disable-next-line import/no-named-as-default
 import Sky from '../utils/sky/Sky';
 import { BaseUtils, MathTool } from '../utils';
@@ -48,6 +48,7 @@ const Config = {
   sunColor: '#ffffff',
   groundTint: '#000',
   aerialPerspectiveEnabled: false,
+  modelAerialPerspectiveEnable: false,
   multiScatteringFactor: 1,
   rayleighExponentialDistribution: 8,
   rayleighScatteringScale: 0.0331,
@@ -122,7 +123,7 @@ export default class SkyManager extends BaseProxy {
     const group = new Group();
     this.node.add(group);
     group.add(this.skyMesh);
-    group.add(this.fogMesh);
+    // group.add(this.fogMesh);
     group.add(this.cloudMesh);
     this.dynamicGroup = group;
     this.node.add(this.sky.sunLight.node);
@@ -132,7 +133,7 @@ export default class SkyManager extends BaseProxy {
     // this.node.add(this.sky.sunLight.sunLight);
 
     this.addIgnoreMeshList(this.skyMesh);
-    this.addIgnoreMeshList(this.fogMesh);
+    // this.addIgnoreMeshList(this.fogMesh);
     this.addIgnoreMeshList(this.cloudMesh);
 
     const { size } = this.app;
@@ -626,6 +627,13 @@ export default class SkyManager extends BaseProxy {
     this.app.EffectManager.lightShaft = lightShaftConfig;
   }
 
+  updateAerialPerspective(enable) {
+    const config = {
+      enable
+    };
+    this.app.EffectManager.perspective = config;
+  }
+
   updateLensflare(config) {
     const { intensity } = config;
 
@@ -879,10 +887,22 @@ export default class SkyManager extends BaseProxy {
     if (this._aerialPerspectiveEnabled === value) return;
     this._aerialPerspectiveEnabled = value;
     this.atmosphere.aerialPerspectiveEnabled = value;
+    // this.updateAerialPerspective(value);
   }
 
   get aerialPerspectiveEnabled() {
     return this._aerialPerspectiveEnabled;
+  }
+
+  set modelAerialPerspectiveEnable(value) {
+    if (this._modelAerialPerspectiveEnable === value) return;
+    this._modelAerialPerspectiveEnable = value;
+    this.atmosphere.modelAerialPerspectiveEnable = value;
+    this.updateAerialPerspective(value);
+  }
+
+  get modelAerialPerspectiveEnable() {
+    return this._modelAerialPerspectiveEnable;
   }
 
   set multiScatteringFactor(value) {

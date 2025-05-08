@@ -1,46 +1,22 @@
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 
 import {
-  DirectionalLight,
-  Mesh,
   Vector3,
-  Matrix4,
   Data3DTexture,
-  TextureLoader,
   Color,
   WebGLRenderTarget,
-  MeshBasicMaterial,
   ShaderMaterial,
   FloatType,
-  Clock,
   Vector2,
-  Vector4,
-  Float32BufferAttribute,
-  BufferGeometry,
-  CubeTextureLoader,
   MathUtils,
   EventDispatcher,
+  WebGLArrayRenderTarget,
+  WebGL3DRenderTarget,
   WebGLMultipleRenderTargets,
   RGBAFormat,
-  RedFormat,
-  AlwaysDepth,
-  UnsignedIntType,
   LinearFilter,
-  RepeatWrapping,
-  LinearMipmapLinearFilter,
-  Spherical,
-  NearestFilter,
-  WebGLCubeRenderTarget,
-  LinearSRGBColorSpace,
-  CubeCamera,
-  OrthographicCamera,
-  MeshStandardMaterial,
-  IcosahedronGeometry,
-  DoubleSide,
-  SRGBColorSpace,
-  LinearEncoding,
-  ClampToEdgeWrapping,
-  GLSL3
+  GLSL3,
+  HalfFloatType
 } from 'three';
 // import { aerialPerspectiveWrapper } from './shaderChunk';
 import {
@@ -158,6 +134,23 @@ export default class Atmosphere extends EventDispatcher {
       this._sky.updateCommonUniforms(skyView.uniforms);
     };
 
+    // const texture3D = new Data3DTexture(new Uint16Array(32 * 32 * 32 * 4), 32, 32, 32); // RGBA
+    // texture3D.format = RGBAFormat;
+    // texture3D.type = HalfFloatType;
+    // texture3D.minFilter = LinearFilter;
+    // texture3D.magFilter = LinearFilter;
+    // texture3D.unpackAlignment = 1;
+    // texture3D.needsUpdate = true;
+    // this.testCopyTexture3D = texture3D;
+
+    // for (let i = 0; i < 8 * Atmosphere.APPassNum; i++) {
+    //   const rt = new WebGLRenderTarget(32, 32, {
+    //     depthBuffer: false,
+    //     type: HalfFloatType
+    //   });
+    //   this._aerialPerspectiveLUTs.push(rt);
+    // }
+
     // Fog
     let sizeMRT = new Vector3(32, 32, 8 * Atmosphere.APPassNum);
     // for (let n = 0; n < Atmosphere.APPassNum; n++) {
@@ -175,6 +168,24 @@ export default class Atmosphere extends EventDispatcher {
 
     let webglTexture;
     let textureCount = 8;
+
+    this.testRenderTarget = new WebGLArrayRenderTarget(32, 32, 32);
+    this.testRenderTarget.texture.format = RGBAFormat;
+    this.testRenderTarget.texture.type = FloatType;
+    this.testRenderTarget.texture.minFilter = LinearFilter;
+    this.testRenderTarget.texture.magFilter = LinearFilter;
+    this.testRenderTarget = new WebGL3DRenderTarget(32, 32, 32, {
+      format: RGBAFormat,
+      type: FloatType,
+      minFilter: LinearFilter,
+      magFilter: LinearFilter
+    });
+    window.testRenderTarget = this.testRenderTarget;
+    // this.testRenderTarget = new WebGLRenderTarget(32, 32);
+    this.texture3D = new Data3DTexture(new Float32Array(32 * 32 * 32 * 4), 32, 32, 32);
+    this.texture3D.format = RGBAFormat;
+    this.texture3D.type = FloatType;
+
     for (let n = 0; n < Atmosphere.APPassNum; n++) {
       let o = n * 8;
       const mrt = new MultiRenderTarget3D(sizeMRT.x, sizeMRT.y, sizeMRT.z, n, {
@@ -192,7 +203,8 @@ export default class Atmosphere extends EventDispatcher {
         vertexShader: aerialPerspectiveWrapper.vertexShader,
         fragmentShader: aerialPerspectiveWrapper.fragmentShader,
         glslVersion: GLSL3,
-        name: 'aerialPerspectiveWrapper'
+        name: 'aerialPerspectiveWrapper',
+        depthTest: false
       })
     );
 
@@ -308,6 +320,8 @@ export default class Atmosphere extends EventDispatcher {
   get aerialPerspectiveLUT() {
     // return this._aerialPerspectiveLUTs[0].texture[0];
     return this._aerialPerspectiveLUTs[0].texture;
+    // return this.testRenderTarget.texture;
+    // return this.texture3D.texture;
   }
 
   set aerialPerspectiveEnabled(val) {
@@ -370,15 +384,44 @@ Object.defineProperties(Atmosphere.prototype, {
       // const render = this._sky.renderer;
       // const gl = render.getContext();
 
-      // 不需要
-      // if (!this.aerialPerspectiveEnabled) return;
-      // for (let i = 0; i < Atmosphere.APPassNum; i++) {
+      // 模型透视
+      if (!this.modelAerialPerspectiveEnable) return;
+
+      // this._sky.effectRenderer.render(this._aerialPerspectiveWrapper, this.testRenderTarget);
+      // this._sky.effectRenderer.render(this._aerialPerspectiveWrapper, this.testRenderTarget);
+      // this._sky.effectRenderer.render(this._aerialPerspectiveWrapper, this.testRenderTarget);
+      // this._sky.effectRenderer.render(this._aerialPerspectiveWrapper, this.testRenderTarget);
+      // this._sky.effectRenderer.render(this._aerialPerspectiveWrapper, this.testRenderTarget);
+
+      // const lastAlpha = this._sky.effectRenderer.renderer.getClearAlpha();
+      // this._sky.effectRenderer.renderer.setClearAlpha(0);
+
+      // for (let i = 0; i < 32; i++) {
       //   this._aerialLayerOffset = i;
-      //   this._sky.effectRenderer.renderToMultiRenderTarget3D(
+
+      //   this._sky.effectRenderer.renderToLayer(
       //     this._aerialPerspectiveWrapper,
-      //     this._aerialPerspectiveLUTs[i]
+      //     this.testRenderTarget,
+      //     i
       //   );
       // }
+
+      // this._sky.effectRenderer.renderer.setClearAlpha(lastAlpha);
+
+      // this._sky.effectRenderer.copyTexture(this.testRenderTarget.texture, this.texture3D);
+      // this._sky.effectRenderer.renderToMultiRenderTarget3D(
+      //   this._aerialPerspectiveWrapper,
+      //   this._aerialPerspectiveLUTs[0]
+      // );
+
+      // this._aerialPerspectiveLUTs[0].logLayerFirst();
+      for (let i = 0; i < Atmosphere.APPassNum; i++) {
+        this._aerialLayerOffset = i;
+        this._sky.effectRenderer.renderToMultiRenderTarget3D(
+          this._aerialPerspectiveWrapper,
+          this._aerialPerspectiveLUTs[i]
+        );
+      }
     },
     writable: false
   }
