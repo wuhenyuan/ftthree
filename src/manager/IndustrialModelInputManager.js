@@ -853,6 +853,7 @@ export default class IndustrialModelInputManager extends InputManager {
   }
 
   update(objects, isShow = true, executeRule = true) {
+    if (!this.enabled) return;
     if (Array.isArray(objects)) {
       this.app.raycaster.removeAllInclude();
       objects.forEach(el => {

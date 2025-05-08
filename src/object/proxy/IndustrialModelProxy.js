@@ -1,9 +1,15 @@
 import { Vector3 } from 'three';
 // eslint-disable-next-line import/no-cycle
 import ModelProxy from './ModelProxy';
-import { _onChangeRulerEvent, _removeFromParentEvent, _transformEvent, _updateDraftPointsEvent } from '../../events';
+import {
+  _onChangeRulerEvent,
+  _removeFromParentEvent,
+  _transformEvent,
+  _updateDraftPointsEvent
+} from '../../events';
 import { ObjectUtils, BaseUtils } from '../../utils';
 import DraftManageMixin from './DraftManageMixin';
+import { AdsorptionDir } from '../../rules/viewer/AdsorptionSetting';
 
 export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
   static type = 'IndustrialModel';
@@ -131,20 +137,38 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
           if (industrialParent) {
             setTimeout(() => {
               obj.industrialParent = industrialParent;
-              const instanceMesh = industrialParent.node.instance.children.find(
-                i => i.name === hitMeshName
-              );
-              if (instanceMesh) {
-                obj.onlyFit = instanceMesh;
-                obj.fitNormal = new Vector3(...fitNormal);
-                this.app.industrialRules.addOnlyType(
-                  instanceMesh,
-                  industrialParent,
-                  obj,
-                  moveType,
-                  hitInstanceId
+              const currRule = this.app.industrialRules.rules[obj.url];
+              const { adsorptionRule } = currRule;
+              if (adsorptionRule) {
+                const adsorption = this.app.industrialRules.getAdsorptionData(
+                  adsorptionRule,
+                  industrialParent.url,
+                  hitMeshName
                 );
+                if (adsorption && currRule) {
+                  const _axisZ = AdsorptionDir[adsorption.orientation];
+                  // 设置朝向
+                  obj.node.proxyGroup.lookAt(
+                    obj.node.proxyGroup.position.clone().addScaledVector(_axisZ, 1)
+                  );
+                  obj.node.proxyGroup.updateMatrixWorld(true);
+                  obj.node.proxyGroup.dispatchEvent(_transformEvent);
+                }
               }
+              // const instanceMesh = industrialParent.node.instance.children.find(
+              //   i => i.name === hitMeshName
+              // );
+              // if (instanceMesh) {
+              //   obj.onlyFit = instanceMesh;
+              //   obj.fitNormal = new Vector3(...fitNormal);
+              //   this.app.industrialRules.fitToPoint(obj, {
+              //     instanceMesh,
+              //     position: obj.position,
+              //     object: industrialParent,
+              //     moveType,
+              //     hitInstanceId
+              //   });
+              // }
             }, 500);
           }
         }

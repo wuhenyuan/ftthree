@@ -32,42 +32,43 @@ class IndustrialGroupNode extends GroupNode {
     this.addEventListener(_transformEvent.type, this.boundChaneHandler);
   }
 
-  change() {
-    this.updateMatrix();
-    const instances = [];
-    this.__children.forEach(el => {
-      if (el.isNode && el.__groupLocalMatrix && el.proxyGroup) {
-        _matrix.copy(el.__groupLocalMatrix);
-        // _matrix.decompose(el.proxyGroup.position, el.proxyGroup.quaternion, el.proxyGroup.scale);
-        // el.proxyGroup.applyMatrix4(this.matrix);
-        _matrix.decompose(el.position, el.quaternion, el.scale);
-        el.applyMatrix4(this.matrix);
-      } else if (el.isBoxHelper) {
-        // 只有图标的组
-        this.generateMultipleSelectBoxLocal(
-          this.isGroupNode ? this.__children : [this],
-          _boxLocalI
-        );
-        el._helper.setFromBox3(_boxLocalI);
-      }
-      if (el.instance) {
-        el.proxyGroup.updateMatrixWorld(true);
-        ObjectUtils.utilsArrayAddNode(instances, el.instance);
-        el.instance.___target = el;
-      }
-    });
-    instances.forEach(el => {
-      if (el.___target) {
-        el.___target.updateInstance();
-        el.___target = undefined;
-      }
-      // this.matrix.decompose(el.position, el.quaternion, el.scale);
-      // el.updateMatrixWorld(true);
-    });
-    // app.getObjectById(this.userData.__pId).fitToPoint(this.position.toArray());
+  // change(dispatchEvent = true) {
+  //   console.log('diediediediediediediediediediediediediediediediediedie');
+  //   this.updateMatrix();
+  //   const instances = [];
+  //   this.__children.forEach(el => {
+  //     if (el.isNode && el.__groupLocalMatrix && el.proxyGroup) {
+  //       _matrix.copy(el.__groupLocalMatrix);
+  //       // _matrix.decompose(el.proxyGroup.position, el.proxyGroup.quaternion, el.proxyGroup.scale);
+  //       // el.proxyGroup.applyMatrix4(this.matrix);
+  //       _matrix.decompose(el.proxyGroup.position, el.proxyGroup.quaternion, el.proxyGroup.scale);
+  //       el.proxyGroup.applyMatrix4(this.matrix);
+  //     } else if (el.isBoxHelper) {
+  //       // 只有图标的组
+  //       this.generateMultipleSelectBoxLocal(
+  //         this.isGroupNode ? this.__children : [this],
+  //         _boxLocalI
+  //       );
+  //       el._helper.setFromBox3(_boxLocalI);
+  //     }
+  //     if (el.instance) {
+  //       el.proxyGroup.updateMatrixWorld(true);
+  //       ObjectUtils.utilsArrayAddNode(instances, el.instance);
+  //       el.instance.___target = el;
+  //     }
+  //   });
+  //   instances.forEach(el => {
+  //     if (el.___target) {
+  //       el.___target.updateInstance();
+  //       el.___target = undefined;
+  //     }
+  //     // this.matrix.decompose(el.position, el.quaternion, el.scale);
+  //     // el.updateMatrixWorld(true);
+  //   });
+  //   // app.getObjectById(this.userData.__pId).fitToPoint(this.position.toArray());
 
-    this.dispatchEvent({ type: 'change' });
-  }
+  //   if (dispatchEvent) this.dispatchEvent({ type: 'change' });
+  // }
 
   setBoxLocal(target, force = true) {
     ObjectUtils.utilsSetBoxLocal(
