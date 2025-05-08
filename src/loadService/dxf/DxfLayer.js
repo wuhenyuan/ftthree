@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax */
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2022-05-09 17:35:19
@@ -12,11 +13,18 @@ import {
   LineSegments,
   LineBasicMaterial,
   BufferGeometry,
-  Float32BufferAttribute
+  Float32BufferAttribute,
+  Group
 } from 'three';
+
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { DxfViewer } from 'dxf-viewer';
+// eslint-disable-next-line import/no-webpack-loader-syntax
+const DxfViewerWorker = () => new Worker(new URL('./DxfViewerWorker', import.meta.url), { type: 'module' });
+
 // eslint-disable-next-line import/no-extraneous-dependencies
 // import DxfParser from 'dxf-parser';
-import { DXFLoader } from '../libs/three-dxf-loader';
+// import { DXFLoader } from '../libs/three-dxf-loader';
 /**
  * @description glb模型图层
  * @param {ftthree.renderer} renderer - 渲染器
@@ -42,58 +50,36 @@ class DxfLayer {
    * @param {Function} onDecrypted - 解密成功回调，传入解密的blob
    * @param {Function} onError - 加载失败回调
    */
-  addDxfModel(url, key, config, callback, onProgress) {
-    // this.fileLoader.load(url, response => {
-    //   console.log(response);
+  async addDxfModel(url, key, config, callback, onProgress) {
+    const group = new Group();
+    group.name = 'dxfGroup';
+    group.scale.set(0.001, 0.001, 0.001);
+    if (!this.dxfViewer) this.dxfViewer = new DxfViewer();
 
-    //   const parser = new DxfParser();
-    //   const dxf = parser.parseSync(response);
-    //   console.log(dxf);
-    // });
-    if (!this.font) {
-      const fontUrl = `${
-        this.app.publicPath ? `${this.app.publicPath}version-test/assets` : 'public'
-      }/fonts/helvetiker_regular.typeface.json`;
-      this.fontLoader.load(
-        fontUrl,
-        response => {
-          this.font = response;
-          this.font.url = fontUrl;
-          this.loadDxf(url, key, config, callback, onProgress);
-        },
-        null,
-        function (error) {
-          console.error(error);
-        }
-      );
-    } else {
-      this.loadDxf(url, key, config, callback, onProgress);
-    }
-  }
+    const font = [
+      `${
+        this.app.publicPath ? `${this.app.publicPath}version-test/assets/` : '../../../'
+      }fonts/Roboto-LightItalic.ttf`,
+      `${
+        this.app.publicPath ? `${this.app.publicPath}version-test/assets/` : '../../../'
+      }fonts/NotoSansDisplay-SemiCondensedLightItalic.ttf`,
+      `${
+        this.app.publicPath ? `${this.app.publicPath}version-test/assets/` : '../../../'
+      }fonts/HanaMinA.ttf`,
+      `${
+        this.app.publicPath ? `${this.app.publicPath}version-test/assets/` : '../../../'
+      }fonts/NanumGothic-Regular.ttf`
+    ];
 
-  loadDxf(url, key, config, callback, onProgress) {
-    const loader = new DXFLoader();
-    loader.setFont(this.font); // set fonts
-    loader.setEnableLayer(true); // set EnableLayer
-    loader.setDefaultColor(0x000000); // 当实体没有找到颜色时，将应用默认颜色
-    loader.setConsumeUnits(true); // 消耗来自DXF的单位并将模型缩放为“米”
-    const onLoad = data => {
-      if (data?.entity) {
-        console.log(data.entity);
-        const group = data.entity;
+    await this.dxfViewer.Load({
+      url,
+      fonts: font,
+      progressCbk: onProgress,
+      workerFactory: DxfViewerWorker,
+      group
+    });
 
-        group.name = key;
-        group.userData.config = config;
-        this.merge(group);
-        callback(group);
-      }
-    };
-
-    const onError = error => {
-      console.log(error);
-    };
-
-    loader.load(url, onLoad, onProgress, onError);
+    callback(group);
   }
 
   merge(group) {
@@ -185,6 +171,9 @@ class DxfLayer {
   dispose() {
     this.__isDisposed = true;
     this.font = null;
+    if (this.dxfViewer) {
+      this.dxfViewer.Destroy();
+    }
   }
 }
 

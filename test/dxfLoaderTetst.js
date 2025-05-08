@@ -4388,7 +4388,7 @@ const config = {
             "index": "dxftest",
             "name": "dxftest",
             "title": "dxftest",
-            "path": "./test2.dxf",
+            "path": "../../../test3.dxf",
             "loaded": true,
             "objId": 193054,
             "showSubComponent": false,
@@ -4446,7 +4446,7 @@ const config = {
                 "time1": 0,
                 "time2": 0
             },
-            "url": "./test2.dxf",
+            "url": "../../../test3.dxf",
             "animationShow": true,
             "selectToShowAnimation": []
         }
