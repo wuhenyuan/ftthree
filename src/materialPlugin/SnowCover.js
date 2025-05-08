@@ -4,9 +4,9 @@
 // eslint-disable-next-line import/no-cycle
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
 // import { TextureLoader } from 'three';
-import { RepeatWrapping, LinearMipMapLinearFilter, LinearFilter } from 'three';
+import { RepeatWrapping, LinearFilter } from 'three';
 import MaterialPluginBase from './MaterialPluginBase';
-// import snowCoverNoise from '../assets/texture/snowCoverNoise.png';
+// import snowCoverNoise from '../assets/texture/windNoise.png';
 
 export default class SnowCover extends MaterialPluginBase {
   static type = 'SnowCover';

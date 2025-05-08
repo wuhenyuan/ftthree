@@ -1,8 +1,11 @@
+/* eslint-disable import/no-cycle */
 /**
  * 模拟植被叶子随风摇摆插件
  */
-import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
+// import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
+import { TextureLoader } from 'three';
 import MaterialPluginBase from './MaterialPluginBase';
+import snowCoverNoise from '../assets/texture/windNoise.png';
 
 export default class LeavesSway extends MaterialPluginBase {
   static type = 'LeavesSway';
@@ -12,11 +15,14 @@ export default class LeavesSway extends MaterialPluginBase {
     this.isEnabled = true;
     this.app = app;
 
-    const tagLoader = new TGALoader();
+    // const tagLoader = new TGALoader();
 
-    this.noiseSampler = tagLoader.load(
-      `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`
-    );
+    // this.noiseSampler = tagLoader.load(
+    //   `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`
+    // );
+
+    const textureLoader = new TextureLoader();
+    this.noiseSampler = textureLoader.load(snowCoverNoise);
   }
 
   get isEnabled() {
@@ -63,10 +69,10 @@ export default class LeavesSway extends MaterialPluginBase {
           name: 'uTime_LeavesSway',
           size: 1,
           value: () => {
-            return this.app.clock.getElapsedTime()/2;
+            return this.app.clock.getElapsedTime() / 2;
           },
           type: 'float'
-        },
+        }
       ],
       vertex: true
     };
@@ -111,6 +117,5 @@ export default class LeavesSway extends MaterialPluginBase {
         `
       };
     }
-
   }
 }
