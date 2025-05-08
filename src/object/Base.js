@@ -500,7 +500,7 @@ export default class Base {
     }
   }
 
-  updateTransForm(mode) {
+  updateTransForm(mode, type) {
     if (!this.node) return;
     const _mode = TransformModeMap[mode];
     let target = this.node;
@@ -509,7 +509,11 @@ export default class Base {
 
     if (_mode === 'rotation') value = MathTool.radiansToAngles(value.slice(0, 3));
 
-    this[`_${_mode}`] = value;
+    if (type === 'mouseUp' && _mode === 'position' && this.isCommon) {
+      this[_mode] = value;
+    } else {
+      this[`_${_mode}`] = value;
+    }
   }
 
   get events() {

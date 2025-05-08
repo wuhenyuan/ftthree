@@ -4,7 +4,7 @@ import { _loadingError, _sceneLoadingEvent } from '../events';
 import GlbLayer from '../loadService/GlbLayer';
 import PlyLayer from '../loadService/PlyLayer';
 import FbxLayer from '../loadService/FbxLayer';
-import DxfLayer from '../loadService/DxfLayer';
+import DxfLayer from '../loadService/dxf/DxfLayer';
 import TileSetLayer from '../loadService/TileSetLayer';
 import GuassianSplattingLayer from '../loadService/GaussianSplattingLayer';
 import { ObjectUtils, BaseUtils } from '../utils';

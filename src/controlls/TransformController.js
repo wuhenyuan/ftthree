@@ -94,7 +94,7 @@ export default class TransformController extends BaseController {
       if (object) {
         const target = this.app.getObjectByNode(object);
         if (target) {
-          target.updateTransForm(event.target.mode);
+          target.updateTransForm(event.target.mode, event.type);
           this.app.events.emitTransformEndEvent(this, target, event.target.mode);
         }
 
