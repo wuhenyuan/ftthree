@@ -469,6 +469,18 @@ export default class ObjectManager {
     });
   }
 
+  // attachMaterialLeavesSwayPlugin(material) {
+  //   if (material) {
+  //     RegisterMaterialPlugin.register(material, 'LeavesSway', this.app);
+  //   }
+  // }
+
+  // attachMaterialBranchesSwayPlugin(material) {
+  //   if (material) {
+  //     RegisterMaterialPlugin.register(material, 'BranchesSway', this.app);
+  //   }
+  // }
+
   removeWeatherMaterialPlugin(node) {
     node.traverse(el => {
       if (!el.isMesh) return;
