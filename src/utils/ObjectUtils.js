@@ -386,6 +386,11 @@ class ObjectUtils {
    */
   static utilsGetBox(object, excludeTest = this.utilsExcludeTest, box3, isDownwardCompatibility) {
     const _box3 = box3 || new Box3Mixin();
+    if (object.isDxfModelNode) {
+      return object.boxLocal
+        .clone()
+        .applyMatrix4(object.matrixWorld);
+    }
     // 是否兼容内部的变换
     if (isDownwardCompatibility) {
       object.traverse(obj => {
