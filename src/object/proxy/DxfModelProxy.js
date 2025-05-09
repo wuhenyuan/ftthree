@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { ProxyMappingType } from '../../enum';
 // eslint-disable-next-line import/no-cycle
 import ModelProxy from './ModelProxy';
@@ -43,6 +44,10 @@ export default class DxfModelProxy extends ModelProxy {
     const box = new Box3Mixin();
     box.min.set((model.bounds.minX - model.origin.x) * 0.001, 0, -(model.bounds.maxY - model.origin.y) * 0.001);
     box.max.set((model.bounds.maxX - model.origin.x) * 0.001, 0, -(model.bounds.minY - model.origin.y) * 0.001);
+    const center = box.getCenter(new Vector3()).multiplyScalar(-1);
+    this.node.model.position.copy(center);
+    box.min.add(center);
+    box.max.add(center);
     this.node.model.boxLocal = box;
     this.node.boxLocal = box;
     // this.centerType = 'bottom';
