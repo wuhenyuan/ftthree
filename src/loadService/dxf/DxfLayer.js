@@ -20,7 +20,7 @@ import {
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { DxfViewer } from 'dxf-viewer';
 // eslint-disable-next-line import/no-webpack-loader-syntax
-const DxfViewerWorker = () => new Worker(new URL('./DxfViewerWorker', import.meta.url), { type: 'module' });
+// const DxfViewerWorker = () => new Worker(new URL('./DxfViewerWorker', import.meta.url), { type: 'module' });
 
 // eslint-disable-next-line import/no-extraneous-dependencies
 // import DxfParser from 'dxf-parser';
@@ -75,7 +75,7 @@ class DxfLayer {
       url,
       fonts: font,
       progressCbk: onProgress,
-      workerFactory: DxfViewerWorker,
+      // workerFactory: DxfViewerWorker,
       group
     });
 
