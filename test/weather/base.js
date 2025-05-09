@@ -87,6 +87,7 @@ lxdgui
   .onChange(value => {
     console.log('全局风向', value);
     weatherPorxy.globalWindDirection = value;
+    console.log(app.sky.weatherGlobalConfig.weather.globalWindDirection);
   });
 
 const weatherTypeController = lxdgui
@@ -253,6 +254,57 @@ volumetricFogFolder
   .onChange(value => {
     fogs.volumetricFogColor.setHex(value);
   });
+
+
+
+const treeFolder = lxdgui.addFolder('树');
+
+const treeParams = {
+  uBaseSwayStrength_LeavesSway: 0.05, // 基础摆动强度
+  uNoiseInfluence_LeavesSway: 0.5, // 噪声影响强度
+  uHeightFactor_LeavesSway: 10.0, // 高度因子
+  uHeightNoiseScale_LeavesSway: 4.0, // 高度噪声缩放
+  uWindInfluence_LeavesSway: 0.5, // 风力影响
+
+  // 树干
+  uBendStrength_BranchesSway: 0.1, // 弯曲强度
+  uBendSpeed_BranchesSway: 0.5, // 弯曲速度
+  uHeightInfluence_BranchesSway: 1.0 // 高度影响
+}
+
+treeFolder.add(treeParams, 'uBaseSwayStrength_LeavesSway', 0, 1, 0.01).name('基础摆动强度').onChange(value => {
+  app.sky.weatherGlobalConfig.tree.uBaseSwayStrength_LeavesSway = value;
+});
+treeFolder.add(treeParams, 'uNoiseInfluence_LeavesSway', 0, 1, 0.01).name('噪声影响强度').onChange(value => {
+  app.sky.weatherGlobalConfig.tree.uNoiseInfluence_LeavesSway = value;
+});
+treeFolder.add(treeParams, 'uHeightFactor_LeavesSway', 0, 10, 0.1).name('高度因子').onChange(value => {
+  app.sky.weatherGlobalConfig.tree.uHeightFactor_LeavesSway = value;
+});
+treeFolder.add(treeParams, 'uHeightNoiseScale_LeavesSway', 0, 15, 0.1).name('高度噪声缩放').onChange(value => {
+  app.sky.weatherGlobalConfig.tree.uHeightNoiseScale_LeavesSway = value;
+});
+treeFolder.add(treeParams, 'uWindInfluence_LeavesSway', 0, 1, 0.01).name('风力影响').onChange(value => {
+  app.sky.weatherGlobalConfig.tree.uWindInfluence_LeavesSway = value;
+});
+
+treeFolder.add(treeParams, 'uBendStrength_BranchesSway', 0, 1, 0.01).name('弯曲强度').onChange(value => {
+  app.sky.weatherGlobalConfig.tree.uBendStrength_BranchesSway = value;
+});
+treeFolder.add(treeParams, 'uBendSpeed_BranchesSway', 0, 2, 0.01).name('弯曲速度').onChange(value => {
+  app.sky.weatherGlobalConfig.tree.uBendSpeed_BranchesSway = value;
+});
+treeFolder.add(treeParams, 'uHeightInfluence_BranchesSway', 0, 5, 0.01).name('高度影响').onChange(value => {
+  app.sky.weatherGlobalConfig.tree.uHeightInfluence_BranchesSway = value;
+});
+
+
+
+
+
+
+
+
 
 const { sky } = app.sky;
 const gui = new GUI();
@@ -499,6 +551,8 @@ skyFolder
 //     app.EffectManager.lightShaft = params;
 //   })
 //   .name('色调映射');
+
+
 
 const params2 = {
   // 云属性

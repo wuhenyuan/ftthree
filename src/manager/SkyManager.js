@@ -175,9 +175,22 @@ export default class SkyManager extends BaseProxy {
         mainLightIntensity: this.sky.mainLightIntensity // 主光强度
       },
       weather: {
-        globalWindSpeed: 25,
+        globalWindSpeed: 50,
         globalWindDirection: 0,
         weatherType: weatherSystemParams.weather.weatherType || 'none'
+      },
+      tree: {
+        // 树叶
+        uBaseSwayStrength_LeavesSway: 0.5, // 基础摆动强度
+        uNoiseInfluence_LeavesSway: 0.11, // 噪声影响强度
+        uHeightFactor_LeavesSway: 2.8, // 高度因子
+        uHeightNoiseScale_LeavesSway: 4.0, // 高度噪声缩放
+        uWindInfluence_LeavesSway: 0.4, // 风力影响
+
+        // 树干
+        uBendStrength_BranchesSway: 0.26, // 弯曲强度
+        uBendSpeed_BranchesSway: 2.0, // 弯曲速度
+        uHeightInfluence_BranchesSway: 5.0 // 高度影响
       }
     };
 
