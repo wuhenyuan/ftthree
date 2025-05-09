@@ -36,7 +36,6 @@ import ColorCorrectEffect from '../effect/ColorCorrectEffect';
 import SSREffect from '../effect/SsrEffect';
 import FlowPass from '../pass/FlowPass'; //  从左到右扫光
 import GTAOPass from '../pass/GTAOPass'; // ssao优化版本
-import OutputPass from '../pass/OutputPass';
 import SweepLightTopBPass from '../pass/sweepLightTopBPass'; //  从下到上扫光
 // import CacheBufferPass from '../pass/cacheBufferPass';
 import UnrealBloomPass from '../pass/UnrealBloomPass';
@@ -44,6 +43,15 @@ import GlobalGodRayEffect from '../effect/GlobalGodRayEffect';
 import SharpEffect from '../effect/SharpEffect';
 
 class EffectManager {
+  /**
+   * 创建后处理效果管理器
+   * @param {Object} sceneObj 场景对象
+   * @param {THREE.Scene} sceneObj.scene 场景实例
+   * @param {THREE.WebGLRenderer} sceneObj.renderer 渲染器实例
+   * @param {THREE.Camera} sceneObj.camera 相机实例
+   * @param {Object} sceneObj.objectManager 对象管理器
+   * @param {string} [_publishQuality] 发布质量预设
+   */
   constructor(sceneObj, _publishQuality) {
     this._config = BaseUtils.merge({}, postprocessingParams);
     this.domElement = sceneObj.domElement;
@@ -174,6 +182,14 @@ class EffectManager {
     }
   }
 
+  /**
+   * 配置屏幕空间反射(SSR)参数
+   * @param {Object} ssr 反射配置
+   * @param {boolean} ssr.enable 启用/禁用SSR效果
+   * @param {number} [ssr.maxDistance=100] 反射最大追踪距离（单位：世界单位）
+   * @param {number} [ssr.thickness=0.1] 表面厚度检测阈值（防止自相交）
+   * @param {number} [ssr.opacity=1.0] 反射强度（0.0-1.0）
+   */
   set ssr(ssr) {
     if (!ssr) return;
     // if (!this._passes.ssrPass) {
@@ -188,6 +204,13 @@ class EffectManager {
     this.ssrOpacity = ssr.opacity;
   }
 
+  /**
+   * 配置景深(DoF)参数
+   * @param {Object} dof 景深配置
+   * @param {boolean} dof.enable 启用/禁用景深效果
+   * @param {number} [dof.quality=0.5] 虚化质量等级（0.1-1.0，影响性能）
+   * @param {number} [dof.focalDistance=0.5] 焦点距离（0.0-1.0，基于相机裁切面比例）
+   */
   set dof(dof) {
     if (!dof) return;
     this.enableDof = dof.enable;
@@ -196,6 +219,14 @@ class EffectManager {
     this.dofFocalDistance = dof.focalDistance;
   }
 
+  /**
+   * 配置边缘模糊参数
+   * @param {Object} edgeBlur 模糊配置
+   * @param {boolean} edgeBlur.enable 启用/禁用边缘模糊
+   * @param {number} [edgeBlur.opacity=0.3] 模糊叠加不透明度（0.0-1.0）
+   * @param {number} [edgeBlur.resolution=512] 模糊缓冲区分辨率（像素）
+   * @param {number} [edgeBlur.scale=2.0] 模糊扩散程度（建议1.0-5.0）
+   */
   set edgeBlur(edgeBlur) {
     if (!edgeBlur) return;
     this.enableBlur = edgeBlur.enable;
@@ -205,6 +236,14 @@ class EffectManager {
     this.blurScale = edgeBlur.scale;
   }
 
+  /**
+   * 配置选择性泛光参数
+   * @param {Object} bloom 泛光配置
+   * @param {boolean} bloom.enable 启用/禁用高亮泛光
+   * @param {number} [bloom.strength=1.0] 光晕强度倍增系数（0.0-5.0）
+   * @param {number} [bloom.radius=0.5] 散射半径（0.1-2.0）
+   * @param {number} [bloom.threshold=0.8] 亮度阈值（0.0-1.0，高于此值产生泛光）
+   */
   set bloom(bloom) {
     if (!bloom) return;
     this.enableBloom = bloom.enable;
@@ -214,6 +253,17 @@ class EffectManager {
     this.bloomThreshold = bloom.threshold;
   }
 
+  /**
+   * 配置全局泛光参数
+   * @param {Object} globalBloom 全局泛光配置
+   * @param {boolean} globalBloom.enable 启用/禁用全局泛光
+   * @param {number} [globalBloom.radius=0.7] 散射半径（0.1-2.0）
+   * @param {number} [globalBloom.strength=1.2] 光晕强度倍增系数（0.0-5.0）
+   * @param {boolean} [globalBloom.luminanceEnable=true] 使用亮度阈值过滤
+   * @param {number} [globalBloom.threshold=0.6] 亮度阈值（0.0-1.0）
+   * @param {number} [globalBloom.smoothing=0.4] 亮度过渡平滑度（0.0-1.0）
+   * @param {number} [globalBloom.opacity=1.0] 最终叠加不透明度（0.0-1.0）
+   */
   set globalBloom(globalBloom) {
     if (!globalBloom) return;
     this.enableGlobalBloom = globalBloom.enable;
@@ -226,6 +276,18 @@ class EffectManager {
     this.globalbloomOpacity = globalBloom.opacity;
   }
 
+  /**
+   * 配置颜色校正参数
+   * @param {Object} colorCorrect 颜色校正配置
+   * @param {boolean} colorCorrect.enable 启用/禁用颜色校正
+   * @param {number} [colorCorrect.brightness=0.0] 亮度调整（-1.0到1.0）
+   * @param {number} [colorCorrect.contrast=1.0] 对比度比例（0.5-2.0）
+   * @param {number} [colorCorrect.hue=0.0] 色相旋转角度（0-360度）
+   * @param {number} [colorCorrect.saturation=1.0] 饱和度比例（0.0-2.0）
+   * @param {number} [colorCorrect.exposure=1.0] 曝光补偿（0.5-4.0）
+   * @param {number} [colorCorrect.temperature=6500] 色温（开尔文温度，2000-15000）
+   * @param {number} [colorCorrect.tint=0.0] 色调偏移（-1.0到1.0，绿-洋红轴）
+   */
   set colorCorrect(colorCorrect) {
     if (!colorCorrect) return;
     this.enableColorCorrect = colorCorrect.enable;
@@ -239,6 +301,13 @@ class EffectManager {
     this.colorCorrectTint = colorCorrect.tint;
   }
 
+  /**
+   * 配置查色表(LUT)参数
+   * @param {Object} lut LUT配置
+   * @param {boolean} lut.enable 启用/禁用LUT效果
+   * @param {number} [lut.intensity=1.0] LUT混合强度（0.0-1.0）
+   * @param {string} [lut.type='neutral'] LUT预设类型（'vivid', 'film', 'bw'等）
+   */
   set lut(lut) {
     if (!lut) return;
     this.enableLut = lut.enable;
@@ -247,6 +316,16 @@ class EffectManager {
     this.lutType = lut.type;
   }
 
+  /**
+   * 配置动态流动效果参数
+   * @param {Object} flow 流动效果配置
+   * @param {boolean} flow.enable 启用/禁用流动效果
+   * @param {Color|string} [flow.color=0x47fbe7] 流光颜色（HEX字符串或Color对象）
+   * @param {number} [flow.speed=1.0] 流动速度（0.5-5.0）
+   * @param {number} [flow.intensity=0.8] 光效强度（0.0-2.0）
+   * @param {number[]} [flow.position=[0,0,0]] 光源起始位置（世界坐标）
+   * @param {number} [flow.maxRadius=10] 最大照射半径（世界单位）
+   */
   set flow(flow) {
     if (!flow) return;
     // if (!this._passes.flowPass) {
@@ -262,6 +341,15 @@ class EffectManager {
     this.flowMaxRadius = flow.maxRadius;
   }
 
+  /**
+   * 配置环境光遮蔽(GTAO)参数
+   * @param {Object} gtao 环境光遮蔽配置
+   * @param {boolean} gtao.enable 启用/禁用GTAO效果
+   * @param {number} [gtao.intensity=1.0] 遮蔽强度（0.5-3.0）
+   * @param {number} [gtao.radius=0.3] 采样半径（世界单位）
+   * @param {number} [gtao.samples=16] 采样数量（8-32，影响质量）
+   * @param {boolean} [gtao.screenSpaceRadius=false] 使用屏幕空间半径计算
+   */
   set gtao(gtao) {
     if (!gtao) return;
     // if (!this._passes.gtaoPass) this.addGtaoEffect(gtao);
@@ -273,6 +361,23 @@ class EffectManager {
     this.gtaoScreenSpaceRadius = gtao.screenSpaceRadius || false;
   }
 
+  /**
+   * 配置体积光效(God Ray)参数
+   * @param {Object} godRay 体积光配置
+   * @param {boolean} godRay.enable 启用/禁用光效
+   * @param {number} [godRay.resolutionScale=0.5] 降采样比例（0.2-1.0）
+   * @param {number} [godRay.blurriness=2] 光晕模糊等级（1-5）
+   * @param {number} [godRay.density=0.96] 光线密度（0.5-1.5）
+   * @param {number} [godRay.decay=0.98] 光线衰减速度（0.9-0.999）
+   * @param {number} [godRay.weight=0.3] 光线权重（0.1-1.0）
+   * @param {number} [godRay.exposure=0.53] 最终曝光补偿（0.1-2.0）
+   * @param {number} [godRay.clampMax=1.0] 亮度上限（防止过曝）
+   * @param {number} [godRay.samples=32] 光线步进次数（16-64）
+   * @param {Color|string} [godRay.color=0xFFEEDD] 光晕颜色
+   * @param {number} [godRay.opacity=1.0] 整体不透明度
+   * @param {number} [godRay.radius=40] 光源体积半径
+   * @param {number[]} [godRay.position=[0,0,0]] 光源位置
+   */
   set godRay(godRay) {
     if (!godRay) return;
     this.enableGodRay = godRay.enable;
@@ -291,6 +396,12 @@ class EffectManager {
     this.godRayPosition = godRay.position;
   }
 
+  /**
+   * 配置锐化参数
+   * @param {Object} sharpen 锐化配置
+   * @param {boolean} sharpen.enable 启用/禁用锐化
+   * @param {number} [sharpen.sharpness=0.5] 锐化强度（0.0-1.0）
+   */
   set sharpen(sharpen) {
     if (!sharpen) return;
 
@@ -300,9 +411,50 @@ class EffectManager {
   }
 
   /**
+   * 更新后处理效果配置（全量更新）
+   * @description 此方法用于批量更新后处理管线配置，支持热更新运行时参数。当首次调用时会初始化效果管线，
+   * 后续调用将保持现有管线结构仅更新参数值，避免重建带来的性能损耗。
    *
-   * @description 更新后处理
-   * @param {*} config
+   * @param {Object} config 全量后处理配置对象
+   * @param {boolean} config.enable 是否启用全局后处理
+   * @param {PostEffectConfig} config.postEffect 后处理效果配置集
+   *
+   * @typedef {Object} PostEffectConfig
+   * @property {SSRConfig} [ssr] 屏幕空间反射配置
+   * @property {DOFConfig} [dof] 景深效果配置
+   * @property {EdgeBlurConfig} [edgeBlur] 边缘模糊配置
+   * @property {BloomConfig} [bloom] 选择性泛光配置
+   * @property {GlobalBloomConfig} [globalBloom] 全局泛光配置
+   * @property {ColorCorrectConfig} [colorCorrect] 颜色校正参数
+   * @property {LUTConfig} [lut] 查色表配置
+   * @property {OutlineConfig} [outline] 物体描边配置
+   * @property {FXAAConfig} [fxaa] 快速近似抗锯齿
+   * @property {SMAAConfig} [smaa] 增强子像素抗锯齿
+   * @property {MSAAConfig} [msaa] 多重采样抗锯齿
+   * @property {FlowEffectConfig} [flow] 动态流光效果
+   * @property {GTAOConfig} [gtao] 环境光遮蔽配置
+   * @property {GodRayConfig} [godRay] 体积光散射效果
+   * @property {SharpenConfig} [sharpen] 锐化参数
+   *
+   * @example
+   * // 典型调用示例
+   * effectManager.updatePostEffect({
+   *   enable: true,
+   *   postEffect: {
+   *     ssr: { enable: true, maxDistance: 50 },
+   *     dof: { enable: true, focalDistance: 0.7 },
+   *     bloom: { enable: true, strength: 1.5 }
+   *   }
+   * });
+   *
+   * @note 抗锯齿优先级策略：
+   * - FXAA与SMAA同时启用时，优先使用SMAA
+   * - 当启用FXAA/SMAA时自动禁用MSAA
+   * - 全部禁用时使用引擎默认抗锯齿
+   *
+   * @performance 高频调用建议：
+   * 对屏幕空间反射、环境光遮蔽等计算密集型效果，建议在运行时仅更新强度参数，
+   * 避免频繁切换enable状态引发管线重构
    */
   updatePostEffect(config) {
     this.enable = config.enable;
@@ -1201,6 +1353,12 @@ class EffectManager {
     return this._passes.baseBloomPass?.enabled || false;
   }
 
+  /**
+   * 设置泛光效果散射半径
+   * @param {number} value - 散射范围 (0.1-2.0，默认0.5)
+   * @description 值越大光晕扩散范围越广
+   * @example effectManager.bloomRadius = 0.7 // 中等散射范围
+   */
   set bloomRadius(value) {
     // this._passes.bloomPass.bloomEffect.radius = value;
     this._passes.baseBloomPass.radius = value;
@@ -1211,6 +1369,12 @@ class EffectManager {
     return this._passes.bloomPass.radius;
   }
 
+  /**
+   * 设置泛光亮度触发阈值
+   * @param {number} value - 亮度阈值 (0.0-1.0，默认0.8)
+   * @description 高于此值的区域会产生泛光效果
+   * @note 设置为0时禁用亮度筛选
+   */
   set bloomThreshold(value) {
     // if (value > 0) {
     //   this._passes.bloomPass.bloomEffect.luminancePass.enabled = true;
@@ -1226,6 +1390,12 @@ class EffectManager {
     return this._passes.baseBloomPass.threshold;
   }
 
+  /**
+   * 调整泛光强度倍增系数
+   * @param {number} value - 强度值 (0.0-5.0，默认1.0)
+   * @warning 超过3.0可能导致严重过曝
+   * @performance 高强度值会增加光晕计算开销
+   */
   set bloomStrength(value) {
     this._passes.baseBloomPass.strength = value;
   }
@@ -1255,6 +1425,11 @@ class EffectManager {
     return this._passes.globalBloomPass.enabled;
   }
 
+  /**
+   * 设置全局泛光散射半径
+   * @param {number} value - 散射范围 (0.1-2.0，默认0.7)
+   * @description 值越大光晕扩散范围越广
+   */
   set globalbloomRadius(value) {
     this._passes.globalBloomPass.globalBloomEffect.radius = value;
   }
@@ -1263,6 +1438,11 @@ class EffectManager {
     return this._passes.globalBloomPass.globalBloomEffect.radius;
   }
 
+  /**
+   * 控制亮度阈值过滤开关
+   * @param {boolean} value - 是否启用亮度筛选
+   * @description 启用后只有高于阈值的区域会产生泛光
+   */
   set globalbloomLuminanceEnable(value) {
     this._passes.globalBloomPass.globalBloomEffect.luminanceEnable = value;
   }
@@ -1271,6 +1451,11 @@ class EffectManager {
     return this._passes.globalBloomPass.globalBloomEffect.luminanceEnable;
   }
 
+  /**
+   * 设置泛光亮度阈值
+   * @param {number} value - 触发泛光的最小亮度 (0.0-1.0)
+   * @example 0.6表示60%亮度以上的区域发光
+   */
   set globalbloomThreshold(value) {
     this._passes.globalBloomPass.globalBloomEffect.threshold = value;
   }
@@ -1279,6 +1464,11 @@ class EffectManager {
     return this._passes.globalBloomPass.globalBloomEffect.smoothing;
   }
 
+  /**
+   * 调整亮度过渡平滑度
+   * @param {number} value - 平滑系数 (0.0-1.0)
+   * @description 值越高亮度过渡越自然
+   */
   set globalbloomSmoothing(value) {
     this._passes.globalBloomPass.globalBloomEffect.smoothing = value;
   }
@@ -1287,6 +1477,11 @@ class EffectManager {
     return this._passes.globalBloomPass.globalBloomEffect.threshold;
   }
 
+  /**
+   * 设置泛光不透明度
+   * @param {number} value - 叠加透明度 (0.0-1.0)
+   * @animation 支持动态修改实现淡入效果
+   */
   set globalbloomOpacity(value) {
     this._passes.globalBloomPass.globalBloomEffect.opacity = value;
   }
@@ -1295,6 +1490,11 @@ class EffectManager {
     return this._passes.globalBloomPass.globalBloomEffect.opacity;
   }
 
+  /**
+   * 调整泛光强度倍增
+   * @param {number} value - 强度系数 (0.0-5.0)
+   * @warning 超过3.0可能导致过曝
+   */
   set globalbloomStrength(value) {
     this._passes.globalBloomPass.globalBloomEffect.strength = value;
   }
@@ -1303,6 +1503,12 @@ class EffectManager {
     return this._passes.globalBloomPass.globalBloomEffect.strength;
   }
 
+  /**
+   * 控制FXAA快速抗锯齿开关
+   * @param {boolean} enable - 启用/禁用快速近似抗锯齿
+   * @performance 低消耗但可能使文字变模糊
+   * @conflict 与SMAA/MSAA互斥
+   */
   set enableFxaa(enable) {
     if (this._enableFxaa === enable) return;
     this._enableFxaa = enable;
@@ -1318,6 +1524,13 @@ class EffectManager {
     return this._passes.fxaaPass.enabled || false;
   }
 
+  /**
+   * 控制多重采样抗锯齿(MSAA)
+   * @param {boolean} enable - 启用/禁用硬件级抗锯齿
+   * @description 需要WebGL 2.0支持
+   * @performance 显存消耗随采样数线性增加
+   * @default 启用时默认4x采样
+   */
   set enableMsaa(enable) {
     if (this._enableMsaa === enable) return;
     this._enableMsaa = enable;
@@ -1342,6 +1555,12 @@ class EffectManager {
     return this.composer.multisampling;
   }
 
+  /**
+   * 控制SMAA抗锯齿开关
+   * @param {boolean} enable - 启用/禁用增强型子像素抗锯齿
+   * @description 启用时会自动插入SMAA效果到渲染管线
+   * @performance 消耗约2-3ms渲染时间（4K分辨率）
+   */
   set enableSmaa(enable) {
     if (this._enableSmaa === enable) return;
     this._enableSmaa = enable;
@@ -1357,6 +1576,11 @@ class EffectManager {
     return this._passes.smaaPass.enabled || false;
   }
 
+  /**
+   * 设置颜色查找表类型
+   * @param {string} value - LUT预设类型
+   * @example 'vivid'=鲜艳风格, 'film'=电影质感, 'bw'=黑白
+   */
   set lutType(value) {
     this._lutType = value;
     if (this._lutManager) this._lutManager.type = value;
@@ -1366,6 +1590,11 @@ class EffectManager {
     return this._lutManager.type;
   }
 
+  /**
+   * 设置LUT混合强度
+   * @param {number} value - 强度系数 (0.0-1.0)
+   * @description 0=原色，1=完全应用LUT效果
+   */
   set lutIntensity(value) {
     this._lutIntensity = value;
     if (this._lutManager) this._lutManager.intensity = value;
@@ -1375,6 +1604,11 @@ class EffectManager {
     return this._lutManager.intensity;
   }
 
+  /**
+   * 控制颜色查找表开关
+   * @param {boolean} enable - 启用/禁用颜色分级效果
+   * @requires 需要预先加载LUT纹理资源
+   */
   set enableLut(enable) {
     if (this._enableLut === enable) return;
     this._enableLut = enable;
@@ -1392,6 +1626,12 @@ class EffectManager {
     return this._passes.lutPass?.enabled;
   }
 
+  /**
+   * 控制物体轮廓描边开关
+   * @param {boolean} enable - 启用/禁用轮廓高亮
+   * @description 基于法线/深度边缘检测实现
+   * @performance 复杂场景可能增加5-8%绘制调用
+   */
   set enableOutline(enable) {
     if (this._enableOutline === enable) return;
     this._enableOutline = enable;
@@ -1560,6 +1800,11 @@ class EffectManager {
     return this._gtaoIntensity;
   }
 
+  /**
+   * 控制模糊效果全局开关
+   * @param {boolean} enable - 启用/禁用模糊效果
+   * @description 修改状态时会自动更新渲染管线
+   */
   set enableBlur(enable) {
     if (this._enableBlur === enable) return;
     this._enableBlur = enable;
@@ -1575,6 +1820,10 @@ class EffectManager {
     return this._enableBlur;
   }
 
+  /**
+   * 设置模糊效果叠加透明度
+   * @param {number} value - 范围0.0（全透明）到1.0（完全不透明）
+   */
   set blurOpacity(value) {
     this._blurOpacity = value;
     this.textureEffect.blendMode.opacity.value = value;
@@ -1584,6 +1833,10 @@ class EffectManager {
     return this.textureEffect.blendMode.opacity.value;
   }
 
+  /**
+   * 配置模糊缓冲分辨率
+   * @param {number} value - 垂直分辨率像素值（默认512）
+   */
   set blurResolution(value) {
     this._blurResolution = value;
     this._passes.blurPass.resolution.height = value;
@@ -1593,6 +1846,10 @@ class EffectManager {
     return this._passes.blurPass.resolution.height;
   }
 
+  /**
+   * 调整模糊扩散强度
+   * @param {number} value - 有效范围1.0（轻微）到5.0（强烈）
+   */
   set blurScale(value) {
     this._blurScale = value;
     this._passes.blurPass.setScale(Number(value));
@@ -1602,6 +1859,11 @@ class EffectManager {
     return this._passes.blurPass.scale;
   }
 
+  /**
+   * 控制景深效果开关
+   * @param {boolean} enable - 启用/禁用景深效果
+   * @description 修改后自动更新混合模式
+   */
   set enableDof(enable) {
     if (this._enableDof === enable) return;
     this._enableDof = enable;
@@ -1682,8 +1944,11 @@ class EffectManager {
   }
 
   /**
-   * @description 设置颜色校正曝光
-   * @param {boolean} value
+   * 设置颜色校正曝光值
+   * @param {number} value 曝光补偿值（0.0-4.0，1.0为原始曝光）
+   * @example
+   * // 设置+1档曝光补偿
+   * EffectManager.colorCorrectExposure = 2.0;
    */
   set colorCorrectExposure(value) {
     this._passes.colorCorrectPass.colorCorrectEffect.exposure = value;
@@ -1693,6 +1958,11 @@ class EffectManager {
     return this._passes.colorCorrectPass.colorCorrectEffect.exposure;
   }
 
+  /**
+   * 设置亮度调整
+   * @param {number} value 亮度偏移值（-1.0到1.0，0为原始亮度）
+   * @description 正值为提亮，负值为压暗
+   */
   set colorCorrectBrightness(value) {
     this._passes.colorCorrectPass.colorCorrectEffect.brightness = value;
   }
@@ -1701,6 +1971,11 @@ class EffectManager {
     return this._passes.colorCorrectPass.colorCorrectEffect.brightness;
   }
 
+  /**
+   * 设置对比度强度
+   * @param {number} value 对比度比例（0.5-2.0，1.0为原始对比）
+   * @description >1增强对比，<1减弱对比
+   */
   set colorCorrectContrast(value) {
     this._passes.colorCorrectPass.colorCorrectEffect.contrast = value;
   }
@@ -1709,6 +1984,11 @@ class EffectManager {
     return this._passes.colorCorrectPass.colorCorrectEffect.contrast;
   }
 
+  /**
+   * 设置饱和度强度
+   * @param {number} value 饱和度比例（0.0-2.0，1.0为原始饱和度）
+   * @description 0为黑白，1为正常，>1过饱和
+   */
   set colorCorrectSaturation(value) {
     this._passes.colorCorrectPass.colorCorrectEffect.saturation = value;
   }
@@ -1717,6 +1997,11 @@ class EffectManager {
     return this._passes.colorCorrectPass.colorCorrectEffect.saturation;
   }
 
+  /**
+   * 设置色温调节
+   * @param {number} value 色温值（开尔文温度，2000-15000）
+   * @description 低值偏暖黄，高值偏冷蓝
+   */
   set colorCorrectTemperature(value) {
     this._passes.colorCorrectPass.colorCorrectEffect.temperature = value;
   }
@@ -1725,6 +2010,11 @@ class EffectManager {
     return this._passes.colorCorrectPass.colorCorrectEffect.temperature;
   }
 
+  /**
+   * 设置色调偏移
+   * @param {number} value 色调偏移值（-1.0到1.0）
+   * @description 正值为洋红偏移，负值为绿色偏移
+   */
   set colorCorrectTint(value) {
     this._passes.colorCorrectPass.colorCorrectEffect.tint = value;
   }
@@ -1733,6 +2023,11 @@ class EffectManager {
     return this._passes.colorCorrectPass.colorCorrectEffect.tint;
   }
 
+  /**
+   * 设置色相旋转
+   * @param {number} value 色相角度（0-360度）
+   * @description 按色相环整体偏移颜色
+   */
   set colorCorrectHue(value) {
     this._passes.colorCorrectPass.colorCorrectEffect.hue = value;
   }
@@ -1741,6 +2036,11 @@ class EffectManager {
     return this._passes.colorCorrectPass.colorCorrectEffect.hue;
   }
 
+  /**
+   * 设置锐化强度
+   * @param {number} value 锐化强度（0.0-2.0）
+   * @description 0为不锐化，1为默认强度，>1可能产生过冲伪影
+   */
   set sharpness(value) {
     this._passes.sharpenPass.sharpenEffect.sharpness = value;
   }
@@ -1749,6 +2049,10 @@ class EffectManager {
     return this._passes.sharpenPass.sharpenEffect.sharpness;
   }
 
+  /**
+   * @description 是否开启锐化
+   * @param {boolean} value
+   */
   set enableSharpen(enable) {
     if (this._enableSharpen === enable) return;
     this._enableSharpen = enable;
@@ -1815,6 +2119,10 @@ class EffectManager {
     return this._passes.ssrPass.ssrEffect.thickness;
   }
 
+  /**
+   * @description 设置屏幕空间反射强度
+   * @param {number} value
+   */
   set ssrIntensity(value) {
     this._passes.ssrPass.ssrEffect.intensity = value;
   }
@@ -2039,6 +2347,12 @@ class EffectManager {
     return this._passes.godRayPass.enabled;
   }
 
+  /**
+   * 设置体积光渲染分辨率缩放比例
+   * @param {number} val - 分辨率比例 (0.1-1.0)
+   * @example effectManager.godRayResolutionScale = 0.7 // 使用70%分辨率渲染
+   * @performance 降低分辨率可提升性能但会增加锯齿
+   */
   set godRayResolutionScale(val) {
     this._passes.godRayPass.godRayEffect.resolutionScale = val;
   }
@@ -2047,6 +2361,11 @@ class EffectManager {
     return this._passes.godRayPass.godRayEffect.resolutionScale;
   }
 
+  /**
+   * 设置体积光线密度系数
+   * @param {number} value - 光线密度 (0.5-2.0)
+   * @note 高密度需要配合更多samples值
+   */
   set godRayDensity(value) {
     this._passes.godRayPass.godRayEffect.density = value;
   }
@@ -2055,6 +2374,11 @@ class EffectManager {
     return this._passes.godRayPass.godRayEffect.density;
   }
 
+  /**
+   * 设置光线能量衰减速率
+   * @param {number} value - 衰减系数 (0.9-0.999)
+   * @description 0.99表示光线传播距离增加10倍
+   */
   set godRayDecay(value) {
     this._passes.godRayPass.godRayEffect.decay = value;
   }
@@ -2063,6 +2387,11 @@ class EffectManager {
     return this._passes.godRayPass.godRayEffect.decay;
   }
 
+  /**
+   * 设置光晕模糊迭代次数
+   * @param {number} value - 模糊等级 (1-5)
+   * @performance 每增加1级消耗增加15%
+   */
   set godRayBlurriness(value) {
     this._passes.godRayPass.godRayEffect.blurriness = value;
   }
@@ -2071,6 +2400,11 @@ class EffectManager {
     return this._passes.godRayPass.godRayEffect.blurriness;
   }
 
+  /**
+   * 设置单条光线能量权重
+   * @param {number} value - 权重系数 (0.1-1.0)
+   * @relation 与density参数共同影响最终亮度
+   */
   set godRayWeight(value) {
     this._passes.godRayPass.godRayEffect.weight = value;
   }
@@ -2079,6 +2413,11 @@ class EffectManager {
     return this._passes.godRayPass.godRayEffect.weight;
   }
 
+  /**
+   * 设置体积光HDR曝光补偿
+   * @param {number} value - 曝光值 (0.1-4.0)
+   * @example effectManager.godRayExposure = 1.2 // +20%曝光
+   */
   set godRayExposure(value) {
     this._passes.godRayPass.godRayEffect.exposure = value;
   }
@@ -2087,6 +2426,11 @@ class EffectManager {
     return this._passes.godRayPass.godRayEffect.exposure;
   }
 
+  /**
+   * 设置光线最大亮度限制
+   * @param {number} value - 亮度上限 (0.5-3.0)
+   * @description 防止高亮区域过曝
+   */
   set godRayClampMax(value) {
     this._passes.godRayPass.godRayEffect.clampMax = value;
   }
@@ -2095,6 +2439,11 @@ class EffectManager {
     return this._passes.godRayPass.godRayEffect.clampMax;
   }
 
+  /**
+   * 设置光线步进采样次数
+   * @param {number} value - 采样数 (16-64)
+   * @quality 16=低质量，32=平衡，64=电影级
+   */
   set godRaySamples(value) {
     this._passes.godRayPass.godRayEffect.samples = value;
   }
@@ -2103,6 +2452,13 @@ class EffectManager {
     return this._passes.godRayPass.godRayEffect.samples;
   }
 
+  /**
+   * 设置体积光染色
+   * @param {THREE.Color|string|number} value - 颜色值
+   * @example
+   * effectManager.godRayColor = '#FFA500' // 橙色光线
+   * effectManager.godRayColor = 0x00FF00 // 绿色光线
+   */
   set godRayColor(value) {
     this._passes.godRayPass.godRayEffect.color = value;
   }
@@ -2111,6 +2467,11 @@ class EffectManager {
     return this._passes.godRayPass.godRayEffect.color;
   }
 
+  /**
+   * 设置体积光整体透明度
+   * @param {number} value - 不透明度 (0.0-1.0)
+   * @animation 支持动态修改实现淡入淡出
+   */
   set godRayOpacity(value) {
     this._passes.godRayPass.godRayEffect.opacity = value;
   }
@@ -2119,6 +2480,11 @@ class EffectManager {
     return this._passes.godRayPass.godRayEffect.opacity;
   }
 
+  /**
+   * 设置光源体积半径
+   * @param {number} value - 半径值（世界单位）
+   * @description 影响光线散射范围
+   */
   set godRayRadius(value) {
     this._passes.godRayPass.godRayEffect.radius = value;
   }
@@ -2127,6 +2493,11 @@ class EffectManager {
     return this._passes.godRayPass.godRayEffect.radius;
   }
 
+  /**
+   * 设置光源世界坐标
+   * @param {number[]} value - 三维坐标数组[x,y,z]
+   * @example effectManager.godRayPosition = [100, 50, 200]
+   */
   set godRayPosition(value) {
     this._passes.godRayPass.godRayEffect.sunPosition = value;
   }

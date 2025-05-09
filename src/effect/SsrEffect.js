@@ -123,7 +123,11 @@ export default class SSREffect extends Effect {
   }
 
   // initialize(e, t, i) {}
-
+  /**
+   * 更新反射效果参数
+   * @param {THREE.WebGLRenderer} renderer - 渲染器实例
+   * @param {THREE.WebGLRenderTarget} inputBuffer - 输入渲染目标
+   */
   update(e, t) {
     this.uniforms.get('tDiffuse').value = t.texture;
     if (this.selective)
@@ -158,34 +162,34 @@ export default class SSREffect extends Effect {
           child._SSRPassBackupMaterial = child.material;
         }
         // if (this._selects.includes(child)) {
-          if (child.material instanceof Array) {
-            // eslint-disable-next-line no-restricted-syntax
-            for (const t in child.material) {
-              // eslint-disable-next-line no-unused-expressions
-              child.material.disableSSR
-                ? (child.material[t] =
-                    e instanceof InstancedMesh
-                      ? this.metalnessOffInstancedMaterial
-                      : this.metalnessOffMaterial)
-                : (child.material[t] =
-                    child instanceof InstancedMesh
-                      ? this.metalnessOnInstancedMaterial
-                      : this.metalnessOnMaterial);
-            }
-          } else {
+        if (child.material instanceof Array) {
+          // eslint-disable-next-line no-restricted-syntax
+          for (const t in child.material) {
             // eslint-disable-next-line no-unused-expressions
             child.material.disableSSR
-              ? (child.material =
-                  child instanceof InstancedMesh
+              ? (child.material[t] =
+                  e instanceof InstancedMesh
                     ? this.metalnessOffInstancedMaterial
                     : this.metalnessOffMaterial)
-              : (child.material =
+              : (child.material[t] =
                   child instanceof InstancedMesh
                     ? this.metalnessOnInstancedMaterial
                     : this.metalnessOnMaterial);
           }
+        } else {
+          // eslint-disable-next-line no-unused-expressions
+          child.material.disableSSR
+            ? (child.material =
+                child instanceof InstancedMesh
+                  ? this.metalnessOffInstancedMaterial
+                  : this.metalnessOffMaterial)
+            : (child.material =
+                child instanceof InstancedMesh
+                  ? this.metalnessOnInstancedMaterial
+                  : this.metalnessOnMaterial);
         }
-      // } 
+      }
+      // }
       // else {
       //   child.material = child instanceof  InstancedMesh ? this.metalnessOffInstancedMaterial : this.metalnessOffMaterial;
       // }
@@ -226,42 +230,72 @@ export default class SSREffect extends Effect {
     });
   }
 
+  /**
+   * 设置反射效果透明度
+   * @param {number} value 透明度值 (0.0-1.0，默认0.5)
+   * @example effect.opacity = 0.8 // 80%不透明反射
+   */
   set opacity(value) {
     this.uniforms.get('opacity').value = value;
   }
 
+  /** @returns {number} 当前反射透明度值 */
   get opacity() {
     return this.uniforms.get('opacity').value;
   }
 
+  /**
+   * 设置表面厚度检测阈值
+   * @param {number} value 厚度值 (0.0-0.5，默认0.1)
+   * @description 防止光线追踪时自相交，过低值可能导致漏光
+   */
   set thickness(value) {
     this.uniforms.get('thickness').value = value;
   }
 
+  /** @returns {number} 当前厚度检测阈值 */
   get thickness() {
     return this.uniforms.get('thickness').value;
   }
 
+  /**
+   * 设置反射强度（实际绑定透明度uniform）
+   * @param {number} value 强度系数 (0.0-2.0)
+   * @note 此属性与opacity共用同一个uniform
+   */
   set intensity(value) {
     this.uniforms.get('opacity').value = value;
   }
 
+  /** @returns {number} 当前反射强度值 */
   get intensity() {
     return this.uniforms.get('opacity').value;
   }
 
+  /**
+   * 设置最大反射追踪距离
+   * @param {number} value 距离值（世界单位，默认10）
+   * @warning 过高值会显著影响性能
+   */
   set maxDistance(value) {
     this.uniforms.get('maxDistance').value = value;
   }
 
+  /** @returns {number} 当前最大反射距离 */
   get maxDistance() {
     return this.uniforms.get('maxDistance').value;
   }
 
+  /**
+   * 启用/禁用屏幕空间反射效果
+   * @param {boolean} value 是否启用效果
+   * @description 禁用时会跳过所有反射计算
+   */
   set enabled(value) {
     this._enabled = value;
   }
 
+  /** @returns {boolean} 当前效果启用状态 */
   get enabled() {
     return this._enabled;
   }
