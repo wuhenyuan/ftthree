@@ -79,6 +79,14 @@ class DxfLayer {
       group
     });
 
+    group.traverse(el => { 
+      if(el.material) { 
+        el.material.depthTest = true;
+        el.material.depthWrite = true;
+        el.renderOrder = 1;
+       } 
+    })
+
     callback(group);
   }
 
