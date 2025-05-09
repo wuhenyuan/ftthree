@@ -114,9 +114,7 @@ export default class SkyManager extends BaseProxy {
       this.app.renderer,
       this.app.scene,
       this.app.activeCamera,
-      publicPath
-        ? `${publicPath}version-test/assets/scene/skyTextures/`
-        : `./assets/assets/scene/skyTextures/`,
+      publicPath ? `${publicPath}version-test/assets/scene/` : `./assets/assets/scene/`,
       this.app
     );
 

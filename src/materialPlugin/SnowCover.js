@@ -19,7 +19,9 @@ export default class SnowCover extends MaterialPluginBase {
     const tagLoader = new TGALoader();
 
     this.noiseSampler = tagLoader.load(
-      `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`
+      this.app.publicPath
+        ? `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`
+        : `./assets/assets/scene/weather/snowCoverNoise.tga`
     );
     this.noiseSampler.wrapS = RepeatWrapping;
     this.noiseSampler.wrapT = RepeatWrapping;

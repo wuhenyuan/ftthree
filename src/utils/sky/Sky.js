@@ -503,7 +503,7 @@ export default class Sky extends EventDispatcher {
   loadDynamicTextures() {
     const cubeTextureLoader = new CubeTextureLoader();
     const format = '.jpg';
-    const path = this.publicPath;
+    const path = this.publicPath + 'skyTextures/';
     let starsUrls = [
       path + 'stars/stars_px' + format,
       path + 'stars/stars_nx' + format,
