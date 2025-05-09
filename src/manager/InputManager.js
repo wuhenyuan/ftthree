@@ -183,6 +183,10 @@ export default class InputManager {
         );
         // console.log('results', results);
         if (results.length) {
+          
+          if (this.app.transform.mainControls.axis?.length) {
+            this.app.helpers.crossCurve.visible = true;
+          }
           this.app.helpers.updateMouseHelper(results[0]);
         }
 

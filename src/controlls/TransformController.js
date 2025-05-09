@@ -89,7 +89,7 @@ export default class TransformController extends BaseController {
         ) {
           this.app.input.signTransformState(true);
           // this.app.helpers.addMouseHelper(target);
-          this.app.helpers.crossCurve.visible = true;
+          // this.app.helpers.crossCurve.visible = true;
           target.followMouse = true;
           this.mainControls.enabled = false;
         }
