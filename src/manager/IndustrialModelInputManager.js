@@ -208,71 +208,6 @@ export default class IndustrialModelInputManager extends InputManager {
     this.isDragging = false;
   }
 
-  onPointerDown(event) {
-    if (!this.enabled) return;
-    // 检查是否是右键点击
-    if (event.button === 2) {
-      const currentTime = Date.now();
-      if (currentTime - this.lastRightClickTime < 300) {
-        this.onRightDoubleClick(event); // 触发双击事件处理函数
-      }
-      this.lastRightClickTime = currentTime;
-    } else if (event.button === 0) {
-      const currentTime = Date.now();
-      if (currentTime - this.lastLeftClickTime < 300) {
-        this.onLeftDoubleClick(event); // 触发双击事件处理函数
-      }
-
-      this.lastLeftClickTime = currentTime;
-
-      const hitRulerText = this.controller.ruler.onDblclick(event, true);
-      // 接触到文本跳过
-      if (hitRulerText) return;
-
-      // transformControls控制器选中优先级最高
-      if (this.mode !== Mode.Adsorb && this.app.transform.mainControls.axis) {
-        return;
-      }
-
-      this.app.raycaster.addInclude('industrialModel');
-      const results = this.app.raycaster.intersectObjects(event);
-
-      // 新增默认选中target 若target为空，则选中第一个工业对象
-      if (this.target) this.checkInTarget(results);
-
-      if (results.length) {
-        // 非工业对象无法选中
-        if (!results[0].object.isIndustrialModel) return;
-        if (this.target && ObjectUtils.utilsFindParent(results[0].object, o => o === this.target)) {
-          results[0].object = this.target;
-        }
-        this.setMouseButtons(true);
-        this.dragstart = true;
-        this.dragging = false;
-        this.startX = event.clientX;
-        this.startY = event.clientY;
-
-        console.log(results);
-        switch (this.mode) {
-          case Mode.Adsorb:
-            this.update(results[0].object);
-            if (this.activeView === '2D') {
-              this.updateHitPlane(results[0]);
-              this.app.helperManager.gridPlanes.resizeGreenRect(results[0].object);
-            }
-            break;
-          case Mode.Translate:
-          case Mode.Rotate:
-            // 拖入后不执行规则
-            this.update(results[0].object, true, false);
-            break;
-        }
-        this.startPosition = results[0].position.slice(0);
-        this.target.tempPosition = this.target.position.slice(0);
-      }
-    }
-  }
-
   /**
    * 设置Transform控制器模式
    *
@@ -674,7 +609,7 @@ export default class IndustrialModelInputManager extends InputManager {
     }
   }
 
-  intersectPoints() {}
+  intersectPoints() { }
 
   get controller() {
     return this.app.industrialModelController;
@@ -702,9 +637,80 @@ export default class IndustrialModelInputManager extends InputManager {
     // console.log(results);
   }
 
+  onPointerDown(event) {
+    if (!this.enabled) return;
+    // 检查是否是右键点击
+    if (event.button === 2) {
+      const currentTime = Date.now();
+      if (currentTime - this.lastRightClickTime < 300) {
+        this.onRightDoubleClick(event); // 触发双击事件处理函数
+      }
+      this.lastRightClickTime = currentTime;
+    } else if (event.button === 0) {
+      const currentTime = Date.now();
+      if (currentTime - this.lastLeftClickTime < 300) {
+        this.onLeftDoubleClick(event); // 触发双击事件处理函数
+      }
+
+      this.lastLeftClickTime = currentTime;
+
+      const hitRulerText = this.controller.ruler.onDblclick(event, true);
+      // 接触到文本跳过
+      if (hitRulerText) return;
+
+      // transformControls控制器选中优先级最高
+      if (this.mode !== Mode.Adsorb && this.app.transform.mainControls.axis) {
+        return;
+      }
+
+      this.app.raycaster.addInclude('industrialModel');
+      const results = this.app.raycaster.intersectObjects(event);
+
+      // 新增默认选中target 若target为空，则选中第一个工业对象
+      if (this.target) this.checkInTarget(results);
+
+      if (results.length) {
+        // 非工业对象无法选中
+        if (!results[0].object.isIndustrialModel) return;
+        if (this.target && ObjectUtils.utilsFindParent(results[0].object, o => o === this.target)) {
+          results[0].object = this.target;
+        }
+        this.setMouseButtons(true);
+        this.dragstart = true;
+        this.dragging = false;
+        this.startX = event.clientX;
+        this.startY = event.clientY;
+
+        console.log(results);
+        switch (this.mode) {
+          case Mode.Adsorb:
+            this.update(results[0].object);
+            if (this.activeView === '2D') {
+              this.updateHitPlane(results[0]);
+              this.app.helperManager.gridPlanes.resizeGreenRect(results[0].object);
+            }
+            break;
+          case Mode.Translate:
+          case Mode.Rotate:
+            // 拖入后不执行规则
+            // this.update(results[0].object, true, false);
+            break;
+        }
+        this.startPosition = results[0].position.slice(0);
+        this.target.tempPosition = this.target.position.slice(0);
+      }
+    }
+  }
+
   onPointerUp(event) {
     if (!this.enabled || this.app.inputManager.controlActivated || event.button !== 0) return;
     if (this.dragstart) {
+      switch (this.mode) {
+        case Mode.Rotate:
+          // 拖入后不执行规则
+          this.update(results[0].object, true, false);
+          break;
+      }
       this.setMouseButtons();
       this.dragstart = false;
       this.dragging = false;
@@ -743,7 +749,7 @@ export default class IndustrialModelInputManager extends InputManager {
     // console.log(event);
   }
 
-  onDragOver() {}
+  onDragOver() { }
 
   loadModel({ url, name, moveType, event, id, complete }) {
     this.app.create({
