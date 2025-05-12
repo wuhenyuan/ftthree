@@ -47,57 +47,11 @@ export default class DepthRenderer extends EventDispatcher {
     this.depthMaterial = new MeshDepthMaterial();
     this.depthMaterial.depthPacking = RGBADepthPacking; //将深度信息打包到 RGBA 纹理中
     this.depthMaterial.blending = NoBlending;
-    this.depthMaterial.onBeforeCompile = shader => {
-      // console.log(shader);
-      shader.uniforms = UniformsUtils.merge([shader.uniforms, depthShader.uniforms]);
-      shader.fragmentShader = /* glsl */ `
-varying vec2 vUv;
-uniform sampler2D tDepth;
-uniform float nearClip;
-uniform float farClip;
-${shader.fragmentShader}
-					`;
-
-      shader.fragmentShader = shader.fragmentShader.replace(
-        `void main() {`,
-        `
-float getDepth( float fragCoordZ ) {
-    // float fragCoordZ = unpackRGBAToDepth(texture2D( depthSampler, coord ));  // 0~1 
-    float viewZ = perspectiveDepthToViewZ( fragCoordZ, nearClip, farClip );//将深度值转换为视图空间的 z 值。
-    return viewZToOrthographicDepth( viewZ, nearClip, farClip );  // 将视图空间深度转换为正交深度值。
-}
-void main() {
-            `
-      );
-
-      shader.fragmentShader = shader.fragmentShader.replace(
-        `gl_FragColor = packDepthToRGBA( fragCoordZ );`,
-        `gl_FragColor = vec4( vec3( getDepth(fragCoordZ), 0.0, 0.0 ), 1.0 );`
-      );
-
-      this.uniforms = shader.uniforms;
-    };
-    this._oldClearColor = new Color();
-
-    this.depthMaterial.onBeforeRender = (renderer, scene, camera, geometry, object, group) => {
-      const material = object.material;
-      this.depthMaterial.alphaMap = material.alphaMap;
-      this.depthMaterial.alphaTest = material.alphaTest;
-      this.depthMaterial.map = material.map;
-
-      this.depthMaterial.side = material.side;
-
-      this.depthMaterial.clipShadows = material.clipShadows;
-      this.depthMaterial.clippingPlanes = material.clippingPlanes;
-      this.depthMaterial.clipIntersection = material.clipIntersection;
-
-      this.depthMaterial.displacementMap = material.displacementMap;
-      this.depthMaterial.displacementScale = material.displacementScale;
-      this.depthMaterial.displacementBias = material.displacementBias;
-      this.depthMaterial.wireframe = material.wireframe;
-      this.depthMaterial.transparent = material.transparent;
-      this.depthMaterial.opacity = material.opacity;
-    };
+  
+    this._materialCache = {};
+    this.bindOnBeforeCompile(this.depthMaterial);
+    this.bindOnBeforeRender(this.depthMaterial);
+    this.bindGetCurrentMaterial(this.depthMaterial);
 
     // this.skyDepthMaterial = new ShaderMaterial({
     //   fragmentShader: `
@@ -115,6 +69,96 @@ void main() {
     // this.skyDepthMesh = new FullScreenQuad(this.skyDepthMaterial);
   }
 
+   bindGetCurrentMaterial(material) {
+      material.getCurrentMaterial = object => {
+        let result = this.depthMaterial;
+        const objectMaterial = object.material;
+        if (
+          (objectMaterial.displacementMap && objectMaterial.displacementScale !== 0) ||
+          (objectMaterial.alphaMap && objectMaterial.alphaTest > 0) ||
+          (objectMaterial.map && objectMaterial.alphaTest > 0)
+        ) {
+          const key = objectMaterial.uuid;
+  
+          let cachedMaterial = this._materialCache[key];
+          if (cachedMaterial === undefined) {
+            cachedMaterial = material.clone();
+            this.bindOnBeforeCompile(cachedMaterial);
+            this.bindOnBeforeRender(cachedMaterial);
+            this._materialCache[key] = cachedMaterial;
+          }
+  
+          result = cachedMaterial;
+        }
+  
+        result.visible = objectMaterial.visible;
+        result.wireframe = objectMaterial.wireframe;
+  
+        result.side = objectMaterial.side;
+  
+        result.alphaMap = objectMaterial.alphaMap;
+        result.alphaTest = objectMaterial.alphaTest;
+        result.map = objectMaterial.map;
+  
+        result.clippingPlanes = objectMaterial.clippingPlanes;
+        result.clipIntersection = objectMaterial.clipIntersection;
+  
+        result.displacementMap = objectMaterial.displacementMap;
+        result.displacementScale = objectMaterial.displacementScale;
+        result.displacementBias = objectMaterial.displacementBias;
+  
+        result.wireframeLinewidth = objectMaterial.wireframeLinewidth;
+        result.linewidth = objectMaterial.linewidth;
+  
+        result.transparent = objectMaterial.transparent;
+        result.opacity = objectMaterial.opacity;
+  
+        return result;
+      };
+    }
+  
+    bindOnBeforeRender(material) {
+      material.onBeforeRender = () => {
+        if (material.uniforms) {
+          material.uniforms.nearClip.value = this.camera.near;
+          material.uniforms.farClip.value = this.camera.far;
+        }
+      };
+    }
+  
+    bindOnBeforeCompile(material) {
+      material.onBeforeCompile = shader => {
+        // console.log(shader);
+        shader.uniforms = UniformsUtils.merge([shader.uniforms, depthShader.uniforms]);
+        shader.fragmentShader = /* glsl */ `
+        varying vec2 vUv;
+        uniform sampler2D tDepth;
+        uniform float nearClip;
+        uniform float farClip;
+        ${shader.fragmentShader}
+            `;
+  
+        shader.fragmentShader = shader.fragmentShader.replace(
+          `void main() {`,
+          `
+          float getDepth( float fragCoordZ ) {
+              // float fragCoordZ = unpackRGBAToDepth(texture2D( depthSampler, coord ));  // 0~1
+              float viewZ = perspectiveDepthToViewZ( fragCoordZ, nearClip, farClip ); 
+              return viewZToOrthographicDepth( viewZ, nearClip, farClip ); 
+          }
+          void main() {
+              `
+        );
+  
+        shader.fragmentShader = shader.fragmentShader.replace(
+          `gl_FragColor = packDepthToRGBA( fragCoordZ );`,
+          `gl_FragColor = vec4( vec3( getDepth(fragCoordZ), 0.0, 0.0 ), 1.0 );`
+        );
+  
+        material.uniforms = shader.uniforms;
+      };
+    }
+
   addIgnoreMeshList(mesh) {
     if ((mesh && mesh.isMesh && !this._ignoreMeshList.includes(mesh)) || mesh.isProxy) {
       this._ignoreMeshList.push(mesh);
@@ -125,10 +169,10 @@ void main() {
     const { renderer } = this;
     this.scene.overrideMaterial = this.depthMaterial;
 
-    if (this.uniforms) {
-      this.uniforms.nearClip.value = this.camera.near;
-      this.uniforms.farClip.value = this.camera.far;
-    }
+    // if (this.uniforms) {
+    //   this.uniforms.nearClip.value = this.camera.near;
+    //   this.uniforms.farClip.value = this.camera.far;
+    // }
 
     renderer.getClearColor(this._oldClearColor);
     const oldClearAlpha = renderer.getClearAlpha();
