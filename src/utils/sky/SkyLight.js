@@ -28,7 +28,7 @@ export default class SkyLight extends LightProxy {
     this.absolutePosition = new Vector3();
     this._mapSize = 4096;
     this.node.shadow.mapSize.set(this._mapSize, this._mapSize);
-    this.initLensFlare();
+    // this.initLensFlare();
     this.isLock = true;
     this.isSunLight = true;
     window.sunLight = this;

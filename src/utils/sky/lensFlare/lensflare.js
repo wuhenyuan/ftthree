@@ -95,7 +95,8 @@ ThreeLensFlare.Shader = {
     cloudEnabled: { value: null },
     textureSampler: { value: null },
     skySampler: { value: null },
-    depthSampler: { value: null }
+    depthSampler: { value: null },
+    scale: { value: 1 }
     // exposureSampler: { value: null }
   },
 
@@ -126,6 +127,7 @@ ThreeLensFlare.Shader = {
   uniform sampler2D textureSampler;
   uniform sampler2D skySampler;
   uniform sampler2D depthSampler;
+  uniform float scale;
   // uniform sampler2D exposureSampler;
 
 
@@ -141,7 +143,7 @@ ThreeLensFlare.Shader = {
       newColor *= 1.0 - cloudDensity;
 
       vec4 baseColor = texture2D( textureSampler, vUV );
-      gl_FragColor = baseColor * newColor;
+      gl_FragColor = baseColor * newColor * vec4(vec3(scale), 1.0);
 
       // float exposure = texture2D( exposureSampler, vec2( 0.5 ) ).r;
       float exposure = 1.0;

@@ -9,6 +9,7 @@ export class LensFlareSystem extends Object3D {
     this._lensFlares = [];
     this.borderLimit = 300;
     this._viewportBorder = 0;
+    this.scaleSize = 1;
     this.size = new Vector2();
     // this.createDrawMesh();
   }
@@ -243,6 +244,7 @@ export class LensFlareSystem extends Object3D {
         1
       );
 
+      flare.material.uniforms.scale.value = this.scaleSize;
       flare.material.uniforms.viewportMatrix.value = viewportMatrix;
       flare.material.uniforms.sunUV.value = sunUV;
       flare.material.uniforms.cloudEnabled.value = this.app.sky.sky.cloud._enabled;

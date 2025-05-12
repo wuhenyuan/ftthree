@@ -467,7 +467,9 @@ export default class SkyManager extends BaseProxy {
     const y = Math.sin(sunRad);
     const direction = new Vector3(-Math.cos(sunRad), y, Math.sin(azimuthRad)).normalize();
 
-    const scale = MathUtils.clamp((y / 3) * lensflareIntensity, 0, 1);
+    // eslint-disable-next-line no-restricted-properties
+    const boosted = Math.pow(Math.max(y, 0), 0.6); // 提升清晨亮度
+    const scale = MathUtils.clamp(boosted * lensflareIntensity, 0, 1);
     this.updateLensflare({ intensity: scale });
 
     // this.sky.sunLight.lastDirection.copy(direction);
