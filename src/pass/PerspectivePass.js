@@ -1,4 +1,11 @@
-import { ShaderMaterial, WebGLRenderTarget, RGBAFormat, HalfFloatType, LinearFilter } from 'three';
+import {
+  ShaderMaterial,
+  WebGLRenderTarget,
+  RGBAFormat,
+  HalfFloatType,
+  LinearFilter,
+  NoBlending
+} from 'three';
 
 import { Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
@@ -30,6 +37,7 @@ export default class PerspectivePass extends Pass {
           textureSampler: { value: null },
           aerialPerspectiveSampler: { value: null }
         },
+        blending: NoBlending,
         vertexShader: `
         varying vec2 vUV;
         void main() {
@@ -95,6 +103,7 @@ export default class PerspectivePass extends Pass {
 
     this.fsQuad.material.uniforms.aerialPerspectiveSampler.value =
       this.aerialPerspectivePassLUT.texture;
+    // renderer.clear();
     renderer.setRenderTarget(writeBuffer);
     this.fsQuad.render(renderer);
   }
