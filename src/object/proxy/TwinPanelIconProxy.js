@@ -7,6 +7,7 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
   constructor(app, params) {
     super(app, params);
     this.isIcon = false;
+    this.isTwinIcon = false;
     this.isTwinPanelIcon = true;
     this._removed = false;
     this._styleType = StyleMappingType[this.constructor.type]; // 当前样式类型， 需设置useStyle为true
@@ -43,6 +44,7 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
   }
 
   set componentDom(value) {
+    this.componentDom?.remove();
     this.node.componentDom = value;
   }
 
