@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..91f2b0a 100644
+index 6a6e12a..57b6464 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -87,6 +87,8 @@ const LinearMipMapLinearFilter = 1008;
@@ -812,7 +812,7 @@ index 6a6e12a..91f2b0a 100644
 +					if (overrideMaterial.isOverrideSyncSize && overrideMaterial.side !== material.side) {
 +						overrideMaterial.side = material.side;
 +					}
-+					material = overrideMaterial;
++					material = overrideMaterial.getCurrentMaterial ?  overrideMaterial.getCurrentMaterial(object) : overrideMaterial;
 +					
 +
 +				}
