@@ -48,6 +48,7 @@ export default class DepthRenderer extends EventDispatcher {
     this.depthMaterial.depthPacking = RGBADepthPacking; //将深度信息打包到 RGBA 纹理中
     this.depthMaterial.blending = NoBlending;
   
+    this._oldClearColor = new Color();
     this._materialCache = {};
     this.bindOnBeforeCompile(this.depthMaterial);
     this.bindOnBeforeRender(this.depthMaterial);
