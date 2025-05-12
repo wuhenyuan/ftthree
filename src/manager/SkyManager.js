@@ -79,9 +79,9 @@ const Config = {
   erosionFactor: 1, // 云层侵蚀度
   erosionScale: 80, // 寝室重复度
 
-  cirrusCloudy: 1, // 卷云占比
+  cirrusCloudy: 0, // 卷云占比
   cirrusType: 0, // 0, 0.5, 1,卷云类型 条纹状， 絮状，点状
-  cirrusRain: 1, // 卷云密度
+  cirrusRain: 0, // 卷云密度
   scatteringTint: '#000000',
   cloudStandaloneWindControl: 'true', // 独立风场
   cloudWindSpeed: 50, // 风速
