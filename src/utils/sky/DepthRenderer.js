@@ -133,6 +133,30 @@ export default class DepthRenderer extends EventDispatcher {
         `gl_FragColor = vec4( vec3( getDepth(fragCoordZ), 0.0, 0.0 ), 1.0 );`
       );
 
+      shader.fragmentShader = shader.fragmentShader.replace(
+        `#if DEPTH_PACKING == 3200
+	uniform float opacity;
+#endif
+`,
+        `
+        #if DEPTH_PACKING == 3200 || DEPTH_PACKING == 3201
+	uniform float opacity;
+#endif
+
+        `
+      );
+
+      shader.fragmentShader = shader.fragmentShader.replace(
+        `#if DEPTH_PACKING == 3200
+		diffuseColor.a = opacity;
+	#endif`,
+        `
+        #if DEPTH_PACKING == 3200 || DEPTH_PACKING == 3201
+          diffuseColor.a = opacity; 
+        #endif
+        `
+      );
+
       material.uniforms = shader.uniforms;
     };
   }
