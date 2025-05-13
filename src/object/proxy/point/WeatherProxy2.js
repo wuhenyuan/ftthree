@@ -286,6 +286,13 @@ export default class WeatherProxy2 extends BaseProxy {
         const { material } = el;
         // console.log('materialName', material.name);
         if (
+          material._pluginManager &&
+          material._pluginManager.pluginInstalled(`${pluginNames[0]}Plugin`)
+        ) {
+          return;
+        }
+        
+        if (
           material &&
           material.name !== 'GPUComputationShader' &&
           !material.isSpriteMaterial &&

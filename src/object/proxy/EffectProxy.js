@@ -1,3 +1,4 @@
+/* eslint-disable import/extensions */
 import { Plane } from 'three';
 import { ContraryY } from '../../constants';
 // eslint-disable-next-line import/no-cycle
@@ -48,6 +49,12 @@ export default class EffectProxy extends RevealProxy {
           const fogPlugin = el.material._pluginManager.getPluginByName('FogPlugin');
           if (fogPlugin) {
             fogPlugin.isEnabled = value;
+          }
+        } else {
+          RegisterMaterialPlugin.register(el.material, 'Fogs', this.app);
+          const fp = el.material._pluginManager.getPluginByName('FogPlugin');
+          if (fp) {
+            fp.isEnabled = value;
           }
         }
       }
@@ -131,6 +138,12 @@ export default class EffectProxy extends RevealProxy {
           if (snowCoverPlugin) {
             snowCoverPlugin.isEnabled = value;
           }
+        } else {
+          RegisterMaterialPlugin.register(el.material, 'SnowCover', this.app);
+          const sp = el.material._pluginManager.getPluginByName('SnowCoverPlugin');
+          if (sp) {
+            sp.isEnabled = value;
+          }
         }
       }
     });
@@ -146,7 +159,7 @@ export default class EffectProxy extends RevealProxy {
    */
   set rainCover(value) {
     this.node.traverse(el => {
-      if (el.isMesh) {
+      if (el.isMesh && el.material) {
         if (
           el.material._pluginManager &&
           el.material._pluginManager.pluginInstalled('RainCoverPlugin')
@@ -154,6 +167,12 @@ export default class EffectProxy extends RevealProxy {
           const rainCoverPlugin = el.material._pluginManager.getPluginByName('RainCoverPlugin');
           if (rainCoverPlugin) {
             rainCoverPlugin.isEnabled = value;
+          }
+        } else {
+          RegisterMaterialPlugin.register(el.material, 'RainCover', this.app);
+          const rp = el.material._pluginManager.getPluginByName('RainCoverPlugin');
+          if (rp) {
+            rp.isEnabled = value;
           }
         }
       }
@@ -477,6 +496,10 @@ export default class EffectProxy extends RevealProxy {
       this.resetProperty('disableSSR', data);
       this.resetProperty('leavesSway', data);
       this.resetProperty('branchesSway', data);
+      this.resetProperty('fogs', data);
+      this.resetProperty('snowCover', data);
+      this.resetProperty('rainCover', data);
+
       // this.glow = data.glow;
       // this.clippingModel = data.displayMode;
     }
