@@ -589,7 +589,16 @@ export default class ModelProxy extends EffectProxy {
       nodeInstance = cacheNode[obj._url];
     } else {
       cacheNode[obj._url] = this.node;
+      cacheNode[obj._url].userData.initialTransform = {
+        position: this.node.position.clone(),
+        scale: this.node.scale.clone(),
+        rotation: this.node.rotation.clone()
+      };
     }
+
+    nodeInstance.position.copy(cacheNode[obj._url].userData.initialTransform.position);
+    nodeInstance.scale.copy(cacheNode[obj._url].userData.initialTransform.scale);
+    nodeInstance.rotation.copy(cacheNode[obj._url].userData.initialTransform.rotation);
 
     if (source.node.parent && !source.parent) source.objects.addObject(obj); // add scene
     obj.isInstanced = true;
