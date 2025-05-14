@@ -478,7 +478,7 @@ export default class IconNode extends BaseNode {
       this.css3d = css3d;
       this.add(css3d);
 
-      this.setFollowCamera('all');
+      this.setFollowCamera(this.followCamera);
       css3d.rotation2D = 0;
 
       this.bindEvent();
@@ -569,6 +569,7 @@ export default class IconNode extends BaseNode {
    */
   setCenter(value) {
     const iconContainer = this.css3d.element.querySelector('.icon-container');
+    if (!iconContainer) return;
     this.center = value;
     if (this.center === 'bottom') {
       this.setCssStyle(iconContainer, {
