@@ -424,9 +424,9 @@ export default class ModelProxy extends EffectProxy {
 
     this.attachModel(source.node.model, source.node.model.animations);
     this.deserializeAfterReady(source, true);
-    
+
     // 同步加入同一父级代理下
-    if (source.parent) source.parent.add(this); 
+    if (source.parent) source.parent.add(this);
 
     return this;
   }
@@ -444,7 +444,8 @@ export default class ModelProxy extends EffectProxy {
       textLayer,
       guassianLayer,
       intsanceLayer,
-      twinIconLayer
+      twinIconLayer,
+      twinPanelIconLayer
     } = this.app.objects;
     const allChildren = [
       modelLayer,
@@ -455,7 +456,8 @@ export default class ModelProxy extends EffectProxy {
       textLayer,
       guassianLayer,
       intsanceLayer,
-      twinIconLayer
+      twinIconLayer,
+      twinPanelIconLayer
     ]
       .map(layers => layers.children)
       .flat();

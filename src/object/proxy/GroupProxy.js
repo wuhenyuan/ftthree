@@ -135,6 +135,8 @@ export default class GroupProxy extends LayerProxy {
       this.objects.entityLayer.add(object);
     } else if (object.isTwinIconNode) {
       this.objects.twinIconLayer.add(object);
+    } else if (object.isTwinPanelIconNode) {
+      this.objects.twinPanelIconLayer.add(object);
     } else if (object.isIconNode) {
       this.objects.iconLayer.add(object);
     }
@@ -196,7 +198,7 @@ export default class GroupProxy extends LayerProxy {
     });
 
     // 同步加入同一父级代理下
-    if (source.parent) source.parent.add(this); 
+    if (source.parent) source.parent.add(this);
 
     return this;
   }
