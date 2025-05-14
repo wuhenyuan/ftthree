@@ -6,7 +6,7 @@ export default class Fogs extends MaterialPluginBase {
   static type = 'Fogs';
 
   constructor(app, material) {
-    super(app, material, 'FogPlugin', 1000, { FOGS: !1 });
+    super(app, material, 'FogsPlugin', 1000, { FOGS: !1 });
     this.isEnabled = true;
     this.app = app;
   }
@@ -28,7 +28,7 @@ export default class Fogs extends MaterialPluginBase {
   }
 
   getClassName() {
-    return 'FogPlugin';
+    return 'FogsPlugin';
   }
 
   getUniforms() {

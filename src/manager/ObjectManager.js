@@ -449,7 +449,7 @@ export default class ObjectManager {
       const pluginManager = material._pluginManager;
       const weatherPlugins = pluginMap[weatherType];
 
-      if (!pluginManager || !pluginManager.pluginInstalled('FogPlugin')) {
+      if (!pluginManager || !pluginManager.pluginInstalled('FogsPlugin')) {
         RegisterMaterialPlugin.register(material, 'Fogs', this.app);
       }
 
@@ -496,8 +496,8 @@ export default class ObjectManager {
       }
 
       const pluginManager = material._pluginManager;
-      if (pluginManager.pluginInstalled('FogPlugin'))
-        pluginManager.getPluginByName('FogPlugin').isEnabled = false;
+      if (pluginManager.pluginInstalled('FogsPlugin'))
+        pluginManager.getPluginByName('FogsPlugin').isEnabled = false;
       if (pluginManager.pluginInstalled('RainCoverPlugin'))
         pluginManager.getPluginByName('RainCoverPlugin').isEnabled = false;
       if (pluginManager.pluginInstalled('SnowCoverPlugin'))

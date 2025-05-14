@@ -201,6 +201,7 @@ export default class SkyManager extends BaseProxy {
     this.initFogsParams();
     this.createLensflare();
     this.update(params);
+    this.updateFog()
     // console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
   }
@@ -286,6 +287,10 @@ export default class SkyManager extends BaseProxy {
     this.app.scene.traverse(el => {
       if (el.isMesh) {
         const { material } = el;
+
+        if (material._pluginManager && material._pluginManager.pluginInstalled(`FogsPlugin`)) {
+          return;
+        }
         if (
           !material ||
           material.isShaderMaterial ||
@@ -294,7 +299,7 @@ export default class SkyManager extends BaseProxy {
         ) {
           return;
         }
-        if (!material._pluginManager || !material._pluginManager.pluginInstalled(`FogPlugin`)) {
+        if (!material._pluginManager || !material._pluginManager.pluginInstalled(`FogsPlugin`)) {
           RegisterMaterialPlugin.register(material, 'Fogs', this.app);
         }
       }

@@ -42,21 +42,44 @@ export default class EffectProxy extends RevealProxy {
     this._branchesSway = false;
   }
 
+  // set fogs(value) {
+  //   this.node.traverse(el => {
+  //     if (el.isMesh && el.material) {
+  //       if (el.material._pluginManager && el.material._pluginManager.pluginInstalled('FogsPlugin')) {
+  //         const fogsPlugin = el.material._pluginManager.getPluginByName('FogsPlugin');
+  //         if (fogsPlugin) {
+  //           fogsPlugin.isEnabled = value;
+  //         }
+  //       } else {
+  //         RegisterMaterialPlugin.register(el.material, 'Fogs', this.app);
+  //         const fp = el.material._pluginManager.getPluginByName('FogsPlugin');
+  //         if (fp) {
+  //           fp.isEnabled = value;
+  //         }
+  //       }
+  //     }
+  //   });
+  //   this._fogs = value;
+  // }
+
   set fogs(value) {
     this.node.traverse(el => {
       if (el.isMesh && el.material) {
-        if (el.material._pluginManager && el.material._pluginManager.pluginInstalled('FogPlugin')) {
-          const fogPlugin = el.material._pluginManager.getPluginByName('FogPlugin');
-          if (fogPlugin) {
-            fogPlugin.isEnabled = value;
+        const materials = Array.isArray(el.material) ? el.material : [el.material];
+        materials.forEach(mat => {
+          if (mat._pluginManager && mat._pluginManager.pluginInstalled('FogsPlugin')) {
+            const fogsPlugin = mat._pluginManager.getPluginByName('FogsPlugin');
+            if (fogsPlugin) {
+              fogsPlugin.isEnabled = value;
+            }
+          } else {
+            RegisterMaterialPlugin.register(mat, 'Fogs', this.app);
+            const fp = mat._pluginManager?.getPluginByName('FogsPlugin');
+            if (fp) {
+              fp.isEnabled = value;
+            }
           }
-        } else {
-          RegisterMaterialPlugin.register(el.material, 'Fogs', this.app);
-          const fp = el.material._pluginManager.getPluginByName('FogPlugin');
-          if (fp) {
-            fp.isEnabled = value;
-          }
-        }
+        });
       }
     });
     this._fogs = value;
@@ -128,6 +151,8 @@ export default class EffectProxy extends RevealProxy {
    * @description 设置/获取对象是否开启雪覆盖效果
    */
   set snowCover(value) {
+    this._snowCover = value;
+    if (this.app.sky.weatherGlobalConfig.weather.weatherType !== 'snow') return;
     this.node.traverse(el => {
       if (el.isMesh && el.material) {
         if (
@@ -147,7 +172,6 @@ export default class EffectProxy extends RevealProxy {
         }
       }
     });
-    this._snowCover = value;
   }
 
   get snowCover() {
@@ -158,6 +182,8 @@ export default class EffectProxy extends RevealProxy {
    * @description 设置/获取对象是否开启雨覆盖效果
    */
   set rainCover(value) {
+    this._rainCover = value;
+    if (this.app.sky.weatherGlobalConfig.weather.weatherType !== 'rain') return;
     this.node.traverse(el => {
       if (el.isMesh && el.material) {
         if (
@@ -177,7 +203,6 @@ export default class EffectProxy extends RevealProxy {
         }
       }
     });
-    this._rainCover = value;
   }
 
   get rainCover() {
