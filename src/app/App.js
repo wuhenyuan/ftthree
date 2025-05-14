@@ -366,7 +366,7 @@ class App {
           }
         });
         effectManagerEnable = scope.EffectManager.enable;
-        axesVisible = scope.helperManager.axes.node.visible;
+        axesVisible = scope.helperManager.axes.visible;
         scope.EffectManager.enable = false;
         scope.helperManager.axes.visible = false;
         scope.renderer.domElement.parentNode.style.display = `none`;
@@ -380,7 +380,7 @@ class App {
           }
         });
         scope.EffectManager.enable = effectManagerEnable;
-        scope.helperManager.axes.visible = axesVisible;
+        // scope.helperManager.axes.visible = axesVisible;
         scope.renderer.domElement.parentNode.style.display = `block`;
         scope.CSS3DRenderer.domElement.style.zIndex = 0;
       }
