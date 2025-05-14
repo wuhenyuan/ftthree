@@ -138,8 +138,8 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
             setTimeout(() => {
               obj.industrialParent = industrialParent;
               const currRule = this.app.industrialRules.rules[obj.url];
-              const { adsorptionRule } = currRule;
-              if (adsorptionRule) {
+              if (currRule?.adsorptionRule) {
+                const { adsorptionRule } = currRule;
                 const adsorption = this.app.industrialRules.getAdsorptionData(
                   adsorptionRule,
                   industrialParent.url,
