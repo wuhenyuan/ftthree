@@ -35,14 +35,24 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
     return this._subType;
   }
 
+  set twinId(value) {
+    this.node.twinId = value;
+  }
+
+  get twinId() {
+    return this.node.twinId;
+  }
+
   async deserialize(data) {
     super.deserialize(data);
     this.resetProperty('subType', data);
+    this.resetProperty('twinId', data);
   }
 
   copy(source, params) {
     super.copy(source, params);
     this.subType = source.subType;
+    this.twinId = undefined;
 
     return this;
   }
