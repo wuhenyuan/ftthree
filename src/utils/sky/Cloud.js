@@ -134,7 +134,7 @@ export default class Cloud extends EventDispatcher {
     this._subPixelIndex = null;
 
     this.lowestCloudAltitude = 1500;
-    this.cloudThickness = 80000;
+    this.cloudThickness = 4000;
     this.globalWindSpeed = 1e3;
 
     this._sky.addEventListener(_skyTypeChanged.type, () => {

@@ -68,23 +68,23 @@ const Config = {
   cloudQuality: 0, // 0,1,2, low, mid, hig
   // primarySteps: 48,
   // lightSteps: 8,
-  cloudAltitude: 1500,
-  cloudThickness: 4e3,
+  cloudAltitude: 0, // 1500
+  cloudThickness: 0, // 4e3
   cloudControl: 'simple', // 'simple', 'advanced'
-  cloudy: 0.5, // 云层占比
+  cloudy: 0, // 云层占比0.5
   useDensityMap: false, // 是否使用云图
-  densityMultiplier: 0.35, // 云层密度
-  shapeCoverage: 0.6, // 云层覆盖
-  shapeScale: 3.5, // 云层重复度
-  erosionFactor: 1, // 云层侵蚀度
-  erosionScale: 80, // 寝室重复度
+  densityMultiplier: 0, // 云层密度0.35
+  shapeCoverage: 0, // 云层覆盖 0.6
+  shapeScale: 0, // 云层重复度3.5
+  erosionFactor: 0, // 云层侵蚀度1
+  erosionScale: 0, // 寝室重复度80
 
   cirrusCloudy: 0, // 卷云占比
   cirrusType: 0, // 0, 0.5, 1,卷云类型 条纹状， 絮状，点状
   cirrusRain: 0, // 卷云密度
   scatteringTint: '#000000',
   cloudStandaloneWindControl: 'true', // 独立风场
-  cloudWindSpeed: 50, // 风速
+  cloudWindSpeed: 0, // 风速 50
   cloudWindDirection: 0, // 风向
   castCloudShadow: false, // 云影
 
@@ -201,7 +201,7 @@ export default class SkyManager extends BaseProxy {
     this.initFogsParams();
     this.createLensflare();
     this.update(params);
-    this.updateFog()
+    this.updateFog();
     // console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
   }

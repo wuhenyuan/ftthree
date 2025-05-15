@@ -7,6 +7,7 @@ import {
   ShaderMaterial,
   UniformsUtils,
   Vector2,
+  NoBlending,
   Vector3,
   WebGLRenderTarget
 } from 'three';
@@ -44,20 +45,45 @@ class LightBloomPass extends Pass {
             vUV = uv;
         }
         `,
-        name: 'lightBloomPass'
+        name: 'lightBloomPass',
         // transparent: true
         // blending: AdditiveBlending
+        blending: NoBlending
       })
     );
     this.enabled = false;
+    this._oldClearColor = new Color();
   }
 
   render(renderer, inputBuffer, outputBuffer /* , deltaTime, maskActive */) {
+    renderer.getClearColor(this._oldClearColor);
+    const oldClearAlpha = renderer.getClearAlpha();
+    const oldAutoClear = renderer.autoClear;
+    const oldBackground = this.scene.background;
+    const oldMatrixWorldAutoUpdate = this.scene.matrixWorldAutoUpdate;
+    const oldShadowMapEnabled = renderer.shadowMap.enabled;
+
+    renderer.autoClear = false;
+    renderer.setClearColor(0xff0000);
+    renderer.setClearAlpha(1.0);
+    this.scene.background = null;
+    this.scene.matrixWorldAutoUpdate = false;
+
     this._bloomPostProcess.render(renderer, inputBuffer, outputBuffer);
+
     bloomUniform.uniforms.textureSampler.value = inputBuffer.texture;
     bloomUniform.uniforms.bloomSampler.value = this._bloomPostProcess.getOutputTexture();
     renderer.setRenderTarget(outputBuffer);
+    renderer.clear();
     this.fsQuad.render(renderer);
+
+    this.scene.overrideMaterial = null;
+    renderer.setClearColor(this._oldClearColor);
+    renderer.setClearAlpha(oldClearAlpha);
+    renderer.autoClear = oldAutoClear;
+    this.scene.background = oldBackground;
+    this.scene.matrixWorldAutoUpdate = oldMatrixWorldAutoUpdate;
+    renderer.shadowMap.enabled = oldShadowMapEnabled;
   }
 
   /**

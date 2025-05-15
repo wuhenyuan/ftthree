@@ -7,7 +7,8 @@ import {
   WebGLRenderTarget,
   Matrix4,
   SRGBColorSpace,
-  AdditiveBlending
+  AdditiveBlending,
+  NoBlending
 } from 'three';
 
 import { CopyMaterial, Pass } from 'postprocessing';
@@ -79,7 +80,7 @@ export default class LightShaftPass extends Pass {
         },
         depthTest: false,
         // transparent: true,/
-        // blending: AdditiveBlending,
+        blending: NoBlending,
         vertexShader,
         fragmentShader: LightShaftFragShader
       })
