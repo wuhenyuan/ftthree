@@ -207,7 +207,7 @@ export default class VolumetricFog {
 
     // this._fogMesh = new Mesh(getFSGeometry());
     this._fogMesh = new FullScreenQuad();
-    this.scene.add(this._fogMesh);
+    // this.scene.add(this._fogMesh);
 
     // Initialize FullScreenQuad and compute shader material
     this._computeFogVolumnParamsWrapper = new FullScreenQuad(
