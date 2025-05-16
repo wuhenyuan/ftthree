@@ -15,7 +15,7 @@ import {
   Euler,
   TextureLoader
 } from 'three';
-import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter';
 import registerProxy from '../object/proxy';
 import registerNode from '../object/node';
 // eslint-disable-next-line import/no-cycle
