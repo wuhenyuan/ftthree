@@ -162,6 +162,7 @@ export default class WeatherProxy2 extends BaseProxy {
     }
 
     this._weatherType = value;
+    if (this.app.skyManager) this.app.skyManager.weatherGlobalConfig.weather.weatherType = value;
 
     // this.globalWindSpeed = globalWindSpeed;
     // this.globalWindDirection = globalWindDirection;
@@ -286,13 +287,6 @@ export default class WeatherProxy2 extends BaseProxy {
     this.app.scene.traverse(el => {
       if (el.isMesh) {
         const { material } = el;
-        // console.log('materialName', material.name);
-        if (
-          material._pluginManager &&
-          material._pluginManager.pluginInstalled(`${pluginNames[0]}Plugin`)
-        ) {
-          return;
-        }
 
         if (
           material &&
@@ -308,8 +302,22 @@ export default class WeatherProxy2 extends BaseProxy {
               RegisterMaterialPlugin.register(material, pluginNames, this.app);
             }
             registeredMaterials.add(material);
+
+            if (el.userData && el.userData.__pId) {
+              const obj = this.app.getObjectById(el.userData.__pId);
+              if (obj && coverType in obj && typeof obj[coverType] === 'boolean') {
+                const plugin = material._pluginManager.getPluginByName(`${pluginNames[0]}Plugin`);
+                if (plugin) {
+                  plugin.isEnabled = obj[coverType];
+                }
+              }
+            }
+
+            material.needsUpdate = true;
           }
         }
+
+        
       }
     });
   }
@@ -343,6 +351,7 @@ export default class WeatherProxy2 extends BaseProxy {
             needsPluginInstallation = true;
           }
         }
+
       }
     });
 

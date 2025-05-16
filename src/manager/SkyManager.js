@@ -301,6 +301,17 @@ export default class SkyManager extends BaseProxy {
         }
         if (!material._pluginManager || !material._pluginManager.pluginInstalled(`FogsPlugin`)) {
           RegisterMaterialPlugin.register(material, 'Fogs', this.app);
+
+
+          if (el.userData && el.userData.__pId) {
+            const obj = this.app.getObjectById(el.userData.__pId);
+            if (obj && 'fogs' in obj && typeof obj.fogs === 'boolean') {
+              const plugin = material._pluginManager.getPluginByName(`FogsPlugin`);
+              if (plugin) {
+                plugin.isEnabled = obj.fogs;
+              }
+            }
+          }
         }
       }
     });

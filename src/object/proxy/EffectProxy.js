@@ -6,6 +6,7 @@ import RevealProxy from './RevealProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
 import { Layers as LayerEnum } from '../../enum';
 import RegisterMaterialPlugin from '../../materialPlugin/index';
+import { _sceneLoadingEvent } from '../../events';
 
 /**
  * 样式类型集
@@ -42,26 +43,6 @@ export default class EffectProxy extends RevealProxy {
     this._branchesSway = false;
   }
 
-  // set fogs(value) {
-  //   this.node.traverse(el => {
-  //     if (el.isMesh && el.material) {
-  //       if (el.material._pluginManager && el.material._pluginManager.pluginInstalled('FogsPlugin')) {
-  //         const fogsPlugin = el.material._pluginManager.getPluginByName('FogsPlugin');
-  //         if (fogsPlugin) {
-  //           fogsPlugin.isEnabled = value;
-  //         }
-  //       } else {
-  //         RegisterMaterialPlugin.register(el.material, 'Fogs', this.app);
-  //         const fp = el.material._pluginManager.getPluginByName('FogsPlugin');
-  //         if (fp) {
-  //           fp.isEnabled = value;
-  //         }
-  //       }
-  //     }
-  //   });
-  //   this._fogs = value;
-  // }
-
   set fogs(value) {
     this.node.traverse(el => {
       if (el.isMesh && el.material) {
@@ -71,12 +52,6 @@ export default class EffectProxy extends RevealProxy {
             const fogsPlugin = mat._pluginManager.getPluginByName('FogsPlugin');
             if (fogsPlugin) {
               fogsPlugin.isEnabled = value;
-            }
-          } else {
-            RegisterMaterialPlugin.register(mat, 'Fogs', this.app);
-            const fp = mat._pluginManager?.getPluginByName('FogsPlugin');
-            if (fp) {
-              fp.isEnabled = value;
             }
           }
         });
@@ -152,7 +127,7 @@ export default class EffectProxy extends RevealProxy {
    */
   set snowCover(value) {
     this._snowCover = value;
-    if (this.app.sky.weatherGlobalConfig.weather.weatherType !== 'snow') return;
+    // if (this.app.sky.weatherGlobalConfig.weather.weatherType !== 'snow') return;
     this.node.traverse(el => {
       if (el.isMesh && el.material) {
         if (
@@ -163,13 +138,14 @@ export default class EffectProxy extends RevealProxy {
           if (snowCoverPlugin) {
             snowCoverPlugin.isEnabled = value;
           }
-        } else {
-          RegisterMaterialPlugin.register(el.material, 'SnowCover', this.app);
-          const sp = el.material._pluginManager.getPluginByName('SnowCoverPlugin');
-          if (sp) {
-            sp.isEnabled = value;
-          }
         }
+        // else {
+        //   RegisterMaterialPlugin.register(el.material, 'SnowCover', this.app);
+        //   const sp = el.material._pluginManager.getPluginByName('SnowCoverPlugin');
+        //   if (sp) {
+        //     sp.isEnabled = value;
+        //   }
+        // }
       }
     });
   }
@@ -183,7 +159,7 @@ export default class EffectProxy extends RevealProxy {
    */
   set rainCover(value) {
     this._rainCover = value;
-    if (this.app.sky.weatherGlobalConfig.weather.weatherType !== 'rain') return;
+    // if (this.app.sky.weatherGlobalConfig.weather.weatherType !== 'rain') return;
     this.node.traverse(el => {
       if (el.isMesh && el.material) {
         if (
@@ -194,13 +170,14 @@ export default class EffectProxy extends RevealProxy {
           if (rainCoverPlugin) {
             rainCoverPlugin.isEnabled = value;
           }
-        } else {
-          RegisterMaterialPlugin.register(el.material, 'RainCover', this.app);
-          const rp = el.material._pluginManager.getPluginByName('RainCoverPlugin');
-          if (rp) {
-            rp.isEnabled = value;
-          }
         }
+        // else {
+        //   RegisterMaterialPlugin.register(el.material, 'RainCover', this.app);
+        //   const rp = el.material._pluginManager.getPluginByName('RainCoverPlugin');
+        //   if (rp) {
+        //     rp.isEnabled = value;
+        //   }
+        // }
       }
     });
   }
@@ -521,9 +498,13 @@ export default class EffectProxy extends RevealProxy {
       this.resetProperty('disableSSR', data);
       this.resetProperty('leavesSway', data);
       this.resetProperty('branchesSway', data);
-      this.resetProperty('fogs', data);
-      this.resetProperty('snowCover', data);
-      this.resetProperty('rainCover', data);
+
+      this._fogs = data.fogs;
+      this._snowCover = data.snowCover;
+      this._rainCover = data.rainCover;
+      // this.resetProperty('fogs', data);
+      // this.resetProperty('snowCover', data);
+      // this.resetProperty('rainCover', data);
 
       // this.glow = data.glow;
       // this.clippingModel = data.displayMode;
