@@ -1313,6 +1313,11 @@ class EffectManager {
     }
   }
 
+  // todo resize all pass;
+  // setSize(width, height) {
+  //   this._passes.gtaoPass.setSize(width, height);
+  // }
+
   set enable(value) {
     this._enable = value;
   }

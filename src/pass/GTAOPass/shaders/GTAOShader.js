@@ -1,10 +1,4 @@
-import {
-	DataTexture,
-	Matrix4,
-	RepeatWrapping,
-	Vector2,
-	Vector3,
-} from 'three';
+import { DataTexture, Matrix4, RepeatWrapping, Vector2, Vector3 } from 'three';
 
 /**
  * References:
@@ -172,12 +166,16 @@ const GTAOShader = {
 		void main() {
 			float depth = getDepth(vUv.xy);
 			if (depth >= 1.0) {
-				discard;
+				gl_FragColor = vec4(1.0); // AO=1.0(无遮蔽)
 				return;
 			}
 			vec3 viewPos = getViewPosition(vUv, depth);
 			vec3 viewNormal = getViewNormal(vUv);
-
+			 if (all(greaterThan(viewNormal, vec3(0.999)))) { // RGB都>0.999时排除
+				gl_FragColor = vec4(1.0); // AO=1.0(无遮蔽)
+				// discard;
+				return;
+			}
 			float radiusToUse = radius;
 			float distanceFalloffToUse = thickness;
 			#if SCREEN_SPACE_RADIUS == 1
@@ -308,15 +306,14 @@ const GTAODepthShader = {
 };
 
 const GTAOBlendShader = {
+  name: 'GTAOBlendShader',
 
-	name: 'GTAOBlendShader',
+  uniforms: {
+    tDiffuse: { value: null },
+    intensity: { value: 1.0 }
+  },
 
-	uniforms: {
-		tDiffuse: { value: null },
-		intensity: { value: 1.0 }
-	},
-
-	vertexShader: /* glsl */`
+  vertexShader: /* glsl */ `
 		varying vec2 vUv;
 
 		void main() {
@@ -324,7 +321,7 @@ const GTAOBlendShader = {
 			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
 		}`,
 
-	fragmentShader: /* glsl */`
+  fragmentShader: /* glsl */ `
 		uniform float intensity;
 		uniform sampler2D tDiffuse;
 		varying vec2 vUv;
@@ -340,93 +337,66 @@ const GTAOBlendShader = {
 			}
 			gl_FragColor = vec4(mix(vec3(1.), texel.rgb, intensity), texel.a);
 		}`
-
 };
 
-function generateMagicSquare( size ) {
+function generateMagicSquare(size) {
+  const noiseSize = Math.floor(size) % 2 === 0 ? Math.floor(size) + 1 : Math.floor(size);
+  const noiseSquareSize = noiseSize * noiseSize;
+  const magicSquare = Array(noiseSquareSize).fill(0);
+  let i = Math.floor(noiseSize / 2);
+  let j = noiseSize - 1;
 
-	const noiseSize = Math.floor( size ) % 2 === 0 ? Math.floor( size ) + 1 : Math.floor( size );
-	const noiseSquareSize = noiseSize * noiseSize;
-	const magicSquare = Array( noiseSquareSize ).fill( 0 );
-	let i = Math.floor( noiseSize / 2 );
-	let j = noiseSize - 1;
+  for (let num = 1; num <= noiseSquareSize; ) {
+    if (i === -1 && j === noiseSize) {
+      j = noiseSize - 2;
+      i = 0;
+    } else {
+      if (j === noiseSize) {
+        j = 0;
+      }
 
-	for ( let num = 1; num <= noiseSquareSize; ) {
+      if (i < 0) {
+        i = noiseSize - 1;
+      }
+    }
 
-		if ( i === - 1 && j === noiseSize ) {
+    if (magicSquare[i * noiseSize + j] !== 0) {
+      j -= 2;
+      i++;
+      continue;
+    } else {
+      magicSquare[i * noiseSize + j] = num++;
+    }
 
-			j = noiseSize - 2;
-			i = 0;
+    j++;
+    i--;
+  }
 
-		} else {
-
-			if ( j === noiseSize ) {
-
-				j = 0;
-
-			}
-
-			if ( i < 0 ) {
-
-				i = noiseSize - 1;
-
-			}
-
-		}
-
-		if ( magicSquare[ i * noiseSize + j ] !== 0 ) {
-
-			j -= 2;
-			i ++;
-			continue;
-
-		} else {
-
-			magicSquare[ i * noiseSize + j ] = num ++;
-
-		}
-
-		j ++;
-		i --;
-
-	}
-
-	return magicSquare;
-
+  return magicSquare;
 }
 
+function generateMagicSquareNoise(size = 5) {
+  const noiseSize = Math.floor(size) % 2 === 0 ? Math.floor(size) + 1 : Math.floor(size);
+  const magicSquare = generateMagicSquare(noiseSize);
+  const noiseSquareSize = magicSquare.length;
+  const data = new Uint8Array(noiseSquareSize * 4);
 
-function generateMagicSquareNoise( size = 5 ) {
+  for (let inx = 0; inx < noiseSquareSize; ++inx) {
+    const iAng = magicSquare[inx];
+    const angle = (2 * Math.PI * iAng) / noiseSquareSize;
+    const randomVec = new Vector3(Math.cos(angle), Math.sin(angle), 0).normalize();
+    data[inx * 4] = (randomVec.x * 0.5 + 0.5) * 255;
+    data[inx * 4 + 1] = (randomVec.y * 0.5 + 0.5) * 255;
+    data[inx * 4 + 2] = 127;
+    data[inx * 4 + 3] = 255;
+  }
 
-	const noiseSize = Math.floor( size ) % 2 === 0 ? Math.floor( size ) + 1 : Math.floor( size );
-	const magicSquare = generateMagicSquare( noiseSize );
-	const noiseSquareSize = magicSquare.length;
-	const data = new Uint8Array( noiseSquareSize * 4 );
+  const noiseTexture = new DataTexture(data, noiseSize, noiseSize);
+  noiseTexture.wrapS = RepeatWrapping;
+  noiseTexture.wrapT = RepeatWrapping;
+  noiseTexture.needsUpdate = true;
 
-	for ( let inx = 0; inx < noiseSquareSize; ++ inx ) {
-
-		const iAng = magicSquare[ inx ];
-		const angle = ( 2 * Math.PI * iAng ) / noiseSquareSize;
-		const randomVec = new Vector3(
-			Math.cos( angle ),
-			Math.sin( angle ),
-			0
-		).normalize();
-		data[ inx * 4 ] = ( randomVec.x * 0.5 + 0.5 ) * 255;
-		data[ inx * 4 + 1 ] = ( randomVec.y * 0.5 + 0.5 ) * 255;
-		data[ inx * 4 + 2 ] = 127;
-		data[ inx * 4 + 3 ] = 255;
-
-	}
-
-	const noiseTexture = new DataTexture( data, noiseSize, noiseSize );
-	noiseTexture.wrapS = RepeatWrapping;
-	noiseTexture.wrapT = RepeatWrapping;
-	noiseTexture.needsUpdate = true;
-
-	return noiseTexture;
-
+  return noiseTexture;
 }
-
 
 export { generateMagicSquareNoise, GTAOShader, GTAODepthShader, GTAOBlendShader };

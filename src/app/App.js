@@ -899,6 +899,7 @@ class App {
     this.CSS3DRenderer.setSize(width, height);
     this.volumeLightRenderer.resize(width, height);
     this.skyManager.resize(width, height);
+    // this.EffectManager.setSize(width, height);
     this.render();
   }
 
