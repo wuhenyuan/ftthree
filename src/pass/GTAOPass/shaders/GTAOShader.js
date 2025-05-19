@@ -222,19 +222,24 @@ const GTAOShader = {
 					vec3 sampleViewOffset = sampleDir.xyz * radiusToUse * sampleDir.w * pow(float(j + 1) / float(STEPS), distanceExponent);
 
 					vec3 sampleSceneUvDepth = getSceneUvAndDepth(viewPos + sampleViewOffset);
-					vec3 sampleSceneViewPos = getViewPosition(sampleSceneUvDepth.xy, sampleSceneUvDepth.z);
-					vec3 viewDelta = sampleSceneViewPos - viewPos;
-					if (abs(viewDelta.z) < thickness) {
+					vec3 sampleNormal = getViewNormal(sampleSceneUvDepth.xy);
+					if (distance(sampleNormal, vec3(1.0)) > 0.001) {
+						vec3 sampleSceneViewPos = getViewPosition(sampleSceneUvDepth.xy, sampleSceneUvDepth.z);
+						vec3 viewDelta = sampleSceneViewPos - viewPos;
+						if (abs(viewDelta.z) < thickness) {
 						float sampleCosHorizon = dot(viewDir, normalize(viewDelta));
 						cosHorizons.x += max(0., (sampleCosHorizon - cosHorizons.x) * mix(1., 2. / float(j + 2), distanceFallOff));
 					}
-
-					sampleSceneUvDepth = getSceneUvAndDepth(viewPos - sampleViewOffset);
-					sampleSceneViewPos = getViewPosition(sampleSceneUvDepth.xy, sampleSceneUvDepth.z);
-					viewDelta = sampleSceneViewPos - viewPos;
-					if (abs(viewDelta.z) < thickness) {
-						float sampleCosHorizon = dot(viewDir, normalize(viewDelta));
-						cosHorizons.y += max(0., (sampleCosHorizon - cosHorizons.y) * mix(1., 2. / float(j + 2), distanceFallOff));
+					}
+					sampleSceneUvDepth = getSceneUvAndDepth(viewPos - sampleViewOffset); 
+					sampleNormal = getViewNormal(sampleSceneUvDepth.xy);
+					if (distance(sampleNormal, vec3(1.0)) > 0.001) {
+						vec3 sampleSceneViewPos = getViewPosition(sampleSceneUvDepth.xy, sampleSceneUvDepth.z);
+						vec3 viewDelta = sampleSceneViewPos - viewPos;
+						if (abs(viewDelta.z) < thickness) {
+							float sampleCosHorizon = dot(viewDir, normalize(viewDelta));
+							cosHorizons.y += max(0., (sampleCosHorizon - cosHorizons.y) * mix(1., 2. / float(j + 2), distanceFallOff));
+						}
 					}
 				}
 
