@@ -306,7 +306,7 @@ class EffectManager {
     const pass = this._passes.lightShaftPass;
     const { enable, bloomScale, bloomTint, bloomMaxBrightness } = opt;
     pass.bloomScale = bloomScale;
-    pass.bloomTint = bloomTint;
+    // pass.bloomTint = bloomTint;
     pass.bloomMaxBrightness = bloomMaxBrightness;
     if (this._enableLightShaft === enable) return;
     this._enableLightShaft = enable;

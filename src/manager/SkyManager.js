@@ -197,9 +197,9 @@ export default class SkyManager extends BaseProxy {
     // 初始化参数
     // this.initMethods();
     // this.enabled = false;
+    this.createLensflare();
     this.initSkyParams();
     this.initFogsParams();
-    this.createLensflare();
     this.update(params);
     this.updateFog();
     // console.log('111111', this.weatherGlobalConfig);
@@ -217,6 +217,9 @@ export default class SkyManager extends BaseProxy {
         this[priviteKey] = Config[key];
       }
     });
+    this.updateSky();
+    this.updateAtmosphere();
+    this.updateLightShaft();
   }
 
   initMethods() {
@@ -899,6 +902,16 @@ export default class SkyManager extends BaseProxy {
 
   get bloomScale() {
     return this._bloomScale;
+  }
+
+  set bloomMaxBrightness(value) {
+    if (this._bloomMaxBrightness === value) return;
+    this._bloomMaxBrightness = value;
+    this.updateLightShaft();
+  }
+
+  get bloomMaxBrightness() {
+    return this._bloomMaxBrightness;
   }
 
   set groundTint(value) {
