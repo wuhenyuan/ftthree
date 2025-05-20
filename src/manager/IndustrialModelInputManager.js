@@ -13,7 +13,8 @@ export const IndustrialVals = ['L:', 'R:', 'F:', 'B:', 'U:', 'D:'];
 const Mode = {
   Adsorb: 0, // 吸附移动
   Translate: 1, // 平移
-  Rotate: 2 // 旋转
+  Rotate: 2, // 旋转
+  Scale: 3, // 缩放
 };
 
 export default class IndustrialModelInputManager extends InputManager {
@@ -213,8 +214,19 @@ export default class IndustrialModelInputManager extends InputManager {
    *
    */
   setTransformMode() {
-    if (this.mode === Mode.Translate) this.app.transform.setMode(`translate`);
-    else if (this.mode === Mode.Rotate) this.app.transform.setMode(`rotate`);
+    switch (this.mode) {
+      case Mode.Translate:
+        this.app.transform.setMode(`translate`)
+        break;
+      case Mode.Rotate:
+        this.app.transform.setMode(`rotate`)
+        break;
+      case Mode.Scale:
+        this.app.transform.setMode(`scale`)
+        break;
+      default:
+        break
+    }
   }
 
   updateHitPlane(result) {
@@ -689,15 +701,17 @@ export default class IndustrialModelInputManager extends InputManager {
               this.updateHitPlane(results[0]);
               this.app.helperManager.gridPlanes.resizeGreenRect(results[0].object);
             }
+            this.startScreenPostion = [event.clientX ,event.clientY].slice(0)
+            this.startPosition = results[0].position.slice(0);
+            this.target.tempPosition = this.target.position.slice(0);
             break;
           case Mode.Translate:
           case Mode.Rotate:
+          case Mode.Scale:
             // 拖入后不执行规则
             // this.update(results[0].object, true, false);
             break;
         }
-        this.startPosition = results[0].position.slice(0);
-        this.target.tempPosition = this.target.position.slice(0);
       }
     }
   }
@@ -706,10 +720,15 @@ export default class IndustrialModelInputManager extends InputManager {
     if (!this.enabled || this.app.inputManager.controlActivated || event.button !== 0) return;
     if (this.dragstart) {
       switch (this.mode) {
+        case Mode.Translate:
         case Mode.Rotate:
+        case Mode.Scale:
           // 拖入后不执行规则
-          this.update(results[0].object, true, false);
+          // this.update(results[0].object, true, false);
           break;
+          case Mode.Adsorb:
+            this.isMoving =  this.startScreenPostion.toString() !== [event.clientX, event.clientY].toString()
+            break;
       }
       this.setMouseButtons();
       this.dragstart = false;
@@ -724,6 +743,8 @@ export default class IndustrialModelInputManager extends InputManager {
       if (this.target && this.target.isIndustrialModel) {
         this.controller.emitTransformEndEvent(this.target);
       }
+      this.startScreenPostion = [];
+      this.isMoving = false;
       // this.app.raycaster.removeAllInclude();
     }
   }
