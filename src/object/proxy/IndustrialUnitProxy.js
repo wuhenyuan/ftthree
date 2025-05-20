@@ -16,7 +16,7 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
 
     this.isIndustrialUnit = true;
 
-    this._subType = `Position`;
+    // this._subType = `Position`;
   }
 
   // change触发事件
@@ -27,12 +27,12 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
 
   set subType(value) {
     if (SubType.includes(value)) {
-      this._subType = value;
+      this.node.subType = value;
     }
   }
 
   get subType() {
-    return this._subType;
+    return this.node.subType;
   }
 
   set twinId(value) {

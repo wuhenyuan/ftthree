@@ -1,6 +1,5 @@
 import GroupNode from './GroupNode';
 
-
 export default class IndustrialUnitNode extends GroupNode {
   static type = 'IndustrialUnit';
 
@@ -9,6 +8,6 @@ export default class IndustrialUnitNode extends GroupNode {
   constructor(args) {
     super(args);
     this.isIndustrialUnitNode = true;
+    this.subType = `Position`;
   }
 }
-
