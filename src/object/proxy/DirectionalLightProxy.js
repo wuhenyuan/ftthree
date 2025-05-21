@@ -11,6 +11,10 @@ export default class DirectionalLightProxy extends LightProxy {
     this.isDirectionalLight = true;
   }
 
+  /**
+   * @description 设置阴影强度
+   * @param {number} value - 阴影强度
+   */
   set shadowIntensity(value) {
     this.node.shadow.intensity = value ?? 1;
   }
@@ -32,6 +36,10 @@ export default class DirectionalLightProxy extends LightProxy {
     }
   }
 
+  /**
+   * @description 设置helper
+   * @param {boolean} value - 是否启用helper
+   */
   set isHelper(value) {
     if (value) {
       if (!this.helper) {
@@ -85,6 +93,10 @@ export default class DirectionalLightProxy extends LightProxy {
   //   this.node.position.addVectors(this.node.target.position, i);
   // }
 
+  /**
+   * @description 设置光源的位置。
+   * @param {THREE.Vector3 | [number, number, number]} value 光源的位置向量或数组。
+   */
   set position(value) {
     this._position = value;
     if (this.node) {
@@ -101,6 +113,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return [...this.node.target.position];
   }
 
+  /**
+   * @description 设置光源目标点的位置。
+   * @param {THREE.Vector3 | [number, number, number]} value 目标点的位置向量或数组。
+   */
   set target(value) {
     if (Array.isArray(value)) {
       this.node.target.position.set(...value);
@@ -110,6 +126,10 @@ export default class DirectionalLightProxy extends LightProxy {
     }
   }
 
+  /**
+   * @description 设置光源是否投射阴影。
+   * @param {boolean} value 是否启用阴影投射。
+   */
   set castShadow(value) {
     this._castShadow = value;
     this.node.castShadow = value;
@@ -120,6 +140,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.castShadow;
   }
 
+  /**
+   * @description 设置阴影贴图的尺寸。
+   * @param {[number, number]} value 阴影贴图的宽度和高度。
+   */
   set mapSize(value) {
     if (this._publishQuality && this._publishQuality.shadow !== 'original') {
       const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
@@ -141,6 +165,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.mapSize;
   }
 
+  /**
+   * @description 设置阴影相机的近平面和远平面。
+   * @param {{ near?: number, far: number }} value 相机的 near 和 far 值。
+   */
   set camera(value) {
     this.node.shadow.camera.near = value.near || 1;
     this.node.shadow.camera.far = value.far;
@@ -151,6 +179,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.camera;
   }
 
+  /**
+   * @description 设置阴影偏移值，减少阴影伪影。
+   * @param {number} value 偏移值。
+   */
   set bias(value) {
     this.node.shadow.bias = value;
   }
@@ -159,6 +191,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.bias;
   }
 
+  /**
+   * @description 设置相机视锥体左侧边界。
+   * @param {number} value 左边界值。
+   */
   set cameraLeft(value) {
     this.node.shadow.camera.left = value;
   }
@@ -167,6 +203,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.camera.left;
   }
 
+  /**
+   * @description 设置相机视锥体右侧边界。
+   * @param {number} value 右边界值。
+   */
   set cameraRight(value) {
     this.node.shadow.camera.right = value;
   }
@@ -175,6 +215,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.camera.right;
   }
 
+  /**
+   * @description 设置相机视锥体上边界。
+   * @param {number} value 上边界值。
+   */
   set cameraTop(value) {
     this.node.shadow.camera.top = value;
   }
@@ -183,6 +227,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.camera.top;
   }
 
+  /**
+   * @description 设置相机视锥体下边界。
+   * @param {number} value 下边界值。
+   */
   set cameraBottom(value) {
     this.node.shadow.camera.bottom = value;
   }
@@ -191,6 +239,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.camera.bottom;
   }
 
+  /**
+   * @description 设置阴影模糊半径。
+   * @param {number} value 模糊半径值。
+   */
   set radius(value) {
     this.node.shadow.camera.radius = value;
     this.updateHelper();
@@ -208,6 +260,10 @@ export default class DirectionalLightProxy extends LightProxy {
   //   return this.node.shadow.camera.focus;
   // }
 
+  /**
+   * @description 设置阴影相机的视锥体范围（左右上下边界）。
+   * @param {number} value 视锥体的范围（scope）。
+   */
   set scope(value) {
     this.node.shadow.camera.scope = value;
     this.cameraLeft = -value || -2048;
@@ -222,6 +278,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return this.node.shadow.camera.scope;
   }
 
+  /**
+   * @description 设置光源与目标点的距离，并根据角度更新位置。
+   * @param {number} value 距离值。
+   */
   set distance(value) {
     this._distance = value;
     this.position = this.getLightPosition();
@@ -231,6 +291,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return this._distance;
   }
 
+  /**
+   * @description 设置光源绕 Y 轴的旋转角度，并更新位置。
+   * @param {number} value Y 轴旋转角度（弧度）。
+   */
   set rotateY(value) {
     this._rotateY = value;
     this.position = this.getLightPosition();
@@ -240,6 +304,10 @@ export default class DirectionalLightProxy extends LightProxy {
     return this._rotateY;
   }
 
+  /**
+   * @description 设置光源绕 X 轴的旋转角度，并更新位置。
+   * @param {number} value X 轴旋转角度（弧度）。
+   */
   set rotateX(value) {
     this._rotateX = value;
     this.position = this.getLightPosition();

@@ -409,7 +409,8 @@ export default class EffectGroundProxy extends BaseProxy {
   }
 
   /**
-   * 设置/获取速度
+   * 设置/获取速度，用于控制特效的运动速度
+   * @param {number} value - 速度值
    */
   set speed(value) {
     this._speed = value;
@@ -420,12 +421,17 @@ export default class EffectGroundProxy extends BaseProxy {
     }
   }
 
+  /**
+   * 获取速度值
+   * @returns {number} 速度值
+   */
   get speed() {
     return this._speed;
   }
 
   /**
-   * 设置/获取坐标数组
+   * 设置/获取路径坐标数组
+   * @param {Array} value - 坐标数组
    */
   set path(value) {
     if (this._path.length < 3 && value.length > 3) {
@@ -437,12 +443,17 @@ export default class EffectGroundProxy extends BaseProxy {
     if (this.effectGround) this.node.updateGeometry(value);
   }
 
+  /**
+   * 获取路径坐标数组
+   * @returns {Array} 坐标数组
+   */
   get path() {
     return this._path;
   }
 
   /**
-   * 设置/获取亮度
+   * 设置/获取亮度因子，控制发光强度
+   * @param {number} value - 亮度值
    */
   set glowFactor(value) {
     this._glowFactor = value;
@@ -450,12 +461,17 @@ export default class EffectGroundProxy extends BaseProxy {
       this.effectGround[1].material.uniforms.glowFactor.value = value;
   }
 
+  /**
+   * 获取亮度因子
+   * @returns {number} 亮度值
+   */
   get glowFactor() {
     return this._glowFactor;
   }
 
   /**
    * 设置/获取扩散颜色
+   * @param {string|Color} value - 颜色值，支持字符串或 THREE.Color 实例
    */
   set flowColor(value) {
     this._flowColor = value;
@@ -463,12 +479,17 @@ export default class EffectGroundProxy extends BaseProxy {
       this.effectGround[1].material.uniforms.flowColor.value = new Color(value);
   }
 
+  /**
+   * 获取扩散颜色
+   * @returns {string|Color} 颜色值
+   */
   get flowColor() {
     return this._flowColor;
   }
 
   /**
    * 设置/获取透明度
+   * @param {number} value - 透明度，范围 0~1
    */
   set opacity(value) {
     this._opacity = value;
@@ -476,12 +497,17 @@ export default class EffectGroundProxy extends BaseProxy {
       this.effectGround[1].material.uniforms.opacity.value = value;
   }
 
+  /**
+   * 获取透明度
+   * @returns {number} 透明度值
+   */
   get opacity() {
     return this._opacity;
   }
 
   /**
-   * 设置/获取扫光类型
+   * 设置/获取扫光类型配置选项，改变后会重新初始化效果
+   * @param {Object} value - 配置选项对象
    */
   set configOpts(value) {
     this._configOpts = value;
@@ -491,18 +517,33 @@ export default class EffectGroundProxy extends BaseProxy {
     }
   }
 
+  /**
+   * 获取扫光类型配置选项
+   * @returns {Object} 配置选项对象
+   */
   get configOpts() {
     return this._configOpts;
   }
 
+  /**
+   * 设置/获取自定义配置选项
+   * @param {Object} value - 自定义选项对象
+   */
   set customOpts(value) {
     this._customOpts = value;
   }
 
+  /**
+   * 获取自定义配置选项
+   * @returns {Object} 自定义选项对象
+   */
   get customOpts() {
     return this._customOpts;
   }
 
+  /**
+   * 更新效果地面动画，按速度更新时间uniform，实现动态效果
+   */
   update() {
     if (!this.node?.effectGround) return;
     this.effectGround.forEach(item => {
@@ -512,6 +553,9 @@ export default class EffectGroundProxy extends BaseProxy {
     });
   }
 
+  /**
+   * 初始化效果地面，根据配置选项加载对应的效果参数，并依次处理
+   */
   initEffectGround() {
     const baseImageOpts =
       this.configOpts === 'custom' ? this.customOpts : paramsKey[this.configOpts];
@@ -578,6 +622,10 @@ export default class EffectGroundProxy extends BaseProxy {
     });
   }
 
+  /**
+   * 删除指定索引的效果地面对象，并释放其材质和几何体资源
+   * @param {number} index - 需要删除的效果地面在 effectGround 数组中的索引
+   */
   delEffectGround(index) {
     const target = this.effectGround[index];
     if (this.effectGround && target) {

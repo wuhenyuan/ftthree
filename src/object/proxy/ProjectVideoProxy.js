@@ -35,6 +35,10 @@ export default class ProjectVideoProxy extends BaseProxy {
   //     this.load(value);
   //   });
   // }
+  /**
+   * @description 设置视频纹理的 URL。如果值无效或节点不存在，则清理现有纹理资源并刷新管理器；否则异步加载视频。
+   * @param {string} value - 视频资源的 URL。
+   */
   set url(value) {
     if (!value || !this.node) {
       this.videoTexture?.dispose();
@@ -46,6 +50,11 @@ export default class ProjectVideoProxy extends BaseProxy {
     this._loadUrlAsync(value);
   }
 
+  /**
+   * @description 异步加载视频资源。
+   * @param {string} value - 视频资源的 URL。
+   * @returns {Promise<void>}
+   */
   async _loadUrlAsync(value) {
     await this.load(value);
   }
@@ -169,6 +178,10 @@ export default class ProjectVideoProxy extends BaseProxy {
     }
   }
 
+  /**
+   * @description 设置目标对象数组
+   * @param {any[]} value - 目标对象数组
+   */
   set targets(value) {
     // eslint-disable-next-line no-return-assign
     return (this._targets = value);
@@ -179,8 +192,9 @@ export default class ProjectVideoProxy extends BaseProxy {
   }
 
   /**
-   * 设置投影距离
-   * */
+   * @description 设置投影距离
+   * @param {number|string} value - 相机的最远投影距离
+   */
   set distance(value) {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       this._distance = value;
@@ -197,8 +211,9 @@ export default class ProjectVideoProxy extends BaseProxy {
   }
 
   /**
-   * 设置焦距
-   * */
+   * @description 设置相机焦距
+   * @param {number|string} value - 相机的焦距值
+   */
   set focalLength(value) {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       this._focalLength = value;
@@ -217,6 +232,10 @@ export default class ProjectVideoProxy extends BaseProxy {
   //   console.warn('该类型不支持设置缩放！');
   // }
 
+  /**
+   * @description 设置对象可见性
+   * @param {boolean} value - 是否可见
+   */
   set visible(value) {
     super.visible = !!value;
     this.node.parent.visible = !!value;
@@ -227,8 +246,8 @@ export default class ProjectVideoProxy extends BaseProxy {
   }
 
   /**
-   * @description 设置/获取对象可见性
-   * @param {boolean} value - 是否可见
+   * @description 设置辅助对象是否可见
+   * @param {boolean} value - 是否显示辅助对象
    */
   set helperVisible(value) {
     if (!BaseUtils.isBoolean(value) || this._helperVisible === value) return;

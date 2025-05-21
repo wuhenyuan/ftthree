@@ -27,6 +27,10 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
     return this.node.childComponentName;
   }
 
+  /**
+   * @description 设置子组件名称
+   * @param {string} value - 子组件名称
+   */
   set childComponentName(value) {
     this.node.childComponentName = value;
   }
@@ -35,6 +39,10 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
     return this.node.iconDisplayType;
   }
 
+  /**
+   * @description 设置图标显示类型
+   * @param {string} value - 图标显示类型
+   */
   set iconDisplayType(value) {
     this.node.iconDisplayType = value;
   }
@@ -43,6 +51,10 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
     return this.node.componentDom;
   }
 
+  /**
+   * @description 设置组件DOM，并移除之前的DOM
+   * @param {HTMLElement} value - 新的组件DOM
+   */
   set componentDom(value) {
     this.componentDom?.remove();
     this.node.componentDom = value;
@@ -52,6 +64,10 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
     return this.node.width;
   }
 
+  /**
+   * @description 设置宽度
+   * @param {number} value - 宽度值
+   */
   set width(value) {
     this.node.width = value;
   }
@@ -60,6 +76,10 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
     return this.node.height;
   }
 
+  /**
+   * @description 设置高度
+   * @param {number} value - 高度值
+   */
   set height(value) {
     this.node.height = value;
   }

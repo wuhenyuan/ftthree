@@ -24,6 +24,10 @@ export default class BasicHeatMapProxy extends BaseProxy {
     return this.node?.basicHeatMap;
   }
 
+  /**
+   * @description 设置点数组
+   * @param {Array} data
+   */
   set points(data) {
     this.node.points = data;
     if (this.node.heatmapInstance) {
@@ -36,7 +40,8 @@ export default class BasicHeatMapProxy extends BaseProxy {
   }
 
   /**
-   * 设置/获取速度
+   * @description 设置/获取速度维度
+   * @param {string} value
    */
   set dimension(value) {
     if (!value && value === this._dimension) return;
@@ -53,7 +58,8 @@ export default class BasicHeatMapProxy extends BaseProxy {
   }
 
   /**
-   * 设置/获取坐标数组
+   * @description 设置路径坐标数组
+   * @param {Array} value
    */
   set path(value) {
     this._path = value || [];
@@ -66,7 +72,8 @@ export default class BasicHeatMapProxy extends BaseProxy {
   }
 
   /**
-   * 设置/获取高度
+   * @description 设置高度
+   * @param {number} value
    */
   set height(value) {
     if (value === this._height) return;
@@ -80,7 +87,8 @@ export default class BasicHeatMapProxy extends BaseProxy {
   }
 
   /**
-   * 设置/获取密度
+   * @description 设置密度
+   * @param {number} value
    */
   set density(value) {
     this._density = value;
@@ -91,6 +99,10 @@ export default class BasicHeatMapProxy extends BaseProxy {
     return this._density;
   }
 
+  /**
+   * @description 设置透明度
+   * @param {number} value
+   */
   set alpha(value) {
     this._alpha = value;
   }
@@ -99,6 +111,10 @@ export default class BasicHeatMapProxy extends BaseProxy {
     return this._alpha;
   }
 
+  /**
+   * @description 设置最大值
+   * @param {number} value
+   */
   set valueMax(value) {
     this._valueMax = value;
   }
@@ -107,6 +123,10 @@ export default class BasicHeatMapProxy extends BaseProxy {
     return this._valueMax;
   }
 
+  /**
+   * @description 设置最小值
+   * @param {number} value
+   */
   set valueMin(value) {
     this._valueMin = value;
   }
@@ -115,6 +135,10 @@ export default class BasicHeatMapProxy extends BaseProxy {
     return this._valueMin;
   }
 
+  /**
+   * @description 设置最大颜色
+   * @param {string|number} value
+   */
   set colorMax(value) {
     this._colorMax = value;
   }
@@ -123,6 +147,10 @@ export default class BasicHeatMapProxy extends BaseProxy {
     return this._colorMax;
   }
 
+  /**
+   * @description 设置最小颜色
+   * @param {string|number} value
+   */
   set colorMin(value) {
     this._colorMin = value;
   }
@@ -131,6 +159,9 @@ export default class BasicHeatMapProxy extends BaseProxy {
     return this._colorMin;
   }
 
+  /**
+   * @description 根据路径或点数组更新热力图尺寸，调整basicHeatMap的缩放比例
+   */
   updateSize() {
     if (this.path.length > 0) {
       this._tempSize = this.node.getSize(this.path);
@@ -142,6 +173,9 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this.basicHeatMap.updateMatrixWorld(true);
   }
 
+  /**
+   * @description 根据密度值随机生成热力图点数据，更新points属性
+   */
   getPoints() {
     this._tempSize = this.node.getSize(this.path);
     this._size = this._tempSize.clone();
@@ -157,6 +191,17 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this.points = points;
   }
 
+  /**
+   * @description 更新热力图的相关参数
+   * @param {Object} options - 配置参数
+   * @param {number} [options.valueMax] - 最大值
+   * @param {number} [options.valueMin] - 最小值
+   * @param {string|number} [options.colorMax] - 最大颜色
+   * @param {string|number} [options.colorMin] - 最小颜色
+   * @param {number} [options.radius] - 点半径
+   * @param {number} [options.blur] - 模糊度
+   * @param {Array} [options.points] - 点数据数组
+   */
   updateHeatMap({ valueMax, valueMin, colorMax, colorMin, radius, blur, points }) {
     const params = {
       valueMax: valueMax ?? this.valueMax,
@@ -171,6 +216,13 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this.node.updateHeatMap(params);
   }
 
+  /**
+   * @description 初始化基础热力图，创建画布元素并计算点的边界和最大值
+   * 根据传入的 isUpdate 参数决定是否重新计算点数据和尺寸
+   * 并调用节点的 createHeatMap 方法创建热力图对象
+   *
+   * @param {boolean} [isUpdate=false] - 是否为更新热力图，默认为 false
+   */
   initBasicHeatMap(isUpdate = false) {
     const canvasWidth = this.app.size[0];
     const canvasHeight = this.app.size[1];
@@ -210,7 +262,7 @@ export default class BasicHeatMapProxy extends BaseProxy {
           max = Math.max(max, value);
         });
 
-        // 计算 width ,heigh
+        // 计算 width ,height
         const boundaryWidth = Math.floor(Math.abs(maxX - minX));
         const boundaryHeight = Math.floor(Math.abs(maxY - minY));
 

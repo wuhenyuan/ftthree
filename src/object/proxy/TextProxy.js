@@ -24,6 +24,10 @@ export default class TextProxy extends BaseProxy {
     return this.node.text;
   }
 
+  /**
+   * @description 设置文本内容并更新几何体
+   * @param {string} value - 新的文本内容
+   */
   set content(value) {
     if (this._content === value) return;
     this._content = value;
@@ -34,6 +38,10 @@ export default class TextProxy extends BaseProxy {
     return this._content;
   }
 
+  /**
+   * @description 设置字体大小并更新几何体
+   * @param {number} value - 新的字体大小
+   */
   set size(value) {
     if (this._size === value) return;
     this._size = value;
@@ -44,6 +52,10 @@ export default class TextProxy extends BaseProxy {
     return this._size;
   }
 
+  /**
+   * @description 设置是否自动换行并更新几何体
+   * @param {boolean} value - 是否自动换行
+   */
   set isWrap(value) {
     if (this._isWrap === value) return;
     this._isWrap = value;
@@ -54,6 +66,10 @@ export default class TextProxy extends BaseProxy {
     return this._isWrap;
   }
 
+  /**
+   * @description 设置文本高度并更新几何体
+   * @param {number} value - 文本高度
+   */
   set height(value) {
     if (this._height === value) return;
     this._height = value;
@@ -64,6 +80,10 @@ export default class TextProxy extends BaseProxy {
     return this._height;
   }
 
+  /**
+   * @description 设置文本颜色
+   * @param {string|number|THREE.Color} value - 文本颜色，可以是字符串、数字或 THREE.Color 实例
+   */
   set color(value) {
     if (this._color === value) return;
     this._color = value;

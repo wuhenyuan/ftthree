@@ -26,6 +26,10 @@ export default class RiseCloudProxy extends BaseProxy {
     this._app = app;
   }
 
+  /**
+   * 获取/设置实体数组
+   * @type {Array}
+   */
   get entities() {
     return this.node.entities;
   }
@@ -34,6 +38,10 @@ export default class RiseCloudProxy extends BaseProxy {
     this.node.entities = value;
   }
 
+  /**
+   * 获取/设置颜色
+   * @type {string|THREE.Color}
+   */
   get color() {
     return this.node.color;
   }
@@ -42,6 +50,10 @@ export default class RiseCloudProxy extends BaseProxy {
     this.node.color = value;
   }
 
+  /**
+   * 获取/设置边界范围
+   * @type {Object}
+   */
   get bounds() {
     return this.node.bounds;
   }
@@ -50,6 +62,10 @@ export default class RiseCloudProxy extends BaseProxy {
     this.node.bounds = value;
   }
 
+  /**
+   * 获取/设置最小高度
+   * @type {number}
+   */
   get minHeight() {
     return this.node.minHeight;
   }
@@ -58,6 +74,10 @@ export default class RiseCloudProxy extends BaseProxy {
     this.node.minHeight = value;
   }
 
+  /**
+   * 获取/设置数量
+   * @type {number}
+   */
   get count() {
     return this.node.count;
   }
@@ -66,6 +86,10 @@ export default class RiseCloudProxy extends BaseProxy {
     this.node.count = value;
   }
 
+  /**
+   * 获取/设置最大高度
+   * @type {number}
+   */
   get maxHeight() {
     return this.node.maxHeight;
   }
@@ -74,6 +98,10 @@ export default class RiseCloudProxy extends BaseProxy {
     this.node.maxHeight = value;
   }
 
+  /**
+   * 获取/设置大小
+   * @type {Object|number}
+   */
   get size() {
     return this.node.size;
   }
@@ -82,6 +110,10 @@ export default class RiseCloudProxy extends BaseProxy {
     this.node.size = value;
   }
 
+  /**
+   * 获取/设置速度
+   * @type {number}
+   */
   get speed() {
     return this.node.speed;
   }
