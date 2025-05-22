@@ -109,7 +109,7 @@ class GroupNode extends BaseNode {
         this.setBoxLocal(el);
       }
       const elBoxLocal = el.boxLocal.clone();
-      boxlocal.union(elBoxLocal.applyMatrix4(el.matrix));
+      boxlocal.union(elBoxLocal.applyMatrix4(this.getTarget(el).matrix));
     });
   }
 
