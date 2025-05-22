@@ -39,9 +39,9 @@ export default {
   output: {
     format: 'umd',
     name: 'ftThree',
-    sourcemap: true,
-    // file: 'build/ftthree.js'
-    file: '../cloud-bi/public/cdn/fte/ftthree.js'
+    // sourcemap: true,
+    file: 'build/ftthree.js'
+    // file: '../cloud-bi/public/cdn/fte/ftthree.js'
   }
   //   output: {
   //   format: 'esm',
