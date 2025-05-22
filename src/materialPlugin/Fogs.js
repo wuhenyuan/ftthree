@@ -127,7 +127,7 @@ export default class Fogs extends MaterialPluginBase {
           name: 'SunOnGroundColor',
           size: 3,
           value: () => {
-            return sky.sky.sunLight.color; // 太阳在地面上的颜色
+            return sky.sunLight.color; // 太阳在地面上的颜色
           },
           type: 'vec3'
         },
@@ -135,7 +135,7 @@ export default class Fogs extends MaterialPluginBase {
           name: 'mainLightDirection',
           size: 3,
           value: () => {
-            return sky.sky.mainLightDirection; // 主光方向
+            return sky.sunDirection; // 主光方向
           },
           type: 'vec3'
         },
@@ -295,7 +295,8 @@ export default class Fogs extends MaterialPluginBase {
 
                   float RayOriginTerms = ExponentialFogParameters.x; //主要雾浓度
                   float RayOriginTermsSecond = ExponentialFogParameters2.x; //次要雾浓度
-                  float RayLength = max(CameraToReceiverLength, abs(cameraPosition.y));;
+                  // float RayLength = max(CameraToReceiverLength, abs(cameraPosition.y));;
+                   float RayLength = CameraToReceiverLength;
                   // float RayLength = vFogsDepth; // 使用自带深度
                   float RayDirectionY = CameraToReceiver.y;
               
