@@ -295,8 +295,8 @@ export default class Fogs extends MaterialPluginBase {
 
                   float RayOriginTerms = ExponentialFogParameters.x; //主要雾浓度
                   float RayOriginTermsSecond = ExponentialFogParameters2.x; //次要雾浓度
-                  // float RayLength = max(CameraToReceiverLength, abs(cameraPosition.y));;
-                   float RayLength = CameraToReceiverLength;
+                  float RayLength = max(CameraToReceiverLength, abs(cameraPosition.y));;
+                  //  float RayLength = CameraToReceiverLength;
                   // float RayLength = vFogsDepth; // 使用自带深度
                   float RayDirectionY = CameraToReceiver.y;
               
