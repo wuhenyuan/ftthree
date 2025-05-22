@@ -1,5 +1,5 @@
 /* eslint-disable guard-for-in */
-import { Group, Matrix4, Vector3 } from 'three';
+import { Group, Matrix4, Vector3, Quaternion } from 'three';
 import ObjectUtils from '../utils/ObjectUtils';
 import BaseController from './BaseController';
 import Ruler from '../utils/Ruler';
@@ -132,13 +132,32 @@ export default class IndustrialModelController extends BaseController {
     const boxLocal = target.boxLocal.clone();
     // 兼容缩放
     // const scaleMatrix4 = new Matrix4().scale(target.scale);
-    const x = new Vector3();
-    const y = new Vector3();
-    const z = new Vector3();
-    target.matrixWorld.extractBasis(x, y, z);
-    const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).makeScale(x.length(), y.length(), z.length());
+    // const x = new Vector3();
+    // const y = new Vector3();
+    // const z = new Vector3();
+    // target.matrixWorld.extractBasis(x, y, z);
+    // const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).makeScale(x.length(), y.length(), z.length());
+    // boxLocal.applyMatrix4(scaleMatrix4);
+    // boxLocal.expandByScalar(scope.expand);
+
+
+    // const sx = x.dot(new Vector3(1,0,0)) < 0 ? -x.length() : x.length();
+    // const sy = y.dot(new Vector3(0,1,0)) < 0 ? -y.length() : y.length();
+    // const sz = z.dot(new Vector3(0,0,1)) < 0 ? -z.length() : z.length();
+    const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).setPosition(0,0,0);
     boxLocal.applyMatrix4(scaleMatrix4);
     boxLocal.expandByScalar(scope.expand);
+    // sx/sy/sz 保留了原始轴的镜像信息
+
+    // const scale = new Vector3();
+    // target.matrixWorld.decompose(
+    //   /* position */ new Vector3(),
+    //   /* quaternion */ new Quaternion(),
+    //   scale
+    // );
+    // const scaleMatrix = new Matrix4().makeScale(scale.x, scale.y, scale.z);
+    // boxLocal.applyMatrix4(scaleMatrix);
+    // boxLocal.expandByScalar(scope.expand);
 
     // const box = target.boxLocal.clone();
     // box.applyMatrix4(new Matrix4().makeScale(target.scale.x, target.scale.y, target.scale.z));
@@ -154,7 +173,7 @@ export default class IndustrialModelController extends BaseController {
     if (!this.target) return;
     this.group.position.copy(this.target.position);
     // this.group.scale.copy(this.target.scale);
-    this.group.rotation.copy(this.target.rotation);
+    // this.group.rotation.copy(this.target.rotation);
     this.group.updateMatrixWorld(true);
     this.updateRuler();
   }
