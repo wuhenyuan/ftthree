@@ -146,6 +146,7 @@ class GroupNode extends BaseNode {
     if (object.isGroupNode) {
       object.addEventListener(_updateBoxLocalEvent.type, () => {
         this.updateGroupBoxLocal(false);
+        this.updatePosition({ emitChange: false, forceUpdate: false });
       });
     }
     
@@ -201,7 +202,7 @@ class GroupNode extends BaseNode {
    * @param updateData
    * @description 组员发生变化时更新组原点
    */
-  updatePosition(event) {
+  updatePosition(event = { emitChange: true , forceUpdate: true, isInterceptUpdate: false }) {
     // isInterceptUpdate=true 事件拦截更新，避免死循环
     if (event && event.isInterceptUpdate) return; 
     const children = this.__children;
@@ -231,7 +232,7 @@ class GroupNode extends BaseNode {
       }
     });
 
-    this.updateGroupBoxLocal(true, true);
+    this.updateGroupBoxLocal(event.emitChange, event.forceUpdate);
   }
 
   /**
@@ -246,6 +247,7 @@ class GroupNode extends BaseNode {
     this.boxLocal.max.sub(this.position);
 
     if (emitChange) this.change(true, forceUpdate);
+    // 更新组boxLocal
     this.dispatchEvent(_updateBoxLocalEvent);
   }
 
