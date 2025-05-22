@@ -32,6 +32,7 @@ export default class Fogs extends MaterialPluginBase {
   }
 
   getUniforms() {
+    const { sky } = this.app.sky;
     const { weatherGlobalConfig } = this.app.sky;
     return {
       ubo: [
@@ -126,7 +127,7 @@ export default class Fogs extends MaterialPluginBase {
           name: 'SunOnGroundColor',
           size: 3,
           value: () => {
-            return weatherGlobalConfig.fogs.SunOnGroundColor; // 太阳在地面上的颜色
+            return sky.sky.sunLight.color; // 太阳在地面上的颜色
           },
           type: 'vec3'
         },
@@ -134,7 +135,7 @@ export default class Fogs extends MaterialPluginBase {
           name: 'mainLightDirection',
           size: 3,
           value: () => {
-            return weatherGlobalConfig.fogs.mainLightDirection; // 主光方向
+            return sky.sky.mainLightDirection; // 主光方向
           },
           type: 'vec3'
         },
@@ -149,7 +150,7 @@ export default class Fogs extends MaterialPluginBase {
           name: 'mainLightIntensity',
           size: 1,
           value: () => {
-            return weatherGlobalConfig.fogs.mainLightIntensity;
+            return sky.sunIntensity;
           },
           type: 'float'
         },
