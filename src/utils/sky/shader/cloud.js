@@ -798,10 +798,11 @@ export const cloudShadow = {
           bool pixelHaveCloud = cloudShadowColor.r > 0.0;
           bool isCloudAlpha = ( bayerDither8( floor( mod( gl_FragCoord.xy, 8.0 ) ) ) ) / 64.0 >= min( cloudAlpha, cloudMaxAlpha );
           if ( ( pixelHaveCloud || sunDirection.y > -0.12 ) && !isCloudAlpha ) {
-            gl_FragColor= packDepthToRGBA(0.00001);
-            // gl_FragColor.z =  1.0;
-
-            gl_FragDepth = 1.0;
+            float fakeDepth = 0.0; // 最靠近光源
+            gl_FragColor = packDepthToRGBA(fakeDepth);
+            gl_FragDepth = fakeDepth;
+          } else {
+            discard;
           }
         }
       `

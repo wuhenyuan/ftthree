@@ -102,8 +102,7 @@ export default class WeatherProxy2 extends BaseProxy {
   set globalWindSpeed(value) {
     this._globalWindSpeed = value;
     this.node.globalWindSpeed = value;
-    if (this.app.skyManager)
-      this.app.skyManager.weatherGlobalConfig.weather.globalWindSpeed = value;
+    if (this.app.skyManager) this.app.skyManager.globalWindSpeed = value;
   }
 
   get globalWindDirection() {
@@ -113,8 +112,7 @@ export default class WeatherProxy2 extends BaseProxy {
   set globalWindDirection(value) {
     this._globalWindDirection = value;
     this.node.globalWindDirection = value;
-    if (this.app.skyManager)
-      this.app.skyManager.weatherGlobalConfig.weather.globalWindDirection = value;
+    if (this.app.skyManager) this.app.skyManager.globalWindDirection = value;
   }
 
   get rainMesh() {
@@ -316,8 +314,6 @@ export default class WeatherProxy2 extends BaseProxy {
             material.needsUpdate = true;
           }
         }
-
-        
       }
     });
   }
@@ -351,7 +347,6 @@ export default class WeatherProxy2 extends BaseProxy {
             needsPluginInstallation = true;
           }
         }
-
       }
     });
 

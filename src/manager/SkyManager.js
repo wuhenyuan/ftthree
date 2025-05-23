@@ -202,6 +202,7 @@ export default class SkyManager extends BaseProxy {
     this.initFogsParams();
     this.update(params);
     this.updateFog();
+    this.updateGlobalConfig();
     // console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
   }
@@ -304,7 +305,6 @@ export default class SkyManager extends BaseProxy {
         }
         if (!material._pluginManager || !material._pluginManager.pluginInstalled(`FogsPlugin`)) {
           RegisterMaterialPlugin.register(material, 'Fogs', this.app);
-
 
           if (el.userData && el.userData.__pId) {
             const obj = this.app.getObjectById(el.userData.__pId);
@@ -578,6 +578,15 @@ export default class SkyManager extends BaseProxy {
     } else {
       // fog.setEnabled(false);
     }
+  }
+
+  updateGlobalConfig() {
+    this.weatherGlobalConfig.weather.globalWindSpeed =
+      this.weatherSystemParams.weather.globalWindSpeed;
+    this.weatherGlobalConfig.weather.globalWindDirection =
+      this.weatherSystemParams.weather.globalWindDirection;
+    this.globalWindSpeed = this.weatherGlobalConfig.weather.globalWindSpeed;
+    this.globalWindDirection = this.weatherGlobalConfig.weather.globalWindDirection;
   }
 
   // _updateFog() {
@@ -1211,7 +1220,7 @@ export default class SkyManager extends BaseProxy {
   set castCloudShadow(value) {
     if (this._castCloudShadow === value) return;
     this._castCloudShadow = value;
-    this.cloud.cloudShadow = value;
+    this.cloud.castCloudShadow = value;
   }
 
   get castCloudShadow() {
@@ -1365,6 +1374,7 @@ export default class SkyManager extends BaseProxy {
   set globalWindSpeed(value) {
     if (!this._globalWindSpeed === value) return;
     this._globalWindSpeed = value;
+    this.weatherGlobalConfig.weather.globalWindSpeed = value;
     this.updateCloud();
   }
 
@@ -1375,6 +1385,7 @@ export default class SkyManager extends BaseProxy {
   set globalWindDirection(value) {
     if (!this._globalWindDirection === value) return;
     this._globalWindDirection = value;
+    this.weatherGlobalConfig.weather.globalWindDirection = value;
     this.updateCloud();
   }
 

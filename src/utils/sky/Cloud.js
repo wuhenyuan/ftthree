@@ -101,6 +101,7 @@ export default class Cloud extends EventDispatcher {
     this._previousViewProjection = new Matrix4();
     this._currentViewProjection = new Matrix4();
     this._cloudShadowResolution = new Vector2(512, 512);
+    this._cloudShadowResolution = new Vector2(4096, 4096);
     this._cloudShadowScale = new Vector2(50000, 15000);
     this.lightningPositions = [];
     this.lightningRanges = [];
@@ -320,7 +321,8 @@ export default class Cloud extends EventDispatcher {
       fragmentShader: clouds.fragmentShader,
       transparent: true,
       premultipliedAlpha: true,
-      shadowSide: DoubleSide
+      shadowSide: DoubleSide,
+      depthTest: false
       // depthFunc: AlwaysDepth
     });
     this._cloudsMaterial.onBeforeRender = () => {
@@ -897,7 +899,7 @@ Object.defineProperties(Cloud.prototype, {
         this._sky.effectRenderer.render(this._cloudReprojectionWrapper, mrt);
         this._sky.effectRenderer.render(this._cloudUpscaleWrapper, this._cloudFinalMRT);
 
-        if (this._cloudCastShadow) {
+        if (this._castCloudShadow) {
           this._sky.effectRenderer.render(this._cloudShadowWrapper, this._cloudShadowTexture);
           // this._sky.effectRenderer.render(this.testWrapper, this.testShadowTexture);
           // this._sky.effectRenderer.render(this.testWrapper, this._sky.sunLight.shadow.map);
