@@ -126,6 +126,7 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
   copy(source, params) {
     super.copy(source, params);
 
+    // 同步朝向设置
     this.node.model.rotation.copy(source.node.model.rotation);
     this.node.model.updateMatrixWorld(true);
     this.node.proxyGroup.dispatchEvent(_transformEvent);
