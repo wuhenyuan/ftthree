@@ -123,6 +123,14 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     // this.node.updatePoints = this.boundUpdatePointsHandler;
   }
 
+  copy(source, params) {
+    super.copy(source, params);
+
+    this.node.model.rotation.copy(source.node.model.rotation);
+    this.node.model.updateMatrixWorld(true);
+    this.node.proxyGroup.dispatchEvent(_transformEvent);
+  }
+
   deserialize(data) {
     const jsonData = { ...data };
     const complete = obj => {
