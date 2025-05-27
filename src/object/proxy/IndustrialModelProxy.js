@@ -130,6 +130,8 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     this.node.model.rotation.copy(source.node.model.rotation);
     this.node.model.updateMatrixWorld(true);
     this.node.proxyGroup.dispatchEvent(_transformEvent);
+
+    return this;
   }
 
   deserialize(data) {
