@@ -701,7 +701,7 @@ export default class IndustrialModelInputManager extends InputManager {
               this.updateHitPlane(results[0]);
               this.app.helperManager.gridPlanes.resizeGreenRect(results[0].object);
             }
-            this.startScreenPostion = [event.clientX ,event.clientY].slice(0)
+            this.startScreenPostion = [event.clientX, event.clientY].slice(0)
             this.startPosition = results[0].position.slice(0);
             this.target.tempPosition = this.target.position.slice(0);
             break;
@@ -726,9 +726,9 @@ export default class IndustrialModelInputManager extends InputManager {
           // 拖入后不执行规则
           // this.update(results[0].object, true, false);
           break;
-          case Mode.Adsorb:
-            this.isMoving =  this.startScreenPostion.toString() !== [event.clientX, event.clientY].toString()
-            break;
+        case Mode.Adsorb:
+          this.isMoving = this.startScreenPostion.toString() !== [event.clientX, event.clientY].toString()
+          break;
       }
       this.setMouseButtons();
       this.dragstart = false;
@@ -740,7 +740,7 @@ export default class IndustrialModelInputManager extends InputManager {
       this.app.events.emitClickEvent(results);
       this.app.events.emitClickSelectedEvent(results[0]); // 触发指针抬起事件
       this.app.events.emitPointerEvent(event, undefined, results); // 触发指针事件
-      if (this.target && this.target.isIndustrialModel) {
+      if (this.target && this.target.isIndustrialModel && this.mode === Mode.Adsorb) {
         this.controller.emitTransformEndEvent(this.target);
       }
       this.startScreenPostion = [];
