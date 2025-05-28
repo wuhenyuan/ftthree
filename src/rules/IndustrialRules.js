@@ -912,6 +912,37 @@ export default class IndustrialRules {
     return adsorption;
   }
 
+  prepare(object) {
+    // 设置旋转
+    if (this.rules[object.url]) {
+      object.node.model.rotation.set(
+        ...MathTool.anglesToRadians(this.rules[object.url].rotation.slice(0, 3))
+      );
+      object.moveType =
+        this.rules[object.url].moveType === undefined ? 99 : this.rules[object.url].moveType;
+      object.node.moveType = object.moveType;
+
+      //  // ME治具碰撞需要
+      //  if (object.node.isIndustrialModelNode && object.node.moveType === 13 && !object.node.instance) {
+      //   this.collisionBox = ObjectUtils.utilsGetBoxLocalEX(this, false, false, o => o.name === `3DGeom-119`);
+      // }
+
+      // 重置原点
+      if (this.rules[object.url].originRule?.position) {
+        const origin = new Vector3().fromArray(this.rules[object.url].originRule.position);
+        object.node._resetOriginal(origin);
+
+        // object.node.model.position.set(...this.rules[object.url].originRule.position);
+      }
+    }
+
+    ObjectUtils.utilsSetBoxLocal(object.node, undefined, undefined, true);
+
+    if (object.node.isIndustrialModelNode) {
+      object.node.model.boxLocal = object.node.boxLocal;
+    }
+  }
+
   fitToPoint(object, intersectResult) {
     // if (this.rules[object.url]) {
     const { position } = intersectResult;
@@ -932,6 +963,7 @@ export default class IndustrialRules {
         );
         object.node.proxyGroup.updateMatrixWorld(true);
         object.node.proxyGroup.dispatchEvent(_transformEvent);
+        object.updateTransForm('rotate');
 
         // 设置吸附点
         if (intersectResult.instanceMesh && this.currRule.moveType !== MoveType[`99`]) {
@@ -1273,37 +1305,6 @@ export default class IndustrialRules {
       );
       target.node.proxyGroup.updateMatrixWorld(true);
       target.node.proxyGroup.dispatchEvent(_transformEvent);
-    }
-  }
-
-  prepare(object) {
-    // 设置旋转
-    if (this.rules[object.url]) {
-      object.node.model.rotation.set(
-        ...MathTool.anglesToRadians(this.rules[object.url].rotation.slice(0, 3))
-      );
-      object.moveType =
-        this.rules[object.url].moveType === undefined ? 99 : this.rules[object.url].moveType;
-      object.node.moveType = object.moveType;
-
-      //  // ME治具碰撞需要
-      //  if (object.node.isIndustrialModelNode && object.node.moveType === 13 && !object.node.instance) {
-      //   this.collisionBox = ObjectUtils.utilsGetBoxLocalEX(this, false, false, o => o.name === `3DGeom-119`);
-      // }
-
-      // 重置原点
-      if (this.rules[object.url].originRule?.position) {
-        const origin = new Vector3().fromArray(this.rules[object.url].originRule.position);
-        object.node._resetOriginal(origin);
-
-        // object.node.model.position.set(...this.rules[object.url].originRule.position);
-      }
-    }
-
-    ObjectUtils.utilsSetBoxLocal(object.node, undefined, undefined, true);
-
-    if (object.node.isIndustrialModelNode) {
-      object.node.model.boxLocal = object.node.boxLocal;
     }
   }
 

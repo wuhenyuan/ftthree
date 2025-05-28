@@ -130,6 +130,7 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     this.node.model.rotation.copy(source.node.model.rotation);
     this.node.model.updateMatrixWorld(true);
     this.node.proxyGroup.dispatchEvent(_transformEvent);
+    this.updateTransForm('rotate');
 
     return this;
   }
@@ -166,6 +167,7 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
                   obj.node.proxyGroup.quaternion.multiply(originalQuaternion);
                   obj.node.proxyGroup.updateMatrixWorld(true);
                   obj.node.proxyGroup.dispatchEvent(_transformEvent);
+                  if (obj.updateTransForm) obj.updateTransForm('rotate');
                 }
               }
               // const instanceMesh = industrialParent.node.instance.children.find(
