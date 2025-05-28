@@ -157,18 +157,18 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
                   industrialParent.url,
                   hitMeshName
                 );
-                if (adsorption && currRule) {
-                  const originalQuaternion = obj.node.proxyGroup.quaternion.clone();
-                  const _axisZ = AdsorptionDir[adsorption.orientation];
-                  // 设置朝向
-                  obj.node.proxyGroup.lookAt(
-                    obj.node.proxyGroup.position.clone().addScaledVector(_axisZ, 1)
-                  );
-                  obj.node.proxyGroup.quaternion.multiply(originalQuaternion);
-                  obj.node.proxyGroup.updateMatrixWorld(true);
-                  obj.node.proxyGroup.dispatchEvent(_transformEvent);
-                  if (obj.updateTransForm) obj.updateTransForm('rotate');
-                }
+                // if (adsorption && currRule) {
+                //   const originalQuaternion = obj.node.proxyGroup.quaternion.clone();
+                //   const _axisZ = AdsorptionDir[adsorption.orientation];
+                //   // 设置朝向
+                //   obj.node.proxyGroup.lookAt(
+                //     obj.node.proxyGroup.position.clone().addScaledVector(_axisZ, 1)
+                //   );
+                //   obj.node.proxyGroup.quaternion.multiply(originalQuaternion);
+                //   obj.node.proxyGroup.updateMatrixWorld(true);
+                //   obj.node.proxyGroup.dispatchEvent(_transformEvent);
+                //   if (obj.updateTransForm) obj.updateTransForm('rotate');
+                // }
               }
               // const instanceMesh = industrialParent.node.instance.children.find(
               //   i => i.name === hitMeshName
