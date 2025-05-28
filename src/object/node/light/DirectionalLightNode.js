@@ -19,6 +19,14 @@ class DirectionalLightNode extends NodeMixin(DirectionalLight) {
     this.specular = new Color(1, 1, 1);
     return this;
   }
+
+  set castCascadeShadow(value) {
+    this._castCascadeShadow = value;
+  }
+
+  get castCascadeShadow() {
+    return this._castCascadeShadow;
+  }
 }
 
 export default DirectionalLightNode;

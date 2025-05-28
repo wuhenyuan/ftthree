@@ -8,7 +8,7 @@ import {
   InstancedBufferAttribute
 } from 'three';
 import BaseNode from './BaseNode';
-import { AnimationType } from '../../enum';
+import { AnimationType, Layers } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import { _transformEvent } from '../../events';
 import DomNode from './dom/DomNode';
@@ -289,6 +289,9 @@ export default class ModelNode extends BaseNode {
     if (this.model) {
       this.model.traverse(el => {
         el.castShadow = value;
+        // 兼容csm
+        // if (value) el.layers.enable(Layers.csm);
+        // else el.layers.disable(Layers.csm);
       });
     }
   }

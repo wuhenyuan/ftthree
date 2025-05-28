@@ -161,7 +161,7 @@ export default class DepthRenderer extends EventDispatcher {
     };
   }
 
-  render() {
+  render(renderTarget, clearColor) {
     const { renderer } = this;
     this.scene.overrideMaterial = this.depthMaterial;
 
@@ -188,12 +188,12 @@ export default class DepthRenderer extends EventDispatcher {
 
     renderer.shadowMap.enabled = false;
     renderer.autoClear = false;
-    renderer.setClearColor(0xff0000);
+    renderer.setClearColor(clearColor ? clearColor : 0xff0000);
     renderer.setClearAlpha(1.0);
     this.scene.background = null;
     this.scene.matrixWorldAutoUpdate = false;
 
-    renderer.setRenderTarget(this.renderTargetDepth);
+    renderer.setRenderTarget(renderTarget ? renderTarget : this.renderTargetDepth);
     renderer.clear();
     renderer.render(this.scene, this.camera);
 

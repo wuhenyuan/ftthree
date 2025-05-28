@@ -81,6 +81,7 @@ import {
   restoreDisableBloomOcclusionObjectVisibilty
 } from '../pass/bloom/unrealBloom';
 import Simple3D from '../utils/Simple3D';
+import CSMManager from '../manager/CSMManager';
 
 const _v2 = new Vector2();
 
@@ -195,6 +196,8 @@ class App {
     this.initObject(params);
     this.helperManager = new HelperManager(this);
     this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath);
+
+    this.csmManager = new CSMManager(this);
     this._extendPmrem = new ExtendPMREM(this.renderer);
     this.initBackground(environment.background);
     if (!this.simple3D.enabled) {

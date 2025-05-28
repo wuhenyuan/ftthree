@@ -2,6 +2,8 @@ import { DirectionalLightHelper, CameraHelper, Vector3, Quaternion } from 'three
 import LightProxy from './LightProxy';
 
 import { MathTool } from '../../utils';
+import CSM from '../../utils/csm/CSM';
+import { CSMHelper } from '../../utils/csm/CSMHelper';
 
 export default class DirectionalLightProxy extends LightProxy {
   static type = 'DirectionalLight';
@@ -9,7 +11,19 @@ export default class DirectionalLightProxy extends LightProxy {
   constructor(app, params) {
     super(app, params);
     this.isDirectionalLight = true;
+    window.light = this;
   }
+
+  // set visible(value) {
+  //   super.visible = value;
+  //   if (this.shadowMaptype === 'csm') {
+  //     // this.csm.updateVisible();
+  //   }
+  // }
+
+  // get visible() {
+  //   return super.visible;
+  // }
 
   /**
    * @description 设置阴影强度
@@ -24,8 +38,29 @@ export default class DirectionalLightProxy extends LightProxy {
   }
 
   handleShadowHelper(type) {
+    if (this.isUseCSM) {
+      this._handleCSMShadowHelper(type);
+    } else {
+      this._handleBasicShadowHelper(type);
+    }
+  }
+
+  _handleBasicShadowHelper(type) {
     if (type === 'add' && !this.shadowHelper) {
       this.shadowHelper = new CameraHelper(this.node.shadow.camera);
+      this.objects.lightLayer.add(this.shadowHelper);
+      return;
+    }
+    if (type === 'remove' && this.shadowHelper) {
+      this.objects.lightLayer.remove(this.shadowHelper);
+      this.shadowHelper.dispose();
+      this.shadowHelper = null;
+    }
+  }
+
+  _handleCSMShadowHelper(type) {
+    if (type === 'add' && !this.shadowHelper) {
+      this.shadowHelper = new CSMHelper(this.csm);
       this.objects.lightLayer.add(this.shadowHelper);
       return;
     }
@@ -132,12 +167,18 @@ export default class DirectionalLightProxy extends LightProxy {
    */
   set castShadow(value) {
     this._castShadow = value;
-    this.node.castShadow = value;
+    if (this.isUseCSM) {
+      this.node.castCascadeShadow = value;
+      this.node.castShadow = false;
+    } else {
+      this.node.castShadow = value;
+      this.node.castCascadeShadow = false;
+    }
     this.handleShadowHelper(value ? 'add' : 'remove');
   }
 
   get castShadow() {
-    return this.node.castShadow;
+    return this._castShadow;
   }
 
   /**
@@ -145,20 +186,11 @@ export default class DirectionalLightProxy extends LightProxy {
    * @param {[number, number]} value 阴影贴图的宽度和高度。
    */
   set mapSize(value) {
+    let size = value ?? [2048, 2048];
     if (this._publishQuality && this._publishQuality.shadow !== 'original') {
-      const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
-      // eslint-disable-next-line prefer-destructuring
-      this.node.shadow.mapSize.width = size[0];
-      // eslint-disable-next-line prefer-destructuring
-      this.node.shadow.mapSize.width = size[1];
-    } else {
-      this.node.shadow.mapSize.width = value[0] || 2048;
-      this.node.shadow.mapSize.height = value[1] || 2048;
+      size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
     }
-    if (this.node.shadow.map) {
-      this.node.shadow.map.dispose();
-      this.node.shadow.map = null;
-    }
+    this._setMapSize(size[0], size[1]);
   }
 
   get mapSize() {
@@ -317,10 +349,175 @@ export default class DirectionalLightProxy extends LightProxy {
     return this._rotateX;
   }
 
+  get csm() {
+    if (!this._csm) {
+      this._csm = new CSM({
+        light: this.node,
+        camera: this.app.activeCamera,
+        scene: this.app.scene
+      });
+      this._csm.shadowFar = this.shadowFar ?? 1000;
+      this._csm.lightNear = this.lightNear ?? 1;
+      this._csm.lightFar = this.lightFar ?? 10000;
+      this._csm._fade = this.fade ?? true;
+      this._csm.lightMargin = this.lightMargin ?? 100;
+      this._csm.cascades = this.cascades ?? 4;
+    }
+
+    return this._csm;
+  }
+
+  /**
+   * csm属性
+   */
+
+  /**
+   * @description 设置阴影贴图类型。
+   * @param {string} value 'basic' | 'csm'
+   */
+  set isUseCSM(value) {
+    if (this._isUseCSM === value) return;
+    this._isUseCSM = !!value;
+    if (this._isUseCSM) {
+      // 禁用原生shadow系统，系统csm插件
+      this.node.castShadow = false;
+      this.node.castCascadeShadow = this._castShadow;
+      this.app.csmManager.addLight(this);
+    } else {
+      // 使用默认值
+      this.node.castShadow = this._castShadow;
+      this.node.castCascadeShadow = false;
+      this.app.csmManager.removeLight(this);
+    }
+    // 切换类型时候也切换helper
+    this.refreshHelper();
+  }
+
+  get isUseCSM() {
+    return !!this._isUseCSM;
+  }
+
+  /**
+   * @property {boolean} value
+   * 是否启用级联层级间过渡
+   */
+  set fade(value) {
+    if (this._fade === value) return;
+    this._fade = value;
+    if (this._csm) this._csm.fade = value;
+  }
+
+  get fade() {
+    return this._fade;
+  }
+
+  /**
+   * @property {number} maxFar
+   * 最大视锥深度（通常与相机 far 对应）。用于计算级联层的深度范围。
+   */
+  set shadowFar(value) {
+    if (this._shadowFar === value) return;
+    this._shadowFar = value;
+    if (this._csm) this._csm.shadowFar = value;
+  }
+
+  get shadowFar() {
+    return this._shadowFar;
+  }
+
+  /**
+   * @property {number} lightNear
+   * 光源相机的近裁剪面，用于影响阴影贴图中捕获的最小深度。可用于裁剪优化。
+   */
+  set lightNear(value) {
+    if (this._lightNear === value) return;
+    this._lightNear = value;
+    if (this._csm) this._csm.lightNear = value;
+  }
+
+  get lightNear() {
+    return this._lightNear;
+  }
+
+  /**
+   * @property {number} lightFar
+   * 光源相机的远裁剪面，用于影响阴影贴图中捕获的最大深度。
+   */
+  set lightFar(value) {
+    if (this._lightFar === value) return;
+    this._lightFar = value;
+    if (this._csm) this._csm.lightFar = value;
+  }
+
+  get lightFar() {
+    return this._lightFar;
+  }
+
+  /**
+   * @property {number} cascades
+   * 级联层数，通常为 2~4。层数越高，阴影质量越好但性能开销也越大。
+   */
+  set cascades(value) {
+    if (this._cascades === value) return;
+    this._cascades = value;
+    if (this._csm) this._csm.cascades = value;
+  }
+
+  get cascades() {
+    return this._cascades;
+  }
+
+  /**
+   * @property {number} lightMargin
+   * 级联相机边缘的像素数，通常为 100。
+   */
+  set lightMargin(value) {
+    if (this._lightMargin === value) return;
+    this._lightMargin = value;
+    if (this._csm) this._csm.lightMargin = value;
+  }
+
+  get lightMargin() {
+    return this._lightMargin;
+  }
+
+  /**
+   * @property {number} lambda
+   * 层级分布参数，控制层与层之间的距离分布。
+   * 值域通常在 0~1，越大远处层越密集，越小近处层越密集。
+   */
+  set lambda(value) {
+    if (this._lambda === value) return;
+    this._lambda = value;
+    if (this._csm) this._csm.lambda = value;
+  }
+
+  get lambda() {
+    return this._lambda;
+  }
+
+  _setMapSize(width, height) {
+    this.node.shadow.mapSize.width = width;
+    this.node.shadow.mapSize.height = height;
+    if (this.node.shadow.map) {
+      this.node.shadow.map.dispose();
+      this.node.shadow.map = null;
+    }
+    // 存在就同步更新
+    if (this._csm) this._csm.mapSize = [width, height];
+  }
+
   /**
    *  序列化方法
    */
   serialize() {} //
+
+  updateCSM() {
+    this.csm.update();
+    if (this.shadowHelper) {
+      this.shadowHelper.update();
+    }
+  }
 
   getLightPosition() {
     const { rotateY, rotateX, distance, target } = this;
@@ -372,6 +569,16 @@ export default class DirectionalLightProxy extends LightProxy {
       this.resetProperty('rotateX', data);
       this.resetProperty('rotateY', data);
       this.resetProperty('shadowIntensity', data);
+
+      // csm
+      this.resetProperty('isUseCSM', data);
+      this.resetProperty('fade', data);
+      this.resetProperty('cascades', data);
+      this.resetProperty('lambda', data);
+      this.resetProperty('lightNear', data);
+      this.resetProperty('lightFar', data);
+      this.resetProperty('shadowFar', data);
+      this.resetProperty('lightMargin', data);
     }
   }
 }
