@@ -94,6 +94,15 @@ export default class CSMManager {
     return !!this.lightProxys.size;
   }
 
+  /** 处理灯光阴影是否开启 */
+  handleLightShadow(lightProxy, enable) {
+    if (enable) {
+      this.addLight(lightProxy);
+    } else {
+      this.removeLight(lightProxy);
+    }
+  }
+
   removeLight(lightProxy) {
     this.csmMap.delete(lightProxy);
     // this.lightProxys.delete(lightProxy.uuid);

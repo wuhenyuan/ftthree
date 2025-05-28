@@ -170,6 +170,7 @@ export default class DirectionalLightProxy extends LightProxy {
     if (this.isUseCSM) {
       this.node.castCascadeShadow = value;
       this.node.castShadow = false;
+      this.app.csmManager.handleLightShadow(this, value);
     } else {
       this.node.castShadow = value;
       this.node.castCascadeShadow = false;
