@@ -495,6 +495,7 @@ export default class ObjectManager {
           material.alphaTest = materialParams.alphaTest || 0;
           material.side = this._getSide(materialParams.side);
           material.fog = materialParams.fog !== false;
+          material.forceSinglePass = materialParams.forceSinglePass || false;
 
           // 深度相关
           material.depthWrite = materialParams.depthWrite !== false;
@@ -532,6 +533,7 @@ export default class ObjectManager {
               materialParams.normalYScale || 1
             );
           }
+          material.normalMapScale = materialParams.normalMapScale || 1;
 
           // 环境贴图旋转
           if (materialParams.envMapRotation) {
@@ -541,33 +543,53 @@ export default class ObjectManager {
               materialParams.envMapRotation.z || 0
             );
           }
+          material.envMapIntensity = materialParams.envMapIntensity;
 
-          // 贴图设置
           const loadTexture = (url, type) => {
             if (!url || url === 'default' || url === '') return null;
+
             const fullUrl = this.app.publicPath + url;
             // eslint-disable-next-line no-shadow
             return new Promise(resolve => {
               textureLoader.load(
                 fullUrl,
                 texture => {
-                  texture.wrapS = this._getWrapping(materialParams.mapWrapX);
-                  texture.wrapT = this._getWrapping(materialParams.mapWrapY);
-                  texture.repeat.set(
-                    materialParams.mapRepeatX || 1,
-                    materialParams.mapRepeatY || 1
-                  );
-                  texture.offset.set(
-                    materialParams.mapOffsetX || 0,
-                    materialParams.mapOffsetY || 0
-                  );
-                  texture.rotation = materialParams.mapRotation || 0;
-                  texture.flipY = materialParams.mapFlipY || false;
-                  material[type] = texture;
+                  const prefix = type;
+
+                  if (prefix === 'envMap' && texture) {
+                    material.envMap = texture;
+                  } else if (prefix === 'aoMap' && texture) {
+                    material.aoMap = texture;
+                  } else {
+                    const repeatX = materialParams[`${prefix}UScale`] ?? 1;
+                    const repeatY = materialParams[`${prefix}VScale`] ?? 1;
+                    const offsetX = materialParams[`${prefix}UOffset`] ?? 0;
+                    const offsetY = materialParams[`${prefix}VOffset`] ?? 0;
+                    const rotation = materialParams[`${prefix}uvRotate`] ?? 0;
+                    const flipY = materialParams[`${prefix}VFlip`] ?? false;
+                    const anisotropy = materialParams[`${prefix}anisotropy`] ?? 1;
+                    const wrapS = this._getWrapping(
+                      materialParams[`${prefix}WrapS`] ?? materialParams.wrapS
+                    );
+                    const wrapT = this._getWrapping(
+                      materialParams[`${prefix}WrapT`] ?? materialParams.wrapT
+                    );
+
+                    texture.wrapS = wrapS;
+                    texture.wrapT = wrapT;
+                    texture.repeat.set(repeatX, repeatY);
+                    texture.offset.set(offsetX, offsetY);
+                    texture.rotation = rotation;
+                    texture.flipY = flipY;
+                    texture.anisotropy = anisotropy;
+
+                    material[type] = texture;
+                  }
+
                   resolve();
                 },
                 undefined,
-                () => resolve() // 加载失败时也继续
+                () => resolve()
               );
             });
           };
@@ -588,6 +610,8 @@ export default class ObjectManager {
             texturePromises.push(loadTexture(materialParams.emissiveMap, 'emissiveMap'));
           if (materialParams.alphaMap)
             texturePromises.push(loadTexture(materialParams.alphaMap, 'alphaMap'));
+          // if (materialParams.envMap && materialParams.envMap[0] && materialParams.envMap[0].url)
+          //   texturePromises.push(loadTexture(materialParams.envMap[0].url, 'envMap'));
 
           // 线框
           material.wireframe = materialParams.wireframe || false;
