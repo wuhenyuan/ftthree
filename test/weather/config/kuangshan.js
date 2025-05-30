@@ -4611,7 +4611,7 @@ export default {
       position: [0, 0, 0],
       opacity: 1,
       uvMap: [],
-      scale: [1, 1, 1],
+      scale: [10, 10, 10],
       rotation: [0, 0, 0],
       envmapUrl: [],
       isFloorCutting: false,

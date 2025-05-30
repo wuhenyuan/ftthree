@@ -43,6 +43,10 @@ export default class Water2Style extends StandardStyle {
 
     target._water2.material.visible = true;
     target.material = target._water2.material;
+    console.log(
+      '===================target.materail._pluginManager=====================',
+      target.material
+    );
   }
 
   enter() {

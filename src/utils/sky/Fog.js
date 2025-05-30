@@ -3,11 +3,6 @@ import {
   WebGLRenderTarget,
   FloatType,
   Color,
-  Mesh,
-  PlaneGeometry,
-  Texture,
-  WebGL3DRenderTarget,
-  Data3DTexture,
   RepeatWrapping,
   Vector2,
   Vector3,
@@ -16,13 +11,9 @@ import {
   RGBAFormat,
   WebGLMultipleRenderTargets,
   LinearFilter,
-  NormalBlending,
-  RawShaderMaterial,
   GLSL3,
-  HalfFloatType,
   ClampToEdgeWrapping
 } from 'three';
-import { getFSGeometry } from './utils';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 import {
   fogUniforms,
@@ -34,13 +25,7 @@ import {
 } from './shader/fog';
 import MultiRenderTarget3D from './renderTarget/MultiRenderTarget3D';
 
-import {
-  transmittance,
-  multiScattering,
-  distantSky,
-  skyView,
-  aerialPerspectiveWrapper
-} from './shader/atmosphere';
+import { transmittance, multiScattering } from './shader/atmosphere';
 import { vertexShader } from './shader/common';
 export default class VolumetricFog {
   static LUTScale = 16;
@@ -57,8 +42,8 @@ export default class VolumetricFog {
     this._volumnStartDistance = 1;
     this._volumnEndDistance = 10000;
     this._volumetricFogEnabled = true;
-    this.volumetricFogExtinctionScale = 8.9; // 消光范围
-    this.volumetricFogColor = new Color('#fe0032');
+    this.volumetricFogExtinctionScale = 5.1; // 消光范围
+    this.volumetricFogColor = new Color('#1fd76d');
     this.LUTDepth = 256;
     this._LUTWidth = Math.ceil(window.innerWidth / VolumetricFog.LUTScale);
     this._LUTHeight = Math.ceil(window.innerHeight / VolumetricFog.LUTScale);
@@ -68,7 +53,7 @@ export default class VolumetricFog {
     this._tiledVolumetricFogLUT = null;
     this._tempTiledVolumetricFogLUT = null;
     this._volumetricFogLUTMRTs = [];
-    this.volumetricFogLUT = null;
+    this._volumetricFogLUT = null;
     this._computeFogVolumnParamsWrapper = null;
     this._copyWrapper = null;
     this._copyLastLevelMRTWrapper = null;
@@ -158,6 +143,7 @@ export default class VolumetricFog {
 
     let webglTexture;
     let textureCount = VolumetricFog.MAX_DRAW_BUFFERS;
+    // 32 个 MRT
     for (let t = 0; t * VolumetricFog.MAX_DRAW_BUFFERS < this.LUTDepth; t++) {
       const mrt = new MultiRenderTarget3D(this._LUTWidth, this._LUTHeight, this.LUTDepth, t, {
         renderer: this._sky.renderer,
@@ -167,6 +153,8 @@ export default class VolumetricFog {
       if (!webglTexture) webglTexture = mrt.webglTexture;
       this._volumetricFogLUTMRTs.push(mrt);
     }
+
+    this.volumetricFogLUT = this._volumetricFogLUTMRTs[0].texture;
 
     // // 32 个 MRT
     // for (let t = 0; t * VolumetricFog.MAX_DRAW_BUFFERS < this.LUTDepth; t++) {
@@ -196,11 +184,10 @@ export default class VolumetricFog {
     // }
 
     // this.volumetricFogLUT = webglTexture.texture;
-    // this.volumetricFogLUT = this._volumetricFogLUTMRTs[0].texture;
-    this.volumetricFogLUT = new Data3DTexture(
-      new Float32Array(this.LUTDepth * this.LUTDepth * this.LUTDepth * 4),
-      {}
-    );
+    // this.volumetricFogLUT = new Data3DTexture(
+    //   new Float32Array(this.LUTDepth * this.LUTDepth * this.LUTDepth * 4),
+    //   {}
+    // );
 
     console.log('volumetricFogLUT', this.volumetricFogLUT);
     console.log('webglTexture', webglTexture);
@@ -250,14 +237,12 @@ export default class VolumetricFog {
       fogUniforms.sunLightDirection.value = this._sky.sunDirection;
       fogUniforms.cameraPos.value = this.camera.position;
 
-      const startDistance = this._volumnStartDistance;
-      const endDistance = this._volumnEndDistance;
-      const lutScaleFactor = Math.pow(2, (this.LUTDepth - 1) / this._fogDistributionScale);
-      // 计算x和f的值
-      const x = (endDistance - startDistance * lutScaleFactor) / (endDistance - startDistance);
-      const f = (1 - x) / startDistance;
+      const T = this._volumnStartDistance;
+      const q = this._volumnEndDistance;
 
-      fogUniforms.gridZParams.value = new Vector3(f, x, this._fogDistributionScale);
+      const K = (q - T * Math.pow(2, (this.LUTDepth - 1) / this._fogDistributionScale)) / (q - T);
+      const y = (1 - K) / T;
+      fogUniforms.gridZParams.value = new Vector3(y, K, this._fogDistributionScale);
 
       const viewMatrix = this.camera.matrixWorldInverse;
       const projectionMatrix = this.camera.projectionMatrix;
@@ -282,16 +267,29 @@ export default class VolumetricFog {
         this.camera.near * Math.pow(this.camera.far / this.camera.near, 2 / 3),
         this.camera.far
       ];
+      // const viewSpaceFrustumsZ = [
+      //   -this.camera.far, // Three.js中视锥体是负的
+      //   -this.camera.far * Math.pow(this.camera.near / this.camera.far, 1 / 3),
+      //   -this.camera.far * Math.pow(this.camera.near / this.camera.far, 2 / 3),
+      //   -this.camera.near
+      // ];
 
       fogUniforms.viewSpaceFrustumsZ.value = viewSpaceFrustumsZ;
       fogUniforms.depthValues.value = new Vector2(
         this.camera.near,
         this.camera.near + this.camera.far
       );
+      // fogUniforms.depthValues.value = new Vector2(this.camera.near, this.camera.far);
       fogUniforms.cascadedNum.value = 0;
 
-      const historyViewProjectionMatrix = new Matrix4().copy(viewProjectionMatrix);
+      // const historyViewProjectionMatrix = new Matrix4().copy(viewProjectionMatrix)
+      const historyViewProjectionMatrix = new Matrix4().multiplyMatrices(
+        this.camera.projectionMatrix,
+        this.camera.matrixWorldInverse
+      );
       fogUniforms.historyViewProjection.value = historyViewProjectionMatrix;
+
+      // fogUniforms.historyViewProjection.value = new Matrix4().identity(); // 临时测试
     };
 
     this._copyLastLevelMRTWrapper = new FullScreenQuad(
@@ -315,10 +313,10 @@ export default class VolumetricFog {
       })
     );
 
-    // this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {
-    //   this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
-    //   this._copyLastLevelMRTWrapper.material.uniforms.z.value = 0;
-    // };
+    this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {
+      this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
+      this._copyLastLevelMRTWrapper.material.uniforms.z.value = 0;
+    };
 
     this._volumetricFogIntegrationWrapper = new FullScreenQuad(
       new ShaderMaterial({
@@ -341,6 +339,7 @@ export default class VolumetricFog {
 
     this._volumetricFogIntegrationWrapper.material.onBeforeRender = () => {
       // volumetricFogIntegrationUniforms.sliceOffset.value = 0;
+
       volumetricFogIntegrationUniforms.tileCount.value = new Vector2(
         this._tileColumnCount,
         this._tileRowCount
@@ -463,6 +462,14 @@ export default class VolumetricFog {
     }
 
     return result;
+  }
+
+  get volumetricFogLUT() {
+    return this._volumetricFogLUT;
+  }
+
+  set volumetricFogLUT(value) {
+    this._volumetricFogLUT = value;
   }
 
   get fogMesh() {
@@ -611,50 +618,69 @@ Object.defineProperties(VolumetricFog.prototype, {
   },
   render: {
     value: function () {
-      if (this.enabled) {
-        // this._sky.effectRenderer.render(
-        //   this._computeFogVolumnParamsWrapper,
-        //   this._tiledVolumetricFogLUT
-        // );
-        // this._sky.effectRenderer.render(this.fogMesh, this.aerialPerspectivePassLUT);
+      // if (this.enabled) {
+      // this._sky.effectRenderer.render(
+      //   this._computeFogVolumnParamsWrapper,
+      //   this._tiledVolumetricFogLUT
+      // );
+      // this._sky.effectRenderer.render(this.fogMesh, this.aerialPerspectivePassLUT);
 
-        this._sky.effectRenderer.render(
-          this._computeFogVolumnParamsWrapper,
-          this._tiledVolumetricFogLUT
+      this._sky.effectRenderer.render(
+        this._computeFogVolumnParamsWrapper,
+        this._tiledVolumetricFogLUT
+      );
+
+      this._sky.effectRenderer.render(this._copyWrapper, this._tempTiledVolumetricFogLUT);
+
+      for (let i = 0; i < 32; i++) {
+        volumetricFogIntegrationUniforms.sliceOffset.value = i * VolumetricFog.MAX_DRAW_BUFFERS;
+        if (i !== 0) {
+          volumetricFogIntegrationUniforms.lastSliceSampler.value = this._tempRTT.texture;
+        }
+
+        this._sky.effectRenderer.renderToMultiRenderTarget3D(
+          this._volumetricFogIntegrationWrapper,
+          this._volumetricFogLUTMRTs[i]
         );
 
-        this._sky.effectRenderer.render(this._copyWrapper, this._tempTiledVolumetricFogLUT);
-
-        // 更新32个mrt
-        // for (let i = 0; i < this._volumetricFogLUTMRTs.length; i++) {
-        //   let currentTarget = this._volumetricFogLUTMRTs[i];
-        //   // this._volumetricFogIntegrationWrapper.material.onBeforeRender = () => {
-        //   volumetricFogIntegrationUniforms.sliceOffset.value = i * VolumetricFog.MAX_DRAW_BUFFERS;
-        //   if (i !== 0) {
-        //     volumetricFogIntegrationUniforms.lastSliceSampler.value = this._tempRTT.texture;
-        //   }
-        //   // 执行体积雾积分渲染
-        //   // this._sky.effectRenderer.render(this._volumetricFogIntegrationWrapper, currentTarget);
-        //   this._sky.effectRenderer.renderToMultiRenderTarget3D(
-        //     this._volumetricFogIntegrationWrapper,
-        //     currentTarget
-        //   );
-
-        //   this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
-        //   this._copyLastLevelMRTWrapper.material.uniforms.z.value = (i * 8 + 7) / this.lutDepth;
-        //   this._sky.effectRenderer.render(this._copyLastLevelMRTWrapper, this._tempRTT);
-
-        //   this._sky.app.skyManager.weatherGlobalConfig.fogs.volumetricFogLUT =
-        //     this.volumetricFogLUT;
-        //   // };
-        // }
-
-        // 设置最后一级LUT的拷贝参数
-
-        // this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {};
-
-        // this._sky.weatherGlobalConfig.fogs.volumetricFogLUT = this.volumetricFogLUT;
+        this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
+        this._copyLastLevelMRTWrapper.material.uniforms.z.value = (i * 8 + 7) / this.lutDepth;
+        this._sky.effectRenderer.render(this._copyLastLevelMRTWrapper, this._tempRTT);
       }
+
+      this.volumetricFogLUT = this._volumetricFogLUTMRTs[0].texture;
+      this._sky.app.skyManager.weatherGlobalConfig.fogs.volumetricFogLUT = this.volumetricFogLUT;
+
+      // 更新32个mrt
+      // for (let i = 0; i < this._volumetricFogLUTMRTs.length; i++) {
+      //   let currentTarget = this._volumetricFogLUTMRTs[i];
+      //   // this._volumetricFogIntegrationWrapper.material.onBeforeRender = () => {
+      //   volumetricFogIntegrationUniforms.sliceOffset.value = i * VolumetricFog.MAX_DRAW_BUFFERS;
+      //   if (i !== 0) {
+      //     volumetricFogIntegrationUniforms.lastSliceSampler.value = this._tempRTT.texture;
+      //   }
+      //   // 执行体积雾积分渲染
+      //   // this._sky.effectRenderer.render(this._volumetricFogIntegrationWrapper, currentTarget);
+      //   this._sky.effectRenderer.renderToMultiRenderTarget3D(
+      //     this._volumetricFogIntegrationWrapper,
+      //     currentTarget
+      //   );
+
+      // this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
+      //   this._copyLastLevelMRTWrapper.material.uniforms.z.value = (i * 8 + 7) / this.lutDepth;
+      //   this._sky.effectRenderer.render(this._copyLastLevelMRTWrapper, this._tempRTT);
+
+      // this._sky.app.skyManager.weatherGlobalConfig.fogs.volumetricFogLUT =
+      // this.volumetricFogLUT;
+      // };
+      // }
+
+      // 设置最后一级LUT的拷贝参数
+
+      // this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {};
+
+      // this._sky.weatherGlobalConfig.fogs.volumetricFogLUT = this.volumetricFogLUT;
+      // }
     },
     writable: false
   }

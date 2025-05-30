@@ -159,7 +159,7 @@ export default class SkyManager extends BaseProxy {
         fogMaxViewHeight: 0,
         fogColorAffectedByAtmosphere: false, // 颜色受大气影响
         ExponentialFogParameters: new Vector4(0.0, 5.0, 10.0, 0.0), // 主要雾：密度、高度衰减、最大观测高度、开始距离
-        ExponentialFogParameters2: new Vector4(0.0, 5.0, 0.0, 15.0), // 次要雾：密度、高度衰减、消光范围、高度偏移
+        ExponentialFogParameters2: new Vector4(0.0, 5.0, 0.5, 15.0), // 次要雾：密度、高度衰减、消光范围、高度偏移
         ExponentialFogParameters3: new Vector4(0.8, 0.1, 0.0, 0.0), // 最大不透明度、颜色受太阳影响、颜色受大气影响、结束距离
         ExponentialFogColorParameter: new Vector4(0.8, 0.8, 0.8, 0.0), // 主要雾颜色 (RGB) 和最小不透明度
         DirectionalInscatteringColor: new Vector4(0.9, 0.9, 1.0, 16.0), // 入射光散射颜色 (RGB) 和散射强度
@@ -542,6 +542,9 @@ export default class SkyManager extends BaseProxy {
     this.sky.updateSunLight();
   }
 
+  /**
+   * 参数传递到天空雾
+   */
   updateFog() {
     const { fogs } = this.weatherGlobalConfig;
     const { fog } = this.sky;
@@ -574,9 +577,9 @@ export default class SkyManager extends BaseProxy {
 
     // 是否开启体积雾
     if (fogs.volumetricFogEnabled === 1.0) {
-      // fog.setEnabled(true);
+      fog.enabled(true);
     } else {
-      // fog.setEnabled(false);
+      fog.enabled(false);
     }
   }
 

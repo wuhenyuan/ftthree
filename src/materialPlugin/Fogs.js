@@ -257,7 +257,7 @@ export default class Fogs extends MaterialPluginBase {
               vec3 ComputeInscatteringColor(vec3 CameraToReceiver, float CameraToReceiverLength,vec3 fogsColor){
                   vec3 Inscattering = fogsColor; //主要雾颜色
 
-                  // 体积雾开启消光范围
+                  // 颜色受大气影响 
                   if(ExponentialFogParameters3.z > 0.){
                       Inscattering += SkyAtmosphereAmbientContributionColorScale.rgb * SkyAtmosphereHeightFogContribution * getValFromDistantSkyLUT(uDistantSkyLut, mainLightDirection).rgb * 5.;
                   }
@@ -387,13 +387,13 @@ export default class Fogs extends MaterialPluginBase {
 
               // 结合体积雾
               vec4 combineVolumetricFog( vec4 globalFog, vec3 volumnUV ) {
-                  vec4 volumetricFogLookup = vec4( 0.0, 0.0, 0.0, 1.0 ); 
-                  if ( volumetricFogEnabled == 1.0 ) { // 是否开启体积雾
+                  vec4 volumetricFogLookup = vec4(0.0,0.0,0.0, 1.0 ); 
+                  // if ( volumetricFogEnabled == 1.0 ) { // 是否开启体积雾
                      volumetricFogLookup = texture(volumetricFogLUT, volumnUV);
                      // 使用外部颜色调节体积雾的颜色
                       //  volumetricFogLookup.rgb = mix(volumetricFogLookup.rgb, volumetricFogColor, 0.1);
                       //  volumetricFogLookup.rgb = volumetricFogLookup.rgb;
-                  }
+                  // }
                   // return volumetricFogLookup;
                   return vec4( globalFog.rgb + volumetricFogLookup.rgb, globalFog.a * volumetricFogLookup.a);
               }
@@ -403,7 +403,7 @@ export default class Fogs extends MaterialPluginBase {
                   vec3 targetPosition = cameraPosition + WorldPositionRelativeToCamera;
 
                   // 高度
-                  // targetPosition.y = getAbsoluteAltitude(targetPosition + vec3(0, _EarthRadius, 0)) - _EarthRadius;
+                  // targetPosition.y = getAbsoluteAltitude(targetPosition + vec3(0, 5000.0, 0)) - 5000.0;
 
                   WorldPositionRelativeToCamera = targetPosition - cameraPosition;
 
@@ -414,7 +414,7 @@ export default class Fogs extends MaterialPluginBase {
 
                   float zSlice = log2( uvDepth.z * gridZParams.x + gridZParams.y ) * gridZParams.z;
                   // 合并高度线性雾和体积雾
-                  vec4 FogInscatteringAndOpacity = combineVolumetricFog( HeightFogInscatteringAndOpacity, vec3( uvDepth.xy, min( 1.0, zSlice / float( lutDepth ) ) ) );
+                  vec4 FogInscatteringAndOpacity = combineVolumetricFog( HeightFogInscatteringAndOpacity, vec3( uvDepth.xy, min( 1.0, zSlice / float( lutDepth ) ) ));
                   return FogInscatteringAndOpacity;
               }
 
@@ -422,7 +422,8 @@ export default class Fogs extends MaterialPluginBase {
                   vec3 position = WorldPositionRelativeToCamera + cameraPosition;
                   vec4 position_clip = vViewProjectionForFog * vec4( position, 1.0 );
                   vec2 uv = position_clip.xy / position_clip.w * 0.5 + vec2( 0.5 );
-                  return calculateHeightFogWithCoord( WorldPositionRelativeToCamera, vec3( uv, position_clip.z ) );
+                  float viewZ = -WorldPositionRelativeToCamera.z;  
+                  return calculateHeightFogWithCoord( WorldPositionRelativeToCamera, vec3( uv, viewZ ) );
               }
           #endif
         `,

@@ -36,8 +36,8 @@ export const dynamicSky = {
     starsTexture: { value: null },
     moonNormalTexture: { value: null },
     moonColorTexture: { value: null },
-    uDistantSkyLut: { value: null }
-    // volumetricFogLUT: { value: null }
+    uDistantSkyLut: { value: null },
+    volumetricFogLUT: { value: null }
   },
   vertexShader: `
 varying vec2 vUV;

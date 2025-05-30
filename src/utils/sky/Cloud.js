@@ -197,6 +197,7 @@ export default class Cloud extends EventDispatcher {
 
       this.updateCloudOptionUniforms(cloudTrace.uniforms);
       this._sky.atmosphere.updateScatteringUniforms(cloudTrace.uniforms);
+      cloudTrace.uniforms.volumetricFogLUT.value = this._sky.fog.volumetricFogLUT;
       if (this._sky.fog) this._sky.fog.updateUniforms(cloudTrace.uniforms);
     };
     // this._cloudTraceWrapper.material.__id = 123;

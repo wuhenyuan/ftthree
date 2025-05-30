@@ -95,23 +95,54 @@ vec4 sampleFromTiledMap( sampler2D tiledMap, vec2 uvInSlice, float zSlice ) {
  vec2 newUV = ( vec2( columnIndex, rowIndex ) + uvInSlice ) / tileCount;
  return texture2D( tiledVolumetricFogLUT, newUV );
 }
+// vec4 getIntergrationResult( vec3 gridCoord ) {
+//  float zSlice = gridCoord.z;
+//  vec3 previousCellPosition_world;
+//  if ( abs( zSlice ) < 1e-5 ) {
+//  previousCellPosition_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, 0.0 ), vec3( 0.5, 0.5, 0.0 ) );
+//  } else {
+//  previousCellPosition_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, zSlice - 1.0 ), vec3( 0.5 ) );
+//  }
+//  vec3 position_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, zSlice ), vec3( 0.5 ) );
+//  float stepLength = length( previousCellPosition_world - position_world );
+//  vec4 scatteringAndExtinction = sampleFromTiledMap( tiledVolumetricFogLUT, vUV, zSlice );
+//  vec3 scattering = scatteringAndExtinction.rgb;
+//  float extinction = scatteringAndExtinction.w;
+//  float transmittance = exp( -extinction * stepLength );
+//  vec3 scatteringIntegratedOverSlice = scattering * ( 1.0 - transmittance ) / max( extinction, 1e-5 );
+// //  return vec4( scatteringIntegratedOverSlice, transmittance ); // 透明无效果
+//  return scatteringAndExtinction; // 调试：有效果
+// }
+
+
 vec4 getIntergrationResult( vec3 gridCoord ) {
- float zSlice = gridCoord.z;
- vec3 previousCellPosition_world;
- if ( abs( zSlice ) < 1e-5 ) {
-  previousCellPosition_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, 0.0 ), vec3( 0.5, 0.5, 0.0 ) );
- } else {
-  previousCellPosition_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, zSlice - 1.0 ), vec3( 0.5 ) );
- }
- vec3 position_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, zSlice ), vec3( 0.5 ) );
- float stepLength = length( previousCellPosition_world - position_world );
- vec4 scatteringAndExtinction = sampleFromTiledMap( tiledVolumetricFogLUT, vUV, zSlice );
- return scatteringAndExtinction;
- vec3 scattering = scatteringAndExtinction.rgb;
- float extinction = scatteringAndExtinction.w;
-  if (extinction == 0.0) {
-      return vec4(1.0, 0.0, 0.0, 1.0); // 红色：表明 extinction 为 0
-  }
+    float zSlice = gridCoord.z;
+    vec3 previousCellPosition_world;
+    if ( abs( zSlice ) < 1e-5 ) {
+        previousCellPosition_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, 0.0 ), vec3( 0.5, 0.5, 0.0 ) );
+    } else {
+        previousCellPosition_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, zSlice - 1.0 ), vec3( 0.5 ) );
+    }
+    vec3 position_world = computeCellCenterWorldPosition( vec3( gridCoord.xy, zSlice ), vec3( 0.5 ) );
+    float stepLength = length( previousCellPosition_world - position_world );
+    vec4 scatteringAndExtinction = sampleFromTiledMap( tiledVolumetricFogLUT, vUV, zSlice );
+    vec3 scattering = scatteringAndExtinction.rgb;
+    float extinction = scatteringAndExtinction.w;
+    
+    // 添加调试输出
+    if (extinction < 0.0001) {
+        extinction = 0.5; // 使用一个默认值
+    }
+    
+    float transmittance = exp( -extinction * stepLength );
+    vec3 scatteringIntegratedOverSlice = scattering * ( 1.0 - transmittance ) / max( extinction, 1e-5 );
+    
+    // 添加调试输出
+    if (length(scatteringIntegratedOverSlice) < 0.0001) {
+        scatteringIntegratedOverSlice = scattering; // 使用原始散射值
+    }
+    
+    return vec4( scatteringIntegratedOverSlice, transmittance );
 }
 
 
@@ -119,9 +150,9 @@ vec4 getIntergrationResult( vec3 gridCoord ) {
 void main() {
  glFragData[0] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset ) );
  if ( sliceOffset != 0.0 ) {
- vec4 lastSliceColor = texture2D( lastSliceSampler, vUV );
- glFragData[0].rgb = glFragData[0].rgb * lastSliceColor.a + lastSliceColor.rgb;
- glFragData[0].a *= lastSliceColor.a;
+  vec4 lastSliceColor = texture2D( lastSliceSampler, vUV );
+  glFragData[0].rgb = glFragData[0].rgb * lastSliceColor.a + lastSliceColor.rgb;
+  glFragData[0].a *= lastSliceColor.a;
  }
  glFragData[1] = getIntergrationResult( vec3( round( vUV * uResolution.xy ), sliceOffset + 1.0 ) );
  glFragData[1].rgb = glFragData[1].rgb * glFragData[0].a + glFragData[0].rgb;
@@ -195,6 +226,9 @@ vec3 computeCellCenterWorldPosition( in vec3 gridCoord, in vec3 cellOffset, out 
  float tileDeviceZ = convertToDeviceZ( sceneDepth );
  vec4 centerPosition = invertedViewProjection * vec4( volumeNDC, tileDeviceZ * 2.0 - 1.0, 1.0 );
  return centerPosition.xyz / centerPosition.w;
+
+  // gl_FragColor = vec4(sceneDepth / 10000.0, sceneDepth / 10000.0, sceneDepth / 10000.0, 1.0);
+  // return vec3(0.0);
 }
 vec3 computeCellCenterWorldPosition( vec3 gridCoord, vec3 cellOffset ) {
  float sceneDepth;
@@ -206,6 +240,21 @@ bool everyInRange( vec3 vector, float min, float max ) {
 float computeZSliceFromDepth( float depth ) {
  return log2( depth * gridZParams.x + gridZParams.y ) * gridZParams.z;
 }
+// vec3 computeVolumnUVFromWorldPos( vec3 worldPosition, mat4 viewProjection ) {
+//  vec4 position_NDC = viewProjection * vec4( worldPosition, 1.0 );
+//  vec3 res;
+//  res.xy = position_NDC.xy / position_NDC.w;
+//  res.xy = res.xy * 0.5 + vec2( 0.5 );
+
+//  vec4 posView = view * vec4(worldPosition, 1.0);
+// float viewDepth = -posView.z; // Three.js 相机看向 -Z
+// res.z = computeZSliceFromDepth(viewDepth) / uResolution.z;
+
+// // gl_FragColor = vec4(viewDepth / 1000.0, viewDepth / 1000.0, viewDepth / 1000.0, 1.0);
+//  res.z = computeZSliceFromDepth( position_NDC.w ) / uResolution.z;
+//  return res;
+// }
+
 vec3 computeVolumnUVFromWorldPos( vec3 worldPosition, mat4 viewProjection ) {
  vec4 position_NDC = viewProjection * vec4( worldPosition, 1.0 );
  vec3 res;
@@ -328,19 +377,19 @@ vec4 getVolumetricFogResult( vec3 gridCoord, float sampleIndex ) {
  float sceneDepth;
  vec3 jitter = jitterOffsets[int(sampleIndex)];
  vec3 jitteredCellPosition_world = computeCellCenterWorldPosition( gridCoord, jitter, sceneDepth );
- float cameraVectorLength = length( jitteredCellPosition_world - cameraPos );
- vec3 normalizedCameraVector = ( jitteredCellPosition_world - cameraPos ) / cameraVectorLength;
- float shadowFactor;
- if ( cascadedNum == 0.0 ) {
- shadowFactor = getShadowFactor( jitteredCellPosition_world );
- } else {
- shadowFactor = getShadowFactorCSM( jitteredCellPosition_world );
- }
+ float cameraVectorLength = length( jitteredCellPosition_world - cameraPosition );
+ vec3 normalizedCameraVector = ( jitteredCellPosition_world - cameraPosition ) / cameraVectorLength;
+
  
  
- vec3 lightScattering = sunLightColor * shadowFactor * henyeyGreensteinPhase( dot( sunLightDirection, normalizedCameraVector ) );
+// vec3 lightScattering = sunLightColor * shadowFactor * henyeyGreensteinPhase( dot( sunLightDirection, normalizedCameraVector ) );
+vec3 lightScattering = sunLightColor * henyeyGreensteinPhase( dot( sunLightDirection, normalizedCameraVector ) );
  vec4 scatteringAndExtinction = vec4( lightScattering * scattering, extinction );
  return scatteringAndExtinction;
+
+//  extinction = 0.5;
+//  scattering = volumetricFogColor * extinction;
+//   return vec4(scattering, extinction);
 }
 void main() {
  vec2 columnRowIndex = floor( vUV * tileCount );
@@ -361,8 +410,11 @@ void main() {
  volumetricFogResult += getVolumetricFogResult( gridCoord, i );
  }
  volumetricFogResult /= numSuperSamples;
- if ( historyAlpha == 0.0 ) {
- gl_FragColor = volumetricFogResult;
+ if ( historyAlpha == 0.0 ) { //测试——》全都为零
+  gl_FragColor = volumetricFogResult; 
+  // gl_FragColor = vec4(historyUV,1.0);  // 一格一格的小渐变矩形
+  // gl_FragColor = vec4(historyUV.z, historyUV.z, historyUV.z, 1.0);
+  // gl_FragColor = vec4(zSlice / uResolution.z, zSlice / uResolution.z, zSlice / uResolution.z, 1.0);
  return;
  }
  float historyZSlice = floor( historyUV.z * uResolution.z );
@@ -531,9 +583,36 @@ void main() {
       aerialPerspective.rgb *= mainLightIntensity;
       transmittance *= aerialPerspective.a;
       inscattering += aerialPerspective.rgb;
-  } 
+  } else if (inspace && depth < 1.) {
+        // if (!inspace || depth > 1.) {
+        //     numScatteringStepsF = 0.;
+        // }
+        // vec3 transmittance2;
+        // inscattering = raymarchScatteringOutside(tSampler, msSampler, viewPos, rayDir, sunDirection, numScatteringStepsF, transmittance2);
+        // transmittance = transmittance2.r;
+    }
+
+    if ( cameraPositionKm.y >= 0. ) {
+      vec4 HeightFogInscatteringAndTransmittance;
+      
+      float f = cameraClip.y, n = cameraClip.x;
+      float d = depth * ( f - n ) + n;
+      float z = ( f + n - 2. * n * f / d ) / 2. / ( f - n ) + 0.5;
+      vec3 position_clip = vec3( vUV, z ) * 2.0 - vec3( 1.0 );
+      vec4 position_world = invertedViewProjection * vec4( position_clip, 1.0 );
+      position_world /= position_world.w;
+      HeightFogInscatteringAndTransmittance = calculateHeightFogWithCoord( rayDir * tMaxKm * 1e3, vec3( uv, d ) );
+      transmittance *= HeightFogInscatteringAndTransmittance.a;
+      
+      inscattering = HeightFogInscatteringAndTransmittance.rgb + inscattering * HeightFogInscatteringAndTransmittance.a;
+      if ( depth > 1. ) {
+        transmittance = 1.0;
+        inscattering = vec3( 0.0 );
+    }
+
+
 
   // 最终输出颜色
-  // gl_FragColor = vec4(inscattering, 1.0 - transmittance);
-  gl_FragColor = vec4(inscattering, transmittance);
+  gl_FragColor = vec4(inscattering, 1.0 - transmittance);
+  // gl_FragColor = vec4(inscattering, transmittance);
 }`;

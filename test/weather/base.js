@@ -241,11 +241,11 @@ volumetricFogFolder
     console.log('是否开启体积雾', value);
   });
 volumetricFogFolder
-  .add(fogs.ExponentialFogParameters3, 'z', 0, 10.0)
+  .add(fogs.ExponentialFogParameters2, 'z', 0, 10.0)
   .name('消光范围')
   .onChange(value => {
-    fogs.ExponentialFogParameters3.z = value;
-    console.log('消光范围', fogs.ExponentialFogParameters3.z);
+    fogs.ExponentialFogParameters2.z = value;
+    console.log('消光范围', fogs.ExponentialFogParameters2.z);
   });
 
 volumetricFogFolder
