@@ -445,6 +445,7 @@ export default class ModelProxy extends EffectProxy {
       guassianLayer,
       intsanceLayer,
       twinIconLayer,
+      twinRunnerLayer,
       twinPanelIconLayer
     } = this.app.objects;
     const allChildren = [
@@ -457,6 +458,7 @@ export default class ModelProxy extends EffectProxy {
       guassianLayer,
       intsanceLayer,
       twinIconLayer,
+      twinRunnerLayer,
       twinPanelIconLayer
     ]
       .map(layers => layers.children)

@@ -110,6 +110,10 @@ export default class ObjectManager {
     this.twinPanelIconLayer = new Group();
     this.twinPanelIconLayer.name = 'twinPanelIconLayer';
     this.app.scene.add(this.twinPanelIconLayer);
+        // 孪生流道图层
+    this.twinRunnerLayer = new Group();
+    this.twinRunnerLayer.name = 'twinRunnerLayer';
+    this.app.scene.add(this.twinRunnerLayer);
     // 粒子系统图层
     this.particleSystemLayer = new ParticleSystemGroup();
     this.particleSystemLayer.name = 'particleSystemLayer';
@@ -382,6 +386,8 @@ export default class ObjectManager {
       this.lightIconLayer.add(object.node);
     } else if (object.isTwinIcon) {
       this.twinIconLayer.add(object.node);
+    } else if (object.isTwinRunner) {
+      this.twinRunnerLayer.add(object.node);
     } else if (object.isTwinPanelIcon) {
       this.twinPanelIconLayer.add(object.node);
     } else if (object.isHelper) {

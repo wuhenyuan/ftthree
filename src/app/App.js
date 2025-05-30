@@ -637,7 +637,8 @@ class App {
       guassians = [],
       projectVideo = [],
       particle = [],
-      industrialUnits = []
+      industrialUnits = [],
+      twinRunner = []
     } = params;
 
     const loading = res => {
@@ -669,6 +670,7 @@ class App {
         .concat(guassians)
         .concat(group)
         .concat(industrialUnits)
+        .concat(twinRunner)
         .concat(icons)
         .concat(layers)
         .concat(effects)
@@ -1249,6 +1251,7 @@ class App {
 
   /**
    * 测量工具
+   *
    * @returns {SurveyLengthTool}
    */
   getSurveyLengthTool() {
