@@ -211,6 +211,10 @@ class LoaderManager {
     return result;
   }
 
+  async loadSplatData(data) {
+    return this.guassianSplattingLoader.loadSplatData(data);
+  }
+
   createGlbLoader() {
     this.glbLoader = new GlbLayer(this.app.renderer, this.mainManager, this.app.publicPath);
   }
