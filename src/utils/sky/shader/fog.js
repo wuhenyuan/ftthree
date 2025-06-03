@@ -608,6 +608,7 @@ void main() {
       if ( depth > 1. ) {
         transmittance = 1.0;
         inscattering = vec3( 0.0 );
+      }
     }
 
 
