@@ -1,4 +1,5 @@
 import BaseProxy from './BaseProxy';
+import AnimationQueue from '../../animation/AimationQueue';
 
 export default class TwinRunnerProxy extends BaseProxy {
   static type = 'TwinRunner';
@@ -8,9 +9,12 @@ export default class TwinRunnerProxy extends BaseProxy {
     this.isTwinRunner = true;
     this._removed = false;
     this._maxCount = 8;
+    this._size = 1;
     this._twinId = '';
     this._count = 0;
+    this._duration = 1500; // 平台移动时间
     this._boxVisible = true; // 是否显示箱子
+    this.queue = new AnimationQueue();
   }
 
   // 孪生id
@@ -20,6 +24,15 @@ export default class TwinRunnerProxy extends BaseProxy {
 
   set twinId(value) {
     this._twinId = value;
+  }
+
+  get duration() {
+    return this._duration;
+  }
+
+  set duration(value) {
+    this._duration = value;
+    this.node.duration = value;
   }
 
   get boxVisible() {
@@ -37,10 +50,7 @@ export default class TwinRunnerProxy extends BaseProxy {
 
   set maxCount(value) {
     this._maxCount = value;
-    // this.node.maxCount = value;
-    if (this.node.maxCount) {
-      this.node.setMaxCount(value);
-    }
+    if (this.node._boxInstance) this.node.setMaxCount(value);
   }
 
   get count() {
@@ -49,7 +59,15 @@ export default class TwinRunnerProxy extends BaseProxy {
 
   set count(value) {
     this._count = value;
-    // this.node.count = value;
+  }
+
+  get size() {
+    return this._size;
+  }
+
+  set size(value) {
+    this._size = value;
+    this.node.boxSize = value / 10;
   }
 
   /**
@@ -63,18 +81,16 @@ export default class TwinRunnerProxy extends BaseProxy {
    * @param data
    */
   async deserialize(data) {
-    // super.deserialize(data);
-    // this.maxCount = data.maxCount;
-    // this.count = data.count;
-    // this.twinId = data.twinId;
-    // this.node.init(data);
     if (!this.node) {
       const node = this.objects.createNode(data.type);
       this.node = node;
       if (node) {
         super.deserialize(data);
         this.maxCount = data.maxCount;
+        this.duration = data.duration;
         this.count = data.count;
+        this.size = data.size;
+        this.boxVisible = data.boxVisible;
         this.twinId = data.twinId;
         this.node.init(data);
       }
@@ -92,9 +108,7 @@ export default class TwinRunnerProxy extends BaseProxy {
     return this;
   }
 
-  pickOunt() {
-    if (this.node) {
-      this.node.pickOut();
-    }
+  pickOut() {
+    if (this.node) this.queue.add(() => this.node.pickOut());
   }
 }

@@ -67,6 +67,7 @@ export default class TwinRunnerNode extends BaseNode {
     const planeMaterial = new MeshBasicMaterial({ color: 0x7caa00, side: DoubleSide });
     this._plane = new Mesh(planeGeometry, planeMaterial);
     this._plane.name = 'TwinRunnerPlane';
+    this._plane.position.y = 0.001;
     this._plane.rotation.x = Math.PI / 2;
     this.add(this._plane);
   }
@@ -106,60 +107,62 @@ export default class TwinRunnerNode extends BaseNode {
     this._boxInstance.instanceMatrix.needsUpdate = true;
   }
 
-  pickOut() {
+  async pickOut() {
     const visibleCount = Math.min(this.totalCount, this.maxCount);
 
     const matrix = new Matrix4();
     const currentPos = new Vector3();
 
-    for (let i = 0; i < visibleCount; i++) {
-      const fromIndex = i + this.pickTime;
-      const toIndex = fromIndex - 1 - this.pickTime;
-      if (i === 0) {
-        // 隐藏多余实例
-        this._boxInstance.setMatrixAt(fromIndex, new Matrix4().makeTranslation(0, -9999, 0));
-        continue; // 第一个实例不需要移动
-      }
+    await new Promise(resolve => {
+      for (let i = 0; i < visibleCount; i++) {
+        const fromIndex = i + this.pickTime;
+        const toIndex = fromIndex - 1 - this.pickTime;
+        if (i === 0) {
+          // 隐藏多余实例
+          this._boxInstance.setMatrixAt(fromIndex, new Matrix4().makeTranslation(0, -9999, 0));
+          continue; // 第一个实例不需要移动
+        }
 
-      // 获取当前真实位置（当前矩阵位置）
-      this._boxInstance.getMatrixAt(fromIndex, matrix);
-      currentPos.setFromMatrixPosition(matrix);
+        // 获取当前真实位置（当前矩阵位置）
+        this._boxInstance.getMatrixAt(fromIndex, matrix);
+        currentPos.setFromMatrixPosition(matrix);
 
-      // 目标位置
-      const toX = this.instanceMatrix[toIndex];
+        // 目标位置
+        const toX = this.instanceMatrix[toIndex];
 
-      // 动画移动
-      createTween({ value: currentPos.x }, { value: toX }, this.duration, 0, EasingMode[2])
-        .onUpdate(obj => {
-          this.dummy.position.set(obj.value, this.boxSize / 2, 0);
-          this.dummy.updateMatrix();
-          this._boxInstance.setMatrixAt(fromIndex, this.dummy.matrix);
-          this._boxInstance.instanceMatrix.needsUpdate = true;
-        })
-        .onComplete(() => {
-          if (i === visibleCount - 1) {
-            if (this.isFull) {
-              // 如果实例数已满，则不再更新位置
-              this._boxInstance.setMatrixAt(
-                this.maxCount + this.pickTime,
-                new Matrix4().makeTranslation(
-                  this.instanceMatrix[visibleCount - 1],
-                  this.boxSize / 2,
-                  0
-                )
-              );
-              this._boxInstance.count++; // 增加一个实例用于取件
+        // 动画移动
+        createTween({ value: currentPos.x }, { value: toX }, this.duration, 0, EasingMode[2])
+          .onUpdate(obj => {
+            this.dummy.position.set(obj.value, this.boxSize / 2, 0);
+            this.dummy.updateMatrix();
+            this._boxInstance.setMatrixAt(fromIndex, this.dummy.matrix);
+            this._boxInstance.instanceMatrix.needsUpdate = true;
+          })
+          .onComplete(() => {
+            if (i === visibleCount - 1) {
+              if (this.isFull) {
+                // 如果实例数已满，则不再更新位置
+                this._boxInstance.setMatrixAt(
+                  this.maxCount + this.pickTime,
+                  new Matrix4().makeTranslation(
+                    this.instanceMatrix[visibleCount - 1],
+                    this.boxSize / 2,
+                    0
+                  )
+                );
+                this._boxInstance.count++; // 增加一个实例用于取件
 
-              this._boxInstance.instanceMatrix.needsUpdate = true;
+                this._boxInstance.instanceMatrix.needsUpdate = true;
+              }
+              this.totalCount = Math.max(0, this.totalCount - 1);
+              this.pickTime++;
+              resolve(); // 取件完成后，才可以进行下一次取件
+              console.log('取件完成，当前实例数:', this.totalCount);
             }
-            this.totalCount = Math.max(0, this.totalCount - 1);
-            this.pickTime++;
-            // 取件完成后，才可以进行下一次取件
-            console.log('取件完成，当前实例数:', this.totalCount);
-          }
-        })
-        .start();
-    }
+          })
+          .start();
+      }
+    });
 
     // 隐藏多余实例
     // for (let i = visibleCount; i < this.maxCount; i++) {
