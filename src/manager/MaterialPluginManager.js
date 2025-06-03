@@ -1,7 +1,7 @@
 const InjectDefineMapping = {
   CUSTOM_MAIN_BEGIN: `void main() {#inject`,
   CUSTOM_DEFINITIONS: `#injectvoid main() {`,
-  CUSTOM_MAIN_END: '!#inject}{1}$',
+  CUSTOM_MAIN_END: '!#inject\\}\\s*$',
   CUSTOM_FRAGMENT_ALPHAHASH_AFTER: '#include <alphahash_fragment>#inject',
   CUSTOM_FRAGMENT_NORMALMAP_AFTER: '#include <normal_fragment_maps>#inject',
   CUSTOM_FRAGMENT_OPAQUE_BEFORE: '#inject#include <opaque_fragment>',
