@@ -388,12 +388,12 @@ export default class Fogs extends MaterialPluginBase {
               // 结合体积雾
               vec4 combineVolumetricFog( vec4 globalFog, vec3 volumnUV ) {
                   vec4 volumetricFogLookup = vec4(0.0,0.0,0.0, 1.0 ); 
-                  // if ( volumetricFogEnabled == 1.0 ) { // 是否开启体积雾
+                  if ( volumetricFogEnabled == 1.0 ) { // 是否开启体积雾
                      volumetricFogLookup = texture(volumetricFogLUT, volumnUV);
                      // 使用外部颜色调节体积雾的颜色
                       //  volumetricFogLookup.rgb = mix(volumetricFogLookup.rgb, volumetricFogColor, 0.1);
                       //  volumetricFogLookup.rgb = volumetricFogLookup.rgb;
-                  // }
+                  }
                   // return volumetricFogLookup;
                   return vec4( globalFog.rgb + volumetricFogLookup.rgb, globalFog.a * volumetricFogLookup.a);
               }

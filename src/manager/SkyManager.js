@@ -577,9 +577,9 @@ export default class SkyManager extends BaseProxy {
 
     // 是否开启体积雾
     if (fogs.volumetricFogEnabled === 1.0) {
-      fog.enabled(true);
+      // fog.enabled(true);
     } else {
-      fog.enabled(false);
+      // fog.enabled(false);
     }
   }
 
