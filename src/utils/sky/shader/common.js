@@ -380,232 +380,7 @@ vec3 jodieReinhardTonemap(vec3 c){
 }
 `;
 
-// ShaderChunk.HeightFogCommon=`
-// #ifndef PERMUTATION_SUPPORT_FOG_INSCATTERING_TEXTURE
-//     #define PERMUTATION_SUPPORT_FOG_INSCATTERING_TEXTURE (FEATURE_LEVEL >= FEATURE_LEVEL_SM4)
-// #endif
 
-// #ifndef PERMUTATION_SUPPORT_FOG_DIRECTIONAL_LIGHT_INSCATTERING
-//     #define PERMUTATION_SUPPORT_FOG_DIRECTIONAL_LIGHT_INSCATTERING 1
-// #endif
-
-// #ifndef PERMUTATION_SUPPORT_VOLUMETRIC_FOG
-//     #define PERMUTATION_SUPPORT_VOLUMETRIC_FOG (FEATURE_LEVEL >= FEATURE_LEVEL_SM4)
-// #endif
-
-// #ifndef PERMUTATION_SUPPORT_FOG_SECOND_TERM
-//     #define PERMUTATION_SUPPORT_FOG_SECOND_TERM 1
-// #endif
-// // #if INSTANCED_STEREO
-// //     #if MATERIALBLENDING_ANY_TRANSLUCENT
-// //     #define FogStructISR TranslucentBasePass.Shared.FogISR
-// //     #else
-// //     #define FogStructISR OpaqueBasePass.Shared.FogISR
-// //     #endif
-// // #endif
-// // precision highp sampler3D;
-// const float UE_FLT_EPSILON = 0.001f;
-// const float UE_FLT_EPSILON2 = 0.01f;
-
-// uniform float fogDensity;
-
-// uniform vec4 ExponentialFogColorParameter; //包含颜色和最小雾的透明度
-// uniform vec4 ExponentialFogParameters;
-// uniform vec4 ExponentialFogParameters2;
-// uniform vec4 ExponentialFogParameters3;
-// uniform mat4 viewProjectionForFog;
-// uniform float volumetricFogEnabled;
-// // uniform vec3 fogColor;
-
-// const float SkyAtmosphereHeightFogContribution = 1.;
-
-// float Pow2(float X){
-//     return X * X;
-// }
-
-// const vec3 SkyAtmosphereAmbientContributionColorScale = vec3(1.);
-
-// // 大气影响雾的颜色
-// vec3 ComputeInscatteringColor(vec3 CameraToReceiver, float CameraToReceiverLength){
-//     // vec3 Inscattering = fogColor; //主要雾颜色
-//     vec3 Inscattering = ExponentialFogColorParameter.rgb; //主要雾颜色
-
-//     // 体积雾开启消光范围
-//     if(ExponentialFogParameters3.z > 0.){
-//         // Inscattering += SkyAtmosphereAmbientContributionColorScale.rgb * SkyAtmosphereHeightFogContribution * getValFromDistantSkyLUT(uDistantSkyLut, mainLightDirection).rgb * 5.;
-//     }
-
-//     // return Inscattering * mainLightIntensity / 5.;
-//     return Inscattering;
-// }
-
-// // 优化后的Line Integral计算
-// // float CalculateLineIntegralShared(float FogHeightFalloff, float RayDirectionY, float RayOriginTerms){
-// //     float Falloff = max(-127.0f, FogHeightFalloff * RayDirectionY);
-// //     float Log2 = log(2.0);
-
-// //     float Log2Squared = log(2.0) * log(2.0);
-
-// //     // 如果Falloff非常小，直接使用泰勒展开，否则使用指数衰减
-// //     if (abs(Falloff) > 1e-6) {
-// //         float LineIntegral = (1.0f - exp2(-Falloff)) / Falloff;
-// //         return RayOriginTerms * LineIntegral;
-// //     } else {
-// //         float LineIntegralTaylor = Log2 - ( 0.5 * Log2Squared ) * Falloff;
-// //         return RayOriginTerms * LineIntegralTaylor;
-// //     }
-// // }
-
-// float CalculateLineIntegralShared(float FogHeightFalloff, float RayDirectionY, float RayOriginTerms){
-//     float Falloff = max(-127.0f, FogHeightFalloff * RayDirectionY);
-//     float LineIntegral = ( 1.0f - exp2(-Falloff) ) / Falloff;
-//     float LineIntegralTaylor = log(2.0) - ( 0.5 * Pow2( log(2.0) ) ) * Falloff;
-//     return RayOriginTerms * ( abs(Falloff) > UE_FLT_EPSILON2 ? LineIntegral : LineIntegralTaylor );
-// }
-
-// vec4 GetExponentialHeightFog(vec3 WorldPositionRelativeToCamera, float ExcludeDistance){
-//     float MinFogOpacity = ExponentialFogColorParameter.w; // 最大不透明度
-//     float MaxWorldObserverHeight = ExponentialFogParameters.z;// 最大观测高度
-
-//     // 限制最大最大观测高度()
-//     vec3 WorldObserverOrigin = vec3(-cameraPosition.x, min(cameraPosition.y, MaxWorldObserverHeight),cameraPosition.z);
-
-//     // threejs中的vDepth ?
-//     vec3 CameraToReceiver = WorldPositionRelativeToCamera;
-//     CameraToReceiver.y += cameraPosition.y - WorldObserverOrigin.y;
-
-//     // ?
-//     float CameraToReceiverLengthSqr = dot(CameraToReceiver, CameraToReceiver);// 长度的平方
-//     float CameraToReceiverLengthInv = inversesqrt(max(CameraToReceiverLengthSqr, 0.00000001));
-//     float CameraToReceiverLength = CameraToReceiverLengthSqr * CameraToReceiverLengthInv;
-//     // float CameraToReceiverLength = max(CameraToReceiverLengthSqr * CameraToReceiverLengthInv, abs(cameraPosition.y * 0.8));
-//     vec3 CameraToReceiverNormalized = CameraToReceiver * CameraToReceiverLengthInv;
-
-//     float RayOriginTerms = ExponentialFogParameters.x; //主要雾浓度
-//     float RayOriginTermsSecond = ExponentialFogParameters2.x; //次要雾浓度
-//     float RayLength = max(CameraToReceiverLength, abs(cameraPosition.y));;
-//     // float RayLength = vFogDepth; // 使用自带深度
-//     float RayDirectionY = CameraToReceiver.y;
-
-//     const float MIN_FOG_THRESHOLD = 1e-6;  // 最小雾衰减阈值
-
-//     // 确保排除距离不小于指定的最小值
-//     ExcludeDistance = max(ExcludeDistance, ExponentialFogParameters.w);
-
-//     //
-//     if (ExcludeDistance > MIN_FOG_THRESHOLD) {
-//         // 计算排除区间交点的时间比例
-//         float ExcludeIntersectionTime = ExcludeDistance * CameraToReceiverLengthInv;
-
-//         // 计算排除区间交点的 Y 坐标差值
-//         float CameraToExclusionIntersectionY = ExcludeIntersectionTime * CameraToReceiver.y;
-
-//         // 排除区间的 Y 坐标
-//         float ExclusionIntersectionY = WorldObserverOrigin.y + CameraToExclusionIntersectionY;
-
-//         // 排除区间到接收点的 Y 坐标差值
-//         float ExclusionIntersectionToReceiverY = CameraToReceiver.y - CameraToExclusionIntersectionY;
-
-//         // 更新射线的长度
-//         RayLength = (1.0f - ExcludeIntersectionTime) * CameraToReceiverLength;
-
-//         // 更新射线的 Y 方向分量
-//         RayDirectionY = ExclusionIntersectionToReceiverY;
-
-//         // 计算主要雾的衰减，指数形式
-//         float Exponent = max(MIN_FOG_THRESHOLD, ExponentialFogParameters.y * 0.01 * (ExclusionIntersectionY-ExponentialFogParameters3.y));
-//         RayOriginTerms = ExponentialFogParameters3.x * exp2(-Exponent);
-
-//         // 计算次要雾的衰减，指数形式
-//         float ExponentSecond = max(MIN_FOG_THRESHOLD, ExponentialFogParameters2.y * 0.01 * (ExclusionIntersectionY - ExponentialFogParameters2.w));
-//         RayOriginTermsSecond = ExponentialFogParameters2.z * exp2(-ExponentSecond);
-//     }
-
-//     // 主要雾高度衰减
-//     float ExponentialHeightLineIntegralShared = CalculateLineIntegralShared(ExponentialFogParameters.y * 0.005, RayDirectionY, RayOriginTerms);
-
-//     //次要雾高度衰减
-//     // #if PERMUTATION_SUPPORT_FOG_SECOND_TERM
-//         ExponentialHeightLineIntegralShared+= CalculateLineIntegralShared(ExponentialFogParameters2.y * 0.005, RayDirectionY, RayOriginTermsSecond);
-//     // #endif
-
-//     // 整合两个雾的高度衰减
-//     float ExponentialHeightLineIntegral = ExponentialHeightLineIntegralShared * RayLength;
-
-//     // 受大气颜色影响
-//     vec3 InscatteringColor = ComputeInscatteringColor(CameraToReceiver, CameraToReceiverLength);
-//     vec3 DirectionalInscattering = vec3(0.);
-
-//     // 散射起始距离
-//     // if (InscatteringLightDirection.w >= 0.){
-//     //     const float UniformPhaseFunction = 1.0f / (4.0f*PI_sky);
-//     //     vec3 localDirectionalInscatteringColor;
-//     //     vec3 localDirectionalLightInscattering;
-
-//     //     if(ExponentialFogParameters3.z > 0.){
-
-//     //         localDirectionalInscatteringColor = DirectionalInscatteringColor.xyz + SkyAtmosphereHeightFogContribution * SunOnGroundColor.rgb * UniformPhaseFunction;
-//     //     }else{
-//     //         localDirectionalInscatteringColor = DirectionalInscatteringColor.xyz;
-//     //     }
-//     //     localDirectionalLightInscattering = localDirectionalInscatteringColor * pow(saturate(dot(CameraToReceiverNormalized, mainLightDirection.xyz)), DirectionalInscatteringColor.w);
-
-//     //     float DirectionalInscatteringStartDistance = InscatteringLightDirection.w;
-//     //     float DirExponentialHeightLineIntegral = ExponentialHeightLineIntegralShared * max(RayLength - DirectionalInscatteringStartDistance, 0.0f);
-
-//     //     float DirectionalInscatteringFogFactor = saturate(exp2(-DirExponentialHeightLineIntegral));
-
-//     //     DirectionalInscattering = localDirectionalLightInscattering * (1. - DirectionalInscatteringFogFactor);
-//     // }
-
-//     float ExpFogFactor = max(saturate(exp2(-ExponentialHeightLineIntegral*0.001)), MinFogOpacity);
-
-//     if (ExponentialFogParameters3.w > 0. && CameraToReceiverLength > ExponentialFogParameters3.w){
-//         ExpFogFactor = 1.;
-//         DirectionalInscattering = vec3(0.);
-//     }
-//     vec3 FogColor = (InscatteringColor) * (1. - ExpFogFactor) + DirectionalInscattering;
-
-//     return vec4(max(FogColor, vec3(0.)), ExpFogFactor);
-//     // return 1.0-ExpFogFactor;
-// }
-
-// vec4 combineVolumetricFog( vec4 globalFog, vec3 volumnUV ) {
-//     vec4 volumetricFogLookup = vec4( 0.0, 0.0, 0.0, 1.0 ); //
-//     if ( volumetricFogEnabled == 1.0 ) {
-//         // volumetricFogLookup = texture( volumetricFogLUT, volumnUV );
-//     }
-//     return vec4( globalFog.rgb + volumetricFogLookup.rgb, globalFog.a * volumetricFogLookup.a );
-// }
-
-// vec4 calculateHeightFogWithCoord(vec3 WorldPositionRelativeToCamera, vec3 uvDepth ){
-//     float ExcludeDistance = 0.;
-//     vec3 targetPosition = cameraPosition + WorldPositionRelativeToCamera;
-
-//     // 高度
-//     // targetPosition.y = getAbsoluteAltitude(targetPosition + vec3(0, _EarthRadius, 0)) - _EarthRadius;
-
-//     WorldPositionRelativeToCamera = targetPosition - cameraPosition;
-
-//     // 计算高度线性雾和不透明度
-//     vec4 HeightFogInscatteringAndOpacity = GetExponentialHeightFog(WorldPositionRelativeToCamera, ExcludeDistance);
-
-//     return HeightFogInscatteringAndOpacity;
-
-//     // float zSlice = log2( uvDepth.z * gridZParams.x + gridZParams.y ) * gridZParams.z;
-//     // // 合并高度线性雾和体积雾
-//     // vec4 FogInscatteringAndOpacity = combineVolumetricFog( HeightFogInscatteringAndOpacity, vec3( uvDepth.xy, min( 1.0, zSlice / float( lutDepth ) ) ) );
-//     // return FogInscatteringAndOpacity;
-// }
-
-// vec4 calculateHeightFog( vec3 WorldPositionRelativeToCamera ) {
-//     vec3 position = WorldPositionRelativeToCamera + cameraPosition;
-//     vec4 position_clip = viewProjectionForFog * vec4( position, 1.0 );
-//     vec2 uv = position_clip.xy / position_clip.w * 0.5 + vec2( 0.5 );
-//     return calculateHeightFogWithCoord( WorldPositionRelativeToCamera, vec3( uv, position_clip.z ) );
-// }
-
-// `
 
 ShaderChunk.HeightFogCommon = /* glsl */ `
 #ifndef PERMUTATION_SUPPORT_FOG_INSCATTERING_TEXTURE
@@ -713,27 +488,27 @@ vec4 GetExponentialHeightFog(vec3 WorldPositionRelativeToCamera, float ExcludeDi
  vec3 InscatteringColor = ComputeInscatteringColor(CameraToReceiver, CameraToReceiverLength);
  vec3 DirectionalInscattering = vec3(0.);
  
-//  if (InscatteringLightDirection.w >= 0.)
-//  {
-//  const float UniformPhaseFunction = 1.0f / (4.0f*PI_sky);
-//  vec3 localDirectionalInscatteringColor;
-//  vec3 localDirectionalLightInscattering;
+ if (InscatteringLightDirection.w >= 0.)
+ {
+ const float UniformPhaseFunction = 1.0f / (4.0f*PI_sky);
+ vec3 localDirectionalInscatteringColor;
+ vec3 localDirectionalLightInscattering;
  
-//  if(ExponentialFogParameters3.z > 0.){
+ if(ExponentialFogParameters3.z > 0.){
  
-//  localDirectionalInscatteringColor = DirectionalInscatteringColor.xyz + SkyAtmosphereHeightFogContribution * SunOnGroundColor.rgb * UniformPhaseFunction;
-//  }else{
-//  localDirectionalInscatteringColor = DirectionalInscatteringColor.xyz;
-//  }
-//  localDirectionalLightInscattering = localDirectionalInscatteringColor * pow(saturate(dot(CameraToReceiverNormalized, mainLightDirection.xyz)), DirectionalInscatteringColor.w);
+ localDirectionalInscatteringColor = DirectionalInscatteringColor.xyz + SkyAtmosphereHeightFogContribution * SunOnGroundColor.rgb * UniformPhaseFunction;
+ }else{
+ localDirectionalInscatteringColor = DirectionalInscatteringColor.xyz;
+ }
+ localDirectionalLightInscattering = localDirectionalInscatteringColor * pow(saturate(dot(CameraToReceiverNormalized, mainLightDirection.xyz)), DirectionalInscatteringColor.w);
  
-//  float DirectionalInscatteringStartDistance = InscatteringLightDirection.w;
-//  float DirExponentialHeightLineIntegral = ExponentialHeightLineIntegralShared * max(RayLength - DirectionalInscatteringStartDistance, 0.0f);
+ float DirectionalInscatteringStartDistance = InscatteringLightDirection.w;
+ float DirExponentialHeightLineIntegral = ExponentialHeightLineIntegralShared * max(RayLength - DirectionalInscatteringStartDistance, 0.0f);
  
-//  float DirectionalInscatteringFogFactor = saturate(exp2(-DirExponentialHeightLineIntegral));
+ float DirectionalInscatteringFogFactor = saturate(exp2(-DirExponentialHeightLineIntegral));
  
-//  DirectionalInscattering = localDirectionalLightInscattering * (1. - DirectionalInscatteringFogFactor);
-//  }
+ DirectionalInscattering = localDirectionalLightInscattering * (1. - DirectionalInscatteringFogFactor);
+ }
  
  float ExpFogFactor = max(saturate(exp2(-ExponentialHeightLineIntegral)), MinFogOpacity);
  if (ExponentialFogParameters3.w > 0. && CameraToReceiverLength > ExponentialFogParameters3.w)
@@ -747,7 +522,7 @@ vec4 GetExponentialHeightFog(vec3 WorldPositionRelativeToCamera, float ExcludeDi
 vec4 combineVolumetricFog( vec4 globalFog, vec3 volumnUV ) {
  vec4 volumetricFogLookup = vec4( 0.0, 0.0, 0.0, 1.0 );
  if ( volumetricFogEnabled == 1.0 ) {
-    // volumetricFogLookup = texture( volumetricFogLUT, volumnUV );
+    volumetricFogLookup = texture( volumetricFogLUT, volumnUV );
  }
  return vec4( globalFog.rgb + volumetricFogLookup.rgb, globalFog.a * volumetricFogLookup.a );
 }

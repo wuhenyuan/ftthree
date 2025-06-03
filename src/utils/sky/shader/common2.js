@@ -408,7 +408,7 @@ uniform vec4 ExponentialFogParameters3;
 uniform vec4 ExponentialFogColorParameter;
 uniform vec4 InscatteringLightDirection;
 uniform vec4 DirectionalInscatteringColor;
-// uniform sampler3D volumetricFogLUT;
+uniform sampler3D volumetricFogLUT;
 uniform vec3 gridZParams;
 uniform float lutDepth;
 uniform mat4 viewProjectionForFog;
@@ -512,7 +512,7 @@ vec4 GetExponentialHeightFog(vec3 WorldPositionRelativeToCamera, float ExcludeDi
 vec4 combineVolumetricFog( vec4 globalFog, vec3 volumnUV ) {
  vec4 volumetricFogLookup = vec4( 0.0, 0.0, 0.0, 1.0 );
  if ( volumetricFogEnabled == 1.0 ) {
-  // volumetricFogLookup = texture( volumetricFogLUT, volumnUV );
+  volumetricFogLookup = texture( volumetricFogLUT, volumnUV );
  }
  return vec4( globalFog.rgb + volumetricFogLookup.rgb, globalFog.a * volumetricFogLookup.a );
 }
