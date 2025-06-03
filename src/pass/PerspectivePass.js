@@ -38,6 +38,8 @@ export default class PerspectivePass extends Pass {
           aerialPerspectiveSampler: { value: null }
         },
         blending: NoBlending,
+        depthTest: false,
+        depthWrite: false,
         vertexShader: `
         varying vec2 vUV;
         void main() {

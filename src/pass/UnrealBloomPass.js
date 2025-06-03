@@ -71,7 +71,9 @@ class UnrealBloomPass extends Pass {
     this.materialHighPassFilter = new ShaderMaterial({
       uniforms: this.highPassUniforms,
       vertexShader: highPassShader.vertexShader,
-      fragmentShader: highPassShader.fragmentShader
+      fragmentShader: highPassShader.fragmentShader,
+      depthTest: false,
+      depthWrite: false
     });
 
     // gaussian blur materials

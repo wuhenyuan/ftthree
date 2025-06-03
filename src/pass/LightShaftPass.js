@@ -79,6 +79,7 @@ export default class LightShaftPass extends Pass {
           exposureSampler: { value: null }
         },
         depthTest: false,
+        depthWrite: false,
         // transparent: true,/
         blending: NoBlending,
         vertexShader,
@@ -311,7 +312,7 @@ export default class LightShaftPass extends Pass {
 
     this.fsQuad.material.uniforms.textureSampler.value = readBuffer.texture;
     this.fsQuad.material.uniforms.lightShaftSampler.value = this.resultTexture.texture;
-    renderer.setRenderTarget(writeBuffer);
+    renderer.setRenderTarget(this.needsSwap ? writeBuffer : readBuffer);
     this.fsQuad.render(renderer);
   }
 

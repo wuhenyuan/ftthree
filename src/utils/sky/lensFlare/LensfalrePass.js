@@ -45,7 +45,7 @@ export default class LensflarePass extends Pass {
     // if (maskActive) renderer.state.buffers.stencil.setTest(false);
 
     if (this.renderToScreen) renderer.setRenderTarget(null);
-    else renderer.setRenderTarget(readBuffer);
+    else renderer.setRenderTarget(this.needsSwap ? writeBuffer : readBuffer);
     this.lensflareSystem.render(renderer);
 
     // common reset

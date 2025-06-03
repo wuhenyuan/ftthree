@@ -46,6 +46,8 @@ class LightBloomPass extends Pass {
         }
         `,
         name: 'lightBloomPass',
+        depthTest: false,
+        depthWrite: false,
         // transparent: true
         // blending: AdditiveBlending
         blending: NoBlending
@@ -74,7 +76,9 @@ class LightBloomPass extends Pass {
     bloomUniform.uniforms.textureSampler.value = inputBuffer.texture;
     bloomUniform.uniforms.bloomSampler.value = this._bloomPostProcess.getOutputTexture();
     renderer.setRenderTarget(outputBuffer);
-    renderer.clear();
+    // renderer.setRenderTarget(this.needsSwap ? outputBuffer : inputBuffer);
+    // renderer.clear();
+    renderer.clearColor();
     this.fsQuad.render(renderer);
 
     this.scene.overrideMaterial = null;
