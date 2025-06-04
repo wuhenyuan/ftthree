@@ -419,7 +419,7 @@ export default class VolumetricFog {
 
     this.fogMesh.material = this.fogMaterial;
 
-    this.fogMesh.onBeforeRender = () => {
+    this.fogMaterial.onBeforeRender = () => {
       this.updateUniforms();
     };
   }
