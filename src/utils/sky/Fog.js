@@ -262,22 +262,16 @@ export default class VolumetricFog {
       fogUniforms.shadowMapTransformCSM3.value = this._sky.sunLight.shadow.matrix;
 
       const viewSpaceFrustumsZ = [
-        this.camera.near,
-        this.camera.near * Math.pow(this.camera.far / this.camera.near, 1 / 3),
-        this.camera.near * Math.pow(this.camera.far / this.camera.near, 2 / 3),
-        this.camera.far
+        -this.camera.far, // Three.js uses negative Z for far plane
+        -this.camera.far * Math.pow(this.camera.near / this.camera.far, 1 / 3),
+        -this.camera.far * Math.pow(this.camera.near / this.camera.far, 2 / 3),
+        -this.camera.near
       ];
-      // const viewSpaceFrustumsZ = [
-      //   -this.camera.far, // Three.js中视锥体是负的
-      //   -this.camera.far * Math.pow(this.camera.near / this.camera.far, 1 / 3),
-      //   -this.camera.far * Math.pow(this.camera.near / this.camera.far, 2 / 3),
-      //   -this.camera.near
-      // ];
 
       fogUniforms.viewSpaceFrustumsZ.value = viewSpaceFrustumsZ;
       fogUniforms.depthValues.value = new Vector2(
-        this.camera.near,
-        this.camera.near + this.camera.far
+        -this.camera.far, // Use negative values for Three.js
+        this.camera.far - this.camera.near
       );
       // fogUniforms.depthValues.value = new Vector2(this.camera.near, this.camera.far);
       fogUniforms.cascadedNum.value = 0;
