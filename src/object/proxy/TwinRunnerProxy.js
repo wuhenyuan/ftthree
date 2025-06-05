@@ -32,7 +32,7 @@ export default class TwinRunnerProxy extends BaseProxy {
 
   set duration(value) {
     this._duration = value;
-    this.node.duration = value;
+    this.node.duration = value * 1000;
   }
 
   get boxVisible() {
@@ -41,7 +41,10 @@ export default class TwinRunnerProxy extends BaseProxy {
 
   set boxVisible(value) {
     this._boxVisible = value;
-    if (this.node._boxInstance) this.node._boxInstance.visible = value;
+    if (this.node._boxInstance) {
+      this.node.boxVisible = value;
+      this.node._boxInstance.visible = value;
+    }
   }
 
   get maxCount() {
@@ -59,6 +62,7 @@ export default class TwinRunnerProxy extends BaseProxy {
 
   set count(value) {
     this._count = value;
+    if (this.node._boxInstance) this.node.totalCount = value;
   }
 
   get size() {
@@ -67,7 +71,8 @@ export default class TwinRunnerProxy extends BaseProxy {
 
   set size(value) {
     this._size = value;
-    this.node.boxSize = value / 10;
+    this.node.boxSize = value * 0.1;
+    if (this.node._boxInstance) this.node.updataGemoetry();
   }
 
   /**

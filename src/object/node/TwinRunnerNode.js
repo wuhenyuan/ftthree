@@ -9,6 +9,7 @@ import {
   Box3,
   Vector3,
   Quaternion,
+  DynamicDrawUsage,
   InstancedMesh
 } from 'three';
 import createTween from '../../animation/TweenTool';
@@ -16,6 +17,8 @@ import EasingMode from '../../animation/state/ease';
 import BaseNode from './BaseNode';
 
 const tempBox = new Box3();
+
+const boxMaterial = new MeshBasicMaterial({ color: 0xc5c5c5 });
 
 export default class TwinRunnerNode extends BaseNode {
   static type = 'TwinRunner';
@@ -30,6 +33,8 @@ export default class TwinRunnerNode extends BaseNode {
 
     this.dummy = new Object3D();
 
+    this.boxVisible = false; // 是否显示箱子
+
     // 参数
     this.planeWidth = 2;
     this.planeHeight = 0.4;
@@ -40,6 +45,8 @@ export default class TwinRunnerNode extends BaseNode {
     this.maxCount = 0;
     this.totalCount = 0; // 当前实例数
     this.pickTime = 0; // 取件次数
+
+    this.outsideHeight = 0.03; // 平台高度
   }
 
   get isFull() {
@@ -67,23 +74,40 @@ export default class TwinRunnerNode extends BaseNode {
     const planeMaterial = new MeshBasicMaterial({ color: 0x7caa00, side: DoubleSide });
     this._plane = new Mesh(planeGeometry, planeMaterial);
     this._plane.name = 'TwinRunnerPlane';
-    this._plane.position.y = 0.001;
+    this._plane.position.y = this.outsideHeight;
     this._plane.rotation.x = Math.PI / 2;
     this.add(this._plane);
   }
 
-  initBoxInstance(params) {
-    const { maxCount, count } = params || this;
-    this.maxCount = maxCount || Math.floor(this.computedWidth() / (this.boxSize + this.distance));
-    this.totalCount = count || this.maxCount;
+  updataGemoetry() {
+    const oldMesh = this._boxInstance;
+    this.remove(oldMesh);
+    oldMesh.geometry.dispose();
+    this.createBoxInstance();
+    // 拷贝旧的矩阵数据
+    this._boxInstance.instanceMatrix.copy(oldMesh.instanceMatrix);
+    this.initBoxPosition();
+  }
+
+  createBoxInstance() {
     const boxGeometry = new BoxGeometry(this.boxSize, this.boxSize, this.boxSize);
-    const planeMaterial = new MeshBasicMaterial({ color: 0xc5c5c5 });
-    this._boxInstance = new InstancedMesh(boxGeometry, planeMaterial, this.visualMaxCount);
+    this._boxInstance = new InstancedMesh(boxGeometry, boxMaterial, this.visualMaxCount);
     const scale = this.scale.toArray().slice(0);
     this._boxInstance.scale.set(1 / scale[0], 1 / scale[1], 1 / scale[2]);
+    this._boxInstance.instanceMatrix.setUsage(DynamicDrawUsage);
     this._boxInstance.name = 'TwinRunnerBoxInstance';
     this.boxCount = this.maxCount;
+    this._boxInstance.visible = this.boxVisible;
     this.add(this._boxInstance);
+  }
+
+  initBoxInstance(params) {
+    const { maxCount, count, boxVisible, size } = params || this;
+    this.maxCount = maxCount || Math.floor(this.computedWidth() / (this.boxSize + this.distance));
+    this.totalCount = count || this.maxCount;
+    this.boxSize = size * 0.1 || this.boxSize;
+    this.boxVisible = boxVisible !== undefined ? boxVisible : true; // 是否显示箱子
+    this.createBoxInstance();
   }
 
   initBoxPosition() {
@@ -100,7 +124,11 @@ export default class TwinRunnerNode extends BaseNode {
 
       this._boxInstance.setMatrixAt(
         i,
-        new Matrix4().makeTranslation(this.instanceMatrix[i], this.boxSize / 2, 0)
+        new Matrix4().makeTranslation(
+          this.instanceMatrix[i],
+          this.boxSize / 2 + this.outsideHeight,
+          0
+        )
       );
     }
 
@@ -133,7 +161,7 @@ export default class TwinRunnerNode extends BaseNode {
         // 动画移动
         createTween({ value: currentPos.x }, { value: toX }, this.duration, 0, EasingMode[2])
           .onUpdate(obj => {
-            this.dummy.position.set(obj.value, this.boxSize / 2, 0);
+            this.dummy.position.set(obj.value, this.boxSize / 2 + this.outsideHeight, 0);
             this.dummy.updateMatrix();
             this._boxInstance.setMatrixAt(fromIndex, this.dummy.matrix);
             this._boxInstance.instanceMatrix.needsUpdate = true;
@@ -146,16 +174,17 @@ export default class TwinRunnerNode extends BaseNode {
                   this.maxCount + this.pickTime,
                   new Matrix4().makeTranslation(
                     this.instanceMatrix[visibleCount - 1],
-                    this.boxSize / 2,
+                    this.boxSize / 2 + this.outsideHeight,
                     0
                   )
                 );
                 this._boxInstance.count++; // 增加一个实例用于取件
-
                 this._boxInstance.instanceMatrix.needsUpdate = true;
               }
+
               this.totalCount = Math.max(0, this.totalCount - 1);
               this.pickTime++;
+              this._boxInstance.instanceMatrix.needsUpdate = true;
               resolve(); // 取件完成后，才可以进行下一次取件
               console.log('取件完成，当前实例数:', this.totalCount);
             }
@@ -191,24 +220,10 @@ export default class TwinRunnerNode extends BaseNode {
     }
   }
 
-  setMaxCount() {
+  setMaxCount(count) {
     if (this._boxInstance) {
-      this._boxInstance.count = this.maxCount;
-      this.initBoxPosition();
-    }
-  }
-
-  pickBoxItem() {
-    if (this._boxInstance) {
-      this._boxInstance.count = this.totalCount;
-      this.initBoxPosition();
-    }
-  }
-
-  setCount(count) {
-    if (this._boxInstance) {
-      this._boxInstance.count = count;
-      this.initBoxPosition();
+      this.maxCount = count;
+      this.boxCount = count;
     }
   }
 
