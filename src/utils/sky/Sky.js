@@ -47,7 +47,7 @@ import Atmosphere, { getSunColorScale } from './Atmosphere';
 import { dynamicSky } from './shader/dynamicSky';
 import { getFSGeometry } from './utils';
 import { DirectY, NegativeDirectY } from '../../constants';
-import DepthRenderer from '../Renderer/DepthRenderer';
+import DepthRenderer from '../Renderer/DepthNormalRenderer';
 import VolumetricFog from './Fog';
 import EffectRenderer from '../Renderer/EffectRenderer';
 import { _skyTypeChanged, _onAfterRender } from './const';

@@ -7,9 +7,6 @@ import {
   RGBADepthPacking,
   UniformsUtils,
   EventDispatcher,
-  FloatType,
-  ShaderMaterial,
-  LinearFilter,
   HalfFloatType,
   WebGLMultipleRenderTargets,
   ClampToEdgeWrapping,
@@ -19,7 +16,6 @@ import {
 // import { _onAfterRender } from './index';
 import { _onAfterRender } from '../sky/const';
 // import EffectRenderer from './EffectRenderer';
-import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 
 const depthShader = {
   uniforms: {
@@ -54,7 +50,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this.currentRenderTarget = this._depthOnlyRT;
 
     this.baseDepthMaterial = new MeshDepthMaterial();
-    this.baseDepthMaterial.depthPacking = RGBADepthPacking; //将深度信息打包到 RGBA 纹理中
+    this.baseDepthMaterial.depthPacking = RGBADepthPacking; // 将深度信息打包到 RGBA 纹理中
     this.baseDepthMaterial.blending = NoBlending;
 
     this._oldClearColor = new Color();
