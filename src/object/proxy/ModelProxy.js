@@ -189,6 +189,7 @@ export default class ModelProxy extends EffectProxy {
 
       if (size === 0) {
         console.error('Model Size: 0');
+        this.app.events.dispatchEvent(_loadingError.type, null, { url });
         this.removeFromParent();
         return;
       }
