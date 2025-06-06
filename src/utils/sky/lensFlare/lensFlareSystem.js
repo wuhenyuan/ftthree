@@ -202,7 +202,7 @@ export class LensFlareSystem extends Object3D {
     projectSunPosition.y = projectSunPosition.y / 2 + 0.5;
 
     const sunUV = new Vector2(projectSunPosition.x, projectSunPosition.y);
-    const depthMap = this.app.sky.sky.depthRenderer.getDepthMap().texture;
+    const depthMap = this.app.sky.sky.depthRenderer.getDepthMap();
 
     // todo test
     const intensityColor = new Color(0, 0, 0);

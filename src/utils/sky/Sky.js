@@ -47,9 +47,9 @@ import Atmosphere, { getSunColorScale } from './Atmosphere';
 import { dynamicSky } from './shader/dynamicSky';
 import { getFSGeometry } from './utils';
 import { DirectY, NegativeDirectY } from '../../constants';
-import DepthRenderer from './DepthRenderer';
+import DepthRenderer from '../Renderer/DepthRenderer';
 import VolumetricFog from './Fog';
-import EffectRenderer from './EffectRenderer';
+import EffectRenderer from '../Renderer/EffectRenderer';
 import { _skyTypeChanged, _onAfterRender } from './const';
 import SkyLight from './SkyLight';
 
@@ -218,7 +218,7 @@ export default class Sky extends EventDispatcher {
     this._halfDepthWrapper = new FullScreenQuad(
       new ShaderMaterial({
         uniforms: {
-          FullDepthTexture: { value: this._depthRenderer.getDepthMap().texture }
+          FullDepthTexture: { value: this._depthRenderer.getDepthMap() }
         },
         fragmentShader: `
             uniform sampler2D FullDepthTexture;
@@ -240,7 +240,7 @@ export default class Sky extends EventDispatcher {
 
     this._halfDepthWrapper.material.onBeforeRender = () => {
       this._halfDepthWrapper.material.uniforms.FullDepthTexture.value =
-        this._depthRenderer.getDepthMap().texture;
+        this._depthRenderer.getDepthMap();
     };
 
     this.prepareCaptureTexture();
@@ -571,11 +571,11 @@ export default class Sky extends EventDispatcher {
       generateMipmaps: true,
       minFilter: LinearMipmapLinearFilter, // 对应 TRILINEAR_SAMPLINGMODE
       // magFilter: LinearMipmapLinearFilter,
-      magFilter: LinearMipmapLinearFilter,
+      magFilter: LinearFilter,
 
       // encoding: LinearEncoding, // gammaSpace = false
       // colorSpace: LinearSRGBColorSpace,
-      colorSpace: LinearSRGBColorSpace,
+      // colorSpace: LinearSRGBColorSpace,
       // colorSpace: SRGBColorSpace,
       depthBuffer: false
     });
@@ -591,7 +591,7 @@ export default class Sky extends EventDispatcher {
 
       generateMipmaps: true,
       minFilter: LinearMipmapLinearFilter, // 对应 TRILINEAR_SAMPLINGMODE
-      magFilter: LinearMipmapLinearFilter,
+      magFilter: LinearFilter,
       // encoding: LinearEncoding // gammaSpace = false
       // outputColorSpace: LinearSRGBColorSpace
       colorSpace: SRGBColorSpace,

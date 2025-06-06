@@ -9,7 +9,7 @@ import {
 
 import { Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
-import EffectRenderer from '../utils/sky/EffectRenderer';
+import EffectRenderer from '../utils/Renderer/EffectRenderer';
 
 export default class PerspectivePass extends Pass {
   constructor(app, scene, camera, opts) {

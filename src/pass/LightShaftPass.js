@@ -13,7 +13,7 @@ import {
 
 import { CopyMaterial, Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
-import EffectRenderer from '../utils/sky/EffectRenderer';
+import EffectRenderer from '../utils/Renderer/EffectRenderer';
 
 const LightShaftFragShader = `
   varying vec2 vUV;
@@ -411,7 +411,7 @@ export default class LightShaftPass extends Pass {
         this.bloomMaxBrightness;
       // todo get depthRender
       this._getBlurPartEffectWrapper.material.uniforms.depthSampler.value =
-        sky._depthRenderer.getDepthMap().texture;
+        sky._depthRenderer.getDepthMap();
       // 获取云纹理,todo not blackTexture
       // const cloudTexture = scene.sky?.cloud?.isEnabled()
       //   ? scene.sky.cloud.cloudTexture
