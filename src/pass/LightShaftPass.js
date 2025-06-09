@@ -411,7 +411,7 @@ export default class LightShaftPass extends Pass {
         this.bloomMaxBrightness;
       // todo get depthRender
       this._getBlurPartEffectWrapper.material.uniforms.depthSampler.value =
-        sky._depthRenderer.getDepthMap();
+        sky._depthRenderer.getLinearDepthTexture();
       // 获取云纹理,todo not blackTexture
       // const cloudTexture = scene.sky?.cloud?.isEnabled()
       //   ? scene.sky.cloud.cloudTexture

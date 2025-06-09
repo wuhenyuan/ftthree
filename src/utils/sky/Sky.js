@@ -137,7 +137,7 @@ export default class Sky extends EventDispatcher {
 
     this.publicPath = publicPath;
 
-    this._depthRenderer = new DepthRenderer(scene, camera, renderer, this);
+    this._depthRenderer = app.depthNormalRenderer;
     this._effectRenderer = new EffectRenderer(renderer);
 
     this.loadDynamicTextures();
@@ -218,7 +218,7 @@ export default class Sky extends EventDispatcher {
     this._halfDepthWrapper = new FullScreenQuad(
       new ShaderMaterial({
         uniforms: {
-          FullDepthTexture: { value: this._depthRenderer.getDepthMap() }
+          FullDepthTexture: { value: this._depthRenderer.getLinearDepthTexture() }
         },
         fragmentShader: `
             uniform sampler2D FullDepthTexture;
@@ -240,7 +240,7 @@ export default class Sky extends EventDispatcher {
 
     this._halfDepthWrapper.material.onBeforeRender = () => {
       this._halfDepthWrapper.material.uniforms.FullDepthTexture.value =
-        this._depthRenderer.getDepthMap();
+        this._depthRenderer.getLinearDepthTexture();
     };
 
     this.prepareCaptureTexture();
@@ -493,8 +493,8 @@ export default class Sky extends EventDispatcher {
 
   resize(width, height) {
     this._pixelRatio = this.renderer.getPixelRatio();
-    this._depthRenderer &&
-      this._depthRenderer.resize(width * this._pixelRatio, height * this._pixelRatio);
+    // this._depthRenderer &&
+    //   this._depthRenderer.resize(width * this._pixelRatio, height * this._pixelRatio);
 
     this._skyResolution.set(width * this._pixelRatio, height * this._pixelRatio);
     this.cloud && this.cloud.resize();

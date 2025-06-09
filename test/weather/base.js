@@ -5,7 +5,10 @@
 import App from '../../src/App/App';
 // import config from './config/testBloom2.js';
 // import config from './config/testBloom.js';
-import config from './config/kuangshan.js';
+// import config from './config/kuangshan.js';
+import config from './config/gtaoConfig.js';
+// import config from './config/samples.js';
+
 import GUI from 'lil-gui';
 // import config from './config/we.js'
 import Stats from 'three/addons/libs/stats.module.js';
@@ -28,7 +31,13 @@ app.animationManager.regist(`111stats`, update);
 
 // app.camera.position = [1262.9679402318725, 550.8018787183393, 800.9456606323963];
 // app.camera.target = [6.694035263923657, 0, -2.5520054437296675];
+// bug 视角
+app.camera.position = [44.7868549037795, -0.12056010225499206, -54.43687423379345];
+app.camera.target = [0, 0, 0];
 
+// app.camera.position = [-2485.5253676322386, 831.9076561496456, -184.76353324349623];
+// app.camera.position = [-3709.1123835037865, 1907.3532489956594, 5724.479186939015];
+app.camera.near = 1;
 // app.camera.position = [-2485.5253676322386, 831.9076561496456, -184.76353324349623];
 // app.camera.position = [-3709.1123835037865, 1907.3532489956594, 5724.479186939015];
 // app.camera.near = 1;
@@ -255,8 +264,6 @@ volumetricFogFolder
     fogs.volumetricFogColor.setHex(value);
   });
 
-
-
 const treeFolder = lxdgui.addFolder('树');
 
 const treeParams = {
@@ -270,41 +277,57 @@ const treeParams = {
   uBendStrength_BranchesSway: 0.1, // 弯曲强度
   uBendSpeed_BranchesSway: 0.5, // 弯曲速度
   uHeightInfluence_BranchesSway: 1.0 // 高度影响
-}
+};
 
-treeFolder.add(treeParams, 'uBaseSwayStrength_LeavesSway', 0, 1, 0.01).name('基础摆动强度').onChange(value => {
-  app.sky.weatherGlobalConfig.tree.uBaseSwayStrength_LeavesSway = value;
-});
-treeFolder.add(treeParams, 'uNoiseInfluence_LeavesSway', 0, 1, 0.01).name('噪声影响强度').onChange(value => {
-  app.sky.weatherGlobalConfig.tree.uNoiseInfluence_LeavesSway = value;
-});
-treeFolder.add(treeParams, 'uHeightFactor_LeavesSway', 0, 10, 0.1).name('高度因子').onChange(value => {
-  app.sky.weatherGlobalConfig.tree.uHeightFactor_LeavesSway = value;
-});
-treeFolder.add(treeParams, 'uHeightNoiseScale_LeavesSway', 0, 15, 0.1).name('高度噪声缩放').onChange(value => {
-  app.sky.weatherGlobalConfig.tree.uHeightNoiseScale_LeavesSway = value;
-});
-treeFolder.add(treeParams, 'uWindInfluence_LeavesSway', 0, 1, 0.01).name('风力影响').onChange(value => {
-  app.sky.weatherGlobalConfig.tree.uWindInfluence_LeavesSway = value;
-});
+treeFolder
+  .add(treeParams, 'uBaseSwayStrength_LeavesSway', 0, 1, 0.01)
+  .name('基础摆动强度')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uBaseSwayStrength_LeavesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uNoiseInfluence_LeavesSway', 0, 1, 0.01)
+  .name('噪声影响强度')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uNoiseInfluence_LeavesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uHeightFactor_LeavesSway', 0, 10, 0.1)
+  .name('高度因子')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uHeightFactor_LeavesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uHeightNoiseScale_LeavesSway', 0, 15, 0.1)
+  .name('高度噪声缩放')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uHeightNoiseScale_LeavesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uWindInfluence_LeavesSway', 0, 1, 0.01)
+  .name('风力影响')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uWindInfluence_LeavesSway = value;
+  });
 
-treeFolder.add(treeParams, 'uBendStrength_BranchesSway', 0, 1, 0.01).name('弯曲强度').onChange(value => {
-  app.sky.weatherGlobalConfig.tree.uBendStrength_BranchesSway = value;
-});
-treeFolder.add(treeParams, 'uBendSpeed_BranchesSway', 0, 2, 0.01).name('弯曲速度').onChange(value => {
-  app.sky.weatherGlobalConfig.tree.uBendSpeed_BranchesSway = value;
-});
-treeFolder.add(treeParams, 'uHeightInfluence_BranchesSway', 0, 5, 0.01).name('高度影响').onChange(value => {
-  app.sky.weatherGlobalConfig.tree.uHeightInfluence_BranchesSway = value;
-});
-
-
-
-
-
-
-
-
+treeFolder
+  .add(treeParams, 'uBendStrength_BranchesSway', 0, 1, 0.01)
+  .name('弯曲强度')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uBendStrength_BranchesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uBendSpeed_BranchesSway', 0, 2, 0.01)
+  .name('弯曲速度')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uBendSpeed_BranchesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uHeightInfluence_BranchesSway', 0, 5, 0.01)
+  .name('高度影响')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uHeightInfluence_BranchesSway = value;
+  });
 
 const { sky } = app.sky;
 const gui = new GUI();
@@ -551,8 +574,6 @@ skyFolder
 //     app.EffectManager.lightShaft = params;
 //   })
 //   .name('色调映射');
-
-
 
 const params2 = {
   // 云属性

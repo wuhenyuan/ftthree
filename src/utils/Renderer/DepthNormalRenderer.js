@@ -10,7 +10,10 @@ import {
   HalfFloatType,
   WebGLMultipleRenderTargets,
   ClampToEdgeWrapping,
-  RGBAFormat
+  RGBAFormat,
+  DepthTexture,
+  DepthFormat,
+  MeshNormalMaterial
 } from 'three';
 
 // import { _onAfterRender } from './index';
@@ -27,17 +30,36 @@ const depthShader = {
   fragmentShader: /* glsl */ ``
 };
 
+// const RednerMode = {
+//   0: 'depth',
+//   1: 'normal',
+//   2: 'both'
+// };
+
+const DEPTH_CLEAR_COLOR = new Color(0xff0000);
+const NORMAL_CLEAR_COLOR = new Color(0x7777ff);
+
+/**
+ * 渲染模式
+ */
+const RENDER_MODE = {
+  Depth: 1,
+  Normal: 2,
+  Both: 3,
+  Custom: 4
+};
 export default class DepthNormalRenderer extends EventDispatcher {
-  constructor(scene, camera, renderer, sky) {
+  constructor(scene, camera, renderer, app) {
     super();
+    this.app = app;
     this.scene = scene;
     this.camera = camera;
     this.renderer = renderer;
-    this.sky = sky;
 
     this._enable = true;
     this.depthCounter = 0;
     this.normalCounter = 0;
+    this.renderMode = RENDER_MODE.Depth;
 
     this._ignoreMeshList = [];
 
@@ -47,33 +69,69 @@ export default class DepthNormalRenderer extends EventDispatcher {
       magFilter: NearestFilter
     });
 
+    this.baseDepthTexture = new DepthTexture();
+    this.baseDepthTexture.format = DepthFormat;
+    // this.baseDepthTexture.type = UnsignedIntType;
+    this._normalOnlyRT = new WebGLRenderTarget(1, 1, {
+      type: HalfFloatType,
+      minFilter: NearestFilter,
+      magFilter: NearestFilter
+    });
+
+    this._depthOnlyRT.depthTexture = this.baseDepthTexture;
+    this._normalOnlyRT.depthTexture = this.baseDepthTexture;
+
     this.currentRenderTarget = this._depthOnlyRT;
 
     this.baseDepthMaterial = new MeshDepthMaterial();
     this.baseDepthMaterial.depthPacking = RGBADepthPacking; // 将深度信息打包到 RGBA 纹理中
     this.baseDepthMaterial.blending = NoBlending;
 
+    this.baseNormalMaterial = new MeshNormalMaterial();
+
+    this.currentMaterial = this.baseDepthMaterial;
+
     this._oldClearColor = new Color();
-    this._materialCache = {};
+    this._depthMaterialCache = {};
+    this._normalMaterialCache = {};
+    this._mrtMaterialCache = {};
+    this.currentMaterial = this._depthMaterialCache;
+    const { size } = this.app;
+    this.resize(size[0], size[1]);
     this.bindOnBeforeCompile(this.baseDepthMaterial);
     this.bindOnBeforeRender(this.baseDepthMaterial);
     this.bindGetCurrentMaterial(this.baseDepthMaterial);
-    window.depthRenderer = this;
 
-    // this.skyDepthMaterial = new ShaderMaterial({
-    //   fragmentShader: `
-    //   varying vec2 vUV;
-    //   void main() {
-    //     gl_Position = vec4( position.xy, 1.0, 1.0 );
-    //   vUV = uv;
-    //   `,
-    //   vertexShader: `
-    //   void main() {
-    //     gl_FragColor = vec4( 10000.0, 0.0, 0.0, 1.0 );
-    //   }
-    //   `
-    // });
-    // this.skyDepthMesh = new FullScreenQuad(this.skyDepthMaterial);
+    window.depthRenderer = this;
+  }
+
+  set enable(value) {
+    this._enable = value;
+  }
+
+  get enable() {
+    // 需要深度就启用
+    return this._enable && (this._enableDepth || this._enableNormal);
+  }
+
+  set enableDepthBuffer(value) {
+    if (this._enableDepth === value) return;
+    this._enableDepth = value;
+  }
+
+  get enableDepthBuffer() {
+    return this._enableDepth;
+  }
+
+  set enableNormalBuffer(value) {
+    if (this._enableNormal === value) return;
+    this._setOutputNormal(value);
+    // 切换成mrt
+    // this._switch(value);
+  }
+
+  get enableNormalBuffer() {
+    return this._enableNormal;
   }
 
   bindGetCurrentMaterial(material) {
@@ -87,12 +145,12 @@ export default class DepthNormalRenderer extends EventDispatcher {
       ) {
         const key = objectMaterial.uuid;
 
-        let cachedMaterial = this._materialCache[key];
+        let cachedMaterial = this.materialCache[key];
         if (cachedMaterial === undefined) {
           cachedMaterial = material.clone();
           this.bindOnBeforeCompile(cachedMaterial);
           this.bindOnBeforeRender(cachedMaterial);
-          this._materialCache[key] = cachedMaterial;
+          this.materialCache[key] = cachedMaterial;
         }
 
         result = cachedMaterial;
@@ -163,9 +221,8 @@ export default class DepthNormalRenderer extends EventDispatcher {
       );
 
       shader.vertexShader = shader.vertexShader.replace(
-        '#include <beginnormal_vertex>',
-        `
-    #include <beginnormal_vertex>
+        'vHighPrecisionZW = gl_Position.zw;',
+        `vHighPrecisionZW = gl_Position.zw;
     #ifdef OUTPUT_NORMAL
     vNormalOutput = normalMatrix * normal;
     #endif
@@ -193,7 +250,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
         #ifdef OUTPUT_NORMAL
         // 输出法线编码成[0,1]
         vec3 n = normalize(vNormalOutput);
-        outNormal = vec4(n * 0.5 + 0.5, 1.0);
+        outNormal = vec4( packNormalToRGB( n ), 1.0 );
 
         // outNormal = vec4(1.0, 1.0, 1.0, 1.0);
         #endif
@@ -249,38 +306,29 @@ export default class DepthNormalRenderer extends EventDispatcher {
     const oldBackground = this.scene.background;
     const oldMatrixWorldAutoUpdate = this.scene.matrixWorldAutoUpdate;
     const oldShadowMapEnabled = renderer.shadowMap.enabled;
-    // let cloudMeshVisible;
-    // let skyMeshVisible;
-    // let fogMeshVisible;
-    // if (this.sky) {
-    //   cloudMeshVisible = this.sky.cloud._cloudMesh.visible;
-    //   skyMeshVisible = this.sky._skyMesh.visible;
-    //   fogMeshVisible = this.sky.fogMesh;
-    //   this.sky.cloud._cloudMesh.visible = false;
-    //   this.sky._skyMesh.visible = false;
-    //   this.sky.fogMesh.visible = false;
-    // }
 
     const visibilityCache = new Map();
     this._ignoreMeshList.forEach(mesh => {
       visibilityCache.set(mesh, mesh.visible);
+      // eslint-disable-next-line no-param-reassign
       mesh.visible = false;
     });
 
     renderer.shadowMap.enabled = false;
     renderer.autoClear = false;
-    renderer.setClearColor(0xff0000);
+    // renderer.setClearColor(0xff0000);
     renderer.setClearAlpha(1.0);
     this.scene.background = null;
     this.scene.matrixWorldAutoUpdate = false;
 
     renderer.setRenderTarget(this.currentRenderTarget);
-    renderer.clear();
-    // if (this.sky) {
-    //   this.skyDepthMesh.render(renderer);
-    // }
 
-    if (this._enableNormal) debugger;
+    // 清空画板颜色
+    this.clear();
+
+    // todo debugger
+    // if (this._enableNormal) debugger;
+
     renderer.render(this.scene, this.camera);
 
     this.scene.overrideMaterial = null;
@@ -290,12 +338,8 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this.scene.background = oldBackground;
     this.scene.matrixWorldAutoUpdate = oldMatrixWorldAutoUpdate;
     renderer.shadowMap.enabled = oldShadowMapEnabled;
-    // if (this.sky) {
-    //   this.sky.cloud._cloudMesh.visible = !!cloudMeshVisible;
-    //   this.sky._skyMesh.visible = !!skyMeshVisible;
-    //   this.sky.fogMesh == !!fogMeshVisible;
-    // }
     visibilityCache.forEach((visible, mesh) => {
+      // eslint-disable-next-line no-param-reassign
       mesh.visible = visible;
     });
 
@@ -304,33 +348,46 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this.dispatchEvent(_onAfterRender);
   }
 
-  set enable(value) {
-    this._enable = value;
-  }
-
-  get enable() {
-    // 需要深度就启用
-    return this._enable && this.enableDepthBuffer;
-  }
-
-  set enableDepthBuffer(value) {
-    if (this._enableDepthBuffer === value) return;
-  }
-
-  get enableDepthBuffer() {
-    return this._enableDepthBuffer;
-  }
-
-  set enableNormalBuffer(value) {
-    if (this._enableNormal === value) return;
-    this._setOutputNormal(value);
-    // 切换成mrt
-    this._switch(value);
+  clear() {
+    const { renderer } = this;
+    switch (this.renderMode) {
+      case RENDER_MODE.Normal:
+        renderer.setClearColor(NORMAL_CLEAR_COLOR);
+        renderer.clear();
+        break;
+      case RENDER_MODE.Depth:
+        renderer.setClearColor(DEPTH_CLEAR_COLOR);
+        renderer.clear();
+        break;
+      case RENDER_MODE.Custom:
+        renderer.setClearColor(this.clearColor ?? 0xffffff);
+        renderer.clear();
+        break;
+      case RENDER_MODE.Both:
+        renderer.clear();
+        // eslint-disable-next-line no-case-declarations
+        const gl = renderer.getContext();
+        gl.clearBufferfv(gl.COLOR, 0, [
+          DEPTH_CLEAR_COLOR.r,
+          DEPTH_CLEAR_COLOR.g,
+          DEPTH_CLEAR_COLOR.b,
+          1.0
+        ]);
+        gl.clearBufferfv(gl.COLOR, 1, [
+          NORMAL_CLEAR_COLOR.r,
+          NORMAL_CLEAR_COLOR.g,
+          NORMAL_CLEAR_COLOR.b,
+          1.0
+        ]);
+        break;
+      default:
+        break;
+    }
   }
 
   _createMRT() {
     const mrt = new WebGLMultipleRenderTargets(this._widht ?? 1, this._height ?? 1, 2);
-    mrt.depthBuffer = false;
+    mrt.depthBuffer = true;
     for (let i = 0, il = mrt.texture.length; i < il; i++) {
       mrt.texture[i].format = RGBAFormat;
       mrt.texture[i].type = HalfFloatType;
@@ -343,27 +400,12 @@ export default class DepthNormalRenderer extends EventDispatcher {
 
       mrt.texture[i].needsUpdate = true;
     }
+    mrt.depthTexture = this.baseDepthTexture;
+    mrt.texture[0] = this._depthOnlyRT.texture;
+    mrt.texture[1] = this._normalOnlyRT.texture;
     mrt.texture[0].name = 'depthTexture';
     mrt.texture[1].name = 'normalTexture';
     return mrt;
-  }
-
-  _switch(enable) {
-    // todo 延迟几针渲染好像没什么用
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (enable) {
-          this._depthOnlyRT = this.currentRenderTarget;
-          if (!this._depthNormalMRT) {
-            this._depthNormalMRT = this._createMRT();
-          }
-          this.currentRenderTarget = this._depthNormalMRT;
-        } else {
-          // 切换renderTarget
-          this.currentRenderTarget = this._depthOnlyRT;
-        }
-      });
-    });
   }
 
   _setOutputNormal(enabled) {
@@ -375,24 +417,27 @@ export default class DepthNormalRenderer extends EventDispatcher {
       delete this.baseDepthMaterial.defines.OUTPUT_NORMAL;
     }
     this.baseDepthMaterial.needsUpdate = true;
-    this._materialCache = {};
   }
 
   resize(width, height) {
     this._widht = width;
     this._height = height;
-    // this.currentRenderTarget.setSize(width, height);
     this._depthOnlyRT.setSize(width, height);
+    this._normalOnlyRT.setSize(width, height);
     this._depthNormalMRT?.setSize(width, height);
   }
 
-  // 请求深度图渲染
+  /**
+   * 请求深度图渲染
+   */
   requestDepth() {
     this.depthCounter++;
     this.updateRenderState();
   }
 
-  // 释放深度图渲染
+  /**
+   *  释放深度图渲染
+   */
   releaseDepth() {
     if (this.depthCounter > 0) {
       this.depthCounter--;
@@ -402,13 +447,17 @@ export default class DepthNormalRenderer extends EventDispatcher {
     }
   }
 
-  // 请求法线图渲染
+  /**
+   * 请求法线图渲染
+   */
   requestNormal() {
     this.normalCounter++;
     this.updateRenderState();
   }
 
-  // 释放法线图渲染
+  /**
+   * 释放法线图渲染
+   */
   releaseNormal() {
     if (this.normalCounter > 0) {
       this.normalCounter--;
@@ -419,26 +468,51 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   updateRenderState() {
-    // if (this.renderDepth !== newRenderDepth) {
-    //   this.renderDepth = newRenderDepth;
-    //   console.log(`Depth Rendering: ${this.renderDepth ? 'Enabled' : 'Disabled'}`);
-    // }
+    const isDepth = this.depthCounter > 0;
+    const isNormal = this.normalCounter > 0;
 
-    // if (this.renderNormals !== newRenderNormals) {
-    //   this.renderNormals = newRenderNormals;
-    //   console.log(`Normal Rendering: ${this.renderNormals ? 'Enabled' : 'Disabled'}`);
-    // }
+    // this.enableDepthBuffer = this.depthCounter > 0;
+    // this.enableNormalBuffer = this.normalCounter > 0;
 
-    this.enableDepthBuffer = this.depthCounter > 0;
-    this.enableNormalBuffer = this.normalCounter > 0;
+    this.renderMode = (isDepth ? 1 : 0) + (isNormal ? 2 : 0);
+
+    switch (this.renderMode) {
+      case RENDER_MODE.Normal:
+        this.enableDepthBuffer = false;
+        this.enableNormalBuffer = true;
+        this.currentMaterial = this.baseNormalMaterial;
+        this.currentmaterialCache = this._normalMaterialCache;
+        this.currentRenderTarget = this._normalOnlyRT;
+        break;
+      case RENDER_MODE.Depth:
+        this.enableDepthBuffer = true;
+        this.enableNormalBuffer = false;
+        this.currentMaterial = this.baseDepthMaterial;
+        this.currentmaterialCache = this._depthMaterialCache;
+        this.currentRenderTarget = this._depthOnlyRT;
+        break;
+      default:
+        this.enableDepthBuffer = true;
+        this.enableNormalBuffer = true;
+        this.currentMaterial = this.baseDepthMaterial;
+        this.currentmaterialCache = this._mrtMaterialCache;
+        if (!this._depthNormalMRT) {
+          this._depthNormalMRT = this._createMRT();
+        }
+        this.currentRenderTarget = this._depthNormalMRT;
+        break;
+    }
   }
 
-  getDepthMap() {
-    // return this.currentRenderTarget;
-    return this._enableNormal ? this._depthNormalMRT?.texture?.[0] : this._depthOnlyRT.texture;
+  getLinearDepthTexture() {
+    return this._depthOnlyRT.texture;
   }
 
-  getNormalMap() {
-    return this._depthNormalMRT?.texture?.[1];
+  getNonLinearDepthTexture() {
+    return this.baseDepthTexture;
+  }
+
+  getNormalTexture() {
+    return this._normalOnlyRT.texture;
   }
 }

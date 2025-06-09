@@ -414,7 +414,7 @@ export default class Sky extends EventDispatcher {
 
     this._fsQuad = new FullScreenQuad(
       new MeshBasicMaterial({
-        map: this._depthRenderer.getDepthMap().texture
+        map: this._depthRenderer.getLinearDepthTexture().texture
       })
     );
 
@@ -1478,7 +1478,8 @@ class Cloud extends EventDispatcher {
       const mrt = this._pingpong ? this._cloudReprojectionMRTB : this._cloudReprojectionMRTA;
       cloudUpscale.uniforms._VolumetricCloudsTexture.value = mrt.texture[0];
       cloudUpscale.uniforms._DepthStatusTexture.value = mrt.texture[1];
-      cloudUpscale.uniforms._DepthTexture.value = this._sky.depthRenderer.getDepthMap().texture;
+      cloudUpscale.uniforms._DepthTexture.value =
+        this._sky.depthRenderer.getLinearDepthTexture().texture;
       cloudUpscale.uniforms.shouldUpscale.value = this._traceQuality == Cloud.TRACE_QUARTER;
     };
 
@@ -1495,7 +1496,7 @@ class Cloud extends EventDispatcher {
       clouds.uniforms.cameraTarget.value = this._sky.cameraTarget;
       clouds.uniforms.cameraFov.value = MathUtils.degToRad(this._sky.camera.fov);
       clouds.uniforms.cameraClip.value = this._sky.cameraClip;
-      clouds.uniforms._DepthTexture.value = this._sky.depthRenderer.getDepthMap().texture;
+      clouds.uniforms._DepthTexture.value = this._sky.depthRenderer.getLinearDepthTexture().texture;
       clouds.uniforms._CloudLightingTexture.value = this._cloudFinalMRT.texture[0];
       clouds.uniforms._CloudDepthTexture.value = this._cloudFinalMRT.texture[1];
     };
@@ -1701,7 +1702,7 @@ Object.defineProperties(Cloud.prototype, {
         this._cloudCastShadow &&
           this._sky.effectRenderer.render(this._cloudShadowWrapper, this._cloudShadowTexture);
 
-        // this._sky._fsQuad.material.map = this._sky.depthRenderer.getDepthMap().texture;
+        // this._sky._fsQuad.material.map = this._sky.depthRenderer.getLinearDepthTexture().texture;
         // this._sky._fsQuad.material.map = this._cloudTraceMRT.texture[1];
         // this._sky._fsQuad.material.map = this._cloudFinalMRT.texture[1];
       }

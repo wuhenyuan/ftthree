@@ -54,6 +54,31 @@ import LightShaftPass from '../pass/LightShaftPass';
 import LensflarePass from '../utils/sky/lensFlare/LensfalrePass';
 import LightBloomPass from '../pass/lightBloom/LightBloomPass';
 import PerspectivePass from '../pass/PerspectivePass';
+// import MRTRenderPass from '../pass/MRTRenderPass';
+import { NoBlending } from 'three';
+
+const effectGBufferConfig = {
+  lightShaftPass: {
+    needsDepth: true,
+    needsNormal: false
+  },
+  lensflarePass: {
+    needsDepth: true,
+    needsNormal: false
+  },
+  perspectivePass: {
+    needsDepth: true,
+    needsNormal: false
+  },
+  ssrPass: {
+    needsDepth: true,
+    needsNormal: true
+  },
+  gtaoPass: {
+    needsDepth: true,
+    needsNormal: true
+  }
+};
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
@@ -72,6 +97,7 @@ class EffectManager {
     this._publishQuality = _publishQuality;
     this._passOrder = [
       'renderPass',
+      // 'mrtRenderPass',
       'godRayPass',
       'globalBloomPass',
       'lightBloomPass',
@@ -184,6 +210,9 @@ class EffectManager {
     this.addPerspectiveEffect();
     this.addEffects();
     this.adjustPassEncodeOutput();
+    // setTimeout(() => {
+    this.setGlobalTexture();
+    // }, 3000);
   }
 
   adjustPassEncodeOutput() {
@@ -441,6 +470,15 @@ class EffectManager {
     this.composer.passes[this.composer.passes.length - 1].renderToScreen = !0;
   }
 
+  // 设置全局共享深度贴图，法线贴图
+  setGlobalTexture() {
+    const noLinearDepth = this._app.depthNormalRenderer.getNonLinearDepthTexture();
+    const normalTexture = this._app.depthNormalRenderer.getNormalTexture();
+    this._passes.gtaoPass.setGBuffer(noLinearDepth, normalTexture);
+    // todo 一会再修复你好不好了啦
+    // this._passes.ssrEffect.setGBuffer(noLinearDepth, normalTexture);
+  }
+
   findActivePassPosition(e) {
     if (!e) return -1;
     let t = -1;
@@ -493,6 +531,14 @@ class EffectManager {
               break;
             }
           }
+          if (effectGBufferConfig[name]) {
+            if (effectGBufferConfig[name].needsDepth) {
+              this._app.depthNormalRenderer.requestDepth();
+            }
+            if (effectGBufferConfig[name].needsNormal) {
+              this._app.depthNormalRenderer.requestNormal();
+            }
+          }
           this.composer.addPass(effect, m + 1);
           this._effectList.push(effect);
         }
@@ -522,6 +568,14 @@ class EffectManager {
           this.composer.removePass(effect);
           this._effectList.splice(index, 1);
           this.setRenderToScreen();
+          if (effectGBufferConfig[name]) {
+            if (effectGBufferConfig[name].needsDepth) {
+              this._app.depthNormalRenderer.releaseDepth();
+            }
+            if (effectGBufferConfig[name].needsNormal) {
+              this._app.depthNormalRenderer.releaseNormal();
+            }
+          }
           // eslint-disable-next-line no-unused-expressions
           this.findActivePassPosition('cacheBufferPass') > -1
             ? (this.cachedPasses = this.findActivePassPosition('cacheBufferPass'))
@@ -530,6 +584,30 @@ class EffectManager {
       }
     }
   }
+
+  /**
+   *
+   * @param {renderPassName} name 'renderPass' | 'mrtRenderPasss'
+   * @returns
+   */
+  // switchRenderPass(name) {
+  //   const currentPassName = name === 'renderPass' ? 'mrtRenderPass' : 'renderPass';
+  //   // const currentIndex = this._effectList.findIndex(item => item.name === currentPassName);
+  //   // if (currentIndex === 0) {
+  //   // const effect = this._effectList[currentIndex];
+  //   this.composer.removePass(this.getEffect(currentPassName));
+  //   // this._effectList.splice(currentIndex, 1);
+  //   // } else {
+  //   // console.warn('renderPass is not first pass');
+  //   // }
+
+  //   const effect = this.getEffect(name);
+  //   if (effect) {
+  //     // if (this.findActivePassPosition(effect.name) > -1) return;
+  //     this.composer.addPass(effect, 0);
+  //     this._effectList.unshift(effect);
+  //   }
+  // }
 
   /**
    * @description 获取后处理
@@ -558,6 +636,15 @@ class EffectManager {
       for (let i = 0; i < this._effectList.length; i++) {
         const pass = this._effectList[i];
         this.composer.addPass(pass);
+        const name = pass.name;
+        if (effectGBufferConfig[name]) {
+          if (effectGBufferConfig[name].needsDepth) {
+            this._app.depthNormalRenderer.requestDepth();
+          }
+          if (effectGBufferConfig[name].needsNormal) {
+            this._app.depthNormalRenderer.requestNormal();
+          }
+        }
       }
       this.setRenderToScreen();
       // eslint-disable-next-line no-unused-expressions
@@ -581,6 +668,14 @@ class EffectManager {
       this.composer.addPass(this._passes.renderPass);
 
       this.enable = enable;
+
+      // const mrtRenderPass = new MRTRenderPass(this._scene, this._camera);
+      // this._passes.mrtRenderPass = mrtRenderPass;
+      // this._passes.renderPass.name = 'mrtRenderPass';
+      // // 设置共享输出贴图
+      // this._app.gBufferManager.globalColorTexture = this.composer.inputBuffer.texture;
+      // const { mrt } = this._app.gBufferManager;
+      // mrtRenderPass.mrt = mrt;
     }
   }
 
@@ -1279,6 +1374,8 @@ class EffectManager {
     if (opts.enable) {
       this._effectList.push(this._passes.gtaoPass);
       // this._effectList.push(this._passes.outputPass);
+      // this._app.gBufferManager.outputNormal = true;
+      // this.enableNormalOutput = true;
     }
   }
 
@@ -1622,6 +1719,19 @@ class EffectManager {
     this.outlineStrength = style.outlineIntensity;
     this.outlineColor = style.outlineColor;
   }
+
+  // set enableNormalOutput(value) {
+  //   if (this._enableNormalOutput === value) return;
+  //   this._enableNormalOutput = value;
+  //   // setTimeout(() => {
+  //   this._app.gBufferManager.outputNormal = value;
+  //   // this.switchRenderPass(value ? 'mrtRenderPass' : 'renderPass');
+  //   // });
+  // }
+
+  // get enableNormalOutput() {
+  //   return this._enableNormalOutput;
+  // }
 
   // 描边强度
   set outlineStrength(value) {

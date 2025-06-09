@@ -115,6 +115,15 @@ export default class MaterialPluginManager {
     material.needsUpdate = true;
   }
 
+  pluginInstalled(name) {
+    for (let i = 0; i < this._plugins.length; ++i) {
+      if (this._plugins[i].name === name) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   onBeforeCompile(parameters) {
     if (this._previouslyOnBeforeCompile) {
       // console.log('onBeforeCompileParameters', parameters);
@@ -128,6 +137,7 @@ export default class MaterialPluginManager {
     }
   }
 
+  // eslint-disable-next-line no-dupe-class-members
   pluginInstalled(name) {
     for (let i = 0; i < this._plugins.length; ++i) {
       if (this._plugins[i].name === name) {
@@ -192,6 +202,12 @@ export default class MaterialPluginManager {
 
   // 活动插件
   _activatePlugin(plugin) {
+    // todo why add 两次
+    for (let i = 0; i < this._activePlugins.length; ++i) {
+      if (this._activePlugins[i].name === plugin.name) {
+        return;
+      }
+    }
     if (!this._activePlugins.includes(plugin)) {
       this._activePlugins.push(plugin);
       this._activePlugins.sort(function (a, b) {
@@ -280,8 +296,10 @@ export default class MaterialPluginManager {
     parameters.vertexShader = this._injectCustomCode('vertex', parameters.vertexShader);
     parameters.fragmentShader = this._injectCustomCode('fragment', parameters.fragmentShader);
 
-    this._processCustomCode('vertex', parameters.vertexShader);
-    this._processCustomCode('fragment', parameters.fragmentShader);
+    this._processCustomCode('vertex', parameters);
+    this._processCustomCode('fragment', parameters);
+
+    // this._processPluginCustomCode(parameters);
   }
 
   _injectCustomCode(shaderType, code) {

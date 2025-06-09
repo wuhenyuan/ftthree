@@ -554,7 +554,7 @@ export default class VolumetricFog {
     fogMaterialUniforms.tSampler.value = this._sky.atmosphere.transmittanceLUT.texture;
     fogMaterialUniforms.msSampler.value = this._sky.atmosphere.multiScatteringLUT.texture;
     // fogMaterialUniforms.depthSampler.value = this._sky._halfDepthMap.texture; // 深度renderer
-    fogMaterialUniforms.depthSampler.value = this._sky.depthRenderer.getDepthMap();
+    fogMaterialUniforms.depthSampler.value = this._sky.depthRenderer.getLinearDepthTexture();
     this._sky.atmosphere.updateScatteringUniforms(transmittance.uniforms);
     this._sky.updateCommonUniforms(multiScattering.uniforms);
 

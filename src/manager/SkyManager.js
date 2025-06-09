@@ -32,7 +32,7 @@ const Config = {
   // speed: 0.04, // 速度 风速 范围[0, 1]
   // angle: 0, // 风向角度 范围[0, 360]
   enableSunLight: true, // 是否启用太阳光
-  enableCloud: true, // 是否启用云效果
+  enableCloud: false, // 是否启用云效果
   time: 9.5, // 时间（单位时） 范围[0, 24] 日出6， 日落18
   // exposure: 1, // 曝光等级
   // height: 1500, // 云层高度
@@ -737,6 +737,11 @@ export default class SkyManager extends BaseProxy {
     }
   }
 
+  updateDepthBuffer(value) {
+    if (value) this.app.depthNormalRenderer.requestDepth();
+    else this.app.depthNormalRenderer.releaseDepth();
+  }
+
   get fogMesh() {
     return this.sky.fogMesh;
   }
@@ -1033,6 +1038,7 @@ export default class SkyManager extends BaseProxy {
     if (this._enableCloud === value) return;
     this._enableCloud = value;
     this.sky.cloud.setEnabled(value);
+    this.updateDepthBuffer(value);
   }
 
   get enableCloud() {

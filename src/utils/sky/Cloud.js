@@ -311,7 +311,8 @@ export default class Cloud extends EventDispatcher {
       const mrt = this._pingpong ? this._cloudReprojectionMRTB : this._cloudReprojectionMRTA;
       cloudUpscale.uniforms._VolumetricCloudsTexture.value = mrt.texture[0];
       cloudUpscale.uniforms.CloudInfoTexture.value = mrt.texture[1];
-      cloudUpscale.uniforms.SceneDepthTexture.value = this._sky.depthRenderer.getDepthMap();
+      cloudUpscale.uniforms.SceneDepthTexture.value =
+        this._sky.depthRenderer.getLinearDepthTexture();
       cloudUpscale.uniforms.shouldUpscale.value = this._traceQuality == Cloud.TRACE_QUARTER;
     };
 
@@ -332,7 +333,7 @@ export default class Cloud extends EventDispatcher {
       clouds.uniforms.cameraUp.value = this._sky._cameraUp;
       clouds.uniforms.cameraFov.value = MathUtils.degToRad(this._sky.camera.fov);
       clouds.uniforms.cameraClip.value = this._sky.cameraClip;
-      clouds.uniforms.SceneDepthTexture.value = this._sky.depthRenderer.getDepthMap();
+      clouds.uniforms.SceneDepthTexture.value = this._sky.depthRenderer.getLinearDepthTexture();
       clouds.uniforms.shouldUpscale.value = this._traceQuality == Cloud.TRACE_QUARTER;
       clouds.uniforms._CloudLightingTexture.value = this._cloudFinalMRT.texture[0];
       clouds.uniforms._CloudDepthTexture.value = this._cloudFinalMRT.texture[1];
@@ -906,7 +907,7 @@ Object.defineProperties(Cloud.prototype, {
           // this._sky.effectRenderer.render(this.testWrapper, this._sky.sunLight.shadow.map);
         }
 
-        // this._sky._fsQuad.material.map = this._sky.depthRenderer.getDepthMap();
+        // this._sky._fsQuad.material.map = this._sky.depthRenderer.getLinearDepthTexture();
         // this._sky._fsQuad.material.map = this._cloudTraceMRT.texture[1];
         // this._sky._fsQuad.material.map = this._cloudFinalMRT.texture[1];
       }

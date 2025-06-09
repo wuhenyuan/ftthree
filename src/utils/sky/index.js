@@ -444,7 +444,7 @@ export default class Sky extends EventDispatcher {
 
     this._fsQuad = new FullScreenQuad(
       new MeshBasicMaterial({
-        map: this._depthRenderer.getDepthMap()
+        map: this._depthRenderer.getLinearDepthTexture()
       })
     );
 
@@ -1654,7 +1654,7 @@ class Cloud extends EventDispatcher {
       const mrt = this._pingpong ? this._cloudReprojectionMRTB : this._cloudReprojectionMRTA;
       cloudUpscale.uniforms._VolumetricCloudsTexture.value = mrt.texture[0];
       cloudUpscale.uniforms._DepthStatusTexture.value = mrt.texture[1];
-      cloudUpscale.uniforms._DepthTexture.value = this._sky.depthRenderer.getDepthMap();
+      cloudUpscale.uniforms._DepthTexture.value = this._sky.depthRenderer.getLinearDepthTexture();
       cloudUpscale.uniforms.shouldUpscale.value = this._traceQuality == Cloud.TRACE_QUARTER;
     };
 
@@ -1670,7 +1670,7 @@ class Cloud extends EventDispatcher {
       clouds.uniforms.cameraTarget.value = this._sky.cameraTarget;
       clouds.uniforms.cameraFov.value = MathUtils.degToRad(this._sky.camera.fov);
       clouds.uniforms.cameraClip.value = this._sky.cameraClip;
-      clouds.uniforms._DepthTexture.value = this._sky.depthRenderer.getDepthMap();
+      clouds.uniforms._DepthTexture.value = this._sky.depthRenderer.getLinearDepthTexture();
       clouds.uniforms._CloudLightingTexture.value = this._cloudFinalMRT.texture[0];
       clouds.uniforms._CloudDepthTexture.value = this._cloudFinalMRT.texture[1];
     };
@@ -1945,7 +1945,7 @@ Object.defineProperties(Cloud.prototype, {
         this._cloudCastShadow &&
           this._sky.effectRenderer.render(this._cloudShadowWrapper, this._cloudShadowTexture);
 
-        // this._sky._fsQuad.material.map = this._sky.depthRenderer.getDepthMap();
+        // this._sky._fsQuad.material.map = this._sky.depthRenderer.getLinearDepthTexture();
         // this._sky._fsQuad.material.map = this._cloudTraceMRT.texture[1];
         // this._sky._fsQuad.material.map = this._cloudFinalMRT.texture[1];
       }

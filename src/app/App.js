@@ -81,7 +81,7 @@ import {
   restoreDisableBloomOcclusionObjectVisibilty
 } from '../pass/bloom/unrealBloom';
 import Simple3D from '../utils/Simple3D';
-import RegisterMaterialPlugin from '../materialPlugin/index';
+import DepthNormalRenderer from '../utils/Renderer/DepthNormalRenderer';
 
 const _v2 = new Vector2();
 
@@ -179,6 +179,12 @@ class App {
       objectManager: this.objectManger
     };
 
+    this.depthNormalRenderer = new DepthNormalRenderer(
+      this.scene,
+      this.activeCamera,
+      this.renderer,
+      this
+    );
     this.EffectManager = new EffectManager(this.sceneObjs, this.publishQuality);
     this.initEffect(environment.postprocessing);
 
@@ -829,8 +835,6 @@ class App {
     return this.skyManager;
   }
 
-
-
   initBackground(value) {
     const defaultOpts = { type: 'color', value: new Color('#ffffff') };
     const param = BaseUtils.parseValue(value, defaultOpts);
@@ -906,6 +910,7 @@ class App {
     this.CSS3DRenderer.setSize(width, height);
     this.volumeLightRenderer.resize(width, height);
     this.skyManager.resize(width, height);
+    this.depthNormalRenderer.resize(width, height);
     this.render();
   }
 
