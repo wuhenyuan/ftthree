@@ -145,12 +145,12 @@ export default class DepthNormalRenderer extends EventDispatcher {
       ) {
         const key = objectMaterial.uuid;
 
-        let cachedMaterial = this.materialCache[key];
+        let cachedMaterial = this.currentmaterialCache[key];
         if (cachedMaterial === undefined) {
           cachedMaterial = material.clone();
           this.bindOnBeforeCompile(cachedMaterial);
           this.bindOnBeforeRender(cachedMaterial);
-          this.materialCache[key] = cachedMaterial;
+          this.currentmaterialCache[key] = cachedMaterial;
         }
 
         result = cachedMaterial;
