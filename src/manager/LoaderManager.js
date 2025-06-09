@@ -79,6 +79,11 @@ class LoaderManager {
 
     let result;
     let video;
+    const onError = () => {
+      this.progressManager.removeModelUrl(_url);
+      this.app.events.emit(_loadingError.type, null, { type: extension, url });
+    };
+
     switch (extension) {
       case 'glb':
       case 'gltf': {
@@ -115,10 +120,10 @@ class LoaderManager {
 
         onDecrypted({ size });
 
-        const onError = () => {
-          this.progressManager.removeModelUrl(_url);
-          this.app.events.emit(_loadingError.type, null, { type: extension, url });
-        };
+        // const onError = () => {
+        //   this.progressManager.removeModelUrl(_url);
+        //   this.app.events.emit(_loadingError.type, null, { type: extension, url });
+        // };
 
         if (!this.glbLoader) this.createGlbLoader();
         if (this.glbLoader && this.glbLoader.__queue === undefined && !this.sceneInitializing) {
@@ -191,7 +196,9 @@ class LoaderManager {
         break;
       case 'dxf':
       case 'DXF':
-        result = this.dxfLayer.addDxfModelAsync(_url);
+        result = this.dxfLayer.addDxfModelAsync(_url, {
+          onError
+        });
         break;
       default:
         // eslint-disable-next-line prefer-promise-reject-errors
