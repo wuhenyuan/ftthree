@@ -164,11 +164,11 @@ export default {
     },
     postProcessing: {
       enabled: true,
-      ssrEnabled: false,
+      ssrEnabled: true,
       ssrOpacity: 0.8,
-      ssrDistance: 0,
+      ssrDistance: 0.12,
       ssrThickness: 0,
-      gtaoEnabled: true,
+      gtaoEnabled: false,
       gtaoRadius: 0.29,
       gtaoIntensity: 1,
       gtaoSamples: 16,
@@ -291,10 +291,10 @@ export default {
       postEffect: {
         enable: true,
         ssr: {
-          enable: false,
-          opacity: 0.8,
-          maxDistance: 0,
-          thickness: 0
+          enable: true,
+          opacity: 0.5,
+          maxDistance: 0.5,
+          thickness: 0.2
         },
         sharpen: {
           enable: false,
@@ -307,9 +307,7 @@ export default {
           samples: 0
         },
         gtao: {
-          //  set test
-          enable: true,
-          // enable: false,
+          enable: false,
           radius: 0.29,
           intensity: 1,
           samples: 16,

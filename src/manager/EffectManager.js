@@ -475,8 +475,7 @@ class EffectManager {
     const noLinearDepth = this._app.depthNormalRenderer.getNonLinearDepthTexture();
     const normalTexture = this._app.depthNormalRenderer.getNormalTexture();
     this._passes.gtaoPass.setGBuffer(noLinearDepth, normalTexture);
-    // todo 一会再修复你好不好了啦
-    // this._passes.ssrEffect.setGBuffer(noLinearDepth, normalTexture);
+    this._passes.ssrPass.ssrEffect.setGBuffer(noLinearDepth, normalTexture);
   }
 
   findActivePassPosition(e) {
