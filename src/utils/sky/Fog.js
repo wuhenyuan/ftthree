@@ -291,7 +291,6 @@ export default class VolumetricFog {
       // fogUniforms.historyViewProjection.value = new Matrix4().identity(); // 临时测试
     };
 
-
     // **你需要在渲染循环的其他地方添加类似以下的代码（示例）：**
     // // 例如，在一个 afterRender 回调中或者主渲染函数的末尾
     // updatePreviousMatrix() {
@@ -323,7 +322,7 @@ export default class VolumetricFog {
 
     this._copyLastLevelMRTWrapper.material.onBeforeRender = () => {
       this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
-      this._copyLastLevelMRTWrapper.material.uniforms.z.value = 0;
+      // this._copyLastLevelMRTWrapper.material.uniforms.z.value = 0;
     };
 
     this._volumetricFogIntegrationWrapper = new FullScreenQuad(
@@ -652,7 +651,7 @@ Object.defineProperties(VolumetricFog.prototype, {
         );
 
         this._copyLastLevelMRTWrapper.material.uniforms.lut.value = this.volumetricFogLUT;
-        this._copyLastLevelMRTWrapper.material.uniforms.z.value = (i * 8 + 7) / this.lutDepth;
+        this._copyLastLevelMRTWrapper.material.uniforms.z.value = (i * 8 + 7) / this.LUTDepth;
         this._sky.effectRenderer.render(this._copyLastLevelMRTWrapper, this._tempRTT);
       }
 
