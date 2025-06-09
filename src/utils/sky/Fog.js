@@ -208,6 +208,7 @@ export default class VolumetricFog {
 
     let a = 0;
     // let jitterOffset = new Vector3();
+    this._previousViewProjectionMatrix = new Matrix4(); // 上一帧的
     this._computeFogVolumnParamsWrapper.material.onBeforeRender = () => {
       fogUniforms.lutDepth.value = this.LUTDepth;
       fogUniforms.tileCount.value = new Vector2(this._tileColumnCount, this._tileRowCount);
@@ -277,14 +278,27 @@ export default class VolumetricFog {
       fogUniforms.cascadedNum.value = 0;
 
       // const historyViewProjectionMatrix = new Matrix4().copy(viewProjectionMatrix)
-      const historyViewProjectionMatrix = new Matrix4().multiplyMatrices(
+      // const historyViewProjectionMatrix = new Matrix4().multiplyMatrices(
+      //   this.camera.projectionMatrix,
+      //   this.camera.matrixWorldInverse
+      // );
+      fogUniforms.historyViewProjection.value.copy(this._previousViewProjectionMatrix);
+      this._previousViewProjectionMatrix.multiplyMatrices(
         this.camera.projectionMatrix,
         this.camera.matrixWorldInverse
       );
-      fogUniforms.historyViewProjection.value = historyViewProjectionMatrix;
 
       // fogUniforms.historyViewProjection.value = new Matrix4().identity(); // 临时测试
     };
+
+
+    // **你需要在渲染循环的其他地方添加类似以下的代码（示例）：**
+    // // 例如，在一个 afterRender 回调中或者主渲染函数的末尾
+    // updatePreviousMatrix() {
+    //   const currentViewMatrix = this.camera.matrixWorldInverse;
+    //   const currentProjectionMatrix = this.camera.projectionMatrix;
+    //   this._previousViewProjectionMatrix.multiplyMatrices(currentProjectionMatrix, currentViewMatrix);
+    // }
 
     this._copyLastLevelMRTWrapper = new FullScreenQuad(
       new ShaderMaterial({
