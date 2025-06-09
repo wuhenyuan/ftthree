@@ -10,6 +10,7 @@ import {
 import { ObjectUtils, BaseUtils } from '../../utils';
 import DraftManageMixin from './DraftManageMixin';
 import { AdsorptionDir } from '../../rules/viewer/AdsorptionSetting';
+import extractAndMergeMeshesPreserveHierarchy from '../../utils/mergeObject3D';
 
 export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
   static type = 'IndustrialModel';
@@ -120,6 +121,13 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     this.app.industrialRules.prepare(this);
     this.updatePoints();
     this.node.addEventListener(_updateDraftPointsEvent.type, this.boundUpdatePointsHandler);
+    this.node.traverse(el => {
+      if (el.material) {
+        el.material.side = 0;
+      }
+    })
+
+    // this.node.model = extractAndMergeMeshesPreserveHierarchy(this.node.model, this.url);
     // this.node.updatePoints = this.boundUpdatePointsHandler;
   }
 
