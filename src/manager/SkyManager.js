@@ -118,6 +118,8 @@ export default class SkyManager extends BaseProxy {
       this.app
     );
 
+    this._enabled = false;
+
     const group = new Group();
     this.node.add(group);
     group.add(this.skyMesh);
@@ -322,8 +324,10 @@ export default class SkyManager extends BaseProxy {
 
   set enabled(value) {
     this._enabled = !!value;
+    this.sky.enabled = value;
     // this.node.visible = !!value;
     this.dynamicGroup.visible = !!value;
+    this.updateDepthBuffer();
   }
 
   get enabled() {
@@ -331,9 +335,10 @@ export default class SkyManager extends BaseProxy {
   }
 
   render() {
+    this.sky.cameraTarget.copy(this.app.camera.orbit.target);
+    this.sky.update();
     if (!this.sky || !this.enabled) return;
     this.app.objects.entityLayer.visible = false;
-    this.sky.cameraTarget.copy(this.app.camera.orbit.target);
     this.sky.render();
     this.app.objects.entityLayer.visible = true;
     // this.app.renderer.shadow.needUpdates = true;
@@ -737,8 +742,9 @@ export default class SkyManager extends BaseProxy {
     }
   }
 
-  updateDepthBuffer(value) {
-    if (value) this.app.depthNormalRenderer.requestDepth();
+  updateDepthBuffer() {
+    const needDepth = this._enabled && this._enableCloud;
+    if (needDepth) this.app.depthNormalRenderer.requestDepth();
     else this.app.depthNormalRenderer.releaseDepth();
   }
 
@@ -1038,7 +1044,7 @@ export default class SkyManager extends BaseProxy {
     if (this._enableCloud === value) return;
     this._enableCloud = value;
     this.sky.cloud.setEnabled(value);
-    this.updateDepthBuffer(value);
+    this.updateDepthBuffer();
   }
 
   get enableCloud() {

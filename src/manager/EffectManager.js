@@ -55,27 +55,26 @@ import LensflarePass from '../utils/sky/lensFlare/LensfalrePass';
 import LightBloomPass from '../pass/lightBloom/LightBloomPass';
 import PerspectivePass from '../pass/PerspectivePass';
 // import MRTRenderPass from '../pass/MRTRenderPass';
-import { NoBlending } from 'three';
 
 const effectGBufferConfig = {
-  lightShaftPass: {
+  lightShaft: {
     needsDepth: true,
     needsNormal: false
   },
-  lensflarePass: {
+  lensflare: {
     needsDepth: true,
     needsNormal: false
   },
-  perspectivePass: {
+  perspective: {
     needsDepth: true,
     needsNormal: false
   },
-  ssrPass: {
-    needsDepth: true,
+  ssr: {
+    needsDepth: false,
     needsNormal: true
   },
-  gtaoPass: {
-    needsDepth: true,
+  gtao: {
+    needsDepth: false,
     needsNormal: true
   }
 };

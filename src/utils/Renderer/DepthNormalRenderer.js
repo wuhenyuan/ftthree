@@ -16,9 +16,7 @@ import {
   MeshNormalMaterial
 } from 'three';
 
-// import { _onAfterRender } from './index';
 import { _onAfterRender } from '../sky/const';
-// import EffectRenderer from './EffectRenderer';
 
 const depthShader = {
   uniforms: {
@@ -29,12 +27,6 @@ const depthShader = {
   vertexShader: /* glsl */ ``,
   fragmentShader: /* glsl */ ``
 };
-
-// const RednerMode = {
-//   0: 'depth',
-//   1: 'normal',
-//   2: 'both'
-// };
 
 const DEPTH_CLEAR_COLOR = new Color(0xff0000);
 const NORMAL_CLEAR_COLOR = new Color(0x7777ff);
@@ -48,6 +40,7 @@ const RENDER_MODE = {
   Both: 3,
   Custom: 4
 };
+
 export default class DepthNormalRenderer extends EventDispatcher {
   constructor(scene, camera, renderer, app) {
     super();
@@ -56,7 +49,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this.camera = camera;
     this.renderer = renderer;
 
-    this._enable = true;
+    this._enabled = true;
     this.depthCounter = 0;
     this.normalCounter = 0;
     this.renderMode = RENDER_MODE.Depth;
@@ -102,16 +95,22 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this.bindOnBeforeRender(this.baseDepthMaterial);
     this.bindGetCurrentMaterial(this.baseDepthMaterial);
 
+    this.app.animationManager.regist('updateDepthNormalRenderer', () => {
+      if (this.enabled) {
+        this.render();
+      }
+    });
+
     window.depthRenderer = this;
   }
 
-  set enable(value) {
-    this._enable = value;
+  set enabled(value) {
+    this._enabled = value;
   }
 
-  get enable() {
+  get enabled() {
     // 需要深度就启用
-    return this._enable && (this._enableDepth || this._enableNormal);
+    return this._enabled && (this._enableDepth || this._enableNormal);
   }
 
   set enableDepthBuffer(value) {
@@ -366,6 +365,8 @@ export default class DepthNormalRenderer extends EventDispatcher {
         break;
       case RENDER_MODE.Both:
         renderer.clear();
+        // eslint-disable-next-line no-case-declarations
+        renderer.setClearColor(DEPTH_CLEAR_COLOR);
         // eslint-disable-next-line no-case-declarations
         const gl = renderer.getContext();
         gl.clearBufferfv(gl.COLOR, 0, [

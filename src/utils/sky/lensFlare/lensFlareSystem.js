@@ -247,7 +247,7 @@ export class LensFlareSystem extends Object3D {
       flare.material.uniforms.scale.value = this.scaleSize;
       flare.material.uniforms.viewportMatrix.value = viewportMatrix;
       flare.material.uniforms.sunUV.value = sunUV;
-      flare.material.uniforms.cloudEnabled.value = this.app.sky.sky.cloud._enabled;
+      flare.material.uniforms.cloudEnabled.value = this.app.sky.sky.cloud.isEnabled();
       flare.material.uniforms.skySampler.value = this.app.sky.sky.cloud.cloudTexture;
       //set Intensity
       intensityColor.copy(flare.color).multiplyScalar(intensity);

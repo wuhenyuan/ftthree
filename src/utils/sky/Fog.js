@@ -12,7 +12,9 @@ import {
   WebGLMultipleRenderTargets,
   LinearFilter,
   GLSL3,
-  ClampToEdgeWrapping
+  ClampToEdgeWrapping,
+  NoBlending,
+  MathUtils
 } from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 import {
@@ -419,7 +421,9 @@ export default class VolumetricFog {
           gl_Position = vec4( position.xy, 1.0, 1.0 );
           vUV = uv;
         }`,
-      fragmentShader: fogMaterialFragmentShader
+      fragmentShader: fogMaterialFragmentShader,
+      depthTest: false,
+      depthWrite: false,
       //       fragmentShader: `
       //   void main() {
       //   // gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); // RGBA: 黑+不透明
@@ -427,7 +431,7 @@ export default class VolumetricFog {
       // }`
       // needAlphaBlending:false
       // alphaMode: ALPHA_PREMULTIPLIED
-      // blending: NormalBlending // 常规透明混合s
+      blending: NoBlending // 常规透明混合s
     });
 
     this.fogMesh.material = this.fogMaterial;
@@ -548,7 +552,7 @@ export default class VolumetricFog {
     fogMaterialUniforms.cameraTarget.value = this._sky.cameraTarget;
     fogMaterialUniforms.cameraUp.value = this.camera.up;
     // fogMaterialUniforms.cameraBeta.value = ???
-    fogMaterialUniforms.cameraFov.value = this.camera.fov;
+    fogMaterialUniforms.cameraFov.value = MathUtils.degToRad(this.camera.fov);
     fogMaterialUniforms.mainLightDirection.value = this._sky.sunDirection;
     fogMaterialUniforms.mainLightIntensity.value = this._sky.mainLightIntensity;
     fogMaterialUniforms.sunColor.value = this._sky.sunColor;

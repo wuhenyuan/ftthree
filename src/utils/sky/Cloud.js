@@ -595,7 +595,7 @@ export default class Cloud extends EventDispatcher {
 
   isEnabled() {
     const radius = this._sky.camera.position.distanceTo(this._sky.cameraTarget); // 避免云彩出现其他颜色硬块
-    return this._enabled && this._worleyNoise && this._sky.isDynamic() && radius < 300000;
+    return this._enabled && this._sky.enabled && radius < 300000;
   }
 
   get traceQuality() {

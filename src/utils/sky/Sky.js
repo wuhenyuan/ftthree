@@ -716,12 +716,13 @@ export default class Sky extends EventDispatcher {
 Object.defineProperties(Sky.prototype, {
   initPipeline: {
     value: function () {
-      this.onBeforeRender = () => {
-        this.update();
-        this.atmosphere.update();
-        this.cloud.update();
-        // this.fog?.update?.();
-      };
+      // 修改流程
+      // this.onBeforeRender = () => {
+      // this.update();
+      // this.atmosphere.update();
+      // this.cloud.update();
+      // this.fog?.update?.();
+      // };
       this._depthRenderer.addEventListener(_onAfterRender.type, () => {
         this._effectRenderer.render(this._halfDepthWrapper, this._halfDepthMap);
         this.atmosphere.render();
@@ -768,15 +769,19 @@ Object.defineProperties(Sky.prototype, {
       this._cameraClip.x = this.camera.near;
       this._cameraClip.y = this.camera.far;
       this.updateUniforms?.();
+
+      // 更新大气相关
+      this.atmosphere.update();
+      this.cloud.update();
+      // this.fog?.update?.();
     },
     writable: false
   },
   render: {
     value: function () {
-      this.onBeforeRender && this.onBeforeRender();
-      this._depthRenderer && this._depthRenderer.render();
+      // this._depthRenderer && this._depthRenderer.render();
 
-      this.update2SkyTime();
+      // this.update2SkyTime();
 
       if (!this._realtimeCaptureEnabled) return;
 
