@@ -717,17 +717,18 @@ Object.defineProperties(Sky.prototype, {
   initPipeline: {
     value: function () {
       // 修改流程
-      // this.onBeforeRender = () => {
-      // this.update();
-      // this.atmosphere.update();
-      // this.cloud.update();
-      // this.fog?.update?.();
-      // };
+      this.onBeforeRender = () => {
+        this.update();
+        this.atmosphere.update();
+        this.cloud.update();
+        this.fog?.update?.();
+      };
+      //update需要在depthRenderer.render之前，render在depthRenderer渲染完成之后
       this._depthRenderer.addEventListener(_onAfterRender.type, () => {
         this._effectRenderer.render(this._halfDepthWrapper, this._halfDepthMap);
         this.atmosphere.render();
         this.cloud?.render();
-        // this.fog?.render?.();
+        this.fog?.render?.();
       });
     },
     writable: false
@@ -771,6 +772,8 @@ Object.defineProperties(Sky.prototype, {
       this.updateUniforms?.();
 
       // 更新大气相关
+      // this.atmosphere.update();
+      // this.cloud.update();
       this.atmosphere.update();
       this.cloud.update();
       // this.fog?.update?.();
@@ -780,8 +783,19 @@ Object.defineProperties(Sky.prototype, {
   render: {
     value: function () {
       // this._depthRenderer && this._depthRenderer.render();
+      // this.onBeforeRender && this.onBeforeRender();
+
+      // this._effectRenderer.render(this._halfDepthWrapper, this._halfDepthMap);
+      // this.atmosphere.render();
+      // this.cloud?.render();
+      // this.fog?.render?.();
 
       // this.update2SkyTime();
+
+      // this._effectRenderer.render(this._halfDepthWrapper, this._halfDepthMap);
+      // this.atmosphere.render();
+      // this.cloud?.render();
+      // this.fog?.render?.();
 
       if (!this._realtimeCaptureEnabled) return;
 

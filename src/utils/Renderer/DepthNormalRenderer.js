@@ -95,11 +95,13 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this.bindOnBeforeRender(this.baseDepthMaterial);
     this.bindGetCurrentMaterial(this.baseDepthMaterial);
 
-    this.app.animationManager.regist('updateDepthNormalRenderer', () => {
-      if (this.enabled) {
-        this.render();
-      }
-    });
+    setTimeout(() => {
+      this.app.animationManager.regist('updateDepthNormalRenderer', () => {
+        if (this.enabled) {
+          this.render();
+        }
+      });
+    }, 0);
 
     window.depthRenderer = this;
   }
