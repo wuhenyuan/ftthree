@@ -56,6 +56,16 @@ import LightBloomPass from '../pass/lightBloom/LightBloomPass';
 import PerspectivePass from '../pass/PerspectivePass';
 // import MRTRenderPass from '../pass/MRTRenderPass';
 
+function getPassType(passName) {
+  if (/ssr/i.test(passName)) {
+    return 'ssr';
+  }
+  if (/gtao/i.test(passName)) {
+    return 'gtao';
+  }
+  return 'unknown';
+}
+
 const effectGBufferConfig = {
   lightShaft: {
     needsDepth: true,
@@ -634,12 +644,14 @@ class EffectManager {
       for (let i = 0; i < this._effectList.length; i++) {
         const pass = this._effectList[i];
         this.composer.addPass(pass);
-        const name = pass.name;
-        if (effectGBufferConfig[name]) {
-          if (effectGBufferConfig[name].needsDepth) {
+        const { name } = pass;
+
+        const configName = getPassType(name);
+        if (effectGBufferConfig[configName]) {
+          if (effectGBufferConfig[configName].needsDepth) {
             this._app.depthNormalRenderer.requestDepth();
           }
-          if (effectGBufferConfig[name].needsNormal) {
+          if (effectGBufferConfig[configName].needsNormal) {
             this._app.depthNormalRenderer.requestNormal();
           }
         }
