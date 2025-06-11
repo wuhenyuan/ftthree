@@ -24,6 +24,7 @@ export default class TwinRunnerProxy extends BaseProxy {
 
   set twinId(value) {
     this._twinId = value;
+    this.node.twinId = value;
   }
 
   get duration() {

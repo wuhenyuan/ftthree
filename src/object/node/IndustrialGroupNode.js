@@ -21,6 +21,8 @@ class IndustrialGroupNode extends GroupNode {
 
     this._isReady = this.constructor.isReady;
 
+    this.isCompleted = false; // 是否加载完成
+
     this.__children = [];
 
     this.boxLocal = new Box3(); // 包围盒
@@ -69,6 +71,18 @@ class IndustrialGroupNode extends GroupNode {
 
   //   if (dispatchEvent) this.dispatchEvent({ type: 'change' });
   // }
+
+  // 内部全部准备就绪=true，否则false
+  _isReadyInternal() {
+    let isReady = true;
+    this.children.forEach(el => {
+      if (!el.isReady()) {
+        isReady = false;
+      }
+    });
+    if (!this.children.length) isReady = false;
+    return isReady && this.isCompleted;
+  }
 
   setBoxLocal(target, force = true) {
     ObjectUtils.utilsSetBoxLocal(

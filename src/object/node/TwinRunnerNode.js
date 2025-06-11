@@ -23,11 +23,14 @@ const boxMaterial = new MeshBasicMaterial({ color: 0xc5c5c5 });
 export default class TwinRunnerNode extends BaseNode {
   static type = 'TwinRunner';
 
+  static isReady = false; // 加载完成后设置true
+
   constructor(...args) {
     super(...args);
     this.isTwinRunnerNode = true;
     this._boxInstance = null;
     this._plane = null;
+    this._twinId = '';
 
     this.instanceMatrix = [];
 
@@ -62,6 +65,14 @@ export default class TwinRunnerNode extends BaseNode {
       this._boxInstance.count = value;
       this.initBoxPosition();
     }
+  }
+
+  get twinId() {
+    return this._twinId;
+  }
+
+  set twinId(value) {
+    this._twinId = value;
   }
 
   computedWidth() {
@@ -108,6 +119,7 @@ export default class TwinRunnerNode extends BaseNode {
     this.boxSize = size * 0.1 || this.boxSize;
     this.boxVisible = boxVisible !== undefined ? boxVisible : true; // 是否显示箱子
     this.createBoxInstance();
+    this._isReady = true;
   }
 
   initBoxPosition() {

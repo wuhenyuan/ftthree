@@ -52,7 +52,7 @@ export default class LayerProxy extends BaseProxy {
     };
     const error = () => {
       if (data.error) data.error(this);
-    }
+    };
     this.deserializeChildren(data.children, complete, error);
   }
 
@@ -61,6 +61,7 @@ export default class LayerProxy extends BaseProxy {
    *
    * @param children - 子节点内容
    * @param complete - 完成触发事件
+   * @param error
    */
   async deserializeChildren(children, complete, error) {
     if (!children || !children.length) {
@@ -68,7 +69,7 @@ export default class LayerProxy extends BaseProxy {
         error();
       }
       return;
-    };
+    }
 
     const count = children.length;
     let currentCount = 0;
@@ -78,6 +79,7 @@ export default class LayerProxy extends BaseProxy {
       if (currentCount === count) {
         if (complete) complete();
       }
+      if ('isCompleted' in this.node) this.node.isCompleted = currentCount === count;
     };
 
     // eslint-disable-next-line no-restricted-syntax
