@@ -99,14 +99,14 @@ export default class SnowCover extends MaterialPluginBase {
       return {
         CUSTOM_DEFINITIONS: `
           #ifdef SNOWCOVER 
-             varying vec3 vCoverWorldPosition;
-             varying vec3 vCoverNormal;
+             varying vec3 vSnowCoverWorldPosition;
+             varying vec3 vSnowCoverNormal;
           #endif
         `,
         CUSTOM_MAIN_END: `
           #ifdef SNOWCOVER 
-            vCoverWorldPosition = vec3(modelMatrix * vec4(position.xyz, 1.0));
-            vCoverNormal = normalize( ( modelMatrix * vec4( normal, 0.0) ).xyz );
+            vSnowCoverWorldPosition = vec3(modelMatrix * vec4(position.xyz, 1.0));
+            vSnowCoverNormal = normalize( ( modelMatrix * vec4( normal, 0.0) ).xyz );
           #endif
         `
       };
@@ -116,8 +116,8 @@ export default class SnowCover extends MaterialPluginBase {
       return {
         CUSTOM_DEFINITIONS: `
           #ifdef SNOWCOVER
-            varying vec3 vCoverWorldPosition;
-            varying vec3 vCoverNormal;
+            varying vec3 vSnowCoverWorldPosition;
+            varying vec3 vSnowCoverNormal;
 
             // uniform sampler2D snowCoverNoiseSampler;
             // uniform sampler2D snowCoverBumpSampler;
@@ -125,7 +125,7 @@ export default class SnowCover extends MaterialPluginBase {
             // uniform float snowCoverStrength;
             // uniform float snowCoverMeshBounding;
 
-            vec4 bilinearWrapRepeat(sampler2D tex, vec2 uv) {
+            vec4 bilinearWrapRepeatSnow(sampler2D tex, vec2 uv) {
                 vec2 texSize = vec2(textureSize(tex, 0));
                 vec2 wrappedUV = fract(uv); // UV in [0,1)
 
@@ -158,7 +158,7 @@ export default class SnowCover extends MaterialPluginBase {
 
             float computeNoise_SnowCover(vec2 noiseUV) {
                 // vec4 noiseColor = texture(snowCoverNoiseSampler, noiseUV);
-                vec4 noiseColor = bilinearWrapRepeat(snowCoverNoiseSampler, noiseUV);
+                vec4 noiseColor = bilinearWrapRepeatSnow(snowCoverNoiseSampler, noiseUV);
                 return (0.625 * noiseColor.g + 0.25 * noiseColor.b + 0.125 * noiseColor.a) * noiseColor.r;
             }
 
@@ -198,8 +198,8 @@ export default class SnowCover extends MaterialPluginBase {
           #ifdef SNOWCOVER
 
             
-            vec2 noiseUV_SnowCover = mod(vCoverWorldPosition.zx, 60.0) / 60.0 ;
-            // // vec2 noiseUV_SnowCover = fract(vCoverWorldPosition.xz / 60.0);
+            vec2 noiseUV_SnowCover = mod(vSnowCoverWorldPosition.zx, 60.0) / 60.0 ;
+            // // vec2 noiseUV_SnowCover = fract(vSnowCoverWorldPosition.xz / 60.0);
 
 
             vec2 adjustedNoiseUV = noiseUV_SnowCover; 
@@ -218,7 +218,7 @@ export default class SnowCover extends MaterialPluginBase {
                 snowCoverStrength = 0.75 + (snowCoverStrength - 0.9) / (1.0 - 0.9) * (1.0 - 0.75);
             }
 
-            float snowCoverTotalStrength_SnowCover = vCoverNormal.y * snowCoverStrength * 3.0 + noise_SnowCover;
+            float snowCoverTotalStrength_SnowCover = vSnowCoverNormal.y * snowCoverStrength * 3.0 + noise_SnowCover;
             float snowCoverStrength_SnowCover = smoothstep(1.9999, 2.01, snowCoverTotalStrength_SnowCover);
 
 
@@ -233,9 +233,9 @@ export default class SnowCover extends MaterialPluginBase {
             // vReflectivityColor.rg = mix(vReflectivityColor.rg, vec2(0.0, 0.8), snowCoverStrength_SnowCover);
 
             // // 更新法线扰动
-            // vec3 normalW_SnowCover = normalize(vCoverNormal);
+            // vec3 normalW_SnowCover = normalize(vSnowCoverNormal);
             // vec2 TBNUV_SnowCover = gl_FrontFacing ? vBumpUV_SnowCover : -vBumpUV_SnowCover;
-            // mat3 TBN_SnowCover = cotangent_frame(normalW_SnowCover, vCoverWorldPosition, TBNUV_SnowCover, vec2(1.0, 1.0));
+            // mat3 TBN_SnowCover = cotangent_frame(normalW_SnowCover, vSnowCoverWorldPosition, TBNUV_SnowCover, vec2(1.0, 1.0));
 
 
             // vec2 uvOffset;
@@ -243,7 +243,7 @@ export default class SnowCover extends MaterialPluginBase {
             // normalW_SnowCover = perturbNormal(TBN_SnowCover, texture(100.0, vBumpUV_SnowCover).xyz, 0.2);
             // normalW_SnowCover = gl_FrontFacing ? normalW_SnowCover : -normalW_SnowCover;
 
-            // normal = mix(vCoverNormal, normalW_SnowCover, snowCoverStrength_SnowCover);
+            // normal = mix(vSnowCoverNormal, normalW_SnowCover, snowCoverStrength_SnowCover);
           #endif
         `
       };
