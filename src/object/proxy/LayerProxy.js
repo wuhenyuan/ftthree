@@ -82,6 +82,17 @@ export default class LayerProxy extends BaseProxy {
       if ('isCompleted' in this.node) this.node.isCompleted = currentCount === count;
     };
 
+    const _error = obj => {
+      currentCount++;
+      console.log(
+        `Object loading error: objectName: ${obj.name}, objectId: ${obj.id}, objectUrl: ${obj.url}`
+      );
+      if (currentCount === count) {
+        if (error) error();
+      }
+      if ('isCompleted' in this.node) this.node.isCompleted = currentCount === count;
+    };
+
     // eslint-disable-next-line no-restricted-syntax
     for (const el of children) {
       if (el.isRefMaterial) {
@@ -118,6 +129,7 @@ export default class LayerProxy extends BaseProxy {
         this.app.objects.create({
           ...el,
           complete: _complete,
+          error: _error,
           parent: this.isGroup ? null : this
         });
       }

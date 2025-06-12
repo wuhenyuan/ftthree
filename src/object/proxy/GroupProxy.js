@@ -53,9 +53,13 @@ export default class GroupProxy extends LayerProxy {
    */
   deserializeChildren(children, complete, error) {
     if (!children || !children.length) {
-      error(this);
+      // 允许空组
+      complete(this);
       return;
     }
+    const _error = obj => {
+      if (error) error(obj);
+    };
     const _complete = obj => {
       if (complete) complete(obj);
     };
@@ -66,7 +70,7 @@ export default class GroupProxy extends LayerProxy {
         _child0.push({ ...el, visible: this.visible && el.visible });
       else _child1.push(el);
     });
-    if (_child0.length) super.deserializeChildren(_child0, _complete);
+    if (_child0.length) super.deserializeChildren(_child0, _complete, _error);
 
     // 已建子节点
     _child1.forEach(el => {
