@@ -424,6 +424,11 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   resize(width, height) {
+    this._pixelRatio = this.renderer.getPixelRatio();
+    // eslint-disable-next-line no-param-reassign
+    width *= this._pixelRatio;
+    // eslint-disable-next-line no-param-reassign
+    height *= this._pixelRatio;
     this._widht = width;
     this._height = height;
     this._depthOnlyRT.setSize(width, height);
