@@ -73,6 +73,7 @@ import Performance from './Performance';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../pass/bloom/unrealBloom';
 import Simple3D from '../utils/Simple3D';
 import IndustrialRules from '../rules/IndustrialRules';
+import { mergeMap } from '../utils/mergeObject3D';
 
 class App {
   /**
@@ -643,6 +644,10 @@ class App {
 
     const loading = res => {
       if (params.loading) params.loading(res);
+
+      if (res.progress === 1) {
+        mergeMap.clear();
+      }
     };
 
     this.on(_sceneLoadingEvent.type, loading, 'sceneLoading');
