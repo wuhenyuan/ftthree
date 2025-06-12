@@ -68,7 +68,7 @@ class EffectManager {
       'ssrPass',
       'gtaoPass',
       'outputPass',
-      'sharpenPass',
+      // 'sharpenPass',
       'dofPass',
       'lutPass',
       'colorCorrectPass',
@@ -552,18 +552,18 @@ class EffectManager {
   }
 
   addSharpenPass(opts) {
-    const effect = new SharpEffect(opts.sharpness);
-    effect.enabled = opts.enable;
-    const pass = new EffectPass(this._camera, effect);
-    this._passes.sharpenPass = pass;
-    this._passes.sharpenPass.sharpenEffect = effect;
-    pass.name = 'sharpenPass';
-    pass.enabled = opts.enable;
-    this._passes.sharpenPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
-    // this._passes.sharpenPass.encodeOutput = !this._passes.gtaoPass.enabled;
-    if (opts.enable) {
-      this._effectList.push(pass);
-    }
+    // const effect = new SharpEffect(opts.sharpness);
+    // effect.enabled = opts.enable;
+    // const pass = new EffectPass(this._camera, effect);
+    // this._passes.sharpenPass = pass;
+    // this._passes.sharpenPass.sharpenEffect = effect;
+    // pass.name = 'sharpenPass';
+    // pass.enabled = opts.enable;
+    // this._passes.sharpenPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
+    // // this._passes.sharpenPass.encodeOutput = !this._passes.gtaoPass.enabled;
+    // if (opts.enable) {
+    //   this._effectList.push(pass);
+    // }
   }
 
   /**
@@ -1379,7 +1379,7 @@ class EffectManager {
       this._passes.dofPass.encodeOutput = true;
       this._passes.colorCorrectPass.encodeOutput = true;
       this._passes.lutPass.encodeOutput = true;
-      this._passes.sharpenPass.encodeOutput = true;
+      // this._passes.sharpenPass.encodeOutput = true;
       this._passes.outlinePass.encodeOutput = true;
     } else {
       this.addEffect('gtao');
@@ -1388,7 +1388,7 @@ class EffectManager {
       this._passes.dofPass.encodeOutput = false;
       this._passes.colorCorrectPass.encodeOutput = false;
       this._passes.lutPass.encodeOutput = false;
-      this._passes.sharpenPass.encodeOutput = false;
+      // this._passes.sharpenPass.encodeOutput = false;
       this._passes.outlinePass.encodeOutput = false;
     }
   }
@@ -1586,30 +1586,30 @@ class EffectManager {
   }
 
   set sharpness(value) {
-    this._passes.sharpenPass.sharpenEffect.sharpness = value;
+    // this._passes.sharpenPass.sharpenEffect.sharpness = value;
   }
 
   get sharpness() {
-    return this._passes.sharpenPass.sharpenEffect.sharpness;
+    return this._passes.sharpenPass?.sharpenEffect.sharpness;
   }
 
   set enableSharpen(enable) {
-    this._enableSharpen = enable;
-    this._passes.sharpenPass.enabled = enable;
-    if (!enable) {
-      this.removeEffect('sharpen');
-      if (this.enableDof) {
-        // 手动更新
-        this.removeEffect('dof');
-        this.addEffect('dof');
-      }
-    } else {
-      this.addEffect('sharpen');
-    }
+    // this._enableSharpen = enable;
+    // this._passes.sharpenPass.enabled = enable;
+    // if (!enable) {
+    //   this.removeEffect('sharpen');
+    //   if (this.enableDof) {
+    //     // 手动更新
+    //     this.removeEffect('dof');
+    //     this.addEffect('dof');
+    //   }
+    // } else {
+    //   this.addEffect('sharpen');
+    // }
   }
 
   get enableSharpen() {
-    return this._passes.sharpenPass.enabled;
+    return this._passes.sharpenPass?.enabled;
   }
 
   set enableSsr(enable) {
