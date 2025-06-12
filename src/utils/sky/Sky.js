@@ -82,7 +82,7 @@ export default class Sky extends EventDispatcher {
     this._moonPhaseIntensity = 0.05;
     this._mainLightIntensity = 5;
     this._lunarPhase = 0;
-    this._starry = 0.7;
+    this._starry = 1;
     this.moonScale = 2.5;
     this._frameTime = 0;
     this._frameCount = 0;
@@ -189,6 +189,7 @@ export default class Sky extends EventDispatcher {
       dynamicSky.uniforms.starsTexture.value = this._starsTexture;
       dynamicSky.uniforms.moonNormalTexture.value = this._moonNormalTexture;
       dynamicSky.uniforms.moonColorTexture.value = this._moonColorTexture;
+      dynamicSky.uniforms.starry.value = this.starry;
 
       dynamicSky.uniforms.useRightHandedSystem.value = this.useRightHandedSystem ? -1 : 1;
       dynamicSky.uniforms.volumetricFogLUT.value = this.fog.volumetricFogLUT;

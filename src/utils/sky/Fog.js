@@ -553,7 +553,7 @@ export default class VolumetricFog {
     fogMaterialUniforms.cameraUp.value = this.camera.up;
     // fogMaterialUniforms.cameraBeta.value = ???
     fogMaterialUniforms.cameraFov.value = MathUtils.degToRad(this.camera.fov);
-    fogMaterialUniforms.mainLightDirection.value = this._sky.sunDirection;
+    fogMaterialUniforms.mainLightDirection.value = this._sky.mainLightDirection;
     fogMaterialUniforms.mainLightIntensity.value = this._sky.mainLightIntensity;
     fogMaterialUniforms.sunColor.value = this._sky.sunColor;
     fogMaterialUniforms.SunOnGroundColor.value = this._sky.sunLight.color;

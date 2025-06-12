@@ -177,7 +177,7 @@ export default class Cloud extends EventDispatcher {
       cloudTrace.uniforms.uTemporalFrameIndex.value = this._temporalFrameIndex;
       cloudTrace.uniforms.uSubPixelIndex.value = this._subPixelIndex;
       cloudTrace.uniforms.cameraClip.value = this._sky.cameraClip;
-      cloudTrace.uniforms.mainLightDirection.value = this._sky.sunDirection;
+      cloudTrace.uniforms.mainLightDirection.value = this._sky.mainLightDirection;
       cloudTrace.uniforms.sunColor.value = this._sky.sunColor;
 
       cloudTrace.uniforms.mainLightIntensity.value = this._sky.mainLightIntensity;
@@ -503,7 +503,7 @@ export default class Cloud extends EventDispatcher {
       cloudReflection.uniforms.uTemporalFrameIndex.value = this._temporalFrameIndex;
       cloudReflection.uniforms.uSubPixelIndex.value = this._subPixelIndex;
       cloudReflection.uniforms.cameraClip.value = this._sky.cameraClip;
-      cloudReflection.uniforms.mainLightDirection.value = this._sky.sunDirection;
+      cloudReflection.uniforms.mainLightDirection.value = this._sky.mainLightDirection;
       cloudReflection.uniforms.sunColor.value = this._sky.sunColor;
       cloudReflection.uniforms.mainLightIntensity.value = this._sky.mainLightIntensity;
       cloudReflection.uniforms.SunOnGroundColor.value = this._sky.sunLight.color;

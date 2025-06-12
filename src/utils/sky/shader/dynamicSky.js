@@ -29,6 +29,8 @@ export const dynamicSky = {
     SunOnGroundColor: { value: null },
     useRightHandedSystem: { value: null },
 
+    starry: { value: null },
+
     // Samplers (textures)
     tSampler: { value: null },
     msSampler: { value: null },
