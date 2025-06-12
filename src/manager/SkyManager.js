@@ -119,7 +119,7 @@ export default class SkyManager extends BaseProxy {
     );
 
     this._enabled = false;
-
+    this._enableDepth = false;
     const group = new Group();
     this.node.add(group);
     group.add(this.skyMesh);
@@ -744,6 +744,8 @@ export default class SkyManager extends BaseProxy {
 
   updateDepthBuffer() {
     const needDepth = this._enabled && this._enableCloud;
+    if (this._enableDepth === needDepth) return;
+    this._enableDepth = needDepth;
     if (needDepth) this.app.depthNormalRenderer.requestDepth();
     else this.app.depthNormalRenderer.releaseDepth();
   }
