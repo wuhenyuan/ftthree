@@ -6,7 +6,6 @@ import Point from '../../draft/core/Point';
 
 const boxLocal = new Box3();
 
-
 export default class IndustrialGroupProxy extends GroupProxy {
   static type = 'IndustrialGroup';
 
@@ -62,5 +61,16 @@ export default class IndustrialGroupProxy extends GroupProxy {
     p = new Point(this._draft, this.v4.clone().setY(0).add(offset), undefined, true);
 
     return p;
+  }
+
+  async deserialize(data) {
+    const { visible, complete } = data;
+    // 初始化时默认显示，确保包围盒计算正确，加载完成的回调再设置为初始值
+    data.visible = true;
+    data.complete = obj => {
+      complete(obj);
+      this.visible = visible;
+    };
+    super.deserialize(data);
   }
 }
