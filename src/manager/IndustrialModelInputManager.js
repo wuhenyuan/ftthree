@@ -1,5 +1,5 @@
 /* eslint-disable no-case-declarations */
-import { Vector3, Plane, Matrix4 } from 'three';
+import { Vector3, Plane } from 'three';
 /* eslint-disable default-case */
 import InputManager from './InputManager';
 import { ObjectUtils } from '../utils';
@@ -14,7 +14,7 @@ const Mode = {
   Adsorb: 0, // 吸附移动
   Translate: 1, // 平移
   Rotate: 2, // 旋转
-  Scale: 3, // 缩放
+  Scale: 3 // 缩放
 };
 
 export default class IndustrialModelInputManager extends InputManager {
@@ -216,16 +216,16 @@ export default class IndustrialModelInputManager extends InputManager {
   setTransformMode() {
     switch (this.mode) {
       case Mode.Translate:
-        this.app.transform.setMode(`translate`)
+        this.app.transform.setMode(`translate`);
         break;
       case Mode.Rotate:
-        this.app.transform.setMode(`rotate`)
+        this.app.transform.setMode(`rotate`);
         break;
       case Mode.Scale:
-        this.app.transform.setMode(`scale`)
+        this.app.transform.setMode(`scale`);
         break;
       default:
-        break
+        break;
     }
   }
 
@@ -621,7 +621,7 @@ export default class IndustrialModelInputManager extends InputManager {
     }
   }
 
-  intersectPoints() { }
+  intersectPoints() {}
 
   get controller() {
     return this.app.industrialModelController;
@@ -676,14 +676,16 @@ export default class IndustrialModelInputManager extends InputManager {
       }
 
       this.app.raycaster.addInclude('industrialModel');
+      this.app.raycaster.addInclude('twinRunner');
       const results = this.app.raycaster.intersectObjects(event);
 
       // 新增默认选中target 若target为空，则选中第一个工业对象
       if (this.target) this.checkInTarget(results);
 
       if (results.length) {
+        const { object } = results[0];
         // 非工业对象无法选中
-        if (!results[0].object.isIndustrialModel) return;
+        if (!(object.isIndustrialModel || object.isTwinRunner)) return;
         if (this.target && ObjectUtils.utilsFindParent(results[0].object, o => o === this.target)) {
           results[0].object = this.target;
         }
@@ -696,12 +698,12 @@ export default class IndustrialModelInputManager extends InputManager {
         console.log(results);
         switch (this.mode) {
           case Mode.Adsorb:
-            this.update(results[0].object);
+            this.update(object);
             if (this.activeView === '2D') {
               this.updateHitPlane(results[0]);
-              this.app.helperManager.gridPlanes.resizeGreenRect(results[0].object);
+              this.app.helperManager.gridPlanes.resizeGreenRect(object);
             }
-            this.startScreenPostion = [event.clientX, event.clientY].slice(0)
+            this.startScreenPostion = [event.clientX, event.clientY].slice(0);
             this.startPosition = results[0].position.slice(0);
             this.target.tempPosition = this.target.position.slice(0);
             break;
@@ -727,7 +729,8 @@ export default class IndustrialModelInputManager extends InputManager {
           // this.update(results[0].object, true, false);
           break;
         case Mode.Adsorb:
-          this.isMoving = this.startScreenPostion.toString() !== [event.clientX, event.clientY].toString()
+          this.isMoving =
+            this.startScreenPostion.toString() !== [event.clientX, event.clientY].toString();
           break;
       }
       this.setMouseButtons();
@@ -735,6 +738,7 @@ export default class IndustrialModelInputManager extends InputManager {
       this.dragging = false;
       this.startPosition = null;
       this.app.raycaster.addInclude('industrialModel');
+      this.app.raycaster.addInclude('twinRunner');
       const results = this.app.raycaster.intersectObjects(event);
 
       this.app.events.emitClickEvent(results);
@@ -770,7 +774,7 @@ export default class IndustrialModelInputManager extends InputManager {
     // console.log(event);
   }
 
-  onDragOver() { }
+  onDragOver() {}
 
   loadModel({ url, name, moveType, event, id, complete }) {
     this.app.create({
