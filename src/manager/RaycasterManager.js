@@ -17,11 +17,11 @@ import {
   acceleratedRaycast
   // MeshBVHHelper
 } from 'three-mesh-bvh';
+import { forEach } from '@loaders.gl/core';
 import { BaseUtils, ObjectUtils } from '../utils';
 import ComputeZOrder from '../object/node/icon/ComputeZOrder';
 import { NodeMappingType } from '../enum';
 import Hit from '../utils/Hit';
-import { forEach } from '@loaders.gl/core';
 
 const _v3 = new Vector3();
 /**
@@ -102,7 +102,7 @@ export default class RaycasterManager {
   }
 
   removeAllExclude() {
-    this.excludes.length = 0
+    this.excludes.length = 0;
   }
 
   removeAllInclude() {
@@ -167,7 +167,7 @@ export default class RaycasterManager {
     } else {
       this.setFromCamera(this.app.input.pointers.world);
     }
-    
+
     if (!Array.isArray(target)) objects = [target];
     else objects = target;
     let boxHelperVisible = false;
@@ -185,7 +185,7 @@ export default class RaycasterManager {
       if (BaseUtils.isValid(el)) {
         validObjects = validObjects.concat(this.shouldIntersectObjects(el));
       }
-      
+
       // }
     });
     let results = [];
@@ -202,7 +202,6 @@ export default class RaycasterManager {
     } else {
       results = this.intersectBoxs(validObjects);
     }
-    
 
     if (boxHelperVisible) {
       this.app.helperManager.box.node.visible = boxHelperVisible;
@@ -228,9 +227,9 @@ export default class RaycasterManager {
       instanceId: -1,
       object: null,
       point: null
-    }
+    };
 
-    const {includes} = this;
+    const { includes } = this;
     const instanceIds = [];
     const nodes = [];
 
@@ -272,15 +271,19 @@ export default class RaycasterManager {
       let hit = this.mainRaycaster.ray.intersectBox(box, new Vector3());
       const rayNegate = this.mainRaycaster.ray.clone();
       rayNegate.direction.negate();
-     
+
       if (hit) {
         const hit2 = rayNegate.intersectBox(box, new Vector3());
         if (hit2) {
-          if (hit2.distanceTo(this.mainRaycaster.ray.origin) < 0.0005 && hit2.distanceTo(this.mainRaycaster.ray.origin) < hit.distanceTo(this.mainRaycaster.ray.origin)) {
+          if (
+            hit2.distanceTo(this.mainRaycaster.ray.origin) < 0.0005 &&
+            hit2.distanceTo(this.mainRaycaster.ray.origin) <
+              hit.distanceTo(this.mainRaycaster.ray.origin)
+          ) {
             hit = hit2;
           }
         }
-        
+
         const d = hit.distanceTo(this.mainRaycaster.ray.origin);
         if (d < result.distance) {
           result.distance = d;
@@ -288,8 +291,7 @@ export default class RaycasterManager {
           if (result.instanceId === -1) result.instanceId = 0;
         }
       }
-    })
-
+    });
 
     if (result.instanceId !== -1) {
       return [result];
@@ -374,7 +376,7 @@ export default class RaycasterManager {
 
       if (el.instance && el.visible && el.instance.visible) {
         // if ((!this.includes.length || this.includes.includes(el)) && (!this.excludes.length || !this.excludes.includes(el)))
-          ObjectUtils.utilsArrayAddNode(objects, el.instance);
+        ObjectUtils.utilsArrayAddNode(objects, el.instance);
       }
     });
 
@@ -552,6 +554,7 @@ export default class RaycasterManager {
     ComputeZOrder.icons.forEach(el => {
       if (!el.css3d) return;
       const dom = el.css3d.element.querySelector('.icon-background');
+      if (!dom) return;
       const boundingClientRect = dom.getBoundingClientRect();
       _v3.setFromMatrixPosition(el.css3d.matrixWorld);
       const dotV = _v3.clone().sub(this.app.camera.object.position).normalize().dot(cameraDir);
