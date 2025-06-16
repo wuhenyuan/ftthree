@@ -374,7 +374,7 @@ export default class ModelNode extends BaseNode {
     Object.defineProperty(proxyGroup, 'visible', {
       set(value) {
         let needsUpdate = true;
-        if (this._visible === undefined || this._visible !== value) {
+        if (this._visible === undefined || this._visible === value) {
           needsUpdate = false;
         }
         this._visible = value;
@@ -382,7 +382,7 @@ export default class ModelNode extends BaseNode {
 
         if (needsUpdate)
           // scope.updateInstance2();
-        scope.updateInstance();
+          scope.updateInstance();
       },
       get() {
         return this._visible;
