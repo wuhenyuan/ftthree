@@ -1,6 +1,16 @@
 export default class EffectRenderer {
   constructor(renderer) {
     this.renderer = renderer;
+
+    // 添加 readRenderTargetPixelsAsync polyfill
+    if (!this.renderer.readRenderTargetPixelsAsync) {
+      this.renderer.readRenderTargetPixelsAsync = function (target, x, y, width, height, buffer) {
+        return new Promise(resolve => {
+          this.readRenderTargetPixels(target, x, y, width, height, buffer);
+          resolve();
+        });
+      };
+    }
   }
 
   render(fsQuad, renderTarget) {

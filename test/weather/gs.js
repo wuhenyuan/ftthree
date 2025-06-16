@@ -1,0 +1,745 @@
+/* eslint-disable no-unused-vars */
+/* eslint-disable import/order */
+/* eslint-disable import/extensions */
+/* eslint-disable import/no-unresolved */
+import App from '../../src/App/App';
+// import config from './config/testBloom2.js';
+// import config from './config/testBloom.js';
+// import config from './config/kuangshan.js';
+import config from './config/gs.js';
+// import config from './config/samples.js';
+
+import GUI from 'lil-gui';
+// import config from './config/we.js'
+import Stats from 'three/addons/libs/stats.module.js';
+
+const container = document.querySelector('#app');
+
+const app = new App(container, config);
+
+const stats = new Stats();
+document.body.appendChild(stats.dom);
+
+console.log(app);
+
+window.ftApp = app;
+
+const update = () => {
+  stats.update();
+};
+app.animationManager.regist(`111stats`, update);
+
+// app.camera.position = [1262.9679402318725, 550.8018787183393, 800.9456606323963];
+// app.camera.target = [6.694035263923657, 0, -2.5520054437296675];
+// bug 视角
+// app.camera.position = [44.7868549037795, -0.12056010225499206, -54.43687423379345];
+// app.camera.target = [0, 0, 0];
+
+app.camera.position = [-2.215069487031851, 31.494784957067548, -100.91225663817522];
+app.camera.target = [22.726902761135534, -3.0859879707856125e-17, 3.4727323497458484];
+
+// app.camera.position = [-2485.5253676322386, 831.9076561496456, -184.76353324349623];
+// app.camera.position = [-3709.1123835037865, 1907.3532489956594, 5724.479186939015];
+app.camera.near = 1;
+// app.camera.position = [-2485.5253676322386, 831.9076561496456, -184.76353324349623];
+// app.camera.position = [-3709.1123835037865, 1907.3532489956594, 5724.479186939015];
+// app.camera.near = 1;
+// app.camera.far = 100000;
+// app.camera.target = [-504.3184741981216, 6.500613621101114e-16, 59.48755272541996];
+// app.create({
+//   show: true,
+//   type: 'weather2',
+//   globalWindSpeed: 1, // 0-50
+//   globalWindDirection: 0, // 0-360
+//   weatherType: 'none', // rain || snow || none
+//   snowStrength: 0.5, // 0-1 雪量大小
+//   rainStrength: 1.0, // 0-1
+//   rainCoverStrength: 0.8, // 0-1
+//   lightningFrequency: 0.5, // 0-1
+//   tabsName: '天气',
+//   index: '天气',
+//   name: '天气',
+//   id: '天气',
+//   visible: true,
+//   snowCoverStrength: 0.0, // 积雪大小
+//   snowCoverMeshBounding: 100.0,
+//   snowCoverNoiseSampler: null,
+//   snowCoverBumpSampler: null
+// });
+const weatherPorxy = app.getObjectById('天气');
+console.log('weather', weatherPorxy);
+
+const lxdgui = new dat.GUI({});
+// 配置项
+const guiConfig = {
+  globalWindSpeed: 1, // 全球风速 0-50
+  globalWindDirection: 0, // 全球风向 0-360度
+  weatherType: 'snow', // 天气选择 snow/rain/null
+
+  // 下雨相关设置
+  rainStrength: 5, // 雨量大小 0-10
+  rainCoverStrength: 0.4, // 积雨大小 0-1
+  lightningFrequency: 0.5, // 闪电频率 0-1
+
+  // 下雪相关设置
+  snowStrength: 0.5, // 雪量大小 0-10
+  snowCoverStrength: 0.36 // 积雪大小 0-1
+};
+
+lxdgui
+  .add(guiConfig, 'globalWindSpeed', 0, 50)
+  .name('全局风速')
+  .onChange(value => {
+    console.log('全局风速', value);
+    weatherPorxy.globalWindSpeed = value;
+  });
+lxdgui
+  .add(guiConfig, 'globalWindDirection', 0, 360)
+  .name('全局风向')
+  .onChange(value => {
+    console.log('全局风向', value);
+    weatherPorxy.globalWindDirection = value;
+    console.log(app.sky.weatherGlobalConfig.weather.globalWindDirection);
+  });
+
+const weatherTypeController = lxdgui
+  .add(guiConfig, 'weatherType', ['snow', 'rain', null])
+  .name('天气类型')
+  .onChange(value => {
+    weatherPorxy.weatherType = value;
+    console.log('天气类型', value);
+  });
+
+const rainFolder = lxdgui.addFolder('Rain Settings');
+const snowFolder = lxdgui.addFolder('Snow Settings');
+
+rainFolder
+  .add(guiConfig, 'rainStrength', 0, 10, 1)
+  .name('雨量大小')
+  .onChange(value => {
+    console.log('雨量大小', value);
+    weatherPorxy.rainStrength = value;
+  });
+rainFolder
+  .add(guiConfig, 'rainCoverStrength', 0, 1)
+  .name('积水大小')
+  .onChange(value => {
+    weatherPorxy.rainCoverStrength = value;
+  });
+// rainFolder.add(guiConfig, 'lightningFrequency', 0, 1).name('闪电频率');
+
+snowFolder
+  .add(guiConfig, 'snowStrength', 0, 1, 0.1)
+  .name('雪量大小')
+  .onChange(value => {
+    console.log('雪量大小', value);
+    weatherPorxy.snowStrength = value;
+  });
+snowFolder
+  .add(guiConfig, 'snowCoverStrength', 0, 2)
+  .name('积雪大小')
+  .onChange(value => {
+    console.log('积雪大小', value);
+    weatherPorxy.snowCoverStrength = value;
+  });
+
+const fogsFolder = lxdgui.addFolder('fogs');
+
+const { fogs } = app.sky.weatherGlobalConfig;
+// 调试雾参数
+const fogParams = {
+  fogColor: fogs.fogColor.getHex(),
+  ExponentialFogParameters: { x: 0, y: 0, z: 0, w: 0 },
+  ExponentialFogColorParameter: { w: 0 },
+  ExponentialFogParameters2: { x: 0, y: 0, z: 0 },
+  ExponentialFogParameters3: { w: 0 },
+  fogMaxViewHeight: { value: 1000 },
+  fogColorAffectedByAtmosphere: { value: true },
+  fogDensity: { value: 1 },
+  volumetricFogEnabled: { value: false },
+  volumetricFogColor: fogs.volumetricFogColor.getHex()
+};
+// 线性雾颜色
+fogsFolder
+  .addColor(fogParams, 'fogColor')
+  .name('颜色')
+  .onChange(value => {
+    fogs.fogColor.setHex(value);
+  });
+
+// 指数雾参数
+fogsFolder
+  .add(fogs.ExponentialFogParameters, 'x', 0, 10)
+  .name('密度')
+  .onChange(value => {
+    fogs.ExponentialFogParameters.x = value;
+  });
+fogsFolder.add(fogs.ExponentialFogParameters, 'y', 0, 10).name('高度衰减');
+fogsFolder
+  .add(fogs.ExponentialFogParameters, 'z', 0, 5000)
+  .name('高度偏移')
+  .onChange(value => {
+    fogs.ExponentialFogParameters.z = value;
+  });
+fogsFolder
+  .add(fogs.ExponentialFogColorParameter, 'w', 0, 1)
+  .name('最大不透明度')
+  .onChange(value => {
+    fogs.ExponentialFogColorParameter.w = value;
+  });
+fogsFolder
+  .add(fogs.ExponentialFogParameters, 'w', 0, 1000)
+  .name('开始距离')
+  .onChange(value => {
+    fogs.ExponentialFogParameters.w = value;
+  });
+fogsFolder
+  .add(fogs.ExponentialFogParameters3, 'w', 0, 10000)
+  .name('结束距离')
+  .onChange(value => {
+    fogs.ExponentialFogParameters3.w = value;
+  });
+fogsFolder
+  .add(fogs, 'fogMaxViewHeight', 1000, 100000)
+  .name('最大观测高度')
+  .onChange(value => {
+    fogs.fogMaxViewHeight = value;
+  });
+fogsFolder
+  .add(fogs, 'fogColorAffectedByAtmosphere')
+  .name('颜色受大气影响')
+  .onChange(value => {
+    fogs.fogColorAffectedByAtmosphere = value;
+    if (value) {
+      fogs.ExponentialFogParameters3.z = 1.0;
+    } else {
+      fogs.ExponentialFogParameters3.z = 0.0;
+    }
+  });
+fogsFolder
+  .add(fogs, 'fogColorAffectedByAtmosphere')
+  .name('颜色受太阳影响')
+  .onChange(value => {
+    fogs.fogColorAffectedByAtmosphere = value;
+  });
+
+// 次要雾
+const secondFogFolder = fogsFolder.addFolder('次要雾');
+secondFogFolder
+  .add(fogs.ExponentialFogParameters2, 'x', 0, 10)
+  .name('密度')
+  .onChange(value => {
+    fogs.ExponentialFogParameters2.x = value;
+  });
+secondFogFolder.add(fogs.ExponentialFogParameters2, 'y', 0, 10).name('高度衰减');
+secondFogFolder
+  .add(fogs.ExponentialFogParameters2, 'z', 0, 5000)
+  .name('高度偏移')
+  .onChange(value => {
+    fogs.ExponentialFogParameters2.z = value;
+  });
+
+// 体积雾
+const volumetricFogFolder = fogsFolder.addFolder('体积雾');
+volumetricFogFolder
+  .add(fogParams.volumetricFogEnabled, 'value')
+  .name('是否开启体积雾')
+  .onChange(value => {
+    if (value) {
+      fogs.volumetricFogEnabled = 1.0;
+    } else {
+      fogs.volumetricFogEnabled = 0.0;
+    }
+    console.log('是否开启体积雾', value);
+  });
+volumetricFogFolder
+  .add(fogs.ExponentialFogParameters2, 'z', 0, 10.0)
+  .name('消光范围')
+  .onChange(value => {
+    fogs.ExponentialFogParameters2.z = value;
+    console.log('消光范围', fogs.ExponentialFogParameters2.z);
+  });
+
+volumetricFogFolder
+  .addColor(fogParams, 'volumetricFogColor')
+  .name('体积雾颜色')
+  .onChange(value => {
+    fogs.volumetricFogColor.setHex(value);
+  });
+
+const treeFolder = lxdgui.addFolder('树');
+
+const treeParams = {
+  uBaseSwayStrength_LeavesSway: 0.05, // 基础摆动强度
+  uNoiseInfluence_LeavesSway: 0.5, // 噪声影响强度
+  uHeightFactor_LeavesSway: 10.0, // 高度因子
+  uHeightNoiseScale_LeavesSway: 4.0, // 高度噪声缩放
+  uWindInfluence_LeavesSway: 0.5, // 风力影响
+
+  // 树干
+  uBendStrength_BranchesSway: 0.1, // 弯曲强度
+  uBendSpeed_BranchesSway: 0.5, // 弯曲速度
+  uHeightInfluence_BranchesSway: 1.0 // 高度影响
+};
+
+treeFolder
+  .add(treeParams, 'uBaseSwayStrength_LeavesSway', 0, 1, 0.01)
+  .name('基础摆动强度')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uBaseSwayStrength_LeavesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uNoiseInfluence_LeavesSway', 0, 1, 0.01)
+  .name('噪声影响强度')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uNoiseInfluence_LeavesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uHeightFactor_LeavesSway', 0, 10, 0.1)
+  .name('高度因子')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uHeightFactor_LeavesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uHeightNoiseScale_LeavesSway', 0, 15, 0.1)
+  .name('高度噪声缩放')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uHeightNoiseScale_LeavesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uWindInfluence_LeavesSway', 0, 1, 0.01)
+  .name('风力影响')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uWindInfluence_LeavesSway = value;
+  });
+
+treeFolder
+  .add(treeParams, 'uBendStrength_BranchesSway', 0, 1, 0.01)
+  .name('弯曲强度')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uBendStrength_BranchesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uBendSpeed_BranchesSway', 0, 2, 0.01)
+  .name('弯曲速度')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uBendSpeed_BranchesSway = value;
+  });
+treeFolder
+  .add(treeParams, 'uHeightInfluence_BranchesSway', 0, 5, 0.01)
+  .name('高度影响')
+  .onChange(value => {
+    app.sky.weatherGlobalConfig.tree.uHeightInfluence_BranchesSway = value;
+  });
+
+const { sky } = app.sky;
+const gui = new GUI();
+console.log(gui);
+// 将 GUI 放到屏幕左侧
+gui.domElement.style.position = 'fixed';
+gui.domElement.style.top = '0';
+gui.domElement.style.left = '10px';
+gui.domElement.style.zIndex = '1000';
+const skyFolder = gui.addFolder('天空');
+
+const params = {
+  time: 7,
+  // toneMapping: 'ACESFilmic',
+  ACESFilmic: true,
+  environmentIntensity: 1,
+  lensflareIntensity: 1,
+  sunIntensity: 10,
+  sunColor: '#ffffff',
+  groundTint: '#000',
+  atmosphereAffectsSunColor: true,
+  sunAffectSky: true,
+  aerialPerspectiveEnabled: false,
+  modelAerialPerspectiveEnable: false,
+  multiScatteringFactor: 1,
+  rayleighExponentialDistribution: 8,
+  rayleighScatteringScale: 0.0331,
+  mieExponentialDistribution: 1.2,
+  mieScatteringScale: 0.003996,
+  mieAbsorptionScale: 0.00444,
+  mieAnisotropy: 0.8,
+  enableCloud: false,
+  sunShadow: true,
+  castCloudShadow: false,
+  scope: 1000,
+  lightShaft: false,
+  bloomScale: 1,
+  bloomTint: '#ffffff',
+  bloomMaxBrightness: 1,
+  enable: false
+};
+skyFolder
+  .add(params, 'time', 0, 24, 0.1)
+  .onChange(value => {
+    // sky.dayTime = value;
+    app.sky.update(params);
+  })
+  .name('时间');
+skyFolder
+  .addColor(params, 'sunColor')
+  .onChange(value => {
+    // sky.sunColor = value;
+    app.sky.update(params);
+  })
+  .name('太阳颜色');
+skyFolder
+  .addColor(params, 'groundTint')
+  .onChange(value => {
+    // sky.atmosphere.groundTint = value;
+    app.sky.update(params);
+  })
+  .name('地面颜色');
+
+skyFolder
+  .add(params, 'ACESFilmic')
+  .onChange(value => {
+    // sky.atmosphere.groundTint = value;
+    if (value) {
+      app.toneMapping = 'ACESFilmic';
+    } else {
+      app.toneMapping = 'Linear';
+    }
+  })
+  .name('色调映射');
+
+skyFolder
+  .add(params, 'sunIntensity', 0, 12, 0.1)
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params);
+  })
+  .name('太阳光强度');
+
+skyFolder
+  .add(params, 'lensflareIntensity', 0, 1, 0.01)
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update({ lensflareIntensity: value });
+  })
+  .name('光晕强度');
+
+skyFolder
+  .add(params, 'environmentIntensity', 0, 12, 0.1)
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.environmentIntensity = value;
+  })
+  .name('环境强度');
+
+skyFolder
+  .add(params, 'atmosphereAffectsSunColor')
+  .onChange(value => {
+    sky.atmosphereAffectsSunColor = value;
+    // app.sky.update(params);
+  })
+  .name('大气太阳颜色');
+
+skyFolder
+  .add(params, 'sunAffectSky')
+  .onChange(value => {
+    // sky.sunAffectSky = value;
+    app.sky.update(params);
+  })
+  .name('太阳天空');
+
+skyFolder
+  .add(params, 'aerialPerspectiveEnabled')
+  .onChange(value => {
+    sky.atmosphere.aerialPerspectiveEnabled = value;
+  })
+  .name('空气透视');
+
+skyFolder
+  .add(params, 'modelAerialPerspectiveEnable')
+  .onChange(value => {
+    app.sky.modelAerialPerspectiveEnable = value;
+  })
+  .name('模型透视');
+
+skyFolder
+  .add(params, 'multiScatteringFactor', 0, 1, 0.1)
+  .onChange(value => {
+    sky.atmosphere.multiScatteringFactor = value;
+    //   console.log(e);
+  })
+  .name('多散射');
+
+skyFolder
+  .add(params, 'rayleighExponentialDistribution', 0.1, 80, 0.1)
+  .onChange(value => {
+    sky.atmosphere.rayleighExponentialDistribution = value;
+  })
+  .name('指数分布');
+
+skyFolder
+  .add(params, 'rayleighScatteringScale', 0, 2, 0.1)
+  .onChange(value => {
+    sky.atmosphere.rayleighScatteringScale = value;
+  })
+  .name('散射范围');
+
+skyFolder
+  .add(params, 'mieExponentialDistribution', 0.01, 12)
+  .onChange(value => {
+    sky.atmosphere.mieExponentialDistribution = value;
+  })
+  .name('指数分布');
+
+skyFolder
+  .add(params, 'mieScatteringScale', 0, 5, 0.1)
+  .onChange(value => {
+    sky.atmosphere.mieScatteringScale = value;
+  })
+  .name('散射范围');
+
+skyFolder
+  .add(params, 'mieAbsorptionScale', 0, 5, 0.1)
+  .onChange(value => {
+    sky.atmosphere.mieAbsorptionScale = value;
+  })
+  .name('吸收范围');
+
+skyFolder
+  .add(params, 'mieAnisotropy', 0, 0.999, 0.1)
+  .onChange(value => {
+    sky.atmosphere.mieAnisotropy = value;
+  })
+  .name('各向异性');
+
+skyFolder
+  .add(params, 'enableCloud')
+  .onChange(value => {
+    // sky.atmosphere.mieAnisotropy = value;
+    app.sky.update({
+      enableCloud: value
+    });
+  })
+  .name('云');
+
+skyFolder
+  .add(params, 'sunShadow')
+  .onChange(value => {
+    // sky.atmosphere.mieAnisotropy = value;
+    app.sky.update({
+      sunShadow: value
+    });
+  })
+  .name('投影');
+
+skyFolder
+  .add(params, 'castCloudShadow')
+  .onChange(value => {
+    // sky.atmosphere.mieAnisotropy = value;
+    app.sky.update({
+      castShadow: value
+    });
+  })
+  .name('云影');
+
+skyFolder
+  .add(params, 'scope')
+  .onChange(value => {
+    // sky.atmosphere.mieAnisotropy = value;
+    app.sky.update({
+      scope: value
+    });
+  })
+  .name('影子范围');
+
+skyFolder
+  .add(params, 'lightShaft')
+  .onChange(value => {
+    // sky.atmosphere.mieAnisotropy = value;
+    params.enable = value;
+    app.EffectManager.lightShaft = params;
+  })
+  .name('光束');
+
+skyFolder
+  .add(params, 'bloomScale', 0, 5, 0.1)
+  .onChange(value => {
+    app.EffectManager.lightShaft = params;
+  })
+  .name('光束强度');
+// gui
+//   .addColor(params, 'bloomTint')
+//   .onChange(value => {
+//     app.EffectManager.lightShaft = params;
+//   })
+//   .name('色调映射');
+// gui
+//   .add(params, 'bloomMaxBrightness', 0, 5, 0.1)
+//   .onChange(value => {
+//     app.EffectManager.lightShaft = params;
+//   })
+//   .name('色调映射');
+
+const params2 = {
+  // 云属性
+  cloudQuality: 0, // 0,1,2, low, mid, hig
+  // primarySteps: 48,
+  // lightSteps: 8,
+  cloudAltitude: 1500,
+  cloudThickness: 4e3,
+  cloudControl: 'simple', // 'simple', 'advanced'
+  cloudy: 0.5, // 云层占比
+  useDensityMap: false, // 是否使用云图
+
+  densityMultiplier: 0.35, // 云层密度
+  shapeCoverage: 0.6, // 云层覆盖
+  shapeScale: 3.5, // 云层重复度
+  erosionFactor: 1, // 云层侵蚀度
+  erosionScale: 80, // 侵蚀重复度
+
+  cirrusCloudy: 1, // 卷云占比
+  cirrusType: 0, // 0, 0.5, 1,卷云类型 条纹状， 絮状，点状
+  cirrusRain: 1, // 卷云密度
+  scatteringTint: '#000000',
+  cloudStandaloneWindControl: 'true', // 独立风场
+  cloudWindSpeed: 50, // 风速
+  cloudWindDirection: 0, // 风向
+  cloudShadow: false // 云影
+};
+
+// const gui2 = new GUI();
+const cloudFolder = gui.addFolder('云');
+
+cloudFolder
+  .add(params2, 'cloudQuality', [0, 1, 2])
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('质量');
+
+cloudFolder
+  .add(params2, 'cloudAltitude')
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('高度');
+
+cloudFolder
+  .add(params2, 'cloudThickness')
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('厚度');
+
+cloudFolder
+  .add(params2, 'cloudControl', ['simple', 'advanced'])
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('厚度');
+
+cloudFolder
+  .add(params2, 'cloudy', 0, 1)
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('占比');
+
+cloudFolder
+  .add(params2, 'densityMultiplier')
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('密度');
+
+cloudFolder
+  .add(params2, 'shapeCoverage')
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('云层覆盖');
+
+cloudFolder
+  .add(params2, 'shapeScale')
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('云层重复度');
+
+cloudFolder
+  .add(params2, 'erosionFactor', 0, 1)
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('云层侵蚀度');
+
+cloudFolder
+  .add(params2, 'erosionScale', 0, 100)
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('侵蚀重复度');
+
+cloudFolder
+  .add(params2, 'cirrusCloudy', 0, 1)
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('卷云占比');
+
+cloudFolder
+  .add(params2, 'cirrusType', [0, 0.5, 1])
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('卷云类型');
+
+cloudFolder
+  .add(params2, 'cirrusRain', 0, 10)
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('卷云密度');
+
+cloudFolder
+  .addColor(params2, 'scatteringTint')
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('颜色');
+
+cloudFolder
+  .add(params2, 'cloudWindSpeed', 0, 300)
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('风速');
+
+cloudFolder
+  .add(params2, 'cloudWindDirection')
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('风向');
+
+cloudFolder
+  .add(params2, 'cloudShadow')
+  .onChange(value => {
+    // sky.sunIntensity = value;
+    app.sky.update(params2);
+  })
+  .name('云影');
