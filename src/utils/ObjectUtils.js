@@ -387,9 +387,7 @@ class ObjectUtils {
   static utilsGetBox(object, excludeTest = this.utilsExcludeTest, box3, isDownwardCompatibility) {
     const _box3 = box3 || new Box3Mixin();
     if (object.isDxfModelNode) {
-      return object.boxLocal
-        .clone()
-        .applyMatrix4(object.matrixWorld);
+      return object.boxLocal.clone().applyMatrix4(object.matrixWorld);
     }
     // 是否兼容内部的变换
     if (isDownwardCompatibility) {
@@ -401,7 +399,7 @@ class ObjectUtils {
             obj.isProxyGroup ||
             obj.isVolumeLightNode ||
             obj.isVideoCamera) &&
-          obj.visible &&
+          (obj.visible || obj.isProxyGroup) &&
           !obj.isWater &&
           !obj.isInstancedMesh &&
           !obj.isBoxHelper
@@ -925,8 +923,9 @@ class ObjectUtils {
 
   /**
    * 获取包围盒的特定类型点
+   *
    * @param {Box3} box3 - 包围盒
-   * @param {String|Vector3} orientation - 原点类型 
+   * @param {string|Vector3} orientation - 原点类型
    *
    */
   static utilsGetBoxOrigin(box3, orientation) {
@@ -934,7 +933,7 @@ class ObjectUtils {
     const vLocal = box3.getCenter(_v3);
     if (orientation.isVector3) {
       vLocal.copy(orientation);
-    }else if (orientation === 'bottomCenter') {
+    } else if (orientation === 'bottomCenter') {
       vLocal.y = box3.min.y;
     } else if (orientation === 'backCenter') {
       vLocal.z = box3.min.z;
@@ -949,7 +948,6 @@ class ObjectUtils {
     }
     return vLocal;
   }
-
 
   /**
    * 导出 position rotation scale
