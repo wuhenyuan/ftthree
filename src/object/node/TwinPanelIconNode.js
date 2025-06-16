@@ -92,7 +92,12 @@ export default class TwinPanelIconNode extends IconNode {
     if (container) {
       container.style.top = '0';
       container.style.left = '0';
-      container.style.transform = 'translate(-50%, -50%)';
+      // container.style.transform = 'translate(-50%, -50%)';
+      if (this.center === 'bottom') {
+        container.style.transform = 'translate(-50%, -100%)';
+      } else if (this.center === 'center') {
+        container.style.transform = 'translate(-50%, -50%)';
+      }
       element.appendChild(container);
     }
     // });
