@@ -92,6 +92,8 @@ class App {
      */
     this.REVISION = `1.0.0-alpha.0`;
 
+    this.enabled = true;
+
     const isDOM = dom instanceof HTMLElement;
     /**
      * @description 场景domElement对象
@@ -181,6 +183,8 @@ class App {
     this.initEvents();
     this.initSimple3D(params);
 
+    this.initShadowRefreshRate(environment.renderer);
+
     this.initObject(params);
     this.helperManager = new HelperManager(this);
     this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath);
@@ -231,8 +235,12 @@ class App {
     this.isOpenFrameLimited = false; // 是否开启帧率限制
 
     this.sceneRender = () => {
+      if (!this.enabled) return;
       const delta = this.clock.getDelta(); // 帧时间 毫秒
       const time = this.clock.getElapsedTime(); // 总时间
+
+      // 💡【统计准备】每帧开始时记录一次渲染状态
+      if (this.isFps) this.performance.beginStatsCapture();
 
       // 是否开启帧率限制
       if (this.isOpenFrameLimited) {
@@ -274,6 +282,8 @@ class App {
         this.renderer.info.autoReset = false;
         this.performance.update();
         // this.performance.getRendereInfo();
+        // 只在未刷新 shadow 时统计
+        if (this.shadowManager.shouldUpdate()) this.performance.getRendereInfo();
       } else {
         this.renderer.info.autoReset = true;
       }
@@ -421,6 +431,15 @@ class App {
     return this.eventsManger;
   }
 
+  set enabled(value) {
+    this._enabled = value;
+    if (this.camera) this.camera.enabled = value;
+  }
+
+  get enabled() {
+    return this._enabled;
+  }
+
   /**
    * 初始化相机
    *
@@ -460,6 +479,27 @@ class App {
 
   get activeCamera() {
     return this.renderCamera.activeCamera;
+  }
+
+   /**
+   * @description 初始化阴影刷新率
+   * @param {Object} renderer - 渲染器
+   */
+   initShadowRefreshRate(renderer) {
+    if (renderer !== undefined && renderer.shadowRefreshRate !== undefined) {
+      this.on(
+        _sceneLoadingEvent.type,
+        res => {
+          if (res.progress === 1.0) {
+            this.off(_sceneLoadingEvent.type, `sceneLoading3`); // 移除事件绑定
+            setTimeout(() => {
+              this.shadowManager.refreshRate = renderer.shadowRefreshRate;
+            }, 2000);
+          }
+        },
+        'sceneLoading3'
+      );
+    }
   }
 
   initScene() {
