@@ -339,8 +339,8 @@ export default class ModelNode extends BaseNode {
     if (this.instance && this.proxyGroup) {
       this.instance.instancCount--;
       ObjectUtils.utilsArrayRemoveNode(this.instance.instanceMatrix, this.proxyGroup.matrix);
-      this.updateInstance2();
-      // this.updateInstance();
+      // this.updateInstance2();
+      this.updateInstance();
     }
   }
 
