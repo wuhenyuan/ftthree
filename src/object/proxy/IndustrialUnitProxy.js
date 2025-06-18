@@ -5,7 +5,8 @@ const SubType = [
   `Line`, // 工线
   `Segment`, // 工段
   `Station`, // 工站
-  `Position` // 工位
+  `Position`, // 工位
+  `Other` // 其他
 ];
 
 export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
