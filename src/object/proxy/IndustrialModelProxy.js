@@ -125,7 +125,7 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
       if (el.material) {
         el.material.side = 0;
       }
-    })
+    });
 
     // this.node.model = extractAndMergeMeshesPreserveHierarchy(this.node.model, this.url);
     // this.node.updatePoints = this.boundUpdatePointsHandler;
@@ -147,7 +147,8 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     const jsonData = { ...data };
     const complete = obj => {
       if (obj) {
-        const { hitMeshName, hitObjectId, fitNormal, moveType, hitInstanceId } = data;
+        const { hitMeshName, hitObjectId, fitNormal, moveType, hitInstanceId, title } = data;
+        this.userData.title = title;
         if (moveType !== 0) {
           const manager = this.app.industrialModelInputManager;
           // manager.controller.group.visible = false;
