@@ -399,7 +399,7 @@ class ObjectUtils {
             obj.isProxyGroup ||
             obj.isVolumeLightNode ||
             obj.isVideoCamera) &&
-          (obj.visible || obj.isProxyGroup) &&
+          obj.visible &&
           !obj.isWater &&
           !obj.isInstancedMesh &&
           !obj.isBoxHelper

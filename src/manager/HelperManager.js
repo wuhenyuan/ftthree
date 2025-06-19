@@ -240,12 +240,12 @@ export default class HelperManager {
       if (!el.boxLocal || el.boxLocal.isEmpty()) {
         this.setBoxLocal(el);
       }
-      if (el.isGroupNode) this.generateMultipleSelectBoxLocal(el.__children, boxlocal);
-      else {
-        const elBoxLocal = el.boxLocal.clone();
-        const matrix = el.proxyGroup ? el.proxyGroup.matrixWorld : el.matrixWorld;
-        boxlocal.union(elBoxLocal.applyMatrix4(matrix));
-      }
+      // if (el.isGroupNode) this.generateMultipleSelectBoxLocal(el.__children, boxlocal);
+      // else {
+      const elBoxLocal = el.boxLocal.clone();
+      const matrix = el.proxyGroup ? el.proxyGroup.matrixWorld : el.matrixWorld;
+      boxlocal.union(elBoxLocal.applyMatrix4(matrix));
+      // }
     });
   }
 
