@@ -127,7 +127,7 @@ export default class EffectProxy extends RevealProxy {
    */
   set snowCover(value) {
     this._snowCover = value;
-    // if (this.app.sky.weatherGlobalConfig.weather.weatherType !== 'snow') return;
+    if (this.app.sky.weatherGlobalConfig.weather.weatherType !== 'snow') return;
     this.node.traverse(el => {
       if (el.isMesh && el.material) {
         if (
@@ -159,7 +159,7 @@ export default class EffectProxy extends RevealProxy {
    */
   set rainCover(value) {
     this._rainCover = value;
-    // if (this.app.sky.weatherGlobalConfig.weather.weatherType !== 'rain') return;
+    if (this.app.sky.weatherGlobalConfig.weather.weatherType !== 'rain') return;
     this.node.traverse(el => {
       if (el.isMesh && el.material) {
         if (

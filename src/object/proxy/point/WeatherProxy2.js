@@ -161,13 +161,6 @@ export default class WeatherProxy2 extends BaseProxy {
 
     this._weatherType = value;
     if (this.app.skyManager) this.app.skyManager.weatherGlobalConfig.weather.weatherType = value;
-
-    // this.globalWindSpeed = globalWindSpeed;
-    // this.globalWindDirection = globalWindDirection;
-    // this.snowStrength = snowStrength;
-    // this.snowCoverStrength = snowCoverStrength;
-    // this.rainStrength = rainStrength;
-    // this.rainCoverStrength = rainCoverStrength;
   }
 
   get weatherType() {
@@ -366,8 +359,21 @@ export default class WeatherProxy2 extends BaseProxy {
 
     Object.entries(config).forEach(([key, value]) => {
       if (key in this && this[key] !== value) {
-        // 只在值变化时赋值
-        this[key] = value;
+        if (key === 'weatherType') {
+          this[key] = value;
+          
+          const {globalWindDirection,globalWindSpeed,rainCoverStrength,rainStrength,snowCoverStrength,snowStrength} = config
+          this.globalWindSpeed = globalWindSpeed;
+          this.globalWindDirection = globalWindDirection;
+          this.snowStrength = snowStrength;
+          this.snowCoverStrength = snowCoverStrength;
+          this.rainStrength = rainStrength;
+          this.rainCoverStrength = rainCoverStrength;
+        } else {
+          // 只在值变化时赋值
+          this[key] = value;
+        }
+
         hasChanged = true;
       }
     });

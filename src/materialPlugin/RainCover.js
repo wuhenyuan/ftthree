@@ -196,13 +196,11 @@ export default class RainCover extends MaterialPluginBase {
         `,
         CUSETOM_FRAGMENT_COLORFRAGMENT: `
           #ifdef RAINCOVER
-                vec2 noiseUV_SnowCover = mod(vCoverWorldPosition.xz, 150.0) / 150.0;
-                // vec2 noiseUV_SnowCover = fract(vCoverWorldPosition.zx / 150.0);
+                vec2 noiseUV_RainCover = mod(vCoverWorldPosition.xz, 150.0) / 150.0;
 
-                // noiseUV_SnowCover = offsetNoiseUV(noiseUV_SnowCover, vCoverWorldPosition);
 
                 //读取噪声强度
-                float noise_Ponding = computeNoise_Ponding(rainCoverNoiseSampler,noiseUV_SnowCover);
+                float noise_Ponding = computeNoise_Ponding(rainCoverNoiseSampler,noiseUV_RainCover);
                 // noise_Ponding = smoothstep(0.2, 0.8, noise_Ponding);  // 平滑一下
 
                 //根据normal.y 叠加随机噪声计算每个片元的积水强度

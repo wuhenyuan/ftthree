@@ -123,21 +123,6 @@ class ObjectUtils {
   }
 
   /**
-   * 为渲染器添加 readRenderTargetPixelsAsync polyfill
-   * @param {WebGLRenderer} renderer - 渲染器
-   */
-  static addReadRenderTargetPixelsAsyncPolyfill(renderer) {
-    if (!renderer.readRenderTargetPixelsAsync) {
-      renderer.readRenderTargetPixelsAsync = function (target, x, y, width, height, buffer) {
-        return new Promise(resolve => {
-          this.readRenderTargetPixels(target, x, y, width, height, buffer);
-          resolve();
-        });
-      };
-    }
-  }
-
-  /**
    * 颜色ACES色调的转换
    *
    * @param {THREE.Color} color - 源颜色
