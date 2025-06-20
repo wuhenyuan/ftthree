@@ -469,8 +469,9 @@ class ObjectUtils {
     let box = this.utilsGetBox(object, o => o.isContentText || excludeTest(o), undefined, true);
 
     if (object.isGroupNode) {
-      object.generateMultipleSelectBoxLocal(object.__children, object.boxLocal);
-      box = object.boxLocal;
+      const tempBox = object.boxLocal.clone()
+      object.generateMultipleSelectBoxLocal(object.__children,tempBox);
+      box = tempBox;
     }
 
     if (object.isIconNode) {
