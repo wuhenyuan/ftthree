@@ -110,7 +110,7 @@ export default class ObjectManager {
     this.twinPanelIconLayer = new Group();
     this.twinPanelIconLayer.name = 'twinPanelIconLayer';
     this.app.scene.add(this.twinPanelIconLayer);
-        // 孪生流道图层
+    // 孪生流道图层
     this.twinRunnerLayer = new Group();
     this.twinRunnerLayer.name = 'twinRunnerLayer';
     this.app.scene.add(this.twinRunnerLayer);
@@ -122,6 +122,10 @@ export default class ObjectManager {
     this.dxfModelLayer = new Group();
     this.dxfModelLayer.name = 'dxf';
     this.app.scene.add(this.dxfModelLayer);
+
+    this.humanModelLayer = new Group();
+    this.humanModelLayer.name = 'humanModelLayer';
+    this.app.scene.add(this.humanModelLayer);
 
     this.save2Tree('CameraController', this.app.camera);
   }
@@ -372,6 +376,8 @@ export default class ObjectManager {
       parent.add(object.node);
     } else if (object.isDxfModel) {
       this.dxfModelLayer.add(object.node);
+    } else if (object.isHumanModel) {
+      this.humanModelLayer.add(object.node);
     } else if (object.isModel) {
       this.modelLayer.add(object.node);
     } else if (object.node.isLightNode) {

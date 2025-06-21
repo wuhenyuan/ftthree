@@ -130,7 +130,8 @@ const ProxyMappingType = {
   periodictable: 'Periodictable',
   industrialModel: 'IndustrialModel',
   industrialGroup: 'IndustrialGroup',
-  industrialUnit: 'IndustrialUnit'
+  industrialUnit: 'IndustrialUnit',
+  humanModel: 'HumanModel'
 };
 
 /**
@@ -185,7 +186,8 @@ const NodeMappingType = {
   periodictable: 'Periodictable',
   industrialModel: 'IndustrialModel',
   industrialGroup: 'IndustrialGroup',
-  industrialUnit: 'IndustrialUnit'
+  industrialUnit: 'IndustrialUnit',
+  humanModel: 'HumanModel'
 };
 
 /**
@@ -208,7 +210,8 @@ const layerMappingType = {
   tileSetLayer: 'is3dTiles',
   textLayer: 'isText',
   projectLayer: 'isProjectVideo',
-  guassianLayer: 'isGuassianSplat'
+  guassianLayer: 'isGuassianSplat',
+  humanModelLayer: 'isHumanModel'
 };
 
 /**
@@ -224,7 +227,8 @@ const StyleMappingType = {
   LightIcon: 'LightIcon', // 灯光图标样式
   Material: 'Standard',
   TwinIcon: 'TwinIcon', // 孪生图标样式
-  TwinPanelIcon: 'TwinPanelIcon' // 孪生面板样式
+  TwinPanelIcon: 'TwinPanelIcon', // 孪生面板样式
+  HumanModel: 'Standard' // 默认样式
 };
 
 /**

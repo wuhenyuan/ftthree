@@ -55,6 +55,7 @@ import IndustrialModelProxy from './IndustrialModelProxy';
 import IndustrialGroupProxy from './IndustrialGroupProxy';
 import IndustrialUnitProxy from './IndustrialUnitProxy';
 import DxfModelProxy from './DxfModelProxy';
+import HumanModelProxy from './HumanModelProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -110,4 +111,5 @@ export default function registerProxy(context) {
   context.registerProxy(IndustrialGroupProxy);
   context.registerProxy(IndustrialUnitProxy);
   context.registerProxy(DxfModelProxy);
+  context.registerProxy(HumanModelProxy);
 }

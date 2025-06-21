@@ -177,13 +177,13 @@ export default class InputManager {
             this.objects.helperLayer,
             this.objects.entityLayer,
             this.objects.guassianLayer,
-            this.objects.dxfModelLayer
+            this.objects.dxfModelLayer,
+            this.objects.humanModelLayer
           ],
           ignoreDom
         );
         // console.log('results', results);
         if (results.length) {
-          
           if (this.app.transform.mainControls.axis?.length) {
             this.app.helpers.crossCurve.visible = true;
           }
@@ -222,7 +222,8 @@ export default class InputManager {
             this.objects.tileSetLayer,
             this.objects.intsanceLayer,
             this.objects.guassianLayer,
-            this.objects.dxfModelLayer
+            this.objects.dxfModelLayer,
+            this.objects.humanModelLayer
           ],
           true
         );
