@@ -637,6 +637,7 @@ class EffectManager {
     const noLinearDepth = this._app.depthNormalRenderer.getNonLinearDepthTexture();
     const normalTexture = this._app.depthNormalRenderer.getNormalTexture();
     this._passes.gtaoPass.setGBuffer(noLinearDepth, normalTexture);
+    // todo 兼容一下
     this._passes.ssrPass.ssrEffect.setGBuffer(noLinearDepth, normalTexture);
   }
 

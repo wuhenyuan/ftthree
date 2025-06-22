@@ -57,8 +57,10 @@ import {
   aerialPerspectiveWrapper
 } from './shaderChunk';
 
-import DepthRenderer from './DepthRenderer';
-import EffectRenderer from './EffectRenderer';
+// import DepthRenderer from './DepthRenderer';
+// import EffectRenderer from './EffectRenderer';
+import DepthNormalRenderer from '../Renderer/DepthNormalRenderer';
+import EffectRenderer from '../Renderer/EffectRenderer';
 import { ObjectUtils } from '../../utils';
 import { DirectY, NegativeDirectY } from '../../constants';
 import { HalfFloatType } from 'three';
@@ -439,7 +441,7 @@ export default class Sky extends EventDispatcher {
 
     this.publicPath = publicPath;
 
-    this._depthRenderer = new DepthRenderer(scene, camera, renderer, this);
+    this._depthRenderer = new DepthNormalRenderer(scene, camera, renderer, this);
     this._effectRenderer = new EffectRenderer(renderer);
 
     this._fsQuad = new FullScreenQuad(

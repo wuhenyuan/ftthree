@@ -7,7 +7,7 @@ import {
   RGBADepthPacking,
   EventDispatcher
 } from 'three';
-import { _onAfterRender } from '../sky';
+import { _onAfterRender } from '../sky/const';
 
 const depthShader = {
   uniforms: {

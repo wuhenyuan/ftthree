@@ -265,6 +265,7 @@ class App {
     this.lastRenderTime = null; // 上次渲染时间
     this.isOpenFrameLimited = false; // 是否开启帧率限制
 
+    this.scene.matrixWorldAutoUpdate = false;
     this.sceneRender = () => {
       if (!this.enabled) return;
       const delta = this.clock.getDelta(); // 帧时间 毫秒
@@ -286,6 +287,7 @@ class App {
         this.lastRenderTime = time;
       }
 
+      this.scene.updateMatrixWorld();
       this.camera.update();
       this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
       this.volumeLightRenderer.render();
@@ -317,9 +319,9 @@ class App {
       } else {
         this.renderer.info.autoReset = true;
       }
-      this.scene.matrixWorldAutoUpdate = false;
+      // this.scene.matrixWorldAutoUpdate = false;
       this.CSS3DRenderer.render(this.scene, this.camera.object);
-      this.scene.matrixWorldAutoUpdate = true;
+      // this.scene.matrixWorldAutoUpdate = true;
       if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
         scene: this.scene, // 场景

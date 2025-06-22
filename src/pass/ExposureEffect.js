@@ -1,6 +1,6 @@
 import { FloatType, RedFormat, ShaderMaterial, Vector2, WebGLRenderTarget } from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
-import EffectRenderer from '../utils/sky/EffectRenderer';
+import EffectRenderer from '../utils/Renderer/EffectRenderer';
 
 export default class ExposureEffect {
   static MANUAL = 0;

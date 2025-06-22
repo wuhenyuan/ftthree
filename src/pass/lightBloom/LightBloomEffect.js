@@ -12,9 +12,6 @@ import {
 } from 'three';
 import { Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
-import { CopyShader } from 'three/examples/jsm/shaders/CopyShader';
-import { LuminosityHighPassShader } from 'three/examples/jsm/shaders/LuminosityHighPassShader';
-// import EffectRenderer from '../utils/sky/EffectRenderer';
 import EffectRenderer from '../../utils/Renderer/EffectRenderer';
 
 const vertexShader = ` 

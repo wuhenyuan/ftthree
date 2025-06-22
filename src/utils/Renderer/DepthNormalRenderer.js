@@ -1,11 +1,9 @@
 import {
   WebGLRenderTarget,
   NearestFilter,
-  MeshDepthMaterial,
   Color,
   NoBlending,
   RGBADepthPacking,
-  UniformsUtils,
   EventDispatcher,
   HalfFloatType,
   WebGLMultipleRenderTargets,
@@ -15,7 +13,8 @@ import {
   DepthFormat,
   MeshNormalMaterial,
   Layers,
-  ShaderMaterial
+  ShaderMaterial,
+  MeshBasicMaterial
 } from 'three';
 import { Layers as LayerEnum } from '../../enum';
 import { _onAfterRender } from '../sky/const';
@@ -44,6 +43,10 @@ const RENDER_MODE = {
   Both: 3,
   Custom: 4
 };
+
+const occlusionMaterial = new MeshBasicMaterial({
+  color: 0xffffff
+});
 
 export default class DepthNormalRenderer extends EventDispatcher {
   constructor(scene, camera, renderer, app) {
@@ -82,10 +85,10 @@ export default class DepthNormalRenderer extends EventDispatcher {
 
     // this.baseDepthMaterial = new MeshDepthMaterial();
     depthNormalShader.uniforms = { ...depthNormalShader.uniforms, ...depthShader.uniforms };
-    console.log(depthNormalShader.uniforms);
     this.baseDepthMaterial = new ShaderMaterial({
       ...depthNormalShader
     });
+    this.baseDepthMaterial.isMeshDepthMaterial = true;
     // this.baseDepthMaterial.isShaderMaterial = true;
     this.baseDepthMaterial.depthPacking = RGBADepthPacking; // 将深度信息打包到 RGBA 纹理中
     this.baseDepthMaterial.blending = NoBlending;
@@ -107,6 +110,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this.bindOnBeforeRender(this.baseDepthMaterial);
     this.bindGetCurrentMaterial(this.baseDepthMaterial);
 
+    this.bindNormalGetCurrentMaterial(this.baseNormalMaterial);
     setTimeout(() => {
       this.app.animationManager.regist('updateDepthNormalRenderer', () => {
         if (this.enabled) {
@@ -147,6 +151,47 @@ export default class DepthNormalRenderer extends EventDispatcher {
     return this._enableNormal;
   }
 
+  bindNormalGetCurrentMaterial(material) {
+    material.getCurrentMaterial = object => {
+      let result = this.baseNormalMaterial;
+      const objectMaterial = object.material;
+      // 暂时忽略
+      // if (
+      //   (objectMaterial.displacementMap && objectMaterial.displacementScale !== 0) ||
+      //   (objectMaterial.alphaMap && objectMaterial.alphaTest > 0) ||
+      //   (objectMaterial.map && objectMaterial.alphaTest > 0)
+      // ) {
+      //   const key = objectMaterial.uuid;
+
+      //   let cachedMaterial = this.currentmaterialCache[key];
+      //   if (cachedMaterial === undefined) {
+      //     cachedMaterial = material.clone();
+      //     cachedMaterial.defines = material.defines;
+      //     this.bindOnBeforeCompile(cachedMaterial);
+      //     this.bindOnBeforeRender(cachedMaterial);
+      //     this.currentmaterialCache[key] = cachedMaterial;
+      //   }
+
+      //   result = cachedMaterial;
+      // }
+
+      if (!this.normalLayer.test(object.layers)) {
+        result = occlusionMaterial;
+      }
+
+      // result.visible = objectMaterial.visible;
+      // result.wireframe = objectMaterial.wireframe;
+
+      if (result.side !== objectMaterial.side) {
+        result.side = objectMaterial.side;
+      }
+
+      result.uniformsNeedUpdate = true;
+
+      return result;
+    };
+  }
+
   bindGetCurrentMaterial(material) {
     material.getCurrentMaterial = object => {
       let result = this.baseDepthMaterial;
@@ -161,8 +206,14 @@ export default class DepthNormalRenderer extends EventDispatcher {
         let cachedMaterial = this.currentmaterialCache[key];
         if (cachedMaterial === undefined) {
           cachedMaterial = material.clone();
+
+          cachedMaterial.depthPacking = material.depthPacking;
+          cachedMaterial.map = material.map;
+          cachedMaterial.isMeshDepthMaterial = true;
+
           cachedMaterial.defines = material.defines;
-          this.bindOnBeforeCompile(cachedMaterial);
+          cachedMaterial.uniforms = material.uniforms;
+          // this.bindOnBeforeCompile(cachedMaterial);
           this.bindOnBeforeRender(cachedMaterial);
           this.currentmaterialCache[key] = cachedMaterial;
         }
@@ -203,102 +254,20 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   bindOnBeforeRender(material) {
-    material.onBeforeRender = (renderer, scene, camera, geometry, object, group) => {
+    material.onBeforeRender = () => {
       if (material.uniforms) {
         material.uniforms.nearClip.value = this.camera.near;
         material.uniforms.farClip.value = this.camera.far;
-        console.log(material.uniforms.uOutputNormal.value);
       }
     };
   }
 
   bindOnBeforeCompile(material) {
-    //   material.onBeforeCompile = shader => {
-    //     // console.log(shader);
-    //     shader.uniforms = UniformsUtils.merge([shader.uniforms, depthShader.uniforms]);
-    //     shader.fragmentShader = /* glsl */ `
-    //       varying vec2 vUv;
-    //       uniform sampler2D tDepth;
-    //       uniform float nearClip;
-    //       uniform float farClip;
-    //       // 是否输出法线
-    //       #ifdef OUTPUT_NORMAL
-    //       varying vec3  vNormalOutput;
-    //       uniform bool uOutputNormal;
-    //       layout(location = 1) out vec4 outNormal;
-    //       #endif
-    //       ${shader.fragmentShader}
-    //           `;
-    //     // 添加输出法线的逻辑
-    //     // 顶点着色器增加 vNormal 输出，但包裹宏
-    //     shader.vertexShader = shader.vertexShader.replace(
-    //       '#include <common>',
-    //       `
-    //       #include <common>
-    //       #ifdef OUTPUT_NORMAL
-    //       varying vec3 vNormalOutput;
-    //       #endif
-    //       `
-    //     );
-    //     shader.vertexShader = shader.vertexShader.replace(
-    //       'vHighPrecisionZW = gl_Position.zw;',
-    //       `vHighPrecisionZW = gl_Position.zw;
-    //   #ifdef OUTPUT_NORMAL
-    //   vNormalOutput = normalMatrix * normal;
-    //   #endif
-    //   `
-    //     );
-    //     shader.fragmentShader = shader.fragmentShader.replace(
-    //       `void main() {`,
-    //       `
-    //         float getDepth( float fragCoordZ ) {
-    //             // float fragCoordZ = unpackRGBAToDepth(texture2D( depthSampler, coord ));  // 0~1
-    //             float viewZ = perspectiveDepthToViewZ( fragCoordZ, nearClip, farClip );
-    //             return viewZToOrthographicDepth( viewZ, nearClip, farClip );
-    //         }
-    //         void main() {
-    //             `
-    //     );
-    //     shader.fragmentShader = shader.fragmentShader.replace(
-    //       `gl_FragColor = packDepthToRGBA( fragCoordZ );
-    // #endif`,
-    //       `gl_FragColor = vec4( vec3( getDepth(fragCoordZ), 0.0, 0.0 ), 1.0 );
-    // #endif
-    //       #ifdef OUTPUT_NORMAL
-    //       // 输出法线编码成[0,1]
-    //       vec3 n = normalize(vNormalOutput);
-    //       if (uOutputNormal) {
-    //         outNormal = vec4( packNormalToRGB( n ), 1.0 );
-    //       } else {
-    //         outNormal = vec4( 1.0 );
-    //       }
-    //       // outNormal = vec4(1.0, 1.0, 1.0, 1.0);
-    //       #endif
-    //       `
-    //     );
-    //     shader.fragmentShader = shader.fragmentShader.replace(
-    //       `#if DEPTH_PACKING == 3200
-    //   uniform float opacity;
-    // #endif
-    // `,
-    //       `
-    //         #if DEPTH_PACKING == 3200 || DEPTH_PACKING == 3201
-    //   uniform float opacity;
-    // #endif
-    //         `
-    //     );
-    //     shader.fragmentShader = shader.fragmentShader.replace(
-    //       `#if DEPTH_PACKING == 3200
-    //     diffuseColor.a = opacity;
-    //   #endif`,
-    //       `
-    //         #if DEPTH_PACKING == 3200 || DEPTH_PACKING == 3201
-    //           diffuseColor.a = opacity;
-    //         #endif
-    //         `
-    //     );
-    //     material.uniforms = shader.uniforms;
-    //   };
+    material.onBeforeCompile = shader => {
+      // console.log(shader);
+
+      material.uniforms = shader.uniforms;
+    };
   }
 
   addIgnoreMeshList(mesh) {
@@ -309,7 +278,8 @@ export default class DepthNormalRenderer extends EventDispatcher {
 
   render() {
     const { renderer } = this;
-    this.scene.overrideMaterial = this.baseDepthMaterial;
+    // this.scene.overrideMaterial = this.baseDepthMaterial;
+    this.scene.overrideMaterial = this.currentMaterial;
 
     // if (this.uniforms) {
     //   this.uniforms.nearClip.value = this.camera.near;
@@ -445,6 +415,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
     height *= this._pixelRatio;
     this._widht = width;
     this._height = height;
+    console.log(width, height);
     this._depthOnlyRT.setSize(width, height);
     this._normalOnlyRT.setSize(width, height);
     this._depthNormalMRT?.setSize(width, height);
