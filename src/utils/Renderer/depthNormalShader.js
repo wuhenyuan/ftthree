@@ -1,0 +1,168 @@
+import { Matrix3 } from 'three';
+
+const frag = /* glsl */ `
+#include <common>
+#include <packing>
+#include <uv_pars_fragment>
+#include <map_pars_fragment>
+#include <alphamap_pars_fragment>
+#include <alphatest_pars_fragment>
+#include <alphahash_pars_fragment>
+#include <logdepthbuf_pars_fragment>
+#include <clipping_planes_pars_fragment>
+
+
+
+varying vec2 vUv;
+uniform sampler2D tDepth;
+uniform float nearClip;
+uniform float farClip;
+// 是否输出法线
+#ifdef OUTPUT_NORMAL
+varying vec3  vNormalOutput;
+uniform bool uOutputNormal;
+layout(location = 1) out vec4 outNormal;
+#endif
+#if DEPTH_PACKING == 3200
+uniform float opacity;
+#endif
+varying vec2 vHighPrecisionZW;
+float getDepth( float fragCoordZ ) {
+    // float fragCoordZ = unpackRGBAToDepth(texture2D( depthSampler, coord ));  // 0~1
+    float viewZ = perspectiveDepthToViewZ( fragCoordZ, nearClip, farClip ); 
+    return viewZToOrthographicDepth( viewZ, nearClip, farClip ); 
+}
+
+void main() {
+              
+	#include <clipping_planes_fragment>
+	vec4 diffuseColor = vec4( 1.0 );
+	#if DEPTH_PACKING == 3200
+		diffuseColor.a = opacity;
+	#endif
+	#include <map_fragment>
+	#include <alphamap_fragment>
+	#include <alphatest_fragment>
+	#include <alphahash_fragment>
+	#include <logdepthbuf_fragment>
+	float fragCoordZ = 0.5 * vHighPrecisionZW[0] / vHighPrecisionZW[1] + 0.5;
+	#if DEPTH_PACKING == 3200
+		gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );
+	#elif DEPTH_PACKING == 3201
+		gl_FragColor = vec4( vec3( getDepth(fragCoordZ), 0.0, 0.0 ), 1.0 );
+	#endif
+        
+    #ifdef OUTPUT_NORMAL
+    // 输出法线编码成[0,1]
+    vec3 n = normalize(vNormalOutput);
+
+    if (uOutputNormal) {
+        outNormal = vec4( packNormalToRGB( n ), 1.0 );
+    } else {
+        outNormal = vec4( 1.0 ); 
+    }
+
+    // outNormal = vec4(1.0, 1.0, 1.0, 1.0);
+    #endif
+}
+           `;
+
+const vert = /* glsl */ `
+#include <common>
+#include <uv_pars_vertex>
+#include <displacementmap_pars_vertex>
+#include <morphtarget_pars_vertex>
+#include <skinning_pars_vertex>
+#include <logdepthbuf_pars_vertex>
+#include <clipping_planes_pars_vertex>
+
+
+#ifdef OUTPUT_NORMAL
+varying vec3 vNormalOutput;
+#endif
+
+varying vec2 vHighPrecisionZW;
+void main() {
+	#include <uv_vertex>
+	#include <skinbase_vertex>
+	#ifdef USE_DISPLACEMENTMAP
+		#include <beginnormal_vertex>
+		#include <morphnormal_vertex>
+		#include <skinnormal_vertex>
+	#endif
+	#include <begin_vertex>
+	#include <morphtarget_vertex>
+	#include <skinning_vertex>
+	#include <displacementmap_vertex>
+	#include <project_vertex>
+	#include <logdepthbuf_vertex>
+	#include <clipping_planes_vertex>
+	vHighPrecisionZW = gl_Position.zw;
+    #ifdef OUTPUT_NORMAL
+    vNormalOutput = normalMatrix * normal;
+    #endif
+    
+}`;
+
+const depthNormalShader = {
+  uniforms: {
+    diffuse: {
+      value: 16777215
+    },
+    opacity: {
+      value: 1
+    },
+    map: {
+      value: null
+    },
+    mapTransform: {
+      value: new Matrix3(...[[1, 0, 0, 0, 1, 0, 0, 0, 1]])
+    },
+    alphaMap: {
+      value: null
+    },
+    alphaMapTransform: {
+      value: new Matrix3(...[1, 0, 0, 0, 1, 0, 0, 0, 1])
+    },
+    alphaTest: {
+      value: 0
+    },
+    displacementMap: {
+      value: null
+    },
+    displacementMapTransform: {
+      value: new Matrix3(...[1, 0, 0, 0, 1, 0, 0, 0, 1])
+    },
+    displacementScale: {
+      value: 1
+    },
+    displacementBias: {
+      value: 0
+    },
+    disabledHeight: {
+      value: true
+    },
+    fogTop: {
+      value: 300
+    },
+    fogBottom: {
+      value: 0
+    }
+    // nearClip: {
+    //   value: null
+    // },
+    // farClip: {
+    //   value: null
+    // },
+    // tDepth: {
+    //   value: null
+    // },
+    // uOutputNormal: {
+    //   value: null
+    // }
+  },
+  fragmentShader: frag,
+  vertexShader: vert
+};
+
+export default depthNormalShader;
