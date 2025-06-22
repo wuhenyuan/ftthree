@@ -20,7 +20,7 @@ import {
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { DxfViewer } from 'dxf-viewer';
 // eslint-disable-next-line import/no-webpack-loader-syntax
-const DxfViewerWorker = () => new Worker(new URL('./DxfViewerWorker', import.meta.url), { type: 'module' });
+// const DxfViewerWorker = () => new Worker(new URL('./DxfViewerWorker', import.meta.url), { type: 'module' });
 
 // eslint-disable-next-line import/no-extraneous-dependencies
 // import DxfParser from 'dxf-parser';
@@ -50,7 +50,7 @@ class DxfLayer {
    * @param {Function} onDecrypted - 解密成功回调，传入解密的blob
    * @param {Function} onError - 加载失败回调
    */
-  async addDxfModel(url, key, config, callback, onProgress) {
+  async addDxfModel(url, key, config, callback, onProgress, onDecrypted, onError) {
     const group = new Group();
     group.name = 'dxfGroup';
     group.scale.set(0.001, 0.001, 0.001);
@@ -71,15 +71,28 @@ class DxfLayer {
       }fonts/NanumGothic-Regular.ttf`
     ];
 
-    await this.dxfViewer.Load({
-      url,
-      fonts: font,
-      progressCbk: onProgress,
-      workerFactory: DxfViewerWorker,
-      group
-    });
+    // 加载失败则直接跳过
+    try {
+      await this.dxfViewer.Load({
+        url,
+        fonts: font,
+        progressCbk: onProgress,
+        // workerFactory: DxfViewerWorker,
+        group
+      });
 
-    callback(group);
+      group.traverse(el => {
+        if (el.material) {
+          el.material.depthTest = true;
+          el.material.depthWrite = true;
+          el.renderOrder = 1;
+        }
+      });
+
+      callback(group);
+    } catch (e) {
+      onError();
+    }
   }
 
   merge(group) {
@@ -162,6 +175,8 @@ class DxfLayer {
           // resolve({});
         }
       );
+    }).catch(e => {
+      params.onError();
     });
   }
 

@@ -34,87 +34,172 @@ export default class WeatherProxy extends BaseProxy {
     };
   }
 
+  /**
+   * 获取当前激活相机
+   * @returns {THREE.Camera}
+   */
   get activeCamera() {
     return this._activeCamera;
   }
 
+  /**
+   * 设置当前激活相机
+   * @param {THREE.Camera} value
+   */
   set activeCamera(value) {
     this._activeCamera = value;
     this.node.activeCamera = value;
   }
 
+  /**
+   * 获取粒子数量
+   * @returns {number}
+   */
   get count() {
     return this._count;
   }
 
+  /**
+   * 设置粒子数量
+   * @param {number} value
+   */
   set count(value) {
     this._count = value;
     this.node.count = value;
   }
 
+  /**
+   * 获取粒子分布区域范围
+   * @returns {{ x: number, y: number, z: number }}
+   */
   get area() {
     return this._area;
   }
 
+  /**
+   * 设置粒子分布区域范围
+   * @param {{ x: number, y: number, z: number }} value
+   */
   set area(value) {
     this._area = value;
     this.node.area = value;
   }
 
+  /**
+   * 获取粒子运动速度
+   * @returns {number}
+   */
   get speed() {
     return this._speed;
   }
 
+  /**
+   * 设置粒子运动速度
+   * @param {number} value
+   */
   set speed(value) {
     this._speed = value;
     this.node.speed = value;
   }
 
+  /**
+   * 是否为雷电天气
+   * @returns {boolean}
+   */
   get isThunder() {
     return this._isThunder;
   }
 
+  /**
+   * 设置是否为雷电天气
+   * @param {boolean} value
+   */
   set isThunder(value) {
     this._isThunder = value;
     this.node.isThunder = value;
   }
 
+  /**
+   * 是否为多云天气
+   * @returns {boolean}
+   */
   get isCloud() {
     return this._isCloud;
   }
 
+  /**
+   * 设置是否为多云天气
+   * @param {boolean} value
+   */
   set isCloud(value) {
     this._isCloud = value;
     this.node.isCloud = value;
   }
 
+  /**
+   * 获取粒子尺寸
+   * @returns {number}
+   */
   get size() {
     return this._size;
   }
 
+  /**
+   * 设置粒子尺寸
+   * @param {number} value
+   */
   set size(value) {
     this._size = value;
     this.node.size = value;
   }
 
+  /**
+   * 获取粒子大小是否随距离衰减
+   * @returns {boolean}
+   */
   get sizeAttenuation() {
     return this._sizeAttenuation;
   }
 
+  /**
+   * 设置粒子大小是否随距离衰减
+   * @param {boolean} value
+   */
   set sizeAttenuation(value) {
     this._sizeAttenuation = value;
     this.node.sizeAttenuation = value;
   }
 
+  /**
+   * 设置天气类型（例如：rain、snow、fog、clear）
+   * @param {string} value
+   */
   set weatherType(value) {
     this._weatherType = value;
     this.node.type = value;
   }
 
+  /**
+   * 获取天气类型
+   * @returns {string}
+   */
   get weatherType() {
     return this._weatherType;
   }
 
+  /**
+   * 设置整体风格属性对象，同时同步多个属性
+   * @param {{
+   *   count: number,
+   *   area: { x: number, y: number, z: number },
+   *   speed: number,
+   *   isThunder: boolean,
+   *   isCloud: boolean,
+   *   size: number,
+   *   sizeAttenuation: boolean,
+   *   weatherType: string
+   * }} value
+   */
   set style(value) {
     this._style = value;
     this.node.style = value;
@@ -130,24 +215,39 @@ export default class WeatherProxy extends BaseProxy {
     }
   }
 
+  /**
+   * 获取材质
+   * @returns {THREE.Material}
+   */
   get material() {
     return this._material;
   }
 
+  /**
+   * 设置材质
+   * @param {THREE.Material} value
+   */
   set material(value) {
     this._material = value;
     this.node.material = value;
   }
 
+  /**
+   * 获取几何体
+   * @returns {THREE.BufferGeometry}
+   */
   get geometry() {
     return this._geometry;
   }
 
+  /**
+   * 设置几何体
+   * @param {THREE.BufferGeometry} value
+   */
   set geometry(value) {
     this._geometry = value;
     this.node.geometry = value;
   }
-
 
   /**
    *  序列化方法

@@ -408,6 +408,9 @@ class GTAOPass extends Pass {
     // render normals and depth (honor only meshes, points and lines do not contribute to AO)
     // renderer.outputColorSpace = SRGBColorSpace;
 
+    const oldBackground = this.scene.background;
+    this.scene.background = null;
+
     const oldShadowMapEnabled = renderer.shadowMap.enabled;
     renderer.shadowMap.enabled = false;
 
@@ -511,6 +514,7 @@ class GTAOPass extends Pass {
     }
 
     renderer.shadowMap.enabled = oldShadowMapEnabled;
+    this.scene.background = oldBackground;
   }
 
   renderPass(renderer, passMaterial, renderTarget, clearColor, clearAlpha) {

@@ -60,7 +60,7 @@ export default class TileSetProxy extends BaseProxy {
 
     // tilesRenderer.errorThreshold = 1000;
     // tilesRenderer.maxDepth = 33;
-    
+
     tilesRenderer.lruCache.maxSize = 10000;
     tilesRenderer.lruCache.minSize = 8000;
     tilesRenderer.lruCache.maxBytesSize = 4 * 2 ** 30; // 1GB = 1,073,741,824 字节
@@ -113,16 +113,15 @@ export default class TileSetProxy extends BaseProxy {
     // 只更新视椎体内的瓦片
     this.tilesRenderer.update(); // 正确更新瓦片状态
     this.tilesRenderer.traverse(tile => {
-      if (tile.visible) { 
+      if (tile.visible) {
         // 仅处理可见瓦片
         // eslint-disable-next-line no-param-reassign
         tile.__visible = true;
-    } else {
+      } else {
         // eslint-disable-next-line no-param-reassign
         tile.__visible = false;
-    }
+      }
     });
-    
 
     // 避免重复渲染 场景卡顿
     // this.app.renderer.render(this.app.scene, this.app.camera.object);
@@ -163,7 +162,7 @@ export default class TileSetProxy extends BaseProxy {
 
   /**
    * @description 设置/获取3dtiles资源路径
-   * @param {string}  value - 资源路径
+   * @param {string} value - 资源路径
    */
   set url(value) {
     if (!value || !this.node) return;
@@ -177,8 +176,8 @@ export default class TileSetProxy extends BaseProxy {
   }
 
   /**
-   * @description 误差检测目标数
-   * @param {number}  value - 资源路径
+   * @description 设置误差检测目标数
+   * @param {number} value - 误差检测目标数
    */
   set errorTarget(value) {
     this._errorTarget = value;
@@ -189,6 +188,10 @@ export default class TileSetProxy extends BaseProxy {
     return this._errorTarget;
   }
 
+  /**
+   * @description 设置误差阈值
+   * @param {number} value - 误差阈值
+   */
   set errorThreshold(value) {
     this._errorThreshold = value;
     this.tilesRenderer.errorThreshold = value;

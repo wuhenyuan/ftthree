@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { ProxyMappingType } from '../../enum';
 // eslint-disable-next-line import/no-cycle
 import ModelProxy from './ModelProxy';
@@ -20,7 +21,7 @@ export default class DxfModelProxy extends ModelProxy {
     console.log(111);
   }
 
-  focus(time = 1.5, direction = [0.001, 1, 0], expand = 0.1) {
+  focus(time = 1.5, direction = [0.001, 1, 0], expand = 1) {
     super.focus(time, direction, expand);
   }
 
@@ -35,9 +36,20 @@ export default class DxfModelProxy extends ModelProxy {
 
     ObjectUtils.utilsSetBoxLocal(this.node, undefined, undefined, true);
 
-    const bbox = new Box3Mixin().expandByObject(this.node.model, true)
-    console.log(bbox);
-
+    // const bbox = new Box3Mixin().expandByObject(this.node.model, true)
+    this.node.model.origin = model.origin;
+    this.node.model.bounds = model.bounds;
+    this.node.model.hasMissingChars = model.hasMissingChars;
+    const box = new Box3Mixin();
+    box.min.set((model.bounds.minX - model.origin.x) * 0.001, 0, -(model.bounds.maxY - model.origin.y) * 0.001);
+    box.max.set((model.bounds.maxX - model.origin.x) * 0.001, 0, -(model.bounds.minY - model.origin.y) * 0.001);
+    const center = box.getCenter(new Vector3()).multiplyScalar(-1);
+    this.node.model.position.copy(center);
+    this.node.model.position.y = 0.1;
+    box.min.add(center);
+    box.max.add(center);
+    this.node.model.boxLocal = box;
+    this.node.boxLocal = box;
     // this.centerType = 'bottom';
   }
 }

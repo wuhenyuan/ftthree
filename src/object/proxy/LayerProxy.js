@@ -23,6 +23,10 @@ export default class LayerProxy extends BaseProxy {
     }
   }
 
+  /**
+   * @description 设置对象及其所有子元素的可见性。
+   * @param {boolean} value - 是否可见。
+   */
   set visible(value) {
     if (!BaseUtils.isBoolean(value) || this._visible === value) return;
     super.visible = !!value;
@@ -35,6 +39,10 @@ export default class LayerProxy extends BaseProxy {
     return !!super.visible;
   }
 
+  /**
+   * @description 设置是否启用环境光遮蔽（AO），并同步更新子元素 AO 状态。
+   * @param {boolean|string|number} value - 是否启用 AO，接受布尔值或可被转换为布尔值的值。
+   */
   set isAO(value) {
     const _value = BaseUtils.parseBoolean(value);
     if (_value === this._isAO || !this.node) return;

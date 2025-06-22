@@ -108,6 +108,10 @@ export default class IconProxy extends RevealProxy {
     return this.node.userContentType;
   }
 
+  /**
+   * @description 设置用户内容类型。
+   * @param {string} value - 用户定义的内容类型标识符。
+   */
   set userContentType(value) {
     if (value) {
       this.node.userContentType = value;
@@ -118,6 +122,10 @@ export default class IconProxy extends RevealProxy {
     return this.node.svg;
   }
 
+  /**
+   * @description 设置 SVG 数据。
+   * @param {string} value - SVG 字符串数据。
+   */
   set svg(value) {
     this.node.svg = value;
   }
@@ -126,10 +134,18 @@ export default class IconProxy extends RevealProxy {
     return this.node.text;
   }
 
+  /**
+   * @description 设置显示的文本内容。
+   * @param {string} value - 文本字符串。
+   */
   set text(value) {
     this.node.text = value;
   }
 
+  /**
+   * @description 设置渲染器对象。
+   * @param {any} value - 用于渲染的对象（依具体实现可能是函数、组件或渲染配置）。
+   */
   set renderer(value) {
     this.node.renderer = value;
   }

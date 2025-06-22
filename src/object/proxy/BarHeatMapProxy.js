@@ -24,6 +24,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     this._visible = true;
   }
 
+  /**
+   * @description 设置点数组
+   * @param {Array} value - 点数组
+   */
   set points(value) {
     if (this._points === value) return;
     this._points = value;
@@ -33,6 +37,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._points;
   }
 
+  /**
+   * @description 设置可见性
+   * @param {boolean} value - 是否可见
+   */
   set visible(value) {
     this._visible = value;
     this.node.barGroup.visible = value;
@@ -42,6 +50,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._visible;
   }
 
+  /**
+   * @description 设置柱子透明度
+   * @param {number} value - 透明度值
+   */
   set columnAlpha(value) {
     this._columnAlpha = value;
   }
@@ -50,6 +62,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._columnAlpha;
   }
 
+  /**
+   * @description 设置柱子宽度
+   * @param {number} value - 宽度值
+   */
   set columnWidth(value) {
     this._columnWidth = value;
   }
@@ -58,6 +74,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._columnWidth;
   }
 
+  /**
+   * @description 设置柱子间距
+   * @param {number} value - 间距值
+   */
   set columnGap(value) {
     this._columnGap = value;
   }
@@ -66,6 +86,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._columnGap;
   }
 
+  /**
+   * @description 设置柱子材质绘制参数
+   * @param {any} value - 绘制参数
+   */
   set columnPaint(value) {
     this._columnPaint = value;
   }
@@ -74,6 +98,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._columnPaint;
   }
 
+  /**
+   * @description 设置柱子最小高度
+   * @param {number} value - 最小高度
+   */
   set columnMinHeight(value) {
     this._columnMinHeight = value;
   }
@@ -82,6 +110,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._columnMinHeight;
   }
 
+  /**
+   * @description 设置柱子最大高度
+   * @param {number} value - 最大高度
+   */
   set columnMaxHeight(value) {
     this._columnMaxHeight = value;
   }
@@ -90,6 +122,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._columnMaxHeight;
   }
 
+  /**
+   * @description 设置柱子类型
+   * @param {string} value - 类型字符串
+   */
   set columnType(value) {
     this._columnType = value;
   }
@@ -98,6 +134,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._columnType;
   }
 
+  /**
+   * @description 设置最大值范围
+   * @param {number} value - 最大值
+   */
   set valueMax(value) {
     this._valueMax = value;
   }
@@ -106,6 +146,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._valueMax;
   }
 
+  /**
+   * @description 设置最小值范围
+   * @param {number} value - 最小值
+   */
   set valueMin(value) {
     this._valueMin = value;
   }
@@ -114,6 +158,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._valueMin;
   }
 
+  /**
+   * @description 设置最大颜色
+   * @param {string|number} value - 最大颜色
+   */
   set colorMax(value) {
     this._colorMax = value;
   }
@@ -122,6 +170,10 @@ export default class BarHeatMapProxy extends BaseProxy {
     return this._colorMax;
   }
 
+  /**
+   * @description 设置最小颜色
+   * @param {string|number} value - 最小颜色
+   */
   set colorMin(value) {
     this._colorMin = value;
   }

@@ -11,6 +11,10 @@ export default class SpotLightProxy extends LightProxy {
     this.isSpotLight = true;
   }
 
+  /**
+   * @description 设置是否显示辅助器
+   * @param {boolean} value - 是否启用辅助可视化
+   */
   set isHelper(value) {
     if (value) {
       if (!this.helper) {
@@ -41,6 +45,10 @@ export default class SpotLightProxy extends LightProxy {
     this.helper = null;
   }
 
+  /**
+   * @description 设置阴影强度
+   * @param {number} value - 阴影强度，默认为 1
+   */
   set shadowIntensity(value) {
     this.node.shadow.intensity = value ?? 1;
   }
@@ -53,6 +61,10 @@ export default class SpotLightProxy extends LightProxy {
     return this._isHelper;
   }
 
+  /**
+   * @description 设置辅助对象实例
+   * @param {any} value - 辅助对象
+   */
   set helper(value) {
     this._helper = value;
   }
@@ -69,6 +81,10 @@ export default class SpotLightProxy extends LightProxy {
     }
   }
 
+  /**
+   * @description 设置灯光位置
+   * @param {number[]} value - 三维坐标数组 [x, y, z]
+   */
   set position(value) {
     this._position = value;
     if (this.node) {
@@ -82,10 +98,18 @@ export default class SpotLightProxy extends LightProxy {
     return this._position;
   }
 
+  /**
+   * @description 获取灯光目标位置（副本数组）
+   * @returns {number[]} 目标位置数组 [x, y, z]
+   */
   get target() {
     return [...this.node.target.position];
   }
 
+  /**
+   * @description 设置灯光目标位置
+   * @param {number[]} value - 三维坐标数组 [x, y, z]
+   */
   set target(value) {
     if (Array.isArray(value)) {
       this.node.target.position.set(...value);
@@ -94,6 +118,10 @@ export default class SpotLightProxy extends LightProxy {
     }
   }
 
+  /**
+   * @description 设置是否投射阴影
+   * @param {boolean} value - 是否投射阴影
+   */
   set castShadow(value) {
     this.node.castShadow = value;
   }
@@ -102,6 +130,10 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.castShadow;
   }
 
+  /**
+   * @description 设置阴影贴图大小
+   * @param {number[]} value - 阴影贴图尺寸数组 [width, height]
+   */
   set mapSize(value) {
     if (this._publishQuality && this._publishQuality.shadow !== 'original') {
       const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
@@ -123,6 +155,10 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.shadow.mapSize;
   }
 
+  /**
+   * @description 设置阴影相机参数
+   * @param {{far:number}} value - 相机参数，至少包含 far 属性
+   */
   set camera(value) {
     this.node.shadow.camera.near = Math.max(1, this.node.shadow.camera.far / 100000);
     this.node.shadow.camera.far = value.far;
@@ -133,6 +169,10 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.shadow.camera;
   }
 
+  /**
+   * @description 设置阴影相机半径
+   * @param {number} value - 半径值
+   */
   set radius(value) {
     this.node.shadow.camera.radius = value;
     if (this.helper) this.helper.update();
@@ -142,6 +182,10 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.shadow.camera.radius;
   }
 
+  /**
+   * @description 设置光锥角度（单位：度）
+   * @param {number} value - 光锥角度
+   */
   set angle(value) {
     this.node.angle = MathTool.angleToRadian(value) || 0.68;
   }
@@ -150,6 +194,10 @@ export default class SpotLightProxy extends LightProxy {
     return MathTool.radianToAngle(this.node.angle);
   }
 
+  /**
+   * @description 设置光锥半影宽度
+   * @param {number} value - 半影宽度，默认 0.62
+   */
   set penumbra(value) {
     this.node.penumbra = value ?? 0.62;
   }
@@ -158,6 +206,10 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.penumbra;
   }
 
+  /**
+   * @description 设置衰减因子
+   * @param {number} value - 衰减因子，默认 2
+   */
   set decay(value) {
     this._decay = value || 2;
     this.node.decay = this._decay;
@@ -167,11 +219,16 @@ export default class SpotLightProxy extends LightProxy {
     return this._decay;
   }
 
+  /**
+   * @description 设置光照距离
+   * @param {number} value - 光照距离
+   */
   set distance(value) {
     // this._distance = value;
     this.node.distance = value;
     this.camera = { near: 60, far: value || 8192 };
-    this.intensity = this.intensity; // 距离更新时走一次intensity更新方法
+    // eslint-disable-next-line no-self-assign
+    this.intensity = this.intensity; // 距离更新时调用强度更新
     if (this.helper) this.helper.update();
   }
 
@@ -179,6 +236,10 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.distance;
   }
 
+  /**
+   * @description 设置阴影偏移量
+   * @param {number} value - 偏移量
+   */
   set bias(value) {
     this.node.shadow.bias = value;
   }
@@ -187,6 +248,10 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.shadow.bias;
   }
 
+  /**
+   * @description 设置阴影法线偏移
+   * @param {number} value - 法线偏移值
+   */
   set normalBias(value) {
     this.node.shadow.normalBias = value;
   }
@@ -195,6 +260,10 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.shadow.normalBias;
   }
 
+  /**
+   * @description 设置阴影聚焦值
+   * @param {number} value - 聚焦值
+   */
   set focus(value) {
     this.node.shadow.focus = value;
   }
@@ -203,6 +272,10 @@ export default class SpotLightProxy extends LightProxy {
     return this.node.shadow.focus;
   }
 
+  /**
+   * @description 设置阴影衰减
+   * @param {number} value - 阴影衰减值，默认 1
+   */
   set shadowDecay(value) {
     this.node.shadow.decay = value || 1;
   }

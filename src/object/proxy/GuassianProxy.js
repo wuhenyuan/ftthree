@@ -24,32 +24,51 @@ export default class GuassianProxy extends BaseProxy {
     this.lastRotation = new Euler();
   }
 
-  load(data) {
-    const { url } = data;
+  async load(d) {
+    const { url } = d;
     this._url = url;
 
-    return new Promise((resolve, reject) => {
-      const result = this.app.loader.load(url);
+    const { accessibleUrl, size, data } = await this.app.indexdb.resolveMedia(url, this.name);
 
-      result
-        .then(model => {
-          if (!model) {
-            reject(new Error('Model loading failed.'));
-          }
+    if (size === 0) {
+      console.error('Model Size: 0');
+      this.removeFromParent();
+      return;
+    }
 
-          // 绑定模型到节点
-          this.node.model = model;
+    // 如果有data，说明是splat文件，直接使用数据加载
+    if (data) {
+      const model = await this.app.loader.loadSplatData(data);
+      if (!model) {
+        throw new Error('Model loading failed.');
+      }
 
-          if (typeof model.viewer.start === 'function') {
-            this.render();
-          }
+      // 绑定模型到节点
+      this.node.model = model;
 
-          resolve(model);
-        })
-        .catch(error => {
-          reject(error);
-        });
-    });
+      if (typeof model.viewer.start === 'function') {
+        this.render();
+      }
+
+      // eslint-disable-next-line consistent-return
+      return model;
+    }
+
+    // 其他类型文件使用URL加载
+    const model = await this.app.loader.load(accessibleUrl);
+    if (!model) {
+      throw new Error('Model loading failed.');
+    }
+
+    // 绑定模型到节点
+    this.node.model = model;
+
+    if (typeof model.viewer.start === 'function') {
+      this.render();
+    }
+
+    // eslint-disable-next-line consistent-return
+    return model;
   }
 
   /**
@@ -137,7 +156,6 @@ export default class GuassianProxy extends BaseProxy {
       data.error?.(this);
     }
   }
-
 
   /**
    * 创建node

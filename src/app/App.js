@@ -82,6 +82,7 @@ import {
 } from '../pass/bloom/unrealBloom';
 import Simple3D from '../utils/Simple3D';
 import DepthNormalRenderer from '../utils/Renderer/DepthNormalRenderer';
+import CSMManager from '../manager/CSMManager';
 
 const _v2 = new Vector2();
 
@@ -216,6 +217,8 @@ class App {
     }
     this.initObject(params);
     this.helperManager = new HelperManager(this);
+
+    this.csmManager = new CSMManager(this);
     this._extendPmrem = new ExtendPMREM(this.renderer);
     this.initBackground(environment.background);
     if (!this.simple3D.enabled) {
@@ -357,6 +360,10 @@ class App {
     window.app = this;
   }
 
+  /**
+   * @description 初始化简易3D模式
+   * @param {Object} params - 初始化参数，包含simple3D配置
+   */
   initSimple3D(params) {
     const { environment } = this.sceneOpts;
     let initialModel = !params?.simple3D?.enabled;
@@ -383,7 +390,7 @@ class App {
           }
         });
         effectManagerEnable = scope.EffectManager.enable;
-        axesVisible = scope.helperManager.axes.node.visible;
+        axesVisible = scope.helperManager.axes.visible;
         scope.EffectManager.enable = false;
         scope.helperManager.axes.visible = false;
         scope.renderer.domElement.parentNode.style.display = `none`;
@@ -397,13 +404,16 @@ class App {
           }
         });
         scope.EffectManager.enable = effectManagerEnable;
-        scope.helperManager.axes.visible = axesVisible;
+        // scope.helperManager.axes.visible = axesVisible;
         scope.renderer.domElement.parentNode.style.display = `block`;
         scope.CSS3DRenderer.domElement.style.zIndex = 0;
       }
     });
   }
 
+  /**
+   * @description 准备辉光效果渲染前的预处理
+   */
   readyToBloom() {
     // 修复平面光修改辉光黑色材质
     const oldSceneAutoUpdate = this.scene.matrixWorldAutoUpdate;
@@ -446,6 +456,9 @@ class App {
     this.scene.matrixWorldAutoUpdate = oldSceneAutoUpdate;
   }
 
+  /**
+   * @description 初始化LOGO场景
+   */
   initLogo() {
     this.logoScene = new Scene();
     const logoTexture = new TextureLoader().load(logoPng);
@@ -460,6 +473,9 @@ class App {
     this.logoCamera.up.fromArray([0, 1, 0]);
   }
 
+  /**
+   * @description 初始化事件管理器
+   */
   initEvents() {
     const eventsManger = new EventManager(this);
     this.eventsManger = eventsManger;
@@ -517,7 +533,10 @@ class App {
     return this.renderCamera.activeCamera;
   }
 
-  // 初始化阴影刷新率
+  /**
+   * @description 初始化阴影刷新率
+   * @param {Object} renderer - 渲染器
+   */
   initShadowRefreshRate(renderer) {
     if (renderer !== undefined && renderer.shadowRefreshRate !== undefined) {
       this.on(
@@ -535,6 +554,9 @@ class App {
     }
   }
 
+  /**
+   * @description 初始化场景
+   */
   initScene() {
     /**
      * @description 场景
@@ -670,6 +692,9 @@ class App {
     console.log('weatherSystem', weatherSystem);
   }
 
+  /**
+   * @description 初始化体积光渲染器
+   */
   initVolumeLightRenderer() {
     this.volumeLightRenderer = new VolumeLightRenderer(this.renderer, this.activeCamera);
   }
@@ -911,6 +936,7 @@ class App {
     this.volumeLightRenderer.resize(width, height);
     this.skyManager.resize(width, height);
     this.depthNormalRenderer.resize(width, height);
+    // this.EffectManager.setSize(width, height);
     this.render();
   }
 
@@ -1025,6 +1051,8 @@ class App {
    * @description 设置环境贴图
    * @param {string} type - 类型
    * @param {string} path - 贴图路径
+   * @param {string} environmentIntensity - 环境贴图强度
+   * @param {string} environmentRotationY - 环境贴图旋转Y
    */
   set environment({
     type,
@@ -1084,6 +1112,10 @@ class App {
     return this._environment.environmentIntensity;
   }
 
+  /**
+   * @description 设置toneMapping
+   * @param {number} val - 强度 1或4
+   */
   set toneMapping(value) {
     this.renderer.toneMapping = ToneMappingType[value];
     let toneType = null;
@@ -1100,6 +1132,10 @@ class App {
     return this._toneMapping;
   }
 
+  /**
+   * @description 设置toneMapping 曝光度
+   * @param {number} val - 强度
+   */
   set toneMappingExposure(value) {
     this.renderer.toneMappingExposure = value;
   }
@@ -1108,6 +1144,18 @@ class App {
     return this.renderer.toneMappingExposure;
   }
 
+  /**
+   * 设置场景背景类型及参数
+   * @param {Object} opts 背景配置对象
+   * @param {'video'|'skyBox'|'image'|'color'|'noBackGround'} opts.type 背景类型
+   * @param {string|Color} opts.value 资源路径/颜色值
+   * @param {number} [opts.backgroundRotationY] 背景Y轴旋转角度
+   * @example
+   * // 设置视频背景
+   * sceneManager.background = { type: 'video', value: '/assets/bg.mp4' }
+   * // 设置纯色背景
+   * sceneManager.background = { type: 'color', value: '#303030' }
+   */
   set background(opts) {
     let videoDom;
     // 不是无背景类型且类型与url都不变时 不再重新给background赋值
@@ -1170,6 +1218,11 @@ class App {
     return this._background;
   }
 
+  /**
+   * 设置背景Y轴旋转角度
+   * @param {number} opt 旋转角度（角度制）
+   * @description 会自动转换为弧度制存储
+   */
   set backgroundRotationY(opt) {
     const red = MathUtils.degToRad(opt);
     this.scene.backgroundRotation.y = red !== undefined ? red : 0;
@@ -1180,6 +1233,11 @@ class App {
     return this._background.backgroundRotationY;
   }
 
+  /**
+   * 设置环境贴图Y轴旋转
+   * @param {number} opt 旋转角度（角度制）
+   * @description 影响场景反射/折射效果方向
+   */
   set environmentRotationY(opt) {
     const red = MathUtils.degToRad(opt);
     this.scene.environmentRotation.y = red !== undefined ? red : 0;
@@ -1190,6 +1248,7 @@ class App {
     return this._environment.environmentRotationY;
   }
 
+  /** @param {boolean} opt 是否启用背景自动旋转动画 */
   set backgroundAutoRotationle(opt) {
     this._backgroundAutoRotationle = opt;
   }
@@ -1198,6 +1257,7 @@ class App {
     return this._backgroundAutoRotationle;
   }
 
+  /** @param {boolean} opt 是否启用环境贴图自动旋转动画 */
   set environmentAutoRotationle(opt) {
     this._environmentAutoRotationle = opt;
   }
@@ -1206,6 +1266,11 @@ class App {
     return this._environmentAutoRotationle;
   }
 
+  /**
+   * 设置渲染器像素比例
+   * @param {number} value 设备像素比（通常1-2）
+   * @warning 过高值会导致性能下降
+   */
   set pixelRatio(value) {
     this.renderer.setPixelRatio(value);
     this._pixelRatio = value;
@@ -1215,6 +1280,13 @@ class App {
     return this.renderer.getPixelRatio();
   }
 
+  /**
+   * 配置场景雾效
+   * @param {Object} value 雾效参数
+   * @param {string} value.type 雾类型（linear/exponential）
+   * @param {Color} value.color 雾颜色
+   * @param {number} value.density 雾浓度
+   */
   set fog(value) {
     this.fogManager.setFogs(value);
     this._fog = value;
@@ -1224,6 +1296,7 @@ class App {
     return this._fog;
   }
 
+  /** @param {{width: number, height: number}} value 设置画布尺寸 */
   set size(value) {
     this._size = value;
   }
@@ -1236,10 +1309,16 @@ class App {
     return this._lightloader;
   }
 
+  /** @param {LightLoader} value 光源加载器实例 */
   set lightLoader(value) {
     this._lightloader = value;
   }
 
+  /**
+   * 切换性能监控显示
+   * @param {boolean} value 是否显示FPS/内存信息
+   * @sideeffect 启用时会自动创建监控面板
+   */
   set isFps(value) {
     this._isFps = value;
     if (value) {

@@ -375,6 +375,11 @@ class ObjectUtils {
    */
   static utilsGetBox(object, excludeTest = this.utilsExcludeTest, box3, isDownwardCompatibility) {
     const _box3 = box3 || new Box3Mixin();
+    if (object.isDxfModelNode) {
+      return object.boxLocal
+        .clone()
+        .applyMatrix4(object.matrixWorld);
+    }
     // 是否兼容内部的变换
     if (isDownwardCompatibility) {
       object.traverse(obj => {
@@ -1316,6 +1321,8 @@ class ObjectUtils {
   /**
    * 物体方向转换为世界方向
    *
+   * @param dir
+   * @param object
    */
   static utilsDirLocalToWorld(dir, object) {
     return object.localToWorld(dir).sub(object.localToWorld(_v3)).normalize();
@@ -1324,6 +1331,8 @@ class ObjectUtils {
   /**
    * 世界方向转换为物体方向
    *
+   * @param dir
+   * @param object
    */
   static utilsDirWorldToLocal(dir, object) {
     return object.worldToLocal(dir).sub(object.worldToLocal(_v3)).normalize();
@@ -1332,6 +1341,8 @@ class ObjectUtils {
   /**
    * 材质绑定OnBeforeRender2
    *
+   * @param material
+   * @param callback
    */
   static utilsMaterialOnBeforeRender2(material, callback) {
     if (!material.onBeforeRender2) {

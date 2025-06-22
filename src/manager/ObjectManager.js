@@ -1,4 +1,21 @@
-import { Group } from 'three';
+/* eslint-disable import/no-cycle */
+import {
+  Group,
+  PlaneGeometry,
+  Mesh,
+  MeshStandardMaterial,
+  Color,
+  RepeatWrapping,
+  ClampToEdgeWrapping,
+  MirroredRepeatWrapping,
+  FrontSide,
+  BackSide,
+  DoubleSide,
+  Vector2,
+  Euler,
+  TextureLoader
+} from 'three';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter';
 import registerProxy from '../object/proxy';
 import registerNode from '../object/node';
 // eslint-disable-next-line import/no-cycle
@@ -542,5 +559,254 @@ export default class ObjectManager {
     this.styleTypes.clear();
     this.styleCache = undefined;
     this.materialCache = undefined;
+  }
+
+  /**
+   * 将材质导出为 GLB 文件
+   * @param {object} materialParams - 材质参数
+   * @param {object} options - 导出选项
+   * @param {number} options.width - 平面宽度，默认1
+   * @param {number} options.height - 平面高度，默认1
+   * @returns {Promise<ArrayBuffer>} GLB 文件的二进制数据
+   */
+  exportMaterialToGLB(materialParams, options = {}) {
+    return new Promise((resolve, reject) => {
+      try {
+        if (materialParams.materialType === 'MeshStandardMaterial') {
+          // 创建标准材质
+          const material = new MeshStandardMaterial();
+          const textureLoader = new TextureLoader();
+          const texturePromises = [];
+
+          // 基础属性
+          material.name = materialParams.name || '自定义材质';
+          material.transparent = materialParams.transparent || false;
+          material.opacity = materialParams.opacity || 1;
+          material.alphaTest = materialParams.alphaTest || 0;
+          material.side = this._getSide(materialParams.side);
+          material.fog = materialParams.fog !== false;
+          material.forceSinglePass = materialParams.forceSinglePass || false;
+
+          // 深度相关
+          material.depthWrite = materialParams.depthWrite !== false;
+          material.depthTest = materialParams.depthTest !== false;
+
+          // 多边形偏移
+          material.polygonOffset = !!(
+            materialParams.polygonOffsetFactor || materialParams.polygonOffsetUnits
+          );
+          material.polygonOffsetFactor = materialParams.polygonOffsetFactor || 0;
+          material.polygonOffsetUnits = materialParams.polygonOffsetUnits || 0;
+
+          // PBR属性
+          material.metalness = materialParams.metalness || 0;
+          material.roughness = materialParams.roughness || 0.5;
+          material.envMapIntensity = materialParams.envMapIntensity || 1;
+          material.aoMapIntensity = materialParams.aoMapIntensity || 1;
+
+          // 颜色和发光
+          if (materialParams.color) {
+            material.color = new Color(materialParams.color);
+          }
+          if (materialParams.emissive) {
+            material.emissive = new Color(materialParams.emissive);
+            material.emissiveIntensity = materialParams.emissiveIntensity || 1;
+          }
+
+          // 法线贴图缩放
+          if (
+            materialParams.normalXScale !== undefined ||
+            materialParams.normalYScale !== undefined
+          ) {
+            material.normalScale = new Vector2(
+              materialParams.normalXScale || 1,
+              materialParams.normalYScale || 1
+            );
+          }
+          material.normalMapScale = materialParams.normalMapScale || 1;
+
+          // 环境贴图旋转
+          if (materialParams.envMapRotation) {
+            material.envMapRotation = new Euler(
+              materialParams.envMapRotation.x || 0,
+              materialParams.envMapRotation.y || 0,
+              materialParams.envMapRotation.z || 0
+            );
+          }
+          material.envMapIntensity = materialParams.envMapIntensity;
+
+          const loadTexture = (url, type) => {
+            if (!url || url === 'default' || url === '') return null;
+
+            const fullUrl = this.app.publicPath + url;
+            // eslint-disable-next-line no-shadow
+            return new Promise(resolve => {
+              textureLoader.load(
+                fullUrl,
+                texture => {
+                  const prefix = type;
+
+                  if (prefix === 'envMap' && texture) {
+                    material.envMap = texture;
+                  } else if (prefix === 'aoMap' && texture) {
+                    material.aoMap = texture;
+                  } else {
+                    const repeatX = materialParams[`${prefix}UScale`] ?? 1;
+                    const repeatY = materialParams[`${prefix}VScale`] ?? 1;
+                    const offsetX = materialParams[`${prefix}UOffset`] ?? 0;
+                    const offsetY = materialParams[`${prefix}VOffset`] ?? 0;
+                    const rotation = materialParams[`${prefix}uvRotate`] ?? 0;
+                    const flipY = materialParams[`${prefix}VFlip`] ?? false;
+                    const anisotropy = materialParams[`${prefix}anisotropy`] ?? 1;
+                    const wrapS = this._getWrapping(
+                      materialParams[`${prefix}WrapS`] ?? materialParams.wrapS
+                    );
+                    const wrapT = this._getWrapping(
+                      materialParams[`${prefix}WrapT`] ?? materialParams.wrapT
+                    );
+
+                    texture.wrapS = wrapS;
+                    texture.wrapT = wrapT;
+                    texture.repeat.set(repeatX, repeatY);
+                    texture.offset.set(offsetX, offsetY);
+                    texture.rotation = rotation;
+                    texture.flipY = flipY;
+                    texture.anisotropy = anisotropy;
+
+                    material[type] = texture;
+                  }
+
+                  resolve();
+                },
+                undefined,
+                () => resolve()
+              );
+            });
+          };
+
+          // 加载所有贴图
+          if (materialParams.map) texturePromises.push(loadTexture(materialParams.map, 'map'));
+          if (materialParams.normalMap)
+            texturePromises.push(loadTexture(materialParams.normalMap, 'normalMap'));
+          if (materialParams.bumpMap)
+            texturePromises.push(loadTexture(materialParams.bumpMap, 'bumpMap'));
+          if (materialParams.roughnessMap)
+            texturePromises.push(loadTexture(materialParams.roughnessMap, 'roughnessMap'));
+          if (materialParams.metalnessMap)
+            texturePromises.push(loadTexture(materialParams.metalnessMap, 'metalnessMap'));
+          if (materialParams.aoMap)
+            texturePromises.push(loadTexture(materialParams.aoMap, 'aoMap'));
+          if (materialParams.emissiveMap)
+            texturePromises.push(loadTexture(materialParams.emissiveMap, 'emissiveMap'));
+          if (materialParams.alphaMap)
+            texturePromises.push(loadTexture(materialParams.alphaMap, 'alphaMap'));
+          // if (materialParams.envMap && materialParams.envMap[0] && materialParams.envMap[0].url)
+          //   texturePromises.push(loadTexture(materialParams.envMap[0].url, 'envMap'));
+
+          // 线框
+          material.wireframe = materialParams.wireframe || false;
+          if (materialParams.wireframeColor) {
+            material.wireframeColor = new Color(materialParams.wireframeColor);
+          }
+
+          // 等待所有贴图加载完成
+          Promise.all(texturePromises).then(() => {
+            const width = options.width || 1;
+            const height = options.height || 1;
+
+            // 创建平面几何体
+            const geometry = new PlaneGeometry(width, height);
+            const mesh = new Mesh(geometry, material);
+
+            // 创建导出器
+            const exporter = new GLTFExporter();
+
+            // 导出为 GLB 文件
+            exporter.parse(
+              mesh,
+              result => {
+                if (result) {
+                  const blob = new Blob([result], {
+                    type: 'model/gltf-binary'
+                  });
+
+                  // 创建File对象
+                  const file = new File([blob], 'material_mesh.glb', {
+                    type: 'model/gltf-binary',
+                    lastModified: Date.now()
+                  });
+
+                  // 测试 用直接导出glb查看
+                  // const link = document.createElement('a');
+                  // link.href = URL.createObjectURL(blob);
+                  // link.download = 'material_mesh.glb';
+                  // link.click();
+                  // URL.revokeObjectURL(link.href);
+
+                  // 清理资源
+                  geometry.dispose();
+                  material.dispose();
+                  Object.values(material).forEach(value => {
+                    if (value && value.isTexture) {
+                      value.dispose();
+                    }
+                  });
+
+                  resolve(file);
+                } else {
+                  reject(new Error('导出失败：未生成有效的GLB数据'));
+                }
+              },
+              error => {
+                console.error('导出错误:', error);
+              },
+              {
+                binary: true,
+                embedImages: true,
+                forceIndices: true,
+                includeCustomExtensions: true,
+                onlyVisible: false
+              }
+            );
+          });
+        }
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  /**
+   * 获取材质面渲染方式
+   * @private
+   * @param {number} side - 面渲染参数
+   * @returns {number} Three.js 面渲染枚举值
+   */
+  _getSide(side) {
+    switch (side) {
+      case 1:
+        return BackSide;
+      case 2:
+        return DoubleSide;
+      default:
+        return FrontSide;
+    }
+  }
+
+  /**
+   * 获取纹理重复方式
+   * @private
+   * @param {string} repeatType - 重复类型
+   * @returns {number} Three.js 纹理重复枚举值
+   */
+  _getWrapping(repeatType) {
+    switch (repeatType) {
+      case 'ClampToEdgeWrapping':
+        return ClampToEdgeWrapping;
+      case 'MirroredRepeatWrapping':
+        return MirroredRepeatWrapping;
+      default:
+        return RepeatWrapping;
+    }
   }
 }

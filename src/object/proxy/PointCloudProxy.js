@@ -91,6 +91,10 @@ export default class PointCloudProxy extends BaseProxy {
     return this._url;
   }
 
+  /**
+   * @description 设置点的尺寸，并更新材质大小。
+   * @param {number} value - 点的像素大小。
+   */
   set pointSize(value) {
     this._pointSize = value;
     this.node.children[0].material.size = value;
@@ -104,6 +108,10 @@ export default class PointCloudProxy extends BaseProxy {
     return this._pointColor;
   }
 
+  /**
+   * @description 设置点的颜色（非顶点颜色模式下生效）。
+   * @param {THREE.Color | string | number} value - 颜色值，可为 THREE.Color 实例、颜色字符串或十六进制数。
+   */
   set pointColor(value) {
     this._pointColor = new Color(value); // 确保是 THREE.Color 实例
     if (!this._isVertexColors) {
@@ -116,6 +124,10 @@ export default class PointCloudProxy extends BaseProxy {
     return this._isVertexColors;
   }
 
+  /**
+   * @description 设置是否启用顶点颜色，并同步更新材质。
+   * @param {boolean} value - 是否启用顶点颜色。
+   */
   set isVertexColors(value) {
     const { material } = this.node.children[0];
     material.vertexColors = value;

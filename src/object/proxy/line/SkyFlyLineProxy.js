@@ -22,34 +22,66 @@ export default class SkyFlyLineProxy extends BaseProxy {
     this._numMap = [];
   }
 
+  /**
+   * 获取实体数组（通常为路径、点、Mesh 等对象）
+   * @returns {Array} 实体数组
+   */
   get entities() {
     return this.node.entities;
   }
 
+  /**
+   * 设置实体数组
+   * @param {Array} value - 要设置的实体数组
+   */
   set entities(value) {
     this.node.entities = value;
   }
 
+  /**
+   * 获取路径数量或线段数量
+   * @returns {number} 路径条数
+   */
   get lineNum() {
     return this.node.lineNum;
   }
 
+  /**
+   * 设置路径数量或线段数量
+   * @param {number} value - 路径条数
+   */
   set lineNum(value) {
     this.node.lineNum = value;
   }
 
+  /**
+   * 获取编号映射（可能用于颜色分类、统计等）
+   * @returns {Object} 编号映射表
+   */
   get numMap() {
     return this.node.numMap;
   }
 
+  /**
+   * 设置编号映射
+   * @param {Object} value - 编号映射对象
+   */
   set numMap(value) {
     this.node.numMap = value;
   }
 
+  /**
+   * 获取路径/实体集合的中心点坐标
+   * @returns {number[]} 中心点坐标数组 [x, y, z]
+   */
   get center() {
     return this.node.center;
   }
 
+  /**
+   * 设置中心点坐标
+   * @param {number[]} value - 中心点坐标数组 [x, y, z]
+   */
   set center(value) {
     this.node.center = value;
   }
@@ -89,11 +121,11 @@ export default class SkyFlyLineProxy extends BaseProxy {
   }
 
   updateAnimate() {
-    if(this.numMap && this.numMap.length === this.lineNum) {
+    if (this.numMap && this.numMap.length === this.lineNum) {
       for (let i = 0; i < this.lineNum; i++) {
         const timeL = new Date().getTime() * 0.0002;
         this.numMap[i].offset.y = -(timeL * this.numMap[i].repeat.y) % 1;
-      }      
+      }
     }
   }
 

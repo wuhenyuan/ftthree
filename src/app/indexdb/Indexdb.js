@@ -16,7 +16,10 @@ export const CommonKnownContentTypes = {
   mp4: 'video/mp4',
   mp3: 'audio/mpeg',
   dxf: 'model/dxf',
-  DXF: 'model/DXF'
+  DXF: 'model/DXF',
+  splat: 'model/splat',
+  ksplat: 'model/ksplat',
+  ply: 'model/ply'
 };
 
 /**
@@ -52,6 +55,50 @@ export default class Indexdb {
       const accessibleUrl = url;
 
       const contentType = guessContentType(accessibleUrl);
+
+      if (contentType === 'model/splat' || contentType === 'model/ksplat') {
+        // 特殊处理高斯模型文件
+        const dbCache = await this.app.sceneStorage.get(accessibleUrl, 'modelStates');
+        if (dbCache && dbCache.body) {
+          // 如果已经缓存，直接返回文件数据
+          return {
+            accessibleUrl,
+            contentType,
+            size: dbCache.size,
+            data: dbCache.body // 直接返回文件数据
+          };
+        }
+
+        // 如果没有缓存，下载并存储文件
+        const response = await fetch(accessibleUrl);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch splat file: ${response.statusText}`);
+        }
+
+        const arrayBuffer = await response.arrayBuffer();
+        const size = arrayBuffer.byteLength;
+
+        if (this.app.IDBStorageEnabled) {
+          // 存储原始文件数据到IndexDB
+          await this.app.sceneStorage.set(
+            accessibleUrl,
+            {
+              body: arrayBuffer,
+              size,
+              date: new Date()
+            },
+            'modelStates'
+          );
+        }
+
+        // 返回文件数据
+        return {
+          accessibleUrl,
+          contentType,
+          size,
+          data: arrayBuffer // 直接返回文件数据
+        };
+      }
 
       if (
         contentType === CommonKnownContentTypes.gltf ||

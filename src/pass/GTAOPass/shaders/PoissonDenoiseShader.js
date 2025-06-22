@@ -154,9 +154,13 @@ const PoissonDenoiseShader = {
 		}
 
 		void denoiseSample(in vec3 center, in vec3 viewNormal, in vec3 viewPos, in vec2 sampleUv, inout vec3 denoised, inout float totalWeight) {
+			vec3 sampleNormal = getViewNormal(sampleUv);
+			// 🛑 跳过标记为 (1,1,1) 法线的像素
+			if (all(greaterThan(sampleNormal, vec3(0.999)))) {
+				return;
+			}
 			vec4 sampleTexel = textureLod(tDiffuse, sampleUv, 0.0);
 			float sampleDepth = getDepth(sampleUv);
-			vec3 sampleNormal = getViewNormal(sampleUv);
 			vec3 neighborColor = sampleTexel.rgb;
 			vec3 viewPosSample = getViewPosition(sampleUv, sampleDepth);
 

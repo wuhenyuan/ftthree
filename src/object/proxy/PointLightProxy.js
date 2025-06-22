@@ -9,6 +9,10 @@ export default class PointLightProxy extends LightProxy {
     this.isPointLight = true;
   }
 
+  /**
+   * @description 设置阴影强度。
+   * @param {number} value - 阴影强度值，默认 1。
+   */
   set shadowIntensity(value) {
     this.node.shadow.intensity = value ?? 1;
   }
@@ -17,6 +21,10 @@ export default class PointLightProxy extends LightProxy {
     return this.node.shadow.intensity;
   }
 
+  /**
+   * @description 设置是否启用 PointLightHelper，并处理资源加载与释放。
+   * @param {boolean} value - 是否显示辅助线。
+   */
   set isHelper(value) {
     if (value) {
       if (!this.helper) {
@@ -46,10 +54,18 @@ export default class PointLightProxy extends LightProxy {
     return this._helper;
   }
 
+  /**
+   * @description 设置光源辅助对象。
+   * @param {*} value - PointLightHelper 实例。
+   */
   set helper(value) {
     this._helper = value;
   }
 
+  /**
+   * @description 设置光源的位置，并更新辅助对象。
+   * @param {number[]} value - 长度为 3 的位置向量数组 [x, y, z]。
+   */
   set position(value) {
     this._position = value;
     if (this.node) {
@@ -62,6 +78,10 @@ export default class PointLightProxy extends LightProxy {
     return this._position;
   }
 
+  /**
+   * @description 设置是否投射阴影。
+   * @param {boolean} value - 是否投射阴影。
+   */
   set castShadow(value) {
     this.node.castShadow = value;
   }
@@ -70,6 +90,10 @@ export default class PointLightProxy extends LightProxy {
     return this.node.castShadow;
   }
 
+  /**
+   * @description 设置阴影贴图尺寸，受发布质量影响。
+   * @param {number[]} value - 阴影贴图尺寸 [width, height]。
+   */
   set mapSize(value) {
     if (this._publishQuality && this._publishQuality.shadow !== 'original') {
       const size = this._QualityMap[this._publishQuality.shadow.toLowerCase()];
@@ -91,6 +115,10 @@ export default class PointLightProxy extends LightProxy {
     return this.node.shadow.mapSize;
   }
 
+  /**
+   * @description 设置阴影相机参数。
+   * @param {{ far: number }} value - 包含相机远裁剪面值的对象。
+   */
   set camera(value) {
     this.node.shadow.camera.near = Math.max(1, this.node.shadow.camera.far / 100000);
     this.node.shadow.camera.far = value.far;
@@ -101,6 +129,10 @@ export default class PointLightProxy extends LightProxy {
     return this.node.shadow.camera;
   }
 
+  /**
+   * @description 设置衰减系数。
+   * @param {number} value - 衰减值，默认值为 2。
+   */
   set decay(value) {
     this._decay = value || 2;
     this.node.decay = value;
@@ -111,9 +143,8 @@ export default class PointLightProxy extends LightProxy {
   }
 
   /**
-   * 设置/获取灯光颜色方法
-   *
-   * @param {number|string|Color3} value - 颜色字段
+   * @description 设置点光源颜色，并更新辅助对象。
+   * @param {number|string|THREE.Color} value - 颜色值，可以是数字、十六进制字符串或 THREE.Color 实例。
    */
   set color(value) {
     this._color = value;
@@ -133,9 +164,14 @@ export default class PointLightProxy extends LightProxy {
     }
   }
 
+  /**
+   * @description 设置光源的距离，并更新相机参数、光源强度以及辅助对象。
+   * @param {number} value - 光源距离，数值类型。
+   */
   set distance(value) {
     this.node.distance = value;
     this.camera = { near: 60, far: value || 8192 };
+    // eslint-disable-next-line no-self-assign
     this.intensity = this.intensity; // 距离更新时走一次intensity更新方法
     this.updateHelper();
   }
@@ -144,6 +180,10 @@ export default class PointLightProxy extends LightProxy {
     return this.node.distance;
   }
 
+  /**
+   * @description 设置阴影的偏移值，防止阴影伪影。
+   * @param {number} value - 阴影偏移值。
+   */
   set bias(value) {
     this.node.shadow.bias = value;
   }
@@ -152,6 +192,10 @@ export default class PointLightProxy extends LightProxy {
     return this.node.shadow.bias;
   }
 
+  /**
+   * @description 设置阴影的法线偏移值，改善阴影渲染效果。
+   * @param {number} value - 阴影法线偏移值。
+   */
   set normalBias(value) {
     this.node.shadow.normalBias = value;
   }
@@ -160,6 +204,10 @@ export default class PointLightProxy extends LightProxy {
     return this.node.shadow.normalBias;
   }
 
+  /**
+   * @description 设置阴影的模糊半径，并更新辅助对象（如果存在）。
+   * @param {number} value - 阴影模糊半径。
+   */
   set radius(value) {
     this.node.shadow.radius = value;
     if (this.helper) this.helper.update();
@@ -169,6 +217,10 @@ export default class PointLightProxy extends LightProxy {
     return this.node.shadow.radius;
   }
 
+  /**
+   * @description 设置是否跟随摄像机更新光源位置，通过注册或卸载动画更新函数实现。
+   * @param {boolean} value - 是否启用跟随摄像机模式。
+   */
   set isFollowCamera(value) {
     if (value) {
       this.app.animationManager.regist(

@@ -261,7 +261,8 @@ const Layers = {
   glow: 1, // 辉光物体
   ao: 3, // 不生成ao物体
   // outline: 2,  // outline Layer,
-  disableBloomOcclusion: 4 // 不遮挡辉光物体
+  disableBloomOcclusion: 4, // 不遮挡辉光物体
+  csm: 5 // csm 渲染标记
 };
 
 /**

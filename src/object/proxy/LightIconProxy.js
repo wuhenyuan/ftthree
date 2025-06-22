@@ -108,6 +108,10 @@ export default class LightIconProxy extends BaseProxy {
     return this.node.userContentType;
   }
 
+  /**
+   * @description 设置用户内容类型，仅在值有效时生效。
+   * @param {string} value - 用户自定义的内容类型标识符。
+   */
   set userContentType(value) {
     if (value) {
       this.node.userContentType = value;
@@ -118,6 +122,10 @@ export default class LightIconProxy extends BaseProxy {
     return this.node.svg;
   }
 
+  /**
+   * @description 设置 SVG 数据。
+   * @param {string} value - SVG 字符串数据。
+   */
   set svg(value) {
     this.node.svg = value;
   }
@@ -126,10 +134,18 @@ export default class LightIconProxy extends BaseProxy {
     return this.node.text;
   }
 
+  /**
+   * @description 设置文本内容。
+   * @param {string} value - 显示的文本字符串。
+   */
   set text(value) {
     this.node.text = value;
   }
 
+  /**
+   * @description 设置渲染器对象。
+   * @param {*} value - 渲染器实例或配置对象。
+   */
   set renderer(value) {
     this.node.renderer = value;
   }

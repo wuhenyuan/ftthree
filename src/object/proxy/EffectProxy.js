@@ -309,6 +309,10 @@ export default class EffectProxy extends RevealProxy {
     return this._outLine;
   }
 
+  /**
+   * @description  设置是否ssr
+   * @param {boolean} value - 是否允许
+   */
   set disableSSR(value) {
     const _value = BaseUtils.parseBoolean(value);
     if (_value === this._disableSSR || !this.node) return;

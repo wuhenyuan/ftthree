@@ -14,6 +14,10 @@ export default class RectAreaLightProxy extends LightProxy {
     this._rotateX = -90;
   }
 
+  /**
+   * @description 设置是否投射阴影
+   * @param {boolean} value - 是否开启阴影投射
+   */
   set castShadow(value) {
     this._castShadow = value;
   }
@@ -26,6 +30,10 @@ export default class RectAreaLightProxy extends LightProxy {
     return this._isHelper;
   }
 
+  /**
+   * @description 设置是否显示辅助器
+   * @param {boolean} value - 是否启用辅助可视化
+   */
   set isHelper(value) {
     if (value) {
       if (!this.helper) {
@@ -40,6 +48,10 @@ export default class RectAreaLightProxy extends LightProxy {
     this._isHelper = value;
   }
 
+  /**
+   * @description 设置辅助对象引用
+   * @param {any} value - 辅助对象实例
+   */
   set helper(value) {
     this._helper = value;
   }
@@ -56,6 +68,10 @@ export default class RectAreaLightProxy extends LightProxy {
     }
   }
 
+  /**
+   * @description 设置位置数组
+   * @param {number[]} value - 坐标数组，例如 [x, y, z]
+   */
   set position(value) {
     this._position = value;
     if (this.node) {
@@ -67,6 +83,10 @@ export default class RectAreaLightProxy extends LightProxy {
     return this._position;
   }
 
+  /**
+   * @description 设置绕 Y 轴旋转角度（度或弧度，取决实现）
+   * @param {number} value - 旋转角度
+   */
   set rotateY(value) {
     this._rotateY = value;
     this.handleLightLookAt();
@@ -76,6 +96,10 @@ export default class RectAreaLightProxy extends LightProxy {
     return this._rotateY;
   }
 
+  /**
+   * @description 设置绕 X 轴旋转角度（度或弧度，取决实现）
+   * @param {number} value - 旋转角度
+   */
   set rotateX(value) {
     this._rotateX = value;
     this.handleLightLookAt();
@@ -85,20 +109,28 @@ export default class RectAreaLightProxy extends LightProxy {
     return this._rotateX;
   }
 
-  get width() {
-    return this.node.width;
-  }
-
+  /**
+   * @description 设置宽度
+   * @param {number} value - 宽度数值
+   */
   set width(value) {
     this.node.width = value;
   }
 
-  get height() {
-    return this.node.height;
+  get width() {
+    return this.node.width;
   }
 
+  /**
+   * @description 设置高度
+   * @param {number} value - 高度数值
+   */
   set height(value) {
     this.node.height = value;
+  }
+
+  get height() {
+    return this.node.height;
   }
 
   remove() {

@@ -31,7 +31,8 @@ export default class CircularRepeatWallProxy extends WallProxy {
   }
 
   /**
-   * 设置/获取方向
+   * @description 设置/获取方向
+   * @param {any} value - 方向值
    */
   set direction(value) {
     this._direction = value;
@@ -52,6 +53,10 @@ export default class CircularRepeatWallProxy extends WallProxy {
   //   this.center = [...val];
   // }
 
+  /**
+   * @description 设置中心点坐标
+   * @param {Array<number>} val - 中心点坐标 [x, y, z]
+   */
   set center(val) {
     if (JSON.stringify(val) === JSON.stringify(this._center)) return;
     const dx = val[0] - this._center[0];
@@ -62,7 +67,7 @@ export default class CircularRepeatWallProxy extends WallProxy {
 
     if (!this._path || !this._path.length) return;
 
-    // 更新整个
+    // 更新整个路径
     this._path[0] = a;
     this._path[1] = b;
     this._path[2] = c;
@@ -76,10 +81,18 @@ export default class CircularRepeatWallProxy extends WallProxy {
     return this._center;
   }
 
+  /**
+   * @description 获取半径
+   * @returns {number}
+   */
   get radius() {
     return this._radius;
   }
 
+  /**
+   * @description 设置半径
+   * @param {number} val - 半径值
+   */
   set radius(val) {
     if (val === this._radius) return;
     const oRadius = this._radius;
@@ -91,13 +104,17 @@ export default class CircularRepeatWallProxy extends WallProxy {
     const npx = (px - cx) * pixel;
     const npy = (py - cy) * pixel;
     const npz = (pz - cz) * pixel;
-    // 更新edge
+    // 更新边缘点
     this._path[3] = npx;
     this._path[4] = npy;
     this._path[5] = npz;
     this.updateWallPath();
   }
 
+  /**
+   * @description 设置路径数组
+   * @param {Array<number>} val - 路径数组，长度为3或6
+   */
   set path(val) {
     if (!val) return;
     this._path = val;
@@ -118,12 +135,19 @@ export default class CircularRepeatWallProxy extends WallProxy {
     return this._path;
   }
 
+  /**
+   * 更新墙体路径，重新计算并赋值给 node.path
+   */
   updateWallPath() {
     const path = this.calPath();
     this._nodePath = path;
     this.node.path = path;
   }
 
+  /**
+   * 计算墙体圆形路径
+   * @returns {number[]} 返回路径点数组，格式为 [x1, y1, z1, x2, y2, z2, ...]
+   */
   calPath() {
     const path = [];
     // const radius = 10;
@@ -146,6 +170,9 @@ export default class CircularRepeatWallProxy extends WallProxy {
     return path;
   }
 
+  /**
+   * 创建墙体面片（贴面），用于显示墙面纹理或特效
+   */
   createWallFace() {
     const { facePosition, faceOpacity, faceRepeat, callback, faceColor } = this;
 
@@ -166,6 +193,9 @@ export default class CircularRepeatWallProxy extends WallProxy {
     });
   }
 
+  /**
+   * 创建并初始化重复墙体，包含纹理映射和动态效果设置
+   */
   createRepeatWall() {
     const {
       id,
