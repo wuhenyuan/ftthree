@@ -179,7 +179,12 @@ export default class SkyManager extends BaseProxy {
       weather: {
         globalWindSpeed: 50,
         globalWindDirection: 0,
-        weatherType: weatherSystemParams.weather.weatherType || 'none'
+        weatherType:
+          weatherSystemParams &&
+          weatherSystemParams.weather &&
+          weatherSystemParams.weather.weatherType
+            ? weatherSystemParams.weather.weatherType
+            : 'none'
       },
       tree: {
         // 树叶
@@ -245,6 +250,7 @@ export default class SkyManager extends BaseProxy {
   }
 
   initFogsParams() {
+    if (!this.weatherSystemParams) return;
     const { fogs } = this.weatherSystemParams;
     const {
       fogColor, // 指数高度雾颜色
