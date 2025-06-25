@@ -277,6 +277,9 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   render() {
+    if (this.renderMode === RENDER_MODE.Normal) {
+      this.scene.updateMatrixWorld();
+    }
     const { renderer } = this;
     // this.scene.overrideMaterial = this.baseDepthMaterial;
     this.scene.overrideMaterial = this.currentMaterial;
