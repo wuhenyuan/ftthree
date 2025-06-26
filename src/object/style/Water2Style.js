@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-globals */
 import StandardStyle from './StandardStyle';
 import { MathTool, BaseUtils } from '../../utils';
 // eslint-disable-next-line import/no-cycle
@@ -31,7 +32,6 @@ export default class Water2Style extends StandardStyle {
         material: new MeshWaterMaterial(target._default, this.object.app)
       };
       target._water2.material._original = target._default?._getOriginal();
-
     }
 
     if (!target) return;
@@ -125,16 +125,16 @@ export default class Water2Style extends StandardStyle {
     this._flowSpeed = value;
 
     this.traverse(el => {
-        if (!el.userData?.skipStyle) {
-          this.changeMaterial(el, material => {
-            if (!material.isMeshWaterMaterial) return;
-            const plugin = material.getPlugin(`WaterFlowPlugin`);
-            if (plugin) {
-                plugin._speed = value * 0.00005;
-            }
-          });
-        }
-      });
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (!material.isMeshWaterMaterial) return;
+          const plugin = material.getPlugin(`WaterFlowPlugin`);
+          if (plugin) {
+            plugin._speed = value * 0.00005;
+          }
+        });
+      }
+    });
   }
 
   get flowSpeed() {
@@ -156,18 +156,19 @@ export default class Water2Style extends StandardStyle {
 
     // 解决异步加载到贴图同步更新水流方向
     if (property === 'normalMap') {
-      const tmpDirection = this._direction; 
+      const tmpDirection = this._direction;
       this._direction = 0;
       this.direction = tmpDirection;
+      if (isNaN(texture.rotation)) texture.rotation = 0;
     }
   }
 
   applyUpdate() {
     if (!this.signRegistUpdate) {
       // 注册动画
-    //   this.signRegistUpdate = true;
-    //   this.object.app.animationManager.regist(this.animationKey, () => {
-    //   });
+      //   this.signRegistUpdate = true;
+      //   this.object.app.animationManager.regist(this.animationKey, () => {
+      //   });
     }
   }
 }
