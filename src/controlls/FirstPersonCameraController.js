@@ -124,7 +124,11 @@ class FirstPersonCameraControl {
       this.isEnabled = isEnabled;
       // this.euler.setFromQuaternion(this.camera.quaternion);
       if (isEnabled) this.addEvents();
-      else this.removeEvents();
+      else {
+        this.onMouseUp();
+        this.onKeyUp();
+        this.removeEvents();
+      }
       if (this.isOctree) this.controls.enabled = isEnabled;
     }
   }
