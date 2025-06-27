@@ -126,7 +126,6 @@ class FirstPersonCameraControl {
       if (isEnabled) this.addEvents();
       else {
         this.onMouseUp();
-        this.onKeyUp();
         this.removeEvents();
       }
       if (this.isOctree) this.controls.enabled = isEnabled;
