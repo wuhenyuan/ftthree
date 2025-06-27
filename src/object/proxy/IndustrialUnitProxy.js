@@ -44,10 +44,40 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
     return this.node.twinId;
   }
 
+  // 方向
+  set direction(value) {
+    this.node.direction = value;
+  }
+
+  get direction() {
+    return this.node.direction;
+  }
+
+  // 人员偏移值
+  set humanModelOffset(value) {
+    this.node.humanModelOffset = value;
+  }
+
+  get humanModelOffset() {
+    return this.node.humanModelOffset;
+  }
+
+  // 人员是否显示
+  set humanModelShow(value) {
+    this.node.humanModelShow = value;
+  }
+
+  get humanModelShow() {
+    return this.node.humanModelShow;
+  }
+
   async deserialize(data) {
     super.deserialize(data);
     this.resetProperty('subType', data);
     this.resetProperty('twinId', data);
+    this.resetProperty('direction', data);
+    this.resetProperty('humanModelOffset', data);
+    this.resetProperty('humanModelShow', data);
   }
 
   copy(source, params) {
