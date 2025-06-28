@@ -191,7 +191,8 @@ export default class SkyFlyLineNode extends BaseNode {
       // mesh.rotation.set(-Math.PI / 2, -Math.PI / 2, -Math.PI / 2);
       mesh.position.set(positionx, this.lineHeight + 64 * this.count * this.lineScale, positionz); // 相机y轴
       mesh.scale.set(this.lineScale, this.lineScale, this.lineScale);
-      mesh.renderOrder = 21;
+      // 不能被云覆盖
+      mesh.renderOrder = 9999;
       mesh.layers.enable(1);
       lineGroup.add(mesh);
     }

@@ -49,8 +49,8 @@ class ShadowManager {
   clearShadow() {
     if (!this.enabled) {
       const lights = this.app?.objectManger?.lightLayer?.children;
+      const _renderer = this.app.renderer;
       if (lights) {
-        const _renderer = this.app.renderer;
         const currentRenderTarget = _renderer.getRenderTarget();
         const activeCubeFace = _renderer.getActiveCubeFace();
         const activeMipmapLevel = _renderer.getActiveMipmapLevel();
@@ -61,6 +61,11 @@ class ShadowManager {
           }
         });
         _renderer.setRenderTarget(currentRenderTarget, activeCubeFace, activeMipmapLevel);
+      }
+      // 兼容太阳光阴影
+      if (this.app?.sky?.sunLight.node && this.app.sky.sunLight.node.castShadow) {
+        _renderer.setRenderTarget(this.app.sky.sunLight.node.shadow.map);
+        _renderer.clear();
       }
     }
   }

@@ -803,7 +803,6 @@ export default class Sky extends EventDispatcher {
 
   offset = new Vector3();
   sunlightSphericalSurfaceMoving(phi) {
-    debugger;
     const { spherical, sunLight, offset } = this;
     spherical.phi = phi;
     offset.setFromSpherical(spherical);

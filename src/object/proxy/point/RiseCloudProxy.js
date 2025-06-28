@@ -137,6 +137,7 @@ export default class RiseCloudProxy extends BaseProxy {
     if (!this.node) {
       const node = this.objects.createNode(data.type);
       this.node = node;
+      this.excludeFromDepthNormal();
       if (node) {
         if (node.isReady()) {
           super.deserialize(data);

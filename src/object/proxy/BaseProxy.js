@@ -3,7 +3,6 @@ import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 import createTween from '../../animation/TweenTool';
 import Base from '../Base';
 
-
 const _v3 = new Vector3();
 
 /**
@@ -172,7 +171,6 @@ class BaseProxy extends Base {
   }
 
   resetStyle(data) {
-
     if (this.hasStyle) {
       // 新添加的模型，需要重置样式
       if ((this.node && this.node.isMesh && !data) || data) {
@@ -181,7 +179,6 @@ class BaseProxy extends Base {
           style.reset(data);
         }
       }
-      
     }
   }
 
@@ -462,6 +459,15 @@ class BaseProxy extends Base {
       });
     }
     return intersect;
+  }
+
+  /**
+   * @description 不参与渲染全局的深度和法线
+   */
+  excludeFromDepthNormal() {
+    this.app.depthNormalRenderer.addIgnoreMeshList(this.node);
+    // 避免未创建
+    setTimeout(() => {}, 0);
   }
 
   clone() {

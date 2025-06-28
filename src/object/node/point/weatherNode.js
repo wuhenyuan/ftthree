@@ -216,6 +216,7 @@ export default class WeatherNode extends BaseNode {
         depthTest: false,
         transparent: true
       });
+      material.alphaTest = 0.5;
       materials.push(material);
     }
     return materials;

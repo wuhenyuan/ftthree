@@ -271,7 +271,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   addIgnoreMeshList(mesh) {
-    if ((mesh && mesh.isMesh && !this._ignoreMeshList.includes(mesh)) || mesh.isProxy) {
+    if (mesh && !this._ignoreMeshList.includes(mesh)) {
       this._ignoreMeshList.push(mesh);
     }
   }
