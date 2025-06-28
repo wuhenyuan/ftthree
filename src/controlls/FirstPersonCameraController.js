@@ -126,6 +126,8 @@ class FirstPersonCameraControl {
       if (isEnabled) this.addEvents();
       else {
         this.onMouseUp();
+        this.camerLocalDirection.x = 0;
+        this.camerLocalDirection.z = 0;
         this.removeEvents();
       }
       if (this.isOctree) this.controls.enabled = isEnabled;
