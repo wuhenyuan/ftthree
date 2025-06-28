@@ -341,7 +341,7 @@ export default class SkyManager extends BaseProxy {
   }
 
   render() {
-    if(!this.sky) return;
+    if (!this.sky) return;
     this.sky.cameraTarget.copy(this.app.camera.orbit.target);
     this.sky.update();
     if (!this.sky || !this.enabled) return;
@@ -772,19 +772,7 @@ export default class SkyManager extends BaseProxy {
         cloud._cloudMesh = null;
       }
     }
-    // 2. 销毁 sky mesh
-    if (this.sky && this.sky._skyMesh) {
-      this.sky._skyMesh.geometry?.dispose?.();
-      this.sky._skyMesh.material?.dispose?.();
-      this.sky._skyMesh.parent?.remove(this.sky._skyMesh);
-      this.sky._skyMesh = null;
-    }
-    // 3. 销毁 atmosphere
-    if (this.sky && this.sky._atmosphere) {
-      // 如果有自定义 dispose 方法可调用
-      this.sky._atmosphere.dispose?.();
-      this.sky._atmosphere = null;
-    }
+    this.sky.dispose();
     // 4. 销毁 fog
     if (this.sky && this.sky._fog) {
       this.sky._fog.dispose?.();
@@ -800,23 +788,12 @@ export default class SkyManager extends BaseProxy {
     if (this.sky && this.sky._capturedCubeCamera) {
       this.sky._capturedCubeCamera = null;
     }
-    if (this.sky && this.sky._capturedCubeTexture) {
-      this.sky._capturedCubeTexture.dispose?.();
-      this.sky._capturedCubeTexture = null;
-    }
 
-    // 8. 移除事件监听
-    // ..
-
-    // 9. 从场景中移除自身
-    if (this.node && this.node.parent) {
-      this.node.parent.remove(this.node);
-    }
+    this.sky.dispose();
     // 10. 清空引用
     this.sky = null;
-    this.dynamicGroup = null;
-    this.node = null;
-    this.sky.dispose();
+    // this.dynamicGroup = null;
+    // this.node = null;
   }
 
   updateDepthBuffer() {
@@ -901,7 +878,6 @@ export default class SkyManager extends BaseProxy {
     this._sunAffectSky = value;
     this.updateSky();
   }
-
 
   get sunAffectSky() {
     return this._sunAffectSky;

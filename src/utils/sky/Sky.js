@@ -720,37 +720,25 @@ export default class Sky extends EventDispatcher {
     // 1. 销毁 cloud
     if (this._cloud) {
       this._cloud.dispose?.(); // todo
-      this._cloud = null;
     }
     // 2. 销毁 atmosphere
     if (this._atmosphere) {
       this._atmosphere.dispose?.();
-      this._atmosphere = null;
     }
     // 3. 销毁 fog
     if (this._fog) {
       this._fog.dispose?.();
-      this._fog = null;
     }
     // 4. 销毁 sky mesh
     if (this._skyMesh) {
       this._skyMesh.geometry?.dispose?.();
       this._skyMesh.material?.dispose?.();
       this._skyMesh.parent?.remove(this._skyMesh);
-      this._skyMesh = null;
     }
     // 5. 销毁 sunLight
     if (this._sunLight && this._sunLight.node) {
       this._sunLight.node.parent?.remove(this._sunLight.node);
       this._sunLight.dispose?.();
-      this._sunLight = null;
-    }
-    // 6. 销毁 sphere
-    if (this.sphere) {
-      this.sphere.geometry?.dispose?.();
-      this.sphere.material?.dispose?.();
-      this.sphere.parent?.remove(this.sphere);
-      this.sphere = null;
     }
     // 7. 销毁捕获相机和贴图
     if (this._capturedCubeCamera) {
@@ -781,29 +769,6 @@ export default class Sky extends EventDispatcher {
       // 这里假设有 addEventListener，需 removeEventListener
       this._depthRenderer.removeEventListener?.(_onAfterRender.type);
     }
-    // 10. 清空其它引用
-    this.scene = null;
-    this.camera = null;
-    this.renderer = null;
-    this.app = null;
-    this._dynamicSkyMaterial = null;
-    this._skyColor = null;
-    this._skyTexture = null;
-    this._sunColor = null;
-    this._starsTexture = null;
-    this._moonColorTexture = null;
-    this._moonNormalTexture = null;
-    this.spherical = null;
-    this._sunDirection = null;
-    this._moonDirection = null;
-    this._cameraTarget = null;
-    this._cameraClip = null;
-    this._skyResolution = null;
-    this._captureResolution = null;
-    this._cameraUp = null;
-    this._captureCameraPosition = null;
-    this._captureCameraTarget = null;
-    this._captureCameraUpVector = null;
   }
 }
 
@@ -897,6 +862,7 @@ Object.defineProperties(Sky.prototype, {
       this._renderForCapture = true;
 
       this._cloud.switch();
+      if (!this._capturedCubeCamera) return;
       this._capturedCubeCamera.update(this.renderer, this._skyMesh);
 
       if (this._cloud.isEnabled()) {

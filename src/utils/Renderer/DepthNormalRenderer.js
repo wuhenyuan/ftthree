@@ -501,6 +501,12 @@ export default class DepthNormalRenderer extends EventDispatcher {
     }
   }
 
+  dispose() {
+    // 清空listen
+    this._listeners = [];
+    this._ignoreMeshList = [];
+  }
+
   getLinearDepthTexture() {
     return this._depthOnlyRT.texture;
   }

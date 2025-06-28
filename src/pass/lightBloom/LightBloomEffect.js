@@ -370,7 +370,7 @@ class BloomEffect extends Pass {
 
   dispose() {
     // eslint-disable-next-line no-restricted-syntax
-    for (const r of this._downSampleTextures) r.dispose();
+    for (const r of this.downSampleTextureRTs) r.dispose();
     // eslint-disable-next-line no-restricted-syntax
     for (const r of this.getTempTextureRT) r.dispose();
     // eslint-disable-next-line no-restricted-syntax
