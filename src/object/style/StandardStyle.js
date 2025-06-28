@@ -501,7 +501,9 @@ export default class StandardStyle extends MaterialStyle {
 
   get emissive() {
     if (!BaseUtils.isValid(this._emissive) && this.object.node?.material?.emissive?.getHexString) {
-      this._emissive = `#${this.object.node.material.emissive.getHexString()}`;
+      this._emissive = `#${this.object.node.material.emissive.getHexString(
+        this.object?.app.renderer.outputColorSpace
+      )}`;
     }
     return this._emissive;
   }
