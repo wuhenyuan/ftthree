@@ -88,6 +88,7 @@ export default class PerspectivePass extends Pass {
     // this.apply(readBuffer.texture, renderer);
     // const width = Math.ceil(readBuffer.texture.image.width / 2);
     // const height = Math.ceil(readBuffer.texture.image.height / 2);
+    if (!this._app.sky.sky) return;
     const { width, height } = readBuffer;
     if (
       width !== this.aerialPerspectivePassLUT.width ||

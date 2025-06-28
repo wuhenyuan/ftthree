@@ -341,6 +341,7 @@ export default class SkyManager extends BaseProxy {
   }
 
   render() {
+    if(!this.sky) return;
     this.sky.cameraTarget.copy(this.app.camera.orbit.target);
     this.sky.update();
     if (!this.sky || !this.enabled) return;
@@ -739,13 +740,83 @@ export default class SkyManager extends BaseProxy {
   }
 
   dispose() {
-    if (this.sky.cloud._worleyNoise) {
-      this.sky.cloud._worleyNoise.dispose();
-      if (this.sky.cloud._worleyNoise.source) {
-        this.sky.cloud._worleyNoise.source.data.data = null;
-        this.sky.cloud._worleyNoise.source.data = null;
+    // 1. 销毁 cloud 相关贴图和 mesh
+    if (this.sky && this.sky.cloud) {
+      const { cloud } = this.sky;
+      // 销毁贴图
+      if (cloud._worleyNoise) {
+        cloud._worleyNoise.dispose();
+        cloud._worleyNoise = null;
+      }
+      if (cloud._perlinNoise) {
+        cloud._perlinNoise.dispose();
+        cloud._perlinNoise = null;
+      }
+      if (cloud._blueNoise) {
+        cloud._blueNoise.dispose?.();
+        cloud._blueNoise = null;
+      }
+      if (cloud._cirrusTexture) {
+        cloud._cirrusTexture.dispose?.();
+        cloud._cirrusTexture = null;
+      }
+      if (cloud._defaultDensityTexture) {
+        cloud._defaultDensityTexture.dispose?.();
+        cloud._defaultDensityTexture = null;
+      }
+      // 销毁 cloud mesh
+      if (cloud._cloudMesh) {
+        cloud._cloudMesh.geometry?.dispose?.();
+        cloud._cloudMesh.material?.dispose?.();
+        cloud._cloudMesh.parent?.remove(cloud._cloudMesh);
+        cloud._cloudMesh = null;
       }
     }
+    // 2. 销毁 sky mesh
+    if (this.sky && this.sky._skyMesh) {
+      this.sky._skyMesh.geometry?.dispose?.();
+      this.sky._skyMesh.material?.dispose?.();
+      this.sky._skyMesh.parent?.remove(this.sky._skyMesh);
+      this.sky._skyMesh = null;
+    }
+    // 3. 销毁 atmosphere
+    if (this.sky && this.sky._atmosphere) {
+      // 如果有自定义 dispose 方法可调用
+      this.sky._atmosphere.dispose?.();
+      this.sky._atmosphere = null;
+    }
+    // 4. 销毁 fog
+    if (this.sky && this.sky._fog) {
+      this.sky._fog.dispose?.();
+      this.sky._fog = null;
+    }
+    // 5. 销毁 sunLight
+    if (this.sky && this.sky._sunLight && this.sky._sunLight.node) {
+      this.sky._sunLight.node.parent?.remove(this.sky._sunLight.node);
+      this.sky._sunLight.dispose?.();
+      this.sky._sunLight = null;
+    }
+    // 6. 销毁捕获相机和贴图
+    if (this.sky && this.sky._capturedCubeCamera) {
+      this.sky._capturedCubeCamera = null;
+    }
+    if (this.sky && this.sky._capturedCubeTexture) {
+      this.sky._capturedCubeTexture.dispose?.();
+      this.sky._capturedCubeTexture = null;
+    }
+
+    // 8. 移除事件监听
+    // ..
+
+    // 9. 从场景中移除自身
+    if (this.node && this.node.parent) {
+      this.node.parent.remove(this.node);
+    }
+    // 10. 清空引用
+    this.sky = null;
+    this.dynamicGroup = null;
+    this.node = null;
+    this.sky.dispose();
   }
 
   updateDepthBuffer() {
@@ -830,6 +901,7 @@ export default class SkyManager extends BaseProxy {
     this._sunAffectSky = value;
     this.updateSky();
   }
+
 
   get sunAffectSky() {
     return this._sunAffectSky;

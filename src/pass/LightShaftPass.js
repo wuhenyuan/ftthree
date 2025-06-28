@@ -317,11 +317,12 @@ export default class LightShaftPass extends Pass {
   }
 
   apply(sourceTexture, renderer) {
-    if (this._isDisposed) return;
+    if (!this._app.sky.sky) return;
     // const camera = scene.activeCamera;
     const camera = this._camera;
     const { sky } = this._app.sky;
     // const sunDirection = scene.skySunDirection || Vector3(0, 1.0, 0);
+    // const sunDirection = sky.sunDirection || Vector3(0, 1.0, 0);
     const { sunDirection } = sky;
     const cameraDirection = this.cameraDir.subVectors(
       this._app.camera.orbit.target,

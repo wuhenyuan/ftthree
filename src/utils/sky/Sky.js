@@ -712,6 +712,99 @@ export default class Sky extends EventDispatcher {
       sunLight.positoin.copy(t).add(offset);
     else sunLight.positoin.copy(t).sub(offset);
   }
+
+  /**
+   * 彻底销毁 Sky 及其相关 three.js 资源
+   */
+  dispose() {
+    // 1. 销毁 cloud
+    if (this._cloud) {
+      this._cloud.dispose?.(); // todo
+      this._cloud = null;
+    }
+    // 2. 销毁 atmosphere
+    if (this._atmosphere) {
+      this._atmosphere.dispose?.();
+      this._atmosphere = null;
+    }
+    // 3. 销毁 fog
+    if (this._fog) {
+      this._fog.dispose?.();
+      this._fog = null;
+    }
+    // 4. 销毁 sky mesh
+    if (this._skyMesh) {
+      this._skyMesh.geometry?.dispose?.();
+      this._skyMesh.material?.dispose?.();
+      this._skyMesh.parent?.remove(this._skyMesh);
+      this._skyMesh = null;
+    }
+    // 5. 销毁 sunLight
+    if (this._sunLight && this._sunLight.node) {
+      this._sunLight.node.parent?.remove(this._sunLight.node);
+      this._sunLight.dispose?.();
+      this._sunLight = null;
+    }
+    // 6. 销毁 sphere
+    if (this.sphere) {
+      this.sphere.geometry?.dispose?.();
+      this.sphere.material?.dispose?.();
+      this.sphere.parent?.remove(this.sphere);
+      this.sphere = null;
+    }
+    // 7. 销毁捕获相机和贴图
+    if (this._capturedCubeCamera) {
+      this._capturedCubeCamera = null;
+    }
+    if (this._capturedCubeTexture) {
+      this._capturedCubeTexture.dispose?.();
+      this._capturedCubeTexture = null;
+    }
+    // if (this.testCapture) {
+    //   this.testCapture.dispose?.();
+    //   this.testCapture = null;
+    // }
+    // if (this.testCamera) {
+    //   this.testCamera = null;
+    // }
+    // 8. 销毁 halfDepthWrapper/halfDepthMap
+    if (this._halfDepthWrapper) {
+      this._halfDepthWrapper.dispose?.();
+      this._halfDepthWrapper = null;
+    }
+    if (this._halfDepthMap) {
+      this._halfDepthMap.dispose?.();
+      this._halfDepthMap = null;
+    }
+    // 9. 解绑事件监听
+    if (this._depthRenderer) {
+      // 这里假设有 addEventListener，需 removeEventListener
+      this._depthRenderer.removeEventListener?.(_onAfterRender.type);
+    }
+    // 10. 清空其它引用
+    this.scene = null;
+    this.camera = null;
+    this.renderer = null;
+    this.app = null;
+    this._dynamicSkyMaterial = null;
+    this._skyColor = null;
+    this._skyTexture = null;
+    this._sunColor = null;
+    this._starsTexture = null;
+    this._moonColorTexture = null;
+    this._moonNormalTexture = null;
+    this.spherical = null;
+    this._sunDirection = null;
+    this._moonDirection = null;
+    this._cameraTarget = null;
+    this._cameraClip = null;
+    this._skyResolution = null;
+    this._captureResolution = null;
+    this._cameraUp = null;
+    this._captureCameraPosition = null;
+    this._captureCameraTarget = null;
+    this._captureCameraUpVector = null;
+  }
 }
 
 Object.defineProperties(Sky.prototype, {
@@ -726,6 +819,7 @@ Object.defineProperties(Sky.prototype, {
       };
       //update需要在depthRenderer.render之前，render在depthRenderer渲染完成之后
       this._depthRenderer.addEventListener(_onAfterRender.type, () => {
+        if (!this.atmosphere) return;
         this._effectRenderer.render(this._halfDepthWrapper, this._halfDepthMap);
         this.atmosphere.render();
         this.cloud?.render();
@@ -805,12 +899,9 @@ Object.defineProperties(Sky.prototype, {
       this._cloud.switch();
       this._capturedCubeCamera.update(this.renderer, this._skyMesh);
 
-      this._cloud.isEnabled() &&
+      if (this._cloud.isEnabled()) {
         this._capturedCubeCamera.update(this.renderer, this._cloud._cloudMesh);
-
-      // console.log(this._skyMesh.parent);
-      // this._capturedCubeCamera.update(this.renderer, this._skyMesh.parent);
-      // this._cloud.captureToTexture(this._capturedCubeCamera, this.renderer);
+      }
       this._cloud.reset();
       this._renderForCapture = false;
       // this.scene.environment = this._capturedCubeTexture.texture;
