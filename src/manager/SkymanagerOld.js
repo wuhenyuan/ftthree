@@ -1,0 +1,137 @@
+import { Vector2, Vector3, Group } from 'three';
+import Sky from '../utils/skyOld';
+import { MathTool } from '../utils';
+
+/**
+ * 天空管理器
+ */
+const Config = {
+  type: 'sky',
+  skyType: 'dynamic', // 动态云
+  cloudType: 1, // 0: 高层云 1: 双层云 2：积云 3：积雨云
+  cloudy: 0.52, // 云层密度 范围[0, 1]
+  speed: 0.04, // 速度 风速 范围[0, 1]
+  angle: 0, // 风向角度 范围[0, 360]
+  enableSunLight: true, // 是否启用太阳光
+  enableCloud: true, // 是否启用云效果
+  time: 9.5, // 时间（单位时） 范围[0, 24] 日出6， 日落18
+  exposure: 1, // 曝光等级
+  height: 1500, // 云层高度
+  thickness: 0.8 // 云厚度 范围[0, 10]
+};
+
+export default class SkyManager {
+  constructor(app, params = {}, publicPath) {
+    this.app = app;
+
+    this.node = new Group();
+    this.node.isSkyGroup = true;
+    this.node.ignoreRaycast = true;
+
+    this.sky = new Sky(
+      this.app.renderer,
+      this.app.scene,
+      this.app.activeCamera,
+      publicPath
+        ? `${publicPath}version-test/assets/scene/skyTextures/`
+        : `./assets/assets/scene/skyTextures/`
+    );
+    this.node.add(this.skyMesh);
+    this.node.add(this.cloudMesh);
+    this.node.add(this.sky.sunLight);
+
+    this.update(params);
+    const { size } = this.app;
+    this.resize(size[0], size[1]);
+
+    this.app.objects.addObject(this);
+
+    this.app.animationManager.regist(
+      `Sky_Render_${MathTool.generateUUID()}`,
+      this.render.bind(this)
+    );
+  }
+
+  set enabled(value) {
+    this._enabled = !!value;
+    this.node.visible = !!value;
+  }
+
+  get enabled() {
+    return this._enabled;
+  }
+
+  render() {
+    if (!this.sky || !this.enabled) return;
+    this.app.objects.entityLayer.visible = false;
+    this.sky.cameraTarget.copy(this.app.camera.orbit.target);
+    this.sky.render();
+    this.app.objects.entityLayer.visible = true;
+  }
+
+  update(config) {
+    const _config = {
+      ...Config,
+      ...config
+    };
+
+    this.enabled = _config.enabled;
+
+    const scaleFactor = 10000.0; // 缩放因子
+
+    this.sky.cloud.cloudType = _config.cloudType;
+    this.sky.cloud.useAdvancedProperties = false;
+    this.sky.cloud.cloudy = _config.cloudy;
+    this.sky.cloud.globalWindSpeed = _config.speed * scaleFactor;
+    this.sky.cloud.verticalShapeWindSpeed = 400.0; // 垂直形状速度
+    this.sky.cloud.verticalErosionWindSpeed = 100.0; // 垂直侵蚀速度
+    this.sky.cloud.windDirection = new Vector2(
+      Math.cos((_config.angle / 180) * Math.PI),
+      -Math.sin((_config.angle / 180) * Math.PI)
+    );
+
+    this.sky.cloud.lowestCloudAltitude = Number(_config.height);
+    this.sky.cloud.cloudThickness = _config.thickness * scaleFactor;
+
+    this.sky.sunLight.visible = !!_config.enableSunLight;
+
+    this.sky.sunLight.lookAt(new Vector3());
+
+    if (_config.enableCloud) {
+      if (_config.skyType === 'dynamic') {
+        this.sky.type = Sky.SKY_DYNAMIC;
+        this.sky.cloud.setEnabled(true);
+      }
+    } else {
+      this.sky.cloud.setEnabled(false);
+    }
+
+    this.sky.dayTime = _config.time;
+    this.sky.autoSun = false;
+    this.sky.numLightSteps = 12;
+
+    this.sky.exposure = _config.exposure;
+  }
+
+  resize(w, h) {
+    if (this.sky) this.sky.resize(w, h);
+  }
+
+  dispose() {
+    if (this.sky.cloud._worleyNoise) {
+      this.sky.cloud._worleyNoise.dispose();
+      if (this.sky.cloud._worleyNoise.source) {
+        this.sky.cloud._worleyNoise.source.data.data = null;
+        this.sky.cloud._worleyNoise.source.data = null;
+      }
+    }
+  }
+
+  get skyMesh() {
+    return this.sky._skyMesh;
+  }
+
+  get cloudMesh() {
+    return this.sky.cloud._cloudMesh;
+  }
+}

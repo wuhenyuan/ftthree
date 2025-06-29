@@ -12,6 +12,7 @@ import PropertiesManager from './PropertiesManager';
 import EffectManager from './EffectManager';
 import HelperManager from './HelperManager';
 import SkyManager from './SkyManager';
+import SkyManagerOld from './SkymanagerOld';
 import ProjectVideoManager from './ProjectVideoManager';
 import MaterialPluginManager from './MaterialPluginManager';
 import KeyframeManager from './KeyframeManager';
@@ -33,5 +34,6 @@ export {
   ProjectVideoManager,
   MaterialPluginManager,
   KeyframeManager,
-  StateManager
+  StateManager,
+  SkyManagerOld
 };

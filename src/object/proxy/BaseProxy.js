@@ -463,9 +463,10 @@ class BaseProxy extends Base {
 
   /**
    * @description 不参与渲染全局的深度和法线
+   * @param {Mesh} mesh
    */
-  excludeFromDepthNormal() {
-    this.app.depthNormalRenderer.addIgnoreMeshList(this.node);
+  excludeFromDepthNormal(mesh) {
+    this.app.depthNormalRenderer.addIgnoreMeshList(mesh ?? this.node ?? this);
     // 避免未创建
     setTimeout(() => {}, 0);
   }

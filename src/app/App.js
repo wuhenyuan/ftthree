@@ -54,6 +54,7 @@ import {
   HelperManager,
   SkyManager,
   ProjectVideoManager,
+  SkyManagerOld,
   KeyframeManager,
   StateManager
 } from '../manager';
@@ -141,6 +142,8 @@ class App {
       this.publishQuality = PublishQuality[this.publishQuality.type];
     }
 
+    this.sceneVersionId = params.sceneVersionId;
+
     this.performance = environment.performance || undefined; // 是否合并或者实例化
 
     this.inputManager = new InputManager(this);
@@ -201,20 +204,25 @@ class App {
 
     this.initShadowRefreshRate(environment.renderer);
 
-    this.skyManager = new SkyManager(
-      this,
-      params.environment.skyCloud,
-      this.publicPath,
-      params.environment.weatherSystem
-    );
-    if (params.environment.weatherSystem) {
-      const { sky, cloud, weather, fogs } = params.environment.weatherSystem;
-      this.skyManager.update({
-        ...sky,
-        ...cloud
-      });
-      this.skyManager.updateGlobalWeatherConfig({ ...fogs, ...weather });
+    if (this.sceneVersionId <= 3) {
+      this.skyManager = new SkyManagerOld(this, params.environment.skyCloud, this.publicPath);
+    } else {
+      this.skyManager = new SkyManager(
+        this,
+        params.environment.skyCloud,
+        this.publicPath,
+        params.environment.weatherSystem
+      );
+      if (params.environment.weatherSystem) {
+        const { sky, cloud, weather, fogs } = params.environment.weatherSystem;
+        this.skyManager.update({
+          ...sky,
+          ...cloud
+        });
+        this.skyManager.updateGlobalWeatherConfig({ ...fogs, ...weather });
+      }
     }
+
     this.initObject(params);
     this.helperManager = new HelperManager(this);
 
@@ -771,7 +779,7 @@ class App {
         .concat(spaceEffect || [])
         .concat(particle);
     }
-    if (weather) {
+    if (weather && this.sceneVersionId >= 4) {
       nonProjectVideoObjects = nonProjectVideoObjects.concat(weather);
     }
 
@@ -1171,7 +1179,10 @@ class App {
       this.backgroundRotationY = opts.backgroundRotationY;
       return;
     }
-    this.sky.enabled = false;
+    // 新版本才强制关闭动态天空盒
+    if (this.sceneVersionId >= 4) {
+      this.sky.enabled = false;
+    }
     switch (opts.type) {
       case 'video':
         if (opts.value) {

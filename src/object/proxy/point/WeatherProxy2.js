@@ -31,7 +31,8 @@ export default class WeatherProxy2 extends BaseProxy {
     this._snowCoverMeshBounding = 0.0;
     this._weatherType = null;
     this._ignoreRaycast = true;
-    this.app.skyManager.addIgnoreMeshList(this);
+    // this.app.skyManager.addIgnoreMeshList(this);
+    this.excludeFromDepthNormal(this);
   }
 
   // 走的初始化
@@ -361,8 +362,15 @@ export default class WeatherProxy2 extends BaseProxy {
       if (key in this && this[key] !== value) {
         if (key === 'weatherType') {
           this[key] = value;
-          
-          const {globalWindDirection,globalWindSpeed,rainCoverStrength,rainStrength,snowCoverStrength,snowStrength} = config
+
+          const {
+            globalWindDirection,
+            globalWindSpeed,
+            rainCoverStrength,
+            rainStrength,
+            snowCoverStrength,
+            snowStrength
+          } = config;
           this.globalWindSpeed = globalWindSpeed;
           this.globalWindDirection = globalWindDirection;
           this.snowStrength = snowStrength;
