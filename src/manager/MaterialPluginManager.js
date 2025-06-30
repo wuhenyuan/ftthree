@@ -1,7 +1,7 @@
 const InjectDefineMapping = {
   CUSTOM_MAIN_BEGIN: `void main() {#inject`,
   CUSTOM_DEFINITIONS: `#injectvoid main() {`,
-  CUSTOM_MAIN_END: '!#inject\\}\\s*$',
+  CUSTOM_MAIN_END: '!#inject}\\s*(//.*)?\\s*$',
   CUSTOM_FRAGMENT_ALPHAHASH_AFTER: '#include <alphahash_fragment>#inject',
   CUSTOM_FRAGMENT_NORMALMAP_AFTER: '#include <normal_fragment_maps>#inject',
   CUSTOM_FRAGMENT_OPAQUE_BEFORE: '#inject#include <opaque_fragment>',
@@ -12,6 +12,8 @@ const InjectDefineMapping = {
   CUSETOM_FRAGMENT_LIGHTS_PHYSICAL: '#include <lights_physical_fragment>#inject',
   CUSETOM_FRAGMENT_COLORFRAGMENT: '#include <color_fragment>#inject',
   CUSETOM_FRAGMENT_FOG: '#include <fog_fragment>#inject',
+  CUSETOM_SNOWCOVER: '#inject#include <fog_vertex>',
+  CUSETOM_VERTEX_FOG: '#include <fog_vertex>#inject',
   CUSETOM_VERTEX_UV: '#include <uv_vertex>#inject',
   CUSETOM_VERTEX_BEGIN_VERTEX: '#include <begin_vertex>#inject'
 };
@@ -101,8 +103,6 @@ export default class MaterialPluginManager {
 
     // 重新绑定 onBeforeCompile
     material.onBeforeCompile = parameters => {
-      // console.log('parameters', parameters); // 确保这里会打印
-
       if (this._previouslyOnBeforeCompile) {
         this._previouslyOnBeforeCompile.call(material, parameters, this._renderer);
       }
@@ -132,8 +132,8 @@ export default class MaterialPluginManager {
       this._handlePluginEventPrepareUniforms(parameters);
       this._handlePluginEventPrepareEffect(parameters);
 
-      // console.log('vertexShader', parameters.vertexShader);
-      // console.log('fragmentShader', parameters.fragmentShader);
+      console.log('vertexShader', parameters.vertexShader);
+      console.log('fragmentShader', parameters.fragmentShader);
     }
   }
 
