@@ -1,56 +1,65 @@
-import { Camera, Vector3 } from 'three';
+import { Camera, Matrix4, Vector3, Group } from 'three';
 import MeshReflectorMaterial from '../../materials/MeshReflectorMaterial';
-import MaterialStyle from './MaterialStyle';
-import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
+// import MaterialStyle from './MaterialStyle';
+import StandardStyle from './StandardStyle';
+import { BaseUtils, ObjectUtils } from '../../utils';
+import { EPS } from '../../constants';
 
-export default class MirrorStyle extends MaterialStyle {
+export default class MirrorStyle extends StandardStyle {
   static type = 'Mirror'; // 样式类型
 
   constructor(object) {
     super(object);
 
+    this.isMirror = true;
+
     this.content = [];
 
-    this._mixBlur = null; // 模糊强度 [0,1];
+    this._mixBlur = null; // 反射模糊强度 [0,1];
     this._mixStrength = null; // 反射强度
     this._mixContrast = null; // 反射对比度
     this._resolution = null; // 非缓冲分辨率，低=更快，高=更好的质量，更慢
     this._mirror = null; // 镜像环境，0 = 纹理颜色，1 = 拾取环境颜色
     this._metalness = null; // 金属度
     this._color = null; // 颜色
+    this._targetId = null; // 目标id 在共享材质时使用
+    this._blurResolution = null; // 模糊分辨率 [宽度，高度] 范围是min:[32-2048] max:[32-2048] , 默认[512, 512]
+    this._depthScale = null; // 深度缩放 0-1， 控制深度的影响，0 表示不使用深度，1 表示最大深度效果。 默认1
+    this._depthThreshold = null; // [min, max]深度范围 min=>[0,2] max=>[0,2]，默认[1,1.4]
+    this._depthToBlurRatioBias = null; // 深度模糊比，远近影响模糊效果，范围[0-1], 默认0.5
 
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
 
-    this.traverse(el => {
-      this.changeMaterial(el, material => {
-        material._getOriginal();
-        if (this.node?.isMesh) {
-          this.saveDefaultMessage(material);
-        }
-      });
-    });
+    // this.traverse(el => {
+    //   this.changeMaterial(el, material => {
+    //     material._getOriginal();
+    //     if (this.node?.isMesh) {
+    //       this.saveDefaultMessage(material);
+    //     }
+    //   });
+    // });
 
     this.applyUpate();
     this.entering = false;
   }
 
-  saveDefaultMessage(material) {
-    const _maps = [`map`];
-    _maps.forEach(key => {
-      if (material[key] && material[key].isTexture) {
-        this[`_${key}`] = 'default'; // 材质默认贴图，未被更改过标识
-        if (this._defaultFlipY === null) {  // 记录默认的贴图翻转
-          this._defaultFlipY = material[key].flipY;
-        }
-      }
-    });
-  }
+  // saveDefaultMessage(material) {
+  //   const _maps = [`map`];
+  //   _maps.forEach(key => {
+  //     if (material[key] && material[key].isTexture) {
+  //       this[`_${key}`] = 'default'; // 材质默认贴图，未被更改过标识
+  //       if (this._defaultFlipY === null) {  // 记录默认的贴图翻转
+  //         this._defaultFlipY = material[key].flipY;
+  //       }
+  //     }
+  //   });
+  // }
 
   reset(data) {
     super.reset(data);
     this.resetProperties(
-      ['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror', 'metalness', 'color'],
+      ['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror', 'targetId'],
       data
     );
   }
@@ -65,35 +74,55 @@ export default class MirrorStyle extends MaterialStyle {
     this.entering = true;
   }
 
+  set targetId(value) {
+    this._targetId = value;
+
+    if (BaseUtils.isValid(this._targetId) && this.node._reflector && this.objects.length > 1) {
+      const target = this.objects.find(el => el.id === this._targetId);
+      if (target) {
+        this.adjustNormal(target.node, this.node._reflector);
+
+        this.unshiftObject(target);
+      } else {
+        this._targetId = null;
+      }
+    } else {
+      this._targetId = null;
+    }
+  }
+
+  get targetId() {
+    return this._targetId;
+  }
+
   // 材质转换
   materialConvert(target) {
     const _reflector = target._reflector || this.node._reflector;
     if (!target._default) return;
     if (!_reflector) {
-      target.geometry.computeVertexNormals();
-      const normal = new Vector3()
-        .fromBufferAttribute(target.geometry.attributes.normal, 0)
-        .normalize();
       const material = new MeshReflectorMaterial(
         this.object.app.renderer,
         this.object.app.activeCamera,
         this.object.app.scene,
         target,
         {
-          mixBlur: 0.5, // 混合模糊 [0,1]
+          mixBlur: 1, // 混合模糊 [0,1]
           mixStrength: 1.5, // 反射强度
           mixContrast: 1.0, // 反射对比
-          resolution: 256, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
-          blur: [400, 100], // 模糊地面反射(宽度，高度)，0跳过模糊
-          minDepthThreshold: 0.7, // 深度纹理插值的下边缘(默认= 0)
-          maxDepthThreshold: 1.0, // 深度纹理插值的上边缘(默认= 0)
-          depthScale: 1, // 深度 区间[0.0001,1] 缩放深度因子(0 =无深度，默认值= 0)
-          planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
+          resolution: 1024, // 非缓冲分辨率，低=更快，高=更好的质量，更慢
+          blur: [512, 512], // 模糊地面反射(宽度，高度)，0跳过模糊
+          minDepthThreshold: 1.0, // 深度纹理插值的下边缘(默认= 0)
+          maxDepthThreshold: 1.4, // 深度纹理插值的上边缘(默认= 0)
+          depthScale: 1, // 控制深度的影响，0 表示不使用深度，1 表示最大深度效果。
+          // planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
           bufferSamples: 8,
-          depthToBlurRatioBias: 0.25
+          depthToBlurRatioBias: 0.5
         }
         // this.editor?.viewer?.composer?.bloomComposer
       );
+
+      // target.geometry.computeVertexNormals();
+      this.adjustNormal(target, { material });
 
       material.parent = target;
 
@@ -101,23 +130,87 @@ export default class MirrorStyle extends MaterialStyle {
       material._original = target._default?._getOriginal();
       material.setValues(target._default);
       material.defines = defines;
-      material.metalness = 0.6;
-      material.roughness = 1.0;
+      // material.metalness = 0.6;
+      // material.roughness = 1.0;
 
       if (material.kawaseBlurPass && !material.kawaseBlurPass.camera.isCamera) {
         material.kawaseBlurPass.camera = new Camera();
       }
-
-      target._reflector = { material };
 
       this.object.app.volumeLightRenderer.registerMaterial(target._reflector.material);
 
       this.content.push(target._reflector);
     }
     if (!target._reflector) target._reflector = _reflector; // 共享材质处理
+    if (!this._targetId) this._targetId = target.userData.__pId;
 
     target._reflector.material.visible = true;
     target.material = target._reflector.material;
+  }
+
+  adjustNormal(target, _reflector) {
+    const normal = new Vector3()
+      .fromBufferAttribute(target.geometry.attributes.normal, 0)
+      .normalize();
+
+    this.adjustTranslate(target, normal);
+
+    if (_reflector) {
+      // eslint-disable-next-line no-param-reassign
+      _reflector.material.planeNormal = normal;
+      // eslint-disable-next-line no-param-reassign
+      _reflector.material.parent = target;
+
+      target._reflector = _reflector;
+    }
+  }
+
+  // 调整偏移 解决反射偏差问题
+  adjustTranslate(target, normal) {
+    if (target.geometry?._signAdjustTranslate) return;
+    target.geometry._signAdjustTranslate = true;
+    target.geometry.computeBoundingBox();
+    const size = target.geometry.boundingBox.getSize(new Vector3());
+    const dimensions = ['x', 'y', 'z'];
+    const minDimension = dimensions.reduce(
+      (min, dim) => (size[dim] < size[min] ? dim : min),
+      dimensions[0]
+    );
+
+    const offset = target.geometry.boundingBox.min[minDimension];
+
+    if (size[minDimension] < EPS) {
+      const _normal = normal.clone().multiplyScalar(offset * -1);
+      const _m1 = new Matrix4().makeTranslation(_normal);
+      target.geometry.applyMatrix4(_m1);
+
+      if (target.geometry.boundsTree) {
+        target.geometry.computeBoundsTree();
+      }
+
+      const _normalW = ObjectUtils.utilsDirLocalToWorld(normal.clone().normalize(), target);
+
+      const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
+
+      const proxy = this.object.app.getObjectById(target.userData.__pId);
+
+      if (proxy) {
+        // const { position } = proxy;
+        _normalL.multiplyScalar(offset);
+        target.__tempTranslateGroup = new Group();
+        target.__tempTranslateGroup.name = '__tempTranslateGroup';
+        const { parent } = target;
+        parent.add(target.__tempTranslateGroup);
+        target.__tempTranslateGroup.add(target);
+        target.__tempTranslateGroup.position.copy(_normalL);
+        // 直接修改代码的坐标 会导致恢复的时候两次偏移导致坐标错乱
+        // proxy.position = [
+        //   position[0] + _normalL.x,
+        //   position[1] + _normalL.y,
+        //   position[2] + _normalL.z
+        // ];
+      }
+    }
   }
 
   // 材质被切换后处理
@@ -127,6 +220,7 @@ export default class MirrorStyle extends MaterialStyle {
     });
 
     this.entering = false;
+    this.targetId = null;
   }
 
   /**
@@ -194,45 +288,46 @@ export default class MirrorStyle extends MaterialStyle {
   }
 
   applyCommonProperty(material, property, value) {
+    super.applyCommonProperty(material, property, value);
     const _value = value;
     // const _value = value || material._getOriginal().reflectorProps.value;
     if (_value === undefined) return;
     if (material.reflectorProps && material.reflectorProps[property] !== undefined) {
       material.reflectorProps[property] = _value;
 
-      if (property === 'mixBlur') {
-        if (value === 1.0) {
-          material.reflectorProps.minDepthThreshold = 0.01;
-          material.reflectorProps.maxDepthThreshold = 0.01;
-        } else {
-          material.reflectorProps.minDepthThreshold = 0.7;
-          material.reflectorProps.maxDepthThreshold = 1.0;
-        }
-      }
+      // if (property === 'mixBlur') {
+      //   if (value === 1.0) {
+      //     material.reflectorProps.minDepthThreshold = 0.01;
+      //     material.reflectorProps.maxDepthThreshold = 0.01;
+      //   } else {
+      //     material.reflectorProps.minDepthThreshold = 0.7;
+      //     material.reflectorProps.maxDepthThreshold = 1.0;
+      //   }
+      // }
     }
   }
 
-  /**
-   * @description 设置/获取金属度
-   * @param {number} value - 金属强度[0, 1]
-   */
-  set metalness(value) {
-    const _value = MathTool.clamp(BaseUtils.parseFloat(value), 0, 1);
-    if (this._metalness === value) return;
-    this._metalness = value;
+  // /**
+  //  * @description 设置/获取金属度
+  //  * @param {number} value - 金属强度[0, 1]
+  //  */
+  // set metalness(value) {
+  //   const _value = MathTool.clamp(BaseUtils.parseFloat(value), 0, 1);
+  //   if (this._metalness === value) return;
+  //   this._metalness = value;
 
-    this.traverse(el => {
-      if (!el.userData?.skipStyle) {
-        this.changeMaterial(el, material => {
-          material.metalness = _value;
-        });
-      }
-    });
-  }
+  //   this.traverse(el => {
+  //     if (!el.userData?.skipStyle) {
+  //       this.changeMaterial(el, material => {
+  //         material.metalness = _value;
+  //       });
+  //     }
+  //   });
+  // }
 
-  get metalness() {
-    return this._metalness || this.object.node?.material?.metalness;
-  }
+  // get metalness() {
+  //   return this._metalness || this.object.node?.material?.metalness;
+  // }
 
   /**
    * @description 设置/获取镜面效果分辨率
@@ -252,7 +347,7 @@ export default class MirrorStyle extends MaterialStyle {
             material.fbo1.depthTexture.image.height = value;
           }
           if (material.fbo2) material.fbo2.setSize(_value, _value);
-          material.kawaseBlurPass.setSize(400, 100);
+          // material.kawaseBlurPass.setSize(400, 100);
         });
       }
     });
@@ -262,12 +357,98 @@ export default class MirrorStyle extends MaterialStyle {
     return this._resolution;
   }
 
-  applyColor(material, color) {
-    if (!material) return;
-    if (!color) return;
-    if (material.color && material.color.isColor) {
-      material.color.copy(color);
-    }
+  set blurResolution(value) {
+    if (!BaseUtils.isArray(value)) return;
+    if (
+      BaseUtils.isArray(value) &&
+      BaseUtils.isArray(this._blurResolution) &&
+      this._blurResolution[0] === value[0] &&
+      this._blurResolution[1] === value[1]
+    )
+      return;
+    this._blurResolution = value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          material.setBlurSize(this._blurResolution);
+        });
+      }
+    });
+  }
+
+  get blurResolution() {
+    return this._blurResolution || this.object.node?.material?._blur;
+  }
+
+  /**
+   * @description 设置/获取镜面效果深度缩放，控制深度的影响，0 表示不使用深度，1 表示最大深度效果。
+   * @param {number} value - 深度缩放 范围[0,1]
+   */
+  set depthScale(value) {
+    if (this._depthScale === value) return;
+    const _value = BaseUtils.parseFloat(value);
+
+    this._depthScale = _value;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          material.setDepthScale(this._depthScale);
+        });
+      }
+    });
+  }
+
+  get depthScale() {
+    return this._depthScale || this.object.node?.material?.reflectorProps.depthScale;
+  }
+
+  /**
+   * @description 设置/获取镜面效果深度模糊比 这个参数决定了深度信息对模糊效果的影响强度，控制了当物体更远离镜面时，模糊效果的强度。
+   * @param {number} value - 深度缩放 范围[0,1]
+   */
+  set depthToBlurRatioBias(value) {
+    if (this._depthToBlurRatioBias === value) return;
+    const _value = BaseUtils.parseFloat(value);
+
+    this._depthToBlurRatioBias = _value;
+
+    this.handleCommonProperty('depthToBlurRatioBias', this._depthToBlurRatioBias);
+  }
+
+  get depthToBlurRatioBias() {
+    return (
+      this._depthToBlurRatioBias || this.object.node?.material?.reflectorProps.depthToBlurRatioBias
+    );
+  }
+
+  /**
+   * @description 设置/获取镜面效果深度范围
+   * @param {number} value - 深度范围 min=>[0,2] max=>[0,2]
+   */
+  set depthThreshold(value) {
+    if (!BaseUtils.isArray(value)) return;
+    if (
+      BaseUtils.isArray(value) &&
+      BaseUtils.isArray(this._blur) &&
+      this._blur[0] === value[0] &&
+      this._blur[1] === value[1]
+    )
+      return;
+    this._depthThreshold = value;
+
+    this.handleCommonProperty('minDepthThreshold', this._depthThreshold[0]);
+    this.handleCommonProperty('maxDepthThreshold', this._depthThreshold[1]);
+  }
+
+  get depthThreshold() {
+    return (
+      this._depthThreshold || [
+        this.object.node?.material?.reflectorProps.minDepthThreshold,
+        this.object.node?.material?.reflectorProps.maxDepthThreshold
+      ]
+    );
   }
 
   applyUpate() {

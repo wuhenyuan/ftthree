@@ -469,8 +469,8 @@ class ObjectUtils {
     let box = this.utilsGetBox(object, o => o.isContentText || excludeTest(o), undefined, true);
 
     if (object.isGroupNode) {
-      const tempBox = object.boxLocal.clone()
-      object.generateMultipleSelectBoxLocal(object.__children,tempBox);
+      const tempBox = object.boxLocal.clone();
+      object.generateMultipleSelectBoxLocal(object.__children, tempBox);
       box = tempBox;
     }
 
@@ -1387,6 +1387,16 @@ class ObjectUtils {
       .localToWorld(dir)
       .sub(object.localToWorld(new Vector3(0, 0, 0)))
       .normalize();
+  }
+
+  /**
+   * 世界方向转换为物体方向
+   *
+   * @param dir
+   * @param object
+   */
+  static utilsDirWorldToLocal(dir, object) {
+    return object.worldToLocal(dir).sub(object.worldToLocal(_v3)).normalize();
   }
 
   /**
