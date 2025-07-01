@@ -185,7 +185,7 @@ class FirstPersonCameraControl {
     this.euler.x = Math.min(0.8, Math.max(-1, tempX));
     this.camera.quaternion.setFromEuler(this.euler);
     const direction = new Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion).normalize();
-    const distance = 10;
+    const distance = 100;
     this.cameraControl.controls.target = this.camera.position.clone().add(direction.multiplyScalar(distance));
     this.prevMouseX = event.screenX;
     this.prevMouseY = event.screenY;
