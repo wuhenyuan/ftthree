@@ -38,6 +38,10 @@ class ShadowManager {
       this.renderer.shadowMap.enabled = this.enabled;
       this.renderer.shadowMap.type = PCFSoftShadowMap;
     }
+    // 防止关闭阴影状态调用render函数重新开启无效
+    if (value && this.app.renderCamera) {
+      this.renderer.render(this.app.scene, this.app.activeCamera);
+    }
     this.clearShadow();
   }
 
