@@ -121,7 +121,7 @@ export default class RainCover extends MaterialPluginBase {
                 varying vec3 vCoverViewPosition;  // 用来计算视角方向
           #endif
         `,
-        CUSTOM_MAIN_END: `
+        CUSETOM_SNOWCOVER: `
           #ifdef RAINCOVER
             vCoverWorldPosition = vec3(modelMatrix * vec4(position.xyz, 1.0));
             vCoverNormal = normalize( ( modelMatrix * vec4( normal, 0.0) ).xyz );

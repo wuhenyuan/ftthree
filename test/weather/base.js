@@ -7,7 +7,7 @@ import App from '../../src/App/App';
 // import config from './config/testBloom.js';
 // import config from './config/kuangshan.js';
 import config from './config/gtaoConfig.js';
-import { SparkControls, SplatMesh } from '@sparkjsdev/spark';
+// import { SparkControls, SplatMesh } from '@sparkjsdev/spark';
 // import config from './config/samples.js';
 
 import GUI from 'lil-gui';
@@ -30,11 +30,11 @@ const update = () => {
 };
 app.animationManager.regist(`111stats`, update);
 
-const butterfly = new SplatMesh({ url: '/butterfly.spz' });
-butterfly.quaternion.set(1, 0, 0, 0);
-butterfly.position.set(0, 0, -1);
-butterfly.scale.set(10, 10, 10);
-app.scene.add(butterfly);
+// const butterfly = new SplatMesh({ url: '/butterfly.spz' });
+// butterfly.quaternion.set(1, 0, 0, 0);
+// butterfly.position.set(0, 0, -1);
+// butterfly.scale.set(10, 10, 10);
+// app.scene.add(butterfly);
 
 
 // app.camera.position = [1262.9679402318725, 550.8018787183393, 800.9456606323963];

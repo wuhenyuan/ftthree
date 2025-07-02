@@ -1683,7 +1683,7 @@ index 25fcfa2..4e90f43 100644
  
  export { DRACOLoader };
 diff --git a/node_modules/three/examples/jsm/loaders/GLTFLoader.js b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
-index 8436a3d..aceedc0 100644
+index 8436a3d..858e53b 100644
 --- a/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 +++ b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 @@ -91,6 +91,13 @@ class GLTFLoader extends Loader {
@@ -1708,26 +1708,6 @@ index 8436a3d..aceedc0 100644
  
  			for ( let i = 0; i < json.extensionsUsed.length; ++ i ) {
  
-@@ -2470,15 +2478,15 @@ class GLTFParser {
- 
- 		}
- 
--		if ( typeof createImageBitmap === 'undefined' || isSafari || ( isFirefox && firefoxVersion < 98 ) ) {
-+		// if ( typeof createImageBitmap === 'undefined' || isSafari || ( isFirefox && firefoxVersion < 98 ) ) {
- 
- 			this.textureLoader = new TextureLoader( this.options.manager );
- 
--		} else {
-+		// } else {
- 
--			this.textureLoader = new ImageBitmapLoader( this.options.manager );
-+		// 	this.textureLoader = new ImageBitmapLoader( this.options.manager );
- 
--		}
-+		// }
- 
- 		this.textureLoader.setCrossOrigin( this.options.crossOrigin );
- 		this.textureLoader.setRequestHeader( this.options.requestHeader );
 diff --git a/node_modules/three/examples/jsm/loaders/KTX2Loader.js b/node_modules/three/examples/jsm/loaders/KTX2Loader.js
 index 3a2c1ca..b11ae74 100644
 --- a/node_modules/three/examples/jsm/loaders/KTX2Loader.js

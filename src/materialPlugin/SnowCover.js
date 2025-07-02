@@ -103,7 +103,7 @@ export default class SnowCover extends MaterialPluginBase {
              varying vec3 vSnowCoverNormal;
           #endif
         `,
-        CUSTOM_MAIN_END: `
+        CUSETOM_SNOWCOVER: `
           #ifdef SNOWCOVER 
             vSnowCoverWorldPosition = vec3(modelMatrix * vec4(position.xyz, 1.0));
             vSnowCoverNormal = normalize( ( modelMatrix * vec4( normal, 0.0) ).xyz );

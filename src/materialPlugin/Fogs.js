@@ -177,7 +177,7 @@ export default class Fogs extends MaterialPluginBase {
               varying mat4 vViewProjectionForFog;
           #endif
         `,
-        CUSTOM_MAIN_END: `
+        CUSETOM_VERTEX_FOG: `
           #ifdef FOGS
             vFogsDepth = - mvPosition.z;
             vFogsWorldPosition = vec3(modelMatrix * vec4(position.xyz, 1.0));
@@ -427,7 +427,7 @@ export default class Fogs extends MaterialPluginBase {
               }
           #endif
         `,
-        CUSTOM_MAIN_END: `
+        CUSETOM_FRAGMENT_FOG: `
           #ifdef FOGS
             vec3 worldPositionRelativeToCamera = vFogsWorldPosition - cameraPosition;
             vec4 highpFogColor = calculateHeightFog(worldPositionRelativeToCamera);
