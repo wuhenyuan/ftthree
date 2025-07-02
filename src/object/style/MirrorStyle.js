@@ -133,6 +133,11 @@ export default class MirrorStyle extends StandardStyle {
       // material.metalness = 0.6;
       // material.roughness = 1.0;
 
+      // 清理所有贴图属性，防止残留
+      ['map', 'normalMap'].forEach(key => {
+        if (material[key]) material[key] = null;
+      });
+
       if (material.kawaseBlurPass && !material.kawaseBlurPass.camera.isCamera) {
         material.kawaseBlurPass.camera = new Camera();
       }

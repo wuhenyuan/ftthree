@@ -6,7 +6,6 @@ import RevealProxy from './RevealProxy';
 import { BaseUtils, ObjectUtils } from '../../utils';
 import { Layers as LayerEnum } from '../../enum';
 import RegisterMaterialPlugin from '../../materialPlugin/index';
-import { _sceneLoadingEvent } from '../../events';
 
 /**
  * 样式类型集
@@ -25,7 +24,6 @@ export const StyleTypes = [
 
 /**
  * 基于节点的效果控制
- *
  */
 export default class EffectProxy extends RevealProxy {
   constructor(app, params) {
