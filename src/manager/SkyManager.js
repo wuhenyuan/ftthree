@@ -442,8 +442,8 @@ export default class SkyManager extends BaseProxy {
     } else {
       cloud.windSpeed = globalWindSpeed;
       cloud.windDirection = new Vector2(
-        Math.cos(globalWindDirection / 180) * Math.PI,
-        Math.sin(globalWindDirection / 180) * Math.PI
+        Math.cos((globalWindDirection / 180) * Math.PI),
+        Math.sin((globalWindDirection / 180) * Math.PI)
       );
     }
 

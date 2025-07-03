@@ -41,6 +41,8 @@ class ShadowManager {
     // 防止关闭阴影状态调用render函数重新开启无效
     if (value && this.app.renderCamera) {
       this.renderer.render(this.app.scene, this.app.activeCamera);
+      // 防止开启泛光切换阴影时候闪烁
+      this.app.EffectManager.composer.render();
     }
     this.clearShadow();
   }

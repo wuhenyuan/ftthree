@@ -488,7 +488,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
         this.currentmaterialCache = this._depthMaterialCache;
         this.currentRenderTarget = this._depthOnlyRT;
         break;
-      default:
+      case RENDER_MODE.Both:
         this.enableDepthBuffer = true;
         this.enableNormalBuffer = true;
         this.currentMaterial = this.baseDepthMaterial;
@@ -497,6 +497,16 @@ export default class DepthNormalRenderer extends EventDispatcher {
           this._depthNormalMRT = this._createMRT();
         }
         this.currentRenderTarget = this._depthNormalMRT;
+        break;
+      default:
+        this.enableDepthBuffer = false;
+        this.enableNormalBuffer = false;
+        // this.currentMaterial = this.baseDepthMaterial;
+        // this.currentmaterialCache = this._mrtMaterialCache;
+        // if (!this._depthNormalMRT) {
+        // this._depthNormalMRT = this._createMRT();
+        // }
+        // this.currentRenderTarget = this._depthNormalMRT;
         break;
     }
   }
