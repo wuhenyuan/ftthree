@@ -174,6 +174,15 @@ export default class Simple3D {
     };
   }
 
+  resize(w, h) {
+    this.domElement.style.width = `${w}px`;
+    this.domElement.style.height = `${h}px`;
+    this.domElement.style.backgroundSize = `${w * this.frames}px ${h}px`;
+    this.spriteWidth = w * this.frames; // 拼接大图的总宽度 (单帧宽度 * 帧数)
+    this.frameWidth = this.spriteWidth / this.frames; // 每一帧的宽度
+    this.offset = this.frameWidth / 50;
+  }
+
   onPointerDown(e) {
     this.app.inputManager.onPointerDown(e);
     this.isDragging = true;
