@@ -24,7 +24,7 @@ export default class MirrorStyle extends StandardStyle {
     this._color = null; // 颜色
     this._targetId = null; // 目标id 在共享材质时使用
     this._blurResolution = null; // 模糊分辨率 [宽度，高度] 范围是min:[32-2048] max:[32-2048] , 默认[512, 512]
-    this._depthScale = null; // 深度缩放 0-1， 控制深度的影响，0 表示不使用深度，1 表示最大深度效果。 默认1
+    this._depthScale = null;  // 深度缩放 0-1， 控制深度的影响，0 表示不使用深度，1 表示最大深度效果。 默认1
     this._depthThreshold = null; // [min, max]深度范围 min=>[0,2] max=>[0,2]，默认[1,1.4]
     this._depthToBlurRatioBias = null; // 深度模糊比，远近影响模糊效果，范围[0-1], 默认0.5
 
@@ -133,6 +133,7 @@ export default class MirrorStyle extends StandardStyle {
       // material.metalness = 0.6;
       // material.roughness = 1.0;
 
+
       if (material.kawaseBlurPass && !material.kawaseBlurPass.camera.isCamera) {
         material.kawaseBlurPass.camera = new Camera();
       }
@@ -199,8 +200,8 @@ export default class MirrorStyle extends StandardStyle {
         _normalL.multiplyScalar(offset);
         target.__tempTranslateGroup = new Group();
         target.__tempTranslateGroup.name = '__tempTranslateGroup';
-        const { parent } = target;
-        parent.add(target.__tempTranslateGroup);
+        const {parent} = target;
+        parent.add(target.__tempTranslateGroup); 
         target.__tempTranslateGroup.add(target);
         target.__tempTranslateGroup.position.copy(_normalL);
         // 直接修改代码的坐标 会导致恢复的时候两次偏移导致坐标错乱
@@ -418,9 +419,7 @@ export default class MirrorStyle extends StandardStyle {
   }
 
   get depthToBlurRatioBias() {
-    return (
-      this._depthToBlurRatioBias || this.object.node?.material?.reflectorProps.depthToBlurRatioBias
-    );
+    return this._depthToBlurRatioBias || this.object.node?.material?.reflectorProps.depthToBlurRatioBias;
   }
 
   /**
@@ -440,16 +439,12 @@ export default class MirrorStyle extends StandardStyle {
 
     this.handleCommonProperty('minDepthThreshold', this._depthThreshold[0]);
     this.handleCommonProperty('maxDepthThreshold', this._depthThreshold[1]);
-  }
+    }
 
   get depthThreshold() {
-    return (
-      this._depthThreshold || [
-        this.object.node?.material?.reflectorProps.minDepthThreshold,
-        this.object.node?.material?.reflectorProps.maxDepthThreshold
-      ]
-    );
+    return this._depthThreshold || [this.object.node?.material?.reflectorProps.minDepthThreshold, this.object.node?.material?.reflectorProps.maxDepthThreshold];
   }
+
 
   applyUpate() {
     if (!this.signRegistUpdate) {
