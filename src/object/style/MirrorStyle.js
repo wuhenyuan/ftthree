@@ -154,7 +154,7 @@ export default class MirrorStyle extends StandardStyle {
       .fromBufferAttribute(target.geometry.attributes.normal, 0)
       .normalize();
 
-    this.adjustTranslate(target, normal);
+    this.adjustTranslate(target);
 
     if (_reflector) {
       // eslint-disable-next-line no-param-reassign
@@ -167,12 +167,13 @@ export default class MirrorStyle extends StandardStyle {
   }
 
   // 调整偏移 解决反射偏差问题
-  adjustTranslate(target, normal) {
+  adjustTranslate(target) {
     if (target.geometry?._signAdjustTranslate) return;
     target.geometry._signAdjustTranslate = true;
     target.geometry.computeBoundingBox();
     const size = target.geometry.boundingBox.getSize(new Vector3());
     const dimensions = ['x', 'y', 'z'];
+    // 查找尺寸最小维度
     const minDimension = dimensions.reduce(
       (min, dim) => (size[dim] < size[min] ? dim : min),
       dimensions[0]
@@ -181,15 +182,15 @@ export default class MirrorStyle extends StandardStyle {
     const offset = target.geometry.boundingBox.min[minDimension];
 
     if (size[minDimension] < EPS) {
-      const _normal = normal.clone().multiplyScalar(offset * -1);
-      const _m1 = new Matrix4().makeTranslation(_normal);
-      target.geometry.applyMatrix4(_m1);
+      const translation = new Vector3();
+      translation[minDimension] = -offset;
+      target.geometry.translate(translation.x, translation.y, translation.z);
 
       if (target.geometry.boundsTree) {
         target.geometry.computeBoundsTree();
       }
 
-      const _normalW = ObjectUtils.utilsDirLocalToWorld(normal.clone().normalize(), target);
+      const _normalW = ObjectUtils.utilsDirLocalToWorld(translation.clone().normalize(), target);
 
       const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
 
