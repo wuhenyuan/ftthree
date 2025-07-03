@@ -65,6 +65,7 @@ export default class Simple3D {
    * @param {boolean} value - 轻3d开关
    */
   set enabled(value) {
+    if (this._enabled === value) return;
     this._enabled = !!value;
     if (value) {
       this.app.renderer.domElement.parentNode.parentNode.appendChild(this.domElement);
