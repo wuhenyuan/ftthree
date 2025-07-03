@@ -176,8 +176,16 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     this.fbo3 = fbo3;
 
     this.kawaseBlurPass = new POSTPROCESSING.KawaseBlurPass();
-    this.kawaseBlurPass.setSize(blur[0], blur[1]);
+
+    this.setBlurSize(blur);
   }
+  
+
+  setBlurSize(blur) {
+    this.kawaseBlurPass.setSize(blur[0], blur[1]);
+    this._blur = blur;
+  }
+
 
   beforeRender() {
     if (!this.parent) return;
