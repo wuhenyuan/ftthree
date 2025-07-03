@@ -402,7 +402,7 @@ class App {
         effectManagerEnable = scope.EffectManager.enable;
         axesVisible = scope.helperManager.axes.visible;
         scope.EffectManager.enable = false;
-        scope.helperManager.axes.visible = false;
+        // scope.helperManager.axes.visible = false;
         scope.renderer.domElement.parentNode.style.display = `none`;
         scope.CSS3DRenderer.domElement.style.zIndex = 1;
       } else {
