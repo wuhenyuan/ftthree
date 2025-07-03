@@ -179,13 +179,24 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
 
     this.setBlurSize(blur);
   }
-  
 
   setBlurSize(blur) {
     this.kawaseBlurPass.setSize(blur[0], blur[1]);
     this._blur = blur;
   }
 
+  setDepthScale(value) {
+    this.reflectorProps.depthScale = value;
+
+    if (this.reflectorProps.depthScale > 0) {
+      this.reflectorProps['defines-USE_DISTORTION'] = undefined;
+      this.defines.USE_DEPTH = undefined;
+    } else {
+      this.reflectorProps['defines-USE_DISTORTION'] = '';
+      this.defines.USE_DEPTH = '';
+    }
+    this.needsUpdate = true;
+  }
 
   beforeRender() {
     if (!this.parent) return;
@@ -316,8 +327,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     const currentShadowAutoUpdate = this.gl.shadowMap.autoUpdate;
     this.beforeRender();
 
-    if (this.bloomComposer)
-      this.readyToBloom();
+    if (this.bloomComposer) this.readyToBloom();
 
     this.gl.xr.enabled = false;
     this.gl.shadowMap.autoUpdate = false;
@@ -421,7 +431,7 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
         vec4 normalColor = texture2D(normalMap, vUv * normalScale);
         vec3 my_normal = normalize( vec3( normalColor.r * 2.0 - 1.0, normalColor.b,  normalColor.g * 2.0 - 1.0 ) );
         vec3 coord = new_vUv.xyz / new_vUv.w;
-        normal_uv = coord.xy + coord.z * my_normal.xz * 0.05;
+        normal_uv = coord.xy + coord.z * my_normal.xz * 0.02;
         vec4 base_normal = texture2D(tDiffuse, normal_uv);
         vec4 blur_normal = texture2D(tDiffuseBlur, normal_uv);
         // vec4 baseBloom_normal = texture2D(bloomTexture, normal_uv);
@@ -465,6 +475,13 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       newMerge.r = (merge.r - 0.5) * mixContrast + 0.5;
       newMerge.g = (merge.g - 0.5) * mixContrast + 0.5;
       newMerge.b = (merge.b - 0.5) * mixContrast + 0.5;
+          vec3 defaultColor = vec3(0.02, 0.02, 0.02); // 不全黑的颜色
+      float threshold = 0.02; // 阈值
+
+      // 检查每个通道是否都接近零
+      if (diffuseColor.r < threshold && diffuseColor.g < threshold && diffuseColor.b < threshold) {
+          diffuseColor.rgb = defaultColor; // 如果接近黑色，赋予默认颜色
+      }
       diffuseColor.rgb = diffuseColor.rgb * ((1.0 - min(1.0, mirror)) + newMerge.rgb * mixStrength);
       if (useBloom == 1.) {
         // diffuseColor = diffuseColor + vec4(0.5) * mergeBloom;
