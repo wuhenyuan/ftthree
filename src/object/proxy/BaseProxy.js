@@ -176,6 +176,8 @@ class BaseProxy extends Base {
       if ((this.node && this.node.isMesh && !data) || data) {
         const { style } = this;
         if (data) {
+          // 共享材质的情况无需多次更新 
+          if (style.objects.length > 1) return; 
           style.reset(data);
         }
       }

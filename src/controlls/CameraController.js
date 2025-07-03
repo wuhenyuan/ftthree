@@ -366,12 +366,21 @@ class CameraController extends BaseController {
   }
 
   orbitChange(event) {
-    const sphericalDelta = this.orbit.getSphericalDelta();
-    const panOffset = this.orbit.getPanOffset();
-    if (Math.abs(sphericalDelta.theta) > 0.08 || Math.abs(sphericalDelta.phi) > 0.08 || !this.enableDamping || panOffset.length() > 1) {
+    if (this._hasChanged()) {
       this.app.input.signControlState(true);
       this.rangeRestraint(event);
     }
+  }
+
+  _hasChanged() {
+    const sphericalDelta = this.orbit.getSphericalDelta();
+    const panOffset = this.orbit.getPanOffset();
+    return (
+      Math.abs(sphericalDelta.theta) > 0.08 ||
+      Math.abs(sphericalDelta.phi) > 0.08 ||
+      !this.enableDamping ||
+      panOffset.length() > 1
+    );
   }
 
   rangeRestraint(event) {
