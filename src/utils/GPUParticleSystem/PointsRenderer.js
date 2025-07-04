@@ -32,7 +32,7 @@ export class PointsRenderer {
       this.compute.tVelocityTexture,
       this.compute.tSpawnTexture
     );
-    this.material.uniforms.snowStrength.value = snowStrength;
+    this.material.uniforms.snowStrength.value = snowStrength / 10;
   }
 
   // Call this if adding a new emitter after creating an instance of this class.
