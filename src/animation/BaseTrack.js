@@ -19,6 +19,12 @@ const PropertyMapping = {
   'target.z': 'tz'
 };
 
+const skyManagerMap = {
+  '__skyManager_sky': '__skyManager',
+  '__skyManager_cloud': '__skyManager',
+  '__skyManager_fogs': '__skyManager',
+}
+
 export const ValueTypes = {
   Boolean: 'boolean',
   String: 'string',
@@ -148,7 +154,8 @@ export default class BaseTrack {
       if (target !== this.owner) return target;
       return null;
     }
-    return this.owner.owner.app.getObjectById(targetId) || {};
+    const id = targetId.includes('__skyManager') ? skyManagerMap[targetId] : targetId;
+    return this.owner.owner.app.getObjectById(id) || {};
   }
 
   generateValueType() {
