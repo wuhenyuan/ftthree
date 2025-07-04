@@ -33,13 +33,13 @@ export default {
       externalHelpers: true,
       plugins: [['@babel/plugin-transform-runtime']]
     }),
-    images({ include: ['**/*.png', '**/*.jpg', '**/*.jpeg'] }),
-    uglify()
+    images({ include: ['**/*.png', '**/*.jpg', '**/*.jpeg'] })
+    // uglify()
   ],
   output: {
     format: 'umd',
     name: 'ftThree',
-    file: 'build/ftthree.js',
+    file: '../cloud-bi/build/ftthree.js'
     // sourcemap: true
   }
   //   output: {
