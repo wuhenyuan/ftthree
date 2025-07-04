@@ -372,7 +372,7 @@ class App {
 
   /**
    * @description 初始化简易3D模式
-   * @param {Object} params - 初始化参数，包含simple3D配置
+   * @param {object} params - 初始化参数，包含simple3D配置
    */
   initSimple3D(params) {
     const { environment } = this.sceneOpts;
@@ -545,7 +545,7 @@ class App {
 
   /**
    * @description 初始化阴影刷新率
-   * @param {Object} renderer - 渲染器
+   * @param {object} renderer - 渲染器
    */
   initShadowRefreshRate(renderer) {
     if (renderer !== undefined && renderer.shadowRefreshRate !== undefined) {
@@ -793,8 +793,7 @@ class App {
       this.currentCount++;
 
       console.log(
-        `Object completed: ${obj.name || 'unnamed'}. Current count: ${this.currentCount}/${
-          this.count
+        `Object completed: ${obj.name || 'unnamed'}. Current count: ${this.currentCount}/${this.count
         }`
       );
 
@@ -934,7 +933,7 @@ class App {
   }
 
   resize() {
-    this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
+    this.size = [this.domElement.clientWidth || this.domElement.parentNode.clientWidth, this.domElement.clientHeight || this.domElement.parentNode.clientHeight];
     const width = this.size[0];
     const height = this.size[1];
     // Update camera
@@ -943,6 +942,7 @@ class App {
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(PixelRatioQuality[this.quality] * window.devicePixelRatio);
     this.CSS3DRenderer.setSize(width, height);
+    this.simple3D.resize(width, height)
     this.volumeLightRenderer.resize(width, height);
     this.skyManager.resize(width, height);
     this.depthNormalRenderer.resize(width, height);
@@ -1008,7 +1008,7 @@ class App {
   }
 
   // 场景切换需清除的内容
-  clear() {}
+  clear() { }
 
   // 场景销毁
   destroy() {
@@ -1157,10 +1157,11 @@ class App {
 
   /**
    * 设置场景背景类型及参数
-   * @param {Object} opts 背景配置对象
-   * @param {'video'|'skyBox'|'image'|'color'|'noBackGround'} opts.type 背景类型
-   * @param {string|Color} opts.value 资源路径/颜色值
-   * @param {number} [opts.backgroundRotationY] 背景Y轴旋转角度
+   *
+   * @param {object} opts - 背景配置对象
+   * @param {'video'|'skyBox'|'image'|'color'|'noBackGround'} opts.type - 背景类型
+   * @param {string|Color} opts.value - 资源路径/颜色值
+   * @param {number} [opts.backgroundRotationY] - 背景Y轴旋转角度
    * @example
    * // 设置视频背景
    * sceneManager.background = { type: 'video', value: '/assets/bg.mp4' }
@@ -1234,7 +1235,8 @@ class App {
 
   /**
    * 设置背景Y轴旋转角度
-   * @param {number} opt 旋转角度（角度制）
+   *
+   * @param {number} opt - 旋转角度（角度制）
    * @description 会自动转换为弧度制存储
    */
   set backgroundRotationY(opt) {
@@ -1249,7 +1251,8 @@ class App {
 
   /**
    * 设置环境贴图Y轴旋转
-   * @param {number} opt 旋转角度（角度制）
+   *
+   * @param {number} opt - 旋转角度（角度制）
    * @description 影响场景反射/折射效果方向
    */
   set environmentRotationY(opt) {
@@ -1262,27 +1265,28 @@ class App {
     return this._environment.environmentRotationY;
   }
 
-  /** @param {boolean} opt 是否启用背景自动旋转动画 */
+  /** @param {boolean} opt - 是否启用背景自动旋转动画
   set backgroundAutoRotationle(opt) {
     this._backgroundAutoRotationle = opt;
   }
-
+   
   get backgroundAutoRotationle() {
     return this._backgroundAutoRotationle;
   }
-
-  /** @param {boolean} opt 是否启用环境贴图自动旋转动画 */
+   
+  /** @param {boolean} opt - 是否启用环境贴图自动旋转动画
   set environmentAutoRotationle(opt) {
     this._environmentAutoRotationle = opt;
   }
-
+   
   get environmentAutoRotationle() {
     return this._environmentAutoRotationle;
   }
-
+   
   /**
    * 设置渲染器像素比例
-   * @param {number} value 设备像素比（通常1-2）
+   *
+   * @param {number} value - 设备像素比（通常1-2）
    * @warning 过高值会导致性能下降
    */
   set pixelRatio(value) {
@@ -1296,10 +1300,11 @@ class App {
 
   /**
    * 配置场景雾效
-   * @param {Object} value 雾效参数
-   * @param {string} value.type 雾类型（linear/exponential）
-   * @param {Color} value.color 雾颜色
-   * @param {number} value.density 雾浓度
+   *
+   * @param {object} value - 雾效参数
+   * @param {string} value.type - 雾类型（linear/exponential）
+   * @param {Color} value.color - 雾颜色
+   * @param {number} value.density - 雾浓度
    */
   set fog(value) {
     this.fogManager.setFogs(value);
@@ -1310,27 +1315,28 @@ class App {
     return this._fog;
   }
 
-  /** @param {{width: number, height: number}} value 设置画布尺寸 */
+  /** @param {{width: number, height: number}} value - 设置画布尺寸
   set size(value) {
     this._size = value;
   }
-
+   
   get size() {
     return this._size;
   }
-
+   
   get lightLoader() {
     return this._lightloader;
   }
-
-  /** @param {LightLoader} value 光源加载器实例 */
+   
+  /** @param {LightLoader} value - 光源加载器实例
   set lightLoader(value) {
     this._lightloader = value;
   }
-
+   
   /**
    * 切换性能监控显示
-   * @param {boolean} value 是否显示FPS/内存信息
+   *
+   * @param {boolean} value - 是否显示FPS/内存信息
    * @sideeffect 启用时会自动创建监控面板
    */
   set isFps(value) {
@@ -1498,7 +1504,7 @@ class App {
 
   /**
    *
-   * @param {Function} fun 事件回调
+   * @param {Function} fun - 事件回调
    */
   registerBeforeRender(fun) {
     this.on(_onBeforeRenderEvent.type, fun);
