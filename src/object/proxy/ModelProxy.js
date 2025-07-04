@@ -40,6 +40,8 @@ export default class ModelProxy extends EffectProxy {
     this.outlineIntensity = params.hoverMode?.outlineIntensity || 10;
     this.outlineColor = params.hoverMode?.outlineColor || '#3b70f6';
 
+    this._animationSeed = 1; // 动画速度
+
     this._showRulerHelper = false;
     this._rulerHelper = null;
     this._rulerHelperStyle = {
@@ -76,6 +78,17 @@ export default class ModelProxy extends EffectProxy {
 
   get animation() {
     return this._animation;
+  }
+
+  set animationSpeed(value) {
+    this._animationSeed = value;
+    this.node.currentActions.forEach(el => {
+      el.setEffectiveTimeScale(value);
+    });
+  }
+
+  get animationSpeed() {
+    return this._animationSeed;
   }
 
   set isLoop(value) {
@@ -148,7 +161,7 @@ export default class ModelProxy extends EffectProxy {
 
   /**
    * @description 设置标尺辅助样式
-   * @param {Object} rulerStyle - 标尺辅助样式
+   * @param {object} rulerStyle - 标尺辅助样式
    * @param {string} rulerStyle.lineColor - 标尺线颜色
    * @param {string} rulerStyle.textColor - 标尺字体颜色
    * @param {number} rulerStyle.subLineLength - 标尺短线长度
@@ -313,7 +326,7 @@ export default class ModelProxy extends EffectProxy {
     // this.app.helpers.updateBoxHelper(model);
   }
 
-  loadModel() {}
+  loadModel() { }
 
   shouldDeserialize() {
     // return !!entityJson.components.find((c) => c.name === this.componentName);
@@ -322,7 +335,7 @@ export default class ModelProxy extends EffectProxy {
   /**
    *  序列化方法
    */
-  serialize() {} //
+  serialize() { } //
 
   /**
    * 反序列化方法
@@ -532,7 +545,7 @@ export default class ModelProxy extends EffectProxy {
 
     if (isReset) action.reset();
     // eslint-disable-next-line no-param-reassign
-    action.timeScale = direaction;
+    action.timeScale = this.animationSpeed * direaction;
     action.setLoop(loopMode, loopNum).play();
     // eslint-disable-next-line no-param-reassign
     if (!isLoop && saveLastFrame) action.clampWhenFinished = Boolean(saveLastFrame);
@@ -564,9 +577,7 @@ export default class ModelProxy extends EffectProxy {
    * @param {*} speed
    */
   setAnimationSpeed(speed) {
-    this.node.currentActions.forEach(el => {
-      el.setEffectiveTimeScale(speed);
-    });
+    this.animationSpeed = speed;
   }
 
   /**
