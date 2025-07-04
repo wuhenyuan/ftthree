@@ -1299,12 +1299,22 @@ export default class SkyManager extends BaseProxy {
   }
 
   set fogColor(value) {
-    if (this.weatherGlobalConfig.fogs.fogColor === new Color(value)) return;
-    this.weatherGlobalConfig.fogs.fogColor = new Color(value);
+    // 只在值变化时更新
+    if (typeof value === 'string') {
+      const current = this.weatherGlobalConfig.fogs.fogColor;
+      const newColor = new Color(value);
+      // 判断颜色值是否相同
+      if (current && current.isColor && current.getHexString() === newColor.getHexString()) return;
+      this.weatherGlobalConfig.fogs.fogColor = newColor;
+    }
   }
 
   get fogColor() {
-    return this.weatherGlobalConfig.fogs.fogColor;
+    const color = this.weatherGlobalConfig.fogs.fogColor;
+    if (color && color.isColor) {
+      return color.getStyle(); // 返回字符串格式
+    }
+    return '#000000';
   }
 
   set fogDensity(value) {
