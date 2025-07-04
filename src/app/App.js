@@ -223,10 +223,10 @@ class App {
       }
     }
 
+    this.csmManager = new CSMManager(this);
     this.initObject(params);
     this.helperManager = new HelperManager(this);
 
-    this.csmManager = new CSMManager(this);
     this._extendPmrem = new ExtendPMREM(this.renderer);
     this.initBackground(environment.background);
     if (!this.simple3D.enabled) {
@@ -793,7 +793,8 @@ class App {
       this.currentCount++;
 
       console.log(
-        `Object completed: ${obj.name || 'unnamed'}. Current count: ${this.currentCount}/${this.count
+        `Object completed: ${obj.name || 'unnamed'}. Current count: ${this.currentCount}/${
+          this.count
         }`
       );
 
@@ -933,7 +934,10 @@ class App {
   }
 
   resize() {
-    this.size = [this.domElement.clientWidth || this.domElement.parentNode.clientWidth, this.domElement.clientHeight || this.domElement.parentNode.clientHeight];
+    this.size = [
+      this.domElement.clientWidth || this.domElement.parentNode.clientWidth,
+      this.domElement.clientHeight || this.domElement.parentNode.clientHeight
+    ];
     const width = this.size[0];
     const height = this.size[1];
     // Update camera
@@ -942,7 +946,7 @@ class App {
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(PixelRatioQuality[this.quality] * window.devicePixelRatio);
     this.CSS3DRenderer.setSize(width, height);
-    this.simple3D.resize(width, height)
+    this.simple3D.resize(width, height);
     this.volumeLightRenderer.resize(width, height);
     this.skyManager.resize(width, height);
     this.depthNormalRenderer.resize(width, height);
@@ -1008,7 +1012,7 @@ class App {
   }
 
   // 场景切换需清除的内容
-  clear() { }
+  clear() {}
 
   // 场景销毁
   destroy() {
