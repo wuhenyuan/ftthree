@@ -384,12 +384,24 @@ export default class DirectionalLightProxy extends LightProxy {
       // 禁用原生shadow系统，系统csm插件
       this.node.castShadow = false;
       this.node.castCascadeShadow = this._castShadow;
-      this.app.csmManager.addLight(this);
+      if (this.app.csmManager) {
+        this.app.csmManager.addLight(this);
+      } else {
+        setTimeout(() => {
+          this.app.csmManager.addLight(this);
+        });
+      }
     } else {
       // 使用默认值
       this.node.castShadow = this._castShadow;
       this.node.castCascadeShadow = false;
-      this.app.csmManager.removeLight(this);
+      if (this.app.csmManager) {
+        this.app.csmManager.removeLight(this);
+      } else {
+        setTimeout(() => {
+          this.app.csmManager.removeLight(this);
+        });
+      }
     }
     // 切换类型时候也切换helper
     this.refreshHelper();

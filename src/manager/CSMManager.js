@@ -8,8 +8,8 @@ import DepthRenderer from '../utils/csm/DepthRenderer';
 //  todo  enabled
 // todo shadowManager control frame
 
-const MAX_NUM_CSM_LIGHTS = 1; // 假设有 4 个支持 CSM 的方向光
-const MAX_CASCADES = 4; // 每个光最多 4 层级联
+const MAX_NUM_CSM_LIGHTS = 1; // 最多1 个支持 CSM 的方向光
+const MAX_CASCADES = 4 * MAX_NUM_CSM_LIGHTS; // 每个光最多 4 层级联
 const MAX_TOTAL_CASCADES = MAX_NUM_CSM_LIGHTS * MAX_CASCADES;
 
 const uniforms = {
@@ -198,6 +198,8 @@ export default class CSMManager {
     //   已经存在，避免重新添加
     if (this._check(lightProxy) === false) return;
 
+    if (this.lightProxys.size >= MAX_NUM_CSM_LIGHTS) return;
+
     this.activeLight = lightProxy;
     // const { uuid } = lightProxy;
     this.lightProxys.set(lightProxy, lightProxy);
@@ -273,7 +275,6 @@ export default class CSMManager {
       shader.uniforms.cameraNear = uniforms.cameraNear;
       shader.uniforms.shadowFar = uniforms.shadowFar;
 
-      console.log(shader.defines);
       // 可选 shader.fragmentShader 替换
     };
 

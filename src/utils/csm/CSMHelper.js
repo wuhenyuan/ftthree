@@ -152,28 +152,32 @@ class CSMHelper extends Group {
   }
 
   dispose() {
-    const { frustumLines } = this;
-    const { cascadeLines } = this;
-    const { cascadePlanes } = this;
-    const { shadowLines } = this;
+    try {
+      const { frustumLines } = this;
+      const { cascadeLines } = this;
+      const { cascadePlanes } = this;
+      const { shadowLines } = this;
 
-    frustumLines.geometry.dispose();
-    frustumLines.material.dispose();
+      frustumLines.geometry.dispose();
+      frustumLines.material.dispose();
 
-    const { cascades } = this.csm;
+      const { cascades } = this.csm;
 
-    for (let i = 0; i < cascades; i++) {
-      const cascadeLine = cascadeLines[i];
-      const cascadePlane = cascadePlanes[i];
-      const shadowLineGroup = shadowLines[i];
-      const shadowLine = shadowLineGroup.children[0];
+      for (let i = 0; i < cascades; i++) {
+        const cascadeLine = cascadeLines[i];
+        const cascadePlane = cascadePlanes[i];
+        const shadowLineGroup = shadowLines[i];
 
-      cascadeLine.dispose(); // Box3Helper
+        cascadeLine.dispose(); // Box3Helper
 
-      cascadePlane.geometry.dispose();
-      cascadePlane.material.dispose();
+        cascadePlane.geometry.dispose();
+        cascadePlane.material.dispose();
 
-      shadowLine.dispose(); // Box3Helper
+        const shadowLine = shadowLineGroup.children?.[0];
+        shadowLine?.dispose(); // Box3Helper
+      }
+    } catch (error) {
+      console.log(error);
     }
   }
 }
