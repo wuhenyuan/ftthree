@@ -124,8 +124,8 @@ void main() {
     #endif
 
     float distanceToCamera = length(mvPosition.xyz - cameraPosition);
-    if (distanceToCamera < 8.0) {
-        // mvPosition.xyz = vec3(0.0, -99999.0, 0.0);
+    if (distanceToCamera < 20.0) {
+        // mvPosition.xyz = 0vec3(0.0, -99999.0, 0.0);
         gl_Position = vec4(0.0); // 设置 w=0，自动被裁剪
         return;
     }
