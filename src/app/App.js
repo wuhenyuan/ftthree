@@ -56,8 +56,7 @@ import {
   ProjectVideoManager,
   SkyManagerOld,
   KeyframeManager,
-  StateManager,
-  XrManager
+  StateManager
 } from '../manager';
 import {
   Layers as LayerEnum,
