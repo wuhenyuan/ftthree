@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 0bcc7a2..bf7f3a7 100644
+index 0bcc7a2..9d2c652 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -5778,6 +5778,126 @@ class Ray {
@@ -483,6 +483,15 @@ index 0bcc7a2..bf7f3a7 100644
  			uniforms.flipEnvMap.value = ( envMap.isCubeTexture && envMap.isRenderTargetTexture === false ) ? - 1 : 1;
  
  			uniforms.reflectivity.value = material.reflectivity;
+@@ -27850,7 +28039,7 @@ function WebGLMaterials( renderer, properties ) {
+ 
+ 	}
+ 
+-	function refreshUniformsStandard( uniforms, material ) {
++	function refreshUniformsStandard( uniforms, material, scene ) {
+ 
+ 		uniforms.metalness.value = material.metalness;
+ 
 @@ -27877,7 +28066,12 @@ function WebGLMaterials( renderer, properties ) {
  		if ( envMap ) {
  
