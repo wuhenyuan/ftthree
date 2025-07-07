@@ -23,6 +23,7 @@ const skyManagerMap = {
   '__skyManager_sky': '__skyManager',
   '__skyManager_cloud': '__skyManager',
   '__skyManager_fogs': '__skyManager',
+  '__skyManager': '__skyManager',
 }
 
 export const ValueTypes = {
