@@ -37,7 +37,7 @@ export default class TwinIconProxy extends IconProxy {
    */
   setContent(params) {
     super.setContent(params);
-    this.childComponentName = params.childComponentName;
+    if (params.childComponentName) this.childComponentName = params.childComponentName;
   }
 
   /**
