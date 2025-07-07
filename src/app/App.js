@@ -56,7 +56,8 @@ import {
   ProjectVideoManager,
   SkyManagerOld,
   KeyframeManager,
-  StateManager
+  StateManager,
+  XrManager
 } from '../manager';
 import {
   Layers as LayerEnum,
@@ -222,6 +223,8 @@ class App {
         this.skyManager.updateGlobalWeatherConfig({ ...fogs, ...weather });
       }
     }
+
+    this.xrMnaager = new XrManager(this.renderer, this.scene, this.camera.object);
 
     this.csmManager = new CSMManager(this);
     this.initObject(params);
