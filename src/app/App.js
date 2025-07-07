@@ -75,6 +75,8 @@ import Simple3D from '../utils/Simple3D';
 import IndustrialRules from '../rules/IndustrialRules';
 import { mergeMap } from '../utils/mergeObject3D';
 
+const _v2 = new Vector2();
+
 class App {
   /**
    * @description FTE APP库入口，提供加载场景、搜索、事件绑定、摄像机控制等功能
@@ -288,14 +290,14 @@ class App {
         this.renderer.info.autoReset = true;
       }
       this.scene.matrixWorldAutoUpdate = false;
-      this.CSS3DRenderer.render(this.scene, this.camera.object);
-      this.scene.matrixWorldAutoUpdate = true;
+      this.CSS3DRenderer.render(this.objectManger.css3dLayer, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
         scene: this.scene, // 场景
         camera: this.camera.object, // 相机
-        size: this.renderer.getSize(new Vector2())
+        size: this.renderer.getSize(_v2)
       });
+      this.scene.matrixWorldAutoUpdate = true;
     };
 
     this.render = () => {
@@ -970,6 +972,8 @@ class App {
       this.renderer.dispose();
       this.renderer.forceContextLoss();
       this.projectVideos.dispose();
+
+
       const gl = this.renderer.domElement.getContext('webgl');
       // eslint-disable-next-line no-unused-expressions
       gl && gl.getExtension('WEBGL_lose_context').loseContext();

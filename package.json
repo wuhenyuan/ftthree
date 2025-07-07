@@ -76,7 +76,8 @@
     "three.meshline": "^1.4.0",
     "vite": "^4.4.9",
     "dxf-viewer": "^1.0.42",
-    "worker-loader": "^3.0.8"
+    "worker-loader": "^3.0.8",
+    "@three.ez/instanced-mesh": "^0.3.5"
   },
   "config": {
     "commitizen": {

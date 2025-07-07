@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 0bcc7a2..7e6d8c9 100644
+index 0bcc7a2..e31b2b6 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -5778,6 +5778,126 @@ class Ray {
@@ -139,16 +139,28 @@ index 0bcc7a2..7e6d8c9 100644
  class Object3D extends EventDispatcher {
  
  	constructor() {
-@@ -7489,6 +7612,8 @@ class Object3D extends EventDispatcher {
+@@ -7487,7 +7610,10 @@ class Object3D extends EventDispatcher {
+ 			object.parent = this;
+ 			this.children.push( object );
  
++			_childaddedEvent.child = object;
  			object.dispatchEvent( _addedEvent );
++			_childaddedEvent.child = null;
++
  
-+
-+
  		} else {
  
- 			console.error( 'THREE.Object3D.add: object not an instance of THREE.Object3D.', object );
-@@ -9405,7 +9530,7 @@ class Material extends EventDispatcher {
+@@ -7520,7 +7646,9 @@ class Object3D extends EventDispatcher {
+ 			object.parent = null;
+ 			this.children.splice( index, 1 );
+ 
++			_childremovedEvent.child = object;
+ 			object.dispatchEvent( _removedEvent );
++			_childremovedEvent.child = null;
+ 
+ 		}
+ 
+@@ -9405,7 +9533,7 @@ class Material extends EventDispatcher {
  			if ( this.combine !== undefined ) data.combine = this.combine;
  
  		}
@@ -157,7 +169,7 @@ index 0bcc7a2..7e6d8c9 100644
  		if ( this.envMapIntensity !== undefined ) data.envMapIntensity = this.envMapIntensity;
  		if ( this.reflectivity !== undefined ) data.reflectivity = this.reflectivity;
  		if ( this.refractionRatio !== undefined ) data.refractionRatio = this.refractionRatio;
-@@ -9650,6 +9775,7 @@ class MeshBasicMaterial extends Material {
+@@ -9650,6 +9778,7 @@ class MeshBasicMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -165,7 +177,7 @@ index 0bcc7a2..7e6d8c9 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -9684,6 +9810,7 @@ class MeshBasicMaterial extends Material {
+@@ -9684,6 +9813,7 @@ class MeshBasicMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -173,7 +185,7 @@ index 0bcc7a2..7e6d8c9 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -13893,9 +14020,9 @@ var colorspace_fragment = "gl_FragColor = linearToOutputTexel( gl_FragColor );";
+@@ -13893,9 +14023,9 @@ var colorspace_fragment = "gl_FragColor = linearToOutputTexel( gl_FragColor );";
  
  var colorspace_pars_fragment = "\nconst mat3 LINEAR_SRGB_TO_LINEAR_DISPLAY_P3 = mat3(\n\tvec3( 0.8224621, 0.177538, 0.0 ),\n\tvec3( 0.0331941, 0.9668058, 0.0 ),\n\tvec3( 0.0170827, 0.0723974, 0.9105199 )\n);\nconst mat3 LINEAR_DISPLAY_P3_TO_LINEAR_SRGB = mat3(\n\tvec3( 1.2249401, - 0.2249404, 0.0 ),\n\tvec3( - 0.0420569, 1.0420571, 0.0 ),\n\tvec3( - 0.0196376, - 0.0786361, 1.0982735 )\n);\nvec4 LinearSRGBToLinearDisplayP3( in vec4 value ) {\n\treturn vec4( value.rgb * LINEAR_SRGB_TO_LINEAR_DISPLAY_P3, value.a );\n}\nvec4 LinearDisplayP3ToLinearSRGB( in vec4 value ) {\n\treturn vec4( value.rgb * LINEAR_DISPLAY_P3_TO_LINEAR_SRGB, value.a );\n}\nvec4 LinearTransferOETF( in vec4 value ) {\n\treturn value;\n}\nvec4 sRGBTransferOETF( in vec4 value ) {\n\treturn vec4( mix( pow( value.rgb, vec3( 0.41666 ) ) * 1.055 - vec3( 0.055 ), value.rgb * 12.92, vec3( lessThanEqual( value.rgb, vec3( 0.0031308 ) ) ) ), value.a );\n}\nvec4 LinearToLinear( in vec4 value ) {\n\treturn value;\n}\nvec4 LinearTosRGB( in vec4 value ) {\n\treturn sRGBTransferOETF( value );\n}";
  
@@ -185,7 +197,7 @@ index 0bcc7a2..7e6d8c9 100644
  
  var envmap_pars_fragment = "#ifdef USE_ENVMAP\n\tuniform float reflectivity;\n\t#if defined( USE_BUMPMAP ) || defined( USE_NORMALMAP ) || defined( PHONG ) || defined( LAMBERT )\n\t\t#define ENV_WORLDPOS\n\t#endif\n\t#ifdef ENV_WORLDPOS\n\t\tvarying vec3 vWorldPosition;\n\t\tuniform float refractionRatio;\n\t#else\n\t\tvarying vec3 vReflect;\n\t#endif\n#endif";
  
-@@ -13923,7 +14050,7 @@ var lights_lambert_pars_fragment = "varying vec3 vViewPosition;\nstruct LambertM
+@@ -13923,7 +14053,7 @@ var lights_lambert_pars_fragment = "varying vec3 vViewPosition;\nstruct LambertM
  
  var lights_pars_begin = "uniform bool receiveShadow;\nuniform vec3 ambientLightColor;\n#if defined( USE_LIGHT_PROBES )\n\tuniform vec3 lightProbe[ 9 ];\n#endif\nvec3 shGetIrradianceAt( in vec3 normal, in vec3 shCoefficients[ 9 ] ) {\n\tfloat x = normal.x, y = normal.y, z = normal.z;\n\tvec3 result = shCoefficients[ 0 ] * 0.886227;\n\tresult += shCoefficients[ 1 ] * 2.0 * 0.511664 * y;\n\tresult += shCoefficients[ 2 ] * 2.0 * 0.511664 * z;\n\tresult += shCoefficients[ 3 ] * 2.0 * 0.511664 * x;\n\tresult += shCoefficients[ 4 ] * 2.0 * 0.429043 * x * y;\n\tresult += shCoefficients[ 5 ] * 2.0 * 0.429043 * y * z;\n\tresult += shCoefficients[ 6 ] * ( 0.743125 * z * z - 0.247708 );\n\tresult += shCoefficients[ 7 ] * 2.0 * 0.429043 * x * z;\n\tresult += shCoefficients[ 8 ] * 0.429043 * ( x * x - y * y );\n\treturn result;\n}\nvec3 getLightProbeIrradiance( const in vec3 lightProbe[ 9 ], const in vec3 normal ) {\n\tvec3 worldNormal = inverseTransformDirection( normal, viewMatrix );\n\tvec3 irradiance = shGetIrradianceAt( worldNormal, lightProbe );\n\treturn irradiance;\n}\nvec3 getAmbientLightIrradiance( const in vec3 ambientLightColor ) {\n\tvec3 irradiance = ambientLightColor;\n\treturn irradiance;\n}\nfloat getDistanceAttenuation( const in float lightDistance, const in float cutoffDistance, const in float decayExponent ) {\n\t#if defined ( LEGACY_LIGHTS )\n\t\tif ( cutoffDistance > 0.0 && decayExponent > 0.0 ) {\n\t\t\treturn pow( saturate( - lightDistance / cutoffDistance + 1.0 ), decayExponent );\n\t\t}\n\t\treturn 1.0;\n\t#else\n\t\tfloat distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );\n\t\tif ( cutoffDistance > 0.0 ) {\n\t\t\tdistanceFalloff *= pow2( saturate( 1.0 - pow4( lightDistance / cutoffDistance ) ) );\n\t\t}\n\t\treturn distanceFalloff;\n\t#endif\n}\nfloat getSpotAttenuation( const in float coneCosine, const in float penumbraCosine, const in float angleCosine ) {\n\treturn smoothstep( coneCosine, penumbraCosine, angleCosine );\n}\n#if NUM_DIR_LIGHTS > 0\n\tstruct DirectionalLight {\n\t\tvec3 direction;\n\t\tvec3 color;\n\t};\n\tuniform DirectionalLight directionalLights[ NUM_DIR_LIGHTS ];\n\tvoid getDirectionalLightInfo( const in DirectionalLight directionalLight, out IncidentLight light ) {\n\t\tlight.color = directionalLight.color;\n\t\tlight.direction = directionalLight.direction;\n\t\tlight.visible = true;\n\t}\n#endif\n#if NUM_POINT_LIGHTS > 0\n\tstruct PointLight {\n\t\tvec3 position;\n\t\tvec3 color;\n\t\tfloat distance;\n\t\tfloat decay;\n\t};\n\tuniform PointLight pointLights[ NUM_POINT_LIGHTS ];\n\tvoid getPointLightInfo( const in PointLight pointLight, const in vec3 geometryPosition, out IncidentLight light ) {\n\t\tvec3 lVector = pointLight.position - geometryPosition;\n\t\tlight.direction = normalize( lVector );\n\t\tfloat lightDistance = length( lVector );\n\t\tlight.color = pointLight.color;\n\t\tlight.color *= getDistanceAttenuation( lightDistance, pointLight.distance, pointLight.decay );\n\t\tlight.visible = ( light.color != vec3( 0.0 ) );\n\t}\n#endif\n#if NUM_SPOT_LIGHTS > 0\n\tstruct SpotLight {\n\t\tvec3 position;\n\t\tvec3 direction;\n\t\tvec3 color;\n\t\tfloat distance;\n\t\tfloat decay;\n\t\tfloat coneCos;\n\t\tfloat penumbraCos;\n\t};\n\tuniform SpotLight spotLights[ NUM_SPOT_LIGHTS ];\n\tvoid getSpotLightInfo( const in SpotLight spotLight, const in vec3 geometryPosition, out IncidentLight light ) {\n\t\tvec3 lVector = spotLight.position - geometryPosition;\n\t\tlight.direction = normalize( lVector );\n\t\tfloat angleCos = dot( light.direction, spotLight.direction );\n\t\tfloat spotAttenuation = getSpotAttenuation( spotLight.coneCos, spotLight.penumbraCos, angleCos );\n\t\tif ( spotAttenuation > 0.0 ) {\n\t\t\tfloat lightDistance = length( lVector );\n\t\t\tlight.color = spotLight.color * spotAttenuation;\n\t\t\tlight.color *= getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay );\n\t\t\tlight.visible = ( light.color != vec3( 0.0 ) );\n\t\t} else {\n\t\t\tlight.color = vec3( 0.0 );\n\t\t\tlight.visible = false;\n\t\t}\n\t}\n#endif\n#if NUM_RECT_AREA_LIGHTS > 0\n\tstruct RectAreaLight {\n\t\tvec3 color;\n\t\tvec3 position;\n\t\tvec3 halfWidth;\n\t\tvec3 halfHeight;\n\t};\n\tuniform sampler2D ltc_1;\tuniform sampler2D ltc_2;\n\tuniform RectAreaLight rectAreaLights[ NUM_RECT_AREA_LIGHTS ];\n#endif\n#if NUM_HEMI_LIGHTS > 0\n\tstruct HemisphereLight {\n\t\tvec3 direction;\n\t\tvec3 skyColor;\n\t\tvec3 groundColor;\n\t};\n\tuniform HemisphereLight hemisphereLights[ NUM_HEMI_LIGHTS ];\n\tvec3 getHemisphereLightIrradiance( const in HemisphereLight hemiLight, const in vec3 normal ) {\n\t\tfloat dotNL = dot( normal, hemiLight.direction );\n\t\tfloat hemiDiffuseWeight = 0.5 * dotNL + 0.5;\n\t\tvec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );\n\t\treturn irradiance;\n\t}\n#endif";
  
@@ -194,7 +206,7 @@ index 0bcc7a2..7e6d8c9 100644
  
  var lights_toon_fragment = "ToonMaterial material;\nmaterial.diffuseColor = diffuseColor.rgb;";
  
-@@ -14009,11 +14136,11 @@ var roughnessmap_pars_fragment = "#ifdef USE_ROUGHNESSMAP\n\tuniform sampler2D r
+@@ -14009,11 +14139,11 @@ var roughnessmap_pars_fragment = "#ifdef USE_ROUGHNESSMAP\n\tuniform sampler2D r
  
  var shadowmap_pars_fragment = "#if NUM_SPOT_LIGHT_COORDS > 0\n\tvarying vec4 vSpotLightCoord[ NUM_SPOT_LIGHT_COORDS ];\n#endif\n#if NUM_SPOT_LIGHT_MAPS > 0\n\tuniform sampler2D spotLightMap[ NUM_SPOT_LIGHT_MAPS ];\n#endif\n#ifdef USE_SHADOWMAP\n\t#if NUM_DIR_LIGHT_SHADOWS > 0\n\t\tuniform sampler2D directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];\n\t\tvarying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];\n\t\tstruct DirectionalLightShadow {\n\t\t\tfloat shadowBias;\n\t\t\tfloat shadowNormalBias;\n\t\t\tfloat shadowRadius;\n\t\t\tvec2 shadowMapSize;\n\t\t};\n\t\tuniform DirectionalLightShadow directionalLightShadows[ NUM_DIR_LIGHT_SHADOWS ];\n\t#endif\n\t#if NUM_SPOT_LIGHT_SHADOWS > 0\n\t\tuniform sampler2D spotShadowMap[ NUM_SPOT_LIGHT_SHADOWS ];\n\t\tstruct SpotLightShadow {\n\t\t\tfloat shadowBias;\n\t\t\tfloat shadowNormalBias;\n\t\t\tfloat shadowRadius;\n\t\t\tvec2 shadowMapSize;\n\t\t};\n\t\tuniform SpotLightShadow spotLightShadows[ NUM_SPOT_LIGHT_SHADOWS ];\n\t#endif\n\t#if NUM_POINT_LIGHT_SHADOWS > 0\n\t\tuniform sampler2D pointShadowMap[ NUM_POINT_LIGHT_SHADOWS ];\n\t\tvarying vec4 vPointShadowCoord[ NUM_POINT_LIGHT_SHADOWS ];\n\t\tstruct PointLightShadow {\n\t\t\tfloat shadowBias;\n\t\t\tfloat shadowNormalBias;\n\t\t\tfloat shadowRadius;\n\t\t\tvec2 shadowMapSize;\n\t\t\tfloat shadowCameraNear;\n\t\t\tfloat shadowCameraFar;\n\t\t};\n\t\tuniform PointLightShadow pointLightShadows[ NUM_POINT_LIGHT_SHADOWS ];\n\t#endif\n\tfloat texture2DCompare( sampler2D depths, vec2 uv, float compare ) {\n\t\treturn step( compare, unpackRGBAToDepth( texture2D( depths, uv ) ) );\n\t}\n\tvec2 texture2DDistribution( sampler2D shadow, vec2 uv ) {\n\t\treturn unpackRGBATo2Half( texture2D( shadow, uv ) );\n\t}\n\tfloat VSMShadow (sampler2D shadow, vec2 uv, float compare ){\n\t\tfloat occlusion = 1.0;\n\t\tvec2 distribution = texture2DDistribution( shadow, uv );\n\t\tfloat hard_shadow = step( compare , distribution.x );\n\t\tif (hard_shadow != 1.0 ) {\n\t\t\tfloat distance = compare - distribution.x ;\n\t\t\tfloat variance = max( 0.00000, distribution.y * distribution.y );\n\t\t\tfloat softness_probability = variance / (variance + distance * distance );\t\t\tsoftness_probability = clamp( ( softness_probability - 0.3 ) / ( 0.95 - 0.3 ), 0.0, 1.0 );\t\t\tocclusion = clamp( max( hard_shadow, softness_probability ), 0.0, 1.0 );\n\t\t}\n\t\treturn occlusion;\n\t}\n\tfloat getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord ) {\n\t\tfloat shadow = 1.0;\n\t\tshadowCoord.xyz /= shadowCoord.w;\n\t\tshadowCoord.z += shadowBias;\n\t\tbool inFrustum = shadowCoord.x >= 0.0 && shadowCoord.x <= 1.0 && shadowCoord.y >= 0.0 && shadowCoord.y <= 1.0;\n\t\tbool frustumTest = inFrustum && shadowCoord.z <= 1.0;\n\t\tif ( frustumTest ) {\n\t\t#if defined( SHADOWMAP_TYPE_PCF )\n\t\t\tvec2 texelSize = vec2( 1.0 ) / shadowMapSize;\n\t\t\tfloat dx0 = - texelSize.x * shadowRadius;\n\t\t\tfloat dy0 = - texelSize.y * shadowRadius;\n\t\t\tfloat dx1 = + texelSize.x * shadowRadius;\n\t\t\tfloat dy1 = + texelSize.y * shadowRadius;\n\t\t\tfloat dx2 = dx0 / 2.0;\n\t\t\tfloat dy2 = dy0 / 2.0;\n\t\t\tfloat dx3 = dx1 / 2.0;\n\t\t\tfloat dy3 = dy1 / 2.0;\n\t\t\tshadow = (\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy0 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy0 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx1, dy0 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx2, dy2 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy2 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx3, dy2 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, 0.0 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx2, 0.0 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx3, 0.0 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx1, 0.0 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx2, dy3 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy3 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx3, dy3 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy1 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy1 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx1, dy1 ), shadowCoord.z )\n\t\t\t) * ( 1.0 / 17.0 );\n\t\t#elif defined( SHADOWMAP_TYPE_PCF_SOFT )\n\t\t\tvec2 texelSize = vec2( 1.0 ) / shadowMapSize;\n\t\t\tfloat dx = texelSize.x;\n\t\t\tfloat dy = texelSize.y;\n\t\t\tvec2 uv = shadowCoord.xy;\n\t\t\tvec2 f = fract( uv * shadowMapSize + 0.5 );\n\t\t\tuv -= f * texelSize;\n\t\t\tshadow = (\n\t\t\t\ttexture2DCompare( shadowMap, uv, shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, uv + vec2( dx, 0.0 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, uv + vec2( 0.0, dy ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, uv + texelSize, shadowCoord.z ) +\n\t\t\t\tmix( texture2DCompare( shadowMap, uv + vec2( -dx, 0.0 ), shadowCoord.z ),\n\t\t\t\t\t texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, 0.0 ), shadowCoord.z ),\n\t\t\t\t\t f.x ) +\n\t\t\t\tmix( texture2DCompare( shadowMap, uv + vec2( -dx, dy ), shadowCoord.z ),\n\t\t\t\t\t texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, dy ), shadowCoord.z ),\n\t\t\t\t\t f.x ) +\n\t\t\t\tmix( texture2DCompare( shadowMap, uv + vec2( 0.0, -dy ), shadowCoord.z ),\n\t\t\t\t\t texture2DCompare( shadowMap, uv + vec2( 0.0, 2.0 * dy ), shadowCoord.z ),\n\t\t\t\t\t f.y ) +\n\t\t\t\tmix( texture2DCompare( shadowMap, uv + vec2( dx, -dy ), shadowCoord.z ),\n\t\t\t\t\t texture2DCompare( shadowMap, uv + vec2( dx, 2.0 * dy ), shadowCoord.z ),\n\t\t\t\t\t f.y ) +\n\t\t\t\tmix( mix( texture2DCompare( shadowMap, uv + vec2( -dx, -dy ), shadowCoord.z ),\n\t\t\t\t\t\t  texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, -dy ), shadowCoord.z ),\n\t\t\t\t\t\t  f.x ),\n\t\t\t\t\t mix( texture2DCompare( shadowMap, uv + vec2( -dx, 2.0 * dy ), shadowCoord.z ),\n\t\t\t\t\t\t  texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, 2.0 * dy ), shadowCoord.z ),\n\t\t\t\t\t\t  f.x ),\n\t\t\t\t\t f.y )\n\t\t\t) * ( 1.0 / 9.0 );\n\t\t#elif defined( SHADOWMAP_TYPE_VSM )\n\t\t\tshadow = VSMShadow( shadowMap, shadowCoord.xy, shadowCoord.z );\n\t\t#else\n\t\t\tshadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );\n\t\t#endif\n\t\t}\n\t\treturn shadow;\n\t}\n\tvec2 cubeToUV( vec3 v, float texelSizeY ) {\n\t\tvec3 absV = abs( v );\n\t\tfloat scaleToCube = 1.0 / max( absV.x, max( absV.y, absV.z ) );\n\t\tabsV *= scaleToCube;\n\t\tv *= scaleToCube * ( 1.0 - 2.0 * texelSizeY );\n\t\tvec2 planar = v.xy;\n\t\tfloat almostATexel = 1.5 * texelSizeY;\n\t\tfloat almostOne = 1.0 - almostATexel;\n\t\tif ( absV.z >= almostOne ) {\n\t\t\tif ( v.z > 0.0 )\n\t\t\t\tplanar.x = 4.0 - v.x;\n\t\t} else if ( absV.x >= almostOne ) {\n\t\t\tfloat signX = sign( v.x );\n\t\t\tplanar.x = v.z * signX + 2.0 * signX;\n\t\t} else if ( absV.y >= almostOne ) {\n\t\t\tfloat signY = sign( v.y );\n\t\t\tplanar.x = v.x + 2.0 * signY + 2.0;\n\t\t\tplanar.y = v.z * signY - 2.0;\n\t\t}\n\t\treturn vec2( 0.125, 0.25 ) * planar + vec2( 0.375, 0.75 );\n\t}\n\tfloat getPointShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord, float shadowCameraNear, float shadowCameraFar ) {\n\t\tvec2 texelSize = vec2( 1.0 ) / ( shadowMapSize * vec2( 4.0, 2.0 ) );\n\t\tvec3 lightToPosition = shadowCoord.xyz;\n\t\tfloat dp = ( length( lightToPosition ) - shadowCameraNear ) / ( shadowCameraFar - shadowCameraNear );\t\tdp += shadowBias;\n\t\tvec3 bd3D = normalize( lightToPosition );\n\t\t#if defined( SHADOWMAP_TYPE_PCF ) || defined( SHADOWMAP_TYPE_PCF_SOFT ) || defined( SHADOWMAP_TYPE_VSM )\n\t\t\tvec2 offset = vec2( - 1, 1 ) * shadowRadius * texelSize.y;\n\t\t\treturn (\n\t\t\t\ttexture2DCompare( shadowMap, cubeToUV( bd3D + offset.xyy, texelSize.y ), dp ) +\n\t\t\t\ttexture2DCompare( shadowMap, cubeToUV( bd3D + offset.yyy, texelSize.y ), dp ) +\n\t\t\t\ttexture2DCompare( shadowMap, cubeToUV( bd3D + offset.xyx, texelSize.y ), dp ) +\n\t\t\t\ttexture2DCompare( shadowMap, cubeToUV( bd3D + offset.yyx, texelSize.y ), dp ) +\n\t\t\t\ttexture2DCompare( shadowMap, cubeToUV( bd3D, texelSize.y ), dp ) +\n\t\t\t\ttexture2DCompare( shadowMap, cubeToUV( bd3D + offset.xxy, texelSize.y ), dp ) +\n\t\t\t\ttexture2DCompare( shadowMap, cubeToUV( bd3D + offset.yxy, texelSize.y ), dp ) +\n\t\t\t\ttexture2DCompare( shadowMap, cubeToUV( bd3D + offset.xxx, texelSize.y ), dp ) +\n\t\t\t\ttexture2DCompare( shadowMap, cubeToUV( bd3D + offset.yxx, texelSize.y ), dp )\n\t\t\t) * ( 1.0 / 9.0 );\n\t\t#else\n\t\t\treturn texture2DCompare( shadowMap, cubeToUV( bd3D, texelSize.y ), dp );\n\t\t#endif\n\t}\n#endif";
  
@@ -208,7 +220,7 @@ index 0bcc7a2..7e6d8c9 100644
  
  var skinbase_vertex = "#ifdef USE_SKINNING\n\tmat4 boneMatX = getBoneMatrix( skinIndex.x );\n\tmat4 boneMatY = getBoneMatrix( skinIndex.y );\n\tmat4 boneMatZ = getBoneMatrix( skinIndex.z );\n\tmat4 boneMatW = getBoneMatrix( skinIndex.w );\n#endif";
  
-@@ -14049,7 +14176,7 @@ const fragment$h = "uniform sampler2D t2D;\nuniform float backgroundIntensity;\n
+@@ -14049,7 +14179,7 @@ const fragment$h = "uniform sampler2D t2D;\nuniform float backgroundIntensity;\n
  
  const vertex$g = "varying vec3 vWorldDirection;\n#include <common>\nvoid main() {\n\tvWorldDirection = transformDirection( position, modelMatrix );\n\t#include <begin_vertex>\n\t#include <project_vertex>\n\tgl_Position.z = gl_Position.w;\n}";
  
@@ -217,7 +229,7 @@ index 0bcc7a2..7e6d8c9 100644
  
  const vertex$f = "varying vec3 vWorldDirection;\n#include <common>\nvoid main() {\n\tvWorldDirection = transformDirection( position, modelMatrix );\n\t#include <begin_vertex>\n\t#include <project_vertex>\n\tgl_Position.z = gl_Position.w;\n}";
  
-@@ -14287,6 +14414,7 @@ const UniformsLib = {
+@@ -14287,6 +14417,7 @@ const UniformsLib = {
  	envmap: {
  
  		envMap: { value: null },
@@ -225,7 +237,7 @@ index 0bcc7a2..7e6d8c9 100644
  		flipEnvMap: { value: - 1 },
  		reflectivity: { value: 1.0 }, // basic, lambert, phong
  		ior: { value: 1.5 }, // physical
-@@ -14383,6 +14511,7 @@ const UniformsLib = {
+@@ -14383,6 +14514,7 @@ const UniformsLib = {
  		} },
  
  		directionalLightShadows: { value: [], properties: {
@@ -233,7 +245,7 @@ index 0bcc7a2..7e6d8c9 100644
  			shadowBias: {},
  			shadowNormalBias: {},
  			shadowRadius: {},
-@@ -14403,6 +14532,7 @@ const UniformsLib = {
+@@ -14403,6 +14535,7 @@ const UniformsLib = {
  		} },
  
  		spotLightShadows: { value: [], properties: {
@@ -241,7 +253,7 @@ index 0bcc7a2..7e6d8c9 100644
  			shadowBias: {},
  			shadowNormalBias: {},
  			shadowRadius: {},
-@@ -14421,6 +14551,7 @@ const UniformsLib = {
+@@ -14421,6 +14554,7 @@ const UniformsLib = {
  		} },
  
  		pointLightShadows: { value: [], properties: {
@@ -249,7 +261,7 @@ index 0bcc7a2..7e6d8c9 100644
  			shadowBias: {},
  			shadowNormalBias: {},
  			shadowRadius: {},
-@@ -14707,7 +14838,8 @@ const ShaderLib = {
+@@ -14707,7 +14841,8 @@ const ShaderLib = {
  			envMap: { value: null },
  			flipEnvMap: { value: - 1 },
  			backgroundBlurriness: { value: 0 },
@@ -259,16 +271,17 @@ index 0bcc7a2..7e6d8c9 100644
  		},
  
  		vertexShader: ShaderChunk.backgroundCube_vert,
-@@ -14830,7 +14962,7 @@ ShaderLib.physical = {
+@@ -14829,8 +14964,8 @@ ShaderLib.physical = {
+ 	fragmentShader: ShaderChunk.meshphysical_frag
  
  };
- 
--const _rgb = { r: 0, b: 0, g: 0 };
+-
+ const _rgb = { r: 0, b: 0, g: 0 };
 +const _e1 = /*@__PURE__*/ new Euler();
  
  function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha, premultipliedAlpha ) {
  
-@@ -14927,10 +15059,23 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
+@@ -14927,10 +15062,23 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
  
  			}
  
@@ -292,7 +305,41 @@ index 0bcc7a2..7e6d8c9 100644
  			boxMesh.material.toneMapped = ColorManagement.getTransfer( background.colorSpace ) !== SRGBTransfer;
  
  			if ( currentBackground !== background ||
-@@ -21578,6 +21723,7 @@ function ShadowUniformsCache() {
+@@ -20178,6 +20326,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+ 			'uniform mat4 viewMatrix;',
+ 			'uniform vec3 cameraPosition;',
+ 			'uniform bool isOrthographic;',
++			'uniform vec4 glossColor;',
+ 
+ 			( parameters.toneMapping !== NoToneMapping ) ? '#define TONE_MAPPING' : '',
+ 			( parameters.toneMapping !== NoToneMapping ) ? ShaderChunk[ 'tonemapping_pars_fragment' ] : '', // this code is required here because it is used by the toneMapping() function defined below
+@@ -21504,7 +21653,8 @@ function UniformsCache() {
+ 				case 'DirectionalLight':
+ 					uniforms = {
+ 						direction: new Vector3(),
+-						color: new Color()
++						color: new Color(),
++						specular: new Color()
+ 					};
+ 					break;
+ 
+@@ -21513,6 +21663,7 @@ function UniformsCache() {
+ 						position: new Vector3(),
+ 						direction: new Vector3(),
+ 						color: new Color(),
++						specular: new Color(),
+ 						distance: 0,
+ 						coneCos: 0,
+ 						penumbraCos: 0,
+@@ -21524,6 +21675,7 @@ function UniformsCache() {
+ 					uniforms = {
+ 						position: new Vector3(),
+ 						color: new Color(),
++						specular: new Color(),
+ 						distance: 0,
+ 						decay: 0
+ 					};
+@@ -21578,6 +21730,7 @@ function ShadowUniformsCache() {
  
  				case 'DirectionalLight':
  					uniforms = {
@@ -300,7 +347,7 @@ index 0bcc7a2..7e6d8c9 100644
  						shadowBias: 0,
  						shadowNormalBias: 0,
  						shadowRadius: 1,
-@@ -21587,6 +21733,7 @@ function ShadowUniformsCache() {
+@@ -21587,6 +21740,7 @@ function ShadowUniformsCache() {
  
  				case 'SpotLight':
  					uniforms = {
@@ -308,7 +355,7 @@ index 0bcc7a2..7e6d8c9 100644
  						shadowBias: 0,
  						shadowNormalBias: 0,
  						shadowRadius: 1,
-@@ -21596,6 +21743,7 @@ function ShadowUniformsCache() {
+@@ -21596,6 +21750,7 @@ function ShadowUniformsCache() {
  
  				case 'PointLight':
  					uniforms = {
@@ -316,7 +363,7 @@ index 0bcc7a2..7e6d8c9 100644
  						shadowBias: 0,
  						shadowNormalBias: 0,
  						shadowRadius: 1,
-@@ -21748,6 +21896,7 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21748,6 +21903,7 @@ function WebGLLights( extensions, capabilities ) {
  
  					const shadowUniforms = shadowCache.get( light );
  
@@ -324,7 +371,18 @@ index 0bcc7a2..7e6d8c9 100644
  					shadowUniforms.shadowBias = shadow.bias;
  					shadowUniforms.shadowNormalBias = shadow.normalBias;
  					shadowUniforms.shadowRadius = shadow.radius;
-@@ -21801,6 +21950,7 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21761,6 +21917,10 @@ function WebGLLights( extensions, capabilities ) {
+ 
+ 				}
+ 
++				if (light.specular && uniforms.specular) {
++					uniforms.specular.copy( light.specular ).multiplyScalar( intensity * scaleFactor );
++				}
++
+ 				state.directional[ directionalLength ] = uniforms;
+ 
+ 				directionalLength ++;
+@@ -21801,6 +21961,7 @@ function WebGLLights( extensions, capabilities ) {
  
  					const shadowUniforms = shadowCache.get( light );
  
@@ -332,7 +390,19 @@ index 0bcc7a2..7e6d8c9 100644
  					shadowUniforms.shadowBias = shadow.bias;
  					shadowUniforms.shadowNormalBias = shadow.normalBias;
  					shadowUniforms.shadowRadius = shadow.radius;
-@@ -21842,6 +21992,7 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21813,6 +21974,11 @@ function WebGLLights( extensions, capabilities ) {
+ 
+ 				}
+ 
++				
++				if (light.specular && uniforms.specular) {
++					uniforms.specular.copy( light.specular ).multiplyScalar( intensity * scaleFactor );
++				}
++
+ 				spotLength ++;
+ 
+ 			} else if ( light.isRectAreaLight ) {
+@@ -21842,6 +22008,7 @@ function WebGLLights( extensions, capabilities ) {
  
  					const shadowUniforms = shadowCache.get( light );
  
@@ -340,7 +410,18 @@ index 0bcc7a2..7e6d8c9 100644
  					shadowUniforms.shadowBias = shadow.bias;
  					shadowUniforms.shadowNormalBias = shadow.normalBias;
  					shadowUniforms.shadowRadius = shadow.radius;
-@@ -27711,12 +27862,30 @@ function WebGLMaterials( renderer, properties ) {
+@@ -21857,6 +22024,10 @@ function WebGLLights( extensions, capabilities ) {
+ 
+ 				}
+ 
++				if (light.specular && uniforms.specular) {
++					uniforms.specular.copy( light.specular ).multiplyScalar( intensity * scaleFactor );
++				}
++
+ 				state.point[ pointLength ] = uniforms;
+ 
+ 				pointLength ++;
+@@ -27711,12 +27882,30 @@ function WebGLMaterials( renderer, properties ) {
  
  		}
  
@@ -372,7 +453,7 @@ index 0bcc7a2..7e6d8c9 100644
  			uniforms.flipEnvMap.value = ( envMap.isCubeTexture && envMap.isRenderTargetTexture === false ) ? - 1 : 1;
  
  			uniforms.reflectivity.value = material.reflectivity;
-@@ -27877,7 +28046,12 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27877,7 +28066,12 @@ function WebGLMaterials( renderer, properties ) {
  		if ( envMap ) {
  
  			//uniforms.envMap.value = material.envMap; // part of uniforms common
@@ -386,7 +467,15 @@ index 0bcc7a2..7e6d8c9 100644
  
  		}
  
-@@ -30003,6 +30177,7 @@ class WebGLRenderer {
+@@ -29959,6 +30153,7 @@ class WebGLRenderer {
+ 			object.normalMatrix.getNormalMatrix( object.modelViewMatrix );
+ 
+ 			material.onBeforeRender( _this, scene, camera, geometry, object, group );
++			if (material.onBeforeRender2) material.onBeforeRender2( _this, scene, camera, geometry, object, group );
+ 
+ 			if ( material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false ) {
+ 
+@@ -30003,6 +30198,7 @@ class WebGLRenderer {
  			materialProperties.environment = material.isMeshStandardMaterial ? scene.environment : null;
  			materialProperties.fog = scene.fog;
  			materialProperties.envMap = ( material.isMeshStandardMaterial ? cubeuvmaps : cubemaps ).get( material.envMap || materialProperties.environment );
@@ -394,7 +483,24 @@ index 0bcc7a2..7e6d8c9 100644
  
  			if ( programs === undefined ) {
  
-@@ -30420,6 +30595,13 @@ class WebGLRenderer {
+@@ -30125,6 +30321,7 @@ class WebGLRenderer {
+ 			materialProperties.vertexAlphas = parameters.vertexAlphas;
+ 			materialProperties.vertexTangents = parameters.vertexTangents;
+ 			materialProperties.toneMapping = parameters.toneMapping;
++			if (material.defines) materialProperties.defineDissolve = material.defines.DISSOLVE;
+ 
+ 		}
+ 
+@@ -30267,6 +30464,8 @@ class WebGLRenderer {
+ 
+ 					needsProgramChange = true;
+ 
++				}  else if (material.defines && material.defines.DISSOLVE !== undefined && materialProperties.defineDissolve !== undefined && material.defines.DISSOLVE !== materialProperties.defineDissolve) {
++					needsProgramChange = true;
+ 				}
+ 
+ 			} else {
+@@ -30420,6 +30619,13 @@ class WebGLRenderer {
  
  			}
  
@@ -408,7 +514,7 @@ index 0bcc7a2..7e6d8c9 100644
  			if ( refreshMaterial ) {
  
  				p_uniforms.setValue( _gl, 'toneMappingExposure', _this.toneMappingExposure );
-@@ -31082,6 +31264,10 @@ class Scene extends Object3D {
+@@ -31082,6 +31288,10 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = 0;
  		this.backgroundIntensity = 1;
@@ -419,7 +525,7 @@ index 0bcc7a2..7e6d8c9 100644
  
  		this.overrideMaterial = null;
  
-@@ -31104,6 +31290,10 @@ class Scene extends Object3D {
+@@ -31104,6 +31314,10 @@ class Scene extends Object3D {
  		this.backgroundBlurriness = source.backgroundBlurriness;
  		this.backgroundIntensity = source.backgroundIntensity;
  
@@ -430,7 +536,7 @@ index 0bcc7a2..7e6d8c9 100644
  		if ( source.overrideMaterial !== null ) this.overrideMaterial = source.overrideMaterial.clone();
  
  		this.matrixAutoUpdate = source.matrixAutoUpdate;
-@@ -31120,6 +31310,10 @@ class Scene extends Object3D {
+@@ -31120,6 +31334,10 @@ class Scene extends Object3D {
  		if ( this.backgroundBlurriness > 0 ) data.object.backgroundBlurriness = this.backgroundBlurriness;
  		if ( this.backgroundIntensity !== 1 ) data.object.backgroundIntensity = this.backgroundIntensity;
  
@@ -441,7 +547,7 @@ index 0bcc7a2..7e6d8c9 100644
  		return data;
  
  	}
-@@ -40598,6 +40792,7 @@ class MeshStandardMaterial extends Material {
+@@ -40598,6 +40816,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -449,7 +555,7 @@ index 0bcc7a2..7e6d8c9 100644
  		this.envMapIntensity = 1.0;
  
  		this.wireframe = false;
-@@ -40653,6 +40848,7 @@ class MeshStandardMaterial extends Material {
+@@ -40653,6 +40872,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -457,7 +563,7 @@ index 0bcc7a2..7e6d8c9 100644
  		this.envMapIntensity = source.envMapIntensity;
  
  		this.wireframe = source.wireframe;
-@@ -40930,6 +41126,7 @@ class MeshPhongMaterial extends Material {
+@@ -40930,6 +41150,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -465,7 +571,7 @@ index 0bcc7a2..7e6d8c9 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -40983,6 +41180,7 @@ class MeshPhongMaterial extends Material {
+@@ -40983,6 +41204,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -473,7 +579,7 @@ index 0bcc7a2..7e6d8c9 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -41194,6 +41392,7 @@ class MeshLambertMaterial extends Material {
+@@ -41194,6 +41416,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -481,7 +587,7 @@ index 0bcc7a2..7e6d8c9 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -41245,6 +41444,7 @@ class MeshLambertMaterial extends Material {
+@@ -41245,6 +41468,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -489,7 +595,7 @@ index 0bcc7a2..7e6d8c9 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -44271,6 +44471,8 @@ class LightShadow {
+@@ -44271,6 +44495,8 @@ class LightShadow {
  
  		this.camera = camera;
  
@@ -498,7 +604,7 @@ index 0bcc7a2..7e6d8c9 100644
  		this.bias = 0;
  		this.normalBias = 0;
  		this.radius = 1;
-@@ -44368,6 +44570,8 @@ class LightShadow {
+@@ -44368,6 +44594,8 @@ class LightShadow {
  
  		this.camera = source.camera.clone();
  
@@ -507,7 +613,7 @@ index 0bcc7a2..7e6d8c9 100644
  		this.bias = source.bias;
  		this.radius = source.radius;
  
-@@ -44387,6 +44591,7 @@ class LightShadow {
+@@ -44387,6 +44615,7 @@ class LightShadow {
  
  		const object = {};
  
@@ -515,7 +621,7 @@ index 0bcc7a2..7e6d8c9 100644
  		if ( this.bias !== 0 ) object.bias = this.bias;
  		if ( this.normalBias !== 0 ) object.normalBias = this.normalBias;
  		if ( this.radius !== 1 ) object.radius = this.radius;
-@@ -45326,6 +45531,7 @@ class MaterialLoader extends Loader {
+@@ -45326,6 +45555,7 @@ class MaterialLoader extends Loader {
  		if ( json.specularColorMap !== undefined ) material.specularColorMap = getTexture( json.specularColorMap );
  
  		if ( json.envMap !== undefined ) material.envMap = getTexture( json.envMap );
@@ -523,7 +629,7 @@ index 0bcc7a2..7e6d8c9 100644
  		if ( json.envMapIntensity !== undefined ) material.envMapIntensity = json.envMapIntensity;
  
  		if ( json.reflectivity !== undefined ) material.reflectivity = json.reflectivity;
-@@ -46446,6 +46652,11 @@ class ObjectLoader extends Loader {
+@@ -46446,6 +46676,11 @@ class ObjectLoader extends Loader {
  				if ( data.backgroundBlurriness !== undefined ) object.backgroundBlurriness = data.backgroundBlurriness;
  				if ( data.backgroundIntensity !== undefined ) object.backgroundIntensity = data.backgroundIntensity;
  
@@ -535,6 +641,263 @@ index 0bcc7a2..7e6d8c9 100644
  				break;
  
  			case 'PerspectiveCamera':
+diff --git a/node_modules/three/examples/jsm/controls/OrbitControls.js b/node_modules/three/examples/jsm/controls/OrbitControls.js
+index f29e7fe..dff799a 100644
+--- a/node_modules/three/examples/jsm/controls/OrbitControls.js
++++ b/node_modules/three/examples/jsm/controls/OrbitControls.js
+@@ -408,6 +408,16 @@ class OrbitControls extends EventDispatcher {
+ 
+ 		}();
+ 
++		this.getSphericalDelta = function () {
++
++			return sphericalDelta;
++
++		}
++
++		this.getPanOffset = function () {
++			return panOffset;
++		}
++
+ 		this.dispose = function () {
+ 
+ 			scope.domElement.removeEventListener( 'contextmenu', onContextMenu );
+diff --git a/node_modules/three/examples/jsm/loaders/DRACOLoader.js b/node_modules/three/examples/jsm/loaders/DRACOLoader.js
+index b176ebf..b4b2a58 100644
+--- a/node_modules/three/examples/jsm/loaders/DRACOLoader.js
++++ b/node_modules/three/examples/jsm/loaders/DRACOLoader.js
+@@ -294,7 +294,8 @@ class DRACOLoader extends Loader {
+ 
+ 				}
+ 
+-				const fn = DRACOWorker.toString();
++				// const fn = DRACOWorker.toString();
++				const fn = DRACOWorker;
+ 
+ 				const body = [
+ 					'/* draco decoder */',
+@@ -405,8 +406,7 @@ class DRACOLoader extends Loader {
+ }
+ 
+ /* WEB WORKER */
+-
+-function DRACOWorker() {
++const DRACOWorker =  `function DRACOWorker() {
+ 
+ 	let decoderConfig;
+ 	let decoderPending;
+@@ -608,6 +608,210 @@ function DRACOWorker() {
+ 
+ 	}
+ 
+-}
++}`
++
++// function DRACOWorker() {
++
++// 	let decoderConfig;
++// 	let decoderPending;
++
++// 	onmessage = function ( e ) {
++
++// 		const message = e.data;
++
++// 		switch ( message.type ) {
++
++// 			case 'init':
++// 				decoderConfig = message.decoderConfig;
++// 				decoderPending = new Promise( function ( resolve/*, reject*/ ) {
++
++// 					decoderConfig.onModuleLoaded = function ( draco ) {
++
++// 						// Module is Promise-like. Wrap before resolving to avoid loop.
++// 						resolve( { draco: draco } );
++
++// 					};
++
++// 					DracoDecoderModule( decoderConfig ); // eslint-disable-line no-undef
++
++// 				} );
++// 				break;
++
++// 			case 'decode':
++// 				const buffer = message.buffer;
++// 				const taskConfig = message.taskConfig;
++// 				decoderPending.then( ( module ) => {
++
++// 					const draco = module.draco;
++// 					const decoder = new draco.Decoder();
++
++// 					try {
++
++// 						const geometry = decodeGeometry( draco, decoder, new Int8Array( buffer ), taskConfig );
++
++// 						const buffers = geometry.attributes.map( ( attr ) => attr.array.buffer );
++
++// 						if ( geometry.index ) buffers.push( geometry.index.array.buffer );
++
++// 						self.postMessage( { type: 'decode', id: message.id, geometry }, buffers );
++
++// 					} catch ( error ) {
++
++// 						console.error( error );
++
++// 						self.postMessage( { type: 'error', id: message.id, error: error.message } );
++
++// 					} finally {
++
++// 						draco.destroy( decoder );
++
++// 					}
++
++// 				} );
++// 				break;
++
++// 		}
++
++// 	};
++
++// 	function decodeGeometry( draco, decoder, array, taskConfig ) {
++
++// 		const attributeIDs = taskConfig.attributeIDs;
++// 		const attributeTypes = taskConfig.attributeTypes;
++
++// 		let dracoGeometry;
++// 		let decodingStatus;
++
++// 		const geometryType = decoder.GetEncodedGeometryType( array );
++
++// 		if ( geometryType === draco.TRIANGULAR_MESH ) {
++
++// 			dracoGeometry = new draco.Mesh();
++// 			decodingStatus = decoder.DecodeArrayToMesh( array, array.byteLength, dracoGeometry );
++
++// 		} else if ( geometryType === draco.POINT_CLOUD ) {
++
++// 			dracoGeometry = new draco.PointCloud();
++// 			decodingStatus = decoder.DecodeArrayToPointCloud( array, array.byteLength, dracoGeometry );
++
++// 		} else {
++
++// 			throw new Error( 'THREE.DRACOLoader: Unexpected geometry type.' );
++
++// 		}
++
++// 		if ( ! decodingStatus.ok() || dracoGeometry.ptr === 0 ) {
++
++// 			throw new Error( 'THREE.DRACOLoader: Decoding failed: ' + decodingStatus.error_msg() );
++
++// 		}
++
++// 		const geometry = { index: null, attributes: [] };
++
++// 		// Gather all vertex attributes.
++// 		for ( const attributeName in attributeIDs ) {
++
++// 			const attributeType = self[ attributeTypes[ attributeName ] ];
++
++// 			let attribute;
++// 			let attributeID;
++
++// 			// A Draco file may be created with default vertex attributes, whose attribute IDs
++// 			// are mapped 1:1 from their semantic name (POSITION, NORMAL, ...). Alternatively,
++// 			// a Draco file may contain a custom set of attributes, identified by known unique
++// 			// IDs. glTF files always do the latter, and `.drc` files typically do the former.
++// 			if ( taskConfig.useUniqueIDs ) {
++
++// 				attributeID = attributeIDs[ attributeName ];
++// 				attribute = decoder.GetAttributeByUniqueId( dracoGeometry, attributeID );
++
++// 			} else {
++
++// 				attributeID = decoder.GetAttributeId( dracoGeometry, draco[ attributeIDs[ attributeName ] ] );
++
++// 				if ( attributeID === - 1 ) continue;
++
++// 				attribute = decoder.GetAttribute( dracoGeometry, attributeID );
++
++// 			}
++
++// 			const attributeResult = decodeAttribute( draco, decoder, dracoGeometry, attributeName, attributeType, attribute );
++
++// 			if ( attributeName === 'color' ) {
++
++// 				attributeResult.vertexColorSpace = taskConfig.vertexColorSpace;
++
++// 			}
++
++// 			geometry.attributes.push( attributeResult );
++
++// 		}
++
++// 		// Add index.
++// 		if ( geometryType === draco.TRIANGULAR_MESH ) {
++
++// 			geometry.index = decodeIndex( draco, decoder, dracoGeometry );
++
++// 		}
++
++// 		draco.destroy( dracoGeometry );
++
++// 		return geometry;
++
++// 	}
++
++// 	function decodeIndex( draco, decoder, dracoGeometry ) {
++
++// 		const numFaces = dracoGeometry.num_faces();
++// 		const numIndices = numFaces * 3;
++// 		const byteLength = numIndices * 4;
++
++// 		const ptr = draco._malloc( byteLength );
++// 		decoder.GetTrianglesUInt32Array( dracoGeometry, byteLength, ptr );
++// 		const index = new Uint32Array( draco.HEAPF32.buffer, ptr, numIndices ).slice();
++// 		draco._free( ptr );
++
++// 		return { array: index, itemSize: 1 };
++
++// 	}
++
++// 	function decodeAttribute( draco, decoder, dracoGeometry, attributeName, attributeType, attribute ) {
++
++// 		const numComponents = attribute.num_components();
++// 		const numPoints = dracoGeometry.num_points();
++// 		const numValues = numPoints * numComponents;
++// 		const byteLength = numValues * attributeType.BYTES_PER_ELEMENT;
++// 		const dataType = getDracoDataType( draco, attributeType );
++
++// 		const ptr = draco._malloc( byteLength );
++// 		decoder.GetAttributeDataArrayForAllPoints( dracoGeometry, attribute, dataType, byteLength, ptr );
++// 		const array = new attributeType( draco.HEAPF32.buffer, ptr, numValues ).slice();
++// 		draco._free( ptr );
++
++// 		return {
++// 			name: attributeName,
++// 			array: array,
++// 			itemSize: numComponents
++// 		};
++
++// 	}
++
++// 	function getDracoDataType( draco, attributeType ) {
++
++// 		switch ( attributeType ) {
++
++// 			case Float32Array: return draco.DT_FLOAT32;
++// 			case Int8Array: return draco.DT_INT8;
++// 			case Int16Array: return draco.DT_INT16;
++// 			case Int32Array: return draco.DT_INT32;
++// 			case Uint8Array: return draco.DT_UINT8;
++// 			case Uint16Array: return draco.DT_UINT16;
++// 			case Uint32Array: return draco.DT_UINT32;
++
++// 		}
++
++// 	}
++
++// }
+ 
+ export { DRACOLoader };
 diff --git a/node_modules/three/examples/jsm/loaders/GLTFLoader.js b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 index 440ecb7..f4630b6 100644
 --- a/node_modules/three/examples/jsm/loaders/GLTFLoader.js
@@ -567,3 +930,33 @@ index 440ecb7..f4630b6 100644
  
  		this.textureLoader.setCrossOrigin( this.options.crossOrigin );
  		this.textureLoader.setRequestHeader( this.options.requestHeader );
+diff --git a/node_modules/three/examples/jsm/objects/Water.js b/node_modules/three/examples/jsm/objects/Water.js
+index f59cccb..8a96540 100644
+--- a/node_modules/three/examples/jsm/objects/Water.js
++++ b/node_modules/three/examples/jsm/objects/Water.js
+@@ -65,6 +65,8 @@ class Water extends Mesh {
+ 
+ 		const renderTarget = new WebGLRenderTarget( textureWidth, textureHeight );
+ 		
++		this.mirrorRenderTarget = renderTarget;
++
+ 		const mirrorShader = {
+ 
+ 			name: 'MirrorShader',
+@@ -214,6 +216,7 @@ class Water extends Mesh {
+ 		scope.material = material;
+ 
+ 		scope.onBeforeRender = function ( renderer, scene, camera ) {
++			if(!scope.shouldRender()) return;
+ 
+ 			mirrorWorldPosition.setFromMatrixPosition( scope.matrixWorld );
+ 			cameraWorldPosition.setFromMatrixPosition( camera.matrixWorld );
+@@ -326,6 +329,8 @@ class Water extends Mesh {
+ 
+ 		};
+ 
++		scope.shouldRender = function() { return true; };	
++
+ 	}
+ 
+ }
