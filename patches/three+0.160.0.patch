@@ -719,7 +719,7 @@ index f29e7fe..dff799a 100644
  
  			scope.domElement.removeEventListener( 'contextmenu', onContextMenu );
 diff --git a/node_modules/three/examples/jsm/loaders/DRACOLoader.js b/node_modules/three/examples/jsm/loaders/DRACOLoader.js
-index b176ebf..b4b2a58 100644
+index b176ebf..005cd01 100644
 --- a/node_modules/three/examples/jsm/loaders/DRACOLoader.js
 +++ b/node_modules/three/examples/jsm/loaders/DRACOLoader.js
 @@ -294,7 +294,8 @@ class DRACOLoader extends Loader {
@@ -742,6 +742,15 @@ index b176ebf..b4b2a58 100644
  
  	let decoderConfig;
  	let decoderPending;
+@@ -515,7 +515,7 @@ function DRACOWorker() {
+ 			// A Draco file may be created with default vertex attributes, whose attribute IDs
+ 			// are mapped 1:1 from their semantic name (POSITION, NORMAL, ...). Alternatively,
+ 			// a Draco file may contain a custom set of attributes, identified by known unique
+-			// IDs. glTF files always do the latter, and `.drc` files typically do the former.
++			// IDs. glTF files always do the latter, and .drc files typically do the former.
+ 			if ( taskConfig.useUniqueIDs ) {
+ 
+ 				attributeID = attributeIDs[ attributeName ];
 @@ -608,6 +608,210 @@ function DRACOWorker() {
  
  	}
