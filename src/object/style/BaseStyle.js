@@ -65,6 +65,20 @@ export default class BaseStyle {
     ObjectUtils.utilsArrayRemoveNode(this.objects, obj);
   }
 
+  /**
+   * 将对象调整到第一位
+   *
+   * @param object
+   */
+  unshiftObject(object) {
+    const index = this.objects.indexOf(object);
+
+    if (index > -1) {
+      this.objects.splice(index, 1);
+      this.objects.unshift(object);
+    }
+  }
+
   exit() {}
 
   enter() {}
