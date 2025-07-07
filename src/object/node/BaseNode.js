@@ -285,6 +285,16 @@ Material.prototype.getPlugin = function (name) {
   return null;
 };
 
+
+/**
+ * 材质查询是否使用map
+ */
+Material.prototype._hasMap = function () {
+  if (!this.map) return false;
+  return true;
+};
+
+
 /**
 //  * Material onAfterRender事件 避免无法使用多个事件
 //  */

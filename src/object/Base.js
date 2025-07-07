@@ -83,6 +83,8 @@ export default class Base {
     if (Array.isArray(value)) {
       const target = this.getTarget();
 
+      const pos = this._position;
+
       // 更新根节点位置
       target.position.set(...value);
       this._position = [...value];
@@ -119,7 +121,8 @@ export default class Base {
       // }
 
       // 触发变换事件
-      this._dispatchTransformhEvent(target);
+      if (!ObjectUtils.utilsPointEqual(this._position, pos || []))
+        this._dispatchTransformhEvent(target);
     }
   }
 
@@ -141,10 +144,12 @@ export default class Base {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
       const pos = this._position;
+      const px = target.position.x;
       if (BaseUtils.isArray(pos)) pos[0] = value;
       target.position.x = Number(value);
 
-      this._dispatchTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.position.x, px))
+        this._dispatchTransformhEvent(target);
     }
   }
 
@@ -164,10 +169,12 @@ export default class Base {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
       const pos = this._position;
+      const py = target.position.y;
       if (BaseUtils.isArray(pos)) pos[1] = value;
       target.position.y = Number(value);
 
-      this._dispatchTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.position.y, py))
+        this._dispatchTransformhEvent(target);
     }
   }
 
@@ -187,10 +194,12 @@ export default class Base {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
       const pos = this._position;
+      const pz = target.position.z;
       if (BaseUtils.isArray(pos)) pos[2] = value;
       target.position.z = Number(value);
 
-      this._dispatchTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.position.z, pz))
+        this._dispatchTransformhEvent(target);
     }
   }
 
@@ -300,10 +309,13 @@ export default class Base {
   set rotation(value) {
     if (Array.isArray(value)) {
       const target = this.getTarget();
+      const rotation = this._rotation;
       target.rotation.set(...MathTool.anglesToRadians(value.slice(0, 3)));
       this._rotation = [...value];
 
-      this._dispatchTransformhEvent(target);
+      
+      if (!ObjectUtils.utilsPointEqual(this._rotation, rotation || []))
+        this._dispatchTransformhEvent(target);
     }
   }
 
@@ -321,10 +333,12 @@ export default class Base {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
       const rotation = this._rotation;
+      const rx = rotation[0];
       if (BaseUtils.isArray(rotation)) rotation[0] = value;
       target.rotation.x = MathTool.angleToRadian(value);
 
-      this._dispatchTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(rotation[0], rx))
+        this._dispatchTransformhEvent(target);
     }
   }
 
@@ -343,10 +357,12 @@ export default class Base {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
       const rotation = this._rotation;
+      const ry = rotation[1];
       if (BaseUtils.isArray(rotation)) rotation[1] = value;
       target.rotation.y = MathTool.angleToRadian(value);
 
-      this._dispatchTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(rotation[1], ry))
+        this._dispatchTransformhEvent(target);
     }
   }
 
@@ -365,9 +381,11 @@ export default class Base {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
       const rotation = this._rotation;
+      const rz = rotation[2];
       if (BaseUtils.isArray(rotation)) rotation[2] = value;
       target.rotation.z = MathTool.angleToRadian(value);
 
+      if (!ObjectUtils.utilsFloatEqual(rotation[1], rz))
       this._dispatchTransformhEvent(target);
     }
   }
@@ -386,10 +404,12 @@ export default class Base {
   set scale(value) {
     if (Array.isArray(value)) {
       const target = this.getTarget();
+      const scale = this._scale;
       target.scale.set(...value);
       this._scale = [...value];
 
-      this._dispatchTransformhEvent(target);
+      if (!ObjectUtils.utilsPointEqual(this._scale, scale || []))
+        this._dispatchTransformhEvent(target);
     }
   }
 
@@ -406,10 +426,12 @@ export default class Base {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
       const scale = this._scale;
+      const sx = target.scale.x;
       if (BaseUtils.isArray(scale)) scale[0] = value;
       target.scale.x = Number(value);
 
-      this._dispatchTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.scale.x, sx))
+        this._dispatchTransformhEvent(target);
     }
   }
 
@@ -428,10 +450,12 @@ export default class Base {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
       const scale = this._scale;
+      const sy = target.scale.y;
       if (BaseUtils.isArray(scale)) scale[1] = value;
       target.scale.y = Number(value);
 
-      this._dispatchTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.scale.y, sy))
+        this._dispatchTransformhEvent(target);
     }
   }
 
@@ -450,9 +474,11 @@ export default class Base {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
       const scale = this._scale;
+      const sz = target.scale.z;
       if (BaseUtils.isArray(scale)) scale[2] = value;
       target.scale.z = Number(value);
 
+      if (!ObjectUtils.utilsFloatEqual(target.scale.z, sz))
       this._dispatchTransformhEvent(target);
     }
   }
