@@ -224,7 +224,7 @@ class App {
       }
     }
 
-    this.xrMnaager = new XrManager(this.renderer, this.scene, this.camera.object);
+    // this.xrMnaager = new XrManager(this.renderer, this.scene, this.camera.object);
 
     this.csmManager = new CSMManager(this);
     this.initObject(params);
