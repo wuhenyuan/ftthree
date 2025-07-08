@@ -190,15 +190,18 @@ export default class MirrorStyle extends StandardStyle {
         target.geometry.computeBoundsTree();
       }
 
-      const _normalW = ObjectUtils.utilsDirLocalToWorld(translation.clone().normalize(), target);
+      // const _normalW = ObjectUtils.utilsDirLocalToWorld(translation.clone().normalize(), target);
 
-      const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
+      // const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
+      const _normalL = translation.clone().normalize();
 
       const proxy = this.object.app.getObjectById(target.userData.__pId);
 
       if (proxy) {
         // const { position } = proxy;
         _normalL.multiplyScalar(offset);
+        _normalL.applyMatrix4(target.matrix.clone().setPosition(0, 0, 0));
+
         target.__tempTranslateGroup = new Group();
         target.__tempTranslateGroup.name = '__tempTranslateGroup';
         const {parent} = target;
