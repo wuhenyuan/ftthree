@@ -182,6 +182,7 @@ export default class MirrorStyle extends StandardStyle {
     const offset = target.geometry.boundingBox.min[minDimension];
 
     if (size[minDimension] < EPS) {
+      target.parent.updateMatrixWorld(true);
       const translation = new Vector3();
       translation[minDimension] = -offset;
       target.geometry.translate(translation.x, translation.y, translation.z);
@@ -190,15 +191,18 @@ export default class MirrorStyle extends StandardStyle {
         target.geometry.computeBoundsTree();
       }
 
-      const _normalW = ObjectUtils.utilsDirLocalToWorld(translation.clone().normalize(), target);
+      // const _normalW = ObjectUtils.utilsDirLocalToWorld(translation.clone().normalize(), target);
 
-      const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
+      // const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
+      const _normalL = translation.clone().normalize();
 
       const proxy = this.object.app.getObjectById(target.userData.__pId);
 
       if (proxy) {
         // const { position } = proxy;
         _normalL.multiplyScalar(offset);
+        _normalL.applyMatrix4(target.matrix.clone().setPosition(0, 0, 0));
+        
         target.__tempTranslateGroup = new Group();
         target.__tempTranslateGroup.name = '__tempTranslateGroup';
         const {parent} = target;
