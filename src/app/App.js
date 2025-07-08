@@ -331,7 +331,7 @@ class App {
         this.renderer.info.autoReset = true;
       }
       this.scene.matrixWorldAutoUpdate = false;
-      this.CSS3DRenderer.render(this.scene, this.camera.object);
+      this.CSS3DRenderer.render(this.objectManger.css3dLayer, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
         scene: this.scene, // 场景
