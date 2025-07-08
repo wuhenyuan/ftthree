@@ -79,8 +79,15 @@ export default class DomRenderer {
       this._cache.objects.set(object, objectData);
     }
 
-    for (let i = 0, l = object.children.length; i < l; i++) {
-      this.renderObject(object.children[i], scene, camera);
+    if (
+      (object.isModelNode && !object.isIndustrialModelNode) ||
+      object.isIconNode ||
+      object.isScene ||
+      object._hasDom
+    ) {
+      for (let i = 0, l = object.children.length; i < l; i++) {
+        this.renderObject(object.children[i], scene, camera);
+      }
     }
   }
 
