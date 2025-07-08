@@ -56,7 +56,8 @@ import {
   ProjectVideoManager,
   SkyManagerOld,
   KeyframeManager,
-  StateManager
+  StateManager,
+  XRManager
 } from '../manager';
 import {
   Layers as LayerEnum,
@@ -223,7 +224,7 @@ class App {
       }
     }
 
-    // this.xrMnaager = new XrManager(this.renderer, this.scene, this.camera.object);
+    this.xrMnaager = new XRManager(this);
 
     this.csmManager = new CSMManager(this);
     this.initObject(params);
@@ -330,14 +331,14 @@ class App {
         this.renderer.info.autoReset = true;
       }
       this.scene.matrixWorldAutoUpdate = false;
-      this.CSS3DRenderer.render(this.scene, this.camera.object);
-      this.scene.matrixWorldAutoUpdate = true;
+      this.CSS3DRenderer.render(this.objectManger.css3dLayer, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
         scene: this.scene, // 场景
         camera: this.camera.object, // 相机
         size: this.renderer.getSize(_v2)
       });
+      this.scene.matrixWorldAutoUpdate = true;
     };
 
     this.render = () => {
@@ -358,11 +359,14 @@ class App {
       }
     };
 
-    const animate = () => {
+    this.animate = () => {
       this.render();
-      this.animationId = window.requestAnimationFrame(animate);
+      // 只在非VR模式下递归
+      if (!this.renderer.xr.isPresenting) {
+        this.animationId = window.requestAnimationFrame(this.animate);
+      }
     };
-    animate();
+    this.startFrameLoop();
 
     this.resizeFuncTion = this.resize.bind(this);
     // when resize
@@ -728,6 +732,14 @@ class App {
 
   get raycaster() {
     return this.raycasterManager;
+  }
+
+  startFrameLoop() {
+    this.animationId = requestAnimationFrame(this.animate);
+  }
+
+  endFrameLoop() {
+    cancelAnimationFrame(this.animationId);
   }
 
   // initTempFont() {

@@ -264,6 +264,15 @@ Mesh.prototype._getDefaultMaterial = function () {
   if (!this._default) this._default = this.material;
 };
 
+
+/**
+ * 材质查询是否使用map
+ */
+Material.prototype._hasMap = function () {
+  if (!this.map) return false;
+  return true;
+};
+
 /**
  * Object3D onAfterRender事件 避免无法使用多个事件     
  */

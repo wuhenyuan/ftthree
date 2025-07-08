@@ -9,18 +9,18 @@ import WebXrInputController from '../utils/webxr/WebXrInputController'; // 假�
 /**
  * 通用 WebXR 管理器，支持手部追踪、传送、移动、WebXR Layers、Gaze 模式等功能
  */
-class XrManager {
+class XRManager {
   /**
    * 构造函数
    * @param {THREE.WebGLRenderer} renderer
    * @param {THREE.Scene} scene
    * @param {THREE.Camera} camera
    */
-  constructor(renderer, scene, camera, renderer3d) {
-    this.renderer = renderer;
-    this.renderer3d = renderer3d;
-    this.scene = scene;
-    this.camera = camera;
+  constructor(app) {
+    this.app = app;
+    this.renderer = app.renderer;
+    this.scene = app.scene;
+    this.camera = app.camera.object;
     this._externalLoopFunc = null; // 外部传入的 animateFunc
     this._fallbackLoopActive = false; // 用于恢复普通渲染循环
 
@@ -48,10 +48,7 @@ class XrManager {
       new THREE.MeshBasicMaterial({ color: 0xbcbcbc })
     );
     this.marker.visible = false;
-    this.scene.add(this.marker);
-
-    // 传送选中地面
-    // this.ground = this.scene.getObjectByName('ground'); // 或 this.ground = 你的地面Mesh
+    this.userRoot.add(this.marker);
 
     // 控制器与手部模型工厂
     this.controllerModelFactory = new XRControllerModelFactory();
@@ -63,7 +60,13 @@ class XrManager {
 
     this.WebXrInputController = new WebXrInputController(this.controllers); // 创建 WebXrInputController 实例
 
-    this.initXR();
+    this.vrButton = null; // VR按钮引用
+    this._xrEventHandlers = []; // XR事件handler
+    this._xrEnabled = false; // XR功能开关状态
+
+    this.initXR(); // 只做初始化，不自动启用XR
+    // 不自动调用enableXR，需外部手动调用
+    // this.enableXR();
 
     // // 监听左手扳机（按钮0）按下和松开
     // this.onXRButton(0, 0, 'down', () => {
@@ -154,25 +157,68 @@ class XrManager {
   }
 
   /**
-   * 初始化 WebXR
+   * 初始化 WebXR（只做初始化，不自动启用XR）
    */
   initXR() {
+    // 不自动启用renderer.xr.enabled
+    // 不自动添加按钮
+    // 不自动添加事件监听
+    // 只初始化控制器和手部
+    this.setupControllers();
+    this.setupHands();
+  }
+
+  /**
+   * 启用XR/VR功能
+   */
+  enableXR() {
+    if (this._xrEnabled) return;
+    this._xrEnabled = true;
     this.renderer.xr.enabled = true;
-
-    // 添加 WebXR 按钮（可根据需要由外部控制）
-    document.body.appendChild(
-      XRButton.createButton(this.renderer, {
+    // 创建并显示VR按钮
+    if (!this.vrButton) {
+      this.vrButton = XRButton.createButton(this.renderer, {
         optionalFeatures: ['hand-tracking', 'local-floor', 'layers', 'bounded-floor']
-      })
-    );
+      });
+    }
+    if (!document.body.contains(this.vrButton)) {
+      document.body.appendChild(this.vrButton);
+    }
+    this.vrButton.style.display = '';
+    // 添加XR相关事件监听
+    this._addXREvents();
+  }
 
-    // sessionstart：进入 XR 模式，使用 setAnimationLoop
-    this.renderer.xr.addEventListener('sessionstart', () => {
+  /**
+   * 禁用XR/VR功能
+   */
+  disableXR() {
+    if (!this._xrEnabled) return;
+    this._xrEnabled = false;
+    this.renderer.xr.enabled = false;
+    // 移除VR按钮
+    if (this.vrButton && document.body.contains(this.vrButton)) {
+      document.body.removeChild(this.vrButton);
+    }
+    // 移除XR相关事件监听
+    this._removeXREvents();
+  }
+
+  /**
+   * 添加XR事件监听
+   */
+  _addXREvents() {
+    // 先移除，防止重复
+    this._removeXREvents();
+    // 事件处理函数
+    this._onSessionStart = () => {
       this._fallbackLoopActive = true; // 标记当前为 XR 模式
-      this.renderer3d.endFrameLoop(); // 停掉主渲染循环
-      this._externalLoopFunc = this.renderer3d.animateFunc; // 主渲染内容
+      this.app.EffectManager.enable = false; // 禁用特效
+      this.app.endFrameLoop(); // 停掉主渲染循环
+      this._externalLoopFunc = this.app.animate; // 主渲染内容
       this.renderer.setAnimationLoop(time => {
         if (this._externalLoopFunc) {
+          this.renderer.render(this.app.scene, this.app.camera.object);
           this._externalLoopFunc(time); // 调用原来的 animateFunc === 切换为animationloop去渲染主场景
         }
         this.update(); // XR 特有逻辑（移动、gaze 处理等）
@@ -180,20 +226,32 @@ class XrManager {
       // ========== 记录WebXR基础referenceSpace ==========
       this.baseReferenceSpace = this.renderer.xr.getReferenceSpace();
       this.currentReferenceSpace = this.baseReferenceSpace;
-    });
-
-    // sessionend：退出 XR 模式，恢复 requestAnimationFrame
-    this.renderer.xr.addEventListener('sessionend', () => {
+    };
+    this._onSessionEnd = () => {
       this._fallbackLoopActive = false;
       this.renderer.setAnimationLoop(null); // 停止 XR 循环
       // 强制恢复主渲染循环
-      if (this.renderer3d && typeof this.renderer3d.startFrameLoop === 'function') {
-        this.renderer3d.startFrameLoop();
+      if (this.app && typeof this.app.startFrameLoop === 'function') {
+        this.app.startFrameLoop();
       }
-    });
+    };
+    this.renderer.xr.addEventListener('sessionstart', this._onSessionStart);
+    this.renderer.xr.addEventListener('sessionend', this._onSessionEnd);
+    this._xrEventHandlers = [
+      { type: 'sessionstart', handler: this._onSessionStart },
+      { type: 'sessionend', handler: this._onSessionEnd }
+    ];
+  }
 
-    this.setupControllers();
-    this.setupHands();
+  /**
+   * 移除XR事件监听
+   */
+  _removeXREvents() {
+    if (!this._xrEventHandlers) return;
+    this._xrEventHandlers.forEach(({ type, handler }) => {
+      this.renderer.xr.removeEventListener(type, handler);
+    });
+    this._xrEventHandlers = [];
   }
 
   /**
@@ -217,14 +275,14 @@ class XrManager {
       line.name = 'ray';
       controller.add(line);
 
-      this.scene.add(controller);
+      this.userRoot.add(controller);
       this.controllers.push(controller);
 
       // 添加控制器模型
       const grip = this.renderer.xr.getControllerGrip(i);
       const model = this.controllerModelFactory.createControllerModel(grip);
       grip.add(model);
-      this.scene.add(grip);
+      this.userRoot.add(grip);
 
       // 为每个 controller 添加 'connected' 事件监听，将 e.data.gamepad 赋值到 controller.gamepad
       controller.addEventListener('connected', e => {
@@ -245,7 +303,7 @@ class XrManager {
       // 使用 mesh 模式创建手部模型
       const model = this.handModelFactory.createHandModel(hand, 'mesh');
       hand.add(model);
-      this.scene.add(hand);
+      this.userRoot.add(hand);
       this.hands.push(hand);
     }
   }
@@ -378,11 +436,11 @@ class XrManager {
    */
   onXRExit(callback) {
     this._onXRExit = callback;
-    this.renderer3d.startFrameLoop(); // 恢复正常帧循环
+    this.app.startFrameLoop(); // 恢复正常帧循环
   }
 
   /**
-   * 提供一个方法 onXRButton(idx, btnIdx, type, cb) 和 onXRAxis(idx, axisIdx, cb)，用于外部注册按钮/摇杆事件。
+   * 摇杆事件。
    * @param {number} idx 控制器索引
    * @param {number} btnIdx 按钮索引
    * @param {string} type 事件类型
@@ -394,7 +452,7 @@ class XrManager {
   }
 
   /**
-   * 提供一个方法 onXRAxis(idx, axisIdx, cb)，用于外部注册摇杆事件。
+   * 外部注册摇杆事件。
    * @param {number} idx 控制器索引
    * @param {number} axisIdx 轴索引
    * @param {Function} cb 回调函数
@@ -405,4 +463,4 @@ class XrManager {
   }
 }
 
-export default XrManager;
+export default XRManager;
