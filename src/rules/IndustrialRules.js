@@ -1143,37 +1143,29 @@ export default class IndustrialRules {
   }
 
   /**
-   * 
+   *
    * 添加高亮对象
-  */
+   */
   addHighLights() {
     this.resetHighLights();
 
-    // if (this.target && this.target.onlyFit) {
-    //   // 移动治具只高亮治具对应吸附对象
-    //   this.currRule.highLights = [this.target.onlyFit];
-    //   this.currRule.highLights.forEach(obj => {
-    //     this.setHighLights(obj);
-    //   });
-    // } else {
-      const highLights = this.currRule.adsorptionRule || [];
+    const highLights = this.currRule.adsorptionRule || [];
 
-      if (highLights.length) {
-        const highLightObjs = [];
-        highLights.forEach(el => {
-          const objs = this.findTargetObjects(el.url, el.name);
+    if (highLights.length) {
+      const highLightObjs = [];
+      highLights.forEach(el => {
+        const objs = this.findTargetObjects(el.url, el.name);
 
-          objs.forEach(obj => {
-            if (obj && !highLightObjs.includes(obj)) {
-              ObjectUtils.utilsArrayAddNode(highLightObjs, obj);
-              this.setHighLights(obj);
-            }
-          });
+        objs.forEach(obj => {
+          if (obj && !highLightObjs.includes(obj)) {
+            ObjectUtils.utilsArrayAddNode(highLightObjs, obj);
+            this.setHighLights(obj);
+          }
         });
+      });
 
-        this.currRule.highLights = highLightObjs;
-      }
-    // }
+      this.currRule.highLights = highLightObjs;
+    }
   }
 
   getTempInstancedMesh(obj) {
@@ -1310,7 +1302,7 @@ export default class IndustrialRules {
 
   execute(object, addRayCast = true, addHighLight = true) {
     if (!this.rules[object.url]) {
-      console.warn(`该对象未配置规则！`);
+      // console.warn(`该对象未配置规则！`);
       if (addRayCast) this.addRayCastInclude();
       return;
     }

@@ -20,7 +20,7 @@ export default function DraftManageMixin(ObjectClass) {
 
     updatePoints({position, forceUpdate} = {}) {
       const { boxLocal } = this.node;
-      if (boxLocal.isEmpty()) return null;
+      if (!boxLocal || boxLocal.isEmpty()) return null;
       if (!this.v1 || forceUpdate) {
         this.v1 = new Vector3(boxLocal.min.x, boxLocal.min.y, boxLocal.min.z);
       }

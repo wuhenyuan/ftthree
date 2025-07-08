@@ -1417,6 +1417,7 @@ class ObjectUtils {
 
   static utilsCreatLine2(color, pixels, renderer) {
     const lineGeometry = new LineSegmentsGeometry();
+    lineGeometry.instanceCount = 1;
     const matLine2 = new LineMaterial({
       color: color || 0x000000,
       linewidth: pixels || 2, // in pixels
@@ -1490,6 +1491,28 @@ class ObjectUtils {
     _raycaster.set(_center, dir);
 
     return _raycaster;
+  }
+
+  /**
+   * 根据几何体生成顶点颜色
+   *
+   */
+  static utilsGetVertexColor(geometry, color) {
+    if (color) {
+      const positionAttr = geometry.attributes.position;
+      const vertexCount = positionAttr.count;
+
+      const colorArray = new Float32Array(vertexCount * 3);
+      for (let i = 0; i < vertexCount; i++) {
+          colorArray[i * 3 + 0] = color.r;
+          colorArray[i * 3 + 1] = color.g;
+          colorArray[i * 3 + 2] = color.b;
+      }
+
+     return colorArray;
+    }
+
+    return null;
   }
 }
 

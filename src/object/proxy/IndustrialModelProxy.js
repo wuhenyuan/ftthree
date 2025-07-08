@@ -25,7 +25,10 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     this.boundUpdateTransFormHandler = this.updateTransForm.bind(this);
 
     this.attachments = [];
+
   }
+
+  applyUpate() {}
 
   updateTransForm(event) {
     if (BaseUtils.isObject(event)) {
