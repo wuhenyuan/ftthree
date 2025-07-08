@@ -50,9 +50,16 @@ export default class ObjectManager {
     registerNode(this); // 节点注册
     registerStyle(this); // 样式注册
 
+    // css3d组
+    this.css3dLayer = new Group(); // css3d容器
+    this.css3dLayer.name = 'css3d';
+    this.css3dLayer._hasDom = true; // 标记子节点是否存在dom对象
+    this.app.scene.add(this.css3dLayer);
+
     // 模型图层
     this.modelLayer = new Group(); // 3d容器
     this.modelLayer.name = 'modelLayer';
+    this.modelLayer._hasDom = true;
     this.app.scene.add(this.modelLayer);
 
     // 3dTiles图层
@@ -87,7 +94,8 @@ export default class ObjectManager {
     // 图标图层
     this.iconLayer = new Group();
     this.iconLayer.name = 'iconLayer';
-    this.app.scene.add(this.iconLayer);
+    this.iconLayer._hasDom = true;
+    this.css3dLayer.add(this.iconLayer);
 
     // 辅助工具图层
     this.helperLayer = new Group();
@@ -117,7 +125,8 @@ export default class ObjectManager {
 
     this.projectLayer = new Group();
     this.projectLayer.name = 'projectLayer';
-    this.app.scene.add(this.projectLayer);
+    this.css3dLayer.add(this.lightIconLayer);
+
 
     // 高斯泼溅模型图层
     this.guassianLayer = new Group();
@@ -127,11 +136,12 @@ export default class ObjectManager {
     // 孪生图标图层
     this.twinIconLayer = new Group();
     this.twinIconLayer.name = 'twinIconLayer';
-    this.app.scene.add(this.twinIconLayer);
+    this.css3dLayer.add(this.twinIconLayer);
     // 孪生面板图层
     this.twinPanelIconLayer = new Group();
     this.twinPanelIconLayer.name = 'twinPanelIconLayer';
-    this.app.scene.add(this.twinPanelIconLayer);
+    this.twinPanelIconLayer._hasDom = true;
+    this.css3dLayer.add(this.twinPanelIconLayer);
     // 粒子系统图层
     this.particleSystemLayer = new ParticleSystemGroup();
     this.particleSystemLayer.name = 'particleSystemLayer';
