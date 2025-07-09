@@ -22,9 +22,17 @@ class ShadowManager {
 
     this.app.animationManager.regist('updateShadowMap', () => {
       if (this.shouldUpdate()) {
-        this.renderer.shadowMap.needsUpdate = true;
+        this.needsUpdate = true;
       }
     });
+  }
+
+  set needsUpdate(value) {
+    this.renderer.shadowMap.needsUpdate = !!value;
+  }
+
+  get needsUpdate() {
+    return this.renderer.shadowMap.needsUpdate;
   }
 
   /**
