@@ -114,7 +114,7 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     // 是否合并处理，规则环境下不合并，非规则环境下合并处理
     Object.defineProperty(this.node, 'industrialModelMergeEnabled', {
       get() {
-        return scope.app.industrialModelMergeEnabled;
+        return scope.app.objectManger.industrialModelMergeEnabled;
       }
     });
   }
