@@ -26,7 +26,6 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
 
     this.attachments = [];
 
-    this.app.objectManager.industrialModelLayer.add(this);
   }
 
   applyUpate() {}
