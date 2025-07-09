@@ -1,4 +1,5 @@
 import { Group } from 'three';
+// eslint-disable-next-line import/no-cycle
 import registerProxy from '../object/proxy';
 import registerNode from '../object/node';
 // eslint-disable-next-line import/no-cycle
@@ -6,6 +7,7 @@ import registerStyle from '../object/style';
 import { ProxyMappingType, NodeMappingType, layerMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import ParticleSystemGroup from '../object/group/ParticleSystemGroup';
+import { _sceneInitializedEvent } from '../events';
 
 /**
  * 对象管理
@@ -46,8 +48,12 @@ export default class ObjectManager {
 
     // 工业模型图层
     this.industrialModelLayer = new Group();
+    this.industrialModelLayer._skipUpdateMatrixWorld = true; // 跳过工业模型的矩阵自动更新改为手动更新
     this.industrialModelLayer.name = 'industrialModelLayer';
     this.app.scene.add(this.industrialModelLayer);
+
+    // 工业模型是否合并处理
+    this.industrialModelMergeEnabled = false;
 
     // 3dTiles图层
     this.tileSetLayer = new Group();
@@ -145,6 +151,17 @@ export default class ObjectManager {
 
     this.boundCameraChange = this.instance2UpdateVisibility.bind(this);
     this.app.camera.bindChangeEvent(this.boundCameraChange);
+
+    // 场景初始化结束后再更新实例内容
+    setTimeout(() => {
+      this.app.one(_sceneInitializedEvent.type, () => {
+        this.industrialModelLayer.traverse(el => {
+          if (el.isIndustrialModelNode) {
+            el.updateInstance2();
+          }
+        });
+      });
+    });
   }
 
   instance2UpdateVisibility() {
@@ -410,7 +427,7 @@ export default class ObjectManager {
     } else if (object.isHumanModel) {
       this.humanModelLayer.add(object.node);
     } else if (object.isModel) {
-      if (this.isIndustrialModelNode) {
+      if (object.isIndustrialModel) {
         this.industrialModelLayer.add(object.node);
       } else {
         this.modelLayer.add(object.node);

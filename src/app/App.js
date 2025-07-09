@@ -115,6 +115,8 @@ class App {
     this.beforeRenders = {};
     this.bloomLayer = createLayer(1);
 
+    this.sceneInitializing = true; // 场景是否初始化中
+
     /**
      * @description 动画控制器
      * @type {animationManager}
@@ -689,6 +691,9 @@ class App {
 
       if (res.progress === 1) {
         mergeMap.clear();
+        this.sceneInitializing = false;
+        // 触发app初始化结束后事件
+        this.events.emitSceneInitializedEvent();
       }
     };
 

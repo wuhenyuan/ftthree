@@ -43,7 +43,8 @@ export const mergeMap = new Map();
 /**
  * 合并无贴图的 Mesh + 保留有贴图的 Mesh 层级，输出新 group
  *
- * @param {THREE.Group} group 
+ * @param {THREE.Group} group
+ * @param url
  * @returns {THREE.Group}
  */
 export default function extractAndMergeMeshesPreserveHierarchy(group, url) { 
@@ -59,7 +60,7 @@ export default function extractAndMergeMeshesPreserveHierarchy(group, url) {
         // 无贴图 Mesh：准备合并
         const mesh = child;
         const color = material.color ? material.color.clone() : new THREE.Color(0xffffff);
-        const geometry = mesh.geometry;
+        const {geometry} = mesh;
         const positionAttr = geometry.getAttribute('position');
         const {count} = positionAttr;
         const colorArray = new Float32Array(count * 3);

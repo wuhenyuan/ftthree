@@ -2,7 +2,7 @@ import { Vector3, Matrix4 } from 'three';
 import ModelNode from './ModelNode';
 import { ObjectUtils } from '../../utils';
 import { IndustrialRays, IndustrialVals } from '../../manager/IndustrialModelInputManager';
-import { _onChangeRulerEvent } from '../../events';
+import { _onChangeRulerEvent, _transformEvent } from '../../events';
 import { MoveType } from '../../rules/viewer/OriginSettingViewer';
 
 
@@ -35,7 +35,6 @@ export default class IndustrialModelNode extends ModelNode {
     this.isInstanced = true;
 
     this.__localMatrix = null;
-
   }
 
   set model(value) {

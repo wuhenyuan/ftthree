@@ -9,8 +9,8 @@ import {
 } from '../../events';
 import { ObjectUtils, BaseUtils } from '../../utils';
 import DraftManageMixin from './DraftManageMixin';
-import { AdsorptionDir } from '../../rules/viewer/AdsorptionSetting';
-import extractAndMergeMeshesPreserveHierarchy from '../../utils/mergeObject3D';
+// import { AdsorptionDir } from '../../rules/viewer/AdsorptionSetting';
+// import extractAndMergeMeshesPreserveHierarchy from '../../utils/mergeObject3D';
 
 export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
   static type = 'IndustrialModel';
@@ -26,6 +26,7 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
 
     this.attachments = [];
 
+    this.app.objectManager.industrialModelLayer.add(this);
   }
 
   applyUpate() {}
@@ -103,6 +104,24 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     });
 
     this.on(_transformEvent.type, this.boundUpdatePointsHandler);
+
+    const scope = this;
+    Object.defineProperty(this.node, 'sceneInitialized', {
+      get() {
+        return !scope.app.sceneInitializing;
+      }
+    });
+
+    // 是否合并处理，规则环境下不合并，非规则环境下合并处理
+    Object.defineProperty(this.node, 'industrialModelMergeEnabled', {
+      get() {
+        return scope.app.industrialModelMergeEnabled;
+      }
+    });
+  }
+
+  get node() {
+    return this._node;
   }
 
   removeFromParent(...agrs) {
@@ -204,9 +223,5 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
       }
     };
     super.deserialize({ ...jsonData, complete });
-  }
-
-  get node() {
-    return this._node;
   }
 }

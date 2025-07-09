@@ -230,6 +230,12 @@ Object3D.prototype._resetOriginal = function (point) {
 };
 
 /**
+ * 是否跳过矩阵更新 大量静态物体可以设置为true来提升性能,
+ * 注意：如果设置为true，则需要手动更新矩阵
+ */
+Object3D.prototype._skipUpdateMatrixWorld = false;
+
+/**
  * 材质获取源材质方法(用于参照)
  *
  * @param target

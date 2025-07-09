@@ -7,18 +7,21 @@ import {
   InstancedMesh,
   Matrix4,
   InstancedBufferAttribute,
-  BoxGeometry
+  BufferGeometry,
+  MeshStandardMaterial,
+  BufferAttribute
 } from 'three';
-// import { InstancedMesh2, createRadixSort  , createInstancedMesh2From } from '@three.ez/instanced-mesh';
-// import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { InstancedMesh2 } from '@three.ez/instanced-mesh';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import BaseNode from './BaseNode';
 import { AnimationType } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import { _transformEvent, _updateDraftPointsEvent } from '../../events';
 import DomNode from './dom/DomNode';
 
-
-// window.InstancedMesh2 = InstancedMesh2; 
+const _v3 = new Vector3(1, 1, 1);
+// const mtl = new MeshStandardMaterial({ wireframe: false, vertexColors: true });
+export const materialCache = {};
 
 export default class ModelNode extends BaseNode {
   static type = 'Model';
@@ -123,42 +126,204 @@ export default class ModelNode extends BaseNode {
     this.updateMatrixWorld(true);
     let g;
 
+    model.updateMatrixWorld(true);
 
+    const mergeObj = {};
+    const mtlObj = {};
     model.traverse(el => {
       if (el.isMesh) {
-        if (el.isMesh) {
-          if (isJointAnimation) {
-            if (!el.originGeometry) el.originGeometry = el.geometry.clone();
-            g = el.originGeometry;
-          } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
-          g.computeBoundingBox();
-          const instancedMesh = new InstancedMesh(g, el.material, 0);
-          // const instancedMesh = new InstancedMesh2(new BoxGeometry(), el.material, { capacity: 1 , renderer: this.renderer });
-          // instancedMesh.sortObjects = true;
-          // instancedMesh.customSort = createRadixSort(instancedMesh);
-          // instancedMesh.computeBVH({ getBBoxFromBSphere: true });
-          if (isJointAnimation) instancedMesh.from = el;
-          instancedMesh.castShadow = true;
-          instancedMesh.receiveShadow = true;
-          instancedGroup.add(instancedMesh);
+        if (isJointAnimation) {
+          if (!el.originGeometry) el.originGeometry = el.geometry.clone();
+          g = el.originGeometry;
+        } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+        g.computeBoundingBox();
 
-          instancedMesh.name = el.name;
-          el.instance = instancedMesh;
-          instancedMesh.target = el;
-        }
+        // 删除所有uv1
+        g.deleteAttribute(`uv1`);
+        g.deleteAttribute(`uv2`);
+
+        if (!mergeObj[el.material.id]) mergeObj[el.material.id] = [];
+        mergeObj[el.material.id].push(g);
+        this.getInstance2Material(el.material);
+        mtlObj[el.material.id] = el.material;
       }
     });
 
+    const geometries = new Map();
+    // 同材质先合并
+    Object.keys(mergeObj).forEach(key => {
+      let geo;
+      if (mergeObj[key].length > 1) {
+        geo = mergeGeometries(mergeObj[key]);
+      } else {
+        // eslint-disable-next-line prefer-destructuring
+        geo = mergeObj[key][0];
+      }
+
+      const colorBuffer = ObjectUtils.utilsGetVertexColor(geo, mtlObj[key].color);
+      if (colorBuffer) {
+        geo.setAttribute(`color`, new BufferAttribute(colorBuffer, 3));
+      }
+
+      const material = this.getInstance2Material(mtlObj[key]);
+      if (mtlObj[key]._hasMap()) {
+        geometries.set(material, [geo]);
+      } else if (geometries.has(material)) {
+        geometries.get(material).push(geo);
+      } else {
+        geometries.set(material, [geo]);
+      }
+
+      // 没有贴图手动移除 避免合并失败
+      if (!mtlObj[key]._hasMap()) {
+        geo.deleteAttribute(`uv`);
+      }
+
+      // if (geo.hasAttribute('uv')) {
+      //   geometries.push(geo);
+      //   materials.push( this.getInstance2Material(mtlObj[key]) );
+      // } else {
+      //   geometries2.push(geo);
+      //   materials2.push( this.getInstance2Material(mtlObj[key]) );
+      // }
+
+      // if (LodGenerator.enabled) {
+      //   LodGenerator.init().then(() => {
+      //     LodGenerator._createLod({ geometry: geo }, mtlObj[key].color.getStyle()).then(res => {
+      //       currCount++;
+      //       const { data } = res;
+      //       this.createLodGeometry(data, geo);
+
+      //       // end
+      //       if (currCount === count) {
+      //         if (geometries.instancedMesh) {
+      //           this.addInstancedMesh2Lod(geometries.instancedMesh, geometries, materials);
+      //         }
+
+      //         if (geometries2.instancedMesh) {
+      //           this.addInstancedMesh2Lod(geometries2.instancedMesh, geometries2, materials2);
+      //         }
+
+      //         // 释放内存
+      //         mergeObj = null;
+      //         mtlObj = null;
+      //         materials = null;
+      //         geometries = null;
+      //         materials2 = null;
+      //         geometries2 = null;
+      //       }
+      //     });
+      //   });
+      // }
+    });
+
+    geometries.forEach((geos, material) => {
+      const mergeGeo = mergeGeometries(geos, false);
+      material.vertexColors = true;
+      material.color.set(0xffffff);
+
+      const instancedMesh = new InstancedMesh2(mergeGeo, material, {
+        capacity: 1,
+        renderer: this.renderer
+      });
+
+      if (!instancedMesh.geometry.boundingBox) {
+        instancedMesh.geometry.computeBoundingBox();
+      }
+
+      instancedMesh.geometry.boundingBox.getSize(_v3);
+      const max = Math.max(_v3.x, _v3.y, _v3.z);
+      instancedMesh.geometry._maxSize = max;
+      if (max < 1.0) {
+        const minMax = 0.1;
+        const maxMax = 1.0;
+        const minDist = 15;
+        const maxDist = 60;
+        const clampedMax = Math.max(minMax, Math.min(max, maxMax));
+        const t = (clampedMax - minMax) / (maxMax - minMax);
+        const distance = minDist + (maxDist - minDist) * t;
+        instancedMesh.maxVisibleDistance = distance;
+      }
+      instancedGroup.add(instancedMesh);
+    });
 
     wMatrix.decompose(this.position, this.quaternion, this.scale);
 
     this.instance = instancedGroup;
     instancedGroup.instancCount = 0;
-    // instancedGroup.instancCount
     instancedGroup.instanceMatrix = [];
 
     return this.instance;
   }
+
+  getInstance2Material(material) {
+    if (material._hasMap()) {
+      return material.clone();
+    }
+    const key = `${material.metalness.toFixed(1)} _ ${material.roughness.toFixed(1)} _ ${
+      material.side
+    } _ ${material.transparent} _ ${material.opacity.toFixed(1)}`;
+    if (!materialCache[key]) {
+      materialCache[key] = material.clone();
+      return materialCache[key];
+    }
+    return materialCache[key];
+  }
+
+  createLodGeometry(lodData, originalGeometry) {
+    if (!originalGeometry.lodGeometries) originalGeometry.lodGeometries = [];
+    for (let i = 0; i < lodData.geometries.length; i++) {
+      const geoData = lodData.geometries[i];
+      const geometry = new BufferGeometry();
+      if (geoData.position)
+        geometry.setAttribute(
+          `position`,
+          new BufferAttribute(geoData.position.array, geoData.position.itemSize)
+        );
+      if (geoData.normal)
+        geometry.setAttribute(
+          `normal`,
+          new BufferAttribute(geoData.normal.array, geoData.normal.itemSize)
+        );
+      if (geoData.uv)
+        geometry.setAttribute(`uv`, new BufferAttribute(geoData.uv.array, geoData.uv.itemSize));
+
+      if (geoData.color)
+        geometry.setAttribute(
+          `color`,
+          new BufferAttribute(geoData.color.array, geoData.color.itemSize)
+        );
+      geometry.setIndex(new BufferAttribute(geoData.index.array, geoData.index.itemSize));
+      geometry.addGroup(0, geoData.index.array.length, 0);
+      originalGeometry.lodGeometries.push(geometry);
+    }
+  }
+
+  // addInstancedMesh2Lod(instancedMesh2, geometries, materials) {
+  //   const lodLevel = geometries[0].lodGeometries.length;
+
+  //   let loddLeveGeometries = {};
+
+  //   const levelDistance = 200; //
+  //   for (let i = 0; i < lodLevel; i++) {
+  //     loddLeveGeometries[i] = [];
+  //     const cloneMaterials = [];
+  //     for (let j = 0; j < geometries.length; j++) {
+  //       const geometry = geometries[j].lodGeometries[i];
+  //       loddLeveGeometries[i].push(geometry);
+  //       geometries[j].lodGeometries[i] = null; // 释放内存
+  //       cloneMaterials.push(materials[j]);
+  //     }
+
+  //     const mergeGeo = mergeGeometries(loddLeveGeometries[i], false);
+
+  //     instancedMesh2.addLOD(mergeGeo, mtl.clone(), levelDistance * (i + 1));
+  //   }
+
+  //   this.updateInstance2();
+
+  //   loddLeveGeometries = null; // 释放内存
+  // }
 
   getInstance() {
     const { model } = this;
@@ -176,28 +341,24 @@ export default class ModelNode extends BaseNode {
     this.updateMatrixWorld(true);
     let g;
 
-
     model.traverse(el => {
       if (el.isMesh) {
-        if (el.isMesh) {
-          if (isJointAnimation) {
-            if (!el.originGeometry) el.originGeometry = el.geometry.clone();
-            g = el.originGeometry;
-          } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
-          g.computeBoundingBox();
-          const instancedMesh = new InstancedMesh(g, el.material, 0);
-          if (isJointAnimation) instancedMesh.from = el;
-          instancedMesh.castShadow = true;
-          instancedMesh.receiveShadow = true;
-          instancedGroup.add(instancedMesh);
+        if (isJointAnimation) {
+          if (!el.originGeometry) el.originGeometry = el.geometry.clone();
+          g = el.originGeometry;
+        } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+        g.computeBoundingBox();
+        const instancedMesh = new InstancedMesh(g, el.material, 0);
+        if (isJointAnimation) instancedMesh.from = el;
+        instancedMesh.castShadow = true;
+        instancedMesh.receiveShadow = true;
+        instancedGroup.add(instancedMesh);
 
-          instancedMesh.name = el.name;
-          el.instance = instancedMesh;
-          instancedMesh.target = el;
-        }
+        instancedMesh.name = el.name;
+        el.instance = instancedMesh;
+        instancedMesh.target = el;
       }
     });
-
 
     wMatrix.decompose(this.position, this.quaternion, this.scale);
 
@@ -209,7 +370,6 @@ export default class ModelNode extends BaseNode {
     return this.instance;
   }
 
-
   /**
    * 添加实例
    *
@@ -219,8 +379,14 @@ export default class ModelNode extends BaseNode {
    */
   addInstance(sourceNode, data, instanceParent) {
     if (!sourceNode || !data) return;
-    // const instance = sourceNode.getInstance2();
-    const instance = sourceNode.getInstance();
+    let instance;
+
+    if (this.isIndustrialModelNode && this.industrialModelMergeEnabled) {
+      instance = sourceNode.getInstance2();
+    } else {
+      instance = sourceNode.getInstance();
+    }
+
     this.instance = instance;
 
     const matrix = ObjectUtils.utilsGetMatrix4ByTransform(data.position, data.rotation, data.scale);
@@ -237,8 +403,11 @@ export default class ModelNode extends BaseNode {
 
     instance.instancCount++;
 
-    // this.updateInstance2();
-    this.updateInstance();
+    if (this.isIndustrialModelNode && this.industrialModelMergeEnabled) {
+      this.updateInstance2(matrix);
+    } else {
+      this.updateInstance();
+    }
 
     if (instanceParent) instanceParent.add(instance);
   }
@@ -261,11 +430,11 @@ export default class ModelNode extends BaseNode {
     if (validMatrix.length === 0) {
       instance.visible = false;
       return;
-    } 
+    }
     instance.visible = true;
 
     instance.traverse(el => {
-      if (!el.isInstancedMesh) return;
+      if (!el.isInstancedMesh || el.InstancedMesh2) return;
       el.instanceMatrix = new InstancedBufferAttribute(new Float32Array(validLength * 16), 16);
       el.count = validLength;
       for (let i = 0; i < validLength; i++) {
@@ -284,53 +453,81 @@ export default class ModelNode extends BaseNode {
     });
   }
 
-  updateInstance2() {
-      const { instance } = this;
-      if (!instance) return;
-      if (!this.completed) return;
-    
-      const validMatrix = instance.instanceMatrix.filter(el => el._visible);
-      const validLength = Math.min(1000, validMatrix.length);
-    
-      instance.traverse(el => {
-        if (!el.isInstancedMesh2) return;
-    
-        // el = new InstancedMesh2(geometry, material, { capacity: count }); 
+  updateInstance2(matrix) {
+    const { instance } = this;
+    if (!instance) return;
+    if (!this.sceneInitialized) return;
+
+    const validMatrix = instance.instanceMatrix.filter(el => el._visible);
+    const validLength = Math.min(1000, validMatrix.length);
+
+    if (validMatrix.length === 0) {
+      instance.visible = false;
+      return;
+    }
+    instance.visible = true;
+
+    instance.traverse(el => {
+      if (!el.isInstancedMesh2) return;
+
+      if (matrix) {
+        el.addInstances(1, obj => {
+          const mat = matrix.proxyGroup ? matrix.proxyGroup.matrixWorld : matrix;
+          mat.decompose(obj.position, obj.quaternion, obj.scale);
+        });
+      } else {
         // 移除所有现有实例
         el.clearInstances();
-
-        // el._capacity = validLength; // 更新容量
-        // el.availabilityArray = new Array(validLength * 2);
-        // el.initIndexAttribute();
-        // el.initMatricesTexture();
-    
-        // 重新添加有效实例
-        // for (let i = 0; i < validLength; i++) {
-        //   const mat = validMatrix[i].proxyGroup
-        //     ? validMatrix[i].proxyGroup.matrixWorld
-        //     : validMatrix[i];
-    
-        //   el.addInstance(i, (obj, index) => {
-        //     mat.decompose(obj.position, obj.quaternion, obj.scale);
-        //   });
-        //   // inst.matrix.copy(mat);
-        // }
-
         el.addInstances(validLength, (obj, index) => {
           const mat = validMatrix[index].proxyGroup
             ? validMatrix[index].proxyGroup.matrixWorld
             : validMatrix[index];
 
-            mat.decompose(obj.position, obj.quaternion, obj.scale);
-
-          // obj.position.randomDirection().multiplyScalar((Math.random() * 2 -1) * 200);
-          // obj.scale.random().multiplyScalar(Math.random() * 10 + 5);
-          // obj.quaternion.random();
+          mat.decompose(obj.position, obj.quaternion, obj.scale);
         });
+      }
 
-        el.computeBVH();
-      });
-    
+      // el.computeBVH({ getBBoxFromBSphere: true, accurateCulling: false });
+      el.computeBVH();
+
+      el.computeBoundingSphere();
+      el.computeBoundingBox();
+    });
+  }
+
+  // 设置实例化2物体的可见性
+  setInstance2Visibility(id, visible) {
+    if (!this.sceneInitialized) return;
+    const { instance } = this;
+    if (!instance) return;
+
+    instance.traverse(el => {
+      if (!el.isInstancedMesh2) return;
+      el.setVisibilityAt(id, visible);
+    });
+  }
+
+  // 设置实例化2物体的矩阵
+  setInstance2Matrix(id, matrix) {
+    if (!this.sceneInitialized) return;
+    const { instance } = this;
+    if (!instance) return;
+
+    instance.traverse(el => {
+      if (!el.isInstancedMesh2) return;
+      el.setMatrixAt(id, matrix);
+    });
+  }
+
+  // 移除instance2实例
+  removeInstances2(id) {
+    if (!this.sceneInitialized) return;
+    const { instance } = this;
+    if (!instance) return;
+    instance.traverse(el => {
+      if (!el.isInstancedMesh2) return;
+      el.removeInstances(id);
+    });
   }
 
   removeFromParent() {
@@ -339,8 +536,12 @@ export default class ModelNode extends BaseNode {
     if (this.instance && this.proxyGroup) {
       this.instance.instancCount--;
       ObjectUtils.utilsArrayRemoveNode(this.instance.instanceMatrix, this.proxyGroup.matrix);
-      // this.updateInstance2();
-      this.updateInstance();
+      if (this.isIndustrialModelNode && this.industrialModelMergeEnabled) {
+        // this.updateInstance2();
+        this.removeInstances2(this.proxyGroup.instancId);
+      } else {
+        this.updateInstance();
+      }
     }
   }
 
@@ -361,11 +562,15 @@ export default class ModelNode extends BaseNode {
 
     // event
     proxyGroup.addEventListener(_transformEvent.type, () => {
-      // this.updateInstance2();
-      this.updateInstance();
+      if (this.isIndustrialModelNode && this.industrialModelMergeEnabled) {
+        // this.updateInstance2();
+        this.setInstance2Matrix(proxyGroup.instancId, proxyGroup.matrix);
+      } else {
+        this.updateInstance();
+      }
 
       if (this.isIndustrialModelNode) {
-        this.dispatchEvent(_updateDraftPointsEvent)
+        this.dispatchEvent(_updateDraftPointsEvent);
       }
     });
     proxyGroup.userData = this.userData;
@@ -380,9 +585,14 @@ export default class ModelNode extends BaseNode {
         this._visible = value;
         this.matrix._visible = value;
 
-        if (needsUpdate)
-          // scope.updateInstance2();
-          scope.updateInstance();
+        if (needsUpdate) {
+          if (scope.isIndustrialModelNode && this.industrialModelMergeEnabled) {
+            // scope.updateInstance2();
+            scope.setInstance2Visibility(proxyGroup.instancId, this._visible);
+          } else {
+            scope.updateInstance();
+          }
+        }
       },
       get() {
         return this._visible;
@@ -415,7 +625,7 @@ export default class ModelNode extends BaseNode {
       //   if (this.moveType !== 7) {
       //     if (this.moveType !== 10 && this.moveType !== 8 && this.moveType !== 4)
       //       this.model.rotation.y = -Math.PI / 2;
-      //     else 
+      //     else
       //       this.model.rotation.y = Math.PI / 2;
       //     this.model.updateMatrixWorld(true);
       //   } else {
@@ -435,7 +645,6 @@ export default class ModelNode extends BaseNode {
       // if (this.isIndustrialModelNode) {
       //   this.model.boxLocal = this.boxLocal;
       // }
-      
     }
   }
 

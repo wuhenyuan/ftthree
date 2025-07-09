@@ -17,7 +17,13 @@ export default class LayerProxy extends BaseProxy {
       this.node.add(object.node);
       if (object.isInstanced) {
         object.node.updateMatrixWorld(true);
-        object.node.updateInstance();
+
+        if (object.node.isIndustrialModelNode && object.node.industrialModelMergeEnabled) {
+          // object.node.updateInstance2();
+          object.node.setInstance2Matrix(object.node.proxyGroup.instancId, object.node.proxyGroup.matrix);
+        } else {
+          object.node.updateInstance();
+        }
       }
     }
   }
