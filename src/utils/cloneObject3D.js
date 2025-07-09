@@ -109,6 +109,11 @@ export default function cloneObject3D(source, preserveUUIDs) {
 
   const clone = source.clone();
 
+  if (!source.boxLocal || source.boxLocal.isEmpty()) {
+    // 如果没有设置包围盒，则使用克隆的包围盒
+    ObjectUtils.utilsSetBoxLocal(source);
+  }
+
   let dels = [];
 
   parallelTraverse(source, clone, (sourceNode, clonedNode) => {
@@ -116,6 +121,9 @@ export default function cloneObject3D(source, preserveUUIDs) {
       dels.push(clonedNode);
       return;
     }
+
+    // eslint-disable-next-line no-param-reassign
+    clonedNode.boxLocal = sourceNode.boxLocal;
     cloneLookup.set(sourceNode, clonedNode);
   });
 
