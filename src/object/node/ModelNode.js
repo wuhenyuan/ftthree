@@ -223,6 +223,7 @@ export default class ModelNode extends BaseNode {
     const proxyGroup = new Group();
     proxyGroup.isProxyGroup = true;
     proxyGroup.matrix = matrix;
+    // eslint-disable-next-line no-param-reassign
     matrix.proxyGroup = proxyGroup;
     proxyGroup.matrix._visible = true;
     matrix.decompose(proxyGroup.position, proxyGroup.quaternion, proxyGroup.scale);
