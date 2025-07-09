@@ -227,6 +227,9 @@ export default class ModelNode extends BaseNode {
         renderer: this.renderer
       });
 
+      instancedMesh.castShadow = true;
+      instancedMesh.receiveShadow = true;
+
       if (!instancedMesh.geometry.boundingBox) {
         instancedMesh.geometry.computeBoundingBox();
       }
@@ -458,7 +461,8 @@ export default class ModelNode extends BaseNode {
     if (!instance) return;
     if (!this.sceneInitialized) return;
 
-    const validMatrix = instance.instanceMatrix.filter(el => el._visible);
+    // const validMatrix = instance.instanceMatrix.filter(el => el._visible);
+    const validMatrix = instance.instanceMatrix;
     const validLength = Math.min(1000, validMatrix.length);
 
     if (validMatrix.length === 0) {
@@ -471,9 +475,10 @@ export default class ModelNode extends BaseNode {
       if (!el.isInstancedMesh2) return;
 
       if (matrix) {
-        el.addInstances(1, obj => {
+        el.addInstances(1, (obj, index) => {
           const mat = matrix.proxyGroup ? matrix.proxyGroup.matrixWorld : matrix;
           mat.decompose(obj.position, obj.quaternion, obj.scale);
+          this.setInstance2Visibility(index, matrix._visible);
         });
       } else {
         // 移除所有现有实例
@@ -484,6 +489,7 @@ export default class ModelNode extends BaseNode {
             : validMatrix[index];
 
           mat.decompose(obj.position, obj.quaternion, obj.scale);
+          this.setInstance2Visibility(index, validMatrix[index]._visible);
         });
       }
 
@@ -586,7 +592,7 @@ export default class ModelNode extends BaseNode {
         this.matrix._visible = value;
 
         if (needsUpdate) {
-          if (scope.isIndustrialModelNode && this.industrialModelMergeEnabled) {
+          if (scope.isIndustrialModelNode && scope.industrialModelMergeEnabled) {
             // scope.updateInstance2();
             scope.setInstance2Visibility(proxyGroup.instancId, this._visible);
           } else {

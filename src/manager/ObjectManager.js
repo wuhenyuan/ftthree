@@ -156,7 +156,7 @@ export default class ObjectManager {
     setTimeout(() => {
       this.app.one(_sceneInitializedEvent.type, () => {
         this.industrialModelLayer.traverse(el => {
-          if (el.isIndustrialModelNode) {
+          if (el.isIndustrialModelNode && this.industrialModelMergeEnabled) {
             el.updateInstance2();
           }
         });
