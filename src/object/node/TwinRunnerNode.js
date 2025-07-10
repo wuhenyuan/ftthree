@@ -77,6 +77,7 @@ export default class TwinRunnerNode extends BaseNode {
 
   computedWidth() {
     const planeSize = tempBox.setFromObject(this);
+    this.boxLocal = planeSize.clone();
     return planeSize.max.x - planeSize.min.x;
   }
 
