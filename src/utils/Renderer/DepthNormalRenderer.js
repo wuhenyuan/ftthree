@@ -10,6 +10,7 @@ import {
   ClampToEdgeWrapping,
   RGBAFormat,
   DepthTexture,
+  FloatType,
   DepthFormat,
   MeshNormalMaterial,
   Layers,
@@ -63,19 +64,25 @@ export default class DepthNormalRenderer extends EventDispatcher {
 
     this._ignoreMeshList = [];
 
+    const msaa = app.sceneOpts.environment?.postprocessing?.postEffect?.msaa;
+    this._samples = msaa?.enable ? msaa.samples : 0;
+
     this._depthOnlyRT = new WebGLRenderTarget(1, 1, {
       type: HalfFloatType,
       minFilter: NearestFilter,
-      magFilter: NearestFilter
+      magFilter: NearestFilter,
+      samples: this._samples
     });
 
     this.baseDepthTexture = new DepthTexture();
     this.baseDepthTexture.format = DepthFormat;
+    this.baseDepthTexture.type = FloatType;
     // this.baseDepthTexture.type = UnsignedIntType;
     this._normalOnlyRT = new WebGLRenderTarget(1, 1, {
       type: HalfFloatType,
       minFilter: NearestFilter,
-      magFilter: NearestFilter
+      magFilter: NearestFilter,
+      samples: this._samples
     });
 
     this._depthOnlyRT.depthTexture = this.baseDepthTexture;
@@ -377,7 +384,9 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   _createMRT() {
-    const mrt = new WebGLMultipleRenderTargets(this._widht ?? 1, this._height ?? 1, 2);
+    const mrt = new WebGLMultipleRenderTargets(this._widht ?? 1, this._height ?? 1, 2, {
+      samples: this._samples
+    });
     mrt.depthBuffer = true;
     for (let i = 0, il = mrt.texture.length; i < il; i++) {
       mrt.texture[i].format = RGBAFormat;

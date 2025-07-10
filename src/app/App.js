@@ -637,8 +637,9 @@ class App {
      * @description  渲染器
      */
     const antialiasValue = !!(this.publishQuality && this.publishQuality.resolution === 'low');
+
     this.renderer = new WebGLRenderer({
-      antialias: antialiasValue || false, // three 默认抗锯齿为msaa
+      antialias: antialiasValue || true, // three 默认抗锯齿为msaa
       // attribution为true时会报错 待修复 先暂时判断其是否为undefined
       alpha:
         this.sceneOpts.attribution === undefined ? !!isNoBackground : !!this.sceneOpts.attribution
