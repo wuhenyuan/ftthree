@@ -127,7 +127,6 @@ export default class ObjectManager {
     this.projectLayer.name = 'projectLayer';
     this.css3dLayer.add(this.lightIconLayer);
 
-
     // 高斯泼溅模型图层
     this.guassianLayer = new Group();
     this.guassianLayer.name = 'guassianLayer';
@@ -460,24 +459,21 @@ export default class ObjectManager {
       snow: ['SnowCover']
     };
 
-    node.traverse(el => {
-      if (!el.isMesh) return;
-
-      const { material } = el;
+    if (node.isMaterial) {
       if (
-        !material ||
-        material.isShaderMaterial ||
-        material.name === 'GPUComputationShader' ||
-        material.isSpriteMaterial
+        !node ||
+        (node.isShaderMaterial && node.name !== 'MirrorShader') ||
+        node.name === 'GPUComputationShader' ||
+        node.isSpriteMaterial
       ) {
         return;
       }
 
-      const pluginManager = material._pluginManager;
+      const pluginManager = node._pluginManager;
       const weatherPlugins = pluginMap[weatherType];
 
       if (!pluginManager || !pluginManager.pluginInstalled('FogsPlugin')) {
-        RegisterMaterialPlugin.register(material, 'Fogs', this.app);
+        RegisterMaterialPlugin.register(node, 'Fogs', this.app);
       }
 
       if (weatherType === 'snow' || weatherType === 'rain') {
@@ -490,23 +486,46 @@ export default class ObjectManager {
         }
 
         if (!pluginManager || !pluginManager.pluginInstalled(`${requiredPlugin}Plugin`)) {
-          RegisterMaterialPlugin.register(material, weatherPlugins, this.app);
+          RegisterMaterialPlugin.register(node, weatherPlugins, this.app);
         }
       }
-    });
+    } else {
+      node.traverse(el => {
+        if (!el.isMesh) return;
+
+        const { material } = el;
+        if (
+          !material ||
+          (material.isShaderMaterial && material.name !== 'MirrorShader') ||
+          material.name === 'GPUComputationShader' ||
+          material.isSpriteMaterial
+        ) {
+          return;
+        }
+
+        const pluginManager = material._pluginManager;
+        const weatherPlugins = pluginMap[weatherType];
+
+        if (!pluginManager || !pluginManager.pluginInstalled('FogsPlugin')) {
+          RegisterMaterialPlugin.register(material, 'Fogs', this.app);
+        }
+
+        if (weatherType === 'snow' || weatherType === 'rain') {
+          const conflictingPlugin = weatherType === 'snow' ? 'RainCover' : 'SnowCover';
+          const requiredPlugin = weatherPlugins[0];
+
+          if (pluginManager?.pluginInstalled(`${conflictingPlugin}Plugin`)) {
+            const plugin = pluginManager.getPluginByName(conflictingPlugin);
+            if (plugin) plugin.isEnabled = false;
+          }
+
+          if (!pluginManager || !pluginManager.pluginInstalled(`${requiredPlugin}Plugin`)) {
+            RegisterMaterialPlugin.register(material, weatherPlugins, this.app);
+          }
+        }
+      });
+    }
   }
-
-  // attachMaterialLeavesSwayPlugin(material) {
-  //   if (material) {
-  //     RegisterMaterialPlugin.register(material, 'LeavesSway', this.app);
-  //   }
-  // }
-
-  // attachMaterialBranchesSwayPlugin(material) {
-  //   if (material) {
-  //     RegisterMaterialPlugin.register(material, 'BranchesSway', this.app);
-  //   }
-  // }
 
   removeWeatherMaterialPlugin(node) {
     node.traverse(el => {

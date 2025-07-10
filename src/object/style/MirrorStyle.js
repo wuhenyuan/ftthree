@@ -133,7 +133,6 @@ export default class MirrorStyle extends StandardStyle {
       // material.metalness = 0.6;
       // material.roughness = 1.0;
 
-
       if (material.kawaseBlurPass && !material.kawaseBlurPass.camera.isCamera) {
         material.kawaseBlurPass.camera = new Camera();
       }
@@ -147,6 +146,7 @@ export default class MirrorStyle extends StandardStyle {
 
     target._reflector.material.visible = true;
     target.material = target._reflector.material;
+    this.object.app.objectManger.attachMaterialPlugin(target.material);
   }
 
   adjustNormal(target, _reflector) {

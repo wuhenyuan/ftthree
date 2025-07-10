@@ -244,7 +244,9 @@ export default class SkyManager extends BaseProxy {
     this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
       if (ev.progress < 1) return;
       console.log('fogsParams', this.weatherGlobalConfig.fogs);
-      this.initFogs();
+      setTimeout(() => {
+        this.initFogs();
+      }, 500);
       // this.bindId();
     });
   }
@@ -305,7 +307,7 @@ export default class SkyManager extends BaseProxy {
         }
         if (
           !material ||
-          material.isShaderMaterial ||
+          (material.isShaderMaterial && material.name !== 'MirrorShader') ||
           // material.name === 'GPUComputationShader' ||
           material.isSpriteMaterial
         ) {
