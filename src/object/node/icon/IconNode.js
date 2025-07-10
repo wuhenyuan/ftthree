@@ -7,7 +7,8 @@ import { BaseUtils, MathTool } from '../../../utils';
 import DomNode from '../dom/DomNode';
 import { _transformEvent } from '../../../events/index';
 
-const _v3 = new Vector3();
+const _dir = new Vector3();
+const _position = new Vector3();
 const _yAxis = new Vector3();
 
 export default class IconNode extends BaseNode {
@@ -423,10 +424,10 @@ export default class IconNode extends BaseNode {
     this.css3d.onBeforeRender = function () {
       const camera = arguments[2];
       if (!camera || !camera.isCamera) return;
-      const cameraDir = camera.getWorldDirection(_v3);
+      const cameraDir = camera.getWorldDirection(_dir);
       cameraDir.x += 0.0001;
       cameraDir.normalize();
-      const position = scope.getWorldPosition(_v3.clone());
+      const position = scope.getWorldPosition(_position);
       const delta = position.clone().sub(camera.position).dot(cameraDir);
       if (!scope.sizeAttenuation && delta > 0.001) {
         scope._lastPosition = scope.position.clone();
