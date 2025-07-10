@@ -467,9 +467,11 @@ export default class ModelNode extends BaseNode {
 
     if (validMatrixVisible.length === 0) {
       instance.visible = false;
-      return;
+      // return;
+    } else {
+      instance.visible = true;
     }
-    instance.visible = true;
+    
 
     instance.traverse(el => {
       if (!el.isInstancedMesh2) return;
@@ -506,6 +508,10 @@ export default class ModelNode extends BaseNode {
     if (!this.sceneInitialized) return;
     const { instance } = this;
     if (!instance) return;
+
+    if (visible && !instance.visible) {
+      instance.visible = true;
+    }
 
     instance.traverse(el => {
       if (!el.isInstancedMesh2) return;
