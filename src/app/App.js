@@ -226,7 +226,7 @@ class App {
       }
     }
 
-    this.xrMnaager = new XRManager(this);
+    this.xrManager = new XRManager(this, environment?.webxr);
 
     this.csmManager = new CSMManager(this);
     this.initObject(params);
@@ -1078,6 +1078,7 @@ class App {
       this.quality = undefined;
 
       if (this.simple3D) this.simple3D.dispose();
+      if (this.xrManager) this.xrManager.destroy();
       console.log('destroy');
     } catch (e) {
       console.log(e);

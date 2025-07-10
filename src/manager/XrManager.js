@@ -16,7 +16,7 @@ class XRManager {
    * @param {THREE.Scene} scene
    * @param {THREE.Camera} camera
    */
-  constructor(app) {
+  constructor(app, options) {
     this.app = app;
     this.renderer = app.renderer;
     this.scene = app.scene;
@@ -36,7 +36,9 @@ class XRManager {
     // 用户根节点，便于整体移动用户位置
     this.userRoot = new THREE.Group();
     this.userRoot.name = 'webxrLayer';
-    this.userRoot.add(this.camera);
+    this.pitchRoot = new THREE.Group();
+    this.pitchRoot.add(this.camera);
+    this.userRoot.add(this.pitchRoot);
     this.scene.add(this.userRoot);
 
     this.raycaster = new THREE.Raycaster();
@@ -63,6 +65,8 @@ class XRManager {
     this.vrButton = null; // VR按钮引用
     this._xrEventHandlers = []; // XR事件handler
     this._xrEnabled = false; // XR功能开关状态
+    this._rotationSpeed = 1;
+    this._moveSpeed = 1;
 
     this.initXR(); // 只做初始化，不自动启用XR
     // 不自动调用enableXR，需外部手动调用
@@ -154,6 +158,8 @@ class XRManager {
       console.log('左手摇杆Y变化', val);
       this.movementState.rotateY = Math.abs(val) > 0.1 ? val : 0;
     });
+
+    this.enabled = options?.enabled || false;
   }
 
   /**
@@ -400,17 +406,38 @@ class XRManager {
 
     this.WebXrInputController.poll(); // 轮询所有输入
     // ========== XR 移动/旋转逻辑 ==========
-    // 旋转
+    // 左右旋转（Yaw）
     if (this.movementState.rotateX !== 0) {
       this.userRoot.rotation.y -= this.movementState.rotateX * 0.04;
     }
+    // 上下旋转（Pitch）
+    if (this.movementState.rotateY !== 0) {
+      this.pitchRoot.rotation.x -= this.movementState.rotateY * 0.02;
+      // 限制Pitch范围，防止翻转
+      this.pitchRoot.rotation.x = Math.max(
+        -Math.PI / 2,
+        Math.min(Math.PI / 2, this.pitchRoot.rotation.x)
+      );
+    }
     // 移动
     if (this.movementState.moveX !== 0 || this.movementState.moveY !== 0) {
-      const dir = new THREE.Vector3(this.movementState.moveX, 0, this.movementState.moveY)
-        .normalize()
-        .multiplyScalar(0.05);
-      dir.applyQuaternion(this.userRoot.quaternion);
-      this.userRoot.position.add(dir);
+      // 获取相机的世界前方方向（包含y分量）
+      const cameraDir = new THREE.Vector3();
+      this.camera.getWorldDirection(cameraDir);
+      cameraDir.normalize();
+
+      // 计算右方向
+      const rightDir = new THREE.Vector3();
+      rightDir.crossVectors(cameraDir, this.camera.up).normalize();
+
+      // 组合摇杆输入
+      const moveVec = new THREE.Vector3();
+      moveVec.addScaledVector(cameraDir, this.movementState.moveY); // 前后
+      moveVec.addScaledVector(rightDir, this.movementState.moveX); // 左右
+      if (moveVec.lengthSq() > 0) {
+        moveVec.normalize().multiplyScalar(0.05);
+        this.userRoot.position.add(moveVec);
+      }
     }
   }
 
@@ -460,6 +487,119 @@ class XRManager {
   onXRAxis(idx, axisIdx, cb) {
     this.WebXrInputController.onAxis(idx, axisIdx, cb);
     console.log('onXRAxis', idx, axisIdx);
+  }
+
+  get enabled() {
+    return this._xrEnabled;
+  }
+
+  set enabled(value) {
+    if (value) {
+      this.enableXR();
+    } else {
+      this.disableXR();
+    }
+  }
+
+  get rotationSpeed() {
+    return this._rotationSpeed;
+  }
+
+  set rotationSpeed(value) {
+    this._rotationSpeed = value;
+  }
+
+  get moveSpeed() {
+    return this._moveSpeed;
+  }
+
+  set moveSpeed(value) {
+    this._moveSpeed = value;
+  }
+
+  destroy() {
+    this.disableXR();
+
+    // 2. 移除并销毁VR按钮
+    if (this.vrButton && document.body.contains(this.vrButton)) {
+      document.body.removeChild(this.vrButton);
+      this.vrButton = null;
+    }
+
+    // 3. 移除所有控制器和手部对象
+    if (this.userRoot) {
+      // 移除控制器
+      if (this.controllers) {
+        this.controllers.forEach(controller => {
+          // 移除所有事件监听
+          controller.removeEventListener('selectstart', this._selectStartHandler);
+          controller.removeEventListener('selectend', this._selectEndHandler);
+          controller.removeEventListener('connected', () => {});
+          // 移除所有子对象
+          while (controller.children.length > 0) {
+            const child = controller.children[0];
+            controller.remove(child);
+            if (child.geometry) child.geometry.dispose();
+            if (child.material) child.material.dispose();
+          }
+          controller.removeFromParent();
+        });
+        this.controllers.length = 0;
+      }
+
+      // 移除手部
+      if (this.hands) {
+        this.hands.forEach(hand => {
+          while (hand.children.length > 0) {
+            const child = hand.children[0];
+            hand.remove(child);
+            if (child.geometry) child.geometry.dispose();
+            if (child.material) child.material.dispose();
+          }
+          hand.removeFromParent();
+        });
+        this.hands.length = 0;
+      }
+
+      // 移除marker
+      if (this.marker) {
+        this.marker.geometry.dispose();
+        this.marker.material.dispose();
+        this.marker.removeFromParent();
+        this.marker = null;
+      }
+
+      // 移除userRoot
+      this.userRoot.removeFromParent();
+      this.userRoot = null;
+    }
+
+    // 4. 清理引用
+    this.pitchRoot = null;
+    this.raycaster = null;
+    this.tempMatrix = null;
+    this.INTERSECTION = null;
+    this.baseReferenceSpace = null;
+    this.currentReferenceSpace = null;
+    this.gazeCursor = null;
+    this.gazeIntersection = null;
+
+    // 5. 销毁WebXrInputController
+    if (this.WebXrInputController && typeof this.WebXrInputController.destroy === 'function') {
+      this.WebXrInputController.destroy();
+    }
+    this.WebXrInputController = null;
+
+    // 6. 其他引用
+    this.controllerModelFactory = null;
+    this.handModelFactory = null;
+    this._selectStartHandler = null;
+    this._selectEndHandler = null;
+    this._onTeleport = null;
+    this._onMove = null;
+    this._onXRExit = null;
+    this._xrEventHandlers = null;
+    this._externalLoopFunc = null;
   }
 }
 
