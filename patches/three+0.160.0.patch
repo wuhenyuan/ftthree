@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 0bcc7a2..9d2c652 100644
+index 0bcc7a2..1db951a 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -5778,6 +5778,126 @@ class Ray {
@@ -160,7 +160,16 @@ index 0bcc7a2..9d2c652 100644
  
  		}
  
-@@ -9405,7 +9533,7 @@ class Material extends EventDispatcher {
+@@ -7746,6 +7874,8 @@ class Object3D extends EventDispatcher {
+ 		for ( let i = 0, l = children.length; i < l; i ++ ) {
+ 
+ 			const child = children[ i ];
++			// 开启 _skipUpdateMatrixWorld 时，跳过更新子节点的 matrixWorld，需手工更新矩阵
++			if (child._skipUpdateMatrixWorld) continue;
+ 
+ 			if ( child.matrixWorldAutoUpdate === true || force === true ) {
+ 
+@@ -9405,7 +9535,7 @@ class Material extends EventDispatcher {
  			if ( this.combine !== undefined ) data.combine = this.combine;
  
  		}
@@ -169,7 +178,7 @@ index 0bcc7a2..9d2c652 100644
  		if ( this.envMapIntensity !== undefined ) data.envMapIntensity = this.envMapIntensity;
  		if ( this.reflectivity !== undefined ) data.reflectivity = this.reflectivity;
  		if ( this.refractionRatio !== undefined ) data.refractionRatio = this.refractionRatio;
-@@ -9650,6 +9778,7 @@ class MeshBasicMaterial extends Material {
+@@ -9650,6 +9780,7 @@ class MeshBasicMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -177,7 +186,7 @@ index 0bcc7a2..9d2c652 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -9684,6 +9813,7 @@ class MeshBasicMaterial extends Material {
+@@ -9684,6 +9815,7 @@ class MeshBasicMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -185,7 +194,7 @@ index 0bcc7a2..9d2c652 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -13893,9 +14023,9 @@ var colorspace_fragment = "gl_FragColor = linearToOutputTexel( gl_FragColor );";
+@@ -13893,9 +14025,9 @@ var colorspace_fragment = "gl_FragColor = linearToOutputTexel( gl_FragColor );";
  
  var colorspace_pars_fragment = "\nconst mat3 LINEAR_SRGB_TO_LINEAR_DISPLAY_P3 = mat3(\n\tvec3( 0.8224621, 0.177538, 0.0 ),\n\tvec3( 0.0331941, 0.9668058, 0.0 ),\n\tvec3( 0.0170827, 0.0723974, 0.9105199 )\n);\nconst mat3 LINEAR_DISPLAY_P3_TO_LINEAR_SRGB = mat3(\n\tvec3( 1.2249401, - 0.2249404, 0.0 ),\n\tvec3( - 0.0420569, 1.0420571, 0.0 ),\n\tvec3( - 0.0196376, - 0.0786361, 1.0982735 )\n);\nvec4 LinearSRGBToLinearDisplayP3( in vec4 value ) {\n\treturn vec4( value.rgb * LINEAR_SRGB_TO_LINEAR_DISPLAY_P3, value.a );\n}\nvec4 LinearDisplayP3ToLinearSRGB( in vec4 value ) {\n\treturn vec4( value.rgb * LINEAR_DISPLAY_P3_TO_LINEAR_SRGB, value.a );\n}\nvec4 LinearTransferOETF( in vec4 value ) {\n\treturn value;\n}\nvec4 sRGBTransferOETF( in vec4 value ) {\n\treturn vec4( mix( pow( value.rgb, vec3( 0.41666 ) ) * 1.055 - vec3( 0.055 ), value.rgb * 12.92, vec3( lessThanEqual( value.rgb, vec3( 0.0031308 ) ) ) ), value.a );\n}\nvec4 LinearToLinear( in vec4 value ) {\n\treturn value;\n}\nvec4 LinearTosRGB( in vec4 value ) {\n\treturn sRGBTransferOETF( value );\n}";
  
@@ -197,7 +206,7 @@ index 0bcc7a2..9d2c652 100644
  
  var envmap_pars_fragment = "#ifdef USE_ENVMAP\n\tuniform float reflectivity;\n\t#if defined( USE_BUMPMAP ) || defined( USE_NORMALMAP ) || defined( PHONG ) || defined( LAMBERT )\n\t\t#define ENV_WORLDPOS\n\t#endif\n\t#ifdef ENV_WORLDPOS\n\t\tvarying vec3 vWorldPosition;\n\t\tuniform float refractionRatio;\n\t#else\n\t\tvarying vec3 vReflect;\n\t#endif\n#endif";
  
-@@ -13923,7 +14053,7 @@ var lights_lambert_pars_fragment = "varying vec3 vViewPosition;\nstruct LambertM
+@@ -13923,7 +14055,7 @@ var lights_lambert_pars_fragment = "varying vec3 vViewPosition;\nstruct LambertM
  
  var lights_pars_begin = "uniform bool receiveShadow;\nuniform vec3 ambientLightColor;\n#if defined( USE_LIGHT_PROBES )\n\tuniform vec3 lightProbe[ 9 ];\n#endif\nvec3 shGetIrradianceAt( in vec3 normal, in vec3 shCoefficients[ 9 ] ) {\n\tfloat x = normal.x, y = normal.y, z = normal.z;\n\tvec3 result = shCoefficients[ 0 ] * 0.886227;\n\tresult += shCoefficients[ 1 ] * 2.0 * 0.511664 * y;\n\tresult += shCoefficients[ 2 ] * 2.0 * 0.511664 * z;\n\tresult += shCoefficients[ 3 ] * 2.0 * 0.511664 * x;\n\tresult += shCoefficients[ 4 ] * 2.0 * 0.429043 * x * y;\n\tresult += shCoefficients[ 5 ] * 2.0 * 0.429043 * y * z;\n\tresult += shCoefficients[ 6 ] * ( 0.743125 * z * z - 0.247708 );\n\tresult += shCoefficients[ 7 ] * 2.0 * 0.429043 * x * z;\n\tresult += shCoefficients[ 8 ] * 0.429043 * ( x * x - y * y );\n\treturn result;\n}\nvec3 getLightProbeIrradiance( const in vec3 lightProbe[ 9 ], const in vec3 normal ) {\n\tvec3 worldNormal = inverseTransformDirection( normal, viewMatrix );\n\tvec3 irradiance = shGetIrradianceAt( worldNormal, lightProbe );\n\treturn irradiance;\n}\nvec3 getAmbientLightIrradiance( const in vec3 ambientLightColor ) {\n\tvec3 irradiance = ambientLightColor;\n\treturn irradiance;\n}\nfloat getDistanceAttenuation( const in float lightDistance, const in float cutoffDistance, const in float decayExponent ) {\n\t#if defined ( LEGACY_LIGHTS )\n\t\tif ( cutoffDistance > 0.0 && decayExponent > 0.0 ) {\n\t\t\treturn pow( saturate( - lightDistance / cutoffDistance + 1.0 ), decayExponent );\n\t\t}\n\t\treturn 1.0;\n\t#else\n\t\tfloat distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );\n\t\tif ( cutoffDistance > 0.0 ) {\n\t\t\tdistanceFalloff *= pow2( saturate( 1.0 - pow4( lightDistance / cutoffDistance ) ) );\n\t\t}\n\t\treturn distanceFalloff;\n\t#endif\n}\nfloat getSpotAttenuation( const in float coneCosine, const in float penumbraCosine, const in float angleCosine ) {\n\treturn smoothstep( coneCosine, penumbraCosine, angleCosine );\n}\n#if NUM_DIR_LIGHTS > 0\n\tstruct DirectionalLight {\n\t\tvec3 direction;\n\t\tvec3 color;\n\t};\n\tuniform DirectionalLight directionalLights[ NUM_DIR_LIGHTS ];\n\tvoid getDirectionalLightInfo( const in DirectionalLight directionalLight, out IncidentLight light ) {\n\t\tlight.color = directionalLight.color;\n\t\tlight.direction = directionalLight.direction;\n\t\tlight.visible = true;\n\t}\n#endif\n#if NUM_POINT_LIGHTS > 0\n\tstruct PointLight {\n\t\tvec3 position;\n\t\tvec3 color;\n\t\tfloat distance;\n\t\tfloat decay;\n\t};\n\tuniform PointLight pointLights[ NUM_POINT_LIGHTS ];\n\tvoid getPointLightInfo( const in PointLight pointLight, const in vec3 geometryPosition, out IncidentLight light ) {\n\t\tvec3 lVector = pointLight.position - geometryPosition;\n\t\tlight.direction = normalize( lVector );\n\t\tfloat lightDistance = length( lVector );\n\t\tlight.color = pointLight.color;\n\t\tlight.color *= getDistanceAttenuation( lightDistance, pointLight.distance, pointLight.decay );\n\t\tlight.visible = ( light.color != vec3( 0.0 ) );\n\t}\n#endif\n#if NUM_SPOT_LIGHTS > 0\n\tstruct SpotLight {\n\t\tvec3 position;\n\t\tvec3 direction;\n\t\tvec3 color;\n\t\tfloat distance;\n\t\tfloat decay;\n\t\tfloat coneCos;\n\t\tfloat penumbraCos;\n\t};\n\tuniform SpotLight spotLights[ NUM_SPOT_LIGHTS ];\n\tvoid getSpotLightInfo( const in SpotLight spotLight, const in vec3 geometryPosition, out IncidentLight light ) {\n\t\tvec3 lVector = spotLight.position - geometryPosition;\n\t\tlight.direction = normalize( lVector );\n\t\tfloat angleCos = dot( light.direction, spotLight.direction );\n\t\tfloat spotAttenuation = getSpotAttenuation( spotLight.coneCos, spotLight.penumbraCos, angleCos );\n\t\tif ( spotAttenuation > 0.0 ) {\n\t\t\tfloat lightDistance = length( lVector );\n\t\t\tlight.color = spotLight.color * spotAttenuation;\n\t\t\tlight.color *= getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay );\n\t\t\tlight.visible = ( light.color != vec3( 0.0 ) );\n\t\t} else {\n\t\t\tlight.color = vec3( 0.0 );\n\t\t\tlight.visible = false;\n\t\t}\n\t}\n#endif\n#if NUM_RECT_AREA_LIGHTS > 0\n\tstruct RectAreaLight {\n\t\tvec3 color;\n\t\tvec3 position;\n\t\tvec3 halfWidth;\n\t\tvec3 halfHeight;\n\t};\n\tuniform sampler2D ltc_1;\tuniform sampler2D ltc_2;\n\tuniform RectAreaLight rectAreaLights[ NUM_RECT_AREA_LIGHTS ];\n#endif\n#if NUM_HEMI_LIGHTS > 0\n\tstruct HemisphereLight {\n\t\tvec3 direction;\n\t\tvec3 skyColor;\n\t\tvec3 groundColor;\n\t};\n\tuniform HemisphereLight hemisphereLights[ NUM_HEMI_LIGHTS ];\n\tvec3 getHemisphereLightIrradiance( const in HemisphereLight hemiLight, const in vec3 normal ) {\n\t\tfloat dotNL = dot( normal, hemiLight.direction );\n\t\tfloat hemiDiffuseWeight = 0.5 * dotNL + 0.5;\n\t\tvec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );\n\t\treturn irradiance;\n\t}\n#endif";
  
@@ -206,7 +215,7 @@ index 0bcc7a2..9d2c652 100644
  
  var lights_toon_fragment = "ToonMaterial material;\nmaterial.diffuseColor = diffuseColor.rgb;";
  
-@@ -13937,7 +14067,7 @@ var lights_physical_fragment = "PhysicalMaterial material;\nmaterial.diffuseColo
+@@ -13937,7 +14069,7 @@ var lights_physical_fragment = "PhysicalMaterial material;\nmaterial.diffuseColo
  
  var lights_physical_pars_fragment = "struct PhysicalMaterial {\n\tvec3 diffuseColor;\n\tfloat roughness;\n\tvec3 specularColor;\n\tfloat specularF90;\n\t#ifdef USE_CLEARCOAT\n\t\tfloat clearcoat;\n\t\tfloat clearcoatRoughness;\n\t\tvec3 clearcoatF0;\n\t\tfloat clearcoatF90;\n\t#endif\n\t#ifdef USE_IRIDESCENCE\n\t\tfloat iridescence;\n\t\tfloat iridescenceIOR;\n\t\tfloat iridescenceThickness;\n\t\tvec3 iridescenceFresnel;\n\t\tvec3 iridescenceF0;\n\t#endif\n\t#ifdef USE_SHEEN\n\t\tvec3 sheenColor;\n\t\tfloat sheenRoughness;\n\t#endif\n\t#ifdef IOR\n\t\tfloat ior;\n\t#endif\n\t#ifdef USE_TRANSMISSION\n\t\tfloat transmission;\n\t\tfloat transmissionAlpha;\n\t\tfloat thickness;\n\t\tfloat attenuationDistance;\n\t\tvec3 attenuationColor;\n\t#endif\n\t#ifdef USE_ANISOTROPY\n\t\tfloat anisotropy;\n\t\tfloat alphaT;\n\t\tvec3 anisotropyT;\n\t\tvec3 anisotropyB;\n\t#endif\n};\nvec3 clearcoatSpecularDirect = vec3( 0.0 );\nvec3 clearcoatSpecularIndirect = vec3( 0.0 );\nvec3 sheenSpecularDirect = vec3( 0.0 );\nvec3 sheenSpecularIndirect = vec3(0.0 );\nvec3 Schlick_to_F0( const in vec3 f, const in float f90, const in float dotVH ) {\n    float x = clamp( 1.0 - dotVH, 0.0, 1.0 );\n    float x2 = x * x;\n    float x5 = clamp( x * x2 * x2, 0.0, 0.9999 );\n    return ( f - vec3( f90 ) * x5 ) / ( 1.0 - x5 );\n}\nfloat V_GGX_SmithCorrelated( const in float alpha, const in float dotNL, const in float dotNV ) {\n\tfloat a2 = pow2( alpha );\n\tfloat gv = dotNL * sqrt( a2 + ( 1.0 - a2 ) * pow2( dotNV ) );\n\tfloat gl = dotNV * sqrt( a2 + ( 1.0 - a2 ) * pow2( dotNL ) );\n\treturn 0.5 / max( gv + gl, EPSILON );\n}\nfloat D_GGX( const in float alpha, const in float dotNH ) {\n\tfloat a2 = pow2( alpha );\n\tfloat denom = pow2( dotNH ) * ( a2 - 1.0 ) + 1.0;\n\treturn RECIPROCAL_PI * a2 / pow2( denom );\n}\n#ifdef USE_ANISOTROPY\n\tfloat V_GGX_SmithCorrelated_Anisotropic( const in float alphaT, const in float alphaB, const in float dotTV, const in float dotBV, const in float dotTL, const in float dotBL, const in float dotNV, const in float dotNL ) {\n\t\tfloat gv = dotNL * length( vec3( alphaT * dotTV, alphaB * dotBV, dotNV ) );\n\t\tfloat gl = dotNV * length( vec3( alphaT * dotTL, alphaB * dotBL, dotNL ) );\n\t\tfloat v = 0.5 / ( gv + gl );\n\t\treturn saturate(v);\n\t}\n\tfloat D_GGX_Anisotropic( const in float alphaT, const in float alphaB, const in float dotNH, const in float dotTH, const in float dotBH ) {\n\t\tfloat a2 = alphaT * alphaB;\n\t\thighp vec3 v = vec3( alphaB * dotTH, alphaT * dotBH, a2 * dotNH );\n\t\thighp float v2 = dot( v, v );\n\t\tfloat w2 = a2 / v2;\n\t\treturn RECIPROCAL_PI * a2 * pow2 ( w2 );\n\t}\n#endif\n#ifdef USE_CLEARCOAT\n\tvec3 BRDF_GGX_Clearcoat( const in vec3 lightDir, const in vec3 viewDir, const in vec3 normal, const in PhysicalMaterial material) {\n\t\tvec3 f0 = material.clearcoatF0;\n\t\tfloat f90 = material.clearcoatF90;\n\t\tfloat roughness = material.clearcoatRoughness;\n\t\tfloat alpha = pow2( roughness );\n\t\tvec3 halfDir = normalize( lightDir + viewDir );\n\t\tfloat dotNL = saturate( dot( normal, lightDir ) );\n\t\tfloat dotNV = saturate( dot( normal, viewDir ) );\n\t\tfloat dotNH = saturate( dot( normal, halfDir ) );\n\t\tfloat dotVH = saturate( dot( viewDir, halfDir ) );\n\t\tvec3 F = F_Schlick( f0, f90, dotVH );\n\t\tfloat V = V_GGX_SmithCorrelated( alpha, dotNL, dotNV );\n\t\tfloat D = D_GGX( alpha, dotNH );\n\t\treturn F * ( V * D );\n\t}\n#endif\nvec3 BRDF_GGX( const in vec3 lightDir, const in vec3 viewDir, const in vec3 normal, const in PhysicalMaterial material ) {\n\tvec3 f0 = material.specularColor;\n\tfloat f90 = material.specularF90;\n\tfloat roughness = material.roughness;\n\tfloat alpha = pow2( roughness );\n\tvec3 halfDir = normalize( lightDir + viewDir );\n\tfloat dotNL = saturate( dot( normal, lightDir ) );\n\tfloat dotNV = saturate( dot( normal, viewDir ) );\n\tfloat dotNH = saturate( dot( normal, halfDir ) );\n\tfloat dotVH = saturate( dot( viewDir, halfDir ) );\n\tvec3 F = F_Schlick( f0, f90, dotVH );\n\t#ifdef USE_IRIDESCENCE\n\t\tF = mix( F, material.iridescenceFresnel, material.iridescence );\n\t#endif\n\t#ifdef USE_ANISOTROPY\n\t\tfloat dotTL = dot( material.anisotropyT, lightDir );\n\t\tfloat dotTV = dot( material.anisotropyT, viewDir );\n\t\tfloat dotTH = dot( material.anisotropyT, halfDir );\n\t\tfloat dotBL = dot( material.anisotropyB, lightDir );\n\t\tfloat dotBV = dot( material.anisotropyB, viewDir );\n\t\tfloat dotBH = dot( material.anisotropyB, halfDir );\n\t\tfloat V = V_GGX_SmithCorrelated_Anisotropic( material.alphaT, alpha, dotTV, dotBV, dotTL, dotBL, dotNV, dotNL );\n\t\tfloat D = D_GGX_Anisotropic( material.alphaT, alpha, dotNH, dotTH, dotBH );\n\t#else\n\t\tfloat V = V_GGX_SmithCorrelated( alpha, dotNL, dotNV );\n\t\tfloat D = D_GGX( alpha, dotNH );\n\t#endif\n\treturn F * ( V * D );\n}\nvec2 LTC_Uv( const in vec3 N, const in vec3 V, const in float roughness ) {\n\tconst float LUT_SIZE = 64.0;\n\tconst float LUT_SCALE = ( LUT_SIZE - 1.0 ) / LUT_SIZE;\n\tconst float LUT_BIAS = 0.5 / LUT_SIZE;\n\tfloat dotNV = saturate( dot( N, V ) );\n\tvec2 uv = vec2( roughness, sqrt( 1.0 - dotNV ) );\n\tuv = uv * LUT_SCALE + LUT_BIAS;\n\treturn uv;\n}\nfloat LTC_ClippedSphereFormFactor( const in vec3 f ) {\n\tfloat l = length( f );\n\treturn max( ( l * l + f.z ) / ( l + 1.0 ), 0.0 );\n}\nvec3 LTC_EdgeVectorFormFactor( const in vec3 v1, const in vec3 v2 ) {\n\tfloat x = dot( v1, v2 );\n\tfloat y = abs( x );\n\tfloat a = 0.8543985 + ( 0.4965155 + 0.0145206 * y ) * y;\n\tfloat b = 3.4175940 + ( 4.1616724 + y ) * y;\n\tfloat v = a / b;\n\tfloat theta_sintheta = ( x > 0.0 ) ? v : 0.5 * inversesqrt( max( 1.0 - x * x, 1e-7 ) ) - v;\n\treturn cross( v1, v2 ) * theta_sintheta;\n}\nvec3 LTC_Evaluate( const in vec3 N, const in vec3 V, const in vec3 P, const in mat3 mInv, const in vec3 rectCoords[ 4 ] ) {\n\tvec3 v1 = rectCoords[ 1 ] - rectCoords[ 0 ];\n\tvec3 v2 = rectCoords[ 3 ] - rectCoords[ 0 ];\n\tvec3 lightNormal = cross( v1, v2 );\n\tif( dot( lightNormal, P - rectCoords[ 0 ] ) < 0.0 ) return vec3( 0.0 );\n\tvec3 T1, T2;\n\tT1 = normalize( V - N * dot( V, N ) );\n\tT2 = - cross( N, T1 );\n\tmat3 mat = mInv * transposeMat3( mat3( T1, T2, N ) );\n\tvec3 coords[ 4 ];\n\tcoords[ 0 ] = mat * ( rectCoords[ 0 ] - P );\n\tcoords[ 1 ] = mat * ( rectCoords[ 1 ] - P );\n\tcoords[ 2 ] = mat * ( rectCoords[ 2 ] - P );\n\tcoords[ 3 ] = mat * ( rectCoords[ 3 ] - P );\n\tcoords[ 0 ] = normalize( coords[ 0 ] );\n\tcoords[ 1 ] = normalize( coords[ 1 ] );\n\tcoords[ 2 ] = normalize( coords[ 2 ] );\n\tcoords[ 3 ] = normalize( coords[ 3 ] );\n\tvec3 vectorFormFactor = vec3( 0.0 );\n\tvectorFormFactor += LTC_EdgeVectorFormFactor( coords[ 0 ], coords[ 1 ] );\n\tvectorFormFactor += LTC_EdgeVectorFormFactor( coords[ 1 ], coords[ 2 ] );\n\tvectorFormFactor += LTC_EdgeVectorFormFactor( coords[ 2 ], coords[ 3 ] );\n\tvectorFormFactor += LTC_EdgeVectorFormFactor( coords[ 3 ], coords[ 0 ] );\n\tfloat result = LTC_ClippedSphereFormFactor( vectorFormFactor );\n\treturn vec3( result );\n}\n#if defined( USE_SHEEN )\nfloat D_Charlie( float roughness, float dotNH ) {\n\tfloat alpha = pow2( roughness );\n\tfloat invAlpha = 1.0 / alpha;\n\tfloat cos2h = dotNH * dotNH;\n\tfloat sin2h = max( 1.0 - cos2h, 0.0078125 );\n\treturn ( 2.0 + invAlpha ) * pow( sin2h, invAlpha * 0.5 ) / ( 2.0 * PI );\n}\nfloat V_Neubelt( float dotNV, float dotNL ) {\n\treturn saturate( 1.0 / ( 4.0 * ( dotNL + dotNV - dotNL * dotNV ) ) );\n}\nvec3 BRDF_Sheen( const in vec3 lightDir, const in vec3 viewDir, const in vec3 normal, vec3 sheenColor, const in float sheenRoughness ) {\n\tvec3 halfDir = normalize( lightDir + viewDir );\n\tfloat dotNL = saturate( dot( normal, lightDir ) );\n\tfloat dotNV = saturate( dot( normal, viewDir ) );\n\tfloat dotNH = saturate( dot( normal, halfDir ) );\n\tfloat D = D_Charlie( sheenRoughness, dotNH );\n\tfloat V = V_Neubelt( dotNV, dotNL );\n\treturn sheenColor * ( D * V );\n}\n#endif\nfloat IBLSheenBRDF( const in vec3 normal, const in vec3 viewDir, const in float roughness ) {\n\tfloat dotNV = saturate( dot( normal, viewDir ) );\n\tfloat r2 = roughness * roughness;\n\tfloat a = roughness < 0.25 ? -339.2 * r2 + 161.4 * roughness - 25.9 : -8.48 * r2 + 14.3 * roughness - 9.95;\n\tfloat b = roughness < 0.25 ? 44.0 * r2 - 23.7 * roughness + 3.26 : 1.97 * r2 - 3.27 * roughness + 0.72;\n\tfloat DG = exp( a * dotNV + b ) + ( roughness < 0.25 ? 0.0 : 0.1 * ( roughness - 0.25 ) );\n\treturn saturate( DG * RECIPROCAL_PI );\n}\nvec2 DFGApprox( const in vec3 normal, const in vec3 viewDir, const in float roughness ) {\n\tfloat dotNV = saturate( dot( normal, viewDir ) );\n\tconst vec4 c0 = vec4( - 1, - 0.0275, - 0.572, 0.022 );\n\tconst vec4 c1 = vec4( 1, 0.0425, 1.04, - 0.04 );\n\tvec4 r = roughness * c0 + c1;\n\tfloat a004 = min( r.x * r.x, exp2( - 9.28 * dotNV ) ) * r.x + r.y;\n\tvec2 fab = vec2( - 1.04, 1.04 ) * a004 + r.zw;\n\treturn fab;\n}\nvec3 EnvironmentBRDF( const in vec3 normal, const in vec3 viewDir, const in vec3 specularColor, const in float specularF90, const in float roughness ) {\n\tvec2 fab = DFGApprox( normal, viewDir, roughness );\n\treturn specularColor * fab.x + specularF90 * fab.y;\n}\n#ifdef USE_IRIDESCENCE\nvoid computeMultiscatteringIridescence( const in vec3 normal, const in vec3 viewDir, const in vec3 specularColor, const in float specularF90, const in float iridescence, const in vec3 iridescenceF0, const in float roughness, inout vec3 singleScatter, inout vec3 multiScatter ) {\n#else\nvoid computeMultiscattering( const in vec3 normal, const in vec3 viewDir, const in vec3 specularColor, const in float specularF90, const in float roughness, inout vec3 singleScatter, inout vec3 multiScatter ) {\n#endif\n\tvec2 fab = DFGApprox( normal, viewDir, roughness );\n\t#ifdef USE_IRIDESCENCE\n\t\tvec3 Fr = mix( specularColor, iridescenceF0, iridescence );\n\t#else\n\t\tvec3 Fr = specularColor;\n\t#endif\n\tvec3 FssEss = Fr * fab.x + specularF90 * fab.y;\n\tfloat Ess = fab.x + fab.y;\n\tfloat Ems = 1.0 - Ess;\n\tvec3 Favg = Fr + ( 1.0 - Fr ) * 0.047619;\tvec3 Fms = FssEss * Favg / ( 1.0 - Ems * Favg );\n\tsingleScatter += FssEss;\n\tmultiScatter += Fms * Ems;\n}\n#if NUM_RECT_AREA_LIGHTS > 0\n\tvoid RE_Direct_RectArea_Physical( const in RectAreaLight rectAreaLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {\n\t\tvec3 normal = geometryNormal;\n\t\tvec3 viewDir = geometryViewDir;\n\t\tvec3 position = geometryPosition;\n\t\tvec3 lightPos = rectAreaLight.position;\n\t\tvec3 halfWidth = rectAreaLight.halfWidth;\n\t\tvec3 halfHeight = rectAreaLight.halfHeight;\n\t\tvec3 lightColor = rectAreaLight.color;\n\t\tfloat roughness = material.roughness;\n\t\tvec3 rectCoords[ 4 ];\n\t\trectCoords[ 0 ] = lightPos + halfWidth - halfHeight;\t\trectCoords[ 1 ] = lightPos - halfWidth - halfHeight;\n\t\trectCoords[ 2 ] = lightPos - halfWidth + halfHeight;\n\t\trectCoords[ 3 ] = lightPos + halfWidth + halfHeight;\n\t\tvec2 uv = LTC_Uv( normal, viewDir, roughness );\n\t\tvec4 t1 = texture2D( ltc_1, uv );\n\t\tvec4 t2 = texture2D( ltc_2, uv );\n\t\tmat3 mInv = mat3(\n\t\t\tvec3( t1.x, 0, t1.y ),\n\t\t\tvec3(    0, 1,    0 ),\n\t\t\tvec3( t1.z, 0, t1.w )\n\t\t);\n\t\tvec3 fresnel = ( material.specularColor * t2.x + ( vec3( 1.0 ) - material.specularColor ) * t2.y );\n\t\treflectedLight.directSpecular += lightColor * fresnel * LTC_Evaluate( normal, viewDir, position, mInv, rectCoords );\n\t\treflectedLight.directDiffuse += lightColor * material.diffuseColor * LTC_Evaluate( normal, viewDir, position, mat3( 1.0 ), rectCoords );\n\t}\n#endif\nvoid RE_Direct_Physical( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {\n\tfloat dotNL = saturate( dot( geometryNormal, directLight.direction ) );\n\tvec3 irradiance = dotNL * directLight.color;\n\t#ifdef USE_CLEARCOAT\n\t\tfloat dotNLcc = saturate( dot( geometryClearcoatNormal, directLight.direction ) );\n\t\tvec3 ccIrradiance = dotNLcc * directLight.color;\n\t\tclearcoatSpecularDirect += ccIrradiance * BRDF_GGX_Clearcoat( directLight.direction, geometryViewDir, geometryClearcoatNormal, material );\n\t#endif\n\t#ifdef USE_SHEEN\n\t\tsheenSpecularDirect += irradiance * BRDF_Sheen( directLight.direction, geometryViewDir, geometryNormal, material.sheenColor, material.sheenRoughness );\n\t#endif\n\treflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );\n\treflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n}\nvoid RE_IndirectDiffuse_Physical( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {\n\treflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n}\nvoid RE_IndirectSpecular_Physical( const in vec3 radiance, const in vec3 irradiance, const in vec3 clearcoatRadiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight) {\n\t#ifdef USE_CLEARCOAT\n\t\tclearcoatSpecularIndirect += clearcoatRadiance * EnvironmentBRDF( geometryClearcoatNormal, geometryViewDir, material.clearcoatF0, material.clearcoatF90, material.clearcoatRoughness );\n\t#endif\n\t#ifdef USE_SHEEN\n\t\tsheenSpecularIndirect += irradiance * material.sheenColor * IBLSheenBRDF( geometryNormal, geometryViewDir, material.sheenRoughness );\n\t#endif\n\tvec3 singleScattering = vec3( 0.0 );\n\tvec3 multiScattering = vec3( 0.0 );\n\tvec3 cosineWeightedIrradiance = irradiance * RECIPROCAL_PI;\n\t#ifdef USE_IRIDESCENCE\n\t\tcomputeMultiscatteringIridescence( geometryNormal, geometryViewDir, material.specularColor, material.specularF90, material.iridescence, material.iridescenceFresnel, material.roughness, singleScattering, multiScattering );\n\t#else\n\t\tcomputeMultiscattering( geometryNormal, geometryViewDir, material.specularColor, material.specularF90, material.roughness, singleScattering, multiScattering );\n\t#endif\n\tvec3 totalScattering = singleScattering + multiScattering;\n\tvec3 diffuse = material.diffuseColor * ( 1.0 - max( max( totalScattering.r, totalScattering.g ), totalScattering.b ) );\n\treflectedLight.indirectSpecular += radiance * singleScattering;\n\treflectedLight.indirectSpecular += multiScattering * cosineWeightedIrradiance;\n\treflectedLight.indirectDiffuse += diffuse * cosineWeightedIrradiance;\n}\n#define RE_Direct\t\t\t\tRE_Direct_Physical\n#define RE_Direct_RectArea\t\tRE_Direct_RectArea_Physical\n#define RE_IndirectDiffuse\t\tRE_IndirectDiffuse_Physical\n#define RE_IndirectSpecular\t\tRE_IndirectSpecular_Physical\nfloat computeSpecularOcclusion( const in float dotNV, const in float ambientOcclusion, const in float roughness ) {\n\treturn saturate( pow( dotNV + ambientOcclusion, exp2( - 16.0 * roughness - 1.0 ) ) - 1.0 + ambientOcclusion );\n}";
  
@@ -215,7 +224,7 @@ index 0bcc7a2..9d2c652 100644
  
  var lights_fragment_maps = "#if defined( RE_IndirectDiffuse )\n\t#ifdef USE_LIGHTMAP\n\t\tvec4 lightMapTexel = texture2D( lightMap, vLightMapUv );\n\t\tvec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;\n\t\tirradiance += lightMapIrradiance;\n\t#endif\n\t#if defined( USE_ENVMAP ) && defined( STANDARD ) && defined( ENVMAP_TYPE_CUBE_UV )\n\t\tiblIrradiance += getIBLIrradiance( geometryNormal );\n\t#endif\n#endif\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\n\t#ifdef USE_ANISOTROPY\n\t\tradiance += getIBLAnisotropyRadiance( geometryViewDir, geometryNormal, material.roughness, material.anisotropyB, material.anisotropy );\n\t#else\n\t\tradiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );\n\t#endif\n\t#ifdef USE_CLEARCOAT\n\t\tclearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness );\n\t#endif\n#endif";
  
-@@ -14007,13 +14137,13 @@ var roughnessmap_fragment = "float roughnessFactor = roughness;\n#ifdef USE_ROUG
+@@ -14007,13 +14139,13 @@ var roughnessmap_fragment = "float roughnessFactor = roughness;\n#ifdef USE_ROUG
  
  var roughnessmap_pars_fragment = "#ifdef USE_ROUGHNESSMAP\n\tuniform sampler2D roughnessMap;\n#endif";
  
@@ -232,7 +241,7 @@ index 0bcc7a2..9d2c652 100644
  
  var skinbase_vertex = "#ifdef USE_SKINNING\n\tmat4 boneMatX = getBoneMatrix( skinIndex.x );\n\tmat4 boneMatY = getBoneMatrix( skinIndex.y );\n\tmat4 boneMatZ = getBoneMatrix( skinIndex.z );\n\tmat4 boneMatW = getBoneMatrix( skinIndex.w );\n#endif";
  
-@@ -14049,7 +14179,7 @@ const fragment$h = "uniform sampler2D t2D;\nuniform float backgroundIntensity;\n
+@@ -14049,7 +14181,7 @@ const fragment$h = "uniform sampler2D t2D;\nuniform float backgroundIntensity;\n
  
  const vertex$g = "varying vec3 vWorldDirection;\n#include <common>\nvoid main() {\n\tvWorldDirection = transformDirection( position, modelMatrix );\n\t#include <begin_vertex>\n\t#include <project_vertex>\n\tgl_Position.z = gl_Position.w;\n}";
  
@@ -241,7 +250,7 @@ index 0bcc7a2..9d2c652 100644
  
  const vertex$f = "varying vec3 vWorldDirection;\n#include <common>\nvoid main() {\n\tvWorldDirection = transformDirection( position, modelMatrix );\n\t#include <begin_vertex>\n\t#include <project_vertex>\n\tgl_Position.z = gl_Position.w;\n}";
  
-@@ -14287,6 +14417,7 @@ const UniformsLib = {
+@@ -14287,6 +14419,7 @@ const UniformsLib = {
  	envmap: {
  
  		envMap: { value: null },
@@ -249,7 +258,7 @@ index 0bcc7a2..9d2c652 100644
  		flipEnvMap: { value: - 1 },
  		reflectivity: { value: 1.0 }, // basic, lambert, phong
  		ior: { value: 1.5 }, // physical
-@@ -14383,6 +14514,7 @@ const UniformsLib = {
+@@ -14383,6 +14516,7 @@ const UniformsLib = {
  		} },
  
  		directionalLightShadows: { value: [], properties: {
@@ -257,7 +266,7 @@ index 0bcc7a2..9d2c652 100644
  			shadowBias: {},
  			shadowNormalBias: {},
  			shadowRadius: {},
-@@ -14403,6 +14535,7 @@ const UniformsLib = {
+@@ -14403,6 +14537,7 @@ const UniformsLib = {
  		} },
  
  		spotLightShadows: { value: [], properties: {
@@ -265,7 +274,7 @@ index 0bcc7a2..9d2c652 100644
  			shadowBias: {},
  			shadowNormalBias: {},
  			shadowRadius: {},
-@@ -14421,6 +14554,7 @@ const UniformsLib = {
+@@ -14421,6 +14556,7 @@ const UniformsLib = {
  		} },
  
  		pointLightShadows: { value: [], properties: {
@@ -273,7 +282,7 @@ index 0bcc7a2..9d2c652 100644
  			shadowBias: {},
  			shadowNormalBias: {},
  			shadowRadius: {},
-@@ -14707,7 +14841,8 @@ const ShaderLib = {
+@@ -14707,7 +14843,8 @@ const ShaderLib = {
  			envMap: { value: null },
  			flipEnvMap: { value: - 1 },
  			backgroundBlurriness: { value: 0 },
@@ -283,7 +292,7 @@ index 0bcc7a2..9d2c652 100644
  		},
  
  		vertexShader: ShaderChunk.backgroundCube_vert,
-@@ -14829,8 +14964,8 @@ ShaderLib.physical = {
+@@ -14829,8 +14966,8 @@ ShaderLib.physical = {
  	fragmentShader: ShaderChunk.meshphysical_frag
  
  };
@@ -293,7 +302,7 @@ index 0bcc7a2..9d2c652 100644
  
  function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha, premultipliedAlpha ) {
  
-@@ -14927,10 +15062,23 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
+@@ -14927,10 +15064,23 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
  
  			}
  
@@ -317,7 +326,7 @@ index 0bcc7a2..9d2c652 100644
  			boxMesh.material.toneMapped = ColorManagement.getTransfer( background.colorSpace ) !== SRGBTransfer;
  
  			if ( currentBackground !== background ||
-@@ -20178,6 +20326,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
+@@ -20178,6 +20328,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
  			'uniform mat4 viewMatrix;',
  			'uniform vec3 cameraPosition;',
  			'uniform bool isOrthographic;',
@@ -325,7 +334,7 @@ index 0bcc7a2..9d2c652 100644
  
  			( parameters.toneMapping !== NoToneMapping ) ? '#define TONE_MAPPING' : '',
  			( parameters.toneMapping !== NoToneMapping ) ? ShaderChunk[ 'tonemapping_pars_fragment' ] : '', // this code is required here because it is used by the toneMapping() function defined below
-@@ -21504,7 +21653,8 @@ function UniformsCache() {
+@@ -21504,7 +21655,8 @@ function UniformsCache() {
  				case 'DirectionalLight':
  					uniforms = {
  						direction: new Vector3(),
@@ -335,7 +344,7 @@ index 0bcc7a2..9d2c652 100644
  					};
  					break;
  
-@@ -21513,6 +21663,7 @@ function UniformsCache() {
+@@ -21513,6 +21665,7 @@ function UniformsCache() {
  						position: new Vector3(),
  						direction: new Vector3(),
  						color: new Color(),
@@ -343,7 +352,7 @@ index 0bcc7a2..9d2c652 100644
  						distance: 0,
  						coneCos: 0,
  						penumbraCos: 0,
-@@ -21524,6 +21675,7 @@ function UniformsCache() {
+@@ -21524,6 +21677,7 @@ function UniformsCache() {
  					uniforms = {
  						position: new Vector3(),
  						color: new Color(),
@@ -351,7 +360,7 @@ index 0bcc7a2..9d2c652 100644
  						distance: 0,
  						decay: 0
  					};
-@@ -21578,6 +21730,7 @@ function ShadowUniformsCache() {
+@@ -21578,6 +21732,7 @@ function ShadowUniformsCache() {
  
  				case 'DirectionalLight':
  					uniforms = {
@@ -359,7 +368,7 @@ index 0bcc7a2..9d2c652 100644
  						shadowBias: 0,
  						shadowNormalBias: 0,
  						shadowRadius: 1,
-@@ -21587,6 +21740,7 @@ function ShadowUniformsCache() {
+@@ -21587,6 +21742,7 @@ function ShadowUniformsCache() {
  
  				case 'SpotLight':
  					uniforms = {
@@ -367,7 +376,7 @@ index 0bcc7a2..9d2c652 100644
  						shadowBias: 0,
  						shadowNormalBias: 0,
  						shadowRadius: 1,
-@@ -21596,6 +21750,7 @@ function ShadowUniformsCache() {
+@@ -21596,6 +21752,7 @@ function ShadowUniformsCache() {
  
  				case 'PointLight':
  					uniforms = {
@@ -375,7 +384,7 @@ index 0bcc7a2..9d2c652 100644
  						shadowBias: 0,
  						shadowNormalBias: 0,
  						shadowRadius: 1,
-@@ -21748,6 +21903,7 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21748,6 +21905,7 @@ function WebGLLights( extensions, capabilities ) {
  
  					const shadowUniforms = shadowCache.get( light );
  
@@ -383,7 +392,7 @@ index 0bcc7a2..9d2c652 100644
  					shadowUniforms.shadowBias = shadow.bias;
  					shadowUniforms.shadowNormalBias = shadow.normalBias;
  					shadowUniforms.shadowRadius = shadow.radius;
-@@ -21761,6 +21917,10 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21761,6 +21919,10 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -394,7 +403,7 @@ index 0bcc7a2..9d2c652 100644
  				state.directional[ directionalLength ] = uniforms;
  
  				directionalLength ++;
-@@ -21801,6 +21961,7 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21801,6 +21963,7 @@ function WebGLLights( extensions, capabilities ) {
  
  					const shadowUniforms = shadowCache.get( light );
  
@@ -402,7 +411,7 @@ index 0bcc7a2..9d2c652 100644
  					shadowUniforms.shadowBias = shadow.bias;
  					shadowUniforms.shadowNormalBias = shadow.normalBias;
  					shadowUniforms.shadowRadius = shadow.radius;
-@@ -21813,6 +21974,11 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21813,6 +21976,11 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -414,7 +423,7 @@ index 0bcc7a2..9d2c652 100644
  				spotLength ++;
  
  			} else if ( light.isRectAreaLight ) {
-@@ -21842,6 +22008,7 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21842,6 +22010,7 @@ function WebGLLights( extensions, capabilities ) {
  
  					const shadowUniforms = shadowCache.get( light );
  
@@ -422,7 +431,7 @@ index 0bcc7a2..9d2c652 100644
  					shadowUniforms.shadowBias = shadow.bias;
  					shadowUniforms.shadowNormalBias = shadow.normalBias;
  					shadowUniforms.shadowRadius = shadow.radius;
-@@ -21857,6 +22024,10 @@ function WebGLLights( extensions, capabilities ) {
+@@ -21857,6 +22026,10 @@ function WebGLLights( extensions, capabilities ) {
  
  				}
  
@@ -433,7 +442,25 @@ index 0bcc7a2..9d2c652 100644
  				state.point[ pointLength ] = uniforms;
  
  				pointLength ++;
-@@ -27534,7 +27705,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -22634,12 +22807,15 @@ function WebGLShadowMap( _renderer, _objects, _capabilities ) {
+ 
+ 		const children = object.children;
+ 		
+-		for ( let i = 0, l = children.length; i < l; i ++ ) {
++		if (!object._skipTraverse) { 
++			for ( let i = 0, l = children.length; i < l; i ++ ) {
+ 
+-			renderObject( children[ i ], camera, shadowCamera, light, type );
++				renderObject( children[ i ], camera, shadowCamera, light, type );
+ 
++			}
+ 		}
+ 		
++
+ 	}
+ 
+ 	function onMaterialDispose( event ) {
+@@ -27534,7 +27710,7 @@ function WebGLMaterials( renderer, properties ) {
  
  	}
  
@@ -442,7 +469,7 @@ index 0bcc7a2..9d2c652 100644
  
  		if ( material.isMeshBasicMaterial ) {
  
-@@ -27557,7 +27728,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27557,7 +27733,7 @@ function WebGLMaterials( renderer, properties ) {
  		} else if ( material.isMeshStandardMaterial ) {
  
  			refreshUniformsCommon( uniforms, material );
@@ -451,7 +478,7 @@ index 0bcc7a2..9d2c652 100644
  
  			if ( material.isMeshPhysicalMaterial ) {
  
-@@ -27711,12 +27882,30 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27711,12 +27887,30 @@ function WebGLMaterials( renderer, properties ) {
  
  		}
  
@@ -483,7 +510,7 @@ index 0bcc7a2..9d2c652 100644
  			uniforms.flipEnvMap.value = ( envMap.isCubeTexture && envMap.isRenderTargetTexture === false ) ? - 1 : 1;
  
  			uniforms.reflectivity.value = material.reflectivity;
-@@ -27850,7 +28039,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27850,7 +28044,7 @@ function WebGLMaterials( renderer, properties ) {
  
  	}
  
@@ -492,7 +519,7 @@ index 0bcc7a2..9d2c652 100644
  
  		uniforms.metalness.value = material.metalness;
  
-@@ -27877,7 +28066,12 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27877,7 +28071,12 @@ function WebGLMaterials( renderer, properties ) {
  		if ( envMap ) {
  
  			//uniforms.envMap.value = material.envMap; // part of uniforms common
@@ -506,7 +533,25 @@ index 0bcc7a2..9d2c652 100644
  
  		}
  
-@@ -29959,6 +30153,7 @@ class WebGLRenderer {
+@@ -29782,12 +29981,15 @@ class WebGLRenderer {
+ 
+ 			const children = object.children;
+ 
+-			for ( let i = 0, l = children.length; i < l; i ++ ) {
++			if (!object._skipTraverse) {
++				for ( let i = 0, l = children.length; i < l; i ++ ) {
+ 
+-				projectObject( children[ i ], camera, groupOrder, sortObjects );
++					projectObject( children[ i ], camera, groupOrder, sortObjects );
+ 
++				}
+ 			}
+ 			
++
+ 		}
+ 
+ 		function renderScene( currentRenderList, scene, camera, viewport ) {
+@@ -29959,6 +30161,7 @@ class WebGLRenderer {
  			object.normalMatrix.getNormalMatrix( object.modelViewMatrix );
  
  			material.onBeforeRender( _this, scene, camera, geometry, object, group );
@@ -514,7 +559,7 @@ index 0bcc7a2..9d2c652 100644
  
  			if ( material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false ) {
  
-@@ -30003,6 +30198,7 @@ class WebGLRenderer {
+@@ -30003,6 +30206,7 @@ class WebGLRenderer {
  			materialProperties.environment = material.isMeshStandardMaterial ? scene.environment : null;
  			materialProperties.fog = scene.fog;
  			materialProperties.envMap = ( material.isMeshStandardMaterial ? cubeuvmaps : cubemaps ).get( material.envMap || materialProperties.environment );
@@ -522,7 +567,7 @@ index 0bcc7a2..9d2c652 100644
  
  			if ( programs === undefined ) {
  
-@@ -30125,6 +30321,7 @@ class WebGLRenderer {
+@@ -30125,6 +30329,7 @@ class WebGLRenderer {
  			materialProperties.vertexAlphas = parameters.vertexAlphas;
  			materialProperties.vertexTangents = parameters.vertexTangents;
  			materialProperties.toneMapping = parameters.toneMapping;
@@ -530,7 +575,7 @@ index 0bcc7a2..9d2c652 100644
  
  		}
  
-@@ -30267,6 +30464,8 @@ class WebGLRenderer {
+@@ -30267,6 +30472,8 @@ class WebGLRenderer {
  
  					needsProgramChange = true;
  
@@ -539,7 +584,7 @@ index 0bcc7a2..9d2c652 100644
  				}
  
  			} else {
-@@ -30420,6 +30619,13 @@ class WebGLRenderer {
+@@ -30420,6 +30627,13 @@ class WebGLRenderer {
  
  			}
  
@@ -553,7 +598,7 @@ index 0bcc7a2..9d2c652 100644
  			if ( refreshMaterial ) {
  
  				p_uniforms.setValue( _gl, 'toneMappingExposure', _this.toneMappingExposure );
-@@ -30447,7 +30653,7 @@ class WebGLRenderer {
+@@ -30447,7 +30661,7 @@ class WebGLRenderer {
  
  				}
  
@@ -562,7 +607,7 @@ index 0bcc7a2..9d2c652 100644
  
  				WebGLUniforms.upload( _gl, getUniformList( materialProperties ), m_uniforms, textures );
  
-@@ -31082,6 +31288,10 @@ class Scene extends Object3D {
+@@ -31082,6 +31296,10 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = 0;
  		this.backgroundIntensity = 1;
@@ -573,7 +618,7 @@ index 0bcc7a2..9d2c652 100644
  
  		this.overrideMaterial = null;
  
-@@ -31104,6 +31314,10 @@ class Scene extends Object3D {
+@@ -31104,6 +31322,10 @@ class Scene extends Object3D {
  		this.backgroundBlurriness = source.backgroundBlurriness;
  		this.backgroundIntensity = source.backgroundIntensity;
  
@@ -584,7 +629,7 @@ index 0bcc7a2..9d2c652 100644
  		if ( source.overrideMaterial !== null ) this.overrideMaterial = source.overrideMaterial.clone();
  
  		this.matrixAutoUpdate = source.matrixAutoUpdate;
-@@ -31120,6 +31334,10 @@ class Scene extends Object3D {
+@@ -31120,6 +31342,10 @@ class Scene extends Object3D {
  		if ( this.backgroundBlurriness > 0 ) data.object.backgroundBlurriness = this.backgroundBlurriness;
  		if ( this.backgroundIntensity !== 1 ) data.object.backgroundIntensity = this.backgroundIntensity;
  
@@ -595,7 +640,7 @@ index 0bcc7a2..9d2c652 100644
  		return data;
  
  	}
-@@ -40598,6 +40816,7 @@ class MeshStandardMaterial extends Material {
+@@ -40598,6 +40824,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -603,7 +648,7 @@ index 0bcc7a2..9d2c652 100644
  		this.envMapIntensity = 1.0;
  
  		this.wireframe = false;
-@@ -40653,6 +40872,7 @@ class MeshStandardMaterial extends Material {
+@@ -40653,6 +40880,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -611,7 +656,7 @@ index 0bcc7a2..9d2c652 100644
  		this.envMapIntensity = source.envMapIntensity;
  
  		this.wireframe = source.wireframe;
-@@ -40930,6 +41150,7 @@ class MeshPhongMaterial extends Material {
+@@ -40930,6 +41158,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -619,7 +664,7 @@ index 0bcc7a2..9d2c652 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -40983,6 +41204,7 @@ class MeshPhongMaterial extends Material {
+@@ -40983,6 +41212,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -627,7 +672,7 @@ index 0bcc7a2..9d2c652 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -41194,6 +41416,7 @@ class MeshLambertMaterial extends Material {
+@@ -41194,6 +41424,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -635,7 +680,7 @@ index 0bcc7a2..9d2c652 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -41245,6 +41468,7 @@ class MeshLambertMaterial extends Material {
+@@ -41245,6 +41476,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -643,7 +688,7 @@ index 0bcc7a2..9d2c652 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -44271,6 +44495,8 @@ class LightShadow {
+@@ -44271,6 +44503,8 @@ class LightShadow {
  
  		this.camera = camera;
  
@@ -652,7 +697,7 @@ index 0bcc7a2..9d2c652 100644
  		this.bias = 0;
  		this.normalBias = 0;
  		this.radius = 1;
-@@ -44368,6 +44594,8 @@ class LightShadow {
+@@ -44368,6 +44602,8 @@ class LightShadow {
  
  		this.camera = source.camera.clone();
  
@@ -661,7 +706,7 @@ index 0bcc7a2..9d2c652 100644
  		this.bias = source.bias;
  		this.radius = source.radius;
  
-@@ -44387,6 +44615,7 @@ class LightShadow {
+@@ -44387,6 +44623,7 @@ class LightShadow {
  
  		const object = {};
  
@@ -669,7 +714,7 @@ index 0bcc7a2..9d2c652 100644
  		if ( this.bias !== 0 ) object.bias = this.bias;
  		if ( this.normalBias !== 0 ) object.normalBias = this.normalBias;
  		if ( this.radius !== 1 ) object.radius = this.radius;
-@@ -45326,6 +45555,7 @@ class MaterialLoader extends Loader {
+@@ -45326,6 +45563,7 @@ class MaterialLoader extends Loader {
  		if ( json.specularColorMap !== undefined ) material.specularColorMap = getTexture( json.specularColorMap );
  
  		if ( json.envMap !== undefined ) material.envMap = getTexture( json.envMap );
@@ -677,7 +722,7 @@ index 0bcc7a2..9d2c652 100644
  		if ( json.envMapIntensity !== undefined ) material.envMapIntensity = json.envMapIntensity;
  
  		if ( json.reflectivity !== undefined ) material.reflectivity = json.reflectivity;
-@@ -46446,6 +46676,11 @@ class ObjectLoader extends Loader {
+@@ -46446,6 +46684,11 @@ class ObjectLoader extends Loader {
  				if ( data.backgroundBlurriness !== undefined ) object.backgroundBlurriness = data.backgroundBlurriness;
  				if ( data.backgroundIntensity !== undefined ) object.backgroundIntensity = data.backgroundIntensity;
  
@@ -689,7 +734,7 @@ index 0bcc7a2..9d2c652 100644
  				break;
  
  			case 'PerspectiveCamera':
-@@ -51734,6 +51969,7 @@ class PointLightHelper extends Mesh {
+@@ -51734,6 +51977,7 @@ class PointLightHelper extends Mesh {
  		this.color = color;
  
  		this.type = 'PointLightHelper';
@@ -697,7 +742,7 @@ index 0bcc7a2..9d2c652 100644
  
  		this.matrix = this.light.matrixWorld;
  		this.matrixAutoUpdate = false;
-@@ -52585,7 +52821,7 @@ class ArrowHelper extends Object3D {
+@@ -52585,7 +52829,7 @@ class ArrowHelper extends Object3D {
  		super();
  
  		this.type = 'ArrowHelper';
@@ -727,6 +772,19 @@ index f29e7fe..dff799a 100644
  		this.dispose = function () {
  
  			scope.domElement.removeEventListener( 'contextmenu', onContextMenu );
+diff --git a/node_modules/three/examples/jsm/controls/TransformControls.js b/node_modules/three/examples/jsm/controls/TransformControls.js
+index 1163078..3a25d2a 100644
+--- a/node_modules/three/examples/jsm/controls/TransformControls.js
++++ b/node_modules/three/examples/jsm/controls/TransformControls.js
+@@ -180,7 +180,7 @@ class TransformControls extends Object3D {
+ 
+ 	// updateMatrixWorld  updates key transformation variables
+ 	updateMatrixWorld() {
+-
++		if ( !this.visible ) return;
+ 		if ( this.object !== undefined ) {
+ 
+ 			this.object.updateMatrixWorld();
 diff --git a/node_modules/three/examples/jsm/loaders/DRACOLoader.js b/node_modules/three/examples/jsm/loaders/DRACOLoader.js
 index b176ebf..005cd01 100644
 --- a/node_modules/three/examples/jsm/loaders/DRACOLoader.js

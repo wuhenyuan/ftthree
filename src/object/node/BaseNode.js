@@ -235,6 +235,13 @@ Object3D.prototype._resetOriginal = function (point) {
  */
 Object3D.prototype._skipUpdateMatrixWorld = false;
 
+
+/**
+ * 是否跳过遍历
+ * 如果为true在视锥体裁剪、阴影渲染时会被跳过
+ */
+Object3D.prototype._skipTraverse = false;
+
 /**
  * 材质获取源材质方法(用于参照)
  *

@@ -49,6 +49,7 @@ export default class ObjectManager {
     // 工业模型图层
     this.industrialModelLayer = new Group();
     this.industrialModelLayer._skipUpdateMatrixWorld = true; // 跳过工业模型的矩阵自动更新改为手动更新
+    this.industrialModelLayer._skipTraverse = true; // 跳过渲染遍历
     this.industrialModelLayer.name = 'industrialModelLayer';
     this.app.scene.add(this.industrialModelLayer);
 

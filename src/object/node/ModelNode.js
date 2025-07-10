@@ -461,11 +461,11 @@ export default class ModelNode extends BaseNode {
     if (!instance) return;
     if (!this.sceneInitialized) return;
 
-    // const validMatrix = instance.instanceMatrix.filter(el => el._visible);
+    const validMatrixVisible = instance.instanceMatrix.filter(el => el._visible);
     const validMatrix = instance.instanceMatrix;
     const validLength = Math.min(1000, validMatrix.length);
 
-    if (validMatrix.length === 0) {
+    if (validMatrixVisible.length === 0) {
       instance.visible = false;
       return;
     }
