@@ -124,6 +124,7 @@ export default class ObjectManager {
     // 孪生图标图层
     this.twinIconLayer = new Group();
     this.twinIconLayer.name = 'twinIconLayer';
+    this.twinIconLayer._hasDom = true;
     this.css3dLayer.add(this.twinIconLayer);
     // 孪生面板图层
     this.twinPanelIconLayer = new Group();
