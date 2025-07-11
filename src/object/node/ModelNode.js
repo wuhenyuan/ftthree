@@ -45,7 +45,7 @@ export default class ModelNode extends BaseNode {
       }
     });
 
-    this._scheduler = new IdleTaskScheduler(2000); // 帧调度器
+    this._scheduler = new IdleTaskScheduler(3000); // 帧调度器
   }
 
   set renderer(value) {
@@ -518,8 +518,10 @@ export default class ModelNode extends BaseNode {
     if (!instance._signScheduled && visible && !instance.visible) {
       instance._signScheduled = true;
       this._scheduler.addTask(() => {
-        instance.visible = true;
-        instances.push(instance);
+        setTimeout(() => {
+          instance.visible = true;
+          instances.push(instance);
+        }, 100);
       });
 
       this._scheduler.setOnComplete(() => {

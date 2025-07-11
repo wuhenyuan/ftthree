@@ -46,9 +46,9 @@ export default class IdleTaskScheduler {
         this.currentCallback = null; // 执行后清空 ID
 
         const { didTimeout } = deadline;
-        const enoughTime = didTimeout || deadline.timeRemaining() > 1;
+        const enoughTime = didTimeout || deadline.timeRemaining() > 5;
 
-        if (enoughTime || retryCount >= 8) {
+        if (enoughTime || retryCount >= 60) {
           task();
           this.runNext(0);
         } else {
