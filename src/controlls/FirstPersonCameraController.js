@@ -5,7 +5,7 @@ class FirstPersonCameraControl {
   /**
    * @description 第一人称控制（带碰撞检测）
    * @param {object} opts - 参数
-   * @param {Viewer}opts.viewer - 场景类
+   * @param {Viewer} opts.viewer - 场景类
    * @param {boolean} opts.isOctree - 是否开启八叉树碰撞，默认射线检测(大场景亦可)。八叉树（碰撞较为流畅，超过4万面场景建立八叉树会有卡顿崩溃问题，目前适用于小场景）
    * @param {Array} opts.colliders - 碰撞对象
    * @param {number} opts.moveSpeed - 移动速度
@@ -14,6 +14,7 @@ class FirstPersonCameraControl {
    * @param {number} opts.distance -  前后碰撞的距离
    * @param {number} opts.personHeight - 人的高度
    * @param {boolean} opts.isCollision - 是否碰撞检测
+   * @param opts.flyTime
    * @param {boolean} opts.birthPosition - 自定义出生点
    */
   constructor({
@@ -42,7 +43,7 @@ class FirstPersonCameraControl {
         groundList.push(mesh);
       }
     });
-    if (colliders.length === 0) colliders.push(...viewer.objectManger.modelLayer.children);
+    if (colliders.length === 0) colliders.push(...viewer.objectManger.modelLayer.children, ...viewer.objectManger.industrialModelLayer.children);
     this.rayCastObjects = isCollision ? colliders : groundList;
     this.rayOriginOffset = new Vector3(0, -1, 0);
     // const position = this.camera.position.clone();

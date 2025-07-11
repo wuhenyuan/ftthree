@@ -171,6 +171,7 @@ export default class InputManager {
           [
             this.objects.iconLayer,
             this.objects.modelLayer,
+            this.objects.industrialModelLayer,
             this.objects.tileSetLayer,
             this.objects.layer,
             this.objects.intsanceLayer,
@@ -218,6 +219,7 @@ export default class InputManager {
           event,
           [
             this.objects.modelLayer,
+            this.objects.industrialModelLayer,
             this.objects.layer,
             this.objects.tileSetLayer,
             this.objects.intsanceLayer,
@@ -329,9 +331,9 @@ export default class InputManager {
     });
   }
 
-  onDragStart() {}
+  onDragStart() { }
 
-  onDragOver() {}
+  onDragOver() { }
 
   dispose() {
     this.off();

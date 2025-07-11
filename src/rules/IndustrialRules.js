@@ -412,6 +412,28 @@ const json1 = [
     moveType: 99,
     originRule: {
       type: 1,
+      position: [0.9821547430828919, -1.5072207026820214e-12, 0.4352369018426535]
+    },
+    rotation: [0, -90, 0],
+    url: '/models/glb/皮带线侧边桌.glb',
+    adsorptionRule: []
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
+      position: [0.9821547430828919, -1.5072207026820214e-12, 0.4352369018426535]
+    },
+    rotation: [0, -90, 0],
+    url: 'public/models/glb/治工具摆放成品模型.glb',
+    adsorptionRule: []
+  },
+  {
+    name: null,
+    moveType: 99,
+    originRule: {
+      type: 1,
       position: [0.007810243411667736, 0.0007158674178477931, -0.018632709777881725]
     },
     rotation: [0, 0, -90],
@@ -725,114 +747,6 @@ const json1 = [
 export default class IndustrialRules {
   constructor(app) {
     this.app = app;
-    // this.rules = {
-    //   // 皮带线侧边桌
-    //   0: {
-    //     // 吸附目标
-    //     hits: [`pPlane1`],
-    //     // 是否跟随旋转
-    //     followRotation: false
-    //   },
-    //   // 棉签
-    //   1: {
-    //     hits: [`3DGeom-46`, `3DGeom-83`],
-    //     highLights: [`3DGeom-46`, `3DGeom-83`],
-    //     followRotation: true,
-    //     left: [],
-    //     right: [13]
-    //   },
-    //   // 刷枪
-    //   2: {
-    //     hits: [`3DGeom-31`, `3DGeom-29`],
-    //     followRotation: true,
-    //     highLights: [`3DGeom-31`, `3DGeom-29`]
-    //   },
-    //   // 典籍电脑
-    //   3: {
-    //     hits: [`3DGeom-31`, `3DGeom-29`],
-    //     followRotation: true,
-    //     highLights: [`3DGeom-31`, `3DGeom-29`],
-    //     left: [],
-    //     right: [7]
-    //   },
-    //   // 电动起
-    //   4: {
-    //     hits: [`3DGeom-47`, `3DGeom-84`],
-    //     followRotation: true,
-    //     highLights: [`3DGeom-47`, `3DGeom-84`],
-    //     left: [6],
-    //     right: []
-    //   },
-    //   // 跨桥
-    //   5: {
-    //     hits: [`3DGeom-15`],
-    //     highLights: [`3DGeom-15`]
-    //   },
-    //   // 垃圾盒
-    //   6: {
-    //     hits: [`3DGeom-47`, `3DGeom-84`],
-    //     highLights: [`3DGeom-47`, `3DGeom-84`],
-    //     followRotation: true,
-    //     left: [],
-    //     right: [4]
-    //   },
-    //   // 离子风扇
-    //   7: {
-    //     hits: [`3DGeom-31`, `3DGeom-29`],
-    //     followRotation: true,
-    //     highLights: [`3DGeom-31`, `3DGeom-29`],
-    //     left: [3],
-    //     right: []
-    //   },
-    //   // 螺丝盒
-    //   8: {
-    //     hits: [`3DGeom-119`],
-    //     followRotation: true,
-    //     highLights: [`3DGeom-119`]
-    //   },
-    //   // 镊子
-    //   9: {
-    //     hits: [`3DGeom-62`],
-    //     followRotation: true,
-    //     highLights: [`3DGeom-62`]
-    //   },
-    //   // 物料放置区
-    //   10: {
-    //     hits: [`3DGeom-46`, `3DGeom-83`],
-    //     highLights: [`3DGeom-46`, `3DGeom-83`],
-    //     followRotation: true,
-    //     left: [11],
-    //     right: []
-    //   },
-    //   // 小物料盒
-    //   11: {
-    //     hits: [`3DGeom-46`, `3DGeom-83`],
-    //     highLights: [`3DGeom-46`, `3DGeom-83`],
-    //     followRotation: true,
-    //     left: [13],
-    //     right: [10]
-    //   },
-    //   // ME治具设备
-    //   13: {
-    //     hits: [`3DGeom-46`, `3DGeom-83`],
-    //     highLights: [`3DGeom-46`, `3DGeom-83`],
-    //     followRotation: true,
-    //     left: [1],
-    //     right: [11]
-    //   },
-    //   // NG螺丝盒
-    //   14: {
-    //     hits: [`3DGeom-58`],
-    //     highLights: [`3DGeom-58`],
-    //     followRotation: true
-    //   },
-    //   // wip放置区
-    //   15: {
-    //     hits: [`3DGeom-33`],
-    //     highLights: [`3DGeom-33`],
-    //     multiple: true
-    //   }
-    // };
 
     this.updareRules();
 
@@ -1130,7 +1044,7 @@ export default class IndustrialRules {
   findTargetObjects(url, name) {
     // ObjectUtils.utilsGetObjects
     const targetModels = ObjectUtils.utilsGetObjects(
-      app.objectManger.modelLayer,
+      app.objectManger.industrialModelLayer,
       o => o.userData?.url === url
     );
 
@@ -1228,7 +1142,7 @@ export default class IndustrialRules {
   // 添加标注射线目标
   getRulerRayCastInclude() {
     const objs = [];
-    this.app.objectManger.modelLayer.children.forEach(o => {
+    this.app.objectManger.industrialModelLayer.children.forEach(o => {
       if (this.getRulerTest(o)) {
         objs.push(o);
       }

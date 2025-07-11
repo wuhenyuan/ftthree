@@ -563,7 +563,7 @@ export default class IndustrialModelInputManager extends InputManager {
       list = this.target.parent.children;
     } else {
       const finds = this.app.industrialModelInputManager.objects.groupLayer.children.concat(
-        this.app.industrialModelInputManager.objects.modelLayer.children
+        this.app.industrialModelInputManager.objects.industrialModelLayer.children
       );
       finds.forEach(el => {
         const obj = this.app.getObjectByNode(el);
@@ -621,7 +621,7 @@ export default class IndustrialModelInputManager extends InputManager {
     }
   }
 
-  intersectPoints() {}
+  intersectPoints() { }
 
   get controller() {
     return this.app.industrialModelController;
@@ -774,7 +774,7 @@ export default class IndustrialModelInputManager extends InputManager {
     // console.log(event);
   }
 
-  onDragOver() {}
+  onDragOver() { }
 
   loadModel({ url, name, moveType, event, id, complete }) {
     this.app.create({
