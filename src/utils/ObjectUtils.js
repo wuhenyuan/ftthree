@@ -216,7 +216,7 @@ class ObjectUtils {
         else geometry.attributes[el].array = undefined;
       });
 
-      if (!obj.isPolygonMesh) {
+      if (!obj.isPolygonMesh && !obj.isInstancedMesh2) {
         obj.geometry = null;
       }
     }
