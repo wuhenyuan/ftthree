@@ -25,7 +25,6 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     this.boundUpdateTransFormHandler = this.updateTransForm.bind(this);
 
     this.attachments = [];
-
   }
 
   applyUpate() {}
@@ -142,11 +141,11 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     this.app.industrialRules.prepare(this);
     this.updatePoints();
     this.node.addEventListener(_updateDraftPointsEvent.type, this.boundUpdatePointsHandler);
-    this.node.traverse(el => {
-      if (el.material) {
-        el.material.side = 0;
-      }
-    });
+    // this.node.traverse(el => {
+    //   if (el.material) {
+    //     el.material.side = 0;
+    //   }
+    // });
 
     // this.node.model = extractAndMergeMeshesPreserveHierarchy(this.node.model, this.url);
     // this.node.updatePoints = this.boundUpdatePointsHandler;
