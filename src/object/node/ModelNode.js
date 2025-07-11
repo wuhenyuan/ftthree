@@ -18,10 +18,15 @@ import { AnimationType } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import { _transformEvent, _updateDraftPointsEvent } from '../../events';
 import DomNode from './dom/DomNode';
+import IdleTaskScheduler from '../../utils/IdleTaskScheduler';
 
 const _v3 = new Vector3(1, 1, 1);
 // const mtl = new MeshStandardMaterial({ wireframe: false, vertexColors: true });
 export const materialCache = {};
+
+let instances = [];
+
+// window.instances = instances;
 
 export default class ModelNode extends BaseNode {
   static type = 'Model';
@@ -39,6 +44,8 @@ export default class ModelNode extends BaseNode {
         this.remove(this.domNode);
       }
     });
+
+    this._scheduler = new IdleTaskScheduler(2000); // 帧调度器
   }
 
   set renderer(value) {
@@ -471,7 +478,6 @@ export default class ModelNode extends BaseNode {
     } else {
       instance.visible = true;
     }
-    
 
     instance.traverse(el => {
       if (!el.isInstancedMesh2) return;
@@ -509,8 +515,20 @@ export default class ModelNode extends BaseNode {
     const { instance } = this;
     if (!instance) return;
 
-    if (visible && !instance.visible) {
-      instance.visible = true;
+    if (!instance._signScheduled && visible && !instance.visible) {
+      instance._signScheduled = true;
+      this._scheduler.addTask(() => {
+        instance.visible = true;
+        instances.push(instance);
+      });
+
+      this._scheduler.setOnComplete(() => {
+        // console.log(`Complete`);
+        instances.forEach(el => {
+          el._signScheduled = null;
+        });
+        instances = [];
+      });
     }
 
     instance.traverse(el => {

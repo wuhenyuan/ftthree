@@ -178,6 +178,15 @@ export default class ModelProxy extends EffectProxy {
       this.node.model = model.clone();
     }
     this.app.volumeLightRenderer.registerObject3d(this.node.model);
+
+    this.unloadUpdate();
+  }
+
+  // 没有动画的model取消动画更新 加快性能
+  unloadUpdate() {
+    if (this.signRegistUpdate && !this.node.animationMixer) {
+       this.app.animationManager.unload(this.animationKey);
+    }
   }
 
   specificationCheck(model) {
@@ -548,6 +557,8 @@ export default class ModelProxy extends EffectProxy {
     if (source.node.parent && !source.parent) source.objects.addObject(obj); // add scene
     obj.isInstanced = true;
 
+    obj.unloadUpdate();
+
     obj.node.addInstance(
       nodeInstance,
       {
@@ -564,6 +575,8 @@ export default class ModelProxy extends EffectProxy {
   }
 
   applyUpate() {
+    if (this.isInstanced) return; // 实例化版本不注册更新
+
     if (!this.signRegistUpdate) {
       // 注册动画
       this.signRegistUpdate = true;

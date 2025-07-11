@@ -264,6 +264,9 @@ class App {
       this.volumeLightRenderer.render();
       // if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
+      
+      this.objectManger.css3dLayer.visible = false;
+
       if (this.EffectManager.enable) {
         if (!this._clippingModel) {
           if (this.EffectManager.enableBloom) this.readyToBloom();
@@ -292,6 +295,7 @@ class App {
         this.renderer.info.autoReset = true;
       }
       this.scene.matrixWorldAutoUpdate = false;
+      this.objectManger.css3dLayer.visible = true;
       this.CSS3DRenderer.render(this.objectManger.css3dLayer, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
@@ -686,6 +690,8 @@ class App {
       twinRunner = []
     } = params;
 
+    console.time();
+
     const loading = res => {
       if (params.loading) params.loading(res);
 
@@ -694,6 +700,8 @@ class App {
         this.sceneInitializing = false;
         // 触发app初始化结束后事件
         this.events.emitSceneInitializedEvent();
+
+        console.timeEnd('initObject');
       }
     };
 
