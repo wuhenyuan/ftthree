@@ -138,15 +138,19 @@ export default class MirrorStyle extends StandardStyle {
       }
 
       this.object.app.volumeLightRenderer.registerMaterial(target._reflector.material);
+      // this.object.app.objectManger.attachMaterialPlugin(target._reflector.material);
 
       this.content.push(target._reflector);
     }
     if (!target._reflector) target._reflector = _reflector; // 共享材质处理
     if (!this._targetId) this._targetId = target.userData.__pId;
 
+    if (target.material && target.material !== target._reflector.material) {
+      target.material.dispose();
+    }
     target._reflector.material.visible = true;
     target.material = target._reflector.material;
-    this.object.app.objectManger.attachMaterialPlugin(target.material);
+    // this.object.app.objectManger.attachMaterialPlugin(target._reflector.material);
   }
 
   adjustNormal(target, _reflector) {
