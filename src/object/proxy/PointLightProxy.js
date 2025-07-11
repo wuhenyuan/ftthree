@@ -232,6 +232,8 @@ export default class PointLightProxy extends LightProxy {
         'pointLight'.concat('Update_', this.node.uuid),
         this.updatePosition.bind(this)
       );
+      // 关闭跟随相机后重置位置
+      this.position = this._position;
     }
   }
 

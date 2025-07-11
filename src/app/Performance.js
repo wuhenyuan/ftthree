@@ -87,13 +87,16 @@ export default class Performance {
       const deltaCalls = this.renderer.info.render.calls - this._startRenderStats.calls;
       const deltaTriangles = this.renderer.info.render.triangles - this._startRenderStats.triangles;
 
+      const faces = Math.max(0, deltaTriangles);
+      const vertices = faces * 3;
+
       const info = {
         fps: n,
         geometries: this.renderer.info.memory.geometries,
         textures: this.renderer.info.memory.textures,
         calls: Math.max(0, deltaCalls),
-        faces: Math.max(0, Math.floor(deltaTriangles / 3)),
-        vertices: Math.max(0, deltaTriangles)
+        faces,
+        vertices
       };
 
       // console.log('场景信息（主渲染）', info);

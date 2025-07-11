@@ -17,6 +17,7 @@ import ProjectVideoManager from './ProjectVideoManager';
 import MaterialPluginManager from './MaterialPluginManager';
 import KeyframeManager from './KeyframeManager';
 import StateManager from './StateManager';
+import XrManager from './XrManager';
 
 export {
   AnimationManager,
@@ -32,6 +33,7 @@ export {
   HelperManager,
   SkyManager,
   ProjectVideoManager,
+  XrManager,
   MaterialPluginManager,
   KeyframeManager,
   StateManager,
