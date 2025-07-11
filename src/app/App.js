@@ -24,7 +24,9 @@ import {
   SRGBColorSpace,
   Clock,
   Cache,
-  MathUtils
+  MathUtils,
+  LinearFilter,
+  LinearMipmapLinearFilter
 } from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import { CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer';
@@ -203,6 +205,7 @@ class App {
     this.initSimple3D(params);
 
     this.initShadowRefreshRate(environment.renderer);
+    this.initSceneTexture();
 
     if (this.sceneVersionId <= 3) {
       this.skyManager = new SkyManagerOld(this, params.environment.skyCloud, this.publicPath);
@@ -562,6 +565,35 @@ class App {
         'sceneLoading3'
       );
     }
+  }
+
+  /**
+   * @description 初始化场景贴图
+   */
+  initSceneTexture() {
+    this.on(
+      _sceneLoadingEvent.type,
+      res => {
+        if (res.progress === 1.0) {
+          this.scene.traverse(el => {
+            if (el.isMesh) {
+              const { material } = el;
+              if (
+                material.map &&
+                material.generateMipmaps === true &&
+                material.map.minFilter === LinearFilter
+              ) {
+                material.map.minFilter = LinearMipmapLinearFilter;
+                material.map.needsUpdate = true;
+              }
+            }
+          });
+
+          this.off(_sceneLoadingEvent.type, `sceneLoadingInitTexture`); // 移除事件绑定
+        }
+      },
+      'sceneLoadingInitTexture'
+    );
   }
 
   /**
