@@ -200,13 +200,16 @@ class ObjectUtils {
         geometry.index.array = null;
       }
 
-      Object.keys(geometry.attributes).forEach(el => {
-        if (geometry.attributes[el].data) geometry.attributes[el].data = undefined;
-        else geometry.attributes[el].array = undefined;
-      });
-
-      if (!obj.isPolygonMesh) {
-        obj.geometry = null;
+      try {
+        Object.keys(geometry.attributes).forEach(el => {
+          if (geometry.attributes[el].data) geometry.attributes[el].data = undefined;
+          else geometry.attributes[el].array = undefined;
+        });
+        if (!obj.isPolygonMesh && !obj.isInstancedMesh2) {
+          obj.geometry = null;
+        }
+      } catch (e) {
+        // 赋值失败，说明可能没有setter或是只读
       }
     }
     if (!obj.isPolygonMesh) {
@@ -376,9 +379,7 @@ class ObjectUtils {
   static utilsGetBox(object, excludeTest = this.utilsExcludeTest, box3, isDownwardCompatibility) {
     const _box3 = box3 || new Box3Mixin();
     if (object.isDxfModelNode) {
-      return object.boxLocal
-        .clone()
-        .applyMatrix4(object.matrixWorld);
+      return object.boxLocal.clone().applyMatrix4(object.matrixWorld);
     }
     // 是否兼容内部的变换
     if (isDownwardCompatibility) {

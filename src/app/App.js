@@ -309,6 +309,7 @@ class App {
       this.volumeLightRenderer.render();
       // if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
+      this.objectManger.css3dLayer.visible = false;
       if (this.EffectManager.enable) {
         if (!this._clippingModel) {
           if (this.EffectManager.enableBloom) this.readyToBloom();
@@ -336,6 +337,7 @@ class App {
         this.renderer.info.autoReset = true;
       }
       this.scene.matrixWorldAutoUpdate = false;
+      this.objectManger.css3dLayer.visible = false;
       this.CSS3DRenderer.render(this.objectManger.css3dLayer, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
