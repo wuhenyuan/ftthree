@@ -33,15 +33,16 @@ class LoaderManager {
     this._cache = new Map();
     this.hls = new Hls();
 
-    // 场景是否初始化中标识
-    this.sceneInitializing = true;
+    let lastSceneInitializing;
     setTimeout(() => {
       this.app.on(
         _sceneLoadingEvent.type,
         res => {
-          if (res.progress === 1.0 && this.sceneInitializing) {
+          if (res.progress < 1.0) {
+            lastSceneInitializing = this.sceneInitializing;
+          }
+          if (res.progress === 1.0 && lastSceneInitializing) {
             this.disposeGlbLoader(); // 初始化结束释放
-            this.sceneInitializing = false;
             this.app.off(_sceneLoadingEvent.type, `sceneLoading2`); // 移除事件绑定
           }
         },
@@ -51,6 +52,10 @@ class LoaderManager {
 
     // this.rgbeLoader = new RGBELoader();
     // this.rgbeLoader.setDataType(HalfFloatType)
+  }
+
+  get sceneInitializing() {
+    return this.app.sceneInitializing;
   }
 
   loadFile() {}
@@ -128,6 +133,7 @@ class LoaderManager {
         // };
 
         if (!this.glbLoader) this.createGlbLoader();
+        // 统计队列数量
         if (this.glbLoader && this.glbLoader.__queue === undefined && !this.sceneInitializing) {
           this.glbLoader.__queue = 0;
           this.glbLoader.__queueProgress = 0;

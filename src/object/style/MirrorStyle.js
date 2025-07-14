@@ -133,20 +133,24 @@ export default class MirrorStyle extends StandardStyle {
       // material.metalness = 0.6;
       // material.roughness = 1.0;
 
-
       if (material.kawaseBlurPass && !material.kawaseBlurPass.camera.isCamera) {
         material.kawaseBlurPass.camera = new Camera();
       }
 
       this.object.app.volumeLightRenderer.registerMaterial(target._reflector.material);
+      // this.object.app.objectManger.attachMaterialPlugin(target._reflector.material);
 
       this.content.push(target._reflector);
     }
     if (!target._reflector) target._reflector = _reflector; // 共享材质处理
     if (!this._targetId) this._targetId = target.userData.__pId;
 
+    if (target.material && target.material !== target._reflector.material) {
+      target.material.dispose();
+    }
     target._reflector.material.visible = true;
     target.material = target._reflector.material;
+    // this.object.app.objectManger.attachMaterialPlugin(target._reflector.material);
   }
 
   adjustNormal(target, _reflector) {
@@ -190,15 +194,18 @@ export default class MirrorStyle extends StandardStyle {
         target.geometry.computeBoundsTree();
       }
 
-      const _normalW = ObjectUtils.utilsDirLocalToWorld(translation.clone().normalize(), target);
+      // const _normalW = ObjectUtils.utilsDirLocalToWorld(translation.clone().normalize(), target);
 
-      const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
+      // const _normalL = ObjectUtils.utilsDirWorldToLocal(_normalW, target.parent);
+      const _normalL = translation.clone().normalize();
 
       const proxy = this.object.app.getObjectById(target.userData.__pId);
 
       if (proxy) {
         // const { position } = proxy;
         _normalL.multiplyScalar(offset);
+        _normalL.applyMatrix4(target.matrix.clone().setPosition(0, 0, 0));
+
         target.__tempTranslateGroup = new Group();
         target.__tempTranslateGroup.name = '__tempTranslateGroup';
         const {parent} = target;

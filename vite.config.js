@@ -7,6 +7,7 @@
  */
 import { defineConfig, loadEnv } from 'vite';
 import { resolve } from 'path';
+import fs from 'fs';
 
 export default ({ mode }) =>
   defineConfig({
@@ -27,8 +28,18 @@ export default ({ mode }) =>
       open: true, // 设置服务启动时是否自动打开浏览器
       cors: true, // 允许跨域
       host: '0.0.0.0',
-      // 设置代理，根据我们项目实际情况配置
-      proxy: {},
       hmr: true // 配置自动刷新
+      // https: {
+      //   key: fs.readFileSync('./localhost-key.pem'),
+      //   cert: fs.readFileSync('./localhost-cert.pem')
+      // },
+      // proxy: {
+      //   // 匹配所有包含 /version-test 的请求路径
+      //   '^/version-test/.*': {
+      //     target: 'http://10.0.3.243:60034',
+      //     changeOrigin: true,
+      //     secure: false
+      //   }
+      // }
     }
   });

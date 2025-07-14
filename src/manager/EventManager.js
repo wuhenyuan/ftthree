@@ -17,7 +17,8 @@ import {
   _pointerHoverEvent,
   _removeFromParentEvent,
   _deleteTrackForObject3dEvent,
-  _iconSizeChangedEvent
+  _iconSizeChangedEvent,
+  _sceneInitializedEvent
 } from '../events';
 
 /**
@@ -347,6 +348,13 @@ export default class EventManager extends EventEmitter {
 
   // eslint-disable-next-line no-unused-vars
   emitHistoryChanged(cmd, ...args) {}
+
+  /**
+   * 触发app初始化结束后事件
+   */
+  emitSceneInitializedEvent() {
+    this.emit(_sceneInitializedEvent.type, null);
+  }
 
   /**
    * 事件监听

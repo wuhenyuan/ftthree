@@ -11,8 +11,8 @@ const InjectDefineMapping = {
   CUSETOM_FRAGMENT_TONEMAPPING_AFTER: '#include <tonemapping_fragment>#inject',
   CUSETOM_FRAGMENT_LIGHTS_PHYSICAL: '#include <lights_physical_fragment>#inject',
   CUSETOM_FRAGMENT_COLORFRAGMENT: '#include <color_fragment>#inject',
-  CUSETOM_FRAGMENT_FOG: '#include <fog_fragment>#inject',
   CUSETOM_SNOWCOVER: '#inject#include <fog_vertex>',
+  CUSETOM_FRAGMENT_FOG: '#include <fog_fragment>#inject',
   CUSETOM_VERTEX_FOG: '#include <fog_vertex>#inject',
   CUSETOM_VERTEX_UV: '#include <uv_vertex>#inject',
   CUSETOM_VERTEX_BEGIN_VERTEX: '#include <begin_vertex>#inject'

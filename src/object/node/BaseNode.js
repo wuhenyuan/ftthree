@@ -194,6 +194,20 @@ Object3D.prototype._hasName = function (name) {
 };
 
 /**
+ * 是否跳过矩阵更新 大量静态物体可以设置为true来提升性能,
+ * 注意：如果设置为true，则需要手动更新矩阵
+ */
+Object3D.prototype._skipUpdateMatrixWorld = false;
+
+
+/**
+ * 是否跳过遍历
+ * 如果为true在视锥体裁剪、阴影渲染时会被跳过
+ */
+Object3D.prototype._skipTraverse = false;
+
+
+/**
  * 材质获取源材质方法(用于参照)
  *
  * @param target
@@ -262,6 +276,15 @@ Material.prototype.getPlugin = function (name) {
  */
 Mesh.prototype._getDefaultMaterial = function () {
   if (!this._default) this._default = this.material;
+};
+
+
+/**
+ * 材质查询是否使用map
+ */
+Material.prototype._hasMap = function () {
+  if (!this.map) return false;
+  return true;
 };
 
 /**

@@ -59,7 +59,7 @@ import {
   SkyManagerOld,
   KeyframeManager,
   StateManager,
-  XrManager
+  XRManager
 } from '../manager';
 import {
   Layers as LayerEnum,
@@ -127,6 +127,8 @@ class App {
     this.materials = {};
     this.beforeRenders = {};
     this.bloomLayer = createLayer(LayerEnum.glow);
+
+    this.sceneInitializing = true; // 场景是否初始化中
 
     /**
      * @description 动画控制器
@@ -227,7 +229,7 @@ class App {
       }
     }
 
-    // this.xrMnaager = new XrManager(this.renderer, this.scene, this.camera.object);
+    this.xrManager = new XRManager(this, environment?.webxr);
 
     this.csmManager = new CSMManager(this);
     this.initObject(params);
@@ -334,14 +336,14 @@ class App {
         this.renderer.info.autoReset = true;
       }
       this.scene.matrixWorldAutoUpdate = false;
-      this.CSS3DRenderer.render(this.scene, this.camera.object);
-      this.scene.matrixWorldAutoUpdate = true;
+      this.CSS3DRenderer.render(this.objectManger.css3dLayer, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
         scene: this.scene, // 场景
         camera: this.camera.object, // 相机
         size: this.renderer.getSize(_v2)
       });
+      this.scene.matrixWorldAutoUpdate = true;
     };
 
     this.render = () => {
@@ -362,11 +364,14 @@ class App {
       }
     };
 
-    const animate = () => {
+    this.animate = () => {
       this.render();
-      this.animationId = window.requestAnimationFrame(animate);
+      // 只在非VR模式下递归
+      if (!this.renderer.xr.isPresenting) {
+        this.animationId = window.requestAnimationFrame(this.animate);
+      }
     };
-    animate();
+    this.startFrameLoop();
 
     this.resizeFuncTion = this.resize.bind(this);
     // when resize
@@ -764,6 +769,14 @@ class App {
     return this.raycasterManager;
   }
 
+  startFrameLoop() {
+    this.animationId = requestAnimationFrame(this.animate);
+  }
+
+  endFrameLoop() {
+    cancelAnimationFrame(this.animationId);
+  }
+
   // initTempFont() {
   //   const fontLoader = new FontLoader();
   //   this.publicFont = fontLoader.loadAsync(
@@ -788,6 +801,12 @@ class App {
 
     const loading = res => {
       if (params.loading) params.loading(res);
+
+      if (res.progress === 1) {
+        this.sceneInitializing = false;
+        // 触发app初始化结束后事件
+        this.events.emitSceneInitializedEvent();
+      }
     };
 
     this.on(_sceneLoadingEvent.type, loading, 'sceneLoading');
@@ -1092,6 +1111,7 @@ class App {
       this.quality = undefined;
 
       if (this.simple3D) this.simple3D.dispose();
+      if (this.xrManager) this.xrManager.destroy();
       console.log('destroy');
     } catch (e) {
       console.log(e);

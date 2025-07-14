@@ -158,6 +158,7 @@ export default class WaterStyle extends MaterialStyle {
     }
 
     this.computeBoundingSphere(target || this.node);
+    this.object.app.objectManger.attachMaterialPlugin(target._water);
   }
 
   shouldRenderMirror(water) {
