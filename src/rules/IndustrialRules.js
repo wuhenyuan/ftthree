@@ -1142,7 +1142,9 @@ export default class IndustrialRules {
   // 添加标注射线目标
   getRulerRayCastInclude() {
     const objs = [];
-    this.app.objectManger.industrialModelLayer.children.forEach(o => {
+    const { modelLayer, industrialModelLayer } = this.app.objectManger;
+    const list = [modelLayer, industrialModelLayer].flatMap(g => g.children);
+    list.forEach(o => {
       if (this.getRulerTest(o)) {
         objs.push(o);
       }
