@@ -211,13 +211,17 @@ class ObjectUtils {
         geometry.index.array = null;
       }
 
-      Object.keys(geometry.attributes).forEach(el => {
-        if (geometry.attributes[el].data) geometry.attributes[el].data = undefined;
-        else geometry.attributes[el].array = undefined;
-      });
+      try {
+        Object.keys(geometry.attributes).forEach(el => {
+          if (geometry.attributes[el].data) geometry.attributes[el].data = undefined;
+          else geometry.attributes[el].array = undefined;
+        });
 
-      if (!obj.isPolygonMesh && !obj.isInstancedMesh2) {
-        obj.geometry = null;
+        if (!obj.isPolygonMesh && !obj.isInstancedMesh2) {
+          obj.geometry = null;
+        }
+      } catch (e) {
+        // 赋值失败，说明可能没有setter或是只读
       }
     }
     if (!obj.isPolygonMesh) {
@@ -1504,12 +1508,12 @@ class ObjectUtils {
 
       const colorArray = new Float32Array(vertexCount * 3);
       for (let i = 0; i < vertexCount; i++) {
-          colorArray[i * 3 + 0] = color.r;
-          colorArray[i * 3 + 1] = color.g;
-          colorArray[i * 3 + 2] = color.b;
+        colorArray[i * 3 + 0] = color.r;
+        colorArray[i * 3 + 1] = color.g;
+        colorArray[i * 3 + 2] = color.b;
       }
 
-     return colorArray;
+      return colorArray;
     }
 
     return null;
