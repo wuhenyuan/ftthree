@@ -1166,11 +1166,11 @@ class ObjectUtils {
     const areaFun = (p0, p1, p2) => {
       const area =
         p0[0] * p1[1] +
-          p1[0] * p2[1] +
-          p2[0] * p0[1] -
-          p1[0] * p0[1] -
-          p2[0] * p1[1] -
-          p0[0] * p2[1] || 0.0;
+        p1[0] * p2[1] +
+        p2[0] * p0[1] -
+        p1[0] * p0[1] -
+        p2[0] * p1[1] -
+        p0[0] * p2[1] || 0.0;
       return area / 2;
     };
 
@@ -1421,7 +1421,7 @@ class ObjectUtils {
 
   static utilsCreatLine2(color, pixels, renderer) {
     const lineGeometry = new LineSegmentsGeometry();
-    lineGeometry.instanceCount = 1;
+    lineGeometry.instanceCount = 12;
     const matLine2 = new LineMaterial({
       color: color || 0x000000,
       linewidth: pixels || 2, // in pixels
@@ -1500,6 +1500,8 @@ class ObjectUtils {
   /**
    * 根据几何体生成顶点颜色
    *
+   * @param geometry
+   * @param color
    */
   static utilsGetVertexColor(geometry, color) {
     if (color) {
