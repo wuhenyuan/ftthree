@@ -752,7 +752,7 @@ index 0bcc7a2..1db951a 100644
  
  			_lineGeometry = new BufferGeometry();
 diff --git a/node_modules/three/examples/jsm/controls/OrbitControls.js b/node_modules/three/examples/jsm/controls/OrbitControls.js
-index f29e7fe..dff799a 100644
+index f29e7fe..9a5eeff 100644
 --- a/node_modules/three/examples/jsm/controls/OrbitControls.js
 +++ b/node_modules/three/examples/jsm/controls/OrbitControls.js
 @@ -408,6 +408,16 @@ class OrbitControls extends EventDispatcher {
@@ -772,6 +772,17 @@ index f29e7fe..dff799a 100644
  		this.dispose = function () {
  
  			scope.domElement.removeEventListener( 'contextmenu', onContextMenu );
+@@ -494,8 +504,8 @@ class OrbitControls extends EventDispatcher {
+ 
+ 		function getZoomScale( delta ) {
+ 
+-			const normalized_delta = Math.abs( delta ) / ( 100 * ( window.devicePixelRatio | 0 ) );
+-			return Math.pow( 0.95, scope.zoomSpeed * normalized_delta );
++			const normalizedDelta = Math.abs( delta * 0.01 );
++			return Math.pow( 0.95, scope.zoomSpeed * normalizedDelta );
+ 
+ 		}
+ 
 diff --git a/node_modules/three/examples/jsm/controls/TransformControls.js b/node_modules/three/examples/jsm/controls/TransformControls.js
 index 1163078..3a25d2a 100644
 --- a/node_modules/three/examples/jsm/controls/TransformControls.js
