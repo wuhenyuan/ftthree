@@ -335,7 +335,7 @@ class ObjectUtils {
     if (object.isIconNode || object.isWater) return;
     if (force) {
       object.traverse(obj => {
-        if (obj.boxLocal) obj.boxLocal.makeEmpty();
+        if (obj.boxLocal) obj.boxLocal = null;
       });
     }
     // if(object.isGuassianNode){

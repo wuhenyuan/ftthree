@@ -116,6 +116,8 @@ export default function cloneObject3D(source, preserveUUIDs) {
       dels.push(clonedNode);
       return;
     }
+    // eslint-disable-next-line no-param-reassign
+    clonedNode.boxLocal = sourceNode.boxLocal;
     cloneLookup.set(sourceNode, clonedNode);
   });
 
