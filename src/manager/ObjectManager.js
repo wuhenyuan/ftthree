@@ -24,6 +24,9 @@ import { ProxyMappingType, NodeMappingType, layerMappingType } from '../enum';
 import { BaseUtils, ObjectUtils } from '../utils';
 import RegisterMaterialPlugin from '../materialPlugin/index';
 import ParticleSystemGroup from '../object/group/ParticleSystemGroup';
+import MeshReflectorMaterial from '../materials/MeshReflectorMaterial';
+import MultiAlphaChannelMaterial from '../materials/MultiAlphaChannelMaterial';
+import MeshGlossMaterial from '../materials/MeshGlossMaterial';
 
 /**
  * 对象管理
@@ -462,7 +465,10 @@ export default class ObjectManager {
     if (node.isMaterial) {
       if (
         !node ||
-        (node.isShaderMaterial && node.name !== 'MirrorShader') ||
+        node.isShaderMaterial ||
+        node instanceof MeshReflectorMaterial ||
+        node instanceof MultiAlphaChannelMaterial ||
+        node instanceof MeshGlossMaterial ||
         node.name === 'GPUComputationShader' ||
         node.isSpriteMaterial
       ) {
@@ -496,8 +502,11 @@ export default class ObjectManager {
         const { material } = el;
         if (
           !material ||
-          (material.isShaderMaterial && material.name !== 'MirrorShader') ||
+          // (material.isShaderMaterial && material.name !== 'MirrorShader') ||
+          material instanceof MeshReflectorMaterial ||
+          material instanceof MultiAlphaChannelMaterial ||
           material.name === 'GPUComputationShader' ||
+          material instanceof MeshGlossMaterial ||
           material.isSpriteMaterial
         ) {
           return;

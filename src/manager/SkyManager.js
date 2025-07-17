@@ -14,6 +14,9 @@ import hexagon from '../assets/lensflare/hexagon.png';
 import blur1 from '../assets/lensflare/hexagon_blur1.png';
 import blur2 from '../assets/lensflare/hexagon_blur2.png';
 import BaseProxy from '../object/proxy/BaseProxy';
+import MeshReflectorMaterial from '../materials/MeshReflectorMaterial';
+import MultiAlphaChannelMaterial from '../materials/MultiAlphaChannelMaterial';
+import MeshGlossMaterial from '../materials/MeshGlossMaterial';
 
 // const sparkTexture = 'src/assets/lensflare/spark.png';
 // const hexagon = 'src/assets/lensflare/hexagon.png';
@@ -307,8 +310,11 @@ export default class SkyManager extends BaseProxy {
         }
         if (
           !material ||
-          (material.isShaderMaterial && material.name !== 'MirrorShader') ||
+          material.isShaderMaterial ||
           // material.name === 'GPUComputationShader' ||
+          material instanceof MeshReflectorMaterial ||
+          material instanceof MultiAlphaChannelMaterial ||
+          material instanceof MeshGlossMaterial ||
           material.isSpriteMaterial
         ) {
           return;

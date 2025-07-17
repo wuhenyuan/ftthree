@@ -7,6 +7,8 @@ import BaseProxy from '../BaseProxy';
 import { GPUParticleSystem } from '../../../utils/GPUParticleSystem/index';
 import RegisterMaterialPlugin from '../../../materialPlugin/index';
 import { _sceneLoadingEvent } from '../../../events';
+import MeshReflectorMaterial from '../../../materials/MeshReflectorMaterial';
+import MultiAlphaChannelMaterial from '../../../materials/MultiAlphaChannelMaterial';
 
 export default class WeatherProxy2 extends BaseProxy {
   static type = 'Weather2';
@@ -284,6 +286,8 @@ export default class WeatherProxy2 extends BaseProxy {
           material &&
           material.name !== 'GPUComputationShader' &&
           !material.isSpriteMaterial &&
+          !(material instanceof MeshReflectorMaterial) &&
+          !(material instanceof MultiAlphaChannelMaterial) &&
           !material.isShaderMaterial
         ) {
           if (!registeredMaterials.has(material)) {
@@ -331,9 +335,21 @@ export default class WeatherProxy2 extends BaseProxy {
       if (el.isMesh) {
         const { material } = el;
 
+        const plugin = material._pluginManager?.getPluginByName?.(pluginName);
+        if (material.defines) {
+          if (coverType === 'rainCover') {
+            if (material.defines && typeof material.defines === 'object') {
+              material.defines.RAINCOVER = enable;
+            }
+          } else if (coverType === 'snowCover') {
+            if (material.defines && typeof material.defines === 'object') {
+              material.defines.SNOWCOVER = enable;
+            }
+          }
+        }
+
         if (material && material._pluginManager) {
           if (material._pluginManager.pluginInstalled(pluginName)) {
-            const plugin = material._pluginManager.getPluginByName(pluginName);
             if (plugin) {
               plugin.isEnabled = enable;
             }
@@ -341,6 +357,7 @@ export default class WeatherProxy2 extends BaseProxy {
             needsPluginInstallation = true;
           }
         }
+        material.needsUpdate = true;
       }
     });
 

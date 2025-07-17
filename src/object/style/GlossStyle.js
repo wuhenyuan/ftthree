@@ -56,11 +56,10 @@ export default class GlossStyle extends StandardStyle {
     }
     if (!target) return;
     if (!target._gloss) target._gloss = _gloss;
-    
 
     target._gloss.material.visible = true;
     target.material = target._gloss.material;
-    this.object.app.objectManger.attachMaterialPlugin(target.material);
+    // this.object.app.objectManger.attachMaterialPlugin(target.material);
   }
 
 

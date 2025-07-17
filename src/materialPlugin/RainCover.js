@@ -221,9 +221,11 @@ export default class RainCover extends MaterialPluginBase {
         `,
 
         CUSETOM_FRAGMENT_LIGHTS_PHYSICAL: `
+              #ifdef RAINCOVER
                 // 修改金属度和粗糙度
                 metalnessFactor  = mix( metalnessFactor ,0.8, pondingStrength_Ponding );
                 material.roughness = mix( material.roughness, 0.0, pondingStrength_Ponding);
+              #endif
         `
       };
     }
