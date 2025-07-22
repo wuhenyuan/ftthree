@@ -85,6 +85,7 @@ class App {
    */
 
   constructor(dom, params) {
+    if (!dom) return this;
     // this.private = new WeakMap(); // 私有化获取
     this.sceneOpts = params;
     const { environment } = this.sceneOpts;
@@ -986,7 +987,6 @@ class App {
       this.renderer.forceContextLoss();
       this.projectVideos.dispose();
 
-
       const gl = this.renderer.domElement.getContext('webgl');
       // eslint-disable-next-line no-unused-expressions
       gl && gl.getExtension('WEBGL_lose_context').loseContext();
@@ -1003,6 +1003,10 @@ class App {
       this.renderer = null;
       this.cache.clear();
       cancelAnimationFrame(this.animationId);
+
+      this.sceneOpts = null;
+      this.transform.dispose();
+
       this._destroy = true;
       this.sceneStorage = undefined;
       this.quality = undefined;

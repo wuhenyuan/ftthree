@@ -136,15 +136,9 @@ export default class ModelProxy extends EffectProxy {
         return;
       }
 
-      const { scene, animations } = await this.app.loader.load(accessibleUrl, url, size);
+      const { scene, animations } = await this.app.loader.load(accessibleUrl, url, size, this.app.objects.industrialModelMergeEnabled && this.isIndustrialModel);
 
-      // const { scene, animations } = await this.app.loader.load(url, this.name);
-      // const sceneName = scene.name;
-      // scene.name = this.id;
       scene._createUniqueName();
-      // scene.name = sceneName;
-
-      // console.log(accessibleUrl, size, contentType);
 
       if (this._removed) {
         // 已被移除

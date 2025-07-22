@@ -24,6 +24,8 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
 
     this.boundUpdateTransFormHandler = this.updateTransForm.bind(this);
 
+    this._maxVisibleDistance = null;  // 最大显示距离
+
     this.attachments = [];
   }
 
@@ -122,6 +124,15 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     return this._node;
   }
 
+   set maxVisibleDistance(value) {
+    if (!BaseUtils.isNumber(value)) return;
+    this.node.maxVisibleDistance = value;
+  }
+
+  get maxVisibleDistance() {
+    return this.node.maxVisibleDistance;
+  }
+
   removeFromParent(...agrs) {
     super.removeFromParent(...agrs);
     this.off(_transformEvent.type, this.boundUpdatePointsHandler);
@@ -141,14 +152,6 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     this.app.industrialRules.prepare(this);
     this.updatePoints();
     this.node.addEventListener(_updateDraftPointsEvent.type, this.boundUpdatePointsHandler);
-    // this.node.traverse(el => {
-    //   if (el.material) {
-    //     el.material.side = 0;
-    //   }
-    // });
-
-    // this.node.model = extractAndMergeMeshesPreserveHierarchy(this.node.model, this.url);
-    // this.node.updatePoints = this.boundUpdatePointsHandler;
   }
 
   copy(source, params) {
@@ -163,7 +166,14 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     return this;
   }
 
-  deserialize(data) {
+  superDeserialize(data) {
+    super.superDeserialize(data);
+      if (this.node) {
+      this.resetProperty('maxVisibleDistance', data);
+    }
+  }
+
+  async deserialize(data) {
     const jsonData = { ...data };
     const complete = obj => {
       if (obj) {

@@ -8,6 +8,7 @@ import TileSetLayer from '../loadService/TileSetLayer';
 import GuassianSplattingLayer from '../loadService/GaussianSplattingLayer';
 import { ObjectUtils, BaseUtils } from '../utils';
 import LoadingProgressManager from './LoadingProgressManager';
+import AutomationMerge from '../utils/AutomationMerge';
 
 /**
  * 加载器
@@ -42,6 +43,7 @@ class LoaderManager {
           if (res.progress === 1.0 && lastSceneInitializing) {
             this.disposeGlbLoader(); // 初始化结束释放
             this.app.off(_sceneLoadingEvent.type, `sceneLoading2`); // 移除事件绑定
+            AutomationMerge.dispose(); // 释放自动化合并
           }
         },
         'sceneLoading2'
@@ -60,7 +62,7 @@ class LoaderManager {
 
   loadFiles() {}
 
-  load(url, source = '', size) {
+  load(url, source = '', size, mergeGlb = false) {
     // debugger;
     let _url = url;
     let extension;
@@ -142,7 +144,8 @@ class LoaderManager {
           onProgress,
           onLoad,
           onDecrypted,
-          onError
+          onError,
+          merge: mergeGlb
         });
         break;
       }
@@ -239,6 +242,9 @@ class LoaderManager {
     });
 
     this._cache.clear();
+    if (this.dxfLayer) this.dxfLayer.dispose();
+
+    AutomationMerge.dispose();
   }
 }
 

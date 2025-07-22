@@ -8,14 +8,13 @@ import {
   Matrix4,
   InstancedBufferAttribute,
   BufferGeometry,
-  MeshStandardMaterial,
   BufferAttribute
 } from 'three';
 import { InstancedMesh2 } from '@three.ez/instanced-mesh';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
+// import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import BaseNode from './BaseNode';
 import { AnimationType } from '../../enum';
-import { ObjectUtils } from '../../utils';
+import { ObjectUtils, BaseUtils } from '../../utils';
 import { _transformEvent, _updateDraftPointsEvent } from '../../events';
 import DomNode from './dom/DomNode';
 import IdleTaskScheduler from '../../utils/IdleTaskScheduler';
@@ -117,6 +116,170 @@ export default class ModelNode extends BaseNode {
     this.animationType = type;
   }
 
+  // getInstance2() {
+  //   const { model } = this;
+  //   if (this.instance) {
+  //     return this.instance;
+  //   }
+  //   const instancedGroup = new Group();
+  //   instancedGroup.isInstancedGroup = true;
+
+  //   // const isJointAnimation = this.animationType === AnimationType.Joint;
+  //   const isJointAnimation = false; // 引用模型都按飞动画处理
+
+  //   const wMatrix = this.matrix.clone();
+  //   new Matrix4().decompose(this.position, this.quaternion, this.scale);
+  //   this.updateMatrixWorld(true);
+  //   let g;
+
+  //   model.updateMatrixWorld(true);
+
+  //   const mergeObj = {};
+  //   const mtlObj = {};
+  //   model.traverse(el => {
+  //     if (el.isMesh) {
+  //       if (isJointAnimation) {
+  //         if (!el.originGeometry) el.originGeometry = el.geometry.clone();
+  //         g = el.originGeometry;
+  //       } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+  //       g.computeBoundingBox();
+
+  //       // 删除所有uv1
+  //       g.deleteAttribute(`uv1`);
+  //       g.deleteAttribute(`uv2`);
+
+  //       if (!mergeObj[el.material.id]) mergeObj[el.material.id] = [];
+  //       mergeObj[el.material.id].push(g);
+  //       this.getInstance2Material(el.material);
+  //       mtlObj[el.material.id] = el.material;
+  //     }
+  //   });
+
+  //   const geometries = new Map();
+  //   // 同材质先合并
+  //   Object.keys(mergeObj).forEach(key => {
+  //     let geo;
+  //     if (mergeObj[key].length > 1) {
+  //       geo = mergeGeometries(mergeObj[key]);
+  //     } else {
+  //       // eslint-disable-next-line prefer-destructuring
+  //       geo = mergeObj[key][0];
+  //     }
+
+  //     const colorBuffer = ObjectUtils.utilsGetVertexColor(geo, mtlObj[key].color);
+  //     if (colorBuffer) {
+  //       geo.setAttribute(`color`, new BufferAttribute(colorBuffer, 3));
+  //     }
+
+  //     const material = this.getInstance2Material(mtlObj[key]);
+  //     if (mtlObj[key]._hasMap()) {
+  //       geometries.set(material, [geo]);
+  //     } else if (geometries.has(material)) {
+  //       geometries.get(material).push(geo);
+  //     } else {
+  //       geometries.set(material, [geo]);
+  //     }
+
+  //     // 没有贴图手动移除 避免合并失败
+  //     if (!mtlObj[key]._hasMap()) {
+  //       geo.deleteAttribute(`uv`);
+  //     }
+
+  //     // if (geo.hasAttribute('uv')) {
+  //     //   geometries.push(geo);
+  //     //   materials.push( this.getInstance2Material(mtlObj[key]) );
+  //     // } else {
+  //     //   geometries2.push(geo);
+  //     //   materials2.push( this.getInstance2Material(mtlObj[key]) );
+  //     // }
+
+  //     // if (LodGenerator.enabled) {
+  //     //   LodGenerator.init().then(() => {
+  //     //     LodGenerator._createLod({ geometry: geo }, mtlObj[key].color.getStyle()).then(res => {
+  //     //       currCount++;
+  //     //       const { data } = res;
+  //     //       this.createLodGeometry(data, geo);
+
+  //     //       // end
+  //     //       if (currCount === count) {
+  //     //         if (geometries.instancedMesh) {
+  //     //           this.addInstancedMesh2Lod(geometries.instancedMesh, geometries, materials);
+  //     //         }
+
+  //     //         if (geometries2.instancedMesh) {
+  //     //           this.addInstancedMesh2Lod(geometries2.instancedMesh, geometries2, materials2);
+  //     //         }
+
+  //     //         // 释放内存
+  //     //         mergeObj = null;
+  //     //         mtlObj = null;
+  //     //         materials = null;
+  //     //         geometries = null;
+  //     //         materials2 = null;
+  //     //         geometries2 = null;
+  //     //       }
+  //     //     });
+  //     //   });
+  //     // }
+  //   });
+
+  //   geometries.forEach((geos, material) => {
+  //     const mergeGeo = mergeGeometries(geos, false);
+  //     material.vertexColors = true;
+  //     material.color.set(0xffffff);
+
+  //     const instancedMesh = new InstancedMesh2(mergeGeo, material, {
+  //       capacity: 1,
+  //       renderer: this.renderer
+  //     });
+
+  //     instancedMesh.castShadow = true;
+  //     instancedMesh.receiveShadow = true;
+
+  //     if (!instancedMesh.geometry.boundingBox) {
+  //       instancedMesh.geometry.computeBoundingBox();
+  //     }
+
+  //     instancedMesh.geometry.boundingBox.getSize(_v3);
+  //     const max = Math.max(_v3.x, _v3.y, _v3.z);
+  //     instancedMesh.geometry._maxSize = max;
+  //     if (max < 1.0) {
+  //       const minMax = 0.1;
+  //       const maxMax = 1.0;
+  //       const minDist = 15;
+  //       const maxDist = 60;
+  //       const clampedMax = Math.max(minMax, Math.min(max, maxMax));
+  //       const t = (clampedMax - minMax) / (maxMax - minMax);
+  //       const distance = minDist + (maxDist - minDist) * t;
+  //       instancedMesh.maxVisibleDistance = distance;
+  //     }
+  //     instancedGroup.add(instancedMesh);
+  //   });
+
+  //   wMatrix.decompose(this.position, this.quaternion, this.scale);
+
+  //   this.instance = instancedGroup;
+  //   instancedGroup.instancCount = 0;
+  //   instancedGroup.instanceMatrix = [];
+
+  //   return this.instance;
+  // }
+
+  // 设置最大显示距离
+  set maxVisibleDistance(value) {
+    if (!BaseUtils.isNumber(value)) return;
+    this._maxVisibleDistance = value;
+    this.instance.traverse(el => {
+      if (el.isInstancedMesh2) {
+        el.maxVisibleDistance = value;
+      }
+    })
+  }
+
+  get maxVisibleDistance() {
+    return this._maxVisibleDistance || 0;
+  }
+
   getInstance2() {
     const { model } = this;
     if (this.instance) {
@@ -125,137 +288,48 @@ export default class ModelNode extends BaseNode {
     const instancedGroup = new Group();
     instancedGroup.isInstancedGroup = true;
 
-    // const isJointAnimation = this.animationType === AnimationType.Joint;
-    const isJointAnimation = false; // 引用模型都按飞动画处理
-
     const wMatrix = this.matrix.clone();
     new Matrix4().decompose(this.position, this.quaternion, this.scale);
     this.updateMatrixWorld(true);
-    let g;
 
     model.updateMatrixWorld(true);
 
-    const mergeObj = {};
-    const mtlObj = {};
+    let allDistance = 0; let i = 0;
     model.traverse(el => {
       if (el.isMesh) {
-        if (isJointAnimation) {
-          if (!el.originGeometry) el.originGeometry = el.geometry.clone();
-          g = el.originGeometry;
-        } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
-        g.computeBoundingBox();
+        const instancedMesh = new InstancedMesh2(el.geometry, el.material, {
+          capacity: 1,
+          renderer: this.renderer
+        });
 
-        // 删除所有uv1
-        g.deleteAttribute(`uv1`);
-        g.deleteAttribute(`uv2`);
+        instancedMesh.castShadow = true;
+        instancedMesh.receiveShadow = true;
 
-        if (!mergeObj[el.material.id]) mergeObj[el.material.id] = [];
-        mergeObj[el.material.id].push(g);
-        this.getInstance2Material(el.material);
-        mtlObj[el.material.id] = el.material;
+        if (!instancedMesh.geometry.boundingBox) {
+          instancedMesh.geometry.computeBoundingBox();
+        }
+
+        instancedMesh.geometry.boundingBox.getSize(_v3);
+        const max = Math.max(_v3.x, _v3.y, _v3.z);
+        instancedMesh.geometry._maxSize = max;
+        if (max < 1.0) {
+          const minMax = 0.1;
+          const maxMax = 1.0;
+          const minDist = 15;
+          const maxDist = 60;
+          const clampedMax = Math.max(minMax, Math.min(max, maxMax));
+          const t = (clampedMax - minMax) / (maxMax - minMax);
+          const distance = minDist + (maxDist - minDist) * t;
+          instancedMesh.maxVisibleDistance = distance;
+
+          allDistance += distance;
+          i++;
+        }
+        instancedGroup.add(instancedMesh);
       }
     });
 
-    const geometries = new Map();
-    // 同材质先合并
-    Object.keys(mergeObj).forEach(key => {
-      let geo;
-      if (mergeObj[key].length > 1) {
-        geo = mergeGeometries(mergeObj[key]);
-      } else {
-        // eslint-disable-next-line prefer-destructuring
-        geo = mergeObj[key][0];
-      }
-
-      const colorBuffer = ObjectUtils.utilsGetVertexColor(geo, mtlObj[key].color);
-      if (colorBuffer) {
-        geo.setAttribute(`color`, new BufferAttribute(colorBuffer, 3));
-      }
-
-      const material = this.getInstance2Material(mtlObj[key]);
-      if (mtlObj[key]._hasMap()) {
-        geometries.set(material, [geo]);
-      } else if (geometries.has(material)) {
-        geometries.get(material).push(geo);
-      } else {
-        geometries.set(material, [geo]);
-      }
-
-      // 没有贴图手动移除 避免合并失败
-      if (!mtlObj[key]._hasMap()) {
-        geo.deleteAttribute(`uv`);
-      }
-
-      // if (geo.hasAttribute('uv')) {
-      //   geometries.push(geo);
-      //   materials.push( this.getInstance2Material(mtlObj[key]) );
-      // } else {
-      //   geometries2.push(geo);
-      //   materials2.push( this.getInstance2Material(mtlObj[key]) );
-      // }
-
-      // if (LodGenerator.enabled) {
-      //   LodGenerator.init().then(() => {
-      //     LodGenerator._createLod({ geometry: geo }, mtlObj[key].color.getStyle()).then(res => {
-      //       currCount++;
-      //       const { data } = res;
-      //       this.createLodGeometry(data, geo);
-
-      //       // end
-      //       if (currCount === count) {
-      //         if (geometries.instancedMesh) {
-      //           this.addInstancedMesh2Lod(geometries.instancedMesh, geometries, materials);
-      //         }
-
-      //         if (geometries2.instancedMesh) {
-      //           this.addInstancedMesh2Lod(geometries2.instancedMesh, geometries2, materials2);
-      //         }
-
-      //         // 释放内存
-      //         mergeObj = null;
-      //         mtlObj = null;
-      //         materials = null;
-      //         geometries = null;
-      //         materials2 = null;
-      //         geometries2 = null;
-      //       }
-      //     });
-      //   });
-      // }
-    });
-
-    geometries.forEach((geos, material) => {
-      const mergeGeo = mergeGeometries(geos, false);
-      material.vertexColors = true;
-      material.color.set(0xffffff);
-
-      const instancedMesh = new InstancedMesh2(mergeGeo, material, {
-        capacity: 1,
-        renderer: this.renderer
-      });
-
-      instancedMesh.castShadow = true;
-      instancedMesh.receiveShadow = true;
-
-      if (!instancedMesh.geometry.boundingBox) {
-        instancedMesh.geometry.computeBoundingBox();
-      }
-
-      instancedMesh.geometry.boundingBox.getSize(_v3);
-      const max = Math.max(_v3.x, _v3.y, _v3.z);
-      instancedMesh.geometry._maxSize = max;
-      if (max < 1.0) {
-        const minMax = 0.1;
-        const maxMax = 1.0;
-        const minDist = 15;
-        const maxDist = 60;
-        const clampedMax = Math.max(minMax, Math.min(max, maxMax));
-        const t = (clampedMax - minMax) / (maxMax - minMax);
-        const distance = minDist + (maxDist - minDist) * t;
-        instancedMesh.maxVisibleDistance = distance;
-      }
-      instancedGroup.add(instancedMesh);
-    });
+    this._maxVisibleDistance = allDistance / i;
 
     wMatrix.decompose(this.position, this.quaternion, this.scale);
 

@@ -80,6 +80,7 @@ function parallelTraverse(a, b, callback) {
  * @param sourceMaterial
  */
 function cloneMaterial(sourceMaterial) {
+  if ( sourceMaterial._isMergeMaterial ) return sourceMaterial
   return sourceMaterial.clone();
 }
 

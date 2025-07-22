@@ -17,7 +17,6 @@ import {
   acceleratedRaycast
   // MeshBVHHelper
 } from 'three-mesh-bvh';
-import { forEach } from '@loaders.gl/core';
 import { BaseUtils, ObjectUtils } from '../utils';
 import ComputeZOrder from '../object/node/icon/ComputeZOrder';
 import { NodeMappingType } from '../enum';

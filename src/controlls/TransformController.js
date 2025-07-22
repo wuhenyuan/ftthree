@@ -293,4 +293,12 @@ export default class TransformController extends BaseController {
   off(eventType, callback) {
     this.events.removeEventListener(eventType, callback, this);
   }
+
+  dispose() {
+      this.mainControls.dispose();
+      this.lesserControls.dispose();
+      this.app = null;
+      this.mainControls = null;
+      this.lesserControls = null;
+  }
 }
