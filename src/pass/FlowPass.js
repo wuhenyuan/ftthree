@@ -600,7 +600,7 @@ class FlowPass extends Pass {
     this._fsQuad.material = this._compositeMaterial;
     this._fsQuad.render(renderer);
 
-    renderer.setCloearColor(_clearColor);
+    renderer.setClearColor(_clearColor);
     // Restore state
     renderer.autoClear = originalAutoClear;
     this._scene.background = originalBackground;
