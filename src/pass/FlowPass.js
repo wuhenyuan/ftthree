@@ -28,7 +28,8 @@ import {
   Matrix4,
   UnsignedInt248Type,
   RGBAFormat,
-  HalfFloatType
+  HalfFloatType,
+  Color
 } from 'three';
 import { CopyShader } from 'three/examples/jsm/shaders/CopyShader';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
@@ -36,6 +37,7 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 // import MeshCompositeMaterial from '../materials/MeshCompositeMaterial';
 import ringOrigin from '../assets/texture/ring_origin.png';
 
+const _clearColor = new Color();
 // 扫光通道修正为可传入贴图
 let flowMapPatternTexture;
 new TextureLoader().load(ringOrigin, texture => {
@@ -504,6 +506,10 @@ class FlowPass extends Pass {
     const originalAutoClear = renderer.autoClear;
     const originalBackground = this._scene.background;
     const originalShadowMapEnabled = renderer.shadowMap.enabled;
+    renderer.getClearColor(_clearColor);
+    renderer.setClearColor(0x000000);
+    const dynamicSkyEnable = this._scene._skyManager.enabled;
+    this._scene._skyManager.dynamicGroup.visible = false;
     renderer.autoClear = false;
     // this._scene.background = undefined;
     renderer.shadowMap.enabled = false;
@@ -571,7 +577,7 @@ class FlowPass extends Pass {
 
       this._flowMaterial.uniforms.uDepthTexture.value = this._maskRenderTarget.texture;
       renderer.setRenderTarget(this._flowRenderTarget);
-      renderer.setClearColor(originalBackground || 0xffffff, 1);
+      renderer.setClearColor(originalBackground || 0x000000, 1);
 
       renderer.clearColor();
       this._fsQuad.material = this._flowMaterial;
@@ -581,6 +587,10 @@ class FlowPass extends Pass {
       // this._updateMaterialOfNonSelectedObjects();
       this._updateObjectMaterials();
       // this._objectMaterials.clear();  // 关闭pass后再回收
+    } else {
+      renderer.setRenderTarget(this._flowRenderTarget);
+      renderer.setClearColor(0x000000, 1);
+      renderer.clearColor();
     }
 
     // 3. composite scene color and "flow RT"
@@ -593,6 +603,8 @@ class FlowPass extends Pass {
     // Restore state
     renderer.autoClear = originalAutoClear;
     this._scene.background = originalBackground;
+
+    this._scene._skyManager.dynamicGroup.visible = dynamicSkyEnable;
     renderer.shadowMap.enabled = originalShadowMapEnabled;
   }
 

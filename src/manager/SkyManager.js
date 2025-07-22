@@ -113,6 +113,10 @@ export default class SkyManager extends BaseProxy {
     this.node.ignoreRaycast = true;
     this.weatherSystemParams = weatherSystemParams;
 
+    // 挂载skyManager
+    // eslint-disable-next-line no-param-reassign
+    app.scene._skyManager = this;
+
     this.sky = new Sky(
       this.app.renderer,
       this.app.scene,
