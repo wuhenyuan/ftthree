@@ -247,6 +247,23 @@ class ObjectUtils {
     if (obj.parent) obj.parent.remove(obj);
 
     if (obj._listeners) obj._listeners = {};
+    if (obj.isLight) {
+      if (obj.shadow) {
+        if (obj.shadow.map) {
+          obj.shadow.map.dispose();
+          obj.shadow.map = null;
+        }
+      }
+    }
+
+    obj._model = null;
+    obj.proxyGroup = null;
+    obj.groupParent = null;
+    obj.instance = null;
+    obj.raycasterManager = null;
+    obj.boxLocal = null;
+    obj.__groupLocalMatrix = null;
+    obj.objData = null;
   }
 
   static utilsDisposeTexture(material) {
