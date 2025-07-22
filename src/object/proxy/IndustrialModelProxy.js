@@ -24,7 +24,7 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
 
     this.boundUpdateTransFormHandler = this.updateTransForm.bind(this);
 
-    this._maxVisibleDistance = null;  // 最大显示距离
+    this._maxVisibleDistance = null; // 最大显示距离
 
     this.attachments = [];
   }
@@ -124,7 +124,8 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     return this._node;
   }
 
-   set maxVisibleDistance(value) {
+  // 设置最大显示距离
+  set maxVisibleDistance(value) {
     if (!BaseUtils.isNumber(value)) return;
     this.node.maxVisibleDistance = value;
   }
@@ -168,7 +169,7 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
 
   superDeserialize(data) {
     super.superDeserialize(data);
-      if (this.node) {
+    if (this.node) {
       this.resetProperty('maxVisibleDistance', data);
     }
   }

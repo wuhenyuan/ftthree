@@ -301,7 +301,7 @@ export default class ModelNode extends BaseNode {
           capacity: 1,
           renderer: this.renderer
         });
-
+ 
         instancedMesh.castShadow = true;
         instancedMesh.receiveShadow = true;
 
@@ -329,8 +329,10 @@ export default class ModelNode extends BaseNode {
       }
     });
 
-    this._maxVisibleDistance = allDistance / i;
-
+    if (allDistance)
+      this._maxVisibleDistance = allDistance / i;
+    else
+      this._maxVisibleDistance = Infinity;
     wMatrix.decompose(this.position, this.quaternion, this.scale);
 
     this.instance = instancedGroup;
