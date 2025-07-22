@@ -273,7 +273,6 @@ export default class MaterialStyle extends BaseStyle {
     return this._map;
   }
 
-
   /**
    * @description 设置/获取模型渲染面
    * @param {string} value - front正面 back背面 double双面
@@ -328,7 +327,8 @@ export default class MaterialStyle extends BaseStyle {
         target &&
         target._reflector &&
         target._reflector.material !== material &&
-        !material.isMeshGlossMaterial
+        !material.isMeshGlossMaterial &&
+        !material.isMeshWaterMaterial
       )
         target._reflector.material[property] = _texture; // 同步镜面材质
 
