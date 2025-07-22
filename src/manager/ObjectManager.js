@@ -591,6 +591,18 @@ export default class ObjectManager {
     Object.keys(this.styleCache).forEach(el => {
       if (this.styleCache[el].dispose) this.styleCache[el].dispose();
     });
+    Object.keys(this.objectTree).forEach(el => {
+      el.app = null;
+      el.industrialParent = null;
+      el.activeCamera = null;
+      el._url = null;
+      el._position = null;
+      el._scale = null;
+      el.parent = null;
+      el.cameraController = null;
+      el._draft = null;
+      el.privateI = null;
+    })
     this.objectTree.clear();
     this.proxyTypes.clear();
     this.nodeTypes.clear();
