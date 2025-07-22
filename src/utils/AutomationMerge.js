@@ -61,7 +61,8 @@ export default class AutomationMerge {
       bufferGeometryUtilsJsContent
       // eslint-disable-next-line no-shadow
     ]).then(([jsContent, threeJsContent, bufferGeometryUtilsJsContent]) => {
-      const fn = AutomationMerge.WORKER.toString();
+      // const fn = AutomationMerge.WORKER.toString();
+      const fn = AutomationMerge.WORKER;
 
       const body = [
         '/* saveTransferData */',
@@ -435,7 +436,7 @@ export default class AutomationMerge {
         }
 
         if (transferData2) {
-          const geometry = createGeometryFromWorkerData(transferData2);
+          const geometry = createGeometryFromWorkerData(transferData2, BufferGeometry, BufferAttribute);
 
           const material = packingRects ? this.material.clone() : this.materialNoneMap;
           material._isMergeMaterial = true;
@@ -476,7 +477,6 @@ export default class AutomationMerge {
   }
 }
 
-window.AutomationMerge = AutomationMerge;
 
 // 保存buffer
 /**
@@ -591,7 +591,7 @@ function saveTransferData(
  * @param data
  * @param useAtlasMap
  */
-function addCustomAttributes(geometry, data, useAtlasMap) {
+function addCustomAttributes(geometry, data, useAtlasMap, BufferAttributeConstructor) {
   const { count } = data.position;
   const colors = new Float32Array(count * 3);
   const { color } = data;
@@ -609,7 +609,7 @@ function addCustomAttributes(geometry, data, useAtlasMap) {
   }
 
   // eslint-disable-next-line no-undef
-  geometry.setAttribute('color', new BufferAttribute(colors, 3));
+  geometry.setAttribute('color', new BufferAttributeConstructor(colors, 3));
 
   // if (useAtlasMap) {
   //     geometry.setAttribute("useAtlasMap", new THREE.BufferAttribute(new Float32Array(count).fill(1.0), 1));
@@ -628,86 +628,78 @@ function addCustomAttributes(geometry, data, useAtlasMap) {
     atlasMetalRough[idx + 2] = roughness; // z: 粗糙度
   }
   // eslint-disable-next-line no-undef
-  geometry.setAttribute('atlasMetalRough', new BufferAttribute(atlasMetalRough, 3));
+  geometry.setAttribute('atlasMetalRough', new BufferAttributeConstructor(atlasMetalRough, 3));
 }
 
 // 创建Geometry
 /**
  * @param data
  */
-function createGeometryFromWorkerData(data) {
-  const geometry = new BufferGeometry();
+function createGeometryFromWorkerData(data, BufferGeometryConstructor, BufferAttributeConstructor) {
+  const geometry = new BufferGeometryConstructor();
 
   if (data.position) {
     geometry.setAttribute(
       'position',
-      new BufferAttribute(data.position.array, data.position.itemSize)
+      new BufferAttributeConstructor(data.position.array, data.position.itemSize)
     );
   }
 
   if (data.normal) {
-    geometry.setAttribute('normal', new BufferAttribute(data.normal.array, data.normal.itemSize));
+    geometry.setAttribute('normal', new BufferAttributeConstructor(data.normal.array, data.normal.itemSize));
   }
 
   if (data.uv) {
-    geometry.setAttribute('uv', new BufferAttribute(data.uv.array, data.uv.itemSize));
+    geometry.setAttribute('uv', new BufferAttributeConstructor(data.uv.array, data.uv.itemSize));
   }
 
   if (data.uvTransform) {
     geometry.setAttribute(
       'uvTransform',
-      new BufferAttribute(data.uvTransform.array, data.uvTransform.itemSize)
+      new BufferAttributeConstructor(data.uvTransform.array, data.uvTransform.itemSize)
     );
   }
 
   if (data.color) {
-    geometry.setAttribute('color', new BufferAttribute(data.color.array, data.color.itemSize));
+    geometry.setAttribute('color', new BufferAttributeConstructor(data.color.array, data.color.itemSize));
   }
 
   if (data.atlasMetalRough) {
     geometry.setAttribute(
       'atlasMetalRough',
-      new BufferAttribute(data.atlasMetalRough.array, data.atlasMetalRough.itemSize)
+      new BufferAttributeConstructor(data.atlasMetalRough.array, data.atlasMetalRough.itemSize)
     );
   }
 
   if (data.index) {
-    geometry.setIndex(new BufferAttribute(data.index.array, data.index.itemSize));
+    geometry.setIndex(new BufferAttributeConstructor(data.index.array, data.index.itemSize));
   }
 
   return geometry;
 }
 
 // worker任务
-AutomationMerge.WORKER = function () {
+AutomationMerge.WORKER = `function () {
+
+  Object.assign(self, {
+    BufferGeometry: THREE.BufferGeometry,
+    BufferAttribute: THREE.BufferAttribute,
+  })
+
   // eslint-disable-next-line no-restricted-globals
   self.addEventListener('message', function (e) {
     const message = e.data;
-
-    // 空间赋值兼容主线程和子线程的调用统一
-    // eslint-disable-next-line no-undef, no-restricted-globals
-    Object.assign(self, {
-      BufferGeometry: THREE.BufferGeometry,
-      BufferAttribute: THREE.BufferAttribute
-    });
-
     // eslint-disable-next-line default-case
     switch (message.type) {
       case 'init':
         // console.log('init');
         break;
       case 'execute':
-        // eslint-disable-next-line no-case-declarations
         const { input, transferData, noneMaptransferData } = message;
-        // eslint-disable-next-line no-undef, no-case-declarations
         const packer = new MaxRectsPacker.MaxRectsPacker(4096 * 2, 4096 * 2, 16);
-        // console.log(transferData);
         packer.addArray(input);
-        // console.log(packer, input);
 
-        // eslint-disable-next-line no-case-declarations
         const geometries = [];
-        // eslint-disable-next-line no-case-declarations
         let data;
         if (packer.bins.length) {
           data = packer.bins[0].rects.map(r => {
@@ -716,28 +708,25 @@ AutomationMerge.WORKER = function () {
             for (let i = 0; i < geoData.length; i++) {
               addUVTransform(geoData[i], r, packer.bins[0].width, packer.bins[0].height);
 
-              const geo = createGeometryFromWorkerData(geoData[i]);
-              addCustomAttributes(geo, geoData[i], true);
+              const geo = createGeometryFromWorkerData(geoData[i], self.BufferGeometry, self.BufferAttribute);
+              addCustomAttributes(geo, geoData[i], true, self.BufferAttribute);
               geometries.push(geo);
             }
             return obj;
           });
         }
 
-        // noneMap Data
         for (let i = 0; i < noneMaptransferData.length; i++) {
           const geoData = noneMaptransferData[i];
           if (packer.bins.length) {
             addUVTransform(geoData);
           } else {
-            // 避免有uv和无uv的合并报错
             geoData.uv = null;
           }
 
-          const geo = createGeometryFromWorkerData(geoData);
-          addCustomAttributes(geo, geoData, false);
-          // 兼容没有uv的几何体与有uv几何体合并
-          if (!geo.hasAttribute(`uv`) && packer.bins.length) {
+          const geo = createGeometryFromWorkerData(geoData, self.BufferGeometry, self.BufferAttribute);
+          addCustomAttributes(geo, geoData, false, self.BufferAttribute);
+          if (!geo.hasAttribute("uv") && packer.bins.length) {
             geo.setAttribute(
               'uv',
               new BufferAttribute(new Float32Array(geoData.position.count * 2).fill(0.0), 2)
@@ -768,13 +757,6 @@ AutomationMerge.WORKER = function () {
     }
   });
 
-  // 添加uvOffset uvScale
-  /**
-   * @param geometryData
-   * @param rect
-   * @param atlasWidth
-   * @param atlasHeight
-   */
   function addUVTransform(geometryData, rect, atlasWidth, atlasHeight) {
     const vertexCount = geometryData.position.count;
     const array = new Float32Array(vertexCount * 4);
@@ -816,13 +798,9 @@ AutomationMerge.WORKER = function () {
     };
   }
 
-  /**
-   * 几何体合并
-   *
-   * @param geometries
-   */
+
   function merge(geometries) {
     const mergeGeo = mergeGeometries(geometries);
     return saveTransferData(mergeGeo);
   }
-};
+}`;
