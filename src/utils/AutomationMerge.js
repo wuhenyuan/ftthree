@@ -39,16 +39,20 @@ export default class AutomationMerge {
   static init() {
     if (this.initialized || !this.enabled) return Promise.resolve(null);
     // 贴图合并
-    const jsContent = new FileLoader().loadAsync('worker/maxrects-packer.js');
+
+    const jsContent = new FileLoader().loadAsync(`${this.app.publicPath ? `${this.app.publicPath}version-test/assets/scene/handmadeLine` : 'public'
+      }/worker/maxrects-packer.js`);
 
     // three
-    const threeJsContent = new FileLoader().loadAsync('worker/three.min.js');
+    const threeJsContent = new FileLoader().loadAsync(`${this.app.publicPath ? `${this.app.publicPath}version-test/assets/scene/handmadeLine` : 'public'
+      }/worker/three.min.js`);
 
     this.createMaterial();
 
     // 合并类
     const bufferGeometryUtilsJsContent = new FileLoader().loadAsync(
-      'worker/BufferGeometryUtils.js'
+      `${this.app.publicPath ? `${this.app.publicPath}version-test/assets/scene/handmadeLine` : 'public'
+      }/worker/BufferGeometryUtils.js`
     );
 
     this.maxrectsPackerPending = Promise.all([
@@ -235,7 +239,7 @@ export default class AutomationMerge {
 
         // 透明对象处理
         if ((el.material.transparent && el.material.opacity < 1.0) || el.material.map) {
-        // if (el.material.transparent && el.material.opacity < 1.0) {
+          // if (el.material.transparent && el.material.opacity < 1.0) {
           const geo = el.geometry.clone().applyMatrix4(el.matrixWorld);
           if (!transparentTransferData.has(el.material))
             transparentTransferData.set(el.material, []);
@@ -258,7 +262,7 @@ export default class AutomationMerge {
           transferData2.roughness = el.material.roughness;
 
           noneMaptransferData.push(transferData2);
-        } 
+        }
         // else if (el.material.map) {
         //   // 贴图对象
         //   if (!textures.includes(el.material.map)) {
