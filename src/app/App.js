@@ -339,6 +339,8 @@ class App {
       this.scene.matrixWorldAutoUpdate = false;
       this.objectManger.css3dLayer.visible = true;
       this.CSS3DRenderer.render(this.objectManger.css3dLayer, this.camera.object);
+      this.CSS3DRenderer.render(this.objectManger.layer, this.camera.object);
+      // this.CSS3DRenderer.render(this.scene, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({
         scene: this.scene, // 场景

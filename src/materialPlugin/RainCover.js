@@ -80,6 +80,14 @@ export default class RainCover extends MaterialPluginBase {
           value: () => {
             return null;
           }
+        },
+        {
+          name: 'iTime',
+          size: 1,
+          value: () => {
+            return this.app.clock.getElapsedTime();
+          },
+          type: 'float'
         }
         // {
         //   name: 'specular',
@@ -143,6 +151,16 @@ export default class RainCover extends MaterialPluginBase {
                 // uniform float rainCoverStrength;
                 // uniform samplerCube rainCoverEnvMap;
                 uniform vec3 rainCoverSpecular;  // 镜面高强度
+                // Maximum number of cells a ripple can cross.
+                #define MAX_RADIUS 2
+
+                // Set to 1 to hash twice. Slower, but less patterns.
+                #define DOUBLE_HASH 0
+
+                // Hash functions shamefully stolen from:
+                // https://www.shadertoy.com/view/4djSRW
+                #define HASHSCALE1 .1031
+                #define HASHSCALE3 vec3(.1031, .1030, .0973)
 
                 uniform vec3 lightPosition;
 
@@ -189,8 +207,52 @@ export default class RainCover extends MaterialPluginBase {
                     return baseUV + vec2(offset);
                 }
 
-               
+                float hash12(vec2 p){
+                  vec3 p3  = fract(vec3(p.xyx) * HASHSCALE1);
+                    p3 += dot(p3, p3.yzx + 19.19);
+                    return fract((p3.x + p3.y) * p3.z);
+                }
 
+                vec2 hash22(vec2 p){
+                  vec3 p3 = fract(vec3(p.xyx) * HASHSCALE3);
+                    p3 += dot(p3, p3.yzx+19.19);
+                    return fract((p3.xx+p3.yz)*p3.zy);
+
+                }
+
+
+                vec2 ripple(vec2 uv, float time, vec2 center) {
+                    vec2 delta = uv - center;
+                    float dist = length(delta);
+                    float t = fract(time + hash12(center));
+                    float d = dist - (float(${2 + 1}) * t);
+
+                    float h = 0.005;
+                    float d1 = d - h;
+                    float d2 = d + h;
+
+                    float p1 = sin(31.0 * d1) * smoothstep(-0.6, -0.3, d1) * smoothstep(0.0, -0.3, d1);
+                    float p2 = sin(31.0 * d2) * smoothstep(-0.6, -0.3, d2) * smoothstep(0.0, -0.3, d2);
+
+                    return 0.5 * normalize(delta) * ((p2 - p1) / (2.0 * h)) * (1.0 - t) * (1.0 - t);
+                }
+
+                vec2 computeRippleNormal(vec2 uv, vec3 worldPos) {
+                    vec2 rippleSum = vec2(0.0);
+                    vec2 p0 = floor(uv);
+
+                    for (int j = -MAX_RADIUS; j <= MAX_RADIUS; ++j) {
+                        for (int i = -MAX_RADIUS; i <= MAX_RADIUS; ++i) {
+                            vec2 pi = p0 + vec2(i, j);
+                            vec2 hashPos = pi + hash22(pi);
+                            rippleSum += ripple(uv, iTime * 0.3, hashPos);
+                        }
+                    }
+
+                    rippleSum /= float((MAX_RADIUS * 2 + 1) * (MAX_RADIUS * 2 + 1));
+                    return rippleSum;
+                }
+               
 
           #endif
         `,
@@ -208,6 +270,11 @@ export default class RainCover extends MaterialPluginBase {
                 float pondingStrength_Ponding = smoothstep( 0.7, 1.5, pondingTotalStrength_Ponding );
                 pondingStrength_Ponding = rainCoverStrength == 0.0 ? 0.0 : ( 0.2 + 0.8 * pondingStrength_Ponding );
 
+                // ==============================涟漪扰动==============================
+                // vec2 rippleUV = vCoverWorldPosition.xz * 0.1; // 比如让坐标和世界坐标绑定（比例可调）
+                // vec2 rippleOffset = computeRippleNormal(rippleUV, vCoverWorldPosition) * pondingStrength_Ponding * 0.4;
+
+                // ===============================没有涟漪扰动==============================
                 // 获取地面基础颜色
                 vec3 baseColor = diffuseColor.rgb;
 
@@ -227,6 +294,26 @@ export default class RainCover extends MaterialPluginBase {
                 material.roughness = mix( material.roughness, 0.0, pondingStrength_Ponding);
               #endif
         `
+
+        // CUSTOM_FRAGMENT_NORMALMAP_AFTER: `
+        //   #ifdef RAINCOVER
+        //     // vec3 rippleNormal = vec3(rippleOffset.x, rippleOffset.y, 1.0);
+        //     // rippleNormal = normalize(rippleNormal);
+
+        //     // // 然后混合进当前法线
+        //     // normal = mix(normal, rippleNormal, pondingStrength_Ponding);
+
+        //     // 构造 rippleNormal（z=1 朝上方向）
+        //     vec3 rippleNormal = vec3(rippleOffset.x, rippleOffset.y, 1.0);
+        //     rippleNormal = normalize(rippleNormal);
+
+        //     // 设置一个阈值，只有积水强度较强才混入扰动
+        //     float rippleMixFactor = smoothstep(0.5,1.0, pondingStrength_Ponding);
+
+        //     // 混合扰动法线和原始法线
+        //     normal = normalize(mix(normal, rippleNormal, rippleMixFactor));
+        //   #endif
+        // `
       };
     }
   }
