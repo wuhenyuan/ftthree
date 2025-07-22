@@ -90,6 +90,8 @@ void main() {
 		#include <morphnormal_vertex>
 		#include <skinnormal_vertex>
 	#endif
+  #include <beginnormal_vertex>
+  #include <defaultnormal_vertex>
 	#include <begin_vertex>
 	#include <morphtarget_vertex>
 	#include <skinning_vertex>
@@ -99,7 +101,8 @@ void main() {
 	#include <clipping_planes_vertex>
 	vHighPrecisionZW = gl_Position.zw;
     #ifdef OUTPUT_NORMAL
-    vNormalOutput = normalMatrix * normal;
+    // vNormalOutput = normalMatrix * normal;
+    vNormalOutput = transformedNormal;
     #endif
     
 }`;

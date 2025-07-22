@@ -66,6 +66,8 @@ export default class DepthNormalRenderer extends EventDispatcher {
 
     const msaa = app.sceneOpts.environment?.postprocessing?.postEffect?.msaa;
     this._samples = msaa?.enable ? msaa.samples : 0;
+    // 如果需要，则关闭抗锯齿多采样
+    // this._samples = 0;
 
     this._depthOnlyRT = new WebGLRenderTarget(1, 1, {
       type: HalfFloatType,
@@ -203,6 +205,9 @@ export default class DepthNormalRenderer extends EventDispatcher {
     material.getCurrentMaterial = object => {
       let result = this.baseDepthMaterial;
       const objectMaterial = object.material;
+      if (objectMaterial.getCurrentMaterial) {
+        return objectMaterial.getCurrentMaterial();
+      }
       if (
         (objectMaterial.displacementMap && objectMaterial.displacementScale !== 0) ||
         (objectMaterial.alphaMap && objectMaterial.alphaTest > 0) ||
@@ -284,7 +289,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   render() {
-    if (this.renderMode === RENDER_MODE.Normal) {
+    if (!this.app.sky.enabled) {
       this.scene.updateMatrixWorld();
     }
     const { renderer } = this;
@@ -360,9 +365,9 @@ export default class DepthNormalRenderer extends EventDispatcher {
         renderer.clear();
         break;
       case RENDER_MODE.Both:
-        renderer.clear();
         // eslint-disable-next-line no-case-declarations
         renderer.setClearColor(DEPTH_CLEAR_COLOR);
+        renderer.clear();
         // eslint-disable-next-line no-case-declarations
         const gl = renderer.getContext();
         gl.clearBufferfv(gl.COLOR, 0, [

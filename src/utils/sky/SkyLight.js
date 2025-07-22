@@ -123,7 +123,9 @@ export default class SkyLight extends LightProxy {
     } else {
       if (this.helper) {
         this.objects.lightLayer.remove(this.helper);
-        this.helper.dispose();
+        try {
+          this.helper.dispose();
+        } catch (e) {}
         this.helper = null;
       }
       this.handleShadowHelper('remove');

@@ -217,7 +217,7 @@ export default class WallNode extends BaseNode {
   }
 
   initMaterial({ uniforms, vertexShader, fragmentShader }) {
-    return new ShaderMaterial({
+    const material = new ShaderMaterial({
       uniforms: UniformsUtils.merge([UniformsLib.fog, uniforms]),
       vertexShader,
       fragmentShader,
@@ -225,9 +225,15 @@ export default class WallNode extends BaseNode {
       transparent: true,
       depthWrite: false,
       depthTest: true,
+      alphaTest: 0.0001,
       side: DoubleSide,
       fog: true
     });
+
+    material.getCurrentMaterial = () => {
+      return material;
+    };
+    return material;
   }
 
   createFaceGeometry() {

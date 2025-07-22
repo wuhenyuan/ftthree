@@ -216,7 +216,8 @@ export default class SmokeNode extends BaseNode {
       transparent: true,
       depthWrite: false,
       side: DoubleSide,
-      blending: AdditiveBlending
+      blending: AdditiveBlending,
+      alphaTest: 0.05
     });
   }
 

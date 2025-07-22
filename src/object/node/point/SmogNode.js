@@ -170,6 +170,7 @@ void main() {
 
 	vec3 outgoingLight = reflectedLight.indirectDiffuse;
 
+  if ( outAlpha < 0.00001 ) discard;
 	gl_FragColor = vec4( outgoingLight, outAlpha );
 
 	#include <tonemapping_fragment>
@@ -240,6 +241,10 @@ export default class SmogNode extends BaseNode {
       premultipliedAlpha: true,
       side: 2
     });
+
+    this.material.getCurrentMaterial = () => {
+      return this.material;
+    };
 
     this.createGradientsData(
       [
@@ -340,7 +345,8 @@ export default class SmogNode extends BaseNode {
       if (this.geometry) this.geometry.dispose();
       this.geometry = geo;
 
-      if (this._cacheParams) {  // 兼容没加载完就设置path问题
+      if (this._cacheParams) {
+        // 兼容没加载完就设置path问题
         this.setPath(...this._cacheParams);
       }
     }
