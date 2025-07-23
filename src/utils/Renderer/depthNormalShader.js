@@ -21,7 +21,7 @@ uniform float farClip;
 #ifdef OUTPUT_NORMAL
 varying vec3  vNormalOutput;
 uniform bool uOutputNormal;
-layout(location = 1) out vec4 outNormal;
+layout(location = 1) out highp vec4 outNormal;
 #endif
 #if DEPTH_PACKING == 3200
 uniform float opacity;
@@ -57,6 +57,9 @@ void main() {
     vec3 n = normalize(vNormalOutput);
 
     if (uOutputNormal) {
+
+        float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;
+        n *= faceDirection;
         outNormal = vec4( packNormalToRGB( n ), 1.0 );
     } else {
         outNormal = vec4( 1.0 ); 

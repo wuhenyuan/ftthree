@@ -52,6 +52,7 @@ import GlobalGodRayEffect from '../effect/GlobalGodRayEffect';
 import SharpEffect from '../effect/SharpEffect';
 import LightShaftPass from '../pass/LightShaftPass';
 import LensflarePass from '../utils/sky/lensFlare/LensfalrePass';
+import { GtaoDefaultParameters } from '../pass/config';
 import LightBloomPass from '../pass/lightBloom/LightBloomPass';
 import PerspectivePass from '../pass/PerspectivePass';
 // import MRTRenderPass from '../pass/MRTRenderPass';
@@ -88,6 +89,8 @@ const effectGBufferConfig = {
     needsNormal: true
   }
 };
+
+const { DefaultAOParameters, DefaultPDParameters } = GtaoDefaultParameters;
 
 class EffectManager {
   /**
@@ -426,6 +429,19 @@ class EffectManager {
     this.gtaoRadius = gtao.radius;
     this.gtaoSamples = gtao.samples || 16;
     this.gtaoScreenSpaceRadius = gtao.screenSpaceRadius || false;
+
+    this.gtaoDistanceExponent = gtao.distanceExponent || DefaultAOParameters.distanceExponent;
+    this.gtaoThickness = gtao.thickness || DefaultAOParameters.thickness;
+    this.gtaoDistanceFallOff = gtao.distanceFallOff || DefaultAOParameters.distanceFallOff;
+    this.gtaoScale = gtao.scale || DefaultAOParameters.scale;
+
+    this.gtaoPdLumaPhi = gtao.lumaPhi || DefaultPDParameters.lumaPhi;
+    this.gtaoPdDepthPhi = gtao.depthPhi || DefaultPDParameters.depthPhi;
+    this.gtaoPdNormalPhi = gtao.normalPhi || DefaultPDParameters.normalPhi;
+    this.gtaoPdRadius = gtao.pdRadius || DefaultPDParameters.radius;
+    this.gtaoPdRadiusExponent = gtao.radiusExponent || DefaultPDParameters.radiusExponent;
+    this.gtaoPdRings = gtao.rings || DefaultPDParameters.rings;
+    this.gtaoPdSamples = gtao.pdSamples || DefaultPDParameters.samples;
   }
 
   set lightShaft(opt) {
@@ -2061,7 +2077,7 @@ class EffectManager {
 
   /**
    * @description 设置gtao采样数
-   * @param {boolean} value
+   * @param {number} value
    */
   set gtaoSamples(value) {
     this._gtaoSamples = value;
@@ -2073,7 +2089,7 @@ class EffectManager {
   }
 
   /**
-   * @description 设置gtao采样数
+   * @description 是否开启gtao屏幕空间配置
    * @param {boolean} value
    */
   set gtaoScreenSpaceRadius(value) {
@@ -2086,8 +2102,8 @@ class EffectManager {
   }
 
   /**
-   * @description 设置gtao采样数
-   * @param {boolean} value
+   * @description 设置gtao强度
+   * @param {number} value
    */
   set gtaoIntensity(value) {
     this._gtaoIntensity = value;
@@ -2096,6 +2112,149 @@ class EffectManager {
 
   get gtaoIntensity() {
     return this._gtaoIntensity;
+  }
+
+  /**
+   * @description 设置gtao衰减指数
+   * @param {number} value
+   */
+  set gtaoDistanceExponent(value) {
+    this._gtaoDistanceExponent = value;
+    this._passes.gtaoPass.updateGtaoMaterial({ distanceExponent: value });
+  }
+
+  get gtaoDistanceExponent() {
+    return this._gtaoDistanceExponent;
+  }
+
+  /**
+   * @description 设置gtao厚度补偿
+   * @param {number} value
+   */
+  set gtaoThickness(value) {
+    this._gtaoThickness = value;
+    this._passes.gtaoPass.updateGtaoMaterial({ thickness: value });
+  }
+
+  get gtaoThickness() {
+    return this._gtaoThickness;
+  }
+
+  /**
+   * @description 设置gtao距离衰减
+   * @param {number} value
+   */
+  set gtaoDistanceFallOff(value) {
+    this._gtaoDistanceFallOff = value;
+    this._passes.gtaoPass.updateGtaoMaterial({ distanceFallOff: value });
+  }
+
+  get gtaoDistanceFallOff() {
+    return this._gtaoDistanceFallOff;
+  }
+
+  /**
+   * @description 设置gtao强度缩放
+   * @param {number} value
+   */
+  set gtaoScale(value) {
+    this._gtaoScale = value;
+    this._passes.gtaoPass.updateGtaoMaterial({ scale: value });
+  }
+
+  get gtaoScale() {
+    return this._gtaoScale;
+  }
+
+  /**
+   * @description 设置gtao亮度差异,越小越保留明暗边缘，越大越模糊
+   * @param {number} value
+   */
+  set gtaoPdLumaPhi(value) {
+    this._gtaoPdLumaPhi = value;
+    this._passes.gtaoPass.updatePdMaterial({ lumaPhi: value });
+  }
+
+  get gtaoPdLumaPhi() {
+    return this._gtaoPdLumaPhi;
+  }
+
+  /**
+   * @description 设置gtao景深差异,越小越保留明暗边缘，越大越模糊
+   * @param {number} value
+   */
+  set gtaoPdDepthPhi(value) {
+    this._gtaoPddepthPhi = value;
+    this._passes.gtaoPass.updatePdMaterial({ depthPhi: value });
+  }
+
+  get gtaoPdDepthPhi() {
+    return this._gtaoPddepthPhi;
+  }
+
+  /**
+   * @description 设置gtao法线角度差异，影响对表面边缘的保留程度
+   * @param {number} value
+   */
+  set gtaoPdNormalPhi(value) {
+    this._gtaoPdNormalPhi = value;
+    this._passes.gtaoPass.updatePdMaterial({ normalPhi: value });
+  }
+
+  get gtaoPdNormalPhi() {
+    return this._gtaoPdNormalPhi;
+  }
+
+  /**
+   * @description 设置gtao每次模糊采样范围
+   * @param {number} value
+   */
+  set gtaoPdRadius(value) {
+    this._gtaoPdRadius = value;
+    this._passes.gtaoPass.updatePdMaterial({ radius: value });
+  }
+
+  get gtaoPdRadius() {
+    return this._gtaoPdRadius;
+  }
+
+  /**
+   * @description 设置gtao半径衰减系数
+   * @param {number} value
+   */
+  set gtaoPdRadiusExponent(value) {
+    this._gtaoPdRadiusExponent = value;
+    this._passes.gtaoPass.updatePdMaterial({ radiusExponent: value });
+  }
+
+  get gtaoPdRadiusExponent() {
+    return this._gtaoPdRadiusExponent;
+  }
+
+  /**
+   * @description 设置gtao模糊环数
+   * @param {number} value
+   */
+  set gtaoPdRings(value) {
+    this._gtaoPdRings = value;
+    this._passes.gtaoPass.updatePdMaterial({ rings: value });
+  }
+
+  get gtaoPdRings() {
+    return this._gtaoPdRings;
+  }
+
+  /**
+   * @description 设置gtao采样点数
+   * @param {number} value
+   */
+  set gtaoPdSamples(value) {
+    this._gtaoPdSamples = value;
+    this._passes.gtaoPass.updatePdMaterial({ samples: value });
+  }
+
+  get gtaoPdSamples() {
+    return this._gtaoPdSamples;
   }
 
   /**
