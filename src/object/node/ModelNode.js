@@ -297,7 +297,9 @@ export default class ModelNode extends BaseNode {
     let allDistance = 0; let i = 0;
     model.traverse(el => {
       if (el.isMesh) {
-        const instancedMesh = new InstancedMesh2(el.geometry, el.material, {
+        const g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+        // g.computeBoundingBox();
+        const instancedMesh = new InstancedMesh2(g, el.material, {
           capacity: 1,
           renderer: this.renderer
         });

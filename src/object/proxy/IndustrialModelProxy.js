@@ -180,53 +180,53 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
       if (obj) {
         const { hitMeshName, hitObjectId, fitNormal, moveType, hitInstanceId, title } = data;
         this.userData.title = title;
-        if (moveType !== 0) {
-          const manager = this.app.industrialModelInputManager;
-          // manager.controller.group.visible = false;
-          obj.__addScene = false;
-          manager.update(obj, false);
-          const industrialParent = this.app.getObjectById(hitObjectId);
-          if (industrialParent) {
-            setTimeout(() => {
-              obj.industrialParent = industrialParent;
-              const currRule = this.app.industrialRules.rules[obj.url];
-              if (currRule?.adsorptionRule) {
-                const { adsorptionRule } = currRule;
-                const adsorption = this.app.industrialRules.getAdsorptionData(
-                  adsorptionRule,
-                  industrialParent.url,
-                  hitMeshName
-                );
-                // if (adsorption && currRule) {
-                //   const originalQuaternion = obj.node.proxyGroup.quaternion.clone();
-                //   const _axisZ = AdsorptionDir[adsorption.orientation];
-                //   // 设置朝向
-                //   obj.node.proxyGroup.lookAt(
-                //     obj.node.proxyGroup.position.clone().addScaledVector(_axisZ, 1)
-                //   );
-                //   obj.node.proxyGroup.quaternion.multiply(originalQuaternion);
-                //   obj.node.proxyGroup.updateMatrixWorld(true);
-                //   obj.node.proxyGroup.dispatchEvent(_transformEvent);
-                //   if (obj.updateTransForm) obj.updateTransForm('rotate');
-                // }
-              }
-              // const instanceMesh = industrialParent.node.instance.children.find(
-              //   i => i.name === hitMeshName
-              // );
-              // if (instanceMesh) {
-              //   obj.onlyFit = instanceMesh;
-              //   obj.fitNormal = new Vector3(...fitNormal);
-              //   this.app.industrialRules.fitToPoint(obj, {
-              //     instanceMesh,
-              //     position: obj.position,
-              //     object: industrialParent,
-              //     moveType,
-              //     hitInstanceId
-              //   });
-              // }
-            }, 500);
-          }
-        }
+        // if (moveType !== 0) {
+        //   const manager = this.app.industrialModelInputManager;
+        //   // manager.controller.group.visible = false;
+        //   obj.__addScene = false;
+        //   // manager.update(obj, false);
+        //   // const industrialParent = this.app.getObjectById(hitObjectId);
+        //   // if (industrialParent) {
+        //   //   setTimeout(() => {
+        //   //     obj.industrialParent = industrialParent;
+        //   //     const currRule = this.app.industrialRules.rules[obj.url];
+        //   //     if (currRule?.adsorptionRule) {
+        //   //       const { adsorptionRule } = currRule;
+        //   //       const adsorption = this.app.industrialRules.getAdsorptionData(
+        //   //         adsorptionRule,
+        //   //         industrialParent.url,
+        //   //         hitMeshName
+        //   //       );
+        //   //       // if (adsorption && currRule) {
+        //   //       //   const originalQuaternion = obj.node.proxyGroup.quaternion.clone();
+        //   //       //   const _axisZ = AdsorptionDir[adsorption.orientation];
+        //   //       //   // 设置朝向
+        //   //       //   obj.node.proxyGroup.lookAt(
+        //   //       //     obj.node.proxyGroup.position.clone().addScaledVector(_axisZ, 1)
+        //   //       //   );
+        //   //       //   obj.node.proxyGroup.quaternion.multiply(originalQuaternion);
+        //   //       //   obj.node.proxyGroup.updateMatrixWorld(true);
+        //   //       //   obj.node.proxyGroup.dispatchEvent(_transformEvent);
+        //   //       //   if (obj.updateTransForm) obj.updateTransForm('rotate');
+        //   //       // }
+        //   //     }
+        //   //     // const instanceMesh = industrialParent.node.instance.children.find(
+        //   //     //   i => i.name === hitMeshName
+        //   //     // );
+        //   //     // if (instanceMesh) {
+        //   //     //   obj.onlyFit = instanceMesh;
+        //   //     //   obj.fitNormal = new Vector3(...fitNormal);
+        //   //     //   this.app.industrialRules.fitToPoint(obj, {
+        //   //     //     instanceMesh,
+        //   //     //     position: obj.position,
+        //   //     //     object: industrialParent,
+        //   //     //     moveType,
+        //   //     //     hitInstanceId
+        //   //     //   });
+        //   //     // }
+        //   //   }, 500);
+        //   // }
+        // }
 
         if (data.complete) data.complete(obj);
       }

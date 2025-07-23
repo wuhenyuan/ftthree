@@ -295,7 +295,9 @@ class App {
       } else {
         this.renderer.info.autoReset = true;
       }
-      this.scene.matrixWorldAutoUpdate = false;
+      if (!this.sceneInitializing) {
+        this.scene.matrixWorldAutoUpdate = false;
+      }
       this.objectManger.css3dLayer.visible = true;
       this.CSS3DRenderer.render(this.objectManger.css3dLayer, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
@@ -304,7 +306,10 @@ class App {
         camera: this.camera.object, // 相机
         size: this.renderer.getSize(_v2)
       });
-      this.scene.matrixWorldAutoUpdate = true;
+
+      if (!this.sceneInitializing) {
+        this.scene.matrixWorldAutoUpdate = true;
+      }
     };
 
     this.render = () => {
@@ -491,9 +496,9 @@ class App {
   }
 
    /**
-   * @description 初始化阴影刷新率
-   * @param {Object} renderer - 渲染器
-   */
+    * @description 初始化阴影刷新率
+    * @param {object} renderer - 渲染器
+    */
    initShadowRefreshRate(renderer) {
     if (renderer !== undefined && renderer.shadowRefreshRate !== undefined) {
       this.on(
@@ -693,8 +698,17 @@ class App {
 
     console.time();
 
+    const {checkShaderErrors} = this.renderer.debug;
+    const {matrixWorldAutoUpdate} = this.scene;
+    this.renderer.debug.checkShaderErrors = false;
+    this.scene.matrixWorldAutoUpdate = false;
+
     const loading = res => {
       if (params.loading) params.loading(res);
+
+      if (res.progress > 0.9) {
+         this.scene.matrixWorldAutoUpdate = matrixWorldAutoUpdate;
+      }
 
       if (res.progress === 1) {
         mergeMap.clear();
@@ -702,7 +716,9 @@ class App {
         // 触发app初始化结束后事件
         this.events.emitSceneInitializedEvent();
 
-        console.timeEnd('initObject');
+        this.renderer.debug.checkShaderErrors = checkShaderErrors;
+
+        console.timeEnd();
       }
     };
 

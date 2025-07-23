@@ -40,12 +40,18 @@ export default class AutomationMerge {
     if (this.initialized || !this.enabled) return Promise.resolve(null);
     // 贴图合并
 
-    const jsContent = new FileLoader().loadAsync(`${this.app.publicPath ? `${this.app.publicPath}version-test/assets/scene/handmadeLine` : 'public'
-      }/worker/maxrects-packer.js`);
+    const jsContent = new FileLoader().loadAsync(
+      `${this.app.publicPath ? `${this.app.publicPath}version-test/assets/scene/handmadeLine` : 'public'
+      }/worker/maxrects-packer.js`
+    // `worker/maxrects-packer.js`
+    );
 
     // three
-    const threeJsContent = new FileLoader().loadAsync(`${this.app.publicPath ? `${this.app.publicPath}version-test/assets/scene/handmadeLine` : 'public'
-      }/worker/three.min.js`);
+    const threeJsContent = new FileLoader().loadAsync(
+      `${this.app.publicPath ? `${this.app.publicPath}version-test/assets/scene/handmadeLine` : 'public'
+      }/worker/three.min.js`
+      // `worker/three.min.js`
+    );
 
     this.createMaterial();
 
@@ -53,6 +59,8 @@ export default class AutomationMerge {
     const bufferGeometryUtilsJsContent = new FileLoader().loadAsync(
       `${this.app.publicPath ? `${this.app.publicPath}version-test/assets/scene/handmadeLine` : 'public'
       }/worker/BufferGeometryUtils.js`
+
+      // `worker/BufferGeometryUtils.js`
     );
 
     this.maxrectsPackerPending = Promise.all([
@@ -311,7 +319,7 @@ export default class AutomationMerge {
       images.push(tex.image);
     });
 
-    console.log(input, textures);
+    // console.log(input, textures);
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
