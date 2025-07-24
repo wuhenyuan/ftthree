@@ -59,7 +59,18 @@ export default class MirrorStyle extends StandardStyle {
   reset(data) {
     super.reset(data);
     this.resetProperties(
-      ['mixBlur', 'mixStrength', 'mixContrast', 'resolution', 'mirror', 'targetId'],
+      [
+        'mixBlur',
+        'mixStrength',
+        'mixContrast',
+        'resolution',
+        'mirror',
+        'targetId',
+        'blurResolution',
+        'depthScale',
+        'depthThreshold',
+        'depthToBlurRatioBias'
+      ],
       data
     );
   }
