@@ -216,7 +216,7 @@ export default class SkyManager extends BaseProxy {
     this.initFogsParams();
     this.update(params);
     this.updateFog();
-    this.updateGlobalConfig();
+    this.updateGlobalConfig(); 
     // console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
   }
@@ -250,9 +250,9 @@ export default class SkyManager extends BaseProxy {
   initEvent() {
     this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
       if (ev.progress < 1) return;
-      console.log('fogsParams', this.weatherGlobalConfig.fogs);
       setTimeout(() => {
         this.initFogs();
+        // this.updateGlobalConfig();
       }, 500);
       // this.bindId();
     });
@@ -608,6 +608,7 @@ export default class SkyManager extends BaseProxy {
   }
 
   updateGlobalConfig() {
+    if (!this.weatherGlobalConfig) return;
     this.weatherGlobalConfig.weather.globalWindSpeed =
       this.weatherSystemParams.weather.globalWindSpeed;
     this.weatherGlobalConfig.weather.globalWindDirection =

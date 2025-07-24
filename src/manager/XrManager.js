@@ -563,8 +563,8 @@ class XRManager {
 
       // 移除marker
       if (this.marker) {
-        this.marker.geometry.dispose();
-        this.marker.material.dispose();
+        this.marker?.geometry?.dispose?.();
+        this.marker?.material?.dispose?.();
         this.marker.removeFromParent();
         this.marker = null;
       }

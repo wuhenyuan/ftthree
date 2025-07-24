@@ -189,9 +189,9 @@ export class GPUParticleSystem {
           unifomValue;
     });
 
-    console.log('spawn uniforms:', spawnUniforms);
-    console.log('velocity uniforms:', velocityUniforms);
-    console.log('position uniforms:', positionUniforms);
+    // console.log('spawn uniforms:', spawnUniforms);
+    // console.log('velocity uniforms:', velocityUniforms);
+    // console.log('position uniforms:', positionUniforms);
   }
 
   // 注入常量

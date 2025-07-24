@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import { Object3D, Matrix4, Vector3 } from 'three';
 import { BaseUtils, MathTool, ObjectUtils } from '../utils';
 import { _transformEvent } from '../events';
@@ -112,7 +113,7 @@ export default class Base {
 
       // 触发变换事件
       if (!ObjectUtils.utilsPointEqual(this._position, pos || []))
-      this._dispatcTransformhEvent(target);
+        this._dispatcTransformhEvent(target);
     }
   }
 
@@ -138,8 +139,7 @@ export default class Base {
       if (BaseUtils.isArray(pos)) pos[0] = value;
       target.position.x = Number(value);
 
-      if (!ObjectUtils.utilsFloatEqual(target.position.x, px))
-        this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.position.x, px)) this._dispatcTransformhEvent(target);
     }
   }
 
@@ -159,12 +159,11 @@ export default class Base {
     if (BaseUtils.isNumber(value) || BaseUtils.isNumberString(value)) {
       const target = this.getTarget();
       const pos = this._position;
-       const py = target.position.y;
+      const py = target.position.y;
       if (BaseUtils.isArray(pos)) pos[1] = value;
       target.position.y = Number(value);
 
-      if (!ObjectUtils.utilsFloatEqual(target.position.y, py))
-        this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.position.y, py)) this._dispatcTransformhEvent(target);
     }
   }
 
@@ -188,8 +187,7 @@ export default class Base {
       if (BaseUtils.isArray(pos)) pos[2] = value;
       target.position.z = Number(value);
 
-      if (!ObjectUtils.utilsFloatEqual(target.position.z, pz))
-        this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.position.z, pz)) this._dispatcTransformhEvent(target);
     }
   }
 
@@ -244,7 +242,16 @@ export default class Base {
    * @param {boolean} value - 是否投射阴影
    */
   set castShadow(value) {
-    if (this.node) this.node.castShadow = value;
+    if (this.node) {
+      this.node.castShadow = value;
+      if (this.node.instance && this.node.instance.children && this.node.instance.children.length) {
+        this.node.instance.children.forEach(child => {
+          if (child.isInstancedMesh && child.name === this.name && child.castShadow !== value) {
+            child.castShadow = value;
+          }
+        });
+      }
+    }
   }
 
   get castShadow() {
@@ -327,9 +334,7 @@ export default class Base {
       if (BaseUtils.isArray(rotation)) rotation[0] = value;
       target.rotation.x = MathTool.angleToRadian(value);
 
-      
-      if (!ObjectUtils.utilsFloatEqual(rotation[0], rx))
-        this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(rotation[0], rx)) this._dispatcTransformhEvent(target);
     }
   }
 
@@ -352,8 +357,7 @@ export default class Base {
       if (BaseUtils.isArray(rotation)) rotation[1] = value;
       target.rotation.y = MathTool.angleToRadian(value);
 
-      if (!ObjectUtils.utilsFloatEqual(rotation[1], ry))
-        this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(rotation[1], ry)) this._dispatcTransformhEvent(target);
     }
   }
 
@@ -376,8 +380,7 @@ export default class Base {
       if (BaseUtils.isArray(rotation)) rotation[2] = value;
       target.rotation.z = MathTool.angleToRadian(value);
 
-      if (!ObjectUtils.utilsFloatEqual(rotation[1], rz))
-        this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(rotation[1], rz)) this._dispatcTransformhEvent(target);
     }
   }
 
@@ -421,9 +424,7 @@ export default class Base {
       if (BaseUtils.isArray(scale)) scale[0] = value;
       target.scale.x = Number(value);
 
-      
-      if (!ObjectUtils.utilsFloatEqual(target.scale.x, sx))
-        this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.scale.x, sx)) this._dispatcTransformhEvent(target);
     }
   }
 
@@ -446,8 +447,7 @@ export default class Base {
       if (BaseUtils.isArray(scale)) scale[1] = value;
       target.scale.y = Number(value);
 
-      if (!ObjectUtils.utilsFloatEqual(target.scale.y, sy))
-        this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.scale.y, sy)) this._dispatcTransformhEvent(target);
     }
   }
 
@@ -470,8 +470,7 @@ export default class Base {
       if (BaseUtils.isArray(scale)) scale[2] = value;
       target.scale.z = Number(value);
 
-      if (!ObjectUtils.utilsFloatEqual(target.scale.z, sz))
-        this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.scale.z, sz)) this._dispatcTransformhEvent(target);
     }
   }
 

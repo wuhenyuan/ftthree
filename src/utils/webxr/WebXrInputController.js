@@ -18,14 +18,14 @@ export default class WebXrInputController {
   }
 
   onButton(idx, btnIdx, type, cb) {
-    console.log('onButton', idx, btnIdx, type);
+    // console.log('onButton', idx, btnIdx, type);
     const key = `${idx}-${btnIdx}-${type}`;
     if (!this.buttonCallbacks[key]) this.buttonCallbacks[key] = [];
     this.buttonCallbacks[key].push(cb);
   }
 
   onAxis(idx, axisIdx, cb) {
-    console.log('onAxis', idx, axisIdx);
+    // console.log('onAxis', idx, axisIdx);
     const key = `${idx}-${axisIdx}-change`;
     if (!this.axisCallbacks[key]) this.axisCallbacks[key] = [];
     this.axisCallbacks[key].push(cb);
