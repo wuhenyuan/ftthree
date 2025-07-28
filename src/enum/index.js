@@ -118,7 +118,8 @@ const ProxyMappingType = {
   smog: 'Smog',
   material: 'Material',
   projectVideo: 'ProjectVideo',
-  guassianSplat: 'GuassianSplat',
+  guassianSplat: 'GaussianSplattingV2',
+  gaussianSplattingV2: 'GaussianSplattingV2',
   rectAreaLight: 'RectAreaLight',
   twinIcon: 'TwinIcon',
   twinPanelIcon: 'TwinPanelIcon',
@@ -171,7 +172,8 @@ const NodeMappingType = {
   text: 'Text',
   smog: 'Smog',
   material: 'Material',
-  guassianSplat: 'GuassianSplat',
+  guassianSplat: 'GaussianSplattingV2',
+  gaussianSplattingV2: 'GaussianSplattingV2',
   // particle: 'Particle',
   rectAreaLight: 'RectAreaLight',
   twinIcon: 'TwinIcon',
@@ -204,7 +206,8 @@ const layerMappingType = {
   pointCloudLayer: 'isPointCloud',
   textLayer: 'isText',
   projectLayer: 'isProjectVideo',
-  guassianLayer: 'isGuassianSplat'
+  guassianLayer: 'isGuassianSplat',
+  gaussianSplattingLayerV2: 'isGaussianSplattingV2'
 };
 
 /**

@@ -17,6 +17,7 @@ import {
   acceleratedRaycast
   // MeshBVHHelper
 } from 'three-mesh-bvh';
+import { SplatMesh } from '@ft/gaussian-splatting';
 import { ObjectUtils } from '../utils';
 import ComputeZOrder from '../object/node/icon/ComputeZOrder';
 import { NodeMappingType } from '../enum';
@@ -250,6 +251,7 @@ export default class RaycasterManager {
           (el.isLine && !el.isEdges) ||
           el.isSprite ||
           el.isPoints ||
+          el?.packedSplats ||
           el?.tilesRenderer) &&
         // includes
         ObjectUtils.utilsFindParent(
@@ -304,7 +306,9 @@ export default class RaycasterManager {
         lat: 0,
         alt: 0
       };
-      object = this.app.getObjectByNode(result.object);
+      object = this.app.getObjectByNode(result.object.parent); // 新版高斯不同了
+
+      // object = result.object;
       topObject = object
         ? ObjectUtils.utilsFindParent(object, o => {
             return (
@@ -382,7 +386,7 @@ export default class RaycasterManager {
 
     // eslint-disable-next-line no-param-reassign
     objects = objects.filter(el => {
-      if (el.splatTree) {
+      if (el instanceof SplatMesh) {
         splats.push(el);
         return false;
         // eslint-disable-next-line no-else-return
@@ -397,7 +401,16 @@ export default class RaycasterManager {
 
     const inters = this.mainRaycaster.intersectObjects(objects, true);
 
-    const intersSplats = splats.length > 0 ? this.intersectSplatMesh(splats[0]) : [];
+    // 处理所有高斯mesh的射线检测
+    let intersSplats = [];
+    if (splats.length > 0) {
+      for (let i = 0; i < splats.length; i++) {
+        const splatHits = this.intersectSplatMesh(splats[i]);
+        if (splatHits && splatHits.length > 0) {
+          intersSplats = intersSplats.concat(splatHits);
+        }
+      }
+    }
 
     const combinedResults = [...inters, ...intersSplats].sort((a, b) => a.distance - b.distance);
 
@@ -506,9 +519,9 @@ export default class RaycasterManager {
   }
 
   intersectSplatMesh(splatMesh, outHits = []) {
-    const splatTree = splatMesh.getSplatTree();
+    const splatTree = splatMesh.baseSplatTree;
 
-    if (!splatTree) return;
+    if (!splatTree) return outHits;
 
     // 循环处理每个子树
     for (let s = 0; s < splatTree.subTrees.length; s++) {

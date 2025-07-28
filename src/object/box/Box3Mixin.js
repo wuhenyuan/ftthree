@@ -51,6 +51,19 @@ export default class Box3Mixin extends Box3 {
   }
 
   /**
+   * 合并两个包围盒
+   * @param {*} v1
+   * @param {*} v2
+   * @returns
+   */
+  fixBox3MinMax(v1, v2) {
+    return {
+      min: new Vector3(Math.min(v1.x, v2.x), Math.min(v1.y, v2.y), Math.min(v1.z, v2.z)),
+      max: new Vector3(Math.max(v1.x, v2.x), Math.max(v1.y, v2.y), Math.max(v1.z, v2.z))
+    };
+  }
+
+  /**
    * 计算包围盒拓展版
    *
    * @param {Object3D} 3d对象
@@ -88,8 +101,15 @@ export default class Box3Mixin extends Box3 {
         continue;
       }
 
-      if (obj.isGuassianNode && obj.model && obj.model.splatMesh && typeof obj.model.splatMesh.computeBoundingBox === 'function') {
-        const gaussianBox = obj.model.splatMesh.computeBoundingBox(true); // 默认启用场景变换
+      if (obj.GaussianSplattingNodeV2 && obj.model && obj.model.baseSplatTree) {
+        const { matrixWorld } = obj.model;
+
+        const { sceneMax, sceneMin } = obj.model.baseSplatTree?.subTrees[0];
+        const minWorld = new Vector3(sceneMin.x, sceneMin.y, sceneMin.z).applyMatrix4(matrixWorld);
+        const maxWorld = new Vector3(sceneMax.x, sceneMax.y, sceneMax.z).applyMatrix4(matrixWorld);
+        const { min, max } = this.fixBox3MinMax(minWorld, maxWorld);
+        const gaussianBox = new Box3(min, max);
+
         if (gaussianBox) {
           this.union(gaussianBox);
         }

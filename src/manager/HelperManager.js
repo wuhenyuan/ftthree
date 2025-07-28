@@ -1,4 +1,4 @@
-import { Box3, Object3D } from 'three';
+import { Box3 } from 'three';
 import HalfSphereHelper from '../helpers/HalfSphereHelper';
 import CrossCurveHelper from '../helpers/CrossCurveHelper';
 import PointHelper from '../helpers/PointHelper';
@@ -188,7 +188,11 @@ export default class HelperManager {
           }); // 兼容内部发生改变后强制更新
         }
 
-        if ((!target.boxLocal || target.boxLocal.isEmpty()) && !target.isProxyGroup && !target.isdxfModel) {
+        if (
+          (!target.boxLocal || target.boxLocal.isEmpty()) &&
+          !target.isProxyGroup &&
+          !target.isdxfModel
+        ) {
           // 引用模型没有实体不需重新计算
           this.setBoxLocal(target);
         }

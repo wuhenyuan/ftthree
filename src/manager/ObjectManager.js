@@ -135,6 +135,11 @@ export default class ObjectManager {
     this.guassianLayer.name = 'guassianLayer';
     this.app.scene.add(this.guassianLayer);
 
+    this.gaussianSplattingLayerV2 = new Group();
+    this.gaussianSplattingLayerV2.name = 'gaussianSplattingLayerV2';
+    this.app.scene.add(this.gaussianSplattingLayerV2);
+   
+
     // 孪生图标图层
     this.twinIconLayer = new Group();
     this.twinIconLayer.name = 'twinIconLayer';
@@ -442,6 +447,8 @@ export default class ObjectManager {
       this.guassianLayer.updateMatrixWorld(true);
     } else if (object.isParticleEmitter) {
       this.particleSystemLayer.add(object.node);
+    } else if (object.isGaussianSplattingV2) {
+      this.gaussianSplattingLayerV2.add(object.node);
     }
 
     // if (

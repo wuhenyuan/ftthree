@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 /*
  * @Author: wenrongz 2920356983@qq.com
  * @Date: 2024-01-31 14:54:53
@@ -798,6 +799,7 @@ class App {
       texts = [],
       tileSets = [],
       guassians = [],
+      gaussianSplattingV2 = [],
       projectVideo = [],
       particle = [],
       pointClouds = []
@@ -830,6 +832,7 @@ class App {
         .concat(tileSets)
         .concat(guassians)
         .concat(pointClouds)
+        .concat(gaussianSplattingV2)
         .concat(group)
         .concat(icons)
         .concat(layers)

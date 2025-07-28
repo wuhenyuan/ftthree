@@ -6,13 +6,16 @@ import { Layers } from '../enum';
 export default class BoxHelper extends BaseHelper {
   constructor() {
     super();
-    this.node = new BoxHelper2(undefined,0xffff00);
+    this.node = new BoxHelper2(undefined, 0xffff00);
     ObjectUtils.utilsSetLayers(this.node, Layers.ignoreRaycast);
     this.node.material = new MeshBasicMaterial({
-      color:0xffff00,
-      depthTest: false,
-      depthWrite: false,
-      fog: false
+      color: 0xffff00,
+      // depthTest: true,
+      // depthWrite: false,
+      fog: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1
     });
     this.node.isBoxHelper = true;
     this.ignoreRaycast = true;

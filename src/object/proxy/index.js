@@ -44,6 +44,7 @@ import MaterialProxy from './MaterialProxy';
 import ProjectVideoProxy from './ProjectVideoProxy';
 import FlowLineProxy from './line/FlowLineProxy';
 import GuassianProxy from './GuassianProxy';
+import GaussianSplattingProxyV2 from './GaussianSplattingProxyV2';
 import RectAreaLightProxy from './RectAreaLightProxy';
 import TwinIconProxy from './TwinIconProxy';
 import TwinPanelIconProxy from './TwinPanelIconProxy';
@@ -106,4 +107,5 @@ export default function registerProxy(context) {
   context.registerProxy(PeriodictableProxy);
   context.registerProxy(DxfModelProxy);
   context.registerProxy(PointCloudProxy);
+  context.registerProxy(GaussianSplattingProxyV2);
 }

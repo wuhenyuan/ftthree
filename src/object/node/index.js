@@ -41,6 +41,7 @@ import TwinPanelIconNode from './TwinPanelIconNode';
 import BarHeatMapNode from './BarheatMapNode';
 import PeriodictableNode from './PeriodictableNode';
 import DxfModelNode from './DxfModelNode';
+import GaussianSplattingNodeV2 from './GaussianSplattingNodeV2';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -90,4 +91,5 @@ export default function registerNode(context) {
   context.registerNode(BarHeatMapNode);
   context.registerNode(PeriodictableNode);
   context.registerNode(DxfModelNode);
+  context.registerNode(GaussianSplattingNodeV2);
 }

@@ -1,5 +1,6 @@
 import { LoadingManager, FileLoader, TextureLoader, VideoTexture } from 'three';
 import Hls from 'hls.js';
+import { SparkRenderer } from '@ft/gaussian-splatting';
 import { _loadingError, _sceneLoadingEvent } from '../events';
 import GlbLayer from '../loadService/GlbLayer';
 import PlyLayer from '../loadService/PlyLayer';
@@ -7,6 +8,7 @@ import FbxLayer from '../loadService/FbxLayer';
 import DxfLayer from '../loadService/dxf/DxfLayer';
 import TileSetLayer from '../loadService/TileSetLayer';
 import GuassianSplattingLayer from '../loadService/GaussianSplattingLayer';
+import GuassianSplattingLayerV2 from '../loadService/GaussianSplattingLayerV2';
 import { ObjectUtils, BaseUtils } from '../utils';
 import LoadingProgressManager from './LoadingProgressManager';
 
@@ -26,6 +28,17 @@ class LoaderManager {
       app.camera.object,
       this.mainManager
     );
+
+    this.guassianSplattingLoaderV2 = new GuassianSplattingLayerV2(
+      app.renderer,
+      app.camera.object,
+      this.mainManager
+    );
+    const spark = new SparkRenderer({
+      renderer: app.renderer
+    });
+    app.scene.add(spark);
+
     this.fileLoader = new FileLoader();
     this.textureLoader = new TextureLoader();
     this.dxfLayer = new DxfLayer(app);
@@ -204,7 +217,9 @@ class LoaderManager {
       case 'splat':
       case 'ksplat':
       case 'ply':
-        result = this.guassianSplattingLoader.addGuassianLayer(url) || Promise.resolve();
+      case 'spz':
+      case 'zip':
+        result = this.guassianSplattingLoaderV2.addGuassianLayer(url);
         break;
       case 'dxf':
       case 'DXF':

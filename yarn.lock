@@ -1180,6 +1180,13 @@
     minimatch "^3.0.4"
     strip-json-comments "^3.1.1"
 
+"@ft/gaussian-splatting@0.1.9":
+  version "0.1.9"
+  resolved "http://10.0.3.243:4873/@ft/gaussian-splatting/-/gaussian-splatting-0.1.9.tgz#febf6468870d12434b8633eb3928e41b31f0665b"
+  integrity sha512-iJvrBUfWG8fo4DeGsRs6B2l2ZzT5JuXLpYKHve51Vmc7NVwj/VHBHV3HUX1NV3E14rZECXwCefU472IeAQzihg==
+  dependencies:
+    fflate "^0.8.2"
+
 "@gltf-transform/core@^3.10.1", "@gltf-transform/core@^3.4.8":
   version "3.10.1"
   resolved "https://registry.npmmirror.com/@gltf-transform/core/-/core-3.10.1.tgz#d99c060b499482ed2c3304466405bf4c10939831"
