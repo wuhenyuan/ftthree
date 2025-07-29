@@ -26,7 +26,6 @@ import {
 import { Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 import { CopyShader } from 'three/examples/jsm/shaders/CopyShader';
-import { ObjectUtils } from '../utils';
 import {
   generateMagicSquareNoise,
   GTAOShader,

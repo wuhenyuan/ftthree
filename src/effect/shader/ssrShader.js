@@ -81,7 +81,13 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   // return;
 
   float metalness = texture2D(tMetalness, uv).r;
-  if (metalness == 0.) {
+  // if (metalness == 0.) {
+  //   outputColor = inputColor;
+  //   return;
+  // }
+
+  // 更新ssr判断方式, 判断法线颜色是不是 0x7777ff
+  if (length(normalValue.xyz) >= 1.03) {
     outputColor = inputColor;
     return;
   }

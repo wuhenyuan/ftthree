@@ -132,8 +132,8 @@ export default class SSREffect extends Effect {
    */
   update(e, t) {
     this.uniforms.get('tDiffuse').value = t.texture;
-    if (this.selective)
-      this.renderMetalness(e, this.metalnessOnMaterial, this.metalnessRenderTarget, 0, 0);
+    // if (this.selective)
+    // this.renderMetalness(e, this.metalnessOnMaterial, this.metalnessRenderTarget, 0, 0);
   }
 
   renderMetalness(renderer, overrideMaterial, renderTarget, clearColor, clearAlpha) {

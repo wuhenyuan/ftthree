@@ -211,7 +211,7 @@ class App {
     this.initShadowRefreshRate(environment.renderer);
     this.initSceneTexture();
 
-    if (this.sceneVersionId <= 3) {
+    if (this.sceneVersionId <= 3 || !params.environment.weatherSystem) {
       this.skyManager = new SkyManagerOld(this, params.environment.skyCloud, this.publicPath);
     } else {
       this.skyManager = new SkyManager(

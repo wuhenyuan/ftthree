@@ -184,8 +184,8 @@ class EffectManager {
 
       ssr: cfg => {
         // if (cfg?.enable) {
-        this.addNormalPass(cfg.enable);
-        this.addSsrDepthPass();
+        // this.addNormalPass(cfg.enable);
+        // this.addSsrDepthPass();
         this.addSsrEffect(cfg);
         // }
       },
@@ -1469,8 +1469,8 @@ class EffectManager {
 
   addSsrEffect(opts) {
     const effect = new SSREffect(this._camera, {
-      depthBuffer: this._passes.depthSSRPass.texture,
-      normalBuffer: this._passes.normalSsrPass.texture,
+      // depthBuffer: this._passes.depthSSRPass.texture,
+      // normalBuffer: this._passes.normalSsrPass.texture,
       width: this.domElement.clientWidth,
       height: this.domElement.clientHeight,
       scene: this._objectManager.modelLayer,
@@ -1488,7 +1488,7 @@ class EffectManager {
     this.ssrThickness = opts.thickness;
     this.ssrMaxDistance = opts.maxDistance;
     if (opts.enable) {
-      this._effectList.push(this._passes.depthSSRPass);
+      // this._effectList.push(this._passes.depthSSRPass);
       // this._effectList.push(this._passes.normalSsrPass);
       this._effectList.push(this._passes.ssrPass);
     }
