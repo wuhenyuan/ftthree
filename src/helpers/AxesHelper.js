@@ -12,8 +12,9 @@ export default class AxesHelper extends BaseHelper {
     this.node = new Axes(this._size);
     this.node.renderOrder = this.rendererOrder;
     this.visible = false;
-    this._position = [0, 0, 0];
+    this._position = [0, 1, 0];
     this.ignoreRaycast = true;
+    this.node.position.setY(0.2);
   }
 
   set size(value) {
