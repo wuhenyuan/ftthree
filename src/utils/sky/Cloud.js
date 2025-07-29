@@ -527,7 +527,7 @@ export default class Cloud extends EventDispatcher {
       cloudReflection.uniforms.cameraPos.value = this._sky._captureCameraPosition;
       cloudReflection.uniforms.cameraTarget.value = this._sky._captureCameraTarget;
       cloudReflection.uniforms.cameraFov.value = MathUtils.degToRad(this._sky._captureCamerafov);
-      cloudReflection.uniforms.cameraUp.value = this._sky._cameraUp;
+      cloudReflection.uniforms.cameraUp.value = this._sky._captureCameraUpVector;
 
       // this.updateCloudOptionUniforms(cloudTrace.uniforms);
       // this._sky.atmosphere.updateScatteringUniforms(cloudTrace.uniforms);

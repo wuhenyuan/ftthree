@@ -482,6 +482,43 @@ export default class Sky extends EventDispatcher {
     return this._capturedCubeTexture.texture;
   }
 
+  /**自定义捕获 */
+  setBeforeCustomCapture(
+    curCameraPosition,
+    curCameraTarget,
+    curCameraUpVector,
+    curCameraFov,
+    curResolution
+  ) {
+    this._backupCameraPosition = this._captureCameraPosition;
+    this._backupCameraTarget = this._captureCameraTarget;
+    this._backupCameraUpVector = this._captureCameraUpVector;
+    this._backupCameraFor = this._captureCamerafov;
+    this._backupResolution = this._captureResolution;
+    this._isAllowUpdateCaptureCameraTarget = true;
+
+    // this._backupCameraResolution = this.;
+    this._renderForCapture = true;
+    this._captureCameraPosition = curCameraPosition;
+    this._captureCameraTarget = curCameraTarget;
+    this._captureCameraUpVector = curCameraUpVector;
+    this._captureCamerafov = curCameraFov;
+    this._captureResolution = curResolution;
+    this.cloud.switch();
+  }
+
+  /**自定义捕获 */
+  resetAfterCustomCapture() {
+    this._renderForCapture = false;
+    this._captureCameraPosition = this._backupCameraPosition;
+    this._captureCameraTarget = this._backupCameraTarget;
+    this._captureCameraUpVector = this._backupCameraUpVector;
+    this._captureCamerafov = this._backupCameraFor;
+    this._isAllowUpdateCaptureCameraTarget = false;
+    this._captureResolution = this._backupResolution;
+    this.cloud.reset();
+  }
+
   isDynamic() {
     return this._type === Sky.SKY_DYNAMIC;
   }
@@ -612,8 +649,7 @@ export default class Sky extends EventDispatcher {
     const zNUp = new Vector3(0, 0, 1);
     let faceIndex = 0;
     const updateCubeCapture = () => {
-      // return;
-      if (!this._renderForCapture) return;
+      if (!this._renderForCapture || this._isAllowUpdateCaptureCameraTarget) return;
       switch (faceIndex) {
         case 0:
           // this._captureCameraTarget = this._captureCameraPosition.add();

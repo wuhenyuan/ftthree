@@ -68,9 +68,11 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
       bufferSamples = 8,
       planeNormal = new Vector3(0, 0, 1)
     } = {},
+    app,
     bloomComposer
   ) {
     super();
+    this.app = app;
 
     this.defines = {
       ...this.defines,
@@ -316,6 +318,18 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     this.gl.state.buffers.depth.setMask(true);
     if (!this.gl.autoClear) this.gl.clear();
 
+    const app = this.app;
+    // 兼容动态天空盒
+    if (app.sky.sky && app.sky.enabled) {
+      const vector2 = new Vector2(1024, 1024);
+      app.sky.sky.setBeforeCustomCapture(
+        this.virtualCamera.position,
+        this.target,
+        this.virtualCamera.up,
+        this.virtualCamera.fov,
+        vector2
+      );
+    }
     this.gl.render(this.scene, this.virtualCamera);
 
     if (this.hasBlur) {
@@ -326,7 +340,10 @@ class MeshReflectorMaterial extends MeshStandardMaterial {
     this.gl.shadowMap.autoUpdate = currentShadowAutoUpdate;
     this.parent.visible = true;
     this.gl.setRenderTarget(null);
-
+    // 兼容动态天空盒
+    if (app.sky.sky && app.sky.enabled) {
+      app.sky.sky.resetAfterCustomCapture();
+    }
     // this.readyToBloom();
   }
 

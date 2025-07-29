@@ -128,7 +128,8 @@ export default class MirrorStyle extends StandardStyle {
           // planeNormal: normal, // new Vector3(0, 1, 0) // 反射平面 根据模型设置对应平面
           bufferSamples: 8,
           depthToBlurRatioBias: 0.5
-        }
+        },
+        this.object.app
         // this.editor?.viewer?.composer?.bloomComposer
       );
 
