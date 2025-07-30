@@ -138,11 +138,10 @@ export default class ObjectManager {
     this.gaussianSplattingLayerV2 = new Group();
     this.gaussianSplattingLayerV2.name = 'gaussianSplattingLayerV2';
     this.app.scene.add(this.gaussianSplattingLayerV2);
-   
-
     // 孪生图标图层
     this.twinIconLayer = new Group();
     this.twinIconLayer.name = 'twinIconLayer';
+    this.twinIconLayer._hasDom = true;
     this.css3dLayer.add(this.twinIconLayer);
     // 孪生面板图层
     this.twinPanelIconLayer = new Group();
@@ -609,7 +608,7 @@ export default class ObjectManager {
       el.cameraController = null;
       el._draft = null;
       el.privateI = null;
-    })
+    });
     this.objectTree.clear();
     this.proxyTypes.clear();
     this.nodeTypes.clear();
