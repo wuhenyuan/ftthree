@@ -51,7 +51,7 @@ function darkenNonBloomed(bloomLayer, materials, beforeRenders) {
       } else {
         tObj.material = darkMaterial; // 2024.1.23 解决设置辉光后导致穿透问题
         tBeforeRenders[obj.uuid] = obj.onBeforeRender;
-        const oldBeforeRender = obj.onBeforeRender;
+        const oldBeforeRender = obj.onBeforeRender.bind(obj);
         tObj.onBeforeRender = (...args) => {
           // 解决部分模型穿透，透明贴图的面遮挡辉光等问题
           if (oldBeforeRender) {

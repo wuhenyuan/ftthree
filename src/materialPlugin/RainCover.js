@@ -297,16 +297,6 @@ export default class RainCover extends MaterialPluginBase {
 
         CUSTOM_FRAGMENT_NORMALMAP_AFTER: `
           #ifdef RAINCOVER
-            // // 构造 rippleNormal（z=1 朝上方向）
-            // vec3 rippleNormal = vec3(rippleOffset.x, rippleOffset.y, 1.0);
-            // rippleNormal = normalize(rippleNormal);
-
-
-            // // 设置一个阈值，只有积水强度较强才混入扰动
-            // float rippleMixFactor = smoothstep(0.5,1.0, pondingStrength_Ponding) * 0.8;
-
-            // // 混合扰动法线和原始法线
-            // normal = normalize(mix(normal, rippleNormal, rippleMixFactor));
 
             // 1. 构造扰动法线（z=1 表示默认朝上）
             vec3 rippleNormal = vec3(rippleOffset.x, rippleOffset.y, 1.0);
