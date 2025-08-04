@@ -1421,7 +1421,10 @@ class EffectManager {
     this.dofFocalDistance = opts.focalDistance;
 
     this.dofQuality = opts.quality;
-    this.dofFocalDistance = opts.focalDistance;
+    // 异步更新dof值，等待相机参数更新
+    setTimeout(() => {
+      this.dofFocalDistance = opts.focalDistance;
+    });
     if (opts.enable) {
       this._effectList.push(pass);
     }
