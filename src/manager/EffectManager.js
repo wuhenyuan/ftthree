@@ -1104,6 +1104,7 @@ class EffectManager {
           gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
 
         }`,
+      depthWrite: false,
       fragmentShader,
       defines: {}
     });
