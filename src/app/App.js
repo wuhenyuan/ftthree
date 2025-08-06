@@ -88,7 +88,7 @@ class App {
     if (!dom) return this;
     // this.private = new WeakMap(); // 私有化获取
     this.sceneOpts = params;
-    const { environment } = this.sceneOpts;
+    const { environment, industrialModelMergeEnabled } = this.sceneOpts;
     /**
      * @description 版本号
      * @type {REVISION}
@@ -166,6 +166,8 @@ class App {
 
     this.raycasterManager = new RaycasterManager(this);
     this.objectManger = new ObjectManager(this);
+
+    this.objectManger.industrialModelMergeEnabled = industrialModelMergeEnabled;
 
     this.sceneObjs = {
       renderer: this.renderer,
@@ -265,7 +267,7 @@ class App {
       this.volumeLightRenderer.render();
       // if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
-      
+
       this.objectManger.css3dLayer.visible = false;
 
       if (this.EffectManager.enable) {
@@ -495,11 +497,11 @@ class App {
     return this.renderCamera.activeCamera;
   }
 
-   /**
-    * @description 初始化阴影刷新率
-    * @param {object} renderer - 渲染器
-    */
-   initShadowRefreshRate(renderer) {
+  /**
+   * @description 初始化阴影刷新率
+   * @param {object} renderer - 渲染器
+   */
+  initShadowRefreshRate(renderer) {
     if (renderer !== undefined && renderer.shadowRefreshRate !== undefined) {
       this.on(
         _sceneLoadingEvent.type,
@@ -698,8 +700,8 @@ class App {
 
     console.time();
 
-    const {checkShaderErrors} = this.renderer.debug;
-    const {matrixWorldAutoUpdate} = this.scene;
+    const { checkShaderErrors } = this.renderer.debug;
+    const { matrixWorldAutoUpdate } = this.scene;
     this.renderer.debug.checkShaderErrors = false;
     this.scene.matrixWorldAutoUpdate = false;
 
@@ -707,7 +709,7 @@ class App {
       if (params.loading) params.loading(res);
 
       if (res.progress > 0.9) {
-         this.scene.matrixWorldAutoUpdate = matrixWorldAutoUpdate;
+        this.scene.matrixWorldAutoUpdate = matrixWorldAutoUpdate;
       }
 
       if (res.progress === 1) {
