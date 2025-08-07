@@ -12,17 +12,50 @@ export default class LayerProxy extends BaseProxy {
   }
 
   add(object) {
-    super.add(object);
-    if (object.node && this.node) {
-      this.node.add(object.node);
-      if (object.isInstanced) {
-        object.node.updateMatrixWorld(true);
 
-        if (object.node.isIndustrialModelNode && object.node.industrialModelMergeEnabled) {
-          // object.node.updateInstance2();
-          object.node.setInstance2Matrix(object.node.proxyGroup.instancId, object.node.proxyGroup.matrix);
+    // super.add(object);
+    // if (object.node && this.node) {
+    //   this.node.add(object.node);
+    //   if (object.isInstanced) {
+    //     object.node.updateMatrixWorld(true);
+
+    //     if (object.node.isIndustrialModelNode && object.node.industrialModelMergeEnabled) {
+    //       // object.node.updateInstance2();
+    //       object.node.setInstance2Matrix(object.node.proxyGroup.instancId, object.node.proxyGroup.matrix);
+    //     } else {
+    //       object.node.updateInstance();
+    //     }
+    //   }
+    // }  
+
+    let objectArray = object;
+    if (!BaseUtils.isArray(object)) {
+      objectArray = [object];
+    }
+
+    for (let i = 0; i < objectArray.length; i++) {
+      const obj = objectArray[i];
+      super.add(obj);
+      
+      if (obj.node && this.node) {
+        if (this.node.isGroupNode) {
+          this.node.add(obj.node, i === objectArray.length - 1);
         } else {
-          object.node.updateInstance();
+          this.node.add(obj.node);
+        }
+        
+        if (obj.isInstanced) {
+          obj.node.updateMatrixWorld(true);
+
+          if (obj.node.isIndustrialModelNode && obj.node.industrialModelMergeEnabled) {
+            // object.node.updateInstance2();
+            obj.node.setInstance2Matrix(
+              obj.node.proxyGroup.instancId,
+              obj.node.proxyGroup.matrix
+            );
+          } else {
+            obj.node.updateInstance();
+          }
         }
       }
     }
@@ -79,10 +112,21 @@ export default class LayerProxy extends BaseProxy {
 
     const count = children.length;
     let currentCount = 0;
+    const { sceneInitializing } = this.app;
+    let objects = [];
     const _complete = obj => {
       currentCount++;
-      if (obj) this.add(obj);
+      if (!sceneInitializing) {
+        if (obj) this.add(obj);
+      } else {
+        objects.push(obj);
+      }
+
       if (currentCount === count) {
+        if (sceneInitializing) {
+          this.add(objects);
+          objects = [];
+        }
         if (complete) complete();
       }
       if ('isCompleted' in this.node) this.node.isCompleted = currentCount === count;

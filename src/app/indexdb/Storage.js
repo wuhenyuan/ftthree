@@ -1,7 +1,7 @@
 import { openDB, deleteDB } from 'idb';
 
 const name = 'EditorStorage';
-const version = 2.0;
+const version = 3.0;
 /**
  * https://github.com/jakearchibald/idb#examples
  * indexedDB存储
@@ -51,15 +51,23 @@ export default class Storage {
     }
 }
 
+// 浏览器存储仓库名
+export const StoreNames = [`modelStates`, `textureStates`, `modelStatesTwinLine`];
+
 /**
  * @param contentType
  */
 export function getStoreName(contentType) {
     let storeName;
     if (contentType === 'model/gltf' || contentType === 'model/gltf-binary' || contentType === 'model/fbx' || contentType === 'model/FBX') {  // MODEL
-      storeName = 'modelStates';
+      // eslint-disable-next-line prefer-destructuring
+      storeName = StoreNames[0];
+    } else if ( contentType === 'model/gltf-twinLine' || contentType === 'model/gltf-binary-twinLine') {
+      // eslint-disable-next-line prefer-destructuring
+      storeName = StoreNames[2];
     } else { // img
-      storeName = 'textureStates';
+      // eslint-disable-next-line prefer-destructuring
+      storeName = StoreNames[1];
     }
 
     return storeName;

@@ -102,6 +102,12 @@ export default class ObjectManager {
     this.groupLayer.name = 'groupLayer';
     this.app.scene.add(this.groupLayer);
 
+    // 工业组图层
+    this.industrialUnitGroupLayer = new Group();
+    this.industrialUnitGroupLayer._skipUpdateMatrixWorld = true; // 跳过工业模型的矩阵自动更新改为手动更新
+    this.industrialUnitGroupLayer._skipTraverse = true; // 跳过渲染遍历
+    this.app.scene.add(this.industrialUnitGroupLayer);
+
     this.intsanceLayer = new Group();
     this.app.scene.add(this.intsanceLayer);
 
@@ -157,11 +163,14 @@ export default class ObjectManager {
     // 场景初始化结束后再更新实例内容
     setTimeout(() => {
       this.app.one(_sceneInitializedEvent.type, () => {
-        this.industrialModelLayer.traverse(el => {
-          if (el.isIndustrialModelNode && this.industrialModelMergeEnabled) {
-            el.updateInstance2();
-          }
-        });
+        if (this.industrialModelMergeEnabled) {
+          this.industrialModelLayer.children.forEach(el => {
+            if (el.isIndustrialModelNode && !el.instance._signalUpdate) {
+              el.updateInstance2();
+              el.instance._signalUpdate = true; // 标记需要更新
+            }
+          });
+        }
       });
     });
   }
@@ -456,7 +465,11 @@ export default class ObjectManager {
       this.skyLayer.add(object.node);
     } else if (object.isGroup) {
       // object.node.objectManager = this;
-      this.groupLayer.add(object.node);
+      if (object.isIndustrialUnit) {
+        this.industrialUnitGroupLayer.add(object.node);
+      } else {
+        this.groupLayer.add(object.node);
+      }
     } else if (object.isLayer) {
       this.layer.add(object.node);
     } else if (object.is3dTiles) {
@@ -521,7 +534,7 @@ export default class ObjectManager {
       el.cameraController = null;
       el._draft = null;
       el.privateI = null;
-    })
+    });
 
     this.objectTree.clear();
     this.proxyTypes.clear();

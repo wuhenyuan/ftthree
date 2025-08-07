@@ -6,7 +6,7 @@ import FbxLayer from '../loadService/FbxLayer';
 import DxfLayer from '../loadService/dxf/DxfLayer';
 import TileSetLayer from '../loadService/TileSetLayer';
 import GuassianSplattingLayer from '../loadService/GaussianSplattingLayer';
-import { ObjectUtils, BaseUtils } from '../utils';
+import { ObjectUtils, BaseUtils, MathTool } from '../utils';
 import LoadingProgressManager from './LoadingProgressManager';
 import AutomationMerge from '../utils/AutomationMerge';
 
@@ -62,7 +62,7 @@ class LoaderManager {
 
   loadFiles() {}
 
-  load(url, source = '', size, mergeGlb = false) {
+  load(url, sourceURL = '', size, mergeGlb = false) {
     // debugger;
     let _url = url;
     let extension;
@@ -77,7 +77,7 @@ class LoaderManager {
     } else if (_url.indexOf(`base64`) !== -1) {
       extension = 'base64';
     } else {
-      extension = ObjectUtils.utilsGetFileType(source || _url);
+      extension = ObjectUtils.utilsGetFileType(sourceURL || _url);
     }
 
     if (this._cache.get(cacheKey)) {
@@ -140,12 +140,22 @@ class LoaderManager {
         }
         this.glbLoader.__queue++;
 
+        const rules = {};
+        if (mergeGlb && this.app.industrialRules.rules[sourceURL]) {
+          const rotation = MathTool.anglesToRadians(this.app.industrialRules.rules[sourceURL].rotation.slice(0, 3));
+          const { position } = this.app.industrialRules.rules[sourceURL].originRule;
+          rules.rotation = rotation;
+          rules.position = position;
+        }
         result = this.glbLoader.addGltfModelAsync(_url, {
           onProgress,
           onLoad,
           onDecrypted,
           onError,
-          merge: mergeGlb
+          merge: mergeGlb,
+          industrialRules: rules.position && rules.rotation ? rules: null,
+          sourceURL,
+          db: this.app.indexdb
         });
         break;
       }

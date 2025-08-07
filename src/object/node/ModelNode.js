@@ -11,7 +11,7 @@ import {
   BufferAttribute
 } from 'three';
 import { InstancedMesh2 } from '@three.ez/instanced-mesh';
-// import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import BaseNode from './BaseNode';
 import { AnimationType } from '../../enum';
 import { ObjectUtils, BaseUtils } from '../../utils';
@@ -24,8 +24,11 @@ const _v3 = new Vector3(1, 1, 1);
 export const materialCache = {};
 
 let instances = [];
+let _accuIndex = 0;
 
 // window.instances = instances;
+
+const _scheduler = new IdleTaskScheduler(500, 10, 1); // 帧调度器
 
 export default class ModelNode extends BaseNode {
   static type = 'Model';
@@ -44,7 +47,7 @@ export default class ModelNode extends BaseNode {
       }
     });
 
-    this._scheduler = new IdleTaskScheduler(3000); // 帧调度器
+    // this._scheduler = new IdleTaskScheduler(3000); // 帧调度器
   }
 
   set renderer(value) {
@@ -273,7 +276,7 @@ export default class ModelNode extends BaseNode {
       if (el.isInstancedMesh2) {
         el.maxVisibleDistance = value;
       }
-    })
+    });
   }
 
   get maxVisibleDistance() {
@@ -294,16 +297,35 @@ export default class ModelNode extends BaseNode {
 
     model.updateMatrixWorld(true);
 
-    let allDistance = 0; let i = 0;
+    instancedGroup.originalScene = model.originalScene || model;
+
+    let allDistance = 0;
+    let i = 0;
     model.traverse(el => {
       if (el.isMesh) {
-        const g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+        // const g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+        const g = el.geometry;
         // g.computeBoundingBox();
         const instancedMesh = new InstancedMesh2(g, el.material, {
           capacity: 1,
           renderer: this.renderer
         });
- 
+
+        // el.matrixWorld.decompose(
+        //   instancedMesh.position,
+        //   instancedMesh.quaternion,
+        //   instancedMesh.scale
+        // );
+
+        // instancedMesh.updateMatrixWorld(true);
+
+        // if (instancedMesh.material.map) {
+        //   instancedMesh.material.mapAsync = instancedMesh.map;
+        //   instancedMesh.material.map = null;
+        // }
+
+        // instancedMesh.raycastOnlyFrustum = true;
+
         instancedMesh.castShadow = true;
         instancedMesh.receiveShadow = true;
 
@@ -331,15 +353,52 @@ export default class ModelNode extends BaseNode {
       }
     });
 
-    if (allDistance)
-      this._maxVisibleDistance = allDistance / i;
-    else
-      this._maxVisibleDistance = Infinity;
+    if (allDistance) this._maxVisibleDistance = allDistance / i;
+    else this._maxVisibleDistance = Infinity;
     wMatrix.decompose(this.position, this.quaternion, this.scale);
 
     this.instance = instancedGroup;
     instancedGroup.instancCount = 0;
     instancedGroup.instanceMatrix = [];
+
+    this.instance.visible = false;
+    // if (_accuIndex < 10) {
+    //   _accuIndex += 1;
+    //   this.instance._accuIndex = _accuIndex;
+    //   if (_accuIndex) {
+    //     // _accuIndex === 1
+    //     _scheduler.addTask(() => {
+    //       this.renderer.compileAsync(this.instance, this.camera, this.scene).then(() => {
+    //         this.instance.visible = true;
+    //       });
+    //     });
+    //   }
+    // }
+
+    // if (this._maxVisibleDistance < 16) {
+    //   this.instance._accuIndex = 1;
+    //   _scheduler.addTask(() => {
+    //       this.renderer.compileAsync(this.instance, this.camera, this.scene).then(() => {
+    //         // this.instance.visible = true;
+
+    //         this.renderer = null;
+    //         this.camera = null;
+    //         this.scene = null;
+    //       });
+    //   });
+    // } else {
+      
+      // setTimeout(() => {
+      //   this.renderer.compileAsync(this.instance, this.camera, this.scene).then(() => {
+      //     // this.instance.visible = true;
+
+      //     this.renderer = null;
+      //     this.camera = null;
+      //     this.scene = null;
+      //   });
+      // }, 50);
+    // }
+    this.dispatchEvent({ type: 'createInstance2End'});
 
     return this.instance;
   }
@@ -552,10 +611,19 @@ export default class ModelNode extends BaseNode {
 
     if (validMatrixVisible.length === 0) {
       instance.visible = false;
-      // return;
     } else {
-      instance.visible = true;
+      // instance.visible = true;
+      // setTimeout(() => {
+      //   this.renderer.compileAsync(instance, this.camera, this.scene).then(() => {
+      //     this.instance.visible = true;
+      //     this.renderer = null;
+      //     this.camera = null;
+      //     this.scene = null;
+      //   });
+      // }, 100);
     }
+
+    // app.objects.intsanceLayer.visible = false;
 
     instance.traverse(el => {
       if (!el.isInstancedMesh2) return;
@@ -564,7 +632,9 @@ export default class ModelNode extends BaseNode {
         el.addInstances(1, (obj, index) => {
           const mat = matrix.proxyGroup ? matrix.proxyGroup.matrixWorld : matrix;
           mat.decompose(obj.position, obj.quaternion, obj.scale);
-          this.setInstance2Visibility(index, matrix._visible);
+          if (instance.visible && validMatrixVisible.length > 0) {
+            this.setInstance2Visibility(index, matrix._visible);
+          }
         });
       } else {
         // 移除所有现有实例
@@ -575,15 +645,17 @@ export default class ModelNode extends BaseNode {
             : validMatrix[index];
 
           mat.decompose(obj.position, obj.quaternion, obj.scale);
-          this.setInstance2Visibility(index, validMatrix[index]._visible);
+          if (instance.visible && validMatrixVisible.length > 0) {
+            this.setInstance2Visibility(index, validMatrix[index]._visible);
+          }
         });
       }
 
-      // el.computeBVH({ getBBoxFromBSphere: true, accurateCulling: false });
-      el.computeBVH();
-
-      el.computeBoundingSphere();
-      el.computeBoundingBox();
+      setTimeout(() => {
+        el.computeBVH();
+        el.computeBoundingSphere();
+        el.computeBoundingBox();
+      });
     });
   }
 
@@ -595,25 +667,38 @@ export default class ModelNode extends BaseNode {
 
     if (!instance._signScheduled && visible && !instance.visible) {
       instance._signScheduled = true;
-      this._scheduler.addTask(() => {
-        setTimeout(() => {
+      // this._scheduler.addTask(() => {
+        // setTimeout(() => {
           instance.visible = true;
-          instances.push(instance);
-        }, 100);
-      });
+          // instances.push(instance);
+        // }, 100);
+      // });
 
-      this._scheduler.setOnComplete(() => {
-        // console.log(`Complete`);
-        instances.forEach(el => {
-          el._signScheduled = null;
-        });
-        instances = [];
-      });
+      // this._scheduler.setOnComplete(() => {
+      //   // console.log(`Complete`);
+      //   instances.forEach(el => {
+      //     el._signScheduled = null;
+      //   });
+      //   instances = [];
+      // });
+
+      // this.renderer.compileAsync(instance, this.camera, this.scene).then(() => {
+      //   instance.visible = true;
+
+      //   this.renderer = null;
+      //   this.camera = null;
+      //   this.scene = null;
+      // });
     }
+
+    // instance.visible = true;
+    // this.renderer.compileAsync(instance, this.camera, this.scene);
 
     instance.traverse(el => {
       if (!el.isInstancedMesh2) return;
-      el.setVisibilityAt(id, visible);
+      if (el.availabilityArray[id * 2] !== visible) {
+        el.setVisibilityAt(id, visible);
+      }
     });
   }
 

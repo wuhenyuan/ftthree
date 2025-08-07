@@ -83,7 +83,7 @@ export default class Base {
     if (Array.isArray(value)) {
       const target = this.getTarget();
 
-      const pos = this._position;
+      const pos = this._position || target.position.toArray();
 
       // 更新根节点位置
       target.position.set(...value);
@@ -309,7 +309,7 @@ export default class Base {
   set rotation(value) {
     if (Array.isArray(value)) {
       const target = this.getTarget();
-      const rotation = this._rotation;
+      const rotation = this._rotation || MathTool.radiansToAngles(target.rotation.toArray()).slice(0, 3);
       target.rotation.set(...MathTool.anglesToRadians(value.slice(0, 3)));
       this._rotation = [...value];
 
@@ -404,7 +404,7 @@ export default class Base {
   set scale(value) {
     if (Array.isArray(value)) {
       const target = this.getTarget();
-      const scale = this._scale;
+      const scale = this._scale || target.scale.toArray();
       target.scale.set(...value);
       this._scale = [...value];
 

@@ -31,20 +31,10 @@ export function guessContentType(url) {
 export default class Indexdb {
   constructor(opts) {
     this.app = opts.app;
-
-    // // 示例使用
-    // const blob = new Blob(['Hello, world!'], { type: 'text/plain' });
-    // const url = URL.createObjectURL(blob);
-    // console.log('Generated URL:', url);
   }
 
   async resolveMedia(url, name) {
-    // const absoluteUrl = new URL(url, window.location).href;
-
-    // const absoluteUrl = this.getAccessibleUrl(url);
-
     const cacheKey = `${url}`;
-    // const cacheKey = index;
 
     if (resolveMediaCache.has(cacheKey)) return resolveMediaCache.get(cacheKey);
 
@@ -59,7 +49,7 @@ export default class Indexdb {
         contentType === CommonKnownContentTypes.fbx ||
         contentType === CommonKnownContentTypes.FBX
       ) {
-        const dbCache = await this.app.sceneStorage.get(accessibleUrl, 'modelStates');
+        const dbCache = await this.app.sceneStorage.get(accessibleUrl, this.getDBStoreName(contentType));
         if (dbCache && dbCache.body) {
           const url1 = URL.createObjectURL(dbCache.body);
           return { accessibleUrl: url1, contentType, size: dbCache.size };
@@ -70,20 +60,15 @@ export default class Indexdb {
           name,
           contentType
         );
-        // console.log(accessibleUrl, 11111111);
-        // console.log(files.data.url, 2222222222);
         return { accessibleUrl: files.data.url, contentType, size: files.data.size };
-        // eslint-disable-next-line no-else-return
-      } else {
-        return { accessibleUrl, contentType };
-      }
+      } 
+      return { accessibleUrl, contentType };
+      
     })();
 
     resolveMediaCache.set(cacheKey, request);
 
     return request;
-    // if (url.startsWith('http')) return { accessibleUrl: url };
-    // return { accessibleUrl: this.publicPath + url };
   }
 
   getAccessibleUrl(url) {
@@ -137,21 +122,29 @@ export default class Indexdb {
 
     if (IDBStorageEnabled && status === 200) {
       // 是否启动本地浏览器存储
-      const storeName = getStoreName(contentType);
-      this.app.sceneStorage.set(
-        src,
-        {
-          body: blob,
-          size: blob.size,
-          date: new Date()
-          // title: name
-        },
-        storeName
-      );
+      this.setIndexDBResult(src, blob, contentType);
     }
 
     // eslint-disable-next-line consistent-return
     return fileMap;
+  }
+
+  getDBStoreName(contentType) {
+    return getStoreName(this.app.objectManger.industrialModelMergeEnabled ? contentType : `${contentType  }-twinLine`);
+  }
+
+  setIndexDBResult(key, blob, contentType) {
+    const storeName = this.getDBStoreName(contentType);
+    this.app.sceneStorage.set(
+      key,
+      {
+        body: blob,
+        size: blob.size,
+        date: new Date()
+        // title: name
+      },
+      storeName
+    );
   }
 
   clear() {

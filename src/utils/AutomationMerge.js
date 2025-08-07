@@ -11,9 +11,13 @@ import {
   Group,
   BufferGeometry,
   BufferAttribute,
-  NearestFilter
+  NearestFilter,
+  Vector3,
+  Euler
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
+import Box3Mixin from '../object/box/Box3Mixin';
+import ObjectUtils from './ObjectUtils';
 
 export default class AutomationMerge {
   static workerPool = new WorkerPool();
@@ -36,19 +40,21 @@ export default class AutomationMerge {
     return this;
   }
 
-  static init() {
+  static init(publicPath) {
     if (this.initialized || !this.enabled) return Promise.resolve(null);
     // 贴图合并
 
+    this.setWorkerLimit(Math.max(navigator?.hardwareConcurrency - 4, 4) || 4);
+
     const jsContent = new FileLoader().loadAsync(
-      `${this.app.publicPath ? `${this.app.publicPath}version-test/assets/scene/handmadeLine` : 'public'
+      `${publicPath ? `${publicPath}version-test/assets/scene/handmadeLine` : 'public'
       }/worker/maxrects-packer.js`
-    // `worker/maxrects-packer.js`
+      // `worker/maxrects-packer.js`
     );
 
     // three
     const threeJsContent = new FileLoader().loadAsync(
-      `${this.app.publicPath ? `${this.app.publicPath}version-test/assets/scene/handmadeLine` : 'public'
+      `${publicPath ? `${publicPath}version-test/assets/scene/handmadeLine` : 'public'
       }/worker/three.min.js`
       // `worker/three.min.js`
     );
@@ -57,9 +63,8 @@ export default class AutomationMerge {
 
     // 合并类
     const bufferGeometryUtilsJsContent = new FileLoader().loadAsync(
-      `${this.app.publicPath ? `${this.app.publicPath}version-test/assets/scene/handmadeLine` : 'public'
+      `${publicPath ? `${publicPath}version-test/assets/scene/handmadeLine` : 'public'
       }/worker/BufferGeometryUtils.js`
-
       // `worker/BufferGeometryUtils.js`
     );
 
@@ -227,7 +232,7 @@ export default class AutomationMerge {
   }
 
   // 核心执行内容
-  static _execute(object3d) {
+  static _execute(object3d, industrialRules, indexdbKey, db) {
     const textures = [];
     // 使用贴图的数据
     // eslint-disable-next-line prefer-const
@@ -236,9 +241,10 @@ export default class AutomationMerge {
     };
     // 无贴图的数据
     let noneMaptransferData = [];
-    const transparentTransferData = new Map();
+    const texturedOrTransparentGeometries = new Map();
     let transferList = [];
     object3d.updateMatrixWorld(true);
+    // const sides = {};
     object3d.traverse(el => {
       if (el.isMesh) {
         // if (!el.material.map || el.material.map.isFillTexture) {
@@ -250,9 +256,9 @@ export default class AutomationMerge {
         if ((el.material.transparent && el.material.opacity < 1.0) || el.material.map) {
           // if (el.material.transparent && el.material.opacity < 1.0) {
           const geo = el.geometry.clone().applyMatrix4(el.matrixWorld);
-          if (!transparentTransferData.has(el.material))
-            transparentTransferData.set(el.material, []);
-          transparentTransferData.get(el.material).push(geo);
+          if (!texturedOrTransparentGeometries.has(el.material))
+            texturedOrTransparentGeometries.set(el.material, []);
+          texturedOrTransparentGeometries.get(el.material).push(geo);
         } else if (!el.material.map) {
           // 无贴图对象
           const [transferList2, transferData2] = saveTransferData(
@@ -264,6 +270,8 @@ export default class AutomationMerge {
               transferList.push(el2);
             }
           });
+
+          // sides[el.material.side] = (el.material.side || 0) + 1;
 
           transferData2.color = el.material.color.toArray();
           transferData2.alpha = el.material.opacity;
@@ -299,12 +307,28 @@ export default class AutomationMerge {
       }
     });
 
-    const transparentMeshes = [];
+    // console.log(sides);
+    // // 统计使用何种面渲染
+    // let side = 2;
+    // if ((sides[2] && sides[0] && (sides[2] < sides[0])) || !sides[2]) { 
+    //   side = 0;
+    // }
+
+    const texturedOrTransparentMeshes = [];
     // 透明对象单独合并
-    transparentTransferData.forEach((geos, material) => {
+    texturedOrTransparentGeometries.forEach((geos, material) => {
       const geo = mergeGeometries(geos);
       const mesh = new Mesh(geo, material);
-      transparentMeshes.push(mesh);
+      // 存在规则统一自动化合并后处理，避免后续多次计算boxLocal
+      if (industrialRules) {
+        // mesh.rotation.set(...industrialRules.rotation);
+        // mesh.boxLocal = new Box3Mixin(new Vector3(0,0,0), new Vector3(1,1,1));
+        mesh._resetOriginal(new Vector3().fromArray(industrialRules.position), new Euler().fromArray(industrialRules.rotation));
+      }
+      // mesh.rotation.set(0, 0, 0);
+      ObjectUtils.utilsSetBoxLocal(mesh);
+      mesh.userData.boxLocal = [mesh.boxLocal.min.toArray(), mesh.boxLocal.max.toArray()];
+      texturedOrTransparentMeshes.push(mesh);
     });
 
     const input = [];
@@ -325,7 +349,10 @@ export default class AutomationMerge {
     const ctx = canvas.getContext('2d');
 
     const lodPending = this.workerPool
-      .postMessage({ type: 'execute', input, transferData, noneMaptransferData }, transferList)
+      .postMessage(
+        { type: 'execute', input, transferData, noneMaptransferData, industrialRules },
+        transferList
+      )
       .then(res => {
         // eslint-disable-next-line no-shadow
         const { packingRects, atlasWidth, atlasHeight } = res.data;
@@ -444,27 +471,61 @@ export default class AutomationMerge {
         }
 
         if (transferData2) {
-          const geometry = createGeometryFromWorkerData(transferData2, BufferGeometry, BufferAttribute);
+          const geometry = createGeometryFromWorkerData(
+            transferData2,
+            BufferGeometry,
+            BufferAttribute
+          );
 
-          const material = packingRects ? this.material.clone() : this.materialNoneMap;
+          if (industrialRules) {
+            // 标记已经在worker线程处理的模型原点问题
+            geometry.sginResetOriginal = true;
+          }
+
+          const material = packingRects ? this.material: this.materialNoneMap.clone();
           material._isMergeMaterial = true;
+          // material.side = side;
           material.onBeforeCompile = this.onBeforeCompile.bind(material);
           const mesh = new Mesh(geometry, material);
+          // 保存包围盒信息
+          if (transferData2.boxLocal) {
+            mesh.boxLocal = new Box3Mixin(
+              new Vector3().fromArray(transferData2.boxLocal.min),
+              new Vector3().fromArray(transferData2.boxLocal.max)
+            );
+            mesh.boxLocal.__id = 123;
+
+            mesh.userData.boxLocal = [mesh.boxLocal.min.toArray(), mesh.boxLocal.max.toArray()];
+          }
+
           if (packingRects) mesh.material.map = texture;
 
           group.add(mesh);
         }
 
         group.name = 'mergeGroup';
-        for (let i = 0; i < transparentMeshes.length; i++) {
-          group.add(transparentMeshes[i]);
+        for (let i = 0; i < texturedOrTransparentMeshes.length; i++) {
+          group.add(texturedOrTransparentMeshes[i]);
         }
 
         // eslint-disable-next-line no-const-assign
         transferData2 = null;
         noneMaptransferData = null;
-        transparentTransferData.clear();
+        texturedOrTransparentGeometries.clear();
         transferList = null;
+
+        // 添加标识
+        group.userData = {
+          signAutomationMerge: true,
+          sginResetOriginal: true
+        };
+
+        if (indexdbKey && db) {
+          ObjectUtils.utilsGLTFExporter(group, result => {
+            // 替换内容
+            db.setIndexDBResult(indexdbKey, result, 'model/gltf');
+          });
+        }
 
         return group;
       });
@@ -484,7 +545,6 @@ export default class AutomationMerge {
     return Math.pow(2, Math.ceil(Math.log(x) / Math.log(2)));
   }
 }
-
 
 // 保存buffer
 /**
@@ -654,7 +714,10 @@ function createGeometryFromWorkerData(data, BufferGeometryConstructor, BufferAtt
   }
 
   if (data.normal) {
-    geometry.setAttribute('normal', new BufferAttributeConstructor(data.normal.array, data.normal.itemSize));
+    geometry.setAttribute(
+      'normal',
+      new BufferAttributeConstructor(data.normal.array, data.normal.itemSize)
+    );
   }
 
   if (data.uv) {
@@ -669,7 +732,10 @@ function createGeometryFromWorkerData(data, BufferGeometryConstructor, BufferAtt
   }
 
   if (data.color) {
-    geometry.setAttribute('color', new BufferAttributeConstructor(data.color.array, data.color.itemSize));
+    geometry.setAttribute(
+      'color',
+      new BufferAttributeConstructor(data.color.array, data.color.itemSize)
+    );
   }
 
   if (data.atlasMetalRough) {
@@ -688,11 +754,15 @@ function createGeometryFromWorkerData(data, BufferGeometryConstructor, BufferAtt
 
 // worker任务
 AutomationMerge.WORKER = `function () {
-
   Object.assign(self, {
     BufferGeometry: THREE.BufferGeometry,
     BufferAttribute: THREE.BufferAttribute,
-  })
+    Mesh: THREE.Mesh,
+    Vector3: THREE.Vector3,
+    Box3: THREE.Box3,
+    Matrix4: THREE.Matrix4,
+    Euler: THREE.Euler,
+  });
 
   // eslint-disable-next-line no-restricted-globals
   self.addEventListener('message', function (e) {
@@ -703,7 +773,7 @@ AutomationMerge.WORKER = `function () {
         // console.log('init');
         break;
       case 'execute':
-        const { input, transferData, noneMaptransferData } = message;
+        const { input, transferData, noneMaptransferData, industrialRules } = message;
         const packer = new MaxRectsPacker.MaxRectsPacker(4096 * 2, 4096 * 2, 16);
         packer.addArray(input);
 
@@ -716,7 +786,11 @@ AutomationMerge.WORKER = `function () {
             for (let i = 0; i < geoData.length; i++) {
               addUVTransform(geoData[i], r, packer.bins[0].width, packer.bins[0].height);
 
-              const geo = createGeometryFromWorkerData(geoData[i], self.BufferGeometry, self.BufferAttribute);
+              const geo = createGeometryFromWorkerData(
+                geoData[i],
+                self.BufferGeometry,
+                self.BufferAttribute
+              );
               addCustomAttributes(geo, geoData[i], true, self.BufferAttribute);
               geometries.push(geo);
             }
@@ -732,9 +806,13 @@ AutomationMerge.WORKER = `function () {
             geoData.uv = null;
           }
 
-          const geo = createGeometryFromWorkerData(geoData, self.BufferGeometry, self.BufferAttribute);
+          const geo = createGeometryFromWorkerData(
+            geoData,
+            self.BufferGeometry,
+            self.BufferAttribute
+          );
           addCustomAttributes(geo, geoData, false, self.BufferAttribute);
-          if (!geo.hasAttribute("uv") && packer.bins.length) {
+          if (!geo.hasAttribute('uv') && packer.bins.length) {
             geo.setAttribute(
               'uv',
               new BufferAttribute(new Float32Array(geoData.position.count * 2).fill(0.0), 2)
@@ -745,9 +823,10 @@ AutomationMerge.WORKER = `function () {
         }
 
         // eslint-disable-next-line no-case-declarations
-        let transferList2; let transferData2;
+        let transferList2;
+        let transferData2;
         if (geometries.length) {
-          [transferList2, transferData2] = merge(geometries);
+          [transferList2, transferData2] = merge(geometries, industrialRules);
         }
 
         postMessage(
@@ -787,10 +866,6 @@ AutomationMerge.WORKER = `function () {
 
     for (let i = 0; i < vertexCount; i++) {
       const baseIndex = i * 4;
-      // array[baseIndex + 0] = uScale;
-      // array[baseIndex + 1] = vScale;
-      // array[baseIndex + 2] = uOffset;
-      // array[baseIndex + 3] = vOffset;
 
       array[baseIndex + 0] = uOffset;
       array[baseIndex + 1] = vOffset;
@@ -806,9 +881,76 @@ AutomationMerge.WORKER = `function () {
     };
   }
 
-
-  function merge(geometries) {
+  function merge(geometries, industrialRules) {
     const mergeGeo = mergeGeometries(geometries);
-    return saveTransferData(mergeGeo);
+
+    if (industrialRules && industrialRules.rotation && industrialRules.position) {
+      const mesh = new self.Mesh(mergeGeo);
+      // mesh.rotation.set(...industrialRules.rotation);
+      _resetOriginal(mesh, new self.Vector3().fromArray(industrialRules.position), new Euler().fromArray(industrialRules.rotation));
+    }
+
+    const boxLocal = new Box3().setFromBufferAttribute(mergeGeo.attributes.position);
+    const [transferList, transferData] = saveTransferData(mergeGeo);
+    transferData.boxLocal = {
+      min: boxLocal.min.toArray(),
+      max: boxLocal.max.toArray(),
+    }
+    return [transferList, transferData];
   }
+
+  function _resetOriginal(object, point, rotation) {
+    object.updateMatrixWorld(true);
+    let m4;
+    object.traverse(el => {
+      if (el.geometry && !el.geometry.sginResetOriginal) {
+        m4 = el.matrixWorld;
+        if (rotation) {
+          m4 = utilsMultiplies(m4, new Matrix4().makeRotationFromEuler(rotation));
+        }
+
+        el.geometry.applyMatrix4(m4);
+
+        el.geometry.translate(-point.x, -point.y, -point.z);
+
+        el.geometry.applyMatrix4(el.matrixWorld.clone().invert());
+        el.geometry.computeBoundingBox();
+        el.geometry.computeBoundingSphere();
+
+        el.geometry.sginResetOriginal = true;
+      }
+
+      el.boxLocal = null;
+    });
+    
+    return object;
+  }
+
+    function utilsMultiply(matrix1, matrix2, target) {
+      const _target = target || new Matrix4();
+      _target.multiplyMatrices(matrix2, matrix1);
+      return _target;
+    }
+
+    function utilsMultiplies() {
+      const result = new Matrix4();
+      if (arguments[0] && arguments[0].length) {
+        const count = arguments[0].length;
+        if (count >= 2) {
+          this.utilsMultiply(arguments[0][0], arguments[0][1], result);
+  
+          for (let i = 2; i < count; i++) result.multiplyMatrices(arguments[0][i], result);
+        }
+      } else {
+        const count = arguments.length;
+  
+        if (count >= 2) {
+          this.utilsMultiply(arguments[0], arguments[1], result);
+  
+          for (let i = 2; i < count; i++) result.multiplyMatrices(arguments[i], result);
+        }
+      }
+  
+      return result;
+    }
 }`;

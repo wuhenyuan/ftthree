@@ -61,6 +61,7 @@ export default class Box3Mixin extends Box3 {
    * @param includeTest
    */
   setFromObjectEX(object, excludeTest, includeTest) {
+    // return this.set(new Vector3(0, 0, 0), new Vector3(1, 1, 1));
     this.makeEmpty();
 
     let i;
@@ -98,6 +99,10 @@ export default class Box3Mixin extends Box3 {
 
       if (obj.geometry && obj.type.indexOf('Line') === -1) geometry = obj.geometry;
       else geometry = undefined;
+
+      if (obj.userData.boxLocal) {
+        obj.boxLocal = new Box3Mixin(new Vector3().fromArray(obj.userData.boxLocal[0]), new Vector3().fromArray(obj.userData.boxLocal[1]));
+      }
 
       if (obj.boxLocal && !obj.boxLocal.isEmpty()) {
         this.union(obj.boxLocal.clone().applyMatrix4(obj.matrixWorld));

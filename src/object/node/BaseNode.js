@@ -1,9 +1,11 @@
 import { Object3D, Material, Mesh, Vector3, Scene, Matrix4, Group } from 'three';
 import { OBB } from 'three/examples/jsm/math/OBB';
 import { computeBoundsTree } from 'three-mesh-bvh';
+// eslint-disable-next-line import/no-cycle
 import NodeMixin from './NodeMixin';
 import { BaseUtils, ObjectUtils } from '../../utils';
 import { _onAfterRenderEvent, _onBeforeRenderEvent } from '../../events';
+
 
 /**
  * object3d检查是否已经创建代理对象方法
@@ -203,17 +205,19 @@ Object3D.prototype._hasName = function (name) {
  *
  * @param point
  */
-Object3D.prototype._resetOriginal = function (point) {
+Object3D.prototype._resetOriginal = function (point, rotation) {
+  if (this.userData.sginResetOriginal || this.children[0]?.userData?.sginResetOriginal) {
+    return this;
+  }
   this.updateMatrixWorld(true);
-
+  let m4;
   this.traverse(el => {
-    if (el.geometry && !el.geometry._sgin) {
-      // if (!el.geometry._original) {
-      //   el.geometry._original = el.geometry;
-      // }
-      // el.geometry.dispose();
-
-      el.geometry.applyMatrix4(el.matrixWorld);
+    if (el.geometry && !el.geometry.sginResetOriginal) {
+      m4 = el.matrixWorld;
+      if (rotation) {
+        m4 = ObjectUtils.utilsMultiplies(m4, new Matrix4().makeRotationFromEuler(rotation));
+      }
+      el.geometry.applyMatrix4(m4);
 
       el.geometry.translate(-point.x, -point.y, -point.z);
 
@@ -221,10 +225,13 @@ Object3D.prototype._resetOriginal = function (point) {
       el.geometry.computeBoundingBox();
       el.geometry.computeBoundingSphere();
 
-      el.geometry._sgin = true;
-    }
+      el.geometry.sginResetOriginal = true;
+      el.boxLocal = null;
+    } 
 
-    el.boxLocal = null;
+    if (!el.geometry) {
+      el.boxLocal = null;
+    }
   });
   return this;
 };

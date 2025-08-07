@@ -25,6 +25,7 @@ import { EPS, DirectY } from '../constants';
 import Box3Mixin from '../object/box/Box3Mixin';
 import BaseUtils from './BaseUtils';
 import { _onBeforeRenderEvent } from '../events';
+// import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 
 const _v3 = new Vector3();
 
@@ -201,6 +202,15 @@ class ObjectUtils {
   static utilsDisposeNode(obj) {
     if (!obj || obj._isDisposed) return;
     obj._isDisposed = true;
+
+    if (obj.dispose) {
+      try { obj.dispose(); } catch (e) { console.warn("obj.dispose error", e); }
+    }
+  
+    if (obj.disposeBVH) {
+      try { obj.disposeBVH(); } catch (e) { console.warn("obj.disposeBVH error", e); }
+    }
+
     if (obj.geometry && !obj.isSprite) {
       // Sprite共用几何体，在非刷新浏览器情况下需保留Sprite Geometry
       const { geometry } = obj;
@@ -251,8 +261,6 @@ class ObjectUtils {
     if (obj.animationMixer) this.utilsDisposeAnimation(obj.animationMixer, obj);
 
     if (obj.userData) obj.userData = {};
-
-    if (obj.isInstancedMesh) obj.dispose();
 
     if (obj.__clear) obj.__clear();
 
@@ -375,6 +383,9 @@ class ObjectUtils {
     //   }
     // }
     object.traverse(obj => {
+      if (obj.userData.boxLocal) {
+        obj.boxLocal = new Box3Mixin(new Vector3().fromArray(obj.userData.boxLocal[0]), new Vector3().fromArray(obj.userData.boxLocal[1]));
+      }
       if (!obj.boxLocal || obj.boxLocal.isEmpty()) {
         const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
         obj.boxLocal = box;
@@ -396,6 +407,8 @@ class ObjectUtils {
     const _box3 = box3 || new Box3Mixin();
 
     return _box3.setFromObjectLocal(object, withScale, withRotation, excludeTest, includeTest);
+
+    // return new Box3Mixin(new Vector3(0, 0, 0), new Vector3(1, 1, 1));
   }
 
   /**
@@ -1184,11 +1197,11 @@ class ObjectUtils {
     const areaFun = (p0, p1, p2) => {
       const area =
         p0[0] * p1[1] +
-        p1[0] * p2[1] +
-        p2[0] * p0[1] -
-        p1[0] * p0[1] -
-        p2[0] * p1[1] -
-        p0[0] * p2[1] || 0.0;
+          p1[0] * p2[1] +
+          p2[0] * p0[1] -
+          p1[0] * p0[1] -
+          p2[0] * p1[1] -
+          p0[0] * p2[1] || 0.0;
       return area / 2;
     };
 
@@ -1538,8 +1551,41 @@ class ObjectUtils {
 
     return null;
   }
-}
 
-// window.ObjectUtils = ObjectUtils;
+  
+  // /**
+  //  * 将object3d导出为gltf格式
+  //  *
+  //  * @param object object3d
+  //  * @param onDone 回调函数，导出完成后调用
+  //  */
+  // static async utilsGLTFExporter(object, onDone) {
+  //   const gltfExporter = new GLTFExporter();
+  //   gltfExporter.parse(
+  //     object,
+  //     function (result) {
+  //       // if (result instanceof ArrayBuffer) {
+  //       //   saveArrayBuffer(result, 'scene.glb');
+  //       // } else {
+  //       //   const output = JSON.stringify(result, null, 2);
+  //       //   console.log(output);
+  //       //   saveString(output, 'scene.gltf');
+  //       // }
+  //       const blob = new Blob( [ result ], { type: 'application/octet-stream' } );
+  //       onDone(blob);
+  //     },
+  //     function (error) {
+  //       console.log('An error happened during parsing', error);
+  //     },
+  //     {
+  //       trs: true,
+  //       onlyVisible: true,
+  //       binary: true,
+  //       maxTextureSize: 2048,
+  //       embedImages: true
+  //     }
+  //   );
+  // }
+}
 
 export default ObjectUtils;

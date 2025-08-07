@@ -56,4 +56,4 @@ export default class Viewer {
   }
 }
 
-window.Viewer = Viewer;
+// window.Viewer = Viewer;

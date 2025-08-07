@@ -11,9 +11,10 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader';
 // eslint-disable-next-line import/extensions
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { LoadingManager } from 'three';
+import { LoadingManager, Mesh, BoxGeometry, MeshStandardMaterial, Vector3 } from 'three';
 import GLTFInstancingExtension from './EXT_mesh_gpu_instancing';
 import AutomationMerge from '../utils/AutomationMerge';
+import Box3Mixin from '../object/box/Box3Mixin';
 // import { decryptUrlToBlob } from '../utils/decryptModel';
 
 /**
@@ -64,27 +65,46 @@ class GlbLayer {
    * @param {Function} onProgress - 加载进程回调
    * @param {Function} onDecrypted - 解密成功回调，传入解密的blob
    * @param {Function} onError - 加载失败回调
-   * @param {Boolean} merge - 是否自动化合并
+   * @param {Boolean} merge - 是否自动化合并几何体
+   * @param {Object} industrialRules - 是否存在工业规则
+   * @param {string} sourceURL - 工业规则的来源地址
+   * @param {boolean} db - 是否使用indexdb存储
    */
-  addGltfModel(url, key, config, callback, onProgress, onDecrypted, onError, merge = false) {
-    // decryptUrlToBlob(url)
-    //   .then(blob => {
-    // onDecrypted?.(blob);
-    // const newUrl = URL.createObjectURL(blob);
+  addGltfModel(
+    url,
+    key,
+    config,
+    callback,
+    onProgress,
+    onDecrypted,
+    onError,
+    merge = false,
+    industrialRules,
+    sourceURL = '',
+    db
+  ) {
     this.gltfLoader.load(
       url,
       obj => {
         const { scene, animations } = obj;
+        scene.updateMatrixWorld(true);
         if (merge) {
-          AutomationMerge.init().then(() => {
-            AutomationMerge._execute(scene, this.renderer).then(group => {
-              // eslint-disable-next-line no-param-reassign
-              group.name = key;
-              // eslint-disable-next-line no-param-reassign
-              group.userData.config = config;
-              callback(group);
+          if (!scene.userData?.signAutomationMerge && !scene.children[0]?.userData?.signAutomationMerge) {
+            AutomationMerge.init(this.publicPath).then(() => {
+              AutomationMerge._execute(scene, industrialRules, sourceURL, db).then(group => {
+                // eslint-disable-next-line no-param-reassign
+                group.name = key;
+                // eslint-disable-next-line no-param-reassign
+                group.userData.config = config;
+                group.originalScene = scene;
+                callback(group);
+              });
             });
-          });
+          } else {
+            scene.name = key;
+            scene.userData.config = config;
+            callback(scene, animations);
+          }
         } else {
           scene.name = key;
           scene.userData.config = config;
@@ -96,14 +116,6 @@ class GlbLayer {
         console.error(error);
       }
     );
-    // })
-    // .catch(e => {
-    //   if (e.message === '404') {
-    //     onError?.();
-    //   } else {
-    //     console.log(e);
-    //   }
-    // });
   }
 
   /**
@@ -113,6 +125,11 @@ class GlbLayer {
    * @param {Function} params.onProgress - 模型加载进程回调
    * @param params
    * @param {Function} params.onDecrypted - 模型解密成功回调
+   * @param {Function} params.onError - 模型加载失败回调
+   * @param {Boolean} params.merge - 是否自动化合并几何体
+   * @param {Object} params.industrialRules - 是否存在工业规则
+   * @param {string} params.sourceURL - 工业规则的来源地址
+   * @param {boolean} params.db - 是否使用indexdb存储
    * @returns {Promise}
    */
   addGltfModelAsync(url, params) {
@@ -132,7 +149,10 @@ class GlbLayer {
           // 加载失败不阻塞其他模型加载
           // resolve({});
         },
-        params.merge
+        params.merge,
+        params.industrialRules,
+        params.sourceURL,
+        params.db
       );
     });
   }

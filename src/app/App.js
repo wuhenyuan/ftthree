@@ -67,7 +67,7 @@ import { _onBeforeRenderEvent, _sceneLoadingEvent } from '../events';
 import VolumeLightRenderer from '../object/node/light/volumeLight/VolumeLightRenderer';
 import DomRenderer from '../object/node/dom/DomRenderer';
 // import { CSS3DRendererZindex } from '../constants';
-import Storage from './indexdb/Storage';
+import Storage, { StoreNames } from './indexdb/Storage';
 import Indexdb from './indexdb/Indexdb';
 import Performance from './Performance';
 import { darkenNonBloomed, restoreMaterial, createLayer } from '../pass/bloom/unrealBloom';
@@ -151,7 +151,7 @@ class App {
     /**
      * @description indexdb缓存
      */
-    this.sceneStorage = new Storage(['modelStates', 'textureStates']);
+    this.sceneStorage = new Storage(StoreNames);
     this.indexdb = new Indexdb({ app: this });
 
     // 是否启动剖切渲染
@@ -700,10 +700,12 @@ class App {
 
     console.time();
 
-    const { checkShaderErrors } = this.renderer.debug;
-    const { matrixWorldAutoUpdate } = this.scene;
+    const {checkShaderErrors} = this.renderer.debug;
+    const {matrixWorldAutoUpdate} = this.scene;
+    const { enabled } = this.renderer.shadowMap;
     this.renderer.debug.checkShaderErrors = false;
     this.scene.matrixWorldAutoUpdate = false;
+    // this.renderer.shadowMap.enabled = false; // 禁用阴影贴图，避免加载时触发阴影贴图更新
 
     const loading = res => {
       if (params.loading) params.loading(res);
@@ -714,13 +716,46 @@ class App {
 
       if (res.progress === 1) {
         mergeMap.clear();
+
         this.sceneInitializing = false;
+
         // 触发app初始化结束后事件
-        this.events.emitSceneInitializedEvent();
+        // this.events.emitSceneInitializedEvent();
 
         this.renderer.debug.checkShaderErrors = checkShaderErrors;
 
+        // this.renderer.shadowMap.enabled = enabled; // 恢复阴影贴图设置
+        // this.shadowManager.needsUpdate = true;
+
+        // this.renderer.shadowMap.enabled = true;
+
+        // let needsCompile = 0;
+        // let currCompile = 0;
+        // this.objectManger.intsanceLayer.children.forEach(el => { 
+        //   if (!el.visible && !el._accuIndex) {
+        //     needsCompile++;
+        //     // this.renderer.compileAsync(el, this.activeCamera, this.scene).then(() => {
+        //       setTimeout(() => {
+        //         el.visible = true;
+        //         currCompile++;
+        //         console.log(currCompile, needsCompile);
+        //         if (currCompile === needsCompile) {
+        //             this.events.emitSceneInitializedEvent();
+        //             console.timeEnd();
+        //         }
+        //       }, 500)  
+        //     // })
+        //   }
+            
+        //  })
+
+        //  if (!needsCompile) {
+          this.events.emitSceneInitializedEvent();
         console.timeEnd();
+        //  }
+                
+
+
       }
     };
 

@@ -124,10 +124,11 @@ class GroupNode extends BaseNode {
 
   /**
    * @description 添加子节点
-   * @param {*} object
+   * @param {*} object 子节点
+   * @param
    * @returns
    */
-  add(object) {
+  add(object, needsUpdatePosition) {
     if (object.parent && object.parent.isGroupNode) return; // 已经成组的限制再次成组
     if (object.isNode) {
       object.block_removed_event = true; // 中断删除事件标志
@@ -137,11 +138,19 @@ class GroupNode extends BaseNode {
     ObjectUtils.utilsArrayAddNode(this.__children, object);
     if (object.isNode) {
       ObjectUtils.utilsSetBoxLocal(object);
-      // 新增节点更新组原点
-      this.updatePosition();
+      if (needsUpdatePosition) {
+        // 新增节点更新组原点
+        this.updatePosition();
+      }
     }
-    // 子节点矩阵变换更新组原点
-    this.getTarget(object).addEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
+    if (needsUpdatePosition) {
+      // 子节点矩阵变换更新组原点
+      this.getTarget(object).addEventListener(
+        _transformEvent.type,
+        this.boundUpdatePositionHandler
+      );
+    }
+
     // 组嵌套组的情况，组包围盒更新 逐层往上更新包围盒
     if (object.isGroupNode) {
       object.addEventListener(_updateBoxLocalEvent.type, () => {
@@ -149,7 +158,6 @@ class GroupNode extends BaseNode {
         this.updatePosition({ emitChange: false, forceUpdate: false });
       });
     }
-    
   }
 
   /**
@@ -174,7 +182,10 @@ class GroupNode extends BaseNode {
       // delete object.groupParent;
       object.groupParent = undefined;
     }
-    this.getTarget(object).removeEventListener(_transformEvent.type, this.boundUpdatePositionHandler);
+    this.getTarget(object).removeEventListener(
+      _transformEvent.type,
+      this.boundUpdatePositionHandler
+    );
   }
 
   getUnionBox(children, box) {
@@ -202,9 +213,9 @@ class GroupNode extends BaseNode {
    * @param updateData
    * @description 组员发生变化时更新组原点
    */
-  updatePosition(event = { emitChange: true , forceUpdate: true, isInterceptUpdate: false }) {
+  updatePosition(event = { emitChange: true, forceUpdate: true, isInterceptUpdate: false }) {
     // isInterceptUpdate=true 事件拦截更新，避免死循环
-    if (event && event.isInterceptUpdate) return; 
+    if (event && event.isInterceptUpdate) return;
     const children = this.__children;
     const box = new Box3Mixin();
 

@@ -136,9 +136,16 @@ export default class ModelProxy extends EffectProxy {
         return;
       }
 
-      const { scene, animations } = await this.app.loader.load(accessibleUrl, url, size, this.app.objects.industrialModelMergeEnabled && this.isIndustrialModel);
+      const { scene, animations } = await this.app.loader.load(
+        accessibleUrl,
+        url,
+        size,
+        this.app.objects.industrialModelMergeEnabled && this.isIndustrialModel
+      );
 
-      scene._createUniqueName();
+      if (!this.isIndustrialModel) {
+        scene._createUniqueName();
+      }
 
       if (this._removed) {
         // 已被移除
@@ -164,7 +171,9 @@ export default class ModelProxy extends EffectProxy {
     if (this.useStyle) {
       // 可修改材质
       model.animations = [];
-      const clonedScene = cloneObject3D(model);
+      const clonedScene = cloneObject3D(
+        model
+      );
       clonedScene.animations = animations;
       this.node.model = clonedScene;
     } else {
@@ -179,7 +188,7 @@ export default class ModelProxy extends EffectProxy {
   // 没有动画的model取消动画更新 加快性能
   unloadUpdate() {
     if (this.signRegistUpdate && !this.node.animationMixer) {
-       this.app.animationManager.unload(this.animationKey);
+      this.app.animationManager.unload(this.animationKey);
     }
   }
 
