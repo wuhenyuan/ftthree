@@ -1,11 +1,12 @@
 /*
  * @Description:
  * @Autor: xjh
- * @Date: 2021-06-10 11:50:24
+ * @D
+ te: 2021-06-10 11:50:24
  * @LastEditors: wenrongz 2920356983@qq.com
  * @LastEditTime: 2023-04-19 15:52:08
  */
-import { Layers, ShaderMaterial } from 'three';
+import { Layers, ShaderMaterial, MeshBasicMaterial } from 'three';
 import { Layers as LayersEnum } from '../../enum';
 import ObjectUtils from '../../utils/ObjectUtils';
 
@@ -13,13 +14,22 @@ import ObjectUtils from '../../utils/ObjectUtils';
 let hideLayer;
 /** 是否遮挡辉光 */
 let hideObjMap;
-// const darkMaterial = new MeshBasicMaterial({ color: 'black' });
-const darkMaterial = new ShaderMaterial({
-  fragmentShader: `
-  void main() {
-  gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); // RGBA: 黑+不透明
-}`
-});
+const darkMaterial = new MeshBasicMaterial({ color: 'black' });
+// const darkMaterial = new ShaderMaterial({
+//   vertexShader: /* glsl */ `
+//     attribute mat4 instanceMatrix;
+//     void main() {
+//       // 位置变换
+//       vec4 worldPosition = instanceMatrix * vec4(position, 1.0);
+//       gl_Position = projectionMatrix * modelViewMatrix * worldPosition;
+
+//     }
+//   `,
+//   fragmentShader: `
+//   void main() {
+//   gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); // RGBA: 黑+不透明
+// }`
+// });
 /**
  * @description 存储当前网格对象材质
  * @param bloomLayer

@@ -63,6 +63,29 @@ export default class LayerProxy extends BaseProxy {
   }
 
   /**
+   * @description 设置/获取对象是否不遮挡泛光
+   * @param {boolean} value - 是否不遮挡泛光， 默认值为false，即遮挡辉光
+   */
+  set disableBloomOcclusion(value) {
+    const _value = BaseUtils.parseBoolean(value);
+    if (_value === this._disableBloomOcclusion || !this.node) return;
+    this._disableBloomOcclusion = value;
+    if (!this.app.EffectManager._passes.bloomPass) return;
+    if (_value) {
+      this.node.layers.enable(LayerEnum.disableBloomOcclusion);
+    } else {
+      this.node.layers.disable(LayerEnum.disableBloomOcclusion);
+    }
+    this.children.forEach(el => {
+      el.disableBloomOcclusion = value;
+    });
+  }
+
+  get disableBloomOcclusion() {
+    return this._disableBloomOcclusion;
+  }
+
+  /**
    *  序列化方法
    */
   serialize() {}
@@ -79,6 +102,8 @@ export default class LayerProxy extends BaseProxy {
       if (data.complete) data.complete(this);
       if (this.node) {
         this.resetProperty('isAO', data);
+        // 强制不遮挡
+        this.resetProperty('disableBloomOcclusion', { disableBloomOcclusion: false });
       }
     };
     const error = () => {
