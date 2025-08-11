@@ -270,8 +270,8 @@ export default class RainCover extends MaterialPluginBase {
                 pondingStrength_Ponding = rainCoverStrength == 0.0 ? 0.0 : ( 0.2 + 0.8 * pondingStrength_Ponding );
 
                 // ==============================涟漪扰动==============================
-                vec2 rippleUV = vCoverWorldPosition.xz * 0.8; // 比如让坐标和世界坐标绑定（比例可调）
-                vec2 rippleOffset = computeRippleNormal(rippleUV, vCoverWorldPosition) * pondingStrength_Ponding * 0.4;
+                // vec2 rippleUV = vCoverWorldPosition.xz * 0.8; // 比如让坐标和世界坐标绑定（比例可调）
+                // vec2 rippleOffset = computeRippleNormal(rippleUV, vCoverWorldPosition) * pondingStrength_Ponding * 0.4;
 
                 // ===============================没有涟漪扰动==============================
                 // 获取地面基础颜色
@@ -293,44 +293,44 @@ export default class RainCover extends MaterialPluginBase {
                 metalnessFactor  = mix( metalnessFactor ,0.8, pondingStrength_Ponding );
                 material.roughness = mix( material.roughness, 0.0, pondingStrength_Ponding);
               #endif
-        `,
-
-        CUSTOM_FRAGMENT_NORMALMAP_AFTER: `
-          #ifdef RAINCOVER
-
-            // 1. 构造扰动法线（z=1 表示默认朝上）
-            vec3 rippleNormal = vec3(rippleOffset.x, rippleOffset.y, 1.0);
-            rippleNormal = normalize(rippleNormal);
-
-            // 2. 限制最大偏离角度（例如 40°），避免法线翻过去
-            float maxAngle = radians(10.0);
-            float minZ = cos(maxAngle);  // 最小 z 分量
-            rippleNormal.z = max(rippleNormal.z, minZ);
-            rippleNormal = normalize(rippleNormal);
-
-            // 3. 计算原始法线与扰动法线之间的对齐程度
-            float align = dot(normal, rippleNormal); // [-1,1]
-            float alignFactor = smoothstep(0.0, 0.3, align); // 0~0.3 范围内提升对齐时混合权
-
-            // 4. 混合比例根据积水强度和对齐程度动态控制
-            float rippleMixFactor = smoothstep(0.5, 1.0, pondingStrength_Ponding) * 0.8 * alignFactor;
-
-            // 最终混合法线
-            normal = normalize(mix(normal, rippleNormal, rippleMixFactor));
-
-            // === 背光补偿 ===
-             float facingUp = dot(normal, vec3(0.0, 1.0, 0.0));
-            float backLightFactor = smoothstep(0.0, 0.4, facingUp - 0.4); // 0~0.4 为过渡区域
-                // 仅在 ponding 强时补偿一点柔和亮度
-            float boost = pondingStrength_Ponding * backLightFactor;
-
-            vec3 backLightComp = vec3(0.08) * boost;  // 可调：增加或减少亮度
-
-            diffuseColor.rgb += backLightComp;
-
-          #endif
-
         `
+
+        // CUSTOM_FRAGMENT_NORMALMAP_AFTER: `
+        //   #ifdef RAINCOVER
+
+        //     // 1. 构造扰动法线（z=1 表示默认朝上）
+        //     vec3 rippleNormal = vec3(rippleOffset.x, rippleOffset.y, 1.0);
+        //     rippleNormal = normalize(rippleNormal);
+
+        //     // 2. 限制最大偏离角度（例如 40°），避免法线翻过去
+        //     float maxAngle = radians(10.0);
+        //     float minZ = cos(maxAngle);  // 最小 z 分量
+        //     rippleNormal.z = max(rippleNormal.z, minZ);
+        //     rippleNormal = normalize(rippleNormal);
+
+        //     // 3. 计算原始法线与扰动法线之间的对齐程度
+        //     float align = dot(normal, rippleNormal); // [-1,1]
+        //     float alignFactor = smoothstep(0.0, 0.3, align); // 0~0.3 范围内提升对齐时混合权
+
+        //     // 4. 混合比例根据积水强度和对齐程度动态控制
+        //     float rippleMixFactor = smoothstep(0.5, 1.0, pondingStrength_Ponding) * 0.8 * alignFactor;
+
+        //     // 最终混合法线
+        //     normal = normalize(mix(normal, rippleNormal, rippleMixFactor));
+
+        //     // === 背光补偿 ===
+        //      float facingUp = dot(normal, vec3(0.0, 1.0, 0.0));
+        //     float backLightFactor = smoothstep(0.0, 0.4, facingUp - 0.4); // 0~0.4 为过渡区域
+        //         // 仅在 ponding 强时补偿一点柔和亮度
+        //     float boost = pondingStrength_Ponding * backLightFactor;
+
+        //     vec3 backLightComp = vec3(0.08) * boost;  // 可调：增加或减少亮度
+
+        //     diffuseColor.rgb += backLightComp;
+
+        //   #endif
+
+        // `
       };
     }
   }
