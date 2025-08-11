@@ -190,6 +190,15 @@ class ObjectUtils {
   static utilsDisposeNode(obj) {
     if (!obj || obj._isDisposed) return;
     obj._isDisposed = true;
+
+    if (obj.dispose) {
+      try { obj.dispose(); } catch (e) { console.warn("obj.dispose error", e); }
+    }
+
+    if (obj.disposeBVH) {
+      try { obj.disposeBVH(); } catch (e) { console.warn("obj.disposeBVH error", e); }
+    }
+
     if (obj.geometry && !obj.isSprite) {
       // Sprite共用几何体，在非刷新浏览器情况下需保留Sprite Geometry
       const { geometry } = obj;
@@ -240,8 +249,6 @@ class ObjectUtils {
 
     if (obj.userData) obj.userData = {};
 
-    if (obj.isInstancedMesh) obj.dispose();
-
     if (obj.__clear) obj.__clear();
 
     if (obj.parent) obj.parent.remove(obj);
@@ -255,6 +262,7 @@ class ObjectUtils {
         }
       }
     }
+
 
     obj._model = null;
     obj.proxyGroup = null;

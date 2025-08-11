@@ -106,7 +106,7 @@ export default class Base {
 
       //   instancedMesh.instanceMatrix.needsUpdate = true;
       // }
-      const pos = this._position;
+      const pos = this._position || target.position.toArray();
 
       target.position.set(...value);
       this._position = [...value];
@@ -139,7 +139,8 @@ export default class Base {
       if (BaseUtils.isArray(pos)) pos[0] = value;
       target.position.x = Number(value);
 
-      if (!ObjectUtils.utilsFloatEqual(target.position.x, px)) this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.position.x, px))
+        this._dispatcTransformhEvent(target);
     }
   }
 
@@ -163,7 +164,8 @@ export default class Base {
       if (BaseUtils.isArray(pos)) pos[1] = value;
       target.position.y = Number(value);
 
-      if (!ObjectUtils.utilsFloatEqual(target.position.y, py)) this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.position.y, py))
+        this._dispatcTransformhEvent(target);
     }
   }
 
@@ -187,7 +189,8 @@ export default class Base {
       if (BaseUtils.isArray(pos)) pos[2] = value;
       target.position.z = Number(value);
 
-      if (!ObjectUtils.utilsFloatEqual(target.position.z, pz)) this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.position.z, pz))
+        this._dispatcTransformhEvent(target);
     }
   }
 
@@ -307,7 +310,7 @@ export default class Base {
   set rotation(value) {
     if (Array.isArray(value)) {
       const target = this.getTarget();
-      const rotation = this._rotation;
+      const rotation = this._rotation || MathTool.radiansToAngles(target.rotation.toArray()).slice(0, 3);
       target.rotation.set(...MathTool.anglesToRadians(value.slice(0, 3)));
       this._rotation = [...value];
 
@@ -334,7 +337,9 @@ export default class Base {
       if (BaseUtils.isArray(rotation)) rotation[0] = value;
       target.rotation.x = MathTool.angleToRadian(value);
 
-      if (!ObjectUtils.utilsFloatEqual(rotation[0], rx)) this._dispatcTransformhEvent(target);
+      
+      if (!ObjectUtils.utilsFloatEqual(rotation[0], rx))
+        this._dispatcTransformhEvent(target);
     }
   }
 
@@ -357,7 +362,8 @@ export default class Base {
       if (BaseUtils.isArray(rotation)) rotation[1] = value;
       target.rotation.y = MathTool.angleToRadian(value);
 
-      if (!ObjectUtils.utilsFloatEqual(rotation[1], ry)) this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(rotation[1], ry))
+        this._dispatcTransformhEvent(target);
     }
   }
 
@@ -380,7 +386,8 @@ export default class Base {
       if (BaseUtils.isArray(rotation)) rotation[2] = value;
       target.rotation.z = MathTool.angleToRadian(value);
 
-      if (!ObjectUtils.utilsFloatEqual(rotation[1], rz)) this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(rotation[2], rz))
+        this._dispatcTransformhEvent(target);
     }
   }
 
@@ -398,7 +405,7 @@ export default class Base {
   set scale(value) {
     if (Array.isArray(value)) {
       const target = this.getTarget();
-      const scale = this._scale;
+      const scale = this._scale || target.scale.toArray();
       target.scale.set(...value);
       this._scale = [...value];
 
@@ -424,7 +431,9 @@ export default class Base {
       if (BaseUtils.isArray(scale)) scale[0] = value;
       target.scale.x = Number(value);
 
-      if (!ObjectUtils.utilsFloatEqual(target.scale.x, sx)) this._dispatcTransformhEvent(target);
+      
+      if (!ObjectUtils.utilsFloatEqual(target.scale.x, sx))
+        this._dispatcTransformhEvent(target);
     }
   }
 
@@ -447,7 +456,8 @@ export default class Base {
       if (BaseUtils.isArray(scale)) scale[1] = value;
       target.scale.y = Number(value);
 
-      if (!ObjectUtils.utilsFloatEqual(target.scale.y, sy)) this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.scale.y, sy))
+        this._dispatcTransformhEvent(target);
     }
   }
 
@@ -470,7 +480,8 @@ export default class Base {
       if (BaseUtils.isArray(scale)) scale[2] = value;
       target.scale.z = Number(value);
 
-      if (!ObjectUtils.utilsFloatEqual(target.scale.z, sz)) this._dispatcTransformhEvent(target);
+      if (!ObjectUtils.utilsFloatEqual(target.scale.z, sz))
+        this._dispatcTransformhEvent(target);
     }
   }
 
