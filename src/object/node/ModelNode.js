@@ -23,12 +23,12 @@ const _v3 = new Vector3(1, 1, 1);
 // const mtl = new MeshStandardMaterial({ wireframe: false, vertexColors: true });
 export const materialCache = {};
 
-let instances = [];
-let _accuIndex = 0;
+// let instances = [];
+// let _accuIndex = 0;
 
-// window.instances = instances;
+// // window.instances = instances;
 
-const _scheduler = new IdleTaskScheduler(500, 10, 1); // 帧调度器
+// const _scheduler = new IdleTaskScheduler(500, 10, 1); // 帧调度器
 
 export default class ModelNode extends BaseNode {
   static type = 'Model';

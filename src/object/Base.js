@@ -385,7 +385,7 @@ export default class Base {
       if (BaseUtils.isArray(rotation)) rotation[2] = value;
       target.rotation.z = MathTool.angleToRadian(value);
 
-      if (!ObjectUtils.utilsFloatEqual(rotation[1], rz))
+      if (!ObjectUtils.utilsFloatEqual(rotation[2], rz))
       this._dispatchTransformhEvent(target);
     }
   }

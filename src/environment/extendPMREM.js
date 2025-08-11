@@ -120,6 +120,7 @@ class ExtendPMREM {
           const envMap = rt.texture;
           resolve({ envMap });
           texture.dispose();
+          texture.source.data = null;
           callback(envMap);
           this.equirectangularMapCache.set(path, rt);
         },
