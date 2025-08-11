@@ -21,11 +21,12 @@ import {
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial';
 import { Line2 } from 'three/examples/jsm/lines/Line2';
+// eslint-disable-next-line import/extensions
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { EPS, DirectY } from '../constants';
 import Box3Mixin from '../object/box/Box3Mixin';
 import BaseUtils from './BaseUtils';
 import { _onBeforeRenderEvent } from '../events';
-// import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 
 const _v3 = new Vector3();
 
@@ -1559,33 +1560,33 @@ class ObjectUtils {
   //  * @param object object3d
   //  * @param onDone 回调函数，导出完成后调用
   //  */
-  // static async utilsGLTFExporter(object, onDone) {
-  //   const gltfExporter = new GLTFExporter();
-  //   gltfExporter.parse(
-  //     object,
-  //     function (result) {
-  //       // if (result instanceof ArrayBuffer) {
-  //       //   saveArrayBuffer(result, 'scene.glb');
-  //       // } else {
-  //       //   const output = JSON.stringify(result, null, 2);
-  //       //   console.log(output);
-  //       //   saveString(output, 'scene.gltf');
-  //       // }
-  //       const blob = new Blob( [ result ], { type: 'application/octet-stream' } );
-  //       onDone(blob);
-  //     },
-  //     function (error) {
-  //       console.log('An error happened during parsing', error);
-  //     },
-  //     {
-  //       trs: true,
-  //       onlyVisible: true,
-  //       binary: true,
-  //       maxTextureSize: 2048,
-  //       embedImages: true
-  //     }
-  //   );
-  // }
+  static async utilsGLTFExporter(object, onDone) {
+    const gltfExporter = new GLTFExporter();
+    gltfExporter.parse(
+      object,
+      function (result) {
+        // if (result instanceof ArrayBuffer) {
+        //   saveArrayBuffer(result, 'scene.glb');
+        // } else {
+        //   const output = JSON.stringify(result, null, 2);
+        //   console.log(output);
+        //   saveString(output, 'scene.gltf');
+        // }
+        const blob = new Blob( [ result ], { type: 'application/octet-stream' } );
+        onDone(blob);
+      },
+      function (error) {
+        console.log('An error happened during parsing', error);
+      },
+      {
+        trs: true,
+        onlyVisible: true,
+        binary: true,
+        maxTextureSize: 2048,
+        embedImages: true
+      }
+    );
+  }
 }
 
 export default ObjectUtils;
