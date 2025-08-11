@@ -369,6 +369,14 @@ class ObjectUtils {
     //     obj.boxLocal = box;
     //   }
     // }
+
+    // 先计算mesh包围盒避免递推时多次重复计算
+    const objs = this.utilsGetObjects(object, o => o.geometry);
+    objs.forEach(obj => {
+      const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
+      obj.boxLocal = box;
+    })
+
     object.traverse(obj => {
       if (!obj.boxLocal || obj.boxLocal.isEmpty()) {
         const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
