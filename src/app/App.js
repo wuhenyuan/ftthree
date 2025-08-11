@@ -1012,7 +1012,7 @@ class App {
     this.volumeLightRenderer.resize(width, height);
     this.skyManager.resize(width, height);
     this.depthNormalRenderer.resize(width, height);
-    // this.EffectManager.setSize(width, height);
+    this.EffectManager.setSize(width, height);
     this.render();
   }
 
