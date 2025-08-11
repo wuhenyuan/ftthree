@@ -321,11 +321,8 @@ export default class AutomationMerge {
       const mesh = new Mesh(geo, material);
       // 存在规则统一自动化合并后处理，避免后续多次计算boxLocal
       if (industrialRules) {
-        // mesh.rotation.set(...industrialRules.rotation);
-        // mesh.boxLocal = new Box3Mixin(new Vector3(0,0,0), new Vector3(1,1,1));
         mesh._resetOriginal(new Vector3().fromArray(industrialRules.position), new Euler().fromArray(industrialRules.rotation));
       }
-      // mesh.rotation.set(0, 0, 0);
       ObjectUtils.utilsSetBoxLocal(mesh);
       mesh.userData.boxLocal = [mesh.boxLocal.min.toArray(), mesh.boxLocal.max.toArray()];
       texturedOrTransparentMeshes.push(mesh);
