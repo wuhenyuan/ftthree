@@ -54,10 +54,11 @@ export default class Simple3D {
         res => {
           if (res.progress === 1.0) {
             this.app.off(_sceneLoadingEvent.type, `sceneLoading_Simple3D`); // 移除事件绑定
-
-            if (params.positions && params.positions.length) {
-              this.updateCamera();
-            }
+            setTimeout(() => {
+              if (params.positions && params.positions.length) {
+                this.updateCamera();
+              }
+            }, 1000);
           }
         },
         'sceneLoading_Simple3D'
