@@ -199,7 +199,7 @@ class ObjectUtils {
       try { obj.disposeBVH(); } catch (e) { console.warn("obj.disposeBVH error", e); }
     }
 
-    if (obj.geometry && !obj.isSprite) {
+    if (obj.geometry && !obj.isSprite && !obj.isSparkRenderer) {
       // Sprite共用几何体，在非刷新浏览器情况下需保留Sprite Geometry
       const { geometry } = obj;
       geometry._isDisposed = true;

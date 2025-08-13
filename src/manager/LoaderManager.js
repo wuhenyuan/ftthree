@@ -38,6 +38,7 @@ class LoaderManager {
       renderer: app.renderer
     });
     app.scene.add(spark);
+    spark.isSparkRenderer = true;
 
     this.fileLoader = new FileLoader();
     this.textureLoader = new TextureLoader();
