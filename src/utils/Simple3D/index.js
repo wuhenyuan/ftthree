@@ -69,8 +69,7 @@ export default class Simple3D {
     this._enabled = !!value;
     if (value) {
       this.app.renderer.domElement.parentNode.parentNode.appendChild(this.domElement);
-      const rect = this.app.renderer.domElement.parentNode.getBoundingClientRect();
-      this.resize(rect.width, rect.height);
+      this.resize(this.app.size[0], this.app.size[1]);
     } else if (this.domElement) this.domElement.remove();
 
     if (this.change) {
