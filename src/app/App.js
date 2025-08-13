@@ -392,12 +392,13 @@ class App {
    */
   initSimple3D(params) {
     const { environment } = this.sceneOpts;
-    let initialModel = !params?.simple3D?.enabled;
+    let initialModel = !params.environment?.simple3DMode?.enabled;
     let effectManagerEnable = true;
-    let axesVisible = true;
+    // let axesVisible = true;
     const scope = this;
-    this.simple3D = new Simple3D(this, params?.simple3D, function () {
-      if (!initialModel && !this.simple3D.enabled) {
+    this.simple3D = new Simple3D(this, params.environment?.simple3DMode, function (simple3DEnabled) {
+      if (!initialModel && !simple3DEnabled) {
+        // 首次是轻3D显示切换成模型显示需加载环境与模型
         scope.initEnvironment(environment.envMap);
         scope.initObject({
           ...params,
@@ -407,18 +408,22 @@ class App {
         initialModel = true;
       }
 
-      if (scope.simple3D.enabled) {
+      if (simple3DEnabled) {
         scope.camera.enabled = false;
         scope.scene.children.forEach(obj => {
-          if (obj.name !== 'iconLayer') {
+          if (obj.name !== 'css3dLayer') {
             obj.__simple3DVisible = obj.visible;
             obj.visible = false;
           }
         });
         effectManagerEnable = scope.EffectManager.enable;
-        axesVisible = scope.helperManager.axes.visible;
+        // if (scope.helperManager) {
+        //   axesVisible = scope.helperManager.axes.visible;
+        //   scope.helperManager.axes.visible = false;
+        // }
+          
         scope.EffectManager.enable = false;
-        // scope.helperManager.axes.visible = false;
+      
         scope.renderer.domElement.parentNode.style.display = `none`;
         scope.CSS3DRenderer.domElement.style.zIndex = 1;
       } else {

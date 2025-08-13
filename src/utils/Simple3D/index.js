@@ -3,8 +3,7 @@ import { Vector3, Quaternion, Spherical } from 'three';
 export default class Simple3D {
   constructor(app, params = {}, change) {
     this.app = app;
-    this.enabled = !!params.enabled;
-    this.url = params.url;
+
 
     if (params.positions) this.positions = params.positions;
     if (params.target) this.target = params.target;
@@ -20,6 +19,11 @@ export default class Simple3D {
     this.domElement.style.backgroundRepeat = 'no-repeat';
     this.domElement.style.backgroundSize = `${rect.width * this.frames}px ${rect.height}px`;
     this.domElement.style.zIndex = 0;
+
+    if (change) this.change = change;
+
+    this.enabled = !!params.enabled;
+    this.url = this.app.publicPath + params.url;
 
     this.currentFrame = 0;
 
@@ -41,7 +45,7 @@ export default class Simple3D {
       return false;
     };
 
-    if (change) this.change = change;
+
 
     this.on();
   }
@@ -70,10 +74,11 @@ export default class Simple3D {
     if (value) {
       this.app.renderer.domElement.parentNode.parentNode.appendChild(this.domElement);
       this.resize(this.app.size[0], this.app.size[1]);
+
     } else if (this.domElement) this.domElement.remove();
 
     if (this.change) {
-      this.change();
+      this.change(this._enabled);
     }
   }
 
