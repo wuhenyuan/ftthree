@@ -1962,6 +1962,7 @@ class EffectManager {
     if (!this._passes.outlinePass && this._passes.outlinePass.effect[0]) return;
     if (!this.enableOutline) {
       this.enableOutline = true;
+      this.adjustPassEncodeOutput();
     }
     if (isClear) this._passes.outlinePass.outlineEffect.selection.clear();
     if (selectObj instanceof Object3D) {
