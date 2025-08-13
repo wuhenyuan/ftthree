@@ -1,9 +1,9 @@
 import { Vector3, Quaternion, Spherical } from 'three';
+import { _sceneLoadingEvent } from '../../events';
 
 export default class Simple3D {
   constructor(app, params = {}, change) {
     this.app = app;
-
 
     if (params.positions) this.positions = params.positions;
     if (params.target) this.target = params.target;
@@ -40,14 +40,29 @@ export default class Simple3D {
     this.boundPointerUpHandler = this.onPointerUp.bind(this);
     this.boundPointerCancelHandler = this.onPointerCancel.bind(this);
 
-    this.domElement.oncontextmenu = function(event) {
+    this.domElement.oncontextmenu = function (event) {
       event.preventDefault();
       return false;
     };
 
-
-
     this.on();
+
+    // 手动触发一次 避免图标错位
+    setTimeout(() => {
+      this.app.on(
+        _sceneLoadingEvent.type,
+        res => {
+          if (res.progress === 1.0) {
+            this.app.off(_sceneLoadingEvent.type, `sceneLoading_Simple3D`); // 移除事件绑定
+
+            if (params.positions && params.positions.length) {
+              this.updateCamera();
+            }
+          }
+        },
+        'sceneLoading_Simple3D'
+      );
+    });
   }
 
   on() {
@@ -74,7 +89,6 @@ export default class Simple3D {
     if (value) {
       this.app.renderer.domElement.parentNode.parentNode.appendChild(this.domElement);
       this.resize(this.app.size[0], this.app.size[1]);
-
     } else if (this.domElement) this.domElement.remove();
 
     if (this.change) {
@@ -140,13 +154,13 @@ export default class Simple3D {
         spherical.theta += delta;
 
         az.setFromSpherical(spherical);
-  
+
         az.applyQuaternion(quatInverse);
-  
+
         orbitControls.object.position.copy(target.clone().add(az));
         orbitControls.object.lookAt(target);
       }
-      
+
       positions.push(
         orbitControls.object.position.x,
         orbitControls.object.position.y,
