@@ -205,6 +205,11 @@ class ObjectUtils {
       geometry._isDisposed = true;
       geometry.dispose();
 
+      if (geometry.disposeBoundsTree) {
+         try { geometry.disposeBoundsTree(); } catch (e) { console.warn("geometry.disposeBoundsTree error", e); }
+      }
+
+
       if (geometry.index !== null) {
         geometry.index.array = null;
       }

@@ -759,11 +759,11 @@ class App {
    * 初始化加载器
    */
   initLoader() {
-    this.loaderManger = new LoaderManager(this);
+    this.loaderManager = new LoaderManager(this);
   }
 
   get loader() {
-    return this.loaderManger;
+    return this.loaderManager;
   }
 
   get input() {
