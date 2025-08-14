@@ -424,7 +424,7 @@ class App {
           
         scope.EffectManager.enable = false;
       
-        scope.renderer.domElement.parentNode.style.display = `none`;
+        scope.renderer.domElement.parentNode.style.visibility = `hidden;`;
         scope.CSS3DRenderer.domElement.style.zIndex = 1;
       } else {
         scope.camera.enabled = true;
@@ -436,7 +436,7 @@ class App {
         });
         scope.EffectManager.enable = effectManagerEnable;
         // scope.helperManager.axes.visible = axesVisible;
-        scope.renderer.domElement.parentNode.style.display = `block`;
+        scope.renderer.domElement.parentNode.style.visibility = `visible;`;
         scope.CSS3DRenderer.domElement.style.zIndex = 0;
       }
     });
