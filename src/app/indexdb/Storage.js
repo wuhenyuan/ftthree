@@ -1,7 +1,7 @@
 import { openDB, deleteDB } from 'idb';
 
 const name = 'EditorStorage';
-const version = 2.0;
+const version = 3.1;
 /**
  * https://github.com/jakearchibald/idb#examples
  * indexedDB存储
