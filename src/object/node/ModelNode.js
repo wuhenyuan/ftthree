@@ -11,13 +11,12 @@ import {
   BufferAttribute
 } from 'three';
 import { InstancedMesh2 } from '@three.ez/instanced-mesh';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import BaseNode from './BaseNode';
 import { AnimationType } from '../../enum';
 import { ObjectUtils, BaseUtils } from '../../utils';
 import { _transformEvent, _updateDraftPointsEvent } from '../../events';
 import DomNode from './dom/DomNode';
-import IdleTaskScheduler from '../../utils/IdleTaskScheduler';
+// import IdleTaskScheduler from '../../utils/IdleTaskScheduler';
 
 const _v3 = new Vector3(1, 1, 1);
 // const mtl = new MeshStandardMaterial({ wireframe: false, vertexColors: true });
@@ -25,10 +24,6 @@ export const materialCache = {};
 
 // let instances = [];
 // let _accuIndex = 0;
-
-// // window.instances = instances;
-
-// const _scheduler = new IdleTaskScheduler(500, 10, 1); // 帧调度器
 
 export default class ModelNode extends BaseNode {
   static type = 'Model';
@@ -303,28 +298,11 @@ export default class ModelNode extends BaseNode {
     let i = 0;
     model.traverse(el => {
       if (el.isMesh) {
-        // const g = el.geometry.clone().applyMatrix4(el.matrixWorld);
         const g = el.geometry;
-        // g.computeBoundingBox();
         const instancedMesh = new InstancedMesh2(g, el.material, {
           capacity: 1,
           renderer: this.renderer
         });
-
-        // el.matrixWorld.decompose(
-        //   instancedMesh.position,
-        //   instancedMesh.quaternion,
-        //   instancedMesh.scale
-        // );
-
-        // instancedMesh.updateMatrixWorld(true);
-
-        // if (instancedMesh.material.map) {
-        //   instancedMesh.material.mapAsync = instancedMesh.map;
-        //   instancedMesh.material.map = null;
-        // }
-
-        // instancedMesh.raycastOnlyFrustum = true;
 
         instancedMesh.castShadow = true;
         instancedMesh.receiveShadow = true;
@@ -362,43 +340,8 @@ export default class ModelNode extends BaseNode {
     instancedGroup.instanceMatrix = [];
 
     this.instance.visible = false;
-    // if (_accuIndex < 10) {
-    //   _accuIndex += 1;
-    //   this.instance._accuIndex = _accuIndex;
-    //   if (_accuIndex) {
-    //     // _accuIndex === 1
-    //     _scheduler.addTask(() => {
-    //       this.renderer.compileAsync(this.instance, this.camera, this.scene).then(() => {
-    //         this.instance.visible = true;
-    //       });
-    //     });
-    //   }
-    // }
-
-    // if (this._maxVisibleDistance < 16) {
-    //   this.instance._accuIndex = 1;
-    //   _scheduler.addTask(() => {
-    //       this.renderer.compileAsync(this.instance, this.camera, this.scene).then(() => {
-    //         // this.instance.visible = true;
-
-    //         this.renderer = null;
-    //         this.camera = null;
-    //         this.scene = null;
-    //       });
-    //   });
-    // } else {
-      
-      // setTimeout(() => {
-      //   this.renderer.compileAsync(this.instance, this.camera, this.scene).then(() => {
-      //     // this.instance.visible = true;
-
-      //     this.renderer = null;
-      //     this.camera = null;
-      //     this.scene = null;
-      //   });
-      // }, 50);
-    // }
-    this.dispatchEvent({ type: 'createInstance2End'});
+  
+    this.dispatchEvent({ type: 'createInstance2End' });
 
     return this.instance;
   }
@@ -612,7 +555,7 @@ export default class ModelNode extends BaseNode {
     if (validMatrixVisible.length === 0) {
       instance.visible = false;
     } else {
-      // instance.visible = true;
+      instance.visible = true;
       // setTimeout(() => {
       //   this.renderer.compileAsync(instance, this.camera, this.scene).then(() => {
       //     this.instance.visible = true;
@@ -661,38 +604,14 @@ export default class ModelNode extends BaseNode {
 
   // 设置实例化2物体的可见性
   setInstance2Visibility(id, visible) {
-    if (!this.sceneInitialized) return;
+    // if (!this.sceneInitialized) return;
     const { instance } = this;
     if (!instance) return;
 
     if (!instance._signScheduled && visible && !instance.visible) {
       instance._signScheduled = true;
-      // this._scheduler.addTask(() => {
-        // setTimeout(() => {
-          instance.visible = true;
-          // instances.push(instance);
-        // }, 100);
-      // });
-
-      // this._scheduler.setOnComplete(() => {
-      //   // console.log(`Complete`);
-      //   instances.forEach(el => {
-      //     el._signScheduled = null;
-      //   });
-      //   instances = [];
-      // });
-
-      // this.renderer.compileAsync(instance, this.camera, this.scene).then(() => {
-      //   instance.visible = true;
-
-      //   this.renderer = null;
-      //   this.camera = null;
-      //   this.scene = null;
-      // });
+      instance.visible = true;
     }
-
-    // instance.visible = true;
-    // this.renderer.compileAsync(instance, this.camera, this.scene);
 
     instance.traverse(el => {
       if (!el.isInstancedMesh2) return;
