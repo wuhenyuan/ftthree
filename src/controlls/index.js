@@ -1,3 +1,4 @@
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import CameraController from './CameraController';
 import TransformController from './TransformController';
 import NodeTransformAnimationControls from './NodeTransformAnimationControls';
@@ -11,5 +12,6 @@ export {
   NodeTransformAnimationControls,
   FirstPersonCameraController,
   MapCoordControls,
-  IndustrialModelController
+  IndustrialModelController,
+  OrbitControls
 };
