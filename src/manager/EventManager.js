@@ -406,16 +406,21 @@ export default class EventManager extends EventEmitter {
    * @param {boolean} once -只删除一次性监听器。
    */
   removeEventListener(event, fn, context, once) {
-    let _fn;
+    let _fn; let tag;
     if (BaseUtils.isString(fn) && (this.tags.has(fn) || this.tags.has(`${fn}${context?.uuid}`))) {
       if (context) {
-        _fn = this.tags.get(`${fn}${context.uuid}`);
+        tag = `${fn}${context.uuid}`;
+        _fn = this.tags.get(tag);
       } else {
-        _fn = this.tags.get(fn);
+         tag = fn;
+        _fn = this.tags.get(tag);
       }
     }
     // 根据标签删除
-    if (_fn) this.removeListener(this.getEventName(event, context), _fn, context, once);
+    if (_fn) {
+      this.removeListener(this.getEventName(event, context), _fn, context, once);
+      this.tags.delete(tag)
+    } 
 
     // 根据绑定函数删除
     if (BaseUtils.isFunction(fn) && !_fn) {

@@ -196,7 +196,7 @@ export default class ModelProxy extends EffectProxy {
     this._url = url;
 
     try {
-      this.app.on(_loadingError.type, this._logLoadingError, this);
+      this.app.on(_loadingError.type, this._logLoadingError);
       // index存储
       const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(url, this.name);
 
@@ -231,8 +231,8 @@ export default class ModelProxy extends EffectProxy {
     } catch (e) {
       console.log(e);
     } finally {
-      this.app.off(_loadingError.type, this._logLoadingError, this);
-      delete this._logLoadingError;
+      this.app.off(_loadingError.type, this._logLoadingError);
+      this._logLoadingError = null;
     }
   }
 
