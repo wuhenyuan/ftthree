@@ -115,8 +115,8 @@ export default class AutomationMerge {
     this.material = new MeshStandardMaterial({
       vertexColors: true,
       //   transparent: true,
-      forceSinglePass: true
-      // side: 2
+      forceSinglePass: true,
+      side: 2
     });
     this.materialNoneMap = this.material.clone(); // 内置材质修改
   }
@@ -128,7 +128,7 @@ export default class AutomationMerge {
       'void main() {',
       `
       attribute vec4 uvTransform;
-      attribute vec3 atlasMetalRough;
+      attribute vec3 atlasmetalrough;
       varying vec4 vUvTransform;
       varying vec3 vAtlasMetalRough;
       void main() {
@@ -140,7 +140,7 @@ export default class AutomationMerge {
       #include <uv_vertex>
       #ifdef USE_MAP
           vUvTransform = uvTransform;
-          vAtlasMetalRough = atlasMetalRough;
+          vAtlasMetalRough = atlasmetalrough;
           // vec2 tiledUv = mod(uv, 1.0);
           // vec2 tiledUv = fract(uv);
           // vMapUv = tiledUv * uvTransform.zw + uvTransform.xy;
@@ -244,7 +244,7 @@ export default class AutomationMerge {
     const texturedOrTransparentGeometries = new Map();
     let transferList = [];
     object3d.updateMatrixWorld(true);
-    // const sides = {};
+    const sides = {};
     object3d.traverse(el => {
       if (el.isMesh) {
         // if (!el.material.map || el.material.map.isFillTexture) {
@@ -271,7 +271,7 @@ export default class AutomationMerge {
             }
           });
 
-          // sides[el.material.side] = (el.material.side || 0) + 1;
+          sides[el.material.side] = (el.material.side || 0) + 1;
 
           transferData2.color = el.material.color.toArray();
           transferData2.alpha = el.material.opacity;
@@ -480,9 +480,10 @@ export default class AutomationMerge {
           }
 
           const material = packingRects ? this.material: this.materialNoneMap.clone();
-          material._isMergeMaterial = true;
-          // material.side = side;
-          material.onBeforeCompile = this.onBeforeCompile.bind(material);
+
+          // this.resetOnBeforeCompile(material, side);
+          this.resetOnBeforeCompile(material);
+
           const mesh = new Mesh(geometry, material);
           // 保存包围盒信息
           if (transferData2.boxLocal) {
@@ -529,6 +530,12 @@ export default class AutomationMerge {
     return lodPending;
   }
 
+  static resetOnBeforeCompile (material) {
+    material._isMergeMaterial = true;
+    // material.side = side;
+    material.onBeforeCompile = this.onBeforeCompile.bind(material);
+  }
+
   static dispose() {
     this.workerPool.dispose();
     this.colorCache = {};
@@ -559,7 +566,7 @@ function saveTransferData(
     index: true,
     uvTransform: true,
     color: true,
-    atlasMetalRough: true
+    atlasmetalrough: true
   },
   transferData = {},
   transferList = []
@@ -625,10 +632,10 @@ function saveTransferData(
     transferList.push(attr.array.buffer);
   }
 
-  if (attributes.atlasMetalRough && geometryAttributes.atlasMetalRough) {
-    const attr = geometryAttributes.atlasMetalRough;
+  if (attributes.atlasmetalrough && geometryAttributes.atlasmetalrough) {
+    const attr = geometryAttributes.atlasmetalrough;
     // eslint-disable-next-line no-param-reassign
-    transferData.atlasMetalRough = {
+    transferData.atlasmetalrough = {
       array: attr.array,
       itemSize: attr.itemSize,
       count: attr.count
@@ -684,16 +691,16 @@ function addCustomAttributes(geometry, data, useAtlasMap, BufferAttributeConstru
 
   const metalness = data.metalness ?? 0.0;
   const roughness = data.roughness ?? 1.0;
-  const atlasMetalRough = new Float32Array(count * 3);
+  const atlasmetalrough = new Float32Array(count * 3);
 
   for (let i = 0; i < count; i++) {
     const idx = i * 3;
-    atlasMetalRough[idx] = useAtlasMap ? 1.0 : 0.0; // x: 是否使用贴图
-    atlasMetalRough[idx + 1] = metalness; // y: 金属度
-    atlasMetalRough[idx + 2] = roughness; // z: 粗糙度
+    atlasmetalrough[idx] = useAtlasMap ? 1.0 : 0.0; // x: 是否使用贴图
+    atlasmetalrough[idx + 1] = metalness; // y: 金属度
+    atlasmetalrough[idx + 2] = roughness; // z: 粗糙度
   }
   // eslint-disable-next-line no-undef
-  geometry.setAttribute('atlasMetalRough', new BufferAttributeConstructor(atlasMetalRough, 3));
+  geometry.setAttribute('atlasmetalrough', new BufferAttributeConstructor(atlasmetalrough, 3));
 }
 
 // 创建Geometry
@@ -735,10 +742,10 @@ function createGeometryFromWorkerData(data, BufferGeometryConstructor, BufferAtt
     );
   }
 
-  if (data.atlasMetalRough) {
+  if (data.atlasmetalrough) {
     geometry.setAttribute(
-      'atlasMetalRough',
-      new BufferAttributeConstructor(data.atlasMetalRough.array, data.atlasMetalRough.itemSize)
+      'atlasmetalrough',
+      new BufferAttributeConstructor(data.atlasmetalrough.array, data.atlasmetalrough.itemSize)
     );
   }
 

@@ -100,9 +100,14 @@ export default class IndustrialRules {
   prepare(object) {
     // 设置旋转
     if (this.rules[object.url]) {
-      object.node.model.rotation.set(
-      ...MathTool.anglesToRadians(this.rules[object.url].rotation.slice(0, 3))
-      );
+      const { model } = object.node;
+      // 自动化合并后的模型已经记录旋转，这里跳过旋转
+      if (!(model.userData.sginResetOriginal || model.children[0]?.userData?.sginResetOriginal)) {
+        model.rotation.set(
+          ...MathTool.anglesToRadians(this.rules[object.url].rotation.slice(0, 3))
+        );
+      }
+
       object.moveType =
         this.rules[object.url].moveType === undefined ? 99 : this.rules[object.url].moveType;
       object.node.moveType = object.moveType;
@@ -110,7 +115,7 @@ export default class IndustrialRules {
       // 重置原点
       if (this.rules[object.url].originRule?.position) {
         const origin = new Vector3().fromArray(this.rules[object.url].originRule.position);
-        object.node.model._resetOriginal(origin);
+        model._resetOriginal(origin);
       }
     }
 
@@ -481,7 +486,7 @@ export default class IndustrialRules {
 
   // 执行规则
   execute(object, addRayCast = true, addHighLight = true) {
-    console.log(`执行规则`)
+    console.log(`执行规则`);
     if (!this.rules[object.url]) {
       // console.warn(`该对象未配置规则！`);
       if (addRayCast) this.addRayCastInclude();

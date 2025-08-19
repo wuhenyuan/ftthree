@@ -120,9 +120,17 @@ export default class SkyManager {
   dispose() {
     if (this.sky.cloud._worleyNoise) {
       this.sky.cloud._worleyNoise.dispose();
-      if (this.sky.cloud._worleyNoise.source) {
+      if (this.sky.cloud._worleyNoise.source && this.sky.cloud._worleyNoise.source.data) {
         this.sky.cloud._worleyNoise.source.data.data = null;
         this.sky.cloud._worleyNoise.source.data = null;
+      }
+    }
+
+    if (this.sky.cloud._perlinNoise) {
+      this.sky.cloud._perlinNoise.dispose();
+      if (this.sky.cloud._perlinNoise.source && this.sky.cloud._perlinNoise.source.data) {
+        this.sky.cloud._perlinNoise.source.data.data = null;
+        this.sky.cloud._perlinNoise.source.data = null;
       }
     }
   }

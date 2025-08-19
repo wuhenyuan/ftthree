@@ -1951,6 +1951,10 @@ class EffectManager {
     this._effectList = []; // effect数组
     this._passes = {};
 
+    this.disposeLut();
+  }
+
+  disposeLut() {
     if (this._lutManager && this._lutManager._assets) {
       this._lutManager._assets.forEach(el => {
         el.dispose();

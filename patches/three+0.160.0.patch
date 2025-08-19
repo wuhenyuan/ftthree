@@ -907,6 +907,19 @@ index 1163078..3a25d2a 100644
  		if ( this.object !== undefined ) {
  
  			this.object.updateMatrixWorld();
+diff --git a/node_modules/three/examples/jsm/exporters/GLTFExporter.js b/node_modules/three/examples/jsm/exporters/GLTFExporter.js
+index a9eb9ff..591b2e5 100644
+--- a/node_modules/three/examples/jsm/exporters/GLTFExporter.js
++++ b/node_modules/three/examples/jsm/exporters/GLTFExporter.js
+@@ -1684,7 +1684,7 @@ class GLTFWriter {
+ 			// Prefix all geometry attributes except the ones specifically
+ 			// listed in the spec; non-spec attributes are considered custom.
+ 			const validVertexAttributes =
+-					/^(POSITION|NORMAL|TANGENT|TEXCOORD_\d+|COLOR_\d+|JOINTS_\d+|WEIGHTS_\d+)$/;
++					/^(POSITION|NORMAL|TANGENT|TEXCOORD_\d+|COLOR_\d+|JOINTS_\d+|WEIGHTS_\d+|ATLASMETALROUGH)$/;
+ 
+ 			if ( ! validVertexAttributes.test( attributeName ) ) attributeName = '_' + attributeName;
+ 
 diff --git a/node_modules/three/examples/jsm/loaders/DRACOLoader.js b/node_modules/three/examples/jsm/loaders/DRACOLoader.js
 index b176ebf..005cd01 100644
 --- a/node_modules/three/examples/jsm/loaders/DRACOLoader.js

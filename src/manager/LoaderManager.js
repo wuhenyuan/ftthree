@@ -142,7 +142,9 @@ class LoaderManager {
 
         const rules = {};
         if (mergeGlb && this.app.industrialRules.rules[sourceURL]) {
-          const rotation = MathTool.anglesToRadians(this.app.industrialRules.rules[sourceURL].rotation.slice(0, 3));
+          const rotation = MathTool.anglesToRadians(
+            this.app.industrialRules.rules[sourceURL].rotation.slice(0, 3)
+          );
           const { position } = this.app.industrialRules.rules[sourceURL].originRule;
           rules.rotation = rotation;
           rules.position = position;
@@ -153,7 +155,7 @@ class LoaderManager {
           onDecrypted,
           onError,
           merge: mergeGlb,
-          industrialRules: rules.position && rules.rotation ? rules: null,
+          industrialRules: rules.position && rules.rotation ? rules : null,
           sourceURL,
           db: this.app.indexdb
         });
@@ -241,15 +243,17 @@ class LoaderManager {
     this.app.indexdb.clear();
   }
 
-  dispose() {
-    this._cache.forEach(promise => {
-      promise.then(result => {
-        if (result.isTexture) {
-          result.dispose();
-          if (result.image?.close) result.image.close();
-        }
+  dispose(disposeTexture = true) {
+    if (disposeTexture) {
+      this._cache.forEach(promise => {
+        promise.then(result => {
+          if (result.isTexture) {
+            result.dispose();
+            if (result.image?.close) result.image.close();
+          }
+        });
       });
-    });
+    }
 
     this._cache.clear();
     if (this.dxfLayer) this.dxfLayer.dispose();

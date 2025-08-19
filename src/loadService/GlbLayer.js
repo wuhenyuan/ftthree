@@ -96,11 +96,18 @@ class GlbLayer {
                 group.name = key;
                 // eslint-disable-next-line no-param-reassign
                 group.userData.config = config;
+                // eslint-disable-next-line no-param-reassign
                 group.originalScene = scene;
                 callback(group);
               });
             });
           } else {
+            scene.traverse(el => { 
+              if (el.geometry && el.geometry.hasAttribute(`atlasmetalrough`)) {
+                AutomationMerge.resetOnBeforeCompile(el.material);
+              }
+            });
+
             scene.name = key;
             scene.userData.config = config;
             callback(scene, animations);

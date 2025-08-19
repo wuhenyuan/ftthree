@@ -36,7 +36,7 @@ export default class ObjectManager {
 
     // css3d组
     this.css3dLayer = new Group(); // css3d容器
-    this.css3dLayer.name = 'css3d';
+    this.css3dLayer.name = 'css3dLayer';
     this.css3dLayer._hasDom = true; // 标记子节点是否存在dom对象
     this.app.scene.add(this.css3dLayer);
 

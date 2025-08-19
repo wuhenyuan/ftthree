@@ -348,7 +348,7 @@ export default class EventManager extends EventEmitter {
   // eslint-disable-next-line no-unused-vars
   emitHistoryChanged(cmd, ...args) {}
 
-   /**
+  /**
    * 触发app初始化结束后事件
    */
   emitSceneInitializedEvent() {
@@ -406,16 +406,21 @@ export default class EventManager extends EventEmitter {
    */
   removeEventListener(event, fn, context, once) {
     let _fn;
+    let tag;
     if (BaseUtils.isString(fn) && (this.tags.has(fn) || this.tags.has(`${fn}${context?.uuid}`))) {
       if (context) {
-        _fn = this.tags.get(`${fn}${context.uuid}`);
+        tag = `${fn}${context.uuid}`;
+        _fn = this.tags.get(tag);
       } else {
-        _fn = this.tags.get(fn);
+        tag = fn;
+        _fn = this.tags.get(tag);
       }
     }
     // 根据标签删除
-    if (_fn) this.removeListener(this.getEventName(event, context), _fn, context, once);
-
+    if (_fn) {
+      this.removeListener(this.getEventName(event, context), _fn, context, once);
+      this.tags.delete(tag);
+    }
     // 根据绑定函数删除
     if (BaseUtils.isFunction(fn) && !_fn) {
       this.removeListener(this.getEventName(event, context), fn, context, once);
