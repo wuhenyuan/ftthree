@@ -1,6 +1,6 @@
 import { Vector3, Box3 } from 'three';
 import GroupProxy from './GroupProxy';
-import { _transformEvent } from '../../events';
+import { _transformEvent, _transformEndEvent } from '../../events';
 import Draft from '../../draft/core/Draft';
 import Point from '../../draft/core/Point';
 
@@ -19,6 +19,7 @@ export default class IndustrialGroupProxy extends GroupProxy {
     this._children = [];
     this._draft = new Draft(`XZ`, this.app);
     this.boundUpdatePointsHandler = this.updatePoints.bind(this);
+
   }
 
   get node() {
@@ -29,6 +30,16 @@ export default class IndustrialGroupProxy extends GroupProxy {
     super.node = value;
     this.on(_transformEvent.type, this.boundUpdatePointsHandler);
     this.app.industrialModelInputManager.groupList.push(this);
+
+     // 工业组矩阵变换结束后更新包围盒和包围球，避免视裁剪失败
+    this.on(_transformEndEvent.type, () => {
+      this.app.objectManger.intsanceLayer.traverse( el => {
+        if (el.isInstancedMesh2) {
+          el.computeBoundingBox();
+          el.computeBoundingSphere();
+        }
+      } );
+    });
   }
 
   updatePoints() {
