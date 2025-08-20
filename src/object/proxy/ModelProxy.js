@@ -597,7 +597,12 @@ export default class ModelProxy extends EffectProxy {
     }
     let nodeInstance = this.node;
     const cacheNode = this.app.properties.get('cacheNode');
-    if (cacheNode[obj._url] && !source.isRefMaterial && !this.node.refMaterialRoot) {
+
+    if (
+      cacheNode[obj._url] &&
+      !source.isRefMaterial &&
+      cacheNode[obj._url].name === this.node.name
+    ) {
       nodeInstance = cacheNode[obj._url];
     } else {
       cacheNode[obj._url] = this.node;
