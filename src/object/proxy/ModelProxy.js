@@ -608,9 +608,9 @@ export default class ModelProxy extends EffectProxy {
       };
     }
 
-    // nodeInstance.position.copy(cacheNode[obj._url].userData.initialTransform.position);
-    // nodeInstance.scale.copy(cacheNode[obj._url].userData.initialTransform.scale);
-    // nodeInstance.rotation.copy(cacheNode[obj._url].userData.initialTransform.rotation);
+    nodeInstance.position.copy(cacheNode[obj._url].userData.initialTransform.position);
+    nodeInstance.scale.copy(cacheNode[obj._url].userData.initialTransform.scale);
+    nodeInstance.rotation.copy(cacheNode[obj._url].userData.initialTransform.rotation);
 
     if (source.node.parent && !source.parent) source.objects.addObject(obj); // add scene
     obj.isInstanced = true;
