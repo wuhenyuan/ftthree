@@ -491,7 +491,7 @@ export default class ModelNode extends BaseNode {
     this.model = this.proxyGroup;
     this.proxyGroup.instancId = instance.instancCount;
 
-    instance.instancCount++;
+    instance.instancCount ++;
 
     if (this.isIndustrialModelNode && this.industrialModelMergeEnabled) {
       this.updateInstance2(matrix);
@@ -647,8 +647,8 @@ export default class ModelNode extends BaseNode {
   removeFromParent() {
     super.removeFromParent();
     // 实例移除
-    if (this.instance && this.proxyGroup) {
-      this.instance.instancCount--;
+    if (this.instance && this.proxyGroup && this.instance.instanceMatrix.includes(this.proxyGroup.matrix)) {
+      this.instance.instancCount --;
       ObjectUtils.utilsArrayRemoveNode(this.instance.instanceMatrix, this.proxyGroup.matrix);
       if (this.isIndustrialModelNode && this.industrialModelMergeEnabled) {
         // this.updateInstance2();
