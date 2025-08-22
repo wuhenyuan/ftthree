@@ -837,7 +837,6 @@ class Atmosphere extends EventDispatcher {
     // return this._aerialPerspectiveLUTs[0].texture;
     // return this._aerialPerspectiveLUT.texture;
     // return this._aerialPerspectiveTextureLut.texture;
-    debugger;
     return this._aerialPerspectiveTextureLut;
   }
   _transmittanceWrapper;

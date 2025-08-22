@@ -63,12 +63,13 @@ export default class PolygonProxy extends BaseProxy {
   createRepeatFace() {
     const { id, name, facePosition, color, faceOpacity, repeat, scale, path, glow } = this.data;
 
+    debugger;
     // 构建顶面
     this.node.createFace({
       facePosition,
       color,
       faceOpacity,
-      faceMap: this.faceMapTexture,
+      faceMap: this.faceMap,
       faceAlphaMap: this.faceAlphaMapTexture,
       repeat,
       scale,
@@ -88,60 +89,154 @@ export default class PolygonProxy extends BaseProxy {
   update() {
     if (this.node?.lineMaterial) {
       const { node } = this;
-      node.lineMaterial.uniforms.dashOffset.value += 0.0001;
-      node.lineMaterial.uniforms.dashOffset.value %= 1;
+
+      // line-mesh实现
+      // node.lineMaterial.uniforms.dashOffset.value += 0.0001;
+      // node.lineMaterial.uniforms.dashOffset.value %= 1;
+      // fatline 实现
+      node.lineMaterial.dashOffset += 0.01;
+
+      // 屏幕空间的线宽，需要更新屏幕尺寸
+      node.lineMaterial.resolution.set(this.app.size[0], this.app.size[1]);
     }
   }
 
   select() {
-    const { selectedColor, selectedBorderColor } = this.data;
+    if (!this.data.useSelectStyle) return;
+    const {
+      selectedColor,
+      selectedBorderColor,
+      faceMap,
+      selectedFaceMap,
+      faceAlphaMap,
+      selectedFaceAlphaMap
+    } = this.data;
     if (this.node && this.node.face) {
       this.node.face.material.color.set(selectedColor);
       this.node.borderline.material.color.set(selectedBorderColor);
+      if (faceMap !== selectedFaceMap) {
+        this.node.face.material.map = this.selectedFaceMap;
+        this.node.face.material.needsUpdate = true;
+      }
+      if (faceAlphaMap !== selectedFaceAlphaMap) {
+        this.node.face.material.alphaMap = this.selectedFaceAlphaMap;
+        this.node.face.material.needsUpdate = true;
+      }
     }
   }
 
   deSelect() {
-    const { color, borderColor } = this.data;
+    if (!this.data.useSelectStyle) return;
+    const { color, borderColor, faceMap, selectedFaceMap, faceAlphaMap, selectedFaceAlphaMap } =
+      this.data;
     if (this.node && this.node.face) {
       this.node.face.material.color.set(color);
       this.node.borderline.material.color.set(borderColor);
+      if (faceMap !== selectedFaceMap) {
+        this.node.face.material.map = this.faceMap;
+        this.node.face.material.needsUpdate = true;
+      }
+      if (faceAlphaMap !== selectedFaceAlphaMap) {
+        this.node.face.material.alphaMap = this.faceAlphaMap;
+        this.node.face.material.needsUpdate = true;
+      }
     }
   }
 
   updateStyle(data) {
-    const { color, selectedColor } = data;
+    const {
+      color,
+      selectedColor,
+      faceMap,
+      faceAlphaMap,
+      selectedFaceMap,
+      selectedFaceAlphaMap,
+      useSelectStyle
+    } = data;
+
     if (color && color !== this.data.color) {
       this.node.face.material.color.set(color);
     }
+
     if (selectedColor && selectedColor !== this.data.selectedColor) {
       this.data.selectedColor = selectedColor;
     }
+
+    if (faceMap !== undefined && faceMap !== this.data.faceMap) {
+      this.data.faceMap = faceMap;
+      this.load(faceMap, 'faceMap');
+    }
+
+    if (faceAlphaMap !== undefined && faceAlphaMap !== this.data.faceAlphaMap) {
+      this.data.faceAlphaMap = faceAlphaMap;
+      this.load(faceAlphaMap, 'faceAlphaMap');
+    }
+
+    if (useSelectStyle !== undefined && this.data.useSelectStyle !== useSelectStyle) {
+      this.data.useSelectStyle = useSelectStyle;
+    }
+
+    if (selectedFaceMap !== undefined && selectedFaceMap !== this.data.selectedFaceMap) {
+      this.data.selectedFaceMap = selectedFaceMap;
+      this.load(selectedFaceMap, 'selectedFaceMap');
+    }
+    if (
+      selectedFaceAlphaMap !== undefined &&
+      selectedFaceAlphaMap !== this.data.selectedFaceAlphaMap
+    ) {
+      this.data.selectedFaceAlphaMap = selectedFaceAlphaMap;
+      this.load(selectedFaceAlphaMap, 'faceAlphaMap');
+    }
+
+    this.updateBorderStyle(data);
   }
 
   updateBorderStyle(data) {
-    const { borderColor, borderWidth, borderStyle, selectedBorderColor } = data;
+    const { borderColor, borderWidth, borderStyle, borderOpacity, selectedBorderColor, dashSize } =
+      data;
     // borderStyle: 'dashed', // none, dashed, solid
     // borderColor: 0xb4dbab,
     // borderWidth: 0.5,
     // borderGrow: true,
+
     if (borderColor && borderColor !== this.data.borderColor) {
       this.data.borderColor = borderColor;
       this.node.lineMaterial.color.set(borderColor);
     }
+
     if (borderWidth && borderWidth !== this.data.borderWidth) {
       this.data.borderWidth = borderWidth;
-      this.node.lineMaterial.lineWidth = borderWidth;
+      this.node.lineMaterial.linewidth = borderWidth;
+    }
+
+    if (borderOpacity !== undefined && borderOpacity !== this.data.borderOpacity) {
+      this.data.borderOpacity = borderOpacity;
+      this.node.lineMaterial.opacity = borderOpacity;
+    }
+
+    if (dashSize !== undefined && dashSize !== this.data.dashSize) {
+      this.node.lineMaterial.dashSize = dashSize;
+      this.node.lineMaterial.gapSize = dashSize;
     }
     if (borderStyle && borderStyle !== this.data.borderStyle) {
-      this.data.borderStyle = borderStyle;
-      this.node.lineMaterial.dashArray = borderStyle === 'dashed' ? 0.01 : 0;
+      // mesh-line
+      // if (borderStyle && borderStyle !== this.data.borderStyle) {
+      //   this.data.borderStyle = borderStyle;
+      //   this.node.lineMaterial.dashArray = borderStyle === 'dashed' ? 0.01 : 0;
+      //   if (borderStyle === 'none') {
+      //     this.node.borderline.visible = false;
+      //   } else {
+      //     this.node.borderline.visible = true;
+      //   }
+      // }
+      this.node.linematerial.dashed = borderStyle === 'dashed';
       if (borderStyle === 'none') {
         this.node.borderline.visible = false;
       } else {
         this.node.borderline.visible = true;
       }
     }
+
     if (selectedBorderColor && selectedBorderColor !== this.data.selectedBorderColor) {
       this.data.selectedBorderColor = selectedBorderColor;
       console.log(selectedBorderColor);
@@ -171,6 +266,15 @@ export default class PolygonProxy extends BaseProxy {
             'faceAlphaMap'
           );
         }
+        if (data.selectedFaceMap) {
+          await this.load(data.selectedFaceMap, 'selectedFaceMap');
+        }
+        if (data.selectedFaceAlphaMap) {
+          await this.load(
+            data.selectedFaceAlphaMap === 'default' ? polygonAlpha : data.selectedFaceAlphaMap,
+            'selectedFaceAlphaMap'
+          );
+        }
         if (node.isReady()) {
           this.data = data;
           this.createRepeatFace();
@@ -196,32 +300,30 @@ export default class PolygonProxy extends BaseProxy {
       texture.anisotropy = 16;
     }
 
-    if (this.wall) {
-      switch (type) {
-        case 'faceMap':
-          this.face.material.map = texture;
-          if (this._faceRepeat !== 1 && texture) {
-            this.face.material.map.repeat.set(
-              this._faceRepeat || 1,
-              Math.abs(this._faceRepeat) || 1
-            );
-          }
-          this.face.material.needsUpdate = true;
-          break;
-        case 'faceAlphaMap':
-          this.face.material.alphaMap = texture;
-          this.face.material.needsUpdate = true;
-          break;
-        case 'map':
-          this.wall.material.uniforms.map.value = texture;
-          break;
-        default:
-          this.wall.material.uniforms.transparent.value = Boolean(texture);
-          if (texture) this.wall.material.uniforms.alphaMap.value = texture;
-          break;
-      }
-
-      this.style[this[`_${type}`]] = map;
+    switch (type) {
+      case 'faceMap':
+        this.faceMap = texture;
+        debugger;
+        if (this.node && this.node.face) {
+          this.node.face.material.map = texture;
+          this.node.face.material.needsUpdate = true;
+        }
+        break;
+      case 'faceAlphaMap':
+        this.faceAlphaMap = texture;
+        if (this.node && this.node.face) {
+          this.node.face.material.alphaMap = texture;
+          this.node.face.material.needsUpdate = true;
+        }
+        break;
+      case 'selectedFaceMap':
+        this.selectedFaceMap = texture;
+        break;
+      case 'selectedFaceAlphaMap':
+        this.selectedFaceAlphaMap = texture;
+        break;
+      default:
+        break;
     }
   }
 }

@@ -12,7 +12,10 @@ import {
   AdditiveBlending,
   MeshBasicMaterial
 } from 'three';
-import { MeshLine, MeshLineMaterial } from 'three.meshline';
+// import { MeshLine, MeshLineMaterial } from 'three.meshline';
+import { Line2 } from 'three/examples/jsm/lines/Line2.js';
+import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import BaseNode from '../BaseNode';
 
 export default class PolygonNode extends BaseNode {
@@ -102,37 +105,88 @@ export default class PolygonNode extends BaseNode {
   }
 
   /**
-   * 创建边框线条
+   * 创建边框线条 mesh-line实现
+   */
+  // createBorderLine(data) {
+  //   if (!this._path || this._path.length < 3) return;
+  //   const { borderStyle, borderColor, borderGrow, borderWidth } = data;
+  //   // 创建 MeshLine
+  //   const line = new MeshLine();
+  //   // line.setPoints(this._path);
+  //   const geometry = new BufferGeometry().setFromPoints(this._path);
+  //   line.setGeometry(geometry);
+
+  //   const _style = borderStyle === 'none' ? 0 : 0.01;
+  //   // 自定义 Shader，做虚线流动
+  //   const material = new MeshLineMaterial({
+  //     name: 'lineMaterial',
+  //     useMap: false,
+  //     dashed: true,
+  //     lineWidth: borderWidth, // 宽度
+  //     color: new Color(borderColor),
+  //     transparent: true,
+  //     depthTest: false,
+  //     // blending: AdditiveBlending,
+  //     dashArray: _style, // 每个虚线片段长度
+  //     dashOffset: 0.0, // 偏移（动画时更新）
+  //     dashRatio: 0.5, // 空隙比例
+  //     sizeAttenuation: true
+  //   });
+  //   const mesh = new Mesh(line, material);
+  //   this.lineMaterial = material;
+  //   this.borderline = mesh;
+  //   this.add(mesh);
+  //   if (borderStyle === 'none') {
+  //     this.borderline.visible = false;
+  //   }
+  // }
+
+  /**
+   * 创建边框线条 fatline实现
    */
   createBorderLine(data) {
     if (!this._path || this._path.length < 3) return;
-    const { borderStyle, borderColor, borderGrow, borderWidth } = data;
-    // 创建 MeshLine
-    const line = new MeshLine();
-    // line.setPoints(this._path);
-    const geometry = new BufferGeometry().setFromPoints(this._path);
-    line.setGeometry(geometry);
+    const { borderStyle, borderColor, borderWidth, borderOpacity, dashSize } = data;
 
-    const _style = borderStyle === 'none' ? 0 : 0.01;
-    // 自定义 Shader，做虚线流动
-    const material = new MeshLineMaterial({
-      name: 'lineMaterial',
-      useMap: false,
-      dashed: true,
-      lineWidth: borderWidth, // 宽度
-      color: new Color(borderColor),
+    // 转换为 positions 数组
+    const positions = [];
+    this._path.forEach(p => {
+      positions.push(p.x, p.y, p.z);
+    });
+
+    // 使用 LineGeometry（支持宽度）
+    const geometry = new LineGeometry();
+    geometry.setPositions(positions);
+
+    // 定义材质
+    const material = new LineMaterial({
+      color: new Color(borderColor).getHex(),
+      linewidth: borderWidth, // 像素宽度（不是世界单位）
+      dashed: borderStyle === 'dashed',
+      // dashed: false,
       transparent: true,
       depthTest: false,
+      worldUnits: false,
+      alphaToCoverage: true,
+      opacity: borderOpacity
       // blending: AdditiveBlending,
-      dashArray: _style, // 每个虚线片段长度
-      dashOffset: 0.0, // 偏移（动画时更新）
-      dashRatio: 0.5, // 空隙比例
-      sizeAttenuation: true
     });
-    const mesh = new Mesh(line, material);
+
+    // 这里的 dashSize, gapSize 替代 meshline 的 dashArray / dashRatio
+    if (borderStyle !== 'none') {
+      // material.dashed = true;
+      material.dashSize = dashSize; // 虚线段长度
+      material.gapSize = dashSize; // 空隙长度
+    }
+
+    // material.dashOffset = 0;
+    // 创建 Line2（必须用 Line2，而不是普通 Line）
+    const line = new Line2(geometry, material);
+    line.computeLineDistances(); // 让虚线生效
     this.lineMaterial = material;
-    this.borderline = mesh;
-    this.add(mesh);
+    this.borderline = line;
+    this.add(line);
+
     if (borderStyle === 'none') {
       this.borderline.visible = false;
     }
