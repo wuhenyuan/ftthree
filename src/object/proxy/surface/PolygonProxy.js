@@ -93,6 +93,61 @@ export default class PolygonProxy extends BaseProxy {
     }
   }
 
+  select() {
+    const { selectedColor, selectedBorderColor } = this.data;
+    if (this.node && this.node.face) {
+      this.node.face.material.color.set(selectedColor);
+      this.node.borderline.material.color.set(selectedBorderColor);
+    }
+  }
+
+  deSelect() {
+    const { color, borderColor } = this.data;
+    if (this.node && this.node.face) {
+      this.node.face.material.color.set(color);
+      this.node.borderline.material.color.set(borderColor);
+    }
+  }
+
+  updateStyle(data) {
+    const { color, selectedColor } = data;
+    if (color && color !== this.data.color) {
+      this.node.face.material.color.set(color);
+    }
+    if (selectedColor && selectedColor !== this.data.selectedColor) {
+      this.data.selectedColor = selectedColor;
+    }
+  }
+
+  updateBorderStyle(data) {
+    const { borderColor, borderWidth, borderStyle, selectedBorderColor } = data;
+    // borderStyle: 'dashed', // none, dashed, solid
+    // borderColor: 0xb4dbab,
+    // borderWidth: 0.5,
+    // borderGrow: true,
+    if (borderColor && borderColor !== this.data.borderColor) {
+      this.data.borderColor = borderColor;
+      this.node.lineMaterial.color.set(borderColor);
+    }
+    if (borderWidth && borderWidth !== this.data.borderWidth) {
+      this.data.borderWidth = borderWidth;
+      this.node.lineMaterial.lineWidth = borderWidth;
+    }
+    if (borderStyle && borderStyle !== this.data.borderStyle) {
+      this.data.borderStyle = borderStyle;
+      this.node.lineMaterial.dashArray = borderStyle === 'dashed' ? 0.01 : 0;
+      if (borderStyle === 'none') {
+        this.node.borderline.visible = false;
+      } else {
+        this.node.borderline.visible = true;
+      }
+    }
+    if (selectedBorderColor && selectedBorderColor !== this.data.selectedBorderColor) {
+      this.data.selectedBorderColor = selectedBorderColor;
+      console.log(selectedBorderColor);
+    }
+  }
+
   /**
    *  序列化方法
    */

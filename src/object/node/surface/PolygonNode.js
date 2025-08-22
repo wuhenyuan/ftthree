@@ -39,17 +39,6 @@ export default class PolygonNode extends BaseNode {
     }
   }
 
-  get borderLine() {
-    return this._borderLine;
-  }
-
-  set borderLine(value) {
-    this._borderLine = value;
-    if (value) {
-      this.add(value);
-    }
-  }
-
   get path() {
     return this._path;
   }
