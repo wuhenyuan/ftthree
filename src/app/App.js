@@ -209,7 +209,6 @@ class App {
     this.initSimple3D(params);
 
     this.initShadowRefreshRate(environment.renderer);
-    this.initSceneTexture();
 
     if (this.sceneVersionId <= 3 || !params.environment.weatherSystem) {
       this.skyManager = new SkyManagerOld(this, params.environment.skyCloud, this.publicPath);
@@ -396,7 +395,9 @@ class App {
     let effectManagerEnable = true;
     // let axesVisible = true;
     const scope = this;
-    this.simple3D = new Simple3D(this, params.environment?.simple3DMode, function (simple3DEnabled) {
+    this.simple3D = new Simple3D(this, params.environment?.simple3DMode, function (
+      simple3DEnabled
+    ) {
       if (!initialModel && !simple3DEnabled) {
         // 首次是轻3D显示切换成模型显示需加载环境与模型
         scope.initEnvironment(environment.envMap);
@@ -421,9 +422,9 @@ class App {
         //   axesVisible = scope.helperManager.axes.visible;
         //   scope.helperManager.axes.visible = false;
         // }
-          
+
         scope.EffectManager.enable = false;
-      
+
         scope.renderer.domElement.parentNode.style.visibility = `hidden;`;
         scope.CSS3DRenderer.domElement.style.zIndex = 1;
       } else {
@@ -601,8 +602,8 @@ class App {
                 material.generateMipmaps === true &&
                 material.map.minFilter === LinearFilter
               ) {
-                material.map.minFilter = LinearMipmapLinearFilter;
-                material.map.needsUpdate = true;
+                // material.map.minFilter = LinearMipmapLinearFilter;
+                // material.map.needsUpdate = true;
               }
             }
           });

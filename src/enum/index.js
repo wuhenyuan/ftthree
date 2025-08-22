@@ -128,7 +128,8 @@ const ProxyMappingType = {
   circularRepeatWall: 'CircularRepeatWall',
   barHeatMap: 'BarHeatMap',
   periodictable: 'Periodictable',
-  weather2: 'Weather2'
+  weather2: 'Weather2',
+  PolygonFace: 'PolygonFace'
 };
 
 /**
@@ -182,7 +183,8 @@ const NodeMappingType = {
   circularRepeatWall: 'RepeatWall',
   barHeatMap: 'BarHeatMap',
   periodictable: 'Periodictable',
-  weather2: 'Weather2'
+  weather2: 'Weather2',
+  PolygonFace: 'PolygonFace'
 };
 
 /**
