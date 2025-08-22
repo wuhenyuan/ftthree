@@ -63,7 +63,6 @@ export default class PolygonProxy extends BaseProxy {
   createRepeatFace() {
     const { id, name, facePosition, color, faceOpacity, repeat, scale, path, glow } = this.data;
 
-    debugger;
     // 构建顶面
     this.node.createFace({
       facePosition,
@@ -303,7 +302,6 @@ export default class PolygonProxy extends BaseProxy {
     switch (type) {
       case 'faceMap':
         this.faceMap = texture;
-        debugger;
         if (this.node && this.node.face) {
           this.node.face.material.map = texture;
           this.node.face.material.needsUpdate = true;
