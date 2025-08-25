@@ -20,6 +20,7 @@ uniform float farClip;
 // 是否输出法线
 #ifdef OUTPUT_NORMAL
 varying vec3  vNormalOutput;
+varying float vInstanceMatrixDeterminant;
 uniform bool uOutputNormal;
 layout(location = 1) out highp vec4 outNormal;
 #endif
@@ -60,6 +61,10 @@ void main() {
 
         float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;
         n *= faceDirection;
+        
+        // 根据实例化矩阵行列式符号翻转法线
+        n *= sign(vInstanceMatrixDeterminant);
+        
         outNormal = vec4( packNormalToRGB( n ), 1.0 );
     } else {
         outNormal = vec4( 1.0 ); 
@@ -82,6 +87,7 @@ const vert = /* glsl */ `
 
 #ifdef OUTPUT_NORMAL
 varying vec3 vNormalOutput;
+varying float vInstanceMatrixDeterminant;
 #endif
 
 varying vec2 vHighPrecisionZW;
@@ -106,6 +112,14 @@ void main() {
     #ifdef OUTPUT_NORMAL
     // vNormalOutput = normalMatrix * normal;
     vNormalOutput = transformedNormal;
+    
+    // 计算实例化矩阵的行列式（如果存在）
+    #ifdef USE_INSTANCING
+        mat3 instanceMatrix3x3 = mat3(instanceMatrix[0].xyz, instanceMatrix[1].xyz, instanceMatrix[2].xyz);
+        vInstanceMatrixDeterminant = determinant(instanceMatrix3x3);
+    #else
+        vInstanceMatrixDeterminant = 1.0;
+    #endif
     #endif
     
 }`;
