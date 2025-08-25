@@ -72,16 +72,26 @@ export default class PolygonNode extends BaseNode {
     const { min, max } = geometry.boundingBox;
     const size = new Vector3().subVectors(max, min);
 
-    const uv = [];
+    const uvs = [];
+    if (geometry.attributes.position.count === 4) {
+      // 调整shape的uv方向
+      uvs.push(0, 1);
+      uvs.push(1, 1);
+      uvs.push(1, 0);
+      uvs.push(0, 0);
+    } else {
+      for (let i = 0; i < geometry.attributes.position.count; i++) {
+        const x = geometry.attributes.position.getX(i);
+        const y = geometry.attributes.position.getY(i);
+        // 映射到 [0,1]
 
-    for (let i = 0; i < geometry.attributes.position.count; i++) {
-      const x = geometry.attributes.position.getX(i);
-      const y = geometry.attributes.position.getY(i);
-      // 映射到 [0,1]
-      uv.push((x - min.x) / size.x, (y - min.y) / size.y);
+        uvs.push((x - min.x) / size.x, (y - min.y) / size.y);
+      }
     }
 
-    geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+    geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(uvs), 2));
+    geometry.getAttribute('uv').needsUpdate = true;
+    // geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   }
 
   /**
