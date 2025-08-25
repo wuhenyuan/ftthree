@@ -11,5 +11,6 @@ import MathTool from './MathTool';
 import ObjectUtils from './ObjectUtils';
 import { SurveyLengthTool } from './drawHelper';
 import SimplifyUtils from './SimplifyUtils';
+import CoordinateUtils from './tileSet/coordinateUtils';
 
-export { BaseUtils, MathTool, ObjectUtils, SurveyLengthTool, SimplifyUtils };
+export { BaseUtils, MathTool, ObjectUtils, SurveyLengthTool, SimplifyUtils, CoordinateUtils };
