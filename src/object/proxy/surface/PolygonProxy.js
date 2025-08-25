@@ -259,10 +259,9 @@ export default class PolygonProxy extends BaseProxy {
       const node = this.app.objects.createNode('PolygonFace');
       this.node = node;
       if (node) {
-        super.deserialize(data);
-        await this.load(polygonAlpha, 'faceMap');
-
         if (data.faceMap) {
+          super.deserialize(data);
+          await this.load(data.faceMap, 'faceMap');
         }
         if (data.faceAlphaMap) {
           await this.load(
