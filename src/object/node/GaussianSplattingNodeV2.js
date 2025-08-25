@@ -38,11 +38,10 @@ export default class GaussianSplattingNodeV2 extends BaseNode {
       this.castShadow = true;
       this.receiveShadow = true;
       this._isReady = true;
-      
+
       // ObjectUtils.utilsSetBoxLocal(this);
     }
   }
- 
 
   get model() {
     return this._model;
