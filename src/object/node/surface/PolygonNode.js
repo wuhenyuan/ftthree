@@ -95,6 +95,14 @@ export default class PolygonNode extends BaseNode {
     const shape = new Shape(list);
     const geometry = new ShapeGeometry(shape);
 
+    for (let i = 0; i < this.path.length; i++) {
+      const pos = this.path[i];
+      const positoin = geometry.attributes.position.array;
+      const y = positoin[i * 3 + 1];
+      positoin[i * 3 + 1] = pos.y;
+      positoin[i * 3 + 2] = y;
+    }
+    geometry.attributes.position.needsUpdate = true;
     // uvs.push(0, 0);
 
     // geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(uvs), 2));/
@@ -235,8 +243,9 @@ export default class PolygonNode extends BaseNode {
     face.name = 'polygonFace';
 
     // 设置高度（顶/底）
-    face.position.set(0, facePosition === 1 ? scale?.[1] || 1 : 0, 0);
-    face.rotateX(Math.PI / 2);
+    // face.position.set(0, facePosition === 1 ? scale?.[1] || 1 : 0, 0);
+    // face.position.set(0, 80, 0);
+    // face.rotateX(Math.PI / 2);
     face.scale.set(...(scale || [1, 1, 1]));
     this.face = face;
 
