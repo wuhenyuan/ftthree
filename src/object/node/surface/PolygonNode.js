@@ -238,7 +238,6 @@ export default class PolygonNode extends BaseNode {
     face.position.set(0, facePosition === 1 ? scale?.[1] || 1 : 0, 0);
     face.rotateX(Math.PI / 2);
     face.scale.set(...(scale || [1, 1, 1]));
-
     this.face = face;
 
     // 更新边框线条的位置和缩放

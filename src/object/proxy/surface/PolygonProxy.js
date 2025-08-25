@@ -154,10 +154,12 @@ export default class PolygonProxy extends BaseProxy {
     } = data;
 
     if (color && color !== this.data.color) {
+      this.data.color = color;
       this.node.face.material.color.set(color);
     }
 
     if (selectedColor && selectedColor !== this.data.selectedColor) {
+      this.data.selectedColor = selectedColor;
       this.data.selectedColor = selectedColor;
     }
 
@@ -172,6 +174,7 @@ export default class PolygonProxy extends BaseProxy {
     }
 
     if (useSelectStyle !== undefined && this.data.useSelectStyle !== useSelectStyle) {
+      this.data.useSelectStyle = useSelectStyle;
       this.data.useSelectStyle = useSelectStyle;
     }
 
@@ -238,6 +241,7 @@ export default class PolygonProxy extends BaseProxy {
 
     if (selectedBorderColor && selectedBorderColor !== this.data.selectedBorderColor) {
       this.data.selectedBorderColor = selectedBorderColor;
+      this.data.selecteselectedBorderColordBorderColor = selectedBorderColor;
       console.log(selectedBorderColor);
     }
   }
@@ -256,8 +260,9 @@ export default class PolygonProxy extends BaseProxy {
       this.node = node;
       if (node) {
         super.deserialize(data);
+        await this.load(polygonAlpha, 'faceMap');
+
         if (data.faceMap) {
-          await this.load(data.faceMap, 'faceMap');
         }
         if (data.faceAlphaMap) {
           await this.load(
