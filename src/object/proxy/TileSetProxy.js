@@ -30,8 +30,14 @@ export default class TileSetProxy extends BaseProxy {
     this._removed = false;
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
-    this._errorThreshold = 10;
-    // this._maxDepth = 30;
+    this._errorThreshold = 30; // 误差阈值
+    this._maxDepth = 30; // 最大深度
+    this._lruCache = {
+      maxSize: 10000, // 最大缓存大小
+      minSize: 8000, // 最小缓存大小
+      maxBytesSize: 4 * 2 ** 30, // 最大缓存字节大小
+      minBytesSize: 2 * 2 ** 30 // 最小缓存字节大小
+    };
   }
 
   /**
@@ -46,7 +52,7 @@ export default class TileSetProxy extends BaseProxy {
     this._size = size;
     const { offsetParent, tilesRenderer } = await this.app.loader.load(url);
 
-    tilesRenderer.errorTarget = 6;
+    tilesRenderer.errorTarget = 3;
 
     // 调试
     // tilesRenderer.registerPlugin(new DebugTilesPlugin());
@@ -61,13 +67,14 @@ export default class TileSetProxy extends BaseProxy {
     // tilesRenderer.errorThreshold = 1000;
     // tilesRenderer.maxDepth = 33;
 
-    tilesRenderer.lruCache.maxSize = 10000;
-    tilesRenderer.lruCache.minSize = 8000;
-    tilesRenderer.lruCache.maxBytesSize = 4 * 2 ** 30; // 1GB = 1,073,741,824 字节
-    tilesRenderer.lruCache.minByteSize = 2 * 2 ** 30; // 0.8GB = 858,993,459 字节
+    tilesRenderer.lruCache.maxSize = this._lruCache.maxSize;
+    tilesRenderer.lruCache.minSize = this._lruCache.minSize;
+    tilesRenderer.lruCache.maxBytesSize = this._lruCache.maxBytesSize;
+    tilesRenderer.lruCache.minBytesSize = this._lruCache.minBytesSize;
     offsetParent.scale.set(size, size, size);
 
     tilesRenderer.addEventListener('load-model', ({ tile }) => {
+      // console.log('load-model', tile);
       const upAxis = new Vector3(0, 1, 0);
       const transform = tile.transform || tile.parent?.parent?.transform;
       if (transform)
@@ -79,6 +86,26 @@ export default class TileSetProxy extends BaseProxy {
     this.node.add(offsetParent);
     this.tilesRenderer = tilesRenderer;
     this.render();
+  }
+
+  test() {
+    const result = new Vector3();
+    // 多个城市坐标
+    const cities = [
+      // { name: '北京', lat: 39.9042, lon: 116.4074, height: 50 },
+      // { name: '上海', lat: 31.2304, lon: 121.4737, height: 10 },
+      // { name: '广州', lat: 23.1291, lon: 113.2644, height: 20 },
+      { name: '测试', lat: 24.3873, lon: 109.3814, height: 20 }
+    ];
+
+    cities.forEach(city => {
+      const latRad = (city.lat * Math.PI) / 180;
+      const lonRad = (city.lon * Math.PI) / 180;
+
+      this.tilesRenderer.ellipsoid.getPositionToSurfacePoint(latRad, lonRad, city.height, result);
+
+      console.log(`${city.name}:`, result);
+    });
   }
 
   /**
@@ -219,18 +246,28 @@ export default class TileSetProxy extends BaseProxy {
     this.tilesRenderer.group.parent.scale.set(value, value, value);
   }
 
-  get size() {
-    return this._size;
+  /**
+   * @description 设置 最大缓存字节大小，单位MB
+   * @param {number} value - 最大缓存字节大小
+   */
+  set maxBytesSize(value) {
+    this._lruCache.maxBytesSize = value * 1024 * 1024;
+    this.tilesRenderer.lruCache.maxBytesSize = this._lruCache.maxBytesSize;
   }
 
-  update(param) {
-    // this.errorTarget = param.errorTarget || this.errorTarget;
-    this.size = param.size || this.size;
-    this.rotation = param.rotation || this.rotation;
-    this.position = param.position || this.position;
-    // if (this.tilesRenderer) {
-    // this.tilesRenderer.errorThreshold = param.errorThreshold || 5;
-    // this.tilesRenderer.maxDepth = param.maxDepth || 30;
-    // }
+  /**
+   * @description 获取 最大缓存字节大小，单位MB
+   * @returns {number} - 最大缓存字节大小
+   */
+  get maxBytesSize() {
+    return this._lruCache.maxBytesSize / 1024 / 1024;
+  }
+
+  update(param) { 
+    this.errorTarget = param.errorTarget || this.errorTarget; // 误差检测目标数
+    this.size = param.size || this.size; // 比例大小
+    this.rotation = param.rotation || this.rotation; // 旋转
+    this.position = param.position || this.position; // 位置
+    this.maxBytesSize = param.maxBytesSize || this.maxBytesSize; // 最大缓存字节大小
   }
 }

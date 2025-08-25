@@ -35,7 +35,10 @@ class LoaderManager {
       this.mainManager
     );
     const spark = new SparkRenderer({
-      renderer: app.renderer
+      renderer: app.renderer,
+      preBlurAmount: 0.0,
+      blurAmount: 0.3,
+      focalAdjustment: 2.0
     });
     app.scene.add(spark);
     spark.isSparkRenderer = true;
