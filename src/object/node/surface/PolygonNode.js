@@ -88,6 +88,12 @@ export default class PolygonNode extends BaseNode {
    * 创建顶面几何体
    */
   createFaceGeometry() {
+    if (!this._path || this._path.length < 3) {
+      this.ignoreRaycast = true;
+      const geometry = new BufferGeometry();
+      // geometry.setAttribute('position', new Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
+      return geometry;
+    }
     const list = [];
     this.path.forEach(pos => {
       list.push(new Vector2(pos.x, pos.z));
