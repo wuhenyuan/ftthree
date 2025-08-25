@@ -101,6 +101,12 @@ export default class PolygonNode extends BaseNode {
     const shape = new Shape(list);
     const geometry = new ShapeGeometry(shape);
 
+    // uvs.push(0, 0);
+
+    // geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(uvs), 2));/
+    // geometry.getAttribute('uv').needsUpdate = true;
+
+    this.applyUV(geometry);
     for (let i = 0; i < this.path.length; i++) {
       const pos = this.path[i];
       const positoin = geometry.attributes.position.array;
@@ -109,12 +115,6 @@ export default class PolygonNode extends BaseNode {
       positoin[i * 3 + 2] = y;
     }
     geometry.attributes.position.needsUpdate = true;
-    // uvs.push(0, 0);
-
-    // geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(uvs), 2));/
-    // geometry.getAttribute('uv').needsUpdate = true;
-
-    this.applyUV(geometry);
     return geometry;
   }
 
