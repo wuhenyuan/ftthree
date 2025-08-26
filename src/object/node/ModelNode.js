@@ -115,10 +115,19 @@ export default class ModelNode extends BaseNode {
     let g;
     model.traverse(el => {
       if (el.isMesh && !el.isWater) {
+        el.updateWorldMatrix(true, false);
+
+        // if (isJointAnimation) {
+        //   if (!el.originGeometry) el.originGeometry = el.geometry.clone();
+        //   g = el.originGeometry;
+        // } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+        // DO NOT bake geometry into world space — clone local geometry only
         if (isJointAnimation) {
           if (!el.originGeometry) el.originGeometry = el.geometry.clone();
           g = el.originGeometry;
-        } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+        } else {
+          g = el.geometry.clone();
+        }
         const instancedMesh = new InstancedMesh(g, el.material, 0);
         if (isJointAnimation) instancedMesh.from = el;
 
@@ -144,11 +153,22 @@ export default class ModelNode extends BaseNode {
             scope.updateInstance();
           }
         });
-        instancedGroup.add(instancedMesh);
 
+        // 代理 transform 属性
+        this._proxyInstancedChildTransforms(el);
+     
         instancedMesh.name = el.name;
         el.instance = instancedMesh;
         instancedMesh.target = el;
+
+        // 记录源子节点所属的 model root，后面用于计算相对于 model 的局部矩阵
+        el.userData.__modelRoot = model;
+
+        // 标记几何不是 baked（可以用来兼容老逻辑）
+        instancedMesh.userData.bakedFromWorld = false;
+
+        instancedGroup.add(instancedMesh);
+
       }
     });
 
@@ -159,6 +179,43 @@ export default class ModelNode extends BaseNode {
     instancedGroup.instanceMatrix = [];
 
     return this.instance;
+  }
+
+  _proxyInstancedChildTransforms(sourceEl) {
+    const scope = this;
+
+    /**
+     *
+     */
+    function updateTransform() {
+      if (sourceEl.matrix) {
+        sourceEl.updateMatrix();
+        // 同步到所有 proxyGroup 的 matrix
+        if (sourceEl.instance && sourceEl.instance.parent?.isInstancedGroup) {
+          scope.updateInstance();
+        }
+      }
+    }
+
+    // 代理 position/rotation/scale
+    ['position', 'rotation', 'scale'].forEach(prop => {
+      const obj = sourceEl[prop];
+      if (!obj) return;
+
+      // 给 vector/euler 的 set 方法加 hook
+      ['x', 'y', 'z'].forEach(axis => {
+        let _v = obj[axis];
+        Object.defineProperty(obj, axis, {
+          get() {
+            return _v;
+          },
+          set(v) {
+            _v = v;
+            updateTransform();
+          }
+        });
+      });
+    });
   }
 
   removeFromParent() {
@@ -213,6 +270,9 @@ export default class ModelNode extends BaseNode {
     // if (validLength === instance._length) return;
 
     // instance._length = validLength;
+    const tmpModelInv = new Matrix4();
+    const tmpLocalRel = new Matrix4();
+    const tmpFinal = new Matrix4();
 
     instance.traverse(el => {
       if (!el.isInstancedMesh) return;
@@ -228,13 +288,40 @@ export default class ModelNode extends BaseNode {
 
       el.instanceMatrix = new InstancedBufferAttribute(new Float32Array(validLength * 16), 16);
       el.count = validLength;
+
+      if (el.target) el.target.updateWorldMatrix(true, false);
+
+
+      const modelRoot = el.target && el.target.userData && el.target.userData.__modelRoot
+      ? el.target.userData.__modelRoot
+      : null;
+
+      if (modelRoot) modelRoot.updateWorldMatrix(true, false); 
+
       for (let i = 0; i < validLength; i++) {
-        validMatrix[i]._instanceId = i;
-        if (validMatrix[i].proxyGroup) {
-          el.setMatrixAt(i, validMatrix[i].proxyGroup.matrixWorld);
+        const inst = validMatrix[i];
+        inst._instanceId = i;
+
+        if (inst.proxyGroup) inst.proxyGroup.updateMatrixWorld(true);
+
+        const proxyWorld = inst.proxyGroup ? inst.proxyGroup.matrixWorld : inst;
+
+        if (el.userData?.bakedFromWorld) {
+          // 这分支仅为兼容旧逻辑，如果全部不烘焙可以删掉）
+          const baseInv = el.target.userData.__baseWorldInv;
+          tmpLocalRel.copy(el.target.matrixWorld).multiply(baseInv); // delta = curWorld * inv(baseWorld)
+          tmpFinal.copy(proxyWorld).multiply(tmpLocalRel);
         } else {
-          el.setMatrixAt(i, validMatrix[i]);
+          if (modelRoot) {
+            tmpModelInv.copy(modelRoot.matrixWorld).invert();
+            tmpLocalRel.copy(tmpModelInv).multiply(el.target.matrixWorld);
+          } else {
+            tmpLocalRel.copy(el.target.matrixWorld);
+          }
+          tmpFinal.copy(proxyWorld).multiply(tmpLocalRel);
         }
+
+        el.setMatrixAt(i, tmpFinal);
       }
 
       // 更新bounding
