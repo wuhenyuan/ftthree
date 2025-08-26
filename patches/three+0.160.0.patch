@@ -1,7 +1,16 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 0bcc7a2..4ac2126 100644
+index 0bcc7a2..4af677e 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
+@@ -4569,7 +4569,7 @@ class Vector3 {
+ 
+ 		this.x = attribute.getX( index );
+ 		this.y = attribute.getY( index );
+-		this.z = attribute.getZ( index );
++		if (attribute.itemSize > 2) this.z = attribute.getZ( index );
+ 
+ 		return this;
+ 
 @@ -5778,6 +5778,126 @@ class Ray {
  
  	}
@@ -445,7 +454,7 @@ index 0bcc7a2..4ac2126 100644
 @@ -22634,12 +22807,15 @@ function WebGLShadowMap( _renderer, _objects, _capabilities ) {
  
  		const children = object.children;
- 		
+ 
 -		for ( let i = 0, l = children.length; i < l; i ++ ) {
 +		if (!object._skipTraverse) { 
 +			for ( let i = 0, l = children.length; i < l; i ++ ) {
@@ -455,7 +464,7 @@ index 0bcc7a2..4ac2126 100644
  
 +			}
  		}
- 		
+ 
 +
  	}
  
@@ -599,7 +608,7 @@ index 0bcc7a2..4ac2126 100644
 +						} else {
 +							materialProperties = properties.get( material );
 +						}
- 						
+ 
 -						const materialProperties = properties.get( material );
  						const program = materialProperties.currentProgram;
  
@@ -626,7 +635,7 @@ index 0bcc7a2..4ac2126 100644
  
 +				}
  			}
- 			
+ 
 +
  		}
  
