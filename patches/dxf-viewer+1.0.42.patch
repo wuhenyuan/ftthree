@@ -1,7 +1,25 @@
+diff --git a/node_modules/dxf-viewer/src/DxfScene.js b/node_modules/dxf-viewer/src/DxfScene.js
+index f3d0ad0..1eccfea 100644
+--- a/node_modules/dxf-viewer/src/DxfScene.js
++++ b/node_modules/dxf-viewer/src/DxfScene.js
+@@ -1,6 +1,6 @@
+ import { DynamicBuffer, NativeType } from "./DynamicBuffer.js"
+ import { BatchingKey } from "./BatchingKey.js"
+-import { Matrix3, Vector2 } from "three"
++import { Matrix3, Vector2 } from "@three"
+ import { TextRenderer, ParseSpecialChars, HAlign, VAlign } from "./TextRenderer.js"
+ import { RBTree } from "./RBTree.js"
+ import { MTextFormatParser } from "./MTextFormatParser.js"
 diff --git a/node_modules/dxf-viewer/src/DxfViewer.js b/node_modules/dxf-viewer/src/DxfViewer.js
-index 3b8050c..5bc0f22 100644
+index 3b8050c..c1b8981 100644
 --- a/node_modules/dxf-viewer/src/DxfViewer.js
 +++ b/node_modules/dxf-viewer/src/DxfViewer.js
+@@ -1,4 +1,4 @@
+-import * as three from "three"
++import * as three from "@three"
+ import {BatchingKey} from "./BatchingKey.js"
+ import {DxfWorker} from "./DxfWorker.js"
+ import {MaterialKey} from "./MaterialKey.js"
 @@ -33,9 +33,8 @@ export class DxfViewer {
  
          this.clearColor = this.options.clearColor.getHex()
@@ -265,3 +283,81 @@ index 3b8050c..5bc0f22 100644
          }
      }
  
+diff --git a/node_modules/dxf-viewer/src/HatchCalculator.js b/node_modules/dxf-viewer/src/HatchCalculator.js
+index 03bb14c..7d20d86 100644
+--- a/node_modules/dxf-viewer/src/HatchCalculator.js
++++ b/node_modules/dxf-viewer/src/HatchCalculator.js
+@@ -1,4 +1,4 @@
+-import { Vector2, Matrix3, Box2 } from "three"
++import { Vector2, Matrix3, Box2 } from "@three"
+ import { IntersectSegmentsParametric } from "./math/utils.js"
+ 
+ export const HatchStyle = Object.freeze({
+diff --git a/node_modules/dxf-viewer/src/LinearDimension.js b/node_modules/dxf-viewer/src/LinearDimension.js
+index 66c4b55..f68b725 100644
+--- a/node_modules/dxf-viewer/src/LinearDimension.js
++++ b/node_modules/dxf-viewer/src/LinearDimension.js
+@@ -1,4 +1,4 @@
+-import {Vector2, Matrix3} from "three"
++import {Vector2, Matrix3} from "@three"
+ import { ParseSpecialChars } from "./TextRenderer.js"
+ 
+ /**
+diff --git a/node_modules/dxf-viewer/src/OrbitControls.js b/node_modules/dxf-viewer/src/OrbitControls.js
+index 723cc15..126f900 100644
+--- a/node_modules/dxf-viewer/src/OrbitControls.js
++++ b/node_modules/dxf-viewer/src/OrbitControls.js
+@@ -1,7 +1,7 @@
+ // Forked from three/examples/js/controls/OrbitControls.js to implement additional features (e.g.
+ // zooming on cursor).
+ 
+-import * as THREE from "three"
++import * as THREE from "@three"
+ 
+ // This set of controls performs orbiting, dollying (zooming), and panning.
+ // Unlike TrackballControls, it maintains the "up" direction object.up (+Y by default).
+diff --git a/node_modules/dxf-viewer/src/Pattern.js b/node_modules/dxf-viewer/src/Pattern.js
+index 1c4dcec..e89eac4 100644
+--- a/node_modules/dxf-viewer/src/Pattern.js
++++ b/node_modules/dxf-viewer/src/Pattern.js
+@@ -1,4 +1,4 @@
+-import { Vector2 } from "three"
++import { Vector2 } from "@three"
+ 
+ /**
+  * @typedef PatternLineDef
+diff --git a/node_modules/dxf-viewer/src/TextRenderer.js b/node_modules/dxf-viewer/src/TextRenderer.js
+index 87b4571..d92625a 100644
+--- a/node_modules/dxf-viewer/src/TextRenderer.js
++++ b/node_modules/dxf-viewer/src/TextRenderer.js
+@@ -1,7 +1,7 @@
+ import {Entity} from "./DxfScene.js"
+-import {ShapePath} from "three/src/extras/core/ShapePath.js"
+-import {ShapeUtils} from "three/src/extras/ShapeUtils.js"
+-import {Matrix3, Vector2} from "three"
++import {ShapePath} from "@three/src/extras/core/ShapePath.js"
++import {ShapeUtils} from "@three/src/extras/ShapeUtils.js"
++import {Matrix3, Vector2} from "@three"
+ import {MTextFormatParser} from "./MTextFormatParser.js"
+ 
+ /** Regex for parsing special characters in text entities. */
+diff --git a/node_modules/dxf-viewer/src/math/Matrix2.js b/node_modules/dxf-viewer/src/math/Matrix2.js
+index dd09c57..168fee1 100644
+--- a/node_modules/dxf-viewer/src/math/Matrix2.js
++++ b/node_modules/dxf-viewer/src/math/Matrix2.js
+@@ -1,4 +1,4 @@
+-import { Vector2 } from "three"
++import { Vector2 } from "@three"
+ 
+ export class Matrix2 {
+     /**
+diff --git a/node_modules/dxf-viewer/src/math/utils.js b/node_modules/dxf-viewer/src/math/utils.js
+index 125e411..da6fe7a 100644
+--- a/node_modules/dxf-viewer/src/math/utils.js
++++ b/node_modules/dxf-viewer/src/math/utils.js
+@@ -1,4 +1,4 @@
+-import { Vector2 } from "three"
++import { Vector2 } from "@three"
+ 
+ 
+ /** Find intersection points of two segments in a parametric form.

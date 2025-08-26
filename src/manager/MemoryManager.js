@@ -111,10 +111,10 @@ export default class MemoryManager {
       // 标记释放了attribute
       obj._signDisposeAttribute = true;
       if (obj.geometry && !obj.geometry.idEmptyGeometry) {
-        if (!obj.isLine && !obj.geometry.boundingSphere) {
+        if (!obj.geometry.boundingSphere && obj.geometry.attributes?.position.itemSize === 3) {
           obj.geometry.computeBoundingSphere();
         }
-        if (!obj.isLine && !obj.geometry.boundingBox) {
+        if (!obj.geometry.boundingBox && obj.geometry.attributes?.position.itemSize === 3) {
           obj.geometry.computeBoundingBox();
         }
         Object.keys(obj.geometry.attributes).forEach(attr => {

@@ -12,10 +12,18 @@ import commonjs from '@rollup/plugin-commonjs';
 import images from '@rollup/plugin-image';
 // import builtins from 'rollup-plugin-node-builtins';
 // import globals from 'rollup-plugin-node-globals';
+import alias from '@rollup/plugin-alias';
+import path from 'path';
 
 export default {
   input: 'src/index.js',
   plugins: [
+    // 1️⃣ alias 放在最前面
+    alias({
+      entries: [
+        { find: '@three', replacement: path.resolve(__dirname, 'node_modules/three') },
+      ]
+    }),
     resolve({
       browser: true,
       preferBuiltins: true
@@ -33,13 +41,13 @@ export default {
       externalHelpers: true,
       plugins: [['@babel/plugin-transform-runtime']]
     }),
-    images({ include: ['**/*.png', '**/*.jpg', '**/*.jpeg'] })
-    // uglify()
+    images({ include: ['**/*.png', '**/*.jpg', '**/*.jpeg'] }),
+    uglify()
   ],
   output: {
     format: 'umd',
     name: 'ftThree',
-    file: '../cloud-bi/build/ftthree.js'
+    file: 'build/ftthree.js',
     // sourcemap: true
   }
   //   output: {
