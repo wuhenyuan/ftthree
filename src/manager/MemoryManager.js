@@ -34,7 +34,7 @@ export default class MemoryManager {
     this.textures = [];
 
     // eslint-disable-next-line prefer-destructuring
-    this._mode = MemoryMode[1];
+    this._mode = MemoryMode[0];
     setTimeout(() => {
       this.app.on(
         _sceneLoadingEvent.type,
