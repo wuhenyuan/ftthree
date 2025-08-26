@@ -16,6 +16,7 @@ import MaterialPluginManager from './MaterialPluginManager';
 import KeyframeManager from './KeyframeManager';
 import StateManager from './StateManager';
 import IndustrialModelInputManager from './IndustrialModelInputManager';
+import MemoryManager from './MemoryManager';
 
 export {
   AnimationManager,
@@ -34,5 +35,6 @@ export {
   MaterialPluginManager,
   KeyframeManager,
   StateManager,
-  IndustrialModelInputManager
+  IndustrialModelInputManager,
+  MemoryManager
 };

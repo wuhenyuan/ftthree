@@ -1,4 +1,3 @@
-import { Object3D, Matrix4 } from 'three';
 import { BaseUtils, MathTool, ObjectUtils } from '../utils';
 import { _transformEvent } from '../events';
 import { TransformModeMap } from '../enum';
@@ -18,6 +17,8 @@ export default class Base {
     // this._castShadow = null; // 是否投射阴影
     // this._receiveShadow = null; // 是否接受阴影
     this._ignoreRaycast = false; // 是否不被射线检测
+
+    this._eventCount = null; 
   }
 
   resetProperty(property, data) {
@@ -537,7 +538,9 @@ export default class Base {
 
   /**
    * 同步代理矩阵信息
-  */
+   *
+   * @param mode
+   */
   updateTransForm(mode) {
     if (!this.node) return;
     const _mode = TransformModeMap[mode];
@@ -563,6 +566,13 @@ export default class Base {
    * @returns
    */
   on(eventType, callback, tag) {
+    if (!this._eventCount)  this._eventCount = {};
+    this._eventCount[eventType] = (this._eventCount[eventType] || 0) + 1;
+
+    if (this.node && this.node._signDisposeAttribute && (this._eventCount.click || this._eventCount.hoverIn || this._eventCount.hoverOut)) {
+      this.app.memoryManager.resetAttributes(this.node);
+    }
+
     this.events.addEventListener(eventType, callback, this, false, tag);
   }
 
@@ -575,6 +585,8 @@ export default class Base {
    * @returns
    */
   one(eventType, callback, tag) {
+    if (!this._eventCount)  this._eventCount = {};
+    this._eventCount[`${eventType}_one`] = (this._eventCount[`${eventType}_one`] || 0) + 1;
     this.events.addEventListener(eventType, callback, this, true, tag);
   }
 
@@ -586,6 +598,9 @@ export default class Base {
    * @returns
    */
   off(eventType, callback) {
+    if (!this._eventCount)  this._eventCount = {};
+    this._eventCount[eventType] = (this._eventCount[eventType] || 0) - 1;
+    if (this._eventCount[eventType] <= 0) { this._eventCount[eventType] = undefined; }
     this.events.removeEventListener(eventType, callback, this);
   }
 }

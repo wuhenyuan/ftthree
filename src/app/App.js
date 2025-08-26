@@ -57,7 +57,8 @@ import {
   ProjectVideoManager,
   KeyframeManager,
   StateManager,
-  IndustrialModelInputManager
+  IndustrialModelInputManager,
+  MemoryManager
 } from '../manager';
 import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } from '../enum';
 import { BaseUtils, ObjectUtils, SurveyLengthTool } from '../utils';
@@ -88,6 +89,7 @@ class App {
     if (!dom) return this;
     // this.private = new WeakMap(); // 私有化获取
     this.sceneOpts = params;
+    this.attribution = params.attribution;
     const { environment, industrialModelMergeEnabled } = this.sceneOpts;
     /**
      * @description 版本号
@@ -184,6 +186,7 @@ class App {
     this.projectVideoManager = new ProjectVideoManager(this);
     this.keyframeManager = new KeyframeManager(this);
     this.stateManager = new StateManager(this);
+    this.memoryManager = new MemoryManager(this);
 
     this.initLights(environment.lights);
     this.initLoader();
@@ -315,7 +318,7 @@ class App {
     };
 
     this.render = () => {
-      if (this.sceneOpts.attribution !== true) {
+      if (this.attribution !== true) {
         this.sceneRender();
       } else {
         logoViews.map((view, index) => {
@@ -591,8 +594,7 @@ class App {
     this.renderer = new WebGLRenderer({
       antialias: antialiasValue || false, // three 默认抗锯齿为msaa
       // attribution为true时会报错 待修复 先暂时判断其是否为undefined
-      alpha:
-        this.sceneOpts.attribution === undefined ? !!isNoBackground : !!this.sceneOpts.attribution
+      alpha: this.attribution === undefined ? !!isNoBackground : !!this.attribution
     });
     this.renderer.setTransparentSort(ObjectUtils.utilsCustomTransparentSort);
     this.renderer.setOpaqueSort(ObjectUtils.utilsCustomOpaqueSort);
@@ -660,11 +662,11 @@ class App {
    * 初始化加载器
    */
   initLoader() {
-    this.loaderManger = new LoaderManager(this);
+    this.loaderManager = new LoaderManager(this);
   }
 
   get loader() {
-    return this.loaderManger;
+    return this.loaderManager;
   }
 
   get input() {
@@ -700,13 +702,14 @@ class App {
 
     console.time();
 
-    const {checkShaderErrors} = this.renderer.debug;
-    const {matrixWorldAutoUpdate} = this.scene;
+    const { checkShaderErrors } = this.renderer.debug;
+    const { matrixWorldAutoUpdate } = this.scene;
     const { enabled } = this.renderer.shadowMap;
     this.renderer.debug.checkShaderErrors = false;
     this.scene.matrixWorldAutoUpdate = false;
     // this.renderer.shadowMap.enabled = false; // 禁用阴影贴图，避免加载时触发阴影贴图更新
 
+    let nonProjectVideoObjects;
     const loading = res => {
       if (params.loading) params.loading(res);
 
@@ -719,62 +722,17 @@ class App {
 
         this.sceneInitializing = false;
 
-        // 触发app初始化结束后事件
-        // this.events.emitSceneInitializedEvent();
-
         this.renderer.debug.checkShaderErrors = checkShaderErrors;
 
-        // this.renderer.shadowMap.enabled = enabled; // 恢复阴影贴图设置
-        // this.shadowManager.needsUpdate = true;
-
-        // this.renderer.shadowMap.enabled = true;
-
-        // let needsCompile = 0;
-        // let currCompile = 0;
-        // this.objectManger.intsanceLayer.children.forEach(el => { 
-        //   if (!el.visible && !el._accuIndex) {
-        //     needsCompile++;
-        //     // this.renderer.compileAsync(el, this.activeCamera, this.scene).then(() => {
-        //       setTimeout(() => {
-        //         el.visible = true;
-        //         currCompile++;
-        //         console.log(currCompile, needsCompile);
-        //         if (currCompile === needsCompile) {
-        //             this.events.emitSceneInitializedEvent();
-        //             console.timeEnd();
-        //         }
-        //       }, 500)  
-        //     // })
-        //   }
-            
-        //  })
-
-        //  if (!needsCompile) {
-          this.events.emitSceneInitializedEvent();
+        this.events.emitSceneInitializedEvent();
         console.timeEnd();
-        //  }
-                
-
-
+        this.off(_sceneLoadingEvent.type, 'sceneLoading');
       }
     };
 
     this.on(_sceneLoadingEvent.type, loading, 'sceneLoading');
 
     const { spaceEffect } = params.environment;
-
-    // const objects = models
-    //   .concat(tileSets)
-    //   .concat(guassians)
-    //   .concat(group)
-    //   .concat(icons)
-    //   .concat(layers)
-    //   .concat(effects)
-    //   .concat(texts)
-    //   .concat(spaceEffect || [])
-    //   .concat(projectVideo);
-
-    let nonProjectVideoObjects;
     // 轻3d下只渲染图标
     if (this.simple3D.enabled) {
       nonProjectVideoObjects = icons;
@@ -794,6 +752,7 @@ class App {
     }
 
     const allObjects = nonProjectVideoObjects.concat(projectVideo);
+    const nonProjectVideoObjectsLength = nonProjectVideoObjects.length;
 
     this.count = allObjects.length;
     this.currentCount = 0;
@@ -808,7 +767,7 @@ class App {
         }`
       );
 
-      if (this.currentCount === nonProjectVideoObjects.length) {
+      if (this.currentCount === nonProjectVideoObjectsLength) {
         console.log('All non-projectVideo objects loaded. Creating projectVideo objects.');
         projectVideo.forEach(el => {
           if (!el.complete) el.complete = complete;
@@ -840,24 +799,6 @@ class App {
       if (!el.error) el.error = onLoadingError;
       this.create(el);
     });
-
-    // this.count = objects.length;
-    // this.currentCount = 0;
-    // const complete = obj => {
-    //   // console.log(obj);
-    //   if (obj && obj.__loadEnd) return;
-    //   // 加载完成的添加标识 避免同个对象多次触发complete
-    //   obj.__loadEnd = true;
-    //   this.currentCount++;
-    //   if (this.currentCount === this.count) {
-    //     setTimeout(() => this.events.emitSceneLoadingEvent(1, true), !models?.length ? 200 : 0);
-    //   }
-    // };
-
-    // objects.forEach(el => {
-    //   if (!el.complete) el.complete = complete;
-    //   this.create(el);
-    // });
   }
 
   get objects() {
@@ -1010,6 +951,7 @@ class App {
     this.projectVideoManager.dispose();
     this.keyframeManager.dispose();
     this.stateManager.dispose();
+    this.memoryManager.dispose();
     this.skyManager.dispose();
     this.EffectManager.dispose();
     this.industrialModelInputManager.dispose();

@@ -125,7 +125,7 @@ export default class ModelProxy extends EffectProxy {
     this._url = url;
 
     try {
-      this.app.on(_loadingError.type, this._logLoadingError, this);
+      this.app.on(_loadingError.type, this._logLoadingError);
       // index存储
       const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(url, this.name);
 
@@ -161,8 +161,9 @@ export default class ModelProxy extends EffectProxy {
     } catch (e) {
       console.log(e);
     } finally {
-      this.app.off(_loadingError.type, this._logLoadingError, this);
-      delete this._logLoadingError;
+      this.app.off(_loadingError.type, this._logLoadingError);
+      // delete this._logLoadingError;
+      this._logLoadingError = null;
     }
   }
 
@@ -171,9 +172,7 @@ export default class ModelProxy extends EffectProxy {
     if (this.useStyle) {
       // 可修改材质
       model.animations = [];
-      const clonedScene = cloneObject3D(
-        model
-      );
+      const clonedScene = cloneObject3D(model);
       clonedScene.animations = animations;
       this.node.model = clonedScene;
     } else {
@@ -181,6 +180,8 @@ export default class ModelProxy extends EffectProxy {
       this.node.model = model.clone();
     }
     this.app.volumeLightRenderer.registerObject3d(this.node.model);
+
+    this.app.memoryManager.onUpload(this.node);
 
     this.unloadUpdate();
   }

@@ -49,7 +49,10 @@ export default class Indexdb {
         contentType === CommonKnownContentTypes.fbx ||
         contentType === CommonKnownContentTypes.FBX
       ) {
-        const dbCache = await this.app.sceneStorage.get(accessibleUrl, this.getDBStoreName(contentType));
+        const dbCache = await this.app.sceneStorage.get(
+          accessibleUrl,
+          this.getDBStoreName(contentType)
+        );
         if (dbCache && dbCache.body) {
           const url1 = URL.createObjectURL(dbCache.body);
           return { accessibleUrl: url1, contentType, size: dbCache.size };
@@ -61,9 +64,8 @@ export default class Indexdb {
           contentType
         );
         return { accessibleUrl: files.data.url, contentType, size: files.data.size };
-      } 
+      }
       return { accessibleUrl, contentType };
-      
     })();
 
     resolveMediaCache.set(cacheKey, request);
@@ -130,21 +132,35 @@ export default class Indexdb {
   }
 
   getDBStoreName(contentType) {
-    return getStoreName(this.app.objectManger.industrialModelMergeEnabled ? contentType : `${contentType  }-twinLine`);
+    return getStoreName(
+      // eslint-disable-next-line no-nested-ternary
+      this.app.objectManger.industrialModelMergeEnabled ? contentType : ( contentType.includes(`model/`) ? `${contentType}-twinLine` : contentType )
+    );
   }
 
-  setIndexDBResult(key, blob, contentType) {
+  setIndexDBResult(key, data, contentType) {
     const storeName = this.getDBStoreName(contentType);
-    this.app.sceneStorage.set(
-      key,
-      {
-        body: blob,
-        size: blob.size,
+    let record;
+    if (data instanceof Blob || Array.isArray(data)) {
+      // Blob | Array
+      record = {
+        body: data,
+        size: data.size || data.length,
         date: new Date()
-        // title: name
-      },
-      storeName
-    );
+      };
+    } else {
+      // JSON
+      record = {
+        body: data.array,
+        itemSize: data.itemSize,
+        normalized: data.normalized,
+        type: data.type,
+        size: 1,
+        date: new Date()
+      };
+    }
+
+    this.app.sceneStorage.set(key, record, storeName);
   }
 
   clear() {

@@ -1,7 +1,16 @@
 import { openDB, deleteDB } from 'idb';
 
 const name = 'EditorStorage';
-const version = 3.0;
+const version = 4;
+
+// 浏览器存储仓库名
+export const StoreNames = [
+    'modelStates',  // 场景编辑模型仓库
+    'textureStates', // 贴图仓库
+    'modelStatesTwinLine', // 产线编辑模型仓库
+    'modelAttributes', // 模型属性仓库
+];
+
 /**
  * https://github.com/jakearchibald/idb#examples
  * indexedDB存储
@@ -51,9 +60,6 @@ export default class Storage {
     }
 }
 
-// 浏览器存储仓库名
-export const StoreNames = [`modelStates`, `textureStates`, `modelStatesTwinLine`];
-
 /**
  * @param contentType
  */
@@ -65,6 +71,9 @@ export function getStoreName(contentType) {
     } else if ( contentType === 'model/gltf-twinLine' || contentType === 'model/gltf-binary-twinLine') {
       // eslint-disable-next-line prefer-destructuring
       storeName = StoreNames[2];
+    } else if ( contentType === 'attributes' ) {
+      // eslint-disable-next-line prefer-destructuring
+      storeName = StoreNames[3]; 
     } else { // img
       // eslint-disable-next-line prefer-destructuring
       storeName = StoreNames[1];
