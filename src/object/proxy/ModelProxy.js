@@ -573,6 +573,8 @@ export default class ModelProxy extends EffectProxy {
       this.app.objects.intsanceLayer
     );
 
+    this.app.memoryManager.onUpload(obj.node.instance);
+   
     obj.superDeserialize(source);
 
     return obj;
