@@ -8,7 +8,7 @@ import {
   InstancedBufferAttribute
 } from 'three';
 import BaseNode from './BaseNode';
-import { AnimationType, Layers } from '../../enum';
+import { AnimationType } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import { _transformEvent } from '../../events';
 import DomNode from './dom/DomNode';
@@ -121,8 +121,29 @@ export default class ModelNode extends BaseNode {
         } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
         const instancedMesh = new InstancedMesh(g, el.material, 0);
         if (isJointAnimation) instancedMesh.from = el;
+
         instancedMesh.castShadow = true;
         instancedMesh.receiveShadow = true;
+
+        instancedMesh.visible = el.visible;
+        instancedMesh.userData.baseVisible = el.visible;
+
+        // 给原始子节点的 visible 做代理
+        const scope = this;
+        let _v = el.visible;
+        Object.defineProperty(el, 'visible', {
+          get() {
+            return _v;
+          },
+          set(v) {
+            _v = v;
+            // 改变时同步到 instancedMesh
+            instancedMesh.userData.baseVisible = v;
+            instancedMesh.visible = v;
+            // 触发重新更新实例
+            scope.updateInstance();
+          }
+        });
         instancedGroup.add(instancedMesh);
 
         instancedMesh.name = el.name;
@@ -195,6 +216,16 @@ export default class ModelNode extends BaseNode {
 
     instance.traverse(el => {
       if (!el.isInstancedMesh) return;
+
+      const meshVisible =
+        el.target && el.target.visible !== undefined
+          ? el.target.visible
+          : el.userData?.baseVisible ?? true;
+
+      el.visible = meshVisible;
+
+      if (!meshVisible) return;
+
       el.instanceMatrix = new InstancedBufferAttribute(new Float32Array(validLength * 16), 16);
       el.count = validLength;
       for (let i = 0; i < validLength; i++) {
