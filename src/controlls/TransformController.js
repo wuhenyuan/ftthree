@@ -99,6 +99,7 @@ export default class TransformController extends BaseController {
     controls.addEventListener('mouseUp', event => {
       const { object } = event.target;
       if (object) {
+        object._tempWorldBox = null; // 清除临时包围盒
         const target = this.app.getObjectByNode(object);
         if (target) {
           target.updateTransForm(event.target.mode);

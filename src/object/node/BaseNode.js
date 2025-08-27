@@ -6,7 +6,6 @@ import NodeMixin from './NodeMixin';
 import { BaseUtils, ObjectUtils } from '../../utils';
 import { _onAfterRenderEvent, _onBeforeRenderEvent } from '../../events';
 
-
 /**
  * object3d检查是否已经创建代理对象方法
  */
@@ -204,6 +203,7 @@ Object3D.prototype._hasName = function (name) {
  * 重置对象原点，修改几何体顶点
  *
  * @param point
+ * @param rotation
  */
 Object3D.prototype._resetOriginal = function (point, rotation) {
   if (this.userData.sginResetOriginal || this.children[0]?.userData?.sginResetOriginal) {
@@ -212,22 +212,26 @@ Object3D.prototype._resetOriginal = function (point, rotation) {
   this.updateMatrixWorld(true);
   let m4;
   this.traverse(el => {
-    if (el.geometry && !el.geometry.sginResetOriginal) {
-      m4 = el.matrixWorld;
-      if (rotation) {
-        m4 = ObjectUtils.utilsMultiplies(m4, new Matrix4().makeRotationFromEuler(rotation));
-      }
-      el.geometry.applyMatrix4(m4);
+    if (el.geometry) {
+      if (!el.geometry.sginResetOriginal) {
+        m4 = el.matrixWorld;
+        if (rotation) {
+          m4 = ObjectUtils.utilsMultiplies(m4, new Matrix4().makeRotationFromEuler(rotation));
+        }
+        el.geometry.applyMatrix4(m4);
 
-      el.geometry.translate(-point.x, -point.y, -point.z);
+        el.geometry.translate(-point.x, -point.y, -point.z);
 
-      el.geometry.applyMatrix4(el.matrixWorld.clone().invert());
-      el.geometry.computeBoundingBox();
-      el.geometry.computeBoundingSphere();
+        el.geometry.applyMatrix4(el.matrixWorld.clone().invert());
+        el.geometry.computeBoundingBox();
+        el.geometry.computeBoundingSphere();
 
-      el.geometry.sginResetOriginal = true;
-      el.boxLocal = null;
-    } 
+        el.geometry.sginResetOriginal = true;
+        el.boxLocal = null;
+      } else if (el.geometry.boundingBox) {
+          el.boxLocal.copy(el.geometry.boundingBox);
+        }
+    }
 
     if (!el.geometry) {
       el.boxLocal = null;
@@ -241,7 +245,6 @@ Object3D.prototype._resetOriginal = function (point, rotation) {
  * 注意：如果设置为true，则需要手动更新矩阵
  */
 Object3D.prototype._skipUpdateMatrixWorld = false;
-
 
 /**
  * 是否跳过遍历
@@ -305,7 +308,6 @@ Material.prototype.getPlugin = function (name) {
   return null;
 };
 
-
 /**
  * 材质查询是否使用map
  */
@@ -313,7 +315,6 @@ Material.prototype._hasMap = function () {
   if (!this.map) return false;
   return true;
 };
-
 
 /**
 //  * Material onAfterRender事件 避免无法使用多个事件

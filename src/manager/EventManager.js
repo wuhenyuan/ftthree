@@ -104,9 +104,10 @@ export default class EventManager extends EventEmitter {
       // 当前如果选中了组，鼠标点击组内成员不触发事件
       if (
         this.app.industrialModelInputManager.target &&
+        this.app.industrialModelInputManager.target.isGroup && 
         ObjectUtils.utilsFindParent(
           result.object,
-          o => this.app.industrialModelInputManager.lastTarget === o
+          o => { return this.app.industrialModelInputManager.target === o }
         )
       ) {
         return;

@@ -214,10 +214,10 @@ export default class RaycasterManager {
     return this.handleRayResults(event, results);
   }
 
-  intersectBoxs(objects) {
-    const matrix = new Matrix4();
-    const inverseMatrix = new Matrix4();
-    const ray = new Ray();
+  intersectBoxs(objects, raycaster = this.mainRaycaster) {
+    // const matrix = new Matrix4();
+    // const inverseMatrix = new Matrix4();
+    // const ray = new Ray();
 
     const result = {
       distance: Infinity,
@@ -228,62 +228,66 @@ export default class RaycasterManager {
       point: null
     };
 
-    const { includes } = this;
-    const instanceIds = [];
-    const nodes = [];
+    const nodes = objects;
 
-    includes.forEach(el => {
-      if (el.proxyGroup && BaseUtils.isValid(el.proxyGroup.matrix._instanceId)) {
-        instanceIds.push(el.proxyGroup.matrix._instanceId);
-        nodes.push(el);
-      }
-    });
+    // includes.forEach(el => {
+    //   if (el.proxyGroup && BaseUtils.isValid(el.proxyGroup.matrix._instanceId)) {
+    //     instanceIds.push(el.proxyGroup.matrix._instanceId);
+    //     nodes.push(el);
+    //   }
+    // });
 
-    objects.forEach(el => {
-      el.traverse(el2 => {
-        if (el2.isInstancedMesh) {
-          const instanceCount = el2.count;
-          for (let i = 0; i < instanceCount; i++) {
-            if (!instanceIds.includes(i)) continue;
-            el2.getMatrixAt(i, matrix);
-            inverseMatrix.copy(matrix).invert();
-            ray.copy(this.mainRaycaster.ray).applyMatrix4(inverseMatrix);
-            // el2.geometry.computeBoundingBox();
-            const box = el2.geometry.boundingBox;
-            const hit = ray.intersectBox(box, new Vector3());
-            if (hit) {
-              const d = hit.distanceTo(ray.origin);
-              if (d < result.distance) {
-                result.distance = d;
-                result.instanceId = i;
-                result.object = el2;
-                result.point = hit.applyMatrix4(matrix);
-              }
-            }
-          }
-        }
-      });
-    });
+    // objects.forEach(el => {
+    //   el.traverse(el2 => {
+    //     if (el2.isInstancedMesh) {
+    //       const instanceCount = el2.count;
+    //       for (let i = 0; i < instanceCount; i++) {
+    //         if (!instanceIds.includes(i)) continue;
+    //         el2.getMatrixAt(i, matrix);
+    //         inverseMatrix.copy(matrix).invert();
+    //         ray.copy(this.mainRaycaster.ray).applyMatrix4(inverseMatrix);
+    //         // el2.geometry.computeBoundingBox();
+    //         const box = el2.geometry.boundingBox;
+    //         const hit = ray.intersectBox(box, new Vector3());
+    //         if (hit) {
+    //           const d = hit.distanceTo(ray.origin);
+    //           if (d < result.distance) {
+    //             result.distance = d;
+    //             result.instanceId = i;
+    //             result.object = el2;
+    //             result.point = hit.applyMatrix4(matrix);
+    //           }
+    //         }
+    //       }
+    //     }
+    //   });
+    // });
 
     nodes.forEach(node => {
-      const box = ObjectUtils.utilsGetBox(node.proxyGroup);
-      let hit = this.mainRaycaster.ray.intersectBox(box, new Vector3());
-      const rayNegate = this.mainRaycaster.ray.clone();
+      // const box = ObjectUtils.utilsGetBox(node.proxyGroup);
+      if (!node.proxyGroup._tempWorldBox) {
+        const box = node.proxyGroup.boxLocal.clone().applyMatrix4(node.proxyGroup.matrixWorld);
+        node.proxyGroup._tempWorldBox = box;
+      }
+
+      const worldBox = node.proxyGroup._tempWorldBox;
+      let hit = raycaster.ray.intersectBox(worldBox, new Vector3());
+      const rayNegate = raycaster.ray.clone();
       rayNegate.direction.negate();
 
       if (hit) {
-        const hit2 = rayNegate.intersectBox(box, new Vector3());
+        const hit2 = rayNegate.intersectBox(worldBox, new Vector3());
         if (hit2) {
           if (
-            hit2.distanceTo(this.mainRaycaster.ray.origin) < 0.0005 &&
-            hit2.distanceTo(this.mainRaycaster.ray.origin) <
-              hit.distanceTo(this.mainRaycaster.ray.origin)
+            hit2.distanceTo(raycaster.ray.origin) < 0.0005 &&
+            hit2.distanceTo(raycaster.ray.origin) <
+              hit.distanceTo(raycaster.ray.origin)
           ) {
             hit = hit2;
           }
         }
 
-        const d = hit.distanceTo(this.mainRaycaster.ray.origin);
+        const d = hit.distanceTo(raycaster.ray.origin);
         if (d < result.distance) {
           result.distance = d;
           result.point = hit;

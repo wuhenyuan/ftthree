@@ -151,9 +151,9 @@ export default class IndustrialModelInputManager extends InputManager {
     let height;
     if (moveTarget.isProxyGroup) {
       size = moveTarget.parent.objData.size;
-      length = size.length;
-      width = size.width;
-      height = size.height;
+      length = size.length * moveTarget.scale.x;
+      width = size.width * moveTarget.scale.y;
+      height = size.height * moveTarget.scale.z;
     }
 
     let dir;
@@ -621,7 +621,7 @@ export default class IndustrialModelInputManager extends InputManager {
     }
   }
 
-  intersectPoints() { }
+  intersectPoints() {}
 
   get controller() {
     return this.app.industrialModelController;
@@ -774,7 +774,7 @@ export default class IndustrialModelInputManager extends InputManager {
     // console.log(event);
   }
 
-  onDragOver() { }
+  onDragOver() {}
 
   loadModel({ url, name, moveType, event, id, complete }) {
     this.app.create({
@@ -894,7 +894,7 @@ export default class IndustrialModelInputManager extends InputManager {
       this.controller.attach(objects);
     } else {
       // 记录上一个目标
-      this.lastTarget = this.target;
+      if (this.target !== this.lastTarget) this.lastTarget = this.target;
 
       this.target = objects;
 

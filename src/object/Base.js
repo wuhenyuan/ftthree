@@ -135,6 +135,9 @@ export default class Base {
   _dispatchTransformhEvent(target) {
     if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
     target.dispatchEvent(_transformEvent);
+
+    // 清除临时包围盒
+    target._tempWorldBox = null;
   }
 
   /**

@@ -69,12 +69,14 @@ export default class IndustrialModelNode extends ModelNode {
     if (this.instance)
       this.instance.visible = false;
 
+    const objs = scope.parent.children.filter(el => { return el !== scope });
+
     rays.forEach((rayName, i) => {
       const raycast = scope.proxyGroup[rayName];
       if (!raycast) return;
       if ((MoveType[scope.moveType] === 'LRFB' || MoveType[scope.moveType] === 'FREE') && (rayName === 'rayDown' || rayName === 'rayUp')) return;
       if ((MoveType[scope.moveType] === 'LR') && (rayName === 'rayDown' || rayName === 'rayUp' || rayName === 'rayFront' || rayName === 'rayBack')) return;
-      scope.intersect(raycast, rayName, IndustrialVals[i], data);
+      scope.intersect(raycast, rayName, IndustrialVals[i], data, objs);
     });
 
     this.visible = true;
@@ -89,9 +91,10 @@ export default class IndustrialModelNode extends ModelNode {
      * @param val
      * @param data
      */
-  intersect(_raycast, attr, val, data) {
+  intersect(_raycast, attr, val, data, objs) {
     const scope = this;
-    const results = this.raycasterManager.intersectObjects({}, undefined, true, _raycast, true);
+    // const results = this.raycasterManager.intersectObjects({}, undefined, true, _raycast, true);
+    const results = this.raycasterManager.intersectBoxs(objs, _raycast);
     if (results && results.length) {
       const result = results[0];
       const center = _raycast.ray.origin.clone().add(_raycast.ray.direction.clone().multiplyScalar(result.distance / 2));
@@ -100,7 +103,7 @@ export default class IndustrialModelNode extends ModelNode {
       data.push({
         center,
         dir, //
-        points: [_raycast.ray.origin.clone(), new Vector3().fromArray(result.position, 0)],
+        points: [_raycast.ray.origin.clone(), result.point],
         attr,
         val,
         instanceMesh: result.instanceMesh,

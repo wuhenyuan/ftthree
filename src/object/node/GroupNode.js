@@ -1,6 +1,6 @@
 import { Vector3, Matrix4, Box3 } from 'three';
 import { ObjectUtils } from '../../utils';
-import { _transformEvent, _updateBoxLocalEvent } from '../../events';
+import { _transformEvent, _updateBoxLocalEvent, _transformEndEvent } from '../../events';
 import Box3Mixin from '../box/Box3Mixin';
 import BaseNode from './BaseNode';
 
@@ -73,7 +73,7 @@ class GroupNode extends BaseNode {
       }
     });
 
-    // 更新proxy矩阵信息
+    // 更新proxy矩阵信息 ==>updateTransForm 同步更新代理数据
     if (dispatchEvent) this.dispatchEvent({ type: 'change', forceUpdate });
   }
 
@@ -143,13 +143,10 @@ class GroupNode extends BaseNode {
         this.updatePosition();
       }
     }
-    if (needsUpdatePosition) {
-      // 子节点矩阵变换更新组原点
-      this.getTarget(object).addEventListener(
-        _transformEvent.type,
-        this.boundUpdatePositionHandler
-      );
-    }
+    this.getTarget(object).addEventListener(
+      _transformEndEvent.type,
+      this.boundUpdatePositionHandler
+    );
 
     // 组嵌套组的情况，组包围盒更新 逐层往上更新包围盒
     if (object.isGroupNode) {
@@ -183,7 +180,7 @@ class GroupNode extends BaseNode {
       object.groupParent = undefined;
     }
     this.getTarget(object).removeEventListener(
-      _transformEvent.type,
+      _transformEndEvent.type,
       this.boundUpdatePositionHandler
     );
   }
