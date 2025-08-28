@@ -265,6 +265,7 @@ export default class RaycasterManager {
 
     nodes.forEach(node => {
       // const box = ObjectUtils.utilsGetBox(node.proxyGroup);
+      if (!node.proxyGroup) return;
       if (!node.proxyGroup._tempWorldBox) {
         const box = node.proxyGroup.boxLocal.clone().applyMatrix4(node.proxyGroup.matrixWorld);
         node.proxyGroup._tempWorldBox = box;

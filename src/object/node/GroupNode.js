@@ -35,6 +35,11 @@ class GroupNode extends BaseNode {
     this.boundUpdatePositionHandler = this.updatePosition.bind(this);
 
     this.addEventListener(_transformEvent.type, this.boundChaneHandler);
+
+    // 组被缩放后 更新组包围盒
+    this.addEventListener(_transformEndEvent.type,() => {
+      this.updateGroupBoxLocal(false);
+    });
   }
 
   // 内部全部准备就绪=true，否则false

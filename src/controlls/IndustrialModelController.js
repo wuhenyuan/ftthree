@@ -144,9 +144,15 @@ export default class IndustrialModelController extends BaseController {
     // const sx = x.dot(new Vector3(1,0,0)) < 0 ? -x.length() : x.length();
     // const sy = y.dot(new Vector3(0,1,0)) < 0 ? -y.length() : y.length();
     // const sz = z.dot(new Vector3(0,0,1)) < 0 ? -z.length() : z.length();
-    const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).setPosition(0,0,0);
-    boxLocal.applyMatrix4(scaleMatrix4);
-    boxLocal.expandByScalar(scope.expand);
+    if (!target.isGroupNode) {
+       const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).setPosition(0,0,0);
+       boxLocal.applyMatrix4(scaleMatrix4);
+    }
+
+    if (scope.expand) {
+       boxLocal.expandByScalar(scope.expand);
+    }
+    
     // sx/sy/sz 保留了原始轴的镜像信息
 
     // const scale = new Vector3();

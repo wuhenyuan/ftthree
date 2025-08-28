@@ -134,7 +134,12 @@ export default class GroupProxy extends LayerProxy {
    */
   addFromLastParent(object) {
     if (object.isModelNode) {
-      this.objects.modelLayer.add(object);
+      if (object.isIndustrialModelNode) {
+        this.objects.industrialModelLayer.add(object);
+      } else {
+        this.objects.modelLayer.add(object);
+      }
+      
     } else if (object.isEntityNode) {
       this.objects.entityLayer.add(object);
     } else if (object.isTwinIconNode) {
@@ -181,6 +186,11 @@ export default class GroupProxy extends LayerProxy {
   copy(source, params) {
     super.copy(source);
     this.createNode(source);
+
+    this.resetProperty('position', source);
+    this.resetProperty('rotation', source);
+    this.resetProperty('scale', source);
+    this.resetProperty('visible', source);
 
     source.children.forEach(el => {
       if (el.isGroup) {

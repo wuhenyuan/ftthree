@@ -1,5 +1,5 @@
 import { BaseUtils, MathTool, ObjectUtils } from '../utils';
-import { _transformEvent } from '../events';
+import { _transformEvent, _transformEndEvent } from '../events';
 import { TransformModeMap } from '../enum';
 
 /**
@@ -136,6 +136,9 @@ export default class Base {
     if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
     target.dispatchEvent(_transformEvent);
 
+    if (target._hasEvent(_transformEndEvent)) {
+      target.dispatchEvent(_transformEndEvent);
+    }
     // 清除临时包围盒
     target._tempWorldBox = null;
   }
