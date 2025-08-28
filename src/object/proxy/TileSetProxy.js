@@ -30,7 +30,7 @@ export default class TileSetProxy extends BaseProxy {
     this._removed = false;
     this.signRegistUpdate = false;
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
-    this._errorThreshold = 30; // 误差阈值
+    this._errorThreshold = 1; // 误差阈值
     this._maxDepth = 30; // 最大深度
     this._lruCache = {
       maxSize: 10000, // 最大缓存大小
@@ -52,7 +52,8 @@ export default class TileSetProxy extends BaseProxy {
     this._size = size;
     const { offsetParent, tilesRenderer } = await this.app.loader.load(url);
 
-    tilesRenderer.errorTarget = 3;
+    tilesRenderer.errorTarget = 13;
+    tilesRenderer.errorThreshold = 8;
 
     // 调试
     // tilesRenderer.registerPlugin(new DebugTilesPlugin());
@@ -74,7 +75,7 @@ export default class TileSetProxy extends BaseProxy {
     offsetParent.scale.set(size, size, size);
 
     tilesRenderer.addEventListener('load-model', ({ tile }) => {
-      // console.log('load-model', tile);
+      console.log('load-model', tile);
       const upAxis = new Vector3(0, 1, 0);
       const transform = tile.transform || tile.parent?.parent?.transform;
       if (transform)
