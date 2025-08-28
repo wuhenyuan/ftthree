@@ -2,6 +2,7 @@
 /* eslint-disable import/order */
 /* eslint-disable import/extensions */
 /* eslint-disable import/no-unresolved */
+import { Matrix4, Vector3 } from 'three';
 import App from '../../src/App/App.js';
 // import config from './config/testBloom2.js';
 // import config from './config/testBloom.js';
@@ -47,20 +48,18 @@ app.camera.position = [41.90817952530267, 88.1419710529734, 36.46063032274907];
 app.camera.target = [-35.90176468279958, -7.10842521096418e-15, 2.7107007218409036];
 app.camera.near = 1;
 
-window.wall = app.create({
-  id: '多边形',
+app.create({
+  id: '多边形2',
   type: 'PolygonFace',
-  index: '多边形',
-  name: '多边形',
-  title: '多边形',
+  index: '多边形2',
+  name: '多边形2',
+  title: '多边形2',
 
   loaded: true,
   objId: 169127,
 
-  path: [
-    -33.88, 0, 5.88, -31.96, 0, -45.9, 32.06, 0, -21.45, 30.75, 0, 44.4, -8.34, 0, 35.9, -33.88, 0,
-    5.88
-  ],
+  path: [-30, 20, 30, 30, 20, 30, 30, 20, -30, -30, 20, -30, -30, 20, 30],
+  // path: [],
 
   color: 0x17b6f8,
   faceOpacity: 1,
@@ -89,11 +88,59 @@ window.wall = app.create({
 
   // 选中样式
   useSelectStyle: true,
+  selectedBorderStyle: 'dashed', // none, dashed, solid
   selectedColor: 0xf4de3b,
   selectedBorderColor: 0xf4de3b,
   selectedFaceMap: '',
   selectedFaceAlphaMap: 'default'
 });
+
+// debugger;
+// window.wall = app.create({
+//   id: '多边形',
+//   type: 'PolygonFace',
+//   index: '多边形',
+//   name: '多边形',
+//   title: '多边形',
+
+//   loaded: true,
+//   objId: 169127,
+
+//   // path: [-30, 20, 30, 30, 20, 30, 30, 20, -30, -30, 20, -30, -30, 20, 30],
+//   path: [],
+
+//   color: 0x17b6f8,
+//   faceOpacity: 1,
+
+//   speed: 0.5,
+//   polygonOffset: 0,
+//   isLock: false,
+//   visible: true,
+
+//   position: [-47.07815151289266, 0, 2.21682507540036],
+//   glow: true,
+
+//   // 边框样式
+//   borderStyle: 'dashed', // none, dashed, solid
+//   borderColor: 0xb4dbab,
+//   borderWidth: 2,
+//   borderOpacity: 1,
+//   borderGrow: true,
+//   dashSize: 2,
+
+//   faceMap: '',
+//   faceAlphaMap: 'default',
+
+//   // faceMap: 'http://10.0.3.243:60034/version-test/assets/scene/fillArea/gradient01.jpg',
+//   // faceAlphaMap: 'http://10.0.3.243:60034/version-test/assets/scene/repeatWall/gradient01.jpg',
+
+//   // 选中样式
+//   useSelectStyle: true,
+//   selectedColor: 0xf4de3b,
+//   selectedBorderColor: 0xf4de3b,
+//   selectedFaceMap: '',
+//   selectedFaceAlphaMap: 'default'
+// });
 
 const gui = new dat.GUI({});
 // 配置项

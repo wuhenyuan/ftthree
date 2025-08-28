@@ -108,7 +108,9 @@ export default class PolygonProxy extends BaseProxy {
       faceMap,
       selectedFaceMap,
       faceAlphaMap,
-      selectedFaceAlphaMap
+      selectedFaceAlphaMap,
+      borderStyle,
+      selectedBorderStyle
     } = this.data;
     if (this.node && this.node.face) {
       this.node.face.material.color.set(selectedColor);
@@ -121,13 +123,31 @@ export default class PolygonProxy extends BaseProxy {
         this.node.face.material.alphaMap = this.selectedFaceAlphaMap;
         this.node.face.material.needsUpdate = true;
       }
+      if (borderStyle !== selectedBorderStyle) {
+        const isDashed = selectedBorderStyle === 'dashed';
+        const isNone = selectedBorderStyle === 'none';
+        this.node.lineMaterial.dashed = isDashed;
+        if (isNone) {
+          this.node.borderline.visible = false;
+        } else {
+          this.node.borderline.visible = true;
+        }
+      }
     }
   }
 
   deSelect() {
     if (!this.data.useSelectStyle) return;
-    const { color, borderColor, faceMap, selectedFaceMap, faceAlphaMap, selectedFaceAlphaMap } =
-      this.data;
+    const {
+      color,
+      borderColor,
+      faceMap,
+      selectedFaceMap,
+      faceAlphaMap,
+      selectedFaceAlphaMap,
+      borderStyle,
+      selectedBorderStyle
+    } = this.data;
     if (this.node && this.node.face) {
       this.node.face.material.color.set(color);
       this.node.borderline.material.color.set(borderColor);
@@ -138,6 +158,16 @@ export default class PolygonProxy extends BaseProxy {
       if (faceAlphaMap !== selectedFaceAlphaMap) {
         this.node.face.material.alphaMap = this.faceAlphaMap;
         this.node.face.material.needsUpdate = true;
+      }
+      if (borderStyle !== selectedBorderStyle) {
+        const isDashed = borderStyle === 'dashed';
+        const isNone = borderStyle === 'none';
+        this.node.lineMaterial.dashed = isDashed;
+        if (isNone) {
+          this.node.borderline.visible = false;
+        } else {
+          this.node.borderline.visible = true;
+        }
       }
     }
   }
@@ -194,8 +224,15 @@ export default class PolygonProxy extends BaseProxy {
   }
 
   updateBorderStyle(data) {
-    const { borderColor, borderWidth, borderStyle, borderOpacity, selectedBorderColor, dashSize } =
-      data;
+    const {
+      borderColor,
+      borderWidth,
+      borderStyle,
+      borderOpacity,
+      selectedBorderColor,
+      dashSize,
+      selectedBorderStyle
+    } = data;
     // borderStyle: 'dashed', // none, dashed, solid
     // borderColor: 0xb4dbab,
     // borderWidth: 0.5,
@@ -240,10 +277,11 @@ export default class PolygonProxy extends BaseProxy {
       }
     }
 
+    if (selectedBorderStyle && selectedBorderStyle !== this.data.selectedBorderStyle) {
+      this.data.selectedBorderStyle = selectedBorderStyle;
+    }
     if (selectedBorderColor && selectedBorderColor !== this.data.selectedBorderColor) {
       this.data.selectedBorderColor = selectedBorderColor;
-      this.data.selecteselectedBorderColordBorderColor = selectedBorderColor;
-      console.log(selectedBorderColor);
     }
   }
 
