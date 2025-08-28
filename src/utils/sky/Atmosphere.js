@@ -169,19 +169,6 @@ export default class Atmosphere extends EventDispatcher {
     let webglTexture;
     let textureCount = 8;
 
-    this.testRenderTarget = new WebGLArrayRenderTarget(32, 32, 32);
-    this.testRenderTarget.texture.format = RGBAFormat;
-    this.testRenderTarget.texture.type = FloatType;
-    this.testRenderTarget.texture.minFilter = LinearFilter;
-    this.testRenderTarget.texture.magFilter = LinearFilter;
-    this.testRenderTarget = new WebGL3DRenderTarget(32, 32, 32, {
-      format: RGBAFormat,
-      type: FloatType,
-      minFilter: LinearFilter,
-      magFilter: LinearFilter
-    });
-    window.testRenderTarget = this.testRenderTarget;
-    // this.testRenderTarget = new WebGLRenderTarget(32, 32);
     this.texture3D = new Data3DTexture(new Float32Array(32 * 32 * 32 * 4), 32, 32, 32);
     this.texture3D.format = RGBAFormat;
     this.texture3D.type = FloatType;
@@ -320,7 +307,6 @@ export default class Atmosphere extends EventDispatcher {
   get aerialPerspectiveLUT() {
     // return this._aerialPerspectiveLUTs[0].texture[0];
     return this._aerialPerspectiveLUTs[0].texture;
-    // return this.testRenderTarget.texture;
     // return this.texture3D.texture;
   }
 
