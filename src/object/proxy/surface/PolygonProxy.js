@@ -221,6 +221,7 @@ export default class PolygonProxy extends BaseProxy {
       this.node.lineMaterial.gapSize = dashSize;
     }
     if (borderStyle && borderStyle !== this.data.borderStyle) {
+      this.data.borderStyle = borderStyle;
       // mesh-line
       // if (borderStyle && borderStyle !== this.data.borderStyle) {
       //   this.data.borderStyle = borderStyle;
@@ -231,7 +232,7 @@ export default class PolygonProxy extends BaseProxy {
       //     this.node.borderline.visible = true;
       //   }
       // }
-      this.node.linematerial.dashed = borderStyle === 'dashed';
+      this.node.lineMaterial.dashed = borderStyle === 'dashed';
       if (borderStyle === 'none') {
         this.node.borderline.visible = false;
       } else {
