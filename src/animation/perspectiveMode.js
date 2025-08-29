@@ -7,6 +7,7 @@
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { Group } from 'three';
+import { _perspectiveModeEnterEvent, _perspectiveModeExitEvent } from '../events';
 
 class PerspectiveMode {
   /**
@@ -63,31 +64,46 @@ class PerspectiveMode {
 
     // 切换材质
     const changeGroups = list => {
+      const changedObjects = [];
       const lens = list.length;
       for (let i = 0; i < lens; i += 1) {
         const model = list[i];
         model.traverse(child => {
           // 海洋材质直接跳过不做处理
           if (child.isMesh && !child.isWater) {
-            // // 水材质需要移除节点 否则动画会报错
-            // if (child.isWater) child.parent.remove(child);
             const curMesh = child;
             if (!display) {
               if (!that.savedMaterial[curMesh.uuid])
                 that.savedMaterial[curMesh.uuid] = curMesh.material;
               curMesh.material = material;
-            } else if (this.savedMaterial[curMesh.uuid]) {
-              curMesh.material = this.savedMaterial[curMesh.uuid];
-              // 退出透视模式 恢复材质后清除暂存的材质
-              delete this.savedMaterial[curMesh.uuid];
+              that.perspectiveObjects.add(curMesh);
+              changedObjects.push(curMesh);
+            } else if (that.savedMaterial[curMesh.uuid]) {
+              curMesh.material = that.savedMaterial[curMesh.uuid];
+              delete that.savedMaterial[curMesh.uuid];
+              that.perspectiveObjects.delete(curMesh);
+              changedObjects.push(curMesh);
             }
             curMesh.material.needsUpdate = true;
           }
         });
       }
+
+      // 触发透视模式事件（仅传递本次变更的对象）
+      if (!display) {
+        that.viewer.events.emit(_perspectiveModeEnterEvent.type, that, {
+          objects: changedObjects,
+          meshs: list
+        });
+      } else {
+        that.viewer.events.emit(_perspectiveModeExitEvent.type, that, {
+          objects: changedObjects,
+          meshs: list
+        });
+      }
     };
 
-    const scaleResize = (callback1, display1) => {
+    const scaleResize = callback1 => {
       if (callback1 && typeof callback1 === 'function') {
         callback();
         // if (!display1) this.option = null; // 如果恢复则置空参数
@@ -109,7 +125,7 @@ class PerspectiveMode {
             updateScale(obj);
           })
           .onComplete(() => {
-            scaleResize(callback, display);
+            scaleResize(callback);
           })
           .start();
       })

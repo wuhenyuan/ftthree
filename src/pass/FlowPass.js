@@ -36,6 +36,7 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass';
 // import MeshFlowMaterial from '../materials/MeshFlowMaterial';
 // import MeshCompositeMaterial from '../materials/MeshCompositeMaterial';
 import ringOrigin from '../assets/texture/ring_origin.png';
+import { _perspectiveModeEnterEvent, _perspectiveModeExitEvent } from '../events';
 
 const _clearColor = new Color();
 // 扫光通道修正为可传入贴图
@@ -376,6 +377,60 @@ class FlowPass extends Pass {
     });
 
     this.enabled = opts.enabled;
+
+    setTimeout(() => {
+      // 异步监听透视模式事件
+      this._setupEventListeners();
+    });
+  }
+
+  /**
+   * 设置事件监听器
+   * @private
+   */
+  _setupEventListeners() {
+    // 获取事件管理器（假设通过 scene 或 renderer 可以访问）
+    const eventManager = this._scene._app.events;
+    1;
+
+    if (eventManager) {
+      // 监听进入透视模式事件
+      eventManager.on(_perspectiveModeEnterEvent.type, eventData => {
+        const { objects } = eventData;
+        objects.forEach(obj => {
+          // 透视模式系统会自己更新材质，我们只需要更新 _objectMaterials 中的引用
+          this._updatePerspectiveObjectMaterial(obj);
+        });
+      });
+
+      // 监听退出透视模式事件
+      eventManager.on(_perspectiveModeExitEvent.type, eventData => {
+        const { objects } = eventData;
+        objects.forEach(obj => {
+          // 透视模式系统会自己恢复材质，我们只需要更新 _objectMaterials 中的引用
+          this._updatePerspectiveObjectMaterial(obj);
+        });
+      });
+    }
+  }
+
+  /**
+   * 更新透视模式对象的材质引用
+   * @private
+   * @param {Object3D} object - 要更新的对象
+   */
+  _updatePerspectiveObjectMaterial(object) {
+    const materials = this._objectMaterials;
+
+    const updateObjectMaterial = obj => {
+      if (!isSupportedObject(obj)) return;
+
+      // 无论进入/退出，保持引用与当前 obj.material 同步
+      materials.set(obj, obj.material);
+    };
+
+    // 遍历对象及其子对象
+    object.traverse(updateObjectMaterial);
   }
 
   // /**
@@ -712,6 +767,25 @@ class FlowPass extends Pass {
     this._compositeMaterial.dispose();
 
     this._objectMaterials.clear();
+
+    // 清理事件监听器
+    this._cleanupEventListeners();
+  }
+
+  /**
+   * 清理事件监听器
+   * @private
+   */
+  _cleanupEventListeners() {
+    const eventManager =
+      this._scene.userData?.eventManager ||
+      this._camera.userData?.eventManager ||
+      window.viewer?.eventManager;
+
+    if (eventManager) {
+      eventManager.off(_perspectiveModeEnterEvent.type);
+      eventManager.off(_perspectiveModeExitEvent.type);
+    }
   }
 }
 

@@ -51,5 +51,9 @@ export const _onBeforeRenderEvent = { type: 'onBeforeRender' }; // 材质构建�
  *
  */
 
+/* ------------------Perspective Mode---------------------*/
+export const _perspectiveModeEnterEvent = { type: 'perspectiveModeEnter' }; // 进入透视模式事件
+export const _perspectiveModeExitEvent = { type: 'perspectiveModeExit' }; // 退出透视模式事件
+
 /* ------------------Error---------------------*/
 export const _loadingError = { type: 'loadingError' }; // 模型加载失败事件

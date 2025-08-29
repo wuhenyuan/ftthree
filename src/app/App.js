@@ -624,6 +624,7 @@ class App {
      * @type {Scene}
      */
     this.scene = new Scene();
+    this.scene._app = this;
   }
 
   initLights(opts) {
