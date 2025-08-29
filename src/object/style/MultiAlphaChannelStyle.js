@@ -70,9 +70,9 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
         [
           'mapWrapX',
           'mapWrapY',
-          // 'mapRepeatX',
-          // 'mapRepeatY',
-          // 'mapRotation',
+          'mapRepeatX',
+          'mapRepeatY',
+          'mapRotation',
           'mapOffsetX',
           'mapOffsetY',
           'mapFlipY',
@@ -257,7 +257,7 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
   setMapUv(map, prop, value) {
     if (!this[map]) return;
     // 路网不需要配置此属性
-    if (['mapRepeatX', 'mapRepeatY', 'mapRotation'].includes(prop)) return;
+    // if (['mapRepeatX', 'mapRepeatY', 'mapRotation'].includes(prop)) return;
     let _value = value;
     switch (prop) {
       case 'mapWrapX':
@@ -304,22 +304,22 @@ export default class MultiAlphaChannelStyle extends MaterialStyle {
             material[key].wrapT = value;
             material[key].needsUpdate = true;
             break;
-          // case 'mapRepeatX':
-          //   material[key].repeat.x = value;
-          //   break;
-          // case 'mapRepeatY':
-          //   material[key].repeat.y = value;
-          //   break;
+          case 'mapRepeatX':
+            material[key].repeat.x = value;
+            break;
+          case 'mapRepeatY':
+            material[key].repeat.y = value;
+            break;
           case 'mapOffsetX':
             material[key].offset.x = value;
             break;
           case 'mapOffsetY':
             material[key].offset.y = value;
             break;
-          // case 'mapRotation':
-          //   material[key].rotation = value;
-          //   material[key].needsUpdate = true;
-          //   break;
+          case 'mapRotation':
+            material[key].rotation = value;
+            material[key].needsUpdate = true;
+            break;
           case 'mapFlipY':
             material[key].flipY = value;
             material[key].needsUpdate = true;

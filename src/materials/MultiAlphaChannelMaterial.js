@@ -57,10 +57,10 @@ const chunk = {
     mapIntensity0: { value: 1.0 }, // 主图强度
     mapIntensity1: { value: 1.0 }, // 副图强度
     rotationSpeed: { value: 1 }, // [-5,5]
-    offsetXSpeed: { value: 0 },  // [-5,5]
+    offsetXSpeed: { value: 0 }, // [-5,5]
     offsetYSpeed: { value: 0 }, // [-5,5]
     density: { value: 1 }, // 通道1密度
-    density1: { value: 4 }   // 通道2密度
+    density1: { value: 4 } // 通道2密度
   }
 };
 
@@ -73,7 +73,7 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     this._uniforms = null;
     this.textureLoader = new TextureLoader();
     this.setup(parameters);
-
+    this.name = 'MultiAlphaChannelMaterial';
     this.depthWrite = false;
 
     // ObjectUtils.utilsMaterialOnBeforeRender2(this, this._onBeforeRender.bind(this));
@@ -107,32 +107,38 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
         if (!this._uniforms.rotationSpeed.value) {
           this._uniforms.alphaMap1.value.rotation = 0;
         } else {
-          this._uniforms.alphaMap1.value.rotation += (0.016 / 5) * this._uniforms.rotationSpeed.value;
+          this._uniforms.alphaMap1.value.rotation +=
+            (0.016 / 5) * this._uniforms.rotationSpeed.value;
         }
         if (!this._uniforms.offsetXSpeed.value) {
           this._uniforms.alphaMap1.value.offset.x = 0;
         } else {
-          this._uniforms.alphaMap1.value.offset.x += (0.016 / 5) * this._uniforms.offsetXSpeed.value;
+          this._uniforms.alphaMap1.value.offset.x +=
+            (0.016 / 5) * this._uniforms.offsetXSpeed.value;
         }
-        
+
         if (!this._uniforms.offsetYSpeed.value) {
           this._uniforms.alphaMap1.value.offset.y = 0;
         } else {
-          this._uniforms.alphaMap1.value.offset.y += (0.016 / 5) * this._uniforms.offsetYSpeed.value;
+          this._uniforms.alphaMap1.value.offset.y +=
+            (0.016 / 5) * this._uniforms.offsetYSpeed.value;
         }
 
         this._uniforms.alphaMap1.value.center.set(0.5, 0.5);
-        this._uniforms.alphaMap1.value.repeat.set(
-          this._uniforms.density1.value,
-          this._uniforms.density1.value
-        );
-        
+        // this._uniforms.alphaMap1.value.repeat.set(
+        //   this._uniforms.density1.value,
+        //   this._uniforms.density1.value
+        // );
+
         const m4 = ObjectUtils.utilsUpdateUvTransform(this._uniforms.alphaMap1.value);
         this._uniforms.m_4.value.copy(m4);
       }
 
-      if (this._uniforms.alphaMap.value)
-        this._uniforms.alphaMap.value.repeat.set(this._uniforms.density.value, this._uniforms.density.value);
+      // if (this._uniforms.alphaMap.value)
+      // this._uniforms.alphaMap.value.repeat.set(
+      //   this._uniforms.density.value,
+      //   this._uniforms.density.value
+      // );
     }
   }
 
@@ -140,7 +146,7 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
     this.color.set(data.color || chunk.uniforms.color.value);
     const alphaUrl = data.alphaMap || alpha0;
     const alpha1url = data.alphaMap1 || alpha1;
-    
+
     const t = await this.textureLoader.loadAsync(alphaUrl);
     if (!BaseUtils.isValid(this.alphaMap) || data.alphaMap) {
       t.wrapS = WrapMapping.repeat;
@@ -148,10 +154,9 @@ export default class MultiAlphaChannelMaterial extends MeshBasicMaterial {
       t.anisotropy = 16;
       this.alphaMap = t;
     }
-    
-    
+
     const t1 = await this.textureLoader.load(alpha1url);
-    if (!BaseUtils.isValid(this.alphaMap1) || data.alphaMap1) { 
+    if (!BaseUtils.isValid(this.alphaMap1) || data.alphaMap1) {
       t1.wrapS = WrapMapping.repeat;
       t1.wrapT = WrapMapping.repeat;
       this.alphaMap1 = t1;
