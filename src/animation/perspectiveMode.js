@@ -76,12 +76,10 @@ class PerspectiveMode {
               if (!that.savedMaterial[curMesh.uuid])
                 that.savedMaterial[curMesh.uuid] = curMesh.material;
               curMesh.material = material;
-              that.perspectiveObjects.add(curMesh);
               changedObjects.push(curMesh);
             } else if (that.savedMaterial[curMesh.uuid]) {
               curMesh.material = that.savedMaterial[curMesh.uuid];
               delete that.savedMaterial[curMesh.uuid];
-              that.perspectiveObjects.delete(curMesh);
               changedObjects.push(curMesh);
             }
             curMesh.material.needsUpdate = true;
