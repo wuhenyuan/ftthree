@@ -146,6 +146,8 @@ export default class GroupProxy extends LayerProxy {
       this.objects.twinIconLayer.add(object);
     } else if (object.isTwinPanelIconNode) {
       this.objects.twinPanelIconLayer.add(object);
+    } else if (object.isVisualBoxNode) {
+      this.objects.tempBoxLayer.add(object);
     } else if (object.isTwinRunnerNode) {
       this.objects.twinRunnerLayer.add(object);
     } else if (object.isIconNode) {

@@ -1,12 +1,13 @@
-import { Matrix4, Box3 } from 'three';
+import { Box3 } from 'three';
 import { ObjectUtils } from '../../utils';
-import { _transformEvent } from '../../events';
+// import { _transformEvent } from '../../events';
 import GroupNode from './GroupNode';
 
-const _matrix = new Matrix4();
+
+// const _matrix = new Matrix4();
 
 // eslint-disable-next-line prefer-const
-let _boxLocalI = new Box3();
+// let _boxLocalI = new Box3();
 
 // 打组
 class IndustrialGroupNode extends GroupNode {
@@ -25,13 +26,15 @@ class IndustrialGroupNode extends GroupNode {
 
     this.__children = [];
 
+    this.isLightweight = false;
+
     this.boxLocal = new Box3(); // 包围盒
 
     ObjectUtils.utilsGetBoxLocal(this);
 
-    this.boundChaneHandler = this.change.bind(this);
+    // this.boundChaneHandler = this.change.bind(this);
 
-    this.addEventListener(_transformEvent.type, this.boundChaneHandler);
+    // this.addEventListener(_transformEvent.type, this.boundChaneHandler);
   }
 
   // change(dispatchEvent = true) {
@@ -82,7 +85,7 @@ class IndustrialGroupNode extends GroupNode {
     });
     if (!this.children.length) isReady = false;
     return isReady && this.isCompleted;
-  }
+  } 
 
   setBoxLocal(target, force = true) {
     ObjectUtils.utilsSetBoxLocal(

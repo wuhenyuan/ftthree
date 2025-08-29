@@ -43,6 +43,7 @@ import ProjectVideoProxy from './ProjectVideoProxy';
 import FlowLineProxy from './line/FlowLineProxy';
 import GuassianProxy from './GuassianProxy';
 import RectAreaLightProxy from './RectAreaLightProxy';
+import VisualBoxProxy from './VisualBoxProxy';
 import TwinIconProxy from './TwinIconProxy';
 import TwinRunnerProxy from './TwinRunnerProxy';
 import TwinPanelIconProxy from './TwinPanelIconProxy';
@@ -110,6 +111,7 @@ export default function registerProxy(context) {
   context.registerProxy(IndustrialModelProxy);
   context.registerProxy(IndustrialGroupProxy);
   context.registerProxy(IndustrialUnitProxy);
+  context.registerProxy(VisualBoxProxy);
   context.registerProxy(DxfModelProxy);
   context.registerProxy(HumanModelProxy);
 }

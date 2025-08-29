@@ -152,6 +152,10 @@ export default class ObjectManager {
     this.dxfModelLayer.name = 'dxf';
     this.app.scene.add(this.dxfModelLayer);
 
+    this.tempBoxLayer = new Group();
+    this.tempBoxLayer.name = 'tempBoxLayer';
+    this.app.scene.add(this.tempBoxLayer);
+
     this.humanModelLayer = new Group();
     this.humanModelLayer.name = 'humanModelLayer';
     this.app.scene.add(this.humanModelLayer);
@@ -454,6 +458,8 @@ export default class ObjectManager {
       this.iconLayer.add(object.node);
     } else if (object.isLightIcon) {
       this.lightIconLayer.add(object.node);
+    } else if (object.isVisualBox) {
+      this.tempBoxLayer.add(object.node);
     } else if (object.isTwinIcon) {
       this.twinIconLayer.add(object.node);
     } else if (object.isTwinRunner) {

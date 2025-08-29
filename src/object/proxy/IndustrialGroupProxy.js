@@ -14,12 +14,13 @@ export default class IndustrialGroupProxy extends GroupProxy {
     this.isIndustrialGroup = true;
     this.data = null;
 
+    this._isLightweight = false;
+
     this.isInitBox = false;
 
     this._children = [];
     this._draft = new Draft(`XZ`, this.app);
     this.boundUpdatePointsHandler = this.updatePoints.bind(this);
-
   }
 
   get node() {
@@ -74,11 +75,44 @@ export default class IndustrialGroupProxy extends GroupProxy {
     return p;
   }
 
+  // remove(object) {
+  //   const { tempBox } = this.node;
+  //   if (tempBox && tempBox.parent) {
+  //     tempBox.parent.remove(tempBox);
+  //     this.node.tempBox = null;
+  //   }
+  //   super.remove(object);
+  // }
+
   async deserialize(data) {
-    const { visible, complete } = data;
+    const { visible, complete, boxLocal: boxInfo, isLightweight, position, rotation, scale } = data;
     // 初始化时默认显示，确保包围盒计算正确，加载完成的回调再设置为初始值
+
+    if (boxInfo && isLightweight) data.children = [
+      {
+        id: `${this.id}-Box`,
+        name: `${this.id}-Box`,
+        type: 'visualBox',
+        position,
+        rotation,
+        scale,
+        boxLocal: boxInfo,
+        visible: true
+      },
+    ];
+
     data.visible = true;
+    // const scope = this;
     data.complete = obj => {
+      // if (boxInfo && isLightweight) {
+      //   this.isLightweight = isLightweight;
+      //   this.node.initBox(boxInfo, mesh => {
+      //     mesh.position.set(...position);
+      //     mesh.rotation.set(...rotation.map(i => MathTool.angleToRadian(i)));
+      //     mesh.scale.set(...scale);
+      //     scope.app.objectManger.tempBoxLayer.add(mesh);
+      //   });
+      // }
       complete(obj);
       this.visible = visible;
     };

@@ -36,6 +36,7 @@ import DirectionParticleEmitterNode from './point/DirectionPartocleEmitterNode';
 import BoxParticleEmitterNode from './point/BoxParticleEmitterNode';
 import TwinIconNode from './TwinIconNode';
 import TwinRunnerNode from './TwinRunnerNode';
+import VisualBoxNode from './VisualBoxNode';
 import TwinPanelIconNode from './TwinPanelIconNode';
 import BarHeatMapNode from './BarheatMapNode';
 import PeriodictableNode from './PeriodictableNode';
@@ -89,6 +90,7 @@ export default function registerNode(context) {
   context.registerNode(TwinIconNode);
   context.registerNode(TwinRunnerNode);
   context.registerNode(TwinPanelIconNode);
+  context.registerNode(VisualBoxNode);
   context.registerNode(BarHeatMapNode);
   context.registerNode(PeriodictableNode);
   context.registerNode(IndustrialModelNode);

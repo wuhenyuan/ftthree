@@ -15,9 +15,9 @@ async function fetchFileAndGetBlobs(data) {
   let status = 200;
   console.log(src);
   const blob = await fetch(src).then((r) => {
-    status = r.status; 
+    status = r.status;
     return r.blob()
-  }).catch(function() {
+  }).catch(function () {
     status = 404;
     console.log("Oops, error");
   });
@@ -44,21 +44,21 @@ async function fetchFileAndGetBlobs(data) {
   //   size: blob.size,
   //   type: blob.type,
   // };
-  
+
 
   if (IDBStorageEnabled && status === 200) {
     // 是否启动本地浏览器存储
     const storeName = getStoreName(contentType);
-  
+
     // console.log('storeName', storeName);
     // eslint-disable-next-line no-restricted-globals
-    self.editorStorage.set(src, {
+    self.app.sceneStorage.set(src, {
       body: blob,
       size: blob.size,
       date: new Date(),
       // title: name
     }, storeName);
-    
+
   }
 
   // eslint-disable-next-line consistent-return
@@ -69,8 +69,8 @@ self.onmessage = async (e) => {
   try {
     const fileMap = await fetchFileAndGetBlobs(e.data);
     self.postMessage([true, fileMap]);
-  } catch (e) {
-    self.postMessage([false, e.message]);
+  } catch (err) {
+    self.postMessage([false, err.message]);
   }
   self.storage = undefined;
 
