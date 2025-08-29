@@ -199,7 +199,7 @@ export default class MirrorStyle extends StandardStyle {
 
     const offset = target.geometry.boundingBox.min[minDimension];
 
-    if (size[minDimension] < EPS) {
+    if (size[minDimension] < 0.0001) {
       const translation = new Vector3();
       translation[minDimension] = -offset;
       target.geometry.translate(translation.x, translation.y, translation.z);
