@@ -181,7 +181,7 @@ export default class MirrorStyle extends StandardStyle {
 
     const offset = target.geometry.boundingBox.min[minDimension];
 
-    if (size[minDimension] < EPS) {
+    if (size[minDimension] < 0.0001) {
       target.parent.updateMatrixWorld(true);
       const translation = new Vector3();
       translation[minDimension] = -offset;
