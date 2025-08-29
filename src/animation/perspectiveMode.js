@@ -47,9 +47,9 @@ class PerspectiveMode {
         const curCloneScale = cloneScaleList[i];
         curmodel.scale.set(curCloneScale.x, obj.x * curCloneScale.y, curCloneScale.z);
       }
-      if (scaleMesh && !display) {
-        scaleMesh.scale.set(curCloneScale.x, obj.x * curCloneScale.y, curCloneScale.z);
-      }
+      // if (scaleMesh && !display) {
+      //   scaleMesh.scale.set(curCloneScale.x, obj.x * curCloneScale.y, curCloneScale.z);
+      // }
     };
     // if (this.option === null) {
     //   // this.renderer.localClippingEnabled = true;
