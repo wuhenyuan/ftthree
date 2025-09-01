@@ -259,6 +259,16 @@ export default class AutomationMerge {
           if (!texturedOrTransparentGeometries.has(el.material))
             texturedOrTransparentGeometries.set(el.material, []);
           texturedOrTransparentGeometries.get(el.material).push(geo);
+          if (!el.material._hasMap()) {
+            geo.deleteAttribute(`uv0`);
+            geo.deleteAttribute(`uv`);
+            geo.deleteAttribute(`uv1`);
+            geo.deleteAttribute(`uv2`);
+          }
+
+          if (el.material._hasMap() && !geo.hasAttribute(`uv`)) {
+            geo.setAttribute('uv', new BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+          }
         } else if (!el.material.map) {
           // 无贴图对象
           const [transferList2, transferData2] = saveTransferData(
