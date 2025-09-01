@@ -59,6 +59,9 @@ class GroupNode extends BaseNode {
   //   this.removeEventListener(_transformEvent.type, this.boundChaneHandler);
   // }
 
+  /**
+   * 组员矩阵变换或者组矩阵变换 => 组原点改变 => 所有组员世界矩阵改变
+  */
   change(dispatchEvent = true, forceUpdate = false) {
     this.updateMatrix();
     this.__children.forEach(el => {
@@ -82,6 +85,10 @@ class GroupNode extends BaseNode {
     if (dispatchEvent) this.dispatchEvent({ type: 'change', forceUpdate });
   }
 
+  /**
+   * 更新组内世界矩阵
+   * 
+  */
   updateChildren(el) {
     const target = this.getTarget(el);
     _matrix.copy(el.__groupLocalMatrix);
@@ -156,8 +163,8 @@ class GroupNode extends BaseNode {
     // 组嵌套组的情况，组包围盒更新 逐层往上更新包围盒
     if (object.isGroupNode) {
       object.addEventListener(_updateBoxLocalEvent.type, () => {
-        this.updateGroupBoxLocal(false);
-        this.updatePosition({ emitChange: false, forceUpdate: false });
+        // this.updateGroupBoxLocal(false);
+        this.updatePosition({ emitChildChange: false, forceUpdate: false });
       });
     }
   }
@@ -211,11 +218,10 @@ class GroupNode extends BaseNode {
   }
 
   /**
-   * @param reset
-   * @param updateData
    * @description 组员发生变化时更新组原点
+   * @param event.emitChildChange -是否触发组员change事件
    */
-  updatePosition(event = { emitChange: true, forceUpdate: true, isInterceptUpdate: false }) {
+  updatePosition(event = { emitChildChange: true, forceUpdate: true, isInterceptUpdate: false }) {
     // isInterceptUpdate=true 事件拦截更新，避免死循环
     if (event && event.isInterceptUpdate) return;
     const children = this.__children;
@@ -245,13 +251,13 @@ class GroupNode extends BaseNode {
       }
     });
 
-    this.updateGroupBoxLocal(event.emitChange, event.forceUpdate);
+    this.updateGroupBoxLocal(event.emitChildChange, event.forceUpdate);
   }
 
   /**
    * @description 更新组的boxLocal
    */
-  updateGroupBoxLocal(emitChange = true, forceUpdate = false) {
+  updateGroupBoxLocal(emitChildChange = true, forceUpdate = false) {
     const children = this.__children;
 
     this.boxLocal = new Box3Mixin();
@@ -259,8 +265,14 @@ class GroupNode extends BaseNode {
     this.boxLocal.min.sub(this.position);
     this.boxLocal.max.sub(this.position);
 
-    if (emitChange) this.change(true, forceUpdate);
-    // 更新组boxLocal
+    // 组员点改变 更新组员矩阵
+    if (emitChildChange) {
+       this.change(true, forceUpdate);
+    } else {
+      // 组代理数据更新
+      this.dispatchEvent({ type: 'change', forceUpdate });
+    }
+    // 向上更新嵌套组boxLocal
     this.dispatchEvent(_updateBoxLocalEvent);
   }
 
