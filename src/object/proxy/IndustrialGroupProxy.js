@@ -27,19 +27,27 @@ export default class IndustrialGroupProxy extends GroupProxy {
     return this._node;
   }
 
+  get isLightweight() {
+    return this._isLightweight;
+  }
+
+  set isLightweight(v) {
+    this._isLightweight = v;
+  }
+
   set node(value) {
     super.node = value;
     this.on(_transformEvent.type, this.boundUpdatePointsHandler);
     this.app.industrialModelInputManager.groupList.push(this);
 
-     // 工业组矩阵变换结束后更新包围盒和包围球，避免视裁剪失败
+    // 工业组矩阵变换结束后更新包围盒和包围球，避免视裁剪失败
     this.on(_transformEndEvent.type, () => {
-      this.app.objectManger.intsanceLayer.traverse( el => {
+      this.app.objectManger.intsanceLayer.traverse(el => {
         if (el.isInstancedMesh2) {
           el.computeBoundingBox();
           el.computeBoundingSphere();
         }
-      } );
+      });
     });
   }
 
@@ -88,18 +96,21 @@ export default class IndustrialGroupProxy extends GroupProxy {
     const { visible, complete, boxLocal: boxInfo, isLightweight, position, rotation, scale } = data;
     // 初始化时默认显示，确保包围盒计算正确，加载完成的回调再设置为初始值
 
-    if (boxInfo && isLightweight) data.children = [
-      {
-        id: `${this.id}-Box`,
-        name: `${this.id}-Box`,
-        type: 'visualBox',
-        position,
-        rotation,
-        scale,
-        boxLocal: boxInfo,
-        visible: true
-      },
-    ];
+    if (boxInfo && isLightweight) {
+      data.children = [
+        {
+          id: `${this.id}-Box`,
+          name: `${this.id}-Box`,
+          type: 'visualBox',
+          position,
+          rotation,
+          scale,
+          boxLocal: boxInfo,
+          visible: true
+        }
+      ];
+      this.isLightweight = isLightweight;
+    }
 
     data.visible = true;
     // const scope = this;
