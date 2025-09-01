@@ -505,8 +505,8 @@ export default class IndustrialRules {
     if (this.currRule && this.currRule.highLights) {
       this.currRule.highLights.forEach(el => {
         if (el.tempInstancedMesh) {
-          el.tempInstancedMesh.material.dispose();
-          el.tempInstancedMesh.geometry.dispose();
+          // el.tempInstancedMesh.material.dispose();
+          // el.tempInstancedMesh.geometry.dispose();
           el.tempInstancedMesh.removeFromParent();
         }
       });
