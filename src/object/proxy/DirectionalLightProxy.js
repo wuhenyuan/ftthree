@@ -11,7 +11,6 @@ export default class DirectionalLightProxy extends LightProxy {
   constructor(app, params) {
     super(app, params);
     this.isDirectionalLight = true;
-    window.light = this;
   }
 
   // set visible(value) {

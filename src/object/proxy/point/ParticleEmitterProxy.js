@@ -317,10 +317,6 @@ export default class ParticleEmitterProxy extends BaseProxy {
     return this.node?.centripetalAcceleration;
   }
 
-  updateAnimation() {
-    this.node.update();
-  }
-
   updateEmitter(jsonData) {
     // eslint-disable-next-line no-restricted-syntax
     for (const key in jsonData) {

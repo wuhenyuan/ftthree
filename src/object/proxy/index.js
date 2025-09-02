@@ -48,7 +48,6 @@ import GaussianSplattingProxyV2 from './GaussianSplattingProxyV2';
 import RectAreaLightProxy from './RectAreaLightProxy';
 import TwinIconProxy from './TwinIconProxy';
 import TwinPanelIconProxy from './TwinPanelIconProxy';
-import ParticleSystemProxy from './point/ParticleSystemProxy';
 import DirectionParticleEmitterProxy from './point/DirectionParticleEmitterproxy';
 import RevealProxy from './RevealProxy';
 import BarHeatMapProxy from './BarHeatMapProxy';
@@ -101,7 +100,6 @@ export default function registerProxy(context) {
   context.registerProxy(RectAreaLightProxy);
   context.registerProxy(TwinIconProxy);
   context.registerProxy(TwinPanelIconProxy);
-  context.registerProxy(ParticleSystemProxy);
   context.registerProxy(DirectionParticleEmitterProxy);
   context.registerProxy(RevealProxy);
   context.registerProxy(BarHeatMapProxy);

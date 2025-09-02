@@ -31,7 +31,6 @@ export default class SkyLight extends LightProxy {
     // this.initLensFlare();
     this.isLock = true;
     this.isSunLight = true;
-    window.sunLight = this;
   }
 
   get objects() {

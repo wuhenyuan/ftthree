@@ -76,7 +76,6 @@ export default class Cloud extends EventDispatcher {
 
   constructor(sky) {
     super();
-    window.cloud = this;
     this._sky = sky;
     this._perlinNoise = null;
     this._worleyNoise = null;

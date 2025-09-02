@@ -127,8 +127,6 @@ export default class DepthNormalRenderer extends EventDispatcher {
         }
       });
     }, 0);
-
-    window.depthRenderer = this;
   }
 
   set enabled(value) {

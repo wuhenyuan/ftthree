@@ -1,6 +1,5 @@
 import { ShaderChunk } from 'three';
 // console.log(ShaderChunk);
-window.ShaderChunk = ShaderChunk;
 ShaderChunk.SkyUtities = /* glsl */ `#ifndef SKY_UTITIES
 #define SKY_UTITIES
 #ifndef saturate
@@ -379,8 +378,6 @@ vec3 jodieReinhardTonemap(vec3 c){
  return mix(c / (l + 1.0), tc, tc);
 }
 `;
-
-
 
 ShaderChunk.HeightFogCommon = /* glsl */ `
 #ifndef PERMUTATION_SUPPORT_FOG_INSCATTERING_TEXTURE

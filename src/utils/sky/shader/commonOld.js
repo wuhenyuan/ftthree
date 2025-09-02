@@ -1,6 +1,5 @@
 import { ShaderChunk } from 'three';
 // console.log(ShaderChunk);
-window.ShaderChunk = ShaderChunk;
 ShaderChunk.SkyUtities = `
 #ifndef SKY_UTITIES
 #define SKY_UTITIES

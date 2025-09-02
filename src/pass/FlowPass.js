@@ -391,7 +391,6 @@ class FlowPass extends Pass {
   _setupEventListeners() {
     // 获取事件管理器（假设通过 scene 或 renderer 可以访问）
     const eventManager = this._scene._app.events;
-    1;
 
     if (eventManager) {
       // 监听进入透视模式事件
@@ -777,10 +776,7 @@ class FlowPass extends Pass {
    * @private
    */
   _cleanupEventListeners() {
-    const eventManager =
-      this._scene.userData?.eventManager ||
-      this._camera.userData?.eventManager ||
-      window.viewer?.eventManager;
+    const eventManager = this._scene._app.events;
 
     if (eventManager) {
       eventManager.off(_perspectiveModeEnterEvent.type);
