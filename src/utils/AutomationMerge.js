@@ -264,6 +264,9 @@ export default class AutomationMerge {
             geo.deleteAttribute(`uv`);
             geo.deleteAttribute(`uv1`);
             geo.deleteAttribute(`uv2`);
+
+            el.material.aoMap = null;
+            el.material.lightMap = null;
           }
 
           if (el.material._hasMap() && !geo.hasAttribute(`uv`)) {

@@ -203,11 +203,13 @@ export default class ModelProxy extends EffectProxy {
             } else if (el.material.aoMap.channel === 2 && el.geometry.hasAttribute('uv1')) {
               el.material.aoMap.channel = 1;
             } else {
-              // el.material.aoMap = null;
-              el.geometry.setAttribute(
-                `uv${el.material.aoMap.channel}`,
-                el.geometry.getAttribute(`uv`)
-              );
+              if (el.geometry.hasAttribute(`uv`)) {
+                el.geometry.setAttribute(
+                  `uv${el.material.aoMap.channel}`,
+                  el.geometry.getAttribute(`uv`)
+                );
+              }
+
               console.warn(`${el}AO贴图uv异常`);
             }
           }
@@ -574,7 +576,7 @@ export default class ModelProxy extends EffectProxy {
     );
 
     this.app.memoryManager.onUpload(obj.node.instance);
-   
+
     obj.superDeserialize(source);
 
     return obj;
