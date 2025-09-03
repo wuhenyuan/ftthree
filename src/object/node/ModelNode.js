@@ -436,9 +436,17 @@ export default class ModelNode extends BaseNode {
         if (isJointAnimation) {
           if (!el.originGeometry) el.originGeometry = el.geometry.clone();
           g = el.originGeometry;
-        } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
-        g.computeBoundingBox();
+          g.computeBoundingBox();
+        } else if (!el._signDisposeAttribute) {
+            g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+            g.computeBoundingBox();
+        } else {
+          g = el.geometry;
+        }
         const instancedMesh = new InstancedMesh(g, el.material, 0);
+        if (el._signDisposeAttribute) {
+           el.matrixWorld.decompose(instancedMesh.position, instancedMesh.quaternion, instancedMesh.scale);
+        }
         if (isJointAnimation) instancedMesh.from = el;
         instancedMesh.castShadow = true;
         instancedMesh.receiveShadow = true;
@@ -521,6 +529,7 @@ export default class ModelNode extends BaseNode {
       instance.visible = false;
       return;
     }
+
     instance.visible = true;
 
     instance.traverse(el => {

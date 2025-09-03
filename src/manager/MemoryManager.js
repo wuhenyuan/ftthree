@@ -187,9 +187,9 @@ export default class MemoryManager {
     });
   }
 
-  resetAttributes(object) {
+  resetAttributes(object, force) {
     if (!this.enabled) return;
-    if (this.mode !== MemoryMode[1]) return;
+    if (this.mode !== MemoryMode[1] && !force) return;
     if (object._signResetAttributes) return;
     object._signResetAttributes = true;
     // eslint-disable-next-line consistent-return

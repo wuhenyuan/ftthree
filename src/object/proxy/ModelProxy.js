@@ -565,6 +565,11 @@ export default class ModelProxy extends EffectProxy {
 
     obj.unloadUpdate();
 
+    // 被销毁几何体属性需要在实例后恢复
+    // if (nodeInstance._signDisposeAttribute) {
+    //   this.app.memoryManager.resetAttributes(nodeInstance, true);
+    // }
+
     obj.node.addInstance(
       nodeInstance,
       {

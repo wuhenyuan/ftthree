@@ -205,11 +205,19 @@ class ObjectUtils {
     obj._isDisposed = true;
 
     if (obj.dispose) {
-      try { obj.dispose(); } catch (e) { console.warn("obj.dispose error", e); }
+      try {
+        obj.dispose();
+      } catch (e) {
+        console.warn('obj.dispose error', e);
+      }
     }
-  
+
     if (obj.disposeBVH) {
-      try { obj.disposeBVH(); } catch (e) { console.warn("obj.disposeBVH error", e); }
+      try {
+        obj.disposeBVH();
+      } catch (e) {
+        console.warn('obj.disposeBVH error', e);
+      }
     }
 
     if (obj.geometry && !obj.isSprite) {
@@ -219,7 +227,11 @@ class ObjectUtils {
       geometry.dispose();
 
       if (geometry.disposeBoundsTree) {
-         try { geometry.disposeBoundsTree(); } catch (e) { console.warn("geometry.disposeBoundsTree error", e); }
+        try {
+          geometry.disposeBoundsTree();
+        } catch (e) {
+          console.warn('geometry.disposeBoundsTree error', e);
+        }
       }
 
       if (geometry.index !== null) {
@@ -393,11 +405,14 @@ class ObjectUtils {
     objs.forEach(obj => {
       const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
       obj.boxLocal = box;
-    })
+    });
 
     object.traverse(obj => {
       if (obj.userData.boxLocal) {
-        obj.boxLocal = new Box3Mixin(new Vector3().fromArray(obj.userData.boxLocal[0]), new Vector3().fromArray(obj.userData.boxLocal[1]));
+        obj.boxLocal = new Box3Mixin(
+          new Vector3().fromArray(obj.userData.boxLocal[0]),
+          new Vector3().fromArray(obj.userData.boxLocal[1])
+        );
       }
       if (!obj.boxLocal || obj.boxLocal.isEmpty()) {
         const box = this.utilsGetBoxLocalEX(obj, null, null, excludeTest, includeTest);
@@ -952,8 +967,13 @@ class ObjectUtils {
    */
   static utilsObjectFitToPoint(object, point, orientation = 'bottomCenter') {
     const boxLocal =
+      // eslint-disable-next-line no-nested-ternary
       object.boxLocal && !object.boxLocal.isEmpty()
         ? object.boxLocal
+        : object.children[0] &&
+          object.children[0].boxLocal &&
+          !object.children[0].boxLocal.isEmpty()
+        ? object.children[0].boxLocal
         : this.utilsGetBoxLocal(object);
 
     const vLocal = this.utilsGetBoxOrigin(boxLocal, orientation);
@@ -1565,7 +1585,6 @@ class ObjectUtils {
     return null;
   }
 
-  
   // /**
   //  * 将object3d导出为gltf格式
   //  *
@@ -1584,7 +1603,7 @@ class ObjectUtils {
         //   console.log(output);
         //   saveString(output, 'scene.gltf');
         // }
-        const blob = new Blob( [ result ], { type: 'application/octet-stream' } );
+        const blob = new Blob([result], { type: 'application/octet-stream' });
         onDone(blob);
       },
       function (error) {
