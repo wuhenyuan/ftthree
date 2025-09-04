@@ -437,14 +437,14 @@ export default class ModelNode extends BaseNode {
           if (!el.originGeometry) el.originGeometry = el.geometry.clone();
           g = el.originGeometry;
           g.computeBoundingBox();
-        } else if (!el._signDisposeAttribute) {
+        } else if (!el._signUpload) {
             g = el.geometry.clone().applyMatrix4(el.matrixWorld);
             g.computeBoundingBox();
         } else {
           g = el.geometry;
         }
         const instancedMesh = new InstancedMesh(g, el.material, 0);
-        if (el._signDisposeAttribute) {
+        if (el._signUpload) {
            el.matrixWorld.decompose(instancedMesh.position, instancedMesh.quaternion, instancedMesh.scale);
         }
         if (isJointAnimation) instancedMesh.from = el;

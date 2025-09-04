@@ -125,6 +125,8 @@ export default class MemoryManager {
               } else {
                 obj.geometry.attributes[attr].array = [];
               }
+
+              obj.geometry._signUpload = true;
             });
           }
         });
@@ -155,6 +157,7 @@ export default class MemoryManager {
               } else {
                 obj.geometry.index.array = [];
               }
+              obj.geometry._signUpload = true;
             });
 
             result.push({
@@ -196,7 +199,7 @@ export default class MemoryManager {
     object.traverse(async obj => {
       if (!obj._signDisposeAttribute) return;
       obj._signDisposeAttribute = false;
-      if (obj.geometry && obj.geometry.idEmptyGeometry) {
+      if (obj.geometry && obj.geometry.idEmptyGeometry && obj.geometry._signUpload) {
         if (obj.geometry.attributes.position.array.length) {
           obj.geometry.attributes.position.onUpload(() => {});
           obj.geometry.index.onUpload(() => {});
