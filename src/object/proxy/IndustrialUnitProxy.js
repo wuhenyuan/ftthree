@@ -71,6 +71,38 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
     return this.node.humanModelShow;
   }
 
+  set sopImage(value) {
+    this.node.sopImage = value;
+  }
+
+  get sopImage() {
+    return this.node.sopImage;
+  }
+
+  set sopDetail(value) {
+    this.node.sopDetail = value;
+  }
+
+  get sopDetail() {
+    return this.node.sopDetail;
+  }
+
+  set segmentHeader(value) {
+    this.node.segmentHeader = value;
+  }
+
+  get segmentHeader() {
+    return this.node.segmentHeader;
+  }
+
+  set lineUPH(value) {
+    this.node.lineUPH = value;
+  }
+
+  get lineUPH() {
+    return this.node.lineUPH;
+  }
+
   async deserialize(data) {
     super.deserialize(data);
     this.resetProperty('subType', data);
@@ -78,6 +110,10 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
     this.resetProperty('direction', data);
     this.resetProperty('humanModelOffset', data);
     this.resetProperty('humanModelShow', data);
+    this.resetProperty('sopImage', data);
+    this.resetProperty('sopDetail', data);
+    this.resetProperty('segmentHeader', data);
+    this.resetProperty('lineUPH', data);
   }
 
   copy(source, params) {
