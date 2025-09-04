@@ -121,6 +121,7 @@ class GlbLayer {
       onProgress,
       error => {
         console.error(error);
+        onError();
       }
     );
   }
