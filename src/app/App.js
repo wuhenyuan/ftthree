@@ -88,6 +88,7 @@ import {
 import Simple3D from '../utils/Simple3D';
 import DepthNormalRenderer from '../utils/Renderer/DepthNormalRenderer';
 import CSMManager from '../manager/CSMManager';
+import SpriteSheetMixer from '../utils/textureAnimation/SpriteSheetMixer';
 
 const _v2 = new Vector2();
 
@@ -306,6 +307,7 @@ class App {
       // this.scene.updateMatrixWorld();
       this.camera.update();
       this.animationManager.excute(delta, time); // 镜面材质需渲染前更新
+      SpriteSheetMixer.Update(delta);
       this.volumeLightRenderer.render();
       // if (this.onBeforeSceneRender) this.onBeforeSceneRender();
       TWEEN.update();
@@ -1123,6 +1125,8 @@ class App {
       this._destroy = true;
       this.sceneStorage = undefined;
       this.quality = undefined;
+
+      SpriteSheetMixer.Clear();
 
       if (this.simple3D) this.simple3D.dispose();
       if (this.xrManager) this.xrManager.destroy();

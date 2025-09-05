@@ -4,6 +4,7 @@ import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 import { WrapMapping } from '../../enum';
 import MaterialStyle from './MaterialStyle';
 import EdgesWireframe from '../../utils/EdgesWireframe';
+import SpriteSheetTexture from '../texture/SpriteSheetTexture';
 
 export const Maps = [
   'map',
@@ -84,6 +85,9 @@ export default class StandardStyle extends MaterialStyle {
     this.emissiveMapUvs = null;
     this.roughnessMapUvs = null;
     this.alphaMapUvs = null;
+
+    // 序列帧动画列表
+    this.spriteSheetAnimations = {};
 
     this.traverse(el => {
       this.changeMaterial(el, material => {
@@ -182,6 +186,16 @@ export default class StandardStyle extends MaterialStyle {
         ].forEach(propName => this.setMapUv(mapName, propName, uvPropObj[propName]));
       }
     });
+  }
+
+  // 恢复序列帧动画状态
+  resetSpriteSheetAnimation(data) {
+    [`map`, `emissiveMap`, `alphaMap`].forEach(mapName => {
+      const params = data[`${mapName}SpriteSheetAnimation`];
+      if (params && params.enabled) {
+        this.setSpriteSheetAnimation(mapName, params);
+      }
+    })
   }
 
   // resetUv(data) {
@@ -938,6 +952,62 @@ export default class StandardStyle extends MaterialStyle {
 
   get mapFlipY() {
     return this._mapFlipY;
+  }
+
+  /**
+   * @description 设置序列帧贴图动画
+   * @param {string} map - map | emissiveMap | alphaMap
+   * @param {Object} params - 参数对象
+   * @param {boolean} params.enabled - 是否启用 
+   * @param {boolean} params.tilesHoriz - 序列帧水平帧数
+   * @param {boolean} params.tilesVert - 序列帧垂直帧数
+   * @param {boolean} params.speed - 播放速度，默认1，数值越大播放越快 [1, 10]
+   */
+  setSpriteSheetAnimation(
+    map,
+    params = {
+      enabled: true,
+      tilesHoriz: 1,
+      tilesVert: 1,
+      speed: 1
+    }
+  ) {
+    if ([`map`, `emissiveMap`, `alphaMap`].includes(map)) {
+      if (params.enabled) {
+        if (!this.spriteSheetAnimations[map]) {
+          this.spriteSheetAnimations[map] = new SpriteSheetTexture(
+            map,
+            this.object.node.material[map],
+            params.tilesHoriz,
+            params.tilesVert,
+            params.speed
+          );
+        }
+        this.spriteSheetAnimations[map].update(params);
+      } else if (this.spriteSheetAnimations[map]) {
+        this.spriteSheetAnimations[map].enabled = false;
+        if (this.spriteSheetAnimations[map].texture) {
+          let uvs = null;
+          if (map === 'map' && this.mapUvs) { 
+            uvs = this.mapUvs;
+          } else if (map === 'emissiveMap' && this.emissiveMapUvs) {
+            uvs = this.emissiveMapUvs;
+          } else if (map === 'alphaMap' && this.alphaMapUvs) {
+            uvs = this.alphaMapUvs;
+          }
+
+          this.spriteSheetAnimations[map].texture.offset.set(uvs.mapOffsetX, uvs.mapOffsetY);
+          this.spriteSheetAnimations[map].texture.repeat.set(uvs.mapRepeatX, uvs.mapRepeatY);
+        }
+        
+      }
+    }
+  }
+
+  updateSpriteSheetAnimationTexture(map, texture) {
+    if ([`map`, `emissiveMap`, `alphaMap`].includes(map) && this.spriteSheetAnimations[map]) {
+      this.spriteSheetAnimations[map].texture = texture;
+    }
   }
 
   // 给对应的map设置对应的uv

@@ -371,9 +371,9 @@ export default class MaterialStyle extends BaseStyle {
           }
         }
 
-        // if (property === 'alphaMap') {
-        //   material.transparent = true;
-        // }
+        if (this.updateSpriteSheetAnimationTexture) {
+          this.updateSpriteSheetAnimationTexture(property, _texture);
+        }
 
         if (property === 'normalMap') {
           _texture.anisotropy = 16;
