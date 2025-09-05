@@ -54,6 +54,7 @@ export default class SpriteSheetTexture {
       this.tilesVert = params.tilesVert;
       this.action.tilesHorizontal = this.tilesHoriz;
       this.action.tilesVertical = this.tilesVert;
+      this.action.totalFrames = this.tilesHoriz * this.tilesVert;
     }
 
      this.speed = params.speed; // 播放速度
