@@ -748,6 +748,8 @@ export default class ModelNode extends BaseNode {
             if (el.isSkinnedMesh) {
                el.computeBoundingBox();
                el.computeBoundingSphere(); 
+               el.boundingBox.expandByScalar(el.boundingSphere.radius / 2);
+               el.boundingSphere.radius *= 1.5;
             }
           })
         }
