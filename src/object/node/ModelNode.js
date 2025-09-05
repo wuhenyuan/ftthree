@@ -742,6 +742,15 @@ export default class ModelNode extends BaseNode {
         this.setAnimationType(model);
         this.animationMixer = new AnimationMixer(model);
         this.updateAnimationState();
+
+        if (this.animationType === AnimationType.Skin) { 
+          model.traverse(el => {
+            if (el.isSkinnedMesh) {
+               el.computeBoundingBox();
+               el.computeBoundingSphere(); 
+            }
+          })
+        }
       }
 
       // if (this.isIndustrialModelNode && !this.instance && this.moveType !== 9) {
