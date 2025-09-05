@@ -896,6 +896,8 @@ class App {
     this.CSS3DRenderer.setSize(width, height);
     this.volumeLightRenderer.resize(width, height);
     this.skyManager.resize(width, height);
+    // 设置后处理效果尺寸
+    this.EffectManager.setSize(width, height);
     this.render();
   }
 

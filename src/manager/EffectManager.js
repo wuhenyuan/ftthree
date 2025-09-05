@@ -36,12 +36,10 @@ import ColorCorrectEffect from '../effect/ColorCorrectEffect';
 import SSREffect from '../effect/SsrEffect';
 import FlowPass from '../pass/FlowPass'; //  从左到右扫光
 import GTAOPass from '../pass/GTAOPass'; // ssao优化版本
-import OutputPass from '../pass/OutputPass';
 import SweepLightTopBPass from '../pass/sweepLightTopBPass'; //  从下到上扫光
 // import CacheBufferPass from '../pass/cacheBufferPass';
 import UnrealBloomPass from '../pass/UnrealBloomPass';
 import GlobalGodRayEffect from '../effect/GlobalGodRayEffect';
-import SharpEffect from '../effect/SharpEffect';
 
 class EffectManager {
   constructor(sceneObj, _publishQuality) {
@@ -551,7 +549,7 @@ class EffectManager {
     }
   }
 
-  addSharpenPass(opts) {
+  addSharpenPass(/* opts */) {
     // const effect = new SharpEffect(opts.sharpness);
     // effect.enabled = opts.enable;
     // const pass = new EffectPass(this._camera, effect);
@@ -1961,6 +1959,148 @@ class EffectManager {
         if (el?.image?.data) el.image.data = null;
       });
       this._lutManager._assets.clear();
+    }
+  }
+
+  /**
+   * @description 设置后处理效果尺寸
+   * @param {number} width - 宽度
+   * @param {number} height - 高度
+   */
+  setSize(width, height) {
+    if (!this.composer) return;
+
+    // 获取设备像素比，计算实际渲染尺寸
+    const pixelRatio = this._renderer.getPixelRatio();
+    const actualWidth = Math.floor(width * pixelRatio);
+    const actualHeight = Math.floor(height * pixelRatio);
+
+    // 设置主composer尺寸
+    this.composer.setSize(width, height);
+    // 设置bloom composer尺寸
+    if (this.bloomComposer) {
+      this.bloomComposer.setSize(width, height);
+    }
+    // 设置各个pass的尺寸，使用实际渲染尺寸
+    if (this._passes.gtaoPass && this._passes.gtaoPass.setSize) {
+      this._passes.gtaoPass.setSize(actualWidth, actualHeight);
+    }
+
+    if (this._passes.flowPass && this._passes.flowPass.setSize) {
+      this._passes.flowPass.setSize(actualWidth, actualHeight);
+    }
+
+    if (this._passes.sweepLightFromTopBPass && this._passes.sweepLightFromTopBPass.setSize) {
+      this._passes.sweepLightFromTopBPass.setSize(actualWidth, actualHeight);
+    }
+
+    if (this._passes.baseBloomPass && this._passes.baseBloomPass.setSize) {
+      this._passes.baseBloomPass.setSize(actualWidth, actualHeight);
+    }
+
+    // 设置模糊pass的分辨率
+    if (this._passes.blurPass && this._passes.blurPass.resolution) {
+      this._passes.blurPass.resolution.width = actualWidth;
+      this._passes.blurPass.resolution.height = actualHeight;
+    }
+
+    // 设置保存pass的尺寸
+    if (this._passes.savePass && this._passes.savePass.setSize) {
+      this._passes.savePass.setSize(actualWidth, actualHeight);
+    }
+
+    // 设置各个postprocessing effect的尺寸
+    // ToneMappingEffect
+    if (this.toneMappingEffect && this.toneMappingEffect.setSize) {
+      this.toneMappingEffect.setSize(actualWidth, actualHeight);
+    }
+
+    // SMAAEffect
+    if (
+      this._passes.smaaPass &&
+      this._passes.smaaPass.smaaEffect &&
+      this._passes.smaaPass.smaaEffect.setSize
+    ) {
+      this._passes.smaaPass.smaaEffect.setSize(actualWidth, actualHeight);
+    }
+
+    // FXAAEffect
+    if (this.fxaaEffect && this.fxaaEffect.setSize) {
+      this.fxaaEffect.setSize(actualWidth, actualHeight);
+    }
+
+    // OutlineEffect
+    if (
+      this._passes.outlinePass &&
+      this._passes.outlinePass.outlineEffect &&
+      this._passes.outlinePass.outlineEffect.setSize
+    ) {
+      this._passes.outlinePass.outlineEffect.setSize(actualWidth, actualHeight);
+    }
+
+    // DepthOfFieldEffect
+    if (
+      this._passes.dofPass &&
+      this._passes.dofPass.depthOfFieldEffect &&
+      this._passes.dofPass.depthOfFieldEffect.setSize
+    ) {
+      this._passes.dofPass.depthOfFieldEffect.setSize(actualWidth, actualHeight);
+    }
+
+    // TextureEffect (cocTextureEffect)
+    if (
+      this._passes.dofPass &&
+      this._passes.dofPass.cocTextureEffect &&
+      this._passes.dofPass.cocTextureEffect.setSize
+    ) {
+      this._passes.dofPass.cocTextureEffect.setSize(actualWidth, actualHeight);
+    }
+
+    // TextureEffect (blur textureEffect)
+    if (this.textureEffect && this.textureEffect.setSize) {
+      this.textureEffect.setSize(actualWidth, actualHeight);
+    }
+
+    // 自定义effect的setSize调用
+    // GlobalBloomEffect
+    if (
+      this._passes.globalBloomPass &&
+      this._passes.globalBloomPass.globalBloomEffect &&
+      this._passes.globalBloomPass.globalBloomEffect.setSize
+    ) {
+      this._passes.globalBloomPass.globalBloomEffect.setSize(actualWidth, actualHeight);
+    }
+
+    // GodRayEffect
+    if (
+      this._passes.godRayPass &&
+      this._passes.godRayPass.godRayEffect &&
+      this._passes.godRayPass.godRayEffect.setSize
+    ) {
+      this._passes.godRayPass.godRayEffect.setSize(actualWidth, actualHeight);
+    }
+
+    // SSREffect
+    if (
+      this._passes.ssrPass &&
+      this._passes.ssrPass.ssrEffect &&
+      this._passes.ssrPass.ssrEffect.setSize
+    ) {
+      this._passes.ssrPass.ssrEffect.setSize(actualWidth, actualHeight);
+    }
+
+    // ColorCorrectEffect
+    if (
+      this._passes.colorCorrectPass &&
+      this._passes.colorCorrectPass.colorCorrectEffect &&
+      this._passes.colorCorrectPass.colorCorrectEffect.setSize
+    ) {
+      this._passes.colorCorrectPass.colorCorrectEffect.setSize(actualWidth, actualHeight);
+    }
+
+    // LUTEffect
+    if (this.LUTEffect && this.LUTEffect.setSize) {
+      this.LUTEffect.setSize(actualWidth, actualHeight);
     }
   }
 }
