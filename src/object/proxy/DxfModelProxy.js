@@ -46,7 +46,7 @@ export default class DxfModelProxy extends ModelProxy {
     box.max.set((model.bounds.maxX - model.origin.x) * 0.001, 0, -(model.bounds.minY - model.origin.y) * 0.001);
     const center = box.getCenter(new Vector3()).multiplyScalar(-1);
     this.node.model.position.copy(center);
-    this.node.model.position.y = 0.1;
+    this.node.model.position.y = 0.0001;
     box.min.add(center);
     box.max.add(center);
     this.node.model.boxLocal = box;
