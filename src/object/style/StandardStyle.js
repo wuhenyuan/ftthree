@@ -164,6 +164,7 @@ export default class StandardStyle extends MaterialStyle {
       data
     );
     this.resetUv(data);
+    this.resetSpriteSheetAnimation(data);
   }
 
   resetUv(data) {
@@ -195,7 +196,7 @@ export default class StandardStyle extends MaterialStyle {
       if (params && params.enabled) {
         this.setSpriteSheetAnimation(mapName, params);
       }
-    })
+    });
   }
 
   // resetUv(data) {
@@ -958,7 +959,7 @@ export default class StandardStyle extends MaterialStyle {
    * @description 设置序列帧贴图动画
    * @param {string} map - map | emissiveMap | alphaMap
    * @param {Object} params - 参数对象
-   * @param {boolean} params.enabled - 是否启用 
+   * @param {boolean} params.enabled - 是否启用
    * @param {boolean} params.tilesHoriz - 序列帧水平帧数
    * @param {boolean} params.tilesVert - 序列帧垂直帧数
    * @param {boolean} params.speed - 播放速度，默认1，数值越大播放越快 [1, 10]
@@ -988,7 +989,7 @@ export default class StandardStyle extends MaterialStyle {
         this.spriteSheetAnimations[map].enabled = false;
         if (this.spriteSheetAnimations[map].texture) {
           let uvs = null;
-          if (map === 'map' && this.mapUvs) { 
+          if (map === 'map' && this.mapUvs) {
             uvs = this.mapUvs;
           } else if (map === 'emissiveMap' && this.emissiveMapUvs) {
             uvs = this.emissiveMapUvs;
@@ -999,7 +1000,6 @@ export default class StandardStyle extends MaterialStyle {
           this.spriteSheetAnimations[map].texture.offset.set(uvs.mapOffsetX, uvs.mapOffsetY);
           this.spriteSheetAnimations[map].texture.repeat.set(uvs.mapRepeatX, uvs.mapRepeatY);
         }
-        
       }
     }
   }
@@ -1007,6 +1007,7 @@ export default class StandardStyle extends MaterialStyle {
   updateSpriteSheetAnimationTexture(map, texture) {
     if ([`map`, `emissiveMap`, `alphaMap`].includes(map) && this.spriteSheetAnimations[map]) {
       this.spriteSheetAnimations[map].texture = texture;
+      this.spriteSheetAnimations[map].action.repeatTexture();
     }
   }
 
