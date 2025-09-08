@@ -75,6 +75,7 @@ export default class DirectionParticleEmitterProxy extends ParticleEmitterProxy 
   }
 
   update() {
+    if (!this.visible) return;
     const dt = this.clock.getDelta();
     // console.log('update');
     this.node.update(dt);

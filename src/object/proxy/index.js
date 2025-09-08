@@ -47,7 +47,6 @@ import VisualBoxProxy from './VisualBoxProxy';
 import TwinIconProxy from './TwinIconProxy';
 import TwinRunnerProxy from './TwinRunnerProxy';
 import TwinPanelIconProxy from './TwinPanelIconProxy';
-import ParticleSystemProxy from './point/ParticleSystemProxy';
 import DirectionParticleEmitterProxy from './point/DirectionParticleEmitterproxy';
 import RevealProxy from './RevealProxy';
 import BarHeatMapProxy from './BarHeatMapProxy';
@@ -103,7 +102,6 @@ export default function registerProxy(context) {
   context.registerProxy(TwinIconProxy);
   context.registerProxy(TwinRunnerProxy);
   context.registerProxy(TwinPanelIconProxy);
-  context.registerProxy(ParticleSystemProxy);
   context.registerProxy(DirectionParticleEmitterProxy);
   context.registerProxy(RevealProxy);
   context.registerProxy(BarHeatMapProxy);

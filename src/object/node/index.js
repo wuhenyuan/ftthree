@@ -33,7 +33,6 @@ import GuassianNode from './GuassianNode';
 import RectAreaLightNode from './light/rectAreaLight/rectAreaLightNode';
 import ParticleEmitterNode from './point/ParticleEmitterNode';
 import DirectionParticleEmitterNode from './point/DirectionPartocleEmitterNode';
-import BoxParticleEmitterNode from './point/BoxParticleEmitterNode';
 import TwinIconNode from './TwinIconNode';
 import TwinRunnerNode from './TwinRunnerNode';
 import VisualBoxNode from './VisualBoxNode';
@@ -86,7 +85,6 @@ export default function registerNode(context) {
   context.registerNode(RectAreaLightNode);
   context.registerNode(ParticleEmitterNode);
   context.registerNode(DirectionParticleEmitterNode);
-  context.registerNode(BoxParticleEmitterNode);
   context.registerNode(TwinIconNode);
   context.registerNode(TwinRunnerNode);
   context.registerNode(TwinPanelIconNode);
