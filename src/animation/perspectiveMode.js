@@ -83,6 +83,23 @@ class PerspectiveMode {
               changedObjects.push(curMesh);
             }
             curMesh.material.needsUpdate = true;
+
+            // 处理实例化网格的材质
+            if (curMesh.instance && curMesh.instance.isInstancedMesh) {
+              const instancedMesh = curMesh.instance;
+              const instancedKey = `instanced_${instancedMesh.uuid}`;
+              if (!display) {
+                if (!that.savedMaterial[instancedKey])
+                  that.savedMaterial[instancedKey] = instancedMesh.material;
+                instancedMesh.material = material;
+                changedObjects.push(instancedMesh);
+              } else if (that.savedMaterial[instancedKey]) {
+                instancedMesh.material = that.savedMaterial[instancedKey];
+                delete that.savedMaterial[instancedKey];
+                changedObjects.push(instancedMesh);
+              }
+              instancedMesh.material.needsUpdate = true;
+            }
           }
         });
       }
