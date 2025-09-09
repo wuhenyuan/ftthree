@@ -64,9 +64,9 @@ export default class DepthNormalRenderer extends EventDispatcher {
 
     this._ignoreMeshList = [];
 
-    const msaa = app.sceneOpts.environment?.postprocessing?.postEffect?.msaa;
-    this._samples = msaa?.enable ? msaa.samples : 0;
-    // 如果需要，则关闭抗锯齿多采样
+    // const msaa = app.sceneOpts.environment?.postprocessing?.postEffect?.msaa;
+    // this._samples = msaa?.enable ? msaa.samples : 0;
+    // 效果暂时不明显，先不启用
     this._samples = 0;
 
     this._depthOnlyRT = new WebGLRenderTarget(1, 1, {
