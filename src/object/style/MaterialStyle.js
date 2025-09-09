@@ -381,6 +381,11 @@ export default class MaterialStyle extends BaseStyle {
       }
 
       material.needsUpdate = true;
+
+      // 检查是否需要切换到Canvas贴图（针对缩放动画）
+      if (this.checkAndSwitchToCanvasForScale) {
+        this.checkAndSwitchToCanvasForScale(material, property, _texture);
+      }
     } else if (material.isMultiAlphaChannelMaterial) {
       if (_texture) {
         _texture.wrapS = WrapMapping.repeat;

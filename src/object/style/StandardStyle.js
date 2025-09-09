@@ -1,4 +1,4 @@
-import { MathUtils, Euler } from 'three';
+import { MathUtils, Euler, CanvasTexture } from 'three';
 import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 // eslint-disable-next-line import/no-cycle
 import { WrapMapping } from '../../enum';
@@ -61,9 +61,30 @@ export default class StandardStyle extends MaterialStyle {
     this._mapFlipY = null;
     this._xMapAnimationFactor = null;
     this._yMapAnimationFactor = null;
+    this._mapRotationAnimationFactor = null; // 旋转动画因子
+    this._mapUScaleAnimationFactor = null; // U方向缩放动画因子
+    this._mapVScaleAnimationFactor = null; // V方向缩放动画因子
+    this._mapUScaleTarget = null; // U方向缩放目标值
+    this._mapVScaleTarget = null; // V方向缩放目标值
     this.xTotal = 0;
     this.yTotal = 0;
+    this.rotationTotal = 0;
+    this.uScaleTotal = 1;
+    this.vScaleTotal = 1;
     this._alphaTest = null;
+
+    // 动画中心设置
+    this._mapAnimationCenterX = null;
+    this._mapAnimationCenterY = null;
+
+    // 每个贴图的动画开关
+    this._mapAnimationEnabled = null;
+    this._metalnessMapAnimationEnabled = null;
+    this._bumpMapAnimationEnabled = null;
+    this._normalMapAnimationEnabled = null;
+    this._emissiveMapAnimationEnabled = null;
+    this._roughnessMapAnimationEnabled = null;
+    this._alphaMapAnimationEnabled = null;
 
     this._defaultFlipY = null;
 
@@ -110,6 +131,9 @@ export default class StandardStyle extends MaterialStyle {
           // 记录默认的贴图翻转
           this._defaultFlipY = material[key].flipY;
         }
+        // 保存原始repeat值用于缩放动画
+        material[key]._originalRepeatX = material[key].repeat.x;
+        material[key]._originalRepeatY = material[key].repeat.y;
       }
     });
   }
@@ -152,8 +176,22 @@ export default class StandardStyle extends MaterialStyle {
         'mapOffsetY',
         'mapRotation',
         'mapFlipY',
+        'mapAnimationEnabled',
+        'metalnessMapAnimationEnabled',
+        'bumpMapAnimationEnabled',
+        'normalMapAnimationEnabled',
+        'emissiveMapAnimationEnabled',
+        'roughnessMapAnimationEnabled',
+        'alphaMapAnimationEnabled',
         'xMapAnimationFactor',
         'yMapAnimationFactor',
+        'mapRotationAnimationFactor',
+        'mapUScaleAnimationFactor',
+        'mapVScaleAnimationFactor',
+        'mapUScaleTarget',
+        'mapVScaleTarget',
+        'mapAnimationCenterX',
+        'mapAnimationCenterY',
         'alphaTest',
         'wireframe',
         'wireframeColor',
@@ -975,6 +1013,9 @@ export default class StandardStyle extends MaterialStyle {
   ) {
     if ([`map`, `emissiveMap`, `alphaMap`].includes(map)) {
       if (params.enabled) {
+        // 开启序列帧动画时，需要先切换回原始贴图（如果当前是Canvas贴图）
+        this.switchToOriginalTextureForSpriteSheet(map);
+
         if (!this.spriteSheetAnimations[map]) {
           this.spriteSheetAnimations[map] = new SpriteSheetTexture(
             map,
@@ -985,6 +1026,7 @@ export default class StandardStyle extends MaterialStyle {
           );
         }
         this.spriteSheetAnimations[map].update(params);
+        this.spriteSheetAnimations[map].enabled = true;
       } else if (this.spriteSheetAnimations[map]) {
         this.spriteSheetAnimations[map].enabled = false;
         if (this.spriteSheetAnimations[map].texture) {
@@ -1000,6 +1042,8 @@ export default class StandardStyle extends MaterialStyle {
           this.spriteSheetAnimations[map].texture.offset.set(uvs.mapOffsetX, uvs.mapOffsetY);
           this.spriteSheetAnimations[map].texture.repeat.set(uvs.mapRepeatX, uvs.mapRepeatY);
         }
+        // 关闭序列帧动画后，检查是否需要切换到Canvas贴图应用材质动画
+        this.checkAndSwitchToCanvasAfterSpriteSheetDisabled(map);
       }
     }
   }
@@ -1008,6 +1052,69 @@ export default class StandardStyle extends MaterialStyle {
     if ([`map`, `emissiveMap`, `alphaMap`].includes(map) && this.spriteSheetAnimations[map]) {
       this.spriteSheetAnimations[map].texture = texture;
       this.spriteSheetAnimations[map].action.repeatTexture();
+    }
+  }
+
+  /**
+   * @description 为序列帧动画切换回原始贴图（如果当前是Canvas贴图）
+   * @param {string} mapName - 贴图名称
+   */
+  switchToOriginalTextureForSpriteSheet(mapName) {
+    // uv缩放都是0的话不会启用缩放贴图
+    if (!this._mapUScaleAnimationFactor && !this._mapVScaleAnimationFactor) return;
+    if (!this.getMapAnimationEnabled(mapName)) return;
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (
+            material.isMeshStandardMaterial &&
+            material[mapName] &&
+            material[mapName]._originalTexture
+          ) {
+            // 恢复原始贴图
+            const originalTexture = material[mapName]._originalTexture;
+            material[mapName] = originalTexture;
+            // 清理引用
+            delete material[mapName]._originalTexture;
+          }
+        });
+      }
+    });
+  }
+
+  /**
+   * @description 关闭序列帧动画后检查是否需要切换到Canvas贴图
+   * @param {string} mapName - 贴图名称
+   */
+  checkAndSwitchToCanvasAfterSpriteSheetDisabled(mapName) {
+    // 检查是否有缩放动画因子且该贴图启用了材质动画
+    const hasScaleAnimation =
+      (this._mapUScaleAnimationFactor && this._mapUScaleAnimationFactor !== 0) ||
+      (this._mapVScaleAnimationFactor && this._mapVScaleAnimationFactor !== 0);
+
+    if (hasScaleAnimation && this.getMapAnimationEnabled(mapName)) {
+      this.traverse(el => {
+        if (!el.userData?.skipStyle) {
+          this.changeMaterial(el, material => {
+            if (
+              material.isMeshStandardMaterial &&
+              material[mapName] &&
+              material[mapName].isTexture
+            ) {
+              // 如果还没有Canvas贴图，则创建并切换
+              if (!material[mapName]._originalTexture) {
+                const originalTexture = material[mapName];
+                const canvasTexture = this.createScaledCanvasTexture(originalTexture, mapName);
+                material[mapName] = canvasTexture;
+                material[mapName]._originalTexture = originalTexture;
+              }
+            }
+          });
+        }
+      });
+
+      // 重新应用材质动画
+      this.applyMapAnimation();
     }
   }
 
@@ -1051,6 +1158,16 @@ export default class StandardStyle extends MaterialStyle {
     material._saveMapTransformUvData(property, value);
     handleMaps.forEach(key => {
       if (material[key] && material[key].isTexture) {
+        // 检查是否有序列帧动画激活，如果有则不允许修改UV属性
+        if (
+          this.spriteSheetAnimations &&
+          this.spriteSheetAnimations[key] &&
+          this.spriteSheetAnimations[key].enabled
+        ) {
+          // 序列帧动画激活时，UV属性完全由序列帧动画控制，不允许手动修改,面板也同时屏蔽相关属性
+          return;
+        }
+
         switch (property) {
           case 'mapWrapX':
             material[key].wrapS = value;
@@ -1062,9 +1179,17 @@ export default class StandardStyle extends MaterialStyle {
             break;
           case 'mapRepeatX':
             material[key].repeat.x = value;
+            if (material[key]._originalTexture) {
+              // 材质缩放动画需要记录原始重复值
+              material[key]._originalRepeatX = value * 0.5;
+            }
             break;
           case 'mapRepeatY':
             material[key].repeat.y = value;
+            if (material[key]._originalTexture) {
+              // 材质缩放动画需要记录原始重复值
+              material[key]._originalRepeatY = value * 0.5;
+            }
             break;
           case 'mapOffsetX':
             material[key].offset.x = value;
@@ -1124,26 +1249,308 @@ export default class StandardStyle extends MaterialStyle {
     return this._yMapAnimationFactor;
   }
 
+  /**
+   * @description 设置/获取模型贴图旋转动画因子
+   * @param {number} value - 旋转因子（弧度/帧）
+   */
+  set mapRotationAnimationFactor(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (_value === this._mapRotationAnimationFactor) return;
+    this._mapRotationAnimationFactor = _value;
+    this.applyMapAnimation();
+    this.resetAllMaterialMapRotation('mapRotationAnimationFactor');
+  }
+
+  get mapRotationAnimationFactor() {
+    return this._mapRotationAnimationFactor;
+  }
+
+  /**
+   * @description 设置/获取模型贴图U方向缩放动画因子
+   * @param {number} value - U方向缩放因子（每帧的缩放倍数）
+   */
+  set mapUScaleAnimationFactor(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (_value === this._mapUScaleAnimationFactor) return;
+
+    const wasScaling =
+      (this._mapUScaleAnimationFactor && this._mapUScaleAnimationFactor !== 0) ||
+      (this._mapVScaleAnimationFactor && this._mapVScaleAnimationFactor !== 0);
+    this._mapUScaleAnimationFactor = _value;
+    const isScaling =
+      (this._mapUScaleAnimationFactor && this._mapUScaleAnimationFactor !== 0) ||
+      (this._mapVScaleAnimationFactor && this._mapVScaleAnimationFactor !== 0);
+
+    // 重置两个方向的缩放值以保持一致性
+    this.uScaleTotal = 1;
+    this.vScaleTotal = 1;
+
+    // 如果从无缩放变为有缩放，需要切换到canvas贴图
+    if (!wasScaling && isScaling) {
+      this.switchToCanvasTextureForScale();
+    }
+    // 如果从有缩放变为无缩放，需要切回原始贴图
+    else if (wasScaling && !isScaling) {
+      this.switchBackToOriginalTexture();
+    }
+
+    this.applyMapAnimation();
+    this.resetAllMaterialMapScale('mapUScaleAnimationFactor');
+  }
+
+  get mapUScaleAnimationFactor() {
+    return this._mapUScaleAnimationFactor;
+  }
+
+  /**
+   * @description 设置/获取模型贴图V方向缩放动画因子
+   * @param {number} value - V方向缩放因子（每帧的缩放倍数）
+   */
+  set mapVScaleAnimationFactor(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (_value === this._mapVScaleAnimationFactor) return;
+
+    const wasScaling =
+      (this._mapUScaleAnimationFactor && this._mapUScaleAnimationFactor !== 0) ||
+      (this._mapVScaleAnimationFactor && this._mapVScaleAnimationFactor !== 0);
+    this._mapVScaleAnimationFactor = _value;
+    const isScaling =
+      (this._mapUScaleAnimationFactor && this._mapUScaleAnimationFactor !== 0) ||
+      (this._mapVScaleAnimationFactor && this._mapVScaleAnimationFactor !== 0);
+
+    // 重置两个方向的缩放值以保持一致性
+    this.uScaleTotal = 1;
+    this.vScaleTotal = 1;
+
+    // 如果从无缩放变为有缩放，需要切换到canvas贴图
+    if (!wasScaling && isScaling) {
+      this.switchToCanvasTextureForScale();
+    }
+    // 如果从有缩放变为无缩放，需要切回原始贴图
+    else if (wasScaling && !isScaling) {
+      this.switchBackToOriginalTexture();
+    }
+
+    this.applyMapAnimation();
+    this.resetAllMaterialMapScale('mapVScaleAnimationFactor');
+  }
+
+  get mapVScaleAnimationFactor() {
+    return this._mapVScaleAnimationFactor;
+  }
+
+  /**
+   * @description 设置/获取模型贴图U方向缩放目标值
+   * @param {number} value - U方向缩放目标值
+   */
+  set mapUScaleTarget(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (_value === this._mapUScaleTarget) return;
+    this._mapUScaleTarget = _value;
+
+    // 重置两个方向的缩放值以保持一致性
+    this.uScaleTotal = 1;
+    this.vScaleTotal = 1;
+  }
+
+  get mapUScaleTarget() {
+    return this._mapUScaleTarget;
+  }
+
+  /**
+   * @description 设置/获取模型贴图V方向缩放目标值
+   * @param {number} value - V方向缩放目标值
+   */
+  set mapVScaleTarget(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (_value === this._mapVScaleTarget) return;
+    this._mapVScaleTarget = _value;
+    // 重置两个方向的缩放值以保持一致性
+    this.uScaleTotal = 1;
+    this.vScaleTotal = 1;
+  }
+
+  get mapVScaleTarget() {
+    return this._mapVScaleTarget;
+  }
+
+  /**
+   * @description 设置/获取动画中心X坐标（支持偏移、旋转、缩放动画）
+   * @param {number} value - X坐标 [0, 1]
+   */
+  set mapAnimationCenterX(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (_value === this._mapAnimationCenterX) return;
+    this._mapAnimationCenterX = MathTool.clamp(_value, 0, 1);
+    this.applyMapAnimation();
+  }
+
+  get mapAnimationCenterX() {
+    return this._mapAnimationCenterX;
+  }
+
+  /**
+   * @description 设置/获取动画中心Y坐标（支持偏移、旋转、缩放动画）
+   * @param {number} value - Y坐标 [0, 1]
+   */
+  set mapAnimationCenterY(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (_value === this._mapAnimationCenterY) return;
+    this._mapAnimationCenterY = MathTool.clamp(_value, 0, 1);
+    this.applyMapAnimation();
+  }
+
+  get mapAnimationCenterY() {
+    return this._mapAnimationCenterY;
+  }
+
   get hasMapAnimation() {
-    return this._xMapAnimationFactor || this._yMapAnimationFactor;
+    if (
+      !this._xMapAnimationFactor &&
+      !this._yMapAnimationFactor &&
+      !this._mapRotationAnimationFactor &&
+      (!this._mapUScaleAnimationFactor || this._mapUScaleAnimationFactor === 0) &&
+      (!this._mapVScaleAnimationFactor || this._mapVScaleAnimationFactor === 0)
+    )
+      return false;
+
+    // 检查是否有任何贴图启用了动画
+    const animationEnabledMaps = [
+      this._mapAnimationEnabled,
+      this._metalnessMapAnimationEnabled,
+      this._bumpMapAnimationEnabled,
+      this._normalMapAnimationEnabled,
+      this._emissiveMapAnimationEnabled,
+      this._roughnessMapAnimationEnabled,
+      this._alphaMapAnimationEnabled
+    ];
+
+    return animationEnabledMaps.some(enabled => enabled === true);
   }
 
   applyMapAnimation() {
     if (this.hasMapAnimation && !this.signRegistMapAnimation) {
       // 注册动画
       this.signRegistMapAnimation = true;
+      // 开启缩放动画时，需要切换到canvas贴图
+      this.switchToCanvasTextureForScale();
+      const that = this;
       this.object.app.animationManager.regist(this.animationKey, () => {
-        const materials = this.getAllMaterial();
+        const materials = that.getAllMaterial();
         materials.forEach(material => {
           let _sign = false;
           Maps.forEach(key => {
-            if (material[key] && material[key].isTexture) {
+            // 序列帧动画直接无效忽略
+            if (!material[key] || material[key].isSpriteSheetTexture) return;
+            // 检查该贴图是否启用了动画
+            const animationEnabled = that.getMapAnimationEnabled(key);
+            if (material[key].isTexture && animationEnabled) {
               if (!_sign) {
                 _sign = true;
-                this.xTotal += this._xMapAnimationFactor;
-                this.yTotal += this._yMapAnimationFactor;
+                // 更新各种动画累计值
+                if (that._xMapAnimationFactor) {
+                  that.xTotal += that._xMapAnimationFactor;
+                }
+                if (that._yMapAnimationFactor) {
+                  that.yTotal += that._yMapAnimationFactor;
+                }
+                if (that._mapRotationAnimationFactor) {
+                  that.rotationTotal += that._mapRotationAnimationFactor;
+                }
+                // 更新U方向缩放
+                if (
+                  that._mapUScaleAnimationFactor &&
+                  that._mapUScaleAnimationFactor !== 0 &&
+                  that._mapUScaleTarget !== null
+                ) {
+                  // 判断是放大还是缩小方向
+                  const isIncreasing = that._mapUScaleTarget > that.uScaleTotal;
+
+                  if (isIncreasing) {
+                    // 放大：直接加上缩放因子
+                    that.uScaleTotal += that._mapUScaleAnimationFactor;
+                    // 检查是否超过目标值
+                    if (that.uScaleTotal >= that._mapUScaleTarget) {
+                      that.uScaleTotal = 1; // 重置到初始值
+                    }
+                  } else {
+                    // 缩小：直接减去缩放因子
+                    that.uScaleTotal -= that._mapUScaleAnimationFactor;
+                    // 检查是否小于目标值
+                    if (that.uScaleTotal <= that._mapUScaleTarget) {
+                      that.uScaleTotal = 1; // 重置到初始值
+                    }
+                  }
+                }
+
+                // 更新V方向缩放
+                if (
+                  that._mapVScaleAnimationFactor &&
+                  that._mapVScaleAnimationFactor !== 0 &&
+                  that._mapVScaleTarget !== null
+                ) {
+                  // 判断是放大还是缩小方向
+                  const isIncreasing = that._mapVScaleTarget > that.vScaleTotal;
+
+                  if (isIncreasing) {
+                    // 放大：直接加上缩放因子
+                    that.vScaleTotal += that._mapVScaleAnimationFactor;
+                    // 检查是否超过目标值
+                    if (that.vScaleTotal >= that._mapVScaleTarget) {
+                      that.vScaleTotal = 1; // 重置到初始值
+                    }
+                  } else {
+                    // 缩小：直接减去缩放因子
+                    that.vScaleTotal -= that._mapVScaleAnimationFactor;
+                    // 检查是否小于目标值
+                    if (that.vScaleTotal <= that._mapVScaleTarget) {
+                      that.vScaleTotal = 1; // 重置到初始值
+                    }
+                  }
+                }
               }
-              material[key].offset.set(this.xTotal, this.yTotal);
+
+              // 应用动画中心点（所有动画类型都支持）
+              if (that._mapAnimationCenterX !== null || that._mapAnimationCenterY !== null) {
+                const centerX =
+                  that._mapAnimationCenterX !== null ? that._mapAnimationCenterX : 0.5;
+                const centerY =
+                  that._mapAnimationCenterY !== null ? that._mapAnimationCenterY : 0.5;
+                material[key].center.set(centerX, centerY);
+              }
+
+              // 应用偏移动画
+              if (that._xMapAnimationFactor || that._yMapAnimationFactor) {
+                material[key].offset.set(that.xTotal, that.yTotal);
+              }
+
+              // 应用旋转动画
+              if (that._mapRotationAnimationFactor) {
+                material[key].rotation = that.rotationTotal;
+              }
+
+              // 应用缩放动画
+              if (
+                (that._mapUScaleAnimationFactor && that._mapUScaleAnimationFactor !== 0) ||
+                (that._mapVScaleAnimationFactor && that._mapVScaleAnimationFactor !== 0)
+              ) {
+                // 计算缩放后的repeat值
+                const originalRepeatX = material[key]._originalRepeatX || 1;
+                const originalRepeatY = material[key]._originalRepeatY || 1;
+
+                // U和V方向分别计算缩放
+                const newRepeatX =
+                  that._mapUScaleAnimationFactor && that._mapUScaleAnimationFactor !== 0
+                    ? originalRepeatX / that.uScaleTotal
+                    : originalRepeatX;
+                const newRepeatY =
+                  that._mapVScaleAnimationFactor && that._mapVScaleAnimationFactor !== 0
+                    ? originalRepeatY / that.vScaleTotal
+                    : originalRepeatY;
+
+                // 应用缩放
+                material[key].repeat.set(newRepeatX, newRepeatY);
+              }
             }
           });
         });
@@ -1153,6 +1560,8 @@ export default class StandardStyle extends MaterialStyle {
       // 移除动画
       this.object.app.animationManager.unload(this.animationKey);
       this.signRegistMapAnimation = false;
+      // 关闭动画时，切回原始贴图
+      this.switchBackToOriginalTexture();
     }
   }
 
@@ -1169,6 +1578,233 @@ export default class StandardStyle extends MaterialStyle {
       });
     }
     return map.content;
+  }
+
+  /**
+   * @description 获取指定贴图的动画开关状态
+   * @param {string} mapName - 贴图名称
+   * @returns {boolean} 是否启用动画
+   */
+  getMapAnimationEnabled(mapName) {
+    // 如果存在序列帧动画且启用，则不能应用材质动画
+    if (this.spriteSheetAnimations[mapName] && this.spriteSheetAnimations[mapName].enabled) {
+      return false;
+    }
+
+    switch (mapName) {
+      case 'map':
+        return this._mapAnimationEnabled === true;
+      case 'metalnessMap':
+        return this._metalnessMapAnimationEnabled === true;
+      case 'bumpMap':
+        return this._bumpMapAnimationEnabled === true;
+      case 'normalMap':
+        return this._normalMapAnimationEnabled === true;
+      case 'emissiveMap':
+        return this._emissiveMapAnimationEnabled === true;
+      case 'roughnessMap':
+        return this._roughnessMapAnimationEnabled === true;
+      case 'alphaMap':
+        return this._alphaMapAnimationEnabled === true;
+      default:
+        return false;
+    }
+  }
+
+  /**
+   * @description 为缩放动画创建放大的Canvas贴图
+   * @param {Texture} originalTexture - 原始贴图
+   * @param {string} mapType - 贴图类型 (map, emissiveMap, alphaMap等)
+   * @returns {Texture} 放大后的贴图
+   */
+  createScaledCanvasTexture(originalTexture, mapType = 'map') {
+    if (!originalTexture || !originalTexture.image) return originalTexture;
+
+    const canvas = document.createElement('canvas');
+    // 如果是透明贴图，需要支持alpha通道
+    const needsAlpha = mapType === 'alphaMap';
+    const ctx = canvas.getContext('2d', { alpha: needsAlpha });
+
+    // 设置Canvas大小为原贴图的2倍
+    canvas.width = originalTexture.image.width * 2;
+    canvas.height = originalTexture.image.height * 2;
+
+    // 清空Canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 根据贴图类型设置不同的背景颜色
+    let backgroundColor;
+    let needsBackground = true;
+
+    switch (mapType) {
+      case 'map':
+        // map是乘法混合，使用不透明白色背景
+        backgroundColor = '#ffffff';
+        break;
+      case 'emissiveMap':
+        // 自发光是加法混合，使用不透明黑色背景
+        backgroundColor = '#000000';
+        break;
+      case 'alphaMap':
+        // 透明贴图不需要背景色，保持透明
+        needsBackground = false;
+        break;
+      default:
+        // 其他贴图默认使用不透明白色
+        backgroundColor = '#ffffff';
+        break;
+    }
+
+    // 填充背景色（透明贴图除外）
+    if (needsBackground) {
+      ctx.fillStyle = backgroundColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // 将原贴图居中绘制到Canvas上
+    const offsetX = originalTexture.image.width / 2;
+    const offsetY = originalTexture.image.height / 2;
+
+    // 对于透明贴图，使用globalCompositeOperation来保持alpha通道
+    if (needsAlpha) {
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    ctx.drawImage(
+      originalTexture.image,
+      offsetX,
+      offsetY,
+      originalTexture.image.width,
+      originalTexture.image.height
+    );
+
+    // 创建新的贴图
+    const scaledTexture = new CanvasTexture(canvas);
+
+    // 设置wrap模式为clampToEdge
+    scaledTexture.wrapS = 1001; // ClampToEdgeWrapping
+    scaledTexture.wrapT = 1001; // ClampToEdgeWrapping
+
+    // 设置默认缩放，因为Canvas是2倍大小，所以repeat设为0.5
+    scaledTexture.repeat.set(0.5, 0.5);
+
+    // 保存原始repeat值用于缩放动画
+    scaledTexture._originalRepeatX = 0.5 * originalTexture.repeat.x;
+    scaledTexture._originalRepeatY = 0.5 * originalTexture.repeat.y;
+
+    // 复制原始贴图的其他属性
+    scaledTexture.flipY = originalTexture.flipY;
+    scaledTexture.rotation = originalTexture.rotation;
+    scaledTexture.center.copy(originalTexture.center);
+
+    // 对于透明贴图，确保格式正确
+    if (needsAlpha) {
+      scaledTexture.format = 1023; // RGBAFormat
+    }
+
+    return scaledTexture;
+  }
+
+  /**
+   * @description 检查并切换到Canvas贴图（用于applyMaps后的检查）
+   * @param {Material} material - 材质对象
+   * @param {string} property - 贴图属性名
+   * @param {Texture} texture - 贴图对象
+   */
+  checkAndSwitchToCanvasForScale(material, property, texture) {
+    // 只处理标准材质
+    if (!material.isMeshStandardMaterial) return;
+
+    // 检查是否有缩放动画因子且该贴图启用了动画
+    const hasScaleAnimation =
+      (this._mapUScaleAnimationFactor && this._mapUScaleAnimationFactor !== 0) ||
+      (this._mapVScaleAnimationFactor && this._mapVScaleAnimationFactor !== 0);
+
+    if (hasScaleAnimation && texture && this.getMapAnimationEnabled(property)) {
+      // 如果还没有Canvas贴图，则创建并切换
+      if (!material[property]._originalTexture) {
+        const originalTexture = material[property];
+        const canvasTexture = this.createScaledCanvasTexture(originalTexture, property);
+        material[property] = canvasTexture;
+        material[property]._originalTexture = originalTexture;
+
+        // 如果存在序列帧动画，需要更新序列帧动画的贴图引用
+        if (this.spriteSheetAnimations[property] && this.spriteSheetAnimations[property].enabled) {
+          this.spriteSheetAnimations[property].texture = canvasTexture;
+          this.spriteSheetAnimations[property].action.repeatTexture();
+        }
+      }
+    }
+  }
+
+  /**
+   * @description 切换到Canvas贴图以支持缩放动画
+   */
+  switchToCanvasTextureForScale() {
+    // 只有在有有效的缩放动画因子时才需要切换
+    if (
+      (!this._mapUScaleAnimationFactor || this._mapUScaleAnimationFactor === 0) &&
+      (!this._mapVScaleAnimationFactor || this._mapVScaleAnimationFactor === 0)
+    )
+      return;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            Maps.forEach(key => {
+              if (material[key] && material[key].isTexture && this.getMapAnimationEnabled(key)) {
+                // 保存原始贴图引用
+                if (!material[key]._originalTexture) {
+                  // material[key]._originalTexture = material[key];
+                  const originalTexture = material[key];
+                  // 创建canvas贴图，传入贴图类型
+                  const canvasTexture = this.createScaledCanvasTexture(material[key], key);
+                  material[key] = canvasTexture;
+                  material[key]._originalTexture = originalTexture;
+
+                  // 如果存在序列帧动画，需要更新序列帧动画的贴图引用
+                  if (this.spriteSheetAnimations[key] && this.spriteSheetAnimations[key].enabled) {
+                    this.spriteSheetAnimations[key].texture = canvasTexture;
+                    this.spriteSheetAnimations[key].action.repeatTexture();
+                  }
+                }
+              }
+            });
+          }
+        });
+      }
+    });
+  }
+
+  /**
+   * @description 切回原始贴图
+   */
+  switchBackToOriginalTexture() {
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            Maps.forEach(key => {
+              if (material[key] && material[key]._originalTexture) {
+                // 恢复原始贴图
+                const originalTexture = material[key]._originalTexture;
+                material[key] = originalTexture;
+
+                // 如果存在序列帧动画，需要更新序列帧动画的贴图引用
+                if (this.spriteSheetAnimations[key] && this.spriteSheetAnimations[key].enabled) {
+                  this.spriteSheetAnimations[key].texture = originalTexture;
+                  this.spriteSheetAnimations[key].action.repeatTexture();
+                }
+
+                // 清理引用
+                delete material[key]._originalTexture;
+              }
+            });
+          }
+        });
+      }
+    });
   }
 
   // 重置贴图原始偏移
@@ -1189,6 +1825,45 @@ export default class StandardStyle extends MaterialStyle {
             if (this.isWater2) uvs = original.water2Uvs;
             else uvs = original.uvs;
             material[key].offset[n] = uvs && uvs[m] ? uvs[m] : 0;
+          }
+        });
+      });
+    }
+  }
+
+  // 重置贴图原始旋转
+  resetAllMaterialMapRotation(property) {
+    if (!this[property]) {
+      const materials = this.getAllMaterial();
+      materials.forEach(material => {
+        Maps.forEach(key => {
+          if (material[key] && material[key].isTexture) {
+            const original = material._getOriginal();
+            let uvs;
+            if (this.isWater2) uvs = original.water2Uvs;
+            else uvs = original.uvs;
+            material[key].rotation = uvs && uvs.mapRotation ? uvs.mapRotation : 0;
+          }
+        });
+      });
+    }
+  }
+
+  // 重置贴图原始缩放
+  resetAllMaterialMapScale(property) {
+    if (!this[property]) {
+      const materials = this.getAllMaterial();
+      materials.forEach(material => {
+        Maps.forEach(key => {
+          if (material[key] && material[key].isTexture) {
+            const original = material._getOriginal();
+            let uvs;
+            if (this.isWater2) uvs = original.water2Uvs;
+            else uvs = original.uvs;
+            material[key].repeat.set(
+              uvs && uvs.mapRepeatX ? uvs.mapRepeatX : 1,
+              uvs && uvs.mapRepeatY ? uvs.mapRepeatY : 1
+            );
           }
         });
       });
@@ -1248,7 +1923,7 @@ export default class StandardStyle extends MaterialStyle {
 
   /**
    * @description 设置/获取物体线框不透明度，0 为全透明，1为不透明
-   * @param {number} value- - 线框不透明度
+   * @param {number} value - 线框不透明度
    */
   set wireframeOpacity(value) {
     if (this._wireframeOpacity === value) return;
@@ -1266,5 +1941,103 @@ export default class StandardStyle extends MaterialStyle {
 
   get wireframeOpacity() {
     return this._wireframeOpacity;
+  }
+
+  /**
+   * @description 设置/获取主贴图动画开关
+   * @param {boolean} value - 是否启用动画
+   */
+  set mapAnimationEnabled(value) {
+    if (this._mapAnimationEnabled === value) return;
+    this._mapAnimationEnabled = BaseUtils.parseBoolean(value);
+    this.applyMapAnimation();
+  }
+
+  get mapAnimationEnabled() {
+    return this._mapAnimationEnabled;
+  }
+
+  /**
+   * @description 设置/获取金属度贴图动画开关
+   * @param {boolean} value - 是否启用动画
+   */
+  set metalnessMapAnimationEnabled(value) {
+    if (this._metalnessMapAnimationEnabled === value) return;
+    this._metalnessMapAnimationEnabled = BaseUtils.parseBoolean(value);
+    this.applyMapAnimation();
+  }
+
+  get metalnessMapAnimationEnabled() {
+    return this._metalnessMapAnimationEnabled;
+  }
+
+  /**
+   * @description 设置/获取凹凸贴图动画开关
+   * @param {boolean} value - 是否启用动画
+   */
+  set bumpMapAnimationEnabled(value) {
+    if (this._bumpMapAnimationEnabled === value) return;
+    this._bumpMapAnimationEnabled = BaseUtils.parseBoolean(value);
+    this.applyMapAnimation();
+  }
+
+  get bumpMapAnimationEnabled() {
+    return this._bumpMapAnimationEnabled;
+  }
+
+  /**
+   * @description 设置/获取法线贴图动画开关
+   * @param {boolean} value - 是否启用动画
+   */
+  set normalMapAnimationEnabled(value) {
+    if (this._normalMapAnimationEnabled === value) return;
+    this._normalMapAnimationEnabled = BaseUtils.parseBoolean(value);
+    this.applyMapAnimation();
+  }
+
+  get normalMapAnimationEnabled() {
+    return this._normalMapAnimationEnabled;
+  }
+
+  /**
+   * @description 设置/获取放射光贴图动画开关
+   * @param {boolean} value - 是否启用动画
+   */
+  set emissiveMapAnimationEnabled(value) {
+    if (this._emissiveMapAnimationEnabled === value) return;
+    this._emissiveMapAnimationEnabled = BaseUtils.parseBoolean(value);
+    this.applyMapAnimation();
+  }
+
+  get emissiveMapAnimationEnabled() {
+    return this._emissiveMapAnimationEnabled;
+  }
+
+  /**
+   * @description 设置/获取粗糙度贴图动画开关
+   * @param {boolean} value - 是否启用动画
+   */
+  set roughnessMapAnimationEnabled(value) {
+    if (this._roughnessMapAnimationEnabled === value) return;
+    this._roughnessMapAnimationEnabled = BaseUtils.parseBoolean(value);
+    this.applyMapAnimation();
+  }
+
+  get roughnessMapAnimationEnabled() {
+    return this._roughnessMapAnimationEnabled;
+  }
+
+  /**
+   * @description 设置/获取透明度贴图动画开关
+   * @param {boolean} value - 是否启用动画
+   */
+  set alphaMapAnimationEnabled(value) {
+    if (this._alphaMapAnimationEnabled === value) return;
+    this._alphaMapAnimationEnabled = BaseUtils.parseBoolean(value);
+    this.applyMapAnimation();
+  }
+
+  get alphaMapAnimationEnabled() {
+    return this._alphaMapAnimationEnabled;
   }
 }

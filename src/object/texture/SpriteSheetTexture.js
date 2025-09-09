@@ -13,6 +13,7 @@ export default class SpriteSheetTexture {
       tilesHoriz * tilesVert,
       60
     );
+    this.isSpriteSheetTexture = true;
     this.texture = texture;
     this.speed = speed; // 播放速度
   }
@@ -36,8 +37,10 @@ export default class SpriteSheetTexture {
 
   set enabled(value) {
     this.action.isPlaying = !!value;
-    if (value) {
-        this.action.resetTexture();
+    if (!value) {
+      this.action.resetTexture();
+    } else {
+      this.action.repeatTexture();
     }
   }
 
@@ -57,6 +60,6 @@ export default class SpriteSheetTexture {
       this.action.totalFrames = this.tilesHoriz * this.tilesVert;
     }
 
-     this.speed = params.speed; // 播放速度
+    this.speed = params.speed; // 播放速度
   }
 }
