@@ -5,7 +5,7 @@ const InjectDefineMapping = {
   CUSTOM_FRAGMENT_ALPHAHASH_AFTER: '#include <alphahash_fragment>#inject',
   CUSTOM_FRAGMENT_NORMALMAP_AFTER: '#include <normal_fragment_maps>#inject',
   CUSTOM_FRAGMENT_OPAQUE_BEFORE: '#inject#include <opaque_fragment>',
-  CUSTOM_FRAGMENT_MAP_AFTER: '#inject#include <map_fragment>',
+  CUSTOM_FRAGMENT_MAP_BEFORE: '#inject#include <map_fragment>',
   CUSETOM_FRAGMENT_CLIPPING_BEFORE: '#inject#include <clipping_planes_fragment>',
   CUSETOM_FRAGMENT_LOGDEPTHBUF_BEFORE: '#inject#include <logdepthbuf_fragment>',
   CUSETOM_FRAGMENT_TONEMAPPING_AFTER: '#include <tonemapping_fragment>#inject',
@@ -262,7 +262,7 @@ export default class MaterialPluginManager {
             uniformType === 'sampler3D' &&
             !this._fragmentDeclaration.includes('precision highp sampler3D;')
           ) {
-            this._fragmentDeclaration = 'precision highp sampler3D;\n' + this._fragmentDeclaration;
+            this._fragmentDeclaration = `precision highp sampler3D;\n${  this._fragmentDeclaration}`;
           }
 
           if (uniforms.vertex && !uniforms.isDefined) {

@@ -2,6 +2,7 @@ import { LineCurve3, CurvePath, Vector3, MathUtils, Matrix4, CatmullRomCurve3 } 
 import BaseController from './BaseController';
 import { MathTool, ObjectUtils, BaseUtils } from '../utils';
 
+
 const _position = new Vector3();
 const _nextPosition = new Vector3();
 const _matrix = new Matrix4();
@@ -177,7 +178,7 @@ export default class NodeTransformAnimationControls extends BaseController {
 
       curve.getPointAt(t, _position);
       node.position.copy(_position);
-      node.updateMatrixWorld(true);
+      // node.updateMatrixWorld(true);
       if (!props.rotate || !props.rotate.enabled) {
         // 同时配置了旋转通话，移动动画就不再设置旋转
         // 同步旋转
@@ -192,10 +193,11 @@ export default class NodeTransformAnimationControls extends BaseController {
           }
 
           node.lookAt(_nextPosition);
-          node.updateMatrixWorld(true);
+          // node.updateMatrixWorld(true);
 
           if (pitchRad) {
             // const dir = _nextPosition.clone().sub(_position).normalize();
+            node.updateMatrix();
             _matrix.makeRotationX(pitchRad);
             const m = ObjectUtils.utilsMultiplies(_matrix, node.matrix);
 

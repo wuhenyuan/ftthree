@@ -89,6 +89,7 @@ import Simple3D from '../utils/Simple3D';
 import DepthNormalRenderer from '../utils/Renderer/DepthNormalRenderer';
 import CSMManager from '../manager/CSMManager';
 import SpriteSheetMixer from '../utils/textureAnimation/SpriteSheetMixer';
+import initPatch from '../patchShader';
 
 const _v2 = new Vector2();
 
@@ -170,6 +171,8 @@ class App {
 
     // 是否启动剖切渲染
     this._clippingModel = false;
+
+    initPatch();
 
     this.initScene();
     this.initRenderer(environment);

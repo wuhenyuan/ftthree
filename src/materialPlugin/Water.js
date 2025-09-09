@@ -1,4 +1,4 @@
-import { Vector2 } from 'three';
+import { Vector2 } from "three";
 // eslint-disable-next-line import/no-cycle
 import MaterialPluginBase from './MaterialPluginBase';
 
@@ -128,7 +128,7 @@ export default class Water extends MaterialPluginBase {
           #endif
         `,
 
-        CUSTOM_FRAGMENT_MAP_AFTER: ` 
+        CUSTOM_FRAGMENT_MAP_BEFORE: ` 
           #ifdef WATER
             diffuseColor.xyz =  texture2D( rampTexture_Water, vec2( 0.5, 0.5 ) ).xyz;
           #endif

@@ -87,6 +87,8 @@ export default class StandardStyle extends MaterialStyle {
     this._alphaMapAnimationEnabled = null;
 
     this._defaultFlipY = null;
+     
+    this._faceCamera = false;
 
     // 补充
     this._color = null;
@@ -197,7 +199,8 @@ export default class StandardStyle extends MaterialStyle {
         'wireframeColor',
         'wireframeOpacity',
         'color',
-        'map'
+        'map',
+        'faceCamera'
       ],
       data
     );
@@ -2039,5 +2042,22 @@ export default class StandardStyle extends MaterialStyle {
 
   get alphaMapAnimationEnabled() {
     return this._alphaMapAnimationEnabled;
+  }
+
+   /**
+   * @description 设置/获取材质是否朝向相机，共享材质的物体开启后会朝向相机
+   * @param {boolean} value- - 是否朝向相机
+   */
+  set faceCamera(value) {
+    if (!this.object.node.material) return; 
+    const _value = BaseUtils.parseBoolean(value);
+    if (_value === this._faceCamera) return;
+    this._faceCamera = _value;
+    this.object.node.material.defines = { ...this.object.node.material.defines, FACECAMERA: _value};
+    this.object.node.material.needsUpdate = true;
+  }
+
+  get faceCamera() {
+    return this._faceCamera;
   }
 }
