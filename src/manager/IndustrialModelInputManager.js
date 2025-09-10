@@ -631,7 +631,7 @@ export default class IndustrialModelInputManager extends InputManager {
     return this.app.raycaster.includes.length > 0;
   }
 
-  onPointerMove(event) {
+  onPointerMove() {
     // 重写
     // if (!this.enabled) return;
     // if (this.pointers.id === undefined) return;
@@ -675,10 +675,11 @@ export default class IndustrialModelInputManager extends InputManager {
         return;
       }
 
+      // 清理之前的包含对象，确保射线检测状态正确
+      this.app.raycaster.removeAllInclude();
       this.app.raycaster.addInclude('industrialModel');
       this.app.raycaster.addInclude('twinRunner');
       const results = this.app.raycaster.intersectObjects(event);
-
       // 新增默认选中target 若target为空，则选中第一个工业对象
       if (this.target) this.checkInTarget(results);
 
@@ -695,7 +696,6 @@ export default class IndustrialModelInputManager extends InputManager {
         this.startX = event.clientX;
         this.startY = event.clientY;
 
-        console.log(results);
         switch (this.mode) {
           case Mode.Adsorb:
             this.update(object);
@@ -737,6 +737,9 @@ export default class IndustrialModelInputManager extends InputManager {
       this.dragstart = false;
       this.dragging = false;
       this.startPosition = null;
+
+      // 清理包含对象，避免重复添加
+      this.app.raycaster.removeAllInclude();
       this.app.raycaster.addInclude('industrialModel');
       this.app.raycaster.addInclude('twinRunner');
       const results = this.app.raycaster.intersectObjects(event);

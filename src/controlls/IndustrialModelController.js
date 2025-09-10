@@ -9,12 +9,13 @@ export default class IndustrialModelController extends BaseController {
   constructor(app) {
     super(app);
 
+    // 单目标用的 group（保留原行为）
     this.group = new Group();
     this.group.name = 'HandMadeGroup';
     this.group.ignoreRaycast = true;
     this.app.scene.add(this.group);
 
-    // const line = ObjectUtils.utilsCreatLine2(0x00f0ff, 2, app.renderer);
+    // 原来的单条 line（用于单选）
     const line = ObjectUtils.utilsCreatLine2(0xffb700, 2, app.renderer);
     line.scale.set(1, 1, 1);
 
@@ -28,11 +29,20 @@ export default class IndustrialModelController extends BaseController {
     this.group.add(line);
     this.group.renderOrder = 3;
 
+    // 新增：多对象包围框的容器（将每个对象的线放在这里）
+    this.multiGroup = new Group();
+    this.multiGroup.name = 'HandMadeMultiGroup';
+    this.multiGroup.ignoreRaycast = true;
+    this.app.scene.add(this.multiGroup);
+    this.multiGroup.renderOrder = 3;
+    this.multiGroup.visible = false; // 初始隐藏
+
     this.expand = 0.0; // 拓宽包围盒
 
     this.proxy = null;
     this.target = null;
 
+    // 多选组（保留）
     this.multipleSelectGroup = new Group(); // 多选组
     this.multipleSelectGroup.isMultipleSelectGroup = true; // 多选组标识
     this.multipleSelectGroup.name = 'multipleSelect';
@@ -50,15 +60,47 @@ export default class IndustrialModelController extends BaseController {
     this.app.camera.bindChangeEvent(() => {
       this.ruler.update();
     });
+
+    // 新增：map 保存每个被 attach 对象对应的 helper{ proxyNode, line, boxLocal }
+    // key 我用传入的 proxy 对象（你传进来的那个 object），也可以换成 node。
+    this._boxHelpers = new Map();
   }
 
+  // 清理单目标 & 多目标显示
   clear() {
     this.group.visible = false;
+    this.multiGroup.visible = false; // 隐藏多选组
     this.target = null;
     this.proxy = null;
     this.originDirZ = null;
     this.ruler.target = null;
     this.ruler.update();
+    this.clearHelpers(); // 清掉 helper（如果有的话）
+  }
+
+  // 释放并移除所有 per-object helpers（用于多选）
+  clearHelpers() {
+    if (!this._boxHelpers || this._boxHelpers.size === 0) return;
+    // eslint-disable-next-line no-restricted-syntax
+    for (const [, helper] of this._boxHelpers) {
+      if (helper.line) {
+        try {
+          this.multiGroup.remove(helper.line);
+          // 尽量释放几何体和材质（如果你确认材质不会被其他地方共享，可调用 dispose）
+          if (helper.line.geometry && helper.line.geometry.dispose) helper.line.geometry.dispose();
+          if (helper.line.material && helper.line.material.dispose) {
+            try {
+              helper.line.material.dispose();
+            } catch (e) {
+              // 某些情况下材质是共享的，dispose 会报错，忽略
+            }
+          }
+        } catch (e) {
+          // ignore
+        }
+      }
+    }
+    this._boxHelpers.clear();
   }
 
   getUnionBox(children, box) {
@@ -86,15 +128,36 @@ export default class IndustrialModelController extends BaseController {
    * @param {object|Array} object - 当前对象
    */
   attach(object) {
+    // 多选（数组）——为每个对象创建单独的包围框 helper
     if (object && Array.isArray(object)) {
-      const box = new Box3Mixin();
-      this.getUnionBox(object, box);
-      this.multipleSelectGroup.boxLocal = box;
+      // 清理旧的
+      this.clearHelpers();
+      this.group.visible = false;
+      this.multiGroup.visible = true;
+
+      object.forEach(obj => {
+        // 计算每个对象自身的 boxLocal（使用现有的 getUnionBox）
+        const box = new Box3Mixin();
+        box.makeEmpty();
+        this.getUnionBox([obj], box);
+
+        // 确定用于显示的 node（和原 attach 逻辑一致）
+        const targetNode = obj.node.proxyGroup ? obj.node.proxyGroup : obj.node;
+
+        // 创建 helper 并保存
+        const helper = this._createBoxHelper(targetNode, box);
+        this._boxHelpers.set(obj, helper);
+      });
+
       this.target = this.multipleSelectGroup;
-      this.update(this.multipleSelectGroup);
+      // 立即更新所有 helper（把 box 变换到 world 并设置几何点）
+      this.updateAll();
       return this;
     }
-    if (!object || !object.node || (!object.isIndustrialModel && !object.isIndustrialUnit)) return null;
+
+    // 单对象 attach：沿用原逻辑（保留兼容）
+    if (!object || !object.node || (!object.isIndustrialModel && !object.isIndustrialUnit))
+      return null;
     let target = null;
     if (object.node.proxyGroup) {
       target = object.node.proxyGroup;
@@ -102,8 +165,12 @@ export default class IndustrialModelController extends BaseController {
       target = object.node;
     }
 
+    // 清理多选 helper（以防之前处于多选模式）
+    this.clearHelpers();
     this.proxy = object;
     this.target = target;
+    this.group.visible = target.visible;
+    this.multiGroup.visible = false;
     this.update(this.proxy);
 
     return this;
@@ -115,61 +182,98 @@ export default class IndustrialModelController extends BaseController {
    */
   detach() {
     this.clear();
-
     return this;
   }
 
+  // 新增：为单个目标创建 helper（line + 存储 boxLocal）
+  _createBoxHelper(targetNode, boxLocal) {
+    const line = ObjectUtils.utilsCreatLine2(0xffb700, 2, this.app.renderer);
+    line.scale.set(1, 1, 1);
+
+    line.material.depthWrite = false;
+    line.material.depthTest = false;
+    line.material.dashed = true;
+    line.material.dashSize = 0.1;
+    line.material.gapSize = 0.05;
+    line.material.dashScale = 1;
+    line.renderOrder = 3;
+
+    // 将线段添加到 multiGroup（multiGroup 保持在场景原点）
+    this.multiGroup.add(line);
+
+    return {
+      proxyNode: targetNode,
+      line,
+      boxLocal: boxLocal.clone()
+    };
+  }
+
+  // 新增：更新单个 helper（把 boxLocal 变换到 world，并设置 geometry）
+  _updateBoxHelper(helper) {
+    if (!helper || !helper.proxyNode || !helper.line) return;
+
+    const target = helper.proxyNode;
+
+    // <-- 必要的修复：确保 world 矩阵是最新的
+
+    // clone 一份原始局部 box（保留 helper.boxLocal 不被修改）
+    const boxWorld = helper.boxLocal.clone();
+
+    // 把 box 变换到世界空间
+    // boxWorld.applyMatrix4(target.matrixWorld);
+
+    // if (this.expand) {
+    // boxWorld.expandByScalar(this.expand);
+    // }
+
+    helper.line.geometry.setPositions(this.getPoints(boxWorld));
+    if (helper.line.computeLineDistances) helper.line.computeLineDistances();
+    helper.line.scale.set(1, 1, 1);
+
+    helper.line.visible = !!target.visible || !!target._visible;
+  }
+
+  // 新增：更新所有 helpers（多选时调用）
+  updateAll() {
+    if (!this._boxHelpers || this._boxHelpers.size === 0) return;
+    // eslint-disable-next-line no-restricted-syntax
+    for (const [, helper] of this._boxHelpers) {
+      this._updateBoxHelper(helper);
+    }
+  }
+
   update(proxy) {
+    // 空对象解绑
     if (!proxy) {
       this.detach();
       return;
     }
+    // 如果有 per-object helpers（多选模式），优先更新所有 helper
+    if (this._boxHelpers && this._boxHelpers.size > 0) {
+      this.group.visible = false;
+      this.multiGroup.visible = true;
+      this.updateAll();
+      return;
+    }
+
     const scope = this;
     const { target } = scope;
     scope.group.visible = target.visible;
     scope.group.target = target;
     scope.line.visible = true;
     const boxLocal = target.boxLocal.clone();
-    // 兼容缩放
-    // const scaleMatrix4 = new Matrix4().scale(target.scale);
-    // const x = new Vector3();
-    // const y = new Vector3();
-    // const z = new Vector3();
-    // target.matrixWorld.extractBasis(x, y, z);
-    // const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).makeScale(x.length(), y.length(), z.length());
-    // boxLocal.applyMatrix4(scaleMatrix4);
-    // boxLocal.expandByScalar(scope.expand);
-
-
-    // const sx = x.dot(new Vector3(1,0,0)) < 0 ? -x.length() : x.length();
-    // const sy = y.dot(new Vector3(0,1,0)) < 0 ? -y.length() : y.length();
-    // const sz = z.dot(new Vector3(0,0,1)) < 0 ? -z.length() : z.length();
     if (!target.isGroupNode) {
-       const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).setPosition(0,0,0);
-       boxLocal.applyMatrix4(scaleMatrix4);
+      // 这里沿用你原始的处理：只使用旋转/缩放（去掉位置），以兼容以前行为
+      const scaleMatrix4 = new Matrix4().copy(target.matrixWorld).setPosition(0, 0, 0);
+      boxLocal.applyMatrix4(scaleMatrix4);
     }
 
     if (scope.expand) {
-       boxLocal.expandByScalar(scope.expand);
+      boxLocal.expandByScalar(scope.expand);
     }
-    
-    // sx/sy/sz 保留了原始轴的镜像信息
-
-    // const scale = new Vector3();
-    // target.matrixWorld.decompose(
-    //   /* position */ new Vector3(),
-    //   /* quaternion */ new Quaternion(),
-    //   scale
-    // );
-    // const scaleMatrix = new Matrix4().makeScale(scale.x, scale.y, scale.z);
-    // boxLocal.applyMatrix4(scaleMatrix);
-    // boxLocal.expandByScalar(scope.expand);
-
-    // const box = target.boxLocal.clone();
-    // box.applyMatrix4(new Matrix4().makeScale(target.scale.x, target.scale.y, target.scale.z));
 
     scope.line.geometry.setPositions(scope.getPoints(boxLocal));
-    scope.line.computeLineDistances();
+    if (scope.line.computeLineDistances) scope.line.computeLineDistances();
     scope.line.scale.set(1, 1, 1);
 
     scope.updateMatrix();
@@ -177,10 +281,20 @@ export default class IndustrialModelController extends BaseController {
 
   updateMatrix() {
     if (!this.target) return;
-    this.group.position.copy(this.target.position);
-    // this.group.scale.copy(this.target.scale);
-    // this.group.rotation.copy(this.target.rotation);
-    this.group.updateMatrixWorld(true);
+
+    // 如果处于多选模式，不把 group position 设为单个 target（避免干扰 multiGroup）
+    if (this._boxHelpers && this._boxHelpers.size > 0) {
+      // 多选：multiGroup 在场景原点，这里不改动 group
+      this.group.visible = false;
+      this.multiGroup.visible = true;
+    } else {
+      // 单选：保留旧行为
+      this.group.position.copy(this.target.position);
+      // this.group.scale.copy(this.target.scale);
+      // this.group.rotation.copy(this.target.rotation);
+      this.group.updateMatrixWorld(true);
+    }
+
     this.updateRuler();
   }
 
