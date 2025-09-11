@@ -139,7 +139,6 @@ export default class GroupProxy extends LayerProxy {
       } else {
         this.objects.modelLayer.add(object);
       }
-      
     } else if (object.isEntityNode) {
       this.objects.entityLayer.add(object);
     } else if (object.isTwinIconNode) {
@@ -214,9 +213,14 @@ export default class GroupProxy extends LayerProxy {
         }
       }
     });
-
-    // 同步加入同一父级代理下
-    if (source.parent) source.parent.add(this);
+    // 存在目标父级id，则加入到目标父级下
+    if (params.parentId) {
+      const parent = this.app.getObjectById(params.parentId);
+      if (parent) parent.add(this);
+    } else if (params.parentId !== null && source.parent) {
+      // 同步加入同一父级代理下
+      source.parent.add(this);
+    }
 
     return this;
   }
