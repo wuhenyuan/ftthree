@@ -158,9 +158,11 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     this.node.addEventListener(`createInstance2End`, () => {
       setTimeout(() => {
         this.app.renderer.setRenderTarget(this.app.EffectManager.composer.inputBuffer);
-        this.app.renderer.compileAsync(this.node.instance, this.app.activeCamera, this.app.scene).then(() => {
-          this.app.renderer.setRenderTarget(null);
-        });
+        this.app.renderer
+          .compileAsync(this.node.instance, this.app.activeCamera, this.app.scene)
+          .then(() => {
+            this.app.renderer.setRenderTarget(null);
+          });
       }, 50);
     });
 
@@ -177,6 +179,12 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     this.node.model.updateMatrixWorld(true);
     this.node.proxyGroup.dispatchEvent(_transformEvent);
     this.updateTransForm('rotate');
+
+    // 存在目标父级id，则加入到目标父级下
+    if (params.parentId) {
+      const parent = this.app.getObjectById(params.parentId);
+      if (parent) parent.add(this);
+    }
 
     return this;
   }
