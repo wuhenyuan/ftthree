@@ -64,9 +64,9 @@ class DxfLayer {
       `${
         this.app.publicPath ? `${this.app.publicPath}version-test/assets/` : '../../../'
       }fonts/NotoSansDisplay-SemiCondensedLightItalic.ttf`,
-      `${
-        this.app.publicPath ? `${this.app.publicPath}version-test/assets/` : '../../../'
-      }fonts/HanaMinA.ttf`,
+      // `${
+      //   this.app.publicPath ? `${this.app.publicPath}version-test/assets/` : '../../../'
+      // }fonts/HanaMinA.ttf`,
       `${
         this.app.publicPath ? `${this.app.publicPath}version-test/assets/` : '../../../'
       }fonts/NanumGothic-Regular.ttf`
