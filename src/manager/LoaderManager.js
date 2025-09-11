@@ -88,7 +88,7 @@ class LoaderManager {
     let video;
     const onError = () => {
       this.progressManager.removeModelUrl(_url);
-      this.app.events.emit(_loadingError.type, null, { type: extension, url });
+      this.app.events.emit(_loadingError.type, null, { type: extension, url: source || url });
     };
 
     switch (extension) {
