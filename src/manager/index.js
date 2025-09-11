@@ -18,6 +18,7 @@ import MaterialPluginManager from './MaterialPluginManager';
 import KeyframeManager from './KeyframeManager';
 import StateManager from './StateManager';
 import XRManager from './XRManager';
+import MemoryManager from './MemoryManager';
 
 export {
   AnimationManager,
@@ -37,5 +38,6 @@ export {
   MaterialPluginManager,
   KeyframeManager,
   StateManager,
-  SkyManagerOld
+  SkyManagerOld,
+  MemoryManager
 };

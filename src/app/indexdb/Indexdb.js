@@ -58,7 +58,7 @@ export default class Indexdb {
 
       if (contentType === 'model/splat' || contentType === 'model/ksplat') {
         // 特殊处理高斯模型文件
-        const dbCache = await this.app.sceneStorage.get(accessibleUrl, 'modelStates');
+        const dbCache = await this.app.sceneStorage.get(accessibleUrl, this.getDBStoreName(contentType));
         if (dbCache && dbCache.body) {
           // 如果已经缓存，直接返回文件数据
           return {
@@ -106,7 +106,7 @@ export default class Indexdb {
         contentType === CommonKnownContentTypes.fbx ||
         contentType === CommonKnownContentTypes.FBX
       ) {
-        const dbCache = await this.app.sceneStorage.get(accessibleUrl, 'modelStates');
+        const dbCache = await this.app.sceneStorage.get(accessibleUrl, this.getDBStoreName(contentType));
         if (dbCache && dbCache.body) {
           const url1 = URL.createObjectURL(dbCache.body);
           return { accessibleUrl: url1, contentType, size: dbCache.size };
@@ -183,22 +183,41 @@ export default class Indexdb {
     }
 
     if (IDBStorageEnabled && status === 200) {
-      // 是否启动本地浏览器存储
-      const storeName = getStoreName(contentType);
-      this.app.sceneStorage.set(
-        src,
-        {
-          body: blob,
-          size: blob.size,
-          date: new Date()
-          // title: name
-        },
-        storeName
-      );
+       // 是否启动本地浏览器存储
+      this.setIndexDBResult(src, blob, contentType);
     }
 
     // eslint-disable-next-line consistent-return
     return fileMap;
+  }
+
+  getDBStoreName(contentType) {
+    return getStoreName(contentType);
+  }
+
+  setIndexDBResult(key, data, contentType) {
+    const storeName = this.getDBStoreName(contentType);
+    let record;
+    if (data instanceof Blob || Array.isArray(data)) {
+      // Blob | Array
+      record = {
+        body: data,
+        size: data.size || data.length,
+        date: new Date()
+      };
+    } else {
+      // JSON
+      record = {
+        body: data.array,
+        itemSize: data.itemSize,
+        normalized: data.normalized,
+        type: data.type,
+        size: 1,
+        date: new Date()
+      };
+    }
+
+    this.app.sceneStorage.set(key, record, storeName);
   }
 
   clear() {

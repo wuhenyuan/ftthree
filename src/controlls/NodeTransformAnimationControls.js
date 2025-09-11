@@ -1,9 +1,12 @@
-import { LineCurve3, CurvePath, Vector3, MathUtils, Matrix4, CatmullRomCurve3 } from 'three';
+import { LineCurve3, CurvePath, Vector3, MathUtils, Matrix4, CatmullRomCurve3, Quaternion } from 'three';
 import BaseController from './BaseController';
 import { MathTool, ObjectUtils, BaseUtils } from '../utils';
-
+import { DirectY } from '../constants';
 
 const _position = new Vector3();
+const _tangent = new Vector3();
+const _quaternion = new Quaternion();
+const _forward = new Vector3(0, 0, 1);
 const _nextPosition = new Vector3();
 const _matrix = new Matrix4();
 const _dir = new Vector3();
@@ -161,57 +164,34 @@ export default class NodeTransformAnimationControls extends BaseController {
   execute(node, props, animationType, dt) {
     const animationProps = props[animationType];
     if (animationProps.type === 'translate') {
-      /**
-       * speed 速度 m/s
-       * isRotate 是否跟随路径旋转
-       * pitch 向下俯仰角
-       *
-       */
       const { speed, isRotate, pitchRad } = animationProps.state;
-      const { length } = animationProps;
-      // const delta = (dt / 10) * speed;
+      const { length, curve } = animationProps;
       const delta = (dt * speed) / length;
-      const { curve } = animationProps; // 运动曲线
 
       const t = this.getT(node, animationType);
       if (t > 1.0) return;
 
+      // 更新位置
       curve.getPointAt(t, _position);
       node.position.copy(_position);
-      // node.updateMatrixWorld(true);
+
       if (!props.rotate || !props.rotate.enabled) {
-        // 同时配置了旋转通话，移动动画就不再设置旋转
-        // 同步旋转
         if (isRotate) {
-          const currentT = this.getT(node, animationType, t + 0.0001 * animationProps.direction);
+          // 用 tangent 代替 lookAt
+          const tangent = curve.getTangentAt(t, _tangent).normalize();
+          _quaternion.setFromUnitVectors(_forward, tangent);
+          node.quaternion.copy(_quaternion);
 
-          curve.getPointAt(currentT, _nextPosition);
-
-          if (_position.distanceTo(_nextPosition) <= 0.0001) {
-            animationProps.t += delta * animationProps.direction;
-            return;
-          }
-
-          node.lookAt(_nextPosition);
-          // node.updateMatrixWorld(true);
-
+          // pitch 叠加
           if (pitchRad) {
-            // const dir = _nextPosition.clone().sub(_position).normalize();
-            node.updateMatrix();
             _matrix.makeRotationX(pitchRad);
-            const m = ObjectUtils.utilsMultiplies(_matrix, node.matrix);
-
-            node.quaternion.setFromRotationMatrix(m);
-            node.updateMatrixWorld(true);
-            const _dir2 = new Vector3().setFromMatrixColumn(node.matrix, 2);
-            _dir2.negate();
-            _nextPosition.copy(node.position).addScaledVector(_dir2, 100);
-            // console.log(_dir, _dir2);
+            _quaternion.setFromRotationMatrix(_matrix);
+            node.quaternion.multiply(_quaternion);
           }
 
           if (node.isCamera) {
-            this.orbit.target.copy(_nextPosition);
-            // this.app.camera.update(true);
+            _nextPosition.copy(node.position).addScaledVector(tangent, 100);
+          this.orbit.target.copy(_nextPosition);
           }
         } else {
           node.rotation.set(...node._getOriginalRotation());
@@ -235,14 +215,15 @@ export default class NodeTransformAnimationControls extends BaseController {
       const { followTarget } = animationProps.state;
       if (animationProps.__position.distanceTo(followTarget.position) < 0.001) return;
 
-      node.position.add(followTarget.position.clone().sub(animationProps.__position));
+      node.position.add(_position.copy(followTarget.position).sub(animationProps.__position));
 
       if (node.isCamera) {
         this.orbit.target.copy(followTarget.position);
         this.app.camera.update(true);
       }
 
-      animationProps.__position = followTarget.position.clone();
+      if (!animationProps.__position) animationProps.__position = followTarget.position.clone();
+      else animationProps.__position.copy(followTarget.position);
     }
   }
 
@@ -279,8 +260,8 @@ export default class NodeTransformAnimationControls extends BaseController {
       this.setEnabled(node, animationType, false);
       if (animationProps.state.pitch && animationProps.state.pitch > 80) {
         // 解决lookat 万向锁问题
-        const dx = new Vector3().setFromMatrixColumn(this.orbit.object.matrix, 0); // curX
-        const dz = dx.clone().cross(new Vector3(0, 1, 0)).normalize();
+        const dx = _v3.setFromMatrixColumn(this.orbit.object.matrix, 0); // curX
+        const dz = dx.cross(DirectY).normalize();
         dz.y += 100000;
         dz.normalize().negate();
         this.orbit.target.copy(node.position).addScaledVector(dz, 100);

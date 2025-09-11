@@ -250,6 +250,17 @@ export default class ModelProxy extends EffectProxy {
       this.node.model = model.clone();
     }
     this.app.volumeLightRenderer.registerObject3d(this.node.model);
+
+    this.app.memoryManager.onUpload(this.node);
+
+    this.unloadUpdate();
+  }
+
+    // 没有动画的model取消动画更新 加快性能
+  unloadUpdate() {
+    if (this.signRegistUpdate && !this.node.animationMixer) {
+      this.app.animationManager.unload(this.animationKey);
+    }
   }
 
   specificationCheck(model) {
@@ -631,6 +642,8 @@ export default class ModelProxy extends EffectProxy {
       },
       this.app.objects.intsanceLayer
     );
+
+    this.app.memoryManager.onUpload(obj.node.instance);
 
     obj.superDeserialize(source);
 

@@ -257,6 +257,18 @@ class LoaderManager {
     this.app.indexdb.clear();
   }
 
+  clearCache() {
+    this._cache.forEach((el, key) => {
+      if (key.indexOf('blob:') !== -1) {
+        setTimeout(() => {
+          URL.revokeObjectURL(key);
+        }, 1000);
+      }
+    });
+
+    this._cache.clear();
+  }
+
   dispose() {
     this._cache.forEach(promise => {
       promise.then(result => {
