@@ -87,7 +87,7 @@ export default class StandardStyle extends MaterialStyle {
     this._alphaMapAnimationEnabled = null;
 
     this._defaultFlipY = null;
-     
+
     this._faceCamera = false;
 
     // 补充
@@ -97,6 +97,8 @@ export default class StandardStyle extends MaterialStyle {
     this._wireframe = false; // 是否启用线框
     this._wireframeColor = '#ffffff'; // 线框颜色，需线框处于启用状态
     this._wireframeOpacity = 1.0; // 线框透明度，需线框处于启用状态
+    this._wireframeEmissiveColor = '#000000'; // 线框发光颜色
+    this._wireframeEmissiveIntensity = 0.0; // 线框发光强度
 
     this.animationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
     this.signRegistMapAnimation = false;
@@ -1893,7 +1895,9 @@ export default class StandardStyle extends MaterialStyle {
       EdgesWireframe.create(el, {
         visible: this.wireframe,
         color: this.wireframeColor,
-        opacity: this.wireframeOpacity
+        opacity: this.wireframeOpacity,
+        emissive: this.wireframeEmissiveColor,
+        emissiveIntensity: this.wireframeEmissiveIntensity
       });
     });
   }
@@ -1944,6 +1948,50 @@ export default class StandardStyle extends MaterialStyle {
 
   get wireframeOpacity() {
     return this._wireframeOpacity;
+  }
+
+  /**
+   * @description 设置/获取物体线框发光颜色
+   * @param {string|number|Color} value - 线框发光颜色
+   */
+  set wireframeEmissiveColor(value) {
+    if (value === this._wireframeEmissiveColor) return;
+    const c = BaseUtils.parseColor(value, this.object.app.renderer.outputColorSpace);
+    this._wireframeEmissiveColor = value;
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        EdgesWireframe.update(el, {
+          emissive: c,
+          visible: !!this.wireframe
+        });
+      }
+    });
+  }
+
+  get wireframeEmissiveColor() {
+    return this._wireframeEmissiveColor;
+  }
+
+  /**
+   * @description 设置/获取物体线框发光强度
+   * @param {number} value - 线框发光强度
+   */
+  set wireframeEmissiveIntensity(value) {
+    if (this._wireframeEmissiveIntensity === value) return;
+    const _value = BaseUtils.parseFloat(value);
+    this._wireframeEmissiveIntensity = value;
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        EdgesWireframe.update(el, {
+          emissiveIntensity: _value,
+          visible: !!this.wireframe
+        });
+      }
+    });
+  }
+
+  get wireframeEmissiveIntensity() {
+    return this._wireframeEmissiveIntensity;
   }
 
   /**
@@ -2044,16 +2092,19 @@ export default class StandardStyle extends MaterialStyle {
     return this._alphaMapAnimationEnabled;
   }
 
-   /**
+  /**
    * @description 设置/获取材质是否朝向相机，共享材质的物体开启后会朝向相机
    * @param {boolean} value- - 是否朝向相机
    */
   set faceCamera(value) {
-    if (!this.object.node.material) return; 
+    if (!this.object.node.material) return;
     const _value = BaseUtils.parseBoolean(value);
     if (_value === this._faceCamera) return;
     this._faceCamera = _value;
-    this.object.node.material.defines = { ...this.object.node.material.defines, FACECAMERA: _value};
+    this.object.node.material.defines = {
+      ...this.object.node.material.defines,
+      FACECAMERA: _value
+    };
     this.object.node.material.needsUpdate = true;
   }
 
