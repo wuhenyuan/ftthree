@@ -68,6 +68,11 @@ class FirstPersonCameraControl {
         moveSpeed
       );
       this.controls.update();
+    } else {
+      // use bvh
+      colliders.forEach(el => {
+        viewer.raycasterManager.computeBoundsTree(el, viewer.raycaster.mainRaycaster);
+      });
     }
 
     this.camerLocalDirection = new Vector3();
@@ -180,7 +185,9 @@ class FirstPersonCameraControl {
     // euler.x~y轴旋转
     // euler.y~z轴旋转
     this.euler.y -= movementX * this.lookSpeed;
-    this.euler.x -= movementY * this.lookflag * this.lookSpeed;
+    let tempX = this.euler.x;
+    tempX -= movementY * this.lookflag * this.lookSpeed;
+    this.euler.x = Math.min(0.8, Math.max(-1, tempX));
     this.camera.quaternion.setFromEuler(this.euler);
     this.prevMouseX = event.screenX;
     this.prevMouseY = event.screenY;
