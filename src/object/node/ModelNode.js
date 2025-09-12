@@ -115,18 +115,18 @@ export default class ModelNode extends BaseNode {
     let g;
     model.traverse(el => {
       if (el.isMesh && !el.isWater) {
-        el.updateWorldMatrix(true, false);
+        // el.updateWorldMatrix(true, false);
 
         // if (isJointAnimation) {
         //   if (!el.originGeometry) el.originGeometry = el.geometry.clone();
         //   g = el.originGeometry;
         // } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
-        // DO NOT bake geometry into world space — clone local geometry only
+        
         if (isJointAnimation) {
           if (!el.originGeometry) el.originGeometry = el.geometry.clone();
           g = el.originGeometry;
         } else {
-          g = el.geometry.clone();
+            g = el.geometry.clone();
         }
         const instancedMesh = new InstancedMesh(g, el.material, 0);
         if (isJointAnimation) instancedMesh.from = el;
@@ -156,7 +156,7 @@ export default class ModelNode extends BaseNode {
 
         // 代理 transform 属性
         this._proxyInstancedChildTransforms(el);
-     
+
         instancedMesh.name = el.name;
         el.instance = instancedMesh;
         instancedMesh.target = el;
@@ -168,7 +168,6 @@ export default class ModelNode extends BaseNode {
         instancedMesh.userData.bakedFromWorld = false;
 
         instancedGroup.add(instancedMesh);
-
       }
     });
 
@@ -184,15 +183,21 @@ export default class ModelNode extends BaseNode {
   _proxyInstancedChildTransforms(sourceEl) {
     const scope = this;
 
-    /**
-     *
-     */
+ 
     function updateTransform() {
       if (sourceEl.matrix) {
-        sourceEl.updateMatrix();
-        // 同步到所有 proxyGroup 的 matrix
-        if (sourceEl.instance && sourceEl.instance.parent?.isInstancedGroup) {
-          scope.updateInstance();
+        // sourceEl.updateMatrix();
+
+        // 检查矩阵是否真正发生了变化
+        const currentMatrix = sourceEl.matrix.clone();
+        if (!sourceEl._lastMatrix || !currentMatrix.equals(sourceEl._lastMatrix)) {
+          // eslint-disable-next-line no-param-reassign
+          sourceEl._lastMatrix = currentMatrix;
+
+          // 同步到所有 proxyGroup 的 matrix
+          if (sourceEl.instance && sourceEl.instance.parent?.isInstancedGroup) {
+            scope.updateInstance();
+          }
         }
       }
     }
@@ -313,11 +318,14 @@ export default class ModelNode extends BaseNode {
           tmpFinal.copy(proxyWorld).multiply(tmpLocalRel);
         } else {
           if (modelRoot) {
+            // 计算相对于模型根节点的局部变换
             tmpModelInv.copy(modelRoot.matrixWorld).invert();
             tmpLocalRel.copy(tmpModelInv).multiply(el.target.matrixWorld);
           } else {
-            tmpLocalRel.copy(el.target.matrixWorld);
+            // 如果没有模型根节点，直接使用目标的局部变换
+            tmpLocalRel.copy(el.target.matrix);
           }
+          // 将局部变换应用到代理世界矩阵
           tmpFinal.copy(proxyWorld).multiply(tmpLocalRel);
         }
 
