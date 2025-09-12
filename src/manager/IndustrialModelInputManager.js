@@ -779,13 +779,14 @@ export default class IndustrialModelInputManager extends InputManager {
 
   onDragOver() {}
 
-  loadModel({ url, name, moveType, event, id, complete }) {
+  loadModel({ url, name, moveType, modelType, event, id, complete }) {
     this.app.create({
       type: 'industrialModel',
       url,
       id,
       name,
       moveType,
+      modelType,
       useInstance: true,
       complete: obj => {
         console.log(obj);

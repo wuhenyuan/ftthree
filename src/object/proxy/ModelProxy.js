@@ -322,6 +322,7 @@ export default class ModelProxy extends EffectProxy {
     if (data.useInstance) {
       // 实例化不兼容子节点修改
       data.children = [];
+      this.modelType = data.modelType;
       this.createInstance(this);
       this.superDeserialize(data);
     } else {

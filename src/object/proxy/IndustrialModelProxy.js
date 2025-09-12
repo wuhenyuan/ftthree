@@ -134,6 +134,14 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     return this.node.maxVisibleDistance;
   }
 
+  set modelType(value) {
+    this.node.modelType = value;
+  }
+
+  get modelType() {
+    return this.node.modelType;
+  }
+
   removeFromParent(...agrs) {
     super.removeFromParent(...agrs);
     this.off(_transformEvent.type, this.boundUpdatePointsHandler);
@@ -193,6 +201,7 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     super.superDeserialize(data);
     if (this.node) {
       this.resetProperty('maxVisibleDistance', data);
+      this.resetProperty('modelType', data);
     }
   }
 
