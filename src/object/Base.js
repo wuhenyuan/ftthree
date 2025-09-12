@@ -566,6 +566,13 @@ export default class Base {
    * @returns
    */
   on(eventType, callback, tag) {
+    if (!this._eventCount)  this._eventCount = {};
+    this._eventCount[eventType] = (this._eventCount[eventType] || 0) + 1;
+
+     if (this.node && this.node._signDisposeAttribute && (this._eventCount.click || this._eventCount.hoverIn || this._eventCount.hoverOut)) {
+      this.app.memoryManager.resetAttributes(this.node);
+    }
+
     this.events.addEventListener(eventType, callback, this, false, tag);
   }
 
@@ -578,6 +585,8 @@ export default class Base {
    * @returns
    */
   one(eventType, callback, tag) {
+    if (!this._eventCount)  this._eventCount = {};
+    this._eventCount[`${eventType}_one`] = (this._eventCount[`${eventType}_one`] || 0) + 1;
     this.events.addEventListener(eventType, callback, this, true, tag);
   }
 
@@ -589,6 +598,9 @@ export default class Base {
    * @returns
    */
   off(eventType, callback) {
+    if (!this._eventCount)  this._eventCount = {};
+    this._eventCount[eventType] = (this._eventCount[eventType] || 0) - 1;
+    if (this._eventCount[eventType] <= 0) { this._eventCount[eventType] = undefined; }
     this.events.removeEventListener(eventType, callback, this);
   }
 }

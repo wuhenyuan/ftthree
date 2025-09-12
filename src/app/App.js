@@ -60,7 +60,8 @@ import {
   SkyManagerOld,
   KeyframeManager,
   StateManager,
-  XRManager
+  XRManager,
+  MemoryManager
 } from '../manager';
 import {
   Layers as LayerEnum,
@@ -76,7 +77,7 @@ import { _onBeforeRenderEvent, _sceneLoadingEvent } from '../events';
 import VolumeLightRenderer from '../object/node/light/volumeLight/VolumeLightRenderer';
 import DomRenderer from '../object/node/dom/DomRenderer';
 // import { CSS3DRendererZindex } from '../constants';
-import Storage from './indexdb/Storage';
+import Storage, { StoreNames } from './indexdb/Storage';
 import Indexdb from './indexdb/Indexdb';
 import Performance from './Performance';
 import {
@@ -102,7 +103,8 @@ class App {
 
   constructor(dom, params) {
     // this.private = new WeakMap(); // 私有化获取
-    this.sceneOpts = params;
+    this.sceneOpts = params; // 后续删除，初始化后解除引用
+    this.attribution = params.attribution;
     const { environment } = this.sceneOpts;
     /**
      * @description 版本号
@@ -166,7 +168,7 @@ class App {
     /**
      * @description indexdb缓存
      */
-    this.sceneStorage = new Storage(['modelStates', 'textureStates']);
+    this.sceneStorage = new Storage(StoreNames);
     this.indexdb = new Indexdb({ app: this });
 
     // 是否启动剖切渲染
@@ -206,6 +208,7 @@ class App {
     this.projectVideoManager = new ProjectVideoManager(this);
     this.keyframeManager = new KeyframeManager(this);
     this.stateManager = new StateManager(this);
+    this.memoryManager = new MemoryManager(this);
 
     this.initLights(environment.lights);
     this.initLoader();
@@ -356,7 +359,7 @@ class App {
     };
 
     this.render = () => {
-      if (this.sceneOpts.attribution !== true) {
+      if (this.attribution !== true) {
         this.sceneRender();
       } else {
         logoViews.map((view, index) => {
@@ -699,7 +702,7 @@ class App {
       antialias: antialiasValue || true, // three 默认抗锯齿为msaa
       // attribution为true时会报错 待修复 先暂时判断其是否为undefined
       alpha:
-        this.sceneOpts.attribution === undefined ? !!isNoBackground : !!this.sceneOpts.attribution
+        this.attribution === undefined ? !!isNoBackground : !!this.attribution
     });
     this.renderer.setTransparentSort(ObjectUtils.utilsCustomTransparentSort);
     this.renderer.setOpaqueSort(ObjectUtils.utilsCustomOpaqueSort);
@@ -1080,6 +1083,7 @@ class App {
     this.projectVideoManager.dispose();
     this.keyframeManager.dispose();
     this.stateManager.dispose();
+    this.memoryManager.dispose();
     this.skyManager.dispose();
     this.EffectManager.dispose();
     this.depthNormalRenderer.dispose();

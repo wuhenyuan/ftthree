@@ -36,6 +36,11 @@ export default class TransformController extends BaseController {
     const controls = new TransformControls(this.app.activeCamera, this.app.domElement);
     controls._plane.geometry.scale(10000, 10000, 1);
 
+    controls.traverse(el => {
+      el._updateMatrixSkipVisibleCheck = true;
+    });
+
+
     ObjectUtils.utilsSetLayers(controls, Layers.ignoreRaycast);
     controls.getRaycaster().layers.enable(Layers.ignoreRaycast);
 
