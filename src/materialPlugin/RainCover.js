@@ -23,15 +23,13 @@ export default class RainCover extends MaterialPluginBase {
         ? `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`
         : `./assets/assets/scene/weather/snowCoverNoise.tga`
     );
-    this.noiseSampler.wrapS = RepeatWrapping;
-    this.noiseSampler.wrapT = RepeatWrapping;
+    // this.noiseSampler.wrapS = RepeatWrapping;
+    // this.noiseSampler.wrapT = RepeatWrapping;
 
-    this.noiseSampler.generateMipmaps = true;
-    this.noiseSampler.minFilter = LinearMipmapLinearFilter;
-    this.noiseSampler.magFilter = LinearFilter;
-
-    // const textureLoader = new TextureLoader();
-    // this.noiseSampler = textureLoader.load(snowCoverNoise);
+    // this.noiseSampler.generateMipmaps = true;
+    // this.noiseSampler.anisotropy = 32;
+    // this.noiseSampler.minFilter = LinearMipmapLinearFilter;
+    // this.noiseSampler.magFilter = LinearFilter;
   }
 
   get isEnabled() {

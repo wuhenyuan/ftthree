@@ -97,8 +97,8 @@ export default class StandardStyle extends MaterialStyle {
     this._wireframe = false; // 是否启用线框
     this._wireframeColor = '#ffffff'; // 线框颜色，需线框处于启用状态
     this._wireframeOpacity = 1.0; // 线框透明度，需线框处于启用状态
-    this._wireframeEmissiveColor = '#000000'; // 线框发光颜色
-    this._wireframeEmissiveIntensity = 0.0; // 线框发光强度
+    this._wireframeEmissiveColor = '#ffffff'; // 线框发光颜色
+    this._wireframeEmissiveIntensity = 1.0; // 线框发光强度
 
     this.animationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
     this.signRegistMapAnimation = false;
@@ -1894,9 +1894,12 @@ export default class StandardStyle extends MaterialStyle {
     this.traverse(el => {
       EdgesWireframe.create(el, {
         visible: this.wireframe,
-        color: this.wireframeColor,
+        color: BaseUtils.parseColor(this.wireframeColor, this.object.app.renderer.outputColorSpace),
         opacity: this.wireframeOpacity,
-        emissive: this.wireframeEmissiveColor,
+        emissive: BaseUtils.parseColor(
+          this.wireframeEmissiveColor,
+          this.object.app.renderer.outputColorSpace
+        ),
         emissiveIntensity: this.wireframeEmissiveIntensity
       });
     });
