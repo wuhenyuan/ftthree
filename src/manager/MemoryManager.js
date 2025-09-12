@@ -171,7 +171,7 @@ export default class MemoryManager {
           if (obj.material[el] && obj.material[el].isTexture && obj.material[el].image.close) {
             obj.material[el].onUpdate = () => {
               // setTimeout(() => {
-              if (obj.material[el].image && obj.material[el].image.close)
+              if (obj.material[el] && obj.material[el].image && obj.material[el].image.close)
                 obj.material[el].image.close();
               console.log(`close image`);
               obj.material[el].onUpdate = null;
