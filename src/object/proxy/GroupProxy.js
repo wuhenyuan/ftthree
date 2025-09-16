@@ -72,11 +72,17 @@ export default class GroupProxy extends LayerProxy {
     });
     if (_child0.length) super.deserializeChildren(_child0, _complete, _error);
 
-    // 已建子节点
-    _child1.forEach(el => {
-      const obj = this.app.getObjectById(el.id);
-      this.add(obj);
-    });
+     // 已建子节点
+    if (_child1.length) {
+      let parent;
+      _child1.forEach(el => {
+        const obj = this.app.getObjectById(el.id);
+        parent = obj.parent;
+        this.add(obj);
+      });
+
+      if (parent) parent.add(this);
+    }
   }
 
   /**

@@ -118,7 +118,7 @@ export default class MemoryManager {
           obj.geometry.computeBoundingBox();
         }
         Object.keys(obj.geometry.attributes).forEach(attr => {
-          if (this.disposeAttributes.includes(attr)) {
+          if (this.disposeAttributes.includes(attr) || attr.startsWith('_')) {
             obj.geometry.attributes[attr].onUpload(() => {
               if (this.app.sceneInitializing) {
                 ObjectUtils.utilsArrayAddNode(this.attributes, obj.geometry.attributes[attr]);
@@ -179,7 +179,7 @@ export default class MemoryManager {
           if (obj.material[el] && obj.material[el].isTexture && obj.material[el].image.close) {
             obj.material[el].onUpdate = () => {
               // setTimeout(() => {
-                if (obj.material[el].image && obj.material[el].image.close) obj.material[el].image.close();
+                if (obj.material[el] && obj.material[el].image && obj.material[el].image.close) obj.material[el].image.close();
                 console.log(`close image`);
                 obj.material[el].onUpdate = null;
               // }, 500);

@@ -749,7 +749,7 @@ export default class ModelNode extends BaseNode {
                el.computeBoundingBox();
                el.computeBoundingSphere(); 
                el.boundingBox.expandByScalar(el.boundingSphere.radius / 2);
-               el.boundingSphere.radius *= 1.5;
+               el.boundingSphere.radius *= 2;
             }
           })
         }
