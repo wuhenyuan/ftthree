@@ -138,16 +138,13 @@ export default class MemoryManager {
             itemSize: obj.geometry.attributes.position.itemSize
           });
 
-
-           if (obj.geometry.attributes.position.isInterleavedBufferAttribute) {
-              // 交错缓冲
-              this.signUpload(obj.geometry.attributes.position.data, obj.geometry);
-            } else {
-              // 普通缓冲
-              this.signUpload(obj.geometry.attributes.position, obj.geometry);
-            }
-
-          
+          if (obj.geometry.attributes.position.isInterleavedBufferAttribute) {
+            // 交错缓冲
+            this.signUpload(obj.geometry.attributes.position.data, obj.geometry);
+          } else {
+            // 普通缓冲
+            this.signUpload(obj.geometry.attributes.position, obj.geometry);
+          }
 
           if (obj.geometry.index) {
             this.signUpload(obj.geometry.index, obj.geometry);
@@ -170,8 +167,9 @@ export default class MemoryManager {
         Maps.forEach(el => {
           if (obj.material[el] && obj.material[el].isTexture && obj.material[el].image.close) {
             obj.material[el].onUpdate = () => {
+              if (!obj.material[el]) return;
               // setTimeout(() => {
-              if (obj.material[el] && obj.material[el].image && obj.material[el].image.close)
+              if (obj.material[el].image && obj.material[el].image.close)
                 obj.material[el].image.close();
               console.log(`close image`);
               obj.material[el].onUpdate = null;
