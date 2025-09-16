@@ -165,7 +165,12 @@ export default class MemoryManager {
 
       if (obj.material && obj.material.isMaterial) {
         Maps.forEach(el => {
-          if (obj.material[el] && obj.material[el].isTexture && obj.material[el].image.close) {
+          if (
+            obj.material[el] &&
+            obj.material[el].isTexture &&
+            obj.material[el].image &&
+            obj.material[el].image.close
+          ) {
             obj.material[el].onUpdate = () => {
               if (!obj.material[el]) return;
               // setTimeout(() => {

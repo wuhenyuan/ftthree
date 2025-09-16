@@ -103,19 +103,24 @@ Object3D.prototype._createUniqueName = function () {
   let nodeIndex = 0;
   this.traverse(el => {
     if (typeof el.name !== 'string') el.name += '';
+
+    // 父子级名称相同
+    if (el.name === '' && el.parent && el.name === el.parent.name) {
+      el.name = `node._._${nodeIndex++}`;
+    }
+
+    // 兄弟级名称相同
+    if (
+      el.name === '' &&
+      el.parent &&
+      el.parent.children.filter(el2 => el2.name === '').length > 1
+    ) {
+      el.name = `node._._${nodeIndex++}`;
+    }
+
     if (!nodes[el.name]) {
       nodes[el.name] = [];
     }
-
-    // 父子级名称相同
-		if (el.name === '' && el.parent && el.name === el.parent.name) {
-			el.name = `node._._${  nodeIndex++}`;
-		}
-	  
-		// 兄弟级名称相同
-		if (el.name === '' && el.parent && el.parent.children.filter(el2 => el2.name === '').length > 1) {
-			el.name = `node._._${  nodeIndex++}`;
-		}
 
     ObjectUtils.utilsArrayAddNode(nodes[el.name], el);
     if (el.isMesh && !Array.isArray(el.material)) {
@@ -140,12 +145,12 @@ Object3D.prototype._createUniqueName = function () {
           const pName = nodes[el][i].parent.name || 'TEMP';
           const uint8 = t.encode(pName);
           if (flag) {
-              // 同一层名称一致情况
-            nodes[el][i].name = `${nodes[el][i].name  }_$|$_${i}${  uint8.join('')}`;
+            // 同一层名称一致情况
+            nodes[el][i].name = `${nodes[el][i].name}_$|$_${i}${uint8.join('')}`;
           } else {
-            nodes[el][i].name = `${nodes[el][i].name  }_$|$${  uint8.join('')}`;
+            nodes[el][i].name = `${nodes[el][i].name}_$|$${uint8.join('')}`;
           }
-          
+
           this.userData._sanitizedName.push(nodes[el][i].name);
         }
       }
@@ -164,8 +169,8 @@ Object3D.prototype._createUniqueName = function () {
         const uint8 = t.encode(names);
         if (nodes2.length > 3)
           // eslint-disable-next-line no-eval
-          nodes2[0].material.name = `${nodes2[0].material.name  }_$|$${  eval(uint8.join('+'))}`;
-        else nodes2[0].material.name = `${nodes2[0].material.name  }_$|$${  uint8.join('')}`;
+          nodes2[0].material.name = `${nodes2[0].material.name}_$|$${eval(uint8.join('+'))}`;
+        else nodes2[0].material.name = `${nodes2[0].material.name}_$|$${uint8.join('')}`;
       });
 
       // const id = mtls[el][0].id;
@@ -211,7 +216,6 @@ Object3D.prototype._skipTraverse = false;
  */
 Object3D.prototype._updateMatrixSkipVisibleCheck = false;
 
-
 /**
  * 材质获取源材质方法(用于参照)
  *
@@ -249,7 +253,6 @@ Material.prototype._saveMapTransformUvData = function (property, value) {
   } else {
     _original.uvs[property] = value;
   }
-  
 };
 
 /**
@@ -275,14 +278,12 @@ Material.prototype.getPlugin = function (name) {
 //   this.dispatchEvent({..._onBeforeRenderEvent, ...args});
 // };
 
-
 /**
  * mesh 存储默认材质
  */
 Mesh.prototype._getDefaultMaterial = function () {
   if (!this._default) this._default = this.material;
 };
-
 
 /**
  * 材质查询是否使用map
@@ -293,17 +294,17 @@ Material.prototype._hasMap = function () {
 };
 
 /**
- * Object3D onAfterRender事件 避免无法使用多个事件     
+ * Object3D onAfterRender事件 避免无法使用多个事件
  */
 Scene.prototype.onAfterRender = function (...args) {
-  this.dispatchEvent({..._onAfterRenderEvent, ...args});
+  this.dispatchEvent({ ..._onAfterRenderEvent, ...args });
 };
 
 /**
  * Object3D onAfterRender事件 避免无法使用多个事件
  */
 Scene.prototype.onBeforeRender = function (...args) {
-  this.dispatchEvent({..._onBeforeRenderEvent, ...args});
+  this.dispatchEvent({ ..._onBeforeRenderEvent, ...args });
 };
 
 /**
