@@ -89,6 +89,8 @@ const guiConfig = {
   rainCoverStrength: 0.4, // 积雨大小 0-1
   lightningFrequency: 0.5, // 闪电频率 0-1
   scaleOffset: 150,
+  rippleEffectEnable: false,
+  rippleScale: 0.8,
 
   // 下雪相关设置
   snowStrength: 0.5, // 雪量大小 0-10
@@ -141,6 +143,24 @@ rainFolder
   .name('范围缩放')
   .onChange(value => {
     weatherPorxy.scaleOffset = value;
+  });
+rainFolder
+  .add(guiConfig, 'rippleEffectEnable')
+  .name('涟漪效果')
+  .onChange(value => {
+    console.log('涟漪效果', value);
+    if (value) {
+      weatherPorxy.rippleEffectEnable = 1.0;
+    } else {
+      weatherPorxy.rippleEffectEnable = 0.0;
+    }
+  });
+
+rainFolder
+  .add(guiConfig, 'rippleScale', 0.1, 2.1)
+  .name('涟漪缩放')
+  .onChange(value => {
+    weatherPorxy.rippleScale = value;
   });
 // rainFolder.add(guiConfig, 'lightningFrequency', 0, 1).name('闪电频率');
 

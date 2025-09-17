@@ -94,8 +94,23 @@ export default class RainCover extends MaterialPluginBase {
             return this.app.sky.weatherGlobalConfig.scaleOffset || 150.0;
           },
           type: 'float'
-        }
-   
+        },
+        {
+          name: 'rippleEffectEnable',
+          size: 1,
+          value: () => {
+            return this.app.sky.weatherGlobalConfig.rippleEffectEnable;
+          },
+          type: 'float'
+        },
+        {
+          name: 'rippleScale',
+          size: 1,
+          value: () => {
+            return this.app.sky.weatherGlobalConfig.rippleScale || 0.8;
+          },
+          type: 'float'
+        },
       ],
       fragment: true
     };
@@ -247,9 +262,10 @@ export default class RainCover extends MaterialPluginBase {
                 float pondingTotalStrength_Ponding = smoothstep( 0.9, 1.0, vCoverNormal.y ) * rainCoverStrength + noise_Ponding;
                 float pondingStrength_Ponding = smoothstep( 0.7, 1.5, pondingTotalStrength_Ponding );
                 pondingStrength_Ponding = rainCoverStrength == 0.0 ? 0.0 : ( 0.2 + 0.8 * pondingStrength_Ponding );
+                
 
                 // ==============================涟漪扰动==============================
-                vec2 rippleUV = vCoverWorldPosition.xz * 0.8; // 比如让坐标和世界坐标绑定（比例可调）
+                vec2 rippleUV = vCoverWorldPosition.xz * rippleScale; // 比如让坐标和世界坐标绑定（比例可调）
                 vec2 rippleOffset = computeRippleNormal(rippleUV, vCoverWorldPosition) * pondingStrength_Ponding * 0.4;
 
                 // ===============================没有涟漪扰动==============================
@@ -277,21 +293,23 @@ export default class RainCover extends MaterialPluginBase {
         CUSTOM_FRAGMENT_NORMALMAP_AFTER: `
           #ifdef RAINCOVER
               // 这个用于放大/缩小 rippleOffset 的视觉效果
-              float rippleScale = 0.3;      
-              float rippleIntensity = 1.0;  
-              vec2 ro2 = rippleOffset * rippleScale;
-              vec3 N = normalize(normal);
-              vec3 up = abs(N.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-              vec3 T = normalize(cross(up, N));
-              vec3 B = normalize(cross(N, T));
-              vec3 perturb = T * ro2.x + B * ro2.y;
-              float strength = clamp(pondingStrength_Ponding, 0.0, 1.0) * rippleIntensity;
-              vec3 rippleNormal = normalize(N + perturb * strength);
-              if (dot(rippleNormal, N) < 0.0) {
-                rippleNormal = N;
+              if(rippleEffectEnable == 1.0){
+                float ripScale = 0.3;      
+                float rippleIntensity = 1.0;  
+                vec2 ro2 = rippleOffset * ripScale;
+                vec3 N = normalize(normal);
+                vec3 up = abs(N.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+                vec3 T = normalize(cross(up, N));
+                vec3 B = normalize(cross(N, T));
+                vec3 perturb = T * ro2.x + B * ro2.y;
+                float strength = clamp(pondingStrength_Ponding, 0.0, 1.0) * rippleIntensity;
+                vec3 rippleNormal = normalize(N + perturb * strength);
+                if (dot(rippleNormal, N) < 0.0) {
+                  rippleNormal = N;
+                }
+                float rippleMixFactor = clamp(pondingStrength_Ponding, 0.0, 1.0);
+                normal = normalize(mix(N, rippleNormal, rippleMixFactor));
               }
-              float rippleMixFactor = clamp(pondingStrength_Ponding, 0.0, 1.0);
-              normal = normalize(mix(N, rippleNormal, rippleMixFactor));
             #endif
         `
       };

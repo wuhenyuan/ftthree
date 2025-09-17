@@ -31,6 +31,8 @@ export default class WeatherProxy2 extends BaseProxy {
     this._snowCoverStrength = 0.0;
     this.__rainCoverStrength = 0.0;
     this._scaleOffset = 150;
+    this._rippleScale = 0.8;
+    this._rippleEffectEnable = 1.0;
     this._snowCoverMeshBounding = 0.0;
     this._weatherType = null;
     this._ignoreRaycast = true;
@@ -85,6 +87,26 @@ export default class WeatherProxy2 extends BaseProxy {
   get scaleOffset() {
     return this.app.sky.weatherGlobalConfig.scaleOffset || this._scaleOffset;
   }
+
+
+  set rippleScale(value) {
+    this._rippleScale = value;
+    this.app.sky.weatherGlobalConfig.rippleScale = value;
+  }
+
+  get rippleScale() {
+    return this.app.sky.weatherGlobalConfig.rippleScale || this._rippleScale;
+  }
+
+  set rippleEffectEnable(value) {
+    this._rippleEffectEnable = value;
+    this.app.sky.weatherGlobalConfig.rippleEffectEnable = value;
+  }
+
+  get rippleEffectEnable() {
+    return this.app.sky.weatherGlobalConfig.rippleEffectEnable || this._rippleEffectEnable;
+  }
+
 
   set rainStrength(value) {
     this._rainStrength = value;
