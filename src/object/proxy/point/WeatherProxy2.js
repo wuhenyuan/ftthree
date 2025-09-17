@@ -30,6 +30,7 @@ export default class WeatherProxy2 extends BaseProxy {
     // this._gpuParticleSystem = new GPUParticleSystem(this.app.renderer);
     this._snowCoverStrength = 0.0;
     this.__rainCoverStrength = 0.0;
+    this._scaleOffset = 150;
     this._snowCoverMeshBounding = 0.0;
     this._weatherType = null;
     this._ignoreRaycast = true;
@@ -73,6 +74,16 @@ export default class WeatherProxy2 extends BaseProxy {
 
   get rainCoverStrength() {
     return this.app.sky.weatherGlobalConfig.rainCoverStrength || this._rainCoverStrength;
+  }
+
+
+  set scaleOffset(value) {
+    this._scaleOffset = value;
+    this.app.sky.weatherGlobalConfig.scaleOffset = value;
+  }
+
+  get scaleOffset() {
+    return this.app.sky.weatherGlobalConfig.scaleOffset || this._scaleOffset;
   }
 
   set rainStrength(value) {

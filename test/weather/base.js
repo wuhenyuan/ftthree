@@ -88,6 +88,7 @@ const guiConfig = {
   rainStrength: 5, // 雨量大小 0-10
   rainCoverStrength: 0.4, // 积雨大小 0-1
   lightningFrequency: 0.5, // 闪电频率 0-1
+  scaleOffset: 150,
 
   // 下雪相关设置
   snowStrength: 0.5, // 雪量大小 0-10
@@ -133,6 +134,13 @@ rainFolder
   .name('积水大小')
   .onChange(value => {
     weatherPorxy.rainCoverStrength = value;
+  });
+
+rainFolder
+  .add(guiConfig, 'scaleOffset', 1, 500)
+  .name('范围缩放')
+  .onChange(value => {
+    weatherPorxy.scaleOffset = value;
   });
 // rainFolder.add(guiConfig, 'lightningFrequency', 0, 1).name('闪电频率');
 

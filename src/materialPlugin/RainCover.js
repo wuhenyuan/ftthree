@@ -23,13 +23,13 @@ export default class RainCover extends MaterialPluginBase {
         ? `${this.app.publicPath}version-test/assets/scene/weather/snowCoverNoise.tga`
         : `./assets/assets/scene/weather/snowCoverNoise.tga`
     );
-    // this.noiseSampler.wrapS = RepeatWrapping;
-    // this.noiseSampler.wrapT = RepeatWrapping;
+    this.noiseSampler.wrapS = RepeatWrapping;
+    this.noiseSampler.wrapT = RepeatWrapping;
 
-    // this.noiseSampler.generateMipmaps = true;
-    // this.noiseSampler.anisotropy = 32;
-    // this.noiseSampler.minFilter = LinearMipmapLinearFilter;
-    // this.noiseSampler.magFilter = LinearFilter;
+    this.noiseSampler.generateMipmaps = true;
+    this.noiseSampler.anisotropy = 8;
+    this.noiseSampler.minFilter = LinearMipmapLinearFilter;
+    this.noiseSampler.magFilter = LinearFilter;
   }
 
   get isEnabled() {
@@ -86,31 +86,16 @@ export default class RainCover extends MaterialPluginBase {
             return this.app.clock.getElapsedTime();
           },
           type: 'float'
+        },
+        {
+          name: 'scaleOffset',
+          size: 1,
+          value: () => {
+            return this.app.sky.weatherGlobalConfig.scaleOffset || 150.0;
+          },
+          type: 'float'
         }
-        // {
-        //   name: 'specular',
-        //   size: 100,
-        //   value: () => {
-        //     return new Color('#ffffff');
-        //   },
-        //   type: 'float'
-        // },
-        // {
-        //   name: 'shininess',
-        //   size: 100,
-        //   value: () => {
-        //     return 50;
-        //   },
-        //   type: 'float'
-        // },
-        // {
-        //   name: 'reflectivity',
-        //   size: 100,
-        //   value: () => {
-        //     return 0.5;
-        //   },
-        //   type: 'float'
-        // }
+   
       ],
       fragment: true
     };
@@ -145,11 +130,7 @@ export default class RainCover extends MaterialPluginBase {
                 varying vec3 vCoverNormal;
                 varying vec3 vCoverViewPosition;
 
-                // uniform sampler2D rainCoverNoiseSampler;
-                // uniform float rainCoverStrength;
-                // uniform samplerCube rainCoverEnvMap;
                 uniform vec3 rainCoverSpecular;  // 镜面高强度
-                // Maximum number of cells a ripple can cross.
                 #define MAX_RADIUS 2
 
                 // Set to 1 to hash twice. Slower, but less patterns.
@@ -255,7 +236,7 @@ export default class RainCover extends MaterialPluginBase {
         `,
         CUSETOM_FRAGMENT_COLORFRAGMENT: `
           #ifdef RAINCOVER
-                vec2 noiseUV_RainCover = mod(vCoverWorldPosition.xz, 150.0) / 150.0;
+                vec2 noiseUV_RainCover = mod(vCoverWorldPosition.xz, scaleOffset) / scaleOffset;
 
 
                 //读取噪声强度
@@ -276,7 +257,7 @@ export default class RainCover extends MaterialPluginBase {
                 vec3 baseColor = diffuseColor.rgb;
 
                 // 根据积水强度调整基础颜色的亮度
-                baseColor *= 1.0 - pondingStrength_Ponding *0.7; // 稍微调暗地面，模拟湿滑效果
+                baseColor *= 1.0 - pondingStrength_Ponding *0.6; // 稍微调暗地面，模拟湿滑效果
 
                 diffuseColor.rgb = baseColor;
 
@@ -295,25 +276,23 @@ export default class RainCover extends MaterialPluginBase {
 
         CUSTOM_FRAGMENT_NORMALMAP_AFTER: `
           #ifdef RAINCOVER
-            // 这个用于放大/缩小 rippleOffset 的视觉效果
-            float rippleScale = 0.8;      
-            float rippleIntensity = 1.0;  
-            vec2 ro2 = rippleOffset * rippleScale;
-            vec3 N = normalize(normal);
-            vec3 up = abs(N.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-            vec3 T = normalize(cross(up, N));
-            vec3 B = normalize(cross(N, T));
-            vec3 perturb = T * ro2.x + B * ro2.y;
-            float strength = clamp(pondingStrength_Ponding, 0.0, 1.0) * rippleIntensity;
-            vec3 rippleNormal = normalize(N + perturb * strength);
-            if (dot(rippleNormal, N) < 0.0) {
-              rippleNormal = N;
-            }
-            float rippleMixFactor = clamp(pondingStrength_Ponding, 0.0, 1.0);
-            normal = normalize(mix(N, rippleNormal, rippleMixFactor));
-
+              // 这个用于放大/缩小 rippleOffset 的视觉效果
+              float rippleScale = 0.3;      
+              float rippleIntensity = 1.0;  
+              vec2 ro2 = rippleOffset * rippleScale;
+              vec3 N = normalize(normal);
+              vec3 up = abs(N.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+              vec3 T = normalize(cross(up, N));
+              vec3 B = normalize(cross(N, T));
+              vec3 perturb = T * ro2.x + B * ro2.y;
+              float strength = clamp(pondingStrength_Ponding, 0.0, 1.0) * rippleIntensity;
+              vec3 rippleNormal = normalize(N + perturb * strength);
+              if (dot(rippleNormal, N) < 0.0) {
+                rippleNormal = N;
+              }
+              float rippleMixFactor = clamp(pondingStrength_Ponding, 0.0, 1.0);
+              normal = normalize(mix(N, rippleNormal, rippleMixFactor));
             #endif
-
         `
       };
     }
