@@ -321,6 +321,7 @@ class App {
       if (this.EffectManager.enable) {
         if (!this._clippingModel) {
           if (this.EffectManager.enableBloom) this.readyToBloom();
+          this.depthNormalRenderer.render();
           // const oldBackground = this.scene.background;
           // this.scene.background = null;
           this.EffectManager.composer.render();
@@ -330,6 +331,7 @@ class App {
           this.renderer.setRenderTarget(null);
           this.renderer.render(this.scene, this.camera.object);
           if (this.EffectManager.enableBloom) this.readyToBloom();
+          this.depthNormalRenderer.render();
           this.EffectManager.composer.render();
         }
       } else {

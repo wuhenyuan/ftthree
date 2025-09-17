@@ -120,13 +120,6 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this.bindGetCurrentMaterial(this.baseDepthMaterial);
 
     this.bindNormalGetCurrentMaterial(this.baseNormalMaterial);
-    setTimeout(() => {
-      this.app.animationManager.regist('updateDepthNormalRenderer', () => {
-        if (this.enabled) {
-          this.render();
-        }
-      });
-    }, 0);
   }
 
   set enabled(value) {
@@ -287,6 +280,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   render() {
+    if (!this.enabled) return;
     if (!this.app.sky.enabled) {
       this.scene.updateMatrixWorld();
     }
