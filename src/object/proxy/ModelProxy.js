@@ -633,6 +633,10 @@ export default class ModelProxy extends EffectProxy {
     if (source.node.parent && !source.parent) source.objects.addObject(obj); // add scene
     obj.isInstanced = true;
 
+    // if (nodeInstance._signDisposeAttribute) {
+    //   this.app.memoryManager.resetAttributes(nodeInstance);
+    // }
+
     obj.node.addInstance(
       nodeInstance,
       {

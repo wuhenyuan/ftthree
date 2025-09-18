@@ -128,22 +128,24 @@ export default class MemoryManager {
         });
 
         // 预览模式下
-        if (this.mode === MemoryMode[1] && obj.geometry.attributes.position) {
+        if (this.mode === MemoryMode[1]) {
           const result = [];
-          result.push({
-            name: 'position',
-            array: obj.geometry.attributes.position.array.buffer,
-            type: obj.geometry.attributes.position.array[Symbol.toStringTag],
-            normalized: obj.geometry.attributes.position.normalized,
-            itemSize: obj.geometry.attributes.position.itemSize
-          });
+          if (obj.geometry.attributes.position) {
+            result.push({
+              name: 'position',
+              array: obj.geometry.attributes.position.array.buffer,
+              type: obj.geometry.attributes.position.array[Symbol.toStringTag],
+              normalized: obj.geometry.attributes.position.normalized,
+              itemSize: obj.geometry.attributes.position.itemSize
+            });
 
-          if (obj.geometry.attributes.position.isInterleavedBufferAttribute) {
-            // 交错缓冲
-            this.signUpload(obj.geometry.attributes.position.data, obj.geometry);
-          } else {
-            // 普通缓冲
-            this.signUpload(obj.geometry.attributes.position, obj.geometry);
+            if (obj.geometry.attributes.position.isInterleavedBufferAttribute) {
+              // 交错缓冲
+              this.signUpload(obj.geometry.attributes.position.data, obj.geometry);
+            } else {
+              // 普通缓冲
+              this.signUpload(obj.geometry.attributes.position, obj.geometry);
+            }
           }
 
           if (obj.geometry.index) {
@@ -158,31 +160,55 @@ export default class MemoryManager {
             });
           }
 
+          if (obj.geometry.attributes.uv) {
+            this.saveUvToResult(result, obj.geometry.attributes);
+          }
+          // 兼容射线坚持
+          this.app.indexdb.setIndexDBResult(obj.geometry.uuid, result, 'attributes');
+        } else {
+          // 兼容计算切线
+          const result = [];
+          if (obj.geometry.attributes.uv) {
+            this.saveUvToResult(result, obj.geometry.attributes);
+          }
           this.app.indexdb.setIndexDBResult(obj.geometry.uuid, result, 'attributes');
         }
+
         obj.geometry.idEmptyGeometry = true;
       }
 
-      if (obj.material && obj.material.isMaterial) {
-        Maps.forEach(el => {
-          if (
-            obj.material[el] &&
-            obj.material[el].isTexture &&
-            obj.material[el].image &&
-            obj.material[el].image.close
-          ) {
-            obj.material[el].onUpdate = () => {
-              if (!obj.material[el]) return;
-              // setTimeout(() => {
-              if (obj.material[el].image && obj.material[el].image.close)
-                obj.material[el].image.close();
-              console.log(`close image`);
-              obj.material[el].onUpdate = null;
-              // }, 500);
-            };
-          }
-        });
+      if (this.mode === MemoryMode[1]) {
+        if (obj.material && obj.material.isMaterial) {
+          Maps.forEach(el => {
+            if (
+              obj.material[el] &&
+              obj.material[el].isTexture &&
+              obj.material[el].image &&
+              obj.material[el].image.close
+            ) {
+              obj.material[el].onUpdate = () => {
+                if (!obj.material[el]) return;
+                // setTimeout(() => {
+                if (obj.material[el].image && obj.material[el].image.close)
+                  obj.material[el].image.close();
+                console.log(`close image`);
+                obj.material[el].onUpdate = null;
+                // }, 500);
+              };
+            }
+          });
+        }
       }
+    });
+  }
+
+  saveUvToResult(result, attributes) {
+    result.push({
+      name: 'uv',
+      array: attributes.uv.array.buffer,
+      type: attributes.uv.array[Symbol.toStringTag],
+      normalized: attributes.uv.normalized,
+      itemSize: attributes.uv.itemSize
     });
   }
 
@@ -198,7 +224,7 @@ export default class MemoryManager {
     });
   }
 
-  resetAttributes(object, force) {
+  resetAttributes(object, force, onCompleted) {
     if (!this.enabled) return;
     if (this.mode !== MemoryMode[1] && !force) return;
     if (object._signResetAttributes) return;
@@ -211,29 +237,40 @@ export default class MemoryManager {
         if (obj.geometry.attributes.position.array.length) {
           obj.geometry.attributes.position.onUpload(() => {});
           obj.geometry.index.onUpload(() => {});
-        } else {
-          const dbCache = await this.app.sceneStorage.get(
-            obj.geometry.uuid,
-            this.app.indexdb.getDBStoreName('attributes')
-          );
-          if (dbCache && dbCache.body) {
-            // eslint-disable-next-line no-eval
-            dbCache.body.forEach(el => {
-              if (el.name === 'position') {
-                const TypedArray = this.getTypedArray(el.type);
-                const array = new TypedArray(el.array);
-                obj.geometry.attributes.position.array = array;
-                obj.geometry.attributes.position.onUpload(() => {});
-              }
+        }
+        const dbCache = await this.app.sceneStorage.get(
+          obj.geometry.uuid,
+          this.app.indexdb.getDBStoreName('attributes')
+        );
+        if (dbCache && dbCache.body) {
+          // eslint-disable-next-line no-eval
+          dbCache.body.forEach(el => {
+            if (el.name === 'position') {
+              const TypedArray = this.getTypedArray(el.type);
+              const array = new TypedArray(el.array);
+              obj.geometry.attributes.position.array = array;
+              obj.geometry.attributes.position.onUpload(() => {});
+            }
 
-              if (el.name === 'index') {
-                const TypedArray = this.getTypedArray(el.type);
-                const array = new TypedArray(el.array);
-                obj.geometry.index.array = array;
-                obj.geometry.index.onUpload(() => {});
-              }
-            });
-            obj.geometry.computeBoundsTree();
+            if (el.name === 'index') {
+              const TypedArray = this.getTypedArray(el.type);
+              const array = new TypedArray(el.array);
+              obj.geometry.index.array = array;
+              obj.geometry.index.onUpload(() => {});
+            }
+
+            if (el.name === 'uv') {
+              const TypedArray = this.getTypedArray(el.type);
+              const array = new TypedArray(el.array);
+              obj.geometry.attributes.uv.array = array;
+              obj.geometry.attributes.uv.onUpload(() => {});
+            }
+          });
+          obj.geometry.computeBoundsTree();
+
+          // 恢复后出发完成时间
+          if (onCompleted) {
+            onCompleted();
           }
         }
 
