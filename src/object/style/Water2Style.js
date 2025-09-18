@@ -37,8 +37,23 @@ export default class Water2Style extends StandardStyle {
     if (!target) return;
     if (!target._water2) target._water2 = _water2;
 
-    if (target.geometry && !target.geometry.hasAttribute(`tangent`)) {
-      target.geometry.computeTangents();
+    this.object.app.memoryManager.resetAttributes(target);
+    if (target.geometry && !target.geometry.hasAttribute(`tangent`) && !target._signResetAttributes) {
+      this.object.app.memoryManager.resetAttributes(target, true, () => {
+        target.geometry.deleteAttribute(`normal`);
+        target.geometry.computeVertexNormals();
+        target.geometry.computeTangents();
+        // 销毁
+        this.object.app.memoryManager.signUpload(
+          target.geometry.attributes.tangent,
+          target.geometry
+        );
+        this.object.app.memoryManager.signUpload(
+          target.geometry.attributes.normal,
+          target.geometry
+        );
+        target.geometry.attributes.uv.array = [];
+      });
     }
 
     target._water2.material.visible = true;
