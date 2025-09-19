@@ -181,8 +181,16 @@ export default class GroupProxy extends LayerProxy {
    */
   breakup() {
     if (!this.children.length) return;
+    const _children = [...this.children];
     this.remove(this.children, false);
+    // 解组后 组的children加入到组的父级中
+    if (this.parent && this.parent.isGroup) {
+      _children.forEach(el => {
+        this.parent.add(el);
+      })
+    }
     this.objects.remove(this);
+    
   }
 
   /**
