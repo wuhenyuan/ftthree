@@ -40,6 +40,7 @@ class GaussianSplattingLayerV2 {
       const splatMesh = new SplatMesh({ packedSplats });
       // splatMesh.quaternion.set(1, 0, 0, 0);
       splatMesh.position.set(0, 0, 0);
+      splatMesh.scale.set(50, 50, 50);
 
       return splatMesh;
     } catch (error) {
