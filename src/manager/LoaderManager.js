@@ -255,6 +255,7 @@ class LoaderManager {
     this.glbLoader?.dispose();
     this.glbLoader = undefined;
     this.app.indexdb.clear();
+    this.clearCache();
   }
 
   clearCache() {
@@ -262,7 +263,7 @@ class LoaderManager {
       if (key.indexOf('blob:') !== -1) {
         setTimeout(() => {
           URL.revokeObjectURL(key);
-        }, 1000);
+        }, 500);
       }
     });
 
