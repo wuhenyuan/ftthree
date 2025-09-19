@@ -89,7 +89,9 @@ export default class MaterialProxy extends EffectProxy {
           alphaTest: material.alphaTest || 0,
           wireframe: material.wireframe || false,
           wireframeColor: material.wireframeColor || '0xffff00',
-          wireframeOpacity: 1,
+          wireframeEmissiveColor: material.wireframeEmissiveColor || '0xffff00',
+          wireframeEmissiveIntensity: material.wireframeEmissiveIntensity || 1,
+          wireframeOpacity: material.wireframeOpacity || 1,
           opacity: material.opacity || 1,
           transparent: material.transparent || false
         };

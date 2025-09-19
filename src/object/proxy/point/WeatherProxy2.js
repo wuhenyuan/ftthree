@@ -31,7 +31,7 @@ export default class WeatherProxy2 extends BaseProxy {
     this._snowCoverStrength = 0.0;
     this.__rainCoverStrength = 0.0;
     this._scaleOffset = 150;
-    this._rippleScale = 0.8;
+    this._rippleScale = 1.3;
     this._rippleEffectEnable = 1.0;
     this._snowCoverMeshBounding = 0.0;
     this._weatherType = null;

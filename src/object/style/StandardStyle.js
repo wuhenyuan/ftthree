@@ -200,6 +200,8 @@ export default class StandardStyle extends MaterialStyle {
         'wireframe',
         'wireframeColor',
         'wireframeOpacity',
+        'wireframeEmissiveColor',
+        'wireframeEmissiveIntensity',
         'color',
         'map',
         'faceCamera'

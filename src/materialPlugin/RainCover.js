@@ -107,7 +107,7 @@ export default class RainCover extends MaterialPluginBase {
           name: 'rippleScale',
           size: 1,
           value: () => {
-            return this.app.sky.weatherGlobalConfig.rippleScale || 0.8;
+            return this.app.sky.weatherGlobalConfig.rippleScale || 1.3;
           },
           type: 'float'
         },
