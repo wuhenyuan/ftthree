@@ -983,6 +983,8 @@ class App {
       this.renderer.dispose();
       this.renderer.forceContextLoss();
       this.projectVideos.dispose();
+      
+      this.indexdb.clear();
 
       const gl = this.renderer.domElement.getContext('webgl');
       // eslint-disable-next-line no-unused-expressions

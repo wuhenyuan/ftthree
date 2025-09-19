@@ -103,8 +103,8 @@ class GlbLayer {
             });
           } else {
             scene.traverse(el => { 
-              if (el.geometry && el.geometry.hasAttribute(`atlasmetalrough`)) {
-                AutomationMerge.resetOnBeforeCompile(el.material);
+              if (el.geometry && el.userData.mergeProperties) {
+                el.material = AutomationMerge.createMaterial(el.userData.mergeProperties);
               }
             });
 

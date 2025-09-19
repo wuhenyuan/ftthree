@@ -27,7 +27,8 @@ export default class MemoryManager {
       'color',
       'tangent',
       'atlasmetalrough',
-      'uvTransform'
+      'uvTransform',
+      'mergeid'
     ];
 
     this.attributes = [];
@@ -179,28 +180,28 @@ export default class MemoryManager {
         obj.geometry.idEmptyGeometry = true;
       }
 
-      if (this.mode === MemoryMode[1]) {
-      if (obj.material && obj.material.isMaterial) {
-        Maps.forEach(el => {
-            if (
-              obj.material[el] &&
-              obj.material[el].isTexture &&
-              obj.material[el].image &&
-              obj.material[el].image.close
-            ) {
-            obj.material[el].onUpdate = () => {
-                if (!obj.material[el]) return;
-              // setTimeout(() => {
-                if (obj.material[el].image && obj.material[el].image.close)
-                  obj.material[el].image.close();
-                console.log(`close image`);
-                obj.material[el].onUpdate = null;
-              // }, 500);
-            };
-          }
-        });
-        }
-      }
+      // if (this.mode === MemoryMode[1]) {
+      // if (obj.material && obj.material.isMaterial) {
+      //   Maps.forEach(el => {
+      //       if (
+      //         obj.material[el] &&
+      //         obj.material[el].isTexture &&
+      //         obj.material[el].image &&
+      //         obj.material[el].image.close
+      //       ) {
+      //       obj.material[el].onUpdate = () => {
+      //           if (!obj.material[el]) return;
+      //         // setTimeout(() => {
+      //           if (obj.material[el].image && obj.material[el].image.close)
+      //             obj.material[el].image.close();
+      //           console.log(`close image`);
+      //           obj.material[el].onUpdate = null;
+      //         // }, 500);
+      //       };
+      //     }
+      //   });
+      //   }
+      // }
     });
   }
 

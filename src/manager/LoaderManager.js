@@ -41,7 +41,7 @@ class LoaderManager {
             lastSceneInitializing = this.sceneInitializing;
           }
           if (res.progress === 1.0 && lastSceneInitializing) {
-            this.disposeGlbLoader(); // 初始化结束释放
+            this.disposeGlbLoader(); // 初始化结束完全释放draco 与 db缓存
             this.app.off(_sceneLoadingEvent.type, `sceneLoading2`); // 移除事件绑定
             AutomationMerge.dispose(); // 释放自动化合并
           }
@@ -241,6 +241,7 @@ class LoaderManager {
     this.glbLoader?.dispose();
     this.glbLoader = undefined;
     this.app.indexdb.clear();
+    this.clearCache();
   }
 
   clearCache() {
@@ -248,7 +249,7 @@ class LoaderManager {
       if (key.indexOf('blob:') !== -1) {
         setTimeout(() => {
           URL.revokeObjectURL(key);
-        }, 1000);
+        }, 500);
       }
     });
 

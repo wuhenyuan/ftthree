@@ -55,6 +55,7 @@ export default class Indexdb {
         );
         if (dbCache && dbCache.body) {
           const url1 = URL.createObjectURL(dbCache.body);
+          // console.log(1111111111111);
           return { accessibleUrl: url1, contentType, size: dbCache.size };
         }
         const files = await this.getFilesFromWorker(
@@ -163,15 +164,20 @@ export default class Indexdb {
     this.app.sceneStorage.set(key, record, storeName);
   }
 
-  clear() {
-    // resolveUrlCache.clear();
+  clear(clearMedia = true) {
     resolveMediaCache.forEach(el => {
       el.then(result => {
-        setTimeout(() => {
-          URL.revokeObjectURL(result.accessibleUrl);
-        }, 3000);
+        if (!result._signRevoke) {
+          result._signRevoke = true;
+          setTimeout(() => {
+            URL.revokeObjectURL(result.accessibleUrl);
+          }, 500);
+        }
       });
     });
-    resolveMediaCache.clear();
+    if (clearMedia) {
+      resolveMediaCache.clear();
+    }
+    
   }
 }

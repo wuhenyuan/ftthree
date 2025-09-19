@@ -18,16 +18,23 @@ import {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import Box3Mixin from '../object/box/Box3Mixin';
 import ObjectUtils from './ObjectUtils';
+import PropertiesTexturePhyiscalMaterial from '../materials/PropertiesTexturePhyiscalMaterial';
+import { emissive, specularColor } from 'three/src/nodes/TSL.js';
 
 export default class AutomationMerge {
+  // 线程池
   static workerPool = new WorkerPool();
 
+  // worker路径
   static workerSourceURL = '';
 
+  // worker配置参数
   static workerConfig = null;
 
+  // 开关
   static enabled = true;
 
+  // 初始化
   static initialized = false;
 
   static maxrectsPackerPending = null;
@@ -47,23 +54,26 @@ export default class AutomationMerge {
     this.setWorkerLimit(Math.max(navigator?.hardwareConcurrency - 4, 4) || 4);
 
     const jsContent = new FileLoader().loadAsync(
-      `${publicPath ? `${publicPath}version-test/assets/scene/handmadeLine` : 'public'
+      `${
+        publicPath ? `${publicPath}version-test/assets/scene/handmadeLine` : 'public'
       }/worker/maxrects-packer.js`
       // `worker/maxrects-packer.js`
     );
 
     // three
     const threeJsContent = new FileLoader().loadAsync(
-      `${publicPath ? `${publicPath}version-test/assets/scene/handmadeLine` : 'public'
+      `${
+        publicPath ? `${publicPath}version-test/assets/scene/handmadeLine` : 'public'
       }/worker/three.min.js`
       // `worker/three.min.js`
     );
 
-    this.createMaterial();
+    // this.createMaterial();
 
     // 合并类
     const bufferGeometryUtilsJsContent = new FileLoader().loadAsync(
-      `${publicPath ? `${publicPath}version-test/assets/scene/handmadeLine` : 'public'
+      `${
+        publicPath ? `${publicPath}version-test/assets/scene/handmadeLine` : 'public'
       }/worker/BufferGeometryUtils.js`
       // `worker/BufferGeometryUtils.js`
     );
@@ -110,15 +120,27 @@ export default class AutomationMerge {
     return this.maxrectsPackerPending;
   }
 
-  static createMaterial() {
-    if (this.material) return;
-    this.material = new MeshStandardMaterial({
-      vertexColors: true,
-      //   transparent: true,
-      forceSinglePass: true,
-      side: 2
-    });
-    this.materialNoneMap = this.material.clone(); // 内置材质修改
+  static createMaterial(data) {
+    const material = new PropertiesTexturePhyiscalMaterial(
+      {
+        forceSinglePass: true,
+        side: 2
+      },
+      data.length
+    );
+    material._isMergeMaterial = true;
+
+    for (let i = 0; i < data.length; i++) {
+      material.setValue(i, 'diffuse', ...data[i].color);
+      material.setValue(i, 'emissive', ...data[i].emissive);
+      material.setValue(i, 'specularColor', ...data[i].specularColor);
+      material.setValue(i, 'roughness', data[i].roughness);
+      material.setValue(i, 'metalness', data[i].metalness);
+      material.setValue(i, 'ior', data[i].ior);
+      material.setValue(i, 'isPhysical', data[i].isPhysical);
+    }
+
+    return material;
   }
 
   static onBeforeCompile(shader) {
@@ -241,6 +263,7 @@ export default class AutomationMerge {
     };
     // 无贴图的数据
     let noneMaptransferData = [];
+    let noneMapUserData = [];
     const texturedOrTransparentGeometries = new Map();
     let transferList = [];
     object3d.updateMatrixWorld(true);
@@ -252,7 +275,7 @@ export default class AutomationMerge {
         //     el.material.map = texture;
         // }
 
-        // 透明对象处理
+        // 透明材质|带贴图材质
         if ((el.material.transparent && el.material.opacity < 1.0) || el.material.map) {
           // if (el.material.transparent && el.material.opacity < 1.0) {
           const geo = el.geometry.clone().applyMatrix4(el.matrixWorld);
@@ -270,7 +293,10 @@ export default class AutomationMerge {
           }
 
           if (el.material._hasMap() && !geo.hasAttribute(`uv`)) {
-            geo.setAttribute('uv', new BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+            geo.setAttribute(
+              'uv',
+              new BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2)
+            );
           }
         } else if (!el.material.map) {
           // 无贴图对象
@@ -287,9 +313,31 @@ export default class AutomationMerge {
           sides[el.material.side] = (el.material.side || 0) + 1;
 
           transferData2.color = el.material.color.toArray();
-          transferData2.alpha = el.material.opacity;
+          // transferData2.alpha = el.material.opacity;
           transferData2.metalness = el.material.metalness;
           transferData2.roughness = el.material.roughness;
+          transferData2.emissive = el.material.emissive.toArray();
+          if (el.material.isMeshPhysicalMaterial) {
+            transferData2.specularColor = el.material.specularColor.toArray();
+            transferData2.ior = el.material.ior;
+            transferData2.isPhysical = 1;
+          } else {
+            transferData2.specularColor = [0, 0, 0];
+            transferData2.ior = 0;
+            transferData2.isPhysical = 0;
+          }
+
+          transferData2.mergeid = noneMaptransferData.length;
+          noneMapUserData.push({
+            color: transferData2.color,
+            emissive: transferData2.emissive,
+            specularColor: transferData2.specularColor,
+            roughness: transferData2.roughness,
+            metalness: transferData2.metalness,
+            ior: transferData2.ior,
+            isPhysical: transferData2.isPhysical,
+            mergeid: transferData2.mergeid
+          });
 
           noneMaptransferData.push(transferData2);
         }
@@ -323,7 +371,7 @@ export default class AutomationMerge {
     // console.log(sides);
     // // 统计使用何种面渲染
     // let side = 2;
-    // if ((sides[2] && sides[0] && (sides[2] < sides[0])) || !sides[2]) { 
+    // if ((sides[2] && sides[0] && (sides[2] < sides[0])) || !sides[2]) {
     //   side = 0;
     // }
 
@@ -334,44 +382,44 @@ export default class AutomationMerge {
       const mesh = new Mesh(geo, material);
       // 存在规则统一自动化合并后处理，避免后续多次计算boxLocal
       if (industrialRules) {
-        mesh._resetOriginal(new Vector3().fromArray(industrialRules.position), new Euler().fromArray(industrialRules.rotation));
+        mesh._resetOriginal(
+          new Vector3().fromArray(industrialRules.position),
+          new Euler().fromArray(industrialRules.rotation)
+        );
       }
       ObjectUtils.utilsSetBoxLocal(mesh);
       mesh.userData.boxLocal = [mesh.boxLocal.min.toArray(), mesh.boxLocal.max.toArray()];
       texturedOrTransparentMeshes.push(mesh);
     });
 
-    const input = [];
-    const images = [];
-    const padding = 8;
-    textures.map((tex, idx) => {
-      input.push({
-        width: tex.image.width + padding * 2,
-        height: tex.image.height + padding * 2,
-        id: idx
-      });
-      images.push(tex.image);
-    });
+    // const input = [];
+    // const images = [];
+    // const padding = 8;
+    // textures.map((tex, idx) => {
+    //   input.push({
+    //     width: tex.image.width + padding * 2,
+    //     height: tex.image.height + padding * 2,
+    //     id: idx
+    //   });
+    //   images.push(tex.image);
+    // });
 
     // console.log(input, textures);
 
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+    // const canvas = document.createElement('canvas');
+    // const ctx = canvas.getContext('2d');
 
     const lodPending = this.workerPool
-      .postMessage(
-        { type: 'execute', input, transferData, noneMaptransferData, industrialRules },
-        transferList
-      )
+      .postMessage({ type: 'execute', noneMaptransferData, industrialRules }, transferList)
       .then(res => {
         // eslint-disable-next-line no-shadow
-        const { packingRects, atlasWidth, atlasHeight } = res.data;
+        // const { packingRects, atlasWidth, atlasHeight } = res.data;
         let transferData2 = res.data.transferData;
         // console.log(packingRects);
 
-        // 合成大贴图后自动补齐
-        ctx.canvas.width = atlasWidth;
-        ctx.canvas.height = atlasHeight;
+        // // 合成大贴图后自动补齐
+        // ctx.canvas.width = atlasWidth;
+        // ctx.canvas.height = atlasHeight;
 
         // packingRects.forEach(rect => {
         //     const img = images[rect.id];
@@ -390,95 +438,96 @@ export default class AutomationMerge {
         // 绘制贴图+拓宽边界
         let texture;
         const group = new Group();
-        if (packingRects) {
-          packingRects.forEach(rect => {
-            const img = images[rect.id];
-            if (!img) return;
 
-            const x = rect.x + padding;
-            const y = rect.y + padding;
-            const w = rect.width - padding * 2;
-            const h = rect.height - padding * 2;
+        // if (packingRects) {
+        //   packingRects.forEach(rect => {
+        //     const img = images[rect.id];
+        //     if (!img) return;
 
-            // 中心原图
-            ctx.drawImage(img, x, y, w, h);
+        //     const x = rect.x + padding;
+        //     const y = rect.y + padding;
+        //     const w = rect.width - padding * 2;
+        //     const h = rect.height - padding * 2;
 
-            // 边缘复制像素
-            ctx.drawImage(img, 0, 0, padding, h, rect.x, rect.y + padding, padding, h); // left
-            ctx.drawImage(
-              img,
-              w - padding,
-              0,
-              padding,
-              h,
-              rect.x + w + padding,
-              rect.y + padding,
-              padding,
-              h
-            ); // right
-            ctx.drawImage(img, 0, 0, w, padding, rect.x + padding, rect.y, w, padding); // top
-            ctx.drawImage(
-              img,
-              0,
-              h - padding,
-              w,
-              padding,
-              rect.x + padding,
-              rect.y + padding + h,
-              w,
-              padding
-            ); // bottom
+        //     // 中心原图
+        //     ctx.drawImage(img, x, y, w, h);
 
-            // 四角
-            ctx.drawImage(img, 0, 0, padding, padding, rect.x, rect.y, padding, padding); // top-left
-            ctx.drawImage(
-              img,
-              w - padding,
-              0,
-              padding,
-              padding,
-              rect.x + w + padding,
-              rect.y,
-              padding,
-              padding
-            ); // top-right
-            ctx.drawImage(
-              img,
-              0,
-              h - padding,
-              padding,
-              padding,
-              rect.x,
-              rect.y + h + padding,
-              padding,
-              padding
-            ); // bottom-left
-            ctx.drawImage(
-              img,
-              w - padding,
-              h - padding,
-              padding,
-              padding,
-              rect.x + w + padding,
-              rect.y + h + padding,
-              padding,
-              padding
-            ); // bottom-right
-          });
+        //     // 边缘复制像素
+        //     ctx.drawImage(img, 0, 0, padding, h, rect.x, rect.y + padding, padding, h); // left
+        //     ctx.drawImage(
+        //       img,
+        //       w - padding,
+        //       0,
+        //       padding,
+        //       h,
+        //       rect.x + w + padding,
+        //       rect.y + padding,
+        //       padding,
+        //       h
+        //     ); // right
+        //     ctx.drawImage(img, 0, 0, w, padding, rect.x + padding, rect.y, w, padding); // top
+        //     ctx.drawImage(
+        //       img,
+        //       0,
+        //       h - padding,
+        //       w,
+        //       padding,
+        //       rect.x + padding,
+        //       rect.y + padding + h,
+        //       w,
+        //       padding
+        //     ); // bottom
 
-          texture = new CanvasTexture(canvas);
+        //     // 四角
+        //     ctx.drawImage(img, 0, 0, padding, padding, rect.x, rect.y, padding, padding); // top-left
+        //     ctx.drawImage(
+        //       img,
+        //       w - padding,
+        //       0,
+        //       padding,
+        //       padding,
+        //       rect.x + w + padding,
+        //       rect.y,
+        //       padding,
+        //       padding
+        //     ); // top-right
+        //     ctx.drawImage(
+        //       img,
+        //       0,
+        //       h - padding,
+        //       padding,
+        //       padding,
+        //       rect.x,
+        //       rect.y + h + padding,
+        //       padding,
+        //       padding
+        //     ); // bottom-left
+        //     ctx.drawImage(
+        //       img,
+        //       w - padding,
+        //       h - padding,
+        //       padding,
+        //       padding,
+        //       rect.x + w + padding,
+        //       rect.y + h + padding,
+        //       padding,
+        //       padding
+        //     ); // bottom-right
+        //   });
 
-          texture.flipY = textures[0].flipY;
-          texture.colorSpace = textures[0].colorSpace;
-          // texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-          // eslint-disable-next-line no-multi-assign
-          texture.wrapS = texture.wrapT = ClampToEdgeWrapping;
+        //   texture = new CanvasTexture(canvas);
 
-          texture.needsUpdate = true;
-          // texture.generateMipmaps = false;
-          texture.minFilter = NearestFilter;
-          texture.minFilter = NearestFilter;
-        }
+        //   texture.flipY = textures[0].flipY;
+        //   texture.colorSpace = textures[0].colorSpace;
+        //   // texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        //   // eslint-disable-next-line no-multi-assign
+        //   texture.wrapS = texture.wrapT = ClampToEdgeWrapping;
+
+        //   texture.needsUpdate = true;
+        //   // texture.generateMipmaps = false;
+        //   texture.minFilter = NearestFilter;
+        //   texture.minFilter = NearestFilter;
+        // }
 
         if (transferData2) {
           const geometry = createGeometryFromWorkerData(
@@ -492,10 +541,11 @@ export default class AutomationMerge {
             geometry.sginResetOriginal = true;
           }
 
-          const material = packingRects ? this.material: this.materialNoneMap.clone();
+          // const material = packingRects ? this.material: this.materialNoneMap.clone();
+          const material = this.createMaterial(noneMaptransferData);
 
           // this.resetOnBeforeCompile(material, side);
-          this.resetOnBeforeCompile(material);
+          // this.resetOnBeforeCompile(material);
 
           const mesh = new Mesh(geometry, material);
           // 保存包围盒信息
@@ -504,12 +554,10 @@ export default class AutomationMerge {
               new Vector3().fromArray(transferData2.boxLocal.min),
               new Vector3().fromArray(transferData2.boxLocal.max)
             );
-            mesh.boxLocal.__id = 123;
 
             mesh.userData.boxLocal = [mesh.boxLocal.min.toArray(), mesh.boxLocal.max.toArray()];
+            mesh.userData.mergeProperties = noneMapUserData;
           }
-
-          if (packingRects) mesh.material.map = texture;
 
           group.add(mesh);
         }
@@ -522,6 +570,7 @@ export default class AutomationMerge {
         // eslint-disable-next-line no-const-assign
         transferData2 = null;
         noneMaptransferData = null;
+        noneMapUserData = null;
         texturedOrTransparentGeometries.clear();
         transferList = null;
 
@@ -543,7 +592,7 @@ export default class AutomationMerge {
     return lodPending;
   }
 
-  static resetOnBeforeCompile (material) {
+  static resetOnBeforeCompile(material) {
     material._isMergeMaterial = true;
     // material.side = side;
     material.onBeforeCompile = this.onBeforeCompile.bind(material);
@@ -579,7 +628,8 @@ function saveTransferData(
     index: true,
     uvTransform: true,
     color: true,
-    atlasmetalrough: true
+    atlasmetalrough: true,
+    mergeid: true
   },
   transferData = {},
   transferList = []
@@ -666,6 +716,18 @@ function saveTransferData(
     transferList.push(indexAttr.array.buffer);
   }
 
+  if (attributes.mergeid && geometryAttributes.mergeid) {
+    // eslint-disable-next-line no-param-reassign
+    const attr = geometryAttributes.mergeid;
+    // eslint-disable-next-line no-param-reassign
+    transferData.mergeid = {
+      array: attr.array,
+      itemSize: attr.itemSize,
+      count: attr.count
+    };
+    transferList.push(attr.array.buffer);
+  }
+
   return [transferList, transferData];
 }
 
@@ -678,23 +740,23 @@ function saveTransferData(
  */
 function addCustomAttributes(geometry, data, useAtlasMap, BufferAttributeConstructor) {
   const { count } = data.position;
-  const colors = new Float32Array(count * 3);
-  const { color } = data;
-  const opacity = data.alpha;
+  // const colors = new Float32Array(count * 3);
+  // const { color } = data;
+  // const opacity = data.alpha;
 
-  for (let i = 0; i < count; i++) {
-    const idx = i * 3;
-    // eslint-disable-next-line prefer-destructuring
-    colors[idx] = color[0];
-    // eslint-disable-next-line prefer-destructuring
-    colors[idx + 1] = color[1];
-    // eslint-disable-next-line prefer-destructuring
-    colors[idx + 2] = color[2];
-    colors[idx + 3] = opacity;
-  }
+  // for (let i = 0; i < count; i++) {
+  //   const idx = i * 3;
+  //   // eslint-disable-next-line prefer-destructuring
+  //   colors[idx] = color[0];
+  //   // eslint-disable-next-line prefer-destructuring
+  //   colors[idx + 1] = color[1];
+  //   // eslint-disable-next-line prefer-destructuring
+  //   colors[idx + 2] = color[2];
+  //   colors[idx + 3] = opacity;
+  // }
 
   // eslint-disable-next-line no-undef
-  geometry.setAttribute('color', new BufferAttributeConstructor(colors, 3));
+  // geometry.setAttribute('color', new BufferAttributeConstructor(colors, 3));
 
   // if (useAtlasMap) {
   //     geometry.setAttribute("useAtlasMap", new THREE.BufferAttribute(new Float32Array(count).fill(1.0), 1));
@@ -702,18 +764,23 @@ function addCustomAttributes(geometry, data, useAtlasMap, BufferAttributeConstru
   //     geometry.setAttribute("useAtlasMap", new THREE.BufferAttribute(new Float32Array(count).fill(0.0), 1));
   // }
 
-  const metalness = data.metalness ?? 0.0;
-  const roughness = data.roughness ?? 1.0;
-  const atlasmetalrough = new Float32Array(count * 3);
+  // const metalness = data.metalness ?? 0.0;
+  // const roughness = data.roughness ?? 1.0;
+  // const atlasmetalrough = new Float32Array(count * 3);
 
-  for (let i = 0; i < count; i++) {
-    const idx = i * 3;
-    atlasmetalrough[idx] = useAtlasMap ? 1.0 : 0.0; // x: 是否使用贴图
-    atlasmetalrough[idx + 1] = metalness; // y: 金属度
-    atlasmetalrough[idx + 2] = roughness; // z: 粗糙度
-  }
-  // eslint-disable-next-line no-undef
-  geometry.setAttribute('atlasmetalrough', new BufferAttributeConstructor(atlasmetalrough, 3));
+  // for (let i = 0; i < count; i++) {
+  //   const idx = i * 3;
+  //   atlasmetalrough[idx] = useAtlasMap ? 1.0 : 0.0; // x: 是否使用贴图
+  //   atlasmetalrough[idx + 1] = metalness; // y: 金属度
+  //   atlasmetalrough[idx + 2] = roughness; // z: 粗糙度
+  // }
+  // // eslint-disable-next-line no-undef
+  // geometry.setAttribute('atlasmetalrough', new BufferAttributeConstructor(atlasmetalrough, 3));
+
+  // mergeid
+  const mergeid = new Float32Array(count * 1);
+  mergeid.fill(data.mergeid);
+  geometry.setAttribute('mergeid', new BufferAttributeConstructor(mergeid, 1));
 }
 
 // 创建Geometry
@@ -741,29 +808,36 @@ function createGeometryFromWorkerData(data, BufferGeometryConstructor, BufferAtt
     geometry.setAttribute('uv', new BufferAttributeConstructor(data.uv.array, data.uv.itemSize));
   }
 
-  if (data.uvTransform) {
-    geometry.setAttribute(
-      'uvTransform',
-      new BufferAttributeConstructor(data.uvTransform.array, data.uvTransform.itemSize)
-    );
-  }
+  // if (data.uvTransform) {
+  //   geometry.setAttribute(
+  //     'uvTransform',
+  //     new BufferAttributeConstructor(data.uvTransform.array, data.uvTransform.itemSize)
+  //   );
+  // }
 
-  if (data.color) {
-    geometry.setAttribute(
-      'color',
-      new BufferAttributeConstructor(data.color.array, data.color.itemSize)
-    );
-  }
+  // if (data.color) {
+  //   geometry.setAttribute(
+  //     'color',
+  //     new BufferAttributeConstructor(data.color.array, data.color.itemSize)
+  //   );
+  // }
 
-  if (data.atlasmetalrough) {
-    geometry.setAttribute(
-      'atlasmetalrough',
-      new BufferAttributeConstructor(data.atlasmetalrough.array, data.atlasmetalrough.itemSize)
-    );
-  }
+  // if (data.atlasmetalrough) {
+  //   geometry.setAttribute(
+  //     'atlasmetalrough',
+  //     new BufferAttributeConstructor(data.atlasmetalrough.array, data.atlasmetalrough.itemSize)
+  //   );
+  // }
 
   if (data.index) {
     geometry.setIndex(new BufferAttributeConstructor(data.index.array, data.index.itemSize));
+  }
+
+  if (data.mergeid) {
+    geometry.setAttribute(
+      'mergeid',
+      new BufferAttributeConstructor(data.mergeid.array, data.mergeid.itemSize)
+    );
   }
 
   return geometry;
@@ -791,37 +865,35 @@ AutomationMerge.WORKER = `function () {
         break;
       case 'execute':
         const { input, transferData, noneMaptransferData, industrialRules } = message;
-        const packer = new MaxRectsPacker.MaxRectsPacker(4096 * 2, 4096 * 2, 16);
-        packer.addArray(input);
+        // const packer = new MaxRectsPacker.MaxRectsPacker(4096 * 2, 4096 * 2, 16);
+        // packer.addArray(input);
 
         const geometries = [];
-        let data;
-        if (packer.bins.length) {
-          data = packer.bins[0].rects.map(r => {
-            const obj = { x: r.x, y: r.y, width: r.width, height: r.height, id: r.id };
-            const geoData = transferData[r.id];
-            for (let i = 0; i < geoData.length; i++) {
-              addUVTransform(geoData[i], r, packer.bins[0].width, packer.bins[0].height);
+        // let data;
+        // if (packer.bins.length) {
+        //   data = packer.bins[0].rects.map(r => {
+        //     const obj = { x: r.x, y: r.y, width: r.width, height: r.height, id: r.id };
+        //     const geoData = transferData[r.id];
+        //     for (let i = 0; i < geoData.length; i++) {
+        //       addUVTransform(geoData[i], r, packer.bins[0].width, packer.bins[0].height);
 
-              const geo = createGeometryFromWorkerData(
-                geoData[i],
-                self.BufferGeometry,
-                self.BufferAttribute
-              );
-              addCustomAttributes(geo, geoData[i], true, self.BufferAttribute);
-              geometries.push(geo);
-            }
-            return obj;
-          });
-        }
+        //       const geo = createGeometryFromWorkerData(
+        //         geoData[i],
+        //         self.BufferGeometry,
+        //         self.BufferAttribute
+        //       );
+        //       addCustomAttributes(geo, geoData[i], true, self.BufferAttribute);
+        //       geometries.push(geo);
+        //     }
+        //     return obj;
+        //   });
+        // }
 
         for (let i = 0; i < noneMaptransferData.length; i++) {
           const geoData = noneMaptransferData[i];
-          if (packer.bins.length) {
-            addUVTransform(geoData);
-          } else {
-            geoData.uv = null;
-          }
+          // 无贴图删除uv
+          geoData.uv = null;
+        
 
           const geo = createGeometryFromWorkerData(
             geoData,
@@ -829,12 +901,6 @@ AutomationMerge.WORKER = `function () {
             self.BufferAttribute
           );
           addCustomAttributes(geo, geoData, false, self.BufferAttribute);
-          if (!geo.hasAttribute('uv') && packer.bins.length) {
-            geo.setAttribute(
-              'uv',
-              new BufferAttribute(new Float32Array(geoData.position.count * 2).fill(0.0), 2)
-            );
-          }
 
           geometries.push(geo);
         }
@@ -848,10 +914,10 @@ AutomationMerge.WORKER = `function () {
 
         postMessage(
           {
-            packingRects: data,
+            // packingRects: data,
             transferData: transferData2,
-            atlasWidth: packer.bins[0] ? packer.bins[0].width : 0,
-            atlasHeight: packer.bins[0] ? packer.bins[0].height : 0
+            // atlasWidth: packer.bins[0] ? packer.bins[0].width : 0,
+            // atlasHeight: packer.bins[0] ? packer.bins[0].height : 0
           },
           transferList2
         );
