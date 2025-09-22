@@ -13,6 +13,11 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
     this._styleType = StyleMappingType[this.constructor.type]; // 当前样式类型， 需设置useStyle为true
   }
 
+  removeNode(...agrs) {
+    this.node.componentDom = null;
+    super.removeNode(...agrs);
+  }
+
   // 孪生id
   get twinId() {
     return this.node.twinId;
