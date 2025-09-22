@@ -87,6 +87,14 @@ export default class SnowCover extends MaterialPluginBase {
           value: () => {
             return null;
           }
+        },
+        {
+          name: 'snowScaleOffset',
+          size: 1,
+          value: () => {
+            return this.app.sky.weatherGlobalConfig.snowScaleOffset || 150.0;
+          },
+          type: 'float'
         }
       ],
       fragment: true
@@ -198,7 +206,7 @@ export default class SnowCover extends MaterialPluginBase {
           #ifdef SNOWCOVER
 
             
-            vec2 noiseUV_SnowCover = mod(vSnowCoverWorldPosition.zx, 60.0) / 60.0 ;
+            vec2 noiseUV_SnowCover = mod(vSnowCoverWorldPosition.zx, snowScaleOffset) / snowScaleOffset;
             // // vec2 noiseUV_SnowCover = fract(vSnowCoverWorldPosition.xz / 60.0);
 
 

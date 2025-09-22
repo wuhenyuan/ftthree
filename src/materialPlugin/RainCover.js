@@ -1,6 +1,6 @@
 /* eslint-disable import/no-cycle */
 // import { Matrix4, Vector3 } from 'three';
-// import { MathTool } from '../utils';
+// import { MathTool } from '../utils'
 // eslint-disable-next-line import/no-cycle
 // import { TextureLoader } from 'three';
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader';
@@ -88,10 +88,10 @@ export default class RainCover extends MaterialPluginBase {
           type: 'float'
         },
         {
-          name: 'scaleOffset',
+          name: 'rainScaleOffset',
           size: 1,
           value: () => {
-            return this.app.sky.weatherGlobalConfig.scaleOffset || 150.0;
+            return this.app.sky.weatherGlobalConfig.rainScaleOffset || 150.0;
           },
           type: 'float'
         },
@@ -111,6 +111,30 @@ export default class RainCover extends MaterialPluginBase {
           },
           type: 'float'
         },
+        {
+          name: 'rippleDensity',
+          size: 1,
+          value: () => {
+            return this.app.sky.weatherGlobalConfig.rippleDensity || 0.1;
+          },
+          type: 'float'
+        },
+        {
+          name: 'rippleIntensity',
+          size: 1,
+          value: () => {
+            return this.app.sky.weatherGlobalConfig.rippleIntensity || 0.8;
+          },
+          type: 'float'
+        },
+        {
+          name: 'rippleThreshold',
+          size: 1,
+          value: () => {
+            return this.app.sky.weatherGlobalConfig.rippleThreshold || 0.8;
+          },
+          type: 'float'
+        }
       ],
       fragment: true
     };
@@ -146,6 +170,7 @@ export default class RainCover extends MaterialPluginBase {
                 varying vec3 vCoverViewPosition;
 
                 uniform vec3 rainCoverSpecular;  // 镜面高强度
+                // uniform float rippleDensity;     // 涟漪密度控制
                 #define MAX_RADIUS 2
 
                 // Set to 1 to hash twice. Slower, but less patterns.
@@ -220,29 +245,42 @@ export default class RainCover extends MaterialPluginBase {
                     float t = fract(time + hash12(center));
                     float d = dist - (float(${2 + 1}) * t);
 
-                    float h = 0.005;
+                    float h = 0.01;
                     float d1 = d - h;
                     float d2 = d + h;
 
-                    float p1 = sin(31.0 * d1) * smoothstep(-0.6, -0.3, d1) * smoothstep(0.0, -0.3, d1);
-                    float p2 = sin(31.0 * d2) * smoothstep(-0.6, -0.3, d2) * smoothstep(0.0, -0.3, d2);
+                    float p1 = sin(31.0 * d1) * smoothstep(-0.8, -0.4, d1) * smoothstep(0.0, -0.4, d1);
+                    float p2 = sin(31.0 * d2) * smoothstep(-0.8, -0.4, d2) * smoothstep(0.0, -0.4, d2);
 
-                    return 0.5 * normalize(delta) * ((p2 - p1) / (2.0 * h)) * (1.0 - t) * (1.0 - t);
+                    return 1.2 * normalize(delta) * ((p2 - p1) / (2.0 * h)) * (1.0 - t) * (1.0 - t);
                 }
 
-                vec2 computeRippleNormal(vec2 uv, vec3 worldPos) {
+                vec2 computeRippleNormal(vec2 uv, vec3 worldsPos) {
                     vec2 rippleSum = vec2(0.0);
                     vec2 p0 = floor(uv);
-
+                    
+                    int sampleCount = 0;
+                    float densityThreshold = 1.0 - rippleDensity;
+                    
                     for (int j = -MAX_RADIUS; j <= MAX_RADIUS; ++j) {
                         for (int i = -MAX_RADIUS; i <= MAX_RADIUS; ++i) {
                             vec2 pi = p0 + vec2(i, j);
-                            vec2 hashPos = pi + hash22(pi);
-                            rippleSum += ripple(uv, iTime * 0.3, hashPos);
+                            
+                            // 使用密度参数控制采样频率
+                            float hashValue = hash12(pi);
+                            if (hashValue > densityThreshold) {
+                                vec2 hashPos = pi + hash22(pi);
+                                rippleSum += ripple(uv, iTime * 0.4, hashPos);
+                                sampleCount++;
+                            }
                         }
                     }
-
-                    rippleSum /= float((MAX_RADIUS * 2 + 1) * (MAX_RADIUS * 2 + 1));
+                    
+                    // 避免除零
+                    if (sampleCount > 0) {
+                        rippleSum /= float(sampleCount);
+                    }
+                    
                     return rippleSum;
                 }
                
@@ -251,7 +289,7 @@ export default class RainCover extends MaterialPluginBase {
         `,
         CUSETOM_FRAGMENT_COLORFRAGMENT: `
           #ifdef RAINCOVER
-                vec2 noiseUV_RainCover = mod(vCoverWorldPosition.xz, scaleOffset) / scaleOffset;
+                vec2 noiseUV_RainCover = mod(vCoverWorldPosition.xz, rainScaleOffset) / rainScaleOffset;
 
 
                 //读取噪声强度
@@ -266,7 +304,9 @@ export default class RainCover extends MaterialPluginBase {
 
                 // ==============================涟漪扰动==============================
                 vec2 rippleUV = vCoverWorldPosition.xz * rippleScale; // 比如让坐标和世界坐标绑定（比例可调）
-                vec2 rippleOffset = computeRippleNormal(rippleUV, vCoverWorldPosition) * pondingStrength_Ponding * 0.4;
+                // 只在积雨强度足够高时才计算涟漪，避免在干燥区域出现涟漪
+                float rippleMask = smoothstep(rippleThreshold, rippleThreshold + 0.2, pondingStrength_Ponding);
+                vec2 rippleOffset = computeRippleNormal(rippleUV, vCoverWorldPosition) * pondingStrength_Ponding * rippleMask;
 
                 // ===============================没有涟漪扰动==============================
                 // 获取地面基础颜色
@@ -294,8 +334,7 @@ export default class RainCover extends MaterialPluginBase {
           #ifdef RAINCOVER
               // 这个用于放大/缩小 rippleOffset 的视觉效果
               if(rippleEffectEnable == 1.0){
-                float ripScale = 0.3;      
-                float rippleIntensity = 1.0;  
+                float ripScale = 0.8;      
                 vec2 ro2 = rippleOffset * ripScale;
                 vec3 N = normalize(normal);
                 vec3 up = abs(N.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
