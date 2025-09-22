@@ -220,15 +220,20 @@ export default class Indexdb {
     this.app.sceneStorage.set(key, record, storeName);
   }
 
-  clear() {
-    // resolveUrlCache.clear();
+  clear(clearMedia = true) {
     resolveMediaCache.forEach(el => {
       el.then(result => {
-        setTimeout(() => {
-          URL.revokeObjectURL(result.accessibleUrl);
-        }, 3000);
+        if (!result._signRevoke) {
+          result._signRevoke = true;
+          setTimeout(() => {
+            URL.revokeObjectURL(result.accessibleUrl);
+          }, 500);
+        }
       });
     });
-    resolveMediaCache.clear();
+    if (clearMedia) {
+      resolveMediaCache.clear();
+    }
+    
   }
 }
