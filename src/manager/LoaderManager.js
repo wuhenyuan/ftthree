@@ -41,6 +41,8 @@ class LoaderManager {
       focalAdjustment: 2.0
     });
     app.scene.add(spark);
+    spark.visible = false;
+    spark.name = 'spark';
     spark.isSparkRenderer = true;
 
     this.fileLoader = new FileLoader();
@@ -223,6 +225,7 @@ class LoaderManager {
       case 'ply':
       case 'spz':
       case 'zip':
+        if (this.app.objectManger.getObject3dByName('spark')) this.app.objectManger.getObject3dByName('spark').visible = true;
         result = this.guassianSplattingLoaderV2.addGuassianLayer(url);
         break;
       case 'dxf':
