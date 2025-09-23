@@ -46,7 +46,7 @@ class GlbLayer {
     DRACO_LOADER.setDecoderConfig({ type: 'js' });
     DRACO_LOADER.preload();
     const KTX2_LOADER = new KTX2Loader(MANAGER).setTranscoderPath(
-      `${app.publicPath ? `${app.publicPath}version-test/assets/public` : './public'}/basis/`
+      `${this.publicPath ? `${this.publicPath}version-test/assets/public` : './public'}/basis/`
     );
     this.gltfLoader = new GLTFLoader(MANAGER)
       .setDRACOLoader(DRACO_LOADER)

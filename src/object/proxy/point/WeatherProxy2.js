@@ -30,9 +30,13 @@ export default class WeatherProxy2 extends BaseProxy {
     // this._gpuParticleSystem = new GPUParticleSystem(this.app.renderer);
     this._snowCoverStrength = 0.0;
     this.__rainCoverStrength = 0.0;
-    this._scaleOffset = 150;
+    this._rainScaleOffset = 150; //
+    this._snowScaleOffset = 150; //
     this._rippleScale = 1.3;
     this._rippleEffectEnable = 1.0;
+    this._rippleDensity = 0.1; // 涟漪密度
+    this._rippleIntensity = 0.8; // 涟漪强度
+    this._rippleThreshold = 0.8; // 涟漪阈值
     this._snowCoverMeshBounding = 0.0;
     this._weatherType = null;
     this._ignoreRaycast = true;
@@ -78,16 +82,23 @@ export default class WeatherProxy2 extends BaseProxy {
     return this.app.sky.weatherGlobalConfig.rainCoverStrength || this._rainCoverStrength;
   }
 
-
-  set scaleOffset(value) {
-    this._scaleOffset = value;
-    this.app.sky.weatherGlobalConfig.scaleOffset = value;
+  set rainScaleOffset(value) {
+    this._rainScaleOffset = value;
+    this.app.sky.weatherGlobalConfig.rainScaleOffset = value;
   }
 
-  get scaleOffset() {
-    return this.app.sky.weatherGlobalConfig.scaleOffset || this._scaleOffset;
+  get rainScaleOffset() {
+    return this.app.sky.weatherGlobalConfig.rainScaleOffset || this._rainScaleOffset;
   }
 
+  set snowScaleOffset(value) {
+    this._snowScaleOffset = value;
+    this.app.sky.weatherGlobalConfig.snowScaleOffset = value;
+  }
+
+  get snowScaleOffset() {
+    return this.app.sky.weatherGlobalConfig.snowScaleOffset || this._snowScaleOffset;
+  }
 
   set rippleScale(value) {
     this._rippleScale = value;
@@ -98,6 +109,33 @@ export default class WeatherProxy2 extends BaseProxy {
     return this.app.sky.weatherGlobalConfig.rippleScale || this._rippleScale;
   }
 
+  set rippleDensity(value) {
+    this._rippleDensity = value;
+    this.app.sky.weatherGlobalConfig.rippleDensity = value;
+  }
+
+  get rippleDensity() {
+    return this.app.sky.weatherGlobalConfig.rippleDensity || this._rippleDensity;
+  }
+
+  set rippleIntensity(value) {
+    this._rippleIntensity = value;
+    this.app.sky.weatherGlobalConfig.rippleIntensity = value;
+  }
+
+  get rippleIntensity() {
+    return this.app.sky.weatherGlobalConfig.rippleIntensity || this._rippleIntensity;
+  }
+
+  set rippleThreshold(value) {
+    this._rippleThreshold = value;
+    this.app.sky.weatherGlobalConfig.rippleThreshold = value;
+  }
+
+  get rippleThreshold() {
+    return this.app.sky.weatherGlobalConfig.rippleThreshold || this._rippleThreshold;
+  }
+
   set rippleEffectEnable(value) {
     this._rippleEffectEnable = value;
     this.app.sky.weatherGlobalConfig.rippleEffectEnable = value;
@@ -106,7 +144,6 @@ export default class WeatherProxy2 extends BaseProxy {
   get rippleEffectEnable() {
     return this.app.sky.weatherGlobalConfig.rippleEffectEnable || this._rippleEffectEnable;
   }
-
 
   set rainStrength(value) {
     this._rainStrength = value;
@@ -212,6 +249,13 @@ export default class WeatherProxy2 extends BaseProxy {
       this.snowCoverStrength = value.snowCoverStrength;
       this.rainStrength = value.rainStrength;
       this.rainCoverStrength = value.rainCoverStrength;
+      this.rainScaleOffset = value.rainScaleOffset;
+      this.snowScaleOffset = value.snowScaleOffset;
+      this.rippleScale = value.rippleScale;
+      this.rippleEffectEnable = value.rippleEffectEnable;
+      this.rippleDensity = value.rippleDensity;
+      this.rippleIntensity = value.rippleIntensity;
+      this.rippleThreshold = value.rippleThreshold;
       this.lightningFrequency = value.lightningFrequency;
     }
   }
@@ -258,6 +302,13 @@ export default class WeatherProxy2 extends BaseProxy {
       snowCoverStrength,
       rainStrength,
       rainCoverStrength,
+      rainScaleOffset,
+      snowScaleOffset,
+      rippleScale,
+      rippleEffectEnable,
+      rippleDensity,
+      rippleIntensity,
+      rippleThreshold,
       lightningFrequency
     } = data;
 
@@ -266,6 +317,13 @@ export default class WeatherProxy2 extends BaseProxy {
       snowCoverStrength,
       rainStrength,
       rainCoverStrength,
+      rainScaleOffset,
+      snowScaleOffset,
+      rippleScale,
+      rippleEffectEnable,
+      rippleDensity,
+      rippleIntensity,
+      rippleThreshold,
       lightningFrequency
     };
     this.style = style;
@@ -294,6 +352,13 @@ export default class WeatherProxy2 extends BaseProxy {
     this.snowCoverStrength = snowCoverStrength;
     this.rainStrength = rainStrength;
     this.rainCoverStrength = rainCoverStrength;
+    this.rainScaleOffset = rainScaleOffset;
+    this.snowScaleOffset = snowScaleOffset;
+    this.rippleScale = rippleScale;
+    this.rippleEffectEnable = rippleEffectEnable;
+    this.rippleDensity = rippleDensity;
+    this.rippleIntensity = rippleIntensity;
+    this.rippleThreshold = rippleThreshold;
     this.initEvent(weatherType);
   }
 
@@ -417,6 +482,13 @@ export default class WeatherProxy2 extends BaseProxy {
             globalWindDirection,
             globalWindSpeed,
             rainCoverStrength,
+            rainScaleOffset,
+            snowScaleOffset,
+            rippleScale,
+            rippleEffectEnable,
+            rippleDensity,
+            rippleIntensity,
+            rippleThreshold,
             rainStrength,
             snowCoverStrength,
             snowStrength
@@ -427,6 +499,13 @@ export default class WeatherProxy2 extends BaseProxy {
           this.snowCoverStrength = snowCoverStrength;
           this.rainStrength = rainStrength;
           this.rainCoverStrength = rainCoverStrength;
+          this.rainScaleOffset = rainScaleOffset;
+          this.snowScaleOffset = snowScaleOffset;
+          this.rippleScale = rippleScale;
+          this.rippleEffectEnable = rippleEffectEnable;
+          this.rippleDensity = rippleDensity;
+          this.rippleIntensity = rippleIntensity;
+          this.rippleThreshold = rippleThreshold;
         } else {
           // 只在值变化时赋值
           this[key] = value;

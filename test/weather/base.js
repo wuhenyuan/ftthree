@@ -88,9 +88,12 @@ const guiConfig = {
   rainStrength: 5, // 雨量大小 0-10
   rainCoverStrength: 0.4, // 积雨大小 0-1
   lightningFrequency: 0.5, // 闪电频率 0-1
-  scaleOffset: 150,
+  rainScaleOffset: 150,
   rippleEffectEnable: false,
   rippleScale: 0.8,
+  rippleDensity: 0.1,
+  rippleIntensity: 0.8,
+  rippleThreshold: 0.8,
 
   // 下雪相关设置
   snowStrength: 0.5, // 雪量大小 0-10
@@ -139,10 +142,10 @@ rainFolder
   });
 
 rainFolder
-  .add(guiConfig, 'scaleOffset', 1, 500)
+  .add(guiConfig, 'rainScaleOffset', 1, 500)
   .name('范围缩放')
   .onChange(value => {
-    weatherPorxy.scaleOffset = value;
+    weatherPorxy.rainScaleOffset = value;
   });
 rainFolder
   .add(guiConfig, 'rippleEffectEnable')
@@ -161,6 +164,24 @@ rainFolder
   .name('涟漪缩放')
   .onChange(value => {
     weatherPorxy.rippleScale = value;
+  });
+rainFolder
+  .add(guiConfig, 'rippleDensity', 0.1, 1.0)
+  .name('涟漪密度')
+  .onChange(value => {
+    weatherPorxy.rippleDensity = value;
+  });
+rainFolder
+  .add(guiConfig, 'rippleIntensity', 0.1, 1.0)
+  .name('涟漪强度')
+  .onChange(value => {
+    weatherPorxy.rippleIntensity = value;
+  });
+rainFolder
+  .add(guiConfig, 'rippleThreshold', 0.1, 1.0)
+  .name('涟漪阈值')
+  .onChange(value => {
+    weatherPorxy.rippleThreshold = value;
   });
 // rainFolder.add(guiConfig, 'lightningFrequency', 0, 1).name('闪电频率');
 
