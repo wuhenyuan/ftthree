@@ -169,7 +169,14 @@ export default class ObjectManager {
   save2Tree(id, object) {
     if (id !== undefined) {
       // 移除旧的依赖关系
-      if (this.objectTree.has(id)) this.objectTree.delete(id);
+      if (this.objectTree.has(id)) {
+        const obj = this.objectTree.get(id);
+        if (obj.useStyle) {
+          delete this.styleCache[obj._styleType + obj.uuid];
+        }
+        this.objectTree.delete(id);
+      }
+
       if (object) this.objectTree.set(id, object);
     }
   }
