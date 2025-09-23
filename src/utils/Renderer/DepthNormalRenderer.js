@@ -15,7 +15,8 @@ import {
   MeshNormalMaterial,
   Layers,
   ShaderMaterial,
-  MeshBasicMaterial
+  MeshBasicMaterial,
+  BackSide
 } from 'three';
 import { Layers as LayerEnum } from '../../enum';
 import { _onAfterRender } from '../sky/const';
@@ -48,6 +49,8 @@ const RENDER_MODE = {
 const occlusionMaterial = new MeshBasicMaterial({
   color: 0xffffff
 });
+
+let _currentIsBackSide = false;
 
 export default class DepthNormalRenderer extends EventDispatcher {
   constructor(scene, camera, renderer, app) {
@@ -152,41 +155,26 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   bindNormalGetCurrentMaterial(material) {
+    const that = this;
     material.getCurrentMaterial = object => {
-      let result = this.baseNormalMaterial;
+      let result = that.baseNormalMaterial;
       const objectMaterial = object.material;
-      // 暂时忽略
-      // if (
-      //   (objectMaterial.displacementMap && objectMaterial.displacementScale !== 0) ||
-      //   (objectMaterial.alphaMap && objectMaterial.alphaTest > 0) ||
-      //   (objectMaterial.map && objectMaterial.alphaTest > 0)
-      // ) {
-      //   const key = objectMaterial.uuid;
 
-      //   let cachedMaterial = this.currentmaterialCache[key];
-      //   if (cachedMaterial === undefined) {
-      //     cachedMaterial = material.clone();
-      //     cachedMaterial.defines = material.defines;
-      //     this.bindOnBeforeCompile(cachedMaterial);
-      //     this.bindOnBeforeRender(cachedMaterial);
-      //     this.currentmaterialCache[key] = cachedMaterial;
-      //   }
-
-      //   result = cachedMaterial;
-      // }
-
-      if (!this.normalLayer.test(object.layers)) {
+      if (!that.normalLayer.test(object.layers)) {
         result = occlusionMaterial;
       }
 
-      // result.visible = objectMaterial.visible;
-      // result.wireframe = objectMaterial.wireframe;
-
       if (result.side !== objectMaterial.side) {
         result.side = objectMaterial.side;
+        const isBackSide = objectMaterial.side === BackSide;
+        // 会更新宏 FLIP_SIDED
+        if (_currentIsBackSide !== isBackSide) {
+          _currentIsBackSide = isBackSide;
+          result.needsUpdate = true;
+        }
       }
 
-      result.uniformsNeedUpdate = true;
+      // result.uniformsNeedUpdate = true;
 
       return result;
     };
@@ -250,6 +238,12 @@ export default class DepthNormalRenderer extends EventDispatcher {
       if (result.uniforms.uOutputNormal.value !== outputNormal) {
         result.uniforms.uOutputNormal.value = outputNormal;
         result.uniformsNeedUpdate = true;
+      }
+
+      const isBackSide = result.side === BackSide;
+      if (_currentIsBackSide !== isBackSide) {
+        _currentIsBackSide = isBackSide;
+        result.needsUpdate = true;
       }
 
       return result;

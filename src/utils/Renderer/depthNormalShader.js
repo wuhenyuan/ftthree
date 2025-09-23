@@ -24,7 +24,7 @@ varying float vInstanceMatrixDeterminant;
 uniform bool uOutputNormal;
 layout(location = 1) out highp vec4 outNormal;
 #endif
-#if DEPTH_PACKING == 3200 || DEPTH_PACKING = 3201
+#if DEPTH_PACKING == 3200 || DEPTH_PACKING == 3201
 uniform float opacity;
 #endif
 varying vec2 vHighPrecisionZW;
@@ -38,7 +38,7 @@ void main() {
               
 	#include <clipping_planes_fragment>
 	vec4 diffuseColor = vec4( 1.0 );
-	#if DEPTH_PACKING == 3200 || DEPTH_PACKING = 3201
+	#if DEPTH_PACKING == 3200 || DEPTH_PACKING == 3201
 		diffuseColor.a = opacity;
 	#endif
 	#include <map_fragment>
