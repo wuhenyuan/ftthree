@@ -138,7 +138,11 @@ export default class WeatherProxy2 extends BaseProxy {
 
   set rippleEffectEnable(value) {
     this._rippleEffectEnable = value;
-    this.app.sky.weatherGlobalConfig.rippleEffectEnable = value;
+    if (value) {
+      this.app.sky.weatherGlobalConfig.rippleEffectEnable = 1.0;
+    } else {
+      this.app.sky.weatherGlobalConfig.rippleEffectEnable = 0.0;
+    }
   }
 
   get rippleEffectEnable() {

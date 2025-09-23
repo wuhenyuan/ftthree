@@ -160,19 +160,19 @@ rainFolder
   });
 
 rainFolder
-  .add(guiConfig, 'rippleScale', 0.1, 2.1)
+  .add(guiConfig, 'rippleScale', 0.1, 8.1)
   .name('涟漪缩放')
   .onChange(value => {
     weatherPorxy.rippleScale = value;
   });
 rainFolder
-  .add(guiConfig, 'rippleDensity', 0.1, 1.0)
+  .add(guiConfig, 'rippleDensity', 0.01, 1.0)
   .name('涟漪密度')
   .onChange(value => {
     weatherPorxy.rippleDensity = value;
   });
 rainFolder
-  .add(guiConfig, 'rippleIntensity', 0.1, 1.0)
+  .add(guiConfig, 'rippleIntensity', 0.01, 1.0)
   .name('涟漪强度')
   .onChange(value => {
     weatherPorxy.rippleIntensity = value;

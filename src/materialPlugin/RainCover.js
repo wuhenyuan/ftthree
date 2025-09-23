@@ -242,17 +242,29 @@ export default class RainCover extends MaterialPluginBase {
                 vec2 ripple(vec2 uv, float time, vec2 center) {
                     vec2 delta = uv - center;
                     float dist = length(delta);
-                    float t = fract(time + hash12(center));
-                    float d = dist - (float(${2 + 1}) * t);
+                    
+                    // 为每个涟漪添加随机的时间偏移
+                    float timeOffset = hash12(center + vec2(0.3, 0.3)) * 5.0; // 0-5秒的随机时间偏移
+                    float t = fract(time + timeOffset);
+                    
+                    // 为每个涟漪添加随机的大小变化
+                    float randomSize = 0.3 + hash12(center + vec2(0.1, 0.1)) * 1.7; // 0.3-2.0 的随机大小
+                    float d = dist - (float(${2 + 1}) * t * randomSize);
 
                     float h = 0.01;
                     float d1 = d - h;
                     float d2 = d + h;
 
-                    float p1 = sin(31.0 * d1) * smoothstep(-0.8, -0.4, d1) * smoothstep(0.0, -0.4, d1);
-                    float p2 = sin(31.0 * d2) * smoothstep(-0.8, -0.4, d2) * smoothstep(0.0, -0.4, d2);
+                    // 根据随机大小调整波纹强度和频率
+                    float rippleStrength = 0.6 + hash12(center + vec2(0.2, 0.2)) * 0.8; // 0.6-1.4 的随机强度
+                    float rippleFreq = 25.0 + hash12(center + vec2(0.4, 0.4)) * 15.0; // 25-40 的随机频率
+                    
+                    float p1 = sin(rippleFreq * d1) * smoothstep(-0.8, -0.4, d1) * smoothstep(0.0, -0.4, d1) * rippleStrength;
+                    float p2 = sin(rippleFreq * d2) * smoothstep(-0.8, -0.4, d2) * smoothstep(0.0, -0.4, d2) * rippleStrength;
 
-                    return 1.2 * normalize(delta) * ((p2 - p1) / (2.0 * h)) * (1.0 - t) * (1.0 - t);
+                    // 添加随机衰减，让涟漪在不同时间消失
+                    float randomDecay = 0.5 + hash12(center + vec2(0.5, 0.5)) * 0.5; // 0.5-1.0 的随机衰减
+                    return 1.2 * normalize(delta) * ((p2 - p1) / (2.0 * h)) * (1.0 - t) * (1.0 - t) * randomDecay;
                 }
 
                 vec2 computeRippleNormal(vec2 uv, vec3 worldsPos) {
@@ -270,7 +282,7 @@ export default class RainCover extends MaterialPluginBase {
                             float hashValue = hash12(pi);
                             if (hashValue > densityThreshold) {
                                 vec2 hashPos = pi + hash22(pi);
-                                rippleSum += ripple(uv, iTime * 0.4, hashPos);
+                                rippleSum += ripple(uv, iTime * 0.5, hashPos);
                                 sampleCount++;
                             }
                         }
