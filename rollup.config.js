@@ -33,19 +33,19 @@ export default {
       externalHelpers: true,
       plugins: [['@babel/plugin-transform-runtime']]
     }),
-    uglify(),
+    // uglify(),
     images({ include: ['**/*.png', '**/*.jpg', '**/*.jpeg'] })
   ],
   output: {
     format: 'umd',
     name: 'ftThree',
     // sourcemap: true,
-    file: 'build/ftthree.js'
-    // file: '../cloud-bi/public/cdn/fte/ftthree.js'
+    // file: 'build/ftthree.js'
+    file: '../bi2/cloud-bi/public/cdn/fte/ftthree.js'
   }
   //   output: {
   //   format: 'esm',
   //   name: 'ftThree',
-  //   file: 'build/ftthree.module.js'
+  //   file: 'build/ftthree.module.js'git
   // }
 };
