@@ -77,6 +77,7 @@ export default class TransformController extends BaseController {
     });
 
     controls.addEventListener('mouseDown', event => {
+      this.app.input.signControlState(true);
       const { object } = event.target;
       if (object) {
         const target = this.app.getObjectByNode(object);
