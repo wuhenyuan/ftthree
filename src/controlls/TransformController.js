@@ -66,6 +66,7 @@ export default class TransformController extends BaseController {
     });
 
     controls.addEventListener('mouseDown', event => {
+      this.app.input.signControlState(true);
       const { object, isLesserControls } = event.target;
       // 点击次控制器时，如果主控制器正在拖拽，则移除次控制器并重新设置次控制器，否则的主次控制器会被同时拖拽
       if (isLesserControls && this.mainControls.dragging) {
