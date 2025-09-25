@@ -323,6 +323,14 @@ Material.prototype._hasMap = function () {
 };
 
 /**
+ * 材质查询是否使用aomap
+ */
+Material.prototype._hasAoMap = function () {
+  if (!this.aoMap) return false;
+  return true;
+};
+
+/**
 //  * Material onAfterRender事件 避免无法使用多个事件
 //  */
 // Material.prototype.onBeforeRender2 = function (...args) {

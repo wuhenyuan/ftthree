@@ -65,8 +65,8 @@ class GlbLayer {
    * @param {Function} onProgress - 加载进程回调
    * @param {Function} onDecrypted - 解密成功回调，传入解密的blob
    * @param {Function} onError - 加载失败回调
-   * @param {Boolean} merge - 是否自动化合并几何体
-   * @param {Object} industrialRules - 是否存在工业规则
+   * @param {boolean} merge - 是否自动化合并几何体
+   * @param {object} industrialRules - 是否存在工业规则
    * @param {string} sourceURL - 工业规则的来源地址
    * @param {boolean} db - 是否使用indexdb存储
    */
@@ -104,7 +104,8 @@ class GlbLayer {
           } else {
             scene.traverse(el => { 
               if (el.geometry && el.userData.mergeProperties) {
-                el.material = AutomationMerge.createMaterial(el.userData.mergeProperties);
+                const {aoMap} = el.material;
+                el.material = AutomationMerge.createMaterial(el.userData.mergeProperties,el.userData.hasAoMap ? aoMap : null);
               }
             });
 
@@ -134,8 +135,8 @@ class GlbLayer {
    * @param params
    * @param {Function} params.onDecrypted - 模型解密成功回调
    * @param {Function} params.onError - 模型加载失败回调
-   * @param {Boolean} params.merge - 是否自动化合并几何体
-   * @param {Object} params.industrialRules - 是否存在工业规则
+   * @param {boolean} params.merge - 是否自动化合并几何体
+   * @param {object} params.industrialRules - 是否存在工业规则
    * @param {string} params.sourceURL - 工业规则的来源地址
    * @param {boolean} params.db - 是否使用indexdb存储
    * @returns {Promise}

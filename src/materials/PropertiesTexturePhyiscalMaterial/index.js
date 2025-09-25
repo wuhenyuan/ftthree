@@ -9,7 +9,8 @@ const properties = {
   metalness: 'float',
   roughness: 'float',
   ior: 'float',
-  isPhysical: 'float'
+  isPhysical: 'float',
+  aoMapIntensity: 'float',
 };
 
 export default class PropertiesTexturePhyiscalMaterial extends MeshPhysicalMaterial {

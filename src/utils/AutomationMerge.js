@@ -5,13 +5,10 @@ import {
   FileLoader,
   Float32BufferAttribute,
   CanvasTexture,
-  MeshStandardMaterial,
   Mesh,
-  ClampToEdgeWrapping,
   Group,
   BufferGeometry,
   BufferAttribute,
-  NearestFilter,
   Vector3,
   Euler
 } from 'three';
@@ -19,7 +16,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import Box3Mixin from '../object/box/Box3Mixin';
 import ObjectUtils from './ObjectUtils';
 import PropertiesTexturePhyiscalMaterial from '../materials/PropertiesTexturePhyiscalMaterial';
-import { emissive, specularColor } from 'three/src/nodes/TSL.js';
 
 export default class AutomationMerge {
   // 线程池
@@ -120,11 +116,12 @@ export default class AutomationMerge {
     return this.maxrectsPackerPending;
   }
 
-  static createMaterial(data) {
+  static createMaterial(data, aoMap) {
     const material = new PropertiesTexturePhyiscalMaterial(
       {
         forceSinglePass: true,
-        side: 2
+        side: 2,
+        aoMap
       },
       data.length
     );
@@ -138,6 +135,7 @@ export default class AutomationMerge {
       material.setValue(i, 'metalness', data[i].metalness);
       material.setValue(i, 'ior', data[i].ior);
       material.setValue(i, 'isPhysical', data[i].isPhysical);
+      material.setValue(i, 'aoMapIntensity', data[i].aoMapIntensity);
     }
 
     return material;
@@ -255,14 +253,9 @@ export default class AutomationMerge {
 
   // 核心执行内容
   static _execute(object3d, industrialRules, indexdbKey, db) {
-    const textures = [];
-    // 使用贴图的数据
-    // eslint-disable-next-line prefer-const
-    let transferData = {
-      '-1': []
-    };
-    // 无贴图的数据
+    // 无颜色贴图的数据
     let noneMaptransferData = [];
+    let aoMap = null;
     let noneMapUserData = [];
     const texturedOrTransparentGeometries = new Map();
     let transferList = [];
@@ -270,26 +263,34 @@ export default class AutomationMerge {
     const sides = {};
     object3d.traverse(el => {
       if (el.isMesh) {
-        // if (!el.material.map || el.material.map.isFillTexture) {
-        //     const texture = this.fillTexture(el.geometry, `#`+el.material.color.getHexString());
-        //     el.material.map = texture;
-        // }
-
         // 透明材质|带贴图材质
-        if ((el.material.transparent && el.material.opacity < 1.0) || el.material.map) {
-          // if (el.material.transparent && el.material.opacity < 1.0) {
+        if ((el.material.transparent && el.material.opacity < 1.0) || el.material._hasMap()) {
           const geo = el.geometry.clone().applyMatrix4(el.matrixWorld);
-          if (!texturedOrTransparentGeometries.has(el.material))
-            texturedOrTransparentGeometries.set(el.material, []);
-          texturedOrTransparentGeometries.get(el.material).push(geo);
-          if (!el.material._hasMap()) {
-            geo.deleteAttribute(`uv0`);
-            geo.deleteAttribute(`uv`);
-            geo.deleteAttribute(`uv1`);
-            geo.deleteAttribute(`uv2`);
+          const cacheKey = this.getMaterialKey(el.material);
+          if (!texturedOrTransparentGeometries.has(cacheKey))
+            texturedOrTransparentGeometries.set(cacheKey, {
+              material: el.material,
+              geometries: []
+            });
+          texturedOrTransparentGeometries.get(cacheKey).geometries.push(geo);
+          const channels = [];
+          if (el.material._hasMap()) {
+            const { channel } = el.material.map;
+            channels.push(channel);
+          }
 
-            el.material.aoMap = null;
-            el.material.lightMap = null;
+          if (el.material._hasAoMap()) {
+            const { channel } = el.material.aoMap;
+            channels.push(channel);
+          }
+
+          for (let i = 0; i < 4; i++) {
+            if (i === 0 && geo.hasAttribute(`uv`) && !channels.includes(i)) {
+              geo.deleteAttribute(`uv`);
+            }
+            if (geo.hasAttribute(`uv${i}`) && !channels.includes(i)) {
+              geo.deleteAttribute(`uv${i}`);
+            }
           }
 
           if (el.material._hasMap() && !geo.hasAttribute(`uv`)) {
@@ -301,9 +302,20 @@ export default class AutomationMerge {
         } else if (!el.material.map) {
           // 无贴图对象
           const [transferList2, transferData2] = saveTransferData(
-            el.geometry.clone().applyMatrix4(el.matrixWorld)
+            el.geometry.clone().applyMatrix4(el.matrixWorld), {
+              position: true,
+              normal: true,
+              uv: false,
+              uv1: true,
+              uv2: true,
+              index: true,
+              uvTransform: true,
+              color: true,
+              atlasmetalrough: true,
+              mergeid: true
+            }
           );
-          // 避免内存共享的buffer
+          // 添加可转换数据
           transferList2.forEach(el2 => {
             if (!transferList.includes(el2)) {
               transferList.push(el2);
@@ -312,8 +324,8 @@ export default class AutomationMerge {
 
           sides[el.material.side] = (el.material.side || 0) + 1;
 
+          // 记录属性贴图信息
           transferData2.color = el.material.color.toArray();
-          // transferData2.alpha = el.material.opacity;
           transferData2.metalness = el.material.metalness;
           transferData2.roughness = el.material.roughness;
           transferData2.emissive = el.material.emissive.toArray();
@@ -328,6 +340,17 @@ export default class AutomationMerge {
           }
 
           transferData2.mergeid = noneMaptransferData.length;
+          transferData2.hasAoMap = false;
+          transferData2.aoChannel = -1;
+          transferData2.aoMapIntensity = 0;
+          // 记录aoMap信息
+          if (el.material._hasAoMap()) {
+            aoMap = el.material.aoMap;
+            transferData2.hasAoMap = true;
+            transferData2.aoChannel = el.material.aoMap.channel;
+            transferData2.aoMapIntensity = el.material.aoMapIntensity;
+          }
+
           noneMapUserData.push({
             color: transferData2.color,
             emissive: transferData2.emissive,
@@ -336,35 +359,13 @@ export default class AutomationMerge {
             metalness: transferData2.metalness,
             ior: transferData2.ior,
             isPhysical: transferData2.isPhysical,
-            mergeid: transferData2.mergeid
+            mergeid: transferData2.mergeid,
+            aoMapIntensity: transferData2.aoMapIntensity
           });
+
 
           noneMaptransferData.push(transferData2);
         }
-        // else if (el.material.map) {
-        //   // 贴图对象
-        //   if (!textures.includes(el.material.map)) {
-        //     textures.push(el.material.map);
-        //   }
-        //   const index = textures.indexOf(el.material.map);
-        //   if (!transferData[textures.length - 1]) transferData[index] = [];
-        //   const [transferList2, transferData2] = saveTransferData(
-        //     el.geometry.clone().applyMatrix4(el.matrixWorld)
-        //   );
-        //   // 避免内存共享的buffer
-        //   transferList2.forEach(el2 => {
-        //     if (!transferList.includes(el2)) {
-        //       transferList.push(el2);
-        //     }
-        //   });
-
-        //   transferData2.color = el.material.color.toArray();
-        //   transferData2.alpha = el.material.opacity;
-        //   transferData2.metalness = el.material.metalness;
-        //   transferData2.roughness = el.material.roughness;
-
-        //   transferData[index].push(transferData2);
-        // }
       }
     });
 
@@ -377,8 +378,8 @@ export default class AutomationMerge {
 
     const texturedOrTransparentMeshes = [];
     // 透明对象单独合并
-    texturedOrTransparentGeometries.forEach((geos, material) => {
-      const geo = mergeGeometries(geos);
+    texturedOrTransparentGeometries.forEach(({ geometries, material }) => {
+      const geo = mergeGeometries(geometries);
       const mesh = new Mesh(geo, material);
       // 存在规则统一自动化合并后处理，避免后续多次计算boxLocal
       if (industrialRules) {
@@ -392,143 +393,15 @@ export default class AutomationMerge {
       texturedOrTransparentMeshes.push(mesh);
     });
 
-    // const input = [];
-    // const images = [];
-    // const padding = 8;
-    // textures.map((tex, idx) => {
-    //   input.push({
-    //     width: tex.image.width + padding * 2,
-    //     height: tex.image.height + padding * 2,
-    //     id: idx
-    //   });
-    //   images.push(tex.image);
-    // });
-
-    // console.log(input, textures);
-
-    // const canvas = document.createElement('canvas');
-    // const ctx = canvas.getContext('2d');
-
     const lodPending = this.workerPool
-      .postMessage({ type: 'execute', noneMaptransferData, industrialRules }, transferList)
+      .postMessage(
+        { type: 'execute', noneMaptransferData, industrialRules },
+        transferList
+      )
       .then(res => {
-        // eslint-disable-next-line no-shadow
-        // const { packingRects, atlasWidth, atlasHeight } = res.data;
         let transferData2 = res.data.transferData;
-        // console.log(packingRects);
-
-        // // 合成大贴图后自动补齐
-        // ctx.canvas.width = atlasWidth;
-        // ctx.canvas.height = atlasHeight;
-
-        // packingRects.forEach(rect => {
-        //     const img = images[rect.id];
-        //     if (!img) return;
-        //     ctx.save();
-        //     ctx.translate(rect.x, rect.y);
-        //     if (rect.rot) {
-        //         ctx.rotate(Math.PI / 2);
-        //         ctx.drawImage(img, 0, -rect.width, rect.height, rect.width);
-        //     } else {
-        //         ctx.drawImage(img, 0, 0, rect.width, rect.height);
-        //     }
-        //     ctx.restore();
-        // });
-        // ctx.imageSmoothingEnabled = false;
         // 绘制贴图+拓宽边界
-        let texture;
         const group = new Group();
-
-        // if (packingRects) {
-        //   packingRects.forEach(rect => {
-        //     const img = images[rect.id];
-        //     if (!img) return;
-
-        //     const x = rect.x + padding;
-        //     const y = rect.y + padding;
-        //     const w = rect.width - padding * 2;
-        //     const h = rect.height - padding * 2;
-
-        //     // 中心原图
-        //     ctx.drawImage(img, x, y, w, h);
-
-        //     // 边缘复制像素
-        //     ctx.drawImage(img, 0, 0, padding, h, rect.x, rect.y + padding, padding, h); // left
-        //     ctx.drawImage(
-        //       img,
-        //       w - padding,
-        //       0,
-        //       padding,
-        //       h,
-        //       rect.x + w + padding,
-        //       rect.y + padding,
-        //       padding,
-        //       h
-        //     ); // right
-        //     ctx.drawImage(img, 0, 0, w, padding, rect.x + padding, rect.y, w, padding); // top
-        //     ctx.drawImage(
-        //       img,
-        //       0,
-        //       h - padding,
-        //       w,
-        //       padding,
-        //       rect.x + padding,
-        //       rect.y + padding + h,
-        //       w,
-        //       padding
-        //     ); // bottom
-
-        //     // 四角
-        //     ctx.drawImage(img, 0, 0, padding, padding, rect.x, rect.y, padding, padding); // top-left
-        //     ctx.drawImage(
-        //       img,
-        //       w - padding,
-        //       0,
-        //       padding,
-        //       padding,
-        //       rect.x + w + padding,
-        //       rect.y,
-        //       padding,
-        //       padding
-        //     ); // top-right
-        //     ctx.drawImage(
-        //       img,
-        //       0,
-        //       h - padding,
-        //       padding,
-        //       padding,
-        //       rect.x,
-        //       rect.y + h + padding,
-        //       padding,
-        //       padding
-        //     ); // bottom-left
-        //     ctx.drawImage(
-        //       img,
-        //       w - padding,
-        //       h - padding,
-        //       padding,
-        //       padding,
-        //       rect.x + w + padding,
-        //       rect.y + h + padding,
-        //       padding,
-        //       padding
-        //     ); // bottom-right
-        //   });
-
-        //   texture = new CanvasTexture(canvas);
-
-        //   texture.flipY = textures[0].flipY;
-        //   texture.colorSpace = textures[0].colorSpace;
-        //   // texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        //   // eslint-disable-next-line no-multi-assign
-        //   texture.wrapS = texture.wrapT = ClampToEdgeWrapping;
-
-        //   texture.needsUpdate = true;
-        //   // texture.generateMipmaps = false;
-        //   texture.minFilter = NearestFilter;
-        //   texture.minFilter = NearestFilter;
-        // }
-
         if (transferData2) {
           const geometry = createGeometryFromWorkerData(
             transferData2,
@@ -541,11 +414,7 @@ export default class AutomationMerge {
             geometry.sginResetOriginal = true;
           }
 
-          // const material = packingRects ? this.material: this.materialNoneMap.clone();
-          const material = this.createMaterial(noneMaptransferData);
-
-          // this.resetOnBeforeCompile(material, side);
-          // this.resetOnBeforeCompile(material);
+          const material = this.createMaterial(noneMaptransferData, aoMap);
 
           const mesh = new Mesh(geometry, material);
           // 保存包围盒信息
@@ -557,6 +426,7 @@ export default class AutomationMerge {
 
             mesh.userData.boxLocal = [mesh.boxLocal.min.toArray(), mesh.boxLocal.max.toArray()];
             mesh.userData.mergeProperties = noneMapUserData;
+            mesh.userData.hasAoMap = aoMap !== null;
           }
 
           group.add(mesh);
@@ -598,6 +468,21 @@ export default class AutomationMerge {
     material.onBeforeCompile = this.onBeforeCompile.bind(material);
   }
 
+  static getMaterialKey(material) {
+    const color = material.color ? material.color.getHexString() : 'ffffff';
+    const emissive = material.emissive ? material.emissive.getHexString() : '000000';
+    const specularColor = material.specularColor ? material.specularColor.getHexString() : '000000';
+    const roughness = material.roughness !== undefined ? material.roughness.toFixed(2) : 1;
+    const metalness = material.metalness !== undefined ? material.metalness.toFixed(2) : 0;
+    const ior = material.ior !== undefined ? material.ior.toFixed(2) : 1;
+    const { side } = material;
+    const mapSourceID = material.map ? material.map.source?.id : '-1';
+    const aoMapSourceID = material.aoMap ? material.aoMap.source?.id : '-1';
+    const transparent = material.transparent ? `t${material.opacity}` : 'f';
+
+    return `${color}_${emissive}_${specularColor}_${roughness}_${metalness}_${ior}_${side}_${mapSourceID}_${aoMapSourceID}_${transparent}`;
+  }
+
   static dispose() {
     this.workerPool.dispose();
     this.colorCache = {};
@@ -625,6 +510,8 @@ function saveTransferData(
     position: true,
     normal: true,
     uv: true,
+    uv1: true,
+    uv2: true,
     index: true,
     uvTransform: true,
     color: true,
@@ -666,6 +553,28 @@ function saveTransferData(
     const attr = geometryAttributes.uv;
     // eslint-disable-next-line no-param-reassign
     transferData.uv = {
+      array: attr.array,
+      itemSize: attr.itemSize,
+      count: attr.count
+    };
+    transferList.push(attr.array.buffer);
+  }
+
+  if (attributes.uv1 && geometryAttributes.uv1) {
+    const attr = geometryAttributes.uv1;
+    // eslint-disable-next-line no-param-reassign
+    transferData.uv1 = {
+      array: attr.array,
+      itemSize: attr.itemSize,
+      count: attr.count
+    };
+    transferList.push(attr.array.buffer);
+  }
+
+  if (attributes.uv2 && geometryAttributes.uv2) {
+    const attr = geometryAttributes.uv2;
+    // eslint-disable-next-line no-param-reassign
+    transferData.uv2 = {
       array: attr.array,
       itemSize: attr.itemSize,
       count: attr.count
@@ -737,6 +646,7 @@ function saveTransferData(
  * @param geometry
  * @param data
  * @param useAtlasMap
+ * @param BufferAttributeConstructor
  */
 function addCustomAttributes(geometry, data, useAtlasMap, BufferAttributeConstructor) {
   const { count } = data.position;
@@ -786,6 +696,8 @@ function addCustomAttributes(geometry, data, useAtlasMap, BufferAttributeConstru
 // 创建Geometry
 /**
  * @param data
+ * @param BufferGeometryConstructor
+ * @param BufferAttributeConstructor
  */
 function createGeometryFromWorkerData(data, BufferGeometryConstructor, BufferAttributeConstructor) {
   const geometry = new BufferGeometryConstructor();
@@ -806,6 +718,14 @@ function createGeometryFromWorkerData(data, BufferGeometryConstructor, BufferAtt
 
   if (data.uv) {
     geometry.setAttribute('uv', new BufferAttributeConstructor(data.uv.array, data.uv.itemSize));
+  }
+
+  if (data.uv1) {
+    geometry.setAttribute('uv1', new BufferAttributeConstructor(data.uv1.array, data.uv1.itemSize));
+  }
+
+  if (data.uv2) {
+    geometry.setAttribute('uv2', new BufferAttributeConstructor(data.uv2.array, data.uv2.itemSize));
   }
 
   // if (data.uvTransform) {
@@ -852,7 +772,7 @@ AutomationMerge.WORKER = `function () {
     Vector3: THREE.Vector3,
     Box3: THREE.Box3,
     Matrix4: THREE.Matrix4,
-    Euler: THREE.Euler,
+    Euler: THREE.Euler
   });
 
   // eslint-disable-next-line no-restricted-globals
@@ -891,9 +811,6 @@ AutomationMerge.WORKER = `function () {
 
         for (let i = 0; i < noneMaptransferData.length; i++) {
           const geoData = noneMaptransferData[i];
-          // 无贴图删除uv
-          geoData.uv = null;
-        
 
           const geo = createGeometryFromWorkerData(
             geoData,
@@ -915,7 +832,7 @@ AutomationMerge.WORKER = `function () {
         postMessage(
           {
             // packingRects: data,
-            transferData: transferData2,
+            transferData: transferData2
             // atlasWidth: packer.bins[0] ? packer.bins[0].width : 0,
             // atlasHeight: packer.bins[0] ? packer.bins[0].height : 0
           },
@@ -970,15 +887,19 @@ AutomationMerge.WORKER = `function () {
     if (industrialRules && industrialRules.rotation && industrialRules.position) {
       const mesh = new self.Mesh(mergeGeo);
       // mesh.rotation.set(...industrialRules.rotation);
-      _resetOriginal(mesh, new self.Vector3().fromArray(industrialRules.position), new Euler().fromArray(industrialRules.rotation));
+      _resetOriginal(
+        mesh,
+        new self.Vector3().fromArray(industrialRules.position),
+        new Euler().fromArray(industrialRules.rotation)
+      );
     }
 
     const boxLocal = new Box3().setFromBufferAttribute(mergeGeo.attributes.position);
     const [transferList, transferData] = saveTransferData(mergeGeo);
     transferData.boxLocal = {
       min: boxLocal.min.toArray(),
-      max: boxLocal.max.toArray(),
-    }
+      max: boxLocal.max.toArray()
+    };
     return [transferList, transferData];
   }
 
@@ -1005,35 +926,35 @@ AutomationMerge.WORKER = `function () {
 
       el.boxLocal = null;
     });
-    
+
     return object;
   }
 
-    function utilsMultiply(matrix1, matrix2, target) {
-      const _target = target || new Matrix4();
-      _target.multiplyMatrices(matrix2, matrix1);
-      return _target;
+  function utilsMultiply(matrix1, matrix2, target) {
+    const _target = target || new Matrix4();
+    _target.multiplyMatrices(matrix2, matrix1);
+    return _target;
+  }
+
+  function utilsMultiplies() {
+    const result = new Matrix4();
+    if (arguments[0] && arguments[0].length) {
+      const count = arguments[0].length;
+      if (count >= 2) {
+        this.utilsMultiply(arguments[0][0], arguments[0][1], result);
+
+        for (let i = 2; i < count; i++) result.multiplyMatrices(arguments[0][i], result);
+      }
+    } else {
+      const count = arguments.length;
+
+      if (count >= 2) {
+        this.utilsMultiply(arguments[0], arguments[1], result);
+
+        for (let i = 2; i < count; i++) result.multiplyMatrices(arguments[i], result);
+      }
     }
 
-    function utilsMultiplies() {
-      const result = new Matrix4();
-      if (arguments[0] && arguments[0].length) {
-        const count = arguments[0].length;
-        if (count >= 2) {
-          this.utilsMultiply(arguments[0][0], arguments[0][1], result);
-  
-          for (let i = 2; i < count; i++) result.multiplyMatrices(arguments[0][i], result);
-        }
-      } else {
-        const count = arguments.length;
-  
-        if (count >= 2) {
-          this.utilsMultiply(arguments[0], arguments[1], result);
-  
-          for (let i = 2; i < count; i++) result.multiplyMatrices(arguments[i], result);
-        }
-      }
-  
-      return result;
-    }
+    return result;
+  }
 }`;
