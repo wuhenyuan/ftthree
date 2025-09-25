@@ -217,6 +217,9 @@ class App {
 
     this.initShadowRefreshRate(environment.renderer);
 
+    // 初始化CSMManager - 必须在skyManager配置CSM之前创建
+    this.csmManager = new CSMManager(this);
+
     if (this.sceneVersionId <= 3 || !params.environment.weatherSystem) {
       this.skyManager = new SkyManagerOld(this, params.environment.skyCloud, this.publicPath);
     } else {
@@ -237,8 +240,6 @@ class App {
     }
 
     this.xrManager = new XRManager(this, environment?.webxr);
-
-    this.csmManager = new CSMManager(this);
     this.initObject(params);
     this.helperManager = new HelperManager(this);
 
@@ -703,8 +704,7 @@ class App {
     this.renderer = new WebGLRenderer({
       antialias: antialiasValue || true, // three 默认抗锯齿为msaa
       // attribution为true时会报错 待修复 先暂时判断其是否为undefined
-      alpha:
-        this.attribution === undefined ? !!isNoBackground : !!this.attribution
+      alpha: this.attribution === undefined ? !!isNoBackground : !!this.attribution
     });
     this.renderer.setTransparentSort(ObjectUtils.utilsCustomTransparentSort);
     this.renderer.setOpaqueSort(ObjectUtils.utilsCustomOpaqueSort);
@@ -1116,7 +1116,6 @@ class App {
       this.renderer.forceContextLoss();
       this.projectVideos.dispose();
       this.indexdb.clear();
-
 
       const gl = this.renderer.domElement.getContext('webgl');
       // eslint-disable-next-line no-unused-expressions

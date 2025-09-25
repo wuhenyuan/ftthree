@@ -1,9 +1,10 @@
-/* eslint-disable no-param-reassign */
+/* eslint-disable no-param-reassign, no-console */
 import { Matrix4, MeshDepthMaterial, RGBADepthPacking, NoBlending, Vector2 } from 'three';
 import updateShaderChunk from '../utils/csm/shader';
 import { Layers } from '../enum';
 // import DepthRenderer from '../utils/sky/DepthRenderer';
 import DepthRenderer from '../utils/csm/DepthRenderer';
+import { _sceneLoadingEvent } from '../events';
 
 //  todo  enabled
 // todo shadowManager control frame
@@ -43,7 +44,6 @@ const uniforms = {
   shadowFar: { value: 0 }
 };
 
-let tempVector = new Vector2();
 const tempBreaks = [];
 export default class CSMManager {
   constructor(app) {
@@ -56,7 +56,7 @@ export default class CSMManager {
       blending: NoBlending
     });
     this.csmMap = new Map();
-    this.lightProxys = new Map();
+    this.lightProxies = new Map();
 
     this.depthRenderer = new DepthRenderer(this.scene, this.app.activeCamera, this.renderer);
 
@@ -76,13 +76,40 @@ export default class CSMManager {
       cameraNear: { value: 0 },
       shadowFar: { value: 0 }
     };
+
+    // 标记CSMManager已就绪
+    this._isReady = true;
+    this._sceneLoaded = false; // 场景加载状态
+
+    // 监听场景加载完成事件 - 确保在场景内容加载后再设置CSM层
+    this._initSceneLoadingListener();
+  }
+
+  /**
+   * 初始化场景加载监听器 - 确保在场景加载完成后再设置CSM层
+   */
+  _initSceneLoadingListener() {
+    this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, ev => {
+      if (ev.progress < 1) return;
+
+      // 场景加载完成，延迟一点确保所有对象都已添加到场景
+      setTimeout(() => {
+        this._sceneLoaded = true;
+
+        // 为当前存在的光源重新设置CSM层
+        if (this.lightProxies.size > 0) {
+          // console.log(`🔄 为 ${this.lightProxies.size} 个CSM光源重新设置场景物体层`);
+          this._traverseAndPatchMaterials();
+        }
+      }, 10);
+    });
   }
 
   // todo 区分visble
   getValueLightNum() {
     let num = 0;
     // eslint-disable-next-line no-restricted-syntax
-    for (const [, light] of this.lightProxys) {
+    for (const [, light] of this.lightProxies) {
       if (light.visible) num++;
     }
 
@@ -91,7 +118,7 @@ export default class CSMManager {
 
   shouldUpdate() {
     // to fix;
-    return !!this.lightProxys.size;
+    return !!this.lightProxies.size;
   }
 
   /** 处理灯光阴影是否开启 */
@@ -104,9 +131,10 @@ export default class CSMManager {
   }
 
   removeLight(lightProxy) {
+    if (!this.lightProxies.has(lightProxy)) return;
     this.csmMap.delete(lightProxy);
-    // this.lightProxys.delete(lightProxy.uuid);
-    this.lightProxys.delete(lightProxy);
+    // this.lightProxies.delete(lightProxy.uuid);
+    this.lightProxies.delete(lightProxy);
 
     // 对所有材质打 patch
     this._traverseAndPatchMaterials();
@@ -115,14 +143,16 @@ export default class CSMManager {
   }
 
   _check(lightProxy) {
-    if (this.lightProxys.has(lightProxy)) {
+    if (this.lightProxies.has(lightProxy)) {
       return false;
     }
-    const oldProxy = Object.values(this.lightProxys).find(_light => _light.id === lightProxy.id);
+    const oldProxy = Array.from(this.lightProxies.values()).find(
+      _light => _light.id === lightProxy.id
+    );
     if (oldProxy) {
-      this.lightProxys.delete(oldProxy);
+      this.lightProxies.delete(oldProxy);
       this.csmMap.delete(oldProxy);
-      this.lightProxys.set(lightProxy, lightProxy);
+      this.lightProxies.set(lightProxy, lightProxy);
       this.csmMap.set(lightProxy, lightProxy.csm);
       return false;
     }
@@ -131,7 +161,7 @@ export default class CSMManager {
   }
 
   updateCSMUniforms() {
-    const NUM_CSM_LIGHTS = this.lightProxys.size;
+    const NUM_CSM_LIGHTS = this.lightProxies.size;
 
     const shadowMaps = uniforms.CSM_shadowMap.value;
     const cascadeRanges = uniforms.CSM_cascades.value;
@@ -139,7 +169,7 @@ export default class CSMManager {
     const cascadeShadows = uniforms.directionLightCascadeShadows.value;
     const shadowMatrices = uniforms.CSM_lightMatrix.value;
 
-    const csmLights = Array.from(this.lightProxys.values());
+    const csmLights = Array.from(this.lightProxies.values());
     const csms = Array.from(this.csmMap.values());
 
     for (let i = 0; i < NUM_CSM_LIGHTS; i++) {
@@ -194,21 +224,94 @@ export default class CSMManager {
     // }
   }
 
-  addLight(lightProxy, options = {}) {
-    //   已经存在，避免重新添加
-    if (this._check(lightProxy) === false) return;
+  addLight(lightProxy) {
+    // 验证光源的有效性 - 必须可见且投射阴影才值得加入CSM
+    if (!this._isValidCSMLight(lightProxy)) {
+      return;
+    }
 
-    if (this.lightProxys.size >= MAX_NUM_CSM_LIGHTS) return;
+    const isNewLight = this._check(lightProxy);
+
+    // 如果光源已存在，强制更新配置
+    if (!isNewLight) {
+      // console.log('🔄 光源已存在，强制更新CSM配置');
+      this.forceUpdateLight(lightProxy);
+      return;
+    }
+
+    // 检查是否达到最大光源数量限制
+    if (this.lightProxies.size >= MAX_NUM_CSM_LIGHTS) {
+      // console.warn(`⚠️ CSM光源数量已达上限 (${MAX_NUM_CSM_LIGHTS})，无法添加新光源`);
+      return;
+    }
 
     this.activeLight = lightProxy;
-    // const { uuid } = lightProxy;
-    this.lightProxys.set(lightProxy, lightProxy);
+    this.lightProxies.set(lightProxy, lightProxy);
     this.csmMap.set(lightProxy, lightProxy.csm);
     lightProxy.csm.manager = this;
 
-    // 对所有材质打 patch
+    // 新光源添加时的更新逻辑
+    if (this._sceneLoaded) {
+      this._traverseAndPatchMaterials();
+      this.refreshPatchedMaterials();
+    }
+  }
+
+  /**
+   * 验证光源是否适合使用CSM
+   */
+  _isValidCSMLight(lightProxy) {
+    if (!lightProxy) return false;
+
+    // 检查光源是否可见
+    // const visible = lightProxy.visible !== false && lightProxy.node?.visible !== false;
+    const visible = !!lightProxy.visible;
+
+    // 检查光源是否投射阴影
+    const castShadow = lightProxy.castShadow === true;
+
+    // 检查光源强度是否大于0（可选检查）
+    const hasIntensity = (lightProxy.intensity || lightProxy.node?.intensity || 0) > 0;
+
+    // CSM光源必须可见、投射阴影，最好有强度
+    const isValid = visible && castShadow && hasIntensity;
+
+    // if (!isValid) {
+    //   console.debug(`🔍 光源验证详情:`, {
+    //     lightId: lightProxy.name || lightProxy.id,
+    //     visible,
+    //     castShadow,
+    //     hasIntensity,
+    //     nodeVisible: lightProxy.node?.visible,
+    //     nodeIntensity: lightProxy.node?.intensity
+    //   });
+    // }
+
+    return isValid;
+  }
+
+  /**
+   * 强制更新已存在的光源 - 用于CSM切换时
+   */
+  forceUpdateLight(lightProxy) {
+    if (!this.lightProxies.has(lightProxy)) {
+      // console.warn('尝试更新不存在的光源');
+      return;
+    }
+
+    // 重新验证光源有效性 - 如果变为无效，则移除
+    if (!this._isValidCSMLight(lightProxy)) {
+      // console.warn(`⚠️ 光源 ${lightProxy.name || lightProxy.id} 已变为无效，从CSM管理中移除`);
+      this.removeLight(lightProxy);
+      return;
+    }
+
+    // 更新CSM实例引用
+    this.csmMap.set(lightProxy, lightProxy.csm);
+    lightProxy.csm.manager = this;
+
     this._traverseAndPatchMaterials();
-    this.refreshPatchedMaterials(); // 强制刷新 NUM_CSM_LIGHTS
+    this.refreshPatchedMaterials();
   }
 
   removeDefine(mat) {
@@ -219,9 +322,9 @@ export default class CSMManager {
   }
 
   updateDefines() {
-    const useCSM = this.lightProxys.size > 0;
+    const useCSM = this.lightProxies.size > 0;
     const scope = this;
-    this.scene.traverse(obj => {
+    scope.scene.traverse(obj => {
       if (!obj.isMesh) return;
 
       // if (obj.castShadow && obj.layers) {
@@ -234,7 +337,18 @@ export default class CSMManager {
         if (useCSM) {
           // set defineds;
           mat.defines = mat.defines ?? {};
-          if (this.activeLight.fade) {
+
+          // 检查是否有任何CSM灯光启用了fade
+          let hasFade = false;
+          // eslint-disable-next-line no-restricted-syntax
+          for (const light of scope.lightProxies.values()) {
+            if (light.fade) {
+              hasFade = true;
+              break;
+            }
+          }
+
+          if (hasFade) {
             mat.defines.CSM_FADE = '';
           } else {
             delete mat.defines.CSM_FADE;
@@ -264,8 +378,10 @@ export default class CSMManager {
 
       // 防空机制
       if (!shader.defines) {
-        console.log('not  shader.defines');
-        console.log(shader);
+        // eslint-disable-next-line no-console
+        // console.log('not  shader.defines');
+        // eslint-disable-next-line no-console
+        // console.log(shader);
       }
       shader.uniforms.CSM_shadowMap = uniforms.CSM_shadowMap;
       shader.uniforms.CSM_cascades = uniforms.CSM_cascades;
@@ -285,11 +401,31 @@ export default class CSMManager {
   }
 
   _traverseAndPatchMaterials() {
+    const scope = this;
+    let csmObjectCount = 0;
+    let totalCastShadowObjects = 0;
+
     this.scene.traverse(obj => {
       if (!obj.isMesh) return;
 
-      if (obj.castShadow && obj.layers) {
-        obj.layers.enable(Layers.csm);
+      if (obj.castShadow) {
+        totalCastShadowObjects++;
+
+        if (obj.layers) {
+          obj.layers.enable(Layers.csm);
+          csmObjectCount++;
+
+          // 调试：记录物体的层设置
+          if (this._debugLayers) {
+            console.log(`物体 ${obj.name || 'unnamed'} 层设置:`, {
+              layers: obj.layers.mask,
+              hasDefaultLayer: obj.layers.test(0),
+              hasCSMLayer: obj.layers.test(Layers.csm)
+            });
+          }
+        } else {
+          // console.warn(`投射阴影的物体 ${obj.name || 'unnamed'} 没有layers属性`);
+        }
       }
 
       const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -297,16 +433,27 @@ export default class CSMManager {
       for (const mat of materials) {
         // set defineds;
         mat.defines = mat.defines ?? {};
-        if (this.activeLight.fade) {
+
+        // 检查是否有任何CSM灯光启用了fade
+        let hasFade = false;
+        // eslint-disable-next-line no-restricted-syntax
+        for (const light of scope.lightProxies.values()) {
+          if (light.fade) {
+            hasFade = true;
+            break;
+          }
+        }
+
+        if (hasFade) {
           mat.defines.CSM_FADE = '';
         } else {
           delete mat.defines.CSM_FADE;
         }
 
         mat.defines.USE_CSM = true;
-        mat.defines.NUM_CSM_LIGHTS = this.lightProxys.size;
+        mat.defines.NUM_CSM_LIGHTS = scope.lightProxies.size;
         mat.needsUpdate = true;
-        this.patchMaterial(mat);
+        scope.patchMaterial(mat);
       }
     });
   }
@@ -347,7 +494,7 @@ export default class CSMManager {
     this.camera.updateMatrixWorld();
 
     // eslint-disable-next-line no-restricted-syntax
-    for (const [light, csm] of this.csmMap) {
+    for (const [light] of this.csmMap) {
       //   this.renderLight(light);
       //   update
       // csm.update();
@@ -357,7 +504,7 @@ export default class CSMManager {
 
     this.updateCSMUniforms();
     // eslint-disable-next-line no-restricted-syntax
-    for (const [light, csm] of this.csmMap) {
+    for (const [, csm] of this.csmMap) {
       //   this.renderLight(light);
       //   render
       csm.render(this.renderer, this.scene, this.depthRenderer);
@@ -370,7 +517,7 @@ export default class CSMManager {
 
   getShadowMaps(light) {
     // return this.renderTargets.get(light.uuid);
-    this.csmMap.get(light)?.getShadowMaps();
+    return this.csmMap.get(light)?.getShadowMaps();
   }
 
   dispose() {
@@ -382,6 +529,731 @@ export default class CSMManager {
     this.shadowMatrices.clear();
     this.frustums.clear();
     this.breaks.clear();
-    this.lightProxys.clear();
+    this.lightProxies.clear();
+  }
+
+  // ===== CSM 调试方法 =====
+
+  /**
+   * 快速CSM检查 - 检查所有CSM灯光的基础状态
+   * @returns {Object} 检查结果
+   */
+  quickCSMCheck() {
+    const lights = Array.from(this.lightProxies.values());
+    const status = {
+      managerActive: true,
+      totalLights: lights.length,
+      enabledLights: 0,
+      issues: [],
+      lightDetails: []
+    };
+
+    // 检查每个灯光
+    lights.forEach((light, index) => {
+      const lightStatus = {
+        index,
+        name: light.name || light.id || `Light_${index}`,
+        type: light.constructor.name,
+        enabled: light.isUseCSM,
+        visible: light.node?.visible,
+        intensity: light.node?.intensity,
+        castShadow: light.node?.castCascadeShadow,
+        csmInstance: !!light.csm,
+        issues: []
+      };
+
+      if (lightStatus.enabled) status.enabledLights++;
+
+      // 检查单个灯光问题
+      if (!lightStatus.visible) lightStatus.issues.push('不可见');
+      if (lightStatus.intensity === 0) lightStatus.issues.push('强度为0');
+      if (!lightStatus.castShadow) lightStatus.issues.push('未启用投影');
+      if (!lightStatus.csmInstance) lightStatus.issues.push('CSM实例未创建');
+
+      status.lightDetails.push(lightStatus);
+    });
+
+    // 全局问题检查
+    if (status.totalLights === 0) {
+      status.issues.push('没有注册的CSM灯光');
+    }
+    if (status.enabledLights === 0) {
+      status.issues.push('没有启用CSM的灯光');
+    }
+    if (!this.app.activeCamera) {
+      status.issues.push('相机未初始化');
+    }
+
+    // eslint-disable-next-line no-console
+    console.log('🔍 CSM快速检查:', status);
+    return status;
+  }
+
+  /**
+   * CSM渲染检查 - 检查渲染系统状态
+   * @returns {Object} 渲染检查结果
+   */
+  checkCSMRender() {
+    const lights = Array.from(this.lightProxies.values());
+    const renderStatus = {
+      totalLights: lights.length,
+      renderingLights: 0,
+      totalRenderTargets: 0,
+      validRenderTargets: 0,
+      lightRenderDetails: []
+    };
+
+    lights.forEach((light, index) => {
+      if (!light.csm) return;
+
+      const csm = light.csm;
+      const lightRender = {
+        name: light.name || light.id || `Light_${index}`,
+        renderTargets: csm.renderTargets?.length || 0,
+        shadowCameras: csm.shadowCameras?.length || 0,
+        shadowMatrices: csm.shadowMatrices?.length || 0,
+        validTargets: 0,
+        cascades: csm.cascades,
+        shadowFar: csm.shadowFar,
+        lightFar: csm.lightFar
+      };
+
+      // 检查渲染目标
+      if (csm.renderTargets) {
+        csm.renderTargets.forEach(rt => {
+          renderStatus.totalRenderTargets++;
+          if (rt && rt.texture) {
+            lightRender.validTargets++;
+            renderStatus.validRenderTargets++;
+          }
+        });
+      }
+
+      if (lightRender.validTargets > 0) {
+        renderStatus.renderingLights++;
+      }
+
+      renderStatus.lightRenderDetails.push(lightRender);
+    });
+
+    console.log('🎨 CSM渲染检查:', renderStatus);
+    return renderStatus;
+  }
+
+  /**
+   * 材质补丁检查 - 检查场景中材质的CSM支持情况
+   */
+  checkMaterialPatches() {
+    let totalMaterials = 0;
+    let csmMaterials = 0;
+    const materialTypes = {};
+
+    this.scene.traverse(obj => {
+      if (obj.isMesh) {
+        const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+        materials.forEach(mat => {
+          totalMaterials++;
+
+          // 统计材质类型
+          const matType = mat.constructor.name;
+          materialTypes[matType] = (materialTypes[matType] || 0) + 1;
+
+          if (mat.defines?.USE_CSM) {
+            csmMaterials++;
+          }
+        });
+      }
+    });
+
+    const materialStatus = {
+      total: totalMaterials,
+      withCSM: csmMaterials,
+      coverage:
+        totalMaterials > 0 ? `${((csmMaterials / totalMaterials) * 100).toFixed(1)}%` : '0%',
+      types: materialTypes,
+      patchedMaterials: this._materials?.size || 0
+    };
+
+    console.log('🎭 材质补丁检查:', materialStatus);
+    return materialStatus;
+  }
+
+  /**
+   * CSM参数验证 - 验证所有CSM灯光的参数合理性
+   */
+  validateCSMParameters() {
+    const lights = Array.from(this.lightProxies.values());
+    const cameraFar = this.camera.far;
+    const validationResults = [];
+
+    lights.forEach((light, index) => {
+      if (!light.csm) return;
+
+      const csm = light.csm;
+      const result = {
+        name: light.name || light.id || `Light_${index}`,
+        parameters: {
+          shadowFar: csm.shadowFar,
+          lightFar: csm.lightFar,
+          cascades: csm.cascades,
+          lambda: csm.lambda,
+          fade: csm.fade
+        },
+        warnings: [],
+        suggestions: []
+      };
+
+      // 参数验证
+      if (csm.shadowFar > 3000) {
+        result.warnings.push(`shadowFar(${csm.shadowFar})过大`);
+        result.suggestions.push('建议shadowFar不超过3000');
+      }
+
+      if (csm.lightFar > csm.shadowFar * 5) {
+        result.warnings.push(`lightFar(${csm.lightFar})相对shadowFar过大`);
+        result.suggestions.push(`建议lightFar设为${csm.shadowFar * 3}`);
+      }
+
+      if (csm.shadowFar > cameraFar * 0.8) {
+        result.warnings.push(`shadowFar接近相机far(${cameraFar})`);
+        result.suggestions.push(`建议shadowFar不超过${Math.floor(cameraFar * 0.6)}`);
+      }
+
+      if (csm.cascades > 4) {
+        result.warnings.push(`cascades(${csm.cascades})过多`);
+        result.suggestions.push('建议cascades不超过4');
+      }
+
+      validationResults.push(result);
+    });
+
+    console.log('📋 CSM参数验证:', validationResults);
+    return validationResults;
+  }
+
+  /**
+   * 一键CSM完整诊断
+   */
+  diagnoseCSM() {
+    console.log('🏥 === CSM 完整诊断 ===');
+
+    const quickCheck = this.quickCSMCheck();
+    const renderCheck = this.checkCSMRender();
+    const materialCheck = this.checkMaterialPatches();
+    const paramValidation = this.validateCSMParameters();
+
+    // 诊断结果分析
+    const hasBasicIssues = quickCheck.issues.length > 0;
+    const hasRenderIssues = renderCheck.renderingLights === 0;
+    const hasMaterialIssues = materialCheck.withCSM === 0;
+    const hasParamIssues = paramValidation.some(result => result.warnings.length > 0);
+
+    if (!hasBasicIssues && !hasRenderIssues && !hasMaterialIssues) {
+      console.log('✅ CSM系统运行正常');
+
+      if (hasParamIssues) {
+        console.log('⚠️ 参数需要优化，查看上面的参数验证结果');
+      } else {
+        console.log('💡 如果仍看不到阴影，检查：');
+        console.log('   - 场景中是否有投影对象 (castShadow: true)');
+        console.log('   - 接收阴影的对象 (receiveShadow: true)');
+        console.log('   - 灯光方向和位置是否合适');
+      }
+    } else {
+      console.log('❌ 发现以下问题:');
+
+      if (hasBasicIssues) {
+        console.log('🔴 基础配置问题:', quickCheck.issues);
+        quickCheck.lightDetails.forEach(light => {
+          if (light.issues.length > 0) {
+            console.log(`   - ${light.name}: ${light.issues.join(', ')}`);
+          }
+        });
+      }
+
+      if (hasRenderIssues) {
+        console.log('🔴 渲染系统问题: 没有正常渲染的CSM灯光');
+        console.log('   - 检查CSM实例是否正确创建');
+        console.log('   - 检查DepthRenderer是否正常工作');
+      }
+
+      if (hasMaterialIssues) {
+        console.log('🔴 材质系统问题: 没有材质支持CSM');
+        console.log('   - 检查材质类型是否支持(MeshStandardMaterial等)');
+        console.log('   - 检查材质补丁是否正确应用');
+      }
+    }
+
+    console.log('========================');
+
+    return {
+      quickCheck,
+      renderCheck,
+      materialCheck,
+      paramValidation,
+      summary: {
+        hasBasicIssues,
+        hasRenderIssues,
+        hasMaterialIssues,
+        hasParamIssues
+      }
+    };
+  }
+
+  /**
+   * 获取特定灯光的详细信息
+   */
+  getLightDetails(lightId) {
+    const light = Array.from(this.lightProxies.values()).find(
+      l => l.id === lightId || l.name === lightId
+    );
+
+    if (!light) {
+      console.warn(`未找到灯光: ${lightId}`);
+      return null;
+    }
+
+    const details = {
+      basic: {
+        id: light.id,
+        name: light.name,
+        type: light.constructor.name,
+        visible: light.node?.visible,
+        intensity: light.node?.intensity,
+        castShadow: light.node?.castCascadeShadow
+      },
+      csm: null
+    };
+
+    if (light.csm) {
+      details.csm = {
+        shadowFar: light.csm.shadowFar,
+        lightFar: light.csm.lightFar,
+        cascades: light.csm.cascades,
+        lambda: light.csm.lambda,
+        fade: light.csm.fade,
+        renderTargets: light.csm.renderTargets?.length || 0,
+        shadowCameras: light.csm.shadowCameras?.length || 0
+      };
+    }
+
+    console.log(`🔦 灯光详情 [${lightId}]:`, details);
+    return details;
+  }
+
+  /**
+   * 调试CSM Helper显示问题
+   * @param {string} lightId - 灯光ID，不提供则调试所有灯光
+   */
+  debugCSMHelpers(lightId) {
+    const lights = lightId
+      ? [Array.from(this.lightProxies.values()).find(l => l.id === lightId || l.name === lightId)]
+      : Array.from(this.lightProxies.values());
+
+    const results = [];
+
+    lights.forEach(light => {
+      if (!light) return;
+
+      const result = {
+        lightId: light.id || light.name,
+        lightName: light.name,
+        isHelper: light.isHelper,
+        castShadow: light.castShadow,
+        shadowHelper: null,
+        csmHelper: null
+      };
+
+      // 检查shadowHelper
+      if (light.shadowHelper) {
+        result.shadowHelper = {
+          exists: true,
+          type: light.shadowHelper.constructor.name,
+          visible: light.shadowHelper.visible,
+          parent: light.shadowHelper.parent?.constructor.name
+        };
+
+        // 如果是CSMHelper，进行详细调试
+        if (light.shadowHelper.debugVisibility) {
+          result.csmHelper = light.shadowHelper.debugVisibility();
+        }
+      } else {
+        result.shadowHelper = { exists: false };
+      }
+
+      results.push(result);
+    });
+
+    console.log('🔍 CSM Helper 调试结果:', results);
+    return results;
+  }
+
+  /**
+   * 强制显示所有CSM Helper
+   */
+  forceShowCSMHelpers() {
+    const lights = Array.from(this.lightProxies.values());
+    let fixedCount = 0;
+
+    lights.forEach(light => {
+      if (light.shadowHelper && light.shadowHelper.forceVisible) {
+        light.shadowHelper.forceVisible();
+        fixedCount++;
+      }
+    });
+
+    console.log(`🔧 已强制显示 ${fixedCount} 个CSM Helper`);
+    return fixedCount;
+  }
+
+  /**
+   * 重新初始化所有CSM Helper
+   */
+  reinitializeCSMHelpers() {
+    const lights = Array.from(this.lightProxies.values());
+    let reinitCount = 0;
+
+    lights.forEach(light => {
+      if (light.shadowHelper && light.shadowHelper.reinitialize) {
+        light.shadowHelper.reinitialize();
+        reinitCount++;
+      }
+    });
+
+    console.log(`🔄 已重新初始化 ${reinitCount} 个CSM Helper`);
+    return reinitCount;
+  }
+
+  /**
+   * 强制重建所有CSM Helper - 解决刷新后Helper类型错误的问题
+   */
+  forceRebuildCSMHelpers() {
+    const lights = Array.from(this.lightProxies.values());
+    let rebuildCount = 0;
+
+    lights.forEach(light => {
+      if (light.isUseCSM && light.isHelper) {
+        // 强制清理现有的shadowHelper
+        if (light.shadowHelper) {
+          light.objects.lightLayer.remove(light.shadowHelper);
+          light.shadowHelper.dispose();
+          light.shadowHelper = null;
+        }
+
+        // 重新创建CSM Helper
+        if (light.csm) {
+          light.handleShadowHelper('add');
+          rebuildCount++;
+        }
+      }
+    });
+
+    console.log(`🔨 已重建 ${rebuildCount} 个CSM Helper`);
+    return rebuildCount;
+  }
+
+  /**
+   * 一键修复CSM Helper显示问题
+   */
+  fixCSMHelperDisplay() {
+    console.log('🔧 === 修复CSM Helper显示问题 ===');
+
+    // 1. 重建Helper
+    const rebuildCount = this.forceRebuildCSMHelpers();
+
+    // 2. 强制显示
+    const showCount = this.forceShowCSMHelpers();
+
+    // 3. 调试状态
+    const debugResult = this.debugCSMHelpers();
+
+    console.log('✅ 修复完成:', {
+      重建Helper数量: rebuildCount,
+      强制显示数量: showCount,
+      当前Helper状态: debugResult.length
+    });
+
+    return { rebuildCount, showCount, debugResult };
+  }
+
+  /**
+   * 调试CSM渲染图元问题 - 检查为什么阴影贴图没有渲染任何内容
+   */
+  debugCSMRenderObjects() {
+    console.log('🔍 === CSM渲染图元调试 ===');
+
+    let totalMeshes = 0;
+    let castShadowMeshes = 0;
+    let csmLayerMeshes = 0;
+    let materialIssueMeshes = 0;
+    const problemObjects = [];
+
+    this.scene.traverse(obj => {
+      if (obj.isMesh) {
+        totalMeshes++;
+
+        const objInfo = {
+          name: obj.name || `mesh_${totalMeshes}`,
+          castShadow: obj.castShadow,
+          hasLayers: !!obj.layers,
+          layerMask: obj.layers?.mask,
+          hasDefaultLayer: obj.layers?.test(0),
+          hasCSMLayer: obj.layers?.test(Layers.csm),
+          visible: obj.visible,
+          geometry: !!obj.geometry,
+          material: obj.material?.type || 'unknown',
+          materialDefined: !!obj.material?.defines?.USE_CSM
+        };
+
+        if (obj.castShadow) {
+          castShadowMeshes++;
+
+          if (!obj.layers) {
+            objInfo.issue = '没有layers属性';
+            problemObjects.push(objInfo);
+          } else if (!obj.layers.test(Layers.csm)) {
+            objInfo.issue = '没有启用CSM层';
+            problemObjects.push(objInfo);
+          } else {
+            csmLayerMeshes++;
+          }
+
+          if (!obj.material?.defines?.USE_CSM) {
+            materialIssueMeshes++;
+            objInfo.materialIssue = '材质没有CSM定义';
+          }
+        }
+      }
+    });
+
+    const stats = {
+      totalMeshes,
+      castShadowMeshes,
+      csmLayerMeshes,
+      materialIssueMeshes,
+      problemObjects: problemObjects.length,
+      csmLayer: Layers.csm,
+      层设置成功率: castShadowMeshes
+        ? `${((csmLayerMeshes / castShadowMeshes) * 100).toFixed(1)}%`
+        : '0%',
+      材质设置成功率: castShadowMeshes
+        ? `${(((castShadowMeshes - materialIssueMeshes) / castShadowMeshes) * 100).toFixed(1)}%`
+        : '0%'
+    };
+
+    console.log('📊 CSM渲染图元统计:', stats);
+
+    if (problemObjects.length > 0) {
+      console.log('❌ 问题物体列表:', problemObjects.slice(0, 10)); // 只显示前10个
+      if (problemObjects.length > 10) {
+        console.log(`... 还有 ${problemObjects.length - 10} 个问题物体`);
+      }
+    }
+
+    // 检查CSM相机层设置
+    const lights = Array.from(this.lightProxies.values());
+    lights.forEach((light, index) => {
+      if (light.csm?.shadowCameras) {
+        console.log(`🎥 光源${index} CSM相机层设置:`, {
+          lightName: light.name || light.id,
+          cameras: light.csm.shadowCameras.map((cam, i) => ({
+            index: i,
+            layerMask: cam.layers.mask,
+            hasDefaultLayer: cam.layers.test(0),
+            hasCSMLayer: cam.layers.test(Layers.csm)
+          }))
+        });
+      }
+    });
+
+    return {
+      stats,
+      problemObjects,
+      recommendations: this._getCSMRenderRecommendations(stats, problemObjects)
+    };
+  }
+
+  /**
+   * 获取CSM渲染修复建议
+   */
+  _getCSMRenderRecommendations(stats, problemObjects) {
+    const recommendations = [];
+
+    if (stats.castShadowMeshes === 0) {
+      recommendations.push(
+        '❌ 场景中没有投射阴影的物体，请给需要投射阴影的物体设置 castShadow = true'
+      );
+    }
+
+    if (stats.csmLayerMeshes === 0) {
+      recommendations.push('❌ 没有物体启用CSM层，执行 app.csmManager.fixCSMLayerIssues() 修复');
+    }
+
+    if (stats.materialIssueMeshes > 0) {
+      recommendations.push(
+        `⚠️ ${stats.materialIssueMeshes} 个物体的材质没有CSM定义，执行 app.csmManager.refreshPatchedMaterials() 修复`
+      );
+    }
+
+    if (problemObjects.length > 0) {
+      recommendations.push('⚠️ 有物体的层设置有问题，执行 app.csmManager.fixCSMLayerIssues() 修复');
+    }
+
+    if (recommendations.length === 0) {
+      recommendations.push('✅ CSM渲染配置看起来正常，可能是相机或渲染目标问题');
+    }
+
+    return recommendations;
+  }
+
+  /**
+   * 修复CSM层设置问题
+   */
+  fixCSMLayerIssues() {
+    console.log('🔧 === 修复CSM层设置问题 ===');
+
+    let fixedCount = 0;
+    let totalCastShadowObjects = 0;
+
+    this.scene.traverse(obj => {
+      if (obj.isMesh && obj.castShadow) {
+        totalCastShadowObjects++;
+
+        if (obj.layers) {
+          // 确保同时有默认层和CSM层
+          obj.layers.enable(0); // 默认层
+          obj.layers.enable(Layers.csm); // CSM层
+          fixedCount++;
+        } else {
+          console.warn(`物体 ${obj.name || 'unnamed'} 没有layers属性，无法修复`);
+        }
+      }
+    });
+
+    // 重新应用材质补丁
+    this._debugLayers = false; // 启用层调试
+    this._traverseAndPatchMaterials();
+    this._debugLayers = false; // 关闭层调试
+
+    console.log(`✅ CSM层修复完成:`, {
+      totalCastShadowObjects,
+      fixedCount,
+      修复成功率: totalCastShadowObjects
+        ? `${((fixedCount / totalCastShadowObjects) * 100).toFixed(1)}%`
+        : '0%'
+    });
+
+    return { totalCastShadowObjects, fixedCount };
+  }
+
+  /**
+   * 一键诊断和修复CSM渲染图元问题
+   */
+  fixCSMRenderIssues() {
+    console.log('🏥 === CSM渲染图元一键修复 ===');
+
+    // 1. 诊断问题
+    const diagnosis = this.debugCSMRenderObjects();
+
+    // 2. 修复层设置问题
+    const layerFix = this.fixCSMLayerIssues();
+
+    // 3. 重新诊断
+    const postDiagnosis = this.debugCSMRenderObjects();
+
+    console.log('🎉 修复完成对比:', {
+      修复前: {
+        投射阴影物体: diagnosis.stats.castShadowMeshes,
+        CSM层物体: diagnosis.stats.csmLayerMeshes,
+        问题物体: diagnosis.problemObjects.length
+      },
+      修复后: {
+        投射阴影物体: postDiagnosis.stats.castShadowMeshes,
+        CSM层物体: postDiagnosis.stats.csmLayerMeshes,
+        问题物体: postDiagnosis.problemObjects.length
+      }
+    });
+
+    return {
+      before: diagnosis,
+      layerFix,
+      after: postDiagnosis
+    };
+  }
+
+  /**
+   * 调试CSM切换问题 - 验证切换时的状态变化
+   */
+  debugCSMSwitch(lightProxy) {
+    console.log('🔧 === CSM切换调试 ===');
+
+    const lightInfo = {
+      lightId: lightProxy?.id || lightProxy?.name || 'unknown',
+      lightName: lightProxy?.name,
+      lightType: lightProxy?.constructor?.name,
+      isUseCSM: lightProxy?.isUseCSM,
+      castShadow: lightProxy?.castShadow,
+      csmInstance: !!lightProxy?.csm,
+      inManager: this.lightProxies.has(lightProxy)
+    };
+
+    const managerInfo = {
+      sceneLoaded: this._sceneLoaded,
+      totalLights: this.lightProxies.size,
+      lightIds: Array.from(this.lightProxies.keys()).map(l => l.id || l.name)
+    };
+
+    console.log('💡 光源信息:', lightInfo);
+    console.log('🏢 管理器信息:', managerInfo);
+
+    return { lightInfo, managerInfo };
+  }
+
+  /**
+   * 验证CSM配置的完整性
+   */
+  validateCSMConfig() {
+    console.log('✅ === CSM配置验证 ===');
+
+    const issues = [];
+    const stats = {
+      sceneLoaded: this._sceneLoaded,
+      lightsCount: this.lightProxies.size,
+      validConfigs: 0
+    };
+
+    this.lightProxies.forEach((light, proxy) => {
+      const lightId = light.id || light.name || 'unknown';
+
+      if (!light.csm) {
+        issues.push(`光源${lightId}: 缺少CSM实例`);
+      }
+
+      if (!light.isUseCSM) {
+        issues.push(`光源${lightId}: isUseCSM为false`);
+      }
+
+      if (!light.castShadow) {
+        issues.push(`光源${lightId}: castShadow为false`);
+      }
+
+      if (light.node && !light.node.castCascadeShadow) {
+        issues.push(`光源${lightId}: node.castCascadeShadow为false`);
+      }
+
+      if (issues.length === 0) {
+        stats.validConfigs++;
+      }
+    });
+
+    console.log('📊 验证统计:', stats);
+
+    if (issues.length > 0) {
+      console.log('❌ 发现问题:', issues);
+    } else {
+      console.log('✅ CSM配置正常');
+    }
+
+    return { stats, issues };
   }
 }

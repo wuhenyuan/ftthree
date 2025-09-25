@@ -13,6 +13,7 @@ import sparkTexture from '../assets/lensflare/spark.png';
 import hexagon from '../assets/lensflare/hexagon.png';
 import blur1 from '../assets/lensflare/hexagon_blur1.png';
 import blur2 from '../assets/lensflare/hexagon_blur2.png';
+/* eslint-disable no-console */
 import BaseProxy from '../object/proxy/BaseProxy';
 import MeshReflectorMaterial from '../materials/MeshReflectorMaterial';
 import MultiAlphaChannelMaterial from '../materials/MultiAlphaChannelMaterial';
@@ -66,6 +67,16 @@ const Config = {
   radius: 300,
   mapSize: '4096,4096',
   sunShadow: true, // 太眼光影子
+
+  // CSM级联阴影配置
+  isUseCSM: false, // 是否启用CSM
+  fade: true, // 是否启用级联层级间过渡
+  shadowFar: 1000, // 最大视锥深度（与场景大小匹配，建议500-2000）
+  lightNear: 1, // 光源相机近裁剪面
+  lightFar: 3000, // 光源相机远裁剪面（建议为shadowFar的2-3倍）
+  cascades: 2, // 级联层数(2-4)，默认2层平衡性能与质量
+  lightMargin: 100, // 级联相机边缘像素数
+  lambda: 0.5, // 层级分布参数(0-1)，设为0.5获得更好的分布
 
   // 云属性
   cloudQuality: 0, // 0,1,2, low, mid, hig
@@ -216,7 +227,7 @@ export default class SkyManager extends BaseProxy {
     this.initFogsParams();
     this.update(params);
     this.updateFog();
-    this.updateGlobalConfig(); 
+    this.updateGlobalConfig();
     // console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
   }
@@ -538,7 +549,46 @@ export default class SkyManager extends BaseProxy {
     this.sky.sunColor = sunColor;
     // this.sunLight.color.set(sunColor);
     this.sky.updateSunLight();
+
+    // 设置阴影状态 - 必须在CSM配置之前
     this.sky.sunLight.castShadow = sunShadow;
+
+    // 更新CSM配置 - 这里会根据isUseCSM正确设置castShadow/castCascadeShadow
+    this.updateCSM();
+  }
+
+  updateCSM() {
+    const { isUseCSM, fade, shadowFar, lightNear, lightFar, cascades, lightMargin, lambda } = this;
+
+    const { sunLight } = this.sky;
+
+    // 检查csmManager是否就绪
+    if (!this.app.csmManager) {
+      console.warn('CSMManager未初始化，延迟CSM配置应用');
+      // 延迟重试CSM配置
+      setTimeout(() => {
+        this.updateCSM();
+      }, 100);
+      return;
+    }
+
+    // 更新CSM相关配置
+    sunLight.isUseCSM = isUseCSM;
+
+    if (isUseCSM) {
+      sunLight.fade = fade;
+      sunLight.shadowFar = shadowFar;
+      sunLight.lightNear = lightNear;
+      sunLight.lightFar = lightFar;
+      sunLight.cascades = cascades;
+      sunLight.lightMargin = lightMargin;
+      sunLight.lambda = lambda;
+
+      // 如果CSM实例存在，更新它
+      if (sunLight.csm) {
+        sunLight.updateCSM();
+      }
+    }
   }
 
   updateAtmosphere() {
@@ -1485,5 +1535,95 @@ export default class SkyManager extends BaseProxy {
 
   get globalWindDirection() {
     return this._globalWindDirection;
+  }
+
+  // CSM级联阴影相关属性
+  set isUseCSM(value) {
+    if (this._isUseCSM === value) return;
+    this._isUseCSM = !!value;
+    this.updateCSM();
+  }
+
+  get isUseCSM() {
+    return this._isUseCSM;
+  }
+
+  set fade(value) {
+    if (this._fade === value) return;
+    this._fade = !!value;
+    this.updateCSM();
+  }
+
+  get fade() {
+    return this._fade;
+  }
+
+  set shadowFar(value) {
+    if (this._shadowFar === value) return;
+    this._shadowFar = value;
+    this.updateCSM();
+  }
+
+  get shadowFar() {
+    return this._shadowFar;
+  }
+
+  set lightNear(value) {
+    if (this._lightNear === value) return;
+    this._lightNear = value;
+    this.updateCSM();
+  }
+
+  get lightNear() {
+    return this._lightNear;
+  }
+
+  set lightFar(value) {
+    if (this._lightFar === value) return;
+    this._lightFar = value;
+    this.updateCSM();
+  }
+
+  get lightFar() {
+    return this._lightFar;
+  }
+
+  set cascades(value) {
+    if (this._cascades === value) return;
+    this._cascades = value;
+    this.updateCSM();
+  }
+
+  get cascades() {
+    return this._cascades;
+  }
+
+  set lightMargin(value) {
+    if (this._lightMargin === value) return;
+    this._lightMargin = value;
+    this.updateCSM();
+  }
+
+  get lightMargin() {
+    return this._lightMargin;
+  }
+
+  set lambda(value) {
+    if (this._lambda === value) return;
+    this._lambda = value;
+    this.updateCSM();
+  }
+
+  get lambda() {
+    return this._lambda;
+  }
+
+  // 便捷方法：快速访问CSM调试功能
+  get csmDebug() {
+    if (!this.app.csmManager) {
+      console.warn('CSMManager未初始化，无法使用调试功能');
+      return null;
+    }
+    return this.app.csmManager;
   }
 }

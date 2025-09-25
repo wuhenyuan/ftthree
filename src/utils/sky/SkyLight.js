@@ -1,36 +1,33 @@
-import {
-  Color,
-  DirectionalLight,
-  TextureLoader,
-  Vector3,
-  DirectionalLightHelper,
-  CameraHelper
-} from 'three';
-import { Lensflare, LensflareElement } from 'three/examples/jsm/Addons.js';
+import { Color, TextureLoader, Vector3 } from 'three';
 import ObjectUtils from '../ObjectUtils';
-import LightProxy from '../../object/proxy/LightProxy';
+import DirectionalLightProxy from '../../object/proxy/DirectionalLightProxy';
+import DirectionalLightNode from '../../object/node/light/DirectionalLightNode';
 
-export default class SkyLight extends LightProxy {
+export default class SkyLight extends DirectionalLightProxy {
   constructor(sky, app) {
     const name = 'sun_light';
-    super(app, { name, id: name, type: name });
+    super(app, { name, id: name, type: 'DirectionalLight' });
     this._sky = sky;
-    this.app = app;
-    this.node = new DirectionalLight();
-    // this.node.visible = false;
+
+    // 手动创建节点 - 因为LightProxy在deserialize时才创建节点
+    // this.createNode({ name, id: name, type: 'DirectionalLight' });
+    this.node = new DirectionalLightNode();
+    // SkyLight特有的初始化
     this.visible = true;
     this.node.intensity = 0;
     this._position = new Vector3(-21213, 0, 21213);
     this._direction = new Vector3(-1, 0, 1);
     this.scope = 300;
     this.node.lookAt(new Vector3());
-    this.lensflareColor = new Color('#ffffff');
     this.absolutePosition = new Vector3();
     this._mapSize = 4096;
     this.node.shadow.mapSize.set(this._mapSize, this._mapSize);
-    // this.initLensFlare();
     this.isLock = true;
     this.isSunLight = true;
+
+    // 确保SkyLight支持CSM配置 - 初始化父类的CSM相关属性
+    this._castShadow = false; // 初始状态，由Sky.js控制
+    this._isUseCSM = false;
   }
 
   get objects() {
@@ -65,41 +62,6 @@ export default class SkyLight extends LightProxy {
     return this.node.shadow;
   }
 
-  set castShadow(value) {
-    if (this._castShadow === value) return;
-    this._castShadow = value;
-    this.node.castShadow = value;
-    if (this.isHelper) {
-      this.handleShadowHelper(value ? 'add' : 'remove');
-    }
-  }
-
-  get castShadow() {
-    return this.node.castShadow;
-  }
-
-  set scope(d) {
-    // const d = 1000;
-    if (this._scope === d) return;
-    this.needUpdatLightPosition = true;
-    this._scope = d;
-    const { node: light } = this;
-    // sunLight.castShadow = true;
-    this.castShadow = true;
-    this.shadow.camera.scope = d;
-    light.shadow.camera.left = -d;
-    light.shadow.camera.right = d;
-    light.shadow.camera.bottom = -d;
-    light.shadow.camera.top = d;
-    light.shadow.camera.near = 1;
-    light.shadow.camera.far = 2 * d;
-    light.shadow.camera.updateProjectionMatrix();
-  }
-
-  get scope() {
-    return this._scope;
-  }
-
   set direction(value) {
     if (ObjectUtils.utilsPointEqual(this._direction, value)) return;
     this._direction.copy(value);
@@ -109,31 +71,6 @@ export default class SkyLight extends LightProxy {
 
   get direction() {
     return this._direction;
-  }
-
-  set isHelper(value) {
-    if (value) {
-      if (!this.helper) {
-        this.helper = new DirectionalLightHelper(this.node, 5);
-        // this.node.add(this.helper);
-        this.objects.lightLayer.add(this.helper);
-      }
-      if (this.castShadow) this.handleShadowHelper('add');
-    } else {
-      if (this.helper) {
-        this.objects.lightLayer.remove(this.helper);
-        try {
-          this.helper.dispose();
-        } catch (e) {}
-        this.helper = null;
-      }
-      this.handleShadowHelper('remove');
-    }
-    this._isHelper = value;
-  }
-
-  get isHelper() {
-    return this._isHelper;
   }
 
   // 重写positoin get set
@@ -153,24 +90,6 @@ export default class SkyLight extends LightProxy {
     this.isHelper = true;
   }
 
-  initLensFlare() {
-    const textureLoader = new TextureLoader();
-    const textureFlare0 = textureLoader.load('src/assets/lensflare/lensflare0.png');
-    const textureFlare3 = textureLoader.load('src/assets/lensflare/lensflare3.png');
-    const lensflare = new Lensflare();
-    this.lensflareElements = [];
-    this.lensflareElements.push(new LensflareElement(textureFlare0, 700, 0, this.lensflareColor));
-    this.lensflareElements.push(new LensflareElement(textureFlare3, 60, 0.6));
-    this.lensflareElements.push(new LensflareElement(textureFlare3, 70, 0.7));
-    this.lensflareElements.push(new LensflareElement(textureFlare3, 120, 0.9));
-    this.lensflareElements.push(new LensflareElement(textureFlare3, 70, 1));
-    for (const ls of this.lensflareElements) {
-      lensflare.addElement(ls);
-    }
-    this.lensflare = lensflare;
-    // this.sunLight.add(lensflare);
-  }
-
   getAbsolutePosition() {
     this.absolutePosition.copy(this.direction).multiplyScalar(15e10);
     return this.absolutePosition;
@@ -180,18 +99,9 @@ export default class SkyLight extends LightProxy {
   updateLightObjPosition() {
     if (!this.needUpdatLightPosition) return;
     this.needUpdatLightPosition = false;
-    this.node.position.copy(this.direction).multiplyScalar(this._scope);
-    // 刷新helper
-    // this.refreshHelper();
+    this.node.position.copy(this.direction).multiplyScalar(this.scope);
     this.updateHelper();
   }
-
-  // updateLensflareintensity(scale) {
-  //   this.lensflareColor.copy(this.color).multiplyScalar(scale);
-  //   for (const ls of this.lensflareElements) {
-  //     ls.color.copy(this.lensflareColor);
-  //   }
-  // }
 
   updateShadowConfig(config) {
     const { shadowIntensity, bias, radius, mapSize } = config;
@@ -218,42 +128,15 @@ export default class SkyLight extends LightProxy {
     }
   }
 
-  // 太阳光helper
-  // 刷新helper
-  refreshHelper() {
-    if (this.helper) {
-      this.isHelper = false;
-      this.isHelper = true;
-    }
-  }
-
-  updateHelper() {
-    if (this.helper) {
-      this.node.updateMatrixWorld(true);
-      if (this.node.target) this.node.target.updateMatrixWorld(true);
-      this.helper.update();
-    }
-    if (this.castShadow && this.shadowHelper) {
-      this.node.shadow.updateMatrices(this.node);
-      this.shadowHelper.camera.updateProjectionMatrix();
-      this.shadowHelper.updateMatrixWorld();
-      // this._syncDirectionalLight();
-      this.shadowHelper.update();
-    }
-  }
-
-  handleShadowHelper(type) {
-    if (type === 'add' && !this.shadowHelper) {
-      this.shadowHelper = new CameraHelper(this.node.shadow.camera);
-      this.objects.lightLayer.add(this.shadowHelper);
-      return;
-    }
-    if (type === 'remove' && this.shadowHelper) {
-      this.objects.lightLayer.remove(this.shadowHelper);
-      try {
-        this.shadowHelper.dispose();
-      } catch (e) {}
-      this.shadowHelper = null;
-    }
+  // 调试方法：检查SkyLight的阴影状态
+  debugShadowStatus() {
+    console.log('🌞 SkyLight阴影状态:', {
+      _castShadow: this._castShadow,
+      'node.castShadow': this.node.castShadow,
+      'node.castCascadeShadow': this.node.castCascadeShadow,
+      isUseCSM: this.isUseCSM,
+      intensity: this.node.intensity,
+      visible: this.node.visible
+    });
   }
 }

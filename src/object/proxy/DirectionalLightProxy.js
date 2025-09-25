@@ -13,16 +13,17 @@ export default class DirectionalLightProxy extends LightProxy {
     this.isDirectionalLight = true;
   }
 
-  // set visible(value) {
-  //   super.visible = value;
-  //   if (this.shadowMaptype === 'csm') {
-  //     // this.csm.updateVisible();
-  //   }
-  // }
+  set visible(value) {
+    super.visible = value;
+    if (this.isUseCSM) {
+      // eslint-disable-next-line no-unused-expressions
+      this.app.csmManager && this.app.csmManager.handleLightShadow(this, value);
+    }
+  }
 
-  // get visible() {
-  //   return super.visible;
-  // }
+  get visible() {
+    return super.visible;
+  }
 
   /**
    * @description 设置阴影强度
@@ -59,8 +60,22 @@ export default class DirectionalLightProxy extends LightProxy {
 
   _handleCSMShadowHelper(type) {
     if (type === 'add' && !this.shadowHelper) {
-      this.shadowHelper = new CSMHelper(this.csm);
-      this.objects.lightLayer.add(this.shadowHelper);
+      // 确保CSM实例存在后再创建Helper
+      if (this.csm) {
+        this.shadowHelper = new CSMHelper(this.csm);
+        this.objects.lightLayer.add(this.shadowHelper);
+        // 立即更新Helper
+        this.shadowHelper.update();
+      } else {
+        // 如果CSM还没初始化，延迟创建
+        setTimeout(() => {
+          if (this.isUseCSM && this.castShadow && !this.shadowHelper && this.csm) {
+            this.shadowHelper = new CSMHelper(this.csm);
+            this.objects.lightLayer.add(this.shadowHelper);
+            this.shadowHelper.update();
+          }
+        }, 100);
+      }
       return;
     }
     if (type === 'remove' && this.shadowHelper) {
@@ -99,7 +114,8 @@ export default class DirectionalLightProxy extends LightProxy {
 
   // 刷新helper
   refreshHelper() {
-    if (this.helper) {
+    if (this.helper || this.shadowHelper) {
+      // 先清理所有Helper
       this.isHelper = false;
       this.isHelper = true;
     }
@@ -112,11 +128,16 @@ export default class DirectionalLightProxy extends LightProxy {
       this.helper.update();
     }
     if (this.castShadow && this.shadowHelper) {
-      this.node.shadow.updateMatrices(this.node);
-      this.shadowHelper.camera.updateProjectionMatrix();
-      this.shadowHelper.updateMatrixWorld();
-      // this._syncDirectionalLight();
-      this.shadowHelper.update();
+      if (this.isUseCSM) {
+        // CSM Helper 更新
+        this.shadowHelper.update();
+      } else {
+        this.node.shadow.updateMatrices(this.node);
+        this.shadowHelper.camera.updateProjectionMatrix();
+        this.shadowHelper.updateMatrixWorld();
+        // this._syncDirectionalLight();
+        this.shadowHelper.update();
+      }
     }
   }
 
@@ -379,31 +400,49 @@ export default class DirectionalLightProxy extends LightProxy {
   set isUseCSM(value) {
     if (this._isUseCSM === value) return;
     this._isUseCSM = !!value;
+
     if (this._isUseCSM) {
-      // 禁用原生shadow系统，系统csm插件
+      // 禁用原生shadow系统，启用csm插件
       this.node.castShadow = false;
       this.node.castCascadeShadow = this._castShadow;
+
       if (this.app.csmManager) {
         this.app.csmManager.addLight(this);
       } else {
         setTimeout(() => {
-          this.app.csmManager.addLight(this);
-        });
+          if (this.app.csmManager) {
+            this.app.csmManager.addLight(this);
+          } else {
+            console.error('CSMManager长时间未初始化，请检查初始化顺序');
+          }
+        }, 200);
       }
     } else {
       // 使用默认值
       this.node.castShadow = this._castShadow;
       this.node.castCascadeShadow = false;
+
       if (this.app.csmManager) {
         this.app.csmManager.removeLight(this);
       } else {
         setTimeout(() => {
-          this.app.csmManager.removeLight(this);
-        });
+          if (this.app.csmManager) {
+            this.app.csmManager.removeLight(this);
+          }
+        }, 200);
       }
     }
+
     // 切换类型时候也切换helper
     this.refreshHelper();
+
+    // 如果启用CSM且需要shadowHelper，确保正确创建
+    if (this._isUseCSM && this.castShadow && this.isHelper && !this.shadowHelper) {
+      // 延迟一点确保CSM完全初始化
+      setTimeout(() => {
+        this.handleShadowHelper('add');
+      }, 100);
+    }
   }
 
   get isUseCSM() {
