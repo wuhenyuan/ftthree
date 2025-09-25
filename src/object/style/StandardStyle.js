@@ -13,7 +13,8 @@ export const Maps = [
   'normalMap',
   'emissiveMap',
   'roughnessMap',
-  'alphaMap'
+  'alphaMap',
+  'aoMap'
   // 'envMap'
 ];
 /**
