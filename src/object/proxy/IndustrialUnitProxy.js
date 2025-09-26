@@ -6,7 +6,8 @@ const SubType = [
   `Segment`, // 工段
   `Station`, // 工站
   `Position`, // 工位
-  `Other` // 其他
+  `Other`, // 其他
+  `Common` // 共线
 ];
 
 export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
@@ -44,6 +45,15 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
     return this.node.twinId;
   }
 
+  // 共线id
+  set commonId(value) {
+    this.node.commonId = value;
+  }
+
+  get commonId() {
+    return this.node.commonId;
+  }
+
   // 方向
   set direction(value) {
     this.node.direction = value;
@@ -71,6 +81,7 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
     return this.node.humanModelShow;
   }
 
+  // sop截图路径
   set sopImage(value) {
     this.node.sopImage = value;
   }
@@ -79,6 +90,7 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
     return this.node.sopImage;
   }
 
+  // sop详情
   set sopDetail(value) {
     this.node.sopDetail = value;
   }
@@ -87,6 +99,7 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
     return this.node.sopDetail;
   }
 
+  // 段头
   set segmentHeader(value) {
     this.node.segmentHeader = value;
   }
@@ -95,12 +108,31 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
     return this.node.segmentHeader;
   }
 
+  // sop的lineUPH
   set lineUPH(value) {
     this.node.lineUPH = value;
   }
 
   get lineUPH() {
     return this.node.lineUPH;
+  }
+
+  // 孪生面板高度是否自适应
+  set isChildTwinPanelIconHeightAuto(value) {
+    this.node.isChildTwinPanelIconHeightAuto = value;
+  }
+
+  get isChildTwinPanelIconHeightAuto() {
+    return this.node.isChildTwinPanelIconHeightAuto;
+  }
+
+  // 不生成标牌
+  set isTwinPanelIconHidden(value) {
+    this.node.isTwinPanelIconHidden = value;
+  }
+
+  get isTwinPanelIconHidden() {
+    return this.node.isTwinPanelIconHidden;
   }
 
   async deserialize(data) {
@@ -114,12 +146,16 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
     this.resetProperty('sopDetail', data);
     this.resetProperty('segmentHeader', data);
     this.resetProperty('lineUPH', data);
+    this.resetProperty('isChildTwinPanelIconHeightAuto', data);
+    this.resetProperty('isTwinPanelIconHidden', data);
+    this.resetProperty('commonId', data);
   }
 
   copy(source, params) {
     super.copy(source, params);
     this.subType = source.subType;
     this.twinId = undefined;
+    this.commonId = undefined;
 
     return this;
   }
