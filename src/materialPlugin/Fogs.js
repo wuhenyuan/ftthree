@@ -376,9 +376,17 @@ export default class Fogs extends MaterialPluginBase {
 
                   float ExpFogFactor = max(saturate(exp2(-ExponentialHeightLineIntegral*0.001)), MinFogOpacity);
           
-                  if (ExponentialFogParameters3.w > 0. && CameraToReceiverLength > ExponentialFogParameters3.w){
-                      ExpFogFactor = 1.;
-                      DirectionalInscattering = vec3(0.);
+                  // 结束距离的渐变处理，在结束距离前就开始渐变
+                  if (ExponentialFogParameters3.w > 0.){
+                      float endDistance = ExponentialFogParameters3.w;
+                      float fadeRange = endDistance * 0.4; // 在结束距离前20%开始渐变
+                      float fadeStart = endDistance - fadeRange;
+                      
+                      if (CameraToReceiverLength > fadeStart) {
+                          float fadeFactor = saturate((CameraToReceiverLength - fadeStart) / fadeRange);
+                          ExpFogFactor = mix(ExpFogFactor, 1.0, fadeFactor);
+                          DirectionalInscattering *= (1.0 - fadeFactor);
+                      }
                   }
                   vec3 fogsColor = (InscatteringColor) * (1. - ExpFogFactor) + DirectionalInscattering * 0.001;
 

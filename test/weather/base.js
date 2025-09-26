@@ -94,6 +94,8 @@ const guiConfig = {
   rippleDensity: 0.1,
   rippleIntensity: 0.8,
   rippleThreshold: 0.8,
+  waterSmoothness: 0.95,
+  waterSmoothnessThreshold: 0.8,
 
   // 下雪相关设置
   snowStrength: 0.5, // 雪量大小 0-10
@@ -182,6 +184,18 @@ rainFolder
   .name('涟漪阈值')
   .onChange(value => {
     weatherPorxy.rippleThreshold = value;
+  });
+rainFolder
+  .add(guiConfig, 'waterSmoothness', 0.0, 1.0)
+  .name('水面光滑度')
+  .onChange(value => {
+    weatherPorxy.waterSmoothness = value;
+  });
+rainFolder
+  .add(guiConfig, 'waterSmoothnessThreshold', 0.0, 1.0)
+  .name('光滑度阈值')
+  .onChange(value => {
+    weatherPorxy.waterSmoothnessThreshold = value;
   });
 // rainFolder.add(guiConfig, 'lightningFrequency', 0, 1).name('闪电频率');
 
