@@ -53,6 +53,7 @@ import {
   PropertiesManager,
   EffectManager,
   HelperManager,
+  HighlightManager,
   SkyManager,
   ProjectVideoManager,
   KeyframeManager,
@@ -187,6 +188,7 @@ class App {
     this.keyframeManager = new KeyframeManager(this);
     this.stateManager = new StateManager(this);
     this.memoryManager = new MemoryManager(this);
+    this.highlightManager = new HighlightManager(this);
 
     this.initLights(environment.lights);
     this.initLoader();
@@ -957,6 +959,7 @@ class App {
     this.skyManager.dispose();
     this.EffectManager.dispose();
     this.industrialModelInputManager.dispose();
+    if (this.highlightManager) this.highlightManager.dispose();
   }
 
   // 场景切换需清除的内容
@@ -983,7 +986,7 @@ class App {
       this.renderer.dispose();
       this.renderer.forceContextLoss();
       this.projectVideos.dispose();
-      
+
       this.indexdb.clear();
 
       const gl = this.renderer.domElement.getContext('webgl');

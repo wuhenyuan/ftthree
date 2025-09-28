@@ -10,6 +10,7 @@ import RaycasterManager from './RaycasterManager';
 import PropertiesManager from './PropertiesManager';
 import EffectManager from './EffectManager';
 import HelperManager from './HelperManager';
+import HighlightManager from './HighlightManager';
 import SkyManager from './SkyManager';
 import ProjectVideoManager from './ProjectVideoManager';
 import MaterialPluginManager from './MaterialPluginManager';
@@ -30,6 +31,7 @@ export {
   PropertiesManager,
   EffectManager,
   HelperManager,
+  HighlightManager,
   SkyManager,
   ProjectVideoManager,
   MaterialPluginManager,

@@ -1,0 +1,391 @@
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  DataTexture,
+  DoubleSide,
+  Mesh,
+  RepeatWrapping,
+  ShaderMaterial,
+  Vector3
+} from 'three';
+import { mergeBufferGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
+import { ObjectUtils } from '../utils';
+
+const _size = new Vector3();
+const _fallbackTexture = (() => {
+  const data = new Uint8Array([255, 255, 255, 255]);
+  const texture = new DataTexture(data, 1, 1);
+  texture.needsUpdate = true;
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  return texture;
+})();
+
+const vertexShader = `precision lowp float;
+precision lowp int;
+#include <fog_pars_vertex>
+varying vec2 vUv;
+void main() {
+  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  #include <fog_vertex>
+}`;
+
+const fragmentShader = `precision lowp float;
+precision lowp int;
+#include <fog_pars_fragment>
+uniform float time;
+uniform sampler2D map;
+uniform sampler2D alphaMap;
+uniform float opacity;
+uniform float repeatX;
+uniform float direction;
+uniform vec3 color;
+uniform bool transparent;
+uniform bool useFallback;
+varying vec2 vUv;
+void main() {
+  vec2 uv = vUv;
+  uv.x *= repeatX;
+  vec2 sampleUv = uv;
+  if(direction == 0.) sampleUv.y = uv.y - time;
+  else if(direction == 1.) sampleUv.x = uv.x + time;
+  else if(direction == 2.) sampleUv.x = uv.x - time;
+  else if(direction == 3.) sampleUv.y = uv.y + time;
+  vec4 baseColor = useFallback ? vec4(1.0) : texture2D(map, sampleUv);
+  baseColor.rgb *= color;
+  baseColor.a *= opacity;
+  if(transparent){
+    vec3 texColor = texture2D(alphaMap, vUv).rgb;
+    float alpha = texColor.r * 0.2126 + texColor.g * 0.7152 + texColor.b * 0.0722;
+    baseColor.a *= alpha;
+  }
+  gl_FragColor = baseColor;
+  #include <fog_fragment>
+}`;
+
+function createSidePlanes(box) {
+  const size = _size.copy(box.getSize(new Vector3()));
+  if (!size.x || !size.z || !size.y) {
+    return [];
+  }
+  const { min, max } = box;
+
+  const widthX = Math.max(size.x, Number.EPSILON);
+  const heightY = Math.max(size.y, Number.EPSILON);
+  const depthZ = Math.max(size.z, Number.EPSILON);
+
+  const buildFace = (axis, isPositive) => {
+    const geometry = new BufferGeometry();
+    const positions = new Float32Array(18);
+    const normals = new Float32Array(18);
+    const uvs = new Float32Array(12);
+
+    const vertices = [];
+
+    if (axis === 'z') {
+      const z = isPositive ? max.z : min.z;
+      if (isPositive) {
+        vertices.push(
+          [min.x, min.y, z],
+          [max.x, min.y, z],
+          [max.x, max.y, z],
+          [min.x, min.y, z],
+          [max.x, max.y, z],
+          [min.x, max.y, z]
+        );
+      } else {
+        vertices.push(
+          [min.x, min.y, z],
+          [min.x, max.y, z],
+          [max.x, max.y, z],
+          [min.x, min.y, z],
+          [max.x, max.y, z],
+          [max.x, min.y, z]
+        );
+      }
+    } else if (axis === 'x') {
+      const x = isPositive ? max.x : min.x;
+      if (isPositive) {
+        vertices.push(
+          [x, min.y, max.z],
+          [x, max.y, max.z],
+          [x, max.y, min.z],
+          [x, min.y, max.z],
+          [x, max.y, min.z],
+          [x, min.y, min.z]
+        );
+      } else {
+        vertices.push(
+          [x, min.y, min.z],
+          [x, max.y, min.z],
+          [x, max.y, max.z],
+          [x, min.y, min.z],
+          [x, max.y, max.z],
+          [x, min.y, max.z]
+        );
+      }
+    } else {
+      return null;
+    }
+
+    const normalX = axis === 'x' ? (isPositive ? 1 : -1) : 0;
+    const normalZ = axis === 'z' ? (isPositive ? 1 : -1) : 0;
+
+    vertices.forEach((vertex, index) => {
+      const [vx, vy, vz] = vertex;
+      positions[index * 3] = vx;
+      positions[index * 3 + 1] = vy;
+      positions[index * 3 + 2] = vz;
+
+      let u = 0;
+      const v = (vy - min.y) / heightY;
+
+      if (axis === 'z') {
+        const normalized = (vx - min.x) / widthX;
+        u = isPositive ? normalized : 1 - normalized;
+      } else {
+        const normalized = (vz - min.z) / depthZ;
+        u = isPositive ? 1 - normalized : normalized;
+      }
+
+      uvs[index * 2] = u;
+      uvs[index * 2 + 1] = v;
+    });
+
+    for (let i = 0; i < 6; i++) {
+      normals[i * 3] = normalX;
+      normals[i * 3 + 1] = 0;
+      normals[i * 3 + 2] = normalZ;
+    }
+
+    geometry.setAttribute('position', new BufferAttribute(positions, 3));
+    geometry.setAttribute('normal', new BufferAttribute(normals, 3));
+    geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
+    return geometry;
+  };
+
+  return ['z', 'z', 'x', 'x']
+    .map((axis, index) => buildFace(axis, index % 2 === 0))
+    .filter(Boolean);
+}
+
+export default class HighlightManager {
+  constructor(app) {
+    this.app = app;
+    this._highlightMesh = null;
+    this._highlightMaterial = null;
+    this._highlightSpeed = 0;
+    this._animationKey = null;
+    this._style = {
+      color: '#ffffff',
+      opacity: 1,
+      speed: 0,
+      direction: 0,
+      map: undefined,
+      alphaMap: undefined
+    };
+  }
+
+  /**
+   * @description Update highlight wall style properties.
+   * @param {object} [opt={}] - Style overrides.
+   * @param {string} [opt.color] - Wall color tint.
+   * @param {number} [opt.opacity] - Wall opacity (0-1).
+   * @param {number} [opt.speed] - Flow speed.
+   * @param {number} [opt.direction] - Flow direction index 0-3.
+   * @param {string} [opt.map] - Diffuse map url.
+   * @param {string} [opt.alphaMap] - Alpha map url.
+   */
+  async setHighlightStyle(opt = {}) {
+    const material = this._ensureMaterial();
+    const prevStyle = { ...this._style };
+
+    if (opt.color !== undefined) this._style.color = opt.color;
+    if (opt.opacity !== undefined) this._style.opacity = opt.opacity;
+    if (opt.speed !== undefined) this._style.speed = opt.speed;
+    if (opt.direction !== undefined) this._style.direction = opt.direction;
+    if (opt.map !== undefined) this._style.map = opt.map;
+    if (opt.alphaMap !== undefined) this._style.alphaMap = opt.alphaMap;
+
+    if (this._style.color !== prevStyle.color) material.uniforms.color.value.set(this._style.color);
+    if (this._style.opacity !== prevStyle.opacity)
+      material.uniforms.opacity.value = this._style.opacity;
+    if (this._style.direction !== prevStyle.direction)
+      material.uniforms.direction.value = this._style.direction;
+
+    if (this._style.map !== prevStyle.map) {
+      const mapTexture = this._style.map
+        ? await this._loadTexture(this._style.map)
+        : _fallbackTexture;
+      material.uniforms.map.value = mapTexture;
+      material.uniforms.useFallback.value = !this._style.map;
+    }
+
+    if (this._style.alphaMap !== prevStyle.alphaMap) {
+      const alphaMapTexture = this._style.alphaMap
+        ? await this._loadTexture(this._style.alphaMap)
+        : _fallbackTexture;
+      material.uniforms.alphaMap.value = alphaMapTexture;
+      material.uniforms.transparent.value = Boolean(this._style.alphaMap);
+    }
+
+    this._highlightSpeed = this._style.speed;
+  }
+
+  async _loadTexture(url) {
+    if (!url) return null;
+    const texture = await this.app.loader.load(url);
+    if (texture) {
+      texture.wrapS = RepeatWrapping;
+      texture.wrapT = RepeatWrapping;
+      texture.anisotropy = 8;
+      texture.needsUpdate = true;
+      return texture;
+    }
+    return _fallbackTexture;
+  }
+
+  _ensureMaterial() {
+    if (!this._highlightMaterial) {
+      this._highlightMaterial = new ShaderMaterial({
+        uniforms: {
+          time: { value: 0 },
+          color: { value: new Color('#ffffff') },
+          opacity: { value: 1 },
+          repeatX: { value: 1 },
+          direction: { value: 0 },
+          map: { value: _fallbackTexture },
+          alphaMap: { value: _fallbackTexture },
+          transparent: { value: false },
+          useFallback: { value: true }
+        },
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        depthWrite: false,
+        side: DoubleSide
+      });
+      this._highlightMaterial.depthTest = false;
+      this._highlightMaterial.polygonOffset = true;
+      this._highlightMaterial.polygonOffsetFactor = -1;
+      this._highlightMaterial.polygonOffsetUnits = -1;
+    }
+    return this._highlightMaterial;
+  }
+
+  /**
+   * @description Merge side faces of target objects into a single animated highlight wall mesh.
+   * @param {Array|object} [proxies=[]] - Proxy instances or single proxy to highlight.
+   * @returns {Promise<Mesh|null>} Highlight mesh or null when nothing highlighted.
+   */
+  async setObjectsHighLight(proxies = []) {
+    if (!Array.isArray(proxies)) proxies = [proxies];
+    const valid = proxies.filter(Boolean);
+    if (!valid.length) {
+      this.clearObjectsHighLight();
+      return null;
+    }
+
+    const material = this._ensureMaterial();
+    const planeGeometries = [];
+    const proxyIds = valid.map(proxy => proxy?.id).filter(Boolean);
+    const proxyKey = proxyIds.slice().sort().join('|');
+
+    if (this._activeProxyKey === proxyKey && this._highlightMesh) {
+      this._highlightMesh.visible = true;
+      this._highlightSpeed = this._style.speed;
+      if (!this._animationKey) {
+        this._animationKey = 'HighlightManager_Update';
+        this.app.animationManager.regist(this._animationKey, this.update.bind(this));
+      }
+      return this._highlightMesh;
+    }
+
+    valid.forEach(proxy => {
+      const node = proxy?.node;
+      if (!node) return;
+
+      const target = node.proxyGroup || node;
+      target.updateMatrixWorld(true);
+      if (!target.boxLocal || target.boxLocal.isEmpty()) {
+        ObjectUtils.utilsSetBoxLocal(target);
+      }
+      const box = target.boxLocal.clone().applyMatrix4(target.matrixWorld);
+      if (!box.isEmpty()) {
+        const planes = createSidePlanes(box);
+        const merged = mergeBufferGeometries(planes, true);
+        if (merged) planeGeometries.push(merged);
+      }
+    });
+
+    if (!planeGeometries.length) {
+      this.clearObjectsHighLight();
+      return null;
+    }
+
+    const mergedGeometry = mergeBufferGeometries(planeGeometries, true);
+    if (!this._highlightMesh) {
+      this._highlightMesh = new Mesh(mergedGeometry, material);
+      this._highlightMesh.name = 'HighlightMergedMesh';
+      this.app.scene.add(this._highlightMesh);
+    } else {
+      this._highlightMesh.geometry.dispose();
+      this._highlightMesh.geometry = mergedGeometry;
+      this._highlightMesh.visible = true;
+    }
+
+    this._highlightSpeed = this._style.speed;
+
+    this._activeProxyKey = proxyKey;
+
+    if (!this._animationKey) {
+      this._animationKey = 'HighlightManager_Update';
+      this.app.animationManager.regist(this._animationKey, this.update.bind(this));
+    }
+
+    return this._highlightMesh;
+  }
+
+  /**
+   * @description Advance highlight shader animation each frame.
+   * @returns {void}
+   */
+  update() {
+    if (!this._highlightMesh || !this._highlightMesh.visible || !this._highlightMaterial) return;
+    this._highlightMaterial.uniforms.time.value += (this._highlightSpeed || 0) * 0.01;
+  }
+
+  clearObjectsHighLight() {
+    if (this._highlightMesh) {
+      this._highlightMesh.visible = false;
+      if (this._highlightMesh.geometry) {
+        this._highlightMesh.geometry.dispose();
+        this._highlightMesh.geometry = new BufferGeometry();
+      }
+    }
+
+    this._activeProxyKey = null;
+    if (this._animationKey) {
+      this.app.animationManager.unload(this._animationKey);
+      this._animationKey = null;
+    }
+  }
+
+  dispose() {
+    if (this._highlightMesh) {
+      this.app.scene.remove(this._highlightMesh);
+      this._highlightMesh.geometry.dispose();
+      this._highlightMaterial?.dispose();
+      this._highlightMesh = null;
+    }
+    this._highlightMaterial = null;
+    if (this._animationKey) {
+      this.app.animationManager.unload(this._animationKey);
+      this._animationKey = null;
+    }
+    this._activeProxyKey = null;
+  }
+}
