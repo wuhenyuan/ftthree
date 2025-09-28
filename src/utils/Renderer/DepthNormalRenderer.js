@@ -16,11 +16,15 @@ import {
   Layers,
   ShaderMaterial,
   MeshBasicMaterial,
-  BackSide
+  BackSide,
+  FrontSide,
+  DoubleSide
 } from 'three';
 import { Layers as LayerEnum } from '../../enum';
 import { _onAfterRender } from '../sky/const';
 import depthNormalShader from './depthNormalShader';
+
+const shadowSide = { [FrontSide]: BackSide, [BackSide]: FrontSide, [DoubleSide]: DoubleSide };
 
 const depthShader = {
   uniforms: {
@@ -113,6 +117,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this._depthMaterialCache = {};
     this._normalMaterialCache = {};
     this._mrtMaterialCache = {};
+    this._overrideMaterialCache = {};
     this.currentMaterial = this._depthMaterialCache;
     const { size } = this.app;
     this.normalLayer = new Layers();
@@ -250,6 +255,67 @@ export default class DepthNormalRenderer extends EventDispatcher {
     };
   }
 
+  bindDepthGetCurrentMaterial(material) {
+    material.getCurrentMaterial = object => {
+      let result = material;
+      const objectMaterial = object.material;
+
+      if (
+        (objectMaterial.displacementMap && objectMaterial.displacementScale !== 0) ||
+        (objectMaterial.alphaMap && objectMaterial.alphaTest > 0) ||
+        (objectMaterial.map && objectMaterial.alphaTest > 0)
+      ) {
+        const key = objectMaterial.uuid;
+
+        let cachedMaterial = this._overrideMaterialCache[key];
+        if (cachedMaterial === undefined) {
+          cachedMaterial = material.clone();
+          this._overrideMaterialCache[key] = cachedMaterial;
+        }
+
+        result = cachedMaterial;
+      }
+
+      result.visible = objectMaterial.visible;
+      result.wireframe = objectMaterial.wireframe;
+
+      // const currentSide =
+      //   material.shadowSide !== null ? material.shadowSide : shadowSide[material.side];
+
+      const currentSide = material.side;
+
+      // const isBackSide = currentSide === BackSide;
+      // const preIsBackSide = result.side === BackSide;
+      result.side = currentSide;
+      // if (preIsBackSide !== isBackSide) {
+      // result.needsUpdate = true;
+      // }
+
+      result.alphaMap = objectMaterial.alphaMap;
+      result.alphaTest = objectMaterial.alphaTest;
+      result.map = objectMaterial.map;
+
+      result.clipShadows = material.clipShadows;
+      result.clippingPlanes = material.clippingPlanes;
+      result.clipIntersection = material.clipIntersection;
+
+      result.displacementMap = objectMaterial.displacementMap;
+      result.displacementScale = objectMaterial.displacementScale;
+      result.displacementBias = objectMaterial.displacementBias;
+
+      result.wireframeLinewidth = objectMaterial.wireframeLinewidth;
+      result.linewidth = objectMaterial.linewidth;
+
+      return result;
+    };
+  }
+
+  unbindGetCurrentMaterial(material) {
+    if (material.getCurrentMaterial === undefined) return;
+    delete material.getCurrentMaterial;
+    delete material.onBeforeRender;
+  }
+
   bindOnBeforeRender(material) {
     material.onBeforeRender = () => {
       if (material.uniforms) {
@@ -333,6 +399,64 @@ export default class DepthNormalRenderer extends EventDispatcher {
     renderer.setRenderTarget(null);
 
     this.dispatchEvent(_onAfterRender);
+  }
+
+  renderWithOverrides(camera, renderTarget, clearColor, material) {
+    const { renderer } = this;
+    // this.scene.overrideMaterial = this.baseDepthMaterial;
+    this.scene.overrideMaterial = material;
+
+    material.polygonOffset = true;
+    material.polygonOffsetFactor = 1.0;
+    material.polygonOffsetUnits = 1.0;
+
+    // if (this.uniforms) {
+    //   this.uniforms.nearClip.value = this.camera.near;
+    //   this.uniforms.farClip.value = this.camera.far;
+    // }
+
+    renderer.getClearColor(this._oldClearColor);
+    const oldClearAlpha = renderer.getClearAlpha();
+    const oldAutoClear = renderer.autoClear;
+    const oldBackground = this.scene.background;
+    const oldMatrixWorldAutoUpdate = this.scene.matrixWorldAutoUpdate;
+    const oldShadowMapEnabled = renderer.shadowMap.enabled;
+
+    const visibilityCache = new Map();
+    this._ignoreMeshList.forEach(mesh => {
+      visibilityCache.set(mesh, mesh.visible);
+      // eslint-disable-next-line no-param-reassign
+      mesh.visible = false;
+    });
+
+    renderer.shadowMap.enabled = false;
+    renderer.autoClear = false;
+    // renderer.setClearColor(0xff0000);
+    renderer.setClearAlpha(1.0);
+    this.scene.background = null;
+    this.scene.matrixWorldAutoUpdate = false;
+
+    renderer.setRenderTarget(renderTarget);
+
+    // 清空画板颜色
+    renderer.setClearColor(clearColor);
+    renderer.clear();
+
+    renderer.render(this.scene, camera);
+
+    renderer.setRenderTarget(null);
+
+    this.scene.overrideMaterial = null;
+    renderer.setClearColor(this._oldClearColor);
+    renderer.setClearAlpha(oldClearAlpha);
+    renderer.autoClear = oldAutoClear;
+    this.scene.background = oldBackground;
+    this.scene.matrixWorldAutoUpdate = oldMatrixWorldAutoUpdate;
+    renderer.shadowMap.enabled = oldShadowMapEnabled;
+    visibilityCache.forEach((visible, mesh) => {
+      // eslint-disable-next-line no-param-reassign
+      mesh.visible = visible;
+    });
   }
 
   clear() {

@@ -1,9 +1,17 @@
 /* eslint-disable no-param-reassign, no-console */
-import { Matrix4, MeshDepthMaterial, RGBADepthPacking, NoBlending, Vector2 } from 'three';
+import {
+  Matrix4,
+  MeshDepthMaterial,
+  RGBADepthPacking,
+  Vector2,
+  PCFShadowMap,
+  PCFSoftShadowMap,
+  VSMShadowMap
+} from 'three';
 import updateShaderChunk from '../utils/csm/shader';
 import { Layers } from '../enum';
 // import DepthRenderer from '../utils/sky/DepthRenderer';
-import DepthRenderer from '../utils/csm/DepthRenderer';
+// import DepthRenderer from '../utils/csm/DepthRenderer';
 import { _sceneLoadingEvent } from '../events';
 
 //  todo  enabled
@@ -52,13 +60,14 @@ export default class CSMManager {
     this.camera = app.activeCamera;
     this.scene = app.scene;
     this.depthMaterial = new MeshDepthMaterial({
-      depthPacking: RGBADepthPacking,
-      blending: NoBlending
+      depthPacking: RGBADepthPacking
     });
     this.csmMap = new Map();
     this.lightProxies = new Map();
 
-    this.depthRenderer = new DepthRenderer(this.scene, this.app.activeCamera, this.renderer);
+    // 复用App.js中的DepthNormalRenderer实例，利用新的覆写能力
+    this.depthRenderer = this.app.depthNormalRenderer;
+    this.depthRenderer.bindDepthGetCurrentMaterial(this.depthMaterial);
 
     updateShaderChunk();
     this.app.animationManager.regist('updateCSM', () => {
@@ -321,6 +330,23 @@ export default class CSMManager {
     }
   }
 
+  _applyShadowTypeDefines(mat) {
+    // Ensure shadow filtering macro matches renderer.shadowMap.type so our CSM sampling respects it
+    mat.defines = mat.defines ?? {};
+    delete mat.defines.SHADOWMAP_TYPE_PCF;
+    delete mat.defines.SHADOWMAP_TYPE_PCF_SOFT;
+    delete mat.defines.SHADOWMAP_TYPE_VSM;
+
+    const { type } = this.renderer.shadowMap;
+    if (type === PCFShadowMap) {
+      mat.defines.SHADOWMAP_TYPE_PCF = '';
+    } else if (type === PCFSoftShadowMap) {
+      mat.defines.SHADOWMAP_TYPE_PCF_SOFT = '';
+    } else if (type === VSMShadowMap) {
+      mat.defines.SHADOWMAP_TYPE_VSM = '';
+    }
+  }
+
   updateDefines() {
     const useCSM = this.lightProxies.size > 0;
     const scope = this;
@@ -353,6 +379,8 @@ export default class CSMManager {
           } else {
             delete mat.defines.CSM_FADE;
           }
+          // Keep shadow filter define in sync with renderer
+          this._applyShadowTypeDefines(mat);
         } else {
           scope.removeDefine(mat);
         }
@@ -402,18 +430,12 @@ export default class CSMManager {
 
   _traverseAndPatchMaterials() {
     const scope = this;
-    let csmObjectCount = 0;
-    let totalCastShadowObjects = 0;
-
     this.scene.traverse(obj => {
       if (!obj.isMesh) return;
 
       if (obj.castShadow) {
-        totalCastShadowObjects++;
-
         if (obj.layers) {
           obj.layers.enable(Layers.csm);
-          csmObjectCount++;
 
           // 调试：记录物体的层设置
           if (this._debugLayers) {
@@ -452,6 +474,8 @@ export default class CSMManager {
 
         mat.defines.USE_CSM = true;
         mat.defines.NUM_CSM_LIGHTS = scope.lightProxies.size;
+        // Ensure chosen shadow filtering type is reflected in shader
+        scope._applyShadowTypeDefines(mat);
         mat.needsUpdate = true;
         scope.patchMaterial(mat);
       }
@@ -467,6 +491,8 @@ export default class CSMManager {
           delete mat.defines.CSM_FADE;
         }
       }
+      // Refresh shadow type defines in case user changed renderer.shadowMap.type at runtime
+      this._applyShadowTypeDefines(mat);
       mat.needsUpdate = true; // 强制重新调用 onBeforeCompile
     });
   }
@@ -507,7 +533,7 @@ export default class CSMManager {
     for (const [, csm] of this.csmMap) {
       //   this.renderLight(light);
       //   render
-      csm.render(this.renderer, this.scene, this.depthRenderer);
+      csm.render(this.renderer, this.scene, this.depthRenderer, this.depthMaterial);
     }
   }
 
@@ -521,15 +547,13 @@ export default class CSMManager {
   }
 
   dispose() {
-    this.renderTargets.forEach(rts => {
-      rts.forEach(rt => rt.dispose());
-    });
-    this.renderTargets.clear();
-    this.shadowCameras.clear();
-    this.shadowMatrices.clear();
-    this.frustums.clear();
-    this.breaks.clear();
+    // 释放我们的深度渲染请求（但不dispose整个渲染器，因为是复用的）
+    if (this.depthRenderer) {
+      this.depthRenderer.unbindGetCurrentMaterial(this.depthMaterial);
+    }
+
     this.lightProxies.clear();
+    this.csmMap.clear();
   }
 
   // ===== CSM 调试方法 =====
@@ -606,7 +630,7 @@ export default class CSMManager {
     lights.forEach((light, index) => {
       if (!light.csm) return;
 
-      const csm = light.csm;
+      const { csm } = light;
       const lightRender = {
         name: light.name || light.id || `Light_${index}`,
         renderTargets: csm.renderTargets?.length || 0,
@@ -689,7 +713,7 @@ export default class CSMManager {
     lights.forEach((light, index) => {
       if (!light.csm) return;
 
-      const csm = light.csm;
+      const { csm } = light;
       const result = {
         name: light.name || light.id || `Light_${index}`,
         parameters: {
@@ -1210,6 +1234,41 @@ export default class CSMManager {
   }
 
   /**
+   * 验证DepthNormalRenderer是否正确配置为只渲染深度
+   */
+  validateDepthOnlyMode() {
+    const status = {
+      isSharedInstance: true,
+      renderMode: this.depthRenderer.renderMode,
+      expectedMode: 1, // RENDER_MODE.Depth
+      enableDepthBuffer: this.depthRenderer.enableDepthBuffer,
+      enableNormalBuffer: this.depthRenderer.enableNormalBuffer,
+      materialType: this.depthRenderer.currentMaterial?.constructor?.name,
+      renderTargetType: this.depthRenderer.currentRenderTarget?.constructor?.name,
+      depthCounter: this.depthRenderer.depthCounter,
+      normalCounter: this.depthRenderer.normalCounter,
+      memoryOptimized: true
+    };
+
+    const isCorrect =
+      status.renderMode === 1 &&
+      status.enableDepthBuffer === true &&
+      status.enableNormalBuffer === false;
+
+    const hasOtherUsers = status.depthCounter > 1 || status.normalCounter > 0;
+
+    console.log('🔍 CSM深度渲染配置验证:', {
+      ...status,
+      isCorrectlyConfigured: isCorrect,
+      hasOtherUsers,
+      memoryUsage: '复用实例',
+      问题: isCorrect ? '无' : '配置有误，可能会渲染不必要的法线数据'
+    });
+
+    return { ...status, isCorrectlyConfigured: isCorrect, hasOtherUsers };
+  }
+
+  /**
    * 验证CSM配置的完整性
    */
   validateCSMConfig() {
@@ -1222,7 +1281,7 @@ export default class CSMManager {
       validConfigs: 0
     };
 
-    this.lightProxies.forEach((light, proxy) => {
+    this.lightProxies.forEach(light => {
       const lightId = light.id || light.name || 'unknown';
 
       if (!light.csm) {

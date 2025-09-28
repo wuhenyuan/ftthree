@@ -22,7 +22,7 @@ const _lightSpaceFrustum = new CSMFrustum({ webGL: true });
 const _bbox = new Box3();
 const _center = new Vector3();
 const _up = new Vector3(0, 1, 0);
-const _depthMaterial = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+// const _depthMaterial = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
 const _projScreenMatrix = /* @__PURE__ */ new Matrix4();
 // todo needs update
 
@@ -318,13 +318,13 @@ export default class CSM {
     }
   }
 
-  render(renderer, scene, depthRenderer) {
+  render(renderer, scene, depthRenderer, material) {
     // scene.updateMatrixWorld();
-    scene.overrideMaterial = _depthMaterial;
-    renderer.getClearColor(this._clearColor);
-    const oldAlpha = renderer.getClearAlpha();
-    const oldBackground = scene.background;
-    scene.background = null;
+    // scene.overrideMaterial = _depthMaterial;
+    // renderer.getClearColor(this._clearColor);
+    // const oldAlpha = renderer.getClearAlpha();
+    // const oldBackground = scene.background;
+    // scene.background = null;
     // renderer.setClearColor(0xffffff, 1.0);
     for (let i = 0; i < this.cascades; i++) {
       const cam = this.shadowCameras[i];
@@ -333,15 +333,9 @@ export default class CSM {
       this.shadowMatrices[i].multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
 
       // renderer.setRenderTarget(this.renderTargets[i]);
-      // renderer.clearDepth();
-      // renderer.clear(true, true, true);
-      // renderer.render(scene, cam);
-      depthRenderer.render(cam, this.renderTargets[i], 0xffffff);
+
+      depthRenderer.renderWithOverrides(cam, this.renderTargets[i], 0xffffff, material);
     }
-    scene.overrideMaterial = null;
-    scene.background = oldBackground;
-    renderer.setClearColor(this._clearColor, oldAlpha);
-    renderer.setRenderTarget(null);
   }
 
   updateShadowBounds() {

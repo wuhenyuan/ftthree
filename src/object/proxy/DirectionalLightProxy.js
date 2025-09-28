@@ -90,7 +90,17 @@ export default class DirectionalLightProxy extends LightProxy {
    * @param {boolean} value - 是否启用helper
    */
   set isHelper(value) {
-    if (value) {
+    const boolValue = !!value;
+    if (this._isHelper === boolValue) {
+      const hasHelpers = !!this.helper || !!this.shadowHelper;
+      if ((boolValue && hasHelpers) || (!boolValue && !hasHelpers)) {
+        return;
+      }
+    }
+
+    this._isHelper = boolValue;
+
+    if (boolValue) {
       if (!this.helper) {
         this.helper = new DirectionalLightHelper(this.node, 5);
         // this.node.add(this.helper);
@@ -105,7 +115,6 @@ export default class DirectionalLightProxy extends LightProxy {
       }
       this.handleShadowHelper('remove');
     }
-    this._isHelper = value;
   }
 
   get isHelper() {
@@ -196,7 +205,13 @@ export default class DirectionalLightProxy extends LightProxy {
       this.node.castShadow = value;
       this.node.castCascadeShadow = false;
     }
-    this.handleShadowHelper(value ? 'add' : 'remove');
+    if (this._isHelper) {
+      this.handleShadowHelper(value ? 'add' : 'remove');
+    } else if (!value) {
+      this.handleShadowHelper('remove');
+    } else if (this.shadowHelper) {
+      this.handleShadowHelper('remove');
+    }
   }
 
   get castShadow() {
