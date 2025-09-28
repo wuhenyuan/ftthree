@@ -13,7 +13,8 @@ export default ({ mode }) =>
     plugins: [],
     resolve: {
       alias: {
-        '@': resolve(__dirname, 'src') // 设置 `@` 指向 `src` 目录
+        '@': resolve(__dirname, 'src'), // 设置 `@` 指向 `src` 目录
+        '@three': resolve(__dirname, 'node_modules/three')
       }
     },
     base: './', // 设置打包路径
@@ -29,6 +30,6 @@ export default ({ mode }) =>
       host: '0.0.0.0',
       // 设置代理，根据我们项目实际情况配置
       proxy: {},
-      hmr: true  // 配置自动刷新
+      hmr: true // 配置自动刷新
     }
   });
