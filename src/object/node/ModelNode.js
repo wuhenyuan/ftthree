@@ -79,12 +79,13 @@ export default class ModelNode extends BaseNode {
   _queueUpdateInstanceMicrotask() {
     if (this._mtScheduled) return;
     this._mtScheduled = true;
-    // 调试：标记一次微任务刷新被排队（避免同一事件循环内重复刷新）
-    if (this.debugInstancing)
-      Promise.resolve().then(() => {
-        this._mtScheduled = false;
-        this.updateInstance();
-      });
+    Promise.resolve().then(() => {
+      this._mtScheduled = false;
+      if (this.debugInstancing) {
+        this._debugScheduledAt = performance?.now?.() ?? Date.now();
+      }
+      this.updateInstance();
+    });
   }
 
   updateAnimationState() {
@@ -134,6 +135,8 @@ export default class ModelNode extends BaseNode {
     this._buildingInstance = true;
     const instancedGroup = new Group();
     instancedGroup.isInstancedGroup = true;
+    instancedGroup._instancedMeshes = instancedGroup._instancedMeshes || [];
+    instancedGroup._instancedMeshes.length = 0;
 
     // const isJointAnimation = this.animationType === AnimationType.Joint;
     const isJointAnimation = false; // 引用模型都按飞动画处理
@@ -192,6 +195,9 @@ export default class ModelNode extends BaseNode {
         // 标记几何不是 baked（可以用来兼容老逻辑）
         instancedMesh.userData.bakedFromWorld = false;
 
+        instancedMesh._preLocal = new Matrix4();
+        instancedMesh._preLocalDirty = true;
+        instancedGroup._instancedMeshes.push(instancedMesh);
         instancedGroup.add(instancedMesh);
       }
     });
@@ -222,6 +228,7 @@ export default class ModelNode extends BaseNode {
         // 同步到所有 proxyGroup 的 matrix
         if (sourceEl.instance && sourceEl.instance.parent?.isInstancedGroup) {
           if (scope.debugInstancing) scope._debugDirtyTransformCount++;
+          if (sourceEl.instance) sourceEl.instance._preLocalDirty = true;
           scope._queueUpdateInstanceMicrotask();
         }
       }
@@ -292,88 +299,135 @@ export default class ModelNode extends BaseNode {
   updateInstance() {
     const { instance } = this;
     if (!instance) return;
-    const validMatrix = instance.instanceMatrix.filter(el => {
-      return el._visible;
-    });
-    const validLength = validMatrix.length;
 
+    const matrices = instance.instanceMatrix;
+    if (!matrices || matrices.length === 0) return;
+
+    const visibleMatrices = instance._visibleMatrices ?? (instance._visibleMatrices = []);
+    visibleMatrices.length = 0;
+    for (let i = 0; i < matrices.length; i++) {
+      const mat = matrices[i];
+      if (mat && mat._visible) visibleMatrices.push(mat);
+    }
+
+    const validLength = visibleMatrices.length;
     const tmpFinal = new Matrix4();
 
-    const meshes = [];
-    instance.traverse(el => {
-      if (!el.isInstancedMesh) return;
+    let allMeshes = instance._instancedMeshes || [];
+    if (!allMeshes.length) {
+      allMeshes = [];
+      instance.traverse(el => {
+        if (el.isInstancedMesh) {
+          if (!el._preLocal) el._preLocal = new Matrix4();
+          el._preLocalDirty = true;
+          allMeshes.push(el);
+        }
+      });
+      instance._instancedMeshes = allMeshes;
+    }
+    const activeMeshes = instance._activeInstancedMeshes ?? (instance._activeInstancedMeshes = []);
+    activeMeshes.length = 0;
 
+    const rootUpdated = instance._instancedRootCache ?? (instance._instancedRootCache = new Set());
+    rootUpdated.clear();
+
+    for (let i = 0; i < allMeshes.length; i++) {
+      const mesh = allMeshes[i];
       const meshVisible =
-        el.target && el.target.visible !== undefined
-          ? el.target.visible
-          : el.userData?.baseVisible ?? true;
+        mesh.target && mesh.target.visible !== undefined
+          ? mesh.target.visible
+          : mesh.userData?.baseVisible ?? true;
 
-      el.visible = meshVisible;
+      mesh.visible = meshVisible;
 
-      if (!meshVisible) return;
-
-      // 仅在需要时重新分配缓冲：尽量复用 GPU 缓冲，减少大场景频繁分配
-      if (!el.instanceMatrix || el.instanceMatrix.array.length < validLength * 16) {
-        el.instanceMatrix = new InstancedBufferAttribute(new Float32Array(validLength * 16), 16);
+      if (!mesh.instanceMatrix || mesh.instanceMatrix.array.length < validLength * 16) {
+        mesh.instanceMatrix = new InstancedBufferAttribute(new Float32Array(validLength * 16), 16);
       } else {
-        el.instanceMatrix.count = validLength;
+        mesh.instanceMatrix.count = validLength;
       }
-      el.count = validLength;
+      mesh.count = validLength;
 
-      if (el.target) el.target.updateWorldMatrix(true, false);
+      if (!meshVisible) {
+        mesh.instanceMatrix.needsUpdate = true;
+        continue;
+      }
+
+      let needsPreLocal = mesh._preLocalDirty;
+      if (mesh.target) {
+        const needsWorldUpdate = mesh.target.matrixWorldNeedsUpdate;
+        mesh.target.updateWorldMatrix(true, false);
+        needsPreLocal = needsPreLocal || needsWorldUpdate;
+      }
 
       const modelRoot =
-        el.target && el.target.userData && el.target.userData.__modelRoot
-          ? el.target.userData.__modelRoot
+        mesh.target && mesh.target.userData && mesh.target.userData.__modelRoot
+          ? mesh.target.userData.__modelRoot
           : null;
 
-      if (modelRoot) modelRoot.updateWorldMatrix(true, false);
-
-      // 预计算对该 mesh 恒定的局部变换（相对 modelRoot 或世界），
-      // 写入实例时就只需做一次 proxyWorld * preLocal
-      if (el.userData?.bakedFromWorld) {
-        const baseInv = el.target.userData.__baseWorldInv;
-        el._preLocal = new Matrix4().copy(el.target.matrixWorld).multiply(baseInv);
-      } else if (modelRoot) {
-        el._preLocal = new Matrix4()
-          .copy(modelRoot.matrixWorld)
-          .invert()
-          .multiply(el.target.matrixWorld);
-      } else {
-        el._preLocal = new Matrix4().copy(el.target.matrixWorld);
+      if (modelRoot && !rootUpdated.has(modelRoot)) {
+        const rootNeedsUpdate = modelRoot.matrixWorldNeedsUpdate;
+        modelRoot.updateWorldMatrix(true, false);
+        needsPreLocal = needsPreLocal || rootNeedsUpdate;
+        rootUpdated.add(modelRoot);
       }
 
-      meshes.push(el);
-    });
+      if (!mesh._preLocal) {
+        mesh._preLocal = new Matrix4();
+        mesh._preLocalDirty = true;
+      }
 
-    // 大数量时启用分批写入，避免长任务阻塞主线程（按 chunk 逐批推进）
+      if (needsPreLocal) {
+        if (mesh.userData?.bakedFromWorld) {
+          const baseInv = mesh.target.userData.__baseWorldInv;
+          mesh._preLocal.copy(mesh.target.matrixWorld).multiply(baseInv);
+        } else if (modelRoot) {
+          mesh._preLocal.copy(modelRoot.matrixWorld).invert().multiply(mesh.target.matrixWorld);
+        } else {
+          mesh._preLocal.copy(mesh.target.matrixWorld);
+        }
+        mesh._preLocalDirty = false;
+      }
+
+      activeMeshes.push(mesh);
+    }
+
+    if (!activeMeshes.length || !validLength) {
+      for (let i = 0; i < activeMeshes.length; i++) {
+        activeMeshes[i].instanceMatrix.needsUpdate = true;
+      }
+      return;
+    }
+
     const threshold = this._batchChunkSize * 2;
-    if (validLength > threshold) {
+    const needsChunk = validLength > threshold;
+
+    const matrixPayload = needsChunk ? visibleMatrices.slice() : visibleMatrices;
+    const meshPayload = needsChunk ? activeMeshes.slice() : activeMeshes;
+
+    if (needsChunk) {
       if (this._batchInProgress) {
         this._batchPending = true;
         return;
       }
-      this._startBatchedUpdate(meshes, validMatrix, validLength);
+      this._startBatchedUpdate(meshPayload, matrixPayload, validLength);
       return;
     }
 
-    // 小数量：一次性写入
     for (let i = 0; i < validLength; i++) {
-      const inst = validMatrix[i];
+      const inst = matrixPayload[i];
       inst._instanceId = i;
       if (inst.proxyGroup) inst.proxyGroup.updateMatrixWorld(true);
       const proxyWorld = inst.proxyGroup ? inst.proxyGroup.matrixWorld : inst;
-      for (let k = 0; k < meshes.length; k++) {
-        const el = meshes[k];
-        tmpFinal.copy(proxyWorld).multiply(el._preLocal);
-        el.setMatrixAt(i, tmpFinal);
-        el.instanceMatrix.needsUpdate = true;
+      for (let k = 0; k < meshPayload.length; k++) {
+        const mesh = meshPayload[k];
+        tmpFinal.copy(proxyWorld).multiply(mesh._preLocal);
+        mesh.setMatrixAt(i, tmpFinal);
+        mesh.instanceMatrix.needsUpdate = true;
       }
     }
 
-    // 轻量刷新包围体
-    for (let k = 0; k < meshes.length; k++) {
-      meshes[k].boundingSphere = null;
+    for (let k = 0; k < meshPayload.length; k++) {
+      meshPayload[k].boundingSphere = null;
     }
   }
 
