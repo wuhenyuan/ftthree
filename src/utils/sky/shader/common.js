@@ -460,7 +460,9 @@ vec4 GetExponentialHeightFog(vec3 WorldPositionRelativeToCamera, float ExcludeDi
  float RayDirectionY = CameraToReceiver.y;
  
 #ifdef PERMUTATION_SUPPORT_FOG_START_DISTANCE
- ExcludeDistance = max(ExcludeDistance, ExponentialFogParameters.w);
+//  ExponentialFogParameters.w = 0.0;
+//  ExcludeDistance = max(ExcludeDistance, ExponentialFogParameters.w);
+ ExcludeDistance = max(ExcludeDistance, 0.0);
  if (ExcludeDistance > 0.)
  {
  float ExcludeIntersectionTime = ExcludeDistance * CameraToReceiverLengthInv;
@@ -508,10 +510,16 @@ vec4 GetExponentialHeightFog(vec3 WorldPositionRelativeToCamera, float ExcludeDi
  }
  
  float ExpFogFactor = max(saturate(exp2(-ExponentialHeightLineIntegral)), MinFogOpacity);
- if (ExponentialFogParameters3.w > 0. && CameraToReceiverLength > ExponentialFogParameters3.w)
- {
- ExpFogFactor = 1.;
- DirectionalInscattering = vec3(0.);
+ if (ExponentialFogParameters3.w > 0.){
+        float endDistance = ExponentialFogParameters3.w;
+        float fadeRange = endDistance * 0.4; // 在结束距离前20%开始渐变
+        float fadeStart = endDistance - fadeRange;
+        
+        if (CameraToReceiverLength > fadeStart) {
+            float fadeFactor = saturate((CameraToReceiverLength - fadeStart) / fadeRange);
+            ExpFogFactor = mix(ExpFogFactor, 1.0, fadeFactor);
+            DirectionalInscattering *= (1.0 - fadeFactor);
+        }
  }
  vec3 FogColor = (InscatteringColor) * (1. - ExpFogFactor) + DirectionalInscattering * 0.01;
  return vec4(max(FogColor, vec3(0.)), ExpFogFactor);

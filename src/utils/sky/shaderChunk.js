@@ -743,7 +743,9 @@ half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float Exclud
 
 \t// Factor in StartDistance
 #if PERMUTATION_SUPPORT_FOG_START_DISTANCE
-\tExcludeDistance = max(ExcludeDistance, ExponentialFogParameters.w);
+// ExponentialFogParameters.w = 0.0;
+// ExcludeDistance = max(ExcludeDistance, ExponentialFogParameters.w);
+\tExcludeDistance = max(ExcludeDistance, 0.0);
 \tif (ExcludeDistance > 0.)
 \t{
 \t\tfloat ExcludeIntersectionTime = ExcludeDistance * CameraToReceiverLengthInv;
@@ -801,11 +803,17 @@ half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float Exclud
 \t// Calculate the amount of light that made it through the fog using the transmission equation
 \thalf ExpFogFactor = max(saturate(exp2(-ExponentialHeightLineIntegral)), MinFogOpacity);
 
-\tif (ExponentialFogParameters3.w > 0. && CameraToReceiverLength > ExponentialFogParameters3.w)
-\t{
-\t\tExpFogFactor = 1.;
-\t\tDirectionalInscattering = vec3(0.);
-\t}
+if (ExponentialFogParameters3.w > 0.){
+    float endDistance = ExponentialFogParameters3.w;
+    float fadeRange = endDistance * 0.4; // 在结束距离前20%开始渐变
+    float fadeStart = endDistance - fadeRange;
+    
+    if (CameraToReceiverLength > fadeStart) {
+        float fadeFactor = saturate((CameraToReceiverLength - fadeStart) / fadeRange);
+        ExpFogFactor = mix(ExpFogFactor, 1.0, fadeFactor);
+        DirectionalInscattering *= (1.0 - fadeFactor);
+    }
+}
 
 half3 FogColor = (InscatteringColor) * (1. - ExpFogFactor) + DirectionalInscattering;
 return half4(max(FogColor, vec3(0.)), ExpFogFactor);

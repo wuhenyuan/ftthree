@@ -134,6 +134,30 @@ export default class RainCover extends MaterialPluginBase {
             return this.app.sky.weatherGlobalConfig.rippleThreshold || 0.8;
           },
           type: 'float'
+        },
+        {
+          name: 'waterSmoothness',
+          size: 1,
+          value: () => {
+            return this.app.sky.weatherGlobalConfig.waterSmoothness || 0.95;
+          },
+          type: 'float'
+        },
+        {
+          name: 'waterSmoothnessThreshold',
+          size: 1,
+          value: () => {
+            return this.app.sky.weatherGlobalConfig.waterSmoothnessThreshold || 0.84;
+          },
+          type: 'float'
+        },
+        {
+          name: 'waterSmoothnessBlend',
+          size: 1,
+          value: () => {
+            return this.app.sky.weatherGlobalConfig.waterSmoothnessBlend || 0.12;
+          },
+          type: 'float'
         }
       ],
       fragment: true
@@ -344,11 +368,16 @@ export default class RainCover extends MaterialPluginBase {
 
         CUSTOM_FRAGMENT_NORMALMAP_AFTER: `
           #ifdef RAINCOVER
-              // 这个用于放大/缩小 rippleOffset 的视觉效果
+              // 先对积水区域的法线进行平滑处理，只有当积水强度大于阈值时才应用
+              vec3 originalNormal = normalize(normal);
+              float smoothFactor = smoothstep(waterSmoothnessThreshold, waterSmoothnessThreshold + waterSmoothnessBlend, pondingStrength_Ponding);
+              vec3 smoothNormal = mix(originalNormal, vec3(0.0, 1.0, 0.0), smoothFactor * waterSmoothness);
+              
+              // 然后再应用涟漪效果
               if(rippleEffectEnable == 1.0){
                 float ripScale = 0.8;      
                 vec2 ro2 = rippleOffset * ripScale;
-                vec3 N = normalize(normal);
+                vec3 N = normalize(smoothNormal);
                 vec3 up = abs(N.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
                 vec3 T = normalize(cross(up, N));
                 vec3 B = normalize(cross(N, T));
@@ -359,7 +388,10 @@ export default class RainCover extends MaterialPluginBase {
                   rippleNormal = N;
                 }
                 float rippleMixFactor = clamp(pondingStrength_Ponding, 0.0, 1.0);
-                normal = normalize(mix(N, rippleNormal, rippleMixFactor));
+                normal = normalize(mix(smoothNormal, rippleNormal, rippleMixFactor));
+              } else {
+                // 如果没有涟漪效果，直接使用平滑后的法线
+                normal = smoothNormal;
               }
             #endif
         `
