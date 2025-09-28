@@ -256,11 +256,21 @@ export default class AutomationMerge {
     // 无颜色贴图的数据
     let noneMaptransferData = [];
     let aoMap = null;
+    // 非共享ao贴图时 移除ao
+    let isRetainAo = true;  
     let noneMapUserData = [];
     const texturedOrTransparentGeometries = new Map();
     let transferList = [];
     object3d.updateMatrixWorld(true);
     const sides = {};
+
+    // object3d.traverse(el => {
+    //   if (el.material) {
+    //     el.material.map = null;
+    //     el.material.aoMap = null;
+    //   }
+    // })
+
     object3d.traverse(el => {
       if (el.isMesh) {
         // 透明材质|带贴图材质
@@ -273,25 +283,8 @@ export default class AutomationMerge {
               geometries: []
             });
           texturedOrTransparentGeometries.get(cacheKey).geometries.push(geo);
-          const channels = [];
-          if (el.material._hasMap()) {
-            const { channel } = el.material.map;
-            channels.push(channel);
-          }
 
-          if (el.material._hasAoMap()) {
-            const { channel } = el.material.aoMap;
-            channels.push(channel);
-          }
-
-          for (let i = 0; i < 4; i++) {
-            if (i === 0 && geo.hasAttribute(`uv`) && !channels.includes(i)) {
-              geo.deleteAttribute(`uv`);
-            }
-            if (geo.hasAttribute(`uv${i}`) && !channels.includes(i)) {
-              geo.deleteAttribute(`uv${i}`);
-            }
-          }
+          this.deleteUvAttribute(el.material, geo);
 
           if (el.material._hasMap() && !geo.hasAttribute(`uv`)) {
             geo.setAttribute(
@@ -302,7 +295,8 @@ export default class AutomationMerge {
         } else if (!el.material.map) {
           // 无贴图对象
           const [transferList2, transferData2] = saveTransferData(
-            el.geometry.clone().applyMatrix4(el.matrixWorld), {
+            el.geometry.clone().applyMatrix4(el.matrixWorld),
+            {
               position: true,
               normal: true,
               uv: false,
@@ -345,6 +339,9 @@ export default class AutomationMerge {
           transferData2.aoMapIntensity = 0;
           // 记录aoMap信息
           if (el.material._hasAoMap()) {
+            if (aoMap && aoMap.source.id !== el.material.aoMap.source.id) { 
+              isRetainAo = false;
+            }
             aoMap = el.material.aoMap;
             transferData2.hasAoMap = true;
             transferData2.aoChannel = el.material.aoMap.channel;
@@ -363,7 +360,6 @@ export default class AutomationMerge {
             aoMapIntensity: transferData2.aoMapIntensity
           });
 
-
           noneMaptransferData.push(transferData2);
         }
       }
@@ -375,6 +371,32 @@ export default class AutomationMerge {
     // if ((sides[2] && sides[0] && (sides[2] < sides[0])) || !sides[2]) {
     //   side = 0;
     // }
+    if (isRetainAo) aoMap = null;
+
+    if (aoMap) {
+      const channel = aoMap.channel || 0;
+      noneMaptransferData.forEach(el => { 
+        if (channel === 0 && !el.uv) {
+          el.uv = {
+            array: new Float32Array(el.position.count * 2).fill(0),
+            count: el.position.count,
+            itemSize: 2
+          };
+        } else if (!el[`uv${channel}`]) {
+          el[`uv${channel}`] = {
+            array: new Float32Array(el.position.count * 2).fill(0), 
+            count: el.position.count,
+            itemSize: 2
+          };
+        }
+      });
+    } else {
+      noneMaptransferData.forEach(el => { 
+        el.uv = null;
+        el.uv1 = null;
+        el.uv2 = null;
+      });
+    }
 
     const texturedOrTransparentMeshes = [];
     // 透明对象单独合并
@@ -394,10 +416,7 @@ export default class AutomationMerge {
     });
 
     const lodPending = this.workerPool
-      .postMessage(
-        { type: 'execute', noneMaptransferData, industrialRules },
-        transferList
-      )
+      .postMessage({ type: 'execute', noneMaptransferData, industrialRules }, transferList)
       .then(res => {
         let transferData2 = res.data.transferData;
         // 绘制贴图+拓宽边界
@@ -462,6 +481,29 @@ export default class AutomationMerge {
     return lodPending;
   }
 
+  static deleteUvAttribute(material, geometry) {
+
+    const channels = [];
+    if (material._hasMap()) {
+      const { channel } = material.map;
+      channels.push(channel);
+    }
+
+    if (material._hasAoMap()) {
+      const { channel } = material.aoMap;
+      channels.push(channel);
+    }
+
+    for (let i = 0; i < 4; i++) {
+      if (i === 0 && geometry.hasAttribute(`uv`) && !channels.includes(i)) {
+        geometry.deleteAttribute(`uv`);
+      }
+      if (geometry.hasAttribute(`uv${i}`) && !channels.includes(i)) {
+        geometry.deleteAttribute(`uv${i}`);
+      }
+    }
+  }
+
   static resetOnBeforeCompile(material) {
     material._isMergeMaterial = true;
     // material.side = side;
@@ -475,12 +517,12 @@ export default class AutomationMerge {
     const roughness = material.roughness !== undefined ? material.roughness.toFixed(2) : 1;
     const metalness = material.metalness !== undefined ? material.metalness.toFixed(2) : 0;
     const ior = material.ior !== undefined ? material.ior.toFixed(2) : 1;
-    const { side } = material;
+    // const { side } = material;
     const mapSourceID = material.map ? material.map.source?.id : '-1';
     const aoMapSourceID = material.aoMap ? material.aoMap.source?.id : '-1';
     const transparent = material.transparent ? `t${material.opacity}` : 'f';
 
-    return `${color}_${emissive}_${specularColor}_${roughness}_${metalness}_${ior}_${side}_${mapSourceID}_${aoMapSourceID}_${transparent}`;
+    return `${color}_${emissive}_${specularColor}_${roughness}_${metalness}_${ior}_${mapSourceID}_${aoMapSourceID}_${transparent}`;
   }
 
   static dispose() {
