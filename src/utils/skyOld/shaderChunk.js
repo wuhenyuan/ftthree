@@ -754,7 +754,7 @@ half4 GetExponentialHeightFog(float3 WorldPositionRelativeToCamera, float Exclud
 
 \t// Factor in StartDistance
 #if PERMUTATION_SUPPORT_FOG_START_DISTANCE
-\tExcludeDistance = max(ExcludeDistance, ExponentialFogParameters.w);
+\tExcludeDistance = max(ExcludeDistance, 0.0);
 \tif (ExcludeDistance > 0.)
 \t{
 \t\tfloat ExcludeIntersectionTime = ExcludeDistance * CameraToReceiverLengthInv;

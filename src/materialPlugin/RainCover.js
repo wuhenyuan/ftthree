@@ -150,6 +150,14 @@ export default class RainCover extends MaterialPluginBase {
             return this.app.sky.weatherGlobalConfig.waterSmoothnessThreshold || 0.84;
           },
           type: 'float'
+        },
+        {
+          name: 'waterSmoothnessBlend',
+          size: 1,
+          value: () => {
+            return this.app.sky.weatherGlobalConfig.waterSmoothnessBlend || 0.12;
+          },
+          type: 'float'
         }
       ],
       fragment: true
@@ -362,7 +370,7 @@ export default class RainCover extends MaterialPluginBase {
           #ifdef RAINCOVER
               // 先对积水区域的法线进行平滑处理，只有当积水强度大于阈值时才应用
               vec3 originalNormal = normalize(normal);
-              float smoothFactor = smoothstep(waterSmoothnessThreshold, waterSmoothnessThreshold + 0.1, pondingStrength_Ponding);
+              float smoothFactor = smoothstep(waterSmoothnessThreshold, waterSmoothnessThreshold + waterSmoothnessBlend, pondingStrength_Ponding);
               vec3 smoothNormal = mix(originalNormal, vec3(0.0, 1.0, 0.0), smoothFactor * waterSmoothness);
               
               // 然后再应用涟漪效果

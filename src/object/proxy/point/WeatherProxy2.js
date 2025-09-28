@@ -39,6 +39,7 @@ export default class WeatherProxy2 extends BaseProxy {
     this._rippleThreshold = 0.8; // 涟漪阈值
     this._waterSmoothness = 0.95; // 水面光滑度
     this._waterSmoothnessThreshold = 0.8; // 光滑度阈值
+    this._waterSmoothnessBlend = 0.12; // 光滑过渡宽度
     this._snowCoverMeshBounding = 0.0;
     this._weatherType = null;
     this._ignoreRaycast = true;
@@ -153,7 +154,18 @@ export default class WeatherProxy2 extends BaseProxy {
   }
 
   get waterSmoothnessThreshold() {
-    return this.app.sky.weatherGlobalConfig.waterSmoothnessThreshold || this._waterSmoothnessThreshold;
+    return (
+      this.app.sky.weatherGlobalConfig.waterSmoothnessThreshold || this._waterSmoothnessThreshold
+    );
+  }
+
+  set waterSmoothnessBlend(value) {
+    this._waterSmoothnessBlend = value;
+    this.app.sky.weatherGlobalConfig.waterSmoothnessBlend = value;
+  }
+
+  get waterSmoothnessBlend() {
+    return this.app.sky.weatherGlobalConfig.waterSmoothnessBlend || this._waterSmoothnessBlend;
   }
 
   set rippleEffectEnable(value) {
@@ -281,8 +293,8 @@ export default class WeatherProxy2 extends BaseProxy {
       this.rippleIntensity = value.rippleIntensity;
       this.rippleThreshold = value.rippleThreshold;
       this.lightningFrequency = value.lightningFrequency;
-      this.waterSmoothnessThreshold = value.waterSmoothnessThreshold
-      this.waterSmoothness = value.waterSmoothness
+      this.waterSmoothnessThreshold = value.waterSmoothnessThreshold;
+      this.waterSmoothness = value.waterSmoothness;
     }
   }
 
@@ -335,8 +347,9 @@ export default class WeatherProxy2 extends BaseProxy {
       rippleDensity,
       rippleIntensity,
       rippleThreshold,
-      waterSmoothness, 
+      waterSmoothness,
       waterSmoothnessThreshold,
+      waterSmoothnessBlend,
       lightningFrequency
     } = data;
 
@@ -350,8 +363,9 @@ export default class WeatherProxy2 extends BaseProxy {
       rippleScale,
       rippleEffectEnable,
       rippleDensity,
-      waterSmoothness, 
+      waterSmoothness,
       waterSmoothnessThreshold,
+      waterSmoothnessBlend,
       rippleIntensity,
       rippleThreshold,
       lightningFrequency
@@ -390,7 +404,8 @@ export default class WeatherProxy2 extends BaseProxy {
     this.rippleIntensity = rippleIntensity;
     this.rippleThreshold = rippleThreshold;
     this.waterSmoothness = waterSmoothness;
-    this.waterSmoothnessThreshold = waterSmoothnessThreshold
+    this.waterSmoothnessThreshold = waterSmoothnessThreshold;
+    this.waterSmoothnessBlend = waterSmoothnessBlend;
     this.initEvent(weatherType);
   }
 
@@ -526,6 +541,7 @@ export default class WeatherProxy2 extends BaseProxy {
             snowStrength,
             waterSmoothness,
             waterSmoothnessThreshold,
+            waterSmoothnessBlend
           } = config;
           this.globalWindSpeed = globalWindSpeed;
           this.globalWindDirection = globalWindDirection;
@@ -542,6 +558,7 @@ export default class WeatherProxy2 extends BaseProxy {
           this.rippleThreshold = rippleThreshold;
           this.waterSmoothness = waterSmoothness;
           this.waterSmoothnessThreshold = waterSmoothnessThreshold;
+          this.waterSmoothnessBlend = waterSmoothnessBlend;
         } else {
           // 只在值变化时赋值
           this[key] = value;

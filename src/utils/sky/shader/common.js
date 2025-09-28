@@ -460,7 +460,9 @@ vec4 GetExponentialHeightFog(vec3 WorldPositionRelativeToCamera, float ExcludeDi
  float RayDirectionY = CameraToReceiver.y;
  
 #ifdef PERMUTATION_SUPPORT_FOG_START_DISTANCE
- ExcludeDistance = max(ExcludeDistance, ExponentialFogParameters.w);
+//  ExponentialFogParameters.w = 0.0;
+//  ExcludeDistance = max(ExcludeDistance, ExponentialFogParameters.w);
+ ExcludeDistance = max(ExcludeDistance, 0.0);
  if (ExcludeDistance > 0.)
  {
  float ExcludeIntersectionTime = ExcludeDistance * CameraToReceiverLengthInv;
