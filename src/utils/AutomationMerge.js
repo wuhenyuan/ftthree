@@ -278,6 +278,9 @@ export default class AutomationMerge {
         if (el.material.transmission && el.material.transmission > 0) el.material.transmission = 0;
         // 透明材质|带贴图材质
         if ((el.material.transparent && el.material.opacity < 1.0) || el.material._hasMap()) {
+          this.deleteAttribute(el.geometry, `color`);
+          this.deleteAttribute(el.geometry, `texcoord`);
+
           const geo = el.geometry.clone().applyMatrix4(el.matrixWorld);
           const cacheKey = this.getMaterialKey(el.material);
           if (!texturedOrTransparentGeometries.has(cacheKey))
@@ -288,6 +291,7 @@ export default class AutomationMerge {
           texturedOrTransparentGeometries.get(cacheKey).geometries.push(geo);
 
           this.deleteUvAttribute(el.material, geo);
+
 
           if (el.material._hasMap() && !geo.hasAttribute(`uv`)) {
             geo.setAttribute(
@@ -503,6 +507,17 @@ export default class AutomationMerge {
       }
       if (geometry.hasAttribute(`uv${i}`) && !channels.includes(i)) {
         geometry.deleteAttribute(`uv${i}`);
+      }
+    }
+  }
+
+  static deleteAttribute(geometry, attributeName) {
+     for (let i = 0; i < 4; i++) {
+      if (i === 0 && geometry.hasAttribute(attributeName)) {
+        geometry.deleteAttribute(attributeName);
+      }
+      if (geometry.hasAttribute(`${attributeName}_${i}`)) {
+        geometry.deleteAttribute(`${attributeName}_${i}`);
       }
     }
   }
