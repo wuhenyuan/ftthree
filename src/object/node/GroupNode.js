@@ -101,8 +101,8 @@ class GroupNode extends BaseNode {
       el.__children[0].__groupLocalMatrix === undefined &&
       el.isGroupNode
     ) {
-      el.saveGroupLocalMatrix();
-      el.saveBoxLocal();
+      const box = el.saveGroupLocalMatrix();
+      el.saveBoxLocal(box);
     }
 
     _matrix.copy(el.__groupLocalMatrix);
@@ -227,6 +227,7 @@ class GroupNode extends BaseNode {
               return o.isBoxHelper; // 排除包围盒线框
             },
             undefined,
+            true,
             true
           )
         );

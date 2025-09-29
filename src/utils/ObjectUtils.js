@@ -446,8 +446,9 @@ class ObjectUtils {
    * @param excludeTest - 计算包围盒时要排除的物体测试方法，若没有可以不传
    * @param box3 - 要赋值的box3，可以不传
    * @param isDownwardCompatibility - 是否兼容内部的变换
+   * @param ignoreVisible - 是否忽略物体的visible属性（即不管是否可见都计算包围盒）
    */
-  static utilsGetBox(object, excludeTest = this.utilsExcludeTest, box3, isDownwardCompatibility) {
+  static utilsGetBox(object, excludeTest = this.utilsExcludeTest, box3, isDownwardCompatibility, ignoreVisible) {
     const _box3 = box3 || new Box3Mixin();
     if (object.isDxfModelNode) {
       return object.boxLocal.clone().applyMatrix4(object.matrixWorld);
@@ -462,7 +463,7 @@ class ObjectUtils {
             obj.isProxyGroup ||
             obj.isVolumeLightNode ||
             obj.isVideoCamera) &&
-          obj.visible &&
+            (obj.visible || ignoreVisible) && 
           !obj.isWater &&
           !obj.isInstancedMesh &&
           !obj.isBoxHelper
