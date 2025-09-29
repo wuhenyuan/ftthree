@@ -32,12 +32,15 @@ class GroupNode extends BaseNode {
     ObjectUtils.utilsGetBoxLocal(this);
 
     this.boundChaneHandler = this.change.bind(this);
-    this.boundUpdatePositionHandler = this.updatePosition.bind(this);
+    this.boundUpdatePositionHandler = () => {
+      this.updatePosition({ emitChildChange: false, forceUpdate: false });
+    }
 
+    // 组被变换后 更新组内节点位置
     this.addEventListener(_transformEvent.type, this.boundChaneHandler);
 
     // 组被缩放后 更新组包围盒
-    this.addEventListener(_transformEndEvent.type,() => {
+    this.addEventListener(_transformEndEvent.type, () => {
       this.updateGroupBoxLocal(false);
     });
   }
@@ -61,11 +64,11 @@ class GroupNode extends BaseNode {
 
   /**
    * 组员矩阵变换或者组矩阵变换 => 组原点改变 => 所有组员世界矩阵改变
-  */
+   */
   change(dispatchEvent = true, forceUpdate = false) {
     this.updateMatrix();
     this.__children.forEach(el => {
-      if (el.isNode && el.__groupLocalMatrix) {
+      if (el.isNode) {
         this.updateChildren(el);
         if (el.isIndustrialUnitNode) {
           // 更新组内部件
@@ -87,20 +90,34 @@ class GroupNode extends BaseNode {
 
   /**
    * 更新组内世界矩阵
-   * 
-  */
+   *
+   */
   updateChildren(el) {
     const target = this.getTarget(el);
+    // 初始化更新组__groupLocalMatrix
+    if (
+      el.__children &&
+      el.__children.length &&
+      el.__children[0].__groupLocalMatrix === undefined &&
+      el.isGroupNode
+    ) {
+      el.saveGroupLocalMatrix();
+      el.saveBoxLocal();
+    }
+
     _matrix.copy(el.__groupLocalMatrix);
     _matrix.decompose(target.position, target.quaternion, target.scale);
     target.applyMatrix4(this.matrix);
 
-    // 触发transform事件
-    if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
-    target.dispatchEvent({
-      ..._transformEvent,
-      isInterceptUpdate: true
-    });
+    // 触发transform事件 更新实例化矩阵
+    if (!target.isGroupNode) {
+      if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
+      target.dispatchEvent({
+        ..._transformEvent,
+        isInterceptUpdate: true // 事件拦截标识，避免死循环
+      });
+    }
+    
   }
 
   setBoxLocal(target, force = true) {
@@ -155,12 +172,14 @@ class GroupNode extends BaseNode {
         this.updatePosition();
       }
     }
+
+    // 组员变换结束更新组原点 无需更新组内节点位置 组的_transformEvent已经处理
     this.getTarget(object).addEventListener(
       _transformEndEvent.type,
       this.boundUpdatePositionHandler
     );
 
-    // 组嵌套组的情况，组包围盒更新 逐层往上更新包围盒
+    // 组嵌套组的情况，组包围盒更新 逐层往上更新包围盒与坐标点
     if (object.isGroupNode) {
       object.addEventListener(_updateBoxLocalEvent.type, () => {
         // this.updateGroupBoxLocal(false);
@@ -220,13 +239,23 @@ class GroupNode extends BaseNode {
   /**
    * @description 组员发生变化时更新组原点
    * @param event.emitChildChange -是否触发组员change事件
+   * @param event.forceUpdate -是否强制更新组员
+   * @param event.isInterceptUpdate -事件拦截更新，避免死循环
    */
-  updatePosition(event = { emitChildChange: true, forceUpdate: true, isInterceptUpdate: false }) {
+  updatePosition(event = { emitChildChange: true, forceUpdate: true, isInterceptUpdate: false}) {
     // isInterceptUpdate=true 事件拦截更新，避免死循环
     if (event && event.isInterceptUpdate) return;
+
+    const unionBox = this.saveGroupLocalMatrix();
+
+    this.updateGroupBoxLocal(event.emitChildChange, event.forceUpdate, unionBox);
+  }
+
+  saveGroupLocalMatrix() {
     const children = this.__children;
     const box = new Box3Mixin();
 
+    // 统计model
     this.getUnionBox(children, box);
 
     if (box.isEmpty()) {
@@ -240,8 +269,8 @@ class GroupNode extends BaseNode {
     this.position.copy(_position);
     this.updateMatrixWorld(true);
 
-    if (!this.__children.length) return;
-    this.__children.forEach(el => {
+    if (!children.length) return null;
+    children.forEach(el => {
       if (el.isNode) {
         const target = this.getTarget(el);
         target.updateMatrix();
@@ -251,29 +280,36 @@ class GroupNode extends BaseNode {
       }
     });
 
-    this.updateGroupBoxLocal(event.emitChildChange, event.forceUpdate);
+    return box;
   }
 
   /**
    * @description 更新组的boxLocal
    */
-  updateGroupBoxLocal(emitChildChange = true, forceUpdate = false) {
-    const children = this.__children;
-
-    this.boxLocal = new Box3Mixin();
-    this.getUnionBox(children, this.boxLocal);
-    this.boxLocal.min.sub(this.position);
-    this.boxLocal.max.sub(this.position);
-
-    // 组员点改变 更新组员矩阵
+  updateGroupBoxLocal(emitChildChange = true, forceUpdate = false, unionBox) {
+    this.saveBoxLocal(unionBox);
+    // 组原点改变 更新组员矩阵
     if (emitChildChange) {
-       this.change(true, forceUpdate);
+      this.change(true, forceUpdate);
     } else {
       // 组代理数据更新
       this.dispatchEvent({ type: 'change', forceUpdate });
     }
     // 向上更新嵌套组boxLocal
     this.dispatchEvent(_updateBoxLocalEvent);
+  }
+
+  saveBoxLocal(unionBox) {
+    if (unionBox && unionBox.isBox3) {
+      this.boxLocal = unionBox.clone();
+    } else {
+      const children = this.__children;
+      this.boxLocal = new Box3Mixin();
+      this.getUnionBox(children, this.boxLocal);
+    }
+
+    this.boxLocal.min.sub(this.position);
+    this.boxLocal.max.sub(this.position);
   }
 
   getTarget(el) {

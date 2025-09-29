@@ -136,6 +136,15 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
   }
 
   async deserialize(data) {
+    const {complete} = data;
+    data.complete = obj => {
+      if (complete) complete(obj);
+      // 场景初始化更新最上层组，避免频繁更新组原点
+      if (!data.industrialParentId) {
+          this.node.updatePosition();
+      }
+        
+    }
     super.deserialize(data);
     this.resetProperty('subType', data);
     this.resetProperty('twinId', data);

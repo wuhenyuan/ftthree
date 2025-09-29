@@ -273,6 +273,9 @@ export default class AutomationMerge {
 
     object3d.traverse(el => {
       if (el.isMesh) {
+        // 删除透射贴图
+        if (el.material.transmissionMap) el.material.transmissionMap = null;
+        if (el.material.transmission && el.material.transmission > 0) el.material.transmission = 0;
         // 透明材质|带贴图材质
         if ((el.material.transparent && el.material.opacity < 1.0) || el.material._hasMap()) {
           const geo = el.geometry.clone().applyMatrix4(el.matrixWorld);
