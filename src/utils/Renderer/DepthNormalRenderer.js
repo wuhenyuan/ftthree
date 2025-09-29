@@ -195,7 +195,8 @@ export default class DepthNormalRenderer extends EventDispatcher {
       if (
         (objectMaterial.displacementMap && objectMaterial.displacementScale !== 0) ||
         (objectMaterial.alphaMap && objectMaterial.alphaTest > 0) ||
-        (objectMaterial.map && objectMaterial.alphaTest > 0)
+        (objectMaterial.map && objectMaterial.alphaTest > 0) ||
+        objectMaterial.side === BackSide
       ) {
         const key = objectMaterial.uuid;
 
@@ -243,12 +244,6 @@ export default class DepthNormalRenderer extends EventDispatcher {
       if (result.uniforms.uOutputNormal.value !== outputNormal) {
         result.uniforms.uOutputNormal.value = outputNormal;
         result.uniformsNeedUpdate = true;
-      }
-
-      const isBackSide = result.side === BackSide;
-      if (_currentIsBackSide !== isBackSide) {
-        _currentIsBackSide = isBackSide;
-        result.needsUpdate = true;
       }
 
       return result;
