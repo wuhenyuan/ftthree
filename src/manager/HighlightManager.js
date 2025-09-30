@@ -66,15 +66,24 @@ void main() {
   #include <fog_fragment>
 }`;
 
-function createSidePlanes(box) {
+function createSidePlanes(box, options = {}) {
   const size = _size.copy(box.getSize(new Vector3()));
-  if (!size.x || !size.z || !size.y) {
+  if (!size.x || !size.z) {
     return [];
   }
   const { min, max } = box;
+  const { top, bottom } = options;
+
+  let bottomY = bottom ?? min.y;
+  let topY = top ?? max.y;
+  if (topY < bottomY) {
+    const temp = topY;
+    topY = bottomY;
+    bottomY = temp;
+  }
 
   const widthX = Math.max(size.x, Number.EPSILON);
-  const heightY = Math.max(size.y, Number.EPSILON);
+  const heightY = Math.max(topY - bottomY, Number.EPSILON);
   const depthZ = Math.max(size.z, Number.EPSILON);
 
   const buildFace = (axis, isPositive) => {
@@ -89,42 +98,42 @@ function createSidePlanes(box) {
       const z = isPositive ? max.z : min.z;
       if (isPositive) {
         vertices.push(
-          [min.x, min.y, z],
-          [max.x, min.y, z],
-          [max.x, max.y, z],
-          [min.x, min.y, z],
-          [max.x, max.y, z],
-          [min.x, max.y, z]
+          [min.x, bottomY, z],
+          [max.x, bottomY, z],
+          [max.x, topY, z],
+          [min.x, bottomY, z],
+          [max.x, topY, z],
+          [min.x, topY, z]
         );
       } else {
         vertices.push(
-          [min.x, min.y, z],
-          [min.x, max.y, z],
-          [max.x, max.y, z],
-          [min.x, min.y, z],
-          [max.x, max.y, z],
-          [max.x, min.y, z]
+          [min.x, bottomY, z],
+          [min.x, topY, z],
+          [max.x, topY, z],
+          [min.x, bottomY, z],
+          [max.x, topY, z],
+          [max.x, bottomY, z]
         );
       }
     } else if (axis === 'x') {
       const x = isPositive ? max.x : min.x;
       if (isPositive) {
         vertices.push(
-          [x, min.y, max.z],
-          [x, max.y, max.z],
-          [x, max.y, min.z],
-          [x, min.y, max.z],
-          [x, max.y, min.z],
-          [x, min.y, min.z]
+          [x, bottomY, max.z],
+          [x, topY, max.z],
+          [x, topY, min.z],
+          [x, bottomY, max.z],
+          [x, topY, min.z],
+          [x, bottomY, min.z]
         );
       } else {
         vertices.push(
-          [x, min.y, min.z],
-          [x, max.y, min.z],
-          [x, max.y, max.z],
-          [x, min.y, min.z],
-          [x, max.y, max.z],
-          [x, min.y, max.z]
+          [x, bottomY, min.z],
+          [x, topY, min.z],
+          [x, topY, max.z],
+          [x, bottomY, min.z],
+          [x, topY, max.z],
+          [x, bottomY, max.z]
         );
       }
     } else {
@@ -141,7 +150,7 @@ function createSidePlanes(box) {
       positions[index * 3 + 2] = vz;
 
       let u = 0;
-      const v = (vy - min.y) / heightY;
+      const v = (vy - bottomY) / heightY;
 
       if (axis === 'z') {
         const normalized = (vx - min.x) / widthX;
@@ -179,13 +188,16 @@ export default class HighlightManager {
     this._highlightMaterial = null;
     this._highlightSpeed = 0;
     this._animationKey = null;
+    this._activeProxies = [];
     this._style = {
       color: '#ffffff',
       opacity: 1,
       speed: 0,
       direction: 0,
       map: undefined,
-      alphaMap: undefined
+      alphaMap: undefined,
+      top: undefined,
+      bottom: undefined
     };
   }
 
@@ -198,6 +210,8 @@ export default class HighlightManager {
    * @param {number} [opt.direction] - Flow direction index 0-3.
    * @param {string} [opt.map] - Diffuse map url.
    * @param {string} [opt.alphaMap] - Alpha map url.
+   * @param {number} [opt.top] - Global top Y alignment.
+   * @param {number} [opt.bottom] - Global bottom Y alignment.
    */
   async setHighlightStyle(opt = {}) {
     const material = this._ensureMaterial();
@@ -209,6 +223,8 @@ export default class HighlightManager {
     if (opt.direction !== undefined) this._style.direction = opt.direction;
     if (opt.map !== undefined) this._style.map = opt.map;
     if (opt.alphaMap !== undefined) this._style.alphaMap = opt.alphaMap;
+    if (opt.top !== undefined) this._style.top = opt.top;
+    if (opt.bottom !== undefined) this._style.bottom = opt.bottom;
 
     if (this._style.color !== prevStyle.color) material.uniforms.color.value.set(this._style.color);
     if (this._style.opacity !== prevStyle.opacity)
@@ -230,6 +246,10 @@ export default class HighlightManager {
         : _fallbackTexture;
       material.uniforms.alphaMap.value = alphaMapTexture;
       material.uniforms.transparent.value = Boolean(this._style.alphaMap);
+    }
+
+    if (this._style.top !== prevStyle.top || this._style.bottom !== prevStyle.bottom) {
+      await this._refreshHighlightGeometry();
     }
 
     this._highlightSpeed = this._style.speed;
@@ -285,13 +305,15 @@ export default class HighlightManager {
     if (!Array.isArray(proxies)) proxies = [proxies];
     const valid = proxies.filter(Boolean);
     if (!valid.length) {
+      this._activeProxies = [];
       this.clearObjectsHighLight();
       return null;
     }
 
+    this._activeProxies = valid.slice();
+
     const material = this._ensureMaterial();
-    const planeGeometries = [];
-    const proxyIds = valid.map(proxy => proxy?.id).filter(Boolean);
+    const proxyIds = this._activeProxies.map(proxy => proxy?.id).filter(Boolean);
     const proxyKey = proxyIds.slice().sort().join('|');
 
     if (this._activeProxyKey === proxyKey && this._highlightMesh) {
@@ -304,29 +326,12 @@ export default class HighlightManager {
       return this._highlightMesh;
     }
 
-    valid.forEach(proxy => {
-      const node = proxy?.node;
-      if (!node) return;
-
-      const target = node.proxyGroup || node;
-      target.updateMatrixWorld(true);
-      if (!target.boxLocal || target.boxLocal.isEmpty()) {
-        ObjectUtils.utilsSetBoxLocal(target);
-      }
-      const box = target.boxLocal.clone().applyMatrix4(target.matrixWorld);
-      if (!box.isEmpty()) {
-        const planes = createSidePlanes(box);
-        const merged = mergeBufferGeometries(planes, true);
-        if (merged) planeGeometries.push(merged);
-      }
-    });
-
-    if (!planeGeometries.length) {
+    const mergedGeometry = this._createMergedGeometry(this._activeProxies);
+    if (!mergedGeometry) {
       this.clearObjectsHighLight();
       return null;
     }
 
-    const mergedGeometry = mergeBufferGeometries(planeGeometries, true);
     if (!this._highlightMesh) {
       this._highlightMesh = new Mesh(mergedGeometry, material);
       this._highlightMesh.name = 'HighlightMergedMesh';
@@ -387,5 +392,43 @@ export default class HighlightManager {
       this._animationKey = null;
     }
     this._activeProxyKey = null;
+  }
+
+  async _refreshHighlightGeometry() {
+    if (!this._activeProxies.length || !this._highlightMesh) return;
+    const mergedGeometry = this._createMergedGeometry(this._activeProxies);
+    if (mergedGeometry) {
+      this._highlightMesh.geometry.dispose();
+      this._highlightMesh.geometry = mergedGeometry;
+    }
+  }
+
+  _createMergedGeometry(proxies) {
+    const planeGeometries = [];
+    proxies.forEach(proxy => {
+      const node = proxy?.node;
+      if (!node) return;
+
+      const target = node.proxyGroup || node;
+      target.updateMatrixWorld(true);
+      if (!target.boxLocal || target.boxLocal.isEmpty()) {
+        ObjectUtils.utilsSetBoxLocal(target);
+      }
+      const box = target.boxLocal.clone().applyMatrix4(target.matrixWorld);
+      if (!box.isEmpty()) {
+        const planes = createSidePlanes(box, {
+          top: this._style.top,
+          bottom: this._style.bottom
+        });
+        const merged = mergeBufferGeometries(planes, true);
+        if (merged) planeGeometries.push(merged);
+      }
+    });
+
+    if (!planeGeometries.length) {
+      return null;
+    }
+
+    return mergeBufferGeometries(planeGeometries, true);
   }
 }
