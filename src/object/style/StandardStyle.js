@@ -1223,6 +1223,29 @@ export default class StandardStyle extends MaterialStyle {
     });
   }
 
+  computeTextureOffset(texture, worldOffsetX, worldOffsetY, rotationOverride = null) {
+    const offsetX = BaseUtils.isValid(worldOffsetX) ? worldOffsetX : 0;
+    const offsetY = BaseUtils.isValid(worldOffsetY) ? worldOffsetY : 0;
+
+    if ((!offsetX && !offsetY) || !texture) {
+      return { x: offsetX, y: offsetY };
+    }
+
+    const rotation = BaseUtils.isValid(rotationOverride) ? rotationOverride : texture.rotation || 0;
+
+    if (!rotation || Math.abs(rotation) <= Number.EPSILON) {
+      return { x: offsetX, y: offsetY };
+    }
+
+    const cos = Math.cos(rotation);
+    const sin = Math.sin(rotation);
+
+    return {
+      x: offsetX * cos + offsetY * sin,
+      y: -offsetX * sin + offsetY * cos
+    };
+  }
+
   /**
    * @description 设置/获取模型贴图X方向动画偏移系数
    * @param {number} value - 偏移系数
@@ -1529,7 +1552,17 @@ export default class StandardStyle extends MaterialStyle {
 
               // 应用偏移动画
               if (that._xMapAnimationFactor || that._yMapAnimationFactor) {
-                material[key].offset.set(that.xTotal, that.yTotal);
+                const rotation =
+                  that._mapRotationAnimationFactor && BaseUtils.isValid(that.rotationTotal)
+                    ? that.rotationTotal
+                    : material[key].rotation || 0;
+                const { x: offsetX, y: offsetY } = that.computeTextureOffset(
+                  material[key],
+                  that.xTotal,
+                  that.yTotal,
+                  rotation
+                );
+                material[key].offset.set(offsetX, offsetY);
               }
 
               // 应用旋转动画
