@@ -16,15 +16,11 @@ import {
   Layers,
   ShaderMaterial,
   MeshBasicMaterial,
-  BackSide,
-  FrontSide,
-  DoubleSide
+  BackSide
 } from 'three';
 import { Layers as LayerEnum } from '../../enum';
 import { _onAfterRender } from '../sky/const';
 import depthNormalShader from './depthNormalShader';
-
-const shadowSide = { [FrontSide]: BackSide, [BackSide]: FrontSide, [DoubleSide]: DoubleSide };
 
 const depthShader = {
   uniforms: {
@@ -50,11 +46,10 @@ const RENDER_MODE = {
   Custom: 4
 };
 
+// 覆盖颜色，应该只需要确实对应的side
 const occlusionMaterial = new MeshBasicMaterial({
   color: 0xffffff
 });
-
-let _currentIsBackSide = false;
 
 export default class DepthNormalRenderer extends EventDispatcher {
   constructor(scene, camera, renderer, app) {
@@ -118,7 +113,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this._normalMaterialCache = {};
     this._mrtMaterialCache = {};
     this._overrideMaterialCache = {};
-    this.currentMaterial = this._depthMaterialCache;
+    this.currentmaterialCache = this._depthMaterialCache;
     const { size } = this.app;
     this.normalLayer = new Layers();
     this.normalLayer.set(LayerEnum.ao);
@@ -127,7 +122,9 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this.bindOnBeforeRender(this.baseDepthMaterial);
     this.bindGetCurrentMaterial(this.baseDepthMaterial);
 
-    this.bindNormalGetCurrentMaterial(this.baseNormalMaterial);
+    this.bindGetNormalCurrentMaterial(this.baseNormalMaterial);
+    this.bindMaterialDoubleSide(this.baseNormalMaterial);
+    this.bindMaterialDoubleSide(this.baseDepthMaterial);
   }
 
   set enabled(value) {
@@ -159,29 +156,31 @@ export default class DepthNormalRenderer extends EventDispatcher {
     return this._enableNormal;
   }
 
-  bindNormalGetCurrentMaterial(material) {
+  bindGetNormalCurrentMaterial(material) {
     const that = this;
     material.getCurrentMaterial = object => {
       let result = that.baseNormalMaterial;
       const objectMaterial = object.material;
-
       if (!that.normalLayer.test(object.layers)) {
         result = occlusionMaterial;
       }
-
-      if (result.side !== objectMaterial.side) {
-        result.side = objectMaterial.side;
-        const isBackSide = objectMaterial.side === BackSide;
-        // 会更新宏 FLIP_SIDED
-        if (_currentIsBackSide !== isBackSide) {
-          _currentIsBackSide = isBackSide;
-          result.needsUpdate = true;
+      if (objectMaterial.side === BackSide) {
+        const key = objectMaterial.uuid;
+        let cachedMaterial = this.currentmaterialCache[key];
+        if (cachedMaterial === undefined) {
+          cachedMaterial = material.clone();
+          this.currentmaterialCache[key] = cachedMaterial;
         }
+        result = cachedMaterial;
       }
-
-      // result.uniformsNeedUpdate = true;
-
+      result.side = objectMaterial.side;
       return result;
+    };
+  }
+
+  bindMaterialDoubleSide(material) {
+    material.onBeforeCompile = (parameters, renderer) => {
+      parameters.doubleSided = true;
     };
   }
 
@@ -342,7 +341,6 @@ export default class DepthNormalRenderer extends EventDispatcher {
     const { renderer } = this;
     // this.scene.overrideMaterial = this.baseDepthMaterial;
     this.scene.overrideMaterial = this.currentMaterial;
-
     // if (this.uniforms) {
     //   this.uniforms.nearClip.value = this.camera.near;
     //   this.uniforms.farClip.value = this.camera.far;
@@ -537,7 +535,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
     height *= this._pixelRatio;
     this._widht = width;
     this._height = height;
-    console.log(width, height);
+    // console.log(width, height);
     this._depthOnlyRT.setSize(width, height);
     this._normalOnlyRT.setSize(width, height);
     this._depthNormalMRT?.setSize(width, height);
