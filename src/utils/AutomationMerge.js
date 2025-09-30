@@ -256,6 +256,7 @@ export default class AutomationMerge {
     // 无颜色贴图的数据
     let noneMaptransferData = [];
     let aoMap = null;
+    let aoMapChannel = -1;
     // 非共享ao贴图时 移除ao
     let isRetainAo = true;  
     let noneMapUserData = [];
@@ -273,8 +274,16 @@ export default class AutomationMerge {
 
     object3d.traverse(el => {
       if (el.isMesh) {
+        // 关闭顶点颜色
+        el.material.vertexColors = false;
+        // 删除透射贴图
+        if (el.material.transmissionMap) el.material.transmissionMap = null;
+        if (el.material.transmission && el.material.transmission > 0) el.material.transmission = 0;
         // 透明材质|带贴图材质
         if ((el.material.transparent && el.material.opacity < 1.0) || el.material._hasMap()) {
+          this.deleteAttribute(el.geometry, `color`);
+          this.deleteAttribute(el.geometry, `texcoord`);
+
           const geo = el.geometry.clone().applyMatrix4(el.matrixWorld);
           const cacheKey = this.getMaterialKey(el.material);
           if (!texturedOrTransparentGeometries.has(cacheKey))
@@ -286,6 +295,7 @@ export default class AutomationMerge {
 
           this.deleteUvAttribute(el.material, geo);
 
+
           if (el.material._hasMap() && !geo.hasAttribute(`uv`)) {
             geo.setAttribute(
               'uv',
@@ -293,21 +303,10 @@ export default class AutomationMerge {
             );
           }
         } else if (!el.material.map) {
+          this.deleteUvAttribute(el.material, el.geometry);
           // 无贴图对象
           const [transferList2, transferData2] = saveTransferData(
-            el.geometry.clone().applyMatrix4(el.matrixWorld),
-            {
-              position: true,
-              normal: true,
-              uv: false,
-              uv1: true,
-              uv2: true,
-              index: true,
-              uvTransform: true,
-              color: true,
-              atlasmetalrough: true,
-              mergeid: true
-            }
+            el.geometry.clone().applyMatrix4(el.matrixWorld)
           );
           // 添加可转换数据
           transferList2.forEach(el2 => {
@@ -342,7 +341,10 @@ export default class AutomationMerge {
             if (aoMap && aoMap.source.id !== el.material.aoMap.source.id) { 
               isRetainAo = false;
             }
-            aoMap = el.material.aoMap;
+            if (!aoMap) {
+              aoMap = el.material.aoMap;
+            }
+            
             transferData2.hasAoMap = true;
             transferData2.aoChannel = el.material.aoMap.channel;
             transferData2.aoMapIntensity = el.material.aoMapIntensity;
@@ -371,7 +373,7 @@ export default class AutomationMerge {
     // if ((sides[2] && sides[0] && (sides[2] < sides[0])) || !sides[2]) {
     //   side = 0;
     // }
-    if (isRetainAo) aoMap = null;
+    if (!isRetainAo) aoMap = null;
 
     if (aoMap) {
       const channel = aoMap.channel || 0;
@@ -395,6 +397,7 @@ export default class AutomationMerge {
         el.uv = null;
         el.uv1 = null;
         el.uv2 = null;
+        el.uv3 = null;
       });
     }
 
@@ -500,6 +503,17 @@ export default class AutomationMerge {
       }
       if (geometry.hasAttribute(`uv${i}`) && !channels.includes(i)) {
         geometry.deleteAttribute(`uv${i}`);
+      }
+    }
+  }
+
+  static deleteAttribute(geometry, attributeName) {
+     for (let i = 0; i < 4; i++) {
+      if (i === 0 && geometry.hasAttribute(attributeName)) {
+        geometry.deleteAttribute(attributeName);
+      }
+      if (geometry.hasAttribute(`${attributeName}_${i}`)) {
+        geometry.deleteAttribute(`${attributeName}_${i}`);
       }
     }
   }

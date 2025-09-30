@@ -27,7 +27,7 @@ export default class LayerProxy extends BaseProxy {
     //     }
     //   }
     // }  
-
+    const { sceneInitializing } = this.app;
     let objectArray = object;
     if (!BaseUtils.isArray(object)) {
       objectArray = [object];
@@ -39,8 +39,10 @@ export default class LayerProxy extends BaseProxy {
       
       if (obj.node && this.node) {
         if (this.node.isGroupNode) {
-          this.node.add(obj.node, i === objectArray.length - 1);
+          // group
+          this.node.add(obj.node, i === objectArray.length - 1 && !sceneInitializing);
         } else {
+          // layer
           this.node.add(obj.node);
         }
         
