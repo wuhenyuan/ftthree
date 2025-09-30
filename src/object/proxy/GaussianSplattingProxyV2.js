@@ -2,7 +2,9 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-shadow */
 /* eslint-disable no-undef */
-import { Box3, Euler, Group } from 'three';
+import { Box3, Euler, Group, MathUtils, Sphere, Vector3 } from 'three';
+import { EPS } from '../../constants';
+import createTween from '../../animation/TweenTool';
 import { dyno } from '@ft/gaussian-splatting';
 import BaseProxy from './BaseProxy';
 import { ProxyMappingType } from '../../enum';
@@ -20,6 +22,8 @@ export default class GaussianSplattingProxy extends BaseProxy {
     this.animationKey = `${this.constructor.type}_Update_${this.uuid.toLocaleUpperCase()}`;
     this.lastRotation = new Euler();
     this.octreeBoxesHelper = new Group();
+    this.activeCamera = app.activeCamera;
+    this.cameraController = app.camera;
     this.app.scene.add(this.octreeBoxesHelper);
     this.animateT = dyno.dynoFloat(0);
     this.app.animationManager.regist(this.animationKey, this.update.bind(this));
@@ -198,6 +202,140 @@ export default class GaussianSplattingProxy extends BaseProxy {
     }
 
     return splatMesh;
+  }
+
+  // 根据高斯包围盒调整相机与模型(资产预览专用)
+  adjustCameraByBoundingBox() {
+    if (!this.node?.model) return;
+
+    const gaussian = this.node.model;
+    const subTrees = gaussian.baseSplatTree?.subTrees;
+    if (!subTrees || !subTrees.length) return;
+
+    const boundingBox = new Box3();
+    const tempMin = new Vector3();
+    const tempMax = new Vector3();
+
+    const computeBoundingBox = target => {
+      gaussian.updateMatrixWorld(true);
+      target.makeEmpty();
+      let hasData = false;
+
+      subTrees.forEach(tree => {
+        const { sceneMin, sceneMax } = tree;
+        if (!sceneMin || !sceneMax) return;
+
+        tempMin.set(sceneMin.x, sceneMin.y, sceneMin.z).applyMatrix4(gaussian.matrixWorld);
+        tempMax.set(sceneMax.x, sceneMax.y, sceneMax.z).applyMatrix4(gaussian.matrixWorld);
+        target.expandByPoint(tempMin);
+        target.expandByPoint(tempMax);
+        hasData = true;
+      });
+
+      return hasData && !target.isEmpty();
+    };
+
+    const originalBox = new Box3();
+    if (!computeBoundingBox(originalBox)) return;
+
+    const originalSize = originalBox.getSize(new Vector3());
+    const maxDimension = Math.max(originalSize.x, originalSize.y, originalSize.z) || 1;
+    const previewSize = 100;
+    const scaleFactor = previewSize / maxDimension;
+
+    const previousScale = this.node.scale.clone();
+    this.node.scale.setScalar(scaleFactor);
+    this.node.updateMatrixWorld(true);
+    gaussian.updateMatrixWorld(true);
+
+    if (!computeBoundingBox(boundingBox)) {
+      this.node.scale.copy(previousScale);
+      this.node.updateMatrixWorld(true);
+      gaussian.updateMatrixWorld(true);
+      return;
+    }
+
+    const padding = 1.2;
+    const paddedSize = boundingBox.getSize(new Vector3()).multiplyScalar(padding);
+    const sphere = boundingBox.getBoundingSphere(new Sphere());
+    if (!sphere) return;
+
+    const center = sphere.center.clone();
+    const radius = (sphere.radius || 1) * padding;
+
+    this.node.scale.copy(previousScale);
+    this.node.updateMatrixWorld(true);
+    gaussian.updateMatrixWorld(true);
+
+    const camera = this.activeCamera;
+    if (!camera) return;
+
+    const controls = this.cameraController?.controls;
+
+    let distance = radius;
+    if (camera.isPerspectiveCamera) {
+      const verticalFov = MathUtils.degToRad(camera.fov || 50);
+      const aspect = camera.aspect || 1;
+      const horizontalFov = Math.atan(Math.tan(verticalFov / 2) * aspect) * 2;
+      const vertical = radius / Math.tan(verticalFov / 2);
+      const horizontal = radius / Math.tan(horizontalFov / 2);
+      distance = Math.max(vertical, horizontal);
+    } else if (camera.isOrthographicCamera) {
+      const halfWidth = paddedSize.x / 2;
+      const halfHeight = paddedSize.y / 2;
+      camera.left = -halfWidth;
+      camera.right = halfWidth;
+      camera.top = halfHeight;
+      camera.bottom = -halfHeight;
+      camera.updateProjectionMatrix();
+      distance = paddedSize.z / 2 + radius;
+    } else {
+      distance = Math.max(radius * 2, paddedSize.length());
+    }
+
+    const direction = new Vector3();
+    if (controls?.target) {
+      direction.copy(camera.position).sub(controls.target);
+    } else {
+      direction.set(0, 0, 1).applyQuaternion(camera.quaternion);
+    }
+
+    if (!direction.lengthSq() || direction.lengthSq() < EPS) {
+      direction.set(0, 0, 1);
+    }
+
+    direction.normalize();
+
+    const newPosition = center.clone().add(direction.multiplyScalar(distance || radius || 100));
+
+    if (this._scaleTween) {
+      this._scaleTween.stop();
+      this._scaleTween = null;
+    }
+
+    const startValue = previousScale.x || scaleFactor;
+    const scaleState = { value: startValue };
+
+    this._scaleTween = createTween(scaleState, { value: scaleFactor }, 600, 0)
+      .onUpdate(state => {
+        this.node.scale.setScalar(state.value);
+        this.node.updateMatrixWorld(true);
+        gaussian.updateMatrixWorld(true);
+      })
+      .onComplete(() => {
+        this.node.scale.setScalar(scaleFactor);
+        this.node.updateMatrixWorld(true);
+        gaussian.updateMatrixWorld(true);
+        this._scaleTween = null;
+      })
+      .start();
+
+    this.cameraController.phiAngleLimitRange = [0, 90];
+    this.cameraController.flyTo({
+      position: newPosition.toArray(),
+      target: center.toArray(),
+      time: 0.8
+    });
   }
 
   /**
