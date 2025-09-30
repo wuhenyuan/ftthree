@@ -328,11 +328,11 @@ export default class Fogs extends MaterialPluginBase {
                       
                       // 计算主要雾的衰减，指数形式
                       float Exponent = max(MIN_FOG_THRESHOLD, ExponentialFogParameters.y * 0.01 * (ExclusionIntersectionY-ExponentialFogParameters3.y));
-                      RayOriginTerms = ExponentialFogParameters3.x * exp2(-Exponent);
+                      RayOriginTerms = ExponentialFogParameters.x * exp2(-Exponent);
                       
                       // 计算次要雾的衰减，指数形式
                       float ExponentSecond = max(MIN_FOG_THRESHOLD, ExponentialFogParameters2.y * 0.01 * (ExclusionIntersectionY - ExponentialFogParameters2.w));
-                      RayOriginTermsSecond = ExponentialFogParameters2.z * exp2(-ExponentSecond);
+                      RayOriginTermsSecond = ExponentialFogParameters2.x * exp2(-ExponentSecond);
                   }
 
                   // 主要雾高度衰减
