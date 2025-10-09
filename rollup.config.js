@@ -20,9 +20,7 @@ export default {
   plugins: [
     // 1️⃣ alias 放在最前面
     alias({
-      entries: [
-        { find: '@three', replacement: path.resolve(__dirname, 'node_modules/three') },
-      ]
+      entries: [{ find: '@three', replacement: path.resolve(__dirname, 'node_modules/three') }]
     }),
     resolve({
       browser: true,
@@ -47,8 +45,9 @@ export default {
   output: {
     format: 'umd',
     name: 'ftThree',
-    file: 'build/ftthree.js',
-    // sourcemap: true
+    // file: 'build/ftthree.js',
+    file: '../cloud-bi/public/cdn/fte/ftthree.js',
+    sourcemap: true
   }
   //   output: {
   //   format: 'esm',

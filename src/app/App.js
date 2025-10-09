@@ -34,7 +34,8 @@ import {
   TransformController,
   NodeTransformAnimationControls,
   MapCoordControls,
-  IndustrialModelController
+  IndustrialModelController,
+  ExplosionController
 } from '../controlls';
 import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
@@ -492,6 +493,8 @@ class App {
     this.nodeTransformAnimation = new NodeTransformAnimationControls(this);
 
     this.industrialModelController = new IndustrialModelController(this);
+
+    this.explosionController = new ExplosionController(this);
 
     // setTimeout(() => {
     //   this.camera.position = [300, 300, 300];

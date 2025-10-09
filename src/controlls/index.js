@@ -5,6 +5,7 @@ import NodeTransformAnimationControls from './NodeTransformAnimationControls';
 import FirstPersonCameraController from './FirstPersonCameraController';
 import MapCoordControls from './MapCoordControls';
 import IndustrialModelController from './IndustrialModelController';
+import ExplosionController from './ExplosionController';
 
 export {
   CameraController,
@@ -13,5 +14,6 @@ export {
   FirstPersonCameraController,
   MapCoordControls,
   IndustrialModelController,
-  OrbitControls
+  OrbitControls,
+  ExplosionController
 };
