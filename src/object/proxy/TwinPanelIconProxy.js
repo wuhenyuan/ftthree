@@ -14,6 +14,13 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
   }
 
   removeNode(...agrs) {
+    if (this.node.componentDom) {
+      if (this.node.componentDom.parentNode) {
+        this.node.componentDom.parentNode.remove();
+      } else {
+        this.node.componentDom.remove();
+      }
+    }
     this.node.componentDom = null;
     super.removeNode(...agrs);
   }
