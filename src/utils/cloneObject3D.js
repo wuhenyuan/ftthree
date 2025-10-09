@@ -93,6 +93,12 @@ function setCloneMaterialLookup(cloneMaterialLookup, material) {
     // console.log('所需材质已被克隆');
     return;
   }
+  if (material.name.includes('金属_白')) {
+    material.color.set('#ffffff');
+    material.metalness = 0;
+    material.roughness = 1;
+    material.needsUpdate = true;
+  }
 
   material.forceSinglePass = true;
   cloneMaterialLookup.set(material, cloneMaterial(material));
@@ -175,7 +181,7 @@ export default function cloneObject3D(source, preserveUUIDs) {
           }
 
           clonedNode._parent = clonedNode.parent;
-          clonedNode._getDefaultMaterial();  // add default
+          clonedNode._getDefaultMaterial(); // add default
         }
       });
     }
@@ -201,7 +207,6 @@ export default function cloneObject3D(source, preserveUUIDs) {
   dels.forEach(el => {
     if (el.removeFromParent) el.removeFromParent();
   });
-
 
   cloneLookup.clear();
   cloneUUIDLookup.clear();
