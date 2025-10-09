@@ -1,4 +1,5 @@
 import {
+  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   Color,
@@ -34,36 +35,30 @@ void main() {
 }`;
 
 const fragmentShader = `precision lowp float;
-precision lowp int;
-#include <fog_pars_fragment>
-uniform float time;
-uniform sampler2D map;
-uniform sampler2D alphaMap;
-uniform float opacity;
-uniform float repeatX;
-uniform float direction;
-uniform vec3 color;
-uniform bool transparent;
-uniform bool useFallback;
-varying vec2 vUv;
-void main() {
-  vec2 uv = vUv;
-  uv.x *= repeatX;
-  vec2 sampleUv = uv;
-  if(direction == 0.) sampleUv.y = uv.y - time;
-  else if(direction == 1.) sampleUv.x = uv.x + time;
-  else if(direction == 2.) sampleUv.x = uv.x - time;
-  else if(direction == 3.) sampleUv.y = uv.y + time;
-  vec4 baseColor = useFallback ? vec4(1.0) : texture2D(map, sampleUv);
-  baseColor.rgb *= color;
-  baseColor.a *= opacity;
-  if(transparent){
-    vec3 texColor = texture2D(alphaMap, vUv).rgb;
-    float alpha = texColor.r * 0.2126 + texColor.g * 0.7152 + texColor.b * 0.0722;
-    baseColor.a *= alpha;
-  }
-  gl_FragColor = baseColor;
-  #include <fog_fragment>
+    precision lowp int;
+    #include <fog_pars_fragment>
+    uniform float time;
+    uniform sampler2D map;
+    uniform sampler2D alphaMap;
+    uniform float opacity;
+    uniform float repeatX;
+    uniform float direction;
+    uniform vec3 color;
+    uniform bool transparent;
+    varying vec2 vUv;
+
+    void main() {
+        vec2 uv = vUv;
+        uv.x *= repeatX;
+        if(direction == 0.){gl_FragColor=texture2D(map, vec2(uv.x, (uv.y - time)));}
+        else if(direction==1.){gl_FragColor = texture2D(map, vec2((uv.x + time), uv.y));}
+        else if(direction==2.){gl_FragColor = texture2D(map, vec2((uv.x - time), uv.y));}
+        else if(direction==3.){gl_FragColor = texture2D(map, vec2(uv.x, (uv.y + time)));}
+        gl_FragColor.rgb *= color;
+        gl_FragColor.a *= opacity;
+        vec3 tex1Color = vec3(texture2D(alphaMap, vUv));
+        if(transparent){gl_FragColor.a *= (tex1Color.x*0.2126+tex1Color.y*0.7152+tex1Color.z*0.0722);}
+        #include <fog_fragment>
 }`;
 
 function createSidePlanes(box, options = {}) {
@@ -282,16 +277,14 @@ export default class HighlightManager {
           transparent: { value: false },
           useFallback: { value: true }
         },
+        blending: AdditiveBlending,
         vertexShader,
         fragmentShader,
         transparent: true,
         depthWrite: false,
+        depthTest: true,
         side: DoubleSide
       });
-      this._highlightMaterial.depthTest = false;
-      this._highlightMaterial.polygonOffset = true;
-      this._highlightMaterial.polygonOffsetFactor = -1;
-      this._highlightMaterial.polygonOffsetUnits = -1;
     }
     return this._highlightMaterial;
   }
