@@ -256,9 +256,9 @@ export default class AutomationMerge {
     // 无颜色贴图的数据
     let noneMaptransferData = [];
     let aoMap = null;
-    let aoMapChannel = -1;
+    // const aoMapChannel = -1;
     // 非共享ao贴图时 移除ao
-    let isRetainAo = true;  
+    let isRetainAo = true;
     let noneMapUserData = [];
     const texturedOrTransparentGeometries = new Map();
     let transferList = [];
@@ -274,6 +274,12 @@ export default class AutomationMerge {
 
     object3d.traverse(el => {
       if (el.isMesh) {
+        if (el.material.name.includes('金属_白')) {
+          el.material.color.set('#ffffff');
+          el.material.metalness = 0;
+          el.material.roughness = 1;
+          el.material.needsUpdate = true;
+        }
         // 关闭顶点颜色
         el.material.vertexColors = false;
         // 删除透射贴图
@@ -294,7 +300,6 @@ export default class AutomationMerge {
           texturedOrTransparentGeometries.get(cacheKey).geometries.push(geo);
 
           this.deleteUvAttribute(el.material, geo);
-
 
           if (el.material._hasMap() && !geo.hasAttribute(`uv`)) {
             geo.setAttribute(
@@ -338,13 +343,13 @@ export default class AutomationMerge {
           transferData2.aoMapIntensity = 0;
           // 记录aoMap信息
           if (el.material._hasAoMap()) {
-            if (aoMap && aoMap.source.id !== el.material.aoMap.source.id) { 
+            if (aoMap && aoMap.source.id !== el.material.aoMap.source.id) {
               isRetainAo = false;
             }
             if (!aoMap) {
               aoMap = el.material.aoMap;
             }
-            
+
             transferData2.hasAoMap = true;
             transferData2.aoChannel = el.material.aoMap.channel;
             transferData2.aoMapIntensity = el.material.aoMapIntensity;
@@ -377,7 +382,7 @@ export default class AutomationMerge {
 
     if (aoMap) {
       const channel = aoMap.channel || 0;
-      noneMaptransferData.forEach(el => { 
+      noneMaptransferData.forEach(el => {
         if (channel === 0 && !el.uv) {
           el.uv = {
             array: new Float32Array(el.position.count * 2).fill(0),
@@ -386,14 +391,14 @@ export default class AutomationMerge {
           };
         } else if (!el[`uv${channel}`]) {
           el[`uv${channel}`] = {
-            array: new Float32Array(el.position.count * 2).fill(0), 
+            array: new Float32Array(el.position.count * 2).fill(0),
             count: el.position.count,
             itemSize: 2
           };
         }
       });
     } else {
-      noneMaptransferData.forEach(el => { 
+      noneMaptransferData.forEach(el => {
         el.uv = null;
         el.uv1 = null;
         el.uv2 = null;
@@ -485,7 +490,6 @@ export default class AutomationMerge {
   }
 
   static deleteUvAttribute(material, geometry) {
-
     const channels = [];
     if (material._hasMap()) {
       const { channel } = material.map;
@@ -508,7 +512,7 @@ export default class AutomationMerge {
   }
 
   static deleteAttribute(geometry, attributeName) {
-     for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 4; i++) {
       if (i === 0 && geometry.hasAttribute(attributeName)) {
         geometry.deleteAttribute(attributeName);
       }

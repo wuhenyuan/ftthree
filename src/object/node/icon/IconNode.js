@@ -486,6 +486,10 @@ export default class IconNode extends BaseNode {
     const css3d = new CSS3DObject(element);
 
     if (css3d) {
+      if (this.css3d) {
+        this.remove(this.css3d);
+        this.css3d = null;
+      }
       this.css3d = css3d;
       this.add(css3d);
 
