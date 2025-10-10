@@ -1546,76 +1546,316 @@ class ExplosionController extends BaseController {
   }
 
   /**
-   * 发送子节点爆炸前的事件通知
+   * 计算 level 爆炸的标牌位置
+   * 每个 item 的标牌位置为 (center.x, center.y - globalRadius, z)
    *
    * @private
-   * @param {Array<object>} itemsWithPositions - 包含目标位置的条目数组 [{item, targetPosition}] 或普通条目数组。
-   * @param {boolean} explodeChildren - 是否爆炸子节点。
-   * @param {object} centerItem - 留在中心的节点（本身节点）。
+   * @param {Array<object>} itemsWithPositions - 包含目标位置的条目数组。
+   * @param {object} centerItem - 上一层组（本身节点）。
+   * @param {THREE.Vector3} centerPosition - centerItem 的世界位置。
+   * @returns {Array<object>} 标牌位置信息数组。
    */
-  _emitUpdateTwinPanelIcon(itemsWithPositions, explodeChildren = false, centerItem = null) {
-    if (!itemsWithPositions || itemsWithPositions.length === 0) return;
-    if (!explodeChildren) return; // 只在爆炸子节点时发送事件
+  _computeLevelPanelPositions(itemsWithPositions, centerItem, centerPosition) {
+    const alignedZ = centerPosition.z;
+    const globalRadius = this.globalRadius || 1;
+    const panelData = [];
 
-    // 收集所有 items 的信息
-    const data = itemsWithPositions
+    // 收集所有子节点信息
+    const childrenData = itemsWithPositions
       .map(itemData => {
-        // 兼容两种格式：{item, targetPosition} 或直接是 item
         const { item = itemData, targetPosition } = itemData.item
           ? itemData
           : { item: itemData, targetPosition: null };
 
         if (!item || !item.object) return null;
 
-        const node = item.object;
-        const nodeId = node.name;
-        const pid = node.userData?.__pId;
-        const proxy = pid ? this.app.objects.getObjectById(pid) : null;
-
-        // 使用目标位置（如果有）或当前位置
-        let position;
+        // 获取 item 的中心位置
+        let itemCenter;
         if (targetPosition) {
-          position = targetPosition;
+          itemCenter = targetPosition.clone();
         } else {
-          position = new THREE.Vector3();
-          node.getWorldPosition(position);
+          itemCenter = new THREE.Vector3();
+          item.object.getWorldPosition(itemCenter);
         }
 
         return {
-          name: nodeId || '',
-          twinId: pid || '',
-          value: item.indexInLevel || 0,
-          visible: true,
-          isNeedCreate: true,
-          position: position.toArray(), // 转换为数组 [x, y, z]
-          proxy,
-          node
+          item,
+          itemCenter,
+          node: item.object,
+          nodeId: item.object.name,
+          pid: item.object.userData?.__pId
         };
       })
-      .filter(info => info !== null);
+      .filter(d => d !== null);
 
-    // 添加本身节点（留在中心的节点）信息
-    let centerItemInfo = null;
-    if (centerItem && centerItem.object) {
-      const node = centerItem.object;
-      const nodeId = node.name;
-      const pid = node.userData?.__pId;
+    // 为每个 item 计算标牌位置：(center.x, center.y - globalRadius * 3/5, z)
+    childrenData.forEach(d => {
+      const { itemCenter, node, nodeId, pid, item } = d;
       const proxy = pid ? this.app.objects.getObjectById(pid) : null;
-      const position = new THREE.Vector3();
-      node.getWorldPosition(position);
 
-      centerItemInfo = {
+      const panelPosition = new THREE.Vector3(
+        itemCenter.x,
+        itemCenter.y - globalRadius * (3 / 5),
+        alignedZ
+      );
+
+      panelData.push({
         name: nodeId || '',
         twinId: pid || '',
+        value: item.indexInLevel || 0,
+        visible: true,
+        isNeedCreate: true,
+        position: panelPosition.toArray(),
+        originalPosition: itemCenter.toArray(),
+        proxy,
+        node
+      });
+    });
+
+    return panelData;
+  }
+
+  /**
+   * 计算标牌的均匀放置位置
+   * 使用上一层组的包围盒，取左右边界x，按y的size平均放置
+   *
+   * @private
+   * @param {Array<object>} itemsWithPositions - 包含目标位置的条目数组。
+   * @param {object} centerItem - 上一层组（本身节点）。
+   * @param {boolean} isLevelExplosion - 是否是 level 级别的爆炸。
+   * @returns {Array<object>} 标牌位置信息数组。
+   */
+  _computePanelPositions(itemsWithPositions, centerItem, isLevelExplosion = false) {
+    if (!centerItem || !centerItem.object) return [];
+
+    // 获取 centerItem 的中心位置（用于 z 坐标和原始位置信息）
+    const centerPosition = new THREE.Vector3();
+    centerItem.object.getWorldPosition(centerPosition);
+
+    // level 爆炸：使用简单的位置计算 (center.x, center.y - globalRadius, z)
+    if (isLevelExplosion) {
+      return this._computeLevelPanelPositions(itemsWithPositions, centerItem, centerPosition);
+    }
+
+    // item 爆炸：使用屏幕空间计算
+    // 获取相机状态
+    const cameraState = this.app.camera.getCameraState();
+    const { position: cameraPositionArray, target: cameraTargetArray } = cameraState;
+
+    // 将数组转换为 Vector3
+    const cameraPosition = new THREE.Vector3(
+      cameraPositionArray[0],
+      cameraPositionArray[1],
+      cameraPositionArray[2]
+    );
+
+    // 相机看向的位置（这是屏幕中心对应的世界坐标）
+    const cameraTarget = new THREE.Vector3(
+      cameraTargetArray[0],
+      cameraTargetArray[1],
+      cameraTargetArray[2]
+    );
+
+    // 计算相机到 target 的距离（这是屏幕中心的深度）
+    const distance = cameraPosition.distanceTo(cameraTarget);
+
+    // 获取相机 FOV 和宽高比
+    const camera = this.cameraController;
+    if (!camera) return [];
+
+    const { fov } = camera;
+    const { aspect } = this.app.activeCamera;
+    const vFOV = THREE.MathUtils.degToRad(fov);
+
+    // 计算屏幕可见范围对应的实际空间尺寸（只考虑 xy，相机正视 z 轴）
+    const visibleHeight = 2 * Math.tan(vFOV / 2) * distance;
+    const visibleWidth = visibleHeight * aspect;
+
+    // 使用 2/3 的范围作为标牌分布区域
+    const areaRatio = 1 / 2;
+    const usableWidth = visibleWidth * areaRatio;
+    const usableHeight = visibleHeight * areaRatio;
+    const halfWidth = usableWidth / 2;
+    const halfHeight = usableHeight / 2;
+
+    // 基于相机 target（屏幕中心）计算标牌分布区域
+    const distributionCenter = cameraTarget.clone();
+
+    // 计算左右边界（相对于屏幕中心）
+    const leftX = distributionCenter.x - halfWidth;
+    const rightX = distributionCenter.x + halfWidth;
+
+    // 计算上下边界（相对于屏幕中心）
+    const parentMin = new THREE.Vector3(
+      distributionCenter.x - halfWidth,
+      distributionCenter.y - halfHeight,
+      centerPosition.z // 使用 centerItem 的 z
+    );
+    const parentMax = new THREE.Vector3(
+      distributionCenter.x + halfWidth,
+      distributionCenter.y + halfHeight,
+      centerPosition.z // 使用 centerItem 的 z
+    );
+
+    const parentSize = new THREE.Vector3(usableWidth, usableHeight, 0);
+
+    // 统一的 z 坐标（使用 centerItem 的 z 坐标）
+    const alignedZ = centerPosition.z;
+
+    // 收集所有子节点信息
+    const childrenData = itemsWithPositions
+      .map(itemData => {
+        const { item = itemData, targetPosition } = itemData.item
+          ? itemData
+          : { item: itemData, targetPosition: null };
+
+        if (!item || !item.object) return null;
+
+        let position;
+        if (targetPosition) {
+          position = targetPosition.clone();
+        } else {
+          position = new THREE.Vector3();
+          item.object.getWorldPosition(position);
+        }
+
+        return {
+          item,
+          originalPosition: position,
+          node: item.object,
+          nodeId: item.object.name,
+          pid: item.object.userData?.__pId
+        };
+      })
+      .filter(d => d !== null);
+
+    const panelData = [];
+
+    // 按 y 方向平均分布子节点标牌，左右均匀分配
+    if (childrenData.length > 0) {
+      // 左右均匀分配：左边多一点（如果是奇数）
+      const leftCount = Math.ceil(childrenData.length / 2);
+      const rightCount = childrenData.length - leftCount;
+
+      // 左侧标牌 - 从底部到顶部均匀分布
+      if (leftCount > 0) {
+        const leftYStep = leftCount > 1 ? parentSize.y / (leftCount - 1) : 0;
+        const startY = parentMin.y;
+
+        for (let i = 0; i < leftCount; i++) {
+          const d = childrenData[i];
+          const { originalPosition, node, nodeId, pid, item } = d;
+          const proxy = pid ? this.app.objects.getObjectById(pid) : null;
+
+          const panelPosition = new THREE.Vector3(
+            leftX,
+            leftCount > 1 ? startY + leftYStep * i : (parentMin.y + parentMax.y) / 2,
+            alignedZ
+          );
+
+          panelData.push({
+            name: nodeId || '',
+            twinId: pid || '',
+            value: item.indexInLevel || 0,
+            visible: true,
+            isNeedCreate: true,
+            position: panelPosition.toArray(),
+            originalPosition: originalPosition.toArray(),
+            isLeftSide: true,
+            proxy,
+            node
+          });
+        }
+      }
+
+      // 右侧标牌 - 从底部到顶部均匀分布
+      if (rightCount > 0) {
+        const rightYStep = rightCount > 1 ? parentSize.y / (rightCount - 1) : 0;
+        const startY = parentMin.y;
+
+        for (let i = 0; i < rightCount; i++) {
+          const d = childrenData[leftCount + i];
+          const { originalPosition, node, nodeId, pid, item } = d;
+          const proxy = pid ? this.app.objects.getObjectById(pid) : null;
+
+          const panelPosition = new THREE.Vector3(
+            rightX,
+            rightCount > 1 ? startY + rightYStep * i : (parentMin.y + parentMax.y) / 2,
+            alignedZ
+          );
+
+          panelData.push({
+            name: nodeId || '',
+            twinId: pid || '',
+            value: item.indexInLevel || 0,
+            visible: true,
+            isNeedCreate: true,
+            position: panelPosition.toArray(),
+            originalPosition: originalPosition.toArray(),
+            isLeftSide: false,
+            proxy,
+            node
+          });
+        }
+      }
+    }
+
+    // 组本身（centerItem）放在右下角
+    const centerNodeId = centerItem.object.name;
+    const centerPid = centerItem.object.userData?.__pId;
+    const centerProxy = centerPid ? this.app.objects.getObjectById(centerPid) : null;
+    // centerPosition 已经在函数开头获取过了，直接使用
+
+    const centerPanelPosition = new THREE.Vector3(
+      // rightX, // 右边
+      distributionCenter.x, // 中间
+      parentMin.y - halfHeight, // 下边
+      alignedZ // z对齐
+    );
+
+    // 判断 centerItem 是否已经存在于 panelData 中
+    const existsInPanel = panelData.some(
+      item => item.twinId === centerPid || item.node === centerItem.object
+    );
+
+    if (!existsInPanel) {
+      panelData.unshift({
+        name: centerNodeId || '',
+        twinId: centerPid || '',
         value: centerItem.indexInLevel || 0,
         visible: true,
         isNeedCreate: true,
-        position: position.toArray(),
-        proxy,
-        node
-      };
-      data.unshift(centerItemInfo);
+        position: centerPanelPosition.toArray(),
+        originalPosition: centerPosition.toArray(),
+        isLeftSide: false, // 右下角
+        proxy: centerProxy,
+        node: centerItem.object
+      });
     }
+
+    return panelData;
+  }
+
+  /**
+   * 发送子节点爆炸前的事件通知
+   *
+   * @private
+   * @param {Array<object>} itemsWithPositions - 包含目标位置的条目数组 [{item, targetPosition}] 或普通条目数组。
+   * @param {boolean} explodeChildren - 是否爆炸子节点。
+   * @param {object} centerItem - 留在中心的节点（本身节点）。
+   * @param {boolean} isLevelExplosion - 是否是 level 级别的爆炸。
+   */
+  _emitUpdateTwinPanelIcon(
+    itemsWithPositions,
+    explodeChildren = false,
+    centerItem = null,
+    isLevelExplosion = false
+  ) {
+    if (!itemsWithPositions || itemsWithPositions.length === 0) return;
+    if (!explodeChildren) return; // 只在爆炸子节点时发送事件
+
+    // 使用新的函数计算标牌位置
+    const data = this._computePanelPositions(itemsWithPositions, centerItem, isLevelExplosion);
 
     // 统一发送事件
     if (data.length > 0) {
@@ -2235,7 +2475,7 @@ class ExplosionController extends BaseController {
     }
 
     // 爆炸完成后，发送更新双子面板图标事件
-    this._emitUpdateTwinPanelIcon(allItemsWithChildren, explodeChildren, centerItem);
+    this._emitUpdateTwinPanelIcon(levelItems, explodeChildren, centerItem, true);
 
     // 爆炸完成后，相机后退到能看到所有模型的位置
     await this._cameraBackToShowAll();
