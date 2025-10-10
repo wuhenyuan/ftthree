@@ -27,7 +27,6 @@ export default class WeatherProxy2 extends BaseProxy {
     this.isWeather = true; // 标识
 
     this._removed = false;
-    // this._gpuParticleSystem = new GPUParticleSystem(this.app.renderer);
     this._snowCoverStrength = 0.0;
     this.__rainCoverStrength = 0.0;
     this._rainScaleOffset = 150; //
@@ -41,8 +40,12 @@ export default class WeatherProxy2 extends BaseProxy {
     this._waterSmoothnessThreshold = 0.8; // 光滑度阈值
     this._waterSmoothnessBlend = 0.12; // 光滑过渡宽度
     this._snowCoverMeshBounding = 0.0;
-    this._weatherType = null;
-    this._ignoreRaycast = true;
+    this._weatherType = null; // 天气类型
+    this._ignoreRaycast = true; // 是否忽略射线投射
+    this._enableLightning = false; // 是否启用闪电系统
+    this._lightningFrequency = 1.0; // 闪电频率 (0-1)，值越大闪电越频繁
+    this._enableGroundLightning = true; // 是否启用云到地闪电（闪电条显示）
+
     // this.app.skyManager.addIgnoreMeshList(this);
     this.excludeFromDepthNormal(this);
   }
@@ -512,6 +515,33 @@ export default class WeatherProxy2 extends BaseProxy {
     }
   }
 
+  get enableLightning() {
+    return this._enableLightning;
+  }
+
+  set enableLightning(value) {
+    this._enableLightning = value;
+    this.app.skyManager.enableLightning = value;
+  }
+
+  get lightningFrequency() {
+    return this._lightningFrequency;
+  }
+
+  set lightningFrequency(value) {
+    this._lightningFrequency = value;
+    this.app.skyManager.lightningFrequency = value;
+  }
+
+  get enableGroundLightning() {
+    return this._enableGroundLightning;
+  }
+
+  set enableGroundLightning(value) {
+    this._enableGroundLightning = value;
+    this.app.skyManager.enableGroundLightning = value;
+  }
+
   updateWeatherConfig(config) {
     if (typeof config !== 'object' || config === null) {
       console.warn('Invalid config: Expected an object.');
@@ -541,7 +571,10 @@ export default class WeatherProxy2 extends BaseProxy {
             snowStrength,
             waterSmoothness,
             waterSmoothnessThreshold,
-            waterSmoothnessBlend
+            waterSmoothnessBlend,
+            enableLightning,
+            lightningFrequency,
+            enableGroundLightning
           } = config;
           this.globalWindSpeed = globalWindSpeed;
           this.globalWindDirection = globalWindDirection;
@@ -559,6 +592,9 @@ export default class WeatherProxy2 extends BaseProxy {
           this.waterSmoothness = waterSmoothness;
           this.waterSmoothnessThreshold = waterSmoothnessThreshold;
           this.waterSmoothnessBlend = waterSmoothnessBlend;
+          this.enableLightning = enableLightning;
+          this.lightningFrequency = lightningFrequency;
+          this.enableGroundLightning = enableGroundLightning;
         } else {
           // 只在值变化时赋值
           this[key] = value;

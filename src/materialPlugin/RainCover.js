@@ -391,7 +391,7 @@ export default class RainCover extends MaterialPluginBase {
                 normal = normalize(mix(smoothNormal, rippleNormal, rippleMixFactor));
               } else {
                 // 如果没有涟漪效果，直接使用平滑后的法线
-                normal = smoothNormal;
+                // normal = smoothNormal;
               }
             #endif
         `
