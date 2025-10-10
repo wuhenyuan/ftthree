@@ -42,6 +42,28 @@ export default class SkyLight extends DirectionalLightProxy {
     return this.node.visible;
   }
 
+  set scope(d) {
+    // const d = 1000;
+    if (this._scope === d) return;
+    this.needUpdatLightPosition = true;
+    this._scope = d;
+    const { node: light } = this;
+    // sunLight.castShadow = true;
+    this.castShadow = true;
+    this.shadow.camera.scope = d;
+    light.shadow.camera.left = -d;
+    light.shadow.camera.right = d;
+    light.shadow.camera.bottom = -d;
+    light.shadow.camera.top = d;
+    light.shadow.camera.near = 1;
+    light.shadow.camera.far = 2 * d;
+    light.shadow.camera.updateProjectionMatrix();
+  }
+
+  get scope() {
+    return this._scope;
+  }
+
   set intensity(val) {
     this.node.intensity = val;
   }
