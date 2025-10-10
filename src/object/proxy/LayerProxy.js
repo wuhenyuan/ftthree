@@ -147,6 +147,14 @@ export default class LayerProxy extends BaseProxy {
           continue;
         }
         const root = this.app.getObjectById(el.refId);
+
+        // 如果 root 未定义，跳过该元素并完成异步，继续处理下一个
+        if (!root) {
+          console.warn(`LayerProxy: Reference object not found for refId: ${el.refId}, skipping...`);
+          _complete(null);
+          continue;
+        }
+
         // eslint-disable-next-line no-await-in-loop
         await new Promise(resolve => {
           const checkReady = () => {
