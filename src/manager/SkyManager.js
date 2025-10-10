@@ -105,7 +105,14 @@ const Config = {
   lightShaft: false,
   bloomScale: 1,
   bloomTint: '#ffffff',
-  bloomMaxBrightness: 1
+  bloomMaxBrightness: 1,
+
+  // 闪电配置
+  enableLightning: true, // 是否启用闪电系统
+  lightningFrequency: 1.0, // 闪电频率 (0-1)，值越大闪电越频繁
+  enableGroundLightning: true, // 是否启用云到地闪电（闪电条显示）
+  lightningFlashLifetime: 0.3, // 闪电条持续时间（秒）
+  lightningPeakDuration: 0.1 // 闪电峰值亮度持续时间（秒）
 };
 
 // // cache
@@ -1625,5 +1632,85 @@ export default class SkyManager extends BaseProxy {
       return null;
     }
     return this.app.csmManager;
+  }
+
+  // ==================== 闪电系统控制 ====================
+
+  /**
+   * 是否启用闪电系统
+   * 控制整个闪电系统的开关（包括云层闪光和地面闪电条）
+   */
+  set enableLightning(value) {
+    if (this._enableLightning === value) return;
+    this._enableLightning = !!value;
+    if (this.lightningManager) {
+      this.lightningManager.isEnabled = this._enableLightning;
+    }
+  }
+
+  get enableLightning() {
+    return this._enableLightning;
+  }
+
+  /**
+   * 闪电频率
+   * 范围 [0, 1]，值越大闪电越频繁
+   * 0 = 不触发闪电，1 = 最高频率
+   */
+  set lightningFrequency(value) {
+    if (this._lightningFrequency === value) return;
+    this._lightningFrequency = Math.min(1, Math.max(0, value));
+    if (this.lightningManager) {
+      this.lightningManager.lightningFrequency = this._lightningFrequency;
+    }
+  }
+
+  get lightningFrequency() {
+    return this._lightningFrequency;
+  }
+
+  /**
+   * 是否启用云到地闪电（闪电条显示）
+   * true = 显示从云层到地面的闪电条
+   * false = 只有云层闪光，不显示闪电条
+   */
+  set enableGroundLightning(value) {
+    if (this._enableGroundLightning === value) return;
+    this._enableGroundLightning = !!value;
+    if (this.lightningManager) {
+      this.lightningManager.enableGroundLightning = this._enableGroundLightning;
+    }
+  }
+
+  get enableGroundLightning() {
+    return this._enableGroundLightning;
+  }
+
+  /**
+   * 闪电条持续时间（秒）
+   * 控制地面闪电条从出现到消失的总时长
+   */
+  set lightningFlashLifetime(value) {
+    if (this._lightningFlashLifetime === value) return;
+    this._lightningFlashLifetime = Math.max(0.1, value);
+    // 注意：需要在下次闪电触发时生效，不会影响正在显示的闪电
+  }
+
+  get lightningFlashLifetime() {
+    return this._lightningFlashLifetime;
+  }
+
+  /**
+   * 闪电峰值亮度持续时间（秒）
+   * 控制闪电条最亮阶段的持续时间
+   */
+  set lightningPeakDuration(value) {
+    if (this._lightningPeakDuration === value) return;
+    this._lightningPeakDuration = Math.max(0.01, value);
+    // 注意：需要在下次闪电触发时生效
+  }
+
+  get lightningPeakDuration() {
+    return this._lightningPeakDuration;
   }
 }

@@ -87,7 +87,6 @@ const guiConfig = {
   // 下雨相关设置
   rainStrength: 5, // 雨量大小 0-10
   rainCoverStrength: 0.4, // 积雨大小 0-1
-  lightningFrequency: 0.5, // 闪电频率 0-1
   rainScaleOffset: 150,
   rippleEffectEnable: false,
   rippleScale: 0.8,
@@ -100,7 +99,14 @@ const guiConfig = {
 
   // 下雪相关设置
   snowStrength: 0.5, // 雪量大小 0-10
-  snowCoverStrength: 0.36 // 积雪大小 0-1
+  snowCoverStrength: 0.36, // 积雪大小 0-1
+
+  // 闪电相关设置
+  enableLightning: true, // 是否启用闪电系统
+  lightningFrequency: 1.0, // 闪电频率 0-1
+  enableGroundLightning: true, // 是否显示闪电条
+  lightningFlashLifetime: 0.3, // 闪电条持续时间（秒）
+  lightningPeakDuration: 0.1 // 闪电峰值持续时间（秒）
 };
 
 lxdgui
@@ -129,6 +135,7 @@ const weatherTypeController = lxdgui
 
 const rainFolder = lxdgui.addFolder('Rain Settings');
 const snowFolder = lxdgui.addFolder('Snow Settings');
+const lightningFolder = lxdgui.addFolder('Lightning Settings');
 
 rainFolder
   .add(guiConfig, 'rainStrength', 0, 10, 1)
@@ -204,7 +211,59 @@ rainFolder
   .onChange(value => {
     weatherPorxy.waterSmoothnessBlend = value;
   });
-// rainFolder.add(guiConfig, 'lightningFrequency', 0, 1).name('闪电频率');
+
+// ==================== 闪电控制面板 ====================
+lightningFolder
+  .add(guiConfig, 'enableLightning')
+  .name('启用闪电系统')
+  .onChange(value => {
+    console.log('启用闪电系统', value);
+    if (app.sky) {
+      app.sky.enableLightning = value;
+    }
+  });
+
+lightningFolder
+  .add(guiConfig, 'lightningFrequency', 0, 1, 0.01)
+  .name('闪电频率')
+  .onChange(value => {
+    console.log('闪电频率', value);
+    if (app.sky) {
+      app.sky.lightningFrequency = value;
+    }
+  });
+
+lightningFolder
+  .add(guiConfig, 'enableGroundLightning')
+  .name('显示闪电条')
+  .onChange(value => {
+    console.log('显示闪电条', value);
+    if (app.sky) {
+      app.sky.enableGroundLightning = value;
+    }
+  });
+
+lightningFolder
+  .add(guiConfig, 'lightningFlashLifetime', 0.1, 2.0, 0.05)
+  .name('闪电持续时间(秒)')
+  .onChange(value => {
+    console.log('闪电持续时间', value);
+    if (app.sky) {
+      app.sky.lightningFlashLifetime = value;
+    }
+  });
+
+lightningFolder
+  .add(guiConfig, 'lightningPeakDuration', 0.01, 0.5, 0.01)
+  .name('峰值亮度时长(秒)')
+  .onChange(value => {
+    console.log('峰值亮度时长', value);
+    if (app.sky) {
+      app.sky.lightningPeakDuration = value;
+    }
+  });
+
+// ==================== 下雪控制面板 ====================
 
 snowFolder
   .add(guiConfig, 'snowStrength', 0, 1, 0.1)
