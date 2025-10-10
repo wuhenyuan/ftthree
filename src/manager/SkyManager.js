@@ -108,7 +108,7 @@ const Config = {
   bloomMaxBrightness: 1,
 
   // 闪电配置
-  enableLightning: true, // 是否启用闪电系统
+  enableLightning: false, // 是否启用闪电系统
   lightningFrequency: 1.0, // 闪电频率 (0-1)，值越大闪电越频繁
   enableGroundLightning: true, // 是否启用云到地闪电（闪电条显示）
   lightningFlashLifetime: 0.3, // 闪电条持续时间（秒）
@@ -237,6 +237,19 @@ export default class SkyManager extends BaseProxy {
     this.updateGlobalConfig();
     // console.log('111111', this.weatherGlobalConfig);
     this.initEvent();
+
+    // 最后再次同步闪电配置（确保用户传入的 params 中的闪电配置生效）
+    if (this.lightningManager) {
+      if (this._enableLightning !== undefined) {
+        this.lightningManager.isEnabled = this._enableLightning;
+      }
+      if (this._lightningFrequency !== undefined) {
+        this.lightningManager.lightningFrequency = this._lightningFrequency;
+      }
+      if (this._enableGroundLightning !== undefined) {
+        this.lightningManager.enableGroundLightning = this._enableGroundLightning;
+      }
+    }
   }
 
   bindId() {
@@ -253,6 +266,13 @@ export default class SkyManager extends BaseProxy {
     this.updateSky();
     this.updateAtmosphere();
     this.updateLightShaft();
+
+    // 同步闪电配置到 lightningManager（因为上面直接给私有变量赋值，不会触发 setter）
+    if (this.lightningManager) {
+      this.lightningManager.isEnabled = this._enableLightning ?? true;
+      this.lightningManager.lightningFrequency = this._lightningFrequency ?? 1.0;
+      this.lightningManager.enableGroundLightning = this._enableGroundLightning ?? true;
+    }
   }
 
   initMethods() {
