@@ -57,3 +57,6 @@ export const _updateDraftPointsEvent = { type: 'updateDraftPoints' }; // 触发�
 
 /* ------------------Error---------------------*/
 export const _loadingError = { type: 'loadingError' }; // 模型加载失败事件
+
+/** 爆炸图位置更新 */
+export const _updateTwinPanelIcon = { type: 'updateTwinPanelIcon' }; // 爆炸图位置更新

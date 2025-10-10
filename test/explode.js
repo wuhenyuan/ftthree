@@ -2,7 +2,7 @@
 /* eslint-disable import/order */
 /* eslint-disable import/extensions */
 /* eslint-disable import/no-unresolved */
-import { Matrix4, Vector3 } from 'three';
+import { Matrix4, Vector3, BoxGeometry, MeshBasicMaterial, Mesh } from 'three';
 import App from '../src/App/App.js';
 // import config from './config/testBloom2.js';
 // import config from './config/testBloom.js';
@@ -13,7 +13,11 @@ import config from './config/explodeConfig.js';
 
 // import config from './config/we.js'
 import Stats from 'three/addons/libs/stats.module.js';
-import { _onAfterRenderEvent, _sceneLoadingEvent } from '../src/events/index.js';
+import {
+  _onAfterRenderEvent,
+  _sceneLoadingEvent,
+  _updateTwinPanelIcon
+} from '../src/events/index.js';
 
 const container = document.querySelector('#app');
 
@@ -35,6 +39,59 @@ app.eventsManger.addEventListener(_sceneLoadingEvent.type, e => {
   const proxy = app.getObjectById('设备底_-2');
   proxy.setAnimationState({ isAll: true, state: true });
   proxy.setAnimationSpeed(0.2);
+});
+
+// 测试立方体数组，用于存储所有创建的测试立方体
+const testCubes = [];
+
+// 监听 _updateTwinPanelIcon 事件
+app.eventsManger.addEventListener(_updateTwinPanelIcon.type, e => {
+  console.log('收到 _updateTwinPanelIcon 事件:', e);
+
+  // 移除所有旧的测试立方体
+  testCubes.forEach(cube => {
+    app.scene.remove(cube);
+    cube.geometry.dispose();
+    cube.material.dispose();
+  });
+  testCubes.length = 0;
+
+  // 获取数据
+  const data = e.data || [];
+  console.log('接收到的数据:', data);
+
+  // 遍历数据，为每个 isNeedCreate 为 true 的项创建立方体
+  data.forEach((item, index) => {
+    if (item.isNeedCreate === true && item.position) {
+      // 创建 0.5x0.5x0.5 的立方体
+      const geometry = new BoxGeometry(0.5, 0.5, 0.5);
+      const material = new MeshBasicMaterial({
+        color: 0xff0000, // 红色用于测试
+        depthTest: false,
+        transparent: true,
+        opacity: 0.8
+      });
+      const cube = new Mesh(geometry, material);
+
+      // 设置位置
+      if (Array.isArray(item.position)) {
+        cube.position.set(item.position[0], item.position[1], item.position[2]);
+      } else if (item.position.x !== undefined) {
+        cube.position.copy(item.position);
+      }
+
+      // 添加到场景
+      app.scene.add(cube);
+      testCubes.push(cube);
+
+      console.log(`创建测试立方体 ${index}:`, {
+        position: cube.position,
+        isNeedCreate: item.isNeedCreate
+      });
+    }
+  });
+
+  console.log(`总共创建了 ${testCubes.length} 个测试立方体`);
 });
 
 // const butterfly = new SplatMesh({ url: '/butterfly.spz' });

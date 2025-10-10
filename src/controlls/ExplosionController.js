@@ -18,6 +18,7 @@ import * as THREE from 'three';
 // import { TWEEN } from '@tweenjs/tween.js';
 import TWEEN from '@tweenjs/tween.js';
 import BaseController from './BaseController';
+import { _updateTwinPanelIcon } from '../events';
 
 /**
  * 控制对象分解/爆炸效果的控制器。
@@ -1251,6 +1252,383 @@ class ExplosionController extends BaseController {
   // -------------------------
   // Public: explode single item (returns Promise)
   /**
+   * 计算子节点在 XY 平面上的目标位置（圆形布局）
+   * 复刻 _explodeImmediateChildrenOnXY 的位置计算逻辑
+   *
+   * @private
+   * @param {object} parentItem - 父级条目。
+   * @param {THREE.Vector3} parentTargetWorld - 父级目标位置。
+   * @param {object} options - 选项。
+   * @returns {Array<THREE.Vector3>} 子节点目标位置数组。
+   */
+  _computeChildrenPositionsOnXY(parentItem, parentTargetWorld, options = {}) {
+    const children = this._getImmediateChildItems(parentItem);
+    if (!children.length) return [];
+
+    const { baseDistanceFactor = 1.0 } = options;
+
+    // 父级的 XY 尺寸（基于当前 bbox）
+    const bboxParent = new THREE.Box3().setFromObject(parentItem.object);
+    const parentSize = new THREE.Vector3();
+    bboxParent.getSize(parentSize);
+    const parentXYSize = Math.max(parentSize.x, parentSize.y, 1e-6);
+
+    // 计算每个子项在 XY 平面的目标：采用圆形均分角度布局
+    const angleStep = (2 * Math.PI) / children.length;
+    const radius = parentXYSize * baseDistanceFactor;
+
+    return children.map((child, idx) => {
+      const angle = idx * angleStep;
+      const offset = new THREE.Vector3(Math.cos(angle), Math.sin(angle), 0).multiplyScalar(radius);
+      return parentTargetWorld.clone().add(offset);
+    });
+  }
+
+  /**
+   * 计算子节点在父级 XY 包围盒内的目标位置（栅格布局）
+   * 复刻 _explodeImmediateChildrenWithinParentBBoxXY 的位置计算逻辑
+   *
+   * @private
+   * @param {object} parentItem - 父级条目。
+   * @param {THREE.Vector3} parentTargetWorld - 父级目标位置。
+   * @param {object} options - 选项。
+   * @returns {Array<THREE.Vector3>} 子节点目标位置数组。
+   */
+  _computeChildrenPositionsWithinParentBBoxXY(parentItem, parentTargetWorld, options = {}) {
+    const children = this._getImmediateChildItems(parentItem);
+    if (!children.length) return [];
+
+    const {
+      boundsScale = 1.0,
+      spacing = 1.0,
+      autoDensity = true,
+      packingEfficiency = 0.75,
+      margin = 0.1,
+      useGlobalBox = true
+    } = options;
+
+    // 槽位尺寸：优先使用全局包围盒（全局统一槽位大小），否则使用父级实际 bbox
+    let usableW;
+    let usableH;
+    if (useGlobalBox && this.globalBBox) {
+      const gSize = this.globalBBox.getSize(new THREE.Vector3());
+      const sideW = gSize.x * Math.max(0.0, Math.min(1.0, 1 - margin)) * boundsScale;
+      const sideH = gSize.y * Math.max(0.0, Math.min(1.0, 1 - margin)) * boundsScale;
+      usableW = Math.max(1e-6, sideW);
+      usableH = Math.max(1e-6, sideH);
+    } else {
+      const parentBox = new THREE.Box3().setFromObject(parentItem.object);
+      const parentSize = new THREE.Vector3();
+      parentBox.getSize(parentSize);
+      const halfW = parentSize.x * 0.5 * boundsScale;
+      const halfH = parentSize.y * 0.5 * boundsScale;
+      usableW = Math.max(1e-6, 2 * halfW * Math.max(0.0, Math.min(1.0, 1 - margin)));
+      usableH = Math.max(1e-6, 2 * halfH * Math.max(0.0, Math.min(1.0, 1 - margin)));
+    }
+
+    // 子项自身 XY 尺寸，使用紧凑的 shelf 排布（逐行），每个 item 以自身尺寸作为单元宽高
+    const rects = children.map(ch => {
+      const box = new THREE.Box3().setFromObject(ch.object);
+      const sz = new THREE.Vector3();
+      box.getSize(sz);
+      const w = Math.max(1e-6, sz.x) * Math.max(0.1, spacing);
+      const h = Math.max(1e-6, sz.y) * Math.max(0.1, spacing);
+      return { item: ch, w, h };
+    });
+    // 高到低，减少行数
+    rects.sort((a, b) => b.h - a.h);
+
+    const placements = [];
+    let cursorX = 0;
+    let cursorY = 0;
+    let rowH = 0;
+    for (let i = 0; i < rects.length; i++) {
+      const r = rects[i];
+      if (cursorX + r.w > usableW && cursorX > 0) {
+        cursorY += rowH;
+        cursorX = 0;
+        rowH = 0;
+      }
+      placements.push({ item: r.item, x: cursorX, y: cursorY, w: r.w, h: r.h });
+      cursorX += r.w;
+      rowH = Math.max(rowH, r.h);
+    }
+
+    // 按行分组
+    const rows = [];
+    let lastY = null;
+    const eps = 1e-6;
+    for (let i = 0; i < placements.length; i++) {
+      const p = placements[i];
+      if (lastY === null || Math.abs(p.y - lastY) > eps) {
+        rows.push({ items: [], width: 0, height: 0 });
+        lastY = p.y;
+      }
+      const row = rows[rows.length - 1];
+      row.items.push(p);
+      row.width += p.w;
+      row.height = Math.max(row.height, p.h);
+    }
+
+    const totalRowsHeight = rows.reduce((s, r) => s + r.height, 0);
+    const effectiveW = usableW;
+    const effectiveH = usableH;
+    const effY = autoDensity ? Math.max(0.1, Math.min(0.98, packingEfficiency)) : 0.8;
+    const targetRowsHeight = Math.min(effectiveH * effY, totalRowsHeight);
+    const gapY = Math.max(0, (effectiveH - targetRowsHeight) / Math.max(1, rows.length + 1));
+    const baseStartY = parentTargetWorld.y - effectiveH * 0.5;
+    const baseStartX = parentTargetWorld.x - effectiveW * 0.5;
+
+    const positions = [];
+    let accumRowY = gapY;
+    for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+      const row = rows[rIdx];
+      const gapX = Math.max(0, (effectiveW - row.width) / Math.max(1, row.items.length + 1));
+      let accumX = gapX;
+      for (let i = 0; i < row.items.length; i++) {
+        const p = row.items[i];
+        const cx = baseStartX + accumX + p.w * 0.5;
+        const cy = baseStartY + accumRowY + row.height * 0.5;
+        positions.push(new THREE.Vector3(cx, cy, parentTargetWorld.z));
+        accumX += p.w + gapX;
+      }
+      accumRowY += row.height + gapY;
+    }
+
+    return positions;
+  }
+
+  /**
+   * 计算子节点在父级 XYZ 包围盒内的目标位置（3D装箱布局）
+   * 复刻 _explodeImmediateChildrenWithinParentBBoxXYZ 的位置计算逻辑
+   *
+   * @private
+   * @param {object} parentItem - 父级条目。
+   * @param {THREE.Vector3} parentTargetWorld - 父级目标位置。
+   * @param {object} options - 选项。
+   * @returns {Array<THREE.Vector3>} 子节点目标位置数组。
+   */
+  _computeChildrenPositionsWithinParentBBoxXYZ(parentItem, parentTargetWorld, options = {}) {
+    const children = this._getImmediateChildItems(parentItem);
+    if (!children.length) return [];
+
+    const {
+      boundsScale = 1.0,
+      spacing = 1.0,
+      autoDensity = true,
+      packingEfficiency = 0.75,
+      margin = 0.1
+    } = options;
+
+    // 父级 bbox XYZ 尺寸
+    const parentBox = new THREE.Box3().setFromObject(parentItem.object);
+    const parentSize = new THREE.Vector3();
+    parentBox.getSize(parentSize);
+    const halfX = parentSize.x * 0.5 * boundsScale;
+    const halfY = parentSize.y * 0.5 * boundsScale;
+    const halfZ = parentSize.z * 0.5 * boundsScale;
+
+    const usableX = Math.max(1e-6, 2 * halfX * Math.max(0.0, Math.min(1.0, 1 - margin)));
+    const usableY = Math.max(1e-6, 2 * halfY * Math.max(0.0, Math.min(1.0, 1 - margin)));
+    const usableZ = Math.max(1e-6, 2 * halfZ * Math.max(0.0, Math.min(1.0, 1 - margin)));
+    const usableVolume = usableX * usableY * usableZ;
+
+    // 估算 cell 尺寸（立方体），以子项中位尺寸约束上下限
+    const childSizes = children.map(ch => ch.maxSize || 1);
+    const sortedSizes = [...childSizes].sort((a, b) => a - b);
+    const mid = Math.floor(sortedSizes.length / 2);
+    let medianChild = 1;
+    if (sortedSizes.length > 0) {
+      medianChild =
+        sortedSizes.length % 2 === 1
+          ? sortedSizes[mid]
+          : 0.5 * (sortedSizes[mid - 1] + sortedSizes[mid]);
+    }
+    const cellFromVolume = Math.cbrt(
+      Math.max(
+        1e-6,
+        (usableVolume * Math.max(0.4, Math.min(0.95, packingEfficiency))) /
+          Math.max(1, children.length)
+      )
+    );
+    let cell = autoDensity
+      ? Math.max(medianChild, Math.min(cellFromVolume, medianChild * 1.35))
+      : Math.max(1e-6, medianChild) * Math.max(0.1, spacing);
+
+    // 计算各轴单元数量，必要时微调 cell 以适配 Z 方向
+    let nx = Math.max(1, Math.floor(usableX / cell));
+    let ny = Math.max(1, Math.floor(usableY / cell));
+    if (nx * ny === 0) {
+      nx = Math.max(1, nx);
+      ny = Math.max(1, ny);
+    }
+    let capacityXY = Math.max(1, nx * ny);
+    let nz = Math.max(1, Math.ceil(children.length / capacityXY));
+    if (nz * cell > usableZ) {
+      cell = usableZ / nz;
+      cell = Math.max(cell, 1e-6);
+      nx = Math.max(1, Math.floor(usableX / cell));
+      ny = Math.max(1, Math.floor(usableY / cell));
+      capacityXY = Math.max(1, nx * ny);
+      nz = Math.max(1, Math.ceil(children.length / capacityXY));
+    }
+
+    const usedX = nx * cell;
+    const usedY = ny * cell;
+    const usedZ = nz * cell;
+    const startX = parentTargetWorld.x - usedX * 0.5 + cell * 0.5;
+    const startY = parentTargetWorld.y - usedY * 0.5 + cell * 0.5;
+    const startZ = parentTargetWorld.z - usedZ * 0.5 + cell * 0.5;
+
+    return children.map((child, index) => {
+      const indexInLayer = index % capacityXY;
+      const layer = Math.floor(index / capacityXY);
+      const ix = indexInLayer % nx;
+      const iy = Math.floor(indexInLayer / nx);
+      const tx = startX + ix * cell;
+      const ty = startY + iy * cell;
+      const tz = startZ + layer * cell;
+      return new THREE.Vector3(tx, ty, tz);
+    });
+  }
+
+  /**
+   * 收集子节点信息及其爆炸目标位置
+   *
+   * @private
+   * @param {object} parentItem - 父级条目。
+   * @param {THREE.Vector3} parentTargetWorld - 父级目标位置。
+   * @param {object} childrenOptions - 子级爆炸选项。
+   * @returns {Array<object>} 子节点信息数组（包含目标位置）。
+   */
+  _collectChildrenWithTargetPositions(parentItem, parentTargetWorld, childrenOptions = {}) {
+    const children = this._getImmediateChildItems(parentItem);
+    if (!children.length) return [];
+
+    const { mode } = childrenOptions;
+    let positions = [];
+
+    // 根据不同的模式调用对应的位置计算方法，完全复刻爆炸逻辑
+    if (mode === 'xyRelativeToParent') {
+      positions = this._computeChildrenPositionsOnXY(
+        parentItem,
+        parentTargetWorld,
+        childrenOptions
+      );
+    } else if (mode === 'boundedXYWithinParentBBox') {
+      positions = this._computeChildrenPositionsWithinParentBBoxXY(
+        parentItem,
+        parentTargetWorld,
+        childrenOptions
+      );
+    } else if (mode === 'boundedXYZWithinParentBBox') {
+      positions = this._computeChildrenPositionsWithinParentBBoxXYZ(
+        parentItem,
+        parentTargetWorld,
+        childrenOptions
+      );
+    } else {
+      // 默认模式：使用标准的 _computeTargetPoint
+      positions = children.map(child => {
+        const { target } = this._computeTargetPoint(child, {
+          baseDistance: this.options.baseDistance,
+          levelScale: this.options.levelScale
+        });
+        return target;
+      });
+    }
+
+    // 将位置与 item 配对
+    return children.map((child, idx) => ({
+      item: child,
+      targetPosition: positions[idx]
+    }));
+  }
+
+  /**
+   * 发送子节点爆炸前的事件通知
+   *
+   * @private
+   * @param {Array<object>} itemsWithPositions - 包含目标位置的条目数组 [{item, targetPosition}] 或普通条目数组。
+   * @param {boolean} explodeChildren - 是否爆炸子节点。
+   * @param {object} centerItem - 留在中心的节点（本身节点）。
+   */
+  _emitUpdateTwinPanelIcon(itemsWithPositions, explodeChildren = false, centerItem = null) {
+    if (!itemsWithPositions || itemsWithPositions.length === 0) return;
+    if (!explodeChildren) return; // 只在爆炸子节点时发送事件
+
+    // 收集所有 items 的信息
+    const data = itemsWithPositions
+      .map(itemData => {
+        // 兼容两种格式：{item, targetPosition} 或直接是 item
+        const { item = itemData, targetPosition } = itemData.item
+          ? itemData
+          : { item: itemData, targetPosition: null };
+
+        if (!item || !item.object) return null;
+
+        const node = item.object;
+        const nodeId = node.name;
+        const pid = node.userData?.__pId;
+        const proxy = pid ? this.app.objects.getObjectById(pid) : null;
+
+        // 使用目标位置（如果有）或当前位置
+        let position;
+        if (targetPosition) {
+          position = targetPosition;
+        } else {
+          position = new THREE.Vector3();
+          node.getWorldPosition(position);
+        }
+
+        return {
+          name: nodeId || '',
+          twinId: pid || '',
+          value: item.indexInLevel || 0,
+          visible: true,
+          isNeedCreate: true,
+          position: position.toArray(), // 转换为数组 [x, y, z]
+          proxy,
+          node
+        };
+      })
+      .filter(info => info !== null);
+
+    // 添加本身节点（留在中心的节点）信息
+    let centerItemInfo = null;
+    if (centerItem && centerItem.object) {
+      const node = centerItem.object;
+      const nodeId = node.name;
+      const pid = node.userData?.__pId;
+      const proxy = pid ? this.app.objects.getObjectById(pid) : null;
+      const position = new THREE.Vector3();
+      node.getWorldPosition(position);
+
+      centerItemInfo = {
+        name: nodeId || '',
+        twinId: pid || '',
+        value: centerItem.indexInLevel || 0,
+        visible: true,
+        isNeedCreate: true,
+        position: position.toArray(),
+        proxy,
+        node
+      };
+      data.unshift(centerItemInfo);
+    }
+
+    // 统一发送事件
+    if (data.length > 0) {
+      const jsonData = {
+        childComponentName: 'test123',
+        data
+      };
+      console.log(jsonData);
+      this.app.events.emit(_updateTwinPanelIcon.type, this, jsonData);
+    }
+  }
+
+  /**
    * 爆炸单个条目。
    *
    * @param {object|number} itemOrIndex - 条目或其索引。
@@ -1353,6 +1731,14 @@ class ExplosionController extends BaseController {
     let childrenPromise = Promise.resolve();
     const childrenDurations = 400;
     if (explodeChildren && childrenTiming === 'during' && item.object !== this.lidObject) {
+      // 先收集子节点信息及其目标位置，然后发送事件
+      const childrenWithTargets = this._collectChildrenWithTargetPositions(
+        item,
+        targetWorldPos,
+        childrenOptions
+      );
+      this._emitUpdateTwinPanelIcon(childrenWithTargets, true, item);
+
       if (childrenOptions && childrenOptions.mode === 'xyRelativeToParent') {
         const opts = {
           duration: childrenDurations,
@@ -1399,8 +1785,15 @@ class ExplosionController extends BaseController {
       }
     }
 
-    // 旋转后触发子级爆炸
     if (explodeChildren && childrenTiming === 'after') {
+      // 先收集子节点信息及其目标位置，然后发送事件
+      const childrenWithTargets = this._collectChildrenWithTargetPositions(
+        item,
+        targetWorldPos,
+        childrenOptions
+      );
+      this._emitUpdateTwinPanelIcon(childrenWithTargets, true, item);
+
       if (childrenOptions && childrenOptions.mode === 'xyRelativeToParent') {
         const opts = {
           duration: durationMs,
@@ -1717,12 +2110,29 @@ class ExplosionController extends BaseController {
 
     // 第一个子节点留在中心，其他nodes爆炸出去
     let itemsToExplode;
+    let centerItem; // 留在中心的节点
 
     // 如果有标记基底
     if (levelIndex === 0 && this.baseObject) {
       itemsToExplode = levelItems.filter(it => it.object !== this.baseObject);
+      // 基底作为中心节点
+      centerItem = levelItems.find(it => it.object === this.baseObject);
     } else {
       itemsToExplode = levelItems.slice(1); // 跳过第一个item
+      // 第一个节点留在中心
+      [centerItem] = levelItems;
+    }
+
+    // 收集所有会爆炸子节点的 items（包括 lidItem）
+    const allItemsWithChildren = [...itemsToExplode];
+    if (!parallel) {
+      const lvlMin = Math.min(...this.items.map(x => x.level));
+      if (levelIndex === lvlMin && this.lidObject && explodeChildren) {
+        const lidItem = this.items.find(it => it.object === this.lidObject);
+        if (lidItem) {
+          allItemsWithChildren.unshift(lidItem); // 添加到开头
+        }
+      }
     }
 
     if (parallel) {
@@ -1823,6 +2233,9 @@ class ExplosionController extends BaseController {
         });
       }, Promise.resolve());
     }
+
+    // 爆炸完成后，发送更新双子面板图标事件
+    this._emitUpdateTwinPanelIcon(allItemsWithChildren, explodeChildren, centerItem);
 
     // 爆炸完成后，相机后退到能看到所有模型的位置
     await this._cameraBackToShowAll();
