@@ -83,6 +83,17 @@ class GlbLayer {
     sourceURL = '',
     db
   ) {
+
+    // const urls = [
+    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2144/3b53a702-b653-4da0-b50b-31aee318e588.glb`,
+    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2135/3b53a702-b653-4da0-b50b-31aee318e588.glb`,
+    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2136/3885ed1e-5658-4218-8c32-7a405972c4e7.glb`,
+    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2136/8932e0c6-9622-4e27-9ceb-814546539425.glb`,
+    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/0663aafe-c24a-4e5e-a68e-968beaf15f95.glb`,
+    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/ab0dee02-e8c7-482e-a896-42404f31ee6a.glb`
+    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/d34a239d-2c90-4434-a1d4-316656a80afe.glb`,
+    //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2126/402db2f3-b114-4004-b4a8-37a18fed29ce.glb`
+    // ]
     this.gltfLoader.load(
       url,
       obj => {
@@ -97,7 +108,7 @@ class GlbLayer {
                 // eslint-disable-next-line no-param-reassign
                 group.userData.config = config;
                 // eslint-disable-next-line no-param-reassign
-                group.originalScene = scene;
+                // group.originalScene = scene;
                 callback(group);
               });
             });

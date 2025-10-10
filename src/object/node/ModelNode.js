@@ -292,7 +292,7 @@ export default class ModelNode extends BaseNode {
 
     model.updateMatrixWorld(true);
 
-    instancedGroup.originalScene = model.originalScene || model;
+    // instancedGroup.originalScene = model.originalScene || model;
 
     let allDistance = 0;
     let i = 0;
