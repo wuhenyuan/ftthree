@@ -1661,6 +1661,7 @@ class ExplosionController extends BaseController {
       cameraTargetArray[1],
       cameraTargetArray[2]
     );
+    this._currentCameraTarget = cameraTarget;
 
     // 计算相机到 target 的距离（这是屏幕中心的深度）
     const distance = cameraPosition.distanceTo(cameraTarget);
@@ -1872,6 +1873,11 @@ class ExplosionController extends BaseController {
       console.log(jsonData);
       this.app.events.emit(_updateTwinPanelIcon.type, this, jsonData);
     }
+
+    const planeData = {
+      childComponentName: 'plane',
+      data: []
+    };
     // 发送 plane 消息，在爆炸子节点时候
     if (!isLevelExplosion) {
       const centerPosition = new THREE.Vector3();
@@ -1880,23 +1886,19 @@ class ExplosionController extends BaseController {
       const centerNodeId = centerItem.object.name;
       const centerPid = centerItem.object.userData?.__pId;
       const centerProxy = centerPid ? this.app.objects.getObjectById(centerPid) : null;
+      const position = this._currentCameraTarget || centerItem.targetPoint.toArray();
+      planeData.data.push({
+        name: centerNodeId || '',
+        twinId: centerPid || '',
+        value: centerItem.indexInLevel || 0,
+        visible: true,
+        isNeedCreate: true,
+        position,
+        originalPosition: position,
+        proxy: centerProxy,
+        node: centerItem.object
+      });
 
-      const planeData = {
-        childComponentName: 'plane',
-        data: [
-          {
-            name: centerNodeId || '',
-            twinId: centerPid || '',
-            value: centerItem.indexInLevel || 0,
-            visible: true,
-            isNeedCreate: true,
-            position: centerItem.targetPoint.toArray(),
-            originalPosition: centerItem.targetPoint.toArray(),
-            proxy: centerProxy,
-            node: centerItem.object
-          }
-        ]
-      };
       // data.push({
       //   name: centerNodeId || '',
       //   twinId: centerPid || '',
@@ -1911,8 +1913,8 @@ class ExplosionController extends BaseController {
       //   node: centerItem.object
       // });
       // console.log('plane data:', planeData);
-      this.app.events.emit(_updateTwinPanelIcon.type, this, planeData);
     }
+    this.app.events.emit(_updateTwinPanelIcon.type, this, planeData);
   }
 
   /**

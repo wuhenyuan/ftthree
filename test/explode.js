@@ -64,7 +64,8 @@ app.eventsManger.addEventListener(_updateTwinPanelIcon.type, e => {
   data.forEach((item, index) => {
     if (item.isNeedCreate === true && item.position) {
       // 创建 0.5x0.5x0.5 的立方体
-      const geometry = new BoxGeometry(0.5, 0.5, 0.5);
+      const size = 4;
+      const geometry = new BoxGeometry(size, size, size);
       const material = new MeshBasicMaterial({
         color: 0xff0000, // 红色用于测试
         depthTest: false,
