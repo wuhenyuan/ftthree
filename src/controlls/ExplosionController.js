@@ -1888,8 +1888,8 @@ class ExplosionController extends BaseController {
       const centerProxy = centerPid ? this.app.objects.getObjectById(centerPid) : null;
       const position = this._currentCameraTarget || centerItem.targetPoint.toArray();
       planeData.data.push({
-        name: centerNodeId || '',
-        twinId: centerPid || '',
+        name: this.root.name || '',
+        twinId: this.root.id || '',
         value: centerItem.indexInLevel || 0,
         visible: true,
         isNeedCreate: true,
