@@ -1,8 +1,8 @@
-import { MeshBasicMaterial, Mesh, BoxGeometry, Vector3 } from 'three';
+import { MeshStandardMaterial, Mesh, BoxGeometry, Vector3 } from 'three';
 import BaseNode from './BaseNode';
 import Box3Mixin from '../box/Box3Mixin';
 
-const boxMaterial = new MeshBasicMaterial({ color: 0xc5c5c5 });
+const boxMaterial = new MeshStandardMaterial({ color: 0xc5c5c5, transparent: true, opacity: 0.3 });
 
 export default class VisualBoxNode extends BaseNode {
   static type = 'VisualBox';

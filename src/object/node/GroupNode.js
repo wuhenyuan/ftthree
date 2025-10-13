@@ -34,7 +34,7 @@ class GroupNode extends BaseNode {
     this.boundChaneHandler = this.change.bind(this);
     this.boundUpdatePositionHandler = () => {
       this.updatePosition({ emitChildChange: false, forceUpdate: false });
-    }
+    };
 
     // 组被变换后 更新组内节点位置
     this.addEventListener(_transformEvent.type, this.boundChaneHandler);
@@ -110,14 +110,14 @@ class GroupNode extends BaseNode {
     target.applyMatrix4(this.matrix);
 
     // 触发transform事件 更新实例化矩阵
+    if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
     if (!target.isGroupNode) {
-      if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
+      // if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
       target.dispatchEvent({
         ..._transformEvent,
         isInterceptUpdate: true // 事件拦截标识，避免死循环
       });
     }
-    
   }
 
   setBoxLocal(target, force = true) {
@@ -243,7 +243,7 @@ class GroupNode extends BaseNode {
    * @param event.forceUpdate -是否强制更新组员
    * @param event.isInterceptUpdate -事件拦截更新，避免死循环
    */
-  updatePosition(event = { emitChildChange: true, forceUpdate: true, isInterceptUpdate: false}) {
+  updatePosition(event = { emitChildChange: true, forceUpdate: true, isInterceptUpdate: false }) {
     // isInterceptUpdate=true 事件拦截更新，避免死循环
     if (event && event.isInterceptUpdate) return;
 
