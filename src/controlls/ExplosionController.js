@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
 import BaseController from './BaseController';
 import { _updateTwinPanelIcon } from '../events';
+import { MathTool } from '../utils';
 
 /**
  * 控制对象分解/爆炸效果的控制器。
@@ -1889,7 +1890,7 @@ class ExplosionController extends BaseController {
       const position = this._currentCameraTarget || centerItem.targetPoint.toArray();
       planeData.data.push({
         name: this.root.name || '',
-        twinId: this.root.id || '',
+        twinId: MathTool.generateUUID() || '',
         value: centerItem.indexInLevel || 0,
         visible: true,
         isNeedCreate: true,
