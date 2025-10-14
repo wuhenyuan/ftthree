@@ -64,7 +64,7 @@ export default class Base {
 
   get visible() {
     const node = this.isInstanced && this.node.proxyGroup ? this.node.proxyGroup : this.node;
-    return this._visible || node.visible;
+    return this._visible !== null && this._visible !== undefined ? this._visible : node.visible;
   }
 
   getTarget() {

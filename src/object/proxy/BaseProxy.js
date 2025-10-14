@@ -33,6 +33,10 @@ class BaseProxy extends Base {
     this._IDCounter = _IDCounter++; // 当前计数
     this._enabled = true; // 默认启用
     this._followMouse = false; // 是否跟随鼠标移动
+    // 夜间可见控制字段，默认保持与旧逻辑一致的“始终可见”
+    this._visiblePeriod = 'always'; // 可见期
+    this._timeWindow = null; // 自定义可见时间窗口（起止小时）
+    this._lastTimeVisibleState = undefined; // 缓存上一次的 visible 状态，避免重复写入
   }
 
   /**
@@ -152,6 +156,8 @@ class BaseProxy extends Base {
     if (this.node) {
       super.deserialize(data);
       this.setupUserData({ id: this.id });
+      if (data.visiblePeriod) this.visiblePeriod = data.visiblePeriod;
+      if (Array.isArray(data.timeWindow)) this.timeWindow = data.timeWindow;
       this.resetStyle(data.style);
     }
   }
@@ -473,6 +479,142 @@ class BaseProxy extends Base {
     setTimeout(() => {}, 0);
   }
 
+  set visiblePeriod(value) {
+    // 兼容外部传入空值或非法值，默认退回到 always
+    const period = value || 'always';
+    if (this._visiblePeriod === period) return;
+    this._visiblePeriod = period;
+    this._registerVisiblePeriod();
+  }
+
+  /**
+   * @description 可见期
+   */
+  get visiblePeriod() {
+    return this._visiblePeriod;
+  }
+
+  /**
+   * @description 夜间可见 控制字段
+   */
+  set nightOnly(value) {
+    this.visiblePeriod = value ? 'night' : 'always';
+  }
+
+  /**
+   * @description 夜间可见 控制字段
+   * @returns {boolean}
+   */
+  get nightOnly() {
+    return this._visiblePeriod === 'night';
+  }
+
+  /**
+   * @description 自定义可见时间窗口（起止小时）
+   */
+  set timeWindow(range) {
+    // 仅接受 [startHour, endHour] 形式，非法输入直接清空
+    if (!Array.isArray(range) || range.length !== 2) {
+      this._timeWindow = null;
+      return;
+    }
+    const [start, end] = range;
+    if (this._timeWindow && this._timeWindow[0] === start && this._timeWindow[1] === end) return;
+    // 记录时间窗口，允许跨零点（start > end）
+    this._timeWindow = [start, end];
+    // 如果可见期为自定义，则注册可见期
+    if (this._visiblePeriod === 'custom') this._registerVisiblePeriod();
+  }
+
+  /**
+   * @description 自定义可见时间窗口（起止小时）
+   */
+  get timeWindow() {
+    return this._timeWindow ? [...this._timeWindow] : null;
+  }
+
+  /**
+   * @description 注册可见期
+   */
+  _registerVisiblePeriod() {
+    if (!this.app?.objects?._visibilityRegistry) return;
+    const { day, night, custom } = this.app.objects._visibilityRegistry;
+    day.delete(this);
+    night.delete(this);
+    custom.delete(this);
+    this._lastTimeVisibleState = undefined;
+    // “始终可见”不需要注册进管理器集合，同时立即恢复可见
+    if (this._visiblePeriod === 'always') {
+      if (this.node) this.visible = true;
+      return;
+    }
+
+    switch (this._visiblePeriod) {
+      case 'day':
+        day.add(this);
+        break;
+      case 'night':
+        night.add(this);
+        break;
+      case 'custom':
+        custom.add(this);
+        break;
+      default:
+        break;
+    }
+    this._applyCurrentSkyVisibility();
+  }
+
+  /**
+   * 更新可见性 by 天空
+   * @param {number} time - 时间
+   * @param {string} phase - 阶段
+   */
+  updateVisibilityBySky(time, phase) {
+    if (!this.node) return;
+
+    // 在“始终可见”模式下，只要进入该逻辑就确保 visible=true
+    if (this._visiblePeriod === 'always') {
+      if (this._lastTimeVisibleState !== true) {
+        this._lastTimeVisibleState = true;
+      }
+      return;
+    }
+
+    let currentPhase = phase;
+    if (!currentPhase && BaseUtils.isNumber(time)) {
+      const normalized = ((time % 24) + 24) % 24;
+      currentPhase = normalized >= 6 && normalized < 18 ? 'day' : 'night';
+    }
+    let shouldVisible;
+    switch (this._visiblePeriod) {
+      case 'day':
+        shouldVisible = currentPhase === 'day';
+        break;
+      case 'night':
+        shouldVisible = currentPhase === 'night';
+        break;
+      case 'custom':
+        // 自定义时间窗口必须明确传入当前时间
+        if (!BaseUtils.isNumber(time)) return;
+        shouldVisible = this._isTimeWithinWindow(time);
+        break;
+      default:
+        return;
+    }
+    if (shouldVisible === this._lastTimeVisibleState) return;
+    this._lastTimeVisibleState = shouldVisible;
+    this.visible = shouldVisible;
+  }
+
+  _isTimeWithinWindow(time) {
+    if (!this._timeWindow) return false;
+    const [start, end] = this._timeWindow;
+    if (start === end) return false;
+    if (start < end) return time >= start && time < end;
+    return time >= start || time < end;
+  }
+
   clone() {
     return new this.constructor(this.app, {}).copy(this);
   }
@@ -480,6 +622,25 @@ class BaseProxy extends Base {
   copy(source) {
     this.name = source.name;
     this.type = source.type;
+    this.visiblePeriod = source._visiblePeriod;
+    if (source._timeWindow) this.timeWindow = source._timeWindow;
+  }
+
+  /**
+   * @description 应用当前天空可见性
+   */
+  _applyCurrentSkyVisibility() {
+    if (!this.app?.skyManager) return;
+    if (this._visiblePeriod === 'always') {
+      this.visible = true;
+      this._lastTimeVisibleState = true;
+      return;
+    }
+    const { time } = this.app.skyManager;
+    const phase = this.app.skyManager._resolveDayPhase
+      ? this.app.skyManager._resolveDayPhase(time)
+      : undefined;
+    if (time !== undefined) this.updateVisibilityBySky(time, phase);
   }
 }
 

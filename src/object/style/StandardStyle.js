@@ -1,3 +1,4 @@
+/* eslint-disable jsdoc/require-description */
 import { MathUtils, Euler, CanvasTexture } from 'three';
 import { BaseUtils, MathTool, ObjectUtils } from '../../utils';
 // eslint-disable-next-line import/no-cycle
@@ -5,6 +6,7 @@ import { WrapMapping } from '../../enum';
 import MaterialStyle from './MaterialStyle';
 import EdgesWireframe from '../../utils/EdgesWireframe';
 import SpriteSheetTexture from '../texture/SpriteSheetTexture';
+import { _skyTimeChangeEvent } from '../../events';
 
 export const Maps = [
   'map',
@@ -12,6 +14,7 @@ export const Maps = [
   'bumpMap',
   'normalMap',
   'emissiveMap',
+  'lightMap',
   'roughnessMap',
   'alphaMap',
   'aoMap'
@@ -42,6 +45,7 @@ export default class StandardStyle extends MaterialStyle {
     this._emissive = null;
     this._emissiveMap = null;
     this._emissiveIntensity = null;
+    this._lightMap = null;
     this._aoMap = null;
     this._aoMapIntensity = null;
     this._lightMap = null;
@@ -89,6 +93,12 @@ export default class StandardStyle extends MaterialStyle {
     this._alphaMapAnimationEnabled = null;
 
     this._UVAnimationEnabled = null;
+    // ========== 仅在夜晚显示相关属性 ==========
+    // 自发光仅在夜晚显示开关，开启后会根据天气切换强度
+    this._emissiveNightOnly = false;
+    // 光照贴图仅在夜晚显示开关，开启后会根据天气切换强度
+    this._lightMapNightOnly = false;
+    this._lastNightState = null;
 
     this._defaultFlipY = null;
 
@@ -219,6 +229,18 @@ export default class StandardStyle extends MaterialStyle {
 
     this.resetUv(data);
     this.resetSpriteSheetAnimation(data);
+    this.resetNightVisibility(data);
+  }
+
+  /**
+   * @description 重置所有夜间显示相关的属性（用于数据恢复）
+   * @param {object} data - 包含属性值的数据对象
+   */
+  resetNightVisibility(data) {
+    this.resetProperty('emissiveNightOnly', data);
+    this.resetProperty('lightMapNightOnly', data);
+    this._updateNightEventBinding();
+    this._applyNightVisibility({ forceImmediate: true });
   }
 
   resetUv(data) {
@@ -307,6 +329,25 @@ export default class StandardStyle extends MaterialStyle {
       });
     });
     this.entering = true;
+
+    this._updateNightEventBinding();
+    this._applyNightVisibility({ forceImmediate: true });
+    if (this._emissiveNightOnly || this._lightMapNightOnly) {
+      this.object?.app?.objects?.registerNightStyle?.(this);
+    } else {
+      const materials = this.getAllMaterial();
+      materials.forEach(material => {
+        if (!material.isMeshStandardMaterial) return;
+        const saved = material.userData?.__savedEmissiveIntensity;
+        if (BaseUtils.isValid(saved)) {
+          material.emissiveIntensity = saved;
+          material.needsUpdate = true;
+        }
+        if (material.userData) delete material.userData.__savedEmissiveIntensity;
+      });
+      this.object?.app?.objects?.unregisterNightStyle?.(this);
+      this._lastNightState = null;
+    }
   }
 
   // 材质被切换后处理
@@ -315,6 +356,9 @@ export default class StandardStyle extends MaterialStyle {
       if (el._default) el._default.visible = false;
     });
     this.entering = false;
+
+    this._disposeNightEvent();
+    this.object?.app?.objects?.unregisterNightStyle?.(this);
   }
 
   /**
@@ -615,6 +659,18 @@ export default class StandardStyle extends MaterialStyle {
     return this._emissiveIntensity || this.object.node?.material?.emissiveIntensity;
   }
 
+  set lightMapIntensity(value) {
+    const _value = BaseUtils.parseFloat(value);
+    if (this._lightMapIntensity === value) return;
+    this._lightMapIntensity = value;
+
+    this.handleCommonProperty('lightMapIntensity', _value);
+  }
+
+  get lightMapIntensity() {
+    return this._lightMapIntensity || this.object.node?.material?.lightMapIntensity;
+  }
+
   /**
    * @description 设置/获取环境遮挡贴图资源路径, 取消贴图设置null
    * @param {string|null} value - url
@@ -669,22 +725,6 @@ export default class StandardStyle extends MaterialStyle {
 
   get lightMap() {
     return this._lightMap;
-  }
-
-  /**
-   * @description 设置/获取灯光贴图强度
-   * @param {number} value - 强度
-   */
-  set lightMapIntensity(value) {
-    const _value = BaseUtils.parseFloat(value);
-    if (this._lightMapIntensity === value) return;
-    this._lightMapIntensity = value;
-
-    this.handleCommonProperty('lightMapIntensity', _value);
-  }
-
-  get lightMapIntensity() {
-    return this._lightMapIntensity || this.object.node?.material?.lightMapIntensity;
   }
 
   /**
@@ -2296,5 +2336,198 @@ export default class StandardStyle extends MaterialStyle {
 
   get faceCamera() {
     return this._faceCamera;
+  }
+
+  /**
+   * @description 设置/获取自发光是否仅在夜晚显示
+   * @param {boolean} value - true表示仅夜晚显示（强度设为0），false表示恢复原强度
+   *
+   * 工作原理：
+   * - 开启时：保存当前强度并将材质自发光强度设为0
+   * - 关闭时：恢复之前保存的自发光强度
+   */
+  set emissiveNightOnly(value) {
+    const boolValue = BaseUtils.parseBoolean(value);
+    if (this._emissiveNightOnly === boolValue) return;
+
+    this._emissiveNightOnly = boolValue;
+
+    this._updateNightEventBinding();
+    this._applyNightVisibility({ forceImmediate: true });
+    if (this._emissiveNightOnly || this._lightMapNightOnly) {
+      this.object?.app?.objects?.registerNightStyle?.(this);
+    } else {
+      const materials = this.getAllMaterial();
+      materials.forEach(material => {
+        if (!material.isMeshStandardMaterial) return;
+        const saved = material.userData?.__savedEmissiveIntensity;
+        if (BaseUtils.isValid(saved)) {
+          material.emissiveIntensity = saved;
+          material.needsUpdate = true;
+        }
+        if (material.userData) delete material.userData.__savedEmissiveIntensity;
+      });
+      this.object?.app?.objects?.unregisterNightStyle?.(this);
+    }
+  }
+
+  get emissiveNightOnly() {
+    return this._emissiveNightOnly;
+  }
+
+  /**
+   * @description 设置/获取光照贴图是否仅在夜晚显示
+   * @param {boolean} value - true表示仅夜晚显示（强度设为0），false表示恢复原强度
+   *
+   * 工作原理：
+   * - 开启时：保存当前强度并将材质光照贴图强度设为0
+   * - 关闭时：恢复之前保存的光照贴图强度
+   */
+  set lightMapNightOnly(value) {
+    const boolValue = BaseUtils.parseBoolean(value);
+    if (this._lightMapNightOnly === boolValue) return;
+
+    this._lightMapNightOnly = boolValue;
+
+    this._updateNightEventBinding();
+    this._applyNightVisibility({ forceImmediate: true });
+    if (this._emissiveNightOnly || this._lightMapNightOnly) {
+      this.object?.app?.objects?.registerNightStyle?.(this);
+    } else if (!this._emissiveNightOnly) {
+      const materials = this.getAllMaterial();
+      materials.forEach(material => {
+        if (!material.isMeshStandardMaterial) return;
+        const saved = material.userData?.__savedLightMapIntensity;
+        if (BaseUtils.isValid(saved)) {
+          material.lightMapIntensity = saved;
+          material.needsUpdate = true;
+        }
+        if (material.userData) delete material.userData.__savedLightMapIntensity;
+      });
+      this.object?.app?.objects?.unregisterNightStyle?.(this);
+    }
+  }
+
+  get lightMapNightOnly() {
+    return this._lightMapNightOnly;
+  }
+
+  handleSkyUpdate({ time, phase }) {
+    this._currentSkyPhase = phase;
+    this._currentSkyTime = time;
+    this._applyNightVisibility();
+  }
+
+  _updateNightEventBinding() {
+    if (this._emissiveNightOnly || this._lightMapNightOnly) {
+      this._ensureNightEvent();
+    } else {
+      this._disposeNightEvent();
+      this._jitterTick = 0;
+    }
+  }
+
+  _ensureNightEvent() {
+    if (!this.object?.app?.events) return;
+    if (!this._nightVisibilityHandler) {
+      this._nightVisibilityHandler = ({ time, phase } = {}) => {
+        console.log('触发时间更新事件', time, phase);
+        this._currentSkyPhase = phase;
+        this._currentSkyTime = time;
+        this._applyNightVisibility();
+      };
+      this.object.app.events.addEventListener(
+        _skyTimeChangeEvent.type,
+        this._nightVisibilityHandler,
+        this
+      );
+    }
+  }
+
+  _disposeNightEvent() {
+    if (!this.object?.app?.events || !this._nightVisibilityHandler) return;
+    this.object.app.events.removeEventListener(
+      _skyTimeChangeEvent.type,
+      this._nightVisibilityHandler,
+      this
+    );
+    this._nightVisibilityHandler = null;
+  }
+
+  _resolveDayPhase(time) {
+    if (!BaseUtils.isNumber(time)) return 'unknown';
+    const normalized = ((time % 24) + 24) % 24;
+    if (normalized >= 6 && normalized < 18) return 'day';
+    return 'night';
+  }
+
+  _applyNightVisibility({ forceImmediate = false } = {}) {
+    if (!this._emissiveNightOnly && !this._lightMapNightOnly) return;
+
+    const isNight = (() => {
+      if (BaseUtils.isValid(this._currentSkyPhase)) {
+        return this._currentSkyPhase === 'night';
+      }
+      if (BaseUtils.isValid(this._currentSkyTime)) {
+        return this._resolveDayPhase(this._currentSkyTime) === 'night';
+      }
+      if (this.object?.app?.skyManager) {
+        const { time } = this.object.app.skyManager;
+        if (BaseUtils.isNumber(time)) {
+          return this._resolveDayPhase(time) === 'night';
+        }
+      }
+      return false;
+    })();
+    this._lastNightState = isNight;
+
+    const materials = this.getAllMaterial();
+    materials.forEach(material => {
+      if (!material.isMeshStandardMaterial) return;
+
+      if (this._emissiveNightOnly) {
+        const saved = material.userData?.__savedEmissiveIntensity;
+        if (BaseUtils.isValid(saved)) {
+          const target = isNight ? saved : 0;
+          if (material.emissiveIntensity !== target) {
+            material.emissiveIntensity = target;
+            material.needsUpdate = true;
+          }
+        } else if (forceImmediate) {
+          const original = material._getOriginal?.()?.emissiveIntensity;
+          if (BaseUtils.isValid(original)) {
+            material.userData = material.userData || {};
+            material.userData.__savedEmissiveIntensity = original;
+            material.emissiveIntensity = isNight ? original : 0;
+            material.needsUpdate = true;
+          }
+        }
+      }
+
+      if (this._lightMapNightOnly) {
+        const saved = material.userData?.__savedLightMapIntensity;
+        if (BaseUtils.isValid(saved)) {
+          const target = isNight ? saved : 0;
+          if (material.lightMapIntensity !== target) {
+            material.lightMapIntensity = target;
+            material.needsUpdate = true;
+          }
+        } else if (forceImmediate) {
+          const original = material._getOriginal?.()?.lightMapIntensity;
+          if (BaseUtils.isValid(original)) {
+            material.userData = material.userData || {};
+            material.userData.__savedLightMapIntensity = original;
+            material.lightMapIntensity = isNight ? original : 0;
+            material.needsUpdate = true;
+          }
+        }
+      }
+    });
+  }
+
+  dispose() {
+    this.object?.app?.objects?.unregisterNightStyle?.(this);
+    this._disposeNightEvent();
+    super.dispose?.();
   }
 }

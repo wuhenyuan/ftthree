@@ -1,3 +1,4 @@
+/* eslint-disable no-shadow */
 /* eslint-disable import/no-cycle */
 import {
   Group,
@@ -42,6 +43,9 @@ export default class ObjectManager {
      */
     this.objectTree = new Map();
 
+    // 标记当前对象管理器支持昼夜可见特性，供 SkyManager 判断是否广播
+    // 新增昼夜可见管理能力
+    this.supportsNightVisibility = true;
     this.proxyTypes = new Map(); // 代理映射
     this.nodeTypes = new Map(); // 节点映射
     this.styleTypes = new Map(); // 样式映射
@@ -49,6 +53,14 @@ export default class ObjectManager {
     this.styleCache = {};
     this.materialCache = {}; //  材质球缓存
     this.styleCount = 0;
+    // 分别记录需要在白天/夜晚/自定义时间窗口显示的代理对象
+    this._visibilityRegistry = {
+      day: new Set(),
+      night: new Set(),
+      custom: new Set()
+    };
+    // 记录需要随昼夜切换材质强度的样式
+    this._nightStyleRegistry = new Set();
     registerProxy(this); // 代理注册
     registerNode(this); // 节点注册
     registerStyle(this); // 样式注册
@@ -457,6 +469,8 @@ export default class ObjectManager {
       this.gaussianSplattingLayerV2.add(object.node);
     }
 
+    // 仅在代理对象完成创建后，再参与昼夜可见控制的登记
+    if (object?.isProxy) this.registerNightVisibility(object);
     // if (
     //   !object.isParticleEmitter &&
     //   !object.node.isLightNode &&
@@ -579,8 +593,10 @@ export default class ObjectManager {
    */
   removeObject(object) {
     if (object && object.isProxy) {
+      this.unregisterNightVisibility(object);
       object.removeFromParent();
       this.app.transform.clear(object);
+      this.save2Tree(object.id);
     }
   }
 
@@ -604,6 +620,7 @@ export default class ObjectManager {
     Object.keys(this.styleCache).forEach(el => {
       if (this.styleCache[el].dispose) this.styleCache[el].dispose();
     });
+    Object.values(this._visibilityRegistry).forEach(set => set.clear());
     Object.keys(this.objectTree).forEach(el => {
       el.app = null;
       el.industrialParent = null;
@@ -761,6 +778,8 @@ export default class ObjectManager {
             texturePromises.push(loadTexture(materialParams.aoMap, 'aoMap'));
           if (materialParams.emissiveMap)
             texturePromises.push(loadTexture(materialParams.emissiveMap, 'emissiveMap'));
+          if (materialParams.lightMap)
+            texturePromises.push(loadTexture(materialParams.lightMap, 'lightMap'));
           if (materialParams.alphaMap)
             texturePromises.push(loadTexture(materialParams.alphaMap, 'alphaMap'));
           // if (materialParams.envMap && materialParams.envMap[0] && materialParams.envMap[0].url)
@@ -870,6 +889,82 @@ export default class ObjectManager {
         return MirroredRepeatWrapping;
       default:
         return RepeatWrapping;
+    }
+  }
+
+  /**
+   * @description 注册夜间可见
+   * @param {object} proxy - proxyObject
+   */
+  registerNightVisibility(proxy) {
+    if (!proxy || !proxy.isProxy || !this._visibilityRegistry) return;
+    const { day, night, custom } = this._visibilityRegistry;
+    // 先从所有集合移除，再交给 proxy 自己写入正确集合
+    day.delete(proxy);
+    night.delete(proxy);
+    custom.delete(proxy);
+    proxy._registerVisiblePeriod();
+  }
+
+  /**
+   * @description 移除夜间可见
+   * @param {object} proxy - proxyObject
+   */
+  unregisterNightVisibility(proxy) {
+    if (!proxy || !proxy.isProxy || !this._visibilityRegistry) return;
+    const { day, night, custom } = this._visibilityRegistry;
+    // 从三个集合中挨个移除，回收引用
+    day.delete(proxy);
+    night.delete(proxy);
+    custom.delete(proxy);
+  }
+
+  /**
+   * @description 注册需要随昼夜切换的材质样式
+   * @param {StandardStyle} style
+   */
+  registerNightStyle(style) {
+    if (!style || !this._nightStyleRegistry) return;
+    this._nightStyleRegistry.add(style);
+  }
+
+  /**
+   * @description 注销昼夜切换材质样式
+   * @param {StandardStyle} style
+   */
+  unregisterNightStyle(style) {
+    if (!style || !this._nightStyleRegistry) return;
+    this._nightStyleRegistry.delete(style);
+  }
+
+  /**
+   * @description 更新可见性 by 天空 修改时间时触发
+   * @param {object} proxy - proxyObject
+   * @param {number} time - 时间
+   * @param {string} phase - 阶段
+   */
+  updateVisibilityBySky({ time, phase }) {
+    if (!this._visibilityRegistry) return;
+    const { day, night, custom } = this._visibilityRegistry;
+    // 日夜集合数量通常远小于对象总量，按阶段分批遍历即可
+    if (phase === 'day') {
+      night.forEach(obj => obj.updateVisibilityBySky(time, phase));
+      day.forEach(obj => obj.updateVisibilityBySky(time, phase));
+    } else if (phase === 'night') {
+      day.forEach(obj => obj.updateVisibilityBySky(time, phase));
+      night.forEach(obj => obj.updateVisibilityBySky(time, phase));
+    } else {
+      day.forEach(obj => obj.updateVisibilityBySky(time, phase));
+      night.forEach(obj => obj.updateVisibilityBySky(time, phase));
+    }
+    // 自定义窗口无法仅靠 phase 判断，始终按当前时间更新
+    custom.forEach(obj => obj.updateVisibilityBySky(time, phase));
+
+    // 对所有注册了昼夜材质控制的样式进行强度更新，确保材质与当前天空状态同步
+    if (this._nightStyleRegistry && this._nightStyleRegistry.size) {
+      this._nightStyleRegistry.forEach(style => {
+        style?.handleSkyUpdate?.({ time, phase });
+      });
     }
   }
 }

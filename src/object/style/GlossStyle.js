@@ -62,7 +62,6 @@ export default class GlossStyle extends StandardStyle {
     // this.object.app.objectManger.attachMaterialPlugin(target.material);
   }
 
-
   /**
    * @description 设置/获取金属度
    * @param {number} value - 金属强度[0, 1]
@@ -84,10 +83,12 @@ export default class GlossStyle extends StandardStyle {
       'bumpMap',
       'normalMap',
       'emissiveMap',
+      'lightMap',
       'roughnessMap',
       'aoMap',
       'alphaMap',
       'mapIntensity',
+      'lightMapIntensity',
       // 'metalness',
       'side',
       'envMapIntensity',
@@ -148,7 +149,10 @@ export default class GlossStyle extends StandardStyle {
   }
 
   get glossColor() {
-    if (!BaseUtils.isValid(this._glossColor) && this.object.node?.material?.glossColor?.getHexString) {
+    if (
+      !BaseUtils.isValid(this._glossColor) &&
+      this.object.node?.material?.glossColor?.getHexString
+    ) {
       this._glossColor = `#${this.object.node.material.glossColor.getHexString()}`;
     }
     return this._glossColor;

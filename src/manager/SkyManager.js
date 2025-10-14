@@ -5,7 +5,7 @@ import Sky from '../utils/sky/Sky';
 import { BaseUtils, MathTool } from '../utils';
 // eslint-disable-next-line import/no-cycle
 import RegisterMaterialPlugin from '../materialPlugin/index';
-import { _sceneLoadingEvent } from '../events';
+import { _sceneLoadingEvent, _skyTimeChangeEvent } from '../events';
 import LightningManager from '../utils/sky/LightningManager';
 import { LensFlareSystem } from '../utils/sky/lensFlare/lensFlareSystem';
 import { ThreeLensFlare as CustomLensflare } from '../utils/sky/lensFlare/lensflare';
@@ -423,6 +423,7 @@ export default class SkyManager extends BaseProxy {
         this[key] = config[key];
       }
     });
+    if (config.time !== undefined) this.time = config.time;
     // const _configCache = this._config;
     // // this.enabled = _configCache.enabled;
     // this.updateAtmosphere(_configCache);
@@ -925,8 +926,37 @@ export default class SkyManager extends BaseProxy {
   // 具体属性
   set time(value) {
     if (this._time === value) return;
+    const previous = this._time;
     this._time = value;
     this.updateSky();
+    this._notifyTimeChange(previous, value);
+  }
+
+  _notifyTimeChange(prev, current) {
+    // 仅在对象管理器支持夜间可见功能时触发批量更新，避免旧场景报错
+    if (!this.app?.events || !this.app.objects?.supportsNightVisibility) return;
+    const phase = this._resolveDayPhase(current);
+    const prevPhase = this._resolveDayPhase(prev);
+    // 阶段未变化且时间差极小，视为无效更新，避免重复遍历
+    if (prevPhase === phase && Math.abs((prev ?? 0) - current) < 1e-6) return;
+    const payload = { time: current, phase };
+    // 对外广播 skyTimeChange 事件，方便脚本层监听
+    this.app.events.emit(_skyTimeChangeEvent.type, null, payload);
+    // 通知 ObjectManager 批量切换需要参与昼夜控制的代理对象
+    this.app.objects.updateVisibilityBySky(payload);
+  }
+
+
+  /**
+   * @description 解析时间对应的阶段 
+   * @param {number} time - 时间
+   * @returns {string} - 阶段
+   */
+  _resolveDayPhase(time) {
+    if (!BaseUtils.isNumber(time)) return 'unknown';
+    const normalized = ((time % 24) + 24) % 24;
+    if (normalized >= 6 && normalized < 18) return 'day';
+    return 'night';
   }
 
   get time() {
