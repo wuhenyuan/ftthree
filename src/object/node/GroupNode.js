@@ -104,7 +104,7 @@ class GroupNode extends BaseNode {
       const box = el.saveGroupLocalMatrix();
       el.saveBoxLocal(box);
     }
-
+    if (!el.__groupLocalMatrix) this.updatePosition();
     _matrix.copy(el.__groupLocalMatrix);
     _matrix.decompose(target.position, target.quaternion, target.scale);
     target.applyMatrix4(this.matrix);

@@ -93,27 +93,34 @@ export default class IndustrialGroupProxy extends GroupProxy {
   // }
 
   async deserialize(data) {
-    const { visible, complete, boxLocal: boxInfo, isLightweight, position, rotation, scale } = data;
+    const {
+      visible,
+      complete,
+      boxLocal: boxInfo,
+      isLightweight,
+      lightWeightShowList,
+      position,
+      rotation,
+      scale
+    } = data;
     // 初始化时默认显示，确保包围盒计算正确，加载完成的回调再设置为初始值
 
     if (boxInfo && isLightweight) {
-      data.children = [
-        {
-          id: `${this.id}-Box`,
-          name: `${this.id}-Box`,
-          type: 'visualBox',
-          position,
-          rotation,
-          scale,
-          boxLocal: boxInfo,
-          visible: true
-        }
-      ];
+      if (!lightWeightShowList || !lightWeightShowList.length) data.children = [];
+      data.children.push({
+        id: `${this.id}-Box`,
+        name: `${this.id}-Box`,
+        type: 'visualBox',
+        position,
+        rotation,
+        scale,
+        boxLocal: boxInfo,
+        visible: true
+      });
       this.isLightweight = isLightweight;
     }
 
     data.visible = true;
-    // const scope = this;
     data.complete = obj => {
       // if (boxInfo && isLightweight) {
       //   this.isLightweight = isLightweight;
