@@ -94,8 +94,8 @@ export default class Cloud extends EventDispatcher {
     this.traceResolution = new Vector2();
     this.cloudReprojectionResolution = new Vector2();
     this._traceQuality = Cloud.TRACE_QUARTER;
-    // tofix
-    this._castCloudShadow = true;
+
+    this._castCloudShadow = false;
 
     this._previousViewProjection = new Matrix4();
     this._currentViewProjection = new Matrix4();
