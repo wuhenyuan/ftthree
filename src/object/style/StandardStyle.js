@@ -60,6 +60,7 @@ export default class StandardStyle extends MaterialStyle {
     this._mapOffsetY = null;
     this._mapRotation = null;
     this._mapFlipY = null;
+    this._mapAnisotropy = null;
     this._xMapAnimationFactor = null;
     this._yMapAnimationFactor = null;
     this._mapRotationAnimationFactor = null; // 旋转动画因子
@@ -87,6 +88,8 @@ export default class StandardStyle extends MaterialStyle {
     this._roughnessMapAnimationEnabled = null;
     this._alphaMapAnimationEnabled = null;
 
+    this._UVAnimationEnabled = null;
+
     this._defaultFlipY = null;
 
     this._faceCamera = false;
@@ -101,6 +104,7 @@ export default class StandardStyle extends MaterialStyle {
     this._wireframeEmissiveColor = '#ffffff'; // 线框发光颜色
     this._wireframeEmissiveIntensity = 1.0; // 线框发光强度
 
+    this._globalUVEnabled = false;
     this.animationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
     this.signRegistMapAnimation = false;
 
@@ -181,6 +185,7 @@ export default class StandardStyle extends MaterialStyle {
         'mapOffsetY',
         'mapRotation',
         'mapFlipY',
+        'mapAnisotropy',
         'mapAnimationEnabled',
         'metalnessMapAnimationEnabled',
         'bumpMapAnimationEnabled',
@@ -205,15 +210,20 @@ export default class StandardStyle extends MaterialStyle {
         'wireframeEmissiveIntensity',
         'color',
         'map',
-        'faceCamera'
+        'faceCamera',
+        'globalUVEnabled',
+        'UVAnimationEnabled'
       ],
       data
     );
+
     this.resetUv(data);
     this.resetSpriteSheetAnimation(data);
   }
 
   resetUv(data) {
+    // 如果强制使用全局uv，那么就不需要恢复
+    if (this.globalUVEnabled) return;
     Maps.forEach(mapName => {
       const uvObjName = `${mapName}Uvs`;
       const uvPropObj = data[uvObjName];
@@ -1001,6 +1011,129 @@ export default class StandardStyle extends MaterialStyle {
     return this._mapFlipY;
   }
 
+  set globalUVEnabled(value) {
+    const enabled = BaseUtils.parseBoolean(value);
+    if (this._globalUVEnabled === enabled) return;
+
+    this._globalUVEnabled = enabled;
+
+    if (enabled) {
+      this.resetUvAnimationAccumulations();
+      this.resetAllMaterialMapOffet('xMapAnimationFactor');
+      this.resetAllMaterialMapOffet('yMapAnimationFactor');
+      this.resetAllMaterialMapRotation('mapRotationAnimationFactor');
+      this.resetAllMaterialMapScale('mapUScaleAnimationFactor');
+      this.resetAllMaterialMapScale('mapVScaleAnimationFactor');
+      this.syncUvAnimationState(this._UVAnimationEnabled);
+    } else {
+      this.syncUvAnimationState(false);
+    }
+  }
+
+  get globalUVEnabled() {
+    return this._globalUVEnabled;
+  }
+
+  set UVAnimationEnabled(value) {
+    const parsed = BaseUtils.isValid(value) ? BaseUtils.parseBoolean(value) : true;
+    if (this._UVAnimationEnabled === parsed) return;
+    this._UVAnimationEnabled = parsed;
+
+    if (!this.globalUVEnabled) return;
+
+    this.syncUvAnimationState(parsed);
+  }
+
+  get UVAnimationEnabled() {
+    if (!this.globalUVEnabled) return false;
+    return this._UVAnimationEnabled ?? true;
+  }
+
+  resetUvAnimationAccumulations() {
+    this.xTotal = 0;
+    this.yTotal = 0;
+    this.rotationTotal = 0;
+    this.uScaleTotal = 1;
+    this.vScaleTotal = 1;
+  }
+
+  syncUvAnimationState(enabled) {
+    const parsed = BaseUtils.parseBoolean(enabled);
+    if (this.globalUVEnabled) {
+      this._UVAnimationEnabled = parsed;
+      if (!parsed) {
+        this.resetUvAnimationAccumulations();
+      }
+    }
+    this.applyMapAnimation();
+  }
+
+  set mapAnisotropy(value) {
+    const parsed = BaseUtils.parseFloat(value);
+    const renderer = this.object?.app?.renderer;
+    const maxAnisotropy = renderer?.capabilities?.getMaxAnisotropy?.();
+    const clampAnisotropy = target => {
+      let resolved = BaseUtils.parseFloat(target);
+      if (!BaseUtils.isValid(resolved) && resolved !== 0) {
+        resolved = 1;
+      }
+      resolved = Math.max(resolved, 0);
+      if (BaseUtils.isValid(maxAnisotropy)) {
+        resolved = Math.min(resolved, maxAnisotropy);
+      }
+      return resolved;
+    };
+
+    if (!BaseUtils.isValid(parsed) && parsed !== 0) {
+      if (this._mapAnisotropy === null) return;
+      this._mapAnisotropy = null;
+      this.traverse(el => {
+        if (!el.userData?.skipStyle) {
+          this.changeMaterial(el, material => {
+            if (material.isMeshStandardMaterial) {
+              const original = material._getOriginal();
+
+              Maps.forEach(mapName => {
+                if (!material[mapName] || !material[mapName].isTexture) return;
+
+                let targetAnisotropy = original[mapName]?.anisotropy;
+                if (!BaseUtils.isValid(targetAnisotropy) && targetAnisotropy !== 0) {
+                  targetAnisotropy = material[mapName].anisotropy;
+                }
+                if (!BaseUtils.isValid(targetAnisotropy) && targetAnisotropy !== 0) {
+                  targetAnisotropy = 1;
+                }
+
+                const finalValue = clampAnisotropy(targetAnisotropy);
+
+                this.applyMapTransformUv(material, 'mapAnisotropy', finalValue, [mapName]);
+              });
+            }
+          });
+        }
+      });
+      return;
+    }
+
+    const clampedValue = clampAnisotropy(parsed);
+    if (this._mapAnisotropy === clampedValue) return;
+    this._mapAnisotropy = clampedValue;
+
+    this.traverse(el => {
+      if (!el.userData?.skipStyle) {
+        this.changeMaterial(el, material => {
+          if (material.isMeshStandardMaterial) {
+            this.applyMapTransformUv(material, 'mapAnisotropy', clampedValue);
+          }
+        });
+      }
+    });
+  }
+
+  get mapAnisotropy() {
+    return this._mapAnisotropy || 0;
+  }
+
   /**
    * @description 设置序列帧贴图动画
    * @param {string} map - map | emissiveMap | alphaMap
@@ -1632,24 +1765,38 @@ export default class StandardStyle extends MaterialStyle {
       return false;
     }
 
+    let enabledByMap = false;
     switch (mapName) {
       case 'map':
-        return this._mapAnimationEnabled === true;
+        enabledByMap = this._mapAnimationEnabled !== false;
+        break;
       case 'metalnessMap':
-        return this._metalnessMapAnimationEnabled === true;
+        enabledByMap = this._metalnessMapAnimationEnabled !== false;
+        break;
       case 'bumpMap':
-        return this._bumpMapAnimationEnabled === true;
+        enabledByMap = this._bumpMapAnimationEnabled !== false;
+        break;
       case 'normalMap':
-        return this._normalMapAnimationEnabled === true;
+        enabledByMap = this._normalMapAnimationEnabled !== false;
+        break;
       case 'emissiveMap':
-        return this._emissiveMapAnimationEnabled === true;
+        enabledByMap = this._emissiveMapAnimationEnabled !== false;
+        break;
       case 'roughnessMap':
-        return this._roughnessMapAnimationEnabled === true;
+        enabledByMap = this._roughnessMapAnimationEnabled !== false;
+        break;
       case 'alphaMap':
-        return this._alphaMapAnimationEnabled === true;
+        enabledByMap = this._alphaMapAnimationEnabled !== false;
+        break;
       default:
-        return false;
+        enabledByMap = false;
+        break;
     }
+
+    if (this.globalUVEnabled) {
+      return this._UVAnimationEnabled !== false;
+    }
+    return enabledByMap;
   }
 
   /**
