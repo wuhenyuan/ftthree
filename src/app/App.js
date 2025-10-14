@@ -891,7 +891,10 @@ class App {
   }
 
   resize() {
-    this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
+    const size = [this.domElement.clientWidth, this.domElement.clientHeight];
+
+    if (size[0] === 0 || size[1] === 0) return;
+    this.size = size;
     const width = this.size[0];
     const height = this.size[1];
     // Update camera
