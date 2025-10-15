@@ -990,6 +990,8 @@ class App {
       this.renderer.forceContextLoss();
       this.projectVideos.dispose();
 
+      this.industrialModelController.dispose();
+
       this.indexdb.clear();
 
       const gl = this.renderer.domElement.getContext('webgl');

@@ -78,6 +78,11 @@ export default class IndustrialModelController extends BaseController {
     this.clearHelpers(); // 清掉 helper（如果有的话）
   }
 
+  dispose() {
+    this.clear();
+    this.ruler.dispose();
+  }
+
   // 释放并移除所有 per-object helpers（用于多选）
   clearHelpers() {
     if (!this._boxHelpers || this._boxHelpers.size === 0) return;

@@ -1,5 +1,5 @@
-/* eslint-disable jsdoc/require-description */
 import { Vector2, Vector3 } from 'three';
+/* eslint-disable jsdoc/require-description */
 import { ObjectUtils } from '../utils';
 import { _pointerHoverEvent, _pointerMoveEvent } from '../events';
 

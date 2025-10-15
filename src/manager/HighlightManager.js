@@ -375,8 +375,13 @@ export default class HighlightManager {
   dispose() {
     if (this._highlightMesh) {
       this.app.scene.remove(this._highlightMesh);
-      this._highlightMesh.geometry.dispose();
-      this._highlightMaterial?.dispose();
+      this._highlightMesh?.geometry.dispose();
+      if (this._highlightMaterial) {
+        this._highlightMaterial.dispose();
+        this._highlightMaterial.uniforms.map.dispose();
+        this._highlightMaterial.uniforms.alphaMap.dispose();
+      }
+     
       this._highlightMesh = null;
     }
     this._highlightMaterial = null;

@@ -50,7 +50,15 @@ export default class Ruler {
 
     scope.rulerData = [];
 
-    scope.element.addEventListener('dblclick', scope.onDblclick.bind(scope), false);
+    scope.boundOnDblclickHandler = scope.onDblclick.bind(scope);
+
+    scope.element.addEventListener('dblclick', scope.boundOnDblclickHandler);
+  }
+
+  dispose() {
+    if (this.canvas.parentElement)
+      this.canvas.parentElement.removeChild(this.canvas);
+    this.element.removeEventListener('dblclick', this.boundOnDblclickHandler);
   }
 
   update(cacheable) {
