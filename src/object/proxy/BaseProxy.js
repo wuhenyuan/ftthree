@@ -157,6 +157,7 @@ class BaseProxy extends Base {
       super.deserialize(data);
       this.setupUserData({ id: this.id });
       if (data.visiblePeriod) this.visiblePeriod = data.visiblePeriod;
+      else if (BaseUtils.isBoolean(data.nightOnly)) this.nightOnly = data.nightOnly;
       if (Array.isArray(data.timeWindow)) this.timeWindow = data.timeWindow;
       this.resetStyle(data.style);
     }
@@ -165,7 +166,15 @@ class BaseProxy extends Base {
   /**
    *  序列化方法
    */
-  serialize() {} //
+  serialize() {
+    const base = super.serialize?.() || {};
+    return {
+      ...base,
+      visiblePeriod: this._visiblePeriod,
+      nightOnly: this._visiblePeriod === 'night',
+      timeWindow: this._timeWindow ? [...this._timeWindow] : null
+    };
+  }
 
   getUserData() {
     const uprivate = this.privateI;
