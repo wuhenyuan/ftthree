@@ -1005,6 +1005,7 @@ class App {
       // console.log(this.renderer.info);
       this.domElement.removeChild(this.renderer.domElement);
       this.domElement = null;
+      this.sceneObjs = null;
       this.renderer.domElement = null;
       this.renderer.content = null;
       this.renderer = null;

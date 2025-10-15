@@ -59,6 +59,8 @@ export default class Ruler {
     if (this.canvas.parentElement)
       this.canvas.parentElement.removeChild(this.canvas);
     this.element.removeEventListener('dblclick', this.boundOnDblclickHandler);
+
+    if (rulerMask && rulerMask.parentElement) rulerMask.parentElement.removeChild(rulerMask);
   }
 
   update(cacheable) {

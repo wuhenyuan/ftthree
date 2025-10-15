@@ -112,6 +112,12 @@ export default class InputManager {
     if (this.constructor.Event.resize)
       window.removeEventListener('resize', this.boundResizeHandler);
 
+    
+    if (this.constructor.Event.dragstart)
+      this.domElement.removeEventListener('dragstart', this.boundDragStartHandler);
+    if (this.constructor.Event.dragover)
+      this.domElement.removeEventListener('dragover', this.boundDragStartHandler);
+
     window.removeEventListener('beforeunload', this.boundBeforeUnloadHandler);
   }
 
@@ -337,5 +343,6 @@ export default class InputManager {
 
   dispose() {
     this.off();
+    this.domElement = null;
   }
 }

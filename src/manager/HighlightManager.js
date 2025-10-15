@@ -378,8 +378,10 @@ export default class HighlightManager {
       this._highlightMesh?.geometry.dispose();
       if (this._highlightMaterial) {
         this._highlightMaterial.dispose();
-        this._highlightMaterial.uniforms.map.dispose();
-        this._highlightMaterial.uniforms.alphaMap.dispose();
+        if (this._highlightMaterial.uniforms.map.value)
+          this._highlightMaterial.uniforms.map.value.dispose();
+        if (this._highlightMaterial.uniforms.alphaMap.value)
+          this._highlightMaterial.uniforms.alphaMap.value.dispose();
       }
      
       this._highlightMesh = null;
