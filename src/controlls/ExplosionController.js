@@ -2234,13 +2234,12 @@ class ExplosionController extends BaseController {
     if (rotate && item.object !== this.lidObject) {
       // 子模型爆炸完成后再进行自身旋转，避免运动叠加难以控制
       await this._tweenObjectRotate(item, Math.min(1600, durationMs));
+      // 在模型旋转之后、相机回到原路之前，发送空的面板图标消息
+      this._emitEmptyTwinPanelIcon();
     }
 
     // small pause so viewer can observe
     await new Promise(r => setTimeout(r, this.options.perItemPause));
-
-    // 在 cameraFollow 前发送空的面板图标消息
-    this._emitEmptyTwinPanelIcon();
 
     // 相机回到原路或焦点
     if (cameraFollow) {
