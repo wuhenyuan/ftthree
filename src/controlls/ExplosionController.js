@@ -81,7 +81,7 @@ class ExplosionController extends BaseController {
       alternateSign: true,
       goldenEstimatePerLevel: 32,
       parallel: false, // if true, explodeSequence does in-parallel per level (not default)
-      debugUniformSlots: false,
+      debugUniformSlots: true,
       debugItemBoxes: false,
       // base/lid config (optional)
       baseName: 'SM_2', // 名称匹配为基地（固定不动）
@@ -597,7 +597,6 @@ class ExplosionController extends BaseController {
 
     // 将目标点记录到 item 上，供后续使用
     // eslint-disable-next-line no-param-reassign
-    item.targetPoint = target.clone();
 
     return { target, axis, distance };
   }
@@ -1005,10 +1004,13 @@ class ExplosionController extends BaseController {
    * @param {THREE.Object3D} object3d - 目标对象。
    * @param {THREE.Vector3} fromWorldPos - 起点（世界）。
    * @param {THREE.Vector3} toWorldPos - 终点（世界）。
-   * @param {number} [lift=0.2] - 抬升比例。
+   * @param {number} [lift=0.2] - 抬升比例。用于计算抬升距离 liftDist = |p0-p1| * lift，
+   *   控制点 control = (p0 与 p1 的中点) 沿世界 Y 轴上移 liftDist，从而形成上拱的二次贝塞尔曲线。
    * @param {number} [duration=1000] - 动画时长（毫秒）。
    * @param {Function} [ease] - 缓动函数。
    * @param {Function} [onUpdate] - 进度回调。
+   * 注：内部始终采用“中心 XY 对齐”的逻辑：通过将 origin 的曲线整体平移
+   *   一个 (centerNow - p0) 的 XY 偏移，使对象中心最终对齐到 toWorldPos 的 XY。
    * @returns {Promise<void>} 完成时的 Promise。
    */
   _tweenMoveAlongCurve(
@@ -1024,7 +1026,10 @@ class ExplosionController extends BaseController {
     const p1 = toWorldPos.clone();
     const mid = new THREE.Vector3().addVectors(p0, p1).multiplyScalar(0.5);
     const up = new THREE.Vector3(0, 1, 0);
+    // liftDist：抬升距离 = 直线距离 * 抬升比例（决定曲线拱起的高度）
     const liftDist = p0.distanceTo(p1) * lift;
+    // control：二次贝塞尔的控制点。取 p0 与 p1 的中点，再沿世界坐标的 Y 轴上移 liftDist，
+    // 这样生成的曲线会在中段向上拱起，使运动更具空间感与可读性。
     const control = mid.add(up.multiplyScalar(liftDist));
 
     const dummy = { t: 0 };
@@ -1034,6 +1039,7 @@ class ExplosionController extends BaseController {
         .easing(ease)
         .onUpdate(() => {
           const { t } = dummy;
+          // 二次贝塞尔插值（p0->p1）。onUpdate 始终使用未偏移的曲线点，以保持对外语义一致
           const pos = new THREE.Vector3()
             .addScaledVector(p0, (1 - t) * (1 - t))
             .addScaledVector(control, 2 * (1 - t) * t)
@@ -1918,6 +1924,13 @@ class ExplosionController extends BaseController {
     this.app.events.emit(_updateTwinPanelIcon.type, this, planeData);
   }
 
+  _emitEmptyTwinPanelIcon() {
+    const emptyPanelIconData = { childComponentName: 'test123', data: [] };
+    const emptyPlaneIconData = { childComponentName: 'plane', data: [] };
+    this.app.events.emit(_updateTwinPanelIcon.type, this, emptyPanelIconData);
+    this.app.events.emit(_updateTwinPanelIcon.type, this, emptyPlaneIconData);
+  }
+
   /**
    * 爆炸单个条目。
    *
@@ -1963,12 +1976,15 @@ class ExplosionController extends BaseController {
     const startWorldPos = new THREE.Vector3();
     item.object.getWorldPosition(startWorldPos);
 
-    // compute target（可被覆盖）
-    const { target: computedTarget } = this._computeTargetPoint(item, {
-      baseDistance: this.options.baseDistance,
-      levelScale: this.options.levelScale
-    });
-    const targetWorldPos = targetOverride ? targetOverride.clone() : computedTarget.clone();
+    // 确认item的爆炸目标点
+    let targetWorldPos = targetOverride;
+    if (!targetOverride) {
+      const { target: computedTarget } = this._computeTargetPoint(item, {
+        baseDistance: this.options.baseDistance,
+        levelScale: this.options.levelScale
+      });
+      targetWorldPos = computedTarget.clone();
+    }
 
     // 保存相机初始状态
     this._cameraStartPos = this.cameraController.object.position.clone();
@@ -1990,9 +2006,12 @@ class ExplosionController extends BaseController {
     const originalOnProgress = onProgress;
     const combinedOnUpdate = (t, pos) => {
       if (cameraFollow) {
-        const offset = pos.clone().sub(startWorldPos); // 物体相对起点的位移
-        this.cameraController.object.position.copy(this._cameraStartPos.clone().add(offset));
-        this.cameraController.controls.target.copy(this._cameraStartTarget.clone().add(offset));
+        // 相机目标从起始目标插值到物体中心目标；相机位置保持与目标的初始相对偏移
+        const desiredTarget = this._cameraStartTarget.clone().lerp(targetWorldPos, t);
+        const camOffsetFromTargetStart = this._cameraStartPos.clone().sub(this._cameraStartTarget);
+        const desiredPos = desiredTarget.clone().add(camOffsetFromTargetStart);
+        this.cameraController.object.position.copy(desiredPos);
+        this.cameraController.controls.target.copy(desiredTarget);
         this.cameraController.update(true);
       }
       if (typeof originalOnProgress === 'function') originalOnProgress(t);
@@ -2010,14 +2029,103 @@ class ExplosionController extends BaseController {
     await this._tweenMoveAlongCurve(
       item.object,
       startWorldPos,
-      targetOriginWorldPos,
+      targetOriginWorldPos, // 使用 origin 目标，确保“中心”对齐到 targetWorldPos
       liftAmount,
       durationMs,
       easeFn,
       combinedOnUpdate
     );
 
-    // 是否在旋转时并行触发子级爆炸
+    // Debug: 计算屏幕中心的世界坐标和 item 中心
+    // const _debugScreenCenterAndItemCenter = () => {
+    //   // 获取相机状态
+    //   const cameraState = this.cameraController.getCameraState();
+    //   const cameraPosition = new THREE.Vector3(
+    //     cameraState.position[0],
+    //     cameraState.position[1],
+    //     cameraState.position[2]
+    //   );
+    //   const cameraTarget = new THREE.Vector3(
+    //     cameraState.target[0],
+    //     cameraState.target[1],
+    //     cameraState.target[2]
+    //   );
+
+    //   // 计算屏幕中心的世界坐标（即相机注视的目标点）
+    //   const screenCenterWorld = cameraTarget.clone();
+
+    //   // 计算相机到目标的距离
+    //   const distance = cameraPosition.distanceTo(cameraTarget);
+
+    //   // 获取相机 FOV 和宽高比，计算屏幕可见范围
+    //   const { fov } = this.cameraController;
+    //   const { aspect } = this.app.activeCamera;
+    //   const vFOV = THREE.MathUtils.degToRad(fov);
+    //   const visibleHeight = 2 * Math.tan(vFOV / 2) * distance;
+    //   const visibleWidth = visibleHeight * aspect;
+
+    //   // 计算 item 的中心（世界坐标）
+    //   const itemCenter = new THREE.Vector3();
+    //   item.object.getWorldPosition(itemCenter);
+
+    //   // 计算 item 当前包围盒的中心
+    //   const bboxNow = new THREE.Box3().setFromObject(item.object);
+    //   const itemBBoxCenter = new THREE.Vector3();
+    //   bboxNow.getCenter(itemBBoxCenter);
+
+    //   // 计算 item 到屏幕中心的偏移
+    //   const offsetToScreenCenter = new THREE.Vector3().subVectors(
+    //     itemBBoxCenter,
+    //     screenCenterWorld
+    //   );
+
+    //   // 输出调试信息
+    //   console.log('=== Debug: Screen Center & Item Center ===');
+    //   console.log('Item Name:', item.object?.name || 'unnamed');
+    //   console.log('Item ID:', item.id);
+    //   console.log('Screen Center (World XY):', {
+    //     x: screenCenterWorld.x.toFixed(3),
+    //     y: screenCenterWorld.y.toFixed(3),
+    //     z: screenCenterWorld.z.toFixed(3)
+    //   });
+    //   console.log('Screen Visible Size:', {
+    //     width: visibleWidth.toFixed(3),
+    //     height: visibleHeight.toFixed(3)
+    //   });
+    //   console.log('Item Object Center (World):', {
+    //     x: itemCenter.x.toFixed(3),
+    //     y: itemCenter.y.toFixed(3),
+    //     z: itemCenter.z.toFixed(3)
+    //   });
+    //   console.log('Item BBox Center (World):', {
+    //     x: itemBBoxCenter.x.toFixed(3),
+    //     y: itemBBoxCenter.y.toFixed(3),
+    //     z: itemBBoxCenter.z.toFixed(3)
+    //   });
+    //   console.log('Item Target Position:', {
+    //     // x: targetOriginWorldPos.x.toFixed(3),
+    //     // y: targetOriginWorldPos.y.toFixed(3),
+    //     // z: targetOriginWorldPos.z.toFixed(3)
+    //   });
+    //   console.log('Offset to Screen Center:', {
+    //     x: offsetToScreenCenter.x.toFixed(3),
+    //     y: offsetToScreenCenter.y.toFixed(3),
+    //     z: offsetToScreenCenter.z.toFixed(3)
+    //   });
+    //   console.log('Global Center:', {
+    //     x: this.globalCenter.x.toFixed(3),
+    //     y: this.globalCenter.y.toFixed(3),
+    //     z: this.globalCenter.z.toFixed(3)
+    //   });
+    //   console.log('Camera Position:', {
+    //     x: cameraPosition.x.toFixed(3),
+    //     y: cameraPosition.y.toFixed(3),
+    //     z: cameraPosition.z.toFixed(3)
+    //   });
+    //   console.log('Camera Distance to Target:', distance.toFixed(3));
+    //   console.log('==========================================');
+    // };
+    // _debugScreenCenterAndItemCenter();
     let childrenPromise = Promise.resolve();
     const childrenDurations = 400;
     if (explodeChildren && childrenTiming === 'during' && item.object !== this.lidObject) {
@@ -2130,6 +2238,9 @@ class ExplosionController extends BaseController {
 
     // small pause so viewer can observe
     await new Promise(r => setTimeout(r, this.options.perItemPause));
+
+    // 在 cameraFollow 前发送空的面板图标消息
+    this._emitEmptyTwinPanelIcon();
 
     // 相机回到原路或焦点
     if (cameraFollow) {
@@ -2402,35 +2513,32 @@ class ExplosionController extends BaseController {
     let itemsToExplode;
     let centerItem; // 留在中心的节点
 
-    // 如果有标记基底
-    if (levelIndex === 0 && this.baseObject) {
-      itemsToExplode = levelItems.filter(it => it.object !== this.baseObject);
-      // 基底作为中心节点
-      centerItem = levelItems.find(it => it.object === this.baseObject);
-    } else {
-      itemsToExplode = levelItems.slice(1); // 跳过第一个item
-      // 第一个节点留在中心
-      [centerItem] = levelItems;
-    }
-
-    // 收集所有会爆炸子节点的 items（包括 lidItem）
-    const allItemsWithChildren = [...itemsToExplode];
-    if (!parallel) {
-      const lvlMin = Math.min(...this.items.map(x => x.level));
-      if (levelIndex === lvlMin && this.lidObject && explodeChildren) {
-        const lidItem = this.items.find(it => it.object === this.lidObject);
-        if (lidItem) {
-          allItemsWithChildren.unshift(lidItem); // 添加到开头
-        }
+    if (levelIndex === 0) {
+      // 如果有标记基底
+      if (this.baseObject) {
+        itemsToExplode = levelItems.filter(
+          it => it.object !== this.baseObject && it.object !== this.lidObject
+        );
+        // 基底作为中心节点
+        centerItem = levelItems.find(it => it.object === this.baseObject);
+      } else {
+        itemsToExplode = levelItems.slice(1).filter(it => it.object !== this.lidObject); // 跳过第一个item
+        // 第一个节点留在中心
+        [centerItem] = levelItems;
       }
     }
 
     if (parallel) {
       await Promise.all(
         itemsToExplode.map(it => {
-          // 使用 XYZ 有界栅格：以“父项爆炸后的目标点”为父目标，将子级装箱在父 bbox 内
+          // 使用 XYZ 有界栅格：以"父项爆炸后的目标点"为父目标，将子级装箱在父 bbox 内
           if (explodeChildren) {
+            // 计算目标位置，但将 item 的中心对齐到全局中心
             const { target: targetXY } = this._computeTargetPoint(it, {});
+            // 将目标位置的 Y 坐标对齐到全局中心的 Y 坐标，使所有 item 在同一水平面上
+            const alignedTarget = new THREE.Vector3(targetXY.x, this.globalCenter.y, targetXY.z);
+            // eslint-disable-next-line no-param-reassign
+            it.targetPoint = alignedTarget;
             return this.explodeItem(it, {
               duration: durationPerItemMs,
               cameraFollow,
@@ -2447,10 +2555,17 @@ class ExplosionController extends BaseController {
                       autoDensity: true,
                       ...(childrenOptions || {})
                     },
-              targetOverride: targetXY
+              targetOverride: alignedTarget
             });
           }
-          return this.explodeItem(it, { duration: durationPerItemMs, cameraFollow });
+          // 不展开子节点时，也将目标位置对齐到全局中心
+          const { target: targetXY } = this._computeTargetPoint(it, {});
+          const alignedTarget = new THREE.Vector3(targetXY.x, this.globalCenter.y, targetXY.z);
+          return this.explodeItem(it, {
+            duration: durationPerItemMs,
+            cameraFollow,
+            targetOverride: alignedTarget
+          });
         })
       );
     } else {
@@ -2460,6 +2575,7 @@ class ExplosionController extends BaseController {
         if (lidItem) {
           if (explodeChildren) {
             const { target: targetXY } = this._computeTargetPoint(lidItem, {});
+            // 盖子不需要对齐到全局中心，保持原有的 Y 轴偏移
             await this.explodeItem(lidItem, {
               explodeChildren,
               childrenTiming,
@@ -2493,6 +2609,8 @@ class ExplosionController extends BaseController {
           if (this.state.stopped) return undefined;
           if (explodeChildren) {
             const { target: targetXY } = this._computeTargetPoint(it, {});
+            // 将目标位置的 Y 坐标对齐到全局中心的 Y 坐标，使所有 item 在同一水平面上
+            const alignedTarget = new THREE.Vector3(targetXY.x, this.globalCenter.y, targetXY.z);
             await this.explodeItem(it, {
               explodeChildren,
               childrenTiming,
@@ -2509,14 +2627,18 @@ class ExplosionController extends BaseController {
                       autoDensity: true,
                       ...(childrenOptions || {})
                     },
-              targetOverride: targetXY
+              targetOverride: alignedTarget
             });
           } else {
+            const { target: targetXY } = this._computeTargetPoint(it, {});
+            // 不展开子节点时，也将目标位置对齐到全局中心
+            const alignedTarget = new THREE.Vector3(targetXY.x, this.globalCenter.y, targetXY.z);
             await this.explodeItem(it, {
               explodeChildren,
               childrenTiming,
               duration: durationPerItemMs,
-              cameraFollow
+              cameraFollow,
+              targetOverride: alignedTarget
             });
           }
           return undefined;

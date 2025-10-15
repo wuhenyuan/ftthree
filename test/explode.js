@@ -41,30 +41,51 @@ app.eventsManger.addEventListener(_sceneLoadingEvent.type, e => {
   proxy.setAnimationSpeed(0.2);
 });
 
-// 测试立方体数组，用于存储所有创建的测试立方体
-const testCubes = [];
+// 分组存储测试立方体：按 childComponentName 分类
+const testCubes = {};
+
+function getCubeList(name) {
+  const key = name || 'default';
+  if (!testCubes[key]) testCubes[key] = [];
+  return testCubes[key];
+}
+
+function clearCubeList(name) {
+  const list = getCubeList(name);
+  list.forEach(cube => {
+    app.scene.remove(cube);
+    if (cube.geometry) cube.geometry.dispose();
+    if (cube.material) cube.material.dispose();
+  });
+  testCubes[name || 'default'] = [];
+}
 
 // 监听 _updateTwinPanelIcon 事件
 app.eventsManger.addEventListener(_updateTwinPanelIcon.type, e => {
+  // return;
   console.log('收到 _updateTwinPanelIcon 事件:', e);
 
-  // 移除所有旧的测试立方体
-  testCubes.forEach(cube => {
-    app.scene.remove(cube);
-    cube.geometry.dispose();
-    cube.material.dispose();
-  });
-  testCubes.length = 0;
+  // 仅清空对应 childComponentName 的立方体
+  const groupName = e.childComponentName || 'default';
+  clearCubeList(groupName);
 
   // 获取数据
   const data = e.data || [];
+  const isPanel = groupName !== 'test123';
   console.log('接收到的数据:', data);
 
+  // 创建 0.5x0.5x0.5 的立方体
+  let size = 0.5;
+  let color = 0xff0000;
+  if (isPanel) {
+    size = 4;
+    color = 0x00ff00;
+  }
+
   // 遍历数据，为每个 isNeedCreate 为 true 的项创建立方体
+  const groupList = getCubeList(groupName);
   data.forEach((item, index) => {
     if (item.isNeedCreate === true && item.position) {
-      // 创建 0.5x0.5x0.5 的立方体
-      const size = 4;
       const geometry = new BoxGeometry(size, size, size);
       const material = new MeshBasicMaterial({
         color: 0xff0000, // 红色用于测试
@@ -83,7 +104,7 @@ app.eventsManger.addEventListener(_updateTwinPanelIcon.type, e => {
 
       // 添加到场景
       app.scene.add(cube);
-      testCubes.push(cube);
+      groupList.push(cube);
 
       console.log(`创建测试立方体 ${index}:`, {
         position: cube.position,
@@ -92,7 +113,7 @@ app.eventsManger.addEventListener(_updateTwinPanelIcon.type, e => {
     }
   });
 
-  console.log(`总共创建了 ${testCubes.length} 个测试立方体`);
+  console.log(`[${groupName}] 本次创建了 ${getCubeList(groupName).length} 个测试立方体`);
 });
 
 // const butterfly = new SplatMesh({ url: '/butterfly.spz' });
