@@ -61,6 +61,10 @@ const fragmentShader = `precision lowp float;
         #include <fog_fragment>
 }`;
 
+/**
+ * @param box
+ * @param options
+ */
 function createSidePlanes(box, options = {}) {
   const size = _size.copy(box.getSize(new Vector3()));
   if (!size.x || !size.z) {
@@ -375,15 +379,13 @@ export default class HighlightManager {
   dispose() {
     if (this._highlightMesh) {
       this.app.scene.remove(this._highlightMesh);
-      this._highlightMesh?.geometry.dispose();
+      this._highlightMesh.geometry?.dispose();
       if (this._highlightMaterial) {
         this._highlightMaterial.dispose();
-        if (this._highlightMaterial.uniforms.map.value)
-          this._highlightMaterial.uniforms.map.value.dispose();
-        if (this._highlightMaterial.uniforms.alphaMap.value)
-          this._highlightMaterial.uniforms.alphaMap.value.dispose();
+        this._highlightMaterial.uniforms.map?.value.dispose();
+        this._highlightMaterial.uniforms.alphaMap?.value.dispose();
       }
-     
+
       this._highlightMesh = null;
     }
     this._highlightMaterial = null;

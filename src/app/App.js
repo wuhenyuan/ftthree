@@ -1003,7 +1003,8 @@ class App {
         });
       }
       // console.log(this.renderer.info);
-      this.domElement.removeChild(this.renderer.domElement);
+      // this.domElement.removeChild(this.renderer.domElement);
+      this.domElement.replaceChildren();
       this.domElement = null;
       this.sceneObjs = null;
       this.renderer.domElement = null;
@@ -1016,7 +1017,7 @@ class App {
       this.transform.dispose();
 
       this._destroy = true;
-      this.sceneStorage = undefined;
+      // this.sceneStorage = undefined;
       this.quality = undefined;
 
       if (this.simple3D) this.simple3D.dispose();
