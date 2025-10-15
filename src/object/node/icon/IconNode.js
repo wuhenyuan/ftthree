@@ -415,6 +415,10 @@ export default class IconNode extends BaseNode {
       css3d.rotation2D = 0;
 
       this.bindEvent();
+
+    if (!this._layerReference && this.parent?.name === 'layer') {
+      this._layerReference = this.parent;
+    }
     }
   }
 

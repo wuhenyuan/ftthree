@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-vars */
 /*
  * @Author: wenrongz 2920356983@qq.com
@@ -349,8 +350,22 @@ class App {
       }
       this.scene.matrixWorldAutoUpdate = false;
       this.objectManger.css3dLayer.visible = true;
-      this.CSS3DRenderer.render(this.objectManger.css3dLayer, this.camera.object);
-      this.CSS3DRenderer.render(this.objectManger.layer, this.camera.object);
+      const { css3dLayer } = this.objectManger;
+      const domLayer = this.objectManger.layer;
+      const css3dRegistry = this.objectManger.layerCss3dRegistry;
+
+      if (css3dLayer?.visible && css3dLayer.children.length > 0) {
+        this.CSS3DRenderer.render(css3dLayer, this.camera.object);
+      }
+
+      if (domLayer?.visible !== false) {
+        const visibleTargets = css3dRegistry.getVisibleTargets();
+        const renderContext = css3dRegistry.prepareForRender(visibleTargets);
+        if (renderContext.render) {
+          this.CSS3DRenderer.render(domLayer, this.camera.object);
+        }
+        css3dRegistry.restoreAfterRender(renderContext);
+      }
       // this.CSS3DRenderer.render(this.scene, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();
       DomRenderer.update({

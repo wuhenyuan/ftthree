@@ -1,3 +1,4 @@
+/* eslint-disable no-else-return */
 /* eslint-disable no-shadow */
 /* eslint-disable import/no-cycle */
 import {
@@ -28,6 +29,7 @@ import ParticleSystemGroup from '../object/group/ParticleSystemGroup';
 import MeshReflectorMaterial from '../materials/MeshReflectorMaterial';
 import MultiAlphaChannelMaterial from '../materials/MultiAlphaChannelMaterial';
 import MeshGlossMaterial from '../materials/MeshGlossMaterial';
+import LayerCss3dRegistry from './LayerCss3dRegistry';
 
 /**
  * 对象管理
@@ -121,6 +123,8 @@ export default class ObjectManager {
     this.layer = new Group();
     this.layer.name = 'layer';
     this.app.scene.add(this.layer);
+
+    this.layerCss3dRegistry = new LayerCss3dRegistry(this.layer);
 
     // 打组图层
     this.groupLayer = new Group();
@@ -422,7 +426,14 @@ export default class ObjectManager {
     if (!object || !object.node) return;
     if (!object) return;
     if (parent && parent.add && object.node?.parent !== parent) {
+      // 外部显式指定了父节点（例如 LayerProxy），先挂到指定父节点
       parent.add(object.node);
+      const parentNode = parent.node || parent;
+      // 若父节点是普通 layer、LayerNode 或 LayerProxy，自带 CSS3D 内容，需要同步登记
+      if (parentNode === this.layer || parentNode.isLayerNode || parent.isLayer) {
+        this.layerCss3dRegistry.trackTree(object.node);
+      }
+      return;
     } else if (object.isDxfModel) {
       this.dxfModelLayer.add(object.node);
     } else if (object.isModel) {
@@ -450,6 +461,8 @@ export default class ObjectManager {
       this.groupLayer.add(object.node);
     } else if (object.isLayer) {
       this.layer.add(object.node);
+      // LayerNode 本身会继续管理子节点，将整棵树登记给 CSS3D 注册器
+      this.layerCss3dRegistry.trackTree(object.node);
     } else if (object.is3dTiles) {
       this.tileSetLayer.add(object.node);
     } else if (object.isPointCloud) {
@@ -471,18 +484,9 @@ export default class ObjectManager {
 
     // 仅在代理对象完成创建后，再参与昼夜可见控制的登记
     if (object?.isProxy) this.registerNightVisibility(object);
-    // if (
-    //   !object.isParticleEmitter &&
-    //   !object.node.isLightNode &&
-    //   !object.node.isSpaceEffectNode &&
-    //   !object.node.name === 'SkyManager'
-    // ) {
-    //   this.app.initMaterialPlugin(object);
-    // }
   }
 
   attachMaterialPlugin(node) {
-    // console.log('attachMaterialPlugin', node);
     const { weatherType } = this.app.skyManager.weatherGlobalConfig.weather;
     const pluginMap = {
       rain: ['RainCover'],
@@ -593,6 +597,8 @@ export default class ObjectManager {
    */
   removeObject(object) {
     if (object && object.isProxy) {
+      // Layer 内的节点删除时，需要同步从 CSS3D 注册表中移除
+      this.layerCss3dRegistry.untrackTree(object.node);
       this.unregisterNightVisibility(object);
       object.removeFromParent();
       this.app.transform.clear(object);

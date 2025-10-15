@@ -220,6 +220,16 @@ class BaseProxy extends Base {
     this._useStyle = !!value;
   }
 
+  // 标识该代理是否需要跳过 CSS3D 渲染；通过直接挂在 node 上的布尔值实现
+  get ignoreCss3d() {
+    return this.node?.ignoreCss3d === true;
+  }
+
+  set ignoreCss3d(value) {
+    if (!this.node) return;
+    this.node.ignoreCss3d = !!value;
+  }
+
   /**
    * @description 一段时间内移动到某个位置
    * @param {object} params
