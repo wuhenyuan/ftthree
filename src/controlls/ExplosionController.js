@@ -81,7 +81,7 @@ class ExplosionController extends BaseController {
       alternateSign: true,
       goldenEstimatePerLevel: 32,
       parallel: false, // if true, explodeSequence does in-parallel per level (not default)
-      debugUniformSlots: true,
+      debugUniformSlots: false,
       debugItemBoxes: false,
       // base/lid config (optional)
       baseName: 'SM_2', // 名称匹配为基地（固定不动）
