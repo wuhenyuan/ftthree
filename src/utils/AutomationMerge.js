@@ -389,13 +389,20 @@ export default class AutomationMerge {
             count: el.position.count,
             itemSize: 2
           };
+          if (el.uv1)  el.uv = el.vu1;
+          el.uv1 = null;
         } else if (!el[`uv${channel}`]) {
           el[`uv${channel}`] = {
             array: new Float32Array(el.position.count * 2).fill(0),
             count: el.position.count,
             itemSize: 2
           };
+          if (channel === 1 && el.uv) {
+            el.uv1 = el.uv;
+            el.uv = null;
+          }
         }
+        
       });
     } else {
       noneMaptransferData.forEach(el => {
