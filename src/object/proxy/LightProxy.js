@@ -1,6 +1,7 @@
 import { BaseUtils } from '../../utils';
 import BaseProxy from './BaseProxy';
 import { ShadowMapQuality } from '../../enum';
+import { _lightAddedEvent, _lightRemovedEvent } from '../../events';
 
 const lightIntensityScale = 500; // 聚光灯、点光源、体积光灯光强度倍率
 
@@ -78,6 +79,11 @@ export default class LightProxy extends BaseProxy {
     if (this.shadowHelper) this.shadowHelper.dispose();
     this.helper = null;
     this.shadowHelper = null;
+
+    // 广播灯光移除事件（全局）
+    if (this.app?.events) {
+      this.app.events.emit(_lightRemovedEvent.type, null, { light: this.node, proxy: this });
+    }
   }
 
   /**
@@ -155,6 +161,11 @@ export default class LightProxy extends BaseProxy {
         this.resetProperty('specular', data);
         // 设置阴影贴图质量
         // this.resetProperty('mapQuality', data);
+
+        // 广播灯光添加事件（全局）
+        if (this.app?.events) {
+          this.app.events.emit(_lightAddedEvent.type, null, { light: this.node, proxy: this });
+        }
       }
     }
   }

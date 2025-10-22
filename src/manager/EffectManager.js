@@ -55,6 +55,7 @@ import LensflarePass from '../utils/sky/lensFlare/LensfalrePass';
 import { GtaoDefaultParameters } from '../pass/config';
 import LightBloomPass from '../pass/lightBloom/LightBloomPass';
 import PerspectivePass from '../pass/PerspectivePass';
+// ✅ 不再需要 RenderLayerPass，逻辑已内置到 UnrealBloomPass
 // import MRTRenderPass from '../pass/MRTRenderPass';
 
 function getPassType(passName) {
@@ -119,10 +120,11 @@ class EffectManager {
     this._passOrder = [
       'renderPass',
       // 'mrtRenderPass',
+      'baseBloomPass', // ✅ 渲染 Layer 1 并处理辉光（输出到 outputRenderTarget）
       'godRayPass',
       'globalBloomPass',
       'lightBloomPass',
-      'bloomPass',
+      'bloomPass', // ✅ 混合 readBuffer (完整场景) 和 outputRenderTarget (辉光)
       'lightShaftPass',
       'lensflarePass',
       'perspectivePass',
@@ -1060,6 +1062,37 @@ class EffectManager {
     }
   }
 
+  addSelectBloomEffect(opts) {
+    // ✅ UnrealBloomPass 内置了 Layer 渲染逻辑
+    const unrealBloomPass = new UnrealBloomPass(this._scene, this._camera, {
+      app: this._app,
+      resolution: new Vector2(this.domElement.clientWidth, this.domElement.clientHeight),
+      strength: opts.strength,
+      radius: opts.radius,
+      threshold: opts.threshold
+    });
+    unrealBloomPass.name = 'baseBloomPass';
+    unrealBloomPass.enabled = opts.enable;
+    unrealBloomPass.needsSwap = true; // ✅ 不输出到 writeBuffer，所以不需要 swap
+    unrealBloomPass.needsDepthTexture = true;
+    this._passes.baseBloomPass = unrealBloomPass;
+
+    this.isAlpha = this._renderer.getClearAlpha() === 0.0;
+
+    // ✅ 混合 ShaderPass - 混合 readBuffer (完整场景) 和 outputRenderTarget (辉光)
+    const bloomPass = new ShaderPass(this.getBloomBloomPassMaterial(), 'baseTexture');
+    bloomPass.needsSwap = true;
+    bloomPass.name = 'bloomPass';
+    this._passes.bloomPass = bloomPass;
+    this._passes.bloomPass.enabled = opts.enable;
+
+    if (opts.enable) {
+      // ✅ 加入主 composer: baseBloomPass → bloomPass
+      this._effectList.push(unrealBloomPass);
+      this._effectList.push(bloomPass);
+    }
+  }
+
   getBloomBloomPassMaterial() {
     const fragmentShader = this.isAlpha
       ? `uniform sampler2D baseTexture;
@@ -1069,8 +1102,8 @@ class EffectManager {
 
         void main() {
 
-          vec4 baseColor = texture2D( baseTexture, vUv );
-          vec3 bloom = texture2D( bloomTexture, vUv ).rgb;
+          vec4 baseColor = texture2D( baseTexture, vUv ); // ✅ 完整场景
+          vec3 bloom = texture2D( bloomTexture, vUv ).rgb; // ✅ 辉光效果
           //approximate alpha for bloom pixel when baseColor.a is 0 (transparent)
           //you can adjust it to make it more intense or softer
           float bloomAlpha = sqrt((bloom.r + bloom.g + bloom.b) / 3.0);
@@ -1088,13 +1121,14 @@ class EffectManager {
         varying vec2 vUv;
 
         void main() {
+          // ✅ baseTexture = 完整场景, bloomTexture = 辉光效果
           gl_FragColor = ( texture2D( baseTexture, vUv ) + vec4( 1.0 ) * texture2D( bloomTexture, vUv ) );
         }`;
 
     return new ShaderMaterial({
       uniforms: {
-        baseTexture: { value: null },
-        bloomTexture: { value: this.bloomComposer.inputBuffer.texture }
+        baseTexture: { value: null }, // ✅ 将由 ShaderPass 自动设置为 readBuffer (完整场景)
+        bloomTexture: { value: this._passes.baseBloomPass.glowLayerRenderTarget.texture } // ✅ 辉光效果
       },
       vertexShader: `varying vec2 vUv;
         void main() {
@@ -1114,37 +1148,8 @@ class EffectManager {
     if (!this.enableBloom) return;
     if (!!this.isAlpha === isAlpha) return;
     this.isAlpha = isAlpha;
-    // this._passes.baseBloomPass.enableBloomAlpha(isAlpha);
     const { bloomPass } = this._passes;
     bloomPass.fullScreenMaterial = this.getBloomBloomPassMaterial();
-  }
-
-  addSelectBloomEffect(opts) {
-    const pass = new UnrealBloomPass(this._scene, this._camera, {
-      resolution: new Vector2(this.domElement.clientWidth, this.domElement.clientHeight),
-      strength: opts.strength,
-      radius: opts.radius,
-      threshold: opts.threshold
-    });
-    const renderPass = new RenderPass(this._scene, this._camera);
-    this._passes.baseBloomPass = pass;
-    this._passes.baseBloomPass.enabled = opts.enable;
-    // this.bloomComposer = new EffectComposer(this._renderer);
-    this.bloomComposer = new EffectComposer(this._renderer, { multisampling: 8 });
-    this.bloomComposer.autoRenderToScreen = false;
-    this.bloomComposer.addPass(renderPass);
-    this.bloomComposer.addPass(this._passes.baseBloomPass);
-    this.bloomComposer.renderToScreen = false;
-    this.isAlpha = this._renderer.getClearAlpha() === 0.0;
-    // this.isAlpha = false;
-    const bloomPass = new ShaderPass(this.getBloomBloomPassMaterial(), 'baseTexture');
-    bloomPass.needsSwap = true;
-    bloomPass.name = 'bloomPass';
-    this._passes.bloomPass = bloomPass;
-    this._passes.bloomPass.enabled = opts.enable;
-    if (opts.enable) {
-      this._effectList.push(this._passes.bloomPass);
-    }
   }
 
   /**
@@ -1600,25 +1605,20 @@ class EffectManager {
 
   /**
    * @description 泛光开启
-   * @param {boolean} unrealBloomEnabled - 是否开启
+   * @param {boolean} enable - 是否开启
    */
   set enableBloom(enable) {
     if (this._enableBloom === enable) return;
     this._enableBloom = enable;
-    // this._passes.bloomPass.bloomEffect.enabled = enable;
-    // this._passes.bloomPass.bloomEffect.blendMode.opacity.value = enable ? 1 : 0; // 非常重要！！
-    // this._passes.bloomPass.enabled = enable;
-    // if (!enable) {
-    //   this.removeEffect('bloom');
-    // } else {
-    //   this.addEffect('bloom');
-    // }   // if (!enable) {
-    //   this.removeEffect('bloom');
-    // } else {
-    //   this.addEffect('bloom');
-    // }
-    this._passes.baseBloomPass.enabled = enable;
-    this._passes.bloomPass.enabled = enable;
+
+    // ✅ 控制两个 pass: baseBloomPass, bloomPass
+    if (this._passes.baseBloomPass) {
+      this._passes.baseBloomPass.enabled = enable;
+    }
+    if (this._passes.bloomPass) {
+      this._passes.bloomPass.enabled = enable;
+    }
+
     if (!enable) {
       this.removeEffect('bloom');
     } else {
@@ -1637,13 +1637,11 @@ class EffectManager {
    * @example effectManager.bloomRadius = 0.7 // 中等散射范围
    */
   set bloomRadius(value) {
-    // this._passes.bloomPass.bloomEffect.radius = value;
     this._passes.baseBloomPass.radius = value;
   }
 
   get bloomRadius() {
-    // return this._passes.bloomPass.bloomEffect.radius;
-    return this._passes.bloomPass.radius;
+    return this._passes.baseBloomPass.radius;
   }
 
   /**
@@ -1653,17 +1651,10 @@ class EffectManager {
    * @note 设置为0时禁用亮度筛选
    */
   set bloomThreshold(value) {
-    // if (value > 0) {
-    //   this._passes.bloomPass.bloomEffect.luminancePass.enabled = true;
-    // } else {
-    //   this._passes.bloomPass.bloomEffect.luminancePass.enabled = false;
-    // }
-    // this._passes.bloomPass.bloomEffect.threshold = value;
     this._passes.baseBloomPass.threshold = value;
   }
 
   get bloomThreshold() {
-    // return this._passes.bloomPass.bloomEffect.threshold;
     return this._passes.baseBloomPass.threshold;
   }
 
@@ -2967,6 +2958,7 @@ class EffectManager {
   dispose() {
     this._passes = [];
     this.composer?.dispose();
+    // ✅ 不再需要 bloomComposer
     this._effectList = []; // effect数组
     this._passes = {};
 
@@ -2994,10 +2986,7 @@ class EffectManager {
 
     // 设置主composer尺寸
     this.composer.setSize(width, height);
-    // 设置bloom composer尺寸
-    if (this.bloomComposer) {
-      this.bloomComposer.setSize(width, height);
-    }
+
     // 设置各个pass的尺寸，使用实际渲染尺寸
     if (this._passes.gtaoPass && this._passes.gtaoPass.setSize) {
       this._passes.gtaoPass.setSize(actualWidth, actualHeight);

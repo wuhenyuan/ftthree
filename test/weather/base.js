@@ -7,6 +7,8 @@ import App from '../../src/App/App';
 // import config from './config/testBloom.js';
 // import config from './config/kuangshan.js';
 import config from './config/gtaoConfig.js';
+// import config from './config/gtaoConfig2.js';
+// import config from './config/gtaoConfig3.js';
 // import { SparkControls, SplatMesh } from '@sparkjsdev/spark';
 // import config from './config/samples.js';
 
@@ -17,6 +19,71 @@ import Stats from 'three/addons/libs/stats.module.js';
 const container = document.querySelector('#app');
 
 const app = new App(container, config);
+
+// ===== Bloom Quantize Debug Switch (A/B old vs new) =====
+// Controls UnrealBloomPass quantization path:
+//   - mode "read":  use readBuffer (no quantize for highpass, no writeback)
+//   - mode "quant": highpass uses quantizeTarget, no writeback
+//   - mode "writeback": highpass uses quantizeTarget, and write quantized color back to readBuffer
+//   - mode "direct": render glow objects directly into quantizeTarget (skip readBuffer)
+(() => {
+  const getBloomPass = () => {
+    // prefer explicit handle if provided by UnrealBloomPass
+    // fallback to EffectManager registered pass
+    return window.realBloomPass || app?.EffectManager?._passes?.baseBloomPass;
+  };
+
+  const applyMode = mode => {
+    const pass = getBloomPass();
+    if (!pass) return;
+    if (mode === 'read') {
+      pass.useQuantizeForHighpass = false;
+      pass.quantizeWriteBackEnabled = false;
+      pass.directQuantizeRender = false;
+    } else if (mode === 'quant') {
+      pass.useQuantizeForHighpass = true;
+      pass.quantizeWriteBackEnabled = false;
+      pass.directQuantizeRender = false;
+    } else if (mode === 'writeback') {
+      pass.useQuantizeForHighpass = true;
+      pass.quantizeWriteBackEnabled = true;
+      pass.directQuantizeRender = false;
+    } else if (mode === 'direct') {
+      pass.directQuantizeRender = true;
+      // downstream uses quantized textures
+      pass.useQuantizeForHighpass = true;
+      pass.quantizeWriteBackEnabled = false;
+    }
+    // app.EffectManager.bloomMaterial.uniforms.bloomTexture.value =
+    //   app.EffectManager._passes.baseBloomPass.outputTexture;
+    console.info('[BloomQ] mode =', mode, {
+      useQuantizeForHighpass: pass.useQuantizeForHighpass,
+      quantizeWriteBackEnabled: pass.quantizeWriteBackEnabled,
+      directQuantizeRender: pass.directQuantizeRender
+    });
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  let currentMode = params.get('bloomQ') || 'writeback';
+  window.setBloomQuantizeMode = mode => {
+    currentMode = mode;
+    applyMode(mode);
+  };
+
+  // Initial apply after pass is constructed (UnrealBloomPass sets window.realBloomPass)
+  // Delay to ensure passes are created on startup
+  requestAnimationFrame(() => applyMode(currentMode));
+
+  // Quick toggle with keyboard: Q cycles read -> quant -> direct -> writeback
+  window.addEventListener('keydown', e => {
+    if (e.key === 'q' || e.key === 'Q') {
+      const order = ['read', 'direct'];
+      const i = order.indexOf(currentMode);
+      currentMode = order[(i + 1) % order.length];
+      applyMode(currentMode);
+    }
+  });
+})();
 
 const stats = new Stats();
 document.body.appendChild(stats.dom);
@@ -36,18 +103,23 @@ app.animationManager.regist(`111stats`, update);
 // butterfly.scale.set(10, 10, 10);
 // app.scene.add(butterfly);
 
-
 // app.camera.position = [1262.9679402318725, 550.8018787183393, 800.9456606323963];
 // app.camera.target = [6.694035263923657, 0, -2.5520054437296675];
 // bug 视角
 // app.camera.position = [44.7868549037795, -0.12056010225499206, -54.43687423379345];
 // app.camera.target = [0, 0, 0];
 
-app.camera.position = [-2.215069487031851, 31.494784957067548, -100.91225663817522];
-app.camera.target = [22.726902761135534, -3.0859879707856125e-17, 3.4727323497458484];
+app.camera.position = [1853.2866089809552, 611.9608709772773, 399.35628878970255];
+app.camera.target = [477.14072358746245, -1.2204802071596474e-14, 287.38203815937015];
 
-// app.camera.position = [-2485.5253676322386, 831.9076561496456, -184.76353324349623];
-// app.camera.position = [-3709.1123835037865, 1907.3532489956594, 5724.479186939015];
+// 2.
+// app.camera.position = [164.2609009127268, 108.65623061828788, 19.44020543402085];
+// app.camera.target = [-8.428595397889367, -8.948266212414346e-15, 8.948837901996498];
+
+// 3
+// app.camera.position = [-38.55045726470535, 31.685858486742514, 169.50555786525848];
+// app.camera.target = [-8.428595397889367, -8.948266212414346e-15, 8.948837901996498];
+
 app.camera.near = 1;
 // app.camera.position = [-2485.5253676322386, 831.9076561496456, -184.76353324349623];
 // app.camera.position = [-3709.1123835037865, 1907.3532489956594, 5724.479186939015];
