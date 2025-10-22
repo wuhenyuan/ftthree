@@ -55,6 +55,7 @@ import LensflarePass from '../utils/sky/lensFlare/LensfalrePass';
 import { GtaoDefaultParameters } from '../pass/config';
 import LightBloomPass from '../pass/lightBloom/LightBloomPass';
 import PerspectivePass from '../pass/PerspectivePass';
+import { _multisamplesChange } from '../events';
 // ✅ 不再需要 RenderLayerPass，逻辑已内置到 UnrealBloomPass
 // import MRTRenderPass from '../pass/MRTRenderPass';
 
@@ -1073,7 +1074,7 @@ class EffectManager {
     });
     unrealBloomPass.name = 'baseBloomPass';
     unrealBloomPass.enabled = opts.enable;
-    unrealBloomPass.needsSwap = true; // ✅ 不输出到 writeBuffer，所以不需要 swap
+    unrealBloomPass.needsSwap = false; // ✅ 不输出到 writeBuffer，所以不需要 swap
     unrealBloomPass.needsDepthTexture = true;
     this._passes.baseBloomPass = unrealBloomPass;
 
@@ -1839,7 +1840,11 @@ class EffectManager {
   set samples(value) {
     if (value > this.maxSamples) value = this.maxSamples;
     this.composer.multisampling = this._enableMsaa ? value : 0; // 如果msaa为false,采样值应为0
+    if (this._samples === value) return;
     this._samples = value;
+    if (this._app?.events) {
+      this._app.events.emit(_multisamplesChange.type, null, { samples: value });
+    }
   }
 
   get samples() {

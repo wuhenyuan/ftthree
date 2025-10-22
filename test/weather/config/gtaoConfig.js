@@ -411,7 +411,7 @@ export default {
         },
         bloom: {
           enable: true,
-          strength: 4,
+          strength: 2,
           radius: 0.7,
           threshold: 0.1
         },

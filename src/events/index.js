@@ -63,3 +63,6 @@ export const _loadingError = { type: 'loadingError' }; // 模型加载失败事�
 /* ------------------Light---------------------*/
 export const _lightAddedEvent = { type: 'lightAdded' }; // 灯光添加到场景事件
 export const _lightRemovedEvent = { type: 'lightRemoved' }; // 灯光从场景移除事件
+
+/** --------------MultisamplesChange----------- */
+export const _multisamplesChange = { type: 'multisamplesChagne' }; // msaa改变事件
