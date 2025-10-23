@@ -95,6 +95,7 @@ class GroupNode extends BaseNode {
   updateChildren(el) {
     const target = this.getTarget(el);
     // 初始化更新组__groupLocalMatrix
+    let needsUpdateGroupLocalMatrix = false;
     if (
       el.__children &&
       el.__children.length &&
@@ -103,8 +104,9 @@ class GroupNode extends BaseNode {
     ) {
       const box = el.saveGroupLocalMatrix();
       el.saveBoxLocal(box);
+      needsUpdateGroupLocalMatrix = true;
     }
-    if (!el.__groupLocalMatrix) this.updatePosition();
+    if (!el.__groupLocalMatrix || needsUpdateGroupLocalMatrix) this.updatePosition();
     _matrix.copy(el.__groupLocalMatrix);
     _matrix.decompose(target.position, target.quaternion, target.scale);
     target.applyMatrix4(this.matrix);
