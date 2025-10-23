@@ -95,7 +95,6 @@ class GroupNode extends BaseNode {
   updateChildren(el) {
     const target = this.getTarget(el);
     // 初始化更新组__groupLocalMatrix
-    let needsUpdateGroupLocalMatrix = false;
     if (
       el.__children &&
       el.__children.length &&
@@ -104,9 +103,9 @@ class GroupNode extends BaseNode {
     ) {
       const box = el.saveGroupLocalMatrix();
       el.saveBoxLocal(box);
-      needsUpdateGroupLocalMatrix = true;
+      this.saveNodeGroupLocalMatrix(el);
     }
-    if (!el.__groupLocalMatrix || needsUpdateGroupLocalMatrix) this.updatePosition();
+    if (!el.__groupLocalMatrix) this.updatePosition();
     _matrix.copy(el.__groupLocalMatrix);
     _matrix.decompose(target.position, target.quaternion, target.scale);
     target.applyMatrix4(this.matrix);
@@ -275,15 +274,17 @@ class GroupNode extends BaseNode {
     if (!children.length) return null;
     children.forEach(el => {
       if (el.isNode) {
-        const target = this.getTarget(el);
-        target.updateMatrix();
-        el.__groupLocalMatrix = target.matrix
-          .clone()
-          .premultiply(_matrix.copy(this.matrix).invert());
+        this.saveNodeGroupLocalMatrix(el);
       }
     });
 
     return box;
+  }
+
+  saveNodeGroupLocalMatrix(node) {
+    const target = this.getTarget(node);
+    target.updateMatrix();
+    node.__groupLocalMatrix = target.matrix.clone().premultiply(_matrix.copy(this.matrix).invert());
   }
 
   /**
