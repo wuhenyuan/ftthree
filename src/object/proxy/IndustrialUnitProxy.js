@@ -147,7 +147,7 @@ export default class IndustrialUnitProxy extends DraftManageMixin(GroupProxy) {
     };
     super.deserialize(data);
     this.resetProperty('subType', data);
-    this.resetProperty('twinId', data);
+    if (data.subType !== 'Common') this.resetProperty('twinId', data);
     this.resetProperty('direction', data);
     this.resetProperty('humanModelOffset', data);
     this.resetProperty('humanModelShow', data);
