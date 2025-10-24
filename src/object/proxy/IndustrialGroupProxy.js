@@ -105,6 +105,10 @@ export default class IndustrialGroupProxy extends GroupProxy {
     } = data;
     // 初始化时默认显示，确保包围盒计算正确，加载完成的回调再设置为初始值
 
+    const tempRotation = [...rotation];
+
+    data.rotation = [0, 0, 0];
+
     if (boxInfo && isLightweight) {
       if (!lightWeightShowList || !lightWeightShowList.length) data.children = [];
       data.children.push({
@@ -133,6 +137,7 @@ export default class IndustrialGroupProxy extends GroupProxy {
       // }
       complete(obj);
       this.visible = visible;
+      this.rotation = tempRotation;
     };
     super.deserialize(data);
   }
