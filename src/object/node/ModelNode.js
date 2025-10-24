@@ -340,7 +340,7 @@ export default class ModelNode extends BaseNode {
     instancedGroup.instanceMatrix = [];
 
     this.instance.visible = false;
-  
+
     this.dispatchEvent({ type: 'createInstance2End' });
 
     return this.instance;
@@ -438,14 +438,18 @@ export default class ModelNode extends BaseNode {
           g = el.originGeometry;
           g.computeBoundingBox();
         } else if (!el._signUpload) {
-            g = el.geometry.clone().applyMatrix4(el.matrixWorld);
-            g.computeBoundingBox();
+          g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+          g.computeBoundingBox();
         } else {
           g = el.geometry;
         }
         const instancedMesh = new InstancedMesh(g, el.material, 0);
         if (el._signUpload) {
-           el.matrixWorld.decompose(instancedMesh.position, instancedMesh.quaternion, instancedMesh.scale);
+          el.matrixWorld.decompose(
+            instancedMesh.position,
+            instancedMesh.quaternion,
+            instancedMesh.scale
+          );
         }
         if (isJointAnimation) instancedMesh.from = el;
         instancedMesh.castShadow = true;
@@ -499,7 +503,7 @@ export default class ModelNode extends BaseNode {
     this.model = this.proxyGroup;
     this.proxyGroup.instancId = instance.instancCount;
 
-    instance.instancCount ++;
+    instance.instancCount++;
 
     if (this.isIndustrialModelNode && this.industrialModelMergeEnabled) {
       this.updateInstance2(matrix);
@@ -559,7 +563,7 @@ export default class ModelNode extends BaseNode {
 
     const validMatrixVisible = instance.instanceMatrix.filter(el => el._visible);
     const validMatrix = instance.instanceMatrix;
-    const validLength = Math.min(1000, validMatrix.length);
+    const validLength = Math.min(2000, validMatrix.length);
 
     if (validMatrixVisible.length === 0) {
       instance.visible = false;
@@ -656,8 +660,12 @@ export default class ModelNode extends BaseNode {
   removeFromParent() {
     super.removeFromParent();
     // 实例移除
-    if (this.instance && this.proxyGroup && this.instance.instanceMatrix.includes(this.proxyGroup.matrix)) {
-      this.instance.instancCount --;
+    if (
+      this.instance &&
+      this.proxyGroup &&
+      this.instance.instanceMatrix.includes(this.proxyGroup.matrix)
+    ) {
+      this.instance.instancCount--;
       ObjectUtils.utilsArrayRemoveNode(this.instance.instanceMatrix, this.proxyGroup.matrix);
       if (this.isIndustrialModelNode && this.industrialModelMergeEnabled) {
         // this.updateInstance2();
@@ -743,15 +751,15 @@ export default class ModelNode extends BaseNode {
         this.animationMixer = new AnimationMixer(model);
         this.updateAnimationState();
 
-        if (this.animationType === AnimationType.Skin) { 
+        if (this.animationType === AnimationType.Skin) {
           model.traverse(el => {
             if (el.isSkinnedMesh) {
-               el.computeBoundingBox();
-               el.computeBoundingSphere(); 
-               el.boundingBox.expandByScalar(el.boundingSphere.radius / 2);
-               el.boundingSphere.radius *= 2;
+              el.computeBoundingBox();
+              el.computeBoundingSphere();
+              el.boundingBox.expandByScalar(el.boundingSphere.radius / 2);
+              el.boundingSphere.radius *= 2;
             }
-          })
+          });
         }
       }
 
