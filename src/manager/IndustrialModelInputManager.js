@@ -481,9 +481,12 @@ export default class IndustrialModelInputManager extends InputManager {
           this.app.industrialModelController.ruler.camera = this.app.activeCamera;
           this.app.activeCamera.position.set(target[0], 20, target[2]);
           // this.app.activeCamera.up.set(0, 0, -1);
-          this.app.activeCamera.lookAt(target[0], 0, target[2]);
+          // this.app.activeCamera.lookAt(target[0], 0, target[2]);
           this.app.activeCamera.zoom = 86;
           this.app.activeCamera.updateProjectionMatrix();
+          this.app.camera.orbit.target.set(target[0], 0, target[2]);
+
+          this.app.camera.orbit.update();
           this.app.camera.orbit.enableRotate = false; // Disable rotation
           this.mode = Mode.Adsorb; // 设置为吸附模式
           // }
