@@ -256,7 +256,7 @@ export default class ModelProxy extends EffectProxy {
     this.unloadUpdate();
   }
 
-    // 没有动画的model取消动画更新 加快性能
+  // 没有动画的model取消动画更新 加快性能
   unloadUpdate() {
     if (this.signRegistUpdate && !this.node.animationMixer) {
       this.app.animationManager.unload(this.animationKey);
@@ -407,6 +407,77 @@ export default class ModelProxy extends EffectProxy {
       this.doMerge(this.node);
       data.complete(this);
     }
+  }
+
+  /**
+   * 合并：仅刷新当前 proxy 的非变换属性 + 仅更新已存在的子对象（不创建新 proxy，不修改父级 position/rotation/scale）。
+   * @param {object} data
+   * @param {boolean} [merge=true] - 是否在结束时执行合批/实例化优化
+   */
+  async deserializeOnly(data = {}, merge = true) {
+    if (!this.node || !this.node.model) return;
+
+    // 刷新自身（不触发基类变换反序列化）
+    super.deserialize(data);
+
+    // 仅更新已存在的子对象代理（不创建新代理）
+    const { node } = this;
+    const _children = data.children;
+    if (Array.isArray(_children) && _children.length) {
+      const deserializePromises = [];
+
+      ObjectUtils.utilsTraverseData(
+        _children,
+        el => {
+          let target = this.objects.getObject3dByName(el.name, node.model);
+          if (!target && el.parent) {
+            const pName = el.parent.name || 'TEMP';
+            const uint8 = new TextEncoder().encode(pName);
+            el.name = `${el.name}_$|$${uint8.join('')}`;
+            target = this.objects.getObject3dByName(el.name, node.model);
+          }
+          if (!target) return;
+
+          let childProxy = null;
+          if (el.id !== undefined && el.id !== null) childProxy = this.objects.getObjectById(el.id);
+          if (
+            !childProxy &&
+            target._hasProxy() &&
+            target.userData &&
+            target.userData.__pId !== undefined
+          )
+            childProxy = this.objects.getObjectById(target.userData.__pId);
+
+          if (childProxy && childProxy.isProxy) {
+            if (el.styleType !== 'Standard') {
+              childProxy._style = undefined;
+            }
+
+            const promise = childProxy.deserialize(el).then(() => {
+              if (!el.style || !childProxy.hasStyle) return;
+
+              const sharedStyle = childProxy.style;
+              if (!sharedStyle) return;
+
+              const styleObjects = sharedStyle.objects || [];
+              const isShared = styleObjects.length > 1;
+              const styleType = childProxy.styleType || childProxy._styleType;
+              const isStandardStyle = styleType === 'Standard';
+
+              if (isShared && isStandardStyle && styleObjects[0] !== childProxy) return;
+
+              sharedStyle.reset(el.style || {});
+            });
+
+            deserializePromises.push(promise);
+          }
+        },
+        true
+      );
+    }
+
+    if (merge) this.doMerge(this.node);
+    if (typeof data.complete === 'function') data.complete(this);
   }
 
   superDeserialize(data) {
