@@ -559,7 +559,7 @@ export default class ModelNode extends BaseNode {
   updateInstance2(matrix) {
     const { instance } = this;
     if (!instance) return;
-    if (!this.sceneInitialized) return;
+    if (this.sceneInitializing) return;
 
     const validMatrixVisible = instance.instanceMatrix.filter(el => el._visible);
     const validMatrix = instance.instanceMatrix;
@@ -617,7 +617,7 @@ export default class ModelNode extends BaseNode {
 
   // 设置实例化2物体的可见性
   setInstance2Visibility(id, visible) {
-    // if (!this.sceneInitialized) return;
+    // if (this.sceneInitializing) return;
     const { instance } = this;
     if (!instance) return;
 
@@ -636,7 +636,7 @@ export default class ModelNode extends BaseNode {
 
   // 设置实例化2物体的矩阵
   setInstance2Matrix(id, matrix) {
-    if (!this.sceneInitialized) return;
+    if (this.sceneInitializing) return;
     const { instance } = this;
     if (!instance) return;
 
@@ -648,7 +648,7 @@ export default class ModelNode extends BaseNode {
 
   // 移除instance2实例
   removeInstances2(id) {
-    if (!this.sceneInitialized) return;
+    if (this.sceneInitializing) return;
     const { instance } = this;
     if (!instance) return;
     instance.traverse(el => {
