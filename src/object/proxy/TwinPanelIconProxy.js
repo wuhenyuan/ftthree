@@ -76,6 +76,14 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
     this.node.height = value;
   }
 
+  get direction() {
+    return this.node.direction;
+  }
+
+  set direction(value) {
+    this.node.direction = value;
+  }
+
   /**
    * @description 设置图标
    * @param param
@@ -112,6 +120,7 @@ export default class TwinPanelIconProxy extends TwinIconProxy {
     this.node.emitIconSizeChangedEvent = this.app.events.emitIconSizeChangedEvent.bind(
       this.app.events
     );
+    this.direction = data.direction;
   }
 
   /**
