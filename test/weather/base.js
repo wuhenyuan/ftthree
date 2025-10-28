@@ -6,9 +6,10 @@ import App from '../../src/App/App';
 // import config from './config/testBloom2.js';
 // import config from './config/testBloom.js';
 // import config from './config/kuangshan.js';
-import config from './config/gtaoConfig.js';
+// import config from './config/gtaoConfig.js';
 // import config from './config/gtaoConfig2.js';
 // import config from './config/gtaoConfig3.js';
+import config from './config/gtaoConfig4.js';
 // import { SparkControls, SplatMesh } from '@sparkjsdev/spark';
 // import config from './config/samples.js';
 
@@ -119,6 +120,10 @@ app.camera.target = [477.14072358746245, -1.2204802071596474e-14, 287.3820381593
 // // 3
 // app.camera.position = [-38.55045726470535, 31.685858486742514, 169.50555786525848];
 // app.camera.target = [-8.428595397889367, -8.948266212414346e-15, 8.948837901996498];
+
+// 4
+app.camera.position = [927.71786543023, 285.35461766038173, -36.14176219941584];
+app.camera.target = [-116.0758123652204, -9.945969244965565e-15, 211.90497786838338];
 
 app.camera.near = 1;
 // app.camera.position = [-2485.5253676322386, 831.9076561496456, -184.76353324349623];

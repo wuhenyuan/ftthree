@@ -24,36 +24,19 @@ import { LuminosityHighPassShader } from 'three/examples/jsm/shaders/LuminosityH
 import { Layers as LayerEnum } from '../enum';
 import { _lightAddedEvent, _lightRemovedEvent, _multisamplesChange } from '../events';
 
-function checkFramebufferStatus(gl) {
-  const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
-  switch (status) {
-    case gl.FRAMEBUFFER_COMPLETE:
-      console.log('complete');
-      return true;
-    case gl.FRAMEBUFFER_INCOMPLETE_ATTACHMENT:
-      console.error('Incomplete attachment');
-      break;
-    case gl.FRAMEBUFFER_INCOMPLETE_DIMENSIONS:
-      console.error('Incomplete dimensions');
-      break;
-    case gl.FRAMEBUFFER_UNSUPPORTED:
-      console.error('Unsupported');
-      break;
-    case gl.FRAMEBUFFER_INCOMPLETE_MULTISAMPLE:
-      console.log('incompte_multisampels');
-      break;
-    default:
-      console.error('Unknown framebuffer error');
-  }
-  return false;
-}
-
+let prevCameraLayersMask;
+let oldAutoClear;
+let currentXrEnabled;
+let currentShadowAutoUpdate;
+let oldMatrixWorldAutoUpdate;
+const visibilityCache = new Map();
 class UnrealBloomPass extends Pass {
   constructor(scene, camera, opts) {
     super();
     this.scene = scene;
     this.camera = camera;
     this.renderer = opts.app.renderer;
+    this.app = opts.app;
     // ✅ 使用 Layers 对象（兼容传入索引或位掩码）
     // const givenLayer = opts.layer !== undefined ? opts.layer : LayerEnum.glow;
     // this._bloomLayerIndex = this._normalizeLayerIndex(givenLayer);
@@ -309,19 +292,27 @@ class UnrealBloomPass extends Pass {
 
     // 灯光缓存与还原
     this._lights = new Set();
-    this._lightPrevMasks = new Map();
+    this._enabledAllLights = new WeakSet();
+    this._hasLight = false;
 
     // 更新depthRenderBuffer
-    this.needsUpdateDepthRenderer = true;
+    this.needsUpdateDepthRenderer = false;
     setTimeout(() => {
       // 订阅灯光增删事件，维护内部灯光集合，避免每帧全量遍历
       this._eventManager = opts?.events || opts?.app?.events;
       if (this._eventManager) {
-        this._onLightAdded = () => {
-          this._lights.clear();
+        this._onLightAdded = ({ light }) => {
+          if (!light) return;
+          this._maybeEnableAllLayers(light);
+          this._lights.add(light);
+          this._hasLight = true;
         };
-        this._onLightRemoved = () => {
-          this._lights.clear();
+        this._onLightRemoved = ({ light }) => {
+          if (light && this._lights.has(light)) {
+            this._lights.delete(light);
+            this._enabledAllLights.delete(light);
+          }
+          this._hasLight = this._lights.size > 0;
         };
         this._multisamplesChange = ({ samples }) => {
           this.renderer.setRenderTarget(null);
@@ -338,7 +329,6 @@ class UnrealBloomPass extends Pass {
               samples
             }
           );
-          console.log('set new glowRenderTarget');
           this.glowLayerRenderTarget.texture = texture;
           this.needsUpdateDepthRenderer = true;
         };
@@ -349,34 +339,21 @@ class UnrealBloomPass extends Pass {
     });
   }
 
+  _maybeEnableAllLayers(light) {
+    if (!light || !light.layers || this._enabledAllLights.has(light)) return;
+    light.layers.enableAll();
+    this._enabledAllLights.add(light);
+  }
+
   _updateLightsCache() {
     if (this._lights.size > 0) return;
     // 将场景中的灯光缓存到 _lights，避免每帧全量收集
     this.scene.traverse(obj => {
-      if (obj.isLight && !this._lights.has(obj)) {
-        this._lights.add(obj);
-      }
+      if (!obj.isLight) return;
+      this._maybeEnableAllLayers(obj);
+      this._lights.add(obj);
     });
-  }
-
-  _applyBloomLightLayers() {
-    this._updateLightsCache();
-    const bloomBit = 1 << this._bloomLayerIndex;
-    this._lightPrevMasks.clear();
-    this._lights.forEach(light => {
-      this._lightPrevMasks.set(light, light.layers.mask);
-      // 启用辉光层位（保留原有层位）
-      // eslint-disable-next-line no-param-reassign
-      light.layers.mask |= bloomBit;
-    });
-  }
-
-  _restoreLightLayers() {
-    this._lightPrevMasks.forEach((mask, light) => {
-      // eslint-disable-next-line no-param-reassign
-      light.layers.mask = mask;
-    });
-    this._lightPrevMasks.clear();
+    this._hasLight = this._lights.size > 0;
   }
 
   dispose() {
@@ -445,21 +422,21 @@ class UnrealBloomPass extends Pass {
     const oldBackground = this.scene.background;
     this.scene.background = null;
 
-    const _gl = renderer.getContext();
+    this._gl = renderer.getContext();
 
-    if (this.needsUpdateDepthRenderer) {
-      const { properties } = renderer;
-      const readBufferProperties = properties.get(readBuffer);
-      const glowLayerRenderTargetProperties = properties.get(this.glowLayerRenderTarget);
-      // glowLayerRenderTargetProperties.__webglDepthbuffer = readBufferProperties.__webglDepthbuffer;
-      glowLayerRenderTargetProperties.__webglDepthRenderbuffer =
-        readBufferProperties.__webglDepthRenderbuffer;
-    }
+    // if (this.needsUpdateDepthRenderer) {
+    //   const { properties } = renderer;
+    //   const readBufferProperties = properties.get(readBuffer);
+    //   const glowLayerRenderTargetProperties = properties.get(this.glowLayerRenderTarget);
+    //   // glowLayerRenderTargetProperties.__webglDepthbuffer = readBufferProperties.__webglDepthbuffer;
+    //   glowLayerRenderTargetProperties.__webglDepthRenderbuffer =
+    //     readBufferProperties.__webglDepthRenderbuffer;
+    // }
 
     // 2. 清空 readBuffer 颜色，保留深度
     renderer.getClearColor(this._oldClearColor);
     this.oldClearAlpha = renderer.getClearAlpha();
-    const oldAutoClear = renderer.autoClear;
+    oldAutoClear = renderer.autoClear;
     // eslint-disable-next-line no-param-reassign
     renderer.autoClear = false;
 
@@ -468,8 +445,11 @@ class UnrealBloomPass extends Pass {
     if (maskActive) renderer.state.buffers.stencil.setTest(false);
 
     // ✅ 渲染辉光对象到 readBuffer（复用其深度缓冲）
-    const currentXrEnabled = renderer.xr.enabled;
-    const currentShadowAutoUpdate = renderer.shadowMap.autoUpdate;
+    currentXrEnabled = renderer.xr.enabled;
+    currentShadowAutoUpdate = renderer.shadowMap.autoUpdate;
+    oldMatrixWorldAutoUpdate = this.scene.matrixWorldAutoUpdate;
+
+    this.scene.matrixWorldAutoUpdate = false;
 
     // 设置相机只渲染指定图层
     // ✅ 直接设置 mask，而不是使用 set()
@@ -478,23 +458,23 @@ class UnrealBloomPass extends Pass {
     renderer.shadowMap.autoUpdate = false;
 
     // 仅渲染辉光对象：通过相机图层过滤（不再遍历场景）
-    const prevCameraLayersMask = this.camera.layers.mask;
+    prevCameraLayersMask = this.camera.layers.mask;
     // 只渲染辉光图层
     this.camera.layers.mask = this.layers.mask;
     // 确保灯光也照亮辉光层
-    this._applyBloomLightLayers();
+    // this._applyBloomLightLayers();
 
     // 渲染辉光层到 testRenderTarget（testRenderTarget 自带 depthTexture）
     renderer.setRenderTarget(this.glowLayerRenderTarget);
-    if (this.needsUpdateDepthRenderer) {
-      this.needsUpdateDepthRenderer = false;
-      _gl.framebufferRenderbuffer(
-        _gl.FRAMEBUFFER,
-        _gl.DEPTH_ATTACHMENT,
-        _gl.RENDERBUFFER,
-        renderer.properties.get(readBuffer).__webglDepthRenderbuffer
-      );
-    }
+    // if (this.needsUpdateDepthRenderer) {
+    this.needsUpdateDepthRenderer = false;
+    this._gl.framebufferRenderbuffer(
+      this._gl.FRAMEBUFFER,
+      this._gl.DEPTH_ATTACHMENT,
+      this._gl.RENDERBUFFER,
+      renderer.properties.get(readBuffer).__webglDepthRenderbuffer
+    );
+    // }
 
     // checkFramebufferStatus(_gl);
 
@@ -509,11 +489,22 @@ class UnrealBloomPass extends Pass {
     // 关闭深度写入并禁止更新深度写入
     renderer.state.buffers.depth.setMask(false);
     renderer.state.buffers.depth.setLocked(true);
+    visibilityCache.clear();
+    const ignoreList = this.app.depthNormalRenderer._ignoreMeshList;
+    ignoreList.forEach(mesh => {
+      visibilityCache.set(mesh, mesh.visible);
+      // eslint-disable-next-line no-param-reassign
+      mesh.visible = false;
+    });
 
+    this._updateLightsCache();
     // 渲染场景
     renderer.render(this.scene, this.camera);
 
-    renderer.setRenderTarget(null);
+    ignoreList.forEach(mesh => {
+      // eslint-disable-next-line no-param-reassign
+      mesh.visible = visibilityCache.get(mesh);
+    });
 
     // 允许polygonOffset更新，并关闭polygonOffset
     renderer.state.setPolygonOffsetMask(false);
@@ -526,7 +517,6 @@ class UnrealBloomPass extends Pass {
 
     // 恢复相机图层与灯光层
     this.camera.layers.mask = prevCameraLayersMask;
-    this._restoreLightLayers();
 
     // 恢复相机图层和渲染器状态
     renderer.xr.enabled = currentXrEnabled;
@@ -616,8 +606,8 @@ class UnrealBloomPass extends Pass {
     //   readBufferProperties.__webglDepthRenderbuffer
     // );
 
+    this.scene.matrixWorldAutoUpdate = oldMatrixWorldAutoUpdate;
     this.scene.background = oldBackground;
-
     renderer.setClearColor(this._oldClearColor, this.oldClearAlpha);
     // eslint-disable-next-line no-param-reassign
     renderer.autoClear = oldAutoClear;
