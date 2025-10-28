@@ -49,7 +49,7 @@ export default class MemoryManager {
                 });
                 this.attributes = [];
                 // this.app.loader.dispose(false);
-                this.app.loader.clearCache();
+                this.app.loader.clearCache(false);
                 this.cleraThreeFileCache();
               
 

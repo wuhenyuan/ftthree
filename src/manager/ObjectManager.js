@@ -167,16 +167,7 @@ export default class ObjectManager {
 
     // 场景初始化结束后再更新实例内容
     setTimeout(() => {
-      this.app.one(_sceneInitializedEvent.type, () => {
-        if (this.industrialModelMergeEnabled) {
-          this.industrialModelLayer.children.forEach(el => {
-            if (el.isIndustrialModelNode && !el.instance._signalUpdate) {
-              el.updateInstance2();
-              el.instance._signalUpdate = true; // 标记需要更新
-            }
-          });
-        }
-      });
+      this.app.onUpdateInstance2();
     });
   }
 
@@ -203,10 +194,10 @@ export default class ObjectManager {
   save2Tree(id, object) {
     if (id !== undefined) {
       // 移除旧的依赖关系
-      if (this.objectTree.has(id)) {
-        const obj = this.objectTree.get(id);
-        if (obj.useStyle) {
-          delete this.styleCache[obj._styleType + obj.uuid];
+      const oldObject = this.objectTree.get(id);
+      if (oldObject && oldObject !== object) {
+        if (oldObject.useStyle) {
+          delete this.styleCache[this.getStyleCacheKey(oldObject)];
         }
         this.objectTree.delete(id);
       }
@@ -319,14 +310,20 @@ export default class ObjectManager {
     this.styleTypes.set(nodeConstructor.type, nodeConstructor);
   }
 
-  // 创建样式
-  createStyle(object) {
+  getStyleCacheKey(object) {
     let key = object._styleType + object.uuid;
     if (object.node?.isMesh) {
       if (object.node._default) key = object._styleType + object.node._default.id;
       // 以原始的材质作为缓存目标
       else key = object._styleType + object.node.material.id;
     }
+
+    return key;
+  }
+
+  // 创建样式
+  createStyle(object) {
+    const key = this.getStyleCacheKey(object);
     if (this.styleCache[key]) {
       const style = this.styleCache[key];
       style.add(object); // 共享材质

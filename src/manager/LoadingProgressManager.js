@@ -168,7 +168,7 @@ export default class LoadingProgressManager {
     this.loadedProgress = 0;
     // eslint-disable-next-line no-restricted-syntax
     for (const _url of this.onLoadSet) {
-      this.loadedProgress += this.progressMap.get(_url);
+      this.loadedProgress += this.progressMap.get(_url) || this.sizeMap.get(_url) / this.totalSize;
     }
     this.onLoadSet.add(url);
     // 数量相等，表示每个文件解析都加载纹理导致文件总数改变，表明文件数量对应某个文件

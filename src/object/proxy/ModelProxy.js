@@ -190,6 +190,7 @@ export default class ModelProxy extends EffectProxy {
   unloadUpdate() {
     if (this.signRegistUpdate && !this.node.animationMixer) {
       this.app.animationManager.unload(this.animationKey);
+      this.signRegistUpdate = false;
     }
   }
 
@@ -554,7 +555,8 @@ export default class ModelProxy extends EffectProxy {
       obj._url = source.url;
     }
     let nodeInstance = this.node;
-    const cacheNode = this.app.properties.get('cacheNode');
+
+    const cacheNode = this.app.sceneSwitcher.getCacheNode(obj._url);
     if (cacheNode[obj._url] && !source.isRefMaterial) {
       nodeInstance = cacheNode[obj._url];
     } else {

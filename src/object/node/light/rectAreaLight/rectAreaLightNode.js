@@ -1,4 +1,4 @@
-import { RectAreaLight } from 'three';
+import { RectAreaLight, UniformsLib } from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib';
 import NodeMixin from '../../NodeMixin';
 
@@ -19,6 +19,16 @@ class RectAreaLightNode extends NodeMixin(RectAreaLight) {
     this.isLightNode = true; // 灯标识
     this.isRectAreaLightNode = true; // 平面光标识
     return this;
+  }
+
+  dispose(...args) {
+    if (super.dispose) super.dispose(...args);
+
+    if (UniformsLib.LTC_HALF_1) UniformsLib.LTC_HALF_1.dispose();
+    if (UniformsLib.LTC_HALF_1) UniformsLib.LTC_HALF_2.dispose();
+
+    if (UniformsLib.LTC_FLOAT_1) UniformsLib.LTC_FLOAT_1.dispose();
+    if (UniformsLib.LTC_FLOAT_2) UniformsLib.LTC_FLOAT_2.dispose();
   }
 }
 

@@ -1,6 +1,9 @@
+import { mrt } from 'three/src/nodes/TSL.js';
 import { ObjectUtils } from '../../utils';
 // eslint-disable-next-line import/no-cycle
-import { Maps } from '../style/StandardStyle';
+// import { Maps } from '../style/StandardStyle';
+// eslint-disable-next-line import/no-cycle
+import { AllMaps } from './BaseNode';
 /**
  * 公共属性方法
  *
@@ -89,29 +92,56 @@ export default function NodeMixin(Object3DClass) {
     }
 
     removeFromParent() {
+      const { _skipDisposeGeommetry } = this;
       super.removeFromParent();
       this._listeners = {};
 
       // 实验性功能
       if (this._signDisposed) return;
-      this.traverse(el => {
+
+      this.disposeMemory(this, _skipDisposeGeommetry);
+
+      // if (this.instance && !_skipDisposedInstance) {
+      //   this.disposeMemory(this.instance);
+      // }
+      
+    }
+
+    disposeMemory(target, _skipDisposeGeommetry) {
+      target.traverse(el => {
         if (el._signDisposed) return;
-        if (el?.geometry?.dispose) el.geometry.dispose();
+        if (el?.geometry?.dispose && !_skipDisposeGeommetry) el.geometry.dispose();
         if (el.material) {
           ObjectUtils.utilsTraverseMaterial(el.material, mtl => {
             mtl.dispose();
 
-            Maps.forEach(el2 => {
+            AllMaps.forEach(el2 => {
               if (mtl[el2] && mtl[el2].isTexture) {
                 mtl[el2].dispose();
               }
             }); 
+
+            if (mtl.defaultFlowMap && mtl.defaultFlowMap.isTexture) {
+              mtl.defaultFlowMap.dispose();
+              // eslint-disable-next-line no-param-reassign
+              mtl.defaultFlowMap = null;
+            }
+
+            if (mtl.rampTexture && mtl.rampTexture.isTexture) {
+              mtl.rampTexture.dispose();
+              // eslint-disable-next-line no-param-reassign
+              mtl.rampTexture = null;
+            }
           });
         }
 
         if (el.isLight && el.shadow?.map) {
           el.shadow.map.dispose();
           el.shadow.map = null;
+        }
+
+        if (el.isLight && el.dispose) {
+          el.dispose();
         }
 
         el._signDisposed = true;

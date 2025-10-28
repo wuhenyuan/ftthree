@@ -529,11 +529,13 @@ export default class Base {
   }
 
   removeFromParent() {
+    if (this.node && this.node.parent) this.node._skipDisposeGeommetry = this.node.parent._skipDisposeGeommetry;
     if (this.parent) this.parent.remove(this);
     if (this.node) this.removeNode(this.node);
     if (this.objects) this.objects.save2Tree(this.id); // 更新对象树
 
     if (this.app) this.app.events.emitRemoveFromParentEvent(this);
+    if (this.node && this.node.parent) this.node._skipDisposeGeommetry = null;
   }
 
   removeNode(node) {

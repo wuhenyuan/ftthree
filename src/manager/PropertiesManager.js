@@ -24,6 +24,10 @@ export default class PropertiesManager {
     return content;
   }
 
+  set(property, value) {
+    properties.set(property, value);
+  }
+
   /**
    * @description 移除属性内容
    * @param property

@@ -88,27 +88,29 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
       this.app.industrialModelController.update(this);
     });
 
-    this.one(_removeFromParentEvent.type, () => {
-      if (!this._isDisposed) {
-        // ObjectUtils.utilsArrayAddNode(this.moveTypeList[this.target.moveType], this.target);
-        console.log('remove');
-        ObjectUtils.utilsArrayRemoveNode(
-          this.app.industrialModelInputManager.moveTypeList[this.moveType],
-          this
-        );
+    if (!this.app.objectManger.industrialModelMergeEnabled) {
+      this.one(_removeFromParentEvent.type, () => {
+        if (!this._isDisposed) {
+          // ObjectUtils.utilsArrayAddNode(this.moveTypeList[this.target.moveType], this.target);
+          console.log('remove');
+          ObjectUtils.utilsArrayRemoveNode(
+            this.app.industrialModelInputManager.moveTypeList[this.moveType],
+            this
+          );
 
-        if (this.hitObject) {
-          this.hitObject.removeAttachment(this);
+          if (this.hitObject) {
+            this.hitObject.removeAttachment(this);
+          }
         }
-      }
-    });
+      });
+    }
 
     this.on(_transformEvent.type, this.boundUpdatePointsHandler);
 
     const scope = this;
-    Object.defineProperty(this.node, 'sceneInitialized', {
+    Object.defineProperty(this.node, 'sceneInitializing', {
       get() {
-        return !scope.app.sceneInitializing;
+        return scope.app.sceneInitializing;
       }
     });
 
@@ -165,6 +167,8 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     // 工业模型异步编译
     this.node.addEventListener(`createInstance2End`, () => {
       setTimeout(() => {
+        if (this.node.instance._signCompiled) return;
+        this.node.instance._signCompiled = true;
         this.app.renderer.setRenderTarget(this.app.EffectManager.composer.inputBuffer);
         this.app.renderer
           .compileAsync(this.node.instance, this.app.activeCamera, this.app.scene)

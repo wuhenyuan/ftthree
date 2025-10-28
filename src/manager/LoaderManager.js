@@ -66,7 +66,7 @@ class LoaderManager {
     // debugger;
     let _url = url;
     let extension;
-    let cacheKey = url;
+    let cacheKey = sourceURL || url;
     if (BaseUtils.isArray(url)) {
       if (url.length === 6) extension = 'cube';
       else if (url.length === 1) {
@@ -88,7 +88,7 @@ class LoaderManager {
     let video;
     const onError = () => {
       this.progressManager.removeModelUrl(_url);
-      this.app.events.emit(_loadingError.type, null, { type: extension, url: source || url });
+      this.app.events.emit(_loadingError.type, null, { type: extension, url: sourceURL || url });
     };
 
     switch (extension) {
@@ -134,7 +134,7 @@ class LoaderManager {
 
         if (!this.glbLoader) this.createGlbLoader();
         // 统计队列数量
-        if (this.glbLoader && this.glbLoader.__queue === undefined && !this.sceneInitializing) {
+        if (this.glbLoader && !this.glbLoader.__queue && !this.sceneInitializing) {
           this.glbLoader.__queue = 0;
           this.glbLoader.__queueProgress = 0;
         }
@@ -240,11 +240,16 @@ class LoaderManager {
   disposeGlbLoader() {
     this.glbLoader?.dispose();
     this.glbLoader = undefined;
-    this.app.indexdb.clear();
-    this.clearCache();
+    this.app.indexdb.clear(false);
+    this.clearCache(false);
+  }
+  
+  setCache(cache) {
+    this._cache.clear();
+    cache.forEach((v, k) => this._cache.set(k, v));
   }
 
-  clearCache() {
+  clearCache(clearCache = true) {
     this._cache.forEach((el, key) => {
       if (key.indexOf('blob:') !== -1) {
         setTimeout(() => {
@@ -252,8 +257,9 @@ class LoaderManager {
         }, 500);
       }
     });
-
-    this._cache.clear();
+    if (clearCache) {
+       this._cache.clear();
+    }
   }
 
   dispose() {

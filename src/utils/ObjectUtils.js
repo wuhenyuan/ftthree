@@ -297,7 +297,10 @@ class ObjectUtils {
     obj._model = null;
     obj.proxyGroup = null;
     obj.groupParent = null;
-    obj.instance = null;
+    if (obj.instance) {
+      this.utilsDisposeMesh(obj.instance);
+      obj.instance = null;
+    }
     obj.raycasterManager = null;
     obj.boxLocal = null;
     obj.__groupLocalMatrix = null;

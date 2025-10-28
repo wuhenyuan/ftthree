@@ -135,7 +135,11 @@ export default class Indexdb {
   getDBStoreName(contentType) {
     return getStoreName(
       // eslint-disable-next-line no-nested-ternary
-      this.app.objectManger.industrialModelMergeEnabled ? contentType : ( contentType.includes(`model/`) ? `${contentType}-twinLine` : contentType )
+      this.app.objectManger.industrialModelMergeEnabled
+        ? contentType
+        : contentType.includes(`model/`)
+        ? `${contentType}-twinLine`
+        : contentType
     );
   }
 
@@ -164,20 +168,32 @@ export default class Indexdb {
     this.app.sceneStorage.set(key, record, storeName);
   }
 
+  getCache() {
+    return resolveMediaCache;
+  }
+
+  setCache(cache) {
+    resolveMediaCache.clear();
+    cache.forEach((v, k) => resolveMediaCache.set(k, v));
+  }
+
   clear(clearMedia = true) {
     resolveMediaCache.forEach(el => {
-      el.then(result => {
-        if (!result._signRevoke) {
-          result._signRevoke = true;
-          setTimeout(() => {
-            URL.revokeObjectURL(result.accessibleUrl);
-          }, 500);
-        }
-      });
+      this.revokeObjectURL(el);
     });
     if (clearMedia) {
       resolveMediaCache.clear();
     }
-    
+  }
+
+  revokeObjectURL(_promise) {
+    _promise.then(result => {
+      if (!result._signRevoke) {
+        result._signRevoke = true;
+        setTimeout(() => {
+          URL.revokeObjectURL(result.accessibleUrl);
+        }, 500);
+      }
+    });
   }
 }

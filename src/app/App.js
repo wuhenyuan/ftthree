@@ -66,7 +66,7 @@ import { ToneMappingType, OutputColorSpace, PixelRatioQuality, PublishQuality } 
 import { BaseUtils, ObjectUtils, SurveyLengthTool } from '../utils';
 import { ExtendPMREM } from '../environment';
 import createTween from '../animation/TweenTool';
-import { _onBeforeRenderEvent, _sceneLoadingEvent } from '../events';
+import { _onBeforeRenderEvent, _sceneLoadingEvent, _sceneInitializedEvent } from '../events';
 import VolumeLightRenderer from '../object/node/light/volumeLight/VolumeLightRenderer';
 import DomRenderer from '../object/node/dom/DomRenderer';
 // import { CSS3DRendererZindex } from '../constants';
@@ -77,6 +77,8 @@ import { darkenNonBloomed, restoreMaterial, createLayer } from '../pass/bloom/un
 import Simple3D from '../utils/Simple3D';
 import IndustrialRules from '../rules/IndustrialRules';
 import { mergeMap } from '../utils/mergeObject3D';
+import SceneSwitcher from '../sceneSwitcher';
+import IdleTaskScheduler from '../utils/IdleTaskScheduler';
 
 const _v2 = new Vector2();
 
@@ -127,6 +129,8 @@ class App {
      * @type {animationManager}
      */
     this.animationManager = new AnimationManager();
+
+    this._scheduler = new IdleTaskScheduler(500);
 
     /**
      * @description 获取或者设置渲染窗口的尺寸
@@ -199,6 +203,7 @@ class App {
     this.initShadowRefreshRate(environment.renderer);
 
     this.initObject(params);
+    this.sceneSwitcher = new SceneSwitcher(this);
     this.helperManager = new HelperManager(this);
     this.skyManager = new SkyManager(this, params.environment.skyCloud, this.publicPath);
     this._extendPmrem = new ExtendPMREM(this.renderer);
@@ -474,12 +479,7 @@ class App {
      */
     this.camera = new CameraController(this);
 
-    if (params.far !== undefined) this.camera.far = params.far;
-    if (params.near !== undefined) this.camera.near = params.near;
-    if (Array.isArray(params.position) && !Array.isArray(params.position[0]))
-      this.camera.position = params.position;
-    if (Array.isArray(params.target) && !Array.isArray(params.target[0]))
-      this.camera.target = params.target;
+    this.updateCamera(params);
 
     this.scene.add(this.activeCamera);
 
@@ -499,6 +499,15 @@ class App {
     // setTimeout(() => {
     //   this.camera.position = [300, 300, 300];
     // }, 5000);
+  }
+
+  updateCamera(params) {
+    if (params.far !== undefined) this.camera.far = params.far;
+    if (params.near !== undefined) this.camera.near = params.near;
+    if (Array.isArray(params.position) && !Array.isArray(params.position[0]))
+      this.camera.position = params.position;
+    if (Array.isArray(params.target) && !Array.isArray(params.target[0]))
+      this.camera.target = params.target;
   }
 
   get activeCamera() {
@@ -799,7 +808,11 @@ class App {
       }
     };
 
-    nonProjectVideoObjects.forEach(el => {
+    this.loadObjects(nonProjectVideoObjects, complete, onLoadingError);
+  }
+
+  loadObjects(objects, complete, onLoadingError) {
+    objects.forEach(el => {
       if (!el.complete) el.complete = complete;
       if (!el.error) el.error = onLoadingError;
       this.create(el);
@@ -1346,6 +1359,32 @@ class App {
    */
   createTween(from, to, duration, delayTime = 0, lerpType) {
     return createTween(from, to, duration, delayTime, lerpType);
+  }
+
+  /**
+   * 在场景初始化完成或者场景内容切换完成后执行回调
+   * - 如果已经初始化，立即执行
+   */
+  onSceneReady(callBack) {
+    this.one(_sceneInitializedEvent.type, () => {
+      callBack();
+    });
+  }
+
+  onUpdateInstance2() {
+    this.onSceneReady(() => {
+      if (this.objectManger.industrialModelMergeEnabled) {
+        this.objectManger.industrialModelLayer.children.forEach(el => {
+          if (el.isIndustrialModelNode && !el.instance._signalUpdate) {
+            this._scheduler.addTask(() => {
+              el.updateInstance2();
+            });
+
+            el.instance._signalUpdate = true; // 标记需要更新
+          }
+        });
+      }
+    });
   }
 
   /**

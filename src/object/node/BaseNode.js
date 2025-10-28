@@ -6,6 +6,12 @@ import NodeMixin from './NodeMixin';
 import { BaseUtils, ObjectUtils } from '../../utils';
 import { _onAfterRenderEvent, _onBeforeRenderEvent } from '../../events';
 
+export const AllMaps = [
+  `clearcoatMap`, `clearcoatNormalMap`, `clearcoatRoughnessMap`, `anisotropyMap`, `iridescenceThicknessMap`, `specularIntensityMap`,
+  `emissiveMap`, `lightMap`, `map`, `metalnessMap`, `normalMap`, `iridescenceMap`, `sheenRoughnessMap`, `specularColorMap`, `displacementMap`,
+  `roughnessMap`, `alphaMap`, `aoMap`, `displacementMap`, `sheenColorMap`, `thicknessMap `, `transmissionMap`, `bumpMap`
+];
+
 /**
  * object3d检查是否已经创建代理对象方法
  */
