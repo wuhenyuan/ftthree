@@ -110,6 +110,14 @@ export default function cloneObject3D(source, preserveUUIDs) {
 
   const clone = source.clone();
 
+  // 记录使用次数
+  if (!source.__usedTimes) {
+    // eslint-disable-next-line no-param-reassign
+    source.__usedTimes = { count: 0 };
+  }
+  // eslint-disable-next-line no-param-reassign
+  source.__usedTimes.count++;
+
   let dels = [];
 
   parallelTraverse(source, clone, (sourceNode, clonedNode) => {
@@ -169,7 +177,7 @@ export default function cloneObject3D(source, preserveUUIDs) {
           }
 
           clonedNode._parent = clonedNode.parent;
-          clonedNode._getDefaultMaterial();  // add default
+          clonedNode._getDefaultMaterial(); // add default
         }
       });
     }
@@ -196,11 +204,12 @@ export default function cloneObject3D(source, preserveUUIDs) {
     if (el.removeFromParent) el.removeFromParent();
   });
 
-
   cloneLookup.clear();
   cloneUUIDLookup.clear();
   cloneMaterialLookup.clear();
   dels = null;
+
+  clone.__usedTimes = source.__usedTimes;
 
   return clone;
 }

@@ -93,9 +93,16 @@ export default function NodeMixin(Object3DClass) {
 
       // 实验性功能
       if (this._signDisposed) return;
+      // 该模型被引用次数
+      let usedTimes;
       this.traverse(el => {
         if (el._signDisposed) return;
-        if (el?.geometry?.dispose) el.geometry.dispose();
+        if (el.__usedTimes) {
+          el.__usedTimes.count--;
+          usedTimes = el.__usedTimes.count;
+          if (usedTimes < 0) usedTimes = 0;
+        }
+        if (el?.geometry?.dispose && !usedTimes) el.geometry.dispose();
         if (el.material) {
           ObjectUtils.utilsTraverseMaterial(el.material, mtl => {
             mtl.dispose();
