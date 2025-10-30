@@ -1274,6 +1274,8 @@ class EffectManager {
       this.lutIntensity = opts.intensity;
       if (opts.enable) {
         this.addEffect('lut');
+        // ✅ 修复：LUT 添加后需要重新调整 GTAO 的 encodeOutput
+        this.adjustPassEncodeOutput();
       }
     };
   }
@@ -1423,7 +1425,6 @@ class EffectManager {
     pass.enabled = opts.enable;
     this._passes.dofPass = pass;
     pass.encodeOutput = true;
-    // this._passes.dofPass.encodeOutput = !this._passes.gtaoPass?.enabled ?? true;
     this.dofFocalDistance = opts.focalDistance;
 
     this.dofQuality = opts.quality;
