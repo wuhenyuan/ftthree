@@ -652,7 +652,21 @@ export default class StandardStyle extends MaterialStyle {
     if (this._emissiveIntensity === value) return;
     this._emissiveIntensity = value;
 
-    this.handleCommonProperty('emissiveIntensity', _value);
+    // 如果开启了仅夜晚显示，需要更新保存的值并重新应用夜晚显示逻辑
+    if (this._emissiveNightOnly) {
+      const materials = this.getAllMaterial();
+      materials.forEach(material => {
+        if (!material.isMeshStandardMaterial) return;
+        const validValue = material._getPropertyValidValue('emissiveIntensity', _value);
+        // 更新保存的原始强度值
+        if (!material.userData) material.userData = {};
+        material.userData.__savedEmissiveIntensity = validValue;
+      });
+      // 重新应用夜晚显示逻辑（白天为0，夜晚为新值）
+      this._applyNightVisibility({ forceImmediate: true });
+    } else {
+      this.handleCommonProperty('emissiveIntensity', _value);
+    }
   }
 
   get emissiveIntensity() {
@@ -664,7 +678,21 @@ export default class StandardStyle extends MaterialStyle {
     if (this._lightMapIntensity === value) return;
     this._lightMapIntensity = value;
 
-    this.handleCommonProperty('lightMapIntensity', _value);
+    // 如果开启了仅夜晚显示，需要更新保存的值并重新应用夜晚显示逻辑
+    if (this._lightMapNightOnly) {
+      const materials = this.getAllMaterial();
+      materials.forEach(material => {
+        if (!material.isMeshStandardMaterial) return;
+        const validValue = material._getPropertyValidValue('lightMapIntensity', _value);
+        // 更新保存的原始强度值
+        if (!material.userData) material.userData = {};
+        material.userData.__savedLightMapIntensity = validValue;
+      });
+      // 重新应用夜晚显示逻辑（白天为0，夜晚为新值）
+      this._applyNightVisibility({ forceImmediate: true });
+    } else {
+      this.handleCommonProperty('lightMapIntensity', _value);
+    }
   }
 
   get lightMapIntensity() {
