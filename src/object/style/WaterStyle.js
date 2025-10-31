@@ -283,7 +283,12 @@ export default class WaterStyle extends MaterialStyle {
   setAttribute2Empty(geometry) {
     Object.keys(geometry.attributes).forEach(attr => {
       geometry.attributes[attr].onUploadCallback = function () {
-        this.array = [];
+        if (this.array && ArrayBuffer.isView(this.array)) {
+          const ArrayType = this.array.constructor;
+          this.array = new ArrayType(0);
+        } else {
+          this.array = [];
+        }
       };
     });
     geometry.idEmptyGeometry = true;

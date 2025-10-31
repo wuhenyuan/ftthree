@@ -51,7 +51,15 @@ export default class Water2Style extends StandardStyle {
           target.geometry.attributes.normal,
           target.geometry
         );
-        target.geometry.attributes.uv.array = [];
+        const uvAttribute = target.geometry.attributes.uv;
+        if (uvAttribute) {
+          if (uvAttribute.array && ArrayBuffer.isView(uvAttribute.array)) {
+            const ArrayType = uvAttribute.array.constructor;
+            uvAttribute.array = new ArrayType(0);
+          } else {
+            uvAttribute.array = [];
+          }
+        }
       });
     }
 

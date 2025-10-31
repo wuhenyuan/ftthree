@@ -1,6 +1,5 @@
 import { _sceneLoadingEvent } from '../events';
 import { ObjectUtils } from '../utils';
-import { Maps } from '../object/style/StandardStyle';
 
 /**
  * 内存管理
@@ -45,8 +44,8 @@ export default class MemoryManager {
             this.app.off(_sceneLoadingEvent.type, `sceneLoading3`); // 移除事件绑定
             if (this.enabled) {
               setTimeout(() => {
-                this.attributes.forEach(el => {
-                  el.array = [];
+                    this.attributes.forEach(el => {
+                      this._releaseAttributeArray(el);
                 });
                 this.attributes = [];
                 // this.app.loader.dispose(false);
@@ -219,8 +218,7 @@ export default class MemoryManager {
       if (this.app.sceneInitializing) {
         ObjectUtils.utilsArrayAddNode(this.attributes, buffer);
       } else {
-        // eslint-disable-next-line no-param-reassign
-        buffer.array = [];
+        this._releaseAttributeArray(buffer);
       }
       geometry._signUpload = true;
     });
@@ -300,6 +298,23 @@ export default class MemoryManager {
     }
     if (type === `Float32Array`) {
       return Float32Array;
+    }
+  }
+
+  _releaseAttributeArray(buffer) {
+    if (!buffer) return;
+    const target = buffer;
+    const { array } = target;
+    if (!array) {
+      target.array = array;
+      return;
+    }
+
+    if (ArrayBuffer.isView(array)) {
+      const ArrayType = array.constructor;
+      target.array = new ArrayType(0);
+    } else {
+      target.array = [];
     }
   }
 
