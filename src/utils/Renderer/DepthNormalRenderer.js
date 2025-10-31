@@ -51,6 +51,13 @@ const occlusionMaterial = new MeshBasicMaterial({
   color: 0xffffff
 });
 
+let oldClearAlpha;
+let oldAutoClear;
+let oldBackground;
+let oldMatrixWorldAutoUpdate;
+let oldShadowMapEnabled;
+const visibilityCache = new Map();
+
 export default class DepthNormalRenderer extends EventDispatcher {
   constructor(scene, camera, renderer, app) {
     super();
@@ -347,13 +354,13 @@ export default class DepthNormalRenderer extends EventDispatcher {
     // }
 
     renderer.getClearColor(this._oldClearColor);
-    const oldClearAlpha = renderer.getClearAlpha();
-    const oldAutoClear = renderer.autoClear;
-    const oldBackground = this.scene.background;
-    const oldMatrixWorldAutoUpdate = this.scene.matrixWorldAutoUpdate;
-    const oldShadowMapEnabled = renderer.shadowMap.enabled;
+    oldClearAlpha = renderer.getClearAlpha();
+    oldAutoClear = renderer.autoClear;
+    oldBackground = this.scene.background;
+    oldMatrixWorldAutoUpdate = this.scene.matrixWorldAutoUpdate;
+    oldShadowMapEnabled = renderer.shadowMap.enabled;
 
-    const visibilityCache = new Map();
+    visibilityCache.clear();
     this._ignoreMeshList.forEach(mesh => {
       visibilityCache.set(mesh, mesh.visible);
       // eslint-disable-next-line no-param-reassign
@@ -394,14 +401,23 @@ export default class DepthNormalRenderer extends EventDispatcher {
     this.dispatchEvent(_onAfterRender);
   }
 
-  renderWithOverrides(camera, renderTarget, clearColor, material) {
+  renderWithOverrides(
+    camera,
+    renderTarget,
+    clearColor,
+    material,
+    isClearColor = true,
+    isClearDepth = true
+  ) {
     const { renderer } = this;
     // this.scene.overrideMaterial = this.baseDepthMaterial;
     this.scene.overrideMaterial = material;
 
-    material.polygonOffset = true;
-    material.polygonOffsetFactor = 1.0;
-    material.polygonOffsetUnits = 1.0;
+    if (material) {
+      material.polygonOffset = true;
+      material.polygonOffsetFactor = 1.0;
+      material.polygonOffsetUnits = 1.0;
+    }
 
     // if (this.uniforms) {
     //   this.uniforms.nearClip.value = this.camera.near;
@@ -409,13 +425,13 @@ export default class DepthNormalRenderer extends EventDispatcher {
     // }
 
     renderer.getClearColor(this._oldClearColor);
-    const oldClearAlpha = renderer.getClearAlpha();
-    const oldAutoClear = renderer.autoClear;
-    const oldBackground = this.scene.background;
-    const oldMatrixWorldAutoUpdate = this.scene.matrixWorldAutoUpdate;
-    const oldShadowMapEnabled = renderer.shadowMap.enabled;
+    oldClearAlpha = renderer.getClearAlpha();
+    oldAutoClear = renderer.autoClear;
+    oldBackground = this.scene.background;
+    oldMatrixWorldAutoUpdate = this.scene.matrixWorldAutoUpdate;
+    oldShadowMapEnabled = renderer.shadowMap.enabled;
 
-    const visibilityCache = new Map();
+    visibilityCache.clear();
     this._ignoreMeshList.forEach(mesh => {
       visibilityCache.set(mesh, mesh.visible);
       // eslint-disable-next-line no-param-reassign
@@ -433,7 +449,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
 
     // 清空画板颜色
     renderer.setClearColor(clearColor);
-    renderer.clear();
+    renderer.clear(isClearColor, isClearDepth, true);
 
     renderer.render(this.scene, camera);
 

@@ -70,7 +70,12 @@ function darkenNonBloomed(bloomLayer, materials, beforeRenders) {
           const oldMaterial = tMaterials[tObj.uuid];
           if (tObj.material.side !== oldMaterial.side) {
             tObj.material.side = oldMaterial.side;
-            tObj.material.needsUpdate = true;
+            // tObj.material.needsUpdate = true;
+          }
+
+          if (oldMaterial.transparent !== tObj.material.transparent) {
+            // tObj.material.transparent = oldMaterial.transparent;
+            tObj.material.depthWrite = !oldMaterial.transparent;
           }
 
           // 解决到处场景开启辉光会闪烁问题

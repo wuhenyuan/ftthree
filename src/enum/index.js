@@ -305,8 +305,8 @@ const PostEffectType = {
   smaa: ['smaaPass'],
   msaa: [],
   fxaa: ['fxaaPass'],
-  // bloom: ['bloomPass'],
-  bloom: ['bloomPass'],
+  // ✅ bloom: 渲染辉光 → 混合
+  bloom: ['baseBloomPass', 'bloomPass'],
   globalBloom: ['globalBloomPass'],
   lightBloom: ['lightBloomPass'],
   godRay: ['godRayPass'],

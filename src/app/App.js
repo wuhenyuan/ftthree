@@ -322,7 +322,7 @@ class App {
       this.objectManger.css3dLayer.visible = false;
       if (this.EffectManager.enable) {
         if (!this._clippingModel) {
-          if (this.EffectManager.enableBloom) this.readyToBloom();
+          // ✅ baseBloomPass 内置 Layer 渲染，直接在 composer 管线中执行
           this.depthNormalRenderer.render();
           // const oldBackground = this.scene.background;
           // this.scene.background = null;
@@ -332,7 +332,7 @@ class App {
           // 单独渲染场景
           this.renderer.setRenderTarget(null);
           this.renderer.render(this.scene, this.camera.object);
-          if (this.EffectManager.enableBloom) this.readyToBloom();
+          // ✅ baseBloomPass 内置 Layer 渲染，直接在 composer 管线中执行
           this.depthNormalRenderer.render();
           this.EffectManager.composer.render();
         }
@@ -1328,7 +1328,7 @@ class App {
     }
     this._background = opts;
     this.backgroundRotationY = opts.backgroundRotationY;
-    // 背景透明
+    // 背景透明时需要处理辉光 alpha
     this.EffectManager?.enableBloomAlpha(opts.type === 'noBackGround');
     // this.scene.backgroundRotationY =opts.backgroundRotationY !== undefined ? opts.backgroundRotationY : 0;
   }

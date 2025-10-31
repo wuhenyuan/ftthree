@@ -92,7 +92,8 @@ module.exports = {
           'defines',
           'context',
           'plugin',
-          'camera'
+          'camera',
+          'renderer'
         ]
       }
     ],
