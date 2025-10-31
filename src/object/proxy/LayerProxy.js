@@ -16,6 +16,9 @@ export default class LayerProxy extends BaseProxy {
     super.add(object);
     if (object.node && this.node) {
       this.node.add(object.node);
+      if (this.app?.objects?.layerCss3dRegistry) {
+        this.app.objects.layerCss3dRegistry.trackTree(object.node);
+      }
       if (object.isInstanced) {
         object.node.updateMatrixWorld(true);
         object.node.updateInstance();
