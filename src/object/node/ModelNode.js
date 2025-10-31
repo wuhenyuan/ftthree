@@ -1,4 +1,3 @@
-/* eslint-disable no-param-reassign */
 import {
   Vector3,
   AnimationMixer,
@@ -24,21 +23,6 @@ export default class ModelNode extends BaseNode {
     this.isModelNode = true;
     this._model = null;
     this.currentActions = [];
-    // 初始化批量构建标记：getInstance 批量创建 InstancedMesh 时不立即触发刷新，
-    // 统一在创建完成后合并一次刷新，避免初始化阶段出现同步风暴
-    this._buildingInstance = false;
-    // 微任务级合并：同一事件循环内只执行一次 updateInstance，
-    // 在交互实时性的前提下减少重复计算
-    this._mtScheduled = false;
-    // 分批更新控制参数：实例量巨大时按批写入 instanceMatrix，
-    // 每批让出主线程，避免长任务阻塞页面
-    this._batchInProgress = false;
-    this._batchPending = false;
-    this._batchChunkSize = 1024; // 可按需调大/调小
-    // 调试：打开后会输出批处理与触发统计
-    this.debugInstancing = false;
-    this._debugDirtyVisibleCount = 0;
-    this._debugDirtyTransformCount = 0;
     this.addEventListener('removed', () => {
       if (this.domNode) {
         // 移除css2d dom
@@ -73,19 +57,6 @@ export default class ModelNode extends BaseNode {
     if (this.animationMixer) {
       this.animationMixer.update(dt);
     }
-  }
-
-  // 在同一事件循环内将多次更新合并为一次，避免同步风暴
-  _queueUpdateInstanceMicrotask() {
-    if (this._mtScheduled) return;
-    this._mtScheduled = true;
-    Promise.resolve().then(() => {
-      this._mtScheduled = false;
-      if (this.debugInstancing) {
-        this._debugScheduledAt = performance?.now?.() ?? Date.now();
-      }
-      this.updateInstance();
-    });
   }
 
   updateAnimationState() {
@@ -132,11 +103,8 @@ export default class ModelNode extends BaseNode {
   getInstance() {
     const { model } = this;
     if (this.instance) return this.instance;
-    this._buildingInstance = true;
     const instancedGroup = new Group();
     instancedGroup.isInstancedGroup = true;
-    instancedGroup._instancedMeshes = instancedGroup._instancedMeshes || [];
-    instancedGroup._instancedMeshes.length = 0;
 
     // const isJointAnimation = this.animationType === AnimationType.Joint;
     const isJointAnimation = false; // 引用模型都按飞动画处理
@@ -147,13 +115,18 @@ export default class ModelNode extends BaseNode {
     let g;
     model.traverse(el => {
       if (el.isMesh && !el.isWater) {
-        el.updateWorldMatrix(true, false);
+        // el.updateWorldMatrix(true, false);
 
+        // if (isJointAnimation) {
+        //   if (!el.originGeometry) el.originGeometry = el.geometry.clone();
+        //   g = el.originGeometry;
+        // } else g = el.geometry.clone().applyMatrix4(el.matrixWorld);
+        
         if (isJointAnimation) {
-          if (!el.originGeometry) el.originGeometry = el.geometry; // 共享几何
+          if (!el.originGeometry) el.originGeometry = el.geometry.clone();
           g = el.originGeometry;
         } else {
-          g = el.geometry;
+            g = el.geometry.clone();
         }
         const instancedMesh = new InstancedMesh(g, el.material, 0);
         if (isJointAnimation) instancedMesh.from = el;
@@ -177,8 +150,7 @@ export default class ModelNode extends BaseNode {
             instancedMesh.userData.baseVisible = v;
             instancedMesh.visible = v;
             // 触发重新更新实例
-            if (scope.debugInstancing) scope._debugDirtyVisibleCount++;
-            if (!scope._buildingInstance) scope._queueUpdateInstanceMicrotask();
+            scope.updateInstance();
           }
         });
 
@@ -195,9 +167,6 @@ export default class ModelNode extends BaseNode {
         // 标记几何不是 baked（可以用来兼容老逻辑）
         instancedMesh.userData.bakedFromWorld = false;
 
-        instancedMesh._preLocal = new Matrix4();
-        instancedMesh._preLocalDirty = true;
-        instancedGroup._instancedMeshes.push(instancedMesh);
         instancedGroup.add(instancedMesh);
       }
     });
@@ -208,28 +177,27 @@ export default class ModelNode extends BaseNode {
     instancedGroup.instancCount = 0;
     instancedGroup.instanceMatrix = [];
 
-    // 初始化完成：合并触发一次更新，避免在创建过程中多次重算
-    this._buildingInstance = false;
-    if (this.debugInstancing) this._queueUpdateInstanceMicrotask();
-
     return this.instance;
   }
 
   _proxyInstancedChildTransforms(sourceEl) {
     const scope = this;
 
-    /**
-     *
-     */
+ 
     function updateTransform() {
-      if (scope._buildingInstance) return; // 初始化阶段不触发
       if (sourceEl.matrix) {
-        sourceEl.updateMatrix();
-        // 同步到所有 proxyGroup 的 matrix
-        if (sourceEl.instance && sourceEl.instance.parent?.isInstancedGroup) {
-          if (scope.debugInstancing) scope._debugDirtyTransformCount++;
-          if (sourceEl.instance) sourceEl.instance._preLocalDirty = true;
-          scope._queueUpdateInstanceMicrotask();
+        // sourceEl.updateMatrix();
+
+        // 检查矩阵是否真正发生了变化
+        const currentMatrix = sourceEl.matrix.clone();
+        if (!sourceEl._lastMatrix || !currentMatrix.equals(sourceEl._lastMatrix)) {
+          // eslint-disable-next-line no-param-reassign
+          sourceEl._lastMatrix = currentMatrix;
+
+          // 同步到所有 proxyGroup 的 matrix
+          if (sourceEl.instance && sourceEl.instance.parent?.isInstancedGroup) {
+            scope.updateInstance();
+          }
         }
       }
     }
@@ -261,7 +229,7 @@ export default class ModelNode extends BaseNode {
     if (this.instance && this.proxyGroup) {
       this.instance.instancCount--;
       ObjectUtils.utilsArrayRemoveNode(this.instance.instanceMatrix, this.proxyGroup.matrix);
-      this._queueUpdateInstanceMicrotask();
+      this.updateInstance();
     }
   }
 
@@ -288,7 +256,7 @@ export default class ModelNode extends BaseNode {
     if (this.model) this.model.removeFromParent(); // 删除非实例化内容
     this.model = this.proxyGroup;
 
-    this._queueUpdateInstanceMicrotask();
+    this.updateInstance();
 
     if (instanceParent) instanceParent.add(instance);
   }
@@ -299,183 +267,76 @@ export default class ModelNode extends BaseNode {
   updateInstance() {
     const { instance } = this;
     if (!instance) return;
+    const validMatrix = instance.instanceMatrix.filter(el => {
+      return el._visible;
+    });
+    const validLength = validMatrix.length;
 
-    const matrices = instance.instanceMatrix;
-    if (!matrices || matrices.length === 0) return;
+    // if (validLength === instance._length) return;
 
-    const visibleMatrices = instance._visibleMatrices ?? (instance._visibleMatrices = []);
-    visibleMatrices.length = 0;
-    for (let i = 0; i < matrices.length; i++) {
-      const mat = matrices[i];
-      if (mat && mat._visible) visibleMatrices.push(mat);
-    }
-
-    const validLength = visibleMatrices.length;
+    // instance._length = validLength;
+    const tmpModelInv = new Matrix4();
+    const tmpLocalRel = new Matrix4();
     const tmpFinal = new Matrix4();
 
-    let allMeshes = instance._instancedMeshes || [];
-    if (!allMeshes.length) {
-      allMeshes = [];
-      instance.traverse(el => {
-        if (el.isInstancedMesh) {
-          if (!el._preLocal) el._preLocal = new Matrix4();
-          el._preLocalDirty = true;
-          allMeshes.push(el);
-        }
-      });
-      instance._instancedMeshes = allMeshes;
-    }
-    const activeMeshes = instance._activeInstancedMeshes ?? (instance._activeInstancedMeshes = []);
-    activeMeshes.length = 0;
+    instance.traverse(el => {
+      if (!el.isInstancedMesh) return;
 
-    const rootUpdated = instance._instancedRootCache ?? (instance._instancedRootCache = new Set());
-    rootUpdated.clear();
-
-    for (let i = 0; i < allMeshes.length; i++) {
-      const mesh = allMeshes[i];
       const meshVisible =
-        mesh.target && mesh.target.visible !== undefined
-          ? mesh.target.visible
-          : mesh.userData?.baseVisible ?? true;
+        el.target && el.target.visible !== undefined
+          ? el.target.visible
+          : el.userData?.baseVisible ?? true;
 
-      mesh.visible = meshVisible;
+      el.visible = meshVisible;
 
-      if (!mesh.instanceMatrix || mesh.instanceMatrix.array.length < validLength * 16) {
-        mesh.instanceMatrix = new InstancedBufferAttribute(new Float32Array(validLength * 16), 16);
-      } else {
-        mesh.instanceMatrix.count = validLength;
-      }
-      mesh.count = validLength;
+      if (!meshVisible) return;
 
-      if (!meshVisible) {
-        mesh.instanceMatrix.needsUpdate = true;
-        continue;
-      }
+      el.instanceMatrix = new InstancedBufferAttribute(new Float32Array(validLength * 16), 16);
+      el.count = validLength;
 
-      let needsPreLocal = mesh._preLocalDirty;
-      if (mesh.target) {
-        const needsWorldUpdate = mesh.target.matrixWorldNeedsUpdate;
-        mesh.target.updateWorldMatrix(true, false);
-        needsPreLocal = needsPreLocal || needsWorldUpdate;
-      }
+      if (el.target) el.target.updateWorldMatrix(true, false);
 
-      const modelRoot =
-        mesh.target && mesh.target.userData && mesh.target.userData.__modelRoot
-          ? mesh.target.userData.__modelRoot
-          : null;
 
-      if (modelRoot && !rootUpdated.has(modelRoot)) {
-        const rootNeedsUpdate = modelRoot.matrixWorldNeedsUpdate;
-        modelRoot.updateWorldMatrix(true, false);
-        needsPreLocal = needsPreLocal || rootNeedsUpdate;
-        rootUpdated.add(modelRoot);
-      }
+      const modelRoot = el.target && el.target.userData && el.target.userData.__modelRoot
+      ? el.target.userData.__modelRoot
+      : null;
 
-      if (!mesh._preLocal) {
-        mesh._preLocal = new Matrix4();
-        mesh._preLocalDirty = true;
-      }
+      if (modelRoot) modelRoot.updateWorldMatrix(true, false); 
 
-      if (needsPreLocal) {
-        if (mesh.userData?.bakedFromWorld) {
-          const baseInv = mesh.target.userData.__baseWorldInv;
-          mesh._preLocal.copy(mesh.target.matrixWorld).multiply(baseInv);
-        } else if (modelRoot) {
-          mesh._preLocal.copy(modelRoot.matrixWorld).invert().multiply(mesh.target.matrixWorld);
-        } else {
-          mesh._preLocal.copy(mesh.target.matrixWorld);
-        }
-        mesh._preLocalDirty = false;
-      }
-
-      activeMeshes.push(mesh);
-    }
-
-    if (!activeMeshes.length || !validLength) {
-      for (let i = 0; i < activeMeshes.length; i++) {
-        activeMeshes[i].instanceMatrix.needsUpdate = true;
-      }
-      return;
-    }
-
-    const threshold = this._batchChunkSize * 2;
-    const needsChunk = validLength > threshold;
-
-    const matrixPayload = needsChunk ? visibleMatrices.slice() : visibleMatrices;
-    const meshPayload = needsChunk ? activeMeshes.slice() : activeMeshes;
-
-    if (needsChunk) {
-      if (this._batchInProgress) {
-        this._batchPending = true;
-        return;
-      }
-      this._startBatchedUpdate(meshPayload, matrixPayload, validLength);
-      return;
-    }
-
-    for (let i = 0; i < validLength; i++) {
-      const inst = matrixPayload[i];
-      inst._instanceId = i;
-      if (inst.proxyGroup) inst.proxyGroup.updateMatrixWorld(true);
-      const proxyWorld = inst.proxyGroup ? inst.proxyGroup.matrixWorld : inst;
-      for (let k = 0; k < meshPayload.length; k++) {
-        const mesh = meshPayload[k];
-        tmpFinal.copy(proxyWorld).multiply(mesh._preLocal);
-        mesh.setMatrixAt(i, tmpFinal);
-        mesh.instanceMatrix.needsUpdate = true;
-      }
-    }
-
-    for (let k = 0; k < meshPayload.length; k++) {
-      meshPayload[k].boundingSphere = null;
-    }
-  }
-
-  /**
-   * 分批更新实例
-   * @param {*} meshes
-   * @param {*} validMatrix
-   * @param {*} validLength
-   */
-  _startBatchedUpdate(meshes, validMatrix, validLength) {
-    this._batchInProgress = true;
-    this._batchPending = false;
-    const chunk = this._batchChunkSize;
-    let start = 0;
-    const tmpFinal = new Matrix4();
-    const schedule =
-      typeof requestAnimationFrame === 'function' ? requestAnimationFrame : fn => setTimeout(fn, 0);
-
-    const step = () => {
-      const end = Math.min(start + chunk, validLength);
-      for (let i = start; i < end; i++) {
+      for (let i = 0; i < validLength; i++) {
         const inst = validMatrix[i];
         inst._instanceId = i;
-        if (inst.proxyGroup) inst.proxyGroup.updateMatrixWorld(true);
-        const proxyWorld = inst.proxyGroup ? inst.proxyGroup.matrixWorld : inst;
-        for (let k = 0; k < meshes.length; k++) {
-          const el = meshes[k];
-          tmpFinal.copy(proxyWorld).multiply(el._preLocal);
-          el.setMatrixAt(i, tmpFinal);
-          el.instanceMatrix.needsUpdate = true;
-        }
-      }
-      start = end;
-      if (start < validLength) {
-        schedule(step);
-      } else {
-        for (let k = 0; k < meshes.length; k++) {
-          meshes[k].boundingSphere = null;
-        }
-        this._batchInProgress = false;
-        if (this._batchPending) {
-          this._batchPending = false;
-          this.updateInstance();
-        }
-      }
-    };
 
-    schedule(step);
+        if (inst.proxyGroup) inst.proxyGroup.updateMatrixWorld(true);
+
+        const proxyWorld = inst.proxyGroup ? inst.proxyGroup.matrixWorld : inst;
+
+        if (el.userData?.bakedFromWorld) {
+          // 这分支仅为兼容旧逻辑，如果全部不烘焙可以删掉）
+          const baseInv = el.target.userData.__baseWorldInv;
+          tmpLocalRel.copy(el.target.matrixWorld).multiply(baseInv); // delta = curWorld * inv(baseWorld)
+          tmpFinal.copy(proxyWorld).multiply(tmpLocalRel);
+        } else {
+          if (modelRoot) {
+            // 计算相对于模型根节点的局部变换
+            tmpModelInv.copy(modelRoot.matrixWorld).invert();
+            tmpLocalRel.copy(tmpModelInv).multiply(el.target.matrixWorld);
+          } else {
+            // 如果没有模型根节点，直接使用目标的局部变换
+            tmpLocalRel.copy(el.target.matrix);
+          }
+          // 将局部变换应用到代理世界矩阵
+          tmpFinal.copy(proxyWorld).multiply(tmpLocalRel);
+        }
+
+        el.setMatrixAt(i, tmpFinal);
+      }
+
+      // 更新bounding
+      // el.computeBoundingBox();
+      el.boundingSphere = null;
+      // el.computeBoundingSphere();
+    });
   }
 
   /**
@@ -496,8 +357,7 @@ export default class ModelNode extends BaseNode {
 
     // event
     proxyGroup.addEventListener(_transformEvent.type, () => {
-      // 交互时允许微任务合并，避免一帧内多次重算
-      this._queueUpdateInstanceMicrotask();
+      this.updateInstance();
     });
     proxyGroup.userData = this.userData;
 
@@ -506,7 +366,7 @@ export default class ModelNode extends BaseNode {
       set(value) {
         this._visible = value;
         this.matrix._visible = value;
-        scope._queueUpdateInstanceMicrotask();
+        scope.updateInstance();
       },
       get() {
         return this._visible;
@@ -534,15 +394,15 @@ export default class ModelNode extends BaseNode {
         this.animationMixer = new AnimationMixer(model);
         this.updateAnimationState();
 
-        if (this.animationType === AnimationType.Skin) {
+        if (this.animationType === AnimationType.Skin) { 
           model.traverse(el => {
             if (el.isSkinnedMesh) {
-              el.computeBoundingBox();
-              el.computeBoundingSphere();
-              el.boundingBox.expandByScalar(el.boundingSphere.radius / 2);
-              el.boundingSphere.radius *= 2;
+               el.computeBoundingBox();
+               el.computeBoundingSphere(); 
+               el.boundingBox.expandByScalar(el.boundingSphere.radius / 2);
+               el.boundingSphere.radius *= 2;
             }
-          });
+          })
         }
       }
 
