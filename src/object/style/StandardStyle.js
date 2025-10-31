@@ -2522,12 +2522,17 @@ export default class StandardStyle extends MaterialStyle {
             material.needsUpdate = true;
           }
         } else if (forceImmediate) {
+          const current = material.emissiveIntensity;
           const original = material._getOriginal?.()?.emissiveIntensity;
-          if (BaseUtils.isValid(original)) {
+          const resolved = BaseUtils.isValid(current) ? current : original;
+          if (BaseUtils.isValid(resolved)) {
             material.userData = material.userData || {};
-            material.userData.__savedEmissiveIntensity = original;
-            material.emissiveIntensity = isNight ? original : 0;
-            material.needsUpdate = true;
+            material.userData.__savedEmissiveIntensity = resolved;
+            const target = isNight ? resolved : 0;
+            if (material.emissiveIntensity !== target) {
+              material.emissiveIntensity = target;
+              material.needsUpdate = true;
+            }
           }
         }
       }
