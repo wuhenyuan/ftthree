@@ -53,7 +53,10 @@ export default class SceneSwitcher {
     }
 
     if (profile?.environment?.camera) {
-      this.app.updateCamera(profile.environment.camera, true);
+      this.app.updateCamera(profile.environment.camera);
+      this.app.camera.near = profile.environment.camera.viewDistanceMin || this.app.camera.near;
+      this.app.camera.far = profile.environment.camera.viewDistanceMax || this.app.camera.far;
+
 
       if (Array.isArray(profile.environment.camera.position[0])) {
         // eslint-disable-next-line prefer-destructuring
@@ -106,6 +109,7 @@ export default class SceneSwitcher {
       Object.keys(this.lastFloorSceneCacheNode).forEach(url => {
         if (!this.commonFloorSceneCacheNode.includes(url)) {
           // 释放内存
+          currCacheNode[url].resetInstancedGroup();
           ObjectUtils.utilsDisposeNode(currCacheNode[url]);
           // if (currCacheNode[url].instance) ObjectUtils.utilsDisposeNode(currCacheNode[url].instance);
           delete currCacheNode[url];
@@ -114,6 +118,7 @@ export default class SceneSwitcher {
             this.app.indexdb.revokeObjectURL(dbCache.get(url));
             dbCache.delete(url);
           }
+          
 
           if (loaderCache.has(url)) {
             loaderCache.get(url).then(result => {
@@ -164,6 +169,13 @@ export default class SceneSwitcher {
         this.lastFloorSceneCacheNode = this.cacheNode.floorScene;
       }
       this.cacheNode.floorScene = currCacheNode;
+
+      Object.keys(currCacheNode).forEach(key => {
+        if (currCacheNode[key].instance) {
+          currCacheNode[key].resetInstancedGroup();
+          currCacheNode[key].instance._signalUpdate = false;
+        }
+      })
 
       this.cacheLoader.floorScene.db = new Map(this.app.indexdb.getCache());
       this.cacheLoader.floorScene.loader = new Map(this.app.loaderManager._cache);

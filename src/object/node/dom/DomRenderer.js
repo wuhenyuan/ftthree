@@ -13,8 +13,20 @@ let _result = [];
 
 export default class DomRenderer {
   static _cache = {
-    objects: new WeakMap()
+    objects: new WeakMap(),
   };
+
+  static doms = [];
+
+  static add(node) {
+    ObjectUtils.utilsArrayAddNode(this.doms, node);
+  }
+
+  static remove(node) {
+    ObjectUtils.utilsArrayRemoveNode(this.doms, node);
+  }
+
+  static enabled = true;
 
   /**
    * @param {THREE.Camera} options.camera-场景相机
@@ -29,13 +41,17 @@ export default class DomRenderer {
 
   static render(scene, camera) {
     // if (camera.parent === null)
+    if (!this.enabled) return;
     camera.updateMatrixWorld();
 
     _viewMatrix.copy(camera.matrixWorldInverse);
     // ProjectScreenMatrix
     _viewProjectionMatrix.multiplyMatrices(camera.projectionMatrix, _viewMatrix);
     _result = [];
-    this.renderObject(scene, scene, camera);
+    this.renderObject({
+      children: this.doms,
+      _hasDom: true
+    }, scene, camera);
     this.zOrder();
   }
 

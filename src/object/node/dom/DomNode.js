@@ -1,5 +1,6 @@
 import Dom from './Dom';
 import NodeMixin from '../NodeMixin';
+import DomRenderer from './DomRenderer';
 
 export default class DomNode extends NodeMixin(Dom) {
   static nodeName = 'Dom';
@@ -12,6 +13,12 @@ export default class DomNode extends NodeMixin(Dom) {
     this.isDomNode = true;
 
     this.ignoreRaycast = true; // domnode 不允许被选中
+
+
+    DomRenderer.add(this);
+    this.addEventListener('removed', () => {
+      DomRenderer.remove(this);
+    });
   }
 
   update(options) {

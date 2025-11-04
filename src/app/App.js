@@ -82,6 +82,7 @@ import IdleTaskScheduler from '../utils/IdleTaskScheduler';
 
 const _v2 = new Vector2();
 
+
 class App {
   /**
    * @description FTE APP库入口，提供加载场景、搜索、事件绑定、摄像机控制等功能
@@ -130,7 +131,7 @@ class App {
      */
     this.animationManager = new AnimationManager();
 
-    this._scheduler = new IdleTaskScheduler(500);
+    this._scheduler = new IdleTaskScheduler(100, 5);
 
     /**
      * @description 获取或者设置渲染窗口的尺寸
@@ -736,7 +737,7 @@ class App {
 
         this.sceneInitializing = false;
 
-        this.renderer.debug.checkShaderErrors = checkShaderErrors;
+        // this.renderer.debug.checkShaderErrors = checkShaderErrors;
 
         this.events.emitSceneInitializedEvent();
         console.timeEnd();
@@ -1378,6 +1379,7 @@ class App {
           if (el.isIndustrialModelNode && !el.instance._signalUpdate) {
             this._scheduler.addTask(() => {
               el.updateInstance2();
+              // el.instance.visible = false;
             });
 
             el.instance._signalUpdate = true; // 标记需要更新

@@ -465,11 +465,24 @@ export default class ModelNode extends BaseNode {
     wMatrix.decompose(this.position, this.quaternion, this.scale);
 
     this.instance = instancedGroup;
-    instancedGroup.instancCount = 0;
-    // instancedGroup.instancCount
-    instancedGroup.instanceMatrix = [];
+
+    this.resetInstancedGroup();
 
     return this.instance;
+  }
+
+
+  resetInstancedGroup() {
+    if (!this.instance) return;
+    this.instance.instancCount = 0;
+    // instancedGroup.instancCount
+    this.instance.instanceMatrix = [];
+
+    this.instance.traverse(el => {
+      if (!el.isInstancedMesh2) return;
+      // 移除所有现有实例
+      el.clearInstances();
+    });
   }
 
   /**
