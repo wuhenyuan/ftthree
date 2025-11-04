@@ -1377,10 +1377,10 @@ class App {
       if (this.objectManger.industrialModelMergeEnabled) {
         this.objectManger.industrialModelLayer.children.forEach(el => {
           if (el.isIndustrialModelNode && !el.instance._signalUpdate) {
-            // this._scheduler.addTask(() => {
+            this._scheduler.addTask(() => {
               el.updateInstance2();
               // el.instance.visible = false;
-            // });
+            });
 
             el.instance._signalUpdate = true; // 标记需要更新
           }
