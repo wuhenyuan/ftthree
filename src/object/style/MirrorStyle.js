@@ -160,7 +160,17 @@ export default class MirrorStyle extends StandardStyle {
       target.geometry.deleteAttribute('normal');
     }
     target.geometry.computeVertexNormals();
+
+    if (target.geometry.attributes.tangent) {
+      target.geometry.deleteAttribute('tangent');
+      target.geometry.computeTangents();
+
+      this.object.app.memoryManager.signUpload(target.geometry.attributes.tangent, target.geometry);
+    }
+
+
     this.object.app.memoryManager.signUpload(target.geometry.attributes.normal, target.geometry);
+    
 
     const normal = new Vector3()
       .fromBufferAttribute(target.geometry.attributes.normal, 0)
