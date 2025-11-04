@@ -150,11 +150,21 @@ export default class MirrorStyle extends StandardStyle {
   }
 
   adjustNormal(target, _reflector) {
+    this.updateReflectorNormal(target, _reflector);
+
+    this.adjustTranslate(target);
+  }
+
+  updateReflectorNormal(target, _reflector) {
+    if (target.geometry.attributes.normal) {
+      target.geometry.deleteAttribute('normal');
+    }
+    target.geometry.computeVertexNormals();
+    this.object.app.memoryManager.signUpload(target.geometry.attributes.normal, target.geometry);
+
     const normal = new Vector3()
       .fromBufferAttribute(target.geometry.attributes.normal, 0)
       .normalize();
-
-    this.adjustTranslate(target);
 
     if (_reflector) {
       // eslint-disable-next-line no-param-reassign
@@ -165,6 +175,7 @@ export default class MirrorStyle extends StandardStyle {
       target._reflector = _reflector;
     }
   }
+
 
   // 调整偏移 解决反射偏差问题
   adjustTranslate(target) {
