@@ -12,6 +12,8 @@ import RulerHelper from '../../helpers/RulerHelper';
 export default class ModelProxy extends EffectProxy {
   static type = 'Model';
 
+  static INSTANCE_ROOT_KEY = '__modelInstanceRoots';
+
   constructor(app, params) {
     super(app, params);
     this.activeCamera = app.activeCamera;
@@ -392,8 +394,21 @@ export default class ModelProxy extends EffectProxy {
     if (data.useInstance) {
       // 实例化不兼容子节点修改
       data.children = [];
-      this.createInstance(this);
-      this.superDeserialize(data);
+      const instanceRoots = this.app.properties.get(ModelProxy.INSTANCE_ROOT_KEY);
+      const urlKey = this._url || data.url;
+      let root = urlKey ? instanceRoots[urlKey] : null;
+
+      const canReuseRoot = root && root !== this && root.isInstanced && root.node?.instance;
+
+      if (canReuseRoot) {
+        root.createInstance(this, data.id);
+        this.superDeserialize(data);
+      } else {
+        this.createInstance(this);
+        this.superDeserialize(data);
+        if (urlKey) instanceRoots[urlKey] = this;
+        root = this;
+      }
     } else {
       // parent
       this.superDeserialize(data);
