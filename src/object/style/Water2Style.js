@@ -37,11 +37,20 @@ export default class Water2Style extends StandardStyle {
     if (!target) return;
     if (!target._water2) target._water2 = _water2;
 
-    if (target.geometry && !target.geometry.hasAttribute(`tangent`) && !target._signResetAttributes) {
+    if (
+      target.geometry &&
+      !target.geometry.hasAttribute(`tangent`) &&
+      !target._signResetAttributes
+    ) {
       this.object.app.memoryManager.resetAttributes(target, true, () => {
-        target.geometry.deleteAttribute(`normal`);
-        target.geometry.computeVertexNormals();
-        target.geometry.computeTangents();
+        const { geometry } = target;
+        if (!target._water2.originalAttributes) target._water2.originalAttributes = {};
+        if (target._water2.originalAttributes.hadTangent === undefined) {
+          target._water2.originalAttributes.hadTangent = geometry.hasAttribute(`tangent`);
+        }
+        geometry.deleteAttribute(`normal`);
+        geometry.computeVertexNormals();
+        geometry.computeTangents();
         // 销毁
         this.object.app.memoryManager.signUpload(
           target.geometry.attributes.tangent,
@@ -98,7 +107,25 @@ export default class Water2Style extends StandardStyle {
   exit() {
     this.objects.forEach(object => {
       object.node.traverse(el => {
-        if (el._water2) el._water2.material.visible = false;
+        if (!el._water2) return;
+        el._water2.material.visible = false;
+        if (el.geometry) {
+          // 需要重建法线，否则光照不正常
+          const { geometry } = el;
+          geometry.deleteAttribute(`normal`);
+          geometry.computeVertexNormals();
+          if (geometry.attributes.normal) {
+            geometry.attributes.normal.needsUpdate = true;
+          }
+          const hadTangent = el._water2.originalAttributes?.hadTangent;
+          if (hadTangent === false && geometry.hasAttribute(`tangent`)) {
+            geometry.deleteAttribute(`tangent`);
+          }
+          el._signResetAttributes = false;
+        }
+        if (el._water2.originalAttributes) {
+          delete el._water2.originalAttributes.hadTangent;
+        }
       });
     });
 
