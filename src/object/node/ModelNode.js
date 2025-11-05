@@ -13,6 +13,9 @@ import { AnimationType } from '../../enum';
 import { ObjectUtils } from '../../utils';
 import { _transformEvent } from '../../events';
 import DomNode from './dom/DomNode';
+import { generateUUID } from 'three/src/math/MathUtils.js';
+
+const tempMap = new Map();
 
 export default class ModelNode extends BaseNode {
   static type = 'Model';
@@ -190,7 +193,11 @@ export default class ModelNode extends BaseNode {
         instancedMesh.target = el;
 
         // 记录源子节点所属的 model root，后面用于计算相对于 model 的局部矩阵
-        el.userData.__modelRoot = model;
+        if (!el.userData.__modelRootId) {
+          const uuid = generateUUID();
+          tempMap.set(uuid, model);
+          el.userData.__modelRootId = uuid;
+        }
 
         // 标记几何不是 baked（可以用来兼容老逻辑）
         instancedMesh.userData.bakedFromWorld = false;
@@ -385,10 +392,12 @@ export default class ModelNode extends BaseNode {
         needsPreLocal = needsPreLocal || needsWorldUpdate;
       }
 
-      const modelRoot =
-        mesh.target && mesh.target.userData && mesh.target.userData.__modelRoot
-          ? mesh.target.userData.__modelRoot
+      const modelRootId =
+        mesh.target && mesh.target.userData && mesh.target.userData.__modelRootId
+          ? mesh.target.userData.__modelRootId
           : null;
+
+      const modelRoot = tempMap.get(modelRootId);
 
       if (modelRoot && !rootUpdated.has(modelRoot)) {
         const rootNeedsUpdate = modelRoot.matrixWorldNeedsUpdate;
