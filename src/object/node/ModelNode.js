@@ -14,7 +14,7 @@ import { ObjectUtils, MathTool } from '../../utils';
 import { _transformEvent } from '../../events';
 import DomNode from './dom/DomNode';
 
-const instanceTempMap = new WeakMap();
+const instanceTempMap = new Map();
 
 export default class ModelNode extends BaseNode {
   static type = 'Model';
