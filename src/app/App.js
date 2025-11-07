@@ -35,7 +35,8 @@ import {
   NodeTransformAnimationControls,
   MapCoordControls,
   IndustrialModelController,
-  ExplosionController
+  ExplosionController,
+  FlashingMaterialController
 } from '../controlls';
 import Camera from './Camera';
 // eslint-disable-next-line import/no-unresolved
@@ -81,7 +82,6 @@ import SceneSwitcher from '../sceneSwitcher';
 import IdleTaskScheduler from '../utils/IdleTaskScheduler';
 
 const _v2 = new Vector2();
-
 
 class App {
   /**
@@ -496,6 +496,9 @@ class App {
     this.industrialModelController = new IndustrialModelController(this);
 
     this.explosionController = new ExplosionController(this);
+
+    // 模型节点告警闪烁控制器
+    this.flashingMaterialController = new FlashingMaterialController(this);
 
     // setTimeout(() => {
     //   this.camera.position = [300, 300, 300];
@@ -1365,6 +1368,8 @@ class App {
   /**
    * 在场景初始化完成或者场景内容切换完成后执行回调
    * - 如果已经初始化，立即执行
+   *
+   * @param callBack
    */
   onSceneReady(callBack) {
     this.one(_sceneInitializedEvent.type, () => {
