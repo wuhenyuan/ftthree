@@ -35,6 +35,8 @@ export default class SceneSwitcher {
   async switchScene(profile, isParkScene) {
     const tasks = [];
 
+    this.app.enabled = false;
+
     // 是否园区场景
     this.isParkScene = isParkScene;
 
@@ -95,6 +97,8 @@ export default class SceneSwitcher {
     this.app.objectManger.modelLayer._skipDisposeGeommetry = this.loading;
     this.app.objectManger.layer._skipDisposeGeommetry = this.loading;
     this.app.events.emitSceneInitializedEvent();
+
+    this.app.enabled = true;
     setTimeout(() => this.app.events.emitSceneLoadingEvent(1, true));
 
     // 清除不重复治具

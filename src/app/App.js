@@ -1257,6 +1257,14 @@ class App {
   }
 
   /**
+   * @description 是否场景编辑状态
+   * @returns {boolean}
+   */
+  isSceneEditing() {
+    return this.objectManger.industrialModelMergeEnabled;
+  }
+
+  /**
    * @description 创建物体
    * @param  {object}params - 参数列表
    * @param {string} params.type -  参数
@@ -1380,10 +1388,15 @@ class App {
   onUpdateInstance2() {
     this.onSceneReady(() => {
       if (this.objectManger.industrialModelMergeEnabled) {
+        let count = 0;
         this.objectManger.industrialModelLayer.children.forEach(el => {
           if (el.isIndustrialModelNode && !el.instance._signalUpdate) {
             this._scheduler.addTask(() => {
               el.updateInstance2();
+              count++;
+              if (this.shadowManager.refreshRate === 0 && count === this.objectManger.industrialModelLayer.children.length) {
+                this.shadowManager.needsUpdate = true;
+              }
               // el.instance.visible = false;
             });
 

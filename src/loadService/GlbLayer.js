@@ -83,7 +83,6 @@ class GlbLayer {
     sourceURL = '',
     db
   ) {
-
     // const urls = [
     //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2144/3b53a702-b653-4da0-b50b-31aee318e588.glb`,
     //   // `http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/model/2135/3b53a702-b653-4da0-b50b-31aee318e588.glb`,
@@ -100,7 +99,10 @@ class GlbLayer {
         const { scene, animations } = obj;
         scene.updateMatrixWorld(true);
         if (merge) {
-          if (!scene.userData?.signAutomationMerge && !scene.children[0]?.userData?.signAutomationMerge) {
+          if (
+            !scene.userData?.signAutomationMerge &&
+            !scene.children[0]?.userData?.signAutomationMerge
+          ) {
             AutomationMerge.init(this.publicPath).then(() => {
               AutomationMerge._execute(scene, industrialRules, sourceURL, db).then(group => {
                 // eslint-disable-next-line no-param-reassign
@@ -113,10 +115,15 @@ class GlbLayer {
               });
             });
           } else {
-            scene.traverse(el => { 
+            scene.traverse(el => {
               if (el.geometry && el.userData.mergeProperties) {
-                const {aoMap} = el.material;
-                el.material = AutomationMerge.createMaterial(el.userData.mergeProperties,el.userData.hasAoMap ? aoMap : null);
+                const { aoMap, name } = el.material;
+                el.material = AutomationMerge.createMaterial(
+                  el.userData.mergeProperties,
+                  el.userData.hasAoMap ? aoMap : null,
+                  this.renderer
+                );
+                el.material.name = name;
               }
             });
 

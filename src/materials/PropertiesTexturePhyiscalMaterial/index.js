@@ -10,11 +10,10 @@ const properties = {
   roughness: 'float',
   ior: 'float',
   isPhysical: 'float',
-  aoMapIntensity: 'float',
+  aoMapIntensity: 'float'
 };
 
 export default class PropertiesTexturePhyiscalMaterial extends MeshPhysicalMaterial {
-
   constructor(params, geometryCount, propertiesList = null) {
     super(params);
     const props = { ...properties };
@@ -27,19 +26,27 @@ export default class PropertiesTexturePhyiscalMaterial extends MeshPhysicalMater
       }
     }
 
+	this.isPropertiesTexturePhyiscalMaterial = true;
+
     const propertiesTex = new PropertiesTexture(props, geometryCount);
     this.propertiesTex = propertiesTex;
 
-    this.onBeforeCompile = (parameters) => {
+    this.onBeforeCompile = parameters => {
       if (Object.keys(props).length === 0) {
         return;
       }
 
       parameters.uniforms.propertiesTex = { value: propertiesTex };
 
+      parameters.uniforms.texSize = {
+        get value() {
+          return propertiesTex.texSize || 1;
+        }
+      };
+
       parameters.vertexShader = parameters.vertexShader.replace(
         'void main() {',
-        /* glsl */`
+        /* glsl */ `
             attribute float mergeid;
             varying float vMergeid;
             void main() {
@@ -50,18 +57,19 @@ export default class PropertiesTexturePhyiscalMaterial extends MeshPhysicalMater
 
       parameters.fragmentShader = parameters.fragmentShader.replace(
         'void main() {',
-        /* glsl */`
+        /* glsl */ `
                         uniform highp sampler2D propertiesTex;
+						uniform int texSize;
                         varying float vMergeid;
                         void main() {
-  
+							int size = texSize;		
                             ${propertiesTex.getGlsl()}
                     `
       );
 
       parameters.fragmentShader = parameters.fragmentShader.replace(
-       /* glsl */ '#include <lights_physical_fragment>',
-       /* glsl */ `
+        /* glsl */ '#include <lights_physical_fragment>',
+        /* glsl */ `
 PhysicalMaterial material;
 material.diffuseColor = diffuseColor.rgb * ( 1.0 - metalnessFactor );
 

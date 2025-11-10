@@ -445,11 +445,7 @@ export default class ModelNode extends BaseNode {
         }
         const instancedMesh = new InstancedMesh(g, el.material, 0);
         if (el.geometry._signUpload) {
-          el.matrixWorld.decompose(
-            instancedMesh.position,
-            instancedMesh.quaternion,
-            instancedMesh.scale
-          );
+          instancedMesh._baseWorldMatrix = el.matrixWorld.clone();
         }
         if (isJointAnimation) instancedMesh.from = el;
         instancedMesh.castShadow = true;
@@ -470,7 +466,6 @@ export default class ModelNode extends BaseNode {
 
     return this.instance;
   }
-
 
   resetInstancedGroup() {
     if (!this.instance) return;
@@ -555,7 +550,19 @@ export default class ModelNode extends BaseNode {
       el.count = validLength;
       for (let i = 0; i < validLength; i++) {
         validMatrix[i]._instanceId = i;
-        if (validMatrix[i].proxyGroup) {
+        if (el._baseWorldMatrix) {
+          if (validMatrix[i].proxyGroup) {
+            el.setMatrixAt(
+              i,
+              ObjectUtils.utilsMultiplies(
+                el._baseWorldMatrix,
+                validMatrix[i].proxyGroup.matrixWorld
+              )
+            );
+          } else {
+            el.setMatrixAt(i, ObjectUtils.utilsMultiplies(el._baseWorldMatrix, validMatrix[i]));
+          }
+        } else if (validMatrix[i].proxyGroup) {
           el.setMatrixAt(i, validMatrix[i].proxyGroup.matrixWorld);
         } else {
           el.setMatrixAt(i, validMatrix[i]);

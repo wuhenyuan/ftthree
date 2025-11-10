@@ -1396,7 +1396,7 @@ class ObjectUtils {
     return temp;
   }
 
-  static utilsCreateHash(hashLength) {
+  static utilsCreateHash(hashLength = 5) {
     if (!hashLength || typeof Number(hashLength) !== 'number') {
       return null;
     }

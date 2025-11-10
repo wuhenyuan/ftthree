@@ -19,6 +19,8 @@ export default function DraftManageMixin(ObjectClass) {
     }
 
     updatePoints({position, forceUpdate} = {}) {
+      // 场景编辑状态不生成草图
+      if (this.app.isSceneEditing()) return null;
       const { boxLocal } = this.node;
       if (!boxLocal || boxLocal.isEmpty()) return null;
      /*

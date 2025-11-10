@@ -9,11 +9,11 @@ import {
 } from '../../events';
 import { ObjectUtils, BaseUtils } from '../../utils';
 import DraftManageMixin from './DraftManageMixin';
-import IdleTaskScheduler from '../../utils/IdleTaskScheduler';
+// import IdleTaskScheduler from '../../utils/IdleTaskScheduler';
 // import { AdsorptionDir } from '../../rules/viewer/AdsorptionSetting';
 // import extractAndMergeMeshesPreserveHierarchy from '../../utils/mergeObject3D';
 
-const _scheduler = new IdleTaskScheduler(100, 5);
+// const _scheduler = new IdleTaskScheduler(100, 5);
 
 export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
   static type = 'IndustrialModel';
@@ -168,26 +168,26 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     this.node.addEventListener(_updateDraftPointsEvent.type, this.boundUpdatePointsHandler);
 
     // 工业模型异步编译
-    this.node.addEventListener(`createInstance2End`, () => {
-      setTimeout(() => {
-        if (this.node.instance._signCompiled) return;
-        this.node.instance._signCompiled = true;
-        // _scheduler.addTask(() => {
-        // this.node.instance.traverse(el => {
-        //   if (el.material) {
-        //     el.material.map = null;
-        //     el.material.aoMap = null;
-        //   }
-        // });
-        this.app.renderer.setRenderTarget(this.app.EffectManager.composer.inputBuffer);
-        this.app.renderer
-          .compileAsync(this.node.instance, this.app.activeCamera, this.app.scene)
-          .then(() => {
-            this.app.renderer.setRenderTarget(null);
-          });
-        // })
-      }, 50);
-    });
+    // this.node.addEventListener(`createInstance2End`, () => {
+    //   setTimeout(() => {
+    //     if (this.node.instance._signCompiled) return;
+    //     this.node.instance._signCompiled = true;
+    //     // _scheduler.addTask(() => {
+    //     // this.node.instance.traverse(el => {
+    //     //   if (el.material) {
+    //     //     el.material.map = null;
+    //     //     el.material.aoMap = null;
+    //     //   }
+    //     // });
+    //     this.app.renderer.setRenderTarget(this.app.EffectManager.composer.inputBuffer);
+    //     this.app.renderer
+    //       .compileAsync(this.node.instance, this.app.activeCamera, this.app.scene)
+    //       .then(() => {
+    //         this.app.renderer.setRenderTarget(null);
+    //       });
+    //     // })
+    //   }, 50);
+    // });
 
     // this.node.renderer = this.app.renderer;
     // this.node.camera = this.app.camera.object;

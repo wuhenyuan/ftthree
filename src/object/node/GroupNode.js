@@ -66,6 +66,7 @@ class GroupNode extends BaseNode {
    * 组员矩阵变换或者组矩阵变换 => 组原点改变 => 所有组员世界矩阵改变
    */
   change(dispatchEvent = true, forceUpdate = false) {
+    if (this.__children.length === 0) return;
     this.updateMatrix();
     this.__children.forEach(el => {
       if (el.isNode) {
@@ -247,6 +248,7 @@ class GroupNode extends BaseNode {
   updatePosition(event = { emitChildChange: true, forceUpdate: true, isInterceptUpdate: false }) {
     // isInterceptUpdate=true 事件拦截更新，避免死循环
     if (event && event.isInterceptUpdate) return;
+    if (!this.parent) return;
 
     const unionBox = this.saveGroupLocalMatrix();
 

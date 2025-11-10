@@ -47,6 +47,9 @@ export default class PropertiesTexture extends DataTexture {
 		size = Math.ceil( size / width ) * width;
 		size = Math.max( size, width );
 
+        // eslint-disable-next-line no-this-before-super
+
+
         const fieldToIndex = {};
         for ( let i = 0, l = fields.length; i < l; i ++ ) {
 
@@ -58,6 +61,8 @@ export default class PropertiesTexture extends DataTexture {
         
         this.fields = fields;
         this.fieldToIndex = fieldToIndex;
+
+        this.texSize = size;
 
         this.onUpdate = () => {
             this.image.data = [];
@@ -98,7 +103,7 @@ export default class PropertiesTexture extends DataTexture {
         const width = fields.length;
 
         let result =
-            `${ indent }int size = ${ size };\n` +
+            // `${ indent }int size = ${ size };\n` +
             `${ indent }int j = int( ${ idField } ) * ${ width };\n` +
             `${ indent }int x = j % size;\n` +
             `${ indent }int y = j / size;\n`;

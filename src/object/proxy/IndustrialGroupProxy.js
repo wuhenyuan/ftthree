@@ -52,6 +52,8 @@ export default class IndustrialGroupProxy extends GroupProxy {
   }
 
   updatePoints() {
+    // 场景编辑状态不生成草图
+    if (this.app.isSceneEditing()) return null;
     this.node.generateMultipleSelectBoxLocal(this.node.__children, boxLocal);
     // const { boxLocal } = this.node;
     if (!this.v1) {

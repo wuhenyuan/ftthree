@@ -10,12 +10,15 @@ import {
   BufferGeometry,
   BufferAttribute,
   Vector3,
-  Euler
+  Euler,
+  MeshStandardMaterial
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils';
 import Box3Mixin from '../object/box/Box3Mixin';
 import ObjectUtils from './ObjectUtils';
 import PropertiesTexturePhyiscalMaterial from '../materials/PropertiesTexturePhyiscalMaterial';
+
+const m = new MeshStandardMaterial();
 
 export default class AutomationMerge {
   // 线程池
@@ -116,7 +119,7 @@ export default class AutomationMerge {
     return this.maxrectsPackerPending;
   }
 
-  static createMaterial(data, aoMap) {
+  static createMaterial(data, aoMap, renderer) {
     const material = new PropertiesTexturePhyiscalMaterial(
       {
         forceSinglePass: true,
@@ -137,6 +140,10 @@ export default class AutomationMerge {
       material.setValue(i, 'isPhysical', data[i].isPhysical);
       material.setValue(i, 'aoMapIntensity', data[i].aoMapIntensity);
     }
+
+
+    if (renderer && material.propertiesTex)
+      renderer.initTexture(material.propertiesTex);
 
     return material;
   }
@@ -280,6 +287,7 @@ export default class AutomationMerge {
           el.material.roughness = 1;
           el.material.needsUpdate = true;
         }
+        
         // 关闭顶点颜色
         el.material.vertexColors = false;
         // 删除透射贴图
@@ -449,6 +457,7 @@ export default class AutomationMerge {
           }
 
           const material = this.createMaterial(noneMaptransferData, aoMap);
+          material.name = ObjectUtils.utilsCreateHash();
 
           const mesh = new Mesh(geometry, material);
           // 保存包围盒信息

@@ -49,6 +49,8 @@ export default class VolumeLightRenderer {
 
     this.lights = [];
     this.materials = [];
+
+    this.enable = false;
   }
 
   expansion() {
@@ -90,6 +92,7 @@ export default class VolumeLightRenderer {
 
   // 注册材质
   registerMaterial(material) {
+    if (!this.enable) return;
     if (!material || material._isRegister || !this.materials) return;
     if (
       !material.isMeshLambertMaterial &&
@@ -108,6 +111,7 @@ export default class VolumeLightRenderer {
 
   // 注册对象
   registerObject3d(object3d) {
+    if (!this.enable) return;
     object3d.traverse(el => {
       if (el.material) {
         ObjectUtils.utilsTraverseMaterial(el.material, mtl => {
@@ -119,6 +123,7 @@ export default class VolumeLightRenderer {
 
   // 注册光
   registerLight(object) {
+    if (!this.enable) return null;
     if (!object || object._isRegister || !object.isVolumeLightNode) return null;
     object._isRegister = true;
     this.lights.push(object);
