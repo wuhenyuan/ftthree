@@ -2,6 +2,7 @@ import BaseStyle from './BaseStyle';
 import { BaseUtils, ObjectUtils } from '../../utils';
 // eslint-disable-next-line import/no-cycle
 import { WrapMapping, SideMapping } from '../../enum';
+import { _materialNeedUpdate } from '../../events';
 
 /**
  * @description 基础样式类
@@ -196,8 +197,20 @@ export default class MaterialStyle extends BaseStyle {
     } else {
       _value = value;
     }
+
+    if (!!_value !== !!this._map) {
+      this.emitMaterialUpdateEvent();
+    }
+
     this._map = _value;
     this.handleMapProperty('map', _value);
+  }
+
+  emitMaterialUpdateEvent() {
+    const obj = this.objects[0];
+    if (!obj) return;
+    if (!obj.app || !obj.app.events) return;
+    obj.app.events.emit(_materialNeedUpdate.type, null, { material: this.node.material });
   }
 
   handleMapProperty(property, value) {

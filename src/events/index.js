@@ -66,3 +66,6 @@ export const _lightRemovedEvent = { type: 'lightRemoved' }; // 灯光从场景�
 
 /** --------------MultisamplesChange----------- */
 export const _multisamplesChange = { type: 'multisamplesChagne' }; // msaa改变事件
+
+/** ------------------ 材质更新------------------- */
+export const _materialNeedUpdate = { type: 'materialNeedUpdate' }; // 灯光添加到场景事件

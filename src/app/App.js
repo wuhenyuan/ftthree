@@ -539,6 +539,10 @@ class App {
     this.eventsManger = eventsManger;
   }
 
+  get memoryMode() {
+    return this.memoryManager._mode;
+  }
+
   get events() {
     return this.eventsManger;
   }

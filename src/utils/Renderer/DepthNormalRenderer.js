@@ -21,6 +21,7 @@ import {
 import { Layers as LayerEnum } from '../../enum';
 import { _onAfterRender } from '../sky/const';
 import depthNormalShader from './depthNormalShader';
+import { _materialNeedUpdate } from '../../events';
 
 const depthShader = {
   uniforms: {
@@ -35,6 +36,8 @@ const depthShader = {
 
 const DEPTH_CLEAR_COLOR = new Color(0xff0000);
 const NORMAL_CLEAR_COLOR = new Color(0x7777ff);
+
+const _updateSet = new Set();
 
 /**
  * 渲染模式
@@ -219,6 +222,20 @@ export default class DepthNormalRenderer extends EventDispatcher {
           // this.bindOnBeforeCompile(cachedMaterial);
           this.bindOnBeforeRender(cachedMaterial);
           this.currentmaterialCache[key] = cachedMaterial;
+          cachedMaterial.name = `${objectMaterial.name}cacheMateria`;
+        }
+
+        if (_updateSet.size > 0 && _updateSet.has(objectMaterial.uuid)) {
+          // cachedMaterial.alphaMap = objectMaterial.alphaMap;
+          // cachedMaterial.map = objectMaterial.map;
+          cachedMaterial.needsUpdate = true;
+          // if (!cachedMaterial.map) {
+          //   cachedMaterial.uniforms.map.value = null;
+          // }
+          // if (!cachedMaterial.alphaMap) {
+          //   cachedMaterial.uniforms.alphaMap.value = null;
+          // }
+          _updateSet.delete(objectMaterial.uuid);
         }
 
         result = cachedMaterial;
@@ -399,6 +416,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
     renderer.setRenderTarget(null);
 
     this.dispatchEvent(_onAfterRender);
+    this.initEvent();
   }
 
   renderWithOverrides(
@@ -465,6 +483,16 @@ export default class DepthNormalRenderer extends EventDispatcher {
     visibilityCache.forEach((visible, mesh) => {
       // eslint-disable-next-line no-param-reassign
       mesh.visible = visible;
+    });
+  }
+
+  initEvent() {
+    setTimeout(() => {
+      if (this.app.memoryMode === 'edit') {
+        this.app.events.addEventListener(_materialNeedUpdate.type, ({ material }) => {
+          _updateSet.add(material.uuid);
+        });
+      }
     });
   }
 

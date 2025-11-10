@@ -767,6 +767,11 @@ export default class StandardStyle extends MaterialStyle {
     } else {
       _value = value;
     }
+
+    if (!!_value !== !!this._alphaMap) {
+      this.emitMaterialUpdateEvent();
+    }
+
     this._alphaMap = _value;
     super.handleMapProperty('alphaMap', _value);
   }
