@@ -6,6 +6,7 @@ import FirstPersonCameraController from './FirstPersonCameraController';
 import MapCoordControls from './MapCoordControls';
 import IndustrialModelController from './IndustrialModelController';
 import ExplosionController from './ExplosionController';
+import FlashingMaterialController from './FlashingMaterialController';
 
 export {
   CameraController,
@@ -15,5 +16,6 @@ export {
   MapCoordControls,
   IndustrialModelController,
   OrbitControls,
-  ExplosionController
+  ExplosionController,
+  FlashingMaterialController
 };
