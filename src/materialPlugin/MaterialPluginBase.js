@@ -50,8 +50,9 @@ export default class MaterialPluginBase {
         app.scene,
         app.activeCamera
       );
-      material.addEventListener(`dispose`, this.boundDisposeHandler);
     }
+
+    material.addEventListener(`dispose`, this.boundDisposeHandler);
 
     this._defines = {
       ...defines
@@ -70,12 +71,14 @@ export default class MaterialPluginBase {
     // 是否申明添加hash
     this._needAddHash = false;
 
+    this.animationManager = app.animationManager;
+
     this._isEnabled = false;
     let { _isEnabled } = this;
     this.animationKey = `${
       this.constructor.type
     }_Update_${MathTool.generateUUID().toLocaleUpperCase()}`;
-    app.animationManager.regist(this.animationKey, () => {
+    this.animationManager.regist(this.animationKey, () => {
       this.animationLoop();
       if (this.isEnabled !== _isEnabled) {
         _isEnabled = this.isEnabled;
@@ -89,8 +92,10 @@ export default class MaterialPluginBase {
   }
 
   dispose() {
-    if (!this?._material?._pluginManager._activePlugins.length) {
+    if (!this?._material?._pluginManager?._activePlugins.length) {
       this._material._pluginManager = undefined;
+      this.animationManager.unload(this.animationKey);
+      this.animationManager = undefined;
       this._material.removeEventListener(`dispose`, this.boundDisposeHandler);
     }
   }

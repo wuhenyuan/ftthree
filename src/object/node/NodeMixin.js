@@ -113,6 +113,9 @@ export default function NodeMixin(Object3DClass) {
         if (el?.geometry?.dispose && !_skipDisposeGeommetry) el.geometry.dispose();
         if (el.material) {
           ObjectUtils.utilsTraverseMaterial(el.material, mtl => {
+            if (mtl._pluginManager) {
+              mtl._pluginManager.dispose();
+            }
             mtl.dispose();
 
             AllMaps.forEach(el2 => {

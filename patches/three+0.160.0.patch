@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 0bcc7a2..d05e792 100644
+index 0bcc7a2..9de6ae5 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -4569,7 +4569,7 @@ class Vector3 {
@@ -467,7 +467,18 @@ index 0bcc7a2..d05e792 100644
  				state.point[ pointLength ] = uniforms;
  
  				pointLength ++;
-@@ -22634,12 +22809,15 @@ function WebGLShadowMap( _renderer, _objects, _capabilities ) {
+@@ -22507,7 +22682,9 @@ function WebGLShadowMap( _renderer, _objects, _capabilities ) {
+ 			if ( ( _renderer.localClippingEnabled && material.clipShadows === true && Array.isArray( material.clippingPlanes ) && material.clippingPlanes.length !== 0 ) ||
+ 				( material.displacementMap && material.displacementScale !== 0 ) ||
+ 				( material.alphaMap && material.alphaTest > 0 ) ||
+-				( material.map && material.alphaTest > 0 ) ) {
++				( material.map && material.alphaTest > 0 ) ||
++				( object.isInstancedMesh2 )
++			) {
+ 
+ 				// in this case we need a unique material instance reflecting the
+ 				// appropriate state
+@@ -22634,12 +22811,15 @@ function WebGLShadowMap( _renderer, _objects, _capabilities ) {
  
  		const children = object.children;
  
@@ -485,7 +496,7 @@ index 0bcc7a2..d05e792 100644
  	}
  
  	function onMaterialDispose( event ) {
-@@ -27534,7 +27712,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27534,7 +27714,7 @@ function WebGLMaterials( renderer, properties ) {
  
  	}
  
@@ -494,7 +505,7 @@ index 0bcc7a2..d05e792 100644
  
  		if ( material.isMeshBasicMaterial ) {
  
-@@ -27557,7 +27735,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27557,7 +27737,7 @@ function WebGLMaterials( renderer, properties ) {
  		} else if ( material.isMeshStandardMaterial ) {
  
  			refreshUniformsCommon( uniforms, material );
@@ -503,7 +514,7 @@ index 0bcc7a2..d05e792 100644
  
  			if ( material.isMeshPhysicalMaterial ) {
  
-@@ -27711,12 +27889,30 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27711,12 +27891,30 @@ function WebGLMaterials( renderer, properties ) {
  
  		}
  
@@ -535,7 +546,7 @@ index 0bcc7a2..d05e792 100644
  			uniforms.flipEnvMap.value = ( envMap.isCubeTexture && envMap.isRenderTargetTexture === false ) ? - 1 : 1;
  
  			uniforms.reflectivity.value = material.reflectivity;
-@@ -27850,7 +28046,7 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27850,7 +28048,7 @@ function WebGLMaterials( renderer, properties ) {
  
  	}
  
@@ -544,7 +555,7 @@ index 0bcc7a2..d05e792 100644
  
  		uniforms.metalness.value = material.metalness;
  
-@@ -27877,7 +28073,12 @@ function WebGLMaterials( renderer, properties ) {
+@@ -27877,7 +28075,12 @@ function WebGLMaterials( renderer, properties ) {
  		if ( envMap ) {
  
  			//uniforms.envMap.value = material.envMap; // part of uniforms common
@@ -558,7 +569,7 @@ index 0bcc7a2..d05e792 100644
  
  		}
  
-@@ -29314,26 +29515,34 @@ class WebGLRenderer {
+@@ -29314,26 +29517,34 @@ class WebGLRenderer {
  
  		// Compile
  
@@ -597,7 +608,7 @@ index 0bcc7a2..d05e792 100644
  		}
  
  		this.compile = function ( scene, camera, targetScene = null ) {
-@@ -29401,14 +29610,14 @@ class WebGLRenderer {
+@@ -29401,14 +29612,14 @@ class WebGLRenderer {
  
  							const material2 = material[ i ];
  
@@ -614,22 +625,31 @@ index 0bcc7a2..d05e792 100644
  						materials.add( material );
  
  					}
-@@ -29438,8 +29647,13 @@ class WebGLRenderer {
+@@ -29432,14 +29643,22 @@ class WebGLRenderer {
+ 
+ 			// Wait for all the materials in the new object to indicate that they're
+ 			// ready to be used before resolving the promise.
++			const scope = this;
+ 
+ 			return new Promise( ( resolve ) => {
+ 
  				function checkMaterialsReady() {
  
  					materials.forEach( function ( material ) {
 +						let materialProperties;
-+						if (material.object.isInstancedMesh2) {
-+							materialProperties = material.object._propertiesGetMap.get( material )(material);
-+						} else {
++						// if (material.object.isInstancedMesh2) {
++						// 	materialProperties = material.object._propertiesGetMap.get( material )(material);
++						// } else {
++							material.object.patchProperties(scope);
 +							materialProperties = properties.get( material );
-+						}
++							material.object.unpatchProperties(scope);
++						// }
  
 -						const materialProperties = properties.get( material );
  						const program = materialProperties.currentProgram;
  
  						if ( program.isReady() ) {
-@@ -29447,6 +29661,8 @@ class WebGLRenderer {
+@@ -29447,6 +29666,8 @@ class WebGLRenderer {
  							// remove any programs that report they're ready to use from the list
  							materials.delete( material );
  
@@ -638,7 +658,7 @@ index 0bcc7a2..d05e792 100644
  						}
  
  					} );
-@@ -29782,12 +29998,15 @@ class WebGLRenderer {
+@@ -29782,12 +30003,15 @@ class WebGLRenderer {
  
  			const children = object.children;
  
@@ -656,7 +676,7 @@ index 0bcc7a2..d05e792 100644
  		}
  
  		function renderScene( currentRenderList, scene, camera, viewport ) {
-@@ -29959,6 +30178,7 @@ class WebGLRenderer {
+@@ -29959,6 +30183,7 @@ class WebGLRenderer {
  			object.normalMatrix.getNormalMatrix( object.modelViewMatrix );
  
  			material.onBeforeRender( _this, scene, camera, geometry, object, group );
@@ -664,7 +684,7 @@ index 0bcc7a2..d05e792 100644
  
  			if ( material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false ) {
  
-@@ -29982,7 +30202,7 @@ class WebGLRenderer {
+@@ -29982,7 +30207,7 @@ class WebGLRenderer {
  
  		}
  
@@ -673,7 +693,7 @@ index 0bcc7a2..d05e792 100644
  
  			if ( scene.isScene !== true ) scene = _emptyScene; // scene could be a Mesh, Line, Points, ...
  
-@@ -30003,6 +30223,7 @@ class WebGLRenderer {
+@@ -30003,6 +30228,7 @@ class WebGLRenderer {
  			materialProperties.environment = material.isMeshStandardMaterial ? scene.environment : null;
  			materialProperties.fog = scene.fog;
  			materialProperties.envMap = ( material.isMeshStandardMaterial ? cubeuvmaps : cubemaps ).get( material.envMap || materialProperties.environment );
@@ -681,30 +701,30 @@ index 0bcc7a2..d05e792 100644
  
  			if ( programs === undefined ) {
  
-@@ -30037,8 +30258,20 @@ class WebGLRenderer {
+@@ -30037,8 +30263,20 @@ class WebGLRenderer {
  
  				material.onBeforeCompile( parameters, _this );
  
 -				program = programCache.acquireProgram( parameters, programCacheKey );
 -				programs.set( programCacheKey, program );
-+				if (object.isInstancedMesh2 && prepare) {
-+					// InstancedMesh2新增defines==>更新programCacheKey
-+					parameters.instancing = true;
-+					const programCacheKey = programCache.getProgramCacheKey( parameters );
-+					parameters.instancing = false;
-+					program = programCache.acquireProgram( parameters, programCacheKey );
-+					programs.set( programCacheKey, program );
++				// if (object.isInstancedMesh2 && prepare) {
++				// 	// InstancedMesh2新增defines==>更新programCacheKey
++				// 	parameters.instancing = true;
++				// 	const programCacheKey = programCache.getProgramCacheKey( parameters );
++				// 	parameters.instancing = false;
++				// 	program = programCache.acquireProgram( parameters, programCacheKey );
++				// 	programs.set( programCacheKey, program );
 +
-+				} else {
++				// } else {
 +					program = programCache.acquireProgram( parameters, programCacheKey );
 +					programs.set( programCacheKey, program );
-+				}
++				// }
 +
 +				
  
  				materialProperties.uniforms = parameters.uniforms;
  
-@@ -30125,6 +30358,7 @@ class WebGLRenderer {
+@@ -30125,6 +30363,7 @@ class WebGLRenderer {
  			materialProperties.vertexAlphas = parameters.vertexAlphas;
  			materialProperties.vertexTangents = parameters.vertexTangents;
  			materialProperties.toneMapping = parameters.toneMapping;
@@ -712,7 +732,7 @@ index 0bcc7a2..d05e792 100644
  
  		}
  
-@@ -30267,6 +30501,8 @@ class WebGLRenderer {
+@@ -30267,6 +30506,8 @@ class WebGLRenderer {
  
  					needsProgramChange = true;
  
@@ -721,7 +741,7 @@ index 0bcc7a2..d05e792 100644
  				}
  
  			} else {
-@@ -30420,6 +30656,13 @@ class WebGLRenderer {
+@@ -30420,6 +30661,13 @@ class WebGLRenderer {
  
  			}
  
@@ -735,7 +755,7 @@ index 0bcc7a2..d05e792 100644
  			if ( refreshMaterial ) {
  
  				p_uniforms.setValue( _gl, 'toneMappingExposure', _this.toneMappingExposure );
-@@ -30447,7 +30690,7 @@ class WebGLRenderer {
+@@ -30447,7 +30695,7 @@ class WebGLRenderer {
  
  				}
  
@@ -744,7 +764,7 @@ index 0bcc7a2..d05e792 100644
  
  				WebGLUniforms.upload( _gl, getUniformList( materialProperties ), m_uniforms, textures );
  
-@@ -31082,6 +31325,10 @@ class Scene extends Object3D {
+@@ -31082,6 +31330,10 @@ class Scene extends Object3D {
  
  		this.backgroundBlurriness = 0;
  		this.backgroundIntensity = 1;
@@ -755,7 +775,7 @@ index 0bcc7a2..d05e792 100644
  
  		this.overrideMaterial = null;
  
-@@ -31104,6 +31351,10 @@ class Scene extends Object3D {
+@@ -31104,6 +31356,10 @@ class Scene extends Object3D {
  		this.backgroundBlurriness = source.backgroundBlurriness;
  		this.backgroundIntensity = source.backgroundIntensity;
  
@@ -766,7 +786,7 @@ index 0bcc7a2..d05e792 100644
  		if ( source.overrideMaterial !== null ) this.overrideMaterial = source.overrideMaterial.clone();
  
  		this.matrixAutoUpdate = source.matrixAutoUpdate;
-@@ -31120,6 +31371,10 @@ class Scene extends Object3D {
+@@ -31120,6 +31376,10 @@ class Scene extends Object3D {
  		if ( this.backgroundBlurriness > 0 ) data.object.backgroundBlurriness = this.backgroundBlurriness;
  		if ( this.backgroundIntensity !== 1 ) data.object.backgroundIntensity = this.backgroundIntensity;
  
@@ -777,7 +797,7 @@ index 0bcc7a2..d05e792 100644
  		return data;
  
  	}
-@@ -40598,6 +40853,7 @@ class MeshStandardMaterial extends Material {
+@@ -40598,6 +40858,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -785,7 +805,7 @@ index 0bcc7a2..d05e792 100644
  		this.envMapIntensity = 1.0;
  
  		this.wireframe = false;
-@@ -40653,6 +40909,7 @@ class MeshStandardMaterial extends Material {
+@@ -40653,6 +40914,7 @@ class MeshStandardMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -793,7 +813,7 @@ index 0bcc7a2..d05e792 100644
  		this.envMapIntensity = source.envMapIntensity;
  
  		this.wireframe = source.wireframe;
-@@ -40930,6 +41187,7 @@ class MeshPhongMaterial extends Material {
+@@ -40930,6 +41192,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -801,7 +821,7 @@ index 0bcc7a2..d05e792 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -40983,6 +41241,7 @@ class MeshPhongMaterial extends Material {
+@@ -40983,6 +41246,7 @@ class MeshPhongMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -809,7 +829,7 @@ index 0bcc7a2..d05e792 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -41194,6 +41453,7 @@ class MeshLambertMaterial extends Material {
+@@ -41194,6 +41458,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = null;
  
  		this.envMap = null;
@@ -817,7 +837,7 @@ index 0bcc7a2..d05e792 100644
  		this.combine = MultiplyOperation;
  		this.reflectivity = 1;
  		this.refractionRatio = 0.98;
-@@ -41245,6 +41505,7 @@ class MeshLambertMaterial extends Material {
+@@ -41245,6 +41510,7 @@ class MeshLambertMaterial extends Material {
  		this.alphaMap = source.alphaMap;
  
  		this.envMap = source.envMap;
@@ -825,7 +845,7 @@ index 0bcc7a2..d05e792 100644
  		this.combine = source.combine;
  		this.reflectivity = source.reflectivity;
  		this.refractionRatio = source.refractionRatio;
-@@ -44271,6 +44532,8 @@ class LightShadow {
+@@ -44271,6 +44537,8 @@ class LightShadow {
  
  		this.camera = camera;
  
@@ -834,7 +854,7 @@ index 0bcc7a2..d05e792 100644
  		this.bias = 0;
  		this.normalBias = 0;
  		this.radius = 1;
-@@ -44368,6 +44631,8 @@ class LightShadow {
+@@ -44368,6 +44636,8 @@ class LightShadow {
  
  		this.camera = source.camera.clone();
  
@@ -843,7 +863,7 @@ index 0bcc7a2..d05e792 100644
  		this.bias = source.bias;
  		this.radius = source.radius;
  
-@@ -44387,6 +44652,7 @@ class LightShadow {
+@@ -44387,6 +44657,7 @@ class LightShadow {
  
  		const object = {};
  
@@ -851,7 +871,7 @@ index 0bcc7a2..d05e792 100644
  		if ( this.bias !== 0 ) object.bias = this.bias;
  		if ( this.normalBias !== 0 ) object.normalBias = this.normalBias;
  		if ( this.radius !== 1 ) object.radius = this.radius;
-@@ -45326,6 +45592,7 @@ class MaterialLoader extends Loader {
+@@ -45326,6 +45597,7 @@ class MaterialLoader extends Loader {
  		if ( json.specularColorMap !== undefined ) material.specularColorMap = getTexture( json.specularColorMap );
  
  		if ( json.envMap !== undefined ) material.envMap = getTexture( json.envMap );
@@ -859,7 +879,7 @@ index 0bcc7a2..d05e792 100644
  		if ( json.envMapIntensity !== undefined ) material.envMapIntensity = json.envMapIntensity;
  
  		if ( json.reflectivity !== undefined ) material.reflectivity = json.reflectivity;
-@@ -46446,6 +46713,11 @@ class ObjectLoader extends Loader {
+@@ -46446,6 +46718,11 @@ class ObjectLoader extends Loader {
  				if ( data.backgroundBlurriness !== undefined ) object.backgroundBlurriness = data.backgroundBlurriness;
  				if ( data.backgroundIntensity !== undefined ) object.backgroundIntensity = data.backgroundIntensity;
  
@@ -871,7 +891,7 @@ index 0bcc7a2..d05e792 100644
  				break;
  
  			case 'PerspectiveCamera':
-@@ -51734,6 +52006,7 @@ class PointLightHelper extends Mesh {
+@@ -51734,6 +52011,7 @@ class PointLightHelper extends Mesh {
  		this.color = color;
  
  		this.type = 'PointLightHelper';
@@ -879,7 +899,7 @@ index 0bcc7a2..d05e792 100644
  
  		this.matrix = this.light.matrixWorld;
  		this.matrixAutoUpdate = false;
-@@ -52585,7 +52858,7 @@ class ArrowHelper extends Object3D {
+@@ -52585,7 +52863,7 @@ class ArrowHelper extends Object3D {
  		super();
  
  		this.type = 'ArrowHelper';

@@ -145,6 +145,11 @@ export default class MaterialPluginManager {
     }
   }
 
+  dispose() {
+    this._material._activePlugins = undefined;
+    this._material._pluginManager = undefined;
+  }
+
   // 预处理Defines
   _handlePluginEventPrepareDefines(parameters) {
     for (let i = 0, a = this._activePlugins; i < a.length; i++) {
