@@ -37,6 +37,7 @@ class BaseProxy extends Base {
     this._visiblePeriod = 'always'; // 可见期
     this._timeWindow = null; // 自定义可见时间窗口（起止小时）
     this._lastTimeVisibleState = undefined; // 缓存上一次的 visible 状态，避免重复写入
+    this._hasOwnVisiblePeriod = false;
   }
 
   /**
@@ -501,9 +502,20 @@ class BaseProxy extends Base {
   set visiblePeriod(value) {
     // 兼容外部传入空值或非法值，默认退回到 always
     const period = value || 'always';
-    if (this._visiblePeriod === period) return;
+    const previous = this._visiblePeriod;
     this._visiblePeriod = period;
-    this._registerVisiblePeriod();
+
+    if (period === 'always') {
+      this._timeWindow = null;
+      this._hasOwnVisiblePeriod = false;
+    } else {
+      this._hasOwnVisiblePeriod = true;
+    }
+    this._setInheritedAutoVisible(true);
+
+    if (previous !== period || period === 'always') {
+      this._registerVisiblePeriod();
+    }
   }
 
   /**
@@ -535,12 +547,18 @@ class BaseProxy extends Base {
     // 仅接受 [startHour, endHour] 形式，非法输入直接清空
     if (!Array.isArray(range) || range.length !== 2) {
       this._timeWindow = null;
+      if (this._visiblePeriod === 'custom') {
+        this._hasOwnVisiblePeriod = false;
+        this._setInheritedAutoVisible(true);
+      }
       return;
     }
     const [start, end] = range;
     if (this._timeWindow && this._timeWindow[0] === start && this._timeWindow[1] === end) return;
     // 记录时间窗口，允许跨零点（start > end）
     this._timeWindow = [start, end];
+    this._hasOwnVisiblePeriod = true;
+    this._setInheritedAutoVisible(true);
     // 如果可见期为自定义，则注册可见期
     if (this._visiblePeriod === 'custom') this._registerVisiblePeriod();
   }
@@ -564,7 +582,10 @@ class BaseProxy extends Base {
     this._lastTimeVisibleState = undefined;
     // “始终可见”不需要注册进管理器集合，同时立即恢复可见
     if (this._visiblePeriod === 'always') {
-      if (this.node) this.visible = true;
+      if (this.node) {
+        this._setAutoVisible(true);
+        this._lastTimeVisibleState = true;
+      }
       return;
     }
 
@@ -623,7 +644,7 @@ class BaseProxy extends Base {
     }
     if (shouldVisible === this._lastTimeVisibleState) return;
     this._lastTimeVisibleState = shouldVisible;
-    this.visible = shouldVisible;
+    this._setAutoVisible(shouldVisible);
   }
 
   _isTimeWithinWindow(time) {
@@ -643,6 +664,7 @@ class BaseProxy extends Base {
     this.type = source.type;
     this.visiblePeriod = source._visiblePeriod;
     if (source._timeWindow) this.timeWindow = source._timeWindow;
+    this._hasOwnVisiblePeriod = source._hasOwnVisiblePeriod;
   }
 
   /**

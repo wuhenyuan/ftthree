@@ -24,6 +24,10 @@ export default class LayerProxy extends BaseProxy {
         object.node.updateInstance();
       }
     }
+    if (object && typeof object._setInheritedAutoVisible === 'function' && !object._hasOwnVisiblePeriod) {
+      const inheritedValue = this._autoVisible && this._inheritedAutoVisible;
+      object._setInheritedAutoVisible(inheritedValue);
+    }
   }
 
   /**
@@ -40,6 +44,27 @@ export default class LayerProxy extends BaseProxy {
 
   get visible() {
     return !!super.visible;
+  }
+
+  _propagateAutoVisibilityToChildren() {
+    const inheritedValue = this._autoVisible && this._inheritedAutoVisible;
+    this.children.forEach(child => {
+      if (!child || typeof child._setInheritedAutoVisible !== 'function') return;
+      if (child._hasOwnVisiblePeriod) return;
+      child._setInheritedAutoVisible(inheritedValue);
+    });
+  }
+
+  _setAutoVisible(value) {
+    const changed = super._setAutoVisible(value);
+    if (changed) this._propagateAutoVisibilityToChildren();
+    return changed;
+  }
+
+  _setInheritedAutoVisible(value) {
+    const changed = super._setInheritedAutoVisible(value);
+    if (changed) this._propagateAutoVisibilityToChildren();
+    return changed;
   }
 
   /**

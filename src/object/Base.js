@@ -14,7 +14,9 @@ export default class Base {
     this._position = null; // 坐标
     this._rotation = null; // 旋转
     this._scale = null; // 缩放
-    this._visible = null; // 是否可见
+    this._visible = null; // 手动可见（UI 控制）
+    this._autoVisible = true; // 自动可见（昼夜控制）
+    this._inheritedAutoVisible = true; // 父级自动可见
     // this._renderOrder = null;  // 渲染顺序
     // this._castShadow = null; // 是否投射阴影
     // this._receiveShadow = null; // 是否接受阴影
@@ -43,28 +45,11 @@ export default class Base {
   set visible(value) {
     if (!BaseUtils.isBoolean(value) || this._visible === value) return;
     this._visible = !!value;
-    let target = this.node;
-    if (this.isInstanced && this.node.proxyGroup) {
-      //
-      target = this.node.proxyGroup;
-    }
-    if (target) {
-      target.visible = this._visible;
-
-      // 共享材质隐藏问题
-      if (target.material && this.hasStyle && this.style?.objects?.length) {
-        let hide = true;
-        this.style.objects.forEach(el => {
-          if (el.node.visible) hide = false;
-        });
-        target.material.visible = !hide;
-      }
-    }
+    this._updateNodeVisibility();
   }
 
   get visible() {
-    const node = this.isInstanced && this.node.proxyGroup ? this.node.proxyGroup : this.node;
-    return this._visible !== null && this._visible !== undefined ? this._visible : node.visible;
+    return this._computeFinalVisible();
   }
 
   getTarget() {
@@ -285,6 +270,60 @@ export default class Base {
 
   get ignoreRaycast() {
     return this._ignoreRaycast;
+  }
+
+  _computeManualVisible() {
+    return this._visible === null || this._visible === undefined ? true : this._visible;
+  }
+
+  _computeFinalVisible() {
+    const manual = this._computeManualVisible();
+    return manual && this._autoVisible && this._inheritedAutoVisible;
+  }
+
+  _updateNodeVisibility() {
+    let target = this.node;
+    if (this.isInstanced && this.node?.proxyGroup) {
+      target = this.node.proxyGroup;
+    }
+    if (!target) return;
+
+    const finalVisible = this._computeFinalVisible();
+    if (target.visible !== finalVisible) {
+      target.visible = finalVisible;
+    }
+
+    if (target.material && this.hasStyle && this.style?.objects?.length) {
+      let hide = true;
+      this.style.objects.forEach(el => {
+        if (el.node.visible) hide = false;
+      });
+      target.material.visible = !hide;
+    }
+  }
+
+  _setAutoVisible(value) {
+    if (!BaseUtils.isBoolean(value)) return false;
+    const normalized = !!value;
+    if (this._autoVisible === normalized) return false;
+    const prev = this._computeFinalVisible();
+    this._autoVisible = normalized;
+    if (this._computeFinalVisible() !== prev) {
+      this._updateNodeVisibility();
+    }
+    return true;
+  }
+
+  _setInheritedAutoVisible(value) {
+    if (!BaseUtils.isBoolean(value)) return false;
+    const normalized = !!value;
+    if (this._inheritedAutoVisible === normalized) return false;
+    const prev = this._computeFinalVisible();
+    this._inheritedAutoVisible = normalized;
+    if (this._computeFinalVisible() !== prev) {
+      this._updateNodeVisibility();
+    }
+    return true;
   }
 
   /**
