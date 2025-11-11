@@ -1,5 +1,5 @@
 diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
-index 6a6e12a..0a73bd4 100644
+index 6a6e12a..7fc67d7 100644
 --- a/node_modules/three/build/three.module.js
 +++ b/node_modules/three/build/three.module.js
 @@ -87,6 +87,8 @@ const LinearMipMapLinearFilter = 1008;
@@ -2165,7 +2165,7 @@ index 25fcfa2..4e90f43 100644
  
  export { DRACOLoader };
 diff --git a/node_modules/three/examples/jsm/loaders/GLTFLoader.js b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
-index 8436a3d..858e53b 100644
+index 8436a3d..5f79da1 100644
 --- a/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 +++ b/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 @@ -91,6 +91,13 @@ class GLTFLoader extends Loader {
@@ -2190,6 +2190,16 @@ index 8436a3d..858e53b 100644
  
  			for ( let i = 0; i < json.extensionsUsed.length; ++ i ) {
  
+@@ -3103,6 +3111,9 @@ class GLTFParser {
+ 			texture.wrapS = WEBGL_WRAPPINGS[ sampler.wrapS ] || RepeatWrapping;
+ 			texture.wrapT = WEBGL_WRAPPINGS[ sampler.wrapT ] || RepeatWrapping;
+ 
++			// 默认设置模型初始各向异性
++			texture.anisotropy = 3;
++
+ 			parser.associations.set( texture, { textures: textureIndex } );
+ 
+ 			return texture;
 diff --git a/node_modules/three/examples/jsm/loaders/KTX2Loader.js b/node_modules/three/examples/jsm/loaders/KTX2Loader.js
 index 3a2c1ca..b11ae74 100644
 --- a/node_modules/three/examples/jsm/loaders/KTX2Loader.js
