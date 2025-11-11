@@ -7,6 +7,7 @@ const _position = new Vector3();
 const _tangent = new Vector3();
 const _quaternion = new Quaternion();
 const _forward = new Vector3(0, 0, 1);
+const _negateForward = new Vector3(0, 0, -1);
 const _nextPosition = new Vector3();
 const _matrix = new Matrix4();
 const _dir = new Vector3();
@@ -179,7 +180,10 @@ export default class NodeTransformAnimationControls extends BaseController {
         if (isRotate) {
           // 用 tangent 代替 lookAt
           const tangent = curve.getTangentAt(t, _tangent).normalize();
-          _quaternion.setFromUnitVectors(_forward, tangent);
+          if (node.isCamera)
+            _quaternion.setFromUnitVectors(_negateForward, tangent);
+          else
+            _quaternion.setFromUnitVectors(_forward, tangent);
           node.quaternion.copy(_quaternion);
 
           // pitch 叠加
@@ -187,11 +191,22 @@ export default class NodeTransformAnimationControls extends BaseController {
             _matrix.makeRotationX(pitchRad);
             _quaternion.setFromRotationMatrix(_matrix);
             node.quaternion.multiply(_quaternion);
+
+            // node.updateMatrix();
+            // _matrix.makeRotationX(pitchRad);
+            // const m = ObjectUtils.utilsMultiplies(_matrix, node.matrix);
+
+            // node.quaternion.setFromRotationMatrix(m);
+            
           }
 
           if (node.isCamera) {
+            // node.updateMatrixWorld(true);
+            // const _dir2 = new Vector3().setFromMatrixColumn(node.matrix, 2);
+            // _dir2.negate();
+            // _nextPosition.copy(node.position).addScaledVector(_dir2, 100);
             _nextPosition.copy(node.position).addScaledVector(tangent, 100);
-          this.orbit.target.copy(_nextPosition);
+            this.orbit.target.copy(_nextPosition);
           }
         } else {
           node.rotation.set(...node._getOriginalRotation());
