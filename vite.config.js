@@ -7,11 +7,19 @@
  */
 import { defineConfig, loadEnv } from 'vite';
 import { resolve } from 'path';
+import glsl from 'vite-plugin-glsl';
 import fs from 'fs';
 
 export default ({ mode }) =>
   defineConfig({
-    plugins: [],
+    plugins: [
+      glsl({
+        // 可选配置项，比如：
+        // defaultExtension: 'glsl',
+        // include: ['**/*.glsl', '**/*.vs', '**/*.fs', '**/*.vert', '**/*.frag'],
+        compress: false // 是否压缩
+      })
+    ],
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src') // 设置 `@` 指向 `src` 目录

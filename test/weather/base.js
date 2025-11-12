@@ -1,3 +1,4 @@
+/* eslint-disable no-undef */
 /* eslint-disable no-unused-vars */
 /* eslint-disable import/order */
 /* eslint-disable import/extensions */
@@ -6,10 +7,13 @@ import App from '../../src/App/App';
 // import config from './config/testBloom2.js';
 // import config from './config/testBloom.js';
 // import config from './config/kuangshan.js';
-// import config from './config/gtaoConfig.js';
+import config from './config/gtaoConfig.js';
+import * as THREE from 'three';
+// eslint-disable-next-line import/no-named-as-default
+import VegetationSystem from '../../src/utils/vegetationSystem/src/VegetationSystem.js';
 // import config from './config/gtaoConfig2.js';
 // import config from './config/gtaoConfig3.js';
-import config from './config/gtaoConfig4.js';
+// import config from './config/gtaoConfig4.js';
 // import { SparkControls, SplatMesh } from '@sparkjsdev/spark';
 // import config from './config/samples.js';
 
@@ -27,64 +31,64 @@ const app = new App(container, config);
 //   - mode "quant": highpass uses quantizeTarget, no writeback
 //   - mode "writeback": highpass uses quantizeTarget, and write quantized color back to readBuffer
 //   - mode "direct": render glow objects directly into quantizeTarget (skip readBuffer)
-(() => {
-  const getBloomPass = () => {
-    // prefer explicit handle if provided by UnrealBloomPass
-    // fallback to EffectManager registered pass
-    return window.realBloomPass || app?.EffectManager?._passes?.baseBloomPass;
-  };
+// (() => {
+//   const getBloomPass = () => {
+//     // prefer explicit handle if provided by UnrealBloomPass
+//     // fallback to EffectManager registered pass
+//     return window.realBloomPass || app?.EffectManager?._passes?.baseBloomPass;
+//   };
 
-  const applyMode = mode => {
-    const pass = getBloomPass();
-    if (!pass) return;
-    if (mode === 'read') {
-      pass.useQuantizeForHighpass = false;
-      pass.quantizeWriteBackEnabled = false;
-      pass.directQuantizeRender = false;
-    } else if (mode === 'quant') {
-      pass.useQuantizeForHighpass = true;
-      pass.quantizeWriteBackEnabled = false;
-      pass.directQuantizeRender = false;
-    } else if (mode === 'writeback') {
-      pass.useQuantizeForHighpass = true;
-      pass.quantizeWriteBackEnabled = true;
-      pass.directQuantizeRender = false;
-    } else if (mode === 'direct') {
-      pass.directQuantizeRender = true;
-      // downstream uses quantized textures
-      pass.useQuantizeForHighpass = true;
-      pass.quantizeWriteBackEnabled = false;
-    }
-    // app.EffectManager.bloomMaterial.uniforms.bloomTexture.value =
-    //   app.EffectManager._passes.baseBloomPass.outputTexture;
-    console.info('[BloomQ] mode =', mode, {
-      useQuantizeForHighpass: pass.useQuantizeForHighpass,
-      quantizeWriteBackEnabled: pass.quantizeWriteBackEnabled,
-      directQuantizeRender: pass.directQuantizeRender
-    });
-  };
+//   const applyMode = mode => {
+//     const pass = getBloomPass();
+//     if (!pass) return;
+//     if (mode === 'read') {
+//       pass.useQuantizeForHighpass = false;
+//       pass.quantizeWriteBackEnabled = false;
+//       pass.directQuantizeRender = false;
+//     } else if (mode === 'quant') {
+//       pass.useQuantizeForHighpass = true;
+//       pass.quantizeWriteBackEnabled = false;
+//       pass.directQuantizeRender = false;
+//     } else if (mode === 'writeback') {
+//       pass.useQuantizeForHighpass = true;
+//       pass.quantizeWriteBackEnabled = true;
+//       pass.directQuantizeRender = false;
+//     } else if (mode === 'direct') {
+//       pass.directQuantizeRender = true;
+//       // downstream uses quantized textures
+//       pass.useQuantizeForHighpass = true;
+//       pass.quantizeWriteBackEnabled = false;
+//     }
+//     // app.EffectManager.bloomMaterial.uniforms.bloomTexture.value =
+//     //   app.EffectManager._passes.baseBloomPass.outputTexture;
+//     console.info('[BloomQ] mode =', mode, {
+//       useQuantizeForHighpass: pass.useQuantizeForHighpass,
+//       quantizeWriteBackEnabled: pass.quantizeWriteBackEnabled,
+//       directQuantizeRender: pass.directQuantizeRender
+//     });
+//   };
 
-  const params = new URLSearchParams(window.location.search);
-  let currentMode = params.get('bloomQ') || 'writeback';
-  window.setBloomQuantizeMode = mode => {
-    currentMode = mode;
-    applyMode(mode);
-  };
+//   const params = new URLSearchParams(window.location.search);
+//   let currentMode = params.get('bloomQ') || 'writeback';
+//   window.setBloomQuantizeMode = mode => {
+//     currentMode = mode;
+//     applyMode(mode);
+//   };
 
-  // Initial apply after pass is constructed (UnrealBloomPass sets window.realBloomPass)
-  // Delay to ensure passes are created on startup
-  requestAnimationFrame(() => applyMode(currentMode));
+//   // Initial apply after pass is constructed (UnrealBloomPass sets window.realBloomPass)
+//   // Delay to ensure passes are created on startup
+//   requestAnimationFrame(() => applyMode(currentMode));
 
-  // Quick toggle with keyboard: Q cycles read -> quant -> direct -> writeback
-  window.addEventListener('keydown', e => {
-    if (e.key === 'q' || e.key === 'Q') {
-      const order = ['read', 'direct'];
-      const i = order.indexOf(currentMode);
-      currentMode = order[(i + 1) % order.length];
-      applyMode(currentMode);
-    }
-  });
-})();
+//   // Quick toggle with keyboard: Q cycles read -> quant -> direct -> writeback
+//   window.addEventListener('keydown', e => {
+//     if (e.key === 'q' || e.key === 'Q') {
+//       const order = ['read', 'direct'];
+//       const i = order.indexOf(currentMode);
+//       currentMode = order[(i + 1) % order.length];
+//       applyMode(currentMode);
+//     }
+//   });
+// })();
 
 const stats = new Stats();
 document.body.appendChild(stats.dom);
@@ -92,11 +96,6 @@ document.body.appendChild(stats.dom);
 console.log(app);
 
 window.ftApp = app;
-
-const update = () => {
-  stats.update();
-};
-app.animationManager.regist(`111stats`, update);
 
 // const butterfly = new SplatMesh({ url: '/butterfly.spz' });
 // butterfly.quaternion.set(1, 0, 0, 0);
@@ -110,8 +109,8 @@ app.animationManager.regist(`111stats`, update);
 // app.camera.position = [44.7868549037795, -0.12056010225499206, -54.43687423379345];
 // app.camera.target = [0, 0, 0];
 
-app.camera.position = [1853.2866089809552, 611.9608709772773, 399.35628878970255];
-app.camera.target = [477.14072358746245, -1.2204802071596474e-14, 287.38203815937015];
+// app.camera.position = [1853.2866089809552, 611.9608709772773, 399.35628878970255];
+// app.camera.target = [477.14072358746245, -1.2204802071596474e-14, 287.38203815937015];
 
 // 2.
 // app.camera.position = [164.2609009127268, 108.65623061828788, 19.44020543402085];
@@ -122,10 +121,10 @@ app.camera.target = [477.14072358746245, -1.2204802071596474e-14, 287.3820381593
 // app.camera.target = [-8.428595397889367, -8.948266212414346e-15, 8.948837901996498];
 
 // 4
-app.camera.position = [927.71786543023, 285.35461766038173, -36.14176219941584];
-app.camera.target = [-116.0758123652204, -9.945969244965565e-15, 211.90497786838338];
+// app.camera.position = [927.71786543023, 285.35461766038173, -36.14176219941584];
+// app.camera.target = [-116.0758123652204, -9.945969244965565e-15, 211.90497786838338];
 
-app.camera.near = 1;
+// app.camera.near = 1;
 // app.camera.position = [-2485.5253676322386, 831.9076561496456, -184.76353324349623];
 // app.camera.position = [-3709.1123835037865, 1907.3532489956594, 5724.479186939015];
 // app.camera.near = 1;
@@ -151,9 +150,126 @@ app.camera.near = 1;
 //   snowCoverNoiseSampler: null,
 //   snowCoverBumpSampler: null
 // });
+
+// 草地配置参数（全局）- 固定区域模式
+const numGrassBlades = 5000; // 草叶总数
+const fixedAreaWidth = 200.0; // 固定区域宽度
+const fixedAreaHeight = 200.0; // 固定区域高度
+const GRASS_COLOR = new THREE.Color('#4a552c'); // 草地颜色（深绿）
+const BASE_DENSITY_PER_SQM = 2.5; // 每平方米草叶数量
+const BLADES_PER_CLUSTER = 48; // 每簇草叶数量
+
+const bladesPerCluster = BLADES_PER_CLUSTER; //
+const areaBlades = Math.ceil(BASE_DENSITY_PER_SQM * fixedAreaWidth * fixedAreaHeight);
+const estimatedBlades = Math.max(1, Math.max(numGrassBlades, areaBlades));
+const targetClusterCount = Math.max(1, Math.ceil(estimatedBlades / bladesPerCluster));
+let vegetationSystem;
+
+setTimeout(() => {
+  vegetationSystem = new VegetationSystem({
+    app,
+    config: {
+      enableMetrics: true, // 启用性能指标
+      layers: {
+        trees: {
+          scatter: {
+            enabled: true,
+            count: 10000,
+            radius: 8000,
+            minRadius: 300,
+            seed: 1317,
+            scale: { min: 1.15, max: 1.45 }
+          }
+          // lod: {
+          //   impostorDistance: 1800,
+          //   hysteresis: 2
+          // }
+        }
+        // grass: {
+        //   presets: ['GrassCluster'],
+        //   scatter: {
+        //     enabled: true,
+        //     count: targetClusterCount, // 目标簇数量
+        //     radius: Math.max(fixedAreaWidth, fixedAreaHeight) * 2.5, // 簇半径
+        //     minRadius: 0,
+        //     seed: 1337,
+        //     rotation: 'randomY',
+        //     scale: { min: 2.85, max: 3.15 },
+        //     distribution: 'rect',
+        //     areaSize: {
+        //       width: fixedAreaWidth, // 区域宽度
+        //       height: fixedAreaHeight // 区域高度
+        //     },
+        //     origin: {
+        //       x: fixedAreaCenterX,
+        //       y: 0,
+        //       z: fixedAreaCenterY
+        //     }
+        //   },
+        //   visibility: {
+        //     bvhMargin: GRASS_BVH_MARGIN
+        //   },
+        //   lod: {
+        //     impostorDistance: 130,
+        //     hysteresis: 5
+        //   },
+        //   impostor: {
+        //     spritesPerSide: 24, // 每边草叶数量
+        //     textureSize: 4096, // 纹理大小
+        //     alphaClamp: 0.18, // 透明度裁剪
+        //     useHemiOctahedron: true, // 使用八面体
+        //     cameraFactor: 1.1, // 相机因子
+        //     baseMaterial: THREE.MeshStandardMaterial // 基础材质
+        //   }
+        // }
+      }
+    }
+  });
+
+  setTimeout(() => {
+    vegetationSystem.init();
+    window.vegetationSystem = vegetationSystem;
+  }, 2000);
+}, 5000);
+const clock = new THREE.Clock();
+
+const update = () => {
+  stats.update();
+
+  if (vegetationSystem) {
+    const delta = clock.getDelta();
+    vegetationSystem.update(delta);
+    // if (vegetationFeature.enableMetrics) {
+    //   const stats2 = vegetationSystem.getStats();
+    //   window.__VEGETATION_STATS__ = stats2;
+
+    //   vegetationStatsView.instanceCount = stats2.instanceCount;
+    //   vegetationStatsView.visibleCount = stats2.visibleCount;
+    //   vegetationStatsView.drawCalls = stats2.drawCalls;
+    //   vegetationStatsView.lod0Count = stats2.lod0Count;
+    //   vegetationStatsView.lod2Count = stats2.lod2Count;
+    //   vegetationStatsView.lastFrameTimeMs = stats2.lastFrameTime * 1000;
+    //   vegetationStatsView.fps = stats2.lastFrameTime > 0 ? 1 / stats2.lastFrameTime : 0;
+    //   vegetationStatsView.visibleRatio =
+    //     stats2.instanceCount > 0 ? stats2.visibleCount / stats2.instanceCount : 0;
+    //   vegetationStatsView.lod0Ratio =
+    //     stats2.visibleCount > 0 ? stats2.lod0Count / stats2.visibleCount : 0;
+    //   vegetationStatsView.lod2Ratio =
+    //     stats2.visibleCount > 0 ? stats2.lod2Count / stats2.visibleCount : 0;
+
+    //   const layerStats = stats2.layers ?? {};
+    //   LAYER_KEYS.forEach(key => {
+    //     updateLayerStatsView(key, layerStats[key]);
+    //   });
+    // }
+  }
+};
+app.animationManager.regist(`111stats`, update);
+
 const weatherPorxy = app.getObjectById('天气');
 console.log('weather', weatherPorxy);
 
+// @ts-ignore
 const lxdgui = new dat.GUI({});
 // 配置项
 const guiConfig = {

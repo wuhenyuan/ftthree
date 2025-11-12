@@ -1,0 +1,48 @@
+{
+  "preset": "Oak Medium",
+  "variant": 0,
+  "seed": 408087,
+  "materialIds": {
+    "branch": "branch:oak_medium:oak",
+    "leaf": "leaf:oak_medium:oak"
+  },
+  "materials": [
+    {
+      "id": "branch:oak_medium:oak",
+      "type": "branch",
+      "shader": "branchPhong",
+      "params": {
+        "color": 16774097,
+        "flatShading": false,
+        "windWeight": 0
+      },
+      "textures": {
+        "map": "bark:oak:color",
+        "normalMap": "bark:oak:normal",
+        "aoMap": "bark:oak:ao",
+        "roughnessMap": "bark:oak:roughness"
+      }
+    },
+    {
+      "id": "leaf:oak_medium:oak",
+      "type": "leaf",
+      "shader": "leafPhong",
+      "params": {
+        "color": 14013901,
+        "alphaTest": 0.5,
+        "windWeight": 1
+      },
+      "textures": {
+        "map": "leaf:oak"
+      }
+    }
+  ],
+  "boundingSphere": {
+    "center": [
+      2.6000156402587886,
+      38.072649002075195,
+      0.3513574600219726
+    ],
+    "radius": 38.815208712479745
+  }
+}

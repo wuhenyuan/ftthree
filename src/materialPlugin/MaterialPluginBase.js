@@ -45,7 +45,8 @@ export default class MaterialPluginBase {
         app.scene,
         app.activeCamera
       );
-      material.addEventListener(`dispose`, this.boundDisposeHandler);
+      
+      material?.addEventListener(`dispose`, this.boundDisposeHandler);
     }
 
     this._defines = {

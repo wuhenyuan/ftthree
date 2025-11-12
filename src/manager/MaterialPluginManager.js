@@ -97,7 +97,7 @@ export default class MaterialPluginManager {
 
     // 修改上面的原方式bi不会出发重新编译，sdk可以触发
     this._previouslyOnBeforeCompile =
-      material.onBeforeCompile.toString() === 'onBeforeCompile( /* shaderobject, renderer */ ) {}'
+      material.onBeforeCompile?.toString() === 'onBeforeCompile( /* shaderobject, renderer */ ) {}'
         ? null
         : material.onBeforeCompile;
 
