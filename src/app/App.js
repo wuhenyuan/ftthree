@@ -1406,7 +1406,7 @@ class App {
         let count = 0;
         this.objectManger.industrialModelLayer.children.forEach(el => {
           if (el.isIndustrialModelNode && !el.instance._signalUpdate) {
-            this._scheduler.addTask(() => {
+            // this._scheduler.addTask(() => {
               el.updateInstance2();
               count++;
               if (
@@ -1419,7 +1419,7 @@ class App {
                 
               }
               // el.instance.visible = false;
-            });
+            // });
 
             el.instance._signalUpdate = true; // 标记需要更新
           }
