@@ -624,7 +624,7 @@ class BaseProxy extends Base {
     let currentPhase = phase;
     if (!currentPhase && BaseUtils.isNumber(time)) {
       const normalized = ((time % 24) + 24) % 24;
-      currentPhase = normalized >= 6 && normalized < 18 ? 'day' : 'night';
+      currentPhase = normalized >= 6.25 && normalized < 17.5 ? 'day' : 'night';
     }
     let shouldVisible;
     switch (this._visiblePeriod) {

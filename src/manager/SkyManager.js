@@ -955,7 +955,7 @@ export default class SkyManager extends BaseProxy {
   _resolveDayPhase(time) {
     if (!BaseUtils.isNumber(time)) return 'unknown';
     const normalized = ((time % 24) + 24) % 24;
-    if (normalized >= 6 && normalized < 18) return 'day';
+    if (normalized >= 6.25 && normalized < 17.5) return 'day';
     return 'night';
   }
 
