@@ -133,6 +133,7 @@ export default class Base {
   }
 
   _dispatchTransformhEvent(target) {
+    if (target.isGroupNode && !target.__children.length) return;
     if (target._hasEvent(_transformEvent)) target.updateMatrixWorld(true);
     target.dispatchEvent(_transformEvent);
 

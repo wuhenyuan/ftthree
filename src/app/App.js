@@ -83,6 +83,11 @@ import IdleTaskScheduler from '../utils/IdleTaskScheduler';
 
 const _v2 = new Vector2();
 
+export const appMode = [
+  'edit', // 编辑模式
+  'preview' // 预览模式
+];
+
 class App {
   /**
    * @description FTE APP库入口，提供加载场景、搜索、事件绑定、摄像机控制等功能
@@ -1256,6 +1261,16 @@ class App {
     return this._isFps;
   }
 
+  set mode(value) {
+    if (appMode.includes(value)) {
+      this._mode = value;
+    }
+  }
+
+  get mode() {
+    return this._mode;
+  }
+
   /**
    * @description 是否场景编辑状态
    * @returns {boolean}
@@ -1394,8 +1409,14 @@ class App {
             this._scheduler.addTask(() => {
               el.updateInstance2();
               count++;
-              if (this.shadowManager.refreshRate === 0 && count === this.objectManger.industrialModelLayer.children.length) {
-                this.shadowManager.needsUpdate = true;
+              if (
+                this.shadowManager.refreshRate === 0 &&
+                count === this.objectManger.industrialModelLayer.children.length
+              ) {
+                setTimeout(() => {
+                  this.shadowManager.needsUpdate = true;
+                }, 300);
+                
               }
               // el.instance.visible = false;
             });

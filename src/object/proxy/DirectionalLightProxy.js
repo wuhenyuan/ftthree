@@ -2,6 +2,7 @@ import { DirectionalLightHelper, CameraHelper, Vector3, Quaternion } from 'three
 import LightProxy from './LightProxy';
 
 import { MathTool } from '../../utils';
+import { appMode } from '../../app/App';
 
 export default class DirectionalLightProxy extends LightProxy {
   static type = 'DirectionalLight';
@@ -20,6 +21,7 @@ export default class DirectionalLightProxy extends LightProxy {
   }
 
   handleShadowHelper(type) {
+    if (this.app.mode === appMode[1]) return;
     if (type === 'add' && !this.shadowHelper) {
       this.shadowHelper = new CameraHelper(this.node.shadow.camera);
       this.objects.lightLayer.add(this.shadowHelper);
@@ -104,6 +106,7 @@ export default class DirectionalLightProxy extends LightProxy {
   set target(value) {
     if (Array.isArray(value)) {
       this.node.target.position.set(...value);
+      if (this.app.mode === appMode[1]) return;
       this.node.updateMatrixWorld(true);
       this.node.target.updateMatrixWorld(true);
       this.updateHelper();

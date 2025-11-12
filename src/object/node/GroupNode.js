@@ -29,7 +29,7 @@ class GroupNode extends BaseNode {
 
     this.boxLocal = new Box3(); // 包围盒
 
-    ObjectUtils.utilsGetBoxLocal(this);
+    // ObjectUtils.utilsGetBoxLocal(this);
 
     this.boundChaneHandler = this.change.bind(this);
     this.boundUpdatePositionHandler = () => {

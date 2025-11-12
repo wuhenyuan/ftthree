@@ -94,10 +94,12 @@ function setCloneMaterialLookup(cloneMaterialLookup, material) {
     return;
   }
   if (material.name.includes('金属_白')) {
-    material.color.set('#ffffff');
+    material.color.r = 1;
+    material.color.g = 1;
+    material.color.b = 1;
     material.metalness = 0;
     material.roughness = 1;
-    material.needsUpdate = true;
+    // material.needsUpdate = true;
   }
 
   material.forceSinglePass = true;
@@ -110,108 +112,84 @@ function setCloneMaterialLookup(cloneMaterialLookup, material) {
  * @param preserveUUIDs
  */
 export default function cloneObject3D(source, preserveUUIDs) {
+  const clone = source.clone();
   const cloneLookup = new Map();
   const cloneUUIDLookup = new Map();
   const cloneMaterialLookup = new Map();
-
-  const clone = source.clone();
+  const dels = [];
 
   if (!source.boxLocal || source.boxLocal.isEmpty()) {
-    // 如果没有设置包围盒，则使用克隆的包围盒
     ObjectUtils.utilsSetBoxLocal(source);
   }
 
-  let dels = [];
-
   parallelTraverse(source, clone, (sourceNode, clonedNode) => {
     if (sourceNode.ignoreTraverse) {
-      dels.push(clonedNode);
+      dels.push(clonedNode); // 延迟删除
       return;
     }
 
     // eslint-disable-next-line no-param-reassign
     clonedNode.boxLocal = sourceNode.boxLocal;
     cloneLookup.set(sourceNode, clonedNode);
-  });
 
-  source.traverse(sourceNode => {
-    if (sourceNode.ignoreTraverse) return;
-    const clonedNode = cloneLookup.get(sourceNode);
-
-    if (!clonedNode) {
-      throw new Error(
-        `找不到的克隆节点 ${sourceNode.nodeName || sourceNode.type} "${sourceNode.name}"`
-      );
-    }
-
-    if (preserveUUIDs) {
-      clonedNode.uuid = sourceNode.uuid;
-    }
-
+    // eslint-disable-next-line no-param-reassign
+    if (preserveUUIDs) clonedNode.uuid = sourceNode.uuid;
     cloneUUIDLookup.set(sourceNode.uuid, clonedNode.uuid);
 
-    if (clonedNode.isMesh) {
+    // === Mesh / 材质 ===
+    if (sourceNode.isMesh) {
       ObjectUtils.utilsTraverseMaterial(sourceNode.material, mtl =>
         setCloneMaterialLookup(cloneMaterialLookup, mtl)
       );
-    }
-  });
 
-  source.traverse(sourceNode => {
-    const clonedNode = cloneLookup.get(sourceNode);
-
-    if (!clonedNode) {
-      return;
-    }
-
-    if (sourceNode.animations) {
-      // 2023.11.27暂关闭克隆动画
-      // clonedNode.animations = sourceNode.animations.map((animationClip) =>
-      //   cloneAnimationClip(animationClip, cloneUUIDLookup)
-      // );
-    }
-
-    if (sourceNode.isMesh) {
       ObjectUtils.utilsTraverseMaterial(clonedNode.material, (mtl, i) => {
         if (cloneMaterialLookup.has(mtl)) {
-          if (i !== undefined) {
-            clonedNode.material[i] = cloneMaterialLookup.get(mtl);
-          } else {
-            clonedNode.material = cloneMaterialLookup.get(mtl);
-          }
-
-          clonedNode._parent = clonedNode.parent;
-          clonedNode._getDefaultMaterial(); // add default
+          const clonedMtl = cloneMaterialLookup.get(mtl);
+          // eslint-disable-next-line no-param-reassign
+          if (i !== undefined) clonedNode.material[i] = clonedMtl;
+          // eslint-disable-next-line no-param-reassign
+          else clonedNode.material = clonedMtl;
         }
       });
+
+      // eslint-disable-next-line no-param-reassign
+      clonedNode._parent = clonedNode.parent;
+      clonedNode._getDefaultMaterial?.();
     }
 
-    if (!sourceNode.isSkinnedMesh) return;
+    // === SkinnedMesh ===
+    if (sourceNode.isSkinnedMesh) {
+      const sourceBones = sourceNode.skeleton.bones;
 
-    // clone 蒙皮网格 （骨架+骨骼）
-    const sourceBones = sourceNode.skeleton.bones;
+      // eslint-disable-next-line no-param-reassign
+      clonedNode.skeleton = sourceNode.skeleton.clone();
+      // eslint-disable-next-line no-param-reassign
+      clonedNode.skeleton.bones = sourceBones.map(sourceBone => {
+        const boneClone = cloneLookup.get(sourceBone);
+        if (!boneClone)
+          throw new Error('所需的骨骼不是给定对象的后代。');
+        return boneClone;
+      });
 
-    clonedNode.skeleton = sourceNode.skeleton.clone();
+      clonedNode.bind(clonedNode.skeleton, sourceNode.bindMatrix);
+    }
 
-    clonedNode.skeleton.bones = sourceBones.map(sourceBone => {
-      if (!cloneLookup.has(sourceBone)) {
-        throw new Error('所需的骨骼不是给定对象的后代。');
-      }
-
-      return cloneLookup.get(sourceBone);
-    });
-
-    clonedNode.bind(clonedNode.skeleton, sourceNode.bindMatrix);
+    // === 动画 ===
+    // if (sourceNode.animations) {
+    //   clonedNode.animations = sourceNode.animations.map(animationClip =>
+    //     cloneAnimationClip(animationClip, cloneUUIDLookup)
+    //   );
+    // }
   });
 
-  dels.forEach(el => {
-    if (el.removeFromParent) el.removeFromParent();
-  });
+  // eslint-disable-next-line no-restricted-syntax
+  for (const node of dels) {
+    if (node.removeFromParent) node.removeFromParent();
+  }
 
   cloneLookup.clear();
   cloneUUIDLookup.clear();
   cloneMaterialLookup.clear();
-  dels = null;
 
   return clone;
 }

@@ -99,7 +99,8 @@ export default class SceneSwitcher {
     this.app.events.emitSceneInitializedEvent();
 
     this.app.enabled = true;
-    setTimeout(() => this.app.events.emitSceneLoadingEvent(1, true));
+  
+    this.app.events.emitSceneLoadingEvent(1, true);
 
     // 清除不重复治具
     if (

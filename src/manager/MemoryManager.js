@@ -1,15 +1,12 @@
 import { _sceneLoadingEvent } from '../events';
 import { ObjectUtils } from '../utils';
 import { Maps } from '../object/style/StandardStyle';
+import { appMode } from '../app/App';
 
 /**
  * 内存管理
  * 根据状态情况，释放不需要的内存
  */
-const MemoryMode = [
-  'edit', // 编辑模式
-  'preview' // 预览模式
-];
 
 export default class MemoryManager {
   constructor(app) {
@@ -35,7 +32,7 @@ export default class MemoryManager {
     this.textures = [];
 
     // eslint-disable-next-line prefer-destructuring
-    this._mode = MemoryMode[0];
+    this.mode = appMode[0];
     setTimeout(() => {
       this.app.on(
         _sceneLoadingEvent.type,
@@ -51,11 +48,10 @@ export default class MemoryManager {
                 // this.app.loader.dispose(false);
                 this.app.loader.clearCache(false);
                 this.cleraThreeFileCache();
-              
 
                 this.app.sceneOpts = null;
 
-                if (this.mode === MemoryMode[1]) {
+                if (this.mode === appMode[1]) {
                   // 手工线预览模式销毁sky
                   this.app.skyManager.dispose();
 
@@ -86,24 +82,22 @@ export default class MemoryManager {
   }
 
   cleraThreeFileCache() {
-    const {files} = this.app.cache;
+    const { files } = this.app.cache;
     Object.keys(files).forEach(key => {
       setTimeout(() => {
         URL.revokeObjectURL(key);
-      }, 1000)
-    })
+      }, 1000);
+    });
 
     this.app.cache.clear();
   }
 
   set mode(value) {
-    if (MemoryMode.includes(value)) {
-      this._mode = value;
-    }
+    this.app.mode = value;
   }
 
   get mode() {
-    return this._mode;
+    return this.app.mode;
   }
 
   onUpload(object) {
@@ -123,24 +117,24 @@ export default class MemoryManager {
             if (obj.geometry.attributes[attr].isInterleavedBufferAttribute) {
               // 交错缓冲
               this.signUpload(obj.geometry.attributes[attr].data, obj.geometry);
-              } else {
+            } else {
               // 普通缓冲
               this.signUpload(obj.geometry.attributes[attr], obj.geometry);
-              }
+            }
           }
         });
 
         // 预览模式下
-        if (this.mode === MemoryMode[1]) {
+        if (this.mode === appMode[1]) {
           const result = [];
           if (obj.geometry.attributes.position) {
-          result.push({
-            name: 'position',
-            array: obj.geometry.attributes.position.array.buffer,
-            type: obj.geometry.attributes.position.array[Symbol.toStringTag],
-            normalized: obj.geometry.attributes.position.normalized,
-            itemSize: obj.geometry.attributes.position.itemSize
-          });
+            result.push({
+              name: 'position',
+              array: obj.geometry.attributes.position.array.buffer,
+              type: obj.geometry.attributes.position.array[Symbol.toStringTag],
+              normalized: obj.geometry.attributes.position.normalized,
+              itemSize: obj.geometry.attributes.position.itemSize
+            });
 
             if (obj.geometry.attributes.position.isInterleavedBufferAttribute) {
               // 交错缓冲
@@ -180,7 +174,7 @@ export default class MemoryManager {
         obj.geometry.idEmptyGeometry = true;
       }
 
-      // if (this.mode === MemoryMode[1]) {
+      // if (this.mode === appMode[1]) {
       // if (obj.material && obj.material.isMaterial) {
       //   Maps.forEach(el => {
       //       if (
@@ -229,7 +223,7 @@ export default class MemoryManager {
 
   resetAttributes(object, force, onCompleted) {
     if (!this.enabled) return;
-    if (this.mode !== MemoryMode[1] && !force) return;
+    if (this.mode !== appMode[1] && !force) return;
     if (object._signResetAttributes) return;
     object._signResetAttributes = true;
     // eslint-disable-next-line consistent-return
@@ -241,35 +235,35 @@ export default class MemoryManager {
           obj.geometry.attributes.position.onUpload(() => {});
           obj.geometry.index.onUpload(() => {});
         }
-          const dbCache = await this.app.sceneStorage.get(
-            obj.geometry.uuid,
-            this.app.indexdb.getDBStoreName('attributes')
-          );
-          if (dbCache && dbCache.body) {
-            // eslint-disable-next-line no-eval
-            dbCache.body.forEach(el => {
-              if (el.name === 'position') {
-                const TypedArray = this.getTypedArray(el.type);
-                const array = new TypedArray(el.array);
-                obj.geometry.attributes.position.array = array;
-                obj.geometry.attributes.position.onUpload(() => {});
-              }
+        const dbCache = await this.app.sceneStorage.get(
+          obj.geometry.uuid,
+          this.app.indexdb.getDBStoreName('attributes')
+        );
+        if (dbCache && dbCache.body) {
+          // eslint-disable-next-line no-eval
+          dbCache.body.forEach(el => {
+            if (el.name === 'position') {
+              const TypedArray = this.getTypedArray(el.type);
+              const array = new TypedArray(el.array);
+              obj.geometry.attributes.position.array = array;
+              obj.geometry.attributes.position.onUpload(() => {});
+            }
 
-              if (el.name === 'index') {
-                const TypedArray = this.getTypedArray(el.type);
-                const array = new TypedArray(el.array);
-                obj.geometry.index.array = array;
-                obj.geometry.index.onUpload(() => {});
-              }
+            if (el.name === 'index') {
+              const TypedArray = this.getTypedArray(el.type);
+              const array = new TypedArray(el.array);
+              obj.geometry.index.array = array;
+              obj.geometry.index.onUpload(() => {});
+            }
 
-              if (el.name === 'uv') {
-                const TypedArray = this.getTypedArray(el.type);
-                const array = new TypedArray(el.array);
-                obj.geometry.attributes.uv.array = array;
-                obj.geometry.attributes.uv.onUpload(() => {});
-              }
-            });
-            obj.geometry.computeBoundsTree();
+            if (el.name === 'uv') {
+              const TypedArray = this.getTypedArray(el.type);
+              const array = new TypedArray(el.array);
+              obj.geometry.attributes.uv.array = array;
+              obj.geometry.attributes.uv.onUpload(() => {});
+            }
+          });
+          obj.geometry.computeBoundsTree();
 
           // 恢复后出发完成时间
           if (onCompleted) {
