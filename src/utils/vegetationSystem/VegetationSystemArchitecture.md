@@ -33,7 +33,7 @@ example/vegetationSystem/
 │  │  └─ ...
 │  └─ index.js                      # lib 模块统一导出
 │
-├─ src/                             # 植被系统核心实现
+├─ src/world/vegetation/            # 植被系统核心实现
 │  │
 │  ├─ VegetationSystem.ts           # 🔥 系统编排器（总入口）
 │  │                                 # - 负责初始化、配置管理、多图层协调

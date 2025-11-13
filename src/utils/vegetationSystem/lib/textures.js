@@ -64,8 +64,6 @@ if (!isNode) {
 
 const textureLoader = isNode ? null : new THREE.TextureLoader();
 const placeholderTexture = new THREE.Texture();
-placeholderTexture.matrix = new THREE.Matrix3();
-placeholderTexture.channel = 0;
 placeholderTexture.name = 'placeholder';
 
 /**
@@ -109,16 +107,6 @@ const loadTexture = (url, srgb = true) => {
   texture.premultiplyAlpha = true;
   if (srgb) {
     texture.colorSpace = THREE.SRGBColorSpace;
-  }
-
-  if (texture.channel == null) {
-    texture.channel = 0;
-    texture.needsUpdate = true;
-  }
-
-  if (!texture.matrix) {
-    texture.matrix = new THREE.Matrix3();
-    texture.needsUpdate = true;
   }
 
   return texture;

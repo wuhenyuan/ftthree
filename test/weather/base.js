@@ -10,7 +10,7 @@ import App from '../../src/App/App';
 import config from './config/gtaoConfig.js';
 import * as THREE from 'three';
 // eslint-disable-next-line import/no-named-as-default
-import VegetationSystem from '../../src/utils/vegetationSystem/src/VegetationSystem.js';
+import VegetationSystem from '../../src/utils/vegetationSystem/src/world/vegetation/VegetationSystem';
 // import config from './config/gtaoConfig2.js';
 // import config from './config/gtaoConfig3.js';
 // import config from './config/gtaoConfig4.js';

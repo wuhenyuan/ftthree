@@ -138,55 +138,112 @@ let viewer3DConfig = {
 
 }
 
-let viewer3d = new Viewer3D(viewer3DConfig);
-
-await viewer3d.init();
-
-
-const getTextureByName = (data, name) => {
-    const item = data.find((element) => element.name === name);
+let viewer3d: Viewer3D;
+const getTextureByName = (data: any[], name: any) => {
+    const item = data.find((element: { name: any; }) => element.name === name);
     return item ? item.value : null;
 };
-let street_albedo = getTextureByName(viewer3d.initSceneSource.textures, 'street_albedo')
-let street_normal = getTextureByName(viewer3d.initSceneSource.textures, 'street_normal')
-// viewer3d.renderer.getScene().getObjectByName('porsche_911_1975_comp')?.scale.set(5, 5, 5)
-viewer3d.renderer.getScene().getObjectByName('build')?.scale.set(8, 8, 8)
-viewer3d.renderer.getScene().getObjectByName('build')?.position.set(200, 5, 0)
-viewer3d.renderer.getWebGLRendererInstance().toneMappingExposure = 8;
-viewer3d.orbitCtrl.enableDamping(false);
+let street_albedo: any;
+let street_normal: any;
 
-viewer3d.renderer.removeAllLight()
-viewer3d.renderer.initComposer()
-initEarth()
-initScene()
-initPane()
+const sunDirection = new Vector3()
+const moonDirection = new Vector3()
+let skyMaterial: SkyMaterial
+let skyLight: SkyLightProbe
+let sunLight: SunDirectionalLight
+let aerialPerspective: AerialPerspectiveEffect
+let texturesLoader: PrecomputedTexturesLoader
+let clouds: CloudsEffect
+// let clock;
+let toneMappingEffect:ToneMappingEffect;
 
-if (vegetationFeature.enabled) {
-    vegetationSystem = new VegetationSystem({
-        viewer: viewer3d,
-        config: {
-            enableMetrics: vegetationFeature.enableMetrics,
-            scatter: {
-                enabled: true,
-                count: 10000,
-                radius: 8000,
-                minRadius: 10,
-                seed: 1317,
-                scale: { min: 1.15, max: 1.45 },
-            },
-            lod: {
-                impostorDistance: 3000,
-                hysteresis: 85,
-            },
-        }
-    });
-    await vegetationSystem.init();
-    clock.start();
+const geodetic = new Geodetic(radians(80.2312), radians(27.2312), 100) // 经度0度，纬度67度，高度1000米）
+const position = new Vector3()
+const east = new Vector3()
+const north = new Vector3()
+const up = new Vector3()
+
+
+
+const vegetationFeature = {
+    enabled: true,
+    enableMetrics: true,
+};
+
+let vegetationSystem: VegetationSystem | null = null;
+const clock = new THREE.Clock();
+let tweakPane: Pane | null = null;
+
+const vegetationStatsView = {
+    instanceCount: 0,
+    visibleCount: 0,
+    visibleRatio: 0,
+    drawCalls: 0,
+    lod0Count: 0,
+    lod0Ratio: 0,
+    lod2Count: 0,
+    lod2Ratio: 0,
+    lastFrameTimeMs: 0,
+    fps: 0,
+};
+
+let vegetationPaneInitialized = false;
+
+declare global {
+    interface Window {
+        __VEGETATION_STATS__?: any;
+    }
 }
 
 
-viewer3d.render()
 
+async function initializeViewer() {
+    viewer3d = new Viewer3D(viewer3DConfig);
+
+    await viewer3d.init();
+
+
+    street_albedo = getTextureByName(viewer3d.initSceneSource.textures, 'street_albedo')
+    street_normal = getTextureByName(viewer3d.initSceneSource.textures, 'street_normal')
+    // viewer3d.renderer.getScene().getObjectByName('porsche_911_1975_comp')?.scale.set(5, 5, 5)
+    viewer3d.renderer.getScene().getObjectByName('build')?.scale.set(8, 8, 8)
+    viewer3d.renderer.getScene().getObjectByName('build')?.position.set(200, 5, 0)
+    viewer3d.renderer.getWebGLRendererInstance().toneMappingExposure = 8;
+    viewer3d.orbitCtrl.enableDamping(false);
+
+    viewer3d.renderer.removeAllLight()
+    viewer3d.renderer.initComposer()
+    initEarth()
+    initScene()
+    initPane()
+
+    if (vegetationFeature.enabled) {
+        vegetationSystem = new VegetationSystem({
+            viewer: viewer3d,
+            config: {
+                enableMetrics: vegetationFeature.enableMetrics,
+                scatter: {
+                    enabled: true,
+                    count: 10000,
+                    radius: 8000,
+                    minRadius: 10,
+                    seed: 1317,
+                    scale: { min: 1.15, max: 1.45 },
+                },
+                lod: {
+                    impostorDistance: 3000,
+                    hysteresis: 85,
+                },
+            }
+        });
+        await vegetationSystem.init();
+        clock.start();
+    }
+
+
+    viewer3d.render()
+
+}
 
 const initScene = () => {
 
@@ -353,7 +410,7 @@ const initEarth = () => {
 
 
 
-function onPrecomputedTexturesLoad(textures) {
+function onPrecomputedTexturesLoad(textures: PrecomputedTextures): void {
     Object.assign(skyMaterial, textures)
     sunLight.transmittanceTexture = textures.transmittanceTexture
     skyLight.irradianceTexture = textures.irradianceTexture
@@ -364,7 +421,7 @@ function onPrecomputedTexturesLoad(textures) {
     viewer3d.renderer.registerFrameFunc(animateFunc);
 }
 
-function onCloudsChange(event) {
+function onCloudsChange(event: CloudsEffectChangeEvent): void {
     switch (event.property) {
         case 'atmosphereOverlay':
             aerialPerspective.overlay = clouds.atmosphereOverlay
@@ -378,7 +435,7 @@ function onCloudsChange(event) {
     }
 }
 
-function onLocalWeatherLoad(texture) {
+function onLocalWeatherLoad(texture: Texture): void {
     texture.minFilter = LinearMipMapLinearFilter
     texture.magFilter = LinearFilter
     texture.wrapS = RepeatWrapping
@@ -388,7 +445,7 @@ function onLocalWeatherLoad(texture) {
     clouds.localWeatherTexture = texture
 }
 
-function onShapeLoad(texture) {
+function onShapeLoad(texture: Data3DTexture): void {
     texture.format = RedFormat
     texture.minFilter = LinearFilter
     texture.magFilter = LinearFilter
@@ -400,7 +457,7 @@ function onShapeLoad(texture) {
     clouds.shapeTexture = texture
 }
 
-function onShapeDetailLoad(texture) {
+function onShapeDetailLoad(texture: Data3DTexture): void {
     texture.format = RedFormat
     texture.minFilter = LinearFilter
     texture.magFilter = LinearFilter
@@ -412,7 +469,7 @@ function onShapeDetailLoad(texture) {
     clouds.shapeDetailTexture = texture
 }
 
-function onTurbulenceLoad(texture) {
+function onTurbulenceLoad(texture: Texture): void {
     texture.minFilter = LinearMipMapLinearFilter
     texture.magFilter = LinearFilter
     texture.wrapS = RepeatWrapping
@@ -422,7 +479,7 @@ function onTurbulenceLoad(texture) {
     clouds.turbulenceTexture = texture
 }
 
-function onSTBNLoad(texture) {
+function onSTBNLoad(texture: Data3DTexture): void {
     aerialPerspective.stbnTexture = texture
     clouds.stbnTexture = texture
 }
@@ -430,7 +487,7 @@ function onSTBNLoad(texture) {
 let dayOfYear = 45; // 0 到 364
 let timeOfDay = 11.7; // 0 到 24
 
-const animateFunc = (time) => {
+const animateFunc = (time: any) => {
     const timeZoneOffset = -7; // 北京时间比UTC快8小时，需减去8小时
     const hour = Math.floor(timeOfDay) + timeZoneOffset;
     const minute = Math.floor((timeOfDay - Math.floor(timeOfDay)) * 60);
@@ -568,11 +625,11 @@ const initPane = () => {
 
         const lightShadow = pane.addFolder({ title: 'lightShadow', expanded: false });
 
-        lightShadow.addBinding(lightShadowPARAMS, 'directionalLight').on('change', (e) => {
+        lightShadow.addBinding(lightShadowPARAMS, 'directionalLight').on('change', (e: any) => {
             viewer3d.renderer.dirLight.visible = e.value;
             viewer3d.render()
         });
-        lightShadow.addBinding(lightShadowPARAMS, 'ambientLight').on('change', (e) => {
+        lightShadow.addBinding(lightShadowPARAMS, 'ambientLight').on('change', (e: any) => {
             viewer3d.renderer.ambientLight.visible = e.value;
             viewer3d.render()
         });
@@ -592,7 +649,7 @@ const initPane = () => {
 
 
         const helper = pane.addFolder({ title: 'helper', expanded: false });
-        helper.addBinding(helperPARAMS, 'axes').on('change', (e) => {
+        helper.addBinding(helperPARAMS, 'axes').on('change', (e: any) => {
             viewer3d.renderer.setAxesHelper(e.value)
             viewer3d.render()
         });
@@ -610,11 +667,11 @@ const initPane = () => {
 
         const camera = pane.addFolder({ title: 'camera', expanded: false });
 
-        camera.addBinding(cameraPARAMS, 'autoRotate').on('change', (e) => {
+        camera.addBinding(cameraPARAMS, 'autoRotate').on('change', (e: any) => {
             viewer3d.orbitCtrl.getOribitControl().autoRotate = e.value;
             viewer3d.render()
         })
-        camera.addBinding(cameraPARAMS, 'enableDamping').on('change', (e) => {
+        camera.addBinding(cameraPARAMS, 'enableDamping').on('change', (e: any) => {
             viewer3d.orbitCtrl.getOribitControl().enableDamping = e.value;
             viewer3d.render()
         })
@@ -646,7 +703,7 @@ const initPane = () => {
         postprocessingFolder.addBinding(postprocessingParams, 'toneMapping', {
             options: Object.keys(toneMappingModes).map(key => ({ text: key, value: key })),
             label: '色调映射'
-        }).on('change', (e) => {
+        }).on('change', (e: any) => {
             //@ts-ignore
             toneMappingEffect.mode = toneMappingModes[e.value];
             viewer3d.renderer.render();
@@ -690,60 +747,60 @@ const initPane = () => {
             max: 20,
             step: 0.1,
             label: '曝光强度'
-        }).on('change', (e) => {
+        }).on('change', (e: any) => {
             viewer3d.renderer.getRenderer().toneMappingExposure = e.value;
             viewer3d.renderer.render();
         });
 
 
-        atmosphere.addBinding(atmosphereParams, 'dayOfYear', { min: 0, max: 364, step: 1, label: "太阳方向角" }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'dayOfYear', { min: 0, max: 364, step: 1, label: "太阳方向角" }).on('change', (e: any) => {
             dayOfYear = e.value;
         });
-        atmosphere.addBinding(atmosphereParams, 'timeOfDay', { min: 0, max: 24, step: 0.1, label: "时间" }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'timeOfDay', { min: 0, max: 24, step: 0.1, label: "时间" }).on('change', (e: any) => {
             timeOfDay = e.value;
         });
 
-        atmosphere.addBinding(atmosphereParams, 'sun', { label: "太阳" }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'sun', { label: "太阳" }).on('change', (e: any) => {
             skyMaterial.sun = e.value;
             viewer3d.renderer.render();
         });
-        atmosphere.addBinding(atmosphereParams, 'sunLightIntensity', { min: 0, max: 1, step: 0.01, label: "太阳光强度" }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'sunLightIntensity', { min: 0, max: 1, step: 0.01, label: "太阳光强度" }).on('change', (e: any) => {
             sunLight.intensity = e.value;
         });
 
-        atmosphere.addBinding(atmosphereParams, 'moon', { label: "月亮" }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'moon', { label: "月亮" }).on('change', (e: any) => {
             skyMaterial.moon = e.value;
             viewer3d.renderer.render();
         });
 
-        atmosphere.addBinding(atmosphereParams, 'correctAltitude', { label: '海拔校准' }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'correctAltitude', { label: '海拔校准' }).on('change', (e: any) => {
             skyMaterial.correctAltitude = e.value;
             viewer3d.renderer.render();
         });
-        atmosphere.addBinding(atmosphereParams, 'photometric', { label: '辐射度量学' }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'photometric', { label: '辐射度量学' }).on('change', (e: any) => {
             skyMaterial.photometric = e.value;
             viewer3d.renderer.render();
         })
 
-        atmosphere.addBinding(atmosphereParams, 'skyMaterialVisiable', { label: '地球天空' }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'skyMaterialVisiable', { label: '地球天空' }).on('change', (e: any) => {
             skyMaterial.visible = e.value;
             viewer3d.renderer.render();
         })
 
-        atmosphere.addBinding(atmosphereParams, 'skyLight', { label: '前向天空光探' }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'skyLight', { label: '前向天空光探' }).on('change', (e: any) => {
             skyLight.visible = e.value;
             viewer3d.renderer.render();
         })
-        atmosphere.addBinding(atmosphereParams, 'sunLight', { label: '前向太阳平行光' }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'sunLight', { label: '前向太阳平行光' }).on('change', (e: any) => {
             sunLight.visible = e.value;
             viewer3d.renderer.render();
         })
 
-        atmosphere.addBinding(atmosphereParams, 'sunLight', { label: '空气透视' }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'sunLight', { label: '空气透视' }).on('change', (e: any) => {
             aerialPerspective.transmittance = e.value;
         })
 
-        atmosphere.addBinding(atmosphereParams, 'sunLight', { label: '大气散射' }).on('change', (e) => {
+        atmosphere.addBinding(atmosphereParams, 'sunLight', { label: '大气散射' }).on('change', (e: any) => {
             aerialPerspective.inscatter = e.value;
         })
 
@@ -798,7 +855,7 @@ const initPane = () => {
         }
 
         const cloudFolder = pane.addFolder({ title: 'clouds', expanded: false });
-        cloudFolder.addBinding(cloud, 'cover', { min: 0, max: 1 }).on('change', (e) => {
+        cloudFolder.addBinding(cloud, 'cover', { min: 0, max: 1 }).on('change', (e: any) => {
             clouds.coverage = e.value;
             viewer3d.renderer.render();
         });
@@ -816,14 +873,14 @@ const initPane = () => {
         // 兼容tweakpane blade事件绑定
         if (qualityBlade && 'events' in qualityBlade) {
             // @ts-ignore
-            qualityBlade.events.on('change', (e) => {
+            qualityBlade.events.on('change', (e: any) => {
                 clouds.qualityPreset = e.value;
                 viewer3d.renderer.render();
             });
         } else if (qualityBlade && 'on' in qualityBlade) {
             // 某些版本可能有on方法
             // @ts-ignore
-            qualityBlade.on('change', (e) => {
+            qualityBlade.on('change', (e: any) => {
                 clouds.qualityPreset = e.value;
                 viewer3d.renderer.render();
             });
@@ -841,7 +898,7 @@ const initPane = () => {
             label: '可见率',
             readonly: true,
             view: 'text',
-            format: (v) => `${(v * 100).toFixed(1)}%`,
+            format: (v: number) => `${(v * 100).toFixed(1)}%`,
         });
         coreFolder.addBinding(vegetationStatsView, 'drawCalls', { label: 'Draw Calls', readonly: true, view: 'text' });
     
@@ -851,14 +908,14 @@ const initPane = () => {
             label: 'LOD0 占比',
             readonly: true,
             view: 'text',
-            format: (v) => `${(v * 100).toFixed(1)}%`,
+            format: (v: number) => `${(v * 100).toFixed(1)}%`,
         });
         lodFolder.addBinding(vegetationStatsView, 'lod2Count', { label: 'Impostor 数量', readonly: true, view: 'text' });
         lodFolder.addBinding(vegetationStatsView, 'lod2Ratio', {
             label: 'Impostor 占比',
             readonly: true,
             view: 'text',
-            format: (v) => `${(v * 100).toFixed(1)}%`,
+            format: (v: number) => `${(v * 100).toFixed(1)}%`,
         });
     
         const frameFolder = vegetationFolder.addFolder({ title: '帧时间', expanded: true});
@@ -866,13 +923,13 @@ const initPane = () => {
             label: 'Frame Time (ms)',
             readonly: true,
             view: 'text',
-            format: (v) => v.toFixed(2),
+            format: (v: number) => v.toFixed(2),
         });
         frameFolder.addBinding(vegetationStatsView, 'fps', {
             label: 'FPS',
             readonly: true,
             view: 'text',
-            format: (v) => v.toFixed(1),
+            format: (v: number) => v.toFixed(1),
         });
     }
 

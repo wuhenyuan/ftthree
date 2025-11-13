@@ -172,7 +172,8 @@ export class InstancedMesh2<
   protected _currentMaterial: Material = null;
   protected _customProgramCacheKeyBase: () => string = null;
   protected _onBeforeCompileBase: (parameters: WebGLProgramParametersWithUniforms, renderer: WebGLRenderer) => void = null;
-  protected _propertiesGetBase: ((obj: unknown) => unknown) | null = null;
+  protected _propertiesGetBase: (obj: unknown) => unknown = null;
+  protected _propertiesGetMap = new WeakMap<Material, (obj: unknown) => unknown>();
   protected _properties = new WeakMap<Material, unknown>();
   protected _freeIds: number[] = [];
   protected _createEntities: boolean;
@@ -402,26 +403,6 @@ export class InstancedMesh2<
 
     shader.uniforms.matricesTexture = { value: this.matricesTexture };
 
-    const parsInclude = '#include <instanced_pars_vertex>';
-    if (!shader.vertexShader.includes(parsInclude)) {
-      if (shader.vertexShader.includes('#include <common>')) {
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${parsInclude}`);
-      } else {
-        shader.vertexShader = `${parsInclude}\n${shader.vertexShader}`;
-      }
-    }
-
-    const vertexInclude = '#include <instanced_vertex>';
-    if (!shader.vertexShader.includes(vertexInclude)) {
-      if (shader.vertexShader.includes('#include <begin_vertex>')) {
-        shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n${vertexInclude}`);
-      } else if (shader.vertexShader.includes('#include <beginnormal_vertex>')) {
-        shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', `${vertexInclude}\n#include <beginnormal_vertex>`);
-      } else if (shader.vertexShader.includes('void main() {')) {
-        shader.vertexShader = shader.vertexShader.replace('void main() {', `${vertexInclude}\nvoid main() {`);
-      }
-    }
-
     if (this.uniformsTexture) {
       shader.uniforms.uniformsTexture = { value: this.uniformsTexture };
       const { vertex, fragment } = this.uniformsTexture.getUniformsGLSL('uniformsTexture', 'instanceIndex', 'uint');
@@ -462,18 +443,26 @@ export class InstancedMesh2<
     material.customProgramCacheKey = this._customProgramCacheKey;
     material.onBeforeCompile = this._onBeforeCompile;
 
-    const propertiesBase = (renderer as unknown as { properties: { get: (obj: unknown) => unknown } }).properties;
-    const propertiesGetBase = propertiesBase.get.bind(propertiesBase);
-    this._propertiesGetBase = propertiesGetBase;
+    const propertiesBase = renderer.properties;
 
     if (!this._properties.has(material)) {
-      const materialProperties = propertiesGetBase(material) as Record<string, unknown> ?? {};
+      const materialProperties = {};
       this._properties.set(material, materialProperties);
+
+      const propertiesGetBase = this._propertiesGetBase = propertiesBase.get;
+
+      this._propertiesGetMap.set(material, (object) => {
+        if (object === material) return materialProperties;
+        return propertiesGetBase(object);
+      });
     }
+
+    propertiesBase.get = this._propertiesGetMap.get(material);
   }
 
   protected unpatchMaterial(renderer: WebGLRenderer, material: Material): void {
     this._currentMaterial = null;
+    renderer.properties.get = this._propertiesGetBase;
     material.onBeforeCompile = this._onBeforeCompileBase;
     material.customProgramCacheKey = this._customProgramCacheKeyBase;
     this._onBeforeCompileBase = null;

@@ -16,22 +16,12 @@ import {
   Layers,
   ShaderMaterial,
   MeshBasicMaterial,
-  BackSide,
-  Matrix3
+  BackSide
 } from 'three';
 import { Layers as LayerEnum } from '../../enum';
 import { _onAfterRender } from '../sky/const';
 import depthNormalShader from './depthNormalShader';
 import { _materialNeedUpdate } from '../../events';
-
-function ensureTextureMatrix(texture) {
-  if (!texture) {
-    return;
-  }
-  if (texture.matrix === undefined) {
-    texture.matrix = new Matrix3();
-  }
-}
 
 const depthShader = {
   uniforms: {
@@ -260,7 +250,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
       result.alphaTest = objectMaterial.alphaTest;
       result.map = objectMaterial.map;
 
-      result.clippingPlanes = objectMaterial.clippingPlanes ?? null;
+      result.clippingPlanes = objectMaterial.clippingPlanes;
       result.clipIntersection = objectMaterial.clipIntersection;
 
       result.displacementMap = objectMaterial.displacementMap;
@@ -278,12 +268,6 @@ export default class DepthNormalRenderer extends EventDispatcher {
         result.uniforms.uOutputNormal.value = outputNormal;
         result.uniformsNeedUpdate = true;
       }
-
-      ensureTextureMatrix(result.map);
-      ensureTextureMatrix(result.alphaMap);
-      ensureTextureMatrix(result.lightMap);
-      ensureTextureMatrix(result.aoMap);
-      ensureTextureMatrix(result.emissiveMap);
 
       return result;
     };
@@ -330,7 +314,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
       result.map = objectMaterial.map;
 
       result.clipShadows = material.clipShadows;
-      result.clippingPlanes = material.clippingPlanes ?? null;
+      result.clippingPlanes = material.clippingPlanes;
       result.clipIntersection = material.clipIntersection;
 
       result.displacementMap = objectMaterial.displacementMap;

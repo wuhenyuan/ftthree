@@ -27,12 +27,10 @@ function getBranchMaterialKey(options) {
 function getSharedBranchMaterial(options) {
   const key = getBranchMaterialKey(options);
   if (!branchMaterialCache.has(key)) {
-    const mat = new THREE.MeshStandardMaterial({
+    const mat = new THREE.MeshPhongMaterial({
       name: 'branches',
       flatShading: options.bark.flatShading,
       color: new THREE.Color(options.bark.tint),
-      roughness: options.bark.roughness ?? 0.9,
-      metalness: options.bark.metalness ?? 0.0,
     });
 
     if (options.bark.textured) {
@@ -64,14 +62,12 @@ function getLeavesMaterialKey(options) {
 function getSharedLeavesMaterial(options) {
   const key = getLeavesMaterialKey(options);
   if (!leafMaterialCache.has(key)) {
-    const mat = new THREE.MeshStandardMaterial({
+    const mat = new THREE.MeshPhongMaterial({
       name: 'leaves',
       map: getLeafTexture(options.leaves.type),
       color: new THREE.Color(options.leaves.tint),
       side: THREE.DoubleSide,
       alphaTest: options.leaves.alphaTest,
-      roughness: options.leaves.roughness ?? 0.8,
-      metalness: options.leaves.metalness ?? 0.0,
       dithering: true,
     });
 

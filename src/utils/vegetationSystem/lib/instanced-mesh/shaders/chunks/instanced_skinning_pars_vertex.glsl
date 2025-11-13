@@ -9,9 +9,6 @@
 
   mat4 getBoneMatrix( const in float i ) {
     int size = textureSize( boneTexture, 0 ).x;
-    if (size == 0) {
-      return mat4(1.0);
-    }
 
     #ifdef USE_INSTANCING_SKINNING
       int j = ( bonesPerInstance * int( instanceIndex ) + int( i ) ) * 4;

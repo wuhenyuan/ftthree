@@ -1,18 +1,13 @@
-/*
- * @Author: luxiding 80620808+bigbigbig2@users.noreply.github.com
- * @Date: 2025-11-11 10:02:30
- * @Description: 
- * @FilePath: SortingUtils.ts
- * @LastEditTime: 2025-11-11 15:56:18
- * @LastEditors: luxiding 80620808+bigbigbig2@users.noreply.github.com
- * 
- * Copyright (c) 2025 by luxiding, All Rights Reserved. 
- */
 import { Material } from 'three';
-import { radixSort } from './SortUtils.js';
+import { radixSort } from './SortUtils';
 import { InstancedMesh2 } from '../core/InstancedMesh2';
 import { InstancedRenderItem } from '../core/utils/InstancedRenderList';
 
+type RadixSortOptions<T> = {
+  get: (el: T) => number;
+  aux: T[];
+  reversed: boolean | null;
+};
 /**
  * Creates a radix sort function specifically for sorting `InstancedMesh2` instances.
  * The sorting is based on the `depth` property of each `InstancedRenderItem`.
@@ -21,8 +16,8 @@ import { InstancedRenderItem } from '../core/utils/InstancedRenderList';
  * @returns A radix sort function.
  */
 // Reference: https://github.com/mrdoob/three.js/blob/master/examples/webgl_mesh_batch.html#L291
-export function createRadixSort(target: InstancedMesh2): typeof radixSort {
-  const options:  any = {
+export function createRadixSort(target: InstancedMesh2): typeof radixSort<InstancedRenderItem> {
+  const options: RadixSortOptions<InstancedRenderItem> = {
     get: (el) => el.depthSort,
     aux: new Array(target._capacity),
     reversed: null
