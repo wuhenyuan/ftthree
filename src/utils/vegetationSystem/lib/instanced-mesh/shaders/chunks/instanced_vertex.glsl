@@ -9,12 +9,8 @@
     objectTangent = normalize(instanceMatrix3 * objectTangent);
   #endif
 
-  #ifdef USE_MORPHNORMALS
-    // morph normals are baked into transformedNormal, so only recompute final normal below
-  #endif
-
-  transformedNormal = normalize(normalMatrix3 * transformedNormal);
   objectNormal = normalize(normalMatrix3 * objectNormal);
+  transformedNormal = normalize(normalMatrix3 * transformedNormal);
 
   #ifdef USE_INSTANCING_COLOR_INDIRECT
     vColor *= getColorTexture();

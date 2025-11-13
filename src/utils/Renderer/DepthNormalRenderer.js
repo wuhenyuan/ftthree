@@ -260,7 +260,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
       result.alphaTest = objectMaterial.alphaTest;
       result.map = objectMaterial.map;
 
-      result.clippingPlanes = objectMaterial.clippingPlanes;
+      result.clippingPlanes = objectMaterial.clippingPlanes ?? null;
       result.clipIntersection = objectMaterial.clipIntersection;
 
       result.displacementMap = objectMaterial.displacementMap;
@@ -330,7 +330,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
       result.map = objectMaterial.map;
 
       result.clipShadows = material.clipShadows;
-      result.clippingPlanes = material.clippingPlanes;
+      result.clippingPlanes = material.clippingPlanes ?? null;
       result.clipIntersection = material.clipIntersection;
 
       result.displacementMap = objectMaterial.displacementMap;
