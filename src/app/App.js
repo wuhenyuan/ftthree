@@ -1407,7 +1407,7 @@ class App {
         let count = 0;
         this.objectManger.intsanceLayer.children.forEach(el => {
           if (el.children.length && el.instanceMatrix.length) {
-            this._scheduler.addTask(() => {
+            // this._scheduler.addTask(() => {
               if (el.instanceMatrix.length && el.instanceMatrix[0].proxyGroup.parent && el.instanceMatrix[0].proxyGroup.parent.isIndustrialModelNode) {
                 el.instanceMatrix[0].proxyGroup.parent.updateInstance2();
               }
@@ -1419,7 +1419,7 @@ class App {
                   // this.resetInstancedMesh2MaxVisibleDistance();
                 }, 300);
               }
-            });
+            // });
           }
         });
       }
