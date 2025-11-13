@@ -350,9 +350,13 @@ class App {
       }
       this.scene.matrixWorldAutoUpdate = false;
       this.objectManger.css3dLayer.visible = true;
-      const { css3dLayer } = this.objectManger;
-      const domLayer = this.objectManger.layer;
-      const css3dRegistry = this.objectManger.layerCss3dRegistry;
+      const {
+        css3dLayer,
+        layer: domLayer,
+        entityLayer,
+        layerCss3dRegistry: css3dRegistry,
+        entityLayerCss3dRegistry: entityCss3dRegistry
+      } = this.objectManger;
 
       if (css3dLayer?.visible && css3dLayer.children.length > 0) {
         this.CSS3DRenderer.render(css3dLayer, this.camera.object);
@@ -365,6 +369,15 @@ class App {
           this.CSS3DRenderer.render(domLayer, this.camera.object);
         }
         css3dRegistry.restoreAfterRender(renderContext);
+      }
+
+      if (entityLayer?.visible !== false && entityCss3dRegistry) {
+        const visibleEntityTargets = entityCss3dRegistry.getVisibleTargets();
+        const entityRenderContext = entityCss3dRegistry.prepareForRender(visibleEntityTargets);
+        if (entityRenderContext.render) {
+          this.CSS3DRenderer.render(entityLayer, this.camera.object);
+        }
+        entityCss3dRegistry.restoreAfterRender(entityRenderContext);
       }
       // this.CSS3DRenderer.render(this.scene, this.camera.object);
       if (this.onAfterSceneRender) this.onAfterSceneRender();

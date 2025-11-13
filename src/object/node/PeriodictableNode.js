@@ -9,6 +9,7 @@ export default class PeriodictableNode extends BaseNode {
   constructor() {
     super();
     this.isEntityNode = true; // 标识
+    this._hasDom = true; // 含有 CSS3D 元素，参与按需渲染
     this.images = [
       'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/modelImage/2006/43374951-ec9a-453d-b4a5-ada54935d478.jpg',
       'http://10.0.3.243:60034/version-test/assets/publicResource/publicModel/modelImage/2006/43374951-ec9a-453d-b4a5-ada54935d478.jpg',

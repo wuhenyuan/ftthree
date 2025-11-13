@@ -101,7 +101,10 @@ export default class ObjectManager {
     // 实体类图层
     this.entityLayer = new Group();
     this.entityLayer.name = 'entityLayer';
+    this.entityLayer._hasDom = true;
     this.app.scene.add(this.entityLayer);
+
+    this.entityLayerCss3dRegistry = new LayerCss3dRegistry(this.entityLayer);
 
     // 空间特效图层
     this.spaceEffectLayer = new Group();
@@ -442,6 +445,7 @@ export default class ObjectManager {
       this.lightLayer.add(object.node);
     } else if (object.node.isEntityNode) {
       this.entityLayer.add(object.node);
+      this.entityLayerCss3dRegistry.trackTree(object.node);
     } else if (object.node.isSpaceEffectNode) {
       this.spaceEffectLayer.add(object.node);
     } else if (object.isIcon) {
@@ -599,6 +603,7 @@ export default class ObjectManager {
     if (object && object.isProxy) {
       // Layer 内的节点删除时，需要同步从 CSS3D 注册表中移除
       this.layerCss3dRegistry.untrackTree(object.node);
+      this.entityLayerCss3dRegistry.untrackTree(object.node);
       this.unregisterNightVisibility(object);
       object.removeFromParent();
       this.app.transform.clear(object);
