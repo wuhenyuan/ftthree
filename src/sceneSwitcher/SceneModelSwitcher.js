@@ -47,6 +47,10 @@ export default class SceneModelSwitcher {
       };
 
       models.forEach(el => {
+        if (el.type === `dxfModel`) {
+          this.owner.app.currentCount++;
+          return;
+        }
         el.complete = complete;
         this.owner.app.create(el);
       });

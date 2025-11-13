@@ -1408,7 +1408,7 @@ class App {
         this.objectManger.intsanceLayer.children.forEach(el => {
           if (el.children.length && el.instanceMatrix.length) {
             this._scheduler.addTask(() => {
-              if (el.instanceMatrix[0].proxyGroup.parent.isIndustrialModelNode) {
+              if (el.instanceMatrix.length && el.instanceMatrix[0].proxyGroup.parent && el.instanceMatrix[0].proxyGroup.parent.isIndustrialModelNode) {
                 el.instanceMatrix[0].proxyGroup.parent.updateInstance2();
               }
 
