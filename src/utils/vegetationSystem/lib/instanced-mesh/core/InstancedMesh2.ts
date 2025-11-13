@@ -172,8 +172,7 @@ export class InstancedMesh2<
   protected _currentMaterial: Material = null;
   protected _customProgramCacheKeyBase: () => string = null;
   protected _onBeforeCompileBase: (parameters: WebGLProgramParametersWithUniforms, renderer: WebGLRenderer) => void = null;
-  protected _propertiesGetBase: (obj: unknown) => unknown = null;
-  protected _propertiesGetMap = new WeakMap<Material, (obj: unknown) => unknown>();
+  protected _propertiesGetBase: ((obj: unknown) => unknown) | null = null;
   protected _properties = new WeakMap<Material, unknown>();
   protected _freeIds: number[] = [];
   protected _createEntities: boolean;
@@ -463,26 +462,18 @@ export class InstancedMesh2<
     material.customProgramCacheKey = this._customProgramCacheKey;
     material.onBeforeCompile = this._onBeforeCompile;
 
-    const propertiesBase = renderer.properties;
+    const propertiesBase = (renderer as unknown as { properties: { get: (obj: unknown) => unknown } }).properties;
+    const propertiesGetBase = propertiesBase.get.bind(propertiesBase);
+    this._propertiesGetBase = propertiesGetBase;
 
     if (!this._properties.has(material)) {
-      const materialProperties = {};
+      const materialProperties = propertiesGetBase(material) as Record<string, unknown> ?? {};
       this._properties.set(material, materialProperties);
-
-      const propertiesGetBase = this._propertiesGetBase = propertiesBase.get;
-
-      this._propertiesGetMap.set(material, (object) => {
-        if (object === material) return materialProperties;
-        return propertiesGetBase(object);
-      });
     }
-
-    propertiesBase.get = this._propertiesGetMap.get(material);
   }
 
   protected unpatchMaterial(renderer: WebGLRenderer, material: Material): void {
     this._currentMaterial = null;
-    renderer.properties.get = this._propertiesGetBase;
     material.onBeforeCompile = this._onBeforeCompileBase;
     material.customProgramCacheKey = this._customProgramCacheKeyBase;
     this._onBeforeCompileBase = null;

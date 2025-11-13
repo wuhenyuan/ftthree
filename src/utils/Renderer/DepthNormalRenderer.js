@@ -16,12 +16,22 @@ import {
   Layers,
   ShaderMaterial,
   MeshBasicMaterial,
-  BackSide
+  BackSide,
+  Matrix3
 } from 'three';
 import { Layers as LayerEnum } from '../../enum';
 import { _onAfterRender } from '../sky/const';
 import depthNormalShader from './depthNormalShader';
 import { _materialNeedUpdate } from '../../events';
+
+function ensureTextureMatrix(texture) {
+  if (!texture) {
+    return;
+  }
+  if (texture.matrix === undefined) {
+    texture.matrix = new Matrix3();
+  }
+}
 
 const depthShader = {
   uniforms: {
@@ -268,6 +278,12 @@ export default class DepthNormalRenderer extends EventDispatcher {
         result.uniforms.uOutputNormal.value = outputNormal;
         result.uniformsNeedUpdate = true;
       }
+
+      ensureTextureMatrix(result.map);
+      ensureTextureMatrix(result.alphaMap);
+      ensureTextureMatrix(result.lightMap);
+      ensureTextureMatrix(result.aoMap);
+      ensureTextureMatrix(result.emissiveMap);
 
       return result;
     };

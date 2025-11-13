@@ -14,8 +14,7 @@ import ScatterManager from './scatter/ScatterManager';
 import InstancedMeshAdapter from './instancing/InstancedMeshAdapter';
 
 export class VegetationSystem {
-  
-  constructor(options ) {
+  constructor(options) {
     this.app = options.app;
     this.config = { ...(options.config ?? {}) };
     this.templateCache = new TemplateCache();
@@ -27,7 +26,7 @@ export class VegetationSystem {
     this.cameraDirection = new THREE.Vector3();
     this.initialized = false;
 
-    this.stats  = {
+    this.stats = {
       ready: false,
       instanceCount: 0,
       visibleCount: 0,
@@ -35,9 +34,9 @@ export class VegetationSystem {
       lod0Count: 0,
       lod2Count: 0,
       lastFrameTime: 0,
-      layers: {},
+      layers: {}
     };
-  
+
     this.initializeLayers();
   }
 
@@ -50,7 +49,7 @@ export class VegetationSystem {
     this.initialized = true;
   }
 
-  update(deltaTime ){
+  update(deltaTime) {
     if (!this.initialized) {
       return;
     }
@@ -66,13 +65,13 @@ export class VegetationSystem {
     this.updateCustomUniforms();
   }
 
-  dispose()  {
+  dispose() {
     if (!this.initialized) {
       return;
     }
 
     const scene = this.getScene();
-    this.layerStates.forEach((layer) => this.disposeLayer(layer, scene ?? undefined, true));
+    this.layerStates.forEach(layer => this.disposeLayer(layer, scene ?? undefined, true));
     this.layerStates.clear();
     this.layerOrder = [];
 
@@ -89,11 +88,11 @@ export class VegetationSystem {
       lod0Count: 0,
       lod2Count: 0,
       lastFrameTime: 0,
-      layers: {},
+      layers: {}
     };
   }
 
-  updateConfig(partial){
+  updateConfig(partial) {
     if (!partial) {
       return;
     }
@@ -105,23 +104,25 @@ export class VegetationSystem {
       return;
     }
 
-    this.rebuild().catch((error) => {
+    this.rebuild().catch(error => {
       console.error('[VegetationSystem] Failed to rebuild vegetation system', error);
     });
   }
 
-  getStats()  {
+  getStats() {
     const layerStats = Object.fromEntries(
-      Object.entries(this.stats.layers).map(([key, value]) => [key, { ...value }]),
+      Object.entries(this.stats.layers).map(([key, value]) => [key, { ...value }])
     );
     return {
       ...this.stats,
-      layers: layerStats,
+      layers: layerStats
     };
   }
 
+  /**
+   * 重新构建植被系统
+   */
   async rebuild() {
-
     for (const name of this.layerOrder) {
       const layer = this.layerStates.get(name);
       if (!layer) {
@@ -133,31 +134,39 @@ export class VegetationSystem {
     this.updateStatsFromBuffers();
   }
 
-  async rebuildLayer(scene, layer){
-    this.releaseLayerResources(layer);
+  /**
+   * 重新构建植被层
+   * @param {*} scene
+   * @param {*} layer
+   * @returns
+   */
+  async rebuildLayer(scene, layer) {
+    this.releaseLayerResources(layer); // 释放植被层资源
 
     if (layer.instancedAdapter) {
+      // 释放植被适配器
       layer.instancedAdapter.dispose(scene);
       layer.instancedAdapter = null;
     }
 
-    this.clearInstances(layer);
-    layer.scatterManager = null;
-    layer.scatterInstances = [];
+    this.clearInstances(layer); // 清空实例
+    layer.scatterManager = null; // 清空散点管理器
+    layer.scatterInstances = []; // 清空散点实例
 
-    layer.resourceManager.setImpostorOptions(layer.config.impostor);
-    layer.activePresets = this.resolveActivePresets(layer.config);
+    layer.resourceManager.setImpostorOptions(layer.config.impostor); // 设置 impostor 选项
+    layer.activePresets = this.resolveActivePresets(layer.config); // 获取激活的预设
 
     if (!layer.activePresets.length) {
       return;
     }
 
-    const requests = layer.activePresets.map((preset) => ({ preset }));
-    layer.preparedTemplates = await this.templateCache.prepare(requests);
-    layer.templateHandleMap.clear();
-    layer.preparedTemplates.forEach((handle) => {
+    const requests = layer.activePresets.map(preset => ({ preset })); // 准备请求
+    layer.preparedTemplates = await this.templateCache.prepare(requests); // 准备模板
+    layer.templateHandleMap.clear(); // 清空模板句柄映射
+    layer.preparedTemplates.forEach(handle => {
+      // 遍历准备好的模板
       if (!layer.templateHandleMap.has(handle.preset)) {
-        layer.templateHandleMap.set(handle.preset, handle);
+        layer.templateHandleMap.set(handle.preset, handle); // 设置模板句柄映射
       }
     });
 
@@ -168,39 +177,42 @@ export class VegetationSystem {
       return;
     }
 
-    // 
+    // 生成散点
     this.generateScatter(layer);
 
     const presetCounts = new Map();
-    layer.scatterInstances.forEach((instance) => {
-      presetCounts.set(instance.preset, (presetCounts.get(instance.preset) ?? 0) + 1);
+    layer.scatterInstances.forEach(instance => {
+      // 遍历散点
+      presetCounts.set(instance.preset, (presetCounts.get(instance.preset) ?? 0) + 1); // 统计每个预设的散点数量
     });
 
-    const capacities = layer.activePresets.map((preset) => ({
+    const capacities = layer.activePresets.map(preset => ({
+      // 遍历激活的预设
       preset,
-      lod: 0 ,
-      count: Math.max(1, presetCounts.get(preset) ?? 0),
+      lod: 0,
+      count: Math.max(1, presetCounts.get(preset) ?? 0)
     }));
 
-    layer.instancedAdapter = new InstancedMeshAdapter(this.renderer, layer.resourceManager);
+    layer.instancedAdapter = new InstancedMeshAdapter(this.renderer, layer.resourceManager); // 创建植被适配器
     await layer.instancedAdapter.init({
-      presets: layer.activePresets,
-      templateHandles: layer.templateHandleMap,
+      // 初始化植被适配器
+      presets: layer.activePresets, // 激活的预设
+      templateHandles: layer.templateHandleMap, // 模板句柄映射
       scene,
       capacities,
       lod: {
-        impostorDistance: layer.config.lod.impostorDistance,
-        hysteresis: layer.config.lod.hysteresis,
+        impostorDistance: layer.config.lod.impostorDistance, // impostor 距离
+        hysteresis: layer.config.lod.hysteresis // hysteresis
       },
       visibility: {
-        bvhMargin: layer.config.visibility?.bvhMargin,
-      },
+        bvhMargin: layer.config.visibility?.bvhMargin // bvh margin
+      }
     });
 
-    this.spawnAllInstances(layer);
+    this.spawnAllInstances(layer); // 分配实例
   }
 
-  spawnAllInstances(layer){
+  spawnAllInstances(layer) {
     if (!layer.instancedAdapter) {
       return;
     }
@@ -208,13 +220,15 @@ export class VegetationSystem {
     this.clearInstances(layer); // 清空实例
 
     const newReferences = new Map(); // 新的实例引用
-    layer.scatterInstances.forEach((instance) => {  // 遍历散点
-      const reference = layer.instancedAdapter?.allocateInstance( // 分配实例
+    layer.scatterInstances.forEach(instance => {
+      // 遍历散点
+      const reference = layer.instancedAdapter?.allocateInstance(
+        // 分配实例
         instance.preset,
         0,
         instance.position,
         instance.rotation,
-        instance.scale,
+        instance.scale
       );
       if (reference) {
         newReferences.set(instance.id, reference); // 添加到新的实例引用
@@ -228,14 +242,14 @@ export class VegetationSystem {
       layer.instanceReferences.clear();
       return;
     }
-    layer.instanceReferences.forEach((reference) => {
+    layer.instanceReferences.forEach(reference => {
       layer.instancedAdapter?.freeInstance(reference);
     });
     layer.instanceReferences.clear();
   }
 
   generateScatter(layer) {
-    const {scatter} = layer.config;
+    const { scatter } = layer.config;
     layer.scatterManager = new ScatterManager({
       presets: layer.activePresets,
       count: scatter.count,
@@ -246,7 +260,7 @@ export class VegetationSystem {
       rotation: scatter.rotation,
       distribution: scatter.distribution,
       areaSize: scatter.areaSize,
-      origin: scatter.origin,
+      origin: scatter.origin
     });
     layer.scatterInstances = layer.scatterManager.generate();
   }
@@ -258,7 +272,7 @@ export class VegetationSystem {
     let totalLod0 = 0;
     let totalLod2 = 0;
 
-    const layerStats= {};
+    const layerStats = {};
 
     this.layerStates.forEach((layer, name) => {
       const instances = layer.scatterInstances.length;
@@ -281,7 +295,7 @@ export class VegetationSystem {
         visibleCount: visible,
         drawCalls,
         lod0Count: lod0,
-        lod2Count: lod2,
+        lod2Count: lod2
       };
 
       totalInstances += instances;
@@ -300,16 +314,16 @@ export class VegetationSystem {
     this.stats.ready = this.initialized;
   }
 
- resolveActivePresets(config) {
+  resolveActivePresets(config) {
     if (config.presets.length > 0) {
       return Array.from(new Set(config.presets));
     }
     return Object.keys(TreePreset);
   }
 
- initializeLayers() {
+  initializeLayers() {
     const normalizedLayers = this.buildNormalizedLayers();
-    const {scene} = this;
+    const { scene } = this;
 
     this.layerStates.forEach((layer, name) => {
       if (!normalizedLayers.has(name)) {
@@ -334,7 +348,7 @@ export class VegetationSystem {
     });
   }
 
- createLayerState(name, config) {
+  createLayerState(name, config) {
     const resourceManager = new ResourceManager(this.renderer, config.impostor);
     return {
       name,
@@ -346,11 +360,11 @@ export class VegetationSystem {
       scatterManager: null,
       scatterInstances: [],
       instancedAdapter: null,
-      instanceReferences: new Map(),
+      instanceReferences: new Map()
     };
   }
 
-  disposeLayer(layer, scene, disposeResources = false)  {
+  disposeLayer(layer, scene, disposeResources = false) {
     this.releaseLayerResources(layer);
     this.clearInstances(layer);
 
@@ -372,7 +386,7 @@ export class VegetationSystem {
     if (!layer.preparedTemplates.length) {
       return;
     }
-    layer.preparedTemplates.forEach((handle) => {
+    layer.preparedTemplates.forEach(handle => {
       layer.resourceManager.releaseTemplate(handle, 0);
       if (handle.lodMap?.[2]) {
         layer.resourceManager.releaseTemplate(handle, 2);
@@ -382,7 +396,7 @@ export class VegetationSystem {
     layer.templateHandleMap.clear();
   }
 
-  buildNormalizedLayers(){
+  buildNormalizedLayers() {
     const layers = new Map();
     const layersConfig = this.config.layers ?? { default: {} };
 
@@ -391,7 +405,7 @@ export class VegetationSystem {
       scatter: this.config.scatter,
       visibility: this.config.visibility,
       lod: this.config.lod,
-      impostor: this.config.impostor,
+      impostor: this.config.impostor
     };
 
     Object.entries(layersConfig).forEach(([name, layerConfig]) => {
@@ -403,18 +417,18 @@ export class VegetationSystem {
     return layers;
   }
 
-  mergeLayerConfig(base , override )  {
-    const result  = {
+  mergeLayerConfig(base, override) {
+    const result = {
       presets: override.presets ?? base.presets,
       scatter: this.mergeScatterConfig(base.scatter, override.scatter),
       visibility: { ...(base.visibility ?? {}), ...(override.visibility ?? {}) },
       lod: { ...(base.lod ?? {}), ...(override.lod ?? {}) },
-      impostor: { ...(base.impostor ?? {}), ...(override.impostor ?? {}) },
+      impostor: { ...(base.impostor ?? {}), ...(override.impostor ?? {}) }
     };
     return result;
   }
 
-   mergeSystemConfig(partial ){
+  mergeSystemConfig(partial) {
     if (partial.enableMetrics !== undefined) {
       this.config.enableMetrics = partial.enableMetrics;
     }
@@ -449,10 +463,7 @@ export class VegetationSystem {
     }
   }
 
- mergeScatterConfig(
-    base,
-    override,
-  ) {
+  mergeScatterConfig(base, override) {
     if (!base && !override) {
       return undefined;
     }
@@ -469,23 +480,23 @@ export class VegetationSystem {
     return result;
   }
 
- normalizeLayerConfig(config) {
+  normalizeLayerConfig(config) {
     const scatter = this.normalizeScatterConfig(config.scatter);
     const impostor = this.normalizeImpostorConfig(config.impostor);
     const lod = {
       impostorDistance: config.lod?.impostorDistance ?? 0,
-      hysteresis: config.lod?.hysteresis ?? 30,
+      hysteresis: config.lod?.hysteresis ?? 30
     };
     return {
       presets: config.presets ? [...config.presets] : [],
       scatter,
       visibility: config.visibility ? { ...config.visibility } : undefined,
       lod,
-      impostor,
+      impostor
     };
   }
 
- normalizeScatterConfig(scatter) {
+  normalizeScatterConfig(scatter) {
     const config = scatter ?? {};
     return {
       enabled: config.enabled ?? true,
@@ -495,16 +506,18 @@ export class VegetationSystem {
       seed: config.seed,
       scale: {
         min: config.scale?.min ?? 0.85,
-        max: config.scale?.max ?? 1.25,
+        max: config.scale?.max ?? 1.25
       },
       rotation: config.rotation ?? 'randomY',
       distribution: config.distribution ?? 'disk',
-      areaSize: config.areaSize ? { width: config.areaSize.width, height: config.areaSize.height } : undefined,
-      origin: config.origin,
+      areaSize: config.areaSize
+        ? { width: config.areaSize.width, height: config.areaSize.height }
+        : undefined,
+      origin: config.origin
     };
   }
 
- normalizeImpostorConfig(impostor) {
+  normalizeImpostorConfig(impostor) {
     const config = impostor ?? {};
     return {
       spritesPerSide: config.spritesPerSide ?? 24,
@@ -512,11 +525,11 @@ export class VegetationSystem {
       alphaClamp: config.alphaClamp ?? 0.12,
       useHemiOctahedron: config.useHemiOctahedron ?? true,
       cameraFactor: config.cameraFactor,
-      baseMaterial: config.baseMaterial ?? THREE.MeshStandardMaterial,
+      baseMaterial: config.baseMaterial ?? THREE.MeshStandardMaterial
     };
   }
 
- updateCustomUniforms() {
+  updateCustomUniforms() {
     const camera = this.getCamera();
     if (!camera?.getWorldDirection) {
       return;
@@ -524,21 +537,21 @@ export class VegetationSystem {
 
     camera.getWorldDirection(this.cameraDirection);
 
-    this.layerStates.forEach((layer) => {
+    this.layerStates.forEach(layer => {
       if (!layer.instancedAdapter) {
         return;
       }
       const group = layer.instancedAdapter.getGroup();
-      group.traverse((object) => {
+      group.traverse(object => {
         if (!(object instanceof InstancedMesh2)) {
           return;
         }
         const materials = Array.isArray(object.material) ? object.material : [object.material];
-        materials.forEach((material) => {
+        materials.forEach(material => {
           if (!material) {
             return;
           }
-          const uniforms = (material)?.userData?.customUniforms;
+          const uniforms = material?.userData?.customUniforms;
           if (!uniforms) {
             return;
           }
@@ -546,14 +559,14 @@ export class VegetationSystem {
             uniforms.time.value = this.elapsedTime;
           }
           if (uniforms.camDir?.value) {
-            (uniforms.camDir.value).copy(this.cameraDirection);
+            uniforms.camDir.value.copy(this.cameraDirection);
           }
         });
       });
     });
   }
 
-  getRenderer(){
+  getRenderer() {
     const rendererWrapper = this.app.renderer;
     if (!rendererWrapper) {
       return null;
@@ -573,12 +586,12 @@ export class VegetationSystem {
     return null;
   }
 
- getScene(){
-    const {scene} = this.app;
+  getScene() {
+    const { scene } = this.app;
     if (!scene) {
       return null;
     }
-    
+
     return scene;
   }
 
@@ -587,7 +600,7 @@ export class VegetationSystem {
     if (!camera) {
       return null;
     }
-    
+
     return camera;
   }
 }

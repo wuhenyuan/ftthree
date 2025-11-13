@@ -4,6 +4,15 @@ const frag = /* glsl */ `
 #include <common>
 #include <packing>
 #include <uv_pars_fragment>
+#ifndef MAP_UV
+  #define MAP_UV uv
+#endif
+#ifndef ALPHAMAP_UV
+  #define ALPHAMAP_UV uv
+#endif
+#ifndef LIGHTMAP_UV
+  #define LIGHTMAP_UV uv2
+#endif
 #include <map_pars_fragment>
 #include <alphamap_pars_fragment>
 #include <alphatest_pars_fragment>
@@ -46,7 +55,9 @@ void main() {
 	#include <alphatest_fragment>
 	#include <alphahash_fragment>
 	#include <logdepthbuf_fragment>
-	float fragCoordZ = 0.5 * vHighPrecisionZW[0] / vHighPrecisionZW[1] + 0.5;
+	float w = vHighPrecisionZW[1];
+	float safeW = (w >= 0.0 ? 1.0 : -1.0) * max(abs(w), 1e-6);
+	float fragCoordZ = 0.5 * vHighPrecisionZW[0] / safeW + 0.5;
 	#if DEPTH_PACKING == 3200
 		gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );
 	#elif DEPTH_PACKING == 3201
@@ -78,6 +89,18 @@ void main() {
 const vert = /* glsl */ `
 #include <common>
 #include <uv_pars_vertex>
+#ifdef MAP_UV
+  #undef MAP_UV
+#endif
+#define MAP_UV vec2(0.0)
+#ifdef ALPHAMAP_UV
+  #undef ALPHAMAP_UV
+#endif
+#define ALPHAMAP_UV vec2(0.0)
+#ifdef LIGHTMAP_UV
+  #undef LIGHTMAP_UV
+#endif
+#define LIGHTMAP_UV vec2(0.0)
 #include <displacementmap_pars_vertex>
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>

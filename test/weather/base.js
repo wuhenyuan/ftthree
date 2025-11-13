@@ -174,9 +174,9 @@ setTimeout(() => {
         trees: {
           scatter: {
             enabled: true,
-            count: 10000,
-            radius: 8000,
-            minRadius: 300,
+            count: 1000,
+            radius: 800,
+            minRadius: 30,
             seed: 1317,
             scale: { min: 1.15, max: 1.45 }
           }

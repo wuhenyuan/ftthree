@@ -210,6 +210,9 @@ export function acquireMaterial(id) {
   }
 
   entry.refCount += 1;
+  if (entry.material) {
+    entry.material.needsUpdate = true;
+  }
   return entry.material;
 }
 
