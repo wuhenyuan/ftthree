@@ -21,7 +21,7 @@ export default class SceneSwitcher {
     };
     this.commonFloorSceneCacheNode = []; // 公共缓存节点
     this.lastFloorSceneCacheNode = null; // 旧的楼层场景node缓存
-    this.isParkScene = false; // 是否园区场景
+    this.isParkScene = true; // 是否园区场景
   }
 
   /**

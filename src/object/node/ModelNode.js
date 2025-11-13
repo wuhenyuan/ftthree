@@ -42,7 +42,7 @@ export default class ModelNode extends BaseNode {
       }
     });
 
-    // this._scheduler = new IdleTaskScheduler(3000); // 帧调度器
+    // this._scheduler = new IdleTaskScheduler(800); // 帧调度器
   }
 
   set renderer(value) {
@@ -317,8 +317,8 @@ export default class ModelNode extends BaseNode {
         if (max < 1.0) {
           const minMax = 0.1;
           const maxMax = 1.0;
-          const minDist = 15;
-          const maxDist = 60;
+          const minDist = 20;
+          const maxDist = 70;
           const clampedMax = Math.max(minMax, Math.min(max, maxMax));
           const t = (clampedMax - minMax) / (maxMax - minMax);
           const distance = minDist + (maxDist - minDist) * t;
@@ -603,7 +603,6 @@ export default class ModelNode extends BaseNode {
 
     instance.traverse(el => {
       if (!el.isInstancedMesh2) return;
-
       if (matrix) {
         el.addInstances(1, (obj, index) => {
           const mat = matrix.proxyGroup ? matrix.proxyGroup.matrixWorld : matrix;
@@ -632,6 +631,7 @@ export default class ModelNode extends BaseNode {
         el.computeBoundingSphere();
         el.computeBoundingBox();
       });
+
     });
   }
 

@@ -125,7 +125,7 @@ export default class ModelProxy extends EffectProxy {
     this._url = url;
 
     try {
-      // this.app.on(_loadingError.type, this._logLoadingError);
+      this.app.on(_loadingError.type, this._logLoadingError);
       // index存储
       const { accessibleUrl, size } = await this.app.indexdb.resolveMedia(url, this.name);
       if (size === 0) {
@@ -160,8 +160,8 @@ export default class ModelProxy extends EffectProxy {
     } catch (e) {
       console.log(e);
     } finally {
-      // this.app.off(_loadingError.type, this._logLoadingError);
-      // delete this._logLoadingError;
+      this.app.off(_loadingError.type, this._logLoadingError);
+      delete this._logLoadingError;
       this._logLoadingError = null;
     }
   }
@@ -296,7 +296,7 @@ export default class ModelProxy extends EffectProxy {
         this._logLoadingError = res => {
           if (res.url === data.url) {
             data.error?.();
-            // this.app.off(_loadingError.type, this._logLoadingError, this);
+            this.app.off(_loadingError.type, this._logLoadingError, this);
           }
         };
         await this.load(data.url);

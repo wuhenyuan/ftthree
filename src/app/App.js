@@ -206,6 +206,7 @@ class App {
     this.initEvents();
     this.initSimple3D(params);
 
+    this.shadowRefreshRate = environment.renderer.shadowRefreshRate;
     this.initShadowRefreshRate(environment.renderer);
 
     this.initObject(params);
@@ -533,13 +534,13 @@ class App {
         _sceneLoadingEvent.type,
         res => {
           if (res.progress === 1.0) {
-            this.off(_sceneLoadingEvent.type, `sceneLoading3`); // 移除事件绑定
+            // this.off(_sceneLoadingEvent.type, `sceneLoading4`); // 移除事件绑定
             setTimeout(() => {
               this.shadowManager.refreshRate = renderer.shadowRefreshRate;
             }, 2000);
           }
         },
-        'sceneLoading3'
+        'sceneLoading4'
       );
     }
   }
@@ -736,7 +737,7 @@ class App {
     const loading = res => {
       if (params.loading) params.loading(res);
 
-      if (res.progress > 0.9) {
+      if (res.progress > 0.95) {
         this.scene.matrixWorldAutoUpdate = matrixWorldAutoUpdate;
       }
 
@@ -1404,26 +1405,32 @@ class App {
     this.onSceneReady(() => {
       if (this.objectManger.industrialModelMergeEnabled) {
         let count = 0;
-        this.objectManger.industrialModelLayer.children.forEach(el => {
-          if (el.isIndustrialModelNode && !el.instance._signalUpdate) {
-            // this._scheduler.addTask(() => {
-              el.updateInstance2();
+        this.objectManger.intsanceLayer.children.forEach(el => {
+          if (el.children.length && el.instanceMatrix.length) {
+            this._scheduler.addTask(() => {
+              if (el.instanceMatrix[0].proxyGroup.parent.isIndustrialModelNode) {
+                el.instanceMatrix[0].proxyGroup.parent.updateInstance2();
+              }
+
               count++;
-              if (
-                this.shadowManager.refreshRate === 0 &&
-                count === this.objectManger.industrialModelLayer.children.length
-              ) {
+              if (count === this.objectManger.intsanceLayer.children.length) {
                 setTimeout(() => {
                   this.shadowManager.needsUpdate = true;
+                  // this.resetInstancedMesh2MaxVisibleDistance();
                 }, 300);
-                
               }
-              // el.instance.visible = false;
-            // });
-
-            el.instance._signalUpdate = true; // 标记需要更新
+            });
           }
         });
+      }
+    });
+  }
+
+  resetInstancedMesh2MaxVisibleDistance() {
+    this.objectManger.intsanceLayer.traverse(el => {
+      if (el.isInstancedMesh2 && el.__maxVisibleDistance !== undefined) {
+        el.maxVisibleDistance = el.__maxVisibleDistance;
+        el.__maxVisibleDistance = null;
       }
     });
   }
