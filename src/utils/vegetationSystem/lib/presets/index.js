@@ -13,6 +13,7 @@ import oakLarge from './oak_large.json' with { type: 'json' };
 import pineSmall from './pine_small.json' with { type: 'json' };
 import pineMedium from './pine_medium.json' with { type: 'json' };
 import pineLarge from './pine_large.json' with { type: 'json' };
+// eslint-disable-next-line import/extensions
 import TreeOptions from '../options.js';
 
 export const TreePreset = {
