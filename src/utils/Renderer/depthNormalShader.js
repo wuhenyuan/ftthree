@@ -136,13 +136,13 @@ const depthNormalShader = {
       value: null
     },
     mapTransform: {
-      value: new Matrix3(...[[1, 0, 0, 0, 1, 0, 0, 0, 1]])
+      value: new Matrix3().identity()
     },
     alphaMap: {
       value: null
     },
     alphaMapTransform: {
-      value: new Matrix3(...[1, 0, 0, 0, 1, 0, 0, 0, 1])
+      value: new Matrix3().identity()
     },
     alphaTest: {
       value: 0
@@ -151,7 +151,7 @@ const depthNormalShader = {
       value: null
     },
     displacementMapTransform: {
-      value: new Matrix3(...[1, 0, 0, 0, 1, 0, 0, 0, 1])
+      value: new Matrix3().identity()
     },
     displacementScale: {
       value: 1

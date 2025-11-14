@@ -1,4 +1,4 @@
-import {
+﻿import {
   WebGLRenderTarget,
   NearestFilter,
   Color,
@@ -16,7 +16,9 @@ import {
   Layers,
   ShaderMaterial,
   MeshBasicMaterial,
-  BackSide
+  BackSide,
+  Texture,
+  Matrix3
 } from 'three';
 import { Layers as LayerEnum } from '../../enum';
 import { _onAfterRender } from '../sky/const';
@@ -40,7 +42,7 @@ const NORMAL_CLEAR_COLOR = new Color(0x7777ff);
 const _updateSet = new Set();
 
 /**
- * 渲染模式
+ * 娓叉煋妯″紡
  */
 const RENDER_MODE = {
   Depth: 1,
@@ -49,7 +51,7 @@ const RENDER_MODE = {
   Custom: 4
 };
 
-// 覆盖颜色，应该只需要确实对应的side
+// 瑕嗙洊棰滆壊锛屽簲璇ュ彧闇€瑕佺‘瀹炲搴旂殑side
 const occlusionMaterial = new MeshBasicMaterial({
   color: 0xffffff
 });
@@ -60,6 +62,55 @@ let oldBackground;
 let oldMatrixWorldAutoUpdate;
 let oldShadowMapEnabled;
 const visibilityCache = new Map();
+
+const TRANSFORM_UNIFORM_FIELDS = [
+  'mapTransform',
+  'alphaMapTransform',
+  'lightMapTransform',
+  'aoMapTransform',
+  'bumpMapTransform',
+  'normalMapTransform',
+  'displacementMapTransform'
+];
+
+function ensureTransformUniforms(targetUniforms, sourceUniforms) {
+  const uniforms = targetUniforms ?? {};
+  const fallback = sourceUniforms ?? {};
+
+  for (const field of TRANSFORM_UNIFORM_FIELDS) {
+    if (!uniforms[field]) {
+      const source = fallback[field];
+      const value = source?.value?.clone ? source.value.clone() : new Matrix3();
+      uniforms[field] = { value };
+    }
+  }
+
+  return uniforms;
+}
+
+function ensureTextureChannels(material) {
+  if (!material) return;
+
+  const textures = [
+    material.map,
+    material.alphaMap,
+    material.displacementMap,
+    material.lightMap,
+    material.aoMap
+  ];
+
+  for (const texture of textures) {
+    if (texture && (texture.channel === undefined || texture.channel === null)) {
+      texture.channel = 0;
+    }
+
+    if (texture && !texture.matrix) {
+      texture.matrix = new Matrix3().identity();
+      texture.matrixAutoUpdate = false;
+    }
+  }
+}
+
 
 export default class DepthNormalRenderer extends EventDispatcher {
   constructor(scene, camera, renderer, app) {
@@ -78,7 +129,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
 
     // const msaa = app.sceneOpts.environment?.postprocessing?.postEffect?.msaa;
     // this._samples = msaa?.enable ? msaa.samples : 0;
-    // 效果暂时不明显，先不启用
+    // 鏁堟灉鏆傛椂涓嶆槑鏄撅紝鍏堜笉鍚敤
     this._samples = 0;
 
     this._depthOnlyRT = new WebGLRenderTarget(1, 1, {
@@ -111,10 +162,13 @@ export default class DepthNormalRenderer extends EventDispatcher {
     });
     this.baseDepthMaterial.isMeshDepthMaterial = true;
     // this.baseDepthMaterial.isShaderMaterial = true;
-    this.baseDepthMaterial.depthPacking = RGBADepthPacking; // 将深度信息打包到 RGBA 纹理中
+    this.baseDepthMaterial.depthPacking = RGBADepthPacking; // 灏嗘繁搴︿俊鎭墦鍖呭埌 RGBA 绾圭悊涓?
     this.baseDepthMaterial.blending = NoBlending;
 
     this.baseNormalMaterial = new MeshNormalMaterial();
+
+    this.bindOnBeforeCompile(this.baseDepthMaterial, this.baseDepthMaterial);
+    this.bindOnBeforeCompile(this.baseNormalMaterial, this.baseNormalMaterial);
 
     this.currentMaterial = this.baseDepthMaterial;
 
@@ -142,7 +196,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   get enabled() {
-    // 需要深度就启用
+    // 闇€瑕佹繁搴﹀氨鍚敤
     return this._enabled && (this._enableDepth || this._enableNormal);
   }
 
@@ -158,7 +212,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
   set enableNormalBuffer(value) {
     if (this._enableNormal === value) return;
     this._setOutputNormal(value);
-    // 切换成mrt
+    // 鍒囨崲鎴恗rt
     // this._switch(value);
   }
 
@@ -179,6 +233,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
         let cachedMaterial = this.currentmaterialCache[key];
         if (cachedMaterial === undefined) {
           cachedMaterial = material.clone();
+          this.bindOnBeforeCompile(cachedMaterial, this.baseDepthMaterial);
           this.currentmaterialCache[key] = cachedMaterial;
         }
         result = cachedMaterial;
@@ -212,6 +267,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
         let cachedMaterial = this.currentmaterialCache[key];
         if (cachedMaterial === undefined) {
           cachedMaterial = material.clone();
+          this.bindOnBeforeCompile(cachedMaterial, this.baseDepthMaterial);
 
           cachedMaterial.depthPacking = material.depthPacking;
           cachedMaterial.map = material.map;
@@ -249,11 +305,15 @@ export default class DepthNormalRenderer extends EventDispatcher {
       result.alphaMap = objectMaterial.alphaMap;
       result.alphaTest = objectMaterial.alphaTest;
       result.map = objectMaterial.map;
+      result.displacementMap = objectMaterial.displacementMap;
+      ensureTextureChannels(result);
+      
+      
+      
 
-      result.clippingPlanes = objectMaterial.clippingPlanes;
+      result.clippingPlanes = objectMaterial.clippingPlanes ?? null;
       result.clipIntersection = objectMaterial.clipIntersection;
 
-      result.displacementMap = objectMaterial.displacementMap;
       result.displacementScale = objectMaterial.displacementScale;
       result.displacementBias = objectMaterial.displacementBias;
 
@@ -288,6 +348,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
         let cachedMaterial = this._overrideMaterialCache[key];
         if (cachedMaterial === undefined) {
           cachedMaterial = material.clone();
+          this.bindOnBeforeCompile(cachedMaterial);
           this._overrideMaterialCache[key] = cachedMaterial;
         }
 
@@ -312,12 +373,16 @@ export default class DepthNormalRenderer extends EventDispatcher {
       result.alphaMap = objectMaterial.alphaMap;
       result.alphaTest = objectMaterial.alphaTest;
       result.map = objectMaterial.map;
+      result.displacementMap = objectMaterial.displacementMap;
+      ensureTextureChannels(result);
+      
+      
+      
 
       result.clipShadows = material.clipShadows;
-      result.clippingPlanes = material.clippingPlanes;
+      result.clippingPlanes = material.clippingPlanes ?? null;
       result.clipIntersection = material.clipIntersection;
 
-      result.displacementMap = objectMaterial.displacementMap;
       result.displacementScale = objectMaterial.displacementScale;
       result.displacementBias = objectMaterial.displacementBias;
 
@@ -343,10 +408,14 @@ export default class DepthNormalRenderer extends EventDispatcher {
     };
   }
 
-  bindOnBeforeCompile(material) {
-    material.onBeforeCompile = shader => {
-      // console.log(shader);
+  bindOnBeforeCompile(material, sourceMaterial = this.baseDepthMaterial) {
+    material.userData ??= {};
+    material.userData.depthSourceMaterial = sourceMaterial;
 
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms ??= {};
+      const sourceUniforms = material.userData.depthSourceMaterial?.uniforms ?? sourceMaterial.uniforms;
+      shader.uniforms = ensureTransformUniforms(shader.uniforms, sourceUniforms);
       material.uniforms = shader.uniforms;
     };
   }
@@ -393,7 +462,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
 
     renderer.setRenderTarget(this.currentRenderTarget);
 
-    // 清空画板颜色
+    // 娓呯┖鐢绘澘棰滆壊
     this.clear();
 
     // todo debugger
@@ -465,7 +534,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
 
     renderer.setRenderTarget(renderTarget);
 
-    // 清空画板颜色
+    // 娓呯┖鐢绘澘棰滆壊
     renderer.setClearColor(clearColor);
     renderer.clear(isClearColor, isClearDepth, true);
 
@@ -586,7 +655,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   /**
-   * 请求深度图渲染
+   * 璇锋眰娣卞害鍥炬覆鏌?
    */
   requestDepth() {
     this.depthCounter++;
@@ -594,7 +663,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   /**
-   *  释放深度图渲染
+   *  閲婃斁娣卞害鍥炬覆鏌?
    */
   releaseDepth() {
     if (this.depthCounter > 0) {
@@ -606,7 +675,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   /**
-   * 请求法线图渲染
+   * 璇锋眰娉曠嚎鍥炬覆鏌?
    */
   requestNormal() {
     this.normalCounter++;
@@ -614,7 +683,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   /**
-   * 释放法线图渲染
+   * 閲婃斁娉曠嚎鍥炬覆鏌?
    */
   releaseNormal() {
     if (this.normalCounter > 0) {
@@ -673,7 +742,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   dispose() {
-    // 清空listen
+    // 娓呯┖listen
     this._listeners = [];
     this._ignoreMeshList = [];
   }
@@ -690,3 +759,17 @@ export default class DepthNormalRenderer extends EventDispatcher {
     return this._normalOnlyRT.texture;
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
