@@ -122,69 +122,69 @@ export default function cloneObject3D(source, preserveUUIDs) {
     ObjectUtils.utilsSetBoxLocal(source);
   }
 
+  const skinnedToFix = [];  // ⭐ 新增：SkinnedMesh 延迟处理队列
+
+  // 第一遍遍历（同步结构、材质、骨骼节点被加入 cloneLookup）
   parallelTraverse(source, clone, (sourceNode, clonedNode) => {
+
     if (sourceNode.ignoreTraverse) {
-      dels.push(clonedNode); // 延迟删除
+      dels.push(clonedNode);
       return;
     }
 
-    // eslint-disable-next-line no-param-reassign
     clonedNode.boxLocal = sourceNode.boxLocal;
+
     cloneLookup.set(sourceNode, clonedNode);
 
-    // eslint-disable-next-line no-param-reassign
     if (preserveUUIDs) clonedNode.uuid = sourceNode.uuid;
+
     cloneUUIDLookup.set(sourceNode.uuid, clonedNode.uuid);
 
-    // === Mesh / 材质 ===
     if (sourceNode.isMesh) {
       ObjectUtils.utilsTraverseMaterial(sourceNode.material, mtl =>
         setCloneMaterialLookup(cloneMaterialLookup, mtl)
       );
-
       ObjectUtils.utilsTraverseMaterial(clonedNode.material, (mtl, i) => {
         if (cloneMaterialLookup.has(mtl)) {
           const clonedMtl = cloneMaterialLookup.get(mtl);
-          // eslint-disable-next-line no-param-reassign
           if (i !== undefined) clonedNode.material[i] = clonedMtl;
-          // eslint-disable-next-line no-param-reassign
           else clonedNode.material = clonedMtl;
         }
       });
 
-      // eslint-disable-next-line no-param-reassign
       clonedNode._parent = clonedNode.parent;
       clonedNode._getDefaultMaterial?.();
     }
 
-    // === SkinnedMesh ===
+    // -----------------------------
+    // ⭐ SkinnedMesh 推迟到第二遍处理
+    // -----------------------------
     if (sourceNode.isSkinnedMesh) {
-      const sourceBones = sourceNode.skeleton.bones;
-
-      // eslint-disable-next-line no-param-reassign
-      clonedNode.skeleton = sourceNode.skeleton.clone();
-      // eslint-disable-next-line no-param-reassign
-      clonedNode.skeleton.bones = sourceBones.map(sourceBone => {
-        const boneClone = cloneLookup.get(sourceBone);
-        if (!boneClone)
-          throw new Error('所需的骨骼不是给定对象的后代。');
-        return boneClone;
-      });
-
-      clonedNode.bind(clonedNode.skeleton, sourceNode.bindMatrix);
+      skinnedToFix.push([sourceNode, clonedNode]);
     }
 
-    // === 动画 ===
-    // if (sourceNode.animations) {
-    //   clonedNode.animations = sourceNode.animations.map(animationClip =>
-    //     cloneAnimationClip(animationClip, cloneUUIDLookup)
-    //   );
-    // }
   });
 
-  // eslint-disable-next-line no-restricted-syntax
+  // 清除 ignoreTraverse 的节点
   for (const node of dels) {
-    if (node.removeFromParent) node.removeFromParent();
+    node.removeFromParent?.();
+  }
+
+  // 第二遍：修复 SkinnedMesh（此时所有 bones 已进入 cloneLookup）
+  for (const [sourceNode, clonedNode] of skinnedToFix) {
+    const sourceBones = sourceNode.skeleton.bones;
+
+    const newSkeleton = sourceNode.skeleton.clone();
+    newSkeleton.bones = sourceBones.map(sourceBone => {
+      const boneClone = cloneLookup.get(sourceBone);
+      if (!boneClone) {
+        throw new Error(`骨骼 ${sourceBone.name} 不是 source 的后代，无法克隆`);
+      }
+      return boneClone;
+    });
+
+    clonedNode.skeleton = newSkeleton;
+    clonedNode.bind(newSkeleton, sourceNode.bindMatrix);
   }
 
   cloneLookup.clear();
@@ -193,3 +193,4 @@ export default function cloneObject3D(source, preserveUUIDs) {
 
   return clone;
 }
+
