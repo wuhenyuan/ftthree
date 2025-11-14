@@ -181,47 +181,47 @@ setTimeout(() => {
             scale: { min: 1.15, max: 1.45 }
           },
           lod: {
-            impostorDistance: 400,
+            impostorDistance: 100,
             hysteresis: 2
           }
-        },
-        grass: {
-          presets: ['GrassCluster'],
-          scatter: {
-            enabled: true,
-            count: targetClusterCount, // 目标簇数量
-            radius: Math.max(fixedAreaWidth, fixedAreaHeight) * 2.5, // 簇半径
-            minRadius: 0,
-            seed: 1337,
-            rotation: 'randomY',
-            scale: { min: 2.85, max: 3.15 },
-            distribution: 'rect',
-            areaSize: {
-              width: fixedAreaWidth, // 区域宽度
-              height: fixedAreaHeight // 区域高度
-            },
-            origin: {
-              x: 0,
-              y: 0,
-              z: 0
-            }
-          },
-          visibility: {
-            bvhMargin: 0.2 // 可见性边界框扩展量
-          },
-          lod: {
-            impostorDistance: 130,
-            hysteresis: 5
-          },
-          impostor: {
-            spritesPerSide: 24, // 每边草叶数量
-            textureSize: 4096, // 纹理大小
-            alphaClamp: 0.18, // 透明度裁剪
-            useHemiOctahedron: true, // 使用八面体
-            cameraFactor: 1.1, // 相机因子
-            baseMaterial: THREE.MeshStandardMaterial // 基础材质
-          }
         }
+        // grass: {
+        //   presets: ['GrassCluster'],
+        //   scatter: {
+        //     enabled: true,
+        //     count: targetClusterCount, // 目标簇数量
+        //     radius: Math.max(fixedAreaWidth, fixedAreaHeight) * 2.5, // 簇半径
+        //     minRadius: 0,
+        //     seed: 1337,
+        //     rotation: 'randomY',
+        //     scale: { min: 2.85, max: 3.15 },
+        //     distribution: 'rect',
+        //     areaSize: {
+        //       width: fixedAreaWidth, // 区域宽度
+        //       height: fixedAreaHeight // 区域高度
+        //     },
+        //     origin: {
+        //       x: 0,
+        //       y: 0,
+        //       z: 0
+        //     }
+        //   },
+        //   visibility: {
+        //     bvhMargin: 0.2 // 可见性边界框扩展量
+        //   },
+        //   lod: {
+        //     impostorDistance: 130,
+        //     hysteresis: 5
+        //   },
+        //   impostor: {
+        //     spritesPerSide: 24, // 每边草叶数量
+        //     textureSize: 4096, // 纹理大小
+        //     alphaClamp: 0.18, // 透明度裁剪
+        //     useHemiOctahedron: true, // 使用八面体
+        //     cameraFactor: 1.1, // 相机因子
+        //     baseMaterial: THREE.MeshStandardMaterial // 基础材质
+        //   }
+        // }
       }
     }
   });

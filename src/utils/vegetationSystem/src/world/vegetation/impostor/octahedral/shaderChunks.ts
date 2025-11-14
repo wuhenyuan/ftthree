@@ -90,7 +90,7 @@ vec2 projectToPlaneUV(vec3 normal, vec3 tangent, vec3 bitangent, vec3 cameraPosi
 export const impostorVertex = /* glsl */`
 vec2 spritesMinusOne = vec2(spritesPerSide - 1.0);
 
-#if defined USE_INSTANCING || defined USE_INSTANCING_INDIRECT
+#if defined USE_INSTANCING || defined USE_EZ_INSTANCING_INDIRECT
 mat4 instanceMatrix2 = instanceMatrix * transform;
 
 vec3 cameraPosLocal = (inverse(instanceMatrix2 * modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
@@ -129,7 +129,7 @@ vSpriteUV3 = projectToPlaneUV(spriteNormal3, planeX3, planeY3, cameraPosLocal, v
 
 vec4 mvPosition = vec4(projectedVertex, 1.0);
 
-#if defined USE_INSTANCING || defined USE_INSTANCING_INDIRECT
+#if defined USE_INSTANCING || defined USE_EZ_INSTANCING_INDIRECT
     mvPosition = instanceMatrix2 * mvPosition;
 #endif
 

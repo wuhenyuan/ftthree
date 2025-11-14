@@ -399,9 +399,40 @@ export class InstancedMesh2<
     shader.instancing = false;
 
     shader.defines ??= {};
-    shader.defines['USE_INSTANCING_INDIRECT'] = '';
+    shader.defines['USE_EZ_INSTANCING_INDIRECT'] = '';
 
     shader.uniforms.matricesTexture = { value: this.matricesTexture };
+
+    const parsInclude = '#include <instanced_pars_vertex>';
+    if (!shader.vertexShader.includes(parsInclude)) {
+      if (shader.vertexShader.includes('#include <common>')) {
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${parsInclude}`);
+      } else {
+        shader.vertexShader = `${parsInclude}\n${shader.vertexShader}`;
+      }
+    }
+
+    const normalsInclude = '#define EZ_INSTANCED_VERTEX_STAGE_NORMALS\n#include <instanced_vertex>\n#undef EZ_INSTANCED_VERTEX_STAGE_NORMALS';
+    if (!shader.vertexShader.includes('EZ_INSTANCED_VERTEX_STAGE_NORMALS')) {
+      if (shader.vertexShader.includes('#include <defaultnormal_vertex>')) {
+        shader.vertexShader = shader.vertexShader.replace('#include <defaultnormal_vertex>', `${normalsInclude}\n#include <defaultnormal_vertex>`);
+      } else if (shader.vertexShader.includes('#include <skinnormal_vertex>')) {
+        shader.vertexShader = shader.vertexShader.replace('#include <skinnormal_vertex>', `#include <skinnormal_vertex>\n${normalsInclude}`);
+      } else if (shader.vertexShader.includes('#include <beginnormal_vertex>')) {
+        shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${normalsInclude}`);
+      }
+    }
+
+    const positionInclude = '#define EZ_INSTANCED_VERTEX_STAGE_POSITION\n#include <instanced_vertex>\n#undef EZ_INSTANCED_VERTEX_STAGE_POSITION';
+    if (!shader.vertexShader.includes('EZ_INSTANCED_VERTEX_STAGE_POSITION')) {
+      if (shader.vertexShader.includes('#include <project_vertex>')) {
+        shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `${positionInclude}\n#include <project_vertex>`);
+      } else if (shader.vertexShader.includes('#include <displacementmap_vertex>')) {
+        shader.vertexShader = shader.vertexShader.replace('#include <displacementmap_vertex>', `#include <displacementmap_vertex>\n${positionInclude}`);
+      } else if (shader.vertexShader.includes('void main() {')) {
+        shader.vertexShader = shader.vertexShader.replace('void main() {', `${positionInclude}\nvoid main() {`);
+      }
+    }
 
     if (this.uniformsTexture) {
       shader.uniforms.uniformsTexture = { value: this.uniformsTexture };
