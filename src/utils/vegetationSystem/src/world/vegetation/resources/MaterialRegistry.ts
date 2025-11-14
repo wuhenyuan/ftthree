@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { getBarkTexture, getLeafTexture } from '../../../../lib/textures.js';
 import { createGrassMaterial } from '../grass/GrassStandard';
+import { applyWindBending } from '../shader/applyWindBending';
 import type { MaterialDescriptor } from './types';
 
 type ExtendedPhongMaterial = THREE.MeshPhongMaterial & { roughnessMap?: THREE.Texture | null };
@@ -88,6 +89,10 @@ function createMaterial(descriptor: MaterialDescriptor): THREE.Material {
       }
 
       mat.userData = { ...mat.userData, __shared: true, descriptorId: descriptor.id };
+      applyWindBending(mat, {
+        weight: descriptor.params.windWeight ?? 0,
+        intensity: descriptor.params.windIntensity ?? descriptor.params.windWeight ?? 0,
+      });
       return mat;
     }
     case 'leaf': {
@@ -119,6 +124,10 @@ function createMaterial(descriptor: MaterialDescriptor): THREE.Material {
       }
 
       mat.userData = { ...mat.userData, __shared: true, descriptorId: descriptor.id };
+      applyWindBending(mat, {
+        weight: descriptor.params.windWeight ?? 1,
+        intensity: descriptor.params.windIntensity ?? descriptor.params.windWeight ?? 1,
+      });
       return mat;
     }
     case 'grass': {

@@ -152,12 +152,11 @@ window.ftApp = app;
 // });
 
 // 草地配置参数（全局）- 固定区域模式
-const numGrassBlades = 5000; // 草叶总数
-const fixedAreaWidth = 200.0; // 固定区域宽度
-const fixedAreaHeight = 200.0; // 固定区域高度
-const GRASS_COLOR = new THREE.Color('#4a552c'); // 草地颜色（深绿）
-const BASE_DENSITY_PER_SQM = 2.5; // 每平方米草叶数量
-const BLADES_PER_CLUSTER = 48; // 每簇草叶数量
+const numGrassBlades = 10000; // 草叶总数
+const fixedAreaWidth = 400.0; // 固定区域宽度
+const fixedAreaHeight = 400.0; // 固定区域高度
+const BASE_DENSITY_PER_SQM = 5.0; // 每平方米草叶数量
+const BLADES_PER_CLUSTER = 96; // 每簇草叶数量
 
 const bladesPerCluster = BLADES_PER_CLUSTER; //
 const areaBlades = Math.ceil(BASE_DENSITY_PER_SQM * fixedAreaWidth * fixedAreaHeight);
@@ -174,54 +173,54 @@ setTimeout(() => {
         trees: {
           scatter: {
             enabled: true,
-            count: 5000,
-            radius: 2000,
-            minRadius: 50,
+            count: 10000,
+            radius: 10000,
+            minRadius: 200,
             seed: 1317,
             scale: { min: 1.15, max: 1.45 }
           },
           lod: {
-            impostorDistance: 800,
+            impostorDistance: 1500,
             hysteresis: 2
           }
+        },
+        grass: {
+          presets: ['GrassCluster'],
+          scatter: {
+            enabled: true,
+            count: targetClusterCount, // 目标簇数量
+            radius: Math.max(fixedAreaWidth, fixedAreaHeight) * 2.5, // 簇半径
+            minRadius: 0,
+            seed: 1337,
+            rotation: 'randomY',
+            scale: { min: 2.85, max: 3.15 },
+            distribution: 'rect',
+            areaSize: {
+              width: fixedAreaWidth, // 区域宽度
+              height: fixedAreaHeight // 区域高度
+            },
+            origin: {
+              x: 0,
+              y: 0,
+              z: 0
+            }
+          },
+          visibility: {
+            bvhMargin: 0 // 可见性边界框扩展量
+          },
+          lod: {
+            impostorDistance: 0,
+            hysteresis: 0
+          },
+          impostor: {
+            spritesPerSide: 24, // 每边草叶数量
+            textureSize: 2048, // 纹理大小
+            alphaClamp: 0.38, // 透明度裁剪
+            useHemiOctahedron: false, // 使用八面体
+            cameraFactor: 1.2 // 相机因子
+            // baseMaterial: THREE.MeshStandardMaterial // 基础材质
+          }
         }
-        // grass: {
-        //   presets: ['GrassCluster'],
-        //   scatter: {
-        //     enabled: true,
-        //     count: targetClusterCount, // 目标簇数量
-        //     radius: Math.max(fixedAreaWidth, fixedAreaHeight) * 2.5, // 簇半径
-        //     minRadius: 0,
-        //     seed: 1337,
-        //     rotation: 'randomY',
-        //     scale: { min: 2.85, max: 3.15 },
-        //     distribution: 'rect',
-        //     areaSize: {
-        //       width: fixedAreaWidth, // 区域宽度
-        //       height: fixedAreaHeight // 区域高度
-        //     },
-        //     origin: {
-        //       x: 0,
-        //       y: 0,
-        //       z: 0
-        //     }
-        //   },
-        //   visibility: {
-        //     bvhMargin: 0.2 // 可见性边界框扩展量
-        //   },
-        //   lod: {
-        //     impostorDistance: 130,
-        //     hysteresis: 5
-        //   },
-        //   impostor: {
-        //     spritesPerSide: 24, // 每边草叶数量
-        //     textureSize: 4096, // 纹理大小
-        //     alphaClamp: 0.18, // 透明度裁剪
-        //     useHemiOctahedron: true, // 使用八面体
-        //     cameraFactor: 1.1, // 相机因子
-        //     baseMaterial: THREE.MeshStandardMaterial // 基础材质
-        //   }
-        // }
       }
     }
   });

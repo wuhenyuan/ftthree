@@ -20,6 +20,8 @@ import type {
   TemplateLODEntry,
   TemplateImpostorDescriptor,
 } from './types';
+//@ts-ignore
+import grassTexture from '../../../../../../assets/texture/grass.jpg';
 
 // ============================================================
 // 接口定义
@@ -54,7 +56,7 @@ function slugifyPreset(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, '_');
 }
 
-const GRASS_TEXTURE_URL = '/reality/world/grass.jpg';
+const GRASS_TEXTURE_URL = grassTexture;
 let grassTexturePromise: Promise<THREE.Texture> | null = null;
 const grassTextureLoader = new THREE.TextureLoader();
 
@@ -408,7 +410,7 @@ export default class TemplateCache {
     }
 
     const slug = slugifyPreset(options.preset);
-    const grassColor = new THREE.Color('#4a552c');
+    const grassColor = new THREE.Color('#415428');
     const grassTexture = await loadGrassTexture();
     const template = createGrassClusterTemplate({
       grassColor,
