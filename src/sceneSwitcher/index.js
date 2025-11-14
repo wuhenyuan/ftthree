@@ -35,6 +35,19 @@ export default class SceneSwitcher {
   async switchScene(profile, isParkScene) {
     const tasks = [];
 
+    // 获取当前时间
+    const now = new Date();
+
+    // 使用toLocaleTimeString方法获取时分秒（这会根据你的系统语言设置自动格式化）
+    const timeString = now.toLocaleTimeString();
+
+    // 打印当前时分秒
+    console.log(`当前时间：${timeString}`);
+    // this.app.scene.environmentIntensity = profile.environment.envMap.environmentIntensity;
+    // this.app.initEnvironment(profile.environment.envMap);
+
+
+    const appEnabled = this.app.enabled;
     this.app.enabled = false;
 
     // 是否园区场景
@@ -52,6 +65,10 @@ export default class SceneSwitcher {
 
     if (profile?.environment?.lights) {
       this.app.initLights(profile.environment.lights);
+    }
+
+    if (profile.environment.envMap) {
+      this.app.initEnvironment(profile.environment.envMap);
     }
 
     if (profile?.environment?.camera) {
@@ -98,7 +115,7 @@ export default class SceneSwitcher {
     this.app.objectManger.layer._skipDisposeGeommetry = this.loading;
     this.app.events.emitSceneInitializedEvent();
 
-    this.app.enabled = true;
+    this.app.enabled = appEnabled;
   
     this.app.events.emitSceneLoadingEvent(1, true);
 

@@ -47,7 +47,7 @@ export default class SceneModelSwitcher {
       };
 
       models.forEach(el => {
-        if (el.type === `dxfModel`) {
+        if (el.type === `dxfModel` || el.type === `humanModel`) {
           this.owner.app.currentCount++;
           return;
         }
