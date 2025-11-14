@@ -181,7 +181,7 @@ setTimeout(() => {
             scale: { min: 1.15, max: 1.45 }
           },
           lod: {
-            impostorDistance: 100,
+            impostorDistance: 200,
             hysteresis: 2
           }
         }

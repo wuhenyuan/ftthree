@@ -13,7 +13,7 @@ export interface CreateTextureAtlasParams {
 }
 
 export interface TextureAtlas {
-  renderTarget: THREE.WebGLRenderTarget;
+  renderTarget: THREE.WebGLRenderTarget | THREE.WebGLMultipleRenderTargets;
   albedo: THREE.Texture;
   normalDepth: THREE.Texture;
   orm: THREE.Texture;
@@ -27,6 +27,7 @@ const sharedCoords = new THREE.Vector2();
 const sharedClearColor = new THREE.Color();
 
 const MATERIAL_STORE_KEY = 'octahedral_originalMaterial';
+const ATLAS_TARGET_COUNT = 3;
 
 export function createTextureAtlas(params: CreateTextureAtlasParams): TextureAtlas {
   const { renderer, target, useHemiOctahedron } = params;
@@ -46,7 +47,7 @@ export function createTextureAtlas(params: CreateTextureAtlasParams): TextureAtl
   const boundingSphere = computeObjectBoundingSphere(target, sharedSphere, true);
   updateCamera(boundingSphere, cameraFactor);
 
-  const { renderTarget, oldState } = setupRenderer(renderer, atlasSize);
+  const { renderTarget, textures, oldState } = setupRenderer(renderer, atlasSize);
   overrideTargetMaterial(target);
 
   let caughtError: unknown;
@@ -80,9 +81,9 @@ export function createTextureAtlas(params: CreateTextureAtlasParams): TextureAtl
 
   return {
     renderTarget,
-    albedo: renderTarget.textures[0],
-    normalDepth: renderTarget.textures[1],
-    orm: renderTarget.textures[2],
+    albedo: textures[0],
+    normalDepth: textures[1],
+    orm: textures[2],
   };
 }
 
@@ -144,7 +145,13 @@ interface RendererState {
   viewport: THREE.Vector4;
 }
 
-function setupRenderer(renderer: THREE.WebGLRenderer, atlasSize: number): { renderTarget: THREE.WebGLRenderTarget; oldState: RendererState } {
+interface SetupRendererResult {
+  renderTarget: THREE.WebGLRenderTarget | THREE.WebGLMultipleRenderTargets;
+  textures: THREE.Texture[];
+  oldState: RendererState;
+}
+
+function setupRenderer(renderer: THREE.WebGLRenderer, atlasSize: number): SetupRendererResult {
   const oldState: RendererState = {
     renderTarget: renderer.getRenderTarget(),
     scissorTest: renderer.getScissorTest(),
@@ -158,31 +165,33 @@ function setupRenderer(renderer: THREE.WebGLRenderer, atlasSize: number): { rend
   renderer.getScissor(sharedScissor);
   renderer.getViewport(sharedViewport);
 
-  const renderTarget = new THREE.WebGLRenderTarget(atlasSize, atlasSize, {
-    count: 3,
-    generateMipmaps: true,
-  });
+  const renderTarget = createAtlasRenderTarget(atlasSize);
+  const textures = getRenderTargetTextures(renderTarget);
+
+  if (textures.length < ATLAS_TARGET_COUNT) {
+    throw new Error('createTextureAtlas: multiple render targets are not supported by this three.js build.');
+  }
 
   const albedoIndex = 0;
   const normalDepthIndex = 1;
   const ormIndex = 2;
 
-  renderTarget.textures[albedoIndex].minFilter = THREE.LinearMipmapLinearFilter;
-  renderTarget.textures[albedoIndex].magFilter = THREE.LinearFilter;
-  renderTarget.textures[albedoIndex].type = THREE.UnsignedByteType;
+  textures[albedoIndex].minFilter = THREE.LinearMipmapLinearFilter;
+  textures[albedoIndex].magFilter = THREE.LinearFilter;
+  textures[albedoIndex].type = THREE.UnsignedByteType;
   // 使用 LinearSRGBColorSpace，与参考项目保持一致
   // 烘焙 shader 中的 linearToOutputTexel 会转换到正确的颜色空间
-  renderTarget.textures[albedoIndex].colorSpace = THREE.LinearSRGBColorSpace;
+  textures[albedoIndex].colorSpace = THREE.LinearSRGBColorSpace;
 
-  renderTarget.textures[normalDepthIndex].minFilter = THREE.NearestMipMapNearestFilter;
-  renderTarget.textures[normalDepthIndex].magFilter = THREE.NearestFilter;
-  renderTarget.textures[normalDepthIndex].type = THREE.UnsignedByteType;
-  renderTarget.textures[normalDepthIndex].colorSpace = THREE.LinearSRGBColorSpace;
+  textures[normalDepthIndex].minFilter = THREE.NearestMipMapNearestFilter;
+  textures[normalDepthIndex].magFilter = THREE.NearestFilter;
+  textures[normalDepthIndex].type = THREE.UnsignedByteType;
+  textures[normalDepthIndex].colorSpace = THREE.LinearSRGBColorSpace;
 
-  renderTarget.textures[ormIndex].minFilter = THREE.LinearMipmapLinearFilter;
-  renderTarget.textures[ormIndex].magFilter = THREE.LinearFilter;
-  renderTarget.textures[ormIndex].type = THREE.UnsignedByteType;
-  renderTarget.textures[ormIndex].colorSpace = THREE.LinearSRGBColorSpace;
+  textures[ormIndex].minFilter = THREE.LinearMipmapLinearFilter;
+  textures[ormIndex].magFilter = THREE.LinearFilter;
+  textures[ormIndex].type = THREE.UnsignedByteType;
+  textures[ormIndex].colorSpace = THREE.LinearSRGBColorSpace;
 
   renderer.setRenderTarget(renderTarget);
   renderer.setScissorTest(true);
@@ -190,7 +199,7 @@ function setupRenderer(renderer: THREE.WebGLRenderer, atlasSize: number): { rend
   renderer.setClearAlpha(0);
   renderer.setClearColor(0x000000, 0);
 
-  return { renderTarget, oldState };
+  return { renderTarget, textures, oldState };
 }
 
 function restoreRenderer(renderer: THREE.WebGLRenderer, state: RendererState): void {
@@ -200,6 +209,34 @@ function restoreRenderer(renderer: THREE.WebGLRenderer, state: RendererState): v
   renderer.setScissor(state.scissor.x, state.scissor.y, state.scissor.z, state.scissor.w);
   renderer.setPixelRatio(state.pixelRatio);
   renderer.setClearColor(state.clearColor, state.clearAlpha);
+}
+
+function createAtlasRenderTarget(atlasSize: number): THREE.WebGLRenderTarget | THREE.WebGLMultipleRenderTargets {
+  const multiCtor = (THREE as unknown as { WebGLMultipleRenderTargets?: typeof THREE.WebGLMultipleRenderTargets })
+    .WebGLMultipleRenderTargets;
+
+  if (typeof multiCtor === 'function') {
+    return new multiCtor(atlasSize, atlasSize, ATLAS_TARGET_COUNT, { generateMipmaps: true });
+  }
+
+  // 老版本 three.js 只能退化为单 render target，渲染时会在上层抛错提示不支持多渲染目标
+  return new THREE.WebGLRenderTarget(atlasSize, atlasSize, { generateMipmaps: true });
+}
+
+function getRenderTargetTextures(
+  renderTarget: THREE.WebGLRenderTarget | THREE.WebGLMultipleRenderTargets
+): THREE.Texture[] {
+  const rt = renderTarget as any;
+
+  if (Array.isArray(rt.textures)) {
+    return rt.textures as THREE.Texture[];
+  }
+
+  if (Array.isArray(rt.texture)) {
+    return rt.texture as THREE.Texture[];
+  }
+
+  return rt.texture ? [rt.texture as THREE.Texture] : [];
 }
 
 type SupportedSourceMaterial = THREE.MeshStandardMaterial | THREE.MeshPhongMaterial | THREE.MeshBasicMaterial;
