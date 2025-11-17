@@ -120,6 +120,7 @@ const ProxyMappingType = {
   projectVideo: 'ProjectVideo',
   guassianSplat: 'GaussianSplattingV2',
   gaussianSplattingV2: 'GaussianSplattingV2',
+  vegetation: 'Vegetation',
   rectAreaLight: 'RectAreaLight',
   twinIcon: 'TwinIcon',
   twinPanelIcon: 'TwinPanelIcon',
@@ -184,7 +185,8 @@ const NodeMappingType = {
   barHeatMap: 'BarHeatMap',
   periodictable: 'Periodictable',
   weather2: 'Weather2',
-  PolygonFace: 'PolygonFace'
+  PolygonFace: 'PolygonFace',
+  vegetation: 'Vegetation'
 };
 
 /**

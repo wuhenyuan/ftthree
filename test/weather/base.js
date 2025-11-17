@@ -10,7 +10,6 @@ import App from '../../src/App/App';
 import config from './config/gtaoConfig.js';
 import * as THREE from 'three';
 // eslint-disable-next-line import/no-named-as-default
-import VegetationSystem from '../../src/utils/vegetationSystem/src/VegetationSystem';
 // import config from './config/gtaoConfig2.js';
 // import config from './config/gtaoConfig3.js';
 // import config from './config/gtaoConfig4.js';
@@ -158,88 +157,159 @@ const fixedAreaHeight = 400.0; // 固定区域高度
 const BASE_DENSITY_PER_SQM = 5.0; // 每平方米草叶数量
 const BLADES_PER_CLUSTER = 96; // 每簇草叶数量
 
-const bladesPerCluster = BLADES_PER_CLUSTER; //
-const areaBlades = Math.ceil(BASE_DENSITY_PER_SQM * fixedAreaWidth * fixedAreaHeight);
-const estimatedBlades = Math.max(1, Math.max(numGrassBlades, areaBlades));
-const targetClusterCount = Math.max(1, Math.ceil(estimatedBlades / bladesPerCluster));
-let vegetationSystem;
+const bladesPerCluster = BLADES_PER_CLUSTER; // 每簇草叶数量
+const areaBlades = Math.ceil(BASE_DENSITY_PER_SQM * fixedAreaWidth * fixedAreaHeight); // 区域草叶总数
+const estimatedBlades = Math.max(1, Math.max(numGrassBlades, areaBlades)); // 估算草叶总数
+const targetClusterCount = Math.max(1, Math.ceil(estimatedBlades / bladesPerCluster)); // 目标草簇数量
+const SHARED_VEGETATION_KEY = 'demo-shared-veg'; // 共享植被系统Key
+const vegetationProxies = []; // 已创建植被代理列表
 
-setTimeout(() => {
-  vegetationSystem = new VegetationSystem({
-    app,
-    config: {
-      enableMetrics: true, // 启用性能指标
-      layers: {
-        trees: {
-          scatter: {
-            enabled: true,
-            count: 10000,
-            radius: 10000,
-            minRadius: 200,
-            seed: 1317,
-            scale: { min: 1.15, max: 1.45 }
-          },
-          lod: {
-            impostorDistance: 1500,
-            hysteresis: 2
-          }
+const baseVegetationSystemConfig = {
+  // 下面是默认配置, 如某个layer没传下面的配置项, 会使用默认配置
+  // sharedKey: SHARED_VEGETATION_KEY,
+  // enableMetrics: true,
+  // presets: [],
+  // scatter: {
+  //   enabled: true,
+  //   count: 5000,
+  //   radius: 1000,
+  //   minRadius: 50,
+  //   seed: 1,
+  //   scale: { min: 1, max: 1 },
+  //   rotation: 'randomY',
+  //   distribution: 'disk',
+  //   areaSize: undefined,
+  //   origin: { x: 0, y: 0, z: 0 }
+  // },
+  // visibility: {
+  //   bvhMargin: 0
+  // },
+  // lod: {
+  //   impostorDistance: 0,
+  //   hysteresis: 30
+  // },
+  // impostor: {
+  //   spritesPerSide: 24,
+  //   textureSize: 2048,
+  //   alphaClamp: 0.12,
+  //   useHemiOctahedron: true,
+  //   cameraFactor: 1.0
+  // },
+  layers: {
+    trees: {
+      presets: [],
+      scatter: {
+        enabled: true,
+        count: 10000,
+        radius: 10000,
+        minRadius: 200,
+        seed: 1317,
+        scale: { min: 1.15, max: 1.45 },
+        rotation: 'randomY',
+        distribution: 'disk',
+        areaSize: undefined,
+        origin: { x: 0, y: 0, z: 0 }
+      },
+      visibility: { 
+        bvhMargin: 0
+      },
+      lod: {
+        impostorDistance: 1500,
+        hysteresis: 2
+      },
+      impostor: {
+        spritesPerSide: 24, // 每边精灵数量
+        textureSize: 2048,
+        alphaClamp: 0.12,
+        useHemiOctahedron: true,
+        cameraFactor: 1.0
+      }
+    },
+    grass: {
+      presets: ['GrassCluster'],
+      scatter: {
+        enabled: true,
+        count: targetClusterCount,
+        radius: Math.max(fixedAreaWidth, fixedAreaHeight) * 2.5,
+        minRadius: 0,
+        seed: 1337,
+        rotation: 'randomY',
+        scale: { min: 2.85, max: 3.15 },
+        distribution: 'rect',
+        areaSize: {
+          width: fixedAreaWidth,
+          height: fixedAreaHeight
         },
-        grass: {
-          presets: ['GrassCluster'],
-          scatter: {
-            enabled: true,
-            count: targetClusterCount, // 目标簇数量
-            radius: Math.max(fixedAreaWidth, fixedAreaHeight) * 2.5, // 簇半径
-            minRadius: 0,
-            seed: 1337,
-            rotation: 'randomY',
-            scale: { min: 2.85, max: 3.15 },
-            distribution: 'rect',
-            areaSize: {
-              width: fixedAreaWidth, // 区域宽度
-              height: fixedAreaHeight // 区域高度
-            },
-            origin: {
-              x: 0,
-              y: 0,
-              z: 0
-            }
-          },
-          visibility: {
-            bvhMargin: 0 // 可见性边界框扩展量
-          },
-          lod: {
-            impostorDistance: 0,
-            hysteresis: 0
-          },
-          impostor: {
-            spritesPerSide: 24, // 每边草叶数量
-            textureSize: 2048, // 纹理大小
-            alphaClamp: 0.38, // 透明度裁剪
-            useHemiOctahedron: false, // 使用八面体
-            cameraFactor: 1.2 // 相机因子
-            // baseMaterial: THREE.MeshStandardMaterial // 基础材质
-          }
+        origin: {
+          x: 0,
+          y: 0,
+          z: 0
         }
+      },
+      visibility: {
+        bvhMargin: 0
+      },
+      lod: {
+        impostorDistance: 0,
+        hysteresis: 0
+      },
+      impostor: {
+        spritesPerSide: 24,
+        textureSize: 2048,
+        alphaClamp: 0.38,
+        useHemiOctahedron: false,
+        cameraFactor: 1.2
       }
     }
-  });
+  }
+};
 
-  setTimeout(() => {
-    vegetationSystem.init();
-    window.vegetationSystem = vegetationSystem;
-  }, 2000);
+const cloneVegetationConfig = origin => {
+  const config = JSON.parse(JSON.stringify(baseVegetationSystemConfig));
+  config.sharedKey = SHARED_VEGETATION_KEY;
+  if (origin) {
+    config.layers.grass.scatter.origin = origin;
+  }
+  return config;
+};
+
+const handleVegetationReady = proxy => {
+  vegetationProxies.push(proxy);
+  window.vegetationProxies = vegetationProxies;
+  if (!window.vegetationProxy) window.vegetationProxy = proxy;
+  window.vegetationSystem = proxy.system;
+};
+
+const vegetationParams = {
+  id: 'vegetation-demo', // proxy 唯一标识
+  name: 'Vegetation Demo', // 场景显示名称
+  type: 'vegetation', // 对应 VegetationProxy
+  sharedKey: SHARED_VEGETATION_KEY, // 可与系统层级共享缓存
+  systemConfig: cloneVegetationConfig({ x: 0, y: 0, z: 0 }), // 具体植被配置
+  complete: handleVegetationReady // 加载完成回调
+};
+
+const vegetationParamsB = {
+  id: 'vegetation-demo-b',
+  name: 'Vegetation Demo B',
+  type: 'vegetation',
+  sharedKey: SHARED_VEGETATION_KEY,
+  systemConfig: cloneVegetationConfig({ x: 0, y: 0, z: 0 }),
+  complete: handleVegetationReady
+};
+
+setTimeout(() => {
+  app.objects.create(vegetationParams);
+  // app.objects.create(vegetationParamsB);
 }, 5000);
-const clock = new THREE.Clock();
 
 const update = () => {
   stats.update();
 
-  if (vegetationSystem) {
-    const delta = clock.getDelta();
-    vegetationSystem.update(delta);
+  const activeProxy = vegetationProxies.find(item => item.system?.initialized);
+  if (activeProxy) {
     // if (vegetationFeature.enableMetrics) {
-    //   const stats2 = vegetationSystem.getStats();
+    //   const stats2 = activeProxy.system.getStats();
     //   window.__VEGETATION_STATS__ = stats2;
 
     //   vegetationStatsView.instanceCount = stats2.instanceCount;

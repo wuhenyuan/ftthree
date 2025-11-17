@@ -14,14 +14,64 @@ import ResourceManager from './resources/ResourceManager';
 import ScatterManager from './scatter/ScatterManager';
 import InstancedMeshAdapter from './instancing/InstancedMeshAdapter';
 
+const sharedTemplateCaches = new WeakMap();
 
+/**
+ * Acquire a shared TemplateCache for the given app and key.
+ *  @param {Object} app - The application instance.
+ *  @param {string} key - The shared cache key.
+ *  @returns {Object|null} The shared TemplateCache entry or null if not found.
+ */
+function acquireSharedTemplateCache(app, key) {
+  if (!app || !key) {
+    return null;
+  }
+  let map = sharedTemplateCaches.get(app);
+  if (!map) {
+    map = new Map();
+    sharedTemplateCaches.set(app, map);
+  }
+  let entry = map.get(key);
+  if (!entry) {
+    entry = { cache: new TemplateCache(), refCount: 0 };
+    map.set(key, entry);
+  }
+  entry.refCount += 1;
+  return entry;
+}
 
+function releaseSharedTemplateCache(app, key) {
+  if (!app || !key) {
+    return;
+  }
+  const map = sharedTemplateCaches.get(app);
+  if (!map) {
+    return;
+  }
+  const entry = map.get(key);
+  if (!entry) {
+    return;
+  }
+  entry.refCount -= 1;
+  if (entry.refCount <= 0) {
+    if (entry.cache?.clear) {
+      entry.cache.clear();
+    }
+    map.delete(key);
+  }
+}
 
-export class VegetationSystem {
+export default class VegetationSystem {
   app;
   config;
   templateCache;
   renderer;
+  sceneOverride;
+  cameraOverride;
+  rendererOverride;
+  sharedCacheKey;
+  sharedCacheEntry;
+  ownsTemplateCache;
 
   layerStates = new Map();
   layerOrder = [];
@@ -38,14 +88,30 @@ export class VegetationSystem {
     lod0Count: 0,
     lod2Count: 0,
     lastFrameTime: 0,
-    layers: {},
+    layers: {}
   };
 
   constructor(options) {
     this.app = options.app;
     this.config = { ...(options.config ?? {}) };
+    this.sceneOverride = options.scene ?? null;
+    this.cameraOverride = options.camera ?? null;
+    this.rendererOverride = options.renderer ?? null;
 
-    this.templateCache = new TemplateCache();
+    this.sharedCacheKey = options.sharedCacheKey;
+    this.sharedCacheEntry = null;
+    this.ownsTemplateCache = false;
+
+    if (options.templateCache) {
+      this.templateCache = options.templateCache;
+    } else if (this.sharedCacheKey) {
+      this.sharedCacheEntry = acquireSharedTemplateCache(this.app, this.sharedCacheKey);
+      this.templateCache = this.sharedCacheEntry?.cache ?? new TemplateCache();
+      this.ownsTemplateCache = !this.sharedCacheEntry;
+    } else {
+      this.templateCache = new TemplateCache();
+      this.ownsTemplateCache = true;
+    }
     const renderer = this.getRenderer();
     if (!renderer) {
       throw new Error('[VegetationSystem] Renderer is required for impostor generation.');
@@ -86,11 +152,17 @@ export class VegetationSystem {
     }
 
     const scene = this.getScene();
-    this.layerStates.forEach((layer) => this.disposeLayer(layer, scene ?? undefined, true));
+    this.layerStates.forEach(layer => this.disposeLayer(layer, scene ?? undefined, true));
     this.layerStates.clear();
     this.layerOrder = [];
 
-    this.templateCache.clear();
+    if (this.ownsTemplateCache && this.templateCache) {
+      this.templateCache.clear();
+    }
+    if (this.sharedCacheEntry) {
+      releaseSharedTemplateCache(this.app, this.sharedCacheKey);
+      this.sharedCacheEntry = null;
+    }
 
     this.elapsedTime = 0;
     this.statsUpdateTimer = 0;
@@ -103,7 +175,7 @@ export class VegetationSystem {
       lod0Count: 0,
       lod2Count: 0,
       lastFrameTime: 0,
-      layers: {},
+      layers: {}
     };
   }
 
@@ -119,22 +191,22 @@ export class VegetationSystem {
       return;
     }
 
-    this.rebuild().catch((error) => {
+    this.rebuild().catch(error => {
       console.error('[VegetationSystem] Failed to rebuild vegetation system', error);
     });
   }
 
   getStats() {
     const layerStats = Object.fromEntries(
-      Object.entries(this.stats.layers).map(([key, value]) => [key, { ...value }]),
+      Object.entries(this.stats.layers).map(([key, value]) => [key, { ...value }])
     );
     return {
       ...this.stats,
-      layers: layerStats,
+      layers: layerStats
     };
   }
 
-  async rebuild(){
+  async rebuild() {
     const scene = this.getScene();
     if (!scene) {
       console.warn('[VegetationSystem] Scene is not available, skip rebuild');
@@ -171,10 +243,10 @@ export class VegetationSystem {
       return;
     }
 
-    const requests = layer.activePresets.map((preset) => ({ preset }));
+    const requests = layer.activePresets.map(preset => ({ preset }));
     layer.preparedTemplates = await this.templateCache.prepare(requests);
     layer.templateHandleMap.clear();
-    layer.preparedTemplates.forEach((handle) => {
+    layer.preparedTemplates.forEach(handle => {
       if (!layer.templateHandleMap.has(handle.preset)) {
         layer.templateHandleMap.set(handle.preset, handle);
       }
@@ -190,14 +262,14 @@ export class VegetationSystem {
     this.generateScatter(layer);
 
     const presetCounts = new Map();
-    layer.scatterInstances.forEach((instance) => {
+    layer.scatterInstances.forEach(instance => {
       presetCounts.set(instance.preset, (presetCounts.get(instance.preset) ?? 0) + 1);
     });
 
-    const capacities = layer.activePresets.map((preset) => ({
+    const capacities = layer.activePresets.map(preset => ({
       preset,
       lod: 0,
-      count: Math.max(1, presetCounts.get(preset) ?? 0),
+      count: Math.max(1, presetCounts.get(preset) ?? 0)
     }));
 
     layer.instancedAdapter = new InstancedMeshAdapter(this.renderer, layer.resourceManager);
@@ -208,11 +280,11 @@ export class VegetationSystem {
       capacities,
       lod: {
         impostorDistance: layer.config.lod.impostorDistance,
-        hysteresis: layer.config.lod.hysteresis,
+        hysteresis: layer.config.lod.hysteresis
       },
       visibility: {
-        bvhMargin: layer.config.visibility?.bvhMargin,
-      },
+        bvhMargin: layer.config.visibility?.bvhMargin
+      }
     });
 
     this.spawnAllInstances(layer);
@@ -226,13 +298,13 @@ export class VegetationSystem {
     this.clearInstances(layer);
 
     const newReferences = new Map();
-    layer.scatterInstances.forEach((instance) => {
+    layer.scatterInstances.forEach(instance => {
       const reference = layer.instancedAdapter?.allocateInstance(
         instance.preset,
         0,
         instance.position,
         instance.rotation,
-        instance.scale,
+        instance.scale
       );
       if (reference) {
         newReferences.set(instance.id, reference);
@@ -246,13 +318,13 @@ export class VegetationSystem {
       layer.instanceReferences.clear();
       return;
     }
-    layer.instanceReferences.forEach((reference) => {
+    layer.instanceReferences.forEach(reference => {
       layer.instancedAdapter?.freeInstance(reference);
     });
     layer.instanceReferences.clear();
   }
 
-   generateScatter(layer) {
+  generateScatter(layer) {
     // eslint-disable-next-line prefer-destructuring
     const scatter = layer.config.scatter;
     layer.scatterManager = new ScatterManager({
@@ -265,12 +337,12 @@ export class VegetationSystem {
       rotation: scatter.rotation,
       distribution: scatter.distribution,
       areaSize: scatter.areaSize,
-      origin: scatter.origin,
+      origin: scatter.origin
     });
     layer.scatterInstances = layer.scatterManager.generate();
   }
 
-  updateStatsFromBuffers(){
+  updateStatsFromBuffers() {
     let totalInstances = 0;
     let totalVisible = 0;
     let totalDrawCalls = 0;
@@ -300,7 +372,7 @@ export class VegetationSystem {
         visibleCount: visible,
         drawCalls,
         lod0Count: lod0,
-        lod2Count: lod2,
+        lod2Count: lod2
       };
 
       totalInstances += instances;
@@ -326,7 +398,7 @@ export class VegetationSystem {
     return Object.keys(TreePreset);
   }
 
-  initializeLayers(){
+  initializeLayers() {
     const normalizedLayers = this.buildNormalizedLayers();
     const scene = this.getScene();
 
@@ -365,7 +437,7 @@ export class VegetationSystem {
       scatterManager: null,
       scatterInstances: [],
       instancedAdapter: null,
-      instanceReferences: new Map(),
+      instanceReferences: new Map()
     };
   }
 
@@ -391,7 +463,7 @@ export class VegetationSystem {
     if (!layer.preparedTemplates.length) {
       return;
     }
-    layer.preparedTemplates.forEach((handle) => {
+    layer.preparedTemplates.forEach(handle => {
       layer.resourceManager.releaseTemplate(handle, 0);
       if (handle.lodMap?.[2]) {
         layer.resourceManager.releaseTemplate(handle, 2);
@@ -401,7 +473,7 @@ export class VegetationSystem {
     layer.templateHandleMap.clear();
   }
 
-  buildNormalizedLayers(){
+  buildNormalizedLayers() {
     const layers = new Map();
     const layersConfig = this.config.layers ?? { default: {} };
 
@@ -410,7 +482,7 @@ export class VegetationSystem {
       scatter: this.config.scatter,
       visibility: this.config.visibility,
       lod: this.config.lod,
-      impostor: this.config.impostor,
+      impostor: this.config.impostor
     };
 
     Object.entries(layersConfig).forEach(([name, layerConfig]) => {
@@ -423,12 +495,12 @@ export class VegetationSystem {
   }
 
   mergeLayerConfig(base, override) {
-    const result= {
+    const result = {
       presets: override.presets ?? base.presets,
       scatter: this.mergeScatterConfig(base.scatter, override.scatter),
       visibility: { ...(base.visibility ?? {}), ...(override.visibility ?? {}) },
       lod: { ...(base.lod ?? {}), ...(override.lod ?? {}) },
-      impostor: { ...(base.impostor ?? {}), ...(override.impostor ?? {}) },
+      impostor: { ...(base.impostor ?? {}), ...(override.impostor ?? {}) }
     };
     return result;
   }
@@ -468,10 +540,7 @@ export class VegetationSystem {
     }
   }
 
-  mergeScatterConfig(
-    base,
-    override,
-  ) {
+  mergeScatterConfig(base, override) {
     if (!base && !override) {
       return undefined;
     }
@@ -493,18 +562,18 @@ export class VegetationSystem {
     const impostor = this.normalizeImpostorConfig(config.impostor);
     const lod = {
       impostorDistance: config.lod?.impostorDistance ?? 0,
-      hysteresis: config.lod?.hysteresis ?? 30,
+      hysteresis: config.lod?.hysteresis ?? 30
     };
     return {
       presets: config.presets ? [...config.presets] : [],
       scatter,
       visibility: config.visibility ? { ...config.visibility } : undefined,
       lod,
-      impostor,
+      impostor
     };
   }
 
- normalizeScatterConfig(scatter) {
+  normalizeScatterConfig(scatter) {
     const config = scatter ?? {};
     return {
       enabled: config.enabled ?? true,
@@ -514,16 +583,18 @@ export class VegetationSystem {
       seed: config.seed,
       scale: {
         min: config.scale?.min ?? 0.85,
-        max: config.scale?.max ?? 1.25,
+        max: config.scale?.max ?? 1.25
       },
       rotation: config.rotation ?? 'randomY',
       distribution: config.distribution ?? 'disk',
-      areaSize: config.areaSize ? { width: config.areaSize.width, height: config.areaSize.height } : undefined,
-      origin: config.origin,
+      areaSize: config.areaSize
+        ? { width: config.areaSize.width, height: config.areaSize.height }
+        : undefined,
+      origin: config.origin
     };
   }
 
- normalizeImpostorConfig(impostor) {
+  normalizeImpostorConfig(impostor) {
     const config = impostor ?? {};
     return {
       spritesPerSide: config.spritesPerSide ?? 24,
@@ -531,11 +602,11 @@ export class VegetationSystem {
       alphaClamp: config.alphaClamp ?? 0.12,
       useHemiOctahedron: config.useHemiOctahedron ?? true,
       cameraFactor: config.cameraFactor,
-      baseMaterial: config.baseMaterial ?? THREE.MeshStandardMaterial,
+      baseMaterial: config.baseMaterial ?? THREE.MeshStandardMaterial
     };
   }
 
- updateCustomUniforms() {
+  updateCustomUniforms() {
     const camera = this.getCamera();
     if (!camera?.getWorldDirection) {
       return;
@@ -543,17 +614,17 @@ export class VegetationSystem {
 
     camera.getWorldDirection(this.cameraDirection);
 
-    this.layerStates.forEach((layer) => {
+    this.layerStates.forEach(layer => {
       if (!layer.instancedAdapter) {
         return;
       }
       const group = layer.instancedAdapter.getGroup();
-      group.traverse((object) => {
+      group.traverse(object => {
         if (!(object instanceof InstancedMesh2)) {
           return;
         }
         const materials = Array.isArray(object.material) ? object.material : [object.material];
-        materials.forEach((material) => {
+        materials.forEach(material => {
           if (!material) {
             return;
           }
@@ -565,7 +636,7 @@ export class VegetationSystem {
             uniforms.time.value = this.elapsedTime;
           }
           if (uniforms.camDir?.value) {
-            (uniforms.camDir.value).copy(this.cameraDirection);
+            uniforms.camDir.value.copy(this.cameraDirection);
           }
         });
       });
@@ -573,11 +644,16 @@ export class VegetationSystem {
   }
 
   getRenderer() {
-    return this.app.renderer;
-
+    if (this.rendererOverride) {
+      return this.rendererOverride;
+    }
+    return this.app?.renderer;
   }
 
   getScene() {
+    if (this.sceneOverride) {
+      return this.sceneOverride;
+    }
     const rendererWrapper = this.app?.renderer;
     if (!rendererWrapper) {
       return null;
@@ -585,16 +661,18 @@ export class VegetationSystem {
     return this.app.scene;
   }
 
-  getCamera(){
+  getCamera() {
+    if (this.cameraOverride) {
+      return this.cameraOverride;
+    }
     const rendererWrapper = this.app?.renderer;
     if (!rendererWrapper) {
       return null;
     }
-    return this.app.activeCamera
+    return this.app.activeCamera;
   }
 }
 
-export default VegetationSystem;
 
 
 

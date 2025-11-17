@@ -88,6 +88,10 @@ export default class ObjectManager {
     this.pointCloudLayer.name = 'pointCloudLayer';
     this.app.scene.add(this.pointCloudLayer);
 
+    this.vegetationLayer = new Group();
+    this.vegetationLayer.name = 'vegetationLayer';
+    this.app.scene.add(this.vegetationLayer);
+
     // 文字图层
     this.textLayer = new Group();
     this.textLayer.name = 'textLayer';
@@ -459,6 +463,8 @@ export default class ObjectManager {
     } else if (object.isGroup) {
       // object.node.objectManager = this;
       this.groupLayer.add(object.node);
+    } else if (object.isVegetation) {
+      this.vegetationLayer.add(object.node);
     } else if (object.isLayer) {
       this.layer.add(object.node);
       // LayerNode 本身会继续管理子节点，将整棵树登记给 CSS3D 注册器

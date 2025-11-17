@@ -42,6 +42,7 @@ import PeriodictableNode from './PeriodictableNode';
 import DxfModelNode from './DxfModelNode';
 import GaussianSplattingNodeV2 from './GaussianSplattingNodeV2';
 import PolygonNode from './surface/PolygonNode';
+import VegetationNode from './VegetationNode';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -92,4 +93,5 @@ export default function registerNode(context) {
   context.registerNode(DxfModelNode);
   context.registerNode(GaussianSplattingNodeV2);
   context.registerNode(PolygonNode);
+  context.registerNode(VegetationNode);
 }

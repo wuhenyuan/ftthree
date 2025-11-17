@@ -54,6 +54,7 @@ import BarHeatMapProxy from './BarHeatMapProxy';
 import PeriodictableProxy from './PeriodictableProxy';
 import DxfModelProxy from './DxfModelProxy';
 import PolygonProxy from './surface/PolygonProxy';
+import VegetationProxy from './VegetationProxy';
 
 // eslint-disable-next-line jsdoc/require-description
 /**
@@ -108,4 +109,5 @@ export default function registerProxy(context) {
   context.registerProxy(PointCloudProxy);
   context.registerProxy(GaussianSplattingProxyV2);
   context.registerProxy(PolygonProxy);
+  context.registerProxy(VegetationProxy);
 }
