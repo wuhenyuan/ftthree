@@ -9,6 +9,7 @@ import resolve from 'rollup-plugin-node-resolve';
 import babel from 'rollup-plugin-babel';
 import commonjs from '@rollup/plugin-commonjs';
 import images from '@rollup/plugin-image';
+import json from '@rollup/plugin-json';
 // import builtins from 'rollup-plugin-node-builtins';
 // import globals from 'rollup-plugin-node-globals';
 import { uglify } from 'rollup-plugin-uglify';
@@ -25,6 +26,7 @@ export default {
       include: ['node_modules', 'node_modules/**', 'node_modules/**/*'],
       externalHelpers: true
     }),
+    json(),
     // globals(),
     // builtins(),
     babel({

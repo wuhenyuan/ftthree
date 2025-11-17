@@ -13,8 +13,20 @@ import TemplateCache from './resources/TemplateCache';
 import ResourceManager from './resources/ResourceManager';
 import ScatterManager from './scatter/ScatterManager';
 import InstancedMeshAdapter from './instancing/InstancedMeshAdapter';
+import SurfaceSampler from './surface/SurfaceSampler';
 
 const sharedTemplateCaches = new WeakMap();
+
+function toVector(input) {
+  if (!input) {
+    return new THREE.Vector3();
+  }
+  if (input.isVector3) {
+    return input.clone();
+  }
+  const { x = 0, y = 0, z = 0 } = input;
+  return new THREE.Vector3(x, y, z);
+}
 
 /**
  * Acquire a shared TemplateCache for the given app and key.
@@ -118,6 +130,10 @@ export default class VegetationSystem {
     }
     this.renderer = renderer;
 
+    this.surfaceSampler = new SurfaceSampler({
+      scene: this.getScene()
+    });
+
     this.initializeLayers();
   }
 
@@ -144,6 +160,60 @@ export default class VegetationSystem {
 
     this.stats.lastFrameTime = deltaTime;
     this.updateCustomUniforms();
+    this.processSpawnQueues();
+  }
+
+  getSpawnBatchSize() {
+    return Math.max(1, this.config.spawnBatchSize ?? 256);
+  }
+
+  processSpawnQueues() {
+    const batchSize = this.getSpawnBatchSize();
+    this.layerStates.forEach(layer => {
+      if (!layer.scatterInstances?.length || layer.spawnComplete || !layer.instancedAdapter) {
+        return;
+      }
+      this.processLayerSpawn(layer, batchSize);
+    });
+  }
+
+  processLayerSpawn(layer, batchSize) {
+    if (!layer.instancedAdapter) {
+      return;
+    }
+    const total = layer.scatterInstances.length;
+    if (layer.spawnCursor >= total) {
+      layer.spawnComplete = true;
+      return;
+    }
+    const limit = Math.min(batchSize, total - layer.spawnCursor);
+    const surfaceEnabled = layer.config.scatter.surface?.enabled && this.surfaceSampler;
+    if (surfaceEnabled) {
+      this.surfaceSampler.setScene(this.getScene());
+      this.surfaceSampler.setTargets(layer.surfaceTargets ?? []);
+    }
+
+    for (let i = 0; i < limit; i++) {
+      const instance = layer.scatterInstances[layer.spawnCursor + i];
+      const processed = this.sampleSurfaceForInstance(layer, instance);
+      if (!processed) {
+        continue;
+      }
+      const reference = layer.instancedAdapter.allocateInstance(
+        processed.preset,
+        0,
+        processed.position,
+        processed.rotation,
+        processed.scale
+      );
+      if (reference) {
+        layer.instanceReferences.set(processed.id, reference);
+      }
+    }
+    layer.spawnCursor += limit;
+    if (layer.spawnCursor >= total) {
+      layer.spawnComplete = true;
+    }
   }
 
   dispose() {
@@ -155,6 +225,8 @@ export default class VegetationSystem {
     this.layerStates.forEach(layer => this.disposeLayer(layer, scene ?? undefined, true));
     this.layerStates.clear();
     this.layerOrder = [];
+    this.surfaceSampler?.setTargets([]);
+    this.surfaceSampler?.setScene(null);
 
     if (this.ownsTemplateCache && this.templateCache) {
       this.templateCache.clear();
@@ -287,30 +359,7 @@ export default class VegetationSystem {
       }
     });
 
-    this.spawnAllInstances(layer);
-  }
-
-  spawnAllInstances(layer) {
-    if (!layer.instancedAdapter) {
-      return;
-    }
-
-    this.clearInstances(layer);
-
-    const newReferences = new Map();
-    layer.scatterInstances.forEach(instance => {
-      const reference = layer.instancedAdapter?.allocateInstance(
-        instance.preset,
-        0,
-        instance.position,
-        instance.rotation,
-        instance.scale
-      );
-      if (reference) {
-        newReferences.set(instance.id, reference);
-      }
-    });
-    layer.instanceReferences = newReferences;
+    this.processLayerSpawn(layer, this.getSpawnBatchSize());
   }
 
   clearInstances(layer) {
@@ -325,9 +374,14 @@ export default class VegetationSystem {
   }
 
   generateScatter(layer) {
-    // eslint-disable-next-line prefer-destructuring
-    const scatter = layer.config.scatter;
-    layer.scatterManager = new ScatterManager({
+    const { scatter } = layer.config;
+    if (scatter.surface?.enabled && (!scatter.surface.targets || !scatter.surface.targets.length)) {
+      console.warn(
+        `[VegetationSystem] Layer "${layer.name}" 启用了 surface 贴合但未指定 targets，已自动禁用。`
+      );
+      scatter.surface.enabled = false;
+    }
+    const scatterInput = {
       presets: layer.activePresets,
       count: scatter.count,
       radius: scatter.radius,
@@ -337,9 +391,154 @@ export default class VegetationSystem {
       rotation: scatter.rotation,
       distribution: scatter.distribution,
       areaSize: scatter.areaSize,
-      origin: scatter.origin
-    });
+      origin: scatter.origin,
+      polygon: scatter.polygon,
+      curve: this.createCurveFromConfig(scatter.curve),
+      meshTargets: this.resolveScatterMeshes(scatter.meshIds),
+      alignToNormal: scatter.alignToNormal ?? false
+    };
+    layer.scatterManager = new ScatterManager(scatterInput);
     layer.scatterInstances = layer.scatterManager.generate();
+    layer.spawnCursor = 0;
+    layer.spawnComplete = layer.scatterInstances.length === 0;
+    if (scatter.surface?.enabled) {
+      layer.surfaceTargets = this.resolveSurfaceTargets(scatter.surface.targets);
+      if (!layer.surfaceTargets.length) {
+        scatter.surface.enabled = false;
+        layer.surfaceTargets = [];
+      }
+    } else {
+      layer.surfaceTargets = [];
+    }
+    layer.surfaceCache = new Map();
+  }
+
+  sampleSurfaceForInstance(layer, instance) {
+    const { scatter } = layer.config;
+    if (!scatter?.surface?.enabled || !this.surfaceSampler) {
+      return instance;
+    }
+    const surface = scatter.surface;
+    const cacheResolution = surface.cacheResolution ?? 0;
+    const cacheKey =
+      cacheResolution > 0
+        ? `${layer.name}:${Math.round(instance.position.x / cacheResolution)}:${
+            Math.round(instance.position.z / cacheResolution)
+          }`
+        : null;
+
+    if (cacheKey && layer.surfaceCache.has(cacheKey)) {
+      const cached = layer.surfaceCache.get(cacheKey);
+      instance.position.copy(cached.point);
+      if (surface.alignToNormal && cached.normal) {
+        instance.rotation = instance.rotation || new THREE.Quaternion();
+        const alignQuat = new THREE.Quaternion().setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          cached.normal.clone()
+        );
+        instance.rotation.copy(alignQuat);
+      }
+      return instance;
+    }
+
+    const sample = this.surfaceSampler.sample(instance.position, {
+      direction: surface.direction ?? 'down',
+      offset: surface.offset ?? 0,
+      maxDistance: surface.maxDistance ?? 5000,
+      fallback: surface.fallback ?? 'keep',
+      alignToNormal: surface.alignToNormal ?? false
+    });
+
+    if (!sample) {
+      if (surface.debug) {
+        console.warn('[VegetationSystem] Surface sampling discarded instance', instance.id);
+      }
+      return null;
+    }
+
+    if (sample.point) {
+      instance.position.copy(sample.point);
+      if (surface.debug) {
+        console.info('[VegetationSystem] Surface sample hit', {
+          id: instance.id,
+          point: sample.point.toArray(),
+          normal: sample.normal ? sample.normal.toArray() : null,
+          target: sample.hit?.object?.name ?? sample.hit?.object?.id
+        });
+      }
+    }
+    if (surface.alignToNormal && sample.normal) {
+      instance.rotation = instance.rotation || new THREE.Quaternion();
+      const alignQuat = new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        sample.normal.clone().normalize()
+      );
+      instance.rotation.premultiply(alignQuat);
+    }
+
+    if (cacheKey) {
+      layer.surfaceCache.set(cacheKey, {
+        point: sample.point.clone(),
+        normal: sample.normal ? sample.normal.clone() : null
+      });
+    }
+
+    return instance;
+  }
+
+  createCurveFromConfig(curveConfig) {
+    if (!curveConfig?.points?.length) {
+      return null;
+    }
+    const points = curveConfig.points.map(pt => toVector(pt));
+    const curve = new THREE.CatmullRomCurve3(points, curveConfig.closed ?? false, 'catmullrom', curveConfig.tension ?? 0.5);
+    return {
+      curve,
+      width: curveConfig.width ?? 0
+    };
+  }
+
+  resolveScatterMeshes(meshIds) {
+    if (!Array.isArray(meshIds) || !this.app?.objects) {
+      return [];
+    }
+    const meshes = [];
+    meshIds.forEach(id => {
+      const proxy = this.app.objects.getObjectById(id);
+      const node = proxy?.node ?? proxy;
+      if (node?.isMesh) {
+        meshes.push(node);
+        return;
+      }
+      if (node?.isObject3D) {
+        node.traverse(child => {
+          if (child.isMesh) {
+            meshes.push(child);
+          }
+        });
+      }
+    });
+    return meshes;
+  }
+
+  resolveSurfaceTargets(targetIds) {
+    if (!Array.isArray(targetIds) || !this.app?.objects) {
+      return [];
+    }
+    const targets = [];
+    targetIds.forEach(id => {
+      const proxy = this.app.objects.getObjectById(id);
+      const node = proxy?.node ?? proxy;
+      if (node?.isObject3D) {
+        targets.push(node);
+      } else {
+        console.warn(`[VegetationSystem] surface target "${id}" 无法定位，已忽略。`);
+      }
+    });
+    if (!targets.length) {
+      console.warn('[VegetationSystem] surface 贴合未找到任何有效的 target，已禁用。');
+    }
+    return targets;
   }
 
   updateStatsFromBuffers() {
@@ -437,7 +636,11 @@ export default class VegetationSystem {
       scatterManager: null,
       scatterInstances: [],
       instancedAdapter: null,
-      instanceReferences: new Map()
+      instanceReferences: new Map(),
+      spawnCursor: 0,
+      spawnComplete: false,
+      surfaceTargets: [],
+      surfaceCache: new Map()
     };
   }
 
@@ -452,6 +655,14 @@ export default class VegetationSystem {
 
     layer.scatterManager = null;
     layer.scatterInstances = [];
+    layer.spawnCursor = 0;
+    layer.spawnComplete = false;
+    layer.surfaceTargets = [];
+    if (layer.surfaceCache) {
+      layer.surfaceCache.clear();
+    } else {
+      layer.surfaceCache = new Map();
+    }
     layer.instanceReferences.clear();
 
     if (disposeResources) {
@@ -575,6 +786,41 @@ export default class VegetationSystem {
 
   normalizeScatterConfig(scatter) {
     const config = scatter ?? {};
+    const polygon = Array.isArray(config.polygon)
+      ? config.polygon.map(pt => ({
+          x: Number(pt?.x) || 0,
+          y: Number(pt?.y) || 0,
+          z: Number(pt?.z) || 0
+        }))
+      : undefined;
+    const curve =
+      config.curve?.points?.length > 1
+        ? {
+            points: config.curve.points.map(pt => ({
+              x: Number(pt?.x) || 0,
+              y: Number(pt?.y) || 0,
+              z: Number(pt?.z) || 0
+            })),
+            width: config.curve.width ?? 0,
+            closed: config.curve.closed ?? false,
+            tension: config.curve.tension ?? 0.5
+          }
+        : undefined;
+    const surface = config.surface
+      ? {
+          enabled: config.surface.enabled ?? true,
+          direction: config.surface.direction ?? 'down',
+          offset: config.surface.offset ?? config.surface.startHeight ?? 0,
+          maxDistance: config.surface.maxDistance ?? 5000,
+          targets: Array.isArray(config.surface.targets)
+            ? [...config.surface.targets]
+            : undefined,
+          fallback: config.surface.fallback ?? 'keep',
+          alignToNormal: config.surface.alignToNormal ?? false,
+          debug: config.surface.debug ?? false,
+          cacheResolution: config.surface.cacheResolution ?? 0
+        }
+      : undefined;
     return {
       enabled: config.enabled ?? true,
       count: config.count ?? 5000,
@@ -590,7 +836,12 @@ export default class VegetationSystem {
       areaSize: config.areaSize
         ? { width: config.areaSize.width, height: config.areaSize.height }
         : undefined,
-      origin: config.origin
+      origin: config.origin,
+      polygon,
+      curve,
+      meshIds: Array.isArray(config.meshIds) ? [...config.meshIds] : undefined,
+      alignToNormal: config.alignToNormal ?? false,
+      surface
     };
   }
 

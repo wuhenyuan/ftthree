@@ -164,112 +164,120 @@ const targetClusterCount = Math.max(1, Math.ceil(estimatedBlades / bladesPerClus
 const SHARED_VEGETATION_KEY = 'demo-shared-veg'; // 共享植被系统Key
 const vegetationProxies = []; // 已创建植被代理列表
 
+
 const baseVegetationSystemConfig = {
-  // 下面是默认配置, 如某个layer没传下面的配置项, 会使用默认配置
-  // sharedKey: SHARED_VEGETATION_KEY,
-  // enableMetrics: true,
-  // presets: [],
-  // scatter: {
-  //   enabled: true,
-  //   count: 5000,
-  //   radius: 1000,
-  //   minRadius: 50,
-  //   seed: 1,
-  //   scale: { min: 1, max: 1 },
-  //   rotation: 'randomY',
-  //   distribution: 'disk',
-  //   areaSize: undefined,
-  //   origin: { x: 0, y: 0, z: 0 }
-  // },
-  // visibility: {
-  //   bvhMargin: 0
-  // },
-  // lod: {
-  //   impostorDistance: 0,
-  //   hysteresis: 30
-  // },
-  // impostor: {
-  //   spritesPerSide: 24,
-  //   textureSize: 2048,
-  //   alphaClamp: 0.12,
-  //   useHemiOctahedron: true,
-  //   cameraFactor: 1.0
-  // },
+  sharedKey: SHARED_VEGETATION_KEY,
+  enableMetrics: true,
   layers: {
     trees: {
-      presets: [],
+      // presets: ['Pine Small', 'Pine Medium', 'Oak Small'],
       scatter: {
-        enabled: true,
-        count: 10000,
-        radius: 10000,
-        minRadius: 200,
-        seed: 1317,
-        scale: { min: 1.15, max: 1.45 },
-        rotation: 'randomY',
-        distribution: 'disk',
-        areaSize: undefined,
-        origin: { x: 0, y: 0, z: 0 }
-      },
-      visibility: { 
-        bvhMargin: 0
+        enabled: true, // 启用散布
+        count: 5000, // 散布目标数量
+        radius: 400, // 散布半径
+        minRadius: 0, // 主要给圆形/刷子模式用；本例使用 polygon 时，radius 只在备用情况下参与（可视为最大散布半径）。
+        seed: 1317, // 随机种子，保证不同环境下生成的分布一致，调成固定值后每次刷新都同样分布。
+        scale: { min: 0.3, max: 0.8 }, // 随机缩放范围，min/max 控制树高度/宽度的随机化程度。
+        rotation: 'randomY', // 随机绕 Y 轴旋转，模拟自然摆放。
+        distribution: 'polygon', // 表示散布区域以多边形定义，不再用圆/矩形。
+        polygon: [
+          { x: -1600, y: 0, z: -1600 },
+          { x: 1400, y: 0, z: -2000 },
+          { x: 1600, y: 0, z: 1400 },
+          { x: -1400, y: 0, z: 1200 }
+        ],
+        surface: {
+          //  表示需要对地形/模型做射线贴合
+          enabled: true, // 开启地形采样。
+          direction: 'down', // 从点位向下发射射线（可选 up/both/自定义方向），找到真实落点高度。
+          offset: 1000, // 射线起点向上抬升多少，以避免从地面内部射线。
+          maxDistance: 1000, // 最大射线距离
+          alignToNormal: false, // 表示实例会根据命中三角面的法线旋转，树干能垂直于坡面。
+          targets: ['地形_'],
+          debug: false
+        }
       },
       lod: {
-        impostorDistance: 1500,
-        hysteresis: 2
+        impostorDistance: 1200,
+        hysteresis: 50
       },
       impostor: {
-        spritesPerSide: 24, // 每边精灵数量
+        spritesPerSide: 24,
         textureSize: 2048,
         alphaClamp: 0.12,
         useHemiOctahedron: true,
         cameraFactor: 1.0
       }
-    },
-    grass: {
-      presets: ['GrassCluster'],
-      scatter: {
-        enabled: true,
-        count: targetClusterCount,
-        radius: Math.max(fixedAreaWidth, fixedAreaHeight) * 2.5,
-        minRadius: 0,
-        seed: 1337,
-        rotation: 'randomY',
-        scale: { min: 2.85, max: 3.15 },
-        distribution: 'rect',
-        areaSize: {
-          width: fixedAreaWidth,
-          height: fixedAreaHeight
-        },
-        origin: {
-          x: 0,
-          y: 0,
-          z: 0
-        }
-      },
-      visibility: {
-        bvhMargin: 0
-      },
-      lod: {
-        impostorDistance: 0,
-        hysteresis: 0
-      },
-      impostor: {
-        spritesPerSide: 24,
-        textureSize: 2048,
-        alphaClamp: 0.38,
-        useHemiOctahedron: false,
-        cameraFactor: 1.2
-      }
     }
+    // grass: {
+    //   presets: ['GrassCluster'],
+    //   scatter: {
+    //     enabled: true,
+    //     count: targetClusterCount,
+    //     radius: 200,
+    //     minRadius: 0,
+    //     seed: 1337,
+    //     rotation: 'randomY',
+    //     scale: { min: 2.5, max: 3.2 },
+    //     distribution: 'curve',
+    //     curve: {
+    //       points: [
+    //         { x: -2200, y: 0, z: -200 },
+    //         { x: -1500, y: 0, z: 400 },
+    //         { x: -400, y: 0, z: 800 },
+    //         { x: 1200, y: 0, z: 400 },
+    //         { x: 2200, y: 0, z: -600 }
+    //       ],
+    //       width: 80,
+    //       closed: false,
+    //       tension: 0.5
+    //     },
+    //     surface: {
+    //       enabled: true,
+    //       direction: 'down',
+    //       offset: 200,
+    //       maxDistance: 2000,
+    //       alignToNormal: false
+    //       // targets: ['地形_'],
+    //       // debug: true
+    //     }
+    //   },
+    //   lod: {
+    //     impostorDistance: 0,
+    //     hysteresis: 0
+    //   },
+    //   impostor: {
+    //     spritesPerSide: 24,
+    //     textureSize: 2048,
+    //     alphaClamp: 0.38,
+    //     useHemiOctahedron: false,
+    //     cameraFactor: 1.2
+    //   }
+    // }
   }
 };
 
-const cloneVegetationConfig = origin => {
+const offsetPoints = (points, offset) =>
+  points.map(pt => ({
+    x: pt.x + offset.x,
+    y: pt.y + offset.y,
+    z: pt.z + offset.z
+  }));
+
+const cloneVegetationConfig = (options = {}) => {
   const config = JSON.parse(JSON.stringify(baseVegetationSystemConfig));
-  config.sharedKey = SHARED_VEGETATION_KEY;
-  if (origin) {
-    config.layers.grass.scatter.origin = origin;
+  const offset = options.offset || { x: 0, y: 0, z: 0 };
+
+  if (config.layers.trees.scatter.polygon) {
+    config.layers.trees.scatter.polygon = offsetPoints(config.layers.trees.scatter.polygon, offset);
   }
+  // if (config.layers.grass.scatter.curve?.points) {
+  //   config.layers.grass.scatter.curve.points = offsetPoints(
+  //     config.layers.grass.scatter.curve.points,
+  //     offset
+  //   );
+  // }
+
   return config;
 };
 
@@ -281,12 +289,12 @@ const handleVegetationReady = proxy => {
 };
 
 const vegetationParams = {
-  id: 'vegetation-demo', // proxy 唯一标识
-  name: 'Vegetation Demo', // 场景显示名称
-  type: 'vegetation', // 对应 VegetationProxy
-  sharedKey: SHARED_VEGETATION_KEY, // 可与系统层级共享缓存
-  systemConfig: cloneVegetationConfig({ x: 0, y: 0, z: 0 }), // 具体植被配置
-  complete: handleVegetationReady // 加载完成回调
+  id: 'vegetation-demo',
+  name: 'Vegetation Demo',
+  type: 'vegetation',
+  sharedKey: SHARED_VEGETATION_KEY,
+  systemConfig: cloneVegetationConfig(),
+  complete: handleVegetationReady
 };
 
 const vegetationParamsB = {
@@ -294,7 +302,7 @@ const vegetationParamsB = {
   name: 'Vegetation Demo B',
   type: 'vegetation',
   sharedKey: SHARED_VEGETATION_KEY,
-  systemConfig: cloneVegetationConfig({ x: 0, y: 0, z: 0 }),
+  systemConfig: cloneVegetationConfig({ offset: { x: 320, y: 0, z: -120 } }),
   complete: handleVegetationReady
 };
 
