@@ -168,9 +168,10 @@ const vegetationProxies = []; // 已创建植被代理列表
 const baseVegetationSystemConfig = {
   sharedKey: SHARED_VEGETATION_KEY,
   enableMetrics: true,
+  useWorker: true, // 开启 Worker
   layers: {
     trees: {
-      // presets: ['Pine Small', 'Pine Medium', 'Oak Small'],
+      presets: ['Pine Small', 'Pine Medium', 'Oak Small'],
       scatter: {
         enabled: true, // 启用散布
         count: 5000, // 散布目标数量
@@ -198,8 +199,8 @@ const baseVegetationSystemConfig = {
         }
       },
       lod: {
-        impostorDistance: 1200,
-        hysteresis: 50
+        impostorDistance: 500,
+        hysteresis: 0
       },
       impostor: {
         spritesPerSide: 24,
@@ -237,8 +238,8 @@ const baseVegetationSystemConfig = {
     //       direction: 'down',
     //       offset: 200,
     //       maxDistance: 2000,
-    //       alignToNormal: false
-    //       // targets: ['地形_'],
+    //       alignToNormal: false,
+    //       targets: ['地形_']
     //       // debug: true
     //     }
     //   },

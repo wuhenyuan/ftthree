@@ -1,4 +1,4 @@
-/* eslint-disable import/no-named-as-default */
+﻿/* eslint-disable import/no-named-as-default */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
@@ -14,9 +14,14 @@ import ResourceManager from './resources/ResourceManager';
 import ScatterManager from './scatter/ScatterManager';
 import InstancedMeshAdapter from './instancing/InstancedMeshAdapter';
 import SurfaceSampler from './surface/SurfaceSampler';
+import VegetationTaskManager from './task/VegetationTaskManager';
+import { serializeMesh } from './surface/meshSerialization';
 
 const sharedTemplateCaches = new WeakMap();
 
+/**
+ * @param input
+ */
 function toVector(input) {
   if (!input) {
     return new THREE.Vector3();
@@ -30,9 +35,10 @@ function toVector(input) {
 
 /**
  * Acquire a shared TemplateCache for the given app and key.
- *  @param {Object} app - The application instance.
+ *
+ *  @param {object} app - The application instance.
  *  @param {string} key - The shared cache key.
- *  @returns {Object|null} The shared TemplateCache entry or null if not found.
+ *  @returns {object|null} The shared TemplateCache entry or null if not found.
  */
 function acquireSharedTemplateCache(app, key) {
   if (!app || !key) {
@@ -52,6 +58,10 @@ function acquireSharedTemplateCache(app, key) {
   return entry;
 }
 
+/**
+ * @param app
+ * @param key
+ */
 function releaseSharedTemplateCache(app, key) {
   if (!app || !key) {
     return;
@@ -133,6 +143,10 @@ export default class VegetationSystem {
     this.surfaceSampler = new SurfaceSampler({
       scene: this.getScene()
     });
+    this.taskManager = new VegetationTaskManager({
+      onResult: this.handleWorkerTaskResult.bind(this),
+      onError: this.handleWorkerTaskError.bind(this)
+    });
 
     this.initializeLayers();
   }
@@ -183,11 +197,14 @@ export default class VegetationSystem {
     }
     const total = layer.scatterInstances.length;
     if (layer.spawnCursor >= total) {
-      layer.spawnComplete = true;
+      if (!layer.workerTaskActive) {
+        layer.spawnComplete = true;
+      }
       return;
     }
     const limit = Math.min(batchSize, total - layer.spawnCursor);
-    const surfaceEnabled = layer.config.scatter.surface?.enabled && this.surfaceSampler;
+    const surfaceEnabled =
+      layer.config.scatter.surface?.enabled && this.surfaceSampler && !layer.usingWorkerSurface;
     if (surfaceEnabled) {
       this.surfaceSampler.setScene(this.getScene());
       this.surfaceSampler.setTargets(layer.surfaceTargets ?? []);
@@ -208,6 +225,10 @@ export default class VegetationSystem {
       );
       if (reference) {
         layer.instanceReferences.set(processed.id, reference);
+      } else {
+        console.warn(
+          `[VegetationSystem] allocateInstance failed for preset ${processed.preset} on layer "${layer.name}". Consider increasing capacity.`
+        );
       }
     }
     layer.spawnCursor += limit;
@@ -216,6 +237,224 @@ export default class VegetationSystem {
     }
   }
 
+  shouldUseWorker() {
+    return !!this.config.useWorker;
+  }
+
+  queueWorkerTask(layer) {
+    const payload = this.buildLayerTaskPayload(layer);
+    if (!payload) {
+      return false;
+    }
+    this.taskManager?.startTask(payload);
+    return true;
+  }
+
+  buildLayerTaskPayload(layer) {
+    if (!layer) {
+      return null;
+    }
+    const scatterConfig = {
+      ...layer.config.scatter,
+      presets: layer.activePresets ? [...layer.activePresets] : layer.config.scatter.presets
+    };
+    const surfaceConfig = scatterConfig.surface ? { ...scatterConfig.surface } : null;
+    if (surfaceConfig) {
+      delete scatterConfig.surface;
+      delete surfaceConfig.targets;
+    }
+    if (scatterConfig.origin?.isVector3) {
+      scatterConfig.origin = {
+        x: scatterConfig.origin.x,
+        y: scatterConfig.origin.y,
+        z: scatterConfig.origin.z
+      };
+    } else if (scatterConfig.origin && typeof scatterConfig.origin.x === 'number') {
+      scatterConfig.origin = {
+        x: scatterConfig.origin.x,
+        y: scatterConfig.origin.y ?? 0,
+        z: scatterConfig.origin.z ?? 0
+      };
+    }
+    if (scatterConfig.areaSize) {
+      scatterConfig.areaSize = { ...scatterConfig.areaSize };
+    }
+    if (scatterConfig.scale) {
+      scatterConfig.scale = { ...scatterConfig.scale };
+    }
+    if (Array.isArray(scatterConfig.polygon)) {
+      scatterConfig.polygon = scatterConfig.polygon.map(pt => ({
+        x: Number(pt?.x) || 0,
+        y: Number(pt?.y) || 0,
+        z: Number(pt?.z) || 0
+      }));
+    }
+    if (scatterConfig.curve?.points) {
+      scatterConfig.curve = {
+        ...scatterConfig.curve,
+        points: scatterConfig.curve.points.map(pt => ({
+          x: Number(pt?.x) || 0,
+          y: Number(pt?.y) || 0,
+          z: Number(pt?.z) || 0
+        }))
+      };
+    }
+    let targets = [];
+    if (surfaceConfig?.enabled && layer.surfaceTargets?.length) {
+      targets = this.serializeSurfaceMeshes(layer.surfaceTargets);
+    }
+    return {
+      layerId: layer.name,
+      scatter: scatterConfig,
+      surface: surfaceConfig,
+      targets,
+      batchSize: this.getSpawnBatchSize()
+    };
+  }
+
+  serializeSurfaceMeshes(nodes) {
+    if (!Array.isArray(nodes) || !nodes.length) {
+      return [];
+    }
+    const serialized = [];
+    const seen = new Set();
+    nodes.forEach(node => {
+      if (!node) {
+        return;
+      }
+      if (typeof node.updateMatrixWorld === 'function') {
+        node.updateMatrixWorld(true);
+      }
+      const visit = candidate => {
+        if (!candidate?.isMesh || seen.has(candidate.uuid)) {
+          return;
+        }
+        const data = serializeMesh(candidate);
+        if (data) {
+          serialized.push(data);
+          seen.add(candidate.uuid);
+        }
+      };
+      if (typeof node.traverse === 'function') {
+        node.traverse(visit);
+      } else {
+        visit(node);
+      }
+    });
+    return serialized;
+  }
+
+  handleWorkerTaskResult(payload) {
+    if (!payload || !this.config.useWorker) {
+      return;
+    }
+    const layer = payload.layerId ? this.layerStates.get(payload.layerId) : null;
+    if (!layer) {
+      return;
+    }
+    if (payload.batch?.count) {
+      this.consumeWorkerBatch(layer, payload.batch);
+    }
+    if (payload.done) {
+      layer.workerTaskActive = false;
+      layer.usingWorkerSurface = false;
+      if (layer.workerBatchStats) {
+        console.info(
+          `[VegetationSystem] Layer "${layer.name}" Worker完成: batches=${layer.workerBatchStats.totalBatches}, instances=${layer.workerBatchStats.totalInstances}`
+        );
+      }
+      const hadBatches = layer.workerBatchStats;
+      layer.workerBatchStats = null;
+      if (!layer.scatterInstances.length) {
+        console.warn(
+          `[VegetationSystem] Worker layer "${layer.name}" produced no instances, falling back to main thread scatter.`
+        );
+        this.generateScatter(layer, { forceLocal: true });
+        this.processLayerSpawn(layer, this.getSpawnBatchSize());
+        return;
+      }
+      layer.spawnComplete = true;
+    }
+  }
+
+  consumeWorkerBatch(layer, batch) {
+    const alignToNormal = layer.config.scatter.surface?.alignToNormal ?? false;
+    const euler = new THREE.Euler();
+    const up = new THREE.Vector3(0, 1, 0);
+    const stats =
+      layer.workerBatchStats ??
+      (layer.workerBatchStats = { totalBatches: 0, totalInstances: 0, loggedBatches: 0 });
+    stats.totalBatches += 1;
+    stats.totalInstances += batch.count;
+    for (let i = 0; i < batch.count; i += 1) {
+      const index = i * 3;
+      const position = new THREE.Vector3(
+        batch.positions[index],
+        batch.positions[index + 1],
+        batch.positions[index + 2]
+      );
+      const scale = new THREE.Vector3(
+        batch.scales[index],
+        batch.scales[index + 1],
+        batch.scales[index + 2]
+      );
+      euler.set(0, batch.rotationY[i], 0);
+      const rotation = new THREE.Quaternion().setFromEuler(euler);
+      if (alignToNormal && batch.normals) {
+        const normal = new THREE.Vector3(
+          batch.normals[index],
+          batch.normals[index + 1],
+          batch.normals[index + 2]
+        );
+        if (normal.lengthSq() > 0) {
+          const alignQuat = new THREE.Quaternion().setFromUnitVectors(up, normal.normalize());
+          rotation.premultiply(alignQuat);
+        }
+      }
+      layer.scatterInstances.push({
+        id: batch.ids[i],
+        preset: batch.presets[i],
+        position,
+        rotation,
+        scale
+      });
+    }
+    if (stats.loggedBatches < 3) {
+      stats.loggedBatches += 1;
+      const sampleX = Number.isFinite(batch.positions[0]) ? batch.positions[0].toFixed(2) : 'NaN';
+      const sampleY = Number.isFinite(batch.positions[1]) ? batch.positions[1].toFixed(2) : 'NaN';
+      const sampleZ = Number.isFinite(batch.positions[2]) ? batch.positions[2].toFixed(2) : 'NaN';
+      console.info(
+        `[VegetationSystem] Worker batch#${stats.totalBatches} "${layer.name}": count=${batch.count}, sample=(${sampleX}, ${sampleY}, ${sampleZ}), queued=${layer.scatterInstances.length}`
+      );
+    }
+    layer.spawnComplete = false;
+  }
+  handleWorkerTaskError(payload) {
+    if (!payload) {
+      return;
+    }
+    const layerId = payload.layerId ?? 'unknown';
+    const message = payload.message ?? 'δ֪';
+    console.error(
+      `[VegetationSystem] Worker ʧ (layer="${layerId}")${message}`,
+      payload.error ?? payload
+    );
+    const layer = payload.layerId ? this.layerStates.get(payload.layerId) : null;
+    if (!layer) {
+      return;
+    }
+    layer.workerTaskActive = false;
+    layer.usingWorkerSurface = false;
+    layer.workerLodDebugLogged = false;
+    layer.workerBatchStats = null;
+    this.taskManager?.cancelTask(layer.name);
+    this.clearInstances(layer);
+    layer.scatterInstances = [];
+    layer.spawnCursor = 0;
+    this.generateScatter(layer, { forceLocal: true });
+    this.processLayerSpawn(layer, this.getSpawnBatchSize());
+  }
   dispose() {
     if (!this.initialized) {
       return;
@@ -227,6 +466,7 @@ export default class VegetationSystem {
     this.layerOrder = [];
     this.surfaceSampler?.setTargets([]);
     this.surfaceSampler?.setScene(null);
+    this.taskManager?.dispose();
 
     if (this.ownsTemplateCache && this.templateCache) {
       this.templateCache.clear();
@@ -333,10 +573,7 @@ export default class VegetationSystem {
 
     this.generateScatter(layer);
 
-    const presetCounts = new Map();
-    layer.scatterInstances.forEach(instance => {
-      presetCounts.set(instance.preset, (presetCounts.get(instance.preset) ?? 0) + 1);
-    });
+    const presetCounts = this.getPresetCounts(layer);
 
     const capacities = layer.activePresets.map(preset => ({
       preset,
@@ -356,6 +593,13 @@ export default class VegetationSystem {
       },
       visibility: {
         bvhMargin: layer.config.visibility?.bvhMargin
+      },
+      instancing: {
+        perObjectFrustumCulled: true,
+        useBVH: true,
+        disableFrustumCulling: false,
+        forceLod0: false,
+        lodDebugContext: null
       }
     });
 
@@ -373,15 +617,65 @@ export default class VegetationSystem {
     layer.instanceReferences.clear();
   }
 
-  generateScatter(layer) {
+  generateScatter(layer, options = {}) {
     const { scatter } = layer.config;
     if (scatter.surface?.enabled && (!scatter.surface.targets || !scatter.surface.targets.length)) {
-      console.warn(
-        `[VegetationSystem] Layer "${layer.name}" 启用了 surface 贴合但未指定 targets，已自动禁用。`
-      );
+      console.warn(`[VegetationSystem] Layer "${layer.name}"  surface ϵδָ targetsԶá`);
       scatter.surface.enabled = false;
     }
-    const scatterInput = {
+    const scatterInput = this.buildScatterInput(layer);
+
+    if (scatter.surface?.enabled) {
+      layer.surfaceTargets = this.resolveSurfaceTargets(scatter.surface.targets);
+      if (!layer.surfaceTargets.length) {
+        scatter.surface.enabled = false;
+        layer.surfaceTargets = [];
+      }
+    } else {
+      layer.surfaceTargets = [];
+    }
+    layer.surfaceCache = new Map();
+
+    const useWorker = !options.forceLocal && this.shouldUseWorker();
+    if (useWorker) {
+      this.taskManager?.cancelTask(layer.name);
+      layer.scatterManager = null;
+      layer.scatterInstances = [];
+      layer.spawnCursor = 0;
+      layer.spawnComplete = false;
+      layer.workerTaskActive = true;
+      layer.usingWorkerSurface = Boolean(scatter.surface?.enabled);
+      layer.workerBatchStats = { totalBatches: 0, totalInstances: 0, loggedBatches: 0 };
+      layer.workerLodDebugLogged = false;
+      layer.lastScatterUsedWorker = true;
+      const queued = this.queueWorkerTask(layer);
+      if (queued) {
+        console.info(`[VegetationSystem] Layer "${layer.name}" Worker 任务已启动。`);
+        return;
+      }
+      console.warn(
+        `[VegetationSystem] Layer "${layer.name}" Worker 任务启动失败，回退至主线程生成。`
+      );
+      layer.workerTaskActive = false;
+      layer.usingWorkerSurface = false;
+      layer.workerBatchStats = null;
+      layer.workerLodDebugLogged = false;
+      layer.lastScatterUsedWorker = false;
+      console.info(`[VegetationSystem] Layer "${layer.name}" Worker 任务启动失败，回退主线程。`);
+      this.generateScatterLocally(layer, scatterInput);
+      return;
+    }
+
+    console.info(`[VegetationSystem] Layer "${layer.name}" 正在使用主线程生成散布。`);
+    layer.workerBatchStats = null;
+    layer.workerLodDebugLogged = false;
+    layer.lastScatterUsedWorker = false;
+    this.generateScatterLocally(layer, scatterInput);
+  }
+
+  buildScatterInput(layer) {
+    const { scatter } = layer.config;
+    return {
       presets: layer.activePresets,
       count: scatter.count,
       radius: scatter.radius,
@@ -397,34 +691,69 @@ export default class VegetationSystem {
       meshTargets: this.resolveScatterMeshes(scatter.meshIds),
       alignToNormal: scatter.alignToNormal ?? false
     };
+  }
+
+  generateScatterLocally(layer, scatterInput) {
     layer.scatterManager = new ScatterManager(scatterInput);
     layer.scatterInstances = layer.scatterManager.generate();
     layer.spawnCursor = 0;
     layer.spawnComplete = layer.scatterInstances.length === 0;
-    if (scatter.surface?.enabled) {
-      layer.surfaceTargets = this.resolveSurfaceTargets(scatter.surface.targets);
-      if (!layer.surfaceTargets.length) {
-        scatter.surface.enabled = false;
-        layer.surfaceTargets = [];
-      }
-    } else {
-      layer.surfaceTargets = [];
+    layer.workerTaskActive = false;
+    layer.usingWorkerSurface = false;
+  }
+  getPresetCounts(layer) {
+    if (!this.shouldUseWorker() && layer.scatterInstances.length) {
+      const presetCounts = new Map();
+      layer.scatterInstances.forEach(instance => {
+        presetCounts.set(instance.preset, (presetCounts.get(instance.preset) ?? 0) + 1);
+      });
+      return presetCounts;
     }
-    layer.surfaceCache = new Map();
+    return this.estimatePresetCounts(layer);
+  }
+
+  estimatePresetCounts(layer) {
+    const presets = layer.activePresets ?? [];
+    const total = layer.config.scatter.count ?? 0;
+    const counts = new Map();
+    if (!presets.length) {
+      return counts;
+    }
+    if (!total) {
+      presets.forEach(preset => counts.set(preset, 0));
+      return counts;
+    }
+
+    const useWorker = this.shouldUseWorker();
+    if (useWorker) {
+      presets.forEach(preset => {
+        counts.set(preset, Math.max(1, total));
+      });
+      return counts;
+    }
+    const baseShare = total / presets.length;
+    const variance = baseShare * (1 - 1 / (presets.length || 1));
+    const stdDev = Math.sqrt(Math.max(variance, 0));
+    const headroom = Math.ceil(stdDev * 4);
+
+    presets.forEach(preset => {
+      counts.set(preset, Math.max(1, Math.ceil(baseShare + headroom)));
+    });
+    return counts;
   }
 
   sampleSurfaceForInstance(layer, instance) {
     const { scatter } = layer.config;
-    if (!scatter?.surface?.enabled || !this.surfaceSampler) {
+    if (layer.usingWorkerSurface || !scatter?.surface?.enabled || !this.surfaceSampler) {
       return instance;
     }
-    const surface = scatter.surface;
+    const { surface } = scatter;
     const cacheResolution = surface.cacheResolution ?? 0;
     const cacheKey =
       cacheResolution > 0
-        ? `${layer.name}:${Math.round(instance.position.x / cacheResolution)}:${
-            Math.round(instance.position.z / cacheResolution)
-          }`
+        ? `${layer.name}:${Math.round(instance.position.x / cacheResolution)}:${Math.round(
+            instance.position.z / cacheResolution
+          )}`
         : null;
 
     if (cacheKey && layer.surfaceCache.has(cacheKey)) {
@@ -491,7 +820,12 @@ export default class VegetationSystem {
       return null;
     }
     const points = curveConfig.points.map(pt => toVector(pt));
-    const curve = new THREE.CatmullRomCurve3(points, curveConfig.closed ?? false, 'catmullrom', curveConfig.tension ?? 0.5);
+    const curve = new THREE.CatmullRomCurve3(
+      points,
+      curveConfig.closed ?? false,
+      'catmullrom',
+      curveConfig.tension ?? 0.5
+    );
     return {
       curve,
       width: curveConfig.width ?? 0
@@ -532,11 +866,11 @@ export default class VegetationSystem {
       if (node?.isObject3D) {
         targets.push(node);
       } else {
-        console.warn(`[VegetationSystem] surface target "${id}" 无法定位，已忽略。`);
+        console.warn(`[VegetationSystem] surface target "${id}" ޷ʶѺԡ`);
       }
     });
     if (!targets.length) {
-      console.warn('[VegetationSystem] surface 贴合未找到任何有效的 target，已禁用。');
+      console.warn('[VegetationSystem] surface δҵκЧ targetѽá');
     }
     return targets;
   }
@@ -564,6 +898,13 @@ export default class VegetationSystem {
         drawCalls = usage.drawCalls;
         lod0 = usage.lodBreakdown[0] ?? 0;
         lod2 = usage.lodBreakdown[2] ?? 0;
+        if (layer.lastScatterUsedWorker && !layer.workerTaskActive && usage.instances > 0) {
+          if (!layer.workerLodDebugLogged && lod0 === 0) {
+            this.logWorkerLodDiagnostics(layer, usage);
+          } else if (!layer.workerLodDebugLogged) {
+            this.detectWorkerLodAnomaly(layer);
+          }
+        }
       }
 
       layerStats[name] = {
@@ -588,6 +929,125 @@ export default class VegetationSystem {
     this.stats.lod2Count = totalLod2;
     this.stats.layers = layerStats;
     this.stats.ready = this.initialized;
+  }
+
+  logWorkerLodDiagnostics(layer, usage) {
+    if (layer.workerLodDebugLogged) {
+      return;
+    }
+    const adapter = layer.instancedAdapter;
+    if (!adapter) {
+      return;
+    }
+    const stats = usage ?? adapter.getUsageStats();
+    if ((stats.lodBreakdown?.[0] ?? 0) > 0 || stats.instances === 0) {
+      return;
+    }
+    const camera = this.getCamera();
+    const cameraPosition = camera?.position
+      ? camera.position.toArray().map(value => Number(value.toFixed(2)))
+      : null;
+    const samples = this.collectWorkerSampleDetails(layer, { limit: 5, includeLodState: true });
+    console.warn(
+      `[VegetationSystem] Worker LOD 诊断: "${layer.name}" LOD0 可见为 0（instances=${
+        stats.instances
+      }, LOD2=${stats.lodBreakdown?.[2] ?? 0})`,
+      {
+        cameraPosition,
+        samples
+      }
+    );
+    layer.workerLodDebugLogged = true;
+  }
+
+  detectWorkerLodAnomaly(layer) {
+    if (!layer.instancedAdapter) {
+      return;
+    }
+    const impostorDistance = layer.config.lod?.impostorDistance ?? 0;
+    if (!impostorDistance) {
+      return;
+    }
+    const nearSamples = this.collectWorkerSampleDetails(layer, {
+      limit: 5,
+      nearDistance: impostorDistance * 0.9,
+      includeLodState: true
+    });
+    const anomalies = nearSamples.filter(
+      sample => sample.distanceToCamera !== null && sample.lodState && !sample.lodState.lod0
+    );
+    if (!anomalies.length) {
+      return;
+    }
+    console.warn(
+      `[VegetationSystem] Worker LOD 异常: "${layer.name}" 近距离实例仍在 impostor（impostorDistance=${impostorDistance})`,
+      {
+        samples: anomalies
+      }
+    );
+    layer.workerLodDebugLogged = true;
+  }
+
+  collectWorkerSampleDetails(layer, options = {}) {
+    const adapter = layer.instancedAdapter;
+    const camera = this.getCamera();
+    if (!adapter?.presets?.size || !layer.instanceReferences?.size) {
+      return [];
+    }
+    const samples = [];
+    const maxSamples = options.limit ?? 5;
+    const nearDistance = options.nearDistance ?? null;
+    const includeLodState = options.includeLodState ?? false;
+    const position = new THREE.Vector3();
+    const iterator = layer.instanceReferences.values();
+    while (samples.length < maxSamples) {
+      const next = iterator.next();
+      if (next.done) {
+        break;
+      }
+      const reference = next.value;
+      const entry = adapter.presets.get(reference.preset);
+      if (!entry?.lod0) {
+        continue;
+      }
+      entry.lod0.getPositionAt(reference.index, position);
+      const distance = camera && camera.position ? position.distanceTo(camera.position) : null;
+      if (nearDistance && distance !== null && distance > nearDistance) {
+        continue;
+      }
+      const sample = {
+        preset: reference.preset,
+        index: reference.index,
+        position: position.toArray().map(value => Number(value.toFixed(2))),
+        distanceToCamera: distance !== null ? Number(distance.toFixed(2)) : null
+      };
+      if (includeLodState) {
+        sample.lodState = this.getReferenceLodState(entry, reference.index);
+      }
+      samples.push(sample);
+    }
+    return samples;
+  }
+
+  getReferenceLodState(entry, index) {
+    return {
+      lod0: this.isInstanceRendered(entry.lod0, index),
+      impostor: this.isInstanceRendered(entry.impostor, index)
+    };
+  }
+
+  isInstanceRendered(mesh, index) {
+    if (!mesh?.instanceIndex) {
+      return false;
+    }
+    const array = mesh.instanceIndex.array;
+    const count = mesh._count ?? mesh.count ?? 0;
+    for (let i = 0; i < count; i += 1) {
+      if (array[i] === index) {
+        return true;
+      }
+    }
+    return false;
   }
 
   resolveActivePresets(config) {
@@ -640,7 +1100,12 @@ export default class VegetationSystem {
       spawnCursor: 0,
       spawnComplete: false,
       surfaceTargets: [],
-      surfaceCache: new Map()
+      surfaceCache: new Map(),
+      workerTaskActive: false,
+      usingWorkerSurface: false,
+      lastScatterUsedWorker: false,
+      workerLodDebugLogged: false,
+      workerBatchStats: null
     };
   }
 
@@ -663,11 +1128,17 @@ export default class VegetationSystem {
     } else {
       layer.surfaceCache = new Map();
     }
+    this.taskManager?.cancelTask(layer.name);
     layer.instanceReferences.clear();
 
     if (disposeResources) {
       layer.resourceManager.clear();
     }
+    layer.workerTaskActive = false;
+    layer.usingWorkerSurface = false;
+    layer.lastScatterUsedWorker = false;
+    layer.workerLodDebugLogged = false;
+    layer.workerBatchStats = null;
   }
 
   releaseLayerResources(layer) {
@@ -812,9 +1283,7 @@ export default class VegetationSystem {
           direction: config.surface.direction ?? 'down',
           offset: config.surface.offset ?? config.surface.startHeight ?? 0,
           maxDistance: config.surface.maxDistance ?? 5000,
-          targets: Array.isArray(config.surface.targets)
-            ? [...config.surface.targets]
-            : undefined,
+          targets: Array.isArray(config.surface.targets) ? [...config.surface.targets] : undefined,
           fallback: config.surface.fallback ?? 'keep',
           alignToNormal: config.surface.alignToNormal ?? false,
           debug: config.surface.debug ?? false,

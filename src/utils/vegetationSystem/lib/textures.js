@@ -1,14 +1,30 @@
+/* eslint-disable no-use-before-define */
 import * as THREE from 'three';
 
 const isNode = typeof window === 'undefined';
 
-const assetUrl = (relativePath) => new URL(relativePath, import.meta.url).href;
+const assetUrl = relativePath => new URL(relativePath, import.meta.url).href;
 
-let birchAo, birchColor, birchNormal, birchRoughness;
-let oakAo, oakColor, oakNormal, oakRoughness;
-let pineAo, pineColor, pineNormal, pineRoughness;
-let willowAo, willowColor, willowNormal, willowRoughness;
-let ashLeaves, aspenLeaves, oakLeaves, pineLeaves;
+let birchAo;
+let birchColor;
+let birchNormal;
+let birchRoughness;
+let oakAo;
+let oakColor;
+let oakNormal;
+let oakRoughness;
+let pineAo;
+let pineColor;
+let pineNormal;
+let pineRoughness;
+let willowAo;
+let willowColor;
+let willowNormal;
+let willowRoughness;
+let ashLeaves;
+let aspenLeaves;
+let oakLeaves;
+let pineLeaves;
 
 if (!isNode) {
   birchAo = assetUrl('./assets/bark/birch_ao_1k.jpg');
@@ -63,15 +79,23 @@ if (!isNode) {
 }
 
 const textureLoader = isNode ? null : new THREE.TextureLoader();
-const placeholderTexture = new THREE.Texture();
+const placeholderTexture = new THREE.DataTexture(
+  new Uint8Array([0, 0, 0, 255]),
+  1,
+  1,
+  THREE.RGBAFormat
+);
+placeholderTexture.colorSpace = THREE.SRGBColorSpace;
+placeholderTexture.needsUpdate = true;
 placeholderTexture.name = 'placeholder';
 
 /**
  * Gets a bark texture for the specified bark type
- * @param {string} barkType 
- * @param {'ao' | 'color' | 'normal' | 'roughness'} fileType 
- * @param {THREE.Vector2} scale 
- * @returns 
+ *
+ * @param {string} barkType
+ * @param {'ao' | 'color' | 'normal' | 'roughness'} fileType
+ * @param {THREE.Vector2} scale
+ * @returns
  */
 export function getBarkTexture(barkType, fileType, scale = { x: 1, y: 1 }) {
   const texture = textures.bark[barkType][fileType];
@@ -84,18 +108,19 @@ export function getBarkTexture(barkType, fileType, scale = { x: 1, y: 1 }) {
 
 /**
  * Gets the leaf texture for the specified leaf type
- * @param {string} leafType 
- * @returns 
+ *
+ * @param {string} leafType
+ * @returns
  */
 export function getLeafTexture(leafType) {
   return textures.leaves[leafType];
 }
 
 /**
- * 
- * @param {string} url Path to texture
- * @param {THREE.Vector2} scale Scale of the texture repeat
- * @param {boolean} srgb Set to true to set texture color space to SRGB
+ *
+ * @param {string} url -
+ * @param {THREE.Vector2} scale - Scale of the texture repeat
+ * @param {boolean} srgb - Set to true to set texture color space to SRGB
  * @returns {THREE.Texture}
  */
 const loadTexture = (url, srgb = true) => {
@@ -113,36 +138,36 @@ const loadTexture = (url, srgb = true) => {
 };
 
 const textures = {
-  "bark": {
-    "birch": {
-      "ao": loadTexture(birchAo, false),
-      "color": loadTexture(birchColor),
-      "normal": loadTexture(birchNormal, false),
-      "roughness": loadTexture(birchRoughness, false),
+  bark: {
+    birch: {
+      ao: loadTexture(birchAo, false),
+      color: loadTexture(birchColor),
+      normal: loadTexture(birchNormal, false),
+      roughness: loadTexture(birchRoughness, false)
     },
-    "oak": {
-      "ao": loadTexture(oakAo, false),
-      "color": loadTexture(oakColor),
-      "normal": loadTexture(oakNormal, false),
-      "roughness": loadTexture(oakRoughness, false),
+    oak: {
+      ao: loadTexture(oakAo, false),
+      color: loadTexture(oakColor),
+      normal: loadTexture(oakNormal, false),
+      roughness: loadTexture(oakRoughness, false)
     },
-    "pine": {
-      "ao": loadTexture(pineAo, false),
-      "color": loadTexture(pineColor),
-      "normal": loadTexture(pineNormal, false),
-      "roughness": loadTexture(pineRoughness, false),
+    pine: {
+      ao: loadTexture(pineAo, false),
+      color: loadTexture(pineColor),
+      normal: loadTexture(pineNormal, false),
+      roughness: loadTexture(pineRoughness, false)
     },
-    "willow": {
-      "ao": loadTexture(willowAo, false),
-      "color": loadTexture(willowColor),
-      "normal": loadTexture(willowNormal, false),
-      "roughness": loadTexture(willowRoughness, false),
+    willow: {
+      ao: loadTexture(willowAo, false),
+      color: loadTexture(willowColor),
+      normal: loadTexture(willowNormal, false),
+      roughness: loadTexture(willowRoughness, false)
     }
   },
-  "leaves": {
-    "ash": loadTexture(ashLeaves),
-    "aspen": loadTexture(aspenLeaves),
-    "oak": loadTexture(oakLeaves),
-    "pine": loadTexture(pineLeaves)
+  leaves: {
+    ash: loadTexture(ashLeaves),
+    aspen: loadTexture(aspenLeaves),
+    oak: loadTexture(oakLeaves),
+    pine: loadTexture(pineLeaves)
   }
 };

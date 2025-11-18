@@ -103,7 +103,6 @@ function createMaterial(descriptor) {
           mat.map.generateMipmaps = true;
           // 提高各向异性过滤，减少斜视角度的模糊
           // mat.map.anisotropy = 16;
-          mat.map.needsUpdate = true;
         }
       }
 

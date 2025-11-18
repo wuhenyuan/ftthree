@@ -1,9 +1,14 @@
 import * as THREE from 'three';
+import ScatterGeneratorCore from '../core/ScatterGenerator';
 
-/**
- * 基于种子的伪随机数，保证多环境一致性
+/** 创建伪随机数生成器
+ * @param {} seed 随机数种子
+ * @returns
  */
 function createRng(seed) {
+  if (typeof seed !== 'number') {
+    return () => Math.random();
+  }
   let s = seed >>> 0;
   return () => {
     s = (s + 0x6d2b79f5) | 0;
@@ -14,40 +19,11 @@ function createRng(seed) {
   };
 }
 
-function toVector3(input) {
-  if (!input) {
-    return new THREE.Vector3(0, 0, 0);
-  }
-  if (input.isVector3) {
-    return input.clone();
-  }
-  const { x = 0, y = 0, z = 0 } = input;
-  return new THREE.Vector3(x, y, z);
-}
-
-function toVector3Array(points) {
-  if (!Array.isArray(points)) {
-    return null;
-  }
-  return points
-    .map((pt) => toVector3(pt))
-    .filter((vec) => Number.isFinite(vec.x) && Number.isFinite(vec.y) && Number.isFinite(vec.z));
-}
-
-function pointInPolygon2D(x, z, polygon) {
-  let inside = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const xi = polygon[i].x;
-    const zi = polygon[i].z;
-    const xj = polygon[j].x;
-    const zj = polygon[j].z;
-    const intersect = ((zi > z) !== (zj > z))
-      && (x < ((xj - xi) * (z - zi)) / (zj - zi + Number.EPSILON) + xi);
-    if (intersect) inside = !inside;
-  }
-  return inside;
-}
-
+/** 重心坐标采样
+ * @param {number} u
+ * @param {number} v
+ * @returns
+ */
 function barycentricSample(u, v) {
   const sqrtU = Math.sqrt(u);
   const a = 1 - sqrtU;
@@ -55,108 +31,86 @@ function barycentricSample(u, v) {
   return { a, b, c: 1 - a - b };
 }
 
+/**
+ * 散布管理器，负责根据配置生成散布实例。
+ */
 export class ScatterManager {
   config;
 
   instances = [];
 
-  rng = Math.random;
-
   meshInfoCache = new WeakMap();
 
   constructor(config) {
     this.config = { ...config };
-    if (typeof config.seed === 'number') {
-      this.rng = createRng(config.seed);
-    }
+    this.core = new ScatterGeneratorCore(config);
+    this.rng = createRng(config.seed);
   }
 
+  /**
+   *  生成散布实例数据
+   * @returns
+   */
   generate() {
-    const {
-      presets,
-      count,
-      radius,
-      minRadius = 0,
-      scale = { min: 0.85, max: 1.25 },
-      rotation = 'randomY',
-      distribution = 'disk',
-      areaSize,
-      origin,
-      polygon,
-      curve,
-      meshTargets,
-      alignToNormal = false,
-    } = this.config;
+    const { distribution, meshTargets, alignToNormal = false } = this.config;
 
-    const instances = [];
-    if (!presets.length || count <= 0 || (radius ?? 0) < 0) {
-      this.instances = instances;
-      return instances;
+    if (distribution === 'mesh' && meshTargets?.length) {
+      this.instances = this.generateFromMesh(meshTargets, alignToNormal);
+      return this.instances;
     }
 
-    const nextFloat = this.rng;
-    const scaleSpan = Math.max(0, scale.max - scale.min);
-    const originVec = toVector3(origin);
-    const rectWidth = areaSize?.width ?? radius * 2;
-    const rectHeight = areaSize?.height ?? radius * 2;
-    const polygonPoints = toVector3Array(polygon);
+    this.instances = this.core.generate().map(entry => {
+      const quaternion = entry.rotation?.y
+        ? new THREE.Quaternion().setFromEuler(new THREE.Euler(0, entry.rotation.y, 0))
+        : new THREE.Quaternion();
+      return {
+        id: entry.id,
+        preset: entry.preset,
+        position: new THREE.Vector3(entry.position.x, entry.position.y, entry.position.z),
+        rotation: quaternion,
+        scale: new THREE.Vector3(entry.scale.x, entry.scale.y, entry.scale.z),
+        normal: null
+      };
+    });
+    return this.instances;
+  }
 
+  /**
+   *  从网格上生成散布实例
+   * @param {*} meshTargets - 网格目标数组
+   * @param {*} alignToNormal - 是否对齐法线
+   * @returns  散布实例数组
+   */
+  generateFromMesh(meshTargets, alignToNormal) {
+    const { presets = [], count = 0 } = this.config;
+    const instances = [];
+    const random = this.rng;
     for (let i = 0; i < count; i++) {
-      const preset = presets[Math.floor(nextFloat() * presets.length) % presets.length];
-      let quaternion = null;
-      let position;
-      let surfaceNormal = null;
-
-      if (distribution === 'rect') {
-        const x = originVec.x + (nextFloat() - 0.5) * rectWidth;
-        const z = originVec.z + (nextFloat() - 0.5) * rectHeight;
-        position = new THREE.Vector3(x, originVec.y, z);
-      } else if (distribution === 'polygon' && polygonPoints?.length >= 3) {
-        position = this.samplePolygonPoint(polygonPoints, originVec, nextFloat);
-      } else if (distribution === 'curve' && curve?.curve) {
-        position = this.sampleCurvePoint(curve, nextFloat);
-      } else if (distribution === 'mesh' && meshTargets?.length) {
-        const sample = this.sampleMeshPoint(meshTargets, nextFloat);
-        position = sample?.position ?? originVec.clone();
-        surfaceNormal = sample?.normal ?? null;
-        if (alignToNormal && surfaceNormal) {
-          quaternion = this.alignRotationToNormal(rotation, nextFloat, surfaceNormal);
-        }
-      } else {
-        const r = minRadius + nextFloat() * Math.max(0, radius - minRadius);
-        const theta = nextFloat() * Math.PI * 2;
-        position = new THREE.Vector3(
-          originVec.x + Math.cos(theta) * r,
-          originVec.y,
-          originVec.z + Math.sin(theta) * r,
-        );
+      const preset = presets[Math.floor(random() * presets.length) % presets.length];
+      const sample = this.sampleMeshPoint(meshTargets, random);
+      if (!sample) continue;
+      let quaternion = new THREE.Quaternion();
+      if (alignToNormal && sample.normal) {
+        quaternion = this.alignRotationToNormal('randomY', random(), sample.normal);
       }
-
-      if (!quaternion) {
-        if (rotation === 'randomY') {
-          quaternion = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, nextFloat() * Math.PI * 2, 0));
-        } else {
-          quaternion = new THREE.Quaternion();
-        }
-      }
-
-      const uniformScale = scale.min + scaleSpan * nextFloat();
-      const scaleVector = new THREE.Vector3(uniformScale, uniformScale, uniformScale);
-
       instances.push({
         id: `${preset}-${i}`,
         preset,
-        position,
+        position: sample.position,
         rotation: quaternion,
-        scale: scaleVector,
-        normal: surfaceNormal,
+        scale: new THREE.Vector3(1, 1, 1),
+        normal: sample.normal
       });
     }
-
-    this.instances = instances;
     return instances;
   }
 
+  /** 根据法线对齐旋转
+   * @param {string} rotationMode 旋转模式
+   * @param {number} nextFloat 随机数
+   * @param {THREE.Vector3} normal 法线向量
+   * @returns {THREE.Quaternion} 对齐后的四元数
+   */
   alignRotationToNormal(rotationMode, nextFloat, normal) {
     const up = new THREE.Vector3(0, 1, 0);
     const normalQuat = new THREE.Quaternion();
@@ -164,53 +118,39 @@ export class ScatterManager {
       normalQuat.setFromUnitVectors(up, normal.clone().normalize());
     }
     if (rotationMode === 'randomY') {
-      const randomYaw = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, nextFloat() * Math.PI * 2, 0));
+      const randomYaw = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(0, nextFloat * Math.PI * 2, 0)
+      );
       return normalQuat.multiply(randomYaw);
     }
     return normalQuat;
   }
 
-  samplePolygonPoint(polygon, originVec, nextFloat) {
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minZ = Infinity;
-    let maxZ = -Infinity;
-    polygon.forEach((vertex) => {
-      minX = Math.min(minX, vertex.x);
-      maxX = Math.max(maxX, vertex.x);
-      minZ = Math.min(minZ, vertex.z);
-      maxZ = Math.max(maxZ, vertex.z);
-    });
-
-    let tries = 0;
-    const maxTries = 64;
-    let candidate = new THREE.Vector3(originVec.x, polygon[0]?.y ?? originVec.y, originVec.z);
-    while (tries < maxTries) {
-      const x = minX + nextFloat() * (maxX - minX);
-      const z = minZ + nextFloat() * (maxZ - minZ);
-      if (pointInPolygon2D(x, z, polygon)) {
-        candidate.set(x, polygon[0]?.y ?? originVec.y, z);
-        break;
-      }
-      tries += 1;
-    }
-    return candidate.clone();
-  }
-
+  /** 在曲线上采样点
+   * @param {Object} curveConfig 曲线配置对象
+   * @param {number} nextFloat 随机数
+   * @returns {THREE.Vector3} 采样到的点坐标
+   */
   sampleCurvePoint(curveConfig, nextFloat) {
     const { curve, width = 0 } = curveConfig;
     if (!curve) return new THREE.Vector3();
-    const t = nextFloat();
+    const t = nextFloat;
     const basePoint = curve.getPoint(t);
     const tangent = curve.getTangent(t).setY(0);
     const fallback = new THREE.Vector3(1, 0, 0);
-    const perpendicular = tangent.lengthSq() > 0.0001
-      ? new THREE.Vector3(-tangent.z, 0, tangent.x).normalize()
-      : fallback;
-    const offset = (nextFloat() - 0.5) * width;
+    const perpendicular =
+      tangent.lengthSq() > 0.0001
+        ? new THREE.Vector3(-tangent.z, 0, tangent.x).normalize()
+        : fallback;
+    const offset = (nextFloat - 0.5) * width;
     return basePoint.clone().add(perpendicular.multiplyScalar(offset));
   }
 
+  /** 在网格上采样点
+   * @param {Array} meshTargets 网格目标数组
+   * @param {Function} nextFloat 随机数生成函数
+   * @returns {Object} 采样到的点和法线
+   */
   sampleMeshPoint(meshTargets, nextFloat) {
     const mesh = meshTargets[Math.floor(nextFloat() * meshTargets.length) % meshTargets.length];
     if (!mesh) return null;
@@ -230,27 +170,33 @@ export class ScatterManager {
 
     const bary = barycentricSample(nextFloat(), nextFloat());
     const point = new THREE.Vector3()
-      .copy(a).multiplyScalar(bary.a)
+      .copy(a)
+      .multiplyScalar(bary.a)
       .addScaledVector(b, bary.b)
       .addScaledVector(c, bary.c);
 
-    const normal = new THREE.Vector3().crossVectors(
-      new THREE.Vector3().subVectors(b, a),
-      new THREE.Vector3().subVectors(c, a),
-    ).normalize();
+    const normal = new THREE.Vector3()
+      .crossVectors(new THREE.Vector3().subVectors(b, a), new THREE.Vector3().subVectors(c, a))
+      .normalize();
 
     point.applyMatrix4(mesh.matrixWorld);
-    const worldNormal = normal.applyMatrix3(new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld)).normalize();
+    const worldNormal = normal
+      .applyMatrix3(new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld))
+      .normalize();
 
     return { position: point, normal: worldNormal };
   }
 
+  /** 获取网格信息缓存
+   * @param {THREE.Mesh} mesh 网格对象
+   * @returns {Object} 网格信息对象
+   */
   getMeshInfo(mesh) {
     if (!mesh?.geometry) return null;
     const cached = this.meshInfoCache.get(mesh.geometry);
     if (cached) return cached;
 
-    const geometry = mesh.geometry;
+    const { geometry } = mesh;
     const positions = geometry.getAttribute('position');
     if (!positions) return null;
 
@@ -291,12 +237,17 @@ export class ScatterManager {
       positions,
       indices,
       cumulativeAreas,
-      totalArea,
+      totalArea
     };
     this.meshInfoCache.set(mesh.geometry, info);
     return info;
   }
 
+  /** 二分法搜索三角形索引
+   * @param {Float32Array} cumulativeAreas 累积面积数组
+   * @param {number} value 随机面积值
+   * @returns {number} 三角形索引
+   */
   searchTriangleIndex(cumulativeAreas, value) {
     let low = 0;
     let high = cumulativeAreas.length - 1;
@@ -315,15 +266,20 @@ export class ScatterManager {
     return cumulativeAreas.length - 1;
   }
 
+  /** 获取生成的散布实例
+   * @returns {Array} 散布实例数组
+   */
   getInstances() {
     return this.instances;
   }
 
+  /** 更新配置并重新生成散布实例
+   * @param {Object} config 新的配置对象
+   */
   updateConfig(config) {
     this.config = { ...this.config, ...config };
-    if (typeof config.seed === 'number') {
-      this.rng = createRng(config.seed);
-    }
+    this.core = new ScatterGeneratorCore(this.config);
+    this.rng = createRng(this.config.seed);
   }
 }
 

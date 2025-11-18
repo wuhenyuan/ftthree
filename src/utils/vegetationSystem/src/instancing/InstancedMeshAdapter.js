@@ -13,7 +13,7 @@ export default class InstancedMeshAdapter {
   renderer;
 
   resourceManager;
-  
+
   group;
 
   presets = new Map();
@@ -23,7 +23,15 @@ export default class InstancedMeshAdapter {
   lodHysteresis = 0;
 
   bvhMargin = 0;
-  
+
+  perObjectFrustumCulled = true;
+
+  useBVH = true;
+
+  forceLod0 = false;
+
+  disableFrustumCulling = false;
+
   scene = null;
 
   tmpMatrix = new THREE.Matrix4();
@@ -40,15 +48,35 @@ export default class InstancedMeshAdapter {
   }
 
   async init(options) {
-    const { scene, presets, templateHandles, capacities, lod, visibility } = options;
+    const { scene, presets, templateHandles, capacities, lod, visibility, instancing } = options;
 
     this.dispose(scene);
     this.scene = scene;
     scene.add(this.group);
 
     this.impostorDistance = lod?.impostorDistance ?? null;
-    this.lodHysteresis = lod?.hysteresis ?? 0;
+    this.lodHysteresis = this.normalizeHysteresis(lod?.hysteresis, this.impostorDistance);
     this.bvhMargin = visibility?.bvhMargin ?? 0;
+    this.perObjectFrustumCulled = instancing?.perObjectFrustumCulled ?? true;
+    this.useBVH = instancing?.useBVH ?? true;
+    this.forceLod0 = instancing?.forceLod0 ?? false;
+    this.disableFrustumCulling = instancing?.disableFrustumCulling ?? false;
+    this.lodDebugContext = instancing?.lodDebugContext ?? null;
+    if (!this.perObjectFrustumCulled) {
+      console.info(
+        '[InstancedMeshAdapter] Per-object frustum culling disabled; falling back to mesh-level culling.'
+      );
+    } else if (!this.useBVH) {
+      console.info('[InstancedMeshAdapter] BVH disabled; using linear per-instance culling.');
+    }
+    if (this.forceLod0) {
+      console.info(
+        '[InstancedMeshAdapter] Worker mode: impostor LOD disabled to guarantee LOD0 visibility.'
+      );
+    }
+    if (this.disableFrustumCulling) {
+      console.info('[InstancedMeshAdapter] Mesh-level frustum culling disabled for stability.');
+    }
 
     const capacityByPreset = new Map();
     // eslint-disable-next-line no-shadow
@@ -74,19 +102,36 @@ export default class InstancedMeshAdapter {
         continue;
       }
 
-      const {lod0} = baseEntry;
+      const { lod0 } = baseEntry;
       lod0.name = `VegetationInstanced_${preset}_LOD0`;
       lod0.autoUpdate = true;
       lod0.frustumCulled = true;
-      lod0.perObjectFrustumCulled = true;
-      this.enableBvh(lod0);
+      lod0.perObjectFrustumCulled = this.perObjectFrustumCulled;
+      if (this.disableFrustumCulling) {
+        this.disableMeshFrustumCulling(lod0);
+      } else {
+        this.enableBvh(lod0);
+      }
       lod0.setFirstLODDistance(0, this.lodHysteresis);
+      lod0.userData = lod0.userData || {};
+      if (this.lodDebugContext) {
+        lod0.userData.lodDebugContext = {
+          layer: this.lodDebugContext.layer ?? 'unknown',
+          samples: 0,
+          limit: this.lodDebugContext.limit ?? 5
+        };
+      }
       this.group.add(lod0);
 
-      const impostorAdded = await this.addImpostorLod(lod0, handle);
-      if (impostorAdded) {
-        const levels = lod0.LODinfo?.render?.levels;
-        baseEntry.impostor = levels && levels.length > 0 ? levels[levels.length - 1]?.object ?? null : null;
+      if (!this.forceLod0) {
+        const impostorAdded = await this.addImpostorLod(lod0, handle);
+        if (impostorAdded) {
+          const levels = lod0.LODinfo?.render?.levels;
+          baseEntry.impostor =
+            levels && levels.length > 0 ? levels[levels.length - 1]?.object ?? null : null;
+        } else {
+          baseEntry.impostor = null;
+        }
       } else {
         baseEntry.impostor = null;
       }
@@ -100,13 +145,13 @@ export default class InstancedMeshAdapter {
       scene.remove(this.group);
     }
 
-    this.group.children.forEach((child) => {
+    this.group.children.forEach(child => {
       if (child instanceof InstancedMesh2) {
         child.dispose();
       }
     });
 
-    this.presets.forEach((entry) => {
+    this.presets.forEach(entry => {
       if (entry.impostor) {
         this.resourceManager.releaseTemplate(entry.handle, 2);
       }
@@ -116,13 +161,7 @@ export default class InstancedMeshAdapter {
     this.presets.clear();
   }
 
-  allocateInstance(
-    preset,
-    lod,
-    position,
-    rotation,
-    scale,
-  ) {
+  allocateInstance(preset, lod, position, rotation, scale) {
     const entry = this.presets.get(preset);
     if (!entry || !entry.lod0 || lod !== 0) {
       console.warn(`[InstancedMeshAdapter] Unsupported LOD ${lod} for preset ${preset}`);
@@ -139,7 +178,10 @@ export default class InstancedMeshAdapter {
         instance.updateMatrix();
       });
     } catch (error) {
-      console.warn(`[InstancedMeshAdapter] Failed to allocate instance for preset ${preset}`, error);
+      console.warn(
+        `[InstancedMeshAdapter] Failed to allocate instance for preset ${preset}`,
+        error
+      );
       return null;
     }
 
@@ -150,12 +192,7 @@ export default class InstancedMeshAdapter {
     return { preset, lod: 0, index: allocatedIndex };
   }
 
-  updateInstance(
-    reference,
-    position,
-    rotation,
-    scale,
-  ) {
+  updateInstance(reference, position, rotation, scale) {
     const entry = this.presets.get(reference.preset);
     if (!entry || !entry.lod0) {
       return;
@@ -175,7 +212,10 @@ export default class InstancedMeshAdapter {
     try {
       entry.lod0.removeInstances(reference.index);
     } catch (error) {
-      console.warn(`[InstancedMeshAdapter] Failed to remove instance ${reference.index} for preset ${reference.preset}`, error);
+      console.warn(
+        `[InstancedMeshAdapter] Failed to remove instance ${reference.index} for preset ${reference.preset}`,
+        error
+      );
     }
   }
 
@@ -184,8 +224,8 @@ export default class InstancedMeshAdapter {
     let drawCalls = 0;
     const lodBreakdown = { 0: 0, 1: 0, 2: 0 };
 
-    this.presets.forEach((entry) => {
-      const {lod0} = entry;
+    this.presets.forEach(entry => {
+      const { lod0 } = entry;
       if (!lod0) {
         return;
       }
@@ -194,11 +234,11 @@ export default class InstancedMeshAdapter {
       if (lodInfo && lodInfo.levels.length > 0) {
         // 只有 LOD0 和 LOD2（impostor）
         lodInfo.levels.forEach((level, index) => {
-          const {object} = level;
+          const { object } = level;
           const visible = object.count ?? 0;
           const isLast = index === lodInfo.levels.length - 1;
           // 第一个是 LOD0，最后一个是 LOD2（如果配置了 impostorDistance）
-          const lodLevel = (index === 0 ? 0 : (isLast && this.impostorDistance ? 2 : 0));
+          const lodLevel = index === 0 ? 0 : isLast && this.impostorDistance ? 2 : 0;
           lodBreakdown[lodLevel] = (lodBreakdown[lodLevel] ?? 0) + visible;
           if (visible > 0) {
             drawCalls += 1;
@@ -244,22 +284,29 @@ export default class InstancedMeshAdapter {
     // 使用 useGroups=true 创建 groups，这样每个几何体对应一个材质
     // groups 的 materialIndex 会按照几何体数组的顺序（0=树干, 1=叶子）
     const mergedGeometry = mergeGeometries(geometries, true);
-    
+
+    if (!mergedGeometry.boundingSphere) {
+      mergedGeometry.computeBoundingSphere();
+    }
+    if (!mergedGeometry.boundingBox) {
+      mergedGeometry.computeBoundingBox();
+    }
+
     // 验证 groups 是否正确创建
     if (mergedGeometry.groups.length !== materials.length) {
       console.warn(
         `[InstancedMeshAdapter] Geometry groups count (${mergedGeometry.groups.length}) ` +
-        `does not match materials count (${materials.length}) for preset ${handle.preset}`
+          `does not match materials count (${materials.length}) for preset ${handle.preset}`
       );
     }
-    
+
     // 确保材质数组顺序与 groups 的 materialIndex 匹配
     // groups[0].materialIndex = 0 对应 materials[0] (树干)
     // groups[1].materialIndex = 1 对应 materials[1] (叶子)
     const instancedMesh = new InstancedMesh2(
       mergedGeometry,
       materials.length > 1 ? materials : materials[0],
-      { capacity, renderer: this.renderer },
+      { capacity, renderer: this.renderer }
     );
 
     this.resourceManager.releaseTemplate(handle, 0);
@@ -276,7 +323,10 @@ export default class InstancedMeshAdapter {
     try {
       resource = await this.resourceManager.loadTemplate(handle, 2);
     } catch (error) {
-      console.warn(`[InstancedMeshAdapter] Failed to load impostor resources for preset ${handle.preset}`, error);
+      console.warn(
+        `[InstancedMeshAdapter] Failed to load impostor resources for preset ${handle.preset}`,
+        error
+      );
       return false;
     }
 
@@ -286,9 +336,14 @@ export default class InstancedMeshAdapter {
       impostorGeometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), radius);
       impostorGeometry.boundingBox = new THREE.Box3(
         new THREE.Vector3(-radius, -radius, -radius),
-        new THREE.Vector3(radius, radius, radius),
+        new THREE.Vector3(radius, radius, radius)
       );
-      const impostorMesh = base.addLOD(impostorGeometry, resource.impostorMaterial, this.impostorDistance, this.lodHysteresis);
+      const impostorMesh = base.addLOD(
+        impostorGeometry,
+        resource.impostorMaterial,
+        this.impostorDistance,
+        this.lodHysteresis
+      );
       impostorMesh.name = `${base.name}_Impostor`;
       this.enableBvh(impostorMesh, true);
       return true;
@@ -307,18 +362,45 @@ export default class InstancedMeshAdapter {
   }
 
   enableBvh(mesh, isImpostor = false) {
-    mesh.autoUpdate = true;
     mesh.frustumCulled = true;
-    mesh.perObjectFrustumCulled = true;
+    mesh.autoUpdate = true;
+    mesh.perObjectFrustumCulled = this.perObjectFrustumCulled;
 
-    if (!isImpostor) {
-      try {
-        mesh.computeBVH({ margin: this.bvhMargin });
-      } catch (error) {
-        console.warn('[InstancedMeshAdapter] BVH computation failed, falling back to CPU culling', error);
-        mesh.autoUpdate = false;
-        mesh.perObjectFrustumCulled = false;
+    const ensureBounds = () => {
+      if (!mesh.geometry.boundingSphere) {
+        mesh.geometry.computeBoundingSphere();
       }
+      if (!mesh.geometry.boundingBox) {
+        mesh.geometry.computeBoundingBox();
+      }
+    };
+
+    if (!this.perObjectFrustumCulled || !this.useBVH || isImpostor) {
+      ensureBounds();
+      return;
+    }
+
+    try {
+      mesh.computeBVH({ margin: this.bvhMargin });
+    } catch (error) {
+      console.warn(
+        '[InstancedMeshAdapter] BVH computation failed, falling back to CPU culling',
+        error
+      );
+      mesh.perObjectFrustumCulled = false;
+      ensureBounds();
+    }
+  }
+
+  disableMeshFrustumCulling(mesh) {
+    mesh.frustumCulled = false;
+    mesh.autoUpdate = false;
+    mesh.perObjectFrustumCulled = false;
+    if (!mesh.geometry.boundingSphere) {
+      mesh.geometry.computeBoundingSphere();
+    }
+    if (!mesh.geometry.boundingBox) {
+      mesh.geometry.computeBoundingBox();
     }
   }
 
@@ -335,5 +417,19 @@ export default class InstancedMeshAdapter {
     plane.dispose();
     return geometry;
   }
+
+  normalizeHysteresis(value, referenceDistance) {
+    if (!Number.isFinite(value) || value <= 0) {
+      return 0;
+    }
+    if (value >= 1) {
+      const ref = Math.max(referenceDistance ?? 0, 1);
+      const clamped = Math.min(value, ref - 1);
+      const ratio = 1 - ((ref - clamped) / ref) ** 2;
+      return Math.min(Math.max(ratio, 0), 0.95);
+    }
+    return Math.min(value, 0.95);
+  }
 }
+
 
