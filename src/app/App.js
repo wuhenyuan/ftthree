@@ -146,7 +146,7 @@ class App {
      * @description 获取或者设置渲染窗口的尺寸
      *  @type {Array} - number
      */
-    this.size = [this.domElement.clientWidth, this.domElement.clientHeight];
+    this.size = this.getDomSize();
 
     this.publishQuality = environment.publishQuality || undefined; // 设置发布场景的质量
     if (this.publishQuality && this.publishQuality.type !== 'custom') {
@@ -761,13 +761,19 @@ class App {
     } else {
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     }
-    this.renderer.setSize(this.size[0], this.size[1]);
+    // 不更新canvas的style
+    this.renderer.setSize(this.size[0], this.size[1], false);
     this.renderer.toneMapping = ToneMappingType[params.toneMapping] || ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = params.exposure;
     // this.renderer._useLegacyLights = true;
 
     // outputColorSpace的默认值应该为srgb空间,确保没有入参的时候，对齐diffuse效果与贴图颜色
     this.renderer.outputColorSpace = OutputColorSpace[params.outputColorSpace] || SRGBColorSpace;
+
+    // 铺满外层容器
+    this.renderer.domElement.style.width = '100%';
+    this.renderer.domElement.style.height = '100%';
+
     this.domElement.appendChild(this.renderer.domElement);
 
     this.shadowManager = new ShadowManager(this);
@@ -1045,7 +1051,7 @@ class App {
   }
 
   resize() {
-    const size = [this.domElement.clientWidth, this.domElement.clientHeight];
+    const size = this.getDomSize();
 
     if (size[0] === 0 || size[1] === 0) return;
     this.size = size;
@@ -1054,7 +1060,8 @@ class App {
     // Update camera
     this.activeCamera.aspect = width / height;
     this.activeCamera.updateProjectionMatrix();
-    this.renderer.setSize(width, height);
+    // 不更新canvas的style
+    this.renderer.setSize(width, height, false);
     this.renderer.setPixelRatio(PixelRatioQuality[this.quality] * window.devicePixelRatio);
     this.CSS3DRenderer.setSize(width, height);
     this.simple3D.resize(width, height);
@@ -1177,6 +1184,19 @@ class App {
     } catch (e) {
       console.log(e);
     }
+  }
+
+  // 获取当前dom实际的宽高
+  getDomSize(customResolution = this.customResolution) {
+    // 自定义分辨率
+    if (customResolution) return customResolution;
+
+    const { width, height } = this.domElement.getBoundingClientRect();
+    const { clientWidth, clientHeight } = this.domElement;
+
+    if (clientWidth > width || clientHeight > height) return [width, height];
+
+    return [clientWidth, clientHeight];
   }
 
   /**
