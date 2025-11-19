@@ -111,7 +111,7 @@ export default function NodeMixin(Object3DClass) {
               if (mtl[el2] && mtl[el2].isTexture) {
                 mtl[el2].dispose();
               }
-            }); 
+            });
           });
         }
 

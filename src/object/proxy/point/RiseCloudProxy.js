@@ -177,5 +177,6 @@ export default class RiseCloudProxy extends BaseProxy {
     this.resetProperty('bounds', data);
     this.resetProperty('size', data);
     this.resetProperty('color', data);
+    this.resetProperty('visible', data);
   }
 }

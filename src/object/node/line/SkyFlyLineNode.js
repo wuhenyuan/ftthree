@@ -235,6 +235,7 @@ export default class SkyFlyLineNode extends BaseNode {
       const lineGroup = this.createLineGroup(data);
       this.entities.push(lineGroup);
       this.lineGroup = lineGroup;
+      this.visible = data.visible ?? true;
     }
   }
 }

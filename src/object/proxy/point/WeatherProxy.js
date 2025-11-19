@@ -27,6 +27,7 @@ export default class WeatherProxy extends BaseProxy {
     super(app, params);
     this.isWeather = true; // 标识
     this._removed = false;
+    this.isTest = true;
     // 纹理对应路径
     this.texturePath = {
       // rain,
@@ -264,11 +265,13 @@ export default class WeatherProxy extends BaseProxy {
     if (!this.node) {
       const node = this.objects.createNode('weather', data);
       this.node = node;
-      this.excludeFromDepthNormal();
+      this.excludeFromDepthNormal(this);
       if (node) {
         if (node.isReady()) {
           super.deserialize(data);
           this.addWeather(data);
+          // node可能是新的，导致node visible状态和proxy的不一样
+          node.visible = data.visible ?? true;
           if (data.complete) data.complete(this);
         }
       }
@@ -321,6 +324,7 @@ export default class WeatherProxy extends BaseProxy {
     this.node = null;
     this.app.animationManager.unload(`${jsonData.name}Update_${jsonData.id}`);
     this.deserialize(jsonData);
+    this.visible = jsonData.visible ?? true;
     this.app.objects.addObject(this); // 重新绑定node于该proxy
   }
 
