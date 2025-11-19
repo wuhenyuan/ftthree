@@ -1203,9 +1203,10 @@ class App {
     const { width, height } = this.domElement.getBoundingClientRect();
     const { clientWidth, clientHeight } = this.domElement;
 
-    if (clientWidth > width || clientHeight > height) return [width, height];
+    if (clientWidth > width || clientHeight > height)
+      return [Math.floor(width), Math.floor(height)];
 
-    return [clientWidth, clientHeight];
+    return [Math.floor(clientWidth), Math.floor(clientHeight)];
   }
 
   /**
