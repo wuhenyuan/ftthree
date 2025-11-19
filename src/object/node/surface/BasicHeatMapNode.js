@@ -318,8 +318,8 @@ export default class BasicHeatMapNode extends BaseNode {
       max: this.valueMax,
       min: this.valueMin,
       data: this.points.map(p => ({
-        x: p.x + 200, // 偏移点
-        y: p.y + 150,
+        x: p.x,
+        y: p.y,
         value: p.value
       }))
     };

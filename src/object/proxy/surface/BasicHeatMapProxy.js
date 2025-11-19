@@ -224,20 +224,6 @@ export default class BasicHeatMapProxy extends BaseProxy {
    * @param {boolean} [isUpdate=false] - 是否为更新热力图，默认为 false
    */
   initBasicHeatMap(isUpdate = false) {
-    const canvasWidth = this.app.size[0];
-    const canvasHeight = this.app.size[1];
-    const heatmapCanvans = document.createElement('div');
-    heatmapCanvans.style.width = `${canvasWidth}px`;
-    heatmapCanvans.style.height = `${canvasHeight}px`;
-    heatmapCanvans.style.display = 'none';
-    heatmapCanvans.style.position = 'absolute';
-    heatmapCanvans.style.top = '0';
-    heatmapCanvans.style.left = '0';
-    const app = document.querySelector('body');
-    app.appendChild(heatmapCanvans);
-
-    this.heatmapCanvans = heatmapCanvans;
-
     if (!this.points.length) {
       this.getPoints();
     }
@@ -279,8 +265,27 @@ export default class BasicHeatMapProxy extends BaseProxy {
 
     const rawBoundaryWidth = maxX - minX;
     const rawBoundaryHeight = maxY - minY;
-    const boundaryWidth = rawBoundaryWidth === 0 ? 1 : rawBoundaryWidth;
-    const boundaryHeight = rawBoundaryHeight === 0 ? 1 : rawBoundaryHeight;
+    const boundaryWidth = rawBoundaryWidth <= 0 ? 1 : rawBoundaryWidth;
+    const boundaryHeight = rawBoundaryHeight <= 0 ? 1 : rawBoundaryHeight;
+
+    const maxBoundary = Math.max(boundaryWidth, boundaryHeight);
+    const preferredTextureSize = this.heatmapOption?.textureSize ?? 1024;
+    const clampedBaseSize = Math.min(2048, Math.max(256, preferredTextureSize));
+    const pixelsPerUnit = maxBoundary > 0 ? clampedBaseSize / maxBoundary : clampedBaseSize;
+    const textureWidth = Math.max(64, Math.round(boundaryWidth * pixelsPerUnit));
+    const textureHeight = Math.max(64, Math.round(boundaryHeight * pixelsPerUnit));
+
+    const heatmapCanvans = document.createElement('div');
+    heatmapCanvans.style.width = `${textureWidth}px`;
+    heatmapCanvans.style.height = `${textureHeight}px`;
+    heatmapCanvans.style.display = 'none';
+    heatmapCanvans.style.position = 'absolute';
+    heatmapCanvans.style.top = '0';
+    heatmapCanvans.style.left = '0';
+    const app = document.querySelector('body');
+    app.appendChild(heatmapCanvans);
+
+    this.heatmapCanvans = heatmapCanvans;
 
     this.points.forEach(point => {
       const coords = extractCoordinate(point);
@@ -291,9 +296,12 @@ export default class BasicHeatMapProxy extends BaseProxy {
       const normalizedX = x - minX;
       const normalizedY = y - minY;
 
+      const ratioX = rawBoundaryWidth <= 0 ? 0.5 : normalizedX / rawBoundaryWidth;
+      const ratioY = rawBoundaryHeight <= 0 ? 0.5 : normalizedY / rawBoundaryHeight;
+
       points.push({
-        x: (normalizedX / boundaryWidth) * canvasWidth,
-        y: ((boundaryHeight - normalizedY) / boundaryHeight) * canvasHeight,
+        x: Math.max(0, Math.min(1, ratioX)) * textureWidth,
+        y: (1 - Math.max(0, Math.min(1, ratioY))) * textureHeight,
         value
       });
     });
@@ -303,7 +311,9 @@ export default class BasicHeatMapProxy extends BaseProxy {
       boundaryWidth,
       boundaryHeight,
       max: maxValue === -Infinity ? 0 : maxValue,
-      origin: { minX, minY }
+      origin: { minX, minY },
+      textureWidth,
+      textureHeight
     };
 
     this.node.createHeatMap({
@@ -333,8 +343,8 @@ export default class BasicHeatMapProxy extends BaseProxy {
         (start.z + end.z) / 2
       );
     } else if (Number.isFinite(minX) && Number.isFinite(minY)) {
-      this.basicHeatMap.position.x = minX + boundaryWidth / 2;
-      this.basicHeatMap.position.z = minY + boundaryHeight / 2;
+      this.basicHeatMap.position.x = minX + rawBoundaryWidth / 2;
+      this.basicHeatMap.position.z = minY + rawBoundaryHeight / 2;
       this.basicHeatMap.position.y = 0.1;
     } else {
       this.basicHeatMap.position.y = 0.1;
@@ -343,7 +353,12 @@ export default class BasicHeatMapProxy extends BaseProxy {
     this.basicHeatMap.renderOrder = 1;
 
     this.basicHeatMap.geometry.computeBoundingBox();
-    this._tempSize = this.node.getPointsSize(this.points);
+    if (hasPath) {
+      this._tempSize = this.node.getSize(this.path);
+    } else {
+      const impliedPath = [minX, 0, minY, minX + rawBoundaryWidth, 0, minY + rawBoundaryHeight];
+      this._tempSize = this.node.getSize(impliedPath);
+    }
     this._size = this._tempSize.clone();
     if (isUpdate) this.updateSize();
   }
