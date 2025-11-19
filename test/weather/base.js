@@ -168,7 +168,7 @@ const vegetationProxies = []; // 已创建植被代理列表
 const baseVegetationSystemConfig = {
   sharedKey: SHARED_VEGETATION_KEY,
   enableMetrics: true,
-  useWorker: true, // 开启 Worker
+  useWorker: false, // 开启 Worker
   layers: {
     trees: {
       presets: ['Pine Small', 'Pine Medium', 'Oak Small'],
