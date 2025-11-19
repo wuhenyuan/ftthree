@@ -6,10 +6,10 @@ import App from '../../src/App/App';
 // import config from './config/testBloom2.js';
 // import config from './config/testBloom.js';
 // import config from './config/kuangshan.js';
-// import config from './config/gtaoConfig.js';
+import config from './config/gtaoConfig.js';
 // import config from './config/gtaoConfig2.js';
 // import config from './config/gtaoConfig3.js';
-import config from './config/gtaoConfig4.js';
+// import config from './config/gtaoConfig4.js';
 // import { SparkControls, SplatMesh } from '@sparkjsdev/spark';
 // import config from './config/samples.js';
 
