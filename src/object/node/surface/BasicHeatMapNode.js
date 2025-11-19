@@ -5,7 +5,7 @@ import {
   PlaneGeometry,
   Texture,
   LinearFilter,
-  sRGBEncoding,
+  SRGBColorSpace,
   DoubleSide,
   UniformsUtils,
   UniformsLib,
@@ -13,6 +13,7 @@ import {
   Color,
   Box3
 } from 'three';
+
 import Heatmap from 'heatmap.js';
 import Box3Mixin from '../../box/Box3Mixin';
 import BaseNode from '../BaseNode';
@@ -94,10 +95,31 @@ export default class BasicHeatMapNode extends BaseNode {
   getPointsSize(points) {
     const box = new Box3();
 
-    points.forEach(({ x, y }) => {
+    points.forEach(pointData => {
+      let x;
+      let y;
+
+      if (Array.isArray(pointData)) {
+        [x, y] = pointData;
+      } else if (pointData && typeof pointData === 'object') {
+        if (Number.isFinite(pointData.x) && Number.isFinite(pointData.y)) {
+          ({ x, y } = pointData);
+        } else if (Array.isArray(pointData.coordinates)) {
+          [x, y] = pointData.coordinates;
+        } else if (Array.isArray(pointData.position)) {
+          [x, y] = pointData.position;
+        }
+      }
+
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+
       const point = new Vector3(x, 0, y);
       box.expandByPoint(point);
     });
+
+    if (box.isEmpty()) {
+      return new Vector3();
+    }
 
     const size = new Vector3();
     box.getSize(size);
@@ -110,7 +132,8 @@ export default class BasicHeatMapNode extends BaseNode {
       map: texture,
       // color: new Color('#00ff00'),
       transparent: true,
-      opacity: 1
+      opacity: 1,
+      side: DoubleSide
     });
     const geometry = new PlaneGeometry(width, height);
     return { material, geometry };
@@ -125,7 +148,13 @@ export default class BasicHeatMapNode extends BaseNode {
       transparent: true,
       fog: true
     });
-    const geometry = new PlaneGeometry(width, height, 1e3, Math.floor((1e3 / width) * height));
+    const safeWidth = Number.isFinite(width) && Math.abs(width) > 0 ? Math.abs(width) : 1;
+    const safeHeight =
+      Number.isFinite(height) && Math.abs(height) > 0 ? Math.abs(height) : safeWidth;
+    const widthSegments = 1e3;
+    const desiredHeightSegments = Math.floor((widthSegments / safeWidth) * safeHeight);
+    const clampedHeightSegments = Math.max(1, Math.min(2048, desiredHeightSegments || 1));
+    const geometry = new PlaneGeometry(safeWidth, safeHeight, widthSegments, clampedHeightSegments);
     return { material, geometry };
   }
 
@@ -167,8 +196,8 @@ export default class BasicHeatMapNode extends BaseNode {
       max: max || valueMax,
       min: max ? 0 : valueMin,
       data: points.map(p => ({
-        x: p.x + 200, // 手动偏移点的坐标
-        y: p.y + 150,
+        x: p.x,
+        y: p.y,
         value: p.value
       }))
     });
@@ -183,13 +212,17 @@ export default class BasicHeatMapNode extends BaseNode {
     const texture = new Texture(canvas);
     texture.minFilter = LinearFilter;
     texture.magFilter = LinearFilter;
-    texture.encoding = sRGBEncoding;
+    texture.colorSpace = SRGBColorSpace;
+
+    const safeWidth = Number.isFinite(width) && Math.abs(width) > 0 ? Math.abs(width) : 1;
+    const safeHeight =
+      Number.isFinite(height) && Math.abs(height) > 0 ? Math.abs(height) : safeWidth;
 
     const textureAspectRatio = textureWidth / textureHeight;
-    const geometryAspectRatio = width / height;
+    const geometryAspectRatio = safeWidth / safeHeight;
 
-    let adjustedWidth = width;
-    let adjustedHeight = height;
+    let adjustedWidth = safeWidth;
+    let adjustedHeight = safeHeight;
 
     if (textureAspectRatio > geometryAspectRatio) {
       adjustedHeight = width / textureAspectRatio;
@@ -201,7 +234,6 @@ export default class BasicHeatMapNode extends BaseNode {
       const { material, geometry } = this.get2DMesh(texture, adjustedWidth, adjustedHeight);
 
       texture.needsUpdate = true;
-      texture.dispose();
       this.basicHeatMap = new Mesh(geometry, material);
     } else {
       const uniforms = {
@@ -210,7 +242,6 @@ export default class BasicHeatMapNode extends BaseNode {
       };
       const { material, geometry } = this.get3DMesh(uniforms, adjustedWidth, adjustedHeight);
       texture.needsUpdate = true;
-      texture.dispose();
       this.basicHeatMap = new Mesh(geometry, material);
     }
   }
@@ -311,7 +342,7 @@ export default class BasicHeatMapNode extends BaseNode {
       const texture = new Texture(this.heatmapInstance._renderer.canvas);
       texture.minFilter = LinearFilter;
       texture.magFilter = LinearFilter;
-      texture.encoding = sRGBEncoding;
+      texture.colorSpace = SRGBColorSpace;
       texture.needsUpdate = true;
 
       // 替换材质的 map 属性
