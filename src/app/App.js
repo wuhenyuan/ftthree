@@ -147,6 +147,7 @@ class App {
      *  @type {Array} - number
      */
     this.size = this.getDomSize();
+    this.containerSize = [this.domElement.clientWidth, this.domElement.clientHeight];
 
     this.publishQuality = environment.publishQuality || undefined; // 设置发布场景的质量
     if (this.publishQuality && this.publishQuality.type !== 'custom') {
@@ -795,7 +796,7 @@ class App {
     // this.CSS3DRenderer.domElement.style.zIndex = '1';
     this.domElement.parentElement.appendChild(this.CSS3DRenderer.domElement);
     // this.CSS3DRenderer.render(this.scene, this.camera);
-    this.CSS3DRenderer.setSize(this.size[0], this.size[1]);
+    this.CSS3DRenderer.setSize(this.containerSize[0], this.containerSize[1]);
   }
 
   initWeatherSystem(environment) {
@@ -1053,8 +1054,14 @@ class App {
   resize() {
     const size = this.getDomSize();
 
+    let containerSize = [this.domElement.clientWidth, this.domElement.clientHeight];
+
     if (size[0] === 0 || size[1] === 0) return;
+    if (containerSize[0] === 0 || containerSize[1] === 0) {
+      containerSize = size;
+    }
     this.size = size;
+    this.containerSize = containerSize;
     const width = this.size[0];
     const height = this.size[1];
     // Update camera
@@ -1063,7 +1070,7 @@ class App {
     // 不更新canvas的style
     this.renderer.setSize(width, height, false);
     this.renderer.setPixelRatio(PixelRatioQuality[this.quality] * window.devicePixelRatio);
-    this.CSS3DRenderer.setSize(width, height);
+    this.CSS3DRenderer.setSize(this.containerSize[0], this.containerSize[1]);
     this.simple3D.resize(width, height);
     this.volumeLightRenderer.resize(width, height);
     this.skyManager.resize(width, height);
@@ -1150,6 +1157,8 @@ class App {
       this.canvas = null;
       this.CSS3DRenderer = null;
       this.size = [0, 0];
+      // 容器实际尺寸
+      this.containerSize = [0, 0];
       this.volumeLightRenderer.dispose();
       this.renderer.dispose();
       this.renderer.forceContextLoss();
@@ -1194,9 +1203,10 @@ class App {
     const { width, height } = this.domElement.getBoundingClientRect();
     const { clientWidth, clientHeight } = this.domElement;
 
-    if (clientWidth > width || clientHeight > height) return [width, height];
+    if (clientWidth > width || clientHeight > height)
+      return [Math.floor(width), Math.floor(height)];
 
-    return [clientWidth, clientHeight];
+    return [Math.floor(clientWidth), Math.floor(clientHeight)];
   }
 
   /**
