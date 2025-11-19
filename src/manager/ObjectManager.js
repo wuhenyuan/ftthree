@@ -147,6 +147,7 @@ export default class ObjectManager {
 
     this.projectLayer = new Group();
     this.projectLayer.name = 'projectLayer';
+    this.app.scene.add(this.projectLayer);
     this.css3dLayer.add(this.lightIconLayer);
 
     // 高斯泼溅模型图层
