@@ -47,6 +47,7 @@ export default class IndustrialModelNode extends ModelNode {
   }
 
   updateSize() {
+    if (this.isSceneEditing()) return;
     const box = ObjectUtils.utilsGetBoxEX(this.model, false, false, true);
     const size = box.getSize();
     this.objData.size.length = size.x;

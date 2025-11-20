@@ -16,6 +16,7 @@ import { AnimationType } from '../../enum';
 import { ObjectUtils, BaseUtils } from '../../utils';
 import { _transformEvent, _updateDraftPointsEvent } from '../../events';
 import DomNode from './dom/DomNode';
+import DomRenderer from './dom/DomRenderer';
 // import IdleTaskScheduler from '../../utils/IdleTaskScheduler';
 
 const _v3 = new Vector3(1, 1, 1);
@@ -327,6 +328,16 @@ export default class ModelNode extends BaseNode {
           allDistance += distance;
           i++;
         }
+
+        if (window.bbb) {
+          this.app.renderer.setRenderTarget(this.app.EffectManager.composer.inputBuffer);
+          this.app.renderer
+            .compileAsync(instancedMesh, this.app.activeCamera, this.app.scene)
+            .then(() => {
+              this.app.renderer.setRenderTarget(null);
+            });
+        }
+
         instancedGroup.add(instancedMesh);
       }
     });
@@ -338,6 +349,14 @@ export default class ModelNode extends BaseNode {
     this.instance = instancedGroup;
     instancedGroup.instancCount = 0;
     instancedGroup.instanceMatrix = [];
+
+    // this.app.renderer.setRenderTarget(this.app.EffectManager.composer.inputBuffer);
+    // this.app.renderer
+    //   .compileAsync(this.node.instance, this.app.activeCamera, this.app.scene)
+    //   .then(() => {
+    //     this.app.renderer.setRenderTarget(null);
+    //   });
+    // })
 
     this.instance.visible = false;
 
@@ -631,7 +650,6 @@ export default class ModelNode extends BaseNode {
         el.computeBoundingSphere();
         el.computeBoundingBox();
       });
-
     });
   }
 
@@ -783,6 +801,8 @@ export default class ModelNode extends BaseNode {
         }
       }
 
+      // this.traverse
+
       // if (this.isIndustrialModelNode && !this.instance && this.moveType !== 9) {
       //   if (this.moveType !== 7) {
       //     if (this.moveType !== 10 && this.moveType !== 8 && this.moveType !== 4)
@@ -888,12 +908,16 @@ export default class ModelNode extends BaseNode {
     domNode.visible = true;
     this.domNode = domNode;
     this.updateDom(options);
+
+    DomRenderer.add(domNode);
   }
 
   // 解除绑定
   unMountDom() {
     if (!this.domNode) return;
     this.domNode.visible = false;
+
+    DomRenderer.remove(this.domNode);
   }
 
   updateDom(options) {

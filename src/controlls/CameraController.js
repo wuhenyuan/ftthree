@@ -6,6 +6,7 @@ import Box3Mixin from '../object/box/Box3Mixin';
 import createTween from '../animation/TweenTool';
 import { MOUSE } from '../enum';
 
+const _dir = new Vector3();
 /**
  * @description 基础相机控制器
  */
@@ -51,17 +52,29 @@ class CameraController extends BaseController {
       step: 0 // 处于哪段漫游中
     };
 
-    this.bindChangeEvent(() => {
-      // const offset = this.orbit.target.clone().sub(this.object.position);
-      // const delta = 50;
-      // if (offset.length() > 0 && offset.length() <= delta) {
-      //   // this.cameraControl.controls.target.copy((offset.normalize().multiplyScalar(2)).add(this.cameraControl.controls.target.clone()));
-      //   this.orbit.target.copy(
-      //     this.object.position.clone().addScaledVector(offset.normalize(), delta)
-      //   );
-      //   this.object.lookAt(this.orbit.target);
-      // }
+    this.orbit.addEventListener(`end`, () => {
+      const offset = _dir.copy(this.orbit.target).sub(this.object.position);
+      const delta = 2;
+      if (offset.length() > 0 && offset.length() <= delta) {
+        // this.cameraControl.controls.target.copy((offset.normalize().multiplyScalar(2)).add(this.cameraControl.controls.target.clone()));
+        this.orbit.target.copy(
+          this.object.position.clone().addScaledVector(offset.normalize(), delta)
+        );
+        // this.object.lookAt(this.orbit.target);
+      }
     });
+
+    // this.bindChangeEvent(() => {
+    //   const offset = _dir.copy(this.orbit.target).sub(this.object.position);
+    //   const delta = 2;
+    //   if (offset.length() > 0 && offset.length() <= delta) {
+    //     // this.cameraControl.controls.target.copy((offset.normalize().multiplyScalar(2)).add(this.cameraControl.controls.target.clone()));
+    //     this.orbit.target.copy(
+    //       this.object.position.clone().addScaledVector(offset.normalize(), delta)
+    //     );
+    //     this.object.lookAt(this.orbit.target);
+    //   }
+    // });
   }
 
   /**

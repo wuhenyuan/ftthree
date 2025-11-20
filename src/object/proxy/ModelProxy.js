@@ -180,7 +180,9 @@ export default class ModelProxy extends EffectProxy {
     }
     this.app.volumeLightRenderer.registerObject3d(this.node.model);
 
-    this.app.memoryManager.onUpload(this.node);
+    if (this.id !== '清水间')  {
+      this.app.memoryManager.onUpload(this.node);
+    }
 
     this.unloadUpdate();
   }

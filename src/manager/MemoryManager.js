@@ -82,6 +82,7 @@ export default class MemoryManager {
   }
 
   cleraThreeFileCache() {
+    if (!this.enabled) return;
     const { files } = this.app.cache;
     Object.keys(files).forEach(key => {
       setTimeout(() => {
@@ -249,19 +250,19 @@ export default class MemoryManager {
               obj.geometry.attributes.position.onUpload(() => {});
             }
 
-            if (el.name === 'index') {
+            if (el.name === 'index') { 
               const TypedArray = this.getTypedArray(el.type);
               const array = new TypedArray(el.array);
               obj.geometry.index.array = array;
               obj.geometry.index.onUpload(() => {});
             }
 
-            if (el.name === 'uv') {
-              const TypedArray = this.getTypedArray(el.type);
-              const array = new TypedArray(el.array);
-              obj.geometry.attributes.uv.array = array;
-              obj.geometry.attributes.uv.onUpload(() => {});
-            }
+            // if (el.name === 'uv') {
+            //   const TypedArray = this.getTypedArray(el.type);
+            //   const array = new TypedArray(el.array);
+            //   obj.geometry.attributes.uv.array = array;
+            //   obj.geometry.attributes.uv.onUpload(() => {});
+            // }
           });
           obj.geometry.computeBoundsTree();
 

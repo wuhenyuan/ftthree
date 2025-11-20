@@ -30,6 +30,8 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     this._maxVisibleDistance = null; // 最大显示距离
 
     this.attachments = [];
+
+    this.useStyle = false;
   }
 
   applyUpate() {}
@@ -123,6 +125,13 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
         return scope.app.objectManger.industrialModelMergeEnabled;
       }
     });
+
+    // isSceneEditing
+    Object.defineProperty(this.node, 'isSceneEditing', {
+      get() {
+        return scope.app.isSceneEditing.bind(scope.app);
+      }
+    });
   }
 
   get node() {
@@ -179,19 +188,20 @@ export default class IndustrialModelProxy extends DraftManageMixin(ModelProxy) {
     //     //     el.material.aoMap = null;
     //     //   }
     //     // });
-    //     this.app.renderer.setRenderTarget(this.app.EffectManager.composer.inputBuffer);
-    //     this.app.renderer
-    //       .compileAsync(this.node.instance, this.app.activeCamera, this.app.scene)
-    //       .then(() => {
-    //         this.app.renderer.setRenderTarget(null);
-    //       });
-    //     // })
-    //   }, 50);
+        // this.app.renderer.setRenderTarget(this.app.EffectManager.composer.inputBuffer);
+        // this.app.renderer
+        //   .compileAsync(this.node.instance, this.app.activeCamera, this.app.scene)
+        //   .then(() => {
+        //     this.app.renderer.setRenderTarget(null);
+        //   });
+        // })
+      // }, 50);
     // });
 
     // this.node.renderer = this.app.renderer;
     // this.node.camera = this.app.camera.object;
     // this.node.scene = this.app.scene;
+    // this.node.app = this.app;
   }
 
   copy(source, params) {
