@@ -395,9 +395,9 @@ export default class MaterialStyle extends BaseStyle {
 
       material.needsUpdate = true;
 
-      // 检查是否需要切换到Canvas贴图（针对缩放动画）
-      if (this.checkAndSwitchToCanvasForScale) {
-        this.checkAndSwitchToCanvasForScale(material, property, _texture);
+      // 检查是否需要根据动画同步贴图（缩放或非缩放动画）
+      if (this.syncMapAnimationTexture) {
+        this.syncMapAnimationTexture(material, property, _texture);
       }
     } else if (material.isMultiAlphaChannelMaterial) {
       if (_texture) {
