@@ -165,6 +165,7 @@ class EffectManager {
   _syncConfig() {
     const { _config } = this;
 
+    const enablePostEffect = _config.postEffect.enable;
     // 质量预设处理
     if (this._publishQuality?.effect) {
       const quality = this._publishQuality.effect.toLowerCase();
@@ -173,8 +174,12 @@ class EffectManager {
       }
     }
 
-    this.addPostEffect(_config.postEffect.enable);
-    if (!_config.postEffect.enable) return;
+    // 降低质量渲染还是使用后处理进行流程进行渲染
+    this.addPostEffect(enablePostEffect);
+    if (!_config.postEffect.enable) {
+      this.onlyBasePostEffect = true;
+      return;
+    }
 
     const post = _config.postEffect;
 

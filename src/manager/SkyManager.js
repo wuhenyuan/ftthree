@@ -229,6 +229,7 @@ export default class SkyManager extends BaseProxy {
     // 初始化参数
     // this.initMethods();
     // this.enabled = false;
+    this.disableEffect = this.app.EffectManager.onlyBasePostEffect;
     this.createLensflare();
     this.initSkyParams();
     this.initFogsParams();
@@ -763,6 +764,7 @@ export default class SkyManager extends BaseProxy {
   // }
 
   updateLightShaft() {
+    if (this.disableEffect) return;
     const { lightShaft, bloomScale, bloomMaxBrightness, bloomTint } = this;
     const lightShaftConfig = {
       enable: lightShaft,
@@ -775,6 +777,7 @@ export default class SkyManager extends BaseProxy {
   }
 
   updateAerialPerspective(enable) {
+    if (this.disableEffect) return;
     const config = {
       enable
     };
@@ -782,6 +785,7 @@ export default class SkyManager extends BaseProxy {
   }
 
   updateLensflare(config) {
+    if (this.disableEffect) return;
     const { intensity } = config;
 
     // this.lensflareColor.copy(this.color).multiplyScalar(intensity);
@@ -802,6 +806,8 @@ export default class SkyManager extends BaseProxy {
     // const hexagon = 'src/assets/lensflare/hexagon.png';
     // const blur1 = 'src/assets/lensflare/hexagon_blur1.png';
     // const blur2 = 'src/assets/lensflare/hexagon_blur2.png';
+
+    if (this.disableEffect) return;
 
     const lensFlareSystem = new LensFlareSystem(this.app, this.sky.sunLight);
 
@@ -946,9 +952,8 @@ export default class SkyManager extends BaseProxy {
     this.app.objects.updateVisibilityBySky(payload);
   }
 
-
   /**
-   * @description 解析时间对应的阶段 
+   * @description 解析时间对应的阶段
    * @param {number} time - 时间
    * @returns {string} - 阶段
    */
