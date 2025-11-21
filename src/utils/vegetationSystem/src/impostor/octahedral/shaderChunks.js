@@ -221,7 +221,7 @@ vec4 blendedColor = sprite1 * vSpritesWeight.x + sprite2 * vSpritesWeight.y + sp
 
 // Brightness compensation for impostor to match LOD0 appearance
 // This compensates for the slight darkening that occurs in the impostor pipeline
-blendedColor.rgb *= 1.8;
+blendedColor.rgb *= 1.7;
 
 if (blendedColor.a <= alphaClamp) discard;
 
