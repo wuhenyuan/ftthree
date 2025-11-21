@@ -199,6 +199,9 @@ export default class VegetationSystem {
     if (layer.spawnCursor >= total) {
       if (!layer.workerTaskActive) {
         layer.spawnComplete = true;
+        if (layer.instancedAdapter) {
+          layer.instancedAdapter.rebuildBVH();
+        }
       }
       return;
     }
@@ -232,8 +235,11 @@ export default class VegetationSystem {
       }
     }
     layer.spawnCursor += limit;
-    if (layer.spawnCursor >= total) {
+    if (layer.spawnCursor >= total && !layer.workerTaskActive) {
       layer.spawnComplete = true;
+      if (layer.instancedAdapter) {
+        layer.instancedAdapter.rebuildBVH();
+      }
     }
   }
 
@@ -373,7 +379,7 @@ export default class VegetationSystem {
         this.processLayerSpawn(layer, this.getSpawnBatchSize());
         return;
       }
-      layer.spawnComplete = true;
+      layer.spawnComplete = false;
     }
   }
 
@@ -410,6 +416,15 @@ export default class VegetationSystem {
           const alignQuat = new THREE.Quaternion().setFromUnitVectors(up, normal.normalize());
           rotation.premultiply(alignQuat);
         }
+      }
+
+      if (Number.isNaN(position.x) || Number.isNaN(position.y) || Number.isNaN(position.z)) {
+        console.error(`[VegetationSystem] Invalid position for instance ${batch.ids[i]}`, position);
+        continue;
+      }
+      if (Number.isNaN(rotation.x) || Number.isNaN(rotation.y) || Number.isNaN(rotation.z) || Number.isNaN(rotation.w)) {
+        console.error(`[VegetationSystem] Invalid rotation for instance ${batch.ids[i]}`, rotation);
+        rotation.identity();
       }
       layer.scatterInstances.push({
         id: batch.ids[i],
@@ -582,6 +597,7 @@ export default class VegetationSystem {
     }));
 
     layer.instancedAdapter = new InstancedMeshAdapter(this.renderer, layer.resourceManager);
+
     await layer.instancedAdapter.init({
       presets: layer.activePresets,
       templateHandles: layer.templateHandleMap,
@@ -604,6 +620,43 @@ export default class VegetationSystem {
     });
 
     this.processLayerSpawn(layer, this.getSpawnBatchSize());
+  }
+
+  processLayerSpawn(layer, batchSize = 100) {
+    if (layer.spawnComplete) {
+      return;
+    }
+
+    const total = layer.scatterInstances.length;
+    const start = layer.spawnCursor;
+    const end = Math.min(start + batchSize, total);
+
+    for (let i = start; i < end; i++) {
+      const instance = layer.scatterInstances[i];
+      if (!instance) continue;
+
+      const reference = layer.instancedAdapter.addInstance(instance.preset, {
+        position: instance.position,
+        rotation: instance.rotation,
+        scale: instance.scale
+      });
+
+      if (reference) {
+        layer.instanceReferences.set(instance.id, reference);
+      }
+    }
+
+    layer.spawnCursor = end;
+
+    if (layer.spawnCursor >= total) {
+      layer.spawnComplete = true;
+      layer.instancedAdapter.rebuildBVH();
+      // Force update of bounding sphere after all instances are added
+      layer.instancedAdapter.updateBoundingSphere();
+    } else {
+      // Schedule next batch
+      requestAnimationFrame(() => this.processLayerSpawn(layer, batchSize));
+    }
   }
 
   clearInstances(layer) {
@@ -752,8 +805,8 @@ export default class VegetationSystem {
     const cacheKey =
       cacheResolution > 0
         ? `${layer.name}:${Math.round(instance.position.x / cacheResolution)}:${Math.round(
-            instance.position.z / cacheResolution
-          )}`
+          instance.position.z / cacheResolution
+        )}`
         : null;
 
     if (cacheKey && layer.surfaceCache.has(cacheKey)) {
@@ -949,8 +1002,7 @@ export default class VegetationSystem {
       : null;
     const samples = this.collectWorkerSampleDetails(layer, { limit: 5, includeLodState: true });
     console.warn(
-      `[VegetationSystem] Worker LOD 诊断: "${layer.name}" LOD0 可见为 0（instances=${
-        stats.instances
+      `[VegetationSystem] Worker LOD 诊断: "${layer.name}" LOD0 可见为 0（instances=${stats.instances
       }, LOD2=${stats.lodBreakdown?.[2] ?? 0})`,
       {
         cameraPosition,
@@ -1259,36 +1311,36 @@ export default class VegetationSystem {
     const config = scatter ?? {};
     const polygon = Array.isArray(config.polygon)
       ? config.polygon.map(pt => ({
-          x: Number(pt?.x) || 0,
-          y: Number(pt?.y) || 0,
-          z: Number(pt?.z) || 0
-        }))
+        x: Number(pt?.x) || 0,
+        y: Number(pt?.y) || 0,
+        z: Number(pt?.z) || 0
+      }))
       : undefined;
     const curve =
       config.curve?.points?.length > 1
         ? {
-            points: config.curve.points.map(pt => ({
-              x: Number(pt?.x) || 0,
-              y: Number(pt?.y) || 0,
-              z: Number(pt?.z) || 0
-            })),
-            width: config.curve.width ?? 0,
-            closed: config.curve.closed ?? false,
-            tension: config.curve.tension ?? 0.5
-          }
+          points: config.curve.points.map(pt => ({
+            x: Number(pt?.x) || 0,
+            y: Number(pt?.y) || 0,
+            z: Number(pt?.z) || 0
+          })),
+          width: config.curve.width ?? 0,
+          closed: config.curve.closed ?? false,
+          tension: config.curve.tension ?? 0.5
+        }
         : undefined;
     const surface = config.surface
       ? {
-          enabled: config.surface.enabled ?? true,
-          direction: config.surface.direction ?? 'down',
-          offset: config.surface.offset ?? config.surface.startHeight ?? 0,
-          maxDistance: config.surface.maxDistance ?? 5000,
-          targets: Array.isArray(config.surface.targets) ? [...config.surface.targets] : undefined,
-          fallback: config.surface.fallback ?? 'keep',
-          alignToNormal: config.surface.alignToNormal ?? false,
-          debug: config.surface.debug ?? false,
-          cacheResolution: config.surface.cacheResolution ?? 0
-        }
+        enabled: config.surface.enabled ?? true,
+        direction: config.surface.direction ?? 'down',
+        offset: config.surface.offset ?? config.surface.startHeight ?? 0,
+        maxDistance: config.surface.maxDistance ?? 5000,
+        targets: Array.isArray(config.surface.targets) ? [...config.surface.targets] : undefined,
+        fallback: config.surface.fallback ?? 'keep',
+        alignToNormal: config.surface.alignToNormal ?? false,
+        debug: config.surface.debug ?? false,
+        cacheResolution: config.surface.cacheResolution ?? 0
+      }
       : undefined;
     return {
       enabled: config.enabled ?? true,

@@ -4,9 +4,9 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable import/prefer-default-export */
 /* eslint-disable jsdoc/require-returns-type */
-import { AttachedBindMode, Box3,  Color, ColorManagement,  DetachedBindMode, InstancedBufferAttribute, Matrix4, Mesh, Sphere, Vector3,  } from 'three';
+import { AttachedBindMode, Box3, Color, ColorManagement, DetachedBindMode, InstancedBufferAttribute, Matrix4, Mesh, Sphere, Vector3, } from 'three';
 import { InstancedEntity } from './InstancedEntity';
-import {  InstancedMeshBVH } from './InstancedMeshBVH';
+import { InstancedMeshBVH } from './InstancedMeshBVH';
 import { GLInstancedBufferAttribute } from './utils/GLInstancedBufferAttribute';
 import { SquareDataTexture } from './utils/SquareDataTexture';
 
@@ -369,6 +369,8 @@ export class InstancedMesh2 extends Mesh {
   initMatricesTexture() {
     if (!this._parentLOD) {
       this.matricesTexture = new SquareDataTexture(Float32Array, 4, 4, this._capacity);
+      // Force full update to avoid issues with incremental updates in worker mode
+      this.matricesTexture.partialUpdate = false;
     }
   }
 
@@ -651,9 +653,9 @@ export class InstancedMesh2 extends Mesh {
     const te15 = array[offset + 15];
 
     const position = sphere.center;
-    const {x} = center;
-    const {y} = center;
-    const {z} = center;
+    const { x } = center;
+    const { y } = center;
+    const { z } = center;
     const w = 1 / (te3 * x + te7 * y + te11 * z + te15);
 
     position.x = (te0 * x + te4 * y + te8 * z + te12) * w;
@@ -718,7 +720,7 @@ export class InstancedMesh2 extends Mesh {
    */
   getActiveAndVisibilityAt(id) {
     const offset = id * 2;
-    const {availabilityArray} = this;
+    const { availabilityArray } = this;
     return availabilityArray[offset] && availabilityArray[offset + 1];
   }
 
@@ -730,7 +732,7 @@ export class InstancedMesh2 extends Mesh {
    */
   setActiveAndVisibilityAt(id, value) {
     const offset = id * 2;
-    const {availabilityArray} = this;
+    const { availabilityArray } = this;
     availabilityArray[offset] = value;
     availabilityArray[offset + 1] = value;
     this._indexArrayNeedsUpdate = true;
@@ -819,7 +821,7 @@ export class InstancedMesh2 extends Mesh {
     if (geometry.boundingBox === null) geometry.computeBoundingBox();
 
     const geoBoundingBox = geometry.boundingBox;
-    const {boundingBox} = this;
+    const { boundingBox } = this;
 
     boundingBox.makeEmpty();
 
@@ -841,7 +843,7 @@ export class InstancedMesh2 extends Mesh {
     if (geometry.boundingSphere === null) geometry.computeBoundingSphere();
 
     const geoBoundingSphere = geometry.boundingSphere;
-    const {boundingSphere} = this;
+    const { boundingSphere } = this;
 
     boundingSphere.makeEmpty();
 
@@ -924,7 +926,7 @@ export class InstancedMesh2 extends Mesh {
     } else if (this.bindMode === DetachedBindMode) {
       this.bindMatrixInverse.copy(this.bindMatrix).invert();
     } else {
-      console.warn(`Unrecognized bindMode: ${  this.bindMode}`);
+      console.warn(`Unrecognized bindMode: ${this.bindMode}`);
     }
   }
 }

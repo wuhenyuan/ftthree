@@ -48,10 +48,11 @@ export default class InstancedMeshAdapter {
   }
 
   async init(options) {
-    const { scene, presets, templateHandles, capacities, lod, visibility, instancing } = options;
+    const { scene, presets, templateHandles, capacities, lod, visibility, instancing, bounds } = options;
 
     this.dispose(scene);
     this.scene = scene;
+    this.bounds = bounds; // Store bounds
     scene.add(this.group);
 
     this.impostorDistance = lod?.impostorDistance ?? null;
@@ -159,6 +160,16 @@ export default class InstancedMeshAdapter {
 
     this.group.clear();
     this.presets.clear();
+  }
+
+  addInstance(preset, transform) {
+    return this.allocateInstance(
+      preset,
+      0,
+      transform.position,
+      transform.rotation,
+      transform.scale
+    );
   }
 
   allocateInstance(preset, lod, position, rotation, scale) {
@@ -296,7 +307,7 @@ export default class InstancedMeshAdapter {
     if (mergedGeometry.groups.length !== materials.length) {
       console.warn(
         `[InstancedMeshAdapter] Geometry groups count (${mergedGeometry.groups.length}) ` +
-          `does not match materials count (${materials.length}) for preset ${handle.preset}`
+        `does not match materials count (${materials.length}) for preset ${handle.preset}`
       );
     }
 
@@ -308,6 +319,16 @@ export default class InstancedMeshAdapter {
       materials.length > 1 ? materials : materials[0],
       { capacity, renderer: this.renderer }
     );
+
+    // Apply custom bounds if provided (fixes culling issues when instances are scattered far from origin)
+    if (this.bounds) {
+      if (!instancedMesh.geometry.boundingSphere) {
+        instancedMesh.geometry.computeBoundingSphere();
+      }
+      instancedMesh.geometry.boundingSphere.copy(this.bounds);
+      // Invalidate bounding box as it might be incorrect relative to the new sphere
+      // or we could compute it if we had box bounds. For now, sphere is primary for culling.
+    }
 
     this.resourceManager.releaseTemplate(handle, 0);
 
@@ -429,6 +450,33 @@ export default class InstancedMeshAdapter {
       return Math.min(Math.max(ratio, 0), 0.95);
     }
     return Math.min(value, 0.95);
+  }
+
+  rebuildBVH() {
+    this.presets.forEach(entry => {
+      const { lod0 } = entry;
+      if (lod0 && lod0.bvh) {
+        lod0.bvh.create();
+      }
+    });
+  }
+
+  updateBoundingSphere() {
+    this.presets.forEach(entry => {
+      const { lod0, impostor } = entry;
+      if (lod0) {
+        lod0.geometry.computeBoundingSphere();
+        lod0.geometry.computeBoundingBox();
+        lod0.computeBoundingSphere();
+        lod0.computeBoundingBox();
+      }
+      if (impostor) {
+        impostor.geometry.computeBoundingSphere();
+        impostor.geometry.computeBoundingBox();
+        impostor.computeBoundingSphere();
+        impostor.computeBoundingBox();
+      }
+    });
   }
 }
 

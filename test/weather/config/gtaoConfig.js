@@ -1,4 +1,4 @@
-export default{
+export default {
     "environment": {
         "lightIconVisible": true,
         "simple3DMode": {
@@ -2645,7 +2645,7 @@ export default{
             "showSubComponent": false,
             "scaleLock": true,
             "isLock": false,
-            "visible": true,
+            "visible": false,
             "renderOrder": 0,
             "isBloom": false,
             "isAO": true,
