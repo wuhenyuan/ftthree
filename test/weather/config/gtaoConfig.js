@@ -27,7 +27,7 @@ export default {
         },
         "skyBox": {
             "skyType": "sphere",
-            "type": "skyBox",
+            "type": "dynamicSkyBox",
             "imageType": "default",
             "envMapType": "default",
             "texture": "version-test/assets/scene/skyBox/overcastSky.jpg",
@@ -48,7 +48,7 @@ export default {
             "skycolor2": "#66b2ff",
             "color": "rgba(210,210,210,1)",
             "envSourceUrl": "version-test/assets/scene/envmap",
-            "isFollowSkyBox": false,
+            "isFollowSkyBox": true,
             "environment": "",
             "environmentIntensity": 0.65,
             "backgroundRotationY": 0,
@@ -90,9 +90,9 @@ export default {
         },
         "weatherSystem": {
             "sky": {
-                "time": 15,
+                "time": 15.3,
                 "lensflareIntensity": 1,
-                "sunIntensity": 4,
+                "sunIntensity": 7.9,
                 "sunColor": "rgba(255,255,255,1)",
                 "sunAffectSky": true,
                 "atmosphereAffectsSunColor": true,
@@ -126,7 +126,7 @@ export default {
                 "mieAnisotropy": 0.8
             },
             "cloud": {
-                "enableCloud": true,
+                "enableCloud": false,
                 "useAdvancedProperties": true,
                 "cloudQuality": 1,
                 "cloudAltitude": 1500,
@@ -352,15 +352,15 @@ export default {
             "states": []
         },
         "background": {
-            "type": "skyBox",
-            "value": "http://10.0.3.243:60034/version-test/assets/scene/skyBox/overcastSky.jpg",
-            "backgroundRotationY": 0
+            "type": "dynamicSkyBox",
+            "value": ""
         },
         "envMap": {
             "type": "none",
             "path": "",
             "environmentIntensity": 0.65,
-            "environmentRotationY": 0
+            "environmentRotationY": 0,
+            "isFollowDynamicSkyBox": true
         },
         "postprocessing": {
             "postEffect": {

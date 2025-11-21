@@ -219,6 +219,10 @@ if (vSpritesWeight.x >=  test) {
 
 vec4 blendedColor = sprite1 * vSpritesWeight.x + sprite2 * vSpritesWeight.y + sprite3 * vSpritesWeight.z;
 
+// Brightness compensation for impostor to match LOD0 appearance
+// This compensates for the slight darkening that occurs in the impostor pipeline
+blendedColor.rgb *= 1.8;
+
 if (blendedColor.a <= alphaClamp) discard;
 
 #ifdef EZ_USE_ORM
@@ -314,8 +318,7 @@ void main() {
     #include <alphahash_fragment>
 
     gAlbedo = diffuseColor;
-    gAlbedo = linearToOutputTexel( gAlbedo );
-
+    
     #ifdef PREMULTIPLIED_ALPHA
         gAlbedo.rgb *= gAlbedo.a;
     #endif

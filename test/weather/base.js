@@ -171,21 +171,21 @@ const baseVegetationSystemConfig = {
   useWorker: true, // 开启 Worker
   layers: {
     trees: {
-      presets: ['Pine Small', 'Pine Medium', 'Oak Small'],
+      // presets: ['Pine Small', 'Pine Medium', 'Oak Small'],
       scatter: {
         enabled: true, // 启用散布
-        count: 5000, // 散布目标数量
-        radius: 400, // 散布半径
+        count: 50000, // 散布目标数量
+        radius: 4000, // 散布半径
         minRadius: 0, // 主要给圆形/刷子模式用；本例使用 polygon 时，radius 只在备用情况下参与（可视为最大散布半径）。
         seed: 1317, // 随机种子，保证不同环境下生成的分布一致，调成固定值后每次刷新都同样分布。
         scale: { min: 0.3, max: 0.8 }, // 随机缩放范围，min/max 控制树高度/宽度的随机化程度。
         rotation: 'randomY', // 随机绕 Y 轴旋转，模拟自然摆放。
         distribution: 'polygon', // 表示散布区域以多边形定义，不再用圆/矩形。
         polygon: [
-          { x: -1600, y: 0, z: -1600 },
-          { x: 1400, y: 0, z: -2000 },
-          { x: 1600, y: 0, z: 1400 },
-          { x: -1400, y: 0, z: 1200 }
+          { x: -2600, y: 0, z: -2600 },
+          { x: 2600, y: 0, z: -2600 },
+          { x: 2600, y: 0, z: 2600 },
+          { x: -2600, y: 0, z: 2600 }
         ],
         surface: {
           //  表示需要对地形/模型做射线贴合
@@ -199,7 +199,7 @@ const baseVegetationSystemConfig = {
         }
       },
       lod: {
-        impostorDistance: 1400,
+        impostorDistance: 1000,
         hysteresis: 0
       },
       impostor: {

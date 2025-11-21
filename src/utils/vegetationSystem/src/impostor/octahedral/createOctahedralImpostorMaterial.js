@@ -26,11 +26,11 @@ export function createOctahedralImpostorMaterial(parameters) {
   material.map = atlas.albedo;
   material.normalMap = atlas.normalDepth;
 
-  // 运行时材质使用 sRGB 贴图以匹配 PBR 材质（MeshStandardMaterial）的颜色空间期望
+  // Runtime material uses sRGB texture since we manually encoded to sRGB in the atlas shader
   atlas.albedo.minFilter = THREE.LinearMipmapLinearFilter;
   atlas.albedo.magFilter = THREE.LinearFilter;
   atlas.albedo.generateMipmaps = true;
-  atlas.albedo.colorSpace = THREE.SRGBColorSpace;
+  atlas.albedo.colorSpace = THREE.SRGBColorSpace;  // sRGB because we manually gamma-encoded in shader
   atlas.albedo.anisotropy = 16;  // 提高各向异性过滤
   atlas.albedo.needsUpdate = true;
 

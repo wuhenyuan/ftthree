@@ -28,7 +28,7 @@ const BAKING_TEXTURE_PROPS = [
   'emissiveMap',
   'specularMap',
   'aoMap',
-] ;
+];
 
 function cloneTextureForBaking(texture, prop) {
   if (!texture) {
@@ -127,7 +127,7 @@ export class ResourceManager {
    * 已加载模板的索引表，key 由预设/变体/LOD 组合而成。
    */
   loaded = new Map();
-  
+
   renderer;
 
   impostorOptions;
@@ -184,9 +184,9 @@ export class ResourceManager {
 
     const lodEntry = handle.lodMap?.[lod] ?? (lod === 0
       ? {
-          resources: handle.resources,
-          inMemory: handle.inMemory,
-        }
+        resources: handle.resources,
+        inMemory: handle.inMemory,
+      }
       : undefined);
 
     if (!lodEntry) {
@@ -318,7 +318,7 @@ export class ResourceManager {
       // 确定基础材质类型：使用预留材质或原模型的材质类型
       // 默认使用 MeshStandardMaterial（PBR 材质，光照更真实）
       let baseMaterialType = THREE.MeshStandardMaterial;
-      
+
       // 优先检查预留材质或原模型的材质类型
       const sourceMaterial = baseResource.branchMaterial || baseResource.leafMaterial;
       if (sourceMaterial) {
@@ -330,7 +330,7 @@ export class ResourceManager {
           baseMaterialType = THREE.MeshLambertMaterial;
         }
       }
-      
+
       // 如果用户显式指定了 baseMaterial，使用用户指定的（优先级最高）
       if (this.impostorOptions.baseMaterial) {
         baseMaterialType = this.impostorOptions.baseMaterial;
@@ -354,12 +354,12 @@ export class ResourceManager {
       const finalSourceMaterial = baseResource.branchMaterial || baseResource.leafMaterial;
       if (finalSourceMaterial) {
         const sourceMat = finalSourceMaterial;
-        
+
         // 首先复制基础颜色，确保材质有正确的颜色
         if ('color' in material && 'color' in sourceMat) {
           material.color.copy(sourceMat.color);
         }
-        
+
         // 复制 aoMap 到运行时材质，这样 MeshPhongMaterial 会自动应用它
         const usesBakedOrm = !!material.ezImpostorDefines?.EZ_USE_ORM;
 
@@ -367,7 +367,7 @@ export class ResourceManager {
           material.aoMap = sourceMat.aoMap;
           material.aoMapIntensity = sourceMat.aoMapIntensity ?? 1;
         }
-        
+
         // 复制 Standard 材质特定属性（PBR）
         if (material instanceof THREE.MeshStandardMaterial && finalSourceMaterial instanceof THREE.MeshStandardMaterial) {
           material.roughness = sourceMat.roughness ?? 0.9;
@@ -380,7 +380,7 @@ export class ResourceManager {
             material.envMapIntensity = sourceMat.envMapIntensity ?? 1.0;
           }
         }
-        
+
         // 复制 Phong 材质特定属性
         if (material instanceof THREE.MeshPhongMaterial && finalSourceMaterial instanceof THREE.MeshPhongMaterial) {
           material.shininess = sourceMat.shininess;
