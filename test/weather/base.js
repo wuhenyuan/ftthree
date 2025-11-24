@@ -308,7 +308,7 @@ const vegetationParamsB = {
 };
 
 setTimeout(() => {
-  app.objects.create(vegetationParams);
+  // app.objects.create(vegetationParams);
   // app.objects.create(vegetationParamsB);
 }, 5000);
 

@@ -2823,6 +2823,101 @@ export default {
             "animationShow": true
         }
     ],
+    vegetation: [
+        {
+            id: 'vegetation-1',
+            name: 'vegetation-1',
+            vegetationType: 'tree',
+            type: 'vegetation',
+            presets: ['Pine Small', 'Pine Medium', 'Oak Small'],
+            scatter: {
+                enabled: true, // 启用散布
+                count: 5000, // 散布目标数量
+                radius: 4000, // 散布半径
+                minRadius: 0, // 主要给圆形/刷子模式用；本例使用 polygon 时，radius 只在备用情况下参与（可视为最大散布半径）。
+                seed: 1317, // 随机种子，保证不同环境下生成的分布一致，调成固定值后每次刷新都同样分布。
+                scale: { min: 0.8, max: 1.1 }, // 随机缩放范围，min/max 控制树高度/宽度的随机化程度。
+                rotation: 'randomY', // 随机绕 Y 轴旋转，模拟自然摆放。
+                distribution: 'polygon', // 表示散布区域以多边形定义，不再用圆/矩形。
+                polygon: [
+                    { x: -2600, y: 0, z: -2600 },
+                    { x: 2600, y: 0, z: -2600 },
+                    { x: 2600, y: 0, z: 2600 },
+                    { x: -2600, y: 0, z: 2600 }
+                ],
+                surface: {
+                    //  表示需要对地形/模型做射线贴合
+                    enabled: true, // 开启地形采样。
+                    direction: 'down', // 从点位向下发射射线（可选 up/both/自定义方向），找到真实落点高度。
+                    offset: 1000, // 射线起点向上抬升多少，以避免从地面内部射线。
+                    maxDistance: 1000, // 最大射线距离
+                    alignToNormal: false, // 表示实例会根据命中三角面的法线旋转，树干能垂直于坡面。
+                    targets: ['地形_'],
+                    debug: false
+                }
+            },
+            lod: {
+                impostorDistance: 1500,
+                hysteresis: 0
+            },
+            impostor: {
+                spritesPerSide: 24,
+                textureSize: 2048,
+                alphaClamp: 0.12,
+                useHemiOctahedron: true,
+                cameraFactor: 1.0
+            }
+        },
+        {
+            id: 'vegetation-2',
+            name: 'vegetation-2',
+            type: 'vegetation',
+            vegetationType: 'grass',
+            presets: ['GrassCluster'],
+            scatter: {
+                enabled: true,
+                count: 5000,
+                radius: 500,
+                minRadius: 0,
+                seed: 1337,
+                rotation: 'randomY',
+                scale: { min: 2.5, max: 3.2 },
+                distribution: 'curve',
+                curve: {
+                    points: [
+                        { x: -2200, y: 0, z: -200 },
+                        { x: -1500, y: 0, z: 400 },
+                        { x: -400, y: 0, z: 800 },
+                        { x: 1200, y: 0, z: 400 },
+                        { x: 2200, y: 0, z: -600 }
+                    ],
+                    width: 80,
+                    closed: false,
+                    tension: 0.5
+                },
+                surface: {
+                    enabled: true,
+                    direction: 'down',
+                    offset: 200,
+                    maxDistance: 2000,
+                    alignToNormal: false,
+                    targets: ['地形_']
+                    // debug: true
+                }
+            },
+            lod: {
+                impostorDistance: 0,
+                hysteresis: 0
+            },
+            impostor: {
+                spritesPerSide: 24,
+                textureSize: 2048,
+                alphaClamp: 0.38,
+                useHemiOctahedron: false,
+                cameraFactor: 1.2
+            }
+        }
+    ],
     "tileSets": [],
     "projectVideo": [],
     "particle": [],

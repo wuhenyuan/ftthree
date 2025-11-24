@@ -1,4 +1,5 @@
-﻿/* eslint-disable import/no-named-as-default */
+﻿/* eslint-disable no-dupe-class-members */
+/* eslint-disable import/no-named-as-default */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
@@ -422,7 +423,12 @@ export default class VegetationSystem {
         console.error(`[VegetationSystem] Invalid position for instance ${batch.ids[i]}`, position);
         continue;
       }
-      if (Number.isNaN(rotation.x) || Number.isNaN(rotation.y) || Number.isNaN(rotation.z) || Number.isNaN(rotation.w)) {
+      if (
+        Number.isNaN(rotation.x) ||
+        Number.isNaN(rotation.y) ||
+        Number.isNaN(rotation.z) ||
+        Number.isNaN(rotation.w)
+      ) {
         console.error(`[VegetationSystem] Invalid rotation for instance ${batch.ids[i]}`, rotation);
         rotation.identity();
       }
@@ -436,12 +442,12 @@ export default class VegetationSystem {
     }
     if (stats.loggedBatches < 3) {
       stats.loggedBatches += 1;
-      const sampleX = Number.isFinite(batch.positions[0]) ? batch.positions[0].toFixed(2) : 'NaN';
-      const sampleY = Number.isFinite(batch.positions[1]) ? batch.positions[1].toFixed(2) : 'NaN';
-      const sampleZ = Number.isFinite(batch.positions[2]) ? batch.positions[2].toFixed(2) : 'NaN';
-      console.info(
-        `[VegetationSystem] Worker batch#${stats.totalBatches} "${layer.name}": count=${batch.count}, sample=(${sampleX}, ${sampleY}, ${sampleZ}), queued=${layer.scatterInstances.length}`
-      );
+      // const sampleX = Number.isFinite(batch.positions[0]) ? batch.positions[0].toFixed(2) : 'NaN';
+      // const sampleY = Number.isFinite(batch.positions[1]) ? batch.positions[1].toFixed(2) : 'NaN';
+      // const sampleZ = Number.isFinite(batch.positions[2]) ? batch.positions[2].toFixed(2) : 'NaN';
+      // console.info(
+      //   `[VegetationSystem] Worker batch#${stats.totalBatches} "${layer.name}": count=${batch.count}, sample=(${sampleX}, ${sampleY}, ${sampleZ}), queued=${layer.scatterInstances.length}`
+      // );
     }
     layer.spawnComplete = false;
   }
@@ -521,6 +527,18 @@ export default class VegetationSystem {
     this.rebuild().catch(error => {
       console.error('[VegetationSystem] Failed to rebuild vegetation system', error);
     });
+  }
+
+  /**
+   * 替换整套 layers 配置（供管理器/编辑器动态增删 layer 使用）。
+   * @param {object} layersConfig
+   */
+  async replaceLayers(layersConfig) {
+    this.config.layers = layersConfig ?? {};
+    this.initializeLayers();
+    if (this.initialized) {
+      await this.rebuild();
+    }
   }
 
   getStats() {
@@ -1092,7 +1110,7 @@ export default class VegetationSystem {
     if (!mesh?.instanceIndex) {
       return false;
     }
-    const array = mesh.instanceIndex.array;
+    const { array } = mesh.instanceIndex;
     const count = mesh._count ?? mesh.count ?? 0;
     for (let i = 0; i < count; i += 1) {
       if (array[i] === index) {
@@ -1444,7 +1462,3 @@ export default class VegetationSystem {
     return this.app.activeCamera;
   }
 }
-
-
-
-

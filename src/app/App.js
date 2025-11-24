@@ -92,6 +92,7 @@ import DepthNormalRenderer from '../utils/Renderer/DepthNormalRenderer';
 import CSMManager from '../manager/CSMManager';
 import SpriteSheetMixer from '../utils/textureAnimation/SpriteSheetMixer';
 import initPatch from '../patchShader';
+import VegetationSystemManager from '../utils/vegetationSystem/src/VegetationSystemManager';
 
 const _v2 = new Vector2();
 
@@ -141,6 +142,8 @@ class App {
      * @type {animationManager}
      */
     this.animationManager = new AnimationManager();
+    // 植被系统管理器（单例，按 sharedKey 共享 VegetationSystem 与 worker）
+    this.vegetationSystemManager = VegetationSystemManager.getInstance(this);
 
     /**
      * @description 获取或者设置渲染窗口的尺寸
@@ -838,7 +841,8 @@ class App {
       gaussianSplattingV2 = [],
       projectVideo = [],
       particle = [],
-      pointClouds = []
+      pointClouds = [],
+      vegetation = []
     } = params;
 
     const loading = res => {
@@ -864,7 +868,8 @@ class App {
     if (this.simple3D.enabled) {
       nonProjectVideoObjects = icons;
     } else {
-      nonProjectVideoObjects = models
+      nonProjectVideoObjects = vegetation
+        .concat(models)
         .concat(tileSets)
         .concat(guassians)
         .concat(pointClouds)
@@ -891,8 +896,7 @@ class App {
       this.currentCount++;
 
       console.log(
-        `Object completed: ${obj.name || 'unnamed'}. Current count: ${this.currentCount}/${
-          this.count
+        `Object completed: ${obj.name || 'unnamed'}. Current count: ${this.currentCount}/${this.count
         }`
       );
 
@@ -1111,7 +1115,7 @@ class App {
   }
 
   // 场景切换需清除的内容
-  clear() {}
+  clear() { }
 
   // 场景销毁
   destroy() {
@@ -1616,6 +1620,13 @@ class App {
    */
   registerBeforeRender(fun) {
     this.on(_onBeforeRenderEvent.type, fun);
+  }
+
+  /**
+   * 获取植被系统管理器（单例，按 sharedKey 共享 VegetationSystem/worker）。
+   */
+  getVegetationManager() {
+    return this.vegetationSystemManager;
   }
 }
 

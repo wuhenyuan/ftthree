@@ -1,146 +1,144 @@
 import BaseProxy from './BaseProxy';
-import VegetationSystem from '../../utils/vegetationSystem/src/VegetationSystem';
+import { _sceneLoadingEvent } from '../../events';
+import VegetationSystemManager from '../../utils/vegetationSystem/src/VegetationSystemManager';
 
 /**
- * VegetationProxy 生命周期概览
- *
- * 1. 构造/deserialize 时调用 {@link ensureNode} 为代理创建 VegetationNode。
- * 2. 读取配置（systemConfig/sharedKey），创建独立的 VegetationSystem 实例。
- * 3. VegetationSystem 在 init 完成时填充 InstancedMesh 到 node，proxy 将 ready 状态同步给 node。
- * 4. proxy 将 VegetationSystem 的 update 委托给 AnimationManager 中的回调。
- * 5. 销毁或重新配置时，proxy 会 dispose system + 卸载动画，确保显存/缓存被回收。
+ * 一个 Proxy 对应一个 layer，支持扁平配置结构。
+ * Manager 只维护一个 VegetationSystem，按 layerId 动态增删层。
  */
 class VegetationProxy extends BaseProxy {
   static type = 'Vegetation';
 
   constructor(app, params = {}) {
     super(app, params);
-    this.isVegetation = true; 
-    this.animationKey = `${VegetationProxy.type}Update_${this.uuid}`;
-    this._systemConfig = params.systemConfig ?? params.vegetationConfig ?? params.config ?? {};
-    this.sharedKey = params.sharedKey ?? this._systemConfig?.sharedKey; // 共享缓存Key
+    this.isVegetation = true;
+
+    // 提取 layer 配置(支持扁平和嵌套两种格式)
+    this.layerConfig = this.extractLayerConfig(params);
+
+    // 使用 id 或 name 作为 layerId
+    this.layerId = params.id ?? params.name ?? 'default';
+
+    // 保存植被类型(可选用于逻辑分类)
+    this.vegetationType = params.vegetationType;
+
     this._pendingComplete = params.complete; // 初始化完成回调
-    this._initPromise = null; 
-    this._updateRegistered = false;
-    this.system = null; // VegetationSystem实例
+    this._initPromise = null;
+    this._pendingConfig = null;
+    this._sceneLoadingHandler = null;
+
+    this.system = null; // VegetationSystem 实例(由 Manager 托管)
     this.ensureNode(params);
+  }
+
+  /**
+   * 提取并适配 layer 配置
+   * 支持两种格式:
+   * 1. 扁平格式: { presets, scatter, lod, impostor, ... }
+   * 2. 嵌套格式: { systemConfig: { layers: { layerId: { presets, scatter, ... } } } }
+   */
+  extractLayerConfig(params) {
+    // 优先使用新的扁平格式
+    if (params.presets || params.scatter || params.lod || params.impostor) {
+      return {
+        presets: params.presets || [],
+        scatter: params.scatter || { enabled: false },
+        lod: params.lod || {},
+        impostor: params.impostor || {},
+        visibility: params.visibility || {}
+      };
+    }
+
+    // 兼容旧的嵌套格式: systemConfig.layers.*
+    if (params.systemConfig?.layers) {
+      const layerKeys = Object.keys(params.systemConfig.layers);
+      if (layerKeys.length > 0) {
+        const firstLayerKey = layerKeys[0];
+        return params.systemConfig.layers[firstLayerKey] || {};
+      }
+    }
+
+    // 兼容其他格式
+    return params.systemConfig ?? params.vegetationConfig ?? params.config ?? {};
   }
 
   deserialize(data) {
     this.ensureNode(data);
     this._pendingComplete = data?.complete ?? this._pendingComplete;
     super.deserialize(data);
-    const config = data?.systemConfig ?? data?.vegetationConfig ?? data?.config;
-    if (config) {
-      this._systemConfig = config;
-    }
-    const nextSharedKey = this.resolveSharedKey(data, config);
-    let shouldReinitialize = false;
-    if (nextSharedKey !== undefined && nextSharedKey !== this.sharedKey) {
-      this.sharedKey = nextSharedKey;
-      shouldReinitialize = true;
-    }
 
-    if (shouldReinitialize && this.system) {
-      this.initializeSystem(this._systemConfig ?? {});
-    } else {
-      this.applySystemConfig();
-    }
+    // 重新提取配置
+    this.layerConfig = this.extractLayerConfig(data);
+    this.vegetationType = data?.vegetationType ?? this.vegetationType;
+
+    this.applySystemConfig();
   }
 
-  /**
-   * VegetationNode 只有在 VegetationSystem 初始化完成后才算 ready。
-   */
   get isReady() {
     return super.isReady && !!this.system && this.system.initialized;
   }
 
-  /**
-   * 根据最新配置（_systemConfig）初始化或热更新 VegetationSystem。
-   */
   applySystemConfig() {
-    const config = this._systemConfig ?? {};
-    if (!this.system) {
-      this.initializeSystem(config);
+    this._pendingConfig = this.layerConfig ?? {};
+
+    // 场景初始化阶段，等加载完再初始化（对齐投影的时机）
+    if (this.app?.sceneInitializing && this.app?.eventsManger) {
+      // 先消费一次加载回调，避免阻塞场景loading进度
+      this._flushPendingComplete();
+      this._registerSceneLoading();
       return;
     }
-    if (this.system.initialized) {
-      this.system.updateConfig(config);
-    } else if (this._initPromise) {
-      this._initPromise.then(() => {
-        if (this.system) {
-          this.system.updateConfig(this._systemConfig ?? {});
-        }
-      });
-    }
+
+    this.initializeSystem(this._pendingConfig);
   }
 
-  /**
-   * 创建新的 VegetationSystem，绑定到当前 node，并注册动画更新回调。
-   */
   initializeSystem(config) {
     this.disposeSystem();
     if (this.node?.markPending) {
       this.node.markPending();
     }
-    this.system = new VegetationSystem({
+    const { layerId } = this;
+    const manager = VegetationSystemManager.getInstance(this.app);
+
+    const entry = manager.getOrCreateSystem({
       app: this.app,
       scene: this.node,
-      config,
-      sharedCacheKey: this.sharedKey,
+      camera: this.app?.activeCamera,
+      renderer: this.app?.renderer,
+      baseConfig: {
+        enableMetrics: true,
+        useWorker: true
+      }
     });
-    this.registerUpdater();
-    this._initPromise = this.system
-      .init()
+    this.system = entry.system;
+
+    const layerCfg = { ...config };
+    this._initPromise = manager
+      .registerLayer(layerId, layerCfg)
       .then(() => {
         this._handleReady();
       })
-      .catch((error) => {
-        console.error('[VegetationProxy] Failed to initialize vegetation system', error);
+      .catch(error => {
+        console.error(
+          '[VegetationProxy] Failed to initialize vegetation system via manager',
+          error
+        );
       });
   }
 
-  /**
-   * 将 VegetationSystem.update 注册到全局 AnimationManager。
-   */
-  registerUpdater() {
-    if (this._updateRegistered) {
-      return;
-    }
-    this._updateRegistered = true;
-    this.app.animationManager.regist(this.animationKey, (delta) => {
-      if (!this.system) {
-        return;
-      }
-      this.system.update(delta);
-    });
-  }
-
-  /**
-   * VegetationSystem 初始化完成后的回调，用于同步 node.ready 和 complete 通知。
-   */
   _handleReady() {
     if (this.node?.markReady) {
       this.node.markReady();
     }
-    if (typeof this._pendingComplete === 'function') {
-      this._pendingComplete(this);
-      this._pendingComplete = null;
-    }
+    this._flushPendingComplete();
   }
 
-  /**
-   * 释放 VegetationSystem，并卸载对应动画回调。
-   */
   disposeSystem() {
-    if (this._updateRegistered) {
-      this.app.animationManager.unload(this.animationKey);
-      this._updateRegistered = false;
-    }
-    if (this.system) {
-      this.system.dispose();
-      this.system = null;
-    }
+    this._removeSceneLoading();
+    const manager = VegetationSystemManager.getInstance(this.app);
+    manager.unregisterLayer(this.layerId);
+    manager.releaseSystem();
+    this.system = null;
     if (this.node?.markPending) {
       this.node.markPending();
     }
@@ -150,15 +148,12 @@ class VegetationProxy extends BaseProxy {
     this.disposeSystem();
   }
 
-  /**
-   * VegetationProxy 需要一个 VegetationNode 作为载体（供 ObjectManager 放入 vegetationLayer）。
-   */
   ensureNode(params = {}) {
     if (!this.node) {
       this.createNode({
         type: 'vegetation',
         name: params?.name || 'VegetationProxy',
-        id: params?.id,
+        id: params?.id
       });
       if (this.node?.markPending) {
         this.node.markPending();
@@ -168,18 +163,32 @@ class VegetationProxy extends BaseProxy {
     }
   }
 
-  /**
-   * sharedKey 可写在 proxy 顶层或 systemConfig 内，决定 TemplateCache 共享范围。
-   */
-  resolveSharedKey(data, config) {
-    if (Object.prototype.hasOwnProperty.call(data ?? {}, 'sharedKey')) {
-      return data.sharedKey;
+  _registerSceneLoading() {
+    this._removeSceneLoading();
+    if (!this.app?.eventsManger) return;
+    this._sceneLoadingHandler = ev => {
+      if (!ev || ev.progress < 1) return;
+      this._removeSceneLoading();
+      const config = this._pendingConfig ?? this.layerConfig ?? {};
+      this.initializeSystem(config);
+    };
+    this.app.eventsManger.addEventListener(_sceneLoadingEvent.type, this._sceneLoadingHandler);
+  }
+
+  _removeSceneLoading() {
+    if (this._sceneLoadingHandler && this.app?.eventsManger) {
+      this.app.eventsManger.removeEventListener(_sceneLoadingEvent.type, this._sceneLoadingHandler);
     }
-    if (Object.prototype.hasOwnProperty.call(config ?? {}, 'sharedKey')) {
-      return config.sharedKey;
+    this._sceneLoadingHandler = null;
+  }
+
+  _flushPendingComplete() {
+    if (typeof this._pendingComplete === 'function') {
+      this._pendingComplete(this);
+      this._pendingComplete = null;
     }
-    return undefined;
   }
 }
 
 export default VegetationProxy;
+ 
