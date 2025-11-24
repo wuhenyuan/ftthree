@@ -230,6 +230,8 @@ export default class StandardStyle extends MaterialStyle {
     this.resetUv(data);
     this.resetSpriteSheetAnimation(data);
     this.resetNightVisibility(data);
+    // 恢复同步时同步的物理属性材质
+    this.resetPhysicalSyncProps(data);
   }
 
   /**
@@ -241,6 +243,22 @@ export default class StandardStyle extends MaterialStyle {
     this.resetProperty('lightMapNightOnly', data);
     this._updateNightEventBinding();
     this._applyNightVisibility({ forceImmediate: true });
+  }
+
+  /**
+   * @description 设置同步了场景其他模型的物理材质不一致时候，但是面板没有的属性
+   * @param {object} data - 包含属性值的数据对象
+   */
+  resetPhysicalSyncProps(data) {
+    if (!data || !data.physicalSyncProps || !this.node || !this.node.material) return;
+    const { physicalSyncProps } = data;
+    if (this.node.material.isMeshPhysicalMaterial && typeof physicalSyncProps === 'object') {
+      const { material } = this.node;
+      // 同步对应物理材质的属性
+      Object.keys(physicalSyncProps).forEach(key => {
+        material[key] = physicalSyncProps[key];
+      });
+    }
   }
 
   resetUv(data) {

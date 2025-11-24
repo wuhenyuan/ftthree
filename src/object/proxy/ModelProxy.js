@@ -495,6 +495,194 @@ export default class ModelProxy extends EffectProxy {
     if (typeof data.complete === 'function') data.complete(this);
   }
 
+  /**
+   * 同步物理材质附加属性，并返回实际发生变化的字段列表（用于面板保存/重载后回写）。
+   * 会直接把源材质的物理属性写入目标材质，同时收集差异。
+   *
+   * @param {ModelProxy} targetProxy - 目标模型代理（接收同步的材质）。
+   * @returns {Array<object>} 变更记录列表，元素格式如
+   * [{ index: 材质索引, name: 材质名, clearcoat: 0.2, ior: 1 }]
+   */
+  syncPhysicalMaterialProperties(sourceProxy) {
+    if (!sourceProxy) return [];
+    const targetProxy = this;
+    const changes = [];
+    const changeMap = new Map();
+    if (!sourceProxy || !targetProxy) return changes;
+    const sourceRoot = sourceProxy.node;
+    const targetRoot = targetProxy.node;
+    if (!sourceRoot || !targetRoot) return changes;
+
+    const copyPhysicalExtras = (sm, tm, materialIndex) => {
+      const sourceMat = sm;
+      const targetMat = tm;
+      if (
+        !sourceMat ||
+        !targetMat ||
+        !sourceMat.isMeshPhysicalMaterial ||
+        !targetMat.isMeshPhysicalMaterial
+      )
+        return;
+
+      const scalarProps = [
+        'clearcoat',
+        'clearcoatRoughness',
+        'ior',
+        'sheen',
+        'sheenRoughness',
+        'specularIntensity',
+        'thickness',
+        'attenuationDistance',
+        'transmission',
+        'iridescence',
+        'iridescenceIOR'
+      ];
+      const colorProps = ['specularColor', 'sheenColor', 'attenuationColor'];
+      const vectorProps = ['clearcoatNormalScale', 'iridescenceThicknessRange'];
+      const mapProps = [
+        'clearcoatNormalMap',
+        'clearcoatRoughnessMap',
+        'transmissionMap',
+        'specularIntensityMap',
+        'specularColorMap',
+        'sheenColorMap',
+        'sheenRoughnessMap',
+        'iridescenceMap',
+        'iridescenceThicknessMap',
+        'thicknessMap',
+        'clearcoatMap'
+      ];
+
+      let hasChanges = false;
+      const getChangeRecord = () => {
+        const matName = targetMat?.name || sourceMat?.name;
+        const recordKey = matName ?? materialIndex;
+        if (!changeMap.has(recordKey)) {
+          const record = {
+            proxyId: targetProxy.id,
+            index: targetMat?.id ?? materialIndex,
+            name: matName,
+            change: {}
+          };
+          changeMap.set(recordKey, record);
+          changes.push(record);
+          return record;
+        }
+        const existRecord = changeMap.get(recordKey);
+        if (existRecord && existRecord.index === undefined) {
+          existRecord.index = targetMat?.id ?? materialIndex;
+        }
+        return existRecord;
+      };
+      const recordChange = (key, value) => {
+        const changedRecord = getChangeRecord();
+        changedRecord.change[key] = value;
+        hasChanges = true;
+      };
+
+      const copyScalars = keys => {
+        keys.forEach(k => {
+          if (k in targetMat && k in sourceMat && sourceMat[k] !== undefined) {
+            if (sourceMat[k] !== targetMat[k]) {
+              recordChange(k, sourceMat[k]);
+            }
+            targetMat[k] = sourceMat[k];
+          }
+        });
+      };
+      const copyColors = keys => {
+        keys.forEach(k => {
+          if (k in targetMat && k in sourceMat && sourceMat[k] && sourceMat[k].isColor) {
+            const targetColor = targetMat[k];
+            const sourceColor = sourceMat[k];
+            const needCopy =
+              !targetColor || !targetColor.isColor || !targetColor.equals(sourceColor);
+            if (needCopy) {
+              recordChange(k, sourceColor.clone?.() || sourceColor);
+              if (targetColor && targetColor.isColor) targetColor.copy(sourceColor);
+              else targetMat[k] = sourceColor.clone?.() || sourceColor;
+            }
+          }
+        });
+      };
+      const copyVectors = keys => {
+        keys.forEach(k => {
+          if (
+            k in targetMat &&
+            k in sourceMat &&
+            sourceMat[k] &&
+            (sourceMat[k].isVector2 || sourceMat[k].isVector3)
+          ) {
+            const targetVector = targetMat[k];
+            const sourceVector = sourceMat[k];
+            const needCopy =
+              !targetVector ||
+              !(targetVector.isVector2 || targetVector.isVector3) ||
+              !targetVector.equals(sourceVector);
+            if (needCopy) {
+              recordChange(k, sourceVector.clone?.() || sourceVector);
+              if (targetVector && (targetVector.isVector2 || targetVector.isVector3))
+                targetVector.copy(sourceVector);
+              else targetMat[k] = sourceVector.clone?.() || sourceVector;
+            }
+          }
+        });
+      };
+      const copyMaps = keys => {
+        keys.forEach(k => {
+          if (k in targetMat && k in sourceMat && sourceMat[k] && sourceMat[k].isTexture) {
+            if (targetMat[k] && targetMat[k].dispose && targetMat[k] !== sourceMat[k])
+              targetMat[k].dispose();
+            if (targetMat[k] !== sourceMat[k]) recordChange(k, sourceMat[k]);
+            targetMat[k] = sourceMat[k];
+          }
+        });
+      };
+
+      copyScalars(scalarProps);
+      copyColors(colorProps);
+      copyVectors(vectorProps);
+      copyMaps(mapProps);
+      if (hasChanges) targetMat.needsUpdate = true;
+    };
+
+    const getMaterials = obj => {
+      const m = obj.material;
+      if (!m) return [];
+      return Array.isArray(m) ? m : [m];
+    };
+
+    targetRoot.traverse(tObj => {
+      if (!tObj || !tObj.isMesh) return;
+      const sObj = sourceRoot.getObjectByName(tObj.name);
+      if (!sObj || !sObj.isMesh) return;
+
+      const tMaterials = getMaterials(tObj);
+      const sMaterials = getMaterials(sObj);
+      const matchSourceMaterial = (tm, idx) =>
+        sMaterials[idx] ||
+        (tm && tm.name ? sMaterials.find(m => m && m.name === tm.name) : undefined);
+
+      for (let i = 0; i < tMaterials.length; i++) {
+        const tm = tMaterials[i];
+        const sm = matchSourceMaterial(tm, i);
+        copyPhysicalExtras(sm, tm, i);
+      }
+    });
+
+    const normalizedChanges = changes.map(record => {
+      const { proxyId, index, name } = record;
+      const change = { ...(record.change || {}) };
+      Object.keys(record).forEach(key => {
+        if (key === 'proxyId' || key === 'index' || key === 'name' || key === 'change') return;
+        change[key] = record[key];
+      });
+      return { proxyId, index, name, change };
+    });
+
+    return normalizedChanges;
+  }
+
   superDeserialize(data) {
     super.deserialize(data);
   }
