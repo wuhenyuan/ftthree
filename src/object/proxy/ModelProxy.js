@@ -539,19 +539,27 @@ export default class ModelProxy extends EffectProxy {
       ];
       const colorProps = ['specularColor', 'sheenColor', 'attenuationColor'];
       const vectorProps = ['clearcoatNormalScale', 'iridescenceThicknessRange'];
+      // map 没有上存到服务器同步也没用，先不兼容
       const mapProps = [
-        'clearcoatNormalMap',
-        'clearcoatRoughnessMap',
-        'transmissionMap',
-        'specularIntensityMap',
-        'specularColorMap',
-        'sheenColorMap',
-        'sheenRoughnessMap',
-        'iridescenceMap',
-        'iridescenceThicknessMap',
-        'thicknessMap',
-        'clearcoatMap'
+        // 'clearcoatNormalMap',
+        // 'clearcoatRoughnessMap',
+        // 'transmissionMap',
+        // 'specularIntensityMap',
+        // 'specularColorMap',
+        // 'sheenColorMap',
+        // 'sheenRoughnessMap',
+        // 'iridescenceMap',
+        // 'iridescenceThicknessMap',
+        // 'thicknessMap',
+        // 'clearcoatMap'
       ];
+
+      // 兼容大于1的颜色，使用数组保存
+      const colorToArray = color => {
+        if (!color || !color.isColor) return color;
+        const arr = [color.r, color.g, color.b];
+        return arr;
+      };
 
       let hasChanges = false;
       const getChangeRecord = () => {
@@ -576,7 +584,7 @@ export default class ModelProxy extends EffectProxy {
       };
       const recordChange = (key, value) => {
         const changedRecord = getChangeRecord();
-        changedRecord.change[key] = value;
+        changedRecord.change[key] = value && value.isColor ? colorToArray(value) : value;
         hasChanges = true;
       };
 

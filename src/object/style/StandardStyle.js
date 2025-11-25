@@ -256,7 +256,15 @@ export default class StandardStyle extends MaterialStyle {
       const { material } = this.node;
       // 同步对应物理材质的属性
       Object.keys(physicalSyncProps).forEach(key => {
-        material[key] = physicalSyncProps[key];
+        // 颜色值应该是需要进行同步的,为了存储hdr颜色，需要使用数组来保存
+        if (key.toLowerCase().includes('color')) {
+          if (Array.isArray(physicalSyncProps[key])) material[key].set(...physicalSyncProps[key]);
+          else {
+            console.warn('不合规的颜色值', key);
+          }
+        } else {
+          material[key] = physicalSyncProps[key];
+        }
       });
     }
   }
