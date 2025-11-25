@@ -166,7 +166,7 @@ export default class MaterialStyle extends BaseStyle {
 
   /**
    * @description 设置/获取物体是否强制为单通道渲染
-   * @param {number} value- 是否单通道
+   * @param {number} value- - 是否单通道
    */
   set forceSinglePass(value) {
     if (!BaseUtils.isValid(value)) return;
@@ -210,6 +210,7 @@ export default class MaterialStyle extends BaseStyle {
     const obj = this.objects[0];
     if (!obj) return;
     if (!obj.app || !obj.app.events) return;
+    if (!this.node.material) return;
     obj.app.events.emit(_materialNeedUpdate.type, null, { material: this.node.material });
   }
 
