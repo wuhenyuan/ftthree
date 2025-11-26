@@ -1,6 +1,7 @@
 import BaseProxy from './BaseProxy';
 import { _sceneLoadingEvent } from '../../events';
 import VegetationSystemManager from '../../utils/vegetationSystem/src/VegetationSystemManager';
+import ConfigValidator from '../../utils/vegetationSystem/src/validation/ConfigValidator';
 
 /**
  * 一个 Proxy 对应一个 layer，支持扁平配置结构。
@@ -97,6 +98,22 @@ class VegetationProxy extends BaseProxy {
     if (this.node?.markPending) {
       this.node.markPending();
     }
+
+    // 验证配置
+    try {
+      ConfigValidator.validateLayerConfig(config, this.layerId);
+
+      // 显示优化建议(如果有)
+      const suggestions = ConfigValidator.getSuggestions(config);
+      if (suggestions.length > 0) {
+        console.info(`[VegetationProxy] Optimization suggestions for layer "${this.layerId}":`);
+        suggestions.forEach(s => console.info(`  💡 ${s}`));
+      }
+    } catch (error) {
+      console.error(`[VegetationProxy] Configuration validation failed for layer "${this.layerId}":`, error.message);
+      // 继续执行但记录错误,允许系统尝试初始化
+    }
+
     const { layerId } = this;
     const manager = VegetationSystemManager.getInstance(this.app);
 
@@ -191,4 +208,3 @@ class VegetationProxy extends BaseProxy {
 }
 
 export default VegetationProxy;
- 

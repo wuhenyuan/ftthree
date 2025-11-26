@@ -1,0 +1,151 @@
+/* eslint-disable no-undef */
+import App from '../../src/App/App.js';
+import config from './config/gtaoConfig.js';
+import GUI from 'lil-gui';
+import VegetationInteractionManager from '../../src/utils/vegetationSystem/editor/VegetationInteractionManager.js';
+import Stats from 'three/addons/libs/stats.module.js';
+
+const container = document.querySelector('#app');
+const app = new App(container, config);
+const stats = new Stats();
+document.body.appendChild(stats.dom);
+window.ftApp = app;
+
+app.animationManager.regist('stats', () => {
+  stats.update();
+  if (window.vegetationInteraction?.isActive) {
+    window.vegetationInteraction.update(0.016);
+  }
+});
+
+const initTest = async () => {
+  console.log('[Test] Checking vegetation system...');
+
+  let attempts = 0;
+  while (attempts < 30) {
+    const mgr = app.vegetationSystemManager;
+    const sys = mgr?.entry?.system;
+
+    if (sys && sys.initialized) {
+      console.log('[Test] ✅ System ready');
+
+      const im = new VegetationInteractionManager(app, sys);
+      window.vegetationInteraction = im;
+
+      const layers = Object.keys(sys.config.layers || {});
+      im.setActiveLayer(layers[0]);
+
+      // 获取可用presets
+      const getPresetsForLayer = (layerId) => sys.config.layers[layerId]?.presets || [];
+      const currentPresets = getPresetsForLayer(layers[0]);
+
+      app.scene.traverse(o => { if (o.isMesh) o.userData.isPaintable = true; });
+
+      // GUI
+      const gui = new GUI({ title: '🌲 Vegetation Painter', width: 320 });
+      gui.domElement.style.zIndex = '1000';
+
+      const s = {
+        active: false, layer: layers[0], mode: 'paint',
+        preset: currentPresets[0] || '',
+        radius: 5, density: 0.5, strength: 1.0,
+        scaleMin: 0.8, scaleMax: 1.2,
+        randomRotation: true, alignToNormal: true
+      };
+
+      // 设置初始preset
+      if (currentPresets.length > 0) {
+        im.setActivePresets([currentPresets[0]]);
+      }
+
+      const ctrl = gui.addFolder('🎮 Controls');
+      ctrl.add(s, 'active').name('✅ Activate').onChange(v => v ? im.activate() : im.deactivate());
+      ctrl.add(s, 'layer', layers).name('Layer').onChange(v => im.setActiveLayer(v));
+
+      // Preset选择
+      if (currentPresets.length > 0) {
+        ctrl.add(s, 'preset', currentPresets).name('🌳 Preset').onChange(v => {
+          im.setActivePresets([v]);
+          console.log('[Test] Painting with:', v);
+        });
+      }
+
+      ctrl.add(s, 'mode', ['paint', 'erase', 'single']).name('Mode').onChange(v => im.setMode(v));
+      ctrl.open();
+
+      const brush = gui.addFolder('🖌️ Brush');
+      brush.add(s, 'radius', 0.5, 50, 0.5).onChange(v => im.setBrushSettings({ radius: v }));
+      brush.add(s, 'density', 0.01, 2, 0.01).onChange(v => im.setBrushSettings({ density: v }));
+      brush.add(s, 'strength', 0.1, 1, 0.1).onChange(v => im.setBrushSettings({ strength: v }));
+      brush.open();
+
+      const rand = gui.addFolder('🎲 Random');
+      rand.add(s, 'scaleMin', 0.1, 3, 0.1).onChange(v => im.setBrushSettings({ randomScale: [v, s.scaleMax] }));
+      rand.add(s, 'scaleMax', 0.1, 3, 0.1).onChange(v => im.setBrushSettings({ randomScale: [s.scaleMin, v] }));
+      rand.add(s, 'randomRotation').onChange(v => im.setBrushSettings({ randomRotation: v }));
+      rand.add(s, 'alignToNormal').onChange(v => im.setBrushSettings({ alignToNormal: v }));
+
+      const dbg = gui.addFolder('🔧 Debug');
+      dbg.add({ log: () => console.log('[State]', { active: im.isActive, mode: im.getMode(), layer: im.getActiveLayer(), presets: im.getActivePresets(), brush: im.getBrushSettings() }) }, 'log').name('📊 Log');
+      dbg.add({ clear: () => { if (confirm('Clear?')) { const l = sys.layerStates.get(im.getActiveLayer()); l?.instanceReferences?.clear(); l?.instancedAdapter?.clear?.(); } } }, 'clear').name('🗑️ Clear');
+
+      // 监控面板
+      const mon = new GUI({ title: '📊 System Monitor', width: 300 });
+      mon.domElement.style.position = 'absolute';
+      mon.domElement.style.left = '0px';
+      mon.domElement.style.top = '0px';
+      mon.domElement.style.zIndex = '1000';
+
+      const sysStats = { totalInstances: 0, visibleInstances: 0, totalDrawCalls: 0, layerCount: layers.length };
+      const sf = mon.addFolder('🌍 System');
+      sf.add(sysStats, 'layerCount').name('Layers').listen().disable();
+      sf.add(sysStats, 'totalInstances').name('Total').listen().disable();
+      sf.add(sysStats, 'visibleInstances').name('Visible').listen().disable();
+      sf.add(sysStats, 'totalDrawCalls').name('Draws').listen().disable();
+      sf.open();
+
+      const layerStats = {};
+      layers.forEach(lid => {
+        layerStats[lid] = { instances: 0, visible: 0, lod0: 0, lod2: 0, drawCalls: 0 };
+        const lf = mon.addFolder(`📁 ${lid}`);
+        lf.add(layerStats[lid], 'instances').name('Instances').listen().disable();
+        lf.add(layerStats[lid], 'visible').name('Visible').listen().disable();
+        lf.add(layerStats[lid], 'lod0').name('LOD0').listen().disable();
+        lf.add(layerStats[lid], 'lod2').name('LOD2').listen().disable();
+        lf.add(layerStats[lid], 'drawCalls').name('Draws').listen().disable();
+      });
+
+      app.animationManager.regist('vegMonitor', () => {
+        const st = sys.getStats();
+        let ti = 0, tv = 0, td = 0;
+        layers.forEach(lid => {
+          const ld = st.layers?.[lid];
+          if (ld) {
+            layerStats[lid].instances = ld.instanceCount || 0;
+            layerStats[lid].visible = ld.visibleCount || 0;
+            layerStats[lid].lod0 = ld.lod0Count || 0;
+            layerStats[lid].lod2 = ld.lod2Count || 0;
+            layerStats[lid].drawCalls = ld.drawCalls || 0;
+            ti += ld.instanceCount || 0;
+            tv += ld.visibleCount || 0;
+            td += ld.drawCalls || 0;
+          }
+        });
+        sysStats.totalInstances = ti;
+        sysStats.visibleInstances = tv;
+        sysStats.totalDrawCalls = td;
+      });
+
+      console.log('🌲 Ready! Available presets:', currentPresets);
+      return;
+    }
+
+    attempts++;
+    console.log(`[Test] ${attempts}/30...`);
+    await new Promise(r => setTimeout(r, 1000));
+  }
+
+  console.error('[Test] ❌ Timeout');
+};
+
+initTest();

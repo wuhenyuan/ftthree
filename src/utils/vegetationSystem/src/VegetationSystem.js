@@ -16,6 +16,8 @@ import ScatterManager from './scatter/ScatterManager';
 import InstancedMeshAdapter from './instancing/InstancedMeshAdapter';
 import SurfaceSampler from './surface/SurfaceSampler';
 import VegetationTaskManager from './task/VegetationTaskManager';
+import VegetationSpatialIndex from './spatial/VegetationSpatialIndex';
+import LRUCache from './cache/LRUCache';
 import { serializeMesh } from './surface/meshSerialization';
 
 const sharedTemplateCaches = new WeakMap();
@@ -820,14 +822,18 @@ export default class VegetationSystem {
     }
     const { surface } = scatter;
     const cacheResolution = surface.cacheResolution ?? 0;
-    const cacheKey =
-      cacheResolution > 0
-        ? `${layer.name}:${Math.round(instance.position.x / cacheResolution)}:${Math.round(
-          instance.position.z / cacheResolution
-        )}`
-        : null;
 
-    if (cacheKey && layer.surfaceCache.has(cacheKey)) {
+    // 使用 LRU Cache 的数值 key (替代字符串拼接)
+    let cacheKey = null;
+    if (cacheResolution > 0 && layer.surfaceCache) {
+      cacheKey = LRUCache.getKey(
+        instance.position.x,
+        instance.position.z,
+        cacheResolution
+      );
+    }
+
+    if (cacheKey !== null && layer.surfaceCache.has(cacheKey)) {
       const cached = layer.surfaceCache.get(cacheKey);
       instance.position.copy(cached.point);
       if (surface.alignToNormal && cached.normal) {
@@ -876,7 +882,7 @@ export default class VegetationSystem {
       instance.rotation.premultiply(alignQuat);
     }
 
-    if (cacheKey) {
+    if (cacheKey !== null && layer.surfaceCache) {
       layer.surfaceCache.set(cacheKey, {
         point: sample.point.clone(),
         normal: sample.normal ? sample.normal.clone() : null
@@ -1156,6 +1162,14 @@ export default class VegetationSystem {
 
   createLayerState(name, config) {
     const resourceManager = new ResourceManager(this.renderer, config.impostor);
+
+    // 计算空间索引的网格大小(基于散布半径)
+    const scatterRadius = config.scatter?.radius ?? 1000;
+    const cellSize = Math.max(50, scatterRadius / 20);
+
+    // 计算 Surface Cache 的大小
+    const cacheSize = config.scatter?.surface?.cacheSize ?? 1000;
+
     return {
       name,
       config,
@@ -1167,10 +1181,11 @@ export default class VegetationSystem {
       scatterInstances: [],
       instancedAdapter: null,
       instanceReferences: new Map(),
+      spatialIndex: new VegetationSpatialIndex({ cellSize }), // 添加空间索引
       spawnCursor: 0,
       spawnComplete: false,
       surfaceTargets: [],
-      surfaceCache: new Map(),
+      surfaceCache: new LRUCache(cacheSize), // 使用 LRU Cache
       workerTaskActive: false,
       usingWorkerSurface: false,
       lastScatterUsedWorker: false,
@@ -1196,8 +1211,14 @@ export default class VegetationSystem {
     if (layer.surfaceCache) {
       layer.surfaceCache.clear();
     } else {
-      layer.surfaceCache = new Map();
+      layer.surfaceCache = new LRUCache(1000);
     }
+
+    // 清理空间索引
+    if (layer.spatialIndex) {
+      layer.spatialIndex.clear();
+    }
+
     this.taskManager?.cancelTask(layer.name);
     layer.instanceReferences.clear();
 

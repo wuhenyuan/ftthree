@@ -17,6 +17,7 @@ import * as THREE from 'three';
 // import config from './config/samples.js';
 
 import GUI from 'lil-gui';
+import VegetationPainter from '../../src/utils/vegetationSystem/editor/VegetationPainter';
 // import config from './config/we.js'
 import Stats from 'three/addons/libs/stats.module.js';
 
@@ -163,7 +164,6 @@ const estimatedBlades = Math.max(1, Math.max(numGrassBlades, areaBlades)); // �
 const targetClusterCount = Math.max(1, Math.ceil(estimatedBlades / bladesPerCluster)); // 目标草簇数量
 const SHARED_VEGETATION_KEY = 'demo-shared-veg'; // 共享植被系统Key
 const vegetationProxies = []; // 已创建植被代理列表
-
 
 const baseVegetationSystemConfig = {
   sharedKey: SHARED_VEGETATION_KEY,
@@ -320,7 +320,6 @@ const update = () => {
     // if (vegetationFeature.enableMetrics) {
     //   const stats2 = activeProxy.system.getStats();
     //   window.__VEGETATION_STATS__ = stats2;
-
     //   vegetationStatsView.instanceCount = stats2.instanceCount;
     //   vegetationStatsView.visibleCount = stats2.visibleCount;
     //   vegetationStatsView.drawCalls = stats2.drawCalls;
@@ -334,7 +333,6 @@ const update = () => {
     //     stats2.visibleCount > 0 ? stats2.lod0Count / stats2.visibleCount : 0;
     //   vegetationStatsView.lod2Ratio =
     //     stats2.visibleCount > 0 ? stats2.lod2Count / stats2.visibleCount : 0;
-
     //   const layerStats = stats2.layers ?? {};
     //   LAYER_KEYS.forEach(key => {
     //     updateLayerStatsView(key, layerStats[key]);
@@ -1151,3 +1149,333 @@ cloudFolder
     app.sky.update(params2);
   })
   .name('云影');
+
+// ------------------ Vegetation Debug (阶段1 UI) ------------------
+const vegetationUI = {
+  activeLayer: '',
+  mode: 'paint',
+  radius: 2,
+  density: 0.5,
+  strokeSpacing: 0.5,
+  randomScaleMin: 1,
+  randomScaleMax: 1,
+  randomRotationY: true,
+  jitter: 0.2,
+  alignToNormal: false,
+  scatterCount: 5000,
+  surfaceOffset: 0,
+  surfaceMaxDistance: 1000,
+  impostorDistance: 0,
+  spawnBatchSize: 256,
+  useWorker: true,
+  regionAsset: ''
+};
+let vegetationPainter = null;
+let regionAssets = [];
+
+const applyVegetationBrush = () => {
+  if (!vegetationPainter) return;
+  vegetationPainter.setBrush({
+    radius: vegetationUI.radius,
+    density: vegetationUI.density,
+    strokeSpacing: vegetationUI.strokeSpacing,
+    randomScale: [vegetationUI.randomScaleMin, vegetationUI.randomScaleMax],
+    randomRotationY: vegetationUI.randomRotationY,
+    jitter: vegetationUI.jitter,
+    alignToNormal: vegetationUI.alignToNormal
+  });
+};
+
+const initVegetationUI = async () => {
+  const vegConfigs = config.vegetation || [];
+  const layerIds = vegConfigs.map(item => item.id || item.name || 'default');
+  vegetationUI.activeLayer = layerIds[0] || 'default';
+  regionAssets = [];
+  Object.entries(baseVegetationSystemConfig.layers || {}).forEach(([name, cfg]) => {
+    if (cfg.scatter?.polygon) {
+      regionAssets.push({
+        name: `${name}-polygon`,
+        type: 'polygon',
+        value: cfg.scatter.polygon
+      });
+    }
+    if (cfg.scatter?.curve) {
+      regionAssets.push({
+        name: `${name}-curve`,
+        type: 'curve',
+        value: cfg.scatter.curve
+      });
+    }
+  });
+  if (!regionAssets.length) {
+    regionAssets.push({ name: 'default-rect', type: 'rect', value: null });
+  }
+  vegetationUI.regionAsset = regionAssets[0]?.name ?? '';
+
+  // 等待 VegetationSystem 就绪
+  const waitReady = () =>
+    new Promise(resolve => {
+      let attempts = 40;
+      const tick = () => {
+        const proxies = layerIds
+          .map(id => app.getObjectById(id))
+          .filter(p => p && p.system && p.system.initialized);
+        if (proxies.length) {
+          resolve({ system: proxies[0].system, ids: layerIds });
+          return;
+        }
+        attempts -= 1;
+        if (attempts <= 0) {
+          resolve(null);
+          return;
+        }
+        setTimeout(tick, 250);
+      };
+      tick();
+    });
+
+  const ready = await waitReady();
+  if (!ready) {
+    console.warn('[VegetationDebug] Vegetation system not ready.');
+    return;
+  }
+
+  vegetationPainter = new VegetationPainter({
+    system: ready.system,
+    activeLayer: vegetationUI.activeLayer
+  });
+  applyVegetationBrush();
+
+  const vegGui = new GUI({ title: 'Vegetation' });
+  vegGui.domElement.style.zIndex = '1000';
+  const folder = vegGui.addFolder('Vegetation');
+  folder
+    .add(vegetationUI, 'activeLayer', layerIds)
+    .name('Active Layer')
+    .onChange(value => {
+      vegetationPainter.setActiveLayer(value);
+    });
+  folder
+    .add(vegetationUI, 'mode', ['paint', 'single', 'erase', 'replace'])
+    .name('Mode')
+    .onChange(value => {
+      vegetationPainter.setMode(value);
+    });
+  folder.add(vegetationUI, 'radius', 0.1, 20, 0.1).name('Radius').onChange(applyVegetationBrush);
+  folder.add(vegetationUI, 'density', 0.01, 5, 0.01).name('Density').onChange(applyVegetationBrush);
+  folder
+    .add(vegetationUI, 'strokeSpacing', 0.05, 2, 0.01)
+    .name('Stroke Spacing')
+    .onChange(applyVegetationBrush);
+  folder
+    .add(vegetationUI, 'randomScaleMin', 0.1, 5, 0.01)
+    .name('Scale Min')
+    .onChange(applyVegetationBrush);
+  folder
+    .add(vegetationUI, 'randomScaleMax', 0.1, 5, 0.01)
+    .name('Scale Max')
+    .onChange(applyVegetationBrush);
+  folder.add(vegetationUI, 'randomRotationY').name('Random RotY').onChange(applyVegetationBrush);
+  folder.add(vegetationUI, 'jitter', 0, 1, 0.01).name('Jitter').onChange(applyVegetationBrush);
+  folder.add(vegetationUI, 'alignToNormal').name('Align Normal').onChange(applyVegetationBrush);
+  folder
+    .add(vegetationUI, 'impostorDistance', 0, 5000, 10)
+    .name('ImpostorDist')
+    .onChange(value => {
+      ready.system.updateLayerConfig(vegetationUI.activeLayer, {
+        lod: { impostorDistance: value }
+      });
+    });
+  folder
+    .add(vegetationUI, 'spawnBatchSize', 1, 1024, 1)
+    .name('SpawnBatch')
+    .onChange(value => {
+      ready.system.updateConfig({ spawnBatchSize: value });
+    });
+  folder
+    .add(vegetationUI, 'useWorker')
+    .name('UseWorker')
+    .onChange(value => {
+      ready.system.updateConfig({ useWorker: value });
+    });
+
+  // 区域资产选择与应用
+  const regionFolder = vegGui.addFolder('Region Assets');
+  regionFolder
+    .add(vegetationUI, 'regionAsset', regionAssets.map(r => r.name))
+    .name('Select')
+    .onChange(() => {});
+  regionFolder
+    .add(
+      {
+        applyRegion: () => {
+          const asset = regionAssets.find(r => r.name === vegetationUI.regionAsset);
+          if (!asset) {
+            console.warn('[VegetationDebug] region asset not found', vegetationUI.regionAsset);
+            return;
+          }
+          const scatterUpdate = { distribution: asset.type };
+          if (asset.type === 'polygon') {
+            scatterUpdate.polygon = asset.value;
+          } else if (asset.type === 'curve') {
+            scatterUpdate.curve = asset.value;
+          } else if (asset.type === 'rect' && asset.value) {
+            scatterUpdate.areaSize = asset.value;
+            scatterUpdate.distribution = 'rect';
+          }
+          ready.system.updateLayerConfig(vegetationUI.activeLayer, {
+            scatter: scatterUpdate
+          });
+          console.info('[VegetationDebug] applied region asset', asset);
+        }
+      },
+      'applyRegion'
+    )
+    .name('Apply Region');
+
+  // 简单调试按钮：打印当前 Layer stats
+  folder
+    .add(
+      {
+        logStats: () => {
+          if (!vegetationPainter) return;
+          // eslint-disable-next-line no-shadow
+          const stats = ready.system.getStats();
+          console.log('[VegetationDebug] stats', stats);
+        }
+      },
+      'logStats'
+    )
+    .name('Log Stats');
+
+  // Layer 统计与可见性
+  const layerStats = {};
+  const layersFolder = vegGui.addFolder('Layers');
+  layerIds.forEach(id => {
+    layerStats[id] = {
+      visible: true,
+      instanceCount: 0,
+      visibleCount: 0,
+      drawCalls: 0,
+      lod0: 0,
+      lod2: 0,
+      scatterCount: 0,
+      impostorDistance: 0,
+      surfaceEnabled: false,
+      surfaceOffset: 0,
+      surfaceMaxDistance: 1000,
+      surfaceAlign: false
+    };
+    const lf = layersFolder.addFolder(id);
+    lf.add(layerStats[id], 'visible')
+      .name('Visible')
+      .onChange(val => {
+        const layer = ready.system.layerStates.get(id);
+        const group = layer?.instancedAdapter?.getGroup?.();
+        if (group) group.visible = val;
+      });
+    lf.add(layerStats[id], 'instanceCount').name('Instances').listen();
+    lf.add(layerStats[id], 'visibleCount').name('Visible').listen();
+    lf.add(layerStats[id], 'drawCalls').name('DrawCalls').listen();
+    lf.add(layerStats[id], 'lod0').name('LOD0').listen();
+    lf.add(layerStats[id], 'lod2').name('LOD2').listen();
+    lf
+      .add(layerStats[id], 'surfaceEnabled')
+      .name('Surface')
+      .onChange(val => {
+        ready.system.updateLayerConfig(id, {
+          scatter: {
+            surface: {
+              enabled: val
+            }
+          }
+        });
+      });
+    lf
+      .add(layerStats[id], 'surfaceAlign')
+      .name('AlignNormal')
+      .onChange(val => {
+        ready.system.updateLayerConfig(id, {
+          scatter: {
+            surface: {
+              alignToNormal: val
+            }
+          }
+        });
+      });
+    lf
+      .add(layerStats[id], 'surfaceOffset', -5000, 5000, 10)
+      .name('SurfaceOffset')
+      .onChange(val => {
+        ready.system.updateLayerConfig(id, {
+          scatter: {
+            surface: {
+              offset: val
+            }
+          }
+        });
+      });
+    lf
+      .add(layerStats[id], 'surfaceMaxDistance', 0, 10000, 10)
+      .name('SurfaceMaxDist')
+      .onChange(val => {
+        ready.system.updateLayerConfig(id, {
+          scatter: {
+            surface: {
+              maxDistance: val
+            }
+          }
+        });
+      });
+    lf
+      .add(layerStats[id], 'scatterCount', 0, 20000, 100)
+      .name('ScatterCount')
+      .onChange(val => {
+        ready.system.updateLayerConfig(id, {
+          scatter: {
+            count: Math.max(0, Math.floor(val))
+          }
+        });
+      });
+    lf
+      .add(layerStats[id], 'impostorDistance', 0, 5000, 10)
+      .name('ImpostorDist')
+      .onChange(val => {
+        ready.system.updateLayerConfig(id, {
+          lod: {
+            impostorDistance: val
+          }
+        });
+      });
+  });
+
+  const updateLayerStats = () => {
+    // eslint-disable-next-line no-shadow
+    const stats = ready.system.getStats();
+    if (!stats?.layers) return;
+    layerIds.forEach(id => {
+      const s = stats.layers[id];
+      if (!s) return;
+      layerStats[id].instanceCount = s.instanceCount ?? 0;
+      layerStats[id].visibleCount = s.visibleCount ?? 0;
+      layerStats[id].drawCalls = s.drawCalls ?? 0;
+      layerStats[id].lod0 = s.lod0Count ?? 0;
+      layerStats[id].lod2 = s.lod2Count ?? 0;
+      const cfg = ready.system.config.layers?.[id] || {};
+      const surf = cfg.scatter?.surface || {};
+      layerStats[id].scatterCount = cfg.scatter?.count ?? layerStats[id].scatterCount;
+      layerStats[id].impostorDistance = cfg.lod?.impostorDistance ?? layerStats[id].impostorDistance;
+      layerStats[id].surfaceEnabled = surf.enabled ?? layerStats[id].surfaceEnabled;
+      layerStats[id].surfaceOffset = surf.offset ?? layerStats[id].surfaceOffset;
+      layerStats[id].surfaceMaxDistance = surf.maxDistance ?? layerStats[id].surfaceMaxDistance;
+      layerStats[id].surfaceAlign = surf.alignToNormal ?? layerStats[id].surfaceAlign;
+    });
+  };
+
+  // 挂到动画更新，方便实时观察
+  app.animationManager.regist('VegetationLayerStatsUpdate', () => {
+    updateLayerStats();
+  });
+};
+
+initVegetationUI();

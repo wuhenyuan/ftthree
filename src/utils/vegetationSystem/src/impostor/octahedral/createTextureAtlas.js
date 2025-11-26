@@ -230,14 +230,14 @@ function toSupportedMaterial(original) {
 function createMaterial(originalMaterial) {
   const material = toSupportedMaterial(originalMaterial);
 
-  const {map} = material;
-  const {alphaMap} = material;
-  const {normalMap} = material;
-  const {bumpMap} = material;
-  const {displacementMap} = material;
-  const {roughnessMap} = material;
-  const {metalnessMap} = material;
-  const {aoMap} = material;
+  const { map } = material;
+  const { alphaMap } = material;
+  const { normalMap } = material;
+  const { bumpMap } = material;
+  const { displacementMap } = material;
+  const { roughnessMap } = material;
+  const { metalnessMap } = material;
+  const { aoMap } = material;
 
   const uniforms = {
     diffuse: { value: material.color },
@@ -380,7 +380,7 @@ function overrideTargetMaterial(target) {
       return;
     }
     const mesh = child;
-    const {geometry} = mesh;
+    const { geometry } = mesh;
     if (geometry && !geometry.getAttribute('uv2')) {
       const uv = geometry.getAttribute('uv');
       if (uv) {
@@ -408,7 +408,7 @@ function restoreTargetMaterial(target) {
     const mesh = child;
     const stored = mesh.userData[MATERIAL_STORE_KEY];
     if (stored) {
-      const {material} = mesh;
+      const { material } = mesh;
       if (Array.isArray(material)) {
         material.forEach((mat) => mat.dispose());
       } else if (material) {
