@@ -2847,7 +2847,7 @@ export default {
                 ],
                 surface: {
                     //  表示需要对地形/模型做射线贴合
-                    enabled: true, // 开启地形采样。
+                    enabled: true, // 开启模型表面采样。
                     direction: 'down', // 从点位向下发射射线（可选 up/both/自定义方向），找到真实落点高度。
                     offset: 1000, // 射线起点向上抬升多少，以避免从地面内部射线。
                     maxDistance: 1000, // 最大射线距离
