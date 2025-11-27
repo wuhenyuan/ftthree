@@ -167,6 +167,8 @@ class App {
 
     this.fontCache = new Map();
 
+    this._intensityTransitionMs = 1500; // 昼夜/显隐切换时光照强度渐变时间
+
     /**
      * @description indexdb缓存
      */
@@ -559,6 +561,18 @@ class App {
 
   get events() {
     return this.eventsManger;
+  }
+
+  /**
+   * @description 设置/获取昼夜/显隐切换时光照强度渐变时间
+   * @param {number} value - 时间(ms)
+   */
+  set intensityTransitionMs(value) {
+    this._intensityTransitionMs = value;
+  }
+
+  get intensityTransitionMs() {
+    return this._intensityTransitionMs;
   }
 
   set enabled(value) {

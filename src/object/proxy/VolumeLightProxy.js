@@ -3,7 +3,7 @@ import { BaseUtils } from '../../utils';
 import createTween from '../../animation/TweenTool';
 
 const lightIntensityScale = 500; // 聚光灯、点光源、体积光灯光强度倍率
-const intensityTransitionMs = 500; // 昼夜/显隐切换时光照强度渐变时间
+
 
 export default class VolumeLightProxy extends BaseProxy {
   static type = 'VolumeLight';
@@ -19,7 +19,7 @@ export default class VolumeLightProxy extends BaseProxy {
     this._node = null;
     this._intensityTween = null;
     this._lastVisibleState = null;
-    this._fadeDuration = intensityTransitionMs;
+    // this._fadeDuration = intensityTransitionMs;
   }
 
   set node(value) {
@@ -140,7 +140,7 @@ export default class VolumeLightProxy extends BaseProxy {
 
     const currentIntensity = Number.isFinite(this.node.intensity) ? this.node.intensity : 0;
     const targetIntensity = targetVisible ? this._computeNodeIntensity(this._intensity) : 0;
-    const duration = this._fadeDuration || 0;
+    const duration = this.app.intensityTransitionMs || 0;
 
     if (!duration || Math.abs(currentIntensity - targetIntensity) < 1e-4) {
       this.node.visible = targetVisible;

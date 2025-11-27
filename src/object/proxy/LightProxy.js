@@ -5,7 +5,7 @@ import { _lightAddedEvent, _lightRemovedEvent } from '../../events';
 import createTween from '../../animation/TweenTool';
 
 const lightIntensityScale = 500; // 聚光灯、点光源、体积光灯光强度倍率
-const intensityTransitionMs = 500; // fade duration (ms) when visibility/day-night switches
+
 
 export default class LightProxy extends BaseProxy {
   static type = 'Light';
@@ -20,7 +20,7 @@ export default class LightProxy extends BaseProxy {
     this._QualityMap = ShadowMapQuality; // shadow map resolution mapping
     this._intensityTween = null; // 
     this._lastVisibleState = null;
-    this._fadeDuration = intensityTransitionMs;
+    // this._fadeDuration = intensityTransitionMs;
   }
 
   /**
@@ -182,7 +182,7 @@ export default class LightProxy extends BaseProxy {
 
     const currentIntensity = Number.isFinite(this.node.intensity) ? this.node.intensity : 0;
     const targetIntensity = targetVisible ? this._computeScaledIntensity(this._intensity) : 0;
-    const duration = this._fadeDuration || 0;
+    const duration = this.app.intensityTransitionMs || 0;
 
     if (!duration || Math.abs(currentIntensity - targetIntensity) < 1e-4) {
       this.node.visible = targetVisible;
