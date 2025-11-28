@@ -408,7 +408,9 @@ class App {
 
     // const oldFogFar = this.scene.fog?.far;
     let oldFogFar = 0;
-    if (this.scene.fog) {
+    const enabledUpdateFog =
+      this.scene.fog && this.EffectManager && !this.EffectManager.bloomAffectedByFog;
+    if (enabledUpdateFog) {
       oldFogFar = this.scene.fog.far;
       this.scene.fog.far = this.scene.fog.near;
     }
@@ -431,7 +433,7 @@ class App {
     this.scene.removeEventListener(_onBeforeRenderEvent.type, _beforeRender);
     renderer.shadowMap.enabled = oldShadowMapEnabled;
     this.scene.background = oldBackground;
-    if (this.scene.fog) {
+    if (enabledUpdateFog) {
       this.scene.fog.far = oldFogFar;
     }
     this.scene.traverse(restoreMaterial(this.materials, this.beforeRenders));

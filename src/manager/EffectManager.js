@@ -94,6 +94,15 @@ class EffectManager {
     ]; // 后处理排序,目前最优解排序
   }
 
+  /** fog是否影响辉光 */
+  set bloomAffectedByFog(value) {
+    this._bloomAffectedByFog = value;
+  }
+
+  get bloomAffectedByFog() {
+    return this._bloomAffectedByFog ?? false;
+  }
+
   setConfig(value) {
     this._config = BaseUtils.merge(this._config, value);
     this._syncConfig();
