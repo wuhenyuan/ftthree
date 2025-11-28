@@ -7,6 +7,7 @@ import MaterialStyle from './MaterialStyle';
 import EdgesWireframe from '../../utils/EdgesWireframe';
 import SpriteSheetTexture from '../texture/SpriteSheetTexture';
 import { _skyTimeChangeEvent } from '../../events';
+import createTween from '../../animation/TweenTool';
 
 export const Maps = [
   'map',
@@ -117,6 +118,8 @@ export default class StandardStyle extends MaterialStyle {
     this._globalUVEnabled = false;
     this.animationKey = `${this.constructor.type}_MapAnimation_${this.uuid.toLocaleUpperCase()}`;
     this.signRegistMapAnimation = false;
+    this._nightIntensityTweens = new Map(); // 夜间显示强度过渡动画
+    this._resettingNightVisibility = false;
 
     this.mapUvs = null;
     this.metalnessMapUvs = null;
@@ -239,10 +242,12 @@ export default class StandardStyle extends MaterialStyle {
    * @param {object} data - 包含属性值的数据对象
    */
   resetNightVisibility(data) {
+    this._resettingNightVisibility = true;
     this.resetProperty('emissiveNightOnly', data);
     this.resetProperty('lightMapNightOnly', data);
     this._updateNightEventBinding();
     this._applyNightVisibility({ forceImmediate: true });
+    this._resettingNightVisibility = false;
   }
 
   /**
@@ -2391,7 +2396,7 @@ export default class StandardStyle extends MaterialStyle {
     this._emissiveNightOnly = boolValue;
 
     this._updateNightEventBinding();
-    this._applyNightVisibility({ forceImmediate: true });
+    this._applyNightVisibility({ forceImmediate: this._resettingNightVisibility });
     if (this._emissiveNightOnly || this._lightMapNightOnly) {
       this.object?.app?.objects?.registerNightStyle?.(this);
     } else {
@@ -2399,11 +2404,13 @@ export default class StandardStyle extends MaterialStyle {
       materials.forEach(material => {
         if (!material.isMeshStandardMaterial) return;
         const saved = material.userData?.__savedEmissiveIntensity;
-        if (BaseUtils.isValid(saved)) {
-          material.emissiveIntensity = saved;
-          material.needsUpdate = true;
-        }
-        if (material.userData) delete material.userData.__savedEmissiveIntensity;
+        if (!BaseUtils.isValid(saved)) return;
+        const duration = this._getNightTransitionDuration(this._resettingNightVisibility);
+        this._applyIntensityWithTransition(material, 'emissiveIntensity', saved, duration, () => {
+          if (!this._emissiveNightOnly && material.userData) {
+            delete material.userData.__savedEmissiveIntensity;
+          }
+        });
       });
       this.object?.app?.objects?.unregisterNightStyle?.(this);
     }
@@ -2428,7 +2435,7 @@ export default class StandardStyle extends MaterialStyle {
     this._lightMapNightOnly = boolValue;
 
     this._updateNightEventBinding();
-    this._applyNightVisibility({ forceImmediate: true });
+    this._applyNightVisibility({ forceImmediate: this._resettingNightVisibility });
     if (this._emissiveNightOnly || this._lightMapNightOnly) {
       this.object?.app?.objects?.registerNightStyle?.(this);
     } else if (!this._emissiveNightOnly) {
@@ -2436,11 +2443,13 @@ export default class StandardStyle extends MaterialStyle {
       materials.forEach(material => {
         if (!material.isMeshStandardMaterial) return;
         const saved = material.userData?.__savedLightMapIntensity;
-        if (BaseUtils.isValid(saved)) {
-          material.lightMapIntensity = saved;
-          material.needsUpdate = true;
-        }
-        if (material.userData) delete material.userData.__savedLightMapIntensity;
+        if (!BaseUtils.isValid(saved)) return;
+        const duration = this._getNightTransitionDuration(this._resettingNightVisibility);
+        this._applyIntensityWithTransition(material, 'lightMapIntensity', saved, duration, () => {
+          if (!this._lightMapNightOnly && material.userData) {
+            delete material.userData.__savedLightMapIntensity;
+          }
+        });
       });
       this.object?.app?.objects?.unregisterNightStyle?.(this);
     }
@@ -2499,6 +2508,63 @@ export default class StandardStyle extends MaterialStyle {
     return 'night';
   }
 
+  _getNightTransitionDuration(forceImmediate = false) {
+    if (forceImmediate) return 0;
+    return this.object?.app?.intensityTransitionMs || 0;
+  }
+
+  _ensureNightIntensitySaved(material, saveKey, property) {
+    const saved = material.userData?.[saveKey];
+    if (BaseUtils.isValid(saved)) return saved;
+
+    const current = material[property];
+    const original = material._getOriginal?.()?.[property];
+    const resolved = BaseUtils.isValid(current) ? current : original;
+    if (!BaseUtils.isValid(resolved)) return null;
+
+    material.userData = material.userData || {};
+    material.userData[saveKey] = resolved;
+    return resolved;
+  }
+
+  _getNightIntensityTweenKey(material, property) {
+    return `${material.uuid || material.id || Math.random()}:${property}`;
+  }
+
+  _stopNightIntensityTween(material, property) {
+    const key = this._getNightIntensityTweenKey(material, property);
+    const tween = this._nightIntensityTweens.get(key);
+    if (tween?.stop) tween.stop();
+    this._nightIntensityTweens.delete(key);
+  }
+
+  _applyIntensityWithTransition(material, property, target, duration, onComplete) {
+    const key = this._getNightIntensityTweenKey(material, property);
+    const current = Number.isFinite(material[property]) ? material[property] : 0;
+    const finish = () => {
+      material[property] = target;
+      material.needsUpdate = true;
+      this._nightIntensityTweens.delete(key);
+      if (onComplete) onComplete();
+    };
+
+    if (!duration || Math.abs(current - target) < 1e-4) {
+      this._stopNightIntensityTween(material, property);
+      finish();
+      return;
+    }
+
+    this._stopNightIntensityTween(material, property);
+    const tween = createTween({ value: current }, { value: target }, duration, 0)
+      .onUpdate(obj => {
+        material[property] = obj.value;
+        material.needsUpdate = true;
+      })
+      .onComplete(finish)
+      .start();
+    this._nightIntensityTweens.set(key, tween);
+  }
+
   _applyNightVisibility({ forceImmediate = false } = {}) {
     if (!this._emissiveNightOnly && !this._lightMapNightOnly) return;
 
@@ -2518,51 +2584,33 @@ export default class StandardStyle extends MaterialStyle {
       return false;
     })();
     this._lastNightState = isNight;
+    const duration = this._getNightTransitionDuration(forceImmediate);
 
     const materials = this.getAllMaterial();
     materials.forEach(material => {
       if (!material.isMeshStandardMaterial) return;
 
       if (this._emissiveNightOnly) {
-        const saved = material.userData?.__savedEmissiveIntensity;
+        const saved = this._ensureNightIntensitySaved(
+          material,
+          '__savedEmissiveIntensity',
+          'emissiveIntensity'
+        );
         if (BaseUtils.isValid(saved)) {
           const target = isNight ? saved : 0;
-          if (material.emissiveIntensity !== target) {
-            material.emissiveIntensity = target;
-            material.needsUpdate = true;
-          }
-        } else if (forceImmediate) {
-          const current = material.emissiveIntensity;
-          const original = material._getOriginal?.()?.emissiveIntensity;
-          const resolved = BaseUtils.isValid(current) ? current : original;
-          if (BaseUtils.isValid(resolved)) {
-            material.userData = material.userData || {};
-            material.userData.__savedEmissiveIntensity = resolved;
-            const target = isNight ? resolved : 0;
-            if (material.emissiveIntensity !== target) {
-              material.emissiveIntensity = target;
-              material.needsUpdate = true;
-            }
-          }
+          this._applyIntensityWithTransition(material, 'emissiveIntensity', target, duration);
         }
       }
 
       if (this._lightMapNightOnly) {
-        const saved = material.userData?.__savedLightMapIntensity;
+        const saved = this._ensureNightIntensitySaved(
+          material,
+          '__savedLightMapIntensity',
+          'lightMapIntensity'
+        );
         if (BaseUtils.isValid(saved)) {
           const target = isNight ? saved : 0;
-          if (material.lightMapIntensity !== target) {
-            material.lightMapIntensity = target;
-            material.needsUpdate = true;
-          }
-        } else if (forceImmediate) {
-          const original = material._getOriginal?.()?.lightMapIntensity;
-          if (BaseUtils.isValid(original)) {
-            material.userData = material.userData || {};
-            material.userData.__savedLightMapIntensity = original;
-            material.lightMapIntensity = isNight ? original : 0;
-            material.needsUpdate = true;
-          }
+          this._applyIntensityWithTransition(material, 'lightMapIntensity', target, duration);
         }
       }
     });
@@ -2571,6 +2619,8 @@ export default class StandardStyle extends MaterialStyle {
   dispose() {
     this.object?.app?.objects?.unregisterNightStyle?.(this);
     this._disposeNightEvent();
+    this._nightIntensityTweens.forEach(tween => tween?.stop?.());
+    this._nightIntensityTweens.clear();
     super.dispose?.();
   }
 }
