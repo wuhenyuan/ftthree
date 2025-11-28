@@ -250,13 +250,14 @@ class App {
     this._extendPmrem = new ExtendPMREM(this.renderer);
     this.initBackground(environment.background);
     if (!this.simple3D.enabled) {
-      this.initEnvironment(environment.envMap);
+      this.initEnvironment(environment.envMap, environment.skyBox.intensityTransitionMs);
     } else {
       this.initEnvironment({
         type: 'none',
         path: '',
         environmentIntensity: 1,
-        environmentRotationY: 0
+        environmentRotationY: 0,
+        intensityTransitionMs: 1500 
       });
     }
 
@@ -1009,13 +1010,14 @@ class App {
     this.background = param;
   }
 
-  initEnvironment(value) {
+  initEnvironment(value, intensityTransitionMs ) {
     const defaultOpts = {
       type: 'neutral',
       path: ''
     };
     const opts = BaseUtils.parseValue(value, defaultOpts);
     this.environment = opts;
+    this.intensityTransitionMs =intensityTransitionMs || 1500;
   }
 
   initEffect(opts) {
