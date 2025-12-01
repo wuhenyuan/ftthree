@@ -1,4 +1,4 @@
-import { Vector3, Quaternion } from 'three';
+import { Vector3, Quaternion, Euler } from 'three';
 import { RectAreaLightHelper } from 'three/examples/jsm/helpers/RectAreaLightHelper';
 import LightProxy from './LightProxy';
 
@@ -154,6 +154,28 @@ export default class RectAreaLightProxy extends LightProxy {
     v.normalize();
     const t = new Vector3().set(...position);
     this.node.lookAt(...t.sub(v.multiplyScalar(1)));
+
+    // 特殊处理：当rotateX为-90度时
+    // 此时Y轴旋转会变成Z轴旋转的效果
+    if (Math.abs(rotateX) === 90) {
+      // 创建四元数来组合旋转
+      const quaternion = new Quaternion();
+
+      // 创建一个临时四元数来表示调整后的Y轴旋转
+      const adjustedQuat = new Quaternion();
+      adjustedQuat.setFromAxisAngle(new Vector3(0, 0, 1), MathTool.angleToRadian(rotateY));
+
+      // 创建X轴旋转四元数
+      const xQuat = new Quaternion();
+      xQuat.setFromAxisAngle(new Vector3(1, 0, 0), MathTool.angleToRadian(rotateX));
+
+      // 组合旋转
+      quaternion.multiplyQuaternions(xQuat, adjustedQuat);
+
+      // 设置rotation属性（需要从四元数提取欧拉角）
+      const euler = new Euler().setFromQuaternion(quaternion, 'YXZ');
+      this.node.rotation.copy(euler);
+    }
   }
 
   /**
