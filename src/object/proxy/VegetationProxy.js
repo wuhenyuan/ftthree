@@ -205,6 +205,387 @@ class VegetationProxy extends BaseProxy {
       this._pendingComplete = null;
     }
   }
+
+  // ==================== Getter/Setter - 基础属性 ====================
+
+  get vegetationType() {
+    return this._vegetationType;
+  }
+
+  set vegetationType(value) {
+    this._vegetationType = value;
+  }
+
+  // ==================== Getter/Setter - 预设模型（需要重新生成）====================
+
+  get presets() {
+    return this.layerConfig.presets || [];
+  }
+
+  set presets(value) {
+    if (!this.layerConfig) this.layerConfig = {};
+    this.layerConfig.presets = Array.isArray(value) ? value : [];
+    this.rebuildLayer();
+  }
+
+  // ==================== Getter/Setter - 散布配置（需要重新生成）====================
+
+  get scatterEnabled() {
+    return this.layerConfig.scatter?.enabled ?? true;
+  }
+
+  set scatterEnabled(value) {
+    this._ensureScatter();
+    this.layerConfig.scatter.enabled = Boolean(value);
+    this.rebuildLayer();
+  }
+
+  get count() {
+    return this.layerConfig.scatter?.count ?? 5000;
+  }
+
+  set count(value) {
+    this._ensureScatter();
+    this.layerConfig.scatter.count = Number(value);
+    this.rebuildLayer();
+  }
+
+  get radius() {
+    return this.layerConfig.scatter?.radius ?? 10000;
+  }
+
+  set radius(value) {
+    this._ensureScatter();
+    this.layerConfig.scatter.radius = Number(value);
+    this.rebuildLayer();
+  }
+
+  get minRadius() {
+    return this.layerConfig.scatter?.minRadius ?? 50;
+  }
+
+  set minRadius(value) {
+    this._ensureScatter();
+    this.layerConfig.scatter.minRadius = Number(value);
+    this.rebuildLayer();
+  }
+
+  get seed() {
+    return this.layerConfig.scatter?.seed;
+  }
+
+  set seed(value) {
+    this._ensureScatter();
+    this.layerConfig.scatter.seed = value !== undefined ? Number(value) : undefined;
+    this.rebuildLayer();
+  }
+
+  get scaleMin() {
+    return this.layerConfig.scatter?.scale?.min ?? 0.85;
+  }
+
+  set scaleMin(value) {
+    this._ensureScatter();
+    if (!this.layerConfig.scatter.scale) this.layerConfig.scatter.scale = {};
+    this.layerConfig.scatter.scale.min = Number(value);
+    this.rebuildLayer();
+  }
+
+  get scaleMax() {
+    return this.layerConfig.scatter?.scale?.max ?? 1.25;
+  }
+
+  set scaleMax(value) {
+    this._ensureScatter();
+    if (!this.layerConfig.scatter.scale) this.layerConfig.scatter.scale = {};
+    this.layerConfig.scatter.scale.max = Number(value);
+    this.rebuildLayer();
+  }
+
+  get rotation() {
+    return this.layerConfig.scatter?.rotation ?? 'randomY';
+  }
+
+  set rotation(value) {
+    this._ensureScatter();
+    this.layerConfig.scatter.rotation = value;
+    this.rebuildLayer();
+  }
+
+  get distribution() {
+    return this.layerConfig.scatter?.distribution ?? 'disk';
+  }
+
+  set distribution(value) {
+    this._ensureScatter();
+    this.layerConfig.scatter.distribution = value;
+    this.rebuildLayer();
+  }
+
+  get polygon() {
+    return this.layerConfig.scatter?.polygon;
+  }
+
+  set polygon(value) {
+    this._ensureScatter();
+    this.layerConfig.scatter.polygon = value;
+    this.rebuildLayer();
+  }
+
+  get curve() {
+    return this.layerConfig.scatter?.curve;
+  }
+
+  set curve(value) {
+    this._ensureScatter();
+    this.layerConfig.scatter.curve = value;
+    this.rebuildLayer();
+  }
+
+  // ==================== Getter/Setter - 表面贴合（需要重新生成）====================
+
+  get surfaceEnabled() {
+    return this.layerConfig.scatter?.surface?.enabled ?? false;
+  }
+
+  set surfaceEnabled(value) {
+    this._ensureScatter();
+    if (!this.layerConfig.scatter.surface) this.layerConfig.scatter.surface = {};
+    this.layerConfig.scatter.surface.enabled = Boolean(value);
+    this.rebuildLayer();
+  }
+
+  get surfaceDirection() {
+    return this.layerConfig.scatter?.surface?.direction ?? 'down';
+  }
+
+  set surfaceDirection(value) {
+    this._ensureScatter();
+    if (!this.layerConfig.scatter.surface) this.layerConfig.scatter.surface = {};
+    this.layerConfig.scatter.surface.direction = value;
+    this.rebuildLayer();
+  }
+
+  get surfaceOffset() {
+    return this.layerConfig.scatter?.surface?.offset ?? 0;
+  }
+
+  set surfaceOffset(value) {
+    this._ensureScatter();
+    if (!this.layerConfig.scatter.surface) this.layerConfig.scatter.surface = {};
+    this.layerConfig.scatter.surface.offset = Number(value);
+    this.rebuildLayer();
+  }
+
+  get surfaceMaxDistance() {
+    return this.layerConfig.scatter?.surface?.maxDistance ?? 5000;
+  }
+
+  set surfaceMaxDistance(value) {
+    this._ensureScatter();
+    if (!this.layerConfig.scatter.surface) this.layerConfig.scatter.surface = {};
+    this.layerConfig.scatter.surface.maxDistance = Number(value);
+    this.rebuildLayer();
+  }
+
+  get surfaceTargets() {
+    return this.layerConfig.scatter?.surface?.targets;
+  }
+
+  set surfaceTargets(value) {
+    this._ensureScatter();
+    if (!this.layerConfig.scatter.surface) this.layerConfig.scatter.surface = {};
+    this.layerConfig.scatter.surface.targets = Array.isArray(value) ? value : undefined;
+    this.rebuildLayer();
+  }
+
+  get surfaceAlignToNormal() {
+    return this.layerConfig.scatter?.surface?.alignToNormal ?? false;
+  }
+
+  set surfaceAlignToNormal(value) {
+    this._ensureScatter();
+    if (!this.layerConfig.scatter.surface) this.layerConfig.scatter.surface = {};
+    this.layerConfig.scatter.surface.alignToNormal = Boolean(value);
+    this.rebuildLayer();
+  }
+
+  // ==================== Getter/Setter - LOD 配置（可以实时修改）====================
+
+  get impostorDistance() {
+    return this.layerConfig.lod?.impostorDistance ?? 0;
+  }
+
+  set impostorDistance(value) {
+    if (!this.layerConfig.lod) this.layerConfig.lod = {};
+    this.layerConfig.lod.impostorDistance = Number(value);
+    this.updateLayerConfig({ lod: this.layerConfig.lod });
+  }
+
+  get hysteresis() {
+    return this.layerConfig.lod?.hysteresis ?? 30;
+  }
+
+  set hysteresis(value) {
+    if (!this.layerConfig.lod) this.layerConfig.lod = {};
+    this.layerConfig.lod.hysteresis = Number(value);
+    this.updateLayerConfig({ lod: this.layerConfig.lod });
+  }
+
+  // ==================== Getter/Setter - Impostor 配置（需要重新生成）====================
+
+  get spritesPerSide() {
+    return this.layerConfig.impostor?.spritesPerSide ?? 24;
+  }
+
+  set spritesPerSide(value) {
+    if (!this.layerConfig.impostor) this.layerConfig.impostor = {};
+    this.layerConfig.impostor.spritesPerSide = Number(value);
+    this.rebuildLayer();
+  }
+
+  get textureSize() {
+    return this.layerConfig.impostor?.textureSize ?? 2048;
+  }
+
+  set textureSize(value) {
+    if (!this.layerConfig.impostor) this.layerConfig.impostor = {};
+    this.layerConfig.impostor.textureSize = Number(value);
+    this.rebuildLayer();
+  }
+
+  get alphaClamp() {
+    return this.layerConfig.impostor?.alphaClamp ?? 0.12;
+  }
+
+  set alphaClamp(value) {
+    if (!this.layerConfig.impostor) this.layerConfig.impostor = {};
+    this.layerConfig.impostor.alphaClamp = Number(value);
+    this.rebuildLayer();
+  }
+
+  get useHemiOctahedron() {
+    return this.layerConfig.impostor?.useHemiOctahedron ?? true;
+  }
+
+  set useHemiOctahedron(value) {
+    if (!this.layerConfig.impostor) this.layerConfig.impostor = {};
+    this.layerConfig.impostor.useHemiOctahedron = Boolean(value);
+    this.rebuildLayer();
+  }
+
+  get cameraFactor() {
+    return this.layerConfig.impostor?.cameraFactor;
+  }
+
+  set cameraFactor(value) {
+    if (!this.layerConfig.impostor) this.layerConfig.impostor = {};
+    this.layerConfig.impostor.cameraFactor = value !== undefined ? Number(value) : undefined;
+    this.rebuildLayer();
+  }
+
+  // ==================== 核心更新方法 ====================
+
+  /**
+   * 更新 layer 配置（实时修改，不重新生成）
+   * 用于可以实时生效的参数，如 LOD、可见性等
+   */
+  async updateLayerConfig(partialConfig) {
+    if (!this.system) {
+      console.warn('[VegetationProxy] System not initialized, config update skipped');
+      return;
+    }
+
+    Object.assign(this.layerConfig, partialConfig);
+    const manager = VegetationSystemManager.getInstance(this.app);
+    
+    try {
+      await manager.registerLayer(this.layerId, this.layerConfig);
+    } catch (error) {
+      console.error('[VegetationProxy] Failed to update layer config:', error);
+    }
+  }
+
+  /**
+   * 重新生成 layer（需要重新生成实例）
+   * 用于需要重新散布的参数，如 count、presets、distribution 等
+   */
+  async rebuildLayer() {
+    if (!this.system) {
+      console.warn('[VegetationProxy] System not initialized, rebuild skipped');
+      return;
+    }
+
+    const manager = VegetationSystemManager.getInstance(this.app);
+    
+    try {
+      await manager.registerLayer(this.layerId, this.layerConfig);
+      console.info(`[VegetationProxy] Layer "${this.layerId}" rebuilt successfully`);
+    } catch (error) {
+      console.error('[VegetationProxy] Failed to rebuild layer:', error);
+    }
+  }
+
+  /**
+   * 批量更新配置（减少重新生成次数）
+   * @param {object} config - 配置对象
+   * @param {boolean} rebuild - 是否重新生成，默认 true
+   */
+  async updateConfig(config, rebuild = true) {
+    if (!this.system) {
+      console.warn('[VegetationProxy] System not initialized, config update skipped');
+      return;
+    }
+
+    // 合并配置
+    if (config.presets !== undefined) this.layerConfig.presets = config.presets;
+    if (config.scatter !== undefined) {
+      this._ensureScatter();
+      Object.assign(this.layerConfig.scatter, config.scatter);
+    }
+    if (config.lod !== undefined) {
+      if (!this.layerConfig.lod) this.layerConfig.lod = {};
+      Object.assign(this.layerConfig.lod, config.lod);
+    }
+    if (config.impostor !== undefined) {
+      if (!this.layerConfig.impostor) this.layerConfig.impostor = {};
+      Object.assign(this.layerConfig.impostor, config.impostor);
+    }
+    if (config.visibility !== undefined) {
+      if (!this.layerConfig.visibility) this.layerConfig.visibility = {};
+      Object.assign(this.layerConfig.visibility, config.visibility);
+    }
+
+    // 更新或重新生成
+    if (rebuild) {
+      await this.rebuildLayer();
+    } else {
+      await this.updateLayerConfig(this.layerConfig);
+    }
+  }
+
+  /**
+   * 获取完整的 layer 配置
+   */
+  getConfig() {
+    return { ...this.layerConfig };
+  }
+
+  /**
+   * 获取统计信息
+   */
+  getStats() {
+    const manager = VegetationSystemManager.getInstance(this.app);
+    const stats = manager.getStats();
+    return stats?.layers?.[this.layerId] || null;
+  }
+
+  // ==================== 辅助方法 ====================
+
+  _ensureScatter() {
+    if (!this.layerConfig) this.layerConfig = {};
+    if (!this.layerConfig.scatter) this.layerConfig.scatter = {};
+  }
 }
 
 export default VegetationProxy;
