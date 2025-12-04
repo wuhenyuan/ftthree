@@ -491,11 +491,31 @@ export class InstancedMesh2 extends Mesh {
   };
 
   patchMaterial(renderer, material) {
+    // 性能优化：如果材质已经被这个 InstancedMesh2 patch 过，跳过重复 patch
+    // 但仍然需要设置 _currentMaterial 和相关状态，因为它们可能被其他材质的 unpatch 清除了
+    if (material._ezPatchedBy === this) {
+      // 确保 _currentMaterial 和 _customProgramCacheKeyBase 正确设置
+      this._currentMaterial = material;
+      // 如果 base 被清除了，从缓存中恢复
+      if (this._customProgramCacheKeyBase === null && material._ezOriginalCustomProgramCacheKey !== undefined) {
+        this._customProgramCacheKeyBase = material._ezOriginalCustomProgramCacheKey;
+        this._onBeforeCompileBase = material._ezOriginalOnBeforeCompile;
+      }
+      return;
+    }
+
     this._currentMaterial = material;
     this._customProgramCacheKeyBase = material.customProgramCacheKey; // avoid .bind(material); to prevent memory leak
     this._onBeforeCompileBase = material.onBeforeCompile;
     material.customProgramCacheKey = this._customProgramCacheKey;
     material.onBeforeCompile = this._onBeforeCompile;
+    // eslint-disable-next-line no-param-reassign
+    material._ezPatchedBy = this;
+    // 备份原始值，以便后续帧恢复
+    // eslint-disable-next-line no-param-reassign
+    material._ezOriginalCustomProgramCacheKey = this._customProgramCacheKeyBase;
+    // eslint-disable-next-line no-param-reassign
+    material._ezOriginalOnBeforeCompile = this._onBeforeCompileBase;
 
     const propertiesBase = renderer.properties;
 
@@ -515,12 +535,25 @@ export class InstancedMesh2 extends Mesh {
   }
 
   unpatchMaterial(renderer, material) {
+    // 性能优化：如果材质不是被这个 InstancedMesh2 patch 的，跳过 unpatch
+    if (material._ezPatchedBy !== this) {
+      return;
+    }
+
+    // 性能优化：对于 DepthNormalRenderer 为 InstancedMesh2 创建的专属深度材质，
+    // 保持 patch 状态，不需要每帧 unpatch/repatch
+    if (material._isDepthMaterialForInstancedMesh2) {
+      return;
+    }
+
     this._currentMaterial = null;
     renderer.properties.get = this._propertiesGetBase;
     material.onBeforeCompile = this._onBeforeCompileBase;
     material.customProgramCacheKey = this._customProgramCacheKeyBase;
     this._onBeforeCompileBase = null;
     this._customProgramCacheKeyBase = null;
+    // eslint-disable-next-line no-param-reassign
+    material._ezPatchedBy = null;
   }
 
   /**

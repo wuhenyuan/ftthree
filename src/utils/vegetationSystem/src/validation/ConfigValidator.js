@@ -12,18 +12,21 @@ class ConfigValidator {
     static validateLayerConfig(config, layerId = 'unknown') {
         const errors = [];
 
-        // 验证 presets
-        if (!config.presets || !Array.isArray(config.presets)) {
-            errors.push('presets must be an array');
-        } else if (config.presets.length === 0) {
-            errors.push('presets must contain at least one preset name');
-        } else {
-            config.presets.forEach((preset, index) => {
-                if (typeof preset !== 'string' || preset.trim() === '') {
-                    errors.push(`presets[${index}] must be a non-empty string`);
-                }
-            });
+        // 验证 presets（允许为空或不存在，系统会使用默认值）
+        if (config.presets !== undefined) {
+            if (!Array.isArray(config.presets)) {
+                errors.push('presets must be an array');
+            } else if (config.presets.length > 0) {
+                // 只有当数组不为空时才验证元素
+                config.presets.forEach((preset, index) => {
+                    if (typeof preset !== 'string' || preset.trim() === '') {
+                        errors.push(`presets[${index}] must be a non-empty string`);
+                    }
+                });
+            }
+            // 空数组是允许的，系统会使用默认的树预设
         }
+
 
         // 验证 scatter 配置
         if (config.scatter) {

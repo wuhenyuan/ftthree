@@ -84,7 +84,6 @@ const vert = /* glsl */ `
 #include <logdepthbuf_pars_vertex>
 #include <clipping_planes_pars_vertex>
 
-
 #ifdef OUTPUT_NORMAL
 varying vec3 vNormalOutput;
 varying float vInstanceMatrixDeterminant;
@@ -110,13 +109,12 @@ void main() {
 	#include <clipping_planes_vertex>
 	vHighPrecisionZW = gl_Position.zw;
     #ifdef OUTPUT_NORMAL
-    // vNormalOutput = normalMatrix * normal;
     vNormalOutput = transformedNormal;
     
     // 计算实例化矩阵的行列式（如果存在）
     #ifdef USE_INSTANCING
-        mat3 instanceMatrix3x3 = mat3(instanceMatrix[0].xyz, instanceMatrix[1].xyz, instanceMatrix[2].xyz);
-        vInstanceMatrixDeterminant = determinant(instanceMatrix3x3);
+        mat3 instMat3 = mat3(instanceMatrix[0].xyz, instanceMatrix[1].xyz, instanceMatrix[2].xyz);
+        vInstanceMatrixDeterminant = determinant(instMat3);
     #else
         vInstanceMatrixDeterminant = 1.0;
     #endif

@@ -63,6 +63,9 @@ let oldMatrixWorldAutoUpdate;
 let oldShadowMapEnabled;
 const visibilityCache = new Map();
 
+// 用于存储材质和源材质的映射关系，避免循环引用
+const _depthSourceMaterialMap = new WeakMap();
+
 const TRANSFORM_UNIFORM_FIELDS = [
   'mapTransform',
   'alphaMapTransform',
@@ -256,13 +259,19 @@ export default class DepthNormalRenderer extends EventDispatcher {
       if (objectMaterial.getCurrentMaterial) {
         return objectMaterial.getCurrentMaterial();
       }
+
+      // 检测是否是 InstancedMesh2
+      const { isInstancedMesh2 } = object;
+
       if (
         (objectMaterial.displacementMap && objectMaterial.displacementScale !== 0) ||
         (objectMaterial.alphaMap && objectMaterial.alphaTest > 0) ||
         (objectMaterial.map && objectMaterial.alphaTest > 0) ||
-        objectMaterial.side === BackSide
+        objectMaterial.side === BackSide ||
+        isInstancedMesh2
       ) {
-        const key = objectMaterial.uuid;
+        // 为 InstancedMesh2 使用独立的缓存 key
+        const key = isInstancedMesh2 ? `${objectMaterial.uuid}_im2_${object.id}` : objectMaterial.uuid;
 
         let cachedMaterial = this.currentmaterialCache[key];
         if (cachedMaterial === undefined) {
@@ -273,8 +282,8 @@ export default class DepthNormalRenderer extends EventDispatcher {
           cachedMaterial.map = material.map;
           cachedMaterial.isMeshDepthMaterial = true;
 
-          cachedMaterial.defines = material.defines;
-          cachedMaterial.uniforms = material.uniforms;
+          cachedMaterial.defines = { ...material.defines };
+          cachedMaterial.uniforms = { ...material.uniforms };
           // this.bindOnBeforeCompile(cachedMaterial);
           this.bindOnBeforeRender(cachedMaterial);
           this.currentmaterialCache[key] = cachedMaterial;
@@ -292,6 +301,27 @@ export default class DepthNormalRenderer extends EventDispatcher {
           //   cachedMaterial.uniforms.alphaMap.value = null;
           // }
           _updateSet.delete(objectMaterial.uuid);
+        }
+
+        // InstancedMesh2 支持: 添加必要的 defines 和 uniforms
+        // shader 代码注入由 InstancedMesh2 自己的 onBeforeRender -> patchMaterial -> _onBeforeCompile 处理
+        if (isInstancedMesh2) {
+          if (!cachedMaterial.defines) cachedMaterial.defines = {};
+          if (!cachedMaterial.defines.USE_EZ_INSTANCING_INDIRECT) {
+            cachedMaterial.defines.USE_EZ_INSTANCING_INDIRECT = '';
+            cachedMaterial.needsUpdate = true;
+          }
+          if (!cachedMaterial.uniforms) cachedMaterial.uniforms = {};
+          // 避免每帧创建新对象，只更新 value
+          if (!cachedMaterial.uniforms.matricesTexture) {
+            cachedMaterial.uniforms.matricesTexture = { value: null };
+          }
+          cachedMaterial.uniforms.matricesTexture.value = object.matricesTexture;
+
+          // 性能优化：标记这是专属于某个 InstancedMesh2 的深度材质
+          // 这样 InstancedMesh2 可以保持 patch 状态，不需要每帧 unpatch/repatch
+          // eslint-disable-next-line no-param-reassign
+          cachedMaterial._isDepthMaterialForInstancedMesh2 = true;
         }
 
         result = cachedMaterial;
@@ -409,14 +439,17 @@ export default class DepthNormalRenderer extends EventDispatcher {
   }
 
   bindOnBeforeCompile(material, sourceMaterial = this.baseDepthMaterial) {
-    material.userData ??= {};
-    material.userData.depthSourceMaterial = sourceMaterial;
+    // 使用 WeakMap 存储源材质引用，避免存储到 userData 导致循环引用
+    _depthSourceMaterialMap.set(material, sourceMaterial);
 
     material.onBeforeCompile = (shader) => {
       shader.uniforms ??= {};
-      const sourceUniforms = material.userData.depthSourceMaterial?.uniforms ?? sourceMaterial.uniforms;
+      const storedSource = _depthSourceMaterialMap.get(material);
+      const sourceUniforms = storedSource?.uniforms ?? sourceMaterial.uniforms;
       shader.uniforms = ensureTransformUniforms(shader.uniforms, sourceUniforms);
       material.uniforms = shader.uniforms;
+      // 注意：InstancedMesh2 的 shader 代码注入由 InstancedMesh2 自己的 _onBeforeCompile 处理
+      // 不需要在这里注入，否则会重复
     };
   }
 

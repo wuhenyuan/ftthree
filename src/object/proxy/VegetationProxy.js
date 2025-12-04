@@ -41,13 +41,20 @@ class VegetationProxy extends BaseProxy {
   extractLayerConfig(params) {
     // 优先使用新的扁平格式
     if (params.presets || params.scatter || params.lod || params.impostor) {
-      return {
-        presets: params.presets || [],
-        scatter: params.scatter || { enabled: false },
-        lod: params.lod || {},
-        impostor: params.impostor || {},
-        visibility: params.visibility || {}
-      };
+      const config = {};
+      
+      // 只有当 presets 存在且不为 null 时才设置
+      if (params.presets && Array.isArray(params.presets) && params.presets.length > 0) {
+        config.presets = params.presets;
+      }
+      // 如果 presets 为 null 或空数组，完全不设置，让系统使用默认值
+      
+      config.scatter = params.scatter || { enabled: false };
+      config.lod = params.lod || {};
+      config.impostor = params.impostor || {};
+      config.visibility = params.visibility || {};
+      
+      return config;
     }
 
     // 兼容旧的嵌套格式: systemConfig.layers.*
