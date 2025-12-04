@@ -66,18 +66,22 @@ function getSharedLeavesMaterial(options) {
       name: 'leaves',
       map: getLeafTexture(options.leaves.type),
       color: new THREE.Color(options.leaves.tint),
-      side: THREE.DoubleSide,
-      alphaTest: options.leaves.alphaTest,
-      dithering: true,
+      // 性能优化：使用 FrontSide 替代 DoubleSide 减少渲染量
+      side: THREE.FrontSide,
+      // 性能优化：降低 alphaTest 阈值，开启 alphaToCoverage 配合 MSAA 获得更好效果
+      alphaTest: Math.min(options.leaves.alphaTest, 0.3),
+      alphaToCoverage: true,
+      dithering: true
     });
 
-    mat.onBeforeCompile = (shader) => {
+    mat.onBeforeCompile = shader => {
       shader.uniforms.uTime = { value: 0 };
       shader.uniforms.uWindStrength = { value: new THREE.Vector3(0.5, 0, 0.5) };
       shader.uniforms.uWindFrequency = { value: 0.5 };
       shader.uniforms.uWindScale = { value: 70 };
 
-      shader.vertexShader = `
+      shader.vertexShader =
+        `
         uniform float uTime;
         uniform vec3 uWindStrength;
         uniform float uWindFrequency;
@@ -87,109 +91,43 @@ function getSharedLeavesMaterial(options) {
       shader.vertexShader = shader.vertexShader.replace(
         `void main() {`,
         `
-        // GLSL Simplex Noise 3D
-        // Source: https://github.com/ashima/webgl-noise
-
-        vec3 mod289(vec3 x) {
-            return x - floor(x * (1.0 / 289.0)) * 289.0;
+        // 性能优化：用简化的伪随机波替代复杂的 Simplex Noise
+        // 结合 sin 和 hash 实现轻量级风吹效果
+        float hash(vec3 p) {
+            p = fract(p * 0.3183099 + 0.1);
+            p *= 17.0;
+            return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
         }
 
-        vec4 mod289(vec4 x) {
-            return x - floor(x * (1.0 / 289.0)) * 289.0;
-        }
-
-        vec4 permute(vec4 x) {
-            return mod289(((x*34.0)+1.0)*x);
-        }
-
-        vec4 taylorInvSqrt(vec4 r) {
-            return 1.79284291400159 - 0.85373472095314 * r;
-        }
-
-        vec3 fade(vec3 t) {
-            return t*t*t*(t*(t*6.0-15.0)+10.0);
-        }
-
-        // Classic Simplex Noise 3D
-        float simplex3(vec3 v) {
-            const vec2  C = vec2(1.0/6.0, 1.0/3.0);
-            const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
-
-            // First corner
-            vec3 i  = floor(v + dot(v, C.yyy) );
-            vec3 x0 = v - i + dot(i, C.xxx);
-
-            // Other corners
-            vec3 g = step(x0.yzx, x0.xyz);
-            vec3 l = 1.0 - g;
-            vec3 i1 = min( g.xyz, l.zxy );
-            vec3 i2 = max( g.xyz, l.zxy );
-
-            //  x0 = x0 - 0. + 0.0 * C 
-            vec3 x1 = x0 - i1 + C.xxx;
-            vec3 x2 = x0 - i2 + C.yyy; // 2.0 * C.x = 1/3 = C.y
-            vec3 x3 = x0 - D.yyy;      // -1.0 + 3.0*C.x = -0.5 = -D.y
-
-            // Permutations
-            i = mod289(i);
-            vec4 p = permute( permute( permute(
-                        i.z + vec4(0.0, i1.z, i2.z, 1.0 ))
-                      + i.y + vec4(0.0, i1.y, i2.y, 1.0 ))
-                      + i.x + vec4(0.0, i1.x, i2.x, 1.0 ));
-
-            // Gradients: 7x7 points over a square, mapped onto an octahedron.
-            // The ring size 17*17 = 289 is close to a multiple of 49 (49*6 = 294)
-            float n_ = 0.142857142857; // 1.0/7.0
-            vec3  ns = n_ * D.wyz - D.xzx;
-
-            vec4 j = p - 49.0 * floor(p * ns.z * ns.z);  // Modulo 7*7
-
-            vec4 x_ = floor(j * ns.z);
-            vec4 y_ = floor(j - 7.0 * x_ );
-
-            vec4 x = x_ *ns.x + ns.yyyy;
-            vec4 y = y_ *ns.x + ns.yyyy;
-            vec4 h = 1.0 - abs(x) - abs(y);
-
-            vec4 b0 = vec4( x.xy, y.xy );
-            vec4 b1 = vec4( x.zw, y.zw );
-
-            vec4 s0 = floor(b0)*2.0 + 1.0;
-            vec4 s1 = floor(b1)*2.0 + 1.0;
-            vec4 sh = -step(h, vec4(0.0));
-
-            vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy ;
-            vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww ;
-
-            vec3 p0 = vec3(a0.xy,h.x);
-            vec3 p1 = vec3(a0.zw,h.y);
-            vec3 p2 = vec3(a1.xy,h.z);
-            vec3 p3 = vec3(a1.zw,h.w);
-
-            // Normalise gradients
-            vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
-            p0 *= norm.x;
-            p1 *= norm.y;
-            p2 *= norm.z;
-            p3 *= norm.w;
-
-            // Mix final noise value
-            vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
-            m = m * m;
-            return 42.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3) ) );
+        float cheapNoise(vec3 p) {
+            vec3 i = floor(p);
+            vec3 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f); // smoothstep
+            
+            float a = hash(i);
+            float b = hash(i + vec3(1.0, 0.0, 0.0));
+            float c = hash(i + vec3(0.0, 1.0, 0.0));
+            float d = hash(i + vec3(1.0, 1.0, 0.0));
+            
+            float ab = mix(a, b, f.x);
+            float cd = mix(c, d, f.x);
+            
+            return mix(ab, cd, f.y) * 2.0 - 1.0;
         }
 
         void main() {
-        `,
+        `
       );
 
       shader.vertexShader = shader.vertexShader.replace(
         `#include <begin_vertex>`,
         `#include <begin_vertex>
-          float sway = simplex3(position.xyz / uWindScale + vec3(uTime * uWindFrequency));
-          vec3 transformedPosition = transformed + sway * uWindStrength;
-          transformed = transformedPosition;
-        `,
+          // 深度渲染时跳过风吹动画计算
+          #ifndef DEPTH_PASS
+          float sway = cheapNoise(position.xyz / uWindScale + vec3(uTime * uWindFrequency, 0.0, uTime * uWindFrequency * 0.7));
+          transformed += sway * uWindStrength;
+          #endif
+        `
       );
 
       mat.userData.shader = shader;
@@ -247,8 +185,8 @@ export class Tree extends THREE.Group {
   }
 
   /**
-   * Loads a preset tree from JSON 
-   * @param {string} preset 
+   * Loads a preset tree from JSON
+   * @param {string} preset
    */
   loadPreset(name) {
     const json = loadPreset(name);
@@ -257,7 +195,7 @@ export class Tree extends THREE.Group {
 
   /**
    * Loads a tree from JSON
-   * @param {TreeOptions} json 
+   * @param {TreeOptions} json
    */
   loadFromJson(json) {
     this.options.copy(json);
@@ -281,7 +219,7 @@ export class Tree extends THREE.Group {
       verts: [],
       normals: [],
       indices: [],
-      uvs: [],
+      uvs: []
     };
 
     this.rng = new RNG(this.options.seed);
@@ -295,8 +233,8 @@ export class Tree extends THREE.Group {
         this.options.branch.radius[0],
         0,
         this.options.branch.sections[0],
-        this.options.branch.segments[0],
-      ),
+        this.options.branch.segments[0]
+      )
     );
 
     while (this.branchQueue.length > 0) {
@@ -332,17 +270,13 @@ export class Tree extends THREE.Group {
       let sectionRadius = branch.radius;
 
       // If final section of final level, set radius to effecively zero
-      if (
-        i === branch.sectionCount &&
-        branch.level === this.options.branch.levels
-      ) {
+      if (i === branch.sectionCount && branch.level === this.options.branch.levels) {
         sectionRadius = 0.001;
       } else if (this.options.type === TreeType.Deciduous) {
-        sectionRadius *=
-          1 - this.options.branch.taper[branch.level] * (i / branch.sectionCount);
+        sectionRadius *= 1 - this.options.branch.taper[branch.level] * (i / branch.sectionCount);
       } else if (this.options.type === TreeType.Evergreen) {
         // Evergreens do not have a terminal branch so they have a taper of 1
-        sectionRadius *= 1 - (i / branch.sectionCount);
+        sectionRadius *= 1 - i / branch.sectionCount;
       }
 
       // Create the segments that make up this section.
@@ -360,10 +294,7 @@ export class Tree extends THREE.Group {
           .applyEuler(sectionOrientation)
           .normalize();
 
-        const uv = new THREE.Vector2(
-          j / branch.segmentCount,
-          (i % 2 === 0) ? 0 : 1,
-        );
+        const uv = new THREE.Vector2(j / branch.segmentCount, i % 2 === 0 ? 0 : 1);
 
         this.branches.verts.push(...Object.values(vertex));
         this.branches.normals.push(...Object.values(normal));
@@ -383,18 +314,15 @@ export class Tree extends THREE.Group {
       sections.push({
         origin: sectionOrigin.clone(),
         orientation: sectionOrientation.clone(),
-        radius: sectionRadius,
+        radius: sectionRadius
       });
 
-      sectionOrigin.add(
-        new THREE.Vector3(0, sectionLength, 0).applyEuler(sectionOrientation),
-      );
+      sectionOrigin.add(new THREE.Vector3(0, sectionLength, 0).applyEuler(sectionOrientation));
 
       // Perturb the orientation of the next section randomly. The higher the
       // gnarliness, the larger potential perturbation
       const gnarliness =
-        Math.max(1, 1 / Math.sqrt(sectionRadius)) *
-        this.options.branch.gnarliness[branch.level];
+        Math.max(1, 1 / Math.sqrt(sectionRadius)) * this.options.branch.gnarliness[branch.level];
 
       sectionOrientation.x += this.rng.random(gnarliness, -gnarliness);
       sectionOrientation.z += this.rng.random(gnarliness, -gnarliness);
@@ -404,19 +332,16 @@ export class Tree extends THREE.Group {
 
       const qTwist = new THREE.Quaternion().setFromAxisAngle(
         new THREE.Vector3(0, 1, 0),
-        this.options.branch.twist[branch.level],
+        this.options.branch.twist[branch.level]
       );
 
       const qForce = new THREE.Quaternion().setFromUnitVectors(
         new THREE.Vector3(0, 1, 0),
-        new THREE.Vector3().copy(this.options.branch.force.direction),
+        new THREE.Vector3().copy(this.options.branch.force.direction)
       );
 
       qSection.multiply(qTwist);
-      qSection.rotateTowards(
-        qForce,
-        this.options.branch.force.strength / sectionRadius,
-      );
+      qSection.rotateTowards(qForce, this.options.branch.force.strength / sectionRadius);
 
       sectionOrientation.setFromQuaternion(qSection);
     }
@@ -439,8 +364,8 @@ export class Tree extends THREE.Group {
             // Section count and segment count must be same as parent branch
             // since the child branch is growing from the end of the parent branch
             branch.sectionCount,
-            branch.segmentCount,
-          ),
+            branch.segmentCount
+          )
         );
       } else {
         this.generateLeaf(lastSection.origin, lastSection.orientation);
@@ -454,7 +379,8 @@ export class Tree extends THREE.Group {
       this.generateChildBranches(
         this.options.branch.children[branch.level],
         branch.level + 1,
-        sections);
+        sections
+      );
     }
   }
 
@@ -490,14 +416,13 @@ export class Tree extends THREE.Group {
 
       // Find normalized distance from section A to section B (0 to 1)
       const alpha =
-        (childBranchStart - sectionIndex / (sections.length - 1)) /
-        (1 / (sections.length - 1));
+        (childBranchStart - sectionIndex / (sections.length - 1)) / (1 / (sections.length - 1));
 
       // Linearly interpolate origin from section A to section B
       const childBranchOrigin = new THREE.Vector3().lerpVectors(
         sectionA.origin,
         sectionB.origin,
-        alpha,
+        alpha
       );
 
       // Linearly interpolate radius
@@ -508,31 +433,24 @@ export class Tree extends THREE.Group {
       // Linearlly interpolate the orientation
       const qA = new THREE.Quaternion().setFromEuler(sectionA.orientation);
       const qB = new THREE.Quaternion().setFromEuler(sectionB.orientation);
-      const parentOrientation = new THREE.Euler().setFromQuaternion(
-        qB.slerp(qA, alpha),
-      );
+      const parentOrientation = new THREE.Euler().setFromQuaternion(qB.slerp(qA, alpha));
 
       // Calculate the angle offset from the parent branch and the radial angle
       const radialAngle = 2.0 * Math.PI * (radialOffset + i / count);
       const q1 = new THREE.Quaternion().setFromAxisAngle(
         new THREE.Vector3(1, 0, 0),
-        this.options.branch.angle[level] / (180 / Math.PI),
+        this.options.branch.angle[level] / (180 / Math.PI)
       );
-      const q2 = new THREE.Quaternion().setFromAxisAngle(
-        new THREE.Vector3(0, 1, 0),
-        radialAngle,
-      );
+      const q2 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), radialAngle);
       const q3 = new THREE.Quaternion().setFromEuler(parentOrientation);
 
       const childBranchOrientation = new THREE.Euler().setFromQuaternion(
-        q3.multiply(q2.multiply(q1)),
+        q3.multiply(q2.multiply(q1))
       );
 
       let childBranchLength =
         this.options.branch.length[level] *
-        (this.options.type === TreeType.Evergreen
-          ? 1.0 - childBranchStart
-          : 1.0);
+        (this.options.type === TreeType.Evergreen ? 1.0 - childBranchStart : 1.0);
 
       this.branchQueue.push(
         new Branch(
@@ -542,8 +460,8 @@ export class Tree extends THREE.Group {
           childBranchRadius,
           level,
           this.options.branch.sections[level],
-          this.options.branch.segments[level],
-        ),
+          this.options.branch.segments[level]
+        )
       );
     }
   }
@@ -551,12 +469,12 @@ export class Tree extends THREE.Group {
   /**
    * Logic for spawning child branches from a parent branch's section
    * @param {{
-  *  origin: THREE.Vector3,
-  *  orientation: THREE.Euler,
-  *  radius: number
-  * }[]} sections The parent branch's sections
-  * @returns
-  */
+   *  origin: THREE.Vector3,
+   *  orientation: THREE.Euler,
+   *  radius: number
+   * }[]} sections The parent branch's sections
+   * @returns
+   */
   generateLeaves(sections) {
     const radialOffset = this.rng.random();
 
@@ -578,76 +496,55 @@ export class Tree extends THREE.Group {
 
       // Find normalized distance from section A to section B (0 to 1)
       const alpha =
-        (leafStart - sectionIndex / (sections.length - 1)) /
-        (1 / (sections.length - 1));
+        (leafStart - sectionIndex / (sections.length - 1)) / (1 / (sections.length - 1));
 
       // Linearly interpolate origin from section A to section B
-      const leafOrigin = new THREE.Vector3().lerpVectors(
-        sectionA.origin,
-        sectionB.origin,
-        alpha,
-      );
+      const leafOrigin = new THREE.Vector3().lerpVectors(sectionA.origin, sectionB.origin, alpha);
 
       // Linearlly interpolate the orientation
       const qA = new THREE.Quaternion().setFromEuler(sectionA.orientation);
       const qB = new THREE.Quaternion().setFromEuler(sectionB.orientation);
-      const parentOrientation = new THREE.Euler().setFromQuaternion(
-        qB.slerp(qA, alpha),
-      );
+      const parentOrientation = new THREE.Euler().setFromQuaternion(qB.slerp(qA, alpha));
 
       // Calculate the angle offset from the parent branch and the radial angle
       const radialAngle = 2.0 * Math.PI * (radialOffset + i / this.options.leaves.count);
       const q1 = new THREE.Quaternion().setFromAxisAngle(
         new THREE.Vector3(1, 0, 0),
-        this.options.leaves.angle / (180 / Math.PI),
+        this.options.leaves.angle / (180 / Math.PI)
       );
-      const q2 = new THREE.Quaternion().setFromAxisAngle(
-        new THREE.Vector3(0, 1, 0),
-        radialAngle,
-      );
+      const q2 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), radialAngle);
       const q3 = new THREE.Quaternion().setFromEuler(parentOrientation);
 
-      const leafOrientation = new THREE.Euler().setFromQuaternion(
-        q3.multiply(q2.multiply(q1)),
-      );
+      const leafOrientation = new THREE.Euler().setFromQuaternion(q3.multiply(q2.multiply(q1)));
 
       this.generateLeaf(leafOrigin, leafOrientation);
     }
   }
 
   /**
-  * Generates a leaves
-  * @param {THREE.Vector3} origin The starting point of the branch
-  * @param {THREE.Euler} orientation The starting orientation of the branch
-  */
+   * Generates a leaves
+   * @param {THREE.Vector3} origin The starting point of the branch
+   * @param {THREE.Euler} orientation The starting orientation of the branch
+   */
   generateLeaf(origin, orientation) {
     let i = this.leaves.verts.length / 3;
 
     // Width and length of the leaf quad
     let leafSize =
       this.options.leaves.size *
-      (1 +
-        this.rng.random(
-          this.options.leaves.sizeVariance,
-          -this.options.leaves.sizeVariance,
-        ));
+      (1 + this.rng.random(this.options.leaves.sizeVariance, -this.options.leaves.sizeVariance));
 
     const W = leafSize;
     const L = leafSize;
 
-    const createLeaf = (rotation) => {
+    const createLeaf = rotation => {
       // Create quad vertices
       const v = [
         new THREE.Vector3(-W / 2, L, 0),
         new THREE.Vector3(-W / 2, 0, 0),
         new THREE.Vector3(W / 2, 0, 0),
-        new THREE.Vector3(W / 2, L, 0),
-      ].map((v) =>
-        v
-          .applyEuler(new THREE.Euler(0, rotation, 0))
-          .applyEuler(orientation)
-          .add(origin),
-      );
+        new THREE.Vector3(W / 2, L, 0)
+      ].map(v => v.applyEuler(new THREE.Euler(0, rotation, 0)).applyEuler(orientation).add(origin));
 
       this.leaves.verts.push(
         v[0].x,
@@ -661,24 +558,11 @@ export class Tree extends THREE.Group {
         v[2].z,
         v[3].x,
         v[3].y,
-        v[3].z,
+        v[3].z
       );
 
       const n = new THREE.Vector3(0, 0, 1).applyEuler(orientation);
-      this.leaves.normals.push(
-        n.x,
-        n.y,
-        n.z,
-        n.x,
-        n.y,
-        n.z,
-        n.x,
-        n.y,
-        n.z,
-        n.x,
-        n.y,
-        n.z,
-      );
+      this.leaves.normals.push(n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z);
       this.leaves.uvs.push(0, 1, 0, 0, 1, 0, 1, 1);
       this.leaves.indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
       i += 4;
@@ -716,21 +600,10 @@ export class Tree extends THREE.Group {
    */
   createBranchesGeometry() {
     const g = new THREE.BufferGeometry();
-    g.setAttribute(
-      'position',
-      new THREE.BufferAttribute(new Float32Array(this.branches.verts), 3),
-    );
-    g.setAttribute(
-      'normal',
-      new THREE.BufferAttribute(new Float32Array(this.branches.normals), 3),
-    );
-    g.setAttribute(
-      'uv',
-      new THREE.BufferAttribute(new Float32Array(this.branches.uvs), 2),
-    );
-    g.setIndex(
-      new THREE.BufferAttribute(new Uint16Array(this.branches.indices), 1),
-    );
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.branches.verts), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(this.branches.normals), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.branches.uvs), 2));
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(this.branches.indices), 1));
     g.computeBoundingSphere();
 
     this.branchesMesh.geometry.dispose();
@@ -746,17 +619,9 @@ export class Tree extends THREE.Group {
    */
   createLeavesGeometry() {
     const g = new THREE.BufferGeometry();
-    g.setAttribute(
-      'position',
-      new THREE.BufferAttribute(new Float32Array(this.leaves.verts), 3),
-    );
-    g.setAttribute(
-      'uv',
-      new THREE.BufferAttribute(new Float32Array(this.leaves.uvs), 2),
-    );
-    g.setIndex(
-      new THREE.BufferAttribute(new Uint16Array(this.leaves.indices), 1),
-    );
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.leaves.verts), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.leaves.uvs), 2));
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(this.leaves.indices), 1));
     g.computeVertexNormals();
     g.computeBoundingSphere();
 
@@ -765,7 +630,9 @@ export class Tree extends THREE.Group {
     disposeMaterialIfOwned(this.leavesMesh.material);
     this.leavesMesh.material = getSharedLeavesMaterial(this.options);
 
-    this.leavesMesh.castShadow = true;
+    // 性能优化：叶片不投射阴影可以减少一半的渲染量
+    // 如果需要叶片阴影，可以改回 true
+    this.leavesMesh.castShadow = false;
     this.leavesMesh.receiveShadow = true;
   }
 

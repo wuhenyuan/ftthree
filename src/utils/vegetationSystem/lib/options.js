@@ -26,26 +26,28 @@ export default class TreeOptions {
     // Branch parameters
     this.branch = {
       // Number of branch recursion levels. 0 = trunk only
-      levels: 3,
+      // 性能优化：降低默认层级
+      levels: 2,
 
       // Angle of the child branches relative to the parent branch (degrees)
       angle: {
         1: 70,
         2: 60,
-        3: 60,
+        3: 60
       },
 
       // Number of children per branch level
+      // 性能优化：减少子分支数量
       children: {
-        0: 7,
-        1: 7,
-        2: 5,
+        0: 5,
+        1: 4,
+        2: 3
       },
 
       // External force encouraging tree growth in a particular direction
       force: {
         direction: { x: 0, y: 1, z: 0 },
-        strength: 0.01,
+        strength: 0.01
       },
 
       // Amount of curling/twisting at each branch level
@@ -53,7 +55,7 @@ export default class TreeOptions {
         0: 0.15,
         1: 0.2,
         2: 0.3,
-        3: 0.02,
+        3: 0.02
       },
 
       // Length of each branch level
@@ -61,7 +63,7 @@ export default class TreeOptions {
         0: 20,
         1: 20,
         2: 10,
-        3: 1,
+        3: 1
       },
 
       // Radius of each branch level
@@ -69,30 +71,32 @@ export default class TreeOptions {
         0: 1.5,
         1: 0.7,
         2: 0.7,
-        3: 0.7,
+        3: 0.7
       },
 
       // Number of sections per branch level
+      // 性能优化：减少分段数
       sections: {
-        0: 12,
-        1: 10,
-        2: 8,
-        3: 6,
+        0: 6,
+        1: 5,
+        2: 4,
+        3: 3
       },
 
       // Number of radial segments per branch level
+      // 性能优化：减少径向分段（圆柱面数）
       segments: {
-        0: 8,
-        1: 6,
-        2: 4,
-        3: 3,
+        0: 5,
+        1: 4,
+        2: 3,
+        3: 3
       },
 
       // Defines where child branches start forming on the parent branch
       start: {
         1: 0.4,
         2: 0.3,
-        3: 0.3,
+        3: 0.3
       },
 
       // Taper at each branch level
@@ -100,7 +104,7 @@ export default class TreeOptions {
         0: 0.7,
         1: 0.7,
         2: 0.7,
-        3: 0.7,
+        3: 0.7
       },
 
       // Amount of twist at each branch level
@@ -108,8 +112,8 @@ export default class TreeOptions {
         0: 0,
         1: 0,
         2: 0,
-        3: 0,
-      },
+        3: 0
+      }
     };
 
     // Leaf parameters
@@ -118,7 +122,8 @@ export default class TreeOptions {
       type: LeafType.Oak,
 
       // Whether to use single or double/perpendicular billboards
-      billboard: Billboard.Double,
+      // 性能优化：使用单面 billboard 减少一半叶片面数
+      billboard: Billboard.Single,
 
       // Angle of leaves relative to parent branch (degrees)
       angle: 10,
@@ -139,7 +144,7 @@ export default class TreeOptions {
       tint: 0xffffff,
 
       // Controls transparency of leaf texture
-      alphaTest: 0.5,
+      alphaTest: 0.5
     };
   }
 

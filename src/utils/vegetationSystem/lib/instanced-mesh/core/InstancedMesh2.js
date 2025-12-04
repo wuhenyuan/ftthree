@@ -308,14 +308,21 @@ export class InstancedMesh2 extends Mesh {
     // if multimaterial we compute frustum culling only on first material
     if (group && !this.isFirstGroup(group.materialIndex)) return;
 
-    if (this.autoUpdate) {
+    // 性能优化：深度渲染时跳过 frustum culling 和纹理更新
+    // 因为相机位置相同，应该复用正常渲染的结果
+    const isDepthPass = material._isDepthMaterialForInstancedMesh2;
+
+    if (this.autoUpdate && !isDepthPass) {
       this.performFrustumCulling(camera);
     }
 
+    // 深度渲染时也需要更新 matricesTexture，但其他纹理可以跳过
     this.matricesTexture.update(renderer);
-    this.colorsTexture?.update(renderer);
-    this.uniformsTexture?.update(renderer);
-    this.boneTexture?.update(renderer);
+    if (!isDepthPass) {
+      this.colorsTexture?.update(renderer);
+      this.uniformsTexture?.update(renderer);
+      this.boneTexture?.update(renderer);
+    }
     // TODO convert also morph texture to squared texture to use partial update
   }
 

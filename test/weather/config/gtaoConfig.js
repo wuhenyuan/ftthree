@@ -27,10 +27,10 @@ export default{
         },
         "skyBox": {
             "skyType": "sphere",
-            "type": "dynamicSkyBox",
+            "type": "skyBox",
             "imageType": "default",
             "envMapType": "default",
-            "texture": "version-test/assets/scene/skyBox/lightsky.jpg",
+            "texture": "version-test/assets/scene/skyBox/overcastSky.jpg",
             "image": "",
             "video": "",
             "position": [
@@ -91,7 +91,7 @@ export default{
         "weatherSystem": {
             "sky": {
                 "time": 15,
-                "lensflareIntensity": 1,
+                "lensflareIntensity": 0,
                 "sunIntensity": 4,
                 "sunColor": "rgba(255,255,255,1)",
                 "sunAffectSky": true,
@@ -110,13 +110,13 @@ export default{
                 "shadowFar": 300,
                 "lightFar": 1000,
                 "lightMargin": 0,
-                "lightShaft": true,
+                "lightShaft": false,
                 "bloomScale": 1,
                 "bloomTint": "#ffffff",
                 "bloomMaxBrightness": 1,
                 "groundTint": "#000",
-                "aerialPerspectiveEnabled": true,
-                "modelAerialPerspectiveEnable": true,
+                "aerialPerspectiveEnabled": false,
+                "modelAerialPerspectiveEnable": false,
                 "multiScatteringFactor": 1,
                 "rayleighExponentialDistribution": 5,
                 "rayleighScatteringScale": 0.0331,
@@ -242,7 +242,7 @@ export default{
             "globalBloomThreshold": 0.7,
             "globalBloomSmoothing": 0.01,
             "globalBloomOpacity": 1,
-            "lightBloomEnabled": true,
+            "lightBloomEnabled": false,
             "lightBloomIntensity": 1,
             "colorCorrectEnabled": false,
             "colorExposure": 0.03,
@@ -338,7 +338,7 @@ export default{
                 1.5
             ],
             "flyInterval": 0,
-            "enableDamping": true,
+            "enableDamping": false,
             "dampingFactor": 0.05,
             "dollySpeed": 0.05,
             "truckSpeed": 1,
@@ -363,15 +363,15 @@ export default{
             "states": []
         },
         "background": {
-            "type": "dynamicSkyBox",
-            "value": ""
+            "type": "skyBox",
+            "value": "http://10.0.3.243:60034/version-test/assets/scene/skyBox/overcastSky.jpg",
+            "backgroundRotationY": 0
         },
         "envMap": {
-            "type": "none",
-            "path": "",
+            "type": "jpg",
+            "path": "http://10.0.3.243:60034/version-test/assets/scene/skyBox/overcastSky.jpg",
             "environmentIntensity": 0.65,
-            "environmentRotationY": 0,
-            "isFollowDynamicSkyBox": true
+            "environmentRotationY": 0
         },
         "postprocessing": {
             "postEffect": {
@@ -431,7 +431,7 @@ export default{
                     "opacity": 1
                 },
                 "lightBloom": {
-                    "enable": true,
+                    "enable": false,
                     "intensity": 1
                 },
                 "godRay": {

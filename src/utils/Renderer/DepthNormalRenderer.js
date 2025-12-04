@@ -252,6 +252,10 @@ export default class DepthNormalRenderer extends EventDispatcher {
     };
   }
 
+  // 性能优化：是否在深度渲染时跳过 InstancedMesh2 (植被系统)
+  // 设置为 true 可以大幅提升性能，但云/雾效果可能无法正确遮挡植被
+  skipInstancedMesh2InDepth = false;
+
   bindGetCurrentMaterial(material) {
     material.getCurrentMaterial = object => {
       let result = this.baseDepthMaterial;
@@ -263,6 +267,11 @@ export default class DepthNormalRenderer extends EventDispatcher {
       // 检测是否是 InstancedMesh2
       const { isInstancedMesh2 } = object;
 
+      // 性能优化：跳过 InstancedMesh2 的深度渲染
+      if (isInstancedMesh2 && this.skipInstancedMesh2InDepth) {
+        return null;
+      }
+
       if (
         (objectMaterial.displacementMap && objectMaterial.displacementScale !== 0) ||
         (objectMaterial.alphaMap && objectMaterial.alphaTest > 0) ||
@@ -271,7 +280,9 @@ export default class DepthNormalRenderer extends EventDispatcher {
         isInstancedMesh2
       ) {
         // 为 InstancedMesh2 使用独立的缓存 key
-        const key = isInstancedMesh2 ? `${objectMaterial.uuid}_im2_${object.id}` : objectMaterial.uuid;
+        const key = isInstancedMesh2
+          ? `${objectMaterial.uuid}_im2_${object.id}`
+          : objectMaterial.uuid;
 
         let cachedMaterial = this.currentmaterialCache[key];
         if (cachedMaterial === undefined) {
@@ -311,6 +322,10 @@ export default class DepthNormalRenderer extends EventDispatcher {
             cachedMaterial.defines.USE_EZ_INSTANCING_INDIRECT = '';
             cachedMaterial.needsUpdate = true;
           }
+          // 性能优化：添加 DEPTH_PASS 标记，让植被跳过风吹动画计算
+          if (!cachedMaterial.defines.DEPTH_PASS) {
+            cachedMaterial.defines.DEPTH_PASS = '';
+          }
           if (!cachedMaterial.uniforms) cachedMaterial.uniforms = {};
           // 避免每帧创建新对象，只更新 value
           if (!cachedMaterial.uniforms.matricesTexture) {
@@ -337,9 +352,6 @@ export default class DepthNormalRenderer extends EventDispatcher {
       result.map = objectMaterial.map;
       result.displacementMap = objectMaterial.displacementMap;
       ensureTextureChannels(result);
-      
-      
-      
 
       result.clippingPlanes = objectMaterial.clippingPlanes ?? null;
       result.clipIntersection = objectMaterial.clipIntersection;
@@ -405,9 +417,6 @@ export default class DepthNormalRenderer extends EventDispatcher {
       result.map = objectMaterial.map;
       result.displacementMap = objectMaterial.displacementMap;
       ensureTextureChannels(result);
-      
-      
-      
 
       result.clipShadows = material.clipShadows;
       result.clippingPlanes = material.clippingPlanes ?? null;
@@ -442,7 +451,7 @@ export default class DepthNormalRenderer extends EventDispatcher {
     // 使用 WeakMap 存储源材质引用，避免存储到 userData 导致循环引用
     _depthSourceMaterialMap.set(material, sourceMaterial);
 
-    material.onBeforeCompile = (shader) => {
+    material.onBeforeCompile = shader => {
       shader.uniforms ??= {};
       const storedSource = _depthSourceMaterialMap.get(material);
       const sourceUniforms = storedSource?.uniforms ?? sourceMaterial.uniforms;
