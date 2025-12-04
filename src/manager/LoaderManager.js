@@ -130,7 +130,7 @@ class LoaderManager {
           // 模型加载完成
           this.progressManager.onModelLoaded(_url);
 
-          if (!this.sceneInitializing) {
+          if (!this.sceneInitializing && this.glbLoader) {
             this.glbLoader.__queueProgress++;
             // 避免组成员的加载进程中被释放导致个别成员无法加载
             if (this.glbLoader.__queueProgress === this.glbLoader.__queue) {
