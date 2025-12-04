@@ -25,13 +25,13 @@ const vertexShader = `
         varying float hValue;
         varying vec3 cl;
         void main() {
-			    vUv = uv;
-			    vec3 pos = position;
-		        cl = texture2D(heightMap, vUv).rgb;
-		        hValue = texture2D(heightMap, vUv).r;
-		        pos.z = hValue * heightRatio;
-		        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos,1.0);
-		    }
+		    vUv = uv;
+		    vec3 pos = position;
+	        cl = texture2D(heightMap, vUv).rgb;
+	        hValue = texture2D(heightMap, vUv).r;
+	        pos.z = -hValue * heightRatio;
+	        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos,1.0);
+	    }
       `;
 
 const fragmentShader = `

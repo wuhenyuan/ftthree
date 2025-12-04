@@ -333,21 +333,24 @@ export default class BasicHeatMapProxy extends BaseProxy {
 
     this.basicHeatMap.rotateX(-Math.PI / 2);
 
+    // In 3D mode, offset Y position upward by height so the base stays at the original 2D position
+    const yOffset = this.dimension === '3d' ? this.height : 0;
+
     const hasPath = this.path.length >= 6;
     if (hasPath) {
       const start = { x: this.path[0], y: this.path[1], z: this.path[2] };
       const end = { x: this.path[3], y: this.path[4], z: this.path[5] };
       this.basicHeatMap.position.set(
         (start.x + end.x) / 2,
-        (start.y + end.y) / 2 + 0.1,
+        (start.y + end.y) / 2 + 0.1 + yOffset,
         (start.z + end.z) / 2
       );
     } else if (Number.isFinite(minX) && Number.isFinite(minY)) {
       this.basicHeatMap.position.x = minX + rawBoundaryWidth / 2;
       this.basicHeatMap.position.z = minY + rawBoundaryHeight / 2;
-      this.basicHeatMap.position.y = 0.1;
+      this.basicHeatMap.position.y = 0.1 + yOffset;
     } else {
-      this.basicHeatMap.position.y = 0.1;
+      this.basicHeatMap.position.y = 0.1 + yOffset;
     }
 
     this.basicHeatMap.renderOrder = 1;
