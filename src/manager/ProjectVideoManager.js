@@ -364,10 +364,13 @@ export default class ProjectVideoManager {
               el.material.defines[`USE_PROJECTVIDEO_c${el2.node.id}`] = '';
             });
           }
+          // 强制触发材质重新编译
+          el.material.needsUpdate = true;
         }
 
         if (isRemoved) {
           this.clearDefines(el.material);
+          el.material.needsUpdate = true;
         }
       }
     });
@@ -539,9 +542,25 @@ export default class ProjectVideoManager {
     beginF = `#include <map_fragment>\n\t#ifdef USE_PROJECTVIDEO`;
 
     content = `\n\t\tvec4 outputColor = vec4(1.0);\n`;
-    content += `\t\tfloat x;\n\t\tfloat y;\n\t\tfloat z;\n\t\tfloat w;\n\t\tvec2 uv;\n\t\tfloat xDivW;\n\t\tfloat yDivW;\n\t\tfloat zDivW;
-    \n\t\tfloat compareMinValue;\n\t\tfloat compareMaxValue;\n\t\tbool isInFrustum;\n\t\tvec3 projectorViewDirection;
-    \n\t\tfloat dotProduct;\n\t\tbool isFacingProjector;\n\t\tvec4 textureColor;\n\t\tbool isInTexture;\n`;
+    content += `\t\tfloat x;
+\t\tfloat y;
+\t\tfloat z;
+\t\tfloat w;
+\t\tvec2 uv;
+\t\tfloat xDivW;
+\t\tfloat yDivW;
+\t\tfloat zDivW;
+    
+\t\tfloat compareMinValue;
+\t\tfloat compareMaxValue;
+\t\tbool isInFrustum;
+\t\tvec3 projectorViewDirection;
+    
+\t\tfloat dotProduct;
+\t\tbool isFacingProjector;
+\t\tvec4 textureColor;
+\t\tbool isInTexture;
+`;
 
     properties.projects.forEach((el, i) => {
       const channel = `

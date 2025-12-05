@@ -74,6 +74,12 @@ export default class ProjectVideoProxy extends BaseProxy {
     this._url = value;
     try {
       this.videoTexture = await this.app.loader.load(value);
+      // 视频加载完成后，如果已有投影目标，重新应用投影
+      if (this.targets && this.targets.length > 0) {
+        // 保存当前 targets 并重新设置，触发完整的投影更新流程
+        const currentTargets = [...this.targets];
+        this.setTargets(currentTargets);
+      }
     } catch (error) {
       console.error('视频加载失败:', error);
     }
@@ -171,11 +177,39 @@ export default class ProjectVideoProxy extends BaseProxy {
       });
       this.targets = targets;
       this.manager.changeTarget(this);
+
+      // 如果视频纹理已加载，强制更新投影目标的材质
+      if (this.videoTexture) {
+        this._forceUpdateTargetMaterials();
+      }
     } else {
       this.manager.clear(this);
       this.targets = [];
       this.manager.changeTarget(this);
     }
+  }
+
+  /**
+   * @description 强制更新投影目标的材质
+   * @private
+   */
+  _forceUpdateTargetMaterials() {
+    if (!this.targets || !this.targets.length) return;
+    
+    // 延迟一帧执行，确保材质更新生效
+    requestAnimationFrame(() => {
+      // 重新触发材质更新
+      this.manager.update();
+      
+      // 强制所有目标材质重新编译
+      this.targets.forEach(target => {
+        target.traverse(el => {
+          if (el.material && !Array.isArray(el.material)) {
+            el.material.needsUpdate = true;
+          }
+        });
+      });
+    });
   }
 
   /**
