@@ -122,6 +122,7 @@ export class TreeInstanceManager {
       variantsPerPreset = DEFAULT_VARIANT_COUNT,
       seeds = {},
       randomSeed,
+      quality = 0.5, // 性能优化：默认质量 0.5
     } = options;
 
     presets.forEach((presetName) => {
@@ -148,7 +149,8 @@ export class TreeInstanceManager {
           : (templateTree.options.seed || Math.random() * 1000000));
 
         templateTree.options.seed = resolvedSeed;
-        templateTree.generate();
+        // 性能优化：使用 quality 参数控制面数
+        templateTree.generate({ quality });
 
         const branchGeometry = templateTree.branchesMesh.geometry.clone();
         const leafGeometry = templateTree.leavesMesh.geometry.clone();

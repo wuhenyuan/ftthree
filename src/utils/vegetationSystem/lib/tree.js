@@ -204,15 +204,24 @@ export class Tree extends THREE.Group {
 
   /**
    * Generate a new tree
+   * @param {Object} opts - 生成选项
+   * @param {number} opts.quality - 质量等级 0-1，默认 1（原始质量）
    */
-  generate() {
+  generate(opts = {}) {
+    const quality = Math.max(0, Math.min(1, opts.quality ?? 1));
+
+    // 性能优化：根据 quality 强制限制参数上限
+    if (quality < 1) {
+      this._applyQualityLimits(quality);
+    }
+
     // Clean up old geometry
     this.branches = {
       verts: [],
       normals: [],
       indices: [],
       uvs: [],
-      windFactor: []
+      windFactor: [],
     };
 
     this.leaves = {
@@ -247,11 +256,95 @@ export class Tree extends THREE.Group {
   }
 
   /**
+   * 根据质量等级强制限制参数
+   * @private
+   */
+  _applyQualityLimits(quality) {
+    const { branch, leaves } = this.options;
+    const q = quality;
+
+    // 最大分支数量限制（这是最大的性能影响因素）
+    const maxChildren = {
+      0: Math.max(2, Math.round(4 + q * 6)),   // 2-10
+      1: Math.max(2, Math.round(2 + q * 5)),   // 2-7
+      2: Math.max(2, Math.round(2 + q * 3)),   // 2-5
+    };
+
+    // 最大分段数限制
+    const maxSections = {
+      0: Math.max(3, Math.round(4 + q * 8)),   // 3-12
+      1: Math.max(2, Math.round(3 + q * 7)),   // 2-10
+      2: Math.max(2, Math.round(2 + q * 6)),   // 2-8
+      3: Math.max(2, Math.round(2 + q * 4)),   // 2-6
+    };
+
+    // 最大径向分段限制
+    const maxSegments = {
+      0: Math.max(3, Math.round(4 + q * 4)),   // 3-8
+      1: Math.max(3, Math.round(3 + q * 3)),   // 3-6
+      2: Math.max(3, Math.round(3 + q * 1)),   // 3-4
+      3: 3,
+    };
+
+    // 应用限制
+    Object.keys(branch.children).forEach(level => {
+      const limit = maxChildren[level] ?? 3;
+      branch.children[level] = Math.min(branch.children[level], limit);
+    });
+
+    Object.keys(branch.sections).forEach(level => {
+      const limit = maxSections[level] ?? 4;
+      branch.sections[level] = Math.min(branch.sections[level], limit);
+    });
+
+    Object.keys(branch.segments).forEach(level => {
+      const limit = maxSegments[level] ?? 3;
+      branch.segments[level] = Math.min(branch.segments[level], limit);
+    });
+
+    // 低质量时减少叶片数量并使用单面
+    if (q < 0.7) {
+      leaves.billboard = 'single';
+      leaves.count = Math.max(3, Math.round(leaves.count * (0.4 + q * 0.6)));
+    }
+  }
+
+  /**
+   * 根据分支半径动态计算合适的径向分段数
+   * 粗枝需要更多分段以保持圆滑，细枝用少量分段即可
+   * @private
+   */
+  _getAdaptiveSegments(radius, baseSegments) {
+    // 半径阈值：小于 0.3 的细枝用最少分段
+    if (radius < 0.15) return 3;
+    if (radius < 0.3) return Math.min(4, baseSegments);
+    if (radius < 0.5) return Math.min(5, baseSegments);
+    if (radius < 1.0) return Math.min(6, baseSegments);
+    return baseSegments;
+  }
+
+  /**
+   * 根据分支长度和半径动态计算合适的截面分段数
+   * @private
+   */
+  _getAdaptiveSections(length, radius, baseSections) {
+    // 短分支不需要那么多截面
+    const lengthFactor = Math.max(2, Math.ceil(length / 5));
+    // 细分支也不需要那么多截面
+    const radiusFactor = radius < 0.3 ? 0.5 : (radius < 0.6 ? 0.7 : 1.0);
+    return Math.max(2, Math.min(baseSections, Math.round(lengthFactor * radiusFactor)));
+  }
+
+  /**
    * Generates a new branch
    * @param {Branch} branch
    * @returns
    */
   generateBranch(branch) {
+    // 性能优化：根据分支粗细动态计算实际使用的分段数
+    const actualSegments = this._getAdaptiveSegments(branch.radius, branch.segmentCount);
+    const actualSections = this._getAdaptiveSections(branch.length, branch.radius, branch.sectionCount);
+
     // Used later for geometry index generation
     const indexOffset = this.branches.verts.length / 3;
 
@@ -259,30 +352,30 @@ export class Tree extends THREE.Group {
     let sectionOrigin = branch.origin.clone();
     let sectionLength =
       branch.length /
-      branch.sectionCount /
+      actualSections /
       (this.options.type === 'Deciduous' ? this.options.branch.levels - 1 : 1);
 
     // This information is used for generating child branches after the branch
     // geometry has been constructed
     let sections = [];
 
-    for (let i = 0; i <= branch.sectionCount; i++) {
+    for (let i = 0; i <= actualSections; i++) {
       let sectionRadius = branch.radius;
 
       // If final section of final level, set radius to effecively zero
-      if (i === branch.sectionCount && branch.level === this.options.branch.levels) {
+      if (i === actualSections && branch.level === this.options.branch.levels) {
         sectionRadius = 0.001;
       } else if (this.options.type === TreeType.Deciduous) {
-        sectionRadius *= 1 - this.options.branch.taper[branch.level] * (i / branch.sectionCount);
+        sectionRadius *= 1 - this.options.branch.taper[branch.level] * (i / actualSections);
       } else if (this.options.type === TreeType.Evergreen) {
         // Evergreens do not have a terminal branch so they have a taper of 1
-        sectionRadius *= 1 - i / branch.sectionCount;
+        sectionRadius *= 1 - i / actualSections;
       }
 
       // Create the segments that make up this section.
       let first;
-      for (let j = 0; j < branch.segmentCount; j++) {
-        let angle = (2.0 * Math.PI * j) / branch.segmentCount;
+      for (let j = 0; j < actualSegments; j++) {
+        let angle = (2.0 * Math.PI * j) / actualSegments;
 
         // Create the segment vertex
         const vertex = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle))
@@ -294,7 +387,7 @@ export class Tree extends THREE.Group {
           .applyEuler(sectionOrientation)
           .normalize();
 
-        const uv = new THREE.Vector2(j / branch.segmentCount, i % 2 === 0 ? 0 : 1);
+        const uv = new THREE.Vector2(j / actualSegments, i % 2 === 0 ? 0 : 1);
 
         this.branches.verts.push(...Object.values(vertex));
         this.branches.normals.push(...Object.values(normal));
@@ -346,7 +439,8 @@ export class Tree extends THREE.Group {
       sectionOrientation.setFromQuaternion(qSection);
     }
 
-    this.generateBranchIndices(indexOffset, branch);
+    // 传递实际使用的分段数给索引生成
+    this.generateBranchIndices(indexOffset, { ...branch, sectionCount: actualSections, segmentCount: actualSegments });
 
     // Deciduous trees have a terminal branch that grows out of the
     // end of the parent branch

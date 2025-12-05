@@ -96,28 +96,32 @@ const initTest = async () => {
       mon.domElement.style.top = '0px';
       mon.domElement.style.zIndex = '1000';
 
-      const sysStats = { totalInstances: 0, visibleInstances: 0, totalDrawCalls: 0, layerCount: layers.length };
+      const sysStats = { totalInstances: 0, visibleInstances: 0, totalDrawCalls: 0, totalTriangles: 0, totalVertices: 0, layerCount: layers.length };
       const sf = mon.addFolder('🌍 System');
       sf.add(sysStats, 'layerCount').name('Layers').listen().disable();
       sf.add(sysStats, 'totalInstances').name('Total').listen().disable();
       sf.add(sysStats, 'visibleInstances').name('Visible').listen().disable();
       sf.add(sysStats, 'totalDrawCalls').name('Draws').listen().disable();
+      sf.add(sysStats, 'totalTriangles').name('Triangles').listen().disable();
+      sf.add(sysStats, 'totalVertices').name('Vertices').listen().disable();
       sf.open();
 
       const layerStats = {};
       layers.forEach(lid => {
-        layerStats[lid] = { instances: 0, visible: 0, lod0: 0, lod2: 0, drawCalls: 0 };
+        layerStats[lid] = { instances: 0, visible: 0, lod0: 0, lod2: 0, drawCalls: 0, triangles: 0, vertices: 0 };
         const lf = mon.addFolder(`📁 ${lid}`);
         lf.add(layerStats[lid], 'instances').name('Instances').listen().disable();
         lf.add(layerStats[lid], 'visible').name('Visible').listen().disable();
         lf.add(layerStats[lid], 'lod0').name('LOD0').listen().disable();
         lf.add(layerStats[lid], 'lod2').name('LOD2').listen().disable();
         lf.add(layerStats[lid], 'drawCalls').name('Draws').listen().disable();
+        lf.add(layerStats[lid], 'triangles').name('▲ Triangles').listen().disable();
+        lf.add(layerStats[lid], 'vertices').name('● Vertices').listen().disable();
       });
 
       app.animationManager.regist('vegMonitor', () => {
         const st = sys.getStats();
-        let ti = 0, tv = 0, td = 0;
+        let ti = 0, tv = 0, td = 0, tTri = 0, tVert = 0;
         layers.forEach(lid => {
           const ld = st.layers?.[lid];
           if (ld) {
@@ -126,14 +130,20 @@ const initTest = async () => {
             layerStats[lid].lod0 = ld.lod0Count || 0;
             layerStats[lid].lod2 = ld.lod2Count || 0;
             layerStats[lid].drawCalls = ld.drawCalls || 0;
+            layerStats[lid].triangles = ld.triangleCount || 0;
+            layerStats[lid].vertices = ld.vertexCount || 0;
             ti += ld.instanceCount || 0;
             tv += ld.visibleCount || 0;
             td += ld.drawCalls || 0;
+            tTri += ld.triangleCount || 0;
+            tVert += ld.vertexCount || 0;
           }
         });
         sysStats.totalInstances = ti;
         sysStats.visibleInstances = tv;
         sysStats.totalDrawCalls = td;
+        sysStats.totalTriangles = tTri;
+        sysStats.totalVertices = tVert;
       });
 
       console.log('🌲 Ready! Available presets:', currentPresets);

@@ -969,6 +969,8 @@ export default class VegetationSystem {
     let totalDrawCalls = 0;
     let totalLod0 = 0;
     let totalLod2 = 0;
+    let totalTriangles = 0;
+    let totalVertices = 0;
 
     const layerStats = {};
 
@@ -979,6 +981,8 @@ export default class VegetationSystem {
       let drawCalls = 0;
       let lod0 = instances;
       let lod2 = 0;
+      let triangleCount = 0;
+      let vertexCount = 0;
 
       if (layer.instancedAdapter) {
         const usage = layer.instancedAdapter.getUsageStats();
@@ -986,6 +990,8 @@ export default class VegetationSystem {
         drawCalls = usage.drawCalls;
         lod0 = usage.lodBreakdown[0] ?? 0;
         lod2 = usage.lodBreakdown[2] ?? 0;
+        triangleCount = usage.triangleCount ?? 0;
+        vertexCount = usage.vertexCount ?? 0;
         if (layer.lastScatterUsedWorker && !layer.workerTaskActive && usage.instances > 0) {
           if (!layer.workerLodDebugLogged && lod0 === 0) {
             this.logWorkerLodDiagnostics(layer, usage);
@@ -1000,7 +1006,9 @@ export default class VegetationSystem {
         visibleCount: visible,
         drawCalls,
         lod0Count: lod0,
-        lod2Count: lod2
+        lod2Count: lod2,
+        triangleCount,
+        vertexCount
       };
 
       totalInstances += instances;
@@ -1008,6 +1016,8 @@ export default class VegetationSystem {
       totalDrawCalls += drawCalls;
       totalLod0 += lod0;
       totalLod2 += lod2;
+      totalTriangles += triangleCount;
+      totalVertices += vertexCount;
     });
 
     this.stats.instanceCount = totalInstances;
@@ -1015,6 +1025,8 @@ export default class VegetationSystem {
     this.stats.drawCalls = totalDrawCalls;
     this.stats.lod0Count = totalLod0;
     this.stats.lod2Count = totalLod2;
+    this.stats.triangleCount = totalTriangles;
+    this.stats.vertexCount = totalVertices;
     this.stats.layers = layerStats;
     this.stats.ready = this.initialized;
   }

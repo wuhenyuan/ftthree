@@ -233,6 +233,8 @@ export default class InstancedMeshAdapter {
   getUsageStats() {
     let instances = 0;
     let drawCalls = 0;
+    let triangleCount = 0;
+    let vertexCount = 0;
     const lodBreakdown = { 0: 0, 1: 0, 2: 0 };
 
     this.presets.forEach(entry => {
@@ -253,6 +255,16 @@ export default class InstancedMeshAdapter {
           lodBreakdown[lodLevel] = (lodBreakdown[lodLevel] ?? 0) + visible;
           if (visible > 0) {
             drawCalls += 1;
+            // 计算三角形和顶点数 (可见实例数 * 单个几何体的面数/顶点数)
+            const geo = object.geometry;
+            if (geo) {
+              const geoTriangles = geo.index
+                ? geo.index.count / 3
+                : (geo.attributes.position?.count ?? 0) / 3;
+              const geoVertices = geo.attributes.position?.count ?? 0;
+              triangleCount += visible * geoTriangles;
+              vertexCount += visible * geoVertices;
+            }
           }
           instances += visible;
         });
@@ -262,12 +274,22 @@ export default class InstancedMeshAdapter {
         lodBreakdown[0] += visible;
         if (visible > 0) {
           drawCalls += 1;
+          // 计算三角形和顶点数
+          const geo = lod0.geometry;
+          if (geo) {
+            const geoTriangles = geo.index
+              ? geo.index.count / 3
+              : (geo.attributes.position?.count ?? 0) / 3;
+            const geoVertices = geo.attributes.position?.count ?? 0;
+            triangleCount += visible * geoTriangles;
+            vertexCount += visible * geoVertices;
+          }
         }
         instances += visible;
       }
     });
 
-    return { instances, drawCalls, lodBreakdown };
+    return { instances, drawCalls, lodBreakdown, triangleCount, vertexCount };
   }
 
   async createBaseMesh(handle, capacity) {

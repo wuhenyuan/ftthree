@@ -299,6 +299,7 @@ export default class TemplateCache {
    * 5. 构造 TemplateHandle 返回（内存模式）
    * 
    * @param options 生成参数（预设/变体/种子）
+   * @param options.quality 质量等级 0-1，默认 0.5（性能优化）
    * @returns 模板句柄（包含几何引用）
    */
   async generateTemplate(options) {
@@ -315,7 +316,8 @@ export default class TemplateCache {
     const tree = new Tree();
     tree.loadPreset(options.preset);
     tree.options.seed = options.seed;
-    tree.generate();
+    // 性能优化：使用 quality 参数控制面数，默认 0.5
+    tree.generate({ quality: options.quality ?? 0.5 });
 
     const branchGeometry = tree.branchesMesh.geometry.clone();
     const leafGeometry = tree.leavesMesh.geometry.clone();
