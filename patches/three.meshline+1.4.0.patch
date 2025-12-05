@@ -1,5 +1,5 @@
 diff --git a/node_modules/three.meshline/src/THREE.MeshLine.js b/node_modules/three.meshline/src/THREE.MeshLine.js
-index 433d637..4e127af 100644
+index 433d637..64cf3ac 100644
 --- a/node_modules/three.meshline/src/THREE.MeshLine.js
 +++ b/node_modules/three.meshline/src/THREE.MeshLine.js
 @@ -29,6 +29,13 @@
@@ -103,15 +103,48 @@ index 433d637..4e127af 100644
        this._attributes = {
          position: new THREE.BufferAttribute(new Float32Array(this.positions), 3),
          previous: new THREE.BufferAttribute(new Float32Array(this.previous), 3),
-@@ -295,6 +340,7 @@
-       this._attributes.index.needsUpdate = true
+@@ -279,22 +324,26 @@
+         counters: new THREE.BufferAttribute(new Float32Array(this.counters), 1),
+       }
+     } else {
+-      this._attributes.position.copyArray(new Float32Array(this.positions))
+-      this._attributes.position.needsUpdate = true
+-      this._attributes.previous.copyArray(new Float32Array(this.previous))
+-      this._attributes.previous.needsUpdate = true
+-      this._attributes.next.copyArray(new Float32Array(this.next))
+-      this._attributes.next.needsUpdate = true
+-      this._attributes.side.copyArray(new Float32Array(this.side))
+-      this._attributes.side.needsUpdate = true
+-      this._attributes.width.copyArray(new Float32Array(this.width))
+-      this._attributes.width.needsUpdate = true
+-      this._attributes.uv.copyArray(new Float32Array(this.uvs))
+-      this._attributes.uv.needsUpdate = true
+-      this._attributes.index.copyArray(new Uint16Array(this.indices_array))
+-      this._attributes.index.needsUpdate = true
++        var __updateAttr = (key, array, size) => {
++        var attr = this._attributes[key]
++        if (!attr || attr.array.length !== array.length || attr.itemSize !== size || attr.array.constructor !== array.constructor) {
++          this._attributes[key] = new THREE.BufferAttribute(array, size)
++        } else {
++          attr.copyArray(array)
++          attr.needsUpdate = true
++        }
++      }
++
++      __updateAttr('position', new Float32Array(this.positions), 3)
++      __updateAttr('previous', new Float32Array(this.previous), 3)
++      __updateAttr('next', new Float32Array(this.next), 3)
++      __updateAttr('side', new Float32Array(this.side), 1)
++      __updateAttr('width', new Float32Array(this.width), 1)
++      __updateAttr('uv', new Float32Array(this.uvs), 2)
++      __updateAttr('index', new Uint16Array(this.indices_array), 1)
      }
  
 +    if (!this.faceCamera && this.positions.length / 6 > 1) this.updateAttribute()
      this.setAttribute('position', this._attributes.position)
      this.setAttribute('previous', this._attributes.previous)
      this.setAttribute('next', this._attributes.next)
-@@ -309,6 +355,374 @@
+@@ -309,6 +358,374 @@
      this.computeBoundingBox()
    }
  
@@ -486,7 +519,7 @@ index 433d637..4e127af 100644
    function memcpy(src, srcOffset, dst, dstOffset, length) {
      var i
  
-@@ -386,6 +800,8 @@
+@@ -386,6 +803,8 @@
      'uniform vec3 color;',
      'uniform float opacity;',
      'uniform float sizeAttenuation;',
@@ -495,7 +528,7 @@ index 433d637..4e127af 100644
      '',
      'varying vec2 vUV;',
      'varying vec4 vColor;',
-@@ -405,43 +821,46 @@
+@@ -405,43 +824,46 @@
      '    float aspect = resolution.x / resolution.y;',
      '',
      '    vColor = vec4( color, opacity );',
@@ -561,15 +594,15 @@ index 433d637..4e127af 100644
 +    '            normal.xy *= finalPosition.w;',
 +    '            normal.xy /= ( vec4( resolution, 0., 1. ) * projectionMatrix ).xy;',
 +    '        }',
++    '',
++    '        finalPosition.xy += normal.xy * side;',
      '',
 -    '    finalPosition.xy += normal.xy * side;',
-+    '        finalPosition.xy += normal.xy * side;',
-+    '',
 +    '    }',
      '',
      '    gl_Position = finalPosition;',
      '',
-@@ -477,7 +896,9 @@
+@@ -477,7 +899,9 @@
      THREE.ShaderChunk.logdepthbuf_fragment,
      '',
      '    vec4 c = vColor;',
@@ -580,7 +613,7 @@ index 433d637..4e127af 100644
      '    if( useAlphaMap == 1. ) c.a *= texture2D( alphaMap, vUV * repeat ).a;',
      '    if( c.a < alphaTest ) discard;',
      '    if( useDash == 1. ){',
-@@ -511,6 +932,8 @@
+@@ -511,6 +935,8 @@
            visibility: { value: 1 },
            alphaTest: { value: 0 },
            repeat: { value: new THREE.Vector2(1, 1) },
@@ -589,7 +622,7 @@ index 433d637..4e127af 100644
          }),
  
          vertexShader: THREE.ShaderChunk.meshline_vert,
-@@ -666,6 +1089,24 @@
+@@ -666,6 +1092,24 @@
              this.uniforms.repeat.value.copy(value)
            },
          },
@@ -614,7 +647,7 @@ index 433d637..4e127af 100644
        })
  
        this.setValues(parameters)
-@@ -691,7 +1132,8 @@
+@@ -691,7 +1135,8 @@
      this.visibility = source.visibility
      this.alphaTest = source.alphaTest
      this.repeat.copy(source.repeat)
