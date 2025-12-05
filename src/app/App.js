@@ -250,7 +250,7 @@ class App {
     this._extendPmrem = new ExtendPMREM(this.renderer);
     this.initBackground(environment.background);
     if (!this.simple3D.enabled) {
-      this.initEnvironment(environment.envMap, environment.skyBox.intensityTransitionMs);
+      this.initEnvironment(environment?.envMap, environment?.skyBox?.intensityTransitionMs ?? 1500);
     } else {
       this.initEnvironment({
         type: 'none',
@@ -443,7 +443,7 @@ class App {
     ) {
       if (!initialModel && !simple3DEnabled) {
         // 首次是轻3D显示切换成模型显示需加载环境与模型
-        scope.initEnvironment(environment.envMap);
+        scope.initEnvironment(environment?.envMap, environment?.skyBox?.intensityTransitionMs ?? 1500);
         scope.initObject({
           ...params,
           icons: []
