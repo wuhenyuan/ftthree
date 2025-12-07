@@ -254,6 +254,9 @@ export default class WeatherProxy2 extends BaseProxy {
       this.globalWindDirection = this.node.globalWindDirection || 0;
       this.globalWindSpeed = this.node.globalWindSpeed || 0;
       this.enableCover('rainCover', false);
+      // 降雪天气强制关闭闪电效果
+      this.enableLightning = false;
+      this.enableGroundLightning = false;
     } else if (value === 'rain') {
       if (this._weatherType === 'snow') {
         this.node.removeSnow();
@@ -520,6 +523,12 @@ export default class WeatherProxy2 extends BaseProxy {
   }
 
   set enableLightning(value) {
+    // 降雪天气强制禁用闪电效果
+    if (this._weatherType === 'snow') {
+      this._enableLightning = false;
+      this.app.skyManager.enableLightning = false;
+      return;
+    }
     this._enableLightning = value;
     this.app.skyManager.enableLightning = value;
   }
@@ -538,6 +547,12 @@ export default class WeatherProxy2 extends BaseProxy {
   }
 
   set enableGroundLightning(value) {
+    // 降雪天气强制禁用地面闪电效果
+    if (this._weatherType === 'snow') {
+      this._enableGroundLightning = false;
+      this.app.skyManager.enableGroundLightning = false;
+      return;
+    }
     this._enableGroundLightning = value;
     this.app.skyManager.enableGroundLightning = value;
   }
