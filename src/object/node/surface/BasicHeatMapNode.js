@@ -151,9 +151,9 @@ export default class BasicHeatMapNode extends BaseNode {
     const safeWidth = Number.isFinite(width) && Math.abs(width) > 0 ? Math.abs(width) : 1;
     const safeHeight =
       Number.isFinite(height) && Math.abs(height) > 0 ? Math.abs(height) : safeWidth;
-    const widthSegments = 1e3;
+    const widthSegments = 256; // 优化性能: 从1000降低到256
     const desiredHeightSegments = Math.floor((widthSegments / safeWidth) * safeHeight);
-    const clampedHeightSegments = Math.max(1, Math.min(2048, desiredHeightSegments || 1));
+    const clampedHeightSegments = Math.max(1, Math.min(512, desiredHeightSegments || 1));
     const geometry = new PlaneGeometry(safeWidth, safeHeight, widthSegments, clampedHeightSegments);
     return { material, geometry };
   }
