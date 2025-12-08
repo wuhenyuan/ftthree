@@ -583,6 +583,7 @@ export default class VegetationSystem {
   }
 
   async rebuildLayer(scene, layer) {
+    console.log(`[VegetationSystem] Rebuilding layer "${layer.name}" with scene:`, scene);
     this.releaseLayerResources(layer);
 
     if (layer.instancedAdapter) {

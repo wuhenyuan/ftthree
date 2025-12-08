@@ -392,6 +392,14 @@ class ScatterGenerator {
     for (let i = 0; i < this.count; i++) {
       const position = this.generatePosition();
       if (!position) continue;
+
+      // 应用原点偏移 (对所有分布类型都生效)
+      const origin = this.config.origin || { x: 0, y: 0, z: 0 };
+      if (origin.x !== 0 || origin.y !== 0 || origin.z !== 0) {
+        position.x += origin.x;
+        position.y += origin.y;
+        position.z += origin.z;
+      }
       
       // 从 presets 数组中随机选择一个
       const preset = presets[Math.floor(this.rng() * presets.length) % presets.length];
